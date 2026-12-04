@@ -25,6 +25,11 @@ python memory_server.py
 - memoryは`hermes_fast_memory.pt`へ永続化され、プロセス再起動後も残る
 - 発言のたびにmemoryが更新される「経験学習」はデフォルトで有効
 
+## 動作上の注意
+
+- 会話履歴ではなく最新のuser発言のみをプロンプトに使う。このサイズのモデルでは長い対話contextがretrievalを破壊するためで、連続性はmemoryが担う設計
+- `temperature`は0(greedy)を推奨。copy retrievalはsamplingに弱い
+
 ## 既知の制限
 
 - 応答は短文かつ訓練分布内の日本語のみ。汎用assistant応答はまだ研究段階

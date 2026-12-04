@@ -718,3 +718,14 @@ crowd-βをramp 1024 entries・天井β16へ拡張したところ、varnegが劇
 
 興味深い残る謎: 固定β16では200件148止まりなのにcrowd-adaptiveでは194。query時だけでなくwrite時のretrieval状態も効いている可能性があり、メカニズムの解明は今後の課題。
 
+### HermesAgent実地HTTPテストで対話context問題を発見・修正
+
+実際にOpenAI互換APIをHTTPで multi-turn 会話したところ、module直結smokeでは全て成功していたrecallが壊滅した。原因を分離したところ2つ:
+
+1. **multi-turn会話contextがretrievalを破壊する**。bare promptでは`寿司です。`と正答するmemory stateで、同じ質問でも会話履歴付きpromptだと`ばんです。`に劣化。このサイズのモデルは長い対話contextを処理できず、hidden key/attentionが訓練分布外に引っ張られる。そもそもこのアーキテクチャの思想は「経験はcontextではなくmemoryに置く」なので、server側でpromptを最新user発言のみにcompact化した。これはshortcutであり、本来は会話context付きで学習すべき。
+2. **temperature 0.8 multinomial samplingがcopyを破壊**していた。temp≦0.01ではargmaxを使うよう修正。
+
+修正後のHTTP会話テスト: 寿司recall・ラーメンrewrite後recall・未知kind `あいう`→`メモ`・挨拶無汚染が全てmulti-turn会話経由で成功。HermesAgent経路が初めて実際に通った。
+
+残課題: fact陳述へのack応答が`パンです。`等のfact混線になる(実用のmemory動作には影響しないが見た目が悪い)、freeform queryが会話内では時々空応答になる、未学習の雑談には退化応答しか返せない。
+

@@ -105,9 +105,12 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
             logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
-            logits = logits[:, -1, :] / max(temperature, 1e-5)
-            probs = F.softmax(logits, dim=-1)
-            next_id = torch.multinomial(probs, num_samples=1).item()
+            if temperature <= 0.01:
+                next_id = int(torch.argmax(logits[:, -1, :]))
+            else:
+                logits = logits[:, -1, :] / max(temperature, 1e-5)
+                probs = F.softmax(logits, dim=-1)
+                next_id = torch.multinomial(probs, num_samples=1).item()
             if meta.get("eos") and next_id == stoi.get(meta["eos"]):
                 break
             generated.append(next_id)
@@ -132,13 +135,11 @@ def message_content(message):
 
 
 def messages_to_prompt(messages):
-    parts = []
-    for message in messages:
-        role = message.get("role", "user")
-        content = message_content(message)
-        role_name = {"user": "ユーザー", "assistant": "応答", "system": "システム"}.get(role, role)
-        parts.append(f"{role_name}: {content}")
-    return "\n".join(parts) + "\n応答: "
+    # shortcut: long multi-turn context breaks retrieval in this tiny model; memory carries continuity instead
+    # upgrade path: train with conversational contexts, then restore full history here
+    user_turns = [message_content(message) for message in messages if message.get("role", "user") == "user"]
+    last = user_turns[-1] if user_turns else ""
+    return "ユーザー: " + last + "\n応答: "
 
 
 def latest_user_memory_text(messages):

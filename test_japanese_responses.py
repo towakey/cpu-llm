@@ -1,0 +1,78 @@
+import json
+import os
+from pathlib import Path
+
+import torch
+
+import arch_compare as ac
+
+ROOT = Path(__file__).parent
+CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_tiny_adaptive_v2_seed1337.pt")
+RESULT_PATH = ROOT / os.environ.get("RESULT", "results/japanese_response_test.json")
+
+CASES = [
+    ("こんにちは", "こんにちは。何を手伝いますか。"),
+    ("おはよう", "おはようございます。"),
+    ("名前は", "私は小さな日本語モデルです。"),
+    ("日本語で答えて", "はい。日本語で答えます。"),
+    ("今日の天気は", "天気の情報はまだ持っていません。"),
+]
+
+
+def encode(text, stoi):
+    fallback = stoi.get(" ", 0)
+    return [stoi.get(ch, fallback) for ch in text]
+
+
+@torch.no_grad()
+def generate(model, stoi, itos, prompt, max_chars=80):
+    ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
+    state = None
+    output = []
+    eos_id = stoi.get("◆")
+    for _ in range(max_chars):
+        x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
+        logits = model(x, memory_state=state, update_memory=True)
+        next_id = int(torch.argmax(logits[0, -1]))
+        if next_id == eos_id:
+            break
+        output.append(next_id)
+        ids.append(next_id)
+    return "".join(itos[i] for i in output).strip()
+
+
+@torch.no_grad()
+def main():
+    checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
+    meta = checkpoint["meta"]
+    model = ac.TinyConvGqaNextMemory(
+        meta["vocab_size"],
+        memory_dim=checkpoint.get("memory_dim", 32),
+        alpha_scale=checkpoint.get("alpha_scale", 0.001),
+        theta_scale=checkpoint.get("theta_scale", 0.1),
+        adaptive=checkpoint.get("adaptive", False),
+    )
+    model.load_state_dict(checkpoint["model_state"], strict=False)
+    model.eval()
+    rows = []
+    for prompt, expected in CASES:
+        actual = generate(model, meta["stoi"], meta["itos"], prompt)
+        rows.append({
+            "prompt": prompt,
+            "expected": expected,
+            "actual": actual,
+            "exact": actual == expected,
+            "prefix": actual.startswith(expected[:4]),
+        })
+    result = {
+        "checkpoint": str(CHECKPOINT),
+        "rows": rows,
+        "exact": sum(row["exact"] for row in rows),
+        "prefix": sum(row["prefix"] for row in rows),
+    }
+    RESULT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    main()

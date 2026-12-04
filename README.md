@@ -40,9 +40,12 @@ token embedding
 | associative recall | 通常Transformer 13.4%、conv-only 1.5%、fast memory 90.6% |
 | persistent memory | pair学習前0.6% → 学習後90.9%、16個のnoise episode後も36.7%だが3/3はtop-1 |
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
-| CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms |
+| 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
+| CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms。ただし現在の正しい生成ではmemory更新ありforwardを使う |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
+
+日本語では、通常LM学習よりresponse-only lossが有効でした。また学習形式と推論promptの空白を揃える必要があります。memoryは生成中も更新しながら参照し、その更新を永続memoryへcommitするのは応答完了後にするのが現在の正しい使い方です。
 
 ## セットアップ
 

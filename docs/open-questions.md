@@ -82,7 +82,7 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 
 ### 現象
 
-現在のモデルは文字レベルShakespeareで学習している。OpenAI互換APIは動くが、HermesAgentの実用回答はできない。
+文字レベルの小規模日本語instructionで定型5プローブはexactになったが、一般化はほぼ未確認。OpenAI互換APIは動くが、HermesAgentの実用回答には程遠い。
 
 ### 聞きたいこと
 
@@ -101,6 +101,18 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 - エージェント memoryに必要な最小能力は何か
 - 「ユーザーの好みを覚える」「前回の決定を覚える」「修正指示を反映する」ような実用benchmarkを小さく作れるか
 - memoryが役に立つ場面と害になる場面をどう分けて評価すべきか
+
+## Q8: series-local memoryとpersistent memoryの分離
+
+### 現象
+
+生成中にmemory更新を止めるとresponse-only instruction学習と分布がずれ、日本語応答精度が落ちた。一方、promptを先に永続memoryへ書き込んでから生成すると、promptを反復しやすくなった。現在は生成中はseries-localな更新として使い、永続memoryへのcommitは応答完了後にしているが、同じ行列を2つの時間尺度で使い回している。
+
+### 聞きたいこと
+
+- series-local scratch memoryとpersistent memoryを別行列にすべきか
+- persistent memoryへのcommitを応答全体・重要部分・エラー時だけに限定すべきか
+- 生成中のmemory更新をchunk化・近似化しても能力が保てるか
 
 ## 参考リンク
 

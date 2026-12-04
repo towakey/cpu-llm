@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "conv3_next_memory_multitask_adaptive_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_instruction_adaptive_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -65,22 +65,23 @@ def generate(prompt, max_tokens=120, temperature=0.8):
     global memory_state
     prompt_ids = encode(prompt)
     with memory_lock:
-        state = update_memory(prompt_ids, memory_state)
+        state = memory_state
         generated = []
         context = list(prompt_ids)
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
-            logits = model(x, memory_state=state, update_memory=False)
+            logits = model(x, memory_state=state, update_memory=True)
             logits = logits[:, -1, :] / max(temperature, 1e-5)
             probs = F.softmax(logits, dim=-1)
             next_id = torch.multinomial(probs, num_samples=1).item()
+            if meta.get("eos") and next_id == stoi.get(meta["eos"]):
+                break
             generated.append(next_id)
             context.append(next_id)
-        bridge = prompt_ids[-1:] + generated
-        state = update_memory(bridge, state)
+        state = update_memory(prompt_ids + generated, state)
         memory_state = (state[0].clone(), state[1].clone())
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
-    return decode(generated), len(prompt_ids), len(generated)
+    return decode(generated).strip(), len(prompt_ids), len(generated)
 
 
 def messages_to_prompt(messages):
@@ -90,8 +91,9 @@ def messages_to_prompt(messages):
         content = message.get("content", "")
         if isinstance(content, list):
             content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
-        parts.append(f"{role}: {content}")
-    return "\n".join(parts) + "\nassistant:"
+        role_name = {"user": "ユーザー", "assistant": "応答", "system": "システム"}.get(role, role)
+        parts.append(f"{role_name}: {content}")
+    return "\n".join(parts) + "\n応答: "
 
 
 class Handler(BaseHTTPRequestHandler):

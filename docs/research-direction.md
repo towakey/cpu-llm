@@ -33,7 +33,8 @@ token embedding
 - fast-weight memoryは正規化とzero-initを入れるとassociative recallが約90%になる
 - memoryは独立したepisodeをまたいで保持できる
 - 無関係な入力を何度も見ても、forgettingを小さくすればmemoryは残る
-- 生成時はmemory読み取り専用にでき、CPU速度は思ったほど悪くない
+- 生成時はmemory更新ありでseries-localに使い、永続memoryへのcommitは応答後に分ける必要がある
+- 小規模日本語response-only instructionでは定型5プローブがexactになった
 
 ## まだ解けていないこと
 
@@ -41,7 +42,8 @@ token embedding
 - 古い記憶の保持と新しい記憶への書き換えがトレードオフ
 - associative memoryの容量・干渉を正確に測れていない
 - Shakespeare multitaskでは通常LM精度が落ちる
-- 文字レベルShakespeareモデルなので、HermesAgentの実用回答はできない
+- 日本語は定型応答レベルで、HermesAgentの実用回答はまだできない
+- series-local memoryとpersistent memoryの分離設計が未解決
 
 詳細と意見募集中の課題は [open-questions.md](open-questions.md) にまとめている。
 

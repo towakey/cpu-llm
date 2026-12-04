@@ -1,43 +1,86 @@
+import json
 import pickle
 import random
 from pathlib import Path
+
 import numpy as np
 
-root = Path(__file__).parent / 'data' / 'japanese_char'
+root = Path(__file__).parent / "data" / "japanese_char"
 root.mkdir(parents=True, exist_ok=True)
 random.seed(1337)
-people = ['私','僕','彼','彼女','ユーザー']
-foods = ['寿司','ラーメン','カレー','りんご','味噌汁']
-colors = ['青','赤','白','黒','緑']
-places = ['東京','大阪','京都','北海道','沖縄']
-animals = ['猫','犬','鳥','魚','兎']
+EOS = "◆"
+
+people = ["私", "僕", "彼", "彼女", "ユーザー"]
+foods = ["寿司", "ラーメン", "カレー", "りんご", "味噌汁", "うどん", "パン"]
+colors = ["青", "赤", "白", "黒", "緑", "黄色"]
+places = ["東京", "大阪", "京都", "北海道", "沖縄", "福岡"]
+animals = ["猫", "犬", "鳥", "魚", "兎", "ハムスター"]
+hobbies = ["読書", "散歩", "映画", "音楽", "料理", "ゲーム"]
+
 texts = []
-for p in people:
-  for f in foods:
-    texts += [f'{p}は{f}が好きです。', f'ユーザー: 何が好きですか\n応答: {p}は{f}が好きです。']
-  for c in colors:
-    texts += [f'{p}は{c}い空を見ました。', f'ユーザー: 何色が好きですか\n応答: {c}が好きです。']
-  for pl in places:
-    texts += [f'{p}は{pl}へ行きました。', f'ユーザー: どこへ行きましたか\n応答: {pl}へ行きました。']
-  for a in animals:
-    texts += [f'{p}は{a}を飼っています。', f'ユーザー: 何を飼っていますか\n応答: {a}を飼っています。']
-texts += [
-'ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。',
-'ユーザー: おはよう\n応答: おはようございます。',
-'ユーザー: ありがとう\n応答: どういたしまして。',
-'ユーザー: 名前は\n応答: 私は小さな日本語モデルです。',
-'ユーザー: 好きな食べ物は\n応答: 寿司が好きです。',
-'ユーザー: 今日の天気は\n応答: 天気の情報はまだ持っていません。',
-'ユーザー: 日本語で答えて\n応答: はい。日本語で答えます。',
-'ユーザー: 覚えてください。好きな色は青です\n応答: 好きな色は青ですね。覚えました。',
+examples = []
+
+def qa(question, answer):
+    text = f"ユーザー: {question}\n応答: {answer}{EOS}"
+    texts.append(text)
+    examples.append(text)
+
+for person in people:
+    for food in foods:
+        texts.append(f"{person}は{food}が好きです。")
+        qa("何が好きですか", f"{person}は{food}が好きです。")
+        qa("好きな食べ物は何ですか", f"{food}です。")
+        qa(f"{person}は{food}が好きですか", f"はい。{food}が好きです。")
+    for color in colors:
+        texts.append(f"{person}は{color}い空を見ました。")
+        qa("何色が好きですか", f"{color}が好きです。")
+        qa("空の色は何色ですか", f"{color}い空です。")
+    for place in places:
+        texts.append(f"{person}は{place}へ行きました。")
+        qa("どこへ行きましたか", f"{place}へ行きました。")
+        qa(f"{person}はどこにいますか", f"{place}にいます。")
+    for animal in animals:
+        texts.append(f"{person}は{animal}を飼っています。")
+        qa("何を飼っていますか", f"{animal}を飼っています。")
+        qa("好きな動物は何ですか", f"{animal}です。")
+    for hobby in hobbies:
+        qa("趣味は何ですか", f"{hobby}です。")
+        qa(f"{hobby}が好きですか", f"はい。{hobby}が好きです。")
+
+for color in colors:
+    qa(f"覚えてください。私の好きな色は{color}です", f"私の好きな色は{color}ですね。覚えました。")
+    qa("私の好きな色は何ですか", f"あなたの好きな色は{color}です。")
+for food in foods:
+    qa(f"覚えてください。私の好きな食べ物は{food}です", f"私の好きな食べ物は{food}ですね。覚えました。")
+    qa("私の好きな食べ物は何ですか", f"あなたの好きな食べ物は{food}です。")
+
+fixed = [
+    ("こんにちは", "こんにちは。何を手伝いますか。"),
+    ("おはよう", "おはようございます。"),
+    ("こんばんは", "こんばんは。"),
+    ("ありがとう", "どういたしまして。"),
+    ("名前は", "私は小さな日本語モデルです。"),
+    ("今日の天気は", "天気の情報はまだ持っていません。"),
+    ("日本語で答えて", "はい。日本語で答えます。"),
+    ("英語が話せますか", "少しだけ話せます。"),
+    ("元気ですか", "元気です。あなたはどうですか。"),
+    ("さようなら", "さようなら。また話しましょう。"),
 ]
+for _ in range(15):
+    for question, answer in fixed:
+        qa(question, answer)
+
 random.shuffle(texts)
-text='\n'.join(texts*8)+'\n'
-chars=sorted(set(text))
-stoi={c:i for i,c in enumerate(chars)}; itos={i:c for c,i in stoi.items()}
-ids=np.array([stoi[c] for c in text],dtype=np.uint16)
-n=int(len(ids)*0.9)
-(root/'train.bin').write_bytes(ids[:n].tobytes()); (root/'val.bin').write_bytes(ids[n:].tobytes())
-(root/'input.txt').write_text(text,encoding='utf-8')
-with open(root/'meta.pkl','wb') as f: pickle.dump({'vocab_size':len(chars),'itos':itos,'stoi':stoi},f)
-print('chars',len(text),'vocab',len(chars),'train',n,'val',len(ids)-n)
+text = "\n".join(texts * 4) + "\n"
+chars = sorted(set(text))
+stoi = {c: i for i, c in enumerate(chars)}
+itos = {i: c for c, i in stoi.items()}
+ids = np.array([stoi[c] for c in text], dtype=np.uint16)
+n = int(len(ids) * 0.9)
+(root / "train.bin").write_bytes(ids[:n].tobytes())
+(root / "val.bin").write_bytes(ids[n:].tobytes())
+(root / "input.txt").write_text(text, encoding="utf-8")
+(root / "examples.json").write_text(json.dumps(examples, ensure_ascii=False, indent=2), encoding="utf-8")
+with open(root / "meta.pkl", "wb") as f:
+    pickle.dump({"vocab_size": len(chars), "itos": itos, "stoi": stoi, "eos": EOS}, f)
+print("chars", len(text), "vocab", len(chars), "train", n, "val", len(ids) - n)

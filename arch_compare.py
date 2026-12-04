@@ -606,16 +606,15 @@ class TitansNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
-        self.blocks = nn.ModuleList([
-            GatedShortConvBlock(),
-            GatedShortConvBlock(),
-            GatedShortConvBlock(),
-            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key),
-            LiteGQABlock(kv_heads=1),
-        ])
+        memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key)
+        attention_block = LiteGQABlock(kv_heads=1)
+        if memory_after_attention:
+            self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), attention_block, memory_block])
+        else:
+            self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), memory_block, attention_block])
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 

@@ -1,0 +1,121 @@
+import json
+import os
+import random
+from pathlib import Path
+
+import torch
+
+import arch_compare as ac
+
+ROOT = Path(__file__).parent
+CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_tokenkey2_seed1337.pt")
+RESULT = ROOT / os.environ.get("RESULT", "results/memory_scaling_tokenkey2.json")
+QUERY_UPDATE_ENV = os.environ.get("QUERY_UPDATE")
+QUERY_UPDATE = QUERY_UPDATE_ENV == "1" if QUERY_UPDATE_ENV is not None else True
+VALUE_CHARS = "あいうえおかがきけこごさざしすせただちってでとどなにのはばへべまょよらりをんカゲザスタデハパムメモユラルレンー"
+
+
+def encode(text, stoi):
+    return [stoi.get(ch, 0) for ch in text]
+
+
+@torch.no_grad()
+def update(model, text, stoi, state=None):
+    ids = encode(text, stoi)
+    for start in range(0, len(ids), ac.BLOCK_SIZE):
+        x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+    return state
+
+
+@torch.no_grad()
+def generate(model, stoi, itos, prompt, state):
+    ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
+    output = []
+    for _ in range(60):
+        x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
+        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
+        next_id = int(torch.argmax(logits[0, -1]))
+        if next_id == stoi["◆"]:
+            break
+        output.append(next_id)
+        ids.append(next_id)
+    return "".join(itos[i] for i in output).strip()
+
+
+def fact(kind, value):
+    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。◆"
+
+
+def main():
+    checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
+    global QUERY_UPDATE
+    if QUERY_UPDATE_ENV is None:
+        QUERY_UPDATE = checkpoint.get("query_update", True)
+    meta = checkpoint["meta"]
+    stoi = meta["stoi"]
+    itos = meta["itos"]
+    model = ac.TinyConvGqaNextMemory(
+        meta["vocab_size"], memory_dim=checkpoint.get("memory_dim", 32),
+        alpha_scale=checkpoint.get("alpha_scale", 0.001), theta_scale=checkpoint.get("theta_scale", 0.2),
+        adaptive=checkpoint.get("adaptive", True), token_key=checkpoint.get("token_key", False),
+        memory_after_attention=checkpoint.get("memory_after_attention", False),
+    )
+    model.load_state_dict(checkpoint["model_state"])
+    model.eval()
+    chars = [ch for ch in VALUE_CHARS if ch in stoi]
+    random.seed(21)
+    rows = []
+
+    def add(group, name, expected, actual):
+        rows.append({"group": group, "case": name, "expected": expected, "actual": actual, "exact": expected == actual})
+
+    for length in [1, 2, 3, 4, 6, 8]:
+        for index in range(5):
+            value = "".join(random.choice(chars) for _ in range(length))
+            state = update(model, fact("食べ物", value), stoi)
+            actual = generate(model, stoi, itos, "好きな食べ物は？", state)
+            add(f"length-{length}", f"len{length}-{index}", f"{value}です。", actual)
+
+    schema_cases = [("動物", "カメ"), ("動物", "すし"), ("趣味", "メモ"), ("趣味", "あお")]
+    for kind, value in schema_cases:
+        state = update(model, fact(kind, value), stoi)
+        actual = generate(model, stoi, itos, f"好きな{kind}は？", state)
+        add("schema", f"{kind}-{value}", f"{value}です。", actual)
+
+    multi_values = [("食べ物", "すし"), ("色", "あお"), ("動物", "カメ"), ("趣味", "メモ")]
+    for count in [1, 2, 3, 4]:
+        state = None
+        for kind, value in multi_values[:count]:
+            state = update(model, fact(kind, value), stoi, state)
+        for kind, value in multi_values[:count]:
+            actual = generate(model, stoi, itos, f"好きな{kind}は？", state)
+            add("multi", f"multi{count}-{kind}", f"{value}です。", actual)
+
+    noise_dialogues = [
+        ("こんにちは", "こんにちは。何を手伝いますか。"),
+        ("おはよう", "おはようございます。"),
+        ("名前は", "私は小さな日本語モデルです。"),
+    ]
+    for noise_count in [0, 1, 2, 4, 8]:
+        value = "すし"
+        state = update(model, fact("食べ物", value), stoi)
+        for index in range(noise_count):
+            prompt, answer = noise_dialogues[index % len(noise_dialogues)]
+            state = update(model, f"ユーザー: {prompt}\n応答: {answer}◆", stoi, state)
+        actual = generate(model, stoi, itos, "好きな食べ物は？", state)
+        add("noise", f"noise-{noise_count}", f"{value}です。", actual)
+
+    groups = {}
+    for row in rows:
+        group = groups.setdefault(row["group"], {"exact": 0, "total": 0})
+        group["total"] += 1
+        group["exact"] += row["exact"]
+    exact = sum(row["exact"] for row in rows)
+    result = {"checkpoint": str(CHECKPOINT), "query_update": QUERY_UPDATE, "exact": exact, "total": len(rows), "accuracy": exact / len(rows), "groups": groups, "rows": rows}
+    RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"exact": exact, "total": len(rows), "groups": groups}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

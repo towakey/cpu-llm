@@ -9,6 +9,8 @@ import arch_compare as ac
 ROOT = Path(__file__).parent
 CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_tiny_adaptive_v2_seed1337.pt")
 RESULT_PATH = ROOT / os.environ.get("RESULT", "results/japanese_response_test.json")
+QUERY_UPDATE_ENV = os.environ.get("QUERY_UPDATE")
+QUERY_UPDATE = QUERY_UPDATE_ENV == "1" if QUERY_UPDATE_ENV is not None else True
 
 CASES = [
     ("こんにちは", "こんにちは。何を手伝いますか。"),
@@ -32,7 +34,7 @@ def generate(model, stoi, itos, prompt, max_chars=80):
     eos_id = stoi.get("◆")
     for _ in range(max_chars):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
-        logits = model(x, memory_state=state, update_memory=True)
+        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
         next_id = int(torch.argmax(logits[0, -1]))
         if next_id == eos_id:
             break
@@ -44,6 +46,9 @@ def generate(model, stoi, itos, prompt, max_chars=80):
 @torch.no_grad()
 def main():
     checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
+    global QUERY_UPDATE
+    if QUERY_UPDATE_ENV is None:
+        QUERY_UPDATE = checkpoint.get("query_update", True)
     meta = checkpoint["meta"]
     model = ac.TinyConvGqaNextMemory(
         meta["vocab_size"],
@@ -51,6 +56,8 @@ def main():
         alpha_scale=checkpoint.get("alpha_scale", 0.001),
         theta_scale=checkpoint.get("theta_scale", 0.1),
         adaptive=checkpoint.get("adaptive", False),
+        token_key=checkpoint.get("token_key", False),
+        memory_after_attention=checkpoint.get("memory_after_attention", False),
     )
     model.load_state_dict(checkpoint["model_state"], strict=False)
     model.eval()

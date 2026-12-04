@@ -11,6 +11,8 @@ import arch_compare as ac
 ROOT = Path(__file__).parent
 CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_episodic_seed1337.pt")
 RESULT = ROOT / os.environ.get("RESULT", "results/japanese_episodic_memory_test.json")
+QUERY_UPDATE_ENV = os.environ.get("QUERY_UPDATE")
+QUERY_UPDATE = QUERY_UPDATE_ENV == "1" if QUERY_UPDATE_ENV is not None else True
 FOODS = ["寿司", "ラーメン", "カレー", "りんご", "味噌汁", "うどん", "パン"]
 COLORS = ["青", "赤", "白", "黒", "緑", "黄色"]
 
@@ -37,7 +39,7 @@ def generate(model, stoi, itos, prompt, state=None):
     output = []
     for _ in range(40):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
-        logits = model(x, memory_state=state, update_memory=True)
+        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
         next_id = int(torch.argmax(logits[0, -1]))
         if next_id == stoi["◆"]:
             break
@@ -48,6 +50,9 @@ def generate(model, stoi, itos, prompt, state=None):
 
 def main():
     checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
+    global QUERY_UPDATE
+    if QUERY_UPDATE_ENV is None:
+        QUERY_UPDATE = checkpoint.get("query_update", True)
     meta = checkpoint["meta"]
     stoi = meta["stoi"]
     itos = meta["itos"]
@@ -58,6 +63,7 @@ def main():
         theta_scale=checkpoint.get("theta_scale", 0.2),
         adaptive=checkpoint.get("adaptive", True),
         token_key=checkpoint.get("token_key", False),
+        memory_after_attention=checkpoint.get("memory_after_attention", False),
     )
     model.load_state_dict(checkpoint["model_state"])
     model.eval()

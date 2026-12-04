@@ -1,0 +1,10 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 475397,
+  "final_loss": 1.0232856273651123,
+  "elapsed_sec": 99.82868123054504,
+  "max_iters": 800,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.8,
+  "init_checkpoint": "checkpoints/japanese_tokenkey_long_seed1337.pt"
+}

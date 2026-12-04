@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_tokenkey2_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_attmem64_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -26,9 +26,11 @@ model = ac.TinyConvGqaNextMemory(
         theta_scale=checkpoint.get("theta_scale", 0.1),
         adaptive=checkpoint.get("adaptive", False),
         token_key=checkpoint.get("token_key", False),
+        memory_after_attention=checkpoint.get("memory_after_attention", False),
     )
 model.load_state_dict(checkpoint["model_state"], strict=False)
 model.eval()
+QUERY_UPDATE = checkpoint.get("query_update", True)
 
 stoi = meta["stoi"]
 itos = meta["itos"]
@@ -71,7 +73,7 @@ def generate(prompt, max_tokens=120, temperature=0.8):
         context = list(prompt_ids)
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
-            logits = model(x, memory_state=state, update_memory=True)
+            logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
             logits = logits[:, -1, :] / max(temperature, 1e-5)
             probs = F.softmax(logits, dim=-1)
             next_id = torch.multinomial(probs, num_samples=1).item()

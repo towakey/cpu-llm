@@ -115,6 +115,19 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 - persistent memoryへのcommitを応答全体・重要部分・エラー時だけに限定すべきか
 - 生成中のmemory更新をchunk化・近似化しても能力が保てるか
 
+
+## Q9: 無関係なmemoryを通常応答へ混ぜない方法
+
+### 現象
+
+3件のfactをpersistent memoryへ入れると、それらは正しくrecallできる一方、`こんにちは`への挨拶が`あおです。`になったり、fact確認へのackが別のfactになったりする。memory recall精度と通常会話の両立が実用上の最大課題になっている。
+
+### 聞きたいこと
+
+- memory outputにrelevance gateを付けるべきか。その場合、何をrelevance信号にするか
+- queryとmemory keyのcosine類似度、prediction error、attention entropyのどれが使えるか
+- 通常会話はmemory readを弱め、fact質問だけ強める仕組みをouter trainingだけで学べるか
+
 ## 参考リンク
 
 - [研究方向](research-direction.md)

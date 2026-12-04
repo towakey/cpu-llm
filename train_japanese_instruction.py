@@ -19,6 +19,9 @@ ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
 EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
+MEMORY_DIM = int(os.environ.get("MEMORY_DIM", "32"))
+QUERY_UPDATE = os.environ.get("QUERY_UPDATE", "1") == "1"
+MEMORY_AFTER_ATTENTION = os.environ.get("MEMORY_AFTER_ATTENTION", "0") == "1"
 BATCH_SIZE = 8
 LR = float(os.environ.get("LR", "0.001"))
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/japanese_instruction_seed{SEED}.json")
@@ -55,7 +58,7 @@ def batch_examples(examples, stoi):
 
 def instruction_loss(model, examples, stoi):
     x, y, mask = batch_examples(examples, stoi)
-    logits = model(x)
+    logits = model(x, update_memory=QUERY_UPDATE)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction="none")
     losses = losses.reshape(y.shape)
     return (losses * mask).sum() / mask.sum()
@@ -120,7 +123,7 @@ def query_response_loss(model, queries, stoi, state):
     update_mask = torch.zeros_like(masks)
     for row, query in enumerate(queries):
         update_mask[row, :len(encode(query, stoi))] = True
-    logits = model(xs, memory_state=state, update_memory=True, update_mask=update_mask)
+    logits = model(xs, memory_state=state, update_memory=QUERY_UPDATE, update_mask=update_mask)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
     losses = losses.reshape(ys.shape)
     return (losses * masks).sum() / masks.sum()
@@ -135,7 +138,7 @@ def make_memory_episode(kind, value):
 
 def novel_episode(kind, stoi):
     chars = [ch for ch in VALUE_CHARS if ch in stoi]
-    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3])))
+    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 5, 6, 7, 8])))
     return make_memory_episode(kind, value)
 
 
@@ -145,35 +148,47 @@ def meta_episodic_memory_loss(model, episodes, stoi):
     mode = random.choice(["single", "multi", "noise", "rewrite"])
     writes = []
     queries = []
+    multi_queries = []
     def episode_for(kind):
-        if random.random() < 0.5:
+        if kind not in ("食べ物", "色") or random.random() < 0.5:
             return novel_episode(kind, stoi)
         return random.choice(foods if kind == "食べ物" else colors)
 
+    kinds = random.sample(["食べ物", "色", "動物", "趣味"], random.choice([2, 3, 4])) if mode == "multi" else []
+    noise_count = random.choice([0, 1, 2, 4, 8]) if mode == "noise" else 0
+    noise_pool = [
+        "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。◆",
+        "ユーザー: おはよう\n応答: おはようございます。◆",
+        "ユーザー: 名前は\n応答: 私は小さな日本語モデルです。◆",
+    ]
     for _ in range(BATCH_SIZE):
         if mode == "multi":
-            food = episode_for("食べ物")
-            color = episode_for("色")
-            pair = [split_episode(food), split_episode(color)]
-            writes.append([pair[0][0], pair[1][0]])
+            pair = [split_episode(episode_for(kind)) for kind in kinds]
+            writes.append([part[0] for part in pair])
             queries.append(random.choice(pair)[1])
+            multi_queries.append([part[1] for part in pair])
         elif mode == "noise":
-            episode = split_episode(episode_for(random.choice(["食べ物", "色"])))
-            noise = "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。◆"
-            writes.append([episode[0], noise])
+            episode = split_episode(episode_for(random.choice(["食べ物", "色", "動物", "趣味"])))
+            noise_turns = [noise_pool[index % len(noise_pool)] for index in range(noise_count)]
+            writes.append([episode[0]] + noise_turns if noise_turns else [episode[0]])
             queries.append(episode[1])
         elif mode == "rewrite":
-            kind = random.choice(["食べ物", "色"])
+            kind = random.choice(["食べ物", "色", "動物", "趣味"])
             old, new = episode_for(kind), episode_for(kind)
             writes.append([split_episode(old)[0], split_episode(new)[0]])
             queries.append(split_episode(new)[1])
         else:
-            episode = split_episode(episode_for(random.choice(["食べ物", "色"])))
+            episode = split_episode(episode_for(random.choice(["食べ物", "色", "動物", "趣味"])))
             writes.append([episode[0]])
             queries.append(episode[1])
     state = None
     for turn in range(len(writes[0])):
         state = write_memory_batch(model, [row[turn] for row in writes], stoi, state)
+    if mode == "multi":
+        losses = []
+        for index in range(len(kinds)):
+            losses.append(query_response_loss(model, [row[index] for row in multi_queries], stoi, state))
+        return sum(losses) / len(losses)
     return query_response_loss(model, queries, stoi, state)
 
 
@@ -183,7 +198,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         model.load_state_dict(source["model_state"])
@@ -209,11 +224,13 @@ def main():
         "arch": "japanese_instruction_adaptive",
         "model_state": model.state_dict(),
         "meta": meta,
-        "memory_dim": 32,
+        "memory_dim": MEMORY_DIM,
         "alpha_scale": 0.001,
         "theta_scale": 0.2,
         "adaptive": True,
         "token_key": TOKEN_KEY,
+        "query_update": QUERY_UPDATE,
+        "memory_after_attention": MEMORY_AFTER_ATTENTION,
     }
     torch.save(checkpoint, CHECKPOINT_PATH)
     result = {
@@ -225,6 +242,7 @@ def main():
         "assoc_ratio": ASSOC_RATIO,
         "episodic_ratio": EPISODIC_RATIO,
         "init_checkpoint": INIT_CHECKPOINT,
+        "query_update": QUERY_UPDATE,
     }
     RESULT_PATH.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2), flush=True)

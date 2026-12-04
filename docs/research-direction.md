@@ -21,8 +21,8 @@ fast-weight memory = 経験を重みへ圧縮して保持
 ```text
 token embedding
 → gated short conv(k=4) + SwiGLU ×3
-→ Titans風 next-token fast-weight memory(memory_dim=32)
 → Lite GQA attention ×1
+→ token-key付き Titans風 fast-weight memory(memory_dim=64)
 → output head
 ```
 
@@ -35,6 +35,8 @@ token embedding
 - 無関係な入力を何度も見ても、forgettingを小さくすればmemoryは残る
 - 生成時はmemory更新ありでseries-localに使い、永続memoryへのcommitは応答後に分ける必要がある
 - 小規模日本語response-only instructionでは定型5プローブがexactになった
+- token identityをmemory key/queryへ混ぜると未学習valueのcopyが大きく改善した
+- memoryをAttentionの後ろへ置くとmulti-fact retrievalが大きく改善した
 
 ## まだ解けていないこと
 
@@ -44,6 +46,7 @@ token embedding
 - Shakespeare multitaskでは通常LM精度が落ちる
 - 日本語は定型応答レベルで、HermesAgentの実用回答はまだできない
 - series-local memoryとpersistent memoryの分離設計が未解決
+- persistent memoryが無関係な通常応答へ干渉する問題が残る
 
 詳細と意見募集中の課題は [open-questions.md](open-questions.md) にまとめている。
 

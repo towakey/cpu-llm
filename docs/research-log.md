@@ -328,6 +328,35 @@ random novel valueの連鎖copy不足を受け、memory key/queryへraw token em
 
 300iterの追加fine-tuneではfixed応答は改善せず、memoryも46/47・random19/20へ少し下がったため、現時点では`japanese_tokenkey2_seed1337.pt`を採用する。次の課題は、固定instruction応答とmemory copy能力を両立させるデータ比率と、より長いvalue・多fact容量である。
 
+### attention後置memoryとread-only query
+
+token-key memoryの後続実験として、value長・multi-fact・noise・memory配置・query時更新を系統立てて試した。
+
+まず`test_japanese_responses.py`が`token_key`をmodelへ渡しておらず、fixed応答4/5は評価バグだったことが分かった。修正後はtoken-keyモデルでも5/5だった。
+
+次にrandom novel valueの長さを1-3から1-8へ増やして学習すると、length4は0/5から5/5、length6/8も3/5まで改善した。つまり長さ4以降の失敗はアーキテクチャだけでなく、単なる学習分布外だった。
+
+multi-factとnoiseを強化するため、multiでは最大4種類のfactを入れ全factにlossをかけ、noiseは0/1/2/4/8件に random化した。memory_dim=64、query read-onlyで、fixed 5/5、noise 5/5、scaling 42/49、median約1.7ms/charまで来た。ただしmultiは5/10にとどまり、新しいfactばかりを返す混線が残った。
+
+そこでmemory blockをLite GQAの後ろへ移した。以前はmemory keyがconvだけのローカル文脈から作られ、kind語を十分に見られなかった。Attentionで系列全体を見てからmemory key/queryを作るようにした結果、大きく改善した。
+
+最終`japanese_attmem64_seed1337.pt`:
+
+| 指標 | 結果 |
+|---|---|
+| fixed日本語応答 | 5/5 exact |
+| episodic memory 47cases | 47/47 exact |
+| scaling 49cases | 45/49 exact |
+| multi-fact | 9/10 |
+| noise耐性 | 5/5 |
+| schema generalization | 4/4 |
+| random value長 | len1-4ほぼexact、len6 5/5、len8 3/5 |
+| CPU生成速度 | median約1.64ms/char(query read-only) |
+
+OpenAI互換APIで3factを順に書き込み、noiseを挟んで3件とも正しくrecallできることを確認した。ただし、通常の挨拶やackがmemoryに引っ張られ、`こんにちは`へ`あおです。`と返すなど、無関係なpersistent memoryが通常応答へ干渉する問題が明確になった。
+
+所感: memory配置はかなり本質的だった。fast-weight memoryは「どこからkeyを作るか」で能力が大きく変わる。次の主課題はmemory容量というより、**今の質問に関係するmemoryだけを使う relevance gating**である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

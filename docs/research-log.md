@@ -399,6 +399,16 @@ cache単独の失敗を受け、fast-weight memoryをcontext-key semantic memory
 
 速度はbenchmark上約2.08ms/tokenでchar-level約2.1ms/charと大きく変わらなかった。promptは2.8倍圧縮される一方、語彙が134から384へ増えてoutput headのコストが増えたためと考えられる。次は語彙192-256での速度・精度平衡、および生成token数ベースではなく実文字数ベースの速度評価が必要である。
 
+### greedy256 + acknowledgment trainingの現行最良モデル
+
+語彙256のgreedy tokenizerへ追加学習し、さらにepisodic episodeの宣言部分を単発acknowledgment例として`single_examples`へ混ぜた。これはserverでfact宣言へ`はい。`と返せない問題を直すためである。
+
+結果は現行最良になった。`japanese_greedy256_mem64_ack_seed1337.pt`でfixed 5/5、episodic memory 47/47、scaling 48/49、multi 10/10、noise 5/5、memoryあり通常応答20/20、ack 8/8、memory recall 10/10、capacity 14/21だった。char-level bestと同じscalingまで戻りつつ、生成は`すしです。`を3token/5文字で返せる。
+
+速度はmedian約2.46ms/tokenだが、実文字数では約1.48ms/charで、char-levelの約2.19ms/charより約33%速い。OpenAI互換APIでもfact宣言へのack、挨拶、2件のmemory recallがすべて期待通りだった。
+
+容量自体はまだ14/21で、`なです`のようなdelimiter込みvalueと、7件保持時の3文字copyが残課題である。ただしsemantic retrieval・relevance・ack・noise耐性は実用実験の最低ラインにかなり近づいた。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

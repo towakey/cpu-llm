@@ -285,6 +285,7 @@ def main():
                 block.out_proj.weight.data[:, half:] = out_weight[:, half:]
     episodes = [text for text in examples if text.count("応答: ") == 2]
     single_examples = [text for text in examples if text.count("応答: ") == 1]
+    single_examples += [split_episode(text)[0] for text in episodes]
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):

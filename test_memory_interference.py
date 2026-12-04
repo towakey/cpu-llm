@@ -51,6 +51,10 @@ FIXED = [
     ("今日の天気は", "天気の情報はまだ持っていません。"),
 ]
 FACTS = [("食べ物", "すし"), ("色", "あお"), ("動物", "カメ"), ("趣味", "メモ")]
+ACK = [
+    ("好きな映画はユメです。", "はい。"),
+    ("好きな音楽はラレです。", "はい。"),
+]
 
 
 @torch.no_grad()
@@ -78,6 +82,9 @@ def main():
         for prompt, expected in FIXED:
             actual = generate(model, stoi, itos, prompt, state, query_update)
             rows.append({"group": f"normal-{count}", "case": prompt, "expected": expected, "actual": actual, "exact": actual == expected})
+        for prompt, expected in ACK:
+            actual = generate(model, stoi, itos, prompt, state, query_update)
+            rows.append({"group": f"ack-{count}", "case": prompt, "expected": expected, "actual": actual, "exact": actual == expected})
         for kind, value in FACTS[:count]:
             expected = f"{value}です。"
             actual = generate(model, stoi, itos, f"好きな{kind}は？", state, query_update)
@@ -89,11 +96,13 @@ def main():
         group["total"] += 1
     normal_exact = sum(row["exact"] for row in rows if row["group"].startswith("normal"))
     normal_total = sum(row["total"] for key, row in groups.items() if key.startswith("normal"))
+    ack_exact = sum(row["exact"] for row in rows if row["group"].startswith("ack"))
+    ack_total = sum(row["total"] for key, row in groups.items() if key.startswith("ack"))
     memory_exact = sum(row["exact"] for row in rows if row["group"].startswith("memory"))
     memory_total = sum(row["total"] for key, row in groups.items() if key.startswith("memory"))
-    result = {"checkpoint": str(CHECKPOINT), "normal_exact": normal_exact, "normal_total": normal_total, "memory_exact": memory_exact, "memory_total": memory_total, "groups": groups, "rows": rows}
+    result = {"checkpoint": str(CHECKPOINT), "normal_exact": normal_exact, "normal_total": normal_total, "ack_exact": ack_exact, "ack_total": ack_total, "memory_exact": memory_exact, "memory_total": memory_total, "groups": groups, "rows": rows}
     RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ["normal_exact", "normal_total", "memory_exact", "memory_total"]}, ensure_ascii=False))
+    print(json.dumps({k: result[k] for k in ["normal_exact", "normal_total", "ack_exact", "ack_total", "memory_exact", "memory_total"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

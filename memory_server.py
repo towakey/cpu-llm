@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_attmem64_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_attmem64_gate_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000

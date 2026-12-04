@@ -120,7 +120,7 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 
 ### 現象
 
-3件のfactをpersistent memoryへ入れると、それらは正しくrecallできる一方、`こんにちは`への挨拶が`あおです。`になったり、fact確認へのackが別のfactになったりする。memory recall精度と通常会話の両立が実用上の最大課題になっている。
+3件のfactをpersistent memoryへ入れると、それらは正しくrecallできる一方、`こんにちは`への挨拶が`あおです。`になったり、fact確認へのackが別のfactになったりする。memory recall精度と通常会話の両立が実用上の最大課題になっている。negative memory trainingで20/20まで改善したが、さらにmemory量が増えた場合に保てるかは未検証。
 
 ### 聞きたいこと
 

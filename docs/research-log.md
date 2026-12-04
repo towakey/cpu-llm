@@ -357,6 +357,18 @@ OpenAI互換APIで3factを順に書き込み、noiseを挟んで3件とも正し
 
 所感: memory配置はかなり本質的だった。fast-weight memoryは「どこからkeyを作るか」で能力が大きく変わる。次の主課題はmemory容量というより、**今の質問に関係するmemoryだけを使う relevance gating**である。
 
+### negative memory trainingによるrelevance制御
+
+attention後置memoryではfact recallは強いが、persistent memoryがある状態で通常の挨拶をするとfactが混入し、interference testではmemory 9/10に対し通常応答は3/20だった。
+
+そこで明示的なgateを追加する前に、negative例を入れたmeta-trainingを試した。方法は、randomな無関係factを1-3件persistent memoryへ書き込んだ状態で、通常の挨拶・定型応答を正しく返すようlossをかける。positiveなepisodic memory trainingとnegativeなdistractor instruction trainingを混ぜた。
+
+結果、無関係memoryがある状態での通常応答は20/20 exactになり、memory recallも9/10を維持した。さらにscalingは46/49、episodic memory 47/47、fixed応答5/5だった。APIでも3件のfactを書き込み、挨拶2件を挟んで、食べ物・色・動物をほぼ正しくrecallできた。通常挨拶はmemory汚染しなかった。
+
+残ったずれは小さい。例えばAPIでは`好きな食べ物は？`に`すしだけです。`と返り、exactな`すしです。`ではない。またscalingでlen8は3/5、multi-factは9/10である。
+
+重要な知見は、relevance制御は必ずしも専用gateから始めなくても、negative memory trainingでかなり学べることだった。次の課題は、長いvalueのcopy、多fact混線1件、memory量がさらに増えた場合のrelevance維持である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

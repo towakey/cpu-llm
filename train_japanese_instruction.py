@@ -17,6 +17,7 @@ SEED = int(os.environ.get("SEED", "1337"))
 MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
 EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
+NEGATIVE_RATIO = float(os.environ.get("NEGATIVE_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
 MEMORY_DIM = int(os.environ.get("MEMORY_DIM", "32"))
@@ -192,6 +193,22 @@ def meta_episodic_memory_loss(model, episodes, stoi):
     return query_response_loss(model, queries, stoi, state)
 
 
+def distractor_instruction_loss(model, single_examples, stoi):
+    state = None
+    for _turn in range(random.choice([1, 2, 3])):
+        facts = []
+        for _row in range(BATCH_SIZE):
+            kind = random.choice(["食べ物", "色", "動物", "趣味"])
+            facts.append(split_episode(novel_episode(kind, stoi))[0])
+        state = write_memory_batch(model, facts, stoi, state)
+    state = (state[0].detach(), state[1].detach())
+    x, y, mask = batch_examples(single_examples, stoi)
+    logits = model(x, memory_state=state, update_memory=False)
+    losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction="none")
+    losses = losses.reshape(y.shape)
+    return (losses * mask).sum() / mask.sum()
+
+
 def main():
     random.seed(SEED)
     torch.manual_seed(SEED)
@@ -203,6 +220,7 @@ def main():
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         model.load_state_dict(source["model_state"])
     episodes = [text for text in examples if text.count("応答: ") == 2]
+    single_examples = [text for text in examples if text.count("応答: ") == 1]
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):
@@ -212,8 +230,10 @@ def main():
             loss = at.assoc_loss(model, x, y, positions)
         elif choice < ASSOC_RATIO + EPISODIC_RATIO:
             loss = meta_episodic_memory_loss(model, episodes, meta["stoi"])
+        elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO:
+            loss = distractor_instruction_loss(model, single_examples, meta["stoi"])
         else:
-            loss = instruction_loss(model, examples, meta["stoi"])
+            loss = instruction_loss(model, single_examples, meta["stoi"])
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -241,6 +261,7 @@ def main():
         "max_iters": MAX_ITERS,
         "assoc_ratio": ASSOC_RATIO,
         "episodic_ratio": EPISODIC_RATIO,
+        "negative_ratio": NEGATIVE_RATIO,
         "init_checkpoint": INIT_CHECKPOINT,
         "query_update": QUERY_UPDATE,
     }

@@ -529,11 +529,15 @@ class TitansLiteBlock(nn.Module):
 class TitansNextTokenMemoryBlock(nn.Module):
     """Titans-style fast weights storing causal previous-key -> current-value associations."""
 
-    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False):
+    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False):
         super().__init__()
         self.ln = RMSNorm(N_EMBD)
         self.q_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
         self.k_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.token_key = token_key
+        if token_key:
+            self.q_tok_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+            self.k_tok_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
         self.v_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
         self.theta_proj = nn.Linear(N_EMBD, 1)
         self.eta_proj = nn.Linear(N_EMBD, 1)
@@ -549,11 +553,16 @@ class TitansNextTokenMemoryBlock(nn.Module):
         self.theta_surprise = nn.Parameter(torch.tensor(1.0))
         self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None):
         residual = x
         z = self.ln(x)
-        q = F.normalize(self.q_proj(z), dim=-1)
-        k = F.normalize(self.k_proj(z), dim=-1)
+        q_raw = self.q_proj(z)
+        k_raw = self.k_proj(z)
+        if self.token_key and token_input is not None:
+            q_raw = q_raw + self.q_tok_proj(token_input)
+            k_raw = k_raw + self.k_tok_proj(token_input)
+        q = F.normalize(q_raw, dim=-1)
+        k = F.normalize(k_raw, dim=-1)
         v = self.v_proj(z)
         theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
         eta = torch.sigmoid(self.eta_proj(z))
@@ -597,21 +606,22 @@ class TitansNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         self.blocks = nn.ModuleList([
             GatedShortConvBlock(),
             GatedShortConvBlock(),
             GatedShortConvBlock(),
-            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive),
+            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key),
             LiteGQABlock(kv_heads=1),
         ])
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 
     def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None):
-        x = self.tok_emb(idx)
+        token_input = self.tok_emb(idx)
+        x = token_input
         memory = momentum = None
         if memory_state is not None:
             memory, momentum = memory_state
@@ -625,6 +635,7 @@ class TinyConvGqaNextMemory(nn.Module):
                     update=update_memory,
                     return_state=True,
                     update_mask=update_mask,
+                    token_input=token_input,
                 )
                 new_state = (memory, momentum)
             else:

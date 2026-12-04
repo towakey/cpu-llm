@@ -41,7 +41,7 @@ token embedding
 | persistent memory | pair学習前0.6% → 学習後90.9%、16個のnoise episode後も36.7%だが3/3はtop-1 |
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
-| 日本語episodic memory | 全47ケース中40 exact。学習済みfact/multi/rewriteは強いが、ランダムnovel valueは14/20 |
+| 日本語episodic memory | token-key memoryで全47ケースexact。ランダムnovel valueも20/20。固定応答は4/5 |
 | CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms。ただし現在の正しい生成ではmemory更新ありforwardを使う |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。

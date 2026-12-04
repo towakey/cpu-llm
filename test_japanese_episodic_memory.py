@@ -57,6 +57,7 @@ def main():
         alpha_scale=checkpoint.get("alpha_scale", 0.001),
         theta_scale=checkpoint.get("theta_scale", 0.2),
         adaptive=checkpoint.get("adaptive", True),
+        token_key=checkpoint.get("token_key", False),
     )
     model.load_state_dict(checkpoint["model_state"])
     model.eval()

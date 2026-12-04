@@ -320,6 +320,14 @@ OpenAI互換APIでも次を確認した。
 
 所感: これはかなり大きな前進だった。特に「write passとquery passを分けるmeta-training」は、memoryを使わせる上で本質的だった。一方でpaddingの副作用は思ったより大きく、memory系実験では損失maskだけでなく状態更新maskも必要だと分かった。
 
+### token-key memory
+
+random novel valueの連鎖copy不足を受け、memory key/queryへraw token embeddingを足す`token_key` variantを試した。初期projectionがrandomなままでは学習が不安定で800iter時点では47ケース中25、random novelも2/20だったが、追加1000iter後は47/47 exact、random novel 20/20になった。固定応答は5件中4件で、天気応答は退行した。
+
+これは「文脈依存keyだけでは生成時と書き込み時でkeyがずれる」という仮説を支持する。token identityをkey/queryへ混ぜるだけで、未学習の1-3文字valueでもpersistent memoryから正確にcopyできるようになった。CPUコスト増はprojection2個分だけで小さい。
+
+300iterの追加fine-tuneではfixed応答は改善せず、memoryも46/47・random19/20へ少し下がったため、現時点では`japanese_tokenkey2_seed1337.pt`を採用する。次の課題は、固定instruction応答とmemory copy能力を両立させるデータ比率と、より長いvalue・多fact容量である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

@@ -18,6 +18,7 @@ MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
 EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
+TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
 BATCH_SIZE = 8
 LR = float(os.environ.get("LR", "0.001"))
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/japanese_instruction_seed{SEED}.json")
@@ -182,7 +183,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=0.001, theta_scale=0.2, adaptive=True)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         model.load_state_dict(source["model_state"])
@@ -212,6 +213,7 @@ def main():
         "alpha_scale": 0.001,
         "theta_scale": 0.2,
         "adaptive": True,
+        "token_key": TOKEN_KEY,
     }
     torch.save(checkpoint, CHECKPOINT_PATH)
     result = {

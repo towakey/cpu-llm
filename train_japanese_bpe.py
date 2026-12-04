@@ -140,6 +140,99 @@ def sample_multi_fact_memory_batch(tok: SimpleBPETokenizer, batch_size: int, cor
     return teach_x, q_x, q_y, q_m, K
 
 
+REWRITE_TEMPLATES = [
+    # Verified zero-<|unk|> under the current tokenizer (uncovered chars destroy information)
+    ("訂正します。私の{attr}は{val}に変更します。", "了解です。{attr}を{val}に更新しました。"),
+    ("私の{attr}は{val}にしました。", "承知しました。{attr}は{val}ですね。"),
+    ("変更します。私の{attr}は{val}です。", "了解です。{attr}を{val}に更新しました。"),
+    ("私の{attr}は{val}でした。", "承知しました。{attr}は{val}ですね。"),
+    ("新しく私の{attr}は{val}にします。", "了解です。{attr}を{val}に更新しました。"),
+    ("私の{attr}は{val}に変えました。", "了解です。{attr}を{val}に更新しました。"),
+    ("やめました。私の{attr}は{val}です。", "承知しました。{attr}は{val}ですね。"),
+]
+
+
+def sample_multi_fact_rewrite_batch(tok: SimpleBPETokenizer, batch_size: int, corpus_ids: list[int] | None = None):
+    """K facts chained through memory, then ONE fact is rewritten, then either the rewritten
+    fact (expect new value) or a bystander fact (expect old value) is queried.
+    Teaches key-local selective overwrite in a crowded memory."""
+    pad = tok.pad_id
+    eos = tok.eos_id
+    special_end = len(tok.special_tokens)
+    teach_len = 40
+    q_len = 32
+    K = random.choice([2, 2, 3])
+
+    teach_x = torch.full((K + 1, batch_size, teach_len), pad, dtype=torch.long)
+    q_x = torch.full((batch_size, q_len), pad, dtype=torch.long)
+    q_y = torch.full((batch_size, q_len), pad, dtype=torch.long)
+    q_m = torch.zeros((batch_size, q_len), dtype=torch.bool)
+
+    def sample_value():
+        span_len = random.randint(1, 3)
+        if corpus_ids and random.random() < 0.5:
+            start = random.randint(0, len(corpus_ids) - span_len - 1)
+            return list(corpus_ids[start : start + span_len])
+        return [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
+
+    for row in range(batch_size):
+        attrs = random.sample(ATTR_SLOTS, K)
+        facts = [(attr, q_word, sample_value()) for attr, q_word in attrs]
+        for k, (attr, _, val_ids) in enumerate(facts):
+            ids = (
+                tok.encode("ユーザー: 覚えてください。私の" + attr + "は")
+                + val_ids
+                + tok.encode("です。\n応答: " + attr + "は")
+                + val_ids
+                + tok.encode("ですね。覚えました。")
+                + ([eos] if eos is not None else [])
+            )[:teach_len]
+            teach_x[k, row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
+
+        rw_pos = random.randrange(K)
+        rw_attr, _, _ = facts[rw_pos]
+        rw_val = sample_value()
+        user_tmpl, resp_tmpl = random.choice(REWRITE_TEMPLATES)
+        # build rewrite episode with value ids inserted piecewise
+        user_pre, user_post = user_tmpl.split("{val}")
+        user_pre = user_pre.format(attr=rw_attr)
+        resp_pre, resp_post = resp_tmpl.split("{val}")
+        resp_pre = resp_pre.format(attr=rw_attr)
+        rw_ids = (
+            tok.encode("ユーザー: " + user_pre)
+            + rw_val
+            + tok.encode(user_post + "\n応答: " + resp_pre)
+            + rw_val
+            + tok.encode(resp_post)
+            + ([eos] if eos is not None else [])
+        )[:teach_len]
+        teach_x[K, row, : len(rw_ids)] = torch.tensor(rw_ids, dtype=torch.long)
+
+        # query either the rewritten fact (60%) or a bystander (40%)
+        if random.random() < 0.6:
+            attr, q_word, val_ids = rw_attr, facts[rw_pos][1], rw_val
+        else:
+            others = [i for i in range(K) if i != rw_pos]
+            oi = random.choice(others)
+            attr, q_word, val_ids = facts[oi]
+        p_ids = tok.encode(f"ユーザー: 私の{attr}は{q_word}\n応答: ")
+        r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
+        ids = (p_ids + r_ids)[: q_len + 1]
+        x = [pad] * q_len
+        y = [pad] * q_len
+        m = [False] * q_len
+        n = len(ids) - 1
+        for i in range(n):
+            x[i] = ids[i]
+            y[i] = ids[i + 1]
+        for i in range(max(0, len(p_ids) - 1), n):
+            m[i] = True
+        q_x[row] = torch.tensor(x, dtype=torch.long)
+        q_y[row] = torch.tensor(y, dtype=torch.long)
+        q_m[row] = torch.tensor(m, dtype=torch.bool)
+    return teach_x, q_x, q_y, q_m, K + 1
+
+
 ATTR_SLOTS = [
     ("好きな色", "何色ですか"),
     ("好きな食べ物", "何ですか"),
@@ -376,7 +469,7 @@ def main():
         attn_scale_mode="cos",
         n_mem_heads=2,
         n_persist_heads=2,
-        mem_head_dim=int(os.environ.get("MEM_HEAD_DIM", "32")),
+        mem_head_dim=int(os.environ.get("MEM_HEAD_DIM", "64")),
         chunk_size=32,
         persist_alpha_scale=1e-4,
         key_feature="l2",
@@ -390,17 +483,26 @@ def main():
     final_loss = 0.0
     for step in range(MAX_ITERS):
         r = torch.rand(()).item()
-        if cross_pool and r < 0.15:
+        if cross_pool and r < 0.10:
             ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
             # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory
             _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True, write_mask=(ep1_x != tok.pad_id))
             mem_only = (mem_state[0], None)  # Clear last_key across episode boundary
             logits = model(ep2_x, memory_state=mem_only, update_memory=False)
             loss = masked_ce_loss(logits, ep2_y, ep2_m)
-        elif r < 0.35:
+        elif r < 0.25:
             teach_x, q_x, q_y, q_m, K = sample_multi_fact_memory_batch(tok, BATCH_SIZE, corpus_ids)
             state = None
             for k in range(K):
+                wmask = (teach_x[k] != tok.pad_id)
+                _, mem_state = model(teach_x[k], memory_state=state, update_memory=True, return_memory_state=True, write_mask=wmask)
+                state = (mem_state[0], None)  # Clear last_key across episode boundary
+            logits = model(q_x, memory_state=state, update_memory=False)
+            loss = masked_ce_loss(logits, q_y, q_m)
+        elif r < 0.35:
+            teach_x, q_x, q_y, q_m, n_ep = sample_multi_fact_rewrite_batch(tok, BATCH_SIZE, corpus_ids)
+            state = None
+            for k in range(n_ep):
                 wmask = (teach_x[k] != tok.pad_id)
                 _, mem_state = model(teach_x[k], memory_state=state, update_memory=True, return_memory_state=True, write_mask=wmask)
                 state = (mem_state[0], None)  # Clear last_key across episode boundary

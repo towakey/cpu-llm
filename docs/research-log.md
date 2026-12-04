@@ -640,3 +640,13 @@ server側も`copy_replace_strength` default 0で寿司→ラーメンrewrite、�
 
 注目点: これは推論時のretrieval重み付けだけの変更で、再学習なしに自然文writeが65→74/76まで改善した。naturalとcanonicalのgapはほぼ解消したと言える。
 
+### 表現多様化: 表面形式一般化は完全解決するが容量とトレードオフ
+
+Issue #3で特定した「write/queryの表面形式にretrievalが結合している」問題に対し、episodic学習にwrite変種(`私の好きなXはYです。`/`XはYが好きです。`)とquery変種(`Xは何が好きですか？`/`好きなXを教えて`)をVARIETY_RATIO=0.5で混ぜて1500iter追加学習した。
+
+結果、passage QAの全12 write×query組合せが**10/10**になり表面形式一般化は完全に解決。control(memoryなし)は0/10のままなのでparametric暗記ではなくmemory参照の一般化である。in-context提示も0/10のまま。
+
+しかしcanonical 100件capacityが99/100→**33/100**へ大幅退行(β4でも53/100止まり)。scaling 48/49(-1)、capacity 21/21・episodic 47/47は維持。表面形式への不変性を獲得する過程でhidden keyの個別fact識別精度が犠牲になったと解釈し、3000iterの長期追加学習で両立できるか検証中。
+
+教訓: 一般化と容量は同じhidden key容量を奪い合う。両立にはkey次元の拡大か、invarianceとdiscriminationを分離する機構が必要かもしれない。
+

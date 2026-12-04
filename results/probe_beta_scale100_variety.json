@@ -1,0 +1,18 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_variety_seed1337.pt",
+  "count": 100,
+  "scales": {
+    "1.0": {
+      "exact": 24,
+      "total": 100
+    },
+    "2.0": {
+      "exact": 33,
+      "total": 100
+    },
+    "4.0": {
+      "exact": 53,
+      "total": 100
+    }
+  }
+}

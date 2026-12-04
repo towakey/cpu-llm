@@ -17,6 +17,7 @@ SEED = int(os.environ.get("SEED", "1337"))
 MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
 EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
+VARIETY_RATIO = float(os.environ.get("VARIETY_RATIO", "0"))
 NEGATIVE_RATIO = float(os.environ.get("NEGATIVE_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
@@ -179,7 +180,21 @@ CATEGORY_KINDS = ["食べ物", "色", "動物", "趣味", "映画", "音楽", "�
 
 
 def make_memory_episode(kind, value):
-    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。◆\nユーザー: 好きな{kind}は？\n応答: {value}です。◆"
+    write = f"好きな{kind}は{value}です。"
+    query = f"好きな{kind}は？"
+    if random.random() < VARIETY_RATIO:
+        write = random.choice([
+            write,
+            f"私の好きな{kind}は{value}です。",
+            f"{kind}は{value}が好きです。",
+        ])
+    if random.random() < VARIETY_RATIO:
+        query = random.choice([
+            query,
+            f"{kind}は何が好きですか？",
+            f"好きな{kind}を教えて",
+        ])
+    return f"ユーザー: {write}\n応答: はい。◆\nユーザー: {query}\n応答: {value}です。◆"
 
 
 def novel_episode(kind, stoi):

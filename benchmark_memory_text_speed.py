@@ -38,7 +38,9 @@ def main():
         alpha_scale=checkpoint.get("alpha_scale", 0.001), theta_scale=checkpoint.get("theta_scale", 0.2),
         adaptive=checkpoint.get("adaptive", True), token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
-        ngram_key=checkpoint.get("ngram_key", False), memory_kind=checkpoint.get("memory_kind", "fast"),
+        ngram_key=checkpoint.get("ngram_key", False), trigram_key=checkpoint.get("trigram_key", False),
+        token_value=checkpoint.get("token_value", False),
+        sparse_key=checkpoint.get("sparse_key", False), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])
     model.eval()

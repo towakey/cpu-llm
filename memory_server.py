@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_ack_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_tri_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -28,6 +28,9 @@ model = ac.TinyConvGqaNextMemory(
         token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
         ngram_key=checkpoint.get("ngram_key", False),
+        trigram_key=checkpoint.get("trigram_key", False),
+        token_value=checkpoint.get("token_value", False),
+        sparse_key=checkpoint.get("sparse_key", False),
         memory_kind=checkpoint.get("memory_kind", "fast"),
     )
 model.load_state_dict(checkpoint["model_state"], strict=False)

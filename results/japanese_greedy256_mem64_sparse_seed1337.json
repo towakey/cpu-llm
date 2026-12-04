@@ -1,0 +1,13 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 541831,
+  "final_loss": 2.355318546295166,
+  "elapsed_sec": 135.0010256767273,
+  "max_iters": 1000,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.5,
+  "negative_ratio": 0.3,
+  "delim_ratio": 0.0,
+  "init_checkpoint": "checkpoints/japanese_greedy256_mem64_tri_seed1337.pt",
+  "query_update": false
+}

@@ -1,0 +1,26 @@
+{
+  "ack": {
+    "len3": 19,
+    "len8": 15,
+    "len12": 13,
+    "total_per_length": 20
+  },
+  "trigram": {
+    "len3": 19,
+    "len8": 19,
+    "len12": 16,
+    "total_per_length": 20
+  },
+  "token_value": {
+    "len3": 19,
+    "len8": 19,
+    "len12": 14,
+    "total_per_length": 20
+  },
+  "multi7_random": {
+    "ack": 16,
+    "trigram": 16,
+    "total": 21
+  },
+  "note": "same random seeds across checkpoints; isolated single-fact copy"
+}

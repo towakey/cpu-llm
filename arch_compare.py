@@ -529,7 +529,7 @@ class TitansLiteBlock(nn.Module):
 class TitansNextTokenMemoryBlock(nn.Module):
     """Titans-style fast weights storing causal previous-key -> current-value associations."""
 
-    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, ngram_key=False):
+    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, vocab_size=0):
         super().__init__()
         self.ln = RMSNorm(N_EMBD)
         self.q_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
@@ -542,7 +542,17 @@ class TitansNextTokenMemoryBlock(nn.Module):
         if ngram_key:
             self.q_prev_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
             self.k_prev_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.trigram_key = trigram_key
+        if trigram_key:
+            self.q_prev2_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+            self.k_prev2_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+            nn.init.zeros_(self.q_prev2_proj.weight)
+            nn.init.zeros_(self.k_prev2_proj.weight)
         self.v_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.token_value = token_value
+        if token_value:
+            self.v_tok_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+            nn.init.zeros_(self.v_tok_proj.weight)
         self.theta_proj = nn.Linear(N_EMBD, 1)
         self.eta_proj = nn.Linear(N_EMBD, 1)
         self.alpha_proj = nn.Linear(N_EMBD, 1)
@@ -551,13 +561,19 @@ class TitansNextTokenMemoryBlock(nn.Module):
         self.ln_mlp = RMSNorm(N_EMBD)
         self.mlp = SwiGLU()
         self.memory_dim = memory_dim
+        self.sparse_key = sparse_key
+        self.sparse_vocab = vocab_size + 1 if sparse_key else 0
+        self.key_dim = memory_dim + (2 * self.sparse_vocab if sparse_key else 0)
+        if sparse_key:
+            self.dense_scale = nn.Parameter(torch.tensor(1.0))
+            self.sparse_scale = nn.Parameter(torch.tensor(0.5))
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
         self.adaptive = adaptive
         self.theta_surprise = nn.Parameter(torch.tensor(1.0))
         self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
         residual = x
         z = self.ln(x)
         q_raw = self.q_proj(z)
@@ -569,26 +585,68 @@ class TitansNextTokenMemoryBlock(nn.Module):
             prev_input = F.pad(token_input[:, :-1], (0, 0, 1, 0))
             q_raw = q_raw + self.q_prev_proj(prev_input)
             k_raw = k_raw + self.k_prev_proj(prev_input)
+        if self.trigram_key and token_input is not None:
+            prev_input_once = F.pad(token_input[:, :-1], (0, 0, 1, 0))
+            prev2_input = F.pad(prev_input_once[:, :-1], (0, 0, 1, 0))
+            q_raw = q_raw + self.q_prev2_proj(prev2_input)
+            k_raw = k_raw + self.k_prev2_proj(prev2_input)
         q = F.normalize(q_raw, dim=-1)
         k = F.normalize(k_raw, dim=-1)
+        q_sparse = k_sparse = None
+        if self.sparse_key and token_ids is not None:
+            def shifted_ids(shift):
+                return F.pad(token_ids[:, :-shift], (shift, 0), value=self.sparse_vocab - 1) if shift else token_ids
+            parts = []
+            for shift in range(2):
+                parts.append(F.one_hot(shifted_ids(shift), num_classes=self.sparse_vocab).to(q.dtype))
+            sparse = torch.cat(parts, dim=-1)
+            sparse = sparse / math.sqrt(2.0)
+            q_sparse = sparse
+            k_sparse = sparse
         v = self.v_proj(z)
+        if self.token_value and token_input is not None:
+            v = v + self.v_tok_proj(token_input)
         theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
         eta = torch.sigmoid(self.eta_proj(z))
         alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
         batch, seq_len, _ = z.shape
+        separate_sparse = self.sparse_key and q_sparse is not None
         if memory is None:
-            memory = torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype)
+            if separate_sparse:
+                memory = (
+                    torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype),
+                    torch.zeros(batch, self.memory_dim, q_sparse.size(-1), device=z.device, dtype=z.dtype),
+                )
+            else:
+                memory = torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype)
         if momentum is None:
-            momentum = torch.zeros_like(memory)
+            if separate_sparse:
+                momentum = (torch.zeros_like(memory[0]), torch.zeros_like(memory[1]))
+            else:
+                momentum = torch.zeros_like(memory)
         outputs = []
         for t in range(seq_len):
-            query = q[:, t].unsqueeze(-1)
-            outputs.append(torch.bmm(memory, query).squeeze(-1))
+            if separate_sparse:
+                memory_dense, memory_sparse = memory
+                momentum_dense, momentum_sparse = momentum
+                query_dense = q[:, t].unsqueeze(-1)
+                query_sparse = q_sparse[:, t].unsqueeze(-1)
+                pred_read = torch.bmm(memory_dense, query_dense).squeeze(-1) + torch.bmm(memory_sparse, query_sparse).squeeze(-1)
+                outputs.append(pred_read)
+            else:
+                query = q[:, t].unsqueeze(-1)
+                outputs.append(torch.bmm(memory, query).squeeze(-1))
             if update and t > 0:
-                key = k[:, t - 1].unsqueeze(-1)
-                pred = torch.bmm(memory, key).squeeze(-1)
+                if separate_sparse:
+                    key_dense = k[:, t - 1].unsqueeze(-1)
+                    key_sparse = k_sparse[:, t - 1].unsqueeze(-1)
+                    pred = torch.bmm(memory_dense, key_dense).squeeze(-1) + torch.bmm(memory_sparse, key_sparse).squeeze(-1)
+                else:
+                    key = k[:, t - 1].unsqueeze(-1)
+                    pred = torch.bmm(memory, key).squeeze(-1)
                 error = pred - v[:, t]
-                grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
+                if not separate_sparse:
+                    grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
                 theta_t = theta[:, t].unsqueeze(-1)
                 eta_t = eta[:, t].unsqueeze(-1)
                 alpha_t = alpha[:, t].unsqueeze(-1)
@@ -603,8 +661,18 @@ class TitansNextTokenMemoryBlock(nn.Module):
                     strength = pred.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
                     theta_t = torch.clamp(theta_t * (1.0 + F.softplus(self.theta_surprise) * surprise), max=0.5)
                     alpha_t = torch.clamp(alpha_t * (1.0 + F.softplus(self.alpha_surprise) * strength * surprise), max=0.2)
-                momentum = eta_t * momentum - theta_t * grad
-                memory = (1.0 - alpha_t) * memory + momentum
+                if separate_sparse:
+                    grad_dense = torch.bmm(error.unsqueeze(-1), key_dense.transpose(1, 2))
+                    grad_sparse = torch.bmm(error.unsqueeze(-1), key_sparse.transpose(1, 2))
+                    momentum_dense = eta_t * momentum_dense - theta_t * grad_dense
+                    momentum_sparse = eta_t * momentum_sparse - theta_t * grad_sparse
+                    memory_dense = (1.0 - alpha_t) * memory_dense + momentum_dense
+                    memory_sparse = (1.0 - alpha_t) * memory_sparse + momentum_sparse
+                    memory = (memory_dense, memory_sparse)
+                    momentum = (momentum_dense, momentum_sparse)
+                else:
+                    momentum = eta_t * momentum - theta_t * grad
+                    memory = (1.0 - alpha_t) * memory + momentum
         y = torch.stack(outputs, dim=1)
         x = residual + self.out_proj(y)
         x = x + self.mlp(self.ln_mlp(x))
@@ -638,7 +706,7 @@ class EpisodicCacheMemoryBlock(nn.Module):
         self.mlp = SwiGLU()
         self.memory_dim = memory_dim
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
         residual = x
         z = self.ln(x)
         q_raw = self.q_proj(z)
@@ -722,7 +790,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.theta_surprise = nn.Parameter(torch.tensor(1.0))
         self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
         residual = x
         z = self.ln(x)
         sq = F.normalize(self.sq_proj(z), dim=-1)
@@ -798,7 +866,7 @@ class DualNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, memory_kind="fast"):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, memory_kind="fast"):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         if memory_kind == "cache":
@@ -806,7 +874,7 @@ class TinyConvGqaNextMemory(nn.Module):
         elif memory_kind == "dual":
             memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive)
         else:
-            memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key)
+            memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key, trigram_key=trigram_key, token_value=token_value, sparse_key=sparse_key, vocab_size=vocab_size)
         attention_block = LiteGQABlock(kv_heads=1)
         if memory_after_attention:
             self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), attention_block, memory_block])
@@ -832,6 +900,7 @@ class TinyConvGqaNextMemory(nn.Module):
                     return_state=True,
                     update_mask=update_mask,
                     token_input=token_input,
+                    token_ids=idx,
                 )
                 new_state = (memory, momentum)
             else:

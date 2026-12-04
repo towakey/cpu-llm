@@ -148,3 +148,8 @@ key-value episodic cacheも試したが、宣言文と質問文の表現差を�
 - [研究方向](research-direction.md)
 - [研究ログ](research-log.md)
 - [実験結果JSON](../results/)
+
+
+## Q11: sparse copy memoryを安定化できるか
+
+one-hot sparse keyはdense key干渉を減らすはずだが、現状の分離channel実装ではscaling 24/49に失敗した。write時hidden valueとresponse時に必要な表現のずれ、最初数tokenのcontext不一致、dense/sparse channel間のerror共有が候補。context-independentなtoken valueとchannel別output projectionを持つcopy memoryを設計できるか。

@@ -409,6 +409,14 @@ cache単独の失敗を受け、fast-weight memoryをcontext-key semantic memory
 
 容量自体はまだ14/21で、`なです`のようなdelimiter込みvalueと、7件保持時の3文字copyが残課題である。ただしsemantic retrieval・relevance・ack・noise耐性は実用実験の最低ラインにかなり近づいた。
 
+### trigram key、token-value、sparse copy memoryの比較
+
+token+bigram keyにtrigram keyを追加した。追加projectionはzero initし、greedy256 acknowledgmentモデルから継続学習した。通常評価はfixed 5/5、episodic 47/47、scaling 48/49、memoryあり通常応答20/20、ack 8/8、memory recall 10/10を維持し、capacityは15/21となった。単独factのrandom value copyではlen8が15/20→19/20、len12が13/20→16/20まで改善したため、長いvalue copyには効果がある。速度は約1.53ms/charで、ack版1.48ms/charより少し遅いがchar-levelより速い。server smoke testでもack・挨拶・2件memory recallが成功したので現行server checkpointに採用した。
+
+token-value projectionも試したが、v_proj出力norm約19-26に対しtoken-value寄与は約0.15-0.21しかなく、1000iterではほぼ使われなかった。評価もtrigramと同じかlen12で悪く、現時点では効果なしと判断した。
+
+さらにone-hot sparse trigram/bigram copy memoryを分離channelとして試した。狙いはrandom value同士のdense key干渉を避けることだったが、学習lossが2.35程度に悪化し、scaling 24/49、len3以上0/5と失敗した。原因候補は、(1)最初の2-3tokenではwrite時とgeneration時のtrigram contextが一致しない、(2)sparse memoryがwrite時context付きhidden valueをそのまま返すためresponse時の表現とずれる、(3)dense semantic memoryとsparse copy memoryが同じerrorを共有して学習が不安定になることである。token-chain copyにはsparse keyだけでなく、context-independentなtoken valueとchannel別outputが必要そうだ。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

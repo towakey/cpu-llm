@@ -22,7 +22,7 @@ CHECKPOINT_PATH = Path(
 MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
 EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))
 PORT = int(os.environ.get("PORT", "8000"))
-CPU_THREADS = int(os.environ.get("CPU_THREADS", "4"))
+CPU_THREADS = int(os.environ.get("CPU_THREADS", str(os.cpu_count() or 4)))
 SURPRISE_ENV = os.environ.get("SURPRISE_THRESHOLD", "2.5")
 SURPRISE_THRESHOLD = None if SURPRISE_ENV.lower() in ("none", "off", "") else float(SURPRISE_ENV)
 
@@ -107,7 +107,7 @@ class MemoryEngine:
             return self.tokenizer.decode(ids, skip_special=True)
         return "".join(self.itos[i] for i in ids)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def _commit_legacy(self, ids: list[int], state):
         for start in range(0, len(ids), self.block_size):
             chunk = ids[start : start + self.block_size]
@@ -115,7 +115,7 @@ class MemoryEngine:
             _, state = self.model(x, memory_state=state, update_memory=True, return_memory_state=True)
         return (state[0].clone(), state[1].clone())
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def generate(self, prompt: str, max_tokens: int = 120, temperature: float = 0.0):
         prompt_ids = self.encode(prompt)
         with self.lock:

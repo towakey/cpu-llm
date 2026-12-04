@@ -555,7 +555,7 @@ class CPUDeltaLM(nn.Module):
             return logits, new_mem
         return logits
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def commit_memory(
         self,
         ids: list[int],
@@ -591,7 +591,7 @@ class CPUDeltaLM(nn.Module):
             )
         return self.memory_block.reset_fast_state(state)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def generate_cached(
         self,
         prompt_ids: list[int],

@@ -426,3 +426,20 @@ iter3時点でN=4混雑メモリ内のrewrite成功率は17%だった。原因�
 2. パディングのメモリ書き込みは遮断せよ
 3. 容量の物理限界はmem_head_dimでスケールする。dim64で実用域(4-6事実)に到達
 4. 残る限界: N=8 first-taught想起と共用テンプレートのキー相関。これは次のアーキテクチャ改善(キーの畳み込み文脈化等)の正当な対象
+
+### イテレーション5: 増分デコード速度のプロファイルと準ゼロコスト高速化
+
+#### プロファイル発見(`profile_decode.py`)
+
+1トークン増分forwardの内訳はmm 18%のみで、slice(79回/step)・mul(48回)・transpose(43回)等数百の微小opが支配的な**オーバーヘッド支配**だった。matmul最適化や量子化では頭打ちになり、op数自体の削減が本質。torch.compileはWindows非対応(torch 2.1)で使用不可。
+
+#### 適用した準ゼロコスト改善(計 +27%)
+
+- `torch.set_num_threads`: 4→8(os.cpu_count)で +15%(231→267 tok/s)。memory_serverはcpu_countデフォルト化
+- `@torch.no_grad` → `@torch.inference_mode`(generate_cached/commit_memory等)でさらに +11%(263→293 tok/s)
+
+合計: 日本語BPEモデルの実測デコード 207-234 → 270-293 tok/s。テスト内小型モデルでは409.8 tok/s(4.8x)を記録。
+
+#### 残るボトルネック(将来の課題)
+
+微小opのPython dispatch overhead。抜本解決には(a)op融合の手作業リライト(工数大、見込み1.3-1.5x)、(b)ONNX Runtimeへのオフロード、(c)Linux/WSLでのtorch.compile利用、のいずれかが必要。

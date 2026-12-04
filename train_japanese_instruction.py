@@ -27,6 +27,7 @@ NGRAM_KEY = os.environ.get("NGRAM_KEY", "0") == "1"
 TRIGRAM_KEY = os.environ.get("TRIGRAM_KEY", "0") == "1"
 TOKEN_VALUE = os.environ.get("TOKEN_VALUE", "0") == "1"
 SPARSE_KEY = os.environ.get("SPARSE_KEY", "0") == "1"
+RANDOM_KEY_DIM = int(os.environ.get("RANDOM_KEY_DIM", "0"))
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
@@ -252,7 +253,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, memory_kind=MEMORY_KIND)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, memory_kind=MEMORY_KIND)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         current = model.state_dict()
@@ -325,6 +326,7 @@ def main():
         "trigram_key": TRIGRAM_KEY,
         "token_value": TOKEN_VALUE,
         "sparse_key": SPARSE_KEY,
+        "random_key_dim": RANDOM_KEY_DIM,
         "memory_kind": MEMORY_KIND,
         "init_memory": INIT_MEMORY,
     }

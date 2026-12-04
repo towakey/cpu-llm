@@ -429,6 +429,10 @@ semantic fast memoryとsparse bigram copy memoryを分け、copy valueをtoken e
 
 episodic meta-training内でmulti modeの比率を25%→50%へ上げてtrigramモデルを継続学習した。公式評価はscaling 48/49、capacity 15/21、memoryあり通常応答20/20、ack 8/8、memory recall 10/10で変わらなかった。random 7件multiは16/21→17/21と小幅改善したが、残る失敗は3文字valueの中終端copyであり、学習比率だけではlinear memory干渉を解消できていない。
 
+### random Fourier feature key
+
+線形fast-weight memoryのcross-talkを減らすため、normalized dense keyを192次元random Fourier featureへ写像する実験をした。学習loss自体は0.13まで下がったが、scaling 0/49、capacity 4/21でmemory recallがほぼ全滅した。通常応答だけは残ったため、kernel化したkeyがwrite時とquery/generation時で一致せず、memoryを使わない方向へcollapseしたと考えられる。非線形keyだけでは解決できず、少なくとも同じtoken chainが厳密に一致する構造が必要である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

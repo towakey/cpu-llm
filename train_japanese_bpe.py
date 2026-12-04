@@ -439,12 +439,49 @@ def evaluate_model(model: CPUDeltaLM, tok: SimpleBPETokenizer, eval_examples: li
     }
 
 
+
+def sample_wiki_lm_batch(chunks: list[list[int]], block_size: int, batch_size: int):
+    """Random contiguous windows from real Wikipedia text, full LM loss."""
+    xs, ys, masks = [], [], []
+    for _ in range(batch_size):
+        ids = random.choice(chunks)
+        start = random.randint(0, len(ids) - block_size - 1)
+        window = ids[start : start + block_size + 1]
+        xs.append(window[:-1])
+        ys.append(window[1:])
+        masks.append([True] * block_size)
+    return (
+        torch.tensor(xs, dtype=torch.long),
+        torch.tensor(ys, dtype=torch.long),
+        torch.tensor(masks, dtype=torch.bool),
+    )
+
+
+@torch.no_grad()
+def wiki_val_loss(model: CPUDeltaLM, chunks: list[list[int]], block_size: int, n_batches: int = 12) -> float:
+    model.eval()
+    losses = []
+    for _ in range(n_batches):
+        x, y, m = sample_wiki_lm_batch(chunks, block_size, 8)
+        logits = model(x, update_memory=False)
+        losses.append(masked_ce_loss(logits, y, m).item())
+    model.train()
+    return sum(losses) / len(losses)
+
+
 def main():
     torch.set_num_threads(THREADS)
     random.seed(SEED)
     torch.manual_seed(SEED)
 
-    tok = SimpleBPETokenizer.load(DATA_DIR / "tokenizer.json")
+    use_wiki = os.environ.get("WIKI", "0") == "1"
+    wiki_dir = ROOT / "data" / "wiki_pretrain"
+    tok_path = (wiki_dir / "tokenizer.json") if use_wiki else (DATA_DIR / "tokenizer.json")
+    tok = SimpleBPETokenizer.load(tok_path)
+    wiki_train_chunks = wiki_val_chunks = None
+    if use_wiki:
+        wiki_train_chunks = torch.load(wiki_dir / "train_chunks.pt", weights_only=False)
+        wiki_val_chunks = torch.load(wiki_dir / "val_chunks.pt", weights_only=False)
     train_examples = json.loads((DATA_DIR / "train_examples.json").read_text(encoding="utf-8"))
     eval_examples = json.loads((DATA_DIR / "eval_examples.json").read_text(encoding="utf-8"))
     agent_cases = json.loads((DATA_DIR / "agent_memory_cases.json").read_text(encoding="utf-8"))
@@ -483,14 +520,18 @@ def main():
     final_loss = 0.0
     for step in range(MAX_ITERS):
         r = torch.rand(()).item()
-        if cross_pool and r < 0.10:
+        if use_wiki and r < 0.35:
+            x, y, m = sample_wiki_lm_batch(wiki_train_chunks, cfg.block_size, BATCH_SIZE)
+            logits = model(x, update_memory=True)
+            loss = masked_ce_loss(logits, y, m)
+        elif cross_pool and r < (0.10 if not use_wiki else 0.42):
             ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
             # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory
             _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True, write_mask=(ep1_x != tok.pad_id))
             mem_only = (mem_state[0], None)  # Clear last_key across episode boundary
             logits = model(ep2_x, memory_state=mem_only, update_memory=False)
             loss = masked_ce_loss(logits, ep2_y, ep2_m)
-        elif r < 0.25:
+        elif r < (0.25 if not use_wiki else 0.52):
             teach_x, q_x, q_y, q_m, K = sample_multi_fact_memory_batch(tok, BATCH_SIZE, corpus_ids)
             state = None
             for k in range(K):
@@ -499,7 +540,7 @@ def main():
                 state = (mem_state[0], None)  # Clear last_key across episode boundary
             logits = model(q_x, memory_state=state, update_memory=False)
             loss = masked_ce_loss(logits, q_y, q_m)
-        elif r < 0.35:
+        elif r < (0.35 if not use_wiki else 0.60):
             teach_x, q_x, q_y, q_m, n_ep = sample_multi_fact_rewrite_batch(tok, BATCH_SIZE, corpus_ids)
             state = None
             for k in range(n_ep):
@@ -508,7 +549,7 @@ def main():
                 state = (mem_state[0], None)  # Clear last_key across episode boundary
             logits = model(q_x, memory_state=state, update_memory=False)
             loss = masked_ce_loss(logits, q_y, q_m)
-        elif r < 0.65:
+        elif r < (0.65 if not use_wiki else 0.80):
             x, y, m = sample_open_vocab_copy_batch(tok, cfg.block_size, BATCH_SIZE, corpus_ids)
             logits = model(x, update_memory=True)
             loss = masked_ce_loss(logits, y, m)
@@ -528,6 +569,9 @@ def main():
 
     elapsed = time.time() - t0
     eval_res = evaluate_model(model, tok, eval_examples, agent_cases)
+    if use_wiki:
+        eval_res["wiki_val_loss"] = round(wiki_val_loss(model, wiki_val_chunks, cfg.block_size), 4)
+        eval_res["wiki_train_loss_reference"] = round(wiki_val_loss(model, wiki_train_chunks[:10], cfg.block_size), 4)
 
     ckpt = {
         "arch": "cpu_delta_lm",

@@ -70,19 +70,20 @@ class SimpleBPETokenizer:
         max_token_len: int = 6,
     ) -> "SimpleBPETokenizer":
         word_counts: Counter[tuple[str, ...]] = Counter()
-        chars: set[str] = set()
+        char_counts: Counter[str] = Counter()
         for text in texts:
             parts = self._special_re.split(text) if self._special_re else [text]
             for part in parts:
                 if not part or part in self._special_set:
                     continue
                 for chunk in self._pretokenize(part):
-                    chars.update(chunk)
+                    char_counts.update(chunk)
                     word_counts[tuple(chunk)] += 1
 
         vocab = list(self.special_tokens)
         vocab.extend(BYTE_TOKENS)
-        for ch in sorted(chars):
+        # Rare chars are not seeded: byte fallback covers them, keeping the vocab budget for merges.
+        for ch in sorted(c for c, n in char_counts.items() if n >= min_freq):
             if ch not in self._special_set:
                 vocab.append(ch)
 

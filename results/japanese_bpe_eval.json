@@ -1,18 +1,18 @@
 {
   "arch": "cpu_delta_lm_japanese_bpe",
-  "params": 962180,
-  "vocab_size": 896,
+  "params": 1103492,
+  "vocab_size": 2000,
   "max_iters": 2800,
-  "elapsed_sec": 408.11,
-  "ms_per_iter": 145.76,
-  "final_loss": 0.0824,
+  "elapsed_sec": 392.75,
+  "ms_per_iter": 140.27,
+  "final_loss": 0.0015,
   "eval": {
     "core_exact": "8/8",
-    "holdout_in_context_exact": "15/16",
+    "holdout_in_context_exact": "12/16",
     "cross_session_recall_exact": "8/8",
-    "cross_session_after_noise_exact": "8/8",
+    "cross_session_after_noise_exact": "7/8",
     "cross_session_rewrite_exact": "8/8",
-    "cpu_decode_tok_per_sec": 253.3,
+    "cpu_decode_tok_per_sec": 188.8,
     "core_rows": [
       {
         "prompt": "こんにちは",
@@ -79,8 +79,8 @@
       },
       {
         "expected": "あなたの好きな色は茶色です。",
-        "actual": "あなたの好きな色は茶色ですね。覚えました。",
-        "exact": false
+        "actual": "あなたの好きな色は茶色です。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな食べ物はパスタです。",
@@ -124,13 +124,13 @@
       },
       {
         "expected": "あなたの使用OSはDebianです。",
-        "actual": "あなたの使用OSはDebianです。",
-        "exact": true
+        "actual": "あなたの使用OSはDebiseltaです。",
+        "exact": false
       },
       {
         "expected": "あなたの使用OSはFedoraです。",
-        "actual": "あなたの使用OSはFedoraです。",
-        "exact": true
+        "actual": "あなたの使用OSはFeddアルです。",
+        "exact": false
       },
       {
         "expected": "あなたの好きなエディタはHelixです。",
@@ -144,13 +144,13 @@
       },
       {
         "expected": "あなたのプロジェクト名はOrionです。",
-        "actual": "あなたのプロジェクト名はOrionです。",
-        "exact": true
+        "actual": "あなたのプロジェクト名はOriです。",
+        "exact": false
       },
       {
         "expected": "あなたのプロジェクト名はPulseです。",
-        "actual": "あなたのプロジェクト名はPulseです。",
-        "exact": true
+        "actual": "あなたのプロジェクト名はPulsEです。",
+        "exact": false
       }
     ],
     "persistent_rows": [
@@ -236,12 +236,14 @@
         "old_expected": "あなたのプロジェクト名はSIGMAです。",
         "old_actual": "あなたのプロジェクト名はSIGMAです。",
         "old_exact": true,
-        "after_noise_actual": "あなたのプロジェクト名はSIGMAです。",
-        "after_noise_exact": true,
+        "after_noise_actual": "あなたのプロジェクト名はSIGMです。",
+        "after_noise_exact": false,
         "rewrite_expected": "あなたのプロジェクト名はCPU-LLMです。",
         "rewrite_actual": "あなたのプロジェクト名はCPU-LLMです。",
         "rewrite_exact": true
       }
-    ]
+    ],
+    "wiki_val_loss": 6.8594,
+    "wiki_train_loss_reference": 0.6633
   }
 }

@@ -1,0 +1,9 @@
+{
+  "vocab_size": 2000,
+  "train_articles": 22,
+  "val_articles": 1,
+  "train_tokens": 52595,
+  "val_tokens": 14894,
+  "train_chars_per_token": 1.201,
+  "val_chars_per_token": 1.293
+}

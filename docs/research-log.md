@@ -465,3 +465,30 @@ iter3時点でN=4混雑メモリ内のrewrite成功率は17%だった。原因�
 - 標準評価: core 8/8, cross-session 8/8, after-noise 8/8, rewrite 8/8, holdout 15/16, 253 tok/s
 
 これで「訓練中に一度も現れない任意の文字列を、その場で教えられてコピーし、記憶し、後日想起できる」というCPU小型モデルのエージェント記憶の中核要件が完全に成立した。
+
+
+## Iteration 7: 実コーパス（日本語Wikipedia）事前学習パイロット
+
+### パイプライン
+- `fetch_wiki_corpus.py`: Wikipedia API で記事本文を取得（バッチ+バックオフ）。ランダム記事はスタブだらけで非効率と判明し、主要記事タイトル直接指定に切替。
+- `prepare_wiki_pretrain.py`: テンプレートコーパス+wiki混合でBPE再学習・wiki窓データ生成。
+- `bpe_tokenizer.py` 修正: 低頻度文字を字種シードから除外しbyte fallbackに任せる（語彙予算をマージに集中）。これをしないとwikiの漢字種類だけで語彙が溢れマージゼロになる重大バグだった。
+- vocab 2000 / min_freq=2 → merges 368, 圧縮 1.29 chars/token（小コーパスではこれが限界）
+
+### 結果（vocab=2000, 1.10M params, 52.6K train tokens）
+| 指標 | iter6 | iter7 (wiki混合) |
+|---|---|---|
+| core_exact | 8/8 | 8/8 |
+| cross_session_recall | 8/8 | 8/8 |
+| rewrite | 8/8 | 8/8 |
+| after_noise | 8/8 | 7/8 |
+| holdout copying | 16/16 | 12/16 |
+| decode速度 | ~253 tok/s | 188.8 tok/s (語彙増の影響) |
+| **wiki train loss** | — | **0.663** |
+| **wiki val loss (未知記事)** | — | **6.859** (chance=ln2000≈7.6) |
+
+### 知見
+1. **記憶能力は実テキスト混合学習に耐える**（8/8維持）——マルチタスク統合は破綻しない。
+2. **暗記はできるが汎化しない**: train 0.66 vs val 6.86 の巨大なギャップ。tokens/params = 0.05 は逆転状態で、理論通り過学習。
+3. holdout copying 12/16 への退行は語彙再構成の副作用と思われる（要個別検証）。
+4. 次の問い: val loss はデータ量で下がるか（稀少性）、それとも1層Attention+Deltaメモリでは実テキストLMが構造的に無理なのか（アーキテクチャ欠陥）？→ iter8でコーパスを10-100倍にスケールし学習曲線で切り分ける。

@@ -433,6 +433,12 @@ episodic meta-training内でmulti modeの比率を25%→50%へ上げてtrigram�
 
 線形fast-weight memoryのcross-talkを減らすため、normalized dense keyを192次元random Fourier featureへ写像する実験をした。学習loss自体は0.13まで下がったが、scaling 0/49、capacity 4/21でmemory recallがほぼ全滅した。通常応答だけは残ったため、kernel化したkeyがwrite時とquery/generation時で一致せず、memoryを使わない方向へcollapseしたと考えられる。非線形keyだけでは解決できず、少なくとも同じtoken chainが厳密に一致する構造が必要である。
 
+### dual sparse copy memoryの追加学習で容量改善
+
+dual sparse copy memoryをさらに2段階継続学習した。1段階目ではscaling 46/49・capacity 17/21、2段階目の`japanese_greedy256_mem64_dualsparse3_seed1337.pt`でscaling 48/49・capacity 17/21となり、trigram fast memoryの精度を保ったまま7カテゴリ容量を15/21から改善した。fixed 5/5、episodic 47/47、memoryあり通常応答20/20、ack 8/8、memory recall 10/10も維持し、server smoke testでもfact宣言ack・挨拶・2件recallが成功した。
+
+速度は測定ばらつきがあるが、再測定では約2.58ms/token・1.55ms/charで、trigram fast memoryと同程度、char-levelより速い。残るscaling失敗は`ああ`のような反復bigramの潰れで、sparse bigramだけでは繰り返し列を区別できないことが明確になった。次はbigramとtrigramを併用するmulti-scale sparse copy keyを試す。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

@@ -562,3 +562,9 @@ hidden-key版はfixed応答3/5へ退行したが、episodic比率を0.5→0.3へ
 
 server側では「好きなXはYです。」というユーザー発言を、memoryへ書く前に「好きなXは？→Yです。」というcanonical QA形式へ正規化するようにした。OpenAI互換server smokeでは、通常の食べ物memory、noise後recall、未知kind `あいう`→`メモ`のrecallが全て成功した。現行server checkpointは`japanese_greedy256_mem64_hiddenkeyinst_seed1337.pt`へ更新した。
 
+### cache上限・write選択性の追加確認
+
+cache上限を1024へ増やすとcanonical random-kind memoryは49/76まで改善したが、40件では19/40に留まる。write gate thresholdを0.7/0.9へ上げても結果は変わらず、現行checkpointではgateがほぼ飽和している可能性が高い。canonical writeの応答部分だけを`update_mask`で書き込むselective writeは48/76でほぼ同等だった。つまり現状の40件級失敗は単なるentry数ではなく、未知kind間のcopy-key衝突とretrieval混線が主因と考えられる。
+
+長期memoryを440 entriesまで増やした探索的server計測では生成速度が約4ms/charまで低下した。容量だけでなく、cache参照を疎index化するか、無関係entryを書かないconsolidation policyが必要。
+

@@ -13,6 +13,22 @@ CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_greedy256
 RESULT = ROOT / os.environ.get("RESULT", "results/memory_manyfacts_greedy256_copycachegate2.json")
 WRITE_MODE = os.environ.get("WRITE_MODE", "natural")
 MAX_COPY_ENTRIES = int(os.environ.get("MAX_COPY_ENTRIES", "0"))
+WRITE_THRESHOLD = float(os.environ.get("WRITE_THRESHOLD", "0"))
+
+
+def update_selective(model, text, stoi, state=None):
+    ids = ms.encode(text, stoi)
+    prefix_len = len(ms.encode(text[:text.index("応答: ") + len("応答: ")], stoi))
+    mask = [False] * len(ids)
+    for index in range(max(prefix_len - 1, 0), len(ids)):
+        mask[index] = True
+    for start in range(0, len(ids), ac.BLOCK_SIZE):
+        chunk = ids[start:start + ac.BLOCK_SIZE]
+        chunk_mask = mask[start:start + ac.BLOCK_SIZE]
+        x = torch.tensor([chunk], dtype=torch.long)
+        update_mask = torch.tensor([chunk_mask], dtype=torch.bool)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, update_mask=update_mask)
+    return state
 
 
 def main():
@@ -39,6 +55,8 @@ def main():
     model.load_state_dict(checkpoint["model_state"])
     if MAX_COPY_ENTRIES and hasattr(model.blocks[4], "max_copy_entries"):
         model.blocks[4].max_copy_entries = MAX_COPY_ENTRIES
+    if WRITE_THRESHOLD and hasattr(model.blocks[4], "copy_write_threshold"):
+        model.blocks[4].copy_write_threshold = WRITE_THRESHOLD
     model.eval()
     random.seed(77)
     chars = [ch for ch in ms.VALUE_CHARS if ch in stoi]
@@ -57,7 +75,7 @@ def main():
                 text = f"ユーザー: 好きな{kind}は？\n応答: {value}です。◆\n"
             else:
                 text = ms.fact(kind, value)
-            state = ms.update(model, text, stoi, state)
+            state = update_selective(model, text, stoi, state) if WRITE_MODE == "canonical" else ms.update(model, text, stoi, state)
         for index, (kind, value) in enumerate(facts):
             actual = ms.generate(model, stoi, itos, f"好きな{kind}は？", state)
             expected = f"{value}です。"

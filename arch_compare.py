@@ -799,6 +799,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.hidden_key = hidden_key
         self.hidden_key_scale = 0.5
         self.max_copy_entries = 1024
+        self.copy_write_threshold = 0.5
         self.length_key_scale = 1.0
         if length_key:
             lengths = [1] * (self.sparse_vocab if self.sparse_vocab else vocab_size + 1) if token_lengths is None else list(token_lengths) + [1]
@@ -1036,7 +1037,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                         values = values * (1.0 - 0.9 * replacement).unsqueeze(-1)
                     keys = torch.cat([keys, new_key.unsqueeze(1)], dim=1)
                     values = torch.cat([values, (new_value * write_gate.unsqueeze(-1)).unsqueeze(1)], dim=1)
-                    active_entries = (write_gate > 0.5).unsqueeze(1)
+                    active_entries = (write_gate > self.copy_write_threshold).unsqueeze(1)
                     valid = torch.cat([valid, active_entries], dim=1)
                     if keys.size(1) > self.max_copy_entries:
                         keys = keys[:, -self.max_copy_entries:]

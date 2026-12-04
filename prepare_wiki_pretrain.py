@@ -30,14 +30,18 @@ def main():
     tmpl_examples = json.loads((ROOT / "data/japanese_bpe/train_examples.json").read_text(encoding="utf-8"))
     tmpl_texts = [ex["prompt"] + ex["response"] for ex in tmpl_examples]
 
-    t0 = time.time()
-    corpus_texts = [a["text"] for a in articles] + tmpl_texts
-    tok = SimpleBPETokenizer().train(corpus_texts, vocab_size=VOCAB_SIZE, min_freq=2, max_token_len=6)
-    print(f"tokenizer trained in {time.time() - t0:.1f}s, vocab={tok.vocab_size}")
-    tok.save(OUT / "tokenizer.json")
+    if (OUT / "tokenizer.json").exists():
+        tok = SimpleBPETokenizer.load(OUT / "tokenizer.json")
+        print(f"tokenizer reused, vocab={tok.vocab_size}")
+    else:
+        t0 = time.time()
+        corpus_texts = [a["text"] for a in articles] + tmpl_texts
+        tok = SimpleBPETokenizer().train(corpus_texts, vocab_size=VOCAB_SIZE, min_freq=2, max_token_len=6)
+        print(f"tokenizer trained in {time.time() - t0:.1f}s, vocab={tok.vocab_size}")
+        tok.save(OUT / "tokenizer.json")
 
     # encode articles; split train/val by article
-    random.shuffle(articles)
+    articles.sort(key=lambda a: a['title'])
     n_val = max(1, int(len(articles) * 0.05))
     val_articles, train_articles = articles[:n_val], articles[n_val:]
 

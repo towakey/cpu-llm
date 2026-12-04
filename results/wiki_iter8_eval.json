@@ -1,0 +1,249 @@
+{
+  "arch": "cpu_delta_lm_japanese_bpe",
+  "params": 1103492,
+  "vocab_size": 2000,
+  "max_iters": 2800,
+  "elapsed_sec": 400.49,
+  "ms_per_iter": 143.03,
+  "final_loss": 0.0034,
+  "eval": {
+    "core_exact": "8/8",
+    "holdout_in_context_exact": "16/16",
+    "cross_session_recall_exact": "8/8",
+    "cross_session_after_noise_exact": "8/8",
+    "cross_session_rewrite_exact": "8/8",
+    "cpu_decode_tok_per_sec": 236.1,
+    "core_rows": [
+      {
+        "prompt": "こんにちは",
+        "expected": "こんにちは。何を手伝いますか。",
+        "actual": "こんにちは。何を手伝いますか。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "おはよう",
+        "expected": "おはようございます。今日もよろしくお願いします。",
+        "actual": "おはようございます。今日もよろしくお願いします。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "名前は",
+        "expected": "私はCPUで動く小型の日本語AIモデルです。",
+        "actual": "私はCPUで動く小型の日本語AIモデルです。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "自己紹介して",
+        "expected": "私はCPUで動く小型の日本語AIモデルです。",
+        "actual": "私はCPUで動く小型の日本語AIモデルです。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "日本語で答えて",
+        "expected": "はい。日本語でお答えします。",
+        "actual": "はい。日本語でお答えします。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "今日の天気は",
+        "expected": "申し訳ありませんが、現在の天気情報にはアクセスできません。",
+        "actual": "申し訳ありませんが、現在の天気情報にはアクセスできません。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "ありがとう",
+        "expected": "どういたしまして。他にあれば言ってください。",
+        "actual": "どういたしまして。他にあれば言ってください。",
+        "exact": true,
+        "finish": "stop"
+      },
+      {
+        "prompt": "何ができますか",
+        "expected": "短い会話や、教えてもらった設定を記憶して答えることができます。",
+        "actual": "短い会話や、教えてもらった設定を記憶して答えることができます。",
+        "exact": true,
+        "finish": "stop"
+      }
+    ],
+    "holdout_rows": [
+      {
+        "expected": "あなたの好きな色は橙です。",
+        "actual": "あなたの好きな色は橙です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きな色は茶色です。",
+        "actual": "あなたの好きな色は茶色です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きな食べ物はパスタです。",
+        "actual": "あなたの好きな食べ物はパスタです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きな食べ物は餃子です。",
+        "actual": "あなたの好きな食べ物は餃子です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの住んでいる場所は横浜です。",
+        "actual": "あなたの住んでいる場所は横浜です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの住んでいる場所は札幌です。",
+        "actual": "あなたの住んでいる場所は札幌です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きな動物はペンギンです。",
+        "actual": "あなたの好きな動物はペンギンです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きな動物はイルカです。",
+        "actual": "あなたの好きな動物はイルカです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの趣味は将棋です。",
+        "actual": "あなたの趣味は将棋です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの趣味は登山です。",
+        "actual": "あなたの趣味は登山です。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの使用OSはDebianです。",
+        "actual": "あなたの使用OSはDebianです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの使用OSはFedoraです。",
+        "actual": "あなたの使用OSはFedoraです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きなエディタはHelixです。",
+        "actual": "あなたの好きなエディタはHelixです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたの好きなエディタはZedです。",
+        "actual": "あなたの好きなエディタはZedです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたのプロジェクト名はOrionです。",
+        "actual": "あなたのプロジェクト名はOrionです。",
+        "exact": true
+      },
+      {
+        "expected": "あなたのプロジェクト名はPulseです。",
+        "actual": "あなたのプロジェクト名はPulseです。",
+        "exact": true
+      }
+    ],
+    "persistent_rows": [
+      {
+        "attr": "好きな色",
+        "old_expected": "あなたの好きな色は青です。",
+        "old_actual": "あなたの好きな色は青です。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの好きな色は青です。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの好きな色は赤です。",
+        "rewrite_actual": "あなたの好きな色は赤です。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "好きな食べ物",
+        "old_expected": "あなたの好きな食べ物は寿司です。",
+        "old_actual": "あなたの好きな食べ物は寿司です。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの好きな食べ物は寿司です。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの好きな食べ物はラーメンです。",
+        "rewrite_actual": "あなたの好きな食べ物はラーメンです。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "住んでいる場所",
+        "old_expected": "あなたの住んでいる場所は東京です。",
+        "old_actual": "あなたの住んでいる場所は東京です。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの住んでいる場所は東京です。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの住んでいる場所は大阪です。",
+        "rewrite_actual": "あなたの住んでいる場所は大阪です。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "好きな動物",
+        "old_expected": "あなたの好きな動物は猫です。",
+        "old_actual": "あなたの好きな動物は猫です。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの好きな動物は猫です。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの好きな動物は犬です。",
+        "rewrite_actual": "あなたの好きな動物は犬です。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "趣味",
+        "old_expected": "あなたの趣味は読書です。",
+        "old_actual": "あなたの趣味は読書です。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの趣味は読書です。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの趣味は散歩です。",
+        "rewrite_actual": "あなたの趣味は散歩です。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "使用OS",
+        "old_expected": "あなたの使用OSはWindowsです。",
+        "old_actual": "あなたの使用OSはWindowsです。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの使用OSはWindowsです。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの使用OSはLinuxです。",
+        "rewrite_actual": "あなたの使用OSはLinuxです。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "好きなエディタ",
+        "old_expected": "あなたの好きなエディタはVSCodeです。",
+        "old_actual": "あなたの好きなエディタはVSCodeです。",
+        "old_exact": true,
+        "after_noise_actual": "あなたの好きなエディタはVSCodeです。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたの好きなエディタはVimです。",
+        "rewrite_actual": "あなたの好きなエディタはVimです。",
+        "rewrite_exact": true
+      },
+      {
+        "attr": "プロジェクト名",
+        "old_expected": "あなたのプロジェクト名はSIGMAです。",
+        "old_actual": "あなたのプロジェクト名はSIGMAです。",
+        "old_exact": true,
+        "after_noise_actual": "あなたのプロジェクト名はSIGMAです。",
+        "after_noise_exact": true,
+        "rewrite_expected": "あなたのプロジェクト名はCPU-LLMです。",
+        "rewrite_actual": "あなたのプロジェクト名はCPU-LLMです。",
+        "rewrite_exact": true
+      }
+    ],
+    "wiki_val_loss": 4.7941,
+    "wiki_train_loss_reference": 4.1883
+  }
+}

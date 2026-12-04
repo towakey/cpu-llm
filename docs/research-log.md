@@ -439,6 +439,14 @@ dual sparse copy memoryをさらに2段階継続学習した。1段階目ではs
 
 速度は測定ばらつきがあるが、再測定では約2.58ms/token・1.55ms/charで、trigram fast memoryと同程度、char-levelより速い。残るscaling失敗は`ああ`のような反復bigramの潰れで、sparse bigramだけでは繰り返し列を区別できないことが明確になった。次はbigramとtrigramを併用するmulti-scale sparse copy keyを試す。
 
+### repeat augmentationとdelimiter再試行
+
+反復valueを増やしたmeta-trainingでは、scaling 48/49・capacity 17/21・fixed 5/5・episodic 47/47・memoryあり通常応答20/20・ack 8/8・memory recall 10/10を維持した。重要なのは、capacity評価で`なです`を除く17件がすべて通り、失敗がdelimiterをvalueに含む同一ケースだけに集約されたことである。server smoke testも成功したので、`japanese_greedy256_mem64_repeat_seed1337.pt`を現行server checkpointにした。
+
+bigram+trigramのmulti-scale sparse keyはscaling 47/49・capacity 17/21で、反復copyの主失敗を解決できなかった。これはtrigram不足だけでなく、write時とgeneration時で最初数tokenのcontextが一致しないboundary問題が主因と分かる。
+
+delimiter込みvalueを20%で再学習すると、単独factの`なです`は解決した。しかしmulti後では残り、len8 copyが1件悪化してscaling 47/49となったため現行採用はしない。残課題は、(1) delimiter tokenを含むvalueのmulti干渉、(2) `ああ`のような即時反復のboundary copyである。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

@@ -82,6 +82,7 @@ def main():
         token_value=checkpoint.get("token_value", False),
         sparse_key=checkpoint.get("sparse_key", False),
         random_key_dim=checkpoint.get("random_key_dim", 0),
+        multiscale_key=checkpoint.get("multiscale_key", False),
         memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])

@@ -41,8 +41,8 @@ token embedding
 | persistent memory | pair学習前0.6% → 学習後90.9%、16個のnoise episode後も36.7%だが3/3はtop-1 |
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
-| 日本語episodic memory | greedy256 tokenizer + semantic fast memory + sparse bigram copy memoryでscaling 48/49、episodic 47/47、multi 10/10、noise 5/5、memoryあり通常応答20/20、ack 8/8、memory recall 10/10。7カテゴリ容量は17/21 |
-| CPU速度 | dual sparse版は`すしです。`生成で約1.55ms/char。char-level版約2.19ms/charより約29%速い |
+| 日本語episodic memory | greedy256 tokenizer + semantic fast memory + sparse bigram copy memoryでscaling 48/49、episodic 47/47、multi 10/10、noise 5/5、memoryあり通常応答20/20、ack 8/8、memory recall 10/10。7カテゴリ容量は17/21（delimiter非含有ケースは全通過） |
+| CPU速度 | dual sparse版は`すしです。`生成で約1.2-1.5ms/char。char-level版約2.19ms/charより速い |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
 

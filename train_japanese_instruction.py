@@ -28,7 +28,9 @@ TRIGRAM_KEY = os.environ.get("TRIGRAM_KEY", "0") == "1"
 TOKEN_VALUE = os.environ.get("TOKEN_VALUE", "0") == "1"
 SPARSE_KEY = os.environ.get("SPARSE_KEY", "0") == "1"
 RANDOM_KEY_DIM = int(os.environ.get("RANDOM_KEY_DIM", "0"))
+MULTISCALE_KEY = os.environ.get("MULTISCALE_KEY", "0") == "1"
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
+REPEAT_RATIO = float(os.environ.get("REPEAT_RATIO", "0.2"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
 BATCH_SIZE = 8
@@ -168,7 +170,13 @@ def make_memory_episode(kind, value):
 
 def novel_episode(kind, stoi):
     chars = [ch for ch in VALUE_CHARS if ch in stoi]
-    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
+    if random.random() < REPEAT_RATIO:
+        length = random.choice([2, 3, 4, 6, 8])
+        unit_len = random.choice([1, 1, 2])
+        unit = "".join(random.choice(chars) for _ in range(unit_len))
+        value = (unit * ((length + unit_len - 1) // unit_len))[:length]
+    else:
+        value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
     if random.random() < DELIM_RATIO:
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3]))) + "です"
     return make_memory_episode(kind, value)
@@ -253,7 +261,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, memory_kind=MEMORY_KIND)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, multiscale_key=MULTISCALE_KEY, memory_kind=MEMORY_KIND)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         current = model.state_dict()
@@ -327,6 +335,7 @@ def main():
         "token_value": TOKEN_VALUE,
         "sparse_key": SPARSE_KEY,
         "random_key_dim": RANDOM_KEY_DIM,
+        "multiscale_key": MULTISCALE_KEY,
         "memory_kind": MEMORY_KIND,
         "init_memory": INIT_MEMORY,
     }
@@ -341,6 +350,7 @@ def main():
         "episodic_ratio": EPISODIC_RATIO,
         "negative_ratio": NEGATIVE_RATIO,
         "delim_ratio": DELIM_RATIO,
+        "repeat_ratio": REPEAT_RATIO,
         "init_checkpoint": INIT_CHECKPOINT,
         "query_update": QUERY_UPDATE,
     }

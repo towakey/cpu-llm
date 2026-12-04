@@ -32,7 +32,7 @@ token embedding
 | associative recall | 通常Transformer 13.4%、conv-only 1.5%、fast memory 90.6% |
 | persistent memory | pair学習前0.3% → 学習後95.4%、16個のnoise episode後も85.8% |
 | memory書き換え | `Qz`学習後に`Qa`を12回入れると`a`がtop-1 |
-| CPU速度 | fast memoryありは約38-46ms/iterで、conv+Lite GQAの約16ms/iterより遅い |
+| CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`を使っています。
 

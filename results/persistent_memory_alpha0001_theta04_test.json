@@ -1,0 +1,58 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\conv3_next_memory_multitask_alpha0001_theta04_seed1337.pt",
+  "episode": "QzRxScQzRxScQzRxScQzRxSc",
+  "before": [
+    {
+      "key": "Q",
+      "value": "z",
+      "probability": 0.002321844454854727,
+      "rank": 34,
+      "top_id": 1,
+      "correct_top": false
+    },
+    {
+      "key": "R",
+      "value": "x",
+      "probability": 0.0008388275746256113,
+      "rank": 37,
+      "top_id": 53,
+      "correct_top": false
+    },
+    {
+      "key": "S",
+      "value": "c",
+      "probability": 0.007482609711587429,
+      "rank": 20,
+      "top_id": 58,
+      "correct_top": false
+    }
+  ],
+  "after": [
+    {
+      "key": "Q",
+      "value": "z",
+      "probability": 0.9712514877319336,
+      "rank": 1,
+      "top_id": 64,
+      "correct_top": true
+    },
+    {
+      "key": "R",
+      "value": "x",
+      "probability": 0.9087551832199097,
+      "rank": 1,
+      "top_id": 62,
+      "correct_top": true
+    },
+    {
+      "key": "S",
+      "value": "c",
+      "probability": 0.9932750463485718,
+      "rank": 1,
+      "top_id": 41,
+      "correct_top": true
+    }
+  ],
+  "mean_probability_before": 0.0035477605803559222,
+  "mean_probability_after": 0.9577605724334717
+}

@@ -212,6 +212,32 @@ one-shot memoryはまだ弱い。`Qz Rx Sc`を1回だけ見せた場合の平均
 
 所感: forgettingと書き換えは明確なトレードオフ。固定的なalphaだけでは限界がありそう。次はsurpriseが大きいときだけ忘却や学習率を上げる、Titans本来に近いadaptiveな制御が必要。
 
+### theta_scale比較
+
+`theta_scale=0.4` でもmultitask学習した。学習後の associative recall は90.0%、val lossは1.924と少し良かった。しかしpersistent memoryの実用面では改善しなかった。
+
+| theta_scale | persistent memory | 16 noise後 | one-shot | rewrite |
+|---:|---:|---:|---:|---|
+| 0.2 | 95.4% | 85.8% | 37.0% | top-1成功 |
+| 0.4 | 95.8% | 85.5% | 30.4% | 失敗 |
+
+注目点は、学習前にthetaを大きくすればone-shotが強くなるわけではないこと。外側の学習がゲート重みを調整してしまうため、推論時だけthetaを上げたときの効果はそのまま残らなかった。今後は固定thetaではなく、surprise依存のthetaを学習対象にする必要がある。
+
+### 推論速度
+
+学習iterationはfast memoryありで約38msと遅い。一方、batch1・seq64のforwardだけ測るとかなり小さい。
+
+| モデル | batch1 forward |
+|---|---:|
+| modern transformer | 1.15ms |
+| conv×3+Lite GQA | 1.29ms |
+| fast memoryあり、更新あり | 4.76ms |
+| fast memoryあり、読み取り専用 | 2.05ms |
+
+HermesAgent向けには、経験を書き込むときだけ更新あり、生成中は読み取り専用にできる。つまり実際の生成時はbaselineの1.6倍程度で済む可能性がある。学習時の38ms/iterほど悲観しなくてよさそう。
+
+所感: ここは予想より良い結果。Pythonループなのでさらに最適化は必要だが、「CPUで全く使えない」レベルではない。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

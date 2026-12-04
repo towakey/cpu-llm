@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "data" / "japanese_char"
-DST = ROOT / "data" / "japanese_greedy"
-VOCAB_SIZE = 384
+DST = ROOT / __import__("os").environ.get("OUT_DIR", "data/japanese_greedy")
+VOCAB_SIZE = int(__import__("os").environ.get("VOCAB_SIZE", "384"))
 MAX_LEN = 8
 
 

@@ -590,3 +590,7 @@ copy cacheの類似entry suppression `0.9 * similarity^8`が、独立したfact�
 
 結果、canonical random-kind memoryは74/76・40件38/40を維持し、rewrite stressは9/10→10/10へ改善。scaling 49/49、capacity 21/21、episodic 47/47も維持した。40件後のentriesは440→345へ減り、長期memory生成速度は探索計測で約4.0ms/char→約2.98ms/charまで改善した。compaction自体はwrite時O(entries^2)なので、さらに長期化するならhash/index化が必要。
 
+### value-only writeは失敗
+
+cache entriesを減らすため、canonical writeの応答suffix `です。◆`を省き、value部分だけを書く selective writeを試した。しかしcanonical random-kind memoryは1/76へ崩壊した。suffix遷移は単なる重複ではなく、value終端と応答終了を制御する役割を持つ。削れるのはexact duplicateに限られる。
+

@@ -14,6 +14,7 @@ RESULT = ROOT / os.environ.get("RESULT", "results/memory_manyfacts_greedy256_cop
 WRITE_MODE = os.environ.get("WRITE_MODE", "natural")
 MAX_COPY_ENTRIES = int(os.environ.get("MAX_COPY_ENTRIES", "0"))
 WRITE_THRESHOLD = float(os.environ.get("WRITE_THRESHOLD", "0"))
+VALUE_ONLY = os.environ.get("VALUE_ONLY", "0") == "1"
 REPLACE_STRENGTH = os.environ.get("REPLACE_STRENGTH", "")
 
 
@@ -21,7 +22,13 @@ def update_selective(model, text, stoi, state=None):
     ids = ms.encode(text, stoi)
     prefix_len = len(ms.encode(text[:text.index("応答: ") + len("応答: ")], stoi))
     mask = [False] * len(ids)
-    for index in range(max(prefix_len - 1, 0), len(ids)):
+    end = len(ids)
+    if VALUE_ONLY:
+        response = text[text.index("応答: ") + len("応答: "):]
+        value = response[:response.index("です。")]
+        prefix_value = text[:text.index("応答: ") + len("応答: ")] + value
+        end = len(ms.encode(prefix_value, stoi))
+    for index in range(max(prefix_len - 1, 0), end):
         mask[index] = True
     for start in range(0, len(ids), ac.BLOCK_SIZE):
         chunk = ids[start:start + ac.BLOCK_SIZE]

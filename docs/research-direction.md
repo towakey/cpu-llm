@@ -1,0 +1,68 @@
+# 研究方向
+
+## 目標
+
+CPUでも実用的に動く小規模LLMアーキテクチャを作り、最終的にHermesAgentなどのエージェントのローカルモデルとして使えるようにする。
+
+単なる小型LLMではなく、**動作するたびに経験をmemoryへ書き込み、後の推論で再利用する**ことを目指している。
+
+## 現在の仮説
+
+```text
+短畳み込み = ローカルな文章構造を安く処理
+小さいAttention = 厳密な長距離参照
+fast-weight memory = 経験を重みへ圧縮して保持
+```
+
+この3つを分業させれば、全部を大きなTransformerで処理するよりCPU向きになるはず、という仮説で進めている。
+
+現在のモデル:
+
+```text
+token embedding
+→ gated short conv(k=4) + SwiGLU ×3
+→ Titans風 next-token fast-weight memory(memory_dim=32)
+→ Lite GQA attention ×1
+→ output head
+```
+
+## 分かってきたこと
+
+- conv-onlyは速いが、厳密なコピー参照がほぼできない
+- 小さいAttentionを1層足すだけでコピー参照は解決する
+- fast-weight memoryは正規化とzero-initを入れるとassociative recallが約90%になる
+- memoryは独立したepisodeをまたいで保持できる
+- 無関係な入力を何度も見ても、forgettingを小さくすればmemoryは残る
+- 生成時はmemory読み取り専用にでき、CPU速度は思ったほど悪くない
+
+## まだ解けていないこと
+
+- one-shotで確実に覚えられない
+- 古い記憶の保持と新しい記憶への書き換えがトレードオフ
+- associative memoryの容量・干渉を正確に測れていない
+- Shakespeare multitaskでは通常LM精度が落ちる
+- 文字レベルShakespeareモデルなので、HermesAgentの実用回答はできない
+
+詳細と意見募集中の課題は [open-questions.md](open-questions.md) にまとめている。
+
+## 非目標
+
+- ChatGPT級の汎用モデルをすぐ作ること
+- 大規模GPUクラスタ前提の学習
+- 既存LLMをそのままラップするだけのエージェント
+
+## 進め方
+
+1. 小さい合成タスクで能力を分離して測る
+2. 通常LM lossだけで判断しない
+3. 速度・参数量・memory保持・書き換えをセットで見る
+4. 失敗も含めて `docs/research-log.md` と `results/` に残す
+5. 定期的にGitHubへcommit/pushする
+
+## これからの主な方向
+
+1. surprise依存のadaptive memory更新
+2. memory容量と干渉の測定
+3. memory更新のCPUコスト削減
+4. BPE/sentencepieceへの移行
+5. HermesAgent向けinstructionデータでの検証

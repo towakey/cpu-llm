@@ -4,6 +4,14 @@ CPUでも実用的に動く小規模LLMアーキテクチャを作るための�
 
 最終目標は、HermesAgentなどのエージェントからOpenAI互換API経由で使えるローカルモデルです。
 
+## 研究の方向と意見募集
+
+- 研究方向と全体像: [docs/research-direction.md](docs/research-direction.md)
+- 未解決課題と意見募集中の論点: [docs/open-questions.md](docs/open-questions.md)
+- 試行錯誤の経緯: [docs/research-log.md](docs/research-log.md)
+
+GitHub Issuesに `Research question / architecture feedback` テンプレートを用意しています。アーキテクチャ、評価方法、関連研究、直感レベルの意見も歓迎です。
+
 ## 現在の最有力構成
 
 ```text

@@ -1,0 +1,26 @@
+name: Research question / architecture feedback
+description: cpu-llmの研究方向や未解決課題への意見
+title: "[Research] "
+body:
+  - type: input
+    id: question-id
+    attributes:
+      label: 対象の課題ID
+      description: docs/open-questions.md のQ番号。複数でも全体への意見でも大丈夫です。
+      placeholder: Q1, Q2, overall など
+    validations:
+      required: false
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 意見・アイデア
+      description: 思いつき、関連研究、反証、実験案など歓迎です。
+    validations:
+      required: true
+  - type: textarea
+    id: experiment
+    attributes:
+      label: 試してほしい実験案
+      description: あれば具体的に。なくても大丈夫です。
+    validations:
+      required: false

@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_attmem64_gate_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_attmem64_userwrite_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -27,6 +27,8 @@ model = ac.TinyConvGqaNextMemory(
         adaptive=checkpoint.get("adaptive", False),
         token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
+        ngram_key=checkpoint.get("ngram_key", False),
+        memory_kind=checkpoint.get("memory_kind", "fast"),
     )
 model.load_state_dict(checkpoint["model_state"], strict=False)
 model.eval()
@@ -39,6 +41,14 @@ memory_state = None
 if MEMORY_PATH.exists():
     saved = torch.load(MEMORY_PATH, map_location="cpu", weights_only=False)
     memory_state = (saved["memory"], saved["momentum"])
+
+
+def clone_part(value):
+    if torch.is_tensor(value):
+        return value.clone()
+    if isinstance(value, tuple):
+        return tuple(clone_part(part) for part in value)
+    return value
 
 
 def encode(text):
@@ -64,7 +74,7 @@ def update_memory(ids, state):
 
 
 @torch.no_grad()
-def generate(prompt, max_tokens=120, temperature=0.8):
+def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
     global memory_state
     prompt_ids = encode(prompt)
     with memory_lock:
@@ -81,25 +91,40 @@ def generate(prompt, max_tokens=120, temperature=0.8):
                 break
             generated.append(next_id)
             context.append(next_id)
-        write_ids = prompt_ids + generated
-        if meta.get("eos") and meta["eos"] in stoi:
-            write_ids = write_ids + [stoi[meta["eos"]]]
+        if memory_text is None:
+            write_ids = prompt_ids + generated
+            if meta.get("eos") and meta["eos"] in stoi:
+                write_ids = write_ids + [stoi[meta["eos"]]]
+        else:
+            write_ids = encode(memory_text)
         state = update_memory(write_ids, state)
-        memory_state = (state[0].clone(), state[1].clone())
+        memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return decode(generated).strip(), len(prompt_ids), len(generated)
+
+
+def message_content(message):
+    content = message.get("content", "")
+    if isinstance(content, list):
+        return "".join(part.get("text", "") for part in content if isinstance(part, dict))
+    return content
 
 
 def messages_to_prompt(messages):
     parts = []
     for message in messages:
         role = message.get("role", "user")
-        content = message.get("content", "")
-        if isinstance(content, list):
-            content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+        content = message_content(message)
         role_name = {"user": "ユーザー", "assistant": "応答", "system": "システム"}.get(role, role)
         parts.append(f"{role_name}: {content}")
     return "\n".join(parts) + "\n応答: "
+
+
+def latest_user_memory_text(messages):
+    for message in reversed(messages):
+        if message.get("role", "user") == "user":
+            return "ユーザー: " + message_content(message) + "\n"
+    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -127,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
             prompt = messages_to_prompt(request.get("messages", []))
             max_tokens = min(int(request.get("max_tokens", 120)), 512)
             temperature = float(request.get("temperature", 0.8))
-            text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature)
+            text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, latest_user_memory_text(request.get("messages", [])))
             with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
             self.send_json({

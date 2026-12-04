@@ -44,7 +44,7 @@ def generate(model, stoi, itos, prompt, state):
 
 
 def fact(kind, value):
-    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。◆"
+    return f"ユーザー: 好きな{kind}は{value}です。\n"
 
 
 def main():
@@ -60,6 +60,8 @@ def main():
         alpha_scale=checkpoint.get("alpha_scale", 0.001), theta_scale=checkpoint.get("theta_scale", 0.2),
         adaptive=checkpoint.get("adaptive", True), token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
+        ngram_key=checkpoint.get("ngram_key", False),
+        memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
@@ -102,7 +104,7 @@ def main():
         state = update(model, fact("食べ物", value), stoi)
         for index in range(noise_count):
             prompt, answer = noise_dialogues[index % len(noise_dialogues)]
-            state = update(model, f"ユーザー: {prompt}\n応答: {answer}◆", stoi, state)
+            state = update(model, f"ユーザー: {prompt}\n", stoi, state)
         actual = generate(model, stoi, itos, "好きな食べ物は？", state)
         add("noise", f"noise-{noise_count}", f"{value}です。", actual)
 

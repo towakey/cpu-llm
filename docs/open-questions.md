@@ -128,6 +128,21 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 - queryとmemory keyのcosine類似度、prediction error、attention entropyのどれが使えるか
 - 通常会話はmemory readを弱め、fact質問だけ強める仕組みをouter trainingだけで学べるか
 
+## Q10: semantic retrievalとexact copyを分離すべきか
+
+### 現象
+
+bigram-token keyを持つfast-weight memoryは、multi-fact 10/10、memoryあり通常応答20/20まで来た。一方、random 3文字valueを使う7カテゴリ容量評価では14/21で、3文字目のcopyや語尾が崩れる。memory_dimを128へ増やしても改善しなかった。
+
+key-value episodic cacheも試したが、宣言文と質問文の表現差を越えられず、null slotや言語priorへ逃げてmemory recall 0になった。診断では`ユーザー`や`応答`など表層的なkeyへ一致していた。
+
+### 聞きたいこと
+
+- semantic retrieval用memoryとexact copy用memoryを分けるhybridは有効か
+- copy用keyはunigram/bigram/hidden stateのどれがよいか
+- cache retrievalで宣言文から質問文への表現差を埋めるには何が必要か
+- memoryへ書く単位をtoken遷移ではなくfact単位にすべきか
+
 ## 参考リンク
 
 - [研究方向](research-direction.md)

@@ -58,6 +58,8 @@ def main():
         adaptive=checkpoint.get("adaptive", False),
         token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
+        ngram_key=checkpoint.get("ngram_key", False),
+        memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"], strict=False)
     model.eval()

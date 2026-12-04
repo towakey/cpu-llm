@@ -22,7 +22,7 @@ def encode(text, stoi):
 
 
 def fact_text(kind, value):
-    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。◆"
+    return f"ユーザー: 好きな{kind}は{value}です。\n"
 
 
 @torch.no_grad()
@@ -64,6 +64,8 @@ def main():
         adaptive=checkpoint.get("adaptive", True),
         token_key=checkpoint.get("token_key", False),
         memory_after_attention=checkpoint.get("memory_after_attention", False),
+        ngram_key=checkpoint.get("ngram_key", False),
+        memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])
     model.eval()

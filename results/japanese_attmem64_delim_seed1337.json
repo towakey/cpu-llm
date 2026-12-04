@@ -1,0 +1,12 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 506117,
+  "final_loss": 0.11659236252307892,
+  "elapsed_sec": 79.72340607643127,
+  "max_iters": 800,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.5,
+  "negative_ratio": 0.3,
+  "init_checkpoint": "checkpoints/japanese_attmem64_bigram_seed1337.pt",
+  "query_update": false
+}

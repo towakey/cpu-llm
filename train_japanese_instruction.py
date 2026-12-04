@@ -23,6 +23,10 @@ TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
 MEMORY_DIM = int(os.environ.get("MEMORY_DIM", "32"))
 QUERY_UPDATE = os.environ.get("QUERY_UPDATE", "1") == "1"
 MEMORY_AFTER_ATTENTION = os.environ.get("MEMORY_AFTER_ATTENTION", "0") == "1"
+NGRAM_KEY = os.environ.get("NGRAM_KEY", "0") == "1"
+DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
+MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
+INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
 BATCH_SIZE = 8
 LR = float(os.environ.get("LR", "0.001"))
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/japanese_instruction_seed{SEED}.json")
@@ -68,6 +72,11 @@ def instruction_loss(model, examples, stoi):
 def split_episode(text):
     first_end = text.find("◆") + 1
     return text[:first_end], text[first_end:].lstrip("\n")
+
+
+def memory_write_text(text):
+    marker = text.find("\n応答:")
+    return text[:marker + 1] if marker >= 0 else text
 
 
 def episodic_memory_loss(model, episodes, stoi):
@@ -131,6 +140,7 @@ def query_response_loss(model, queries, stoi, state):
 
 
 VALUE_CHARS = "あいうえおかがきけこごさざしすせただちってでとどなにのはばへべまょよらりをんカゲザスタデハパムメモユラルレンー"
+CATEGORY_KINDS = ["食べ物", "色", "動物", "趣味", "映画", "音楽", "本"]
 
 
 def make_memory_episode(kind, value):
@@ -139,7 +149,9 @@ def make_memory_episode(kind, value):
 
 def novel_episode(kind, stoi):
     chars = [ch for ch in VALUE_CHARS if ch in stoi]
-    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 5, 6, 7, 8])))
+    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
+    if random.random() < DELIM_RATIO:
+        value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3]))) + "です"
     return make_memory_episode(kind, value)
 
 
@@ -155,7 +167,7 @@ def meta_episodic_memory_loss(model, episodes, stoi):
             return novel_episode(kind, stoi)
         return random.choice(foods if kind == "食べ物" else colors)
 
-    kinds = random.sample(["食べ物", "色", "動物", "趣味"], random.choice([2, 3, 4])) if mode == "multi" else []
+    kinds = random.sample(CATEGORY_KINDS, random.choice([2, 3, 4, 5, 7])) if mode == "multi" else []
     noise_count = random.choice([0, 1, 2, 4, 8]) if mode == "noise" else 0
     noise_pool = [
         "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。◆",
@@ -165,22 +177,23 @@ def meta_episodic_memory_loss(model, episodes, stoi):
     for _ in range(BATCH_SIZE):
         if mode == "multi":
             pair = [split_episode(episode_for(kind)) for kind in kinds]
-            writes.append([part[0] for part in pair])
+            writes.append([memory_write_text(part[0]) for part in pair])
             queries.append(random.choice(pair)[1])
             multi_queries.append([part[1] for part in pair])
         elif mode == "noise":
-            episode = split_episode(episode_for(random.choice(["食べ物", "色", "動物", "趣味"])))
+            episode = split_episode(episode_for(random.choice(CATEGORY_KINDS)))
             noise_turns = [noise_pool[index % len(noise_pool)] for index in range(noise_count)]
-            writes.append([episode[0]] + noise_turns if noise_turns else [episode[0]])
+            write_turns = [memory_write_text(episode[0])] + [memory_write_text(turn) for turn in noise_turns]
+            writes.append(write_turns)
             queries.append(episode[1])
         elif mode == "rewrite":
-            kind = random.choice(["食べ物", "色", "動物", "趣味"])
+            kind = random.choice(CATEGORY_KINDS)
             old, new = episode_for(kind), episode_for(kind)
-            writes.append([split_episode(old)[0], split_episode(new)[0]])
+            writes.append([memory_write_text(split_episode(old)[0]), memory_write_text(split_episode(new)[0])])
             queries.append(split_episode(new)[1])
         else:
-            episode = split_episode(episode_for(random.choice(["食べ物", "色", "動物", "趣味"])))
-            writes.append([episode[0]])
+            episode = split_episode(episode_for(random.choice(CATEGORY_KINDS)))
+            writes.append([memory_write_text(episode[0])])
             queries.append(episode[1])
     state = None
     for turn in range(len(writes[0])):
@@ -195,13 +208,19 @@ def meta_episodic_memory_loss(model, episodes, stoi):
 
 def distractor_instruction_loss(model, single_examples, stoi):
     state = None
-    for _turn in range(random.choice([1, 2, 3])):
+    for _turn in range(random.choice([1, 2, 3, 5, 7])):
         facts = []
         for _row in range(BATCH_SIZE):
-            kind = random.choice(["食べ物", "色", "動物", "趣味"])
-            facts.append(split_episode(novel_episode(kind, stoi))[0])
+            kind = random.choice(CATEGORY_KINDS)
+            facts.append(memory_write_text(split_episode(novel_episode(kind, stoi))[0]))
         state = write_memory_batch(model, facts, stoi, state)
-    state = (state[0].detach(), state[1].detach())
+    memory, momentum = state
+    if isinstance(memory, tuple):
+        memory = tuple(part.detach() for part in memory)
+    else:
+        memory = memory.detach()
+    momentum = momentum.detach() if momentum is not None else None
+    state = (memory, momentum)
     x, y, mask = batch_examples(single_examples, stoi)
     logits = model(x, memory_state=state, update_memory=False)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction="none")
@@ -215,10 +234,14 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, memory_kind=MEMORY_KIND)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
-        model.load_state_dict(source["model_state"])
+        current = model.state_dict()
+        compatible = {key: value for key, value in source["model_state"].items() if key in current and current[key].shape == value.shape}
+        if not INIT_MEMORY and source.get("memory_kind", "fast") != MEMORY_KIND:
+            compatible = {key: value for key, value in compatible.items() if not key.startswith("blocks.4.")}
+        model.load_state_dict(compatible, strict=False)
     episodes = [text for text in examples if text.count("応答: ") == 2]
     single_examples = [text for text in examples if text.count("応答: ") == 1]
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
@@ -251,6 +274,9 @@ def main():
         "token_key": TOKEN_KEY,
         "query_update": QUERY_UPDATE,
         "memory_after_attention": MEMORY_AFTER_ATTENTION,
+        "ngram_key": NGRAM_KEY,
+        "memory_kind": MEMORY_KIND,
+        "init_memory": INIT_MEMORY,
     }
     torch.save(checkpoint, CHECKPOINT_PATH)
     result = {
@@ -262,6 +288,7 @@ def main():
         "assoc_ratio": ASSOC_RATIO,
         "episodic_ratio": EPISODIC_RATIO,
         "negative_ratio": NEGATIVE_RATIO,
+        "delim_ratio": DELIM_RATIO,
         "init_checkpoint": INIT_CHECKPOINT,
         "query_update": QUERY_UPDATE,
     }

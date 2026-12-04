@@ -369,6 +369,20 @@ attention後置memoryではfact recallは強いが、persistent memoryがある�
 
 重要な知見は、relevance制御は必ずしも専用gateから始めなくても、negative memory trainingでかなり学べることだった。次の課題は、長いvalueのcopy、多fact混線1件、memory量がさらに増えた場合のrelevance維持である。
 
+### bigram key・容量拡張・cache memoryの比較
+
+negative trainingの後、7種類のcategory、最大7件のmulti-fact、1-7件のdistractor memory、長さ最大12のrandom valueを入れて容量実験を進めた。まずtoken keyに直前tokenも足すbigram keyを試した。パラメータは493kから506kへ増えたが、CPU速度は約2.1ms/charから約2.2ms/charと大きく変わらなかった。
+
+bigram keyではscalingが48/49、multi-fact 10/10、memoryあり通常応答20/20、memory recall 10/10になった。現時点の最良モデルである。一方、`test_memory_capacity.py`のrandom 3文字valueを使う7カテゴリ容量評価では14/21にとどまり、容量が増えると3文字目のcopyや語尾が崩れる。`なです`のようにvalue自体へ`です`を含む場合は境界を誤りやすい。
+
+memory_dimを64から128へ増やす実験は逆に悪かった。scaling 41/49、capacity 8/21、memory recall 7/10で、少なくとも同じ学習量では容量不足は単純な行列サイズでは解決しなかった。ボトルネックはmemoryの物理容量というより、key衝突・write選択・連鎖copyにあると考えられる。
+
+次に、経験を行列へ圧縮せず、key-value episodic cacheへ追加し、learned null slotで無関係 queryを拒否するcache memoryを試した。アーキテクチャとしては魅力的だが、token+ngram key、hidden-only key、user-only write、fast-memory重み転移のどれでもmemory recallは0/49または0/10で、null slotまたは言語priorへ逃げた。診断ではqueryがfactの意味ではなく`ユーザー`や`応答`などの表層的なkeyへ強く一致していた。cacheはexact copyには向く一方、宣言文と質問文のように表現が変わるsemantic retrievalが難しいことが分かった。
+
+また、memoryへ書き込む範囲を`ユーザー: ...`だけに限定するuser-only writeを試した。fast-weight memoryではscaling 48/49、interference memory 10/10、通常応答20/20を維持し、性能低下はなかった。応答文をmemoryへ入れない分だけnoiseは減るはずなので、server側もlatest user messageだけをpersistent memoryへ書く方針へ変更した。ただしassistant応答やsystem文脈をmemoryへ残さないため、長期的な経験学習としては不完全である。
+
+現時点では`japanese_attmem64_userwrite_seed1337.pt`を実用側の最有力checkpointとする。残る中心課題は、semantic retrievalとexact copyを分離しつつ両立させることである。cache単独は失敗したが、fast-weight matrixがsemantic retrievalを担当し、cacheやbigram系がcopy連鎖を担当するhybridはまだ有望である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

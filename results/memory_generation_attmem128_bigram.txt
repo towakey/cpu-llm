@@ -1,0 +1,1 @@
+{'checkpoint': 'japanese_attmem128_bigram_seed1337.pt', 'query_update': False, 'median_ms_per_char': 2.124}

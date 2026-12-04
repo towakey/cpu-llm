@@ -1,0 +1,1 @@
+{'checkpoint': 'japanese_greedy256_mem96_tri_seed1337.pt', 'ms_per_token': 2.485, 'ms_per_char': 1.491, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}

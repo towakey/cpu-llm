@@ -705,3 +705,16 @@ Q16の仮説「negative学習がretrieval keyを鈍らせるなら、key射影(c
 
 固定β sweepで200件はβ16(148)>β8(134)>β4(83)と単調だったため、crowd-βの天井をβ8→β16・rampを256→1024 entriesへ拡張。小cache(≦64 entries)はβ2のままなのでcopy系への副作用はないはず。
 
+### crowd-β天井16でvarnegが全指標を制覇——Q16はほぼ解決
+
+crowd-βをramp 1024 entries・天井β16へ拡張したところ、varnegが劇的に改善:
+
+- canonical **200件 194/200**(156から+38、splitkeyの193も突破し過去最高)
+- canonical **100件 98/100**
+- interference: normal 20/20・ack 8/8・memory 10/10(維持)
+- scaling 49/49・episodic 47/47・passage QA全12セル満点(維持)
+
+つまりnegative強化の「コスト」は大規模cacheでのβ不足だったということ。混雑度に応じた適応的重み付けさえ正しければ、ack耐性・表面一般化・大規模retrieval鋭さは両立できる。Q16のtradeoffはほぼ解消したと言える。
+
+興味深い残る謎: 固定β16では200件148止まりなのにcrowd-adaptiveでは194。query時だけでなくwrite時のretrieval状態も効いている可能性があり、メカニズムの解明は今後の課題。
+

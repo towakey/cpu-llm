@@ -13,3 +13,7 @@ variety学習でwrite/query表現一般化は完全に解決したが、canonica
 
 varneg(negative強化)はack 8/8・passage一般化満点だがcanonical 200件で156/200に低下(splitkeyβ2は193/200)。固定β4-16のいずれでも改善しないためβ校正ではなく学習のtradeoff。100件級では93/100と実用十分だが、より大規模で両立する方法(fact選択keyの分離、contrastive key学習など)を募集中。
 
+## Q16追記(ほぼ解決)
+
+crowd-β天井をβ16・ramp1024へ拡張したところvarnegでcanonical 200件194/200・100件98/100と、ack 8/8・passage一般化満点・scaling 49/49と完全両立した。negativeのコストはβ校正不足だった。残る問い: なぜ固定β16(148)よりcrowd-adaptive(194)が良いのか——write時retrieval状態の役割を含むメカニズム解明。
+

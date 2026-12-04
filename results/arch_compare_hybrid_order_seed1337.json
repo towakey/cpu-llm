@@ -1,0 +1,35 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "hybrid_attention_first",
+      "params": 348576,
+      "final_batch_loss": 1.5765016078948975,
+      "train_loss": 1.6038754284381866,
+      "val_loss": 1.7397112131118775,
+      "elapsed_sec": 41.25033760070801,
+      "sec_per_iter": 0.027481903797940046,
+      "sample": "\nCecond of tsealth your orld:\nFole name to of Romeo, he all ahmop sant impreweth you\nleforge worstlel.\n\nSAMPELULO:\nAnd 't Lorgels:\nwiltis wondering of Herofore veanter'd and knows,"
+    },
+    {
+      "name": "hybrid_attention_last",
+      "params": 348576,
+      "final_batch_loss": 1.5407819747924805,
+      "train_loss": 1.5827800810337067,
+      "val_loss": 1.721252793073654,
+      "elapsed_sec": 36.601858377456665,
+      "sec_per_iter": 0.024384982263462134,
+      "sample": "\nCery!\nDoth soul.\n\nJULIET:\nWelcold never who isxford heAne.\n\nWARWICK:\nThat let you soler she wouldlel.\n\nSenonon:\nStread's Lorger:\nAwastise,--lericle with of the take hard; thou swo"
+    }
+  ]
+}

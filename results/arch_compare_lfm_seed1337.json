@@ -1,0 +1,55 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "final_batch_loss": 1.520658254623413,
+      "train_loss": 1.5772265017032623,
+      "val_loss": 1.7295449793338775,
+      "elapsed_sec": 15.857302904129028,
+      "sec_per_iter": 0.01056449227456964,
+      "sample": "tolful look and illded a trusrefess I use wrange\nAs my haste is weepemy brevedge.\n\nKING RICHARD II:\nWell hem, to trave.\n\nHENRY BOLINGBRO&other draws, bid have the king; our mouses."
+    },
+    {
+      "name": "lfm_hybrid_middle",
+      "params": 345888,
+      "final_batch_loss": 1.6307294368743896,
+      "train_loss": 1.5905144214630127,
+      "val_loss": 1.7578298091888427,
+      "elapsed_sec": 16.40032410621643,
+      "sec_per_iter": 0.01092626522732607,
+      "sample": "LAUTOLYCUS:\nI friend.\nSir, thou give uninadance\nBy pres: is out one my dists will Marcelly\nMove to other To you self, womotion him some,\nBrother being me hope me?\n\nCNCKIES:\nWard?\n\n"
+    },
+    {
+      "name": "lfm_hybrid_last",
+      "params": 345888,
+      "final_batch_loss": 1.6289392709732056,
+      "train_loss": 1.5784436225891114,
+      "val_loss": 1.7520573675632476,
+      "elapsed_sec": 17.587839126586914,
+      "sec_per_iter": 0.011717414474741448,
+      "sample": "LAUTOLYCUS:\nI friends, speak of give unG have your pris:\nAs our for I seemes! that all for court!\nBoth with your slack'd it is galls their might.\n\nJOHN OF YORK:\nShe Naige, if blood"
+    },
+    {
+      "name": "multiscale_conv_experiment",
+      "params": 348960,
+      "final_batch_loss": 1.6918915510177612,
+      "train_loss": 1.5651813685894012,
+      "val_loss": 1.7761541426181793,
+      "elapsed_sec": 17.949549436569214,
+      "sec_per_iter": 0.011958394028360568,
+      "sample": "Do best wvone;\nHoy'd bloodredous will you are\nTo prison idkpriced 'tis no not that hast in reveot:\nAnd hour cout I case me honest that and sully, though have wins.\nI am young met b"
+    }
+  ]
+}

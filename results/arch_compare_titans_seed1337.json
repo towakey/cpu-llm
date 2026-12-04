@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "conv3_titans_lite_gqa",
+      "params": 480579,
+      "final_batch_loss": 1.5915348529815674,
+      "train_loss": 1.5168075621128083,
+      "val_loss": 1.72680002450943,
+      "elapsed_sec": 92.68582916259766,
+      "sec_per_iter": 0.061749386517386845,
+      "sample": "Some leed,\nMade triulse this follock their swords:\nMistress of horth. Sir hove slay to away;\nWith all the fortion, cours not be nor be\nRouse the how compoundedyou look heart;\nKir t"
+    }
+  ]
+}

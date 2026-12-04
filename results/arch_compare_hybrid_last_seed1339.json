@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "hybrid_attention_last",
+      "params": 348576,
+      "final_batch_loss": 1.4418470859527588,
+      "train_loss": 1.5867114305496215,
+      "val_loss": 1.7946789801120757,
+      "elapsed_sec": 38.01528072357178,
+      "sec_per_iter": 0.02532663605834229,
+      "sample": "GRERhed I want.\n\nBUSIRUT:\nNay, more bitity:\nHaugh now thee, I,'ll not.\nLay my lord? I'll stalk, but Sooal, go to away or leave\nthat case that a shall you bith stains?\nProme! Mart I"
+    }
+  ]
+}

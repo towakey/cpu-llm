@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "conv3_next_memory_lite_gqa",
+      "params": 456003,
+      "final_batch_loss": 1.4966200590133667,
+      "train_loss": 1.5254103362560272,
+      "val_loss": 1.7057966887950897,
+      "elapsed_sec": 69.80654621124268,
+      "sec_per_iter": 0.04650669301215368,
+      "sample": "As conswith wofer to tward blots into he,\nOnce at what proof-bows, orstorion up,\nOre the after to way!\nThou; Duke is love them.\nAy, but the place, who doslaims.\n\nFirgulate,\nWho hav"
+    }
+  ]
+}

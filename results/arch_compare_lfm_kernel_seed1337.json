@@ -1,0 +1,45 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "lfm_conv_k8",
+      "params": 347520,
+      "final_batch_loss": 1.5211498737335205,
+      "train_loss": 1.5796757996082307,
+      "val_loss": 1.7921540558338165,
+      "elapsed_sec": 15.135770082473755,
+      "sec_per_iter": 0.01008379086107512,
+      "sample": "Doth torummen: away's\ninnurse: what bidgthat has he sealted, and theip was it: and the approwt,\nOf name betten them.\n\nANGELO:\nLALET:\nWho, mark me,\nCotizen:\nThere's cares\nDitiare th"
+    },
+    {
+      "name": "lfm_conv_k15",
+      "params": 349536,
+      "final_batch_loss": 1.4362895488739014,
+      "train_loss": 1.5816056907176972,
+      "val_loss": 1.763472467660904,
+      "elapsed_sec": 14.520309925079346,
+      "sec_per_iter": 0.009673757445089503,
+      "sample": "In noTOBELLA:\nWhat, to lies, both your 'twalt power holy will she thill fresh My son! hath Mieele, beign tittering merce\nWould be him.\n\nSecond Kerefisplainess thus?\n\nMay, so Buckin"
+    },
+    {
+      "name": "lfm_conv_wavenet",
+      "params": 346368,
+      "final_batch_loss": 1.5350793600082397,
+      "train_loss": 1.5935382604599,
+      "val_loss": 1.7542662858963012,
+      "elapsed_sec": 19.38939666748047,
+      "sec_per_iter": 0.012917652676535956,
+      "sample": "this hollow and illden tonguer fail I use wrangask Richmonds it well my breast.\n\nCORIOLANUS:\nAnd gentnou head to roave.\n\nHENRY BOLINGBROKE:\nThe kingver hell, kilh unformot immisus."
+    }
+  ]
+}

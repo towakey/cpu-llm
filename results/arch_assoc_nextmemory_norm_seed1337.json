@@ -1,0 +1,31 @@
+{
+  "config": {
+    "block_size": 64,
+    "pair_count": 8,
+    "batch_size": 8,
+    "max_iters": 500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "conv3_next_memory_only",
+      "params": 457443,
+      "final_batch_loss": 0.25249484181404114,
+      "assoc_loss": 0.2466234140843153,
+      "assoc_accuracy": 0.9340625,
+      "elapsed_sec": 29.504199028015137,
+      "sec_per_iter": 0.059008398056030274
+    },
+    {
+      "name": "conv3_next_memory_lite_gqa",
+      "params": 480579,
+      "final_batch_loss": 0.2862587869167328,
+      "assoc_loss": 0.24559097737073898,
+      "assoc_accuracy": 0.93453125,
+      "elapsed_sec": 30.703784465789795,
+      "sec_per_iter": 0.06140756893157959
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_embd": 96,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "models": [
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "mean_val_loss": 1.7524131476879121,
+      "val_losses": [
+        1.7709646821022034,
+        1.7331278800964356,
+        1.753146880865097
+      ],
+      "mean_ms_per_iter": 35.203055278634906,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.7709646821022034,
+          "train_loss": 1.5744688153266906,
+          "ms_per_iter": 38.567187705093986,
+          "sample": "You lott me joim their sirrart to deadly?; surlf his bod.\n'HeIt no waymach of wumbous a mistle?\n\nBADY SING HENRY Kingue and palys:\nWhich I subleent of convensering his pardont\nFrom"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.7331278800964356,
+          "train_loss": 1.5480403304100037,
+          "ms_per_iter": 32.04504733558975,
+          "sample": "Howse she iny pray you;. Theefias letter, should said him: so, bried habaste\nDost oppering being.\n\nBRUTUS:\nHere with appare, for mloses my such foar scally speeins.\n\nCLITENH:\nfray;"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.753146880865097,
+          "train_loss": 1.5883982062339783,
+          "ms_per_iter": 34.99693079522099,
+          "sample": "'Which, OFr bosouke,\nAnd balk good son--cours?\n'$ond. Bage thou lovezer wrothing neeus\nin appear me us to woon your stands;\nA sreive the arge us airs heuse outraple the hard conval"
+        }
+      ]
+    },
+    {
+      "name": "gated_hybrid_experiment",
+      "params": 477984,
+      "mean_val_loss": 1.7540386319160461,
+      "val_losses": [
+        1.7327050805091857,
+        1.7594480752944945,
+        1.769962739944458
+      ],
+      "mean_ms_per_iter": 32.953194610389,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.7327050805091857,
+          "train_loss": 1.5845209777355194,
+          "ms_per_iter": 30.90291385409198,
+          "sample": "What'stn&'s you? as Ely's royal, ere'ery would having sufn;\nBy sign a vagal thee. Quwonsorn lady,\nHall such up. Thou, by his valams follow you married,\nWerwit the talk oar such poo"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.7594480752944945,
+          "train_loss": 1.5781412899494172,
+          "ms_per_iter": 34.171186392502655,
+          "sample": "Nither on kimm Ser?\n\nLADY CAPULET:\nWell her give agage?\n\nKING MI:\nMarry th, but me prom thy lord.\n\nCAPULET:\nNay, good princtes to grown. Cament maid deture.\nThy, the lars of beels,"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.769962739944458,
+          "train_loss": 1.5883429944515228,
+          "ms_per_iter": 33.78548358457236,
+          "sample": "To seep hich a Lave tonguings.\n\nESCAMEN:\nWell prodnous.\n\nqRUTIO:\nMy no lord, me my like of thee, hurt, I seful bengfullary,\nAll this bestay of hold names flant heaven?\nIgging marri"
+        }
+      ]
+    },
+    {
+      "name": "hybrid_attention_last",
+      "params": 348576,
+      "mean_val_loss": 1.762082862854004,
+      "val_losses": [
+        1.721252793073654,
+        1.7703168153762818,
+        1.7946789801120757
+      ],
+      "mean_ms_per_iter": 24.750186791823435,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.721252793073654,
+          "train_loss": 1.5827800810337067,
+          "ms_per_iter": 24.384982263462135,
+          "sample": "\nCery!\nDoth soul.\n\nJULIET:\nWelcold never who isxford heAne.\n\nWARWICK:\nThat let you soler she wouldlel.\n\nSenonon:\nStread's Lorger:\nAwastise,--lericle with of the take hard; thou swo"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.7703168153762818,
+          "train_loss": 1.5763460338115691,
+          "ms_per_iter": 24.53894205366588,
+          "sample": "It to thought fall look, and the torm:\nShagindus by good morous fight, laughters,\nWhidchild Thou\nThink it Vone shall end me hey gracious shall on thy gentle should uniest\nWith all "
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.7946789801120757,
+          "train_loss": 1.5867114305496215,
+          "ms_per_iter": 25.326636058342288,
+          "sample": "GRERhed I want.\n\nBUSIRUT:\nNay, more bitity:\nHaugh now thee, I,'ll not.\nLay my lord? I'll stalk, but Sooal, go to away or leave\nthat case that a shall you bith stains?\nProme! Mart I"
+        }
+      ]
+    },
+    {
+      "name": "mamba_attention_hybrid",
+      "params": 348576,
+      "mean_val_loss": 1.766286959250768,
+      "val_losses": [
+        1.736502754688263,
+        1.7731611549854278,
+        1.7891969680786133
+      ],
+      "mean_ms_per_iter": 30.750259303686594,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.736502754688263,
+          "train_loss": 1.5860409915447236,
+          "ms_per_iter": 31.204895525277255,
+          "sample": "\nCeplaud Sats alting,\nAnd like the kingg, to tedless he that, my mortal my led\nShe solelding womasles.\n\nSenatony:\nStill' have is hewastisir-nighingngs:\nHe your very art all there n"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.7731611549854278,
+          "train_loss": 1.5978975176811219,
+          "ms_per_iter": 33.06693430347176,
+          "sample": "brother, and of Digent my lart,\nAnd I: death turns with bloy as heart, laugh, thim widcous deard\nThis with one such of thee, what the service: one ad of\nOurns, caruet the strangely"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.7891969680786133,
+          "train_loss": 1.5992618083953858,
+          "ms_per_iter": 27.978948082310765,
+          "sample": "Ghaphed ear no. Hillow he touchmorses;\nAnd sing nunmer he art,' dones.\nLay, go for  thy quarry, but Sood\nAs my sout me by my mothat cast that a sprince. Buckulling,\nThitt wake thy "
+        }
+      ]
+    },
+    {
+      "name": "hybrid_attention_first",
+      "params": 348576,
+      "mean_val_loss": 1.785239295164744,
+      "val_losses": [
+        1.7397112131118775,
+        1.8022705137729644,
+        1.8137361586093903
+      ],
+      "mean_ms_per_iter": 28.776952697784406,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.7397112131118775,
+          "train_loss": 1.6038754284381866,
+          "ms_per_iter": 27.481903797940046,
+          "sample": "\nCecond of tsealth your orld:\nFole name to of Romeo, he all ahmop sant impreweth you\nleforge worstlel.\n\nSAMPELULO:\nAnd 't Lorgels:\nwiltis wondering of Herofore veanter'd and knows,"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.8022705137729644,
+          "train_loss": 1.6127246379852296,
+          "ms_per_iter": 30.00529665378314,
+          "sample": "It to thou ston wife, that I that crown,\nWell us by good sound upUn thou unsue,\nAme idce of many as heart, one shed of Marwick kin are of his:\nAnd addof\nOur shocks up the strking b"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.8137361586093903,
+          "train_loss": 1.6196556389331818,
+          "ms_per_iter": 28.843657641630024,
+          "sample": "My pardon in they look of the smorrow;\nAnd dishon not enemand,' me:\nWhere is your slacklest, he bewark and golding lovery\nAs mother.\nThe shall have housain which, would my Marry\nAn"
+        }
+      ]
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "mean_val_loss": 1.7932172854741415,
+      "val_losses": [
+        1.8103325963020325,
+        1.7871254920959472,
+        1.7821937680244446
+      ],
+      "mean_ms_per_iter": 9.672214157338304,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.8103325963020325,
+          "train_loss": 1.6364367306232452,
+          "ms_per_iter": 9.416502686360136,
+          "sample": "dead\nA think the form to Juke his did hand;\nFor a lours such advady?\n\nEFRY Gmpard a goeds come,\nMy noter redire wift, my sovere.'\nAt and the velling thinque by them, soverty pofe t"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.7871254920959472,
+          "train_loss": 1.614507508277893,
+          "ms_per_iter": 10.603869620519507,
+          "sample": "-ood from you on be\nprovost tetreener wing,\nThere doger stose Rome, shall gods; and they sufger behold lolkness\nbeing not me king ourn then to'el.\n\nRICHARD:\nNo were in thy lay! Now"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.7821937680244446,
+          "train_loss": 1.6279475390911102,
+          "ms_per_iter": 8.99627016513527,
+          "sample": "Chan the regivern But are mest say, as ear leave to do vack\nUnfull'd broke From they, for sen my from a mose lish'd you: which more in mine: criues of this, if my caite he his repo"
+        }
+      ]
+    },
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "mean_val_loss": 1.832575899362564,
+      "val_losses": [
+        1.8265119731426238,
+        1.8511425793170928,
+        1.8200731456279755
+      ],
+      "mean_ms_per_iter": 13.631212692802917,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.8265119731426238,
+          "train_loss": 1.6873077213764192,
+          "ms_per_iter": 15.488211748045655,
+          "sample": "Too unkings you cout know, notill, thee wakes for,\nThe dosscivered of bound, thine Enggeelvet our to join\ntoldinstings, thy waps\nAs abrect of upon of his\nivel meent, and than his a"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.8511425793170928,
+          "train_loss": 1.676533681154251,
+          "ms_per_iter": 12.004930444116358,
+          "sample": "With this feict on Serve fitfors, they fastery perfoom the perfood his legains trousenty,\nTo Yet thunds that and host she shuelllow,\nTo sir, go sir, it that remind a parpusright.\n\n"
+        },
+        {
+          "seed": 1339,
+          "val_loss": 1.8200731456279755,
+          "train_loss": 1.6524290025234223,
+          "ms_per_iter": 13.400495886246734,
+          "sample": "He are do off the give at bessetly sibmer:\nIf necrush hear'd; when whether at this Bainshalf!\nBut king, as deby's not he, broat\nWould the shoul\nIpart! to wile again but Ralus!\nThe "
+        }
+      ]
+    },
+    {
+      "name": "gated_hybrid_1layer",
+      "params": 245280,
+      "mean_val_loss": 1.8666839619477589,
+      "val_losses": [
+        1.862342005968094,
+        1.8531729400157928,
+        1.8845369398593903
+      ],
+      "mean_ms_per_iter": 18.07954616872782,
+      "run_count": 3,
+      "runs": [
+        {
+          "seed": 1339,
+          "val_loss": 1.862342005968094,
+          "train_loss": 1.7219735205173492,
+          "ms_per_iter": 17.41357996493955,
+          "sample": "UCHEt Senvaton?\n\nWARWICK:\nI abousand mother it.\n\nKING RICHENCENTIO:\nCagare ho, it behat's honoueme and the brow ble\nOff proze poor Arister this know him the wills\nprink sive, in he"
+        },
+        {
+          "seed": 1337,
+          "val_loss": 1.8531729400157928,
+          "train_loss": 1.7077324628829955,
+          "ms_per_iter": 18.468576300390396,
+          "sample": "And take wate Gebest:\nIn b'ides' bryme misure sive I way\nsposon;\nHaving  to-where, it me, gall thy may my ave a hise.\n\nVIARFirstor, us not take tears shose upon my not.\nComesel Our"
+        },
+        {
+          "seed": 1338,
+          "val_loss": 1.8845369398593903,
+          "train_loss": 1.7178897440433503,
+          "ms_per_iter": 18.35648224085351,
+          "sample": "quek, that he speet, if thou of a thiingn pack\nThis samak I better the prace.\n\nMARCIBET:\nWe did live this confight!\nFrom the strior then son more too thought.\nHis and him, boold?\nS"
+        }
+      ]
+    },
+    {
+      "name": "transformer",
+      "params": 354336,
+      "mean_val_loss": 1.990326887369156,
+      "val_losses": [
+        1.990326887369156
+      ],
+      "mean_ms_per_iter": 10.889686321433905,
+      "run_count": 1,
+      "runs": [
+        {
+          "seed": 1337,
+          "val_loss": 1.990326887369156,
+          "train_loss": 1.9114067375659942,
+          "ms_per_iter": 10.889686321433905,
+          "sample": "Fzole, amund you he time sead, and deepperford!\nBrairs your havau, be eart in hems make ts, come.\n\nQUEEN Clownen:\nFay of Prelied thy donn, his hast hear he\n\nHARDY:\nSayI'llanry, he "
+        }
+      ]
+    }
+  ]
+}

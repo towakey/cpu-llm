@@ -1,0 +1,74 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "results": [
+    {
+      "name": "transformer",
+      "params": 354336,
+      "final_batch_loss": 1.859473466873169,
+      "train_loss": 1.9114067375659942,
+      "val_loss": 1.990326887369156,
+      "elapsed_sec": 16.34541916847229,
+      "sec_per_iter": 0.010889686321433905,
+      "sample": "Fzole, amund you he time sead, and deepperford!\nBrairs your havau, be eart in hems make ts, come.\n\nQUEEN Clownen:\nFay of Prelied thy donn, his hast hear he\n\nHARDY:\nSayI'llanry, he "
+    },
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "final_batch_loss": 1.740696907043457,
+      "train_loss": 1.6873077213764192,
+      "val_loss": 1.8265119731426238,
+      "elapsed_sec": 23.24780583381653,
+      "sec_per_iter": 0.015488211748045655,
+      "sample": "Too unkings you cout know, notill, thee wakes for,\nThe dosscivered of bound, thine Enggeelvet our to join\ntoldinstings, thy waps\nAs abrect of upon of his\nivel meent, and than his a"
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 1.5686547756195068,
+      "train_loss": 1.5744688153266906,
+      "val_loss": 1.7709646821022034,
+      "elapsed_sec": 57.88934874534607,
+      "sec_per_iter": 0.038567187705093986,
+      "sample": "You lott me joim their sirrart to deadly?; surlf his bod.\n'HeIt no waymach of wumbous a mistle?\n\nBADY SING HENRY Kingue and palys:\nWhich I subleent of convensering his pardont\nFrom"
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 1.6610678434371948,
+      "train_loss": 1.6364367306232452,
+      "val_loss": 1.8103325963020325,
+      "elapsed_sec": 14.134170532226562,
+      "sec_per_iter": 0.009416502686360136,
+      "sample": "dead\nA think the form to Juke his did hand;\nFor a lours such advady?\n\nEFRY Gmpard a goeds come,\nMy noter redire wift, my sovere.'\nAt and the velling thinque by them, soverty pofe t"
+    },
+    {
+      "name": "mamba_attention_hybrid",
+      "params": 348576,
+      "final_batch_loss": 1.5469114780426025,
+      "train_loss": 1.5860409915447236,
+      "val_loss": 1.736502754688263,
+      "elapsed_sec": 46.83854818344116,
+      "sec_per_iter": 0.031204895525277256,
+      "sample": "\nCeplaud Sats alting,\nAnd like the kingg, to tedless he that, my mortal my led\nShe solelding womasles.\n\nSenatony:\nStill' have is hewastisir-nighingngs:\nHe your very art all there n"
+    },
+    {
+      "name": "gated_hybrid_experiment",
+      "params": 477984,
+      "final_batch_loss": 1.6129488945007324,
+      "train_loss": 1.5845209777355194,
+      "val_loss": 1.7327050805091857,
+      "elapsed_sec": 46.385273694992065,
+      "sec_per_iter": 0.030902913854091982,
+      "sample": "What'stn&'s you? as Ely's royal, ere'ery would having sufn;\nBy sign a vagal thee. Quwonsorn lady,\nHall such up. Thou, by his valams follow you married,\nWerwit the talk oar such poo"
+    }
+  ]
+}

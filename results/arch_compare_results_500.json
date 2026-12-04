@@ -1,0 +1,54 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 500,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "results": [
+    {
+      "name": "transformer",
+      "params": 354336,
+      "final_batch_loss": 2.200922966003418,
+      "train_loss": 2.2817203283309935,
+      "val_loss": 2.289146435260773,
+      "elapsed_sec": 7.126301527023315,
+      "sec_per_iter": 0.014224154744557516,
+      "sample": "ELUO:\nLaj, ror jobsess on oftpehat hard wved ipe y' rapou debouand,\nThy rond os hak, wofffaprsted 'st,\nFound ke arod theis roveot:\nAncard ave I w banstom. ho this whil itos lay,\nRo"
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 1.8522833585739136,
+      "train_loss": 1.8312755346298217,
+      "val_loss": 1.9236029982566833,
+      "elapsed_sec": 22.586915016174316,
+      "sec_per_iter": 0.045083662706934764,
+      "sample": "Not her; that tear, you preams of An wour by me Gite\nto deglife she down plerms' zour warre hy;\nFoumeim you?-Beand deruth?\nFe.\nYou iI reinged I to be eart in hims make ts leet herQ"
+    },
+    {
+      "name": "rwkv_lite",
+      "params": 209088,
+      "final_batch_loss": 1.7906486988067627,
+      "train_loss": 1.8705652952194214,
+      "val_loss": 1.9777853727340697,
+      "elapsed_sec": 33.28753876686096,
+      "sec_per_iter": 0.06644219314742707,
+      "sample": "an reGtay' I am the canst\nAnd by looth hand I lead of thy my thee seed,\nAll calll fain:\nYour persicliford,\nAnd sir my pascellbren tince that slang! And grit;\nI'hI sare of Lurds kot"
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 1.9622865915298462,
+      "train_loss": 1.8751311719417572,
+      "val_loss": 1.9829492390155792,
+      "elapsed_sec": 5.243514776229858,
+      "sec_per_iter": 0.010466097357744229,
+      "sample": "We wall crather'schold\nA ese to more convels nother hes\ndnen bay groursudy thing\nTo bis ming Ef like woucomonish.\n\nNuZ, Cmay?\n\nLirstonurd I pall neman haves wen wear a ing it turse"
+    }
+  ]
+}

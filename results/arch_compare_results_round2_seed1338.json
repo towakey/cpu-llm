@@ -1,0 +1,65 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "final_batch_loss": 1.7355321645736694,
+      "train_loss": 1.676533681154251,
+      "val_loss": 1.8511425793170928,
+      "elapsed_sec": 18.019400596618652,
+      "sec_per_iter": 0.012004930444116357,
+      "sample": "With this feict on Serve fitfors, they fastery perfoom the perfood his legains trousenty,\nTo Yet thunds that and host she shuelllow,\nTo sir, go sir, it that remind a parpusright.\n\n"
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 1.5716545581817627,
+      "train_loss": 1.5480403304100037,
+      "val_loss": 1.7331278800964356,
+      "elapsed_sec": 48.099616050720215,
+      "sec_per_iter": 0.03204504733558975,
+      "sample": "Howse she iny pray you;. Theefias letter, should said him: so, bried habaste\nDost oppering being.\n\nBRUTUS:\nHere with appare, for mloses my such foar scally speeins.\n\nCLITENH:\nfray;"
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 1.6230286359786987,
+      "train_loss": 1.614507508277893,
+      "val_loss": 1.7871254920959472,
+      "elapsed_sec": 15.91640830039978,
+      "sec_per_iter": 0.010603869620519507,
+      "sample": "-ood from you on be\nprovost tetreener wing,\nThere doger stose Rome, shall gods; and they sufger behold lolkness\nbeing not me king ourn then to'el.\n\nRICHARD:\nNo were in thy lay! Now"
+    },
+    {
+      "name": "mamba_attention_hybrid",
+      "params": 348576,
+      "final_batch_loss": 1.5695137977600098,
+      "train_loss": 1.5978975176811219,
+      "val_loss": 1.7731611549854278,
+      "elapsed_sec": 49.63346838951111,
+      "sec_per_iter": 0.03306693430347176,
+      "sample": "brother, and of Digent my lart,\nAnd I: death turns with bloy as heart, laugh, thim widcous deard\nThis with one such of thee, what the service: one ad of\nOurns, caruet the strangely"
+    },
+    {
+      "name": "gated_hybrid_experiment",
+      "params": 477984,
+      "final_batch_loss": 1.537466287612915,
+      "train_loss": 1.5781412899494172,
+      "val_loss": 1.7594480752944945,
+      "elapsed_sec": 51.290950775146484,
+      "sec_per_iter": 0.034171186392502655,
+      "sample": "Nither on kimm Ser?\n\nLADY CAPULET:\nWell her give agage?\n\nKING MI:\nMarry th, but me prom thy lord.\n\nCAPULET:\nNay, good princtes to grown. Cament maid deture.\nThy, the lars of beels,"
+    }
+  ]
+}

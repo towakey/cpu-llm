@@ -1,0 +1,893 @@
+import json
+import math
+import os
+import pickle
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+ROOT = Path(__file__).parent
+DATA_DIR = ROOT / "data" / "shakespeare_char"
+SEED = int(os.environ.get("SEED", "1337"))
+RESULT_PATH = ROOT / os.environ.get("RESULT", f"arch_compare_results_seed{SEED}.json")
+
+BLOCK_SIZE = 64
+BATCH_SIZE = 8
+N_LAYER = 3
+N_EMBD = 96
+N_HEAD = 4
+MAX_ITERS = 1500
+EVAL_ITERS = 20
+LR = 1e-3
+DEVICE = "cpu"
+
+
+def load_data():
+    train = np.memmap(DATA_DIR / "train.bin", dtype=np.uint16, mode="r")
+    val = np.memmap(DATA_DIR / "val.bin", dtype=np.uint16, mode="r")
+    with open(DATA_DIR / "meta.pkl", "rb") as f:
+        meta = pickle.load(f)
+    return train, val, meta
+
+
+def get_batch(data):
+    ix = torch.randint(len(data) - BLOCK_SIZE, (BATCH_SIZE,))
+    x = torch.stack([torch.from_numpy(data[i:i + BLOCK_SIZE].astype(np.int64)) for i in ix])
+    y = torch.stack([torch.from_numpy(data[i + 1:i + 1 + BLOCK_SIZE].astype(np.int64)) for i in ix])
+    return x.to(DEVICE), y.to(DEVICE)
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(N_EMBD)
+        self.attn = nn.MultiheadAttention(N_EMBD, N_HEAD, batch_first=True)
+        self.ln2 = nn.LayerNorm(N_EMBD)
+        self.mlp = nn.Sequential(
+            nn.Linear(N_EMBD, 4 * N_EMBD),
+            nn.GELU(),
+            nn.Linear(4 * N_EMBD, N_EMBD),
+        )
+
+    def forward(self, x):
+        z = self.ln1(x)
+        mask = torch.triu(torch.ones(z.size(1), z.size(1), dtype=torch.bool, device=z.device), diagonal=1)
+        attn_out, _ = self.attn(z, z, z, need_weights=False, attn_mask=mask)
+        x = x + attn_out
+        x = x + self.mlp(self.ln2(x))
+        return x
+
+
+class TinyTransformer(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.pos_emb = nn.Embedding(BLOCK_SIZE, N_EMBD)
+        self.blocks = nn.ModuleList([TransformerBlock() for _ in range(N_LAYER)])
+        self.ln_f = nn.LayerNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        pos = torch.arange(idx.size(1), device=idx.device)
+        x = self.tok_emb(idx) + self.pos_emb(pos)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class RMSNorm(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x):
+        return self.weight * x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+
+
+class RoPEAttention(nn.Module):
+    def __init__(self, n_head=N_HEAD, kv_heads=None):
+        super().__init__()
+        self.n_head = n_head
+        self.kv_heads = kv_heads or n_head
+        self.head_dim = N_EMBD // n_head
+        self.q_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.k_proj = nn.Linear(N_EMBD, self.kv_heads * self.head_dim, bias=False)
+        self.v_proj = nn.Linear(N_EMBD, self.kv_heads * self.head_dim, bias=False)
+        self.proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        half = self.head_dim // 2
+        inv_freq = 1.0 / (10000 ** (torch.arange(half, dtype=torch.float32) / half))
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
+
+    def apply_rope(self, x):
+        half = x.size(-1) // 2
+        pos = torch.arange(x.size(2), device=x.device, dtype=self.inv_freq.dtype)
+        freqs = torch.outer(pos, self.inv_freq)
+        cos = freqs.cos()[None, None, :, :]
+        sin = freqs.sin()[None, None, :, :]
+        x1, x2 = x[..., :half], x[..., half:]
+        return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+
+    def forward(self, x):
+        bsz, seq_len, dim = x.shape
+        q = self.q_proj(x).reshape(bsz, seq_len, self.n_head, self.head_dim).transpose(1, 2)
+        k = self.k_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
+        v = self.v_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
+        q = self.apply_rope(q)
+        k = self.apply_rope(k)
+        if self.kv_heads != self.n_head:
+            k = k.repeat_interleave(self.n_head // self.kv_heads, dim=1)
+            v = v.repeat_interleave(self.n_head // self.kv_heads, dim=1)
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        y = y.transpose(1, 2).reshape(bsz, seq_len, dim)
+        return self.proj(y)
+
+
+class SwiGLU(nn.Module):
+    def __init__(self):
+        super().__init__()
+        hidden = (8 * N_EMBD) // 3
+        self.w1 = nn.Linear(N_EMBD, hidden, bias=False)
+        self.w2 = nn.Linear(hidden, N_EMBD, bias=False)
+        self.w3 = nn.Linear(N_EMBD, hidden, bias=False)
+
+    def forward(self, x):
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+
+class ModernTransformerBlock(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.ln1 = RMSNorm(N_EMBD)
+        self.attn = RoPEAttention()
+        self.ln2 = RMSNorm(N_EMBD)
+        self.mlp = SwiGLU()
+
+    def forward(self, x):
+        x = x + self.attn(self.ln1(x))
+        x = x + self.mlp(self.ln2(x))
+        return x
+
+
+class TinyModernTransformer(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([ModernTransformerBlock() for _ in range(N_LAYER)])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class MambaLiteBlock(nn.Module):
+    """Simplified selective state-space block, not a full Mamba/Mamba-2 implementation."""
+
+    def __init__(self):
+        super().__init__()
+        inner = 2 * N_EMBD
+        self.inner = inner
+        self.ln = nn.LayerNorm(N_EMBD)
+        self.in_proj = nn.Linear(N_EMBD, inner * 5)
+        self.conv = nn.Conv1d(inner, inner, kernel_size=3, groups=inner)
+        self.out_proj = nn.Linear(inner, N_EMBD)
+
+    def forward(self, x):
+        residual = x
+        x = self.ln(x)
+        xz, a_raw, b, c, gate = self.in_proj(x).chunk(5, dim=-1)
+        xz = xz.transpose(1, 2)
+        xz = self.conv(F.pad(xz, (2, 0))).transpose(1, 2)
+        xz = F.silu(xz)
+        a = torch.sigmoid(a_raw + 2.0)
+        h = torch.zeros_like(xz[:, 0])
+        ys = []
+        for t in range(xz.size(1)):
+            h = a[:, t] * h + b[:, t] * xz[:, t]
+            ys.append(c[:, t] * h)
+        y = torch.stack(ys, dim=1)
+        y = y * F.silu(gate)
+        return residual + self.out_proj(y)
+
+
+class TinyMambaLite(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([MambaLiteBlock() for _ in range(N_LAYER)])
+        self.ln_f = nn.LayerNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class RWKVLiteBlock(nn.Module):
+    """Simplified RWKV-like token-shift and recurrent WKV block."""
+
+    def __init__(self):
+        super().__init__()
+        self.ln_t = nn.LayerNorm(N_EMBD)
+        self.ln_c = nn.LayerNorm(N_EMBD)
+        self.mu_r = nn.Parameter(torch.ones(N_EMBD) * 0.5)
+        self.mu_k = nn.Parameter(torch.ones(N_EMBD) * 0.5)
+        self.mu_v = nn.Parameter(torch.ones(N_EMBD) * 0.5)
+        self.r = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.k = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.v = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.o = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.decay = nn.Parameter(torch.zeros(N_EMBD))
+        self.mu_rc = nn.Parameter(torch.ones(N_EMBD) * 0.5)
+        self.mu_kc = nn.Parameter(torch.ones(N_EMBD) * 0.5)
+        self.rc = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.kc = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.vc = nn.Linear(N_EMBD, N_EMBD, bias=False)
+
+    @staticmethod
+    def token_shift(x):
+        return F.pad(x[:, :-1], (0, 0, 1, 0))
+
+    def forward(self, x):
+        z = self.ln_t(x)
+        shifted = self.token_shift(z)
+        r = self.r(self.mu_r * z + (1 - self.mu_r) * shifted)
+        k = self.k(self.mu_k * z + (1 - self.mu_k) * shifted)
+        v = self.v(self.mu_v * z + (1 - self.mu_v) * shifted)
+        decay = torch.sigmoid(self.decay)
+        num = torch.zeros_like(v[:, 0])
+        den = torch.zeros_like(v[:, 0])
+        outs = []
+        for t in range(z.size(1)):
+            weight = torch.exp(torch.tanh(k[:, t]) * 2.0)
+            num = decay * num + weight * v[:, t]
+            den = decay * den + weight
+            wkv = num / (den + 1e-5)
+            outs.append(torch.sigmoid(r[:, t]) * wkv)
+        x = x + self.o(torch.stack(outs, dim=1))
+
+        z = self.ln_c(x)
+        shifted = self.token_shift(z)
+        rc = self.rc(self.mu_rc * z + (1 - self.mu_rc) * shifted)
+        kc = self.kc(self.mu_kc * z + (1 - self.mu_kc) * shifted)
+        channel = torch.sigmoid(rc) * self.vc(F.relu(kc).square())
+        return x + channel
+
+
+class TinyRWKVLite(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([RWKVLiteBlock() for _ in range(N_LAYER)])
+        self.ln_f = nn.LayerNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class HyenaLiteBlock(nn.Module):
+    """Simplified gated long-convolution block inspired by Hyena."""
+
+    def __init__(self):
+        super().__init__()
+        inner = 2 * N_EMBD
+        self.ln = nn.LayerNorm(N_EMBD)
+        self.in_proj = nn.Linear(N_EMBD, inner * 3)
+        self.conv = nn.Conv1d(inner, inner, kernel_size=15, groups=inner)
+        self.out_proj = nn.Linear(inner, N_EMBD)
+
+    def forward(self, x):
+        residual = x
+        u, v, gate = self.in_proj(self.ln(x)).chunk(3, dim=-1)
+        u = u.transpose(1, 2)
+        u = self.conv(F.pad(u, (14, 0))).transpose(1, 2)
+        y = u * F.silu(v) * torch.sigmoid(gate)
+        return residual + self.out_proj(y)
+
+
+class TinyHyenaLite(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([HyenaLiteBlock() for _ in range(N_LAYER)])
+        self.ln_f = nn.LayerNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class GatedShortConvBlock(nn.Module):
+    """LFM2-inspired gated short convolution block with a SwiGLU MLP."""
+
+    def __init__(self, kernel_size=4, dilation=1):
+        super().__init__()
+        self.ln = RMSNorm(N_EMBD)
+        self.in_proj = nn.Linear(N_EMBD, 3 * N_EMBD, bias=False)
+        self.conv = nn.Conv1d(N_EMBD, N_EMBD, kernel_size=kernel_size, groups=N_EMBD, dilation=dilation)
+        self.out_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.ln_mlp = RMSNorm(N_EMBD)
+        self.mlp = SwiGLU()
+        self.kernel_size = kernel_size
+        self.dilation = dilation
+
+    def forward(self, x):
+        residual = x
+        b, c, h = self.in_proj(self.ln(x)).chunk(3, dim=-1)
+        y = b * h
+        y = y.transpose(1, 2)
+        y = self.conv(F.pad(y, ((self.kernel_size - 1) * self.dilation, 0))).transpose(1, 2)
+        x = residual + self.out_proj(c * y)
+        return x + self.mlp(self.ln_mlp(x))
+
+
+class TinyLFMConvOnly(nn.Module):
+    def __init__(self, vocab_size, kernel_size=4, dilation=1):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([GatedShortConvBlock(kernel_size, dilation) for _ in range(N_LAYER)])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyLFMConvWaveNet(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(kernel_size=4, dilation=1),
+            GatedShortConvBlock(kernel_size=4, dilation=2),
+            GatedShortConvBlock(kernel_size=4, dilation=4),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyLFMHybrid(nn.Module):
+    def __init__(self, vocab_size, attention_pos=1):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        blocks = []
+        for i in range(N_LAYER):
+            blocks.append(ModernTransformerBlock() if i == attention_pos else GatedShortConvBlock())
+        self.blocks = nn.ModuleList(blocks)
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class MultiScaleConvBlock(nn.Module):
+    """Experimental nonlinear cascade of short and medium depthwise convolutions."""
+
+    def __init__(self):
+        super().__init__()
+        self.ln = RMSNorm(N_EMBD)
+        self.in_proj = nn.Linear(N_EMBD, 3 * N_EMBD, bias=False)
+        self.local_conv = nn.Conv1d(N_EMBD, N_EMBD, kernel_size=3, groups=N_EMBD)
+        self.mid_conv = nn.Conv1d(N_EMBD, N_EMBD, kernel_size=9, groups=N_EMBD)
+        self.out_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.ln_mlp = RMSNorm(N_EMBD)
+        self.mlp = SwiGLU()
+
+    def forward(self, x):
+        residual = x
+        b, c, h = self.in_proj(self.ln(x)).chunk(3, dim=-1)
+        y = (b * h).transpose(1, 2)
+        local = self.local_conv(F.pad(y, (2, 0)))
+        mid = self.mid_conv(F.pad(F.silu(local), (8, 0)))
+        z = (local + mid).transpose(1, 2)
+        x = residual + self.out_proj(c * z)
+        return x + self.mlp(self.ln_mlp(x))
+
+
+class TinyMultiScaleConv(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([MultiScaleConvBlock() for _ in range(N_LAYER)])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class LiteGQABlock(nn.Module):
+    """Global attention without a position-wise MLP, intended as a sparse retrieval layer."""
+
+    def __init__(self, kv_heads=1, n_head=N_HEAD):
+        super().__init__()
+        self.ln = RMSNorm(N_EMBD)
+        self.attn = RoPEAttention(n_head=n_head, kv_heads=kv_heads)
+
+    def forward(self, x):
+        return x + self.attn(self.ln(x))
+
+
+class TinyLFMLiteGQAHybrid(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            LiteGQABlock(kv_heads=1),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyLFMConv3LiteGQAHybrid(nn.Module):
+    def __init__(self, vocab_size, n_head=N_HEAD, kernel_size=4):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(kernel_size=kernel_size),
+            GatedShortConvBlock(kernel_size=kernel_size),
+            GatedShortConvBlock(kernel_size=kernel_size),
+            LiteGQABlock(kv_heads=1, n_head=n_head),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TitansLiteBlock(nn.Module):
+    """Small Titans-inspired linear fast-weight memory updated online with a delta rule."""
+
+    def __init__(self):
+        super().__init__()
+        self.ln = RMSNorm(N_EMBD)
+        self.q_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.k_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.v_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        self.theta_proj = nn.Linear(N_EMBD, 1)
+        self.eta_proj = nn.Linear(N_EMBD, 1)
+        self.alpha_proj = nn.Linear(N_EMBD, 1)
+        self.out_proj = nn.Linear(N_EMBD, N_EMBD, bias=False)
+        nn.init.zeros_(self.out_proj.weight)
+        self.ln_mlp = RMSNorm(N_EMBD)
+        self.mlp = SwiGLU()
+
+    def forward(self, x):
+        residual = x
+        z = self.ln(x)
+        q = F.normalize(self.q_proj(z), dim=-1)
+        k = F.normalize(self.k_proj(z), dim=-1)
+        v = self.v_proj(z)
+        theta = torch.sigmoid(self.theta_proj(z)) * 0.1
+        eta = torch.sigmoid(self.eta_proj(z))
+        alpha = torch.sigmoid(self.alpha_proj(z)) * 0.1
+        batch, seq_len, dim = z.shape
+        memory = torch.zeros(batch, dim, dim, device=z.device, dtype=z.dtype)
+        momentum = torch.zeros_like(memory)
+        outputs = []
+        for t in range(seq_len):
+            key = k[:, t].unsqueeze(-1)
+            pred = torch.bmm(memory, key).squeeze(-1)
+            error = pred - v[:, t]
+            grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
+            theta_t = theta[:, t].unsqueeze(-1)
+            eta_t = eta[:, t].unsqueeze(-1)
+            alpha_t = alpha[:, t].unsqueeze(-1)
+            momentum = eta_t * momentum - theta_t * grad
+            memory = (1.0 - alpha_t) * memory + momentum
+            query = q[:, t].unsqueeze(-1)
+            outputs.append(torch.bmm(memory, query).squeeze(-1))
+        y = torch.stack(outputs, dim=1)
+        x = residual + self.out_proj(y)
+        return x + self.mlp(self.ln_mlp(x))
+
+
+class TitansNextTokenMemoryBlock(nn.Module):
+    """Titans-style fast weights storing causal previous-key -> current-value associations."""
+
+    def __init__(self, memory_dim=32):
+        super().__init__()
+        self.ln = RMSNorm(N_EMBD)
+        self.q_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.k_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.v_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
+        self.theta_proj = nn.Linear(N_EMBD, 1)
+        self.eta_proj = nn.Linear(N_EMBD, 1)
+        self.alpha_proj = nn.Linear(N_EMBD, 1)
+        self.out_proj = nn.Linear(memory_dim, N_EMBD, bias=False)
+        nn.init.zeros_(self.out_proj.weight)
+        self.ln_mlp = RMSNorm(N_EMBD)
+        self.mlp = SwiGLU()
+        self.memory_dim = memory_dim
+
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False):
+        residual = x
+        z = self.ln(x)
+        q = F.normalize(self.q_proj(z), dim=-1)
+        k = F.normalize(self.k_proj(z), dim=-1)
+        v = self.v_proj(z)
+        theta = torch.sigmoid(self.theta_proj(z)) * 0.1
+        eta = torch.sigmoid(self.eta_proj(z))
+        alpha = torch.sigmoid(self.alpha_proj(z)) * 0.1
+        batch, seq_len, _ = z.shape
+        if memory is None:
+            memory = torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype)
+        if momentum is None:
+            momentum = torch.zeros_like(memory)
+        outputs = []
+        for t in range(seq_len):
+            query = q[:, t].unsqueeze(-1)
+            outputs.append(torch.bmm(memory, query).squeeze(-1))
+            if update and t > 0:
+                key = k[:, t - 1].unsqueeze(-1)
+                pred = torch.bmm(memory, key).squeeze(-1)
+                error = pred - v[:, t]
+                grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
+                theta_t = theta[:, t].unsqueeze(-1)
+                eta_t = eta[:, t].unsqueeze(-1)
+                alpha_t = alpha[:, t].unsqueeze(-1)
+                momentum = eta_t * momentum - theta_t * grad
+                memory = (1.0 - alpha_t) * memory + momentum
+        y = torch.stack(outputs, dim=1)
+        x = residual + self.out_proj(y)
+        x = x + self.mlp(self.ln_mlp(x))
+        if return_state:
+            return x, memory, momentum
+        return x
+
+
+class TinyConvGqaNextMemory(nn.Module):
+    def __init__(self, vocab_size, memory_dim=32):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            TitansNextTokenMemoryBlock(memory_dim=memory_dim),
+            LiteGQABlock(kv_heads=1),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False):
+        x = self.tok_emb(idx)
+        memory = momentum = None
+        if memory_state is not None:
+            memory, momentum = memory_state
+        new_state = None
+        for block in self.blocks:
+            if isinstance(block, TitansNextTokenMemoryBlock):
+                x, memory, momentum = block(
+                    x,
+                    memory=memory,
+                    momentum=momentum,
+                    update=update_memory,
+                    return_state=True,
+                )
+                new_state = (memory, momentum)
+            else:
+                x = block(x)
+        logits = self.head(self.ln_f(x))
+        if return_memory_state:
+            return logits, new_state
+        return logits
+
+
+class TinyConvNextMemory(nn.Module):
+    def __init__(self, vocab_size, memory_dim=32):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            TitansNextTokenMemoryBlock(memory_dim=memory_dim),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyConvGqaTitans(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            TitansLiteBlock(),
+            LiteGQABlock(kv_heads=1),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyConvTitans(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            GatedShortConvBlock(),
+            TitansLiteBlock(),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyMambaAttentionHybrid(nn.Module):
+    """Sequential hybrid: local selective state, global attention, local selective state."""
+
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([
+            MambaLiteBlock(),
+            ModernTransformerBlock(),
+            MambaLiteBlock(),
+        ])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyHybridStack(nn.Module):
+    def __init__(self, vocab_size, order):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        blocks = []
+        for kind in order:
+            blocks.append(MambaLiteBlock() if kind == "m" else ModernTransformerBlock())
+        self.blocks = nn.ModuleList(blocks)
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class GatedHybridBlock(nn.Module):
+    """Experimental input-dependent mixture of a Mamba-like branch and attention branch."""
+
+    def __init__(self):
+        super().__init__()
+        self.mamba = MambaLiteBlock()
+        self.attn = ModernTransformerBlock()
+        self.gate = nn.Linear(N_EMBD, N_EMBD)
+
+    def forward(self, x):
+        mamba_delta = self.mamba(x) - x
+        attn_delta = self.attn(x) - x
+        gate = torch.sigmoid(self.gate(x))
+        return x + gate * mamba_delta + (1.0 - gate) * attn_delta
+
+
+class TinyGatedHybrid(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([GatedHybridBlock() for _ in range(2)])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+class TinyGatedHybrid1Layer(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
+        self.blocks = nn.ModuleList([GatedHybridBlock()])
+        self.ln_f = RMSNorm(N_EMBD)
+        self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+
+    def forward(self, idx):
+        x = self.tok_emb(idx)
+        for block in self.blocks:
+            x = block(x)
+        return self.head(self.ln_f(x))
+
+
+@torch.no_grad()
+def evaluate(model, train, val):
+    model.eval()
+    result = {}
+    for name, data in [("train", train), ("val", val)]:
+        losses = []
+        for _ in range(EVAL_ITERS):
+            x, y = get_batch(data)
+            logits = model(x)
+            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
+            losses.append(loss.item())
+        result[name] = float(np.mean(losses))
+    model.train()
+    return result
+
+
+@torch.no_grad()
+def sample(model, meta, max_new_tokens=180):
+    model.eval()
+    idx = torch.zeros((1, 1), dtype=torch.long, device=DEVICE)
+    for _ in range(max_new_tokens):
+        logits = model(idx[:, -BLOCK_SIZE:])
+        probs = F.softmax(logits[:, -1, :], dim=-1)
+        next_idx = torch.multinomial(probs, num_samples=1)
+        idx = torch.cat([idx, next_idx], dim=1)
+    model.train()
+    return "".join(meta["itos"][i] for i in idx[0, 1:].tolist())
+
+
+def count_params(model):
+    return sum(p.numel() for p in model.parameters())
+
+
+def train_model(name, cls, train, val, meta):
+    torch.manual_seed(SEED)
+    model = cls(meta["vocab_size"]).to(DEVICE)
+    opt = torch.optim.AdamW(model.parameters(), lr=LR)
+    start = time.time()
+    final_train_loss = None
+    for it in range(MAX_ITERS + 1):
+        x, y = get_batch(train)
+        logits = model(x)
+        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        final_train_loss = loss.item()
+    elapsed = time.time() - start
+    scores = evaluate(model, train, val)
+    if os.environ.get("SAVE_CHECKPOINT"):
+        torch.save(
+            {"arch": name, "model_state": model.state_dict(), "meta": meta, "val_loss": scores["val"]},
+            ROOT / f"{name}_seed{SEED}.pt",
+        )
+    return {
+        "name": name,
+        "params": count_params(model),
+        "final_batch_loss": final_train_loss,
+        "train_loss": scores["train"],
+        "val_loss": scores["val"],
+        "elapsed_sec": elapsed,
+        "sec_per_iter": elapsed / (MAX_ITERS + 1),
+        "sample": sample(model, meta),
+    }
+
+
+def main():
+    train, val, meta = load_data()
+    models = [
+        ("transformer", TinyTransformer),
+        ("modern_transformer", TinyModernTransformer),
+        ("mamba_lite", TinyMambaLite),
+        ("hyena_lite", TinyHyenaLite),
+        ("mamba_attention_hybrid", TinyMambaAttentionHybrid),
+        ("gated_hybrid_experiment", TinyGatedHybrid),
+        ("gated_hybrid_1layer", TinyGatedHybrid1Layer),
+        ("hybrid_attention_first", lambda vocab_size: TinyHybridStack(vocab_size, "amm")),
+        ("hybrid_attention_last", lambda vocab_size: TinyHybridStack(vocab_size, "mma")),
+        ("lfm_conv_only", TinyLFMConvOnly),
+        ("lfm_hybrid_middle", lambda vocab_size: TinyLFMHybrid(vocab_size, attention_pos=1)),
+        ("lfm_hybrid_last", lambda vocab_size: TinyLFMHybrid(vocab_size, attention_pos=2)),
+        ("multiscale_conv_experiment", TinyMultiScaleConv),
+        ("lfm_conv_k8", lambda vocab_size: TinyLFMConvOnly(vocab_size, kernel_size=8)),
+        ("lfm_conv_k15", lambda vocab_size: TinyLFMConvOnly(vocab_size, kernel_size=15)),
+        ("lfm_conv_wavenet", TinyLFMConvWaveNet),
+        ("lfm_conv_lite_gqa", TinyLFMLiteGQAHybrid),
+        ("lfm_conv3_lite_gqa", TinyLFMConv3LiteGQAHybrid),
+        ("lfm_conv3_lite_attn2", lambda vocab_size: TinyLFMConv3LiteGQAHybrid(vocab_size, n_head=2)),
+        ("lfm_conv3_lite_attn1", lambda vocab_size: TinyLFMConv3LiteGQAHybrid(vocab_size, n_head=1)),
+        ("lfm_conv3k3_lite_gqa", lambda vocab_size: TinyLFMConv3LiteGQAHybrid(vocab_size, kernel_size=3)),
+        ("lfm_conv3k8_lite_gqa", lambda vocab_size: TinyLFMConv3LiteGQAHybrid(vocab_size, kernel_size=8)),
+        ("conv3_titans_lite_gqa", TinyConvGqaTitans),
+        ("conv3_titans_only", TinyConvTitans),
+        ("conv3_next_memory_lite_gqa", TinyConvGqaNextMemory),
+        ("conv3_next_memory_only", TinyConvNextMemory),
+    ]
+    selected = os.environ.get("MODELS")
+    if selected:
+        wanted = set(selected.split(","))
+        models = [(name, cls) for name, cls in models if name in wanted]
+    results = []
+    for name, cls in models:
+        print(f"training {name}...", flush=True)
+        result = train_model(name, cls, train, val, meta)
+        results.append(result)
+        print(json.dumps({k: v for k, v in result.items() if k != "sample"}, indent=2), flush=True)
+    output = {
+        "config": {
+            "block_size": BLOCK_SIZE,
+            "batch_size": BATCH_SIZE,
+            "n_layer": N_LAYER,
+            "n_embd": N_EMBD,
+            "n_head": N_HEAD,
+            "max_iters": MAX_ITERS,
+            "lr": LR,
+            "device": DEVICE,
+            "seed": SEED,
+        },
+        "results": results,
+    }
+    RESULT_PATH.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {RESULT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

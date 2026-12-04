@@ -1,0 +1,94 @@
+{
+  "config": {
+    "block_size": 64,
+    "copy_len": 24,
+    "batch_size": 8,
+    "max_iters": 1000,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "final_batch_loss": 0.0018850378692150116,
+      "copy_loss": 0.0018689544638618826,
+      "copy_accuracy": 1.0,
+      "elapsed_sec": 17.549538373947144,
+      "sec_per_iter": 0.017549538373947144
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 4.164157390594482,
+      "copy_loss": 4.161059193611145,
+      "copy_accuracy": 0.018229166666666668,
+      "elapsed_sec": 43.733651876449585,
+      "sec_per_iter": 0.043733651876449585
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 4.18803596496582,
+      "copy_loss": 4.170430598258972,
+      "copy_accuracy": 0.0159375,
+      "elapsed_sec": 11.661151885986328,
+      "sec_per_iter": 0.011661151885986328
+    },
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "final_batch_loss": 4.1769609451293945,
+      "copy_loss": 4.167633552551269,
+      "copy_accuracy": 0.01578125,
+      "elapsed_sec": 12.96334171295166,
+      "sec_per_iter": 0.012963341712951661
+    },
+    {
+      "name": "lfm_hybrid_last",
+      "params": 345888,
+      "final_batch_loss": 0.002215953776612878,
+      "copy_loss": 0.002216048166155815,
+      "copy_accuracy": 1.0,
+      "elapsed_sec": 15.077610492706299,
+      "sec_per_iter": 0.0150776104927063
+    },
+    {
+      "name": "lfm_conv_k8",
+      "params": 347520,
+      "final_batch_loss": 4.15050745010376,
+      "copy_loss": 4.166265816688537,
+      "copy_accuracy": 0.017135416666666667,
+      "elapsed_sec": 12.918811559677124,
+      "sec_per_iter": 0.012918811559677125
+    },
+    {
+      "name": "lfm_conv_k15",
+      "params": 349536,
+      "final_batch_loss": 4.00985860824585,
+      "copy_loss": 4.024184517860412,
+      "copy_accuracy": 0.03265625,
+      "elapsed_sec": 12.912572383880615,
+      "sec_per_iter": 0.012912572383880615
+    },
+    {
+      "name": "lfm_conv_wavenet",
+      "params": 346368,
+      "final_batch_loss": 4.176804065704346,
+      "copy_loss": 4.167468786239624,
+      "copy_accuracy": 0.014895833333333334,
+      "elapsed_sec": 16.26388955116272,
+      "sec_per_iter": 0.01626388955116272
+    },
+    {
+      "name": "multiscale_conv_experiment",
+      "params": 348960,
+      "final_batch_loss": 4.168004035949707,
+      "copy_loss": 4.167138795852662,
+      "copy_accuracy": 0.0165625,
+      "elapsed_sec": 15.144261837005615,
+      "sec_per_iter": 0.015144261837005615
+    }
+  ]
+}

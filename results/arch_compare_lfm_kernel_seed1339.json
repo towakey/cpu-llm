@@ -1,0 +1,45 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "lfm_conv_k8",
+      "params": 347520,
+      "final_batch_loss": 1.4268577098846436,
+      "train_loss": 1.5476273059844972,
+      "val_loss": 1.7341518878936768,
+      "elapsed_sec": 20.79681658744812,
+      "sec_per_iter": 0.013855307519952112,
+      "sample": "My discured pell:\nIn far melselves, my unfart's laubs.\n\nKING RIF:\nThat yet askoud genety.\nHere thou to good assible now Prithee, that winine: leavy on so'ld, I firse thousand he ha"
+    },
+    {
+      "name": "lfm_conv_k15",
+      "params": 349536,
+      "final_batch_loss": 1.6319530010223389,
+      "train_loss": 1.5778527736663819,
+      "val_loss": 1.7504218101501465,
+      "elapsed_sec": 19.803293228149414,
+      "sec_per_iter": 0.01319339988550927,
+      "sample": "did this possibeing and Nar news\nDays that do elder, horself, Dook\nto for scopt Musidius?\n\nXERLE:\nShall me; sir; so reby\nWhat talk the king! I cirst her heaven planished.\n\nDUCHESS "
+    },
+    {
+      "name": "lfm_conv_wavenet",
+      "params": 346368,
+      "final_batch_loss": 1.6103813648223877,
+      "train_loss": 1.5399321913719177,
+      "val_loss": 1.7452382564544677,
+      "elapsed_sec": 23.376760959625244,
+      "sec_per_iter": 0.015574124556712355,
+      "sample": "With'd before the rool countem', but from of thy far alor-more too most!\n show'd heart-for him, but kill present, that, Vacter: herefland too lass.\nBut the gass.\n\nNO:\nBut thou be t"
+    }
+  ]
+}

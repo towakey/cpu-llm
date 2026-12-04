@@ -1,0 +1,181 @@
+# CPU向けLLMアーキテクチャ研究ログ
+
+## 2026-12-04
+
+### 目的
+
+- CPUでも実用的に動く小規模LLMアーキテクチャを探す
+- Transformer以外の有力候補を比較する
+- 動作のたびに経験を重みやmemoryへ取り込む仕組みを試す
+- 最終的にHermesAgentのOpenAI互換モデルとして使える形にする
+
+### 初期実験: nanoGPT
+
+まず文字レベルnanoGPTをCPUで動かした。約80万パラメータ、block size 64の小規模設定でlossは4.16から2.06まで下がり、学習自体は機能した。生成文は意味が通らないが、英語・シェイクスピア風の文字列になった。
+
+所感: CPUでも仕組みの検証は十分可能。ただし文字レベルかつ小規模なので、実用性とは別問題。
+
+### 非Transformer候補の比較
+
+以下を簡易実装して比較した。
+
+- Transformer
+- Mamba風SSM
+- RWKV風
+- Hyena風長畳み込み
+
+1500 iteration後のval lossは、Mamba風が1.771、RWKV風が1.810、Hyena風が1.810、単純Transformerが1.990だった。小規模実験ではMamba風が明確に強く見えた。
+
+ただし、これらは公式実装ではなくCPUで動く簡易版である。特にMamba/RWKVはPythonの時系列ループなので、速度評価は不利。
+
+所感: 単純Transformerをそのまま使う意味は薄い。ただし「lossが良い」と「必要な能力がある」は一致しないことが後の実験で分かった。
+
+### 現代Transformer化とハイブリッド
+
+RoPE/RMSNorm/SwiGLUを入れた現代Transformerを追加し、MambaとAttentionのハイブリッドも比較した。
+
+3シード平均:
+
+| アーキテクチャ | val loss |
+|---|---:|
+| Mamba風SSM | 1.752 |
+| ゲート付きMamba×Attention | 1.754 |
+| Mamba→Mamba→Attention | 1.762 |
+| 現代Transformer | 1.833 |
+| 単純Transformer | 1.990 ※1シード |
+
+ゲート付きハイブリッドは良かったが、参数量が増えていた。参数量を抑えた版は悪化したため、アーキテクチャというより容量の効果が強そうだった。
+
+所感: 新しい仕組みを足すときは参数量を揃えないと判断を誤る。今後も注意が必要。
+
+### LFM2風の短畳み込み
+
+CPU/edge向けのLFM2の思想を参考に、input-aware gated short convolutionとSwiGLU MLPを中心にしたモデルを実装した。これがかなり強かった。
+
+3シード平均:
+
+| アーキテクチャ | val loss | CPU速度/iter |
+|---|---:|---:|
+| conv×3 + Lite GQA | 1.687 | 16.1ms |
+| convのみ | 1.722 | 10.3ms |
+| conv×2 + Lite GQA | 1.728 | 12.4ms |
+| Mamba風SSM | 1.752 | 35.2ms |
+| Hyena風 | 1.793 | 9.7ms |
+| 現代Transformer | 1.833 | 13.6ms |
+
+所感: CPUでは「すべてをAttentionで解く」より、ローカルな文章構造は畳み込みに任せる方が自然。LFM2系の方向はかなり有望。
+
+### コピー能力の診断
+
+通常のLM lossとは別に、24トークン離れた系列をそのままコピーできるかを測った。
+
+結果:
+
+- conv-only: 約1.6%
+- Mamba風: 約1.8%
+- Hyena風: 約1.6%
+- Lite GQAあり: 100%
+- 現代Transformer: 100%
+
+つまりconv-onlyや簡易SSMは、普通の文章っぽさは学べても、厳密な長距離参照ができていなかった。小さなAttentionを1層足すだけでこの問題は解決した。
+
+所感: これは大きな発見。CPU向けでもAttentionを完全に捨てるのではなく、「小さくてよいので参照装置だけ残す」が正解っぽい。
+
+### Titans風memoryの第一実装
+
+ユーザーの記憶していた研究はTest-Time Training / fast weights系、特にTitansに近いと判断した。Titansでは推論時にもmemoryモジュールの重みを更新し、経験を重みへ圧縮する。
+
+最初は論文に近い形で、現在トークンから作ったkey/valueを使う線形fast-weight memoryを実装した。
+
+```text
+memory = associative matrix
+momentum = eta * momentum - theta * grad
+memory = (1-alpha) * memory + momentum
+```
+
+しかし associative recall ではほぼrandomだった。
+
+| モデル | accuracy |
+|---|---:|
+| modern transformer | 13.4% |
+| conv-only | 1.5% |
+| conv×3+Lite GQA | 7.7% |
+| 初版Titans only | 1.7% |
+| 初版Titans+Lite GQA | 6.5% |
+
+失敗理由として2つ疑った。
+
+1. key/valueが同じ現在トークン由来で、key→valueの対応を学ぶ構造になっていない
+2. memory行列の出力が大きくなりすぎて残差信号を破壊している
+
+実際にmemory normを見ると、学習前でも出力normが7〜8まで増えていた。hidden stateのスケールに対して大きすぎる。
+
+### 改良: next-token fast-weight memory
+
+次に、因果性を保ったまま「直前tokenのkey → 現在tokenのvalue」をmemoryへ書き込む方式に変えた。これならkey-value pairを見た後で、同じkeyがqueryとして出たときにvalueを取り出せる。
+
+あわせて以下を修正した。
+
+- key/queryをL2 normalize
+- memory出力projectionをzero init
+- memory_dimを96から32へ削減
+
+この修正で劇的に改善した。
+
+| モデル | associative recall accuracy | CPU速度/iter |
+|---|---:|---:|
+| 初版fast memory | 約1.6-1.9% | 約54-60ms |
+| 修正版fast memory dim96 | 93.4% | 約59-61ms |
+| 修正版fast memory dim32 | 91.5% | 約43-46ms |
+
+所感: ここが今回いちばん大きな前進。単なる思いつきのfast weightsではなく、少なくとも合成タスクでは「その場の経験を重みへ書き込んで再利用する」機能が実際に働いた。
+
+### Shakespeare lossとの両立
+
+修正版fast memory dim32 + Lite GQAをShakespeareで1500 iteration学習した。
+
+| モデル | params | val loss | CPU速度/iter |
+|---|---:|---:|---:|
+| conv×3 + Lite GQA | 369,504 | 1.687 | 16.1ms |
+| conv×3 + fast memory + Lite GQA | 456,003 | 1.706 | 39-46ms |
+
+val lossは少し悪いが、大差ではない。一方でassociative recallは圧倒的に強い。代わりにCPU速度は約3倍遅い。
+
+所感: 現状は「能力は増えたがCPU向きとは言い難い」。次の改善対象は明確で、memory更新の並列化・低次元化・更新頻度削減が必要。
+
+### HermesAgent向けOpenAI互換API
+
+HermesAgentはOpenAI-compatible endpointを使えるため、`memory_server.py` を実装した。
+
+機能:
+
+- `GET /v1/models`
+- `POST /v1/chat/completions`
+- 入力をfast-weight memoryへ書き込む
+- 生成中はmemoryを固定して参照する
+- 応答後に応答もmemoryへ書き込む
+- memory状態を `hermes_fast_memory.pt` に保存する
+- 対話履歴を `hermes_experience.jsonl` に保存する
+
+疎通確認では、`Hello` に対して ` devour is home, and` という文字列が返った。実用回答ではないが、OpenAI互換APIとmemory永続化は動いた。
+
+所感: ここでやっと「アーキテクチャ実験」が「エージェントへ載せる土台」に繋がった。ただし現状はShakespeare文字レベルの約45万パラメータなので、HermesAgentの実用モデルには程遠い。
+
+## 現時点の結論
+
+1. CPU向けの本体は短畳み込みが強い
+2. 厳密な参照には小さいAttentionが必要
+3. fast-weight memoryは経験保持に有効だが、正規化と出力初期化が critical
+4. memory_dim=32でもassociative recallは維持できた
+5. 現状の最大課題は速度と、実用的な tokenizer/corpus/モデルサイズ
+
+## 次に試したいこと
+
+- memory更新をチャンク単位にしてCPUコストを下げる
+- memory_dim 16/32/48の精度・速度比較
+- SwiGLU MLPを削ったり共有したりして参数量を下げる
+- fast memoryありで24トークンコピーを測る
+- persistent memoryが汚染・忘却せずにAPI呼び出し間で機能するか検証
+- 文字レベルではなくsentencepiece/BPE tokenizerへ移行
+- Shakespeare以外の小規模instructionデータでHermesAgent向け挙動を確認
+- HermesAgent本体にcustom endpointとして接続して挙動を観察

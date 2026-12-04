@@ -1,0 +1,35 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "lfm_conv3k3_lite_gqa",
+      "params": 369216,
+      "final_batch_loss": 1.5322164297103882,
+      "train_loss": 1.5368297815322876,
+      "val_loss": 1.773293662071228,
+      "elapsed_sec": 22.894742488861084,
+      "sec_per_iter": 0.015252992997242561,
+      "sample": "Sit a usurp in roingess: goocent but you most\nA fluken, them me.\n\nAUTOLYCUS:\nHe dreads: I had rock. His of my pains\nAnd founcle donu enry kill-holy be country,\nI have should not th"
+    },
+    {
+      "name": "lfm_conv3k8_lite_gqa",
+      "params": 370656,
+      "final_batch_loss": 1.5527148246765137,
+      "train_loss": 1.532554668188095,
+      "val_loss": 1.7482008814811707,
+      "elapsed_sec": 24.26809000968933,
+      "sec_per_iter": 0.01616794804109882,
+      "sample": "That dismpersour suitering theh, secaue foir fure\nO body my sin, then make he did in\nfor nightawhere agailsirettern in the world,\nBut at expection, buy to the geneimous my ancrun\nT"
+    }
+  ]
+}

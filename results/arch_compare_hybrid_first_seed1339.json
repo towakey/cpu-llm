@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "hybrid_attention_first",
+      "params": 348576,
+      "final_batch_loss": 1.463990569114685,
+      "train_loss": 1.6196556389331818,
+      "val_loss": 1.8137361586093903,
+      "elapsed_sec": 43.29433012008667,
+      "sec_per_iter": 0.028843657641630025,
+      "sample": "My pardon in they look of the smorrow;\nAnd dishon not enemand,' me:\nWhere is your slacklest, he bewark and golding lovery\nAs mother.\nThe shall have housain which, would my Marry\nAn"
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "experiment": "CPU-oriented small architecture comparison",
+  "language_config": {
+    "dataset": "shakespeare_char",
+    "block_size": 64,
+    "batch_size": 8,
+    "n_embd": 96,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "copy_config": {
+    "copy_len": 24,
+    "block_size": 64,
+    "batch_size": 8,
+    "max_iters": 1000,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "models": [
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "run_count": 3,
+      "mean_val_loss": 1.6873911996682487,
+      "val_losses": [
+        1.683781909942627,
+        1.6979305565357208,
+        1.6804611325263976
+      ],
+      "mean_ms_per_iter": 16.127685057224763,
+      "copy_accuracy": 1.0,
+      "copy_loss": 0.002877669776789844
+    },
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "run_count": 3,
+      "mean_val_loss": 1.7222192049026488,
+      "val_losses": [
+        1.7295449793338775,
+        1.7200240194797516,
+        1.7170886158943177
+      ],
+      "mean_ms_per_iter": 10.340546545070621,
+      "copy_accuracy": 0.01578125,
+      "copy_loss": 4.167633552551269
+    },
+    {
+      "name": "lfm_conv_lite_gqa",
+      "params": 258240,
+      "run_count": 3,
+      "mean_val_loss": 1.7283835808436077,
+      "val_losses": [
+        1.7416918396949768,
+        1.7151744365692139,
+        1.7282844662666321
+      ],
+      "mean_ms_per_iter": 12.407827769124241,
+      "copy_accuracy": 1.0,
+      "copy_loss": 0.003045075605623424
+    },
+    {
+      "name": "multiscale_conv_experiment",
+      "params": 348960,
+      "run_count": 3,
+      "mean_val_loss": 1.7426863193511963,
+      "val_losses": [
+        1.7761541426181793,
+        1.7082501471042633,
+        1.7436546683311462
+      ],
+      "mean_ms_per_iter": 11.820399017300097,
+      "copy_accuracy": 0.0165625,
+      "copy_loss": 4.167138795852662
+    },
+    {
+      "name": "lfm_conv_wavenet",
+      "params": 346368,
+      "run_count": 3,
+      "mean_val_loss": 1.7428490817546844,
+      "val_losses": [
+        1.7542662858963012,
+        1.7290427029132842,
+        1.7452382564544677
+      ],
+      "mean_ms_per_iter": 15.742188370442248,
+      "copy_accuracy": 0.014895833333333334,
+      "copy_loss": 4.167468786239624
+    },
+    {
+      "name": "lfm_hybrid_last",
+      "params": 345888,
+      "run_count": 3,
+      "mean_val_loss": 1.7434951066970825,
+      "val_losses": [
+        1.7520573675632476,
+        1.7423530101776123,
+        1.7360749423503876
+      ],
+      "mean_ms_per_iter": 11.142958330361546,
+      "copy_accuracy": 1.0,
+      "copy_loss": 0.002216048166155815
+    },
+    {
+      "name": "lfm_conv3k8_lite_gqa",
+      "params": 370656,
+      "run_count": 1,
+      "mean_val_loss": 1.7482008814811707,
+      "val_losses": [
+        1.7482008814811707
+      ],
+      "mean_ms_per_iter": 16.16794804109882
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "run_count": 3,
+      "mean_val_loss": 1.7524131476879121,
+      "val_losses": [
+        1.7709646821022034,
+        1.7331278800964356,
+        1.753146880865097
+      ],
+      "mean_ms_per_iter": 35.203055278634906,
+      "copy_accuracy": 0.018229166666666668,
+      "copy_loss": 4.161059193611145
+    },
+    {
+      "name": "lfm_hybrid_middle",
+      "params": 345888,
+      "run_count": 3,
+      "mean_val_loss": 1.7530082523822783,
+      "val_losses": [
+        1.7578298091888427,
+        1.7640750706195831,
+        1.7371198773384093
+      ],
+      "mean_ms_per_iter": 10.631286804077229
+    },
+    {
+      "name": "gated_hybrid_experiment",
+      "params": 477984,
+      "run_count": 3,
+      "mean_val_loss": 1.7540386319160461,
+      "val_losses": [
+        1.7327050805091857,
+        1.7594480752944945,
+        1.769962739944458
+      ],
+      "mean_ms_per_iter": 32.953194610389
+    },
+    {
+      "name": "lfm_conv_k8",
+      "params": 347520,
+      "run_count": 3,
+      "mean_val_loss": 1.754276732603709,
+      "val_losses": [
+        1.7921540558338165,
+        1.7365242540836334,
+        1.7341518878936768
+      ],
+      "mean_ms_per_iter": 11.247835873022042,
+      "copy_accuracy": 0.017135416666666667,
+      "copy_loss": 4.166265816688537
+    },
+    {
+      "name": "lfm_conv_k15",
+      "params": 349536,
+      "run_count": 3,
+      "mean_val_loss": 1.7648659368356068,
+      "val_losses": [
+        1.763472467660904,
+        1.7807035326957703,
+        1.7504218101501465
+      ],
+      "mean_ms_per_iter": 11.901276391690343,
+      "copy_accuracy": 0.03265625,
+      "copy_loss": 4.024184517860412
+    },
+    {
+      "name": "mamba_attention_hybrid",
+      "params": 348576,
+      "run_count": 3,
+      "mean_val_loss": 1.766286959250768,
+      "val_losses": [
+        1.736502754688263,
+        1.7731611549854278,
+        1.7891969680786133
+      ],
+      "mean_ms_per_iter": 30.750259303686594
+    },
+    {
+      "name": "lfm_conv3k3_lite_gqa",
+      "params": 369216,
+      "run_count": 1,
+      "mean_val_loss": 1.773293662071228,
+      "val_losses": [
+        1.773293662071228
+      ],
+      "mean_ms_per_iter": 15.252992997242561
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "run_count": 3,
+      "mean_val_loss": 1.7932172854741415,
+      "val_losses": [
+        1.8103325963020325,
+        1.7871254920959472,
+        1.7821937680244446
+      ],
+      "mean_ms_per_iter": 9.672214157338304,
+      "copy_accuracy": 0.0159375,
+      "copy_loss": 4.170430598258972
+    },
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "run_count": 3,
+      "mean_val_loss": 1.832575899362564,
+      "val_losses": [
+        1.8265119731426238,
+        1.8511425793170928,
+        1.8200731456279755
+      ],
+      "mean_ms_per_iter": 13.631212692802917,
+      "copy_accuracy": 1.0,
+      "copy_loss": 0.0018689544638618826
+    },
+    {
+      "name": "gated_hybrid_1layer",
+      "params": 245280,
+      "run_count": 1,
+      "mean_val_loss": 1.862342005968094,
+      "val_losses": [
+        1.862342005968094
+      ],
+      "mean_ms_per_iter": 17.41357996493955
+    },
+    {
+      "name": "transformer",
+      "params": 354336,
+      "run_count": 1,
+      "mean_val_loss": 1.990326887369156,
+      "val_losses": [
+        1.990326887369156
+      ],
+      "mean_ms_per_iter": 10.889686321433905
+    }
+  ]
+}

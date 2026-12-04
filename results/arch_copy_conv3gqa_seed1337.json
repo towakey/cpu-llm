@@ -1,0 +1,22 @@
+{
+  "config": {
+    "block_size": 64,
+    "copy_len": 24,
+    "batch_size": 8,
+    "max_iters": 1000,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "final_batch_loss": 0.002886388683691621,
+      "copy_loss": 0.002877669776789844,
+      "copy_accuracy": 1.0,
+      "elapsed_sec": 16.271433353424072,
+      "sec_per_iter": 0.016271433353424073
+    }
+  ]
+}

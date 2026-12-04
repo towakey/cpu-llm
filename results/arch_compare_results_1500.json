@@ -1,0 +1,54 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu"
+  },
+  "results": [
+    {
+      "name": "transformer",
+      "params": 354336,
+      "final_batch_loss": 1.859473466873169,
+      "train_loss": 1.9114067375659942,
+      "val_loss": 1.990326887369156,
+      "elapsed_sec": 18.83333134651184,
+      "sec_per_iter": 0.012547189438049194,
+      "sample": "Fzole, amund you he time sead, and deepperford!\nBrairs your havau, be eart in hems make ts, come.\n\nQUEEN Clownen:\nFay of Prelied thy donn, his hast hear he\n\nHARDY:\nSayI'llanry, he "
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 1.5686547756195068,
+      "train_loss": 1.5744688153266906,
+      "val_loss": 1.7709646821022034,
+      "elapsed_sec": 65.3701286315918,
+      "sec_per_iter": 0.04355105171991459,
+      "sample": "You lott me joim their sirrart to deadly?; surlf his bod.\n'HeIt no waymach of wumbous a mistle?\n\nBADY SING HENRY Kingue and palys:\nWhich I subleent of convensering his pardont\nFrom"
+    },
+    {
+      "name": "rwkv_lite",
+      "params": 209088,
+      "final_batch_loss": 1.5136449337005615,
+      "train_loss": 1.6571524262428283,
+      "val_loss": 1.8095875799655914,
+      "elapsed_sec": 88.07177257537842,
+      "sec_per_iter": 0.058675398118173495,
+      "sample": "MERCAY:\nAnd think may hobed.\n\nMERELIA:\nSo hence,\nCome of Ralualt's of diest though in out his comfumbrish, mep, shmother forbear done sekleT, as thou could the the wase you,\nHow ho"
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 1.6610678434371948,
+      "train_loss": 1.6364367306232452,
+      "val_loss": 1.8103325963020325,
+      "elapsed_sec": 15.196488380432129,
+      "sec_per_iter": 0.01012424275844912,
+      "sample": "dead\nA think the form to Juke his did hand;\nFor a lours such advady?\n\nEFRY Gmpard a goeds come,\nMy noter redire wift, my sovere.'\nAt and the velling thinque by them, soverty pofe t"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "hybrid_attention_last",
+      "params": 348576,
+      "final_batch_loss": 1.5650213956832886,
+      "train_loss": 1.5763460338115691,
+      "val_loss": 1.7703168153762818,
+      "elapsed_sec": 36.83295202255249,
+      "sec_per_iter": 0.024538942053665882,
+      "sample": "It to thought fall look, and the torm:\nShagindus by good morous fight, laughters,\nWhidchild Thou\nThink it Vone shall end me hey gracious shall on thy gentle should uniest\nWith all "
+    }
+  ]
+}

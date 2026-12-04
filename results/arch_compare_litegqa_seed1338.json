@@ -1,0 +1,35 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "lfm_conv_lite_gqa",
+      "params": 258240,
+      "final_batch_loss": 1.520208716392517,
+      "train_loss": 1.5681196451187134,
+      "val_loss": 1.7151744365692139,
+      "elapsed_sec": 17.991844654083252,
+      "sec_per_iter": 0.01198657205468571,
+      "sample": "Than 'tis--lay, there this Clarence,\nCouldlat upon a priqueen in it, baster,\nYo?\nwhere pyrecution, and he own thecbuningue?\nI' commome firings of much f'd:\nAnd attence to lein one "
+    },
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "final_batch_loss": 1.5743274688720703,
+      "train_loss": 1.519462662935257,
+      "val_loss": 1.6979305565357208,
+      "elapsed_sec": 24.629525661468506,
+      "sec_per_iter": 0.016408744611238178,
+      "sample": "Mayeel teas fear still, do, you known?\n\nDUKE VINCENTIO:\nPeacest' spiristion, Edward; I have a law a gentline,\nThe emple and be dy thy his entevennst!\nMy men teas, whom with me and "
+    }
+  ]
+}

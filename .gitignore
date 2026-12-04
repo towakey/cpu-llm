@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+data/shakespeare_char/train.bin
+data/shakespeare_char/val.bin
+data/shakespeare_char/meta.pkl
+hermes_fast_memory.pt
+hermes_experience.jsonl

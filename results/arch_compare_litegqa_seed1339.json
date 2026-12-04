@@ -1,0 +1,35 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "lfm_conv_lite_gqa",
+      "params": 258240,
+      "final_batch_loss": 1.591373085975647,
+      "train_loss": 1.5833020985126496,
+      "val_loss": 1.7282844662666321,
+      "elapsed_sec": 18.42461585998535,
+      "sec_per_iter": 0.012274893977338676,
+      "sample": "\nGrow'd.\n\nDUKE\nThat's air.\n\nMENENIUS:\nWell,--be of your,\nBut fell be bolder a same of a vent: and what?\n\nMessengeY:\nThe rewar\nIn their courselves him state with beholds\nIs't haster"
+    },
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "final_batch_loss": 1.5108492374420166,
+      "train_loss": 1.5538247287273408,
+      "val_loss": 1.6804611325263976,
+      "elapsed_sec": 24.212222814559937,
+      "sec_per_iter": 0.01613072805766818,
+      "sample": "Unto their rody blood, well we how offencess\n\nVORJuly:\nWith her her with your servingman: out rosk\nNy kneigh all than sick I to the child\nWhild young good hold, they shall you hadi"
+    }
+  ]
+}

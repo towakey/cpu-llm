@@ -1,0 +1,35 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "lfm_conv_lite_gqa",
+      "params": 258240,
+      "final_batch_loss": 1.5099225044250488,
+      "train_loss": 1.5475380361080169,
+      "val_loss": 1.7416918396949768,
+      "elapsed_sec": 19.45598793029785,
+      "sec_per_iter": 0.012962017275348335,
+      "sample": "To show youth this father: thou many, my denuch.\n\nPAULINA:\nWhich yell this\nhong of othe scorum of their ope! and will\nAnd first took time.\n\nCORIOLANUS:\nLook me thyself your earth w"
+    },
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "final_batch_loss": 1.5610631704330444,
+      "train_loss": 1.5446466505527496,
+      "val_loss": 1.683781909942627,
+      "elapsed_sec": 23.781217336654663,
+      "sec_per_iter": 0.01584358250276793,
+      "sample": "Done thou thy speage:\nIt your proffen, York a loves I'll,\nThat's me.\n\nPOMPEY:\nPlown Mague, lreed tarrna. Yet, your will.\n\nBRFor your doubteth the treason'd upon this banishment;\nBu"
+    }
+  ]
+}

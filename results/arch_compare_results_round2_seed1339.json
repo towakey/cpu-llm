@@ -1,0 +1,75 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "final_batch_loss": 1.7827974557876587,
+      "train_loss": 1.6524290025234223,
+      "val_loss": 1.8200731456279755,
+      "elapsed_sec": 20.114144325256348,
+      "sec_per_iter": 0.013400495886246734,
+      "sample": "He are do off the give at bessetly sibmer:\nIf necrush hear'd; when whether at this Bainshalf!\nBut king, as deby's not he, broat\nWould the shoul\nIpart! to wile again but Ralus!\nThe "
+    },
+    {
+      "name": "mamba_lite",
+      "params": 350496,
+      "final_batch_loss": 1.5746748447418213,
+      "train_loss": 1.5883982062339783,
+      "val_loss": 1.753146880865097,
+      "elapsed_sec": 52.53039312362671,
+      "sec_per_iter": 0.03499693079522099,
+      "sample": "'Which, OFr bosouke,\nAnd balk good son--cours?\n'$ond. Bage thou lovezer wrothing neeus\nin appear me us to woon your stands;\nA sreive the arge us airs heuse outraple the hard conval"
+    },
+    {
+      "name": "hyena_lite",
+      "params": 245664,
+      "final_batch_loss": 1.6880476474761963,
+      "train_loss": 1.6279475390911102,
+      "val_loss": 1.7821937680244446,
+      "elapsed_sec": 13.503401517868042,
+      "sec_per_iter": 0.00899627016513527,
+      "sample": "Chan the regivern But are mest say, as ear leave to do vack\nUnfull'd broke From they, for sen my from a mose lish'd you: which more in mine: criues of this, if my caite he his repo"
+    },
+    {
+      "name": "mamba_attention_hybrid",
+      "params": 348576,
+      "final_batch_loss": 1.41440749168396,
+      "train_loss": 1.5992618083953858,
+      "val_loss": 1.7891969680786133,
+      "elapsed_sec": 41.99640107154846,
+      "sec_per_iter": 0.027978948082310766,
+      "sample": "Ghaphed ear no. Hillow he touchmorses;\nAnd sing nunmer he art,' dones.\nLay, go for  thy quarry, but Sood\nAs my sout me by my mothat cast that a sprince. Buckulling,\nThitt wake thy "
+    },
+    {
+      "name": "gated_hybrid_experiment",
+      "params": 477984,
+      "final_batch_loss": 1.5367968082427979,
+      "train_loss": 1.5883429944515228,
+      "val_loss": 1.769962739944458,
+      "elapsed_sec": 50.712010860443115,
+      "sec_per_iter": 0.03378548358457236,
+      "sample": "To seep hich a Lave tonguings.\n\nESCAMEN:\nWell prodnous.\n\nqRUTIO:\nMy no lord, me my like of thee, hurt, I seful bengfullary,\nAll this bestay of hold names flant heaven?\nIgging marri"
+    },
+    {
+      "name": "gated_hybrid_1layer",
+      "params": 245280,
+      "final_batch_loss": 1.7680902481079102,
+      "train_loss": 1.7219735205173492,
+      "val_loss": 1.862342005968094,
+      "elapsed_sec": 26.137783527374268,
+      "sec_per_iter": 0.01741357996493955,
+      "sample": "UCHEt Senvaton?\n\nWARWICK:\nI abousand mother it.\n\nKING RICHENCENTIO:\nCagare ho, it behat's honoueme and the brow ble\nOff proze poor Arister this know him the wills\nprink sive, in he"
+    }
+  ]
+}

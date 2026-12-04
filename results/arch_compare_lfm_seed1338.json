@@ -1,0 +1,55 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "final_batch_loss": 1.4939101934432983,
+      "train_loss": 1.520869904756546,
+      "val_loss": 1.7200240194797516,
+      "elapsed_sec": 15.245527982711792,
+      "sec_per_iter": 0.010156914045777343,
+      "sample": "By manine think you shall, white foed nightzession are of this tell of staint to be younget the cheer contre you perfect of you\nrown advised.\n\nMENENIUS:\nHave knome.\n\nMENENIUS:\nAber"
+    },
+    {
+      "name": "lfm_hybrid_middle",
+      "params": 345888,
+      "final_batch_loss": 1.6738393306732178,
+      "train_loss": 1.5762468338012696,
+      "val_loss": 1.7640750706195831,
+      "elapsed_sec": 15.771249055862427,
+      "sec_per_iter": 0.01050716126306624,
+      "sample": "It, and noON, shinks and so, thou saverit; murder:\nTo the fiies is me, we\nthee! den's ase you be soul Richard:\nThe sforms aevisle, brat not me opp death.\n\nEDWARD:\nLord, I'lffo the "
+    },
+    {
+      "name": "lfm_hybrid_last",
+      "params": 345888,
+      "final_batch_loss": 1.6470439434051514,
+      "train_loss": 1.5787457287311555,
+      "val_loss": 1.7423530101776123,
+      "elapsed_sec": 16.847736120224,
+      "sec_per_iter": 0.011224341186025315,
+      "sample": "It is kends steem, descent his cirrain:\nWhy! Peft if come of Henryshes, lies to den's abely; and soul Richarian well those excule,\nTo much and be been too may battles,\nWe'll to set"
+    },
+    {
+      "name": "multiscale_conv_experiment",
+      "params": 348960,
+      "final_batch_loss": 1.617058277130127,
+      "train_loss": 1.5612702369689941,
+      "val_loss": 1.7082501471042633,
+      "elapsed_sec": 17.833170175552368,
+      "sec_per_iter": 0.011880859544005576,
+      "sample": "By my heaven of of what succeed unterfull,\nWith he wrem that indius tongue will thef I am steeds and so trusbour rother atting shall be stoth, a good!\n\nANGELO:\nExalage thunded;\nThe"
+    }
+  ]
+}

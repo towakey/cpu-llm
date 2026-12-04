@@ -1,0 +1,58 @@
+{
+  "config": {
+    "block_size": 64,
+    "pair_count": 8,
+    "batch_size": 8,
+    "max_iters": 500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "modern_transformer",
+      "params": 344928,
+      "final_batch_loss": 3.49236798286438,
+      "assoc_loss": 3.577319643497467,
+      "assoc_accuracy": 0.13375,
+      "elapsed_sec": 8.122385263442993,
+      "sec_per_iter": 0.016244770526885985
+    },
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "final_batch_loss": 4.214901447296143,
+      "assoc_loss": 4.204099178314209,
+      "assoc_accuracy": 0.01484375,
+      "elapsed_sec": 6.286328315734863,
+      "sec_per_iter": 0.012572656631469727
+    },
+    {
+      "name": "lfm_conv3_lite_gqa",
+      "params": 369504,
+      "final_batch_loss": 3.9392261505126953,
+      "assoc_loss": 3.962787780761719,
+      "assoc_accuracy": 0.0765625,
+      "elapsed_sec": 7.640971899032593,
+      "sec_per_iter": 0.015281943798065186
+    },
+    {
+      "name": "conv3_titans_only",
+      "params": 457443,
+      "final_batch_loss": 4.2635416984558105,
+      "assoc_loss": 4.2091290521621705,
+      "assoc_accuracy": 0.01703125,
+      "elapsed_sec": 29.595377206802368,
+      "sec_per_iter": 0.05919075441360474
+    },
+    {
+      "name": "conv3_titans_lite_gqa",
+      "params": 480579,
+      "final_batch_loss": 4.010340690612793,
+      "assoc_loss": 4.009359171390534,
+      "assoc_accuracy": 0.0653125,
+      "elapsed_sec": 31.10787057876587,
+      "sec_per_iter": 0.062215741157531736
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "gated_hybrid_1layer",
+      "params": 245280,
+      "final_batch_loss": 1.5811721086502075,
+      "train_loss": 1.7178897440433503,
+      "val_loss": 1.8845369398593903,
+      "elapsed_sec": 27.553079843521118,
+      "sec_per_iter": 0.01835648224085351,
+      "sample": "quek, that he speet, if thou of a thiingn pack\nThis samak I better the prace.\n\nMARCIBET:\nWe did live this confight!\nFrom the strior then son more too thought.\nHis and him, boold?\nS"
+    }
+  ]
+}

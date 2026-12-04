@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1337
+  },
+  "results": [
+    {
+      "name": "gated_hybrid_1layer",
+      "params": 245280,
+      "final_batch_loss": 1.7070633172988892,
+      "train_loss": 1.7077324628829955,
+      "val_loss": 1.8531729400157928,
+      "elapsed_sec": 27.721333026885986,
+      "sec_per_iter": 0.018468576300390397,
+      "sample": "And take wate Gebest:\nIn b'ides' bryme misure sive I way\nsposon;\nHaving  to-where, it me, gall thy may my ave a hise.\n\nVIARFirstor, us not take tears shose upon my not.\nComesel Our"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "lfm_conv_k8",
+      "params": 347520,
+      "final_batch_loss": 1.5274105072021484,
+      "train_loss": 1.5727697372436524,
+      "val_loss": 1.7365242540836334,
+      "elapsed_sec": 14.716418266296387,
+      "sec_per_iter": 0.0098044092380389,
+      "sample": "It you are on read of his.\n\nBRUTUS:.\n\nFirst Servant:\nNew\nWhich what with contrraya!\n\nFirsuer'd watchbe lying minelds mest now,\nYour falselves he dreatown, illow. Thou shalt thou co"
+    },
+    {
+      "name": "lfm_conv_k15",
+      "params": 349536,
+      "final_batch_loss": 1.5146666765213013,
+      "train_loss": 1.5548896193504333,
+      "val_loss": 1.7807035326957703,
+      "elapsed_sec": 19.267844438552856,
+      "sec_per_iter": 0.012836671844472257,
+      "sample": "And enousanesty, noble not\nA letent look on\nhim,\nAnd see ready no the rebires\nEath,\nWadouTinousateshall not revenge the Lange!\nAnd helperate's man! that he lear.\nCan thethery home "
+    },
+    {
+      "name": "lfm_conv_wavenet",
+      "params": 346368,
+      "final_batch_loss": 1.5046199560165405,
+      "train_loss": 1.5406371235847474,
+      "val_loss": 1.7290427029132842,
+      "elapsed_sec": 28.120916604995728,
+      "sec_per_iter": 0.018734787878078432,
+      "sample": "By maying thind takes sickle the foed no lize,\nI'll contemptime all days till I tell incoulded.\nOf milcontreast the king of you\nrecamid that they being\nThat's fomet conzest my unju"
+    }
+  ]
+}

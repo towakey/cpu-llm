@@ -1,0 +1,25 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1338
+  },
+  "results": [
+    {
+      "name": "hybrid_attention_first",
+      "params": 348576,
+      "final_batch_loss": 1.6270596981048584,
+      "train_loss": 1.6127246379852296,
+      "val_loss": 1.8022705137729644,
+      "elapsed_sec": 45.03795027732849,
+      "sec_per_iter": 0.03000529665378314,
+      "sample": "It to thou ston wife, that I that crown,\nWell us by good sound upUn thou unsue,\nAme idce of many as heart, one shed of Marwick kin are of his:\nAnd addof\nOur shocks up the strking b"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "config": {
+    "block_size": 64,
+    "batch_size": 8,
+    "n_layer": 3,
+    "n_embd": 96,
+    "n_head": 4,
+    "max_iters": 1500,
+    "lr": 0.001,
+    "device": "cpu",
+    "seed": 1339
+  },
+  "results": [
+    {
+      "name": "lfm_conv_only",
+      "params": 346368,
+      "final_batch_loss": 1.5731515884399414,
+      "train_loss": 1.5265819251537323,
+      "val_loss": 1.7170886158943177,
+      "elapsed_sec": 15.460650205612183,
+      "sec_per_iter": 0.010300233314864878,
+      "sample": "Writ's beck to the follow lay 'Sis it lord, if you, not clook'd, more to her begal himbflsed for new\nI will I fear vow, Valour she valk an worldse thou know thine.\n\nCORIOLANUS:\nWhy"
+    },
+    {
+      "name": "lfm_hybrid_middle",
+      "params": 345888,
+      "final_batch_loss": 1.473484754562378,
+      "train_loss": 1.5787460207939148,
+      "val_loss": 1.7371198773384093,
+      "elapsed_sec": 15.701111316680908,
+      "sec_per_iter": 0.010460433921839379,
+      "sample": "Ellow not shame. It my manyouns, leave let it?\n\nFLORRLAND:\nThat I will, of pardonly dreed Herefore sun,g and yet, and you:\nThe world whom sciess the peuashesh man's of a beh whole,"
+    },
+    {
+      "name": "lfm_hybrid_last",
+      "params": 345888,
+      "final_batch_loss": 1.492532730102539,
+      "train_loss": 1.5765405416488647,
+      "val_loss": 1.7360749423503876,
+      "elapsed_sec": 15.741166114807129,
+      "sec_per_iter": 0.010487119330317873,
+      "sample": "Even in thou my great me Murder, leave let in out\nThe house; I war\nMetual iphether me people, this sun,ge and this,\nUpon the bear meet by this seter peuashes.\n\nMENENIUS:\nThe wholve"
+    },
+    {
+      "name": "multiscale_conv_experiment",
+      "params": 348960,
+      "final_batch_loss": 1.6638951301574707,
+      "train_loss": 1.5816802501678466,
+      "val_loss": 1.7436546683311462,
+      "elapsed_sec": 17.44453716278076,
+      "sec_per_iter": 0.011621943479534151,
+      "sample": "spagalal quoth of the a mhanpial thou ks like! No?\nO, with:\nSomethffOY brother; one other's sent and lustionly house\nOf sGaven it?\n\nCLARENCE:\n\nRICHARD:\nLeal name hell than but fort"
+    }
+  ]
+}

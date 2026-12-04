@@ -1,0 +1,136 @@
+import json
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Lock
+
+import torch
+import torch.nn.functional as F
+
+import arch_compare as ac
+
+ROOT = Path(__file__).parent
+CHECKPOINT_PATH = ROOT / "checkpoints" / "conv3_next_memory_lite_gqa_seed1337.pt"
+MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
+EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
+PORT = 8000
+BLOCK_SIZE = ac.BLOCK_SIZE
+
+checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
+meta = checkpoint["meta"]
+model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32)
+model.load_state_dict(checkpoint["model_state"])
+model.eval()
+
+stoi = meta["stoi"]
+itos = meta["itos"]
+memory_lock = Lock()
+memory_state = None
+if MEMORY_PATH.exists():
+    saved = torch.load(MEMORY_PATH, map_location="cpu", weights_only=False)
+    memory_state = (saved["memory"], saved["momentum"])
+
+
+def encode(text):
+    fallback = stoi.get(" ", 0)
+    return [stoi.get(ch, fallback) for ch in text] or [fallback]
+
+
+def decode(ids):
+    return "".join(itos[i] for i in ids)
+
+
+def chunks(values, size):
+    for start in range(0, len(values), size):
+        yield values[start:start + size]
+
+
+@torch.no_grad()
+def update_memory(ids, state):
+    for chunk in chunks(ids, BLOCK_SIZE):
+        x = torch.tensor([chunk], dtype=torch.long)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+    return state
+
+
+@torch.no_grad()
+def generate(prompt, max_tokens=120, temperature=0.8):
+    global memory_state
+    prompt_ids = encode(prompt)
+    with memory_lock:
+        state = update_memory(prompt_ids, memory_state)
+        generated = []
+        context = list(prompt_ids)
+        for _ in range(max_tokens):
+            x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
+            logits = model(x, memory_state=state, update_memory=False)
+            logits = logits[:, -1, :] / max(temperature, 1e-5)
+            probs = F.softmax(logits, dim=-1)
+            next_id = torch.multinomial(probs, num_samples=1).item()
+            generated.append(next_id)
+            context.append(next_id)
+        bridge = prompt_ids[-1:] + generated
+        state = update_memory(bridge, state)
+        memory_state = (state[0].clone(), state[1].clone())
+        torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+    return decode(generated), len(prompt_ids), len(generated)
+
+
+def messages_to_prompt(messages):
+    parts = []
+    for message in messages:
+        role = message.get("role", "user")
+        content = message.get("content", "")
+        if isinstance(content, list):
+            content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+        parts.append(f"{role}: {content}")
+    return "\n".join(parts) + "\nassistant:"
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, data, status=200):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/v1/models":
+            self.send_json({"object": "list", "data": [{"id": "tiny-titans-cpu", "object": "model", "created": 0, "owned_by": "local"}]})
+        else:
+            self.send_json({"error": "not found"}, 404)
+
+    def do_POST(self):
+        if self.path != "/v1/chat/completions":
+            self.send_json({"error": "not found"}, 404)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            request = json.loads(self.rfile.read(length))
+            prompt = messages_to_prompt(request.get("messages", []))
+            max_tokens = min(int(request.get("max_tokens", 120)), 512)
+            temperature = float(request.get("temperature", 0.8))
+            text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature)
+            with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
+            self.send_json({
+                "id": "chatcmpl-" + uuid.uuid4().hex,
+                "object": "chat.completion",
+                "created": int(time.time()),
+                "model": request.get("model", "tiny-titans-cpu"),
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "length"}],
+                "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens, "total_tokens": prompt_tokens + completion_tokens},
+            })
+        except Exception as exc:
+            self.send_json({"error": {"message": str(exc), "type": "server_error"}}, 500)
+
+    def log_message(self, fmt, *args):
+        print(fmt % args, flush=True)
+
+
+if __name__ == "__main__":
+    print(f"serving tiny-titans-cpu on http://127.0.0.1:{PORT}/v1", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

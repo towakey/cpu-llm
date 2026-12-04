@@ -666,3 +666,13 @@ VARIETY_RATIO=0.5で3000iter学習したvarietylongは、canonical 100件が33�
 
 表面不変性と個別識別性が同じhidden key空間を奪い合っている。現在hidden key次元96+variety学習で両立できるか検証中。両立しない場合は、fact選択用keyとcopy用keyを明示的に分離するarchitecture changeが次の候補。
 
+### crowd-adaptive βでfrontierを突破しvarietylongをserver採用
+
+splitgen probe(first-tokenだけβ8)は74/100で失敗し、continuation copyもcrowded cacheではhidden keyに依存していることが判明。ならばと逆転の発想で、**cache混雑度に応じてβを動的化**(entries≦64でβ2、≧256でβ8へ線形補間)したところfrontierを突破した:
+
+varietylong+crowd-β: canonical 100件 **99/100**、scaling **49/49**、capacity 21/21、episodic **47/47**、rewrite 10/10、natural 72/76。小さいcacheではsparse key優位・大きいcacheではhidden key優位という適応的retrievalになり、uniform βのtradeoffが消えた。hidden key次元96は効果なし(60/75/94@β2/4/8)だったため不採用。
+
+server実用確認(canonical write経路): trained query・`食べ物は何が好きですか？`等のfreeform queryともnoise後も`寿司です。`と正答。splitkeyではfreeform queryは全滅だったため、server checkpointをvarietylongへ切替え。寿司→ラーメンrewrite・未知kind `あいう`→`メモ`・挨拶無汚染も確認。
+
+残課題: ack応答がmemory混雑時に4/8へ低下(事実陈述をqueryと混同しfactを返してしまう)、`好きなXを教えて`系では回答形が時々崩れる、natural write直書きでは応答フォーマットが乱れることがある。いずれも実用(server canonicalize経路)では回避可能だが素の汎用性としては未解決。
+

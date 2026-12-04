@@ -803,6 +803,8 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_write_threshold = 0.5
         self.copy_replace_strength = 0.0
         self.hidden_beta_scale = 2.0
+        self.crowd_beta = True
+        self.crowd_beta_factor = 4.0
         self.split_key_score = split_key_score
         self.hidden_score_low = 0.2
         self.length_key_scale = 1.0
@@ -945,9 +947,13 @@ class DualNextTokenMemoryBlock(nn.Module):
                 keys, values, valid = mem_c
                 null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
                 null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
-                null_scores = cache_scores(cq, null_key, context_beta)
+                crowd_beta = context_beta
+                if keys.size(1) and getattr(self, "crowd_beta", False):
+                    frac = min(max((keys.size(1) - 64) / 192.0, 0.0), 1.0)
+                    crowd_beta = context_beta * (1.0 + (self.crowd_beta_factor - 1.0) * frac)
+                null_scores = cache_scores(cq, null_key, crowd_beta)
                 if keys.size(1):
-                    entry_scores = cache_scores(cq, keys, context_beta)
+                    entry_scores = cache_scores(cq, keys, crowd_beta)
                     entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
                     scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
                     weights = F.softmax(scores, dim=-1)

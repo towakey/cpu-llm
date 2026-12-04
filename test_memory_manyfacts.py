@@ -14,6 +14,7 @@ RESULT = ROOT / os.environ.get("RESULT", "results/memory_manyfacts_greedy256_cop
 WRITE_MODE = os.environ.get("WRITE_MODE", "natural")
 MAX_COPY_ENTRIES = int(os.environ.get("MAX_COPY_ENTRIES", "0"))
 WRITE_THRESHOLD = float(os.environ.get("WRITE_THRESHOLD", "0"))
+REPLACE_STRENGTH = os.environ.get("REPLACE_STRENGTH", "")
 
 
 def update_selective(model, text, stoi, state=None):
@@ -57,6 +58,8 @@ def main():
         model.blocks[4].max_copy_entries = MAX_COPY_ENTRIES
     if WRITE_THRESHOLD and hasattr(model.blocks[4], "copy_write_threshold"):
         model.blocks[4].copy_write_threshold = WRITE_THRESHOLD
+    if REPLACE_STRENGTH and hasattr(model.blocks[4], "copy_replace_strength"):
+        model.blocks[4].copy_replace_strength = float(REPLACE_STRENGTH)
     model.eval()
     random.seed(77)
     chars = [ch for ch in ms.VALUE_CHARS if ch in stoi]

@@ -1,0 +1,19 @@
+{
+  "checkpoint": "checkpoints/japanese_greedy256_mem64_hiddenkeylong_seed1337.pt",
+  "write_mode": "canonical random-kind rewrite",
+  "results": {
+    "0.0": {
+      "exact": 5,
+      "total": 10
+    },
+    "0.2": {
+      "exact": 9,
+      "total": 10
+    },
+    "0.9": {
+      "exact": 10,
+      "total": 10
+    }
+  },
+  "note": "replacement strength 0.2 balances multi-fact capacity 74/76 with rewrite retention; 0.0 reaches 75/76 but rewrite drops to 5/10"
+}

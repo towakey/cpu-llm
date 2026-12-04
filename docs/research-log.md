@@ -578,3 +578,9 @@ server checkpointを`hiddenkeylong`へ更新し、通常fact・noise後recall・
 
 serverのcanonical writeに合わせ、episodic write自体を70%canonical QA形式へ変えて1500iter学習した。fixed応答は5/5を維持したが、canonical random-kind memoryは53/76→46/76、自然文writeは42/76→16/76へ悪化した。canonical形式をwrite時に使うことは有効でも、その形式へ過剰適合すると自然文との橋渡しや未知kind一般化が弱まる。現行bestは`hiddenkeylong`のまま。
 
+## 2025-12-04 replacement suppression緩和でrandom-kind capacity 74/76
+
+copy cacheの類似entry suppression `0.9 * similarity^8`が、独立したfact同士の局所key衝突まで古いvalueを消していた主因だった。強度を0.2へ下げると、canonical random-kind memoryは53/76→**74/76**、40件でも**38/40**まで大幅改善した。0.0では75/76だがrewriteが5/10へ悪化し、0.2ではrewrite 9/10を維持できた。0.9はrewrite 10/10だがcapacityを大きく損なう。
+
+このため既定`copy_replace_strength`を0.2へ変更した。hiddenkeylong + strength0.2でscaling 49/49、capacity 21/21、episodic 47/47を維持。OpenAI互換serverでも寿司→想起→ラーメンへrewrite→想起、noise応答を確認した。残りの40件級2件失敗とentry増加時の参照コストが次課題。
+

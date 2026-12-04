@@ -616,3 +616,9 @@ hidden key 64次元への追加学習は100件45/100へ悪化し、token長に�
 
 結果、canonical random-kind 100件は69/100→**95/100**、rewrite stressは**10/10**、自然文writeも62/76→65/76へ改善した。scaling 49/49、capacity 21/21、episodic 47/47も維持。つまり「重複keyは最新へcompactし、非同一keyは消さない」が正しい分離だった。既定値を0へ変更した。
 
+### hidden key 96次元は逆効果
+
+replacement撤廃後のdefaultでhidden context keyを64→96次元へ増やして1500iter追加学習した。結果、canonical 100件は77/100、scaling 48/49、episodic 45/47へ悪化。natural64/76は維持したが、splitkey(64次元)+rs0のcanonical95/100・scaling49/49・episodic47/47を下回るため不採用。hidden keyの次元増加はkey collisionを減らす一方で学習済み表現を乱すと考えられる。
+
+server側も`copy_replace_strength` default 0で寿司→ラーメンrewrite、未知kind `あいう`→`メモ` recallを再確認済み。
+

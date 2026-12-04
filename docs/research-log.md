@@ -584,3 +584,9 @@ copy cacheの類似entry suppression `0.9 * similarity^8`が、独立したfact�
 
 このため既定`copy_replace_strength`を0.2へ変更した。hiddenkeylong + strength0.2でscaling 49/49、capacity 21/21、episodic 47/47を維持。OpenAI互換serverでも寿司→想起→ラーメンへrewrite→想起、noise応答を確認した。残りの40件級2件失敗とentry増加時の参照コストが次課題。
 
+### exact-duplicate cache compaction
+
+40件canonical facts後のcacheを調べると、有効406 entries中73件が類似度0.999超の重複keyだった。そこでbatch size 1のwrite終了時に、無効entryと「後ろに同じkeyがある古いentry」を物理削除するcompactionを追加した。最新entryを残すためrewriteでは新しいvalueが残る。
+
+結果、canonical random-kind memoryは74/76・40件38/40を維持し、rewrite stressは9/10→10/10へ改善。scaling 49/49、capacity 21/21、episodic 47/47も維持した。40件後のentriesは440→345へ減り、長期memory生成速度は探索計測で約4.0ms/char→約2.98ms/charまで改善した。compaction自体はwrite時O(entries^2)なので、さらに長期化するならhash/index化が必要。
+

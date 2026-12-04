@@ -1048,6 +1048,19 @@ class DualNextTokenMemoryBlock(nn.Module):
                 else:
                     mom_c = eta_c * mom_c - theta_c * grad_c
                     mem_c = (1.0 - alpha_c) * mem_c + mom_c
+        if self.copy_cache and batch == 1:
+            keys, values, valid = mem_c
+            flat_keys = keys[0]
+            flat_valid = valid[0]
+            if flat_keys.size(0):
+                keep = torch.ones_like(flat_valid)
+                similarity = flat_keys @ flat_keys.transpose(0, 1)
+                for index in range(flat_keys.size(0)):
+                    if not flat_valid[index]:
+                        keep[index] = False
+                    elif bool((similarity[index, index + 1:] > 0.999).any()):
+                        keep[index] = False
+                mem_c = (flat_keys[keep].unsqueeze(0), values[0][keep].unsqueeze(0), flat_valid[keep].unsqueeze(0))
         y = torch.stack(outputs, dim=1)
         x = residual + self.out_proj(y)
         x = x + self.mlp(self.ln_mlp(x))

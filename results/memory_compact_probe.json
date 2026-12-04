@@ -1,0 +1,16 @@
+{
+  "checkpoint": "checkpoints/japanese_greedy256_mem64_hiddenkeylong_seed1337.pt",
+  "canonical_random_kind": {
+    "exact": 74,
+    "total": 76,
+    "facts20": "20/20",
+    "facts40": "38/40"
+  },
+  "rewrite": {
+    "exact": 10,
+    "total": 10
+  },
+  "entries_after_40_facts": 345,
+  "long_memory_speed_ms_per_char": 2.982,
+  "note": "exact-duplicate cache keys are compacted keeping the newest entry"
+}

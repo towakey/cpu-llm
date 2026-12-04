@@ -798,7 +798,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.cache_gate = cache_gate
         self.hidden_key = hidden_key
         self.hidden_key_scale = 0.5
-        self.max_copy_entries = 256
+        self.max_copy_entries = 1024
         self.length_key_scale = 1.0
         if length_key:
             lengths = [1] * (self.sparse_vocab if self.sparse_vocab else vocab_size + 1) if token_lengths is None else list(token_lengths) + [1]

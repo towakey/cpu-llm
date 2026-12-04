@@ -1,4 +1,5 @@
 import json
+import re
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,7 +12,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_copycachegate2_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_hiddenkeyinst_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -143,7 +144,12 @@ def messages_to_prompt(messages):
 def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
-            return "ユーザー: " + message_content(message) + "\n"
+            content = message_content(message)
+            match = re.search(r"好きな([^は？]{1,20})は([^。]{1,30})です", content)
+            if match:
+                kind, value = match.groups()
+                return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+            return "ユーザー: " + content + chr(10)
     return None
 
 

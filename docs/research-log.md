@@ -556,3 +556,9 @@ copy cacheを実装した直後はcache参照が逐次loop内で行われ、生�
 
 一方、fixed responsesは5/5→3/5へ退行し、通常応答が一文目で止まる例が出た。hidden context keyは未知kind memoryを大きく改善するが、通常応答時のfalse positive copy retrievalを抑えるtraining/designがまだ必要。現行server checkpointは安定したcopycachegate2のままとする。
 
+### hidden-key instruction再調整とcanonical memory write
+
+hidden-key版はfixed応答3/5へ退行したが、episodic比率を0.5→0.3へ下げて通常instructionを増やした`hiddenkeyinst`でfixed 5/5へ復帰した。同時にscaling 49/49、capacity 21/21を維持し、自然文writeのrandom-kind memoryは33/76、canonical write + cache上限1024では49/76まで改善した。特に1/5/10件は全通過、20件は14/20、40件は19/40。
+
+server側では「好きなXはYです。」というユーザー発言を、memoryへ書く前に「好きなXは？→Yです。」というcanonical QA形式へ正規化するようにした。OpenAI互換server smokeでは、通常の食べ物memory、noise後recall、未知kind `あいう`→`メモ`のrecallが全て成功した。現行server checkpointは`japanese_greedy256_mem64_hiddenkeyinst_seed1337.pt`へ更新した。
+

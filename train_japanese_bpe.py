@@ -12,7 +12,7 @@ from delta_cpu_llm import CPUDeltaConfig, CPUDeltaLM
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data" / "japanese_bpe"
-CKPT_PATH = ROOT / "checkpoints" / "cpu_delta_japanese_bpe_seed1337.pt"
+CKPT_PATH = ROOT / os.environ.get("CKPT", "checkpoints/cpu_delta_japanese_bpe_seed1337.pt")
 RESULT_PATH = ROOT / "results" / "japanese_bpe_eval.json"
 
 SEED = int(os.environ.get("SEED", "1337"))
@@ -80,6 +80,64 @@ def sample_cross_episode_batch(
         ep2_y[row] = torch.tensor(y, dtype=torch.long)
         ep2_m[row] = torch.tensor(m, dtype=torch.bool)
     return ep1_x, ep2_x, ep2_y, ep2_m
+
+
+def sample_multi_fact_memory_batch(tok: SimpleBPETokenizer, batch_size: int, corpus_ids: list[int] | None = None):
+    """K distinct facts taught in K separate episodes chained through persistent memory,
+    then one of them is queried in a fresh context. Teaches interference-resistant writes:
+    overwriting an earlier fact is penalized when that fact is the one being queried.
+    Values include random-id spans so open-vocabulary memory recall is trained directly."""
+    pad = tok.pad_id
+    eos = tok.eos_id
+    special_end = len(tok.special_tokens)
+    teach_len = 40
+    q_len = 32
+    K = random.choice([1, 2, 2, 3, 3, 4])
+
+    teach_x = torch.full((K, batch_size, teach_len), pad, dtype=torch.long)
+    q_x = torch.full((batch_size, q_len), pad, dtype=torch.long)
+    q_y = torch.full((batch_size, q_len), pad, dtype=torch.long)
+    q_m = torch.zeros((batch_size, q_len), dtype=torch.bool)
+
+    for row in range(batch_size):
+        attrs = random.sample(ATTR_SLOTS, K)
+        facts = []
+        for attr, q_word in attrs:
+            span_len = random.randint(1, 3)
+            if corpus_ids and random.random() < 0.5:
+                start = random.randint(0, len(corpus_ids) - span_len - 1)
+                val_ids = list(corpus_ids[start : start + span_len])
+            else:
+                val_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
+            facts.append((attr, q_word, val_ids))
+        for k, (attr, _, val_ids) in enumerate(facts):
+            ids = (
+                tok.encode("ユーザー: 覚えてください。私の" + attr + "は")
+                + val_ids
+                + tok.encode("です。\n応答: " + attr + "は")
+                + val_ids
+                + tok.encode("ですね。覚えました。")
+                + ([eos] if eos is not None else [])
+            )[:teach_len]
+            teach_x[k, row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
+        qi = random.randrange(K)
+        attr, q_word, val_ids = facts[qi]
+        p_ids = tok.encode(f"ユーザー: 私の{attr}は{q_word}\n応答: ")
+        r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
+        ids = (p_ids + r_ids)[: q_len + 1]
+        x = [pad] * q_len
+        y = [pad] * q_len
+        m = [False] * q_len
+        n = len(ids) - 1
+        for i in range(n):
+            x[i] = ids[i]
+            y[i] = ids[i + 1]
+        for i in range(max(0, len(p_ids) - 1), n):
+            m[i] = True
+        q_x[row] = torch.tensor(x, dtype=torch.long)
+        q_y[row] = torch.tensor(y, dtype=torch.long)
+        q_m[row] = torch.tensor(m, dtype=torch.bool)
+    return teach_x, q_x, q_y, q_m, K
 
 
 ATTR_SLOTS = [
@@ -318,7 +376,7 @@ def main():
         attn_scale_mode="cos",
         n_mem_heads=2,
         n_persist_heads=2,
-        mem_head_dim=32,
+        mem_head_dim=int(os.environ.get("MEM_HEAD_DIM", "32")),
         chunk_size=32,
         persist_alpha_scale=1e-4,
         key_feature="l2",
@@ -332,14 +390,23 @@ def main():
     final_loss = 0.0
     for step in range(MAX_ITERS):
         r = torch.rand(()).item()
-        if cross_pool and r < 0.25:
+        if cross_pool and r < 0.15:
             ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
             # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory
-            _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True)
+            _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True, write_mask=(ep1_x != tok.pad_id))
             mem_only = (mem_state[0], None)  # Clear last_key across episode boundary
             logits = model(ep2_x, memory_state=mem_only, update_memory=False)
             loss = masked_ce_loss(logits, ep2_y, ep2_m)
-        elif r < 0.60:
+        elif r < 0.35:
+            teach_x, q_x, q_y, q_m, K = sample_multi_fact_memory_batch(tok, BATCH_SIZE, corpus_ids)
+            state = None
+            for k in range(K):
+                wmask = (teach_x[k] != tok.pad_id)
+                _, mem_state = model(teach_x[k], memory_state=state, update_memory=True, return_memory_state=True, write_mask=wmask)
+                state = (mem_state[0], None)  # Clear last_key across episode boundary
+            logits = model(q_x, memory_state=state, update_memory=False)
+            loss = masked_ce_loss(logits, q_y, q_m)
+        elif r < 0.65:
             x, y, m = sample_open_vocab_copy_batch(tok, cfg.block_size, BATCH_SIZE, corpus_ids)
             logits = model(x, update_memory=True)
             loss = masked_ce_loss(logits, y, m)

@@ -238,6 +238,21 @@ HermesAgent向けには、経験を書き込むときだけ更新あり、生成
 
 所感: ここは予想より良い結果。Pythonループなのでさらに最適化は必要だが、「CPUで全く使えない」レベルではない。
 
+### surprise-adaptive memory
+
+prediction errorと既存memory応答強度に応じてtheta/alphaを上げるadaptive更新を試した。
+
+| 指標 | 固定theta 0.2 | adaptive |
+|---|---:|---:|
+| associative recall | 90.6% | 90.4% |
+| persistent memory | 95.4% | 90.9% |
+| noise 16episode後 | 85.8% | 36.6%だが3/3はtop-1 |
+| one-shot memory | 37.0% | **74.3%、3/3 top-1** |
+| rewrite後の新value | 10.8% | **92.2%** |
+| Shakespeare val loss | 1.946 | 1.964 |
+
+one-shotと書き換えは大きく改善したが、noiseに対する絶対確率は下がった。ただし16episode後でもtop-1は残っているため、確率の低下がそのまま記憶喪失ではない可能性がある。現状は一番有望な方向だが、noise耐性とadaptive更新のバランスが次の課題。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

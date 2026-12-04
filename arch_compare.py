@@ -529,7 +529,7 @@ class TitansLiteBlock(nn.Module):
 class TitansNextTokenMemoryBlock(nn.Module):
     """Titans-style fast weights storing causal previous-key -> current-value associations."""
 
-    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1):
+    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False):
         super().__init__()
         self.ln = RMSNorm(N_EMBD)
         self.q_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
@@ -545,6 +545,9 @@ class TitansNextTokenMemoryBlock(nn.Module):
         self.memory_dim = memory_dim
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
+        self.adaptive = adaptive
+        self.theta_surprise = nn.Parameter(torch.tensor(1.0))
+        self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
     def forward(self, x, memory=None, momentum=None, update=True, return_state=False):
         residual = x
@@ -572,6 +575,12 @@ class TitansNextTokenMemoryBlock(nn.Module):
                 theta_t = theta[:, t].unsqueeze(-1)
                 eta_t = eta[:, t].unsqueeze(-1)
                 alpha_t = alpha[:, t].unsqueeze(-1)
+                if self.adaptive:
+                    scale = math.sqrt(self.memory_dim)
+                    surprise = error.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
+                    strength = pred.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
+                    theta_t = torch.clamp(theta_t * (1.0 + F.softplus(self.theta_surprise) * surprise), max=0.5)
+                    alpha_t = torch.clamp(alpha_t * (1.0 + F.softplus(self.alpha_surprise) * strength * surprise), max=0.2)
                 momentum = eta_t * momentum - theta_t * grad
                 memory = (1.0 - alpha_t) * memory + momentum
         y = torch.stack(outputs, dim=1)
@@ -583,14 +592,14 @@ class TitansNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         self.blocks = nn.ModuleList([
             GatedShortConvBlock(),
             GatedShortConvBlock(),
             GatedShortConvBlock(),
-            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale),
+            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive),
             LiteGQABlock(kv_heads=1),
         ])
         self.ln_f = RMSNorm(N_EMBD)

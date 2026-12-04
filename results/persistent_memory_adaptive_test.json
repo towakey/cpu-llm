@@ -1,0 +1,58 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\conv3_next_memory_multitask_adaptive_seed1337.pt",
+  "episode": "QzRxScQzRxScQzRxScQzRxSc",
+  "before": [
+    {
+      "key": "Q",
+      "value": "z",
+      "probability": 0.0002259901084471494,
+      "rank": 38,
+      "top_id": 59,
+      "correct_top": false
+    },
+    {
+      "key": "R",
+      "value": "x",
+      "probability": 0.00013566555571742356,
+      "rank": 43,
+      "top_id": 47,
+      "correct_top": false
+    },
+    {
+      "key": "S",
+      "value": "c",
+      "probability": 0.016558771952986717,
+      "rank": 11,
+      "top_id": 58,
+      "correct_top": false
+    }
+  ],
+  "after": [
+    {
+      "key": "Q",
+      "value": "z",
+      "probability": 0.8259338736534119,
+      "rank": 1,
+      "top_id": 64,
+      "correct_top": true
+    },
+    {
+      "key": "R",
+      "value": "x",
+      "probability": 0.9456179738044739,
+      "rank": 1,
+      "top_id": 62,
+      "correct_top": true
+    },
+    {
+      "key": "S",
+      "value": "c",
+      "probability": 0.9539681077003479,
+      "rank": 1,
+      "top_id": 41,
+      "correct_top": true
+    }
+  ],
+  "mean_probability_before": 0.00564014253905043,
+  "mean_probability_after": 0.9085066517194113
+}

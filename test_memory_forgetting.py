@@ -29,8 +29,9 @@ def main():
         memory_dim=checkpoint.get("memory_dim", 32),
         alpha_scale=checkpoint.get("alpha_scale", 0.001),
         theta_scale=checkpoint.get("theta_scale", 0.1),
+        adaptive=checkpoint.get("adaptive", False),
     )
-    model.load_state_dict(checkpoint["model_state"])
+    model.load_state_dict(checkpoint["model_state"], strict=False)
     model.eval()
     stoi = meta["stoi"]
 

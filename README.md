@@ -38,11 +38,11 @@ token embedding
 | Shakespeare val loss | conv×3+Lite GQA: 1.687 / fast memory単独学習: 1.706 / multitask: 1.946 |
 | 24トークンコピー | conv-onlyや簡易Mambaは失敗、Lite GQAありは100% |
 | associative recall | 通常Transformer 13.4%、conv-only 1.5%、fast memory 90.6% |
-| persistent memory | pair学習前0.3% → 学習後95.4%、16個のnoise episode後も85.8% |
-| memory書き換え | `Qz`学習後に`Qa`を12回入れると`a`がtop-1 |
+| persistent memory | pair学習前0.6% → 学習後90.9%、16個のnoise episode後も36.7%だが3/3はtop-1 |
+| memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms |
 
-重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`を使っています。
+重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
 
 ## セットアップ
 

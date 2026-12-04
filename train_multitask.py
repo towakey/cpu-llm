@@ -15,6 +15,7 @@ MAX_ITERS = int(os.environ.get("MAX_ITERS", "1500"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.5"))
 ALPHA_SCALE = float(os.environ.get("ALPHA_SCALE", "0.001"))
 THETA_SCALE = float(os.environ.get("THETA_SCALE", "0.1"))
+ADAPTIVE = os.environ.get("ADAPTIVE", "0") == "1"
 LR = 1e-3
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/multitask_seed{SEED}.json")
 CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/conv3_next_memory_multitask_seed{SEED}.pt")
@@ -23,7 +24,7 @@ CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/conv3_next_m
 def train():
     torch.manual_seed(SEED)
     train_data, val_data, meta = ac.load_data()
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=ALPHA_SCALE, theta_scale=THETA_SCALE)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=ALPHA_SCALE, theta_scale=THETA_SCALE, adaptive=ADAPTIVE)
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):
@@ -54,6 +55,7 @@ def train():
             "memory_dim": 32,
             "alpha_scale": ALPHA_SCALE,
             "theta_scale": THETA_SCALE,
+            "adaptive": ADAPTIVE,
         },
         CHECKPOINT_PATH,
     )
@@ -70,6 +72,7 @@ def train():
         "assoc_ratio": ASSOC_RATIO,
         "alpha_scale": ALPHA_SCALE,
         "theta_scale": THETA_SCALE,
+        "adaptive": ADAPTIVE,
         "seed": SEED,
     }
     RESULT_PATH.write_text(json.dumps(result, indent=2), encoding="utf-8")

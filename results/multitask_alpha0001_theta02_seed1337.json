@@ -1,0 +1,15 @@
+{
+  "arch": "conv3_next_memory_multitask",
+  "params": 456003,
+  "train_loss": 1.767705637216568,
+  "val_loss": 1.9464102387428284,
+  "assoc_loss": 0.4338669040054083,
+  "assoc_accuracy": 0.9059375,
+  "elapsed_sec": 56.279308795928955,
+  "sec_per_iter": 0.03751953919728597,
+  "max_iters": 1500,
+  "assoc_ratio": 0.5,
+  "alpha_scale": 0.001,
+  "theta_scale": 0.2,
+  "seed": 1337
+}

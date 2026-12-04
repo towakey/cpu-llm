@@ -161,21 +161,73 @@ HermesAgentはOpenAI-compatible endpointを使えるため、`memory_server.py` 
 
 所感: ここでやっと「アーキテクチャ実験」が「エージェントへ載せる土台」に繋がった。ただし現状はShakespeare文字レベルの約45万パラメータなので、HermesAgentの実用モデルには程遠い。
 
+### memory_dim比較
+
+associative recallでmemory_dimを比較した。
+
+| memory_dim | accuracy | CPU速度/iter |
+|---:|---:|---:|
+| 16 | 80.4% | 36.7ms |
+| 32 | 91.5% | 37.2ms |
+| 64 | 93.0% | 52.5ms |
+
+16はかなり劣化し、64は少し良いが遅い。32が現状の平衡点。
+
+### multitask学習
+
+これまでのassociative recallはassociative taskだけで学習したモデルだった。しかしHermesAgentでは通常の文章モデリングとmemory利用を両立する必要がある。そこでShakespeare LMとassociative recallを半々で学習する `train_multitask.py` を追加した。
+
+`alpha_scale=0.001`, `theta_scale=0.2` の結果:
+
+| 指標 | 値 |
+|---|---:|
+| Shakespeare val loss | 1.946 |
+| associative recall | 90.6% |
+| CPU速度/iter | 37.5ms |
+
+Shakespeareだけ1500iteration回したモデルよりval lossは悪い。ただしmultitaskでは半分しかLMを見ていないので、同じiteration数での直接比較は注意が必要。それでもmemory能力と通常LM能力の両立にはコストがある。
+
+### persistent memory検証
+
+API呼び出しをまたぐ記憶を見るため、まず `Qz Rx Sc` というkey-value pairをmemoryへ書き込み、その後keyだけを別contextでqueryした。
+
+結果:
+
+| 状態 | valueの平均確率 |
+|---|---:|
+| memory未学習 | 0.34% |
+| pair学習後 | 95.4% |
+
+3ペアすべてtop-1で正しいvalueが返った。少なくとも合成タスクでは、fast-weight memoryが独立したepisodeをまたいで使える。
+
+### forgettingと書き換え
+
+問題はmemoryがどれくらい残り、どれくらい書き換えられるかだった。
+
+当初のforgetting係数 `alpha_scale=0.1` では、無関係なnoise episodeを1回入れただけでmemoryがほぼ消えた。`0.01`では改善したが、16episode後にはかなり消えた。`0.001`では16episode後でも85.8%残った。
+
+一方で、forgettingを小さくしすぎると古い記憶を書き換えにくい。現在の `alpha_scale=0.001`, `theta_scale=0.2` では、`Qz`を覚えた後に`Qa`を12回入力すると、`Q`への応答は`a`がtop-1になった。確率は10.8%と弱いが、旧value`z`は2.6%まで下がった。
+
+one-shot memoryはまだ弱い。`Qz Rx Sc`を1回だけ見せた場合の平均確率は37.0%で、3つ中1つだけtop-1だった。2回見せると90%を超える。つまり現状は「一度見ただけで確実に覚える」というより「少数回の経験で強く覚える」レベル。
+
+所感: forgettingと書き換えは明確なトレードオフ。固定的なalphaだけでは限界がありそう。次はsurpriseが大きいときだけ忘却や学習率を上げる、Titans本来に近いadaptiveな制御が必要。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い
 2. 厳密な参照には小さいAttentionが必要
-3. fast-weight memoryは経験保持に有効だが、正規化と出力初期化が critical
-4. memory_dim=32でもassociative recallは維持できた
-5. 現状の最大課題は速度と、実用的な tokenizer/corpus/モデルサイズ
+3. fast-weight memoryは経験保持に有効だが、正規化と出力初期化がcritical
+4. memory_dim=32は精度と速度の平衡点として妥当
+5. persistent memory自体は機能するが、one-shot学習と書き換え制御がまだ弱い
+6. 現状の最大課題は速度、adaptive forgetting、実用的なtokenizer/corpus/モデルサイズ
 
 ## 次に試したいこと
 
+- surpriseに応じてtheta/alphaを上げるadaptive memory更新
 - memory更新をチャンク単位にしてCPUコストを下げる
-- memory_dim 16/32/48の精度・速度比較
+- memory_dim 32/48/64とtheta_scaleの精度・速度比較
 - SwiGLU MLPを削ったり共有したりして参数量を下げる
 - fast memoryありで24トークンコピーを測る
-- persistent memoryが汚染・忘却せずにAPI呼び出し間で機能するか検証
 - 文字レベルではなくsentencepiece/BPE tokenizerへ移行
 - Shakespeare以外の小規模instructionデータでHermesAgent向け挙動を確認
 - HermesAgent本体にcustom endpointとして接続して挙動を観察

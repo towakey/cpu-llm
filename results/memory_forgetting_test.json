@@ -1,0 +1,135 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\conv3_next_memory_multitask_seed1337.pt",
+  "stages": [
+    {
+      "noise_episodes": 0,
+      "mean_probability": 0.9887279470761617,
+      "correct_top": 3,
+      "rows": [
+        {
+          "key": "Q",
+          "value": "z",
+          "probability": 0.9901248216629028,
+          "rank": 1,
+          "top_id": 64,
+          "correct_top": true
+        },
+        {
+          "key": "R",
+          "value": "x",
+          "probability": 0.9820522665977478,
+          "rank": 1,
+          "top_id": 62,
+          "correct_top": true
+        },
+        {
+          "key": "S",
+          "value": "c",
+          "probability": 0.9940067529678345,
+          "rank": 1,
+          "top_id": 41,
+          "correct_top": true
+        }
+      ]
+    },
+    {
+      "noise_episodes": 1,
+      "mean_probability": 0.9877840876579285,
+      "correct_top": 3,
+      "rows": [
+        {
+          "key": "Q",
+          "value": "z",
+          "probability": 0.9914746284484863,
+          "rank": 1,
+          "top_id": 64,
+          "correct_top": true
+        },
+        {
+          "key": "R",
+          "value": "x",
+          "probability": 0.978598952293396,
+          "rank": 1,
+          "top_id": 62,
+          "correct_top": true
+        },
+        {
+          "key": "S",
+          "value": "c",
+          "probability": 0.9932786822319031,
+          "rank": 1,
+          "top_id": 41,
+          "correct_top": true
+        }
+      ]
+    },
+    {
+      "noise_episodes": 4,
+      "mean_probability": 0.9853357076644897,
+      "correct_top": 3,
+      "rows": [
+        {
+          "key": "Q",
+          "value": "z",
+          "probability": 0.9911618232727051,
+          "rank": 1,
+          "top_id": 64,
+          "correct_top": true
+        },
+        {
+          "key": "R",
+          "value": "x",
+          "probability": 0.9726489782333374,
+          "rank": 1,
+          "top_id": 62,
+          "correct_top": true
+        },
+        {
+          "key": "S",
+          "value": "c",
+          "probability": 0.9921963214874268,
+          "rank": 1,
+          "top_id": 41,
+          "correct_top": true
+        }
+      ]
+    },
+    {
+      "noise_episodes": 16,
+      "mean_probability": 0.9817878007888794,
+      "correct_top": 3,
+      "rows": [
+        {
+          "key": "Q",
+          "value": "z",
+          "probability": 0.9905171990394592,
+          "rank": 1,
+          "top_id": 64,
+          "correct_top": true
+        },
+        {
+          "key": "R",
+          "value": "x",
+          "probability": 0.9641592502593994,
+          "rank": 1,
+          "top_id": 62,
+          "correct_top": true
+        },
+        {
+          "key": "S",
+          "value": "c",
+          "probability": 0.9906869530677795,
+          "rank": 1,
+          "top_id": 41,
+          "correct_top": true
+        }
+      ]
+    }
+  ],
+  "rewrite": {
+    "old_value_before": 0.9896209239959717,
+    "old_value_after": 0.8517115712165833,
+    "new_value_after": 0.0025559216737747192,
+    "new_value_top": false
+  }
+}

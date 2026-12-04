@@ -27,12 +27,14 @@ token embedding
 
 | 実験 | 結果 |
 |---|---|
-| Shakespeare val loss | conv×3+Lite GQA: 1.687 / conv×3+fast memory+Lite GQA: 1.706 |
+| Shakespeare val loss | conv×3+Lite GQA: 1.687 / fast memory単独学習: 1.706 / multitask: 1.946 |
 | 24トークンコピー | conv-onlyや簡易Mambaは失敗、Lite GQAありは100% |
-| associative recall | 通常Transformer 13.4%、conv-only 1.5%、fast memory 91.5% |
-| CPU速度 | fast memoryありは約40-46ms/iterで、conv+Lite GQAの約16ms/iterより遅い |
+| associative recall | 通常Transformer 13.4%、conv-only 1.5%、fast memory 90.6% |
+| persistent memory | pair学習前0.3% → 学習後95.4%、16個のnoise episode後も85.8% |
+| memory書き換え | `Qz`学習後に`Qa`を12回入れると`a`がtop-1 |
+| CPU速度 | fast memoryありは約38-46ms/iterで、conv+Lite GQAの約16ms/iterより遅い |
 
-重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。
+重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`を使っています。
 
 ## セットアップ
 
@@ -71,7 +73,7 @@ python arch_assoc_test.py
 チェックポイントを学習:
 
 ```bash
-MODELS=conv3_next_memory_lite_gqa SAVE_CHECKPOINT=1 python arch_compare.py
+ALPHA_SCALE=0.001 THETA_SCALE=0.2 python train_multitask.py
 ```
 
 APIサーバー起動:
@@ -107,6 +109,9 @@ HermesAgentにはOpenAI-compatible custom endpointとしてこのURLを指定し
 - `arch_copy_test.py`: 長距離コピー診断
 - `arch_assoc_test.py`: associative recall診断
 - `memory_server.py`: OpenAI互換APIとfast-weight memory永続化
+- `train_multitask.py`: Shakespeare LMとassociative recallのmultitask学習
+- `test_persistent_memory.py`: episodeをまたいだmemory保持の検証
+- `test_memory_forgetting.py`: noise忘却と書き換えの検証
 - `results/`: 実験JSON
 - `checkpoints/`: 学習済みモデル
 - `docs/research-log.md`: 試行錯誤の経緯と所感

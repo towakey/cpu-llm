@@ -529,7 +529,7 @@ class TitansLiteBlock(nn.Module):
 class TitansNextTokenMemoryBlock(nn.Module):
     """Titans-style fast weights storing causal previous-key -> current-value associations."""
 
-    def __init__(self, memory_dim=32):
+    def __init__(self, memory_dim=32, alpha_scale=0.001, theta_scale=0.1):
         super().__init__()
         self.ln = RMSNorm(N_EMBD)
         self.q_proj = nn.Linear(N_EMBD, memory_dim, bias=False)
@@ -543,6 +543,8 @@ class TitansNextTokenMemoryBlock(nn.Module):
         self.ln_mlp = RMSNorm(N_EMBD)
         self.mlp = SwiGLU()
         self.memory_dim = memory_dim
+        self.alpha_scale = alpha_scale
+        self.theta_scale = theta_scale
 
     def forward(self, x, memory=None, momentum=None, update=True, return_state=False):
         residual = x
@@ -550,9 +552,9 @@ class TitansNextTokenMemoryBlock(nn.Module):
         q = F.normalize(self.q_proj(z), dim=-1)
         k = F.normalize(self.k_proj(z), dim=-1)
         v = self.v_proj(z)
-        theta = torch.sigmoid(self.theta_proj(z)) * 0.1
+        theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
         eta = torch.sigmoid(self.eta_proj(z))
-        alpha = torch.sigmoid(self.alpha_proj(z)) * 0.1
+        alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
         batch, seq_len, _ = z.shape
         if memory is None:
             memory = torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype)
@@ -581,14 +583,14 @@ class TitansNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         self.blocks = nn.ModuleList([
             GatedShortConvBlock(),
             GatedShortConvBlock(),
             GatedShortConvBlock(),
-            TitansNextTokenMemoryBlock(memory_dim=memory_dim),
+            TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale),
             LiteGQABlock(kv_heads=1),
         ])
         self.ln_f = RMSNorm(N_EMBD)
@@ -859,6 +861,8 @@ def main():
         ("conv3_titans_lite_gqa", TinyConvGqaTitans),
         ("conv3_titans_only", TinyConvTitans),
         ("conv3_next_memory_lite_gqa", TinyConvGqaNextMemory),
+        ("conv3_next_memory16_lite_gqa", lambda vocab_size: TinyConvGqaNextMemory(vocab_size, memory_dim=16)),
+        ("conv3_next_memory64_lite_gqa", lambda vocab_size: TinyConvGqaNextMemory(vocab_size, memory_dim=64)),
         ("conv3_next_memory_only", TinyConvNextMemory),
     ]
     selected = os.environ.get("MODELS")

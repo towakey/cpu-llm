@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "conv3_next_memory_lite_gqa_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "conv3_next_memory_multitask_alpha0001_theta02_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -19,7 +19,12 @@ BLOCK_SIZE = ac.BLOCK_SIZE
 
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
 meta = checkpoint["meta"]
-model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32)
+model = ac.TinyConvGqaNextMemory(
+        meta["vocab_size"],
+        memory_dim=checkpoint.get("memory_dim", 32),
+        alpha_scale=checkpoint.get("alpha_scale", 0.001),
+        theta_scale=checkpoint.get("theta_scale", 0.1),
+    )
 model.load_state_dict(checkpoint["model_state"])
 model.eval()
 

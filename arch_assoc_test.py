@@ -105,6 +105,8 @@ def main():
         ("conv3_titans_lite_gqa", ac.TinyConvGqaTitans),
         ("conv3_next_memory_only", ac.TinyConvNextMemory),
         ("conv3_next_memory_lite_gqa", ac.TinyConvGqaNextMemory),
+        ("conv3_next_memory16_lite_gqa", lambda vocab_size: ac.TinyConvGqaNextMemory(vocab_size, memory_dim=16)),
+        ("conv3_next_memory64_lite_gqa", lambda vocab_size: ac.TinyConvGqaNextMemory(vocab_size, memory_dim=64)),
     ]
     selected = os.environ.get("MODELS")
     if selected:

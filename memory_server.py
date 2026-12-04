@@ -146,7 +146,7 @@ def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
-            match = re.search(r"好きな([^は？]{1,20})は([^。]{1,30})です", content)
+            match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()
                 return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)

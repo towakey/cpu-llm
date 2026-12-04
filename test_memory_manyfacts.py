@@ -58,10 +58,14 @@ def main():
         context_key=checkpoint.get("context_key", False), length_key=checkpoint.get("length_key", False),
         token_lengths=[len(itos[i]) for i in range(meta["vocab_size"])],
         copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False),
-        hidden_key=checkpoint.get("hidden_key", False), hidden_key_dim=checkpoint.get("hidden_key_dim"), memory_kind=checkpoint.get("memory_kind", "fast"),
+        hidden_key=checkpoint.get("hidden_key", False), hidden_key_dim=checkpoint.get("hidden_key_dim"), split_key_score=checkpoint.get("split_key_score", False), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     if os.environ.get("HIDDEN_KEY_SCALE") and hasattr(model.blocks[4], "hidden_key_scale"):
         model.blocks[4].hidden_key_scale = float(os.environ["HIDDEN_KEY_SCALE"])
+    if os.environ.get("SPLIT_KEY_SCORE") and hasattr(model.blocks[4], "split_key_score"):
+        model.blocks[4].split_key_score = os.environ.get("SPLIT_KEY_SCORE") == "1"
+    if os.environ.get("HIDDEN_SCORE_LOW") and hasattr(model.blocks[4], "hidden_score_low"):
+        model.blocks[4].hidden_score_low = float(os.environ["HIDDEN_SCORE_LOW"])
     model.load_state_dict(checkpoint["model_state"])
     if MAX_COPY_ENTRIES and hasattr(model.blocks[4], "max_copy_entries"):
         model.blocks[4].max_copy_entries = MAX_COPY_ENTRIES

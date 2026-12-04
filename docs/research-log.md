@@ -604,3 +604,9 @@ server checkpointを`rs02train`へ更新し、寿司→ラーメンrewriteと未
 
 `rs02train` + compaction + replacement0.2でcanonical random-kindを100件まで拡張すると59/100だった。同じrunでは20件18/20、40件39/40なので、40件まではほぼ保持できるが100件ではhidden context keyの識別容量・衝突が限界になる。entry上限1024には未到達のため、単なる cache size ではなくkey設計が bottleneck。
 
+## 2025-12-04 learned split-key scoringで scaling 49/49と100件70%級を両立
+
+hidden key 64次元への追加学習は100件45/100へ悪化し、token長によるhand-craftedなfirst/continuation分離も100件39/100と失敗した。そこで、copy cache scoreをsparse scoreとhidden context scoreへ分離し、hidden側だけをhidden stateから学習するsigmoid gate `context_beta`で重み付けするsplit-key scoringを試した。write側predictionではkey位置`t-1`のgateを使う。
+
+`splitkey`はfixed 5/5、scaling **49/49**、capacity **21/21**、episodic **47/47**を維持しつつ、canonical random-kindで20/20、39/40、100件69/100、自然文writeでも62/76になった。速度は約1.46ms/char。OpenAI互換serverでも寿司→ラーメンrewriteと未知kind `あいう`→`メモ` recallを確認した。現行best/server checkpointは`japanese_greedy256_mem64_splitkey_seed1337.pt`。
+

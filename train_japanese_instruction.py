@@ -336,6 +336,13 @@ def main():
     episodes = [text for text in examples if text.count("応答: ") == 2]
     single_examples = [text for text in examples if text.count("応答: ") == 1]
     single_examples += [split_episode(text)[0] for text in episodes]
+    if os.environ.get("FREEZE_KEY", "0") == "1":
+        frozen = []
+        for name, param in model.named_parameters():
+            if "cz_key_proj" in name or "context_beta_proj" in name:
+                param.requires_grad = False
+                frozen.append(name)
+        print("frozen:", ",".join(frozen))
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):

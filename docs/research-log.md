@@ -693,3 +693,15 @@ varnegのcanonical 200件は156/200で、splitkey@β2の193/200を下回った�
 
 なお副次発見として、crowd-adaptive(156)は固定βのどれ(83/134/148)よりも良く、混雑適応が独立に有効であることが確認できた。
 
+### key凍結は逆効果——tradeoffはartifactでなく因果
+
+Q16の仮説「negative学習がretrieval keyを鈍らせるなら、key射影(cz_key_proj/context_beta_proj)を凍結すれば両立できるはず」を検証。varietylongからvarnegと同じrecipeでFREEZE_KEY=1学習したvarnegfzは、ack **1/8**・canonical100 83/100・200件106/200と全面悪化。
+
+解釈: ack混線の解消は「retrievalを抑制する学習」そのものがkey几何を変えることで達成されていた。つまりnegative耐性と識別鋭さのtradeoffは学習の副作用ではなく、**共有key上での抑制学習の因果的コスト**。凍結では抑制そのものが学べない。Q15の「fact選択keyとcopy/抑制系を分離するアーキテクチャ」が正しい方向である裏付けになった。
+
+200件の因果ラダー: splitkey 193 → varietylong 172(varietyのコスト) → varneg 156(negativeのコスト) → varnegfz 106(凍結で抑制不可)。
+
+### crowd-β rampを1024・天井16へ拡張して検証中
+
+固定β sweepで200件はβ16(148)>β8(134)>β4(83)と単調だったため、crowd-βの天井をβ8→β16・rampを256→1024 entriesへ拡張。小cache(≦64 entries)はβ2のままなのでcopy系への副作用はないはず。
+

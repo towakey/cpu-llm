@@ -79,6 +79,9 @@ def main():
         sparse_key=checkpoint.get("sparse_key", False),
         random_key_dim=checkpoint.get("random_key_dim", 0),
         multiscale_key=checkpoint.get("multiscale_key", False),
+        sparse_order=checkpoint.get("sparse_order", 2),
+        hybrid_key=checkpoint.get("hybrid_key", False),
+        repeat_key=checkpoint.get("repeat_key", False),
         memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])

@@ -29,6 +29,9 @@ TOKEN_VALUE = os.environ.get("TOKEN_VALUE", "0") == "1"
 SPARSE_KEY = os.environ.get("SPARSE_KEY", "0") == "1"
 RANDOM_KEY_DIM = int(os.environ.get("RANDOM_KEY_DIM", "0"))
 MULTISCALE_KEY = os.environ.get("MULTISCALE_KEY", "0") == "1"
+SPARSE_ORDER = int(os.environ.get("SPARSE_ORDER", "2"))
+HYBRID_KEY = os.environ.get("HYBRID_KEY", "0") == "1"
+REPEAT_KEY = os.environ.get("REPEAT_KEY", "0") == "1"
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
 REPEAT_RATIO = float(os.environ.get("REPEAT_RATIO", "0.2"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
@@ -261,7 +264,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, multiscale_key=MULTISCALE_KEY, memory_kind=MEMORY_KIND)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, multiscale_key=MULTISCALE_KEY, sparse_order=SPARSE_ORDER, hybrid_key=HYBRID_KEY, repeat_key=REPEAT_KEY, memory_kind=MEMORY_KIND)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         current = model.state_dict()
@@ -336,6 +339,9 @@ def main():
         "sparse_key": SPARSE_KEY,
         "random_key_dim": RANDOM_KEY_DIM,
         "multiscale_key": MULTISCALE_KEY,
+        "sparse_order": SPARSE_ORDER,
+        "hybrid_key": HYBRID_KEY,
+        "repeat_key": REPEAT_KEY,
         "memory_kind": MEMORY_KIND,
         "init_memory": INIT_MEMORY,
     }

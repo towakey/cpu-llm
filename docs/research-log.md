@@ -466,3 +466,36 @@ delimiter込みvalueを20%で再学習すると、単独factの`なです`は解
 - 文字レベルではなくsentencepiece/BPE tokenizerへ移行
 - Shakespeare以外の小規模instructionデータでHermesAgent向け挙動を確認
 - HermesAgent本体にcustom endpointとして接続して挙動を観察
+
+## 2025-12-04 repeat-key sparse memory breakthrough
+
+### 背景
+`ああ` のような即時反復では、exact-token bigram/unigram keyだけではwrite時とgeneration時の境界tokenが変わり、first/second `あ` を安定して区別できなかった。copy outputを増幅しても誤った次tokenが優位なままだった。
+
+### 新アイデア
+copy keyへ「現在tokenと1つ前が同じか」「現在tokenと2つ前が同じか」というrelational equality one-hot featureを追加した。exact token identityではなく、繰り返しという関係そのものをkeyに含める。relational featureの強さは `repeat_key_scale=0.5` に下げ、exact n-gram keyの容量を潰しすぎないようにした。
+
+### 結果（`japanese_greedy256_mem64_repeatkey2_seed1337.pt`）
+- scaling: **49/49 exact**
+- length-1/2/3/4/6/8: 全て5/5
+- multi: **10/10**
+- noise: 5/5
+- episodic: **47/47**
+- fixed responses: **5/5**
+- memoryあり通常応答: **20/20**
+- acknowledgment: **8/8**
+- memory recall: **10/10**
+- capacity: 17/21
+- CPU speed: 約1.667ms/char
+
+容量はrepeat-augmented baselineと同じ17/21だが、random-copy scalingは48/49から49/49へ改善し、即時反復・長さ8・multiを全て同時に通した。残るcapacity失敗はdelimiter入りvalue `なです`だけ。
+
+### 途中の負け筋
+- unigram sparse key: scaling 43/49、capacity 13/21
+- hybrid dense+sparse key: scaling 48/49、capacity 17/21だがrepeat/delimiterは改善せず
+- copy output増幅1.5〜5: `ああど`を修正できず
+- repeat key scale 1.0: repeat改善したがcapacityへ微小な副作用、scale 0.5で容量17/21へ復帰
+
+### 所感
+copy memoryでは「tokenそのもの」をkeyにするより、「token列の関係」をkeyにする方がwrite/generation境界で安定する。特に即時反復はrelational featureと相性が良い。次はrelational keyを保ったままdelimiter入りvalueだけを改善できるかを試す。
+

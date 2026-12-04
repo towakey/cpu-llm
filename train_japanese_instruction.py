@@ -214,13 +214,13 @@ def distractor_instruction_loss(model, single_examples, stoi):
             kind = random.choice(CATEGORY_KINDS)
             facts.append(memory_write_text(split_episode(novel_episode(kind, stoi))[0]))
         state = write_memory_batch(model, facts, stoi, state)
-    memory, momentum = state
-    if isinstance(memory, tuple):
-        memory = tuple(part.detach() for part in memory)
-    else:
-        memory = memory.detach()
-    momentum = momentum.detach() if momentum is not None else None
-    state = (memory, momentum)
+    def detach_part(value):
+        if torch.is_tensor(value):
+            return value.detach()
+        if isinstance(value, tuple):
+            return tuple(detach_part(part) for part in value)
+        return value
+    state = (detach_part(state[0]), detach_part(state[1]))
     x, y, mask = batch_examples(single_examples, stoi)
     logits = model(x, memory_state=state, update_memory=False)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction="none")
@@ -242,6 +242,32 @@ def main():
         if not INIT_MEMORY and source.get("memory_kind", "fast") != MEMORY_KIND:
             compatible = {key: value for key, value in compatible.items() if not key.startswith("blocks.4.")}
         model.load_state_dict(compatible, strict=False)
+        if MEMORY_KIND == "dual" and source.get("memory_kind", "fast") != "dual":
+            src = source["model_state"]
+            block = model.blocks[4]
+            def copy_rows(dst, key):
+                weight = src.get("blocks.4." + key)
+                if weight is not None and weight.shape[1] == dst.weight.shape[1] and weight.shape[0] >= dst.weight.shape[0]:
+                    dst.weight.data.copy_(weight[:dst.weight.shape[0]])
+            copy_rows(block.sq_proj, "q_proj.weight")
+            copy_rows(block.sk_proj, "k_proj.weight")
+            copy_rows(block.sv_proj, "v_proj.weight")
+            copy_rows(block.cq_proj, "q_tok_proj.weight")
+            copy_rows(block.ck_proj, "k_tok_proj.weight")
+            copy_rows(block.cq_prev_proj, "q_prev_proj.weight")
+            copy_rows(block.ck_prev_proj, "k_prev_proj.weight")
+            copy_rows(block.cv_proj, "v_proj.weight")
+            for name in ("theta_proj", "eta_proj", "alpha_proj"):
+                weight = src.get("blocks.4." + name + ".weight")
+                bias = src.get("blocks.4." + name + ".bias")
+                if weight is not None:
+                    getattr(block, name).weight.data.copy_(weight.repeat(2, 1))
+                    getattr(block, name).bias.data.copy_(bias.repeat(2))
+            out_weight = src.get("blocks.4.out_proj.weight")
+            if out_weight is not None and out_weight.shape == block.out_proj.weight.shape:
+                half = block.semantic_dim
+                block.out_proj.weight.data[:, :half] = out_weight[:, :half]
+                block.out_proj.weight.data[:, half:] = out_weight[:, half:]
     episodes = [text for text in examples if text.count("応答: ") == 2]
     single_examples = [text for text in examples if text.count("応答: ") == 1]
     opt = torch.optim.AdamW(model.parameters(), lr=LR)

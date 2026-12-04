@@ -383,6 +383,14 @@ memory_dimを64から128へ増やす実験は逆に悪かった。scaling 41/49�
 
 現時点では`japanese_attmem64_userwrite_seed1337.pt`を実用側の最有力checkpointとする。残る中心課題は、semantic retrievalとexact copyを分離しつつ両立させることである。cache単独は失敗したが、fast-weight matrixがsemantic retrievalを担当し、cacheやbigram系がcopy連鎖を担当するhybridはまだ有望である。
 
+### semantic/copy分離dual memoryとdelimiter補強
+
+cache単独の失敗を受け、fast-weight memoryをcontext-key semantic memoryとtoken-bigram copy memoryの2系統へ分けるdual memoryを試した。random初期化ではmemoryへ逃げず学習できなかったが、bigram fast memoryからprojectionを転写した版ではscaling 46/49、multi 10/10、memory recall 10/10、通常応答20/20まで戻った。しかしcapacityは8/21、速度は約2.57ms/charで、bigram単体のcapacity 13-14/21・約2.2ms/charより悪かった。分離アーキテクチャは動くが、現時点では単一bigram memoryを超えない。
+
+また、valueが`です`を含む境界問題へ3%だけdelimiter入りvalueを混ぜると、`なです`の1件は解決した。ただし通常valueでも語尾へ余計な`です`を足す副作用が出て、capacityは11/21に下がった。つまりこの問題はデータ追加だけでは不十分で、copy連鎖と応答終了の競合をアーキテクチャ側で抑える必要がある。
+
+現行の実用checkpointは引き続き`japanese_attmem64_userwrite_seed1337.pt`で、user-only write評価でもepisodic memory 47/47 exactを確認した。dual memoryは負けたが、「random初期化の新memoryは curriculum か重み転写が必要」という重要な最適化知見を得た。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

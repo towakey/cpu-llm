@@ -42,7 +42,7 @@ token embedding
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
 | 日本語episodic memory | greedy256 tokenizer + semantic fast memory + confidence-gated sparse copy cacheでscaling 49/49、capacity 21/21、episodic 47/47、multi 10/10、noise 5/5、fixed応答5/5、memoryあり通常応答20/20、ack 8/8、memory recall 10/10。delimiter入りvalueを含む7カテゴリcapacityも全通過 |
-| CPU速度 | copy cache版は`すしです。`生成で約2.67ms/char。exact copy容量は解決したが、cache参照コストの最適化が次の課題 |
+| CPU速度 | copy cache版は`すしです。`生成で約1.77ms/char。read-only memory参照の全時系列vector化でfast-weight版とほぼ同じ速度まで改善した |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
 

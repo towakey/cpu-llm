@@ -543,3 +543,8 @@ OpenAI互換serverでも `なです`,`ごなを`,`ハちり`,`だなー`,`ムモ
 ### 注意
 capacity 21/21はfixed seedの合成7カテゴリ評価であり、長期persistent memory・多数fact・自然文では未検証。特にcache replacement、rewrite、忘却、HermesAgentの長い会話では別の干渉が出る可能性がある。
 
+### speed追記（read-only memory retrieval vector化）
+copy cacheを実装した直後はcache参照が逐次loop内で行われ、生成速度は約2.67ms/charまで低下した。ただしquery/generation時は`update=False`でmemory stateが固定なので、memory参照だけなら時系列loopは不要だった。semantic memory・copy cacheともに全位置を一度の`torch.bmm`/softmaxで計算するfast pathを追加し、cache key/valueの無駄な連結も除いた。
+
+結果、scaling 49/49・capacity 21/21を維持したまま、5回中央値で約1.77ms/char（2.95ms/token）まで改善した。初回のfast-weight only約1.67ms/charとほぼ同じ水準に戻った。
+

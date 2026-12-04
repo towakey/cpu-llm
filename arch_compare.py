@@ -907,6 +907,33 @@ class DualNextTokenMemoryBlock(nn.Module):
                 momentum = (torch.zeros_like(memory[0]), torch.zeros_like(memory[1]))
         mem_s, mem_c = memory
         mom_s, mom_c = momentum
+        if not update:
+            out_s = torch.bmm(sq, mem_s.transpose(1, 2))
+            if self.copy_cache:
+                keys, values, valid = mem_c
+                null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
+                null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
+                null_scores = torch.bmm(cq, null_key.transpose(1, 2))
+                if keys.size(1):
+                    entry_scores = torch.bmm(cq, keys.transpose(1, 2))
+                    entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
+                    scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
+                    weights = F.softmax(scores, dim=-1)
+                    out_c = torch.bmm(weights[:, :, 1:], values)
+                else:
+                    weights = torch.softmax(null_scores * torch.exp(self.copy_cache_logit_scale), dim=-1)
+                    out_c = torch.zeros(batch, seq_len, self.copy_dim, device=z.device, dtype=z.dtype)
+                if self.cache_gate:
+                    copy_confidence = weights[:, :, 1:].max(dim=-1).values if weights.size(-1) > 1 else torch.zeros(batch, seq_len, device=z.device, dtype=z.dtype)
+                    out_s = out_s * (1.0 - copy_confidence).unsqueeze(-1)
+            else:
+                out_c = torch.bmm(cq, mem_c.transpose(1, 2))
+            y = torch.cat([out_s, out_c * self.copy_output_scale], dim=-1)
+            x = residual + self.out_proj(y)
+            x = x + self.mlp(self.ln_mlp(x))
+            if return_state:
+                return x, memory, momentum
+            return x
         outputs = []
         for t in range(seq_len):
             out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)

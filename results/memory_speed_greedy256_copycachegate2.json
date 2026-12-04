@@ -1,8 +1,9 @@
 {
   "checkpoint": "checkpoints/japanese_greedy256_mem64_copycachegate2_seed1337.pt",
-  "ms_per_token": 4.449,
-  "ms_per_char": 2.669,
+  "ms_per_token": 2.95,
+  "ms_per_char": 1.77,
   "tokens": 3,
   "chars": 5,
-  "text": "すしです。"
+  "text": "すしです。",
+  "note": "median of 5 runs after vectorized read-only memory retrieval"
 }

@@ -1,0 +1,15 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 514995,
+  "final_loss": 0.3147415518760681,
+  "elapsed_sec": 136.6183316707611,
+  "max_iters": 1000,
+  "assoc_ratio": 0.1,
+  "episodic_ratio": 0.5,
+  "negative_ratio": 0.3,
+  "delim_ratio": 0.35,
+  "repeat_ratio": 0.25,
+  "novel_kind_ratio": 0.7,
+  "init_checkpoint": "checkpoints/japanese_greedy256_mem64_copycachegate2_seed1337.pt",
+  "query_update": false
+}

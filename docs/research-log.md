@@ -548,3 +548,11 @@ copy cacheを実装した直後はcache参照が逐次loop内で行われ、生�
 
 結果、scaling 49/49・capacity 21/21を維持したまま、5回中央値で約1.77ms/char（2.95ms/token）まで改善した。初回のfast-weight only約1.67ms/charとほぼ同じ水準に戻った。
 
+## 2025-12-04 random-kind memory stressとattention-conditioned copy key
+
+固定カテゴリだけでなく、ランダムな2〜4文字の未知kind名を使うmemory stress testを追加した。従来のcopycachegate2は自然文writeで76件中1件、canonical QA形式writeでも13件だけで、固定schema benchmarkの21/21が未知kindへそのまま一般化しないことが分かった。5件まではcanonical writeで全通過するため、write時とquery/generation時のkey分布ずれが1つ目の原因。10件以上で急落するため、局所bigram keyの衝突とcache上限256件が2つ目の原因。
+
+そこでcopy cache keyへ、Lite GQA後のhidden stateを投影したcontext成分をzero-initで追加し、未知kindを70%混ぜてmeta-trainingしたhidden-key版を試した。結果、自然文writeのrandom-kind memoryは13/76→29/76へ改善。canonical write + max_copy_entries=1024では40/76、特に1/5/10件では全通過、20件では10/20まで改善した。標準benchmarkもscaling 48/49、capacity 20/21、episodic 47/47を維持し、速度は約1.42ms/charだった。
+
+一方、fixed responsesは5/5→3/5へ退行し、通常応答が一文目で止まる例が出た。hidden context keyは未知kind memoryを大きく改善するが、通常応答時のfalse positive copy retrievalを抑えるtraining/designがまだ必要。現行server checkpointは安定したcopycachegate2のままとする。
+

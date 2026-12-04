@@ -1,0 +1,16 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 518099,
+  "final_loss": 0.15215761959552765,
+  "elapsed_sec": 165.00343346595764,
+  "max_iters": 1000,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.5,
+  "negative_ratio": 0.3,
+  "delim_ratio": 0.35,
+  "repeat_ratio": 0.25,
+  "novel_kind_ratio": 0.7,
+  "hidden_key": true,
+  "init_checkpoint": "checkpoints/japanese_greedy256_mem64_novelkind_seed1337.pt",
+  "query_update": false
+}

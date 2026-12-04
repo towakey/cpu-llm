@@ -11,6 +11,8 @@ import test_memory_scaling as ms
 ROOT = Path(__file__).parent
 CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_greedy256_mem64_copycachegate2_seed1337.pt")
 RESULT = ROOT / os.environ.get("RESULT", "results/memory_manyfacts_greedy256_copycachegate2.json")
+WRITE_MODE = os.environ.get("WRITE_MODE", "natural")
+MAX_COPY_ENTRIES = int(os.environ.get("MAX_COPY_ENTRIES", "0"))
 
 
 def main():
@@ -32,9 +34,11 @@ def main():
         context_key=checkpoint.get("context_key", False), length_key=checkpoint.get("length_key", False),
         token_lengths=[len(itos[i]) for i in range(meta["vocab_size"])],
         copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False),
-        memory_kind=checkpoint.get("memory_kind", "fast"),
+        hidden_key=checkpoint.get("hidden_key", False), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     model.load_state_dict(checkpoint["model_state"])
+    if MAX_COPY_ENTRIES and hasattr(model.blocks[4], "max_copy_entries"):
+        model.blocks[4].max_copy_entries = MAX_COPY_ENTRIES
     model.eval()
     random.seed(77)
     chars = [ch for ch in ms.VALUE_CHARS if ch in stoi]
@@ -49,7 +53,11 @@ def main():
             facts.append((kind, value))
         state = None
         for kind, value in facts:
-            state = ms.update(model, ms.fact(kind, value), stoi, state)
+            if WRITE_MODE == "canonical":
+                text = f"ユーザー: 好きな{kind}は？\n応答: {value}です。◆\n"
+            else:
+                text = ms.fact(kind, value)
+            state = ms.update(model, text, stoi, state)
         for index, (kind, value) in enumerate(facts):
             actual = ms.generate(model, stoi, itos, f"好きな{kind}は？", state)
             expected = f"{value}です。"
@@ -60,7 +68,7 @@ def main():
         group["total"] += 1
         group["exact"] += row["exact"]
     exact = sum(row["exact"] for row in rows)
-    result = {"checkpoint": str(CHECKPOINT), "exact": exact, "total": len(rows), "accuracy": exact / len(rows), "groups": groups, "rows": rows}
+    result = {"checkpoint": str(CHECKPOINT), "write_mode": WRITE_MODE, "max_copy_entries": MAX_COPY_ENTRIES or None, "exact": exact, "total": len(rows), "accuracy": exact / len(rows), "groups": groups, "rows": rows}
     RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"exact": exact, "total": len(rows), "groups": groups}, ensure_ascii=False))
 

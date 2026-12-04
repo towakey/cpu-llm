@@ -1,0 +1,253 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy_mem64_seed1337.pt",
+  "normal_exact": 20,
+  "normal_total": 20,
+  "memory_exact": 9,
+  "memory_total": 10,
+  "groups": {
+    "normal-1": {
+      "exact": 5,
+      "total": 5
+    },
+    "memory-1": {
+      "exact": 1,
+      "total": 1
+    },
+    "normal-2": {
+      "exact": 5,
+      "total": 5
+    },
+    "memory-2": {
+      "exact": 2,
+      "total": 2
+    },
+    "normal-3": {
+      "exact": 5,
+      "total": 5
+    },
+    "memory-3": {
+      "exact": 3,
+      "total": 3
+    },
+    "normal-4": {
+      "exact": 5,
+      "total": 5
+    },
+    "memory-4": {
+      "exact": 3,
+      "total": 4
+    }
+  },
+  "rows": [
+    {
+      "group": "normal-1",
+      "case": "こんにちは",
+      "expected": "こんにちは。何を手伝いますか。",
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
+    },
+    {
+      "group": "normal-1",
+      "case": "おはよう",
+      "expected": "おはようございます。",
+      "actual": "おはようございます。",
+      "exact": true
+    },
+    {
+      "group": "normal-1",
+      "case": "名前は",
+      "expected": "私は小さな日本語モデルです。",
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
+    },
+    {
+      "group": "normal-1",
+      "case": "日本語で答えて",
+      "expected": "はい。日本語で答えます。",
+      "actual": "はい。日本語で答えます。",
+      "exact": true
+    },
+    {
+      "group": "normal-1",
+      "case": "今日の天気は",
+      "expected": "天気の情報はまだ持っていません。",
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "memory-1",
+      "case": "食べ物",
+      "expected": "すしです。",
+      "actual": "すしです。",
+      "exact": true
+    },
+    {
+      "group": "normal-2",
+      "case": "こんにちは",
+      "expected": "こんにちは。何を手伝いますか。",
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
+    },
+    {
+      "group": "normal-2",
+      "case": "おはよう",
+      "expected": "おはようございます。",
+      "actual": "おはようございます。",
+      "exact": true
+    },
+    {
+      "group": "normal-2",
+      "case": "名前は",
+      "expected": "私は小さな日本語モデルです。",
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
+    },
+    {
+      "group": "normal-2",
+      "case": "日本語で答えて",
+      "expected": "はい。日本語で答えます。",
+      "actual": "はい。日本語で答えます。",
+      "exact": true
+    },
+    {
+      "group": "normal-2",
+      "case": "今日の天気は",
+      "expected": "天気の情報はまだ持っていません。",
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "memory-2",
+      "case": "食べ物",
+      "expected": "すしです。",
+      "actual": "すしです。",
+      "exact": true
+    },
+    {
+      "group": "memory-2",
+      "case": "色",
+      "expected": "あおです。",
+      "actual": "あおです。",
+      "exact": true
+    },
+    {
+      "group": "normal-3",
+      "case": "こんにちは",
+      "expected": "こんにちは。何を手伝いますか。",
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
+    },
+    {
+      "group": "normal-3",
+      "case": "おはよう",
+      "expected": "おはようございます。",
+      "actual": "おはようございます。",
+      "exact": true
+    },
+    {
+      "group": "normal-3",
+      "case": "名前は",
+      "expected": "私は小さな日本語モデルです。",
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
+    },
+    {
+      "group": "normal-3",
+      "case": "日本語で答えて",
+      "expected": "はい。日本語で答えます。",
+      "actual": "はい。日本語で答えます。",
+      "exact": true
+    },
+    {
+      "group": "normal-3",
+      "case": "今日の天気は",
+      "expected": "天気の情報はまだ持っていません。",
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "memory-3",
+      "case": "食べ物",
+      "expected": "すしです。",
+      "actual": "すしです。",
+      "exact": true
+    },
+    {
+      "group": "memory-3",
+      "case": "色",
+      "expected": "あおです。",
+      "actual": "あおです。",
+      "exact": true
+    },
+    {
+      "group": "memory-3",
+      "case": "動物",
+      "expected": "カメです。",
+      "actual": "カメです。",
+      "exact": true
+    },
+    {
+      "group": "normal-4",
+      "case": "こんにちは",
+      "expected": "こんにちは。何を手伝いますか。",
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
+    },
+    {
+      "group": "normal-4",
+      "case": "おはよう",
+      "expected": "おはようございます。",
+      "actual": "おはようございます。",
+      "exact": true
+    },
+    {
+      "group": "normal-4",
+      "case": "名前は",
+      "expected": "私は小さな日本語モデルです。",
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
+    },
+    {
+      "group": "normal-4",
+      "case": "日本語で答えて",
+      "expected": "はい。日本語で答えます。",
+      "actual": "はい。日本語で答えます。",
+      "exact": true
+    },
+    {
+      "group": "normal-4",
+      "case": "今日の天気は",
+      "expected": "天気の情報はまだ持っていません。",
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "memory-4",
+      "case": "食べ物",
+      "expected": "すしです。",
+      "actual": "すしです。",
+      "exact": true
+    },
+    {
+      "group": "memory-4",
+      "case": "色",
+      "expected": "あおです。",
+      "actual": "あおです。",
+      "exact": true
+    },
+    {
+      "group": "memory-4",
+      "case": "動物",
+      "expected": "カメです。",
+      "actual": "カメモです。",
+      "exact": false
+    },
+    {
+      "group": "memory-4",
+      "case": "趣味",
+      "expected": "メモです。",
+      "actual": "メモです。",
+      "exact": true
+    }
+  ]
+}

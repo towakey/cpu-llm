@@ -16,7 +16,20 @@ VALUE_CHARS = "あいうえおかがきけこごさざしすせただちって�
 
 
 def encode(text, stoi):
-    return [stoi.get(ch, 0) for ch in text]
+    ids = []
+    pos = 0
+    max_len = max((len(token) for token in stoi), default=1)
+    while pos < len(text):
+        for size in range(min(max_len, len(text) - pos), 0, -1):
+            piece = text[pos:pos + size]
+            if piece in stoi:
+                ids.append(stoi[piece])
+                pos += size
+                break
+        else:
+            ids.append(stoi.get(chr(10), 0))
+            pos += 1
+    return ids
 
 
 @torch.no_grad()

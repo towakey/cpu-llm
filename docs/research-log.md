@@ -391,6 +391,14 @@ cache単独の失敗を受け、fast-weight memoryをcontext-key semantic memory
 
 現行の実用checkpointは引き続き`japanese_attmem64_userwrite_seed1337.pt`で、user-only write評価でもepisodic memory 47/47 exactを確認した。dual memoryは負けたが、「random初期化の新memoryは curriculum か重み転写が必要」という重要な最適化知見を得た。
 
+### greedy tokenizer実験
+
+文字レベルのままでは生成1stepが1文字で遅いため、頻出n-gramを語彙へ追加するgreedy longest-match tokenizerを試した。語彙384でコーパスは2.81倍圧縮された。学習側はpromptとresponseを別々にtokenizeして loss maskをtoken index基準へ修正した。これは推論時のprompt encodingと生成token追加にも一致する。
+
+1回目1500iterではfixed 5/5だがscaling 42/49、interference memory 9/10だった。さらに1500iter進めるとfixed 5/5、scaling 46/49、multi 10/10、noise 5/5、memoryあり通常応答20/20、memory recall 10/10まで改善した。char-level最良の48/49にはまだ届かないが、tokenizerありでもmemory能力はかなり保てる。
+
+速度はbenchmark上約2.08ms/tokenでchar-level約2.1ms/charと大きく変わらなかった。promptは2.8倍圧縮される一方、語彙が134から384へ増えてoutput headのコストが増えたためと考えられる。次は語彙192-256での速度・精度平衡、および生成token数ベースではなく実文字数ベースの速度評価が必要である。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

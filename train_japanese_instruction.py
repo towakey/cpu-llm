@@ -12,7 +12,7 @@ import arch_compare as ac
 import arch_assoc_test as at
 
 ROOT = Path(__file__).parent
-DATA_DIR = ROOT / "data" / "japanese_char"
+DATA_DIR = ROOT / os.environ.get("DATA_DIR", "data/japanese_char")
 SEED = int(os.environ.get("SEED", "1337"))
 MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
@@ -34,7 +34,30 @@ CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/japanese_ins
 
 
 def encode(text, stoi):
-    return [stoi[ch] for ch in text]
+    ids = []
+    pos = 0
+    max_len = max((len(token) for token in stoi), default=1)
+    while pos < len(text):
+        for size in range(min(max_len, len(text) - pos), 0, -1):
+            piece = text[pos:pos + size]
+            if piece in stoi:
+                ids.append(stoi[piece])
+                pos += size
+                break
+        else:
+            ids.append(stoi.get(chr(10), 0))
+            pos += 1
+    return ids
+
+
+def encode_prompt_response(text, stoi):
+    marker = text.index("応答: ") + len("応答: ")
+    prefix_ids = encode(text[:marker], stoi)
+    response_ids = encode(text[marker:], stoi)
+    ids = prefix_ids + response_ids
+    response_start = len(prefix_ids)
+    eos = ids.index(stoi["◆"], response_start) if stoi["◆"] in response_ids else len(ids) - 1
+    return ids, response_start, eos
 
 
 def batch_examples(examples, stoi):
@@ -44,20 +67,11 @@ def batch_examples(examples, stoi):
     ys = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
     masks = torch.zeros((BATCH_SIZE, ac.BLOCK_SIZE), dtype=torch.bool)
     for row, text in enumerate(batch):
-        ids = encode(text, stoi)
+        ids, response_start, eos = encode_prompt_response(text, stoi)
         length = len(ids)
         xs[row, :length - 1] = torch.tensor(ids[:-1])
         ys[row, :length - 1] = torch.tensor(ids[1:])
-        search = 0
-        while True:
-            marker = text.find("応答: ", search)
-            if marker < 0:
-                break
-            response_start = marker + len("応答: ")
-            eos = text.find("◆", response_start)
-            response_end = eos if eos >= 0 else length - 1
-            masks[row, response_start - 1:response_end] = True
-            search = response_end + 1
+        masks[row, response_start - 1:eos] = True
     return xs, ys, masks
 
 
@@ -108,12 +122,13 @@ def episodic_memory_loss(model, episodes, stoi):
 
 def write_memory_batch(model, texts, stoi, state):
     pad = stoi["\n"]
-    width = max(len(text) for text in texts)
+    width = max(len(encode(text, stoi)) for text in texts)
     x = torch.full((len(texts), width), pad, dtype=torch.long)
     update_mask = torch.zeros((len(texts), width), dtype=torch.bool)
     for row, text in enumerate(texts):
-        x[row, :len(text)] = torch.tensor(encode(text, stoi))
-        update_mask[row, :len(text)] = True
+        ids = encode(text, stoi)
+        x[row, :len(ids)] = torch.tensor(ids)
+        update_mask[row, :len(ids)] = True
     _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, update_mask=update_mask)
     return state
 
@@ -123,16 +138,16 @@ def query_response_loss(model, queries, stoi, state):
     xs = torch.full((len(queries), ac.BLOCK_SIZE), pad, dtype=torch.long)
     ys = torch.full((len(queries), ac.BLOCK_SIZE), pad, dtype=torch.long)
     masks = torch.zeros((len(queries), ac.BLOCK_SIZE), dtype=torch.bool)
+    query_ids = []
     for row, query in enumerate(queries):
-        ids = encode(query, stoi)
+        ids, response_start, eos = encode_prompt_response(query, stoi)
+        query_ids.append(ids)
         xs[row, :len(ids) - 1] = torch.tensor(ids[:-1])
         ys[row, :len(ids) - 1] = torch.tensor(ids[1:])
-        marker = query.index("応答: ") + len("応答: ")
-        eos = query.find("◆", marker)
-        masks[row, marker - 1:eos] = True
+        masks[row, response_start - 1:eos] = True
     update_mask = torch.zeros_like(masks)
-    for row, query in enumerate(queries):
-        update_mask[row, :len(encode(query, stoi))] = True
+    for row, ids in enumerate(query_ids):
+        update_mask[row, :len(ids)] = True
     logits = model(xs, memory_state=state, update_memory=QUERY_UPDATE, update_mask=update_mask)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
     losses = losses.reshape(ys.shape)

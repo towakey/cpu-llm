@@ -594,3 +594,9 @@ copy cacheの類似entry suppression `0.9 * similarity^8`が、独立したfact�
 
 cache entriesを減らすため、canonical writeの応答suffix `です。◆`を省き、value部分だけを書く selective writeを試した。しかしcanonical random-kind memoryは1/76へ崩壊した。suffix遷移は単なる重複ではなく、value終端と応答終了を制御する役割を持つ。削れるのはexact duplicateに限られる。
 
+### replacement緩和を含めた再学習で自然文memoryも改善
+
+`copy_replace_strength=0.2`を有効にしたまま、`hiddenkeylong`から未知kind比率0.8で1500iter再学習した`rs02train`が現行bestになった。canonical random-kind memoryは74/76・40件38/40を維持しつつ、自然文writeのrandom-kind memoryも42/76→61/76へ大きく改善した。fixed 5/5、scaling 49/49、capacity 21/21、episodic 47/47も維持。
+
+server checkpointを`rs02train`へ更新し、寿司→ラーメンrewriteと未知kind `あいう`→`メモ`のrecallをOpenAI互換APIで確認した。評価時のcache compactionとも整合している。残る40件級2件と自然文40件14件の失敗は、first-token contextとcontinuation keyの混線をさらに分ける必要がある。
+

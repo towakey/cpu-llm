@@ -253,6 +253,10 @@ prediction errorと既存memory応答強度に応じてtheta/alphaを上げるad
 
 one-shotと書き換えは大きく改善したが、noiseに対する絶対確率は下がった。ただし16episode後でもtop-1は残っているため、確率の低下がそのまま記憶喪失ではない可能性がある。現状は一番有望な方向だが、noise耐性とadaptive更新のバランスが次の課題。
 
+### 日本語最低限実験
+
+文字レベルの小さな日本語instruction風コーパスを生成し、adaptive memoryモデルをmultitask学習した。vocab 106、train約32k文字。1000iterでval loss 0.173、associative recall 51.2%。生成では日本語文らしい出力は出るが、挨拶の反復や質問混線があり、まだ最低限の応答制御にも届いていない。コーパスが小さく反復的すぎるため、次はEOS/停止制御と多様な日本語データが必要。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

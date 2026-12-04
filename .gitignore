@@ -6,3 +6,6 @@ data/shakespeare_char/val.bin
 data/shakespeare_char/meta.pkl
 hermes_fast_memory.pt
 hermes_experience.jsonl
+data/japanese_char/train.bin
+data/japanese_char/val.bin
+data/japanese_char/meta.pkl

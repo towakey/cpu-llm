@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 ROOT = Path(__file__).parent
-DATA_DIR = ROOT / "data" / "shakespeare_char"
+DATA_DIR = ROOT / os.environ.get("DATA_DIR", "data/shakespeare_char")
 SEED = int(os.environ.get("SEED", "1337"))
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"arch_compare_results_seed{SEED}.json")
 

@@ -771,10 +771,10 @@ class EpisodicCacheMemoryBlock(nn.Module):
 class DualNextTokenMemoryBlock(nn.Module):
     """Separate fast-weight memories for contextual semantic recall and token-chain copying."""
 
-    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True, sparse_key=False, vocab_size=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False):
+    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True, sparse_key=False, vocab_size=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False):
         super().__init__()
-        self.semantic_dim = memory_dim // 2
-        self.copy_dim = memory_dim - self.semantic_dim
+        self.copy_dim = memory_dim // 2 if copy_dim is None else copy_dim
+        self.semantic_dim = memory_dim - self.copy_dim
         self.ln = RMSNorm(N_EMBD)
         self.sq_proj = nn.Linear(N_EMBD, self.semantic_dim, bias=False)
         self.sk_proj = nn.Linear(N_EMBD, self.semantic_dim, bias=False)
@@ -791,11 +791,33 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.hybrid_key = hybrid_key
         self.repeat_key = repeat_key
         self.repeat_key_scale = 0.5
+        self.hybrid_key_scale = 0.5
+        self.context_key = context_key
+        self.length_key = length_key
+        self.copy_cache = copy_cache
+        self.cache_gate = cache_gate
+        self.max_copy_entries = 256
+        self.length_key_scale = 1.0
+        if length_key:
+            lengths = [1] * (self.sparse_vocab if self.sparse_vocab else vocab_size + 1) if token_lengths is None else list(token_lengths) + [1]
+            self.register_buffer("token_length", torch.tensor(lengths, dtype=torch.long), persistent=False)
+        self.context_dim = 32 if context_key else 0
+        self.context_key_scale = 0.5
+        self.context_decay = 0.8
+        if context_key:
+            self.cctx_proj = nn.Linear(N_EMBD, self.context_dim, bias=False)
         self.copy_key_dim = (5 if multiscale_key else sparse_order) * self.sparse_vocab if sparse_key else self.copy_dim
         if sparse_key and hybrid_key:
             self.copy_key_dim += self.copy_dim
         if sparse_key and repeat_key:
             self.copy_key_dim += 4
+        if sparse_key and context_key:
+            self.copy_key_dim += self.context_dim
+        if sparse_key and length_key:
+            self.copy_key_dim += 4
+        if copy_cache:
+            self.copy_null_key = nn.Parameter(torch.randn(self.copy_key_dim) * 0.02)
+            self.copy_cache_logit_scale = nn.Parameter(torch.log(torch.tensor(12.0)))
         if sparse_key:
             self.cv_tok_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
             self.cv_tok_proj.weight.data.copy_(self.cv_proj.weight)
@@ -835,14 +857,28 @@ class DualNextTokenMemoryBlock(nn.Module):
                 eq1 = (shifted[0] == shifted[1]).unsqueeze(-1).to(z.dtype)
                 eq2 = (shifted[0] == shifted[2]).unsqueeze(-1).to(z.dtype)
                 parts += [eq1 * self.repeat_key_scale, (1.0 - eq1) * self.repeat_key_scale, eq2 * self.repeat_key_scale, (1.0 - eq2) * self.repeat_key_scale]
+            if self.length_key:
+                lengths = [self.token_length[ids.clamp(max=self.token_length.numel() - 1)] for ids in shifted]
+                long0 = (lengths[0] >= 2).unsqueeze(-1).to(z.dtype)
+                long1 = (lengths[1] >= 2).unsqueeze(-1).to(z.dtype)
+                parts += [long0 * self.length_key_scale, (1.0 - long0) * self.length_key_scale, long1 * self.length_key_scale, (1.0 - long1) * self.length_key_scale]
             scale = float(len(parts))
             sparse = torch.cat(parts, dim=-1) / math.sqrt(scale)
             cq = ck = F.normalize(sparse, dim=-1)
             if self.hybrid_key:
                 dense_cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
                 dense_ck = F.normalize(self.ck_proj(source_input) + self.ck_prev_proj(prev_input), dim=-1)
-                cq = F.normalize(torch.cat([dense_cq * 0.5, cq], dim=-1), dim=-1)
-                ck = F.normalize(torch.cat([dense_ck * 0.5, ck], dim=-1), dim=-1)
+                cq = F.normalize(torch.cat([dense_cq * self.hybrid_key_scale, cq], dim=-1), dim=-1)
+                ck = F.normalize(torch.cat([dense_ck * self.hybrid_key_scale, ck], dim=-1), dim=-1)
+            if self.context_key:
+                context_steps = self.cctx_proj(source_input)
+                context = torch.zeros(z.size(0), self.context_dim, device=z.device, dtype=z.dtype)
+                contexts = []
+                for step in range(z.size(1)):
+                    contexts.append(context)
+                    context = self.context_decay * context + context_steps[:, step]
+                context = F.normalize(torch.stack(contexts, dim=1), dim=-1)
+                cq = ck = F.normalize(torch.cat([cq, context * self.context_key_scale], dim=-1), dim=-1)
             cv = self.cv_tok_proj(source_input)
         else:
             cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
@@ -853,18 +889,48 @@ class DualNextTokenMemoryBlock(nn.Module):
         alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
         batch, seq_len, _ = z.shape
         if memory is None:
-            memory = (
-                torch.zeros(batch, self.semantic_dim, self.semantic_dim, device=z.device, dtype=z.dtype),
-                torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype),
-            )
+            mem_s0 = torch.zeros(batch, self.semantic_dim, self.semantic_dim, device=z.device, dtype=z.dtype)
+            if self.copy_cache:
+                keys0 = torch.zeros(batch, 0, self.copy_key_dim, device=z.device, dtype=z.dtype)
+                values0 = torch.zeros(batch, 0, self.copy_dim, device=z.device, dtype=z.dtype)
+                valid0 = torch.zeros(batch, 0, dtype=torch.bool, device=z.device)
+                memory = (mem_s0, (keys0, values0, valid0))
+            else:
+                memory = (
+                    mem_s0,
+                    torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype),
+                )
         if momentum is None:
-            momentum = (torch.zeros_like(memory[0]), torch.zeros_like(memory[1]))
+            if self.copy_cache:
+                momentum = (torch.zeros_like(memory[0]), torch.zeros(batch, 0, device=z.device, dtype=z.dtype))
+            else:
+                momentum = (torch.zeros_like(memory[0]), torch.zeros_like(memory[1]))
         mem_s, mem_c = memory
         mom_s, mom_c = momentum
         outputs = []
         for t in range(seq_len):
             out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
-            out_c = torch.bmm(mem_c, cq[:, t].unsqueeze(-1)).squeeze(-1)
+            if self.copy_cache:
+                keys, values, valid = mem_c
+                null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
+                null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
+                if keys.size(1):
+                    all_keys = torch.cat([null_key, keys], dim=1)
+                    all_values = torch.cat([null_value, values], dim=1)
+                    all_valid = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=z.device), valid], dim=1)
+                else:
+                    all_keys = null_key
+                    all_values = null_value
+                    all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
+                scores = torch.bmm(all_keys, cq[:, t].unsqueeze(-1)).squeeze(-1) * torch.exp(self.copy_cache_logit_scale)
+                scores = scores.masked_fill(~all_valid, -1e4)
+                weights = F.softmax(scores, dim=1)
+                out_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
+                if self.cache_gate:
+                    copy_confidence = weights[:, 1:].max(dim=1).values if weights.size(1) > 1 else torch.zeros(batch, device=z.device, dtype=z.dtype)
+                    out_s = out_s * (1.0 - copy_confidence).unsqueeze(-1)
+            else:
+                out_c = torch.bmm(mem_c, cq[:, t].unsqueeze(-1)).squeeze(-1)
             outputs.append(torch.cat([out_s, out_c * self.copy_output_scale], dim=-1))
             if update and t > 0:
                 key_s = sk[:, t - 1].unsqueeze(-1)
@@ -872,9 +938,28 @@ class DualNextTokenMemoryBlock(nn.Module):
                 error_s = pred_s - sv[:, t]
                 grad_s = torch.bmm(error_s.unsqueeze(-1), key_s.transpose(1, 2))
                 key_c = ck[:, t - 1].unsqueeze(-1)
-                pred_c = torch.bmm(mem_c, key_c).squeeze(-1)
-                error_c = pred_c - cv[:, t]
-                grad_c = torch.bmm(error_c.unsqueeze(-1), key_c.transpose(1, 2))
+                if self.copy_cache:
+                    keys, values, valid = mem_c
+                    null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
+                    null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
+                    if keys.size(1):
+                        all_keys = torch.cat([null_key, keys], dim=1)
+                        all_values = torch.cat([null_value, values], dim=1)
+                        all_valid = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=z.device), valid], dim=1)
+                    else:
+                        all_keys = null_key
+                        all_values = null_value
+                        all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
+                    scores = torch.bmm(all_keys, key_c).squeeze(-1) * torch.exp(self.copy_cache_logit_scale)
+                    scores = scores.masked_fill(~all_valid, -1e4)
+                    weights = F.softmax(scores, dim=1)
+                    pred_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
+                    error_c = pred_c - cv[:, t]
+                    grad_c = torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype)
+                else:
+                    pred_c = torch.bmm(mem_c, key_c).squeeze(-1)
+                    error_c = pred_c - cv[:, t]
+                    grad_c = torch.bmm(error_c.unsqueeze(-1), key_c.transpose(1, 2))
                 theta_t = theta[:, t].unsqueeze(-1)
                 eta_t = eta[:, t].unsqueeze(-1)
                 alpha_t = alpha[:, t].unsqueeze(-1)
@@ -902,8 +987,29 @@ class DualNextTokenMemoryBlock(nn.Module):
                     alpha_c = torch.clamp(alpha_c * (1.0 + F.softplus(self.alpha_surprise) * strength_c * surprise_c), max=0.2)
                 mom_s = eta_s * mom_s - theta_s * grad_s
                 mem_s = (1.0 - alpha_s) * mem_s + mom_s
-                mom_c = eta_c * mom_c - theta_c * grad_c
-                mem_c = (1.0 - alpha_c) * mem_c + mom_c
+                if self.copy_cache:
+                    keys, values, valid = mem_c
+                    new_key = ck[:, t - 1]
+                    new_value = cv[:, t]
+                    write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
+                    if update_mask is not None:
+                        write_gate = write_gate * active.view(batch).to(z.dtype)
+                    if keys.size(1):
+                        similarity = torch.bmm(keys, new_key.unsqueeze(-1)).squeeze(-1).clamp(min=0.0, max=1.0)
+                        replacement = similarity.pow(8) * valid.to(z.dtype)
+                        values = values * (1.0 - 0.9 * replacement).unsqueeze(-1)
+                    keys = torch.cat([keys, new_key.unsqueeze(1)], dim=1)
+                    values = torch.cat([values, (new_value * write_gate.unsqueeze(-1)).unsqueeze(1)], dim=1)
+                    active_entries = (write_gate > 0.5).unsqueeze(1)
+                    valid = torch.cat([valid, active_entries], dim=1)
+                    if keys.size(1) > self.max_copy_entries:
+                        keys = keys[:, -self.max_copy_entries:]
+                        values = values[:, -self.max_copy_entries:]
+                        valid = valid[:, -self.max_copy_entries:]
+                    mem_c = (keys, values, valid)
+                else:
+                    mom_c = eta_c * mom_c - theta_c * grad_c
+                    mem_c = (1.0 - alpha_c) * mem_c + mom_c
         y = torch.stack(outputs, dim=1)
         x = residual + self.out_proj(y)
         x = x + self.mlp(self.ln_mlp(x))
@@ -913,13 +1019,13 @@ class DualNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, random_key_dim=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, memory_kind="fast"):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, random_key_dim=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False, memory_kind="fast"):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         if memory_kind == "cache":
             memory_block = EpisodicCacheMemoryBlock(memory_dim=memory_dim, token_key=token_key, ngram_key=ngram_key)
         elif memory_kind == "dual":
-            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size, multiscale_key=multiscale_key, sparse_order=sparse_order, hybrid_key=hybrid_key, repeat_key=repeat_key)
+            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size, multiscale_key=multiscale_key, sparse_order=sparse_order, hybrid_key=hybrid_key, repeat_key=repeat_key, copy_dim=copy_dim, context_key=context_key, length_key=length_key, token_lengths=token_lengths, copy_cache=copy_cache, cache_gate=cache_gate)
         else:
             memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key, trigram_key=trigram_key, token_value=token_value, sparse_key=sparse_key, vocab_size=vocab_size, random_key_dim=random_key_dim)
         attention_block = LiteGQABlock(kv_heads=1)

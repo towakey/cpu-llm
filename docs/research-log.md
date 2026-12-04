@@ -499,3 +499,47 @@ copy keyへ「現在tokenと1つ前が同じか」「現在tokenと2つ前が同
 ### 所感
 copy memoryでは「tokenそのもの」をkeyにするより、「token列の関係」をkeyにする方がwrite/generation境界で安定する。特に即時反復はrelational featureと相性が良い。次はrelational keyを保ったままdelimiter入りvalueだけを改善できるかを試す。
 
+## 2025-12-04 confidence-gated sparse copy cacheでcapacity 21/21
+
+### 背景
+relational repeat keyでscaling 49/49になり、delimiter学習でcapacity 19/21まで改善したが、7カテゴリ同時保持では `なです` だけが残った。原因分析では、copy keyのexact token一致だけではwrite/generation境界と他fact内部の同じtokenを区別できないことが分かった。特に固定テストでは `ごなを` と `だなー` の内部 `な` が、food value先頭 `な` と衝突していた。
+
+### 試した負け筋
+- delimiter augment 0.35/0.6: 17/21→19/21まで改善したが、multi容量は残る
+- copy_dim 32→48 / memory_dim 80: scaling 49/49だがcapacity 19/21のまま。値次元不足ではない
+- dense hybrid context key: repeatが退行し、capacityも改善せず
+- cumulative context embedding key: かえってprompt内 `な` への類似度を高め、改善せず
+- token length key: boundaryと内部tokenを少し分けたが、fast-weight readoutの混合は残った
+
+### 新アーキテクチャ
+semantic retrievalは従来のfast-weight memoryに残し、exact copyだけをsparse key付きcacheへ分離した。
+
+- key: sparse bigram + relational repeat feature + token-length feature
+- value: token embedding由来のcopy vector
+- retrieval: cache keyとのsoftmax attention。線形fast-weight readoutのように全entryを混合しない
+- selective write: copy側theta gateが低いscaffold遷移をcacheへ入れない。`write_gate > 0.5` でvalid化
+- recency replacement: 似たkeyの古いvalueを弱める
+- confidence gate: copy cache attentionのconfidenceが高い間はsemantic memory出力を抑える
+
+最後のconfidence gateが重要だった。cache自体でcopy干渉が減っても、semantic fast memory側の混合noiseがcopy開始後の次tokenを壊していた。copy confidenceが高い時だけsemanticを抑えると、first token retrievalはsemantic、continuation copyはcacheという分業ができた。
+
+### 結果（`japanese_greedy256_mem64_copycachegate2_seed1337.pt`）
+- scaling: **49/49**
+- capacity: **21/21**
+- episodic: **47/47**
+- multi: **10/10**
+- noise: **5/5**
+- fixed responses: **5/5**
+- memoryあり通常応答: **20/20**
+- acknowledgment: **8/8**
+- memory recall: **10/10**
+- CPU速度: 約2.669ms/char
+
+OpenAI互換serverでも `なです`,`ごなを`,`ハちり`,`だなー`,`ムモを` を順に書いた後、挨拶を挟んでfood/hobby両方を正確にrecallできた。
+
+### 所感
+これはfast-weight memoryの代替ではなく、**semantic fast weight + symbolic copy cacheの分業**という方向になった。厳密な文字列copyを1つの線形associative memoryへ押し込むより、cacheで少数entryをsharpに参照する方がCPU小規模モデルでは確実だった。一方、cacheは逐次参照コストがあり、現状はfast-weight版約1.67ms/charより遅い約2.67ms/char。次の課題はcache参照・逐token Python loop・全prefix再計算を減らして速度を戻すこと。
+
+### 注意
+capacity 21/21はfixed seedの合成7カテゴリ評価であり、長期persistent memory・多数fact・自然文では未検証。特にcache replacement、rewrite、忘却、HermesAgentの長い会話では別の干渉が出る可能性がある。
+

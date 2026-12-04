@@ -1,0 +1,8 @@
+{
+  "checkpoint": "checkpoints/japanese_greedy256_mem64_copycachegate2_seed1337.pt",
+  "ms_per_token": 4.449,
+  "ms_per_char": 2.669,
+  "tokens": 3,
+  "chars": 5,
+  "text": "すしです。"
+}

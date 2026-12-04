@@ -21,6 +21,7 @@ NEGATIVE_RATIO = float(os.environ.get("NEGATIVE_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
 MEMORY_DIM = int(os.environ.get("MEMORY_DIM", "32"))
+COPY_DIM = int(os.environ.get("COPY_DIM", "0")) or None
 QUERY_UPDATE = os.environ.get("QUERY_UPDATE", "1") == "1"
 MEMORY_AFTER_ATTENTION = os.environ.get("MEMORY_AFTER_ATTENTION", "0") == "1"
 NGRAM_KEY = os.environ.get("NGRAM_KEY", "0") == "1"
@@ -32,6 +33,10 @@ MULTISCALE_KEY = os.environ.get("MULTISCALE_KEY", "0") == "1"
 SPARSE_ORDER = int(os.environ.get("SPARSE_ORDER", "2"))
 HYBRID_KEY = os.environ.get("HYBRID_KEY", "0") == "1"
 REPEAT_KEY = os.environ.get("REPEAT_KEY", "0") == "1"
+CONTEXT_KEY = os.environ.get("CONTEXT_KEY", "0") == "1"
+LENGTH_KEY = os.environ.get("LENGTH_KEY", "0") == "1"
+COPY_CACHE = os.environ.get("COPY_CACHE", "0") == "1"
+CACHE_GATE = os.environ.get("CACHE_GATE", "0") == "1"
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
 REPEAT_RATIO = float(os.environ.get("REPEAT_RATIO", "0.2"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
@@ -264,7 +269,7 @@ def main():
     examples = json.loads((DATA_DIR / "examples.json").read_text(encoding="utf-8"))
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
-    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, multiscale_key=MULTISCALE_KEY, sparse_order=SPARSE_ORDER, hybrid_key=HYBRID_KEY, repeat_key=REPEAT_KEY, memory_kind=MEMORY_KIND)
+    model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=MEMORY_DIM, alpha_scale=0.001, theta_scale=0.2, adaptive=True, token_key=TOKEN_KEY, memory_after_attention=MEMORY_AFTER_ATTENTION, ngram_key=NGRAM_KEY, trigram_key=TRIGRAM_KEY, token_value=TOKEN_VALUE, sparse_key=SPARSE_KEY, random_key_dim=RANDOM_KEY_DIM, multiscale_key=MULTISCALE_KEY, sparse_order=SPARSE_ORDER, hybrid_key=HYBRID_KEY, repeat_key=REPEAT_KEY, copy_dim=COPY_DIM, context_key=CONTEXT_KEY, length_key=LENGTH_KEY, token_lengths=[len(meta["itos"][i]) for i in range(meta["vocab_size"])], copy_cache=COPY_CACHE, cache_gate=CACHE_GATE, memory_kind=MEMORY_KIND)
     if INIT_CHECKPOINT:
         source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
         current = model.state_dict()
@@ -327,6 +332,7 @@ def main():
         "model_state": model.state_dict(),
         "meta": meta,
         "memory_dim": MEMORY_DIM,
+            "copy_dim": COPY_DIM,
         "alpha_scale": 0.001,
         "theta_scale": 0.2,
         "adaptive": True,
@@ -342,6 +348,10 @@ def main():
         "sparse_order": SPARSE_ORDER,
         "hybrid_key": HYBRID_KEY,
         "repeat_key": REPEAT_KEY,
+            "context_key": CONTEXT_KEY,
+            "length_key": LENGTH_KEY,
+            "copy_cache": COPY_CACHE,
+            "cache_gate": CACHE_GATE,
         "memory_kind": MEMORY_KIND,
         "init_memory": INIT_MEMORY,
     }

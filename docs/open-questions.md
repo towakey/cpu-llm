@@ -153,3 +153,28 @@ key-value episodic cacheも試したが、宣言文と質問文の表現差を�
 ## Q11: sparse copy memoryを安定化できるか
 
 one-hot sparse keyはdense key干渉を減らすはずだが、現状の分離channel実装ではscaling 24/49に失敗した。write時hidden valueとresponse時に必要な表現のずれ、最初数tokenのcontext不一致、dense/sparse channel間のerror共有が候補。context-independentなtoken valueとchannel別output projectionを持つcopy memoryを設計できるか。
+
+## Q12: copy cacheをCPU実用速度にできるか
+
+### 現象
+
+semantic fast memory + confidence-gated sparse copy cacheで、合成capacity 21/21、scaling 49/49に到達した。一方、生成速度はfast-weight copy版の約1.67ms/charから約2.67ms/charへ悪化した。cacheはtokenごとのattention参照に加え、現状の推論が全prefixを逐token再計算している。
+
+### 聞きたいこと
+
+- cache retrievalをkeyの量化・hash・top-k近似で削れるか
+- max entriesやturn単位pruningを自然文でどう設計すべきか
+- copy cacheとfast-weight copyを用途に応じて切り替えるべきか
+- 生成時のKV/cacheを明示的に保持して全prefix再計算を消せるか
+
+## Q13: symbolic copy cacheとweight圧縮memoryの境界
+
+### 現象
+
+exact copyはsparse key cacheが強く、semantic retrievalはfast-weight memoryが使えている。しかしHermesAgentで必要な経験には、厳密copyだけでなく要約・手続き・失敗反省も含まれる。それらをcacheへそのまま入れると容量と検索が問題になる。
+
+### 聞きたいこと
+
+- どの経験をcacheへ残し、どの経験をfast weightへ圧縮すべきか
+- cache entryをfact/turn単位にまとめる方法はあるか
+- copy cacheのentryを後からfast weightへ蒸留するsleep/consolidationは有効か

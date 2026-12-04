@@ -1,0 +1,190 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_lengthkey2_seed1337.pt",
+  "exact": 18,
+  "total": 21,
+  "accuracy": 0.8571428571428571,
+  "groups": {
+    "capacity-1": {
+      "exact": 1,
+      "total": 1
+    },
+    "capacity-3": {
+      "exact": 3,
+      "total": 3
+    },
+    "capacity-5": {
+      "exact": 4,
+      "total": 5
+    },
+    "capacity-7": {
+      "exact": 5,
+      "total": 7
+    },
+    "normal-after-7": {
+      "exact": 4,
+      "total": 4
+    },
+    "long-after-capacity": {
+      "exact": 1,
+      "total": 1
+    }
+  },
+  "values": {
+    "食べ物": "なです",
+    "色": "ごなを",
+    "動物": "ハちり",
+    "趣味": "だなー",
+    "映画": "ムモを",
+    "音楽": "あユせ",
+    "本": "タンい"
+  },
+  "rows": [
+    {
+      "group": "capacity-1",
+      "case": "食べ物",
+      "expected": "なですです。",
+      "actual": "なですです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-3",
+      "case": "食べ物",
+      "expected": "なですです。",
+      "actual": "なですです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-3",
+      "case": "色",
+      "expected": "ごなをです。",
+      "actual": "ごなをです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-3",
+      "case": "動物",
+      "expected": "ハちりです。",
+      "actual": "ハちりです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-5",
+      "case": "食べ物",
+      "expected": "なですです。",
+      "actual": "なですです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-5",
+      "case": "色",
+      "expected": "ごなをです。",
+      "actual": "ごなをです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-5",
+      "case": "動物",
+      "expected": "ハちりです。",
+      "actual": "ハちりです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-5",
+      "case": "趣味",
+      "expected": "だなーです。",
+      "actual": "だななをです。",
+      "exact": false
+    },
+    {
+      "group": "capacity-5",
+      "case": "映画",
+      "expected": "ムモをです。",
+      "actual": "ムモをです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-7",
+      "case": "食べ物",
+      "expected": "なですです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "capacity-7",
+      "case": "色",
+      "expected": "ごなをです。",
+      "actual": "ごなをです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-7",
+      "case": "動物",
+      "expected": "ハちりです。",
+      "actual": "ハちりです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-7",
+      "case": "趣味",
+      "expected": "だなーです。",
+      "actual": "だななをです。",
+      "exact": false
+    },
+    {
+      "group": "capacity-7",
+      "case": "映画",
+      "expected": "ムモをです。",
+      "actual": "ムモをです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-7",
+      "case": "音楽",
+      "expected": "あユせです。",
+      "actual": "あユせです。",
+      "exact": true
+    },
+    {
+      "group": "capacity-7",
+      "case": "本",
+      "expected": "タンいです。",
+      "actual": "タンいです。",
+      "exact": true
+    },
+    {
+      "group": "normal-after-7",
+      "case": "こんにちは",
+      "expected": "こんにちは。何を手伝いますか。",
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
+    },
+    {
+      "group": "normal-after-7",
+      "case": "おはよう",
+      "expected": "おはようございます。",
+      "actual": "おはようございます。",
+      "exact": true
+    },
+    {
+      "group": "normal-after-7",
+      "case": "名前は",
+      "expected": "私は小さな日本語モデルです。",
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
+    },
+    {
+      "group": "normal-after-7",
+      "case": "今日の天気は",
+      "expected": "天気の情報はまだ持っていません。",
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "long-after-capacity",
+      "case": "len8",
+      "expected": "ばここムてごたスです。",
+      "actual": "ばここムてごたスです。",
+      "exact": true
+    }
+  ]
+}

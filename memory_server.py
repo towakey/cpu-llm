@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_repeatkey2_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_copycachegate2_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -19,6 +19,8 @@ BLOCK_SIZE = ac.BLOCK_SIZE
 
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
 meta = checkpoint["meta"]
+stoi = meta["stoi"]
+itos = meta["itos"]
 model = ac.TinyConvGqaNextMemory(
         meta["vocab_size"],
         memory_dim=checkpoint.get("memory_dim", 32),
@@ -36,14 +38,12 @@ model = ac.TinyConvGqaNextMemory(
         sparse_order=checkpoint.get("sparse_order", 2),
         hybrid_key=checkpoint.get("hybrid_key", False),
         repeat_key=checkpoint.get("repeat_key", False),
-        memory_kind=checkpoint.get("memory_kind", "fast"),
+        copy_dim=checkpoint.get("copy_dim"), context_key=checkpoint.get("context_key", False), length_key=checkpoint.get("length_key", False), token_lengths=[len(itos[i]) for i in range(meta["vocab_size"])], copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
 model.load_state_dict(checkpoint["model_state"], strict=False)
 model.eval()
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
-stoi = meta["stoi"]
-itos = meta["itos"]
 memory_lock = Lock()
 memory_state = None
 if MEMORY_PATH.exists():

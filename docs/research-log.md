@@ -610,3 +610,9 @@ hidden key 64次元への追加学習は100件45/100へ悪化し、token長に�
 
 `splitkey`はfixed 5/5、scaling **49/49**、capacity **21/21**、episodic **47/47**を維持しつつ、canonical random-kindで20/20、39/40、100件69/100、自然文writeでも62/76になった。速度は約1.46ms/char。OpenAI互換serverでも寿司→ラーメンrewriteと未知kind `あいう`→`メモ` recallを確認した。現行best/server checkpointは`japanese_greedy256_mem64_splitkey_seed1337.pt`。
 
+### replacement suppression撤廃で100件95/100
+
+100件の失敗位置を見ると後半factほど成功し、前半factほど失敗していた。entry上限1024未満なのでevictionではなく、類似keyへのreplacement suppressionが古いvalueを徐々に削っていた可能性が高い。そこでexact-duplicate compactionがrewriteを処理する前提で`copy_replace_strength`を0にした。
+
+結果、canonical random-kind 100件は69/100→**95/100**、rewrite stressは**10/10**、自然文writeも62/76→65/76へ改善した。scaling 49/49、capacity 21/21、episodic 47/47も維持。つまり「重複keyは最新へcompactし、非同一keyは消さない」が正しい分離だった。既定値を0へ変更した。
+

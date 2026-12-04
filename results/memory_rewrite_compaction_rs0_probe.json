@@ -1,0 +1,14 @@
+{
+  "checkpoint": "checkpoints/japanese_greedy256_mem64_splitkey_seed1337.pt",
+  "write_mode": "canonical random-kind rewrite",
+  "replace_strength": 0.0,
+  "rewrite": {
+    "exact": 10,
+    "total": 10
+  },
+  "canonical_100_facts": {
+    "exact": 95,
+    "total": 100
+  },
+  "note": "exact-duplicate compaction keeps newest rewrite, so value suppression can be disabled"
+}

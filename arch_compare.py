@@ -801,7 +801,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.hidden_key_scale = 0.5
         self.max_copy_entries = 1024
         self.copy_write_threshold = 0.5
-        self.copy_replace_strength = 0.2
+        self.copy_replace_strength = 0.0
         self.split_key_score = split_key_score
         self.hidden_score_low = 0.2
         self.length_key_scale = 1.0

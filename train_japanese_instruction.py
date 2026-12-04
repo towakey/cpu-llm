@@ -39,6 +39,7 @@ COPY_CACHE = os.environ.get("COPY_CACHE", "0") == "1"
 CACHE_GATE = os.environ.get("CACHE_GATE", "0") == "1"
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
 REPEAT_RATIO = float(os.environ.get("REPEAT_RATIO", "0.2"))
+NOVEL_KIND_RATIO = float(os.environ.get("NOVEL_KIND_RATIO", "0"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
 BATCH_SIZE = 8
@@ -178,6 +179,8 @@ def make_memory_episode(kind, value):
 
 def novel_episode(kind, stoi):
     chars = [ch for ch in VALUE_CHARS if ch in stoi]
+    if random.random() < NOVEL_KIND_RATIO:
+        kind = "".join(random.choice(chars) for _ in range(random.choice([2, 3, 4])))
     if random.random() < REPEAT_RATIO:
         length = random.choice([2, 3, 4, 6, 8])
         unit_len = random.choice([1, 1, 2])
@@ -367,6 +370,7 @@ def main():
         "negative_ratio": NEGATIVE_RATIO,
         "delim_ratio": DELIM_RATIO,
         "repeat_ratio": REPEAT_RATIO,
+        "novel_kind_ratio": NOVEL_KIND_RATIO,
         "init_checkpoint": INIT_CHECKPOINT,
         "query_update": QUERY_UPDATE,
     }

@@ -10,7 +10,7 @@ python memory_server.py
 ```
 
 必要なもの:
-- `checkpoints/japanese_greedy256_mem64_varietylong_seed1337.pt`(リポジトリに同梱)
+- `checkpoints/japanese_greedy256_mem64_varneg_seed1337.pt`(リポジトリに同梱)
 - Python 3 + PyTorch(CPUで動く、GPU不要)
 
 ## HermesAgent側の設定
@@ -28,5 +28,4 @@ python memory_server.py
 ## 既知の制限
 
 - 応答は短文かつ訓練分布内の日本語のみ。汎用assistant応答はまだ研究段階
-- memoryが混雑している状態でfactを陳述すると、`はい`ではなく記憶済みfactを返してしまうことがある(ack混線、調整中)
 - 長文の生成速度はCPU依存で数ms/charオーダー

@@ -42,7 +42,7 @@ token embedding
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
 | 日本語episodic memory | greedy256 tokenizer + semantic fast memory + learned split-key confidence-gated sparse copy cacheでscaling 49/49、capacity 21/21、episodic 47/47、multi 10/10、noise 5/5、fixed応答5/5、memoryあり通常応答20/20、ack 8/8、memory recall 10/10。delimiter入りvalueを含む7カテゴリcapacityも全通過 |
-| CPU速度 | hidden-key copy cache版は`すしです。`生成で約1.42ms/char。未知kind名のmemoryもcanonical writeで20件20/20、canonical writeで100件99/100・200件193/200。write/query表現変種にも一般化し、rewrite 10/10・標準capacity 21/21・noise耐性を両立。crowd-adaptive retrievalで小cacheのcopy精度と大cacheのfact識別を両立する |
+| CPU速度 | hidden-key copy cache版は`すしです。`生成で約1.42ms/char。未知kind名のmemoryもcanonical writeで20件20/20、canonical writeで100件93/100・200件193/200級。write/query表現変種へ完全一般化し、rewrite 10/10・標準capacity 21/21・noise耐性を両立。crowd-adaptive retrievalで小cacheのcopy精度と大cacheのfact識別を両立する |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
 

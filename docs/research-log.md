@@ -676,3 +676,14 @@ server実用確認(canonical write経路): trained query・`食べ物は何が�
 
 残課題: ack応答がmemory混雑時に4/8へ低下(事実陈述をqueryと混同しfactを返してしまう)、`好きなXを教えて`系では回答形が時々崩れる、natural write直書きでは応答フォーマットが乱れることがある。いずれも実用(server canonicalize経路)では回避可能だが素の汎用性としては未解決。
 
+### negative強化finetuneでack混線を解消しvarnegを最終採用
+
+varietylongのack混線(4/8)は、crowd-βではなくvariety学習でcanonical write+ackの頻度が薄まったことが原因だった(splitkey+crowd-βはack 8/8を維持していた対照実験で確認)。NEGATIVE_RATIO 0.3→0.6で1500iter追加学習したvarnegは:
+
+- interference: normal **20/20**・ack **8/8**・memory 10/10(混線解消)
+- passage QA: 全12 write×query組合せ **6/6**(一般化維持)
+- scaling 49/49・capacity 21/21・episodic 47/47
+- canonical 100件: 93/100(99から微減)
+
+server smokeでも寿司recall・freeform query・ラーメンrewrite・未知kind・挨拶無汚染を全て確認し、server checkpointをvarnegへ切替えた。現時点の最終bestモデル。
+

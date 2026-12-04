@@ -308,3 +308,27 @@ OpenAI互換APIでも日本語 `こんにちは` に対して `こんにちは�
 - 文字レベルではなくsentencepiece/BPE tokenizerへ移行
 - Shakespeare以外の小規模instructionデータでHermesAgent向け挙動を確認
 - HermesAgent本体にcustom endpointとして接続して挙動を観察
+
+### 新方式: `CPUDeltaLM`（Chunkwise Gated Delta Memory + 増分キャッシュ + 日本語BPE）
+
+既存コードの検証過程で、`test_memory_forgetting.py` がノイズ回数 `steps` を使わず毎回1回のみ適用していたバグを発見した。真の16ノイズエピソードで再計測すると、既存 `alpha0001_theta02` は4.98% (0/3)、既存 `adaptive` は0.73% (0/3) で忘却していた。
+
+この根本原因（グローバル減衰・momentum による書き換え制約・Python逐次ループ・キャッシュなし再計算）を解消するため、以下を統合した `CPUDeltaLM` (`delta_cpu_llm.py`) を実装した。詳細は `docs/improvement-proposal.md` を参照。
+
+- 直交射影 Gated Delta Rule (`n_mem_heads=2, head_dim=32`) + 厳密な Chunkwise WY 並列化（`chunk_size=32`、逐次との誤差 `4.8e-7`）
+- LM 自己サプライズ（NLL）駆動の選択的永続化 `commit_memory(..., surprise_threshold=...)`
+- Conv / Delta Memory / Lite-GQA KV キャッシュによる完全ステートフル 1トークン増分推論（Full forward との誤差 `9.5e-7`）
+- 依存ゼロの日本語対応軽量 BPE (`bpe_tokenizer.py`, 平均 2.98文字/トークン) とクロスセッション記憶学習 (`train_japanese_bpe.py`)
+
+主な結果（同マシン CPU 4スレッド）:
+
+| 指標 | 既存 `adaptive` | 新 `CPUDeltaLM` (Surprise Gate 3.0 / 3.5) |
+|---|---:|---:|
+| 60トークン生成速度 | 107.6 tok/s | **338.4 tok/s (3.14x)** |
+| Multitask Shakespeare val loss | 1.964 | **1.826** |
+| 1-shot 記憶 (`raw` / `gate 3.0`) | 74.3% (3/3) | **90.6% (3/3)** / **75.9% (3/3)** |
+| 真の16ノイズエピソード後 | 0.73% (0/3) | **89.3% (3/3)** / **92.4% (3/3)** |
+| 真の64ノイズエピソード後 | 0.46% (0/3) | 60.9% (2/3) / **73.5% (3/3)** |
+| 1-shot 即時書き換え (`Qa` 1回) | 15.4% (失敗) | **90.6% (成功)** / **94.1% (成功)** |
+
+日本語 BPE（vocab 640, 88.8万パラメータ）では、基礎会話 8/8、別セッション永続想起 8/8、ノイズ後保持 8/8、別セッション 1-shot 訂正 8/8 を 255 tok/s で達成した。一方、未見語（ホールドアウト語彙）の可変長コピーは 0/16 であり、真のオープン語彙 Induction Head には Attention 2層化＋大規模事前学習が必要であることも確認した。

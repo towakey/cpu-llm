@@ -1,0 +1,255 @@
+{
+  "threads": 4,
+  "seed": 1337,
+  "speed": {
+    "modern_transformer": {
+      "params": 344928,
+      "batch1_seq64_ms": 3.107,
+      "batch8_seq64_ms": 10.167,
+      "decode_60tok_uncached_ms": 191.4,
+      "decode_60tok_uncached_tps": 313.5
+    },
+    "lfm_conv3_lite_gqa": {
+      "params": 369504,
+      "batch1_seq64_ms": 2.977,
+      "batch8_seq64_ms": 7.262,
+      "decode_60tok_uncached_ms": 199.23,
+      "decode_60tok_uncached_tps": 301.2
+    },
+    "conv3_next_memory_lite_gqa": {
+      "params": 456005,
+      "batch1_seq64_ms": 11.466,
+      "batch8_seq64_ms": 20.067,
+      "batch1_seq64_readonly_ms": 5.393,
+      "decode_60tok_uncached_ms": 557.53,
+      "decode_60tok_uncached_tps": 107.6
+    },
+    "cpu_delta_lm": {
+      "params": 474788,
+      "batch1_seq64_ms": 8.999,
+      "batch8_seq64_ms": 14.741,
+      "batch1_seq64_readonly_ms": 4.326,
+      "decode_60tok_cached_ms": 177.31,
+      "decode_60tok_cached_tps": 338.4
+    },
+    "cpu_delta_lm_int8": {
+      "params": 8640,
+      "batch1_seq64_ms": 7.46,
+      "batch8_seq64_ms": 13.428,
+      "batch1_seq64_readonly_ms": 5.644,
+      "decode_60tok_cached_ms": 251.28,
+      "decode_60tok_cached_tps": 238.8
+    }
+  },
+  "copy_24tok": {
+    "copy_loss": 0.0026,
+    "copy_accuracy": 1.0,
+    "ms_per_iter": 52.78
+  },
+  "shakespeare_lm_1500": {
+    "params": 474788,
+    "train_loss": 1.514,
+    "val_loss": 1.7215,
+    "ms_per_iter": 54.07
+  },
+  "multitask": {
+    "params": 474788,
+    "train_loss": 1.6501,
+    "val_loss": 1.8257,
+    "assoc_loss": 0.5432,
+    "assoc_accuracy": 0.9005,
+    "ms_per_iter": 58.07
+  },
+  "memory_protocol": {
+    "cpu_delta_raw_commit": {
+      "one_shot": {
+        "mean_prob": 0.9057,
+        "top1_count": 3
+      },
+      "true_noise_retention": {
+        "0": {
+          "mean_prob": 0.9446,
+          "top1_count": 3
+        },
+        "1": {
+          "mean_prob": 0.9128,
+          "top1_count": 3
+        },
+        "4": {
+          "mean_prob": 0.8116,
+          "top1_count": 3
+        },
+        "16": {
+          "mean_prob": 0.24,
+          "top1_count": 1
+        },
+        "64": {
+          "mean_prob": 0.018,
+          "top1_count": 0
+        }
+      },
+      "one_shot_rewrite_immediate": {
+        "new_prob": 0.8675,
+        "old_prob": 0.065,
+        "new_top1": true
+      },
+      "one_shot_rewrite_after_64_noise": {
+        "new_prob": 0.9761,
+        "old_prob": 0.0001,
+        "new_top1": true
+      }
+    },
+    "cpu_delta_surprise_gate_3.0": {
+      "one_shot": {
+        "mean_prob": 0.7588,
+        "top1_count": 3
+      },
+      "true_noise_retention": {
+        "0": {
+          "mean_prob": 0.9485,
+          "top1_count": 3
+        },
+        "1": {
+          "mean_prob": 0.9356,
+          "top1_count": 3
+        },
+        "4": {
+          "mean_prob": 0.9319,
+          "top1_count": 3
+        },
+        "16": {
+          "mean_prob": 0.8926,
+          "top1_count": 3
+        },
+        "64": {
+          "mean_prob": 0.6094,
+          "top1_count": 2
+        }
+      },
+      "one_shot_rewrite_immediate": {
+        "new_prob": 0.9064,
+        "old_prob": 0.038,
+        "new_top1": true
+      },
+      "one_shot_rewrite_after_64_noise": {
+        "new_prob": 0.9498,
+        "old_prob": 0.0045,
+        "new_top1": true
+      }
+    },
+    "cpu_delta_surprise_gate_3.5": {
+      "one_shot": {
+        "mean_prob": 0.5898,
+        "top1_count": 2
+      },
+      "true_noise_retention": {
+        "0": {
+          "mean_prob": 0.9506,
+          "top1_count": 3
+        },
+        "1": {
+          "mean_prob": 0.9385,
+          "top1_count": 3
+        },
+        "4": {
+          "mean_prob": 0.9321,
+          "top1_count": 3
+        },
+        "16": {
+          "mean_prob": 0.9244,
+          "top1_count": 3
+        },
+        "64": {
+          "mean_prob": 0.7352,
+          "top1_count": 3
+        }
+      },
+      "one_shot_rewrite_immediate": {
+        "new_prob": 0.9409,
+        "old_prob": 0.0169,
+        "new_top1": true
+      },
+      "one_shot_rewrite_after_64_noise": {
+        "new_prob": 0.9558,
+        "old_prob": 0.0043,
+        "new_top1": true
+      }
+    },
+    "existing_alpha0001_theta02": {
+      "one_shot": {
+        "mean_prob": 0.3705,
+        "top1_count": 1
+      },
+      "true_noise_retention": {
+        "0": {
+          "mean_prob": 0.9543,
+          "top1_count": 3
+        },
+        "1": {
+          "mean_prob": 0.911,
+          "top1_count": 3
+        },
+        "4": {
+          "mean_prob": 0.8177,
+          "top1_count": 3
+        },
+        "16": {
+          "mean_prob": 0.0498,
+          "top1_count": 0
+        },
+        "64": {
+          "mean_prob": 0.0027,
+          "top1_count": 0
+        }
+      },
+      "one_shot_rewrite_immediate": {
+        "new_prob": 0.0001,
+        "old_prob": 0.9659,
+        "new_top1": false
+      },
+      "one_shot_rewrite_after_64_noise": {
+        "new_prob": 0.0849,
+        "old_prob": 0.0006,
+        "new_top1": false
+      }
+    },
+    "existing_adaptive": {
+      "one_shot": {
+        "mean_prob": 0.7427,
+        "top1_count": 3
+      },
+      "true_noise_retention": {
+        "0": {
+          "mean_prob": 0.9085,
+          "top1_count": 3
+        },
+        "1": {
+          "mean_prob": 0.7817,
+          "top1_count": 3
+        },
+        "4": {
+          "mean_prob": 0.2046,
+          "top1_count": 2
+        },
+        "16": {
+          "mean_prob": 0.0073,
+          "top1_count": 0
+        },
+        "64": {
+          "mean_prob": 0.0046,
+          "top1_count": 0
+        }
+      },
+      "one_shot_rewrite_immediate": {
+        "new_prob": 0.1544,
+        "old_prob": 0.007,
+        "new_top1": false
+      },
+      "one_shot_rewrite_after_64_noise": {
+        "new_prob": 0.6765,
+        "old_prob": 0.0,
+        "new_top1": true
+      }
+    }
+  }
+}

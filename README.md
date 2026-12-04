@@ -9,6 +9,7 @@ CPUでも実用的に動く小規模LLMアーキテクチャを作るための�
 - 研究方向と全体像: [docs/research-direction.md](docs/research-direction.md)
 - 未解決課題と意見募集中の論点: [docs/open-questions.md](docs/open-questions.md)
 - 試行錯誤の経緯: [docs/research-log.md](docs/research-log.md)
+- 改善提案と新方式 `CPUDeltaLM` レポート: [docs/improvement-proposal.md](docs/improvement-proposal.md)
 
 GitHub Issuesに `Research question / architecture feedback` テンプレートを用意しています。アーキテクチャ、評価方法、関連研究、直感レベルの意見も歓迎です。
 
@@ -41,7 +42,9 @@ token embedding
 | persistent memory | pair学習前0.6% → 学習後90.9%、16個のnoise episode後も36.7%だが3/3はtop-1 |
 | memory書き換え/one-shot | adaptive memoryでone-shot 74.3%、rewrite 92.2% |
 | 日本語response-only instruction | 固定5プローブで5/5 exact。ただし定型応答レベル |
-| CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms。ただし現在の正しい生成ではmemory更新ありforwardを使う |
+| **新方式 `CPUDeltaLM` (Chunkwise Gated Delta + 増分キャッシュ)** | 60tok CPU生成 **338.4 tok/s (3.14x)**、Multitask val loss **1.826**、1-shot **90.6%**、真の16ノイズ後 **92.4% (3/3)**、真の64ノイズ後 **73.5% (3/3)**、1-shot即時書き換え **94.1%** |
+| **日本語BPE + `CPUDeltaLM` エージェント記憶** | 基礎会話 **8/8**、別セッション永続想起 **8/8**、ノイズ後 **8/8**、1-shot訂正 **8/8**（255 tok/s）。未見語オープンコピーは 0/16 |
+| CPU速度 | 学習は約38ms/iterでbaselineの2-3倍。ただし推論forwardはmemory読み取り専用なら約2.1ms、baseline約1.3ms。`CPUDeltaLM`ではChunkwise並列＋増分キャッシュで生成スループットを3倍以上に改善 |
 
 重要な発見は、fast-weight memoryを安定させるにはkey/queryの正規化とmemory出力projectionのzero initが必要だったことです。これを入れる前はassociative recallがほぼrandomでした。また、forgetting係数が大きいと経験がすぐ消え、小さすぎると書き換えに時間がかかります。現在は`alpha_scale=0.001`, `theta_scale=0.2`, adaptive surprise更新を使っています。
 
@@ -114,8 +117,26 @@ curl http://127.0.0.1:8000/v1/chat/completions \
 
 HermesAgentにはOpenAI-compatible custom endpointとしてこのURLを指定します。現状のモデルはShakespeare文字レベルで約45万パラメータしかないため、実用回答はできません。これはアーキテクチャとmemory機構の検証用です。
 
+## 新方式 `CPUDeltaLM` & 日本語BPE実験
+
+```bash
+# 数値一致・増分キャッシュ・BPE・MemoryEngineテスト
+python test_cpu_delta.py
+
+# 既存方式 vs CPUDeltaLM 全面ベンチマーク (速度/Copy/LM/真のノイズ耐性/1-shot書き換え)
+python benchmark_cpu_delta.py
+
+# 依存ゼロ日本語BPEデータ作成 → 学習・エージェント記憶評価
+python prepare_japanese_bpe.py
+python train_japanese_bpe.py
+```
+
 ## ファイル
 
+- `delta_cpu_llm.py`: 新CPU可動方式 `CPUDeltaLM` (Chunkwise WY並列 Gated Delta Memory + 増分キャッシュ対応Conv/Lite-GQA + Self-Surprise選択的永続化)
+- `bpe_tokenizer.py`: 依存ゼロ日本語対応軽量BPEトークナイザ
+- `prepare_japanese_bpe.py` / `train_japanese_bpe.py`: 日本語BPEエージェント記憶データと学習・評価
+- `benchmark_cpu_delta.py` / `test_cpu_delta.py`: 新方式ベンチマークと数値厳密性テスト
 - `arch_compare.py`: アーキテクチャ定義とShakespeare比較実験
 - `arch_copy_test.py`: 長距離コピー診断
 - `arch_assoc_test.py`: associative recall診断

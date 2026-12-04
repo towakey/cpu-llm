@@ -1,0 +1,358 @@
+import json
+import os
+import random
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+from bpe_tokenizer import SimpleBPETokenizer
+from delta_cpu_llm import CPUDeltaConfig, CPUDeltaLM
+
+ROOT = Path(__file__).parent
+DATA_DIR = ROOT / "data" / "japanese_bpe"
+CKPT_PATH = ROOT / "checkpoints" / "cpu_delta_japanese_bpe_seed1337.pt"
+RESULT_PATH = ROOT / "results" / "japanese_bpe_eval.json"
+
+SEED = int(os.environ.get("SEED", "1337"))
+MAX_ITERS = int(os.environ.get("MAX_ITERS", "2000"))
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "8"))
+LR = float(os.environ.get("LR", "2e-3"))
+THREADS = int(os.environ.get("CPU_THREADS", "4"))
+
+
+def encode_pair(prompt: str, response: str, tok: SimpleBPETokenizer, block_size: int):
+    p_ids = tok.encode(prompt)
+    r_ids = tok.encode(response)
+    ids = (p_ids + r_ids)[: block_size + 1]
+    pad = tok.pad_id
+    x = [pad] * block_size
+    y = [pad] * block_size
+    mask = [False] * block_size
+    n = len(ids) - 1
+    for i in range(n):
+        x[i] = ids[i]
+        y[i] = ids[i + 1]
+    resp_start = max(0, len(p_ids) - 1)
+    for i in range(resp_start, n):
+        mask[i] = True
+    return x, y, mask
+
+
+def sample_instruction_batch(examples: list[dict], tok: SimpleBPETokenizer, block_size: int, batch_size: int):
+    batch = random.sample(examples, min(batch_size, len(examples)))
+    xs, ys, masks = [], [], []
+    for ex in batch:
+        x, y, m = encode_pair(ex["prompt"], ex["response"], tok, block_size)
+        xs.append(x)
+        ys.append(y)
+        masks.append(m)
+    return (
+        torch.tensor(xs, dtype=torch.long),
+        torch.tensor(ys, dtype=torch.long),
+        torch.tensor(masks, dtype=torch.bool),
+    )
+
+
+def sample_cross_episode_batch(
+    episodes: list[tuple[str, str, str]], tok: SimpleBPETokenizer, block_size: int, batch_size: int
+):
+    """
+    Two-episode persistent memory training:
+      Episode 1 (teach or teach+rewrite) -> updates persistent memory state M
+      Episode 2 (separate query prompt, no Episode 1 tokens in context!) -> must answer using M!
+    """
+    batch = random.sample(episodes, min(batch_size, len(episodes)))
+    ep1_len = 40
+    ep2_len = 32
+    pad = tok.pad_id
+    ep1_x = torch.full((len(batch), ep1_len), pad, dtype=torch.long)
+    ep2_x = torch.full((len(batch), ep2_len), pad, dtype=torch.long)
+    ep2_y = torch.full((len(batch), ep2_len), pad, dtype=torch.long)
+    ep2_m = torch.zeros((len(batch), ep2_len), dtype=torch.bool)
+
+    for row, (ep1_text, q_prompt, q_resp) in enumerate(batch):
+        ids1 = tok.encode(ep1_text)[:ep1_len]
+        ep1_x[row, : len(ids1)] = torch.tensor(ids1, dtype=torch.long)
+        x, y, m = encode_pair(q_prompt, q_resp, tok, ep2_len)
+        ep2_x[row] = torch.tensor(x, dtype=torch.long)
+        ep2_y[row] = torch.tensor(y, dtype=torch.long)
+        ep2_m[row] = torch.tensor(m, dtype=torch.bool)
+    return ep1_x, ep2_x, ep2_y, ep2_m
+
+
+ATTR_SLOTS = [
+    ("好きな色", "何色ですか"),
+    ("好きな食べ物", "何ですか"),
+    ("住んでいる場所", "どこですか"),
+    ("好きな動物", "何ですか"),
+    ("趣味", "何ですか"),
+    ("使用OS", "何ですか"),
+    ("好きなエディタ", "何ですか"),
+    ("プロジェクト名", "何ですか"),
+]
+
+
+def sample_open_vocab_copy_batch(tok: SimpleBPETokenizer, block_size: int, batch_size: int):
+    """Data-leak-free open-vocab copy regularization using random token spans from full vocab."""
+    pad = tok.pad_id
+    eos = tok.eos_id
+    special_end = len(tok.special_tokens)
+    xs, ys, masks = [], [], []
+    for _ in range(batch_size):
+        attr, q_word = random.choice(ATTR_SLOTS)
+        span_len = random.randint(1, 5)
+        val_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
+        p_ids = (
+            tok.encode(f"ユーザー: 私の{attr}は")
+            + val_ids
+            + tok.encode(f"です。\n応答: {attr}は")
+            + val_ids
+            + tok.encode(f"ですね。覚えました。\nユーザー: 私の{attr}は{q_word}\n応答: ")
+        )
+        r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
+        ids = (p_ids + r_ids)[: block_size + 1]
+        x = [pad] * block_size
+        y = [pad] * block_size
+        m = [False] * block_size
+        n = len(ids) - 1
+        for i in range(n):
+            x[i] = ids[i]
+            y[i] = ids[i + 1]
+        resp_start = max(0, len(p_ids) - 1)
+        for i in range(resp_start, n):
+            m[i] = True
+        xs.append(x)
+        ys.append(y)
+        masks.append(m)
+    return (
+        torch.tensor(xs, dtype=torch.long),
+        torch.tensor(ys, dtype=torch.long),
+        torch.tensor(masks, dtype=torch.bool),
+    )
+
+
+def build_cross_episode_pool(train_examples: list[dict]):
+    """Extract (episode1_teach, episode2_query_prompt, episode2_response) triples from multi-turn examples."""
+    pool = []
+    for ex in train_examples:
+        p = ex["prompt"]
+        if p.count("ユーザー: ") >= 2:
+            # Split into earlier context turns (Episode 1) and final query turn (Episode 2)
+            idx = p.rfind("\nユーザー: ")
+            if idx != -1:
+                ep1 = p[:idx]
+                ep2_prompt = p[idx + 1 :]
+                pool.append((ep1, ep2_prompt, ex["response"]))
+    return pool
+
+
+def masked_ce_loss(logits: torch.Tensor, targets: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1), reduction="none")
+    losses = losses.reshape(targets.shape)
+    return (losses * mask).sum() / mask.sum().clamp(min=1)
+
+
+@torch.no_grad()
+def evaluate_model(model: CPUDeltaLM, tok: SimpleBPETokenizer, eval_examples: list[dict], agent_cases: list[dict]):
+    model.eval()
+    eos_id = tok.eos_id
+
+    # 1. Core Japanese conversational probes (including paraphrases)
+    core_probes = [
+        ("こんにちは", "こんにちは。何を手伝いますか。"),
+        ("おはよう", "おはようございます。今日もよろしくお願いします。"),
+        ("名前は", "私はCPUで動く小型の日本語AIモデルです。"),
+        ("自己紹介して", "私はCPUで動く小型の日本語AIモデルです。"),
+        ("日本語で答えて", "はい。日本語でお答えします。"),
+        ("今日の天気は", "申し訳ありませんが、現在の天気情報にはアクセスできません。"),
+        ("ありがとう", "どういたしまして。他にあれば言ってください。"),
+        ("何ができますか", "短い会話や、教えてもらった設定を記憶して答えることができます。"),
+    ]
+    core_rows = []
+    for q, expected in core_probes:
+        prompt = f"ユーザー: {q}\n応答: "
+        gen_ids, reason, _ = model.generate_cached(
+            tok.encode(prompt), max_new_tokens=48, temperature=0.0, eos_id=eos_id
+        )
+        actual = tok.decode(gen_ids, skip_special=True).strip()
+        core_rows.append({"prompt": q, "expected": expected, "actual": actual, "exact": actual == expected, "finish": reason})
+
+    # 2. Unseen holdout values in-context 1-shot recall (generalization test)
+    holdout_rows = []
+    for ex in eval_examples:
+        expected = ex["response"].replace("<|eos|>", "").strip()
+        gen_ids, _, _ = model.generate_cached(
+            tok.encode(ex["prompt"]), max_new_tokens=32, temperature=0.0, eos_id=eos_id
+        )
+        actual = tok.decode(gen_ids, skip_special=True).strip()
+        holdout_rows.append({"expected": expected, "actual": actual, "exact": actual == expected})
+
+    # 3. Cross-session persistent memory & correction (separate episodes via fast-weight memory!)
+    persistent_rows = []
+    for case in agent_cases:
+        # Session 1: teach user attribute -> commit into persistent memory
+        teach_ids = tok.encode(case["teach"])
+        mem = model.commit_memory(teach_ids, memory_state=None, surprise_threshold=None)
+
+        # Session 2: ask in a completely fresh prompt (no prior turn in context!)
+        q_ids = tok.encode(case["query_prompt"])
+        gen_old, _, _ = model.generate_cached(
+            q_ids, max_new_tokens=32, temperature=0.0, eos_id=eos_id, memory_state=mem, update_memory=False
+        )
+        ans_old = tok.decode(gen_old, skip_special=True).strip()
+
+        # Session 3: distractor noise episode committed with surprise gate
+        noise_text = "ユーザー: 今日はいい天気ですね\n応答: そうですね。過ごしやすいですね。<|eos|>"
+        mem_after_noise = model.commit_memory(
+            tok.encode(noise_text), memory_state=mem, surprise_threshold=2.5, surprise_temp=0.5
+        )
+        gen_noise, _, _ = model.generate_cached(
+            q_ids, max_new_tokens=32, temperature=0.0, eos_id=eos_id, memory_state=mem_after_noise, update_memory=False
+        )
+        ans_noise = tok.decode(gen_noise, skip_special=True).strip()
+
+        # Session 4: correction/rewrite -> commit -> query again in fresh context
+        mem_rw = model.commit_memory(
+            tok.encode(case["rewrite"]), memory_state=mem_after_noise, surprise_threshold=None
+        )
+        gen_new, _, _ = model.generate_cached(
+            q_ids, max_new_tokens=32, temperature=0.0, eos_id=eos_id, memory_state=mem_rw, update_memory=False
+        )
+        ans_new = tok.decode(gen_new, skip_special=True).strip()
+
+        persistent_rows.append({
+            "attr": case["attr"],
+            "old_expected": case["expected_old"],
+            "old_actual": ans_old,
+            "old_exact": ans_old == case["expected_old"],
+            "after_noise_actual": ans_noise,
+            "after_noise_exact": ans_noise == case["expected_old"],
+            "rewrite_expected": case["expected_new"],
+            "rewrite_actual": ans_new,
+            "rewrite_exact": ans_new == case["expected_new"],
+        })
+
+    # 4. Cached CPU generation speed
+    sample_prompt = tok.encode("ユーザー: こんにちは\n応答: ")
+    t0 = time.perf_counter()
+    total_toks = 0
+    for _ in range(10):
+        gen_ids, _, _ = model.generate_cached(sample_prompt, max_new_tokens=32, temperature=0.0, eos_id=eos_id)
+        total_toks += len(gen_ids)
+    gen_sec = time.perf_counter() - t0
+
+    return {
+        "core_exact": f"{sum(r['exact'] for r in core_rows)}/{len(core_rows)}",
+        "holdout_in_context_exact": f"{sum(r['exact'] for r in holdout_rows)}/{len(holdout_rows)}",
+        "cross_session_recall_exact": f"{sum(r['old_exact'] for r in persistent_rows)}/{len(persistent_rows)}",
+        "cross_session_after_noise_exact": f"{sum(r['after_noise_exact'] for r in persistent_rows)}/{len(persistent_rows)}",
+        "cross_session_rewrite_exact": f"{sum(r['rewrite_exact'] for r in persistent_rows)}/{len(persistent_rows)}",
+        "cpu_decode_tok_per_sec": round(total_toks / max(gen_sec, 1e-6), 1),
+        "core_rows": core_rows,
+        "holdout_rows": holdout_rows,
+        "persistent_rows": persistent_rows,
+    }
+
+
+def main():
+    torch.set_num_threads(THREADS)
+    random.seed(SEED)
+    torch.manual_seed(SEED)
+
+    tok = SimpleBPETokenizer.load(DATA_DIR / "tokenizer.json")
+    train_examples = json.loads((DATA_DIR / "train_examples.json").read_text(encoding="utf-8"))
+    eval_examples = json.loads((DATA_DIR / "eval_examples.json").read_text(encoding="utf-8"))
+    agent_cases = json.loads((DATA_DIR / "agent_memory_cases.json").read_text(encoding="utf-8"))
+    cross_pool = build_cross_episode_pool(train_examples)
+
+    cfg = CPUDeltaConfig(
+        vocab_size=tok.vocab_size,
+        block_size=64,
+        n_embd=128,
+        n_conv_pre=3,
+        n_conv_post=0,
+        n_attn_heads=4,
+        n_kv_heads=1,
+        n_mem_heads=2,
+        n_persist_heads=2,
+        mem_head_dim=32,
+        chunk_size=32,
+        persist_alpha_scale=1e-4,
+        key_feature="l2",
+        tie_weights=True,
+    )
+    model = CPUDeltaLM(cfg)
+    opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=0.01)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=MAX_ITERS, eta_min=2e-4)
+
+    t0 = time.time()
+    final_loss = 0.0
+    for step in range(MAX_ITERS):
+        r = torch.rand(()).item()
+        if cross_pool and r < 0.25:
+            ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
+            # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory
+            _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True)
+            mem_only = (mem_state[0], None)  # Clear last_key across episode boundary
+            logits = model(ep2_x, memory_state=mem_only, update_memory=False)
+            loss = masked_ce_loss(logits, ep2_y, ep2_m)
+        elif r < 0.60:
+            x, y, m = sample_open_vocab_copy_batch(tok, cfg.block_size, BATCH_SIZE)
+            logits = model(x, update_memory=True)
+            loss = masked_ce_loss(logits, y, m)
+        else:
+            x, y, m = sample_instruction_batch(train_examples, tok, cfg.block_size, BATCH_SIZE)
+            logits = model(x, update_memory=True)
+            loss = masked_ce_loss(logits, y, m)
+
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        scheduler.step()
+        final_loss = loss.item()
+        if step % 300 == 0 or step == MAX_ITERS - 1:
+            print(f"step={step:4d} loss={final_loss:.4f} elapsed={time.time() - t0:.1f}s", flush=True)
+
+    elapsed = time.time() - t0
+    eval_res = evaluate_model(model, tok, eval_examples, agent_cases)
+
+    ckpt = {
+        "arch": "cpu_delta_lm",
+        "config": cfg.__dict__,
+        "model_state": model.state_dict(),
+        "tokenizer": tok.to_dict(),
+        "meta": {
+            "vocab_size": tok.vocab_size,
+            "eos": "<|eos|>",
+            "tokenizer_type": "simple_bpe",
+        },
+    }
+    torch.save(ckpt, CKPT_PATH)
+
+    summary = {
+        "arch": "cpu_delta_lm_japanese_bpe",
+        "params": sum(p.numel() for p in model.parameters()),
+        "vocab_size": tok.vocab_size,
+        "max_iters": MAX_ITERS,
+        "elapsed_sec": round(elapsed, 2),
+        "ms_per_iter": round(elapsed / MAX_ITERS * 1000.0, 2),
+        "final_loss": round(final_loss, 4),
+        "eval": eval_res,
+    }
+    RESULT_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({k: v for k, v in summary.items() if k != "eval"}, ensure_ascii=False, indent=2), flush=True)
+    print(
+        json.dumps(
+            {k: v for k, v in eval_res.items() if not k.endswith("_rows")},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

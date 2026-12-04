@@ -563,27 +563,30 @@ class TitansNextTokenMemoryBlock(nn.Module):
             memory = torch.zeros(batch, self.memory_dim, self.memory_dim, device=z.device, dtype=z.dtype)
         if momentum is None:
             momentum = torch.zeros_like(memory)
-        outputs = []
-        for t in range(seq_len):
-            query = q[:, t].unsqueeze(-1)
-            outputs.append(torch.bmm(memory, query).squeeze(-1))
-            if update and t > 0:
-                key = k[:, t - 1].unsqueeze(-1)
-                pred = torch.bmm(memory, key).squeeze(-1)
-                error = pred - v[:, t]
-                grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
-                theta_t = theta[:, t].unsqueeze(-1)
-                eta_t = eta[:, t].unsqueeze(-1)
-                alpha_t = alpha[:, t].unsqueeze(-1)
-                if self.adaptive:
-                    scale = math.sqrt(self.memory_dim)
-                    surprise = error.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
-                    strength = pred.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
-                    theta_t = torch.clamp(theta_t * (1.0 + F.softplus(self.theta_surprise) * surprise), max=0.5)
-                    alpha_t = torch.clamp(alpha_t * (1.0 + F.softplus(self.alpha_surprise) * strength * surprise), max=0.2)
-                momentum = eta_t * momentum - theta_t * grad
-                memory = (1.0 - alpha_t) * memory + momentum
-        y = torch.stack(outputs, dim=1)
+        if not update:
+            y = torch.bmm(q, memory.transpose(1, 2))
+        else:
+            outputs = []
+            for t in range(seq_len):
+                query = q[:, t].unsqueeze(-1)
+                outputs.append(torch.bmm(memory, query).squeeze(-1))
+                if t > 0:
+                    key = k[:, t - 1].unsqueeze(-1)
+                    pred = torch.bmm(memory, key).squeeze(-1)
+                    error = pred - v[:, t]
+                    grad = torch.bmm(error.unsqueeze(-1), key.transpose(1, 2))
+                    theta_t = theta[:, t].unsqueeze(-1)
+                    eta_t = eta[:, t].unsqueeze(-1)
+                    alpha_t = alpha[:, t].unsqueeze(-1)
+                    if self.adaptive:
+                        scale = math.sqrt(self.memory_dim)
+                        surprise = error.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
+                        strength = pred.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
+                        theta_t = torch.clamp(theta_t * (1.0 + F.softplus(self.theta_surprise) * surprise), max=0.5)
+                        alpha_t = torch.clamp(alpha_t * (1.0 + F.softplus(self.alpha_surprise) * strength * surprise), max=0.2)
+                    momentum = eta_t * momentum - theta_t * grad
+                    memory = (1.0 - alpha_t) * memory + momentum
+            y = torch.stack(outputs, dim=1)
         x = residual + self.out_proj(y)
         x = x + self.mlp(self.ln_mlp(x))
         if return_state:
@@ -842,6 +845,12 @@ def train_model(name, cls, train, val, meta):
     }
 
 
+def _build_cpu_delta(vocab_size):
+    from delta_cpu_llm import CPUDeltaConfig, CPUDeltaLM
+
+    return CPUDeltaLM(CPUDeltaConfig(vocab_size=vocab_size, block_size=BLOCK_SIZE, n_embd=N_EMBD, n_attn_heads=N_HEAD))
+
+
 def main():
     train, val, meta = load_data()
     models = [
@@ -873,6 +882,7 @@ def main():
         ("conv3_next_memory16_lite_gqa", lambda vocab_size: TinyConvGqaNextMemory(vocab_size, memory_dim=16)),
         ("conv3_next_memory64_lite_gqa", lambda vocab_size: TinyConvGqaNextMemory(vocab_size, memory_dim=64)),
         ("conv3_next_memory_only", TinyConvNextMemory),
+        ("cpu_delta_lm", lambda vocab_size: _build_cpu_delta(vocab_size)),
     ]
     selected = os.environ.get("MODELS")
     if selected:

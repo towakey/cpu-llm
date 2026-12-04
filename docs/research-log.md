@@ -568,3 +568,9 @@ cache上限を1024へ増やすとcanonical random-kind memoryは49/76まで改�
 
 長期memoryを440 entriesまで増やした探索的server計測では生成速度が約4ms/charまで低下した。容量だけでなく、cache参照を疎index化するか、無関係entryを書かないconsolidation policyが必要。
 
+### hidden-key長期学習でrandom-kind memory改善
+
+`hiddenkeyinst`から未知kind比率0.8・2000iterで追加学習した`hiddenkeylong`では、fixed 5/5、scaling 49/49、capacity 21/21を維持しつつ、自然文writeのrandom-kind memoryが33/76→42/76、canonical write+e1024が49/76→53/76へ改善した。20件まではcanonicalで18/20まで届いたが、40件では19/40に留まる。
+
+server checkpointを`hiddenkeylong`へ更新し、通常fact・noise後recall・未知kind `あいう`→`メモ`のrecallをOpenAI互換APIで再確認した。残る中心課題は40件級のcopy-key衝突と、entry増加時のcache参照コスト。
+

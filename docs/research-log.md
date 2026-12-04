@@ -574,3 +574,7 @@ cache上限を1024へ増やすとcanonical random-kind memoryは49/76まで改�
 
 server checkpointを`hiddenkeylong`へ更新し、通常fact・noise後recall・未知kind `あいう`→`メモ`のrecallをOpenAI互換APIで再確認した。残る中心課題は40件級のcopy-key衝突と、entry増加時のcache参照コスト。
 
+### canonical write自体のmeta-trainingは逆効果
+
+serverのcanonical writeに合わせ、episodic write自体を70%canonical QA形式へ変えて1500iter学習した。fixed応答は5/5を維持したが、canonical random-kind memoryは53/76→46/76、自然文writeは42/76→16/76へ悪化した。canonical形式をwrite時に使うことは有効でも、その形式へ過剰適合すると自然文との橋渡しや未知kind一般化が弱まる。現行bestは`hiddenkeylong`のまま。
+

@@ -41,6 +41,7 @@ HIDDEN_KEY = os.environ.get("HIDDEN_KEY", "0") == "1"
 DELIM_RATIO = float(os.environ.get("DELIM_RATIO", "0.15"))
 REPEAT_RATIO = float(os.environ.get("REPEAT_RATIO", "0.2"))
 NOVEL_KIND_RATIO = float(os.environ.get("NOVEL_KIND_RATIO", "0"))
+CANONICAL_WRITE_RATIO = float(os.environ.get("CANONICAL_WRITE_RATIO", "0"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
 BATCH_SIZE = 8
@@ -105,9 +106,10 @@ def split_episode(text):
 
 
 def memory_write_text(text):
-    marker = text.find("\n応答:")
+    if "は？" + chr(10) + "応答:" in text:
+        return text
+    marker = text.find(chr(10) + "応答:")
     return text[:marker + 1] if marker >= 0 else text
-
 
 def episodic_memory_loss(model, episodes, stoi):
     batch = random.sample(episodes, BATCH_SIZE)
@@ -191,6 +193,9 @@ def novel_episode(kind, stoi):
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
     if random.random() < DELIM_RATIO:
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3]))) + "です"
+    if random.random() < CANONICAL_WRITE_RATIO:
+        query = f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆"
+        return query + chr(10) + query
     return make_memory_episode(kind, value)
 
 
@@ -373,6 +378,7 @@ def main():
         "delim_ratio": DELIM_RATIO,
         "repeat_ratio": REPEAT_RATIO,
         "novel_kind_ratio": NOVEL_KIND_RATIO,
+        "canonical_write_ratio": CANONICAL_WRITE_RATIO,
         "hidden_key": HIDDEN_KEY,
         "init_checkpoint": INIT_CHECKPOINT,
         "query_update": QUERY_UPDATE,

@@ -1,0 +1,640 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_canonicaltrain_seed1337.pt",
+  "write_mode": "canonical",
+  "max_copy_entries": 1024,
+  "exact": 46,
+  "total": 76,
+  "accuracy": 0.6052631578947368,
+  "groups": {
+    "facts-1": {
+      "exact": 1,
+      "total": 1
+    },
+    "facts-5": {
+      "exact": 5,
+      "total": 5
+    },
+    "facts-10": {
+      "exact": 9,
+      "total": 10
+    },
+    "facts-20": {
+      "exact": 14,
+      "total": 20
+    },
+    "facts-40": {
+      "exact": 17,
+      "total": 40
+    }
+  },
+  "rows": [
+    {
+      "group": "facts-1",
+      "case": "1-0",
+      "kind": "てざせ",
+      "expected": "レきちです。",
+      "actual": "レきちです。",
+      "exact": true
+    },
+    {
+      "group": "facts-5",
+      "case": "5-0",
+      "kind": "ょあーだ",
+      "expected": "ょンなです。",
+      "actual": "ょンなです。",
+      "exact": true
+    },
+    {
+      "group": "facts-5",
+      "case": "5-1",
+      "kind": "りゲせ",
+      "expected": "でてきです。",
+      "actual": "でてきです。",
+      "exact": true
+    },
+    {
+      "group": "facts-5",
+      "case": "5-2",
+      "kind": "りザ",
+      "expected": "りユです。",
+      "actual": "りユです。",
+      "exact": true
+    },
+    {
+      "group": "facts-5",
+      "case": "5-3",
+      "kind": "ラレ",
+      "expected": "らべしすです。",
+      "actual": "らべしすです。",
+      "exact": true
+    },
+    {
+      "group": "facts-5",
+      "case": "5-4",
+      "kind": "ンま",
+      "expected": "おかーです。",
+      "actual": "おかーです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-0",
+      "kind": "がだばザ",
+      "expected": "メけユルなあです。",
+      "actual": "メモユルなあです。",
+      "exact": false
+    },
+    {
+      "group": "facts-10",
+      "case": "10-1",
+      "kind": "がを",
+      "expected": "えまです。",
+      "actual": "えまです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-2",
+      "kind": "がン",
+      "expected": "メとです。",
+      "actual": "メとです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-3",
+      "kind": "きとよえ",
+      "expected": "きたょをハまです。",
+      "actual": "きたょをハまです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-4",
+      "kind": "せすをべ",
+      "expected": "スべです。",
+      "actual": "スべです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-5",
+      "kind": "カパら",
+      "expected": "こっです。",
+      "actual": "こっです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-6",
+      "kind": "ハり",
+      "expected": "いンです。",
+      "actual": "いンです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-7",
+      "kind": "メしメで",
+      "expected": "とレモのをあです。",
+      "actual": "とレモのをあです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-8",
+      "kind": "モんカ",
+      "expected": "ラべです。",
+      "actual": "ラべです。",
+      "exact": true
+    },
+    {
+      "group": "facts-10",
+      "case": "10-9",
+      "kind": "レかラ",
+      "expected": "モンモです。",
+      "actual": "モンモです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-0",
+      "kind": "いえ",
+      "expected": "ーたちかーよです。",
+      "actual": "にはです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-1",
+      "kind": "かタ",
+      "expected": "てざユだです。",
+      "actual": "タスです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-2",
+      "kind": "かユはご",
+      "expected": "モムデべです。",
+      "actual": "モムデべです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-3",
+      "kind": "きなべ",
+      "expected": "ょらにたなメです。",
+      "actual": "ょらにたなメです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-4",
+      "kind": "こあかタ",
+      "expected": "かだデがです。",
+      "actual": "かパです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-5",
+      "kind": "ごご",
+      "expected": "けどラです。",
+      "actual": "けどラです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-6",
+      "kind": "たし",
+      "expected": "しレです。",
+      "actual": "しレです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-7",
+      "kind": "ちらだ",
+      "expected": "よいです。",
+      "actual": "よいです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-8",
+      "kind": "のまょだ",
+      "expected": "ザハです。",
+      "actual": "ザハです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-9",
+      "kind": "へざい",
+      "expected": "だラごです。",
+      "actual": "だラごです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-10",
+      "kind": "へまら",
+      "expected": "えデよムです。",
+      "actual": "えばです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-11",
+      "kind": "まおうい",
+      "expected": "かハっかどへです。",
+      "actual": "かハっかどへです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-12",
+      "kind": "ょし",
+      "expected": "えばです。",
+      "actual": "えばです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-13",
+      "kind": "をパム",
+      "expected": "まにラです。",
+      "actual": "まにラです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-14",
+      "kind": "タな",
+      "expected": "はあです。",
+      "actual": "はあです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-15",
+      "kind": "タょ",
+      "expected": "うなです。",
+      "actual": "うりです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-16",
+      "kind": "ハあ",
+      "expected": "うラザです。",
+      "actual": "うりです。",
+      "exact": false
+    },
+    {
+      "group": "facts-20",
+      "case": "20-17",
+      "kind": "レユにざ",
+      "expected": "レカたザです。",
+      "actual": "レカたザです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-18",
+      "kind": "ンがべゲ",
+      "expected": "らタかです。",
+      "actual": "らタかです。",
+      "exact": true
+    },
+    {
+      "group": "facts-20",
+      "case": "20-19",
+      "kind": "ーけ",
+      "expected": "うりです。",
+      "actual": "うりです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-0",
+      "kind": "いべんが",
+      "expected": "ムとです。",
+      "actual": "さルです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-1",
+      "kind": "おなでど",
+      "expected": "へだにらおざです。",
+      "actual": "すはムです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-2",
+      "kind": "かい",
+      "expected": "よすんハです。",
+      "actual": "ザタです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-3",
+      "kind": "がしラゲ",
+      "expected": "タタです。",
+      "actual": "せなしルにけです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-4",
+      "kind": "こきば",
+      "expected": "さンりです。",
+      "actual": "さルです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-5",
+      "kind": "こごえま",
+      "expected": "だとっです。",
+      "actual": "だけどへさがです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-6",
+      "kind": "たユラけ",
+      "expected": "メらです。",
+      "actual": "にべききです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-7",
+      "kind": "だカきと",
+      "expected": "よざです。",
+      "actual": "すはスです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-8",
+      "kind": "ちさあ",
+      "expected": "ザばパタです。",
+      "actual": "ザばパタです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-9",
+      "kind": "ちでとか",
+      "expected": "せきらべばムです。",
+      "actual": "スルです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-10",
+      "kind": "ちばょ",
+      "expected": "ムのんへがどです。",
+      "actual": "メちちだです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-11",
+      "kind": "ててべす",
+      "expected": "きザまです。",
+      "actual": "きハどンです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-12",
+      "kind": "では",
+      "expected": "ちルラです。",
+      "actual": "ちル黄きです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-13",
+      "kind": "でスは",
+      "expected": "メたでべです。",
+      "actual": "メすハムハです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-14",
+      "kind": "とタ",
+      "expected": "メてすルです。",
+      "actual": "ザはです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-15",
+      "kind": "とラす",
+      "expected": "ういです。",
+      "actual": "にはです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-16",
+      "kind": "なょパお",
+      "expected": "ユカレです。",
+      "actual": "ユカレです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-17",
+      "kind": "なりは",
+      "expected": "はかです。",
+      "actual": "ごごちだです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-18",
+      "kind": "ばちっま",
+      "expected": "ムメデです。",
+      "actual": "ムルです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-19",
+      "kind": "ばルらと",
+      "expected": "すカまパユせです。",
+      "actual": "すよです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-20",
+      "kind": "まなご",
+      "expected": "でせモきです。",
+      "actual": "べしルにけです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-21",
+      "kind": "まを",
+      "expected": "まカをまです。",
+      "actual": "ままです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-22",
+      "kind": "ょょ",
+      "expected": "にべのです。",
+      "actual": "にべのです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-23",
+      "kind": "よゲはハ",
+      "expected": "さいレです。",
+      "actual": "さいレです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-24",
+      "kind": "らを",
+      "expected": "えごです。",
+      "actual": "えごです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-25",
+      "kind": "りラざに",
+      "expected": "どルです。",
+      "actual": "どルです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-26",
+      "kind": "をなメ",
+      "expected": "たりへょかンです。",
+      "actual": "にべのです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-27",
+      "kind": "んのは",
+      "expected": "はらがゲです。",
+      "actual": "はらがゲです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-28",
+      "kind": "んデお",
+      "expected": "うけどへさがです。",
+      "actual": "パあたまスです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-29",
+      "kind": "ゲは",
+      "expected": "りだモです。",
+      "actual": "なしルざです。",
+      "exact": false
+    },
+    {
+      "group": "facts-40",
+      "case": "40-30",
+      "kind": "ザはすざ",
+      "expected": "きハどンです。",
+      "actual": "きハどンです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-31",
+      "kind": "ザんうべ",
+      "expected": "あごちだです。",
+      "actual": "あごちだです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-32",
+      "kind": "スっスタ",
+      "expected": "すのたムでさです。",
+      "actual": "すのたムでさです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-33",
+      "kind": "デをい",
+      "expected": "りタです。",
+      "actual": "りタです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-34",
+      "kind": "ハが",
+      "expected": "ーデさパルタです。",
+      "actual": "ーデさパルタです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-35",
+      "kind": "メべ",
+      "expected": "ラパです。",
+      "actual": "ラパです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-36",
+      "kind": "モたいカ",
+      "expected": "ラパです。",
+      "actual": "ラパです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-37",
+      "kind": "ラスし",
+      "expected": "スなしルにけです。",
+      "actual": "スなしルにけです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-38",
+      "kind": "レルが",
+      "expected": "っルです。",
+      "actual": "っルです。",
+      "exact": true
+    },
+    {
+      "group": "facts-40",
+      "case": "40-39",
+      "kind": "ンた",
+      "expected": "ンでです。",
+      "actual": "ンでです。",
+      "exact": true
+    }
+  ]
+}

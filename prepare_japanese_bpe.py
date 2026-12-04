@@ -25,7 +25,7 @@ def make_multiturn(turns: list[tuple[str, str]]) -> dict:
     return {"prompt": prompt, "response": f"{last_a}{EOS}", "text": f"{prompt}{last_a}{EOS}"}
 
 
-def build_dataset(seed: int = 1337, vocab_size: int = 640):
+def build_dataset(seed: int = 1337, vocab_size: int = 896):
     rng = random.Random(seed)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 

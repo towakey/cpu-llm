@@ -1,18 +1,18 @@
 {
   "arch": "cpu_delta_lm_japanese_bpe",
-  "params": 929412,
-  "vocab_size": 640,
+  "params": 962180,
+  "vocab_size": 896,
   "max_iters": 2800,
-  "elapsed_sec": 356.81,
-  "ms_per_iter": 127.43,
-  "final_loss": 0.0097,
+  "elapsed_sec": 408.11,
+  "ms_per_iter": 145.76,
+  "final_loss": 0.0824,
   "eval": {
     "core_exact": "8/8",
     "holdout_in_context_exact": "15/16",
     "cross_session_recall_exact": "8/8",
     "cross_session_after_noise_exact": "8/8",
     "cross_session_rewrite_exact": "8/8",
-    "cpu_decode_tok_per_sec": 233.9,
+    "cpu_decode_tok_per_sec": 253.3,
     "core_rows": [
       {
         "prompt": "こんにちは",
@@ -79,8 +79,8 @@
       },
       {
         "expected": "あなたの好きな色は茶色です。",
-        "actual": "あなたの好きな色は茶色です。",
-        "exact": true
+        "actual": "あなたの好きな色は茶色ですね。覚えました。",
+        "exact": false
       },
       {
         "expected": "あなたの好きな食べ物はパスタです。",
@@ -129,8 +129,8 @@
       },
       {
         "expected": "あなたの使用OSはFedoraです。",
-        "actual": "あなたの使用OSはFedoraですね。覚えました。",
-        "exact": false
+        "actual": "あなたの使用OSはFedoraです。",
+        "exact": true
       },
       {
         "expected": "あなたの好きなエディタはHelixです。",

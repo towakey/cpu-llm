@@ -6,6 +6,15 @@ import re
 
 DEFAULT_SPECIAL_TOKENS = ["<|pad|>", "<|unk|>", "<|eos|>", "<|user|>", "<|assistant|>", "<|system|>"]
 
+# Byte-fallback sentinel tokens: any Unicode character not covered by the vocab is
+# encoded as its UTF-8 bytes using these tokens, so input is never destroyed to <|unk|>.
+BYTE_TOKENS = [f"<0x{i:02x}>" for i in range(256)]
+BYTE_TOKEN_SET = set(BYTE_TOKENS)
+
+
+def _is_byte_token(tok: str) -> bool:
+    return len(tok) == 6 and tok.startswith("<0x") and tok.endswith(">")
+
 
 class SimpleBPETokenizer:
     """Dependency-free character-seeded BPE tokenizer designed for Japanese + English CPU LLMs."""
@@ -72,6 +81,7 @@ class SimpleBPETokenizer:
                     word_counts[tuple(chunk)] += 1
 
         vocab = list(self.special_tokens)
+        vocab.extend(BYTE_TOKENS)
         for ch in sorted(chars):
             if ch not in self._special_set:
                 vocab.append(ch)
@@ -134,7 +144,17 @@ class SimpleBPETokenizer:
                 break
             merged = symbols[best_idx] + symbols[best_idx + 1]
             symbols = symbols[:best_idx] + [merged] + symbols[best_idx + 2 :]
-        return [self.stoi.get(sym, self.unk_id) for sym in symbols]
+        ids: list[int] = []
+        byte_ids = {b: self.stoi[t] for b, t in enumerate(BYTE_TOKENS) if t in self.stoi}
+        for sym in symbols:
+            idx = self.stoi.get(sym)
+            if idx is not None:
+                ids.append(idx)
+            elif len(sym) == 1 and byte_ids:
+                ids.extend(byte_ids[b] for b in sym.encode("utf-8") if b in byte_ids)
+            else:
+                ids.append(self.unk_id)
+        return ids
 
     def encode(self, text: str) -> list[int]:
         if not text:
@@ -153,11 +173,20 @@ class SimpleBPETokenizer:
 
     def decode(self, ids: list[int], skip_special: bool = False) -> str:
         out = []
+        pending = bytearray()
         for idx in ids:
             tok = self.itos.get(int(idx), "")
+            if _is_byte_token(tok):
+                pending.append(int(tok[3:5], 16))
+                continue
+            if pending:
+                out.append(bytes(pending).decode("utf-8", errors="replace"))
+                pending.clear()
             if skip_special and tok in self._special_set:
                 continue
             out.append(tok)
+        if pending:
+            out.append(bytes(pending).decode("utf-8", errors="replace"))
         return "".join(out)
 
     def to_dict(self) -> dict:

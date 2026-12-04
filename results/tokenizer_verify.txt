@@ -1,0 +1,5 @@
+OK  nids=5 unk=False '私の好きな色は橙です。'
+OK  nids=17 unk=False '櫻井さんの趣味は薔薇です'
+OK  nids=27 unk=False " user's name is 𠮷野家 "
+OK  nids=12 unk=False 'ユーザー: 私の好きな色は藍です。\n応答: '
+OK  nids=25 unk=False '混じりけのない文字列123ABC!'

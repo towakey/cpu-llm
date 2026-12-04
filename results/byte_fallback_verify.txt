@@ -1,0 +1,6 @@
+OK  copy 櫻井: actual='あなたの好きな色は櫻井です。'
+OK  copy 薔薇: actual='あなたの好きな色は薔薇です。'
+OK  copy 𠮷野: actual='あなたの好きな色は𠮷野です。'
+OK  copy 醤油: actual='あなたの好きな色は醤油です。'
+OK  copy 齋藤: actual='あなたの好きな色は齋藤です。'
+OK  memory 櫻: actual='あなたの好きな色は櫻です。'

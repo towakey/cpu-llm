@@ -687,3 +687,9 @@ varietylongのack混線(4/8)は、crowd-βではなくvariety学習でcanonical 
 
 server smokeでも寿司recall・freeform query・ラーメンrewrite・未知kind・挨拶無汚染を全て確認し、server checkpointをvarnegへ切替えた。現時点の最終bestモデル。
 
+### 200件スケールではnegative強化のコストが残る
+
+varnegのcanonical 200件は156/200で、splitkey@β2の193/200を下回った。β sweep(crowd off)では4.0で83、8.0で134、16.0で148——固定βではcrowd-adaptiveの156を超えられず、β校正の問題ではなくnegative強化finetune自体が大規模retrievalの鋭さを削っている。ack応答品質と超大規模memoryのtradeoffは残った。ただし実用のHermesAgent会話で100件を超えるfact保持が必要になるのはかなり先なので、server はvarnegのままとする。
+
+なお副次発見として、crowd-adaptive(156)は固定βのどれ(83/134/148)よりも良く、混雑適応が独立に有効であることが確認できた。
+

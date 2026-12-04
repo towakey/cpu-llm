@@ -9,3 +9,7 @@ variety学習でwrite/query表現一般化は完全に解決したが、canonica
 - fact選択keyとcopy keyを明示分離するアーキテクチャは有効か
 - メトリック学習的なcontrastive lossをhidden keyに入れるべきか
 
+## Q16: 200件級でnegative耐性とretrieval鋭さを両立できるか
+
+varneg(negative強化)はack 8/8・passage一般化満点だがcanonical 200件で156/200に低下(splitkeyβ2は193/200)。固定β4-16のいずれでも改善しないためβ校正ではなく学習のtradeoff。100件級では93/100と実用十分だが、より大規模で両立する方法(fact選択keyの分離、contrastive key学習など)を募集中。
+

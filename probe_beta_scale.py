@@ -38,6 +38,7 @@ model = ac.TinyConvGqaNextMemory(
 model.load_state_dict(checkpoint["model_state"])
 model.eval()
 block = model.blocks[4]
+block.crowd_beta = False
 
 random.seed(77)
 chars = [ch for ch in ms.VALUE_CHARS if ch in stoi]

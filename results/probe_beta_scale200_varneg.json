@@ -1,0 +1,18 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_varneg_seed1337.pt",
+  "count": 200,
+  "scales": {
+    "4.0": {
+      "exact": 83,
+      "total": 200
+    },
+    "8.0": {
+      "exact": 134,
+      "total": 200
+    },
+    "16.0": {
+      "exact": 148,
+      "total": 200
+    }
+  }
+}

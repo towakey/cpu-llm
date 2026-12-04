@@ -650,3 +650,19 @@ Issue #3で特定した「write/queryの表面形式にretrievalが結合して�
 
 教訓: 一般化と容量は同じhidden key容量を奪い合う。両立にはkey次元の拡大か、invarianceとdiscriminationを分離する機構が必要かもしれない。
 
+### 表現多様化3000iterとβ tradeoffの frontier
+
+VARIETY_RATIO=0.5で3000iter学習したvarietylongは、canonical 100件が33→62/100まで回復し、passage QA表面形式一般化は12組合せ中11が満点を維持した。さらにβを上げるとcanonicalは2.0で62、4.0で88、**8.0で99/100**まで回復する。
+
+しかしβ8では副作用が出る: scaling 47/49(-2)、episodic 46/47(-1)、ack応答4/8(-4)。hidden keyを強くしすぎるとsparse key依存のexact copy系が壊れる。splitkey@β2はscaling 49/49とcanonical 99/100を両立できたのに対し、varietylongのhidden keyは表面不変性と引き換えに識別精度が落ち、βを上げてもcopy系との両立ができない。
+
+** frontier の整理**:
+
+| モデル | canonical100 | 表面一般化 | scaling | 備考 |
+|---|---|---|---|---|
+| splitkey@β2 | 99/100 | ほぼなし | 49/49 | server現行 |
+| varietylong@β2 | 62/100 | ほぼ完全 | 48/49 | バランス型 |
+| varietylong@β8 | 99/100 | ほぼ完全 | 47/49 | copy系とackが劣化 |
+
+表面不変性と個別識別性が同じhidden key空間を奪い合っている。現在hidden key次元96+variety学習で両立できるか検証中。両立しない場合は、fact選択用keyとcopy用keyを明示的に分離するarchitecture changeが次の候補。
+

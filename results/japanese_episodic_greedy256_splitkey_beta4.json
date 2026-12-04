@@ -1,0 +1,290 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_splitkey_seed1337.pt",
+  "exact": 46,
+  "total": 47,
+  "accuracy": 0.9787234042553191,
+  "rows": [
+    {
+      "case": "single-food-寿司",
+      "expected": "寿司です。",
+      "actual": "寿司です。",
+      "exact": true
+    },
+    {
+      "case": "single-food-ラーメン",
+      "expected": "ラーメンです。",
+      "actual": "ラーメンです。",
+      "exact": true
+    },
+    {
+      "case": "single-food-カレー",
+      "expected": "カレーです。",
+      "actual": "カレーです。",
+      "exact": true
+    },
+    {
+      "case": "single-food-りんご",
+      "expected": "りんごです。",
+      "actual": "りんごです。",
+      "exact": true
+    },
+    {
+      "case": "single-food-味噌汁",
+      "expected": "味噌汁です。",
+      "actual": "味噌汁です。",
+      "exact": true
+    },
+    {
+      "case": "single-food-うどん",
+      "expected": "うどんです。",
+      "actual": "うどんです。",
+      "exact": true
+    },
+    {
+      "case": "single-food-パン",
+      "expected": "パンです。",
+      "actual": "パンです。",
+      "exact": true
+    },
+    {
+      "case": "single-color-青",
+      "expected": "青です。",
+      "actual": "青です。",
+      "exact": true
+    },
+    {
+      "case": "single-color-赤",
+      "expected": "赤です。",
+      "actual": "赤です。",
+      "exact": true
+    },
+    {
+      "case": "single-color-白",
+      "expected": "白です。",
+      "actual": "白です。",
+      "exact": true
+    },
+    {
+      "case": "single-color-黒",
+      "expected": "黒です。",
+      "actual": "黒です。",
+      "exact": true
+    },
+    {
+      "case": "single-color-緑",
+      "expected": "緑です。",
+      "actual": "緑です。",
+      "exact": true
+    },
+    {
+      "case": "single-color-黄色",
+      "expected": "黄色です。",
+      "actual": "黄色です。",
+      "exact": true
+    },
+    {
+      "case": "novel-食べ物-すし",
+      "expected": "すしです。",
+      "actual": "すしです。",
+      "exact": true
+    },
+    {
+      "case": "novel-食べ物-カメ",
+      "expected": "カメです。",
+      "actual": "カカです。",
+      "exact": false
+    },
+    {
+      "case": "novel-色-あお",
+      "expected": "あおです。",
+      "actual": "あおです。",
+      "exact": true
+    },
+    {
+      "case": "novel-色-あか",
+      "expected": "あかです。",
+      "actual": "あかです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-0",
+      "expected": "ゲどです。",
+      "actual": "ゲどです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-1",
+      "expected": "けさです。",
+      "actual": "けさです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-2",
+      "expected": "あでょです。",
+      "actual": "あでょです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-3",
+      "expected": "カかです。",
+      "actual": "カかです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-4",
+      "expected": "りゲです。",
+      "actual": "りゲです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-5",
+      "expected": "うムなです。",
+      "actual": "うムなです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-6",
+      "expected": "パです。",
+      "actual": "パです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-7",
+      "expected": "ムはです。",
+      "actual": "ムはです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-8",
+      "expected": "ごです。",
+      "actual": "ごです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-9",
+      "expected": "えです。",
+      "actual": "えです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-10",
+      "expected": "けです。",
+      "actual": "けです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-11",
+      "expected": "んおユです。",
+      "actual": "んおユです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-12",
+      "expected": "なラメです。",
+      "actual": "なラメです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-13",
+      "expected": "ちです。",
+      "actual": "ちです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-14",
+      "expected": "デです。",
+      "actual": "デです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-15",
+      "expected": "ムです。",
+      "actual": "ムです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-16",
+      "expected": "かユです。",
+      "actual": "かユです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-17",
+      "expected": "しにです。",
+      "actual": "しにです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-18",
+      "expected": "でルです。",
+      "actual": "でルです。",
+      "exact": true
+    },
+    {
+      "case": "random-novel-19",
+      "expected": "ざです。",
+      "actual": "ざです。",
+      "exact": true
+    },
+    {
+      "case": "two-food-寿司",
+      "expected": "寿司です。",
+      "actual": "寿司です。",
+      "exact": true
+    },
+    {
+      "case": "two-color-青",
+      "expected": "青です。",
+      "actual": "青です。",
+      "exact": true
+    },
+    {
+      "case": "two-food-ラーメン",
+      "expected": "ラーメンです。",
+      "actual": "ラーメンです。",
+      "exact": true
+    },
+    {
+      "case": "two-color-赤",
+      "expected": "赤です。",
+      "actual": "赤です。",
+      "exact": true
+    },
+    {
+      "case": "two-food-味噌汁",
+      "expected": "味噌汁です。",
+      "actual": "味噌汁です。",
+      "exact": true
+    },
+    {
+      "case": "two-color-黄色",
+      "expected": "黄色です。",
+      "actual": "黄色です。",
+      "exact": true
+    },
+    {
+      "case": "rewrite-寿司-カレー",
+      "expected": "カレーです。",
+      "actual": "カレーです。",
+      "exact": true
+    },
+    {
+      "case": "rewrite-ラーメン-うどん",
+      "expected": "うどんです。",
+      "actual": "うどんです。",
+      "exact": true
+    },
+    {
+      "case": "noise-寿司",
+      "expected": "寿司です。",
+      "actual": "寿司です。",
+      "exact": true
+    },
+    {
+      "case": "noise-ラーメン",
+      "expected": "ラーメンです。",
+      "actual": "ラーメンです。",
+      "exact": true
+    }
+  ]
+}

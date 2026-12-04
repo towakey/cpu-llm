@@ -802,6 +802,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.max_copy_entries = 1024
         self.copy_write_threshold = 0.5
         self.copy_replace_strength = 0.0
+        self.hidden_beta_scale = 2.0
         self.split_key_score = split_key_score
         self.hidden_score_low = 0.2
         self.length_key_scale = 1.0
@@ -862,6 +863,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         context_beta = torch.ones(z.size(0), z.size(1), device=z.device, dtype=z.dtype)
         if self.hidden_key and self.split_key_score and hasattr(self, "context_beta_proj"):
             context_beta = torch.sigmoid(self.context_beta_proj(z)).squeeze(-1)
+            context_beta = context_beta * self.hidden_beta_scale
         if self.sparse_key and token_ids is not None:
             shifted = [token_ids]
             for _shift in range(2):

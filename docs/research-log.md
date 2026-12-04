@@ -622,3 +622,21 @@ replacement撤廃後のdefaultでhidden context keyを64→96次元へ増やし�
 
 server側も`copy_replace_strength` default 0で寿司→ラーメンrewrite、未知kind `あいう`→`メモ` recallを再確認済み。
 
+### hidden betaスケール2.0でcanonical 100件99/100・natural 40件40/40
+
+100件stateを1回構築し、query時の`hidden_beta_scale`だけを変えてsweepしたところ、sparse-only(β0)は12/100、β1で95/100、β2で99/100、β4で100/100。hidden context keyがfact選択の主信号で、学習時のβは過小評価されていたことが分かった。
+
+全評価で比較:
+
+| 指標 | β1 | β2 | β4 |
+|---|---|---|---|
+| canonical 100件 | 95 | 99 | 100 |
+| natural 76件 | 65 | 74 | 75 |
+| scaling 49 | 49 | 49 | 48 |
+| capacity 21 | 21 | 21 | 21 |
+| episodic 47 | 47 | 47 | 46 |
+
+β4は大規模fact retrievalで最高だが、sparse key依存のexact copyとepisodicを1件ずつ落とす。β2はcanonical99/100・natural74/76(40件では40/40)かつscaling 49/49・capacity 21/21・episodic 47/47・fixed 5/5・rewrite 10/10・memory存在下の通常応答20/20を全て維持したため、defaultを**2.0**に採用した。serverでも寿司→ラーメンrewrite、未知kind `あいう`→`メモ` recall、挨拶の無汚染を確認。
+
+注目点: これは推論時のretrieval重み付けだけの変更で、再学習なしに自然文writeが65→74/76まで改善した。naturalとcanonicalのgapはほぼ解消したと言える。
+

@@ -71,7 +71,7 @@ def main():
     random.seed(77)
     chars = [ch for ch in ms.VALUE_CHARS if ch in stoi]
     rows = []
-    for count in [1, 5, 10, 20, 40]:
+    for count in [int(x) for x in os.environ.get("COUNTS", "1,5,10,20,40").split(",")]:
         kinds = set()
         while len(kinds) < count:
             kinds.add("".join(random.choice(chars) for _ in range(random.choice([2, 3, 4]))))

@@ -600,3 +600,7 @@ cache entriesを減らすため、canonical writeの応答suffix `です。◆`�
 
 server checkpointを`rs02train`へ更新し、寿司→ラーメンrewriteと未知kind `あいう`→`メモ`のrecallをOpenAI互換APIで確認した。評価時のcache compactionとも整合している。残る40件級2件と自然文40件14件の失敗は、first-token contextとcontinuation keyの混線をさらに分ける必要がある。
 
+### 100件スケール診断
+
+`rs02train` + compaction + replacement0.2でcanonical random-kindを100件まで拡張すると59/100だった。同じrunでは20件18/20、40件39/40なので、40件まではほぼ保持できるが100件ではhidden context keyの識別容量・衝突が限界になる。entry上限1024には未到達のため、単なる cache size ではなくkey設計が bottleneck。
+

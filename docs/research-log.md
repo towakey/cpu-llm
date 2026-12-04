@@ -289,6 +289,37 @@ OpenAI互換APIでも日本語 `こんにちは` に対して `こんにちは�
 
 所感: 5/5は定型応答レベルだが、初めて「日本語の応答らしいもの」に到達した。次は応答の一般化と、日本語でmemoryを使う評価が必要。
 
+### 日本語episodic memory meta-training
+
+「好きな食べ物はXです」→「好きな食べ物は？」という2ターンepisodeを追加し、通常のinstruction lossに加えて、write passでmemoryへ書き込み、query passではそのmemoryだけを使って回答するmeta-trainingを試した。これはAttentionが同じ系列内を直接参照できない形にしたので、fast-weight memoryを使うことが勾配上も必須になる。
+
+結果:
+
+| 条件 | 結果 |
+|---|---|
+| meta-training前 | 固定episode 15/23 |
+| meta-training後 | 固定episode+multi/noise/rewrite 23/23、固定5応答も5/5 |
+| 学習済み語ではない固定novel value | 追加学習前0/4、追加学習後4/4 |
+| ランダムnovel value 20件 | 14/20 exact |
+| 全47ケース | 40/47 exact |
+
+重要な実装差分はpadding部分のmemory更新を止めたことだった。batch内で可変長episodeをpaddingすると、EOS後のnewlineがmemoryへ書き込まれ、特に未学習valueのコピーを壊していた。`update_mask`をmemory blockまで通し、padding間のassociationではtheta/eta/alphaを0にした。
+
+OpenAI互換APIでも次を確認した。
+
+1. `こんにちは` → 定型挨拶
+2. `好きな食べ物は寿司です。` → `はい。`
+3. `おはよう` → 定型挨拶
+4. `好きな食べ物は？` → `寿司です。`
+5. `好きな食べ物はすしです。` → やや不正確なackだがmemoryへは書き込まれる
+6. `好きな食べ物は？` → `すしです。`
+
+つまり、API呼び出しをまたいだpersistent memory、noise後の保持、新しいvalueへのrewriteを小さい範囲で確認できた。
+
+一方、ランダムnovel valueは70%程度で、失敗は主に2-3文字valueの後半コピーである。fast-weight memoryは最初の1文字は取り出せても、生成中の1文字目と書き込み時の1文字目でhidden keyがずれ、2文字目以降の連鎖copyが不安定になる。次の建築的課題は、文脈依存keyだけでなくtoken identityに強く依存するkey、または明示的なn-gram/episodic slot memoryである。
+
+所感: これはかなり大きな前進だった。特に「write passとquery passを分けるmeta-training」は、memoryを使わせる上で本質的だった。一方でpaddingの副作用は思ったより大きく、memory系実験では損失maskだけでなく状態更新maskも必要だと分かった。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

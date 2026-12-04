@@ -1,0 +1,10 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 469253,
+  "final_loss": 0.2616754174232483,
+  "elapsed_sec": 39.03850436210632,
+  "max_iters": 500,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.8,
+  "init_checkpoint": "checkpoints/japanese_meta_novel_seed1337.pt"
+}

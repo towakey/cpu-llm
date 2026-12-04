@@ -549,7 +549,7 @@ class TitansNextTokenMemoryBlock(nn.Module):
         self.theta_surprise = nn.Parameter(torch.tensor(1.0))
         self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None):
         residual = x
         z = self.ln(x)
         q = F.normalize(self.q_proj(z), dim=-1)
@@ -575,6 +575,11 @@ class TitansNextTokenMemoryBlock(nn.Module):
                 theta_t = theta[:, t].unsqueeze(-1)
                 eta_t = eta[:, t].unsqueeze(-1)
                 alpha_t = alpha[:, t].unsqueeze(-1)
+                if update_mask is not None:
+                    active = (update_mask[:, t] & update_mask[:, t - 1]).view(batch, 1, 1).to(x.dtype)
+                    theta_t = theta_t * active
+                    eta_t = eta_t * active
+                    alpha_t = alpha_t * active
                 if self.adaptive:
                     scale = math.sqrt(self.memory_dim)
                     surprise = error.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale
@@ -605,7 +610,7 @@ class TinyConvGqaNextMemory(nn.Module):
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 
-    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False):
+    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None):
         x = self.tok_emb(idx)
         memory = momentum = None
         if memory_state is not None:
@@ -619,6 +624,7 @@ class TinyConvGqaNextMemory(nn.Module):
                     momentum=momentum,
                     update=update_memory,
                     return_state=True,
+                    update_mask=update_mask,
                 )
                 new_state = (memory, momentum)
             else:

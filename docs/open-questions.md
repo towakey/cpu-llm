@@ -34,7 +34,7 @@ forgetting係数を大きくすると新しい経験へ書き換えやすいが�
 
 ### 現象
 
-`Qz Rx Sc`を1回だけ見せた場合、平均確率は30-37%程度で3つ中1つしかtop-1にならない。2回見せると90%前後まで上がる。
+`Qz Rx Sc`を1回だけ見せた場合、平均確率は30-37%程度で3つ中1つしかtop-1にならない。2回見せると90%前後まで上がる。一方、日本語の制約付きfactではmeta-training後にone-shot persistent recallが成立した。ただしランダムnovel valueは14/20で、2-3文字valueの連鎖copyが残課題。
 
 ### 聞きたいこと
 
@@ -111,6 +111,7 @@ fast memory単独学習ではShakespeare val loss 1.706だったが、associativ
 ### 聞きたいこと
 
 - series-local scratch memoryとpersistent memoryを別行列にすべきか
+- token identityに強いkeyやn-gram memoryを追加すべきか
 - persistent memoryへのcommitを応答全体・重要部分・エラー時だけに限定すべきか
 - 生成中のmemory更新をchunk化・近似化しても能力が保てるか
 

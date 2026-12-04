@@ -47,12 +47,16 @@ for person in people:
         qa("趣味は何ですか", f"{hobby}です。")
         qa(f"{hobby}が好きですか", f"はい。{hobby}が好きです。")
 
-for color in colors:
-    qa(f"覚えてください。私の好きな色は{color}です", f"私の好きな色は{color}ですね。覚えました。")
-    qa("私の好きな色は何ですか", f"あなたの好きな色は{color}です。")
-for food in foods:
-    qa(f"覚えてください。私の好きな食べ物は{food}です", f"私の好きな食べ物は{food}ですね。覚えました。")
-    qa("私の好きな食べ物は何ですか", f"あなたの好きな食べ物は{food}です。")
+def memory_episode(kind, value):
+    text = f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。{EOS}\nユーザー: 好きな{kind}は？\n応答: {value}です。{EOS}"
+    texts.append(text)
+    examples.append(text)
+
+for _ in range(20):
+    for color in colors:
+        memory_episode("色", color)
+    for food in foods:
+        memory_episode("食べ物", food)
 
 fixed = [
     ("こんにちは", "こんにちは。何を手伝いますか。"),

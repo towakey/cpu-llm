@@ -1,0 +1,10 @@
+{
+  "arch": "japanese_instruction_adaptive",
+  "params": 469253,
+  "final_loss": 0.054272133857011795,
+  "elapsed_sec": 38.41715955734253,
+  "max_iters": 500,
+  "assoc_ratio": 0.0,
+  "episodic_ratio": 0.7,
+  "init_checkpoint": "checkpoints/japanese_episodic_seed1337.pt"
+}

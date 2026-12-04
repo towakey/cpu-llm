@@ -11,7 +11,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_instruction_adaptive_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_meta_novel_mask_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -78,7 +78,10 @@ def generate(prompt, max_tokens=120, temperature=0.8):
                 break
             generated.append(next_id)
             context.append(next_id)
-        state = update_memory(prompt_ids + generated, state)
+        write_ids = prompt_ids + generated
+        if meta.get("eos") and meta["eos"] in stoi:
+            write_ids = write_ids + [stoi[meta["eos"]]]
+        state = update_memory(write_ids, state)
         memory_state = (state[0].clone(), state[1].clone())
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return decode(generated).strip(), len(prompt_ids), len(generated)

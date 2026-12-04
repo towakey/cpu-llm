@@ -16,8 +16,10 @@ DATA_DIR = ROOT / "data" / "japanese_char"
 SEED = int(os.environ.get("SEED", "1337"))
 MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
+EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
+INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 BATCH_SIZE = 8
-LR = 1e-3
+LR = float(os.environ.get("LR", "0.001"))
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/japanese_instruction_seed{SEED}.json")
 CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/japanese_instruction_seed{SEED}.pt")
 
@@ -34,12 +36,19 @@ def batch_examples(examples, stoi):
     masks = torch.zeros((BATCH_SIZE, ac.BLOCK_SIZE), dtype=torch.bool)
     for row, text in enumerate(batch):
         ids = encode(text, stoi)
-        prefix_end = text.index("応答: ") + len("応答: ")
-        target_start = prefix_end - 1
         length = len(ids)
         xs[row, :length - 1] = torch.tensor(ids[:-1])
         ys[row, :length - 1] = torch.tensor(ids[1:])
-        masks[row, target_start:length - 1] = True
+        search = 0
+        while True:
+            marker = text.find("応答: ", search)
+            if marker < 0:
+                break
+            response_start = marker + len("応答: ")
+            eos = text.find("◆", response_start)
+            response_end = eos if eos >= 0 else length - 1
+            masks[row, response_start - 1:response_end] = True
+            search = response_end + 1
     return xs, ys, masks
 
 
@@ -51,6 +60,122 @@ def instruction_loss(model, examples, stoi):
     return (losses * mask).sum() / mask.sum()
 
 
+def split_episode(text):
+    first_end = text.find("◆") + 1
+    return text[:first_end], text[first_end:].lstrip("\n")
+
+
+def episodic_memory_loss(model, episodes, stoi):
+    batch = random.sample(episodes, BATCH_SIZE)
+    parts = [split_episode(text) for text in batch]
+    pad = stoi["\n"]
+    write_len = max(len(first) for first, _ in parts)
+    write_x = torch.full((BATCH_SIZE, write_len), pad, dtype=torch.long)
+    for row, (first, _) in enumerate(parts):
+        write_x[row, :len(first)] = torch.tensor(encode(first, stoi))
+    _, state = model(write_x, update_memory=True, return_memory_state=True)
+
+    xs = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
+    ys = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
+    masks = torch.zeros((BATCH_SIZE, ac.BLOCK_SIZE), dtype=torch.bool)
+    for row, (_, query) in enumerate(parts):
+        ids = encode(query, stoi)
+        length = len(ids)
+        xs[row, :length - 1] = torch.tensor(ids[:-1])
+        ys[row, :length - 1] = torch.tensor(ids[1:])
+        marker = query.index("応答: ") + len("応答: ")
+        eos = query.find("◆", marker)
+        masks[row, marker - 1:eos] = True
+    logits = model(xs, memory_state=state, update_memory=True)
+    losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
+    losses = losses.reshape(ys.shape)
+    return (losses * masks).sum() / masks.sum()
+
+
+def write_memory_batch(model, texts, stoi, state):
+    pad = stoi["\n"]
+    width = max(len(text) for text in texts)
+    x = torch.full((len(texts), width), pad, dtype=torch.long)
+    update_mask = torch.zeros((len(texts), width), dtype=torch.bool)
+    for row, text in enumerate(texts):
+        x[row, :len(text)] = torch.tensor(encode(text, stoi))
+        update_mask[row, :len(text)] = True
+    _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, update_mask=update_mask)
+    return state
+
+
+def query_response_loss(model, queries, stoi, state):
+    pad = stoi["\n"]
+    xs = torch.full((len(queries), ac.BLOCK_SIZE), pad, dtype=torch.long)
+    ys = torch.full((len(queries), ac.BLOCK_SIZE), pad, dtype=torch.long)
+    masks = torch.zeros((len(queries), ac.BLOCK_SIZE), dtype=torch.bool)
+    for row, query in enumerate(queries):
+        ids = encode(query, stoi)
+        xs[row, :len(ids) - 1] = torch.tensor(ids[:-1])
+        ys[row, :len(ids) - 1] = torch.tensor(ids[1:])
+        marker = query.index("応答: ") + len("応答: ")
+        eos = query.find("◆", marker)
+        masks[row, marker - 1:eos] = True
+    update_mask = torch.zeros_like(masks)
+    for row, query in enumerate(queries):
+        update_mask[row, :len(encode(query, stoi))] = True
+    logits = model(xs, memory_state=state, update_memory=True, update_mask=update_mask)
+    losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
+    losses = losses.reshape(ys.shape)
+    return (losses * masks).sum() / masks.sum()
+
+
+VALUE_CHARS = "あいうえおかがきけこごさざしすせただちってでとどなにのはばへべまょよらりをんカゲザスタデハパムメモユラルレンー"
+
+
+def make_memory_episode(kind, value):
+    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。◆\nユーザー: 好きな{kind}は？\n応答: {value}です。◆"
+
+
+def novel_episode(kind, stoi):
+    chars = [ch for ch in VALUE_CHARS if ch in stoi]
+    value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3])))
+    return make_memory_episode(kind, value)
+
+
+def meta_episodic_memory_loss(model, episodes, stoi):
+    foods = list(dict.fromkeys(text for text in episodes if "好きな食べ物" in text))
+    colors = list(dict.fromkeys(text for text in episodes if "好きな色" in text))
+    mode = random.choice(["single", "multi", "noise", "rewrite"])
+    writes = []
+    queries = []
+    def episode_for(kind):
+        if random.random() < 0.5:
+            return novel_episode(kind, stoi)
+        return random.choice(foods if kind == "食べ物" else colors)
+
+    for _ in range(BATCH_SIZE):
+        if mode == "multi":
+            food = episode_for("食べ物")
+            color = episode_for("色")
+            pair = [split_episode(food), split_episode(color)]
+            writes.append([pair[0][0], pair[1][0]])
+            queries.append(random.choice(pair)[1])
+        elif mode == "noise":
+            episode = split_episode(episode_for(random.choice(["食べ物", "色"])))
+            noise = "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。◆"
+            writes.append([episode[0], noise])
+            queries.append(episode[1])
+        elif mode == "rewrite":
+            kind = random.choice(["食べ物", "色"])
+            old, new = episode_for(kind), episode_for(kind)
+            writes.append([split_episode(old)[0], split_episode(new)[0]])
+            queries.append(split_episode(new)[1])
+        else:
+            episode = split_episode(episode_for(random.choice(["食べ物", "色"])))
+            writes.append([episode[0]])
+            queries.append(episode[1])
+    state = None
+    for turn in range(len(writes[0])):
+        state = write_memory_batch(model, [row[turn] for row in writes], stoi, state)
+    return query_response_loss(model, queries, stoi, state)
+
+
 def main():
     random.seed(SEED)
     torch.manual_seed(SEED)
@@ -58,12 +183,19 @@ def main():
     with open(DATA_DIR / "meta.pkl", "rb") as f:
         meta = pickle.load(f)
     model = ac.TinyConvGqaNextMemory(meta["vocab_size"], memory_dim=32, alpha_scale=0.001, theta_scale=0.2, adaptive=True)
+    if INIT_CHECKPOINT:
+        source = torch.load(ROOT / INIT_CHECKPOINT, map_location="cpu", weights_only=False)
+        model.load_state_dict(source["model_state"])
+    episodes = [text for text in examples if text.count("応答: ") == 2]
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):
-        if torch.rand(()) < ASSOC_RATIO:
+        choice = torch.rand(())
+        if choice < ASSOC_RATIO:
             x, y, positions = at.assoc_batch(meta["vocab_size"])
             loss = at.assoc_loss(model, x, y, positions)
+        elif choice < ASSOC_RATIO + EPISODIC_RATIO:
+            loss = meta_episodic_memory_loss(model, episodes, meta["stoi"])
         else:
             loss = instruction_loss(model, examples, meta["stoi"])
         opt.zero_grad(set_to_none=True)
@@ -89,6 +221,8 @@ def main():
         "elapsed_sec": time.time() - start,
         "max_iters": MAX_ITERS,
         "assoc_ratio": ASSOC_RATIO,
+        "episodic_ratio": EPISODIC_RATIO,
+        "init_checkpoint": INIT_CHECKPOINT,
     }
     RESULT_PATH.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2), flush=True)

@@ -82,10 +82,12 @@ def main():
         sparse_order=checkpoint.get("sparse_order", 2),
         hybrid_key=checkpoint.get("hybrid_key", False),
         repeat_key=checkpoint.get("repeat_key", False),
-        copy_dim=checkpoint.get("copy_dim"), context_key=checkpoint.get("context_key", False), length_key=checkpoint.get("length_key", False), token_lengths=[len(itos[i]) for i in range(meta["vocab_size"])], copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False), hidden_key=checkpoint.get("hidden_key", False), memory_kind=checkpoint.get("memory_kind", "fast"),
+        copy_dim=checkpoint.get("copy_dim"), context_key=checkpoint.get("context_key", False), length_key=checkpoint.get("length_key", False), token_lengths=[len(itos[i]) for i in range(meta["vocab_size"])], copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False), hidden_key=checkpoint.get("hidden_key", False), hidden_key_dim=checkpoint.get("hidden_key_dim"), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
     if os.environ.get("REPLACE_STRENGTH") and hasattr(model.blocks[4], "copy_replace_strength"):
         model.blocks[4].copy_replace_strength = float(os.environ["REPLACE_STRENGTH"])
+    if os.environ.get("HIDDEN_KEY_SCALE") and hasattr(model.blocks[4], "hidden_key_scale"):
+        model.blocks[4].hidden_key_scale = float(os.environ["HIDDEN_KEY_SCALE"])
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
     chars = [ch for ch in VALUE_CHARS if ch in stoi]

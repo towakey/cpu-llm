@@ -771,7 +771,7 @@ class EpisodicCacheMemoryBlock(nn.Module):
 class DualNextTokenMemoryBlock(nn.Module):
     """Separate fast-weight memories for contextual semantic recall and token-chain copying."""
 
-    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True, sparse_key=False, vocab_size=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False, hidden_key=False):
+    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True, sparse_key=False, vocab_size=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False, hidden_key=False, hidden_key_dim=None):
         super().__init__()
         self.copy_dim = memory_dim // 2 if copy_dim is None else copy_dim
         self.semantic_dim = memory_dim - self.copy_dim
@@ -797,6 +797,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_cache = copy_cache
         self.cache_gate = cache_gate
         self.hidden_key = hidden_key
+        self.hidden_key_dim = self.copy_dim if hidden_key_dim is None else hidden_key_dim
         self.hidden_key_scale = 0.5
         self.max_copy_entries = 1024
         self.copy_write_threshold = 0.5
@@ -820,9 +821,9 @@ class DualNextTokenMemoryBlock(nn.Module):
         if sparse_key and length_key:
             self.copy_key_dim += 4
         if sparse_key and hidden_key:
-            self.cz_key_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
+            self.cz_key_proj = nn.Linear(N_EMBD, self.hidden_key_dim, bias=False)
             nn.init.zeros_(self.cz_key_proj.weight)
-            self.copy_key_dim += self.copy_dim
+            self.copy_key_dim += self.hidden_key_dim
         if copy_cache:
             self.copy_null_key = nn.Parameter(torch.randn(self.copy_key_dim) * 0.02)
             self.copy_cache_logit_scale = nn.Parameter(torch.log(torch.tensor(12.0)))
@@ -1070,13 +1071,13 @@ class DualNextTokenMemoryBlock(nn.Module):
 
 
 class TinyConvGqaNextMemory(nn.Module):
-    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, random_key_dim=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False, hidden_key=False, memory_kind="fast"):
+    def __init__(self, vocab_size, memory_dim=32, alpha_scale=0.001, theta_scale=0.1, adaptive=False, token_key=False, memory_after_attention=False, ngram_key=False, trigram_key=False, token_value=False, sparse_key=False, random_key_dim=0, multiscale_key=False, sparse_order=2, hybrid_key=False, repeat_key=False, copy_dim=None, context_key=False, length_key=False, token_lengths=None, copy_cache=False, cache_gate=False, hidden_key=False, hidden_key_dim=None, memory_kind="fast"):
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, N_EMBD)
         if memory_kind == "cache":
             memory_block = EpisodicCacheMemoryBlock(memory_dim=memory_dim, token_key=token_key, ngram_key=ngram_key)
         elif memory_kind == "dual":
-            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size, multiscale_key=multiscale_key, sparse_order=sparse_order, hybrid_key=hybrid_key, repeat_key=repeat_key, copy_dim=copy_dim, context_key=context_key, length_key=length_key, token_lengths=token_lengths, copy_cache=copy_cache, cache_gate=cache_gate, hidden_key=hidden_key)
+            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size, multiscale_key=multiscale_key, sparse_order=sparse_order, hybrid_key=hybrid_key, repeat_key=repeat_key, copy_dim=copy_dim, context_key=context_key, length_key=length_key, token_lengths=token_lengths, copy_cache=copy_cache, cache_gate=cache_gate, hidden_key=hidden_key, hidden_key_dim=hidden_key_dim)
         else:
             memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key, trigram_key=trigram_key, token_value=token_value, sparse_key=sparse_key, vocab_size=vocab_size, random_key_dim=random_key_dim)
         attention_block = LiteGQABlock(kv_heads=1)

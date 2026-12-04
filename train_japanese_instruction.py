@@ -275,6 +275,8 @@ def main():
             copy_rows(block.cq_prev_proj, "q_prev_proj.weight")
             copy_rows(block.ck_prev_proj, "k_prev_proj.weight")
             copy_rows(block.cv_proj, "v_proj.weight")
+            if hasattr(block, "cv_tok_proj"):
+                block.cv_tok_proj.weight.data.copy_(block.cv_proj.weight)
             for name in ("theta_proj", "eta_proj", "alpha_proj"):
                 weight = src.get("blocks.4." + name + ".weight")
                 bias = src.get("blocks.4." + name + ".bias")

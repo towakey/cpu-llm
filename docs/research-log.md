@@ -421,6 +421,10 @@ token-value projectionも試したが、v_proj出力norm約19-26に対しtoken-v
 
 trigram memoryをzero-copy expansionで64→96次元へ拡張して継続学習した。scaling 48/49、episodic 47/47、memoryあり通常応答20/20、ack 8/8、memory recall 10/10、capacity 15/21とtrigram64と同じだった。単独len3 copyは19/20→20/20に改善したが、random 7件multiは16/21のままで、速度も約1.49ms/charと大きく変わらなかった。パラメータは約541k→573kに増えるため、現時点ではserver採用しない。容量不足というより、複数fact保持時のlinear memory干渉かcopy value表現が主ボトルネックと考えられる。
 
+### dual sparse copy memory
+
+semantic fast memoryとsparse bigram copy memoryを分け、copy valueをtoken embedding由来にしたdual sparse版を試した。単一channel sparse版よりは大幅に改善し、scaling 44/49、capacity 13/21だったが、trigram fast memoryの48/49・15/21には届かなかった。copyキーを直交化しても、semantic first-token retrievalとcopy channelの出力統合が別ボトルネックになっている。現時点ではtrigram fast memoryを最良のまま維持する。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

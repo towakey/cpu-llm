@@ -763,7 +763,7 @@ class EpisodicCacheMemoryBlock(nn.Module):
 class DualNextTokenMemoryBlock(nn.Module):
     """Separate fast-weight memories for contextual semantic recall and token-chain copying."""
 
-    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True):
+    def __init__(self, memory_dim=64, alpha_scale=0.001, theta_scale=0.2, adaptive=True, sparse_key=False, vocab_size=0):
         super().__init__()
         self.semantic_dim = memory_dim // 2
         self.copy_dim = memory_dim - self.semantic_dim
@@ -776,6 +776,12 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.cq_prev_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
         self.ck_prev_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
         self.cv_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
+        self.sparse_key = sparse_key
+        self.sparse_vocab = vocab_size + 1 if sparse_key else 0
+        self.copy_key_dim = 2 * self.sparse_vocab if sparse_key else self.copy_dim
+        if sparse_key:
+            self.cv_tok_proj = nn.Linear(N_EMBD, self.copy_dim, bias=False)
+            self.cv_tok_proj.weight.data.copy_(self.cv_proj.weight)
         self.theta_proj = nn.Linear(N_EMBD, 2)
         self.eta_proj = nn.Linear(N_EMBD, 2)
         self.alpha_proj = nn.Linear(N_EMBD, 2)
@@ -798,9 +804,18 @@ class DualNextTokenMemoryBlock(nn.Module):
         sv = self.sv_proj(z)
         prev_input = F.pad(token_input[:, :-1], (0, 0, 1, 0)) if token_input is not None else torch.zeros_like(z)
         source_input = token_input if token_input is not None else z
-        cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
-        ck = F.normalize(self.ck_proj(source_input) + self.ck_prev_proj(prev_input), dim=-1)
-        cv = self.cv_proj(z)
+        if self.sparse_key and token_ids is not None:
+            prev_ids = F.pad(token_ids[:, :-1], (1, 0), value=self.sparse_vocab - 1)
+            sparse = torch.cat([
+                F.one_hot(token_ids, num_classes=self.sparse_vocab).to(z.dtype),
+                F.one_hot(prev_ids, num_classes=self.sparse_vocab).to(z.dtype),
+            ], dim=-1) / math.sqrt(2.0)
+            cq = ck = F.normalize(sparse, dim=-1)
+            cv = self.cv_tok_proj(source_input)
+        else:
+            cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
+            ck = F.normalize(self.ck_proj(source_input) + self.ck_prev_proj(prev_input), dim=-1)
+            cv = self.cv_proj(z)
         theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
         eta = torch.sigmoid(self.eta_proj(z))
         alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
@@ -808,7 +823,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         if memory is None:
             memory = (
                 torch.zeros(batch, self.semantic_dim, self.semantic_dim, device=z.device, dtype=z.dtype),
-                torch.zeros(batch, self.copy_dim, self.copy_dim, device=z.device, dtype=z.dtype),
+                torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype),
             )
         if momentum is None:
             momentum = (torch.zeros_like(memory[0]), torch.zeros_like(memory[1]))
@@ -872,7 +887,7 @@ class TinyConvGqaNextMemory(nn.Module):
         if memory_kind == "cache":
             memory_block = EpisodicCacheMemoryBlock(memory_dim=memory_dim, token_key=token_key, ngram_key=ngram_key)
         elif memory_kind == "dual":
-            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive)
+            memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size)
         else:
             memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key, trigram_key=trigram_key, token_value=token_value, sparse_key=sparse_key, vocab_size=vocab_size)
         attention_block = LiteGQABlock(kv_heads=1)

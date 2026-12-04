@@ -425,6 +425,10 @@ trigram memoryをzero-copy expansionで64→96次元へ拡張して継続学習�
 
 semantic fast memoryとsparse bigram copy memoryを分け、copy valueをtoken embedding由来にしたdual sparse版を試した。単一channel sparse版よりは大幅に改善し、scaling 44/49、capacity 13/21だったが、trigram fast memoryの48/49・15/21には届かなかった。copyキーを直交化しても、semantic first-token retrievalとcopy channelの出力統合が別ボトルネックになっている。現時点ではtrigram fast memoryを最良のまま維持する。
 
+### multi比率を上げた継続学習
+
+episodic meta-training内でmulti modeの比率を25%→50%へ上げてtrigramモデルを継続学習した。公式評価はscaling 48/49、capacity 15/21、memoryあり通常応答20/20、ack 8/8、memory recall 10/10で変わらなかった。random 7件multiは16/21→17/21と小幅改善したが、残る失敗は3文字valueの中終端copyであり、学習比率だけではlinear memory干渉を解消できていない。
+
 ## 現時点の結論
 
 1. CPU向けの本体は短畳み込みが強い

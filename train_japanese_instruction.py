@@ -176,7 +176,7 @@ def novel_episode(kind, stoi):
 def meta_episodic_memory_loss(model, episodes, stoi):
     foods = list(dict.fromkeys(text for text in episodes if "好きな食べ物" in text))
     colors = list(dict.fromkeys(text for text in episodes if "好きな色" in text))
-    mode = random.choice(["single", "multi", "noise", "rewrite"])
+    mode = random.choices(["single", "multi", "noise", "rewrite"], weights=[0.2, 0.5, 0.15, 0.15])[0]
     writes = []
     queries = []
     multi_queries = []

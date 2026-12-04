@@ -56,7 +56,12 @@ class MemoryEngine:
             self.block_size = ac.BLOCK_SIZE
             self.is_delta = False
 
-        self.model.load_state_dict(checkpoint["model_state"], strict=False)
+        state = dict(checkpoint["model_state"])
+        if "attn.q_proj.weight" in state:
+            for key in list(state.keys()):
+                if key.startswith("attn."):
+                    state["attn.0." + key[len("attn."):]] = state.pop(key)
+        self.model.load_state_dict(state, strict=False)
         self.model.eval()
 
         if "tokenizer" in checkpoint:

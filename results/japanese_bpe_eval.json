@@ -2,17 +2,17 @@
   "arch": "cpu_delta_lm_japanese_bpe",
   "params": 888196,
   "vocab_size": 640,
-  "max_iters": 2000,
-  "elapsed_sec": 164.41,
-  "ms_per_iter": 82.21,
-  "final_loss": 2.1566,
+  "max_iters": 2800,
+  "elapsed_sec": 273.16,
+  "ms_per_iter": 97.56,
+  "final_loss": 0.3425,
   "eval": {
     "core_exact": "8/8",
-    "holdout_in_context_exact": "0/16",
+    "holdout_in_context_exact": "16/16",
     "cross_session_recall_exact": "8/8",
     "cross_session_after_noise_exact": "8/8",
     "cross_session_rewrite_exact": "8/8",
-    "cpu_decode_tok_per_sec": 254.9,
+    "cpu_decode_tok_per_sec": 247.4,
     "core_rows": [
       {
         "prompt": "こんにちは",
@@ -74,83 +74,83 @@
     "holdout_rows": [
       {
         "expected": "あなたの好きな色は橙です。",
-        "actual": "あなたの好きな色は赤です。",
-        "exact": false
+        "actual": "あなたの好きな色は橙です。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな色は茶色です。",
-        "actual": "あなたの好きな色は黒です。",
-        "exact": false
+        "actual": "あなたの好きな色は茶色です。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな食べ物はパスタです。",
-        "actual": "あなたの好きな食べ物はエディタはVSCodeです。",
-        "exact": false
+        "actual": "あなたの好きな食べ物はパスタです。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな食べ物は餃子です。",
-        "actual": "あなたの好きな食べ物はりんごです。",
-        "exact": false
+        "actual": "あなたの好きな食べ物は餃子です。",
+        "exact": true
       },
       {
         "expected": "あなたの住んでいる場所は横浜です。",
-        "actual": "あなたの住んでいる場所は名はAtlaゲームです。",
-        "exact": false
+        "actual": "あなたの住んでいる場所は横浜です。",
+        "exact": true
       },
       {
         "expected": "あなたの住んでいる場所は札幌です。",
-        "actual": "あなたの住んでいる場所はNeovimです。",
-        "exact": false
+        "actual": "あなたの住んでいる場所は札幌です。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな動物はペンギンです。",
-        "actual": "あなたの好きな動物は狐エディタは食べ物はそばです。",
-        "exact": false
+        "actual": "あなたの好きな動物はペンギンです。",
+        "exact": true
       },
       {
         "expected": "あなたの好きな動物はイルカです。",
-        "actual": "あなたの好きな動物は所は仙台ですねです。",
-        "exact": false
+        "actual": "あなたの好きな動物はイルカです。",
+        "exact": true
       },
       {
         "expected": "あなたの趣味は将棋です。",
-        "actual": "あなたの趣味はゲーム食べ物は寿司です。",
-        "exact": false
+        "actual": "あなたの趣味は将棋です。",
+        "exact": true
       },
       {
         "expected": "あなたの趣味は登山です。",
-        "actual": "あなたの趣味はエディタは、です。",
-        "exact": false
+        "actual": "あなたの趣味は登山です。",
+        "exact": true
       },
       {
         "expected": "あなたの使用OSはDebianです。",
-        "actual": "あなたの使用OSは住んでいる場です。",
-        "exact": false
+        "actual": "あなたの使用OSはDebianです。",
+        "exact": true
       },
       {
         "expected": "あなたの使用OSはFedoraです。",
-        "actual": "あなたの使用OSは幌水またいつimです。",
-        "exact": false
+        "actual": "あなたの使用OSはFedoraです。",
+        "exact": true
       },
       {
         "expected": "あなたの好きなエディタはHelixです。",
-        "actual": "あなたの好きなエディタはNeovimです。",
-        "exact": false
+        "actual": "あなたの好きなエディタはHelixです。",
+        "exact": true
       },
       {
         "expected": "あなたの好きなエディタはZedです。",
-        "actual": "あなたの好きなエディタはスできませんスできませんうどんです。",
-        "exact": false
+        "actual": "あなたの好きなエディタはZedです。",
+        "exact": true
       },
       {
         "expected": "あなたのプロジェクト名はOrionです。",
-        "actual": "あなたのプロジェクト名は食べ物はパンです。",
-        "exact": false
+        "actual": "あなたのプロジェクト名はOrionです。",
+        "exact": true
       },
       {
         "expected": "あなたのプロジェクト名はPulseです。",
-        "actual": "あなたのプロジェクト名はSIGMAごaですaです。",
-        "exact": false
+        "actual": "あなたのプロジェクト名はPulseです。",
+        "exact": true
       }
     ],
     "persistent_rows": [

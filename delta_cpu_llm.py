@@ -15,6 +15,9 @@ class CPUDeltaConfig:
     conv_kernel: int = 4
     n_attn_heads: int = 4
     n_kv_heads: int = 1
+    n_attn_layers: int = 1
+    attn_scale_mode: str = "dot"  # dot | cos | learned
+    attn_scale_init: float = 1.0
     n_mem_heads: int = 2
     n_persist_heads: int = 2
     mem_head_dim: int = 32
@@ -91,13 +94,23 @@ class StatefulGatedShortConvBlock(nn.Module):
 class StatefulLiteGQABlock(nn.Module):
     """Single-KV-head RoPE GQA retrieval block with KV cache and precomputed RoPE table."""
 
-    def __init__(self, dim: int, n_head: int = 4, kv_heads: int = 1, max_seq_len: int = 512):
+    def __init__(
+        self,
+        dim: int,
+        n_head: int = 4,
+        kv_heads: int = 1,
+        max_seq_len: int = 512,
+        attn_scale_mode: str = "dot",
+        attn_scale_init: float = 1.0,
+    ):
         super().__init__()
         self.dim = dim
         self.n_head = n_head
         self.kv_heads = kv_heads
         self.head_dim = dim // n_head
         self.max_seq_len = max_seq_len
+        self.attn_scale_mode = attn_scale_mode
+        self.logit_scale = nn.Parameter(torch.tensor(float(attn_scale_init))) if attn_scale_mode == "learned" else None
         self.ln = RMSNorm(dim)
         self.q_proj = nn.Linear(dim, dim, bias=False)
         self.k_proj = nn.Linear(dim, kv_heads * self.head_dim, bias=False)
@@ -151,15 +164,26 @@ class StatefulLiteGQABlock(nn.Module):
         next_cache = (k.detach(), v.detach()) if return_state else None
         k_exp = k.repeat_interleave(self.n_head // self.kv_heads, dim=1) if self.kv_heads != self.n_head else k
         v_exp = v.repeat_interleave(self.n_head // self.kv_heads, dim=1) if self.kv_heads != self.n_head else v
+
+        sdpa_kwargs = {}
+        if self.attn_scale_mode == "dot":
+            sdpa_kwargs["scale"] = 1.0 / math.sqrt(self.head_dim)
+        elif self.attn_scale_mode == "cos":
+            q = F.normalize(q, dim=-1)
+            k_exp = F.normalize(k_exp, dim=-1)
+            sdpa_kwargs["scale"] = float(self.head_dim) ** 0.5 / 2.0
+        elif self.attn_scale_mode == "learned":
+            sdpa_kwargs["scale"] = F.softplus(self.logit_scale).item()
+
         if kv_cache is None:
-            y = F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=True)
+            y = F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=True, **sdpa_kwargs)
         elif seq_len == 1:
-            y = F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=False)
+            y = F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=False, **sdpa_kwargs)
         else:
             past_len = k.size(2) - seq_len
             mask = torch.ones(seq_len, k.size(2), dtype=torch.bool, device=x.device)
             mask[:, past_len:] = torch.tril(torch.ones(seq_len, seq_len, dtype=torch.bool, device=x.device))
-            y = F.scaled_dot_product_attention(q, k_exp, v_exp, attn_mask=mask)
+            y = F.scaled_dot_product_attention(q, k_exp, v_exp, attn_mask=mask, **sdpa_kwargs)
         y = y.transpose(1, 2).reshape(bsz, seq_len, dim)
         out = x + self.proj(y)
         if return_state:
@@ -425,11 +449,16 @@ class CPUDeltaLM(nn.Module):
         self.conv_post = nn.ModuleList(
             [StatefulGatedShortConvBlock(config.n_embd, config.conv_kernel) for _ in range(config.n_conv_post)]
         )
-        self.attn = StatefulLiteGQABlock(
-            dim=config.n_embd,
-            n_head=config.n_attn_heads,
-            kv_heads=config.n_kv_heads,
-            max_seq_len=max(512, config.block_size * 4),
+        self.attn = nn.ModuleList(
+            StatefulLiteGQABlock(
+                dim=config.n_embd,
+                n_head=config.n_attn_heads,
+                kv_heads=config.n_kv_heads,
+                max_seq_len=max(512, config.block_size * 4),
+                attn_scale_mode=config.attn_scale_mode,
+                attn_scale_init=config.attn_scale_init,
+            )
+            for _ in range(config.n_attn_layers)
         )
         self.ln_f = RMSNorm(config.n_embd)
         self.head = nn.Linear(config.n_embd, config.vocab_size, bias=False)
@@ -443,7 +472,7 @@ class CPUDeltaLM(nn.Module):
             "conv_pre": [None] * len(self.conv_pre),
             "memory_state": memory_state,
             "conv_post": [None] * len(self.conv_post),
-            "kv_cache": None,
+            "kv_cache": [None] * len(self.attn),
             "pos_offset": 0,
         }
 
@@ -461,8 +490,11 @@ class CPUDeltaLM(nn.Module):
         cache: dict | None = None,
         return_cache: bool = False,
         write_mask: torch.Tensor | None = None,
+        emb_override: torch.Tensor | None = None,
     ):
         x = self.tok_emb(idx)
+        if emb_override is not None:
+            x = x + emb_override.to(dtype=x.dtype, device=x.device)
         seq_len = idx.size(1)
 
         if cache is None and not return_cache:
@@ -473,7 +505,8 @@ class CPUDeltaLM(nn.Module):
             )
             for block in self.conv_post:
                 x = block(x)
-            x = self.attn(x)
+            for block in self.attn:
+                x = block(x)
             logits = self.head(self.ln_f(x)) * self._logit_scale
             if return_memory_state:
                 return logits, new_mem
@@ -487,7 +520,7 @@ class CPUDeltaLM(nn.Module):
                 "conv_pre": list(cache["conv_pre"]),
                 "memory_state": mem_in,
                 "conv_post": list(cache["conv_post"]),
-                "kv_cache": cache["kv_cache"],
+                "kv_cache": list(cache["kv_cache"]),
                 "pos_offset": cache["pos_offset"],
             }
 
@@ -505,13 +538,14 @@ class CPUDeltaLM(nn.Module):
         for i, block in enumerate(self.conv_post):
             x, cache["conv_post"][i] = block(x, conv_state=cache["conv_post"][i], return_state=True)
 
-        x, cache["kv_cache"] = self.attn(
-            x,
-            kv_cache=cache["kv_cache"],
-            pos_offset=cache["pos_offset"],
-            return_state=True,
-            window_size=self.config.block_size,
-        )
+        for ai, block in enumerate(self.attn):
+            x, cache["kv_cache"][ai] = block(
+                x,
+                kv_cache=cache["kv_cache"][ai],
+                pos_offset=cache["pos_offset"],
+                return_state=True,
+                window_size=self.config.block_size,
+            )
         cache["pos_offset"] += seq_len
         logits = self.head(self.ln_f(x)) * self._logit_scale
 
@@ -592,3 +626,21 @@ class CPUDeltaLM(nn.Module):
 def quantize_for_cpu(model: nn.Module) -> nn.Module:
     """Apply dynamic INT8 quantization to Linear layers for lower CPU memory bandwidth."""
     return torch.ao.quantization.quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)
+
+
+def load_cpu_delta_lm_state(model: CPUDeltaLM, state_dict: dict):
+    """Load checkpoint state dicts including legacy single-attention-layer format."""
+    state = dict(state_dict)
+    if "attn.q_proj.weight" in state and len(model.attn) > 0:
+        prefixes = ["attn."]
+        target_prefix = "attn.0."
+        for k in list(state.keys()):
+            for p in prefixes:
+                if k.startswith(p):
+                    state[target_prefix + k[len(p):]] = state.pop(k)
+    return model.load_state_dict(state, strict=False)
+
+
+@classmethod
+def _cpu_delta_from_dict_hook(cls, data):
+    return data

@@ -16,7 +16,7 @@ CKPT_PATH = ROOT / "checkpoints" / "cpu_delta_japanese_bpe_seed1337.pt"
 RESULT_PATH = ROOT / "results" / "japanese_bpe_eval.json"
 
 SEED = int(os.environ.get("SEED", "1337"))
-MAX_ITERS = int(os.environ.get("MAX_ITERS", "2000"))
+MAX_ITERS = int(os.environ.get("MAX_ITERS", "2800"))
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "8"))
 LR = float(os.environ.get("LR", "2e-3"))
 THREADS = int(os.environ.get("CPU_THREADS", "4"))
@@ -94,23 +94,47 @@ ATTR_SLOTS = [
 ]
 
 
-def sample_open_vocab_copy_batch(tok: SimpleBPETokenizer, block_size: int, batch_size: int):
-    """Data-leak-free open-vocab copy regularization using random token spans from full vocab."""
+def sample_open_vocab_copy_batch(tok: SimpleBPETokenizer, block_size: int, batch_size: int, corpus_ids: list[int] | None = None):
+    """Data-leak-free open-vocab induction training using random token spans and random fillers."""
     pad = tok.pad_id
     eos = tok.eos_id
     special_end = len(tok.special_tokens)
     xs, ys, masks = [], [], []
     for _ in range(batch_size):
         attr, q_word = random.choice(ATTR_SLOTS)
-        span_len = random.randint(1, 5)
-        val_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
-        p_ids = (
-            tok.encode(f"ユーザー: 私の{attr}は")
+        mode = random.random()
+        if mode < 0.25:
+            # Synthetic repetitive spans (ABCB/ABAB/...): repetitions make single-token
+            # induction cues ambiguous, forcing the model to use wider context for copying.
+            a, b, c = random.sample(range(special_end, tok.vocab_size), 3)
+            val_ids = random.choice(
+                [[a, b, c, b], [a, b, a, b], [a, b, b], [a, b, c, c], [a, b, c, a], [a, b, c, b, c]]
+            )
+        elif mode < 0.5 and corpus_ids:
+            # Natural contiguous spans carry repetitions/structure of real text,
+            # which uniform random ids never exhibit.
+            span_len = random.randint(1, 6)
+            start = random.randint(0, len(corpus_ids) - span_len - 1)
+            val_ids = list(corpus_ids[start : start + span_len])
+        else:
+            span_len = random.randint(1, 6)
+            val_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
+        piece1 = tok.encode(f"ユーザー: 私の{attr}は")
+        piece2 = tok.encode("です。\n応答: " + attr + "は")
+        ids_head = (
+            piece1
             + val_ids
-            + tok.encode(f"です。\n応答: {attr}は")
+            + piece2
             + val_ids
-            + tok.encode(f"ですね。覚えました。\nユーザー: 私の{attr}は{q_word}\n応答: ")
+            + tok.encode("ですね。覚えました。\n")
         )
+        # Half the time insert a random filler turn (variable distance forces content-based
+        # retrieval); half the time use the direct teach->query format matching evaluation.
+        if random.random() < 0.5:
+            filler_len = random.randint(0, 15)
+            filler_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(filler_len)]
+            ids_head = ids_head + tok.encode("ユーザー: ") + filler_ids + tok.encode("\n応答: はい。\n")
+        p_ids = ids_head + tok.encode(f"ユーザー: 私の{attr}は{q_word}\n応答: ")
         r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
         ids = (p_ids + r_ids)[: block_size + 1]
         x = [pad] * block_size
@@ -123,9 +147,17 @@ def sample_open_vocab_copy_batch(tok: SimpleBPETokenizer, block_size: int, batch
         resp_start = max(0, len(p_ids) - 1)
         for i in range(resp_start, n):
             m[i] = True
+        # Also supervise the echo-turn copy positions: the model must reproduce the value
+        # once in the echo and once in the final answer, doubling copy supervision per example.
+        echo_val_start = len(piece1) + len(val_ids) + len(piece2)
+        for k in range(len(val_ids)):
+            pos = echo_val_start + k - 1
+            if 0 <= pos < n:
+                m[pos] = True
         xs.append(x)
         ys.append(y)
         masks.append(m)
+
     return (
         torch.tensor(xs, dtype=torch.long),
         torch.tensor(ys, dtype=torch.long),
@@ -266,6 +298,13 @@ def main():
     eval_examples = json.loads((DATA_DIR / "eval_examples.json").read_text(encoding="utf-8"))
     agent_cases = json.loads((DATA_DIR / "agent_memory_cases.json").read_text(encoding="utf-8"))
     cross_pool = build_cross_episode_pool(train_examples)
+    special_end = len(tok.special_tokens)
+    corpus_ids = [
+        i
+        for ex in train_examples
+        for i in tok.encode(ex["prompt"] + ex["response"])
+        if i >= special_end
+    ]
 
     cfg = CPUDeltaConfig(
         vocab_size=tok.vocab_size,
@@ -275,6 +314,8 @@ def main():
         n_conv_post=0,
         n_attn_heads=4,
         n_kv_heads=1,
+        n_attn_layers=1,
+        attn_scale_mode="cos",
         n_mem_heads=2,
         n_persist_heads=2,
         mem_head_dim=32,
@@ -299,7 +340,7 @@ def main():
             logits = model(ep2_x, memory_state=mem_only, update_memory=False)
             loss = masked_ce_loss(logits, ep2_y, ep2_m)
         elif r < 0.60:
-            x, y, m = sample_open_vocab_copy_batch(tok, cfg.block_size, BATCH_SIZE)
+            x, y, m = sample_open_vocab_copy_batch(tok, cfg.block_size, BATCH_SIZE, corpus_ids)
             logits = model(x, update_memory=True)
             loss = masked_ce_loss(logits, y, m)
         else:

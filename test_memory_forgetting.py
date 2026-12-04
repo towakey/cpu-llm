@@ -38,7 +38,12 @@ def main():
             theta_scale=checkpoint.get("theta_scale", 0.1),
             adaptive=checkpoint.get("adaptive", False),
         )
-    model.load_state_dict(checkpoint["model_state"], strict=False)
+    state = dict(checkpoint["model_state"])
+    if "attn.q_proj.weight" in state:
+        for key in list(state.keys()):
+            if key.startswith("attn."):
+                state["attn.0." + key[len("attn."):]] = state.pop(key)
+    model.load_state_dict(state, strict=False)
     model.eval()
     stoi = meta["stoi"]
 

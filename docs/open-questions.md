@@ -22,3 +22,9 @@ crowd-β天井をβ16・ramp1024へ拡張したところvarnegでcanonical 200�
 推論時はfact writeがmemoryへ入った状態でack/応答を生成するが、学習時のwrite-ack exampleはmemoryが空。
 この不一致がwrite ackの不安定さの一因と推測される。memory書き込み後の状態でack生成を学習するには
 meta-episodic loss内でwrite後stateを使ったresponse lossを追加する必要がある。未実験。
+
+## Q18: multi-turn頑健性と200件retrievalのfrontier
+
+prefix学習でmulti-turn化すると200件canonical memoryが194→152に低下(100件は98維持)。
+Q15のvariety frontierと同じくkey sharpness問題か。crowd-betaの天井を200件規模で再校正するか、
+prefix比率を下げた段階的学習で両立点を探る必要がある。未実験。

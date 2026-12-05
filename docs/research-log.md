@@ -785,3 +785,11 @@ serverのsingle-turn shortcut(messages_to_promptが最新発言のみ使用)を�
 ### 学び
 分布不一致のデバッグは「推論時入力のうち学習データに存在する形式か」をまず疑うべきだった。
 句点1つで完全に分布外になる文字/短文モデルの脆さは本質課題として残る。
+
+## 2026-12-05(4): prefix学習の200件スケールコスト
+
+prefix5でcanonical random-kind: 100件98/100(維持)だが**200件152/200**(varnegは194/200)。
+multi-turn頑健性と200件級retrieval鋭さに新たなfrontier。100件級では両立するが200件では
+prefix学習によるkey sharpness低下が効く。variety frontier(Q15)と同族の問題と推測。
+次の候補: prefix学習の比率低減・crowd beta ceiling再校正(200件時βをさらに上げる)・key分離の強化。
+実用上100件以内ならprefix5は現行最良のまま。

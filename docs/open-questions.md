@@ -55,3 +55,7 @@ generic「XはYです。」episodesで retrievalは強く一般化したが、co
 ## Q23: 経験蓄積によるmemory劣化(最重要frontier)
 
 実サーバで1日分のテスト書き込み(数十件、重複・書き換え含む)が蓄積した状態で、noise zero・直接schema queryでもcopy continuationが劣化する例を確認(寿司→リ司/ケこ)。一方で東京等は正しくrecallできる——key特定の劣化ではなくentry混雑時のcontinuation/選択の問題と見られる。「動作させるたびに経験を学習する」運用そのものがmemoryを劣化させていくなら、これは本研究の核心課題。関係しそうな要因: 重複write(compactionの効き)、rewrite痕跡、entry数増加時のβ校正、長contextでのcopy continuation劣化(30turn会話で東京recall失敗・短contextでは成功する例も確認)。切り分けと、重要度eviction/consolidation(Q19)の設計が必要。
+
+### Q23追記(同日の切り分け)
+
+fresh memoryでも寿司recallがnoise zeroで失敗(リ司/ケこ——1文字目選択ミスの型)——**蓄積劣化ではなかった**。eval suiteが全てpassするのにserver実会話で失敗する条件の切り分けが必要: (a)test_kanji_copy/realwordには寿司(語彙入り漢字の複合語)が含まれていない——東京は成功するので語彙入り漢字一般ではない (b)evalのcanonical writeとserverのcanonicalize経路の差 (c)ack/noise turnの書き込みがcontinuation keyに与える影響。再現条件の特定が次の第一歩。

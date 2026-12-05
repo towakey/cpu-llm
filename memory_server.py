@@ -120,13 +120,17 @@ class MemoryEngine:
         prompt_ids = self.encode(prompt)
         with self.lock:
             if self.is_delta:
+                # Memory-write mode during generation: writes are needed for computation
+                # on a fresh state, but once facts are committed they overwrite same-key
+                # fact memory during query prefill and destroy recall (echo degeneration).
+                # Persistence is handled by commit_memory below either way.
                 generated, finish_reason, _ = self.model.generate_cached(
                     prompt_ids,
                     max_new_tokens=max_tokens,
                     temperature=temperature,
                     eos_id=self.eos_id,
                     memory_state=self.memory_state,
-                    update_memory=True,
+                    update_memory=self.memory_state is None,
                 )
                 commit_ids = prompt_ids + generated + ([self.eos_id] if self.eos_id is not None else [])
                 new_state = self.model.commit_memory(

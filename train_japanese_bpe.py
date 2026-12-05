@@ -539,14 +539,14 @@ def main():
             if use_seqwiki:
                 seqs = sample_wiki_seq_batch(wiki_train_chunks, cfg.block_size, 4)
                 loss = torch.zeros(())
-                for seq in seqs:
-                    state = None
-                    for w in seq:
-                        x = torch.tensor([w[:-1]], dtype=torch.long)
-                        y = torch.tensor([w[1:]], dtype=torch.long)
-                        logits, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
-                        loss = loss + F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
-                loss = loss / (len(seqs) * len(seqs[0]))
+                state = None
+                nw = len(seqs[0])
+                for wi in range(nw):
+                    x = torch.tensor([seq[wi][:-1] for seq in seqs], dtype=torch.long)
+                    y = torch.tensor([seq[wi][1:] for seq in seqs], dtype=torch.long)
+                    logits, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+                    loss = loss + F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
+                loss = loss / nw
             else:
                 x, y, m = sample_wiki_lm_batch(wiki_train_chunks, cfg.block_size, BATCH_SIZE)
                 logits = model(x, update_memory=True)

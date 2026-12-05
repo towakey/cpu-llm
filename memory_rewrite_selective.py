@@ -22,9 +22,10 @@ ROOT = Path(__file__).parent
 def main():
     random.seed(777)
     torch.manual_seed(777)
-    tok = SimpleBPETokenizer.load(ROOT / "data" / "japanese_bpe" / "tokenizer.json")
+    pass  # tokenizer loaded from checkpoint below
     import os
     ckpt = torch.load(ROOT / os.environ.get("CKPT", "checkpoints/cpu_delta_japanese_bpe_seed1337.pt"), map_location="cpu", weights_only=False)
+    tok = SimpleBPETokenizer.from_dict(ckpt["tokenizer"]) if "tokenizer" in ckpt else SimpleBPETokenizer.load(ROOT / "data" / "japanese_bpe" / "tokenizer.json")
     model = CPUDeltaLM(CPUDeltaConfig(**ckpt["config"]))
     model.load_state_dict(ckpt["model_state"])
     model.eval()

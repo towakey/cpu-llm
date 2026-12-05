@@ -883,3 +883,12 @@ copy chainの architectual 強化が必要。server sideでmemory内容からval
 - write latency平均0.04s、entry数はfactあたり約9で線形増加(20 facts→180 entries)
 - fact 0/1/5は完璧にrecall(早期factも生きている)、速度劣化なし
 - cap4096は約450 facts相当 — 実用では当分十分だが長期ではQ19の重要度evictionが必要
+
+## 2026-12-05(9): 速度計測とcopy解析の追加negative
+
+- copy_output_scale増幅(2/4/8x)でもrealword copyは改善せず。null keyが勝つ=copyが不着であり増幅では解決しないと判明
+- canonical writeではcache entry数はfact数に依らず約32に安定(compactionが強力にdedup)、
+  400 factsでもquery応答約10msと速度はスケールに無関係 — CPU実用性はentry増加面でも問題なし
+- ただしserver実運用(自然文write混在)では20facts→180entriesと増え方が異なる。write形式でentry生成が大きく変わる
+- eviction仮説の詳細なwrite path機構(なぜcap1024で早期factが消えるかの正確な連鎖)は未解明のまま。
+  結果(200/200達成)は再現しているが機構理解は今後の課題

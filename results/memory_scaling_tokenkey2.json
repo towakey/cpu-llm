@@ -1,20 +1,20 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_hardneg3_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_wiki05_seed1337.pt",
   "query_update": false,
-  "exact": 45,
+  "exact": 49,
   "total": 49,
-  "accuracy": 0.9183673469387755,
+  "accuracy": 1.0,
   "groups": {
     "length-1": {
       "exact": 5,
       "total": 5
     },
     "length-2": {
-      "exact": 3,
+      "exact": 5,
       "total": 5
     },
     "length-3": {
-      "exact": 4,
+      "exact": 5,
       "total": 5
     },
     "length-4": {
@@ -26,7 +26,7 @@
       "total": 5
     },
     "length-8": {
-      "exact": 4,
+      "exact": 5,
       "total": 5
     },
     "schema": {
@@ -103,15 +103,15 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルンです。",
-      "exact": false
+      "actual": "ルょです。",
+      "exact": true
     },
     {
       "group": "length-2",
       "case": "len2-4",
       "expected": "さょです。",
-      "actual": "さヲです。",
-      "exact": false
+      "actual": "さょです。",
+      "exact": true
     },
     {
       "group": "length-3",
@@ -124,8 +124,8 @@
       "group": "length-3",
       "case": "len3-1",
       "expected": "ああどです。",
-      "actual": "あどです。",
-      "exact": false
+      "actual": "ああどです。",
+      "exact": true
     },
     {
       "group": "length-3",
@@ -229,8 +229,8 @@
       "group": "length-8",
       "case": "len8-1",
       "expected": "らのちどばょなてです。",
-      "actual": "らのちどばンなてです。",
-      "exact": false
+      "actual": "らのちどばょなてです。",
+      "exact": true
     },
     {
       "group": "length-8",

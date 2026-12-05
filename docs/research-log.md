@@ -1069,3 +1069,12 @@ server checkpointはv7digitに維持。
 - 失敗形は「分岐点での早期打ち切り」(さくらですです。)。さくらまでは正確、その先でnull keyに負ける
 
 残る仮説(次ターンの開始点): 分岐点で正解entryのスコアがnull/他factのentryに負ける。keys観測の計装(各生成stepでargmax entry indexとscore上位を出力)が次の一手。chainが効かない理由の解明( indexずれか、confidence threshold切断か)も同じ計装で分かる。
+
+## 27. fluency/memory trade-offの定量と容量実験開始(2026-12-05)
+
+方向転換: ユーザー要望で「会話能力の追加」に着手。wiki混合比の検証:
+- WIKI_RATIO=0.3(v7digitからchain): memory完全無退行(kanji/realword 10/10・scaling 49/49)だがfluencyほぼ出ず
+- WIKI_RATIO=0.5 + 大規模コーパス(HF wikimedia/wikipedia ja 16.9M chars/2106記事+QA対781件合成): fluencyにwiki的文構造が出るが、**kanji 10→5・realword 10→4に退行。scaling 49/49は維持**——損傷はbyte-level漢字copyに集中し、かなcopyは無傷。byte列予測回路とcopy回路の競合仮説と一致
+- コーパス: HF streamingで全記事本文取得に切替え(APIランダムfetchの429と記事長不足を解消)。gen_wiki_qa.pyで「Xとは何ですか→応答」対を合成追加
+
+本命実験: N_EMBD=160(96から、params約1.6M)でfrom-scratch全レシピ+WIKI 0.5学習中。容量不足が干渉の根本原因なら両立するはず。transplant不可(shape不一致)なのでスクラッチ——copy-cache構造が単段階で形成されるか自体が検証対象(v2の失敗再来リスクあり)。

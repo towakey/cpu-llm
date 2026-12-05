@@ -18,7 +18,8 @@ RESULT_PATH = ROOT / os.environ.get("RESULT", f"arch_compare_results_seed{SEED}.
 BLOCK_SIZE = 64
 BATCH_SIZE = 8
 N_LAYER = 3
-N_EMBD = 96
+import os as _os
+N_EMBD = int(_os.environ.get("N_EMBD", "96"))
 N_HEAD = 4
 MAX_ITERS = 1500
 EVAL_ITERS = 20

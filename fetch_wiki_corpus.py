@@ -5,19 +5,19 @@ import urllib.request
 from pathlib import Path
 
 DST = Path(__file__).parent / "data" / "japanese_wiki"
-BATCHES = 12
+BATCHES = 30
 
 
 def fetch_batch():
     url = (
         "https://ja.wikipedia.org/w/api.php?action=query&format=json"
-        "&prop=extracts&exintro&explaintext&redirects=1"
+        "&prop=extracts&explaintext&redirects=1"
         "&generator=random&grnnamespace=0&grnlimit=50"
     )
     req = urllib.request.Request(url, headers={"User-Agent": "cpu-llm-research/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read())
-    return [p["extract"] for p in data.get("query", {}).get("pages", {}).values() if len(p.get("extract", "")) > 100]
+    return [p["extract"] for p in data.get("query", {}).get("pages", {}).values() if len(p.get("extract", "")) > 2000]
 
 
 def main():

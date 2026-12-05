@@ -125,7 +125,7 @@ wiki_ids_cache = {}
 def wiki_lm_loss(model, stoi):
     if "ids" not in wiki_ids_cache:
         path = ROOT / "data" / "japanese_wiki" / "input.txt"
-        wiki_ids_cache["ids"] = encode(path.read_text(encoding="utf-8"), stoi)
+        wiki_ids_cache["ids"] = encode(path.read_text(encoding="utf-8")[: int(os.environ.get("WIKI_MAX_CHARS", "3000000"))], stoi)
     ids = wiki_ids_cache["ids"]
     pad = stoi["\n"]
     xs = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)

@@ -1000,3 +1000,11 @@ Q22の選択肢(b)——server側canonicalize——が完全に成功。v8の学
 - memory機構はsemanticsを持たないので「好きな」schemaへの変換は机械的なkey構造の利用に過ぎない——研究方針「知識はparametricでなくmemoryに置く」の実用的証明
 
 制限: Xは15文字以内の単語的な名前に限る、一文一factの単純な陳述のみ。長文passageのmemory化は別途設計が必要。
+
+## 18. 数字対応と複合文memory(2025-12-06)
+
+「人口は約1400万人です」が化けた原因は数字が語彙になかったこと。ASCII printableを語彙3層目に追加(640語彙、BASE_META pinningでfirst-512整列を保証——merge数変化でsort順が崩れる問題の根本対策)し、VALUE_CHARSに数字を混ぜて連鎖学習(v7digit)。
+
+- 全既存指標無退行: kanji 10/10・realword 10/10・scaling 49/49・multiturn満点・interference満点・canonical 91/100
+- **複合文memory実証**: 「東京は日本の首都で、人口は約1400万人です。」の1文から2factが抽出・記憶され、「東京とは？」→「日本の首都です。」「人口は何ですか？」→「約1400万人です。」両方正解(数字も正確)
+- server採用。ユーザーの自然な複合文からのfact抽出が動く

@@ -765,3 +765,23 @@ serverのsingle-turn shortcut(messages_to_promptが最新発言のみ使用)を�
 - 長い履歴での continuation copy が時々1文字化ける(ラーメン→たーメン): small sample noiseか履歴長の影響かは未定量
 - 飲み物/お茶・動物/ねこ等のtrained category continuation失敗はvarnegからの既存課題(prefix無関係)
 - rewrite-recall自体は動く(ラーメン/メモ recall成功例あり)が、長履歴での安定性に改善余地
+
+## 2026-12-05(3): write ack頑健性 — prefix3/4/5
+
+### 経緯
+- prefix2で全履歴会話のmemory recallは成功したがwrite ackが不安定だった
+- prefix3: prefix turnにfact statementwrite turnを追加学習 → noise応答は改善するがackは依然失敗
+- 根本原因特定: (1)句点なし`です`入力は学習分布外(訓練は全て`です。`) (2)さらに重要なのは、
+  single_examplesのwrite-ack例はコーパスから静的に構築されるためvariety拡張が一切適用されていなかった
+- prefix4: write varietyに句点なし形式追加(prefix4自体はack example非拡張のまま)
+- prefix5: batch_examplesでwrite-ack exampleを動的にvariety拡張(augment_write_ack)
+
+### 結果(prefix5)
+- 句点なし`好きなXはYです`でもbareで`はい。`と正しくack(サーバcanonicalize不要に)
+- multiturn全level 10/10維持、scaling 49/49、interference 20/20+8/8+10/10、passage QA全12セル満点
+- 実HTTP全履歴会話9ターン**全て正解**: greeting/write ackはい/noise/recall寿司/rewrite ackはい/rewrite recallラーメン/novel write ackはい/novel recallメモ/closing
+- serverにもcanonicalize保険を残置(無害)。server checkpoint=prefix5
+
+### 学び
+分布不一致のデバッグは「推論時入力のうち学習データに存在する形式か」をまず疑うべきだった。
+句点1つで完全に分布外になる文字/短文モデルの脆さは本質課題として残る。

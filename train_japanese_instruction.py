@@ -2,6 +2,7 @@ import json
 import os
 import pickle
 import random
+import re
 import time
 from pathlib import Path
 
@@ -85,8 +86,27 @@ def encode_prompt_response(text, stoi):
     return ids, response_start, eos
 
 
+WRITE_ACK_RE = re.compile(r"^ユーザー: 好きな(.{1,20})は(.{1,30})です。\n応答: はい。◆$")
+
+
+def augment_write_ack(text):
+    match = WRITE_ACK_RE.match(text)
+    if not match or random.random() >= VARIETY_RATIO:
+        return text
+    kind, value = match.groups()
+    write = random.choice([
+        f"好きな{kind}は{value}です。",
+        f"私の好きな{kind}は{value}です。",
+        f"{kind}は{value}が好きです。",
+        f"好きな{kind}は{value}です",
+        f"私の好きな{kind}は{value}です",
+    ])
+    return f"ユーザー: {write}\n応答: はい。◆"
+
+
 def batch_examples(examples, stoi):
     batch = random.sample(examples, BATCH_SIZE)
+    batch = [augment_write_ack(text) for text in batch]
     if PREFIX_RATIO:
         batch = [add_conversation_prefix(text) for text in batch]
     pad = stoi["\n"]
@@ -194,6 +214,8 @@ def make_memory_episode(kind, value):
             write,
             f"私の好きな{kind}は{value}です。",
             f"{kind}は{value}が好きです。",
+            f"好きな{kind}は{value}です",
+            f"私の好きな{kind}は{value}です",
         ])
     if random.random() < VARIETY_RATIO:
         query = random.choice([
@@ -232,10 +254,19 @@ PREFIX_TURNS = [
 ]
 
 
+def sample_prefix_turn():
+    if random.random() < 0.5:
+        return random.choice(PREFIX_TURNS)
+    chars = "あいうえおかきくけこさしすせそたちつてとなにぬねのまみむめも"
+    kind = "".join(random.choice(chars) for _ in range(3))
+    value = "".join(random.choice(chars) for _ in range(3))
+    return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。\n"
+
+
 def add_write_prefix(query, dialogue):
     if random.random() >= PREFIX_RATIO:
         return query
-    extra = "".join(random.choice(PREFIX_TURNS) for _ in range(random.choice([0, 1, 2]))) 
+    extra = "".join(sample_prefix_turn() for _ in range(random.choice([0, 1, 2]))) 
     return extra + dialogue + query
 
 
@@ -243,7 +274,7 @@ def add_conversation_prefix(query):
     if random.random() >= PREFIX_RATIO:
         return query
     count = random.choice([1, 1, 2, 3])
-    return "".join(random.choice(PREFIX_TURNS) for _ in range(count)) + query
+    return "".join(sample_prefix_turn() for _ in range(count)) + query
 
 
 def meta_episodic_memory_loss(model, episodes, stoi):

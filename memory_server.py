@@ -12,7 +12,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_prefix2_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_prefix5_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -142,6 +142,11 @@ def messages_to_prompt(messages):
         if not content:
             continue
         role = message.get("role", "user")
+        if role != "assistant":
+            # shortcut: canonicalize fact statements to the trained punctuated form; upgrade by variety-training write-ack examples (they are static today)
+            match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
+            if match:
+                content = match.group(1) + "。"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
     return "\n".join(lines) + "\n応答: " if lines else "応答: "
 

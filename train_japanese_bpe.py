@@ -95,6 +95,21 @@ TEACH_TEMPLATES = [
 ]
 
 
+QUERY_TEMPLATES = [
+    # attr-agnostic query phrasing variants (iter13: untrained query phrasings never
+    # triggered memory retrieval at all). Standard form weighted 2x.
+    "私の{attr}は{qword}",
+    "私の{attr}は{qword}",
+    "私の{attr}を教えてください",
+    "私の{attr}を教えて",
+    "私の{attr}は何でしたっけ",
+]
+
+
+def build_query_prompt(attr: str, q_word: str) -> str:
+    return "ユーザー: " + random.choice(QUERY_TEMPLATES).format(attr=attr, qword=q_word) + "\n応答: "
+
+
 def build_teach_ids(tok: SimpleBPETokenizer, attr: str, val_ids: list[int], eos: int | None) -> list[int]:
     """Piecewise teach-turn encoding with randomized user phrasing (value ids inserted raw)."""
     user_tmpl, resp_tmpl = random.choice(TEACH_TEMPLATES)
@@ -147,7 +162,7 @@ def sample_multi_fact_memory_batch(tok: SimpleBPETokenizer, batch_size: int, cor
             teach_x[k, row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
         qi = random.randrange(K)
         attr, q_word, val_ids = facts[qi]
-        p_ids = tok.encode(f"ユーザー: 私の{attr}は{q_word}\n応答: ")
+        p_ids = tok.encode(build_query_prompt(attr, q_word))
         r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
         ids = (p_ids + r_ids)[: q_len + 1]
         x = [pad] * q_len
@@ -233,7 +248,7 @@ def sample_multi_fact_rewrite_batch(tok: SimpleBPETokenizer, batch_size: int, co
             others = [i for i in range(K) if i != rw_pos]
             oi = random.choice(others)
             attr, q_word, val_ids = facts[oi]
-        p_ids = tok.encode(f"ユーザー: 私の{attr}は{q_word}\n応答: ")
+        p_ids = tok.encode(build_query_prompt(attr, q_word))
         r_ids = tok.encode(f"あなたの{attr}は") + val_ids + tok.encode("です。") + ([eos] if eos is not None else [])
         ids = (p_ids + r_ids)[: q_len + 1]
         x = [pad] * q_len

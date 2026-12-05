@@ -552,8 +552,8 @@ def main():
         n_kv_heads=1,
         n_attn_layers=1,
         attn_scale_mode="cos",
-        n_mem_heads=2,
-        n_persist_heads=2,
+        n_mem_heads=int(os.environ.get("N_MEM_HEADS", "2")),
+        n_persist_heads=int(os.environ.get("N_PERSIST_HEADS", "2")),
         mem_head_dim=int(os.environ.get("MEM_HEAD_DIM", "64")),
         chunk_size=32,
         persist_alpha_scale=1e-4,
@@ -595,7 +595,7 @@ def main():
             ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
             # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory
             _, mem_state = model(ep1_x, memory_state=None, update_memory=True, return_memory_state=True, write_mask=(ep1_x != tok.pad_id))
-            mem_only = (mem_state[0], None)  # Clear last_key across episode boundary
+            mem_only = model.memory_block.reset_fast_state((mem_state[0], None))  # episode boundary: wipe fast heads, keep persistent
             logits = model(ep2_x, memory_state=mem_only, update_memory=False)
             loss = masked_ce_loss(logits, ep2_y, ep2_m)
         elif r < (0.25 if not use_wiki else 0.52):
@@ -604,7 +604,7 @@ def main():
             for k in range(K):
                 wmask = (teach_x[k] != tok.pad_id)
                 _, mem_state = model(teach_x[k], memory_state=state, update_memory=True, return_memory_state=True, write_mask=wmask)
-                state = (mem_state[0], None)  # Clear last_key across episode boundary
+                state = model.memory_block.reset_fast_state((mem_state[0], None))  # episode boundary: wipe fast heads
             logits = model(q_x, memory_state=state, update_memory=False)
             loss = masked_ce_loss(logits, q_y, q_m)
         elif r < (0.35 if not use_wiki else 0.60):
@@ -613,7 +613,7 @@ def main():
             for k in range(n_ep):
                 wmask = (teach_x[k] != tok.pad_id)
                 _, mem_state = model(teach_x[k], memory_state=state, update_memory=True, return_memory_state=True, write_mask=wmask)
-                state = (mem_state[0], None)  # Clear last_key across episode boundary
+                state = model.memory_block.reset_fast_state((mem_state[0], None))  # episode boundary: wipe fast heads
             logits = model(q_x, memory_state=state, update_memory=False)
             loss = masked_ce_loss(logits, q_y, q_m)
         elif r < (0.65 if not use_wiki else 0.80):

@@ -1,0 +1,4 @@
+training on 150 articles...
+trained 1s vocab=3251 merges=0
+compression: 1.00 chars/token (current production: 1.08)
+production tokenizer on same text: 1.21 chars/token

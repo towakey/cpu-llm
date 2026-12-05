@@ -1,0 +1,49 @@
+{
+ "checkpoint": "checkpoints/cpu_delta_japanese_wiki_iter13.pt",
+ "rows": [
+  {
+   "step": "teach",
+   "output": "好きな食べ物はカレーですね。覚えました。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "recall",
+   "output": "あなたの好きな食べ物はカです。",
+   "content_ok": false,
+   "echo_degenerate": false
+  },
+  {
+   "step": "noise",
+   "output": "対象となる文章を入力してください。短くまとめます。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "recall_after_noise",
+   "output": "あなたの好きな食べ物はカです。",
+   "content_ok": false,
+   "echo_degenerate": false
+  },
+  {
+   "step": "correct",
+   "output": "好きな食べ物はカレーです。",
+   "content_ok": false,
+   "echo_degenerate": false
+  },
+  {
+   "step": "re_recall",
+   "output": "あなたの好きな食べ物はうどんです。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "greet",
+   "output": "こんにちは。何を手伝いますか。",
+   "content_ok": true,
+   "echo_degenerate": false
+  }
+ ],
+ "passed": 4,
+ "total": 7
+}

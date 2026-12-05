@@ -1,0 +1,4 @@
+expected: 'あなたの使用OSはFedoraです。'
+  actual: 'あなたの使用OSはFedorです。'
+expected: 'あなたの好きなエディタはHelixです。'
+  actual: 'あなたの好きなエディタはHellixです。'

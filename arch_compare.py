@@ -849,6 +849,8 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.mlp = SwiGLU()
         self.memory_dim = memory_dim
         self.copy_output_scale = 1.0
+        # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
+        self.copy_chain_boost = 0.0
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
         self.adaptive = adaptive
@@ -974,6 +976,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                 return x, memory, momentum
             return x
         outputs = []
+        chain_prev = None
         for t in range(seq_len):
             out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
             if self.copy_cache:
@@ -990,7 +993,14 @@ class DualNextTokenMemoryBlock(nn.Module):
                     all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
                 scores = cache_scores(cq[:, t].unsqueeze(1), all_keys, context_beta[:, t].unsqueeze(1)).squeeze(1) * torch.exp(self.copy_cache_logit_scale)
                 scores = scores.masked_fill(~all_valid, -1e4)
+                if self.copy_chain_boost and chain_prev is not None and batch == 1:
+                    nxt = chain_prev + 1
+                    if 1 <= nxt < scores.size(1) and all_valid[0, nxt]:
+                        scores[0, nxt] = scores[0, nxt] + self.copy_chain_boost
                 weights = F.softmax(scores, dim=1)
+                if self.copy_chain_boost and batch == 1 and weights.size(1) > 1:
+                    top_w, top_i = weights[0, 1:].max(dim=0)
+                    chain_prev = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
                 out_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
                 if self.cache_gate:
                     copy_confidence = weights[:, 1:].max(dim=1).values if weights.size(1) > 1 else torch.zeros(batch, device=z.device, dtype=z.dtype)

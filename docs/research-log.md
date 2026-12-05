@@ -1051,3 +1051,11 @@ server checkpointはv7digitに維持。
 重要な示唆: (1)copy continuation識別メカニズムは学習可能(2)しかし573k paramsの容量内ではconfusionが消えるのでなく**移動する**。hard-negative追加学習ではなく容量またはkey設計の変更が必要とほぼ確定。scaling 45(-4)・realword 9(-1)のコストもあり、serverはv7digitに維持。
 
 残る方向: fact binding付きcontinuation key(アーキテクチャ改修)が本命。hidden key次元拡張は過去に200件問題で無効だったが、あれはeviction artifactだったため、continuation識別には再評価の余地あり。
+
+## 25. copy-chain boost(推論時adjacency chaining)——inconclusive negative(2025-12-06)
+
+学習不要の推論時hack: copy continuationで直前位置のargmax cache entryの直後entryにboostを与える(COPY_CHAIN_BOOST env、arch_compareの推論loopに実装、default 0=off)。仮説: n-gram keyが衝突してもcache位置の連続性で正しいfactを辿れるはず。
+
+結果: 漢字pairは通るがbaselineでも通るので効果不明。かなpair(さくらんぼ/さくらもち)はboost 3/8両方で 'さくらですです。' — **3文字目までは正しくcopyできるが分岐点(4文字目)で打ち切られる**。boostを上げても変わらず、単純なadjacency+1仮説では不十分。cache entryのindex対応(key位置t-1→value位置tのオフセット)や、分岐点でのconfidence低下でchainが切れる設計(threshold 0.25)の問題など、要計装解析。コードはenv-gatedで残置、次回positionsの実観測から再開すべし。
+
+観測された重要な事実: 失敗が「混線」でなく「分岐点での早期打ち切り」であること。copy cacheはnull key(EOS相当)との競合でもあり、分岐点で正しいcontinuation entryのスコアがnullに負けている可能性。chain boostが効かないなら、boost対象indexがずれている可能性が高い。

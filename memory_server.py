@@ -49,6 +49,10 @@ if os.environ.get("HIDDEN_BETA_SCALE"):
     model.hidden_beta_scale = float(os.environ["HIDDEN_BETA_SCALE"])
 if os.environ.get("CROWD_BETA_FACTOR"):
     model.crowd_beta_factor = float(os.environ["CROWD_BETA_FACTOR"])
+if os.environ.get("COPY_CHAIN_BOOST"):
+    for block in model.blocks:
+        if hasattr(block, "copy_chain_boost"):
+            block.copy_chain_boost = float(os.environ["COPY_CHAIN_BOOST"])
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()

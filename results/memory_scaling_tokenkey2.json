@@ -1,40 +1,40 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_tokenkey2_seed1337.pt",
-  "query_update": true,
-  "exact": 24,
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_hardneg3_seed1337.pt",
+  "query_update": false,
+  "exact": 45,
   "total": 49,
-  "accuracy": 0.4897959183673469,
+  "accuracy": 0.9183673469387755,
   "groups": {
     "length-1": {
       "exact": 5,
       "total": 5
     },
     "length-2": {
-      "exact": 5,
-      "total": 5
-    },
-    "length-3": {
       "exact": 3,
       "total": 5
     },
+    "length-3": {
+      "exact": 4,
+      "total": 5
+    },
     "length-4": {
-      "exact": 0,
+      "exact": 5,
       "total": 5
     },
     "length-6": {
-      "exact": 0,
+      "exact": 5,
       "total": 5
     },
     "length-8": {
-      "exact": 0,
+      "exact": 4,
       "total": 5
     },
     "schema": {
-      "exact": 2,
+      "exact": 4,
       "total": 4
     },
     "multi": {
-      "exact": 4,
+      "exact": 10,
       "total": 10
     },
     "noise": {
@@ -103,15 +103,15 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルょです。",
-      "exact": true
+      "actual": "ルンです。",
+      "exact": false
     },
     {
       "group": "length-2",
       "case": "len2-4",
       "expected": "さょです。",
-      "actual": "さょです。",
-      "exact": true
+      "actual": "さヲです。",
+      "exact": false
     },
     {
       "group": "length-3",
@@ -145,120 +145,120 @@
       "group": "length-3",
       "case": "len3-4",
       "expected": "すすハです。",
-      "actual": "すハです。",
-      "exact": false
+      "actual": "すすハです。",
+      "exact": true
     },
     {
       "group": "length-4",
       "case": "len4-0",
       "expected": "うはメユです。",
-      "actual": "うはメです。",
-      "exact": false
+      "actual": "うはメユです。",
+      "exact": true
     },
     {
       "group": "length-4",
       "case": "len4-1",
       "expected": "のゲばうです。",
-      "actual": "のゲばです。",
-      "exact": false
+      "actual": "のゲばうです。",
+      "exact": true
     },
     {
       "group": "length-4",
       "case": "len4-2",
       "expected": "でらまハです。",
-      "actual": "でらまです。",
-      "exact": false
+      "actual": "でらまハです。",
+      "exact": true
     },
     {
       "group": "length-4",
       "case": "len4-3",
       "expected": "きスどいです。",
-      "actual": "きしです。",
-      "exact": false
+      "actual": "きスどいです。",
+      "exact": true
     },
     {
       "group": "length-4",
       "case": "len4-4",
       "expected": "こメレかです。",
-      "actual": "こメレです。",
-      "exact": false
+      "actual": "こメレかです。",
+      "exact": true
     },
     {
       "group": "length-6",
       "case": "len6-0",
       "expected": "きルいへごりです。",
-      "actual": "きルです。",
-      "exact": false
+      "actual": "きルいへごりです。",
+      "exact": true
     },
     {
       "group": "length-6",
       "case": "len6-1",
       "expected": "ムでにまこさです。",
-      "actual": "ムです。",
-      "exact": false
+      "actual": "ムでにまこさです。",
+      "exact": true
     },
     {
       "group": "length-6",
       "case": "len6-2",
       "expected": "タうべレせおです。",
-      "actual": "タうべです。",
-      "exact": false
+      "actual": "タうべレせおです。",
+      "exact": true
     },
     {
       "group": "length-6",
       "case": "len6-3",
       "expected": "ユざしデルタです。",
-      "actual": "ユタです。",
-      "exact": false
+      "actual": "ユざしデルタです。",
+      "exact": true
     },
     {
       "group": "length-6",
       "case": "len6-4",
       "expected": "モモんムおきです。",
-      "actual": "モんごです。",
-      "exact": false
+      "actual": "モモんムおきです。",
+      "exact": true
     },
     {
       "group": "length-8",
       "case": "len8-0",
       "expected": "りべりレなざでこです。",
-      "actual": "りレごです。",
-      "exact": false
+      "actual": "りべりレなざでこです。",
+      "exact": true
     },
     {
       "group": "length-8",
       "case": "len8-1",
       "expected": "らのちどばょなてです。",
-      "actual": "らいです。",
+      "actual": "らのちどばンなてです。",
       "exact": false
     },
     {
       "group": "length-8",
       "case": "len8-2",
       "expected": "まなだいンかごパです。",
-      "actual": "まならです。",
-      "exact": false
+      "actual": "まなだいンかごパです。",
+      "exact": true
     },
     {
       "group": "length-8",
       "case": "len8-3",
       "expected": "パまあまおりカメです。",
-      "actual": "パンです。",
-      "exact": false
+      "actual": "パまあまおりカメです。",
+      "exact": true
     },
     {
       "group": "length-8",
       "case": "len8-4",
       "expected": "よすをカてりゲきです。",
-      "actual": "よすをです。",
-      "exact": false
+      "actual": "よすをカてりゲきです。",
+      "exact": true
     },
     {
       "group": "schema",
       "case": "動物-カメ",
       "expected": "カメです。",
-      "actual": "カレーです。",
-      "exact": false
+      "actual": "カメです。",
+      "exact": true
     },
     {
       "group": "schema",
@@ -271,8 +271,8 @@
       "group": "schema",
       "case": "趣味-メモ",
       "expected": "メモです。",
-      "actual": "モです。",
-      "exact": false
+      "actual": "メモです。",
+      "exact": true
     },
     {
       "group": "schema",
@@ -299,22 +299,22 @@
       "group": "multi",
       "case": "multi2-色",
       "expected": "あおです。",
-      "actual": "おです。",
-      "exact": false
+      "actual": "あおです。",
+      "exact": true
     },
     {
       "group": "multi",
       "case": "multi3-食べ物",
       "expected": "すしです。",
-      "actual": "カメです。",
-      "exact": false
+      "actual": "すしです。",
+      "exact": true
     },
     {
       "group": "multi",
       "case": "multi3-色",
       "expected": "あおです。",
-      "actual": "ザカメです。",
-      "exact": false
+      "actual": "あおです。",
+      "exact": true
     },
     {
       "group": "multi",
@@ -334,22 +334,22 @@
       "group": "multi",
       "case": "multi4-色",
       "expected": "あおです。",
-      "actual": "ょです。",
-      "exact": false
+      "actual": "あおです。",
+      "exact": true
     },
     {
       "group": "multi",
       "case": "multi4-動物",
       "expected": "カメです。",
-      "actual": "デです。",
-      "exact": false
+      "actual": "カメです。",
+      "exact": true
     },
     {
       "group": "multi",
       "case": "multi4-趣味",
       "expected": "メモです。",
-      "actual": "モです。",
-      "exact": false
+      "actual": "メモです。",
+      "exact": true
     },
     {
       "group": "noise",

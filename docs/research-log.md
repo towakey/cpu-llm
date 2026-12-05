@@ -1043,3 +1043,11 @@ noise write仮説の検証: fact形以外(query・挨拶等)をmemoryに書か�
 - 教訓: hard-neg転移はvalue表現の粒度(かなトークン vs byte列)をまたがない。次に試すならbyte-level漢字prefix共有pairを直接学習データに入れることだが、trade-offの構造(scaling -3)を見ると根治にはkey設計の変更(continuation keyへのfact binding)が要る可能性が高い
 
 server checkpointはv7digitに維持。
+
+## 24. byte-level漢字hard-neg学習——機構は学習可能だが干渉が移動(2025-12-06)
+
+かな+漢字両方の接頭共有pairを混入したhardneg3: **漢字pair(日本の首都/日本一高い山)は修正成功**——byte-level hard-neg学習は直接効く。しかしかなpairがretrieval混線に転落(かきく→さくらんぼ=完全に別factのvalue)。net 4/6で不採用。
+
+重要な示唆: (1)copy continuation識別メカニズムは学習可能(2)しかし573k paramsの容量内ではconfusionが消えるのでなく**移動する**。hard-negative追加学習ではなく容量またはkey設計の変更が必要とほぼ確定。scaling 45(-4)・realword 9(-1)のコストもあり、serverはv7digitに維持。
+
+残る方向: fact binding付きcontinuation key(アーキテクチャ改修)が本命。hidden key次元拡張は過去に200件問題で無効だったが、あれはeviction artifactだったため、continuation識別には再評価の余地あり。

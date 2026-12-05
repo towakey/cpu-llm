@@ -369,6 +369,10 @@ def meta_episodic_memory_loss(model, episodes, stoi):
         for _p in range(2):
             prefix = "".join(random.choice(pool_chars) for _ in range(2))
             HARD_NEG_POOL.extend(prefix + "".join(random.choice(pool_chars) for _ in range(random.choice([1, 2]))) for _ in range(3))
+        # byte-level kanji shared prefixes: transfer did not happen from kana-only hard-negs (research-log #23)
+        for _p in range(2):
+            prefix = "".join(chr(random.randint(0x4E00, 0x9FFF)) for _ in range(2))
+            HARD_NEG_POOL.extend(prefix + "".join(chr(random.randint(0x4E00, 0x9FFF)) for _ in range(random.choice([1, 2]))) for _ in range(3))
     for _ in range(BATCH_SIZE):
         if mode == "multi":
             pair = [split_episode(episode_for(kind)) for kind in kinds]

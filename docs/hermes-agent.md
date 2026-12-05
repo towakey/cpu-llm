@@ -10,7 +10,7 @@ python memory_server.py
 ```
 
 必要なもの:
-- `checkpoints/japanese_greedy256_mem64_varneg_seed1337.pt`(リポジトリに同梱)
+- `checkpoints/japanese_greedy256_mem64_prefix5_seed1337.pt`(リポジトリに同梱)
 - Python 3 + PyTorch(CPUで動く、GPU不要)
 
 ## HermesAgent側の設定
@@ -27,7 +27,7 @@ python memory_server.py
 
 ## 動作上の注意
 
-- 会話履歴ではなく最新のuser発言のみをプロンプトに使う。このサイズのモデルでは長い対話contextがretrievalを破壊するためで、連続性はmemoryが担う設計
+- 会話履歴は全てプロンプトに使われる(conversational prefix学習済みのprefix5以降)。連続性はmemoryが担い、履歴は補助。句点なしのfact発言はサーバー側でcanonical形式に正規化される
 - `temperature`は0(greedy)を推奨。copy retrievalはsamplingに弱い
 
 ## 既知の制限

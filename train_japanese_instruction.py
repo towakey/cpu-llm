@@ -292,7 +292,9 @@ def meta_episodic_memory_loss(model, episodes, stoi):
         return random.choice(foods if kind == "食べ物" else colors)
 
     wide = os.environ.get("WIDE_MULTI", "0") == "1"
-    kind_choices = [2, 3, 4, 5, 7, 10, 14, 20] if wide else [2, 3, 4, 5, 7]
+    wide_max = int(os.environ.get("WIDE_MAX", "20"))
+    kind_choices = [2, 3, 4, 5, 7, 10, 14, 20, 30, 40] if wide else [2, 3, 4, 5, 7]
+    kind_choices = [c for c in kind_choices if c <= wide_max]
     if mode == "multi":
         count = random.choice(kind_choices)
         kinds = random.sample(CATEGORY_KINDS, min(count, len(CATEGORY_KINDS)))
@@ -385,6 +387,11 @@ def main():
         if not INIT_MEMORY and source.get("memory_kind", "fast") != MEMORY_KIND:
             compatible = {key: value for key, value in compatible.items() if not key.startswith("blocks.4.")}
         model.load_state_dict(compatible, strict=False)
+        # transplant partial rows when only the output dim grew (e.g. hidden key expansion)
+        for key, value in source["model_state"].items():
+            if key in current and key not in compatible and current[key].shape[1:] == value.shape[1:] and current[key].shape[0] > value.shape[0]:
+                current[key][:value.shape[0]] = value
+                print("transplanted", key, tuple(value.shape), "->", tuple(current[key].shape))
         if MEMORY_KIND == "dual" and source.get("memory_kind", "fast") != "dual":
             src = source["model_state"]
             block = model.blocks[4]

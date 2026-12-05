@@ -23,8 +23,15 @@ crowd-β天井をβ16・ramp1024へ拡張したところvarnegでcanonical 200�
 この不一致がwrite ackの不安定さの一因と推測される。memory書き込み後の状態でack生成を学習するには
 meta-episodic loss内でwrite後stateを使ったresponse lossを追加する必要がある。未実験。
 
-## Q18: multi-turn頑健性と200件retrievalのfrontier
+## Q18(解決): 200件frontierの正体はFIFO evictionだった
 
-prefix学習でmulti-turn化すると200件canonical memoryが194→152に低下(100件は98維持)。
-Q15のvariety frontierと同じくkey sharpness問題か。crowd-betaの天井を200件規模で再校正するか、
-prefix比率を下げた段階的学習で両立点を探る必要がある。未実験。
+「multi-turn頑健性と200件retrievalのtradeoff」は誤診だった。真因はmax_copy_entries=1024の
+FIFO evictionが古いfact entryを消していたこと。cap4096でwide modelは200/200満点。
+hidden key容量・β・学習widthのいずれもボトルネックではなかった。
+教訓: retrieval失敗はまず「entryが生きているか」を疑うべき。
+
+## Q19: 長期運用でのentry管理
+
+cap4096でも無限の経験には限界がある。FIFO evictionは古い経験を問答無用で消す。
+重要度(想起頻度・recency・surprise)に基づくevictionや、古いentryのfast-weight memoryへの
+統合(階層的memory)が必要になるはず。未実験。

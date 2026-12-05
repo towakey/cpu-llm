@@ -799,7 +799,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.hidden_key = hidden_key
         self.hidden_key_dim = self.copy_dim if hidden_key_dim is None else hidden_key_dim
         self.hidden_key_scale = 0.5
-        self.max_copy_entries = 1024
+        self.max_copy_entries = 4096
         self.copy_write_threshold = 0.5
         self.copy_replace_strength = 0.0
         self.hidden_beta_scale = 2.0

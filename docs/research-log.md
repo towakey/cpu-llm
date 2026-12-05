@@ -832,3 +832,29 @@ hidden key 64次元の表現容量自体が次のボトルネックと推測。k
 sparse key側にselectionを担わせる再設計(IDF的な重み付け)が必要と思われる。
 なお単段階prefix学習(prefix6: varnegから直接)は88/141と連鎖学習より悪く、
 小刻みな継続学習の方がkey構造を保つことが分かった。
+
+## 2026-12-05(7): 200件frontierの真相 — key容量ではなくFIFO evictionだった【 breakthrough 】
+
+### 検証の連鎖(全てnegative)
+1. β再校正(HIDDEN_BETA_SCALE 3/4, CROWD_FACTOR 16): 151-152で完全に不変
+2. softmax鋭鋭化(LOGIT_SCALE 24/48): 153で不変
+3. wide40学習(40件並列): 155で不変、かつnormal応答14/20へ退行(不採用)
+4. hidden key次元拡張32→96(重みtransplant対応): 154で不変
+
+### 決定的発見
+失敗46件が**全てwrite-order最初の46件**に集中し、後半154件は全て成功。
+これはkey識別失敗ではなくentry喪失の pattern。原因は`max_copy_entries=1024`のFIFO eviction:
+200件のfact writeは各複数positionのentryを生成し1024を超過すると最古entryから順に消える。
+**MAX_COPY_ENTRIES=4096にするだけでwide modelはcanonical 200件で200/200満点**(hk96でも197/200)。
+hidden keyは200件の識別に十分な能力を元々持っていた。Q18のfrontierは神経容量の問題ではなく
+cache管理の問題だった。
+
+### 採用
+- arch_compareのデフォルトmax_copy_entriesを1024→4096へ変更
+- 退行なし確認: multiturn全level 10/10、interference 20/20+8/8+10/10、scaling 49/49、passage QA全12セル満点
+- 実HTTP全履歴会話8ターン全正解(recall/rewrite/novel全て)
+- compactionが重複keyを積極的にdedupするため実運用のentry数は少なく、速度影響は軽微(32 entriesで10-11ms/query)
+
+### 残る課題
+- 真の長期運用ではentry数は増え続けるため、重要度ベースevictionの設計が将来課題
+- wide40で観測されたnormal応答退行は混雑cacheでのnegative学習バランス問題として残る

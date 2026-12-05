@@ -3,16 +3,16 @@
   "params": 1103492,
   "vocab_size": 2000,
   "max_iters": 6000,
-  "elapsed_sec": 970.52,
-  "ms_per_iter": 161.75,
-  "final_loss": 0.0103,
+  "elapsed_sec": 1211.73,
+  "ms_per_iter": 201.96,
+  "final_loss": 0.0032,
   "eval": {
     "core_exact": "8/8",
     "holdout_in_context_exact": "16/16",
     "cross_session_recall_exact": "8/8",
     "cross_session_after_noise_exact": "8/8",
     "cross_session_rewrite_exact": "8/8",
-    "cpu_decode_tok_per_sec": 277.3,
+    "cpu_decode_tok_per_sec": 277.7,
     "core_rows": [
       {
         "prompt": "こんにちは",
@@ -243,7 +243,7 @@
         "rewrite_exact": true
       }
     ],
-    "wiki_val_loss": 4.0807,
-    "wiki_train_loss_reference": 3.9786
+    "wiki_val_loss": 4.055,
+    "wiki_train_loss_reference": 3.8742
   }
 }

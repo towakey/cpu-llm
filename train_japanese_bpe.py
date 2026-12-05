@@ -82,6 +82,38 @@ def sample_cross_episode_batch(
     return ep1_x, ep2_x, ep2_y, ep2_m
 
 
+TEACH_TEMPLATES = [
+    # Verified zero-<|unk|> under the wiki-era tokenizer. User phrasing diversity for memory writes:
+    # fact-first/command-first/casual/polite variants (iter13: OOD phrasing caused degenerate output).
+    ("覚えてください。私の{attr}は{val}です。", "{attr}は{val}ですね。覚えました。"),
+    ("私の{attr}は{val}です。覚えてください。", "承知しました。{attr}は{val}ですね。"),
+    ("私の{attr}は{val}です。覚えておいてください。", "承知しました。{attr}は{val}ですね。"),
+    ("覚えておいて。私の{attr}は{val}です。", "{attr}は{val}ですね。覚えました。"),
+    ("私の{attr}は{val}です。忘れないでください。", "承知しました。{attr}は{val}ですね。"),
+    ("覚えておいてください。私の{attr}は{val}です。", "{attr}は{val}ですね。覚えました。"),
+    ("私の{attr}は{val}です。メモして。", "承知しました。{attr}は{val}ですね。"),
+]
+
+
+def build_teach_ids(tok: SimpleBPETokenizer, attr: str, val_ids: list[int], eos: int | None) -> list[int]:
+    """Piecewise teach-turn encoding with randomized user phrasing (value ids inserted raw)."""
+    user_tmpl, resp_tmpl = random.choice(TEACH_TEMPLATES)
+    u_pre, u_post = user_tmpl.split("{val}")
+    u_pre = u_pre.format(attr=attr)
+    u_post = u_post.format(attr=attr)
+    r_pre, r_post = resp_tmpl.split("{val}")
+    r_pre = r_pre.format(attr=attr)
+    r_post = r_post.format(attr=attr)
+    return (
+        tok.encode("ユーザー: " + u_pre)
+        + val_ids
+        + tok.encode(u_post + "\n応答: " + r_pre)
+        + val_ids
+        + tok.encode(r_post)
+        + ([eos] if eos is not None else [])
+    )
+
+
 def sample_multi_fact_memory_batch(tok: SimpleBPETokenizer, batch_size: int, corpus_ids: list[int] | None = None):
     """K distinct facts taught in K separate episodes chained through persistent memory,
     then one of them is queried in a fresh context. Teaches interference-resistant writes:
@@ -111,14 +143,7 @@ def sample_multi_fact_memory_batch(tok: SimpleBPETokenizer, batch_size: int, cor
                 val_ids = [random.randint(special_end, tok.vocab_size - 1) for _ in range(span_len)]
             facts.append((attr, q_word, val_ids))
         for k, (attr, _, val_ids) in enumerate(facts):
-            ids = (
-                tok.encode("ユーザー: 覚えてください。私の" + attr + "は")
-                + val_ids
-                + tok.encode("です。\n応答: " + attr + "は")
-                + val_ids
-                + tok.encode("ですね。覚えました。")
-                + ([eos] if eos is not None else [])
-            )[:teach_len]
+            ids = build_teach_ids(tok, attr, val_ids, eos)[:teach_len]
             teach_x[k, row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
         qi = random.randrange(K)
         attr, q_word, val_ids = facts[qi]
@@ -179,14 +204,7 @@ def sample_multi_fact_rewrite_batch(tok: SimpleBPETokenizer, batch_size: int, co
         attrs = random.sample(ATTR_SLOTS, K)
         facts = [(attr, q_word, sample_value()) for attr, q_word in attrs]
         for k, (attr, _, val_ids) in enumerate(facts):
-            ids = (
-                tok.encode("ユーザー: 覚えてください。私の" + attr + "は")
-                + val_ids
-                + tok.encode("です。\n応答: " + attr + "は")
-                + val_ids
-                + tok.encode("ですね。覚えました。")
-                + ([eos] if eos is not None else [])
-            )[:teach_len]
+            ids = build_teach_ids(tok, attr, val_ids, eos)[:teach_len]
             teach_x[k, row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
 
         rw_pos = random.randrange(K)

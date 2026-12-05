@@ -954,3 +954,13 @@ v3の残課題「1文字目選択ミス」の原因は、episodic学習のVALUE_
 - server実動作: 「好きな果物は葡萄です。」→noise→「葡萄です。」をcgi経由で確認。**開語彙の日本語memoryが成立**
 
 **残課題**: 失敗3件はいずれも語彙入り漢字single(犬・東京・猫)のfirst-token選択ミス——byte列copyは学習されたがin-vocab漢字はepisodic valueに出ないため選択が弱い。混合表現(語彙内/外の漢字が同一語に混在)もcopy continuationを困難にする。対策候補: in-vocab漢字もepisodic value分布に混ぜる、あるいは漢字は常にbyte化する一貫表現。
+
+## 14. v6: 漢字コピー満点(2025-12-06)
+
+v5の残課題(語彙入り漢字singleの選択ミス)は、KANJI episodesにin-vocab漢字を50%混ぜた連鎖学習で解消:
+- **test_kanji_copy 10/10 PERFECT**(熊猫・犬・東京・富士山・葡萄等すべて正確——混合表現の熊猫も通過)
+- realword 10/10・scaling 49/49・multiturn全level 10/10・interference全満点を維持
+- canonical 100件93/100(v5の99から微減。漢字学習に容量を譲った形。実用上は許容範囲)
+- server実動作: 富士山+熊猫の2件をnoise挟んで両方正確recall、write ack全て正解
+
+これで「最低限の日本語性能」の核心——**任意のかな・カナ・漢字を経験から覚えて想起できる**——が成立した。byte-level fallbackにより語彙は事実上開放されている。

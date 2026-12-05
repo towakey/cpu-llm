@@ -274,6 +274,18 @@ def novel_episode(kind, stoi):
     if random.random() < CANONICAL_WRITE_RATIO:
         query = f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆"
         return query + chr(10) + query
+    if random.random() < float(os.environ.get("GENERIC_RATIO", "0")):
+        # generic statement schema: arbitrary "XはYです" facts retrievable via "Xとは？" type queries
+        write = random.choice([
+            f"{kind}は{value}です。",
+            f"{kind}というのは{value}です。",
+        ])
+        query = random.choice([
+            f"{kind}とは？",
+            f"{kind}は何ですか？",
+            f"{kind}を教えて",
+        ])
+        return f"ユーザー: {write}\n応答: はい。◆\nユーザー: {query}\n応答: {value}です。◆"
     return make_memory_episode(kind, value)
 
 

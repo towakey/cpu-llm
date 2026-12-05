@@ -977,3 +977,16 @@ random日本語Wikipedia記事intro 86KBを収集(fetch_wiki_corpus.py)し、WIK
 **判断**: v7は不採用(serverはv6のまま)。573k paramsにparametric知識を詰め込む路線は容量上限が本質的に低く、このアーキテクチャの thesis(知識はmemoryに置く)とも逸脱する。wiki規模を増やしても根本解決にならない可能性が高い。
 
 **次の更有力な方向**: wikiテキストをparametric学習するのでなくmemoryコンテンツとして扱う(RAG的運用)——コアアーキテクチャの実用テストにもなる。Q20に記録。
+
+## 16. generic schema学習(v8)—— retrievalは一般化するが干渉(2025-12-06)
+
+「好きなXはYです」以外の自然な陳述「XはYです。」→「Xとは？」で想起できるか、GENERIC_RATIO=0.3で連鎖学習(v8)。
+
+**重要な発見**: retrievalは既にschemaを超えて一般化している。学習前のv6でさえ「東京は何ですか？」に対しvalue「日本の首都」のcopyが部分的に出ていた。v8ではほぼ全例でvalueが正確にretrievalされるようになった。
+
+**しかし不採用**:
+- copy continuation/terminationが崩れる(valueの後にゴミやrepetitionが続きexactにならない)
+- realword 10→5、canonical 100件93→75に退行。schema競合と学習容量の contention
+- scaling/multiturn/interference/漢字copy(9/10)は維持
+
+**示唆**: retrieval keyはschema-generalだが、copy fidelityはschema毎の容量を食う。方向は正しいが、現行容量・学習予算では両立しない。大きめモデルか、schema統一(server側canonicalizeを拡張してgeneric文を好きなschemaに変換する方が安いかもしれない)。serverはv6のまま。Q21に追記。

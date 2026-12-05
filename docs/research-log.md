@@ -930,3 +930,16 @@ corpusを全かな+主要漢字を含むよう拡張し、tokenizerを再構築�
 **実語コピーの現状(test_realword_copy.py)**: 2/10 exactだが内訳が重要——おにぎり・さくらは完璧にコピーでき、失敗はほぼ全て「2文字目以降は正しくコピーできるが1文字目の選択を間違える」パターン(ねこ→よこ、ゆき→まき)。旧来の「3文字目以降のcopy不着」とは質が逆転した。原因仮説: 新かな(ね/ぎ/も等)は語彙にはあるがコーパス拡張分でしか出現せずembedding/keyがundertrainedで、first-token selectionの識別が弱い。対策候補: 拡張エピソードの増量か追加学習。
 
 **XAMPP CGI環境**: cgi-bin/memory_chat.py(自動バックエンド起動+中継)とdocs/xampp-setup.mdを追加。XAMPP Apache経由のOpenAI互換APIとして実動作確認済み。
+
+## 12. v4: 実語コピー完全達成(2025-12-05深夜)
+
+v3の残課題「1文字目選択ミス」の原因は、episodic学習のVALUE_CHARSがね/ぎ/ひ/ふ/み/ゆ/も等を含んでいなかったことだった(語彙にはあってもvalue分布に出ない=copy学習信号ゼロ)。VALUE_CHARS_FULL=1で全かな・カナをvalue分布に入れ、v3から1500iter連鎖fine-tuneしたv4の結果:
+
+- **test_realword_copy 10/10 PERFECT**(ねこ・おにぎり・ひつじ・ゆき・かめ等すべて正確コピー)
+- canonical random-kind **100件100/100・200件198/200**
+- scaling **49/49**・multiturn全level 10/10・capacity 21/21(別実施)・interference **20/20+8/8+10/10 全満点**
+- server採用。XAMPP CGI経由で ねこ+おにぎりの2件保持・noise後両方正確recall・write ack全て正解
+
+語彙欠損問題(Q20)はこれで実質解決。教訓の連鎖: newline artifact → 語彙欠損発見 → かな網羅コーパス → 語彙再構築 → 単段階学習失敗 → transplant連鎖学習で復帰 → value分布の偏り修正で完全化。**「文字が語彙にある」だけでは不十分で、学習信号の分布に載っている必要がある**。
+
+残課題: 漢字は依然語彙外(寿司等はたまたま入っているのみ)。byte-level fallbackか漢字対応は長期課題。

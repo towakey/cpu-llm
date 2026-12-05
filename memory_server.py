@@ -132,13 +132,26 @@ class MemoryEngine:
                     memory_state=self.memory_state,
                     update_memory=self.memory_state is None,
                 )
-                commit_ids = prompt_ids + generated + ([self.eos_id] if self.eos_id is not None else [])
-                new_state = self.model.commit_memory(
-                    commit_ids,
-                    memory_state=self.memory_state,
-                    surprise_threshold=SURPRISE_THRESHOLD,
+                # Question turns are never committed: training only ever writes memory
+                # during teach episodes, and committing queries/answers overwrites same-key
+                # fact memory (observed: recall degenerates after one committed QA turn).
+                last_user = ""
+                for line in prompt.strip().splitlines():
+                    if line.startswith("ユーザー: "):
+                        last_user = line[len("ユーザー: "):].strip()
+                is_question = (
+                    last_user.endswith(("か", "か?", "か？", "?", "？"))
+                    or "何ですか" in last_user
+                    or "教えて" in last_user
                 )
-                self.memory_state = (new_state[0].clone(), None)
+                if not is_question:
+                    commit_ids = prompt_ids + generated + ([self.eos_id] if self.eos_id is not None else [])
+                    new_state = self.model.commit_memory(
+                        commit_ids,
+                        memory_state=self.memory_state,
+                        surprise_threshold=SURPRISE_THRESHOLD,
+                    )
+                    self.memory_state = (new_state[0].clone(), None)
             else:
                 state = self.memory_state
                 generated = []

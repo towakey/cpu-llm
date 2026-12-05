@@ -1,0 +1,2 @@
+min_freq=5 vocab_size=3000: 213s vocab=3000 merges=121 compression=1.15
+min_freq=8 vocab_size=3000: 727s vocab=3000 merges=408 compression=1.27

@@ -650,3 +650,25 @@ iter13: 教示7種+クエリ5種の言い換えテンプレート学習（全て
 ### iter14へ: fast/persist分離（issue #4）
 - 訓練のエピソード境界で `reset_fast_state` を適用するよう修正（これまで訓練・サーバーどこでも使われていなかった重大な配線欠陥——分業の学習圧力が存在しなかった）
 - N_MEM_HEADS=4, N_PERSIST_HEADS=2（2 fast + 2 persist）で再学習中
+
+
+## Iteration 14: fast/persistタイムスケール分離の復活 —— 分業创発に成功、commit選択性が次のボトルネック
+
+### 成功
+- **クエリ言い換え 3/3完全解決**（iter11の1/3から）。teach recall 8/8・ack退化ゼロ。
+- **fast/persist分業が設計通り创発**: fast heads gamma 0.976-0.997（半減期28-207tok、実際に減衰）、persist heads gamma 0.99994（半減期~11000tok、準永久）。`reset_fast_state`をエピソード境界に配線した学習圧力が機能。
+- 記憶8/8・copying 16/16復帰・264 tok/s（4head化で速度低下なし）
+- betaの分散が拡大（p10 0.04 / p90 0.56）——選択的書き込みの兆候
+
+### 中立〜微悪
+- retention gain@8w 0.218（iter11比やや低下）、@16w 0.070。長文保持は改善せず。
+- 容量 N=8 65.6%・N=4 68.8%（iter10比微減だが事実用persist headは同数2つのため概ね同等）
+
+### 残課題（サーバーフロー4/7）—— 次のボトルネック特定
+- noise/訂正ターン後にメモリ汚染が蓄積し出力退化（'何ですか何ですか…'繰り返し等）
+- **原因特定: commit_memoryが対話アーティファクト（noise/QAテキスト）を無差別にpersistメモリへ書き込んでいる**。fast/persist分離は成功したが、何をpersistに残すかのcommit選択性が機能していない。
+- surprise gateは存在するが、対話ノイズの除去には不十分
+
+### 次（iter15候補）
+- commit選択性の強化（surprise gate調整 or 内容ベースフィルタ）
+- トークナイザ改善（4MB学習で圧縮1.2→2.0目標、メモリwrite事象あたりの情報量を倍増——容量問題へのゼロアーキテクチャ攻撃）

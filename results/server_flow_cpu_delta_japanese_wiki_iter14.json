@@ -1,0 +1,49 @@
+{
+ "checkpoint": "checkpoints/cpu_delta_japanese_wiki_iter14.pt",
+ "rows": [
+  {
+   "step": "teach",
+   "output": "好きな食べ物はカレーですね。覚えました。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "recall",
+   "output": "あなたの好きな食べ物はカレーです。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "noise",
+   "output": "あなたの趣味は何ですか何ですか何ですか何ですか何ですか何ですか何ですか\n\n\n== 脚注目の一つの一つの一つの一つの一つの",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "recall_after_noise",
+   "output": "あなたの好きな食べ物は何ですか何ですか何ですか何ですか何ですか何ですか\n\n\n== 脚注目指す。\n\n\n== 脚注目指す。\n",
+   "content_ok": false,
+   "echo_degenerate": false
+  },
+  {
+   "step": "correct",
+   "output": "こんにちは。何を手伝いますか。",
+   "content_ok": false,
+   "echo_degenerate": false
+  },
+  {
+   "step": "re_recall",
+   "output": "あなたの好きな食べ物はうどんです。",
+   "content_ok": true,
+   "echo_degenerate": false
+  },
+  {
+   "step": "greet",
+   "output": "あなたの使用OSはんんんんんんんんんんんんんんんんんんんんんんんんんんんんんんんんんん",
+   "content_ok": false,
+   "echo_degenerate": false
+  }
+ ],
+ "passed": 4,
+ "total": 7
+}

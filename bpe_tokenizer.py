@@ -82,10 +82,12 @@ class SimpleBPETokenizer:
 
         vocab = list(self.special_tokens)
         vocab.extend(BYTE_TOKENS)
-        # Rare chars are not seeded: byte fallback covers them, keeping the vocab budget for merges.
-        for ch in sorted(c for c, n in char_counts.items() if n >= min_freq):
-            if ch not in self._special_set:
-                vocab.append(ch)
+        # Rare chars are not seeded: byte fallback covers them. Char seeds are also capped
+        # at 40% of the vocab budget (most frequent first) so merges always get the majority:
+        # merged multi-char tokens compress far better than rare single chars ever can.
+        char_budget = max(0, int(vocab_size * 0.4) - len(vocab))
+        seed_chars = [c for c, n in char_counts.most_common() if n >= min_freq and c not in self._special_set]
+        vocab.extend(sorted(seed_chars[:char_budget]))
 
         merges: list[tuple[str, str]] = []
         while len(vocab) < vocab_size:

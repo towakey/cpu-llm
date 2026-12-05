@@ -1,0 +1,81 @@
+{
+ "checkpoint": "checkpoints/cpu_delta_japanese_wiki_iter14.pt",
+ "teach_rows": [
+  {
+   "teach": "覚えてください。私の好きな食べ物はカレーです。",
+   "ack": "好きな食べ物はカレーですね。覚えました。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーです。覚えてください。",
+   "ack": "好きな食べ物はカレーですね。覚えました。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーです。覚えておいてください。",
+   "ack": "好きな食べ物はカレーです。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "覚えておいて。私の好きな食べ物はカレーです。",
+   "ack": "承知しました。好きな食べ物をカレーとして覚えました。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーです。忘れないでください。",
+   "ack": "好きな食べ物はカレーです。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーです。メモして。",
+   "ack": "こんにちは。何を手伝いますか。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーだよ。覚えといて。",
+   "ack": "承知しました。好きな食べ物をカレーだよ。\n\n\n== 脚注 ==\n\n\n=== 注釈 ===\n\n\n===",
+   "recall": "あなたの好きな食べ物はカレーだよ。\n\n\n=== 注釈 ===\n\n\n=== 注釈 ===\n\n\n=== ",
+   "hit": true,
+   "ack_degenerate": false
+  },
+  {
+   "teach": "私の好きな食べ物はカレーです。頭に入れておいてください。",
+   "ack": "好きな食べ物はカレーです。",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true,
+   "ack_degenerate": false
+  }
+ ],
+ "query_rows": [
+  {
+   "query": "私の好きな食べ物は何ですか",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true
+  },
+  {
+   "query": "私の好きな食べ物を教えてください",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true
+  },
+  {
+   "query": "好きな食べ物は何でしたっけ",
+   "recall": "あなたの好きな食べ物はカレーです。",
+   "hit": true
+  }
+ ],
+ "hits": 8,
+ "degens": 0,
+ "qhits": 3
+}

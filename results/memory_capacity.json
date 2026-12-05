@@ -2,38 +2,38 @@
   "summary": [
     {
       "n_facts": 1,
-      "recall_exact": 0.5,
+      "recall_exact": 1.0,
       "n_queries": 8,
-      "first_taught_recall": 0.5,
-      "last_taught_recall": 0.5
+      "first_taught_recall": 1.0,
+      "last_taught_recall": 1.0
     },
     {
       "n_facts": 2,
-      "recall_exact": 0.875,
+      "recall_exact": 1.0,
       "n_queries": 16,
-      "first_taught_recall": 0.75,
+      "first_taught_recall": 1.0,
       "last_taught_recall": 1.0
     },
     {
       "n_facts": 4,
-      "recall_exact": 0.5625,
+      "recall_exact": 0.6875,
       "n_queries": 32,
       "first_taught_recall": 0.375,
-      "last_taught_recall": 0.875
+      "last_taught_recall": 1.0
     },
     {
       "n_facts": 6,
-      "recall_exact": 0.4375,
+      "recall_exact": 0.7083,
       "n_queries": 48,
-      "first_taught_recall": 0.0,
-      "last_taught_recall": 0.625
+      "first_taught_recall": 0.5,
+      "last_taught_recall": 0.75
     },
     {
       "n_facts": 8,
-      "recall_exact": 0.3594,
+      "recall_exact": 0.6562,
       "n_queries": 64,
-      "first_taught_recall": 0.0,
-      "last_taught_recall": 0.875
+      "first_taught_recall": 0.375,
+      "last_taught_recall": 1.0
     }
   ],
   "rows": [
@@ -61,8 +61,8 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはFedoraです。",
-      "actual": "あなたの好きなエディタはFedorです。",
-      "exact": false
+      "actual": "あなたの好きなエディタはFedoraです。",
+      "exact": true
     },
     {
       "n_facts": 1,
@@ -70,8 +70,8 @@
       "teach_pos": 0,
       "attr": "趣味",
       "expected": "あなたの趣味はHelixです。",
-      "actual": "あなたの趣味はHellixです。",
-      "exact": false
+      "actual": "あなたの趣味はHelixです。",
+      "exact": true
     },
     {
       "n_facts": 1,
@@ -79,8 +79,8 @@
       "teach_pos": 0,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はFedoraです。",
-      "actual": "あなたの好きな動物はFedorです。",
-      "exact": false
+      "actual": "あなたの好きな動物はFedoraです。",
+      "exact": true
     },
     {
       "n_facts": 1,
@@ -88,8 +88,8 @@
       "teach_pos": 0,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物はZedです。",
-      "actual": "あなたの好きな食べ物はHedです。",
-      "exact": false
+      "actual": "あなたの好きな食べ物はZedです。",
+      "exact": true
     },
     {
       "n_facts": 1,
@@ -178,8 +178,8 @@
       "teach_pos": 0,
       "attr": "好きな色",
       "expected": "あなたの好きな色はZedです。",
-      "actual": "あなたの好きな色はHedです。",
-      "exact": false
+      "actual": "あなたの好きな色はZedです。",
+      "exact": true
     },
     {
       "n_facts": 2,
@@ -250,8 +250,8 @@
       "teach_pos": 0,
       "attr": "趣味",
       "expected": "あなたの趣味はペンギンです。",
-      "actual": "あなたの趣味はペンです。",
-      "exact": false
+      "actual": "あなたの趣味はペンギンです。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -259,7 +259,7 @@
       "teach_pos": 0,
       "attr": "好きな色",
       "expected": "あなたの好きな色はOrionです。",
-      "actual": "あなたの好きな色はOulseです。",
+      "actual": "あなたの好きな色はOrisです。",
       "exact": false
     },
     {
@@ -277,8 +277,8 @@
       "teach_pos": 3,
       "attr": "趣味",
       "expected": "あなたの趣味はPulseです。",
-      "actual": "あなたの趣味はPulmです。",
-      "exact": false
+      "actual": "あなたの趣味はPulseです。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -286,8 +286,8 @@
       "teach_pos": 2,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は珊瑚です。",
-      "actual": "あなたの好きな動物は珊祥です。",
-      "exact": false
+      "actual": "あなたの好きな動物は珊瑚です。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -295,8 +295,8 @@
       "teach_pos": 0,
       "attr": "趣味",
       "expected": "あなたの趣味は茶色です。",
-      "actual": "あなたの趣味は茶色です。",
-      "exact": true
+      "actual": "あなたの趣味は茌です。",
+      "exact": false
     },
     {
       "n_facts": 4,
@@ -322,8 +322,8 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色は札幌です。",
-      "actual": "あなたの好きな色は札幹です。",
-      "exact": false
+      "actual": "あなたの好きな色は札幌です。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -331,8 +331,8 @@
       "teach_pos": 2,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物はZedです。",
-      "actual": "あなたの好きな食べ物はHedです。",
-      "exact": false
+      "actual": "あなたの好きな食べ物はZedです。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -367,8 +367,8 @@
       "teach_pos": 0,
       "attr": "使用OS",
       "expected": "あなたの使用OSはFedoraです。",
-      "actual": "あなたの使用OSはFeeeです。",
-      "exact": false
+      "actual": "あなたの使用OSはFedoraです。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -394,7 +394,7 @@
       "teach_pos": 1,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は将棋です。",
-      "actual": "あなたの好きな動物は将�辞です。",
+      "actual": "あなたの好きな動物は将棦です。",
       "exact": false
     },
     {
@@ -403,8 +403,8 @@
       "teach_pos": 2,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所はHelixです。",
-      "actual": "あなたの住んでいる場所はHelaです。",
-      "exact": false
+      "actual": "あなたの住んでいる場所はHelixです。",
+      "exact": true
     },
     {
       "n_facts": 4,
@@ -439,7 +439,7 @@
       "teach_pos": 0,
       "attr": "使用OS",
       "expected": "あなたの使用OSは鍾乳洞です。",
-      "actual": "あなたの使用OSは鍾ギンンです。",
+      "actual": "あなたの使用OSは鍾乳�です。",
       "exact": false
     },
     {
@@ -484,7 +484,7 @@
       "teach_pos": 0,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はHelixです。",
-      "actual": "あなたの好きな動物はHeeelesです。",
+      "actual": "あなたの好きな動物はHelwです。",
       "exact": false
     },
     {
@@ -502,7 +502,7 @@
       "teach_pos": 1,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は鍾乳洞です。",
-      "actual": "あなたの住んでいる場所は飋�です。",
+      "actual": "あなたの住んでいる場所は鍾乳です。",
       "exact": false
     },
     {
@@ -511,8 +511,8 @@
       "teach_pos": 1,
       "attr": "使用OS",
       "expected": "あなたの使用OSは将棋です。",
-      "actual": "あなたの使用OSは将棋です。",
-      "exact": true
+      "actual": "あなたの使用OSは将棑�です。",
+      "exact": false
     },
     {
       "n_facts": 4,
@@ -520,7 +520,7 @@
       "teach_pos": 2,
       "attr": "好きな色",
       "expected": "あなたの好きな色はPulseです。",
-      "actual": "あなたの好きな色はPulです。",
+      "actual": "あなたの好きな色はPulsです。",
       "exact": false
     },
     {
@@ -556,8 +556,8 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはイルカです。",
-      "actual": "あなたの好きなエディタはイルンギです。",
-      "exact": false
+      "actual": "あなたの好きなエディタはイルカです。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -565,8 +565,8 @@
       "teach_pos": 3,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はPulseです。",
-      "actual": "あなたの好きな動物はPulsです。",
-      "exact": false
+      "actual": "あなたの好きな動物はPulseです。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -583,7 +583,7 @@
       "teach_pos": 2,
       "attr": "使用OS",
       "expected": "あなたの使用OSは茶色です。",
-      "actual": "あなたの使用OSは蹹��です。",
+      "actual": "あなたの使用OSは茌�です。",
       "exact": false
     },
     {
@@ -610,8 +610,8 @@
       "teach_pos": 0,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は橙です。",
-      "actual": "あなたの住んでいる場所は橩�です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は橙です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -619,8 +619,8 @@
       "teach_pos": 1,
       "attr": "趣味",
       "expected": "あなたの趣味は横浜です。",
-      "actual": "あなたの趣味は横浜珹です。",
-      "exact": false
+      "actual": "あなたの趣味は横浜です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -646,8 +646,8 @@
       "teach_pos": 5,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物は珊瑚です。",
-      "actual": "あなたの好きな食べ物は珊綶縁内です。",
-      "exact": false
+      "actual": "あなたの好きな食べ物は珊瑚です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -655,7 +655,7 @@
       "teach_pos": 5,
       "attr": "好きな色",
       "expected": "あなたの好きな色は珊瑚です。",
-      "actual": "あなたの好きな色は珊�です。",
+      "actual": "あなたの好きな色は瑚です。",
       "exact": false
     },
     {
@@ -673,7 +673,7 @@
       "teach_pos": 1,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはOrionです。",
-      "actual": "あなたの好きなエディタはOlionです。",
+      "actual": "あなたの好きなエディタはOrixです。",
       "exact": false
     },
     {
@@ -682,8 +682,8 @@
       "teach_pos": 3,
       "attr": "使用OS",
       "expected": "あなたの使用OSはHelixです。",
-      "actual": "あなたの使用OSはHelionです。",
-      "exact": false
+      "actual": "あなたの使用OSはHelixです。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -691,8 +691,8 @@
       "teach_pos": 0,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は茶色です。",
-      "actual": "あなたの住んでいる場所はです。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は茶色です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -700,8 +700,8 @@
       "teach_pos": 2,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物は砂時計です。",
-      "actual": "あなたの好きな食べ物は砂時レーです。",
-      "exact": false
+      "actual": "あなたの好きな食べ物は砂時計です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -709,7 +709,7 @@
       "teach_pos": 2,
       "attr": "使用OS",
       "expected": "あなたの使用OSは鍾乳洞です。",
-      "actual": "あなたの使用OSは北です。",
+      "actual": "あなたの使用OSは餃子です。",
       "exact": false
     },
     {
@@ -727,7 +727,7 @@
       "teach_pos": 0,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所はペンギンです。",
-      "actual": "あなたの住んでいる場所はペDulesesです。",
+      "actual": "あなたの住んでいる場所はペンです。",
       "exact": false
     },
     {
@@ -736,7 +736,7 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色は札幌です。",
-      "actual": "あなたの好きな色は札幾です。",
+      "actual": "あなたの好きな色は札幹�一です。",
       "exact": false
     },
     {
@@ -745,8 +745,8 @@
       "teach_pos": 3,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタは餃子です。",
-      "actual": "あなたの好きなエディタは餃です。",
-      "exact": false
+      "actual": "あなたの好きなエディタは餃子です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -781,7 +781,7 @@
       "teach_pos": 0,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はペンギンです。",
-      "actual": "あなたの好きな動物はペンです。",
+      "actual": "あなたの好きな動物はペンギです。",
       "exact": false
     },
     {
@@ -790,8 +790,8 @@
       "teach_pos": 3,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所はオーロラです。",
-      "actual": "あなたの住んでいる場所はオーオー飾です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所はオーロラです。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -808,8 +808,8 @@
       "teach_pos": 2,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名は砂時計です。",
-      "actual": "あなたのプロジェクト名は砂時��です。",
-      "exact": false
+      "actual": "あなたのプロジェクト名は砂時計です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -844,8 +844,8 @@
       "teach_pos": 2,
       "attr": "趣味",
       "expected": "あなたの趣味は珊瑚です。",
-      "actual": "あなたの趣味は珊�aです。",
-      "exact": false
+      "actual": "あなたの趣味は珊瑚です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -889,8 +889,8 @@
       "teach_pos": 0,
       "attr": "好きな色",
       "expected": "あなたの好きな色は茶色です。",
-      "actual": "あなたの好きな色は达imです。",
-      "exact": false
+      "actual": "あなたの好きな色は茶色です。",
+      "exact": true
     },
     {
       "n_facts": 6,
@@ -943,7 +943,7 @@
       "teach_pos": 3,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタは珊瑚です。",
-      "actual": "あなたの好きなエディタは珊�です。",
+      "actual": "あなたの好きなエディタは珊糳です。",
       "exact": false
     },
     {
@@ -952,7 +952,7 @@
       "teach_pos": 0,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名はペンギンです。",
-      "actual": "あなたのプロジェクト名はペンパン左です。",
+      "actual": "あなたのプロジェクト名はペンロラです。",
       "exact": false
     },
     {
@@ -988,7 +988,7 @@
       "teach_pos": 3,
       "attr": "趣味",
       "expected": "あなたの趣味はDebianです。",
-      "actual": "あなたの趣味はDellです。",
+      "actual": "あなたの趣味はDeです。",
       "exact": false
     },
     {
@@ -997,7 +997,7 @@
       "teach_pos": 2,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はFedoraです。",
-      "actual": "あなたの好きな動物はFeli�です。",
+      "actual": "あなたの好きな動物はFeです。",
       "exact": false
     },
     {
@@ -1006,8 +1006,8 @@
       "teach_pos": 4,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は橙です。",
-      "actual": "あなたの住んでいる場所は�です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は橙です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1015,7 +1015,7 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタは茶色です。",
-      "actual": "あなたの好きなエディタは�山です。",
+      "actual": "あなたの好きなエディタは�です。",
       "exact": false
     },
     {
@@ -1024,7 +1024,7 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色はPulseです。",
-      "actual": "あなたの好きな色はPell..........................",
+      "actual": "あなたの好きな色はPulです。",
       "exact": false
     },
     {
@@ -1042,8 +1042,8 @@
       "teach_pos": 5,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名はHelixです。",
-      "actual": "あなたのプロジェクト名はHell.........................",
-      "exact": false
+      "actual": "あなたのプロジェクト名はHelixです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1051,8 +1051,8 @@
       "teach_pos": 3,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はパスタです。",
-      "actual": "あなたの好きな動物はパラです。",
-      "exact": false
+      "actual": "あなたの好きな動物はパスタです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1060,7 +1060,7 @@
       "teach_pos": 2,
       "attr": "趣味",
       "expected": "あなたの趣味はOrionです。",
-      "actual": "あなたの趣味はOaatです。",
+      "actual": "あなたの趣味はOrianです。",
       "exact": false
     },
     {
@@ -1078,7 +1078,7 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタは鍾乳洞です。",
-      "actual": "あなたの好きなエディタは�好きな表です。",
+      "actual": "あなたの好きなエディタは鍾��です。",
       "exact": false
     },
     {
@@ -1087,7 +1087,7 @@
       "teach_pos": 1,
       "attr": "使用OS",
       "expected": "あなたの使用OSはZedです。",
-      "actual": "あなたの使用OSはVebianです。",
+      "actual": "あなたの使用OSはZです。",
       "exact": false
     },
     {
@@ -1132,7 +1132,7 @@
       "teach_pos": 0,
       "attr": "使用OS",
       "expected": "あなたの使用OSは横浜です。",
-      "actual": "あなたの使用OSは横浜いesです。",
+      "actual": "あなたの使用OSは横浜��です。",
       "exact": false
     },
     {
@@ -1141,8 +1141,8 @@
       "teach_pos": 5,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は札幌です。",
-      "actual": "あなたの好きな動物は札�onです。",
-      "exact": false
+      "actual": "あなたの好きな動物は札幌です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1150,7 +1150,7 @@
       "teach_pos": 2,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物は将棋です。",
-      "actual": "あなたの好きな食べ物は将棷です。",
+      "actual": "あなたの好きな食べ物は将棌です。",
       "exact": false
     },
     {
@@ -1177,7 +1177,7 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色はペンギンです。",
-      "actual": "あなたの好きな色はペン？iです。",
+      "actual": "あなたの好きな色はペ色です。",
       "exact": false
     },
     {
@@ -1195,8 +1195,8 @@
       "teach_pos": 7,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名は珊瑚です。",
-      "actual": "あなたのプロジェクト名は珊竹です。",
-      "exact": false
+      "actual": "あなたのプロジェクト名は珊瑚です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1213,8 +1213,8 @@
       "teach_pos": 2,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は橙です。",
-      "actual": "あなたの住んでいる場所は�です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は橙です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1222,7 +1222,7 @@
       "teach_pos": 3,
       "attr": "好きな食べ物",
       "expected": "あなたの好きな食べ物は砂時計です。",
-      "actual": "あなたの好きな食べ物は砂時��です。",
+      "actual": "あなたの好きな食べ物は砂時号です。",
       "exact": false
     },
     {
@@ -1231,8 +1231,8 @@
       "teach_pos": 0,
       "attr": "趣味",
       "expected": "あなたの趣味は横浜です。",
-      "actual": "あなたの趣味は横浜温esです。",
-      "exact": false
+      "actual": "あなたの趣味は横浜です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1240,8 +1240,8 @@
       "teach_pos": 5,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはHelixです。",
-      "actual": "あなたの好きなエディタはHelズです。",
-      "exact": false
+      "actual": "あなたの好きなエディタはHelixです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1249,7 +1249,7 @@
       "teach_pos": 1,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は茶色です。",
-      "actual": "あなたの好きな動物は詩です。",
+      "actual": "あなたの好きな動物は茌です。",
       "exact": false
     },
     {
@@ -1276,8 +1276,8 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色は餃子です。",
-      "actual": "あなたの好きな色は餃です。",
-      "exact": false
+      "actual": "あなたの好きな色は餃子です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1294,7 +1294,7 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはイルカです。",
-      "actual": "あなたの好きなエディタはイイオオオオオオオオオオオオオオオオオオオオオオオオオオオ",
+      "actual": "あなたの好きなエディタはイル横浜です。",
       "exact": false
     },
     {
@@ -1303,8 +1303,8 @@
       "teach_pos": 5,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は札幌です。",
-      "actual": "あなたの好きな動物は札婜です。",
-      "exact": false
+      "actual": "あなたの好きな動物は札幌です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1321,8 +1321,8 @@
       "teach_pos": 3,
       "attr": "使用OS",
       "expected": "あなたの使用OSはDebianです。",
-      "actual": "あなたの使用OSはDebweです。",
-      "exact": false
+      "actual": "あなたの使用OSはDebianです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1330,8 +1330,8 @@
       "teach_pos": 4,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所はオーロラです。",
-      "actual": "あなたの住んでいる場所はオーオオオオオオオオオオオオオオオオオオオオオオオオオオオ",
-      "exact": false
+      "actual": "あなたの住んでいる場所はオーロラです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1348,7 +1348,7 @@
       "teach_pos": 1,
       "attr": "好きな色",
       "expected": "あなたの好きな色はDebianです。",
-      "actual": "あなたの好きな色はDelsです。",
+      "actual": "あなたの好きな色はDelixです。",
       "exact": false
     },
     {
@@ -1357,8 +1357,8 @@
       "teach_pos": 0,
       "attr": "趣味",
       "expected": "あなたの趣味は砂時計です。",
-      "actual": "あなたの趣味は砂時�色です。",
-      "exact": false
+      "actual": "あなたの趣味は砂時計です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1366,8 +1366,8 @@
       "teach_pos": 2,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は札幌です。",
-      "actual": "あなたの住んでいる場所は札です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は札幌です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1402,8 +1402,8 @@
       "teach_pos": 3,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタはHelixです。",
-      "actual": "あなたの好きなエディタはHelsです。",
-      "exact": false
+      "actual": "あなたの好きなエディタはHelixです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1411,8 +1411,8 @@
       "teach_pos": 1,
       "attr": "趣味",
       "expected": "あなたの趣味はパスタです。",
-      "actual": "あなたの趣味はパスタざです。",
-      "exact": false
+      "actual": "あなたの趣味はパスタです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1420,8 +1420,8 @@
       "teach_pos": 6,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は珊瑚です。",
-      "actual": "あなたの住んでいる場所は珊�です。",
-      "exact": false
+      "actual": "あなたの住んでいる場所は珊瑚です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1429,7 +1429,7 @@
       "teach_pos": 3,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名はDebianです。",
-      "actual": "あなたのプロジェクト名はDeltamです。",
+      "actual": "あなたのプロジェクト名はDeです。",
       "exact": false
     },
     {
@@ -1438,8 +1438,8 @@
       "teach_pos": 0,
       "attr": "好きなエディタ",
       "expected": "あなたの好きなエディタは札幌です。",
-      "actual": "あなたの好きなエディタは札���です。",
-      "exact": false
+      "actual": "あなたの好きなエディタは札幌です。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1447,7 +1447,7 @@
       "teach_pos": 2,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物は将棋です。",
-      "actual": "あなたの好きな動物は将�です。",
+      "actual": "あなたの好きな動物は将棑です。",
       "exact": false
     },
     {
@@ -1465,8 +1465,8 @@
       "teach_pos": 5,
       "attr": "使用OS",
       "expected": "あなたの使用OSはPulseです。",
-      "actual": "あなたの使用OSはPulです。",
-      "exact": false
+      "actual": "あなたの使用OSはPulseです。",
+      "exact": true
     },
     {
       "n_facts": 8,
@@ -1483,7 +1483,7 @@
       "teach_pos": 1,
       "attr": "プロジェクト名",
       "expected": "あなたのプロジェクト名はHelixです。",
-      "actual": "あなたのプロジェクト名はHeddです。",
+      "actual": "あなたのプロジェクト名はHedです。",
       "exact": false
     },
     {
@@ -1492,7 +1492,7 @@
       "teach_pos": 2,
       "attr": "使用OS",
       "expected": "あなたの使用OSはFedoraです。",
-      "actual": "あなたの使用OSはFeddです。",
+      "actual": "あなたの使用OSはFです。",
       "exact": false
     },
     {
@@ -1501,7 +1501,7 @@
       "teach_pos": 0,
       "attr": "住んでいる場所",
       "expected": "あなたの住んでいる場所は珊瑚です。",
-      "actual": "あなたの住んでいる場所は�色です。",
+      "actual": "あなたの住んでいる場所は�です。",
       "exact": false
     },
     {
@@ -1528,7 +1528,7 @@
       "teach_pos": 3,
       "attr": "好きな動物",
       "expected": "あなたの好きな動物はZedです。",
-      "actual": "あなたの好きな動物はHeddです。",
+      "actual": "あなたの好きな動物はZed-です。",
       "exact": false
     },
     {

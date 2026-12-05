@@ -1,1 +1,40 @@
 step=   0 loss=10.7508 elapsed=0.4s
+step= 300 loss=1.0543 elapsed=65.0s
+step= 600 loss=4.4974 elapsed=129.2s
+step= 900 loss=2.3730 elapsed=189.1s
+step=1200 loss=4.8796 elapsed=247.2s
+step=1500 loss=4.9051 elapsed=308.0s
+step=1800 loss=0.3770 elapsed=369.8s
+step=2100 loss=4.4185 elapsed=430.4s
+step=2400 loss=0.1049 elapsed=492.9s
+step=2700 loss=0.2477 elapsed=552.9s
+step=3000 loss=3.7279 elapsed=617.1s
+step=3300 loss=0.1108 elapsed=680.1s
+step=3600 loss=0.0226 elapsed=745.6s
+step=3900 loss=0.0016 elapsed=807.9s
+step=4200 loss=0.0152 elapsed=869.7s
+step=4500 loss=0.0012 elapsed=931.6s
+step=4800 loss=3.6844 elapsed=992.2s
+step=5100 loss=0.0861 elapsed=1054.3s
+step=5400 loss=3.5133 elapsed=1119.0s
+step=5700 loss=0.0075 elapsed=1181.5s
+step=5999 loss=0.0095 elapsed=1245.4s
+{
+  "arch": "cpu_delta_lm_japanese_bpe",
+  "params": 1186440,
+  "vocab_size": 2000,
+  "max_iters": 6000,
+  "elapsed_sec": 1245.36,
+  "ms_per_iter": 207.56,
+  "final_loss": 0.0095
+}
+{
+  "core_exact": "8/8",
+  "holdout_in_context_exact": "16/16",
+  "cross_session_recall_exact": "8/8",
+  "cross_session_after_noise_exact": "8/8",
+  "cross_session_rewrite_exact": "8/8",
+  "cpu_decode_tok_per_sec": 264.1,
+  "wiki_val_loss": 4.1401,
+  "wiki_train_loss_reference": 4.0668
+}

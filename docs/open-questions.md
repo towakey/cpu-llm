@@ -59,3 +59,7 @@ generic「XはYです。」episodesで retrievalは強く一般化したが、co
 ### Q23追記(同日の切り分け)
 
 fresh memoryでも寿司recallがnoise zeroで失敗(リ司/ケこ——1文字目選択ミスの型)——**蓄積劣化ではなかった**。eval suiteが全てpassするのにserver実会話で失敗する条件の切り分けが必要: (a)test_kanji_copy/realwordには寿司(語彙入り漢字の複合語)が含まれていない——東京は成功するので語彙入り漢字一般ではない (b)evalのcanonical writeとserverのcanonicalize経路の差 (c)ack/noise turnの書き込みがcontinuation keyに与える影響。再現条件の特定が次の第一歩。
+
+### Q23追記2: value類似干渉
+
+write-echo除去後も、値が接頭を共有するfact対(日本の首都/日本一高い山)でcopy continuationが混線する例が残った(出力に両方の断片)。byte-level類似value同士のcopy干渉と見られる。keys側かvalues側かの切り分けが必要。

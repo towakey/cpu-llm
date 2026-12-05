@@ -123,10 +123,28 @@ def message_content(message):
     return content
 
 
+FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|(?:(?!好きな)[^は？\s、。]{1,15})は[^。？、]{1,30}(?:です[。]?|で[、。]))")
+
+
+def is_fact_write(content):
+    return bool(FACT_WRITE_RE.search(content))
+
+
 def messages_to_prompt(messages):
-    # full conversation history; prefix training made the model robust to multi-turn context
+    # full conversation history; prefix training made the model robust to multi-turn context.
+    # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
+    # the fact lives in memory, and its echo in context breaks first-token selection (Q23). upgrade by write-echo episodic training
+    last_user = max((i for i, m in enumerate(messages) if m.get("role", "user") == "user"), default=-1)
+    skip = set()
+    for i, message in enumerate(messages):
+        if message.get("role", "user") == "user" and i < last_user and is_fact_write(message_content(message).strip()):
+            skip.add(i)
+            if i + 1 < len(messages) and messages[i + 1].get("role") == "assistant" and message_content(messages[i + 1]).strip().startswith("はい"):
+                skip.add(i + 1)
     lines = []
-    for message in messages:
+    for i, message in enumerate(messages):
+        if i in skip:
+            continue
         content = message_content(message).strip().replace("◆", "")
         if not content:
             continue

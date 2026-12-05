@@ -1012,3 +1012,9 @@ Q22の選択肢(b)——server側canonicalize——が完全に成功。v8の学
 ## 19. 実用ストレスと経験蓄積の劣化観測(2025-12-06)
 
 30turn混合会話(5fact+noise交互)のserver統合テストで9/10。失敗した東京recallは短いcontextでは成功するため、**長い履歴がcopy continuationを劣化させる**ことを確認。さらに1日分のテスト書き込みが蓄積したmemoryでは、noise zeroでも寿司recallが失敗——**経験蓄積そのものがmemoryを劣化させる**兆候。これは「動作させるたびに経験を学習する」ビジョンの核心課題としてQ23に記録。次の最優先研究対象。
+
+## 20. write-echo干渉の特定とserver側解消(2025-12-06)
+
+Q23の再現条件を特定: **fact write turnが会話contextに残っていると1文字目選択が失敗する**(fresh queryのみなら正解、write echoありだと寿司→リ司)。eval suiteがpassしていたのはevalがwrite文をcontextに含めないためだった。server側で「後続のuser発言がある過去のfact write turn(+そのack)をpromptから除去」する修正で解消——factはmemoryにあるのだからcontextに要らない、というthesisにも一致。修正後はwrite echo条件でも寿司recall成功。
+
+残課題: 30turn stressで東京→日本の首都のみ失敗。出力に両方のvalueの断片(日本語/い山)が混ざるため、**値が類似する複数fact(日本の首都/日本一高い山)間のcopy干渉**と見られる。Q23に記録。

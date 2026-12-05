@@ -1,0 +1,70 @@
+{
+ "checkpoint": "checkpoints/cpu_delta_japanese_wiki_iter11.pt",
+ "rows": [
+  {
+   "first": 3.974,
+   "second_with_mem": 3.754,
+   "second_fresh_mem": 3.974,
+   "other_with_mem": 2.706,
+   "other_fresh_mem": 2.626,
+   "mem_gain": 0.22,
+   "other_delta": -0.08
+  },
+  {
+   "first": 3.485,
+   "second_with_mem": 3.248,
+   "second_fresh_mem": 3.485,
+   "other_with_mem": 3.73,
+   "other_fresh_mem": 3.638,
+   "mem_gain": 0.236,
+   "other_delta": -0.092
+  },
+  {
+   "first": 4.193,
+   "second_with_mem": 3.787,
+   "second_fresh_mem": 4.193,
+   "other_with_mem": 3.965,
+   "other_fresh_mem": 3.851,
+   "mem_gain": 0.406,
+   "other_delta": -0.114
+  },
+  {
+   "first": 3.176,
+   "second_with_mem": 2.901,
+   "second_fresh_mem": 3.176,
+   "other_with_mem": 4.494,
+   "other_fresh_mem": 4.373,
+   "mem_gain": 0.275,
+   "other_delta": -0.121
+  },
+  {
+   "first": 3.145,
+   "second_with_mem": 2.93,
+   "second_fresh_mem": 3.145,
+   "other_with_mem": 4.505,
+   "other_fresh_mem": 4.43,
+   "mem_gain": 0.216,
+   "other_delta": -0.075
+  },
+  {
+   "first": 3.911,
+   "second_with_mem": 3.681,
+   "second_fresh_mem": 3.911,
+   "other_with_mem": 2.869,
+   "other_fresh_mem": 2.817,
+   "mem_gain": 0.231,
+   "other_delta": -0.052
+  }
+ ],
+ "averages": {
+  "first": 3.647,
+  "second_with_mem": 3.384,
+  "second_fresh_mem": 3.647,
+  "other_with_mem": 3.711,
+  "other_fresh_mem": 3.623,
+  "mem_gain": 0.264,
+  "other_delta": -0.089
+ },
+ "n_windows": 8,
+ "block": 64
+}

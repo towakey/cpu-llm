@@ -537,7 +537,7 @@ def main():
         r = torch.rand(()).item()
         if use_wiki and r < 0.35:
             if use_seqwiki:
-                seqs = sample_wiki_seq_batch(wiki_train_chunks, cfg.block_size, 4)
+                seqs = sample_wiki_seq_batch(wiki_train_chunks, cfg.block_size, 4, n_windows=int(os.environ.get("SEQW", "3")))
                 loss = torch.zeros(())
                 state = None
                 nw = len(seqs[0])

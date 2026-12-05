@@ -44,6 +44,11 @@ model = ac.TinyConvGqaNextMemory(
     )
 model.load_state_dict(checkpoint["model_state"], strict=False)
 model.eval()
+# inference-time retrieval sharpness override for interference experiments (Q23)
+if os.environ.get("HIDDEN_BETA_SCALE"):
+    model.hidden_beta_scale = float(os.environ["HIDDEN_BETA_SCALE"])
+if os.environ.get("CROWD_BETA_FACTOR"):
+    model.crowd_beta_factor = float(os.environ["CROWD_BETA_FACTOR"])
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()

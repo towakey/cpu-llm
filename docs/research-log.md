@@ -1022,3 +1022,13 @@ Q23の再現条件を特定: **fact write turnが会話contextに残っている
 ## 21. selective writeで干渉を部分改善(2025-12-06)
 
 noise write仮説の検証: fact形以外(query・挨拶等)をmemoryに書かないSELECTIVE_WRITEで、stress 8/10だが**失敗がgarbageからnear-missに改善**(日本語首都です。——value日本の首都の1字置換)。noise writeは確かに干渉源だった。残る混線は日本の首都/日本一高い山のような接頭共有value対のbyte-level copy干渉で、これはアーキテクチャレベルの課題(Q23の核心)。SELECTIVE_WRITE=1を既定で採用。
+
+## 22. value copy混線の構造的原因を特定(2025-12-06)
+
+β4でも出力が完全に不変 → fact選択(first-token)は正しく、**copy continuationが混線**していると確定。メカニズム: 日本の首都と日本一高い山は接頭「日本」を共有する。位置3のトークンをcopyする際、keyは先行トークン列(日本)から作られるが**両factで同一**——n-gram keyは構造的に区別不可能。fact識別情報を持てるのはhidden keyのみだが、continuation位置でのhidden keyの識別力が不足。
+
+結論: **shared-prefix valueに対するcopy continuation混線は、keyが局所n-gramのみに依存するアーキテクチャの本質的限界**。解決方向:
+1. hard-negative episodic学習(接頭共有value対を学習データに混入し、hidden keyに識別を強制する)——次期学習runの第一候補
+2. continuation keyにepisode起点からの相対位置やfact識別子を埋め込むアーキテクチャ改修——bigger work
+
+これはQ23の最終的な核心であり、continual memory研究として最も面白い残課題。

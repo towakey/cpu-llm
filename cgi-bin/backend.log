@@ -1,0 +1,16 @@
+serving tiny-titans-cpu on http://127.0.0.1:8000/v1
+"GET /v1/models HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"GET /v1/models HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -

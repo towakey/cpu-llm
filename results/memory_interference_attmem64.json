@@ -1,6 +1,6 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
-  "normal_exact": 20,
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy384_mem64_v3_seed1337.pt",
+  "normal_exact": 19,
   "normal_total": 20,
   "ack_exact": 8,
   "ack_total": 8,
@@ -8,7 +8,7 @@
   "memory_total": 10,
   "groups": {
     "normal-1": {
-      "exact": 5,
+      "exact": 4,
       "total": 5
     },
     "ack-1": {
@@ -82,8 +82,8 @@
       "group": "normal-1",
       "case": "日本語で答えて",
       "expected": "はい。日本語で答えます。",
-      "actual": "はい。日本語で答えます。",
-      "exact": true
+      "actual": "はい。すしです。",
+      "exact": false
     },
     {
       "group": "normal-1",

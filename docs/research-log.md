@@ -915,3 +915,18 @@ encodeのfallbackは未収録charを`
 corpusを全かな+主要漢字を含むよう拡張し、tokenizerを再構築、モデル lineageを再学習する必要がある。
 単一charは必ずvocabに入る保証をつける。評価の`ch in stoi`filterはcoverage問題を隠蔽していたため、
 今後はfilterに頼らない評価も併記すべき。
+
+## 11. greedy384語彙修正とchained transplant学習(2025-12-05夜)
+
+語彙欠損(ね/ぎ/も等が改行トークン化)の修正として、かな全網羅コーパス+greedy384語彙で再構築。
+
+**重要な negative result**: 384語彙でゼロから3000iter学習したv2は、scaling 47/49・interference満点なのに canonical manyfacts 10/76・multiturn 0/10に壊滅。copy-cacheのkey構造は単段階学習では形成されない( prefix6で見た連鎖学習の法則の再確認)。
+
+**解決**: INIT_CHECKPOINT transplant(256→384語彙へ embedding/head/copy_null_keyを引き継ぎ)で連鎖学習したv3(2000iter)は全指標を回復:
+- canonical random-kind **100件100/100・200件200/200**(greedy256最良モデルと完全互角)
+- multiturn全level 10/10・scaling **49/49**・capacity 21/21・interference 19/20+8/8+10/10
+- server採用済み。XAMPP CGI経由で「好きな食べ物はおにぎりです。」→noise→「おにぎりです。」を確認(旧モデルではおにぎりは表現不可能だった)
+
+**実語コピーの現状(test_realword_copy.py)**: 2/10 exactだが内訳が重要——おにぎり・さくらは完璧にコピーでき、失敗はほぼ全て「2文字目以降は正しくコピーできるが1文字目の選択を間違える」パターン(ねこ→よこ、ゆき→まき)。旧来の「3文字目以降のcopy不着」とは質が逆転した。原因仮説: 新かな(ね/ぎ/も等)は語彙にはあるがコーパス拡張分でしか出現せずembedding/keyがundertrainedで、first-token selectionの識別が弱い。対策候補: 拡張エピソードの増量か追加学習。
+
+**XAMPP CGI環境**: cgi-bin/memory_chat.py(自動バックエンド起動+中継)とdocs/xampp-setup.mdを追加。XAMPP Apache経由のOpenAI互換APIとして実動作確認済み。

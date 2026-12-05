@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy384_mem64_v3_seed1337.pt",
   "exact": 21,
   "total": 21,
   "accuracy": 1.0,

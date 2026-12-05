@@ -16,7 +16,10 @@ def main():
     counts = Counter()
     for size in range(2, MAX_LEN + 1):
         counts.update(text[pos:pos + size] for pos in range(len(text) - size + 1))
-    pieces = set(chars)
+    byte_pieces = set()
+    if __import__("os").environ.get("BYTE_TOKENS", "0") == "1":
+        byte_pieces = {chr(b) for b in range(0x80, 0x100)}
+    pieces = set(chars) | byte_pieces
     ranked = sorted(counts, key=lambda piece: counts[piece] * (len(piece) - 1), reverse=True)
     for piece in ranked:
         if len(pieces) >= VOCAB_SIZE:
@@ -24,7 +27,8 @@ def main():
         if counts[piece] < 8 or "◆" in piece:
             continue
         pieces.add(piece)
-    tokens = sorted(pieces, key=lambda piece: (-len(piece), piece))
+    # byte tokens sort last so vocab indices stay compatible with non-byte builds (transplant chaining)
+    tokens = sorted(pieces, key=lambda piece: (piece in byte_pieces, -len(piece), piece))
     stoi = {piece: index for index, piece in enumerate(tokens)}
     itos = {index: piece for piece, index in stoi.items()}
     DST.mkdir(parents=True, exist_ok=True)

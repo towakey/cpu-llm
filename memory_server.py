@@ -61,24 +61,13 @@ def clone_part(value):
 
 
 def encode(text):
-    ids = []
-    pos = 0
-    max_len = max((len(token) for token in stoi), default=1)
-    while pos < len(text):
-        for size in range(min(max_len, len(text) - pos), 0, -1):
-            piece = text[pos:pos + size]
-            if piece in stoi:
-                ids.append(stoi[piece])
-                pos += size
-                break
-        else:
-            ids.append(stoi.get(chr(10), 0))
-            pos += 1
-    return ids or [stoi.get(chr(10), 0)]
+    import tokutil
+    return tokutil.encode(text, stoi) or [stoi.get(chr(10), 0)]
 
 
 def decode(ids):
-    return "".join(itos[i] for i in ids)
+    import tokutil
+    return tokutil.decode(ids, itos)
 
 
 def chunks(values, size):

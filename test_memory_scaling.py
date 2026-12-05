@@ -16,20 +16,8 @@ VALUE_CHARS = "あいうえおかがきけこごさざしすせただちって�
 
 
 def encode(text, stoi):
-    ids = []
-    pos = 0
-    max_len = max((len(token) for token in stoi), default=1)
-    while pos < len(text):
-        for size in range(min(max_len, len(text) - pos), 0, -1):
-            piece = text[pos:pos + size]
-            if piece in stoi:
-                ids.append(stoi[piece])
-                pos += size
-                break
-        else:
-            ids.append(stoi.get(chr(10), 0))
-            pos += 1
-    return ids
+    import tokutil
+    return tokutil.encode(text, stoi)
 
 
 @torch.no_grad()
@@ -53,7 +41,8 @@ def generate(model, stoi, itos, prompt, state):
             break
         output.append(next_id)
         ids.append(next_id)
-    return "".join(itos[i] for i in output).strip()
+    import tokutil
+    return tokutil.decode(output, itos).strip()
 
 
 def fact(kind, value):

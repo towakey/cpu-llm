@@ -56,20 +56,8 @@ CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/japanese_ins
 
 
 def encode(text, stoi):
-    ids = []
-    pos = 0
-    max_len = max((len(token) for token in stoi), default=1)
-    while pos < len(text):
-        for size in range(min(max_len, len(text) - pos), 0, -1):
-            piece = text[pos:pos + size]
-            if piece in stoi:
-                ids.append(stoi[piece])
-                pos += size
-                break
-        else:
-            ids.append(stoi.get(chr(10), 0))
-            pos += 1
-    return ids
+    from tokutil import encode as byte_aware_encode
+    return byte_aware_encode(text, stoi)
 
 
 def encode_prompt_response(text, stoi):
@@ -246,6 +234,9 @@ def novel_episode(kind, stoi):
         value = (unit * ((length + unit_len - 1) // unit_len))[:length]
     elif random.random() < float(os.environ.get("REALWORD_RATIO", "0")):
         value = random.choice(REAL_WORDS)
+    elif random.random() < float(os.environ.get("KANJI_RATIO", "0")):
+        # random kanji encode as UTF-8 byte sequences (not in vocab); teaches byte-sequence copying
+        value = "".join(chr(random.randint(0x4E00, 0x9FFF)) for _ in range(random.choice([1, 2, 3])))
     else:
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
     if random.random() < DELIM_RATIO:

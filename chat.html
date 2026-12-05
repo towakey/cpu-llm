@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cpu-llm チャット</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Meiryo", sans-serif; background: #1a1b1e; color: #e8e8e8; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 10px 16px; background: #25262b; border-bottom: 1px solid #3a3b40; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+  header .dot.on { background: #4caf50; }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; font-size: 14px; }
+  .user { align-self: flex-end; background: #2f6db5; }
+  .bot { align-self: flex-start; background: #2c2d33; border: 1px solid #3a3b40; }
+  .sys { align-self: center; background: none; color: #888; font-size: 12px; }
+  #inputbar { display: flex; gap: 8px; padding: 12px 16px; background: #25262b; border-top: 1px solid #3a3b40; }
+  #input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a3b40; background: #1a1b1e; color: #e8e8e8; font-size: 14px; }
+  #input:focus { outline: none; border-color: #2f6db5; }
+  button { padding: 10px 18px; border: none; border-radius: 8px; background: #2f6db5; color: #fff; cursor: pointer; font-size: 14px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .hint { font-size: 11px; color: #777; padding: 4px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="status"></span>
+  <strong>cpu-llm</strong> — CPU-only 日本語LM（fast/persistメモリ搭載 iter14）
+</header>
+<div class="hint">「私の好きな食べ物はカレーです。覚えてください。」と教えると記憶し、別の会話で「好きな食べ物は何ですか」と聞くと想起します。</div>
+<div id="log"></div>
+<div id="inputbar">
+  <input id="input" placeholder="メッセージを入力..." autofocus>
+  <button id="send">送信</button>
+</div>
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const dot = document.getElementById('status');
+const history = [];
+
+function add(role, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function checkBackend() {
+  try {
+    const r = await fetch('api.php', { method: 'POST', body: '{}' });
+    dot.className = 'dot on';  // api.php responds (400 is fine, means PHP works)
+  } catch { dot.className = 'dot'; }
+}
+checkBackend();
+
+async function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  add('user', text);
+  history.push({ role: 'user', content: text });
+  sendBtn.disabled = true;
+  const thinking = add('bot', '...');
+  try {
+    const r = await fetch('api.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history.slice(-4) }),
+    });
+    const data = await r.json();
+    const reply = data.choices?.[0]?.message?.content ?? ('エラー: ' + (data.error?.message || data.error || r.status));
+    thinking.textContent = reply;
+    history.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    thinking.textContent = '通信エラー: ' + e.message;
+  }
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+sendBtn.onclick = send;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+add('sys', 'cpu-llm チャットを開始しました');
+</script>
+</body>
+</html>

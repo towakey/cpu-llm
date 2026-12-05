@@ -15,6 +15,22 @@ import arch_compare as ac
 ROOT = Path(__file__).parent
 CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy640_mem64_v7_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
+KNOWLEDGE_PATH = ROOT / "hermes_knowledge.json"
+
+
+def load_knowledge():
+    if KNOWLEDGE_PATH.exists():
+        return json.loads(KNOWLEDGE_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_knowledge(index):
+    KNOWLEDGE_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# retrieval-grounded conversation: facts about the same topic accumulate into a compound value
+# instead of overwriting each other (topic -> list of aspects)
+knowledge_index = load_knowledge()
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
 BLOCK_SIZE = ac.BLOCK_SIZE
@@ -170,7 +186,7 @@ def messages_to_prompt(messages):
                 content = match.group(1) + "。"
             else:
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？)", content)
+                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", content)
                 if qm:
                     content = "好きな" + qm.group(1) + "は？"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
@@ -197,10 +213,15 @@ def latest_user_memory_text(messages):
                 if not name.startswith("好きな"):
                     parts.append((name, value))
             if parts:
-                return "".join(
-                    f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
-                    for name, value in parts
-                )
+                out = []
+                for name, value in parts:
+                    aspects = knowledge_index.setdefault(name, [])
+                    if value not in aspects:
+                        aspects.append(value)
+                    compound = "と".join(aspects)
+                    out.append(f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {compound}です。◆" + chr(10))
+                save_knowledge(knowledge_index)
+                return "".join(out)
             return "ユーザー: " + content + chr(10)
     return None
 

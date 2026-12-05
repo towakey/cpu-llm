@@ -1104,3 +1104,18 @@ width160で更なる検証:
 - WIKI_RATIO=0.8 round2: kanji 10→4・realword 10→2に再退行。**容量を上げてもratio耐性は0.5程度が天井**——干渉は容量的でなく回路競合的
 - fluency probeにsamplingモード追加(TEMPERATURE env): greedy loopは減るが意味レベルのcoherenceは出ない。1.46M params/640語彙では局所統語は拾えても意味的 fluencyは原理的に限界
 - 結論: **parametric fluency路線はこのサイズでは天井が低い**。チャット品質を上げる本命はparametricでなくthesisに沿った retrieval-grounded応答(wiki文やfactをmemoryに蓄え、応答をmemory retrievalで構成)と判断
+
+## 31. retrieval-grounded会話MVP成立(2026-12-06)
+
+parametric fluencyの天井を受けてthesis回帰: 知識をmemoryに蓄えretrievalで答える方向で**会話的知識応答が実際に成立**した。
+
+実装(server側のみ、学習なし):
+- topic毎のfact蓄積index(hermes_knowledge.json): 同じtopicの複数factを上書きでなく**複合valueとして蓄積**しcanonical writeし直す
+- query rewriteに「Xについて教えて」「Xを教えて」を追加
+- 接続詞は「と」——重要な発見: **copy continuationは学習時のvalue分布に含まれるトークン種をまたげない**(「、」で切断されるが「と」は通る)。VALUE_CHARS分布がcopy可能な文字種を事実上決定している
+
+実測(全てnoise挟み・multi-turn):
+- 「猫は小型の哺乳類です」「猫は魚を好む動物です」「猫は夜行性です」と3件書くと→「猫について教えて」に「**小型の哺乳類と魚を好む動物と夜行性です。**」と正確に統合応答
+- 「猫を教えて」「東京とは？」も正解。topic間で干渉なし
+
+これはHermesAgent構想の中核機能: エージェントが経験から知識を蓄積し、質問に統合的に答えられる。残課題: 未知queryへのfallback応答(現状garbage)、value長40+でのcopy精度、側面(aspect)の順序意味論。

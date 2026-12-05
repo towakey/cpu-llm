@@ -66,3 +66,27 @@ CHECKPOINT=<ckpt> python test_realword_copy.py / test_kanji_copy.py / test_gener
 - generic canonicalizeはX≦15文字の単純文のみ
 - 同時リクエストでmemoryファイルlost update(純粋CGI版)
 - 漢字は語彙外でもbytesで動くが、語彙内漢字との混合表現は copyを困難にすることがある
+
+---
+
+## 2026-12-06追記: Q23セッション
+
+### 完了
+- write-echo干渉の特定・修正(commit 7738e89): fact write turnがcontextに残るとfirst-token選択が壊れる。server側で過去のwrite turnをpromptから除去
+- SELECTIVE_WRITE=1導入(b31c3a2): fact形以外(query/noise)はmemoryに書かない。失敗がnear-miss化
+- HIDDEN_BETA_SCALE/CROWD_BETA_FACTORのenv overrideをmemory_serverに追加(推論時実験用)
+- test_hardnegative_copy.py: 接頭共有value対のcopy混線テスト。baseline v7digit 5/6
+
+### Q23の核心(次ターンの主課題)
+接頭共有value(日本の首都/日本一高い山)でcopy continuationが混線。copy keyが局所n-gramのみなので構造的に区別不可能(research-log #22)。hard-negative学習はnegative result(#23)。
+
+### 次の本命: continuation keyへのfact binding
+write時にepisode/fact識別情報をcopy keyに混ぜるアーキテクチャ改修。候補:
+1. write episodeのhidden要約(最初のtoken位置のhidden等)をkey生成時にconcat——key次元+α、要学習
+2. 推論時のみのhack: first-token位置の勝者entry spanを特定し、continuationはそのspan後続に重み付け——学習不要だがforward改修が必要
+3. WIDE_MULTI学習でbyte-level漢字prefix共有pairを直接混入(かなのみだった前回の改良)——cheapだがtrade-off(scaling -3)の見通し不明
+
+### 注意
+- trainingはcheckpoints/japanese_instruction_seed1337.ptに固定出力されるので即rename必須
+- test_memory_scaling等はCHECKPOINT env依存——新shell毎にexportが要る(未設定だと旧checkpointで測定してしまう)
+- hardneg/hardneg2 checkpointは残っているが不採用

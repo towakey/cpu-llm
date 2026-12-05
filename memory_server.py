@@ -153,11 +153,18 @@ def latest_user_memory_text(messages):
             if match:
                 kind, value = match.groups()
                 return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
-            # shortcut: canonicalize generic "XはYです。" into the trained favorite-schema (memory mechanism is semantics-agnostic); upgrade by schema-general copy training, see open-questions Q22
-            generic = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})は([^。？]{1,30})です[。]?", content.strip())
-            if generic:
-                name, value = generic.groups()
-                return f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+            # shortcut: canonicalize generic "XはYです" clauses (including compound sentences) into the trained
+            # favorite-schema; the memory mechanism is semantics-agnostic. upgrade by schema-general copy training, see open-questions Q22
+            parts = []
+            for clause in re.finditer(r"([^は？\s、。]{1,15})は([^。？、]{1,30})(?:です|で[、。])", content):
+                name, value = clause.group(1), clause.group(2)
+                if not name.startswith("好きな"):
+                    parts.append((name, value))
+            if parts:
+                return "".join(
+                    f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+                    for name, value in parts
+                )
             return "ユーザー: " + content + chr(10)
     return None
 

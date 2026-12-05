@@ -19,7 +19,10 @@ def main():
     byte_pieces = set()
     if __import__("os").environ.get("BYTE_TOKENS", "0") == "1":
         byte_pieces = {chr(b) for b in range(0x80, 0x100)}
-    pieces = set(chars) | byte_pieces
+    ascii_pieces = set()
+    if __import__("os").environ.get("ASCII_TOKENS", "0") == "1":
+        ascii_pieces = {chr(b) for b in range(0x20, 0x7F)} - set(chars) - byte_pieces
+    pieces = set(chars) | byte_pieces | ascii_pieces
     ranked = sorted(counts, key=lambda piece: counts[piece] * (len(piece) - 1), reverse=True)
     for piece in ranked:
         if len(pieces) >= VOCAB_SIZE:
@@ -27,8 +30,26 @@ def main():
         if counts[piece] < 8 or "◆" in piece:
             continue
         pieces.add(piece)
-    # byte tokens sort last so vocab indices stay compatible with non-byte builds (transplant chaining)
-    tokens = sorted(pieces, key=lambda piece: (piece in byte_pieces, -len(piece), piece))
+
+    # three-tier ordering preserves prefix indices for transplant chaining:
+    # normal pieces first, then byte fallback tokens, then ascii additions last
+    def tier(piece):
+        if piece in ascii_pieces:
+            return 2
+        if piece in byte_pieces:
+            return 1
+        return 0
+
+    base_meta_path = __import__("os").environ.get("BASE_META", "")
+    if base_meta_path:
+        with open(base_meta_path, "rb") as f:
+            base = pickle.load(f)
+        base_tokens = [base["itos"][i] for i in range(base["vocab_size"])]
+        base_set = set(base_tokens)
+        additions = sorted((p for p in pieces if p not in base_set), key=lambda piece: (tier(piece), -len(piece), piece))
+        tokens = base_tokens + additions
+    else:
+        tokens = sorted(pieces, key=lambda piece: (tier(piece), -len(piece), piece))
     stoi = {piece: index for index, piece in enumerate(tokens)}
     itos = {index: piece for piece, index in stoi.items()}
     DST.mkdir(parents=True, exist_ok=True)

@@ -8,7 +8,7 @@ OpenAI互換API(memory_server)経由でHermesAgentから利用可能。XAMPP CGI
 
 ## 現行bestモデルと運用
 
-- **採用checkpoint**: `checkpoints/japanese_greedy512_mem64_v6_seed1337.pt`(v6)
+- **採用checkpoint**: `checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`(v7digit、v6の全能力+数字)
   - kanji copy 10/10・realword 10/10・scaling 49/49・multiturn全level 10/10・interference全満点・canonical 100件93/100・200件198/200(v4時点)
 - serverは `memory_server.py`、v6+generic canonicalizeで稼働中(port 8000)
 - 語彙: `data/japanese_greedy512/`(512 tokens、先頭384はgreedy384と完全一致、末尾128がbyte fallback tokens)

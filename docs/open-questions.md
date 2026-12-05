@@ -63,3 +63,7 @@ fresh memoryでも寿司recallがnoise zeroで失敗(リ司/ケこ——1文字�
 ### Q23追記2: value類似干渉
 
 write-echo除去後も、値が接頭を共有するfact対(日本の首都/日本一高い山)でcopy continuationが混線する例が残った(出力に両方の断片)。byte-level類似value同士のcopy干渉と見られる。keys側かvalues側かの切り分けが必要。
+
+### Q23追記3: 干渉はrun依存で移動する
+
+fresh memoryでは類似value対も単独では正解。30turn stressでは失敗箇所がrun毎に移動(東京→別runでは富士山と青、青→寿司の誤recall=retrieval混線も確認)。**単一の構造的欠陥ではなく、entry混雑度とcontext長が組み合わさった時の確率的なretrieval/copy混線**が実態らしい。eval suiteが通るのは条件が制御されているためで、実運用の混合環境こそが真のベンチマーク。次期研究の中心課題: 混雑時のentry選択精度(β校正の再検討、key冗長化、またはconsolidation)。

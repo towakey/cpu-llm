@@ -990,3 +990,13 @@ random日本語Wikipedia記事intro 86KBを収集(fetch_wiki_corpus.py)し、WIK
 - scaling/multiturn/interference/漢字copy(9/10)は維持
 
 **示唆**: retrieval keyはschema-generalだが、copy fidelityはschema毎の容量を食う。方向は正しいが、現行容量・学習予算では両立しない。大きめモデルか、schema統一(server側canonicalizeを拡張してgeneric文を好きなschemaに変換する方が安いかもしれない)。serverはv6のまま。Q21に追記。
+
+## 17. generic知識recallをゼロ学習で実現(2025-12-06)
+
+Q22の選択肢(b)——server側canonicalize——が完全に成功。v8の学習実験は不採用だったが、retrievalがschema-generalというv8の発見を活かし、server側で「XはYです。」を学習済みschema「好きなXはYです」へ変換してmemoryへ書き、query「Xとは？」「Xは何ですか？」を「好きなXは？」へ変換するだけで:
+
+- **「東京は日本の首都です。」→noise→「東京とは？」→「日本の首都です。」** をcgi経由で確認。variant「東京は何ですか？」も正解
+- 学習不要・v6モデルそのまま。**任意のkey-value的知識を自然な日本語で書き込み・想起できる**ようになった
+- memory機構はsemanticsを持たないので「好きな」schemaへの変換は机械的なkey構造の利用に過ぎない——研究方針「知識はparametricでなくmemoryに置く」の実用的証明
+
+制限: Xは15文字以内の単語的な名前に限る、一文一factの単純な陳述のみ。長文passageのmemory化は別途設計が必要。

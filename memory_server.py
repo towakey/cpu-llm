@@ -136,6 +136,11 @@ def messages_to_prompt(messages):
             match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
             if match:
                 content = match.group(1) + "。"
+            else:
+                # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
+                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？)", content)
+                if qm:
+                    content = "好きな" + qm.group(1) + "は？"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
     return "\n".join(lines) + "\n応答: " if lines else "応答: "
 
@@ -148,6 +153,11 @@ def latest_user_memory_text(messages):
             if match:
                 kind, value = match.groups()
                 return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+            # shortcut: canonicalize generic "XはYです。" into the trained favorite-schema (memory mechanism is semantics-agnostic); upgrade by schema-general copy training, see open-questions Q22
+            generic = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})は([^。？]{1,30})です[。]?", content.strip())
+            if generic:
+                name, value = generic.groups()
+                return f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
             return "ユーザー: " + content + chr(10)
     return None
 

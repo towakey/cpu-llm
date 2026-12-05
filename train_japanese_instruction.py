@@ -249,11 +249,20 @@ def make_memory_episode(kind, value):
     return f"ユーザー: {write}\n応答: はい。◆\nユーザー: {query}\n応答: {value}です。◆"
 
 
+HARD_NEG_RATIO = float(os.environ.get("HARD_NEG_RATIO", "0"))
+HARD_NEG_POOL = []
+
+
 def novel_episode(kind, stoi):
     chars = [ch for ch in VALUE_CHARS if ch in stoi]
+    # hard negatives: values sharing a prefix within the same batch force hidden-key discrimination
+    # (n-gram copy keys structurally collide on shared prefixes, see research-log #22)
     if random.random() < NOVEL_KIND_RATIO:
         kind = "".join(random.choice(chars) for _ in range(random.choice([2, 3, 4])))
-    if random.random() < REPEAT_RATIO:
+    hard_neg = HARD_NEG_POOL and random.random() < HARD_NEG_RATIO
+    if hard_neg:
+        value = random.choice(HARD_NEG_POOL)
+    elif random.random() < REPEAT_RATIO:
         length = random.choice([2, 3, 4, 6, 8])
         unit_len = random.choice([1, 1, 2])
         unit = "".join(random.choice(chars) for _ in range(unit_len))
@@ -353,6 +362,13 @@ def meta_episodic_memory_loss(model, episodes, stoi):
         "ユーザー: おはよう\n応答: おはようございます。◆",
         "ユーザー: 名前は\n応答: 私は小さな日本語モデルです。◆",
     ]
+    global HARD_NEG_POOL
+    HARD_NEG_POOL = []
+    if HARD_NEG_RATIO and mode == "multi":
+        pool_chars = [ch for ch in VALUE_CHARS if ch in stoi]
+        for _p in range(2):
+            prefix = "".join(random.choice(pool_chars) for _ in range(2))
+            HARD_NEG_POOL.extend(prefix + "".join(random.choice(pool_chars) for _ in range(random.choice([1, 2]))) for _ in range(3))
     for _ in range(BATCH_SIZE):
         if mode == "multi":
             pair = [split_episode(episode_for(kind)) for kind in kinds]

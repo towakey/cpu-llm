@@ -1032,3 +1032,14 @@ noise write仮説の検証: fact形以外(query・挨拶等)をmemoryに書か�
 2. continuation keyにepisode起点からの相対位置やfact識別子を埋め込むアーキテクチャ改修——bigger work
 
 これはQ23の最終的な核心であり、continual memory研究として最も面白い残課題。
+
+## 23. hard-negative episodic学習——negative result(2025-12-06)
+
+接頭共有value対をmulti episode内に混入するHARD_NEG学習を実装・検証。結果は不採用:
+
+- HARD_NEG_RATIO=0.4 + 早期returnでvalue分布を置換した初版: scaling 49→44に大幅退行(hard-negが他のvalue分布(kanji/realword/長さvariety)を枯渇させた設計ミス)
+- 修正版(cascadeに統合、ratio 0.1): kanji 10/10・realword 10/10を維持、scaling 46/49(-3)。かなhard-neg pair(さくらんぼ/さくらもち)は改善したが、**肝心の漢字pair(日本の首都/日本一高い山)は両方とも失敗に転落**——baseline(5/6)より悪い4/6
+- 考察: かなのみのhard-neg学習はhidden key識別を「かなvalue同士」に特化させ、byte-level漢字valueの識別をむしろ悪化させた可能性。また識別強化自体がrandom string copy fidelityを削るtrade-offも観測(scaling -3)
+- 教訓: hard-neg転移はvalue表現の粒度(かなトークン vs byte列)をまたがない。次に試すならbyte-level漢字prefix共有pairを直接学習データに入れることだが、trade-offの構造(scaling -3)を見ると根治にはkey設計の変更(continuation keyへのfact binding)が要る可能性が高い
+
+server checkpointはv7digitに維持。

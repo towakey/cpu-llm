@@ -1059,3 +1059,13 @@ server checkpointはv7digitに維持。
 結果: 漢字pairは通るがbaselineでも通るので効果不明。かなpair(さくらんぼ/さくらもち)はboost 3/8両方で 'さくらですです。' — **3文字目までは正しくcopyできるが分岐点(4文字目)で打ち切られる**。boostを上げても変わらず、単純なadjacency+1仮説では不十分。cache entryのindex対応(key位置t-1→value位置tのオフセット)や、分岐点でのconfidence低下でchainが切れる設計(threshold 0.25)の問題など、要計装解析。コードはenv-gatedで残置、次回positionsの実観測から再開すべし。
 
 観測された重要な事実: 失敗が「混線」でなく「分岐点での早期打ち切り」であること。copy cacheはnull key(EOS相当)との競合でもあり、分岐点で正しいcontinuation entryのスコアがnullに負けている可能性。chain boostが効かないなら、boost対象indexがずれている可能性が高い。
+
+## 26. 干渉の切り分け完了——分岐点scoring問題と確定(2025-12-06)
+
+系統的排除の結果:
+- **compaction(exact-duplicate dedupe)は原因ではない**: COPY_DEDUPE=0(無効化するenv追加済み)でも同じ失敗
+- **chain boost+dedupe offの組合せでも不変**(boost 8)
+- **決定的観測: かきく→さくらもちは単独writeなら完璧にコピーできる**。copy能力は存在し、純粋に類似fact同居時の干渉
+- 失敗形は「分岐点での早期打ち切り」(さくらですです。)。さくらまでは正確、その先でnull keyに負ける
+
+残る仮説(次ターンの開始点): 分岐点で正解entryのスコアがnull/他factのentryに負ける。keys観測の計装(各生成stepでargmax entry indexとscore上位を出力)が次の一手。chainが効かない理由の解明( indexずれか、confidence threshold切断か)も同じ計装で分かる。

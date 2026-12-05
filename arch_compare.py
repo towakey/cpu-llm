@@ -851,6 +851,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_output_scale = 1.0
         # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
         self.copy_chain_boost = 0.0
+        self.copy_dedupe = True
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
         self.adaptive = adaptive
@@ -1086,7 +1087,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                 else:
                     mom_c = eta_c * mom_c - theta_c * grad_c
                     mem_c = (1.0 - alpha_c) * mem_c + mom_c
-        if self.copy_cache and batch == 1:
+        if self.copy_cache and batch == 1 and self.copy_dedupe:
             keys, values, valid = mem_c
             flat_keys = keys[0]
             flat_valid = valid[0]

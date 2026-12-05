@@ -17,3 +17,8 @@ varneg(negative強化)はack 8/8・passage一般化満点だがcanonical 200件�
 
 crowd-β天井をβ16・ramp1024へ拡張したところvarnegでcanonical 200件194/200・100件98/100と、ack 8/8・passage一般化満点・scaling 49/49と完全両立した。negativeのコストはβ校正不足だった。残る問い: なぜ固定β16(148)よりcrowd-adaptive(194)が良いのか——write時retrieval状態の役割を含むメカニズム解明。
 
+## Q17: memory-aware応答生成の分布不一致
+
+推論時はfact writeがmemoryへ入った状態でack/応答を生成するが、学習時のwrite-ack exampleはmemoryが空。
+この不一致がwrite ackの不安定さの一因と推測される。memory書き込み後の状態でack生成を学習するには
+meta-episodic loss内でwrite後stateを使ったresponse lossを追加する必要がある。未実験。

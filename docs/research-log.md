@@ -751,3 +751,17 @@ serverのsingle-turn shortcut(messages_to_promptが最新発言のみ使用)を�
 - 飲み物/お茶→おらです、動物/ねこ→ばこです: prefix無関係のcontinuation-copy失敗(varnegでもbareで同じ失敗)。
   trained categoryのhidden key混線で、variety学習のkey sharpness低下コストの一部。
 - 長い履歴での応答surface品質(ack・未学習入力への応答)が劣化 → normal exampleにもprefix学習を適用(prefix2で検証中)
+
+## 2026-12-05(2): prefix2 — normal exampleにも会話prefix学習
+
+- write ack等のsingle exampleにもnoise prefixを前置学習(prefix ckptから1000iter)
+- ベンチマーク退行なし: scaling 49/49, interference 20/20+8/8+10/10, multiturn全level 10/10
+- 実HTTP全履歴会話: 記憶recall(寿司/メモ)成功、会話noise応答(元気/おはよう/ありがとう)は長い履歴でも正答に改善
+- server checkpointをprefix2に更新
+
+### 残課題(正直な評価)
+- write ack生成は不安定: 推論時はfactをmemoryへ書いてからack生成するため、memory内のfactがack生成に干渉する
+  学習時のwrite-ack exampleはmemory空の状態なので分布不一致。memory-aware ack学習が次の候補
+- 長い履歴での continuation copy が時々1文字化ける(ラーメン→たーメン): small sample noiseか履歴長の影響かは未定量
+- 飲み物/お茶・動物/ねこ等のtrained category continuation失敗はvarnegからの既存課題(prefix無関係)
+- rewrite-recall自体は動く(ラーメン/メモ recall成功例あり)が、長履歴での安定性に改善余地

@@ -497,8 +497,11 @@ def main():
         print("frozen:", ",".join(frozen))
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
+    # curriculum: wiki mixing starts only after copy circuits form (byte-copy never emerges in single-stage mixed training, research-log #27)
+    wiki_start = int(os.environ.get("WIKI_START_ITER", "0"))
     for step in range(MAX_ITERS):
-        choice = torch.rand(()) * (1.0 + WIKI_RATIO)
+        wiki_ratio = WIKI_RATIO if step >= wiki_start else 0.0
+        choice = torch.rand(()) * (1.0 + wiki_ratio)
         if choice < ASSOC_RATIO:
             x, y, positions = at.assoc_batch(meta["vocab_size"])
             loss = at.assoc_loss(model, x, y, positions)
@@ -506,7 +509,7 @@ def main():
             loss = meta_episodic_memory_loss(model, episodes, meta["stoi"])
         elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO:
             loss = distractor_instruction_loss(model, single_examples, meta["stoi"])
-        elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO + WIKI_RATIO:
+        elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO + wiki_ratio:
             loss = wiki_lm_loss(model, meta["stoi"])
         else:
             loss = instruction_loss(model, single_examples, meta["stoi"])

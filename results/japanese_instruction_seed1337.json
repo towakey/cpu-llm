@@ -1,9 +1,9 @@
 {
   "arch": "japanese_instruction_adaptive",
-  "params": 592692,
-  "final_loss": 2.704580068588257,
-  "elapsed_sec": 414.124990940094,
-  "max_iters": 1500,
+  "params": 1461812,
+  "final_loss": 2.5656280517578125,
+  "elapsed_sec": 643.4224500656128,
+  "max_iters": 2500,
   "assoc_ratio": 0.0,
   "episodic_ratio": 0.4,
   "negative_ratio": 0.6,
@@ -14,6 +14,6 @@
   "hidden_key": true,
   "hidden_key_dim": null,
   "split_key_score": true,
-  "init_checkpoint": "checkpoints/japanese_greedy640_mem64_wiki03_seed1337.pt",
+  "init_checkpoint": "",
   "query_update": false
 }

@@ -43,3 +43,7 @@ greedy256 vocabはcorpus(134 unique chars)由来で、ね/ぎ/も/茶等の基�
 「continuation copy失敗」の一連の謎は全てこれで説明できる。
 対応: corpus拡張+tokenizer再構築+再学習。kanji coverageは限定的になるため、
 長期的にはbyte-level fallbackかサブワード分割が望ましい。
+
+## Q21: parametric知識学習とepisodic copyの干渉
+
+wiki LM学習(WIKI_RATIO=0.3)で非定型生成が微増した一方、kanji copy 10→6・realword 10→8に退行(v7実験)。byte列を「予測する」回路と「コピーする」回路が競合していると見られる。小容量モデルで両立する方法はあるか? 代替案: 知識をparametricに持たずmemory運用(RAG的)に寄せるほうがアーキテクチャの thesis と一致するのでは?

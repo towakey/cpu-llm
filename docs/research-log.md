@@ -964,3 +964,16 @@ v5の残課題(語彙入り漢字singleの選択ミス)は、KANJI episodesにin
 - server実動作: 富士山+熊猫の2件をnoise挟んで両方正確recall、write ack全て正解
 
 これで「最低限の日本語性能」の核心——**任意のかな・カナ・漢字を経験から覚えて想起できる**——が成立した。byte-level fallbackにより語彙は事実上開放されている。
+
+## 15. wiki事前学習の統合実験——trade-off確認(2025-12-06)
+
+random日本語Wikipedia記事intro 86KBを収集(fetch_wiki_corpus.py)し、WIKI_RATIO=0.3のLM loss分岐を追加してv6から連鎖学習(v7)。
+
+**結果はtrade-off**:
+- fluency: 「猫について教えて」で初めて非定型のwiki的テキスト(朝鮮語〜等)が出たが反復・破綻が多く実用ではない。首都・天気質問は依然定型エコー
+- **コスト**: kanji copy 10→6、realword 10→8に退行(scaling/multiturn/interferenceは無退行)
+- 原因仮説: byte-level wiki LM学習が「バイトをparametricに予測する」回路を強化し、copy機構によるverbatimコピーと競合した。parametric memory vs episodic memoryの古典的干渉
+
+**判断**: v7は不採用(serverはv6のまま)。573k paramsにparametric知識を詰め込む路線は容量上限が本質的に低く、このアーキテクチャの thesis(知識はmemoryに置く)とも逸脱する。wiki規模を増やしても根本解決にならない可能性が高い。
+
+**次の更有力な方向**: wikiテキストをparametric学習するのでなくmemoryコンテンツとして扱う(RAG的運用)——コアアーキテクチャの実用テストにもなる。Q20に記録。

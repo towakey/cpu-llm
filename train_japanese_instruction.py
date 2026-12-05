@@ -21,6 +21,7 @@ EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
 VARIETY_RATIO = float(os.environ.get("VARIETY_RATIO", "0"))
 PREFIX_RATIO = float(os.environ.get("PREFIX_RATIO", "0"))
 NEGATIVE_RATIO = float(os.environ.get("NEGATIVE_RATIO", "0"))
+WIKI_RATIO = float(os.environ.get("WIKI_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
 MEMORY_DIM = int(os.environ.get("MEMORY_DIM", "32"))
@@ -116,6 +117,30 @@ def instruction_loss(model, examples, stoi):
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction="none")
     losses = losses.reshape(y.shape)
     return (losses * mask).sum() / mask.sum()
+
+
+wiki_ids_cache = {}
+
+
+def wiki_lm_loss(model, stoi):
+    if "ids" not in wiki_ids_cache:
+        path = ROOT / "data" / "japanese_wiki" / "input.txt"
+        wiki_ids_cache["ids"] = encode(path.read_text(encoding="utf-8"), stoi)
+    ids = wiki_ids_cache["ids"]
+    pad = stoi["\n"]
+    xs = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
+    ys = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
+    masks = torch.zeros((BATCH_SIZE, ac.BLOCK_SIZE), dtype=torch.bool)
+    for row in range(BATCH_SIZE):
+        start = random.randint(0, len(ids) - ac.BLOCK_SIZE - 1)
+        window = ids[start:start + ac.BLOCK_SIZE + 1]
+        xs[row, :len(window) - 1] = torch.tensor(window[:-1])
+        ys[row, :len(window) - 1] = torch.tensor(window[1:])
+        masks[row, :len(window) - 1] = True
+    logits = model(xs, update_memory=QUERY_UPDATE)
+    losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
+    losses = losses.reshape(ys.shape)
+    return (losses * masks).sum() / masks.sum()
 
 
 def split_episode(text):
@@ -440,7 +465,7 @@ def main():
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     for step in range(MAX_ITERS):
-        choice = torch.rand(())
+        choice = torch.rand(()) * (1.0 + WIKI_RATIO)
         if choice < ASSOC_RATIO:
             x, y, positions = at.assoc_batch(meta["vocab_size"])
             loss = at.assoc_loss(model, x, y, positions)
@@ -448,6 +473,8 @@ def main():
             loss = meta_episodic_memory_loss(model, episodes, meta["stoi"])
         elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO:
             loss = distractor_instruction_loss(model, single_examples, meta["stoi"])
+        elif choice < ASSOC_RATIO + EPISODIC_RATIO + NEGATIVE_RATIO + WIKI_RATIO:
+            loss = wiki_lm_loss(model, meta["stoi"])
         else:
             loss = instruction_loss(model, single_examples, meta["stoi"])
         opt.zero_grad(set_to_none=True)

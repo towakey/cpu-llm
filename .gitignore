@@ -10,3 +10,4 @@ data/japanese_char/train.bin
 data/japanese_char/val.bin
 data/japanese_char/meta.pkl
 checkpoints/local/
+cgi-bin/backend.log

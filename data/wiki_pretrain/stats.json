@@ -1,9 +1,9 @@
 {
   "vocab_size": 2000,
-  "train_articles": 169,
-  "val_articles": 8,
-  "train_tokens": 1327141,
-  "val_tokens": 69894,
-  "train_chars_per_token": 1.084,
-  "val_chars_per_token": 1.067
+  "train_articles": 419,
+  "val_articles": 22,
+  "train_tokens": 3556551,
+  "val_tokens": 273342,
+  "train_chars_per_token": 1.075,
+  "val_chars_per_token": 1.079
 }

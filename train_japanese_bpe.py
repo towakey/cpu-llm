@@ -457,6 +457,20 @@ def sample_wiki_lm_batch(chunks: list[list[int]], block_size: int, batch_size: i
     )
 
 
+def sample_wiki_seq_batch(chunks: list[list[int]], block_size: int, batch_size: int, n_windows: int = 3):
+    """K consecutive windows from the same article per sample: teaches cross-window memory accumulation."""
+    seqs = []
+    need = n_windows * (block_size + 1) + 1
+    for _ in range(batch_size):
+        for _try in range(20):
+            ids = random.choice(chunks)
+            if len(ids) >= need:
+                break
+        start = random.randint(0, len(ids) - need)
+        seqs.append([ids[start + w * (block_size + 1): start + (w + 1) * (block_size + 1)] for w in range(n_windows)])
+    return seqs
+
+
 @torch.no_grad()
 def wiki_val_loss(model: CPUDeltaLM, chunks: list[list[int]], block_size: int, n_batches: int = 12) -> float:
     model.eval()
@@ -475,6 +489,7 @@ def main():
     torch.manual_seed(SEED)
 
     use_wiki = os.environ.get("WIKI", "0") == "1"
+    use_seqwiki = os.environ.get("SEQWIKI", "0") == "1"
     wiki_dir = ROOT / "data" / "wiki_pretrain"
     tok_path = (wiki_dir / "tokenizer.json") if use_wiki else (DATA_DIR / "tokenizer.json")
     tok = SimpleBPETokenizer.load(tok_path)
@@ -521,9 +536,21 @@ def main():
     for step in range(MAX_ITERS):
         r = torch.rand(()).item()
         if use_wiki and r < 0.35:
-            x, y, m = sample_wiki_lm_batch(wiki_train_chunks, cfg.block_size, BATCH_SIZE)
-            logits = model(x, update_memory=True)
-            loss = masked_ce_loss(logits, y, m)
+            if use_seqwiki:
+                seqs = sample_wiki_seq_batch(wiki_train_chunks, cfg.block_size, 4)
+                loss = torch.zeros(())
+                for seq in seqs:
+                    state = None
+                    for w in seq:
+                        x = torch.tensor([w[:-1]], dtype=torch.long)
+                        y = torch.tensor([w[1:]], dtype=torch.long)
+                        logits, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+                        loss = loss + F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
+                loss = loss / (len(seqs) * len(seqs[0]))
+            else:
+                x, y, m = sample_wiki_lm_batch(wiki_train_chunks, cfg.block_size, BATCH_SIZE)
+                logits = model(x, update_memory=True)
+                loss = masked_ce_loss(logits, y, m)
         elif cross_pool and r < (0.10 if not use_wiki else 0.42):
             ep1_x, ep2_x, ep2_y, ep2_m = sample_cross_episode_batch(cross_pool, tok, cfg.block_size, BATCH_SIZE)
             # Episode 1 updates persistent fast-weight memory; Episode 2 queries using only that memory

@@ -943,3 +943,14 @@ v3の残課題「1文字目選択ミス」の原因は、episodic学習のVALUE_
 語彙欠損問題(Q20)はこれで実質解決。教訓の連鎖: newline artifact → 語彙欠損発見 → かな網羅コーパス → 語彙再構築 → 単段階学習失敗 → transplant連鎖学習で復帰 → value分布の偏り修正で完全化。**「文字が語彙にある」だけでは不十分で、学習信号の分布に載っている必要がある**。
 
 残課題: 漢字は依然語彙外(寿司等はたまたま入っているのみ)。byte-level fallbackか漢字対応は長期課題。
+
+## 13. byte-level fallbackで漢字を開放(2025-12-06)
+
+**設計**: 語彙未収録の文字はUTF-8バイト列へ分解(latin-1文字として128トークン追加、語彙384→512)。byte tokensは語彙末尾に配置しfirst-384のindex整列を維持——transplant連鎖学習がそのまま使えた。kanji episodesはコーパスに入れず学習時生成(vocab singles化を防ぐため)。KANJI_RATIO=0.3でランダムCJK漢字を episodic valueに混ぜ、byte列のcopyを学習。
+
+**v5結果**:
+- test_kanji_copy **7/10**——富士山・葡萄・蜜柑・桜・鍋・苺・龍など語彙外漢字を正確コピー
+- 既存指標は完全無退行: realword 10/10・scaling 49/49・multiturn全level 10/10・interference全満点・canonical 100件99/100
+- server実動作: 「好きな果物は葡萄です。」→noise→「葡萄です。」をcgi経由で確認。**開語彙の日本語memoryが成立**
+
+**残課題**: 失敗3件はいずれも語彙入り漢字single(犬・東京・猫)のfirst-token選択ミス——byte列copyは学習されたがin-vocab漢字はepisodic valueに出ないため選択が弱い。混合表現(語彙内/外の漢字が同一語に混在)もcopy continuationを困難にする。対策候補: in-vocab漢字もepisodic value分布に混ぜる、あるいは漢字は常にbyte化する一貫表現。

@@ -35,3 +35,11 @@ hidden key容量・β・学習widthのいずれもボトルネックではなか
 cap4096でも無限の経験には限界がある。FIFO evictionは古い経験を問答無用で消す。
 重要度(想起頻度・recency・surprise)に基づくevictionや、古いentryのfast-weight memoryへの
 統合(階層的memory)が必要になるはず。未実験。
+
+## Q20(解決→対応中): 日本語coverage問題
+
+greedy256 vocabはcorpus(134 unique chars)由来で、ね/ぎ/も/茶等の基本かなが欠損。
+未収録charはencode時に改行tokenへ写像され、入力表現が破壊されていた。
+「continuation copy失敗」の一連の謎は全てこれで説明できる。
+対応: corpus拡張+tokenizer再構築+再学習。kanji coverageは限定的になるため、
+長期的にはbyte-level fallbackかサブワード分割が望ましい。

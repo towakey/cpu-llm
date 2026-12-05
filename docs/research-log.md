@@ -892,3 +892,26 @@ copy chainの architectual 強化が必要。server sideでmemory内容からval
 - ただしserver実運用(自然文write混在)では20facts→180entriesと増え方が異なる。write形式でentry生成が大きく変わる
 - eviction仮説の詳細なwrite path機構(なぜcap1024で早期factが消えるかの正確な連鎖)は未解明のまま。
   結果(200/200達成)は再現しているが機構理解は今後の課題
+
+## 2026-12-05(10): continuation copy「失敗」の真因 — vocab Coverage問題【最重要発見】
+
+### 発見
+おにぎりのtokenize結果: `お`,`に`,`
+`,`り` — **ぎが改行tokenに化けていた**。
+encodeのfallbackは未収録charを`
+`に写像する。vocab(256)を調べると**ね・ぎ・も・茶・ひ・ふ・み・や等の基本的なひらがなですら欠損**。
+原因はtokenizerではなく corpus:input.txtの合成instructionデータ自体がunique char 134種しか持たず、
+ね/ぎ/も/茶の出現数はゼロ。episodic学習のvalueも`ch in stoi`でfilterされるため、
+欠損charは学習にも入力にも一度も現れない。
+
+### これで説明がつく全ての過去の謎
+- 「お茶→おば」「ねこ→きこ」「おにぎり→おにばり」: 茶/ね/ぎが表現不能なだけ。位置3仮説は偶然の相関だった
+- scaling testがlen8でも通る理由: test value charsが`ch in stoi`でfilter済み(語彙内のみで評価していた)
+- realword episodic学習(rw)が改行artifactを出した理由: real word中の欠損charが文字通り改行tokenとして学習された
+- 寿司/ラーメン/メモが動く理由: それらはたまたまvocabに収録されていた
+- copy増幅・realword学習・位置解析など全ての失敗したcopy仮説
+
+### 対応方針
+corpusを全かな+主要漢字を含むよう拡張し、tokenizerを再構築、モデル lineageを再学習する必要がある。
+単一charは必ずvocabに入る保証をつける。評価の`ch in stoi`filterはcoverage問題を隠蔽していたため、
+今後はfilterに頼らない評価も併記すべき。

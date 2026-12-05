@@ -203,6 +203,12 @@ def query_response_loss(model, queries, stoi, state):
 
 
 VALUE_CHARS = "あいうえおかがきけこごさざしすせただちってでとどなにのはばへべまょよらりをんカゲザスタデハパムメモユラルレンー"
+REAL_WORDS = [
+    "寿司", "ラーメン", "お茶", "ねこ", "いぬ", "うどん", "そば", "パン", "ごはん", "みかん",
+    "りんご", "ぶどう", "さかな", "とり", "ぶた", "うし", "うま", "うさぎ", "パンダ", "ぞう",
+    "おにぎり", "カレー", "みそしる", "おかし", "ジュース", "コーヒー", "牛乳", "水", "お酒", "ビール",
+]
+
 CATEGORY_KINDS = ["食べ物", "色", "動物", "趣味", "映画", "音楽", "本"]
 
 
@@ -235,6 +241,8 @@ def novel_episode(kind, stoi):
         unit_len = random.choice([1, 1, 2])
         unit = "".join(random.choice(chars) for _ in range(unit_len))
         value = (unit * ((length + unit_len - 1) // unit_len))[:length]
+    elif random.random() < float(os.environ.get("REALWORD_RATIO", "0")):
+        value = random.choice(REAL_WORDS)
     else:
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
     if random.random() < DELIM_RATIO:

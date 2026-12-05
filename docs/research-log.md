@@ -858,3 +858,28 @@ cache管理の問題だった。
 ### 残る課題
 - 真の長期運用ではentry数は増え続けるため、重要度ベースevictionの設計が将来課題
 - wide40で観測されたnormal応答退行は混雑cacheでのnegative学習バランス問題として残る
+
+## 2026-12-05(8): realword episodic学習 — 失敗、continuation copyは残課題
+
+### 動機
+お茶/ねこ/おにぎり等のreal word valueでcopy化け(おにぎり→おにばり等)。
+teacher-forcing probeで判明: 失敗は位置3以降のcontinuation位置で局所的に発生し、
+誤ったtokenはmemory内に存在すらしない(parametric priorがcopyを上回る)。
+仮説「学習valueは全てrandom文字列で、real wordにはcopy抑制が効かない」を検証。
+
+### 実験(rw)
+REAL_WORDS(寿司/お茶/おにぎり等30語)をvalueに30%で混ぜてwideから1000iter継続学習。
+結果: 200件200/200・interference満点は維持したがreal word copyは**改善せず**、
+むしろvalue中に改行tokenを挟む新たな劣化(おにぎり→おに
+り)が出現。不採用。
+
+### 考察
+continuation copy失敗は分布問題ではなく、copy機構自体の位置3以降の弱さ+parametric priorとの競合が本質らしい。
+scaling test(random値len8まで)は通るのにreal wordで失敗するのは、real wordでのみ
+parametric priorが強くcopy信号を上回るためと推測。copy出力の信頼度を増幅するdecode側の工夫か、
+copy chainの architectual 強化が必要。server sideでmemory内容からvalueを検証/強制する応用側の回避策もあり得る。
+
+### 実運用計測(hermes server、20 facts連続write)
+- write latency平均0.04s、entry数はfactあたり約9で線形増加(20 facts→180 entries)
+- fact 0/1/5は完璧にrecall(早期factも生きている)、速度劣化なし
+- cap4096は約450 facts相当 — 実用では当分十分だが長期ではQ19の重要度evictionが必要

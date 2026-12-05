@@ -51,3 +51,7 @@ wiki LM学習(WIKI_RATIO=0.3)で非定型生成が微増した一方、kanji cop
 ## Q22: schema汎化とcopy fidelityの両立
 
 generic「XはYです。」episodesで retrievalは強く一般化したが、copy continuation/terminationが崩れ実用exactに届かず、realword/canonicalも退行(v8実験、不採用)。retrieval keyはschema-generalなのにcopy側が容量を食うのがボトルネック。選択肢: (a)大きめモデルで再挑戦 (b)server側でgeneric文を既存schemaへcanonicalize(学習不要・安い) (c)copy termination専用の学習強化。どれが本質解か?
+
+## Q23: 経験蓄積によるmemory劣化(最重要frontier)
+
+実サーバで1日分のテスト書き込み(数十件、重複・書き換え含む)が蓄積した状態で、noise zero・直接schema queryでもcopy continuationが劣化する例を確認(寿司→リ司/ケこ)。一方で東京等は正しくrecallできる——key特定の劣化ではなくentry混雑時のcontinuation/選択の問題と見られる。「動作させるたびに経験を学習する」運用そのものがmemoryを劣化させていくなら、これは本研究の核心課題。関係しそうな要因: 重複write(compactionの効き)、rewrite痕跡、entry数増加時のβ校正、長contextでのcopy continuation劣化(30turn会話で東京recall失敗・短contextでは成功する例も確認)。切り分けと、重要度eviction/consolidation(Q19)の設計が必要。

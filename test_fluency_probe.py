@@ -50,7 +50,13 @@ for prompt in PROMPTS:
     for _ in range(60):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
         logits = model(x, update_memory=False)
-        next_id = int(torch.argmax(logits[0, -1]))
+        if os.environ.get("TEMPERATURE"):
+            vec = logits[0, -1].clone()
+            for t in set(output[-8:]):
+                vec[t] -= 6.0
+            next_id = int(torch.multinomial(torch.softmax(vec / float(os.environ["TEMPERATURE"]), dim=-1), 1))
+        else:
+            next_id = int(torch.argmax(logits[0, -1]))
         if next_id == stoi["◆"]:
             break
         output.append(next_id)

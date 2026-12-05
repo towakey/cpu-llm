@@ -1097,3 +1097,10 @@ padded width transplant(N_EMBD 96→160、既存重みをcornerコピー+55テ�
 - scaling 46/49(-3)
 - fluencyに質的変化:「今日の天気はどうですか」→「元気を元気です。あなたはどうですか。」——**wiki説明文調でない対話形式の応答が初めて出現**。意味は不安定だが形式として会話
 - width transplantはchain学習の利点を保ったまま容量を拡大できる汎用手法として確立。今後のモデル拡張の標準経路になりうる
+
+## 30. fluency上限の構造判明(2026-12-05)
+
+width160で更なる検証:
+- WIKI_RATIO=0.8 round2: kanji 10→4・realword 10→2に再退行。**容量を上げてもratio耐性は0.5程度が天井**——干渉は容量的でなく回路競合的
+- fluency probeにsamplingモード追加(TEMPERATURE env): greedy loopは減るが意味レベルのcoherenceは出ない。1.46M params/640語彙では局所統語は拾えても意味的 fluencyは原理的に限界
+- 結論: **parametric fluency路線はこのサイズでは天井が低い**。チャット品質を上げる本命はparametricでなくthesisに沿った retrieval-grounded応答(wiki文やfactをmemoryに蓄え、応答をmemory retrievalで構成)と判断

@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_width160_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_width160r2_seed1337.pt",
   "query_update": false,
   "exact": 46,
   "total": 49,
@@ -103,14 +103,14 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルモです。",
+      "actual": "ルーです。",
       "exact": false
     },
     {
       "group": "length-2",
       "case": "len2-4",
       "expected": "さょです。",
-      "actual": "さモです。",
+      "actual": "さんです。",
       "exact": false
     },
     {

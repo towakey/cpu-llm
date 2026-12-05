@@ -60,6 +60,10 @@ def main():
         copy_cache=checkpoint.get("copy_cache", False), cache_gate=checkpoint.get("cache_gate", False),
         hidden_key=checkpoint.get("hidden_key", False), hidden_key_dim=checkpoint.get("hidden_key_dim"), split_key_score=checkpoint.get("split_key_score", False), memory_kind=checkpoint.get("memory_kind", "fast"),
     )
+    if os.environ.get("HIDDEN_BETA_SCALE") and hasattr(model.blocks[4], "hidden_beta_scale"):
+        model.blocks[4].hidden_beta_scale = float(os.environ["HIDDEN_BETA_SCALE"])
+    if os.environ.get("CROWD_FACTOR") and hasattr(model.blocks[4], "crowd_beta_factor"):
+        model.blocks[4].crowd_beta_factor = float(os.environ["CROWD_FACTOR"])
     if os.environ.get("HIDDEN_KEY_SCALE") and hasattr(model.blocks[4], "hidden_key_scale"):
         model.blocks[4].hidden_key_scale = float(os.environ["HIDDEN_KEY_SCALE"])
     if os.environ.get("SPLIT_KEY_SCORE") and hasattr(model.blocks[4], "split_key_score"):

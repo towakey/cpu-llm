@@ -793,3 +793,20 @@ multi-turn頑健性と200件級retrieval鋭さに新たなfrontier。100件級�
 prefix学習によるkey sharpness低下が効く。variety frontier(Q15)と同族の問題と推測。
 次の候補: prefix学習の比率低減・crowd beta ceiling再校正(200件時βをさらに上げる)・key分離の強化。
 実用上100件以内ならprefix5は現行最良のまま。
+
+## 2026-12-05(5): 200件frontierの分析 — β校正は無効、失敗は全てselection
+
+prefix5の200件失敗48件を分析: **全てfirst-char誤りのselection失敗**(continuation copyは無関係)。
+間違い応答は全て他entryの有効そうなcopy — 典型なkey衝突。
+HIDDEN_BETA_SCALE=3/4・CROWD_FACTOR=16で200件を再測定したが**全て151-152/200で不変**。
+retrieval重みの校正問題ではなく、hidden key自体の識別力がprefix学習で失われたと結論。
+
+### 因果仮説(Q18)
+prefix学習は「前置きcontextに不変な応答」を教える。しかしhidden keyはhidden stateから作られるため、
+hidden stateをcontext不変にする学習はfact選択に必要なkey識別力を直接破壊する。
+multi-turn頑健性(context不変性)とfact識別(context依存のkey)は隠れ状態表現レベルで競合する可能性。
+もし本当なら、これは容量問題ではなく表現の競合で、key経路の分離設計が必要。
+
+### 検証中
+prefix6: varnegから単段階で全修正(prefix+write variety+ack拡張)をPREFIX_RATIO=0.35で2000iter。
+連鎖学習(prefix2→3→4→5)は浸食を累積させた可能性があるため、新鮮な単段階でfrontier点を測る。

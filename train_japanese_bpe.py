@@ -528,6 +528,10 @@ def main():
         tie_weights=True,
     )
     model = CPUDeltaLM(cfg)
+    _gate_out = [None]
+    def _capture_gate(module, inp, out):
+        _gate_out[0] = out
+    model.memory_block.gate_proj.register_forward_hook(_capture_gate)
     opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=MAX_ITERS, eta_min=2e-4)
 
@@ -541,11 +545,14 @@ def main():
                 loss = torch.zeros(())
                 state = None
                 nw = len(seqs[0])
+                beta_l1 = float(os.environ.get("BETA_L1", "0"))
                 for wi in range(nw):
                     x = torch.tensor([seq[wi][:-1] for seq in seqs], dtype=torch.long)
                     y = torch.tensor([seq[wi][1:] for seq in seqs], dtype=torch.long)
                     logits, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
                     loss = loss + F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
+                    if beta_l1 > 0:
+                        loss = loss + beta_l1 * torch.sigmoid(_gate_out[0][..., :model.memory_block.n_heads]).mean()
                 loss = loss / nw
             else:
                 x, y, m = sample_wiki_lm_batch(wiki_train_chunks, cfg.block_size, BATCH_SIZE)

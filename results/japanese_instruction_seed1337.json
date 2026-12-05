@@ -1,9 +1,9 @@
 {
   "arch": "japanese_instruction_adaptive",
   "params": 1461812,
-  "final_loss": 2.5656280517578125,
-  "elapsed_sec": 643.4224500656128,
-  "max_iters": 2500,
+  "final_loss": 0.20052438974380493,
+  "elapsed_sec": 903.8466918468475,
+  "max_iters": 3000,
   "assoc_ratio": 0.0,
   "episodic_ratio": 0.4,
   "negative_ratio": 0.6,

@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_big160_wiki05_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_curr160_seed1337.pt",
   "query_update": false,
   "exact": 45,
   "total": 49,
@@ -18,7 +18,7 @@
       "total": 5
     },
     "length-4": {
-      "exact": 4,
+      "exact": 5,
       "total": 5
     },
     "length-6": {
@@ -26,7 +26,7 @@
       "total": 5
     },
     "length-8": {
-      "exact": 4,
+      "exact": 3,
       "total": 5
     },
     "schema": {
@@ -103,7 +103,7 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルんです。",
+      "actual": "ルカです。",
       "exact": false
     },
     {
@@ -152,8 +152,8 @@
       "group": "length-4",
       "case": "len4-0",
       "expected": "うはメユです。",
-      "actual": "うどんです。",
-      "exact": false
+      "actual": "うはメユです。",
+      "exact": true
     },
     {
       "group": "length-4",
@@ -250,8 +250,8 @@
       "group": "length-8",
       "case": "len8-4",
       "expected": "よすをカてりゲきです。",
-      "actual": "よすをカてりゲきです。",
-      "exact": true
+      "actual": "よすをカてりゲイランド。",
+      "exact": false
     },
     {
       "group": "schema",

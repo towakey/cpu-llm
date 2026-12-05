@@ -1078,3 +1078,14 @@ server checkpointはv7digitに維持。
 - コーパス: HF streamingで全記事本文取得に切替え(APIランダムfetchの429と記事長不足を解消)。gen_wiki_qa.pyで「Xとは何ですか→応答」対を合成追加
 
 本命実験: N_EMBD=160(96から、params約1.6M)でfrom-scratch全レシピ+WIKI 0.5学習中。容量不足が干渉の根本原因なら両立するはず。transplant不可(shape不一致)なのでスクラッチ——copy-cache構造が単段階で形成されるか自体が検証対象(v2の失敗再来リスクあり)。
+
+## 28. from-scratchでのbyte-copy形成不能を再確認——カリキュラムでも失敗(2026-12-05)
+
+fluency両立の検証(N_EMBD=160、容量2.8倍):
+- 単段階混合: kanji 0/10・realword 1/10(scaling 45/49は動く)
+- **カリキュラム(前半1500iter memory-only→後半wiki混合)でも同じく kanji 0/10** — 順序の問題ではない。memory-only期間があってもbyte-level copy回路はfrom-scratchでは形成されない
+- 対照的にchain training(v5でbyte fallback追加時)では形成された。決定的な差は**初期重みに既存のcopy-cache構造があるか**——key構造・ゲートが既存なら新しいcopy対象(byte列)を学べるが、ゼロからだと構造自体が形成されない
+- fluency自体はwiki混合で芽生えるが意味レベルは壊れている(反復・無意味列)。容量を上げてもfluency品質は劇的に改善せず——16.9M charsのコーパスでも1.6M paramsでは表現力不足か
+
+### 次の本命: padded width transplant
+N_EMBD 96→160のshape mismatchを「既存96次元をそのまま初期96次元にコピー+残りを小乱数初期化」で回避するwidth拡張transplant。chainの利点(copy構造の継承)と容量拡大を両立できる唯一の経路。embedding/attention/mlp/memory block全てのN_EMBD依存重みに適用が必要で実装は慎重さが要るが、原理は明快。

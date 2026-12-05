@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 import uuid
@@ -171,6 +172,10 @@ def latest_user_memory_text(messages):
             if match:
                 kind, value = match.groups()
                 return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+            # experiment: queries and noise are not worth memorizing; only fact-shaped content writes memory.
+            # writing everything crowds the cache and degrades retrieval (Q23)
+            if os.environ.get("SELECTIVE_WRITE", "1") == "1" and not is_fact_write(content.strip()):
+                return ""
             # shortcut: canonicalize generic "XはYです" clauses (including compound sentences) into the trained
             # favorite-schema; the memory mechanism is semantics-agnostic. upgrade by schema-general copy training, see open-questions Q22
             parts = []

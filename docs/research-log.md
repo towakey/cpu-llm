@@ -1018,3 +1018,7 @@ Q22の選択肢(b)——server側canonicalize——が完全に成功。v8の学
 Q23の再現条件を特定: **fact write turnが会話contextに残っていると1文字目選択が失敗する**(fresh queryのみなら正解、write echoありだと寿司→リ司)。eval suiteがpassしていたのはevalがwrite文をcontextに含めないためだった。server側で「後続のuser発言がある過去のfact write turn(+そのack)をpromptから除去」する修正で解消——factはmemoryにあるのだからcontextに要らない、というthesisにも一致。修正後はwrite echo条件でも寿司recall成功。
 
 残課題: 30turn stressで東京→日本の首都のみ失敗。出力に両方のvalueの断片(日本語/い山)が混ざるため、**値が類似する複数fact(日本の首都/日本一高い山)間のcopy干渉**と見られる。Q23に記録。
+
+## 21. selective writeで干渉を部分改善(2025-12-06)
+
+noise write仮説の検証: fact形以外(query・挨拶等)をmemoryに書かないSELECTIVE_WRITEで、stress 8/10だが**失敗がgarbageからnear-missに改善**(日本語首都です。——value日本の首都の1字置換)。noise writeは確かに干渉源だった。残る混線は日本の首都/日本一高い山のような接頭共有value対のbyte-level copy干渉で、これはアーキテクチャレベルの課題(Q23の核心)。SELECTIVE_WRITE=1を既定で採用。

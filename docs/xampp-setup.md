@@ -56,3 +56,15 @@ curl -X POST http://localhost/llm/memory_chat.py -H "Content-Type: application/j
 - Apache停止後もバックエンドは残る。止めたい場合はタスクマネージャ等でpythonプロセスを終了
 - shared hosting(さくら共用サーバ等)ではバックグラウンドプロセスが殺される可能性がある。
   その場合はリクエスト毎にモデルをロードする純粋CGI版が必要(未実装。毎回数十秒かかる)
+
+## 純粋CGI版(さくら共用サーバ等、バックグラウンドプロセス不可の環境向け)
+
+`cgi-bin/memory_chat_pure.py` は常駐バックエンドを使わず、リクエスト毎にモデルをロードする版。
+このVM実測で **1リクエスト約2.2秒**(torchロード+モデルロード+推論込み)。memoryは
+`hermes_fast_memory.pt` ファイルで永続化されるため、**別プロセスのリクエスト間でも経験が保持される**
+ことを確認済み(コーヒーwrite→別リクエストで「コーヒーです。」recall成功)。
+
+- エンドポイント: `http://localhost/llm/memory_chat_pure.py`
+- セットアップは通常版と同じ(shebang書き換え+httpd.conf)
+- 制限: 同時リクエストが重なるとmemory書き込みがlost updateしうる(個人利用なら実害小)
+- さくら共用サーバではPythonのバージョンとtorchが入るか要確認。torchが入らない環境では動かない

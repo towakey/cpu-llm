@@ -457,6 +457,20 @@ def main():
             if key in current and key not in compatible and current[key].shape[1:] == value.shape[1:] and current[key].shape[0] > value.shape[0]:
                 current[key][:value.shape[0]] = value
                 print("transplanted", key, tuple(value.shape), "->", tuple(current[key].shape))
+        # padded width transplant: copy source weights into the corner of larger tensors (N_EMBD upscaling).
+        # preserves copy-cache structure while adding capacity, see research-log #28
+        if os.environ.get("WIDTH_TRANSPLANT", "0") == "1":
+            padded = 0
+            for key, value in source["model_state"].items():
+                if key not in current or key in compatible:
+                    continue
+                c, v = current[key], value
+                if c.ndim == v.ndim and all(cs >= vs for cs, vs in zip(c.shape, v.shape)) and c.shape != v.shape:
+                    slices = tuple(slice(0, s) for s in v.shape)
+                    with torch.no_grad():
+                        c[slices] = v
+                    padded += 1
+            print("padded transplanted tensors:", padded)
         if MEMORY_KIND == "dual" and source.get("memory_kind", "fast") != "dual":
             src = source["model_state"]
             block = model.blocks[4]

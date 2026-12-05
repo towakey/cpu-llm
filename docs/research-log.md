@@ -1089,3 +1089,11 @@ fluency両立の検証(N_EMBD=160、容量2.8倍):
 
 ### 次の本命: padded width transplant
 N_EMBD 96→160のshape mismatchを「既存96次元をそのまま初期96次元にコピー+残りを小乱数初期化」で回避するwidth拡張transplant。chainの利点(copy構造の継承)と容量拡大を両立できる唯一の経路。embedding/attention/mlp/memory block全てのN_EMBD依存重みに適用が必要で実装は慎重さが要るが、原理は明快。
+
+## 29. width transplant成功——fluency/memory両立の突破口(2026-12-05)
+
+padded width transplant(N_EMBD 96→160、既存重みをcornerコピー+55テンソル移植)でv7digitからchainしWIKI_RATIO=0.5で学習:
+- **kanji 10/10・realword 10/10完全維持**(従来のwiki混合では5/4に壊滅していた)——copy構造継承+容量拡大の両立に成功
+- scaling 46/49(-3)
+- fluencyに質的変化:「今日の天気はどうですか」→「元気を元気です。あなたはどうですか。」——**wiki説明文調でない対話形式の応答が初めて出現**。意味は不安定だが形式として会話
+- width transplantはchain学習の利点を保ったまま容量を拡大できる汎用手法として確立。今後のモデル拡張の標準経路になりうる

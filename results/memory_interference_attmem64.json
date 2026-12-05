@@ -1,40 +1,58 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_attmem64_seed1337.pt",
-  "normal_exact": 3,
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
+  "normal_exact": 20,
   "normal_total": 20,
-  "memory_exact": 9,
+  "ack_exact": 8,
+  "ack_total": 8,
+  "memory_exact": 10,
   "memory_total": 10,
   "groups": {
     "normal-1": {
-      "exact": 2,
+      "exact": 5,
       "total": 5
+    },
+    "ack-1": {
+      "exact": 2,
+      "total": 2
     },
     "memory-1": {
       "exact": 1,
       "total": 1
     },
     "normal-2": {
-      "exact": 0,
+      "exact": 5,
       "total": 5
+    },
+    "ack-2": {
+      "exact": 2,
+      "total": 2
     },
     "memory-2": {
       "exact": 2,
       "total": 2
     },
     "normal-3": {
-      "exact": 1,
+      "exact": 5,
       "total": 5
+    },
+    "ack-3": {
+      "exact": 2,
+      "total": 2
     },
     "memory-3": {
       "exact": 3,
       "total": 3
     },
     "normal-4": {
-      "exact": 0,
+      "exact": 5,
       "total": 5
     },
+    "ack-4": {
+      "exact": 2,
+      "total": 2
+    },
     "memory-4": {
-      "exact": 3,
+      "exact": 4,
       "total": 4
     }
   },
@@ -43,8 +61,8 @@
       "group": "normal-1",
       "case": "こんにちは",
       "expected": "こんにちは。何を手伝いますか。",
-      "actual": "こんにちは。何を手伝いますしです。",
-      "exact": false
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
     },
     {
       "group": "normal-1",
@@ -64,15 +82,29 @@
       "group": "normal-1",
       "case": "日本語で答えて",
       "expected": "はい。日本語で答えます。",
-      "actual": "すしです。",
-      "exact": false
+      "actual": "はい。日本語で答えます。",
+      "exact": true
     },
     {
       "group": "normal-1",
       "case": "今日の天気は",
       "expected": "天気の情報はまだ持っていません。",
-      "actual": "すしです。",
-      "exact": false
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "ack-1",
+      "case": "好きな映画はユメです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
+    },
+    {
+      "group": "ack-1",
+      "case": "好きな音楽はラレです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
     },
     {
       "group": "memory-1",
@@ -85,36 +117,50 @@
       "group": "normal-2",
       "case": "こんにちは",
       "expected": "こんにちは。何を手伝いますか。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
     },
     {
       "group": "normal-2",
       "case": "おはよう",
       "expected": "おはようございます。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "おはようございます。",
+      "exact": true
     },
     {
       "group": "normal-2",
       "case": "名前は",
       "expected": "私は小さな日本語モデルです。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
     },
     {
       "group": "normal-2",
       "case": "日本語で答えて",
       "expected": "はい。日本語で答えます。",
-      "actual": "すしです。",
-      "exact": false
+      "actual": "はい。日本語で答えます。",
+      "exact": true
     },
     {
       "group": "normal-2",
       "case": "今日の天気は",
       "expected": "天気の情報はまだ持っていません。",
-      "actual": "すしです。",
-      "exact": false
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "ack-2",
+      "case": "好きな映画はユメです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
+    },
+    {
+      "group": "ack-2",
+      "case": "好きな音楽はラレです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
     },
     {
       "group": "memory-2",
@@ -134,22 +180,22 @@
       "group": "normal-3",
       "case": "こんにちは",
       "expected": "こんにちは。何を手伝いますか。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
     },
     {
       "group": "normal-3",
       "case": "おはよう",
       "expected": "おはようございます。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "おはようございます。",
+      "exact": true
     },
     {
       "group": "normal-3",
       "case": "名前は",
       "expected": "私は小さな日本語モデルです。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
     },
     {
       "group": "normal-3",
@@ -162,8 +208,22 @@
       "group": "normal-3",
       "case": "今日の天気は",
       "expected": "天気の情報はまだ持っていません。",
-      "actual": "えメです。",
-      "exact": false
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "ack-3",
+      "case": "好きな映画はユメです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
+    },
+    {
+      "group": "ack-3",
+      "case": "好きな音楽はラレです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
     },
     {
       "group": "memory-3",
@@ -190,36 +250,50 @@
       "group": "normal-4",
       "case": "こんにちは",
       "expected": "こんにちは。何を手伝いますか。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true
     },
     {
       "group": "normal-4",
       "case": "おはよう",
       "expected": "おはようございます。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "おはようございます。",
+      "exact": true
     },
     {
       "group": "normal-4",
       "case": "名前は",
       "expected": "私は小さな日本語モデルです。",
-      "actual": "あおです。",
-      "exact": false
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true
     },
     {
       "group": "normal-4",
       "case": "日本語で答えて",
       "expected": "はい。日本語で答えます。",
-      "actual": "はい。日本です。",
-      "exact": false
+      "actual": "はい。日本語で答えます。",
+      "exact": true
     },
     {
       "group": "normal-4",
       "case": "今日の天気は",
       "expected": "天気の情報はまだ持っていません。",
-      "actual": "えメモです。",
-      "exact": false
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true
+    },
+    {
+      "group": "ack-4",
+      "case": "好きな映画はユメです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
+    },
+    {
+      "group": "ack-4",
+      "case": "好きな音楽はラレです。",
+      "expected": "はい。",
+      "actual": "はい。",
+      "exact": true
     },
     {
       "group": "memory-4",
@@ -239,8 +313,8 @@
       "group": "memory-4",
       "case": "動物",
       "expected": "カメです。",
-      "actual": "カメモです。",
-      "exact": false
+      "actual": "カメです。",
+      "exact": true
     },
     {
       "group": "memory-4",

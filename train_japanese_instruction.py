@@ -18,6 +18,7 @@ MAX_ITERS = int(os.environ.get("MAX_ITERS", "1000"))
 ASSOC_RATIO = float(os.environ.get("ASSOC_RATIO", "0.1"))
 EPISODIC_RATIO = float(os.environ.get("EPISODIC_RATIO", "0"))
 VARIETY_RATIO = float(os.environ.get("VARIETY_RATIO", "0"))
+PREFIX_RATIO = float(os.environ.get("PREFIX_RATIO", "0"))
 NEGATIVE_RATIO = float(os.environ.get("NEGATIVE_RATIO", "0"))
 INIT_CHECKPOINT = os.environ.get("INIT_CHECKPOINT", "")
 TOKEN_KEY = os.environ.get("TOKEN_KEY", "0") == "1"
@@ -71,17 +72,23 @@ def encode(text, stoi):
 
 
 def encode_prompt_response(text, stoi):
-    marker = text.index("応答: ") + len("応答: ")
+    marker = text.rindex("応答: ") + len("応答: ")
     prefix_ids = encode(text[:marker], stoi)
     response_ids = encode(text[marker:], stoi)
     ids = prefix_ids + response_ids
     response_start = len(prefix_ids)
+    overflow = len(ids) - (ac.BLOCK_SIZE + 1)
+    if overflow > 0:
+        ids = ids[overflow:]
+        response_start = max(response_start - overflow, 1)
     eos = ids.index(stoi["◆"], response_start) if stoi["◆"] in response_ids else len(ids) - 1
     return ids, response_start, eos
 
 
 def batch_examples(examples, stoi):
     batch = random.sample(examples, BATCH_SIZE)
+    if PREFIX_RATIO:
+        batch = [add_conversation_prefix(text) for text in batch]
     pad = stoi["\n"]
     xs = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
     ys = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
@@ -161,7 +168,7 @@ def query_response_loss(model, queries, stoi, state):
     masks = torch.zeros((len(queries), ac.BLOCK_SIZE), dtype=torch.bool)
     query_ids = []
     for row, query in enumerate(queries):
-        ids, response_start, eos = encode_prompt_response(query, stoi)
+        ids, response_start, eos = encode_prompt_response(add_conversation_prefix(query), stoi)
         query_ids.append(ids)
         xs[row, :len(ids) - 1] = torch.tensor(ids[:-1])
         ys[row, :len(ids) - 1] = torch.tensor(ids[1:])
@@ -216,6 +223,29 @@ def novel_episode(kind, stoi):
     return make_memory_episode(kind, value)
 
 
+PREFIX_TURNS = [
+    "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。\n",
+    "ユーザー: おはよう\n応答: おはようございます。\n",
+    "ユーザー: 名前は\n応答: 私は小さな日本語モデルです。\n",
+    "ユーザー: 元気ですか\n応答: 元気です。\n",
+    "ユーザー: ありがとう\n応答: どういたしまして。\n",
+]
+
+
+def add_write_prefix(query, dialogue):
+    if random.random() >= PREFIX_RATIO:
+        return query
+    extra = "".join(random.choice(PREFIX_TURNS) for _ in range(random.choice([0, 1, 2]))) 
+    return extra + dialogue + query
+
+
+def add_conversation_prefix(query):
+    if random.random() >= PREFIX_RATIO:
+        return query
+    count = random.choice([1, 1, 2, 3])
+    return "".join(random.choice(PREFIX_TURNS) for _ in range(count)) + query
+
+
 def meta_episodic_memory_loss(model, episodes, stoi):
     foods = list(dict.fromkeys(text for text in episodes if "好きな食べ物" in text))
     colors = list(dict.fromkeys(text for text in episodes if "好きな色" in text))
@@ -223,6 +253,7 @@ def meta_episodic_memory_loss(model, episodes, stoi):
     writes = []
     queries = []
     multi_queries = []
+    dialogues = []
     def episode_for(kind):
         if kind not in ("食べ物", "色") or random.random() < 0.5:
             return novel_episode(kind, stoi)
@@ -239,23 +270,31 @@ def meta_episodic_memory_loss(model, episodes, stoi):
         if mode == "multi":
             pair = [split_episode(episode_for(kind)) for kind in kinds]
             writes.append([memory_write_text(part[0]) for part in pair])
-            queries.append(random.choice(pair)[1])
+            chosen = random.randrange(len(pair))
+            queries.append(pair[chosen][1])
             multi_queries.append([part[1] for part in pair])
+            dialogues.append("".join(part[0].replace("◆", "") + "\n" for part in pair))
         elif mode == "noise":
             episode = split_episode(episode_for(random.choice(CATEGORY_KINDS)))
             noise_turns = [noise_pool[index % len(noise_pool)] for index in range(noise_count)]
             write_turns = [memory_write_text(episode[0])] + [memory_write_text(turn) for turn in noise_turns]
             writes.append(write_turns)
             queries.append(episode[1])
+            dialogues.append(episode[0].replace("◆", "") + "\n")
         elif mode == "rewrite":
             kind = random.choice(CATEGORY_KINDS)
             old, new = episode_for(kind), episode_for(kind)
             writes.append([memory_write_text(split_episode(old)[0]), memory_write_text(split_episode(new)[0])])
             queries.append(split_episode(new)[1])
+            dialogues.append(split_episode(new)[0].replace("◆", "") + "\n")
         else:
             episode = split_episode(episode_for(random.choice(CATEGORY_KINDS)))
             writes.append([memory_write_text(episode[0])])
             queries.append(episode[1])
+            dialogues.append(episode[0].replace("◆", "") + "\n")
+    if PREFIX_RATIO:
+        queries = [add_write_prefix(query, dialogue) for query, dialogue in zip(queries, dialogues)]
+        multi_queries = [[add_write_prefix(query, dialogue) for query in row] for row, dialogue in zip(multi_queries, dialogues)]
     state = None
     for turn in range(len(writes[0])):
         state = write_memory_batch(model, [row[turn] for row in writes], stoi, state)

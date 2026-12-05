@@ -12,7 +12,7 @@ import torch.nn.functional as F
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_varneg_seed1337.pt"
+CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy256_mem64_prefix_seed1337.pt"
 MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
 EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
 PORT = 8000
@@ -135,11 +135,15 @@ def message_content(message):
 
 
 def messages_to_prompt(messages):
-    # shortcut: long multi-turn context breaks retrieval in this tiny model; memory carries continuity instead
-    # upgrade path: train with conversational contexts, then restore full history here
-    user_turns = [message_content(message) for message in messages if message.get("role", "user") == "user"]
-    last = user_turns[-1] if user_turns else ""
-    return "ユーザー: " + last + "\n応答: "
+    # full conversation history; prefix training made the model robust to multi-turn context
+    lines = []
+    for message in messages:
+        content = message_content(message).strip().replace("◆", "")
+        if not content:
+            continue
+        role = message.get("role", "user")
+        lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
+    return "\n".join(lines) + "\n応答: " if lines else "応答: "
 
 
 def latest_user_memory_text(messages):

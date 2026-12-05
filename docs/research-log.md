@@ -729,3 +729,25 @@ crowd-βをramp 1024 entries・天井β16へ拡張したところ、varnegが劇
 
 残課題: fact陳述へのack応答が`パンです。`等のfact混線になる(実用のmemory動作には影響しないが見た目が悪い)、freeform queryが会話内では時々空応答になる、未学習の雑談には退化応答しか返せない。
 
+## 2026-12-05: conversational prefix training — multi-turn robustness達成
+
+### 目的
+serverのsingle-turn shortcut(messages_to_promptが最新発言のみ使用)を本来解消するため、
+会話履歴prefix付きでepisodic memory学習を行う。
+
+### 実装
+- PREFIX_RATIO=0.5: クエリ先頭にwrite-dialogueまたは無関係noise turn(0-3個)を前置
+- 訓練prefixはデプロイ形式(◆なし)に統一。長すぎる場合は前方truncation(BLOCK_SIZE+1超過分を落とす)
+- varnegから1500iter継続学習 → prefix checkpoint
+
+### 結果(prefix model)
+- noise前置きmulti-turn retrieval: 0/1/2/4/8全レベル10/10(random kind)
+- write-turn-in-history(元の失敗シナリオ): 食べ物/寿司・あいう/メモは全noise levelで成功
+  → 元の再現ケース(食べ物)は完全に修正された
+- 標準スイートに退行なし: scaling 49/49, capacity 21/21, fixed 5/5, interference 20/20+8/8+10/10, passage QA全12セル満点
+- server messages_to_promptを全履歴復元に変更。実HTTP会話で寿司recall/ラーメンrewrite/メモrecall成功
+
+### 残課題
+- 飲み物/お茶→おらです、動物/ねこ→ばこです: prefix無関係のcontinuation-copy失敗(varnegでもbareで同じ失敗)。
+  trained categoryのhidden key混線で、variety学習のkey sharpness低下コストの一部。
+- 長い履歴での応答surface品質(ack・未学習入力への応答)が劣化 → normal exampleにもprefix学習を適用(prefix2で検証中)

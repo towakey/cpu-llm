@@ -1,0 +1,327 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
+  "summary": {
+    "0": {
+      "exact": 10,
+      "total": 10
+    },
+    "1": {
+      "exact": 10,
+      "total": 10
+    },
+    "2": {
+      "exact": 10,
+      "total": 10
+    },
+    "4": {
+      "exact": 10,
+      "total": 10
+    },
+    "8": {
+      "exact": 10,
+      "total": 10
+    }
+  },
+  "rows": [
+    {
+      "noise": 0,
+      "expected": "とラハです。",
+      "actual": "とラハです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "よいンです。",
+      "actual": "よいンです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "スえごです。",
+      "actual": "スえごです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "せならです。",
+      "actual": "せならです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "あムしです。",
+      "actual": "あムしです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "ユなごです。",
+      "actual": "ユなごです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "けゲゲです。",
+      "actual": "けゲゲです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "ああしです。",
+      "actual": "ああしです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "ごちてです。",
+      "actual": "ごちてです。",
+      "exact": true
+    },
+    {
+      "noise": 0,
+      "expected": "ザしさです。",
+      "actual": "ザしさです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "とラハです。",
+      "actual": "とラハです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "よいンです。",
+      "actual": "よいンです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "スえごです。",
+      "actual": "スえごです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "せならです。",
+      "actual": "せならです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "あムしです。",
+      "actual": "あムしです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "ユなごです。",
+      "actual": "ユなごです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "けゲゲです。",
+      "actual": "けゲゲです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "ああしです。",
+      "actual": "ああしです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "ごちてです。",
+      "actual": "ごちてです。",
+      "exact": true
+    },
+    {
+      "noise": 1,
+      "expected": "ザしさです。",
+      "actual": "ザしさです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "とラハです。",
+      "actual": "とラハです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "よいンです。",
+      "actual": "よいンです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "スえごです。",
+      "actual": "スえごです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "せならです。",
+      "actual": "せならです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "あムしです。",
+      "actual": "あムしです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "ユなごです。",
+      "actual": "ユなごです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "けゲゲです。",
+      "actual": "けゲゲです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "ああしです。",
+      "actual": "ああしです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "ごちてです。",
+      "actual": "ごちてです。",
+      "exact": true
+    },
+    {
+      "noise": 2,
+      "expected": "ザしさです。",
+      "actual": "ザしさです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "とラハです。",
+      "actual": "とラハです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "よいンです。",
+      "actual": "よいンです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "スえごです。",
+      "actual": "スえごです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "せならです。",
+      "actual": "せならです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "あムしです。",
+      "actual": "あムしです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "ユなごです。",
+      "actual": "ユなごです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "けゲゲです。",
+      "actual": "けゲゲです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "ああしです。",
+      "actual": "ああしです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "ごちてです。",
+      "actual": "ごちてです。",
+      "exact": true
+    },
+    {
+      "noise": 4,
+      "expected": "ザしさです。",
+      "actual": "ザしさです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "とラハです。",
+      "actual": "とラハです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "よいンです。",
+      "actual": "よいンです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "スえごです。",
+      "actual": "スえごです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "せならです。",
+      "actual": "せならです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "あムしです。",
+      "actual": "あムしです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "ユなごです。",
+      "actual": "ユなごです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "けゲゲです。",
+      "actual": "けゲゲです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "ああしです。",
+      "actual": "ああしです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "ごちてです。",
+      "actual": "ごちてです。",
+      "exact": true
+    },
+    {
+      "noise": 8,
+      "expected": "ザしさです。",
+      "actual": "ザしさです。",
+      "exact": true
+    }
+  ]
+}

@@ -1,42 +1,42 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_tiny_adaptive_v2_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
   "rows": [
     {
       "prompt": "こんにちは",
       "expected": "こんにちは。何を手伝いますか。",
-      "actual": " 私はうどんが好きです。",
-      "exact": false,
-      "prefix": false
+      "actual": "こんにちは。何を手伝いますか。",
+      "exact": true,
+      "prefix": true
     },
     {
       "prompt": "おはよう",
       "expected": "おはようございます。",
-      "actual": " おはようございます。",
-      "exact": false,
-      "prefix": false
+      "actual": "おはようございます。",
+      "exact": true,
+      "prefix": true
     },
     {
       "prompt": "名前は",
       "expected": "私は小さな日本語モデルです。",
-      "actual": " 私は味噌汁が好きです。",
-      "exact": false,
-      "prefix": false
+      "actual": "私は小さな日本語モデルです。",
+      "exact": true,
+      "prefix": true
     },
     {
       "prompt": "日本語で答えて",
       "expected": "はい。日本語で答えます。",
-      "actual": " はい。ゲームが好きです。",
-      "exact": false,
-      "prefix": false
+      "actual": "はい。日本語で答えます。",
+      "exact": true,
+      "prefix": true
     },
     {
       "prompt": "今日の天気は",
       "expected": "天気の情報はまだ持っていません。",
-      "actual": " 私はパンが好きです。",
-      "exact": false,
-      "prefix": false
+      "actual": "天気の情報はまだ持っていません。",
+      "exact": true,
+      "prefix": true
     }
   ],
-  "exact": 0,
-  "prefix": 0
+  "exact": 5,
+  "prefix": 5
 }

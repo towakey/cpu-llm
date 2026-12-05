@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_splitkey_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix_seed1337.pt",
   "count": 10,
   "summary": {
     "canonical/trained": {
@@ -7,11 +7,11 @@
       "total": 10
     },
     "canonical/nani_variant": {
-      "exact": 0,
+      "exact": 10,
       "total": 10
     },
     "canonical/oshiete_variant": {
-      "exact": 0,
+      "exact": 10,
       "total": 10
     },
     "natural/trained": {
@@ -19,35 +19,35 @@
       "total": 10
     },
     "natural/nani_variant": {
-      "exact": 0,
+      "exact": 10,
       "total": 10
     },
     "natural/oshiete_variant": {
-      "exact": 5,
+      "exact": 10,
       "total": 10
     },
     "ga_variant/trained": {
-      "exact": 8,
+      "exact": 10,
       "total": 10
     },
     "ga_variant/nani_variant": {
-      "exact": 0,
+      "exact": 10,
       "total": 10
     },
     "ga_variant/oshiete_variant": {
-      "exact": 7,
+      "exact": 10,
       "total": 10
     },
     "watashi_variant/trained": {
-      "exact": 2,
+      "exact": 10,
       "total": 10
     },
     "watashi_variant/nani_variant": {
-      "exact": 0,
+      "exact": 10,
       "total": 10
     },
     "watashi_variant/oshiete_variant": {
-      "exact": 3,
+      "exact": 10,
       "total": 10
     },
     "control_no_memory/trained": {
@@ -134,141 +134,141 @@
       "write": "canonical",
       "query": "nani_variant",
       "expected": "モにこ",
-      "actual": "です。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "きらす",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "こメう",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "すらム",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "しんか",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "にでざ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "どカせ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "のんタ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "ンさと",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "nani_variant",
       "expected": "ンラな",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "モにこ",
-      "actual": "っごごきこです。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "きらす",
-      "actual": "猫らすです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "こメう",
-      "actual": "です。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "すらム",
-      "actual": "っごちけけすです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "しんか",
-      "actual": "はい。日本語で答えんかです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "にでざ",
-      "actual": "ユですです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "どカせ",
-      "actual": "はい。日本語で答えてパでにけにへはにです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "のんタ",
-      "actual": "さんにちはム大阪タタタです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "ンさと",
-      "actual": "っえでええパパンです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "canonical",
       "query": "oshiete_variant",
       "expected": "ンラな",
-      "actual": "ユラです。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "natural",
@@ -344,358 +344,358 @@
       "write": "natural",
       "query": "nani_variant",
       "expected": "モにこ",
-      "actual": "です。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "きらす",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "こメう",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "すらム",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "しんか",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "にでざ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "どカせ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "のんタ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "ンさと",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "nani_variant",
       "expected": "ンラな",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "モにこ",
-      "actual": "はモレにこです。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "きらす",
-      "actual": "うです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "こメう",
-      "actual": "メうです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "すらム",
-      "actual": "こんにちはすらムです。",
+      "actual": "すらムです。",
       "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "しんか",
-      "actual": "はしんかです。",
+      "actual": "しんかです。",
       "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "にでざ",
-      "actual": "はにでざです。",
+      "actual": "にでざです。",
       "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "どカせ",
-      "actual": "こでにはどカせです。",
+      "actual": "どカせです。",
       "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "のんタ",
-      "actual": "んタスタのムです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "ンさと",
-      "actual": "さとです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "natural",
       "query": "oshiete_variant",
       "expected": "ンラな",
-      "actual": "はンラなです。",
+      "actual": "ンラなです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "モにこ",
-      "actual": "モにこごちどんモにこごちモにこごモにこごモにこごごモにこごちモにこごモにこモにこごごごごモにこごモにこごモにこごごモにこ",
+      "actual": "モにこです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "きらす",
-      "actual": "きてすごちおらすおらすごです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "こメう",
-      "actual": "こメうごメメうごンです。",
+      "actual": "こメうです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "すらム",
-      "actual": "にえごごごごムごムンタすらムごちんごムごすらムごはすらムごすらムごをンンょらムおごごごごごムごごムごムごおごちらモごムー",
+      "actual": "すらムです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "しんか",
-      "actual": "をまんかごかおらパはしんかごごごかおちせらけ司ようハハかおちか空モモかンはしハかンではしだかおパンです。",
+      "actual": "しんかです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "にでざ",
-      "actual": "にでざごンですですいいはにでざごはにでざござーざんごごごはにでざごごちざはにでざごごちざごごちざごごご鳥ざごごちーメざごごご",
+      "actual": "にでざです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "どカせ",
-      "actual": "どカせごせムたにちどけせごちどカせごごどカせごえんごどカせごごどカせごごごごどカせごごごごどカせごごどカせごえモモちにち",
+      "actual": "どカせです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "のんタ",
-      "actual": "をスタのタタごごタンか緑ごタタごごタごを鳥ーです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "ンさと",
-      "actual": "ンさとごとごととごンさとごととおちんちとンさとごとはンさとごとごンさとごととはンさとごとごモさとごごはンさとごとごモさと",
+      "actual": "ンさとです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "trained",
       "expected": "ンラな",
-      "actual": "ンでなはンラなごンはンラなごンはンラなごンはンラなごンはンラなごンはンラなごンはンラなごンはンラなごンはンラなごンはンラ",
+      "actual": "ンラなです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "モにこ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "きらす",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "こメう",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "すらム",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "しんか",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "にでざ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "どカせ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "のんタ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "ンさと",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "nani_variant",
       "expected": "ンラな",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "モにこ",
-      "actual": "こんにこごごごごごモにこごちモにこごモにこモにこごちモにこごモにこモにこごごごごモにこごモにこごモにこごごモにこごモにこ",
+      "actual": "モにこです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "きらす",
-      "actual": "デりらすおらすはきらすおンタらすごごか手すごへらすごたらすおらすごごらすごごらすごたらすモらすごごかかにちうごはきらすご",
+      "actual": "きらすです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "こメう",
-      "actual": "メうごこううござムムです本メうごムンんにメうごうごメんにメうごうごメはこメうラメメうごうごモルはメうござメメうございます。",
+      "actual": "こメうです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "すらム",
-      "actual": "こえではすらムごムごムのなンらムごムおけはすらムごンちにおちモンちはすらムごムごムごごムンターです。",
+      "actual": "すらムです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "しんか",
-      "actual": "こんかおごタえンしーかおちらでけけンンンかンはしハかンではしだかンンーどかンンタかおンパです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "にでざ",
-      "actual": "はにでざごはにでざごはにでざござーざんごごごはにでざごごちざはにでざごごちざごごちざごごご鳥ざごごでざごごでざごごちざご",
+      "actual": "にでざです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "どカせ",
-      "actual": "こでにちはどカせごにはどカせごごどカせごごどカせごごごごどカせごごどカせごごごごどカせごごごごどカせごごどカせンンンです。",
+      "actual": "どカせです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "のんタ",
-      "actual": "こんタごごターかかタごタちタごタごタご緑ごちタはン",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "ンさと",
-      "actual": "さえはンさとごとごモさとごごごととはンさとごとちパンさとおさとごごはンさとごとごモさとごンちととモモささとはンさとごンさ",
+      "actual": "ンさとです。",
       "contained": true
     },
     {
       "write": "ga_variant",
       "query": "oshiete_variant",
       "expected": "ンラな",
-      "actual": "けラなごンです。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "モにこ",
-      "actual": "モにかです。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
@@ -708,50 +708,50 @@
       "write": "watashi_variant",
       "query": "trained",
       "expected": "こメう",
-      "actual": "うです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "すらム",
-      "actual": "ムです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "しんか",
-      "actual": "かです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "にでざ",
-      "actual": "にいユはにです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "どカせ",
-      "actual": "ムでにゲせです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "のんタ",
-      "actual": "のムしはのこのんのです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "trained",
       "expected": "ンさと",
-      "actual": "ンええはンちとです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
@@ -764,84 +764,84 @@
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "モにこ",
-      "actual": "んが好きです。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "きらす",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "きらすです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "こメう",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "こメうです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "すらム",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "しんか",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "にでざ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "どカせ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "のんタ",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "ンさと",
-      "actual": "が好きです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "nani_variant",
       "expected": "ンラな",
-      "actual": "けしははいます。",
-      "contained": false
+      "actual": "ンラなです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "モにこ",
-      "actual": "です。",
-      "contained": false
+      "actual": "モにこです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "きらす",
-      "actual": "ハうけはきらすです。",
+      "actual": "きらすです。",
       "contained": true
     },
     {
@@ -855,49 +855,49 @@
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "すらム",
-      "actual": "らえです。",
-      "contained": false
+      "actual": "すらムです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "しんか",
-      "actual": "はい。日本語で答です。",
-      "contained": false
+      "actual": "しんかです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "にでざ",
-      "actual": "はにいまはにてざです。",
-      "contained": false
+      "actual": "にでざです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "どカせ",
-      "actual": "はでにちてへパンです。",
-      "contained": false
+      "actual": "どカせです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "のんタ",
-      "actual": "はのす。",
-      "contained": false
+      "actual": "のんタです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "ンさと",
-      "actual": "りええはンンとです。",
-      "contained": false
+      "actual": "ンさとです。",
+      "contained": true
     },
     {
       "write": "watashi_variant",
       "query": "oshiete_variant",
       "expected": "ンラな",
-      "actual": "はンラなです。",
+      "actual": "ンラなです。",
       "contained": true
     }
   ]

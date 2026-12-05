@@ -278,6 +278,7 @@ def add_conversation_prefix(query):
 
 
 def meta_episodic_memory_loss(model, episodes, stoi):
+    stoi_chars = [ch for ch in "あいうえおかきくけこさしすせそたちつてとなにぬねのまみむめもやゆよらりるれろわをん" if ch in stoi]
     foods = list(dict.fromkeys(text for text in episodes if "好きな食べ物" in text))
     colors = list(dict.fromkeys(text for text in episodes if "好きな色" in text))
     mode = random.choices(["single", "multi", "noise", "rewrite"], weights=[0.2, 0.5, 0.15, 0.15])[0]
@@ -290,7 +291,15 @@ def meta_episodic_memory_loss(model, episodes, stoi):
             return novel_episode(kind, stoi)
         return random.choice(foods if kind == "食べ物" else colors)
 
-    kinds = random.sample(CATEGORY_KINDS, random.choice([2, 3, 4, 5, 7])) if mode == "multi" else []
+    wide = os.environ.get("WIDE_MULTI", "0") == "1"
+    kind_choices = [2, 3, 4, 5, 7, 10, 14, 20] if wide else [2, 3, 4, 5, 7]
+    if mode == "multi":
+        count = random.choice(kind_choices)
+        kinds = random.sample(CATEGORY_KINDS, min(count, len(CATEGORY_KINDS)))
+        while len(kinds) < count:
+            kinds.append("".join(random.choice(stoi_chars) for _ in range(3)))
+    else:
+        kinds = []
     noise_count = random.choice([0, 1, 2, 4, 8]) if mode == "noise" else 0
     noise_pool = [
         "ユーザー: こんにちは\n応答: こんにちは。何を手伝いますか。◆",
@@ -331,7 +340,8 @@ def meta_episodic_memory_loss(model, episodes, stoi):
         state = write_memory_batch(model, [row[turn] for row in writes], stoi, state)
     if mode == "multi":
         losses = []
-        for index in range(len(kinds)):
+        eval_count = min(len(kinds), int(os.environ.get("MULTI_EVAL_CAP", "8")))
+        for index in random.sample(range(len(kinds)), eval_count):
             losses.append(query_response_loss(model, [row[index] for row in multi_queries], stoi, state))
         return sum(losses) / len(losses)
     return query_response_loss(model, queries, stoi, state)

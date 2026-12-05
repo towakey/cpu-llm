@@ -1,0 +1,1616 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy256_mem64_prefix5_seed1337.pt",
+  "write_mode": "canonical",
+  "max_copy_entries": null,
+  "exact": 0,
+  "total": 200,
+  "accuracy": 0.0,
+  "groups": {
+    "facts-200": {
+      "exact": 0,
+      "total": 200
+    }
+  },
+  "rows": [
+    {
+      "group": "facts-200",
+      "case": "200-0",
+      "kind": "あうえ",
+      "expected": "いっハスです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-1",
+      "kind": "あえラべ",
+      "expected": "とかざザです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-2",
+      "kind": "ありタモ",
+      "expected": "まょです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-3",
+      "kind": "いえ",
+      "expected": "きハーでなユです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-4",
+      "kind": "いけっの",
+      "expected": "メをです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-5",
+      "kind": "いざし",
+      "expected": "ンっせタスりです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-6",
+      "kind": "いべんが",
+      "expected": "んすあです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-7",
+      "kind": "いり",
+      "expected": "まうはタにどです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-8",
+      "kind": "いラパパ",
+      "expected": "かういらです。",
+      "actual": "すうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-9",
+      "kind": "いンま",
+      "expected": "なょちです。",
+      "actual": "緑カです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-10",
+      "kind": "えご",
+      "expected": "せにです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-11",
+      "kind": "えスべ",
+      "expected": "へデンょです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-12",
+      "kind": "えメら",
+      "expected": "メにモンです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-13",
+      "kind": "おいち",
+      "expected": "のデです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-14",
+      "kind": "おおあの",
+      "expected": "はざあカンえです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-15",
+      "kind": "おがンル",
+      "expected": "かユです。",
+      "actual": "カカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-16",
+      "kind": "おざょど",
+      "expected": "ちざででだすです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-17",
+      "kind": "おなでど",
+      "expected": "りラさでけユです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-18",
+      "kind": "かい",
+      "expected": "とカえごです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-19",
+      "kind": "かいンま",
+      "expected": "けはなルにさです。",
+      "actual": "緑カです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-20",
+      "kind": "かよざど",
+      "expected": "ラんです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-21",
+      "kind": "かり",
+      "expected": "ンモです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-22",
+      "kind": "かタ",
+      "expected": "けラモハしんです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-23",
+      "kind": "かユはご",
+      "expected": "けにきです。",
+      "actual": "しうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-24",
+      "kind": "かンだは",
+      "expected": "ょいハです。",
+      "actual": "らうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-25",
+      "kind": "がしラゲ",
+      "expected": "ざザユせです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-26",
+      "kind": "がだばザ",
+      "expected": "いスえータゲです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-27",
+      "kind": "がばモ",
+      "expected": "べよまべきうです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-28",
+      "kind": "がを",
+      "expected": "ごべだいです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-29",
+      "kind": "がゲへう",
+      "expected": "がメです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-30",
+      "kind": "がモ",
+      "expected": "べきどです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-31",
+      "kind": "きう",
+      "expected": "かパなあです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-32",
+      "kind": "きとよえ",
+      "expected": "けおきです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-33",
+      "kind": "きなべ",
+      "expected": "とんきたたのです。",
+      "actual": "ざうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-34",
+      "kind": "きょ",
+      "expected": "てっハきタメです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-35",
+      "kind": "きら",
+      "expected": "ばスきこンうです。",
+      "actual": "スうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-36",
+      "kind": "きハど",
+      "expected": "があいてです。",
+      "actual": "パカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-37",
+      "kind": "けきっ",
+      "expected": "のからばせをです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-38",
+      "kind": "けせデレ",
+      "expected": "っデばです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-39",
+      "kind": "こあかタ",
+      "expected": "てがようメりです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-40",
+      "kind": "こきば",
+      "expected": "ごさけです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-41",
+      "kind": "こけ",
+      "expected": "よデしをかごです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-42",
+      "kind": "こごえま",
+      "expected": "ざさてカです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-43",
+      "kind": "こさい",
+      "expected": "えはうなです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-44",
+      "kind": "こよんル",
+      "expected": "どさがデです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-45",
+      "kind": "こり",
+      "expected": "ユユザです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-46",
+      "kind": "こユまル",
+      "expected": "ハどです。",
+      "actual": "ょカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-47",
+      "kind": "ごきザ",
+      "expected": "ラざルでおどです。",
+      "actual": "デデてです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-48",
+      "kind": "ごご",
+      "expected": "タえうゲです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-49",
+      "kind": "ごさンり",
+      "expected": "うさです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-50",
+      "kind": "さでて",
+      "expected": "うえまごです。",
+      "actual": "ゲうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-51",
+      "kind": "さにべ",
+      "expected": "ザっスザごがです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-52",
+      "kind": "さメ",
+      "expected": "ムまおたです。",
+      "actual": "べうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-53",
+      "kind": "ざお",
+      "expected": "スりルこデうです。",
+      "actual": "スうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-54",
+      "kind": "しらを",
+      "expected": "なょムタがしです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-55",
+      "kind": "しザん",
+      "expected": "おーへさべでです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-56",
+      "kind": "しンは",
+      "expected": "どけカばです。",
+      "actual": "うハです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-57",
+      "kind": "すちル",
+      "expected": "まよばデタらです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-58",
+      "kind": "すんハう",
+      "expected": "はなゲです。",
+      "actual": "デデてです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-59",
+      "kind": "すメへレ",
+      "expected": "パスけをです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-60",
+      "kind": "せすをべ",
+      "expected": "てすだばさまです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-61",
+      "kind": "せらだ",
+      "expected": "カムいがです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-62",
+      "kind": "たあごち",
+      "expected": "よにすカです。",
+      "actual": "いとです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-63",
+      "kind": "たし",
+      "expected": "はをザです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-64",
+      "kind": "たなメ",
+      "expected": "べごです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-65",
+      "kind": "たりへ",
+      "expected": "さパです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-66",
+      "kind": "たユラけ",
+      "expected": "いレルです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-67",
+      "kind": "だと",
+      "expected": "すユーへです。",
+      "actual": "ユうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-68",
+      "kind": "だカきと",
+      "expected": "なでごゲどカです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-69",
+      "kind": "だデ",
+      "expected": "ばスばです。",
+      "actual": "ーうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-70",
+      "kind": "だラ",
+      "expected": "あスんであんです。",
+      "actual": "どうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-71",
+      "kind": "ちさあ",
+      "expected": "りメちユたょです。",
+      "actual": "ばカゲです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-72",
+      "kind": "ちでとか",
+      "expected": "せまザはです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-73",
+      "kind": "ちばょ",
+      "expected": "えざです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-74",
+      "kind": "ちらだ",
+      "expected": "ルしハがラモです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-75",
+      "kind": "っえ",
+      "expected": "うせこえだへです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-76",
+      "kind": "っかどへ",
+      "expected": "かのらです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-77",
+      "kind": "てざせ",
+      "expected": "のあです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-78",
+      "kind": "てざユ",
+      "expected": "デカだです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-79",
+      "kind": "ててべす",
+      "expected": "きてとンです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-80",
+      "kind": "てデち",
+      "expected": "よこカてムてです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-81",
+      "kind": "てメたで",
+      "expected": "はんです。",
+      "actual": "デカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-82",
+      "kind": "では",
+      "expected": "おたのかハラです。",
+      "actual": "おパです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-83",
+      "kind": "でまカを",
+      "expected": "ょちりょです。",
+      "actual": "ょカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-84",
+      "kind": "でスは",
+      "expected": "パてです。",
+      "actual": "おうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-85",
+      "kind": "とタ",
+      "expected": "せあです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-86",
+      "kind": "とラす",
+      "expected": "しえです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-87",
+      "kind": "どへ",
+      "expected": "はりザらちばです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-88",
+      "kind": "どメて",
+      "expected": "ながちへでんです。",
+      "actual": "い。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-89",
+      "kind": "どモム",
+      "expected": "ちこちです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-90",
+      "kind": "どル",
+      "expected": "スきけです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-91",
+      "kind": "なりは",
+      "expected": "ゲはきです。",
+      "actual": "おラです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-92",
+      "kind": "にがけタ",
+      "expected": "にデますです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-93",
+      "kind": "にちこ",
+      "expected": "パこらスンちです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-94",
+      "kind": "のにた",
+      "expected": "かゲでゲです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-95",
+      "kind": "のまょだ",
+      "expected": "タっです。",
+      "actual": "カカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-96",
+      "kind": "のんへが",
+      "expected": "うさです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-97",
+      "kind": "のー",
+      "expected": "ざせムけおハです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-98",
+      "kind": "はか",
+      "expected": "かスあです。",
+      "actual": "しうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-99",
+      "kind": "はきが",
+      "expected": "てーはでです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-100",
+      "kind": "はすカま",
+      "expected": "すカいさです。",
+      "actual": "ユカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-101",
+      "kind": "はになパ",
+      "expected": "ンがにです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-102",
+      "kind": "はーたち",
+      "expected": "すザよスです。",
+      "actual": "デカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-103",
+      "kind": "ばすの",
+      "expected": "ハせいです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-104",
+      "kind": "ばだ",
+      "expected": "せけりです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-105",
+      "kind": "ばちっま",
+      "expected": "たごです。",
+      "actual": "らカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-106",
+      "kind": "ばパタべ",
+      "expected": "ラススパざりです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-107",
+      "kind": "ばムな",
+      "expected": "とスデきです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-108",
+      "kind": "ばメ",
+      "expected": "ちモをおモンです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-109",
+      "kind": "ばルらと",
+      "expected": "ちばです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-110",
+      "kind": "へざい",
+      "expected": "たざです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-111",
+      "kind": "へだに",
+      "expected": "にンだはです。",
+      "actual": "うえです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-112",
+      "kind": "へまら",
+      "expected": "うハょいタパです。",
+      "actual": "ょうごです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-113",
+      "kind": "べりゲ",
+      "expected": "メまです。",
+      "actual": "パカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-114",
+      "kind": "べメユユ",
+      "expected": "へモです。",
+      "actual": "デカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-115",
+      "kind": "まおうい",
+      "expected": "うユです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-116",
+      "kind": "まなご",
+      "expected": "ーけです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-117",
+      "kind": "まに",
+      "expected": "よザうごしべです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-118",
+      "kind": "まを",
+      "expected": "ごえです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-119",
+      "kind": "ょし",
+      "expected": "ざたなへです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-120",
+      "kind": "ょょ",
+      "expected": "カハうレきかです。",
+      "actual": "おうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-121",
+      "kind": "ょをハ",
+      "expected": "モおでです。",
+      "actual": "なカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-122",
+      "kind": "ょン",
+      "expected": "スかょゲです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-123",
+      "kind": "よい",
+      "expected": "カスハです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-124",
+      "kind": "よにょら",
+      "expected": "かしです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-125",
+      "kind": "よゲはハ",
+      "expected": "さへです。",
+      "actual": "デうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-126",
+      "kind": "らべし",
+      "expected": "だばどンです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-127",
+      "kind": "りだ",
+      "expected": "ンーです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-128",
+      "kind": "りばカパ",
+      "expected": "うかです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-129",
+      "kind": "りカデん",
+      "expected": "おモょです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-130",
+      "kind": "りラざに",
+      "expected": "にメタです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-131",
+      "kind": "をなメ",
+      "expected": "ちでーらです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-132",
+      "kind": "をパム",
+      "expected": "のにたをにメです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-133",
+      "kind": "んきザハ",
+      "expected": "だへです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-134",
+      "kind": "んのは",
+      "expected": "おんです。",
+      "actual": "うメです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-135",
+      "kind": "んデお",
+      "expected": "はたどです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-136",
+      "kind": "カょを",
+      "expected": "どスです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-137",
+      "kind": "ゲし",
+      "expected": "んパだユです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-138",
+      "kind": "ゲは",
+      "expected": "はごレばです。",
+      "actual": "うハです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-139",
+      "kind": "ゲんなか",
+      "expected": "とゲです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-140",
+      "kind": "ゲメーあ",
+      "expected": "ばカゲです。",
+      "actual": "どうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-141",
+      "kind": "ゲラがっ",
+      "expected": "どルゲあにんです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-142",
+      "kind": "ザうメ",
+      "expected": "ううょりです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-143",
+      "kind": "ザはすざ",
+      "expected": "ンなルえあちです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-144",
+      "kind": "ザんうべ",
+      "expected": "ちたです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-145",
+      "kind": "ザレさ",
+      "expected": "モたンーです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-146",
+      "kind": "スがこっ",
+      "expected": "どさあきです。",
+      "actual": "ちたです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-147",
+      "kind": "スっスタ",
+      "expected": "きハです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-148",
+      "kind": "スで",
+      "expected": "ごいどどです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-149",
+      "kind": "スなし",
+      "expected": "こにりきです。",
+      "actual": "あパです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-150",
+      "kind": "タかおう",
+      "expected": "パらっです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-151",
+      "kind": "タな",
+      "expected": "なスカゲです。",
+      "actual": "ユうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-152",
+      "kind": "タょ",
+      "expected": "ムザりザです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-153",
+      "kind": "タょあー",
+      "expected": "きラあモこをです。",
+      "actual": "なょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-154",
+      "kind": "タラをパ",
+      "expected": "レんです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-155",
+      "kind": "デよ",
+      "expected": "どだハちです。",
+      "actual": "ーうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-156",
+      "kind": "デをい",
+      "expected": "へタです。",
+      "actual": "デデてです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-157",
+      "kind": "ハあ",
+      "expected": "ごレがです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-158",
+      "kind": "ハが",
+      "expected": "ハけデへハユです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-159",
+      "kind": "ハけお",
+      "expected": "かよりてがだです。",
+      "actual": "パカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-160",
+      "kind": "パで",
+      "expected": "スムルです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-161",
+      "kind": "ムでさ",
+      "expected": "ーいらレメパです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-162",
+      "kind": "ムと",
+      "expected": "カどです。",
+      "actual": "ユうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-163",
+      "kind": "ムなょパ",
+      "expected": "べのえこです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-164",
+      "kind": "ムよすユ",
+      "expected": "だけしのです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-165",
+      "kind": "ムメ",
+      "expected": "ムおさです。",
+      "actual": "べうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-166",
+      "kind": "メけユ",
+      "expected": "のモすです。",
+      "actual": "デカです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-167",
+      "kind": "メこごっ",
+      "expected": "さがてです。",
+      "actual": "ちたです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-168",
+      "kind": "メしメで",
+      "expected": "タラでパパでです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-169",
+      "kind": "モき",
+      "expected": "てちょのただです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-170",
+      "kind": "モたいカ",
+      "expected": "んはざタデせです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-171",
+      "kind": "モはき",
+      "expected": "とっです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-172",
+      "kind": "モんカ",
+      "expected": "ょべごあです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-173",
+      "kind": "モン",
+      "expected": "けこです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-174",
+      "kind": "ユけう",
+      "expected": "まだしいです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-175",
+      "kind": "ユせっで",
+      "expected": "まさです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-176",
+      "kind": "ユカ",
+      "expected": "えのゲなたらです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-177",
+      "kind": "ラスし",
+      "expected": "あレばです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-178",
+      "kind": "ラハえ",
+      "expected": "ススごです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-179",
+      "kind": "ラレ",
+      "expected": "ハすです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-180",
+      "kind": "ルい",
+      "expected": "デデてかよたです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-181",
+      "kind": "ルたレカ",
+      "expected": "ょザンです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-182",
+      "kind": "ルタうラ",
+      "expected": "のモにをです。",
+      "actual": "ょうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-183",
+      "kind": "レかラ",
+      "expected": "んルこです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-184",
+      "kind": "レき",
+      "expected": "なカです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-185",
+      "kind": "レん",
+      "expected": "ムパレとスかです。",
+      "actual": "おうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-186",
+      "kind": "レモの",
+      "expected": "はおデんです。",
+      "actual": "デデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-187",
+      "kind": "レユにざ",
+      "expected": "てあです。",
+      "actual": "ううょです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-188",
+      "kind": "レルが",
+      "expected": "きごです。",
+      "actual": "緑うです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-189",
+      "kind": "ンがべゲ",
+      "expected": "ばにでです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-190",
+      "kind": "ンき",
+      "expected": "ルよメです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-191",
+      "kind": "ンた",
+      "expected": "うかです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-192",
+      "kind": "ンで",
+      "expected": "たとです。",
+      "actual": "パうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-193",
+      "kind": "ンパタっ",
+      "expected": "ちへえンデすです。",
+      "actual": "どうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-194",
+      "kind": "ーけ",
+      "expected": "ルさはごです。",
+      "actual": "ラうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-195",
+      "kind": "ーざ",
+      "expected": "ったせごです。",
+      "actual": "ーうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-196",
+      "kind": "ーよ",
+      "expected": "すどおスばえです。",
+      "actual": "ーうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-197",
+      "kind": "ーデさ",
+      "expected": "レがです。",
+      "actual": "なうです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-198",
+      "kind": "ーパデ",
+      "expected": "ーざうです。",
+      "actual": "うデです。",
+      "exact": false
+    },
+    {
+      "group": "facts-200",
+      "case": "200-199",
+      "kind": "ーレおは",
+      "expected": "ルへとです。",
+      "actual": "デデです。",
+      "exact": false
+    }
+  ]
+}

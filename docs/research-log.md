@@ -810,3 +810,25 @@ multi-turn頑健性(context不変性)とfact識別(context依存のkey)は隠れ
 ### 検証中
 prefix6: varnegから単段階で全修正(prefix+write variety+ack拡張)をPREFIX_RATIO=0.35で2000iter。
 連鎖学習(prefix2→3→4→5)は浸食を累積させた可能性があるため、新鮮な単段階でfrontier点を測る。
+
+## 2026-12-05(6): wide multi学習 — 100件で初の100/100
+
+### 経緯
+- 200件frontier分析で、失敗は全てhidden keyのselection失敗と判明。β校正(β3/β4/crowd16)は無効(151-152で不変)、
+  HIDDEN_BETA_SCALE=0では0/200 → selectionは100%hidden key依存。sparse keyはcopy専用
+- 因果仮説: 学習時のmulti-factは2-7件までで、200件は純粋な外挿だった
+- WIDE_MULTI実装: multi学習のconcurrent kindsを2-20へ拡張(novel kind名も動的生成)、query lossは8件cap
+- prefix5から1000iter継続学習(wide checkpoint)
+
+### 結果(wide)
+- canonical random-kind **100件 100/100(初の満点)**、200件 154/200(prefix5の152から微増だがvarnegの194には遠い)
+- multiturn全level 10/10、interference 20/20+8/8+10/10、scaling 49/49 — 退行なし
+- 実HTTP全履歴会話8ターン全正解(ack/recall/rewrite/novel全て)
+- server checkpointをwideに更新
+
+### 考察
+wide学習は100件級の識別を完全にしたが、200件の壁はほぼ不動。20件並列学習で154まで→
+hidden key 64次元の表現容量自体が次のボトルネックと推測。key次元拡張か、
+sparse key側にselectionを担わせる再設計(IDF的な重み付け)が必要と思われる。
+なお単段階prefix学習(prefix6: varnegから直接)は88/141と連鎖学習より悪く、
+小刻みな継続学習の方がkey構造を保つことが分かった。

@@ -104,3 +104,9 @@ cache内promptとの最長2token以上span一致でepisodeを推定するfallbac
 topic span matchが一意ならanswer startへ直接lock-inし、chain directをself-sustaining化+effective boost64へ強化すると、wiki80でも `Xは何？` 79/80、`Xについて教えて` 79/80、`Xとは？` 78/80。controlled benchmarkは無退行。詳細はresearch-log #43。
 
 残る問いは2点。(a)wrong episodeへlock-inした場合に正解へ戻る検出/解除机制はあるか、(b)長期運用では一意span match自体が増えて衝突するためQ19のentry管理とどう統合するか。`また` 等のingestion異常topicは簡単なfilterで除外済み。さらに初回generationでspan lockが効かない初期化bugを直した結果、clean wiki80ではcanonical/`は何`/`教えて`/`とは` すべて80/80。詳細はresearch-log #44。特に(a)はchain directの強さと表裏一体で、実運用では事実誤認を強く再生する主リスクになった。
+
+## Q24: event memoryをどこまで構造化し、どこまで生episodeとして保持するか
+
+2026-12-06にexperience index第一版を実装した(research-log #58)。`XをYました/した` の単純な過去文をtopic/actionへ分解し、persistent indexを正本、canonical experience episodeをcopy cache working memoryとしてreconsolidateする。単純な2イベント連結・cache clear後再生・unknown応答は通る。
+
+未解決は、(a) `私は/が/に`・場所・否定・未来・複文をどこまで自然言語parseするか、(b)複数eventを全文連結するか最新N件だけにするか、(c)時系列順序と訂正/削除をどう表すか、(d)topicが明示されない出来事や「昨日何をした？」のような時間横断queryをどう扱うか。特に(b)はepisode長とcache容量へ直結し、(d)はtopic indexだけでは不足する。構造化を強めるほど検索しやすいが、小さなLMらしくない複雑な symbolic layerになる。生episode保持は単純だが検索と圧縮が難しい。この境界が次の設計論点。

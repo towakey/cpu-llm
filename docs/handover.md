@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#57)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#58)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -24,6 +24,7 @@
 - **採用checkpoint: `checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`**(vocab640, N_EMBD=96, 573k params)
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
 - knowledge_index: hermes_knowledge.json(topic→aspects)
+- experience_index: hermes_experience_index.json(topic→events)。`XをYました/した` の単純な過去文だけparseし、`Xの経験は？` canonical episodeへ変換(research-log #58)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
 - **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 + byte tokenのみ2倍がserver既定で有効**(長byte decode対策、research-log #37/#40)
 - **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)
@@ -60,7 +61,8 @@
 
 1. **wrong episode lock-in耐性**: chain direct/span lockは正しいepisode再生には強いが、wrong episodeへlock-inするとwrong factを強く再生する。検出/解除が必要
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidationを採用し、interleaved important 0/3→3/3、cache miss再生を確認。残りはwrong recall強化・recency/surprise重み・write-back consolidation(research-log #46-#49)
-3. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
+3. Q24: event memoryの構造化境界。experience index第一版は単純な `XをYました/した` のみ対応。複数eventの長文化・時系列ordering・訂正/削除・`昨日何をした？` のような時間横断queryは未解決
+4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。
 

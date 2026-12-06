@@ -1420,3 +1420,17 @@ fact以外の「経験」を覚える方向を検証する前に、copy cacheが
 結果はchain/direct copyなしで **1/2**、ありで **2/2**。chain/directなしでは `昨日映画を見ました。` が `昨日本青を見ました。` へ化けた。つまりcopy cache自体はfavorite-schema専用ではなく、`{topic}の経験は？` のような別schemaのepisodeも保存できる。ただし実用exactには exact prompt episode bias + chain direct + direct copy decode が必要で、通常retrievalだけでは漢字continuationが崩れる。
 
 この結果は、自然な出来事logを正本にしつつ、query時に `{topic}の経験は？` schemaのepisodeへ変換してcopy cacheへreconsolidateするハイブリッド方針を支持する。次はserver側でevent文をどうtopic/time分解し、experience indexへ保存するか。fact memoryと同じく、出来事のrewrite/訂正・複数eventの時系列順・忘れる基準が必要。
+
+## 58. serverにexperience indexとevent memory第一版を実装(2026-12-06)
+
+#57のprobeを受けて、server側に出来事memoryの最小版を入れた。`昨日映画を見ました` / `今日映画を見ました` のような `(time)? topicをactionました/した` 文をparseし、persistent `hermes_experience_index.json` へ `topic -> events` として保存する。copy cacheへはcanonical experience episode `ユーザー: {topic}の経験は？\n応答: {eventsを、で接続}◆` として書く。query `Xの経験は？` / `Xの経験を教えて` のときはfactと同様にcache missならindexからreconsolidateする。未知topicは hallucinationさせず `Xの経験はまだ覚えていません。` を返す。
+
+実HTTP test `test_server_event_memory.py` では:
+- `昨日映画を見ました` → `今日映画を見ました` をwrite
+- `映画の経験は？` が `昨日映画を見ました、今日映画を見ました。` をexact再生
+- copy cacheを空にしてもreconsolidateで同じ回答
+- `映画の経験を教えて` もcanonicalizeされて同じ回答
+- `音楽の経験は？` はunknown応答
+- indexは2イベントを保持
+
+判断: これは「動作させるたびに経験を学習する」仕組みの初めてのend-to-end版。fact memoryと同じ階層memory構造(persistent JSON正本+copy cache working memory)をeventへ拡張できた。ただしparse対象は助詞 `を` を持つ単純な過去文だけ。`私は`/`が`/`に`、場所、否定、未来予定、複文は未対応。複数eventの無制限連結、時系列ordering、event訂正/削除、意味検索は今後の課題。

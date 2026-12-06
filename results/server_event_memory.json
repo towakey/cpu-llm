@@ -1,0 +1,12 @@
+{
+  "expected": "昨日映画を見ました、今日映画を見ました。",
+  "actual": "昨日映画を見ました、今日映画を見ました。",
+  "exact": true,
+  "after_evict": "昨日映画を見ました、今日映画を見ました。",
+  "after_evict_exact": true,
+  "teach_form": "昨日映画を見ました、今日映画を見ました。",
+  "teach_form_exact": true,
+  "unknown": "音楽の経験はまだ覚えていません。",
+  "unknown_ok": true,
+  "index_ok": true
+}

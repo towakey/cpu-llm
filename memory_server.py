@@ -16,6 +16,7 @@ ROOT = Path(__file__).parent
 CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy640_mem64_v7_seed1337.pt"
 MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
 KNOWLEDGE_PATH = Path(os.environ.get("KNOWLEDGE_PATH", str(ROOT / "hermes_knowledge.json")))
+EXPERIENCE_INDEX_PATH = Path(os.environ.get("EXPERIENCE_INDEX_PATH", str(ROOT / "hermes_experience_index.json")))
 
 
 def load_knowledge():
@@ -28,9 +29,20 @@ def save_knowledge(index):
     KNOWLEDGE_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def load_experience_index():
+    if EXPERIENCE_INDEX_PATH.exists():
+        return json.loads(EXPERIENCE_INDEX_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_experience_index(index):
+    EXPERIENCE_INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 # retrieval-grounded conversation: facts about the same topic accumulate into a compound value
 # instead of overwriting each other (topic -> list of aspects)
 knowledge_index = load_knowledge()
+experience_index = load_experience_index()
 EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))
 PORT = 8000
 BLOCK_SIZE = ac.BLOCK_SIZE
@@ -150,19 +162,30 @@ def canonical_fact_text(topic, aspects):
 
 
 @torch.no_grad()
-def reconsolidate_topic(topic):
+def reconsolidate_text(text):
     global memory_state
-    aspects = knowledge_index.get(topic)
-    if not aspects:
-        return False
-    fact_ids = encode(canonical_fact_text(topic, aspects))
+    ids = encode(text)
     with memory_lock:
-        if cache_has_tokens(memory_state, fact_ids):
+        if cache_has_tokens(memory_state, ids):
             return False
-        state = update_memory(fact_ids, memory_state)
+        state = update_memory(ids, memory_state)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return True
+
+
+def reconsolidate_topic(topic):
+    aspects = knowledge_index.get(topic)
+    if not aspects:
+        return False
+    return reconsolidate_text(canonical_fact_text(topic, aspects))
+
+
+def reconsolidate_experience(topic):
+    events = experience_index.get(topic)
+    if not events:
+        return False
+    return reconsolidate_text(canonical_event_text(topic, events))
 
 
 @torch.no_grad()
@@ -248,6 +271,27 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
+# shortcut: polite past-tense "XをYました/した" events only; broaden parser after usage data.
+EVENT_WRITE_RE = re.compile(
+    r"^(?:(?P<time>昨日|今日|今朝|さっき|先週|先月|去年|最近)[、]?)?"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した))。?$"
+)
+
+
+def parse_event_write(content):
+    match = EVENT_WRITE_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    event = (match.group("time") or "") + topic + "を" + match.group("action")
+    return topic, event
+
+
+def canonical_event_text(topic, events):
+    answer = "、".join(event.rstrip("。") for event in events) + "。"
+    return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
+
+
 def messages_to_prompt(messages):
     # full conversation history; prefix training made the model robust to multi-turn context.
     # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
@@ -275,7 +319,10 @@ def messages_to_prompt(messages):
             else:
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
                 qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", content)
-                if qm:
+                eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
+                if eq:
+                    content = eq.group(1) + "の経験は？"
+                elif qm:
                     content = "好きな" + qm.group(1) + "は？"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
     return "\n".join(lines) + "\n応答: " if lines else "応答: "
@@ -285,6 +332,14 @@ def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
+            event_write = parse_event_write(content)
+            if event_write:
+                topic, event = event_write
+                events = experience_index.setdefault(topic, [])
+                if event not in events:
+                    events.append(event)
+                save_experience_index(experience_index)
+                return canonical_event_text(topic, events)
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()
@@ -355,13 +410,20 @@ class Handler(BaseHTTPRequestHandler):
                     c = message_content(message).strip()
                     qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
+                    eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
-                    if query_topic and query_topic not in knowledge_index:
+                    if eq:
+                        event_topic = eq.group(1)
+                        if event_topic not in experience_index:
+                            unknown_reply = event_topic + "の経験はまだ覚えていません。"
+                        elif RECONSOLIDATION_ENABLED:
+                            reconsolidate_experience(event_topic)
+                    elif query_topic and query_topic not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_topic:
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_topic)
-                    elif not is_fact_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    elif not is_fact_write(c) and not parse_event_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

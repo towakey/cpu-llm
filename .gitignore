@@ -11,3 +11,5 @@ data/japanese_char/val.bin
 data/japanese_char/meta.pkl
 checkpoints/local/
 cgi-bin/backend.log
+results/test_event_*
+results/test_reconsolidation_*

@@ -1126,3 +1126,11 @@ parametric fluencyの天井を受けてthesis回帰: 知識をmemoryに蓄えret
 - knowledge_indexが「何を知っているか」の正確な truth なので、indexにないtopicの知識質問はモデルを介さず「まだ知りません。教えてもらえれば覚えます」と返す
 - inverted fallback: fact write・preference query・既知noise・index済み知識質問のいずれにも該当しない入力は全て正直なfallback(「すみません、それにはまだ上手く答えられません」)——garbageを返すより正直な方がはるかに良いUX
 - 結果: 誤帰属・garbage応答が消え、教えれば覚えるというmemory modelの性質がUXと一致した
+
+## 33. wiki知識ingest実装とスケール限界の実測(2026-12-06)
+
+ingest_wiki_facts.py: wiki記事の冒頭文をheuristic parsingし、topic毎の複合factとしてmemory+knowledge indexに直接書込むpipeline。80topicを6秒でingest可能。
+
+実測の正直な結果: 一部topic(ヨーロッパ/イタリア語/特撮/形式言語)では正確な知識応答が成立するが、**漢字topicが混雑するとcontinuation干渉で中途半端に正解して途中で別factにdriftする**(ソクラテス→アテナイ出身までは正しく、その後別topicの内容に混入)。20topicでも発生——Q23のcopy continuation干渉がそのまま出ている。byte-level漢字keyの混雑耐性が知識スケールの実効天井を決めている。
+
+結論: retrieval-grounded知識応答は**原理的には動作する**が、実用品質にはcontinuation干渉のアーキテクチャ的解決(Q23 frontier)が必要。知識量を増やすほどこの問題が顕在化するため、実はこの方向はQ23解決の最も強い動機づけでもある。

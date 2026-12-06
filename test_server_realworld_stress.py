@@ -12,12 +12,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_realworld_stress.json")
+os.environ["MEMORY_PATH"] = str(ROOT / "results" / "stress_memory.pt")
+os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "stress_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "stress_importance.json")
 os.environ["EXPERIENCE_INDEX_PATH"] = str(ROOT / "results" / "stress_index.json")
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "stress_experience.jsonl")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
-for path in (os.environ["EXPERIENCE_INDEX_PATH"], os.environ["EXPERIENCE_PATH"]):
+for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["IMPORTANCE_PATH"], os.environ["EXPERIENCE_INDEX_PATH"], os.environ["EXPERIENCE_PATH"]):
     Path(path).unlink(missing_ok=True)
-# NOTE: uses the committed hermes_knowledge.json + hermes_fast_memory.pt if present (real user environment)
+# isolation: copy the committed knowledge into the test path so repeated runs do not contaminate production state
+committed = ROOT / "hermes_knowledge.json"
+if committed.exists():
+    import shutil
+    shutil.copy(committed, os.environ["KNOWLEDGE_PATH"])
 
 sys.path.insert(0, str(ROOT))
 import memory_server as srv
@@ -75,6 +82,14 @@ for i in range(8, 12):
 check("longterm", "犬について教えて", "大型の哺乳類です。")
 check("longterm", "猫について教えて", "小型の哺乳類と夜行性です。")
 check("event", "映画の経験は？", "昨日映画を見ました。")
+
+# phase 5: paraphrase variation on personal facts (wrong lock-in frontier) + time-series contradiction
+check("paraphrase", "犬とは？", "大型の哺乳類です。")
+check("paraphrase", "猫は何ですか？", "小型の哺乳類と夜行性です。")
+chat("いや、猫は小型の哺乳類ではなく大型猫科動物です")
+check("correction-seq", "猫について教えて", "大型猫科動物です。")
+check("aftermath", "犬について教えて", "大型の哺乳類です。")
+check("paraphrase", "犬のこと教えて", "大型の哺乳類です。")
 
 server.shutdown()
 server.server_close()

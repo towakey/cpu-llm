@@ -979,6 +979,14 @@ def latest_user_memory_text(messages):
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return canonical_event_text(topic, experience_index.get(topic, []))
+            # negative-compound correction: "XはYではなくZです" replaces X's value with Z
+            # rather than storing the whole compound as one broken value (found by realworld stress bench)
+            neg = re.fullmatch(r"(?:いや|違う|違います|訂正|本当は)?[、。:：\s]*([^は？\s、。]{1,15})は[^。？、]{1,30}ではなく([^。？、]{1,30})(?:です|だ)[。]?", content.strip())
+            if neg:
+                name, value = neg.group(1), neg.group(2)
+                knowledge_index.setdefault(name, [])[:] = [value]
+                save_knowledge(knowledge_index)
+                return canonical_fact_text(name, knowledge_index[name])
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()

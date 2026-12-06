@@ -27,7 +27,10 @@ def parse_article(article):
         clause = clause.strip().strip(" ")
         clause = re.sub(r"(である|でした|だ|です|ます|する|した|される|れた)$", "", clause)
         clause = clause.strip()
-        if 4 <= len(clause) <= 18 and not any(c in clause for c in "「」『』（）()") and clause[-1] not in "やとのにをがはへも":
+        # shortcut: drop continuative/truncated fragments (で/さ/れ-endings are almost always mid-predicate cuts)
+        # and clauses opening with conjunctions (mid-sentence fragments); upgrade with a proper parser
+        if (4 <= len(clause) <= 18 and not any(c in clause for c in "「」『』（）()") and clause[-1] not in "やとのにをがはへもですられ"
+                and not clause.startswith(("および", "また", "さらに", "そして"))):
             clauses.append(clause)
         if len(clauses) >= 3:
             break

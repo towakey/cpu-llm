@@ -1831,3 +1831,13 @@ Q24 frontier「週/月単位の日付解決」。設計:
 - day queryへrange eventは混入させない(先週のどこか、は昨日を意味しない——認識論的に正しい)
 
 test_server_event_weekmonth.py(MEMORY_TODAY=2026-12-09固定で決定的)10/10。regression: event memory/correction/relative_time/count_correction/replacement/repetition全pass。
+
+## 100. negative-compound fact correction修正 + stress bench拡張・隔離(2026-12-06)
+
+stress bench拡張(paraphrase揺れ・時系列修正)で発見: `猫は小型の哺乳類ではなく大型猫科動物です` 型の否定複文correctionが、否定部分を含む全文 `小型の哺乳類ではなく大型猫科動物` をvalueとして登録していた。`XはYではなくZです` パターンをcorrection置換(Zをvalue)として処理するよう修正。
+
+付随して2つの運用問題を修正:
+- stress benchがproduction hermes pathsを直接使っていたため、実行毎にtest factがhermes_knowledge.jsonへ蓄積し汚染していた(2回目のrunで`大型の哺乳類と哺乳類です`型の二重登録gibberish化として顕在化)。全`*_PATH`をresults/配下へ隔離し、committed knowledgeはcopyして使うようにした。**server系testは全pathをoverrideしないとproductionを汚染する**——教訓
+- wiki extractionフィルタ改善: 連用形/truncated fragment(で/さ/れ終わり)と接続詞始まり(および/また等)のclauseを除外し560→531件に品質向上。再ingest後validate_knowledge 30/30 fresh+evicted
+
+隔離後のstress bench: **26/26全pass**(wiki 8/personal 3/compound 1/event 2/rewrite 1/wiki-depth 4/longterm 2/paraphrase 3/correction-seq 1/aftermath 1)。

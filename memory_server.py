@@ -143,6 +143,10 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             )
             if span_result is not None:
                 episode_bias, span_match = span_result
+                boundary_ids = {stoi[x] for x in ("は", "と", "に", "は？\n応答: ", "？\n応答: ", "\n応答: ") if x in stoi}
+                if not ac.span_match_is_complete(episode_prompt_ids, span_match, boundary_ids):
+                    episode_bias = None
+                    span_match = None
         for block in model.blocks:
             if hasattr(block, "copy_chain_boost"):
                 block.copy_episode_bias = episode_bias

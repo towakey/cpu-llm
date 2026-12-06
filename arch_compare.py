@@ -857,8 +857,13 @@ def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_
     bias = torch.zeros(cache_ids.numel(), dtype=torch.float32, device=cache_ids.device)
     bias[start:min(end + 1, cache_ids.numel())] = boost
     if return_match:
-        return bias, {"answer_start": start, "end": end, "matches": match_count, "size": match_size}
+        return bias, {"answer_start": start, "end": end, "matches": match_count, "size": match_size, "offset": best[1]}
     return bias
+
+
+def span_match_is_complete(prompt_ids, match, boundary_token_ids):
+    end = match["offset"] + match["size"]
+    return end >= len(prompt_ids) or int(prompt_ids[end]) in boundary_token_ids
 
 
 class DualNextTokenMemoryBlock(nn.Module):

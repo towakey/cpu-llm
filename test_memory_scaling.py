@@ -40,6 +40,10 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
         span_result = ac.prompt_span_episode_bias(state, ids, stoi.get("◆"), episode_boost, stoi.get("は？\n応答: "), return_match=True)
         if span_result is not None:
             episode_bias, span_match = span_result
+            boundary_ids = {stoi[x] for x in ("は", "と", "に", "は？\n応答: ", "？\n応答: ", "\n応答: ") if x in stoi}
+            if not ac.span_match_is_complete(ids, span_match, boundary_ids):
+                episode_bias = None
+                span_match = None
     for block in model.blocks:
         if hasattr(block, "copy_chain_boost"):
             block.copy_episode_bias = episode_bias

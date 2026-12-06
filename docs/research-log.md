@@ -1283,3 +1283,11 @@ clean topics + first-lock bug fix後の結果(chain2, episode prompt boost4, dir
 - `Xとは？` **80/80**
 
 これでwiki80ベンチマーク上はcanonical/主要paraphraseすべて満点。controlledもscaling **49/49**、canonical manyfacts **76/76**、interference **20/20+8/8+10/10**、passage QA全組合せ **10/10** で無退行。残frontierはwrong episodeへの誤lock-inを実運用でどう検出/解除するか、および長期entry管理(Q19)に移る。
+
+## 45. partial topic matchによるwrong lock-inをboundary guardで防止(2026-12-06)
+
+wiki80満点後の adversarial probeで、未学習topic `日本語教育とは？` が既存topic `日本語` のprefix spanに一意matchし、`かつての日本領だった国です。` をそのままwrong replayすることを確認した。これはchain directの主リスクをそのまま示す。
+
+対策として、span matchの直後が疑問 scaffold(`は/と/に/応答token`)にある場合だけ「topic全体がmatchした」と認めるboundary guardを入れた。`日本語教育` ではmatch後に `教育` のbyte tokenが続くためspan fallback自体を無効化する。結果、未学習 `日本語教育とは？` は `日本語` factをexact replayしなくなった。一方でcanonical/`は何`/`教えて`/`とは` のwiki80は全て **80/80** を維持した。
+
+制限: guardはpartial topicへの誤lock-inだけを防ぐ。完全に同じtopic名の古いepisode、記述済みfactの誤り、普通のretrieval hallucinationは防げない。次はepisode一致の信頼度検証とQ19長期entry管理。

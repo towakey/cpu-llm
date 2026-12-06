@@ -21,5 +21,21 @@
       "actual": "かつての日本領だった国です。",
       "exact": true
     }
+  ],
+  "rewrite_results": [
+    {
+      "seeding": false,
+      "pre_rewrite_present": false,
+      "rewrite_present": true,
+      "rewrite_access": 0.0,
+      "importance": 2.0
+    },
+    {
+      "seeding": true,
+      "pre_rewrite_present": false,
+      "rewrite_present": true,
+      "rewrite_access": 2.0,
+      "importance": 2.0
+    }
   ]
 }

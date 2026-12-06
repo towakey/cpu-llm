@@ -38,9 +38,9 @@ cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO
 
 残る問い:
 - wrong lock-inした誤episodeのaccess強化は、少なくともpartial topicでは発生しないことを確認(research-log #55)。`COPY_REQUIRE_EPISODE_MATCH=1` でwrong exact replayは防げるが未知時出力はgibberishになるためdefault off。explicit correctionはpersistent index置換で処理済み(research-log #50)だが、copy cache単体の意味あるunknown応答/検出は未解決
-- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。rewrite importance +1は実HTTP cap90競合下でもcache残存へ効き(research-log #75)、prompt key単位のpersistent importanceをreconsolidate時にseedすると一度evictされた高頻度factもworking memoryへ残せた(#82)。ただし無限蓄積上限・decay・query時I/O・初回/rewrite writeへのseedは未解決。単一大episodeがcapの大部分を占める場合はimportanceに関係なく追い出される
+- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。rewrite importance +1は実HTTP cap90競合下でもcache残存へ効き(research-log #75)、prompt key単位のpersistent importanceをreconsolidate/canonical write時にseedすると一度evictされた高頻度factもworking memoryへ残せた(#82/#83)。ただし無限蓄積上限・decay・query時I/Oは未解決。単一大episodeがcapの大部分を占める場合はimportanceに関係なく追い出される
 - rewrite済み重複episodeのcompactionはexact prompt一致で実装済み。paraphrase/表記ゆれ重複は未解決
-- persistent `knowledge_index` からcache miss時にcanonical episodeを再構成するrecall-driven reconsolidationはserver採用済み。cap160実HTTPではoff 9/10（evicted topicをwrong replay）→on 10/10(research-log #49/#53)。cache/index矛盾時はcanonical episode全文比較でindexを正本として再構成(research-log #54)。long-term importanceは `knowledge_index.__importance__` に置く実験中だが専用store化は未決定(#82)。evict前write-back consolidationと意味的重複の扱いは未解決
+- persistent `knowledge_index` からcache miss時にcanonical episodeを再構成するrecall-driven reconsolidationはserver採用済み。cap160実HTTPではoff 9/10（evicted topicをwrong replay）→on 10/10(research-log #49/#53)。cache/index矛盾時はcanonical episode全文比較でindexを正本として再構成(research-log #54)。long-term importanceは `knowledge_index.__importance__` に置く実験中だが専用store化は未決定(#82/#83)。evict前write-back consolidationと意味的重複の扱いは未解決
 
 ## Q20(解決→対応中): 日本語coverage問題
 

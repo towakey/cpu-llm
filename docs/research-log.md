@@ -1608,3 +1608,11 @@ ai-chat id7の提案に沿い、access/importanceをcopy cache entryだけに依
 実HTTP cap90 testでは、important factを1回query後にaccess1のfiller群で一度evictし、再queryでreconsolidateしてから別のaccess1 filler群を書いた。seedなしではimportant episodeはsecond wave後にcacheへ残らず(access0)、seedありではaccess3で残存した。最終回答は両条件でexactだが、これはpersistent indexが救っているためで、working memory残存率はseedありだけ改善した。reconsolidation/event memory regressionは無退行。
 
 残る限界は大きい。importanceは無限増加し、recency decayや上限がない。queryごとにknowledge JSONを保存するためI/Oが増える。seedはreconsolidation時だけで、初回writeやrewrite writeには適用していない。またmetadataを `knowledge_index` 内の内部keyへ置いたのは実験shortcutで、将来的には独立schemaか専用storeに分けるべき。
+
+## 83. canonical write時のimportance seed(2026-12-06)
+
+#82の残課題だったwrite時seedを追加した。`generate` がcanonical fact/event/time memoryを書く時も、memory textのprompt種別keyからpersistent importanceを引き、書き込んだepisode accessへseedする。これによりreconsolidationだけでなく、evict後のrewrite/correction writeでも長期頻度を引き継げる。
+
+cap90実HTTP testでは、importance2のfactをaccess1のfiller群でevictした後、correctionでcanonical rewriteした。seedなしでは新しいcorrected episodeのaccessは0、seedありでは2となった。つまりcache上の旧episodeが既に無く、compactionによるaccess引き継ぎが起きない条件でも、prompt key metadataからimportanceを復元できる。reconsolidation regressionは無退行。
+
+残る限界は#82と同じく、無限増加・decay/上限なし・queryごとのJSON保存I/O・metadata格納場所が実験shortcutなこと。

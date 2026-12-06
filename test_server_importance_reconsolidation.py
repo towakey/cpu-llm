@@ -98,9 +98,31 @@ def run(seeding):
     }
 
 
+def run_rewrite(seeding):
+    reset()
+    srv.IMPORTANCE_SEEDING = seeding
+    post(f"{important_topic}は{important_value}です。")
+    post(f"{important_topic}とは？")
+    srv.bump_importance("fact:" + important_topic)
+    write_fillers(fillers[:6])
+    original = srv.encode(srv.canonical_fact_text(important_topic, [important_value]))
+    pre_present, _ = cache_access(original)
+    post(f"いや、{important_topic}は日本で使われる言語です。")
+    corrected = srv.encode(srv.canonical_fact_text(important_topic, ["日本で使われる言語"]))
+    rewrite_present, rewrite_access = cache_access(corrected)
+    return {
+        "seeding": seeding,
+        "pre_rewrite_present": pre_present,
+        "rewrite_present": rewrite_present,
+        "rewrite_access": rewrite_access,
+        "importance": srv.importance_value("fact:" + important_topic),
+    }
+
+
 results = [run(False), run(True)]
+rewrite_results = [run_rewrite(False), run_rewrite(True)]
 server.shutdown()
 server.server_close()
-payload = {"cap": int(os.environ["MAX_COPY_ENTRIES"]), "results": results}
+payload = {"cap": int(os.environ["MAX_COPY_ENTRIES"]), "results": results, "rewrite_results": rewrite_results}
 RESULT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(payload, ensure_ascii=False))

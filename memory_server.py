@@ -187,6 +187,21 @@ def canonical_fact_text(topic, aspects):
     return f"ユーザー: 好きな{topic}は？" + chr(10) + f"応答: {'と'.join(aspects)}です。◆" + chr(10)
 
 
+def canonical_memory_importance(text):
+    if not text:
+        return 0.0
+    fact = re.match(r"ユーザー: 好きな([^は？\n]{1,20})は？\n応答: ", text)
+    if fact:
+        return importance_value("fact:" + fact.group(1))
+    event = re.match(r"ユーザー: ([^は？\n]{1,15})の経験は？\n応答: ", text)
+    if event:
+        return importance_value("event:" + event.group(1))
+    time_event = re.match(r"ユーザー: (" + EVENT_TIME_PATTERN + r")何をした？\n応答: ", text)
+    if time_event:
+        return importance_value("time:" + canonical_time_word(time_event.group(1)))
+    return 0.0
+
+
 def seed_copy_episode_access(state, token_ids, score):
     if state is None or score <= 0:
         return
@@ -316,6 +331,8 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             or "何をした？\n応答: " in memory_text
         )
         state = update_memory(write_ids, state, copy_write_force=canonical_memory)
+        if canonical_memory and IMPORTANCE_SEEDING:
+            seed_copy_episode_access(state, write_ids, canonical_memory_importance(memory_text))
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return decode(generated).strip(), len(prompt_ids), len(generated)

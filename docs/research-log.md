@@ -1544,3 +1544,11 @@ Q19の残りだったwrite時重要度を最小実装した。exact prompt重複
 regressionはscaling 49/49、episode eviction 4/4、interleaved important 3/3・latest rewrite維持(recent one-shot 1/2の従来tradeoff)、server reconsolidation/fact query/correction/conflict、event repetition/replacement/count correctionが全てexactだった。残課題はboostの無限蓄積上限、event aggregateの頻繁rewriteがimportanceを過剰に上げないか、write-back consolidationと意味的重複の扱い。
 
 補足として `test_server_rewrite_importance.py` で実HTTP経路も測った。cap80では eviction が発生せずboost有無で差が出ず、cap70ではcorrected episodeはboost有無に関わらずworking memoryから消える。ただし最終回答はpersistent indexからreconsolidateされるため両条件でexactだった。つまり小cap実サーバでは (a) rewrite importanceだけでは eviction raceを解けない、(b) 正解性はindexが救う、(c) cache残存率は別途設計が必要、というnegative resultである。cap60/70では新版episodeがcompleteする前に旧episodeがevictされ、compactionのaccess継承自体が起きない可能性がある。保護機構の試作はまだ採用していない。
+
+## 75. cap70の失敗はcompaction raceではなくepisode長の monopoly(2026-12-06)
+
+#74補足の「rewrite完了前eviction」仮説を `probe_rewrite_eviction_race.py` でsegment単位に可視化した。cap70ではrewrite episode長30に対し、後続filler episodeの1件が長さ57あり、incomplete episode保護により30+57>cap70を満たす配置がそもそも不可能だった。この場合evictionはcompaction raceではなく、新しい大きなepisodeを書き込むために既存complete episodeを全て捨てるしかない。つまりcap70はimportance評価ベンチとして不適切だった。保護機構試作も効果がなくrevertした。
+
+実HTTP testを修正し、cap90・filler6件・各fillerを1回queryしてaccess1へ揃えた。corrected factはwrite時のrecall相当でboostなしでもaccess1になるため、one-shot fillerだけでは差が出ず、同じaccess1の競合を作る必要があった。この条件ではboostなしはcorrected episodeがcacheから消え、boostありはaccess2で残存した。最終回答は両条件でexactだが、これはpersistent indexのreconsolidationによるもので、working memory残存率はboostありだけ改善した。
+
+またcacheにはchunk先頭の `ユーザー: ` が書かれないため、canonical episodeの存在/アクセス計測はfull sequenceだけでなく `canonical[1:]` も見る必要がある。これを直すまでaccessが0に見えていたのは計測artifactだった。結論として、#74のrewrite importanceは実HTTPでも小さなcap競合下で有効。一方で、単一大episodeがcapの大部分を占めるとfrequency/importanceに関係なく追い出される設計限界が残る。

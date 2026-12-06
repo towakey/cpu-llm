@@ -1,5 +1,5 @@
 {
-  "cap": 70,
+  "cap": 90,
   "results": [
     {
       "rewrite_boost": 0.0,
@@ -8,16 +8,16 @@
       "expected": "日本で使われる言語です。",
       "actual": "日本で使われる言語です。",
       "exact": true,
-      "entries": 49
+      "entries": 57
     },
     {
       "rewrite_boost": 1.0,
-      "present_before_query": false,
-      "canonical_access": 0.0,
+      "present_before_query": true,
+      "canonical_access": 2.0,
       "expected": "日本で使われる言語です。",
       "actual": "日本で使われる言語です。",
       "exact": true,
-      "entries": 49
+      "entries": 57
     }
   ]
 }

@@ -12,7 +12,7 @@ RESULT = ROOT / os.environ.get("RESULT", "results/server_rewrite_importance.json
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_rewrite_importance_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_rewrite_importance_knowledge.json")
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_rewrite_importance_experience.jsonl")
-os.environ["MAX_COPY_ENTRIES"] = os.environ.get("TEST_MAX_COPY_ENTRIES", "70")
+os.environ["MAX_COPY_ENTRIES"] = os.environ.get("TEST_MAX_COPY_ENTRIES", "90")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
 for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["EXPERIENCE_PATH"]):
     Path(path).unlink(missing_ok=True)
@@ -23,7 +23,7 @@ from ingest_wiki_facts import parse_topics
 
 topics = list(parse_topics(13).items())
 rewrite_topic = "日本語"
-fillers = [(topic, aspects) for topic, aspects in topics if topic != rewrite_topic][:12]
+fillers = [(topic, aspects) for topic, aspects in topics if topic != rewrite_topic][:6]
 
 server = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -64,16 +64,19 @@ def run(boost):
     post(f"いや、{rewrite_topic}は日本で使われる言語です。")
     for topic, aspects in fillers:
         post(f"{topic}は{'と'.join(aspects)}です。")
+        post(f"{topic}とは？")
     canonical = srv.encode(srv.canonical_fact_text(rewrite_topic, ["日本で使われる言語"]))
     present_before_query = srv.cache_has_tokens(srv.memory_state, canonical)
     canonical_access = 0.0
     if srv.memory_state and present_before_query:
         cache_ids = srv.memory_state[0][1][3][0].tolist()
         access = srv.memory_state[0][1][4][0]
-        size = len(canonical)
-        positions = [index for index in range(len(cache_ids) - size + 1) if cache_ids[index:index + size] == canonical]
-        if positions:
-            canonical_access = float(access[positions[0]:positions[0] + size].max().item())
+        for needle in (canonical, canonical[1:]):
+            size = len(needle)
+            positions = [index for index in range(len(cache_ids) - size + 1) if cache_ids[index:index + size] == needle]
+            if positions:
+                canonical_access = float(access[positions[0]:positions[0] + size].max().item())
+                break
     actual = post(f"{rewrite_topic}とは？")
     return {
         "rewrite_boost": boost,

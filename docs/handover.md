@@ -62,7 +62,7 @@
 ## 現在のfrontier(未解決、優先度順)
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。残りは非question形式、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69)
-2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact。残りはboost上限・recency/surprise重み・write-back consolidation(research-log #46-#49/#74)
+2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。残りはboost上限・recency/surprise重み・write-back consolidation・大episode monopoly(research-log #46-#49/#74/#75)
 3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correctionは解決済み。残りは自然な部分取消し推論、相対日付解決、三人称/場所/未来/複文などparser拡張、semantic retrieval
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 

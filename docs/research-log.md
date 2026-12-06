@@ -1502,3 +1502,11 @@ canonical化では `昨日映画を2回見ました` のように、time+topic�
 ## 68. casual past eventもparse対象へ追加(2026-12-06)
 
 event parserを `ました/した` だけでなく終止形 `た/だ` まで広げ、`昨日音楽を聞いた` `今日音楽を録音した` `今朝音楽を編集した` をeventとして保存できるようにした。canonical answerは入力のcasual形をそのまま保持し、敬体へ意味を変えて正規化しない。既存event regressionではpolite movie eventsとcasual music eventsの混合でも、time圧縮・時間横断・複数action recallが全てexactだった。場所・否定・未来・複文や、casual/politeをまたぐ同一event判定は未対応。
+
+## 69. wrong lock-inはretrieval confidenceでは検出できず、serverはquery限定でexact-match gateを採用(2026-12-06)
+
+partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy retrieval重みを比較した。正しい `好きな日本語は？` でも初手copy weightは0.7072、wrongな `好きな日本語教育は？` では0.8026とむしろ高く、hidden/sparse scoreもほぼ同じだった。したがってretrieval confidenceやaccess countからwrong episodeを弾くことはできない。類似したkeyが強く返るのはcopy retrievalの正常動作であり、episodeが正しいかはprompt token列の構造的な完全一致で判定する必要がある。
+
+`COPY_REQUIRE_EPISODE_MATCH=1` はcopy cache単体ではwrong exact replayを防ぐが、未知queryの自由生成がgibberishになる。server側ではunknown fallbackがあるため、question-shaped prompt(`？\n応答: `で終わるもの)に限定してexact-match gateをdefault onにした。非questionのnoiseや通常応答には適用しない。同時に `Xは何？` をfact queryとしてcanonicalize/unknown fallback対象へ追加した。
+
+検証では、wrong query `好きな日本語教育は？` がgateなしでは `かつての日本領だった国です。` をexact replayし、gateありではwrong exact replayが消えた。正しいqueryはgateありでもexact維持。server regressionでは `映画は何？` がcache clear後に `家族で見るものです。`、`未知語は何？` がunknown fallback、既存fact correction/conflict処理も全てexactだった。限界は、gateをすり抜ける非question形式のwrong replayが残ること、standaloneでは未知queryの出力品質が悪いこと、wrong episodeの「意味的に近いが正しい」場合を区別する仕組みはまだないこと。

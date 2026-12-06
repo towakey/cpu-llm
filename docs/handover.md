@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#68)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#69)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -33,6 +33,7 @@
 - **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
 - **rewrite duplicate compaction + episode-aware eviction: COPY_EPISODE_COMPACTION=1/COPY_EPISODE_EVICTION=1 がserver既定**(同じcanonical promptの古いepisodeを削除し、低頻度complete episodeからevict。access countはrewrite新版へ引き継ぐ、research-log #47/#48)
 - **canonical reconsolidation: semantic_update=False + copy_write_force=True**(派生canonical viewはfast memoryへ再学習させず、copy cache entryのvalidを強制してepisodeをcompleteに読めるようにする。adaptive write gateによるrewrite途中entry invalid化を防止、research-log #65)
+- **question-shaped promptではCOPY_REQUIRE_EPISODE_MATCH=1がserver既定**(partial topicのwrong exact replayを防御。非questionには適用しない。`Xは何？`もfact queryとしてcanonicalize、research-log #69)
 - **階層memory: persistent knowledge_index + copy cache working memory**(query時にcache miss/answer不一致ならindexからcanonical episodeを再構成。indexが正本。cap160実HTTP testでoff 9/10・on 10/10、research-log #49/#53/#54)
 - **explicit correction: 文頭 `いや/違う/訂正/本当は` 等はpersistent indexを追加ではなく置換**(cache側はcompactionで旧episode除去、research-log #50)
 - **自然な定義文canonicalize: `XとはYです/だ/である` をtopic Xのfactとして登録**(research-log #51)
@@ -60,7 +61,7 @@
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **wrong episode lock-in耐性**: chain direct/span lockは正しいepisode再生には強いが、wrong episodeへlock-inするとwrong factを強く再生する。検出/解除が必要
+1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。残りは非question形式、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidationを採用し、interleaved important 0/3→3/3、cache miss再生を確認。残りはwrong recall強化・recency/surprise重み・write-back consolidation(research-log #46-#49)
 3. Q24: event memoryの構造化境界。experience index第一版は単純な `XをYました/した` のみ対応。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除は解決済み。残りは置換/一部取消し、相対日付解決、場所/否定/未来/複文などparser拡張、semantic retrieval
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない

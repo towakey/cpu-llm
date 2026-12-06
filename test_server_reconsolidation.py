@@ -57,7 +57,9 @@ http_topic = "映画"
 post(f"{http_topic}は家族で見るものです。")
 srv.memory_state = None
 http_actual = post(f"{http_topic}とは？")
+http_alt_actual = post(f"{http_topic}は何？")
 http_unknown = post("未知語とは？")
+http_alt_unknown = post("未知語は何？")
 post("音楽は静かなものです。")
 post("いや、音楽は騒がしいものです。")
 correction_before_evict = post("音楽とは？")
@@ -84,8 +86,12 @@ result = {
     "http_expected": "家族で見るものです。",
     "http_actual": http_actual,
     "http_exact": http_actual == "家族で見るものです。",
+    "http_alt_actual": http_alt_actual,
+    "http_alt_exact": http_alt_actual == "家族で見るものです。",
     "http_unknown": http_unknown,
     "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+    "http_alt_unknown": http_alt_unknown,
+    "http_alt_unknown_ok": http_alt_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "correction_before_evict": correction_before_evict,
     "correction_after_evict": correction_after_evict,
     "correction_expected": "騒がしいものです。",

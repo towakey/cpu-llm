@@ -226,10 +226,15 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                 if not ac.span_match_is_complete(episode_prompt_ids, span_match, boundary_ids):
                     episode_bias = None
                     span_match = None
+        require_copy_match = (
+            os.environ.get("COPY_REQUIRE_EPISODE_MATCH", "1") != "0"
+            and decode(episode_prompt_ids).endswith("？\n応答: ")
+        )
         for block in model.blocks:
             if hasattr(block, "copy_chain_boost"):
                 block.copy_episode_bias = episode_bias
                 block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
+                block.copy_require_episode_match = require_copy_match
             if hasattr(block, "chain_prev_batched"):
                 block.chain_prev_batched = None
         if span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
@@ -435,7 +440,7 @@ def messages_to_prompt(messages):
                 content = match.group(1) + "。"
             else:
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", content)
+                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて)", content)
                 eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
                 tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は何をした？", content)
                 if eq:
@@ -541,7 +546,7 @@ class Handler(BaseHTTPRequestHandler):
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
-                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", c)
+                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて)", c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は?何をした？", c)

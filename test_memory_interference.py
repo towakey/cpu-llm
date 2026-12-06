@@ -33,6 +33,8 @@ def encode(text, stoi):
 def generate(model, stoi, itos, prompt, state, query_update):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
     for block in model.blocks:
+        if hasattr(block, "copy_chain_boost"):
+            block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
     output = []

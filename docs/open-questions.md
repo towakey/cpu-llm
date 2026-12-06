@@ -1,4 +1,4 @@
-
+﻿
 
 ## Q15: 表面形式不変性と個別fact識別性をhidden key内で両立できるか
 
@@ -75,3 +75,8 @@ fresh memoryでは類似value対も単独では正解。30turn stressでは失�
 ### Q23追記5: strong direct copy後の主因はfirst-token/episode選択
 
 exact token id付きcache+direct boost16でもwiki80は37/80。失敗の多くはdecodeではなくepisode選択で、類似県topicが全て `日本の近畿地方に位置する県です。` に収束する。shared prefix `日本の` の間にweight 0.11-0.26程度の不安定なwinnerへchainがlock-inするのが危険。次に試す価値があるのは、(a)十分に確信できるまでchainを開始しない、(b)cache_token_idsを使ってprompt完全一致のepisode continuationへbiasをかける、(c)episode idをwrite時に持たせる、のどれか。特に(b)はcacheが「同じpromptの続きを再生する」というcopy memoryの本来動作に近く、学習なしで試せる。
+
+
+### Q23追記6: exact prompt episode biasは有効、残りはepisode内byte continuation
+
+cache_token_idsでprompt完全一致episodeを特定し、chain開始前だけbiasをかけるとwiki80は58/80。byte-aware directで61/80。dedupeはepisode列を壊すためdefault off。残りはwrong episode選択ではなく、正しいepisode内での地方名byte列劣化・termination・backtracking loop。episode内だけnext-position chainを強めるか、episode idを明示する設計が次候補。

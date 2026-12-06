@@ -1198,3 +1198,19 @@ direct boostを8から16へ強化した場合のvalid v7測定:
 - direct32はmanyfacts 76/76だがinterference memoryが10/10→9/10へ退行。token boundaryを使ったchain停止実験でも改善せず不採用
 
 wiki80失敗43件の内訳を見ると、byte decodeではなくfirst-token/episode選択が主問題。特に県topic群では `岩手県/秋田県/石川県…` が全て `日本の近畿地方に位置する県です。` に収束する。probeではinitial retrievalのweightが0.11程度しかなく、shared prefix `日本の` のうちにchainがwrong episodeへlock-inする。hidden/sparse scoreもtop candidates間でほぼ同じで、topicを弁別できていない。次のfrontierは「shared-prefix確定前にchainをかける危険性」と「episode単位の選択/制約」である。
+
+## 40. exact prompt episode bias + byte-aware direct copyでwiki80 61/80(2026-12-06)
+
+copy cacheの `cache_token_ids` を使い、generation promptと完全一致する過去promptをcache内に探し、その直後から `◆` までのepisode entriesへ推論時biasをかける実験をした。重要なのは、biasはchain開始前だけ適用する点である。episode全体へ常時positive bias/maskをかけると、episode内backtracking loop(ミニマル・ミュージックで同一フレーズ反復)が起きたため不採用。初手episode選択だけを決め、continuationは通常のchainに任せるのが安定だった。
+
+同時に重大な構造問題を確認: 既存copy dedupeは「後続のどこかに類似keyがある古いentry」を消すため、shared scaffoldを持つ複数episodeで古いprompt/continuationが失われ、episode列そのものが壊れていた。実測でもentry削減は数%程度しかなく、壊す害のほうが大きい。`COPY_DEDUPE` defaultをoffにした。no-dedupe単体ではwiki80 37→38程度だが、県topicの近畿地方収束は消え、問題がfirst-token semantic collapseからepisode内continuation精度へ移った。
+
+さらにdirect copyをbyte tokenだけ2倍(effective boost32)にした。通常tokenはboost16のままなので、legacy fact schemaでnewline側へovercopyするinterference退行は起きない。byte tokenはparametric headとの競合が強く、uniform boost32で起きた退行を避けつつtruncationを減らす狙い。
+
+結果(v7, chain2, direct16, byte_ratio2, episode_prompt_boost4):
+- wiki20: **20/20**
+- wiki80: baseline direct8 31/80 → direct16 37/80 → no-dedupe 38/80 → episode initial bias 58/80 → byte-aware direct **61/80**
+- controlled: scaling 49/49、multiturn全level 10/10、interference 20/20+8/8+10/10、manyfacts 76/76、passage QA全組合せ10/10、longkanji 8/8
+- negative: episode全体への常時positive bias/maskはwiki20でミニマル・ミュージックloopを起こし19/20または18/20。採用しない
+
+残るwiki80失敗19件の主因は、wrong fact retrievalではなくepisode内byte continuation/termination。県topicでは正しいepisodeに入っても `東北/四国/近畿` などのbyte列が壊れる。次はepisode内の位置連続性を壊さないchain強化(例: episode内だけnext-position chainを強める)、またはbyte continuation専用keyの検証が有力。

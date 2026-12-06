@@ -32,7 +32,11 @@ def update(model, text, stoi, state=None):
 @torch.no_grad()
 def generate(model, stoi, itos, prompt, state, max_tokens=60):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
+    episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0")))
     for block in model.blocks:
+        if hasattr(block, "copy_chain_boost"):
+            block.copy_episode_bias = episode_bias
+            block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
     output = []

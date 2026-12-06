@@ -125,7 +125,19 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
         state = memory_state
         generated = []
         context = list(prompt_ids)
+        episode_prompt_ids = prompt_ids
+        user_token = stoi.get("ユーザー: ")
+        if user_token is not None:
+            user_positions = [index for index, token_id in enumerate(prompt_ids) if token_id == user_token]
+            if user_positions:
+                episode_prompt_ids = prompt_ids[user_positions[-1]:]
+        episode_bias = ac.prompt_episode_bias(
+            state, episode_prompt_ids, stoi.get(meta.get("eos", "◆")), float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "4.0"))
+        )
         for block in model.blocks:
+            if hasattr(block, "copy_chain_boost"):
+                block.copy_episode_bias = episode_bias
+                block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
             if hasattr(block, "chain_prev_batched"):
                 block.chain_prev_batched = None
         for _ in range(max_tokens):

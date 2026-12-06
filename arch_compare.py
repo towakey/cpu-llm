@@ -769,6 +769,41 @@ class EpisodicCacheMemoryBlock(nn.Module):
         return x
 
 
+def byte_token_ids(itos):
+    items = itos.items() if isinstance(itos, dict) else enumerate(itos)
+    return frozenset(int(index) for index, token in items if len(token) == 1 and 0x80 <= ord(token) <= 0xFF)
+
+
+def prompt_episode_bias(state, prompt_ids, eos_token_id, boost):
+    if not boost or state is None:
+        return None
+    mem_c = state[0][1]
+    if len(mem_c) < 4:
+        return None
+    cache_ids = mem_c[3][0]
+    size = len(prompt_ids)
+    if cache_ids.numel() < size:
+        return None
+    prompt = torch.tensor(prompt_ids, dtype=torch.long, device=cache_ids.device)
+    matches = (cache_ids.unfold(0, size, 1) == prompt).all(dim=1).nonzero(as_tuple=True)[0]
+    matched_size = size
+    if not matches.numel() and size > 1:
+        matched_size = size - 1
+        prompt = prompt[1:]
+        matches = (cache_ids.unfold(0, matched_size, 1) == prompt).all(dim=1).nonzero(as_tuple=True)[0]
+    if not matches.numel():
+        return None
+    start = int(matches[-1]) + matched_size
+    end = start
+    while end < cache_ids.numel() and int(cache_ids[end]) != eos_token_id:
+        end += 1
+    if start >= cache_ids.numel():
+        return None
+    bias = torch.zeros(cache_ids.numel(), dtype=torch.float32, device=cache_ids.device)
+    bias[start:min(end + 1, cache_ids.numel())] = boost
+    return bias
+
+
 class DualNextTokenMemoryBlock(nn.Module):
     """Separate fast-weight memories for contextual semantic recall and token-chain copying."""
 
@@ -856,8 +891,10 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))
         self.copy_direct_threshold = float(_os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
         self.copy_direct_hidden_min = float(_os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"))
+        self.copy_direct_byte_ratio = float(_os.environ.get("COPY_DIRECT_BYTE_RATIO", "2"))
+        self.copy_direct_byte_token_ids = frozenset()
         self.copy_direct_last = None
-        self.copy_dedupe = True
+        self.copy_dedupe = _os.environ.get("COPY_DEDUPE", "0") != "0"
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
         self.adaptive = adaptive
@@ -975,6 +1012,9 @@ class DualNextTokenMemoryBlock(nn.Module):
                     entry_scores = cache_scores(cq, keys, crowd_beta)
                     entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
                     scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
+                    episode_bias = getattr(self, "copy_episode_bias", None)
+                    if batch == 1 and episode_bias is not None and episode_bias.numel() == keys.size(1) and getattr(self, "chain_prev_batched", None) is None:
+                        scores[0, -1, 1:] = scores[0, -1, 1:] + episode_bias.to(device=scores.device, dtype=scores.dtype)
                     # continuation chaining in the batched read path: generation produces one token per pass,
                     # so the chain reference is the previous pass's winning entry (research-log #34)
                     if self.copy_chain_boost and batch == 1 and getattr(self, "chain_prev_batched", None) is not None:
@@ -1012,7 +1052,10 @@ class DualNextTokenMemoryBlock(nn.Module):
                                             self.copy_direct_token_bank = token_values
                                     copied = F.normalize(values[0, int(top_i.item())].unsqueeze(0), dim=-1)
                                     token_id = int((copied @ token_values.T).argmax(dim=-1).item())
-                            self.copy_direct_last = (token_id, float(top_w.item()))
+                            boost = self.copy_direct_boost
+                            if token_id in self.copy_direct_byte_token_ids:
+                                boost = boost * self.copy_direct_byte_ratio
+                            self.copy_direct_last = (token_id, float(top_w.item()), boost)
                     if getattr(self, "copy_debug", None) is not None and batch == 1:
                         self.copy_debug.append((-1, scores[0, -1].detach().clone(), weights[0, -1].detach().clone()))
                     out_c = torch.bmm(weights[:, :, 1:], values)
@@ -1218,8 +1261,9 @@ class TinyConvGqaNextMemory(nn.Module):
         if not update_memory and direct_source is not None and idx.size(0) == 1:
             direct = getattr(direct_source, "copy_direct_last", None)
             if direct is not None and direct_source.copy_direct_boost:
-                token_id, confidence = direct
-                logits[0, -1, token_id] = logits[0, -1, token_id] + direct_source.copy_direct_boost * confidence
+                token_id, confidence = direct[:2]
+                boost = direct[2] if len(direct) > 2 else direct_source.copy_direct_boost
+                logits[0, -1, token_id] = logits[0, -1, token_id] + boost * confidence
         if return_memory_state:
             return logits, new_state
         return logits

@@ -291,12 +291,13 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日")
+EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前)"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events only; broaden parser after usage data.
 EVENT_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
 )
 
@@ -306,11 +307,27 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 
 def normalize_event_text(content):
     text = EVENT_SUBJECT_RE.sub("", content.strip(), count=1)
-    time_match = re.match(r"^(" + "|".join(EVENT_TIME_WORDS) + r")(?:は)?[、]?", text)
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は)?[、]?", text)
     if not time_match:
         return text
     rest = EVENT_SUBJECT_RE.sub("", text[time_match.end():], count=1)
     return time_match.group(1) + rest
+
+
+def canonical_time_word(time_word):
+    if not time_word:
+        return ""
+    if time_word in ("おととい", "一昨日"):
+        return "2日前"
+    relative_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日前", time_word)
+    if relative_day:
+        return str(parse_count_text(relative_day.group("count"))) + "日前"
+    return time_word
+
+
+def event_time_prefix(event):
+    match = re.match(EVENT_TIME_PATTERN, event)
+    return match.group(0) if match else ""
 
 
 def parse_event_write(content):
@@ -318,25 +335,25 @@ def parse_event_write(content):
     if not match:
         return None
     topic = match.group("topic")
-    event = (match.group("time") or "") + topic + "を" + match.group("action")
+    event = canonical_time_word(match.group("time") or "") + topic + "を" + match.group("action")
     return topic, event
 
 
 EVENT_NEGATIVE_RE = re.compile(
-    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
-    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
-    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
-    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
@@ -349,7 +366,7 @@ def parse_count_text(count_text):
 
 
 def correction_candidates(topic, time_word, action):
-    event_prefix = time_word + topic + "を"
+    event_prefix = canonical_time_word(time_word) + topic + "を"
     candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
     candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
     return candidates[0] if len(candidates) == 1 else None
@@ -359,7 +376,7 @@ def replacement_correction(negative_match, positive_text):
     positive_match = EVENT_WRITE_RE.fullmatch(normalize_event_text(positive_text))
     if not positive_match:
         return None
-    positive_time = positive_match.group("time") or negative_match.group("time") or ""
+    positive_time = canonical_time_word(positive_match.group("time") or negative_match.group("time") or "")
     positive_topic = positive_match.group("topic")
     positive_event = positive_time + positive_topic + "を" + positive_match.group("action")
     wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
@@ -437,7 +454,7 @@ def counted_event_text(event):
     count = event_count(event)
     if count <= 1:
         return event
-    time_word = next((word for word in EVENT_TIME_WORDS if event.startswith(word)), "")
+    time_word = event_time_prefix(event)
     rest = event[len(time_word):]
     match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
     if match:
@@ -448,7 +465,7 @@ def counted_event_text(event):
 def compressed_event_phrases(topic, events):
     groups = {}
     for event in events:
-        time_word = next((word for word in EVENT_TIME_WORDS if event.startswith(word)), "")
+        time_word = event_time_prefix(event)
         rest = event[len(time_word):]
         prefix = topic + "を"
         action = rest[len(prefix):] if rest.startswith(prefix) else event
@@ -540,11 +557,11 @@ def messages_to_prompt(messages):
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
                 qm = FACT_QUERY_RE.fullmatch(content)
                 eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
-                tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は何をした？", content)
+                tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", content)
                 if eq:
                     content = eq.group(1) + "の経験は？"
                 elif tq:
-                    content = tq.group(1) + "何をした？"
+                    content = canonical_time_word(tq.group(1)) + "何をした？"
                 elif qm:
                     content = "好きな" + qm.group(1) + "は？"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
@@ -652,10 +669,10 @@ class Handler(BaseHTTPRequestHandler):
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
-                    tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は?何をした？", c)
+                    tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     if tq:
-                        time_word = tq.group(1)
+                        time_word = canonical_time_word(tq.group(1))
                         if not events_for_time(time_word):
                             unknown_reply = time_word + "の経験はまだ覚えていません。"
                         elif RECONSOLIDATION_ENABLED:

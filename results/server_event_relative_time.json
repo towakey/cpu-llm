@@ -1,0 +1,9 @@
+{
+  "expected": "2日前映画を見ました\n本を読んだ。",
+  "actual": "2日前映画を見ました\n本を読んだ。",
+  "exact": true,
+  "synonym_exact": true,
+  "after_evict_exact": true,
+  "unknown_ok": true,
+  "index_ok": true
+}

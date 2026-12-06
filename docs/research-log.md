@@ -1560,3 +1560,11 @@ Q24の残課題だった自然な部分取消しの第一歩として、`いや�
 実HTTP regressionでは3回記録→`2回だけ`訂正→cache clear後も2回→`1回分違う`で1回へ減算、`一回だけ`の日本語数詞訂正、時間横断query、0回削除がすべてexactだった。event repetition/replacement regressionも無退行。
 
 残る限界は、この形式は明示的な回数差分だけを扱うparser拡張であり、「そのうち1回は違う」「最後のは嘘」など対象を特定しない自然言い換えは未対応。また減算は現在のaggregate countに依存するため、どの個別発話が誤りだったかの履歴までは保持していない。
+
+## 77. 相対日付表現のcanonical化(2026-12-06)
+
+Q24の時間表現を1段拡張し、`おととい` / `一昨日` / `N日前` / 日本語数詞の `二日前` をevent timeとして受理するようにした。event indexへはcanonical formへ統一して保存し、`おととい`・`一昨日`・`二日前`はすべて `2日前` へ正規化する。query側も `2日前は何をした？` / `一昨日何をした？` / `おとといは何をした？` を同じcanonical time queryへ寄せる。
+
+実HTTP testでは `おととい映画を見ました` と `二日前本を読んだ` を書き込み、3種類のquery表現すべてで `2日前映画を見ました\n本を読んだ。` をexact再生できた。cache clear後もpersistent indexからreconsolidateでき、未知の `3日前` はunknown応答だった。event memory/count correction/replacement regressionは無退行。
+
+これは相対表現同士のcanonical化であり、真の日付解決ではない。`昨日` と書かれたeventが翌日も `昨日` のまま残る問題は未解決で、恒久運用にはwrite時の絶対日付metadataとquery時relative date解決が必要。

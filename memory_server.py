@@ -299,6 +299,47 @@ def parse_event_write(content):
     return topic, event
 
 
+EVENT_NEGATIVE_RE = re.compile(
+    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
+)
+CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
+
+
+def parse_event_correction(content):
+    prefix = CORRECTION_PREFIX_RE.match(content.strip())
+    if not prefix:
+        return None
+    match = EVENT_NEGATIVE_RE.fullmatch(prefix.group("rest").strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    time_word = match.group("time") or ""
+    event_prefix = time_word + topic + "を"
+    candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
+    if len(candidates) > 1:
+        negative_action = match.group("action")
+        candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == negative_action[0]]
+    if len(candidates) != 1:
+        return None
+    return topic, candidates[0]
+
+
+def delete_experience_event(topic, event):
+    events = experience_index.get(topic, [])
+    if event not in events:
+        return False
+    events.remove(event)
+    if not events:
+        experience_index.pop(topic, None)
+    experience_index.get(EVENT_COUNT_KEY, {}).pop(event, None)
+    order = experience_index.get(EVENT_ORDER_KEY, [])
+    if event in order:
+        order.remove(event)
+    save_experience_index(experience_index)
+    return True
+
+
 MAX_EVENTS_PER_RESPONSE = 5
 EVENT_ORDER_KEY = "__order__"
 EVENT_COUNT_KEY = "__counts__"
@@ -411,6 +452,10 @@ def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
+            event_correction = parse_event_correction(content)
+            if event_correction:
+                delete_experience_event(*event_correction)
+                return ""
             event_write = parse_event_write(content)
             if event_write:
                 topic, event = event_write
@@ -518,7 +563,7 @@ class Handler(BaseHTTPRequestHandler):
                     elif query_topic:
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_topic)
-                    elif not is_fact_write(c) and not parse_event_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

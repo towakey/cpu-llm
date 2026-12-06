@@ -32,7 +32,7 @@
 - **memory update chunkingは1token overlap**(chunk先頭はcausal keyが無く書けないため、research-log #41)
 - **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
 - **rewrite duplicate compaction + episode-aware eviction: COPY_EPISODE_COMPACTION=1/COPY_EPISODE_EVICTION=1 がserver既定**(同じcanonical promptの古いepisodeを削除し、低頻度complete episodeからevict。access countはrewrite新版へ引き継ぐ、research-log #47/#48)
-- **canonical reconsolidation: semantic_update=False + copy_write_force=True**(派生canonical viewはfast memoryへ再学習させず、copy cacheへcompleteに書く。adaptive write gateによるrewrite途中entry invalid化を防止、research-log #65)
+- **canonical reconsolidation: semantic_update=False + copy_write_force=True**(派生canonical viewはfast memoryへ再学習させず、copy cache entryのvalidを強制してepisodeをcompleteに読めるようにする。adaptive write gateによるrewrite途中entry invalid化を防止、research-log #65)
 - **階層memory: persistent knowledge_index + copy cache working memory**(query時にcache miss/answer不一致ならindexからcanonical episodeを再構成。indexが正本。cap160実HTTP testでoff 9/10・on 10/10、research-log #49/#53/#54)
 - **explicit correction: 文頭 `いや/違う/訂正/本当は` 等はpersistent indexを追加ではなく置換**(cache側はcompactionで旧episode除去、research-log #50)
 - **自然な定義文canonicalize: `XとはYです/だ/である` をtopic Xのfactとして登録**(research-log #51)

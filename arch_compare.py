@@ -1360,15 +1360,16 @@ class DualNextTokenMemoryBlock(nn.Module):
                     write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
                     if update_mask is not None:
                         write_gate = write_gate * active.view(batch).to(z.dtype)
-                    if copy_write_force:
-                        write_gate = torch.ones_like(write_gate)
                     if keys.size(1):
                         similarity = torch.bmm(keys, new_key.unsqueeze(-1)).squeeze(-1).clamp(min=0.0, max=1.0)
                         replacement = similarity.pow(8) * valid.to(z.dtype)
                         values = values * (1.0 - self.copy_replace_strength * replacement).unsqueeze(-1)
                     keys = torch.cat([keys, new_key.unsqueeze(1)], dim=1)
                     values = torch.cat([values, (new_value * write_gate.unsqueeze(-1)).unsqueeze(1)], dim=1)
-                    active_entries = (write_gate > self.copy_write_threshold).unsqueeze(1)
+                    if copy_write_force:
+                        active_entries = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
+                    else:
+                        active_entries = (write_gate > self.copy_write_threshold).unsqueeze(1)
                     valid = torch.cat([valid, active_entries], dim=1)
                     if token_ids is None:
                         new_cache_token_id = torch.full((batch,), -1, dtype=torch.long, device=z.device)

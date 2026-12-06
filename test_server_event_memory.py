@@ -44,6 +44,12 @@ actual = post("映画の経験は？")
 srv.memory_state = None
 after_evict = post("映画の経験は？")
 teach_form = post("映画の経験を教えて")
+post("昨日寿司を食べました")
+time_expected = "昨日映画を見ました、昨日寿司を食べました。"
+time_actual = post("昨日は何をした？")
+srv.memory_state = None
+time_after_evict = post("昨日何をした？")
+time_unknown = post("去年何をした？")
 unknown = post("音楽の経験は？")
 server.shutdown()
 server.server_close()
@@ -55,6 +61,11 @@ result = {
     "after_evict_exact": after_evict == expected,
     "teach_form": teach_form,
     "teach_form_exact": teach_form == expected,
+    "time_expected": time_expected,
+    "time_actual": time_actual,
+    "time_exact": time_actual == time_expected,
+    "time_after_evict_exact": time_after_evict == time_expected,
+    "time_unknown_ok": time_unknown == "去年の経験はまだ覚えていません。",
     "unknown": unknown,
     "unknown_ok": unknown == "音楽の経験はまだ覚えていません。",
     "index_ok": srv.experience_index.get("映画") == events,

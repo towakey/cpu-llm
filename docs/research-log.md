@@ -1448,3 +1448,7 @@ fact以外の「経験」を覚える方向を検証する前に、copy cacheが
 そこでanswer生成時に同じactionを時間まとめへ圧縮する deterministic templateを追加した。6件write後の最新5件は `今日・今朝・さっき・先週・先月に映画を見ました。` となり、実HTTPで `映画の経験は？` / cache clear後reconsolidate / `経験を教えて` が全てexact、indexは元の6件を保持した。
 
 判断: これは忘却ではなく階層memoryの役割分担。長期記憶(index)は完全な経験log、working memory(copy cache)はqueryに必要な近傍だけを圧縮して保持する。今後は時間横断queryや意味検索で最新5件以外を選択する必要がある。5件という値は1-5件exactかつ約0.3s以内という測定に基づく実用上限で、根本的な最適値ではない。
+
+## 61. 時間横断event queryを追加(2026-12-06)
+
+topic queryだけでなく `昨日何をした？` / `昨日は何をした？` を実装した。persistent indexのevent文字列先頭にある時間語で検索し、`ユーザー: 昨日何をした？` canonical episodeを動的に作ってcopy cacheへreconsolidateする。実HTTPではtopic query用に最新5件から落ちた `昨日映画を見ました` もindexから拾え、`昨日寿司を食べました` と併せてexact再生。cache clear後もexact、未知時間はunknown応答。現状はtopic横断の正確な時系列順を持たず、時間語も固定語彙のprefix一致である。

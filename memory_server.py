@@ -188,6 +188,13 @@ def reconsolidate_experience(topic):
     return reconsolidate_text(canonical_event_text(topic, events))
 
 
+def reconsolidate_time_events(time_word):
+    events = events_for_time(time_word)
+    if not events:
+        return False
+    return reconsolidate_text(canonical_time_event_text(time_word, events))
+
+
 @torch.no_grad()
 def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
     global memory_state
@@ -316,6 +323,18 @@ def canonical_event_text(topic, events):
     return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
+def events_for_time(time_word):
+    events = []
+    for topic_events in experience_index.values():
+        events.extend(event for event in topic_events if event.startswith(time_word))
+    return events[-MAX_EVENTS_PER_RESPONSE:]
+
+
+def canonical_time_event_text(time_word, events):
+    answer = "、".join(events) + "。"
+    return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
+
+
 def messages_to_prompt(messages):
     # full conversation history; prefix training made the model robust to multi-turn context.
     # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
@@ -344,8 +363,11 @@ def messages_to_prompt(messages):
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
                 qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", content)
                 eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
+                tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は何をした？", content)
                 if eq:
                     content = eq.group(1) + "の経験は？"
+                elif tq:
+                    content = tq.group(1) + "何をした？"
                 elif qm:
                     content = "好きな" + qm.group(1) + "は？"
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
@@ -435,8 +457,15 @@ class Handler(BaseHTTPRequestHandler):
                     qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
+                    tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は?何をした？", c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
-                    if eq:
+                    if tq:
+                        time_word = tq.group(1)
+                        if not events_for_time(time_word):
+                            unknown_reply = time_word + "の経験はまだ覚えていません。"
+                        elif RECONSOLIDATION_ENABLED:
+                            reconsolidate_time_events(time_word)
+                    elif eq:
                         event_topic = eq.group(1)
                         if event_topic not in experience_index:
                             unknown_reply = event_topic + "の経験はまだ覚えていません。"

@@ -1460,3 +1460,9 @@ topic横断のwrite順を保持するため、experience indexに `__order__` �
 時間横断回答のserializationはcopy cacheの制約を直接示した。`昨日映画を見ました、寿司を食べました、本を読みました、寿司を作りました。` では `本を読みました` をskipし、`1件目は...` のordinal形式ではdigit/byte周辺が壊れてwrong replayした。一方 `昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。` はexact再生できた(`probe_time_event_format.py`)。列挙子を足すだけではダメで、文境界+接続詞の方がchain directのpositional scaffoldとして有効らしい。
 
 実HTTP regressionでは、映画→寿司→本→寿司のinterleave write後、`昨日は何をした？` がwrite順の4件をexact再生し、cache clear後reconsolidateでもexact。未知時間fallbackも維持。残課題は同一eventの反復回数、訂正/削除、時間語の相对日付解決、serializationの自動選択である。
+
+## 63. `次に`文列serializationは20件までexact(2026-12-06)
+
+`probe_time_event_scaling.py` で時間横断event列のserializationを件数別に比較した。plainな `、`連結は2件まではexactだが3件で同じeventをrepeatし、5件ではcopy混入+repeat、10/20件では途中で早期終端した。一方、`昨日...。次に...。` の文境界+接続詞形式は1/2/3/5/10/20件すべてexact。20件216chars/308 tokensでも約1.12sで、plainな3件の病理repeat(0.48s)より効率的だった。
+
+解釈: copy cacheは単なるtoken列の長さよりも、境界構造と次tokenの識別性に強く依存する。`次に`は内容語というより positional scaffoldとして機能している可能性が高い。ただし20件exactでもlatencyは線形に増えるため、最新5件制限は引き続き実用上必要。次は同じserializationをtopic queryの複数action回答へ適用できるか、およびなぜ文境界がchainを安定化するかの mechanistic な検証。

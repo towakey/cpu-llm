@@ -14,3 +14,4 @@ cgi-bin/backend.log
 results/test_event_*
 results/test_reconsolidation_*
 results/test_time_format_*
+results/test_time_scaling_*

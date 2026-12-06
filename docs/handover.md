@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#47)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#48)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -30,7 +30,7 @@
 - **推論時 episode-aware chain direct: COPY_EPISODE_CHAIN_RATIO=4 が既定**(exact prompt episode内ではchain+1 entryのexact token idを直接copy、research-log #41)
 - **memory update chunkingは1token overlap**(chunk先頭はcausal keyが無く書けないため、research-log #41)
 - **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
-- **rewrite duplicate compaction: COPY_EPISODE_COMPACTION=1 がserver既定**(同じcanonical promptの古いepisodeを削除しaccess countを新版へ引き継ぐ、research-log #47)
+- **rewrite duplicate compaction + episode-aware eviction: COPY_EPISODE_COMPACTION=1/COPY_EPISODE_EVICTION=1 がserver既定**(同じcanonical promptの古いepisodeを削除し、低頻度complete episodeからevict。access countはrewrite新版へ引き継ぐ、research-log #47/#48)
 - **copy dedupe: COPY_DEDUPE default off**(従来dedupeはepisode列を壊すことが判明、research-log #40)
 - width160モデル(checkpoints/japanese_greedy640_mem64_width160_seed1337.pt)も存在するが未採用
 
@@ -55,7 +55,7 @@
 ## 現在のfrontier(未解決、優先度順)
 
 1. **wrong episode lock-in耐性**: chain direct/span lockは正しいepisode再生には強いが、wrong episodeへlock-inするとwrong factを強く再生する。検出/解除が必要
-2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。episode-aware evictionはFIFO 0/4→4/4、rewrite duplicate compactionはserver採用済みだが、wrong recall強化・decayなしのevictionはdefault off(research-log #46/#47)
+2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode evictionを採用し、interleaved important 0/3→3/3。ただしwrong recall強化・recency decayなし・consolidationなし(research-log #46-#48)
 3. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。

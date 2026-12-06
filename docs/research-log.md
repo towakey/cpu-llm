@@ -1313,3 +1313,16 @@ Q19の rewritten duplicate 問題を先に潰した。memory_serverは同じtopi
 新規 `test_episode_compaction.py` では、重要fact1件を書いた後、別topicをcompound rewrite5回してcap180を超えさせる。compactionなしではentries180まで埋まり、重要factはwrong/corrupt replayで失敗。compactionありではentries65まで減り、重要factを正確再生できた。compaction後のcanonical prompt数は2(重要fact+最新rewrite episode)で、rewrite前recallによるaccess count1.0も最新episodeへ維持されていた。controlled scalingは **49/49** で退行なし。
 
 判断: これはevictionより先に有効なcapacity対策で、特にserver実運用のcompound rewriteと相性が良い。ただしexact same promptのrewriteしか消せない。paraphrase write、topic表記ゆれ、自然文の重複は残る。次はcompaction済みcache上でepisode-aware evictionを有効化したinterleaved長期運用testと、frequency/recency decayの設計。
+
+## 48. interleaved長期運用testでepisode evictionをserver採用(2026-12-06)
+
+実serverに近い混合ワークロード `test_longterm_interleaved.py` を追加した。3件のimportant factと1件のrewrite対象を最初にwrite/recallし、その後12件のone-shot factを3件ずつinterleaveしながら、rewriteを3回、importantをround-robinで再recallする。cap240で最後にimportant3件・最新rewrite・直近one-shot2件を測る。
+
+結果:
+- FIFO: important **0/3**、rewrite latest 1/1、recent one-shot **2/2**、entries240
+- compaction+FIFO: important **0/3**、rewrite latest 1/1、recent **2/2**、entries240
+- compaction+episode-aware frequency eviction: important **3/3**、rewrite latest 1/1、recent **1/2**、entries199
+
+つまりFIFOは「新しいone-shotは残るが、繰り返し使う重要factを全滅させる」。episode-aware evictionは逆に重要factと最新rewriteを守るが、capacity不足時には直近one-shotの一部を捨てる。このtradeoffは明示的な設計通りで、memory serverの目的(知識をmemoryへ蓄える)ではfrequency側が妥当と判断した。compactionだけではimportant retentionを救えないことも確認できた。
+
+この結果を受けてmemory_serverでは `COPY_EPISODE_EVICTION=1` もdefault onにした。architecture自体のdefaultはoffのまま。ただしwrong episodeをchain direct replayするとaccess countが上がる循環は残っており、compactionでstale duplicateを消すことでリスクを下げているにすぎない。recency decayは小実験では短期horizonで差が出ず不採用とした。frequency/recency/surpriseの重み付け、user correctionをimportanceへ反映する方法は引き続きQ19のopen question。

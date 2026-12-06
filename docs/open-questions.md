@@ -30,16 +30,16 @@ FIFO evictionが古いfact entryを消していたこと。cap4096でwide model�
 hidden key容量・β・学習widthのいずれもボトルネックではなかった。
 教訓: retrieval失敗はまず「entryが生きているか」を疑うべき。
 
-## Q19: 長期運用でのentry管理(第一実験済み・未採用)
+## Q19: 長期運用でのentry管理(server第一版採用・設計継続)
 
 cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO evictionがwallと確認。cap8192ではwiki160は160/160になるが、controlled scalingは49/49→24/49へ大退行するため、単純な容量倍増は不採用。
 
-第一実装として、chain directで再生されたepisodeのaccess countを増やし、evict時にentry単位ではなくcomplete episode単位で低頻度/古いものから外すepisode-aware evictionを追加した(default off)。mixed importance test(cap240、先に4件recall済み、後からone-shot 10件)ではFIFO 0/4、episode-aware 4/4。詳細はresearch-log #46。
+第一実装として、chain directで再生されたepisodeのaccess countを増やし、evict時にentry単位ではなくcomplete episode単位で低頻度/古いものから外すepisode-aware evictionを追加した。mixed importance test(cap240、先に4件recall済み、後からone-shot 10件)ではFIFO 0/4、episode-aware 4/4。rewrite compactionと組み合わせたinterleaved testではimportant 0/3→3/3、latest rewrite維持、recent one-shot 2/2→1/2という明示的tradeoffだった。memory_serverではeviction/compactionともdefault on。詳細はresearch-log #46-#48。
 
 残る問い:
-- recall成功がimportanceを上げるため、wrong lock-inした誤episodeまで強化する循環をどう防ぐか
-- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか
-- rewrite済み重複episodeのcompactionはexact prompt一致で実装済み(memory_server default on、research-log #47)。paraphrase/表記ゆれ重複は未解決
+- recall成功がimportanceを上げるため、wrong lock-inした誤episodeまで強化する循環をどう防ぐか。user correctionや検証成功だけをcountすべきか
+- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。短期horizonではdecayの差が出ず未採用
+- rewrite済み重複episodeのcompactionはexact prompt一致で実装済み。paraphrase/表記ゆれ重複は未解決
 - evicted episodeをfast-weight memoryや外部indexへconsolidateする階層化は必要か
 
 ## Q20(解決→対応中): 日本語coverage問題

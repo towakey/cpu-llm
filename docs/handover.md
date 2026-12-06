@@ -46,7 +46,7 @@
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **episode境界またぎchain**: chain+1がfact末尾で次episode先頭に飛ぶ。write時にepisode idをkeyへ埋め込むか
+1. **episode境界またぎchain**: generation跨ぎのstale chainはreset済み(research-log #38)だが、episode内でterminatorを逃した場合の暴走とwrite側episode id不足は残る
 2. **first-token選択ミス**: 混雑時にwrong factを選ぶ例が残る(chainと独立)
 3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない

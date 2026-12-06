@@ -1180,3 +1180,9 @@ Q23残課題1に対する推論時アーキテクチャ修正。17字value `ア�
 negative/制約も正直に記録: hidden gateなしのboost8はmanyfacts 76/76になる代わりにinterference normal 20→14へ大退行。thresholdだけでは0.98が境界で、0.95でもnormal 17/20に退行した。hidden成分ゲートが実用上の安全弁である。また `光合成を行う緑色の植物` はbyte fallbackでなく語彙token `色` を `です。` に潰す型で、boost2/4では残りboost8で初めて修正された——byte decode以外のtermination競合にもdirect copyは効くが、strong boostにはhidden gateが必須。
 
 server既定を COPY_DIRECT_BOOST=8/threshold 0.5/hidden_min 0.18 に変更。学習不要・推論時のみ。残るfrontierはepisode境界またぎchain、first-token選択ミス、Q19 entry管理。
+
+## 38. continuation chainのgeneration跨ぎ持ち越しを修正(2026-12-06)
+
+direct copy採用後の計装で、factを最後まで正しくcopyし `◆` で停止した直後でも `chain_prev_batched=22` が残り、長寿命server processでは次の独立なquery開始時に「前回fact末尾+1」entryへ +2.0 boostがかかることを確認した。これはepisode境界またぎchainの少なくとも一因。テスト用generatorとmemory_serverでgeneration開始時に `chain_prev_batched=None` へresetするようにした。
+
+効果測定: canonical manyfacts direct offはreset後も71/76で、controlled benchmarkではvisibleな改善なし(残5件はbyte decode/terminationで、direct copy側の問題)。ただし持ち越し自体は確実に存在するため、correctness fixとして採用。direct8+hidden gate併用で manyfacts 76/76・interference 20/20+8/8+10/10・scaling 49/49・multiturn全level 10/10・長漢字8/8 を維持。episode内でterminatorを逃した場合のchain暴走と、write側episode idの問題は未解決。

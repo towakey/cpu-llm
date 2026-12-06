@@ -125,6 +125,9 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
         state = memory_state
         generated = []
         context = list(prompt_ids)
+        for block in model.blocks:
+            if hasattr(block, "chain_prev_batched"):
+                block.chain_prev_batched = None
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
             logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)

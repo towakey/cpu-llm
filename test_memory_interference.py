@@ -32,6 +32,9 @@ def encode(text, stoi):
 @torch.no_grad()
 def generate(model, stoi, itos, prompt, state, query_update):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
+    for block in model.blocks:
+        if hasattr(block, "chain_prev_batched"):
+            block.chain_prev_batched = None
     output = []
     for _ in range(60):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)

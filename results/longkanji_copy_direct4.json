@@ -1,0 +1,64 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "copy_direct_boost": "4",
+  "exact": 7,
+  "total": 8,
+  "rows": [
+    {
+      "value": "アテナイ出身の古代ギリシアの哲学者",
+      "chars": 17,
+      "expected": "アテナイ出身の古代ギリシアの哲学者です。",
+      "actual": "アテナイ出身の古代ギリシアの哲学者です。",
+      "exact": true
+    },
+    {
+      "value": "人間のことばを研究する学問",
+      "chars": 13,
+      "expected": "人間のことばを研究する学問です。",
+      "actual": "人間のことばを研究する学問です。",
+      "exact": true
+    },
+    {
+      "value": "日本の首都で人口が多い都市",
+      "chars": 13,
+      "expected": "日本の首都で人口が多い都市です。",
+      "actual": "日本の首都で人口が多い都市です。",
+      "exact": true
+    },
+    {
+      "value": "白色の結晶で甘味を持つ物質",
+      "chars": 13,
+      "expected": "白色の結晶で甘味を持つ物質です。",
+      "actual": "白色の結晶で甘味を持つ物質です。",
+      "exact": true
+    },
+    {
+      "value": "情報を記憶する計算機の部品",
+      "chars": 13,
+      "expected": "情報を記憶する計算機の部品です。",
+      "actual": "情報を記憶する計算機の部品です。",
+      "exact": true
+    },
+    {
+      "value": "北米大陸に位置する連邦国家",
+      "chars": 13,
+      "expected": "北米大陸に位置する連邦国家です。",
+      "actual": "北米大陸に位置する連邦国家です。",
+      "exact": true
+    },
+    {
+      "value": "光合成を行う緑色の植物",
+      "chars": 11,
+      "expected": "光合成を行う緑色の植物です。",
+      "actual": "光合成を行う緑です。",
+      "exact": false
+    },
+    {
+      "value": "古い文献を調べる歴史学者",
+      "chars": 12,
+      "expected": "古い文献を調べる歴史学者です。",
+      "actual": "古い文献を調べる歴史学者です。",
+      "exact": true
+    }
+  ]
+}

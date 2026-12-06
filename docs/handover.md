@@ -13,7 +13,7 @@
 ## 環境
 
 - リポジトリ: https://github.com/towakey/cpu-llm (ローカル: C:\Users\Administrator\repos\cpu-llm)
-- Python: C:\Users\Administrator\repos\nanoGPT\.venv\Scripts\python.exe
+- Python: C:\Users\Administrator\repos\cpu-llm\.venv\Scripts\python.exe(2026-12-06新VMで作成。torch 2.6.0+cpu)
 - Windows環境。cp1252対策で `PYTHONIOENCODING=utf-8` 必須
 - XAMPPチャット: `http://127.0.0.1/llm/memory_chat.py`(ApacheはVM再起動で死ぬ。
   `cd /c/xampp/apache/bin && cmd //c "start /b httpd.exe"` で再起動、初回CGIアクセスでbackend自動起動)
@@ -25,6 +25,7 @@
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
 - knowledge_index: hermes_knowledge.json(topic→aspects)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
+- **推論時 direct copy decode: COPY_DIRECT_BOOST=8/threshold 0.5/hidden_min 0.18 がserver既定で有効**(長byte decode対策、research-log #37)
 - width160モデル(checkpoints/japanese_greedy640_mem64_width160_seed1337.pt)も存在するが未採用
 
 ## ベンチマーク現状(v7digit)
@@ -45,13 +46,12 @@
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **copy vector→byte token写像の解像度**: retrieval chainは完璧(重み0.999で正しいentry追跡)なのに
-   17字級の漢字混じり長valueでbyte decodeが崩れる。短い漢字は完璧。klen学習(長漢字value増量)は
-   negative result(scaling 49→44に退行)。アーキテクチャレベルの解法が必要
-2. **episode境界またぎchain**: chain+1がfact末尾で次episode先頭に飛ぶ。write時にepisode idをkeyへ埋め込むか
-3. **first-token選択ミス**: 混雑時にwrong factを選ぶ例が残る(chainと独立)
-4. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
-5. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
+1. **episode境界またぎchain**: chain+1がfact末尾で次episode先頭に飛ぶ。write時にepisode idをkeyへ埋め込むか
+2. **first-token選択ミス**: 混雑時にwrong factを選ぶ例が残る(chainと独立)
+3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
+4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
+
+copy vector→byte token写像問題は direct copy decode で大きく改善(長漢字8/8・manyfacts 76/76・全ベンチ無退行、research-log #37)。残りは実wiki 80topic規模での確認と、directが効かない低confidence/entry混雑ケース。
 
 ## 運用ルール
 

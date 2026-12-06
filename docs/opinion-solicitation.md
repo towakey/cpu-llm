@@ -13,10 +13,11 @@
 
 以下の課題について、アイデア・既知の手法・参考論文などあればコメントください:
 
-1. **copy vector→byte token写像の解像度**: retrieval chainは正確(重み0.999で正しいentryを追跡)なのに、
-   17字級の漢字混じり長valueでbyte tokenのdecodeが崩れる。短い漢字(2-3字)では完璧。
-   copyされたベクトルをheadがbyte tokenへ写像する際の劣化と考えているが、学習量増量(klen実験)は
-   むしろ悪化した。アーキテクチャレベルの解法を探している。
+1. **copy vector→byte token写像の解像度** ※推論時direct copy decodeで一旦改善(2026-12-06):
+   cache valueを `cv_tok_proj(tok_emb)` 空間で最近傍decodeし、高confidence時にhead logitへ直接注入する
+   direct copy decodeで、長漢字value diagnostic 5/8→8/8、manyfacts 71/76→76/76、既存ベンチ無退行。
+   ただしstrong boostはnoise copyを起こしやすく、hidden-key score gateが必要だった。
+   この「推論時にcopy vectorをtoken identityとして読む」設計の妥当性・既存研究との対応を聞きたい。
 
 2. **episode境界をまたぐcontinuation chaining**: 推論時chain boost(直前entry+1優先)でshared-prefix
    copyは解決したが、fact末尾でchain+1が次のepisode先頭へ飛ぶ。write時にepisode idをkeyに

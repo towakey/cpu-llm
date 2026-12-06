@@ -852,6 +852,11 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_output_scale = 1.0
         # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
         self.copy_chain_boost = float(_os.environ.get("COPY_CHAIN_BOOST", "0"))
+        # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
+        self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))
+        self.copy_direct_threshold = float(_os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
+        self.copy_direct_hidden_min = float(_os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"))
+        self.copy_direct_last = None
         self.copy_dedupe = True
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
@@ -971,6 +976,30 @@ class DualNextTokenMemoryBlock(nn.Module):
                     if self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
                         top_w, top_i = weights[0, -1, 1:].max(dim=0)
                         self.chain_prev_batched = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
+                    self.copy_direct_last = None
+                    if batch == 1 and weights.size(-1) > 1 and self.hidden_key:
+                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                        hidden_dim = self.hidden_key_dim
+                        query = cq[0, -1]
+                        key = keys[0, int(top_i.item())]
+                        self.copy_score_parts_last = (
+                            float((query[:hidden_dim] @ key[:hidden_dim]).item()),
+                            float((query[hidden_dim:] @ key[hidden_dim:]).item()),
+                        )
+                    if self.copy_direct_boost and batch == 1 and weights.size(-1) > 1 and hasattr(self, "copy_token_embedding_weight"):
+                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                        score_parts = getattr(self, "copy_score_parts_last", None)
+                        hidden_ok = score_parts is None or score_parts[0] >= self.copy_direct_hidden_min
+                        if float(top_w.item()) >= self.copy_direct_threshold and hidden_ok:
+                            with torch.no_grad():
+                                token_values = getattr(self, "copy_direct_token_bank", None)
+                                if token_values is None or self.training:
+                                    token_values = F.normalize(self.cv_tok_proj(self.copy_token_embedding_weight), dim=-1)
+                                    if not self.training:
+                                        self.copy_direct_token_bank = token_values
+                                copied = F.normalize(values[0, int(top_i.item())].unsqueeze(0), dim=-1)
+                                token_id = int((copied @ token_values.T).argmax(dim=-1).item())
+                            self.copy_direct_last = (token_id, float(top_w.item()))
                     if getattr(self, "copy_debug", None) is not None and batch == 1:
                         self.copy_debug.append((-1, scores[0, -1].detach().clone(), weights[0, -1].detach().clone()))
                     out_c = torch.bmm(weights[:, :, 1:], values)
@@ -1132,6 +1161,8 @@ class TinyConvGqaNextMemory(nn.Module):
             memory_block = DualNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, sparse_key=sparse_key, vocab_size=vocab_size, multiscale_key=multiscale_key, sparse_order=sparse_order, hybrid_key=hybrid_key, repeat_key=repeat_key, copy_dim=copy_dim, context_key=context_key, length_key=length_key, token_lengths=token_lengths, copy_cache=copy_cache, cache_gate=cache_gate, hidden_key=hidden_key, hidden_key_dim=hidden_key_dim, split_key_score=split_key_score)
         else:
             memory_block = TitansNextTokenMemoryBlock(memory_dim=memory_dim, alpha_scale=alpha_scale, theta_scale=theta_scale, adaptive=adaptive, token_key=token_key, ngram_key=ngram_key, trigram_key=trigram_key, token_value=token_value, sparse_key=sparse_key, vocab_size=vocab_size, random_key_dim=random_key_dim)
+        if isinstance(memory_block, DualNextTokenMemoryBlock) and hasattr(memory_block, "cv_tok_proj"):
+            memory_block.copy_token_embedding_weight = self.tok_emb.weight.detach()
         attention_block = LiteGQABlock(kv_heads=1)
         if memory_after_attention:
             self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), attention_block, memory_block])
@@ -1147,8 +1178,10 @@ class TinyConvGqaNextMemory(nn.Module):
         if memory_state is not None:
             memory, momentum = memory_state
         new_state = None
+        direct_source = None
         for block in self.blocks:
             if isinstance(block, (TitansNextTokenMemoryBlock, EpisodicCacheMemoryBlock, DualNextTokenMemoryBlock)):
+                direct_source = block if isinstance(block, DualNextTokenMemoryBlock) else direct_source
                 x, memory, momentum = block(
                     x,
                     memory=memory,
@@ -1163,6 +1196,11 @@ class TinyConvGqaNextMemory(nn.Module):
             else:
                 x = block(x)
         logits = self.head(self.ln_f(x))
+        if not update_memory and direct_source is not None and idx.size(0) == 1:
+            direct = getattr(direct_source, "copy_direct_last", None)
+            if direct is not None and direct_source.copy_direct_boost:
+                token_id, confidence = direct
+                logits[0, -1, token_id] = logits[0, -1, token_id] + direct_source.copy_direct_boost * confidence
         if return_memory_state:
             return logits, new_state
         return logits

@@ -67,3 +67,7 @@ write-echo除去後も、値が接頭を共有するfact対(日本の首都/日�
 ### Q23追記3: 干渉はrun依存で移動する
 
 fresh memoryでは類似value対も単独では正解。30turn stressでは失敗箇所がrun毎に移動(東京→別runでは富士山と青、青→寿司の誤recall=retrieval混線も確認)。**単一の構造的欠陥ではなく、entry混雑度とcontext長が組み合わさった時の確率的なretrieval/copy混線**が実態らしい。eval suiteが通るのは条件が制御されているためで、実運用の混合環境こそが真のベンチマーク。次期研究の中心課題: 混雑時のentry選択精度(β校正の再検討、key冗長化、またはconsolidation)。
+
+### Q23追記4: byte decode問題はdirect copy decodeで大幅改善、残るのはentry選択
+
+2026-12-06の計装で、長漢字value失敗はretrievalでなくcopy vector→token head写像失敗と確定。推論時にcache winner valueを `cv_tok_proj(tok_emb)` 空間で最近傍decodeしhead logitへ注入するdirect copy decode(hidden-key gate付き)で、長漢字8/8・manyfacts 76/76・全既存ベンチ無退行。hidden gateなしではnoise copyで大退行したため、Q19/Q23とは別に「copy注入の安全性」が重要設計軸。残frontierはepisode境界またぎchain、first-token選択、entry混雑管理。詳細はresearch-log #37。

@@ -1163,3 +1163,20 @@ ingest_wiki_facts.py: wiki記事の冒頭文をheuristic parsingし、topic毎�
 - 結論: 長漢字valueの学習増量はcopy fidelity全般を損なう。byte decode問題は学習量の問題でなく、アーキテクチャ上のcopy vector→byte token写像の解像度問題と見るべき。serverはv7digit維持。
 
 この時点の知識応答の実力(正直な現状): retrieval chain自体は正確(計装済み)だが、17字級の漢字混じり長valueのbyte decodeが崩れる。短いvalue(10字以内・かな中心)なら実用精度。
+
+## 37. direct copy decode——copy vector最近傍読み出しで長漢字valueを修正(2026-12-06)
+
+Q23残課題1に対する推論時アーキテクチャ修正。17字value `アテナイ出身の古代ギリシアの哲学者` で再現計装したところ、cache entryのvalue列を `cv_tok_proj(tok_emb)` 空間で最近傍decodeすると **`アテナイ出身の古代ギリシアの哲学者です。◆` と完全に正しい**のに、head経由の出力だけが `古` の3 byte目 `¤` を `ど` に誤decodeしていた。retrieval entryも正しく、gapは0.263 logitしかない。つまり「copy vector→token head」の写像失敗が直接確認できた。
+
+実装: cache retrievalのwinner confidenceが高いとき、winner valueの最近傍token idを求め、最終logitへ `COPY_DIRECT_BOOST * confidence` を加える。さらに無関係会話へのcopy漏洩を防ぐため、split keyのhidden成分スコアが `COPY_DIRECT_HIDDEN_MIN` 以上のときだけ有効化した。noiseではhiddenスコア0.10-0.17程度、canonical copyでは0.20程度と分離できた。token bankはeval時cacheするので overhead は小さい。
+
+結果(COPY_CHAIN_BOOST=2, COPY_DIRECT_BOOST=8, threshold 0.5, hidden_min 0.18):
+- 長漢字value diagnostic `test_longkanji_copy.py`: **5/8→8/8**(directなし/あり)
+- canonical random-kind manyfacts: **71/76→76/76**
+- scaling **49/49**・multiturn全level **10/10**・interference **20/20+8/8+10/10**・kanji/realword **10/10** すべて無退行
+- randomかなlongvalue: len12-32全て5/5、len40も3/5→4/5
+- passage QAはtrained/natural/variant全組合せで10/10維持。generic「XはYです。」recallだけはdirectなし/ありとも0/10で未解決のまま(退行ではなく既存限界)
+
+negative/制約も正直に記録: hidden gateなしのboost8はmanyfacts 76/76になる代わりにinterference normal 20→14へ大退行。thresholdだけでは0.98が境界で、0.95でもnormal 17/20に退行した。hidden成分ゲートが実用上の安全弁である。また `光合成を行う緑色の植物` はbyte fallbackでなく語彙token `色` を `です。` に潰す型で、boost2/4では残りboost8で初めて修正された——byte decode以外のtermination競合にもdirect copyは効くが、strong boostにはhidden gateが必須。
+
+server既定を COPY_DIRECT_BOOST=8/threshold 0.5/hidden_min 0.18 に変更。学習不要・推論時のみ。残るfrontierはepisode境界またぎchain、first-token選択ミス、Q19 entry管理。

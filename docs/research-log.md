@@ -1778,7 +1778,7 @@ GPUはbatch4倍で時間1.33倍のみ(launch-boundのためほぼタダ)でthrou
 
 これはserver側の回避であって、**モデル自体はcontext echoに脆弱なまま**。exact-match gate(COPY_REQUIRE_EPISODE_MATCH)はexact episodeが存在する場合は通過するだけで、他episodeへのdriftを防がないことが分かった。chain trainingでecho頑健性を獲得できるかは別途検証価値がある。harness直叩きやマルチターン前提のクライアントでは依然として発生しうる。
 
-## 96. echo-resistance chain training実験(進行中)(2026-12-06)
+## 96. echo-resistance chain training: 1000iterでは効果なし(negative result)(2026-12-06)
 
 #95のserver側回避はユーザー体験を直したが、モデル本体はcontext echoに脆弱なまま。#94のbisectで「学習データにanswered-QA echoが一度も出てこない」ことが構造的原因と判明(sample_prefix_turnはfact-write noiseと定型noiseのみ、query+answer pairは無し)。
 
@@ -1797,3 +1797,20 @@ chain trainingのprefixにanswered-QA echo turn(`ユーザー: 好きなXは？\
 
 - echo学習がcopy機構に「context内の応答テキストを正解候補として使う」逆方向のshortcutを教えてしまわないか(echoの答えをcopyするとlossが下がるケースは構造上存在しないはずだが、_same-topic echoで助長される可能性_)
 - noise robustness(multiturn bench)との相互作用
+
+### 結果(negative result)
+
+control(ECHO=0)とe04(ECHO=0.4)を同条件1000iter chain(各約9.6分、T4 GPU)しeval_echo_modellevelで比較:
+- base/noise/echo_query_only/echo_sameは両者11/11
+- **echo_qa: control 7/11、e04 6/11——改善どころか微悪化**(ノイズ範囲だが効果なしは確実)
+
+考察: (a)1000iterでは不足か、(b)echo turnの出現頻度が低すぎ(ECHO 0.4×PREFIX 0.5×turn数分布で実効稀)、(c)そもそもretrieval keyのdriftはloss signalでは分離不可能な構造的問題か。学習データにechoを入れるだけでは解けない可能性が高い。server側context filtering(#95)が当面の正しい防御で、モデル側はhidden key設計またはretrieval確度較正の問題として扱うべき。chain recipe自体の品質(両checkpointのbenchmark無退行か)は未検証——採用しないので省略。
+
+## 97. wiki569件の知識ingest・コミット(2026-12-06)
+
+ユーザー要求「知識をある程度集めてコミットしておいてほしい」に対応。ingest_wiki_factsでwiki corpus(2107記事>500chars)から560+569件をheuristic parseしhermes_knowledge.jsonへingest・commit(0bfd52a)。validate_knowledge.pyでsample 30件をserver pipeline経由で検証: **fresh 30/30・cache eviction後(reconsolidation経路)30/30**。hierarchical memory設計(index正本+cache working memory)が569件規模で機能することを確認。
+
+注意点:
+- fast memory .ptは4072 entriesで22MBに膨らむ(cap4096直前まで成長、episode evictionはcap超過時のみ発火)。commitせず(gitignore済)——fresh cloneはcache emptyで起動しreconsolidationでオンデマンド再構成する設計。これはindex正本thesisと整合
+- extractionはheuristic first-sentence parseで品質にばらつき(日本語→かつての日本領だった国、等のbroken fragment混入)。quantity優先のfirst pass。品質改善は別課題
+- importance jsonはmutable runtime stateなのでcommitせず

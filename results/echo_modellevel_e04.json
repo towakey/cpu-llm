@@ -1,0 +1,111 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_echo_e04_seed1337.pt",
+  "summary": {
+    "base": {
+      "exact": 11,
+      "total": 11
+    },
+    "echo_qa": {
+      "exact": 6,
+      "total": 11
+    },
+    "echo_query_only": {
+      "exact": 11,
+      "total": 11
+    },
+    "echo_same": {
+      "exact": 11,
+      "total": 11
+    },
+    "noise": {
+      "exact": 11,
+      "total": 11
+    }
+  },
+  "rows": [
+    {
+      "group": "kanji",
+      "case": "base",
+      "expected": "哺乳類です。",
+      "actual": "哺乳類です。",
+      "exact": true
+    },
+    {
+      "group": "kanji",
+      "case": "echo_qa",
+      "expected": "哺乳類です。",
+      "actual": "夜行性です。",
+      "exact": false
+    },
+    {
+      "group": "kanji",
+      "case": "echo_query_only",
+      "expected": "哺乳類です。",
+      "actual": "哺乳類です。",
+      "exact": true
+    },
+    {
+      "group": "kanji",
+      "case": "echo_same",
+      "expected": "哺乳類です。",
+      "actual": "哺乳類です。",
+      "exact": true
+    },
+    {
+      "group": "kanji",
+      "case": "noise",
+      "expected": "哺乳類です。",
+      "actual": "哺乳類です。",
+      "exact": true
+    },
+    {
+      "group": "rand0",
+      "case": "base",
+      "expected": "ザえりです。",
+      "actual": "ザえりです。",
+      "exact": true
+    },
+    {
+      "group": "rand0",
+      "case": "echo_qa",
+      "expected": "ザえりです。",
+      "actual": "ハえおです。",
+      "exact": false
+    },
+    {
+      "group": "rand0",
+      "case": "echo_query_only",
+      "expected": "ザえりです。",
+      "actual": "ザえりです。",
+      "exact": true
+    },
+    {
+      "group": "rand0",
+      "case": "echo_same",
+      "expected": "ザえりです。",
+      "actual": "ザえりです。",
+      "exact": true
+    },
+    {
+      "group": "rand0",
+      "case": "noise",
+      "expected": "ザえりです。",
+      "actual": "ザえりです。",
+      "exact": true
+    },
+    {
+      "group": "rand1",
+      "case": "base",
+      "expected": "べえゲです。",
+      "actual": "べえゲです。",
+      "exact": true
+    },
+    {
+      "group": "rand1",
+      "case": "echo_qa",
+      "expected": "べえゲです。",
+      "actual": "べへおです。",
+      "exact": false
+    }
+  ]
+}

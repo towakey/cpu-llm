@@ -1,0 +1,18 @@
+{
+  "checkpoint": "checkpoints/japanese_gen05_seed1337.pt",
+  "cases": {
+    "generic-alone-toha": 1,
+    "generic-alone-nanika": 1,
+    "favorite-alone": 1,
+    "separation-favorite-query": 1,
+    "separation-generic-query": 0
+  },
+  "cross": {
+    "favorite_has_generic": false,
+    "generic_has_favorite": true,
+    "fav_out": "たすです。",
+    "gen_out": "たすです。"
+  },
+  "pass": 4,
+  "total": 5
+}

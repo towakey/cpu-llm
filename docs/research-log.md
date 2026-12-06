@@ -1896,3 +1896,15 @@ bisect実験(test_crowding_bisect.py): personal fact 10件をwiki interleave/noi
 ただし重要な副次発見: v7ではecho_qa 8/11だったのに対し、chain training済みモデルでは**echo_qa 0/11に悪化**している。一方base/noise/echo_sameはv7より改善し11/11。解釈: chain trainingはretrieval keyをシャープにするが、その分context内の正解済みQA echoへのlock-inも強まる。**copy-cacheが上手く機能するほどcontext echoが危険になる**という構造的trade-off。#95のserver側echo filteringは回避策でなく必須の防御層であり、鋭いretrievalを持つモデルほど重要になる。
 
 echo2はregression無し(kanji pass, scaling 49/49)を確認。注: echo_ratioはresult jsonに記録されない仕様のため、env設定はlaunch log依存。
+
+## 104. schema分離chain training実験——generic schemaは機能するが同一topic分離は失敗(2026-12-06)
+
+Q26の検証: GENERIC_RATIO=0.5(documented recipe, bs32, 1500iter)でgeneric schema(`XはYです`/`Xとは？`)を混入学習。なおGENERIC_RATIO機構は既存実装が未使用で残っていた。
+
+control(bs32_doc) baseline: 意外にもgeneric単独retrievalは未学習でもpass(copy機構のform一般化)。しかし同一topicで両schema共存時、**generic queryがpersonal値を引くcross-contamination**を確認(Q26のharness level再現)。nanika formはdegenerate repetitionでfail。
+
+gen05結果: nanika form修正(4/5)。しかし**核心のseparation-generic-queryは依然fail**——generic queryがpersonal値「たす」を返しcross-contamination不変。asymmetric(favorite側は汚染されない)。
+
+機構の考察: 両episodeがtopic tokenを共有するためquery keyが両方にマッチし、favorite-schema episode(学習の主体)が構造的に強い。surface schema差(好きなprefix有無)はkey discriminatorとして不十分。汚染はrecencyにも依存しない(generic writeを後にしても負ける)。
+
+**重要な設計含意**: 573kモデルにschema弁別を期待するのでなく、**server側でnamespace routingする**のが実用解——query formからpersonal/encyclopedicを判断し、reconsolidateするepisodeを該当namespaceのみに限定すればcache内競合自体が発生しない。memory thesis(hierarchial memoryはシステムレベル管理)と整合的。汚染が起きるのは両episodeがcacheに共存する時だけなので。

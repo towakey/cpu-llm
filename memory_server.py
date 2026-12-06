@@ -295,8 +295,16 @@ EVENT_WRITE_RE = re.compile(
 )
 
 
+EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
+
+
+def normalize_event_text(content):
+    text = EVENT_SUBJECT_RE.sub("", content.strip(), count=1)
+    return re.sub(r"^(" + "|".join(EVENT_TIME_WORDS) + r")は", r"\1", text, count=1)
+
+
 def parse_event_write(content):
-    match = EVENT_WRITE_RE.fullmatch(content.strip())
+    match = EVENT_WRITE_RE.fullmatch(normalize_event_text(content))
     if not match:
         return None
     topic = match.group("topic")
@@ -324,7 +332,7 @@ def correction_candidates(topic, time_word, action):
 
 
 def replacement_correction(negative_match, positive_text):
-    positive_match = EVENT_WRITE_RE.fullmatch(positive_text.strip())
+    positive_match = EVENT_WRITE_RE.fullmatch(normalize_event_text(positive_text))
     if not positive_match:
         return None
     positive_time = positive_match.group("time") or negative_match.group("time") or ""
@@ -341,7 +349,7 @@ def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
         return None
-    rest = prefix.group("rest").strip()
+    rest = normalize_event_text(prefix.group("rest"))
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))

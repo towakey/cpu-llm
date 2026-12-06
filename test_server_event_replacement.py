@@ -38,6 +38,9 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 
+post("私は今日は音楽を聞いた")
+subject_expected = "今日音楽を聞いた。"
+subject_actual = post("音楽の経験は？")
 post("今日寿司を食べました")
 post("いや、今日寿司を食べていません。味噌汁を飲みました")
 compound_expected = "今日味噌汁を飲みました。"
@@ -61,6 +64,10 @@ time_actual = post("昨日何をした？")
 server.shutdown()
 server.server_close()
 result = {
+    "subject_expected": subject_expected,
+    "subject_actual": subject_actual,
+    "subject_exact": subject_actual == subject_expected,
+    "subject_index_ok": srv.experience_index.get("音楽") == ["今日音楽を聞いた"],
     "compound_expected": compound_expected,
     "compound_actual": compound_actual,
     "compound_exact": compound_actual == compound_expected,

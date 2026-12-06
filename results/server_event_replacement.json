@@ -1,4 +1,8 @@
 {
+  "subject_expected": "今日音楽を聞いた。",
+  "subject_actual": "今日音楽を聞いた。",
+  "subject_exact": true,
+  "subject_index_ok": true,
   "compound_expected": "今日味噌汁を飲みました。",
   "compound_actual": "今日味噌汁を飲みました。",
   "compound_exact": true,

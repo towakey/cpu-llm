@@ -1516,3 +1516,9 @@ partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy 
 `いや、昨日映画を見たのでなく本を読んだ` 型のcorrectionを最小対応した。correction prefix後の `XをYのでなく/のではなく/ではなくZ` をparseし、旧event候補が一意なら削除し、positive側を新しいeventとしてpersistent indexへ書く。positive側に時間語がなければ否定側の時間語を継承する。旧eventが見つからなくてもpositive側は学習する。
 
 `test_server_event_replacement.py` では `昨日映画を見ました`+`今日映画を見ました` の後に置換correctionを行い、`映画の経験は？` が `今日映画を見ました。`、`本の経験は？` が `昨日本を読んだ。`、`昨日何をした？` も `昨日本を読んだ。` になった。cache clear後reconsolidateでもmovie/bookともexact。`いや、今日寿司を食べていません。味噌汁を飲みました` のような否定文+肯定文の複文でも、否定側を削除しpositive側へ時間語を継承できた。action先頭が合わないcorrection（保存済み `作りました` に対する `食べていません`）は unrelated eventを消さずno-opになることを確認した。否定形削除・反復回数・casual/polite混合の既存regressionは全てexactを維持した。限界は、回数付きeventの一部だけ置き換える意味解釈をしないこと、複数候補がある旧eventは一意な場合だけ削除すること、action一致判定が先頭1字の heuristic なこと。
+
+## 71. 主語・時間助詞つきeventの正規化(2026-12-06)
+
+`私は今日は音楽を聞いた` のような文がparserに入らず、topicが `私は今日は音楽` へ歪む/保存自体されない問題があった。event memoryはユーザー自身の経験を保持する前提なので、文頭の `私/僕/俺/わたし/ぼく/おれ + は/が` を落とし、time語直後の `は` も落としてcanonical eventへ正規化した。positive側のreplacement/correctionにも同じ正規化を適用した。
+
+`test_server_event_replacement.py` では `私は今日は音楽を聞いた` をwrite後、`音楽の経験は？` が `今日音楽を聞いた。` をexact再生し、persistent indexにもsubject/time particleなしで保存された。既存のcompound replacement・mismatch no-op・movie/book replacement・cache clear後reconsolidateは全てexactを維持した。限界は、文頭以外の主語（`昨日私は...`）、三人称主語、場所/対象助詞、canonical eventへ主語を残す必要がある用法は未対応なこと。

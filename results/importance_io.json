@@ -1,0 +1,23 @@
+{
+  "100": {
+    "knowledge_ms_per_write": 0.131,
+    "importance_ms_per_write": 0.106,
+    "knowledge_bytes": 12973,
+    "importance_bytes": 6593,
+    "time_ratio": 1.24
+  },
+  "1000": {
+    "knowledge_ms_per_write": 0.85,
+    "importance_ms_per_write": 0.597,
+    "knowledge_bytes": 132673,
+    "importance_bytes": 66893,
+    "time_ratio": 1.42
+  },
+  "10000": {
+    "knowledge_ms_per_write": 10.71,
+    "importance_ms_per_write": 6.414,
+    "knowledge_bytes": 1356673,
+    "importance_bytes": 678893,
+    "time_ratio": 1.67
+  }
+}

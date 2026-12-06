@@ -1,3 +1,4 @@
+import atexit
 import json
 import os
 import re
@@ -18,6 +19,7 @@ CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy640_mem64_v7_seed1337.p
 MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
 KNOWLEDGE_PATH = Path(os.environ.get("KNOWLEDGE_PATH", str(ROOT / "hermes_knowledge.json")))
 EXPERIENCE_INDEX_PATH = Path(os.environ.get("EXPERIENCE_INDEX_PATH", str(ROOT / "hermes_experience_index.json")))
+IMPORTANCE_PATH = Path(os.environ.get("IMPORTANCE_PATH", str(KNOWLEDGE_PATH.with_name(KNOWLEDGE_PATH.stem + "_importance.json"))))
 
 
 def load_knowledge():
@@ -40,22 +42,47 @@ def save_experience_index(index):
     EXPERIENCE_INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def load_importance():
+    if IMPORTANCE_PATH.exists():
+        return json.loads(IMPORTANCE_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_importance(index):
+    IMPORTANCE_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 # retrieval-grounded conversation: facts about the same topic accumulate into a compound value
 # instead of overwriting each other (topic -> list of aspects)
 knowledge_index = load_knowledge()
 experience_index = load_experience_index()
-# shortcut: importance lives in the knowledge file for test isolation; move it to a dedicated store if the schema grows.
 IMPORTANCE_KEY = "__importance__"
+importance_index = load_importance()
+legacy_importance = knowledge_index.pop(IMPORTANCE_KEY, None)
+if legacy_importance is not None:
+    if isinstance(legacy_importance, dict):
+        for key, value in legacy_importance.items():
+            importance_index.setdefault(key, value)
+    save_importance(importance_index)
+    save_knowledge(knowledge_index)
 IMPORTANCE_HALF_LIFE_DAYS = float(os.environ.get("IMPORTANCE_HALF_LIFE_DAYS", "7"))
 IMPORTANCE_MAX = float(os.environ.get("IMPORTANCE_MAX", "8"))
+IMPORTANCE_FLUSH_EVERY = int(os.environ.get("IMPORTANCE_FLUSH_EVERY", "10"))
+_importance_dirty = 0
+
+
+def flush_importance():
+    global _importance_dirty
+    if _importance_dirty:
+        save_importance(importance_index)
+        _importance_dirty = 0
+
+
+atexit.register(flush_importance)
 
 
 def importance_scores():
-    scores = knowledge_index.setdefault(IMPORTANCE_KEY, {})
-    if not isinstance(scores, dict):
-        scores = {}
-        knowledge_index[IMPORTANCE_KEY] = scores
-    return scores
+    return importance_index
 
 
 def decayed_importance_score(key):
@@ -78,11 +105,14 @@ def decayed_importance_score(key):
 
 
 def bump_importance(key, amount=1.0):
+    global _importance_dirty
     score = decayed_importance_score(key) + amount
     if IMPORTANCE_MAX > 0:
         score = min(score, IMPORTANCE_MAX)
     importance_scores()[key] = {"score": score, "date": current_date().isoformat()}
-    save_knowledge(knowledge_index)
+    _importance_dirty += 1
+    if IMPORTANCE_FLUSH_EVERY <= 1 or _importance_dirty >= IMPORTANCE_FLUSH_EVERY:
+        flush_importance()
 
 
 def importance_value(key):

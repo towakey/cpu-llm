@@ -11,6 +11,8 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_event_memory.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_event_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_event_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "test_event_knowledge_importance.json")
+Path(os.environ["IMPORTANCE_PATH"]).unlink(missing_ok=True)
 os.environ["EXPERIENCE_INDEX_PATH"] = str(ROOT / "results" / "test_event_index.json")
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_event_experience.jsonl")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")

@@ -11,6 +11,8 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_rewrite_importance.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_rewrite_importance_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_rewrite_importance_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "test_rewrite_importance_knowledge_importance.json")
+Path(os.environ["IMPORTANCE_PATH"]).unlink(missing_ok=True)
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_rewrite_importance_experience.jsonl")
 os.environ["MAX_COPY_ENTRIES"] = os.environ.get("TEST_MAX_COPY_ENTRIES", "90")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
@@ -46,7 +48,9 @@ def post(content):
 def reset():
     srv.memory_state = None
     srv.knowledge_index.clear()
+    srv.importance_index.clear()
     srv.save_knowledge(srv.knowledge_index)
+    srv.save_importance(srv.importance_index)
     if Path(os.environ["MEMORY_PATH"]).exists():
         Path(os.environ["MEMORY_PATH"]).unlink()
 

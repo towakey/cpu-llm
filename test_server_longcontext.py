@@ -12,6 +12,8 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_longcontext.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_longcontext_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_longcontext_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "test_longcontext_knowledge_importance.json")
+Path(os.environ["IMPORTANCE_PATH"]).unlink(missing_ok=True)
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_longcontext_experience.jsonl")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
 for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["EXPERIENCE_PATH"]):

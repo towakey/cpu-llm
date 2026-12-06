@@ -12,6 +12,8 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_hierarchical_memory.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_hierarchical_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_hierarchical_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "test_hierarchical_knowledge_importance.json")
+Path(os.environ["IMPORTANCE_PATH"]).unlink(missing_ok=True)
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_hierarchical_experience.jsonl")
 os.environ["MAX_COPY_ENTRIES"] = os.environ.get("TEST_MAX_COPY_ENTRIES", "160")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")

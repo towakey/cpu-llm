@@ -1632,3 +1632,13 @@ prompt key単位のpersistent importanceを単純な無限countから、日付st
 固定日付testでは、3回query済みfactをcache clearして再queryした時、seed後のcache accessは同日5.0、7日後3.5、14日後2.75となった。query成功時のaccess加算が+1乗るため、対応するpersistent importanceは4.0/2.5/1.75で、半減期7日の指数decayと一致する。10回queryではpersistent importanceが8.0で饱和し、cache access9.0に対応した。既存のreconsolidation/rewrite seeding regressionは無退行。
 
 残る限界は、半減期7日と上限8が初手のheuristicで実使用分布から較正していないこと、queryごとにknowledge JSONを保存するI/Oが残ること、date metadataのない旧numeric scoreは当日stampとしてmigrationされ過去decayが適用されないこと。
+
+## 86. importance専用storeとbatched flush(2026-12-06)
+
+importance metadataを `knowledge_index.__importance__` から専用JSON `hermes_knowledge_importance.json` 相当へ分離した。default pathはknowledge file名から派生し、`IMPORTANCE_PATH` でoverrideできる。旧internal keyはserver起動時に専用storeへ移し、knowledge fileから除去する。numeric legacy scoreを含むmigrationを一時fileで確認した。
+
+query時I/Oはwrite回数batchingで削減した。importanceは知識本体ではなくcache優先度の近似metadataなので、defaultでは10回updateごとにflushし、process終了時に `atexit` で残りを書く。`IMPORTANCE_FLUSH_EVERY=1` で従来どおり毎回flushできる。3回flush設定で2回目はfile未生成、3回目にfile生成されることを確認した。
+
+JSON write probeでは、100/1000/10000 keyでknowledge全体writeは0.131/0.850/10.710ms、importanceのみwriteは0.106/0.597/6.414msだった。専用store化だけでは1.2-1.7倍程度だが、batchingにより大規模時のfull write頻度を1/10へ減らせる。importance decay/cap regressionは無退行。
+
+shortcut: crash時は最大9回分のimportance増分を失う。知識本体ではなくworking memory優先度なので許容するが、厳密な頻度統計が必要なら `IMPORTANCE_FLUSH_EVERY=1` かtransactional storeへ移行する。

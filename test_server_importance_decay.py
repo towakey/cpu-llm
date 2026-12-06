@@ -12,6 +12,8 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_importance_decay.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_importance_decay_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_importance_decay_knowledge.json")
+os.environ["IMPORTANCE_PATH"] = str(ROOT / "results" / "test_importance_decay_knowledge_importance.json")
+Path(os.environ["IMPORTANCE_PATH"]).unlink(missing_ok=True)
 os.environ["EXPERIENCE_INDEX_PATH"] = str(ROOT / "results" / "test_importance_decay_index.json")
 os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_importance_decay_experience.jsonl")
 os.environ["IMPORTANCE_HALF_LIFE_DAYS"] = "7"
@@ -49,8 +51,10 @@ def reset():
     srv.memory_state = None
     srv.knowledge_index.clear()
     srv.experience_index.clear()
+    srv.importance_index.clear()
     srv.save_knowledge(srv.knowledge_index)
     srv.save_experience_index(srv.experience_index)
+    srv.save_importance(srv.importance_index)
     for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["EXPERIENCE_INDEX_PATH"], os.environ["EXPERIENCE_PATH"]):
         Path(path).unlink(missing_ok=True)
 

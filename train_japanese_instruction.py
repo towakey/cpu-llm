@@ -50,7 +50,7 @@ NOVEL_KIND_RATIO = float(os.environ.get("NOVEL_KIND_RATIO", "0"))
 CANONICAL_WRITE_RATIO = float(os.environ.get("CANONICAL_WRITE_RATIO", "0"))
 MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
-BATCH_SIZE = 8
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "8"))
 LR = float(os.environ.get("LR", "0.001"))
 # training device: cpu default; TRAIN_DEVICE=cuda for GPU measurement (research-log #93)
 DEVICE = os.environ.get("TRAIN_DEVICE", "cpu")

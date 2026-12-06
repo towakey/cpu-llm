@@ -1,0 +1,15 @@
+{
+  "week_answer": "先週映画を見ました\n寿司を食べました。",
+  "week_has_movie": true,
+  "week_has_sushi": true,
+  "week_no_music": true,
+  "week_no_book": true,
+  "month_answer": "先月本を読みました。",
+  "month_has_book": true,
+  "month_no_sushi": true,
+  "month_no_movie": true,
+  "yesterday_answer": "昨日音楽を聞いた。",
+  "yesterday_has_music": true,
+  "yesterday_no_movie": true,
+  "yesterday_no_sushi": true
+}

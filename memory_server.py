@@ -654,6 +654,7 @@ def delete_experience_event(topic, event, target_date=None):
         experience_index.pop(topic, None)
     experience_index.get(EVENT_COUNT_KEY, {}).pop(event, None)
     experience_index.get(EVENT_DATE_KEY, {}).pop(event, None)
+    experience_index.get(EVENT_RANGE_KEY, {}).pop(event, None)
     order = experience_index.get(EVENT_ORDER_KEY, [])
     if event in order:
         order.remove(event)
@@ -807,6 +808,10 @@ def write_experience_event(topic, event):
         date_counts = event_date_counts(event).copy()
         date_counts[write_date] = int(date_counts.get(write_date, 0)) + 1
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
+    else:
+        event_range = time_range(event_time_prefix(event))
+        if event_range:
+            experience_index.setdefault(EVENT_RANGE_KEY, {})[event] = list(event_range)
     save_experience_index(experience_index)
 
 
@@ -817,13 +822,48 @@ def time_target_date(time_word):
     return (current_date() - timedelta(days=offset)).isoformat()
 
 
+def time_range(time_word):
+    # week/month-granularity absolute resolution: 先週 = previous ISO week (Mon-Sun), 先月 = previous calendar month
+    today = current_date()
+    if time_word == "先週":
+        week_start = today - timedelta(days=today.weekday() + 7)
+        return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "先月":
+        first = today.replace(day=1)
+        last_month_end = first - timedelta(days=1)
+        return (last_month_end.replace(day=1).isoformat(), last_month_end.isoformat())
+    return None
+
+
+EVENT_RANGE_KEY = "__ranges__"
+
+
 def events_for_time(time_word):
     canonical_time = canonical_time_word(time_word)
     target_date = time_target_date(canonical_time)
-    if target_date is None:
-        events = [event for event in experience_order() if event.startswith(time_word)]
-        return events[-MAX_EVENTS_PER_RESPONSE:]
     dates = experience_index.get(EVENT_DATE_KEY, {})
+    if target_date is None:
+        query_range = time_range(canonical_time)
+        if query_range is None:
+            events = [event for event in experience_order() if event.startswith(time_word)]
+            return events[-MAX_EVENTS_PER_RESPONSE:]
+        start, end = query_range
+        ranges = experience_index.get(EVENT_RANGE_KEY, {})
+        events = []
+        for event in experience_order():
+            event_dates = dates.get(event)
+            if event_dates and any(start <= day <= end for day in event_dates):
+                events.append(event)
+                continue
+            stored_range = ranges.get(event)
+            # shortcut: vague-time events match only when fully contained in the query range —
+            # exact knowledge aggregates upward, vague knowledge stays in its own bucket. upgrade by probabilistic temporal reasoning
+            if stored_range and start <= stored_range[0] and stored_range[1] <= end:
+                events.append(event)
+                continue
+            if not event_dates and not stored_range and event.startswith(canonical_time):
+                events.append(event)
+        return events[-MAX_EVENTS_PER_RESPONSE:]
     events = []
     for event in experience_order():
         event_dates = dates.get(event)

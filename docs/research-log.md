@@ -1822,3 +1822,12 @@ Q23追記3「実運用の混合環境こそが真のベンチマーク」に応�
 結果: **21/21全pass**(wiki 8/8、personal 3/3、compound 1/1、event 2/2、rewrite 1/1、wiki-depth 4/4、longterm 2/2)。#95のquery echo filtering・hierarchical memory・569件ingestionが混合実運用条件で成立することを確認。echo fix以前はこの種の混合会話でgibberish/wrong replayが発生していたはずで、server側防御の実効性の証拠。
 
 注記: temperature 0.0の決定性eval。長期保持はまだ12件程度の介入規模。今後このbenchを拡張(件数増・paraphrase揺れ・時系列矛盾)して退行検出の基準にする。
+
+## 99. Q24週/月単位の日付解決を実装(2026-12-06)
+
+Q24 frontier「週/月単位の日付解決」。設計:
+- `先週`=ISO週(月-日)の前週、`先月`=前カレンダ月としてwrite時に絶対rangeへ解決し`__ranges__`へ格納(day精度writeの`__dates__`と並列)
+- range queryは(a)range内の日付を持つday精度eventと(b)query rangeに**完全に包含される**range eventを集約。overlap(部分交差)ではなくcontainment——「正確な知識は上位へ集約し、曖昧な知識は自分のbucketに留まる」規則。overlapだと先週(Nov30-Dec6)と先月(Nov1-30)がNov30で交差し相互漏洩する問題があった(初版10中2件fail→containmentで修正)
+- day queryへrange eventは混入させない(先週のどこか、は昨日を意味しない——認識論的に正しい)
+
+test_server_event_weekmonth.py(MEMORY_TODAY=2026-12-09固定で決定的)10/10。regression: event memory/correction/relative_time/count_correction/replacement/repetition全pass。

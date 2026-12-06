@@ -300,7 +300,11 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 
 def normalize_event_text(content):
     text = EVENT_SUBJECT_RE.sub("", content.strip(), count=1)
-    return re.sub(r"^(" + "|".join(EVENT_TIME_WORDS) + r")は", r"\1", text, count=1)
+    time_match = re.match(r"^(" + "|".join(EVENT_TIME_WORDS) + r")(?:は)?[、]?", text)
+    if not time_match:
+        return text
+    rest = EVENT_SUBJECT_RE.sub("", text[time_match.end():], count=1)
+    return time_match.group(1) + rest
 
 
 def parse_event_write(content):

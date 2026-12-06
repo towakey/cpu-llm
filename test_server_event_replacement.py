@@ -20,6 +20,9 @@ for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ
 sys.path.insert(0, str(ROOT))
 import memory_server as srv
 
+assert srv.parse_event_write("昨日私は映画を見た") == ("映画", "昨日映画を見た")
+assert srv.parse_event_write("昨日は私は映画を見た") == ("映画", "昨日映画を見た")
+
 server = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()

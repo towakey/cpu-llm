@@ -77,6 +77,10 @@ for block in model.blocks:
         block.copy_direct_boost = float(os.environ.get("COPY_DIRECT_BOOST", "16.0"))
         block.copy_direct_threshold = float(os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
         block.copy_direct_hidden_min = float(os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0.18"))
+    if hasattr(block, "copy_episode_compaction"):
+        block.copy_episode_compaction = os.environ.get("COPY_EPISODE_COMPACTION", "1") != "0"
+        block.copy_episode_eos_token_id = stoi.get(meta.get("eos", "◆"), -1)
+        block.copy_episode_prompt_end_token_id = stoi.get("は？\n応答: ", -1)
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()

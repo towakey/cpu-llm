@@ -952,7 +952,9 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.chain_prev_batched = None
         self.copy_episode_chain_ratio = float(_os.environ.get("COPY_EPISODE_CHAIN_RATIO", "4"))
         self.copy_episode_eviction = _os.environ.get("COPY_EPISODE_EVICTION", "0") == "1"
+        self.copy_episode_compaction = _os.environ.get("COPY_EPISODE_COMPACTION", "0") == "1"
         self.copy_episode_eos_token_id = int(_os.environ.get("COPY_EPISODE_EOS_TOKEN_ID", "-1"))
+        self.copy_episode_prompt_end_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_END_TOKEN_ID", "-1"))
         self.copy_access_active_episode = None
         # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
         self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))
@@ -1009,14 +1011,46 @@ class DualNextTokenMemoryBlock(nn.Module):
                 return
         access[0, entry] += 1.0
 
+    def compact_copy_episodes(self, keys, values, valid, cache_token_ids, access):
+        if not self.copy_episode_compaction or keys.size(0) != 1 or self.copy_episode_prompt_end_token_id < 0:
+            return keys, values, valid, cache_token_ids, access
+        segments = self.copy_episode_segments(cache_token_ids)
+        latest = {}
+        remove = []
+        ids = cache_token_ids[0].tolist()
+        for index, (start, end) in enumerate(segments):
+            if not end or ids[end - 1] != self.copy_episode_eos_token_id:
+                continue
+            episode = ids[start:end]
+            if self.copy_episode_prompt_end_token_id not in episode:
+                continue
+            prompt_end = episode.index(self.copy_episode_prompt_end_token_id) + 1
+            prompt = tuple(episode[:prompt_end])
+            if prompt in latest:
+                old_index = latest[prompt]
+                old_start, old_end = segments[old_index]
+                access[0, start:end] += access[0, old_start:old_end].max()
+                remove.append(old_index)
+            latest[prompt] = index
+        if not remove:
+            return keys, values, valid, cache_token_ids, access
+        keep = torch.ones(keys.size(1), dtype=torch.bool, device=keys.device)
+        for index in remove:
+            start, end = segments[index]
+            keep[start:end] = False
+        self.copy_access_active_episode = None
+        return keys[:, keep], values[:, keep], valid[:, keep], cache_token_ids[:, keep], access[:, keep]
+
     def evict_copy_entries(self, keys, values, valid, cache_token_ids, access):
         while keys.size(1) > self.max_copy_entries:
             if not self.copy_episode_eviction or keys.size(0) != 1:
                 start = keys.size(1) - self.max_copy_entries
+                self.copy_access_active_episode = None
                 return keys[:, start:], values[:, start:], valid[:, start:], cache_token_ids[:, start:], access[:, start:]
             segments = self.copy_episode_segments(cache_token_ids)
             if not segments:
                 start = keys.size(1) - self.max_copy_entries
+                self.copy_access_active_episode = None
                 return keys[:, start:], values[:, start:], valid[:, start:], cache_token_ids[:, start:], access[:, start:]
             incomplete = segments[-1][1] == cache_token_ids.size(1) and int(cache_token_ids[0, -1].item()) != self.copy_episode_eos_token_id
             candidates = segments[:-1] if incomplete else segments
@@ -1032,6 +1066,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             valid = valid[:, keep]
             cache_token_ids = cache_token_ids[:, keep]
             access = access[:, keep]
+            self.copy_access_active_episode = None
         return keys, values, valid, cache_token_ids, access
 
     def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
@@ -1329,6 +1364,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                         new_cache_token_id = token_ids[:, t]
                     cache_token_ids = torch.cat([cache_token_ids, new_cache_token_id.unsqueeze(1)], dim=1)
                     access = torch.cat([access, torch.zeros(batch, 1, device=z.device, dtype=z.dtype)], dim=1)
+                    if batch == 1 and int(new_cache_token_id[0].item()) == self.copy_episode_eos_token_id:
+                        keys, values, valid, cache_token_ids, access = self.compact_copy_episodes(keys, values, valid, cache_token_ids, access)
                     keys, values, valid, cache_token_ids, access = self.evict_copy_entries(keys, values, valid, cache_token_ids, access)
                     mem_c = (keys, values, valid, cache_token_ids, access)
                 else:

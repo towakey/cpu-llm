@@ -1303,3 +1303,13 @@ brute-forceにcapを8192へ倍増するとwiki160はcanonical/`とは`とも **1
 新規 `test_episode_eviction.py` では、最初に4件のfactをwriteして各1回recallさせ、その後10件のone-shot factでcap240を超過させる。結果はFIFO **0/4**、episode-aware eviction **4/4**。FIFO側の出力は単なる空欠損ではなく、後発factをwrong replayしていた。controlledはscaling **49/49**、interference **20/20+8/8+10/10**、passage QA全組合せ **10/10**、wiki80 canonical **80/80** で退行なし。
 
 判断: 「重要な経験は残し、one-shot noise-like episodeから捨てる」というQ19の最小機構は成立した。ただし採用はまだ早い。現状はrecall成功自体がimportanceを上げるため、wrong lock-inを再生すると誤ったepisodeまで強化する循環がある。recency decay、surprise、write/importanceの初期値、rewriteされた重複episodeの扱いもない。次は実server風のinterleaved write/queryでFIFOとの差を測り、importance decayかepisode compaction/consolidationを検証する。
+
+## 47. rewrite duplicate compactionでcapacity浪費を防止(2026-12-06)
+
+Q19の rewritten duplicate 問題を先に潰した。memory_serverは同じtopicへaspectが追加されるたびにcompound valueを持つ新しいcanonical episodeを書くため、旧episodeがcache内に残り、capacityを食うだけでなくwrong/stale recallの母材になっていた。
+
+実装はepisode-aware evictionと同じepisode segmentationを使い、complete episodeのprompt部(`は？\n応答: `まで)が同一なら新しいepisodeだけを残して古いepisodeをcacheから外す。 compactionは新しいduplicate episodeのEOSが書き込まれた瞬間に走るため、更新途中に旧版だけになる窓はない。access countは旧episodeのmaxを新episodeへ引き継ぐので、rewrite前に何度かrecallされていたtopicの重要度がrewriteでリセットされない。architecture側は `COPY_EPISODE_COMPACTION=1` + eos/prompt-end token設定で有効になる実験機構だが、memory_serverではcanonical rewriteを常に行うためdefault onにした。
+
+新規 `test_episode_compaction.py` では、重要fact1件を書いた後、別topicをcompound rewrite5回してcap180を超えさせる。compactionなしではentries180まで埋まり、重要factはwrong/corrupt replayで失敗。compactionありではentries65まで減り、重要factを正確再生できた。compaction後のcanonical prompt数は2(重要fact+最新rewrite episode)で、rewrite前recallによるaccess count1.0も最新episodeへ維持されていた。controlled scalingは **49/49** で退行なし。
+
+判断: これはevictionより先に有効なcapacity対策で、特にserver実運用のcompound rewriteと相性が良い。ただしexact same promptのrewriteしか消せない。paraphrase write、topic表記ゆれ、自然文の重複は残る。次はcompaction済みcache上でepisode-aware evictionを有効化したinterleaved長期運用testと、frequency/recency decayの設計。

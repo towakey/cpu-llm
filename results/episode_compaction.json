@@ -1,0 +1,26 @@
+{
+  "cap": 180,
+  "versions": 5,
+  "important_topic": "日本語",
+  "rewrite_topic": "ヨーロッパ",
+  "results": [
+    {
+      "episode_compaction": false,
+      "expected": "かつての日本領だった国です。",
+      "actual": "地球上の7つの大州の一つと追記ちと追記ちです。",
+      "exact": false,
+      "entries": 180,
+      "canonical_prompt_count": 4,
+      "access_max": 1.0
+    },
+    {
+      "episode_compaction": true,
+      "expected": "かつての日本領だった国です。",
+      "actual": "かつての日本領だった国です。",
+      "exact": true,
+      "entries": 65,
+      "canonical_prompt_count": 2,
+      "access_max": 1.0
+    }
+  ]
+}

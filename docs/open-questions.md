@@ -39,7 +39,7 @@ cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO
 残る問い:
 - recall成功がimportanceを上げるため、wrong lock-inした誤episodeまで強化する循環をどう防ぐか
 - frequencyにrecency decay/surprise/write時初期重要度をどう統合するか
-- rewrite済み重複episodeをcompactionし、最新版だけ残せるか
+- rewrite済み重複episodeのcompactionはexact prompt一致で実装済み(memory_server default on、research-log #47)。paraphrase/表記ゆれ重複は未解決
 - evicted episodeをfast-weight memoryや外部indexへconsolidateする階層化は必要か
 
 ## Q20(解決→対応中): 日本語coverage問題

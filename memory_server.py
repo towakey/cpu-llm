@@ -300,6 +300,24 @@ def parse_event_write(content):
 
 
 MAX_EVENTS_PER_RESPONSE = 5
+EVENT_ORDER_KEY = "__order__"
+EVENT_COUNT_KEY = "__counts__"
+
+
+def event_count(event):
+    return int(experience_index.get(EVENT_COUNT_KEY, {}).get(event, 1))
+
+
+def counted_event_text(event):
+    count = event_count(event)
+    if count <= 1:
+        return event
+    time_word = next((word for word in EVENT_TIME_WORDS if event.startswith(word)), "")
+    rest = event[len(time_word):]
+    match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
+    if match:
+        return time_word + match.group("topic") + "を" + str(count) + "回" + match.group("action")
+    return event + "（" + str(count) + "回）"
 
 
 def compressed_event_phrases(topic, events):
@@ -312,10 +330,10 @@ def compressed_event_phrases(topic, events):
         groups.setdefault(action, []).append((time_word, event))
     phrases = []
     for action, items in groups.items():
-        if len(items) > 1 and all(time_word for time_word, _ in items):
+        if len(items) > 1 and all(time_word for time_word, _ in items) and all(event_count(event) == 1 for _, event in items):
             phrases.append("・".join(time_word for time_word, _ in items) + "に" + topic + "を" + action)
         else:
-            phrases.extend(event for _, event in items)
+            phrases.extend(counted_event_text(event) for _, event in items)
     return phrases
 
 
@@ -325,14 +343,11 @@ def canonical_event_text(topic, events):
     return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
-EVENT_ORDER_KEY = "__order__"
-
-
 def experience_order():
     order = experience_index.setdefault(EVENT_ORDER_KEY, [])
     known = set(order)
     for topic, topic_events in experience_index.items():
-        if topic == EVENT_ORDER_KEY:
+        if topic.startswith("__"):
             continue
         for event in topic_events:
             if event not in known:
@@ -347,7 +362,8 @@ def events_for_time(time_word):
 
 
 def canonical_time_event_text(time_word, events):
-    compressed = events[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in events[1:]]
+    counted = [counted_event_text(event) for event in events]
+    compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
@@ -399,11 +415,15 @@ def latest_user_memory_text(messages):
             if event_write:
                 topic, event = event_write
                 events = experience_index.setdefault(topic, [])
+                counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
                 if event not in events:
                     events.append(event)
+                    counts[event] = 1
                     order = experience_order()
                     if event not in order:
                         order.append(event)
+                else:
+                    counts[event] = counts.get(event, 1) + 1
                 save_experience_index(experience_index)
                 if RECONSOLIDATION_ENABLED:
                     return ""

@@ -1863,3 +1863,16 @@ stress bench拡張(paraphrase揺れ・時系列修正)で発見: `猫は小型�
 wall clock: bs8 739s / bs32 912s(1500iter)——bs32は1.23倍時間で4倍samples、**sample throughput約3.2倍**。品質完全同等で採用。今後のGPU学習・sweepはBATCH_SIZE=32を標準とする(train_japanese_instruction.pyにenv化済)。
 
 注記: inference側は非変(CPU実用性に影響なし)。hyperparameter sweep等の大規模実験が現実的な時間で回せるようになった。
+
+## 102. crowding stress bench——personal fact保持は20件規模で破綻(2026-12-06)
+
+実運用スケールの測定(test_server_crowding_stress.py): personal fact 20件をwriteしつつwiki/pokemon query 7件とnoiseをinterleaveし、最後に全件recall。
+
+結果: **wiki-interleave 7/7だがpersonal recall 14/20(70%)**。失敗は3型に分かれる:
+1. gibberish型: `好きな食べ物は？`→`ケ本ケんごです。` — retrieval/copy回路の破綻
+2. **wrong episode replay型**: `好きな色は？`→`猫です。` — 猫は「好きな動物」の答え。schema共有episode間の混線で、#94-95と同じ構造がserver filtering無しでも発生(contextでなくcache混雑由来)
+3. **wiki/personal schema衝突型**: `好きな野菜は？`→`食用の草本植物の総称とトマトです。` — wiki topic「野菜」のaspectとpersonal factが**結合されて出力**。encyclopedia知識とpersonal factが同じtopic namespace/schemaを共有することの設計上の衝突。1556件規模の知識投入で初めて可視化した問題
+
+型3は即座に意味のある設計論点: personalは`好きなX`schema、wikiは`X`topicでcanonical keyは分かれているはずが、retrievalはschema non-specificなためcopy cache内で混線する。知識を増やすほどpersonal memoryが汚染される構造は、memory thesisの核心課題。
+
+型1/2はentry crowding時のretrieval精度問題でQ23追記3の「混雑時のentry選択精度」そのもの。

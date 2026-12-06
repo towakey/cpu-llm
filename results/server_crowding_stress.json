@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "wiki-interleave": {
+      "exact": 7,
+      "total": 7
+    },
+    "recall": {
+      "exact": 14,
+      "total": 20
+    }
+  },
+  "failures": [
+    {
+      "kind": "好きな食べ物は？",
+      "expected": "寿司です。",
+      "actual": "ケ本ケんごです。"
+    },
+    {
+      "kind": "好きな色は？",
+      "expected": "青です。",
+      "actual": "猫です。"
+    },
+    {
+      "kind": "好きな動物は？",
+      "expected": "猫です。",
+      "actual": "みてぼ飼です。"
+    },
+    {
+      "kind": "好きな飲み物は？",
+      "expected": "コーヒーです。",
+      "actual": "語赤です。"
+    },
+    {
+      "kind": "好きな野菜は？",
+      "expected": "トマトです。",
+      "actual": "食用の草本植物の総称とトマトです。"
+    },
+    {
+      "kind": "好きな果物は？",
+      "expected": "みかんです。",
+      "actual": "赤黄色本語書ばんは。"
+    }
+  ],
+  "rows": 27
+}

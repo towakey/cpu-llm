@@ -1734,3 +1734,28 @@ GPUはbatch4倍で時間1.33倍のみ(launch-boundのためほぼタダ)でthrou
 1. naive CUDA移植はwrite-heavy lossで遅い。GPU活用の本筋は(a)batch拡大、(b)width transplant先の大容量モデル学習(compute heavyになるほどGPU有利)、(c)write path自体の再構成
 2. write pathの `torch.cat` 連発をprealloc+index writeへ変えるとCPU/GPU両方が速くなる可能性。numerics非変を確認しながら試す価値あり——CPU実用性thesisに直接寄与する
 3. ユーザー実使用レポート: `犬は哺乳類です` write→ack正常の後 `犬について教えて` で `よぴよゲよずぱウです。` 型のkana gibberish。`哺乳類` はvocab640未収録でbyte copy対象。benchmarkに無い実運用失敗型として次の切り分け対象
+
+## 94. 実運用gibberish再現——正解QAのcontext echoがwrong episode lock-inを引く(2026-12-06)
+
+ユーザー実使用レポート(猫fact→雑談→「犬は哺乳類です」→「犬について教えて」でkana gibberish)をfresh serverで再現検証した。
+
+### 切り分け結果
+
+1. fresh memoryでは `犬は哺乳類です` → `犬について教えて` は正しく `哺乳類です。`(write/retrieval経路は単体では健全)
+2. noiseを含む完全な会話列で再現成功: `み日9ーてばな見み日本語モデルです。` 型gibberish
+3. **persistent knowledge_indexは正しい**(`犬:[哺乳類]`)。污染はwriteではなくretrieval/生成層
+4. 同じmemory状態でnoiseなしcontextなら正解——**原因はmemoryでなくconversation context**
+5. bisect: noise turn(unknown応答)は無害。**原因は正解したcat QA pair**(`猫について教えて`+`小型の哺乳類と夜行性です。`)がcontextにあること
+6. ablation: cat queryだけ(応答なし)だとdog queryに**catの答えをそのまま再生**(`小型の哺乳類と夜行性です。`)——最も鋭いwrong episode replay。cat応答だけなら正解。無関係応答(夜行性です。)でもgibberish化
+
+### 構造
+
+`ユーザー: 好きな猫は？` がcontext内にあると、schema共有(`好きなXは？`でtopic 1 tokenのみ差)のため、dog query生成時のretrieval keyがcat episode側へ引っ張られる。正解応答がcontextにある場合はさらにcopy continuationがcontext内echoと干渉してgibberish化する。temperature 0.8で出力は揺れるが常にgibberish。
+
+これはQ23追記3「実運用の混合環境こそが真のベンチマーク」の最小再現であり、wrong episode lock-in(frontier 1)の核心例。exact-match gate(COPY_REQUIRE_EPISODE_MATCH)がquestion-shaped queryで有効なはずが、dog episodeがcacheに存在するためgate自体は通り、それでもcat episodeへdriftする——gateはwrong lock-inを防げていない。
+
+### 次の検証課題
+
+- episode bias exact matchがcache_token_ids上ではhitしているか計装
+- context内の類似query echoをgeneration時にmask/除去するserver側対策の効果(write echo removalのquery版)
+- 再現を制御test化(`test_context_echo_lockin`的な)し、対策のregression benchにする

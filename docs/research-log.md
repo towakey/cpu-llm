@@ -1880,3 +1880,7 @@ wall clock: bs8 739s / bs32 912s(1500iter)——bs32は1.23倍時間で4倍sampl
 ### probe追記(#102補足): form-binding probeは不確実
 
 retrieval keyがsurface formにbindされるかのprobe(probe_form_binding.py)を試みたが、harness levelではfirst-token corruptionが全formで発生しクエリ形式の効果を分離できなかった(全caseで「類です」のようなsuffix部分一致は見られる=retrieval自体はform跨ぎで部分的に効いている示唆だが確証なし)。wiki80等のpassしているevalはbare formで、productionはユーザー: prefix付きで、form差自体が無制御。正しく制御されたprobeが必要——open questionとして残す。
+
+### bisect追記(#102): 失敗原因はcrowdingでなくwiki query介入
+
+bisect実験(test_crowding_bisect.py): personal fact 10件をwiki interleave/noise無しでwrite→recallしたところ**10/10全pass**。元のcrowding testでは最初の3件などが壊れたため、entry数の混雑は原因でない。**wiki queryに伴うreconsolidation writeがpersonal episodeを壊す**のが原因候補。全episodeが同一「好きなXは？」schemaを共有するため、reconsolidateされたwiki canonical episodeはpersonal episodeと構造的にほぼ同じkeyを持ち、topic tokenのみで区別される。wiki知識1556件を抱える実運用ではこのinterferenceが定常的に発生する——Q26(schema分離)の重要性を裏付ける結果。なお野菜/果物の2件はbare key衝突型で別機構(knowledge_index上の直接merge)。

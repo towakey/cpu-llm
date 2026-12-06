@@ -8,8 +8,9 @@ ROOT = Path(__file__).parent
 RESULT = ROOT / os.environ.get("RESULT", "results/server_reconsolidation.json")
 os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_reconsolidation_memory.pt")
 os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_reconsolidation_knowledge.json")
+os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_reconsolidation_experience.jsonl")
 os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
-for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"]):
+for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["EXPERIENCE_PATH"]):
     Path(path).unlink(missing_ok=True)
 
 sys.path.insert(0, str(ROOT))
@@ -32,6 +33,34 @@ write_messages = [{"role": "user", "content": "好きな食べ物はすしです
 write_text = srv.latest_user_memory_text(write_messages)
 knowledge_write_ok = srv.knowledge_index.get("食べ物") == ["すし"] and "応答: すしです。◆" in write_text
 
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+port = server.server_address[1]
+
+def post(content):
+    body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0}, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/v1/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+http_topic = "映画"
+post(f"{http_topic}は家族で見るものです。")
+srv.memory_state = None
+http_actual = post(f"{http_topic}とは？")
+http_unknown = post("未知語とは？")
+server.shutdown()
+server.server_close()
+
 result = {
     "first_reconsolidated": first,
     "prompt_present": present,
@@ -40,6 +69,11 @@ result = {
     "actual": actual,
     "exact": actual == expected,
     "knowledge_write_ok": knowledge_write_ok,
+    "http_expected": "家族で見るものです。",
+    "http_actual": http_actual,
+    "http_exact": http_actual == "家族で見るものです。",
+    "http_unknown": http_unknown,
+    "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

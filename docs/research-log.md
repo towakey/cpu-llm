@@ -1335,6 +1335,6 @@ episode evictionを入れるとcopy cacheはworking memory化するが、memory_
 
 併せて2つの不整合を修正した。`好きなXはYです` のcanonical writeが `knowledge_index` へ登録されず、compound updateやunknown fallbackから漏れていた問題を修正。またcanonical質問 `好きなXは？` が未知topicのときだけground-truth unknown fallbackが効かず hallucinationしていた問題を修正した。
 
-`test_server_reconsolidation.py` では、copy cache空の状態で `reconsolidate_topic` を呼ぶとcanonical promptがcacheへ再構成され、2回目は重複writeせず、queryが期待回答 `かつての日本領だった国です。` をexact再生することを確認した。`好きな食べ物はすしです` からindex登録されることも確認。
+`test_server_reconsolidation.py` では、copy cache空の状態で `reconsolidate_topic` を呼ぶとcanonical promptがcacheへ再構成され、2回目は重複writeせず、queryが期待回答 `かつての日本領だった国です。` をexact再生することを確認した。`好きな食べ物はすしです` からindex登録されることも確認。さらに実HTTP経路で `映画は家族で見るものです。` をwrite後、copy cacheを空にしても `映画とは？` がindexからreconsolidateされて `家族で見るものです。` を返し、未知語ではhallucinationせずunknown応答になることを確認した。
 
 判断: これは eviction のdeleteを致命的な知識喪失ではなくcache missへ変える実用上重要な修正。一方で研究上の注意点として、server実用系はsymbolic persistent storeに強く依存するため、純粋なcopy-cache長期記憶能力を測る実験とは分けて解釈すべき。open questionは、evict前のepisodeをindexへ自動consolidateするwrite-back、自然文/paraphrase factのcanonical化、indexとcopy cache内容が矛盾したときの correction 優先順位。

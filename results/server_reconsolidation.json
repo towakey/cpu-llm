@@ -5,5 +5,10 @@
   "expected": "かつての日本領だった国です。",
   "actual": "かつての日本領だった国です。",
   "exact": true,
-  "knowledge_write_ok": true
+  "knowledge_write_ok": true,
+  "http_expected": "家族で見るものです。",
+  "http_actual": "家族で見るものです。",
+  "http_exact": true,
+  "http_unknown": "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+  "http_unknown_ok": true
 }

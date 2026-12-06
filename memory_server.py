@@ -31,7 +31,7 @@ def save_knowledge(index):
 # retrieval-grounded conversation: facts about the same topic accumulate into a compound value
 # instead of overwriting each other (topic -> list of aspects)
 knowledge_index = load_knowledge()
-EXPERIENCE_PATH = ROOT / "hermes_experience.jsonl"
+EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))
 PORT = 8000
 BLOCK_SIZE = ac.BLOCK_SIZE
 

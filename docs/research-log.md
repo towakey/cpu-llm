@@ -1616,3 +1616,11 @@ ai-chat id7の提案に沿い、access/importanceをcopy cache entryだけに依
 cap90実HTTP testでは、importance2のfactをaccess1のfiller群でevictした後、correctionでcanonical rewriteした。seedなしでは新しいcorrected episodeのaccessは0、seedありでは2となった。つまりcache上の旧episodeが既に無く、compactionによるaccess引き継ぎが起きない条件でも、prompt key metadataからimportanceを復元できる。reconsolidation regressionは無退行。
 
 残る限界は#82と同じく、無限増加・decay/上限なし・queryごとのJSON保存I/O・metadata格納場所が実験shortcutなこと。
+
+## 84. 相対日付のwrite-time絶対日付解決(2026-12-06)
+
+`今日/昨日/N日前/おととい` 系eventについて、write時に `relative offset + 当日日付` から絶対日付を `experience_index.__dates__` へ記録し、time-crossing queryは表面prefixではなくtarget absolute dateで選択するようにした。回答文はquery時の相対日付へretimeする。`先週/先月/去年/最近` や無時間eventは従来どおり表面prefix fallback。
+
+固定日付testでは、2026-12-06に書いた `おととい/二日前` eventが翌日2026-12-07には `昨日` ではなく `3日前` queryへ移り、回答も `3日前映画を見ました...` へ更新された。cache clear後・同義語・unknown・既存event memory regressionは無退行。
+
+shortcut: 同一eventが複数日にまたがる場合はdate listだけを持ち、回数はevent単位の総数のままなので日別回数は不正確。日別回数が必要になったらevent instance schemaへ移行する。既存dataにdate metadataがないeventは従来の表面prefix一致へfallbackする。

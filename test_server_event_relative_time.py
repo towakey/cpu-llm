@@ -38,6 +38,7 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 
+os.environ["MEMORY_TODAY"] = "2026-12-06"
 post("おととい映画を見ました")
 post("二日前本を読んだ")
 expected = "2日前映画を見ました\n本を読んだ。"
@@ -45,7 +46,11 @@ actual = post("2日前は何をした？")
 synonym = post("一昨日何をした？")
 srv.memory_state = None
 after_evict = post("おとといは何をした？")
-unknown = post("3日前何をした？")
+os.environ["MEMORY_TODAY"] = "2026-12-07"
+srv.memory_state = None
+next_day = post("3日前は何をした？")
+yesterday = post("昨日何をした？")
+unknown = post("4日前何をした？")
 server.shutdown()
 server.server_close()
 result = {
@@ -54,8 +59,12 @@ result = {
     "exact": actual == expected,
     "synonym_exact": synonym == expected,
     "after_evict_exact": after_evict == expected,
-    "unknown_ok": unknown == "3日前の経験はまだ覚えていません。",
+    "next_day": next_day,
+    "next_day_exact": next_day == "3日前映画を見ました\n本を読んだ。",
+    "yesterday_ok": yesterday == "昨日の経験はまだ覚えていません。",
+    "unknown_ok": unknown == "4日前の経験はまだ覚えていません。",
     "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ"],
+    "dates_ok": srv.experience_index.get("__dates__", {}).get("2日前映画を見ました") == ["2026-12-04"] and srv.experience_index.get("__dates__", {}).get("2日前本を読んだ") == ["2026-12-04"],
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

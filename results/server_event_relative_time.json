@@ -4,6 +4,10 @@
   "exact": true,
   "synonym_exact": true,
   "after_evict_exact": true,
+  "next_day": "3日前映画を見ました\n本を読んだ。",
+  "next_day_exact": true,
+  "yesterday_ok": true,
   "unknown_ok": true,
-  "index_ok": true
+  "index_ok": true,
+  "dates_ok": true
 }

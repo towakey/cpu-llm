@@ -3,6 +3,7 @@ import os
 import re
 import time
 import uuid
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -391,6 +392,30 @@ def canonical_time_word(time_word):
     return time_word
 
 
+def day_offset(time_word):
+    time_word = canonical_time_word(time_word)
+    if time_word in ("今日", "今朝", "さっき"):
+        return 0
+    if time_word == "昨日":
+        return 1
+    relative_day = re.fullmatch(r"([0-9]+)日前", time_word)
+    if relative_day:
+        return int(relative_day.group(1))
+    return None
+
+
+def current_date():
+    override = os.environ.get("MEMORY_TODAY")
+    return date.fromisoformat(override) if override else date.today()
+
+
+def event_write_date(event):
+    offset = day_offset(event_time_prefix(event))
+    if offset is None:
+        return None
+    return (current_date() - timedelta(days=offset)).isoformat()
+
+
 def event_time_prefix(event):
     match = re.match(EVENT_TIME_PATTERN, event)
     return match.group(0) if match else ""
@@ -533,6 +558,7 @@ def delete_experience_event(topic, event):
     if not events:
         experience_index.pop(topic, None)
     experience_index.get(EVENT_COUNT_KEY, {}).pop(event, None)
+    experience_index.get(EVENT_DATE_KEY, {}).pop(event, None)
     order = experience_index.get(EVENT_ORDER_KEY, [])
     if event in order:
         order.remove(event)
@@ -545,6 +571,7 @@ def delete_experience_event(topic, event):
 MAX_EVENTS_PER_RESPONSE = 5
 EVENT_ORDER_KEY = "__order__"
 EVENT_COUNT_KEY = "__counts__"
+EVENT_DATE_KEY = "__dates__"
 DISCOURSE_LAST_EVENT = None
 
 
@@ -613,16 +640,43 @@ def write_experience_event(topic, event):
             order.append(event)
     else:
         counts[event] = counts.get(event, 1) + 1
+    write_date = event_write_date(event)
+    if write_date:
+        dates = experience_index.setdefault(EVENT_DATE_KEY, {}).setdefault(event, [])
+        if write_date not in dates:
+            dates.append(write_date)
     save_experience_index(experience_index)
 
 
 def events_for_time(time_word):
-    events = [event for event in experience_order() if event.startswith(time_word)]
+    canonical_time = canonical_time_word(time_word)
+    offset = day_offset(canonical_time)
+    if offset is None:
+        events = [event for event in experience_order() if event.startswith(time_word)]
+        return events[-MAX_EVENTS_PER_RESPONSE:]
+    target_date = (current_date() - timedelta(days=offset)).isoformat()
+    dates = experience_index.get(EVENT_DATE_KEY, {})
+    events = []
+    for event in experience_order():
+        event_dates = dates.get(event)
+        if event_dates:
+            if target_date in event_dates:
+                events.append(event)
+        elif event.startswith(canonical_time):
+            events.append(event)
     return events[-MAX_EVENTS_PER_RESPONSE:]
 
 
+def retimed_event_text(event, time_word):
+    text = counted_event_text(event)
+    prefix = event_time_prefix(text)
+    if prefix and day_offset(prefix) is not None:
+        return time_word + text[len(prefix):]
+    return text
+
+
 def canonical_time_event_text(time_word, events):
-    counted = [counted_event_text(event) for event in events]
+    counted = [retimed_event_text(event, time_word) for event in events]
     compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)

@@ -320,12 +320,19 @@ PREFIX_TURNS = [
 ]
 
 
+ECHO_RATIO = float(os.environ.get("ECHO_RATIO", "0"))
+
+
 def sample_prefix_turn():
-    if random.random() < 0.5:
-        return random.choice(PREFIX_TURNS)
     chars = "あいうえおかきくけこさしすせそたちつてとなにぬねのまみむめも"
     kind = "".join(random.choice(chars) for _ in range(3))
     value = "".join(random.choice(chars) for _ in range(3))
+    # answered-QA echo turns: a past query+answer pair in context drags retrieval onto the wrong
+    # episode at inference (research-log #94); training with echo prefixes should teach the model to ignore them
+    if random.random() < ECHO_RATIO:
+        return f"ユーザー: 好きな{kind}は？\n応答: {value}です。\n"
+    if random.random() < 0.5:
+        return random.choice(PREFIX_TURNS)
     return f"ユーザー: 好きな{kind}は{value}です。\n応答: はい。\n"
 
 

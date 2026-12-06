@@ -1777,3 +1777,23 @@ GPUはbatch4倍で時間1.33倍のみ(launch-boundのためほぼタダ)でthrou
 ### 残課題(正直な注記)
 
 これはserver側の回避であって、**モデル自体はcontext echoに脆弱なまま**。exact-match gate(COPY_REQUIRE_EPISODE_MATCH)はexact episodeが存在する場合は通過するだけで、他episodeへのdriftを防がないことが分かった。chain trainingでecho頑健性を獲得できるかは別途検証価値がある。harness直叩きやマルチターン前提のクライアントでは依然として発生しうる。
+
+## 96. echo-resistance chain training実験(進行中)(2026-12-06)
+
+#95のserver側回避はユーザー体験を直したが、モデル本体はcontext echoに脆弱なまま。#94のbisectで「学習データにanswered-QA echoが一度も出てこない」ことが構造的原因と判明(sample_prefix_turnはfact-write noiseと定型noiseのみ、query+answer pairは無し)。
+
+### 仮説
+
+chain trainingのprefixにanswered-QA echo turn(`ユーザー: 好きなXは？\n応答: Yです。`)を混ぜれば、loss signal(最終responseの正解はmemory由来)がecho無視を学習させ、モデルレベルの頑健性が得られる。
+
+### 実験設計
+
+- `sample_prefix_turn`にECHO_RATIO env追加(default 0=非変)。echo turnはrandom 3文字kana kind/valueのcanonical応答形式
+- v7_seed1337からchain(TRAIN_DEVICE=cuda、batch8、MAX_ITERS=1000、EPISODIC 0.6/NEGATIVE 0.2/VARIETY 0.5/PREFIX 0.5/KANJI 0.3/REALWORD 0.2/NOVEL_KIND 0.3)で対照ECHO=0と実験ECHO=0.4の2本。差分はECHOのみ
+- 評価: `eval_echo_modellevel.py`(新規)——server filterを介さずharness直接プロンプトでecho contextを注入し、base/echo_qa/echo_query_only/echo_same/noiseの5条件×11ケースのexact率を測定。漢字ペア(猫/犬)1件+random kana 10件
+- 採用条件: echo条件でexact率が上がり、かつ全benchmark無退行
+
+### 検証すべきリスク
+
+- echo学習がcopy機構に「context内の応答テキストを正解候補として使う」逆方向のshortcutを教えてしまわないか(echoの答えをcopyするとlossが下がるケースは構造上存在しないはずだが、_same-topic echoで助長される可能性_)
+- noise robustness(multiturn bench)との相互作用

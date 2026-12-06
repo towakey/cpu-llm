@@ -1076,7 +1076,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             self.copy_access_active_episode = None
         return keys, values, valid, cache_token_ids, access
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False):
         residual = x
         z = self.ln(x)
         sq = F.normalize(self.sq_proj(z), dim=-1)
@@ -1350,8 +1350,9 @@ class DualNextTokenMemoryBlock(nn.Module):
                     alpha_s = torch.clamp(alpha_s * (1.0 + F.softplus(self.alpha_surprise) * strength_s * surprise_s), max=0.2)
                     theta_c = torch.clamp(theta_c * (1.0 + F.softplus(self.theta_surprise) * surprise_c), max=0.5)
                     alpha_c = torch.clamp(alpha_c * (1.0 + F.softplus(self.alpha_surprise) * strength_c * surprise_c), max=0.2)
-                mom_s = eta_s * mom_s - theta_s * grad_s
-                mem_s = (1.0 - alpha_s) * mem_s + mom_s
+                if semantic_update:
+                    mom_s = eta_s * mom_s - theta_s * grad_s
+                    mem_s = (1.0 - alpha_s) * mem_s + mom_s
                 if self.copy_cache:
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
                     new_key = ck[:, t - 1]
@@ -1359,6 +1360,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                     write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
                     if update_mask is not None:
                         write_gate = write_gate * active.view(batch).to(z.dtype)
+                    if copy_write_force:
+                        write_gate = torch.ones_like(write_gate)
                     if keys.size(1):
                         similarity = torch.bmm(keys, new_key.unsqueeze(-1)).squeeze(-1).clamp(min=0.0, max=1.0)
                         replacement = similarity.pow(8) * valid.to(z.dtype)
@@ -1421,7 +1424,7 @@ class TinyConvGqaNextMemory(nn.Module):
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 
-    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None):
+    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False):
         token_input = self.tok_emb(idx)
         x = token_input
         memory = momentum = None
@@ -1432,6 +1435,9 @@ class TinyConvGqaNextMemory(nn.Module):
         for block in self.blocks:
             if isinstance(block, (TitansNextTokenMemoryBlock, EpisodicCacheMemoryBlock, DualNextTokenMemoryBlock)):
                 direct_source = block if isinstance(block, DualNextTokenMemoryBlock) else direct_source
+                kwargs = {}
+                if isinstance(block, DualNextTokenMemoryBlock):
+                    kwargs = {"semantic_update": semantic_update, "copy_write_force": copy_write_force}
                 x, memory, momentum = block(
                     x,
                     memory=memory,
@@ -1441,6 +1447,7 @@ class TinyConvGqaNextMemory(nn.Module):
                     update_mask=update_mask,
                     token_input=token_input,
                     token_ids=idx,
+                    **kwargs,
                 )
                 new_state = (memory, momentum)
             else:

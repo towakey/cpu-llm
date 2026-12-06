@@ -131,10 +131,10 @@ def chunks(values, size):
 
 
 @torch.no_grad()
-def update_memory(ids, state):
+def update_memory(ids, state, semantic_update=True, copy_write_force=False):
     for chunk in chunks(ids, BLOCK_SIZE):
         x = torch.tensor([chunk], dtype=torch.long)
-        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, semantic_update=semantic_update, copy_write_force=copy_write_force)
     return state
 
 
@@ -170,7 +170,7 @@ def reconsolidate_text(text):
     with memory_lock:
         if cache_has_tokens(memory_state, ids):
             return False
-        state = update_memory(ids, memory_state)
+        state = update_memory(ids, memory_state, semantic_update=False, copy_write_force=True)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return True

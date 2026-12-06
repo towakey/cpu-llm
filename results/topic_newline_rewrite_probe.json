@@ -5,10 +5,30 @@
     "exact": true,
     "completion_tokens": 47
   },
+  "copy_only_final": {
+    "actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+    "exact": true,
+    "completion_tokens": 47
+  },
   "rewritten": {
     "actual": "昨日音楽を聞きました\n今日本どカレーが好きです。",
     "exact": false,
     "completion_tokens": 23
+  },
+  "copy_only_rewritten": {
+    "actual": "昨日音楽を聞きました\n今日本語で答えます。",
+    "exact": false,
+    "completion_tokens": 24
+  },
+  "first_semantic_rewritten": {
+    "actual": "昨日音楽を聞きました\n今日本語で答えます。",
+    "exact": false,
+    "completion_tokens": 24
+  },
+  "latest_semantic_rewritten": {
+    "actual": "昨日音楽を聞きました\n今日本語で答えます。",
+    "exact": false,
+    "completion_tokens": 24
   },
   "after_other_episode": {
     "actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",

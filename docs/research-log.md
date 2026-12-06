@@ -1474,3 +1474,13 @@ boundary ablationでは、comma連結はrepeat、periodだけでは早期終端�
 ただしtopic queryで深刻なrewrite干渉を再現した。最終3件episodeだけを書くとexact、無関係episodeの後に書いてもexact、しかし1件版→2件版→3件版とincremental rewriteすると `今日本どカレーが好きです。` へ壊れた(`probe_topic_newline_rewrite.py`)。調査で、EOS後newlineが次episode先頭へ混入し、compactionが同一logical promptを別promptと見なすbugを発見。prompt開始/separatorをnormalizeするよう compactionを修正するとcache上は最終episodeだけになる。それでも壊れたままで、momentumを0にしても変わらず、fast memoryを0にすると別のgeneric wrong outputになった。つまりcopy cache compactionだけでは過去rewriteのfast-memory痕跡を消せず、かつcopy再生自体もfast-memory形成に依存している可能性が高い。
 
 この切り分けを受けて、reconsolidation有効時はevent write時にcanonical episodeをcopy cacheへ書かず、persistent indexだけを更新するようにした。canonical episodeはquery時にindexから最新状態で作る。これで映画time圧縮・時間横断・複数action topic queryの実HTTP regressionは全てexactになった。ただしquery→追加write→再queryのinterleave運用ではcanonical aggregateのrewriteが再び発生するため、根本解決ではない。次の核心課題はcopy-cache-only write、fast-memory forgetting、またはrewriteを新episode追加で済ませるmemory設計。
+
+## 65. rewrite干渉の主因はcopy write gateによる途中entry invalid化(2026-12-06)
+
+`semantic_update` を分離してrewrite条件を比較した。copy-cache-onlyでも最終episodeを一度だけ書けばexact、しかし1件版→2件版→3件版のincremental rewriteでは壊れる。semantic updateを最初だけ・最後だけ有効にしても壊れたため、#64で仮説化したfast-memory痕跡は主因ではなかった。
+
+`probe_rewrite_cache_surgery.py` でcacheを直接調べると、rewrite後cacheの表面token列は最終canonical episodeだけなのに、2件目先頭 `今日` の後の `音` だけ `valid=False` になっていた。生成は `昨日音楽を聞きました\n今日` まで進み、その `音` でchainが切れて `今日本語で答えます。` へ落ちる。原因はadaptive write gateである。rewrite対象は既知内容なのでsurpriseが低く、`write_gate` がthresholdを下回り、同じtoken列を再書き込みした時に途中entryがinvalidになる。つまり「canonical viewの再構成」を「新規経験の学習」と同じnovelty-gated writeで扱っていたことが干渉の正体だった。
+
+そこでreconsolidation専用に `semantic_update=False` と `copy_write_force=True` を追加した。semantic memoryは更新せず、copy cacheには全entryを強制的に有効なworking-memory entryとして書く。forced copy-only rewriteでは `音` もvalidになり、3件newline aggregateをexact再生できた。`probe_interleaved_event_rewrite.py` ではquery→追加event rewrite→再queryを1/2/3件で逐語確認し、全てexactだった。実HTTP regressionでもevent memoryのtime圧縮・時間横断・複数action recall、fact reconsolidation、訂正、矛盾処理は全てexactを維持した。controlled benchmarkもscaling 49/49、canonical manyfacts 76/76で退行なし。
+
+判断: persistent indexから再構成されるcanonical episodeは派生viewなので、semantic/fast memoryを再度学習させる対象ではない。一方copy cacheへ書くなら、noveltyに応じて途中を抜いてはいけず、episode全体をcompleteに書く必要がある。残リスクはforced writeがcopy valueのscaleを通常writeより大きくすること、およびforceを使いすぎるとnoiseも完全にworking memoryへ入ること。現状ではreconsolidation経路だけに限定する。

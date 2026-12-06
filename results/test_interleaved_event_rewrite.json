@@ -1,0 +1,26 @@
+{
+  "exact": true,
+  "rows": [
+    {
+      "count": 1,
+      "expected": "昨日音楽を聞きました。",
+      "actual": "昨日音楽を聞きました。",
+      "exact": true,
+      "completion_tokens": 15
+    },
+    {
+      "count": 2,
+      "expected": "昨日音楽を聞きました\n今日音楽を録音しました。",
+      "actual": "昨日音楽を聞きました\n今日音楽を録音しました。",
+      "exact": true,
+      "completion_tokens": 29
+    },
+    {
+      "count": 3,
+      "expected": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+      "actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+      "exact": true,
+      "completion_tokens": 47
+    }
+  ]
+}

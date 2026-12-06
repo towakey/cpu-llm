@@ -271,9 +271,12 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近")
+
+
 # shortcut: polite past-tense "XをYました/した" events only; broaden parser after usage data.
 EVENT_WRITE_RE = re.compile(
-    r"^(?:(?P<time>昨日|今日|今朝|さっき|先週|先月|去年|最近)[、]?)?"
+    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した))。?$"
 )
 
@@ -287,8 +290,29 @@ def parse_event_write(content):
     return topic, event
 
 
+MAX_EVENTS_PER_RESPONSE = 5
+
+
+def compressed_event_phrases(topic, events):
+    groups = {}
+    for event in events:
+        time_word = next((word for word in EVENT_TIME_WORDS if event.startswith(word)), "")
+        rest = event[len(time_word):]
+        prefix = topic + "を"
+        action = rest[len(prefix):] if rest.startswith(prefix) else event
+        groups.setdefault(action, []).append((time_word, event))
+    phrases = []
+    for action, items in groups.items():
+        if len(items) > 1 and all(time_word for time_word, _ in items):
+            phrases.append("・".join(time_word for time_word, _ in items) + "に" + topic + "を" + action)
+        else:
+            phrases.extend(event for _, event in items)
+    return phrases
+
+
 def canonical_event_text(topic, events):
-    answer = "、".join(event.rstrip("。") for event in events) + "。"
+    shown_events = events[-MAX_EVENTS_PER_RESPONSE:]
+    answer = "、".join(compressed_event_phrases(topic, shown_events)) + "。"
     return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 

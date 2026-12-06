@@ -1434,3 +1434,17 @@ fact以外の「経験」を覚える方向を検証する前に、copy cacheが
 - indexは2イベントを保持
 
 判断: これは「動作させるたびに経験を学習する」仕組みの初めてのend-to-end版。fact memoryと同じ階層memory構造(persistent JSON正本+copy cache working memory)をeventへ拡張できた。ただしparse対象は助詞 `を` を持つ単純な過去文だけ。`私は`/`が`/`に`、場所、否定、未来予定、複文は未対応。複数eventの無制限連結、時系列ordering、event訂正/削除、意味検索は今後の課題。
+
+## 59. cumulative event回答は20件までexactだが40件以上で劣化(2026-12-06)
+
+`test_event_scaling.py` で、1つのtopicに連結したevent数を増やしたcanonical episodeを単独でcopy cacheへ書いて再生した。HTTPやnoiseの影響を除くdiagnostic。1/2/3/5/10/20件は全てexact。ただしlatencyは20件で約1.43s。40件では正しい列をなぞった後に終端せずevent列をrepeatし、80件でもrepeatが増幅、160件では10件程度で早期終端した。
+
+解釈: 長い単一episodeのchain direct再生には長さ上限があり、少なくとも現行では termination/repetitionが先に破綻する。copy cacheが正確でも、全経験を1つの巨大なcanonical answerへ連結する設計はCPU実用latencyの点でも不適切。persistent indexに全eventを残しつつ、回答時に選択する必要がある。
+
+## 60. event回答は最新5件へ制限(2026-12-06)
+
+#59を受けて、persistent `experience_index` は全eventを保持するが、canonical experience episodeへは最新5件だけを載せるようにした。ただし同じactionの時刻だけが違う5件を単純連結すると、`今日映画を見ました、今朝映画を見ました、...` が2件目以降にrepeatする失敗を確認した。長さだけでなく高重複suffixもchain directの弱点である。
+
+そこでanswer生成時に同じactionを時間まとめへ圧縮する deterministic templateを追加した。6件write後の最新5件は `今日・今朝・さっき・先週・先月に映画を見ました。` となり、実HTTPで `映画の経験は？` / cache clear後reconsolidate / `経験を教えて` が全てexact、indexは元の6件を保持した。
+
+判断: これは忘却ではなく階層memoryの役割分担。長期記憶(index)は完全な経験log、working memory(copy cache)はqueryに必要な近傍だけを圧縮して保持する。今後は時間横断queryや意味検索で最新5件以外を選択する必要がある。5件という値は1-5件exactかつ約0.3s以内という測定に基づく実用上限で、根本的な最適値ではない。

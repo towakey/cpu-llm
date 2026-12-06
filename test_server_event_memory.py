@@ -36,9 +36,10 @@ def post(content):
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
-post("昨日映画を見ました")
-post("今日映画を見ました")
-expected = "昨日映画を見ました、今日映画を見ました。"
+events = [prefix + "映画を見ました" for prefix in ("昨日", "今日", "今朝", "さっき", "先週", "先月")]
+for event in events:
+    post(event)
+expected = "今日・今朝・さっき・先週・先月に映画を見ました。"
 actual = post("映画の経験は？")
 srv.memory_state = None
 after_evict = post("映画の経験は？")
@@ -56,7 +57,7 @@ result = {
     "teach_form_exact": teach_form == expected,
     "unknown": unknown,
     "unknown_ok": unknown == "音楽の経験はまだ覚えていません。",
-    "index_ok": srv.experience_index.get("映画") == ["昨日映画を見ました", "今日映画を見ました"],
+    "index_ok": srv.experience_index.get("映画") == events,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

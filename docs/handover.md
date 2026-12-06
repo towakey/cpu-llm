@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#58)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#60)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -24,7 +24,7 @@
 - **採用checkpoint: `checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`**(vocab640, N_EMBD=96, 573k params)
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
 - knowledge_index: hermes_knowledge.json(topic→aspects)
-- experience_index: hermes_experience_index.json(topic→events)。`XをYました/した` の単純な過去文だけparseし、`Xの経験は？` canonical episodeへ変換(research-log #58)
+- experience_index: hermes_experience_index.json(topic→events)。`XをYました/した` の単純な過去文だけparseし、`Xの経験は？` canonical episodeへ変換。indexは全件保持、回答episodeは最新5件+同action時間まとめ圧縮(research-log #58/#60)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
 - **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 + byte tokenのみ2倍がserver既定で有効**(長byte decode対策、research-log #37/#40)
 - **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)

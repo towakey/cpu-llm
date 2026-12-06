@@ -43,10 +43,33 @@ def save_experience_index(index):
 # instead of overwriting each other (topic -> list of aspects)
 knowledge_index = load_knowledge()
 experience_index = load_experience_index()
+# shortcut: importance lives in the knowledge file for test isolation; move it to a dedicated store if the schema grows.
+IMPORTANCE_KEY = "__importance__"
+
+
+def importance_scores():
+    scores = knowledge_index.setdefault(IMPORTANCE_KEY, {})
+    if not isinstance(scores, dict):
+        scores = {}
+        knowledge_index[IMPORTANCE_KEY] = scores
+    return scores
+
+
+def bump_importance(key, amount=1.0):
+    scores = importance_scores()
+    scores[key] = float(scores.get(key, 0.0)) + amount
+    save_knowledge(knowledge_index)
+
+
+def importance_value(key):
+    return float(importance_scores().get(key, 0.0))
+
+
 EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))
 PORT = 8000
 BLOCK_SIZE = ac.BLOCK_SIZE
 RECONSOLIDATION_ENABLED = os.environ.get("RECONSOLIDATION", "1") != "0"
+IMPORTANCE_SEEDING = os.environ.get("IMPORTANCE_SEEDING", "1") != "0"
 
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
 meta = checkpoint["meta"]
@@ -164,14 +187,40 @@ def canonical_fact_text(topic, aspects):
     return f"ユーザー: 好きな{topic}は？" + chr(10) + f"応答: {'と'.join(aspects)}です。◆" + chr(10)
 
 
+def seed_copy_episode_access(state, token_ids, score):
+    if state is None or score <= 0:
+        return
+    mem_c = state[0][1]
+    if len(mem_c) < 5:
+        return
+    block = next((block for block in model.blocks if hasattr(block, "copy_episode_segments")), None)
+    if block is None:
+        return
+    cache_ids = mem_c[3][0].tolist()
+    access = mem_c[4][0]
+    for needle in (token_ids, token_ids[1:]):
+        size = len(needle)
+        positions = [index for index in range(len(cache_ids) - size + 1) if cache_ids[index:index + size] == needle]
+        if not positions:
+            continue
+        position = positions[-1]
+        for start, end in block.copy_episode_segments(mem_c[3]):
+            if start <= position < end:
+                access[start:end] = torch.maximum(access[start:end], torch.tensor(float(score), dtype=access.dtype))
+                return
+        return
+
+
 @torch.no_grad()
-def reconsolidate_text(text):
+def reconsolidate_text(text, importance=0.0):
     global memory_state
     ids = encode(text)
     with memory_lock:
         if cache_has_tokens(memory_state, ids):
             return False
         state = update_memory(ids, memory_state, semantic_update=False, copy_write_force=True)
+        if IMPORTANCE_SEEDING:
+            seed_copy_episode_access(state, ids, importance)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return True
@@ -181,21 +230,21 @@ def reconsolidate_topic(topic):
     aspects = knowledge_index.get(topic)
     if not aspects:
         return False
-    return reconsolidate_text(canonical_fact_text(topic, aspects))
+    return reconsolidate_text(canonical_fact_text(topic, aspects), importance_value("fact:" + topic))
 
 
 def reconsolidate_experience(topic):
     events = experience_index.get(topic)
     if not events:
         return False
-    return reconsolidate_text(canonical_event_text(topic, events))
+    return reconsolidate_text(canonical_event_text(topic, events), importance_value("event:" + topic))
 
 
 def reconsolidate_time_events(time_word):
     events = events_for_time(time_word)
     if not events:
         return False
-    return reconsolidate_text(canonical_time_event_text(time_word, events))
+    return reconsolidate_text(canonical_time_event_text(time_word, events), importance_value("time:" + time_word))
 
 
 @torch.no_grad()
@@ -717,6 +766,7 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = time_word + "の経験はまだ覚えていません。"
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
+                            bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word)
                     elif eq:
@@ -727,11 +777,13 @@ class Handler(BaseHTTPRequestHandler):
                             topic_events = experience_index.get(event_topic, [])
                             if topic_events:
                                 DISCOURSE_LAST_EVENT = topic_events[-1]
+                            bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic)
                     elif query_topic and query_topic not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_topic:
+                        bump_importance("fact:" + query_topic)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_topic)
                     elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):

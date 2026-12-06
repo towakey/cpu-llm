@@ -1,0 +1,25 @@
+{
+  "cap": 90,
+  "results": [
+    {
+      "seeding": false,
+      "first_present": false,
+      "first_access": 0.0,
+      "present_after_second_wave": false,
+      "access_after_second_wave": 0.0,
+      "importance": 3.0,
+      "actual": "かつての日本領だった国です。",
+      "exact": true
+    },
+    {
+      "seeding": true,
+      "first_present": false,
+      "first_access": 0.0,
+      "present_after_second_wave": true,
+      "access_after_second_wave": 3.0,
+      "importance": 3.0,
+      "actual": "かつての日本領だった国です。",
+      "exact": true
+    }
+  ]
+}

@@ -1600,3 +1600,11 @@ wrong lock-in対策のexact-match gateが効くquery形を増やし、`Xって�
 実HTTP regressionでは `映画は家族で見るものです` に対し、`映画って何？` `映画はどんなもの？` `映画を知ってる？` がすべてexact、未知語の `未知語って何？` がunknown応答になることを確認した。既存のreconsolidation/correction/conflict regressionも無退行。
 
 残る限界は、これも表面形の列挙であり、`Xってどういう意味？` `Xのこと教えて` など未登録の言い換えは残る。個別regexを増やし続ける境界と、intent分類へ移る境界は未決定。
+
+## 82. long-term importance metadataのre-seed(2026-12-06)
+
+ai-chat id7の提案に沿い、access/importanceをcopy cache entryだけに依存させない第一実験を入れた。fact/event/time queryで `knowledge_index.__importance__` にprompt種別key単位の回数を記録し、cache miss後のreconsolidation時に、その値を新しく書いたcanonical episodeのaccessへseedする。copy cache内のaccessは従来どおり揮発するが、長期頻度はpersistent index側に残る。
+
+実HTTP cap90 testでは、important factを1回query後にaccess1のfiller群で一度evictし、再queryでreconsolidateしてから別のaccess1 filler群を書いた。seedなしではimportant episodeはsecond wave後にcacheへ残らず(access0)、seedありではaccess3で残存した。最終回答は両条件でexactだが、これはpersistent indexが救っているためで、working memory残存率はseedありだけ改善した。reconsolidation/event memory regressionは無退行。
+
+残る限界は大きい。importanceは無限増加し、recency decayや上限がない。queryごとにknowledge JSONを保存するためI/Oが増える。seedはreconsolidation時だけで、初回writeやrewrite writeには適用していない。またmetadataを `knowledge_index` 内の内部keyへ置いたのは実験shortcutで、将来的には独立schemaか専用storeに分けるべき。

@@ -466,6 +466,11 @@ def canonical_time_event_text(time_word, events):
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
+FACT_QUERY_RE = re.compile(
+    r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて|について知りたい|を知りたい|について説明して|を説明して|が気になる)"
+)
+
+
 def messages_to_prompt(messages):
     # full conversation history; prefix training made the model robust to multi-turn context.
     # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
@@ -492,7 +497,7 @@ def messages_to_prompt(messages):
                 content = match.group(1) + "。"
             else:
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて|について知りたい|を知りたい)", content)
+                qm = FACT_QUERY_RE.fullmatch(content)
                 eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
                 tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は何をした？", content)
                 if eq:
@@ -596,7 +601,7 @@ class Handler(BaseHTTPRequestHandler):
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
-                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて|について知りたい|を知りたい)", c)
+                    qm = FACT_QUERY_RE.fullmatch(c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は?何をした？", c)

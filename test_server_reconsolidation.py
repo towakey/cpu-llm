@@ -59,6 +59,8 @@ srv.memory_state = None
 http_actual = post(f"{http_topic}とは？")
 http_alt_actual = post(f"{http_topic}は何？")
 http_want_actual = post(f"{http_topic}について知りたい")
+http_explain_actual = post(f"{http_topic}を説明して")
+http_curious_unknown = post("未知語が気になる")
 http_unknown = post("未知語とは？")
 http_alt_unknown = post("未知語は何？")
 http_want_unknown = post("未知語を知りたい")
@@ -92,6 +94,9 @@ result = {
     "http_alt_exact": http_alt_actual == "家族で見るものです。",
     "http_want_actual": http_want_actual,
     "http_want_exact": http_want_actual == "家族で見るものです。",
+    "http_explain_actual": http_explain_actual,
+    "http_explain_exact": http_explain_actual == "家族で見るものです。",
+    "http_curious_unknown_ok": http_curious_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "http_unknown": http_unknown,
     "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "http_alt_unknown": http_alt_unknown,

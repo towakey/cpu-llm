@@ -1525,4 +1525,4 @@ partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy 
 
 ## 72. `知りたい` 形式をfact queryへcanonicalize(2026-12-06)
 
-wrong lock-in対策で残っていた非question形式の一部として、`Xについて知りたい` / `Xを知りたい` をfact queryとして `好きなXは？` へcanonicalizeした。canonical後はquestion-shaped promptなのでexact-match copy gateも効く。server regressionでは `映画について知りたい` がcache clear後に `家族で見るものです。`、`未知語を知りたい` がunknown fallbackになり、既存の `とは/は何` query、fact correction/conflict処理も全てexactを維持した。`Xが気になる` `Xを説明して` など他の非question形式は未対応。
+wrong lock-in対策で残っていた非question形式の一部として、`Xについて知りたい` / `Xを知りたい` / `Xを説明して` / `Xについて説明して` / `Xが気になる` をfact queryとして `好きなXは？` へcanonicalizeした。canonical後はquestion-shaped promptなのでexact-match copy gateも効く。query形は2箇所に重複していたため `FACT_QUERY_RE` へ集約した。server regressionでは `映画について知りたい` と `映画を説明して` がcache clear後に `家族で見るものです。`、`未知語を知りたい` と `未知語が気になる` がunknown fallbackになり、既存の `とは/は何` query、fact correction/conflict処理も全てexactを維持した。残る非question形式はusageを見て追加する。

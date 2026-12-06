@@ -1406,3 +1406,9 @@ frequency evictionの懸念として「wrong episodeを再生するとaccess cou
 結論は二つに分かれる。frequency eviction側の自己強化リスクは想定より小さく、少なくともpartial topic wrong lock-inではaccessは増えない。一方でwrong replay自体は依然発生するため、回答正しさの問題は解けていない。serverではunknown fallback/reconsolidationが防ぐが、copy cache単体の検出/解除は残る。
 
 追加で `COPY_REQUIRE_EPISODE_MATCH=1` の実験機構を入れた。exact/spanのboundary-valid matchが無いqueryではcopy entriesをmaskし、parametric/null側へ落とす。同じpartial topic probeではwrong exact replay `かつての日本領だった国です。` が消え、代わりに `つ��ばてずずずむです。` のような非正解出力になった。正しいcanonical queryはexactを維持し、access countも1へ増えた。つまり「嘘のfactを自信ありげに再生する」ことは防げるが、未知時の出力品質は悪い。serverでは未知topicを生成前にunknown fallbackへ返すため、このgateはserver既定ではなくcopy cache単体研究向けの安全弁としてdefault offで残す。
+
+## 56. tracked knowledge_indexのparser artifactをmigrationで清理(2026-12-06)
+
+wiki ingestion時代の異常topicがtracked `hermes_knowledge.json` に残っていた。`また` は生物学fragmentを持つ意味不明topic、`プラモデルと` / `ラマダーンまた` は分割artifact、作品名は `「」` / `『』` 付きでquery用keyとずれていた。persistent indexが正本になった以上、この汚染はunknown fallbackとreconsolidationへ直接効く。
+
+`migrate_knowledge_index.py` を追加し、意味不明な `また` だけ削除、作品名の外側quoteを除去、artifact2件を `プラモデル` / `ラマダーン` 正規化した。80件中10箇所を修正し79件になった。factそのものは残し、keyだけ正規化している。copy cache内の古いmalformed episodeまでは消えないが、normalized queryではindexから正しいcanonical episodeを再構成できる。cache内artifactはevictionで自然淘汰する前提。

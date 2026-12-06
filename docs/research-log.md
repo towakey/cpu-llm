@@ -1674,3 +1674,11 @@ discourse stateをeventだけでなくoccurrence dateも持つようにした。
 固定日付testでは、`{2026-12-07:1, 2026-12-08:1}` のmusic eventがある状態で `2日前何をした？` に一度答えてから `いや、最後のは嘘` とすると、最新の12-08ではなく参照していた12-07だけが消えることを確認した。12-08のmusicは `昨日` queryで残り、`2日前` はunknownになった。単一日付のbare count/delete regressionは無退行。
 
 shortcut: 参照は発話単位履歴ではなく直近1件だけ。time queryが複数eventを返した場合は末尾eventだけを参照対象にする。`2日前の方を消して` のような明示occurrence参照は未対応。
+
+## 91. fact query形の追加canonical化(2026-12-06)
+
+wrong lock-in対策のexact-match gateが効くfact query形を追加した。`Xとは何？` / `Xは何なの？` / `Xって何なの？` / `Xってどういう意味？` / `Xはどういう意味？` / `Xってどういうこと？` / `Xはどういうこと？` / `Xのこと(を)教えて` / `Xについて教えてほしい` / `Xを教えてほしい` / `Xのこと(を)知ってる？` をcanonical fact queryへ寄せる。
+
+実HTTP regressionでは `映画ってどういう意味？` と `映画のこと教えて` がcache clear済みfactをexact再生し、未知語の `未知語ってどういう意味？` がunknown fallbackになった。追加した11形式のregex適合と既存reconsolidation/correction/conflict regressionは無退行。
+
+残る限界は変わらず表面形列挙であること。ただし現状は「意味を推論するintent分類」ではなく、明示的な質問suffixをcanonical schemaへ写しているだけなので、しばらくは列挙でよい。汎化が必要になるのは、助詞省略・音声ゆれ・複合語分解を扱い始めた時と考える。

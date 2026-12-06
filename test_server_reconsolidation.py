@@ -65,7 +65,10 @@ http_explain_actual = post(f"{http_topic}を説明して")
 http_casual_actual = post(f"{http_topic}って何？")
 http_kind_actual = post(f"{http_topic}はどんなもの？")
 http_know_actual = post(f"{http_topic}を知ってる？")
+http_meaning_actual = post(f"{http_topic}ってどういう意味？")
+http_no_koto_actual = post(f"{http_topic}のこと教えて")
 http_curious_unknown = post("未知語が気になる")
+http_meaning_unknown = post("未知語ってどういう意味？")
 http_unknown = post("未知語とは？")
 http_alt_unknown = post("未知語は何？")
 http_want_unknown = post("未知語を知りたい")
@@ -105,7 +108,26 @@ result = {
     "http_casual_exact": http_casual_actual == "家族で見るものです。",
     "http_kind_exact": http_kind_actual == "家族で見るものです。",
     "http_know_exact": http_know_actual == "家族で見るものです。",
+    "http_meaning_exact": http_meaning_actual == "家族で見るものです。",
+    "http_no_koto_exact": http_no_koto_actual == "家族で見るものです。",
     "http_curious_unknown_ok": http_curious_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+    "http_meaning_unknown_ok": http_meaning_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+    "extra_query_forms_ok": all(
+        srv.FACT_QUERY_RE.fullmatch(form.format(topic=http_topic))
+        for form in (
+            "{topic}とは何？",
+            "{topic}は何なの？",
+            "{topic}って何なの？",
+            "{topic}はどういう意味？",
+            "{topic}ってどういうこと？",
+            "{topic}はどういうこと？",
+            "{topic}のことを教えて",
+            "{topic}について教えてほしい",
+            "{topic}を教えてほしい",
+            "{topic}のこと知ってる？",
+            "{topic}のことを知ってる？",
+        )
+    ),
     "http_unknown": http_unknown,
     "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "http_alt_unknown": http_alt_unknown,

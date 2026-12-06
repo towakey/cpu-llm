@@ -6,12 +6,13 @@
   "after_evict_exact": true,
   "teach_form": "今日・今朝・さっき・先週・先月に映画を見ました。",
   "teach_form_exact": true,
-  "time_expected": "昨日映画を見ました、昨日寿司を食べました。",
-  "time_actual": "昨日映画を見ました、昨日寿司を食べました。",
+  "time_expected": "昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。",
+  "time_actual": "昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。",
   "time_exact": true,
   "time_after_evict_exact": true,
   "time_unknown_ok": true,
   "unknown": "音楽の経験はまだ覚えていません。",
   "unknown_ok": true,
-  "index_ok": true
+  "index_ok": true,
+  "order_ok": true
 }

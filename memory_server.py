@@ -323,15 +323,30 @@ def canonical_event_text(topic, events):
     return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
+EVENT_ORDER_KEY = "__order__"
+
+
+def experience_order():
+    order = experience_index.setdefault(EVENT_ORDER_KEY, [])
+    known = set(order)
+    for topic, topic_events in experience_index.items():
+        if topic == EVENT_ORDER_KEY:
+            continue
+        for event in topic_events:
+            if event not in known:
+                order.append(event)
+                known.add(event)
+    return order
+
+
 def events_for_time(time_word):
-    events = []
-    for topic_events in experience_index.values():
-        events.extend(event for event in topic_events if event.startswith(time_word))
+    events = [event for event in experience_order() if event.startswith(time_word)]
     return events[-MAX_EVENTS_PER_RESPONSE:]
 
 
 def canonical_time_event_text(time_word, events):
-    answer = "、".join(events) + "。"
+    compressed = events[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in events[1:]]
+    answer = compressed[0] + "。" + "".join("次に" + event + "。" for event in compressed[1:])
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
@@ -384,6 +399,9 @@ def latest_user_memory_text(messages):
                 events = experience_index.setdefault(topic, [])
                 if event not in events:
                     events.append(event)
+                    order = experience_order()
+                    if event not in order:
+                        order.append(event)
                 save_experience_index(experience_index)
                 return canonical_event_text(topic, events)
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)

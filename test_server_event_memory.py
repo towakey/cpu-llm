@@ -45,7 +45,9 @@ srv.memory_state = None
 after_evict = post("映画の経験は？")
 teach_form = post("映画の経験を教えて")
 post("昨日寿司を食べました")
-time_expected = "昨日映画を見ました、昨日寿司を食べました。"
+post("昨日本を読みました")
+post("昨日寿司を作りました")
+time_expected = "昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。"
 time_actual = post("昨日は何をした？")
 srv.memory_state = None
 time_after_evict = post("昨日何をした？")
@@ -69,6 +71,7 @@ result = {
     "unknown": unknown,
     "unknown_ok": unknown == "音楽の経験はまだ覚えていません。",
     "index_ok": srv.experience_index.get("映画") == events,
+    "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

@@ -1452,3 +1452,11 @@ fact以外の「経験」を覚える方向を検証する前に、copy cacheが
 ## 61. 時間横断event queryを追加(2026-12-06)
 
 topic queryだけでなく `昨日何をした？` / `昨日は何をした？` を実装した。persistent indexのevent文字列先頭にある時間語で検索し、`ユーザー: 昨日何をした？` canonical episodeを動的に作ってcopy cacheへreconsolidateする。実HTTPではtopic query用に最新5件から落ちた `昨日映画を見ました` もindexから拾え、`昨日寿司を食べました` と併せてexact再生。cache clear後もexact、未知時間はunknown応答。現状はtopic横断の正確な時系列順を持たず、時間語も固定語彙のprefix一致である。
+
+## 62. event順序と時間横断serialization(2026-12-06)
+
+topic横断のwrite順を保持するため、experience indexに `__order__` を追加した。legacy indexからはtopic順flattenでmigrateするため過去データの真の順序は復元できないが、新規writeはinterleaveされても順序を保持する。
+
+時間横断回答のserializationはcopy cacheの制約を直接示した。`昨日映画を見ました、寿司を食べました、本を読みました、寿司を作りました。` では `本を読みました` をskipし、`1件目は...` のordinal形式ではdigit/byte周辺が壊れてwrong replayした。一方 `昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。` はexact再生できた(`probe_time_event_format.py`)。列挙子を足すだけではダメで、文境界+接続詞の方がchain directのpositional scaffoldとして有効らしい。
+
+実HTTP regressionでは、映画→寿司→本→寿司のinterleave write後、`昨日は何をした？` がwrite順の4件をexact再生し、cache clear後reconsolidateでもexact。未知時間fallbackも維持。残課題は同一eventの反復回数、訂正/削除、時間語の相对日付解決、serializationの自動選択である。

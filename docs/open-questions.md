@@ -109,4 +109,4 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 
 2026-12-06にexperience index第一版を実装した(research-log #58)。`XをYました/した` の単純な過去文をtopic/actionへ分解し、persistent indexを正本、canonical experience episodeをcopy cache working memoryとしてreconsolidateする。単純な2イベント連結・cache clear後再生・unknown応答は通る。
 
-未解決は、(a) `私は/が/に`・場所・否定・未来・複文をどこまで自然言語parseするか、(b)時系列順序と訂正/削除をどう表すか、(c)topicが明示されない出来事や「昨日何をした？」のような時間横断queryをどう扱うか。複数eventの全文連結は40件でrepeat/termination劣化、5件でも高重複suffixでrepeatしたため、現行はindex全件保持・回答最新5件・同action時間まとめ圧縮を採用した(research-log #59/#60)。ただしこれは retrieval 方針がrecency固定なだけで、意味検索や時間横断queryでは不足する。構造化を強めるほど検索しやすいが、小さなLMらしくない複雑な symbolic layerになる。生episode保持は単純だが検索と圧縮が難しい。この境界が次の設計論点。
+未解決は、(a) `私は/が/に`・場所・否定・未来・複文をどこまで自然言語parseするか、(b)時系列順序と訂正/削除をどう表すか、(c)topicが明示されない出来事や「昨日何をした？」のような時間横断queryをどう扱うか。複数eventの全文連結は40件でrepeat/termination劣化、5件でも高重複suffixでrepeatしたため、現行はindex全件保持・回答最新5件・同action時間まとめ圧縮を採用した(research-log #59/#60)。ただしこれは retrieval 方針がrecency固定なだけで、意味検索や時間横断queryでは不足する。時間横断queryは `__order__` と `次に`文列serializationでinterleave 4件exactになったが、同一event反復回数・訂正/削除・相对日付解決は未対応。構造化を強めるほど検索しやすいが、小さなLMらしくない複雑な symbolic layerになる。生episode保持は単純だが検索と圧縮が難しい。この境界が次の設計論点。

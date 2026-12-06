@@ -944,6 +944,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_output_scale = 1.0
         # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
         self.copy_chain_boost = float(_os.environ.get("COPY_CHAIN_BOOST", "0"))
+        self.chain_prev_batched = None
         self.copy_episode_chain_ratio = float(_os.environ.get("COPY_EPISODE_CHAIN_RATIO", "4"))
         # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
         self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))

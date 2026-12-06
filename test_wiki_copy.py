@@ -18,6 +18,7 @@ RESULT = ROOT / os.environ.get("RESULT", "results/wiki_copy.json")
 TOPICS = int(os.environ.get("WIKI_TOPICS", "80"))
 WRITE_MODE = os.environ.get("WRITE_MODE", "full")
 QUERY_MODE = os.environ.get("QUERY_MODE", "canonical")
+QUERY_LIMIT = int(os.environ.get("WIKI_QUERY_LIMIT", "0"))
 
 checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
 ms.QUERY_UPDATE = checkpoint.get("query_update", True)
@@ -43,6 +44,10 @@ model.load_state_dict(checkpoint["model_state"])
 for block in model.blocks:
     if hasattr(block, "copy_chain_boost"):
         block.copy_chain_boost = float(os.environ.get("COPY_CHAIN_BOOST", "2.0"))
+    if hasattr(block, "copy_direct_boost"):
+        block.copy_direct_boost = float(os.environ.get("COPY_DIRECT_BOOST", "16.0"))
+        block.copy_direct_threshold = float(os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
+        block.copy_direct_hidden_min = float(os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0.18"))
 model.eval()
 
 topics = parse_topics(TOPICS)
@@ -69,6 +74,8 @@ def query(topic):
 
 rows = []
 for index, (topic, value) in enumerate(facts.items()):
+    if QUERY_LIMIT and len(rows) >= QUERY_LIMIT:
+        break
     prompt = query(topic)
     actual = ms.generate(model, stoi, itos, prompt, state, max_tokens=120)
     expected = value + "です。"
@@ -81,7 +88,7 @@ result = {
     "checkpoint": str(CHECKPOINT), "topics": len(rows), "write_mode": WRITE_MODE, "query_mode": QUERY_MODE,
     "copy_chain_boost": os.environ.get("COPY_CHAIN_BOOST", "2"),
     "copy_direct_boost": os.environ.get("COPY_DIRECT_BOOST", "0"),
-    "copy_direct_hidden_min": os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"),
+    "copy_direct_hidden_min": os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"), "query_update": ms.QUERY_UPDATE,
     "exact": exact, "total": len(rows), "rows": rows,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -44,13 +44,14 @@ print('match', match)
 block.copy_episode_bias = bias
 block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
 block.chain_prev_batched = match['answer_start']
-out = []
-for step in range(8):
-    x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
-    logits = m(x, memory_state=state, update_memory=False)
-    nxt = int(torch.argmax(logits[0, -1]))
-    direct = getattr(block, 'copy_direct_last', None)
-    print(step, nxt, itos[nxt], 'chain', block.chain_prev_batched, 'direct', direct, 'direct_tok', itos[direct[0]] if direct else None, 'top', round(float(logits[0,-1,nxt]),2), 'target', round(float(logits[0,-1,direct[0]]),2) if direct else None)
-    out.append(nxt); ids.append(nxt)
-print('out', repr(tokutil.decode(out, itos)))
+if os.environ.get('SKIP_PROBE') != '1':
+    out = []
+    for step in range(8):
+        x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
+        logits = m(x, memory_state=state, update_memory=False)
+        nxt = int(torch.argmax(logits[0, -1]))
+        direct = getattr(block, 'copy_direct_last', None)
+        print(step, nxt, itos[nxt], 'chain', block.chain_prev_batched, 'direct', direct, 'direct_tok', itos[direct[0]] if direct else None, 'top', round(float(logits[0,-1,nxt]),2), 'target', round(float(logits[0,-1,direct[0]]),2) if direct else None)
+        out.append(nxt); ids.append(nxt)
+    print('out', repr(tokutil.decode(out, itos)))
 print('ms_generate', repr(ms.generate(m, stoi, itos, os.environ.get('QUERY', 'ソクラテスについて教えて'), state, max_tokens=120)))

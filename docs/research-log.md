@@ -1269,3 +1269,17 @@ Q23追記8の候補(b)を検証した。`prompt_span_episode_bias` にmatch meta
 negative resultも記録する。episode内ではinvalid entryもexact token replay対象に含める変更を試したが、wiki20/80では顕著な改善がなく、natural-write manyfactsで40件組が38/40に見えるなどリスクだけが確認できたため不採用とし、valid entry条件へ戻した。なおこのnatural 38/40は過去のcanonical manyfacts 76/76とwrite modeが違うだけで、今回の退行証拠ではない。最終codeのcanonical manyfactsは76/76を維持した。
 
 採用: unique span direct lock-inを `COPY_EPISODE_SPAN_LOCK` default onでmemory_server/test generatorへ統合。offにすると従来fallback動作へ戻せる。paraphrase frontierは「ほぼ解決」に近づいたが、wrong lock-in検出/解除とingestion異常topicの除外が次の主課題になった。
+
+## 44. ingestion異常topic除外と初回generation lock bug修正でwiki80全query mode 80/80(2026-12-06)
+
+wiki80の `また` 失敗を調べると、corpus fragment `またはとは…` / `プラモデルとは…` / `ラマダーンまたは…` をheuristic parserが誤分割し、`また`・`プラモデルと`・`ラマダーンまた` をtopic化していた。`topic.endswith("と")`、`また` を含むtopic、`body.startswith("とは")` をingestion段階で除外すると、これらの異常episodeは消え、代わりに後続の正常topicが80件に入った。
+
+残った `日本語とは？` 失敗はwrong episode lock-inではなく、より単純な初期化bugだった。`chain_prev_batched` はconstructorで初期化されず、最初のgeneration開始時点では `hasattr(block, "chain_prev_batched")` がFalseなので、span lock代入ループが一度も実行されていなかった。2件目以降のqueryでは前回forwardが動的属性を作るためlockが効き、1件目だけwrong retrievalへ落ちていた。constructorで `self.chain_prev_batched = None` を初期化すると、debug上も `chain 5 -> direct token か` と正しくlock-inし、wiki80先頭queryが修正された。
+
+clean topics + first-lock bug fix後の結果(chain2, episode prompt boost4, direct16, byte ratio2, span lock on):
+- canonical **80/80**
+- `Xは何？` **80/80**
+- `Xについて教えて` **80/80**
+- `Xとは？` **80/80**
+
+これでwiki80ベンチマーク上はcanonical/主要paraphraseすべて満点。controlledもscaling **49/49**、canonical manyfacts **76/76**、interference **20/20+8/8+10/10**、passage QA全組合せ **10/10** で無退行。残frontierはwrong episodeへの誤lock-inを実運用でどう検出/解除するか、および長期entry管理(Q19)に移る。

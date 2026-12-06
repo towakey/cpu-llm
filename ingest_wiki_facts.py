@@ -18,6 +18,9 @@ def parse_article(article):
     topic, body = m.group(1), m.group(2)
     if len(topic) < 2 or any(c in topic for c in "、。?!？"):
         return None
+    # corpus fragments sometimes start mid-phrase (Xとは/または), making particles part of the title
+    if topic.endswith("と") or "また" in topic or body.startswith("とは"):
+        return None
     body = re.sub(r"（[^）]*）", "", body)
     clauses = []
     for clause in re.split(r"[、，]", body):

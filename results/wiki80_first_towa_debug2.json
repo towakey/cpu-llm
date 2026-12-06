@@ -1,0 +1,23 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "topics": 1,
+  "write_mode": "full",
+  "query_mode": "towa",
+  "copy_chain_boost": "2",
+  "copy_direct_boost": "16",
+  "copy_direct_hidden_min": "0.18",
+  "query_update": false,
+  "exact": 0,
+  "total": 1,
+  "rows": [
+    {
+      "index": 0,
+      "topic": "日本語",
+      "query": "日本語とは？",
+      "chars": 11,
+      "expected": "かつての日本領だった国です。",
+      "actual": "北方などに住む人々の呼称です。",
+      "exact": false
+    }
+  ]
+}

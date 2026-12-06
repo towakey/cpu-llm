@@ -1154,3 +1154,12 @@ ingest_wiki_facts.py: wiki記事の冒頭文をheuristic parsingし、topic毎�
 1. 長byte列のdecode精度——copy vector→byte tokenの写像を学習強化するか、copy解読の仕組み自体の改善が必要
 2. episode境界またぎchain(未修正だが影響は限定的)
 3. first-token選択ミスはchainと独立に残る
+
+## 36. 長漢字value学習(klen)はnegative result(2026-12-06)
+
+仮説「長byte列decode劣化は学習valueの漢字が1-3字と短いため」を検証: KANJI_LENS=2-6・KANJI_RATIO=0.4でchain学習。
+- kanji copy 10/10維持するも realword 10→8・scaling 49→44に退行
+- 肝心のwiki知識recallは大幅悪化: v7digitで正確だった自然言語処理も「人間の�です。」に truncation、ソクラテスは全くの別内容
+- 結論: 長漢字valueの学習増量はcopy fidelity全般を損なう。byte decode問題は学習量の問題でなく、アーキテクチャ上のcopy vector→byte token写像の解像度問題と見るべき。serverはv7digit維持。
+
+この時点の知識応答の実力(正直な現状): retrieval chain自体は正確(計装済み)だが、17字級の漢字混じり長valueのbyte decodeが崩れる。短いvalue(10字以内・かな中心)なら実用精度。

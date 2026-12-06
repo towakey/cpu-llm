@@ -271,12 +271,13 @@ def novel_episode(kind, stoi):
         value = random.choice(REAL_WORDS)
     elif random.random() < float(os.environ.get("KANJI_RATIO", "0")):
         invocab_kanji = [ch for ch in stoi if len(ch) == 1 and 0x4E00 <= ord(ch) <= 0x9FFF]
+        kanji_lens = [int(x) for x in os.environ.get("KANJI_LENS", "1,2,3").split(",")]
         if invocab_kanji and random.random() < 0.5:
             # in-vocab kanji singles need first-token selection training
-            value = "".join(random.choice(invocab_kanji) for _ in range(random.choice([1, 2, 3])))
+            value = "".join(random.choice(invocab_kanji) for _ in range(random.choice(kanji_lens)))
         else:
             # random kanji encode as UTF-8 byte sequences (not in vocab); teaches byte-sequence copying
-            value = "".join(chr(random.randint(0x4E00, 0x9FFF)) for _ in range(random.choice([1, 2, 3])))
+            value = "".join(chr(random.randint(0x4E00, 0x9FFF)) for _ in range(random.choice(kanji_lens)))
     else:
         value = "".join(random.choice(chars) for _ in range(random.choice([1, 2, 3, 4, 6, 8, 10, 12])))
     if random.random() < DELIM_RATIO:

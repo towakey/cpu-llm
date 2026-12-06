@@ -1,16 +1,16 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_klen_seed1337.pt",
   "query_update": false,
-  "exact": 48,
+  "exact": 44,
   "total": 49,
-  "accuracy": 0.9795918367346939,
+  "accuracy": 0.8979591836734694,
   "groups": {
     "length-1": {
       "exact": 5,
       "total": 5
     },
     "length-2": {
-      "exact": 5,
+      "exact": 3,
       "total": 5
     },
     "length-3": {
@@ -22,11 +22,11 @@
       "total": 5
     },
     "length-6": {
-      "exact": 5,
+      "exact": 4,
       "total": 5
     },
     "length-8": {
-      "exact": 5,
+      "exact": 3,
       "total": 5
     },
     "schema": {
@@ -38,7 +38,7 @@
       "total": 10
     },
     "noise": {
-      "exact": 4,
+      "exact": 5,
       "total": 5
     }
   },
@@ -103,15 +103,15 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルょです。",
-      "exact": true
+      "actual": "ルンです。",
+      "exact": false
     },
     {
       "group": "length-2",
       "case": "len2-4",
       "expected": "さょです。",
-      "actual": "さょです。",
-      "exact": true
+      "actual": "さンです。",
+      "exact": false
     },
     {
       "group": "length-3",
@@ -194,8 +194,8 @@
       "group": "length-6",
       "case": "len6-1",
       "expected": "ムでにまこさです。",
-      "actual": "ムでにまこさです。",
-      "exact": true
+      "actual": "味噌汁です。",
+      "exact": false
     },
     {
       "group": "length-6",
@@ -229,8 +229,8 @@
       "group": "length-8",
       "case": "len8-1",
       "expected": "らのちどばょなてです。",
-      "actual": "らのちどばょなてです。",
-      "exact": true
+      "actual": "らのちどばヲなてです。",
+      "exact": false
     },
     {
       "group": "length-8",
@@ -243,8 +243,8 @@
       "group": "length-8",
       "case": "len8-3",
       "expected": "パまあまおりカメです。",
-      "actual": "パまあまおりカメです。",
-      "exact": true
+      "actual": "パンです。",
+      "exact": false
     },
     {
       "group": "length-8",
@@ -376,8 +376,8 @@
       "group": "noise",
       "case": "noise-4",
       "expected": "すしです。",
-      "actual": "ケは。",
-      "exact": false
+      "actual": "すしです。",
+      "exact": true
     },
     {
       "group": "noise",

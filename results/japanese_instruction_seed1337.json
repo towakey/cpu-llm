@@ -1,9 +1,9 @@
 {
   "arch": "japanese_instruction_adaptive",
-  "params": 1461812,
-  "final_loss": 2.5416183471679688,
-  "elapsed_sec": 491.39255142211914,
-  "max_iters": 2500,
+  "params": 592692,
+  "final_loss": 0.08184953033924103,
+  "elapsed_sec": 610.5558021068573,
+  "max_iters": 1500,
   "assoc_ratio": 0.0,
   "episodic_ratio": 0.4,
   "negative_ratio": 0.6,
@@ -14,6 +14,6 @@
   "hidden_key": true,
   "hidden_key_dim": null,
   "split_key_score": true,
-  "init_checkpoint": "checkpoints/japanese_greedy640_mem64_width160_seed1337.pt",
+  "init_checkpoint": "checkpoints/japanese_greedy640_mem64_v7_seed1337.pt",
   "query_update": false
 }

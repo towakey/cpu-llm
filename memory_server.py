@@ -522,10 +522,15 @@ def topic_for_event(event):
 def bare_correction_target():
     order = experience_index.get(EVENT_ORDER_KEY, [])
     event = DISCOURSE_LAST_EVENT if topic_for_event(DISCOURSE_LAST_EVENT) else None
+    target_date = DISCOURSE_LAST_EVENT_DATE if event else None
     if not event:
         event = order[-1] if order else None
+        target_date = None
     topic = topic_for_event(event) if event else None
-    return (topic, event) if topic and event else (None, None)
+    if event and not target_date:
+        dates = sorted(event_date_counts(event))
+        target_date = dates[-1] if dates else None
+    return (topic, event, target_date) if topic and event else (None, None, None)
 
 
 def correction_candidates(topic, time_word, action):
@@ -591,21 +596,18 @@ def parse_event_correction(content):
         return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
     if bare_reduction:
-        topic, old_event = bare_correction_target()
+        topic, old_event, target_date = bare_correction_target()
         if not old_event:
             return None
-        dates = sorted(event_date_counts(old_event))
-        target_date = dates[-1] if dates else None
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
     bare_delete = BARE_DELETE_RE.fullmatch(rest)
     if bare_delete:
-        topic, old_event = bare_correction_target()
+        topic, old_event, target_date = bare_correction_target()
         if not old_event:
             return None
-        dates = sorted(event_date_counts(old_event))
-        return "delete", topic, old_event, dates[-1] if dates else None
+        return "delete", topic, old_event, target_date
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))
@@ -626,7 +628,7 @@ def parse_event_correction(content):
 
 
 def delete_experience_event(topic, event, target_date=None):
-    global DISCOURSE_LAST_EVENT
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
     events = experience_index.get(topic, [])
     if event not in events:
         return False
@@ -636,6 +638,9 @@ def delete_experience_event(topic, event, target_date=None):
         date_counts.pop(target_date)
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
         experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = sum(int(value) for value in date_counts.values())
+        if DISCOURSE_LAST_EVENT == event and DISCOURSE_LAST_EVENT_DATE == target_date:
+            remaining = sorted(date_counts)
+            DISCOURSE_LAST_EVENT_DATE = remaining[-1] if remaining else None
         save_experience_index(experience_index)
         return True
     events.remove(event)
@@ -648,6 +653,7 @@ def delete_experience_event(topic, event, target_date=None):
         order.remove(event)
     if DISCOURSE_LAST_EVENT == event:
         DISCOURSE_LAST_EVENT = order[-1] if order else None
+        DISCOURSE_LAST_EVENT_DATE = None
     save_experience_index(experience_index)
     return True
 
@@ -657,6 +663,7 @@ EVENT_ORDER_KEY = "__order__"
 EVENT_COUNT_KEY = "__counts__"
 EVENT_DATE_KEY = "__dates__"
 DISCOURSE_LAST_EVENT = None
+DISCOURSE_LAST_EVENT_DATE = None
 
 
 def event_count(event):
@@ -774,8 +781,9 @@ def experience_order():
 
 
 def write_experience_event(topic, event):
-    global DISCOURSE_LAST_EVENT
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
     DISCOURSE_LAST_EVENT = event
+    DISCOURSE_LAST_EVENT_DATE = event_write_date(event)
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     if event not in events:
@@ -963,7 +971,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -990,6 +998,7 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = time_word + "の経験はまだ覚えていません。"
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
+                            DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word)
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word)
@@ -1001,6 +1010,8 @@ class Handler(BaseHTTPRequestHandler):
                             topic_events = experience_index.get(event_topic, [])
                             if topic_events:
                                 DISCOURSE_LAST_EVENT = topic_events[-1]
+                                dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))
+                                DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic)

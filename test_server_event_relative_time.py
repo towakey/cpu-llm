@@ -91,6 +91,14 @@ music_two_days_after_replace = post("2日前何をした？")
 book_yesterday_after_replace = post("昨日何をした？")
 replace_music_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
 replace_book_counts = dict(srv.event_date_counts("昨日本を読んだ"))
+post("昨日音楽を聞いた")
+srv.memory_state = None
+referenced_time = post("2日前何をした？")
+post("いや、最後のは嘘")
+srv.memory_state = None
+bare_yesterday_after_delete = post("昨日何をした？")
+bare_two_days_after_delete = post("2日前何をした？")
+bare_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
 server.shutdown()
 server.server_close()
 result = {
@@ -125,6 +133,11 @@ result = {
     "music_two_days_after_replace_exact": music_two_days_after_replace == "2日前音楽を聞いた。",
     "book_yesterday_after_replace_exact": book_yesterday_after_replace == "昨日本を読んだ。",
     "replace_counts_ok": replace_music_counts == {"2026-12-07": 1} and replace_book_counts == {"2026-12-08": 1},
+    "referenced_time_exact": referenced_time == "2日前音楽を聞いた。",
+    "bare_yesterday_after_delete": bare_yesterday_after_delete,
+    "bare_yesterday_after_delete_exact": bare_yesterday_after_delete == "昨日音楽を聞いた\n本を読んだ。",
+    "bare_two_days_after_delete_ok": bare_two_days_after_delete == "2日前の経験はまだ覚えていません。",
+    "bare_counts_ok": bare_counts == {"2026-12-08": 1},
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

@@ -1666,3 +1666,11 @@ shortcut: 否定deleteとreplacementは依然event全体を消し、複数日の
 固定日付testでは、`{2026-12-07:1, 2026-12-08:1}` のmusic eventに対し、2026-12-09の `昨日音楽を聞いていません` が12-08だけを消し、12-07分は `2日前` queryで残ることを確認した。再write後の `昨日音楽を聞いたのでなく本を読んだ` でもmusicの12-08分だけが消え、12-07分は残り、bookは `昨日何をした？` で返った。単一日付のdelete/replacement regressionは無退行。
 
 shortcut: bare delete/reductionは参照されたtime queryのdateではなく最新occurrenceを選ぶ。複数event参照や、`2日前の方を消して` のような明示的なoccurrence参照は未対応。
+
+## 90. bare correctionに参照occurrence dateを使う(2026-12-06)
+
+discourse stateをeventだけでなくoccurrence dateも持つようにした。time-crossing queryではtarget date、topic queryでは最新occurrence date、event writeではwrite先dateを記録する。`そのうちN回は違う` / `最後のは嘘` はこの参照dateに対してcount reduction/deleteを行う。部分削除で参照dateが消えた場合は残っている最新dateへ参照を移す。
+
+固定日付testでは、`{2026-12-07:1, 2026-12-08:1}` のmusic eventがある状態で `2日前何をした？` に一度答えてから `いや、最後のは嘘` とすると、最新の12-08ではなく参照していた12-07だけが消えることを確認した。12-08のmusicは `昨日` queryで残り、`2日前` はunknownになった。単一日付のbare count/delete regressionは無退行。
+
+shortcut: 参照は発話単位履歴ではなく直近1件だけ。time queryが複数eventを返した場合は末尾eventだけを参照対象にする。`2日前の方を消して` のような明示occurrence参照は未対応。

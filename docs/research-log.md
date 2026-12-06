@@ -1886,3 +1886,13 @@ retrieval keyがsurface formにbindされるかのprobe(probe_form_binding.py)�
 bisect実験(test_crowding_bisect.py): personal fact 10件をwiki interleave/noise無しでwrite→recallしたところ**10/10全pass**。元のcrowding testでは最初の3件などが壊れたため、entry数の混雑は原因でない。**wiki queryに伴うreconsolidation writeがpersonal episodeを壊す**のが原因候補。全episodeが同一「好きなXは？」schemaを共有するため、reconsolidateされたwiki canonical episodeはpersonal episodeと構造的にほぼ同じkeyを持ち、topic tokenのみで区別される。wiki知識1556件を抱える実運用ではこのinterferenceが定常的に発生する——Q26(schema分離)の重要性を裏付ける結果。なお野菜/果物の2件はbare key衝突型で別機構(knowledge_index上の直接merge)。
 
 ### 誤記訂正: #101記録の「GPU並行実行で効率崩壊」は未検証だった。並行jobは開始4-5分でkillしており、log iter0は単に500iter未到達だったため。serial運用は安全側だが並行非効率は実測されていない
+
+## 103. echo混入学習の正recipe再検証——無効を確認+chain trainingはecho_qaを逆に悪化させる(negative result, 2026-12-06)
+
+#96は壊れたrecipeで行われていたため、documented recipe(bs32, 1500iter)でECHO_RATIO=0.4の再検証を実施。ctrlはjapanese_bs32_doc(ECHO_RATIO default 0で同一条件)。
+
+結果(echo_modellevel、各11case): **ctrlとecho2は全指標で完全一致**——base 11/11, echo_qa 0/11, echo_query_only 11/11, echo_same 11/11, noise 11/11。echo混入学習は効果なし(2度目のnegative result、今回は正しいrecipeで確定的)。
+
+ただし重要な副次発見: v7ではecho_qa 8/11だったのに対し、chain training済みモデルでは**echo_qa 0/11に悪化**している。一方base/noise/echo_sameはv7より改善し11/11。解釈: chain trainingはretrieval keyをシャープにするが、その分context内の正解済みQA echoへのlock-inも強まる。**copy-cacheが上手く機能するほどcontext echoが危険になる**という構造的trade-off。#95のserver側echo filteringは回避策でなく必須の防御層であり、鋭いretrievalを持つモデルほど重要になる。
+
+echo2はregression無し(kanji pass, scaling 49/49)を確認。注: echo_ratioはresult jsonに記録されない仕様のため、env設定はlaunch log依存。

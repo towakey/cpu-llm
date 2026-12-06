@@ -1592,3 +1592,11 @@ Q24の時間表現を1段拡張し、`おととい` / `一昨日` / `N日前` / 
 実HTTP regressionでは、昨日/今日の映画eventから昨日分を削除した後、音楽を書いても `映画の経験は？` で映画を参照し直せば、`いや、最後のは嘘` が音楽ではなく今日の映画eventを削除することを確認した。映画はunknownへ戻り、音楽は残る。count correction regressionも無退行。
 
 残る限界は、参照できるのが1eventだけで、`最後の2件` `さっきの映画と音楽` のような複数参照や、発話単位の履歴を必要とする取消しは未対応。またこのdiscourse stateはserver process内だけで、restart後はwrite order fallbackになる。
+
+## 81. casual fact queryのcanonical化(2026-12-06)
+
+wrong lock-in対策のexact-match gateが効くquery形を増やし、`Xって何？` / `Xって何ですか？` / `Xはどんなもの？` / `Xはどういうもの？` / `Xを知ってる？` / `Xについて知っていますか？` 系もfact queryとしてcanonicalizeするようにした。これらは正解時だけでなく未知語でもunknown fallbackへ進むため、類似episodeのwrong replayを防げる。
+
+実HTTP regressionでは `映画は家族で見るものです` に対し、`映画って何？` `映画はどんなもの？` `映画を知ってる？` がすべてexact、未知語の `未知語って何？` がunknown応答になることを確認した。既存のreconsolidation/correction/conflict regressionも無退行。
+
+残る限界は、これも表面形の列挙であり、`Xってどういう意味？` `Xのこと教えて` など未登録の言い換えは残る。個別regexを増やし続ける境界と、intent分類へ移る境界は未決定。

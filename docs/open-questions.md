@@ -103,7 +103,7 @@ cache内promptとの最長2token以上span一致でepisodeを推定するfallbac
 
 topic span matchが一意ならanswer startへ直接lock-inし、chain directをself-sustaining化+effective boost64へ強化すると、wiki80でも `Xは何？` 79/80、`Xについて教えて` 79/80、`Xとは？` 78/80。controlled benchmarkは無退行。詳細はresearch-log #43。
 
-残る問いは2点。(a)wrong episodeへlock-inした場合に正解へ戻る検出/解除机制はあるか、(b)長期運用では一意span match自体が増えて衝突するためQ19のentry管理とどう統合するか。`また` 等のingestion異常topicは簡単なfilterで除外済み。さらに初回generationでspan lockが効かない初期化bugを直した結果、clean wiki80ではcanonical/`は何`/`教えて`/`とは` すべて80/80。詳細はresearch-log #44。特に(a)はchain directの強さと表裏一体で、実運用では事実誤認を強く再生する主リスクになった。#69でretrieval confidenceではwrongを弾けず、serverではquestion-shaped promptに限りexact-match gateを採用した。残るのは非question形式、standalone生成品質、意味的に近い正しいepisodeとの区別。
+残る問いは2点。(a)wrong episodeへlock-inした場合に正解へ戻る検出/解除机制はあるか、(b)長期運用では一意span match自体が増えて衝突するためQ19のentry管理とどう統合するか。`また` 等のingestion異常topicは簡単なfilterで除外済み。さらに初回generationでspan lockが効かない初期化bugを直した結果、clean wiki80ではcanonical/`は何`/`教えて`/`とは` すべて80/80。詳細はresearch-log #44。特に(a)はchain directの強さと表裏一体で、実運用では事実誤認を強く再生する主リスクになった。#69でretrieval confidenceではwrongを弾けず、serverではquestion-shaped promptに限りexact-match gateを採用した。#81で`って何`/`どんなもの`/`知ってる`系もcanonicalizeした。残るのは未登録の言い換えをregex列挙し続けるかintent分類へ移るか、standalone生成品質、意味的に近い正しいepisodeとの区別。
 
 ## Q24: event memoryをどこまで構造化し、どこまで生episodeとして保持するか
 

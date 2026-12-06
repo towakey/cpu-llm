@@ -60,10 +60,14 @@ http_actual = post(f"{http_topic}とは？")
 http_alt_actual = post(f"{http_topic}は何？")
 http_want_actual = post(f"{http_topic}について知りたい")
 http_explain_actual = post(f"{http_topic}を説明して")
+http_casual_actual = post(f"{http_topic}って何？")
+http_kind_actual = post(f"{http_topic}はどんなもの？")
+http_know_actual = post(f"{http_topic}を知ってる？")
 http_curious_unknown = post("未知語が気になる")
 http_unknown = post("未知語とは？")
 http_alt_unknown = post("未知語は何？")
 http_want_unknown = post("未知語を知りたい")
+http_casual_unknown = post("未知語って何？")
 post("音楽は静かなものです。")
 post("いや、音楽は騒がしいものです。")
 correction_before_evict = post("音楽とは？")
@@ -96,6 +100,9 @@ result = {
     "http_want_exact": http_want_actual == "家族で見るものです。",
     "http_explain_actual": http_explain_actual,
     "http_explain_exact": http_explain_actual == "家族で見るものです。",
+    "http_casual_exact": http_casual_actual == "家族で見るものです。",
+    "http_kind_exact": http_kind_actual == "家族で見るものです。",
+    "http_know_exact": http_know_actual == "家族で見るものです。",
     "http_curious_unknown_ok": http_curious_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "http_unknown": http_unknown,
     "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
@@ -103,6 +110,7 @@ result = {
     "http_alt_unknown_ok": http_alt_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "http_want_unknown": http_want_unknown,
     "http_want_unknown_ok": http_want_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+    "http_casual_unknown_ok": http_casual_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
     "correction_before_evict": correction_before_evict,
     "correction_after_evict": correction_after_evict,
     "correction_expected": "騒がしいものです。",

@@ -33,7 +33,7 @@
 - **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
 - **rewrite duplicate compaction + episode-aware eviction: COPY_EPISODE_COMPACTION=1/COPY_EPISODE_EVICTION=1/COPY_REWRITE_BOOST=1 がserver既定**(同じcanonical promptの古いepisodeを削除し、低頻度complete episodeからevict。access countはrewrite新版へ引き継ぎ、更新episodeへ+1のimportanceを与える、research-log #47/#48/#74)
 - **canonical memory write/reconsolidation: copy_write_force=True**(reconsolidationはsemantic_update=Falseで派生canonical viewをfast memoryへ再学習させない。serverのcanonical fact/event/time writeはsemantic updateありだがcopy entry validは強制し、adaptive write gateによるrewrite途中entry invalid化を防止、research-log #65/#74)
-- **question-shaped promptではCOPY_REQUIRE_EPISODE_MATCH=1がserver既定**(partial topicのwrong exact replayを防御。非questionには適用しない。`Xは何？`/`知りたい`/`説明して`/`気になる`系もfact queryとしてcanonicalize、research-log #69/#72)
+- **question-shaped promptではCOPY_REQUIRE_EPISODE_MATCH=1がserver既定**(partial topicのwrong exact replayを防御。非questionには適用しない。`Xは何？`/`知りたい`/`説明して`/`気になる`/`って何`/`どんなもの`/`知ってる`系もfact queryとしてcanonicalize、research-log #69/#72/#81)
 - **階層memory: persistent knowledge_index + copy cache working memory**(query時にcache miss/answer不一致ならindexからcanonical episodeを再構成。indexが正本。cap160実HTTP testでoff 9/10・on 10/10、research-log #49/#53/#54)
 - **explicit correction: 文頭 `いや/違う/訂正/本当は` 等はpersistent indexを追加ではなく置換**(cache側はcompactionで旧episode除去、research-log #50)
 - **自然な定義文canonicalize: `XとはYです/だ/である` をtopic Xのfactとして登録**(research-log #51)
@@ -61,7 +61,7 @@
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。残りは非question形式、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69)
+1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。残りは未登録の言い換え/intent分類境界、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。残りはboost上限・recency/surprise重み・write-back consolidation・大episode monopoly(research-log #46-#49/#74/#75)
 3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化は解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは複数event参照/発話単位履歴、write時絶対日付metadata+query時relative date解決、三人称/場所/未来/複文などparser拡張、semantic retrieval
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない

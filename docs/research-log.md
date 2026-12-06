@@ -1396,3 +1396,11 @@ reconsolidation初期版はpromptさえcacheにあれば二重writeを防いで�
 実HTTP testでは `花は赤いものです。` write後、copy cacheを消さずにindexだけ `青いもの` へ書き換え、`花とは？` が `青いものです。` を返すことを確認した。従来testのreconsolidation/correction/natural definition/unknown fallbackも全て維持。
 
 制限: canonical episodeの完全一致だけを見るため、indexとcacheの「意味的に同じだが表記が違う」episodeは重複し得る。ただし矛盾時の優先順位は明確になった。
+
+## 55. wrong replayは起きてもaccess強化されないことを確認(2026-12-06)
+
+frequency evictionの懸念として「wrong episodeを再生するとaccess countまで上がり、誤りがevictされにくくなる」循環があった。code inspectionではepisode-aware chain directは `episode_bias[next_entry] > 0` の場合だけ発火し、access countもそのchain direct時だけ増える。つまりboundary-validなexact/span matchへlock-inした場合だけ強化される設計だった。
+
+`test_access_reinforcement.py` で検証した。`日本語` factを書いた後、未学習のpartial topic `好きな日本語教育は？` を聞くと、出力は依然wrong replay `かつての日本領だった国です。` になった。しかしaccess countは0のままで、wrong replayは強化されなかった。正しい `好きな日本語は？` ではexact再生され、access countは1へ増えた。
+
+結論は二つに分かれる。frequency eviction側の自己強化リスクは想定より小さく、少なくともpartial topic wrong lock-inではaccessは増えない。一方でwrong replay自体は依然発生するため、回答正しさの問題は解けていない。serverではunknown fallback/reconsolidationが防ぐが、copy cache単体の検出/解除は残る。

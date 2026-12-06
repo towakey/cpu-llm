@@ -1,0 +1,11 @@
+{
+  "before": 0.0,
+  "wrong_actual": "かつての日本領だった国です。",
+  "wrong_exact": true,
+  "after_wrong": 0.0,
+  "correct_actual": "かつての日本領だった国です。",
+  "correct_exact": true,
+  "after_correct": 1.0,
+  "wrong_reinforced": false,
+  "correct_reinforced": true
+}

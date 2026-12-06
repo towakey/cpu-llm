@@ -856,17 +856,38 @@ FACT_QUERY_RE = re.compile(
 )
 
 
+def canonical_user_text(content):
+    # shortcut: canonicalize fact statements to the trained punctuated form; upgrade by variety-training write-ack examples (they are static today)
+    match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
+    if match:
+        return match.group(1) + "。"
+    # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
+    qm = FACT_QUERY_RE.fullmatch(content)
+    eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
+    tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", content)
+    if eq:
+        return eq.group(1) + "の経験は？"
+    if tq:
+        return canonical_time_word(tq.group(1)) + "何をした？"
+    if qm:
+        return "好きな" + qm.group(1) + "は？"
+    return content
+
+
 def messages_to_prompt(messages):
     # full conversation history; prefix training made the model robust to multi-turn context.
-    # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
-    # the fact lives in memory, and its echo in context breaks first-token selection (Q23). upgrade by write-echo episodic training
+    # shortcut: drop historical fact-write/query turns (and their response) once a later user turn exists —
+    # facts and answers live in memory, and their echo in context breaks first-token selection (Q23) and
+    # drags retrieval onto the wrong episode or gibberish (research-log #94). upgrade by echo-resistant training
     last_user = max((i for i, m in enumerate(messages) if m.get("role", "user") == "user"), default=-1)
     skip = set()
     for i, message in enumerate(messages):
-        if message.get("role", "user") == "user" and i < last_user and is_fact_write(message_content(message).strip()):
-            skip.add(i)
-            if i + 1 < len(messages) and messages[i + 1].get("role") == "assistant" and message_content(messages[i + 1]).strip().startswith("はい"):
-                skip.add(i + 1)
+        if message.get("role", "user") == "user" and i < last_user:
+            content = canonical_user_text(message_content(message).strip())
+            if is_fact_write(content) or content.endswith("？"):
+                skip.add(i)
+                if i + 1 < len(messages) and messages[i + 1].get("role") == "assistant":
+                    skip.add(i + 1)
     lines = []
     for i, message in enumerate(messages):
         if i in skip:
@@ -876,21 +897,7 @@ def messages_to_prompt(messages):
             continue
         role = message.get("role", "user")
         if role != "assistant":
-            # shortcut: canonicalize fact statements to the trained punctuated form; upgrade by variety-training write-ack examples (they are static today)
-            match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
-            if match:
-                content = match.group(1) + "。"
-            else:
-                # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-                qm = FACT_QUERY_RE.fullmatch(content)
-                eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
-                tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", content)
-                if eq:
-                    content = eq.group(1) + "の経験は？"
-                elif tq:
-                    content = canonical_time_word(tq.group(1)) + "何をした？"
-                elif qm:
-                    content = "好きな" + qm.group(1) + "は？"
+            content = canonical_user_text(content)
         lines.append(("応答: " if role == "assistant" else "ユーザー: ") + content)
     return "\n".join(lines) + "\n応答: " if lines else "応答: "
 

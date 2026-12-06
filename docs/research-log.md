@@ -1759,3 +1759,21 @@ GPUはbatch4倍で時間1.33倍のみ(launch-boundのためほぼタダ)でthrou
 - episode bias exact matchがcache_token_ids上ではhitしているか計装
 - context内の類似query echoをgeneration時にmask/除去するserver側対策の効果(write echo removalのquery版)
 - 再現を制御test化(`test_context_echo_lockin`的な)し、対策のregression benchにする
+
+## 95. context echo lock-in修正: query echo removal採用(2026-12-06)
+
+#94のwrong episode lock-inに対し、server側context decontaminationを実装・採用した。
+
+### 対策
+
+`messages_to_prompt`で、後続のuser turnが存在する過去の**query turn(教えて/とは/は何等のfact query・経験query・時間query全般、canonical化後に`？`で終わるもの)をその応答と共に除去**。fact write echo除去のquery版。canonical化を`canonical_user_text`に抽出しskip判定とrenderで共有。回答はmemory由来なのでcontextにquery履歴を残す意味がなく、残すとretrieval keyを汚染するだけ、というmemory thesisに沿った修正。
+
+### 検証
+
+- 制御test `test_server_context_echo.py`(新規): 修正前 2/6 fail(gibberish + cat verbatim再生)、修正後 **6/6 pass**。同一topic echoですら壊れていた(cat_after_pair gibberish)のも修正
+- ユーザー実使用再現列(猫fact×2→noise×2→猫query→犬fact→犬query、単一会話)で全正解
+- regression: server event correction/count_correction/replacement/memory全pass、test_multiturn noise 0-8全て10/10、server_hierarchical_memory reconsolidation 10/10、importance reconsolidation/decay全pass
+
+### 残課題(正直な注記)
+
+これはserver側の回避であって、**モデル自体はcontext echoに脆弱なまま**。exact-match gate(COPY_REQUIRE_EPISODE_MATCH)はexact episodeが存在する場合は通過するだけで、他episodeへのdriftを防がないことが分かった。chain trainingでecho頑健性を獲得できるかは別途検証価値がある。harness直叩きやマルチターン前提のクライアントでは依然として発生しうる。

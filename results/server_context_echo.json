@@ -1,0 +1,15 @@
+{
+  "dog_solo": "哺乳類です。",
+  "dog_solo_ok": true,
+  "cat_solo": "小型の哺乳類と夜行性です。",
+  "dog_after_pair": "哺乳類です。",
+  "dog_after_pair_ok": true,
+  "dog_after_query_only": "哺乳類です。",
+  "dog_after_query_only_ok": true,
+  "dog_after_answer_only": "哺乳類です。",
+  "dog_after_answer_only_ok": true,
+  "cat_after_pair": "小型の哺乳類と夜行性です。",
+  "cat_after_pair_ok": true,
+  "dog_after_full": "哺乳類です。",
+  "dog_after_full_ok": true
+}

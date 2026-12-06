@@ -1386,3 +1386,13 @@ recall-driven reconsolidationの効果をcapacity境界で直接測るため、`
 このtest中にcontrol bugも見つかった。`RECONSOLIDATION=0` のときquery topic処理がfallthroughし、既知topicまでgeneric unknown fallbackへ落ちていた。分支を修正し、offではcopy cacheだけの素の挙動を測れるようにした。
 
 判断: 階層memoryは「capacity超過で古いepisodeが消える」問題を実用上かなり強く緩和する。特に重要なのは、off側の失敗が空回答ではなくwrong replayだったことで、cache missを放置するとhallucination化する一方、indexから再構成すれば正しいepisodeへ戻せること。copy cache単体の長期記憶能力とは分けて評価する必要があるが、HermesAgent実用系ではこの階層化を既定路線にしてよさそう。
+
+## 54. cache/index矛盾時はpersistent indexを正本として再構成(2026-12-06)
+
+reconsolidation初期版はpromptさえcacheにあれば二重writeを防いでいた。しかしこれでは、persistent indexだけが後から修正された場合にstaleなcopy cache episodeが残り、矛盾時にcache側が勝ってしまう。server内correctionでは新episode write+compactionが走るため通常は発生しないが、外部編集・crash・部分writeでは起こり得る。
+
+判定をprompt一致からcanonical episode全文一致へ強化した。promptがあってもanswer部がindexと違えば、indexから新しいcanonical episodeをwriteする。exact prompt重複compactionによりstale episodeはEOS write時に除去される。つまりpersistent indexを正本、copy cacheを再構成可能なcacheとして扱う。
+
+実HTTP testでは `花は赤いものです。` write後、copy cacheを消さずにindexだけ `青いもの` へ書き換え、`花とは？` が `青いものです。` を返すことを確認した。従来testのreconsolidation/correction/natural definition/unknown fallbackも全て維持。
+
+制限: canonical episodeの完全一致だけを見るため、indexとcacheの「意味的に同じだが表記が違う」episodeは重複し得る。ただし矛盾時の優先順位は明確になった。

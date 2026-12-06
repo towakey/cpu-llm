@@ -66,6 +66,10 @@ correction_after_evict = post("音楽とは？")
 post("本とは知識を得るものだ。")
 srv.memory_state = None
 natural_actual = post("本とは？")
+post("花は赤いものです。")
+srv.knowledge_index["花"] = ["青いもの"]
+srv.save_knowledge(srv.knowledge_index)
+conflict_actual = post("花とは？")
 server.shutdown()
 server.server_close()
 
@@ -90,6 +94,8 @@ result = {
     "natural_actual": natural_actual,
     "natural_exact": natural_actual == "知識を得るものです。",
     "natural_index_ok": srv.knowledge_index.get("本") == ["知識を得るもの"],
+    "conflict_actual": conflict_actual,
+    "conflict_exact": conflict_actual == "青いものです。",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

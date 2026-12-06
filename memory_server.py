@@ -124,21 +124,25 @@ def update_memory(ids, state):
     return state
 
 
-def cache_has_prompt(state, prompt_ids):
-    if state is None or not prompt_ids:
+def cache_has_tokens(state, token_ids):
+    if state is None or not token_ids:
         return False
     mem_c = state[0][1]
     if len(mem_c) < 4:
         return False
     cache_ids = mem_c[3][0].tolist()
-    needles = [prompt_ids]
-    if len(prompt_ids) > 1:
-        needles.append(prompt_ids[1:])
+    needles = [token_ids]
+    if len(token_ids) > 1:
+        needles.append(token_ids[1:])
     for needle in needles:
         size = len(needle)
         if any(cache_ids[index:index + size] == needle for index in range(len(cache_ids) - size + 1)):
             return True
     return False
+
+
+def cache_has_prompt(state, prompt_ids):
+    return cache_has_tokens(state, prompt_ids)
 
 
 def canonical_fact_text(topic, aspects):
@@ -151,11 +155,11 @@ def reconsolidate_topic(topic):
     aspects = knowledge_index.get(topic)
     if not aspects:
         return False
-    prompt_ids = encode(f"ユーザー: 好きな{topic}は？\n応答: ")
+    fact_ids = encode(canonical_fact_text(topic, aspects))
     with memory_lock:
-        if cache_has_prompt(memory_state, prompt_ids):
+        if cache_has_tokens(memory_state, fact_ids):
             return False
-        state = update_memory(encode(canonical_fact_text(topic, aspects)), memory_state)
+        state = update_memory(fact_ids, memory_state)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return True

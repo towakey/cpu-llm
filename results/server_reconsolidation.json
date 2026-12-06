@@ -18,5 +18,7 @@
   "correction_index_ok": true,
   "natural_actual": "知識を得るものです。",
   "natural_exact": true,
-  "natural_index_ok": true
+  "natural_index_ok": true,
+  "conflict_actual": "青いものです。",
+  "conflict_exact": true
 }

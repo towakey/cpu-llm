@@ -17,3 +17,4 @@ results/test_time_format_*
 results/test_time_scaling_*
 results/test_time_boundary_*
 results/test_topic_newline_*
+.venv-cpu/

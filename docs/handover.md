@@ -13,8 +13,10 @@
 ## 環境
 
 - リポジトリ: https://github.com/towakey/cpu-llm (ローカル: C:\Users\Administrator\repos\cpu-llm)
-- Python: C:\Users\Administrator\repos\cpu-llm\.venv\Scripts\python.exe(2026-12-06新VMで作成。torch 2.6.0+cpu)
+- Python: C:\Users\Administrator\repos\cpu-llm\.venv\Scripts\python.exe(torch 2.6.0+cu126。CPU-only torchが必要なら .venv-cpu)
+- GPU: Tesla T4搭載VMでdriver 596.86 install済み(blueprint承認済み、次session以降は最初から利用可能)。`TRAIN_DEVICE=cuda` で学習probe可能だがnaive移植はwrite-heavy lossでCPUより遅い。詳細はresearch-log #93
 - Windows環境。cp1252対策で `PYTHONIOENCODING=utf-8` 必須
+- eval実行前は `source evalenv.sh`(server推論config+CHECKPOINTをexport。未設定だとwiki80が38/80に落ちる等の虚偽退行を踏む)
 - XAMPPチャット: `http://127.0.0.1/llm/memory_chat.py`(ApacheはVM再起動で死ぬ。
   `cd /c/xampp/apache/bin && cmd //c "start /b httpd.exe"` で再起動、初回CGIアクセスでbackend自動起動)
 - 並行研究ライン CPUDeltaLM は PR #1(未マージ)——触らない・マージしない

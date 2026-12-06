@@ -1,0 +1,24 @@
+{
+  "device": "cpu",
+  "torch": "2.6.0+cu126",
+  "instruction": {
+    "ms_per_iter": 45.37363499999856,
+    "iters": 20,
+    "mean_loss": 0.1500382862985134
+  },
+  "episodic": {
+    "ms_per_iter": 529.7661900000094,
+    "iters": 20,
+    "mean_loss": 0.13306443959882017
+  },
+  "distractor": {
+    "ms_per_iter": 365.5599499999994,
+    "iters": 20,
+    "mean_loss": 0.17467972766608
+  },
+  "wiki_lm": {
+    "ms_per_iter": 45.08792499999572,
+    "iters": 20,
+    "mean_loss": 5.610224056243896
+  }
+}

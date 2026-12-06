@@ -1690,3 +1690,47 @@ time-crossing queryで参照した時間語をdiscourse stateへ保持し、`い
 固定日付testでは、2026-12-08のmusic/bookを `昨日何をした？` で参照した後 `いや、全部は嘘` とすると、両方の12-08 occurrenceだけが消え、`昨日` はunknownになることを確認した。一方、12-04に書かれたbook eventは残り、`本の経験は？` では `5日前本を読んだ。` へretimeされて返った。count/delete correction regressionは無退行。
 
 shortcut: 全件参照は直近のtime-crossing queryだけ。topic queryの全件参照、時間範囲またぎ、`音楽のだけ全部嘘` のようなfilter付き全件否定は未対応。
+
+## 93. GPU環境構築・再現検証・naive CUDA学習速度測定(2026-12-06)
+
+GPU活用の学習系実験に向けた足場作り。新Windows VM(Xeon Platinum 8259CL 8vCPU)にTesla T4(15GB)が搭載されていたため、driver 596.86をpnputilでinstall(reboot不要)し、torch 2.6.0+cu126で `torch.cuda.is_available()=True` を確認。repo blueprintにdriver+CUDA torch venv構築を入れたので次session以降は最初からGPU利用可能。
+
+### benchmark再現(v7digit、CPU)
+
+server既定の推論env(COPY_CHAIN_BOOST=2/COPY_DIRECT_BOOST=16/threshold0.5/hidden_min0.18/COPY_EPISODE_PROMPT_BOOST=4)を明示した場合:
+- kanji 10/10・realword 10/10・scaling 49/49・multiturn全level 10/10・interference 20/20+8/8+10/10・longkanji 8/8・longvalue len12-40全て5/5
+- wiki80 canonical/`は何`/`教えて`/`とは` 全て **80/80**
+- manyfacts **74/76**(文献値76/76)。失敗2件はfacts-40の `こごえま`/`ハが` でwrong retrieval/truncation型。torch cpu-only buildでもcu126 buildでも同一2件で決定的に再現するため、torch build差ではない。元sessionとの数値環境差か、#41以降のarch変更による微小な挙動差の可能性。facts-40はcrowdingの境界域なので再現noteとして記録
+- **罠**: COPY_EPISODE_PROMPT_BOOSTはeval script側default 0で、env未設定だとwiki80はcanonical/paraphraseとも **38/80** まで落ちる。`evalenv.sh` を追加したので `source evalenv.sh` してからevalを回すこと
+
+### chain training再現
+
+`INIT_CHECKPOINT=v7digit` + arch env TOKEN_KEY/MEMORY_AFTER_ATTENTION/NGRAM/TRIGRAM/SPARSE/REPEAT/LENGTH_KEY/COPY_CACHE/CACHE_GATE/HIDDEN_KEY/SPLIT_KEY_SCORE/MEMORY_KIND=dual/MEMORY_DIM=64 で 63/63 tensor全shape一致loadし30iter完走。学習pipelineは新VMでそのまま回る。`train_japanese_instruction.py` に `TRAIN_DEVICE` env(default cpu)を追加——copy_token_embedding_weightはplain attributeで `.to()` では移動しないため再代入が必要だった(numericsはcpu defaultで不変)。
+
+### CPU vs GPU学習速度(probe_train_speed.py、batch8、QUERY_UPDATE=0=採用training config)
+
+| loss型 | CPU ms/iter | T4 ms/iter | 倍率 |
+|---|---|---|---|
+| instruction | 45.4 | 28.6 | 1.59x |
+| wiki_lm | 45.1 | 29.5 | 1.53x |
+| episodic | 529.8 | 641.7 | 0.83x |
+| distractor | 365.6 | 406.2 | 0.90x |
+
+QUERY_UPDATE=1だとinstruction/wikiもwrite pathに入り500-650ms級まで悪化するため、採用config(QU=0)でread-onlyなのは正しい設計。write path(cat連発+sequential position loopのtiny op)はkernel launch overhead支配でGPUが**遅い**。GPU utilは20-40%でcompute非饱和を確認。
+
+### batch scaling(episodic loss)
+
+| device | batch | ms/iter | samples/s |
+|---|---|---|---|
+| cuda | 8 | 578.7 | 13.8 |
+| cuda | 32 | 770.5 | 41.5 |
+| cpu | 8 | 461.0 | 17.4 |
+| cpu | 32 | 1167.9 | 27.4 |
+
+GPUはbatch4倍で時間1.33倍のみ(launch-boundのためほぼタダ)でthroughput 3倍、bs32ではGPUがCPUの1.5倍。CPUもbs32で1.6倍に改善するため、**まずCPUでbatch拡大を試す価値がある**。batch拡大は学習dynamicsを変えるため、収束品質のeval検証が採用条件。
+
+### 示唆と次候補
+
+1. naive CUDA移植はwrite-heavy lossで遅い。GPU活用の本筋は(a)batch拡大、(b)width transplant先の大容量モデル学習(compute heavyになるほどGPU有利)、(c)write path自体の再構成
+2. write pathの `torch.cat` 連発をprealloc+index writeへ変えるとCPU/GPU両方が速くなる可能性。numerics非変を確認しながら試す価値あり——CPU実用性thesisに直接寄与する
+3. ユーザー実使用レポート: `犬は哺乳類です` write→ack正常の後 `犬について教えて` で `よぴよゲよずぱウです。` 型のkana gibberish。`哺乳類` はvocab640未収録でbyte copy対象。benchmarkに無い実運用失敗型として次の切り分け対象

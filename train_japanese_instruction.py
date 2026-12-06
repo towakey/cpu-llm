@@ -52,6 +52,12 @@ MEMORY_KIND = os.environ.get("MEMORY_KIND", "fast")
 INIT_MEMORY = os.environ.get("INIT_MEMORY", "1") == "1"
 BATCH_SIZE = 8
 LR = float(os.environ.get("LR", "0.001"))
+# training device: cpu default; TRAIN_DEVICE=cuda for GPU measurement (research-log #93)
+DEVICE = os.environ.get("TRAIN_DEVICE", "cpu")
+
+
+def _d(*tensors):
+    return tuple(t.to(DEVICE) for t in tensors)
 RESULT_PATH = ROOT / os.environ.get("RESULT", f"results/japanese_instruction_seed{SEED}.json")
 CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", f"checkpoints/japanese_instruction_seed{SEED}.pt")
 
@@ -108,7 +114,7 @@ def batch_examples(examples, stoi):
         xs[row, :length - 1] = torch.tensor(ids[:-1])
         ys[row, :length - 1] = torch.tensor(ids[1:])
         masks[row, response_start - 1:eos] = True
-    return xs, ys, masks
+    return _d(xs, ys, masks)
 
 
 def instruction_loss(model, examples, stoi):
@@ -137,6 +143,7 @@ def wiki_lm_loss(model, stoi):
         xs[row, :len(window) - 1] = torch.tensor(window[:-1])
         ys[row, :len(window) - 1] = torch.tensor(window[1:])
         masks[row, :len(window) - 1] = True
+    xs, ys, masks = _d(xs, ys, masks)
     logits = model(xs, update_memory=QUERY_UPDATE)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
     losses = losses.reshape(ys.shape)
@@ -162,6 +169,7 @@ def episodic_memory_loss(model, episodes, stoi):
     write_x = torch.full((BATCH_SIZE, write_len), pad, dtype=torch.long)
     for row, (first, _) in enumerate(parts):
         write_x[row, :len(first)] = torch.tensor(encode(first, stoi))
+    (write_x,) = _d(write_x)
     _, state = model(write_x, update_memory=True, return_memory_state=True)
 
     xs = torch.full((BATCH_SIZE, ac.BLOCK_SIZE), pad, dtype=torch.long)
@@ -175,6 +183,7 @@ def episodic_memory_loss(model, episodes, stoi):
         marker = query.index("応答: ") + len("応答: ")
         eos = query.find("◆", marker)
         masks[row, marker - 1:eos] = True
+    xs, ys, masks = _d(xs, ys, masks)
     logits = model(xs, memory_state=state, update_memory=True)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
     losses = losses.reshape(ys.shape)
@@ -190,6 +199,7 @@ def write_memory_batch(model, texts, stoi, state):
         ids = encode(text, stoi)
         x[row, :len(ids)] = torch.tensor(ids)
         update_mask[row, :len(ids)] = True
+    x, update_mask = _d(x, update_mask)
     _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, update_mask=update_mask)
     return state
 
@@ -209,6 +219,7 @@ def query_response_loss(model, queries, stoi, state):
     update_mask = torch.zeros_like(masks)
     for row, ids in enumerate(query_ids):
         update_mask[row, :len(ids)] = True
+    xs, ys, masks, update_mask = _d(xs, ys, masks, update_mask)
     logits = model(xs, memory_state=state, update_memory=QUERY_UPDATE, update_mask=update_mask)
     losses = F.cross_entropy(logits.reshape(-1, logits.size(-1)), ys.reshape(-1), reduction="none")
     losses = losses.reshape(ys.shape)
@@ -510,6 +521,14 @@ def main():
                 param.requires_grad = False
                 frozen.append(name)
         print("frozen:", ",".join(frozen))
+    model = model.to(DEVICE)
+    # plain-attribute tensor references are not moved by .to(); re-bind them to the moved embedding
+    for block in model.blocks:
+        if hasattr(block, "copy_token_embedding_weight"):
+            block.copy_token_embedding_weight = model.tok_emb.weight.detach()
+    if DEVICE != "cpu":
+        at.DEVICE = DEVICE
+        ac.DEVICE = DEVICE
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     start = time.time()
     # curriculum: wiki mixing starts only after copy circuits form (byte-copy never emerges in single-stage mixed training, research-log #27)

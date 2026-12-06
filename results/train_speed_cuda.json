@@ -1,0 +1,25 @@
+{
+  "device": "cuda",
+  "torch": "2.6.0+cu126",
+  "gpu": "Tesla T4",
+  "instruction": {
+    "ms_per_iter": 825.2891699999964,
+    "iters": 20,
+    "mean_loss": 0.14747166229062714
+  },
+  "episodic": {
+    "ms_per_iter": 3312.8020950000064,
+    "iters": 20,
+    "mean_loss": 0.13610550870653243
+  },
+  "distractor": {
+    "ms_per_iter": 431.30886000000146,
+    "iters": 20,
+    "mean_loss": 0.13944263607263566
+  },
+  "wiki_lm": {
+    "ms_per_iter": 823.79952,
+    "iters": 20,
+    "mean_loss": 6.04829695224762
+  }
+}

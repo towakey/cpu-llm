@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#45)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#46)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -54,7 +54,7 @@
 ## 現在のfrontier(未解決、優先度順)
 
 1. **wrong episode lock-in耐性**: chain direct/span lockは正しいepisode再生には強いが、wrong episodeへlock-inするとwrong factを強く再生する。検出/解除が必要
-2. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手。長期では一意span matchの衝突も増える
+2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。episode-aware evictionの第一実験はFIFO 0/4→4/4だが、wrong recall強化・decayなしのためdefault off(research-log #46)
 3. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。

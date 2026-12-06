@@ -30,11 +30,17 @@ FIFO evictionが古いfact entryを消していたこと。cap4096でwide model�
 hidden key容量・β・学習widthのいずれもボトルネックではなかった。
 教訓: retrieval失敗はまず「entryが生きているか」を疑うべき。
 
-## Q19: 長期運用でのentry管理
+## Q19: 長期運用でのentry管理(第一実験済み・未採用)
 
-cap4096でも無限の経験には限界がある。FIFO evictionは古い経験を問答無用で消す。
-重要度(想起頻度・recency・surprise)に基づくevictionや、古いentryのfast-weight memoryへの
-統合(階層的memory)が必要になるはず。未実験。
+cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO evictionがwallと確認。cap8192ではwiki160は160/160になるが、controlled scalingは49/49→24/49へ大退行するため、単純な容量倍増は不採用。
+
+第一実装として、chain directで再生されたepisodeのaccess countを増やし、evict時にentry単位ではなくcomplete episode単位で低頻度/古いものから外すepisode-aware evictionを追加した(default off)。mixed importance test(cap240、先に4件recall済み、後からone-shot 10件)ではFIFO 0/4、episode-aware 4/4。詳細はresearch-log #46。
+
+残る問い:
+- recall成功がimportanceを上げるため、wrong lock-inした誤episodeまで強化する循環をどう防ぐか
+- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか
+- rewrite済み重複episodeをcompactionし、最新版だけ残せるか
+- evicted episodeをfast-weight memoryや外部indexへconsolidateする階層化は必要か
 
 ## Q20(解決→対応中): 日本語coverage問題
 

@@ -1291,3 +1291,15 @@ wiki80満点後の adversarial probeで、未学習topic `日本語教育とは�
 対策として、span matchの直後が疑問 scaffold(`は/と/に/応答token`)にある場合だけ「topic全体がmatchした」と認めるboundary guardを入れた。`日本語教育` ではmatch後に `教育` のbyte tokenが続くためspan fallback自体を無効化する。結果、未学習 `日本語教育とは？` は `日本語` factをexact replayしなくなった。一方でcanonical/`は何`/`教えて`/`とは` のwiki80は全て **80/80** を維持した。
 
 制限: guardはpartial topicへの誤lock-inだけを防ぐ。完全に同じtopic名の古いepisode、記述済みfactの誤り、普通のretrieval hallucinationは防げない。次はepisode一致の信頼度検証とQ19長期entry管理。
+
+## 46. Q19 capacity wallの計測とepisode-aware evictionの第一実験(2026-12-06)
+
+まずFIFO capacity wallを計測した。wiki160ではdefault cap4096でcanonical/`とは`とも **107/160** に留まり、50件時点では0件のまま、60件で7件、以降ほぼ線形に失敗が増えた。これは古いepisodeがFIFOで捨てられる典型的なcapacity wallである。
+
+brute-forceにcapを8192へ倍増するとwiki160はcanonical/`とは`とも **160/160** になり、速度も10 query平均でcap4096時0.116s/query、cap8192時0.116s/queryと有意差は出なかった(entry数4096 vs 6254)。しかしcontrolled scalingではcap8192が **24/49**、cap4096が **49/49** だった。copy cacheは単に大きくするとretrieval混雑で劣化するため、cap8192へのdefault変更は不採用。wiki160の満点はspan lock/chain directがepisode再生を強く補助する条件でのみ成立する結果であり、capacity問題の一般解ではない。
+
+次にepisode-aware evictionの第一実装を入れた。copy cacheへaccess countを第5要素として追加し、旧3/4要素形式は読み込み時にzerosへ変換する後方互換とした。chain directでepisodeを再生した時だけ、そのepisode全体のaccess countを1回増やす。evict時はentry単位FIFOではなく、complete episode単位で「access countが最小、同数なら古い episode」から外す。まだ書き込み途中のincomplete episodeは保護する。この機能は `COPY_EPISODE_EVICTION=1` と `copy_episode_eos_token_id` が必要で、現時点ではdefault offの実験機構。
+
+新規 `test_episode_eviction.py` では、最初に4件のfactをwriteして各1回recallさせ、その後10件のone-shot factでcap240を超過させる。結果はFIFO **0/4**、episode-aware eviction **4/4**。FIFO側の出力は単なる空欠損ではなく、後発factをwrong replayしていた。controlledはscaling **49/49**、interference **20/20+8/8+10/10**、passage QA全組合せ **10/10**、wiki80 canonical **80/80** で退行なし。
+
+判断: 「重要な経験は残し、one-shot noise-like episodeから捨てる」というQ19の最小機構は成立した。ただし採用はまだ早い。現状はrecall成功自体がimportanceを上げるため、wrong lock-inを再生すると誤ったepisodeまで強化する循環がある。recency decay、surprise、write/importanceの初期値、rewriteされた重複episodeの扱いもない。次は実server風のinterleaved write/queryでFIFOとの差を測り、importance decayかepisode compaction/consolidationを検証する。

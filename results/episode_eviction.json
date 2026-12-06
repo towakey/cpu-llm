@@ -1,0 +1,71 @@
+{
+  "cap": 240,
+  "important": 4,
+  "filler": 10,
+  "results": [
+    {
+      "episode_eviction": false,
+      "exact": 0,
+      "total": 4,
+      "entries": 240,
+      "rows": [
+        {
+          "topic": "日本語",
+          "expected": "かつての日本領だった国です。",
+          "actual": "ビートルズの楽曲です。",
+          "exact": false
+        },
+        {
+          "topic": "ヨーロッパ",
+          "expected": "地球上の7つの大州の一つです。",
+          "actual": "結晶のような異方性を兼ね備えた物質です。",
+          "exact": false
+        },
+        {
+          "topic": "社会",
+          "expected": "ある共通項によってくくられと他から区別される人々の集まりです。",
+          "actual": "ビートルズの楽曲です。",
+          "exact": false
+        },
+        {
+          "topic": "特撮",
+          "expected": "特殊撮影技術を指す略称です。",
+          "actual": "作品を創作した者が有する権利です。",
+          "exact": false
+        }
+      ]
+    },
+    {
+      "episode_eviction": true,
+      "exact": 4,
+      "total": 4,
+      "entries": 231,
+      "rows": [
+        {
+          "topic": "日本語",
+          "expected": "かつての日本領だった国です。",
+          "actual": "かつての日本領だった国です。",
+          "exact": true
+        },
+        {
+          "topic": "ヨーロッパ",
+          "expected": "地球上の7つの大州の一つです。",
+          "actual": "地球上の7つの大州の一つです。",
+          "exact": true
+        },
+        {
+          "topic": "社会",
+          "expected": "ある共通項によってくくられと他から区別される人々の集まりです。",
+          "actual": "ある共通項によってくくられと他から区別される人々の集まりです。",
+          "exact": true
+        },
+        {
+          "topic": "特撮",
+          "expected": "特殊撮影技術を指す略称です。",
+          "actual": "特殊撮影技術を指す略称です。",
+          "exact": true
+        }
+      ]
+    }
+  ]
+}

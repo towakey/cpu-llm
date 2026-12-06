@@ -41,6 +41,8 @@ model = ac.TinyConvGqaNextMemory(
     split_key_score=checkpoint.get("split_key_score", False), memory_kind=checkpoint.get("memory_kind", "fast"),
 )
 model.load_state_dict(checkpoint["model_state"])
+if os.environ.get("MAX_COPY_ENTRIES") and hasattr(model.blocks[4], "max_copy_entries"):
+    model.blocks[4].max_copy_entries = int(os.environ["MAX_COPY_ENTRIES"])
 for block in model.blocks:
     if hasattr(block, "copy_chain_boost"):
         block.copy_chain_boost = float(os.environ.get("COPY_CHAIN_BOOST", "2.0"))

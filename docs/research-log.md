@@ -1250,3 +1250,22 @@ fallbackとして `prompt_span_episode_bias` を実験実装した。queryとcac
 boost16にすると `教えて` 10/20、`とは` 9/20まで上がるが、それでも実用精度ではない。失敗はepisode span特定ではなく、paraphrase query末尾hidden/keyがcanonical writeのanswer-start keyと大きくずれている問題と見られる。特に `Xは何？` はquery末尾token `？\n応答: ` がcanonical merged token `は？\n応答: ` に近く効くが、`教えて` では `\n応答: ` 単独tokenになり、`とは` では直前に `と` が入るためhidden状態がずれる。
 
 判断: span episode biasはexact match失敗時のfallbackとして限定的に残すが、paraphrase問題の本質解ではない。server側canonicalizeは既に有効なので実運用ではそちらを使う。研究上の次候補は、(a)query末尾hiddenをcanonical schemaへ寄せる学習、(b)topic span matchが一意ならretrievalを待たずepisode answer startへ直接lock-inする、(c)write時にcanonicalだけでなくvariant queryもepisode keyとして学習/記録する、のどれか。
+
+## 43. unique span direct lock-inでwiki80 paraphrase 78-79/80(2026-12-06)
+
+Q23追記8の候補(b)を検証した。`prompt_span_episode_bias` にmatch metadataを返す接口を追加し、cache内promptとの最長span matchが一意(`matches==1`)の場合だけ、generation開始時に `chain_prev_batched` をanswer start entryへ初期化する。つまりretrievalが初手tokenを選ぶのを待たず、一意に特定できたepisodeのanswer列へ直接lock-inする。危険なのでmatchが複数ある場合はlock-inしない。
+
+あわせてchain direct copyを2点修正した。1つ目は、chain directがexact tokenを選んだ後に通常のsoftmax winnerへchain参照が戻らないよう、`chain_prev_batched = chain_direct_entry + 1` でepisode内位置をself-sustainingに進める。2つ目は、episode内chain direct boostを `COPY_DIRECT_BOOST * COPY_EPISODE_CHAIN_RATIO` にする。chain2/direct16/ratio4なら通常tokenへeffective boost64、byte tokenへbyte ratio2込みで128。boost16では `ア` など正しいfirst tokenがbyte/legacy token競合に負ける例があったが、64でほぼ安定した。
+
+結果(wiki80, chain2, episode prompt boost4, direct16, byte ratio2, span lock on):
+- canonical: **80/80**(既存結果を維持)
+- `Xは何？`: **79/80**
+- `Xについて教えて`: **79/80**
+- `Xとは？`: **78/80**
+- controlled: scaling **49/49**、canonical manyfacts **76/76**、interference **20/20+8/8+10/10**、multiturn全level **10/10**、passage QA全組合せ **10/10**、longkanji **8/8**
+
+残失敗の多くはcopy機構ではなく入力データ/episode選択の問題。`また` はwiki抽出器が作った異常なtopicで、期待値が `生体の構造や機能と疾病について研究しです。` という生物学らしき本文なのに出力は別topicへ行く。全query modeで失敗するため、span lock以前にingestion品質の問題。`日本語とは？` だけはwiki80で `北方などに住む人々の呼称です。` というwrong episode再生になり、単体probeでは正しいepisode(`かつての日本領だった国です。`)へlock-inできる再現条件の差が残っている。これはwrong lock-in耐性の具体例として未解決。
+
+negative resultも記録する。episode内ではinvalid entryもexact token replay対象に含める変更を試したが、wiki20/80では顕著な改善がなく、natural-write manyfactsで40件組が38/40に見えるなどリスクだけが確認できたため不採用とし、valid entry条件へ戻した。なおこのnatural 38/40は過去のcanonical manyfacts 76/76とwrite modeが違うだけで、今回の退行証拠ではない。最終codeのcanonical manyfactsは76/76を維持した。
+
+採用: unique span direct lock-inを `COPY_EPISODE_SPAN_LOCK` default onでmemory_server/test generatorへ統合。offにすると従来fallback動作へ戻せる。paraphrase frontierは「ほぼ解決」に近づいたが、wrong lock-in検出/解除とingestion異常topicの除外が次の主課題になった。

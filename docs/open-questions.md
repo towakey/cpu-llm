@@ -90,3 +90,9 @@ Q23の「正しいepisode内continuation/termination劣化」は制御ベンチ�
 ### Q23追記8: paraphraseはspan episode biasで部分改善するが未解決
 
 cache内promptとの最長2token以上span一致でepisodeを推定するfallbackを入れると、wiki20 raw paraphrase `Xは何？` は9/20→19/20。ただし `Xについて教えて`/`Xとは？` はboost4で2/20、boost16でも10/20・9/20止まり。passage QA/scalingは無退行。 bottleneckはepisode特定よりparaphrase末尾hidden/keyとcanonical answer-start keyのずれ。詳細はresearch-log #42。
+
+### Q23追記9: unique span direct lock-inでparaphraseはほぼ解決、wrong lock-inが主frontierへ
+
+topic span matchが一意ならanswer startへ直接lock-inし、chain directをself-sustaining化+effective boost64へ強化すると、wiki80でも `Xは何？` 79/80、`Xについて教えて` 79/80、`Xとは？` 78/80。controlled benchmarkは無退行。詳細はresearch-log #43。
+
+残る問いは3点。(a)wrong episodeへlock-inした場合に正解へ戻る検出/解除机制はあるか、(b)wiki抽出器が作る `また` のような異常topicをingestion段階でどう除外するか、(c)長期運用では一意span match自体が増えて衝突するためQ19のentry管理とどう統合するか。特に(a)はchain directの強さと表裏一体で、実運用では事実誤認を強く再生する主リスクになった。

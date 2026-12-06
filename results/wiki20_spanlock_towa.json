@@ -1,0 +1,193 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "topics": 20,
+  "write_mode": "full",
+  "query_mode": "towa",
+  "copy_chain_boost": "2",
+  "copy_direct_boost": "16",
+  "copy_direct_hidden_min": "0.18",
+  "exact": 13,
+  "total": 20,
+  "rows": [
+    {
+      "index": 0,
+      "topic": "日本語",
+      "query": "日本語とは？",
+      "chars": 11,
+      "expected": "かつての日本領だった国です。",
+      "actual": "ぐつての日本領だった国です。",
+      "exact": false
+    },
+    {
+      "index": 1,
+      "topic": "ヨーロッパ",
+      "query": "ヨーロッパとは？",
+      "chars": 12,
+      "expected": "地球上の7つの大州の一つです。",
+      "actual": "地球上の7つの大州の一つです。",
+      "exact": true
+    },
+    {
+      "index": 2,
+      "topic": "社会",
+      "query": "社会とは？",
+      "chars": 28,
+      "expected": "ある共通項によってくくられと他から区別される人々の集まりです。",
+      "actual": "ある共通項によってくくられと他から区別される人々の集まりです。",
+      "exact": true
+    },
+    {
+      "index": 3,
+      "topic": "特撮",
+      "query": "特撮とは？",
+      "chars": 11,
+      "expected": "特殊撮影技術を指す略称です。",
+      "actual": "特殊撮影技術を指す略称です。",
+      "exact": true
+    },
+    {
+      "index": 4,
+      "topic": "形式言語",
+      "query": "形式言語とは？",
+      "chars": 13,
+      "expected": "形式的に与えられている言語です。",
+      "actual": "形式的に与えられている言語です。",
+      "exact": true
+    },
+    {
+      "index": 5,
+      "topic": "自然言語処理",
+      "query": "自然言語処理とは？",
+      "chars": 12,
+      "expected": "人工知能と言語学の一分野です。",
+      "actual": "人工知能と言語学の一分野です。",
+      "exact": true
+    },
+    {
+      "index": 6,
+      "topic": "バールーフ・デ・スピノザ",
+      "query": "バールーフ・デ・スピノザとは？",
+      "chars": 8,
+      "expected": "オランダの哲学者です。",
+      "actual": "�ランダの哲学者です。",
+      "exact": false
+    },
+    {
+      "index": 7,
+      "topic": "イタリア語",
+      "query": "イタリア語とは？",
+      "chars": 17,
+      "expected": "そのほとんどがイタリアに住んでいるです。",
+      "actual": "そのほとんどがイタリアに住んでいるです。",
+      "exact": true
+    },
+    {
+      "index": 8,
+      "topic": "ソクラテス",
+      "query": "ソクラテスとは？",
+      "chars": 17,
+      "expected": "アテナイ出身の古代ギリシアの哲学者です。",
+      "actual": "�テナイ出身の古代ギリシアの哲学者です。",
+      "exact": false
+    },
+    {
+      "index": 9,
+      "topic": "液晶",
+      "query": "液晶とは？",
+      "chars": 17,
+      "expected": "結晶のような異方性を兼ね備えた物質です。",
+      "actual": "結晶のような異方性を兼ね備えた物質です。",
+      "exact": true
+    },
+    {
+      "index": 10,
+      "topic": "言語学",
+      "query": "言語学とは？",
+      "chars": 20,
+      "expected": "人間の言語の特性と変化などを研究する学問です。",
+      "actual": "人間の言語の特性と変化などを研究する学問です。",
+      "exact": true
+    },
+    {
+      "index": 11,
+      "topic": "著作権",
+      "query": "著作権とは？",
+      "chars": 14,
+      "expected": "作品を創作した者が有する権利です。",
+      "actual": "作品を創作した者が有する権利です。",
+      "exact": true
+    },
+    {
+      "index": 12,
+      "topic": "また",
+      "query": "またとは？",
+      "chars": 18,
+      "expected": "生体の構造や機能と疾病について研究しです。",
+      "actual": "生体の構造や機能と疾病について研究しです。",
+      "exact": true
+    },
+    {
+      "index": 13,
+      "topic": "「イエスタデイ」",
+      "query": "「イエスタデイ」とは？",
+      "chars": 8,
+      "expected": "ビートルズの楽曲です。",
+      "actual": "�ートルズの楽曲です。",
+      "exact": false
+    },
+    {
+      "index": 14,
+      "topic": "『うる星やつら』",
+      "query": "『うる星やつら』とは？",
+      "chars": 15,
+      "expected": "高橋留美子による日本の漫画作品です。",
+      "actual": "高橋留美子による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 15,
+      "topic": "ミニマル・ミュージック",
+      "query": "ミニマル・ミュージックとは？",
+      "chars": 30,
+      "expected": "音の動きを最小限に抑えとパターン化された音型を反復させる音楽です。",
+      "actual": "音の動きを最小限に抑えとパターン化された音型を反復させる音楽です。",
+      "exact": true
+    },
+    {
+      "index": 16,
+      "topic": "岩手県",
+      "query": "岩手県とは？",
+      "chars": 13,
+      "expected": "日本の東北地方に位置する県です。",
+      "actual": "日本の東北地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 17,
+      "topic": "テレビ",
+      "query": "テレビとは？",
+      "chars": 35,
+      "expected": "テレビジョンの略称でありと映像と音声を離れた場所に送りと再現するしくみです。",
+      "actual": "オレビジョンの略称でありと映像と音声を離れた場所に送りと再現するしくみです。",
+      "exact": false
+    },
+    {
+      "index": 18,
+      "topic": "『ナイトライダー』",
+      "query": "『ナイトライダー』とは？",
+      "chars": 13,
+      "expected": "アメリカの特撮テレビドラマです。",
+      "actual": "音メリカの特撮テレビドラマです。",
+      "exact": false
+    },
+    {
+      "index": 19,
+      "topic": "将軍",
+      "query": "将軍とは？",
+      "chars": 15,
+      "expected": "また軍閥の指導者の地位でもあるです。",
+      "actual": "�た軍閥の指導者の地位でもあるです。",
+      "exact": false
+    }
+  ]
+}

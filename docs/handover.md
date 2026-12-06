@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#42)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#43)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -29,13 +29,14 @@
 - **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)
 - **推論時 episode-aware chain direct: COPY_EPISODE_CHAIN_RATIO=4 が既定**(exact prompt episode内ではchain+1 entryのexact token idを直接copy、research-log #41)
 - **memory update chunkingは1token overlap**(chunk先頭はcausal keyが無く書けないため、research-log #41)
+- **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
 - **copy dedupe: COPY_DEDUPE default off**(従来dedupeはepisode列を壊すことが判明、research-log #40)
 - width160モデル(checkpoints/japanese_greedy640_mem64_width160_seed1337.pt)も存在するが未採用
 
 ## ベンチマーク現状(v7digit)
 
 - canonical random-kind memory: 100件 91-99/100
-- wiki knowledge copy: wiki20 20/20、wiki80 **80/80**(research-log #41)
+- wiki knowledge copy: wiki20 20/20、wiki80 canonical **80/80**、paraphrase `は何/教えて/とは` **79/79/78**/80(research-log #43)
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
 - 長文value len12-40全て5/5 / 速度 CPU 1.4-2ms/char、応答0.04-0.1秒
@@ -52,12 +53,12 @@
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **wrong episode lock-in耐性**: chain directは正しいepisode再生には強いが、初手でwrong episodeへlock-inするとwrong factを強く再生しうる。検出/解除が必要
-2. **paraphrase query**: exact prompt episode biasは完全一致promptにしか効かない。span episode biasで `Xは何？` は9/20→19/20だが `教えて/とは` は低精度のまま(research-log #42)。server側canonicalizeは有効
-3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
+1. **wrong episode lock-in耐性**: chain direct/span lockは正しいepisode再生には強いが、wrong episodeへlock-inするとwrong factを強く再生する。検出/解除が必要
+2. **ingestion品質**: wiki抽出器が `また` のような異常topicを作り、全query modeでwrong recallになる。topic抽出/除外ルールが必要
+3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手。長期では一意span matchの衝突も増える
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
-copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 **80/80**(research-log #40/#41)。制御ベンチマーク上のepisode内byte continuation/termination問題は解決済み。
+copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-inでparaphraseも **78-79/80**(research-log #40/#41/#43)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題はほぼ解決済み。
 
 ## 運用ルール
 

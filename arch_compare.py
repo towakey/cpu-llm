@@ -804,7 +804,7 @@ def prompt_episode_bias(state, prompt_ids, eos_token_id, boost):
     return bias
 
 
-def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_token_id=None):
+def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_token_id=None, return_match=False):
     if not boost or state is None:
         return None
     mem_c = state[0][1]
@@ -835,7 +835,10 @@ def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_
             if matches.numel():
                 candidates.append((int(matches.numel()), offset, matches))
         if candidates:
-            matches = min(candidates, key=lambda item: (item[0], item[1]))[2]
+            best = min(candidates, key=lambda item: (item[0], item[1]))
+            matches = best[2]
+            match_count = best[0]
+            match_size = size
             match_pos = int(matches[-1])
             break
     if match_pos is None:
@@ -853,6 +856,8 @@ def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_
                 break
     bias = torch.zeros(cache_ids.numel(), dtype=torch.float32, device=cache_ids.device)
     bias[start:min(end + 1, cache_ids.numel())] = boost
+    if return_match:
+        return bias, {"answer_start": start, "end": end, "matches": match_count, "size": match_size}
     return bias
 
 
@@ -1085,6 +1090,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                     if self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
                         top_w, top_i = weights[0, -1, 1:].max(dim=0)
                         self.chain_prev_batched = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
+                    if chain_direct_entry is not None:
+                        self.chain_prev_batched = chain_direct_entry + 1
                     self.copy_direct_last = None
                     if batch == 1 and weights.size(-1) > 1:
                         self.copy_query_last = cq[0, -1].detach().clone()
@@ -1120,7 +1127,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                         # once locked into a matched episode, replay its stored token sequence
                         token_id = int(cache_token_ids[0, chain_direct_entry].item())
                         if token_id >= 0:
-                            boost = self.copy_direct_boost
+                            boost = self.copy_direct_boost * self.copy_episode_chain_ratio
                             if token_id in self.copy_direct_byte_token_ids:
                                 boost = boost * self.copy_direct_byte_ratio
                             self.copy_direct_last = (token_id, 1.0, boost)

@@ -35,14 +35,21 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
     episode_boost = float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0"))
     episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), episode_boost)
+    span_match = None
     if episode_bias is None:
-        episode_bias = ac.prompt_span_episode_bias(state, ids, stoi.get("◆"), episode_boost, stoi.get("は？\n応答: "))
+        span_result = ac.prompt_span_episode_bias(state, ids, stoi.get("◆"), episode_boost, stoi.get("は？\n応答: "), return_match=True)
+        if span_result is not None:
+            episode_bias, span_match = span_result
     for block in model.blocks:
         if hasattr(block, "copy_chain_boost"):
             block.copy_episode_bias = episode_bias
             block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
+    if span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
+        for block in model.blocks:
+            if hasattr(block, "chain_prev_batched"):
+                block.chain_prev_batched = span_match["answer_start"]
     output = []
     for _ in range(max_tokens):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)

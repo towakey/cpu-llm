@@ -61,7 +61,7 @@
 5. fact canonicalize(server側で「XはYです」を学習済みschemaに変換)+複合value蓄積+ground-truth fallback
 6. **episode内continuation/termination→exact prompt episode内のchain direct copy + 1token overlap write chunkingでwiki80 80/80**(research-log #41)
 
-<!-- 2026-12-06追記3: bs32採用(#101、throughput 3.2x品質同等)。ただしcopy-cache学習はkernel-launch-boundでGPU並行実行すると効率崩壊——学習は1本ずつserialで。crowding stress(#102)が真のfrontier: personal recall 14/20、失敗3型(gibberish/wrong-replay/schema衝突)。Q26参照。echo2実験(ECHO_RATIO=0.4 documented recipe bs32)はjapanese_bs32_docをctrlとして再測定中 -->
+<!-- 2026-12-06追記3: bs32採用(#101、throughput 3.2x品質同等)。copy-cache学習のGPU並行効率は未検証(並行jobを早期にkillしてしまい測れず。serial運用は安全側の選択)crowding stress(#102)が真のfrontier: personal recall 14/20、失敗3型(gibberish/wrong-replay/schema衝突)。Q26参照。echo2実験(ECHO_RATIO=0.4 documented recipe bs32)はjapanese_bs32_docをctrlとして再測定中 -->
 <!-- 2026-12-06追記2: knowledge index1556件(wiki531+pokemon1025、ingest_pokemon.py)。test_server_realworld_stress.py 26/26が実運用bench基準。negative-compound correction対応済。server testは全*_PATH override必須(汚染事故あり)。Q24週/月日付解決実装済 -->
 <!-- 2026-12-06追記: #95でquery echo filtering採用(server側)、#96 echo chain trainingはnegative result。#97でwiki569件ingest commit済(hermes_knowledge.json)。hermes_fast_memory.ptはcommitしない設計。validate_knowledge.pyで検証可。MSYS quirk: child bash script内exportはpythonに伝播しない——sourceかinline envで起動すること。evalenv.shをsourceしてからeval -->
 ## 現在のfrontier(未解決、優先度順)

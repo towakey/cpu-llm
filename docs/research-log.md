@@ -1884,3 +1884,5 @@ retrieval keyがsurface formにbindされるかのprobe(probe_form_binding.py)�
 ### bisect追記(#102): 失敗原因はcrowdingでなくwiki query介入
 
 bisect実験(test_crowding_bisect.py): personal fact 10件をwiki interleave/noise無しでwrite→recallしたところ**10/10全pass**。元のcrowding testでは最初の3件などが壊れたため、entry数の混雑は原因でない。**wiki queryに伴うreconsolidation writeがpersonal episodeを壊す**のが原因候補。全episodeが同一「好きなXは？」schemaを共有するため、reconsolidateされたwiki canonical episodeはpersonal episodeと構造的にほぼ同じkeyを持ち、topic tokenのみで区別される。wiki知識1556件を抱える実運用ではこのinterferenceが定常的に発生する——Q26(schema分離)の重要性を裏付ける結果。なお野菜/果物の2件はbare key衝突型で別機構(knowledge_index上の直接merge)。
+
+### 誤記訂正: #101記録の「GPU並行実行で効率崩壊」は未検証だった。並行jobは開始4-5分でkillしており、log iter0は単に500iter未到達だったため。serial運用は安全側だが並行非効率は実測されていない

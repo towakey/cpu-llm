@@ -34,6 +34,7 @@ knowledge_index = load_knowledge()
 EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))
 PORT = 8000
 BLOCK_SIZE = ac.BLOCK_SIZE
+RECONSOLIDATION_ENABLED = os.environ.get("RECONSOLIDATION", "1") != "0"
 
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
 meta = checkpoint["meta"]
@@ -354,7 +355,8 @@ class Handler(BaseHTTPRequestHandler):
                     if query_topic and query_topic not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_topic:
-                        reconsolidate_topic(query_topic)
+                        if RECONSOLIDATION_ENABLED:
+                            reconsolidate_topic(query_topic)
                     elif not is_fact_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"

@@ -1,0 +1,138 @@
+{
+  "cap": 160,
+  "base_entries": 157,
+  "without_reconsolidation": {
+    "exact_count": 9,
+    "entries": 157,
+    "mean_latency_s": 0.0471,
+    "rows": [
+      {
+        "topic": "映画",
+        "expected": "家族で見るものです。",
+        "actual": "駅に停まる乗り物です。",
+        "exact": false
+      },
+      {
+        "topic": "音楽",
+        "expected": "騒がしいものです。",
+        "actual": "騒がしいものです。",
+        "exact": true
+      },
+      {
+        "topic": "本",
+        "expected": "知識を得るものです。",
+        "actual": "知識を得るものです。",
+        "exact": true
+      },
+      {
+        "topic": "東京",
+        "expected": "大きな都市です。",
+        "actual": "大きな都市です。",
+        "exact": true
+      },
+      {
+        "topic": "猫",
+        "expected": "小さな動物です。",
+        "actual": "小さな動物です。",
+        "exact": true
+      },
+      {
+        "topic": "寿司",
+        "expected": "酢飯の料理です。",
+        "actual": "酢飯の料理です。",
+        "exact": true
+      },
+      {
+        "topic": "電車",
+        "expected": "駅に停まる乗り物です。",
+        "actual": "駅に停まる乗り物です。",
+        "exact": true
+      },
+      {
+        "topic": "山",
+        "expected": "高い地形です。",
+        "actual": "高い地形です。",
+        "exact": true
+      },
+      {
+        "topic": "川",
+        "expected": "水が流れる場所です。",
+        "actual": "水が流れる場所です。",
+        "exact": true
+      },
+      {
+        "topic": "海",
+        "expected": "広い塩水です。",
+        "actual": "広い塩水です。",
+        "exact": true
+      }
+    ]
+  },
+  "with_reconsolidation": {
+    "exact_count": 10,
+    "entries": 157,
+    "mean_latency_s": 0.0782,
+    "rows": [
+      {
+        "topic": "映画",
+        "expected": "家族で見るものです。",
+        "actual": "家族で見るものです。",
+        "exact": true
+      },
+      {
+        "topic": "音楽",
+        "expected": "騒がしいものです。",
+        "actual": "騒がしいものです。",
+        "exact": true
+      },
+      {
+        "topic": "本",
+        "expected": "知識を得るものです。",
+        "actual": "知識を得るものです。",
+        "exact": true
+      },
+      {
+        "topic": "東京",
+        "expected": "大きな都市です。",
+        "actual": "大きな都市です。",
+        "exact": true
+      },
+      {
+        "topic": "猫",
+        "expected": "小さな動物です。",
+        "actual": "小さな動物です。",
+        "exact": true
+      },
+      {
+        "topic": "寿司",
+        "expected": "酢飯の料理です。",
+        "actual": "酢飯の料理です。",
+        "exact": true
+      },
+      {
+        "topic": "電車",
+        "expected": "駅に停まる乗り物です。",
+        "actual": "駅に停まる乗り物です。",
+        "exact": true
+      },
+      {
+        "topic": "山",
+        "expected": "高い地形です。",
+        "actual": "高い地形です。",
+        "exact": true
+      },
+      {
+        "topic": "川",
+        "expected": "水が流れる場所です。",
+        "actual": "水が流れる場所です。",
+        "exact": true
+      },
+      {
+        "topic": "海",
+        "expected": "広い塩水です。",
+        "actual": "広い塩水です。",
+        "exact": true
+      }
+    ]
+  }
+}

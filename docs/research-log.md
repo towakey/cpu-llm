@@ -1372,3 +1372,17 @@ Q23で懸念していた長context劣化を現行serverで再計測した。`映
 重要な解釈上の注意: generationは各stepで `context[-BLOCK_SIZE:]` だけを見るため、遠い履歴はそもそもtransformer contextへ入らない。このtestは「数百tokenの履歴をモデルが全部使える」ことの証明ではない。一方でdecoy/partial topicは末尾64token window内に残る位置へ配置しており、少なくとも近傍のin-context distractorよりpersistent memory/canonical prompt retrievalが強いことを示す。Q23の長context劣化報告は、現行のspan lock/chain direct/canonicalize/reconsolidation導入後には少なくとも単純noiseでは再現しなかった。
 
 残る問いは、memoryへ書かれていない情報を参照する本来のlong-context能力、同じtopicの矛盾する時系列発言の解釈、fact skip規則を回避する自然な否定/過去形の影響。ただしserver実用上は「長い履歴を覚えるtransformer」ではなく「persistent memoryを引く retrieval system」として設計を進めるのが筋が良さそう。
+
+## 53. 階層memoryがcopy-cache capacity wallを実HTTPで回避(2026-12-06)
+
+recall-driven reconsolidationの効果をcapacity境界で直接測るため、`MAX_COPY_ENTRIES=160` の小さいcacheで10件のfactをwriteし、同じmemory snapshotからreconsolidation off/onを比較する実HTTP testを追加した。
+
+結果:
+- write後base entries157/160
+- reconsolidation off: **9/10 exact**。最初に書いた `映画` episodeはevictされ、`家族で見るものです。` ではなく `駅に停まる乗り物です。` をwrong replay
+- reconsolidation on: **10/10 exact**。`映画` だけでなく全topicを正確再生
+- mean latency: off約0.047s/query、on約0.078s/query。cache miss時の再構成writeを含めてもCPU実用圏
+
+このtest中にcontrol bugも見つかった。`RECONSOLIDATION=0` のときquery topic処理がfallthroughし、既知topicまでgeneric unknown fallbackへ落ちていた。分支を修正し、offではcopy cacheだけの素の挙動を測れるようにした。
+
+判断: 階層memoryは「capacity超過で古いepisodeが消える」問題を実用上かなり強く緩和する。特に重要なのは、off側の失敗が空回答ではなくwrong replayだったことで、cache missを放置するとhallucination化する一方、indexから再構成すれば正しいepisodeへ戻せること。copy cache単体の長期記憶能力とは分けて評価する必要があるが、HermesAgent実用系ではこの階層化を既定路線にしてよさそう。

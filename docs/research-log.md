@@ -1568,3 +1568,11 @@ Q24の時間表現を1段拡張し、`おととい` / `一昨日` / `N日前` / 
 実HTTP testでは `おととい映画を見ました` と `二日前本を読んだ` を書き込み、3種類のquery表現すべてで `2日前映画を見ました\n本を読んだ。` をexact再生できた。cache clear後もpersistent indexからreconsolidateでき、未知の `3日前` はunknown応答だった。event memory/count correction/replacement regressionは無退行。
 
 これは相対表現同士のcanonical化であり、真の日付解決ではない。`昨日` と書かれたeventが翌日も `昨日` のまま残る問題は未解決で、恒久運用にはwrite時の絶対日付metadataとquery時relative date解決が必要。
+
+## 78. 対象省略の回数取消し(2026-12-06)
+
+`いや、そのうち一回は違う` のようにtopic/actionを省略した回数取消しを追加した。現行event memoryは同一eventをaggregate countとして保持するため、どの個別発話が誤りかを特定できなくても、countを1減らすだけでtopic/time回答の整合は取れる。対象は直近に書かれたeventとみなすshortcutで、会話中の参照解決ではない。
+
+実HTTP regressionでは `今日音楽を聞いた` を2回書いた後、`いや、そのうち一回は違う` で `今日音楽を聞いた。` へ減算できることを確認した。既存の3回→2回訂正、cache clear後再生、明示差分減算、0回削除、time queryは無退行。
+
+残る限界は、直近write以外を指す場合や複数eventをまたぐ参照には対応していないこと。`最後のは嘘` `さっきの話` のような指示語は、write orderではなくdiscourse stateが必要。またaggregate countだけでは日付またぎ反復の内訳を表現できない。

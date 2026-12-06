@@ -11,6 +11,9 @@
   "time_actual": "昨日映画を見ました。",
   "time_exact": true,
   "zero_unknown_ok": true,
+  "bare_reduced": "今日音楽を聞いた。",
+  "bare_reduced_exact": true,
+  "bare_count_ok": true,
   "delete_ok": true,
   "order_ok": true,
   "count_ok": true

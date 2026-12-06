@@ -52,6 +52,10 @@ count1 = post("映画の経験は？")
 time_actual = post("昨日何をした？")
 post("いや、昨日映画を見たのは0回だけ")
 zero_unknown = post("映画の経験は？")
+for _ in range(2):
+    post("今日音楽を聞いた")
+post("いや、そのうち一回は違う")
+bare_reduced = post("音楽の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -67,6 +71,9 @@ result = {
     "time_actual": time_actual,
     "time_exact": time_actual == "昨日映画を見ました。",
     "zero_unknown_ok": zero_unknown == "映画の経験はまだ覚えていません。",
+    "bare_reduced": bare_reduced,
+    "bare_reduced_exact": bare_reduced == "今日音楽を聞いた。",
+    "bare_count_ok": srv.experience_index.get("__counts__", {}).get("今日音楽を聞いた") == 1,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

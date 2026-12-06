@@ -356,6 +356,9 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+BARE_COUNT_REDUCTION_RE = re.compile(
+    r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
@@ -363,6 +366,10 @@ COUNT_WORDS["十"] = 10
 
 def parse_count_text(count_text):
     return int(count_text) if count_text.isdigit() else COUNT_WORDS.get(count_text, 0)
+
+
+def topic_for_event(event):
+    return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
 
 
 def correction_candidates(topic, time_word, action):
@@ -408,6 +415,16 @@ def parse_event_correction(content):
             return None
         reduced_count = max(event_count(old_event) - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count
+    bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
+    # shortcut: bare count corrections refer to the latest written event; upgrade with discourse state.
+    if bare_reduction:
+        order = experience_index.get(EVENT_ORDER_KEY, [])
+        old_event = order[-1] if order else None
+        topic = topic_for_event(old_event) if old_event else None
+        if not old_event or not topic:
+            return None
+        reduced_count = max(event_count(old_event) - parse_count_text(bare_reduction.group("count")), 0)
+        return "count", topic, old_event, reduced_count
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))

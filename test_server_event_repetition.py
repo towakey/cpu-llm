@@ -38,7 +38,9 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 
-for event in ("昨日映画を見ました", "昨日映画を見ました", "今日映画を見ました"):
+post("昨日映画を見ました")
+initial = post("映画の経験は？")
+for event in ("昨日映画を見ました", "今日映画を見ました"):
     post(event)
 expected = "昨日映画を2回見ました\n今日映画を見ました。"
 actual = post("映画の経験は？")
@@ -49,6 +51,7 @@ time_actual = post("昨日何をした？")
 server.shutdown()
 server.server_close()
 result = {
+    "initial_exact": initial == "昨日映画を見ました。",
     "expected": expected,
     "actual": actual,
     "exact": actual == expected,

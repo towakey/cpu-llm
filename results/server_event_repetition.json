@@ -1,4 +1,5 @@
 {
+  "initial_exact": true,
   "expected": "昨日映画を2回見ました\n今日映画を見ました。",
   "actual": "昨日映画を2回見ました\n今日映画を見ました。",
   "exact": true,

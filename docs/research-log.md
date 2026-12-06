@@ -1491,7 +1491,7 @@ boundary ablationでは、comma連結はrepeat、periodだけでは早期終端�
 
 canonical化では `昨日映画を2回見ました` のように、time+topicの直後ではなく `を` の後へ回数を入れる。同一actionで時間だけ違い、かつ全部1回なら従来どおり `今日・今朝に映画を見ました` へ圧縮し、どれかが2回以上ならnewline列のまま回数入りeventへ分解する。
 
-`test_server_event_repetition.py` では `昨日映画を見ました` を2回+`今日映画を見ました` を1回書き、`映画の経験は？` が `昨日映画を2回見ました\n今日映画を見ました。`、cache clear後もexact、`昨日何をした？` も `昨日映画を2回見ました。` とexactだった。`__order__` は重複せず、既存event regression(time圧縮・時間横断・複数action)も全てexactを維持した。残課題は回数の訂正/取消し、漢数字/数字表現の選択、`2回` 以上のaggregate rewriteが長期運用で退行しないかの確認。
+`test_server_event_repetition.py` では `昨日映画を見ました` を2回+`今日映画を見ました` を1回書き、`映画の経験は？` が `昨日映画を2回見ました\n今日映画を見ました。`、cache clear後もexact、`昨日何をした？` も `昨日映画を2回見ました。` とexactだった。`__order__` は重複せず、既存event regression(time圧縮・時間横断・複数action)も全てexactを維持した。残課題は回数の訂正/取消し、漢数字/数字表現の選択、多数回・長期運用での確認。なおqueryで1回版をreconsolidateした後に2回目をwriteして再queryするinterleave rewriteでもexactを確認した。
 
 ## 67.否定形correctionでevent削除(2026-12-06)
 

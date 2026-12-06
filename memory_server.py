@@ -231,7 +231,8 @@ def message_content(message):
     return content
 
 
-FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|(?:(?!好きな)[^は？\s、。]{1,15})は[^。？、]{1,30}(?:です[。]?|で[、。]))")
+GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は)(?P<value>[^。？、]{1,30})(?:です|だ|である)[。]?|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]")
+FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
 
 
 def is_fact_write(content):
@@ -296,8 +297,8 @@ def latest_user_memory_text(messages):
             # shortcut: canonicalize generic "XはYです" clauses (including compound sentences) into the trained
             # favorite-schema; the memory mechanism is semantics-agnostic. upgrade by schema-general copy training, see open-questions Q22
             parts = []
-            for clause in re.finditer(r"([^は？\s、。]{1,15})は([^。？、]{1,30})(?:です|で[、。])", content):
-                name, value = clause.group(1), clause.group(2)
+            for clause in GENERIC_FACT_RE.finditer(content):
+                name, value = clause.group("name") or clause.group("name2"), clause.group("value") or clause.group("value2")
                 if not name.startswith("好きな"):
                     parts.append((name, value))
             if parts:

@@ -1348,3 +1348,13 @@ server側で文頭の `いや` / `違う` / `違います` / `訂正` / `本当�
 実HTTP testでは `音楽は静かなものです。` → `いや、音楽は騒がしいものです。` とした後、`音楽とは？` がcache eviction前後とも `騒がしいものです。` を返し、`knowledge_index` も `["騒がしいもの"]` のみになることを確認した。
 
 制限: correction markerは文頭明示形だけ。`やっぱり`、否定形での部分訂正、複数aspectのうち1件だけ消す操作、話者ごとの意図推定は未対応。ただし「間違いをユーザーが明示訂正したら古い知識を残さない」という長期memoryの最小安全性は確保できた。
+
+## 51. 自然な定義文 `XとはYだ` のcanonical化(2026-12-06)
+
+serverのgeneric fact parserは `XはYです` だけを前提としており、自然な定義文 `本とは知識を得るものだ。` はtopicを `本と` と誤分割し、しかも終止形 `だ` をfactとして扱えなかった。この場合 `本とは？` と聞いてもindex keyが `本` ではないためunknown fallbackへ落ち、書いた知識を使えない。
+
+parserを修正し、`とは` をdefinition markerとしてtopicから除外するようname captureをlazy化した。併せて終止形 `です` だけでなく `だ` / `である` もfact writeとして受け付ける。memoryへの書き込み自体は従来どおりcanonical `好きな{topic}は？` schemaへ変換するため、model/copy側の学習は不要。
+
+実HTTP testでは `本とは知識を得るものだ。` をwrite後、copy cacheを空にして `本とは？` を聞くと、index key `本` からreconsolidateされて `知識を得るものです。` を返した。既存の `映画は家族で見るものです。`、correction、unknown fallbackのtestも全て維持。
+
+これはQ22の選択肢(b)「server側canonicalize」を自然文の範囲へ少し広げたもの。残る制限は形容詞終止(`寒い`)、体言止め、複合文の意味分割、長いvalue(30字制限)、話者の数量/時間修飾の扱い。自然文理解をregexで無限に増やすのは限界があるため、次は「書き込み意味を保つ最小canonical化」と「過剰canonicalizeで嘘を覚えない」境界のtestが必要。

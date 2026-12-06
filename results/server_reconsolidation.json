@@ -15,5 +15,8 @@
   "correction_after_evict": "騒がしいものです。",
   "correction_expected": "騒がしいものです。",
   "correction_exact": true,
-  "correction_index_ok": true
+  "correction_index_ok": true,
+  "natural_actual": "知識を得るものです。",
+  "natural_exact": true,
+  "natural_index_ok": true
 }

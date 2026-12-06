@@ -56,7 +56,7 @@ wiki LM学習(WIKI_RATIO=0.3)で非定型生成が微増した一方、kanji cop
 
 ## Q22: schema汎化とcopy fidelityの両立
 
-generic「XはYです。」episodesで retrievalは強く一般化したが、copy continuation/terminationが崩れ実用exactに届かず、realword/canonicalも退行(v8実験、不採用)。retrieval keyはschema-generalなのにcopy側が容量を食うのがボトルネック。選択肢: (a)大きめモデルで再挑戦 (b)server側でgeneric文を既存schemaへcanonicalize(学習不要・安い) (c)copy termination専用の学習強化。どれが本質解か?
+generic「XはYです。」episodesで retrievalは強く一般化したが、copy continuation/terminationが崩れ実用exactに届かず、realword/canonicalも退行(v8実験、不採用)。現状の実用解は(b)server側canonicalizeで、`XはYです` に加えて `XとはYです/だ/である` も既存schemaへ変換する(research-log #51)。学習によるschema汎化(a/c)は未解決。残る問いは、regex canonicalizeをどこまで広げるか、過剰canonicalizeで意味を曲げて覚えないか、長文/複合文/形容詞終止をどう扱うか。
 
 ## Q23: 経験蓄積によるmemory劣化(最重要frontier)
 

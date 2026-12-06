@@ -63,6 +63,9 @@ post("いや、音楽は騒がしいものです。")
 correction_before_evict = post("音楽とは？")
 srv.memory_state = None
 correction_after_evict = post("音楽とは？")
+post("本とは知識を得るものだ。")
+srv.memory_state = None
+natural_actual = post("本とは？")
 server.shutdown()
 server.server_close()
 
@@ -84,6 +87,9 @@ result = {
     "correction_expected": "騒がしいものです。",
     "correction_exact": correction_before_evict == "騒がしいものです。" and correction_after_evict == "騒がしいものです。",
     "correction_index_ok": srv.knowledge_index.get("音楽") == ["騒がしいもの"],
+    "natural_actual": natural_actual,
+    "natural_exact": natural_actual == "知識を得るものです。",
+    "natural_index_ok": srv.knowledge_index.get("本") == ["知識を得るもの"],
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

@@ -416,10 +416,11 @@ def parse_event_correction(content):
         reduced_count = max(event_count(old_event) - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
-    # shortcut: bare count corrections refer to the latest written event; upgrade with discourse state.
     if bare_reduction:
         order = experience_index.get(EVENT_ORDER_KEY, [])
-        old_event = order[-1] if order else None
+        old_event = DISCOURSE_LAST_EVENT if topic_for_event(DISCOURSE_LAST_EVENT) else None
+        if not old_event:
+            old_event = order[-1] if order else None
         topic = topic_for_event(old_event) if old_event else None
         if not old_event or not topic:
             return None
@@ -444,6 +445,7 @@ def parse_event_correction(content):
 
 
 def delete_experience_event(topic, event):
+    global DISCOURSE_LAST_EVENT
     events = experience_index.get(topic, [])
     if event not in events:
         return False
@@ -454,6 +456,8 @@ def delete_experience_event(topic, event):
     order = experience_index.get(EVENT_ORDER_KEY, [])
     if event in order:
         order.remove(event)
+    if DISCOURSE_LAST_EVENT == event:
+        DISCOURSE_LAST_EVENT = order[-1] if order else None
     save_experience_index(experience_index)
     return True
 
@@ -461,6 +465,7 @@ def delete_experience_event(topic, event):
 MAX_EVENTS_PER_RESPONSE = 5
 EVENT_ORDER_KEY = "__order__"
 EVENT_COUNT_KEY = "__counts__"
+DISCOURSE_LAST_EVENT = None
 
 
 def event_count(event):
@@ -516,6 +521,8 @@ def experience_order():
 
 
 def write_experience_event(topic, event):
+    global DISCOURSE_LAST_EVENT
+    DISCOURSE_LAST_EVENT = event
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     if event not in events:
@@ -669,6 +676,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
+        global DISCOURSE_LAST_EVENT
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -690,16 +698,23 @@ class Handler(BaseHTTPRequestHandler):
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     if tq:
                         time_word = canonical_time_word(tq.group(1))
-                        if not events_for_time(time_word):
+                        time_events = events_for_time(time_word)
+                        if not time_events:
                             unknown_reply = time_word + "の経験はまだ覚えていません。"
-                        elif RECONSOLIDATION_ENABLED:
-                            reconsolidate_time_events(time_word)
+                        else:
+                            DISCOURSE_LAST_EVENT = time_events[-1]
+                            if RECONSOLIDATION_ENABLED:
+                                reconsolidate_time_events(time_word)
                     elif eq:
                         event_topic = eq.group(1)
                         if event_topic not in experience_index:
                             unknown_reply = event_topic + "の経験はまだ覚えていません。"
-                        elif RECONSOLIDATION_ENABLED:
-                            reconsolidate_experience(event_topic)
+                        else:
+                            topic_events = experience_index.get(event_topic, [])
+                            if topic_events:
+                                DISCOURSE_LAST_EVENT = topic_events[-1]
+                            if RECONSOLIDATION_ENABLED:
+                                reconsolidate_experience(event_topic)
                     elif query_topic and query_topic not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_topic:

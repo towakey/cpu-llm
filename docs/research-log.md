@@ -1576,3 +1576,11 @@ Q24の時間表現を1段拡張し、`おととい` / `一昨日` / `N日前` / 
 実HTTP regressionでは `今日音楽を聞いた` を2回書いた後、`いや、そのうち一回は違う` で `今日音楽を聞いた。` へ減算できることを確認した。既存の3回→2回訂正、cache clear後再生、明示差分減算、0回削除、time queryは無退行。
 
 残る限界は、直近write以外を指す場合や複数eventをまたぐ参照には対応していないこと。`最後のは嘘` `さっきの話` のような指示語は、write orderではなくdiscourse stateが必要。またaggregate countだけでは日付またぎ反復の内訳を表現できない。
+
+## 79. bare correctionの discourse 参照(2026-12-06)
+
+#78のbare count correctionは直近writeを指すだけだったため、直近に別topicを書くと誤ったeventを減らす問題があった。そこでserver内に最小限のdiscourse stateを追加し、event writeだけでなく、topic/time queryで実際に参照したeventも `DISCOURSE_LAST_EVENT` へ記録するようにした。bare correctionはまずこの参照eventを使い、無効ならwrite orderの末尾へfallbackする。
+
+実HTTP regressionでは `昨日漫画を読みました` ×2の後に `今日音楽を聞いた` を書き、`漫画の経験は？` を挟んでから `いや、そのうち一回は違う` とした場合でも、音楽ではなく漫画が1回へ減ることを確認した。既存のcount correction regressionは無退行。
+
+残る限界は、参照が1eventだけの単純なlast-event pointerであること。`最後のは嘘` `さっきの話` のような指示語や、複数event・複数話者・server restartをまたぐ会話参照は未対応。

@@ -1,0 +1,17 @@
+{
+  "before": "昨日・今日に映画を見ました。",
+  "movie_expected": "今日映画を見ました。",
+  "movie_actual": "今日映画を見ました。",
+  "movie_exact": true,
+  "book_expected": "昨日本を読んだ。",
+  "book_actual": "昨日本を読んだ。",
+  "book_exact": true,
+  "movie_after_evict_exact": true,
+  "book_after_evict_exact": true,
+  "time_actual": "昨日本を読んだ。",
+  "time_exact": true,
+  "movie_index_ok": true,
+  "book_index_ok": true,
+  "order_ok": true,
+  "count_ok": true
+}

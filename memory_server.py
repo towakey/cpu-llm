@@ -308,26 +308,46 @@ EVENT_NEGATIVE_RE = re.compile(
     r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
 )
+EVENT_REPLACEMENT_RE = re.compile(
+    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
+
+
+def correction_candidates(topic, time_word, action):
+    event_prefix = time_word + topic + "を"
+    candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
+    if len(candidates) > 1:
+        candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
         return None
-    match = EVENT_NEGATIVE_RE.fullmatch(prefix.group("rest").strip())
+    rest = prefix.group("rest").strip()
+    replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
+    if replacement:
+        positive_match = EVENT_WRITE_RE.fullmatch(replacement.group("positive").strip())
+        if not positive_match:
+            return None
+        positive_time = positive_match.group("time") or replacement.group("time") or ""
+        positive_topic = positive_match.group("topic")
+        positive_event = positive_time + positive_topic + "を" + positive_match.group("action")
+        old_event = correction_candidates(
+            replacement.group("topic"), replacement.group("time") or "", replacement.group("wrong_action")
+        )
+        return "replace", replacement.group("topic"), old_event, positive_topic, positive_event
+    match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None
     topic = match.group("topic")
-    time_word = match.group("time") or ""
-    event_prefix = time_word + topic + "を"
-    candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
-    if len(candidates) > 1:
-        negative_action = match.group("action")
-        candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == negative_action[0]]
-    if len(candidates) != 1:
+    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"))
+    if not old_event:
         return None
-    return topic, candidates[0]
+    return "delete", topic, old_event
 
 
 def delete_experience_event(topic, event):
@@ -402,6 +422,20 @@ def experience_order():
     return order
 
 
+def write_experience_event(topic, event):
+    events = experience_index.setdefault(topic, [])
+    counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
+    if event not in events:
+        events.append(event)
+        counts[event] = 1
+        order = experience_order()
+        if event not in order:
+            order.append(event)
+    else:
+        counts[event] = counts.get(event, 1) + 1
+    save_experience_index(experience_index)
+
+
 def events_for_time(time_word):
     events = [event for event in experience_order() if event.startswith(time_word)]
     return events[-MAX_EVENTS_PER_RESPONSE:]
@@ -459,25 +493,23 @@ def latest_user_memory_text(messages):
             content = message_content(message)
             event_correction = parse_event_correction(content)
             if event_correction:
-                delete_experience_event(*event_correction)
+                kind = event_correction[0]
+                if kind == "replace":
+                    _, old_topic, old_event, new_topic, new_event = event_correction
+                    if old_event:
+                        delete_experience_event(old_topic, old_event)
+                    write_experience_event(new_topic, new_event)
+                else:
+                    _, topic, event = event_correction
+                    delete_experience_event(topic, event)
                 return ""
             event_write = parse_event_write(content)
             if event_write:
                 topic, event = event_write
-                events = experience_index.setdefault(topic, [])
-                counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
-                if event not in events:
-                    events.append(event)
-                    counts[event] = 1
-                    order = experience_order()
-                    if event not in order:
-                        order.append(event)
-                else:
-                    counts[event] = counts.get(event, 1) + 1
-                save_experience_index(experience_index)
+                write_experience_event(topic, event)
                 if RECONSOLIDATION_ENABLED:
                     return ""
-                return canonical_event_text(topic, events)
+                return canonical_event_text(topic, experience_index.get(topic, []))
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()

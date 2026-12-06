@@ -1552,3 +1552,11 @@ regressionはscaling 49/49、episode eviction 4/4、interleaved important 3/3・
 実HTTP testを修正し、cap90・filler6件・各fillerを1回queryしてaccess1へ揃えた。corrected factはwrite時のrecall相当でboostなしでもaccess1になるため、one-shot fillerだけでは差が出ず、同じaccess1の競合を作る必要があった。この条件ではboostなしはcorrected episodeがcacheから消え、boostありはaccess2で残存した。最終回答は両条件でexactだが、これはpersistent indexのreconsolidationによるもので、working memory残存率はboostありだけ改善した。
 
 またcacheにはchunk先頭の `ユーザー: ` が書かれないため、canonical episodeの存在/アクセス計測はfull sequenceだけでなく `canonical[1:]` も見る必要がある。これを直すまでaccessが0に見えていたのは計測artifactだった。結論として、#74のrewrite importanceは実HTTPでも小さなcap競合下で有効。一方で、単一大episodeがcapの大部分を占めるとfrequency/importanceに関係なく追い出される設計限界が残る。
+
+## 76. 回数の部分的な取消し(2026-12-06)
+
+Q24の残課題だった自然な部分取消しの第一歩として、`いや、昨日映画を見たのは1回分違う` / `1回分は違います` 型を回数の減算correctionとして解釈するようにした。絶対回数訂正 `N回だけ` は上書きだが、`N回分違う` は現在回数からNを引き、0以下ならevent削除として扱う。
+
+実HTTP regressionでは3回記録→`2回だけ`訂正→cache clear後も2回→`1回分違う`で1回へ減算、`一回だけ`の日本語数詞訂正、時間横断query、0回削除がすべてexactだった。event repetition/replacement regressionも無退行。
+
+残る限界は、この形式は明示的な回数差分だけを扱うparser拡張であり、「そのうち1回は違う」「最後のは嘘」など対象を特定しない自然言い換えは未対応。また減算は現在のaggregate countに依存するため、どの個別発話が誤りだったかの履歴までは保持していない。

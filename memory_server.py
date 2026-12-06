@@ -335,9 +335,17 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
+EVENT_COUNT_REDUCTION_RE = re.compile(
+    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
+
+
+def parse_count_text(count_text):
+    return int(count_text) if count_text.isdigit() else COUNT_WORDS.get(count_text, 0)
 
 
 def correction_candidates(topic, time_word, action):
@@ -373,9 +381,16 @@ def parse_event_correction(content):
         )
         if not old_event:
             return None
-        count_text = count_correction.group("count")
-        count = int(count_text) if count_text.isdigit() else COUNT_WORDS.get(count_text, 0)
-        return "count", count_correction.group("topic"), old_event, count
+        return "count", count_correction.group("topic"), old_event, parse_count_text(count_correction.group("count"))
+    count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
+    if count_reduction:
+        old_event = correction_candidates(
+            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action")
+        )
+        if not old_event:
+            return None
+        reduced_count = max(event_count(old_event) - parse_count_text(count_reduction.group("count")), 0)
+        return "count", count_reduction.group("topic"), old_event, reduced_count
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))

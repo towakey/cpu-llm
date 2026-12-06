@@ -45,6 +45,8 @@ post("いや、昨日映画を見たのは2回だけ")
 count2 = post("映画の経験は？")
 srv.memory_state = None
 count2_after_evict = post("映画の経験は？")
+post("いや、昨日映画を見たのは1回分違う")
+reduced = post("映画の経験は？")
 post("いや、昨日映画を見たのは一回だけ")
 count1 = post("映画の経験は？")
 time_actual = post("昨日何をした？")
@@ -58,6 +60,8 @@ result = {
     "count2": count2,
     "count2_exact": count2 == "昨日映画を2回見ました。",
     "count2_after_evict_exact": count2_after_evict == "昨日映画を2回見ました。",
+    "reduced": reduced,
+    "reduced_exact": reduced == "昨日映画を見ました。",
     "count1": count1,
     "count1_exact": count1 == "昨日映画を見ました。",
     "time_actual": time_actual,

@@ -1,16 +1,16 @@
 {
-  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_width160r2_seed1337.pt",
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
   "query_update": false,
-  "exact": 46,
+  "exact": 48,
   "total": 49,
-  "accuracy": 0.9387755102040817,
+  "accuracy": 0.9795918367346939,
   "groups": {
     "length-1": {
       "exact": 5,
       "total": 5
     },
     "length-2": {
-      "exact": 3,
+      "exact": 5,
       "total": 5
     },
     "length-3": {
@@ -26,7 +26,7 @@
       "total": 5
     },
     "length-8": {
-      "exact": 4,
+      "exact": 5,
       "total": 5
     },
     "schema": {
@@ -38,7 +38,7 @@
       "total": 10
     },
     "noise": {
-      "exact": 5,
+      "exact": 4,
       "total": 5
     }
   },
@@ -103,15 +103,15 @@
       "group": "length-2",
       "case": "len2-3",
       "expected": "ルょです。",
-      "actual": "ルーです。",
-      "exact": false
+      "actual": "ルょです。",
+      "exact": true
     },
     {
       "group": "length-2",
       "case": "len2-4",
       "expected": "さょです。",
-      "actual": "さんです。",
-      "exact": false
+      "actual": "さょです。",
+      "exact": true
     },
     {
       "group": "length-3",
@@ -229,8 +229,8 @@
       "group": "length-8",
       "case": "len8-1",
       "expected": "らのちどばょなてです。",
-      "actual": "らのちどばモなてです。",
-      "exact": false
+      "actual": "らのちどばょなてです。",
+      "exact": true
     },
     {
       "group": "length-8",
@@ -376,8 +376,8 @@
       "group": "noise",
       "case": "noise-4",
       "expected": "すしです。",
-      "actual": "すしです。",
-      "exact": true
+      "actual": "ケは。",
+      "exact": false
     },
     {
       "group": "noise",

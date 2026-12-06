@@ -69,10 +69,10 @@ if os.environ.get("COPY_DEDUPE") == "0":
     for block in model.blocks:
         if hasattr(block, "copy_dedupe"):
             block.copy_dedupe = False
-if os.environ.get("COPY_CHAIN_BOOST"):
-    for block in model.blocks:
-        if hasattr(block, "copy_chain_boost"):
-            block.copy_chain_boost = float(os.environ["COPY_CHAIN_BOOST"])
+# continuation chaining: inference-time fix for shared-prefix copy interference (Q23, research-log #34)
+for block in model.blocks:
+    if hasattr(block, "copy_chain_boost"):
+        block.copy_chain_boost = float(os.environ.get("COPY_CHAIN_BOOST", "2.0"))
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()

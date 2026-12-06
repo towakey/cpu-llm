@@ -1134,3 +1134,14 @@ ingest_wiki_facts.py: wiki記事の冒頭文をheuristic parsingし、topic毎�
 実測の正直な結果: 一部topic(ヨーロッパ/イタリア語/特撮/形式言語)では正確な知識応答が成立するが、**漢字topicが混雑するとcontinuation干渉で中途半端に正解して途中で別factにdriftする**(ソクラテス→アテナイ出身までは正しく、その後別topicの内容に混入)。20topicでも発生——Q23のcopy continuation干渉がそのまま出ている。byte-level漢字keyの混雑耐性が知識スケールの実効天井を決めている。
 
 結論: retrieval-grounded知識応答は**原理的には動作する**が、実用品質にはcontinuation干渉のアーキテクチャ的解決(Q23 frontier)が必要。知識量を増やすほどこの問題が顕在化するため、実はこの方向はQ23解決の最も強い動機づけでもある。
+
+## 34. Q23突破——batched読み出しpathへのcontinuation chaining(2026-12-06)
+
+**決定的な計装観測**: shared-prefix valueの分岐点で、正解entryと他fact entryの重みが0.526 vs 0.474の僅差になり、**soft-weighted averageが両方のcontinuationを混ぜたベクトル**を产出——headはそれを「です」とdecodeする。混線でなく「混合」だった。
+
+** chain boostが効かなかった真因**: 実装が逐語write pathにのみあり、generationが実際に使うbatched読み出しpathには存在しなかった。batched pathに実装し直したところ:
+- かきく→さくらもち・あいう→さくらんぼ・**東京→日本の首都・富士山→日本一高い山全て正解**(最難関のkanji pair含む)
+- boost 2.0でscaling 49/49・kanji 10/10・realword 10/10完全無退行(boost 8だとrepeat patternで-5退行——repeatは線形連鎖しないため)
+- **推論時のみ・学習不要**の修正としてserver既定ON(COPY_CHAIN_BOOST=2.0)
+
+残る限界(正直な評価): wiki 80topic環境では一部topic(ソクラテス/社会/日本語)が依然drift。first-token選択ミスへのchain増幅、episode境界をまたぐchain+1、byte-level長valueの途中driftが残課題。知識応答は半数強が正確・残りが部分的という水準。次の一手: episode境界認識(write時のentryにepisode idを埋め込むか、chainを同key群内に限定)。

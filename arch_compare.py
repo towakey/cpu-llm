@@ -851,7 +851,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.memory_dim = memory_dim
         self.copy_output_scale = 1.0
         # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
-        self.copy_chain_boost = 0.0
+        self.copy_chain_boost = float(_os.environ.get("COPY_CHAIN_BOOST", "0"))
         self.copy_dedupe = True
         self.alpha_scale = alpha_scale
         self.theta_scale = theta_scale
@@ -961,7 +961,18 @@ class DualNextTokenMemoryBlock(nn.Module):
                     entry_scores = cache_scores(cq, keys, crowd_beta)
                     entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
                     scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
+                    # continuation chaining in the batched read path: generation produces one token per pass,
+                    # so the chain reference is the previous pass's winning entry (research-log #34)
+                    if self.copy_chain_boost and batch == 1 and getattr(self, "chain_prev_batched", None) is not None:
+                        nxt = self.chain_prev_batched + 1
+                        if 1 <= nxt < scores.size(-1):
+                            scores[0, -1, nxt] = scores[0, -1, nxt] + self.copy_chain_boost
                     weights = F.softmax(scores, dim=-1)
+                    if self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
+                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                        self.chain_prev_batched = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
+                    if getattr(self, "copy_debug", None) is not None and batch == 1:
+                        self.copy_debug.append((-1, scores[0, -1].detach().clone(), weights[0, -1].detach().clone()))
                     out_c = torch.bmm(weights[:, :, 1:], values)
                 else:
                     weights = torch.softmax(null_scores * torch.exp(self.copy_cache_logit_scale), dim=-1)
@@ -1000,6 +1011,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                     if 1 <= nxt < scores.size(1) and all_valid[0, nxt]:
                         scores[0, nxt] = scores[0, nxt] + self.copy_chain_boost
                 weights = F.softmax(scores, dim=1)
+                if getattr(self, "copy_debug", None) is not None and batch == 1:
+                    self.copy_debug.append((t, scores[0].detach().clone(), weights[0].detach().clone()))
                 if self.copy_chain_boost and batch == 1 and weights.size(1) > 1:
                     top_w, top_i = weights[0, 1:].max(dim=0)
                     chain_prev = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None

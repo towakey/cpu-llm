@@ -64,6 +64,19 @@ srv.memory_state = None
 music_yesterday_twice = post("昨日何をした？")
 music_two_days_after = post("2日前何をした？")
 music_topic = post("音楽の経験は？")
+initial_music_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+initial_music_total = srv.event_count("昨日音楽を聞いた")
+post("いや、昨日音楽を聞いたのは1回だけ")
+srv.memory_state = None
+music_topic_corrected = post("音楽の経験は？")
+corrected_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+corrected_total = srv.event_count("昨日音楽を聞いた")
+post("いや、2日前音楽を聞いたのは1回分違う")
+srv.memory_state = None
+music_topic_reduced = post("音楽の経験は？")
+music_two_days_removed = post("2日前何をした？")
+reduced_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+reduced_total = srv.event_count("昨日音楽を聞いた")
 server.shutdown()
 server.server_close()
 result = {
@@ -83,9 +96,15 @@ result = {
     "music_two_days_exact": music_two_days == "2日前音楽を聞いた。",
     "music_yesterday_twice_exact": music_yesterday_twice == "昨日音楽を2回聞いた。",
     "music_two_days_after_exact": music_two_days_after == "2日前音楽を聞いた。",
-    "music_date_counts_ok": srv.experience_index.get("__dates__", {}).get("昨日音楽を聞いた") == {"2026-12-06": 1, "2026-12-07": 2} and srv.event_count("昨日音楽を聞いた") == 3,
+    "music_date_counts_ok": initial_music_counts == {"2026-12-06": 1, "2026-12-07": 2} and initial_music_total == 3,
     "music_topic": music_topic,
     "music_topic_exact": music_topic == "2日前音楽を聞いた\n昨日音楽を2回聞いた。",
+    "music_topic_corrected": music_topic_corrected,
+    "music_topic_corrected_exact": music_topic_corrected == "2日前・昨日に音楽を聞いた。",
+    "corrected_counts_ok": corrected_counts == {"2026-12-06": 1, "2026-12-07": 1} and corrected_total == 2,
+    "music_topic_reduced_exact": music_topic_reduced == "昨日音楽を聞いた。",
+    "music_two_days_removed_ok": music_two_days_removed == "2日前の経験はまだ覚えていません。",
+    "reduced_counts_ok": reduced_counts == {"2026-12-07": 1} and reduced_total == 1,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

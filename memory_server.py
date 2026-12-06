@@ -529,8 +529,22 @@ def bare_correction_target():
 
 
 def correction_candidates(topic, time_word, action):
+    events = experience_index.get(topic, [])
+    target_date = time_target_date(time_word) if time_word else None
+    if target_date:
+        candidates = []
+        for event in events:
+            if target_date not in event_date_counts(event):
+                continue
+            rest = event[len(event_time_prefix(event)):]
+            prefix = topic + "を"
+            event_action = rest[len(prefix):] if rest.startswith(prefix) else rest
+            if event_action and event_action[0] == action[0]:
+                candidates.append(event)
+        if len(candidates) == 1:
+            return candidates[0]
     event_prefix = canonical_time_word(time_word) + topic + "を"
-    candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
+    candidates = [event for event in events if event.startswith(event_prefix)]
     candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
     return candidates[0] if len(candidates) == 1 else None
 
@@ -561,7 +575,8 @@ def parse_event_correction(content):
         )
         if not old_event:
             return None
-        return "count", count_correction.group("topic"), old_event, parse_count_text(count_correction.group("count"))
+        target_date = time_target_date(count_correction.group("time") or "") if count_correction.group("time") else None
+        return "count", count_correction.group("topic"), old_event, parse_count_text(count_correction.group("count")), target_date
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
         old_event = correction_candidates(
@@ -569,15 +584,20 @@ def parse_event_correction(content):
         )
         if not old_event:
             return None
-        reduced_count = max(event_count(old_event) - parse_count_text(count_reduction.group("count")), 0)
-        return "count", count_reduction.group("topic"), old_event, reduced_count
+        target_date = time_target_date(count_reduction.group("time") or "") if count_reduction.group("time") else None
+        base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
+        reduced_count = max(base_count - parse_count_text(count_reduction.group("count")), 0)
+        return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
     if bare_reduction:
         topic, old_event = bare_correction_target()
         if not old_event:
             return None
-        reduced_count = max(event_count(old_event) - parse_count_text(bare_reduction.group("count")), 0)
-        return "count", topic, old_event, reduced_count
+        dates = sorted(event_date_counts(old_event))
+        target_date = dates[-1] if dates else None
+        base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
+        reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
+        return "count", topic, old_event, reduced_count, target_date
     bare_delete = BARE_DELETE_RE.fullmatch(rest)
     if bare_delete:
         topic, old_event = bare_correction_target()
@@ -649,9 +669,22 @@ def event_count_on_date(event, target_date):
     return int(event_date_counts(event).get(target_date, 1))
 
 
-def set_event_count(event, count):
-    experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = count
+def set_event_count(event, count, target_date=None):
+    counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     date_counts = event_date_counts(event).copy()
+    if target_date and date_counts:
+        if count <= 0:
+            date_counts.pop(target_date, None)
+        else:
+            date_counts[target_date] = count
+        if date_counts:
+            experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
+            counts[event] = sum(int(value) for value in date_counts.values())
+        else:
+            experience_index.get(EVENT_DATE_KEY, {}).pop(event, None)
+            counts[event] = 0
+        return
+    counts[event] = count
     if len(date_counts) == 1:
         only_date = next(iter(date_counts))
         date_counts[only_date] = count
@@ -848,11 +881,11 @@ def latest_user_memory_text(messages):
                         delete_experience_event(old_topic, old_event)
                     write_experience_event(new_topic, new_event)
                 elif kind == "count":
-                    _, topic, event, count = event_correction
-                    if count <= 0:
+                    _, topic, event, count, target_date = event_correction
+                    if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):
                         delete_experience_event(topic, event)
                     else:
-                        set_event_count(event, count)
+                        set_event_count(event, count, target_date)
                         save_experience_index(experience_index)
                 else:
                     _, topic, event = event_correction

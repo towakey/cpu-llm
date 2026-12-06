@@ -17,5 +17,11 @@
   "music_two_days_after_exact": true,
   "music_date_counts_ok": true,
   "music_topic": "2日前音楽を聞いた\n昨日音楽を2回聞いた。",
-  "music_topic_exact": true
+  "music_topic_exact": true,
+  "music_topic_corrected": "2日前・昨日に音楽を聞いた。",
+  "music_topic_corrected_exact": true,
+  "corrected_counts_ok": true,
+  "music_topic_reduced_exact": true,
+  "music_two_days_removed_ok": true,
+  "reduced_counts_ok": true
 }

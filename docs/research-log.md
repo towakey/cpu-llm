@@ -1650,3 +1650,11 @@ shortcut: crash時は最大9回分のimportance増分を失う。知識本体で
 固定日付testでは、2026-12-07と2026-12-08に同じ `昨日音楽を聞いた` を書き、2026-12-08時点で `昨日` queryは1回、`2日前` queryも1回、その日の2回目write後は `昨日音楽を2回聞いた` になることを確認した。topic queryは `2日前音楽を聞いた\n昨日音楽を2回聞いた。`、metadataは `{2026-12-06:1, 2026-12-07:2}`、総countは3だった。event memory/repetition/count correction regressionは無退行。
 
 shortcut: 複数日にまたがるeventへの回数correctionはtotal countだけを更新し、対象dateへの配分はしない。単一日付eventだけcorrectionをdate countへ同期する。legacy date listは単一日付ならtotal count、複数日付なら各1回として近似読み出しする。`先週/先月/去年/最近` はday offsetを持たないため絶対日付化されない。
+
+## 88. 複数日またぎeventへの日付別count correction(2026-12-06)
+
+#87の残課題を修正した。明示count correction/reductionは発話時点のtime語からtarget absolute dateを計算し、そのdateのcountだけを変更する。total countはdate countの合計へ再計算する。bare reductionは参照eventの最新occurrence dateを対象にする。correction候補検索もsurface time prefixだけでなく、target dateを持つeventをtopic/actionから探す。これにより、元eventが `昨日...` というsurfaceで保存されていても、翌々日に `2日前...のは1回分違う` と言えば対応するoccurrenceを減らせる。
+
+固定日付testでは `{2026-12-06:1, 2026-12-07:2}` のmusic eventに対し、2026-12-08の `昨日...1回だけ` が `{12-06:1,12-07:1}` / total2へ補正され、topic queryはcount1同士なので `2日前・昨日に音楽を聞いた。` へ圧縮された。続く `2日前...1回分違う` で12-06だけ削除され、topic queryは `昨日音楽を聞いた。`、`2日前` queryはunknown、total1になった。単一日付のcount correction/delete regressionは無退行。
+
+shortcut: 否定deleteとreplacementは依然event全体を消し、複数日のうちtarget dateだけを残さない。bare correctionは参照した時間ではなく最新occurrenceを選ぶ。週/月などday offsetを持たないtime語は対象外。

@@ -9,5 +9,13 @@
   "yesterday_ok": true,
   "unknown_ok": true,
   "index_ok": true,
-  "dates_ok": true
+  "dates_ok": true,
+  "music_yesterday": "昨日音楽を聞いた。",
+  "music_yesterday_exact": true,
+  "music_two_days_exact": true,
+  "music_yesterday_twice_exact": true,
+  "music_two_days_after_exact": true,
+  "music_date_counts_ok": true,
+  "music_topic": "2日前音楽を聞いた\n昨日音楽を2回聞いた。",
+  "music_topic_exact": true
 }

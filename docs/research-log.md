@@ -1642,3 +1642,11 @@ query時I/Oはwrite回数batchingで削減した。importanceは知識本体で�
 JSON write probeでは、100/1000/10000 keyでknowledge全体writeは0.131/0.850/10.710ms、importanceのみwriteは0.106/0.597/6.414msだった。専用store化だけでは1.2-1.7倍程度だが、batchingにより大規模時のfull write頻度を1/10へ減らせる。importance decay/cap regressionは無退行。
 
 shortcut: crash時は最大9回分のimportance増分を失う。知識本体ではなくworking memory優先度なので許容するが、厳密な頻度統計が必要なら `IMPORTANCE_FLUSH_EVERY=1` かtransactional storeへ移行する。
+
+## 87. eventの日別回数とtopic queryの再日付化(2026-12-06)
+
+`experience_index.__dates__` をevent -> date listからevent -> `{date: count}` へ移行し、同一surface eventが複数日にまたがる場合でも日別回数を保持するようにした。time-crossing queryではtarget dateのcountだけを使う。topic queryでもeventを日別occurrenceへ展開し、現在日付から見たrelative timeへretimeしてから出力する。これにより `昨日音楽を聞いた` を2日連続で書いた場合でも、`音楽の経験は？` が誤って `昨日音楽を3回聞いた` と全件を昨日へ寄せず、`2日前...` / `昨日...2回` に分かれる。
+
+固定日付testでは、2026-12-07と2026-12-08に同じ `昨日音楽を聞いた` を書き、2026-12-08時点で `昨日` queryは1回、`2日前` queryも1回、その日の2回目write後は `昨日音楽を2回聞いた` になることを確認した。topic queryは `2日前音楽を聞いた\n昨日音楽を2回聞いた。`、metadataは `{2026-12-06:1, 2026-12-07:2}`、総countは3だった。event memory/repetition/count correction regressionは無退行。
+
+shortcut: 複数日にまたがるeventへの回数correctionはtotal countだけを更新し、対象dateへの配分はしない。単一日付eventだけcorrectionをdate countへ同期する。legacy date listは単一日付ならtotal count、複数日付なら各1回として近似読み出しする。`先週/先月/去年/最近` はday offsetを持たないため絶対日付化されない。

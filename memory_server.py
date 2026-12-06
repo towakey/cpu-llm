@@ -632,8 +632,34 @@ def event_count(event):
     return int(experience_index.get(EVENT_COUNT_KEY, {}).get(event, 1))
 
 
-def counted_event_text(event):
-    count = event_count(event)
+def event_date_counts(event):
+    raw = experience_index.get(EVENT_DATE_KEY, {}).get(event, {})
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, list):
+        if len(raw) == 1:
+            return {raw[0]: event_count(event)}
+        return {day: 1 for day in raw}
+    return {}
+
+
+def event_count_on_date(event, target_date):
+    if not target_date:
+        return event_count(event)
+    return int(event_date_counts(event).get(target_date, 1))
+
+
+def set_event_count(event, count):
+    experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = count
+    date_counts = event_date_counts(event).copy()
+    if len(date_counts) == 1:
+        only_date = next(iter(date_counts))
+        date_counts[only_date] = count
+        experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
+
+
+def counted_event_text(event, count=None):
+    count = event_count(event) if count is None else count
     if count <= 1:
         return event
     time_word = event_time_prefix(event)
@@ -644,20 +670,43 @@ def counted_event_text(event):
     return event + "（" + str(count) + "回）"
 
 
+def relative_time_for_date(event, day):
+    try:
+        delta = (current_date() - date.fromisoformat(day)).days
+    except ValueError:
+        return event_time_prefix(event)
+    if delta <= 0:
+        return event_time_prefix(event) or "今日"
+    if delta == 1:
+        return "昨日"
+    return str(delta) + "日前"
+
+
+def event_occurrences(event):
+    date_counts = event_date_counts(event)
+    if not date_counts:
+        return [(event_time_prefix(event), event_count(event), event)]
+    return [
+        (relative_time_for_date(event, day), int(count), event)
+        for day, count in sorted(date_counts.items())
+        if int(count) > 0
+    ]
+
+
 def compressed_event_phrases(topic, events):
     groups = {}
     for event in events:
-        time_word = event_time_prefix(event)
-        rest = event[len(time_word):]
+        rest = event[len(event_time_prefix(event)):]
         prefix = topic + "を"
         action = rest[len(prefix):] if rest.startswith(prefix) else event
-        groups.setdefault(action, []).append((time_word, event))
+        for time_word, count, base_event in event_occurrences(event):
+            groups.setdefault(action, []).append((time_word, count, base_event))
     phrases = []
     for action, items in groups.items():
-        if len(items) > 1 and all(time_word for time_word, _ in items) and all(event_count(event) == 1 for _, event in items):
-            phrases.append("・".join(time_word for time_word, _ in items) + "に" + topic + "を" + action)
+        if len(items) > 1 and all(time_word for time_word, _, _ in items) and all(count == 1 for _, count, _ in items):
+            phrases.append("・".join(time_word for time_word, _, _ in items) + "に" + topic + "を" + action)
         else:
-            phrases.extend(counted_event_text(event) for _, event in items)
+            phrases.extend(retimed_event_text(event, time_word, count) for time_word, count, event in items)
     return phrases
 
 
@@ -695,19 +744,25 @@ def write_experience_event(topic, event):
         counts[event] = counts.get(event, 1) + 1
     write_date = event_write_date(event)
     if write_date:
-        dates = experience_index.setdefault(EVENT_DATE_KEY, {}).setdefault(event, [])
-        if write_date not in dates:
-            dates.append(write_date)
+        date_counts = event_date_counts(event).copy()
+        date_counts[write_date] = int(date_counts.get(write_date, 0)) + 1
+        experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     save_experience_index(experience_index)
+
+
+def time_target_date(time_word):
+    offset = day_offset(canonical_time_word(time_word))
+    if offset is None:
+        return None
+    return (current_date() - timedelta(days=offset)).isoformat()
 
 
 def events_for_time(time_word):
     canonical_time = canonical_time_word(time_word)
-    offset = day_offset(canonical_time)
-    if offset is None:
+    target_date = time_target_date(canonical_time)
+    if target_date is None:
         events = [event for event in experience_order() if event.startswith(time_word)]
         return events[-MAX_EVENTS_PER_RESPONSE:]
-    target_date = (current_date() - timedelta(days=offset)).isoformat()
     dates = experience_index.get(EVENT_DATE_KEY, {})
     events = []
     for event in experience_order():
@@ -720,8 +775,8 @@ def events_for_time(time_word):
     return events[-MAX_EVENTS_PER_RESPONSE:]
 
 
-def retimed_event_text(event, time_word):
-    text = counted_event_text(event)
+def retimed_event_text(event, time_word, count=None):
+    text = counted_event_text(event, count)
     prefix = event_time_prefix(text)
     if prefix and day_offset(prefix) is not None:
         return time_word + text[len(prefix):]
@@ -729,7 +784,8 @@ def retimed_event_text(event, time_word):
 
 
 def canonical_time_event_text(time_word, events):
-    counted = [retimed_event_text(event, time_word) for event in events]
+    target_date = time_target_date(time_word)
+    counted = [retimed_event_text(event, time_word, event_count_on_date(event, target_date)) for event in events]
     compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
@@ -796,7 +852,7 @@ def latest_user_memory_text(messages):
                     if count <= 0:
                         delete_experience_event(topic, event)
                     else:
-                        experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = count
+                        set_event_count(event, count)
                         save_experience_index(experience_index)
                 else:
                     _, topic, event = event_correction

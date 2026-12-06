@@ -53,6 +53,17 @@ srv.memory_state = None
 next_day = post("3日前は何をした？")
 yesterday = post("昨日何をした？")
 unknown = post("4日前何をした？")
+post("昨日音楽を聞いた")
+os.environ["MEMORY_TODAY"] = "2026-12-08"
+post("昨日音楽を聞いた")
+srv.memory_state = None
+music_yesterday = post("昨日何をした？")
+music_two_days = post("2日前何をした？")
+post("昨日音楽を聞いた")
+srv.memory_state = None
+music_yesterday_twice = post("昨日何をした？")
+music_two_days_after = post("2日前何をした？")
+music_topic = post("音楽の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -66,7 +77,15 @@ result = {
     "yesterday_ok": yesterday == "昨日の経験はまだ覚えていません。",
     "unknown_ok": unknown == "4日前の経験はまだ覚えていません。",
     "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ"],
-    "dates_ok": srv.experience_index.get("__dates__", {}).get("2日前映画を見ました") == ["2026-12-04"] and srv.experience_index.get("__dates__", {}).get("2日前本を読んだ") == ["2026-12-04"],
+    "dates_ok": srv.experience_index.get("__dates__", {}).get("2日前映画を見ました") == {"2026-12-04": 1} and srv.experience_index.get("__dates__", {}).get("2日前本を読んだ") == {"2026-12-04": 1},
+    "music_yesterday": music_yesterday,
+    "music_yesterday_exact": music_yesterday == "昨日音楽を聞いた。",
+    "music_two_days_exact": music_two_days == "2日前音楽を聞いた。",
+    "music_yesterday_twice_exact": music_yesterday_twice == "昨日音楽を2回聞いた。",
+    "music_two_days_after_exact": music_two_days_after == "2日前音楽を聞いた。",
+    "music_date_counts_ok": srv.experience_index.get("__dates__", {}).get("昨日音楽を聞いた") == {"2026-12-06": 1, "2026-12-07": 2} and srv.event_count("昨日音楽を聞いた") == 3,
+    "music_topic": music_topic,
+    "music_topic_exact": music_topic == "2日前音楽を聞いた\n昨日音楽を2回聞いた。",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

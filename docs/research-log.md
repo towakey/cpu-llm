@@ -1682,3 +1682,11 @@ wrong lock-in対策のexact-match gateが効くfact query形を追加した。`X
 実HTTP regressionでは `映画ってどういう意味？` と `映画のこと教えて` がcache clear済みfactをexact再生し、未知語の `未知語ってどういう意味？` がunknown fallbackになった。追加した11形式のregex適合と既存reconsolidation/correction/conflict regressionは無退行。
 
 残る限界は変わらず表面形列挙であること。ただし現状は「意味を推論するintent分類」ではなく、明示的な質問suffixをcanonical schemaへ写しているだけなので、しばらくは列挙でよい。汎化が必要になるのは、助詞省略・音声ゆれ・複合語分解を扱い始めた時と考える。
+
+## 92. time query参照の全件否定(2026-12-06)
+
+time-crossing queryで参照した時間語をdiscourse stateへ保持し、`いや、全部は嘘` / `いや、すべて違う` をそのtime queryで返ったevent群への削除として扱うようにした。個別event削除と同じくtarget absolute date単位で消すため、別日に同じ種類のeventがあれば残る。
+
+固定日付testでは、2026-12-08のmusic/bookを `昨日何をした？` で参照した後 `いや、全部は嘘` とすると、両方の12-08 occurrenceだけが消え、`昨日` はunknownになることを確認した。一方、12-04に書かれたbook eventは残り、`本の経験は？` では `5日前本を読んだ。` へretimeされて返った。count/delete correction regressionは無退行。
+
+shortcut: 全件参照は直近のtime-crossing queryだけ。topic queryの全件参照、時間範囲またぎ、`音楽のだけ全部嘘` のようなfilter付き全件否定は未対応。

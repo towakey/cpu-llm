@@ -34,5 +34,11 @@
   "bare_yesterday_after_delete": "昨日音楽を聞いた\n本を読んだ。",
   "bare_yesterday_after_delete_exact": true,
   "bare_two_days_after_delete_ok": true,
-  "bare_counts_ok": true
+  "bare_counts_ok": true,
+  "all_reference_exact": true,
+  "all_yesterday_after_delete_ok": true,
+  "all_music_unknown_ok": true,
+  "all_book_after_delete": "5日前本を読んだ。",
+  "all_book_unknown_ok": true,
+  "all_counts_ok": true
 }

@@ -99,6 +99,14 @@ srv.memory_state = None
 bare_yesterday_after_delete = post("昨日何をした？")
 bare_two_days_after_delete = post("2日前何をした？")
 bare_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+all_reference = post("昨日何をした？")
+post("いや、全部は嘘")
+srv.memory_state = None
+all_yesterday_after_delete = post("昨日何をした？")
+all_music_unknown = post("音楽の経験は？")
+all_book_unknown = post("本の経験は？")
+all_music_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+all_book_counts = dict(srv.event_date_counts("昨日本を読んだ"))
 server.shutdown()
 server.server_close()
 result = {
@@ -111,7 +119,7 @@ result = {
     "next_day_exact": next_day == "3日前映画を見ました\n本を読んだ。",
     "yesterday_ok": yesterday == "昨日の経験はまだ覚えていません。",
     "unknown_ok": unknown == "4日前の経験はまだ覚えていません。",
-    "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ", "昨日本を読んだ"],
+    "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ"],
     "dates_ok": srv.experience_index.get("__dates__", {}).get("2日前映画を見ました") == {"2026-12-04": 1} and srv.experience_index.get("__dates__", {}).get("2日前本を読んだ") == {"2026-12-04": 1},
     "music_yesterday": music_yesterday,
     "music_yesterday_exact": music_yesterday == "昨日音楽を聞いた。",
@@ -138,6 +146,12 @@ result = {
     "bare_yesterday_after_delete_exact": bare_yesterday_after_delete == "昨日音楽を聞いた\n本を読んだ。",
     "bare_two_days_after_delete_ok": bare_two_days_after_delete == "2日前の経験はまだ覚えていません。",
     "bare_counts_ok": bare_counts == {"2026-12-08": 1},
+    "all_reference_exact": all_reference == "昨日音楽を聞いた\n本を読んだ。",
+    "all_yesterday_after_delete_ok": all_yesterday_after_delete == "昨日の経験はまだ覚えていません。",
+    "all_music_unknown_ok": all_music_unknown == "音楽の経験はまだ覚えていません。",
+    "all_book_after_delete": all_book_unknown,
+    "all_book_unknown_ok": all_book_unknown == "5日前本を読んだ。",
+    "all_counts_ok": all_music_counts == {} and all_book_counts == {},
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

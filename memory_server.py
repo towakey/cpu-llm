@@ -506,6 +506,9 @@ BARE_COUNT_REDUCTION_RE = re.compile(
 BARE_DELETE_RE = re.compile(
     r"^(?:最後|さっき|直前)の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
+BARE_DELETE_ALL_RE = re.compile(
+    r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
@@ -602,6 +605,9 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    bare_delete_all = BARE_DELETE_ALL_RE.fullmatch(rest)
+    if bare_delete_all and DISCOURSE_LAST_TIME_WORD:
+        return "delete_time", DISCOURSE_LAST_TIME_WORD
     bare_delete = BARE_DELETE_RE.fullmatch(rest)
     if bare_delete:
         topic, old_event, target_date = bare_correction_target()
@@ -664,6 +670,7 @@ EVENT_COUNT_KEY = "__counts__"
 EVENT_DATE_KEY = "__dates__"
 DISCOURSE_LAST_EVENT = None
 DISCOURSE_LAST_EVENT_DATE = None
+DISCOURSE_LAST_TIME_WORD = None
 
 
 def event_count(event):
@@ -781,9 +788,10 @@ def experience_order():
 
 
 def write_experience_event(topic, event):
-    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
     DISCOURSE_LAST_EVENT = event
     DISCOURSE_LAST_EVENT_DATE = event_write_date(event)
+    DISCOURSE_LAST_TIME_WORD = None
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     if event not in events:
@@ -899,6 +907,13 @@ def latest_user_memory_text(messages):
                     if old_event:
                         delete_experience_event(old_topic, old_event, target_date)
                     write_experience_event(new_topic, new_event)
+                elif kind == "delete_time":
+                    time_word = event_correction[1]
+                    target_date = time_target_date(time_word)
+                    for event in list(events_for_time(time_word)):
+                        topic = topic_for_event(event)
+                        if topic:
+                            delete_experience_event(topic, event, target_date)
                 elif kind == "count":
                     _, topic, event, count, target_date = event_correction
                     if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):
@@ -971,7 +986,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -999,6 +1014,7 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
                             DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word)
+                            DISCOURSE_LAST_TIME_WORD = time_word
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word)
@@ -1012,6 +1028,7 @@ class Handler(BaseHTTPRequestHandler):
                                 DISCOURSE_LAST_EVENT = topic_events[-1]
                                 dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))
                                 DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
+                                DISCOURSE_LAST_TIME_WORD = None
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic)

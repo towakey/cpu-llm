@@ -1145,3 +1145,12 @@ ingest_wiki_facts.py: wiki記事の冒頭文をheuristic parsingし、topic毎�
 - **推論時のみ・学習不要**の修正としてserver既定ON(COPY_CHAIN_BOOST=2.0)
 
 残る限界(正直な評価): wiki 80topic環境では一部topic(ソクラテス/社会/日本語)が依然drift。first-token選択ミスへのchain増幅、episode境界をまたぐchain+1、byte-level長valueの途中driftが残課題。知識応答は半数強が正確・残りが部分的という水準。次の一手: episode境界認識(write時のentryにepisode idを埋め込むか、chainを同key群内に限定)。
+
+## 35. drift残課題の切り分け——retrievalは解決、長いbyte列decodeが残る(2026-12-06)
+
+ソクラテス failure の計装: entry chainは276→281とconfidence 0.999-1.0で完璧に線形追跡されている。**retrievalはもう正しい**。knowledge_indexの書込み内容も正しい。なのに出力は「アテナイ出身の�ど�司彼とゲと�りと」——つまり残る失敗はretrievalでなく、**長い漢字混じりvalue(17字)のbyte token decode精度**。copyされた正しいベクトルをheadがbyte tokenに写像する際の劣化で、短い漢字(2-3字)では出ないが長いbyte連鎖で顕在化する。
+
+残課題の整理:
+1. 長byte列のdecode精度——copy vector→byte tokenの写像を学習強化するか、copy解読の仕組み自体の改善が必要
+2. episode境界またぎchain(未修正だが影響は限定的)
+3. first-token選択ミスはchainと独立に残る

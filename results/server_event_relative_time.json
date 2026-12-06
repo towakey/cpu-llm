@@ -23,5 +23,11 @@
   "corrected_counts_ok": true,
   "music_topic_reduced_exact": true,
   "music_two_days_removed_ok": true,
-  "reduced_counts_ok": true
+  "reduced_counts_ok": true,
+  "music_two_days_after_delete_exact": true,
+  "music_yesterday_after_delete_ok": true,
+  "delete_counts_ok": true,
+  "music_two_days_after_replace_exact": true,
+  "book_yesterday_after_replace_exact": true,
+  "replace_counts_ok": true
 }

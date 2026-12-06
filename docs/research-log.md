@@ -1658,3 +1658,11 @@ shortcut: 複数日にまたがるeventへの回数correctionはtotal countだ�
 固定日付testでは `{2026-12-06:1, 2026-12-07:2}` のmusic eventに対し、2026-12-08の `昨日...1回だけ` が `{12-06:1,12-07:1}` / total2へ補正され、topic queryはcount1同士なので `2日前・昨日に音楽を聞いた。` へ圧縮された。続く `2日前...1回分違う` で12-06だけ削除され、topic queryは `昨日音楽を聞いた。`、`2日前` queryはunknown、total1になった。単一日付のcount correction/delete regressionは無退行。
 
 shortcut: 否定deleteとreplacementは依然event全体を消し、複数日のうちtarget dateだけを残さない。bare correctionは参照した時間ではなく最新occurrenceを選ぶ。週/月などday offsetを持たないtime語は対象外。
+
+## 89. delete/replacementのdate scope化(2026-12-06)
+
+#88の残課題を修正し、否定deleteとreplacementもtarget absolute date単位で適用するようにした。`昨日XをYていません` は昨日分のoccurrenceだけを削除し、別日分の同じsurface eventは残す。replacementもnegative側time語の日付だけ削除してpositive eventを書く。対象dateが1件しかない場合は従来どおりevent全体を削除する。bare deleteはcount correctionと同じく最新occurrence dateを対象にする。
+
+固定日付testでは、`{2026-12-07:1, 2026-12-08:1}` のmusic eventに対し、2026-12-09の `昨日音楽を聞いていません` が12-08だけを消し、12-07分は `2日前` queryで残ることを確認した。再write後の `昨日音楽を聞いたのでなく本を読んだ` でもmusicの12-08分だけが消え、12-07分は残り、bookは `昨日何をした？` で返った。単一日付のdelete/replacement regressionは無退行。
+
+shortcut: bare delete/reductionは参照されたtime queryのdateではなく最新occurrenceを選ぶ。複数event参照や、`2日前の方を消して` のような明示的なoccurrence参照は未対応。

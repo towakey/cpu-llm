@@ -77,6 +77,20 @@ music_topic_reduced = post("音楽の経験は？")
 music_two_days_removed = post("2日前何をした？")
 reduced_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
 reduced_total = srv.event_count("昨日音楽を聞いた")
+os.environ["MEMORY_TODAY"] = "2026-12-09"
+post("昨日音楽を聞いた")
+post("いや、昨日音楽を聞いていません")
+srv.memory_state = None
+music_two_days_after_delete = post("2日前何をした？")
+music_yesterday_after_delete = post("昨日何をした？")
+delete_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+post("昨日音楽を聞いた")
+post("いや、昨日音楽を聞いたのでなく本を読んだ")
+srv.memory_state = None
+music_two_days_after_replace = post("2日前何をした？")
+book_yesterday_after_replace = post("昨日何をした？")
+replace_music_counts = dict(srv.event_date_counts("昨日音楽を聞いた"))
+replace_book_counts = dict(srv.event_date_counts("昨日本を読んだ"))
 server.shutdown()
 server.server_close()
 result = {
@@ -89,7 +103,7 @@ result = {
     "next_day_exact": next_day == "3日前映画を見ました\n本を読んだ。",
     "yesterday_ok": yesterday == "昨日の経験はまだ覚えていません。",
     "unknown_ok": unknown == "4日前の経験はまだ覚えていません。",
-    "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ"],
+    "index_ok": srv.experience_index.get("映画") == ["2日前映画を見ました"] and srv.experience_index.get("本") == ["2日前本を読んだ", "昨日本を読んだ"],
     "dates_ok": srv.experience_index.get("__dates__", {}).get("2日前映画を見ました") == {"2026-12-04": 1} and srv.experience_index.get("__dates__", {}).get("2日前本を読んだ") == {"2026-12-04": 1},
     "music_yesterday": music_yesterday,
     "music_yesterday_exact": music_yesterday == "昨日音楽を聞いた。",
@@ -105,6 +119,12 @@ result = {
     "music_topic_reduced_exact": music_topic_reduced == "昨日音楽を聞いた。",
     "music_two_days_removed_ok": music_two_days_removed == "2日前の経験はまだ覚えていません。",
     "reduced_counts_ok": reduced_counts == {"2026-12-07": 1} and reduced_total == 1,
+    "music_two_days_after_delete_exact": music_two_days_after_delete == "2日前音楽を聞いた。",
+    "music_yesterday_after_delete_ok": music_yesterday_after_delete == "昨日の経験はまだ覚えていません。",
+    "delete_counts_ok": delete_counts == {"2026-12-07": 1},
+    "music_two_days_after_replace_exact": music_two_days_after_replace == "2日前音楽を聞いた。",
+    "book_yesterday_after_replace_exact": book_yesterday_after_replace == "昨日本を読んだ。",
+    "replace_counts_ok": replace_music_counts == {"2026-12-07": 1} and replace_book_counts == {"2026-12-08": 1},
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

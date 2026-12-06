@@ -560,7 +560,8 @@ def replacement_correction(negative_match, positive_text):
     old_event = correction_candidates(
         negative_match.group("topic"), negative_match.group("time") or "", wrong_action
     )
-    return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event
+    target_date = time_target_date(negative_match.group("time") or "") if negative_match.group("time") else None
+    return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
 
 
 def parse_event_correction(content):
@@ -603,7 +604,8 @@ def parse_event_correction(content):
         topic, old_event = bare_correction_target()
         if not old_event:
             return None
-        return "delete", topic, old_event
+        dates = sorted(event_date_counts(old_event))
+        return "delete", topic, old_event, dates[-1] if dates else None
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))
@@ -619,14 +621,23 @@ def parse_event_correction(content):
     old_event = correction_candidates(topic, match.group("time") or "", match.group("action"))
     if not old_event:
         return None
-    return "delete", topic, old_event
+    target_date = time_target_date(match.group("time") or "") if match.group("time") else None
+    return "delete", topic, old_event, target_date
 
 
-def delete_experience_event(topic, event):
+def delete_experience_event(topic, event, target_date=None):
     global DISCOURSE_LAST_EVENT
     events = experience_index.get(topic, [])
     if event not in events:
         return False
+    date_counts = event_date_counts(event)
+    if target_date and target_date in date_counts and len(date_counts) > 1:
+        date_counts = dict(date_counts)
+        date_counts.pop(target_date)
+        experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
+        experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = sum(int(value) for value in date_counts.values())
+        save_experience_index(experience_index)
+        return True
     events.remove(event)
     if not events:
         experience_index.pop(topic, None)
@@ -876,9 +887,9 @@ def latest_user_memory_text(messages):
             if event_correction:
                 kind = event_correction[0]
                 if kind == "replace":
-                    _, old_topic, old_event, new_topic, new_event = event_correction
+                    _, old_topic, old_event, new_topic, new_event, target_date = event_correction
                     if old_event:
-                        delete_experience_event(old_topic, old_event)
+                        delete_experience_event(old_topic, old_event, target_date)
                     write_experience_event(new_topic, new_event)
                 elif kind == "count":
                     _, topic, event, count, target_date = event_correction
@@ -888,8 +899,8 @@ def latest_user_memory_text(messages):
                         set_event_count(event, count, target_date)
                         save_experience_index(experience_index)
                 else:
-                    _, topic, event = event_correction
-                    delete_experience_event(topic, event)
+                    _, topic, event, target_date = event_correction
+                    delete_experience_event(topic, event, target_date)
                 return ""
             event_write = parse_event_write(content)
             if event_write:

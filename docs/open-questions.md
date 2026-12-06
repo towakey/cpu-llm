@@ -40,7 +40,7 @@ cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO
 - recall成功がimportanceを上げるため、wrong lock-inした誤episodeまで強化する循環をどう防ぐか。user correctionや検証成功だけをcountすべきか
 - frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。短期horizonではdecayの差が出ず未採用
 - rewrite済み重複episodeのcompactionはexact prompt一致で実装済み。paraphrase/表記ゆれ重複は未解決
-- evicted episodeをfast-weight memoryや外部indexへconsolidateする階層化は必要か
+- persistent `knowledge_index` からcache miss時にcanonical episodeを再構成するrecall-driven reconsolidationはserver採用済み(research-log #49)。evict前のwrite-back consolidation、自然文factのcanonical化、copy cacheとindex矛盾時の優先順位は未解決
 
 ## Q20(解決→対応中): 日本語coverage問題
 

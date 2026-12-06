@@ -14,8 +14,8 @@ import arch_compare as ac
 
 ROOT = Path(__file__).parent
 CHECKPOINT_PATH = ROOT / "checkpoints" / "japanese_greedy640_mem64_v7_seed1337.pt"
-MEMORY_PATH = ROOT / "hermes_fast_memory.pt"
-KNOWLEDGE_PATH = ROOT / "hermes_knowledge.json"
+MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
+KNOWLEDGE_PATH = Path(os.environ.get("KNOWLEDGE_PATH", str(ROOT / "hermes_knowledge.json")))
 
 
 def load_knowledge():
@@ -121,6 +121,43 @@ def update_memory(ids, state):
         x = torch.tensor([chunk], dtype=torch.long)
         _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
     return state
+
+
+def cache_has_prompt(state, prompt_ids):
+    if state is None or not prompt_ids:
+        return False
+    mem_c = state[0][1]
+    if len(mem_c) < 4:
+        return False
+    cache_ids = mem_c[3][0].tolist()
+    needles = [prompt_ids]
+    if len(prompt_ids) > 1:
+        needles.append(prompt_ids[1:])
+    for needle in needles:
+        size = len(needle)
+        if any(cache_ids[index:index + size] == needle for index in range(len(cache_ids) - size + 1)):
+            return True
+    return False
+
+
+def canonical_fact_text(topic, aspects):
+    return f"ユーザー: 好きな{topic}は？" + chr(10) + f"応答: {'と'.join(aspects)}です。◆" + chr(10)
+
+
+@torch.no_grad()
+def reconsolidate_topic(topic):
+    global memory_state
+    aspects = knowledge_index.get(topic)
+    if not aspects:
+        return False
+    prompt_ids = encode(f"ユーザー: 好きな{topic}は？\n応答: ")
+    with memory_lock:
+        if cache_has_prompt(memory_state, prompt_ids):
+            return False
+        state = update_memory(encode(canonical_fact_text(topic, aspects)), memory_state)
+        memory_state = (clone_part(state[0]), clone_part(state[1]))
+        torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+    return True
 
 
 @torch.no_grad()
@@ -241,7 +278,11 @@ def latest_user_memory_text(messages):
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()
-                return f"ユーザー: 好きな{kind}は？" + chr(10) + f"応答: {value}です。◆" + chr(10)
+                aspects = knowledge_index.setdefault(kind, [])
+                if value not in aspects:
+                    aspects.append(value)
+                save_knowledge(knowledge_index)
+                return canonical_fact_text(kind, aspects)
             # experiment: queries and noise are not worth memorizing; only fact-shaped content writes memory.
             # writing everything crowds the cache and degrades retrieval (Q23)
             if os.environ.get("SELECTIVE_WRITE", "1") == "1" and not is_fact_write(content.strip()):
@@ -298,9 +339,13 @@ class Handler(BaseHTTPRequestHandler):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
                     qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", c)
-                    if qm and qm.group(1) not in knowledge_index:
-                        unknown_reply = qm.group(1) + "についてはまだ知りません。教えてもらえれば覚えます。"
-                    elif not qm and not is_fact_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
+                    query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
+                    if query_topic and query_topic not in knowledge_index:
+                        unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
+                    elif query_topic:
+                        reconsolidate_topic(query_topic)
+                    elif not is_fact_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

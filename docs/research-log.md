@@ -1326,3 +1326,15 @@ Q19の rewritten duplicate 問題を先に潰した。memory_serverは同じtopi
 つまりFIFOは「新しいone-shotは残るが、繰り返し使う重要factを全滅させる」。episode-aware evictionは逆に重要factと最新rewriteを守るが、capacity不足時には直近one-shotの一部を捨てる。このtradeoffは明示的な設計通りで、memory serverの目的(知識をmemoryへ蓄える)ではfrequency側が妥当と判断した。compactionだけではimportant retentionを救えないことも確認できた。
 
 この結果を受けてmemory_serverでは `COPY_EPISODE_EVICTION=1` もdefault onにした。architecture自体のdefaultはoffのまま。ただしwrong episodeをchain direct replayするとaccess countが上がる循環は残っており、compactionでstale duplicateを消すことでリスクを下げているにすぎない。recency decayは小実験では短期horizonで差が出ず不採用とした。frequency/recency/surpriseの重み付け、user correctionをimportanceへ反映する方法は引き続きQ19のopen question。
+
+## 49. knowledge_indexをlong-term storeとするrecall-driven reconsolidation(2026-12-06)
+
+episode evictionを入れるとcopy cacheはworking memory化するが、memory_serverには既にpersistentな `hermes_knowledge.json` があるにもかかわらず、回答経路はcopy cacheだけを見ていた。このままでは「persistent indexにはfactがあるのにcopy cacheからevictされたため hallucinationする」という階層memoryとして不自然な状態になる。
+
+そこでserver側にrecall-driven reconsolidationを追加した。query topicをparseし、そのtopicが `knowledge_index` に存在し、canonical prompt episodeがcopy cacheに無ければ、回答生成前にpersistent indexからcanonical episodeを再構成してcopy cacheへ書き戻す。既にpromptがcache内にある場合は二重writeしない。copy cacheは「最近/頻繁に使うepisodeのworking memory」、JSON indexは「long-term store」という最小の階層memoryになる。write/readともCPUで完結し、copy機構自体は変えない。
+
+併せて2つの不整合を修正した。`好きなXはYです` のcanonical writeが `knowledge_index` へ登録されず、compound updateやunknown fallbackから漏れていた問題を修正。またcanonical質問 `好きなXは？` が未知topicのときだけground-truth unknown fallbackが効かず hallucinationしていた問題を修正した。
+
+`test_server_reconsolidation.py` では、copy cache空の状態で `reconsolidate_topic` を呼ぶとcanonical promptがcacheへ再構成され、2回目は重複writeせず、queryが期待回答 `かつての日本領だった国です。` をexact再生することを確認した。`好きな食べ物はすしです` からindex登録されることも確認。
+
+判断: これは eviction のdeleteを致命的な知識喪失ではなくcache missへ変える実用上重要な修正。一方で研究上の注意点として、server実用系はsymbolic persistent storeに強く依存するため、純粋なcopy-cache長期記憶能力を測る実験とは分けて解釈すべき。open questionは、evict前のepisodeをindexへ自動consolidateするwrite-back、自然文/paraphrase factのcanonical化、indexとcopy cache内容が矛盾したときの correction 優先順位。

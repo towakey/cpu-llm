@@ -1,0 +1,9 @@
+{
+  "first_reconsolidated": true,
+  "prompt_present": true,
+  "second_reconsolidated": false,
+  "expected": "かつての日本領だった国です。",
+  "actual": "かつての日本領だった国です。",
+  "exact": true,
+  "knowledge_write_ok": true
+}

@@ -887,6 +887,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_output_scale = 1.0
         # inference-time continuation chaining: boost cache entries adjacent to the previously copied one (Q23 shared-prefix fix)
         self.copy_chain_boost = float(_os.environ.get("COPY_CHAIN_BOOST", "0"))
+        self.copy_episode_chain_ratio = float(_os.environ.get("COPY_EPISODE_CHAIN_RATIO", "4"))
         # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
         self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))
         self.copy_direct_threshold = float(_os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
@@ -1017,10 +1018,17 @@ class DualNextTokenMemoryBlock(nn.Module):
                         scores[0, -1, 1:] = scores[0, -1, 1:] + episode_bias.to(device=scores.device, dtype=scores.dtype)
                     # continuation chaining in the batched read path: generation produces one token per pass,
                     # so the chain reference is the previous pass's winning entry (research-log #34)
+                    chain_direct_entry = None
                     if self.copy_chain_boost and batch == 1 and getattr(self, "chain_prev_batched", None) is not None:
                         nxt = self.chain_prev_batched + 1
-                        if 1 <= nxt < scores.size(-1):
-                            scores[0, -1, nxt] = scores[0, -1, nxt] + self.copy_chain_boost
+                        if 1 <= nxt < scores.size(-1) and bool(valid[0, nxt - 1]):
+                            chain_boost = self.copy_chain_boost
+                            next_entry = nxt - 1
+                            if episode_bias is not None and 0 <= next_entry < episode_bias.numel() and episode_bias[next_entry] > 0:
+                                chain_boost = chain_boost * self.copy_episode_chain_ratio
+                                if self.copy_episode_chain_ratio > 1:
+                                    chain_direct_entry = next_entry
+                            scores[0, -1, nxt] = scores[0, -1, nxt] + chain_boost
                     weights = F.softmax(scores, dim=-1)
                     if self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
                         top_w, top_i = weights[0, -1, 1:].max(dim=0)
@@ -1056,6 +1064,14 @@ class DualNextTokenMemoryBlock(nn.Module):
                             if token_id in self.copy_direct_byte_token_ids:
                                 boost = boost * self.copy_direct_byte_ratio
                             self.copy_direct_last = (token_id, float(top_w.item()), boost)
+                    if chain_direct_entry is not None and self.copy_direct_boost:
+                        # once locked into a matched episode, replay its stored token sequence
+                        token_id = int(cache_token_ids[0, chain_direct_entry].item())
+                        if token_id >= 0:
+                            boost = self.copy_direct_boost
+                            if token_id in self.copy_direct_byte_token_ids:
+                                boost = boost * self.copy_direct_byte_ratio
+                            self.copy_direct_last = (token_id, 1.0, boost)
                     if getattr(self, "copy_debug", None) is not None and batch == 1:
                         self.copy_debug.append((-1, scores[0, -1].detach().clone(), weights[0, -1].detach().clone()))
                     out_c = torch.bmm(weights[:, :, 1:], values)

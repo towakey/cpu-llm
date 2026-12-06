@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#36)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#41)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -27,15 +27,18 @@
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
 - **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 + byte tokenのみ2倍がserver既定で有効**(長byte decode対策、research-log #37/#40)
 - **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)
+- **推論時 episode-aware chain direct: COPY_EPISODE_CHAIN_RATIO=4 が既定**(exact prompt episode内ではchain+1 entryのexact token idを直接copy、research-log #41)
+- **memory update chunkingは1token overlap**(chunk先頭はcausal keyが無く書けないため、research-log #41)
 - **copy dedupe: COPY_DEDUPE default off**(従来dedupeはepisode列を壊すことが判明、research-log #40)
 - width160モデル(checkpoints/japanese_greedy640_mem64_width160_seed1337.pt)も存在するが未採用
 
 ## ベンチマーク現状(v7digit)
 
 - canonical random-kind memory: 100件 91-99/100
+- wiki knowledge copy: wiki20 20/20、wiki80 **80/80**(research-log #41)
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
-- 長文value len24 5/5 / 速度 CPU 1.4-2ms/char、応答0.04-0.1秒
+- 長文value len12-40全て5/5 / 速度 CPU 1.4-2ms/char、応答0.04-0.1秒
 
 ## 突破済みの大きな問題
 
@@ -45,15 +48,16 @@
 4. **copy continuation混線(Q23核心)→batched読み出しpathへのcontinuation chaining(boost 2.0)で解決**。
    shared-prefixペア(東京/富士山)も正解。計装で判明: 「混線」でなくsoftmax加重平均による「混合」だった
 5. fact canonicalize(server側で「XはYです」を学習済みschemaに変換)+複合value蓄積+ground-truth fallback
+6. **episode内continuation/termination→exact prompt episode内のchain direct copy + 1token overlap write chunkingでwiki80 80/80**(research-log #41)
 
 ## 現在のfrontier(未解決、優先度順)
 
-1. **episode境界またぎchain**: generation跨ぎのstale chainはreset済み(research-log #38)だが、episode内でterminatorを逃した場合の暴走とwrite側episode id不足は残る
-2. **first-token選択ミス**: 混雑時にwrong factを選ぶ例が残る(chainと独立)
+1. **wrong episode lock-in耐性**: chain directは正しいepisode再生には強いが、初手でwrong episodeへlock-inするとwrong factを強く再生しうる。検出/解除が必要
+2. **paraphrase query**: exact prompt episode biasは完全一致promptにしか効かない。意味的に同じqueryのepisode対応付けが残る
 3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
-copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。さらにexact prompt episode bias+byte-aware directでwiki20 20/20・wiki80 61/80(research-log #40)。残りはepisode内byte continuation/terminationで、特に県名valueの地方名byte列が壊れる。
+copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 **80/80**(research-log #40/#41)。制御ベンチマーク上のepisode内byte continuation/termination問題は解決済み。
 
 ## 運用ルール
 

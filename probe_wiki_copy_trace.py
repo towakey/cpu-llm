@@ -54,6 +54,8 @@ print({"entries": int(valid[0].sum()), "slots": len(cache_token_ids[0]), "target
 block.copy_debug = []
 block.chain_prev_batched = None
 ids = ms.encode(f"ユーザー: 好きな{TARGET}は？\n応答: ", stoi)
+block.copy_episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0")))
+block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
 generated = []
 with torch.no_grad():
     for step in range(120):
@@ -76,7 +78,7 @@ with torch.no_grad():
                 "chain_before": before_chain, "chain_after": getattr(block, "chain_prev_batched", None),
                 "near": repr(tokutil.decode(context_ids, itos)), "near_range": [lo, hi],
             })
-            if step == 0 and hasattr(block, "copy_query_last"):
+            if step == int(os.environ.get("TRACE_STEP", "0")) and hasattr(block, "copy_query_last"):
                 query = block.copy_query_last
                 hidden_dim = block.hidden_key_dim
                 top_values, top_indices = weights[1:].topk(min(5, weights.numel() - 1))
@@ -90,6 +92,8 @@ with torch.no_grad():
                         "sparse": round(float((query[hidden_dim:] @ key[hidden_dim:]).item()), 3),
                     })
                 print("top_candidates", candidates)
+                trace_entry = int(os.environ.get("TRACE_ENTRY", "673"))
+                print("trace_entry", {"entry": trace_entry, "weight": round(float(weights[trace_entry + 1]), 6), "score": round(float(scores[trace_entry + 1]), 3), "stored": itos[int(cache_token_ids[0, trace_entry])]})
         if next_id == stoi["◆"]:
             break
         generated.append(next_id)

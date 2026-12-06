@@ -1214,3 +1214,23 @@ copy cacheの `cache_token_ids` を使い、generation promptと完全一致す�
 - negative: episode全体への常時positive bias/maskはwiki20でミニマル・ミュージックloopを起こし19/20または18/20。採用しない
 
 残るwiki80失敗19件の主因は、wrong fact retrievalではなくepisode内byte continuation/termination。県topicでは正しいepisodeに入っても `東北/四国/近畿` などのbyte列が壊れる。次はepisode内の位置連続性を壊さないchain強化(例: episode内だけnext-position chainを強める)、またはbyte continuation専用keyの検証が有力。
+
+## 41. episode-aware chain direct copyとchunk overlapでwiki80 80/80(2026-12-06)
+
+Q23追記6の次候補である「episode内だけnext-position chainを強める」を検証した。exact prompt episode内ではchain boostを4倍(`COPY_EPISODE_CHAIN_RATIO=4`、chain2ならeffective 8)にするだけで、wiki80は61/80→**79/80**に改善した。controlled benchmarks(manyfacts/interference/scaling/multiturn/longkanji)は無退行だった。
+
+唯一の失敗は `ミニマル・ミュージック`。調査するとこのfactは67tokenで、token64の `です。` がちょうど `BLOCK_SIZE=64` chunk境界の先頭だった。memory update loopは causal association「直前token→現在token」を書くため `if update and t > 0` であり、**各chunk先頭tokenは前chunkのtokenをkeyにして書けない**。80 facts総token数3256に対しcache slot3174で、差82は80件の系列先頭+2件のchunk境界先頭と一致した。長factは80件中2件だけなので、この2件でchunk境界tokenが失われていた。
+
+修正は学習不要で、memory update時のchunkを1token overlapさせるだけである。strideを `BLOCK_SIZE` から `BLOCK_SIZE-1` にすると、overlapした先頭token自体は `t=0` で書かれず、次tokenがそのtokenをcausal keyとして正しく書ける。重複writeも起きない。修正後cache slotは3176になり、失われていた2つの境界tokenが回復した。ただしoverlap単体+chain ratio4でもwiki80は79/80のままで、失敗形は `音楽` で止まるtruncationから `音楽しだけ話です。` という末尾誤copyへ変わった。
+
+さらに計装すると、正解entry `です。` にはchain強化後もscore 32.077が乗る一方、copy cache logit scaleが大きく、無関係entry側の類似度scoreがそれを上回ってsoftmax weightはほぼ0だった。ratio8(effective 16)でも同じ失敗で、**chainをいくら加算してもretrieval競合を逆転できない**ことが分かった。そこで、chainがexact prompt episode内にある場合に限り、chain+1 entryの `cache_token_ids` に保存されたexact token idへconfidence 1.0でdirect copy boostをかけるようにした。これはretrievalスコアで次tokenを選び直すのではなく、一度正しいepisodeにlock-inしたらcache内の連続episodeをそのまま再生する設計である。byte tokenには従来通りbyte ratio2を適用する。
+
+結果(final code, chain2, episode chain ratio4, episode prompt boost4, direct16, byte ratio2):
+- wiki20: **20/20**
+- wiki80: **80/80**(61/80→80/80)
+- scaling **49/49**、multiturn全level **10/10**、interference **20/20+8/8+10/10**、manyfacts **76/76**、passage QA全組合せ **10/10**、longkanji **8/8**
+- realword **10/10**、kanji **10/10**、longvalue len12-40全て **5/5**
+- generic recall **8/10**(既存の自由問い合わせ一般化の限界は残る)
+- hardnegative server testはserver未起動のため今回未測定
+
+採用: `COPY_EPISODE_CHAIN_RATIO` defaultを4へ変更。1token overlap chunkingはserver/test共通のwrite pathへ採用。残riskは、wrong episodeへ初手lock-inした場合にchain directがwrong factを強く再生しうる点。exact prompt episode biasが初手を強く制約するため現行benchmarkでは退行していないが、自由なparaphrase queryや類似prompt混在環境では引き続き検証が必要。Q19の長期entry管理は未着手のまま。

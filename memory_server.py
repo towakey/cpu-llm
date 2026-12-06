@@ -105,7 +105,8 @@ def decode(ids):
 
 
 def chunks(values, size):
-    for start in range(0, len(values), size):
+    # overlap one token because chunk position 0 has no previous-token key to write
+    for start in range(0, len(values), size - 1):
         yield values[start:start + size]
 
 

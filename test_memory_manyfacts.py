@@ -30,7 +30,8 @@ def update_selective(model, text, stoi, state=None):
         end = len(ms.encode(prefix_value, stoi))
     for index in range(max(prefix_len - 1, 0), end):
         mask[index] = True
-    for start in range(0, len(ids), ac.BLOCK_SIZE):
+    # overlap one token because chunk position 0 has no previous-token key to write
+    for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
         chunk = ids[start:start + ac.BLOCK_SIZE]
         chunk_mask = mask[start:start + ac.BLOCK_SIZE]
         x = torch.tensor([chunk], dtype=torch.long)

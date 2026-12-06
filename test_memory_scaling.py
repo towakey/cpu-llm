@@ -23,7 +23,8 @@ def encode(text, stoi):
 @torch.no_grad()
 def update(model, text, stoi, state=None):
     ids = encode(text, stoi)
-    for start in range(0, len(ids), ac.BLOCK_SIZE):
+    # overlap one token because chunk position 0 has no previous-token key to write
+    for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
         x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
         _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
     return state

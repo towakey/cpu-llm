@@ -80,3 +80,9 @@ exact token id付きcache+direct boost16でもwiki80は37/80。失敗の多く�
 ### Q23追記6: exact prompt episode biasは有効、残りはepisode内byte continuation
 
 cache_token_idsでprompt完全一致episodeを特定し、chain開始前だけbiasをかけるとwiki80は58/80。byte-aware directで61/80。dedupeはepisode列を壊すためdefault off。残りはwrong episode選択ではなく、正しいepisode内での地方名byte列劣化・termination・backtracking loop。episode内だけnext-position chainを強めるか、episode idを明示する設計が次候補。
+
+### Q23追記7: episode再生はwiki80満点、残るのはwrong lock-in耐性と長期管理
+
+episode内だけchain強化(ratio4)でwiki80 79/80。残り1件はchunk境界先頭tokenがcausal writeできない構造bugで、1token overlap chunkingで修正した。さらにchain加算だけではcopy cacheの大きなlogit scale下でretrieval競合を逆転できないため、exact prompt episode内ではchain+1 entryのexact token idを直接copyするchain directを採用し、wiki80 **80/80**。controlled benchmarksは無退行。詳細はresearch-log #41。
+
+Q23の「正しいepisode内continuation/termination劣化」は制御ベンチマーク上ほぼ解決した。残る関連リスクは、(a)初手でwrong episodeへlock-inした場合にchain directがwrong factを強く再生する、(b)paraphrase queryでexact prompt episode biasが効かない、(c)長期運用のentry混雑/eviction(Q19)は未解決、の3点。次の主frontierはepisode内copyではなく、wrong lock-in検出/解除とQ19へ移る。

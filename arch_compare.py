@@ -953,6 +953,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_episode_chain_ratio = float(_os.environ.get("COPY_EPISODE_CHAIN_RATIO", "4"))
         self.copy_episode_eviction = _os.environ.get("COPY_EPISODE_EVICTION", "0") == "1"
         self.copy_episode_compaction = _os.environ.get("COPY_EPISODE_COMPACTION", "0") == "1"
+        self.copy_rewrite_boost = float(_os.environ.get("COPY_REWRITE_BOOST", "0"))
         self.copy_episode_eos_token_id = int(_os.environ.get("COPY_EPISODE_EOS_TOKEN_ID", "-1"))
         self.copy_episode_prompt_end_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_END_TOKEN_ID", "-1"))
         self.copy_episode_prompt_start_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_START_TOKEN_ID", "-1"))
@@ -1036,7 +1037,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             if prompt in latest:
                 old_index = latest[prompt]
                 old_start, old_end = segments[old_index]
-                access[0, start:end] += access[0, old_start:old_end].max()
+                access[0, start:end] += access[0, old_start:old_end].max() + self.copy_rewrite_boost
                 remove.append(old_index)
             latest[prompt] = index
         if not remove:

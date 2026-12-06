@@ -1532,3 +1532,13 @@ wrong lock-in対策で残っていた非question形式の一部として、`Xに
 `いや、昨日映画を見たのは2回だけ` 型のcorrectionを追加し、既存eventの `__counts__` を増減ではなく明示値へ置くようにした。数字 `2` と漢数字 `二` の両方を入力可能にし、canonical表現は従来どおり数字へ統一する。`1回` へ戻した場合はcount表示が消え、`0回` はevent削除として扱う。対象eventの同定は従来どおりtime+topic+action先頭のheuristicで、候補が無い/曖昧ならno-opである。
 
 `test_server_event_count_correction.py` では同じeventを3回writeして `昨日映画を3回見ました。` を確認し、`2回だけ` correction後は `昨日映画を2回見ました。`、cache clear後もexact、`一回だけ` correction後は `昨日映画を見ました。`、`昨日何をした？` もexact、`0回だけ` でunknown fallbackへ戻った。repetition regressionとreplacement/compound/mismatch regressionも全てexactを維持した。限界は、自然な `1回分は違う` のような部分取消しを推論するのでなく明示回数置換だけであること、`十一` 以上の漢数字や `一度` 表現は未対応なこと。
+
+## 74. rewrite重要度+canonical write forceで更新済みfactを保持(2026-12-06)
+
+Q19の残りだったwrite時重要度を最小実装した。exact prompt重複compactionで新版へaccess countを引き継ぐ際、`COPY_REWRITE_BOOST` だけ加算する。server defaultは1で、ユーザーがfact/eventをrewrite/訂正したepisodeはone-shot noiseより eviction されにくい。architecture側defaultは0のままなので、純粋なcopy-cache benchmarkでは従来挙動を再現できる。
+
+併せて、serverがcanonical memory text(fact/event/time episode)を書く時は `copy_write_force=True` にした。semantic memoryは従来どおり更新するが、copy cache entryのvalidだけは強制する。これはreconsolidation専用だったforced writeを、selective write済みのcanonical user memoryへ拡張したもの。通常writeのままだと、rewrite済みepisodeがevictionを生き残ってもadaptive write gateが途中entryをinvalidにし、`かつての日本��かつての日本�ラーだった国と訂正です。` のようなcorrupt replayになり得ることが分かったため。
+
+`test_rewrite_importance.py` では同じtopicをbase→rewrite済みvalueへ更新し、その後one-shot fact 12件でcap180を超過させた。forceなし+boostなしではevict後にwrong replay、forceなし+boostありではepisodeは残るがcorrupt replay、forceあり+boostなしではevictされてwrong replay、forceあり+boostありだけが `かつての日本領だった国と訂正です。` をexact再生した。つまりimportance boostとcomplete writeは独立ではなく、両方必要。
+
+regressionはscaling 49/49、episode eviction 4/4、interleaved important 3/3・latest rewrite維持(recent one-shot 1/2の従来tradeoff)、server reconsolidation/fact query/correction/conflict、event repetition/replacement/count correctionが全てexactだった。残課題はboostの無限蓄積上限、event aggregateの頻繁rewriteがimportanceを過剰に上げないか、write-back consolidationと意味的重複の扱い。

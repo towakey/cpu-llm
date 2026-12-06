@@ -34,11 +34,11 @@ hidden key容量・β・学習widthのいずれもボトルネックではなか
 
 cap4096のwiki160ではcanonical/`とは`とも107/160で、古いepisodeのFIFO evictionがwallと確認。cap8192ではwiki160は160/160になるが、controlled scalingは49/49→24/49へ大退行するため、単純な容量倍増は不採用。
 
-第一実装として、chain directで再生されたepisodeのaccess countを増やし、evict時にentry単位ではなくcomplete episode単位で低頻度/古いものから外すepisode-aware evictionを追加した。mixed importance test(cap240、先に4件recall済み、後からone-shot 10件)ではFIFO 0/4、episode-aware 4/4。rewrite compactionと組み合わせたinterleaved testではimportant 0/3→3/3、latest rewrite維持、recent one-shot 2/2→1/2という明示的tradeoffだった。memory_serverではeviction/compactionともdefault on。詳細はresearch-log #46-#48。
+第一実装として、chain directで再生されたepisodeのaccess countを増やし、evict時にentry単位ではなくcomplete episode単位で低頻度/古いものから外すepisode-aware evictionを追加した。mixed importance test(cap240、先に4件recall済み、後からone-shot 10件)ではFIFO 0/4、episode-aware 4/4。rewrite compactionと組み合わせたinterleaved testではimportant 0/3→3/3、latest rewrite維持、recent one-shot 2/2→1/2という明示的tradeoffだった。memory_serverではeviction/compactionともdefault on。さらにrewrite新版へのaccess引き継ぎへ+1 boostし、canonical user memory writeではcopy entry validを強制した。rewrite+crowding testではforce+boost両方ある時だけ更新factをexact再生できた。詳細はresearch-log #46-#48/#74。
 
 残る問い:
 - wrong lock-inした誤episodeのaccess強化は、少なくともpartial topicでは発生しないことを確認(research-log #55)。`COPY_REQUIRE_EPISODE_MATCH=1` でwrong exact replayは防げるが未知時出力はgibberishになるためdefault off。explicit correctionはpersistent index置換で処理済み(research-log #50)だが、copy cache単体の意味あるunknown応答/検出は未解決
-- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。短期horizonではdecayの差が出ず未採用
+- frequencyにrecency decay/surprise/write時初期重要度をどう統合するか。rewrite importance +1は採用したが、無限蓄積上限やevent aggregateの過剰強化は未検証。短期horizonではdecayの差が出ず未採用
 - rewrite済み重複episodeのcompactionはexact prompt一致で実装済み。paraphrase/表記ゆれ重複は未解決
 - persistent `knowledge_index` からcache miss時にcanonical episodeを再構成するrecall-driven reconsolidationはserver採用済み。cap160実HTTPではoff 9/10（evicted topicをwrong replay）→on 10/10(research-log #49/#53)。cache/index矛盾時はcanonical episode全文比較でindexを正本として再構成(research-log #54)。evict前write-back consolidationと意味的重複の扱いは未解決
 

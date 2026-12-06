@@ -93,6 +93,7 @@ for block in model.blocks:
     if hasattr(block, "copy_episode_compaction"):
         block.copy_episode_eviction = os.environ.get("COPY_EPISODE_EVICTION", "1") != "0"
         block.copy_episode_compaction = os.environ.get("COPY_EPISODE_COMPACTION", "1") != "0"
+        block.copy_rewrite_boost = float(os.environ.get("COPY_REWRITE_BOOST", "1"))
         block.copy_episode_eos_token_id = stoi.get(meta.get("eos", "◆"), -1)
         block.copy_episode_prompt_end_token_id = stoi.get("は？\n応答: ", -1)
         block.copy_episode_prompt_start_token_id = stoi.get("ユーザー: ", -1)
@@ -260,7 +261,12 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                 write_ids = write_ids + [stoi[meta["eos"]]]
         else:
             write_ids = encode(memory_text)
-        state = update_memory(write_ids, state)
+        canonical_memory = memory_text is not None and (
+            memory_text.startswith("ユーザー: 好きな")
+            or "の経験は？\n応答: " in memory_text
+            or "何をした？\n応答: " in memory_text
+        )
+        state = update_memory(write_ids, state, copy_write_force=canonical_memory)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
         torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return decode(generated).strip(), len(prompt_ids), len(generated)

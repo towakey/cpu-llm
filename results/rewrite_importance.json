@@ -1,0 +1,46 @@
+{
+  "cap": 180,
+  "filler": 12,
+  "results": [
+    {
+      "rewrite_boost": 0.0,
+      "force_write": false,
+      "topic": "日本語",
+      "expected": "かつての日本領だった国と訂正です。",
+      "actual": "ビートルズの楽曲です。",
+      "exact": false,
+      "entries": 170,
+      "max_access": 0.0
+    },
+    {
+      "rewrite_boost": 1.0,
+      "force_write": false,
+      "topic": "日本語",
+      "expected": "かつての日本領だった国と訂正です。",
+      "actual": "かつての日本��かつての日本�ラーだった国と訂正です。",
+      "exact": false,
+      "entries": 156,
+      "max_access": 2.0
+    },
+    {
+      "rewrite_boost": 0.0,
+      "force_write": true,
+      "topic": "日本語",
+      "expected": "かつての日本領だった国と訂正です。",
+      "actual": "ビートルズの楽曲です。",
+      "exact": false,
+      "entries": 170,
+      "max_access": 0.0
+    },
+    {
+      "rewrite_boost": 1.0,
+      "force_write": true,
+      "topic": "日本語",
+      "expected": "かつての日本領だった国と訂正です。",
+      "actual": "かつての日本領だった国と訂正です。",
+      "exact": true,
+      "entries": 156,
+      "max_access": 2.0
+    }
+  ]
+}

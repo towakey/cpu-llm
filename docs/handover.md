@@ -61,6 +61,7 @@
 5. fact canonicalize(server側で「XはYです」を学習済みschemaに変換)+複合value蓄積+ground-truth fallback
 6. **episode内continuation/termination→exact prompt episode内のchain direct copy + 1token overlap write chunkingでwiki80 80/80**(research-log #41)
 
+<!-- 2026-12-06追記2: knowledge index1556件(wiki531+pokemon1025、ingest_pokemon.py)。test_server_realworld_stress.py 26/26が実運用bench基準。negative-compound correction対応済。server testは全*_PATH override必須(汚染事故あり)。Q24週/月日付解決実装済 -->
 <!-- 2026-12-06追記: #95でquery echo filtering採用(server側)、#96 echo chain trainingはnegative result。#97でwiki569件ingest commit済(hermes_knowledge.json)。hermes_fast_memory.ptはcommitしない設計。validate_knowledge.pyで検証可。MSYS quirk: child bash script内exportはpythonに伝播しない——sourceかinline envで起動すること。evalenv.shをsourceしてからeval -->
 ## 現在のfrontier(未解決、優先度順)
 

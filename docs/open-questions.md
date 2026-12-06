@@ -111,3 +111,15 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 
 未解決は、(a) 三人称・場所・未来・複文をどこまで自然言語parseするか、(b) `最後の2件` のような複数event参照や発話単位履歴をどう扱うか、(c)topic queryの全件参照/発話単位履歴、週/月単位の絶対日付解決、意味検索をどう扱うか。複数eventの全文連結は40件でrepeat/termination劣化、5件でも高重複suffixでrepeatしたため、現行はindex全件保持・回答最新5件・同action時間まとめ圧縮を採用した(research-log #59/#60)。時間横断queryは `__order__` とnewline serializationでinterleave 4件exact、canonical aggregateのincremental rewriteもsemantic updateなし+forced copy writeで安定し、同一event反復は `__counts__` で `昨日映画を2回見ました` へcanonical化でき、否定形correction削除と `XをYのでなくZ` 型置換もできる(research-log #61-#70)。文頭/time語直後の一人称主語とtime語直後の `は` も正規化でき、`XをYのはN回だけ` 型correctionで回数を明示更新でき、`XをYのはN回分違う` 型で現在回数から減算できる(#71/#73/#76)。`おととい/一昨日/N日前` はcanonical timeへ正規化でき、day精度のwrite-time絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateも実装済みだが、参照は直近1件だけ(#77/#84/#87-#90)。`そのうちN回は違う` はtopic/time queryで参照した直近eventへの減算、`最後のは嘘` は同じ参照eventの削除として扱えるが、複数event参照や発話単位履歴は未解決(#78/#79/#80)。構造化を強めるほど検索しやすいが、小さなLMらしくない複雑な symbolic layerになる。生episode保持は単純だが検索と圧縮が難しい。この境界が次の設計論点。
 
+
+## Q26: 単一favorite-schemaへのcanonical化は知識の種類区別を破壊する(2026-12-06 crowding stressで判明)
+
+現行の設計では retrieval schema が「好きなXは？」の1つしかなく、canonical_user_textが全query(犬とは？/Xは何ですか？)をこの形に強制変換する。canonical_fact_textも常に「ユーザー: 好きな{topic}は？」でrenderする。結果として:
+
+- personal preference「好きな野菜はトマトです」とwiki topic「野菜」はknowledge_indexで同一bare key「野菜」に格納され、canonical formでも完全に同一のepisodeになる
+- 「好きな野菜は？」(personal)と「野菜とは？」(encyclopedic)はcanonical化後に**文字列として同一**であり、原理的に区別不能
+- 知識を増やすほどpersonal memoryが汚染される構造(#102失敗型3: 野菜queryがwiki aspect+トマトを連結して返した)
+
+これはmemory thesisの核心的問い: **知識の種類(personal/encyclopedic/episodic)はretrieval schemaレベルで分離すべきか？** 分離するならencyclopedic用に別schema(例:「ユーザー: 犬とは？」でrender)をchain trainingで学習させる必要がある——現行モデルは好きな-schemaしか知らない。bs32で学習可能な実験: 2 schema混在chain trainingで interference なく共存できるか。
+
+関連する未解決: crowding stressの型1(gibberish)/型2(wrong replay、正しいepisodeがreconsolidate済みでも猫ですと返る)は**cache容量でなくretrieval精度の問題**。30-50 episode程度の小規模crowdingで既に発生しており、scaling 49/49(均質kana kinds)と実fact(漢字かな混在、異種長)の差がkey structureの絡まりを示唆。manyfacts crowding(Q23追記3)の実運用版。

@@ -1522,3 +1522,7 @@ partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy 
 `私は今日は音楽を聞いた` のような文がparserに入らず、topicが `私は今日は音楽` へ歪む/保存自体されない問題があった。event memoryはユーザー自身の経験を保持する前提なので、文頭の `私/僕/俺/わたし/ぼく/おれ + は/が` を落とし、time語直後の `は` も落としてcanonical eventへ正規化した。positive側のreplacement/correctionにも同じ正規化を適用した。
 
 `test_server_event_replacement.py` では `私は今日は音楽を聞いた` をwrite後、`音楽の経験は？` が `今日音楽を聞いた。` をexact再生し、persistent indexにもsubject/time particleなしで保存された。既存のcompound replacement・mismatch no-op・movie/book replacement・cache clear後reconsolidateは全てexactを維持した。限界は、文頭以外の主語（`昨日私は...`）、三人称主語、場所/対象助詞、canonical eventへ主語を残す必要がある用法は未対応なこと。
+
+## 72. `知りたい` 形式をfact queryへcanonicalize(2026-12-06)
+
+wrong lock-in対策で残っていた非question形式の一部として、`Xについて知りたい` / `Xを知りたい` をfact queryとして `好きなXは？` へcanonicalizeした。canonical後はquestion-shaped promptなのでexact-match copy gateも効く。server regressionでは `映画について知りたい` がcache clear後に `家族で見るものです。`、`未知語を知りたい` がunknown fallbackになり、既存の `とは/は何` query、fact correction/conflict処理も全てexactを維持した。`Xが気になる` `Xを説明して` など他の非question形式は未対応。

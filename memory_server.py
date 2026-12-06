@@ -492,7 +492,7 @@ def messages_to_prompt(messages):
                 content = match.group(1) + "。"
             else:
                 # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて)", content)
+                qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて|について知りたい|を知りたい)", content)
                 eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
                 tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は何をした？", content)
                 if eq:
@@ -596,7 +596,7 @@ class Handler(BaseHTTPRequestHandler):
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
-                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて)", c)
+                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何？|は何ですか？|について教えて|を教えて|について知りたい|を知りたい)", c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     tq = re.fullmatch(r"(" + "|".join(EVENT_TIME_WORDS) + r")は?何をした？", c)

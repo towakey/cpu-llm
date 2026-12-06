@@ -13,8 +13,8 @@
   "time_unknown_ok": true,
   "unknown": "音楽の経験はまだ覚えていません。",
   "unknown_ok": true,
-  "multi_expected": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
-  "multi_actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+  "multi_expected": "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。",
+  "multi_actual": "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。",
   "multi_exact": true,
   "index_ok": true,
   "order_ok": true

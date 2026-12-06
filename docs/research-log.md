@@ -1498,3 +1498,7 @@ canonical化では `昨日映画を2回見ました` のように、time+topic�
 `いや、昨日映画を見ていません` のような否定形correctionをevent削除として扱う最小版を実装した。correction prefix付きの `XをYません/なかった` をparseし、同じtime+topicの既存eventが1件なら削除する。同time+topicに複数ある場合は、否定actionと肯定actionの先頭1字が一致するものだけへ絞る。削除時はtopic eventsだけでなく `__order__` と `__counts__` からも除く。
 
 `test_server_event_correction.py` では `昨日映画を見ました`+`今日映画を見ました` をwriteし、否定correction後に `映画の経験は？` が `今日映画を見ました。`、cache clear後もexact、`昨日何をした？` はunknown fallbackになった。既存event regressionとrepetition regressionも全てexact。限界は、否定形を独立した経験としては保存しないこと、複数候補の曖昧なcorrectionはno-opになること、回数の一部取消しや置換型correction（`見たのでなく読んだ`）は未対応なこと。
+
+## 68. casual past eventもparse対象へ追加(2026-12-06)
+
+event parserを `ました/した` だけでなく終止形 `た/だ` まで広げ、`昨日音楽を聞いた` `今日音楽を録音した` `今朝音楽を編集した` をeventとして保存できるようにした。canonical answerは入力のcasual形をそのまま保持し、敬体へ意味を変えて正規化しない。既存event regressionではpolite movie eventsとcasual music eventsの混合でも、time圧縮・時間横断・複数action recallが全てexactだった。場所・否定・未来・複文や、casual/politeをまたぐ同一event判定は未対応。

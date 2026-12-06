@@ -53,9 +53,9 @@ srv.memory_state = None
 time_after_evict = post("昨日何をした？")
 time_unknown = post("去年何をした？")
 unknown = post("音楽の経験は？")
-for event in ("昨日音楽を聞きました", "今日音楽を録音しました", "今朝音楽を編集しました"):
+for event in ("昨日音楽を聞いた", "今日音楽を録音した", "今朝音楽を編集した"):
     post(event)
-multi_expected = "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。"
+multi_expected = "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。"
 multi_actual = post("音楽の経験は？")
 server.shutdown()
 server.server_close()

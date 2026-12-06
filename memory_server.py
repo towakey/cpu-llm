@@ -283,10 +283,10 @@ def is_correction(content):
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近")
 
 
-# shortcut: polite past-tense "XをYました/した" events only; broaden parser after usage data.
+# shortcut: simple past-tense "XをYました/した/た/だ" events only; broaden parser after usage data.
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した))。?$"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
 )
 
 

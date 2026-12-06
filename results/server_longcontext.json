@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "noise_kind": "repeated",
+      "noise_pairs": 0,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.063
+    },
+    {
+      "noise_kind": "repeated",
+      "noise_pairs": 5,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1019
+    },
+    {
+      "noise_kind": "repeated",
+      "noise_pairs": 10,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0783
+    },
+    {
+      "noise_kind": "repeated",
+      "noise_pairs": 20,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1059
+    },
+    {
+      "noise_kind": "repeated",
+      "noise_pairs": 30,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1072
+    },
+    {
+      "noise_kind": "varied",
+      "noise_pairs": 0,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0501
+    },
+    {
+      "noise_kind": "varied",
+      "noise_pairs": 5,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0753
+    },
+    {
+      "noise_kind": "varied",
+      "noise_pairs": 10,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1027
+    },
+    {
+      "noise_kind": "varied",
+      "noise_pairs": 20,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1399
+    },
+    {
+      "noise_kind": "varied",
+      "noise_pairs": 30,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1959
+    },
+    {
+      "noise_kind": "partial_topic",
+      "noise_pairs": 0,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0459
+    },
+    {
+      "noise_kind": "partial_topic",
+      "noise_pairs": 5,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0752
+    },
+    {
+      "noise_kind": "partial_topic",
+      "noise_pairs": 10,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1057
+    },
+    {
+      "noise_kind": "partial_topic",
+      "noise_pairs": 20,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.145
+    },
+    {
+      "noise_kind": "partial_topic",
+      "noise_pairs": 30,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.2164
+    },
+    {
+      "noise_kind": "decoy_statement",
+      "noise_pairs": 0,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0597
+    },
+    {
+      "noise_kind": "decoy_statement",
+      "noise_pairs": 5,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0728
+    },
+    {
+      "noise_kind": "decoy_statement",
+      "noise_pairs": 10,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.0934
+    },
+    {
+      "noise_kind": "decoy_statement",
+      "noise_pairs": 20,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.1493
+    },
+    {
+      "noise_kind": "decoy_statement",
+      "noise_pairs": 30,
+      "expected": "家族で見るものです。",
+      "actual": "家族で見るものです。",
+      "exact": true,
+      "latency_s": 0.19
+    }
+  ],
+  "exact_count": 20
+}

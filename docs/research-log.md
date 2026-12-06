@@ -1358,3 +1358,17 @@ parserを修正し、`とは` をdefinition markerとしてtopicから除外す�
 実HTTP testでは `本とは知識を得るものだ。` をwrite後、copy cacheを空にして `本とは？` を聞くと、index key `本` からreconsolidateされて `知識を得るものです。` を返した。既存の `映画は家族で見るものです。`、correction、unknown fallbackのtestも全て維持。
 
 これはQ22の選択肢(b)「server側canonicalize」を自然文の範囲へ少し広げたもの。残る制限は形容詞終止(`寒い`)、体言止め、複合文の意味分割、長いvalue(30字制限)、話者の数量/時間修飾の扱い。自然文理解をregexで無限に増やすのは限界があるため、次は「書き込み意味を保つ最小canonical化」と「過剰canonicalizeで嘘を覚えない」境界のtestが必要。
+
+## 52. 長い noisy history とin-context decoyへの耐性を実HTTP regression化(2026-12-06)
+
+Q23で懸念していた長context劣化を現行serverで再計測した。`映画は家族で見るものです。` をwriteした後、0/5/10/20/30組のnoise会話を挟み、最後に `映画とは？` を聞く実HTTP testを追加した。noiseは4種類:
+- repeated: 同一挨拶
+- varied: 過去形の雑談
+- partial topic: 直前noiseを `映画は見ました` にする
+- decoy statement: 直前noiseを `映画は一人で見るものだった` というparser非対象のdecoyにする
+
+結果は全20条件で **20/20 exact** (`家族で見るものです。`)。latencyはnoiseなし約0.04-0.06s、30組で0.10-0.22s。CPU実用上はまだ十分速い。
+
+重要な解釈上の注意: generationは各stepで `context[-BLOCK_SIZE:]` だけを見るため、遠い履歴はそもそもtransformer contextへ入らない。このtestは「数百tokenの履歴をモデルが全部使える」ことの証明ではない。一方でdecoy/partial topicは末尾64token window内に残る位置へ配置しており、少なくとも近傍のin-context distractorよりpersistent memory/canonical prompt retrievalが強いことを示す。Q23の長context劣化報告は、現行のspan lock/chain direct/canonicalize/reconsolidation導入後には少なくとも単純noiseでは再現しなかった。
+
+残る問いは、memoryへ書かれていない情報を参照する本来のlong-context能力、同じtopicの矛盾する時系列発言の解釈、fact skip規則を回避する自然な否定/過去形の影響。ただしserver実用上は「長い履歴を覚えるtransformer」ではなく「persistent memoryを引く retrieval system」として設計を進めるのが筋が良さそう。

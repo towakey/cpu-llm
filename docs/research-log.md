@@ -1876,3 +1876,7 @@ wall clock: bs8 739s / bs32 912s(1500iter)——bs32は1.23倍時間で4倍sampl
 型3は即座に意味のある設計論点: personalは`好きなX`schema、wikiは`X`topicでcanonical keyは分かれているはずが、retrievalはschema non-specificなためcopy cache内で混線する。知識を増やすほどpersonal memoryが汚染される構造は、memory thesisの核心課題。
 
 型1/2はentry crowding時のretrieval精度問題でQ23追記3の「混雑時のentry選択精度」そのもの。
+
+### probe追記(#102補足): form-binding probeは不確実
+
+retrieval keyがsurface formにbindされるかのprobe(probe_form_binding.py)を試みたが、harness levelではfirst-token corruptionが全formで発生しクエリ形式の効果を分離できなかった(全caseで「類です」のようなsuffix部分一致は見られる=retrieval自体はform跨ぎで部分的に効いている示唆だが確証なし)。wiki80等のpassしているevalはbare formで、productionはユーザー: prefix付きで、form差自体が無制御。正しく制御されたprobeが必要——open questionとして残す。

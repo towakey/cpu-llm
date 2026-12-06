@@ -47,6 +47,10 @@ actual = post("映画の経験は？")
 srv.memory_state = None
 after_evict = post("映画の経験は？")
 time_unknown = post("昨日何をした？")
+post("今日音楽を聞いた")
+post("映画の経験は？")
+post("いや、最後のは嘘")
+bare_unknown = post("映画の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -56,7 +60,10 @@ result = {
     "exact": actual == expected,
     "after_evict_exact": after_evict == expected,
     "time_unknown_ok": time_unknown == "昨日の経験はまだ覚えていません。",
-    "delete_ok": srv.experience_index.get("映画") == ["今日映画を見ました"],
+    "bare_unknown_ok": bare_unknown == "映画の経験はまだ覚えていません。",
+    "bare_delete_ok": "映画" not in srv.experience_index,
+    "music_ok": srv.experience_index.get("音楽") == ["今日音楽を聞いた"],
+    "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
 }

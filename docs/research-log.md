@@ -1584,3 +1584,11 @@ Q24の時間表現を1段拡張し、`おととい` / `一昨日` / `N日前` / 
 実HTTP regressionでは `昨日漫画を読みました` ×2の後に `今日音楽を聞いた` を書き、`漫画の経験は？` を挟んでから `いや、そのうち一回は違う` とした場合でも、音楽ではなく漫画が1回へ減ることを確認した。既存のcount correction regressionは無退行。
 
 残る限界は、参照が1eventだけの単純なlast-event pointerであること。`最後のは嘘` `さっきの話` のような指示語や、複数event・複数話者・server restartをまたぐ会話参照は未対応。
+
+## 80. 指示語によるbare delete(2026-12-06)
+
+`いや、最後のは嘘` / `さっきのは違う` / `直前のは違います` 型を、last referenced eventの削除correctionとして扱うようにした。bare count reductionと同じ `bare_correction_target()` を使い、topic/time queryで参照したeventを優先し、無効ならwrite order末尾へfallbackする。
+
+実HTTP regressionでは、昨日/今日の映画eventから昨日分を削除した後、音楽を書いても `映画の経験は？` で映画を参照し直せば、`いや、最後のは嘘` が音楽ではなく今日の映画eventを削除することを確認した。映画はunknownへ戻り、音楽は残る。count correction regressionも無退行。
+
+残る限界は、参照できるのが1eventだけで、`最後の2件` `さっきの映画と音楽` のような複数参照や、発話単位の履歴を必要とする取消しは未対応。またこのdiscourse stateはserver process内だけで、restart後はwrite order fallbackになる。

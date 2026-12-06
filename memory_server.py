@@ -359,6 +359,9 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+BARE_DELETE_RE = re.compile(
+    r"^(?:最後|さっき|直前)の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
@@ -370,6 +373,15 @@ def parse_count_text(count_text):
 
 def topic_for_event(event):
     return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
+
+
+def bare_correction_target():
+    order = experience_index.get(EVENT_ORDER_KEY, [])
+    event = DISCOURSE_LAST_EVENT if topic_for_event(DISCOURSE_LAST_EVENT) else None
+    if not event:
+        event = order[-1] if order else None
+    topic = topic_for_event(event) if event else None
+    return (topic, event) if topic and event else (None, None)
 
 
 def correction_candidates(topic, time_word, action):
@@ -417,15 +429,17 @@ def parse_event_correction(content):
         return "count", count_reduction.group("topic"), old_event, reduced_count
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
     if bare_reduction:
-        order = experience_index.get(EVENT_ORDER_KEY, [])
-        old_event = DISCOURSE_LAST_EVENT if topic_for_event(DISCOURSE_LAST_EVENT) else None
+        topic, old_event = bare_correction_target()
         if not old_event:
-            old_event = order[-1] if order else None
-        topic = topic_for_event(old_event) if old_event else None
-        if not old_event or not topic:
             return None
         reduced_count = max(event_count(old_event) - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count
+    bare_delete = BARE_DELETE_RE.fullmatch(rest)
+    if bare_delete:
+        topic, old_event = bare_correction_target()
+        if not old_event:
+            return None
+        return "delete", topic, old_event
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))

@@ -312,6 +312,7 @@ EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
+COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
 
 
@@ -323,6 +324,20 @@ def correction_candidates(topic, time_word, action):
     return candidates[0] if len(candidates) == 1 else None
 
 
+def replacement_correction(negative_match, positive_text):
+    positive_match = EVENT_WRITE_RE.fullmatch(positive_text.strip())
+    if not positive_match:
+        return None
+    positive_time = positive_match.group("time") or negative_match.group("time") or ""
+    positive_topic = positive_match.group("topic")
+    positive_event = positive_time + positive_topic + "を" + positive_match.group("action")
+    wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
+    old_event = correction_candidates(
+        negative_match.group("topic"), negative_match.group("time") or "", wrong_action
+    )
+    return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event
+
+
 def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
@@ -330,16 +345,12 @@ def parse_event_correction(content):
     rest = prefix.group("rest").strip()
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
-        positive_match = EVENT_WRITE_RE.fullmatch(replacement.group("positive").strip())
-        if not positive_match:
-            return None
-        positive_time = positive_match.group("time") or replacement.group("time") or ""
-        positive_topic = positive_match.group("topic")
-        positive_event = positive_time + positive_topic + "を" + positive_match.group("action")
-        old_event = correction_candidates(
-            replacement.group("topic"), replacement.group("time") or "", replacement.group("wrong_action")
-        )
-        return "replace", replacement.group("topic"), old_event, positive_topic, positive_event
+        return replacement_correction(replacement, replacement.group("positive"))
+    compound = COMPOUND_CORRECTION_RE.fullmatch(rest)
+    if compound:
+        negative = EVENT_NEGATIVE_RE.fullmatch(compound.group("negative").strip())
+        if negative:
+            return replacement_correction(negative, compound.group("positive"))
     match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None

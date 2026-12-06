@@ -38,6 +38,11 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 
+post("今日寿司を食べました")
+post("いや、今日寿司を食べていません。味噌汁を飲みました")
+compound_expected = "今日味噌汁を飲みました。"
+compound_actual = post("味噌汁の経験は？")
+compound_unknown = post("寿司の経験は？")
 post("昨日映画を見ました")
 post("今日映画を見ました")
 before = post("映画の経験は？")
@@ -53,6 +58,11 @@ time_actual = post("昨日何をした？")
 server.shutdown()
 server.server_close()
 result = {
+    "compound_expected": compound_expected,
+    "compound_actual": compound_actual,
+    "compound_exact": compound_actual == compound_expected,
+    "compound_unknown_ok": compound_unknown == "寿司の経験はまだ覚えていません。",
+    "compound_index_ok": "寿司" not in srv.experience_index and srv.experience_index.get("味噌汁") == ["今日味噌汁を飲みました"],
     "before": before,
     "movie_expected": movie_expected,
     "movie_actual": movie_actual,

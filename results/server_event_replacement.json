@@ -1,4 +1,9 @@
 {
+  "compound_expected": "今日味噌汁を飲みました。",
+  "compound_actual": "今日味噌汁を飲みました。",
+  "compound_exact": true,
+  "compound_unknown_ok": true,
+  "compound_index_ok": true,
   "before": "昨日・今日に映画を見ました。",
   "movie_expected": "今日映画を見ました。",
   "movie_actual": "今日映画を見ました。",

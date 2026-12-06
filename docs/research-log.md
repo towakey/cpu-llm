@@ -1515,4 +1515,4 @@ partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy 
 
 `いや、昨日映画を見たのでなく本を読んだ` 型のcorrectionを最小対応した。correction prefix後の `XをYのでなく/のではなく/ではなくZ` をparseし、旧event候補が一意なら削除し、positive側を新しいeventとしてpersistent indexへ書く。positive側に時間語がなければ否定側の時間語を継承する。旧eventが見つからなくてもpositive側は学習する。
 
-`test_server_event_replacement.py` では `昨日映画を見ました`+`今日映画を見ました` の後に置換correctionを行い、`映画の経験は？` が `今日映画を見ました。`、`本の経験は？` が `昨日本を読んだ。`、`昨日何をした？` も `昨日本を読んだ。` になった。cache clear後reconsolidateでもmovie/bookともexact。否定形削除・反復回数・casual/polite混合の既存regressionは全てexactを維持した。限界は、回数付きeventの一部だけ置き換える意味解釈をしないこと、複数候補がある旧eventは一意な場合だけ削除すること、複文 `見ていません。本を読みました` 形式は未対応なこと。
+`test_server_event_replacement.py` では `昨日映画を見ました`+`今日映画を見ました` の後に置換correctionを行い、`映画の経験は？` が `今日映画を見ました。`、`本の経験は？` が `昨日本を読んだ。`、`昨日何をした？` も `昨日本を読んだ。` になった。cache clear後reconsolidateでもmovie/bookともexact。`いや、今日寿司を食べていません。味噌汁を飲みました` のような否定文+肯定文の複文でも、否定側を削除しpositive側へ時間語を継承できた。否定形削除・反復回数・casual/polite混合の既存regressionは全てexactを維持した。限界は、回数付きeventの一部だけ置き換える意味解釈をしないこと、複数候補がある旧eventは一意な場合だけ削除すること。

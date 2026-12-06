@@ -1542,3 +1542,5 @@ Q19の残りだったwrite時重要度を最小実装した。exact prompt重複
 `test_rewrite_importance.py` では同じtopicをbase→rewrite済みvalueへ更新し、その後one-shot fact 12件でcap180を超過させた。forceなし+boostなしではevict後にwrong replay、forceなし+boostありではepisodeは残るがcorrupt replay、forceあり+boostなしではevictされてwrong replay、forceあり+boostありだけが `かつての日本領だった国と訂正です。` をexact再生した。つまりimportance boostとcomplete writeは独立ではなく、両方必要。
 
 regressionはscaling 49/49、episode eviction 4/4、interleaved important 3/3・latest rewrite維持(recent one-shot 1/2の従来tradeoff)、server reconsolidation/fact query/correction/conflict、event repetition/replacement/count correctionが全てexactだった。残課題はboostの無限蓄積上限、event aggregateの頻繁rewriteがimportanceを過剰に上げないか、write-back consolidationと意味的重複の扱い。
+
+補足として `test_server_rewrite_importance.py` で実HTTP経路も測った。cap80では eviction が発生せずboost有無で差が出ず、cap70ではcorrected episodeはboost有無に関わらずworking memoryから消える。ただし最終回答はpersistent indexからreconsolidateされるため両条件でexactだった。つまり小cap実サーバでは (a) rewrite importanceだけでは eviction raceを解けない、(b) 正解性はindexが救う、(c) cache残存率は別途設計が必要、というnegative resultである。cap60/70では新版episodeがcompleteする前に旧episodeがevictされ、compactionのaccess継承自体が起きない可能性がある。保護機構の試作はまだ採用していない。

@@ -1624,3 +1624,11 @@ cap90実HTTP testでは、importance2のfactをaccess1のfiller群でevictした
 固定日付testでは、2026-12-06に書いた `おととい/二日前` eventが翌日2026-12-07には `昨日` ではなく `3日前` queryへ移り、回答も `3日前映画を見ました...` へ更新された。cache clear後・同義語・unknown・既存event memory regressionは無退行。
 
 shortcut: 同一eventが複数日にまたがる場合はdate listだけを持ち、回数はevent単位の総数のままなので日別回数は不正確。日別回数が必要になったらevent instance schemaへ移行する。既存dataにdate metadataがないeventは従来の表面prefix一致へfallbackする。
+
+## 85. importanceの上限と時間decay(2026-12-06)
+
+prompt key単位のpersistent importanceを単純な無限countから、日付stamp付きscoreへ移行した。lazyに日数差を計算し、defaultでは半減期7日で指数decay、上限8で饱和させる。scoreはworking memoryの優先度metadataであり、persistent index内の知識そのものはdecayでも消えない。`IMPORTANCE_HALF_LIFE_DAYS` / `IMPORTANCE_MAX` で無効化・調整できる。
+
+固定日付testでは、3回query済みfactをcache clearして再queryした時、seed後のcache accessは同日5.0、7日後3.5、14日後2.75となった。query成功時のaccess加算が+1乗るため、対応するpersistent importanceは4.0/2.5/1.75で、半減期7日の指数decayと一致する。10回queryではpersistent importanceが8.0で饱和し、cache access9.0に対応した。既存のreconsolidation/rewrite seeding regressionは無退行。
+
+残る限界は、半減期7日と上限8が初手のheuristicで実使用分布から較正していないこと、queryごとにknowledge JSONを保存するI/Oが残ること、date metadataのない旧numeric scoreは当日stampとしてmigrationされ過去decayが適用されないこと。

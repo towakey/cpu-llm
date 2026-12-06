@@ -1,0 +1,33 @@
+{
+  "half_life_days": 7,
+  "max": 8,
+  "decay_results": [
+    {
+      "days": 0,
+      "present": true,
+      "access": 5.0,
+      "importance": 4.0,
+      "exact": true
+    },
+    {
+      "days": 7,
+      "present": true,
+      "access": 3.5,
+      "importance": 2.5,
+      "exact": true
+    },
+    {
+      "days": 14,
+      "present": true,
+      "access": 2.75,
+      "importance": 1.75,
+      "exact": true
+    }
+  ],
+  "cap_result": {
+    "present": true,
+    "access": 9.0,
+    "importance": 8.0,
+    "exact": true
+  }
+}

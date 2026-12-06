@@ -46,6 +46,8 @@ knowledge_index = load_knowledge()
 experience_index = load_experience_index()
 # shortcut: importance lives in the knowledge file for test isolation; move it to a dedicated store if the schema grows.
 IMPORTANCE_KEY = "__importance__"
+IMPORTANCE_HALF_LIFE_DAYS = float(os.environ.get("IMPORTANCE_HALF_LIFE_DAYS", "7"))
+IMPORTANCE_MAX = float(os.environ.get("IMPORTANCE_MAX", "8"))
 
 
 def importance_scores():
@@ -56,14 +58,35 @@ def importance_scores():
     return scores
 
 
+def decayed_importance_score(key):
+    raw = importance_scores().get(key, 0.0)
+    if isinstance(raw, dict):
+        score = float(raw.get("score", 0.0))
+        stamp = raw.get("date", "")
+    else:
+        score = float(raw)
+        stamp = current_date().isoformat()
+    try:
+        age_days = max((current_date() - date.fromisoformat(stamp)).days, 0)
+    except ValueError:
+        age_days = 0
+    if IMPORTANCE_HALF_LIFE_DAYS > 0 and age_days:
+        score *= 0.5 ** (age_days / IMPORTANCE_HALF_LIFE_DAYS)
+    if IMPORTANCE_MAX > 0:
+        score = min(score, IMPORTANCE_MAX)
+    return score
+
+
 def bump_importance(key, amount=1.0):
-    scores = importance_scores()
-    scores[key] = float(scores.get(key, 0.0)) + amount
+    score = decayed_importance_score(key) + amount
+    if IMPORTANCE_MAX > 0:
+        score = min(score, IMPORTANCE_MAX)
+    importance_scores()[key] = {"score": score, "date": current_date().isoformat()}
     save_knowledge(knowledge_index)
 
 
 def importance_value(key):
-    return float(importance_scores().get(key, 0.0))
+    return decayed_importance_score(key)
 
 
 EXPERIENCE_PATH = Path(os.environ.get("EXPERIENCE_PATH", str(ROOT / "hermes_experience.jsonl")))

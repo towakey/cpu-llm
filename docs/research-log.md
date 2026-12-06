@@ -1404,3 +1404,5 @@ frequency evictionの懸念として「wrong episodeを再生するとaccess cou
 `test_access_reinforcement.py` で検証した。`日本語` factを書いた後、未学習のpartial topic `好きな日本語教育は？` を聞くと、出力は依然wrong replay `かつての日本領だった国です。` になった。しかしaccess countは0のままで、wrong replayは強化されなかった。正しい `好きな日本語は？` ではexact再生され、access countは1へ増えた。
 
 結論は二つに分かれる。frequency eviction側の自己強化リスクは想定より小さく、少なくともpartial topic wrong lock-inではaccessは増えない。一方でwrong replay自体は依然発生するため、回答正しさの問題は解けていない。serverではunknown fallback/reconsolidationが防ぐが、copy cache単体の検出/解除は残る。
+
+追加で `COPY_REQUIRE_EPISODE_MATCH=1` の実験機構を入れた。exact/spanのboundary-valid matchが無いqueryではcopy entriesをmaskし、parametric/null側へ落とす。同じpartial topic probeではwrong exact replay `かつての日本領だった国です。` が消え、代わりに `つ��ばてずずずむです。` のような非正解出力になった。正しいcanonical queryはexactを維持し、access countも1へ増えた。つまり「嘘のfactを自信ありげに再生する」ことは防げるが、未知時の出力品質は悪い。serverでは未知topicを生成前にunknown fallbackへ返すため、このgateはserver既定ではなくcopy cache単体研究向けの安全弁としてdefault offで残す。

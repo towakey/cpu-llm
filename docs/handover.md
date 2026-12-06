@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#55)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#55+wrong-gate追記)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 

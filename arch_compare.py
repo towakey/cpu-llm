@@ -955,6 +955,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_episode_compaction = _os.environ.get("COPY_EPISODE_COMPACTION", "0") == "1"
         self.copy_episode_eos_token_id = int(_os.environ.get("COPY_EPISODE_EOS_TOKEN_ID", "-1"))
         self.copy_episode_prompt_end_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_END_TOKEN_ID", "-1"))
+        self.copy_require_episode_match = _os.environ.get("COPY_REQUIRE_EPISODE_MATCH", "0") == "1"
         self.copy_access_active_episode = None
         # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
         self.copy_direct_boost = float(_os.environ.get("COPY_DIRECT_BOOST", "0"))
@@ -1174,6 +1175,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                     entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
                     scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
                     episode_bias = getattr(self, "copy_episode_bias", None)
+                    if batch == 1 and self.copy_require_episode_match and episode_bias is None:
+                        scores[:, :, 1:] = -1e4
                     if batch == 1 and episode_bias is not None and episode_bias.numel() == keys.size(1) and getattr(self, "chain_prev_batched", None) is None:
                         scores[0, -1, 1:] = scores[0, -1, 1:] + episode_bias.to(device=scores.device, dtype=scores.dtype)
                     # continuation chaining in the batched read path: generation produces one token per pass,

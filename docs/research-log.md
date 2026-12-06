@@ -1841,3 +1841,25 @@ stress bench拡張(paraphrase揺れ・時系列修正)で発見: `猫は小型�
 - wiki extractionフィルタ改善: 連用形/truncated fragment(で/さ/れ終わり)と接続詞始まり(および/また等)のclauseを除外し560→531件に品質向上。再ingest後validate_knowledge 30/30 fresh+evicted
 
 隔離後のstress bench: **26/26全pass**(wiki 8/personal 3/compound 1/event 2/rewrite 1/wiki-depth 4/longterm 2/paraphrase 3/correction-seq 1/aftermath 1)。
+
+## 101. batch32 chain training検証——品質完全同等で採用(2026-12-06)
+
+#93で「batch拡大は学習dynamicsを変えるため収束品質のeval検証が採用条件」と保留していたbs32を検証。
+
+### 重要な前処理発見
+
+最初のad-hoc recipe(EPISODIC 0.6/NEGATIVE 0.2/NOVEL_KIND 0.3)ではbs8ですらscaling 1/49に壊滅——**低NOVEL_KIND_RATIOは固定CATEGORY_KINDSへoverfitしnovel kind retrieval回路を破壊する**。committed `results/japanese_instruction_seed1337.json`にproduction chain recipeのratioが残っていた(EPISODIC 0.4/NEGATIVE 0.6/DELIM 0.35/REPEAT 0.25/NOVEL_KIND 0.8、1500iter)。chain実験はこのratioを基底にすべき。
+
+### 検証(documented recipe、1500iter、T4 GPU、差分はbatchサイズのみ)
+
+| benchmark | bs8 | bs32 |
+|---|---|---|
+| kanji | 10/10 | 10/10 |
+| realword | 10/10 | 10/10 |
+| scaling | 49/49 | 49/49 |
+| multiturn(noise 0-8) | 全10/10 | 全10/10 |
+| wiki80 canonical | 80/80 | 80/80 |
+
+wall clock: bs8 739s / bs32 912s(1500iter)——bs32は1.23倍時間で4倍samples、**sample throughput約3.2倍**。品質完全同等で採用。今後のGPU学習・sweepはBATCH_SIZE=32を標準とする(train_japanese_instruction.pyにenv化済)。
+
+注記: inference側は非変(CPU実用性に影響なし)。hyperparameter sweep等の大規模実験が現実的な時間で回せるようになった。

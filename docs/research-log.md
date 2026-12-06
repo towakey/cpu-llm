@@ -1338,3 +1338,13 @@ episode evictionを入れるとcopy cacheはworking memory化するが、memory_
 `test_server_reconsolidation.py` では、copy cache空の状態で `reconsolidate_topic` を呼ぶとcanonical promptがcacheへ再構成され、2回目は重複writeせず、queryが期待回答 `かつての日本領だった国です。` をexact再生することを確認した。`好きな食べ物はすしです` からindex登録されることも確認。さらに実HTTP経路で `映画は家族で見るものです。` をwrite後、copy cacheを空にしても `映画とは？` がindexからreconsolidateされて `家族で見るものです。` を返し、未知語ではhallucinationせずunknown応答になることを確認した。
 
 判断: これは eviction のdeleteを致命的な知識喪失ではなくcache missへ変える実用上重要な修正。一方で研究上の注意点として、server実用系はsymbolic persistent storeに強く依存するため、純粋なcopy-cache長期記憶能力を測る実験とは分けて解釈すべき。open questionは、evict前のepisodeをindexへ自動consolidateするwrite-back、自然文/paraphrase factのcanonical化、indexとcopy cache内容が矛盾したときの correction 優先順位。
+
+## 50. explicit correctionをpersistent memoryへ優先反映(2026-12-06)
+
+従来 `いや、音楽は騒がしいものです。` のような訂正文も通常のaspect追加として扱われ、旧fact `静かなもの` と新fact `騒がしいもの` がcompound `静かなものと騒がしいもの` へ混ざる設計だった。これではwrong memoryをuser correctionで消せず、stale episode強化の実害が大きい。
+
+server側で文頭の `いや` / `違う` / `違います` / `訂正` / `本当は` をexplicit correction markerとみなし、該当topicのpersistent `knowledge_index` を追加ではなく置換するようにした。canonical copy cache側は従来どおり新しいepisodeを書くが、exact prompt重複compactionが旧episodeを消すため、cache/index双方で訂正後factだけが残る。
+
+実HTTP testでは `音楽は静かなものです。` → `いや、音楽は騒がしいものです。` とした後、`音楽とは？` がcache eviction前後とも `騒がしいものです。` を返し、`knowledge_index` も `["騒がしいもの"]` のみになることを確認した。
+
+制限: correction markerは文頭明示形だけ。`やっぱり`、否定形での部分訂正、複数aspectのうち1件だけ消す操作、話者ごとの意図推定は未対応。ただし「間違いをユーザーが明示訂正したら古い知識を残さない」という長期memoryの最小安全性は確保できた。

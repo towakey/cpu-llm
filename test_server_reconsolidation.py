@@ -58,6 +58,11 @@ post(f"{http_topic}は家族で見るものです。")
 srv.memory_state = None
 http_actual = post(f"{http_topic}とは？")
 http_unknown = post("未知語とは？")
+post("音楽は静かなものです。")
+post("いや、音楽は騒がしいものです。")
+correction_before_evict = post("音楽とは？")
+srv.memory_state = None
+correction_after_evict = post("音楽とは？")
 server.shutdown()
 server.server_close()
 
@@ -74,6 +79,11 @@ result = {
     "http_exact": http_actual == "家族で見るものです。",
     "http_unknown": http_unknown,
     "http_unknown_ok": http_unknown == "未知語についてはまだ知りません。教えてもらえれば覚えます。",
+    "correction_before_evict": correction_before_evict,
+    "correction_after_evict": correction_after_evict,
+    "correction_expected": "騒がしいものです。",
+    "correction_exact": correction_before_evict == "騒がしいものです。" and correction_after_evict == "騒がしいものです。",
+    "correction_index_ok": srv.knowledge_index.get("音楽") == ["騒がしいもの"],
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

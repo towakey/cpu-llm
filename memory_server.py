@@ -238,6 +238,10 @@ def is_fact_write(content):
     return bool(FACT_WRITE_RE.search(content))
 
 
+def is_correction(content):
+    return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
+
+
 def messages_to_prompt(messages):
     # full conversation history; prefix training made the model robust to multi-turn context.
     # shortcut: drop historical fact-write turns (and their ack) once a later user turn exists —
@@ -279,7 +283,9 @@ def latest_user_memory_text(messages):
             if match:
                 kind, value = match.groups()
                 aspects = knowledge_index.setdefault(kind, [])
-                if value not in aspects:
+                if is_correction(content):
+                    aspects[:] = [value]
+                elif value not in aspects:
                     aspects.append(value)
                 save_knowledge(knowledge_index)
                 return canonical_fact_text(kind, aspects)
@@ -296,9 +302,12 @@ def latest_user_memory_text(messages):
                     parts.append((name, value))
             if parts:
                 out = []
+                correction = is_correction(content)
                 for name, value in parts:
                     aspects = knowledge_index.setdefault(name, [])
-                    if value not in aspects:
+                    if correction:
+                        aspects[:] = [value]
+                    elif value not in aspects:
                         aspects.append(value)
                     compound = "と".join(aspects)
                     out.append(f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {compound}です。◆" + chr(10))

@@ -10,5 +10,10 @@
   "http_actual": "家族で見るものです。",
   "http_exact": true,
   "http_unknown": "未知語についてはまだ知りません。教えてもらえれば覚えます。",
-  "http_unknown_ok": true
+  "http_unknown_ok": true,
+  "correction_before_evict": "騒がしいものです。",
+  "correction_after_evict": "騒がしいものです。",
+  "correction_expected": "騒がしいものです。",
+  "correction_exact": true,
+  "correction_index_ok": true
 }

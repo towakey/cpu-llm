@@ -33,7 +33,10 @@ def update(model, text, stoi, state=None):
 @torch.no_grad()
 def generate(model, stoi, itos, prompt, state, max_tokens=60):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
-    episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0")))
+    episode_boost = float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0"))
+    episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), episode_boost)
+    if episode_bias is None:
+        episode_bias = ac.prompt_span_episode_bias(state, ids, stoi.get("◆"), episode_boost, stoi.get("は？\n応答: "))
     for block in model.blocks:
         if hasattr(block, "copy_chain_boost"):
             block.copy_episode_bias = episode_bias

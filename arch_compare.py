@@ -804,6 +804,58 @@ def prompt_episode_bias(state, prompt_ids, eos_token_id, boost):
     return bias
 
 
+def prompt_span_episode_bias(state, prompt_ids, eos_token_id, boost, prompt_end_token_id=None):
+    if not boost or state is None:
+        return None
+    mem_c = state[0][1]
+    if len(mem_c) < 4:
+        return None
+    cache_ids = mem_c[3][0]
+    if not cache_ids.numel() or not prompt_ids:
+        return None
+    prompt = torch.tensor(prompt_ids, dtype=torch.long, device=cache_ids.device)
+    prompt_region = torch.ones(cache_ids.numel(), dtype=torch.bool, device=cache_ids.device)
+    if prompt_end_token_id is not None:
+        prompt_region = torch.zeros_like(prompt_region)
+        episode_start = 0
+        for index, token_id in enumerate(cache_ids.tolist()):
+            if token_id == prompt_end_token_id:
+                prompt_region[episode_start:index + 1] = True
+            if token_id == eos_token_id:
+                episode_start = index + 1
+    match_pos = None
+    # require at least two tokens so particles/scaffold tokens cannot select an episode
+    for size in range(min(len(prompt_ids), cache_ids.numel()), 1, -1):
+        windows = cache_ids.unfold(0, size, 1)
+        candidates = []
+        for offset in range(len(prompt_ids) - size + 1):
+            matches = (windows == prompt[offset:offset + size]).all(dim=1).nonzero(as_tuple=True)[0]
+            if prompt_end_token_id is not None and matches.numel():
+                matches = matches[prompt_region.unfold(0, size, 1)[matches].all(dim=1)]
+            if matches.numel():
+                candidates.append((int(matches.numel()), offset, matches))
+        if candidates:
+            matches = min(candidates, key=lambda item: (item[0], item[1]))[2]
+            match_pos = int(matches[-1])
+            break
+    if match_pos is None:
+        return None
+    start = match_pos
+    while start > 0 and int(cache_ids[start - 1]) != eos_token_id:
+        start -= 1
+    end = match_pos
+    while end < cache_ids.numel() and int(cache_ids[end]) != eos_token_id:
+        end += 1
+    if prompt_end_token_id is not None:
+        for index in range(match_pos, end):
+            if int(cache_ids[index]) == prompt_end_token_id:
+                start = index + 1
+                break
+    bias = torch.zeros(cache_ids.numel(), dtype=torch.float32, device=cache_ids.device)
+    bias[start:min(end + 1, cache_ids.numel())] = boost
+    return bias
+
+
 class DualNextTokenMemoryBlock(nn.Module):
     """Separate fast-weight memories for contextual semantic recall and token-chain copying."""
 

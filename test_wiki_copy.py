@@ -17,6 +17,7 @@ CHECKPOINT = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_greedy640
 RESULT = ROOT / os.environ.get("RESULT", "results/wiki_copy.json")
 TOPICS = int(os.environ.get("WIKI_TOPICS", "80"))
 WRITE_MODE = os.environ.get("WRITE_MODE", "full")
+QUERY_MODE = os.environ.get("QUERY_MODE", "canonical")
 
 checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
 ms.QUERY_UPDATE = checkpoint.get("query_update", True)
@@ -56,17 +57,28 @@ for topic, aspects in topics.items():
     else:
         state = ms.update(model, text, stoi, state)
 
+def query(topic):
+    if QUERY_MODE == "nani":
+        return f"{topic}は何？"
+    if QUERY_MODE == "oshiete":
+        return f"{topic}について教えて"
+    if QUERY_MODE == "towa":
+        return f"{topic}とは？"
+    return f"好きな{topic}は？"
+
+
 rows = []
 for index, (topic, value) in enumerate(facts.items()):
-    actual = ms.generate(model, stoi, itos, f"好きな{topic}は？", state, max_tokens=120)
+    prompt = query(topic)
+    actual = ms.generate(model, stoi, itos, prompt, state, max_tokens=120)
     expected = value + "です。"
-    rows.append({"index": index, "topic": topic, "chars": len(value), "expected": expected, "actual": actual, "exact": actual == expected})
+    rows.append({"index": index, "topic": topic, "query": prompt, "chars": len(value), "expected": expected, "actual": actual, "exact": actual == expected})
     if index % 10 == 9 or index == len(facts) - 1:
         print({"done": index + 1, "exact": sum(row["exact"] for row in rows)})
 
 exact = sum(row["exact"] for row in rows)
 result = {
-    "checkpoint": str(CHECKPOINT), "topics": len(rows), "write_mode": WRITE_MODE,
+    "checkpoint": str(CHECKPOINT), "topics": len(rows), "write_mode": WRITE_MODE, "query_mode": QUERY_MODE,
     "copy_chain_boost": os.environ.get("COPY_CHAIN_BOOST", "2"),
     "copy_direct_boost": os.environ.get("COPY_DIRECT_BOOST", "0"),
     "copy_direct_hidden_min": os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"),

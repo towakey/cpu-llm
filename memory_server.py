@@ -132,9 +132,14 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             user_positions = [index for index, token_id in enumerate(prompt_ids) if token_id == user_token]
             if user_positions:
                 episode_prompt_ids = prompt_ids[user_positions[-1]:]
+        episode_boost = float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "4.0"))
         episode_bias = ac.prompt_episode_bias(
-            state, episode_prompt_ids, stoi.get(meta.get("eos", "◆")), float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "4.0"))
+            state, episode_prompt_ids, stoi.get(meta.get("eos", "◆")), episode_boost
         )
+        if episode_bias is None:
+            episode_bias = ac.prompt_span_episode_bias(
+                state, episode_prompt_ids, stoi.get(meta.get("eos", "◆")), episode_boost, stoi.get("は？\n応答: ")
+            )
         for block in model.blocks:
             if hasattr(block, "copy_chain_boost"):
                 block.copy_episode_bias = episode_bias

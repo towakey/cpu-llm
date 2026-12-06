@@ -1,7 +1,7 @@
 ﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#41)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#42)、未解決課題は `docs/open-questions.md` を読むこと。
 
 ## プロジェクトの目的(ユーザーの言葉)
 
@@ -53,7 +53,7 @@
 ## 現在のfrontier(未解決、優先度順)
 
 1. **wrong episode lock-in耐性**: chain directは正しいepisode再生には強いが、初手でwrong episodeへlock-inするとwrong factを強く再生しうる。検出/解除が必要
-2. **paraphrase query**: exact prompt episode biasは完全一致promptにしか効かない。意味的に同じqueryのepisode対応付けが残る
+2. **paraphrase query**: exact prompt episode biasは完全一致promptにしか効かない。span episode biasで `Xは何？` は9/20→19/20だが `教えて/とは` は低精度のまま(research-log #42)。server側canonicalizeは有効
 3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 

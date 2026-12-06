@@ -1234,3 +1234,19 @@ Q23追記6の次候補である「episode内だけnext-position chainを強め�
 - hardnegative server testはserver未起動のため今回未測定
 
 採用: `COPY_EPISODE_CHAIN_RATIO` defaultを4へ変更。1token overlap chunkingはserver/test共通のwrite pathへ採用。残riskは、wrong episodeへ初手lock-inした場合にchain directがwrong factを強く再生しうる点。exact prompt episode biasが初手を強く制約するため現行benchmarkでは退行していないが、自由なparaphrase queryや類似prompt混在環境では引き続き検証が必要。Q19の長期entry管理は未着手のまま。
+
+## 42. paraphrase queryへのspan episode biasは部分有効(2026-12-06)
+
+wiki80 canonicalが満点でも、同じtopicを聞くparaphrase queryではexact prompt一致が効かない。`test_wiki_copy.py`に `QUERY_MODE` を追加し、wiki20でraw modelを測定した。baseline(span biasなし)は `Xは何？` 9/20、`Xについて教えて` 1/20、`Xとは？` 1/20。
+
+fallbackとして `prompt_span_episode_bias` を実験実装した。queryとcache内promptの最長 contiguous token spanを探し、稀有なmatchを選んで該当episodeのanswer spanへbiasをかける。最初はcache全体を探したため、`について教えて` のbyte/助詞列が `形式的に与えられている言語` answer本文へ偶然matchし、多くのqueryが形式言語episodeへ収束した。そこでcanonical write prompt終端token `は？\n応答: ` より前だけをmatch対象にし、answer開始位置以降だけへbiasするよう修正した。1token matchは助詞やscaffoldで誤爆するため最低2tokenに制限した。
+
+結果(boost4):
+- `Xは何？`: 9/20→**19/20**
+- `Xについて教えて`: 1/20→2/20
+- `Xとは？`: 1/20→2/20
+- controlled: passage QA全組合せ10/10、scaling 49/49で無退行
+
+boost16にすると `教えて` 10/20、`とは` 9/20まで上がるが、それでも実用精度ではない。失敗はepisode span特定ではなく、paraphrase query末尾hidden/keyがcanonical writeのanswer-start keyと大きくずれている問題と見られる。特に `Xは何？` はquery末尾token `？\n応答: ` がcanonical merged token `は？\n応答: ` に近く効くが、`教えて` では `\n応答: ` 単独tokenになり、`とは` では直前に `と` が入るためhidden状態がずれる。
+
+判断: span episode biasはexact match失敗時のfallbackとして限定的に残すが、paraphrase問題の本質解ではない。server側canonicalizeは既に有効なので実運用ではそちらを使う。研究上の次候補は、(a)query末尾hiddenをcanonical schemaへ寄せる学習、(b)topic span matchが一意ならretrievalを待たずepisode answer startへ直接lock-inする、(c)write時にcanonicalだけでなくvariant queryもepisode keyとして学習/記録する、のどれか。

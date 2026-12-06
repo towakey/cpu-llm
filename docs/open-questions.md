@@ -86,3 +86,7 @@ cache_token_idsでprompt完全一致episodeを特定し、chain開始前だけbi
 episode内だけchain強化(ratio4)でwiki80 79/80。残り1件はchunk境界先頭tokenがcausal writeできない構造bugで、1token overlap chunkingで修正した。さらにchain加算だけではcopy cacheの大きなlogit scale下でretrieval競合を逆転できないため、exact prompt episode内ではchain+1 entryのexact token idを直接copyするchain directを採用し、wiki80 **80/80**。controlled benchmarksは無退行。詳細はresearch-log #41。
 
 Q23の「正しいepisode内continuation/termination劣化」は制御ベンチマーク上ほぼ解決した。残る関連リスクは、(a)初手でwrong episodeへlock-inした場合にchain directがwrong factを強く再生する、(b)paraphrase queryでexact prompt episode biasが効かない、(c)長期運用のentry混雑/eviction(Q19)は未解決、の3点。次の主frontierはepisode内copyではなく、wrong lock-in検出/解除とQ19へ移る。
+
+### Q23追記8: paraphraseはspan episode biasで部分改善するが未解決
+
+cache内promptとの最長2token以上span一致でepisodeを推定するfallbackを入れると、wiki20 raw paraphrase `Xは何？` は9/20→19/20。ただし `Xについて教えて`/`Xとは？` はboost4で2/20、boost16でも10/20・9/20止まり。passage QA/scalingは無退行。 bottleneckはepisode特定よりparaphrase末尾hidden/keyとcanonical answer-start keyのずれ。詳細はresearch-log #42。

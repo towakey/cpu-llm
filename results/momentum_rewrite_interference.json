@@ -1,0 +1,15 @@
+{
+  "expected": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+  "original": {
+    "actual": "昨日音楽を聞きました\n今日本どカレーが好きです。",
+    "exact": false
+  },
+  "zero_momentum": {
+    "actual": "昨日音楽を聞きました\n今日本どカレーが好きです。",
+    "exact": false
+  },
+  "zero_fast_memory": {
+    "actual": "昨日音楽を聞きました\n今日本語で答えます。",
+    "exact": false
+  }
+}

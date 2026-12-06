@@ -27,6 +27,11 @@ def chained_answer(events):
     stripped = events[:1] + [event[len("昨日"):] for event in events[1:]]
     return stripped[0] + "。" + "".join("次に" + event + "。" for event in stripped[1:])
 
+
+def newline_answer(events):
+    stripped = events[:1] + [event[len("昨日"):] for event in events[1:]]
+    return "\n".join(stripped) + "。"
+
 def run(events, answer):
     text = "ユーザー: 昨日何をした？\n応答: " + answer + "◆\n"
     srv.memory_state = srv.update_memory(srv.encode(text), None)
@@ -46,6 +51,7 @@ for count in (1, 2, 3, 5, 10, 20):
     results[str(count)] = {
         "plain": run(events, plain_answer(events)),
         "chained": run(events, chained_answer(events)),
+        "newline": run(events, newline_answer(events)),
     }
 RESULT.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps({count: {kind: row["exact"] for kind, row in rows.items()} for count, rows in results.items()}, ensure_ascii=False))

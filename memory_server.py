@@ -95,6 +95,8 @@ for block in model.blocks:
         block.copy_episode_compaction = os.environ.get("COPY_EPISODE_COMPACTION", "1") != "0"
         block.copy_episode_eos_token_id = stoi.get(meta.get("eos", "◆"), -1)
         block.copy_episode_prompt_end_token_id = stoi.get("は？\n応答: ", -1)
+        block.copy_episode_prompt_start_token_id = stoi.get("ユーザー: ", -1)
+        block.copy_episode_separator_token_id = stoi.get("\n", -1)
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()
@@ -319,7 +321,7 @@ def compressed_event_phrases(topic, events):
 
 def canonical_event_text(topic, events):
     shown_events = events[-MAX_EVENTS_PER_RESPONSE:]
-    answer = "、".join(compressed_event_phrases(topic, shown_events)) + "。"
+    answer = "\n".join(compressed_event_phrases(topic, shown_events)) + "。"
     return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
@@ -346,7 +348,7 @@ def events_for_time(time_word):
 
 def canonical_time_event_text(time_word, events):
     compressed = events[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in events[1:]]
-    answer = compressed[0] + "。" + "".join("次に" + event + "。" for event in compressed[1:])
+    answer = "\n".join(compressed) + "。"
     return f"ユーザー: {time_word}何をした？" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
@@ -403,6 +405,8 @@ def latest_user_memory_text(messages):
                     if event not in order:
                         order.append(event)
                 save_experience_index(experience_index)
+                if RECONSOLIDATION_ENABLED:
+                    return ""
                 return canonical_event_text(topic, events)
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:

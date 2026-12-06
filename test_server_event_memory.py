@@ -47,12 +47,16 @@ teach_form = post("映画の経験を教えて")
 post("昨日寿司を食べました")
 post("昨日本を読みました")
 post("昨日寿司を作りました")
-time_expected = "昨日映画を見ました。次に寿司を食べました。次に本を読みました。次に寿司を作りました。"
+time_expected = "昨日映画を見ました\n寿司を食べました\n本を読みました\n寿司を作りました。"
 time_actual = post("昨日は何をした？")
 srv.memory_state = None
 time_after_evict = post("昨日何をした？")
 time_unknown = post("去年何をした？")
 unknown = post("音楽の経験は？")
+for event in ("昨日音楽を聞きました", "今日音楽を録音しました", "今朝音楽を編集しました"):
+    post(event)
+multi_expected = "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。"
+multi_actual = post("音楽の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -70,6 +74,9 @@ result = {
     "time_unknown_ok": time_unknown == "去年の経験はまだ覚えていません。",
     "unknown": unknown,
     "unknown_ok": unknown == "音楽の経験はまだ覚えていません。",
+    "multi_expected": multi_expected,
+    "multi_actual": multi_actual,
+    "multi_exact": multi_actual == multi_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

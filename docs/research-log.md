@@ -1466,3 +1466,11 @@ topic横断のwrite順を保持するため、experience indexに `__order__` �
 `probe_time_event_scaling.py` で時間横断event列のserializationを件数別に比較した。plainな `、`連結は2件まではexactだが3件で同じeventをrepeatし、5件ではcopy混入+repeat、10/20件では途中で早期終端した。一方、`昨日...。次に...。` の文境界+接続詞形式は1/2/3/5/10/20件すべてexact。20件216chars/308 tokensでも約1.12sで、plainな3件の病理repeat(0.48s)より効率的だった。
 
 解釈: copy cacheは単なるtoken列の長さよりも、境界構造と次tokenの識別性に強く依存する。`次に`は内容語というより positional scaffoldとして機能している可能性が高い。ただし20件exactでもlatencyは線形に増えるため、最新5件制限は引き続き実用上必要。次は同じserializationをtopic queryの複数action回答へ適用できるか、およびなぜ文境界がchainを安定化するかの mechanistic な検証。
+
+## 64. newline serializationとrewrite干渉の切り分け(2026-12-06)
+
+boundary ablationでは、comma連結はrepeat、periodだけでは早期終端、comma+次にでも早期終端、period+次にはexact、newlineでもexactだった。newlineは20件でもexactで、period+次に比べてtoken数・latencyが小さい(20件232 tokens/0.77s vs 308 tokens/1.17s)。そのためevent回答 serializationはnewlineへ変更した。
+
+ただしtopic queryで深刻なrewrite干渉を再現した。最終3件episodeだけを書くとexact、無関係episodeの後に書いてもexact、しかし1件版→2件版→3件版とincremental rewriteすると `今日本どカレーが好きです。` へ壊れた(`probe_topic_newline_rewrite.py`)。調査で、EOS後newlineが次episode先頭へ混入し、compactionが同一logical promptを別promptと見なすbugを発見。prompt開始/separatorをnormalizeするよう compactionを修正するとcache上は最終episodeだけになる。それでも壊れたままで、momentumを0にしても変わらず、fast memoryを0にすると別のgeneric wrong outputになった。つまりcopy cache compactionだけでは過去rewriteのfast-memory痕跡を消せず、かつcopy再生自体もfast-memory形成に依存している可能性が高い。
+
+この切り分けを受けて、reconsolidation有効時はevent write時にcanonical episodeをcopy cacheへ書かず、persistent indexだけを更新するようにした。canonical episodeはquery時にindexから最新状態で作る。これで映画time圧縮・時間横断・複数action topic queryの実HTTP regressionは全てexactになった。ただしquery→追加write→再queryのinterleave運用ではcanonical aggregateのrewriteが再び発生するため、根本解決ではない。次の核心課題はcopy-cache-only write、fast-memory forgetting、またはrewriteを新episode追加で済ませるmemory設計。

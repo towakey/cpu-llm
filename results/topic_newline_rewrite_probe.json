@@ -1,0 +1,18 @@
+{
+  "expected": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+  "final_only": {
+    "actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+    "exact": true,
+    "completion_tokens": 47
+  },
+  "rewritten": {
+    "actual": "昨日音楽を聞きました\n今日本どカレーが好きです。",
+    "exact": false,
+    "completion_tokens": 23
+  },
+  "after_other_episode": {
+    "actual": "昨日音楽を聞きました\n今日音楽を録音しました\n今朝音楽を編集しました。",
+    "exact": true,
+    "completion_tokens": 47
+  }
+}

@@ -955,6 +955,8 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.copy_episode_compaction = _os.environ.get("COPY_EPISODE_COMPACTION", "0") == "1"
         self.copy_episode_eos_token_id = int(_os.environ.get("COPY_EPISODE_EOS_TOKEN_ID", "-1"))
         self.copy_episode_prompt_end_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_END_TOKEN_ID", "-1"))
+        self.copy_episode_prompt_start_token_id = int(_os.environ.get("COPY_EPISODE_PROMPT_START_TOKEN_ID", "-1"))
+        self.copy_episode_separator_token_id = int(_os.environ.get("COPY_EPISODE_SEPARATOR_TOKEN_ID", "-1"))
         self.copy_require_episode_match = _os.environ.get("COPY_REQUIRE_EPISODE_MATCH", "0") == "1"
         self.copy_access_active_episode = None
         # inference-time direct copy decode: bypass vector->head decoding when a cache entry is confidently selected
@@ -1023,6 +1025,10 @@ class DualNextTokenMemoryBlock(nn.Module):
             if not end or ids[end - 1] != self.copy_episode_eos_token_id:
                 continue
             episode = ids[start:end]
+            while episode and episode[0] == self.copy_episode_separator_token_id:
+                episode = episode[1:]
+            if episode and episode[0] == self.copy_episode_prompt_start_token_id:
+                episode = episode[1:]
             if self.copy_episode_prompt_end_token_id not in episode:
                 continue
             prompt_end = episode.index(self.copy_episode_prompt_end_token_id) + 1

@@ -248,10 +248,28 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             request = json.loads(self.rfile.read(length))
-            prompt = messages_to_prompt(request.get("messages", []))
+            # ground-truth fallback: knowledge questions are answerable only for topics actually stored.
+            # without this the model attributes the strongest memory to any similar query (false knowledge)
+            unknown_reply = None
+            msgs = request.get("messages", [])
+            KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
+            for message in reversed(msgs):
+                if message.get("role", "user") == "user":
+                    c = message_content(message).strip()
+                    qm = re.fullmatch(r"(?!好きな)([^は？\s]{1,15})(?:とは？|は何ですか？|について教えて|を教えて)", c)
+                    if qm and qm.group(1) not in knowledge_index:
+                        unknown_reply = qm.group(1) + "についてはまだ知りません。教えてもらえれば覚えます。"
+                    elif not qm and not is_fact_write(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                        # inverted fallback: inputs matching no known intent get honesty instead of garbage
+                        unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+                    break
+            prompt = messages_to_prompt(msgs)
             max_tokens = min(int(request.get("max_tokens", 120)), 512)
             temperature = float(request.get("temperature", 0.8))
-            text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, latest_user_memory_text(request.get("messages", [])))
+            if unknown_reply is not None:
+                text, prompt_tokens, completion_tokens = unknown_reply, 0, 0
+            else:
+                text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, latest_user_memory_text(msgs))
             with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
             self.send_json({

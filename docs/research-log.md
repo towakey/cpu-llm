@@ -1119,3 +1119,10 @@ parametric fluencyの天井を受けてthesis回帰: 知識をmemoryに蓄えret
 - 「猫を教えて」「東京とは？」も正解。topic間で干渉なし
 
 これはHermesAgent構想の中核機能: エージェントが経験から知識を蓄積し、質問に統合的に答えられる。残課題: 未知queryへのfallback応答(現状garbage)、value長40+でのcopy精度、側面(aspect)の順序意味論。
+
+## 32. false knowledge修正とinverted fallback(2026-12-06)
+
+ユーザー報告「回答がおかしい・定型的」を受けた実測で最悪の失敗を特定: 未知topic質問(犬について教えて)に**猫の知識を答える** false knowledge attribution——hidden key retrievalが類似queryに最強memoryで応答してしまう。修正はserver側ground-truth fallback:
+- knowledge_indexが「何を知っているか」の正確な truth なので、indexにないtopicの知識質問はモデルを介さず「まだ知りません。教えてもらえれば覚えます」と返す
+- inverted fallback: fact write・preference query・既知noise・index済み知識質問のいずれにも該当しない入力は全て正直なfallback(「すみません、それにはまだ上手く答えられません」)——garbageを返すより正直な方がはるかに良いUX
+- 結果: 誤帰属・garbage応答が消え、教えれば覚えるというmemory modelの性質がUXと一致した

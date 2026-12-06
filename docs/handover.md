@@ -61,6 +61,7 @@
 5. fact canonicalize(server側で「XはYです」を学習済みschemaに変換)+複合value蓄積+ground-truth fallback
 6. **episode内continuation/termination→exact prompt episode内のchain direct copy + 1token overlap write chunkingでwiki80 80/80**(research-log #41)
 
+<!-- 2026-12-06追記: #95でquery echo filtering採用(server側)、#96 echo chain trainingはnegative result。#97でwiki569件ingest commit済(hermes_knowledge.json)。hermes_fast_memory.ptはcommitしない設計。validate_knowledge.pyで検証可。MSYS quirk: child bash script内exportはpythonに伝播しない——sourceかinline envで起動すること。evalenv.shをsourceしてからeval -->
 ## 現在のfrontier(未解決、優先度順)
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。`どういう意味/のこと教えて/何なの` 系もcanonical化済み。残りは助詞省略・音声ゆれ等の未登録言い換え、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81/#91)

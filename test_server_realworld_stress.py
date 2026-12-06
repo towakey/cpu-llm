@@ -1,0 +1,90 @@
+# realistic mixed-environment stress benchmark (Q23追記3: "実運用の混合環境こそが真のベンチマーク"):
+# interleave knowledge queries (from committed wiki569 index), personal fact writes/rewrites,
+# noise chatter, and event writes in one continuous conversation; measure per-category exact rates
+import json
+import os
+import random
+import sys
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+RESULT = ROOT / os.environ.get("RESULT", "results/server_realworld_stress.json")
+os.environ["EXPERIENCE_INDEX_PATH"] = str(ROOT / "results" / "stress_index.json")
+os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "stress_experience.jsonl")
+os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
+for path in (os.environ["EXPERIENCE_INDEX_PATH"], os.environ["EXPERIENCE_PATH"]):
+    Path(path).unlink(missing_ok=True)
+# NOTE: uses the committed hermes_knowledge.json + hermes_fast_memory.pt if present (real user environment)
+
+sys.path.insert(0, str(ROOT))
+import memory_server as srv
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+port = server.server_address[1]
+
+history = []
+def chat(content, forget=False):
+    history.append({"role": "user", "content": content})
+    body = json.dumps({"messages": list(history), "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=body, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        ans = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    history.append({"role": "assistant", "content": ans})
+    return ans
+
+knowledge = json.loads((ROOT / "hermes_knowledge.json").read_text(encoding="utf-8"))
+random.seed(11)
+topics = random.sample(list(knowledge.items()), 12)
+noise_lines = ["こんにちは", "今日はいい天気ですね", "お腹すいた", "ありがとう", "なるほど"]
+rows = []
+def check(category, content, expected):
+    actual = chat(content)
+    rows.append({"category": category, "content": content, "expected": expected, "actual": actual, "exact": actual == expected})
+    return actual
+
+# phase 1: interleave personal fact writes with wiki queries and noise
+chat("猫は小型の哺乳類です")
+chat("猫は夜行性です")
+check("wiki", f"{topics[0][0]}について教えて", "と".join(topics[0][1]) + "です。")
+chat(random.choice(noise_lines))
+chat("犬は哺乳類です")
+check("personal", "犬について教えて", "哺乳類です。")
+check("wiki", f"{topics[1][0]}について教えて", "と".join(topics[1][1]) + "です。")
+check("personal-compound", "猫について教えて", "小型の哺乳類と夜行性です。")
+# phase 2: events mixed with knowledge queries
+chat("昨日映画を見ました")
+chat("今日散歩しました")
+check("wiki", f"{topics[2][0]}とは？", "と".join(topics[2][1]) + "です。")
+check("event", "映画の経験は？", "昨日映画を見ました。")
+chat(random.choice(noise_lines))
+check("personal", "犬は何ですか？", "哺乳類です。")
+check("wiki", f"{topics[3][0]}を教えて", "と".join(topics[3][1]) + "です。")
+# phase 3: rewrite + more wiki
+chat("いや、犬は大型の哺乳類です")
+check("rewrite", "犬について教えて", "大型の哺乳類です。")
+for i in range(4, 8):
+    check("wiki", f"{topics[i][0]}について教えて", "と".join(topics[i][1]) + "です。")
+check("personal", "猫は何？", "小型の哺乳類と夜行性です。")
+# phase 4: depth — many more wiki queries then re-ask early personal facts (long-term retention)
+for i in range(8, 12):
+    check("wiki-depth", f"{topics[i][0]}について教えて", "と".join(topics[i][1]) + "です。")
+check("longterm", "犬について教えて", "大型の哺乳類です。")
+check("longterm", "猫について教えて", "小型の哺乳類と夜行性です。")
+check("event", "映画の経験は？", "昨日映画を見ました。")
+
+server.shutdown()
+server.server_close()
+summary = {}
+for row in rows:
+    summary.setdefault(row["category"], {"exact": 0, "total": 0})
+    summary[row["category"]]["total"] += 1
+    summary[row["category"]]["exact"] += 1 if row["exact"] else 0
+out = {"summary": summary, "failures": [r for r in rows if not r["exact"]], "rows": len(rows)}
+RESULT.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+print(json.dumps(summary, ensure_ascii=False))
+for f in out["failures"][:6]:
+    print("FAIL", f["category"], f["content"][:20], "exp:", f["expected"][:24], "got:", repr(f["actual"][:24]))

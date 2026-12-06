@@ -1814,3 +1814,11 @@ control(ECHO=0)とe04(ECHO=0.4)を同条件1000iter chain(各約9.6分、T4 GPU)
 - fast memory .ptは4072 entriesで22MBに膨らむ(cap4096直前まで成長、episode evictionはcap超過時のみ発火)。commitせず(gitignore済)——fresh cloneはcache emptyで起動しreconsolidationでオンデマンド再構成する設計。これはindex正本thesisと整合
 - extractionはheuristic first-sentence parseで品質にばらつき(日本語→かつての日本領だった国、等のbroken fragment混入)。quantity優先のfirst pass。品質改善は別課題
 - importance jsonはmutable runtime stateなのでcommitせず
+
+## 98. 実運用混合stress benchmark初版——21/21全pass(2026-12-06)
+
+Q23追記3「実運用の混合環境こそが真のベンチマーク」に応える `test_server_realworld_stress.py` を作成。単一会話内でwiki知識query(569件indexからrandom12件)・personal fact write/compound/rewrite・noise雑談・event write/queryを混在させ、長期保持(多数の介入query後の再recall)まで測定。
+
+結果: **21/21全pass**(wiki 8/8、personal 3/3、compound 1/1、event 2/2、rewrite 1/1、wiki-depth 4/4、longterm 2/2)。#95のquery echo filtering・hierarchical memory・569件ingestionが混合実運用条件で成立することを確認。echo fix以前はこの種の混合会話でgibberish/wrong replayが発生していたはずで、server側防御の実効性の証拠。
+
+注記: temperature 0.0の決定性eval。長期保持はまだ12件程度の介入規模。今後このbenchを拡張(件数増・paraphrase揺れ・時系列矛盾)して退行検出の基準にする。

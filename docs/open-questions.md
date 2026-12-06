@@ -71,3 +71,7 @@ fresh memoryでは類似value対も単独では正解。30turn stressでは失�
 ### Q23追記4: byte decode問題はdirect copy decodeで大幅改善、残るのはentry選択
 
 2026-12-06の計装で、長漢字value失敗はretrievalでなくcopy vector→token head写像失敗と確定。推論時にcache winner valueを `cv_tok_proj(tok_emb)` 空間で最近傍decodeしhead logitへ注入するdirect copy decode(hidden-key gate付き)で、長漢字8/8・manyfacts 76/76・全既存ベンチ無退行。hidden gateなしではnoise copyで大退行したため、Q19/Q23とは別に「copy注入の安全性」が重要設計軸。残frontierはepisode境界またぎchain、first-token選択、entry混雑管理。詳細はresearch-log #37。
+
+### Q23追記5: strong direct copy後の主因はfirst-token/episode選択
+
+exact token id付きcache+direct boost16でもwiki80は37/80。失敗の多くはdecodeではなくepisode選択で、類似県topicが全て `日本の近畿地方に位置する県です。` に収束する。shared prefix `日本の` の間にweight 0.11-0.26程度の不安定なwinnerへchainがlock-inするのが危険。次に試す価値があるのは、(a)十分に確信できるまでchainを開始しない、(b)cache_token_idsを使ってprompt完全一致のepisode continuationへbiasをかける、(c)episode idをwrite時に持たせる、のどれか。特に(b)はcacheが「同じpromptの続きを再生する」というcopy memoryの本来動作に近く、学習なしで試せる。

@@ -74,7 +74,7 @@ for block in model.blocks:
     if hasattr(block, "copy_chain_boost"):
         block.copy_chain_boost = float(os.environ.get("COPY_CHAIN_BOOST", "2.0"))
     if hasattr(block, "copy_direct_boost"):
-        block.copy_direct_boost = float(os.environ.get("COPY_DIRECT_BOOST", "8.0"))
+        block.copy_direct_boost = float(os.environ.get("COPY_DIRECT_BOOST", "16.0"))
         block.copy_direct_threshold = float(os.environ.get("COPY_DIRECT_THRESHOLD", "0.5"))
         block.copy_direct_hidden_min = float(os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0.18"))
 QUERY_UPDATE = checkpoint.get("query_update", True)

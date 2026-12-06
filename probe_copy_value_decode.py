@@ -47,7 +47,7 @@ block = model.blocks[4]
 write_text = f"ユーザー: 好きな{TOPIC}は？\n応答: {VALUE}です。◆\n"
 write_ids = ms.encode(write_text, stoi)
 state = update_selective(model, write_text, stoi)
-keys, values, valid = state[0][1]
+keys, values, valid = state[0][1][:3]
 print({"entries": int(valid[0].sum()), "write_tokens": len(write_ids), "value_chars": len(VALUE)})
 
 # nearest-neighbor token decode in copy-value space

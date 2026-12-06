@@ -864,6 +864,14 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.theta_surprise = nn.Parameter(torch.tensor(1.0))
         self.alpha_surprise = nn.Parameter(torch.tensor(1.0))
 
+    def copy_cache_parts(self, mem_c, batch, device):
+        if len(mem_c) == 3:
+            keys, values, valid = mem_c
+            cache_token_ids = torch.full((batch, keys.size(1)), -1, dtype=torch.long, device=device)
+        else:
+            keys, values, valid, cache_token_ids = mem_c
+        return keys, values, valid, cache_token_ids
+
     def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None):
         residual = x
         z = self.ln(x)
@@ -929,7 +937,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                 keys0 = torch.zeros(batch, 0, self.copy_key_dim, device=z.device, dtype=z.dtype)
                 values0 = torch.zeros(batch, 0, self.copy_dim, device=z.device, dtype=z.dtype)
                 valid0 = torch.zeros(batch, 0, dtype=torch.bool, device=z.device)
-                memory = (mem_s0, (keys0, values0, valid0))
+                cache_token_ids0 = torch.zeros(batch, 0, dtype=torch.long, device=z.device)
+                memory = (mem_s0, (keys0, values0, valid0, cache_token_ids0))
             else:
                 memory = (
                     mem_s0,
@@ -954,7 +963,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         if not update:
             out_s = torch.bmm(sq, mem_s.transpose(1, 2))
             if self.copy_cache:
-                keys, values, valid = mem_c
+                keys, values, valid, cache_token_ids = self.copy_cache_parts(mem_c, batch, z.device)
                 null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
                 null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
                 crowd_beta = context_beta
@@ -977,6 +986,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                         top_w, top_i = weights[0, -1, 1:].max(dim=0)
                         self.chain_prev_batched = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
                     self.copy_direct_last = None
+                    if batch == 1 and weights.size(-1) > 1:
+                        self.copy_query_last = cq[0, -1].detach().clone()
                     if batch == 1 and weights.size(-1) > 1 and self.hidden_key:
                         top_w, top_i = weights[0, -1, 1:].max(dim=0)
                         hidden_dim = self.hidden_key_dim
@@ -992,13 +1003,15 @@ class DualNextTokenMemoryBlock(nn.Module):
                         hidden_ok = score_parts is None or score_parts[0] >= self.copy_direct_hidden_min
                         if float(top_w.item()) >= self.copy_direct_threshold and hidden_ok:
                             with torch.no_grad():
-                                token_values = getattr(self, "copy_direct_token_bank", None)
-                                if token_values is None or self.training:
-                                    token_values = F.normalize(self.cv_tok_proj(self.copy_token_embedding_weight), dim=-1)
-                                    if not self.training:
-                                        self.copy_direct_token_bank = token_values
-                                copied = F.normalize(values[0, int(top_i.item())].unsqueeze(0), dim=-1)
-                                token_id = int((copied @ token_values.T).argmax(dim=-1).item())
+                                token_id = int(cache_token_ids[0, int(top_i.item())].item())
+                                if token_id < 0:
+                                    token_values = getattr(self, "copy_direct_token_bank", None)
+                                    if token_values is None or self.training:
+                                        token_values = F.normalize(self.cv_tok_proj(self.copy_token_embedding_weight), dim=-1)
+                                        if not self.training:
+                                            self.copy_direct_token_bank = token_values
+                                    copied = F.normalize(values[0, int(top_i.item())].unsqueeze(0), dim=-1)
+                                    token_id = int((copied @ token_values.T).argmax(dim=-1).item())
                             self.copy_direct_last = (token_id, float(top_w.item()))
                     if getattr(self, "copy_debug", None) is not None and batch == 1:
                         self.copy_debug.append((-1, scores[0, -1].detach().clone(), weights[0, -1].detach().clone()))
@@ -1022,7 +1035,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         for t in range(seq_len):
             out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
             if self.copy_cache:
-                keys, values, valid = mem_c
+                keys, values, valid, cache_token_ids = self.copy_cache_parts(mem_c, batch, z.device)
                 null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
                 null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
                 if keys.size(1):
@@ -1059,7 +1072,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                 grad_s = torch.bmm(error_s.unsqueeze(-1), key_s.transpose(1, 2))
                 key_c = ck[:, t - 1].unsqueeze(-1)
                 if self.copy_cache:
-                    keys, values, valid = mem_c
+                    keys, values, valid, cache_token_ids = self.copy_cache_parts(mem_c, batch, z.device)
                     null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
                     null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
                     if keys.size(1):
@@ -1108,7 +1121,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                 mom_s = eta_s * mom_s - theta_s * grad_s
                 mem_s = (1.0 - alpha_s) * mem_s + mom_s
                 if self.copy_cache:
-                    keys, values, valid = mem_c
+                    keys, values, valid, cache_token_ids = self.copy_cache_parts(mem_c, batch, z.device)
                     new_key = ck[:, t - 1]
                     new_value = cv[:, t]
                     write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
@@ -1122,16 +1135,22 @@ class DualNextTokenMemoryBlock(nn.Module):
                     values = torch.cat([values, (new_value * write_gate.unsqueeze(-1)).unsqueeze(1)], dim=1)
                     active_entries = (write_gate > self.copy_write_threshold).unsqueeze(1)
                     valid = torch.cat([valid, active_entries], dim=1)
+                    if token_ids is None:
+                        new_cache_token_id = torch.full((batch,), -1, dtype=torch.long, device=z.device)
+                    else:
+                        new_cache_token_id = token_ids[:, t]
+                    cache_token_ids = torch.cat([cache_token_ids, new_cache_token_id.unsqueeze(1)], dim=1)
                     if keys.size(1) > self.max_copy_entries:
                         keys = keys[:, -self.max_copy_entries:]
                         values = values[:, -self.max_copy_entries:]
                         valid = valid[:, -self.max_copy_entries:]
-                    mem_c = (keys, values, valid)
+                        cache_token_ids = cache_token_ids[:, -self.max_copy_entries:]
+                    mem_c = (keys, values, valid, cache_token_ids)
                 else:
                     mom_c = eta_c * mom_c - theta_c * grad_c
                     mem_c = (1.0 - alpha_c) * mem_c + mom_c
         if self.copy_cache and batch == 1 and self.copy_dedupe:
-            keys, values, valid = mem_c
+            keys, values, valid, cache_token_ids = self.copy_cache_parts(mem_c, batch, z.device)
             flat_keys = keys[0]
             flat_valid = valid[0]
             if flat_keys.size(0):
@@ -1142,7 +1161,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                         keep[index] = False
                     elif bool((similarity[index, index + 1:] > 0.999).any()):
                         keep[index] = False
-                mem_c = (flat_keys[keep].unsqueeze(0), values[0][keep].unsqueeze(0), flat_valid[keep].unsqueeze(0))
+                mem_c = (flat_keys[keep].unsqueeze(0), values[0][keep].unsqueeze(0), flat_valid[keep].unsqueeze(0), cache_token_ids[0][keep].unsqueeze(0))
         y = torch.stack(outputs, dim=1)
         x = residual + self.out_proj(y)
         x = x + self.mlp(self.ln_mlp(x))

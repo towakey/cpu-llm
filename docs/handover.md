@@ -1,4 +1,4 @@
-# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
+﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#36)、未解決課題は `docs/open-questions.md` を読むこと。
@@ -25,7 +25,7 @@
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
 - knowledge_index: hermes_knowledge.json(topic→aspects)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
-- **推論時 direct copy decode: COPY_DIRECT_BOOST=8/threshold 0.5/hidden_min 0.18 がserver既定で有効**(長byte decode対策、research-log #37)
+- **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 がserver既定で有効**(長byte decode対策、research-log #37)
 - width160モデル(checkpoints/japanese_greedy640_mem64_width160_seed1337.pt)も存在するが未採用
 
 ## ベンチマーク現状(v7digit)
@@ -51,7 +51,7 @@
 3. Q19: 長期運用のentry管理(重要度eviction/consolidation)——未着手
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
-copy vector→byte token写像問題は direct copy decode で大きく改善(長漢字8/8・manyfacts 76/76・全ベンチ無退行、research-log #37)。残りは実wiki 80topic規模での確認と、directが効かない低confidence/entry混雑ケース。
+copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。wiki80は31/80→37/80まで改善したが、残りはfirst-token/episode選択ミスが主因。特に類似県topic群が同一の近畿地方factへ収束する。
 
 ## 運用ルール
 

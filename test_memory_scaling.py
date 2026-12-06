@@ -30,13 +30,13 @@ def update(model, text, stoi, state=None):
 
 
 @torch.no_grad()
-def generate(model, stoi, itos, prompt, state):
+def generate(model, stoi, itos, prompt, state, max_tokens=60):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
     for block in model.blocks:
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
     output = []
-    for _ in range(60):
+    for _ in range(max_tokens):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
         logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
         next_id = int(torch.argmax(logits[0, -1]))

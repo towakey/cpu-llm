@@ -1186,3 +1186,15 @@ server既定を COPY_DIRECT_BOOST=8/threshold 0.5/hidden_min 0.18 に変更。�
 direct copy採用後の計装で、factを最後まで正しくcopyし `◆` で停止した直後でも `chain_prev_batched=22` が残り、長寿命server processでは次の独立なquery開始時に「前回fact末尾+1」entryへ +2.0 boostがかかることを確認した。これはepisode境界またぎchainの少なくとも一因。テスト用generatorとmemory_serverでgeneration開始時に `chain_prev_batched=None` へresetするようにした。
 
 効果測定: canonical manyfacts direct offはreset後も71/76で、controlled benchmarkではvisibleな改善なし(残5件はbyte decode/terminationで、direct copy側の問題)。ただし持ち越し自体は確実に存在するため、correctness fixとして採用。direct8+hidden gate併用で manyfacts 76/76・interference 20/20+8/8+10/10・scaling 49/49・multiturn全level 10/10・長漢字8/8 を維持。episode内でterminatorを逃した場合のchain暴走と、write側episode idの問題は未解決。
+
+## 39. exact token id付きcopy cacheとdirect boost 16(2026-12-06)
+
+copy cache entryに `(keys, values, valid)` へ加えて `cache_token_ids` を保持するようにした。旧3要素stateは読み込み時にtoken id -1扱いで後方互換。direct copy decodeはcacheに保存された正確なtoken idを優先し、旧entryのみ従来のcopy-value最近傍decodeへfallbackする。最近傍decodeとexact id decodeはwiki20/longkanjiで同スコアだったため、exact id自体は現時点では性能向上ではなく、decode近似除去とepisode/境界解析用metadataとしての採用である。
+
+direct boostを8から16へ強化した場合のvalid v7測定:
+- wiki20: baseline 13/20、direct8 16/20、direct16 18/20、direct32 19/20
+- wiki80: direct8 31/80、direct16 37/80
+- direct16はscaling 49/49、multiturn全level 10/10、passage QA全組合せ10/10、interference 20/20+8/8+10/10、manyfacts 76/76、longkanji 8/8、kanji/realword 10/10、longvalue len12-40全て5/5で無退行
+- direct32はmanyfacts 76/76だがinterference memoryが10/10→9/10へ退行。token boundaryを使ったchain停止実験でも改善せず不採用
+
+wiki80失敗43件の内訳を見ると、byte decodeではなくfirst-token/episode選択が主問題。特に県topic群では `岩手県/秋田県/石川県…` が全て `日本の近畿地方に位置する県です。` に収束する。probeではinitial retrievalのweightが0.11程度しかなく、shared prefix `日本の` のうちにchainがwrong episodeへlock-inする。hidden/sparse scoreもtop candidates間でほぼ同じで、topicを弁別できていない。次のfrontierは「shared-prefix確定前にchainをかける危険性」と「episode単位の選択/制約」である。

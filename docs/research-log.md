@@ -1412,3 +1412,11 @@ frequency evictionの懸念として「wrong episodeを再生するとaccess cou
 wiki ingestion時代の異常topicがtracked `hermes_knowledge.json` に残っていた。`また` は生物学fragmentを持つ意味不明topic、`プラモデルと` / `ラマダーンまた` は分割artifact、作品名は `「」` / `『』` 付きでquery用keyとずれていた。persistent indexが正本になった以上、この汚染はunknown fallbackとreconsolidationへ直接効く。
 
 `migrate_knowledge_index.py` を追加し、意味不明な `また` だけ削除、作品名の外側quoteを除去、artifact2件を `プラモデル` / `ラマダーン` 正規化した。80件中10箇所を修正し79件になった。factそのものは残し、keyだけ正規化している。copy cache内の古いmalformed episodeまでは消えないが、normalized queryではindexから正しいcanonical episodeを再構成できる。cache内artifactはevictionで自然淘汰する前提。
+
+## 57. event episodeもcanonical experience schemaでcopy可能(2026-12-06)
+
+fact以外の「経験」を覚える方向を検証する前に、copy cacheが非fact schemaを再生できるかを測った。`ユーザー: 映画の経験は？\n応答: 昨日映画を見ました。◆` / `食事の経験は？` の2件を書き、同schema queryでexact recallを試した。
+
+結果はchain/direct copyなしで **1/2**、ありで **2/2**。chain/directなしでは `昨日映画を見ました。` が `昨日本青を見ました。` へ化けた。つまりcopy cache自体はfavorite-schema専用ではなく、`{topic}の経験は？` のような別schemaのepisodeも保存できる。ただし実用exactには exact prompt episode bias + chain direct + direct copy decode が必要で、通常retrievalだけでは漢字continuationが崩れる。
+
+この結果は、自然な出来事logを正本にしつつ、query時に `{topic}の経験は？` schemaのepisodeへ変換してcopy cacheへreconsolidateするハイブリッド方針を支持する。次はserver側でevent文をどうtopic/time分解し、experience indexへ保存するか。fact memoryと同じく、出来事のrewrite/訂正・複数eventの時系列順・忘れる基準が必要。

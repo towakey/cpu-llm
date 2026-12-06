@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "chain_direct": false,
+      "exact": 1,
+      "rows": [
+        {
+          "topic": "映画",
+          "expected": "昨日映画を見ました。",
+          "actual": "昨日本青を見ました。",
+          "exact": false
+        },
+        {
+          "topic": "食事",
+          "expected": "今朝寿司を食べました。",
+          "actual": "今朝寿司を食べました。",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "chain_direct": true,
+      "exact": 2,
+      "rows": [
+        {
+          "topic": "映画",
+          "expected": "昨日映画を見ました。",
+          "actual": "昨日映画を見ました。",
+          "exact": true
+        },
+        {
+          "topic": "食事",
+          "expected": "今朝寿司を食べました。",
+          "actual": "今朝寿司を食べました。",
+          "exact": true
+        }
+      ]
+    }
+  ]
+}

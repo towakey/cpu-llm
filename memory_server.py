@@ -325,7 +325,13 @@ EVENT_REPLACEMENT_RE = re.compile(
     r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
+EVENT_COUNT_CORRECTION_RE = re.compile(
+    r"^(?:(?P<time>" + "|".join(EVENT_TIME_WORDS) + r")[、]?)?"
+    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+)
 CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
+COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
+COUNT_WORDS["十"] = 10
 
 
 def correction_candidates(topic, time_word, action):
@@ -354,6 +360,16 @@ def parse_event_correction(content):
     if not prefix:
         return None
     rest = normalize_event_text(prefix.group("rest"))
+    count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
+    if count_correction:
+        old_event = correction_candidates(
+            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action")
+        )
+        if not old_event:
+            return None
+        count_text = count_correction.group("count")
+        count = int(count_text) if count_text.isdigit() else COUNT_WORDS.get(count_text, 0)
+        return "count", count_correction.group("topic"), old_event, count
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))
@@ -526,6 +542,13 @@ def latest_user_memory_text(messages):
                     if old_event:
                         delete_experience_event(old_topic, old_event)
                     write_experience_event(new_topic, new_event)
+                elif kind == "count":
+                    _, topic, event, count = event_correction
+                    if count <= 0:
+                        delete_experience_event(topic, event)
+                    else:
+                        experience_index.setdefault(EVENT_COUNT_KEY, {})[event] = count
+                        save_experience_index(experience_index)
                 else:
                     _, topic, event = event_correction
                     delete_experience_event(topic, event)

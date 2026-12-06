@@ -1,0 +1,71 @@
+# end-to-end event count correction test
+import json
+import os
+import sys
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+RESULT = ROOT / os.environ.get("RESULT", "results/server_event_count_correction.json")
+os.environ["MEMORY_PATH"] = str(ROOT / "results" / "test_event_count_correction_memory.pt")
+os.environ["KNOWLEDGE_PATH"] = str(ROOT / "results" / "test_event_count_correction_knowledge.json")
+os.environ["EXPERIENCE_INDEX_PATH"] = str(ROOT / "results" / "test_event_count_correction_index.json")
+os.environ["EXPERIENCE_PATH"] = str(ROOT / "results" / "test_event_count_correction_experience.jsonl")
+os.environ.setdefault("COPY_EPISODE_PROMPT_BOOST", "4")
+for path in (os.environ["MEMORY_PATH"], os.environ["KNOWLEDGE_PATH"], os.environ["EXPERIENCE_INDEX_PATH"], os.environ["EXPERIENCE_PATH"]):
+    Path(path).unlink(missing_ok=True)
+
+sys.path.insert(0, str(ROOT))
+import memory_server as srv
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+port = server.server_address[1]
+
+
+def post(content):
+    body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/v1/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+
+for _ in range(3):
+    post("昨日映画を見ました")
+initial = post("映画の経験は？")
+post("いや、昨日映画を見たのは2回だけ")
+count2 = post("映画の経験は？")
+srv.memory_state = None
+count2_after_evict = post("映画の経験は？")
+post("いや、昨日映画を見たのは一回だけ")
+count1 = post("映画の経験は？")
+time_actual = post("昨日何をした？")
+post("いや、昨日映画を見たのは0回だけ")
+zero_unknown = post("映画の経験は？")
+server.shutdown()
+server.server_close()
+result = {
+    "initial": initial,
+    "initial_exact": initial == "昨日映画を3回見ました。",
+    "count2": count2,
+    "count2_exact": count2 == "昨日映画を2回見ました。",
+    "count2_after_evict_exact": count2_after_evict == "昨日映画を2回見ました。",
+    "count1": count1,
+    "count1_exact": count1 == "昨日映画を見ました。",
+    "time_actual": time_actual,
+    "time_exact": time_actual == "昨日映画を見ました。",
+    "zero_unknown_ok": zero_unknown == "映画の経験はまだ覚えていません。",
+    "delete_ok": "映画" not in srv.experience_index,
+    "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
+    "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
+}
+RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+print(json.dumps(result, ensure_ascii=False))

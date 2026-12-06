@@ -1526,3 +1526,9 @@ partial topicのwrong lock-inについて、正しいqueryとwrong queryのcopy 
 ## 72. `知りたい` 形式をfact queryへcanonicalize(2026-12-06)
 
 wrong lock-in対策で残っていた非question形式の一部として、`Xについて知りたい` / `Xを知りたい` / `Xを説明して` / `Xについて説明して` / `Xが気になる` をfact queryとして `好きなXは？` へcanonicalizeした。canonical後はquestion-shaped promptなのでexact-match copy gateも効く。query形は2箇所に重複していたため `FACT_QUERY_RE` へ集約した。server regressionでは `映画について知りたい` と `映画を説明して` がcache clear後に `家族で見るものです。`、`未知語を知りたい` と `未知語が気になる` がunknown fallbackになり、既存の `とは/は何` query、fact correction/conflict処理も全てexactを維持した。残る非question形式はusageを見て追加する。
+
+## 73. 回数correctionでevent countを明示更新(2026-12-06)
+
+`いや、昨日映画を見たのは2回だけ` 型のcorrectionを追加し、既存eventの `__counts__` を増減ではなく明示値へ置くようにした。数字 `2` と漢数字 `二` の両方を入力可能にし、canonical表現は従来どおり数字へ統一する。`1回` へ戻した場合はcount表示が消え、`0回` はevent削除として扱う。対象eventの同定は従来どおりtime+topic+action先頭のheuristicで、候補が無い/曖昧ならno-opである。
+
+`test_server_event_count_correction.py` では同じeventを3回writeして `昨日映画を3回見ました。` を確認し、`2回だけ` correction後は `昨日映画を2回見ました。`、cache clear後もexact、`一回だけ` correction後は `昨日映画を見ました。`、`昨日何をした？` もexact、`0回だけ` でunknown fallbackへ戻った。repetition regressionとreplacement/compound/mismatch regressionも全てexactを維持した。限界は、自然な `1回分は違う` のような部分取消しを推論するのでなく明示回数置換だけであること、`十一` 以上の漢数字や `一度` 表現は未対応なこと。

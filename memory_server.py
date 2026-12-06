@@ -319,8 +319,7 @@ CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当
 def correction_candidates(topic, time_word, action):
     event_prefix = time_word + topic + "を"
     candidates = [event for event in experience_index.get(topic, []) if event.startswith(event_prefix)]
-    if len(candidates) > 1:
-        candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
+    candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
     return candidates[0] if len(candidates) == 1 else None
 
 

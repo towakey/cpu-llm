@@ -43,6 +43,9 @@ post("いや、今日寿司を食べていません。味噌汁を飲みまし�
 compound_expected = "今日味噌汁を飲みました。"
 compound_actual = post("味噌汁の経験は？")
 compound_unknown = post("寿司の経験は？")
+post("今日寿司を作りました")
+post("いや、今日寿司を食べていません")
+mismatch_actual = post("寿司の経験は？")
 post("昨日映画を見ました")
 post("今日映画を見ました")
 before = post("映画の経験は？")
@@ -62,7 +65,10 @@ result = {
     "compound_actual": compound_actual,
     "compound_exact": compound_actual == compound_expected,
     "compound_unknown_ok": compound_unknown == "寿司の経験はまだ覚えていません。",
-    "compound_index_ok": "寿司" not in srv.experience_index and srv.experience_index.get("味噌汁") == ["今日味噌汁を飲みました"],
+    "compound_index_ok": srv.experience_index.get("味噌汁") == ["今日味噌汁を飲みました"],
+    "mismatch_actual": mismatch_actual,
+    "mismatch_exact": mismatch_actual == "今日寿司を作りました。",
+    "mismatch_index_ok": srv.experience_index.get("寿司") == ["今日寿司を作りました"],
     "before": before,
     "movie_expected": movie_expected,
     "movie_actual": movie_actual,

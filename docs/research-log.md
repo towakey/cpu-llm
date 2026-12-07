@@ -1991,3 +1991,33 @@ committed `hermes_knowledge.json` 1556 topicのcanonical fact episode長を測�
 ### regression
 
 server reconsolidation全項目、rewrite importance、importance reconsolidation(decay/cap含む)はpass。crowding stressはrecall 20/20 + wiki-interleave 7/7、realworld stressは26/26を維持。CPU speedは10.711ms/token(6.427ms/char、3token短答)で#105と同等。今回の変更はserverのimportance key lookupとprobe/test追加のみで、model inference pathは不変。
+
+## 107. event parserに前置きで/にて adjunct対応——場所つき経験を正しいtopicへ索引化(2026-12-07)
+
+Q24 parser拡張の最小1件として、場所/手段/様態を表す前置き `で/にて` adjunct付きeventに対応した。学習なし、serverのみ。
+
+### baseline negative
+
+従来 `昨日映画館で映画を見ました` はparse自体は通るが、topicが `映画館で映画` になっていた。`今日家でカレーを食べた` もtopic `家でカレー` になり、`映画の経験は？` / `カレーの経験は？` では参照できない。場所つきeventは記録されても実質wrong indexへ入る実運用破綻だった。
+
+### 実装
+
+`EVENT_WRITE_RE` にoptionalな前置きadjunct `(place)(で|にて)` を追加し、内部canonical eventはobject-firstへ正規化する:
+
+- `昨日映画館で映画を見ました` → topic `映画` / event `昨日映画を映画館で見ました`
+- `今日家でカレーを食べた` → topic `カレー` / event `今日カレーを家で食べた`
+- `昨日映画を映画館で見ました` のようなpost-object adjunctは従来通りaction側としてparseされ、同じcanonical形へ揃う
+
+correction系regex(negative/replacement/count correction/count reduction)も同じadjunctを受理するようにした。`correction_candidates`はaction先頭比較前にadjunctを剥がし、correction文でadjunctが明示された場合はそれを一致条件に使う。これによりplace省略correctionとplaceありcorrectionの両方が既存eventへマッチする。count表示はadjunctの後へ入れ、`今日カレーを家で2回食べた` の形にした。
+
+### 検証
+
+- `test_server_event_memory`: `今日家でカレーを食べた` write後、`カレーの経験は？` が `今日カレーを家で食べた。` exact。indexもtopic `カレー` へ入る
+- `test_server_event_count_correction`: `いや、今日家でカレーを食べたのは2回だけ` 後、`今日カレーを家で2回食べた。` exact、count index2
+- replacement/compound/mismatch/subject correction、event repetition、relative time/date/count/delete/replacement regressionは全pass
+- realworld stress **26/26**、crowding stress **recall 20/20 + wiki-interleave 7/7**維持
+- CPU speed **10.486ms/token(6.292ms/char、3token短答)**で退行なし。model inference pathは不変
+
+### 限界
+
+`で` は場所だけでなく手段・様態も含むadjunctとして扱う。複数adjunct、postpositional以外の複文、三人称の帰属、未来予定は未対応。canonical object-first語順は自然な日本語として許容できる範囲だが、入力surfaceそのものは保存しない。今回はparser拡張の最小範囲であり、topic query全件参照や発話単位履歴は未解決のまま。

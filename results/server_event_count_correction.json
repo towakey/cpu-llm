@@ -14,6 +14,9 @@
   "bare_reduced": "昨日漫画を読みました。",
   "bare_reduced_exact": true,
   "bare_count_ok": true,
+  "place_count": "今日カレーを家で2回食べた。",
+  "place_count_exact": true,
+  "place_count_index_ok": true,
   "delete_ok": true,
   "order_ok": true,
   "count_ok": true

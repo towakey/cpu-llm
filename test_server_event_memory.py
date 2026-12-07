@@ -59,6 +59,9 @@ for event in ("昨日音楽を聞いた", "今日音楽を録音した", "今朝
     post(event)
 multi_expected = "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。"
 multi_actual = post("音楽の経験は？")
+post("今日家でカレーを食べた")
+place_expected = "今日カレーを家で食べた。"
+place_actual = post("カレーの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -79,6 +82,10 @@ result = {
     "multi_expected": multi_expected,
     "multi_actual": multi_actual,
     "multi_exact": multi_actual == multi_expected,
+    "place_expected": place_expected,
+    "place_actual": place_actual,
+    "place_exact": place_actual == place_expected,
+    "place_index_ok": srv.experience_index.get("カレー") == ["今日カレーを家で食べた"],
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

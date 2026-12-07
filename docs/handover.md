@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#106)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#107)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#106反映)
+## 2026-12-07時点の状態と次の手(#107反映)
 
-### 12-06/07セッションの成果(#93-#106、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#107、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -15,6 +15,7 @@
 - 週/月単位の日付解決実装済み(#99)
 - negative results: echo混入学習は正recipeでも無効確定(#103)。schema分離trainingは同一topic分離失敗(#104)——モデル側schema弁別は追わず、知識種別はserver/system layerで管理する
 - Q19進捗(#106): personal namespace importance seed漏れ修正。synthetic ZipfではIMPORTANCE_MAX=2はnegative、4/8はcap競合下でsmall positiveだが実使用較正は未解決。write-back consolidationは現hierarchical architectureでは不要とclose。fact episode長はmedian36/p99 76/max115 tokensで、現knowledgeでは大episode monopolyは非現実的
+- Q24進捗(#107): 前置き `で/にて` adjunct付きeventをobject-first canonicalへ正規化し、場所つき経験を正しいtopicへ索引化。count/correctionも対応。realworld 26/26・crowding 20/20維持
 
 ### 学習運用ルール(必読)
 
@@ -25,14 +26,14 @@
 
 ### 残りfrontier(優先度順)
 
-1. Q24残り: topic query全件参照、発話単位履歴、三人称/場所/未来/複文parser、semantic retrieval
+1. Q24残り: topic query全件参照、発話単位履歴、三人称/未来/複文parser、複数adjunct/semantic retrieval
 2. width/容量scaling: bs32で大規模学習が現実的になったのでN_EMBD拡大の再検証も可能
 3. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #106】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #107】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -84,7 +85,7 @@
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
 - crowding stress: personal recall **20/20** + wiki-interleave 7/7 / realworld stress **26/26**(#105)
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
-- 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では11.281ms/token(6.768ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)
+- 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では10.486ms/token(6.292ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)
 
 ## 突破済みの大きな問題
 
@@ -103,7 +104,7 @@
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。`どういう意味/のこと教えて/何なの` 系もcanonical化済み。残りは助詞省略・音声ゆれ等の未登録言い換え、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81/#91)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。persistent importanceをreconsolidate/canonical write時accessへseedするとevict済み高頻度factも残存。importanceは半減期7日・上限8の日単位lazy decay・専用store・10回batch flush。personal namespace seed漏れは修正済み。synthetic Zipfではmax2 negative、max4/8 small positiveで現行8維持。write-back consolidationは現architectureでは不要、fact episode monopolyは実分布上ほぼ非問題と判明。残りは日跨ぎ実使用log較正、time-query unbounded episode、意味的重複(research-log #46-#49/#74/#75/#82-#86/#106)
-3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りはtopic queryの全件参照/発話単位履歴、週/月単位の日付解決、三人称/場所/未来/複文などparser拡張、semantic retrieval
+3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りはtopic queryの全件参照/発話単位履歴、三人称/未来/複文・複数adjunctなどparser拡張、semantic retrieval。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。

@@ -434,10 +434,12 @@ EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前)"
 
 
-# shortcut: simple past-tense "XをYました/した/た/だ" events only; broaden parser after usage data.
+# shortcut: simple past-tense "XをYました/した/た/だ" events plus one leading で/にて adjunct; broaden parser after usage data.
+EVENT_PLACE_PATTERN = r"(?:(?P<place>[^をは？\s、。]{1,15}?)(?P<place_particle>にて|で))?"
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
 )
 
 
@@ -493,31 +495,49 @@ def event_time_prefix(event):
     return match.group(0) if match else ""
 
 
+def event_action_from_match(match):
+    place = match.groupdict().get("place")
+    if place:
+        return place + match.group("place_particle") + match.group("action")
+    return match.group("action")
+
+
+def split_event_adjunct(action):
+    match = re.match(r"(?P<adjunct>[^をは？\s、。]{1,15}?(?:にて|で))(?P<rest>.+)", action)
+    if match:
+        return match.group("adjunct"), match.group("rest")
+    return "", action
+
+
 def parse_event_write(content):
     match = EVENT_WRITE_RE.fullmatch(normalize_event_text(content))
     if not match:
         return None
     topic = match.group("topic")
-    event = canonical_time_word(match.group("time") or "") + topic + "を" + match.group("action")
+    event = canonical_time_word(match.group("time") or "") + topic + "を" + event_action_from_match(match)
     return topic, event
 
 
 EVENT_NEGATIVE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
@@ -555,7 +575,12 @@ def bare_correction_target():
     return (topic, event, target_date) if topic and event else (None, None, None)
 
 
-def correction_candidates(topic, time_word, action):
+def event_place_from_match(match):
+    place = match.groupdict().get("place")
+    return place + match.group("place_particle") if place else None
+
+
+def correction_candidates(topic, time_word, action, place=None):
     events = experience_index.get(topic, [])
     target_date = time_target_date(time_word) if time_word else None
     if target_date:
@@ -566,13 +591,23 @@ def correction_candidates(topic, time_word, action):
             rest = event[len(event_time_prefix(event)):]
             prefix = topic + "を"
             event_action = rest[len(prefix):] if rest.startswith(prefix) else rest
-            if event_action and event_action[0] == action[0]:
+            adjunct, bare_event_action = split_event_adjunct(event_action)
+            if place and adjunct != place:
+                continue
+            if bare_event_action and bare_event_action[0] == action[0]:
                 candidates.append(event)
         if len(candidates) == 1:
             return candidates[0]
     event_prefix = canonical_time_word(time_word) + topic + "を"
-    candidates = [event for event in events if event.startswith(event_prefix)]
-    candidates = [event for event in candidates if event[len(event_prefix):] and event[len(event_prefix):][0] == action[0]]
+    candidates = []
+    for event in events:
+        if not event.startswith(event_prefix):
+            continue
+        adjunct, bare_event_action = split_event_adjunct(event[len(event_prefix):])
+        if place and adjunct != place:
+            continue
+        if bare_event_action and bare_event_action[0] == action[0]:
+            candidates.append(event)
     return candidates[0] if len(candidates) == 1 else None
 
 
@@ -582,10 +617,10 @@ def replacement_correction(negative_match, positive_text):
         return None
     positive_time = canonical_time_word(positive_match.group("time") or negative_match.group("time") or "")
     positive_topic = positive_match.group("topic")
-    positive_event = positive_time + positive_topic + "を" + positive_match.group("action")
+    positive_event = positive_time + positive_topic + "を" + event_action_from_match(positive_match)
     wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
     old_event = correction_candidates(
-        negative_match.group("topic"), negative_match.group("time") or "", wrong_action
+        negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_place_from_match(negative_match)
     )
     target_date = time_target_date(negative_match.group("time") or "") if negative_match.group("time") else None
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
@@ -599,7 +634,7 @@ def parse_event_correction(content):
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(
-            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action")
+            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_place_from_match(count_correction)
         )
         if not old_event:
             return None
@@ -608,7 +643,7 @@ def parse_event_correction(content):
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
         old_event = correction_candidates(
-            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action")
+            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_place_from_match(count_reduction)
         )
         if not old_event:
             return None
@@ -645,7 +680,7 @@ def parse_event_correction(content):
     if not match:
         return None
     topic = match.group("topic")
-    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"))
+    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_place_from_match(match))
     if not old_event:
         return None
     target_date = time_target_date(match.group("time") or "") if match.group("time") else None
@@ -744,7 +779,8 @@ def counted_event_text(event, count=None):
     rest = event[len(time_word):]
     match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
     if match:
-        return time_word + match.group("topic") + "を" + str(count) + "回" + match.group("action")
+        adjunct, bare_action = split_event_adjunct(match.group("action"))
+        return time_word + match.group("topic") + "を" + adjunct + str(count) + "回" + bare_action
     return event + "（" + str(count) + "回）"
 
 

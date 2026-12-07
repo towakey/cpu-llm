@@ -66,6 +66,9 @@ place_count = post("カレーの経験は？")
 post("今日駅で一人でそばを食べた")
 post("いや、今日駅で一人でそばを食べたのは2回だけ")
 multi_place_count = post("そばの経験は？")
+post("今日駅で友達と一緒にうどんを食べた")
+post("いや、今日駅で友達と一緒にうどんを食べたのは2回だけ")
+companion_count = post("うどんの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -90,6 +93,9 @@ result = {
     "multi_place_count": multi_place_count,
     "multi_place_count_exact": multi_place_count == "今日そばを駅で一人で2回食べた。",
     "multi_place_count_index_ok": srv.experience_index.get("__counts__", {}).get("今日そばを駅で一人で食べた") == 2,
+    "companion_count": companion_count,
+    "companion_count_exact": companion_count == "今日うどんを駅で友達と一緒に2回食べた。",
+    "companion_count_index_ok": srv.experience_index.get("__counts__", {}).get("今日うどんを駅で友達と一緒に食べた") == 2,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

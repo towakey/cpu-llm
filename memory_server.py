@@ -434,8 +434,8 @@ EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前)"
 
 
-# shortcut: simple past-tense "XをYました/した/た/だ" events plus leading で/にて adjunct chains; broaden parser after usage data.
-EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:にて|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>にて|で))?"
+# shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains; bare と is excluded because it is ambiguous with compound objects.
+EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_PLACE_PATTERN
@@ -503,7 +503,7 @@ def event_action_from_match(match):
 
 
 def split_event_adjunct(action):
-    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:にて|で))+)(?P<rest>.+)", action)
+    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest")
     return "", action

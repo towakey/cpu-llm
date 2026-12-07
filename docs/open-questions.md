@@ -118,6 +118,11 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 `家で一人でXをYした` のような入力では、単一adjunct前提のため後続adjunctがtopicへ混入していた。object前の `で/にて` 連鎖をcanonical adjunctとして保持し、count/correctionでも連鎖全体を比較するようにした。event suite全bool pass、realworld 26/26・crowding 20/20+7/7維持。残りはcompanion `と` と並列objectのambiguity、`に`系adjunct、三人称/未来/複文。
 
 
+### Q24追記2: `に/へ/と一緒に` adjunctもtopic分離済み(2026-12-07、research-log #113)
+
+object前のrecipient/manner/direction/explicit companion adjunctを `で/にて` 連鎖へ追加した。`友達に手紙を渡した` は `手紙を友達に渡した`、`駅で友達と一緒に昼食を食べた` は `昼食を駅で友達と一緒に食べた` にcanonical化できる。event suite全113 bool pass、realworld/crowding無退行。bare `と` と並列objectのambiguity、absolute date adjunctのtime構造化、三人称/未来/複文は残件。
+
+
 ## Q26: 単一favorite-schemaへのcanonical化は知識の種類区別を破壊する(2026-12-06 crowding stressで判明)
 
 現行の設計では retrieval schema が「好きなXは？」の1つしかなく、canonical_user_textが全query(犬とは？/Xは何ですか？)をこの形に強制変換する。canonical_fact_textも常に「ユーザー: 好きな{topic}は？」でrenderする。結果として:

@@ -2165,3 +2165,21 @@ Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の
 - CPU speed sanity: 10.823ms/token。今回はserver parserのみでmodel inference path不変
 
 判断: **採用**。対象は `で/にて` のleading adjunct連鎖だけで、場所/手段/様態の意味区別はしない。`友達と映画を見た` のcompanion `と` と `ミルクとパン` 型の並列objectは ambiguity があるため未対応。三人称/未来/複文、`に`系adjunctも残件。
+
+## 2026-12-07 #113: event parserにに/へ/と一緒にadjunctを追加(採用)
+
+#112に続き、object前adjunctの対象を `で/にて` から `に/へ/と一緒に` へ広げた。対象はrecipient/manner/direction/explicit companionで、例として `友達に本を渡した`、`静かに本を読んだ`、`学校へノートを持って行った`、`友達と一緒に映画を見た` など。bare `と` は `ミルクとパン` 型の並列objectと区別できないため今回も対象外。
+
+実装は#112のadjunct連鎖regexへparticleを追加しただけで、canonical形式は従来通りobject-first。例:
+
+- `昨日友達に手紙を渡した` → `昨日手紙を友達に渡した`
+- `昨日駅で友達と一緒に昼食を食べた` → `昨日昼食を駅で友達と一緒に食べた`
+- `いや、今日駅で友達と一緒にうどんを食べたのは2回だけ` → `今日うどんを駅で友達と一緒に2回食べた。`
+
+検証:
+
+- event memory/count correction/correction/relative_time/repetition/replacement/weekmonth: 全bool pass(合計113)
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+- CPU speed sanity: 11.389ms/token。server parserのみでmodel inference path不変。従来計測10.4-10.8ms/token程度の範囲
+
+判断: **採用**。explicit companion `と一緒に` は扱えるが、bare `友達と映画を見た` と並列objectのambiguityは未解決。`12月7日に` のようなabsolute date adjunctもcanonical timeへはまだ構造化しない。三人称/未来/複文も残件。

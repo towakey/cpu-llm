@@ -136,3 +136,9 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 N_EMBD 96→160のpadded width transplantをdocumented recipe/bs32で再検証したが、kanji/realword/scaling/multiturn/wiki80/realworld/crowdingは全てwidth96 controlと同じ満点、manyfactsもcap4096 c100-c300・cap8192 c600まで両者exactだった(research-log #109)。fluencyも改善せず、params/checkpointは2.47倍、CPU latencyは約8%増えたためwidth160は不採用。
 
 現行範囲ではcopy retrievalのbottleneckはN_EMBDではない。次に切り分けるべき候補は、(a)memory_dim/copy_dim/hidden_key_dimなどretrieval key側の次元、(b)heterogeneous/shared-prefix factやwiki300+でのentry選択混線、(c)eviction/importance/semantic retrievalの管理レイヤ。random short factは600件でもexactなので、より実運用に近い知識分布でのstressが必要。
+
+### Q25追記: wiki300 shared-prefix stressでもretrieval失敗は出ず(2026-12-07、research-log #110)
+
+heterogeneous real wiki stressをwidth96 bs32 controlで測定した。cap16384でevictionを避けるとwiki300 canonicalは300/300 exact、cache entry数は11,618だった。先頭300件には `年末まであとN日ある` 共有prefix date factが44件あるが、entry選択混線は観測されなかった。wiki80でも3,080 entriesで80/80。
+
+したがって(b)heterogeneous/shared-prefix factでのretrieval失敗は、少なくともcap内300件規模では再現しない。capacity scalingの主論点はretrieval key次元でなく、全entry scanによるCPU costと、cap超過時のeviction/importance/reconsolidation管理へ移った。write+queryはwiki80 51.599sec→wiki300 318.625sec、queryだけでも0.415→0.579sec/queryであり、accuracyより先に実用性costが壁になっている。

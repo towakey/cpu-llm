@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#109)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#110)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#109反映)
+## 2026-12-07時点の状態と次の手(#110反映)
 
-### 12-06/07セッションの成果(#93-#109、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#110、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -18,6 +18,7 @@
 - Q24進捗(#107): 前置き `で/にて` adjunct付きeventをobject-first canonicalへ正規化し、場所つき経験を正しいtopicへ索引化。count/correctionも対応
 - Q24進捗(#108): topic queryは圧縮後120 token以内なら全件、長い場合は件数+最新5件相当を返す。同action圧縮は40件までexactだがlatency線形増のためbudget制。realworld 26/26・crowding 20/20維持
 - capacity scaling(#109): N_EMBD 96→160をdocumented recipe/bs32で再検証。全benchmarkはwidth96 controlと同じ満点、manyfactsもcap8192 c600で両者600/600。fluency改善なし・params/checkpoint 2.47倍・CPU約8%増のためwidth160は不採用。copy retrievalのbottleneckは現行範囲でN_EMBDではない
+- heterogeneous wiki stress(#110): cap内wiki300はcanonical 300/300 exact(11,618 entries)。`年末まであとN日ある`共有prefix fact44件でもentry選択混線なし。一方write+queryはwiki80 51.599sec→wiki300 318.625sec、query 0.415→0.579sec/queryで、retrieval精度よりcache scan cost/eviction管理がwall
 
 ### 学習運用ルール(必読)
 
@@ -29,13 +30,13 @@
 ### 残りfrontier(優先度順)
 
 1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文parser、複数adjunct
-2. capacity scaling: N_EMBD拡大は#109で否定。memory_dim/copy_dim/hidden_key_dimなどretrieval key側、heterogeneous/shared-prefix factやwiki300+ stress、eviction/importance/semantic retrievalを切り分ける
+2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。次はretrieval key次元拡大よりcache scan cost削減、eviction/importance/semantic retrieval管理を切り分ける
 3. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #109】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #110】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

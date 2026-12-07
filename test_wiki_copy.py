@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import torch
@@ -53,6 +54,7 @@ for block in model.blocks:
 model.eval()
 
 topics = parse_topics(TOPICS)
+write_start = time.perf_counter()
 state = None
 facts = {}
 for topic, aspects in topics.items():
@@ -63,6 +65,8 @@ for topic, aspects in topics.items():
         state = update_selective(model, text, stoi, state)
     else:
         state = ms.update(model, text, stoi, state)
+cache_entries = int(state[0][1][0].size(1))
+write_elapsed = time.perf_counter() - write_start
 
 def query(topic):
     if QUERY_MODE == "nani":
@@ -75,6 +79,7 @@ def query(topic):
 
 
 rows = []
+query_start = time.perf_counter()
 for index, (topic, value) in enumerate(facts.items()):
     if QUERY_LIMIT and len(rows) >= QUERY_LIMIT:
         break
@@ -83,14 +88,16 @@ for index, (topic, value) in enumerate(facts.items()):
     expected = value + "です。"
     rows.append({"index": index, "topic": topic, "query": prompt, "chars": len(value), "expected": expected, "actual": actual, "exact": actual == expected})
     if index % 10 == 9 or index == len(facts) - 1:
-        print({"done": index + 1, "exact": sum(row["exact"] for row in rows)})
+        print({"done": index + 1, "exact": sum(row["exact"] for row in rows)}, flush=True)
 
+query_elapsed = time.perf_counter() - query_start
 exact = sum(row["exact"] for row in rows)
 result = {
-    "checkpoint": str(CHECKPOINT), "topics": len(rows), "write_mode": WRITE_MODE, "query_mode": QUERY_MODE,
+    "checkpoint": str(CHECKPOINT), "topics": len(rows), "written_topics": len(facts), "cache_entries": cache_entries, "write_mode": WRITE_MODE, "query_mode": QUERY_MODE,
     "copy_chain_boost": os.environ.get("COPY_CHAIN_BOOST", "2"),
     "copy_direct_boost": os.environ.get("COPY_DIRECT_BOOST", "0"),
     "copy_direct_hidden_min": os.environ.get("COPY_DIRECT_HIDDEN_MIN", "0"), "query_update": ms.QUERY_UPDATE,
+    "write_elapsed_sec": round(write_elapsed, 3), "query_elapsed_sec": round(query_elapsed, 3),
     "exact": exact, "total": len(rows), "rows": rows,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

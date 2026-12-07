@@ -2102,3 +2102,16 @@ fluency probeも実用的な改善はなかった。width160例: `東京とは�
 **不採用**。width160は既存benchmarkを退行させないが、全てのmemory/retrieval benchmarkがcontrolでも天井に達しており增益を示せなかった。CPU latency増は小さいが、params/checkpointが2.47倍になるcostに対し、現行運用範囲で対価がない。
 
 解釈: 少なくとも600件のrandom short fact・80件のwiki fact・現行realworld/crowding stressでは、copy retrievalの bottleneckはN_EMBDではない。memory key次元やentry管理、heterogeneous/shared-prefix factでの混線、semantic retrievalの方が次に見るべきcapacity軸。wiki300+や共有prefixを多く含む実fact stressではまだ差が出る可能性はあるが、現行の実用benchmarkでは採用根拠にならない。
+
+## 2026-12-07 #110: heterogeneous wiki300 stress — retrieval精度よりcache scan/eviction costがfrontier
+
+#109でN_EMBD拡大に增益がなかったため、random short factでなく実wiki first-sentence factのheterogeneous/shared-prefix分布でcopy retrievalをstressした。`test_wiki_copy.py` にcache entry数とwrite/query elapsed計測を追加し、width96 bs32 control(`japanese_bs32_doc_seed1337.pt`)で測定。write/queryはcanonical、evictionを避けるためwiki300では `MAX_COPY_ENTRIES=16384`。
+
+|topics|exact|cache entries|write sec|query sec|write/topic|query/topic|
+|---:|---:|---:|---:|---:|---:|---:|
+|80|80/80|3,080|18.373|33.226|0.230|0.415|
+|300|300/300|11,618|145.041|173.584|0.483|0.579|
+
+wiki300先頭300件には `年末まであとN日ある` で始まる共有prefix date factが44件含まれるが、canonical queryは全件exactだった。失敗ゼロなので、少なくともcap内にentryがある限り、現行span lock/copy key構造はwiki300規模・共有prefix混在でもentry選択混線を起こしていない。memory_dim/copy_dim/hidden_key_dimやN_EMBDを増やす根拠は現時点では弱い。
+
+一方でcostは大きい。write+query合计は80件51.599sec→300件318.625secとtopics比3.75xを超えて増え、queryだけでも0.415→0.579sec/query。copy cacheは生成tokenごとに全entryをscanするため、entry数増加はaccuracyより先にCPU実用性へ効く。したがってcapacity scalingの次frontierはretrieval精度でなく、(a)inference時のcache scan cost削減、(b)cap超過時のeviction/importance/reconsolidation管理に移る。なおこの計測はmodel-level benchmarkでserver overheadを含まず、実serverでは永続indexから必要episodeだけをreconsolidateするため常時11k entries residentとは限らない。

@@ -1078,7 +1078,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             self.copy_access_active_episode = None
         return keys, values, valid, cache_token_ids, access
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False, last_only=False):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False, last_only=False, write_only=False):
         residual = x
         z = self.ln(x)
         sq = F.normalize(self.sq_proj(z), dim=-1)
@@ -1201,7 +1201,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                                 chain_boost = chain_boost * self.copy_episode_chain_ratio
                                 if self.copy_episode_chain_ratio > 1:
                                     chain_direct_entry = next_entry
-                    fast_chain_read = chain_direct_entry is not None and seq_len == 1 and self.copy_chain_fast_read and getattr(self, "copy_episode_span_locked", False)
+                    fast_chain_read = chain_direct_entry is not None and seq_len == 1 and self.copy_chain_fast_read
                     if fast_chain_read:
                         weights = torch.zeros(batch, seq_len, keys.size(1) + 1, device=z.device, dtype=z.dtype)
                         weights[:, :, chain_direct_entry + 1] = 1.0
@@ -1290,38 +1290,42 @@ class DualNextTokenMemoryBlock(nn.Module):
         outputs = []
         chain_prev = None
         for t in range(seq_len):
-            out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
-            if self.copy_cache:
-                keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
-                null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
-                null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
-                if keys.size(1):
-                    all_keys = torch.cat([null_key, keys], dim=1)
-                    all_values = torch.cat([null_value, values], dim=1)
-                    all_valid = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=z.device), valid], dim=1)
-                else:
-                    all_keys = null_key
-                    all_values = null_value
-                    all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
-                scores = cache_scores(cq[:, t].unsqueeze(1), all_keys, context_beta[:, t].unsqueeze(1)).squeeze(1) * torch.exp(self.copy_cache_logit_scale)
-                scores = scores.masked_fill(~all_valid, -1e4)
-                if self.copy_chain_boost and chain_prev is not None and batch == 1:
-                    nxt = chain_prev + 1
-                    if 1 <= nxt < scores.size(1) and all_valid[0, nxt]:
-                        scores[0, nxt] = scores[0, nxt] + self.copy_chain_boost
-                weights = F.softmax(scores, dim=1)
-                if getattr(self, "copy_debug", None) is not None and batch == 1:
-                    self.copy_debug.append((t, scores[0].detach().clone(), weights[0].detach().clone()))
-                if self.copy_chain_boost and batch == 1 and weights.size(1) > 1:
-                    top_w, top_i = weights[0, 1:].max(dim=0)
-                    chain_prev = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
-                out_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
-                if self.cache_gate:
-                    copy_confidence = weights[:, 1:].max(dim=1).values if weights.size(1) > 1 else torch.zeros(batch, device=z.device, dtype=z.dtype)
-                    out_s = out_s * (1.0 - copy_confidence).unsqueeze(-1)
+            if write_only:
+                # write-only callers discard logits; read outputs cannot affect the memory-write recurrence
+                outputs.append(torch.zeros(batch, self.memory_dim, device=z.device, dtype=z.dtype))
             else:
-                out_c = torch.bmm(mem_c, cq[:, t].unsqueeze(-1)).squeeze(-1)
-            outputs.append(torch.cat([out_s, out_c * self.copy_output_scale], dim=-1))
+                out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
+                if self.copy_cache:
+                    keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
+                    null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
+                    null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
+                    if keys.size(1):
+                        all_keys = torch.cat([null_key, keys], dim=1)
+                        all_values = torch.cat([null_value, values], dim=1)
+                        all_valid = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=z.device), valid], dim=1)
+                    else:
+                        all_keys = null_key
+                        all_values = null_value
+                        all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
+                    scores = cache_scores(cq[:, t].unsqueeze(1), all_keys, context_beta[:, t].unsqueeze(1)).squeeze(1) * torch.exp(self.copy_cache_logit_scale)
+                    scores = scores.masked_fill(~all_valid, -1e4)
+                    if self.copy_chain_boost and chain_prev is not None and batch == 1:
+                        nxt = chain_prev + 1
+                        if 1 <= nxt < scores.size(1) and all_valid[0, nxt]:
+                            scores[0, nxt] = scores[0, nxt] + self.copy_chain_boost
+                    weights = F.softmax(scores, dim=1)
+                    if getattr(self, "copy_debug", None) is not None and batch == 1:
+                        self.copy_debug.append((t, scores[0].detach().clone(), weights[0].detach().clone()))
+                    if self.copy_chain_boost and batch == 1 and weights.size(1) > 1:
+                        top_w, top_i = weights[0, 1:].max(dim=0)
+                        chain_prev = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
+                    out_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
+                    if self.cache_gate:
+                        copy_confidence = weights[:, 1:].max(dim=1).values if weights.size(1) > 1 else torch.zeros(batch, device=z.device, dtype=z.dtype)
+                        out_s = out_s * (1.0 - copy_confidence).unsqueeze(-1)
+                else:
+                    out_c = torch.bmm(mem_c, cq[:, t].unsqueeze(-1)).squeeze(-1)
+                outputs.append(torch.cat([out_s, out_c * self.copy_output_scale], dim=-1))
             if update and t > 0:
                 key_s = sk[:, t - 1].unsqueeze(-1)
                 pred_s = torch.bmm(mem_s, key_s).squeeze(-1)
@@ -1385,7 +1389,7 @@ class DualNextTokenMemoryBlock(nn.Module):
                     write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
                     if update_mask is not None:
                         write_gate = write_gate * active.view(batch).to(z.dtype)
-                    if keys.size(1):
+                    if keys.size(1) and self.copy_replace_strength:
                         similarity = torch.bmm(keys, new_key.unsqueeze(-1)).squeeze(-1).clamp(min=0.0, max=1.0)
                         replacement = similarity.pow(8) * valid.to(z.dtype)
                         values = values * (1.0 - self.copy_replace_strength * replacement).unsqueeze(-1)
@@ -1451,7 +1455,7 @@ class TinyConvGqaNextMemory(nn.Module):
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 
-    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False, last_only=False):
+    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False, last_only=False, write_only=False):
         token_input = self.tok_emb(idx)
         x = token_input
         memory = momentum = None
@@ -1464,7 +1468,7 @@ class TinyConvGqaNextMemory(nn.Module):
                 direct_source = block if isinstance(block, DualNextTokenMemoryBlock) else direct_source
                 kwargs = {}
                 if isinstance(block, DualNextTokenMemoryBlock):
-                    kwargs = {"semantic_update": semantic_update, "copy_write_force": copy_write_force}
+                    kwargs = {"semantic_update": semantic_update, "copy_write_force": copy_write_force, "write_only": write_only}
                     if last_only and self.memory_after_attention:
                         kwargs["last_only"] = True
                 x, memory, momentum = block(

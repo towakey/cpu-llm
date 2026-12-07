@@ -212,7 +212,7 @@ def chunks(values, size):
 def update_memory(ids, state, semantic_update=True, copy_write_force=False):
     for chunk in chunks(ids, BLOCK_SIZE):
         x = torch.tensor([chunk], dtype=torch.long)
-        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, semantic_update=semantic_update, copy_write_force=copy_write_force)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, semantic_update=semantic_update, copy_write_force=copy_write_force, write_only=True)
     return state
 
 
@@ -375,12 +375,10 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                 block.copy_require_episode_match = require_copy_match
             if hasattr(block, "chain_prev_batched"):
                 block.chain_prev_batched = None
-                block.copy_episode_span_locked = False
         if span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
             for block in model.blocks:
                 if hasattr(block, "chain_prev_batched"):
                     block.chain_prev_batched = span_match["answer_start"]
-                    block.copy_episode_span_locked = True
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
             logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)

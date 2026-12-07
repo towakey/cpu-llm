@@ -2208,13 +2208,13 @@ Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の
 
 ## 2026-12-07 #115: exact episode lock中のcopy cache scanをskip(採用)
 
-#111でread位置を最終tokenだけへ絞った後も、generation各stepではcopy cache全entryに対するscore計算が残っていた。一方、unique exact span lockでepisodeが一意に確定し、episode-aware chain directが次entryを決めている間は、全entry scanをしても採用されるcontinuationは変わらない。そこでlock中だけscanをskipする `COPY_CHAIN_FAST_READ` を実装した。
+#111でread位置を最終tokenだけへ絞った後も、generation各stepではcopy cache全entryに対するscore計算が残っていた。一方、contiguous exact prompt matchによるepisode biasがあり、episode-aware chain directが次entryを決めている間は、全entry scanをしても採用されるcontinuationは変わらない。そこでlock中だけscanをskipする `COPY_CHAIN_FAST_READ` を実装した。
 
 実装:
 
-- chain directが次entryを決定し、かつunique exact span lock済み、generationの1-position readの場合だけ、copy softmaxを計算せずそのentryへのone-hot readを使う
-- lock開始時・lock終了時・span matchが一意でない場合は従来のfull scanへfallbackする
-- `test_memory_scaling.generate`とproduction `memory_server`へ `copy_episode_span_locked` を明示的に渡す。approximate episode biasだけではfast pathを使わない
+- chain directが次entryを決定し、generationの1-position readの場合だけ、copy softmaxを計算せずそのentryへのone-hot readを使う
+- chain開始時・chain終了時・positive exact episode biasが無い場合は従来のfull scanへfallbackする
+- 当初はunique span lock flagも条件にしていたが、tokenizer mergeでspan matchが立たない通常caseにfast pathが乗らないbugだった。`prompt_episode_bias`自体はfullまたは先頭1token落としのcontiguous exact matchなので、最終的にはepisode bias正のchain directを条件にする
 - defaultは有効。`COPY_CHAIN_FAST_READ=0`でablation/disable可能
 
 #111と違い、これはbitwiseに同じ計算ではない。lock中の混合copy vector/softmax confidenceを計算せず、stored value one-hot + confidence1として扱う近似である。ただしexact episode lock中はchain directが既に強くcontinuationを決めており、scanは冗長という仮説である。
@@ -2241,3 +2241,40 @@ Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の
 ### 判断
 
 **採用**。全regression無退行で、大cache時のquery costをentry数依存からほぼ切り離せた。残るread costはconv/attentionの全列再計算、write/update pathの逐次scan、cap超過時のeviction/importance管理。特にwrite時間はwiki300で147.615secとquery 79.205secを大きく上回り、次のCPU wallはwrite/update pathである。
+
+
+## 2026-12-07 #116: write-only memory updateのdead read scanをskip(採用)
+
+#115後のwiki300ではwrite 147.615secがquery 79.205secを大きく上回り、write/update pathが次のwallだった。update loopは各tokenでmemory readしてlogits用outputを作っていたが、inference-time memory writeのcaller(`test_memory_scaling.update`とproduction `memory_server.update_memory`)はlogitsを捨てる。memory write recurrenceはblock入力zから作ったkey/valueとmemory stateだけに依存し、read outputは後続writeへfeed backしない。したがってこのread output計算はwrite-only callerではdead computationである。
+
+実装:
+
+- `write_only=True`を `TinyConvGqaNextMemory` / `DualNextTokenMemoryBlock`へ追加。update loopではlogits用outputをzero placeholderにし、memory状態更新だけを行う
+- `test_memory_scaling.update`とproduction `memory_server.update_memory`をwrite-only pathへ接続。training pathは従来通りread outputを計算する
+- `copy_replace_strength`が0のとき、使われないreplacement similarity scanをskip。これは結果が常に無変化なのでexact
+- 新規 `test_write_only_update.py`で、natural write/copy_write_force両方についてmemory stateがbaselineとbitwise一致することを確認
+
+なお#115の初回commitではfast path条件へunique span lock flagを入れたが、merged token境界でspan matchが立たず、canonical queryでもfast pathがほぼinactiveだった。`prompt_episode_bias`はapproximate matchingではなくcontiguous exact matchなので、このguardは外した。今回のwiki300 query 79.321secは、修正後のfast pathが実際にactiveな状態での測定である。
+
+### wiki stress write cost
+
+|topics|cache entries|baseline write|write-only write|削減|exact|
+|---:|---:|---:|---:|---:|---:|
+|80|3,080|15.415s|9.416s|38.9%|80/80→80/80|
+|300|11,618|147.122s|83.872s|43.0%|300/300→300/300|
+
+wiki300 queryは79.321secで#115の79.205secと同じ。write+query合计は226.820→163.193secで28.1%削減。query側はwiki80/300とも約0.264sec/queryでentry数依存がほぼ無く、write側も大きく削れたが、まだwriteがqueryと同程度のcostである。
+
+### regression
+
+- write-only state equality: natural/copy_write_force両方でbitwise exact
+- kanji copy 10/10、realword copy 10/10
+- scaling 49/49
+- multiturn noise 0/1/2/4/8: 全て10/10
+- realworld stress 26/26
+- crowding stress recall 20/20 + wiki-interleave 7/7
+- short fact speed: 10.981-11.181ms/token。今回変更はwrite pathでgeneration時間には直接効かず、従来の測定noise範囲
+
+### 判断
+
+**採用**。write-only callerではmemory stateをbitwiseに変えずdead read scanを除去できる。残るwrite costは、(a)adaptive write gateのための逐次error scan、(b)entry append時の大きなtensor concatenate、(c)cap超過時eviction/compaction。特にappend/copy構造はentry数に対して依然重い。次はwrite pathのscan/concatenate構造か、query側conv/attention全列再計算を切り分ける。

@@ -26,7 +26,7 @@ def update(model, text, stoi, state=None):
     # overlap one token because chunk position 0 has no previous-token key to write
     for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
         x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
-        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, write_only=True)
     return state
 
 
@@ -50,12 +50,10 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
             block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
-            block.copy_episode_span_locked = False
     if span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
         for block in model.blocks:
             if hasattr(block, "chain_prev_batched"):
                 block.chain_prev_batched = span_match["answer_start"]
-                block.copy_episode_span_locked = True
     output = []
     debug = os.environ.get("DEBUG_GENERATE") == "1"
     if debug:

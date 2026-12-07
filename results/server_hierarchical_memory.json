@@ -4,12 +4,12 @@
   "without_reconsolidation": {
     "exact_count": 9,
     "entries": 157,
-    "mean_latency_s": 0.0471,
+    "mean_latency_s": 0.0917,
     "rows": [
       {
         "topic": "映画",
         "expected": "家族で見るものです。",
-        "actual": "駅に停まる乗り物です。",
+        "actual": "ニあふ�てりんごです。",
         "exact": false
       },
       {
@@ -71,7 +71,7 @@
   "with_reconsolidation": {
     "exact_count": 10,
     "entries": 157,
-    "mean_latency_s": 0.0782,
+    "mean_latency_s": 0.1442,
     "rows": [
       {
         "topic": "映画",

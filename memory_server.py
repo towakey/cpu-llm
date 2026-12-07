@@ -13,6 +13,7 @@ import torch
 import torch.nn.functional as F
 
 os.environ.setdefault("COPY_WRITE_MODE", "full")
+os.environ.setdefault("INCREMENTAL_DECODE", "1")
 import arch_compare as ac
 
 ROOT = Path(__file__).parent

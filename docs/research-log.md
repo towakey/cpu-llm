@@ -2411,3 +2411,24 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。conv/attention本体は未最適化だが、memory readのdead full-position projectionをexactに削れた。write-only用projection(`sk/sv/ck/cv/theta/eta/alpha`)をreadでskipする追加実験はwiki300 query 74.528secと增益なしだったため不採用・revertした。OMP/MKL thread数1/2/4はそれぞれquery 20.519/20.308/19.651secでdefault8(19.063sec)を上回らず、thread設定変更も不採用。残るquery wallはconv/attentionの全列再計算。
+
+## 2026-12-07 #123: incremental conv/attention decode(採用)
+
+#122後に残っていたquery wallは、生成1tokenごとにconv/attentionが末尾64token全体を再計算することだった。CPU tiny modelではtensor自体よりop dispatchが支配的だが、causal convとattention K/Vはprefixが変わらない限り再利用できる。
+
+実装:
+
+- `INCREMENTAL_DECODE=1` でbatch1/read-only/last-only/memory-after-attention generationに限定したdecode cacheを追加
+- `GatedShortConvBlock`はcausal conv入力の末尾 `(kernel_size-1)*dilation` 位置をcacheし、cache hit時は新規1tokenだけconv/output/MLPを計算
+- `RoPEAttention`はK/Vをcacheし、新規queryにはRoPE offsetを付けて全既存K/Vへattentionする。新規1tokenではfuture keyが存在しないため `is_causal=False` でもcausal全列計算の最終行と同じ対象になる
+- cacheは「前回ids+新規1token」のみhitさせ、非prefix・sliding window reset・batch>1・training/write pathでは自動fallbackする
+- production memory_serverとevalenvではincremental decodeをdefault on。`INCREMENTAL_DECODE=0`で無効化できる
+
+検証:
+
+- wiki80 copy: 80/80 exact維持、query 18.318→17.045sec(6.9%削減)
+- wiki300 copy: 300/300 exact維持、query 74.027→68.185sec(7.9%削減)。writeはnoise範囲(14.420→15.078sec)
+- random token sequenceでfull forwardとincremental forwardのargmax一致、logit max diff 1.3e-5未満。copy生成も完全一致
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。wiki copy応答では改善幅が7-8%に留まるが、random sequenceの逐次decode microbenchmarkでは約20%削減で、長いfree-form generationほど効く。精度退行は観測されず、CPU実用性へ直接効く。ただし現行の効果はop dispatch overheadに制限されており、cacheしても1tokenあたりのPython/op数は大きく減っていない。残るquery wallはmemory read/updateを含む逐次op数そのものと、cross-chunk persistent capacity/index管理。

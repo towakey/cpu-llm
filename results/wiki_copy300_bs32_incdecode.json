@@ -1,0 +1,2718 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_bs32_doc_seed1337.pt",
+  "topics": 300,
+  "written_topics": 300,
+  "cache_entries": 11618,
+  "write_mode": "full",
+  "query_mode": "canonical",
+  "copy_chain_boost": "2",
+  "copy_direct_boost": "16",
+  "copy_direct_hidden_min": "0.18",
+  "query_update": false,
+  "write_elapsed_sec": 15.078,
+  "query_elapsed_sec": 68.185,
+  "exact": 300,
+  "total": 300,
+  "rows": [
+    {
+      "index": 0,
+      "topic": "日本語",
+      "query": "好きな日本語は？",
+      "chars": 11,
+      "expected": "かつての日本領だった国です。",
+      "actual": "かつての日本領だった国です。",
+      "exact": true
+    },
+    {
+      "index": 1,
+      "topic": "ヨーロッパ",
+      "query": "好きなヨーロッパは？",
+      "chars": 12,
+      "expected": "地球上の7つの大州の一つです。",
+      "actual": "地球上の7つの大州の一つです。",
+      "exact": true
+    },
+    {
+      "index": 2,
+      "topic": "社会",
+      "query": "好きな社会は？",
+      "chars": 14,
+      "expected": "他から区別される人々の集まりです。",
+      "actual": "他から区別される人々の集まりです。",
+      "exact": true
+    },
+    {
+      "index": 3,
+      "topic": "特撮",
+      "query": "好きな特撮は？",
+      "chars": 11,
+      "expected": "特殊撮影技術を指す略称です。",
+      "actual": "特殊撮影技術を指す略称です。",
+      "exact": true
+    },
+    {
+      "index": 4,
+      "topic": "形式言語",
+      "query": "好きな形式言語は？",
+      "chars": 13,
+      "expected": "形式的に与えられている言語です。",
+      "actual": "形式的に与えられている言語です。",
+      "exact": true
+    },
+    {
+      "index": 5,
+      "topic": "自然言語処理",
+      "query": "好きな自然言語処理は？",
+      "chars": 12,
+      "expected": "人工知能と言語学の一分野です。",
+      "actual": "人工知能と言語学の一分野です。",
+      "exact": true
+    },
+    {
+      "index": 6,
+      "topic": "バールーフ・デ・スピノザ",
+      "query": "好きなバールーフ・デ・スピノザは？",
+      "chars": 8,
+      "expected": "オランダの哲学者です。",
+      "actual": "オランダの哲学者です。",
+      "exact": true
+    },
+    {
+      "index": 7,
+      "topic": "イタリア語",
+      "query": "好きなイタリア語は？",
+      "chars": 17,
+      "expected": "そのほとんどがイタリアに住んでいるです。",
+      "actual": "そのほとんどがイタリアに住んでいるです。",
+      "exact": true
+    },
+    {
+      "index": 8,
+      "topic": "ソクラテス",
+      "query": "好きなソクラテスは？",
+      "chars": 17,
+      "expected": "アテナイ出身の古代ギリシアの哲学者です。",
+      "actual": "アテナイ出身の古代ギリシアの哲学者です。",
+      "exact": true
+    },
+    {
+      "index": 9,
+      "topic": "液晶",
+      "query": "好きな液晶は？",
+      "chars": 17,
+      "expected": "結晶のような異方性を兼ね備えた物質です。",
+      "actual": "結晶のような異方性を兼ね備えた物質です。",
+      "exact": true
+    },
+    {
+      "index": 10,
+      "topic": "言語学",
+      "query": "好きな言語学は？",
+      "chars": 20,
+      "expected": "人間の言語の特性と変化などを研究する学問です。",
+      "actual": "人間の言語の特性と変化などを研究する学問です。",
+      "exact": true
+    },
+    {
+      "index": 11,
+      "topic": "著作権",
+      "query": "好きな著作権は？",
+      "chars": 14,
+      "expected": "作品を創作した者が有する権利です。",
+      "actual": "作品を創作した者が有する権利です。",
+      "exact": true
+    },
+    {
+      "index": 12,
+      "topic": "「イエスタデイ」",
+      "query": "好きな「イエスタデイ」は？",
+      "chars": 8,
+      "expected": "ビートルズの楽曲です。",
+      "actual": "ビートルズの楽曲です。",
+      "exact": true
+    },
+    {
+      "index": 13,
+      "topic": "『うる星やつら』",
+      "query": "好きな『うる星やつら』は？",
+      "chars": 15,
+      "expected": "高橋留美子による日本の漫画作品です。",
+      "actual": "高橋留美子による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 14,
+      "topic": "ミニマル・ミュージック",
+      "query": "好きなミニマル・ミュージックは？",
+      "chars": 30,
+      "expected": "音の動きを最小限に抑えとパターン化された音型を反復させる音楽です。",
+      "actual": "音の動きを最小限に抑えとパターン化された音型を反復させる音楽です。",
+      "exact": true
+    },
+    {
+      "index": 15,
+      "topic": "岩手県",
+      "query": "好きな岩手県は？",
+      "chars": 13,
+      "expected": "日本の東北地方に位置する県です。",
+      "actual": "日本の東北地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 16,
+      "topic": "テレビ",
+      "query": "好きなテレビは？",
+      "chars": 35,
+      "expected": "テレビジョンの略称でありと映像と音声を離れた場所に送りと再現するしくみです。",
+      "actual": "テレビジョンの略称でありと映像と音声を離れた場所に送りと再現するしくみです。",
+      "exact": true
+    },
+    {
+      "index": 17,
+      "topic": "『ナイトライダー』",
+      "query": "好きな『ナイトライダー』は？",
+      "chars": 13,
+      "expected": "アメリカの特撮テレビドラマです。",
+      "actual": "アメリカの特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 18,
+      "topic": "蝦夷",
+      "query": "好きな蝦夷は？",
+      "chars": 12,
+      "expected": "北方などに住む人々の呼称です。",
+      "actual": "北方などに住む人々の呼称です。",
+      "exact": true
+    },
+    {
+      "index": 19,
+      "topic": "政治学",
+      "query": "好きな政治学は？",
+      "chars": 12,
+      "expected": "政治を対象とする学問分野です。",
+      "actual": "政治を対象とする学問分野です。",
+      "exact": true
+    },
+    {
+      "index": 20,
+      "topic": "秋田県",
+      "query": "好きな秋田県は？",
+      "chars": 13,
+      "expected": "日本の東北地方に位置する県です。",
+      "actual": "日本の東北地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 21,
+      "topic": "石川県",
+      "query": "好きな石川県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 22,
+      "topic": "愛媛県",
+      "query": "好きな愛媛県は？",
+      "chars": 13,
+      "expected": "日本の四国地方に位置する県です。",
+      "actual": "日本の四国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 23,
+      "topic": "大分県",
+      "query": "好きな大分県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 24,
+      "topic": "岡山県",
+      "query": "好きな岡山県は？",
+      "chars": 13,
+      "expected": "日本の中国地方に位置する県です。",
+      "actual": "日本の中国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 25,
+      "topic": "沖縄県",
+      "query": "好きな沖縄県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 26,
+      "topic": "香川県",
+      "query": "好きな香川県は？",
+      "chars": 13,
+      "expected": "日本の四国地方に位置する県です。",
+      "actual": "日本の四国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 27,
+      "topic": "岐阜県",
+      "query": "好きな岐阜県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 28,
+      "topic": "熊本県",
+      "query": "好きな熊本県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 29,
+      "topic": "高知県",
+      "query": "好きな高知県は？",
+      "chars": 13,
+      "expected": "日本の四国地方に位置する県です。",
+      "actual": "日本の四国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 30,
+      "topic": "佐賀県",
+      "query": "好きな佐賀県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 31,
+      "topic": "滋賀県",
+      "query": "好きな滋賀県は？",
+      "chars": 13,
+      "expected": "日本の近畿地方に位置する県です。",
+      "actual": "日本の近畿地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 32,
+      "topic": "静岡県",
+      "query": "好きな静岡県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 33,
+      "topic": "島根県",
+      "query": "好きな島根県は？",
+      "chars": 11,
+      "expected": "日本の中国地方にある県です。",
+      "actual": "日本の中国地方にある県です。",
+      "exact": true
+    },
+    {
+      "index": 34,
+      "topic": "徳島県",
+      "query": "好きな徳島県は？",
+      "chars": 13,
+      "expected": "日本の四国地方に位置する県です。",
+      "actual": "日本の四国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 35,
+      "topic": "栃木県",
+      "query": "好きな栃木県は？",
+      "chars": 13,
+      "expected": "日本の関東地方に位置する県です。",
+      "actual": "日本の関東地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 36,
+      "topic": "鳥取県",
+      "query": "好きな鳥取県は？",
+      "chars": 11,
+      "expected": "日本の中国地方にある県です。",
+      "actual": "日本の中国地方にある県です。",
+      "exact": true
+    },
+    {
+      "index": 37,
+      "topic": "長崎県",
+      "query": "好きな長崎県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 38,
+      "topic": "長野県",
+      "query": "好きな長野県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 39,
+      "topic": "新潟県",
+      "query": "好きな新潟県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 40,
+      "topic": "兵庫県",
+      "query": "好きな兵庫県は？",
+      "chars": 16,
+      "expected": "日本の近畿地方の西端に位置する県です。",
+      "actual": "日本の近畿地方の西端に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 41,
+      "topic": "広島県",
+      "query": "好きな広島県は？",
+      "chars": 13,
+      "expected": "日本の中国地方に位置する県です。",
+      "actual": "日本の中国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 42,
+      "topic": "福井県",
+      "query": "好きな福井県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 43,
+      "topic": "福島県",
+      "query": "好きな福島県は？",
+      "chars": 13,
+      "expected": "日本の東北地方に位置する県です。",
+      "actual": "日本の東北地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 44,
+      "topic": "北海道",
+      "query": "好きな北海道は？",
+      "chars": 14,
+      "expected": "日本の北海道地方に位置する道です。",
+      "actual": "日本の北海道地方に位置する道です。",
+      "exact": true
+    },
+    {
+      "index": 45,
+      "topic": "宮崎県",
+      "query": "好きな宮崎県は？",
+      "chars": 13,
+      "expected": "日本の九州地方に位置する県です。",
+      "actual": "日本の九州地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 46,
+      "topic": "山口県",
+      "query": "好きな山口県は？",
+      "chars": 13,
+      "expected": "日本の中国地方に位置する県です。",
+      "actual": "日本の中国地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 47,
+      "topic": "山梨県",
+      "query": "好きな山梨県は？",
+      "chars": 13,
+      "expected": "日本の中部地方に位置する県です。",
+      "actual": "日本の中部地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 48,
+      "topic": "和歌山県",
+      "query": "好きな和歌山県は？",
+      "chars": 13,
+      "expected": "日本の近畿地方に位置する県です。",
+      "actual": "日本の近畿地方に位置する県です。",
+      "exact": true
+    },
+    {
+      "index": 49,
+      "topic": "『封神演義』",
+      "query": "好きな『封神演義』は？",
+      "chars": 13,
+      "expected": "中国明代に成立した神怪小説です。",
+      "actual": "中国明代に成立した神怪小説です。",
+      "exact": true
+    },
+    {
+      "index": 50,
+      "topic": "少女漫画",
+      "query": "好きな少女漫画は？",
+      "chars": 14,
+      "expected": "少女向け雑誌に掲載されるなどです。",
+      "actual": "少女向け雑誌に掲載されるなどです。",
+      "exact": true
+    },
+    {
+      "index": 51,
+      "topic": "経営学",
+      "query": "好きな経営学は？",
+      "chars": 8,
+      "expected": "経営に関する学問です。",
+      "actual": "経営に関する学問です。",
+      "exact": true
+    },
+    {
+      "index": 52,
+      "topic": "『超電子バイオマン』",
+      "query": "好きな『超電子バイオマン』は？",
+      "chars": 13,
+      "expected": "東映制作の特撮テレビドラマです。",
+      "actual": "東映制作の特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 53,
+      "topic": "チェッカーズ",
+      "query": "好きなチェッカーズは？",
+      "chars": 12,
+      "expected": "男性7人組のロックバンドです。",
+      "actual": "男性7人組のロックバンドです。",
+      "exact": true
+    },
+    {
+      "index": 54,
+      "topic": "バンドネオン",
+      "query": "好きなバンドネオンは？",
+      "chars": 14,
+      "expected": "コンサーティーナ族の蛇腹楽器です。",
+      "actual": "コンサーティーナ族の蛇腹楽器です。",
+      "exact": true
+    },
+    {
+      "index": 55,
+      "topic": "クセノポン",
+      "query": "好きなクセノポンは？",
+      "chars": 14,
+      "expected": "古代ギリシア・アテナイの軍人です。",
+      "actual": "古代ギリシア・アテナイの軍人です。",
+      "exact": true
+    },
+    {
+      "index": 56,
+      "topic": "ヘラクレイトス",
+      "query": "好きなヘラクレイトスは？",
+      "chars": 16,
+      "expected": "古代ギリシアの哲学者と自然哲学者です。",
+      "actual": "古代ギリシアの哲学者と自然哲学者です。",
+      "exact": true
+    },
+    {
+      "index": 57,
+      "topic": "『ヨコハマ買い出し紀行』",
+      "query": "好きな『ヨコハマ買い出し紀行』は？",
+      "chars": 16,
+      "expected": "芦奈野ひとしによる日本の漫画作品です。",
+      "actual": "芦奈野ひとしによる日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 58,
+      "topic": "『MAJOR』",
+      "query": "好きな『MAJOR』は？",
+      "chars": 12,
+      "expected": "満田拓也による日本の漫画です。",
+      "actual": "満田拓也による日本の漫画です。",
+      "exact": true
+    },
+    {
+      "index": 59,
+      "topic": "かごめかごめ",
+      "query": "好きなかごめかごめは？",
+      "chars": 9,
+      "expected": "こどもの遊びの一つです。",
+      "actual": "こどもの遊びの一つです。",
+      "exact": true
+    },
+    {
+      "index": 60,
+      "topic": "ホラー漫画",
+      "query": "好きなホラー漫画は？",
+      "chars": 11,
+      "expected": "漫画のジャンルのひとつです。",
+      "actual": "漫画のジャンルのひとつです。",
+      "exact": true
+    },
+    {
+      "index": 61,
+      "topic": "三線",
+      "query": "好きな三線は？",
+      "chars": 6,
+      "expected": "弦楽器の一種です。",
+      "actual": "弦楽器の一種です。",
+      "exact": true
+    },
+    {
+      "index": 62,
+      "topic": "克・亜樹",
+      "query": "好きな克・亜樹は？",
+      "chars": 6,
+      "expected": "日本の漫画家です。",
+      "actual": "日本の漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 63,
+      "topic": "さいとう・たかを",
+      "query": "好きなさいとう・たかをは？",
+      "chars": 6,
+      "expected": "日本の漫画家です。",
+      "actual": "日本の漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 64,
+      "topic": "野球盤",
+      "query": "好きな野球盤は？",
+      "chars": 14,
+      "expected": "野球を題材としたボードゲームです。",
+      "actual": "野球を題材としたボードゲームです。",
+      "exact": true
+    },
+    {
+      "index": 65,
+      "topic": "2月10日",
+      "query": "好きな2月10日は？",
+      "chars": 12,
+      "expected": "年末まであと324日あるです。",
+      "actual": "年末まであと324日あるです。",
+      "exact": true
+    },
+    {
+      "index": 66,
+      "topic": "9月11日",
+      "query": "好きな9月11日は？",
+      "chars": 12,
+      "expected": "年末まであと111日あるです。",
+      "actual": "年末まであと111日あるです。",
+      "exact": true
+    },
+    {
+      "index": 67,
+      "topic": "大阪近鉄バファローズ",
+      "query": "好きな大阪近鉄バファローズは？",
+      "chars": 17,
+      "expected": "からまで存在した日本のプロ野球球団です。",
+      "actual": "からまで存在した日本のプロ野球球団です。",
+      "exact": true
+    },
+    {
+      "index": 68,
+      "topic": "太陰暦",
+      "query": "好きな太陰暦は？",
+      "chars": 15,
+      "expected": "月の満ち欠けの周期を基にした暦です。",
+      "actual": "月の満ち欠けの周期を基にした暦です。",
+      "exact": true
+    },
+    {
+      "index": 69,
+      "topic": "ビビアン・スー",
+      "query": "好きなビビアン・スーは？",
+      "chars": 12,
+      "expected": "台湾出身のマルチタレントです。",
+      "actual": "台湾出身のマルチタレントです。",
+      "exact": true
+    },
+    {
+      "index": 70,
+      "topic": "兼六園",
+      "query": "好きな兼六園は？",
+      "chars": 15,
+      "expected": "石川県金沢市に存在する日本庭園です。",
+      "actual": "石川県金沢市に存在する日本庭園です。",
+      "exact": true
+    },
+    {
+      "index": 71,
+      "topic": "医療漫画",
+      "query": "好きな医療漫画は？",
+      "chars": 18,
+      "expected": "日本における漫画作品のジャンルの1つです。",
+      "actual": "日本における漫画作品のジャンルの1つです。",
+      "exact": true
+    },
+    {
+      "index": 72,
+      "topic": "劇画",
+      "query": "好きな劇画は？",
+      "chars": 22,
+      "expected": "漫画の表現技法ともしくは漫画のジャンルの一つです。",
+      "actual": "漫画の表現技法ともしくは漫画のジャンルの一つです。",
+      "exact": true
+    },
+    {
+      "index": 73,
+      "topic": "2月11日",
+      "query": "好きな2月11日は？",
+      "chars": 12,
+      "expected": "年末まであと323日あるです。",
+      "actual": "年末まであと323日あるです。",
+      "exact": true
+    },
+    {
+      "index": 74,
+      "topic": "旭川市",
+      "query": "好きな旭川市は？",
+      "chars": 23,
+      "expected": "北海道北中部に位置しと上川総合振興局に属する市です。",
+      "actual": "北海道北中部に位置しと上川総合振興局に属する市です。",
+      "exact": true
+    },
+    {
+      "index": 75,
+      "topic": "つの丸",
+      "query": "好きなつの丸は？",
+      "chars": 6,
+      "expected": "日本の漫画家です。",
+      "actual": "日本の漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 76,
+      "topic": "どおくまん",
+      "query": "好きなどおくまんは？",
+      "chars": 6,
+      "expected": "日本の漫画家です。",
+      "actual": "日本の漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 77,
+      "topic": "ともち",
+      "query": "好きなともちは？",
+      "chars": 8,
+      "expected": "日本の女性漫画家です。",
+      "actual": "日本の女性漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 78,
+      "topic": "認識論",
+      "query": "好きな認識論は？",
+      "chars": 6,
+      "expected": "哲学の一部門です。",
+      "actual": "哲学の一部門です。",
+      "exact": true
+    },
+    {
+      "index": 79,
+      "topic": "2月21日",
+      "query": "好きな2月21日は？",
+      "chars": 12,
+      "expected": "年末まであと313日あるです。",
+      "actual": "年末まであと313日あるです。",
+      "exact": true
+    },
+    {
+      "index": 80,
+      "topic": "ケン・イシイ",
+      "query": "好きなケン・イシイは？",
+      "chars": 13,
+      "expected": "日本のテクノミュージシャンです。",
+      "actual": "日本のテクノミュージシャンです。",
+      "exact": true
+    },
+    {
+      "index": 81,
+      "topic": "マービン・ミンスキー",
+      "query": "好きなマービン・ミンスキーは？",
+      "chars": 5,
+      "expected": "認知科学者です。",
+      "actual": "認知科学者です。",
+      "exact": true
+    },
+    {
+      "index": 82,
+      "topic": "『仮面ライダー龍騎』",
+      "query": "好きな『仮面ライダー龍騎』は？",
+      "chars": 15,
+      "expected": "東映制作の特撮テレビドラマ作品です。",
+      "actual": "東映制作の特撮テレビドラマ作品です。",
+      "exact": true
+    },
+    {
+      "index": 83,
+      "topic": "弘前市",
+      "query": "好きな弘前市は？",
+      "chars": 9,
+      "expected": "青森県西部にある市です。",
+      "actual": "青森県西部にある市です。",
+      "exact": true
+    },
+    {
+      "index": 84,
+      "topic": "チューバあるい",
+      "query": "好きなチューバあるいは？",
+      "chars": 9,
+      "expected": "大型の低音金管楽器です。",
+      "actual": "大型の低音金管楽器です。",
+      "exact": true
+    },
+    {
+      "index": 85,
+      "topic": "地震",
+      "query": "好きな地震は？",
+      "chars": 14,
+      "expected": "以下の2つの意味で用いられるです。",
+      "actual": "以下の2つの意味で用いられるです。",
+      "exact": true
+    },
+    {
+      "index": 86,
+      "topic": "東北地方",
+      "query": "好きな東北地方は？",
+      "chars": 21,
+      "expected": "日本の地域のひとつでありと本州東北部に位置です。",
+      "actual": "日本の地域のひとつでありと本州東北部に位置です。",
+      "exact": true
+    },
+    {
+      "index": 87,
+      "topic": "9月4日",
+      "query": "好きな9月4日は？",
+      "chars": 12,
+      "expected": "年末まであと118日あるです。",
+      "actual": "年末まであと118日あるです。",
+      "exact": true
+    },
+    {
+      "index": 88,
+      "topic": "京浜急行電鉄株式会社",
+      "query": "好きな京浜急行電鉄株式会社は？",
+      "chars": 17,
+      "expected": "神奈川県横浜市に本社を置く鉄道会社です。",
+      "actual": "神奈川県横浜市に本社を置く鉄道会社です。",
+      "exact": true
+    },
+    {
+      "index": 89,
+      "topic": "カート・ヴォネガット",
+      "query": "好きなカート・ヴォネガットは？",
+      "chars": 15,
+      "expected": "アメリカの小説家とエッセイストです。",
+      "actual": "アメリカの小説家とエッセイストです。",
+      "exact": true
+    },
+    {
+      "index": 90,
+      "topic": "FORTRAN",
+      "query": "好きなFORTRANは？",
+      "chars": 18,
+      "expected": "コンピュータ用で世界最初の高水準言語です。",
+      "actual": "コンピュータ用で世界最初の高水準言語です。",
+      "exact": true
+    },
+    {
+      "index": 91,
+      "topic": "SUEZEN",
+      "query": "好きなSUEZENは？",
+      "chars": 20,
+      "expected": "日本の漫画家とイラストレーターと美術講師です。",
+      "actual": "日本の漫画家とイラストレーターと美術講師です。",
+      "exact": true
+    },
+    {
+      "index": 92,
+      "topic": "記号学",
+      "query": "好きな記号学は？",
+      "chars": 5,
+      "expected": "記号の学問です。",
+      "actual": "記号の学問です。",
+      "exact": true
+    },
+    {
+      "index": 93,
+      "topic": "映画監督一覧",
+      "query": "好きな映画監督一覧は？",
+      "chars": 10,
+      "expected": "著名な映画監督の一覧です。",
+      "actual": "著名な映画監督の一覧です。",
+      "exact": true
+    },
+    {
+      "index": 94,
+      "topic": "建築学",
+      "query": "好きな建築学は？",
+      "chars": 12,
+      "expected": "建築について研究する学問です。",
+      "actual": "建築について研究する学問です。",
+      "exact": true
+    },
+    {
+      "index": 95,
+      "topic": "考古学",
+      "query": "好きな考古学は？",
+      "chars": 17,
+      "expected": "人類の活動とその変化を研究する学問です。",
+      "actual": "人類の活動とその変化を研究する学問です。",
+      "exact": true
+    },
+    {
+      "index": 96,
+      "topic": "熱力学",
+      "query": "好きな熱力学は？",
+      "chars": 13,
+      "expected": "系の巨視的性質から扱う学問です。",
+      "actual": "系の巨視的性質から扱う学問です。",
+      "exact": true
+    },
+    {
+      "index": 97,
+      "topic": "Scheme",
+      "query": "好きなSchemeは？",
+      "chars": 11,
+      "expected": "静的スコープなどが特徴です。",
+      "actual": "静的スコープなどが特徴です。",
+      "exact": true
+    },
+    {
+      "index": 98,
+      "topic": "エドガー・ダイクストラ",
+      "query": "好きなエドガー・ダイクストラは？",
+      "chars": 12,
+      "expected": "オランダ人の計算機科学者です。",
+      "actual": "オランダ人の計算機科学者です。",
+      "exact": true
+    },
+    {
+      "index": 99,
+      "topic": "地衣類",
+      "query": "好きな地衣類は？",
+      "chars": 5,
+      "expected": "菌類のうちです。",
+      "actual": "菌類のうちです。",
+      "exact": true
+    },
+    {
+      "index": 100,
+      "topic": "PostScript",
+      "query": "好きなPostScriptは？",
+      "chars": 28,
+      "expected": "アドビが開発していると1984年に発表したページ記述言語です。",
+      "actual": "アドビが開発していると1984年に発表したページ記述言語です。",
+      "exact": true
+    },
+    {
+      "index": 101,
+      "topic": "逆ポーランド記法",
+      "query": "好きな逆ポーランド記法は？",
+      "chars": 14,
+      "expected": "数式やプログラムの記法の一種です。",
+      "actual": "数式やプログラムの記法の一種です。",
+      "exact": true
+    },
+    {
+      "index": 102,
+      "topic": "Mind",
+      "query": "好きなMindは？",
+      "chars": 12,
+      "expected": "Forthの影響を受けたです。",
+      "actual": "Forthの影響を受けたです。",
+      "exact": true
+    },
+    {
+      "index": 103,
+      "topic": "プロセス間通信",
+      "query": "好きなプロセス間通信は？",
+      "chars": 13,
+      "expected": "コンピュータの動作においてです。",
+      "actual": "コンピュータの動作においてです。",
+      "exact": true
+    },
+    {
+      "index": 104,
+      "topic": "ナス",
+      "query": "好きなナスは？",
+      "chars": 9,
+      "expected": "ナス科ナス属の植物です。",
+      "actual": "ナス科ナス属の植物です。",
+      "exact": true
+    },
+    {
+      "index": 105,
+      "topic": "『めぞん一刻』",
+      "query": "好きな『めぞん一刻』は？",
+      "chars": 13,
+      "expected": "高橋留美子による日本の漫画です。",
+      "actual": "高橋留美子による日本の漫画です。",
+      "exact": true
+    },
+    {
+      "index": 106,
+      "topic": "Objective-C",
+      "query": "好きなObjective-Cは？",
+      "chars": 12,
+      "expected": "プログラミング言語の一種です。",
+      "actual": "プログラミング言語の一種です。",
+      "exact": true
+    },
+    {
+      "index": 107,
+      "topic": "OKAMA",
+      "query": "好きなOKAMAは？",
+      "chars": 15,
+      "expected": "日本の漫画家とイラストレーターです。",
+      "actual": "日本の漫画家とイラストレーターです。",
+      "exact": true
+    },
+    {
+      "index": 108,
+      "topic": "『フルーツバスケット』",
+      "query": "好きな『フルーツバスケット』は？",
+      "chars": 12,
+      "expected": "高屋奈月による日本の漫画です。",
+      "actual": "高屋奈月による日本の漫画です。",
+      "exact": true
+    },
+    {
+      "index": 109,
+      "topic": "2月14日",
+      "query": "好きな2月14日は？",
+      "chars": 12,
+      "expected": "年末まであと320日あるです。",
+      "actual": "年末まであと320日あるです。",
+      "exact": true
+    },
+    {
+      "index": 110,
+      "topic": "『バトルフィーバーJ』",
+      "query": "好きな『バトルフィーバーJ』は？",
+      "chars": 13,
+      "expected": "東映制作の特撮テレビドラマです。",
+      "actual": "東映制作の特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 111,
+      "topic": "『電子戦隊デンジマン』",
+      "query": "好きな『電子戦隊デンジマン』は？",
+      "chars": 13,
+      "expected": "東映制作の特撮テレビドラマです。",
+      "actual": "東映制作の特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 112,
+      "topic": "『仮面ライダークウガ』",
+      "query": "好きな『仮面ライダークウガ』は？",
+      "chars": 15,
+      "expected": "東映制作の特撮テレビドラマ作品です。",
+      "actual": "東映制作の特撮テレビドラマ作品です。",
+      "exact": true
+    },
+    {
+      "index": 113,
+      "topic": "2月1日",
+      "query": "好きな2月1日は？",
+      "chars": 12,
+      "expected": "年末まであと333日あるです。",
+      "actual": "年末まであと333日あるです。",
+      "exact": true
+    },
+    {
+      "index": 114,
+      "topic": "『H2』",
+      "query": "好きな『H2』は？",
+      "chars": 14,
+      "expected": "あだち充による日本の漫画作品です。",
+      "actual": "あだち充による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 115,
+      "topic": "『みゆき』",
+      "query": "好きな『みゆき』は？",
+      "chars": 14,
+      "expected": "あだち充による日本の漫画作品です。",
+      "actual": "あだち充による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 116,
+      "topic": "富士通株式会社",
+      "query": "好きな富士通株式会社は？",
+      "chars": 41,
+      "expected": "東京都港区東新橋に本社を置くと日本の総合エレクトロニクスメーカーと総合ITベンダーです。",
+      "actual": "東京都港区東新橋に本社を置くと日本の総合エレクトロニクスメーカーと総合ITベンダーです。",
+      "exact": true
+    },
+    {
+      "index": 117,
+      "topic": "株式会社エニックス",
+      "query": "好きな株式会社エニックスは？",
+      "chars": 17,
+      "expected": "かつて存在した日本のゲームメーカーです。",
+      "actual": "かつて存在した日本のゲームメーカーです。",
+      "exact": true
+    },
+    {
+      "index": 118,
+      "topic": "フォーミュラ1",
+      "query": "好きなフォーミュラ1は？",
+      "chars": 15,
+      "expected": "その世界選手権を指す場合もあるです。",
+      "actual": "その世界選手権を指す場合もあるです。",
+      "exact": true
+    },
+    {
+      "index": 119,
+      "topic": "カー・パリネロ法",
+      "query": "好きなカー・パリネロ法は？",
+      "chars": 5,
+      "expected": "1985年です。",
+      "actual": "1985年です。",
+      "exact": true
+    },
+    {
+      "index": 120,
+      "topic": "横須賀市",
+      "query": "好きな横須賀市は？",
+      "chars": 18,
+      "expected": "神奈川県南東部の三浦半島に位置する市です。",
+      "actual": "神奈川県南東部の三浦半島に位置する市です。",
+      "exact": true
+    },
+    {
+      "index": 121,
+      "topic": "コンパイラ",
+      "query": "好きなコンパイラは？",
+      "chars": 14,
+      "expected": "一括して変換するソフトウェアです。",
+      "actual": "一括して変換するソフトウェアです。",
+      "exact": true
+    },
+    {
+      "index": 122,
+      "topic": "ウサギ",
+      "query": "好きなウサギは？",
+      "chars": 18,
+      "expected": "最も広義には兎形目と狭義にはウサギ科です。",
+      "actual": "最も広義には兎形目と狭義にはウサギ科です。",
+      "exact": true
+    },
+    {
+      "index": 123,
+      "topic": "彗星",
+      "query": "好きな彗星は？",
+      "chars": 24,
+      "expected": "太陽系小天体のうちとおもに氷や塵などでできておりです。",
+      "actual": "太陽系小天体のうちとおもに氷や塵などでできておりです。",
+      "exact": true
+    },
+    {
+      "index": 124,
+      "topic": "『ピンポン』",
+      "query": "好きな『ピンポン』は？",
+      "chars": 13,
+      "expected": "松本大洋によるスポーツ漫画です。",
+      "actual": "松本大洋によるスポーツ漫画です。",
+      "exact": true
+    },
+    {
+      "index": 125,
+      "topic": "『バオー来訪者』",
+      "query": "好きな『バオー来訪者』は？",
+      "chars": 15,
+      "expected": "荒木飛呂彦による日本の漫画作品です。",
+      "actual": "荒木飛呂彦による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 126,
+      "topic": "2月3日",
+      "query": "好きな2月3日は？",
+      "chars": 12,
+      "expected": "年末まであと331日あるです。",
+      "actual": "年末まであと331日あるです。",
+      "exact": true
+    },
+    {
+      "index": 127,
+      "topic": "老子",
+      "query": "好きな老子は？",
+      "chars": 13,
+      "expected": "中国春秋時代における哲学者です。",
+      "actual": "中国春秋時代における哲学者です。",
+      "exact": true
+    },
+    {
+      "index": 128,
+      "topic": "OSI参照モデル",
+      "query": "好きなOSI参照モデルは？",
+      "chars": 23,
+      "expected": "それぞれの役割を分類しと明確化するためのモデルです。",
+      "actual": "それぞれの役割を分類しと明確化するためのモデルです。",
+      "exact": true
+    },
+    {
+      "index": 129,
+      "topic": "ダイヤモンド",
+      "query": "好きなダイヤモンドは？",
+      "chars": 10,
+      "expected": "炭素のみからなる鉱物です。",
+      "actual": "炭素のみからなる鉱物です。",
+      "exact": true
+    },
+    {
+      "index": 130,
+      "topic": "アントシアニン",
+      "query": "好きなアントシアニンは？",
+      "chars": 15,
+      "expected": "植物界において広く存在する色素です。",
+      "actual": "植物界において広く存在する色素です。",
+      "exact": true
+    },
+    {
+      "index": 131,
+      "topic": "12月6日",
+      "query": "好きな12月6日は？",
+      "chars": 11,
+      "expected": "年末まであと25日あるです。",
+      "actual": "年末まであと25日あるです。",
+      "exact": true
+    },
+    {
+      "index": 132,
+      "topic": "BASIC",
+      "query": "好きなBASICは？",
+      "chars": 17,
+      "expected": "手続き型プログラミング言語のひとつです。",
+      "actual": "手続き型プログラミング言語のひとつです。",
+      "exact": true
+    },
+    {
+      "index": 133,
+      "topic": "ソースコード",
+      "query": "好きなソースコードは？",
+      "chars": 12,
+      "expected": "プログラミング言語で書かです。",
+      "actual": "プログラミング言語で書かです。",
+      "exact": true
+    },
+    {
+      "index": 134,
+      "topic": "10月1日",
+      "query": "好きな10月1日は？",
+      "chars": 11,
+      "expected": "年末まであと91日あるです。",
+      "actual": "年末まであと91日あるです。",
+      "exact": true
+    },
+    {
+      "index": 135,
+      "topic": "コピーレフト",
+      "query": "好きなコピーレフトは？",
+      "chars": 21,
+      "expected": "著作権を保持したままと二次的著作物も含めてです。",
+      "actual": "著作権を保持したままと二次的著作物も含めてです。",
+      "exact": true
+    },
+    {
+      "index": 136,
+      "topic": "C#",
+      "query": "好きなC#は？",
+      "chars": 13,
+      "expected": "Microsoft社が開発です。",
+      "actual": "Microsoft社が開発です。",
+      "exact": true
+    },
+    {
+      "index": 137,
+      "topic": "2月15日",
+      "query": "好きな2月15日は？",
+      "chars": 12,
+      "expected": "年末まであと319日あるです。",
+      "actual": "年末まであと319日あるです。",
+      "exact": true
+    },
+    {
+      "index": 138,
+      "topic": "C++",
+      "query": "好きなC++は？",
+      "chars": 15,
+      "expected": "汎用プログラミング言語のひとつです。",
+      "actual": "汎用プログラミング言語のひとつです。",
+      "exact": true
+    },
+    {
+      "index": 139,
+      "topic": "OASYS",
+      "query": "好きなOASYSは？",
+      "chars": 16,
+      "expected": "富士通の神田泰典らによって開発さです。",
+      "actual": "富士通の神田泰典らによって開発さです。",
+      "exact": true
+    },
+    {
+      "index": 140,
+      "topic": "自転車",
+      "query": "好きな自転車は？",
+      "chars": 12,
+      "expected": "乗り手の力によって駆動しです。",
+      "actual": "乗り手の力によって駆動しです。",
+      "exact": true
+    },
+    {
+      "index": 141,
+      "topic": "8月15日",
+      "query": "好きな8月15日は？",
+      "chars": 12,
+      "expected": "年末まであと138日あるです。",
+      "actual": "年末まであと138日あるです。",
+      "exact": true
+    },
+    {
+      "index": 142,
+      "topic": "2月16日",
+      "query": "好きな2月16日は？",
+      "chars": 12,
+      "expected": "年末まであと318日あるです。",
+      "actual": "年末まであと318日あるです。",
+      "exact": true
+    },
+    {
+      "index": 143,
+      "topic": "PowerPC",
+      "query": "好きなPowerPCは？",
+      "chars": 33,
+      "expected": "モトローラの提携によって開発さとRISCタイプのマイクロプロセッサです。",
+      "actual": "モトローラの提携によって開発さとRISCタイプのマイクロプロセッサです。",
+      "exact": true
+    },
+    {
+      "index": 144,
+      "topic": "2月17日",
+      "query": "好きな2月17日は？",
+      "chars": 12,
+      "expected": "年末まであと317日あるです。",
+      "actual": "年末まであと317日あるです。",
+      "exact": true
+    },
+    {
+      "index": 145,
+      "topic": "ダリオ・アルジェント",
+      "query": "好きなダリオ・アルジェントは？",
+      "chars": 19,
+      "expected": "イタリアの映画監督と映画プロデューサーです。",
+      "actual": "イタリアの映画監督と映画プロデューサーです。",
+      "exact": true
+    },
+    {
+      "index": 146,
+      "topic": "バーチャルボーイ",
+      "query": "好きなバーチャルボーイは？",
+      "chars": 14,
+      "expected": "任天堂が発売した3Dゲーム機です。",
+      "actual": "任天堂が発売した3Dゲーム機です。",
+      "exact": true
+    },
+    {
+      "index": 147,
+      "topic": "ノートパソコン",
+      "query": "好きなノートパソコンは？",
+      "chars": 10,
+      "expected": "モニタなどの表示画面です。",
+      "actual": "モニタなどの表示画面です。",
+      "exact": true
+    },
+    {
+      "index": 148,
+      "topic": "8月29日",
+      "query": "好きな8月29日は？",
+      "chars": 12,
+      "expected": "年末まであと124日あるです。",
+      "actual": "年末まであと124日あるです。",
+      "exact": true
+    },
+    {
+      "index": 149,
+      "topic": "3月17日",
+      "query": "好きな3月17日は？",
+      "chars": 12,
+      "expected": "年末まであと289日あるです。",
+      "actual": "年末まであと289日あるです。",
+      "exact": true
+    },
+    {
+      "index": 150,
+      "topic": "2月12日",
+      "query": "好きな2月12日は？",
+      "chars": 12,
+      "expected": "年末まであと322日あるです。",
+      "actual": "年末まであと322日あるです。",
+      "exact": true
+    },
+    {
+      "index": 151,
+      "topic": "12月8日",
+      "query": "好きな12月8日は？",
+      "chars": 11,
+      "expected": "年末まであと23日あるです。",
+      "actual": "年末まであと23日あるです。",
+      "exact": true
+    },
+    {
+      "index": 152,
+      "topic": "ポツダム宣言",
+      "query": "好きなポツダム宣言は？",
+      "chars": 23,
+      "expected": "1945年7月26日にイギリスとアメリカ合衆国です。",
+      "actual": "1945年7月26日にイギリスとアメリカ合衆国です。",
+      "exact": true
+    },
+    {
+      "index": 153,
+      "topic": "本の雑誌社",
+      "query": "好きな本の雑誌社は？",
+      "chars": 27,
+      "expected": "目黒考二と沢野ひとしと木村晋介によって設立された出版社です。",
+      "actual": "目黒考二と沢野ひとしと木村晋介によって設立された出版社です。",
+      "exact": true
+    },
+    {
+      "index": 154,
+      "topic": "パブロ・ルイス・ピカソ",
+      "query": "好きなパブロ・ルイス・ピカソは？",
+      "chars": 17,
+      "expected": "フランスで制作活動をおこなった画家です。",
+      "actual": "フランスで制作活動をおこなった画家です。",
+      "exact": true
+    },
+    {
+      "index": 155,
+      "topic": "『岳物語』",
+      "query": "好きな『岳物語』は？",
+      "chars": 12,
+      "expected": "椎名誠による日本の私小説です。",
+      "actual": "椎名誠による日本の私小説です。",
+      "exact": true
+    },
+    {
+      "index": 156,
+      "topic": "将棋",
+      "query": "好きな将棋は？",
+      "chars": 14,
+      "expected": "二人で行うボードゲームの一種です。",
+      "actual": "二人で行うボードゲームの一種です。",
+      "exact": true
+    },
+    {
+      "index": 157,
+      "topic": "ラーメンズ",
+      "query": "好きなラーメンズは？",
+      "chars": 13,
+      "expected": "日本のお笑いコントユニットです。",
+      "actual": "日本のお笑いコントユニットです。",
+      "exact": true
+    },
+    {
+      "index": 158,
+      "topic": "イッセー尾形",
+      "query": "好きなイッセー尾形は？",
+      "chars": 12,
+      "expected": "日本の俳優とコメディアンです。",
+      "actual": "日本の俳優とコメディアンです。",
+      "exact": true
+    },
+    {
+      "index": 159,
+      "topic": "チェス",
+      "query": "好きなチェスは？",
+      "chars": 23,
+      "expected": "二人で行うボードゲームとマインドスポーツの一種です。",
+      "actual": "二人で行うボードゲームとマインドスポーツの一種です。",
+      "exact": true
+    },
+    {
+      "index": 160,
+      "topic": "『坊つちやん』",
+      "query": "好きな『坊つちやん』は？",
+      "chars": 14,
+      "expected": "夏目漱石による日本の中編小説です。",
+      "actual": "夏目漱石による日本の中編小説です。",
+      "exact": true
+    },
+    {
+      "index": 161,
+      "topic": "関係データベース",
+      "query": "好きな関係データベースは？",
+      "chars": 25,
+      "expected": "関係モデルにもとづいて設計と開発されるデータベースです。",
+      "actual": "関係モデルにもとづいて設計と開発されるデータベースです。",
+      "exact": true
+    },
+    {
+      "index": 162,
+      "topic": "民俗学",
+      "query": "好きな民俗学は？",
+      "chars": 8,
+      "expected": "学問領域のひとつです。",
+      "actual": "学問領域のひとつです。",
+      "exact": true
+    },
+    {
+      "index": 163,
+      "topic": "MS-DOS",
+      "query": "好きなMS-DOSは？",
+      "chars": 17,
+      "expected": "マイクロソフトが開発・販売していたです。",
+      "actual": "マイクロソフトが開発・販売していたです。",
+      "exact": true
+    },
+    {
+      "index": 164,
+      "topic": "6月",
+      "query": "好きな6月は？",
+      "chars": 24,
+      "expected": "グレゴリオ暦で年の第6の月に当たりと30日間あるです。",
+      "actual": "グレゴリオ暦で年の第6の月に当たりと30日間あるです。",
+      "exact": true
+    },
+    {
+      "index": 165,
+      "topic": "8月",
+      "query": "好きな8月は？",
+      "chars": 24,
+      "expected": "グレゴリオ暦で年の第8の月に当たりと31日間あるです。",
+      "actual": "グレゴリオ暦で年の第8の月に当たりと31日間あるです。",
+      "exact": true
+    },
+    {
+      "index": 166,
+      "topic": "12月",
+      "query": "好きな12月は？",
+      "chars": 25,
+      "expected": "グレゴリオ暦で年の第12の月に当たりと31日間あるです。",
+      "actual": "グレゴリオ暦で年の第12の月に当たりと31日間あるです。",
+      "exact": true
+    },
+    {
+      "index": 167,
+      "topic": "スラッシュドット",
+      "query": "好きなスラッシュドットは？",
+      "chars": 8,
+      "expected": "特に米国で有名なです。",
+      "actual": "特に米国で有名なです。",
+      "exact": true
+    },
+    {
+      "index": 168,
+      "topic": "教育学",
+      "query": "好きな教育学は？",
+      "chars": 8,
+      "expected": "教育に関する研究です。",
+      "actual": "教育に関する研究です。",
+      "exact": true
+    },
+    {
+      "index": 169,
+      "topic": "美学",
+      "query": "好きな美学は？",
+      "chars": 15,
+      "expected": "18世紀に成立した哲学の一領域です。",
+      "actual": "18世紀に成立した哲学の一領域です。",
+      "exact": true
+    },
+    {
+      "index": 170,
+      "topic": "ラショウ",
+      "query": "好きなラショウは？",
+      "chars": 22,
+      "expected": "現代美術家とゲームクリエーターと仮面ダンサーです。",
+      "actual": "現代美術家とゲームクリエーターと仮面ダンサーです。",
+      "exact": true
+    },
+    {
+      "index": 171,
+      "topic": "『仮面ライダーアギト』",
+      "query": "好きな『仮面ライダーアギト』は？",
+      "chars": 15,
+      "expected": "東映制作の特撮テレビドラマ作品です。",
+      "actual": "東映制作の特撮テレビドラマ作品です。",
+      "exact": true
+    },
+    {
+      "index": 172,
+      "topic": "農学",
+      "query": "好きな農学は？",
+      "chars": 6,
+      "expected": "応用的な学問です。",
+      "actual": "応用的な学問です。",
+      "exact": true
+    },
+    {
+      "index": 173,
+      "topic": "イタチョコシステム",
+      "query": "好きなイタチョコシステムは？",
+      "chars": 13,
+      "expected": "ラショウの営むソフトハウスです。",
+      "actual": "ラショウの営むソフトハウスです。",
+      "exact": true
+    },
+    {
+      "index": 174,
+      "topic": "『鳥人戦隊ジェットマン』",
+      "query": "好きな『鳥人戦隊ジェットマン』は？",
+      "chars": 13,
+      "expected": "東映制作の特撮テレビドラマです。",
+      "actual": "東映制作の特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 175,
+      "topic": "2月2日",
+      "query": "好きな2月2日は？",
+      "chars": 12,
+      "expected": "年末まであと332日あるです。",
+      "actual": "年末まであと332日あるです。",
+      "exact": true
+    },
+    {
+      "index": 176,
+      "topic": "2月4日",
+      "query": "好きな2月4日は？",
+      "chars": 12,
+      "expected": "年末まであと330日あるです。",
+      "actual": "年末まであと330日あるです。",
+      "exact": true
+    },
+    {
+      "index": 177,
+      "topic": "2月5日",
+      "query": "好きな2月5日は？",
+      "chars": 12,
+      "expected": "年末まであと329日あるです。",
+      "actual": "年末まであと329日あるです。",
+      "exact": true
+    },
+    {
+      "index": 178,
+      "topic": "2月7日",
+      "query": "好きな2月7日は？",
+      "chars": 12,
+      "expected": "年末まであと327日あるです。",
+      "actual": "年末まであと327日あるです。",
+      "exact": true
+    },
+    {
+      "index": 179,
+      "topic": "2月9日",
+      "query": "好きな2月9日は？",
+      "chars": 12,
+      "expected": "年末まであと325日あるです。",
+      "actual": "年末まであと325日あるです。",
+      "exact": true
+    },
+    {
+      "index": 180,
+      "topic": "2月13日",
+      "query": "好きな2月13日は？",
+      "chars": 12,
+      "expected": "年末まであと321日あるです。",
+      "actual": "年末まであと321日あるです。",
+      "exact": true
+    },
+    {
+      "index": 181,
+      "topic": "2月18日",
+      "query": "好きな2月18日は？",
+      "chars": 12,
+      "expected": "年末まであと316日あるです。",
+      "actual": "年末まであと316日あるです。",
+      "exact": true
+    },
+    {
+      "index": 182,
+      "topic": "2月19日",
+      "query": "好きな2月19日は？",
+      "chars": 12,
+      "expected": "年末まであと315日あるです。",
+      "actual": "年末まであと315日あるです。",
+      "exact": true
+    },
+    {
+      "index": 183,
+      "topic": "2月20日",
+      "query": "好きな2月20日は？",
+      "chars": 12,
+      "expected": "年末まであと314日あるです。",
+      "actual": "年末まであと314日あるです。",
+      "exact": true
+    },
+    {
+      "index": 184,
+      "topic": "2月22日",
+      "query": "好きな2月22日は？",
+      "chars": 12,
+      "expected": "年末まであと312日あるです。",
+      "actual": "年末まであと312日あるです。",
+      "exact": true
+    },
+    {
+      "index": 185,
+      "topic": "2月23日",
+      "query": "好きな2月23日は？",
+      "chars": 12,
+      "expected": "年末まであと311日あるです。",
+      "actual": "年末まであと311日あるです。",
+      "exact": true
+    },
+    {
+      "index": 186,
+      "topic": "2月25日",
+      "query": "好きな2月25日は？",
+      "chars": 12,
+      "expected": "年末まであと309日あるです。",
+      "actual": "年末まであと309日あるです。",
+      "exact": true
+    },
+    {
+      "index": 187,
+      "topic": "2月27日",
+      "query": "好きな2月27日は？",
+      "chars": 12,
+      "expected": "年末まであと307日あるです。",
+      "actual": "年末まであと307日あるです。",
+      "exact": true
+    },
+    {
+      "index": 188,
+      "topic": "2月29日",
+      "query": "好きな2月29日は？",
+      "chars": 15,
+      "expected": "太陽暦であるグレゴリオ暦の閏日です。",
+      "actual": "太陽暦であるグレゴリオ暦の閏日です。",
+      "exact": true
+    },
+    {
+      "index": 189,
+      "topic": "園芸学",
+      "query": "好きな園芸学は？",
+      "chars": 7,
+      "expected": "自然現象の理解です。",
+      "actual": "自然現象の理解です。",
+      "exact": true
+    },
+    {
+      "index": 190,
+      "topic": "『易経』",
+      "query": "好きな『易経』は？",
+      "chars": 7,
+      "expected": "古代中国の書物です。",
+      "actual": "古代中国の書物です。",
+      "exact": true
+    },
+    {
+      "index": 191,
+      "topic": "『論語』",
+      "query": "好きな『論語』は？",
+      "chars": 15,
+      "expected": "孔子の死後に弟子が記録した書物です。",
+      "actual": "孔子の死後に弟子が記録した書物です。",
+      "exact": true
+    },
+    {
+      "index": 192,
+      "topic": "孟子",
+      "query": "好きな孟子は？",
+      "chars": 12,
+      "expected": "中国戦国時代の儒学思想家です。",
+      "actual": "中国戦国時代の儒学思想家です。",
+      "exact": true
+    },
+    {
+      "index": 193,
+      "topic": "株式会社バンダイ",
+      "query": "好きな株式会社バンダイは？",
+      "chars": 29,
+      "expected": "バンダイナムコグループの玩具と生活用品等を手がけるメーカーです。",
+      "actual": "バンダイナムコグループの玩具と生活用品等を手がけるメーカーです。",
+      "exact": true
+    },
+    {
+      "index": 194,
+      "topic": "ダウト",
+      "query": "好きなダウトは？",
+      "chars": 16,
+      "expected": "複数人で遊ぶトランプゲームの一つです。",
+      "actual": "複数人で遊ぶトランプゲームの一つです。",
+      "exact": true
+    },
+    {
+      "index": 195,
+      "topic": "1月19日",
+      "query": "好きな1月19日は？",
+      "chars": 12,
+      "expected": "年末まであと346日あるです。",
+      "actual": "年末まであと346日あるです。",
+      "exact": true
+    },
+    {
+      "index": 196,
+      "topic": "7並べ",
+      "query": "好きな7並べは？",
+      "chars": 10,
+      "expected": "トランプゲームの一つです。",
+      "actual": "トランプゲームの一つです。",
+      "exact": true
+    },
+    {
+      "index": 197,
+      "topic": "9月23日",
+      "query": "好きな9月23日は？",
+      "chars": 11,
+      "expected": "年末まであと99日あるです。",
+      "actual": "年末まであと99日あるです。",
+      "exact": true
+    },
+    {
+      "index": 198,
+      "topic": "気象予報士",
+      "query": "好きな気象予報士は？",
+      "chars": 33,
+      "expected": "気象業務法第3章の2に基づきと気象庁長官による登録を受けた者をいうです。",
+      "actual": "気象業務法第3章の2に基づきと気象庁長官による登録を受けた者をいうです。",
+      "exact": true
+    },
+    {
+      "index": 199,
+      "topic": "VHS",
+      "query": "好きなVHSは？",
+      "chars": 7,
+      "expected": "同社の登録商標です。",
+      "actual": "同社の登録商標です。",
+      "exact": true
+    },
+    {
+      "index": 200,
+      "topic": "みつ",
+      "query": "好きなみつは？",
+      "chars": 6,
+      "expected": "日本の漫画家です。",
+      "actual": "日本の漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 201,
+      "topic": "めるへんめーかー",
+      "query": "好きなめるへんめーかーは？",
+      "chars": 8,
+      "expected": "イラストレーターです。",
+      "actual": "イラストレーターです。",
+      "exact": true
+    },
+    {
+      "index": 202,
+      "topic": "この項目で",
+      "query": "好きなこの項目では？",
+      "chars": 18,
+      "expected": "世界の1974年の出来事について記載です。",
+      "actual": "世界の1974年の出来事について記載です。",
+      "exact": true
+    },
+    {
+      "index": 203,
+      "topic": "ソニー株式会社",
+      "query": "好きなソニー株式会社は？",
+      "chars": 41,
+      "expected": "日本の総合電機メーカーでありとネットワークサービス事業と映像制作ソリューション事業です。",
+      "actual": "日本の総合電機メーカーでありとネットワークサービス事業と映像制作ソリューション事業です。",
+      "exact": true
+    },
+    {
+      "index": 204,
+      "topic": "場の量子論",
+      "query": "好きな場の量子論は？",
+      "chars": 15,
+      "expected": "量子化された場の性質を扱う理論です。",
+      "actual": "量子化された場の性質を扱う理論です。",
+      "exact": true
+    },
+    {
+      "index": 205,
+      "topic": "9月22日",
+      "query": "好きな9月22日は？",
+      "chars": 12,
+      "expected": "年末まであと100日あるです。",
+      "actual": "年末まであと100日あるです。",
+      "exact": true
+    },
+    {
+      "index": 206,
+      "topic": "並列化",
+      "query": "好きな並列化は？",
+      "chars": 10,
+      "expected": "コンピュータにおいてです。",
+      "actual": "コンピュータにおいてです。",
+      "exact": true
+    },
+    {
+      "index": 207,
+      "topic": "リズム・アンド・ブルース",
+      "query": "好きなリズム・アンド・ブルースは？",
+      "chars": 13,
+      "expected": "ポピュラー・音楽のジャンルです。",
+      "actual": "ポピュラー・音楽のジャンルです。",
+      "exact": true
+    },
+    {
+      "index": 208,
+      "topic": "Unicode",
+      "query": "好きなUnicodeは？",
+      "chars": 12,
+      "expected": "文字コードの業界標準規格です。",
+      "actual": "文字コードの業界標準規格です。",
+      "exact": true
+    },
+    {
+      "index": 209,
+      "topic": "シンガーソングライター",
+      "query": "好きなシンガーソングライターは？",
+      "chars": 11,
+      "expected": "ポピュラー音楽においてです。",
+      "actual": "ポピュラー音楽においてです。",
+      "exact": true
+    },
+    {
+      "index": 210,
+      "topic": "4月1日",
+      "query": "好きな4月1日は？",
+      "chars": 12,
+      "expected": "年末まであと274日あるです。",
+      "actual": "年末まであと274日あるです。",
+      "exact": true
+    },
+    {
+      "index": 211,
+      "topic": "俳優",
+      "query": "好きな俳優は？",
+      "chars": 10,
+      "expected": "演劇・映画等においてです。",
+      "actual": "演劇・映画等においてです。",
+      "exact": true
+    },
+    {
+      "index": 212,
+      "topic": "ムーンライダーズ",
+      "query": "好きなムーンライダーズは？",
+      "chars": 9,
+      "expected": "日本のロックバンドです。",
+      "actual": "日本のロックバンドです。",
+      "exact": true
+    },
+    {
+      "index": 213,
+      "topic": "キリスト教",
+      "query": "好きなキリスト教は？",
+      "chars": 16,
+      "expected": "イエスを救い主として信仰する宗教です。",
+      "actual": "イエスを救い主として信仰する宗教です。",
+      "exact": true
+    },
+    {
+      "index": 214,
+      "topic": "儒教",
+      "query": "好きな儒教は？",
+      "chars": 16,
+      "expected": "孔子を始祖とする思考・信仰の体系です。",
+      "actual": "孔子を始祖とする思考・信仰の体系です。",
+      "exact": true
+    },
+    {
+      "index": 215,
+      "topic": "JavaScript",
+      "query": "好きなJavaScriptは？",
+      "chars": 12,
+      "expected": "プログラミング言語でありです。",
+      "actual": "プログラミング言語でありです。",
+      "exact": true
+    },
+    {
+      "index": 216,
+      "topic": "詩人一覧",
+      "query": "好きな詩人一覧は？",
+      "chars": 7,
+      "expected": "主な詩人の一覧です。",
+      "actual": "主な詩人の一覧です。",
+      "exact": true
+    },
+    {
+      "index": 217,
+      "topic": "ゆでたまご",
+      "query": "好きなゆでたまごは？",
+      "chars": 10,
+      "expected": "日本の漫画家ユニットです。",
+      "actual": "日本の漫画家ユニットです。",
+      "exact": true
+    },
+    {
+      "index": 218,
+      "topic": "プロジェクト",
+      "query": "好きなプロジェクトは？",
+      "chars": 6,
+      "expected": "坂村健によるです。",
+      "actual": "坂村健によるです。",
+      "exact": true
+    },
+    {
+      "index": 219,
+      "topic": "人名一覧",
+      "query": "好きな人名一覧は？",
+      "chars": 9,
+      "expected": "実在する人物の一覧です。",
+      "actual": "実在する人物の一覧です。",
+      "exact": true
+    },
+    {
+      "index": 220,
+      "topic": "狩野派",
+      "query": "好きな狩野派は？",
+      "chars": 46,
+      "expected": "日本絵画史上最大の画派でありと約400年にわたって活動しと常に画壇の中心にあった専門画家集団です。",
+      "actual": "日本絵画史上最大の画派でありと約400年にわたって活動しと常に画壇の中心にあった専門画家集団です。",
+      "exact": true
+    },
+    {
+      "index": 221,
+      "topic": "ビー玉",
+      "query": "好きなビー玉は？",
+      "chars": 5,
+      "expected": "玩具の一種です。",
+      "actual": "玩具の一種です。",
+      "exact": true
+    },
+    {
+      "index": 222,
+      "topic": "『鉄腕アトム』",
+      "query": "好きな『鉄腕アトム』は？",
+      "chars": 11,
+      "expected": "特撮テレビ番組の作品名です。",
+      "actual": "特撮テレビ番組の作品名です。",
+      "exact": true
+    },
+    {
+      "index": 223,
+      "topic": "4月7日",
+      "query": "好きな4月7日は？",
+      "chars": 13,
+      "expected": "年末まではあと268日あるです。",
+      "actual": "年末まではあと268日あるです。",
+      "exact": true
+    },
+    {
+      "index": 224,
+      "topic": "ゲーム&ウオッチ",
+      "query": "好きなゲーム&ウオッチは？",
+      "chars": 15,
+      "expected": "任天堂発売の携帯型液晶ゲーム機です。",
+      "actual": "任天堂発売の携帯型液晶ゲーム機です。",
+      "exact": true
+    },
+    {
+      "index": 225,
+      "topic": "『1ポンドの福音』",
+      "query": "好きな『1ポンドの福音』は？",
+      "chars": 15,
+      "expected": "高橋留美子による日本の漫画作品です。",
+      "actual": "高橋留美子による日本の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 226,
+      "topic": "ロードレース世界選手権",
+      "query": "好きなロードレース世界選手権は？",
+      "chars": 16,
+      "expected": "オートバイによるモータースポーツです。",
+      "actual": "オートバイによるモータースポーツです。",
+      "exact": true
+    },
+    {
+      "index": 227,
+      "topic": "12月9日",
+      "query": "好きな12月9日は？",
+      "chars": 11,
+      "expected": "年末まであと22日あるです。",
+      "actual": "年末まであと22日あるです。",
+      "exact": true
+    },
+    {
+      "index": 228,
+      "topic": "モトローラ",
+      "query": "好きなモトローラは？",
+      "chars": 17,
+      "expected": "かつて存在したアメリカ合衆国の企業です。",
+      "actual": "かつて存在したアメリカ合衆国の企業です。",
+      "exact": true
+    },
+    {
+      "index": 229,
+      "topic": "MC6809",
+      "query": "好きなMC6809は？",
+      "chars": 29,
+      "expected": "モトローラが1979年に発売と8ビットのマイクロプロセッサです。",
+      "actual": "モトローラが1979年に発売と8ビットのマイクロプロセッサです。",
+      "exact": true
+    },
+    {
+      "index": 230,
+      "topic": "8ミリビデオ",
+      "query": "好きな8ミリビデオは？",
+      "chars": 9,
+      "expected": "家庭用ビデオの規格です。",
+      "actual": "家庭用ビデオの規格です。",
+      "exact": true
+    },
+    {
+      "index": 231,
+      "topic": "ミニディスク",
+      "query": "好きなミニディスクは？",
+      "chars": 18,
+      "expected": "ソニーが1991年に発表しとその媒体です。",
+      "actual": "ソニーが1991年に発表しとその媒体です。",
+      "exact": true
+    },
+    {
+      "index": 232,
+      "topic": "上座部仏教",
+      "query": "好きな上座部仏教は？",
+      "chars": 12,
+      "expected": "現存する最古の仏教の宗派です。",
+      "actual": "現存する最古の仏教の宗派です。",
+      "exact": true
+    },
+    {
+      "index": 233,
+      "topic": "バックギャモン",
+      "query": "好きなバックギャモンは？",
+      "chars": 18,
+      "expected": "基本的に2人で遊ぶボードゲームの一種です。",
+      "actual": "基本的に2人で遊ぶボードゲームの一種です。",
+      "exact": true
+    },
+    {
+      "index": 234,
+      "topic": "8月28日",
+      "query": "好きな8月28日は？",
+      "chars": 12,
+      "expected": "年末まであと125日あるです。",
+      "actual": "年末まであと125日あるです。",
+      "exact": true
+    },
+    {
+      "index": 235,
+      "topic": "8月16日",
+      "query": "好きな8月16日は？",
+      "chars": 12,
+      "expected": "年末まであと137日あるです。",
+      "actual": "年末まであと137日あるです。",
+      "exact": true
+    },
+    {
+      "index": 236,
+      "topic": "京王電鉄株式会社",
+      "query": "好きな京王電鉄株式会社は？",
+      "chars": 12,
+      "expected": "東京都多摩市に本社を置くです。",
+      "actual": "東京都多摩市に本社を置くです。",
+      "exact": true
+    },
+    {
+      "index": 237,
+      "topic": "構文解析",
+      "query": "好きな構文解析は？",
+      "chars": 8,
+      "expected": "ある言語においてです。",
+      "actual": "ある言語においてです。",
+      "exact": true
+    },
+    {
+      "index": 238,
+      "topic": "おー",
+      "query": "好きなおーは？",
+      "chars": 9,
+      "expected": "日本の4コマ漫画家です。",
+      "actual": "日本の4コマ漫画家です。",
+      "exact": true
+    },
+    {
+      "index": 239,
+      "topic": "Alto",
+      "query": "好きなAltoは？",
+      "chars": 18,
+      "expected": "後にデスクトップ・メタファーを使用しです。",
+      "actual": "後にデスクトップ・メタファーを使用しです。",
+      "exact": true
+    },
+    {
+      "index": 240,
+      "topic": "エレクトリック・ギター",
+      "query": "好きなエレクトリック・ギターは？",
+      "chars": 10,
+      "expected": "ピックアップを内蔵しです。",
+      "actual": "ピックアップを内蔵しです。",
+      "exact": true
+    },
+    {
+      "index": 241,
+      "topic": "デオキシリボ核酸",
+      "query": "好きなデオキシリボ核酸は？",
+      "chars": 7,
+      "expected": "二重らせん構造です。",
+      "actual": "二重らせん構造です。",
+      "exact": true
+    },
+    {
+      "index": 242,
+      "topic": "マイク・タイソン",
+      "query": "好きなマイク・タイソンは？",
+      "chars": 15,
+      "expected": "アメリカ合衆国の元プロボクサーです。",
+      "actual": "アメリカ合衆国の元プロボクサーです。",
+      "exact": true
+    },
+    {
+      "index": 243,
+      "topic": "『2001年宇宙の旅』",
+      "query": "好きな『2001年宇宙の旅』は？",
+      "chars": 14,
+      "expected": "1968年の叙事詩的SF映画です。",
+      "actual": "1968年の叙事詩的SF映画です。",
+      "exact": true
+    },
+    {
+      "index": 244,
+      "topic": "サリン",
+      "query": "好きなサリンは？",
+      "chars": 15,
+      "expected": "有機リン化合物で神経ガスの一種です。",
+      "actual": "有機リン化合物で神経ガスの一種です。",
+      "exact": true
+    },
+    {
+      "index": 245,
+      "topic": "ヨハネス・フェルメール",
+      "query": "好きなヨハネス・フェルメールは？",
+      "chars": 15,
+      "expected": "バロック期を代表する画家の1人です。",
+      "actual": "バロック期を代表する画家の1人です。",
+      "exact": true
+    },
+    {
+      "index": 246,
+      "topic": "日本プロサッカーリーグ",
+      "query": "好きな日本プロサッカーリーグは？",
+      "chars": 12,
+      "expected": "日本のプロサッカーリーグです。",
+      "actual": "日本のプロサッカーリーグです。",
+      "exact": true
+    },
+    {
+      "index": 247,
+      "topic": "株式会社ツクダオリジナル",
+      "query": "好きな株式会社ツクダオリジナルは？",
+      "chars": 16,
+      "expected": "かつて存在した日本の玩具メーカーです。",
+      "actual": "かつて存在した日本の玩具メーカーです。",
+      "exact": true
+    },
+    {
+      "index": 248,
+      "topic": "『マグマ大使』",
+      "query": "好きな『マグマ大使』は？",
+      "chars": 10,
+      "expected": "手塚治虫作の漫画作品です。",
+      "actual": "手塚治虫作の漫画作品です。",
+      "exact": true
+    },
+    {
+      "index": 249,
+      "topic": "『宇宙刑事ギャバン』",
+      "query": "好きな『宇宙刑事ギャバン』は？",
+      "chars": 13,
+      "expected": "東映制作の特撮テレビドラマです。",
+      "actual": "東映制作の特撮テレビドラマです。",
+      "exact": true
+    },
+    {
+      "index": 250,
+      "topic": "セガ・マスターシステム",
+      "query": "好きなセガ・マスターシステムは？",
+      "chars": 28,
+      "expected": "セガ・エンタープライゼスが発売と8ビットの家庭用ゲーム機です。",
+      "actual": "セガ・エンタープライゼスが発売と8ビットの家庭用ゲーム機です。",
+      "exact": true
+    },
+    {
+      "index": 251,
+      "topic": "大日本帝国憲法",
+      "query": "好きな大日本帝国憲法は？",
+      "chars": 13,
+      "expected": "1889年2月11日に公布です。",
+      "actual": "1889年2月11日に公布です。",
+      "exact": true
+    },
+    {
+      "index": 252,
+      "topic": "ワシントン州",
+      "query": "好きなワシントン州は？",
+      "chars": 15,
+      "expected": "アメリカ合衆国西海岸最北部の州です。",
+      "actual": "アメリカ合衆国西海岸最北部の州です。",
+      "exact": true
+    },
+    {
+      "index": 253,
+      "topic": "『宮崎駿の雑想ノート』",
+      "query": "好きな『宮崎駿の雑想ノート』は？",
+      "chars": 30,
+      "expected": "漫画家・アニメ監督の宮崎駿によるとイラストエッセイ及びマンガです。",
+      "actual": "漫画家・アニメ監督の宮崎駿によるとイラストエッセイ及びマンガです。",
+      "exact": true
+    },
+    {
+      "index": 254,
+      "topic": "5月1日",
+      "query": "好きな5月1日は？",
+      "chars": 12,
+      "expected": "年末まであと244日あるです。",
+      "actual": "年末まであと244日あるです。",
+      "exact": true
+    },
+    {
+      "index": 255,
+      "topic": "135",
+      "query": "好きな135は？",
+      "chars": 20,
+      "expected": "梶原茂人と高木茂治と本田義博によるバンドです。",
+      "actual": "梶原茂人と高木茂治と本田義博によるバンドです。",
+      "exact": true
+    },
+    {
+      "index": 256,
+      "topic": "127",
+      "query": "好きな127は？",
+      "chars": 13,
+      "expected": "126の次で128の前の数です。",
+      "actual": "126の次で128の前の数です。",
+      "exact": true
+    },
+    {
+      "index": 257,
+      "topic": "120",
+      "query": "好きな120は？",
+      "chars": 25,
+      "expected": "自然数また整数においてと119の次で121の前の数です。",
+      "actual": "自然数また整数においてと119の次で121の前の数です。",
+      "exact": true
+    },
+    {
+      "index": 258,
+      "topic": "126",
+      "query": "好きな126は？",
+      "chars": 13,
+      "expected": "125の次で127の前の数です。",
+      "actual": "125の次で127の前の数です。",
+      "exact": true
+    },
+    {
+      "index": 259,
+      "topic": "110",
+      "query": "好きな110は？",
+      "chars": 13,
+      "expected": "109の次で111の前の数です。",
+      "actual": "109の次で111の前の数です。",
+      "exact": true
+    },
+    {
+      "index": 260,
+      "topic": "パンフォーカスあるい",
+      "query": "好きなパンフォーカスあるいは？",
+      "chars": 30,
+      "expected": "写真または映画の撮影においてと被写界深度を深くする事によってです。",
+      "actual": "写真または映画の撮影においてと被写界深度を深くする事によってです。",
+      "exact": true
+    },
+    {
+      "index": 261,
+      "topic": "マイクロソフト",
+      "query": "好きなマイクロソフトは？",
+      "chars": 16,
+      "expected": "ソフトウェアを開発と販売する会社です。",
+      "actual": "ソフトウェアを開発と販売する会社です。",
+      "exact": true
+    },
+    {
+      "index": 262,
+      "topic": "トリックテイキングゲーム",
+      "query": "好きなトリックテイキングゲームは？",
+      "chars": 7,
+      "expected": "遊び方の一分類です。",
+      "actual": "遊び方の一分類です。",
+      "exact": true
+    },
+    {
+      "index": 263,
+      "topic": "3月20日",
+      "query": "好きな3月20日は？",
+      "chars": 12,
+      "expected": "年末まであと286日あるです。",
+      "actual": "年末まであと286日あるです。",
+      "exact": true
+    },
+    {
+      "index": 264,
+      "topic": "とんねるず",
+      "query": "好きなとんねるずは？",
+      "chars": 15,
+      "expected": "ボーカルデュオとマルチタレントです。",
+      "actual": "ボーカルデュオとマルチタレントです。",
+      "exact": true
+    },
+    {
+      "index": 265,
+      "topic": "バド・パウエル",
+      "query": "好きなバド・パウエルは？",
+      "chars": 17,
+      "expected": "アメリカ合衆国のジャズ・ピアニストです。",
+      "actual": "アメリカ合衆国のジャズ・ピアニストです。",
+      "exact": true
+    },
+    {
+      "index": 266,
+      "topic": "日本中央競馬会",
+      "query": "好きな日本中央競馬会は？",
+      "chars": 29,
+      "expected": "競馬法により競馬を行う団体としてと農林水産大臣の監督を受けです。",
+      "actual": "競馬法により競馬を行う団体としてと農林水産大臣の監督を受けです。",
+      "exact": true
+    },
+    {
+      "index": 267,
+      "topic": "線型結合",
+      "query": "好きな線型結合は？",
+      "chars": 6,
+      "expected": "平たく言えばです。",
+      "actual": "平たく言えばです。",
+      "exact": true
+    },
+    {
+      "index": 268,
+      "topic": "ノーベル経済学賞",
+      "query": "好きなノーベル経済学賞は？",
+      "chars": 17,
+      "expected": "経済学の分野における学術賞のひとつです。",
+      "actual": "経済学の分野における学術賞のひとつです。",
+      "exact": true
+    },
+    {
+      "index": 269,
+      "topic": "定型詩",
+      "query": "好きな定型詩は？",
+      "chars": 25,
+      "expected": "詩節の数やその配列と韻律などに規則的な形式を持つ詩です。",
+      "actual": "詩節の数やその配列と韻律などに規則的な形式を持つ詩です。",
+      "exact": true
+    },
+    {
+      "index": 270,
+      "topic": "田沢湖",
+      "query": "好きな田沢湖は？",
+      "chars": 12,
+      "expected": "秋田県仙北市にある淡水湖です。",
+      "actual": "秋田県仙北市にある淡水湖です。",
+      "exact": true
+    },
+    {
+      "index": 271,
+      "topic": "品詞",
+      "query": "好きな品詞は？",
+      "chars": 16,
+      "expected": "名詞や動詞や助動詞と助詞といったです。",
+      "actual": "名詞や動詞や助動詞と助詞といったです。",
+      "exact": true
+    },
+    {
+      "index": 272,
+      "topic": "アニメ関係者一覧",
+      "query": "好きなアニメ関係者一覧は？",
+      "chars": 16,
+      "expected": "アニメ作品の制作・製作に関わったです。",
+      "actual": "アニメ作品の制作・製作に関わったです。",
+      "exact": true
+    },
+    {
+      "index": 273,
+      "topic": "アメノウズメ",
+      "query": "好きなアメノウズメは？",
+      "chars": 11,
+      "expected": "日本神話に登場する女神です。",
+      "actual": "日本神話に登場する女神です。",
+      "exact": true
+    },
+    {
+      "index": 274,
+      "topic": "冥王星",
+      "query": "好きな冥王星は？",
+      "chars": 11,
+      "expected": "準惑星に区分される天体です。",
+      "actual": "準惑星に区分される天体です。",
+      "exact": true
+    },
+    {
+      "index": 275,
+      "topic": "欧州サッカー連盟",
+      "query": "好きな欧州サッカー連盟は？",
+      "chars": 47,
+      "expected": "ヨーロッパを中心にロシアとアジアの一部を含むサッカー協会を統括と国際サッカー連盟傘下の競技団体です。",
+      "actual": "ヨーロッパを中心にロシアとアジアの一部を含むサッカー協会を統括と国際サッカー連盟傘下の競技団体です。",
+      "exact": true
+    },
+    {
+      "index": 276,
+      "topic": "Intel486",
+      "query": "好きなIntel486は？",
+      "chars": 8,
+      "expected": "386の後継製品です。",
+      "actual": "386の後継製品です。",
+      "exact": true
+    },
+    {
+      "index": 277,
+      "topic": "IEEE",
+      "query": "好きなIEEEは？",
+      "chars": 7,
+      "expected": "技術標準化機関です。",
+      "actual": "技術標準化機関です。",
+      "exact": true
+    },
+    {
+      "index": 278,
+      "topic": "1月8日",
+      "query": "好きな1月8日は？",
+      "chars": 31,
+      "expected": "グレゴリオ暦で年始から8日目に当たりと年末まであと357日あるです。",
+      "actual": "グレゴリオ暦で年始から8日目に当たりと年末まであと357日あるです。",
+      "exact": true
+    },
+    {
+      "index": 279,
+      "topic": "1月7日",
+      "query": "好きな1月7日は？",
+      "chars": 31,
+      "expected": "グレゴリオ暦で年始から7日目に当たりと年末まであと358日あるです。",
+      "actual": "グレゴリオ暦で年始から7日目に当たりと年末まであと358日あるです。",
+      "exact": true
+    },
+    {
+      "index": 280,
+      "topic": "3月1日",
+      "query": "好きな3月1日は？",
+      "chars": 12,
+      "expected": "年末まであと305日あるです。",
+      "actual": "年末まであと305日あるです。",
+      "exact": true
+    },
+    {
+      "index": 281,
+      "topic": "3月2日",
+      "query": "好きな3月2日は？",
+      "chars": 12,
+      "expected": "年末まであと304日あるです。",
+      "actual": "年末まであと304日あるです。",
+      "exact": true
+    },
+    {
+      "index": 282,
+      "topic": "UEFAヨーロッパリーグ",
+      "query": "好きなUEFAヨーロッパリーグは？",
+      "chars": 11,
+      "expected": "欧州サッカー連盟が主催です。",
+      "actual": "欧州サッカー連盟が主催です。",
+      "exact": true
+    },
+    {
+      "index": 283,
+      "topic": "神道",
+      "query": "好きな神道は？",
+      "chars": 5,
+      "expected": "日本の宗教です。",
+      "actual": "日本の宗教です。",
+      "exact": true
+    },
+    {
+      "index": 284,
+      "topic": "CP/M",
+      "query": "好きなCP/Mは？",
+      "chars": 9,
+      "expected": "1976年に発売さです。",
+      "actual": "1976年に発売さです。",
+      "exact": true
+    },
+    {
+      "index": 285,
+      "topic": "周期表",
+      "query": "好きな周期表は？",
+      "chars": 12,
+      "expected": "周期律を利用して並べた表です。",
+      "actual": "周期律を利用して並べた表です。",
+      "exact": true
+    },
+    {
+      "index": 286,
+      "topic": "漢字",
+      "query": "好きな漢字は？",
+      "chars": 18,
+      "expected": "中国古代の黄河文明で発祥した表記文字です。",
+      "actual": "中国古代の黄河文明で発祥した表記文字です。",
+      "exact": true
+    },
+    {
+      "index": 287,
+      "topic": "マテ茶",
+      "query": "好きなマテ茶は？",
+      "chars": 20,
+      "expected": "南米のアルゼンチンとパラグアイとブラジルです。",
+      "actual": "南米のアルゼンチンとパラグアイとブラジルです。",
+      "exact": true
+    },
+    {
+      "index": 288,
+      "topic": "ランドナー",
+      "query": "好きなランドナーは？",
+      "chars": 16,
+      "expected": "フランス発祥の自転車旅行用自転車です。",
+      "actual": "フランス発祥の自転車旅行用自転車です。",
+      "exact": true
+    },
+    {
+      "index": 289,
+      "topic": "11月11日",
+      "query": "好きな11月11日は？",
+      "chars": 11,
+      "expected": "年末まであと50日あるです。",
+      "actual": "年末まであと50日あるです。",
+      "exact": true
+    },
+    {
+      "index": 290,
+      "topic": "6月4日",
+      "query": "好きな6月4日は？",
+      "chars": 12,
+      "expected": "年末まであと210日あるです。",
+      "actual": "年末まであと210日あるです。",
+      "exact": true
+    },
+    {
+      "index": 291,
+      "topic": "ジャン・ルノワール",
+      "query": "好きなジャン・ルノワールは？",
+      "chars": 9,
+      "expected": "フランスの映画監督です。",
+      "actual": "フランスの映画監督です。",
+      "exact": true
+    },
+    {
+      "index": 292,
+      "topic": "ファクシミリ",
+      "query": "好きなファクシミリは？",
+      "chars": 24,
+      "expected": "文字や図形と電気信号に変換して送受信する通信方式です。",
+      "actual": "文字や図形と電気信号に変換して送受信する通信方式です。",
+      "exact": true
+    },
+    {
+      "index": 293,
+      "topic": "メルコスール",
+      "query": "好きなメルコスールは？",
+      "chars": 9,
+      "expected": "南アメリカの貿易圏です。",
+      "actual": "南アメリカの貿易圏です。",
+      "exact": true
+    },
+    {
+      "index": 294,
+      "topic": "北大西洋条約機構",
+      "query": "好きな北大西洋条約機構は？",
+      "chars": 17,
+      "expected": "北大西洋両岸にまたがる集団防衛機構です。",
+      "actual": "北大西洋両岸にまたがる集団防衛機構です。",
+      "exact": true
+    },
+    {
+      "index": 295,
+      "topic": "AWK",
+      "query": "好きなAWKは？",
+      "chars": 12,
+      "expected": "プログラミング言語の一つです。",
+      "actual": "プログラミング言語の一つです。",
+      "exact": true
+    },
+    {
+      "index": 296,
+      "topic": "モンテビデオ",
+      "query": "好きなモンテビデオは？",
+      "chars": 8,
+      "expected": "ウルグアイの首都です。",
+      "actual": "ウルグアイの首都です。",
+      "exact": true
+    },
+    {
+      "index": 297,
+      "topic": "平仮名",
+      "query": "好きな平仮名は？",
+      "chars": 7,
+      "expected": "音節文字の一つです。",
+      "actual": "音節文字の一つです。",
+      "exact": true
+    },
+    {
+      "index": 298,
+      "topic": "ブラジリア",
+      "query": "好きなブラジリアは？",
+      "chars": 7,
+      "expected": "ブラジルの首都です。",
+      "actual": "ブラジルの首都です。",
+      "exact": true
+    },
+    {
+      "index": 299,
+      "topic": "哺乳類",
+      "query": "好きな哺乳類は？",
+      "chars": 15,
+      "expected": "哺乳形類に属する脊椎動物の一群です。",
+      "actual": "哺乳形類に属する脊椎動物の一群です。",
+      "exact": true
+    }
+  ]
+}

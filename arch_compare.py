@@ -103,9 +103,9 @@ class RoPEAttention(nn.Module):
         inv_freq = 1.0 / (10000 ** (torch.arange(half, dtype=torch.float32) / half))
         self.register_buffer("inv_freq", inv_freq, persistent=False)
 
-    def apply_rope(self, x):
+    def apply_rope(self, x, offset=0):
         half = x.size(-1) // 2
-        pos = torch.arange(x.size(2), device=x.device, dtype=self.inv_freq.dtype)
+        pos = torch.arange(offset, offset + x.size(2), device=x.device, dtype=self.inv_freq.dtype)
         freqs = torch.outer(pos, self.inv_freq)
         cos = freqs.cos()[None, None, :, :]
         sin = freqs.sin()[None, None, :, :]
@@ -113,18 +113,34 @@ class RoPEAttention(nn.Module):
         return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
 
     def forward(self, x):
-        bsz, seq_len, dim = x.shape
+        return self.forward_with_cache(x)[0]
+
+    def project_qkv(self, x, offset=0):
+        bsz, seq_len, _ = x.shape
         q = self.q_proj(x).reshape(bsz, seq_len, self.n_head, self.head_dim).transpose(1, 2)
         k = self.k_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
         v = self.v_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
-        q = self.apply_rope(q)
-        k = self.apply_rope(k)
+        q = self.apply_rope(q, offset)
+        k = self.apply_rope(k, offset)
         if self.kv_heads != self.n_head:
             k = k.repeat_interleave(self.n_head // self.kv_heads, dim=1)
             v = v.repeat_interleave(self.n_head // self.kv_heads, dim=1)
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return q, k, v
+
+    def forward_with_cache(self, x, cache=None):
+        if cache is None:
+            q, k, v = self.project_qkv(x)
+            y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            next_cache = (k, v)
+        else:
+            q, k_new, v_new = self.project_qkv(x, offset=cache[0].size(2))
+            k = torch.cat([cache[0], k_new], dim=2)
+            v = torch.cat([cache[1], v_new], dim=2)
+            y = F.scaled_dot_product_attention(q, k, v, is_causal=False)
+            next_cache = (k, v)
+        bsz, seq_len, dim = x.shape
         y = y.transpose(1, 2).reshape(bsz, seq_len, dim)
-        return self.proj(y)
+        return self.proj(y), next_cache
 
 
 class SwiGLU(nn.Module):
@@ -328,14 +344,29 @@ class GatedShortConvBlock(nn.Module):
         self.kernel_size = kernel_size
         self.dilation = dilation
 
-    def forward(self, x):
+    def forward_with_cache(self, x, cache=None):
         residual = x
         b, c, h = self.in_proj(self.ln(x)).chunk(3, dim=-1)
-        y = b * h
-        y = y.transpose(1, 2)
-        y = self.conv(F.pad(y, ((self.kernel_size - 1) * self.dilation, 0))).transpose(1, 2)
-        x = residual + self.out_proj(c * y)
-        return x + self.mlp(self.ln_mlp(x))
+        y = (b * h).transpose(1, 2)
+        cache_len = (self.kernel_size - 1) * self.dilation
+        if cache is None:
+            conv_out = self.conv(F.pad(y, (cache_len, 0))).transpose(1, 2)
+            if cache_len == 0:
+                next_cache = y[:, :, :0]
+            elif y.size(2) >= cache_len:
+                next_cache = y[:, :, y.size(2) - cache_len:]
+            else:
+                next_cache = F.pad(y, (cache_len - y.size(2), 0))
+        else:
+            conv_input = torch.cat([cache, y], dim=2)
+            conv_out = self.conv(conv_input).transpose(1, 2)
+            next_cache = conv_input[:, :, 1:]
+        x = residual + self.out_proj(c * conv_out)
+        return x + self.mlp(self.ln_mlp(x)), next_cache
+
+    def forward(self, x):
+        out, _ = self.forward_with_cache(x)
+        return out
 
 
 class TinyLFMConvOnly(nn.Module):
@@ -437,8 +468,12 @@ class LiteGQABlock(nn.Module):
         self.ln = RMSNorm(N_EMBD)
         self.attn = RoPEAttention(n_head=n_head, kv_heads=kv_heads)
 
+    def forward_with_cache(self, x, cache=None):
+        out, next_cache = self.attn.forward_with_cache(self.ln(x), cache)
+        return x + out, next_cache
+
     def forward(self, x):
-        return x + self.attn(self.ln(x))
+        return self.forward_with_cache(x)[0]
 
 
 class TinyLFMLiteGQAHybrid(nn.Module):
@@ -1516,8 +1551,73 @@ class TinyConvGqaNextMemory(nn.Module):
             self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), memory_block, attention_block])
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
+        self.incremental_decode = _os.environ.get("INCREMENTAL_DECODE", "0") != "0"
+        self.decode_cache = None
+
+    def forward_incremental(self, idx, memory_state=None, update_mask=None, semantic_update=True, copy_write_force=False, write_only=False):
+        token_input = self.tok_emb(idx)
+        memory = momentum = None
+        if memory_state is not None:
+            memory, momentum = memory_state
+        cached = self.decode_cache
+        cache_hit = (
+            cached is not None
+            and cached["ids"].numel() + 1 == idx.size(1)
+            and torch.equal(cached["ids"], idx[0, :-1])
+        )
+        x = token_input[:, -1:] if cache_hit else token_input
+        conv_caches = []
+        attention_cache = None
+        direct_source = None
+        conv_index = 0
+        for block in self.blocks:
+            if isinstance(block, GatedShortConvBlock):
+                old_cache = cached["conv"][conv_index] if cache_hit else None
+                x, conv_cache = block.forward_with_cache(x, old_cache)
+                conv_caches.append(conv_cache)
+                conv_index += 1
+            elif isinstance(block, LiteGQABlock):
+                x, attention_cache = block.forward_with_cache(x, cached["attn"] if cache_hit else None)
+            elif isinstance(block, (TitansNextTokenMemoryBlock, EpisodicCacheMemoryBlock, DualNextTokenMemoryBlock)):
+                direct_source = block if isinstance(block, DualNextTokenMemoryBlock) else direct_source
+                kwargs = {}
+                if isinstance(block, DualNextTokenMemoryBlock):
+                    kwargs = {"semantic_update": semantic_update, "copy_write_force": copy_write_force, "write_only": write_only, "last_only": True}
+                if x.size(1) > 1:
+                    x = x[:, -1:]
+                x, memory, momentum = block(
+                    x,
+                    memory=memory,
+                    momentum=momentum,
+                    update=False,
+                    return_state=True,
+                    update_mask=update_mask,
+                    token_input=token_input,
+                    token_ids=idx,
+                    **kwargs,
+                )
+            else:
+                x = block(x)
+        self.decode_cache = {"ids": idx[0].detach().clone(), "conv": conv_caches, "attn": attention_cache}
+        logits = self.head(self.ln_f(x))
+        if direct_source is not None:
+            direct = getattr(direct_source, "copy_direct_last", None)
+            if direct is not None and direct_source.copy_direct_boost:
+                token_id, confidence = direct[:2]
+                boost = direct[2] if len(direct) > 2 else direct_source.copy_direct_boost
+                logits[0, -1, token_id] = logits[0, -1, token_id] + boost * confidence
+        return logits
 
     def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False, last_only=False, write_only=False):
+        if (
+            self.incremental_decode
+            and not update_memory
+            and not return_memory_state
+            and last_only
+            and self.memory_after_attention
+            and idx.size(0) == 1
+        ):
+            return self.forward_incremental(idx, memory_state=memory_state, update_mask=update_mask, semantic_update=semantic_update, copy_write_force=copy_write_force, write_only=write_only)
         token_input = self.tok_emb(idx)
         x = token_input
         memory = momentum = None

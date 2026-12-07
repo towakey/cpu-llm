@@ -636,10 +636,8 @@ def parse_event_write(content):
     if not future_match or not is_future_time_word(future_match.group("time") or ""):
         return None
     action = event_action_from_match(future_match)
-    # shortcut: polite dictionary-form conversion is morphology-dependent; only casual dictionary forms are canonicalized
-    if action.endswith("ます"):
-        return None
-    if not action.endswith("予定"):
+    # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
+    if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
     topic = future_match.group("topic")
     event = canonical_time_word(future_match.group("time") or "") + topic + "を" + action

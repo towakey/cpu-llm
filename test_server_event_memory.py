@@ -97,7 +97,7 @@ future_expected = "明日打ち合わせをする予定。"
 future_actual = post("明日何をする？")
 plan_form_actual = post("明日の予定は？")
 future_index_ok = srv.experience_index.get("打ち合わせ") == ["明日打ち合わせをする予定"]
-polite_future_rejected = srv.parse_event_write("明日打ち合わせをします") is None
+polite_future_parse_ok = srv.parse_event_write("明日打ち合わせをします") == ("打ち合わせ", "明日打ち合わせをします")
 past_future_time_rejected = srv.parse_event_write("明日打ち合わせをした") is None
 post("明後日旅行を計画する")
 post("明後日彼は本を読む")
@@ -121,6 +121,9 @@ rollover_actual = post("今日何をする？")
 future_after_rollover_expected = "明日旅行を計画する予定\n本を彼が読む予定。"
 future_after_rollover_actual = post("明日何をする？")
 os.environ.pop("MEMORY_TODAY", None)
+post("明日会議を確認します")
+polite_future_expected = "明日会議を確認します。"
+polite_future_actual = post("私の会議の経験は？")
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -190,7 +193,7 @@ result = {
     "future_exact": future_actual == future_expected,
     "plan_form_exact": plan_form_actual == future_expected,
     "future_index_ok": future_index_ok,
-    "polite_future_rejected": polite_future_rejected,
+    "polite_future_parse_ok": polite_future_parse_ok,
     "past_future_time_rejected": past_future_time_rejected,
     "first_subject_expected": first_subject_expected,
     "first_subject_actual": first_subject_actual,
@@ -215,6 +218,9 @@ result = {
     "future_after_rollover_expected": future_after_rollover_expected,
     "future_after_rollover_actual": future_after_rollover_actual,
     "future_after_rollover_exact": future_after_rollover_actual == future_after_rollover_expected,
+    "polite_future_expected": polite_future_expected,
+    "polite_future_actual": polite_future_actual,
+    "polite_future_exact": polite_future_actual == polite_future_expected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

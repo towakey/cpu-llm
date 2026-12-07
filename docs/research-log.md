@@ -2732,3 +2732,26 @@ Q24残件のsubject queryをtime queryへ小さく実装した。`明後日私�
 - 無敬称人名、subject correction、subjectの同一人物resolution、予定/実績status分離は未対応
 
 判断: **採用**。topic queryでも一人称/三人称が混線しなくなり、#129で保持したsubject情報が実用上参照可能になった。全regression無退行。
+
+## 2026-12-07 #138: polite未来`ます`形のsurface保持(採用)
+
+#135でrejectした`明日映画を見ます`型を再検討した。dictionary-form変換は一段/五段の形態素情報なしでは危険なので、変換せず`ます`形のsurfaceをcanonical eventへそのまま保持する方針にした。`明日映画を見ます`は`明日`という未来time prefixがあるため、`予定`を付けなくても過去eventと混線しない。
+
+検証:
+
+- `明日会議を確認します`→canonical event`明日会議を確認します`
+- `私の会議の経験は？`で`明日会議を確認します。`をexact retrieval
+- casual dictionary-formの`明日映画を見る`は従来通り`明日映画を見る予定`へcanonical化
+- `明日映画を見ました`など未来time+過去形は引き続きreject
+- server event memory suite 46/46 bool pass
+- event correction/count/repetition/replacement/absolute date/relative time/weekmonth suite全pass
+- realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7維持
+- parser-only変更でmodel forward/training recipeは不変
+
+制限:
+
+- `見る予定`と`見ます`は同一planでも別surface eventとして残り、dedup/countされない
+- `ます`形の否定/変更、未来absolute date、予定→実績status遷移は未対応
+- 形態素変換を行わないため表記揺れの意味的統合はできないが、誤変換は避けられる
+
+判断: **採用**。実運用で多いpolite未来入力をunknown fallbackから救い、responseも自然なsurfaceのまま返せる。保守的な直接保持なので、誤ったdictionary化よりリスクが低い。

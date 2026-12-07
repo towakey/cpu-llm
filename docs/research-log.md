@@ -2937,3 +2937,17 @@ future parserは`読む/書く/買う`などのgodan dictionary-formを受け付
 - event suite 49/49、absolute date suite 44/44、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。subject曖昧性を推測せず、明示subjectだけ厳密照合する。残件は無敬称人名のsubject認識、`彼の本`型のsubject-topic ambiguity、発話単位履歴。
+
+## 2026-12-07 #150: time query全件参照+budget fallback(採用)
+
+`events_for_time`は無条件で最新5件に切り詰めていたため、同日に6件以上のeventがあるtime queryでは古いeventがbudget内でも欠落していた。topic query(#108)はbudget内なら全件、超過時は件数+最新5件だったが、time queryにはその機構がなかった。
+
+今回はtime queryもtopic queryと同じbudget制御に揃えた。`len(events)<=5`または全件renderが`MAX_EVENT_ANSWER_TOKENS`(120)以内なら全件を返し、超過時のみ`N件の記録があります。`+最新5件を返す。圧縮(time prefixの重複除去)は従来通り。
+
+検証:
+
+- 6件の短いevent(94 tokens)は全件renderされる(従来は5件に切り詰め)
+- 20件のevent(374 tokens)は`20件の記録があります。`+最新5件へfallback
+- event suite 51/51、absolute date suite 44/44、count correction suite 18/18、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7など全regression無退行
+
+判断: **採用**。topic queryと対称な挙動で、budget内の情報欠落を解消する。残件はday-spanning importance calibration、semantic duplicates。

@@ -1335,7 +1335,7 @@ def events_for_time(time_word, subject=None, future=False):
     if subject is not None:
         expected = canonical_subject_query(subject)
         events = [event for event in events if (event_subject(event) or "") == expected]
-    return events[-MAX_EVENTS_PER_RESPONSE:]
+    return events
 
 
 def parse_time_subject_query(content):
@@ -1384,14 +1384,25 @@ def status_retimed_event_text(event, time_word, count=None, future_query=False, 
     return (prefix or time_word) + "「" + rest + "」という予定でした"
 
 
+def compressed_time_event_phrases(counted, time_word):
+    return counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
+
+
 def canonical_time_event_text(time_word, events, future=False, subject_query=None):
     target_date = time_target_date(time_word, future=future)
     past_reference = not future and (target_date is None or target_date <= current_date().isoformat())
-    counted = [status_retimed_event_text(event, time_word, event_count_on_date(event, target_date), future, past_reference) for event in events]
-    compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
-    answer = "\n".join(compressed) + "。"
-    subject_text = subject_query + "は" if subject_query else ""
-    return f"ユーザー: {time_word}{subject_text}{time_query_suffix(time_word, future)}" + chr(10) + f"応答: {answer}◆" + chr(10)
+
+    def render(selected_events, prefix=""):
+        counted = [status_retimed_event_text(event, time_word, event_count_on_date(event, target_date), future, past_reference) for event in selected_events]
+        answer = prefix + "\n".join(compressed_time_event_phrases(counted, time_word)) + "。"
+        subject_text = subject_query + "は" if subject_query else ""
+        return f"ユーザー: {time_word}{subject_text}{time_query_suffix(time_word, future)}" + chr(10) + f"応答: {answer}◆" + chr(10)
+
+    full_text = render(events)
+    if len(events) <= MAX_EVENTS_PER_RESPONSE or len(encode(full_text)) <= MAX_EVENT_ANSWER_TOKENS:
+        return full_text
+    shown_events = events[-MAX_EVENTS_PER_RESPONSE:]
+    return render(shown_events, str(len(events)) + "件の記録があります。\n")
 
 
 FACT_QUERY_RE = re.compile(

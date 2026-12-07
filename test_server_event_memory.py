@@ -138,6 +138,19 @@ srv.save_experience_index(srv.experience_index)
 srv.memory_state = None
 many_expected = "20件の記録があります。\n5日前・4日前・3日前・2日前・1日前に仕事を片付けた。"
 many_actual = post("仕事の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-01"
+for index in range(1, 21):
+    post(f"12月1日に案件{index}を確認した")
+os.environ["MEMORY_TODAY"] = "2026-12-02"
+for index in range(1, 7):
+    post(f"12月2日に本{index}を読んだ")
+os.environ["MEMORY_TODAY"] = "2026-12-10"
+srv.memory_state = None
+many_time_expected = "20件の記録があります。\n12月1日案件16を確認した\n案件17を確認した\n案件18を確認した\n案件19を確認した\n案件20を確認した。"
+many_time_actual = post("12月1日は何をした？")
+six_time_expected = "12月2日本1を読んだ\n本2を読んだ\n本3を読んだ\n本4を読んだ\n本5を読んだ\n本6を読んだ。"
+six_time_actual = post("12月2日は何をした？")
+os.environ.pop("MEMORY_TODAY", None)
 server.shutdown()
 server.server_close()
 result = {
@@ -236,6 +249,12 @@ result = {
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,
+    "many_time_expected": many_time_expected,
+    "many_time_actual": many_time_actual,
+    "many_time_exact": many_time_actual == many_time_expected,
+    "six_time_expected": six_time_expected,
+    "six_time_actual": six_time_actual,
+    "six_time_exact": six_time_actual == six_time_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

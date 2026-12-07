@@ -158,3 +158,9 @@ heterogeneous real wiki stressをwidth96 bs32 controlで測定した。cap16384�
 generation時のcopy-cache readは、これまで最終logitsだけを使うのに全 `BLOCK_SIZE` 位置について全entry scanしていた。`memory_after_attention=True` でmemory blockが最後のため、read出力を最終位置だけ計算する `last_only` pathへ変えても数学的に同じ。wiki300 canonical exactを保ったままquery 173.584→103.376sec(0.579→0.345sec/query、40.4%削減)、wiki80でも33.226→22.197sec。realworld 26/26・crowding 20/20+7/7・scaling 49/49無退行で採用。
 
 残るcapacity/CPU frontierは、readの無駄な全位置scanではなく、(a)生成tokenごとのconv/attention全列再計算、(b)write/update pathの逐次scan、(c)cap超過時のeviction/importance/reconsolidation管理。
+
+## Q27: retrieval keyはsurface formにどれくらいbindされるか(2026-12-07第一回答)
+
+controlled probe(#114)では、generationではなく1回目readのcopy softmaxを直接測定した。`ユーザー: 好きなXは？\n応答: ` exactではanswer-start entry weight 0.9975・top 8/8。`ユーザー: `除去でも0.9343・8/8なのでprefix依存は弱い。一方 `\n応答: ` を外すと0.0065・0/8、bare questionでも0.0011・0/8となり、response boundaryがanswer-start retrievalに必須。`Xとは？` schemaでは0.5049・4/8で、tokenization依存の部分転移に留まる。
+
+第一回答: copy retrievalは厳密な全文一致ではないが、trained surface schema特にresponse boundaryへ強くbindされる。server canonicalizationは現行memory利用の必須layer。form invariant retrievalが必要なら、canonicalization coverage拡張か、別途chain training/architecture実験が必要。

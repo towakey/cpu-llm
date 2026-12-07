@@ -2183,3 +2183,24 @@ Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の
 - CPU speed sanity: 11.389ms/token。server parserのみでmodel inference path不変。従来計測10.4-10.8ms/token程度の範囲
 
 判断: **採用**。explicit companion `と一緒に` は扱えるが、bare `友達と映画を見た` と並列objectのambiguityは未解決。`12月7日に` のようなabsolute date adjunctもcanonical timeへはまだ構造化しない。三人称/未来/複文も残件。
+
+## 2026-12-07 #114: controlled form-binding probe——answer-start retrievalは応答boundaryに強く依存
+
+#102補足で未解決だったform-bindingを、generationのfirst-token corruptionと切り離して再測定した。新規 `probe_form_binding.py` では、2件のcanonical fact episodeをtrialごとに `copy_write_force=True` で書き、episode bias/span lock/autoregressive generationを使わず、query promptの1回目read時点のcopy softmaxだけを見る。正解episode全体のmassではなく、chain開始に必要な**正解episodeのanswer-start entry**へのweightを主指標にした。8 trials。
+
+|query surface|correct episode mass|answer-start weight|answer-start top|
+|---|---:|---:|---:|
+|exact `ユーザー: 好きなXは？\n応答: `|0.9978|0.9975|8/8|
+|`ユーザー: `なし|0.9934|0.9343|8/8|
+|response suffix `\n応答: `なし|0.5528|0.0065|0/8|
+|bare `好きなXは？`|0.4956|0.0011|0/8|
+|wrong schema `Xとは？\n応答: `|0.5143|0.5049|4/8|
+
+解釈:
+
+- `ユーザー: ` prefixはほぼ不要。無くてもanswer-start topは8/8で、weight低下は小さい
+- `\n応答: ` boundaryは本質的。無い場合でもcorrect episode massは0.5前後残るが、それはprompt側entryへのhitで、answer-start entryはほぼ選ばれない。以前のprobeで見たfirst-token corruptionはこの境界条件を分離できていなかった
+- `Xとは？` へのschema変更は平均0.505だが分散が大きく、tokenization依存。merged tokenでtopicが境界へ吸収されるcase(食べ物/色)ではほぼ0、byte fallbackや別token化されるtopicでは部分的に正解entryへ届く。semanticにform invariantなretrievalにはなっていない
+- したがって現行copy retrievalは「厳密な全文一致」ではないが、**response boundaryを含むtrained surface schemaには強くbindされる**。server側canonicalizationは利便性ではなく、memory retrievalを成立させる必須layerという解釈を強める
+
+今回はprobeのみでproduction codeは変更していない。残り設計論点は、server canonicalization coverageを広げ続けるか、form invariantなretrieval key/chain trainingを作るか。後者は学習実験コストが高いので、少なくとも現行server canonical化方針の妥当性は確認できた。

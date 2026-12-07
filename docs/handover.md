@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#113)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#114)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#113反映)
+## 2026-12-07時点の状態と次の手(#114反映)
 
-### 12-06/07セッションの成果(#93-#113、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#114、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -22,6 +22,7 @@
 - cache scan最適化(#111): generation時のmemory readを最終位置だけ計算するlast-position pathを採用。wiki300 exact維持でquery 173.584→103.376sec(40.4%削減)、wiki80も33.226→22.197sec。realworld 26/26・crowding 20/20+7/7無退行
 - Q24進捗(#112): `家で一人でX` のような `で/にて` adjunct連鎖をtopicから分離し、count/correctionでも連鎖全体を照合。event suite全bool pass、realworld 26/26・crowding 20/20+7/7維持
 - Q24進捗(#113): `に/へ/と一緒に` もadjunct canonical化。`友達に手紙を渡した`→`手紙を友達に渡した`。event suite全113 bool pass、realworld/crowding無退行。bare `と`/absolute date/三人称/未来/複文は残件
+- form-binding probe(#114): generationを介さずcopy softmaxを測定。`ユーザー:` prefixはほぼ不要だが `\n応答: ` boundaryは必須。`Xとは？`はtokenization依存の部分転移。server canonicalizationは現行memory retrievalの必須layerと確認
 
 ### 学習運用ルール(必読)
 
@@ -34,12 +35,12 @@
 
 1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文parser、bare companion `と`/並列object ambiguity、absolute date adjunctのtime構造化
 2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111で除去済み。次はconv/attention再計算、write/update path scan、eviction/importance/semantic retrieval管理を切り分ける
-3. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
+3. form-binding残件: #114でresponse boundary依存は確認済み。次はcanonicalization coverage外の実使用form収集、またはform invariant retrieval keyの学習/architecture実験が必要か判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #113】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #114】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

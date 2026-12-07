@@ -1,0 +1,275 @@
+{
+  "cap": 512,
+  "topics": 60,
+  "zipf_exponent": 1.1,
+  "results": [
+    {
+      "seeding": false,
+      "importance_max": 8.0,
+      "queries": 180,
+      "cache_hits": 119,
+      "cache_hit_rate": 0.6611,
+      "hot10_hits": 105,
+      "hot10_total": 120,
+      "hot10_hit_rate": 0.875,
+      "reconsolidation_writes": 61,
+      "exact": 176,
+      "latency_median_s": 0.2586,
+      "hotness_top10": {
+        "ドンファン": 47,
+        "シガロコ": 20,
+        "クワッス": 12,
+        "エーフィ": 12,
+        "スラッシュドット": 9,
+        "マグマッグ": 7,
+        "セグレイブ": 5,
+        "ワニノコ": 5,
+        "ゴチミル": 0,
+        "パルシェン": 3
+      },
+      "top_importance": [
+        {
+          "score": 8.0,
+          "key": "fact:ドンファン"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:スラッシュドット"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:シガロコ"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:クワッス"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:エーフィ"
+        },
+        {
+          "score": 7.0,
+          "key": "fact:マグマッグ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:ワニノコ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:セグレイブ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:『1ポンドの福音』"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:6月4日"
+        }
+      ]
+    },
+    {
+      "seeding": true,
+      "importance_max": 2.0,
+      "queries": 180,
+      "cache_hits": 116,
+      "cache_hit_rate": 0.6444,
+      "hot10_hits": 104,
+      "hot10_total": 120,
+      "hot10_hit_rate": 0.8667,
+      "reconsolidation_writes": 64,
+      "exact": 177,
+      "latency_median_s": 0.2752,
+      "hotness_top10": {
+        "ドンファン": 47,
+        "シガロコ": 20,
+        "クワッス": 12,
+        "エーフィ": 12,
+        "スラッシュドット": 9,
+        "マグマッグ": 7,
+        "セグレイブ": 5,
+        "ワニノコ": 5,
+        "ゴチミル": 0,
+        "パルシェン": 3
+      },
+      "top_importance": [
+        {
+          "score": 2.0,
+          "key": "fact:浄土真宗"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ワニノコ"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ムーランド"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ミミッキュ"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:マグマッグ"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ベル研究所"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:プリン"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ビブラーバ"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:ヒトデマン"
+        },
+        {
+          "score": 2.0,
+          "key": "fact:パルシェン"
+        }
+      ]
+    },
+    {
+      "seeding": true,
+      "importance_max": 4.0,
+      "queries": 180,
+      "cache_hits": 118,
+      "cache_hit_rate": 0.6556,
+      "hot10_hits": 106,
+      "hot10_total": 120,
+      "hot10_hit_rate": 0.8833,
+      "reconsolidation_writes": 62,
+      "exact": 178,
+      "latency_median_s": 0.255,
+      "hotness_top10": {
+        "ドンファン": 47,
+        "シガロコ": 20,
+        "クワッス": 12,
+        "エーフィ": 12,
+        "スラッシュドット": 9,
+        "マグマッグ": 7,
+        "セグレイブ": 5,
+        "ワニノコ": 5,
+        "ゴチミル": 0,
+        "パルシェン": 3
+      },
+      "top_importance": [
+        {
+          "score": 4.0,
+          "key": "fact:ワニノコ"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:マグマッグ"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:ドンファン"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:セグレイブ"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:スラッシュドット"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:シガロコ"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:クワッス"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:エーフィ"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:『1ポンドの福音』"
+        },
+        {
+          "score": 4.0,
+          "key": "fact:6月4日"
+        }
+      ]
+    },
+    {
+      "seeding": true,
+      "importance_max": 8.0,
+      "queries": 180,
+      "cache_hits": 118,
+      "cache_hit_rate": 0.6556,
+      "hot10_hits": 106,
+      "hot10_total": 120,
+      "hot10_hit_rate": 0.8833,
+      "reconsolidation_writes": 62,
+      "exact": 178,
+      "latency_median_s": 0.2512,
+      "hotness_top10": {
+        "ドンファン": 47,
+        "シガロコ": 20,
+        "クワッス": 12,
+        "エーフィ": 12,
+        "スラッシュドット": 9,
+        "マグマッグ": 7,
+        "セグレイブ": 5,
+        "ワニノコ": 5,
+        "ゴチミル": 0,
+        "パルシェン": 3
+      },
+      "top_importance": [
+        {
+          "score": 8.0,
+          "key": "fact:ドンファン"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:スラッシュドット"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:シガロコ"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:クワッス"
+        },
+        {
+          "score": 8.0,
+          "key": "fact:エーフィ"
+        },
+        {
+          "score": 7.0,
+          "key": "fact:マグマッグ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:ワニノコ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:セグレイブ"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:『1ポンドの福音』"
+        },
+        {
+          "score": 5.0,
+          "key": "fact:6月4日"
+        }
+      ]
+    }
+  ]
+}

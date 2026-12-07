@@ -253,12 +253,20 @@ def canonical_fact_text(topic, aspects):
     return f"ユーザー: 好きな{topic}は？" + chr(10) + f"応答: {'と'.join(aspects)}です。◆" + chr(10)
 
 
+def canonical_fact_importance_key(text, topic):
+    for key in (user_fact_key(topic), topic):
+        aspects = knowledge_index.get(key)
+        if aspects and canonical_fact_text(key, aspects) == text:
+            return "fact:" + key
+    return "fact:" + topic
+
+
 def canonical_memory_importance(text):
     if not text:
         return 0.0
     fact = re.match(r"ユーザー: 好きな([^は？\n]{1,20})は？\n応答: ", text)
     if fact:
-        return importance_value("fact:" + fact.group(1))
+        return importance_value(canonical_fact_importance_key(text, fact.group(1)))
     event = re.match(r"ユーザー: ([^は？\n]{1,15})の経験は？\n応答: ", text)
     if event:
         return importance_value("event:" + event.group(1))

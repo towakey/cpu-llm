@@ -1943,3 +1943,51 @@ cache調査では、失敗したpersonal factのcanonical episode自体はcache�
 Q26はserver/system layerでのnamespace管理を実用解として採用する。小容量モデルにschema弁別を学習させる線は現時点では追わない。今回の残件はretrieval精度問題に見えて実際にはtokenizer mergeを考慮しないserver側prompt抽出bugだった——**cache内に正しいepisodeがあるのにwrong/gibberishになる場合、まずepisode biasへ渡すprompt token列が意図通りかを検査する**のが教訓。
 
 次frontierはhandover優先度順でQ19(importance実使用較正、write-back consolidation、大episode monopoly)。Q26追記もopen-questionsへ反映済み。
+
+## 106. Q19 importance synthetic較正 + namespaced seed修正 + write-back/monopoly監査(2026-12-07)
+
+Q19の残件を小さく分解して検証した。学習なし。結論としてimportance上限は現行8を維持し、write-back consolidationは現hierarchical architectureでは不要、episode monopolyは現在の実知識分布では非実用的な小cap artifactと判断した。ただしimportance較正は実使用ログがないため synthetic workloadでの暫定評価であり、本較正は未解決。
+
+### personal namespaceのimportance seed修正
+
+#105でpersonal factを `user:<topic>` へ移した一方、canonical write時のseed lookupは表面topicから `fact:<topic>` を引いていた。このため頻繁にqueryされたpersonal preferenceをrewriteしても `fact:user:<topic>` のlong-term importanceがwrite後episodeへseedされない退行があった。`canonical_fact_importance_key`を追加し、knowledge_index内でcanonical renderが完全一致するnamespace keyを優先的に使うようにした。
+
+`test_server_importance_reconsolidation`にpersonal rewrite regressionを追加。`fact:user:食べ物` importance2の状態で `いや、好きな食べ物は刺身です`を書くと、修正後はcorrected episode access2でseedされた。server reconsolidation regression・rewrite importance regressionは無退行。
+
+### synthetic Zipf workloadでのimportance上限比較
+
+実使用ログはまだ無いため、60 topicの実knowledgeに対しZipf指数1.1・180 queryのhot/cold workload `probe_importance_zipf.py`を作り、copy cache hit率・hot10 hit率・reconsolidation write回数を測った。初回queryは必ずmissなので、hot10では初回を除いたrepeat hit率も併記する。query正答率はmemory hitではなくmodel生成noiseの影響を受けるため、主指標にはしていない。
+
+cap512(およそhot setが入る)では差は小さかった:
+
+|条件|cache hit|hot10 raw hit|hot10 repeat hit|reconsolidation writes|
+|---|---:|---:|---:|---:|
+|seedなし|119/180 (66.1%)|105/120|105/111 (94.6%)|61|
+|seed max2|116/180 (64.4%)|104/120|104/111 (93.7%)|64|
+|seed max4|118/180 (65.6%)|106/120|106/111 (95.5%)|62|
+|seed max8|118/180 (65.6%)|106/120|106/111 (95.5%)|62|
+
+cap256(hot/cold競合を強める)ではmax4/max8がsmall positive、max2はnegativeだった:
+
+|条件|cache hit|hot10 raw hit|hot10 repeat hit|reconsolidation writes|
+|---|---:|---:|---:|---:|
+|seedなし|93/180 (51.7%)|88/120|88/111 (79.3%)|87|
+|seed max2|87/180 (48.3%)|83/120|83/111 (74.8%)|93|
+|seed max4|93/180 (51.7%)|91/120|91/111 (82.0%)|87|
+|seed max8|93/180 (51.7%)|91/120|91/111 (82.0%)|87|
+
+解釈: max2ではcold topicも2へ饱和し、hot/coldのscore差が潰れるため悪化する。max4とmax8は短期runでは同じで、hot topicのquery頻度自体がcache accessを増やすため効果は大きくないが、cap競合下ではhot repeat hitを+2.7pt改善した。したがって**現行IMPORTANCE_MAX=8は少なくともmax2より安全で、短期synthetic上はmax4と同等**であり、今回は変更しない。半減期7日と上限8の実使用較正には、日をまたぐ本運用query logが必要。
+
+### write-back consolidationの監査
+
+現行write pathを辿ると、canonical fact/event/time memoryは`generate()`でcopy cacheへ書く前にknowledge_index/experience_indexへ永続化済みで、reconsolidated episodeもindex由来である。一方、parseできない自然文/noiseはselective writeによりそもそもcopy cacheへ入らない。したがって「copy cacheにだけ存在する有用なcanonical knowledge」は現architectureには存在せず、write-back consolidationはindexの重複かnoiseの再parseにしかならない。**Q19のwrite-back consolidationは現hierarchical designでは不要としてclose**する。将来cache-onlyのfree-form semantic memoryを入れる場合は再検討が必要。
+
+### episode monopolyの実分布測定
+
+committed `hermes_knowledge.json` 1556 topicのcanonical fact episode長を測ると、min18 / median36 / p90 48 / p99 76 / max115 tokensだった。cap4096に対し最大でも2.8%で、cap160ですら超過episodeは0件。#75のcap70 monopolyは、長さ57のfiller episodeがcapの81%を占める人工条件だった。したがって現在のwiki/pokemon fact運用ではepisode分割や要約は不要と判断し、実装しない。
+
+残る例外はtime-query canonicalである。`canonical_time_event_text`は同一日eventをunboundedに連結するため、1日に多数eventを書く運用では大episodeが再発し得る。topic query側はlatest 5 eventsへ制限済み。今後の採用判断は、実運用でp99 episode長/capが25%を超えるか、long-form passage memoryを入れる時に再評価する。
+
+### regression
+
+server reconsolidation全項目、rewrite importance、importance reconsolidation(decay/cap含む)はpass。crowding stressはrecall 20/20 + wiki-interleave 7/7、realworld stressは26/26を維持。CPU speedは10.711ms/token(6.427ms/char、3token短答)で#105と同等。今回の変更はserverのimportance key lookupとprobe/test追加のみで、model inference pathは不変。

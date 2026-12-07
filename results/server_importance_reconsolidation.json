@@ -37,5 +37,11 @@
       "rewrite_access": 2.0,
       "importance": 2.0
     }
-  ]
+  ],
+  "personal_rewrite_result": {
+    "rewrite_present": true,
+    "rewrite_access": 2.0,
+    "importance": 2.0,
+    "index_ok": true
+  }
 }

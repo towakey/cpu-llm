@@ -123,10 +123,28 @@ def run_rewrite(seeding):
     }
 
 
+def run_personal_rewrite():
+    reset()
+    srv.IMPORTANCE_SEEDING = True
+    post("好きな食べ物はすしです。")
+    post("好きな食べ物は？")
+    srv.bump_importance("fact:user:食べ物")
+    post("いや、好きな食べ物は刺身です。")
+    corrected = srv.encode(srv.canonical_fact_text("user:食べ物", ["刺身"]))
+    rewrite_present, rewrite_access = cache_access(corrected)
+    return {
+        "rewrite_present": rewrite_present,
+        "rewrite_access": rewrite_access,
+        "importance": srv.importance_value("fact:user:食べ物"),
+        "index_ok": srv.knowledge_index.get("user:食べ物") == ["刺身"],
+    }
+
+
 results = [run(False), run(True)]
 rewrite_results = [run_rewrite(False), run_rewrite(True)]
+personal_rewrite_result = run_personal_rewrite()
 server.shutdown()
 server.server_close()
-payload = {"cap": int(os.environ["MAX_COPY_ENTRIES"]), "results": results, "rewrite_results": rewrite_results}
+payload = {"cap": int(os.environ["MAX_COPY_ENTRIES"]), "results": results, "rewrite_results": rewrite_results, "personal_rewrite_result": personal_rewrite_result}
 RESULT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(payload, ensure_ascii=False))

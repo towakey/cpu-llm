@@ -2348,3 +2348,21 @@ Q24残件のうち、`12月5日に映画を見た` のようなabsolute date adj
 - scaling 49/49(noise 5/5含む)、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。少なくともcanonical fact/event memoryでは、adaptive write scanを外しても検証済みbenchmark上の退行はなく、write wallを大きく削れた。これはwrite gate学習が不要だったというより、現行serverではwrite selectionが外部layerへ移ったためmodel内gateが重複した、という解釈が正しい。未検証の自由記述writeやSELECTIVE_WRITEを外した運用ではnoise crowdingリスクが残る。残るwrite wallはappend時のkey/value/valid/access連結とeviction/compaction管理で、read wallはconv/attentionの全列再計算。
+
+
+## 2026-12-07 #120: copy-cache writeのdead grad除去とappend batching(採用)
+
+#119後のwiki300 write 37.610secをさらにwrite pathを見直した。2点のexact最適化を行った。
+
+1. copy-cache branchで使われない `grad_c` のzero tensor確保を除去。copy-cacheではfast-weight式のrank-1 updateを使わずentry appendするため、`grad_c`は完全なdead computationだった
+2. `COPY_WRITE_MODE=full` + write-only + batch1 + replacement無効の条件では、copy-cache内容がwrite recurrenceへfeed backしない。そこでtokenごとの `torch.cat` をやめ、chunk内のnew entriesをlistへ保持し、EOS/compaction/evictionが必要な時点またはchunk終端で一度だけmaterializeする。compaction/evictionが発生する時点では従来と同じ順序でpending entriesをmergeしてから処理するため、最終stateは従来appendと一致する
+
+検証:
+
+- `test_write_only_update.py`: 通常writeとwrite-only batch appendでmemory state bitwise一致。force/non-force両方、さらにepisode compaction+evictionを有効化してmax_entries=96でrepeat writeしたcaseもbitwise一致
+- wiki80 copy: 80/80 exact維持、write 5.430→3.666sec(#119比32.5%削減)
+- wiki300 copy: 300/300 exact維持、write 37.610→14.932sec(#119比60.3%削減、#116比82.2%削減)
+- wiki300 write+query合计118.140→94.527sec(#119比20.0%削減、#116比42.1%削減)
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。write costはwiki300で147.122sec(#115時点)→14.932secまで下がり、write wallはほぼ解消された。残るwrite costはchunk境界ごとのcache materialize copyとeviction/compaction管理。さらに削るにはcross-chunk persistent capacity/index構造が必要だが、query側のconv/attention再計算が次の大きなwallになった。

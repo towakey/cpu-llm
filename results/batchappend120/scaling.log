@@ -1,0 +1,1 @@
+{"exact": 49, "total": 49, "groups": {"length-1": {"exact": 5, "total": 5}, "length-2": {"exact": 5, "total": 5}, "length-3": {"exact": 5, "total": 5}, "length-4": {"exact": 5, "total": 5}, "length-6": {"exact": 5, "total": 5}, "length-8": {"exact": 5, "total": 5}, "schema": {"exact": 4, "total": 4}, "multi": {"exact": 10, "total": 10}, "noise": {"exact": 5, "total": 5}}}

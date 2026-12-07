@@ -35,6 +35,19 @@ def build_model():
     return model, meta["stoi"]
 
 
+def configure_episode_eviction(model, stoi, max_entries):
+    for block in model.blocks:
+        if hasattr(block, "copy_episode_compaction"):
+            block.copy_episode_eviction = True
+            block.copy_episode_compaction = True
+            block.copy_rewrite_boost = 1.0
+            block.max_copy_entries = max_entries
+            block.copy_episode_eos_token_id = stoi.get("◆", -1)
+            block.copy_episode_prompt_end_token_id = stoi.get("は？\n応答: ", -1)
+            block.copy_episode_prompt_start_token_id = stoi.get("ユーザー: ", -1)
+            block.copy_episode_separator_token_id = stoi.get("\n", -1)
+
+
 @torch.no_grad()
 def write_state(model, stoi, write_only, copy_write_force):
     state = None
@@ -69,6 +82,25 @@ def main():
     for force in (False, True):
         baseline = write_state(model, stoi, write_only=False, copy_write_force=force)
         fast = write_state(model, stoi, write_only=True, copy_write_force=force)
+        assert_same(baseline, fast)
+    configure_episode_eviction(model, stoi, max_entries=96)
+    for force in (False, True):
+        baseline = None
+        fast = None
+        texts = [
+            "ユーザー: 好きな食べ物は？\n応答: すしです。◆\n",
+            "ユーザー: 東京とは？\n応答: 日本の首都です。◆\n",
+        ] * 4
+        for text in texts:
+            ids = ms.encode(text, stoi)
+            for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
+                x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
+                _, baseline = model(x, memory_state=baseline, update_memory=True, return_memory_state=True, copy_write_force=force, write_only=False)
+        for text in texts:
+            ids = ms.encode(text, stoi)
+            for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
+                x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
+                _, fast = model(x, memory_state=fast, update_memory=True, return_memory_state=True, copy_write_force=force, write_only=True)
         assert_same(baseline, fast)
     print("write-only state: exact match")
 

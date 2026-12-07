@@ -464,7 +464,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週", "来月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -636,7 +636,7 @@ def split_event_adjunct(action):
 
 def is_future_time_word(time_word):
     canonical_time = canonical_time_word(time_word)
-    return canonical_time in ("明日", "明後日") or bool(re.fullmatch(r"[0-9]+日後", canonical_time))
+    return canonical_time in ("明日", "明後日", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time))
 
 
 def is_future_write_time(time_word):
@@ -1275,6 +1275,17 @@ def time_range(time_word):
         first = today.replace(day=1)
         last_month_end = first - timedelta(days=1)
         return (last_month_end.replace(day=1).isoformat(), last_month_end.isoformat())
+    if time_word == "来週":
+        week_start = today + timedelta(days=7 - today.weekday())
+        return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "来月":
+        first = today.replace(day=1)
+        if first.month == 12:
+            next_first = first.replace(year=first.year + 1, month=1)
+        else:
+            next_first = first.replace(month=first.month + 1)
+        month_end = (next_first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        return (next_first.isoformat(), month_end.isoformat())
     return None
 
 

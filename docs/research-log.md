@@ -2995,3 +2995,23 @@ Q24 frontierの未来event残件として、day精度のrelative future `N日後
 - event suite 53/53、全regression無退行
 
 判断: **採用**。範囲性の`来週`/`来月`はrange semanticsが必要で別件。`N週間後`も未対応。
+
+## 2026-12-07 #153: `来週`/`来月` future range event(採用)
+
+Q24 frontierの範囲性未来event。`来週映画を見る`/`来月引っ越しをする予定`はday精度を持たないrange eventで、既存の`先週`/`先月` vague range基盤(EVENT_RANGE_KEY)に乗せた。
+
+変更:
+
+- `EVENT_TIME_WORDS`に`来週`/`来月`を追加
+- `is_future_time_word`に追加し、writeは`予定`付きfuture pathへ、queryは`何をする？` suffixへ自動分岐
+- `time_range`に`来週`=次ISO week(Mon-Sun)、`来月`=次暦月を追加
+
+検証:
+
+- `来週旅行を計画する`→range(次週Mon-Sun)で索引化、`来週は何をする？`で`来週旅行を計画する予定。`
+- `来月は何をする？`も同様
+- rollover: 週が過ぎると`先週は何をした？`で`来週旅行を計画する予定でした。`と過去参照render(surface保持+予定でした)
+- `来週映画を見た`のような過去形+未来rangeはwrite拒否(保守)
+- event suite 56/56、全regression無退行
+
+判断: **採用**。既知の限界: 週の途中では`来週`が翌週を指すようになるため、進行中の週のplanは`今週`queryが必要だが`今週`/`今月`は時制曖昧のため未対応。range eventはday precisionを持たないため、date指定correction/cancellationは効かない(保守的に全件候補)。`N週間後`も未対応。

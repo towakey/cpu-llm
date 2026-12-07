@@ -138,6 +138,19 @@ srv.memory_state = None
 relative_future_expected = "3日後切符を買う予定\n葉書を書く予定。"
 relative_future_actual = post("3日後は何をする？")
 relative_future_kanji_actual = post("三日後は何をする？")
+os.environ["MEMORY_TODAY"] = "2026-12-07"
+post("来週旅行を計画する")
+post("来月引っ越しをする予定")
+srv.memory_state = None
+week_future_expected = "来週旅行を計画する予定。"
+week_future_actual = post("来週は何をする？")
+month_future_expected = "来月引っ越しをする予定。"
+month_future_actual = post("来月は何をする？")
+os.environ["MEMORY_TODAY"] = "2026-12-21"
+srv.memory_state = None
+week_rollover_expected = "来週旅行を計画する予定でした。"
+week_rollover_actual = post("先週は何をした？")
+os.environ.pop("MEMORY_TODAY", None)
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -256,6 +269,13 @@ result = {
     "relative_future_actual": relative_future_actual,
     "relative_future_exact": relative_future_actual == relative_future_expected,
     "relative_future_kanji_exact": relative_future_kanji_actual == relative_future_expected,
+    "week_future_expected": week_future_expected,
+    "week_future_actual": week_future_actual,
+    "week_future_exact": week_future_actual == week_future_expected,
+    "month_future_exact": month_future_actual == month_future_expected,
+    "week_rollover_expected": week_rollover_expected,
+    "week_rollover_actual": week_rollover_actual,
+    "week_rollover_exact": week_rollover_actual == week_rollover_expected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

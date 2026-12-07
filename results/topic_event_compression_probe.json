@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "events": 6,
+      "canonical_tokens": 55,
+      "answer_chars": 32,
+      "completion_tokens": 42,
+      "latency_s": 0.5809,
+      "exact": true,
+      "answer_prefix": "6日前・5日前・4日前・3日前・2日前・1日前に映画を見ました。"
+    },
+    {
+      "events": 10,
+      "canonical_tokens": 80,
+      "answer_chars": 49,
+      "completion_tokens": 67,
+      "latency_s": 0.8825,
+      "exact": true,
+      "answer_prefix": "10日前・9日前・8日前・7日前・6日前・5日前・4日前・3日前・2日前・1日前に映画を見ました。"
+    },
+    {
+      "events": 20,
+      "canonical_tokens": 150,
+      "answer_chars": 99,
+      "completion_tokens": 137,
+      "latency_s": 1.6532,
+      "exact": true,
+      "answer_prefix": "20日前・19日前・18日前・17日前・16日前・15日前・14日前・13日前・12日前・11日前・10日前・9日前・8日前・7日前・6日前・5日前・4日前・3日前・2日前・1日前に映画を見ました。"
+    },
+    {
+      "events": 40,
+      "canonical_tokens": 290,
+      "answer_chars": 199,
+      "completion_tokens": 277,
+      "latency_s": 3.518,
+      "exact": true,
+      "answer_prefix": "40日前・39日前・38日前・37日前・36日前・35日前・34日前・33日前・32日前・31日前・30日前・29日前・28日前・27日前・26日前・25日前・24日前・23日前・22日前・21日前・20日前・19日前・18日前・17日前・"
+    }
+  ],
+  "token_budget": 120
+}

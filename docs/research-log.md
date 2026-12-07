@@ -2021,3 +2021,47 @@ correction系regex(negative/replacement/count correction/count reduction)も同�
 ### 限界
 
 `で` は場所だけでなく手段・様態も含むadjunctとして扱う。複数adjunct、postpositional以外の複文、三人称の帰属、未来予定は未対応。canonical object-first語順は自然な日本語として許容できる範囲だが、入力surfaceそのものは保存しない。今回はparser拡張の最小範囲であり、topic query全件参照や発話単位履歴は未解決のまま。
+
+## 108. topic query全件参照——圧縮可能なら全件、長すぎる場合は件数+最新5件(2026-12-07)
+
+Q24の上位残件だったtopic query全件参照を階層memoryらしい形で実装した。学習なし、serverのみ。
+
+### 設計
+
+従来 `canonical_event_text` は無条件に最新5件だけをcanonical answerへ載せていた。persistent indexには全件あるが、topic queryでは古いeventの存在自体が回答から分からなかった。
+
+新しい規則:
+
+1. まず全eventを `compressed_event_phrases` へ通す
+2. 5件以下、または全件圧縮canonicalが **120 token以内** なら全件を回答する
+3. それより長い場合だけ、`N件の記録があります。` のcoverage sentenceを先頭へ付け、最新5件相当を載せる
+
+これにより、同じactionの時間まとめで短く表現できる場合は古いeventも落とさない。長い場合は無制限連結をせず、件数だけは正しく参照する。120 tokenは `MAX_EVENT_ANSWER_TOKENS` で調整できる。
+
+### compression scaling probe
+
+`probe_topic_event_compression.py` で同じactionを `N日前映画を見ました` として圧縮したanswerを測った。semantic updateなし・forced copy writeというserver reconsolidationと同じ経路。
+
+|events|canonical tokens|answer chars|exact|latency|
+|---:|---:|---:|---:|---:|
+|6|55|32|yes|0.581s|
+|10|80|49|yes|0.883s|
+|20|150|99|yes|1.653s|
+|40|290|199|yes|3.518s|
+
+注目点: 40件までexactだった。つまり#59/#60で問題になった長大answer劣化は、単に件数が多いからではなく、未圧縮の高重複suffix連結に強く依存する。time句を `・` へ畳み込んだ構造的な圧縮はcopy cacheが安定して再生できる。一方CPU latencyは線形に増えるため、20件1.65s・40件3.52sを通常回答へ使うのは実用的でない。そこで120 token budgetを採用した。10件/80 tokenは0.88sで許容域、20件/150 tokenはbudget超過としてfallbackする。
+
+### 実HTTP検証
+
+`test_server_event_memory` を更新:
+
+- 6件の同action event(昨日/今日/今朝/さっき/先週/先月)に対し、従来は最新5件 `今日・今朝・さっき・先週・先月` だけだったが、今は全件 `昨日・今日・今朝・さっき・先週・先月に映画を見ました。` をexact再生。cache clear後と `経験を教えて` formもexact
+- 20件の同action eventをindexへ入れた場合、全件連結はbudget超過なので `20件の記録があります。\n5日前・4日前・3日前・2日前・1日前に仕事を片付けた。` をexact再生。coverageは失われず、詳細は最新側へ限定される
+
+### regression/CPU
+
+event memory/count correction/repetition/relative time/replacementは全pass。realworld stress **26/26**、crowding stress **recall 20/20 + wiki-interleave 7/7**維持。CPU speed **10.380ms/token(6.228ms/char、3token短答)**で退行なし。model inference pathは不変。
+
+### 残課題
+
+これは全件を常に文章へ展開する機能ではない。圧縮できる時は全件、長い時は件数+最新詳細という階層的応答である。古いevent内容そのものはtime queryや将来のsemantic retrievalで選択する必要がある。token budget 120は今回のlatency測定に基づくheuristicで、実使用での最適値は未較正。また同じactionでもcount>1 occurrenceはgrouping条件上ばらけるため、圧縮効率は下がる。

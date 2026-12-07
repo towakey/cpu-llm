@@ -720,6 +720,7 @@ def delete_experience_event(topic, event, target_date=None):
 
 
 MAX_EVENTS_PER_RESPONSE = 5
+MAX_EVENT_ANSWER_TOKENS = int(os.environ.get("MAX_EVENT_ANSWER_TOKENS", "120"))
 EVENT_ORDER_KEY = "__order__"
 EVENT_COUNT_KEY = "__counts__"
 EVENT_DATE_KEY = "__dates__"
@@ -825,9 +826,14 @@ def compressed_event_phrases(topic, events):
 
 
 def canonical_event_text(topic, events):
+    prompt = f"ユーザー: {topic}の経験は？" + chr(10) + "応答: "
+    all_answer = "\n".join(compressed_event_phrases(topic, events)) + "。"
+    full_text = prompt + all_answer + "◆" + chr(10)
+    if len(events) <= MAX_EVENTS_PER_RESPONSE or len(encode(full_text)) <= MAX_EVENT_ANSWER_TOKENS:
+        return full_text
     shown_events = events[-MAX_EVENTS_PER_RESPONSE:]
-    answer = "\n".join(compressed_event_phrases(topic, shown_events)) + "。"
-    return f"ユーザー: {topic}の経験は？" + chr(10) + f"応答: {answer}◆" + chr(10)
+    answer = str(len(events)) + "件の記録があります。\n" + "\n".join(compressed_event_phrases(topic, shown_events)) + "。"
+    return prompt + answer + "◆" + chr(10)
 
 
 def experience_order():

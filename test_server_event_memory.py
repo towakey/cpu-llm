@@ -41,7 +41,7 @@ def post(content):
 events = [prefix + "映画を見ました" for prefix in ("昨日", "今日", "今朝", "さっき", "先週", "先月")]
 for event in events:
     post(event)
-expected = "今日・今朝・さっき・先週・先月に映画を見ました。"
+expected = "昨日・今日・今朝・さっき・先週・先月に映画を見ました。"
 actual = post("映画の経験は？")
 srv.memory_state = None
 after_evict = post("映画の経験は？")
@@ -62,6 +62,12 @@ multi_actual = post("音楽の経験は？")
 post("今日家でカレーを食べた")
 place_expected = "今日カレーを家で食べた。"
 place_actual = post("カレーの経験は？")
+many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
+srv.experience_index["仕事"] = many_events
+srv.save_experience_index(srv.experience_index)
+srv.memory_state = None
+many_expected = "20件の記録があります。\n5日前・4日前・3日前・2日前・1日前に仕事を片付けた。"
+many_actual = post("仕事の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -86,6 +92,9 @@ result = {
     "place_actual": place_actual,
     "place_exact": place_actual == place_expected,
     "place_index_ok": srv.experience_index.get("カレー") == ["今日カレーを家で食べた"],
+    "many_expected": many_expected,
+    "many_actual": many_actual,
+    "many_exact": many_actual == many_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

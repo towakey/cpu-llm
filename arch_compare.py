@@ -1447,10 +1447,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         outputs = []
         chain_prev = None
         for t in range(seq_len):
-            if write_only:
-                # write-only callers discard logits; read outputs cannot affect the memory-write recurrence
-                outputs.append(torch.zeros(batch, self.memory_dim, device=z.device, dtype=z.dtype))
-            else:
+            if not write_only:
                 out_s = torch.bmm(mem_s, sq[:, t].unsqueeze(-1)).squeeze(-1)
                 if self.copy_cache:
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
@@ -1610,9 +1607,13 @@ class DualNextTokenMemoryBlock(nn.Module):
                     elif bool((similarity[index, index + 1:] > 0.999).any()):
                         keep[index] = False
                 mem_c = (flat_keys[keep].unsqueeze(0), values[0][keep].unsqueeze(0), flat_valid[keep].unsqueeze(0), cache_token_ids[0][keep].unsqueeze(0), access[0][keep].unsqueeze(0))
-        y = torch.stack(outputs, dim=1)
-        x = residual + self.out_proj(y)
-        x = x + self.mlp(self.ln_mlp(x))
+        if write_only:
+            # write-only callers discard logits; output projection/MLP cannot affect the write recurrence
+            x = residual
+        else:
+            y = torch.stack(outputs, dim=1)
+            x = residual + self.out_proj(y)
+            x = x + self.mlp(self.ln_mlp(x))
         if return_state:
             return x, (mem_s, mem_c), (mom_s, mom_c)
         return x
@@ -1734,7 +1735,10 @@ class TinyConvGqaNextMemory(nn.Module):
                 new_state = (memory, momentum)
             else:
                 x = block(x)
-        logits = self.head(self.ln_f(x))
+        if write_only:
+            logits = x.new_empty((idx.size(0), 0, self.head.out_features))
+        else:
+            logits = self.head(self.ln_f(x))
         if not update_memory and direct_source is not None and idx.size(0) == 1:
             direct = getattr(direct_source, "copy_direct_last", None)
             if direct is not None and direct_source.copy_direct_boost:

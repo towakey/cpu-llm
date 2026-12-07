@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#126)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#127)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#126反映)
+## 2026-12-07時点の状態と次の手(#127反映)
 
-### 12-06/07セッションの成果(#93-#126、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#127、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -35,6 +35,7 @@
 - chain direct copy bypass(#124): exact/span lock済みepisodeのcontinuationはmodel forwardをskipしてcache token列を直接replay。wiki300 query 68.185→10.493sec(84.6%削減)、wiki80 17.045→1.591sec、全regression無退行。server/evalenvでdefault on。lock済みmemory応答はtemperatureでもdeterministicになる意図的挙動
 - exact prompt lock(#125): exact matchでも初回tokenからanswer_startへlockし、direct replay access markingをepisode-local化。wiki300 query 10.493→1.450sec、wiki80 1.591→0.371sec、全regression無退行。server/evalenvでdefault on
 - locked episode bulk replay(#126): lock済みepisodeをtoken-by-tokenでなくEOSまで一括emit。wiki300 query 1.450→0.566sec、wiki80 0.371→0.139sec、全regression無退行
+- write-only output/head skip(#127): inference writeでcallerが捨てるoutput projection/MLP/vocab headをskip。state bitwise一致、wiki300 write 15.523→13.932sec、全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -52,7 +53,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #126】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #127】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

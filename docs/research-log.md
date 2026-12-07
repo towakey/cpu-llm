@@ -2494,3 +2494,22 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。wiki300 exact copy queryは#111前の173.584secから0.566secまで下がった。これはmodel精度改善ではなく、exact memory episodeのdecodeをlookup/replayへ寄せたinference path変更である。残るquery costはprompt encodeとcache ids照合、server write/update、partialまたはfree-form generation。exact canonical retrievalのCPU costはほぼ消えた。
+
+## 2026-12-07 #127: write-only output/head skip(採用)
+
+write path profileではmemory update loopが主wallだが、`write_only=True`のinference writeではcallerがlogitsを捨てるにもかかわらず、memory block末尾のoutput projection/MLPとmodel末尾のvocab headを全position分計算していた。これらはwrite recurrenceへfeed backしないdead computationだった。
+
+実装:
+
+- `write_only=True`ではcopy read output zero列を作らず、memory block末尾のout_proj/MLPをskipしてresidualを返す
+- model側でもwrite-only時はvocab headをskipし、空logits tensorを返す。memory stateの計算は変更しない
+- 対象はcallerがlogitsを捨てることを明示した `write_only=True` のみ。training/read/generation pathは変更なし
+
+検証:
+
+- `test_write_only_update.py`: force/non-force・compaction/eviction込みでwrite-only state bitwise一致維持
+- wiki80 copy: 80/80 exact維持、write 3.622→3.386sec(6.5%削減)
+- wiki300 copy: 300/300 exact維持、write 15.523→13.932sec(10.2%削減)。queryは0.566→0.574secでnoise範囲
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。bitwise exactなdead computation除去。改善幅はquery最適化ほど大きくないが、write-only APIの意味と一致しリスクが低い。残るwrite wallは逐次memory update loop本体で、特にsemantic fast-weight recurrenceとPython/tensor op数。semantic writeを無効化するprobeは80 factで1.89→1.78sec程度と小幅だったため、精度リスクを取ってまで進める価値は現時点で低い。

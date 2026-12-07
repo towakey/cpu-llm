@@ -1,7 +1,59 @@
-﻿# cpu-llm 引き継ぎドキュメント(2026-12-06 最新)
+﻿# cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#73)、未解決課題は `docs/open-questions.md` を読むこと。
+
+## 2026-12-07時点の状態と次の手(main最新: 8a0663a)
+
+### 12-06/07セッションの成果(#93-#104、全てcommit/push済み)
+
+- GPU学習確立: blueprintにdriver追加承認済みでT4即利用可能。**batch32 chain training採用**——documented recipeでbs8と全benchmark完全一致(kanji/realword 10/10、scaling 49/49、multiturn全10/10、wiki80 80/80)、sample throughput約3.2x(#101)。GPU学習は `BATCH_SIZE=32` 標準
+- 実運用bug修正: echo lock-in(#94/#95、server側query echo除去)、negative-compound correction(#100)
+- **knowledge 1556件**(wiki531+pokemon1025)commit済みhermes_knowledge.json。validate 30/30 fresh+evicted
+- test_server_realworld_stress.py 26/26全pass——実運用混合benchmarkの回帰基準
+- 週/月単位の日付解決実装済み(#99)
+- negative results: echo混入学習は正recipeでも無効確定(#103)。chain trainingはretrievalを鋭くする反面echo_qaを悪化(0/11)——server echo filteringは必須防御層
+
+### 最重要frontier: personal/encyclopedic memory混線(Q26)
+
+実運用スケールで**personal fact recall 14/20**に劣化(#102、crowding stress)。bisectで原因特定済み:
+- pure personal-onlyなら10/10——entry混雑自体は無害
+- **wiki query時のreconsolidation writeがpersonal retrievalを壊す**(全episode同一「好きなXは？」schemaで構造的にほぼ同一keyのため)
+- schema衝突型: 好きな野菜(personal)と野菜(wiki topic)がbare key同一でknowledge_index上merge
+
+schema分離training(GENERIC_RATIO=0.5)は**同一topic分離に失敗**(#104)——surface schema差はkey discriminatorとして不十分。ただしgeneric schema自体は機能するようになった。
+
+**次の実装手(方針決定済み): server側namespace routing**
+1. personal factはknowledge_indexで `user:食べ物` 等のnamespaced keyに格納(write/query両パス)
+2. canonical_fact_textはnamespaceを剥がしてrender(モデルのtrained schemaは変えない)
+3. query formでrouting: `好きなXは？`→personal namespace、`Xとは？/について教えて`→encyclopedic namespace
+4. reconsolidateは該当namespace episodeのみ注入——cache内競合を構造的に排除
+5. negative-compound correctionパスもnamespace対応
+
+検証合格条件: test_server_crowding_stress.pyでrecall 20/20+wiki-interleave全pass、かつtest_server_realworld_stress.py 26/26維持。
+
+### 学習運用ルール(必読)
+
+- **documented recipe厳守**: EPISODIC_RATIO=0.4 NEGATIVE_RATIO=0.6 DELIM_RATIO=0.35 REPEAT_RATIO=0.25 NOVEL_KIND_RATIO=0.8 VARIETY_RATIO=0.5 PREFIX_RATIO=0.5 KANJI_RATIO=0.3 REALWORD_RATIO=0.2、INIT_CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt、MAX_ITERS=1500、BATCH_SIZE=32、TRAIN_DEVICE=cuda、DATA_DIR=data/japanese_greedy640。低NOVEL_KIND_RATIOはretrieval回路を破壊(scaling 1/49壊滅事故あり)
+- 学習は1本ずつserialで(並行効率は未検証——誤記訂正済み)
+- evalenv.shのsource必須。MSYS quirk: child bash script内exportはpythonに伝播しない——inline env varかsourceで起動
+- 採用条件: 全benchmark無退行+CPU実用性確認
+
+### 残りfrontier(優先度順)
+
+1. **namespace routing実装**(上記、最優先)
+2. crowding型1/2の残機構調査: namespace routing後も残るなら、正しいepisodeがreconsolidate済みでもwrong replayされる現象のcache状態調査
+3. Q19: importance実使用較正、write-back consolidation、大episode monopoly
+4. Q24残り: topic query全件参照、発話単位履歴、三人称/場所/未来/複文parser、semantic retrieval
+5. width/容量scaling: bs32で大規模学習が現実的になったのでN_EMBD拡大の再検証も可能
+6. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
+
+### 運用メモ
+
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式、最新はid36(#104)
+- gh CLI無し——Issue確認はgit toolかwebで
+- ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
+- echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
 
 ## プロジェクトの目的(ユーザーの言葉)
 

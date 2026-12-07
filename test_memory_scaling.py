@@ -34,7 +34,12 @@ def update(model, text, stoi, state=None):
 def generate(model, stoi, itos, prompt, state, max_tokens=60):
     ids = encode("ユーザー: " + prompt + "\n応答: ", stoi)
     episode_boost = float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "0"))
-    episode_bias = ac.prompt_episode_bias(state, ids, stoi.get("◆"), episode_boost)
+    exact_match = None
+    episode_result = ac.prompt_episode_bias(state, ids, stoi.get("◆"), episode_boost, return_match=True)
+    if episode_result is not None:
+        episode_bias, exact_match = episode_result
+    else:
+        episode_bias = None
     span_match = None
     if episode_bias is None:
         span_result = ac.prompt_span_episode_bias(state, ids, stoi.get("◆"), episode_boost, stoi.get("は？\n応答: "), return_match=True)
@@ -50,7 +55,12 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
             block.copy_direct_byte_token_ids = ac.byte_token_ids(itos)
         if hasattr(block, "chain_prev_batched"):
             block.chain_prev_batched = None
-    if span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
+    exact_lock = exact_match is not None and os.environ.get("COPY_EPISODE_EXACT_LOCK", "1") != "0"
+    if exact_lock:
+        for block in model.blocks:
+            if hasattr(block, "chain_prev_batched"):
+                block.chain_prev_batched = exact_match["answer_start"]
+    elif span_match and span_match["matches"] == 1 and os.environ.get("COPY_EPISODE_SPAN_LOCK", "1") != "0":
         for block in model.blocks:
             if hasattr(block, "chain_prev_batched"):
                 block.chain_prev_batched = span_match["answer_start"]

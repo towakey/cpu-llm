@@ -2453,3 +2453,23 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。これはbitwise exactな最適化ではなく、direct copy boostが実質的に行っていたepisode replayをdeterministicなdecoding fast pathとして明示する変更である。特にserver default temperature>0では、lock済みmemory episodeの応答はsamplingせずcache通り返すようになる。一方でexact/span match済みepisodeは自由生成ではなくmemory retrievalなので、この挙動はCPU thesisに合う。wiki300 queryは#111前の173.584secから10.493secまで下がり、copy応答の実用性costを大きく削れた。残るquery wallは各query最初のentry選択で行うfull cache scanと、cross-chunk persistent capacity/index管理。
+
+## 2026-12-07 #125: exact prompt lockとcopy access local marking(採用)
+
+#124後のwiki300 query 10.493secをprofileすると、exact matchでも初回model forwardが残り、その後もtokenごとの `mark_copy_access` が全cache episode scanを行っていた。`prompt_episode_bias`は既にanswer-start位置を計算していたが返していなかった。
+
+実装:
+
+- `prompt_episode_bias(..., return_match=True)`がanswer_start/end/matchesを返すようにした
+- `COPY_EPISODE_EXACT_LOCK=1`ではexact prompt match時もspan lockと同様に `chain_prev_batched=answer_start`で開始し、#124のbypassが初回tokenから効くようにした
+- direct replay中のaccess markingは全episode scanせず、現在entryから前後のEOS境界だけをscanして該当episodeへ+1する。2token目以降はactive episode中なのでskipし、EOSでresetする。episode segmentation未設定時は従来通りentry単位incrementへfallback
+- production memory_serverとevalenvでexact lockをdefault on。`COPY_EPISODE_EXACT_LOCK=0`で無効化できる
+
+検証:
+
+- exact matchした長いcopy answerは7 output tokenに対しmodel forward 0回
+- wiki80 copy: 80/80 exact維持、query 1.591→0.371sec(#124比76.7%削減)
+- wiki300 copy: 300/300 exact維持、query 10.493→1.450sec(#124比86.2%削減)。writeはnoise範囲
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。exact prompt一致時の応答はretrieval lookupであり、初回forwardでkey scoreへ仲裁させる意味は小さい。ただしこれは#124同様bitwise exact最適化ではなく、exact episode biasによる強い選択をdeterministic lockへ明示化する変更。残るquery costはprompt id encode/cache ids照合とPython decodeループで、copy retrieval自体はほぼmodel-freeになった。partial/span queryやfree-form generationは従来pathが残る。

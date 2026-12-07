@@ -28,5 +28,5 @@ finally:
 
 assert actual == "すしと天ぷらです。", actual
 assert len(tokutil.encode(actual, stoi)) >= 5
-assert calls[0] <= 2, calls[0]
+assert calls[0] == 0, calls[0]
 print("copy chain bypass: exact match")

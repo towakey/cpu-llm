@@ -809,7 +809,7 @@ def byte_token_ids(itos):
     return frozenset(int(index) for index, token in items if len(token) == 1 and 0x80 <= ord(token) <= 0xFF)
 
 
-def prompt_episode_bias(state, prompt_ids, eos_token_id, boost):
+def prompt_episode_bias(state, prompt_ids, eos_token_id, boost, return_match=False):
     if not boost or state is None:
         return None
     mem_c = state[0][1]
@@ -836,6 +836,8 @@ def prompt_episode_bias(state, prompt_ids, eos_token_id, boost):
         return None
     bias = torch.zeros(cache_ids.numel(), dtype=torch.float32, device=cache_ids.device)
     bias[start:min(end + 1, cache_ids.numel())] = boost
+    if return_match:
+        return bias, {"answer_start": start, "end": end, "matches": int(matches.numel())}
     return bias
 
 
@@ -1060,7 +1062,20 @@ class DualNextTokenMemoryBlock(nn.Module):
             boost = boost * self.copy_direct_byte_ratio
         self.chain_prev_batched = entry + 1
         self.copy_direct_last = (token_id, 1.0, boost)
-        self.mark_copy_access(cache_token_ids, access, entry)
+        if self.copy_access_active_episode is None:
+            if self.copy_episode_eos_token_id >= 0:
+                start = entry
+                while start > 0 and int(cache_token_ids[0, start - 1].item()) != self.copy_episode_eos_token_id:
+                    start -= 1
+                end = entry
+                while end < cache_token_ids.size(1) and int(cache_token_ids[0, end].item()) != self.copy_episode_eos_token_id:
+                    end += 1
+                access[0, start:min(end + 1, cache_token_ids.size(1))] += 1.0
+                self.copy_access_active_episode = start
+            else:
+                access[0, entry] += 1.0
+        if token_id == self.copy_episode_eos_token_id:
+            self.copy_access_active_episode = None
         return token_id
 
     def mark_copy_access(self, cache_token_ids, access, entry):

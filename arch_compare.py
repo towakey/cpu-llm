@@ -1481,17 +1481,15 @@ class DualNextTokenMemoryBlock(nn.Module):
                     out_c = torch.bmm(mem_c, cq[:, t].unsqueeze(-1)).squeeze(-1)
                 outputs.append(torch.cat([out_s, out_c * self.copy_output_scale], dim=-1))
             if update and t > 0:
-                key_s = sk[:, t - 1].unsqueeze(-1)
-                pred_s = torch.bmm(mem_s, key_s).squeeze(-1)
-                error_s = pred_s - sv[:, t]
-                grad_s = torch.bmm(error_s.unsqueeze(-1), key_s.transpose(1, 2))
+                if semantic_update:
+                    key_s = sk[:, t - 1].unsqueeze(-1)
+                    pred_s = torch.bmm(mem_s, key_s).squeeze(-1)
+                    error_s = pred_s - sv[:, t]
+                    grad_s = torch.bmm(error_s.unsqueeze(-1), key_s.transpose(1, 2))
                 key_c = ck[:, t - 1].unsqueeze(-1)
                 if self.copy_cache:
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
-                    if self.copy_write_mode == "full":
-                        pred_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
-                        error_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
-                    else:
+                    if self.copy_write_mode != "full":
                         null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
                         query = key_c.transpose(1, 2)
                         beta = context_beta[:, t - 1].unsqueeze(1)
@@ -1527,15 +1525,16 @@ class DualNextTokenMemoryBlock(nn.Module):
                 alpha_s = alpha_t[:, 0:1]
                 alpha_c = alpha_t[:, 1:2]
                 if self.adaptive:
-                    scale_s = math.sqrt(self.semantic_dim)
-                    scale_c = math.sqrt(self.copy_dim)
-                    surprise_s = error_s.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_s
-                    strength_s = pred_s.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_s
-                    surprise_c = error_c.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_c
-                    strength_c = pred_c.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_c
-                    theta_s = torch.clamp(theta_s * (1.0 + F.softplus(self.theta_surprise) * surprise_s), max=0.5)
-                    alpha_s = torch.clamp(alpha_s * (1.0 + F.softplus(self.alpha_surprise) * strength_s * surprise_s), max=0.2)
+                    if semantic_update:
+                        scale_s = math.sqrt(self.semantic_dim)
+                        surprise_s = error_s.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_s
+                        strength_s = pred_s.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_s
+                        theta_s = torch.clamp(theta_s * (1.0 + F.softplus(self.theta_surprise) * surprise_s), max=0.5)
+                        alpha_s = torch.clamp(alpha_s * (1.0 + F.softplus(self.alpha_surprise) * strength_s * surprise_s), max=0.2)
                     if self.copy_write_mode != "full":
+                        scale_c = math.sqrt(self.copy_dim)
+                        surprise_c = error_c.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_c
+                        strength_c = pred_c.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_c
                         theta_c = torch.clamp(theta_c * (1.0 + F.softplus(self.theta_surprise) * surprise_c), max=0.5)
                         alpha_c = torch.clamp(alpha_c * (1.0 + F.softplus(self.alpha_surprise) * strength_c * surprise_c), max=0.2)
                 if semantic_update:

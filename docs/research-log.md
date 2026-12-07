@@ -2573,3 +2573,24 @@ cache ids matching/index構造の前段として、`prompt_episode_bias`のfull 
 - serverでは各応答後にmemory writeとcloneがあり、cache ids tensorが頻繁に差し替わるため、index invalidation/更新成本がさらに乗る
 
 判断: **不採用**。full unfoldはメモリを使うがPyTorch vectorized opとして十分速く、候補indexing/Python overheadが支配的だった。永続indexを本格実装しても現状300件規模のexact query wallは既に小さく、複雑性に見合わない。cache ids構造の次をやるなら、micro optimizationでなくepisode metadataをwrite時に併記する構造変更として測るべき。
+
+## 2026-12-07 #131: semantic_update=False/full-writeのdead error計算skip(採用)
+
+write loop profilingで、semantic update本体だけでなくadaptive gate用のerror/pred normが毎token走っていることを確認した。一方でcopy-cache full-write modeではcopy側のerror scanを既に省略しており、error_c/pred_cは常にzeroでadaptive係数へ影響しない。また`semantic_update=False`のreconsolidation writeでも、適用しないsemantic grad/normを計算していた。
+
+実装:
+
+- `semantic_update=False`ではsemantic key/pred/error/grad計算自体をskip
+- copy-cache full-write modeではcopy pred/errorとsurprise/strength normをskip(従来もzeroなのでstateへ無影響)
+- adaptiveが必要なsemantic/copy modeでは従来通り計算
+- benchmark harnessに`TEST_SEMANTIC_UPDATE=0`を追加し、semantic writeを完全skipした場合のupper boundを測定可能化
+
+検証:
+
+- write-only state: exact match
+- wiki80 write 3.386→3.149sec、query 0.142sec、exact 80/80
+- wiki300 write 13.932→13.035sec(6.4%削減)、query 0.577sec、exact 300/300
+- regression: memory scaling/multiturn/kanji/realword/episode compaction/episode eviction全pass、realworld 26/26、crowding recall 20/20 + wiki-interleave 7/7
+- upper bound probe: semantic writeを完全disableするとwiki300 write 6.842secまで下がるが、semantic memory自体を捨てるため採用対象外。ただしsemantic recurrenceがwrite時間の約半分を占めることが分かった
+
+判断: **採用**。今回の変更は「どちらにせよ状態へ効かない計算」を省くだけなのでexact。一方で残るwrite wallはsemantic recurrence本体であり、次はchunk近似でどこまで品質を保てるかを検証する価値がある。

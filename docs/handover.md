@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#130)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#131)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#130反映)
+## 2026-12-07時点の状態と次の手(#131反映)
 
-### 12-06/07セッションの成果(#93-#130、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#131、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -39,6 +39,7 @@
 - Q24進捗(#128): companion lexicon拡張+`田中さん/くん/君/ちゃん`敬称companion対応。`駅で田中くんと`もplace+companionへ正しくcanonical化。event suite・realworld/crowding無退行
 - Q24進捗(#129): 三人称subjectを`<subject>が`としてcanonical eventへ保持。`彼は昨日映画を見た`がtopic index/count correction付きで retrieval可能。event suite・realworld/crowding無退行
 - exact prompt matching index probe(#130、不採用): rare-token anchorは実wiki scanでfull unfoldより遅く、cached頻度表でもscan 22%改善どまり。query全体に占めるscan比が小さいためproduction revert。次はepisode metadataをwrite時に併記する構造変更で測るべき
+- write dead error skip(#131): semantic_update=False時のsemantic grad/normとfull-write時のzero copy error/normをskip。state bitwise一致、wiki300 write 13.932→13.035sec、全regression無退行。semantic全disable upper boundは6.842secだが品質リスクで非採用
 
 ### 学習運用ルール(必読)
 
@@ -56,7 +57,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #130】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #131】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -127,7 +128,7 @@
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。`どういう意味/のこと教えて/何なの` 系もcanonical化済み。残りは助詞省略・音声ゆれ等の未登録言い換え、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81/#91)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。persistent importanceをreconsolidate/canonical write時accessへseedするとevict済み高頻度factも残存。importanceは半減期7日・上限8の日単位lazy decay・専用store・10回batch flush。personal namespace seed漏れは修正済み。synthetic Zipfではmax2 negative、max4/8 small positiveで現行8維持。write-back consolidationは現architectureでは不要、fact episode monopolyは実分布上ほぼ非問題と判明。残りは日跨ぎ実使用log較正、time-query unbounded episode、意味的重複(research-log #46-#49/#74/#75/#82-#86/#106)
-3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文・複数adjunctなどparser拡張。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)。topic queryの全件参照は圧縮+budget+件数fallbackで対応済み(#108)
+3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは古いevent内容のtime/semantic選択、発話単位履歴、subject query/無敬称人名、未来/複文などparser拡張。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)。topic queryの全件参照は圧縮+budget+件数fallbackで対応済み(#108)
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。

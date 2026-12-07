@@ -26,7 +26,7 @@ def update(model, text, stoi, state=None):
     # overlap one token because chunk position 0 has no previous-token key to write
     for start in range(0, len(ids), ac.BLOCK_SIZE - 1):
         x = torch.tensor([ids[start:start + ac.BLOCK_SIZE]], dtype=torch.long)
-        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, write_only=True)
+        _, state = model(x, memory_state=state, update_memory=True, return_memory_state=True, semantic_update=os.environ.get("TEST_SEMANTIC_UPDATE", "1") != "0", write_only=True)
     return state
 
 

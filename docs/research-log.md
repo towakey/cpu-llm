@@ -2906,3 +2906,19 @@ free-form associative generationでは、copy-cache readが毎token全entryに�
 - absolute date suite 38/38、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。非破壊filterなので誤判定でも永続dataを失わず、godanを推測しない。残件はgodan/複合動詞の形態素辞典または学習済みcanonical化、cancellation後status履歴、複数dateをまたぐ部分重複。
+
+## 2026-12-07 #148: godan未来planの実行確定(採用)
+
+future parserは`読む/書く/買う`などのgodan dictionary-formを受け付けていたが、#144の実行確定はsuru/ichidan/polite stem中心で、`漫画を読む予定`→`読んだ`のような音便形を確認できなかった。
+
+今回は形態素推測ではなく、曖昧さの少ないnon-る godan endingに限ってexact past formを対応づけた。`う/つ/く/ぐ/す/ぬ/ぶ/む`のdictionary-formについて、casual/politeの2形だけを生成する(例: `読む`→`読んだ/読みました`、`書く`→`書いた/書きました`、`買う`→`買った/買いました`)。`行く`だけ例外として`行った`を使う。polite未来`読みます`からcasual実績`読んだ`へのmixed-register対応も、unambiguousなmasu-stem endingに限って追加した。`取ります`→`取った`のような`り` stemは、実際にユーザーがそのpast surfaceを書いた場合だけ一致させる。`読み直した`や否定形を`読む`の実行とみなすようなcompound/negative推測はしない。
+
+検証:
+
+- `12月20日に漫画を読む`+当日`今日漫画を読んだ`でtopic queryは実績だけを返す
+- `手紙を書く`+`書きました`、`切符を買う`+`買った`も同様
+- `小説を読みます`+casual`読んだ`、`席を取ります`+`取った`のmixed-registerも確認
+- `雑誌を読む予定`は`雑誌を読み直した`ではsupersedeされず両方残る
+- absolute date suite 44/44、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。対応はexact surface mappingで、未知動詞の語幹を自由推測しない。残件はhomophone/異動詞のlexical ambiguity、否定・継続・複合動詞のstatus意味論、cancellation後status履歴。

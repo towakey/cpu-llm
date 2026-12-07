@@ -1086,19 +1086,61 @@ def stored_event_dates(event):
 
 
 
+def godan_past_forms(base):
+    # exact euphony for unambiguous non-る godan endings; compounds are not decomposed
+    if len(base) < 2:
+        return ()
+    root, ending = base[:-1], base[-1]
+    if ending == "う":
+        return root + "った", root + "いました"
+    if ending == "つ":
+        return root + "った", root + "ちました"
+    if ending == "く":
+        casual = root + ("った" if base == "行く" else "いた")
+        return casual, root + "きました"
+    if ending == "ぐ":
+        return root + "いだ", root + "ぎました"
+    if ending == "す":
+        return root + "した", root + "し" + "ました"
+    if ending == "ぬ":
+        return root + "んだ", root + "に" + "ました"
+    if ending == "ぶ":
+        return root + "んだ", root + "び" + "ました"
+    if ending == "む":
+        return root + "んだ", root + "み" + "ました"
+    return ()
+
+
+def polite_godan_past_forms(stem):
+    if len(stem) < 2:
+        return ()
+    ending = stem[-1]
+    dictionary_ending = {"い": "う", "き": "く", "ぎ": "ぐ", "ち": "つ", "び": "ぶ", "み": "む", "に": "ぬ"}.get(ending)
+    if not dictionary_ending:
+        return ()
+    return godan_past_forms(stem[:-1] + dictionary_ending)
+
+
 def future_plan_action_matches(plan_action, actual_action):
     stem = None
     if plan_action.endswith("予定"):
         base = plan_action[:-2]
+        godan_forms = godan_past_forms(base)
+        if godan_forms:
+            return actual_action in godan_forms
         if base.endswith("する"):
             stem = base[:-2]
         elif base.endswith("る"):
             stem = base[:-1]
     elif plan_action.endswith("ます"):
         stem = plan_action[:-2]
+        if actual_action in polite_godan_past_forms(stem):
+            return True
+        if stem.endswith("り") and actual_action == stem[:-1] + "った":
+            return True
     if not stem or not actual_action.startswith(stem):
         return False
-    # shortcut: godan euphony and compounds are not inferred; upgrade with a real Japanese morphological analyzer
+    # shortcut: compounds and negatives are not inferred; unmapped stems use exact surface suffixes only
     return actual_action[len(stem):] in ("た", "ました", "しました", "した", "んだ", "いた", "った", "だ")
 
 

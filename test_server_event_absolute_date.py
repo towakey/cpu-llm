@@ -118,6 +118,36 @@ post("12月18日に手続きを確認する")
 post("12月18日に手続きを確認します")
 post("12月18日の手続きはキャンセル")
 duplicate_cancel_events = list(srv.experience_index.get("手続き", []))
+post("12月20日に漫画を読む")
+post("12月21日に手紙を書く")
+post("12月22日に切符を買う")
+post("12月23日に雑誌を読む")
+post("12月24日に小説を読みます")
+post("12月25日に席を取ります")
+os.environ["MEMORY_TODAY"] = "2026-12-20"
+post("今日漫画を読んだ")
+srv.memory_state = None
+godan_casual_topic = post("漫画の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-21"
+post("今日手紙を書きました")
+srv.memory_state = None
+godan_polite_topic = post("手紙の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-22"
+post("今日切符を買った")
+srv.memory_state = None
+godan_buy_topic = post("切符の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-23"
+post("今日雑誌を読み直した")
+srv.memory_state = None
+godan_compound_topic = post("雑誌の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-24"
+post("今日小説を読んだ")
+srv.memory_state = None
+polite_mixed_topic = post("小説の経験は？")
+os.environ["MEMORY_TODAY"] = "2026-12-25"
+post("今日席を取った")
+srv.memory_state = None
+godan_ru_topic = post("席の経験は？")
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
 future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
@@ -185,6 +215,18 @@ result = {
     "godan_surface_kept": godan_surface_query == "12月16日荷物を取る予定\n荷物を取ります。",
     "duplicate_cancel_exact": duplicate_cancel_events == [],
     "duplicate_cancel_events": duplicate_cancel_events,
+    "godan_casual_exact": godan_casual_topic == "今日漫画を読んだ。",
+    "godan_polite_exact": godan_polite_topic == "今日手紙を書きました。",
+    "godan_buy_exact": godan_buy_topic == "今日切符を買った。",
+    "godan_compound_kept": godan_compound_topic == "12月23日雑誌を読む予定\n今日雑誌を読み直した。",
+    "godan_casual_topic": godan_casual_topic,
+    "godan_polite_topic": godan_polite_topic,
+    "godan_buy_topic": godan_buy_topic,
+    "godan_compound_topic": godan_compound_topic,
+    "polite_mixed_exact": polite_mixed_topic == "今日小説を読んだ。",
+    "godan_ru_exact": godan_ru_topic == "今日席を取った。",
+    "polite_mixed_topic": polite_mixed_topic,
+    "godan_ru_topic": godan_ru_topic,
     "duplicate_surface_query": duplicate_surface_query,
     "reverse_surface_query": reverse_surface_query,
     "godan_surface_query": godan_surface_query,

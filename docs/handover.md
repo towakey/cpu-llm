@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#121)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#122)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#121反映)
+## 2026-12-07時点の状態と次の手(#122反映)
 
-### 12-06/07セッションの成果(#93-#121、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#122、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -30,6 +30,7 @@
 - copy-cache full-write(#119): inference writeでadaptive write scanをbypassしwrite_gate=1。write選択はserver側SELECTIVE_WRITE/namespace routingへ寄せる。wiki300 write 60.520→37.610sec(#116比55.2%削減)、write+query合计118.140sec。全regression無退行
 - write append batching(#120): copy-cacheのdead `grad_c`除去+full-write/write-only時の逐次appendをchunk単位materialize化。compaction/eviction込みbitwise state一致、wiki300 write 37.610→14.932sec(#116比82.2%削減)、write+query合计94.527sec。全regression無退行
 - Q24進捗(#121): bare companion `と`を人物lexicon限定でparser対応。`友達と映画を見た`→`映画を友達と見た`、place前後順も同一canonical化、count correction対応。`りんごとみかん`はcompound object維持。event suite・realworld/crowding無退行
+- memory read projection narrowing(#122): last-only readで最終position以外のmemory projection/sparse one-hotを除去。wiki300 query 79.595→74.027sec(7.0%削減)、全regression無退行。write-only projection skip/thread tuningは增益なしで不採用
 
 ### 学習運用ルール(必読)
 
@@ -47,7 +48,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #121】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #122】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

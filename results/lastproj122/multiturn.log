@@ -1,0 +1,6 @@
+noise 0 10 / 10
+noise 1 10 / 10
+noise 2 10 / 10
+noise 4 10 / 10
+noise 8 10 / 10
+{"0": {"exact": 10, "total": 10}, "1": {"exact": 10, "total": 10}, "2": {"exact": 10, "total": 10}, "4": {"exact": 10, "total": 10}, "8": {"exact": 10, "total": 10}}

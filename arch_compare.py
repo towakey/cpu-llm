@@ -1082,11 +1082,19 @@ class DualNextTokenMemoryBlock(nn.Module):
     def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False, last_only=False, write_only=False):
         residual = x
         z = self.ln(x)
+        fast_last_only = last_only and not update and not self.context_key
+        if fast_last_only:
+            # generation needs only the final memory output; sparse shifted inputs below keep prior-token context
+            residual = residual[:, -1:]
+            z = z[:, -1:]
         sq = F.normalize(self.sq_proj(z), dim=-1)
         sk = F.normalize(self.sk_proj(z), dim=-1)
         sv = self.sv_proj(z)
         prev_input = F.pad(token_input[:, :-1], (0, 0, 1, 0)) if token_input is not None else torch.zeros_like(z)
         source_input = token_input if token_input is not None else z
+        if fast_last_only:
+            prev_input = prev_input[:, -1:]
+            source_input = source_input[:, -1:]
         context_beta = torch.ones(z.size(0), z.size(1), device=z.device, dtype=z.dtype)
         if self.hidden_key and self.split_key_score and hasattr(self, "context_beta_proj"):
             context_beta = torch.sigmoid(self.context_beta_proj(z)).squeeze(-1)
@@ -1095,6 +1103,8 @@ class DualNextTokenMemoryBlock(nn.Module):
             shifted = [token_ids]
             for _shift in range(2):
                 shifted.append(F.pad(shifted[-1][:, :-1], (1, 0), value=self.sparse_vocab - 1))
+            if fast_last_only:
+                shifted = [ids[:, -1:] for ids in shifted]
             hot = [F.one_hot(ids, num_classes=self.sparse_vocab).to(z.dtype) for ids in shifted]
             if self.multiscale_key:
                 parts = [hot[0], hot[1], hot[0], hot[1], hot[2]]

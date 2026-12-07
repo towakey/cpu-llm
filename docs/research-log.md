@@ -2391,3 +2391,23 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。ただしこれは真の意味解析ではなく保守的lexicon heuristic。`上司と`や人名+`と`は未対応で、lexicon外はcompound object扱いになる。完全なbare `と` ambiguity解決には語彙/entity knowledgeかconfirmation UXが必要。
+
+
+## 2026-12-07 #122: memory readのlast-only projection narrowing(採用)
+
+#120後はwrite wallよりquery wallが支配的になったため、wiki80 queryをprofileした。5 query/125 generation stepでmemory read 0.446sec、conv総計0.837sec、attention総計0.269sec(どちらもwrite/read混在)。memory blockでは `last_only=True` のreadで最終位置以外のoutputを捨てるにもかかわらず、全position分のprojection/sparse one-hotを先に計算していた。
+
+実装:
+
+- `last_only and not update` ではLN後 `z`/`residual`を先に最終positionだけへslice
+- `prev_input`/`source_input`も最終positionだけへslice
+- sparse keyではbigram/trigram用shiftを全positionで作ってから最終positionだけone-hot化するため、前token文脈は保持される
+- `context_key=True`の場合はfinal contextが全履歴依存なのでfast pathを無効化し、従来通りfull計算する
+
+検証:
+
+- wiki80 copy: 80/80 exact維持、query 20.126→18.318sec
+- wiki300 copy: 300/300 exact維持、query 79.595→74.027sec(7.0%削減)。writeはnoise範囲(14.932→14.420sec)
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。conv/attention本体は未最適化だが、memory readのdead full-position projectionをexactに削れた。write-only用projection(`sk/sv/ck/cv/theta/eta/alpha`)をreadでskipする追加実験はwiki300 query 74.528secと增益なしだったため不採用・revertした。OMP/MKL thread数1/2/4はそれぞれquery 20.519/20.308/19.651secでdefault8(19.063sec)を上回らず、thread設定変更も不採用。残るquery wallはconv/attentionの全列再計算。

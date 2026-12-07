@@ -1,0 +1,311 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_bs32_doc_seed1337.pt",
+  "summary": {
+    "exact_full": {
+      "avg_delta": -0.001,
+      "semantic_avg_rank": 1.0,
+      "disabled_avg_rank": 1.0,
+      "semantic_top_correct": 4,
+      "disabled_top_correct": 4,
+      "total": 4
+    },
+    "no_user_prefix": {
+      "avg_delta": 1.085,
+      "semantic_avg_rank": 1.25,
+      "disabled_avg_rank": 2.5,
+      "semantic_top_correct": 3,
+      "disabled_top_correct": 3,
+      "total": 4
+    },
+    "bare_question": {
+      "avg_delta": 0.012,
+      "semantic_avg_rank": 293.5,
+      "disabled_avg_rank": 294.25,
+      "semantic_top_correct": 1,
+      "disabled_top_correct": 1,
+      "total": 4
+    },
+    "wrong_schema": {
+      "avg_delta": -0.006,
+      "semantic_avg_rank": 241.5,
+      "disabled_avg_rank": 241.5,
+      "semantic_top_correct": 2,
+      "disabled_top_correct": 2,
+      "total": 4
+    }
+  },
+  "rows": [
+    {
+      "kind": "食べ物",
+      "form": "exact_full",
+      "semantic": {
+        "logit": 33.094,
+        "rank": 1,
+        "top": "す",
+        "target_piece": "す"
+      },
+      "disabled": {
+        "logit": 33.09,
+        "rank": 1,
+        "top": "す",
+        "target_piece": "す"
+      },
+      "delta": 0.004
+    },
+    {
+      "kind": "食べ物",
+      "form": "no_user_prefix",
+      "semantic": {
+        "logit": 9.807,
+        "rank": 2,
+        "top": "そ",
+        "target_piece": "す"
+      },
+      "disabled": {
+        "logit": 5.486,
+        "rank": 7,
+        "top": "そ",
+        "target_piece": "す"
+      },
+      "delta": 4.321
+    },
+    {
+      "kind": "食べ物",
+      "form": "bare_question",
+      "semantic": {
+        "logit": -2.652,
+        "rank": 575,
+        "top": "え",
+        "target_piece": "す"
+      },
+      "disabled": {
+        "logit": -3.372,
+        "rank": 566,
+        "top": "さ",
+        "target_piece": "す"
+      },
+      "delta": 0.72
+    },
+    {
+      "kind": "食べ物",
+      "form": "wrong_schema",
+      "semantic": {
+        "logit": -7.281,
+        "rank": 334,
+        "top": "猫",
+        "target_piece": "す"
+      },
+      "disabled": {
+        "logit": -7.294,
+        "rank": 334,
+        "top": "猫",
+        "target_piece": "す"
+      },
+      "delta": 0.013
+    },
+    {
+      "kind": "色",
+      "form": "exact_full",
+      "semantic": {
+        "logit": 29.44,
+        "rank": 1,
+        "top": "あ",
+        "target_piece": "あ"
+      },
+      "disabled": {
+        "logit": 29.44,
+        "rank": 1,
+        "top": "あ",
+        "target_piece": "あ"
+      },
+      "delta": 0.0
+    },
+    {
+      "kind": "色",
+      "form": "no_user_prefix",
+      "semantic": {
+        "logit": 29.946,
+        "rank": 1,
+        "top": "あ",
+        "target_piece": "あ"
+      },
+      "disabled": {
+        "logit": 29.918,
+        "rank": 1,
+        "top": "あ",
+        "target_piece": "あ"
+      },
+      "delta": 0.028
+    },
+    {
+      "kind": "色",
+      "form": "bare_question",
+      "semantic": {
+        "logit": -0.141,
+        "rank": 547,
+        "top": "な",
+        "target_piece": "あ"
+      },
+      "disabled": {
+        "logit": -0.234,
+        "rank": 568,
+        "top": "な",
+        "target_piece": "あ"
+      },
+      "delta": 0.093
+    },
+    {
+      "kind": "色",
+      "form": "wrong_schema",
+      "semantic": {
+        "logit": -8.406,
+        "rank": 630,
+        "top": "メ",
+        "target_piece": "あ"
+      },
+      "disabled": {
+        "logit": -8.406,
+        "rank": 630,
+        "top": "メ",
+        "target_piece": "あ"
+      },
+      "delta": 0.0
+    },
+    {
+      "kind": "野菜",
+      "form": "exact_full",
+      "semantic": {
+        "logit": 26.556,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "disabled": {
+        "logit": 26.554,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "delta": 0.002
+    },
+    {
+      "kind": "野菜",
+      "form": "no_user_prefix",
+      "semantic": {
+        "logit": 26.495,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "disabled": {
+        "logit": 26.493,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "delta": 0.002
+    },
+    {
+      "kind": "野菜",
+      "form": "bare_question",
+      "semantic": {
+        "logit": 7.343,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "disabled": {
+        "logit": 7.147,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "delta": 0.196
+    },
+    {
+      "kind": "野菜",
+      "form": "wrong_schema",
+      "semantic": {
+        "logit": 10.18,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "disabled": {
+        "logit": 10.179,
+        "rank": 1,
+        "top": "ト",
+        "target_piece": "ト"
+      },
+      "delta": 0.001
+    },
+    {
+      "kind": "飲み物",
+      "form": "exact_full",
+      "semantic": {
+        "logit": 31.358,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "disabled": {
+        "logit": 31.367,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "delta": -0.009
+    },
+    {
+      "kind": "飲み物",
+      "form": "no_user_prefix",
+      "semantic": {
+        "logit": 31.286,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "disabled": {
+        "logit": 31.296,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "delta": -0.01
+    },
+    {
+      "kind": "飲み物",
+      "form": "bare_question",
+      "semantic": {
+        "logit": -0.397,
+        "rank": 51,
+        "top": "",
+        "target_piece": "お"
+      },
+      "disabled": {
+        "logit": 0.564,
+        "rank": 42,
+        "top": "",
+        "target_piece": "お"
+      },
+      "delta": -0.961
+    },
+    {
+      "kind": "飲み物",
+      "form": "wrong_schema",
+      "semantic": {
+        "logit": 12.21,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "disabled": {
+        "logit": 12.249,
+        "rank": 1,
+        "top": "お",
+        "target_piece": "お"
+      },
+      "delta": -0.039
+    }
+  ]
+}

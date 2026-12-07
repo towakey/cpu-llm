@@ -937,6 +937,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.max_copy_entries = int(_os.environ.get("MAX_COPY_ENTRIES", "4096"))
         self.copy_write_threshold = 0.5
         self.copy_write_mode = _os.environ.get("COPY_WRITE_MODE", "adaptive")
+        self.semantic_write_enabled = _os.environ.get("SEMANTIC_WRITE", "1") != "0"
         self.copy_replace_strength = 0.0
         self.hidden_beta_scale = 2.0
         self.crowd_beta = True
@@ -1444,6 +1445,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             for pending in copy_pending.values():
                 pending.clear()
 
+        semantic_update = semantic_update and self.semantic_write_enabled
         outputs = []
         chain_prev = None
         for t in range(seq_len):

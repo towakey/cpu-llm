@@ -15,6 +15,7 @@ import torch.nn.functional as F
 os.environ.setdefault("COPY_WRITE_MODE", "full")
 os.environ.setdefault("INCREMENTAL_DECODE", "1")
 os.environ.setdefault("COPY_CHAIN_DIRECT_BYPASS", "1")
+os.environ.setdefault("SEMANTIC_WRITE", "0")
 import arch_compare as ac
 
 ROOT = Path(__file__).parent

@@ -2611,3 +2611,39 @@ write loop profilingで、semantic update本体だけでなくadaptive gate用�
 - canonical exactが80/80でも、それはcopy-cache direct retrievalがsemantic損傷をmaskしているだけ。semantic memoryの一般化/非exact retrievalを考えると採用できない
 
 判断: **不採用**。fast-weight semantic recurrenceは数token先のpredictionが直前updateへ強く依存するため、frozen-chunk approximationは小さなchunkでも非線形フィードバックで誤差を増幅する。writeをさらに削るなら、近似ではなくrank-one更新構造を利用したexact scan、またはsemantic writeを必要とする役割を明示した上での選択的write設計が必要。
+
+## 2026-12-07 #133: inference semantic write停止(採用)
+
+#132でfrozen-chunk近似がsemantic stateを壊すと分かったため、近似ではなく「canonical/copy-cache中心の現運用でsemantic write自体に寄与があるか」をpaired probeとsemantic-sensitive regressionで検証した。
+
+probe:
+
+- `probe_semantic_write_role.py`を追加。同一copy cache・semantic memoryだけ異なるpaired stateで、correct first-token logit/rankを比較
+- exact fullではsemantic on/offともrank 1・top correct 4/4、平均logit差ほぼ0
+- `ユーザー:` prefixなしではsemantic onの方が平均rankは良いが、top correctはon/offとも3/4で変わらず、bare question/wrong schemaではrank・topともほぼ同じ
+- つまりsemantic writeはform-invariant retrievalを実用的には改善していない
+
+semantic write offのregression:
+
+- memory scaling/multiturn/kanji/realword/episode compaction/episode eviction全pass
+- realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+- semantic-sensitive寄りの既存benchでもon/off差なし:
+  - passage QA variants: 全12条件が同一結果(各10/10、control/in-context 0/10も同じ)
+  - generic recall 9/10→9/10
+  - memory capacity 21/21→21/21
+  - interference normal 20/20、ack 8/8、memory 10/10で同一
+- write-only state exact match維持
+
+速度:
+
+- wiki80 write 3.149→1.700sec(46.0%削減)、query 0.139sec、exact 80/80
+- wiki300 write 13.035→7.135sec(45.3%削減)、query 0.569sec、exact 300/300
+- write+query合计は13.612→7.704sec(43.4%削減)
+
+実装:
+
+- `SEMANTIC_WRITE` envを追加し、model側defaultは従来通り`1`
+- inference用`evalenv.sh`と`memory_server.py`では`SEMANTIC_WRITE=0`をdefault化
+- training recipeはevalenvをsourceしない限り従来通りsemantic write有効
+
+判断: **採用**。現行server/hierarchical memoryでは、semantic fast-weight writeが測定可能なretrieval寄与を持たず、write costの約半分だけを消耗していた。copy-cache/canonical indexがexact knowledge retrievalを担い、form variantsもcopy episode/span lockで処理できている。したがってinferenceではsemantic writeを休眠化する。重要な制限として、既存`hermes_fast_memory.pt`に残るlegacy semantic memoryは今回の変更だけでは消えずreadへ影響し得る。今回は状態破壊を避けてwrite停止のみ採用し、semantic read自体の除去/legacy state zero化は別probeが必要。また将来cache-only/free-form semantic memoryを再設計する場合は、server側selective writeと併せて再有効化を検討すべき。

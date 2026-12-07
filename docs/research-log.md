@@ -2870,3 +2870,21 @@ Q24残件のabsolute future dateを実装した。従来のbare absolute dateは
 - absolute date suite 32/32、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。対象はfuture planだけで、実績を消さず、候補1件のみの保守運用。残件はcancellation後の理由/status履歴保持、複数同一planの扱い、place/subject付きcancel surface、godan/複合動詞を含む実行確定拡張、`見る予定`と`見ます`のdedup。
+
+## 2026-12-07 #146: sparse copy-key score gather(採用)
+
+free-form associative generationでは、copy-cache readが毎token全entryに対して1322次元keyのdense dotを計算していた。実際にはkey後部の1290次元はtoken/trigram one-hotとrepeat/length flagなので、query側non-zeroは6個程度しかない。zero要素はdotへ寄与しないため、batch1・seq1のgeneration pathではnon-zero座標だけgatherしてexactに同じsparse scoreを計算できる。
+
+今回はhidden+split keyの `cache_scores` で、query sparse部のnon-zeroが少数の場合だけgather計算へ切り替えた。通常のbatch/系列長やnon-zeroが多い場合は従来dense bmmのまま。浮動小数点の加算順だけは変わるが、乱数keyでのmax diffは1e-9程度、fixed decode sampleは全条件で一致した。
+
+計測(PROBE_REPS=5、wiki80=3080 entries、wiki300=11618 entries):
+
+- unmatched query require-match off: wiki80 7.684→7.456ms/token、wiki300 9.551→7.660ms/token。wiki300-wiki80差は1.867→0.204ms/token
+- greeting: wiki80 7.648→6.952、wiki300 9.517→7.727
+- free question: wiki80 7.658→6.937、wiki300 9.703→7.766
+- empty cacheも5.8-6.2ms/token帯で、大cache時の追加costを大幅に削減
+- exact server generateは0.0016-0.0018sec程度で変わらず、canonical direct replayは従来通りほぼmodel-free
+
+検証: absolute date suite 32/32、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7。
+
+判断: **採用**。近似 retrievalではなく、zero寄与を省くexactなsparse演算で、sampleと全regressionも維持された。残るfree-form costはsoftmax/value read/max scanなどのentry数線形passと、hidden dense score自体。次はexact性を保つzero-weight value read skipか、品質tradeoffを明示したtop-k/index構造を切り分ける。

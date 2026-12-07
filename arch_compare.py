@@ -1308,7 +1308,15 @@ class DualNextTokenMemoryBlock(nn.Module):
             if self.hidden_key and self.split_key_score:
                 hidden_dim = self.hidden_key_dim
                 hidden = torch.bmm(query[..., :hidden_dim], keys[..., :hidden_dim].transpose(1, 2))
-                sparse_score = torch.bmm(query[..., hidden_dim:], keys[..., hidden_dim:].transpose(1, 2))
+                sparse_score = None
+                if query.size(0) == 1 and query.size(1) == 1 and query.size(-1) > hidden_dim:
+                    sparse_query = query[0, 0, hidden_dim:]
+                    nonzero = (sparse_query != 0).nonzero(as_tuple=True)[0]
+                    # sparse keys are one-hot plus a few flags, so only query nonzeros can contribute
+                    if 0 < nonzero.numel() < sparse_query.numel() // 4:
+                        sparse_score = (keys[0, :, hidden_dim + nonzero] * sparse_query[nonzero]).sum(dim=-1).view(1, 1, -1)
+                if sparse_score is None:
+                    sparse_score = torch.bmm(query[..., hidden_dim:], keys[..., hidden_dim:].transpose(1, 2))
                 return sparse_score + beta.unsqueeze(-1) * hidden
             return torch.bmm(query, keys.transpose(1, 2))
 

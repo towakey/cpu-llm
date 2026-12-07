@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#133)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#134)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#133反映)
+## 2026-12-07時点の状態と次の手(#134反映)
 
-### 12-06/07セッションの成果(#93-#133、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#134、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -41,7 +41,8 @@
 - exact prompt matching index probe(#130、不採用): rare-token anchorは実wiki scanでfull unfoldより遅く、cached頻度表でもscan 22%改善どまり。query全体に占めるscan比が小さいためproduction revert。次はepisode metadataをwrite時に併記する構造変更で測るべき
 - write dead error skip(#131): semantic_update=False時のsemantic grad/normとfull-write時のzero copy error/normをskip。state bitwise一致、wiki300 write 13.932→13.035sec、全regression無退行。semantic全disable upper boundは6.842secだが品質リスクで非採用
 - semantic write chunk近似(#132、不採用): wiki80 writeはchunk4で17.5%削減だが、semantic stateがchunk2でもrelative deviation 0.141、chunk4で0.521、chunk8で発散。copy exact 80/80はsemantic損傷をmaskするだけなので不採用。次はrank-one exact scanか選択的semantic write設計
-- inference semantic write停止(#133): paired probeとpassage/generic/capacity/interferenceでsemantic writeの測定可能なretrieval寄与なし。wiki300 write 13.035→7.135sec、write+query 43.4%削減、全regression無退行。server/evalenvで`SEMANTIC_WRITE=0` default。model defaultは1でtraining recipeは変えない。legacy semantic read/zero化は未検証
+- inference semantic write停止(#133): paired probeとpassage/generic/capacity/interferenceでsemantic writeの測定可能なretrieval寄与なし。wiki300 write 13.035→7.135sec、write+query 43.4%削減、全regression無退行。server/evalenvで`SEMANTIC_WRITE=0` default。model defaultは1でtraining recipeは変えない
+- legacy semantic read無効化probe(#134、不採用): exactは不変だがprefix欠落formでcorrect rank 3→14悪化、read offの速度增益は約1%のみ。legacy semantic readは残し、zero化もしない
 
 ### 学習運用ルール(必読)
 
@@ -53,13 +54,13 @@
 ### 残りfrontier(優先度順)
 
 1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、subject query/一人称filter・無敬称人名、未来/複文parser、一般名词+`と`の真の並列object ambiguity
-2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。次はsemantic read/legacy state扱い、cache ids照合/index構造、cross-chunk persistent capacity、partial/free-form生成cost、eviction/importance/semantic retrieval管理を切り分ける
+2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。次はcache ids照合/index構造、cross-chunk persistent capacity、partial/free-form生成cost、eviction/importance/semantic retrieval管理を切り分ける
 3. form-binding残件: #114でresponse boundary依存は確認済み。次はcanonicalization coverage外の実使用form収集、またはform invariant retrieval keyの学習/architecture実験が必要か判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #133】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #134】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

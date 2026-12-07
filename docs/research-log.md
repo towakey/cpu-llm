@@ -2647,3 +2647,17 @@ semantic write offのregression:
 - training recipeはevalenvをsourceしない限り従来通りsemantic write有効
 
 判断: **採用**。現行server/hierarchical memoryでは、semantic fast-weight writeが測定可能なretrieval寄与を持たず、write costの約半分だけを消耗していた。copy-cache/canonical indexがexact knowledge retrievalを担い、form variantsもcopy episode/span lockで処理できている。したがってinferenceではsemantic writeを休眠化する。重要な制限として、既存`hermes_fast_memory.pt`に残るlegacy semantic memoryは今回の変更だけでは消えずreadへ影響し得る。今回は状態破壊を避けてwrite停止のみ採用し、semantic read自体の除去/legacy state zero化は別probeが必要。また将来cache-only/free-form semantic memoryを再設計する場合は、server側selective writeと併せて再有効化を検討すべき。
+
+## 2026-12-07 #134: legacy semantic read無効化probe(不採用)
+
+#133でinference semantic writeを停止したが、既存memory stateに残るlegacy semantic memoryをread側でも無効化すべきかを検証した。`SEMANTIC_READ=0`相当のexperimental branchでsemantic memory outputをzero化し、semantic-rich stateをsemantic write有効で作ってから同一stateをread on/offで比較した。production採用はせず、コードはrevertした。
+
+結果:
+
+- exact canonical promptでは差がほぼない: correct first token logit 17.122→17.117、どちらもrank1/top correct
+- 一方`好きな食べ物は？
+応答: `のprefix欠落formでは、semantic read onはcorrect logit 7.982/rank3、offは4.613/rank14まで悪化。top tokenはどちらも誤りなので実用上の正解化には届かないが、semantic readが弱い補助信号にはなっている
+- wrong schema/bare question/挨拶ではrank差は小さく、topも変わらない
+- single-position forwardはread offで約7.596→7.523ms程度と、測定誤差込みで1%前後しか速くない
+
+判断: **不採用**。semantic write停止後のfresh stateではsemantic memoryはzeroなのでread costを無効化してもほぼ増えず、legacy stateではread offがform variantのcorrect rankを悪化させ得る。現時点ではlegacy semantic readは残し、zero化も行わない。将来的にsemantic channelを削除/再割当てする場合は、write停止済みのfresh deploymentsでread zeroと同等なことを利用し、model architecture側の再学習実験として扱うべき。

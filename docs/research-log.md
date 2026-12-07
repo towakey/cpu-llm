@@ -2594,3 +2594,20 @@ write loop profilingで、semantic update本体だけでなくadaptive gate用�
 - upper bound probe: semantic writeを完全disableするとwiki300 write 6.842secまで下がるが、semantic memory自体を捨てるため採用対象外。ただしsemantic recurrenceがwrite時間の約半分を占めることが分かった
 
 判断: **採用**。今回の変更は「どちらにせよ状態へ効かない計算」を省くだけなのでexact。一方で残るwrite wallはsemantic recurrence本体であり、次はchunk近似でどこまで品質を保てるかを検証する価値がある。
+
+## 2026-12-07 #132: semantic write chunk近似(不採用)
+
+#131のupper bound probeでsemantic write全disableがwiki300 write 13.035→6.842sec相当と分かったため、semantic recurrenceをchunk単位へ近似する実験を行った。方式は、chunk先頭の`mem_s`で複数positionのpred/error/grad/adaptive gateをvectorized計算し、recurrence適用だけ逐次行う近似。production採用はせず、コードはrevertした。
+
+結果:
+
+- wiki80 write:
+  - chunk2: 3.149→3.059sec(約3%削減)
+  - chunk4: 3.149→2.598sec(約17.5%削減)
+  - canonical copy exactは80/80維持
+- しかしsemantic memory state自体は大きく壊れた:
+  - 5 episodes probeでchunk2 relative Frobenius deviation 0.141/max abs 0.712、chunk3で0.421/1.709
+  - 10 episodes probeでchunk4は0.521/2.639、chunk8以上はpositive feedback的に発散しrelative deviationが巨大
+- canonical exactが80/80でも、それはcopy-cache direct retrievalがsemantic損傷をmaskしているだけ。semantic memoryの一般化/非exact retrievalを考えると採用できない
+
+判断: **不採用**。fast-weight semantic recurrenceは数token先のpredictionが直前updateへ強く依存するため、frozen-chunk approximationは小さなchunkでも非線形フィードバックで誤差を増幅する。writeをさらに削るなら、近似ではなくrank-one更新構造を利用したexact scan、またはsemantic writeを必要とする役割を明示した上での選択的write設計が必要。

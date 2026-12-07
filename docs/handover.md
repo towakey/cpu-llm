@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#128)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#129)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#128反映)
+## 2026-12-07時点の状態と次の手(#129反映)
 
-### 12-06/07セッションの成果(#93-#128、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#129、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -37,6 +37,7 @@
 - locked episode bulk replay(#126): lock済みepisodeをtoken-by-tokenでなくEOSまで一括emit。wiki300 query 1.450→0.566sec、wiki80 0.371→0.139sec、全regression無退行
 - write-only output/head skip(#127): inference writeでcallerが捨てるoutput projection/MLP/vocab headをskip。state bitwise一致、wiki300 write 15.523→13.932sec、全regression無退行
 - Q24進捗(#128): companion lexicon拡張+`田中さん/くん/君/ちゃん`敬称companion対応。`駅で田中くんと`もplace+companionへ正しくcanonical化。event suite・realworld/crowding無退行
+- Q24進捗(#129): 三人称subjectを`<subject>が`としてcanonical eventへ保持。`彼は昨日映画を見た`がtopic index/count correction付きで retrieval可能。event suite・realworld/crowding無退行
 
 ### 学習運用ルール(必読)
 
@@ -47,14 +48,14 @@
 
 ### 残りfrontier(優先度順)
 
-1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文parser、一般名词+`と`の真の並列object ambiguity
+1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、subject query/一人称filter・無敬称人名、未来/複文parser、一般名词+`と`の真の並列object ambiguity
 2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。次はwrite/update cost、cache ids照合/index構造、cross-chunk persistent capacity、partial/free-form生成cost、eviction/importance/semantic retrieval管理を切り分ける
 3. form-binding残件: #114でresponse boundary依存は確認済み。次はcanonicalization coverage外の実使用form収集、またはform invariant retrieval keyの学習/architecture実験が必要か判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #128】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #129】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

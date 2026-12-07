@@ -2535,3 +2535,25 @@ Q24残件だったbare companion `と`のcoverageを拡張した。#121は友達
 - realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。依然として真の意味解析ではなく保守的surface heuristic。敬称付きでも人名でない稀なobjectはcompanion扱いになる可能性があるが、実用coverageの方が大きい。残るbare `と` ambiguityはlexicon/敬称でカバーできない一般名词であり、根本解決にはentity knowledgeかconfirmation UXが必要。
+
+## 2026-12-07 #129: 三人称subjectをevent canonicalへ保持(採用)
+
+Q24残件の三人称eventを検証した。従来 `彼は昨日映画を見た` はevent parserに入らず、構造化memoryへ残らなかった。無視はwrong attributionより安全だが、実用では家族・知人の出来事も重要な episodic memory になる。
+
+実装:
+
+- `彼/彼女/母/父/友達/上司...` と `名前+さん/くん/君/ちゃん` を明示subjectとして認識
+- subjectはtimeの前後どちらにあってもcanonical内部では `<subject>が` へ変換: `彼は昨日映画を見た`/`昨日彼は映画を見た` → `昨日映画を彼が見た`
+- first-person `私/僕/俺...` は従来通り除去し、一人称eventのcanonical形を変えない
+- negative/replacement/count correctionでもsubject付き表記をparseし、correction候補照合ではsubject adjunctを剥がしてverb一致を見る
+- topicはobjectのまま。`昨日彼は漫画を読んだ`は`漫画`へindexされる
+
+検証:
+
+- `昨日彼は漫画を読んだ` write → `漫画の経験は？` で `昨日漫画を彼が読んだ。`
+- `いや、昨日彼は漫画を読んだのは2回だけ` → `昨日漫画を彼が2回読んだ。`
+- server event memory 35/35 bool pass
+- event correction/count/relative/repetition/replacement/weekmonth/absolute date全pass
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。subjectを落とすより、回答文へ明示する方がattribution errorを避けられる。制限として、person lexicon/敬称に載らない無敬称人名(`太郎は`)は対象外。また`Xの経験は？`や`昨日何をした？`はsubject別namespaceを持たず、三人称eventもsubject付きで同じtopic/time一覧へ混ざる。これは「話者の行動だけ」を意味しないepisode memoryとしては許容するが、subject query(`彼は昨日何をした？`)や一人称filterは残件。

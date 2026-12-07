@@ -469,11 +469,13 @@ EVENT_COMPANION_WORDS = (
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "恋人", "パートナー",
 )
 EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
+EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -482,15 +484,32 @@ EVENT_WRITE_RE = re.compile(
 
 
 EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
+EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 
 
 def normalize_event_text(content):
     text = EVENT_SUBJECT_RE.sub("", content.strip(), count=1)
+    subject = ""
+    subject_match = EVENT_THIRD_SUBJECT_RE.match(text)
+    if subject_match:
+        subject = subject_match.group("subject")
+        text = text[subject_match.end():]
     time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は)?[、]?", text)
     if not time_match:
-        return text
+        rest = EVENT_SUBJECT_RE.sub("", text, count=1)
+        if not subject:
+            subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
+            if subject_match:
+                subject = subject_match.group("subject")
+                rest = rest[subject_match.end():]
+        return (subject + "が" if subject else "") + rest
     rest = EVENT_SUBJECT_RE.sub("", text[time_match.end():], count=1)
-    return time_match.group(1) + rest
+    if not subject:
+        subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
+        if subject_match:
+            subject = subject_match.group("subject")
+            rest = rest[subject_match.end():]
+    return time_match.group(1) + (subject + "が" if subject else "") + rest
 
 
 def canonical_time_word(time_word):
@@ -559,6 +578,9 @@ def event_time_prefix(event):
 
 def event_action_from_match(match):
     adjunct = ""
+    subject = match.groupdict().get("subject")
+    if subject:
+        adjunct += subject + "が"
     companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
     if companion:
         adjunct += companion + "と"
@@ -569,7 +591,7 @@ def event_action_from_match(match):
 
 
 def split_event_adjunct(action):
-    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と))+)(?P<rest>.+)", action)
+    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と|が))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest")
     return "", action
@@ -586,6 +608,7 @@ def parse_event_write(content):
 
 EVENT_NEGATIVE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -593,6 +616,7 @@ EVENT_NEGATIVE_RE = re.compile(
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -601,6 +625,7 @@ EVENT_REPLACEMENT_RE = re.compile(
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -608,6 +633,7 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN

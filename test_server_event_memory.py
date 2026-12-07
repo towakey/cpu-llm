@@ -81,6 +81,13 @@ bare_companion_count_actual = post("お茶の経験は？")
 post("昨日田中さんと紅茶を飲んだ")
 honorific_companion_expected = "昨日紅茶を田中さんと飲んだ。"
 honorific_companion_actual = post("紅茶の経験は？")
+post("昨日彼は漫画を読んだ")
+third_person_expected = "昨日漫画を彼が読んだ。"
+third_person_actual = post("漫画の経験は？")
+post("いや、昨日彼は漫画を読んだのは2回だけ")
+srv.memory_state = None
+third_person_count_expected = "昨日漫画を彼が2回読んだ。"
+third_person_count_actual = post("漫画の経験は？")
 compound_parse = srv.parse_event_write("りんごとみかんを食べた")
 reordered_companion_parse = srv.parse_event_write("駅で友達とそばを食べた")
 honorific_place_parse = srv.parse_event_write("駅で田中くんとそばを食べた")
@@ -138,6 +145,13 @@ result = {
     "honorific_companion_actual": honorific_companion_actual,
     "honorific_companion_exact": honorific_companion_actual == honorific_companion_expected,
     "honorific_companion_index_ok": "昨日紅茶を田中さんと飲んだ" in srv.experience_index.get("紅茶", []),
+    "third_person_expected": third_person_expected,
+    "third_person_actual": third_person_actual,
+    "third_person_exact": third_person_actual == third_person_expected,
+    "third_person_index_ok": "昨日漫画を彼が読んだ" in srv.experience_index.get("漫画", []),
+    "third_person_count_expected": third_person_count_expected,
+    "third_person_count_actual": third_person_count_actual,
+    "third_person_count_exact": third_person_count_actual == third_person_count_expected,
     "compound_parse_ok": compound_parse == ("りんごとみかん", "りんごとみかんを食べた"),
     "reordered_companion_parse_ok": reordered_companion_parse == ("そば", "そばを友達と駅で食べた"),
     "honorific_place_parse_ok": honorific_place_parse == ("そば", "そばを田中くんと駅で食べた"),

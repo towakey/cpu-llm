@@ -381,7 +381,7 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                     block.chain_prev_batched = span_match["answer_start"]
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
-            logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
+            logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
             if temperature <= 0.01:
                 next_id = int(torch.argmax(logits[:, -1, :]))
             else:

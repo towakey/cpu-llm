@@ -142,3 +142,9 @@ N_EMBD 96→160のpadded width transplantをdocumented recipe/bs32で再検証�
 heterogeneous real wiki stressをwidth96 bs32 controlで測定した。cap16384でevictionを避けるとwiki300 canonicalは300/300 exact、cache entry数は11,618だった。先頭300件には `年末まであとN日ある` 共有prefix date factが44件あるが、entry選択混線は観測されなかった。wiki80でも3,080 entriesで80/80。
 
 したがって(b)heterogeneous/shared-prefix factでのretrieval失敗は、少なくともcap内300件規模では再現しない。capacity scalingの主論点はretrieval key次元でなく、全entry scanによるCPU costと、cap超過時のeviction/importance/reconsolidation管理へ移った。write+queryはwiki80 51.599sec→wiki300 318.625sec、queryだけでも0.415→0.579sec/queryであり、accuracyより先に実用性costが壁になっている。
+
+### Q25追記2: read側の全位置scanはlast-position化で除去済み(2026-12-07、research-log #111)
+
+generation時のcopy-cache readは、これまで最終logitsだけを使うのに全 `BLOCK_SIZE` 位置について全entry scanしていた。`memory_after_attention=True` でmemory blockが最後のため、read出力を最終位置だけ計算する `last_only` pathへ変えても数学的に同じ。wiki300 canonical exactを保ったままquery 173.584→103.376sec(0.579→0.345sec/query、40.4%削減)、wiki80でも33.226→22.197sec。realworld 26/26・crowding 20/20+7/7・scaling 49/49無退行で採用。
+
+残るcapacity/CPU frontierは、readの無駄な全位置scanではなく、(a)生成tokenごとのconv/attention全列再計算、(b)write/update pathの逐次scan、(c)cap超過時のeviction/importance/reconsolidation管理。

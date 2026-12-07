@@ -2115,3 +2115,31 @@ fluency probeも実用的な改善はなかった。width160例: `東京とは�
 wiki300先頭300件には `年末まであとN日ある` で始まる共有prefix date factが44件含まれるが、canonical queryは全件exactだった。失敗ゼロなので、少なくともcap内にentryがある限り、現行span lock/copy key構造はwiki300規模・共有prefix混在でもentry選択混線を起こしていない。memory_dim/copy_dim/hidden_key_dimやN_EMBDを増やす根拠は現時点では弱い。
 
 一方でcostは大きい。write+query合计は80件51.599sec→300件318.625secとtopics比3.75xを超えて増え、queryだけでも0.415→0.579sec/query。copy cacheは生成tokenごとに全entryをscanするため、entry数増加はaccuracyより先にCPU実用性へ効く。したがってcapacity scalingの次frontierはretrieval精度でなく、(a)inference時のcache scan cost削減、(b)cap超過時のeviction/importance/reconsolidation管理に移る。なおこの計測はmodel-level benchmarkでserver overheadを含まず、実serverでは永続indexから必要episodeだけをreconsolidateするため常時11k entries residentとは限らない。
+
+## 2026-12-07 #111: last-position memory readでwiki300 query costを40%削減(採用)
+
+#110で、cap内wiki300はexactでもcopy cache全entry scanによるquery costがwallと分かった。generationは毎step `BLOCK_SIZE` 全体をmodelへ入力するが、実際に使うのは最終位置のlogitsだけ。現行production architectureは `memory_after_attention=True` でmemory blockが最後なので、memory blockのread出力は最終位置だけ計算しても数学的に同じ。
+
+実装: `last_only` を `TinyConvGqaNextMemory` / `DualNextTokenMemoryBlock` に追加。`update_memory=False` かつmemory blockが最後の場合だけ、token/sparse keyに必要な履歴はfull contextで計算した後、memory read直前に `residual/z/sq/cq/context_beta` を最終位置へsliceする。training/write path(`update=True`)は不変。`test_memory_scaling.generate`、production `memory_server`、speed benchmarkをこのpathへ接続した。
+
+### exactness / regression
+
+- kanji copy 10/10、realword copy 10/10
+- scaling 49/49
+- multiturn noise 0/1/2/4/8: 全て10/10
+- realworld stress 26/26
+- crowding stress recall 20/20 + wiki-interleave 7/7
+- wiki80/wiki300 canonical: 両方exact維持
+
+### wiki stress query cost
+
+|topics|cache entries|#110 baseline query|last-position query|削減|exact|
+|---:|---:|---:|---:|---:|---:|
+|80|3,080|33.226s(0.415/query)|22.197s(0.277/query)|33.2%|80/80→80/80|
+|300|11,618|173.584s(0.579/query)|103.376s(0.345/query)|40.4%|300/300→300/300|
+
+write時間は18.373→15.415s / 145.041→147.122s。write pathは変えていないため差は測定noise扱い。short fact speedは10.364ms/tokenで#109のwidth96 baseline 10.443ms/tokenと同等。小さいcacheでは効果が小さいが退行もない。
+
+### 判断
+
+**採用**。generationの最終logitsを変えずに大cache query costを削減できる。特にentry数が大きいほど効くため、#110で特定したCPU実用性wallに直接効く。残るcostは、(a)生成tokenごとのconv/attention全列再計算、(b)write/update pathの逐次scan、(c)cap超過時のeviction/importance管理。read側の無駄な全位置memory scanはこの変更で除去した。

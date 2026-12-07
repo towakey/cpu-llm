@@ -1077,7 +1077,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             self.copy_access_active_episode = None
         return keys, values, valid, cache_token_ids, access
 
-    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False):
+    def forward(self, x, memory=None, momentum=None, update=True, return_state=False, update_mask=None, token_input=None, token_ids=None, semantic_update=True, copy_write_force=False, last_only=False):
         residual = x
         z = self.ln(x)
         sq = F.normalize(self.sq_proj(z), dim=-1)
@@ -1135,6 +1135,13 @@ class DualNextTokenMemoryBlock(nn.Module):
         theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
         eta = torch.sigmoid(self.eta_proj(z))
         alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
+        if last_only and not update:
+            # generation uses only the final logits; with memory last, earlier memory outputs are dead
+            residual = residual[:, -1:]
+            z = z[:, -1:]
+            sq = sq[:, -1:]
+            cq = cq[:, -1:]
+            context_beta = context_beta[:, -1:]
         batch, seq_len, _ = z.shape
         if memory is None:
             mem_s0 = torch.zeros(batch, self.semantic_dim, self.semantic_dim, device=z.device, dtype=z.dtype)
@@ -1419,6 +1426,7 @@ class TinyConvGqaNextMemory(nn.Module):
         if isinstance(memory_block, DualNextTokenMemoryBlock) and hasattr(memory_block, "cv_tok_proj"):
             memory_block.copy_token_embedding_weight = self.tok_emb.weight.detach()
         attention_block = LiteGQABlock(kv_heads=1)
+        self.memory_after_attention = memory_after_attention
         if memory_after_attention:
             self.blocks = nn.ModuleList([GatedShortConvBlock(), GatedShortConvBlock(), GatedShortConvBlock(), attention_block, memory_block])
         else:
@@ -1426,7 +1434,7 @@ class TinyConvGqaNextMemory(nn.Module):
         self.ln_f = RMSNorm(N_EMBD)
         self.head = nn.Linear(N_EMBD, vocab_size, bias=False)
 
-    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False):
+    def forward(self, idx, memory_state=None, update_memory=True, return_memory_state=False, update_mask=None, semantic_update=True, copy_write_force=False, last_only=False):
         token_input = self.tok_emb(idx)
         x = token_input
         memory = momentum = None
@@ -1440,6 +1448,8 @@ class TinyConvGqaNextMemory(nn.Module):
                 kwargs = {}
                 if isinstance(block, DualNextTokenMemoryBlock):
                     kwargs = {"semantic_update": semantic_update, "copy_write_force": copy_write_force}
+                    if last_only and self.memory_after_attention:
+                        kwargs["last_only"] = True
                 x, memory, momentum = block(
                     x,
                     memory=memory,

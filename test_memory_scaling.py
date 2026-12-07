@@ -65,7 +65,7 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
             mem_c = state[0][1]
             valid = mem_c[2]
             print("debug_before", "chain", getattr(block, "chain_prev_batched", None), "valid5", bool(valid[0, 5]), "bias5", float(block.copy_episode_bias[5]), "id5", int(mem_c[3][0, 5]))
-        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE)
+        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
         next_id = int(torch.argmax(logits[0, -1]))
         if debug and step < 3:
             block = next((b for b in model.blocks if hasattr(b, "chain_prev_batched")), None)

@@ -59,7 +59,7 @@ def main():
         output = []
         start = time.perf_counter()
         for _step in range(12):
-            logits = model(torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long), memory_state=state, update_memory=query_update)
+            logits = model(torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long), memory_state=state, update_memory=query_update, last_only=not query_update)
             next_id = int(torch.argmax(logits[0, -1]))
             if next_id == stoi["◆"]:
                 break

@@ -99,12 +99,20 @@ plan_form_actual = post("明日の予定は？")
 future_index_ok = srv.experience_index.get("打ち合わせ") == ["明日打ち合わせをする予定"]
 polite_future_rejected = srv.parse_event_write("明日打ち合わせをします") is None
 past_future_time_rejected = srv.parse_event_write("明日打ち合わせをした") is None
+post("明後日旅行を計画する")
+post("明後日彼は本を読む")
+first_subject_expected = "明後日旅行を計画する予定。"
+first_subject_actual = post("明後日私は何をする？")
+third_subject_expected = "明後日本を彼が読む予定。"
+third_subject_actual = post("明後日彼は何をする？")
+inverse_subject_actual = post("彼は明後日何をする？")
 original_today = srv.current_date()
 os.environ["MEMORY_TODAY"] = (original_today + srv.timedelta(days=1)).isoformat()
 srv.memory_state = None
 rollover_expected = "今日打ち合わせをする予定。"
 rollover_actual = post("今日何をする？")
-future_after_rollover_unknown = post("明日何をする？")
+future_after_rollover_expected = "明日旅行を計画する予定\n本を彼が読む予定。"
+future_after_rollover_actual = post("明日何をする？")
 os.environ.pop("MEMORY_TODAY", None)
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
@@ -177,10 +185,19 @@ result = {
     "future_index_ok": future_index_ok,
     "polite_future_rejected": polite_future_rejected,
     "past_future_time_rejected": past_future_time_rejected,
+    "first_subject_expected": first_subject_expected,
+    "first_subject_actual": first_subject_actual,
+    "first_subject_exact": first_subject_actual == first_subject_expected,
+    "third_subject_expected": third_subject_expected,
+    "third_subject_actual": third_subject_actual,
+    "third_subject_exact": third_subject_actual == third_subject_expected,
+    "inverse_subject_exact": inverse_subject_actual == third_subject_expected,
     "rollover_expected": rollover_expected,
     "rollover_actual": rollover_actual,
     "rollover_exact": rollover_actual == rollover_expected,
-    "future_after_rollover_unknown_ok": future_after_rollover_unknown == "明日の予定はまだ覚えていません。",
+    "future_after_rollover_expected": future_after_rollover_expected,
+    "future_after_rollover_actual": future_after_rollover_actual,
+    "future_after_rollover_exact": future_after_rollover_actual == future_after_rollover_expected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

@@ -2683,3 +2683,31 @@ Q24残件の未来eventを小さく実装した。対象はcasual dictionary-for
 - topic query `映画の経験は？`にはplanが`予定`付きで混ざる。経験と予定を分離するならevent indexにstatus namespaceが必要
 
 判断: **採用**。実運用の自然なfuture plan入力を既存index/copy replayへ乗せられ、全regression無退行だったため。scopeは狭いが、false positiveのpolite form誤変換を避ける保守実装にした。
+
+## 2026-12-07 #136: subject付きtime query/一人称filter(採用)
+
+Q24残件のsubject queryをtime queryへ小さく実装した。`明後日私は何をする？`、`明後日彼は何をする？`、逆順の`彼は明後日何をする？`をcanonical `<time><subject>は何をする/した？` へ正規化し、既存`<subject>が` adjunctを見てfilterする。一人称(`私/僕/俺/わたし/ぼく/おれ`)はwrite時にsubjectを落とす現行canonicalと対応付け、subject無しeventだけを返す。
+
+検証:
+
+- server event memory suite 41/41 bool pass
+- `明後日旅行を計画する`と`明後日彼は本を読む`を混在させ、私queryは`明後日旅行を計画する予定。`だけ、彼queryは`明後日本を彼が読む予定。`だけを返す
+- 逆順`彼は明後日何をする？`も同一結果
+- date rollover後のunfiltered `明日何をする？`は两件を`明日旅行を計画する予定
+本を彼が読む予定。`へretimeして返す
+- event correction/count/repetition/replacement/absolute date/relative time/weekmonth suite全pass
+- realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7維持
+- parser/index filterのみでmodel forward/training recipeは不変
+
+実装上の変更:
+
+- `_events_for_time`をuncapped内部関数へ分け、subject filter後にcapすることで、先頭側の他subject eventがcapを食い潰すのを防ぐ
+- canonical eventではfirst-person subjectを持たないため、query subject`私`系は内部では空subjectとして比較する
+
+制限:
+
+- `彼の映画の経験は？`のようなsubject付きtopic queryは未対応
+- 無敬称人名は一般名词と区別できないため未対応。敬称付きまたはcompanion lexiconのsubjectだけ
+- subject付きeventの意味的集約(彼=userが言及した同一人物か等)、subject correction、予定/実績status分離は未対応
+
+判断: **採用**。三人称event保持(#129)で混ざるようになった一人称/三人称historyを、indexのcopy retrievalを壊さずquery layerで分離できた。全regression無退行。

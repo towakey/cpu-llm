@@ -274,7 +274,7 @@ def canonical_memory_importance(text):
     event = re.match(r"ユーザー: ([^は？\n]{1,15})の経験は？\n応答: ", text)
     if event:
         return importance_value("event:" + event.group(1))
-    time_event = re.match(r"ユーザー: (" + EVENT_TIME_PATTERN + r")(?:何をした？|何をする？)\n応答: ", text)
+    time_event = re.match(r"ユーザー: (" + EVENT_TIME_PATTERN + r")(?:" + QUERY_SUBJECT_PATTERN + r"は)?(?:何をした？|何をする？)\n応答: ", text)
     if time_event:
         return importance_value("time:" + canonical_time_word(time_event.group(1)))
     return 0.0
@@ -333,11 +333,11 @@ def reconsolidate_experience(topic):
     return reconsolidate_text(canonical_event_text(topic, events), importance_value("event:" + topic))
 
 
-def reconsolidate_time_events(time_word, future=False):
-    events = events_for_time(time_word)
+def reconsolidate_time_events(time_word, future=False, subject_query=None):
+    events = events_for_time(time_word, subject_query)
     if not events:
         return False
-    return reconsolidate_text(canonical_time_event_text(time_word, events, future), importance_value("time:" + time_word))
+    return reconsolidate_text(canonical_time_event_text(time_word, events, future, subject_query), importance_value("time:" + time_word))
 
 
 @torch.no_grad()
@@ -1044,7 +1044,7 @@ def time_range(time_word):
 EVENT_RANGE_KEY = "__ranges__"
 
 
-def events_for_time(time_word):
+def _events_for_time(time_word):
     canonical_time = canonical_time_word(time_word)
     target_date = time_target_date(canonical_time)
     dates = experience_index.get(EVENT_DATE_KEY, {})
@@ -1052,7 +1052,7 @@ def events_for_time(time_word):
         query_range = time_range(canonical_time)
         if query_range is None:
             events = [event for event in experience_order() if event.startswith(time_word)]
-            return events[-MAX_EVENTS_PER_RESPONSE:]
+            return events
         start, end = query_range
         ranges = experience_index.get(EVENT_RANGE_KEY, {})
         events = []
@@ -1069,7 +1069,7 @@ def events_for_time(time_word):
                 continue
             if not event_dates and not stored_range and event.startswith(canonical_time):
                 events.append(event)
-        return events[-MAX_EVENTS_PER_RESPONSE:]
+        return events
     events = []
     for event in experience_order():
         event_dates = dates.get(event)
@@ -1078,7 +1078,45 @@ def events_for_time(time_word):
                 events.append(event)
         elif event.startswith(canonical_time):
             events.append(event)
+    return events
+
+
+FIRST_PERSON_WORDS = ("私", "僕", "俺", "わたし", "ぼく", "おれ")
+QUERY_SUBJECT_PATTERN = r"(?:" + "|".join(FIRST_PERSON_WORDS) + r"|" + EVENT_COMPANION_CORE + r")"
+
+
+def event_subject(event):
+    rest = event[len(event_time_prefix(event)):]
+    match = re.match(r"^[^を]{1,15}を(?P<action>.+)", rest)
+    if not match:
+        return None
+    subject_match = re.match(r"(?P<subject>" + EVENT_COMPANION_CORE + r")が", match.group("action"))
+    return subject_match.group("subject") if subject_match else None
+
+
+def canonical_subject_query(subject):
+    return "" if subject in FIRST_PERSON_WORDS else subject
+
+
+def events_for_time(time_word, subject=None):
+    events = _events_for_time(time_word)
+    if subject is not None:
+        expected = canonical_subject_query(subject)
+        events = [event for event in events if (event_subject(event) or "") == expected]
     return events[-MAX_EVENTS_PER_RESPONSE:]
+
+
+def parse_time_subject_query(content):
+    subject = r"(?P<subject>" + QUERY_SUBJECT_PATTERN + r")"
+    suffix = r"(?P<suffix>何をした？|何をする？)"
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?" + subject + r"は" + suffix, content)
+    if not match:
+        match = re.fullmatch(subject + r"は(" + EVENT_TIME_PATTERN + r")" + suffix, content)
+    if not match:
+        return None
+    groups = match.groupdict()
+    time_match = re.search(EVENT_TIME_PATTERN, content)
+    return canonical_time_word(time_match.group(0)), groups["subject"], groups["suffix"] == "何をする？"
 
 
 def retimed_event_text(event, time_word, count=None):
@@ -1093,12 +1131,13 @@ def time_query_suffix(time_word, future=False):
     return "何をする？" if future or is_future_time_word(time_word) else "何をした？"
 
 
-def canonical_time_event_text(time_word, events, future=False):
+def canonical_time_event_text(time_word, events, future=False, subject_query=None):
     target_date = time_target_date(time_word)
     counted = [retimed_event_text(event, time_word, event_count_on_date(event, target_date)) for event in events]
     compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
-    return f"ユーザー: {time_word}{time_query_suffix(time_word, future)}" + chr(10) + f"応答: {answer}◆" + chr(10)
+    subject_text = subject_query + "は" if subject_query else ""
+    return f"ユーザー: {time_word}{subject_text}{time_query_suffix(time_word, future)}" + chr(10) + f"応答: {answer}◆" + chr(10)
 
 
 FACT_QUERY_RE = re.compile(
@@ -1117,8 +1156,12 @@ def canonical_user_text(content):
     tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", content)
     future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", content)
     plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", content)
+    subject_tq = parse_time_subject_query(content)
     if eq:
         return eq.group(1) + "の経験は？"
+    if subject_tq:
+        time_word, subject, future = subject_tq
+        return time_word + subject + "は" + time_query_suffix(time_word, future)
     if tq:
         return canonical_time_word(tq.group(1)) + "何をした？"
     if future_tq or plan_tq:
@@ -1279,21 +1322,27 @@ class Handler(BaseHTTPRequestHandler):
                     tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", c)
                     future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", c)
                     plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", c)
+                    subject_tq = parse_time_subject_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
-                    if tq or future_tq or plan_tq:
-                        query_match = tq or future_tq or plan_tq
-                        time_word = canonical_time_word(query_match.group(1))
-                        time_events = events_for_time(time_word)
+                    if tq or future_tq or plan_tq or subject_tq:
+                        if subject_tq:
+                            time_word, query_subject, future_query = subject_tq
+                        else:
+                            query_match = tq or future_tq or plan_tq
+                            time_word = canonical_time_word(query_match.group(1))
+                            query_subject = None
+                            future_query = bool(future_tq or plan_tq)
+                        time_events = events_for_time(time_word, query_subject)
                         if not time_events:
-                            unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_tq or plan_tq else "の経験はまだ覚えていません。")
+                            unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
                             DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word)
                             DISCOURSE_LAST_TIME_WORD = time_word
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
-                                reconsolidate_time_events(time_word, bool(future_tq or plan_tq))
+                                reconsolidate_time_events(time_word, future_query, query_subject)
                     elif eq:
                         event_topic = eq.group(1)
                         if event_topic not in experience_index:

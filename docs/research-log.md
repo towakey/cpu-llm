@@ -2774,3 +2774,18 @@ partial/free-form generation costをcache size別にprofileした。fixed 30 tok
 - memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。mask確定後のscan/readを省くだけで、associative copy retrieval自体には触れていない。残るwallはrequire-matchでないfree-form generationのcache線形scanであり、こちらはqualityに寄与し得るのでindex/top-k構造またはwrite-time episode metadataとして別実験にする。
+
+## 2026-12-07 #140: incremental depthwise conv step(採用)
+
+#139後のfree-form profileでもempty cacheで約6-7ms/token残っていた。torch profilerではincremental decodeでも3つの`GatedShortConvBlock`が1 pass約1.2msを占め、`nn.Conv1d`のkernel launch/dispatch overheadが主因だった。cache hit時は1 tokenだけを処理し、conv input長はkernel幅ちょうどなので、depthwise convを`Conv1d`ではなくsingle-window multiply+sumで計算するよう変更した。dilation付きの場合も同じwindow位置を使い、複数token入力では従来通り`Conv1d`へfall backする。
+
+検証:
+
+- fixed decode sampleは全条件で変更前と同一
+- empty cache: 7.1→6.1-6.2ms/token(約13%削減)
+- unmatched query(require-match) wiki300: 7.589→6.701ms/token(11.7%削減)
+- free-form associative read wiki300: 10.5-11.2→9.6ms/token程度(約10-14%削減)
+- exact server generateは約0.0015sec/responseのまま
+- memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。数値的には同じdepthwise convolutionだが、float reduction順は完全に同一とは限らない。ただしfixed decode sampleと全regression出力は維持された。残るwallはfree-form associative copy scan自体と、head/linear群の逐次dispatch cost。

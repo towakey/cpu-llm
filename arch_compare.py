@@ -359,7 +359,11 @@ class GatedShortConvBlock(nn.Module):
                 next_cache = F.pad(y, (cache_len - y.size(2), 0))
         else:
             conv_input = torch.cat([cache, y], dim=2)
-            conv_out = self.conv(conv_input).transpose(1, 2)
+            if conv_input.size(2) == cache_len + 1:
+                window = conv_input[:, :, ::self.dilation][:, :, :self.kernel_size]
+                conv_out = ((window * self.conv.weight.squeeze(1).unsqueeze(0)).sum(dim=2) + self.conv.bias).unsqueeze(-1).transpose(1, 2)
+            else:
+                conv_out = self.conv(conv_input).transpose(1, 2)
             next_cache = conv_input[:, :, 1:]
         x = residual + self.out_proj(c * conv_out)
         return x + self.mlp(self.ln_mlp(x)), next_cache

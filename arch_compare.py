@@ -988,6 +988,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.chain_prev_batched = None
         self.copy_episode_chain_ratio = float(_os.environ.get("COPY_EPISODE_CHAIN_RATIO", "4"))
         self.copy_chain_fast_read = _os.environ.get("COPY_CHAIN_FAST_READ", "1") != "0"
+        self.copy_chain_direct_bypass = _os.environ.get("COPY_CHAIN_DIRECT_BYPASS", "0") != "0"
         self.copy_episode_eviction = _os.environ.get("COPY_EPISODE_EVICTION", "0") == "1"
         self.copy_episode_compaction = _os.environ.get("COPY_EPISODE_COMPACTION", "0") == "1"
         self.copy_rewrite_boost = float(_os.environ.get("COPY_REWRITE_BOOST", "0"))
@@ -1037,6 +1038,30 @@ class DualNextTokenMemoryBlock(nn.Module):
         if start < len(ids):
             segments.append((start, len(ids)))
         return segments
+
+    def direct_chain_token(self, mem_c):
+        if not self.copy_cache or not self.copy_chain_direct_bypass or not self.copy_chain_fast_read or not self.copy_direct_boost:
+            return None
+        if not self.copy_chain_boost or self.copy_episode_chain_ratio <= 1 or getattr(self, "chain_prev_batched", None) is None:
+            return None
+        keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, 1, self.copy_null_key.device)
+        nxt = self.chain_prev_batched + 1
+        if keys.size(0) != 1 or not (1 <= nxt <= keys.size(1)) or not bool(valid[0, nxt - 1]):
+            return None
+        entry = nxt - 1
+        episode_bias = getattr(self, "copy_episode_bias", None)
+        if episode_bias is None or entry >= episode_bias.numel() or episode_bias[entry] <= 0:
+            return None
+        token_id = int(cache_token_ids[0, entry].item())
+        if token_id < 0:
+            return None
+        boost = self.copy_direct_boost * self.copy_episode_chain_ratio
+        if token_id in self.copy_direct_byte_token_ids:
+            boost = boost * self.copy_direct_byte_ratio
+        self.chain_prev_batched = entry + 1
+        self.copy_direct_last = (token_id, 1.0, boost)
+        self.mark_copy_access(cache_token_ids, access, entry)
+        return token_id
 
     def mark_copy_access(self, cache_token_ids, access, entry):
         if entry < 0 or entry >= access.size(1):

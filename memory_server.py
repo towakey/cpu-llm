@@ -14,6 +14,7 @@ import torch.nn.functional as F
 
 os.environ.setdefault("COPY_WRITE_MODE", "full")
 os.environ.setdefault("INCREMENTAL_DECODE", "1")
+os.environ.setdefault("COPY_CHAIN_DIRECT_BYPASS", "1")
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
@@ -381,10 +382,17 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             for block in model.blocks:
                 if hasattr(block, "chain_prev_batched"):
                     block.chain_prev_batched = span_match["answer_start"]
+        chain_block = next((b for b in model.blocks if hasattr(b, "direct_chain_token")), None)
         for _ in range(max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
-            logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
-            if temperature <= 0.01:
+            direct_id = None
+            if not QUERY_UPDATE and chain_block is not None and state is not None:
+                direct_id = chain_block.direct_chain_token(state[0][1])
+            if direct_id is None:
+                logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
+            if direct_id is not None:
+                next_id = direct_id
+            elif temperature <= 0.01:
                 next_id = int(torch.argmax(logits[:, -1, :]))
             else:
                 logits = logits[:, -1, :] / max(temperature, 1e-5)

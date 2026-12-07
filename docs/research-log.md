@@ -2432,3 +2432,24 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。wiki copy応答では改善幅が7-8%に留まるが、random sequenceの逐次decode microbenchmarkでは約20%削減で、長いfree-form generationほど効く。精度退行は観測されず、CPU実用性へ直接効く。ただし現行の効果はop dispatch overheadに制限されており、cacheしても1tokenあたりのPython/op数は大きく減っていない。残るquery wallはmemory read/updateを含む逐次op数そのものと、cross-chunk persistent capacity/index管理。
+
+## 2026-12-07 #124: chain direct copy bypass(採用)
+
+#123のincremental decode後も、exact episodeへlockしたcopy応答では1tokenごとにconv/attention/memory readを実行していた。しかしread-only generation中のmemory stateは変わらず、chain directが確定したepisodeはcache内token列がそのまま答えになる。つまりlock後のmodel forwardは、direct copy boostでほぼ確定的に上書きされるlogitsを計算するだけだった。
+
+実装:
+
+- `COPY_CHAIN_DIRECT_BYPASS=1`で、generation loopが次tokenをmodelへ聞く前に `direct_chain_token` を確認
+- chain direct条件はmemory内logicと同じ: batch1相当、`chain_prev_batched`有効、次entry valid、exact/span matched episode biasあり、EOSまでのcache token idあり
+- 条件を満たしたらmodel forwardをskipし、cache_token_idsの次tokenを直接emit。access markingとchain position更新は従来通り行う
+- `QUERY_UPDATE=True`、batch>1、write/training、chain未確立、episode mismatchでは従来forwardへfallback
+- production memory_serverとevalenvでdefault on。`COPY_CHAIN_DIRECT_BYPASS=0`で無効化できる
+
+検証:
+
+- wiki80 copy: 80/80 exact維持、query 17.045→1.591sec(#123比90.7%削減)
+- wiki300 copy: 300/300 exact維持、query 68.185→10.493sec(#123比84.6%削減)。writeはnoise範囲(15.078→14.860sec)
+- 長いcopy answerでは7 output tokenに対しmodel forward 1回だけになることを確認
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。これはbitwise exactな最適化ではなく、direct copy boostが実質的に行っていたepisode replayをdeterministicなdecoding fast pathとして明示する変更である。特にserver default temperature>0では、lock済みmemory episodeの応答はsamplingせずcache通り返すようになる。一方でexact/span match済みepisodeは自由生成ではなくmemory retrievalなので、この挙動はCPU thesisに合う。wiki300 queryは#111前の173.584secから10.493secまで下がり、copy応答の実用性costを大きく削れた。残るquery wallは各query最初のentry選択で行うfull cache scanと、cross-chunk persistent capacity/index管理。

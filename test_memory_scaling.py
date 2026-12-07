@@ -58,15 +58,22 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
     debug = os.environ.get("DEBUG_GENERATE") == "1"
     if debug:
         print("debug_span", span_match, "query_update", QUERY_UPDATE)
+    chain_block = next((b for b in model.blocks if hasattr(b, "direct_chain_token")), None)
     for step in range(max_tokens):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
+        direct_id = None
+        if not QUERY_UPDATE and chain_block is not None and state is not None:
+            direct_id = chain_block.direct_chain_token(state[0][1])
         if debug and step == 0:
             block = next((b for b in model.blocks if hasattr(b, "chain_prev_batched")), None)
             mem_c = state[0][1]
             valid = mem_c[2]
             print("debug_before", "chain", getattr(block, "chain_prev_batched", None), "valid5", bool(valid[0, 5]), "bias5", float(block.copy_episode_bias[5]), "id5", int(mem_c[3][0, 5]))
-        logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
-        next_id = int(torch.argmax(logits[0, -1]))
+        if direct_id is None:
+            logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
+            next_id = int(torch.argmax(logits[0, -1]))
+        else:
+            next_id = direct_id
         if debug and step < 3:
             block = next((b for b in model.blocks if hasattr(b, "chain_prev_batched")), None)
             print("debug_step", step, next_id, itos[next_id], "chain", getattr(block, "chain_prev_batched", None), "direct", getattr(block, "copy_direct_last", None))

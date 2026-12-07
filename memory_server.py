@@ -1165,9 +1165,21 @@ def time_query_suffix(time_word, future=False):
     return "何をする？" if future or is_future_time_word(time_word) else "何をした？"
 
 
+def status_retimed_event_text(event, time_word, count=None, future_query=False, past_reference=True):
+    text = retimed_event_text(event, time_word, count)
+    if future_query or not past_reference or not event_is_future(event):
+        return text
+    if text.endswith("予定"):
+        return text + "でした"
+    prefix = event_time_prefix(text)
+    rest = text[len(prefix):] if prefix else text
+    return (prefix or time_word) + "「" + rest + "」という予定でした"
+
+
 def canonical_time_event_text(time_word, events, future=False, subject_query=None):
     target_date = time_target_date(time_word, future=future)
-    counted = [retimed_event_text(event, time_word, event_count_on_date(event, target_date)) for event in events]
+    past_reference = not future and (target_date is None or target_date <= current_date().isoformat())
+    counted = [status_retimed_event_text(event, time_word, event_count_on_date(event, target_date), future, past_reference) for event in events]
     compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
     subject_text = subject_query + "は" if subject_query else ""

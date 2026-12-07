@@ -26,6 +26,12 @@
   "future_date_exact": true,
   "polite_future_absolute_exact": true,
   "polite_future_index_exact": true,
+  "past_plan_today": "今日会議を確認する予定でした。",
+  "past_plan_yesterday": "昨日会議を確認する予定でした。",
+  "polite_past_plan_today": "今日「書類を提出します」という予定でした。",
+  "past_plan_today_exact": true,
+  "past_plan_yesterday_exact": true,
+  "polite_past_plan_today_exact": true,
   "rollover_date_exact": true,
   "future_rollover_date_exact": true
 }

@@ -2821,3 +2821,18 @@ Q24残件のabsolute future dateを実装した。従来のbare absolute dateは
 - absolute date suite 18/18、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。過去date解釈を変えず、未来形だけroll forwardに分岐している。残件は、dateが過ぎた予定を実績として返さないstatus分離、absolute future eventに対するcorrection/cancellation、および`見る予定`と`見ます`のdedup/意味統合。
+
+## 2026-12-07 #143: 予定/実績status分離の第一段階(採用)
+
+#142でabsolute/relative future eventをdate-indexできるようにした残件として、date rollover後にpast queryへ未来eventがそのまま返る問題があった。例えば`明日映画を見る`を翌日以降に`昨日何をした？`で参照すると、従来は`昨日映画を見る予定。`となり、予定と実績の区別が弱かった。
+
+今回はpast queryのcanonical renderだけをstatus-awareにした。`...する予定`形式は`...する予定でした`へ変え、polite `...します` surfaceは形態素変換をせず`昨日「書類を提出します」という予定でした。`のように引用して返す。これにより実行済みと断言せず、surfaceも誤変換しない。target dateがまだ未来の場合は、past-tense queryでも`予定でした`へ変えず未来surfaceを保持する。
+
+検証:
+
+- `12月8日に会議を確認する`を当日化後の`今日は何をした？`→`今日会議を確認する予定でした。`
+- 翌日の`昨日は何をした？`→`昨日会議を確認する予定でした。`
+- polite `12月9日に書類を提出します`→`今日「書類を提出します」という予定でした。`
+- absolute date suite 21/21、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。予定を実績と混同しない最小変更で、モデル側・速度への影響はない。残件は予定が実際に実行されたかをユーザー発話から確定するstatus遷移、cancellation/correction、`見る予定`と`見ます`のdedup/意味統合。

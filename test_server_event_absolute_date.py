@@ -61,6 +61,13 @@ future_stored_dates = dict(srv.event_date_counts(future_index_event)) if future_
 post("12月9日に書類を提出します")
 polite_future_absolute = post("12月9日は何をする？")
 polite_future_index_event = srv.experience_index.get("書類", [None])[0]
+os.environ["MEMORY_TODAY"] = "2026-12-08"
+srv.memory_state = None
+past_plan_today = post("今日は何をした？")
+os.environ["MEMORY_TODAY"] = "2026-12-09"
+srv.memory_state = None
+past_plan_yesterday = post("昨日は何をした？")
+polite_past_plan_today = post("今日は何をした？")
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
 future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
@@ -94,6 +101,12 @@ result = {
     "future_date_exact": future_stored_dates == {"2026-12-08": 1},
     "polite_future_absolute_exact": polite_future_absolute == "12月9日書類を提出します。",
     "polite_future_index_exact": polite_future_index_event == "12月9日書類を提出します",
+    "past_plan_today": past_plan_today,
+    "past_plan_yesterday": past_plan_yesterday,
+    "polite_past_plan_today": polite_past_plan_today,
+    "past_plan_today_exact": past_plan_today == "今日会議を確認する予定でした。",
+    "past_plan_yesterday_exact": past_plan_yesterday == "昨日会議を確認する予定でした。",
+    "polite_past_plan_today_exact": polite_past_plan_today == "今日「書類を提出します」という予定でした。",
     "rollover_date_exact": rollover_date == "2025-12-31",
     "future_rollover_date_exact": future_rollover_date == "2027-01-02",
 }

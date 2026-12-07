@@ -130,3 +130,9 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 モデル側schema分離(#104)は失敗したが、server側namespace routingで実運用上の混線は解決した。personal preferenceはknowledge_indexで `user:<topic>`、encyclopedic factは従来通りbare topicに格納し、canonical render時だけnamespaceを剥がす。query formでroutingし、`好きなXは？` はuser namespace、`Xとは？/について教えて` 系はencyclopedic namespaceだけをreconsolidateする。canonical surfaceは同一なのでcopy cache内ではnamespaceを区別できないが、episode compactionが同一promptの古いepisodeを除去するため、常に最後にreconsolidateされた該当namespace episodeだけが残る。交互queryでもpersonal/wikiが正しく入れ替わることを確認した。
 
 残った型1/2相当の失敗はretrieval精度ではなく、最終user発話抽出がtokenizer mergeで壊れるserver bugだった。`ユーザー: ` tokenをid検索していたため、`。\nユーザー: ` や `ユーザー: 好き` のようなmerged tokenに吸収され、noise込みの長いpromptへepisode biasをかけていた。text境界で最終user turnを切ってからencodeする修正でcrowding stress recall 20/20。小容量モデルにschema弁別を学習させる線は現時点では追わず、知識種別はserver/system layerで管理する方針。
+
+## Q25: capacity scalingはどの次元が必要か(2026-12-07追加)
+
+N_EMBD 96→160のpadded width transplantをdocumented recipe/bs32で再検証したが、kanji/realword/scaling/multiturn/wiki80/realworld/crowdingは全てwidth96 controlと同じ満点、manyfactsもcap4096 c100-c300・cap8192 c600まで両者exactだった(research-log #109)。fluencyも改善せず、params/checkpointは2.47倍、CPU latencyは約8%増えたためwidth160は不採用。
+
+現行範囲ではcopy retrievalのbottleneckはN_EMBDではない。次に切り分けるべき候補は、(a)memory_dim/copy_dim/hidden_key_dimなどretrieval key側の次元、(b)heterogeneous/shared-prefix factやwiki300+でのentry選択混線、(c)eviction/importance/semantic retrievalの管理レイヤ。random short factは600件でもexactなので、より実運用に近い知識分布でのstressが必要。

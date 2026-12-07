@@ -2065,3 +2065,40 @@ event memory/count correction/repetition/relative time/replacementは全pass。r
 ### 残課題
 
 これは全件を常に文章へ展開する機能ではない。圧縮できる時は全件、長い時は件数+最新詳細という階層的応答である。古いevent内容そのものはtime queryや将来のsemantic retrievalで選択する必要がある。token budget 120は今回のlatency測定に基づくheuristicで、実使用での最適値は未較正。また同じactionでもcount>1 occurrenceはgrouping条件上ばらけるため、圧縮効率は下がる。
+
+## 109. N_EMBD width160再検証——全benchmark同等だが增益なしで不採用(2026-12-07)
+
+Q19/Q23系のcapacity bottleneck切り分けとして、padded width transplant(N_EMBD 96→160)をdocumented recipe・bs32・CUDAで再検証した。学習は `ASSOC_RATIO=0.0 EPISODIC_RATIO=0.4 NEGATIVE_RATIO=0.6 DELIM_RATIO=0.35 REPEAT_RATIO=0.25 NOVEL_KIND_RATIO=0.8 VARIETY_RATIO=0.5 PREFIX_RATIO=0.5 KANJI_RATIO=0.3 REALWORD_RATIO=0.2`、1500iter、initはv7。controlは同recipeのwidth96 `japanese_bs32_doc_seed1337.pt`。
+
+### 学習とinfra修正
+
+- width160: 1,461,812 params(width96 control 592,692の2.47倍)、final loss 0.090、966sec。checkpointは `checkpoints/japanese_width160_doc_bs32_seed1337.pt`
+- 最初のrunは `ASSOC_RATIO` を明示し忘れ、script default 0.1が混入していたため破棄した。control/既存production recipeは0.0。script defaultがrecipeと違う罠なのでhandoverへ明示必須と追記した
+- width checkpoint評価のため `memory_server.py` が `CHECKPOINT` envを見るように修正(commit `020b9c4`)。default pathは不変
+- `test_memory_manyfacts.py` の `update_selective` に `@torch.no_grad()` がなく、count200+で計算graph保持によるnative crashが出たため修正。ついでにcache entry数をresultへ記録するようにした(commit `eb39321`)
+
+### width96 control vs width160
+
+|benchmark|width96 bs32 control|width160|
+|---|---:|---:|
+|kanji copy|10/10|10/10|
+|realword copy|10/10|10/10|
+|scaling|49/49|49/49|
+|multiturn noise 0/1/2/4/8|全10/10|全10/10|
+|wiki80 canonical|80/80|80/80|
+|manyfacts cap4096 c100/c200/c300|100/100・200/200・300/300|100/100・200/200・300/300|
+|manyfacts cap8192 c600|600/600|600/600|
+|realworld stress|26/26|26/26|
+|crowding stress|recall 20/20 + wiki 7/7|recall 20/20 + wiki 7/7|
+
+manyfactsのcache entry数は両モデルで同一(c100 1174/c200 2375/c300 3512/c600 7066)。少なくともrandom short fact retrievalでは、cap内にentryがある限りwidth96 controlに余裕があり、width160の優位は全く出ない。
+
+CPU speedは3回交互測定のmeanで width96 **10.443ms/token** / width160 **11.312ms/token**(+8.3%)、medianでも10.369→11.251ms/token。短答速度自体はまだ実用圏だが、checkpointサイズは2.3MB→5.7MB、paramsは2.47倍になる。
+
+fluency probeも実用的な改善はなかった。width160例: `東京とは何ですか -> 鳥です。`、`日本の首都はどこですか -> 黄色い空です。`、`猫について教えて -> でどどタしタっよです。`。width96 controlも同程度に壊れており、documented recipe単独ではwidth拡大がparametric fluencyを救わない。
+
+### 判断
+
+**不採用**。width160は既存benchmarkを退行させないが、全てのmemory/retrieval benchmarkがcontrolでも天井に達しており增益を示せなかった。CPU latency増は小さいが、params/checkpointが2.47倍になるcostに対し、現行運用範囲で対価がない。
+
+解釈: 少なくとも600件のrandom short fact・80件のwiki fact・現行realworld/crowding stressでは、copy retrievalの bottleneckはN_EMBDではない。memory key次元やentry管理、heterogeneous/shared-prefix factでの混線、semantic retrievalの方が次に見るべきcapacity軸。wiki300+や共有prefixを多く含む実fact stressではまだ差が出る可能性はあるが、現行の実用benchmarkでは採用根拠にならない。

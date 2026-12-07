@@ -1,0 +1,6 @@
+{'checkpoint': 'japanese_bs32_doc_seed1337.pt', 'ms_per_token': 10.369, 'ms_per_char': 6.222, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}
+{'checkpoint': 'japanese_width160_doc_bs32_seed1337.pt', 'ms_per_token': 11.251, 'ms_per_char': 6.75, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}
+{'checkpoint': 'japanese_bs32_doc_seed1337.pt', 'ms_per_token': 10.223, 'ms_per_char': 6.134, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}
+{'checkpoint': 'japanese_width160_doc_bs32_seed1337.pt', 'ms_per_token': 10.911, 'ms_per_char': 6.547, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}
+{'checkpoint': 'japanese_bs32_doc_seed1337.pt', 'ms_per_token': 10.737, 'ms_per_char': 6.442, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}
+{'checkpoint': 'japanese_width160_doc_bs32_seed1337.pt', 'ms_per_token': 11.773, 'ms_per_char': 7.064, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}

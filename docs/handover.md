@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#129)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#130)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#129反映)
+## 2026-12-07時点の状態と次の手(#130反映)
 
-### 12-06/07セッションの成果(#93-#129、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#130、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -38,6 +38,7 @@
 - write-only output/head skip(#127): inference writeでcallerが捨てるoutput projection/MLP/vocab headをskip。state bitwise一致、wiki300 write 15.523→13.932sec、全regression無退行
 - Q24進捗(#128): companion lexicon拡張+`田中さん/くん/君/ちゃん`敬称companion対応。`駅で田中くんと`もplace+companionへ正しくcanonical化。event suite・realworld/crowding無退行
 - Q24進捗(#129): 三人称subjectを`<subject>が`としてcanonical eventへ保持。`彼は昨日映画を見た`がtopic index/count correction付きで retrieval可能。event suite・realworld/crowding無退行
+- exact prompt matching index probe(#130、不採用): rare-token anchorは実wiki scanでfull unfoldより遅く、cached頻度表でもscan 22%改善どまり。query全体に占めるscan比が小さいためproduction revert。次はepisode metadataをwrite時に併記する構造変更で測るべき
 
 ### 学習運用ルール(必読)
 
@@ -55,7 +56,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #129】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #130】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

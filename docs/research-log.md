@@ -2557,3 +2557,19 @@ Q24残件の三人称eventを検証した。従来 `彼は昨日映画を見た`
 - realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。subjectを落とすより、回答文へ明示する方がattribution errorを避けられる。制限として、person lexicon/敬称に載らない無敬称人名(`太郎は`)は対象外。また`Xの経験は？`や`昨日何をした？`はsubject別namespaceを持たず、三人称eventもsubject付きで同じtopic/time一覧へ混ざる。これは「話者の行動だけ」を意味しないepisode memoryとしては許容するが、subject query(`彼は昨日何をした？`)や一人称filterは残件。
+
+## 2026-12-07 #130: exact prompt matchingのrare-token anchor(不採用)
+
+cache ids matching/index構造の前段として、`prompt_episode_bias`のfull unfold scanをrare-token anchor candidateへ置き換えるexact最適化を試した。cache token頻度からprompt内で最も稀なtokenを選び、その出現位置だけ候補照合する方式。production採用はせず、コードはrevertした。
+
+結果:
+
+- random sequence equivalenceはpassし、match positionsはfull scanと一致
+- しかし実wiki canonical promptではanchor方式が遅かった:
+  - wiki80相当cache(3160 token): full scan約208.9us/query、anchor約288.4us/query
+  - wiki300相当cache(11918 token): full scan約281.7us/query、anchor約403.1us/query
+  - 実ベンチwiki80 queryも0.139→0.149sec程度で改善せず(exactness 80/80は維持)
+- 頻度表をstate保持cacheへ載せた理想化probeでもfull scan約279.5us→cached-anchor約216.9usと22%程度。しかし#126後のwiki300 query全体は約1.9ms/queryなので、対象scanは小さな部分にすぎない
+- serverでは各応答後にmemory writeとcloneがあり、cache ids tensorが頻繁に差し替わるため、index invalidation/更新成本がさらに乗る
+
+判断: **不採用**。full unfoldはメモリを使うがPyTorch vectorized opとして十分速く、候補indexing/Python overheadが支配的だった。永続indexを本格実装しても現状300件規模のexact query wallは既に小さく、複雑性に見合わない。cache ids構造の次をやるなら、micro optimizationでなくepisode metadataをwrite時に併記する構造変更として測るべき。

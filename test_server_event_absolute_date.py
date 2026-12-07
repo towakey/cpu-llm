@@ -81,6 +81,25 @@ confirmed_dictionary_events = list(srv.experience_index.get("資料", []))
 srv.memory_state = None
 confirmed_dictionary_topic = post("資料の経験は？")
 photo_events = list(srv.experience_index.get("写真", []))
+post("明日出張を準備する")
+post("明後日検査を受ける")
+post("12月13日に契約を確認します")
+post("明日面接を受ける")
+post("明日面接をキャンセルした")
+cancel_direct_events = list(srv.experience_index.get("面接", []))
+post("明日出張を準備するのはやめた")
+cancel_action_events = list(srv.experience_index.get("出張", []))
+post("明後日の検査はキャンセル")
+cancel_nominal_events = list(srv.experience_index.get("検査", []))
+post("いや、12月13日に契約を確認するのをやめた")
+cancel_prefixed_events = list(srv.experience_index.get("契約", []))
+srv.memory_state = None
+cancel_query = post("12月13日は何をする？")
+post("明日資料を確認する")
+post("明日資料を検査する")
+ambiguous_before = list(srv.experience_index.get("資料", []))
+post("明日の資料はキャンセル")
+ambiguous_after = list(srv.experience_index.get("資料", []))
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
 future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
@@ -130,6 +149,17 @@ result = {
     "confirmed_dictionary_topic": confirmed_dictionary_topic,
     "confirmed_dictionary_topic_exact": confirmed_dictionary_topic == "今日資料を確認した。",
     "mismatched_plan_kept": "明日写真を撮る予定" in photo_events and "今日写真を印刷した" in photo_events,
+    "cancel_direct_events": cancel_direct_events,
+    "cancel_action_events": cancel_action_events,
+    "cancel_nominal_events": cancel_nominal_events,
+    "cancel_prefixed_events": cancel_prefixed_events,
+    "cancel_query": cancel_query,
+    "cancel_direct_exact": cancel_direct_events == [],
+    "cancel_action_exact": cancel_action_events == [],
+    "cancel_nominal_exact": cancel_nominal_events == [],
+    "cancel_prefixed_exact": cancel_prefixed_events == [],
+    "cancel_query_exact": cancel_query == "12月13日の予定はまだ覚えていません。",
+    "ambiguous_cancel_conservative": ambiguous_before == ambiguous_after and "明日資料を確認する予定" in ambiguous_after and "明日資料を検査する予定" in ambiguous_after,
     "rollover_date_exact": rollover_date == "2025-12-31",
     "future_rollover_date_exact": future_rollover_date == "2027-01-02",
 }

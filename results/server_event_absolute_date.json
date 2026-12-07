@@ -51,6 +51,17 @@
   "confirmed_dictionary_topic": "今日資料を確認した。",
   "confirmed_dictionary_topic_exact": true,
   "mismatched_plan_kept": true,
+  "cancel_direct_events": [],
+  "cancel_action_events": [],
+  "cancel_nominal_events": [],
+  "cancel_prefixed_events": [],
+  "cancel_query": "12月13日の予定はまだ覚えていません。",
+  "cancel_direct_exact": true,
+  "cancel_action_exact": true,
+  "cancel_nominal_exact": true,
+  "cancel_prefixed_exact": true,
+  "cancel_query_exact": true,
+  "ambiguous_cancel_conservative": true,
   "rollover_date_exact": true,
   "future_rollover_date_exact": true
 }

@@ -697,6 +697,15 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+EVENT_PLAN_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|取りやめた|中止した|中止になった|キャンセルした|キャンセルになった)。?$"
+)
+EVENT_NOMINAL_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?[、]?(?:の)?)?"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
+)
+
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
@@ -746,11 +755,11 @@ def event_place_from_match(match):
 
 def correction_candidates(topic, time_word, action, place=None):
     events = experience_index.get(topic, [])
-    target_date = time_target_date(time_word) if time_word else None
-    if target_date:
+    target_dates = time_target_dates(time_word) if time_word else set()
+    if target_dates:
         candidates = []
         for event in events:
-            if target_date not in event_date_counts(event):
+            if not target_dates.intersection(event_date_counts(event)):
                 continue
             rest = event[len(event_time_prefix(event)):]
             prefix = topic + "を"
@@ -773,6 +782,45 @@ def correction_candidates(topic, time_word, action, place=None):
         if bare_event_action and bare_event_action[0] == action[0]:
             candidates.append(event)
     return candidates[0] if len(candidates) == 1 else None
+
+
+def cancellation_action_matches(input_action, plan_action):
+    _input_adjunct, bare_input = split_event_adjunct(input_action)
+    _plan_adjunct, bare_plan = split_event_adjunct(plan_action)
+    return bool(bare_input and bare_plan and bare_input[0] == bare_plan[0])
+
+
+def parse_event_cancellation(content):
+    text = content.strip()
+    prefix = CORRECTION_PREFIX_RE.match(text)
+    if prefix:
+        text = prefix.group("rest")
+    normalized = normalize_event_text(text)
+    action_match = EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
+    nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
+    match = action_match or nominal_match
+    if not match:
+        return None
+    topic = match.group("topic")
+    time_word = canonical_time_word(match.group("time") or "")
+    target_dates = time_target_dates(time_word) if time_word else set()
+    candidates = []
+    for event in experience_index.get(topic, []):
+        if not event_is_future(event):
+            continue
+        if target_dates and not target_dates.intersection(stored_event_dates(event)):
+            continue
+        if action_match:
+            rest = event[len(event_time_prefix(event)):]
+            event_prefix = topic + "を"
+            event_action = rest[len(event_prefix):] if rest.startswith(event_prefix) else rest
+            if action_match.group("action") and not cancellation_action_matches(action_match.group("action"), event_action):
+                continue
+        candidates.append(event)
+    if len(candidates) != 1:
+        return None
+    target_date = time_target_date(time_word, future=True) if time_word else None
+    return topic, candidates, target_date
 
 
 def replacement_correction(negative_match, positive_text):
@@ -1108,6 +1156,18 @@ def time_target_date(time_word, future=False):
     return (current_date() - timedelta(days=offset)).isoformat()
 
 
+def time_target_dates(time_word):
+    if not time_word:
+        return set()
+    return {
+        target for target in (
+            time_target_date(time_word, future=False),
+            time_target_date(time_word, future=True),
+        )
+        if target
+    }
+
+
 def time_range(time_word):
     # week/month-granularity absolute resolution: 先週 = previous ISO week (Mon-Sun), 先月 = previous calendar month
     today = current_date()
@@ -1311,6 +1371,12 @@ def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
+            event_cancellation = parse_event_cancellation(content)
+            if event_cancellation:
+                cancel_topic, cancel_events, cancel_date = event_cancellation
+                for cancel_event in cancel_events:
+                    delete_experience_event(cancel_topic, cancel_event, cancel_date)
+                return ""
             event_correction = parse_event_correction(content)
             if event_correction:
                 kind = event_correction[0]
@@ -1477,7 +1543,7 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

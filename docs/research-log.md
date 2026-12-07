@@ -2851,3 +2851,22 @@ Q24残件のabsolute future dateを実装した。従来のbare absolute dateは
 - absolute date suite 26/26、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。削除ではなくretrieval supersedeなので誤判定でも永続dataを失わない。残件はgodan音便を含む実行確定、cancellation入力、`見る予定`と`見ます`の重複plan dedup。
+
+## 2026-12-07 #145: 予定cancellation入力(採用)
+
+#144で実行確定supersedeを入れた残件として、実行しなかった予定を明示的に取り消す入力がなかった。実績eventが無い限りplanは残り続け、rollover後も`予定でした`として返っていた。
+
+今回はfuture planだけを対象にした保守的なcancellation parserを追加した。対応surfaceは `明日会議を確認するのはやめた` / `明日会議を確認するのをやめた` / `明日会議をキャンセルした` / `明日会議をやめた` / `明日の会議はキャンセル` / `明日会議はキャンセルになった` 系で、`いや、` prefix付きでも扱う。actionを含む形は最初の1文字一致という粗い照合だが、time/topic/dateとfuture plan条件も課し、候補がちょうど1件のときだけ削除する。`明日の資料はキャンセル`のようなaction無し形は、同じdateに複数future planがあれば曖昧なので削除しない。cancellationは明示的削除意図なのでpersistent indexから対象plan自体を除く。実績eventは対象にしない。
+
+あわせてcorrection candidateのdate照合は、absolute dateがpast/futureどちらにrolloverしても両方の候補dateを見るようにした。過去解釈だけに固定すると、未来index済みeventを後から訂正/取消できないため。
+
+検証:
+
+- `明日面接を受ける`→`明日面接をキャンセルした`でindex空
+- `明日出張を準備する`→`明日出張を準備するのはやめた`でindex空
+- `明後日検査を受ける`→`明後日の検査はキャンセル`でindex空
+- `12月13日に契約を確認します`→`いや、12月13日に契約を確認するのをやめた`でindex空、後続queryはunknown
+- 同日に`資料を確認する/検査する`の2予定がある場合、action無し`明日の資料はキャンセル`は保守的に何も消さない
+- absolute date suite 32/32、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。対象はfuture planだけで、実績を消さず、候補1件のみの保守運用。残件はcancellation後の理由/status履歴保持、複数同一planの扱い、place/subject付きcancel surface、godan/複合動詞を含む実行確定拡張、`見る予定`と`見ます`のdedup。

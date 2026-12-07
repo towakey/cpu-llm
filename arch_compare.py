@@ -1078,6 +1078,53 @@ class DualNextTokenMemoryBlock(nn.Module):
             self.copy_access_active_episode = None
         return token_id
 
+    def direct_chain_episode(self, mem_c, max_tokens, eos_token_id):
+        if max_tokens <= 0 or not self.copy_cache or not self.copy_chain_direct_bypass or not self.copy_chain_fast_read or not self.copy_direct_boost:
+            return None
+        if not self.copy_chain_boost or self.copy_episode_chain_ratio <= 1 or getattr(self, "chain_prev_batched", None) is None:
+            return None
+        keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, 1, self.copy_null_key.device)
+        nxt = self.chain_prev_batched + 1
+        if keys.size(0) != 1 or not (1 <= nxt <= keys.size(1)) or not bool(valid[0, nxt - 1]):
+            return None
+        entry = nxt - 1
+        episode_bias = getattr(self, "copy_episode_bias", None)
+        if episode_bias is None or entry >= episode_bias.numel() or episode_bias[entry] <= 0:
+            return None
+        end = entry
+        while end < cache_token_ids.size(1) and int(cache_token_ids[0, end].item()) != eos_token_id:
+            end += 1
+        if end >= cache_token_ids.size(1):
+            return None
+        if not bool(valid[0, entry:end + 1].all().item()):
+            return None
+        if not bool((episode_bias[entry:end + 1] > 0).all().item()):
+            return None
+        episode_ids = cache_token_ids[0, entry:end + 1].tolist()
+        if any(token_id < 0 for token_id in episode_ids):
+            return None
+        answer_ids = episode_ids[:-1]
+        truncated = len(answer_ids) >= max_tokens
+        emitted = answer_ids[:max_tokens]
+        hit_eos = not truncated
+        consumed_entries = len(emitted) + (1 if hit_eos else 0)
+        if self.copy_episode_eos_token_id >= 0:
+            start = entry
+            while start > 0 and int(cache_token_ids[0, start - 1].item()) != self.copy_episode_eos_token_id:
+                start -= 1
+            if self.copy_access_active_episode != start:
+                access[0, start:end + 1] += 1.0
+            self.copy_access_active_episode = None if hit_eos else start
+        else:
+            access[0, entry:entry + max(consumed_entries, 1)] += 1.0
+        self.chain_prev_batched = entry + consumed_entries
+        last_token = eos_token_id if hit_eos else (emitted[-1] if emitted else int(episode_ids[0]))
+        boost = self.copy_direct_boost * self.copy_episode_chain_ratio
+        if last_token in self.copy_direct_byte_token_ids:
+            boost = boost * self.copy_direct_byte_ratio
+        self.copy_direct_last = (last_token, 1.0, boost)
+        return emitted, hit_eos
+
     def mark_copy_access(self, cache_token_ids, access, entry):
         if entry < 0 or entry >= access.size(1):
             return

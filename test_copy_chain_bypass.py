@@ -29,4 +29,5 @@ finally:
 assert actual == "すしと天ぷらです。", actual
 assert len(tokutil.encode(actual, stoi)) >= 5
 assert calls[0] == 0, calls[0]
+assert ms.generate(model, stoi, itos, "好きな食べ物は？", state, max_tokens=2) == "すし"
 print("copy chain bypass: exact match")

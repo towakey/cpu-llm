@@ -69,6 +69,14 @@ def generate(model, stoi, itos, prompt, state, max_tokens=60):
     if debug:
         print("debug_span", span_match, "query_update", QUERY_UPDATE)
     chain_block = next((b for b in model.blocks if hasattr(b, "direct_chain_token")), None)
+    if not QUERY_UPDATE and chain_block is not None and state is not None and hasattr(chain_block, "direct_chain_episode"):
+        direct_episode = chain_block.direct_chain_episode(state[0][1], max_tokens, stoi.get("◆", -1))
+        if direct_episode is not None:
+            direct_ids, _hit_eos = direct_episode
+            output.extend(direct_ids)
+            ids.extend(direct_ids)
+            import tokutil
+            return tokutil.decode(output, itos).strip()
     for step in range(max_tokens):
         x = torch.tensor([ids[-ac.BLOCK_SIZE:]], dtype=torch.long)
         direct_id = None

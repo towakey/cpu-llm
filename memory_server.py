@@ -393,7 +393,14 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                 if hasattr(block, "chain_prev_batched"):
                     block.chain_prev_batched = span_match["answer_start"]
         chain_block = next((b for b in model.blocks if hasattr(b, "direct_chain_token")), None)
-        for _ in range(max_tokens):
+        direct_episode = None
+        if not QUERY_UPDATE and chain_block is not None and state is not None and hasattr(chain_block, "direct_chain_episode"):
+            direct_episode = chain_block.direct_chain_episode(state[0][1], max_tokens, stoi.get(meta.get("eos", "◆"), -1))
+            if direct_episode is not None:
+                direct_ids, _hit_eos = direct_episode
+                generated.extend(direct_ids)
+                context.extend(direct_ids)
+        for _ in range(0 if direct_episode is not None else max_tokens):
             x = torch.tensor([context[-BLOCK_SIZE:]], dtype=torch.long)
             direct_id = None
             if not QUERY_UPDATE and chain_block is not None and state is not None:

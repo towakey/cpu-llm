@@ -2473,3 +2473,24 @@ Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。exact prompt一致時の応答はretrieval lookupであり、初回forwardでkey scoreへ仲裁させる意味は小さい。ただしこれは#124同様bitwise exact最適化ではなく、exact episode biasによる強い選択をdeterministic lockへ明示化する変更。残るquery costはprompt id encode/cache ids照合とPython decodeループで、copy retrieval自体はほぼmodel-freeになった。partial/span queryやfree-form generationは従来pathが残る。
+
+## 2026-12-07 #126: locked episode bulk replay(採用)
+
+#125後のprofileでは、model forwardは消えた一方で、回答tokenごとの `direct_chain_token` 呼び出しとtensor indexingが残っていた。exact/span lock済みepisodeはcontiguousなcache token列なので、1tokenずつ確認せずEOSまでを一度に切り出せる。
+
+実装:
+
+- `direct_chain_episode`を追加。chain position/valid/episode_bias/EOS/negative token idを最初にまとめて検証し、条件を満たす場合だけ回答token列をbulk emitする
+- `max_tokens`境界を従来loopと同じに扱う。回答token数が `max_tokens` 以上ならEOSを消費せずtruncate、未満ならEOSまで消費して終了する
+- access importanceは従来のper-token markingと同じ最終状態になるよう、episode単位で一度だけ更新する。episode segmentation未設定時はemitしたentry相当へincrementするfallback
+- bulk条件を満たさない場合は従来のper-token direct/model forward pathへfallback
+- 既存default onのbypass/exact lock経路で有効。追加envはなし
+
+検証:
+
+- wiki80 copy: 80/80 exact維持、query 0.371→0.139sec(#125比62.5%削減)
+- wiki300 copy: 300/300 exact維持、query 1.450→0.566sec(#125比61.0%削減)。writeはnoise範囲
+- max_tokens=1/2/3のtruncationは非bypass pathと同じ出力
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。wiki300 exact copy queryは#111前の173.584secから0.566secまで下がった。これはmodel精度改善ではなく、exact memory episodeのdecodeをlookup/replayへ寄せたinference path変更である。残るquery costはprompt encodeとcache ids照合、server write/update、partialまたはfree-form generation。exact canonical retrievalのCPU costはほぼ消えた。

@@ -157,7 +157,7 @@ heterogeneous real wiki stressをwidth96 bs32 controlで測定した。cap16384�
 
 generation時のcopy-cache readは、これまで最終logitsだけを使うのに全 `BLOCK_SIZE` 位置について全entry scanしていた。`memory_after_attention=True` でmemory blockが最後のため、read出力を最終位置だけ計算する `last_only` pathへ変えても数学的に同じ。wiki300 canonical exactを保ったままquery 173.584→103.376sec(0.579→0.345sec/query、40.4%削減)、wiki80でも33.226→22.197sec。realworld 26/26・crowding 20/20+7/7・scaling 49/49無退行で採用。
 
-残るcapacity/CPU frontierは、readの無駄な全位置scanではなく、(a)exact prompt照合のcache ids scanとepisode index構造、(b)write/update pathの逐次scan、(c)partial/free-form generation cost、(d)cap超過時のeviction/importance/reconsolidation管理。conv/attention全列再計算は#123でcache化、lock済みepisode continuationのmodel forwardは#124/#125でbypass済み。
+残るcapacity/CPU frontierは、readの無駄な全位置scanではなく、(a)exact prompt照合のcache ids scanとepisode index構造、(b)write/update pathの逐次scan、(c)partial/free-form generation cost、(d)cap超過時のeviction/importance/reconsolidation管理。conv/attention全列再計算は#123でcache化、lock済みepisode continuationは#124-#126でbulk replay化済み。
 
 ## Q27: retrieval keyはsurface formにどれくらいbindされるか(2026-12-07第一回答)
 

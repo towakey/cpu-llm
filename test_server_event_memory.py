@@ -62,6 +62,9 @@ multi_actual = post("音楽の経験は？")
 post("今日家でカレーを食べた")
 place_expected = "今日カレーを家で食べた。"
 place_actual = post("カレーの経験は？")
+post("今日家で一人でラーメンを食べた")
+multi_place_expected = "今日ラーメンを家で一人で食べた。"
+multi_place_actual = post("ラーメンの経験は？")
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -92,6 +95,10 @@ result = {
     "place_actual": place_actual,
     "place_exact": place_actual == place_expected,
     "place_index_ok": srv.experience_index.get("カレー") == ["今日カレーを家で食べた"],
+    "multi_place_expected": multi_place_expected,
+    "multi_place_actual": multi_place_actual,
+    "multi_place_exact": multi_place_actual == multi_place_expected,
+    "multi_place_index_ok": srv.experience_index.get("ラーメン") == ["今日ラーメンを家で一人で食べた"],
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

@@ -63,6 +63,9 @@ bare_reduced = post("漫画の経験は？")
 post("今日家でカレーを食べた")
 post("いや、今日家でカレーを食べたのは2回だけ")
 place_count = post("カレーの経験は？")
+post("今日駅で一人でそばを食べた")
+post("いや、今日駅で一人でそばを食べたのは2回だけ")
+multi_place_count = post("そばの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -84,6 +87,9 @@ result = {
     "place_count": place_count,
     "place_count_exact": place_count == "今日カレーを家で2回食べた。",
     "place_count_index_ok": srv.experience_index.get("__counts__", {}).get("今日カレーを家で食べた") == 2,
+    "multi_place_count": multi_place_count,
+    "multi_place_count_exact": multi_place_count == "今日そばを駅で一人で2回食べた。",
+    "multi_place_count_index_ok": srv.experience_index.get("__counts__", {}).get("今日そばを駅で一人で食べた") == 2,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

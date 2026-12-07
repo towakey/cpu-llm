@@ -1,0 +1,14 @@
+{
+  "before": "昨日・今日に映画を見ました。",
+  "expected": "今日映画を見ました。",
+  "actual": "今日映画を見ました。",
+  "exact": true,
+  "after_evict_exact": true,
+  "time_unknown_ok": true,
+  "bare_unknown_ok": true,
+  "bare_delete_ok": true,
+  "music_ok": true,
+  "delete_ok": true,
+  "order_ok": true,
+  "count_ok": true
+}

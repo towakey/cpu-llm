@@ -1,0 +1,13 @@
+{
+  "initial_exact": true,
+  "expected": "昨日映画を2回見ました\n今日映画を見ました。",
+  "actual": "昨日映画を2回見ました\n今日映画を見ました。",
+  "exact": true,
+  "after_evict_exact": true,
+  "time_expected": "昨日映画を2回見ました。",
+  "time_actual": "昨日映画を2回見ました。",
+  "time_exact": true,
+  "count_ok": true,
+  "unique_event_ok": true,
+  "order_ok": true
+}

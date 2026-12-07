@@ -2143,3 +2143,25 @@ write時間は18.373→15.415s / 145.041→147.122s。write pathは変えてい�
 ### 判断
 
 **採用**。generationの最終logitsを変えずに大cache query costを削減できる。特にentry数が大きいほど効くため、#110で特定したCPU実用性wallに直接効く。残るcostは、(a)生成tokenごとのconv/attention全列再計算、(b)write/update pathの逐次scan、(c)cap超過時のeviction/importance管理。read側の無駄な全位置memory scanはこの変更で除去した。
+
+## 2026-12-07 #112: event parserの複数adjunct連鎖をtopicから分離(採用)
+
+Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の `で/にて` adjunctは扱えたが、`今日家で一人でラーメンを食べた` のような入力では `一人でラーメン` がtopic側へ残り、experience indexが汚れる構造だった。
+
+実装: event write/negative/replacement/count correction共通の `EVENT_PLACE_PATTERN` を、object前の `で/にて` で終わるadjunct連鎖を捕捉する形へ変更。canonical eventでは従来通りobject-firstへ並べ替え、adjunctはaction前へ保持する。`split_event_adjunct` も連鎖全体を返すようにし、count付きcanonical(`2回`挿入)とcorrection candidate matchingが同じadjunct連鎖を見るようにした。
+
+例:
+
+- input: `今日家で一人でラーメンを食べた`
+- canonical index: `今日ラーメンを家で一人で食べた`
+- count correction: `いや、今日駅で一人でそばを食べたのは2回だけ` → `今日そばを駅で一人で2回食べた。`
+
+検証:
+
+- event memory test: 全15 bool pass。place/時間横断/unknown/20件fallback/multi adjunct index全て維持
+- event count correction: 全16 bool pass。single/multi adjunct count correctionともexact
+- event correction/relative_time/repetition/replacement/weekmonth: 全bool pass(合計107 bool)
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+- CPU speed sanity: 10.823ms/token。今回はserver parserのみでmodel inference path不変
+
+判断: **採用**。対象は `で/にて` のleading adjunct連鎖だけで、場所/手段/様態の意味区別はしない。`友達と映画を見た` のcompanion `と` と `ミルクとパン` 型の並列objectは ambiguity があるため未対応。三人称/未来/複文、`に`系adjunctも残件。

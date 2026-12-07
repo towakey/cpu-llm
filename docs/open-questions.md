@@ -113,6 +113,11 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 未解決は、(a) 三人称・未来・複文と、単一で/にて adjunctを超える場所/手段表現をどこまで自然言語parseするか、(b) `最後の2件` のような複数event参照や発話単位履歴をどう扱うか、(c)古いevent内容をtime query/意味検索でどう選択するか。複数eventの全文連結は40件でrepeat/termination劣化、5件でも高重複suffixでrepeatしたため、index全件保持・同action時間まとめ圧縮を採用した(research-log #59/#60)。topic queryは圧縮後120 token以内なら全件、長い場合は件数+最新5件相当を返す(#108)。時間横断queryは `__order__` とnewline serializationでinterleave 4件exact、canonical aggregateのincremental rewriteもsemantic updateなし+forced copy writeで安定し、同一event反復は `__counts__` で `昨日映画を2回見ました` へcanonical化でき、否定形correction削除と `XをYのでなくZ` 型置換もできる(research-log #61-#70)。文頭/time語直後の一人称主語とtime語直後の `は` も正規化でき、`XをYのはN回だけ` 型correctionで回数を明示更新でき、`XをYのはN回分違う` 型で現在回数から減算できる(#71/#73/#76)。`おととい/一昨日/N日前` はcanonical timeへ正規化でき、day精度のwrite-time絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateも実装済みだが、参照は直近1件だけ(#77/#84/#87-#90)。`そのうちN回は違う` はtopic/time queryで参照した直近eventへの減算、`最後のは嘘` は同じ参照eventの削除として扱えるが、複数event参照や発話単位履歴は未解決(#78/#79/#80)。前置き `で/にて` adjunct付きeventはobject-first canonicalへ正規化して正しいtopicへ索引化し、correction/count也表示できる(#107)。ただし `で` は場所/手段/様態を区別しない単一adjunct扱いで、三人称の帰属・未来・複文は未対応。構造化を強めるほど検索しやすいが、小さなLMらしくない複雑な symbolic layerになる。生episode保持は単純だが検索と圧縮が難しい。この境界が次の設計論点。
 
 
+### Q24追記: `で/にて` adjunct連鎖はtopic分離済み(2026-12-07、research-log #112)
+
+`家で一人でXをYした` のような入力では、単一adjunct前提のため後続adjunctがtopicへ混入していた。object前の `で/にて` 連鎖をcanonical adjunctとして保持し、count/correctionでも連鎖全体を比較するようにした。event suite全bool pass、realworld 26/26・crowding 20/20+7/7維持。残りはcompanion `と` と並列objectのambiguity、`に`系adjunct、三人称/未来/複文。
+
+
 ## Q26: 単一favorite-schemaへのcanonical化は知識の種類区別を破壊する(2026-12-06 crowding stressで判明)
 
 現行の設計では retrieval schema が「好きなXは？」の1つしかなく、canonical_user_textが全query(犬とは？/Xは何ですか？)をこの形に強制変換する。canonical_fact_textも常に「ユーザー: 好きな{topic}は？」でrenderする。結果として:

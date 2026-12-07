@@ -1,0 +1,26 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+{"expected": "昨日・今日・今朝・さっき・先週・先月に映画を見ました。", "actual": "昨日・今日・今朝・さっき・先週・先月に映画を見ました。", "exact": true, "after_evict": "昨日・今日・今朝・さっき・先週・先月に映画を見ました。", "after_evict_exact": true, "teach_form": "昨日・今日・今朝・さっき・先週・先月に映画を見ました。", "teach_form_exact": true, "time_expected": "昨日映画を見ました\n寿司を食べました\n本を読みました\n寿司を作りました。", "time_actual": "昨日映画を見ました\n寿司を食べました\n本を読みました\n寿司を作りました。", "time_exact": true, "time_after_evict_exact": true, "time_unknown_ok": true, "unknown": "音楽の経験はまだ覚えていません。", "unknown_ok": true, "multi_expected": "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。", "multi_actual": "昨日音楽を聞いた\n今日音楽を録音した\n今朝音楽を編集した。", "multi_exact": true, "place_expected": "今日カレーを家で食べた。", "place_actual": "今日カレーを家で食べた。", "place_exact": true, "place_index_ok": true, "multi_place_expected": "今日ラーメンを家で一人で食べた。", "multi_place_actual": "今日ラーメンを家で一人で食べた。", "multi_place_exact": true, "multi_place_index_ok": true, "many_expected": "20件の記録があります。\n5日前・4日前・3日前・2日前・1日前に仕事を片付けた。", "many_actual": "20件の記録があります。\n5日前・4日前・3日前・2日前・1日前に仕事を片付けた。", "many_exact": true, "index_ok": true, "order_ok": true}

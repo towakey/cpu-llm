@@ -817,8 +817,12 @@ def parse_event_cancellation(content):
             if action_match.group("action") and not cancellation_action_matches(action_match.group("action"), event_action):
                 continue
         candidates.append(event)
-    if len(candidates) != 1:
+    groups = {}
+    for event in candidates:
+        groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+    if len(groups) != 1:
         return None
+    candidates = next(iter(groups.values()))
     target_date = time_target_date(time_word, future=True) if time_word else None
     return topic, candidates, target_date
 
@@ -1038,7 +1042,7 @@ def compressed_event_phrases(topic, events):
 
 
 def canonical_event_text(topic, events, subject_query=None):
-    events = without_confirmed_future_plans(topic, events)
+    events = without_duplicate_future_surfaces(without_confirmed_future_plans(topic, events))
     subject_text = subject_query + "の" if subject_query else ""
     prompt = f"ユーザー: {subject_text}{topic}の経験は？" + chr(10) + "応答: "
     all_answer = "\n".join(compressed_event_phrases(topic, events)) + "。"
@@ -1116,6 +1120,47 @@ def future_plan_confirmed(topic, plan):
 
 def without_confirmed_future_plans(topic, events):
     return [event for event in events if not future_plan_confirmed(topic, event)]
+
+
+def future_action_compare_key(action):
+    # shortcut: only unambiguous suru/ichidan/polite stems normalize; godan -ru/-ri pairs stay distinct
+    if action.endswith("予定"):
+        base = action[:-2]
+        if base.endswith("する"):
+            return base[:-2] + "し"
+        if base.endswith("る"):
+            return base[:-1]
+    if action.endswith("ます"):
+        return action[:-2]
+    return None
+
+
+def future_surface_key(event):
+    if not event_is_future(event):
+        return None
+    rest = event[len(event_time_prefix(event)):]
+    match = re.match(r"^(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
+    if not match:
+        return None
+    action_key = future_action_compare_key(match.group("action"))
+    dates = frozenset(stored_event_dates(event))
+    if not action_key or not dates:
+        return None
+    return match.group("topic"), dates, action_key
+
+
+def without_duplicate_future_surfaces(events):
+    latest = {}
+    order = {event: index for index, event in enumerate(experience_order())}
+    for position, event in enumerate(events):
+        key = future_surface_key(event)
+        if key is None:
+            continue
+        rank = (order.get(event, -1), position)
+        if key not in latest or rank > latest[key][0]:
+            latest[key] = (rank, event)
+    keep = {event for _rank, event in latest.values()}
+    return [event for event in events if future_surface_key(event) is None or event in keep]
 
 
 def write_experience_event(topic, event):
@@ -1241,6 +1286,7 @@ def canonical_subject_query(subject):
 def events_for_time(time_word, subject=None, future=False):
     events = _events_for_time(time_word, future=future)
     events = [event for event in events if not future_plan_confirmed(topic_for_event(event) or "", event)]
+    events = without_duplicate_future_surfaces(events)
     if subject is not None:
         expected = canonical_subject_query(subject)
         events = [event for event in events if (event_subject(event) or "") == expected]

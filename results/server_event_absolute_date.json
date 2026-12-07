@@ -62,6 +62,16 @@
   "cancel_prefixed_exact": true,
   "cancel_query_exact": true,
   "ambiguous_cancel_conservative": true,
+  "duplicate_surface_index_exact": true,
+  "duplicate_surface_exact": true,
+  "reverse_surface_index_exact": true,
+  "reverse_surface_exact": true,
+  "godan_surface_kept": true,
+  "duplicate_cancel_exact": true,
+  "duplicate_cancel_events": [],
+  "duplicate_surface_query": "12月14日議事録を確認します。",
+  "reverse_surface_query": "12月15日報告を作成する予定。",
+  "godan_surface_query": "12月16日荷物を取る予定\n荷物を取ります。",
   "rollover_date_exact": true,
   "future_rollover_date_exact": true
 }

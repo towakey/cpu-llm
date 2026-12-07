@@ -2888,3 +2888,21 @@ free-form associative generationでは、copy-cache readが毎token全entryに�
 検証: absolute date suite 32/32、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7。
 
 判断: **採用**。近似 retrievalではなく、zero寄与を省くexactなsparse演算で、sampleと全regressionも維持された。残るfree-form costはsoftmax/value read/max scanなどのentry数線形passと、hidden dense score自体。次はexact性を保つzero-weight value read skipか、品質tradeoffを明示したtop-k/index構造を切り分ける。
+
+## 2026-12-07 #147: 未来surface dedup(採用)
+
+`明日会議を確認する`と`明日会議を確認します`は、#135/#138でそれぞれ`...確認する予定`と`...確認します`として保存できるようになったが、同じ予定を両surfaceで書くとtime/topic queryに二重表示された。
+
+今回はpersistent indexを削除せず、retrieval/render時にだけ重複surfaceを隠す実装にした。誤変換を避けるため、形態素解析ではなく保守的なwhole-action比較だけを行う。suru動詞は`確認する予定`→`確認し`、一段動詞は`見る予定`→`見`、politeは`確認します`→`確認し`/`見ます`→`見`と正規化し、topic・stored date集合・subject/adjunctを含むaction keyが完全一致した場合だけ重複とみなす。`取る予定`→`取`と`取ります`→`取り`のようなgodan候補は一致させない。複数surfaceが重複なら、最新writeだけを表示する。
+
+あわせてcancellationでは、duplicate surface groupを1つのsemantic planとして扱うようにした。`確認する予定`と`確認します`の両方がある場合でも、action無しcancelなら両surfaceをまとめて削除できる。複数の異なるplanがある場合は従来通り拒否する。
+
+検証:
+
+- `12月14日に議事録を確認する`→`12月14日に議事録を確認します`でindexには両方残るが、time queryは最新politeだけを返す
+- 逆順writeではdictionary側だけを返す
+- `荷物を取る予定`と`荷物を取ります`はgodan ambiguityのため両方残る
+- duplicate surfaceの`12月18日の手続きはキャンセル`で両surfaceともindexから削除
+- absolute date suite 38/38、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。非破壊filterなので誤判定でも永続dataを失わず、godanを推測しない。残件はgodan/複合動詞の形態素辞典または学習済みcanonical化、cancellation後status履歴、複数dateをまたぐ部分重複。

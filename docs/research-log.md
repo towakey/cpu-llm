@@ -2976,3 +2976,22 @@ layout最適化の上限評価:
 3. 残costの主犯はmemory scanではなくbase modelの小op dispatch overheadであり、さらなる大きな短縮にはop fusion/quantization等のarchitecture-level手段が必要
 
 今後の方向: scan-indexより先に、base model op数削減(quantized linearやconv fusion)の品質影響を評価する方が利益が大きい可能性。probe scriptは`probe_scan_cost_breakdown.py`として保存。
+
+## 2026-12-07 #152: `N日後` future time word(採用)
+
+Q24 frontierの未来event残件として、day精度のrelative future `N日後`(`3日後`/`三日後`)を追加した。`明日`(-1)/`明後日`(-2)と同じday_offset機構で `-N` へ一般化しただけで、date rollover・status render・correction・cancellationは全て既存の絶対日付基盤に乗る。
+
+変更:
+
+- `canonical_time_word`: `N日後`(arabic/漢数字)をcanonical `N日後`へ正規化
+- `day_offset`: `N日後`→`-N`
+- `EVENT_TIME_PATTERN`/`is_future_time_word`に追加
+
+検証:
+
+- `3日後切符を買う`→`3日後切符を買う予定`で索引化、`3日後は何をする？`でretrieval
+- `三日後葉書を書く予定`は漢数字もcanonical `3日後`へ正規化され、同じdate/indexへ入る
+- `三日後は何をする？`でも同じ結果
+- event suite 53/53、全regression無退行
+
+判断: **採用**。範囲性の`来週`/`来月`はrange semanticsが必要で別件。`N週間後`も未対応。

@@ -466,7 +466,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -535,6 +535,9 @@ def canonical_time_word(time_word):
     relative_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日前", time_word)
     if relative_day:
         return str(parse_count_text(relative_day.group("count"))) + "日前"
+    future_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日後", time_word)
+    if future_day:
+        return str(parse_count_text(future_day.group("count"))) + "日後"
     if re.fullmatch(ABSOLUTE_EVENT_DATE_PATTERN, time_word) and time_word.endswith("に"):
         return time_word[:-1]
     return time_word
@@ -577,6 +580,9 @@ def day_offset(time_word):
     relative_day = re.fullmatch(r"([0-9]+)日前", time_word)
     if relative_day:
         return int(relative_day.group(1))
+    future_day = re.fullmatch(r"([0-9]+)日後", time_word)
+    if future_day:
+        return -int(future_day.group(1))
     return None
 
 
@@ -629,7 +635,8 @@ def split_event_adjunct(action):
 
 
 def is_future_time_word(time_word):
-    return canonical_time_word(time_word) in ("明日", "明後日")
+    canonical_time = canonical_time_word(time_word)
+    return canonical_time in ("明日", "明後日") or bool(re.fullmatch(r"[0-9]+日後", canonical_time))
 
 
 def is_future_write_time(time_word):

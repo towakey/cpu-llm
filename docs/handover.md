@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#151)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#152)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#151反映)
+## 2026-12-07時点の状態と次の手(#152反映)
 
-### 12-06/07セッションの成果(#93-#151、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#152、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -60,6 +60,7 @@
 - subject/adjunct correction(#149): correction照合をsubject+companion+place全体へ修正。bare混在は保守拒否、`彼は...なかった`は三人称eventだけ削除。event suite 49/49・absolute suite 44/44。無敬称人名/subject-topic ambiguityは残件
 - time query全件参照(#150): 無条件5件切り詰めを廃止しbudget制御へ。6件は全件、20件は件数+最新5件。event suite 51/51。day-spanning importance/semantic duplicatesは残件
 - free-form cost分解(#151): wiki300約7.7ms/tokenの75%はbase model小op overhead、memory scanは約1.9ms。scan-index上限は10-13%で複雑性に見合わず見送り。次の大きな短縮はop fusion/quantization等architecture-level
+- `N日後` future(#152): `3日後`/`三日後`をday_offset `-N`で明日/明後日と同じ絶対日付基盤に乗せた。event suite 53/53。`来週`/`来月`/`N週間後`は範囲semanticsで別件
 
 ### 学習運用ルール(必読)
 
@@ -77,7 +78,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #151】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #152】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

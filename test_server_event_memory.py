@@ -132,6 +132,12 @@ os.environ.pop("MEMORY_TODAY", None)
 post("明日会議を確認します")
 polite_future_expected = "明日会議を確認します。"
 polite_future_actual = post("私の会議の経験は？")
+post("3日後切符を買う")
+post("三日後葉書を書く予定")
+srv.memory_state = None
+relative_future_expected = "3日後切符を買う予定\n葉書を書く予定。"
+relative_future_actual = post("3日後は何をする？")
+relative_future_kanji_actual = post("三日後は何をする？")
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -246,6 +252,10 @@ result = {
     "polite_future_expected": polite_future_expected,
     "polite_future_actual": polite_future_actual,
     "polite_future_exact": polite_future_actual == polite_future_expected,
+    "relative_future_expected": relative_future_expected,
+    "relative_future_actual": relative_future_actual,
+    "relative_future_exact": relative_future_actual == relative_future_expected,
+    "relative_future_kanji_exact": relative_future_kanji_actual == relative_future_expected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

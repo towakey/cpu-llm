@@ -2805,3 +2805,19 @@ partial/free-form generation costをcache size別にprofileした。fixed 30 tok
 - memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。全てdead/duplicate computationの除去であり、retrieval scoringには触れていない。残るfree-form wallはassociative score/value scanそのもので、ここから先はtop-k/index近似またはwrite-time episode metadataが必要。
+
+## 2026-12-07 #142: absolute future date event(採用)
+
+Q24残件のabsolute future dateを実装した。従来のbare absolute dateはpast-tense用に「未来に見える日付は前年」と解決していた。これは`12月5日に映画を見た`には正しいが、`12月8日に会議を確認する`を未来eventとして扱えなかった。
+
+今回は`absolute_date_for_time(..., future=True)`を追加し、year省略の未来dateは今年の該当日、既に過ぎていれば翌年へroll forwardする。past側のroll back挙動は変えない。eventはcanonical actionが`予定`/`ます`で終わる場合にfutureと判定してdate indexし、time query側も`何をする？`/`の予定は？`のsuffix情報をfuture flagとしてdate resolutionとreconsolidationへ通すようにした。
+
+検証:
+
+- `12月8日に会議を確認する`→`12月8日は何をする？`/`12月8日の予定は？`で`12月8日会議を確認する予定。`
+- `12月9日に書類を提出します`はsurface保持のままretrieval可能
+- year省略future rollover: 2026-01-03時点の`1月2日`(future)は2027-01-02
+- 既存past absolute/date correction/year指定/place adjunctは全て維持
+- absolute date suite 18/18、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。過去date解釈を変えず、未来形だけroll forwardに分岐している。残件は、dateが過ぎた予定を実績として返さないstatus分離、absolute future eventに対するcorrection/cancellation、および`見る予定`と`見ます`のdedup/意味統合。

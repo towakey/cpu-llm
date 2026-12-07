@@ -53,8 +53,17 @@ post("2025年12月31日に本を読んだ")
 yearly = post("2025年12月31日は何をした？")
 yearly_date = srv.event_write_date(srv.experience_index.get("本", [""])[0])
 adjunct_parse = srv.parse_event_write("12月5日に駅でそばを食べた")
+post("12月8日に会議を確認する")
+future_absolute = post("12月8日は何をする？")
+future_plan = post("12月8日の予定は？")
+future_index_event = srv.experience_index.get("会議", [None])[0]
+future_stored_dates = dict(srv.event_date_counts(future_index_event)) if future_index_event else {}
+post("12月9日に書類を提出します")
+polite_future_absolute = post("12月9日は何をする？")
+polite_future_index_event = srv.experience_index.get("書類", [None])[0]
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
+future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
 server.shutdown()
 server.server_close()
 result = {
@@ -74,7 +83,19 @@ result = {
     "yearly_exact": yearly == "2025年12月31日本を読んだ。",
     "yearly_date_exact": yearly_date == "2025-12-31",
     "adjunct_parse_exact": adjunct_parse == ("そば", "12月5日そばを駅で食べた"),
+    "future_absolute": future_absolute,
+    "future_plan": future_plan,
+    "future_index_event": future_index_event,
+    "polite_future_absolute": polite_future_absolute,
+    "polite_future_index_event": polite_future_index_event,
+    "future_absolute_exact": future_absolute == "12月8日会議を確認する予定。",
+    "future_plan_exact": future_plan == "12月8日会議を確認する予定。",
+    "future_index_exact": future_index_event == "12月8日会議を確認する予定",
+    "future_date_exact": future_stored_dates == {"2026-12-08": 1},
+    "polite_future_absolute_exact": polite_future_absolute == "12月9日書類を提出します。",
+    "polite_future_index_exact": polite_future_index_event == "12月9日書類を提出します",
     "rollover_date_exact": rollover_date == "2025-12-31",
+    "future_rollover_date_exact": future_rollover_date == "2027-01-02",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

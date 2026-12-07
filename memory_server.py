@@ -339,7 +339,7 @@ def reconsolidate_experience(topic, subject_query=None):
 
 
 def reconsolidate_time_events(time_word, future=False, subject_query=None):
-    events = events_for_time(time_word, subject_query)
+    events = events_for_time(time_word, subject_query, future=future)
     if not events:
         return False
     return reconsolidate_text(canonical_time_event_text(time_word, events, future, subject_query), importance_value("time:" + time_word))
@@ -540,7 +540,7 @@ def canonical_time_word(time_word):
     return time_word
 
 
-def absolute_date_for_time(time_word):
+def absolute_date_for_time(time_word, future=False):
     match = re.fullmatch(r"(?:(?P<year>[0-9]{4})年)?(?P<month>[0-9]{1,2})月(?P<day>[0-9]{1,2})日(?:に)?", time_word)
     if not match:
         return None
@@ -550,11 +550,17 @@ def absolute_date_for_time(time_word):
         target = date(year, int(match.group("month")), int(match.group("day")))
     except ValueError:
         return None
-    if match.group("year") is None and target > today:
-        try:
-            target = date(year - 1, target.month, target.day)
-        except ValueError:
-            return None
+    if match.group("year") is None:
+        if future and target < today:
+            try:
+                target = date(year + 1, target.month, target.day)
+            except ValueError:
+                return None
+        elif not future and target > today:
+            try:
+                target = date(year - 1, target.month, target.day)
+            except ValueError:
+                return None
     return target.isoformat()
 
 
@@ -579,9 +585,15 @@ def current_date():
     return date.fromisoformat(override) if override else date.today()
 
 
+def event_is_future(event):
+    rest = event[len(event_time_prefix(event)):]
+    match = re.match(r"^[^を]{1,15}を(?P<action>.+)", rest)
+    return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます")))
+
+
 def event_write_date(event):
     prefix = event_time_prefix(event)
-    absolute = absolute_date_for_time(prefix)
+    absolute = absolute_date_for_time(prefix, future=event_is_future(event))
     if absolute:
         return absolute
     offset = day_offset(prefix)
@@ -620,6 +632,14 @@ def is_future_time_word(time_word):
     return canonical_time_word(time_word) in ("明日", "明後日")
 
 
+def is_future_write_time(time_word):
+    canonical_time = canonical_time_word(time_word)
+    if is_future_time_word(canonical_time):
+        return True
+    target = absolute_date_for_time(canonical_time, future=True)
+    return target is not None and target >= current_date().isoformat()
+
+
 def parse_event_write(content):
     normalized = normalize_event_text(content)
     match = EVENT_WRITE_RE.fullmatch(normalized)
@@ -633,7 +653,7 @@ def parse_event_write(content):
     elif future_text.endswith("だ"):
         future_text = future_text[:-1]
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
-    if not future_match or not is_future_time_word(future_match.group("time") or ""):
+    if not future_match or not is_future_write_time(future_match.group("time") or ""):
         return None
     action = event_action_from_match(future_match)
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
@@ -1021,9 +1041,9 @@ def write_experience_event(topic, event):
     save_experience_index(experience_index)
 
 
-def time_target_date(time_word):
+def time_target_date(time_word, future=False):
     canonical_time = canonical_time_word(time_word)
-    absolute = absolute_date_for_time(canonical_time)
+    absolute = absolute_date_for_time(canonical_time, future=future)
     if absolute:
         return absolute
     offset = day_offset(canonical_time)
@@ -1048,9 +1068,9 @@ def time_range(time_word):
 EVENT_RANGE_KEY = "__ranges__"
 
 
-def _events_for_time(time_word):
+def _events_for_time(time_word, future=False):
     canonical_time = canonical_time_word(time_word)
-    target_date = time_target_date(canonical_time)
+    target_date = time_target_date(canonical_time, future=future)
     dates = experience_index.get(EVENT_DATE_KEY, {})
     if target_date is None:
         query_range = time_range(canonical_time)
@@ -1102,8 +1122,8 @@ def canonical_subject_query(subject):
     return "" if subject in FIRST_PERSON_WORDS else subject
 
 
-def events_for_time(time_word, subject=None):
-    events = _events_for_time(time_word)
+def events_for_time(time_word, subject=None, future=False):
+    events = _events_for_time(time_word, future=future)
     if subject is not None:
         expected = canonical_subject_query(subject)
         events = [event for event in events if (event_subject(event) or "") == expected]
@@ -1146,7 +1166,7 @@ def time_query_suffix(time_word, future=False):
 
 
 def canonical_time_event_text(time_word, events, future=False, subject_query=None):
-    target_date = time_target_date(time_word)
+    target_date = time_target_date(time_word, future=future)
     counted = [retimed_event_text(event, time_word, event_count_on_date(event, target_date)) for event in events]
     compressed = counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
     answer = "\n".join(compressed) + "。"
@@ -1352,12 +1372,12 @@ class Handler(BaseHTTPRequestHandler):
                             time_word = canonical_time_word(query_match.group(1))
                             query_subject = None
                             future_query = bool(future_tq or plan_tq)
-                        time_events = events_for_time(time_word, query_subject)
+                        time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
-                            DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word)
+                            DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word, future=future_query)
                             DISCOURSE_LAST_TIME_WORD = time_word
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:

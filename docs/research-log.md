@@ -2951,3 +2951,28 @@ future parserは`読む/書く/買う`などのgodan dictionary-formを受け付
 - event suite 51/51、absolute date suite 44/44、count correction suite 18/18、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7など全regression無退行
 
 判断: **採用**。topic queryと対称な挙動で、budget内の情報欠落を解消する。残件はday-spanning importance calibration、semantic duplicates。
+
+## 2026-12-07 #151: free-form decode cost分解とscan-index上限評価(index構造は見送り)
+
+capacity frontierの残件「free-form associative scanのindex/top-k構造」を評価するため、wiki300(n=11618)でのcost内訳をtorch profilerとmicrobenchで分解した。
+
+分解(ms/token、wiki300 free-form約7.7ms):
+
+- empty state baseline: 約5.8-6.2ms/token。**base model本体(conv3+attention+headの小op群)が全体の約75%**で、memory scanとは無関係
+- memory scan delta(wiki300-empty): 約1.7-1.9ms/token
+- scan内訳microbench: sparse gather(strided)666us、softmax(n)220us、hidden bmm(strided)124us、value bmm 37us、残りslice/glue overhead
+
+layout最適化の上限評価:
+
+- hidden keyを事前transpose contiguous化すると124→41us(83us gain)
+- sparse gatherはinverted index/bit-packed keyで666→約30-50usに削れる可能性(最大約620us gain)
+- ただしsoftmax 220us+value 37us+glueはexactには削れず、end-to-end上限は約10-13%の改善に留まる
+- その代償としてwrite-time metadata構造・invalidation管理・state tuple変更が必要で、複雑性に対して利益が小さい
+
+判断: **index/top-k構造は現状では見送り**(negative/deferred resultとして記録)。理由:
+
+1. exact canonical応答はserver側でdirect replay(0.0016sec)されるため、free-form scanはfallback pathにしか効かない
+2. fallback時でも約130 token/secでCPU実用域
+3. 残costの主犯はmemory scanではなくbase modelの小op dispatch overheadであり、さらなる大きな短縮にはop fusion/quantization等のarchitecture-level手段が必要
+
+今後の方向: scan-indexより先に、base model op数削減(quantized linearやconv fusion)の品質影響を評価する方が利益が大きい可能性。probe scriptは`probe_scan_cost_breakdown.py`として保存。

@@ -271,7 +271,7 @@ def canonical_memory_importance(text):
     fact = re.match(r"ユーザー: 好きな([^は？\n]{1,20})は？\n応答: ", text)
     if fact:
         return importance_value(canonical_fact_importance_key(text, fact.group(1)))
-    event = re.match(r"ユーザー: ([^は？\n]{1,15})の経験は？\n応答: ", text)
+    event = re.match(r"ユーザー: (?:" + QUERY_SUBJECT_PATTERN + r"の)?([^は？\n]{1,15})の経験は？\n応答: ", text)
     if event:
         return importance_value("event:" + event.group(1))
     time_event = re.match(r"ユーザー: (" + EVENT_TIME_PATTERN + r")(?:" + QUERY_SUBJECT_PATTERN + r"は)?(?:何をした？|何をする？)\n応答: ", text)
@@ -326,11 +326,16 @@ def reconsolidate_topic(topic):
     return reconsolidate_text(canonical_fact_text(topic, aspects), importance_value("fact:" + topic))
 
 
-def reconsolidate_experience(topic):
+def reconsolidate_experience(topic, subject_query=None):
     events = experience_index.get(topic)
     if not events:
         return False
-    return reconsolidate_text(canonical_event_text(topic, events), importance_value("event:" + topic))
+    if subject_query is not None:
+        expected = canonical_subject_query(subject_query)
+        events = [event for event in events if (event_subject(event) or "") == expected]
+    if not events:
+        return False
+    return reconsolidate_text(canonical_event_text(topic, events, subject_query), importance_value("event:" + topic))
 
 
 def reconsolidate_time_events(time_word, future=False, subject_query=None):
@@ -966,8 +971,9 @@ def compressed_event_phrases(topic, events):
     return phrases
 
 
-def canonical_event_text(topic, events):
-    prompt = f"ユーザー: {topic}の経験は？" + chr(10) + "応答: "
+def canonical_event_text(topic, events, subject_query=None):
+    subject_text = subject_query + "の" if subject_query else ""
+    prompt = f"ユーザー: {subject_text}{topic}の経験は？" + chr(10) + "応答: "
     all_answer = "\n".join(compressed_event_phrases(topic, events)) + "。"
     full_text = prompt + all_answer + "◆" + chr(10)
     if len(events) <= MAX_EVENTS_PER_RESPONSE or len(encode(full_text)) <= MAX_EVENT_ANSWER_TOKENS:
@@ -1119,6 +1125,16 @@ def parse_time_subject_query(content):
     return canonical_time_word(time_match.group(0)), groups["subject"], groups["suffix"] == "何をする？"
 
 
+def parse_subject_experience_query(content):
+    match = re.fullmatch(
+        r"(?P<subject>" + QUERY_SUBJECT_PATTERN + r")の(?P<topic>[^は？\s]{1,15}?)の経験(?:は？|を教えて)",
+        content,
+    )
+    if not match:
+        return None
+    return match.group("subject"), match.group("topic")
+
+
 def retimed_event_text(event, time_word, count=None):
     text = counted_event_text(event, count)
     prefix = event_time_prefix(text)
@@ -1157,6 +1173,10 @@ def canonical_user_text(content):
     future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", content)
     plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", content)
     subject_tq = parse_time_subject_query(content)
+    subject_eq = parse_subject_experience_query(content)
+    if subject_eq:
+        subject, topic = subject_eq
+        return subject + "の" + topic + "の経験は？"
     if eq:
         return eq.group(1) + "の経験は？"
     if subject_tq:
@@ -1323,6 +1343,7 @@ class Handler(BaseHTTPRequestHandler):
                     future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", c)
                     plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", c)
                     subject_tq = parse_time_subject_query(c)
+                    subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
                     if tq or future_tq or plan_tq or subject_tq:
@@ -1343,20 +1364,26 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word, future_query, query_subject)
-                    elif eq:
-                        event_topic = eq.group(1)
-                        if event_topic not in experience_index:
+                    elif subject_eq or eq:
+                        query_subject = None
+                        if subject_eq:
+                            query_subject, event_topic = subject_eq
+                        else:
+                            event_topic = eq.group(1)
+                        topic_events = experience_index.get(event_topic, [])
+                        if query_subject is not None:
+                            expected_subject = canonical_subject_query(query_subject)
+                            topic_events = [event for event in topic_events if (event_subject(event) or "") == expected_subject]
+                        if not topic_events:
                             unknown_reply = event_topic + "の経験はまだ覚えていません。"
                         else:
-                            topic_events = experience_index.get(event_topic, [])
-                            if topic_events:
-                                DISCOURSE_LAST_EVENT = topic_events[-1]
-                                dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))
-                                DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
-                                DISCOURSE_LAST_TIME_WORD = None
+                            DISCOURSE_LAST_EVENT = topic_events[-1]
+                            dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))
+                            DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
+                            DISCOURSE_LAST_TIME_WORD = None
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
-                                reconsolidate_experience(event_topic)
+                                reconsolidate_experience(event_topic, query_subject)
                     elif query_key and query_key not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_key:

@@ -2711,3 +2711,24 @@ Q24残件のsubject queryをtime queryへ小さく実装した。`明後日私�
 - subject付きeventの意味的集約(彼=userが言及した同一人物か等)、subject correction、予定/実績status分離は未対応
 
 判断: **採用**。三人称event保持(#129)で混ざるようになった一人称/三人称historyを、indexのcopy retrievalを壊さずquery layerで分離できた。全regression無退行。
+
+## 2026-12-07 #137: subject付きtopic experience query(採用)
+
+#136のtime queryに続き、`私の旅行の経験は？` / `彼の本の経験は？` / `彼の本の経験を教えて` をsubject付きtopic queryとして実装した。canonical promptは`<subject>の<topic>の経験は？`、index内eventの`<subject>が` adjunctでfilterする。一人称subjectは#136と同じくunmarked eventへ写像する。
+
+検証:
+
+- server event memory suite 45/45 bool pass
+- `私の旅行の経験は？`は`明後日旅行を計画する予定。`
+- topic`本`に一人称`昨日本を読みました`と三人称`明後日本を彼が読む予定`が混在する状態で、`私の本の経験は？`は`昨日本を読みました。`、`彼の本の経験は？`は`明後日本を彼が読む予定。`
+- `彼の旅行の経験は？`は対象subjectのeventがないためunknown fallback
+- event correction/count/repetition/replacement/absolute date/relative time/weekmonth suite全pass
+- realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7維持
+- parser/index filterのみでmodel forward/training recipeは不変
+
+制限:
+
+- `彼の本`自体をtopicとみなす読みと、`彼`の`本`というsubject queryの読みは構文的に ambiguous。現状はsubject lexicon/敬称/一人称に合致すればsubject queryを優先する
+- 無敬称人名、subject correction、subjectの同一人物resolution、予定/実績status分離は未対応
+
+判断: **採用**。topic queryでも一人称/三人称が混線しなくなり、#129で保持したsubject情報が実用上参照可能になった。全regression無退行。

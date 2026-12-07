@@ -106,6 +106,13 @@ first_subject_actual = post("明後日私は何をする？")
 third_subject_expected = "明後日本を彼が読む予定。"
 third_subject_actual = post("明後日彼は何をする？")
 inverse_subject_actual = post("彼は明後日何をする？")
+first_topic_subject_expected = "明後日旅行を計画する予定。"
+first_topic_subject_actual = post("私の旅行の経験は？")
+mixed_first_topic_subject_expected = "昨日本を読みました。"
+mixed_first_topic_subject_actual = post("私の本の経験は？")
+third_topic_subject_expected = "明後日本を彼が読む予定。"
+third_topic_subject_actual = post("彼の本の経験は？")
+missing_subject_topic_actual = post("彼の旅行の経験は？")
 original_today = srv.current_date()
 os.environ["MEMORY_TODAY"] = (original_today + srv.timedelta(days=1)).isoformat()
 srv.memory_state = None
@@ -192,6 +199,16 @@ result = {
     "third_subject_actual": third_subject_actual,
     "third_subject_exact": third_subject_actual == third_subject_expected,
     "inverse_subject_exact": inverse_subject_actual == third_subject_expected,
+    "first_topic_subject_expected": first_topic_subject_expected,
+    "first_topic_subject_actual": first_topic_subject_actual,
+    "first_topic_subject_exact": first_topic_subject_actual == first_topic_subject_expected,
+    "mixed_first_topic_subject_expected": mixed_first_topic_subject_expected,
+    "mixed_first_topic_subject_actual": mixed_first_topic_subject_actual,
+    "mixed_first_topic_subject_exact": mixed_first_topic_subject_actual == mixed_first_topic_subject_expected,
+    "third_topic_subject_expected": third_topic_subject_expected,
+    "third_topic_subject_actual": third_topic_subject_actual,
+    "third_topic_subject_exact": third_topic_subject_actual == third_topic_subject_expected,
+    "missing_subject_topic_ok": missing_subject_topic_actual == "旅行の経験はまだ覚えていません。",
     "rollover_expected": rollover_expected,
     "rollover_actual": rollover_actual,
     "rollover_exact": rollover_actual == rollover_expected,

@@ -431,7 +431,8 @@ def is_correction(content):
 
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日")
-EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前)"
+ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
+EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains; bare と is excluded because it is ambiguous with compound objects.
@@ -463,7 +464,27 @@ def canonical_time_word(time_word):
     relative_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日前", time_word)
     if relative_day:
         return str(parse_count_text(relative_day.group("count"))) + "日前"
+    if re.fullmatch(ABSOLUTE_EVENT_DATE_PATTERN, time_word) and time_word.endswith("に"):
+        return time_word[:-1]
     return time_word
+
+
+def absolute_date_for_time(time_word):
+    match = re.fullmatch(r"(?:(?P<year>[0-9]{4})年)?(?P<month>[0-9]{1,2})月(?P<day>[0-9]{1,2})日(?:に)?", time_word)
+    if not match:
+        return None
+    today = current_date()
+    year = int(match.group("year") or today.year)
+    try:
+        target = date(year, int(match.group("month")), int(match.group("day")))
+    except ValueError:
+        return None
+    if match.group("year") is None and target > today:
+        try:
+            target = date(year - 1, target.month, target.day)
+        except ValueError:
+            return None
+    return target.isoformat()
 
 
 def day_offset(time_word):
@@ -484,7 +505,11 @@ def current_date():
 
 
 def event_write_date(event):
-    offset = day_offset(event_time_prefix(event))
+    prefix = event_time_prefix(event)
+    absolute = absolute_date_for_time(prefix)
+    if absolute:
+        return absolute
+    offset = day_offset(prefix)
     if offset is None:
         return None
     return (current_date() - timedelta(days=offset)).isoformat()
@@ -877,7 +902,11 @@ def write_experience_event(topic, event):
 
 
 def time_target_date(time_word):
-    offset = day_offset(canonical_time_word(time_word))
+    canonical_time = canonical_time_word(time_word)
+    absolute = absolute_date_for_time(canonical_time)
+    if absolute:
+        return absolute
+    offset = day_offset(canonical_time)
     if offset is None:
         return None
     return (current_date() - timedelta(days=offset)).isoformat()
@@ -939,7 +968,7 @@ def events_for_time(time_word):
 def retimed_event_text(event, time_word, count=None):
     text = counted_event_text(event, count)
     prefix = event_time_prefix(text)
-    if prefix and day_offset(prefix) is not None:
+    if prefix and (day_offset(prefix) is not None or absolute_date_for_time(prefix)):
         return time_word + text[len(prefix):]
     return text
 

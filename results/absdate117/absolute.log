@@ -1,0 +1,9 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+{"absolute": "12月5日映画を見た。", "relative": "2日前映画を見た。", "topic": "2日前映画を見た。", "corrected": "2日前映画を2回見た。", "yearly": "2025年12月31日本を読んだ。", "index_event": "12月5日映画を見た", "absolute_exact": true, "relative_exact": true, "topic_exact": true, "index_exact": true, "date_exact": true, "corrected_exact": true, "corrected_date_exact": true, "yearly_exact": true, "yearly_date_exact": true, "adjunct_parse_exact": true, "rollover_date_exact": true}

@@ -2278,3 +2278,31 @@ wiki300 queryは79.321secで#115の79.205secと同じ。write+query合计は226.
 ### 判断
 
 **採用**。write-only callerではmemory stateをbitwiseに変えずdead read scanを除去できる。残るwrite costは、(a)adaptive write gateのための逐次error scan、(b)entry append時の大きなtensor concatenate、(c)cap超過時eviction/compaction。特にappend/copy構造はentry数に対して依然重い。次はwrite pathのscan/concatenate構造か、query側conv/attention全列再計算を切り分ける。
+
+
+## 2026-12-07 #117: absolute date adjunctをevent date indexへ構造化(採用)
+
+Q24残件のうち、`12月5日に映画を見た` のようなabsolute date adjunctを実装した。これまではtimeとして構造化されず、adjunct扱いでも日付indexへ入らなかったため、relative time query/count correction/date跨ぎ参照へ乗らなかった。
+
+実装:
+
+- `EVENT_TIME_PATTERN`へ `(YYYY年)?M月D日(に)?` を追加
+- canonical timeでは末尾 `に` を落とし、event自体は従来通り `12月5日映画を見た` 形でindexする
+- year省略時はcurrent yearを使い、過去形eventなので未来日付になる場合は前年とみなす。例: MEMORY_TODAY=2026-01-03で `12月31日` → 2025-12-31
+- `event_write_date` / `time_target_date` がabsolute dateを直接ISO dateへ解決。relative `N日前`と同じdate index/count correction/retimeへ乗る
+- topic queryでは既存 `relative_time_for_date` により `2日前映画を見た。` のようにrelative表示へ変換される
+
+検証:
+
+- 新規 `test_server_event_absolute_date.py` 全11 bool pass
+  - `12月5日に映画を見た` → index event `12月5日映画を見た`、stored date `2026-12-05`
+  - `12月5日は何をした？` → `12月5日映画を見た。`
+  - 同じdateへ `2日前は何をした？` → `2日前映画を見た。`
+  - `映画の経験は？` → `2日前映画を見た。`
+  - `いや、12月5日に映画を見たのは2回だけ` → `2日前映画を2回見た。`、date count `{2026-12-05: 2}`
+  - `12月5日に駅でそばを食べた` → `12月5日そばを駅で食べた` とadjunct分離
+  - year explicit/implicit rollover pass
+- event memory/count correction/correction/relative time/repetition/replacement/weekmonth: 全bool pass
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。absolute dateがrelative dateと同じdate-count構造へ入ったため、time query・topic queryのrelative rendering・count/delete/replacement correctionへそのまま乗る。表示は既存relative形式と同じくtime prefix直置き(`12月5日映画を見た`)で、`に`はcanonical eventへは残さない。残りはbare companion `と`/並列object ambiguity、三人称/未来/複文parser、発話単位履歴、古いeventのtime/semantic選択。

@@ -1,0 +1,1 @@
+{'checkpoint': 'japanese_bs32_doc_seed1337.pt', 'ms_per_token': 10.766, 'ms_per_char': 6.459, 'tokens': 3, 'chars': 5, 'text': 'すしです。'}

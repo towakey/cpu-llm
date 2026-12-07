@@ -2204,3 +2204,40 @@ Q24残件のうち、前置きadjunctの連鎖を実装した。#107で単一の
 - したがって現行copy retrievalは「厳密な全文一致」ではないが、**response boundaryを含むtrained surface schemaには強くbindされる**。server側canonicalizationは利便性ではなく、memory retrievalを成立させる必須layerという解釈を強める
 
 今回はprobeのみでproduction codeは変更していない。残り設計論点は、server canonicalization coverageを広げ続けるか、form invariantなretrieval key/chain trainingを作るか。後者は学習実験コストが高いので、少なくとも現行server canonical化方針の妥当性は確認できた。
+
+
+## 2026-12-07 #115: exact episode lock中のcopy cache scanをskip(採用)
+
+#111でread位置を最終tokenだけへ絞った後も、generation各stepではcopy cache全entryに対するscore計算が残っていた。一方、unique exact span lockでepisodeが一意に確定し、episode-aware chain directが次entryを決めている間は、全entry scanをしても採用されるcontinuationは変わらない。そこでlock中だけscanをskipする `COPY_CHAIN_FAST_READ` を実装した。
+
+実装:
+
+- chain directが次entryを決定し、かつunique exact span lock済み、generationの1-position readの場合だけ、copy softmaxを計算せずそのentryへのone-hot readを使う
+- lock開始時・lock終了時・span matchが一意でない場合は従来のfull scanへfallbackする
+- `test_memory_scaling.generate`とproduction `memory_server`へ `copy_episode_span_locked` を明示的に渡す。approximate episode biasだけではfast pathを使わない
+- defaultは有効。`COPY_CHAIN_FAST_READ=0`でablation/disable可能
+
+#111と違い、これはbitwiseに同じ計算ではない。lock中の混合copy vector/softmax confidenceを計算せず、stored value one-hot + confidence1として扱う近似である。ただしexact episode lock中はchain directが既に強くcontinuationを決めており、scanは冗長という仮説である。
+
+### wiki stress query cost
+
+|topics|cache entries|#111 query|chain-fast query|削減|exact|
+|---:|---:|---:|---:|---:|---:|
+|80|3,080|22.197s(0.277/query)|21.007s(0.263/query)|5.4%|80/80→80/80|
+|300|11,618|103.376s(0.345/query)|79.205s(0.264/query)|23.4%|300/300→300/300|
+
+重要なのは、fast後のper-query時間がwiki80 0.263secとwiki300 0.264secでほぼ同じになったこと。lock中generationのcache entry数依存はほぼ除去でき、残りはentry数に依らないconv/attention/projection costである。wiki80の差は小さく測定noiseに近いが、wiki300では24.171sec削減。
+
+### regression
+
+- kanji copy 10/10、realword copy 10/10
+- scaling 49/49
+- multiturn noise 0/1/2/4/8: 全て10/10
+- realworld stress 26/26
+- crowding stress recall 20/20 + wiki-interleave 7/7
+- wiki80/wiki300 canonical exact維持
+- short fact speed: 10.766ms/token。従来計測10.4-10.8ms/token程度の範囲
+
+### 判断
+
+**採用**。全regression無退行で、大cache時のquery costをentry数依存からほぼ切り離せた。残るread costはconv/attentionの全列再計算、write/update pathの逐次scan、cap超過時のeviction/importance管理。特にwrite時間はwiki300で147.615secとquery 79.205secを大きく上回り、次のCPU wallはwrite/update pathである。

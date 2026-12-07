@@ -2755,3 +2755,22 @@ Q24残件のsubject queryをtime queryへ小さく実装した。`明後日私�
 - 形態素変換を行わないため表記揺れの意味的統合はできないが、誤変換は避けられる
 
 判断: **採用**。実運用で多いpolite未来入力をunknown fallbackから救い、responseも自然なsurfaceのまま返せる。保守的な直接保持なので、誤ったdictionary化よりリスクが低い。
+
+## 2026-12-07 #139: copy require-match null read skip(採用)
+
+partial/free-form generation costをcache size別にprofileした。fixed 30 token decode(EOS無視のupper bound)では、empty cacheで約7.1ms/token、wiki80(3,080 entries)で8.6-8.9ms/token、wiki300(11,618 entries)で10.5-10.8ms/token。cache scanは非locked generationで線形costになる。一方exact canonical queryはbulk replayで約0.0016sec/responseまで下がっている。
+
+ここでserverの`COPY_REQUIRE_EPISODE_MATCH=1`かつepisode bias無しのreadでは、全cache entryが後から`-1e4`へmaskされるため、entry score計算・softmax・weighted value readが全てdead computationだった。`probe_freeform_generation_cost.py`を追加し、null forced readではentry scanとcopy value readをskipするよう変更した。
+
+検証:
+
+- require-match/no-bias readのlogitsは変更前後でbitwise一致(maxdiff 0)
+- fixed decode sampleも全条件で同一
+- unmatched query(require-match):
+  - wiki80 8.728→7.462ms/token(14.5%削減)
+  - wiki300 10.643→7.589ms/token(28.7%削減)
+  - empty 7.244→7.112ms/tokenでcache size依存をほぼ除去
+- require-matchでないfree-form associative readは変えていない。greeting/free questionはwiki300で約10.5-11.2ms/tokenのまま
+- memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。mask確定後のscan/readを省くだけで、associative copy retrieval自体には触れていない。残るwallはrequire-matchでないfree-form generationのcache線形scanであり、こちらはqualityに寄与し得るのでindex/top-k構造またはwrite-time episode metadataとして別実験にする。

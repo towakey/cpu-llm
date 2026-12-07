@@ -1,0 +1,114 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "steps": 30,
+  "reps": 2,
+  "write_elapsed_sec": 7.504,
+  "cache_entries": {
+    "empty": 0,
+    "wiki80": 3080,
+    "wiki300": 11618
+  },
+  "rows": [
+    {
+      "prompt": "unmatched_query",
+      "state": "empty",
+      "cache_entries": 0,
+      "require_match": true,
+      "ms_per_token": 7.244,
+      "sample": "へにむ持画です。◆ばあです。◆です。◆ゲームざへなたに±日本語で答えます。"
+    },
+    {
+      "prompt": "unmatched_query",
+      "state": "empty",
+      "cache_entries": 0,
+      "require_match": false,
+      "ms_per_token": 7.066,
+      "sample": "へにむ持画です。◆ばあです。◆です。◆ゲームざへなたに±日本語で答えます。"
+    },
+    {
+      "prompt": "unmatched_query",
+      "state": "wiki80",
+      "cache_entries": 3080,
+      "require_match": true,
+      "ms_per_token": 8.728,
+      "sample": "へにむ持画です。◆ばあです。◆です。◆ゲームざへなたに±日本語で答えます。"
+    },
+    {
+      "prompt": "unmatched_query",
+      "state": "wiki80",
+      "cache_entries": 3080,
+      "require_match": false,
+      "ms_per_token": 8.754,
+      "sample": "日本のä¸­é¨å°æ¹にä½ç½®するçです。◆はい。"
+    },
+    {
+      "prompt": "unmatched_query",
+      "state": "wiki300",
+      "cache_entries": 11618,
+      "require_match": true,
+      "ms_per_token": 10.643,
+      "sample": "へにむ持画です。◆ばあです。◆です。◆ゲームざへなたに±日本語で答えます。"
+    },
+    {
+      "prompt": "unmatched_query",
+      "state": "wiki300",
+      "cache_entries": 11618,
+      "require_match": false,
+      "ms_per_token": 10.661,
+      "sample": "日本のä司­é持噌本赤です。◆かまして。◆メンが好きです。◆はい。◆理にん。◆"
+    },
+    {
+      "prompt": "greeting",
+      "state": "empty",
+      "cache_entries": 0,
+      "require_match": false,
+      "ms_per_token": 7.099,
+      "sample": "こんにちは。何を手伝いますか。◆ゲへなたしまして。◆メンです。◆"
+    },
+    {
+      "prompt": "greeting",
+      "state": "wiki80",
+      "cache_entries": 3080,
+      "require_match": false,
+      "ms_per_token": 8.908,
+      "sample": "こんにちは。何を手伝いますか。◆ゲへな パンが好きです。◆はい。◆理画んっ"
+    },
+    {
+      "prompt": "greeting",
+      "state": "wiki300",
+      "cache_entries": 11618,
+      "require_match": false,
+      "ms_per_token": 10.567,
+      "sample": "こんにちは。何を手伝いますか。◆ゲへな パンが好きです。◆はい。◆理画んっ"
+    },
+    {
+      "prompt": "free_question",
+      "state": "empty",
+      "cache_entries": 0,
+      "require_match": false,
+      "ms_per_token": 7.12,
+      "sample": "とにむ持画です。◆ばあです。◆です。◆ゲームざへなたに±日本語で答えます。"
+    },
+    {
+      "prompt": "free_question",
+      "state": "wiki80",
+      "cache_entries": 3080,
+      "require_match": false,
+      "ms_per_token": 8.674,
+      "sample": "日本のかモにいます。◆はい。◆はい。◆はい。◆はい。噌汁です。◆はい。日本語で答"
+    },
+    {
+      "prompt": "free_question",
+      "state": "wiki300",
+      "cache_entries": 11618,
+      "require_match": false,
+      "ms_per_token": 10.829,
+      "sample": "ナスç§ナスå±のæ¤物です。◆\n画だす。◆はい。◆はい。◆はい。◆はい。"
+    }
+  ],
+  "exact_server_generate": {
+    "sec": 0.0017,
+    "text": "かつての日本領だった国です。"
+  },
+  "note": "timed_forward ignores EOS and measures fixed-length decode upper bound; exact_server_generate uses normal direct replay"
+}

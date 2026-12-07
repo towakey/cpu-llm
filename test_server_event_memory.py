@@ -92,6 +92,20 @@ compound_parse = srv.parse_event_write("りんごとみかんを食べた")
 reordered_companion_parse = srv.parse_event_write("駅で友達とそばを食べた")
 honorific_place_parse = srv.parse_event_write("駅で田中くんとそばを食べた")
 senior_companion_parse = srv.parse_event_write("昨日上司とお茶を飲んだ")
+post("明日打ち合わせをする")
+future_expected = "明日打ち合わせをする予定。"
+future_actual = post("明日何をする？")
+plan_form_actual = post("明日の予定は？")
+future_index_ok = srv.experience_index.get("打ち合わせ") == ["明日打ち合わせをする予定"]
+polite_future_rejected = srv.parse_event_write("明日打ち合わせをします") is None
+past_future_time_rejected = srv.parse_event_write("明日打ち合わせをした") is None
+original_today = srv.current_date()
+os.environ["MEMORY_TODAY"] = (original_today + srv.timedelta(days=1)).isoformat()
+srv.memory_state = None
+rollover_expected = "今日打ち合わせをする予定。"
+rollover_actual = post("今日何をする？")
+future_after_rollover_unknown = post("明日何をする？")
+os.environ.pop("MEMORY_TODAY", None)
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -156,6 +170,17 @@ result = {
     "reordered_companion_parse_ok": reordered_companion_parse == ("そば", "そばを友達と駅で食べた"),
     "honorific_place_parse_ok": honorific_place_parse == ("そば", "そばを田中くんと駅で食べた"),
     "senior_companion_parse_ok": senior_companion_parse == ("お茶", "昨日お茶を上司と飲んだ"),
+    "future_expected": future_expected,
+    "future_actual": future_actual,
+    "future_exact": future_actual == future_expected,
+    "plan_form_exact": plan_form_actual == future_expected,
+    "future_index_ok": future_index_ok,
+    "polite_future_rejected": polite_future_rejected,
+    "past_future_time_rejected": past_future_time_rejected,
+    "rollover_expected": rollover_expected,
+    "rollover_actual": rollover_actual,
+    "rollover_exact": rollover_actual == rollover_expected,
+    "future_after_rollover_unknown_ok": future_after_rollover_unknown == "明日の予定はまだ覚えていません。",
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

@@ -2661,3 +2661,25 @@ semantic write offのregression:
 - single-position forwardはread offで約7.596→7.523ms程度と、測定誤差込みで1%前後しか速くない
 
 判断: **不採用**。semantic write停止後のfresh stateではsemantic memoryはzeroなのでread costを無効化してもほぼ増えず、legacy stateではread offがform variantのcorrect rankを悪化させ得る。現時点ではlegacy semantic readは残し、zero化も行わない。将来的にsemantic channelを削除/再割当てする場合は、write停止済みのfresh deploymentsでread zeroと同等なことを利用し、model architecture側の再学習実験として扱うべき。
+
+## 2026-12-07 #135: 明日/明後日の未来event parser(採用)
+
+Q24残件の未来eventを小さく実装した。対象はcasual dictionary-formの `明日映画を見る` / `明日映画を見る予定` / `明日映画を見る予定です` で、canonical eventは `明日映画を見る予定` に統一する。`明日何をする？` / `明日の予定は？` はcanonical query `明日何をする？` へroutingし、既存のISO date indexへnegative day offsetで格納する。`明後日` も対応。
+
+検証:
+
+- server event memory suite 38/38 bool pass
+- `明日打ち合わせをする`→`明日打ち合わせをする予定。`
+- `明日何をする？` / `明日の予定は？` ともexact
+- `MEMORY_TODAY`を翌日へ進めると`今日何をする？`で`今日打ち合わせをする予定。`へretimeされ、翌日の`明日何をする？`はunknownになるdate rolloverを確認
+- event correction/count/repetition/replacement/absolute date/relative time/weekmonth suite全pass
+- realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7維持
+- parser-only変更でmodel forward/training recipeは不変
+
+失敗formを意図的に残した:
+
+- `明日映画を見ます` のようなpolite `ます` formはdictionary-form変換が形態素依存なので現状rejectし、unknown fallbackへ倒す
+- `12月10日に映画を見る`などabsolute future date、未来の週/月range、複文、予定→実績への状態遷移、予定のcount correction semanticsは未対応
+- topic query `映画の経験は？`にはplanが`予定`付きで混ざる。経験と予定を分離するならevent indexにstatus namespaceが必要
+
+判断: **採用**。実運用の自然なfuture plan入力を既存index/copy replayへ乗せられ、全regression無退行だったため。scopeは狭いが、false positiveのpolite form誤変換を避ける保守実装にした。

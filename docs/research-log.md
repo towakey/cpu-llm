@@ -2328,3 +2328,23 @@ Q24残件のうち、`12月5日に映画を見た` のようなabsolute date adj
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。write-only exactnessを保ったまま逐次cache連結の一部を除去できた。残るwrite wallはadaptive write scan本体(既存entry全体とのscore計算)とappend時のkey/value/valid/access連結。特にcopy-cache branchでは `grad_c`/`alpha_c`がappend更新へ直接使われず、adaptive scanはwrite_gate推定のためだけに全cacheをscanしている。この構造は次の省計算/索引化frontier。
+
+
+## 2026-12-07 #119: copy-cache full-write modeでadaptive write scanをinference bypass(採用)
+
+#118後のwiki300 write 60.520secの残りwallを調べると、copy-cache branchでは `grad_c`/`alpha_c`がappend更新へ直接使われず、既存cache全体とのerror scanはadaptive `theta_c`によるwrite_gate推定のためだけに行われていた。一方、server側ではSELECTIVE_WRITEとnamespace routingがfact/event以外のnoise writeを既に遮断している。copy-cacheはwrite-through working memoryとし、書くべき内容の選択はserver/index層へ寄せる方がCPU thesisに合う。
+
+実験実装:
+
+- `COPY_WRITE_MODE=full`を追加。inference writeではadaptive write scanをskipし、write_gate=1でcopy-cache entryへfull strength appendする
+- `COPY_WRITE_MODE`未指定時のclass defaultは従来通り `adaptive`。training recipeは変えない
+- evalenvとproduction memory_serverではinference用に `full`をdefault化。`COPY_WRITE_MODE=adaptive`で従来動作へ戻せる
+
+検証:
+
+- wiki80 copy: 80/80 exact維持、write 8.416→5.430sec(#118比35.5%削減、#116比42.3%削減)
+- wiki300 copy: 300/300 exact維持、write 60.520→37.610sec(#118比37.9%削減、#116比55.2%削減)
+- wiki300 query 79.270secでread path無退行。write+query合计142.681→118.140sec(#118比17.2%削減、#116比27.6%削減)
+- scaling 49/49(noise 5/5含む)、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。少なくともcanonical fact/event memoryでは、adaptive write scanを外しても検証済みbenchmark上の退行はなく、write wallを大きく削れた。これはwrite gate学習が不要だったというより、現行serverではwrite selectionが外部layerへ移ったためmodel内gateが重複した、という解釈が正しい。未検証の自由記述writeやSELECTIVE_WRITEを外した運用ではnoise crowdingリスクが残る。残るwrite wallはappend時のkey/value/valid/access連結とeviction/compaction管理で、read wallはconv/attentionの全列再計算。

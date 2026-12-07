@@ -899,6 +899,7 @@ class DualNextTokenMemoryBlock(nn.Module):
         self.hidden_key_scale = 0.5
         self.max_copy_entries = int(_os.environ.get("MAX_COPY_ENTRIES", "4096"))
         self.copy_write_threshold = 0.5
+        self.copy_write_mode = _os.environ.get("COPY_WRITE_MODE", "adaptive")
         self.copy_replace_strength = 0.0
         self.hidden_beta_scale = 2.0
         self.crowd_beta = True
@@ -1334,22 +1335,26 @@ class DualNextTokenMemoryBlock(nn.Module):
                 key_c = ck[:, t - 1].unsqueeze(-1)
                 if self.copy_cache:
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
-                    null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
-                    query = key_c.transpose(1, 2)
-                    beta = context_beta[:, t - 1].unsqueeze(1)
-                    null_scores = cache_scores(query, null_key, beta).squeeze(1)
-                    if keys.size(1):
-                        entry_scores = cache_scores(query, keys, beta).squeeze(1)
-                        scores = torch.cat([null_scores, entry_scores], dim=1) * torch.exp(self.copy_cache_logit_scale)
-                        scores[:, 1:] = scores[:, 1:].masked_fill(~valid, -1e4)
-                    else:
-                        scores = null_scores * torch.exp(self.copy_cache_logit_scale)
-                    weights = F.softmax(scores, dim=1)
-                    if keys.size(1):
-                        pred_c = torch.bmm(weights[:, 1:].unsqueeze(1), values).squeeze(1)
-                    else:
+                    if self.copy_write_mode == "full":
                         pred_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
-                    error_c = pred_c - cv[:, t]
+                        error_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
+                    else:
+                        null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
+                        query = key_c.transpose(1, 2)
+                        beta = context_beta[:, t - 1].unsqueeze(1)
+                        null_scores = cache_scores(query, null_key, beta).squeeze(1)
+                        if keys.size(1):
+                            entry_scores = cache_scores(query, keys, beta).squeeze(1)
+                            scores = torch.cat([null_scores, entry_scores], dim=1) * torch.exp(self.copy_cache_logit_scale)
+                            scores[:, 1:] = scores[:, 1:].masked_fill(~valid, -1e4)
+                        else:
+                            scores = null_scores * torch.exp(self.copy_cache_logit_scale)
+                        weights = F.softmax(scores, dim=1)
+                        if keys.size(1):
+                            pred_c = torch.bmm(weights[:, 1:].unsqueeze(1), values).squeeze(1)
+                        else:
+                            pred_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
+                        error_c = pred_c - cv[:, t]
                     grad_c = torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype)
                 else:
                     pred_c = torch.bmm(mem_c, key_c).squeeze(-1)
@@ -1378,8 +1383,9 @@ class DualNextTokenMemoryBlock(nn.Module):
                     strength_c = pred_c.norm(dim=-1, keepdim=True).unsqueeze(-1) / scale_c
                     theta_s = torch.clamp(theta_s * (1.0 + F.softplus(self.theta_surprise) * surprise_s), max=0.5)
                     alpha_s = torch.clamp(alpha_s * (1.0 + F.softplus(self.alpha_surprise) * strength_s * surprise_s), max=0.2)
-                    theta_c = torch.clamp(theta_c * (1.0 + F.softplus(self.theta_surprise) * surprise_c), max=0.5)
-                    alpha_c = torch.clamp(alpha_c * (1.0 + F.softplus(self.alpha_surprise) * strength_c * surprise_c), max=0.2)
+                    if self.copy_write_mode != "full":
+                        theta_c = torch.clamp(theta_c * (1.0 + F.softplus(self.theta_surprise) * surprise_c), max=0.5)
+                        alpha_c = torch.clamp(alpha_c * (1.0 + F.softplus(self.alpha_surprise) * strength_c * surprise_c), max=0.2)
                 if semantic_update:
                     mom_s = eta_s * mom_s - theta_s * grad_s
                     mem_s = (1.0 - alpha_s) * mem_s + mom_s
@@ -1387,7 +1393,10 @@ class DualNextTokenMemoryBlock(nn.Module):
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
                     new_key = ck[:, t - 1]
                     new_value = cv[:, t]
-                    write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
+                    if self.copy_write_mode == "full":
+                        write_gate = torch.ones(batch, device=z.device, dtype=z.dtype)
+                    else:
+                        write_gate = (theta_c.squeeze(-1).squeeze(-1) / self.theta_scale).clamp(max=1.0)
                     if update_mask is not None:
                         write_gate = write_gate * active.view(batch).to(z.dtype)
                     if keys.size(1) and self.copy_replace_strength:

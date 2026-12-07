@@ -32,6 +32,25 @@
   "past_plan_today_exact": true,
   "past_plan_yesterday_exact": true,
   "polite_past_plan_today_exact": true,
+  "confirmed_polite_events": [
+    "12月9日書類を提出します",
+    "今日書類を提出した"
+  ],
+  "confirmed_polite_actual": "今日書類を提出した。",
+  "confirmed_dictionary_events": [
+    "明日資料を確認する予定",
+    "今日資料を確認した"
+  ],
+  "photo_events": [
+    "明日写真を撮る予定",
+    "今日写真を印刷した"
+  ],
+  "confirmed_polite_index_exact": true,
+  "confirmed_polite_exact": true,
+  "confirmed_dictionary_index_exact": true,
+  "confirmed_dictionary_topic": "今日資料を確認した。",
+  "confirmed_dictionary_topic_exact": true,
+  "mismatched_plan_kept": true,
   "rollover_date_exact": true,
   "future_rollover_date_exact": true
 }

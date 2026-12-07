@@ -68,6 +68,19 @@ os.environ["MEMORY_TODAY"] = "2026-12-09"
 srv.memory_state = None
 past_plan_yesterday = post("昨日は何をした？")
 polite_past_plan_today = post("今日は何をした？")
+post("今日書類を提出した")
+confirmed_polite_events = list(srv.experience_index.get("書類", []))
+srv.memory_state = None
+confirmed_polite_actual = post("今日は何をした？")
+post("明日資料を確認する")
+post("明日写真を撮る")
+os.environ["MEMORY_TODAY"] = "2026-12-10"
+post("今日資料を確認した")
+post("今日写真を印刷した")
+confirmed_dictionary_events = list(srv.experience_index.get("資料", []))
+srv.memory_state = None
+confirmed_dictionary_topic = post("資料の経験は？")
+photo_events = list(srv.experience_index.get("写真", []))
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
 future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
@@ -107,6 +120,16 @@ result = {
     "past_plan_today_exact": past_plan_today == "今日会議を確認する予定でした。",
     "past_plan_yesterday_exact": past_plan_yesterday == "昨日会議を確認する予定でした。",
     "polite_past_plan_today_exact": polite_past_plan_today == "今日「書類を提出します」という予定でした。",
+    "confirmed_polite_events": confirmed_polite_events,
+    "confirmed_polite_actual": confirmed_polite_actual,
+    "confirmed_dictionary_events": confirmed_dictionary_events,
+    "photo_events": photo_events,
+    "confirmed_polite_index_exact": confirmed_polite_events == ["12月9日書類を提出します", "今日書類を提出した"],
+    "confirmed_polite_exact": confirmed_polite_actual == "今日書類を提出した。",
+    "confirmed_dictionary_index_exact": confirmed_dictionary_events == ["明日資料を確認する予定", "今日資料を確認した"],
+    "confirmed_dictionary_topic": confirmed_dictionary_topic,
+    "confirmed_dictionary_topic_exact": confirmed_dictionary_topic == "今日資料を確認した。",
+    "mismatched_plan_kept": "明日写真を撮る予定" in photo_events and "今日写真を印刷した" in photo_events,
     "rollover_date_exact": rollover_date == "2025-12-31",
     "future_rollover_date_exact": future_rollover_date == "2027-01-02",
 }

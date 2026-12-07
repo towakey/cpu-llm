@@ -990,6 +990,7 @@ def compressed_event_phrases(topic, events):
 
 
 def canonical_event_text(topic, events, subject_query=None):
+    events = without_confirmed_future_plans(topic, events)
     subject_text = subject_query + "の" if subject_query else ""
     prompt = f"ユーザー: {subject_text}{topic}の経験は？" + chr(10) + "応答: "
     all_answer = "\n".join(compressed_event_phrases(topic, events)) + "。"
@@ -1012,6 +1013,61 @@ def experience_order():
                 order.append(event)
                 known.add(event)
     return order
+
+
+
+def bare_action_for_event(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    prefix = topic + "を"
+    action = rest[len(prefix):] if rest.startswith(prefix) else rest
+    _adjunct, bare_action = split_event_adjunct(action)
+    return bare_action
+
+
+def stored_event_dates(event):
+    dates = set(event_date_counts(event))
+    if dates:
+        return dates
+    write_date = event_write_date(event)
+    return {write_date} if write_date else set()
+
+
+
+
+def future_plan_action_matches(plan_action, actual_action):
+    stem = None
+    if plan_action.endswith("予定"):
+        base = plan_action[:-2]
+        if base.endswith("する"):
+            stem = base[:-2]
+        elif base.endswith("る"):
+            stem = base[:-1]
+    elif plan_action.endswith("ます"):
+        stem = plan_action[:-2]
+    if not stem or not actual_action.startswith(stem):
+        return False
+    # shortcut: godan euphony and compounds are not inferred; upgrade with a real Japanese morphological analyzer
+    return actual_action[len(stem):] in ("た", "ました", "しました", "した", "んだ", "いた", "った", "だ")
+
+
+def future_plan_confirmed(topic, plan):
+    if not event_is_future(plan):
+        return False
+    plan_action = bare_action_for_event(topic, plan)
+    plan_dates = stored_event_dates(plan)
+    if not plan_action or not plan_dates:
+        return False
+    for event in experience_index.get(topic, []):
+        if event == plan or event_is_future(event) or not plan_dates.intersection(stored_event_dates(event)):
+            continue
+        action = bare_action_for_event(topic, event)
+        if future_plan_action_matches(plan_action, action):
+            return True
+    return False
+
+
+def without_confirmed_future_plans(topic, events):
+    return [event for event in events if not future_plan_confirmed(topic, event)]
 
 
 def write_experience_event(topic, event):
@@ -1124,6 +1180,7 @@ def canonical_subject_query(subject):
 
 def events_for_time(time_word, subject=None, future=False):
     events = _events_for_time(time_word, future=future)
+    events = [event for event in events if not future_plan_confirmed(topic_for_event(event) or "", event)]
     if subject is not None:
         expected = canonical_subject_query(subject)
         events = [event for event in events if (event_subject(event) or "") == expected]

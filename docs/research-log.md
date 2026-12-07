@@ -2836,3 +2836,18 @@ Q24残件のabsolute future dateを実装した。従来のbare absolute dateは
 - absolute date suite 21/21、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。予定を実績と混同しない最小変更で、モデル側・速度への影響はない。残件は予定が実際に実行されたかをユーザー発話から確定するstatus遷移、cancellation/correction、`見る予定`と`見ます`のdedup/意味統合。
+
+## 2026-12-07 #144: 予定の実行確定supersede(採用)
+
+#143ではrollover後の予定を`予定でした`と返せるようにしたが、ユーザーが実際に`今日資料を確認した`と報告しても、同じ日の`明日資料を確認する予定`が残り、time/topic queryで予定と実績が二重に見える問題が残っていた。
+
+今回はpersistent indexを削除せず、retrieval/render時にだけsupersede判定を行う非破壊実装にした。same topic・same dateの実績eventがあり、かつfuture planのactionと実績actionが保守的に一致する場合、そのplanはtime queryとtopic queryから隠す。一致判定は誤変換を避けるため限定的で、`確認する予定`→`確認した`、`見る予定`→`見た`、`確認します`→`確認しました`のように、suru/ichidan/polite stemが残り部分もpast suffixとして確実な場合だけ。godan音便や`見直した`のような複合動詞、`確認しなかった`は一致させない。
+
+検証:
+
+- `12月9日書類を提出します`+当日`今日書類を提出した`で、time queryは`今日書類を提出した。`だけを返す
+- `明日資料を確認する予定`+当日`今日資料を確認した`で、topic queryは実績だけを返す
+- 両方のplanはpersistent indexに残り、非破壊。`明日写真を撮る予定`は`今日写真を印刷した`ではsupersedeされない
+- absolute date suite 26/26、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。削除ではなくretrieval supersedeなので誤判定でも永続dataを失わない。残件はgodan音便を含む実行確定、cancellation入力、`見る予定`と`見ます`の重複plan dedup。

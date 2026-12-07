@@ -464,9 +464,13 @@ EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一�
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_COMPANION_WORDS = ("友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚")
-EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + "|".join(EVENT_COMPANION_WORDS) + r")と)?"
-EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + "|".join(EVENT_COMPANION_WORDS) + r")と)?"
+EVENT_COMPANION_WORDS = (
+    "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
+    "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "恋人", "パートナー",
+)
+EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
+EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
+EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"

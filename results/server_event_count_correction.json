@@ -17,6 +17,12 @@
   "place_count": "今日カレーを家で2回食べた。",
   "place_count_exact": true,
   "place_count_index_ok": true,
+  "multi_place_count": "今日そばを駅で一人で2回食べた。",
+  "multi_place_count_exact": true,
+  "multi_place_count_index_ok": true,
+  "companion_count": "今日うどんを駅で友達と一緒に2回食べた。",
+  "companion_count_exact": true,
+  "companion_count_index_ok": true,
   "delete_ok": true,
   "order_ok": true,
   "count_ok": true

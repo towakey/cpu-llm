@@ -2513,3 +2513,25 @@ write path profileではmemory update loopが主wallだが、`write_only=True`�
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。bitwise exactなdead computation除去。改善幅はquery最適化ほど大きくないが、write-only APIの意味と一致しリスクが低い。残るwrite wallは逐次memory update loop本体で、特にsemantic fast-weight recurrenceとPython/tensor op数。semantic writeを無効化するprobeは80 factで1.89→1.78sec程度と小幅だったため、精度リスクを取ってまで進める価値は現時点で低い。
+
+## 2026-12-07 #128: companion lexiconと人名敬称のevent parser拡張(採用)
+
+Q24残件だったbare companion `と`のcoverageを拡張した。#121は友達/家族など小さなlexicon限定だったため、`上司と`や`田中さんと`はcompound object側へ落ちてevent topicを壊していた。
+
+実装:
+
+- companion lexiconへ 上司/部下/先生/同級生/幼なじみ/親/祖父/祖母/叔父/叔母/いとこ/息子/娘/孫/恋人/パートナー を追加
+- `名前+さん/くん/君/ちゃん` をcompanionとして認識。ただし名前部分から `で/に/へ/と` を除外し、`駅で田中くんと`をplace+companionとして正しく分ける
+- companion canonical順は#121と同じくplaceより前。`駅で田中くんとそばを食べた`も`田中さんと駅でそばを食べた`も同一canonical形へ揃える
+- `りんごとみかんを食べた`は引き続きcompound object扱い
+
+検証:
+
+- `昨日上司とお茶を飲んだ` → `昨日お茶を上司と飲んだ`
+- `田中さんと映画を見た` → `映画を田中さんと見た`
+- `駅で田中くんとそばを食べた` → `そばを田中くんと駅で食べた`
+- server event memory 28/28 bool pass。`昨日田中さんと紅茶を飲んだ`の実HTTP write/queryもexact
+- event correction/count/relative/repetition/replacement/weekmonth/absolute date全pass
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。依然として真の意味解析ではなく保守的surface heuristic。敬称付きでも人名でない稀なobjectはcompanion扱いになる可能性があるが、実用coverageの方が大きい。残るbare `と` ambiguityはlexicon/敬称でカバーできない一般名词であり、根本解決にはentity knowledgeかconfirmation UXが必要。

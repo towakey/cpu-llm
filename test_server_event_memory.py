@@ -71,6 +71,15 @@ recipient_actual = post("手紙の経験は？")
 post("昨日駅で友達と一緒に昼食を食べた")
 companion_expected = "昨日昼食を駅で友達と一緒に食べた。"
 companion_actual = post("昼食の経験は？")
+post("昨日友達とお茶を飲んだ")
+bare_companion_expected = "昨日お茶を友達と飲んだ。"
+bare_companion_actual = post("お茶の経験は？")
+post("いや、昨日友達とお茶を飲んだのは2回だけ")
+srv.memory_state = None
+bare_companion_count_expected = "昨日お茶を友達と2回飲んだ。"
+bare_companion_count_actual = post("お茶の経験は？")
+compound_parse = srv.parse_event_write("りんごとみかんを食べた")
+reordered_companion_parse = srv.parse_event_write("駅で友達とそばを食べた")
 many_events = [f"{index}日前仕事を片付けた" for index in range(20, 0, -1)]
 srv.experience_index["仕事"] = many_events
 srv.save_experience_index(srv.experience_index)
@@ -113,6 +122,15 @@ result = {
     "companion_actual": companion_actual,
     "companion_exact": companion_actual == companion_expected,
     "companion_index_ok": srv.experience_index.get("昼食") == ["昨日昼食を駅で友達と一緒に食べた"],
+    "bare_companion_expected": bare_companion_expected,
+    "bare_companion_actual": bare_companion_actual,
+    "bare_companion_exact": bare_companion_actual == bare_companion_expected,
+    "bare_companion_index_ok": "昨日お茶を友達と飲んだ" in srv.experience_index.get("お茶", []),
+    "bare_companion_count_expected": bare_companion_count_expected,
+    "bare_companion_count_actual": bare_companion_count_actual,
+    "bare_companion_count_exact": bare_companion_count_actual == bare_companion_count_expected,
+    "compound_parse_ok": compound_parse == ("りんごとみかん", "りんごとみかんを食べた"),
+    "reordered_companion_parse_ok": reordered_companion_parse == ("そば", "そばを友達と駅で食べた"),
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

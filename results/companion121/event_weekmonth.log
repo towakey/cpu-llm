@@ -1,0 +1,9 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+{"week_has_movie": true, "week_has_sushi": true, "week_no_music": true, "week_no_book": true, "month_has_book": true, "month_no_sushi": true, "month_no_movie": true, "yesterday_has_music": true, "yesterday_no_movie": true, "yesterday_no_sushi": true}
+week: '先週映画を見ました\n寿司を食べました。' month: '先月本を読みました。' yesterday: '昨日音楽を聞いた。'

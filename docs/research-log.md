@@ -2366,3 +2366,28 @@ Q24残件のうち、`12月5日に映画を見た` のようなabsolute date adj
 - scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。write costはwiki300で147.122sec(#115時点)→14.932secまで下がり、write wallはほぼ解消された。残るwrite costはchunk境界ごとのcache materialize copyとeviction/compaction管理。さらに削るにはcross-chunk persistent capacity/index構造が必要だが、query側のconv/attention再計算が次の大きなwallになった。
+
+
+## 2026-12-07 #121: bare companion `と`の保守的event parser(採用)
+
+Q24残件だった `友達と映画を見た` 型を実装した。bare `と`は並列object(`りんごとみかんを食べた`)とcompanion(`友達と映画を見た`)で構文的に紛らわしいため、全ての `と`をadjunct扱いするのではなく、人物を示す小さなlexiconに限定した。
+
+実装:
+
+- companion lexicon: 友達/友人/家族/母/父/兄/姉/弟/妹/彼/彼女/先輩/後輩/同僚
+- `友達と映画を見た` → `映画を友達と見た`
+- `友達と駅でそばを食べた` / `駅で友達とそばを食べた` はどちらも `そばを友達と駅で食べた` へcanonicalize。companionはplaceより前に固定し、表記揺れを同一eventへ揃える
+- negative/replacement/count correction regexも同じcompanion構造をparseする
+- `split_event_adjunct`はobject分離後のactionではbare `と`をadjunctとして扱えるため、count renderingは `お茶を友達と2回飲んだ` になる
+- lexicon外の `りんごとみかんを食べた` は従来通りcompound object topic `りんごとみかん` を維持する
+
+検証:
+
+- event memory test追加case: `昨日友達とお茶を飲んだ` → `昨日お茶を友達と飲んだ。`
+- count correction: `いや、昨日友達とお茶を飲んだのは2回だけ` → `昨日お茶を友達と2回飲んだ。`
+- `駅で友達とそばを食べた` も同じcanonical eventへparse
+- `りんごとみかんを食べた` はcompound objectのまま
+- event memory/count correction/correction/relative time/repetition/replacement/weekmonth/absolute date: 全bool pass
+- realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。ただしこれは真の意味解析ではなく保守的lexicon heuristic。`上司と`や人名+`と`は未対応で、lexicon外はcompound object扱いになる。完全なbare `と` ambiguity解決には語彙/entity knowledgeかconfirmation UXが必要。

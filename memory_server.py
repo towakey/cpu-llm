@@ -436,11 +436,17 @@ ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
-# shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains; bare と is excluded because it is ambiguous with compound objects.
+# shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
+# bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
+EVENT_COMPANION_WORDS = ("友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚")
+EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + "|".join(EVENT_COMPANION_WORDS) + r")と)?"
+EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + "|".join(EVENT_COMPANION_WORDS) + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
 )
 
@@ -522,14 +528,18 @@ def event_time_prefix(event):
 
 
 def event_action_from_match(match):
+    adjunct = ""
+    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
+    if companion:
+        adjunct += companion + "と"
     place = match.groupdict().get("place")
     if place:
-        return place + match.group("place_particle") + match.group("action")
-    return match.group("action")
+        adjunct += place + match.group("place_particle")
+    return adjunct + match.group("action")
 
 
 def split_event_adjunct(action):
-    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))+)(?P<rest>.+)", action)
+    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest")
     return "", action
@@ -546,23 +556,31 @@ def parse_event_write(content):
 
 EVENT_NEGATIVE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 BARE_COUNT_REDUCTION_RE = re.compile(
@@ -602,8 +620,14 @@ def bare_correction_target():
 
 
 def event_place_from_match(match):
+    adjunct = ""
+    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
+    if companion:
+        adjunct += companion + "と"
     place = match.groupdict().get("place")
-    return place + match.group("place_particle") if place else None
+    if place:
+        adjunct += place + match.group("place_particle")
+    return adjunct or None
 
 
 def correction_candidates(topic, time_word, action, place=None):

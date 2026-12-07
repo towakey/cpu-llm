@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#120)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#121)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#120反映)
+## 2026-12-07時点の状態と次の手(#121反映)
 
-### 12-06/07セッションの成果(#93-#120、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#121、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -29,6 +29,7 @@
 - write error scan連結除去(#118): null/entry scoreを分離し、write error scanでのkey/value/valid全体連結を除去。state bitwise一致、wiki300 write 83.872→60.520sec(27.8%削減)、write+query合计12.5%削減。全regression無退行
 - copy-cache full-write(#119): inference writeでadaptive write scanをbypassしwrite_gate=1。write選択はserver側SELECTIVE_WRITE/namespace routingへ寄せる。wiki300 write 60.520→37.610sec(#116比55.2%削減)、write+query合计118.140sec。全regression無退行
 - write append batching(#120): copy-cacheのdead `grad_c`除去+full-write/write-only時の逐次appendをchunk単位materialize化。compaction/eviction込みbitwise state一致、wiki300 write 37.610→14.932sec(#116比82.2%削減)、write+query合计94.527sec。全regression無退行
+- Q24進捗(#121): bare companion `と`を人物lexicon限定でparser対応。`友達と映画を見た`→`映画を友達と見た`、place前後順も同一canonical化、count correction対応。`りんごとみかん`はcompound object維持。event suite・realworld/crowding無退行
 
 ### 学習運用ルール(必読)
 
@@ -39,14 +40,14 @@
 
 ### 残りfrontier(優先度順)
 
-1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文parser、bare companion `と`/並列object ambiguity
+1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、三人称/未来/複文parser、companion lexicon外のbare `と`/真の並列object ambiguity
 2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。次はcross-chunk persistent capacity/index構造、conv/attention再計算、eviction/importance/semantic retrieval管理を切り分ける
 3. form-binding残件: #114でresponse boundary依存は確認済み。次はcanonicalization coverage外の実使用form収集、またはform invariant retrieval keyの学習/architecture実験が必要か判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、time-query unbounded episode(多数event/day)、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #120】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #121】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

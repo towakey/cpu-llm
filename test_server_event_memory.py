@@ -113,6 +113,14 @@ mixed_first_topic_subject_actual = post("私の本の経験は？")
 third_topic_subject_expected = "明後日本を彼が読む予定。"
 third_topic_subject_actual = post("彼の本の経験は？")
 missing_subject_topic_actual = post("彼の旅行の経験は？")
+post("昨日ドラマを見た")
+post("昨日彼はドラマを見た")
+post("いや、昨日ドラマを見なかった")
+ambiguous_subject_index = list(srv.experience_index.get("ドラマ", []))
+post("いや、昨日彼はドラマを見なかった")
+subject_correction_index = list(srv.experience_index.get("ドラマ", []))
+srv.memory_state = None
+subject_correction_actual = post("ドラマの経験は？")
 original_today = srv.current_date()
 os.environ["MEMORY_TODAY"] = (original_today + srv.timedelta(days=1)).isoformat()
 srv.memory_state = None
@@ -212,6 +220,10 @@ result = {
     "third_topic_subject_actual": third_topic_subject_actual,
     "third_topic_subject_exact": third_topic_subject_actual == third_topic_subject_expected,
     "missing_subject_topic_ok": missing_subject_topic_actual == "旅行の経験はまだ覚えていません。",
+    "ambiguous_subject_conservative": ambiguous_subject_index == ["昨日ドラマを見た", "昨日ドラマを彼が見た"],
+    "subject_correction_index_exact": subject_correction_index == ["昨日ドラマを見た"],
+    "subject_correction_exact": subject_correction_actual == "昨日ドラマを見た。",
+    "subject_correction_actual": subject_correction_actual,
     "rollover_expected": rollover_expected,
     "rollover_actual": rollover_actual,
     "rollover_exact": rollover_actual == rollover_expected,

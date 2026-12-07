@@ -742,8 +742,11 @@ def bare_correction_target():
     return (topic, event, target_date) if topic and event else (None, None, None)
 
 
-def event_place_from_match(match):
+def event_adjunct_from_match(match):
     adjunct = ""
+    subject = match.groupdict().get("subject")
+    if subject:
+        adjunct += subject + "が"
     companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
     if companion:
         adjunct += companion + "と"
@@ -753,7 +756,7 @@ def event_place_from_match(match):
     return adjunct or None
 
 
-def correction_candidates(topic, time_word, action, place=None):
+def correction_candidates(topic, time_word, action, adjunct_filter=None):
     events = experience_index.get(topic, [])
     target_dates = time_target_dates(time_word) if time_word else set()
     if target_dates:
@@ -765,7 +768,7 @@ def correction_candidates(topic, time_word, action, place=None):
             prefix = topic + "を"
             event_action = rest[len(prefix):] if rest.startswith(prefix) else rest
             adjunct, bare_event_action = split_event_adjunct(event_action)
-            if place and adjunct != place:
+            if adjunct_filter and adjunct != adjunct_filter:
                 continue
             if bare_event_action and bare_event_action[0] == action[0]:
                 candidates.append(event)
@@ -777,7 +780,7 @@ def correction_candidates(topic, time_word, action, place=None):
         if not event.startswith(event_prefix):
             continue
         adjunct, bare_event_action = split_event_adjunct(event[len(event_prefix):])
-        if place and adjunct != place:
+        if adjunct_filter and adjunct != adjunct_filter:
             continue
         if bare_event_action and bare_event_action[0] == action[0]:
             candidates.append(event)
@@ -836,7 +839,7 @@ def replacement_correction(negative_match, positive_text):
     positive_event = positive_time + positive_topic + "を" + event_action_from_match(positive_match)
     wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
     old_event = correction_candidates(
-        negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_place_from_match(negative_match)
+        negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_adjunct_from_match(negative_match)
     )
     target_date = time_target_date(negative_match.group("time") or "") if negative_match.group("time") else None
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
@@ -850,7 +853,7 @@ def parse_event_correction(content):
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(
-            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_place_from_match(count_correction)
+            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_adjunct_from_match(count_correction)
         )
         if not old_event:
             return None
@@ -859,7 +862,7 @@ def parse_event_correction(content):
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
         old_event = correction_candidates(
-            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_place_from_match(count_reduction)
+            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_adjunct_from_match(count_reduction)
         )
         if not old_event:
             return None
@@ -896,7 +899,7 @@ def parse_event_correction(content):
     if not match:
         return None
     topic = match.group("topic")
-    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_place_from_match(match))
+    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_adjunct_from_match(match))
     if not old_event:
         return None
     target_date = time_target_date(match.group("time") or "") if match.group("time") else None

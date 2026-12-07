@@ -2922,3 +2922,18 @@ future parserは`読む/書く/買う`などのgodan dictionary-formを受け付
 - absolute date suite 44/44、event suite 46/46、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。対応はexact surface mappingで、未知動詞の語幹を自由推測しない。残件はhomophone/異動詞のlexical ambiguity、否定・継続・複合動詞のstatus意味論、cancellation後status履歴。
+
+## 2026-12-07 #149: subject/adjunct付きcorrection照合(採用)
+
+三人称eventは`昨日漫画を彼が読んだ`のようにsubjectをcanonical adjunctとして保持するが、correction候補照合はplace/companionだけを見てsubjectを落としていた。このため同じtopic/date/actionに一人称(unmarked)と三人称eventが混在すると、`彼は...なかった`と言ってもsubject無しeventへ誤ってhitするか、曖昧で訂正できなかった。
+
+今回はcorrection filterをcanonical adjunct全体(subject+companion+place)に合わせた。`彼は`付きcorrectionは`彼が` adjunctを持つeventだけに一致し、subject無しeventには一致しない。subjectを書かないbare correctionは従来通りadjunct無指定なので、混在時は候補2件となり保守的に訂正しない。
+
+検証:
+
+- `昨日ドラマを見た`と`昨日彼はドラマを見た`が混在する状態で、bare `いや、昨日ドラマを見なかった`は両方残る(曖昧拒否)
+- `いや、昨日彼はドラマを見なかった`では三人称eventだけ削除され、topic queryは`昨日ドラマを見た。`
+- 既存の三人称count correction `彼は漫画を読んだのは2回だけ`も維持
+- event suite 49/49、absolute date suite 44/44、count correction suite 18/18、memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。subject曖昧性を推測せず、明示subjectだけ厳密照合する。残件は無敬称人名のsubject認識、`彼の本`型のsubject-topic ambiguity、発話単位履歴。

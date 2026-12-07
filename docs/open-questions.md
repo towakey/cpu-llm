@@ -123,3 +123,9 @@ topic span matchが一意ならanswer startへ直接lock-inし、chain directを
 これはmemory thesisの核心的問い: **知識の種類(personal/encyclopedic/episodic)はretrieval schemaレベルで分離すべきか？** 分離するならencyclopedic用に別schema(例:「ユーザー: 犬とは？」でrender)をchain trainingで学習させる必要がある——現行モデルは好きな-schemaしか知らない。bs32で学習可能な実験: 2 schema混在chain trainingで interference なく共存できるか。
 
 関連する未解決: crowding stressの型1(gibberish)/型2(wrong replay、正しいepisodeがreconsolidate済みでも猫ですと返る)は**cache容量でなくretrieval精度の問題**。30-50 episode程度の小規模crowdingで既に発生しており、scaling 49/49(均質kana kinds)と実fact(漢字かな混在、異種長)の差がkey structureの絡まりを示唆。manyfacts crowding(Q23追記3)の実運用版。
+
+### Q26追記: server側namespace routingを実用解として採用(2026-12-07、research-log #105)
+
+モデル側schema分離(#104)は失敗したが、server側namespace routingで実運用上の混線は解決した。personal preferenceはknowledge_indexで `user:<topic>`、encyclopedic factは従来通りbare topicに格納し、canonical render時だけnamespaceを剥がす。query formでroutingし、`好きなXは？` はuser namespace、`Xとは？/について教えて` 系はencyclopedic namespaceだけをreconsolidateする。canonical surfaceは同一なのでcopy cache内ではnamespaceを区別できないが、episode compactionが同一promptの古いepisodeを除去するため、常に最後にreconsolidateされた該当namespace episodeだけが残る。交互queryでもpersonal/wikiが正しく入れ替わることを確認した。
+
+残った型1/2相当の失敗はretrieval精度ではなく、最終user発話抽出がtokenizer mergeで壊れるserver bugだった。`ユーザー: ` tokenをid検索していたため、`。\nユーザー: ` や `ユーザー: 好き` のようなmerged tokenに吸収され、noise込みの長いpromptへepisode biasをかけていた。text境界で最終user turnを切ってからencodeする修正でcrowding stress recall 20/20。小容量モデルにschema弁別を学習させる線は現時点では追わず、知識種別はserver/system layerで管理する方針。

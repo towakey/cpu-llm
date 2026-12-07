@@ -4,7 +4,7 @@
   "without_reconsolidation": {
     "exact_count": 9,
     "entries": 157,
-    "mean_latency_s": 0.0917,
+    "mean_latency_s": 0.1081,
     "rows": [
       {
         "topic": "映画",
@@ -71,7 +71,7 @@
   "with_reconsolidation": {
     "exact_count": 10,
     "entries": 157,
-    "mean_latency_s": 0.1442,
+    "mean_latency_s": 0.1651,
     "rows": [
       {
         "topic": "映画",

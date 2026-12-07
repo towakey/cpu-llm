@@ -33,7 +33,9 @@ expected = aspects[0] + "です。"
 
 write_messages = [{"role": "user", "content": "好きな食べ物はすしです"}]
 write_text = srv.latest_user_memory_text(write_messages)
-knowledge_write_ok = srv.knowledge_index.get("食べ物") == ["すし"] and "応答: すしです。◆" in write_text
+knowledge_write_ok = srv.knowledge_index.get("user:食べ物") == ["すし"] and "応答: すしです。◆" in write_text
+srv.latest_user_memory_text([{"role": "user", "content": "いや、好きな食べ物はすしではなく刺身です"}])
+personal_correction_index_ok = srv.knowledge_index.get("user:食べ物") == ["刺身"]
 
 import threading
 import urllib.request
@@ -85,6 +87,12 @@ post("花は赤いものです。")
 srv.knowledge_index["花"] = ["青いもの"]
 srv.save_knowledge(srv.knowledge_index)
 conflict_actual = post("花とは？")
+srv.knowledge_index["野菜"] = ["食用の草本植物の総称"]
+srv.save_knowledge(srv.knowledge_index)
+post("好きな野菜はトマトです")
+namespace_wiki_actual = post("野菜について教えて")
+namespace_personal_actual = post("好きな野菜は？")
+namespace_wiki_after_actual = post("野菜について教えて")
 server.shutdown()
 server.server_close()
 
@@ -96,6 +104,7 @@ result = {
     "actual": actual,
     "exact": actual == expected,
     "knowledge_write_ok": knowledge_write_ok,
+    "personal_correction_index_ok": personal_correction_index_ok,
     "http_expected": "家族で見るものです。",
     "http_actual": http_actual,
     "http_exact": http_actual == "家族で見るものです。",
@@ -145,6 +154,9 @@ result = {
     "natural_index_ok": srv.knowledge_index.get("本") == ["知識を得るもの"],
     "conflict_actual": conflict_actual,
     "conflict_exact": conflict_actual == "青いものです。",
+    "namespace_wiki_exact": namespace_wiki_actual == "食用の草本植物の総称です。",
+    "namespace_personal_exact": namespace_personal_actual == "トマトです。",
+    "namespace_wiki_after_exact": namespace_wiki_after_actual == "食用の草本植物の総称です。",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

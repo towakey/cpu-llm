@@ -6,6 +6,7 @@
   "actual": "かつての日本領だった国です。",
   "exact": true,
   "knowledge_write_ok": true,
+  "personal_correction_index_ok": true,
   "http_expected": "家族で見るものです。",
   "http_actual": "家族で見るものです。",
   "http_exact": true,
@@ -39,5 +40,8 @@
   "natural_exact": true,
   "natural_index_ok": true,
   "conflict_actual": "青いものです。",
-  "conflict_exact": true
+  "conflict_exact": true,
+  "namespace_wiki_exact": true,
+  "namespace_personal_exact": true,
+  "namespace_wiki_after_exact": true
 }

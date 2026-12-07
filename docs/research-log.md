@@ -1908,3 +1908,38 @@ gen05結果: nanika form修正(4/5)。しかし**核心のseparation-generic-que
 機構の考察: 両episodeがtopic tokenを共有するためquery keyが両方にマッチし、favorite-schema episode(学習の主体)が構造的に強い。surface schema差(好きなprefix有無)はkey discriminatorとして不十分。汚染はrecencyにも依存しない(generic writeを後にしても負ける)。
 
 **重要な設計含意**: 573kモデルにschema弁別を期待するのでなく、**server側でnamespace routingする**のが実用解——query formからpersonal/encyclopedicを判断し、reconsolidateするepisodeを該当namespaceのみに限定すればcache内競合自体が発生しない。memory thesis(hierarchial memoryはシステムレベル管理)と整合的。汚染が起きるのは両episodeがcacheに共存する時だけなので。
+
+## 105. server側namespace routing + 最終user発話抽出修正——crowding stress満点(2026-12-07)
+
+#104の設計含意に従い、Q26のserver側namespace routingを実装・採用した。学習なし、serverのみの変更。
+
+### 実装
+
+- personal preference writeは `knowledge_index` で `user:<topic>` に格納(例: `好きな野菜はトマトです`→`user:野菜`)
+- encyclopedic/generic factは従来通りbare topic(`野菜`)に格納し、committed wiki/pokemon indexとの互換性を保つ
+- `canonical_fact_text` はnamespace prefixを剥がしてrenderするため、モデルのtrained schemaは不変
+- query routing: `好きなXは？` は `user:X`、`Xとは？/について教えて/を教えて` 系はbare `X`だけをlookup/reconsolidate
+- negative-compound correction(`いや、好きなXはAではなくBです`)もuser namespaceへ置換
+- canonical surfaceは同一だが、episode compactionが同一promptの古いepisodeを除去するため、交互queryでは最後にreconsolidateされた該当namespace episodeだけがcacheに残る。`野菜について教えて`→`好きな野菜は？`→`野菜について教えて` の交互queryでwiki/personal/wiki全てexactになるregressionをtest_server_reconsolidationへ追加
+
+### 途中結果(namespaceのみ): 15/20——不十分
+
+namespace routingだけではcrowding stressはrecall 14/20→15/20。bare key衝突型(野菜)は直ったが、食べ物/色/動物/飲み物/果物でgibberish/wrong replayが残った。この時点では採用条件未達。
+
+cache調査では、失敗したpersonal factのcanonical episode自体はcache内に存在していた。つまりindex損失やevictionではない。真因は`generate()`の最終user発話抽出だった: token id `ユーザー: `をscanしていたが、greedy tokenizerでは実際の境界が `。\nユーザー: ` や `ユーザー: 好き` のようなmerged tokenに吸収され、最終user turnを発見できていなかった。結果としてepisode bias対象がnoise+assistant応答+現在queryを含む長い列になり、`prompt_episode_bias`はNone。さらにcanonical write先頭とin-context queryではmerge結果がずれ、surface上一致するqueryでもtoken列一致にならないケースがあった。
+
+修正: token idではなくprompt文字列を最後の `ユーザー: `で切ってからencodeし直す。generation context自体は変えず、cache内episode選択に使う`episode_prompt_ids`だけを正規化する。
+
+### 最終結果
+
+- **crowding stress: recall 20/20 + wiki-interleave 7/7**(合格条件達成)
+- **realworld stress: 26/26維持**(wiki 8/8、personal 3/3、compound 1/1、event 2/2、rewrite 1/1、wiki-depth 4/4、longterm 2/2、paraphrase 3/3、correction-seq 1/1、aftermath 1/1)
+- server regression: reconsolidation(追加したpersonal negative-compound/namespace交互query含む)・hierarchical memory・event memory/correction/count correction/replacement/repetition/relative time/weekmonth・importance reconsolidation/decay/rewrite importanceは全pass
+- model-level controlled regression: kanji 10/10、realword 10/10、scaling 49/49、multiturn noise0-8全10/10、wiki80 canonical 80/80、interference 20/20+ack8/8+memory10/10、longvalue len12-40全5/5、passage QA memory条件全10/10。manyfacts 74/76(97.4%、従来の91-99%レンジ内。今回のserver変更はmodel-level harnessへ影響しない)
+- CPU実用性: benchmark_memory_text_speedで11.281ms/token(6.768ms/char、3tokenの短答すしです。)。server hierarchical stressのHTTP mean latencyはreconsolidationあり0.1651s/query(cap160、正答10/10)。今回の差分はserver routingとprompt抽出のみでmodel inference自体は不変
+
+### 結論
+
+Q26はserver/system layerでのnamespace管理を実用解として採用する。小容量モデルにschema弁別を学習させる線は現時点では追わない。今回の残件はretrieval精度問題に見えて実際にはtokenizer mergeを考慮しないserver側prompt抽出bugだった——**cache内に正しいepisodeがあるのにwrong/gibberishになる場合、まずepisode biasへ渡すprompt token列が意図通りかを検査する**のが教訓。
+
+次frontierはhandover優先度順でQ19(importance実使用較正、write-back consolidation、大episode monopoly)。Q26追記もopen-questionsへ反映済み。

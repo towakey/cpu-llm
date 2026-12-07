@@ -3,34 +3,17 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#73)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(main最新: 8a0663a)
+## 2026-12-07時点の状態と次の手(#105反映)
 
-### 12-06/07セッションの成果(#93-#104、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#105、全てcommit/push済み)
 
-- GPU学習確立: blueprintにdriver追加承認済みでT4即利用可能。**batch32 chain training採用**——documented recipeでbs8と全benchmark完全一致(kanji/realword 10/10、scaling 49/49、multiturn全10/10、wiki80 80/80)、sample throughput約3.2x(#101)。GPU学習は `BATCH_SIZE=32` 標準
+- **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
+- crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
+- GPU学習確立: **batch32 chain training採用**——documented recipeでbs8と全benchmark完全一致、sample throughput約3.2x(#101)。GPU学習は `BATCH_SIZE=32` 標準
 - 実運用bug修正: echo lock-in(#94/#95、server側query echo除去)、negative-compound correction(#100)
 - **knowledge 1556件**(wiki531+pokemon1025)commit済みhermes_knowledge.json。validate 30/30 fresh+evicted
-- test_server_realworld_stress.py 26/26全pass——実運用混合benchmarkの回帰基準
 - 週/月単位の日付解決実装済み(#99)
-- negative results: echo混入学習は正recipeでも無効確定(#103)。chain trainingはretrievalを鋭くする反面echo_qaを悪化(0/11)——server echo filteringは必須防御層
-
-### 最重要frontier: personal/encyclopedic memory混線(Q26)
-
-実運用スケールで**personal fact recall 14/20**に劣化(#102、crowding stress)。bisectで原因特定済み:
-- pure personal-onlyなら10/10——entry混雑自体は無害
-- **wiki query時のreconsolidation writeがpersonal retrievalを壊す**(全episode同一「好きなXは？」schemaで構造的にほぼ同一keyのため)
-- schema衝突型: 好きな野菜(personal)と野菜(wiki topic)がbare key同一でknowledge_index上merge
-
-schema分離training(GENERIC_RATIO=0.5)は**同一topic分離に失敗**(#104)——surface schema差はkey discriminatorとして不十分。ただしgeneric schema自体は機能するようになった。
-
-**次の実装手(方針決定済み): server側namespace routing**
-1. personal factはknowledge_indexで `user:食べ物` 等のnamespaced keyに格納(write/query両パス)
-2. canonical_fact_textはnamespaceを剥がしてrender(モデルのtrained schemaは変えない)
-3. query formでrouting: `好きなXは？`→personal namespace、`Xとは？/について教えて`→encyclopedic namespace
-4. reconsolidateは該当namespace episodeのみ注入——cache内競合を構造的に排除
-5. negative-compound correctionパスもnamespace対応
-
-検証合格条件: test_server_crowding_stress.pyでrecall 20/20+wiki-interleave全pass、かつtest_server_realworld_stress.py 26/26維持。
+- negative results: echo混入学習は正recipeでも無効確定(#103)。schema分離trainingは同一topic分離失敗(#104)——モデル側schema弁別は追わず、知識種別はserver/system layerで管理する
 
 ### 学習運用ルール(必読)
 
@@ -41,16 +24,14 @@ schema分離training(GENERIC_RATIO=0.5)は**同一topic分離に失敗**(#104)�
 
 ### 残りfrontier(優先度順)
 
-1. **namespace routing実装**(上記、最優先)
-2. crowding型1/2の残機構調査: namespace routing後も残るなら、正しいepisodeがreconsolidate済みでもwrong replayされる現象のcache状態調査
-3. Q19: importance実使用較正、write-back consolidation、大episode monopoly
-4. Q24残り: topic query全件参照、発話単位履歴、三人称/場所/未来/複文parser、semantic retrieval
-5. width/容量scaling: bs32で大規模学習が現実的になったのでN_EMBD拡大の再検証も可能
-6. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
+1. Q19: importance実使用較正、write-back consolidation、大episode monopoly
+2. Q24残り: topic query全件参照、発話単位履歴、三人称/場所/未来/複文parser、semantic retrieval
+3. width/容量scaling: bs32で大規模学習が現実的になったのでN_EMBD拡大の再検証も可能
+4. 未検証probe: form-binding(retrieval keyがsurface formにbindされるか)は正しく制御されたprobeで再測定の価値あり(#102補足)
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式、最新はid36(#104)
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #105】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -77,11 +58,11 @@ schema分離training(GENERIC_RATIO=0.5)は**同一topic分離に失敗**(#104)�
 
 - **採用checkpoint: `checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`**(vocab640, N_EMBD=96, 573k params)
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
-- knowledge_index: hermes_knowledge.json(topic→aspects)
+- knowledge_index: hermes_knowledge.json(topic→aspects)。personal preferenceは `user:<topic>` namespace、encyclopedic/generic factはbare topic。canonical render時はnamespaceを剥がし、query formでreconsolidate対象をroutingする(#105)
 - experience_index: hermes_experience_index.json(topic→events)。`XをYました/した/た/だ` の単純な過去文だけparseし、文頭一人称主語とtime語直後の `は` は正規化して落とし、`Xの経験は？` canonical episodeへ変換。indexは全件保持、回答episodeは最新5件+同action時間まとめ圧縮。`昨日何をした？` 時間横断queryも固定時間語で対応し、`__order__` でwrite順保持、event serializationはnewline。event write時はindexのみ更新し、canonical episodeはquery時reconsolidateで作る。同一event反復は `__counts__` で保持し `昨日映画を2回見ました` 形式へcanonical化し、否定形correctionで削除、`XをYのでなくZ` 型correctionで置換、`XをYのはN回だけ` 型correctionで回数を明示更新できる。reconsolidationはsemantic memoryを更新せずcopy cache entryのvalidだけ強制する(research-log #58/#60-#73)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
 - **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 + byte tokenのみ2倍がserver既定で有効**(長byte decode対策、research-log #37/#40)
-- **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)
+- **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)。最終user turn抽出はtoken id scanでなくtext境界slice+再encode(tokenizer merge対策、#105)
 - **推論時 episode-aware chain direct: COPY_EPISODE_CHAIN_RATIO=4 が既定**(exact prompt episode内ではchain+1 entryのexact token idを直接copy、research-log #41)
 - **memory update chunkingは1token overlap**(chunk先頭はcausal keyが無く書けないため、research-log #41)
 - **unique span direct lock-in: COPY_EPISODE_SPAN_LOCK=1 が既定**(cache内promptとの一意span match時はanswer startへ直接lock-in、research-log #43)
@@ -100,8 +81,9 @@ schema分離training(GENERIC_RATIO=0.5)は**同一topic分離に失敗**(#104)�
 - canonical random-kind memory: 100件 91-99/100
 - wiki knowledge copy: wiki20 20/20、wiki80 canonical/paraphrase `は何/教えて/とは` すべて **80/80**(research-log #44)
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
+- crowding stress: personal recall **20/20** + wiki-interleave 7/7 / realworld stress **26/26**(#105)
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
-- 長文value len12-40全て5/5 / 速度 CPU 1.4-2ms/char、応答0.04-0.1秒
+- 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では11.281ms/token(6.768ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)
 
 ## 突破済みの大きな問題
 

@@ -237,7 +237,19 @@ def cache_has_prompt(state, prompt_ids):
     return cache_has_tokens(state, prompt_ids)
 
 
+USER_FACT_PREFIX = "user:"
+
+
+def user_fact_key(topic):
+    return USER_FACT_PREFIX + topic
+
+
+def fact_surface_topic(topic):
+    return topic[len(USER_FACT_PREFIX):] if topic.startswith(USER_FACT_PREFIX) else topic
+
+
 def canonical_fact_text(topic, aspects):
+    topic = fact_surface_topic(topic)
     return f"ユーザー: 好きな{topic}は？" + chr(10) + f"応答: {'と'.join(aspects)}です。◆" + chr(10)
 
 
@@ -325,11 +337,10 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
         generated = []
         context = list(prompt_ids)
         episode_prompt_ids = prompt_ids
-        user_token = stoi.get("ユーザー: ")
-        if user_token is not None:
-            user_positions = [index for index, token_id in enumerate(prompt_ids) if token_id == user_token]
-            if user_positions:
-                episode_prompt_ids = prompt_ids[user_positions[-1]:]
+        # tokenizer merges can hide the final user-turn boundary inside a longer token; slice text before encoding
+        user_start = prompt.rfind("ユーザー: ")
+        if user_start >= 0:
+            episode_prompt_ids = encode(prompt[user_start:])
         episode_boost = float(os.environ.get("COPY_EPISODE_PROMPT_BOOST", "4.0"))
         episode_bias = ac.prompt_episode_bias(
             state, episode_prompt_ids, stoi.get(meta.get("eos", "◆")), episode_boost
@@ -984,19 +995,21 @@ def latest_user_memory_text(messages):
             neg = re.fullmatch(r"(?:いや|違う|違います|訂正|本当は)?[、。:：\s]*([^は？\s、。]{1,15})は[^。？、]{1,30}ではなく([^。？、]{1,30})(?:です|だ)[。]?", content.strip())
             if neg:
                 name, value = neg.group(1), neg.group(2)
-                knowledge_index.setdefault(name, [])[:] = [value]
+                key = user_fact_key(name[len("好きな"):]) if name.startswith("好きな") else name
+                knowledge_index.setdefault(key, [])[:] = [value]
                 save_knowledge(knowledge_index)
-                return canonical_fact_text(name, knowledge_index[name])
+                return canonical_fact_text(key, knowledge_index[key])
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
             if match:
                 kind, value = match.groups()
-                aspects = knowledge_index.setdefault(kind, [])
+                key = user_fact_key(kind)
+                aspects = knowledge_index.setdefault(key, [])
                 if is_correction(content):
                     aspects[:] = [value]
                 elif value not in aspects:
                     aspects.append(value)
                 save_knowledge(knowledge_index)
-                return canonical_fact_text(kind, aspects)
+                return canonical_fact_text(key, aspects)
             # experiment: queries and noise are not worth memorizing; only fact-shaped content writes memory.
             # writing everything crowds the cache and degrades retrieval (Q23)
             if os.environ.get("SELECTIVE_WRITE", "1") == "1" and not is_fact_write(content.strip()):
@@ -1061,6 +1074,7 @@ class Handler(BaseHTTPRequestHandler):
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
+                    query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
                     if tq:
                         time_word = canonical_time_word(tq.group(1))
                         time_events = events_for_time(time_word)
@@ -1087,12 +1101,12 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic)
-                    elif query_topic and query_topic not in knowledge_index:
+                    elif query_key and query_key not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
-                    elif query_topic:
-                        bump_importance("fact:" + query_topic)
+                    elif query_key:
+                        bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
-                            reconsolidate_topic(query_topic)
+                            reconsolidate_topic(query_key)
                     elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"

@@ -2306,3 +2306,25 @@ Q24残件のうち、`12月5日に映画を見た` のようなabsolute date adj
 - realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
 
 判断: **採用**。absolute dateがrelative dateと同じdate-count構造へ入ったため、time query・topic queryのrelative rendering・count/delete/replacement correctionへそのまま乗る。表示は既存relative形式と同じくtime prefix直置き(`12月5日映画を見た`)で、`に`はcanonical eventへは残さない。残りはbare companion `と`/並列object ambiguity、三人称/未来/複文parser、発話単位履歴、古いeventのtime/semantic選択。
+
+
+## 2026-12-07 #118: copy-cache write error scanの逐次連結を除去(採用)
+
+#116後もwiki300 write 83.872secが残り、write/update pathが最大wallだった。error scanでは各tokenごとにnull entryを足すため `torch.cat`でkeys/values/valid全体を再連結していた。entry数Nに対しwrite tokenごとO(N) copyが発生し、write全体でO(N^2)のcopy wallになっていた。
+
+実装:
+
+- null entryと既存entryのscoreを別々に計算し、score tensorだけを連結
+- value側はnull valueが常にzeroなので、weighted sumでは既存entryだけを使う
+- key/value/valid本体はwrite error scanでは連結しない
+- entry maskingは従来通り適用
+
+検証:
+
+- `test_write_only_update.py`: natural write/copy_write_force両方でmemory state bitwise一致
+- wiki80 copy: 80/80 exact維持、write 9.416→8.416sec(10.6%削減)
+- wiki300 copy: 300/300 exact維持、write 83.872→60.520sec(27.8%削減)
+- wiki300 queryはread path無変更のため計測noise範囲(79.321→82.161sec)。write+query合计は163.193→142.681sec(12.5%削減)
+- scaling 49/49、multiturn全noise pass、kanji copy 10/10、realword copy 10/10、realworld stress 26/26、crowding stress recall 20/20 + wiki-interleave 7/7維持
+
+判断: **採用**。write-only exactnessを保ったまま逐次cache連結の一部を除去できた。残るwrite wallはadaptive write scan本体(既存entry全体とのscore計算)とappend時のkey/value/valid/access連結。特にcopy-cache branchでは `grad_c`/`alpha_c`がappend更新へ直接使われず、adaptive scanはwrite_gate推定のためだけに全cacheをscanしている。この構造は次の省計算/索引化frontier。

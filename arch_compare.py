@@ -1335,19 +1335,20 @@ class DualNextTokenMemoryBlock(nn.Module):
                 if self.copy_cache:
                     keys, values, valid, cache_token_ids, access = self.copy_cache_parts(mem_c, batch, z.device)
                     null_key = F.normalize(self.copy_null_key, dim=0).view(1, 1, -1).expand(batch, 1, -1)
-                    null_value = torch.zeros(batch, 1, self.copy_dim, device=z.device, dtype=z.dtype)
+                    query = key_c.transpose(1, 2)
+                    beta = context_beta[:, t - 1].unsqueeze(1)
+                    null_scores = cache_scores(query, null_key, beta).squeeze(1)
                     if keys.size(1):
-                        all_keys = torch.cat([null_key, keys], dim=1)
-                        all_values = torch.cat([null_value, values], dim=1)
-                        all_valid = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=z.device), valid], dim=1)
+                        entry_scores = cache_scores(query, keys, beta).squeeze(1)
+                        scores = torch.cat([null_scores, entry_scores], dim=1) * torch.exp(self.copy_cache_logit_scale)
+                        scores[:, 1:] = scores[:, 1:].masked_fill(~valid, -1e4)
                     else:
-                        all_keys = null_key
-                        all_values = null_value
-                        all_valid = torch.ones(batch, 1, dtype=torch.bool, device=z.device)
-                    scores = cache_scores(key_c.transpose(1, 2), all_keys, context_beta[:, t - 1].unsqueeze(1)).squeeze(1) * torch.exp(self.copy_cache_logit_scale)
-                    scores = scores.masked_fill(~all_valid, -1e4)
+                        scores = null_scores * torch.exp(self.copy_cache_logit_scale)
                     weights = F.softmax(scores, dim=1)
-                    pred_c = torch.bmm(weights.unsqueeze(1), all_values).squeeze(1)
+                    if keys.size(1):
+                        pred_c = torch.bmm(weights[:, 1:].unsqueeze(1), values).squeeze(1)
+                    else:
+                        pred_c = torch.zeros(batch, self.copy_dim, device=z.device, dtype=z.dtype)
                     error_c = pred_c - cv[:, t]
                     grad_c = torch.zeros(batch, self.copy_dim, self.copy_key_dim, device=z.device, dtype=z.dtype)
                 else:

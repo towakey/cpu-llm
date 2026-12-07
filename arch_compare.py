@@ -1353,23 +1353,28 @@ class DualNextTokenMemoryBlock(nn.Module):
                             self.chain_prev_batched = None
                         else:
                             entry_scores = cache_scores(cq, keys, crowd_beta)
-                            entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
+                            if not bool(valid.all().item()):
+                                entry_scores = entry_scores.masked_fill(~valid.unsqueeze(1), -1e4)
                             scores = torch.cat([null_scores, entry_scores], dim=-1) * torch.exp(self.copy_cache_logit_scale)
                             if batch == 1 and episode_bias is not None and episode_bias.numel() == keys.size(1) and getattr(self, "chain_prev_batched", None) is None:
                                 scores[0, -1, 1:] = scores[0, -1, 1:] + episode_bias.to(device=scores.device, dtype=scores.dtype)
                             if chain_next is not None:
                                 scores[0, -1, chain_next] = scores[0, -1, chain_next] + chain_boost
                             weights = F.softmax(scores, dim=-1)
-                    if not fast_chain_read and self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
-                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                    read_top_w = None
+                    read_top_i = None
+                    if not fast_chain_read and not force_null_read and batch == 1 and seq_len == 1 and weights.size(-1) > 1:
+                        read_top_w, read_top_i = weights[0, -1, 1:].max(dim=0)
+                    if not fast_chain_read and not force_null_read and self.copy_chain_boost and batch == 1 and weights.size(-1) > 1:
+                        top_w, top_i = (read_top_w, read_top_i) if read_top_w is not None else weights[0, -1, 1:].max(dim=0)
                         self.chain_prev_batched = int(top_i.item()) + 1 if float(top_w.item()) > 0.25 else None
                     if chain_direct_entry is not None:
                         self.chain_prev_batched = chain_direct_entry + 1
                     self.copy_direct_last = None
                     if batch == 1 and weights.size(-1) > 1:
                         self.copy_query_last = cq[0, -1].detach().clone()
-                    if not fast_chain_read and batch == 1 and weights.size(-1) > 1 and self.hidden_key:
-                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                    if not fast_chain_read and not force_null_read and batch == 1 and weights.size(-1) > 1 and self.hidden_key:
+                        top_w, top_i = (read_top_w, read_top_i) if read_top_w is not None else weights[0, -1, 1:].max(dim=0)
                         hidden_dim = self.hidden_key_dim
                         query = cq[0, -1]
                         key = keys[0, int(top_i.item())]
@@ -1377,8 +1382,8 @@ class DualNextTokenMemoryBlock(nn.Module):
                             float((query[:hidden_dim] @ key[:hidden_dim]).item()),
                             float((query[hidden_dim:] @ key[hidden_dim:]).item()),
                         )
-                    if not fast_chain_read and self.copy_direct_boost and batch == 1 and weights.size(-1) > 1 and hasattr(self, "copy_token_embedding_weight"):
-                        top_w, top_i = weights[0, -1, 1:].max(dim=0)
+                    if not fast_chain_read and not force_null_read and self.copy_direct_boost and batch == 1 and weights.size(-1) > 1 and hasattr(self, "copy_token_embedding_weight"):
+                        top_w, top_i = (read_top_w, read_top_i) if read_top_w is not None else weights[0, -1, 1:].max(dim=0)
                         score_parts = getattr(self, "copy_score_parts_last", None)
                         hidden_ok = score_parts is None or score_parts[0] >= self.copy_direct_hidden_min
                         if float(top_w.item()) >= self.copy_direct_threshold and hidden_ok:
@@ -1421,7 +1426,12 @@ class DualNextTokenMemoryBlock(nn.Module):
                     if keys.size(1) and fast_chain_read:
                         copy_confidence = torch.ones(batch, seq_len, device=z.device, dtype=z.dtype)
                     elif weights.size(-1) > 1:
-                        copy_confidence = weights[:, :, 1:].max(dim=-1).values
+                        if force_null_read:
+                            copy_confidence = torch.zeros(batch, seq_len, device=z.device, dtype=z.dtype)
+                        elif read_top_w is not None:
+                            copy_confidence = read_top_w.reshape(batch, seq_len)
+                        else:
+                            copy_confidence = weights[:, :, 1:].max(dim=-1).values
                     else:
                         copy_confidence = torch.zeros(batch, seq_len, device=z.device, dtype=z.dtype)
                     out_s = out_s * (1.0 - copy_confidence).unsqueeze(-1)

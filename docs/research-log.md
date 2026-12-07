@@ -2789,3 +2789,19 @@ partial/free-form generation costをcache size別にprofileした。fixed 30 tok
 - memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
 
 判断: **採用**。数値的には同じdepthwise convolutionだが、float reduction順は完全に同一とは限らない。ただしfixed decode sampleと全regression出力は維持された。残るwallはfree-form associative copy scan自体と、head/linear群の逐次dispatch cost。
+
+## 2026-12-07 #141: copy read scan overhead削減(採用)
+
+#140後のcopy readでは、同じ`weights[0, -1, 1:].max()`をchain状態更新・hidden score診断・direct copy判定・cache gate confidenceで最大4回scanしていた。また#139のforced-null readではentry weightが全て0と確定しているのに、これらのmax/direct/confidence scanが残っていた。さらにfull-write modeでは`valid`が全てtrueのことが多い一方、無条件で`masked_fill`のcopyを作っていた。
+
+今回は、batch1/seq1ではtop entryを1回だけ計算してreuseし、forced-null readではdownstream scanをskip、全entry valid時はmask copyを省略した。associative scan自体やsoftmax/value readは変えていない。
+
+検証:
+
+- fixed decode sampleは全条件で変更前と同一
+- require-match unmatched wiki300: 6.701→5.493-5.660ms/token(16-18%削減)
+- free-form associative read wiki300: 9.565-9.629→8.406-8.438ms/token(約12%削減、PROBE_REPS=5)
+- exact server generateは約0.0013-0.0016sec/responseのまま
+- memory scaling 49/49、multiturn全50/50、kanji/realword copy pass、episode compaction/eviction pass、memory capacity 21/21、interference 20/20+8/8+10/10、realworld stress 26/26、crowding recall 20/20 + wiki-interleave 7/7
+
+判断: **採用**。全てdead/duplicate computationの除去であり、retrieval scoringには触れていない。残るfree-form wallはassociative score/value scanそのもので、ここから先はtop-k/index近似またはwrite-time episode metadataが必要。

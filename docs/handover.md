@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#140)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#141)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#140反映)
+## 2026-12-07時点の状態と次の手(#141反映)
 
-### 12-06/07セッションの成果(#93-#140、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#141、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -49,6 +49,7 @@
 - Q24進捗(#138): polite未来`ます`形を誤変換せずsurface保持で受け入れ。`明日会議を確認します` retrieval可能、event suite 46/46、realworld/crowding無退行。`見る予定`とのdedup/status統合は残件
 - require-match null read skip(#139): episode bias無しで全entry mask確定のread scan/value readを除去。logits bitwise一致、unmatched query wiki300 10.643→7.589ms/token、全regression無退行。free-form associative scanは残る
 - incremental depthwise conv step(#140): cache hit時の1-token depthwise convをmultiply+sum化。fixed decode sample同一、empty 7.1→6.1-6.2ms/token、free-form wiki300約9.6ms/token、全regression無退行
+- copy read scan overhead削減(#141): duplicate top scan reuse/forced-null downstream skip/all-valid mask省略。free-form wiki300 9.6→8.4ms/token程度、require-match unmatched 6.7→5.5ms/token程度、全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -66,7 +67,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #140】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #141】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

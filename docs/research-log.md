@@ -3015,3 +3015,22 @@ Q24 frontierの範囲性未来event。`来週映画を見る`/`来月引っ越�
 - event suite 56/56、全regression無退行
 
 判断: **採用**。既知の限界: 週の途中では`来週`が翌週を指すようになるため、進行中の週のplanは`今週`queryが必要だが`今週`/`今月`は時制曖昧のため未対応。range eventはday precisionを持たないため、date指定correction/cancellationは効かない(保守的に全件候補)。`N週間後`も未対応。
+
+## 2026-12-07 #154: raw copy-cache capacity wall評価(cap超過で非graceful劣化)
+
+cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000のraw copy cacheへ書き込み、容量境界での挙動を測った(学習なし・server machineryなしの素のcache挙動)。
+
+結果:
+
+- wiki500 topics/19775 entries(cap手前): write 14.1sec、exact recall **60/60**(先頭/中間/末尾各20)、query mean 9.6ms。**cache容量内ではentry数による品質劣化なし**
+- wiki531 topics/20000 entries(cap到達): write 21.5sec、exact recall **40/60**に劣化。FIFO evictionで先頭20 topicsが全滅
+- 劣化はgracefulでない: evictされたtopicのqueryは「分からない」でなく**wrong-answer contamination**(別topicのfactを返す)。exact prompt lockが壊れfree-form fallbackへ落ち、他episodeへ滑る
+- latencyも悪化: mean 0.0096→0.0895sec、max 1.05sec(exact lock失効でfull scan generation)
+
+解釈:
+
+- raw flat cacheの実用容量はcap20000で約500 topicsが限界。entryあたり約5.5KB(fp32 keys+values)なのでcap倍増は+110MBでCPU実用性とトレードオフ
+- このwallこそserver側hierarchical設計(persistent knowledge/experience index+query時reconsolidation+importance eviction)が必要な理由であり、実運用pathはそちらで管理済み
+- wrong-answer contaminationは部分evictionが原因でなくfree-form fallback自体の性質。evicted knowledgeへの「分からない」応答はform-binding/architecture級の問題で、episode-aligned evictionでは解決しない
+
+判断: **negative/capacity-wall resultとして記録**。対策はcap増設でなく、hierarchical memory運用の維持。probe scriptは`probe_wiki_scaling.py`。

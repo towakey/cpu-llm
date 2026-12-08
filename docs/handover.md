@@ -1,17 +1,17 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#194)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#195)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#194反映)
+## 2026-12-08時点の状態と次の手(#195反映)
 
-### 12-06/08セッションの成果(#93-#194、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#195、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
 - GPU学習確立: **batch32 chain training採用**——documented recipeでbs8と全benchmark完全一致、sample throughput約3.2x(#101)。GPU学習は `BATCH_SIZE=32` 標準
 - 実運用bug修正: echo lock-in(#94/#95、server側query echo除去)、negative-compound correction(#100)
-- **knowledge 1556件**(wiki531+pokemon1025)commit済みhermes_knowledge.json。validate 30/30 fresh+evicted
+- **knowledge 1550件**(wiki525+pokemon1025)commit済みhermes_knowledge.json。validate 30/30 fresh+evicted
 - 週/月単位の日付解決実装済み(#99)
 - negative results: echo混入学習は正recipeでも無効確定(#103)。schema分離trainingは同一topic分離失敗(#104)——モデル側schema弁別は追わず、知識種別はserver/system layerで管理する
 - Q19進捗(#106): personal namespace importance seed漏れ修正。synthetic ZipfではIMPORTANCE_MAX=2はnegative、4/8はcap競合下でsmall positiveだが実使用較正は未解決。write-back consolidationは現hierarchical architectureでは不要とclose。fact episode長はmedian36/p99 76/max115 tokensで、現knowledgeでは大episode monopolyは非現実的
@@ -102,6 +102,7 @@
 - PyTorch dynamic int8 probe(#192): batch-1 CPUの主要GEMV shapeでfp32より2.16-2.34倍遅く、量化pathは品質評価以前に不採用。base cost削減はMLP幅削減/不要op除去へ進む
 - bitwise-exact inference op削減/fusion(#193): read-only dead projection skip、RoPE共有、eval-only qkv/SwiGLU/memory read連結GEMM。empty decode paired median約5.8%削減、production e2e退行なし、event 162/162を含む全regression無退行
 - 自然会話診断#5 uncertainty/adverb/emphasis guards(#194): `ちゃんと/やっと`等の長い副詞をcanonical化、`だけ/すら/こそ`等をobject topicから分離。frequency/uncertainty/短い`もまた`fuse/movement+object chainはwrong memory防止のためreject。event suite 173/173・realworld 34/34・crowding 20/20+7/7無退行
+- wiki ingestion final-predicate抽出+data cleanup(#195): comma先頭modifierではなく最終core noun predicateを採用し、`日本語`誤factやverb continuative fragmentを修正。wiki254 entry更新・3 alias修正・6 bogus key削除、obvious fragment指標16→0。knowledge retrieval fresh/evicted 30/30・realworld 34/34・crowding 20/20+7/7無退行。長factもCPU実用域
 
 ### 学習運用ルール(必読)
 
@@ -119,7 +120,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #194】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #195】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

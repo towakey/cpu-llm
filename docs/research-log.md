@@ -3656,3 +3656,24 @@ form-invariant retrieval key frontierへ入る前に、学習なしで現行v7�
 検証: event suite **173/173**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite全true。`昨日ちゃんと部屋を片付けた`→`昨日部屋を片付けた`、`昨日友達とちゃんと映画を見た`→`昨日映画を友達と見た`、`昨日ちょっと疲れた`→`昨日疲れた`、emphasis6 form→`昨日映画を見た`を確認。`昨日よく/たまに映画を見た`、`昨日たぶん/たしか映画を見た`、`昨日も/また映画を見た`、`昨日カフェに行ってコーヒーを飲んだ`はwriteしないことを確認。`昨日もも/もちを食べた`、`昨日またたびを使った`は従来通り正しくparseできる。
 
 判断: **採用**。今回もparser coverageよりsilent corruption除去を優先した。残る既知limitationは、delimiter-less daypart(`昨日夜映画を見た`)が`夜曲/夜空`等のcompound objectとambiguousで未解決なこと、例外lexicon外の`も/また`始まり名詞をrejectし得ること、uncertainty markerがobject内部の固有名詞に偶然含まれる場合もover-rejectし得ること。いずれもwrong memoryを書くよりunknown側が安全という現行設計に従う。
+
+## 2026-12-08 #195: wiki ingestionのfinal-predicate抽出とknowledge data cleanup(採用)
+
+#188で確認した`日本語=かつての日本領だった国`は、ingestion heuristicがcomma区切りの先頭clauseをfactとして採用するために起きていた。日本語の定義文は`<modifier>、<core predicate>`の順が多く、先頭clauseは場所・対象・列挙memberのmodifierであってtopicの性質ではない。既存データを見ると、`組み込みシステム=家電製品や産業機器などに搭載さ`、`CP/M=1976年に発売さ`、`湘南ベルマーレ=日本の神奈川県平塚市/小田原市/茅ヶ崎市`など、retrievalは正しくても内容がfalse/fragmentなentryが複数あった。
+
+ingest側の修正:
+
+- 括弧内をcomma分割前に除去し、`救い主（キリスト、メシア）`の内部commaでclauseを壊さないようにした
+- 先頭clause群でなく最終clauseのcore noun predicateを優先。`OASYS`→`日本語ワードプロセッサ専用機およびワープロソフトの名称`、`湘南ベルマーレ`→`日本プロサッカーリーグに加盟するプロサッカークラブ`
+- `Xであり`のcopula continuativeをfact化し、`AあるいはBは`はaliasを落としてtopic Aへindexする(`チューバあるい`→`チューバ`)
+- `小説家、エッセイスト、劇作家`のような純粋名詞列挙は複数factとして保持。一方、`AやB`/`Xのうち`/verbal linkerを含むmodifier listはfact列挙とみなさない
+- `Xを指す/いう`のmetalinguistic predicateはXへ正規化。dateの`年末まであとN日ある`は`年末まであとN日`へ変え、`あるです`の非文を避ける
+- verb continuative/particle終端(`開発さ`、`位置し`、`において`等)をfact候補から除外し、形態素解析なしでもwrong fragmentを増やさない方向へ倒した
+
+データ側は既存wiki531 entryを対象に再抽出し、**254 entry更新・271 entry維持・3件のalias key修正・6件のmeta/bogus key削除**とした。削除は`この項目で/本項で/本項/物理学者の一覧/日本の鉄道駅/地震`。`地震`はcorpus先頭が震度記事で正しいtopic factを作れないため、wrong factよりdropを選んだ。`ブラフマー`は従来の正しい`ヒンドゥー教の神の1柱`を保持し、`インドの仏教`はsourceの0.7%記述から文法上fact schemaに合う`人口の約0.7%が信仰する宗教`へ手動正規化した。総knowledgeは1556→1550件。
+
+品質probeでは、粗いobvious fragment指標(particle/continuative終端、`開発さ`等)がwiki部で**16 aspect→0 aspect**になった。代表例は`日本語`→`国外移民や移住者を含む日本人同士の間で使用されている言語`、`イタリア語`→`インド・ヨーロッパ語族イタリック語派に属する言語の1つ`、`CP/M`→`パソコン用のシングルユーザー・シングルタスクのオペレーティングシステム`。`test_wiki_ingest_quality.py` 9/9。
+
+検証: committed knowledge sample retrieval **fresh 30/30 + evicted 30/30**、memory scaling **49/49**、event suite **173/173**、realworld **34/34**、crowding **20/20+7/7**。curated queryでは`日本語/イタリア語/OASYS/CP/M/組み込みシステム/SCMS/インドの仏教/天の川/チューバ`が期待通り。production e2eはwarm fact 16ms、新規fact query 33ms、event query 35ms、日本語66ms。最長fact級のAlto(61 chars)も124msでexactで、CPU実用性は維持。
+
+判断: **採用**。ただし抽出は依然heuristicで、外部知識との全件照合はしていない。今回の修正はfalse fragmentを減らす一方、modifier情報を落としてfactが狭くなる場合がある(例: 本社所在地や列挙memberの一部)。また長いfactが15 aspect (>30 chars、max61)に増え、応答latencyは増えるが現状は実用域。残るdata-quality frontierは`Xのうち`やdevice/city列挙の本当の並列facet判定、copula省略以外の統計文、wiki source自体の誤り/記事ズレ。

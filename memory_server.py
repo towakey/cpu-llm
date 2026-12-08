@@ -594,6 +594,27 @@ def strip_event_lead_adverb(text):
 
 
 SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")
+DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食", "昼ご飯", "夜曲", "夜空", "夜食", "夜ご飯", "夜桜", "夜風", "夜道", "夜光虫", "夜行列車")
+DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
+
+
+def lexical_daypart_compound(surface):
+    for topic in DAYPART_COMPOUND_OBJECTS:
+        if any(surface.startswith(topic + marker) for marker in ("を", "は", "も")):
+            return True
+    return any(
+        surface.startswith(activity + action)
+        for activity in DAYPART_COMPOUND_ACTIVITIES
+        for action in ("した", "しました", "する", "します", "を")
+    )
+
+
+def ambiguous_delimiterless_daypart(normalized):
+    match = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?P<daypart>朝|昼|夜|晩|夕方|深夜)", normalized)
+    if not match:
+        return False
+    surface = match.group("daypart") + normalized[match.end():]
+    return not lexical_daypart_compound(surface)
 
 
 def canonical_event_topic(topic):
@@ -641,7 +662,7 @@ def normalize_event_text(content):
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
     # forms are ambiguous with compound objects and are rejected in parse_event_write
     rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", rest)
-    rest = re.sub(r"^の(?:朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
+    rest = re.sub(r"^の?(?:朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
     rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
@@ -774,6 +795,11 @@ def parse_event_write(content):
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:朝|昼|夜|晩|夕方|深夜)", normalized):
+        return None
+    # delimiter-less `昨日夜映画を見た` is usually a time modifier, but `昨日夜曲を聴いた`
+    # is a lexical compound object. without morphology the two cannot be separated, so keep
+    # only a small compound lexicon and otherwise reject rather than indexing `夜映画`
+    if ambiguous_delimiterless_daypart(normalized):
         return None
     # uncertain recollection is not an exact episodic write; otherwise `たぶん`/`たしか`
     # fuses into the object and creates a confidently wrong memory

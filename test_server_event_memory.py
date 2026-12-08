@@ -271,6 +271,24 @@ daypart_query = post("舞台の経験は？")
 daypart_future_parse_ok = srv.parse_event_write("明日の夜は演奏会を見る") == ("演奏会", "明日演奏会を見る予定")
 daypart_bare_rejected = srv.parse_event_write("昨日の夜舞台を見た") is None and srv.parse_event_write("昨日の夜空を見た") is None
 daypart_nori_parse_ok = srv.parse_event_write("昨日のりを買った") == ("のり", "昨日のりを買った")
+saved_discourse = (srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD)
+daypart_nodelim_write = post("50日前夜に浪曲を聞いた")
+srv.memory_state = None
+daypart_nodelim_query = post("浪曲の経験は？")
+srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
+daypart_nodelim_rejected = srv.parse_event_write("昨日夜映画を見た") is None and srv.parse_event_write("昨日夜温泉に行った") is None
+daypart_compound_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日夜曲を聴いた", ("夜曲", "昨日夜曲を聴いた")),
+        ("昨日夜更かしした", ("夜更かし", "昨日夜更かしした")),
+        ("昨日朝食を食べた", ("朝食", "昨日朝食を食べた")),
+    )
+)
+daypart_particle_parse_ok = all(
+    srv.parse_event_write(text) == ("映画", "昨日映画を見た")
+    for text in ("昨日夜に映画を見た", "昨日夜は映画を見た", "昨日夜、映画を見た")
+)
 connective_write = post("そして詩集を読んだ")
 srv.memory_state = None
 connective_query = post("詩集の経験は？")
@@ -679,6 +697,12 @@ result = {
     "daypart_future_parse_ok": daypart_future_parse_ok,
     "daypart_bare_rejected": daypart_bare_rejected,
     "daypart_nori_parse_ok": daypart_nori_parse_ok,
+    "daypart_nodelim_write_exact": daypart_nodelim_write == "はい。",
+    "daypart_nodelim_query_exact": daypart_nodelim_query == "50日前浪曲を聞いた。",
+    "daypart_nodelim_rejected": daypart_nodelim_rejected,
+    "daypart_compound_parse_ok": daypart_compound_parse_ok,
+    "daypart_particle_parse_ok": daypart_particle_parse_ok,
+    "daypart_nodelim_query_actual": daypart_nodelim_query,
     "connective_write_exact": connective_write == "はい。",
     "connective_query_exact": connective_query == "昨日詩集を読んだ。",
     "connective_parse_timeless": connective_parse_timeless,

@@ -3695,3 +3695,17 @@ ingest側の修正:
 検証: event suite **198/198**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`42日前たくさん資料を読んだ`→`42日前資料を読んだ。`、`43日前母と電話した`→`43日前母と電話した。`、`44日前公園でエクササイズした`→place保持、`45日前家族と温泉に行った`→companion保持、`46日前彼が市民病院に行った`→third-person subject保持を確認。`49日前ほうじ茶を飲んで友達と軽食を食べた`は`軽食` queryでもfull surfaceを返し、`48日前母とオンライン会議しました/した`はdisplay上casual 1件へcollapseしつつindexには両surfaceを残す。production e2eはwarm fact 15ms、新規fact query 29ms、event query 32ms、日本語54msでCPU実用性を維持。
 
 判断: **採用**。今回もcoverage拡張よりwrong memory除去を優先した。残る主要limitationは、量/程度副詞のsemantic内容(`少し`と`たくさん`)を保存しないこと、coordination/compound participantをover-rejectし得ること、place/coordinationを含むchained objectのsecondary topicをindexできないこと、delimiter-less daypart(`昨日夜映画を見た`)が`夜曲/夜空`とのmorphology ambiguityで依然corruptし得ること、movement companionがleading order限定なこと、intransitiveのthird-person/future/negativeは未対応なこと。
+
+## 2026-12-08 #197: delimiter-less daypartのsilent corruption guard(採用)
+
+#196まで残っていたdelimiter-less daypartを再probeすると、`昨日夜映画を見た`が`夜映画`、`昨日夜温泉に行った`が`夜温泉`という存在しないobject/destinationへfuseしていた。また`昨日夜に映画を見た`はobject eventのplace adjunctとして`昨日映画を夜に見た`へcanonicalizeされ、time modifierとplace adjunctの区別が付いていなかった。
+
+実装:
+
+- `昨日夜に/昨日夜は/昨日夜、`のような`の`無しでもdelimiter付きのdaypartは、従来の`昨日の夜に/は/、`と同じくday-level event indexへdownsampleし、`昨日映画を見た`として保存する
+- delimiter-less `昨日夜映画を見た`/`昨日夜温泉に行った`はrejectする。`昨日夜曲を聴いた`や`昨日夜更かしした`のようなlexical compoundとの分離はmorphologyなしでは不可能なので、wrong memoryを避ける側へ倒す
+- ただし既存benchmarkと高頻度語を守るため、小さいcompound lexicon (`夜曲/夜空/朝食/夜ご飯/昼寝/夜更かし/朝寝坊`等) は従来通りobject/activityとして受理する。lexicon外のcompound nounはcoverageを失うが、false topicは作らない
+
+検証: event suite **203/203**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`50日前夜に浪曲を聞いた`→`50日前浪曲を聞いた。`、`昨日夜に/は/、映画を見た`→`昨日映画を見た`、`昨日夜映画を見た`と`昨日夜温泉に行った`→writeしない、`昨日夜曲を聴いた`/`昨日夜更かしした`/`昨日朝食を食べた`→lexical compoundとして保存を確認。`17日後夜曲を聴く`のfuture regressionも維持。production e2eはwarm fact 17ms、新規fact query 32ms、event query 36ms、日本語60msでCPU実用性を維持。
+
+判断: **採用**。今回もambiguous inputの意味を推測せず、lexicon外はhonest unknownへ倒した。残るlimitationは、`朝日/夜曲`など限定的な例外に入らないvalid compound nounをover-rejectし得ること、delimiter-lessな自然なtime modifier自体もmeaning ambiguityがあるためdownsampleせずrejectしていること、intra-day granularityは依然保存しないこと。

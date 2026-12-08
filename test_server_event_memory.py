@@ -415,6 +415,12 @@ post("55日前音楽会を聴きに行った")
 compoundcount_write_ack = post("いや、55日前音楽会を聴きに行ったのは2回だけ")
 srv.memory_state = None
 compoundcount_query = post("音楽会の経験は？")
+saved_discourse = (srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD)
+recipientni_write = post("56日前母に連絡した")
+srv.memory_state = None
+recipientni_query = post("連絡の経験は？")
+srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
+recipientni_future_parse = srv.parse_event_write("来週母に連絡する")
 chain_parse = srv.parse_event_write("昨日コーヒーを飲んで映画を見た")
 chain_after_parse = srv.parse_event_write("昨日映画を見てから本を読んだ")
 chain_ato_parse = srv.parse_event_write("昨日映画を見たあと本を読んだ")
@@ -778,6 +784,9 @@ result = {
     "compoundcount_correction_ack": compoundcount_write_ack == "はい。",
     "compoundcount_correction_exact": compoundcount_query == "55日前音楽会を聴きに2回行った。",
     "compoundcount_correction_actual": compoundcount_query,
+    "recipientni_write_exact": recipientni_write == "はい。",
+    "recipientni_query_exact": recipientni_query == "56日前母に連絡した。",
+    "recipientni_future_parse_exact": recipientni_future_parse == ("連絡", "来週母に連絡する予定"),
     "multi_object_chain_indexed": multi_object_chain_indexed,
     "chain_write_exact": chain_write == "はい。",
     "chain_extra_query_exact": chain_extra_query == "49日前ほうじ茶を飲んで友達と軽食を食べた。",

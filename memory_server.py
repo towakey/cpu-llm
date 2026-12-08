@@ -847,7 +847,16 @@ def parse_event_write(content):
                 return None
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
-    if "を" not in normalized and "に" not in normalized and "へ" not in normalized:
+    movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
+    if movement and not is_future_time_word(movement.group("time") or ""):
+        # movement events have no object: `歯医者に行った`. indexed under the destination,
+        # surface preserved; correction/count grammar does not extend there (conservative)
+        topic = movement.group("topic")
+        if "と" in topic or "や" in topic:
+            return None
+        event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + topic + movement.group("particle") + movement.group("action")
+        return topic, event
+    if "を" not in normalized and "へ" not in normalized:
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
         if intransitive and not is_future_time_word(intransitive.group("time") or ""):
             # objectless intransitive events are indexed under the verb-stem key, but the stored
@@ -904,15 +913,6 @@ def parse_event_write(content):
                 action = "する予定"
             event = canonical_time_word(suru_future.group("time") or "") + event_adjunct_from_match(suru_future) + topic + action
             return topic, event
-    movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
-    if movement and not is_future_time_word(movement.group("time") or ""):
-        # movement events have no object: `歯医者に行った`. indexed under the destination,
-        # surface preserved; correction/count grammar does not extend there (conservative)
-        topic = movement.group("topic")
-        if "と" in topic or "や" in topic:
-            return None
-        event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + topic + movement.group("particle") + movement.group("action")
-        return topic, event
     future_text = normalized
     if future_text.endswith("です"):
         future_text = future_text[:-2]

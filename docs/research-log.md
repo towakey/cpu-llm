@@ -3750,3 +3750,20 @@ ingest側の修正:
 検証: event suite **211/211**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`54日前展覧会を見に行った`+`いや、54日前展覧会を見に行かなかった`で完全削除、`55日前音楽会を聴きに行った`+`のは2回だけ`で`55日前音楽会を聴きに2回行った。`になることを確認。production e2eはwarm fact 27ms、新規fact query 31ms、event query 34ms、日本語60msでCPU実用性を維持。
 
 判断: **採用**。既存のfirst-stem照合やambiguity conservative挙動は変えず、compound actionの照合不能だけを直した。残るlimitationは、action-internal fragment判定が真のmorphologyではなくsuffix heuristicなこと、複雑なplace+purpose連鎖をover/under-matchし得ること、movement destination event自体のcount/correction grammarは別途未対応なこと。
+
+## 2026-12-08 #201: `に` recipient/goal adjunctつきobjectless event(採用)
+
+自然会話probeで`昨日母に電話した`/`昨日母に連絡した`が完全に無反応だった。直接の原因はparserがobjectless event branchへ入る前に`に`を含む文を一律除外していたこと。`EVENT_PLACE_PATTERN`は既に`に`をadjunctとして保持できるのに、そのbranchへ到達していなかった。
+
+単純にguardを緩めると、`51日前家族と宿に行きました`がgeneric suru regexにより`topic=行きま`+`action=した`へ誤分解され、movement semantic duplicate testが退行した。これは`行きました`の末尾`した`との表層衝突で、guardが今まで隠していたparser優先度の問題だった。そこで、よりspecificなmovement parserをgeneric objectless/suru parserより先へ移し、そのうえでobjectless branchの`に`除外だけを外した。
+
+効果:
+
+- `昨日母に連絡した` -> topic`連絡`、surface`昨日母に連絡した`でindex/queryできる
+- `来週母に連絡する` -> `来週母に連絡する予定`としてfuture plan化できる
+- `母に`はrecipient/goalだが、現状は専用typeを作らず既存adjunctとしてsurfaceを正確に保持する。place/receiverの意味分類はしない
+- movement eventは従来通りdestination topicへindexされ、`行きま`のような偽topicは発生しない
+
+検証: event suite **214/214**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 17ms、新規fact query 33ms、event query 37ms、日本語61msでCPU実用性を維持。
+
+判断: **採用**。`に` adjunctのsurface preservationは実用価値が高く、parser優先度をspecific-firstへ直す根因修正も小さい。残るlimitationは、recipient/goal/locationを意味typeとして区別しないこと、unsupported objectless transitiveの`...ました`がsuru-likeに見える既存noise riskは残ること、count/correction grammarはこのadjunctを厳密一致でしか扱わないこと。

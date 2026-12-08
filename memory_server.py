@@ -452,7 +452,7 @@ def message_content(message):
     return content
 
 
-GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:です|だ|である)[。]?|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]")
+GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
 FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
 
 
@@ -469,7 +469,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週", "来月", "今週", "今月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -681,7 +681,7 @@ def split_event_adjunct(action):
 
 def is_future_time_word(time_word):
     canonical_time = canonical_time_word(time_word)
-    return canonical_time in ("明日", "明後日", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
+    return canonical_time in ("明日", "明後日", "来週末", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
 
 
 def is_future_write_time(time_word):
@@ -856,6 +856,11 @@ EVENT_NEGATIVE_CANCEL_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはが？\s、。]{1,15})(?:を|に|へ)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
 )
+EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しない|しません)(?:よね|よ|ね|の)?。?$"
+)
 
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
@@ -954,6 +959,8 @@ def parse_event_cancellation(content):
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
+    if not negative_match and "を" not in normalized and "に" not in normalized and "へ" not in normalized:
+        negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if negative_match and negative_match.group("time"):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # requires an explicit time word plus the exactly-one-future-candidate rule below;
@@ -1446,6 +1453,9 @@ def time_range(time_word):
     if time_word == "来週":
         week_start = today + timedelta(days=7 - today.weekday())
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "来週末":
+        week_start = today + timedelta(days=7 - today.weekday())
+        return ((week_start + timedelta(days=5)).isoformat(), (week_start + timedelta(days=6)).isoformat())
     if time_word == "来月":
         first = today.replace(day=1)
         if first.month == 12:
@@ -1813,7 +1823,8 @@ def latest_user_memory_text(messages):
             fact_content = re.sub(r"な(ん|の)(だ|です)", lambda m: m.group(2), fact_content)
             parts = []
             for clause in GENERIC_FACT_RE.finditer(fact_content):
-                name, value = clause.group("name") or clause.group("name2"), clause.group("value") or clause.group("value2")
+                name = clause.group("name") or clause.group("name2") or clause.group("name3")
+                value = clause.group("value") or clause.group("value2") or clause.group("value3")
                 if not name.startswith("好きな"):
                     parts.append((name, value))
             if parts:

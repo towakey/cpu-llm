@@ -248,6 +248,17 @@ suruf_write = post("12日後ハイキングする")
 srv.memory_state = None
 suruf_time = post("12日後何をする？")
 suruf_topic = post("ハイキングの経験は？")
+os.environ["MEMORY_TODAY"] = "2027-02-01"
+weekend_write = post("来週末キャンプする")
+srv.memory_state = None
+weekend_query = post("来週末は何をする？")
+os.environ.pop("MEMORY_TODAY", None)
+suruneg_write = post("15日後マラソンする")
+srv.memory_state = None
+suruneg_before = post("15日後は何をする？")
+suruneg_cancel = post("やっぱり15日後マラソンしない")
+srv.memory_state = None
+suruneg_after = post("15日後は何をする？")
 suru_write = post("昨日ジョギングした")
 srv.memory_state = None
 suru_query = post("ジョギングの経験は？")
@@ -444,6 +455,13 @@ result = {
     "suruf_topic_exact": suruf_topic == "12日後ハイキングする予定。",
     "kke_exact": kke_query == "40日前サイクリングした。",
     "timewa_future_exact": timewa_future_q == "13日後ドライブする予定。",
+    "weekend_exact": weekend_query == "来週末キャンプする予定。",
+    "suruneg_before_exact": suruneg_before == "15日後マラソンする予定。",
+    "suruneg_ack": suruneg_cancel == "はい。",
+    "suruneg_gone": suruneg_after == "15日後の予定はまだ覚えていません。",
+    "weekend_actual": weekend_query,
+    "suruneg_before_actual": suruneg_before,
+    "suruneg_after_actual": suruneg_after,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

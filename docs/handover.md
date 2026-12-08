@@ -1,11 +1,11 @@
-# cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
+# cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#182)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#183)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#182反映)
+## 2026-12-08時点の状態と次の手(#183反映)
 
-### 12-06/07セッションの成果(#93-#182、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#183、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -91,6 +91,7 @@
 - 実はfact corruption修正+objectlessサ変(#180): discourse adverb strip、`昨日ジョギングした`対応。event suite 96/96
 - futureサ変(#181): `明日旅行する`対応、event_is_future particle-less汎化。event suite 98/98
 - bare教えて+っけ無し+time-は(#182): `ピカチュウ教えて`/`何したっけ`/`昨日はパスタを`対応。event suite 100/100
+- copula-less形容詞fact+`来週末`+サ変否定cancel(#183): `猫はかわいい`/`来週末キャンプする`/`15日後マラソンしない`対応。fact copula境界をclause末端へ修正し`ですね`noise汚染を防止、assertive `だよ/ですよ`は維持。event suite 104/104・realworld 34/34
 
 ### 学習運用ルール(必読)
 
@@ -108,7 +109,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #182】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #183】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -158,7 +159,7 @@
 - canonical random-kind memory: 100件 91-99/100
 - wiki knowledge copy: wiki20 20/20、wiki80 canonical/paraphrase `は何/教えて/とは` すべて **80/80**(research-log #44)
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
-- crowding stress: personal recall **20/20** + wiki-interleave 7/7 / realworld stress **26/26**(#105)
+- crowding stress: personal recall **20/20** + wiki-interleave 7/7 / realworld stress **34/34**(#183)
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
 - 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では10.380ms/token(6.228ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)
 

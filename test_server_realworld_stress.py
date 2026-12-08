@@ -97,6 +97,10 @@ chat("兎は小型の哺乳類なんだ")
 check("writeform", "兎は何ですか？", "小型の哺乳類です。")
 chat("狐って夜行性です")
 check("writeform", "狐ってなに？", "夜行性です。")
+chat("狸はかわいい")
+check("writeform", "狸は何ですか？", "かわいいです。")
+chat("鼠は小動物だよ")
+check("writeform", "鼠は何ですか？", "小動物です。")
 check("paraphrase", "犬は？", "大型の哺乳類です。")
 check("paraphrase", "猫？", "大型猫科動物です。")
 
@@ -107,7 +111,7 @@ for row in rows:
     summary.setdefault(row["category"], {"exact": 0, "total": 0})
     summary[row["category"]]["total"] += 1
     summary[row["category"]]["exact"] += 1 if row["exact"] else 0
-out = {"summary": summary, "failures": [r for r in rows if not r["exact"]], "rows": len(rows)}
+out = {"summary": summary, "failures": [r for r in rows if not r["exact"]], "rows": len(rows), "weather_noise_not_fact": "今日" not in srv.knowledge_index}
 RESULT.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(summary, ensure_ascii=False))
 for f in out["failures"][:6]:

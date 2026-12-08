@@ -3453,3 +3453,16 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 100/100(kke/timewa追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。テスト設計gotcha 5度目: range event(先週)は複数dateにまたがるため、N日前testはrangeとoverlapしない遠い日付(40日前)を使う。`ピカチュウ教えてほしい`(bare+ほしい)は未対応。
+
+## 2026-12-08 #183: copula-less形容詞fact+来週末+サ変否定cancel(採用)
+
+残gapのうち設計ambiguityが小さい3件を一括。ただしfact側では既存regexの境界bugも先に潰す必要があった。
+
+1. **copula-less形容詞fact**: `猫はかわいい`をtopic猫/valueかわいいで保存。conservativeに`い`終わり+clause末端(`。`/`、`/EOF)だけを対象にし、copula-less noun(`猫はペット`)や終助詞付き(`かわいいよ`)は拒否。形容詞以外の裸statement誤認リスクを残すが、自然発話で頻出の`かわいい/おいしい`系は拾える
+2. **fact copula境界bug(pre-existing)**: GENERIC_FACT_REがunanchored substring matchだったため、`今日はいい天気ですね`から`今日=いい天気`、`XはYだって`の伝聞formから`X=Y`をfact抽出し得た。copulaをclause末端へ制限し、伝聞/確認の`だって/ですね`は拒否。ただし#174で確認済みのassertive `だよ`は後方互換のため`ですよ/だよ`だけ明示許可。compound sentence(`.`/`、`区切り)は従来通りfinditerで抽出できることを確認
+3. **`来週末`time word**: alternation順を`来週`より前に置き、next ISO weekのSat-Sun rangeとして構造化。write/queryともrange基盤に乗る。テストではdate conflictを避けるため`MEMORY_TODAY=2027-02-01`を使う(既存test gotcha 6度目)
+4. **サ変否定cancel**: `15日後マラソンする`→`やっぱり15日後マラソンしない`をparticle-less専用regexでcancel。既存のexplicit time+exactly-one-future-candidate規則に載せ、timeless habitual否定はreject。`15日後`は`2週間後歯医者`testとのdate conflict回避
+
+検証: event suite 104/104、realworld 34/34(weather noise非汚染確認、copula-less/だよwriteform追加)、crowding 20/20+7/7無退行。
+
+判断: **採用**。copula-less形容詞は`い`終わり限定で、な形容詞(`静か`)や名词裸factは未対応。`ですね`を書き込み扱いしないのは保守的な意図変更(確認/同意formを記憶しない)。残るparser gapはを-drop transitive(`コーヒー飲んだ`)とintransitive(`疲れた`)。

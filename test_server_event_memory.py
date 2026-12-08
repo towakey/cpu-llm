@@ -265,6 +265,21 @@ dropwo_query = post("コーヒーの経験は？")
 dropwo_casual = post("コーヒー飲んだ？")
 dropwo_place_parse = srv.parse_event_write("昨日家でコーヒー飲んだ")
 dropwo_unknown_rejected = srv.parse_event_write("昨日貸した") is None
+post("32日前麦茶を飲みました")
+post("32日前麦茶を飲んだ")
+srv.memory_state = None
+semdup_query = post("麦茶の経験は？")
+semdup_time = post("32日前は何をした？")
+semdup_index_ok = srv.experience_index.get("麦茶") == ["32日前麦茶を飲みました", "32日前麦茶を飲んだ"]
+semdup_dayprefix_ok = srv.without_duplicate_past_surfaces(["昨日映画を見ました", "1日前映画を見た"], "映画") == ["1日前映画を見た"]
+post("33日前雑誌を読みました")
+post("33日前雑誌を読んだ")
+srv.memory_state = None
+semdup_godan_query = post("雑誌の経験は？")
+post("34日前緑茶を飲んだ")
+post("34日前緑茶を飲んだ")
+srv.memory_state = None
+semdup_count_query = post("緑茶の経験は？")
 suru_write = post("昨日ジョギングした")
 srv.memory_state = None
 suru_query = post("ジョギングの経験は？")
@@ -473,6 +488,14 @@ result = {
     "dropwo_casual_exact": dropwo_casual == "26日前コーヒーを飲んだ。",
     "dropwo_place_parse_ok": dropwo_place_parse == ("コーヒー", "昨日コーヒーを家で飲んだ"),
     "dropwo_unknown_rejected": dropwo_unknown_rejected,
+    "semdup_query_exact": semdup_query == "32日前麦茶を飲んだ。",
+    "semdup_time_exact": semdup_time == "32日前麦茶を飲んだ。",
+    "semdup_index_nondestructive": semdup_index_ok,
+    "semdup_dayprefix_exact": semdup_dayprefix_ok,
+    "semdup_godan_exact": semdup_godan_query == "33日前雑誌を読んだ。",
+    "semdup_count_exact": semdup_count_query == "34日前緑茶を2回飲んだ。",
+    "semdup_query_actual": semdup_query,
+    "semdup_count_actual": semdup_count_query,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

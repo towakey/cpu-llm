@@ -3482,3 +3482,19 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 109/109(dropwo追加)、全regression無退行(realworld 34/34、crowding 20/20+7/7)。
 
 判断: **採用**。これは汎用形態素解析ではなくseed lexicon coverage拡張。残るparser gapはintransitive(`疲れた`)とlexicon外を-drop。lexicon拡張は実使用logベースで行うべきで、推測汎化はnoise riskが高い。
+
+## 2026-12-08 #185: 敬体/常体semantic duplicateのdisplay-layer consolidation(採用)
+
+Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みました`と`32日前麦茶を飲んだ`のように、同一topic/date/adjunct/actionの過去eventが敬体/常体surface差だけで重複する問題。ここには根本ambiguityがある: 2回書かれたcross-register文が「同じ出来事の言い換え」なのか「実際に2回やった繰り返し」なのかはsurfaceだけでは決定不能。exact-surface反復はcount semanticsとして意味があると既に決めているため、write-time統合でindexから消す設計は今回は採用しなかった。
+
+実装は非破壊display-layer consolidation:
+
+- `past_action_surface_match`: ます形stem+`ました`とichidan/サ変の`stem+た`、既存godan過去mapping、夕/り行特例を相互方向で照合
+- topic・time identity・adjunct・actionが一致する過去object eventだけを対象。未来event/count2以上/timeless eventは対象外
+- `今日/今朝/さっき`は同日へresolveしても時間粒度が違うのでcross-prefix統合しない。`昨日`/`1日前`/absolute dateのような両側whole-day precisionの表現だけ日付一致で統合する。range語は同一prefixのみ
+- canonical render/time queryで`without_duplicate_past_surfaces`を通し、#147 future dedupと同じく**最新surfaceを表示・index非破壊**
+- 初回実装では`今日/今朝/さっき`を誤統合して既存aggregate regressionが落ちた。時間粒度をidentityへ入れて修正した（実bug発見として有効）
+
+検証: event suite **115/115**、realworld **34/34**、crowding **20/20+7/7**、absolute date suiteも無退行。`32日前麦茶を飲みました`+`32日前麦茶を飲んだ`は`32日前麦茶を飲んだ。`のみ表示、indexには両surface残存。`読みました/読んだ`のgodan pairも同様。exact repetition `飲んだ`x2は従来通り`2回飲んだ`でdisplay統合しない。
+
+判断: **採用**。ただしこれはmemory semanticsの統合ではなく、答えのsurface重複を抑えるpresentation-layer設計。cross-register反復を実際の2回行為として書いた場合は片方が見えなくなる既知limitation。correction候補のsemantic group化/zombie防止、alias metadataによるform-invariant keyは次段階。model-levelのform-invariant retrieval key学習は未実施。

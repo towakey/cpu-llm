@@ -1234,7 +1234,7 @@ def compressed_event_phrases(topic, events):
 
 
 def canonical_event_text(topic, events, subject_query=None):
-    events = without_duplicate_future_surfaces(without_confirmed_future_plans(topic, events))
+    events = without_duplicate_past_surfaces(without_duplicate_future_surfaces(without_confirmed_future_plans(topic, events)), topic)
     subject_text = subject_query + "の" if subject_query else ""
     prompt = f"ユーザー: {subject_text}{topic}の経験は？" + chr(10) + "応答: "
     all_answer = "\n".join(compressed_event_phrases(topic, events)) + "。"
@@ -1395,6 +1395,89 @@ def without_duplicate_future_surfaces(events):
             latest[key] = (rank, event)
     keep = {event for _rank, event in latest.values()}
     return [event for event in events if future_surface_key(event) is None or event in keep]
+
+
+def past_action_surface_match(action_a, action_b):
+    if action_a == action_b:
+        return True
+
+    def polite_matches(polite, casual):
+        if not polite.endswith("ました"):
+            return False
+        stem = polite[:-3]
+        if casual == stem + "た":
+            return True
+        if casual in polite_godan_past_forms(stem):
+            return True
+        return bool(stem.endswith("り") and casual == stem[:-1] + "った")
+
+    return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
+
+
+def object_event_action_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    prefix = topic + "を"
+    if not topic or not rest.startswith(prefix):
+        return None
+    return split_event_adjunct(rest[len(prefix):])
+
+
+def event_temporal_identity(event):
+    dates = frozenset(stored_event_dates(event))
+    if dates:
+        return "dates", dates
+    event_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event) or time_range(event_time_prefix(event))
+    if event_range:
+        return "range", tuple(event_range)
+    return None
+
+
+def day_precision_time_prefix(time_word):
+    canonical_time = canonical_time_word(time_word)
+    return bool(
+        canonical_time in ("昨日", "今日", "明日", "明後日")
+        or re.fullmatch(r"[0-9]+日(?:前|後)", canonical_time)
+        or re.fullmatch(ABSOLUTE_EVENT_DATE_PATTERN, canonical_time)
+    )
+
+
+def same_semantic_past_event(topic, event_a, event_b):
+    if event_a == event_b or event_is_future(event_a) or event_is_future(event_b):
+        return False
+    # counts are explicitly meaningful today; merging counted repetitions would lose user intent
+    if event_count(event_a) != 1 or event_count(event_b) != 1:
+        return False
+    identity = event_temporal_identity(event_a)
+    if identity is None or identity != event_temporal_identity(event_b):
+        return False
+    prefix_a = event_time_prefix(event_a)
+    prefix_b = event_time_prefix(event_b)
+    # 今日/今朝/さっき often resolve to the same date but carry different temporal granularity.
+    # cross-prefix merges are allowed only between forms that are both whole-day precision
+    if prefix_a != prefix_b and not (day_precision_time_prefix(prefix_a) and day_precision_time_prefix(prefix_b)):
+        return False
+    parts_a = object_event_action_parts(topic, event_a)
+    parts_b = object_event_action_parts(topic, event_b)
+    if not parts_a or not parts_b or parts_a[0] != parts_b[0]:
+        return False
+    return past_action_surface_match(parts_a[1], parts_b[1])
+
+
+def without_duplicate_past_surfaces(events, topic=None):
+    result = []
+    for event in events:
+        event_topic = topic or topic_for_event(event) or ""
+        replacement = None
+        for index, kept in enumerate(result):
+            kept_topic = topic or topic_for_event(kept) or ""
+            if event_topic == kept_topic and same_semantic_past_event(event_topic, event, kept):
+                replacement = index
+                break
+        if replacement is None:
+            result.append(event)
+        else:
+            result[replacement] = event
+    return result
 
 
 def event_compound_topics(event):
@@ -1559,7 +1642,7 @@ def canonical_subject_query(subject):
 def events_for_time(time_word, subject=None, future=False):
     events = _events_for_time(time_word, future=future)
     events = [event for event in events if not future_plan_confirmed(topic_for_event(event) or "", event)]
-    events = without_duplicate_future_surfaces(events)
+    events = without_duplicate_past_surfaces(without_duplicate_future_surfaces(events))
     if subject is not None:
         expected = canonical_subject_query(subject)
         events = [event for event in events if (event_subject(event) or "") == expected]

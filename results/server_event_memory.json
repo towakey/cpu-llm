@@ -177,6 +177,14 @@
   "dropwo_casual_exact": true,
   "dropwo_place_parse_ok": true,
   "dropwo_unknown_rejected": true,
+  "semdup_query_exact": true,
+  "semdup_time_exact": true,
+  "semdup_index_nondestructive": true,
+  "semdup_dayprefix_exact": true,
+  "semdup_godan_exact": true,
+  "semdup_count_exact": true,
+  "semdup_query_actual": "32日前麦茶を飲んだ。",
+  "semdup_count_actual": "34日前緑茶を2回飲んだ。",
   "index_ok": true,
   "order_ok": true
 }

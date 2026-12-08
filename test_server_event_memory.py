@@ -259,6 +259,12 @@ suruneg_before = post("15日後は何をする？")
 suruneg_cancel = post("やっぱり15日後マラソンしない")
 srv.memory_state = None
 suruneg_after = post("15日後は何をする？")
+dropwo_write = post("26日前コーヒー飲んだ")
+srv.memory_state = None
+dropwo_query = post("コーヒーの経験は？")
+dropwo_casual = post("コーヒー飲んだ？")
+dropwo_place_parse = srv.parse_event_write("昨日家でコーヒー飲んだ")
+dropwo_unknown_rejected = srv.parse_event_write("昨日貸した") is None
 suru_write = post("昨日ジョギングした")
 srv.memory_state = None
 suru_query = post("ジョギングの経験は？")
@@ -462,6 +468,11 @@ result = {
     "weekend_actual": weekend_query,
     "suruneg_before_actual": suruneg_before,
     "suruneg_after_actual": suruneg_after,
+    "dropwo_write_exact": dropwo_write == "はい。",
+    "dropwo_query_exact": dropwo_query == "26日前コーヒーを飲んだ。",
+    "dropwo_casual_exact": dropwo_casual == "26日前コーヒーを飲んだ。",
+    "dropwo_place_parse_ok": dropwo_place_parse == ("コーヒー", "昨日コーヒーを家で飲んだ"),
+    "dropwo_unknown_rejected": dropwo_unknown_rejected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

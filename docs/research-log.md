@@ -3466,3 +3466,19 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 104/104、realworld 34/34(weather noise非汚染確認、copula-less/だよwriteform追加)、crowding 20/20+7/7無退行。
 
 判断: **採用**。copula-less形容詞は`い`終わり限定で、な形容詞(`静か`)や名词裸factは未対応。`ですね`を書き込み扱いしないのは保守的な意図変更(確認/同意formを記憶しない)。残るparser gapはを-drop transitive(`コーヒー飲んだ`)とintransitive(`疲れた`)。
+
+## 2026-12-08 #184: を-drop transitive seed lexicon(採用)
+
+残gapだった`コーヒー飲んだ`系。日本語のを脱落は形態素解析なしでは一般分解不能だが、未知動詞まで自由regexで推測するとobjectless suru/intransitiveとの区別が付かない。そこで高頻度transitive動詞のseed lexicon限定で保守対応した。
+
+実装:
+
+- `見た/食べた/飲んだ/読んだ/書いた/作った/買った/聞いた`等36 surface(ます形含む)をclosed lexicon化
+- `昨日コーヒー飲んだ`→canonical `昨日コーヒーを飲んだ`で格納し、retrieval/count/correctionは既存object event機構へ統一
+- place/adjunctも既存patternで処理(`昨日家でコーヒー飲んだ`→`コーヒーを家で飲んだ`)
+- lexicon外はrejectしてhonest unknownを維持。`昨日貸した`がobjectless suruへ誤parseされないことも確認
+- objectless suruより先に評価するため、`レポート書いた`は従来のgarbage fused topicでなく正しく`レポートを書いた`になる
+
+検証: event suite 109/109(dropwo追加)、全regression無退行(realworld 34/34、crowding 20/20+7/7)。
+
+判断: **採用**。これは汎用形態素解析ではなくseed lexicon coverage拡張。残るparser gapはintransitive(`疲れた`)とlexicon外を-drop。lexicon拡張は実使用logベースで行うべきで、推測汎化はnoise riskが高い。

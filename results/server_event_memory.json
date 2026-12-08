@@ -172,6 +172,11 @@
   "weekend_actual": "来週末キャンプする予定。",
   "suruneg_before_actual": "15日後マラソンする予定。",
   "suruneg_after_actual": "15日後の予定はまだ覚えていません。",
+  "dropwo_write_exact": true,
+  "dropwo_query_exact": true,
+  "dropwo_casual_exact": true,
+  "dropwo_place_parse_ok": true,
+  "dropwo_unknown_rejected": true,
   "index_ok": true,
   "order_ok": true
 }

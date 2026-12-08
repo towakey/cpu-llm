@@ -521,6 +521,21 @@ EVENT_MO_WRITE_RE = re.compile(
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
+EVENT_DROP_WO_ACTIONS = (
+    "見ました", "見た", "観ました", "観た", "食べました", "食べた", "飲みました", "飲んだ",
+    "読みました", "読んだ", "書きました", "書いた", "作りました", "作った", "買いました", "買った",
+    "聞きました", "聞いた", "使いました", "使った", "洗いました", "洗った", "送りました", "送った",
+    "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
+    "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた",
+)
+EVENT_DROP_WO_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -713,10 +728,20 @@ def parse_event_write(content):
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
     if "を" not in normalized and "に" not in normalized and "へ" not in normalized:
+        # high-frequency transitive seed lexicon for casual wo-drop: `コーヒー飲んだ`.
+        # stored canonically with を so retrieval/count/correction stay uniform; unsupported
+        # verbs remain honest unknown rather than risking unconstrained morphology guesses
+        drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(normalized)
+        if drop_wo and re.fullmatch(EVENT_TIME_PATTERN, drop_wo.group("topic")):
+            drop_wo = None
+        if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
+            topic = drop_wo.group("topic")
+            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_action_from_match(drop_wo)
+            return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
         # past only, min 2-char topic avoids godan false positives like `貸した`/`出した`.
-        # residual noise risk: を-drop transitives ending in した (e.g. `蒸した`) store under
+        # residual noise risk: unsupported を-drop transitives ending in した (e.g. `蒸した`) store under
         # a garbage fused topic, but that noise is local and never matches real queries
         suru = EVENT_SURU_WRITE_RE.fullmatch(normalized)
         # `昨日貸した` is an objectless transitive, not a suru-verb; without the guard the

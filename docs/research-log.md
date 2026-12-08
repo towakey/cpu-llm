@@ -3897,3 +3897,18 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **254/254**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`66日前母と少し抹茶を飲んだ`は`66日前抹茶を母と少し飲んだ`で返り、exact quantity negative correctionでcancelできる。`67日前母とたくさんの辞典を読んだ`はexact quantity count correctionで`2回`へ更新できる。production e2eはwarm fact 17ms、新規fact query 31ms、event query 35ms、日本語59ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。自然なadjunct後pre-object quantityの情報損失とexact correction無反応を同時に解消し、object/wo-dropのcanonical orderingも揃った。残るlimitationは、count renderingが`母と2回たくさん読んだ`のような不自然なsurfaceになり得ること、replacement positive側のquantity canonicalizationは未検証なこと、quantity語がobject名の一部である稀なcaseはclosed lexicon heuristicでは区別できないこと。
+
+## 2026-12-08 #211: negation leakageのsilent corruption防止(採用)
+
+自然会話診断probeで2系統のnegation leakageを発見した。1つ目はpositive object event parserが`昨日映画を見なかった`/`昨日映画を見ませんでした`を通常eventとして保存し、実際には「見ていない」経験を「見た」経験へ誤変換していた。2つ目はgeneric adjective fact regexが`い`終わりを広く受理し、`今日は何も食べてない`/`猫はかわいくない`/`部屋は静かじゃない`をpositive factとして保存していた。
+
+実装:
+
+- positive object/additive event writeでは、actionが`なかった`/`ません`/`ませんでした`で終わる場合をhonest non-writeへreject
+- generic fact抽出をshared helper化し、`ない`終わりのvalueをconservativeにreject
+- `危ない`/`少ない`のような否定文ではない高頻度形容詞だけsmall whitelistで受理
+- 未使用になった`FACT_WRITE_RE`を削除
+
+検証: event suite **257/257**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。negative event/factはwriteせず、`猫はかわいい`/`用事は危ない`は従来通りfact化する。production e2eはwarm fact 17ms、新規fact query 32ms、event query 56ms、日本語59ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。negative event/factを正しく記憶する意味論はまだないが、wrong positive memoryよりhonest non-writeの方が安全。残るlimitationは、standalone negative eventを意味のあるnegative episodic memoryとしては保存しないこと、`見なくなった`のようなnegative change/complex aspectは残り得ること、`ない`で終わるpositive形容詞のwhitelistが完全ではないこと。

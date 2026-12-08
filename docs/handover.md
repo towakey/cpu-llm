@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#210)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#211)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#210反映)
+## 2026-12-08時点の状態と次の手(#211反映)
 
-### 12-06/08セッションの成果(#93-#210、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#211、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -118,6 +118,7 @@
 - generic copula-less noun fact(#208): `東京は日本の首都`を保守的fullmatch parserで受理し、動詞文/casual question/epistemicをreject。correctionも動作。event suite 241/241・correction系43/43・全regression無退行
 - quantity省略correction/count照合(#209): quantity入りeventへquantity省略negative/count correctionを一致させ、異quantityは不一致のまま保持。event suite 246/246・correction系43/43・全regression無退行
 - adjunct後pre-object quantity保存(#210): `友達と少しコーヒーを飲んだ`のquantity損失を修正し、object/wo-dropを`objectを adjunct quantity action`へ統一。exact quantity negative/count correctionも動作。event suite 254/254・correction系43/43・全regression無退行
+- negation leakage防止(#211): `昨日映画を見なかった`がpositive event化、`猫はかわいくない`がpositive fact化するsilent corruptionをhonest non-writeへ修正。event suite 257/257・correction系43/43・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -135,7 +136,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #210】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #211】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

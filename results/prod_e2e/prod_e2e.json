@@ -3,54 +3,54 @@
   "name": "pikachu_query",
   "input": "ピカチュウとは？",
   "output": "ねずみポケモンとでんきタイプとライチュウへ進化です。",
-  "sec": 0.1071
+  "sec": 0.1078
  },
  {
   "name": "pikachu_query2",
   "input": "ピカチュウとは？",
   "output": "ねずみポケモンとでんきタイプとライチュウへ進化です。",
-  "sec": 0.0168
+  "sec": 0.0166
  },
  {
   "name": "wiki_query_nihongo",
   "input": "日本語とは？",
   "output": "国外移民や移住者を含む日本人同士の間で使用されている言語です。",
-  "sec": 0.0592
+  "sec": 0.0588
  },
  {
   "name": "cold_query",
   "input": "ヨーロッパとは？",
   "output": "地球上の7つの大州の一つです。",
-  "sec": 0.0559
+  "sec": 0.0374
  },
  {
   "name": "teach_fact",
   "input": "好きなポケモンはピカチュウです",
   "output": "はい。",
-  "sec": 0.0088
+  "sec": 0.0086
  },
  {
   "name": "query_new_fact",
   "input": "好きなポケモンは？",
   "output": "ピカチュウです。",
-  "sec": 0.0312
+  "sec": 0.0325
  },
  {
   "name": "event_write",
   "input": "昨日映画を見た",
   "output": "はい。",
-  "sec": 0.0103
+  "sec": 0.0114
  },
  {
   "name": "event_query",
   "input": "映画の経験は？",
   "output": "昨日映画を見た。",
-  "sec": 0.0352
+  "sec": 0.0559
  },
  {
   "name": "unknown_query",
   "input": "未知の惑星とは？",
   "output": "未知の惑星についてはまだ知りません。教えてもらえれば覚えます。",
-  "sec": 0.0033
+  "sec": 0.0036
  }
 ]

@@ -455,7 +455,6 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
 CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20})は([^。？、]{1,30})")
 
@@ -508,6 +507,22 @@ def copulaless_noun_fact_parts(content):
     return (match.group("name"), value) if value else None
 
 
+def negative_fact_value(value):
+    if value.endswith(("危ない", "少ない")):
+        return False
+    return value.endswith("ない")
+
+
+def generic_fact_parts(text):
+    parts = []
+    for clause in GENERIC_FACT_RE.finditer(text):
+        name = clause.group("name") or clause.group("name2") or clause.group("name3")
+        value = clause.group("value") or clause.group("value2") or clause.group("value3")
+        if not name.startswith("好きな") and not negative_fact_value(value):
+            parts.append((name, value))
+    return parts
+
+
 def is_fact_write(content):
     # interrogatives are not writes: `犬は何ですか？` matches the write shape as a substring
     # and would otherwise corrupt the knowledge with the question word as an aspect
@@ -520,7 +535,7 @@ def is_fact_write(content):
     favorite_probe_text = favorite_probe.group("rest") if favorite_probe else stripped
     if favorite_probe_text.strip().startswith("好きな"):
         return bool(favorite_fact_parts(stripped))
-    return bool(FACT_WRITE_RE.search(content) or favorite_fact_parts(stripped) or copulaless_noun_fact_parts(stripped))
+    return bool(favorite_fact_parts(stripped) or copulaless_noun_fact_parts(stripped) or generic_fact_parts(stripped))
 
 
 def is_correction(content):
@@ -926,6 +941,8 @@ def parse_event_write(content):
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
         return None
     match = EVENT_WRITE_RE.fullmatch(normalized)
+    if match and re.search(r"(?:ませんでした|ません|なかった)$", match.group("action")):
+        match = None
     if match and not is_future_time_word(match.group("time") or ""):
         topic = canonical_event_topic(match.group("topic"))
         if topic is None:
@@ -945,6 +962,8 @@ def parse_event_write(content):
         # `コーヒーでも飲んだ` is not additive `も`; without the guard the topic becomes
         # `コーヒーで` and the canonical memory is malformed (`コーヒーでを飲んだ`)
         if mo and mo.group("topic").endswith(("で", "に", "へ", "と", "が")):
+            mo = None
+        if mo and re.search(r"(?:ませんでした|ません|なかった)$", mo.group("action")):
             mo = None
         if mo and not is_future_time_word(mo.group("time") or ""):
             topic = canonical_event_topic(mo.group("topic"))
@@ -2378,12 +2397,7 @@ def latest_user_memory_text(messages):
             # never generic facts under a corrupted substring topic
             if favorite_probe_text.strip().startswith("好きな"):
                 return ""
-            parts = []
-            for clause in GENERIC_FACT_RE.finditer(fact_content):
-                name = clause.group("name") or clause.group("name2") or clause.group("name3")
-                value = clause.group("value") or clause.group("value2") or clause.group("value3")
-                if not name.startswith("好きな"):
-                    parts.append((name, value))
+            parts = generic_fact_parts(fact_content)
             if not parts:
                 copulaless_noun_fact = copulaless_noun_fact_parts(fact_content)
                 if copulaless_noun_fact:

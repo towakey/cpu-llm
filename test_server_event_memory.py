@@ -326,6 +326,9 @@ frequency_leads_rejected = all(srv.parse_event_write(text) is None for text in (
 short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "昨日また映画を見た", "明日も映画を見る"))
 uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日たぶん映画を見た", "昨日たしか映画を見た"))
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
+negative_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日映画を見なかった", "昨日映画を見ませんでした", "昨日コーヒーを飲まなかった", "昨日は特に何もしなかった"))
+negative_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は何も食べてない", "いや、映画は見てない", "猫はかわいくない", "空は青くない", "部屋は静かじゃない"))
+positive_nai_fact_ok = srv.generic_fact_parts("用事は危ない") == [("用事", "危ない")]
 copulaless_favorite_write = post("好きな飲み物はほうじ茶")
 srv.memory_state = None
 copulaless_favorite_query = post("好きな飲み物は？")
@@ -836,6 +839,9 @@ result = {
     "short_adverbs_rejected": short_adverbs_rejected,
     "uncertain_event_rejected": uncertain_event_rejected,
     "uncertain_fact_rejected": uncertain_fact_rejected,
+    "negative_event_rejected": negative_event_rejected,
+    "negative_fact_rejected": negative_fact_rejected,
+    "positive_nai_fact_ok": positive_nai_fact_ok,
     "copulaless_favorite_write_exact": copulaless_favorite_write == "はい。",
     "copulaless_favorite_query_exact": copulaless_favorite_query == "ほうじ茶です。",
     "copulaless_favorite_query_actual": copulaless_favorite_query,

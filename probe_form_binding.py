@@ -54,6 +54,8 @@ FORMS = {
     "no_response_suffix": "ユーザー: 好きな{topic}は？",
     "bare_question": "好きな{topic}は？",
     "wrong_schema": "ユーザー: {topic}とは？\n応答: ",
+    "trained_nanika": "ユーザー: {topic}は何が好きですか？\n応答: ",
+    "trained_oshiete": "ユーザー: 好きな{topic}を教えて\n応答: ",
 }
 
 

@@ -1,0 +1,904 @@
+{
+  "checkpoint": "C:\\Users\\Administrator\\repos\\cpu-llm\\checkpoints\\japanese_greedy640_mem64_v7_seed1337.pt",
+  "count": 10,
+  "summary": {
+    "canonical/trained": {
+      "exact": 10,
+      "total": 10
+    },
+    "canonical/nani_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "canonical/oshiete_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "natural/trained": {
+      "exact": 10,
+      "total": 10
+    },
+    "natural/nani_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "natural/oshiete_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "ga_variant/trained": {
+      "exact": 10,
+      "total": 10
+    },
+    "ga_variant/nani_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "ga_variant/oshiete_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "watashi_variant/trained": {
+      "exact": 10,
+      "total": 10
+    },
+    "watashi_variant/nani_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "watashi_variant/oshiete_variant": {
+      "exact": 10,
+      "total": 10
+    },
+    "control_no_memory/trained": {
+      "exact": 0,
+      "total": 10
+    },
+    "in_context/trained": {
+      "exact": 0,
+      "total": 10
+    }
+  },
+  "rows": [
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "trained",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "nani_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "canonical",
+      "query": "oshiete_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "trained",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "nani_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "natural",
+      "query": "oshiete_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "trained",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "nani_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "ga_variant",
+      "query": "oshiete_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "trained",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "nani_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "モにこ",
+      "actual": "モにこです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "きらす",
+      "actual": "きらすです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "こメう",
+      "actual": "こメうです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "すらム",
+      "actual": "すらムです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "しんか",
+      "actual": "しんかです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "にでざ",
+      "actual": "にでざです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "どカせ",
+      "actual": "どカせです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "のんタ",
+      "actual": "のんタです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "ンさと",
+      "actual": "ンさとです。",
+      "contained": true
+    },
+    {
+      "write": "watashi_variant",
+      "query": "oshiete_variant",
+      "expected": "ンラな",
+      "actual": "ンラなです。",
+      "contained": true
+    }
+  ]
+}

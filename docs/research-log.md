@@ -3592,3 +3592,17 @@ utterance-level履歴frontierの最小実装。`昨日映画を見た`→`そし
 検証: event suite **162/162**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`そして詩集を読んだ`が直前`昨日`frameへ継承、`講談を聞いた`のようなbare writeはtimeless維持、過去/未来それぞれの複文継承を確認。
 
 判断: **採用**。discourse stateは現行server同様にsingle-dialogue globalなので、独立会話を1 serverへ multiplexする運用では誤継承し得る。残るutterance-level frontierは会話session単位のstate分離、省略主語/対象のanaphora、correction対象選択の高度化。
+
+## 2026-12-08 #191: trained form invarianceは既に実用解決——追加学習は見送り(判断)
+
+form-invariant retrieval key frontierへ入る前に、学習なしで現行v7がどこまで跨げるかを切り分けた。まずfirst-read copy weight probeに学習済みquery variant `Xは何が好きですか？`/`好きなXを教えて`を追加し、v7とdocumented-recipe bs32 controlを比較。次に実generationのpassage QAをv7で10件x 4writex3queryに拡張して測った。
+
+結果:
+
+- first-read probeではtrained variantでもanswer-start topはv7で`何が好き`7/8、`教えて`6/8、answer-start weightはそれぞれ0.767/0.687。hidden/sparse keyのfirst-readだけ見ると完全な表面不変ではない
+- しかし実generationではcanonical/natural/ga/watashi write x trained/nani/oshiete queryの**全12組合せが10/10 exact**。control_no_memoryとin-contextは0/10なのでparametric暗記やprompt内copyではなくmemory参照が効いている
+- bs32 documented-recipe controlでもfirst-read profileはv7とほぼ同じで、1500iter追加chain trainingだけではform invarianceを大きく改善していない
+
+解釈: production inference pathではexact/span episode bias・chain direct copyがfirst-readの不完全さを吸収し、**学習済みwrite/query variantの実用retrievalは既に解決している**。したがって同じtrained variantを対象にしたform-invariant key追加学習は費用対効果がなく今回は実施しない。残るform-bindingは`\n応答: ` boundary欠落や未学習schemaへの一般化であって、server canonicalization coverage内の問題ではない。
+
+判断: **追加学習見送り**。form-invariant key学習frontierは「trained variant改善」から「boundary-less raw model応答が必要か」へ絞り直す。production serverは常にresponse boundaryを入れるため、現時点では優先度を下げ、次はbase-model cost削減か運用form収集へ進む方が合理的。probe/resultsのみcommitし、model/serverコードと採用checkpointは不変。

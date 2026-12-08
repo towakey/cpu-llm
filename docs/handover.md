@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#168)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#169)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#168反映)
+## 2026-12-07時点の状態と次の手(#169反映)
 
-### 12-06/07セッションの成果(#93-#168、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#169、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -77,6 +77,7 @@
 - correction/cancellation casual coverage(#166): prefix拡張+否定終助詞+`が中止`bug修正+present形cancel。event suite 74/74
 - `後`/`てから`連鎖split(#167): 複文接続形式ほぼ完。event suite 74/74
 - noise/greeting deterministic応答(#168): exact noiseのgarbage生成除去、65-186ms→2-46ms。event suite 74/74
+- bare fact query(#169): `Xは？`/`X？`/`Xって？`+topic greedy bug修正。realworld 32/32
 
 ### 学習運用ルール(必読)
 
@@ -94,7 +95,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #168】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #169】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

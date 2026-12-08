@@ -97,6 +97,8 @@ chat("兎は小型の哺乳類なんだ")
 check("writeform", "兎は何ですか？", "小型の哺乳類です。")
 chat("狐って夜行性です")
 check("writeform", "狐ってなに？", "夜行性です。")
+check("paraphrase", "犬は？", "大型の哺乳類です。")
+check("paraphrase", "猫？", "大型猫科動物です。")
 
 server.shutdown()
 server.server_close()

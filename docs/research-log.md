@@ -3261,3 +3261,18 @@ production probeでnoise/greeting入力(`こんにちは`/`ありがとう`/`元
 - 併せてproduction e2e再測定(#157比): 全output正しくlatencyは同等か一部改善(event_write 51→14ms、event_query 95→38ms)
 
 判断: **採用**。noiseを部分一致で含む複合入力は従来通りfree-formへ行くが、それは意図的(small talkでない内容を含むため)。
+
+## 2026-12-07 #169: bare fact query+topic greedy bug修正(採用)
+
+coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウって？`のbare query formが落ちていた。最も自然なcasual queryの1つ。追加したところ実bugを踏んだ:
+
+- `FACT_QUERY_RE`のtopic groupはgreedy `[^は？\s]{1,15}`で、既存formはbacktrackingが偶然正しいsegmentationを返していた。`は？` suffix追加でmaximal positionが即座にmatchし、`ピカチュウとは？`のtopicが`ピカチュウと`に壊れた
+- 修正: topic groupをnon-greedy化。suffixは distinctive なのでnon-greedyでも正しくsegmentされる(かつbacktracking不要で速い)
+
+検証:
+
+- bare 3 form+既存form全てで正しいtopic抽出(`とは？`/`のこと教えて`/`が気になる`等)
+- realworld stressに`犬は？`/`猫？`追加、32/32(paraphrase 7/7)
+- event suite 74/74・全regression無退行
+
+判断: **採用**。bare`ピカチュウ`(？無し)はstatement/query区別がつかないため非対応のまま。

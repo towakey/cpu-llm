@@ -3852,3 +3852,18 @@ ingest側の修正:
 検証: event suite **236/236**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`63日前友達と少し銀行に行った`はqueryで同一surfaceを返す。production e2eはwarm fact 15ms、新規fact query 29ms、event query 32ms、日本語55ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。主要past event type(object/wo-drop/suru/intransitive/movement)でleading/adjunct後quantityの保存が揃った。残るlimitationは、movement correction/count grammarが従来通り未対応なこと、quantity省略correctionはquantity入りstored actionと一致しないこと、`少しずつ`のような複合程度表現や`かなり`の程度対象を真のmorphology/意味解析では扱えないこと。
+
+## 2026-12-08 #208: generic copula-less noun fact(採用)
+
+copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていたが、copula-less noun fact(`東京は日本の首都`)は`です/だ`がないとfact writeとして認識されずsilent non-writeだった。一方で、`私は疲れた`や`犬は走った`のような動詞文をfact化するとwrong memoryになるため、無制限な`XはY`受理はできない。
+
+実装:
+
+- 単文fullmatch限定の`Xは/とは/ってY` parserを追加し、correction prefixも処理
+- epistemic/uncertainty(`と思う`,`かも`,`らしい`,`はず`等)、疑問語・終わりのdiscourse particle、`を`を含む文、一般的な動詞/形容詞語尾で終わるvalueをreject
+- 受理した場合は既存generic factと同じcanonical knowledge/memory schemaへ寄せる。例: `東京は日本の首都` -> `日本の首都です。`
+- compound sentenceや`の`で終わるcasual question形は対象外のまま
+
+検証: event suite **241/241**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`東京は日本の首都`は`東京は？`へ`日本の首都です。`、`いや、東京は日本の政治的中心`はcorrection replaceできる。`私は疲れた`/`犬は走った`/`私は映画を見た`/`東京は日本の首都かも`/`東京って何`/`猫はかわいいね`はfact writeにしない。production e2eはwarm fact 16ms、新規fact query 31ms、event query 35ms、日本語57ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。fullmatch+語尾rejectの保守的heuristicなので、自然なcopula-less noun factをカバーしつつ動詞文やcasual questionのsilent corruptionを避けられる。残るlimitationは、語尾heuristicが真のmorphology解析ではないため一部の名詞(`~る`,`~す`等で終わる語)をrejectすること、時間依存fact(`今日は火曜日`)はcopulaあり既存挙動と同じく永続factとして扱ってしまうこと、複文copula-less noun factは未対応なこと。

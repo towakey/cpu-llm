@@ -482,6 +482,32 @@ def favorite_fact_parts(content):
     return (match.group(1), value) if value else None
 
 
+COPULALESS_NOUN_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})")
+COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない", "ている", "ていた", "てる", "ます", "た", "だ", "い", "る", "う", "く", "ぐ", "す", "つ", "ぬ", "ぶ", "む")
+
+
+def copulaless_noun_fact_parts(content):
+    stripped = content.strip()
+    if stripped.endswith("。"):
+        stripped = stripped[:-1]
+    correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
+    if correction_prefix:
+        stripped = correction_prefix.group("rest")
+        if stripped.endswith("。"):
+            stripped = stripped[:-1]
+    match = COPULALESS_NOUN_FACT_RE.fullmatch(stripped)
+    if not match:
+        return None
+    value = match.group("value")
+    if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい|らしい|はず)", value):
+        return None
+    # without morphology a copula-less noun and a verb/adjective sentence are ambiguous;
+    # accept only values that do not end in common verb/adjective forms. precision beats recall here
+    if value.endswith(COPULALESS_NOUN_VERB_ENDINGS) or value.endswith(("ね", "よ", "な", "わ", "ぞ", "ぜ", "の")) or value in ("何", "なに", "誰", "どこ", "どれ", "いつ") or "を" in value:
+        return None
+    return (match.group("name"), value) if value else None
+
+
 def is_fact_write(content):
     # interrogatives are not writes: `犬は何ですか？` matches the write shape as a substring
     # and would otherwise corrupt the knowledge with the question word as an aspect
@@ -494,7 +520,7 @@ def is_fact_write(content):
     favorite_probe_text = favorite_probe.group("rest") if favorite_probe else stripped
     if favorite_probe_text.strip().startswith("好きな"):
         return bool(favorite_fact_parts(stripped))
-    return bool(FACT_WRITE_RE.search(content) or favorite_fact_parts(stripped))
+    return bool(FACT_WRITE_RE.search(content) or favorite_fact_parts(stripped) or copulaless_noun_fact_parts(stripped))
 
 
 def is_correction(content):
@@ -2334,6 +2360,10 @@ def latest_user_memory_text(messages):
                 value = clause.group("value") or clause.group("value2") or clause.group("value3")
                 if not name.startswith("好きな"):
                     parts.append((name, value))
+            if not parts:
+                copulaless_noun_fact = copulaless_noun_fact_parts(fact_content)
+                if copulaless_noun_fact:
+                    parts.append(copulaless_noun_fact)
             if parts:
                 out = []
                 correction = is_correction(content)

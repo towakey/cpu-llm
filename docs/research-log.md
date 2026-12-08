@@ -3092,3 +3092,19 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - event suite 59/59、absolute 44/44、count 18/18、realworld 26/26、crowding 20/20+7/7など全regression無退行
 
 判断: **採用**。ユーザー向けwrite応答の破片を解消し、write latencyも下がる。correction/cancellationも同じack。
+
+## 2026-12-07 #159: range queryでexact-date eventの日付保持(採用)
+
+#156で観測した情報損失の修正。range query(`今週`/`先週`等)ではexact-date eventもquery time wordへretimeされ、`12月7日に本を読んだ`が`本を読んだ`と日付を失って表示されていた。indexは正確な日付を持っているのに表示だけが落としていた。
+
+変更: `retimed_event_text`で、query time wordがrange wordの場合はretimeしない。day-precision query(`昨日`/`12月7日`)へのretimeは従来通り。vague event(`今週映画を見た`)はもともとsurface保持なので変わらない。
+
+検証:
+
+- `今週祭りを見た`+`1月4日に雪を見た`を同週に書くと、`今週は何をした？`で`今週祭りを見た
+1月4日雪を見た。`と日付付きで返る
+- day-precision query(`12月7日は何をした？`)は従来通りretime
+- week rolloverの`予定でした`renderも不変
+- event suite 60/60、全regression無退行
+
+判断: **採用**。surface preservationの設計原則とも一致し、range queryの情報量が増える。

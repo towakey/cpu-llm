@@ -1395,7 +1395,9 @@ def parse_subject_experience_query(content):
 def retimed_event_text(event, time_word, count=None):
     text = counted_event_text(event, count)
     prefix = event_time_prefix(text)
-    if prefix and (day_offset(prefix) is not None or absolute_date_for_time(prefix)):
+    # range queries keep the original day-precision surface: retiming an exact-date event
+    # to the range word would drop information the index actually has
+    if prefix and time_range(time_word) is None and (day_offset(prefix) is not None or absolute_date_for_time(prefix)):
         return time_word + text[len(prefix):]
     return text
 

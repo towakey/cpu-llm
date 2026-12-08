@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#158)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#159)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#158反映)
+## 2026-12-07時点の状態と次の手(#159反映)
 
-### 12-06/07セッションの成果(#93-#158、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#159、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -67,6 +67,7 @@
 - `今週`/`今月` range(#156): 過去write+queryのみ保守対応、未来writeは拒否。event suite 59/59。time wordは過去`昨日`/`N日前`/`先週`/`先月`/`今週`/`今月`、未来`明日`/`明後日`/`N日後`/`N週間後`/`来週`/`来月`/absoluteまで覆盖
 - production e2e(#157): 実knowledge 1556件でピカチュウ/wiki fact/new fact/event/unknown全て正解、canonical retrieval 10-35msでCPU実用域。#154 raw wallはhierarchical運用で非問題と確認
 - deterministic write ack(#158): event write/correction/cancellationのackを`はい。`固定化。fragment応答と生成costを解消。event suite 59/59
+- range query日付保持(#159): exact-date eventをrange wordへretimeせず日付surface保持。event suite 60/60
 
 ### 学習運用ルール(必読)
 
@@ -84,7 +85,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #158】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #159】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

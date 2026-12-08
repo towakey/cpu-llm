@@ -180,6 +180,10 @@ srv.memory_state = None
 current_week_expected = "今週祭りを見た。"
 current_week_actual = post("今週は何をした？")
 current_week_future_write_rejected = srv.parse_event_write("今週映画を見る") is None
+post("1月4日に雪を見た")
+srv.memory_state = None
+range_date_expected = "今週祭りを見た\n1月4日雪を見た。"
+range_date_actual = post("今週は何をした？")
 os.environ.pop("MEMORY_TODAY", None)
 server.shutdown()
 server.server_close()
@@ -292,6 +296,9 @@ result = {
     "current_week_actual": current_week_actual,
     "current_week_exact": current_week_actual == current_week_expected,
     "current_week_future_write_rejected": current_week_future_write_rejected,
+    "range_date_expected": range_date_expected,
+    "range_date_actual": range_date_actual,
+    "range_date_exact": range_date_actual == range_date_expected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

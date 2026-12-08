@@ -3799,3 +3799,13 @@ ingest側の修正:
 判断: **採用**。新coverage自体は小さいが、既存の`好きな...だ` silent namespace corruptionを防ぐ防御修正も兼ねる。残るlimitationは、generic copula-less noun fact(`東京は日本の首都`)は依然 unsupportedなこと、compound文内のfavorite factは対象外なこと、hedging/continuation lexiconは小さいこと、value末尾のhiragana`だ`を語彙の一部に持つ稀有な名詞はcopulaと区別できないこと。
 
 補足negative/既存drift: importance reconsolidation suiteの`rewrite_present`は#203前後で同一にFalse(事前確認済み)で、今回の退行ではないが、corrected factのcache rewrite seedingが効いていない既存課題として残す。response exactやindex更新は通っている。
+
+## 2026-12-08 #204: correction factのcopy-cache rewrite seeding(採用)
+
+#203の付随probeで、importance reconsolidation suiteの`rewrite_present`がFalseなまま残っている既存driftを確認した。原因は、fact correctionがknowledge indexでは正しく置換されるのに、deterministic write ackがgenerationを bypassするため`memory_text`のcanonical episodeがcopy cacheへ一切書かれないことだった。初回factはquery時の`reconsolidate_topic`でcacheへ入るが、correction後も古いepisodeだけがcacheへ残り、importance seeding済みのcorrected episodeはquery後まで作られなかった。
+
+実装: write ack short-circuit時でも、correction prefix付きでnon-emptyなcanonical`memory_text`がある場合だけ`reconsolidate_text(memory_text, canonical_memory_importance(memory_text))`を実行する。generation自体は行わないため、deterministic ackのlatency/grounding利点は維持しつつ、古いcanonical episodeをcopy-cache compactionへ置換できる。
+
+検証: importance reconsolidation suiteでgeneric/personal correctionとも`rewrite_present=True`へ回復し、seeded importance時のaccessもbaseline通り`2.0`。event suite **225/225**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true、reconsolidation suiteも全expected pass。production e2eはwarm fact 15ms、新規fact query 32ms、event query 36ms、日本語57msでCPU実用性を維持。
+
+判断: **採用**。correctionはindexだけでなく episodic cacheのground truthも置換するという既存設計へ戻す小さいroot fix。残るlimitationは、初回fact writeは依然lazyに初queryでcache化する設計なこと、correction prefixを持たない曖昧な上書き表現は対象外なこと、event correctionはindex/delete semanticsが主体でこのfact rewrite pathを通らないこと。

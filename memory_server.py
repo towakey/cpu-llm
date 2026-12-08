@@ -2459,6 +2459,10 @@ class Handler(BaseHTTPRequestHandler):
             if unknown_reply is not None:
                 text, prompt_tokens, completion_tokens = unknown_reply, 0, 0
             elif write_ack:
+                if memory_text and CORRECTION_PREFIX_RE.match(last_user.strip()):
+                    # deterministic acks bypass generation, but a correction still has to replace
+                    # the older canonical episode in copy cache or the stale answer survives
+                    reconsolidate_text(memory_text, canonical_memory_importance(memory_text))
                 text, prompt_tokens, completion_tokens = "はい。", 0, 0
             else:
                 text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, memory_text)

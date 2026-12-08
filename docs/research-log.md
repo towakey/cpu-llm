@@ -3514,3 +3514,24 @@ Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みま�
 検証: event suite **121/121**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`35日前烏龍茶を飲みました`+`飲んだ`に対する`いや、35日前烏龍茶を飲まなかった`で両surface削除、`36日前玄米茶を飲みました`+`飲んだ`に対する`のは3回`correctionで`36日前玄米茶を3回飲んだ。`へ集約されることを確認。`飲んだ`/`飲み直した`の真正な別event pairはambiguityを維持することも直接確認。
 
 判断: **採用**。cross-register文が実際の反復だった場合でもgroup count合計は正しい件数として扱えるため、#185単独より意味論が一貫した。残るのはalias metadataによるform-invariant key、timeless/subday precisionのより広いduplicate判定、model-levelのform-invariant retrieval key学習。
+
+## 2026-12-08 #187: 自然会話診断#4 parser silent corruption修正(採用)
+
+自然会話診断probeを再開し、known gap(intransitive/utterance-level履歴)より先に、supported parserが**黙って壊れたmemoryを書く**実bugを優先修正した。probeで確認した主な corruption:
+
+1. `昨日の夜映画を見た`→time wordだけ消費され、topicが`の夜映画`にfuse
+2. `そして本を読んだ`/`そのあと本を読んだ`→connective込みでtopic化(`そして本`)
+3. `コーヒーでも飲んだ`→#177のadditive`も`regexが`でも`を`で`+`も`へ誤分解し、canonicalが`コーヒーでを飲んだ`という malformed memoryになる重大bug
+4. `映画とか見た`/`映画だけ見た`→を-drop seed lexiconがuncertainty/restriction particle込みtopicを保存
+5. `夜ご飯にカレーを食べた`→meal frameをplace adjunctと誤認し`カレーを夜ご飯に食べた`へcanonical化
+
+修正:
+
+- explicit delimiter付きday-part(`昨日の夜は/昨日の夜、`)はday-level indexへdownsampleして`昨日映画を見た`として保存。delimiter-less `昨日の夜映画`は`昨日の夜空`のようなcompound object ambiguityがあるためrejectし、fuse corruptionを防ぐ。`昨日のりを買った`は従来通り保存
+- leading connective `そして/それから/それで/そのあと/その後`をstripし、timeless eventとして保存。cross-utterance time inheritanceはまだ行わない(utterance-level frontier)
+- additive`も`regexはtopic末尾が`で/に/へ/と/が`の場合rejectし、`でも`誤分解を防止。を-drop側でもparticle-only topicをrejectし、`でも/とか/なんか`はexact objectが確立しないためhonest unknownへ。`だけ/は`はobject identityを変えないのでcanonicalを形へ正規化して受理
+- meal frame `朝ご飯に/昼食に/夜ご飯に/夕食には`等は、後続が食べる/飲む行為のときだけcontextとしてdrop。`夕食に親を呼んだ`のような非食事verbではadjunctを保持し、`夜ご飯を食べた`のobject自体は従来通りtopic化
+
+検証: event suite **138/138**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`昨日の夜は舞台を見た`→`昨日舞台を見た。`、`そして詩集を読んだ`→`詩集を読んだ。`、`新聞だけ読んだ`/`ご飯は食べた`が正しくcanonical化、`抹茶でも飲んだ`/`映画とか見た`は非保存を確認。
+
+判断: **採用**。今回はcoverage拡張よりsilent corruption除去が主目的。delimiter-less day-partと`でも/とか`はcoverageが増えないが、wrong memoryよりhonest unknownを優先する。残る診断gapはintransitive(`疲れた`)、movement compound(`カフェに行って、コーヒーを飲んだ`)、topic-first temporal/count query(`コーヒーいつ飲んだっけ？`)、cross-utterance time inheritance。

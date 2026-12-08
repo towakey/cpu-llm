@@ -265,6 +265,29 @@ dropwo_query = post("コーヒーの経験は？")
 dropwo_casual = post("コーヒー飲んだ？")
 dropwo_place_parse = srv.parse_event_write("昨日家でコーヒー飲んだ")
 dropwo_unknown_rejected = srv.parse_event_write("昨日貸した") is None
+daypart_write = post("昨日の夜は舞台を見た")
+srv.memory_state = None
+daypart_query = post("舞台の経験は？")
+daypart_future_parse_ok = srv.parse_event_write("明日の夜は演奏会を見る") == ("演奏会", "明日演奏会を見る予定")
+daypart_bare_rejected = srv.parse_event_write("昨日の夜舞台を見た") is None and srv.parse_event_write("昨日の夜空を見た") is None
+daypart_nori_parse_ok = srv.parse_event_write("昨日のりを買った") == ("のり", "昨日のりを買った")
+connective_write = post("そして詩集を読んだ")
+srv.memory_state = None
+connective_query = post("詩集の経験は？")
+only_write = post("新聞だけ読んだ")
+srv.memory_state = None
+only_query = post("新聞の経験は？")
+topicwa_write = post("ご飯は食べた")
+srv.memory_state = None
+topicwa_query = post("ご飯の経験は？")
+uncertain_markers_rejected = all(srv.parse_event_write(text) is None for text in ("抹茶でも飲んだ", "映画とか見た", "コーヒーなんか飲んだ"))
+mealframe_write = post("夜ご飯にサンドイッチを食べた")
+srv.memory_state = None
+mealframe_query = post("サンドイッチの経験は？")
+mealframe_day_write = post("昨日の夜ご飯に親子丼を食べた")
+srv.memory_state = None
+mealframe_day_query = post("親子丼の経験は？")
+mealframe_object_kept = srv.parse_event_write("夜ご飯を食べた") == ("夜ご飯", "夜ご飯を食べた")
 post("32日前麦茶を飲みました")
 post("32日前麦茶を飲んだ")
 srv.memory_state = None
@@ -500,6 +523,29 @@ result = {
     "dropwo_casual_exact": dropwo_casual == "26日前コーヒーを飲んだ。",
     "dropwo_place_parse_ok": dropwo_place_parse == ("コーヒー", "昨日コーヒーを家で飲んだ"),
     "dropwo_unknown_rejected": dropwo_unknown_rejected,
+    "daypart_write_exact": daypart_write == "はい。",
+    "daypart_query_exact": daypart_query == "昨日舞台を見た。",
+    "daypart_future_parse_ok": daypart_future_parse_ok,
+    "daypart_bare_rejected": daypart_bare_rejected,
+    "daypart_nori_parse_ok": daypart_nori_parse_ok,
+    "connective_write_exact": connective_write == "はい。",
+    "connective_query_exact": connective_query == "詩集を読んだ。",
+    "only_write_exact": only_write == "はい。",
+    "only_query_exact": only_query == "新聞を読んだ。",
+    "topicwa_write_exact": topicwa_write == "はい。",
+    "topicwa_query_exact": topicwa_query == "ご飯を食べた。",
+    "uncertain_markers_rejected": uncertain_markers_rejected,
+    "mealframe_write_exact": mealframe_write == "はい。",
+    "mealframe_query_exact": mealframe_query == "サンドイッチを食べた。",
+    "mealframe_day_write_exact": mealframe_day_write == "はい。",
+    "mealframe_day_query_exact": mealframe_day_query == "昨日親子丼を食べた。",
+    "mealframe_object_kept": mealframe_object_kept,
+    "mealframe_query_actual": mealframe_query,
+    "mealframe_day_query_actual": mealframe_day_query,
+    "daypart_query_actual": daypart_query,
+    "connective_query_actual": connective_query,
+    "only_query_actual": only_query,
+    "topicwa_query_actual": topicwa_query,
     "semdup_query_exact": semdup_query == "32日前麦茶を飲んだ。",
     "semdup_time_exact": semdup_time == "32日前麦茶を飲んだ。",
     "semdup_index_nondestructive": semdup_index_ok,

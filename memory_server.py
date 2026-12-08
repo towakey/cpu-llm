@@ -534,7 +534,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -554,7 +554,10 @@ def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
-    text = re.sub(r"^(?:そういえば|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", content.strip())
+    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", content.strip())
+    # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
+    # day-level, so dropping the frame is truer than canonicalizing it as `夜ご飯に食べた`
+    text = re.sub(r"^(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", text)
     text = EVENT_SUBJECT_RE.sub("", text, count=1)
     subject = ""
     subject_match = EVENT_THIRD_SUBJECT_RE.match(text)
@@ -570,7 +573,13 @@ def normalize_event_text(content):
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
         return (subject + "が" if subject else "") + rest
-    rest = EVENT_SUBJECT_RE.sub("", text[time_match.end():], count=1)
+    rest = text[time_match.end():]
+    # explicit day-part modifiers (`昨日の夜は/、`) are more precise than the day-level
+    # event index. keep the true date and drop only the intra-day modifier; delimiter-less
+    # forms are ambiguous with compound objects and are rejected in parse_event_write
+    rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", rest)
+    rest = re.sub(r"^の(?:朝|昼|夜|晩|夕方|深夜)(?=[は、])(?:は)?[、]?", "", rest)
+    rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
         if subject_match:
@@ -709,6 +718,10 @@ def is_future_write_time(time_word):
 
 def parse_event_write(content):
     normalized = normalize_event_text(content)
+    # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
+    # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
+    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:朝|昼|夜|晩|夕方|深夜)", normalized):
+        return None
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and not is_future_time_word(match.group("time") or ""):
         topic = match.group("topic")
@@ -723,6 +736,10 @@ def parse_event_write(content):
         # itself becomes the topic. reject topics that are time words
         if mo and re.fullmatch(EVENT_TIME_PATTERN, mo.group("topic")):
             mo = None
+        # `コーヒーでも飲んだ` is not additive `も`; without the guard the topic becomes
+        # `コーヒーで` and the canonical memory is malformed (`コーヒーでを飲んだ`)
+        if mo and mo.group("topic").endswith(("で", "に", "へ", "と", "が")):
+            mo = None
         if mo and not is_future_time_word(mo.group("time") or ""):
             topic = mo.group("topic")
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
@@ -733,6 +750,12 @@ def parse_event_write(content):
         # verbs remain honest unknown rather than risking unconstrained morphology guesses
         drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(normalized)
         if drop_wo and re.fullmatch(EVENT_TIME_PATTERN, drop_wo.group("topic")):
+            drop_wo = None
+        if drop_wo and drop_wo.group("topic") in ("も", "で", "と"):
+            drop_wo = None
+        # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
+        # reject them instead of storing the marker as part of the topic
+        if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
             topic = drop_wo.group("topic")

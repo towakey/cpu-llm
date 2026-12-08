@@ -427,6 +427,18 @@ quantity_movement_write = post("63日前友達と少し銀行に行った")
 srv.memory_state = None
 quantity_movement_query = post("銀行の経験は？")
 quantity_movement_semdup_ok = srv.without_duplicate_past_surfaces(["昨日友達と少し銀行に行きました", "昨日友達と少し銀行に行った"], "銀行") == ["昨日友達と少し銀行に行った"]
+movement_transport_write = post("68日前電車で会社に行った")
+srv.memory_state = None
+movement_transport_query = post("会社の経験は？")
+movement_transport_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日電車で会社に行った", ("会社", "昨日電車で会社に行った")),
+        ("昨日自転車で買い物に行った", ("買い物", "昨日自転車で買い物に行った")),
+        ("昨日友達と電車で会社に行った", ("会社", "昨日友達と電車で会社に行った")),
+        ("昨日電車で友達と会社に行った", ("会社", "昨日友達と電車で会社に行った")),
+    )
+) and srv.parse_movement_future_write("明日電車で会社に行く") == ("会社", "明日電車で会社に行く予定")
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -903,6 +915,10 @@ result = {
     "quantity_movement_query_exact": quantity_movement_query == "63日前友達と少し銀行に行った。",
     "quantity_movement_query_actual": quantity_movement_query,
     "quantity_movement_semdup_collapsed": quantity_movement_semdup_ok,
+    "movement_transport_write_exact": movement_transport_write == "はい。",
+    "movement_transport_query_exact": movement_transport_query == "68日前電車で会社に行った。",
+    "movement_transport_query_actual": movement_transport_query,
+    "movement_transport_parse_ok": movement_transport_parse_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

@@ -3912,3 +3912,18 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **257/257**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。negative event/factはwriteせず、`猫はかわいい`/`用事は危ない`は従来通りfact化する。production e2eはwarm fact 17ms、新規fact query 32ms、event query 56ms、日本語59ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。negative event/factを正しく記憶する意味論はまだないが、wrong positive memoryよりhonest non-writeの方が安全。残るlimitationは、standalone negative eventを意味のあるnegative episodic memoryとしては保存しないこと、`見なくなった`のようなnegative change/complex aspectは残り得ること、`ない`で終わるpositive形容詞のwhitelistが完全ではないこと。
+
+## 2026-12-08 #212: movement transport/place adjunctの分離(採用)
+
+自然会話診断probeで、`昨日電車で会社に行った`がmovement parserのtopicへ`電車で会社`として融合し、query keyまで`電車で会社`へsilent corruptionすることが判明した。movement regexはcompanionだけを認識し、transport/place adjunct(`電車で`,`自転車で`,`東京で`)をdestinationと分離できていなかった。
+
+実装:
+
+- movement past/future regexにobject eventと同じplace/companion-after patternを追加
+- canonical eventは従来通りadjunct+destination+movement actionのsurfaceを保持。例: `昨日電車で会社に行った`はtopic`会社`、eventも同じ自然surface
+- `友達と電車で`/`電車で友達と`の順序差は意味保持のcanonical adjunct順へ寄せる
+- `駅まで`や`寄った`など新しいparticle/verbは対象外のまま
+
+検証: event suite **260/260**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`68日前電車で会社に行った`はqueryで同一surfaceを返し、`明日電車で会社に行く`もfuture plan化する。production e2eはwarm fact 15ms、新規fact query 30ms、event query 32ms、日本語57ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。transport/placeはsurface保持のadjunctとして分離でき、意味typeを推測せずにsilent corruptionを防げる。残るlimitationは、transport/place/recipient/goalの意味type区別がないこと、non-leading movement companion(`実家に家族と行った`)は依然unsupportedなこと、`まで`/`寄った`等は未対応なこと。

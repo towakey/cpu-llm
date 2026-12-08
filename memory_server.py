@@ -565,12 +565,16 @@ EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
 )
 

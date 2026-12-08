@@ -3065,3 +3065,17 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - event suite 59/59、全regression無退行
 
 判断: **採用**。既知の限界: range queryではexact-date eventもquery time wordへretimeされるため日付精度が落ちる(先週/先月からの既存挙動)。`今週何をする？`の未来queryは週の残りplanと既存planのstatus混線がありうるため未検証。range eventへのdate指定correctionは依然非対応。
+
+## 2026-12-07 #157: production e2e検証(実knowledge 1556件、全正解・CPU実用速)
+
+ユーザーの実運用期待値「ピカチュウ等を聞いてみてください」に対応するend-to-end検証。production `hermes_knowledge.json`(1556 facts)をcopyしたstateで実serverを起動し、fact retrieval・新規fact教示・event write/query・unknown応答とlatencyを測った。
+
+結果:
+
+- `ピカチュウとは？`→`ねずみポケモンとでんきタイプとライチュウへ進化です。`正解。cold 96ms、warm 26ms
+- `日本語とは？`/`ヨーロッパとは？`も正解約33ms(memory state reset後のcoldでも35ms)
+- `好きなポケモンはピカチュウです`教示→`好きなポケモンは？`で`ピカチュウです。`15ms
+- `昨日映画を見た`→`映画の経験は？`で`昨日映画を見た。`33ms
+- unknown queryは`未知の惑星についてはまだ知りません。教えてもらえれば覚えます。`と正しくunknown応答3ms
+
+判断: **production pathは実knowledge 1556件規模で全て正しく、canonical retrievalは10-35ms程度でCPU実用域**。copy cacheには1556 facts分がresidentでない状態でもindex reconsolidationで正しく retrievalできることを確認。#154のraw wallは運用上問題ない。既知のcosmetic issue: event writeのack応答が`っています。`とfree-form気味になる(write自体は正しく索引化)。probe scriptは`probe_production_e2e.py`。

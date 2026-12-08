@@ -3782,3 +3782,20 @@ ingest側の修正:
 検証: event suite **217/217**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`42日前たくさん資料を読んだ`は`42日前資料をたくさん読んだ。`と返り、`昨日たくさん資料を読みました`/`読んだ`の敬常体semantic duplicateはcollapseする。`57日前たくさん豆乳を飲んだ`+`いや、57日前たくさん豆乳を飲まなかった`は完全削除できる。production e2eはwarm fact 16ms、新規fact query 33ms、event query 35ms、日本語60msでCPU実用性を維持。
 
 判断: **採用**。canonical object-first schemaへ寄せるだけで、retrieve/correction/duplicate machineryを再利用できた。残るlimitationは、`たくさんの本`と`本をたくさん`の意味が完全同一ではなく強い近似であること、objectless/intransitive/suru/wo-dropのquantityは依然dropされること、quantity入りeventへのcount correctionは`本を2回たくさん読んだ`のような不自然なsurfaceになり得ること。
+
+## 2026-12-08 #203: copula-less/casual copula favorite fact(採用)
+
+自然会話probeで`好きな色は青`/`好きな食べ物はラーメン`がfact writeにならなかった。`好きな色は青だ`はさらに悪く、generic fact regexのnegative lookaheadがunanchored searchでは`きな色`から開始できてしまい、personal preferenceがmalformed generic topic`きな色`へsilent corruptionしていた。
+
+実装:
+
+- standaloneな`好きなXはY`をfavorite factとしてparseし、copula無し/`だ`/`です`系をcanonical`好きなXはYです。`へ寄せる
+- `いや、好きな飲み物は緑茶`のようなcorrection prefix付きも既存favorite correctionと同じreplacement semanticsで扱う
+- `と思う/かも/けど/がいい`などを含むcopula-less valueは確定factではないのでreject
+- favorite formがparseできなかった場合はgeneric fact extractionへfall throughさせない。negative lookaheadのsubstring bypassをroot cause側で防ぎ、unsupported favoriteはhonest non-writeにする
+
+検証: event suite **225/225**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`好きな飲み物はほうじ茶`はqueryで`ほうじ茶です。`、`いや、好きな飲み物は緑茶`でreplacement、`好きな果物はりんごだ`も`user:果物` namespaceへ入り`きな果物`は作られない。production e2eはwarm fact 16ms、新規fact query 44ms、event query 36ms、日本語57msでCPU実用性を維持。
+
+判断: **採用**。新coverage自体は小さいが、既存の`好きな...だ` silent namespace corruptionを防ぐ防御修正も兼ねる。残るlimitationは、generic copula-less noun fact(`東京は日本の首都`)は依然 unsupportedなこと、compound文内のfavorite factは対象外なこと、hedging/continuation lexiconは小さいこと、value末尾のhiragana`だ`を語彙の一部に持つ稀有な名詞はcopulaと区別できないこと。
+
+補足negative/既存drift: importance reconsolidation suiteの`rewrite_present`は#203前後で同一にFalse(事前確認済み)で、今回の退行ではないが、corrected factのcache rewrite seedingが効いていない既存課題として残す。response exactやindex更新は通っている。

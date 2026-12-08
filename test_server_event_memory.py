@@ -326,6 +326,19 @@ frequency_leads_rejected = all(srv.parse_event_write(text) is None for text in (
 short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "昨日また映画を見た", "明日も映画を見る"))
 uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日たぶん映画を見た", "昨日たしか映画を見た"))
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
+copulaless_favorite_write = post("好きな飲み物はほうじ茶")
+srv.memory_state = None
+copulaless_favorite_query = post("好きな飲み物は？")
+favorite_epistemic_rejected = all(
+    srv.latest_user_memory_text([{"role": "user", "content": text}]) == ""
+    for text in ("好きな色は青だと思う", "好きな色は青かも", "好きな色は青がいい")
+) and all(key not in srv.knowledge_index for key in ("色", "きな色", "user:色"))
+favorite_da_write = post("好きな果物はりんごだ")
+srv.memory_state = None
+favorite_da_query = post("好きな果物は？")
+copulaless_favorite_correction_write = post("いや、好きな飲み物は緑茶")
+srv.memory_state = None
+copulaless_favorite_correction_query = post("好きな飲み物は？")
 noun_prefix_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -761,6 +774,16 @@ result = {
     "short_adverbs_rejected": short_adverbs_rejected,
     "uncertain_event_rejected": uncertain_event_rejected,
     "uncertain_fact_rejected": uncertain_fact_rejected,
+    "copulaless_favorite_write_exact": copulaless_favorite_write == "はい。",
+    "copulaless_favorite_query_exact": copulaless_favorite_query == "ほうじ茶です。",
+    "copulaless_favorite_query_actual": copulaless_favorite_query,
+    "favorite_epistemic_rejected": favorite_epistemic_rejected,
+    "favorite_da_write_exact": favorite_da_write == "はい。",
+    "favorite_da_query_exact": favorite_da_query == "りんごです。",
+    "favorite_da_namespace_ok": srv.knowledge_index.get("user:果物") == ["りんご"] and "きな果物" not in srv.knowledge_index,
+    "copulaless_favorite_correction_write_exact": copulaless_favorite_correction_write == "はい。",
+    "copulaless_favorite_correction_exact": copulaless_favorite_correction_query == "緑茶です。",
+    "copulaless_favorite_correction_actual": copulaless_favorite_correction_query,
     "noun_prefix_parse_ok": noun_prefix_parse_ok,
     "movement_chain_rejected": movement_chain_rejected,
     "emphasis_parse_ok": emphasis_parse_ok,

@@ -456,6 +456,30 @@ EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかし�
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
 FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
+FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20})は([^。？、]{1,30})")
+
+
+def favorite_fact_parts(content):
+    stripped = content.strip()
+    if stripped.endswith("。"):
+        stripped = stripped[:-1]
+    correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
+    if correction_prefix:
+        stripped = correction_prefix.group("rest")
+        if stripped.endswith("。"):
+            stripped = stripped[:-1]
+    match = FAVORITE_FACT_RE.fullmatch(stripped)
+    if not match:
+        return None
+    value = match.group(2)
+    if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい)", value):
+        return None
+    for copula in ("ですよ", "である", "です", "だよ", "だ"):
+        if value.endswith(copula):
+            value = value[:-len(copula)]
+            break
+    return (match.group(1), value) if value else None
 
 
 def is_fact_write(content):
@@ -466,7 +490,11 @@ def is_fact_write(content):
         return False
     if UNCERTAIN_FACT_RE.search(stripped):
         return False
-    return bool(FACT_WRITE_RE.search(content))
+    favorite_probe = CORRECTION_PREFIX_RE.match(stripped)
+    favorite_probe_text = favorite_probe.group("rest") if favorite_probe else stripped
+    if favorite_probe_text.strip().startswith("好きな"):
+        return bool(favorite_fact_parts(stripped))
+    return bool(FACT_WRITE_RE.search(content) or favorite_fact_parts(stripped))
 
 
 def is_correction(content):
@@ -1079,7 +1107,6 @@ BARE_DELETE_RE = re.compile(
 BARE_DELETE_ALL_RE = re.compile(
     r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
 
@@ -2133,6 +2160,9 @@ def canonical_user_text(content):
     match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
     if match:
         return match.group(1) + "。"
+    copula_less_fact = favorite_fact_parts(content)
+    if copula_less_fact:
+        return "好きな" + copula_less_fact[0] + "は" + copula_less_fact[1] + "です。"
     # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
     qm = FACT_QUERY_RE.fullmatch(content)
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
@@ -2250,8 +2280,9 @@ def latest_user_memory_text(messages):
                 save_knowledge(knowledge_index)
                 return canonical_fact_text(key, knowledge_index[key])
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
-            if match:
-                kind, value = match.groups()
+            copula_less_fact = favorite_fact_parts(content)
+            if match or copula_less_fact:
+                kind, value = match.groups() if match else copula_less_fact
                 key = user_fact_key(kind)
                 aspects = knowledge_index.setdefault(key, [])
                 if is_correction(content):
@@ -2274,6 +2305,13 @@ def latest_user_memory_text(messages):
             # `実は犬は大型です` extracts topic `実` and silently corrupts the index
             fact_content = re.sub(r"^(実は|正直)[、]?", "", content)
             fact_content = re.sub(r"な(ん|の)(だ|です)", lambda m: m.group(2), fact_content)
+            favorite_probe = CORRECTION_PREFIX_RE.match(fact_content)
+            favorite_probe_text = favorite_probe.group("rest") if favorite_probe else fact_content
+            # GENERIC_FACT_RE is unanchored, so a negative lookahead for 好きな can be bypassed
+            # by starting the match at きな. unsupported favorite forms must be honest non-writes,
+            # never generic facts under a corrupted substring topic
+            if favorite_probe_text.strip().startswith("好きな"):
+                return ""
             parts = []
             for clause in GENERIC_FACT_RE.finditer(fact_content):
                 name = clause.group("name") or clause.group("name2") or clause.group("name3")

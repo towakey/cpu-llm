@@ -506,6 +506,11 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
+EVENT_SURU_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_MO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -700,6 +705,21 @@ def parse_event_write(content):
         if mo and not is_future_time_word(mo.group("time") or ""):
             topic = mo.group("topic")
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
+            return topic, event
+    if "を" not in normalized and "に" not in normalized and "へ" not in normalized:
+        # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
+        # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
+        # past only, min 2-char topic avoids godan false positives like `貸した`/`出した`.
+        # residual noise risk: を-drop transitives ending in した (e.g. `蒸した`) store under
+        # a garbage fused topic, but that noise is local and never matches real queries
+        suru = EVENT_SURU_WRITE_RE.fullmatch(normalized)
+        # `昨日貸した` is an objectless transitive, not a suru-verb; without the guard the
+        # unconsumed time word fuses into the topic. legit topics never start with time words
+        if suru and re.match(EVENT_TIME_PATTERN, suru.group("topic")):
+            suru = None
+        if suru and not is_future_time_word(suru.group("time") or ""):
+            topic = suru.group("topic")
+            event = canonical_time_word(suru.group("time") or "") + topic + suru.group("action")
             return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):
@@ -1768,7 +1788,10 @@ def latest_user_memory_text(messages):
             # favorite-schema; the memory mechanism is semantics-agnostic. upgrade by schema-general copy training, see open-questions Q22
             # copula variants なんだ/なのです etc are semantically identical to だ/です here;
             # normalizing avoids the regex backtracking into corrupted values (Yなん)
-            fact_content = re.sub(r"な(ん|の)(だ|です)", lambda m: m.group(2), content)
+            # leading discourse adverbs are not part of the fact: without stripping,
+            # `実は犬は大型です` extracts topic `実` and silently corrupts the index
+            fact_content = re.sub(r"^(実は|正直)[、]?", "", content)
+            fact_content = re.sub(r"な(ん|の)(だ|です)", lambda m: m.group(2), fact_content)
             parts = []
             for clause in GENERIC_FACT_RE.finditer(fact_content):
                 name, value = clause.group("name") or clause.group("name2"), clause.group("value") or clause.group("value2")

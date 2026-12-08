@@ -3408,3 +3408,21 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 94/94(haneg追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。テスト設計gotcha再々確認: topicは既存testと衝突しない固有のものを使う(カレーはplace testで使用済みで初回FAIL、実装は正しかった)。
+
+## 2026-12-07 #180: 実はfact corruption修正+objectlessサ変event(採用)
+
+自然会話診断#3で2つの重大gap発見:
+
+1. **`実は`によるsilent corruption(実bug)**: `実は犬は大型です`でtopic`実`が抽出され`犬は大型`がvalueとして誤格納(本物のtopicを盗まないがindexを汚染)。discourse adverb stripで修正。event側は#173でinterjection対応済みだったがfact側が抜けていた
+2. **objectlessサ変event全滅(最大cluster)**: 診断#3の失敗の大半はを-dropではなくobjectlessサ変/`読書した`/`ジョギングした`/`旅行する`系だった。日本語の自然発話では頻出。実装: EVENT_SURU_WRITE_RE(past限定、保守設計):
+   - を/に/へを含む入力は通常path優先
+   - non-greedy topic+longest-alternation(`しました|した`)で`読書しました`の`しま`食い込みを回避
+   - topicがtime word始まりの場合reject(`昨日貸した`のobjectless transitive誤parse防止)
+   - min2-char topicで`貸した`/`出した`等godan false positiveを構造的に排除
+   - 残存noise risk: を-drop transitive ending in した(`蒸した`)はgarbage topicに格納されるが、noiseはlocalで実queryにmatchしない(許容)
+   - 格納はparticle-less surface、activity noun自体がtopic(`ジョギングの経験は？`が自然query)
+   - 副産物: index-guided segmentationで`読書したことある？`(を-less casual query)がtopic indexed後に自動的に動作
+
+検証: event suite 96/96(suru追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。future サ変(`明日旅行する`)はevent_is_futureのparticle-less対応が必要で別途。intransitive(`疲れた`)はtopic抽出不能で未対応のまま。

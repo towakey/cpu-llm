@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#179)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#180)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#179反映)
+## 2026-12-07時点の状態と次の手(#180反映)
 
-### 12-06/07セッションの成果(#93-#179、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#180、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -88,6 +88,7 @@
 - も object marker(#177): `蕎麦も打った`をcanonicalを形で格納、副詞的もはreject。event suite 89/89
 - count query(#178): `何回XをVた？`をstrip-delegateでtopic応答へ。event suite 92/92
 - topic-は否定correction(#179): `昨日カレーは作らなかった`対応。event suite 94/94
+- 実はfact corruption修正+objectlessサ変(#180): discourse adverb strip、`昨日ジョギングした`対応。event suite 96/96
 
 ### 学習運用ルール(必読)
 
@@ -105,7 +106,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #179】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #180】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

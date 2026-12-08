@@ -3121,3 +3121,23 @@ form-binding frontierのcoverage測定で、現実的な33個のquery variantの
 - realworld stress 28/28(paraphrase 5/5に拡張)、event suite 60/60、crowding 20/20+7/7など全regression無退行
 
 判断: **採用**。残るuncovered variantは`X教えて`(particle無し)、`ってどんなポケモン？`(category付き`どんな`)、`ピカチュウなに？`(particle無し)で、いずれも曖昧性リスクがあるため保守的に見送り。
+
+## 2026-12-07 #161: casual write form(copula corruption修正 + って topic marker)(採用)
+
+#160のcoverage測定をwrite側へ拡張したところ、coverage不足だけでなく実bugを発見:
+
+- `ピカチュウはねずみポケモンなんだ` がcopula `なんだ`を理解できず、backtrackでvalue `ねずみポケモンなん` として**壊れて保存されていた**。casual日本語で頻出のformなので実運用上のcorrectness bug。
+- `ピカチュウってねずみポケモンです/だよ` の `って` topic markerは未対応でwrite自体が落ちていた。
+
+変更:
+
+1. fact抽出pathで `なんだ/なんです/なのだ/なのです` を `だ/です` へ正規化(copula位置限定なので安全)。event parsingには触れない。
+2. `GENERIC_FACT_RE` のtopic markerに `って` を追加。
+
+検証:
+
+- 上記form全てで `(ピカチュウ, ねずみポケモン)` を正しく抽出
+- realworld stressにwriteform category追加: `兎は小型の哺乳類なんだ`/`狐って夜行性です` write→query exact、30/30
+- event suite・crowding 20/20+7/7など全regression無退行
+
+判断: **採用**。既知の限界: `XはYだって` の伝聞formは従来通りfactとして誤認するが、これは`だよ`等と同classのpre-existing問題で今回のスコープ外。copula無しの`XはYよ`/`XはY` bare formは誤抽出リスクで見送り。

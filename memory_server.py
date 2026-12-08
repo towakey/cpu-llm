@@ -452,7 +452,7 @@ def message_content(message):
     return content
 
 
-GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は)(?P<value>[^。？、]{1,30})(?:です|だ|である)[。]?|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]")
+GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:です|だ|である)[。]?|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]")
 FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
 
 
@@ -1571,8 +1571,11 @@ def latest_user_memory_text(messages):
                 return ""
             # shortcut: canonicalize generic "XはYです" clauses (including compound sentences) into the trained
             # favorite-schema; the memory mechanism is semantics-agnostic. upgrade by schema-general copy training, see open-questions Q22
+            # copula variants なんだ/なのです etc are semantically identical to だ/です here;
+            # normalizing avoids the regex backtracking into corrupted values (Yなん)
+            fact_content = re.sub(r"な(ん|の)(だ|です)", lambda m: m.group(2), content)
             parts = []
-            for clause in GENERIC_FACT_RE.finditer(content):
+            for clause in GENERIC_FACT_RE.finditer(fact_content):
                 name, value = clause.group("name") or clause.group("name2"), clause.group("value") or clause.group("value2")
                 if not name.startswith("好きな"):
                     parts.append((name, value))

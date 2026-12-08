@@ -92,6 +92,11 @@ check("aftermath", "犬について教えて", "大型の哺乳類です。")
 check("paraphrase", "犬のこと教えて", "大型の哺乳類です。")
 check("paraphrase", "犬はなに？", "大型の哺乳類です。")
 check("paraphrase", "猫ってなんですか？", "大型猫科動物です。")
+# casual write forms: なんだ copula and って topic marker must extract the same value
+chat("兎は小型の哺乳類なんだ")
+check("writeform", "兎は何ですか？", "小型の哺乳類です。")
+chat("狐って夜行性です")
+check("writeform", "狐ってなに？", "夜行性です。")
 
 server.shutdown()
 server.server_close()

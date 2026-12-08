@@ -280,6 +280,18 @@ post("34日前緑茶を飲んだ")
 post("34日前緑茶を飲んだ")
 srv.memory_state = None
 semdup_count_query = post("緑茶の経験は？")
+post("35日前烏龍茶を飲みました")
+post("35日前烏龍茶を飲んだ")
+semdup_correct_ack = post("いや、35日前烏龍茶を飲まなかった")
+srv.memory_state = None
+semdup_correct_query = post("烏龍茶の経験は？")
+semdup_correct_index_empty = not srv.experience_index.get("烏龍茶")
+post("36日前玄米茶を飲みました")
+post("36日前玄米茶を飲んだ")
+semdup_countcorr_ack = post("いや、36日前玄米茶を飲んだのは3回")
+srv.memory_state = None
+semdup_countcorr_query = post("玄米茶の経験は？")
+semdup_countcorr_index_single = srv.experience_index.get("玄米茶") == ["36日前玄米茶を飲んだ"]
 suru_write = post("昨日ジョギングした")
 srv.memory_state = None
 suru_query = post("ジョギングの経験は？")
@@ -494,6 +506,14 @@ result = {
     "semdup_dayprefix_exact": semdup_dayprefix_ok,
     "semdup_godan_exact": semdup_godan_query == "33日前雑誌を読んだ。",
     "semdup_count_exact": semdup_count_query == "34日前緑茶を2回飲んだ。",
+    "semdup_correct_ack": semdup_correct_ack == "はい。",
+    "semdup_correct_gone": semdup_correct_query == "烏龍茶の経験はまだ覚えていません。",
+    "semdup_correct_index_empty": semdup_correct_index_empty,
+    "semdup_countcorr_ack": semdup_countcorr_ack == "はい。",
+    "semdup_countcorr_exact": semdup_countcorr_query == "36日前玄米茶を3回飲んだ。",
+    "semdup_countcorr_index_single": semdup_countcorr_index_single,
+    "semdup_correct_actual": semdup_correct_query,
+    "semdup_countcorr_actual": semdup_countcorr_query,
     "semdup_query_actual": semdup_query,
     "semdup_count_actual": semdup_count_query,
     "index_ok": srv.experience_index.get("映画") == events,

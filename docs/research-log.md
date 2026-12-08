@@ -3498,3 +3498,19 @@ Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みま�
 検証: event suite **115/115**、realworld **34/34**、crowding **20/20+7/7**、absolute date suiteも無退行。`32日前麦茶を飲みました`+`32日前麦茶を飲んだ`は`32日前麦茶を飲んだ。`のみ表示、indexには両surface残存。`読みました/読んだ`のgodan pairも同様。exact repetition `飲んだ`x2は従来通り`2回飲んだ`でdisplay統合しない。
 
 判断: **採用**。ただしこれはmemory semanticsの統合ではなく、答えのsurface重複を抑えるpresentation-layer設計。cross-register反復を実際の2回行為として書いた場合は片方が見えなくなる既知limitation。correction候補のsemantic group化/zombie防止、alias metadataによるform-invariant keyは次段階。model-levelのform-invariant retrieval key学習は未実施。
+
+## 2026-12-08 #186: semantic duplicate correction/count group化(採用)
+
+#185の残件を潰す第二弾。display-layer dedupだけでは、`飲みました/飲んだ`の2 surfaceがあると否定correction候補が2件になりexactly-one-candidate規則でno-opになり、仮に片方だけ消せてももう片方がzombieとして再出現する問題があった。
+
+実装:
+
+- `semantic_past_event_group`で#185と同じmatcherを使い、同一topic/date/adjunct/actionの敬体/常体groupを取得
+- correction候補が複数でも、全候補が1つのsemantic groupならlatest surface representativeを1件扱いで返す。`飲んだ`と`飲み直した`のような別eventが混ざる場合は従来通りambiguous reject
+- delete/replacement correctionではsemantic group全体を削除しzombie再出現を防止
+- count correctionはgroup countを合計してbase countとする。明示count correctionはalias ambiguityを解決する操作なので、matched representativeだけ残してgroupをcollapseし、そのsurfaceへ総countを設定する。display-layerのindex非破壊とは別に、correction自体は従来通りdestructive操作
+- bare delete/delete-timeも既存の`delete_experience_event`経由で同じgroup削除に乗る
+
+検証: event suite **121/121**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`35日前烏龍茶を飲みました`+`飲んだ`に対する`いや、35日前烏龍茶を飲まなかった`で両surface削除、`36日前玄米茶を飲みました`+`飲んだ`に対する`のは3回`correctionで`36日前玄米茶を3回飲んだ。`へ集約されることを確認。`飲んだ`/`飲み直した`の真正な別event pairはambiguityを維持することも直接確認。
+
+判断: **採用**。cross-register文が実際の反復だった場合でもgroup count合計は正しい件数として扱えるため、#185単独より意味論が一貫した。残るのはalias metadataによるform-invariant key、timeless/subday precisionのより広いduplicate判定、model-levelのform-invariant retrieval key学習。

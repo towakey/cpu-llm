@@ -937,7 +937,37 @@ def event_adjunct_from_match(match):
     return adjunct or None
 
 
-def correction_candidates(topic, time_word, action, adjunct_filter=None):
+def unique_semantic_event_candidate(topic, candidates):
+    representatives = []
+    for event in candidates:
+        group = semantic_past_event_group(topic, event)
+        representative = group[-1] if group else event
+        if representative not in representatives:
+            representatives.append(representative)
+    return representatives[0] if len(representatives) == 1 else None
+
+
+def semantic_past_event_group(topic, event):
+    return [
+        candidate for candidate in experience_index.get(topic, [])
+        if candidate == event or same_semantic_past_event(topic, candidate, event)
+    ]
+
+
+def semantic_past_event_group_count(topic, event, target_date=None):
+    return sum(
+        event_count_on_date(candidate, target_date) if target_date else event_count(candidate)
+        for candidate in semantic_past_event_group(topic, event)
+    )
+
+
+def collapse_semantic_past_event_group(topic, event):
+    for candidate in list(semantic_past_event_group(topic, event)):
+        if candidate != event:
+            _delete_experience_event_record(topic, candidate)
+
+
+def correction_candidates(topic, time_word, action, adjunct_filter=None, group_semantic=False):
     events = experience_index.get(topic, [])
     target_dates = time_target_dates(time_word) if time_word else set()
     if target_dates:
@@ -955,6 +985,9 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None):
                 candidates.append(event)
         if len(candidates) == 1:
             return candidates[0]
+        if group_semantic:
+            return unique_semantic_event_candidate(topic, candidates)
+        return None
     event_prefix = canonical_time_word(time_word) + topic + "を"
     candidates = []
     for event in events:
@@ -965,7 +998,9 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None):
             continue
         if bare_event_action and bare_event_action[0] == action[0]:
             candidates.append(event)
-    return candidates[0] if len(candidates) == 1 else None
+    if len(candidates) == 1:
+        return candidates[0]
+    return unique_semantic_event_candidate(topic, candidates) if group_semantic else None
 
 
 def cancellation_action_matches(input_action, plan_action):
@@ -1028,7 +1063,7 @@ def replacement_correction(negative_match, positive_text):
     positive_event = positive_time + positive_topic + "を" + event_action_from_match(positive_match)
     wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
     old_event = correction_candidates(
-        negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_adjunct_from_match(negative_match)
+        negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_adjunct_from_match(negative_match), group_semantic=True
     )
     target_date = time_target_date(negative_match.group("time") or "") if negative_match.group("time") else None
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
@@ -1042,7 +1077,7 @@ def parse_event_correction(content):
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(
-            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_adjunct_from_match(count_correction)
+            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_adjunct_from_match(count_correction), group_semantic=True
         )
         if not old_event:
             return None
@@ -1051,12 +1086,12 @@ def parse_event_correction(content):
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
         old_event = correction_candidates(
-            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_adjunct_from_match(count_reduction)
+            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_adjunct_from_match(count_reduction), group_semantic=True
         )
         if not old_event:
             return None
         target_date = time_target_date(count_reduction.group("time") or "") if count_reduction.group("time") else None
-        base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
+        base_count = semantic_past_event_group_count(count_reduction.group("topic"), old_event, target_date)
         reduced_count = max(base_count - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
@@ -1088,14 +1123,14 @@ def parse_event_correction(content):
     if not match:
         return None
     topic = match.group("topic")
-    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_adjunct_from_match(match))
+    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_adjunct_from_match(match), group_semantic=True)
     if not old_event:
         return None
     target_date = time_target_date(match.group("time") or "") if match.group("time") else None
     return "delete", topic, old_event, target_date
 
 
-def delete_experience_event(topic, event, target_date=None):
+def _delete_experience_event_record(topic, event, target_date=None):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
     events = experience_index.get(topic, [])
     if event not in events:
@@ -1125,6 +1160,16 @@ def delete_experience_event(topic, event, target_date=None):
         DISCOURSE_LAST_EVENT_DATE = None
     save_experience_index(experience_index)
     return True
+
+
+def delete_experience_event(topic, event, target_date=None):
+    group = semantic_past_event_group(topic, event)
+    if not group:
+        return False
+    deleted = False
+    for grouped_event in list(group):
+        deleted = _delete_experience_event_record(topic, grouped_event, target_date) or deleted
+    return deleted
 
 
 MAX_EVENTS_PER_RESPONSE = 5
@@ -1877,6 +1922,9 @@ def latest_user_memory_text(messages):
                     if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):
                         delete_experience_event(topic, event)
                     else:
+                        # a count correction resolves the alias ambiguity: keep the matched
+                        # representative and make its count the total for the semantic group
+                        collapse_semantic_past_event_group(topic, event)
                         set_event_count(event, count, target_date)
                         save_experience_index(experience_index)
                 else:

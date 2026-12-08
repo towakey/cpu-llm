@@ -593,6 +593,24 @@ EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
 )
+EVENT_MOVEMENT_SOURCE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>から)"
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+)
+EVENT_MOVEMENT_SOURCE_FUTURE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>から)"
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
+)
 
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -695,7 +713,7 @@ def normalize_event_lead_adverb(text):
     # keep the meaning by moving it into the action only when the object boundary is explicit
     if 0 < object_index <= 30:
         return rest[:object_index + 1] + quantity + rest[object_index + 1:]
-    movement = EVENT_MOVEMENT_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(rest)
+    movement = EVENT_MOVEMENT_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(rest) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(rest)
     if movement and not movement.groupdict().get("quantity"):
         return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action")
     intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest)
@@ -1003,7 +1021,7 @@ def parse_event_write(content):
                 return None
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
-    movement = EVENT_MOVEMENT_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(normalized)
+    movement = EVENT_MOVEMENT_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; correction/count grammar does not extend there (conservative)
@@ -1093,7 +1111,7 @@ def parse_event_write(content):
 
 
 def parse_movement_future_write(normalized):
-    match = EVENT_MOVEMENT_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(normalized)
+    match = EVENT_MOVEMENT_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(normalized)
     if not match or not is_future_write_time(match.group("time") or ""):
         return None
     action = match.group("action")

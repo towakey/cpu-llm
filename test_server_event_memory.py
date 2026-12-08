@@ -490,6 +490,23 @@ source_adjunct_parse_ok = all(
 ) and srv.parse_event_write("明日会社から家に帰る") == ("家", "明日会社から家に帰る予定") and srv.parse_event_write("明日東京から荷物を送る") == ("荷物", "明日荷物を東京から送る予定")
 temporal_source_rejected = all(srv.parse_event_write(text) is None for text in ("朝から映画を見た", "昨日から映画を見た", "先週から本を読んだ"))
 source_noun_kept = srv.parse_event_write("からあげを食べた") == ("からあげ", "からあげを食べた")
+source_only_return_write = post("74日前支社から帰った")
+srv.memory_state = None
+source_only_return_query = post("支社の経験は？")
+source_only_arrive_write = post("75日前大阪から来た")
+srv.memory_state = None
+source_only_arrive_query = post("大阪の経験は？")
+source_only_movement_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("会社から帰った", ("会社", "会社から帰った")),
+        ("東京から来た", ("東京", "東京から来た")),
+        ("昨日友達と会社から帰った", ("会社", "昨日友達と会社から帰った")),
+        ("昨日電車で会社から帰った", ("会社", "昨日電車で会社から帰った")),
+        ("昨日会社から友達と帰った", ("会社", "昨日友達と会社から帰った")),
+    )
+) and srv.parse_event_write("明日会社から帰る") == ("会社", "明日会社から帰る予定") and srv.parse_event_write("明日東京から来る") == ("東京", "明日東京から来る予定")
+source_only_temporal_rejected = all(srv.parse_event_write(text) is None for text in ("朝から帰った", "昨日から帰った"))
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -993,6 +1010,14 @@ result = {
     "source_adjunct_parse_ok": source_adjunct_parse_ok,
     "temporal_source_rejected": temporal_source_rejected,
     "source_noun_kept": source_noun_kept,
+    "source_only_return_write_exact": source_only_return_write == "はい。",
+    "source_only_return_query_exact": source_only_return_query == "74日前支社から帰った。",
+    "source_only_return_query_actual": source_only_return_query,
+    "source_only_arrive_write_exact": source_only_arrive_write == "はい。",
+    "source_only_arrive_query_exact": source_only_arrive_query == "75日前大阪から来た。",
+    "source_only_arrive_query_actual": source_only_arrive_query,
+    "source_only_movement_parse_ok": source_only_movement_parse_ok,
+    "source_only_temporal_rejected": source_only_temporal_rejected,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

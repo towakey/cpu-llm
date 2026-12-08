@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#216)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#217)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#216反映)
+## 2026-12-09時点の状態と次の手(#217反映)
 
-### 12-06/08セッションの成果(#93-#216、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#217、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -124,6 +124,7 @@
 - non-leading movement companion(#214): `実家に家族と行った`をcanonical adjunct順でepisodic memory化。event suite 265/265・correction系43/43・全regression無退行
 - degree adverb保存(#215): `とても疲れた`の`とてを疲れた`誤parseを修正し、`すごく/めっちゃ`等をcanonical eventへ保持。event suite 271/271・correction系43/43・全regression無退行
 - source adjunct `から`(#216): `会社から家に帰った`/`東京から荷物を送った`のgarbage topic化を修正し、temporal durationはreject。event suite 278/278・correction系43/43・全regression無退行
+- destination-less movement source(#217): `会社から帰った`/`東京から来た`をsource topicでepisodic memory化。event suite 284/284・correction系43/43・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -141,7 +142,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #216】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #217】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

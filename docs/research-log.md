@@ -3989,3 +3989,20 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **278/278**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 15ms、新規fact query 29ms、event query 34ms、日本語56ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。wrong topicのsilent corruptionを消しつつ、duration/habitのpositive化は増やさない。残るlimitationは、source/place/recipient/goalが意味typeなしのsurface adjunctなこと、`東京から来た`や`会社から帰った`のようなdestination-less movementはhonest non-writeなこと、`まで`/`より`等は未対応なこと。
+
+## 2026-12-09 #217: destination-less movement sourceの保持(採用)
+
+#216で残した`会社から帰った`/`東京から来た`は、destinationを持たないmovementなので既存の`<destination>に/へ` regexに載らずhonest non-writeだった。自然会話では頻出で、source自体が唯一の場所情報なので、source topicでsurface preservationする方が実用的と判断した。
+
+実装:
+
+- movement past/futureへsource-only regexを追加し、`<source>から<movement verb>`を受理
+- sourceをindex topicに使う: `会社から帰った` -> topic`会社`、surface`会社から帰った`
+- companion/transport/quantityは既存movementと同じcanonical adjunct順へ寄せる: `昨日会社から友達と帰った` -> `昨日友達と会社から帰った`
+- futureも対応: `明日会社から帰る` -> `明日会社から帰る予定`
+- temporal duration (`朝から帰った`/`昨日から帰った`)は#216と同じくconservative reject
+- `会社から家に帰った`のようなdestination付きmovementは従来通りdestination topic`家`
+
+検証: event suite **284/284**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 17ms、新規fact query 39ms、event query 41ms、日本語68ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。source-only movementは目的地情報がないため完全な移動意味論ではないが、wrong memoryではなくsurface exactなepisodeとして保持できる。残るlimitationは、sourceを目的地ではなく出発地として意味type付けしていないこと、`家から出た`の`出た`や`駅まで行った`の`まで`は未対応なこと、movement correction/count grammarは依然unsupportedなこと。

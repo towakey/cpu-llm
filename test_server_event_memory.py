@@ -185,6 +185,14 @@ srv.memory_state = None
 range_date_expected = "今週祭りを見た\n1月4日雪を見た。"
 range_date_actual = post("今週は何をした？")
 os.environ.pop("MEMORY_TODAY", None)
+post("25日前盆栽を見た")
+srv.memory_state = None
+casual_time_expected = "25日前盆栽を見た。"
+casual_time_bare_actual = post("25日前何した？")
+casual_time_hiragana_actual = post("25日前なにしてた？")
+casual_time_gatta_actual = post("25日前何があった？")
+casual_time_no_particle_actual = post("25日前何をしたの？")
+casual_time_takke_actual = post("25日前何したっけ？")
 server.shutdown()
 server.server_close()
 result = {
@@ -308,6 +316,15 @@ result = {
     "six_time_expected": six_time_expected,
     "six_time_actual": six_time_actual,
     "six_time_exact": six_time_actual == six_time_expected,
+    "casual_time_expected": casual_time_expected,
+    "casual_time_bare_actual": casual_time_bare_actual,
+    "casual_time_hiragana_actual": casual_time_hiragana_actual,
+    "casual_time_gatta_actual": casual_time_gatta_actual,
+    "casual_time_bare_exact": casual_time_bare_actual == casual_time_expected,
+    "casual_time_hiragana_exact": casual_time_hiragana_actual == casual_time_expected,
+    "casual_time_gatta_exact": casual_time_gatta_actual == casual_time_expected,
+    "casual_time_no_particle_exact": casual_time_no_particle_actual == casual_time_expected,
+    "casual_time_takke_exact": casual_time_takke_actual == casual_time_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

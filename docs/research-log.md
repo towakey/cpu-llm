@@ -3141,3 +3141,21 @@ form-binding frontierのcoverage測定で、現実的な33個のquery variantの
 - event suite・crowding 20/20+7/7など全regression無退行
 
 判断: **採用**。既知の限界: `XはYだって` の伝聞formは従来通りfactとして誤認するが、これは`だよ`等と同classのpre-existing問題で今回のスコープ外。copula無しの`XはYよ`/`XはY` bare formは誤抽出リスクで見送り。
+
+## 2026-12-07 #162: time query casual form coverage(採用)
+
+fact側(#160/#161)と同じcoverage測定をevent time queryへ適用。canonical `昨日は何をした？`系しか通らず、casual話し言葉の大半(`昨日何した？`/`なにしてた？`/`何があった？`/`何したっけ？`)がunknown fallbackへ落ちていた。event memoryは最も発達した機能なのに、ユーザがexact canonical formを使わないと到達できない状態だった。
+
+変更:
+
+- `parse_time_query` helper新設。canonicalに加えて保守的casual variantを受理: は/を脱落、ひらがな`なに`、`してた/していた/やった` stem、`の/っけ/か`終端、`何があった`。future側も`する/します/やる`+`の/か`。
+- 意図の異なるformは除外: `どうだった`(評価)、`何かした`(yes/no)、`〜か教えて`(間接疑問)。
+- canonical rewriteとdo_POST routingの2 siteでregexが重複していたのをhelperへ集約(今後のdrift防止)。
+
+検証:
+
+- 24個のcasual variant全てHIT、4個の除外formは正しくreject
+- event suiteに5 casual query test追加(`25日前`で他eventとdate collision回避)、65/65 bool pass
+- 全regression無退行(realworld 30/30、crowding 20/20+7/7)
+
+判断: **採用**。test設計上の発見: `おととい`はcanonical化で`2日前`へ正規化され、time queryはdate一致なので`N日前仕事`seriesと衝突した。implementationは正しくtest側の問題だった。

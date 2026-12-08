@@ -1402,6 +1402,22 @@ def retimed_event_text(event, time_word, count=None):
     return text
 
 
+def parse_time_query(content):
+    # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
+    # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
+    # 何かした(yes/no), 教えて(indirect)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", content)
+    if match:
+        return match.group(1), True
+    return None
+
+
 def time_query_suffix(time_word, future=False):
     return "何をする？" if future or is_future_time_word(time_word) else "何をした？"
 
@@ -1451,9 +1467,7 @@ def canonical_user_text(content):
     # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
     qm = FACT_QUERY_RE.fullmatch(content)
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
-    tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", content)
-    future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", content)
-    plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", content)
+    tq = parse_time_query(content)
     subject_tq = parse_time_subject_query(content)
     subject_eq = parse_subject_experience_query(content)
     if subject_eq:
@@ -1465,10 +1479,9 @@ def canonical_user_text(content):
         time_word, subject, future = subject_tq
         return time_word + subject + "は" + time_query_suffix(time_word, future)
     if tq:
-        return canonical_time_word(tq.group(1)) + "何をした？"
-    if future_tq or plan_tq:
-        time_word = canonical_time_word((future_tq or plan_tq).group(1))
-        return time_word + "何をする？"
+        time_word, future = tq
+        time_word = canonical_time_word(time_word)
+        return time_word + time_query_suffix(time_word, future)
     if qm:
         return "好きな" + qm.group(1) + "は？"
     return content
@@ -1630,21 +1643,18 @@ class Handler(BaseHTTPRequestHandler):
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
-                    tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をした？", c)
-                    future_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?何をする？", c)
-                    plan_tq = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", c)
+                    tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
-                    if tq or future_tq or plan_tq or subject_tq:
+                    if tq or subject_tq:
                         if subject_tq:
                             time_word, query_subject, future_query = subject_tq
                         else:
-                            query_match = tq or future_tq or plan_tq
-                            time_word = canonical_time_word(query_match.group(1))
+                            time_word, future_query = tq
+                            time_word = canonical_time_word(time_word)
                             query_subject = None
-                            future_query = bool(future_tq or plan_tq)
                         time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")

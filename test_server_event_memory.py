@@ -238,6 +238,11 @@ interjection_actual = post("草の経験は？")
 post("10日後コンサートを予約する")
 srv.memory_state = None
 negcancel_before = post("10日後何をする？")
+countq_write = post("先週レポートを3回書いた")
+srv.memory_state = None
+countq_wo = post("何回レポートを書いた？")
+countq_bare = post("何回レポート書いた？")
+countq_unknown = post("何回株を買った？")
 mo_write = post("25日前蕎麦も打った")
 srv.memory_state = None
 mo_query = post("蕎麦の経験は？")
@@ -408,6 +413,9 @@ result = {
     "mo_write_exact": mo_write == "はい。",
     "mo_query_exact": mo_query == "25日前蕎麦を打った。",
     "mo_multi_exact": mo_multi == "はい。",
+    "countq_wo_exact": countq_wo == "先週レポートを3回書いた。",
+    "countq_bare_exact": countq_bare == "先週レポートを3回書いた。",
+    "countq_unknown_honest": "まだ覚えていません" in countq_unknown,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

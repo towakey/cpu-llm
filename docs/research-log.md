@@ -3388,3 +3388,13 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 89/89(mo追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。実装中にtime word topic化bugを自分で踏みguard追加、coverage probe駆動の有効性を再確認。
+
+## 2026-12-07 #178: count query(採用)
+
+自然会話診断#2で`何回レポート書いた？`が未対応と判明。count semanticsはindexに存在するのにquery表面が無かった。
+
+実装: `何回`strip+parse_experience_casual_query delegation(`いつ`temporal queryと同じpattern、最小コード)。応答はtopic canonical counted surfaceでcount情報を含む。`何回レポートを書いた？`/`何回レポート書いた？`両対応、未知topicはhonest unknown。
+
+検証: event suite 92/92(countq追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。期間付きcount(`今週何回`)は未対応だが誤応答しない保守設計。

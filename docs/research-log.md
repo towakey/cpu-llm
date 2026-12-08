@@ -3323,3 +3323,14 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 - event suiteに2 test追加で80/80、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。残限界: 移動eventのcancellation(`やっぱり歯医者行かない`)は未対応、`を`構文とのcompound(て-form連鎖)はobject側topicのみindex。
+
+## 2026-12-07 #173: interjection stripping+`知ってる` query variant(採用)
+
+自然な会話診断の残gap修正:
+
+1. `そういえば先週映画を3回見た`がackするのに retrieval不能だった。原因: leading interjectionがtime word抽出をblockしtopic全体に吸収され(`そういえば先週映画`)、timeless+garbage topicで保存されていた。`normalize_event_text`先頭でinterjection strip(`そういえば`/`あの[、ー]`/`えっと`/`えー`/`うーん`)。comma無し`あの`はdemonstrativeと区別がつかないのでcomma/長音必須で`あの映画`は温存
+2. `ピカチュウって知ってる？`がvariant欠落でbare`？`に奪われgarbage topic(`ピカチュウって知ってる`)のmalformed unknownを返していた。`って/は知ってる？`/`知っていますか？`variant追加
+
+検証: 全variant正しくparse、`あの映画を見た`はdemonstrative温存、event suite 80/80・全regression無退行(realworld 32/32、crowding 20/20+7/7)。
+
+判断: **採用**。診断probeの残gapは移動event cancellation(`やっぱり歯医者行かない`)のみ。これはcancellation grammarの`を`前提を崩す設計変更なので別途検討。

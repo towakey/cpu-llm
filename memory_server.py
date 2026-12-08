@@ -516,7 +516,11 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 
 
 def normalize_event_text(content):
-    text = EVENT_SUBJECT_RE.sub("", content.strip(), count=1)
+    # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
+    # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
+    # demonstratives, so those require a comma or vowel stretch
+    text = re.sub(r"^(?:そういえば|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", content.strip())
+    text = EVENT_SUBJECT_RE.sub("", text, count=1)
     subject = ""
     subject_match = EVENT_THIRD_SUBJECT_RE.match(text)
     if subject_match:
@@ -1573,7 +1577,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
 
 
 FACT_QUERY_RE = re.compile(
-    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
+    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
 )
 
 

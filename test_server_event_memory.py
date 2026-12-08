@@ -232,6 +232,9 @@ movement_future_actual = post("耳鼻科の経験は？")
 post("25日前映画館に行った")
 srv.memory_state = None
 movement_past_actual = post("映画館行った？")
+post("そういえば25日前草を摘んだ")
+srv.memory_state = None
+interjection_actual = post("草の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -381,6 +384,7 @@ result = {
     "movement_future_actual": movement_future_actual,
     "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
     "movement_past_exact": movement_past_actual == "25日前映画館に行った。",
+    "interjection_exact": interjection_actual == "25日前草を摘んだ。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

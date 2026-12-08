@@ -1683,10 +1683,19 @@ class Handler(BaseHTTPRequestHandler):
             prompt = messages_to_prompt(msgs)
             max_tokens = min(int(request.get("max_tokens", 120)), 512)
             temperature = float(request.get("temperature", 0.8))
+            memory_text = latest_user_memory_text(msgs)
+            # event writes/corrections are persisted in the index above; a fixed ack avoids
+            # ungrounded free-form fragments and the generation cost entirely
+            last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
+            write_ack = RECONSOLIDATION_ENABLED and memory_text == "" and bool(
+                parse_event_write(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user)
+            )
             if unknown_reply is not None:
                 text, prompt_tokens, completion_tokens = unknown_reply, 0, 0
+            elif write_ack:
+                text, prompt_tokens, completion_tokens = "はい。", 0, 0
             else:
-                text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, latest_user_memory_text(msgs))
+                text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, memory_text)
             with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
             self.send_json({

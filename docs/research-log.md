@@ -3079,3 +3079,16 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - unknown queryは`未知の惑星についてはまだ知りません。教えてもらえれば覚えます。`と正しくunknown応答3ms
 
 判断: **production pathは実knowledge 1556件規模で全て正しく、canonical retrievalは10-35ms程度でCPU実用域**。copy cacheには1556 facts分がresidentでない状態でもindex reconsolidationで正しく retrievalできることを確認。#154のraw wallは運用上問題ない。既知のcosmetic issue: event writeのack応答が`っています。`とfree-form気味になる(write自体は正しく索引化)。probe scriptは`probe_production_e2e.py`。
+
+## 2026-12-07 #158: event write/correctionのdeterministic ack(採用)
+
+#157で観測したcosmetic issueの修正。RECONSOLIDATION modeではevent writeはpersistent indexにのみ書かれcopy memoryへは書かれないため、ack生成が無grounding free-formになり`っています。`のようなfragment応答が出ていた。また応答に生成cost(50-70ms)もかかっていた。
+
+変更: do_POSTでwrite系処理(`latest_user_memory_text`)を先に実行し、event write/correction/cancellationが成功した入力にはdeterministicに`はい。`を返す。生成を完全にskipするためwrite応答も速くなる。fact writeは従来通りcanonical memoryで生成(既に正しい)。parse失敗/曖昧correctionは従来通り生成pathへ落ちる。
+
+検証:
+
+- production e2eで`昨日映画を見た`→`はい。`(従来`っています。`)。51ms、以降のevent queryも正解
+- event suite 59/59、absolute 44/44、count 18/18、realworld 26/26、crowding 20/20+7/7など全regression無退行
+
+判断: **採用**。ユーザー向けwrite応答の破片を解消し、write latencyも下がる。correction/cancellationも同じack。

@@ -457,6 +457,11 @@ FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です
 
 
 def is_fact_write(content):
+    # interrogatives are not writes: `犬は何ですか？` matches the write shape as a substring
+    # and would otherwise corrupt the knowledge with the question word as an aspect
+    stripped = content.strip()
+    if stripped.endswith(("？", "?", "か")):
+        return False
     return bool(FACT_WRITE_RE.search(content))
 
 
@@ -1856,6 +1861,11 @@ class Handler(BaseHTTPRequestHandler):
             write_ack = RECONSOLIDATION_ENABLED and memory_text == "" and bool(
                 is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user)
             )
+            if not write_ack and RECONSOLIDATION_ENABLED and is_fact_write(last_user.strip()):
+                # fact writes are persisted in the knowledge index above; replaying the canonical episode
+                # through generation only reproduces the ack unreliably (tokenization-dependent), so ack
+                # deterministically exactly like event writes
+                write_ack = True
             if unknown_reply is not None:
                 text, prompt_tokens, completion_tokens = unknown_reply, 0, 0
             elif write_ack:

@@ -3334,3 +3334,17 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: 全variant正しくparse、`あの映画を見た`はdemonstrative温存、event suite 80/80・全regression無退行(realworld 32/32、crowding 20/20+7/7)。
 
 判断: **採用**。診断probeの残gapは移動event cancellation(`やっぱり歯医者行かない`)のみ。これはcancellation grammarの`を`前提を崩す設計変更なので別途検討。
+
+## 2026-12-07 #174: fact write deterministic ack+interrogative汚染修正(採用、重大bug)
+
+自然な会話診断の残bug調査で2つの重大問題を発見:
+
+1. **interrogativeによるknowledge汚染(重大)**: `犬は何ですか？`はquestionだが、`XはYです`形状のsubstring matchでfact writeと判定され、**疑問詞`何`がaspectとしてknowledgeに書き込まれていた**(`['哺乳類','何']`)。以後のqueryは`哺乳類と何です。`と汚染応答。realworldが通っていたのはreconsolidation/replay順序で覆い隠されていただけで、index自体は汚染されていた。root fix: interrogative末尾(`？`/`?`/`か`)の入力はis_fact_writeで一律reject。正当なwriteはこれらで終わらない
+2. **fact write応答のgarbage**: write自体は正しく保存されるが、応答はcanonical episodeを生成replayするためトークン化依存で不安定(`私い空です。`等)。#158のevent ackと同じ理屈でfact writeもdeterministic`はい。`化
+
+検証:
+
+- `犬は何ですか？`でknowledge無汚染+正しい応答`哺乳類です。`、`だよ`writeも`はい。`ack
+- event suite 81/81、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。1は実運用破綻級のbugで発見価値が高い。自然会話診断probeの有効性を裏付けた。

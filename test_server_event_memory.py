@@ -321,6 +321,90 @@ emphasis_parse_ok = all(
     srv.parse_event_write(text) == ("映画", "昨日映画を見た")
     for text in ("昨日映画だけを見た", "昨日映画だけは見た", "昨日映画すら見た", "昨日映画こそ見た", "昨日映画さえ見た", "昨日映画のみ見た")
 )
+quantity_write = post("42日前たくさん資料を読んだ")
+srv.memory_state = None
+quantity_query = post("資料の経験は？")
+quantity_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日たくさん本を読んだ", ("本", "昨日本を読んだ")),
+        ("昨日いっぱい本を読んだ", ("本", "昨日本を読んだ")),
+        ("昨日少し本を読んだ", ("本", "昨日本を読んだ")),
+        ("昨日たくさんの本を読んだ", ("本", "昨日本を読んだ")),
+    )
+)
+quantity_objectless_rejected = srv.parse_event_write("昨日いっぱい食べた") is None
+degree_intrans_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日少し休んだ", ("休み", "昨日休んだ")),
+        ("昨日かなり疲れた", ("疲れ", "昨日疲れた")),
+    )
+)
+suru_companion_write = post("43日前母と電話した")
+srv.memory_state = None
+suru_companion_query = post("電話の経験は？")
+suru_place_write = post("44日前公園でエクササイズした")
+srv.memory_state = None
+suru_place_query = post("エクササイズの経験は？")
+suru_adjunct_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日友達と公園でジョギングした", ("ジョギング", "昨日友達と公園でジョギングした")),
+        ("明日友達と旅行する", ("旅行", "明日友達と旅行する予定")),
+        ("明日家で勉強する", ("勉強", "明日家で勉強する予定")),
+    )
+)
+suru_coordination_rejected = srv.parse_event_write("昨日友達や家族と話した") is None
+new_intrans_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日友達と話した", ("話", "昨日友達と話した")),
+        ("昨日歌った", ("歌", "昨日歌った")),
+        ("昨日友達と歌った", ("歌", "昨日友達と歌った")),
+        ("昨日踊った", ("踊り", "昨日踊った")),
+    )
+)
+movement_companion_write = post("45日前家族と温泉に行った")
+srv.memory_state = None
+movement_companion_query = post("温泉の経験は？")
+movement_subject_write = post("46日前彼が市民病院に行った")
+srv.memory_state = None
+movement_subject_query = post("市民病院の経験は？")
+movement_participant_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("明日家族と旅行に行く", ("旅行", "明日家族と旅行に行く予定")),
+        ("明日彼が駅に行く", ("駅", "明日彼が駅に行く予定")),
+    )
+)
+chain_parse = srv.parse_event_write("昨日コーヒーを飲んで映画を見た")
+chain_after_parse = srv.parse_event_write("昨日映画を見てから本を読んだ")
+chain_ato_parse = srv.parse_event_write("昨日映画を見たあと本を読んだ")
+chain_companion_parse = srv.parse_event_write("昨日映画を見てから友達と本を読んだ")
+chain_place_parse = srv.parse_event_write("昨日映画を見てから家で本を読んだ")
+multi_object_chain_indexed = (
+    chain_parse == ("コーヒー", "昨日コーヒーを飲んで映画を見た")
+    and srv.event_compound_topics(chain_parse[1]) == ["映画"]
+    and chain_after_parse == ("映画", "昨日映画を見てから本を読んだ")
+    and srv.event_compound_topics(chain_after_parse[1]) == ["本"]
+    and chain_ato_parse == ("映画", "昨日映画を見たあと本を読んだ")
+    and srv.event_compound_topics(chain_ato_parse[1]) == ["本"]
+    and srv.event_compound_topics(chain_companion_parse[1]) == ["本"]
+    and srv.event_compound_topics(chain_place_parse[1]) == []
+)
+chain_write = post("49日前ほうじ茶を飲んで友達と軽食を食べた")
+srv.memory_state = None
+chain_extra_query = post("軽食の経験は？")
+daypart_ni_write = post("47日前の夜にミュージカルを見た")
+srv.memory_state = None
+daypart_ni_query = post("ミュージカルの経験は？")
+daypart_ni_parse_ok = srv.parse_event_write("昨日の夜に映画を見た") == ("映画", "昨日映画を見た")
+post("48日前母とオンライン会議しました")
+post("48日前母とオンライン会議した")
+srv.memory_state = None
+suru_semdup_query = post("オンライン会議の経験は？")
+suru_semdup_index_ok = srv.experience_index.get("オンライン会議") == ["48日前母とオンライン会議しました", "48日前母とオンライン会議した"]
 mealframe_write = post("夜ご飯にサンドイッチを食べた")
 srv.memory_state = None
 mealframe_query = post("サンドイッチの経験は？")
@@ -624,6 +708,36 @@ result = {
     "noun_prefix_parse_ok": noun_prefix_parse_ok,
     "movement_chain_rejected": movement_chain_rejected,
     "emphasis_parse_ok": emphasis_parse_ok,
+    "quantity_write_exact": quantity_write == "はい。",
+    "quantity_query_exact": quantity_query == "42日前資料を読んだ。",
+    "quantity_parse_ok": quantity_parse_ok,
+    "quantity_objectless_rejected": quantity_objectless_rejected,
+    "degree_intrans_parse_ok": degree_intrans_parse_ok,
+    "suru_companion_write_exact": suru_companion_write == "はい。",
+    "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",
+    "suru_place_write_exact": suru_place_write == "はい。",
+    "suru_place_query_exact": suru_place_query == "44日前公園でエクササイズした。",
+    "suru_adjunct_parse_ok": suru_adjunct_parse_ok,
+    "suru_coordination_rejected": suru_coordination_rejected,
+    "new_intrans_parse_ok": new_intrans_parse_ok,
+    "movement_companion_write_exact": movement_companion_write == "はい。",
+    "movement_companion_query_exact": movement_companion_query == "45日前家族と温泉に行った。",
+    "movement_subject_write_exact": movement_subject_write == "はい。",
+    "movement_subject_query_exact": movement_subject_query == "46日前彼が市民病院に行った。",
+    "movement_participant_parse_ok": movement_participant_parse_ok,
+    "multi_object_chain_indexed": multi_object_chain_indexed,
+    "chain_write_exact": chain_write == "はい。",
+    "chain_extra_query_exact": chain_extra_query == "49日前ほうじ茶を飲んで友達と軽食を食べた。",
+    "chain_extra_query_actual": chain_extra_query,
+    "daypart_ni_write_exact": daypart_ni_write == "はい。",
+    "daypart_ni_query_exact": daypart_ni_query == "47日前ミュージカルを見た。",
+    "daypart_ni_parse_ok": daypart_ni_parse_ok,
+    "suru_semdup_exact": suru_semdup_query == "48日前母とオンライン会議した。",
+    "suru_semdup_index_nondestructive": suru_semdup_index_ok,
+    "suru_semdup_actual": suru_semdup_query,
+    "quantity_query_actual": quantity_query,
+    "suru_companion_query_actual": suru_companion_query,
+    "movement_companion_query_actual": movement_companion_query,
     "adverb_query_actual": adverb_query,
     "mealframe_write_exact": mealframe_write == "はい。",
     "mealframe_query_exact": mealframe_query == "サンドイッチを食べた。",

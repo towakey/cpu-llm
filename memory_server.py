@@ -494,11 +494,13 @@ MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰り�
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
 )
 
@@ -513,11 +515,17 @@ EVENT_WRITE_RE = re.compile(
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する|します)。?$"
 )
 EVENT_MO_WRITE_RE = re.compile(
@@ -551,6 +559,9 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "泣いた": "泣き", "泣きました": "泣き",
     "笑った": "笑い", "笑いました": "笑い",
     "休んだ": "休み", "休みました": "休み",
+    "話した": "話", "話しました": "話",
+    "歌った": "歌", "歌いました": "歌",
+    "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
 }
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
@@ -572,9 +583,9 @@ EVENT_FUTURE_WRITE_RE = re.compile(
 
 EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
-# long manner/aspect adverbs are safe to strip; short additive/frequency adverbs like
-# `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)[、]?")
+# manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
+# additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり)(?:の)?)[、]?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
@@ -630,7 +641,7 @@ def normalize_event_text(content):
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
     # forms are ambiguous with compound objects and are rejected in parse_event_write
     rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", rest)
-    rest = re.sub(r"^の(?:朝|昼|夜|晩|夕方|深夜)(?=[は、])(?:は)?[、]?", "", rest)
+    rest = re.sub(r"^の(?:朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
     rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
@@ -735,17 +746,7 @@ def event_time_prefix(event):
 
 
 def event_action_from_match(match):
-    adjunct = ""
-    subject = match.groupdict().get("subject")
-    if subject:
-        adjunct += subject + "が"
-    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
-    if companion:
-        adjunct += companion + "と"
-    place = match.groupdict().get("place")
-    if place:
-        adjunct += place + match.group("place_particle")
-    return adjunct + match.group("action")
+    return event_adjunct_from_match(match) + match.group("action")
 
 
 def split_event_adjunct(action):
@@ -848,26 +849,34 @@ def parse_event_write(content):
         # unconsumed time word fuses into the topic. legit topics never start with time words
         if suru and re.match(EVENT_TIME_PATTERN, suru.group("topic")):
             suru = None
+        # unextracted companion/coordination particles in a suru topic mean the optional
+        # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase
+        if suru and ("と" in suru.group("topic") or "や" in suru.group("topic")):
+            suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
-            event = canonical_time_word(suru.group("time") or "") + topic + suru.group("action")
+            event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + topic + suru.group("action")
             return topic, event
         suru_future = EVENT_SURU_FUTURE_RE.fullmatch(normalized)
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
+            suru_future = None
+        if suru_future and ("と" in suru_future.group("topic") or "や" in suru_future.group("topic")):
             suru_future = None
         if suru_future and is_future_write_time(suru_future.group("time") or ""):
             topic = suru_future.group("topic")
             action = suru_future.group("action")
             if action == "する":
                 action = "する予定"
-            event = canonical_time_word(suru_future.group("time") or "") + topic + action
+            event = canonical_time_word(suru_future.group("time") or "") + event_adjunct_from_match(suru_future) + topic + action
             return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; correction/count grammar does not extend there (conservative)
         topic = movement.group("topic")
-        event = canonical_time_word(movement.group("time") or "") + topic + movement.group("particle") + movement.group("action")
+        if "と" in topic or "や" in topic:
+            return None
+        event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + topic + movement.group("particle") + movement.group("action")
         return topic, event
     future_text = normalized
     if future_text.endswith("です"):
@@ -896,7 +905,9 @@ def parse_movement_future_write(normalized):
     if not action.endswith("ます"):
         action += "予定"
     topic = match.group("topic")
-    event = canonical_time_word(match.group("time") or "") + topic + match.group("particle") + action
+    if "と" in topic or "や" in topic:
+        return None
+    event = canonical_time_word(match.group("time") or "") + event_adjunct_from_match(match) + topic + match.group("particle") + action
     return topic, event
 
 
@@ -1056,7 +1067,7 @@ def event_adjunct_from_match(match):
     place = match.groupdict().get("place")
     if place:
         adjunct += place + match.group("place_particle")
-    return adjunct or None
+    return adjunct
 
 
 def unique_semantic_event_candidate(topic, candidates):
@@ -1602,8 +1613,19 @@ def intransitive_event_action_parts(topic, event):
     return None
 
 
+def suru_event_action_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for action in ("しました", "した"):
+        if not rest.endswith(action):
+            continue
+        stem = rest[:-len(action)]
+        if stem.endswith(topic):
+            return stem[:-len(topic)], action
+    return None
+
+
 def semantic_event_action_parts(topic, event):
-    return object_event_action_parts(topic, event) or intransitive_event_action_parts(topic, event)
+    return object_event_action_parts(topic, event) or intransitive_event_action_parts(topic, event) or suru_event_action_parts(topic, event)
 
 
 def event_temporal_identity(event):
@@ -1674,8 +1696,23 @@ def event_compound_topics(event):
     action = event[boundary + 1:]
     main_topic = event[:boundary]
     main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
-    topics = re.findall(r"(?:[てで](?:から)?|後(?:で)?)、?([^を、。]{1,15})を", action)
-    return [topic for topic in dict.fromkeys(topics) if topic != main_topic]
+    raw_topics = re.findall(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?([^を、。]{1,15})を", action)
+    topics = []
+    for topic in raw_topics:
+        topic = re.sub(r"^(?:そのあと|その後|それから|そして)[、]?", "", topic)
+        while True:
+            companion = re.match(r"^(?:" + EVENT_COMPANION_CORE + r")と", topic)
+            if not companion:
+                break
+            topic = topic[companion.end():]
+        # chained-object extraction is not a full adjunct parser. keep simple compound objects,
+        # but skip residual place/coordination fragments rather than indexing `駅で切符` or
+        # `友達や家族と本` as if they were object nouns
+        if re.search(r"や.*と", topic) or re.search(r"[でにへ]", topic):
+            continue
+        if topic != main_topic and topic not in topics:
+            topics.append(topic)
+    return topics
 
 
 def discourse_time_candidates():

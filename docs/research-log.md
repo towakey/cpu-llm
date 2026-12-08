@@ -3677,3 +3677,21 @@ ingest側の修正:
 検証: committed knowledge sample retrieval **fresh 30/30 + evicted 30/30**、memory scaling **49/49**、event suite **173/173**、realworld **34/34**、crowding **20/20+7/7**。curated queryでは`日本語/イタリア語/OASYS/CP/M/組み込みシステム/SCMS/インドの仏教/天の川/チューバ`が期待通り。production e2eはwarm fact 16ms、新規fact query 33ms、event query 35ms、日本語66ms。最長fact級のAlto(61 chars)も124msでexactで、CPU実用性は維持。
 
 判断: **採用**。ただし抽出は依然heuristicで、外部知識との全件照合はしていない。今回の修正はfalse fragmentを減らす一方、modifier情報を落としてfactが狭くなる場合がある(例: 本社所在地や列挙memberの一部)。また長いfactが15 aspect (>30 chars、max61)に増え、応答latencyは増えるが現状は実用域。残るdata-quality frontierは`Xのうち`やdevice/city列挙の本当の並列facet判定、copula省略以外の統計文、wiki source自体の誤り/記事ズレ。
+
+## 2026-12-08 #196: 自然会話診断#6 quantity/degree adverbとparticipant-adjunct/chained-object indexing(採用)
+
+自然会話probeで、量・程度の副詞とサ変/移動eventのparticipant情報がsilent corruptionを起こすことを確認した。例:`昨日たくさん本を読んだ`は`たくさん本`へfuse、`昨日いっぱい食べた`はobjectlessなのに`いっぱい`をobject化、`昨日母と電話した`/`公園でエクササイズした`はparticipantが落ちる、`家族と温泉に行った`はcompanion込みでparseできない、`映画を見てから友達と本を読んだ`はchained object extractionが`友達と本`をtopic化する、という5型。
+
+実装:
+
+- `たくさん/いっぱい/少し/かなり`はobject identityから落とす。`の`付き量詞形容も同様。対象のない`昨日いっぱい食べた`は、objectless食事語彙に`いっぱい`を誤付与しないようreject
+- intransitiveでも`少し休んだ`→`休んだ`、`かなり疲れた`→`疲れた`へcanonical化。量/程度の情報自体は現状失うが、event objectをwrong nounへ壊さないことを優先
+- サ変eventは`母と電話した`/`公園でエクササイズした`のcompanion/place adjunctをcanonical surfaceへ保持。`友達や家族と話した`のようなcoordination adjunctは分解不能なためconservative reject
+- intransitive seedに`話/歌/踊り`を追加
+- movement past/futureはleading subject/companion(`彼が`/`家族と`)を保持してparseする。`明日家族と温泉に行く予定`も同様
+- chained object extractionを`Vたあと`にも拡張し、discourse connective (`そのあと/それから/そして`) とcompanion prefix (`友達と`) を除去。`家で本`/`駅で切符`のようなresidual place fragmentはchained topicへindexしない。これは複文の真のmulti-event意味論ではなく、既存surfaceを各object topicからfindableにする非破壊indexing
+- display-level semantic duplicateをサ変eventへ拡張し、plain/adjunct付きの敬体/常体もadjunct一致時のみcollapse。異なるcompanionはmergeしない
+
+検証: event suite **198/198**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`42日前たくさん資料を読んだ`→`42日前資料を読んだ。`、`43日前母と電話した`→`43日前母と電話した。`、`44日前公園でエクササイズした`→place保持、`45日前家族と温泉に行った`→companion保持、`46日前彼が市民病院に行った`→third-person subject保持を確認。`49日前ほうじ茶を飲んで友達と軽食を食べた`は`軽食` queryでもfull surfaceを返し、`48日前母とオンライン会議しました/した`はdisplay上casual 1件へcollapseしつつindexには両surfaceを残す。production e2eはwarm fact 15ms、新規fact query 29ms、event query 32ms、日本語54msでCPU実用性を維持。
+
+判断: **採用**。今回もcoverage拡張よりwrong memory除去を優先した。残る主要limitationは、量/程度副詞のsemantic内容(`少し`と`たくさん`)を保存しないこと、coordination/compound participantをover-rejectし得ること、place/coordinationを含むchained objectのsecondary topicをindexできないこと、delimiter-less daypart(`昨日夜映画を見た`)が`夜曲/夜空`とのmorphology ambiguityで依然corruptし得ること、movement companionがleading order限定なこと、intransitiveのthird-person/future/negativeは未対応なこと。

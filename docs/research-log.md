@@ -3304,3 +3304,22 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: 4 variant正しくtopic抽出、`いつも`は誤stripされない、event suiteに`いつ将棋を指した？`test追加で78/78、全regression無退行。
 
 判断: **採用**。`いつも`+過去形のような奇妙な入力は`いつも映画`へ誤segmentし得るが、indexになければhonest unknownへ落ちるだけなので許容。
+
+## 2026-12-07 #172: 移動verb event(`に/へ行く`等)(採用)
+
+自然な会話診断probeで最大の実用gapを発見: `明日歯医者に行く`/`昨日映画館に行った`が全くparseされずunknown fallback。移動verbは目的語`を`を取らない(`に/へ`+目的地)ためevent grammar全体が適用外だった。実使用で最頻出のevent類型の1つ。
+
+設計:
+
+- `EVENT_MOVEMENT_RE`/`EVENT_MOVEMENT_FUTURE_RE`新設: 行く/来る/帰る/向かうの過去・未来・ます形、に/へ両対応、終助詞tolerance
+- 目的地をtopicとしてindex(`歯医者の経験は？`/`映画館行った？`で retrieval)、surface保持
+- futureはobject eventと同じsemantics(辞書形→`予定`付与、ます形保持)
+- `友達に会った`のような非移動`に`構文は動詞listで除外、correction/count grammarは移動eventへ非拡張(保守的)
+
+検証:
+
+- 9 parse test全て正解(に/へ、過去/未来/ます、object eventとの非干渉、timeless未来のreject)
+- end-to-end: write→time query(未来`行く予定`レンダリング)/topic query/casual query全て正しい
+- event suiteに2 test追加で80/80、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。残限界: 移動eventのcancellation(`やっぱり歯医者行かない`)は未対応、`を`構文とのcompound(て-form連鎖)はobject側topicのみindex。

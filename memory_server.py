@@ -480,6 +480,19 @@ EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
+MOVEMENT_VERB_PAST = r"(?:行った|行きました|来た|来ました|帰った|帰りました|向かった|向かいました)"
+MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます)"
+EVENT_MOVEMENT_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+)
+EVENT_MOVEMENT_FUTURE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
+)
+
 EVENT_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -660,6 +673,13 @@ def parse_event_write(content):
         topic = match.group("topic")
         event = canonical_time_word(match.group("time") or "") + topic + "を" + event_action_from_match(match)
         return topic, event
+    movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
+    if movement and not is_future_time_word(movement.group("time") or ""):
+        # movement events have no object: `歯医者に行った`. indexed under the destination,
+        # surface preserved; correction/count grammar does not extend there (conservative)
+        topic = movement.group("topic")
+        event = canonical_time_word(movement.group("time") or "") + topic + movement.group("particle") + movement.group("action")
+        return topic, event
     future_text = normalized
     if future_text.endswith("です"):
         future_text = future_text[:-2]
@@ -667,13 +687,25 @@ def parse_event_write(content):
         future_text = future_text[:-1]
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
     if not future_match or not is_future_write_time(future_match.group("time") or ""):
-        return None
+        return parse_movement_future_write(future_text)
     action = event_action_from_match(future_match)
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
     if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
     topic = future_match.group("topic")
     event = canonical_time_word(future_match.group("time") or "") + topic + "を" + action
+    return topic, event
+
+
+def parse_movement_future_write(normalized):
+    match = EVENT_MOVEMENT_FUTURE_RE.fullmatch(normalized)
+    if not match or not is_future_write_time(match.group("time") or ""):
+        return None
+    action = match.group("action")
+    if not action.endswith("ます"):
+        action += "予定"
+    topic = match.group("topic")
+    event = canonical_time_word(match.group("time") or "") + topic + match.group("particle") + action
     return topic, event
 
 

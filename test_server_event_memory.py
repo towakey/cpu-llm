@@ -226,6 +226,12 @@ casual_eq_bare_actual = post("将棋指した？")
 casual_eq_wo_actual = post("将棋を指したことある？")
 casual_eq_memory_actual = post("将棋覚えてる？")
 casual_eq_when_actual = post("いつ将棋を指した？")
+post("明日耳鼻科に行く")
+srv.memory_state = None
+movement_future_actual = post("耳鼻科の経験は？")
+post("25日前映画館に行った")
+srv.memory_state = None
+movement_past_actual = post("映画館行った？")
 server.shutdown()
 server.server_close()
 result = {
@@ -372,6 +378,9 @@ result = {
     "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
     "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
     "casual_eq_when_exact": casual_eq_when_actual == casual_eq_expected,
+    "movement_future_actual": movement_future_actual,
+    "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
+    "movement_past_exact": movement_past_actual == "25日前映画館に行った。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

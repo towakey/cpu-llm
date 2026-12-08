@@ -3606,3 +3606,18 @@ form-invariant retrieval key frontierへ入る前に、学習なしで現行v7�
 解釈: production inference pathではexact/span episode bias・chain direct copyがfirst-readの不完全さを吸収し、**学習済みwrite/query variantの実用retrievalは既に解決している**。したがって同じtrained variantを対象にしたform-invariant key追加学習は費用対効果がなく今回は実施しない。残るform-bindingは`\n応答: ` boundary欠落や未学習schemaへの一般化であって、server canonicalization coverage内の問題ではない。
 
 判断: **追加学習見送り**。form-invariant key学習frontierは「trained variant改善」から「boundary-less raw model応答が必要か」へ絞り直す。production serverは常にresponse boundaryを入れるため、現時点では優先度を下げ、次はbase-model cost削減か運用form収集へ進む方が合理的。probe/resultsのみcommitし、model/serverコードと採用checkpointは不変。
+
+## 2026-12-08 #192: PyTorch dynamic int8 linearはbatch-1 CPUで逆効果(不採用)
+
+#151の残件だったbase-model cost削減のうち、まず再学習なしの量化pathをprobeした。対象は現行modelで支配的なbatch1 GEMV shape(`96->96` projection、`96->256` SwiGLU up、仮想的な`96->512` fused up、`96->640` vocab head)。`torch.ao.quantization.quantize_dynamic(..., dtype=qint8)`の重みint8/activation dynamic quantをtorch threads=8で測定。
+
+結果(median us/call、int8/fp32):
+
+| shape | fp32 | dynamic int8 | ratio |
+|---|---:|---:|---:|
+| 96->96 | 13.4 | 31.4 | 2.34x |
+| 96->256 | 15.4 | 33.8 | 2.19x |
+| 96->512 | 22.6 | 49.1 | 2.17x |
+| 96->640 | 22.8 | 49.3 | 2.16x |
+
+判断: **不採用**。品質評価以前にcostが全shapeで約2.2倍悪化するため、PyTorch dynamic quantizationは現行batch-1 CPU decodeへ使えない。原因はweight int8化のgainよりactivation quantization/dequant dispatch overheadが大きいことと推測されるが、詳細プロファイルは行わない。custom weight-only int8 kernelなら別結果になり得るが、現行base modelの小op群へ自前SIMD kernelを足す複雑性はCPU実用性の目的に反する。量化より、MLP幅削減や不要op除去などmodel shape側の削減を優先する。

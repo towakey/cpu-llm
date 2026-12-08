@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#191)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#192)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#191反映)
+## 2026-12-08時点の状態と次の手(#192反映)
 
-### 12-06/08セッションの成果(#93-#191、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#192、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -99,6 +99,7 @@
 - intransitive event最小対応(#189): `疲れた/寝た/走った`等11動詞x敬常体をseed lexiconで受付、自然surface保持・casual query・place/companion・exact count対応。敬常体semantic duplicate統合済み。三人称subject/未来/否定/correctionは残件。event suite 151/151
 - cross-utterance time inheritance(#190): 明示接続詞付きtimeless eventのみ直前frameをpast/future互換で継承。timeless futureもframe前置で受理、複文内frame分離。bare writeはtimeless維持。single-dialogue globalなstate分離は残件。event suite 162/162
 - trained form invariance判断(#191): first-read copy weightはtrained variantでも不完全だが、実generation passage QAは4write x 3query全12組合せ10/10 exact。control_no_memory/in-contextは0/10。production inference pathがfirst-readを吸収するためtrained variant向け追加学習は見送り。残るform-bindingはresponse boundary欠落/未学習schema一般化
+- PyTorch dynamic int8 probe(#192): batch-1 CPUの主要GEMV shapeでfp32より2.16-2.34倍遅く、量化pathは品質評価以前に不採用。base cost削減はMLP幅削減/不要op除去へ進む
 
 ### 学習運用ルール(必読)
 
@@ -116,7 +117,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #191】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #192】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

@@ -3809,3 +3809,17 @@ ingest側の修正:
 検証: importance reconsolidation suiteでgeneric/personal correctionとも`rewrite_present=True`へ回復し、seeded importance時のaccessもbaseline通り`2.0`。event suite **225/225**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true、reconsolidation suiteも全expected pass。production e2eはwarm fact 15ms、新規fact query 32ms、event query 36ms、日本語57msでCPU実用性を維持。
 
 判断: **採用**。correctionはindexだけでなく episodic cacheのground truthも置換するという既存設計へ戻す小さいroot fix。残るlimitationは、初回fact writeは依然lazyに初queryでcache化する設計なこと、correction prefixを持たない曖昧な上書き表現は対象外なこと、event correctionはindex/delete semanticsが主体でこのfact rewrite pathを通らないこと。
+
+## 2026-12-08 #205: intransitive quantity/degreeの保存(採用)
+
+#202でobject eventのpre-object quantityは保存できるようになったが、intransitiveでは`昨日少し休んだ`が`昨日休んだ`、`昨日かなり疲れた`が`昨日疲れた`へ情報損失canonicalizeされていた。さらに、自然なadjunct後位置の`昨日友達と少し泳いだ`はquantityがaction lexiconと一致せず完全に無反応だった。
+
+実装:
+
+- intransitive regexに`たくさん/いっぱい/少し/かなり`のoptional quantityを追加し、adjunctとactionの間へcanonicalize
+- leading quantityは、残りがclosed intransitive lexiconへ確実にmatchする場合だけdropせず、adjunct後ろへ移す。例: `昨日少し友達と泳いだ` -> `昨日友達と少し泳いだ`
+- movement/suru/wo-dropなどclosed lexiconへmatchしない場合は従来通りdropし、#202以前の保守挙動を維持
+
+検証: event suite **228/228**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`58日前友達と少し泳いだ`はqueryで同一surfaceを返し、`少し休みました`/`少し休んだ`は敬常体semantic duplicateとしてcollapseする。production e2eはwarm fact 16ms、新規fact query 32ms、event query 35ms、日本語76ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。closed intransitive lexicon限定なので、morphology guessingなしに自然なdegree位置を保存できる。残るlimitationは、suru/wo-dropのleading quantityは依然dropされること、movement quantityは意味位置が不安定でdropされること、quantity入りintransitiveのcorrection/count照合はquantity省略形と一致しないこと、count renderingは`少し2回休んだ`のような不自然なsurfaceになり得ること。

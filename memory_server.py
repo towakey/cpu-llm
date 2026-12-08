@@ -598,7 +598,7 @@ EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -634,6 +634,9 @@ def normalize_event_lead_adverb(text):
     # keep the meaning by moving it into the action only when the object boundary is explicit
     if 0 < object_index <= 30:
         return rest[:object_index + 1] + quantity + rest[object_index + 1:]
+    intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest)
+    if intransitive and not intransitive.groupdict().get("quantity"):
+        return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
     return rest
 
 
@@ -906,7 +909,8 @@ def parse_event_write(content):
             # surface stays the natural action sentence (`昨日疲れた`). third-person subjects are
             # intentionally unsupported here because subject extraction is object-event oriented
             topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
-            event = canonical_time_word(intransitive.group("time") or "") + event_action_from_match(intransitive)
+            quantity = intransitive.groupdict().get("quantity") or ""
+            event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
             return topic, event
         # high-frequency transitive seed lexicon for casual wo-drop: `コーヒー飲んだ`.
         # stored canonically with を so retrieval/count/correction stay uniform; unsupported

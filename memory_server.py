@@ -1451,6 +1451,33 @@ def retimed_event_text(event, time_word, count=None):
     return text
 
 
+def parse_experience_casual_query(content):
+    # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
+    # types; natural forms are `映画を見た？`, `映画を見たことある？`, `映画覚えてる？`
+    # を-anchored segmentation is unambiguous; を-less uses index keys as the segmentation oracle
+    # (memory-guided, not morphology) — documented risk: an unindexed topic that merely starts
+    # with an indexed one mis-segments to the indexed topic
+    match = re.fullmatch(r"([^をは？\s、。]{1,15})を(?:[^？]{1,15}(?:た|だ|ました)(?:ことある)?|覚えてる|覚えています)(?:か)?？", content)
+    if match:
+        return match.group(1)
+    match = re.fullmatch(r"([^をは？\s、。]{1,15}?)(?:のこと)?覚えて(?:る|います)(?:か)?？", content)
+    if match:
+        return match.group(1)
+    match = re.fullmatch(r"(.+?)(?:た|だ|ました)(?:ことある)?(?:か)?？", content)
+    if match:
+        head = match.group(1)
+        topics = [key for key in experience_index.keys() if not key.startswith("__")]
+        for topic in sorted(topics, key=len, reverse=True):
+            if not head.startswith(topic):
+                continue
+            rest = head[len(topic):]
+            if rest.startswith("を"):
+                rest = rest[1:]
+            if 1 <= len(rest) <= 4:
+                return topic
+    return None
+
+
 def parse_time_query(content):
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
@@ -1504,7 +1531,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
 
 
 FACT_QUERY_RE = re.compile(
-    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|？)"
+    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
 )
 
 
@@ -1531,6 +1558,9 @@ def canonical_user_text(content):
         time_word, future = tq
         time_word = canonical_time_word(time_word)
         return time_word + time_query_suffix(time_word, future)
+    casual_eq = parse_experience_casual_query(content)
+    if casual_eq:
+        return casual_eq + "の経験は？"
     if qm:
         return "好きな" + qm.group(1) + "は？"
     return content
@@ -1713,6 +1743,7 @@ class Handler(BaseHTTPRequestHandler):
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
+                    casual_eq = parse_experience_casual_query(c)
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)
@@ -1735,12 +1766,14 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word, future_query, query_subject)
-                    elif subject_eq or eq:
+                    elif subject_eq or eq or casual_eq:
                         query_subject = None
                         if subject_eq:
                             query_subject, event_topic = subject_eq
-                        else:
+                        elif eq:
                             event_topic = eq.group(1)
+                        else:
+                            event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
                         if query_subject is not None:
                             expected_subject = canonical_subject_query(query_subject)

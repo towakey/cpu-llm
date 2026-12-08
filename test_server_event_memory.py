@@ -220,6 +220,11 @@ casual_cancel_index_empty = srv.experience_index.get("歌舞伎", []) == []
 post("やっぱり25日前苔を育てなかった")
 srv.memory_state = None
 yappari_correction_deleted = srv.experience_index.get("苔", []) == []
+srv.memory_state = None
+casual_eq_expected = "25日前将棋を指した。"
+casual_eq_bare_actual = post("将棋指した？")
+casual_eq_wo_actual = post("将棋を指したことある？")
+casual_eq_memory_actual = post("将棋覚えてる？")
 server.shutdown()
 server.server_close()
 result = {
@@ -362,6 +367,9 @@ result = {
     "multisentence_timeless_exact": multisentence_timeless_actual == multisentence_timeless_expected,
     "casual_cancel_index_empty": casual_cancel_index_empty,
     "yappari_correction_deleted": yappari_correction_deleted,
+    "casual_eq_bare_exact": casual_eq_bare_actual == casual_eq_expected,
+    "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
+    "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

@@ -3276,3 +3276,21 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 - event suite 74/74・全regression無退行
 
 判断: **採用**。bare`ピカチュウ`(？無し)はstatement/query区別がつかないため非対応のまま。
+
+## 2026-12-07 #170: casual experience query(index-guided segmentation)(採用)
+
+最大の残coverage穴: canonical `Xの経験は？`は実ユーザが絶対に打たない形式で、自然な質問`映画を見た？`/`映画を見たことある？`/`映画覚えてる？`/`映画見た？`が全てunknown fallbackに落ちていた。
+
+設計:
+
+- `XをV(まし)た(ことある)?？`と`X(のこと)?覚えてる？`は`を`/frameがanchorで曖昧性なくsegment可能
+- を脱落形`映画見た？`は形態素なしではsegment不能なので、**experience_indexのkeyをoracleにしたmemory-guided segmentation**(最長key prefix+残り1-4字)。形態素lexiconの代わりにmemory内容を使うのはproject philosophyと一致
+- godan過去は`だ`終わり(`読んだ`)なのでframeは`た|だ|ました`
+- indexに無いtopicのを脱落形はsegment不能のままgeneric honest fallbackへ(#169のbare`？`fact suffixが`映画見た`をtopicにした malformed unknownを返すbugをlookbehindで修正)
+
+検証:
+
+- `本読んだ？`/`本を読んだ？`/`本を読んだことある？`/`本覚えてる？`/`本のこと覚えてる？`全て正しくevent retrieval、time/fact queryとの優先順位も正しい
+- event suiteに3 test追加、77/77 bool pass、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。documented risk: indexに無いtopicがindexed topicのprefixで始まる場合(`本棚`vs`本`)を脱落形で誤segmentし得る。頻度低と判断し最長match優先で軽減。

@@ -677,6 +677,37 @@ def parse_event_write(content):
     return topic, event
 
 
+def parse_event_write_multi(content):
+    # sentence-split compound writes: `昨日映画を見た。そして本を読んだ`.
+    # conservative: every clause must parse as an event write; no time inheritance across clauses
+    parts = [part.strip() for part in re.split(r"[。]", content) if part.strip()]
+    if len(parts) < 2:
+        return None
+    results = []
+    inherited_time = ""
+    for part in parts:
+        connective = re.match(r"^(そして|それから|それで)[、]?", part)
+        if connective:
+            part = part[connective.end():]
+        parsed = parse_event_write(part)
+        if not parsed:
+            return None
+        topic, event = parsed
+        # `そして本を読んだ` continues the temporal context of the previous clause;
+        # without a connective the time scope is ambiguous, so no inheritance there
+        event_time = event_time_prefix(event)
+        if connective and not event_time and inherited_time:
+            event = inherited_time + event
+        if event_time:
+            inherited_time = event_time
+        results.append((topic, event))
+    return results
+
+
+def is_event_write_any(content):
+    return bool(parse_event_write(content) or parse_event_write_multi(content))
+
+
 EVENT_NEGATIVE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1576,6 +1607,13 @@ def latest_user_memory_text(messages):
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return canonical_event_text(topic, experience_index.get(topic, []))
+            multi_writes = parse_event_write_multi(content)
+            if multi_writes:
+                for topic, event in multi_writes:
+                    write_experience_event(topic, event)
+                if RECONSOLIDATION_ENABLED:
+                    return ""
+                return "".join(canonical_event_text(topic, experience_index.get(topic, [])) for topic, _ in multi_writes)
             # negative-compound correction: "XはYではなくZです" replaces X's value with Z
             # rather than storing the whole compound as one broken value (found by realworld stress bench)
             neg = re.fullmatch(r"(?:いや|違う|違います|訂正|本当は)?[、。:：\s]*([^は？\s、。]{1,15})は[^。？、]{1,30}ではなく([^。？、]{1,30})(?:です|だ)[。]?", content.strip())
@@ -1709,7 +1747,7 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif not is_fact_write(c) and not parse_event_write(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -1721,7 +1759,7 @@ class Handler(BaseHTTPRequestHandler):
             # ungrounded free-form fragments and the generation cost entirely
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
             write_ack = RECONSOLIDATION_ENABLED and memory_text == "" and bool(
-                parse_event_write(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user)
+                is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user)
             )
             if unknown_reply is not None:
                 text, prompt_tokens, completion_tokens = unknown_reply, 0, 0

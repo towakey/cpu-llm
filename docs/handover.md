@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#164)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#165)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#164反映)
+## 2026-12-07時点の状態と次の手(#165反映)
 
-### 12-06/07セッションの成果(#93-#164、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#165、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -72,7 +72,8 @@
 - casual write form(#161): `なんだ` copulaのvalue corruption修正+`って` topic marker追加。realworld 30/30(writeform category新設)
 - time query casual form(#162): `昨日何した？`/`なにしてた？`/`何があった？`等24 variant受理、helper集約。event suite 65/65
 - event write終助詞(#163): `見たよ`/`見たの`等strip受理。event suite 66/66。を脱落は形態素限界で見送り。4面coverage完
-- て-form複文multi-index(#164): `映画を見て本を読んだ`を両topicへsurface保持index、情報損失解消。event suite 69/69。`見た後`/`そして`接続と部分correctionは残件
+- て-form複文multi-index(#164): `映画を見て本を読んだ`を両topicへsurface保持index、情報損失解消。event suite 69/69。`見た後`接続と部分correctionは残件
+- `。`区切り複文split write(#165): 接続詞time継承付き。event suite 72/72
 
 ### 学習運用ルール(必読)
 
@@ -90,7 +91,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #164】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #165】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

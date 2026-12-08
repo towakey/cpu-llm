@@ -3194,3 +3194,23 @@ Q24複文frontier。probeで`昨日映画を見て本を読んだ`がparseエラ
 - 全regression無退行(realworld 30/30、crowding 20/20+7/7)
 
 判断: **採用**。残限界: `見た後`/`てから`接続はて/で終わりでないため非対応(情報損失は残るが保守的)、複文の部分correction(`いや、本は読んでない`)は現状conservative reject。`そして`接続は将来拡張候補。
+
+## 2026-12-07 #165: `。`区切り複文のsplit write+接続詞time継承(採用)
+
+Q24複文frontier残件。`昨日映画を見た。そして本を読んだ`は全くparseされずevent全体が失われていた(複文連鎖#164とは別の構文)。
+
+設計:
+
+- `。`で分割し、全clauseがevent writeとしてparseできる場合のみ複数eventとして書く(1つでも失敗すれば従来通り全体reject、mixed contentは保守的に非write)
+- 接続詞`そして/それから/それで`をstrip
+- **接続詞付きclauseがtime wordを持たない場合のみ前のtime prefixを継承**(`そして`は時間的文脈の継続を意味するdiscourse semanticsであり、形態素変換ではない)。接続詞無しは時間scopeが曖昧なので継承せずtimeless surface保持。明示的timeは継承をoverride
+- fallback/ack判定を`is_event_write_any`へ集約
+
+検証:
+
+- `昨日映画を見た。そして本を読んだ`→2 events、両方`昨日`付き
+- connective無し`本を読んだ`はtimeless保持、明示的`今日`はoverride
+- mixed content(event+fact)は正しく非write
+- event suiteに3 test追加、72/72 bool pass、全regression無退行
+
+判断: **採用**。timeless eventはdate indexを持たずtopic queryからのみ到達可能(保守的degradationとして意図的)。

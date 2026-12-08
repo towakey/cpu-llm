@@ -204,6 +204,15 @@ compound_main_actual = post("落語の経験は？")
 compound_extra_actual = post("浮世絵の経験は？")
 srv.memory_state = None
 compound_time_actual = post("25日前は何をした？")
+post("25日前将棋を指した。そして折り紙を折った")
+post("25日前囲碁を打った。チェスを指した")
+srv.memory_state = None
+multisentence_first_expected = "25日前将棋を指した。"
+multisentence_first_actual = post("将棋の経験は？")
+multisentence_second_expected = "25日前折り紙を折った。"
+multisentence_second_actual = post("折り紙の経験は？")
+multisentence_timeless_expected = "チェスを指した。"
+multisentence_timeless_actual = post("チェスの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -341,6 +350,9 @@ result = {
     "compound_extra_exact": compound_extra_actual == compound_expected,
     "compound_time_actual": compound_time_actual,
     "compound_time_exact": compound_time_actual.count("落語を聞いて浮世絵を見た") == 1,
+    "multisentence_first_exact": multisentence_first_actual == multisentence_first_expected,
+    "multisentence_second_exact": multisentence_second_actual == multisentence_second_expected,
+    "multisentence_timeless_exact": multisentence_timeless_actual == multisentence_timeless_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

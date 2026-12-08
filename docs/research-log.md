@@ -3373,3 +3373,18 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 - event suite 86/86(negmove追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。テスト設計gotcha再確認: topic-experience unknown応答はtopic自体を含むため`topic in response`による不在確認は不可(event surfaceで確認)。
+
+## 2026-12-07 #177: も object marker(採用)
+
+自然会話診断#2で`そして蕎麦も打った`がtotal lossになると判明。追加列挙の`も`は日本語で頻出。
+
+実装: EVENT_MO_WRITE_REを別regexとして追加し、parse_event_writeのfallbackとして配線。conservative設計:
+
+- 入力にをを含む場合は通常path優先(混在formを誤parseしない)
+- topicがtime wordの場合reject(`今日も走った`の副詞的もを誤解しない)。副詞的もformはhonest unknownに留まる
+- 格納はcanonicalを形(`蕎麦を打った`)で、retrieval/count/correction機構をuniformに保つ。additive nuanceはmemory的に不要
+- multi-sentence chainのtime inheritanceも動作(`昨日うどんを作った。そして蕎麦も打った`→両方昨日)
+
+検証: event suite 89/89(mo追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。実装中にtime word topic化bugを自分で踏みguard追加、coverage probe駆動の有効性を再確認。

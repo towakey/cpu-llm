@@ -506,6 +506,11 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
+EVENT_MO_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
+)
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -683,6 +688,19 @@ def parse_event_write(content):
         topic = match.group("topic")
         event = canonical_time_word(match.group("time") or "") + topic + "を" + event_action_from_match(match)
         return topic, event
+    if "を" not in normalized:
+        # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/
+        # correction machinery stays uniform; the additive nuance is not memory-relevant.
+        # conservative: mixed を-inputs and adverbial `今日も` forms never reach here
+        mo = EVENT_MO_WRITE_RE.fullmatch(normalized)
+        # `今日も走った` uses adverbial も on the time word; without the guard the time word
+        # itself becomes the topic. reject topics that are time words
+        if mo and re.fullmatch(EVENT_TIME_PATTERN, mo.group("topic")):
+            mo = None
+        if mo and not is_future_time_word(mo.group("time") or ""):
+            topic = mo.group("topic")
+            event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
+            return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,

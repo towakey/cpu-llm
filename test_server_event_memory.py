@@ -238,6 +238,10 @@ interjection_actual = post("草の経験は？")
 post("10日後コンサートを予約する")
 srv.memory_state = None
 negcancel_before = post("10日後何をする？")
+mo_write = post("25日前蕎麦も打った")
+srv.memory_state = None
+mo_query = post("蕎麦の経験は？")
+mo_multi = post("25日前うどんを作った。そして蕎麦も打った")
 negmove_write = post("明日歯科医院に行く")
 negmove_cancel = post("やっぱり明日歯科医院に行かない")
 srv.memory_state = None
@@ -401,6 +405,9 @@ result = {
     "negmove_cancel_exact": negmove_cancel == "はい。",
     # the topic-experience unknown reply embeds the topic itself, so check the event surface
     "negmove_gone": "行く" not in negmove_after,
+    "mo_write_exact": mo_write == "はい。",
+    "mo_query_exact": mo_query == "25日前蕎麦を打った。",
+    "mo_multi_exact": mo_multi == "はい。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

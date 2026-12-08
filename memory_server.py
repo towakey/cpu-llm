@@ -1231,7 +1231,7 @@ def event_compound_topics(event):
     action = event[boundary + 1:]
     main_topic = event[:boundary]
     main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
-    topics = re.findall(r"[てで]([^を、。]{1,15})を", action)
+    topics = re.findall(r"[てで]、?([^を、。]{1,15})を", action)
     return [topic for topic in dict.fromkeys(topics) if topic != main_topic]
 
 

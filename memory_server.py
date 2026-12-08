@@ -524,7 +524,7 @@ EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -634,6 +634,9 @@ def normalize_event_lead_adverb(text):
     # keep the meaning by moving it into the action only when the object boundary is explicit
     if 0 < object_index <= 30:
         return rest[:object_index + 1] + quantity + rest[object_index + 1:]
+    movement = EVENT_MOVEMENT_RE.fullmatch(rest)
+    if movement and not movement.groupdict().get("quantity"):
+        return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action")
     intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest)
     if intransitive and not intransitive.groupdict().get("quantity"):
         return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
@@ -906,7 +909,8 @@ def parse_event_write(content):
         topic = movement.group("topic")
         if "と" in topic or "や" in topic:
             return None
-        event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + topic + movement.group("particle") + movement.group("action")
+        quantity = movement.groupdict().get("quantity") or ""
+        event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
         return topic, event
     if "を" not in normalized and "へ" not in normalized:
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)

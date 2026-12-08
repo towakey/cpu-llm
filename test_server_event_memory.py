@@ -383,6 +383,10 @@ quantity_dropwo_write = post("60日前少しせんべい食べた")
 srv.memory_state = None
 quantity_dropwo_query = post("せんべいの経験は？")
 quantity_suru_semdup_ok = srv.without_duplicate_past_surfaces(["昨日少し掃除しました", "昨日少し掃除した"], "掃除") == ["昨日少し掃除した"]
+quantity_movement_write = post("63日前友達と少し銀行に行った")
+srv.memory_state = None
+quantity_movement_query = post("銀行の経験は？")
+quantity_movement_semdup_ok = srv.without_duplicate_past_surfaces(["昨日友達と少し銀行に行きました", "昨日友達と少し銀行に行った"], "銀行") == ["昨日友達と少し銀行に行った"]
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -395,6 +399,9 @@ degree_intrans_parse_ok = all(
         ("昨日少し友達と掃除した", ("掃除", "昨日友達と少し掃除した")),
         ("昨日少しせんべい食べた", ("せんべい", "昨日せんべいを少し食べた")),
         ("昨日友達と少しせんべい食べた", ("せんべい", "昨日せんべいを少し友達と食べた")),
+        ("昨日少し銀行に行った", ("銀行", "昨日少し銀行に行った")),
+        ("昨日友達と少し銀行に行った", ("銀行", "昨日友達と少し銀行に行った")),
+        ("昨日少し友達と銀行に行った", ("銀行", "昨日友達と少し銀行に行った")),
     )
 )
 suru_companion_write = post("43日前母と電話した")
@@ -824,6 +831,10 @@ result = {
     "quantity_dropwo_query_exact": quantity_dropwo_query == "60日前せんべいを少し食べた。",
     "quantity_dropwo_query_actual": quantity_dropwo_query,
     "quantity_suru_semdup_collapsed": quantity_suru_semdup_ok,
+    "quantity_movement_write_exact": quantity_movement_write == "はい。",
+    "quantity_movement_query_exact": quantity_movement_query == "63日前友達と少し銀行に行った。",
+    "quantity_movement_query_actual": quantity_movement_query,
+    "quantity_movement_semdup_collapsed": quantity_movement_semdup_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

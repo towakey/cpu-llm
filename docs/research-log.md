@@ -3838,3 +3838,17 @@ ingest側の修正:
 検証: event suite **233/233**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`59日前友達と少し掃除した`はqueryで同一surface、`60日前少しせんべい食べた`は`60日前せんべいを少し食べた`で返る。quantityを含むobject negative correction(`いや、61日前少しせんべいを食べなかった`)はcancelできる。production e2eはwarm fact 18ms、新規fact query 29ms、event query 45ms、日本語55ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。自然なadjunct後quantityのsilent corruptionを除去しつつ、object/wo-drop/suru/intransitiveの主要past eventでdegree保存が揃った。残るlimitationは、movement quantityがdropされること、quantity省略correctionはquantity入りstored actionと一致しないこと、suru eventのcorrection/count grammarが未対応なこと、`少しずつ`のような複合程度表現を正確なmorphologyとしては扱えないこと。
+
+## 2026-12-08 #207: movement quantity/degreeの保存(採用)
+
+#206まででobject/wo-drop/suru/intransitiveのquantityは保存できるようになったが、movementだけ`昨日少しコンビニに行った`が`昨日コンビニに行った`へ情報損失していた。movementは`を` object schemaへ寄せられないが、ここでは意味を再配置せず自然なsurface順をそのまま保存する方が安全と判断した。
+
+実装:
+
+- movement regexに`たくさん/いっぱい/少し/かなり`のoptional quantityを追加
+- quantityはadjunctの後・destinationの前という入力の自然位置を保持。例: `昨日少し友達と銀行に行った` -> `昨日友達と少し銀行に行った`
+- `友達と少し銀行に行った`も同一canonical surfaceとしてparseし、敬体/常体semantic duplicateは既存機構でcollapseする
+
+検証: event suite **236/236**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`63日前友達と少し銀行に行った`はqueryで同一surfaceを返す。production e2eはwarm fact 15ms、新規fact query 29ms、event query 32ms、日本語55ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。主要past event type(object/wo-drop/suru/intransitive/movement)でleading/adjunct後quantityの保存が揃った。残るlimitationは、movement correction/count grammarが従来通り未対応なこと、quantity省略correctionはquantity入りstored actionと一致しないこと、`少しずつ`のような複合程度表現や`かなり`の程度対象を真のmorphology/意味解析では扱えないこと。

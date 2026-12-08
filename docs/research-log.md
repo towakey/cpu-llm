@@ -3621,3 +3621,21 @@ form-invariant retrieval key frontierへ入る前に、学習なしで現行v7�
 | 96->640 | 22.8 | 49.3 | 2.16x |
 
 判断: **不採用**。品質評価以前にcostが全shapeで約2.2倍悪化するため、PyTorch dynamic quantizationは現行batch-1 CPU decodeへ使えない。原因はweight int8化のgainよりactivation quantization/dequant dispatch overheadが大きいことと推測されるが、詳細プロファイルは行わない。custom weight-only int8 kernelなら別結果になり得るが、現行base modelの小op群へ自前SIMD kernelを足す複雑性はCPU実用性の目的に反する。量化より、MLP幅削減や不要op除去などmodel shape側の削減を優先する。
+
+## 2026-12-08 #193: bitwise-exact inference op削減/fusion(採用)
+
+#192でdynamic quantizationを却下したため、品質に触れないop数削減へ進めた。学習・重み・出力分布は変えず、read-only generationでdeadなmemory write projectionをskipし、RoPE表を事前計算+q/k共有化、eval時だけq/k/v・SwiGLU w1/w3・memory read z projectionを連結GEMMへまとめた。training pathは従来の個別projectionを使い、fused weightはdevice/dtype/weight versionでinvalidateする。
+
+対象:
+
+- update=Falseではsk/sv/cv/cv_tok/theta/eta/alphaを計算しない。SEMANTIC_WRITE=0ではsk/svもwrite中に計算しない
+- RoPE cos/sinを512positionまでmodule buffer化し、q/kで同一factorsを共有
+- eval-only: attention q/k/vを1回、SwiGLU w1/w3を1回、memory readのsq/cz/context_betaを1回のF.linearへ集約
+
+正確性: `test_readonly_dead_projections.py`でtraining/unfused pathとeval/fused pathのlogitsがbitwise一致し、dead write projectionをraise moduleへ置換してもread-only output不変を確認。空cache/2fact memory state付きincremental decodeでも旧mainと固定sampleのlogits hash・greedy列が一致した。
+
+速度: 500step empty decodeをbase/new交互2set x2回で比較し、paired medianは10.276→9.678ms/token平均で約5.8%削減(個別pairは2.5-7.8%、VM noiseあり)。production e2e 3repeatではwarm fact 16-17msで同等、wiki query central 37→36ms、new fact query 35→33ms、event query 41→37ms程度で退行なし。80fact write probeはbase/new差がrun noiseより小さく有意とは言えない。
+
+検証: memory scaling 49/49、multiturn全noise 10/10、漢字/実語copy 10/10、event suite 162/162、realworld 34/34、crowding 20/20+7/7、absolute suite全true。
+
+判断: **採用**。再学習なし・bitwise exact・全regression無退行で、base model小op overheadを小さく削る。残るcost frontierはMLP幅/head shapeやconv/attention cacheのメモリコピー削減だが、次の大きな削減にはmodel shape変更か学習が必要。

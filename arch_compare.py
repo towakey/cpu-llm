@@ -80,6 +80,17 @@ class TinyTransformer(nn.Module):
         return self.head(self.ln_f(x))
 
 
+def cached_fused_weight(owner, cache_name, weights, device, dtype):
+    key = (device, dtype) + tuple((weight.data_ptr(), weight._version) for weight in weights)
+    cached = getattr(owner, cache_name, None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    with torch.no_grad():
+        fused = torch.cat([weight.detach() for weight in weights], dim=0).to(device=device, dtype=dtype)
+    setattr(owner, cache_name, (key, fused))
+    return fused
+
+
 class RMSNorm(nn.Module):
     def __init__(self, dim):
         super().__init__()
@@ -102,13 +113,27 @@ class RoPEAttention(nn.Module):
         half = self.head_dim // 2
         inv_freq = 1.0 / (10000 ** (torch.arange(half, dtype=torch.float32) / half))
         self.register_buffer("inv_freq", inv_freq, persistent=False)
+        # positional frequencies are fixed; generation otherwise recomputes the same trig tables twice per token
+        rope_positions = 512
+        freqs = torch.outer(torch.arange(rope_positions, dtype=torch.float32), inv_freq)
+        self.register_buffer("rope_cos_cached", freqs.cos(), persistent=False)
+        self.register_buffer("rope_sin_cached", freqs.sin(), persistent=False)
 
-    def apply_rope(self, x, offset=0):
+    def rope_factors(self, seq_len, offset, device):
+        end = offset + seq_len
+        if end <= self.rope_cos_cached.size(0):
+            cos = self.rope_cos_cached[offset:end][None, None, :, :]
+            sin = self.rope_sin_cached[offset:end][None, None, :, :]
+        else:
+            pos = torch.arange(offset, end, device=device, dtype=self.inv_freq.dtype)
+            freqs = torch.outer(pos, self.inv_freq)
+            cos = freqs.cos()[None, None, :, :]
+            sin = freqs.sin()[None, None, :, :]
+        return cos, sin
+
+    def apply_rope(self, x, offset=0, factors=None):
         half = x.size(-1) // 2
-        pos = torch.arange(offset, offset + x.size(2), device=x.device, dtype=self.inv_freq.dtype)
-        freqs = torch.outer(pos, self.inv_freq)
-        cos = freqs.cos()[None, None, :, :]
-        sin = freqs.sin()[None, None, :, :]
+        cos, sin = factors or self.rope_factors(x.size(2), offset, x.device)
         x1, x2 = x[..., :half], x[..., half:]
         return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
 
@@ -117,11 +142,22 @@ class RoPEAttention(nn.Module):
 
     def project_qkv(self, x, offset=0):
         bsz, seq_len, _ = x.shape
-        q = self.q_proj(x).reshape(bsz, seq_len, self.n_head, self.head_dim).transpose(1, 2)
-        k = self.k_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
-        v = self.v_proj(x).reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
-        q = self.apply_rope(q, offset)
-        k = self.apply_rope(k, offset)
+        if self.training:
+            q_raw = self.q_proj(x)
+            k_raw = self.k_proj(x)
+            v_raw = self.v_proj(x)
+        else:
+            fused = cached_fused_weight(self, "_qkv_fused", [self.q_proj.weight, self.k_proj.weight, self.v_proj.weight], x.device, x.dtype)
+            qkv = F.linear(x, fused)
+            q_width = self.n_head * self.head_dim
+            kv_width = self.kv_heads * self.head_dim
+            q_raw, k_raw, v_raw = qkv.split([q_width, kv_width, kv_width], dim=-1)
+        q = q_raw.reshape(bsz, seq_len, self.n_head, self.head_dim).transpose(1, 2)
+        k = k_raw.reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
+        v = v_raw.reshape(bsz, seq_len, self.kv_heads, self.head_dim).transpose(1, 2)
+        factors = self.rope_factors(seq_len, offset, x.device)
+        q = self.apply_rope(q, offset, factors)
+        k = self.apply_rope(k, offset, factors)
         if self.kv_heads != self.n_head:
             k = k.repeat_interleave(self.n_head // self.kv_heads, dim=1)
             v = v.repeat_interleave(self.n_head // self.kv_heads, dim=1)
@@ -152,7 +188,11 @@ class SwiGLU(nn.Module):
         self.w3 = nn.Linear(N_EMBD, hidden, bias=False)
 
     def forward(self, x):
-        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+        if self.training:
+            return self.w2(F.silu(self.w1(x)) * self.w3(x))
+        fused = cached_fused_weight(self, "_w13_fused", [self.w1.weight, self.w3.weight], x.device, x.dtype)
+        gate, value = F.linear(x, fused).chunk(2, dim=-1)
+        return self.w2(F.silu(gate) * value)
 
 
 class ModernTransformerBlock(nn.Module):
@@ -1214,18 +1254,37 @@ class DualNextTokenMemoryBlock(nn.Module):
             # generation needs only the final memory output; sparse shifted inputs below keep prior-token context
             residual = residual[:, -1:]
             z = z[:, -1:]
-        sq = F.normalize(self.sq_proj(z), dim=-1)
-        sk = F.normalize(self.sk_proj(z), dim=-1)
-        sv = self.sv_proj(z)
+        fuse_read_projections = (
+            not update and not self.training and self.hidden_key and self.split_key_score
+            and hasattr(self, "context_beta_proj")
+        )
+        hidden_context = None
+        if fuse_read_projections:
+            fused = cached_fused_weight(
+                self, "_read_z_fused",
+                [self.sq_proj.weight, self.cz_key_proj.weight, self.context_beta_proj.weight],
+                z.device, z.dtype,
+            )
+            z_projected = F.linear(z, fused)
+            sq = F.normalize(z_projected[..., :self.semantic_dim], dim=-1)
+            hidden_context = F.normalize(z_projected[..., self.semantic_dim:self.semantic_dim + self.hidden_key_dim], dim=-1)
+            beta_raw = z_projected[..., -1] + self.context_beta_proj.bias.squeeze(0)
+            context_beta = torch.sigmoid(beta_raw) * self.hidden_beta_scale
+        else:
+            sq = F.normalize(self.sq_proj(z), dim=-1)
+        semantic_write = update and semantic_update and self.semantic_write_enabled
+        sk = F.normalize(self.sk_proj(z), dim=-1) if semantic_write else None
+        sv = self.sv_proj(z) if semantic_write else None
         prev_input = F.pad(token_input[:, :-1], (0, 0, 1, 0)) if token_input is not None else torch.zeros_like(z)
         source_input = token_input if token_input is not None else z
         if fast_last_only:
             prev_input = prev_input[:, -1:]
             source_input = source_input[:, -1:]
-        context_beta = torch.ones(z.size(0), z.size(1), device=z.device, dtype=z.dtype)
-        if self.hidden_key and self.split_key_score and hasattr(self, "context_beta_proj"):
-            context_beta = torch.sigmoid(self.context_beta_proj(z)).squeeze(-1)
-            context_beta = context_beta * self.hidden_beta_scale
+        if not fuse_read_projections:
+            context_beta = torch.ones(z.size(0), z.size(1), device=z.device, dtype=z.dtype)
+            if self.hidden_key and self.split_key_score and hasattr(self, "context_beta_proj"):
+                context_beta = torch.sigmoid(self.context_beta_proj(z)).squeeze(-1)
+                context_beta = context_beta * self.hidden_beta_scale
         if self.sparse_key and token_ids is not None:
             shifted = [token_ids]
             for _shift in range(2):
@@ -1250,7 +1309,7 @@ class DualNextTokenMemoryBlock(nn.Module):
             sparse = torch.cat(parts, dim=-1) / math.sqrt(scale)
             cq = ck = F.normalize(sparse, dim=-1)
             if self.hidden_key:
-                context = F.normalize(self.cz_key_proj(z), dim=-1)
+                context = hidden_context if hidden_context is not None else F.normalize(self.cz_key_proj(z), dim=-1)
                 cq = ck = F.normalize(torch.cat([context * self.hidden_key_scale, cq], dim=-1), dim=-1)
             if self.hybrid_key:
                 dense_cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
@@ -1266,14 +1325,17 @@ class DualNextTokenMemoryBlock(nn.Module):
                     context = self.context_decay * context + context_steps[:, step]
                 context = F.normalize(torch.stack(contexts, dim=1), dim=-1)
                 cq = ck = F.normalize(torch.cat([cq, context * self.context_key_scale], dim=-1), dim=-1)
-            cv = self.cv_tok_proj(source_input)
+            cv = self.cv_tok_proj(source_input) if update else None
         else:
             cq = F.normalize(self.cq_proj(source_input) + self.cq_prev_proj(prev_input), dim=-1)
             ck = F.normalize(self.ck_proj(source_input) + self.ck_prev_proj(prev_input), dim=-1)
-            cv = self.cv_proj(z)
-        theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
-        eta = torch.sigmoid(self.eta_proj(z))
-        alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
+            cv = self.cv_proj(z) if update else None
+        if update:
+            theta = torch.sigmoid(self.theta_proj(z)) * self.theta_scale
+            eta = torch.sigmoid(self.eta_proj(z))
+            alpha = torch.sigmoid(self.alpha_proj(z)) * self.alpha_scale
+        else:
+            theta = eta = alpha = None
         if last_only and not update:
             # generation uses only the final logits; with memory last, earlier memory outputs are dead
             residual = residual[:, -1:]

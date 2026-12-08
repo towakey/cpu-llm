@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#192)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#193)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#192反映)
+## 2026-12-08時点の状態と次の手(#193反映)
 
-### 12-06/08セッションの成果(#93-#192、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#193、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -100,6 +100,7 @@
 - cross-utterance time inheritance(#190): 明示接続詞付きtimeless eventのみ直前frameをpast/future互換で継承。timeless futureもframe前置で受理、複文内frame分離。bare writeはtimeless維持。single-dialogue globalなstate分離は残件。event suite 162/162
 - trained form invariance判断(#191): first-read copy weightはtrained variantでも不完全だが、実generation passage QAは4write x 3query全12組合せ10/10 exact。control_no_memory/in-contextは0/10。production inference pathがfirst-readを吸収するためtrained variant向け追加学習は見送り。残るform-bindingはresponse boundary欠落/未学習schema一般化
 - PyTorch dynamic int8 probe(#192): batch-1 CPUの主要GEMV shapeでfp32より2.16-2.34倍遅く、量化pathは品質評価以前に不採用。base cost削減はMLP幅削減/不要op除去へ進む
+- bitwise-exact inference op削減/fusion(#193): read-only dead projection skip、RoPE共有、eval-only qkv/SwiGLU/memory read連結GEMM。empty decode paired median約5.8%削減、production e2e退行なし、event 162/162を含む全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -111,13 +112,13 @@
 ### 残りfrontier(優先度順)
 
 1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、無敬称人名/subject-topic ambiguity、複文parser、複合動詞/否定/継続相の実行status意味論、cancellation後のstatus履歴/複数plan/複雑surface、一般名词+`と`の真の並列object ambiguity
-2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。free-form scanのindex/top-k構造は#151で上限10-13%と評価し見送り。cross-chunk capacityは#154でraw cache約500 topics wallと判明しserver hierarchical設計の妥当性を裏付け。残りはcache ids照合/write-time episode metadata、eviction/importance/semantic retrieval管理、base model op数削減(quantization/fusion)の品質影響評価
+2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。free-form scanのindex/top-k構造は#151で上限10-13%と評価し見送り。cross-chunk capacityは#154でraw cache約500 topics wallと判明しserver hierarchical設計の妥当性を裏付け。残りはcache ids照合/write-time episode metadata、eviction/importance/semantic retrieval管理、MLP幅/head shapeなど学習を伴うbase model shape削減
 3. form-binding残件: #191でtrained write/query variantは実generation全12組合せ10/10と判明し、追加学習は見送り。残るのは`\n応答: ` boundary欠落や未学習schemaへの一般化。serverは常にboundaryを入れるため、次はcanonicalization coverage外の実使用form収集か、boundary-less raw modelが必要になった場合だけ学習/architecture実験を判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #192】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #193】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -169,7 +170,7 @@
 - ランダムcopy scaling: 49/49 / multiturn noise耐性: 全level 10/10 / interference満点
 - crowding stress: personal recall **20/20** + wiki-interleave 7/7 / realworld stress **34/34**(#185)
 - 実語copy 10/10 / 漢字copy 10/10(byte-level fallbackで開語彙)
-- 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では10.380ms/token(6.228ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)
+- 長文value len12-40全て5/5 / 速度: 従来計測CPU 1.4-2ms/char・応答0.04-0.1秒。2026-12-07 VM再測では10.380ms/token(6.228ms/char、3token短答)、hierarchical stress HTTP mean 0.1651s/query(cap160)。#193同日A/Bではempty decode paired mean 10.276→9.678ms/token
 
 ## 突破済みの大きな問題
 

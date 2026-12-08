@@ -197,6 +197,13 @@ post("25日前苔を育てたよ")
 srv.memory_state = None
 particle_write_expected = "25日前苔を育てた。"
 particle_write_actual = post("苔の経験は？")
+post("25日前落語を聞いて浮世絵を見た")
+srv.memory_state = None
+compound_expected = "25日前落語を聞いて浮世絵を見た。"
+compound_main_actual = post("落語の経験は？")
+compound_extra_actual = post("浮世絵の経験は？")
+srv.memory_state = None
+compound_time_actual = post("25日前は何をした？")
 server.shutdown()
 server.server_close()
 result = {
@@ -330,6 +337,10 @@ result = {
     "casual_time_no_particle_exact": casual_time_no_particle_actual == casual_time_expected,
     "casual_time_takke_exact": casual_time_takke_actual == casual_time_expected,
     "particle_write_exact": particle_write_actual == particle_write_expected,
+    "compound_main_exact": compound_main_actual == compound_expected,
+    "compound_extra_exact": compound_extra_actual == compound_expected,
+    "compound_time_actual": compound_time_actual,
+    "compound_time_exact": compound_time_actual.count("落語を聞いて浮世絵を見た") == 1,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

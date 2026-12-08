@@ -3173,3 +3173,24 @@ fact側(#160/#161)と同じcoverage測定をevent time queryへ適用。canonica
 - 全regression無退行(realworld 30/30、crowding 20/20+7/7)
 
 判断: **採用**。残るuncovered: `昨日映画見た`(を脱落)はobject境界が形態素なしでは決定できず曖昧性が本質的なので見送り、`昨日さ、映画を見た`(間投詞)は稀なので見送り。#160-163でfact query/fact write/time query/event writeの4面coverage揃った。
+
+## 2026-12-07 #164: て-form複文eventのmulti-index(採用)
+
+Q24複文frontier。probeで`昨日映画を見て本を読んだ`がparseエラーにならず、topic `映画`・action `見て本を読んだ`の1 eventとして保存され、**`本の経験は？`で何も返らない無言の情報損失**と判明。実使用で複文は頻出なので重大。
+
+設計: 形態素変換(て-form→過去形)はproject原則(risky変換よりsurface保持)に反するため行わず、**full surfaceを複数topicにindex**する保守的semanticsを採用:
+
+- `昨日映画を見て本を読んだ`は`映画`と`本`両方のtopic listに入る
+- どちらでqueryしてもfull surface`昨日映画を見て本を読んだ。`が返る(どちらの質問に対しても事実として正確)
+- count/date/orderは1 utteranceとして1回だけ登録(重複計上なし)
+- time queryはevent string keyで自然にdedupe
+
+抽出: action内の`[てで]([^を、。]{1,15})を`パターンで連鎖topicを検出。`ことを`構文(`作ることを学んだ`)は前字がて/ででないため自然にrejectされ、同一topic連鎖(`作って食べた`)も重複なし。
+
+検証:
+
+- 5 parse test全て正解(複文2 topic/3 topic、ことを構文・同一topicの非分割)
+- event suiteにmain/extra topic retrieval+time query dedupe test追加、69/69 bool pass
+- 全regression無退行(realworld 30/30、crowding 20/20+7/7)
+
+判断: **採用**。残限界: `見た後`/`てから`接続はて/で終わりでないため非対応(情報損失は残るが保守的)、複文の部分correction(`いや、本は読んでない`)は現状conservative reject。`そして`接続は将来拡張候補。

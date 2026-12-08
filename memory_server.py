@@ -1221,6 +1221,20 @@ def without_duplicate_future_surfaces(events):
     return [event for event in events if future_surface_key(event) is None or event in keep]
 
 
+def event_compound_topics(event):
+    # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
+    # index the full surface under each chained topic so no event is silently lost;
+    # counts/dates stay single because the surface is one utterance
+    boundary = event.find("を")
+    if boundary < 0:
+        return []
+    action = event[boundary + 1:]
+    main_topic = event[:boundary]
+    main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
+    topics = re.findall(r"[てで]([^を、。]{1,15})を", action)
+    return [topic for topic in dict.fromkeys(topics) if topic != main_topic]
+
+
 def write_experience_event(topic, event):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
     DISCOURSE_LAST_EVENT = event
@@ -1236,6 +1250,10 @@ def write_experience_event(topic, event):
             order.append(event)
     else:
         counts[event] = counts.get(event, 1) + 1
+    for extra in event_compound_topics(event):
+        extra_events = experience_index.setdefault(extra, [])
+        if event not in extra_events:
+            extra_events.append(event)
     write_date = event_write_date(event)
     if write_date:
         date_counts = event_date_counts(event).copy()

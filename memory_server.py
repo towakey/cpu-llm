@@ -536,6 +536,26 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
+EVENT_INTRANSITIVE_ACTION_TOPICS = {
+    "疲れた": "疲れ", "疲れました": "疲れ",
+    "寝た": "寝", "寝ました": "寝",
+    "起きた": "起き", "起きました": "起き",
+    "走った": "走り", "走りました": "走り",
+    "歩いた": "歩き", "歩きました": "歩き",
+    "泳いだ": "泳ぎ", "泳ぎました": "泳ぎ",
+    "遊んだ": "遊び", "遊びました": "遊び",
+    "泣いた": "泣き", "泣きました": "泣き",
+    "笑った": "笑い", "笑いました": "笑い",
+    "休んだ": "休み", "休みました": "休み",
+    "困った": "困り", "困りました": "困り",
+}
+EVENT_INTRANSITIVE_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -745,6 +765,14 @@ def parse_event_write(content):
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
     if "を" not in normalized and "に" not in normalized and "へ" not in normalized:
+        intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
+        if intransitive and not is_future_time_word(intransitive.group("time") or ""):
+            # objectless intransitive events are indexed under the verb-stem key, but the stored
+            # surface stays the natural action sentence (`昨日疲れた`). third-person subjects are
+            # intentionally unsupported here because subject extraction is object-event oriented
+            topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
+            event = canonical_time_word(intransitive.group("time") or "") + event_action_from_match(intransitive)
+            return topic, event
         # high-frequency transitive seed lexicon for casual wo-drop: `コーヒー飲んだ`.
         # stored canonically with を so retrieval/count/correction stay uniform; unsupported
         # verbs remain honest unknown rather than risking unconstrained morphology guesses
@@ -1258,6 +1286,9 @@ def counted_event_text(event, count=None):
     if match:
         adjunct, bare_action = split_event_adjunct(match.group("action"))
         return time_word + match.group("topic") + "を" + adjunct + str(count) + "回" + bare_action
+    for action in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True):
+        if rest.endswith(action):
+            return time_word + rest[:-len(action)] + str(count) + "回" + action
     return event + "（" + str(count) + "回）"
 
 
@@ -1490,6 +1521,20 @@ def object_event_action_parts(topic, event):
     return split_event_adjunct(rest[len(prefix):])
 
 
+def intransitive_event_action_parts(topic, event):
+    if topic not in EVENT_INTRANSITIVE_ACTION_TOPICS.values():
+        return None
+    rest = event[len(event_time_prefix(event)):]
+    for action in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True):
+        if rest.endswith(action):
+            return rest[:-len(action)], action
+    return None
+
+
+def semantic_event_action_parts(topic, event):
+    return object_event_action_parts(topic, event) or intransitive_event_action_parts(topic, event)
+
+
 def event_temporal_identity(event):
     dates = frozenset(stored_event_dates(event))
     if dates:
@@ -1524,8 +1569,8 @@ def same_semantic_past_event(topic, event_a, event_b):
     # cross-prefix merges are allowed only between forms that are both whole-day precision
     if prefix_a != prefix_b and not (day_precision_time_prefix(prefix_a) and day_precision_time_prefix(prefix_b)):
         return False
-    parts_a = object_event_action_parts(topic, event_a)
-    parts_b = object_event_action_parts(topic, event_b)
+    parts_a = semantic_event_action_parts(topic, event_a)
+    parts_b = semantic_event_action_parts(topic, event_b)
     if not parts_a or not parts_b or parts_a[0] != parts_b[0]:
         return False
     return past_action_surface_match(parts_a[1], parts_b[1])
@@ -1756,6 +1801,9 @@ def parse_experience_casual_query(content):
     # を-anchored segmentation is unambiguous; を-less uses index keys as the segmentation oracle
     # (memory-guided, not morphology) — documented risk: an unindexed topic that merely starts
     # with an indexed one mis-segments to the indexed topic
+    intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
+    if intransitive:
+        return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
     match = re.fullmatch(r"([^をは？\s、。]{1,15})を(?:[^？]{1,15}(?:た|だ|ました)(?:ことある)?|覚えてる|覚えています)(?:か)?？", content)
     if match:
         return match.group(1)

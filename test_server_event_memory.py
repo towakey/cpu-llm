@@ -288,6 +288,33 @@ mealframe_day_write = post("昨日の夜ご飯に親子丼を食べた")
 srv.memory_state = None
 mealframe_day_query = post("親子丼の経験は？")
 mealframe_object_kept = srv.parse_event_write("夜ご飯を食べた") == ("夜ご飯", "夜ご飯を食べた")
+intrans_write = post("37日前疲れた")
+srv.memory_state = None
+intrans_time_query = post("37日前は何をした？")
+srv.memory_state = None
+intrans_topic_query = post("疲れの経験は？")
+intrans_casual_query = post("疲れた？")
+intrans_polite_write = post("38日前寝ました")
+srv.memory_state = None
+intrans_polite_query = post("寝の経験は？")
+intrans_place_write = post("39日前公園で走った")
+srv.memory_state = None
+intrans_place_query = post("走りの経験は？")
+intrans_place_casual = post("走った？")
+intrans_companion_parse = srv.parse_event_write("昨日友達と泳いだ")
+intrans_third_rejected = srv.parse_event_write("彼は疲れた") is None
+intrans_timeless_write = post("休んだ")
+srv.memory_state = None
+intrans_timeless_query = post("休みの経験は？")
+post("40日前遊びました")
+post("40日前遊んだ")
+srv.memory_state = None
+intrans_semdup_query = post("遊びの経験は？")
+intrans_semdup_index_ok = srv.experience_index.get("遊び") == ["40日前遊びました", "40日前遊んだ"]
+post("41日前泣いた")
+post("41日前泣いた")
+srv.memory_state = None
+intrans_count_query = post("泣きの経験は？")
 post("32日前麦茶を飲みました")
 post("32日前麦茶を飲んだ")
 srv.memory_state = None
@@ -546,6 +573,23 @@ result = {
     "connective_query_actual": connective_query,
     "only_query_actual": only_query,
     "topicwa_query_actual": topicwa_query,
+    "intrans_write_exact": intrans_write == "はい。",
+    "intrans_time_exact": intrans_time_query == "37日前疲れた。",
+    "intrans_topic_exact": intrans_topic_query == "37日前疲れた。",
+    "intrans_casual_exact": intrans_casual_query == "37日前疲れた。",
+    "intrans_polite_exact": intrans_polite_query == "38日前寝ました。",
+    "intrans_place_exact": intrans_place_query == "39日前公園で走った。",
+    "intrans_place_casual_exact": intrans_place_casual == "39日前公園で走った。",
+    "intrans_companion_parse_ok": intrans_companion_parse == ("泳ぎ", "昨日友達と泳いだ"),
+    "intrans_third_rejected": intrans_third_rejected,
+    "intrans_timeless_exact": intrans_timeless_query == "休んだ。",
+    "intrans_semdup_exact": intrans_semdup_query == "40日前遊んだ。",
+    "intrans_semdup_index_nondestructive": intrans_semdup_index_ok,
+    "intrans_count_exact": intrans_count_query == "41日前2回泣いた。",
+    "intrans_time_actual": intrans_time_query,
+    "intrans_topic_actual": intrans_topic_query,
+    "intrans_place_actual": intrans_place_query,
+    "intrans_timeless_actual": intrans_timeless_query,
     "semdup_query_exact": semdup_query == "32日前麦茶を飲んだ。",
     "semdup_time_exact": semdup_time == "32日前麦茶を飲んだ。",
     "semdup_index_nondestructive": semdup_index_ok,

@@ -3557,3 +3557,22 @@ Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みま�
 判断: **CPU実用性を再確認**。canonical retrievalはwarm fact 12.8ms、wiki/cold 25.3-34.4ms、event query 39.4msで、実用域を維持。fact/event write ackはdeterministic化の効果で6.4-14.0ms。新規fact queryの13.5→29.0msは小規模single-run noiseの範囲だが、いずれにせよ実用域。アーキテクチャ変更は不要なので採用/不採用なし。結果jsonだけ更新。
 
 運用上の注意: `日本語` knowledge entry自体が`かつての日本領だった国`という誤ったsource factで、retrievalは正しくても内容が事実誤認。これは#188の性能問題ではなく、wiki ingestion/data quality側の別issueとして残す。
+
+## 2026-12-08 #189: intransitive event最小対応(採用)
+
+#187診断gapだったobjectを持たないevent `疲れた`系へ保守対応。形態素解析は入れず、明確にintransitiveな高頻度11動詞x polite/casual surfaceだけseed lexicon化した: `疲れた/寝た/起きた/走った/歩いた/泳いだ/遊んだ/泣いた/笑った/休んだ/困った`と`ました`形。
+
+実装:
+
+- index keyは内部のverb-stem key(`疲れ`/`走り`等)、stored surfaceは自然文(`37日前疲れた`)を保持。canonical topic queryは内部schemaなので、実user向けにはtime query/casual confirmationで自然surfaceを返す
+- companion/place adjunctは既存canonical順で保持(`39日前公園で走った`、`友達と泳いだ`)。`に/へ`を含む形はmovement/ adjunct ambiguityがあるため対象外
+- `疲れた？`/`走った？`/`ことある？`をseed逆引きでtopic queryへcanonicalize
+- exact反復はobject eventと同じcount semanticsで`41日前2回泣いた`へcanonical化
+- semantic duplicate判定をobject event専用から拡張し、`40日前遊びました`+`遊んだ`はdisplay-layerで最新surfaceだけ表示、indexは非破壊
+- parser priorityをobjectless suruより先に置き、`寝ました`が`寝ま+した`というgarbage topicへmissegmentされるsilent corruptionを防止
+
+三人称subject(`彼は疲れた`)は既存subject extractionがobject event前提なので受理せずhonest unknownにした。intransitive未来/否定/correction/count correctionも未対応。これはcoverage不足だがwrong memoryを書かない保守挙動。
+
+検証: event suite **151/151**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`37日前疲れた`がtime/topic/casual queryで`37日前疲れた。`、`38日前寝ました`が正しい`寝` keyへ入ることを確認。
+
+判断: **採用**。seed lexicon外は引き続きunknown。残るintransitive frontierは三人称subject、未来/否定/correction、より広い動詞coverage、movement compound。

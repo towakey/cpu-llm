@@ -3723,3 +3723,16 @@ ingest側の修正:
 検証: event suite **207/207**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`51日前家族と宿に行きました`+`51日前家族と宿に行った`は`宿の経験は？`へ`51日前家族と宿に行った。`だけを返しつつindexへ両surfaceを保持、`52日前母と空港に行きました`+`52日前父と空港に行った`は2件のまま、`53日前港に行った`+`53日前港へ行った`も2件のままであることを確認。production e2eはwarm fact 16ms、新規fact query 32ms、event query 35ms、日本語59msでCPU実用性を維持。
 
 判断: **採用**。displayのみの非破壊統合なのでcorrection元surfaceは失われない。残るlimitationは、future movement/planはstatus意味論が違うため対象外なこと、`映画を見に行った`のようなobject+複合移動動詞はobject parser側のcompound godan制限で敬常体統合されないこと、movementのcount/correction grammar自体は依然保守的に未拡張なこと。
+
+## 2026-12-08 #199: compound godan `行く`の実行確定/敬常体照合(採用)
+
+#198の残件probeでは、`昨日映画を見に行きました`+`見に行った`のdisplay semantic duplicate自体は既存のadjunct/action分解経由でcollapseできていた。一方で、plan実行確定に使うgodan変換は`行く`のirregular conjugationをexactly `行く`だけに適用していたため、`見に行く/買いに行く`のようなcompoundでは`行った`でなく`行いた`を生成し、`明日映画を見に行く`→`今日映画を見に行った`を実行済みと認識できなかった。
+
+実装:
+
+- godan `く`変換のirregular判定を`base == "行く"`から`base.endswith("行く")`へ拡張。`見に行く`/`買いに行く`でも`見に行った`/`買いに行った`を生成する
+- 他のcompound morphologyは従来通り分解しない。`読み直す`等の既存conservative挙動は変更しない
+
+検証: absolute date suite **47/47**、event suite **207/207**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`2027年1月2日に展覧会を見に行く`+当日`今日展覧会を見に行った`で、topic queryは`今日展覧会を見に行った。`だけを返し、indexにはplan/actual両surfaceを保持することを確認。direct formでも`見に行きました`↔`見に行った`、`見に行く予定`↔`見に行った`が一致。production e2eはwarm fact 16ms、新規fact query 31ms、event query 36ms、日本語58msでCPU実用性を維持。
+
+判断: **採用**。1語のirregular suffix修正で、実行確定のfalse negativeを消せる。残るlimitationは、object+複合移動動詞のcorrection/count照合では`見に`がadjunct扱いになり得る既存制限、複合動詞全般の意味論(継続・開始・逆方向など)は未対応なこと。

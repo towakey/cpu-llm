@@ -151,6 +151,12 @@ godan_ru_topic = post("席の経験は？")
 os.environ["MEMORY_TODAY"] = "2026-01-03"
 rollover_date = srv.absolute_date_for_time("12月31日")
 future_rollover_date = srv.absolute_date_for_time("1月2日", future=True)
+post("2027年1月2日に展覧会を見に行く")
+os.environ["MEMORY_TODAY"] = "2027-01-02"
+post("今日展覧会を見に行った")
+compound_movement_events = list(srv.experience_index.get("展覧会", []))
+srv.memory_state = None
+compound_movement_topic = post("展覧会の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -227,6 +233,11 @@ result = {
     "godan_ru_exact": godan_ru_topic == "今日席を取った。",
     "polite_mixed_topic": polite_mixed_topic,
     "godan_ru_topic": godan_ru_topic,
+    "compound_movement_events": compound_movement_events,
+    "compound_movement_index_exact": compound_movement_events == ["2027年1月2日展覧会を見に行く予定", "今日展覧会を見に行った"],
+    "compound_movement_exact": compound_movement_topic == "今日展覧会を見に行った。",
+    "compound_movement_topic": compound_movement_topic,
+    "compound_movement_form_exact": srv.past_action_surface_match("見に行きました", "見に行った") and srv.future_plan_action_matches("見に行く予定", "見に行った"),
     "duplicate_surface_query": duplicate_surface_query,
     "reverse_surface_query": reverse_surface_query,
     "godan_surface_query": godan_surface_query,

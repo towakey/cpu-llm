@@ -1487,7 +1487,7 @@ def stored_event_dates(event):
 
 
 def godan_past_forms(base):
-    # exact euphony for unambiguous non-る godan endings; compounds are not decomposed
+    # exact euphony for unambiguous non-る godan endings; final 行く stays irregular in compounds
     if len(base) < 2:
         return ()
     root, ending = base[:-1], base[-1]
@@ -1496,7 +1496,7 @@ def godan_past_forms(base):
     if ending == "つ":
         return root + "った", root + "ちました"
     if ending == "く":
-        casual = root + ("った" if base == "行く" else "いた")
+        casual = root + ("った" if base.endswith("行く") else "いた")
         return casual, root + "きました"
     if ending == "ぐ":
         return root + "いだ", root + "ぎました"

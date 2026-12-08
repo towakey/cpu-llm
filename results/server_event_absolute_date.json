@@ -81,6 +81,14 @@
   "godan_ru_exact": true,
   "polite_mixed_topic": "今日小説を読んだ。",
   "godan_ru_topic": "今日席を取った。",
+  "compound_movement_events": [
+    "2027年1月2日展覧会を見に行く予定",
+    "今日展覧会を見に行った"
+  ],
+  "compound_movement_index_exact": true,
+  "compound_movement_exact": true,
+  "compound_movement_topic": "今日展覧会を見に行った。",
+  "compound_movement_form_exact": true,
   "duplicate_surface_query": "12月14日議事録を確認します。",
   "reverse_surface_query": "12月15日報告を作成する予定。",
   "godan_surface_query": "12月16日荷物を取る予定\n荷物を取ります。",

@@ -3398,3 +3398,13 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 92/92(countq追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。期間付きcount(`今週何回`)は未対応だが誤応答しない保守設計。
+
+## 2026-12-07 #179: topic-は否定correction(採用)
+
+自然会話診断#2で`いや、昨日カレーは作らなかった`が未対応と判明。否定文のobjectはは topicalizationが自然。
+
+実装: EVENT_NEGATIVE_REのobject markerを`を|は`に拡張。否定endingが正格fact shapeとのambiguityを排除するため安全。subject未消費時の誤topic化はexactly-one-candidate規則が保護。
+
+検証: event suite 94/94(haneg追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。テスト設計gotcha再々確認: topicは既存testと衝突しない固有のものを使う(カレーはplace testで使用済みで初回FAIL、実装は正しかった)。

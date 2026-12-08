@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#208)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#209)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#208反映)
+## 2026-12-08時点の状態と次の手(#209反映)
 
-### 12-06/08セッションの成果(#93-#208、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#209、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -116,6 +116,7 @@
 - suru/wo-drop quantity/degree保存(#206): `友達と少し勉強した`のsilent topic corruptionを修正し、`少しコーヒー飲んだ`もdegree保存。movementのみ従来drop。event suite 233/233・correction系43/43・全regression無退行
 - movement quantity/degree保存(#207): `少しコンビニに行った`/`友達と少し銀行に行った`を自然surface順で保存。主要past event typeのquantity保存が揃い、event suite 236/236・correction系43/43・全regression無退行
 - generic copula-less noun fact(#208): `東京は日本の首都`を保守的fullmatch parserで受理し、動詞文/casual question/epistemicをreject。correctionも動作。event suite 241/241・correction系43/43・全regression無退行
+- quantity省略correction/count照合(#209): quantity入りeventへquantity省略negative/count correctionを一致させ、異quantityは不一致のまま保持。event suite 246/246・correction系43/43・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -133,7 +134,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #208】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #209】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

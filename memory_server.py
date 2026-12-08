@@ -859,10 +859,29 @@ def split_event_adjunct(action):
     return "", action
 
 
+def split_event_action_quantity(action):
+    quantity = ""
+    for candidate in ("たくさん", "いっぱい", "少し", "かなり"):
+        if action.startswith(candidate):
+            quantity = candidate
+            action = action[len(candidate):]
+            break
+    adjunct, bare = split_event_adjunct(action)
+    if not quantity:
+        for candidate in ("たくさん", "いっぱい", "少し", "かなり"):
+            if bare.startswith(candidate):
+                quantity = candidate
+                bare = bare[len(candidate):]
+                break
+    return quantity, adjunct, bare
+
+
 def correction_action_matches(input_action, event_action):
-    input_adjunct, bare_input = split_event_adjunct(input_action)
-    event_adjunct, bare_event = split_event_adjunct(event_action)
+    input_quantity, input_adjunct, bare_input = split_event_action_quantity(input_action)
+    event_quantity, event_adjunct, bare_event = split_event_action_quantity(event_action)
     if input_adjunct and not event_adjunct.endswith(input_adjunct):
+        return False
+    if input_quantity and input_quantity != event_quantity:
         return False
     return bool(bare_input and bare_event and bare_input[0] == bare_event[0])
 

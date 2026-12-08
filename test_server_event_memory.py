@@ -380,6 +380,15 @@ post("57日前たくさん豆乳を飲んだ")
 quantityneg_write_ack = post("いや、57日前たくさん豆乳を飲まなかった")
 srv.memory_state = None
 quantityneg_query = post("豆乳の経験は？")
+post("64日前少し寒天を食べた")
+quantityomitneg_write_ack = post("いや、64日前寒天を食べなかった")
+srv.memory_state = None
+quantityomitneg_query = post("寒天の経験は？")
+post("65日前たくさんようかんを食べた")
+quantityomitcount_write_ack = post("いや、65日前ようかんを食べたのは2回だけ")
+srv.memory_state = None
+quantityomitcount_query = post("ようかんの経験は？")
+quantitymismatch_correction_none = srv.correction_candidates("ようかん", "65日前", "少し食べなかった") is None
 srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
 quantity_semdup_ok = srv.without_duplicate_past_surfaces(["昨日資料をたくさん読みました", "昨日資料をたくさん読んだ"], "資料") == ["昨日資料をたくさん読んだ"]
 quantity_intrans_write = post("58日前友達と少し泳いだ")
@@ -836,6 +845,13 @@ result = {
     "quantityneg_correction_ack": quantityneg_write_ack == "はい。",
     "quantityneg_correction_gone": quantityneg_query == "豆乳の経験はまだ覚えていません。",
     "quantityneg_correction_actual": quantityneg_query,
+    "quantityomitneg_correction_ack": quantityomitneg_write_ack == "はい。",
+    "quantityomitneg_correction_gone": quantityomitneg_query == "寒天の経験はまだ覚えていません。",
+    "quantityomitneg_correction_actual": quantityomitneg_query,
+    "quantityomitcount_correction_ack": quantityomitcount_write_ack == "はい。",
+    "quantityomitcount_correction_exact": quantityomitcount_query == "65日前ようかんを2回たくさん食べた。",
+    "quantityomitcount_correction_actual": quantityomitcount_query,
+    "quantitymismatch_correction_none": quantitymismatch_correction_none,
     "quantity_semdup_collapsed": quantity_semdup_ok,
     "quantity_intrans_write_exact": quantity_intrans_write == "はい。",
     "quantity_intrans_query_exact": quantity_intrans_query == "58日前友達と少し泳いだ。",

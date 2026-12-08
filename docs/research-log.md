@@ -3867,3 +3867,18 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **241/241**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`東京は日本の首都`は`東京は？`へ`日本の首都です。`、`いや、東京は日本の政治的中心`はcorrection replaceできる。`私は疲れた`/`犬は走った`/`私は映画を見た`/`東京は日本の首都かも`/`東京って何`/`猫はかわいいね`はfact writeにしない。production e2eはwarm fact 16ms、新規fact query 31ms、event query 35ms、日本語57ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。fullmatch+語尾rejectの保守的heuristicなので、自然なcopula-less noun factをカバーしつつ動詞文やcasual questionのsilent corruptionを避けられる。残るlimitationは、語尾heuristicが真のmorphology解析ではないため一部の名詞(`~る`,`~す`等で終わる語)をrejectすること、時間依存fact(`今日は火曜日`)はcopulaあり既存挙動と同じく永続factとして扱ってしまうこと、複文copula-less noun factは未対応なこと。
+
+## 2026-12-08 #209: quantity省略correction/count照合(採用)
+
+#205-#207でquantity/degreeを保存できるようになった反面、stored actionが`少し食べた`/`たくさん読んだ`になると、自然にquantityを省略したcorrection(`いや、昨日せんべいを食べなかった`)やcount correctionがfirst-stem heuristicで`食`と`少`を比較してしまい、既存eventへ一致しなかった。quantityを明示すれば一致するが、訂正時にdegreeをそのまま繰り返さない日本語は自然である。
+
+実装:
+
+- correction照合専用にaction先頭またはadjunct後の`たくさん/いっぱい/少し/かなり`を分離
+- inputがquantityを省略した場合はstored quantityを無視してstem照合する
+- inputがquantityを明示した場合は同一quantityだけに一致し、異なるquantity(`たくさん` vs `少し`)には一致しない
+- adjunct厳密性と既存first-stem heuristicは維持
+
+検証: event suite **246/246**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`64日前少し寒天を食べた`はquantity省略negative correctionでcancelでき、`65日前たくさんようかんを食べた`はquantity省略count correctionで`2回`へ更新できる。`少し`指定が`たくさん`stored eventへは一致しない。production e2eはwarm fact 16ms、新規fact query 30ms、event query 44ms、日本語58ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。degreeは訂正対象の動詞同一性ではなく付加情報なので、省略照合は自然。異quantity不一致を残したため、degree自体を間違えた訂正まで広く取消しすぎることはない。残るlimitationは、複数のquantity variantが同時刻に共存する場合はambiguousとして保守的に無反応になること、count renderingは`2回たくさん食べた`のような不自然なsurfaceになり得ること、movement/suru/intransitiveのcorrection/count grammar自体は別途未対応なこと。

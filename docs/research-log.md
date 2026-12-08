@@ -3247,3 +3247,17 @@ coverage測定をcorrection/cancellation pathへ拡張(seeded probeで正しく�
 検証: 8 parse test全て正解(`た後`/`てから`/`た後で`/既存て-form/読点/`ことを`/同一topic非分割)、event suite 74/74・全regression無退行。
 
 判断: **採用**。複文frontierの接続形式カバーはこれでほぼ完了(残: `そして`は#165で対応済、`たり`列挙は未対応だが複数eventが1 surfaceに共存するだけで情報損失なし)。
+
+## 2026-12-07 #168: noise/greeting deterministic応答(採用)
+
+production probeでnoise/greeting入力(`こんにちは`/`ありがとう`/`元気？`/`はい`)がfree-form生成へ落ち、`はい`→`こかム空をゲにケ`、`元気？`→`ーメンにいます。`のような**ungrounded garbage**を65-186msかけて返していることを確認。fact unknownをdeterministicにしたのと同じhonesty原則で、small talkもungrounded生成すべきでない。
+
+変更: exact-match noise mapによる固定応答(`こんにちは。`/`おはようございます。`/`どういたしまして。`/`さようなら。`/`はい。`/`元気です。`)。exact matchのみなので実queryとは無干渉。
+
+検証:
+
+- garbage応答消滅、latency 65-186ms→2-46ms(生成cost自体が消える)
+- event suite 74/74、全regression無退行(realworld 30/30、crowding 20/20+7/7)
+- 併せてproduction e2e再測定(#157比): 全output正しくlatencyは同等か一部改善(event_write 51→14ms、event_query 95→38ms)
+
+判断: **採用**。noiseを部分一致で含む複合入力は従来通りfree-formへ行くが、それは意図的(small talkでない内容を含むため)。

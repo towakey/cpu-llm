@@ -1693,6 +1693,20 @@ class Handler(BaseHTTPRequestHandler):
             unknown_reply = None
             msgs = request.get("messages", [])
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
+            # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
+            # ungrounded garbage at real cost, the same reason fact unknowns are deterministic
+            NOISE_REPLIES = {
+                "こんにちは": "こんにちは。",
+                "おはよう": "おはようございます。",
+                "おはようございます": "おはようございます。",
+                "ありがとう": "どういたしまして。",
+                "ありがとうございます": "どういたしまして。",
+                "さようなら": "さようなら。",
+                "はい": "はい。",
+                "うん": "はい。",
+                "元気？": "元気です。",
+                "元気ですか？": "元気です。",
+            }
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
@@ -1747,6 +1761,8 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
+                    elif c in NOISE_REPLIES:
+                        unknown_reply = NOISE_REPLIES[c]
                     elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"

@@ -3736,3 +3736,17 @@ ingest側の修正:
 検証: absolute date suite **47/47**、event suite **207/207**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`2027年1月2日に展覧会を見に行く`+当日`今日展覧会を見に行った`で、topic queryは`今日展覧会を見に行った。`だけを返し、indexにはplan/actual両surfaceを保持することを確認。direct formでも`見に行きました`↔`見に行った`、`見に行く予定`↔`見に行った`が一致。production e2eはwarm fact 16ms、新規fact query 31ms、event query 36ms、日本語58msでCPU実用性を維持。
 
 判断: **採用**。1語のirregular suffix修正で、実行確定のfalse negativeを消せる。残るlimitationは、object+複合移動動詞のcorrection/count照合では`見に`がadjunct扱いになり得る既存制限、複合動詞全般の意味論(継続・開始・逆方向など)は未対応なこと。
+
+## 2026-12-08 #200: object+複合移動動詞のcorrection/count照合(採用)
+
+#199で`見に行く`の実行確定は直ったが、correction probeでは`いや、昨日映画を見に行かなかった`と`いや、昨日映画を見に行ったのは2回だけ`が両方とも無反応だった。原因は、correction候補側では`見に行った`を`見に`+`行った`へ分解するのに、入力actionは分解せず先頭`見`だけを比較していたこと。候補のbare action先頭`行`と入力先頭`見`がずれて一致しなかった。
+
+実装:
+
+- correction照合では入力actionと候補actionの両方を同じadjunct分解へ通し、bare action先頭を比較する`correction_action_matches`を追加
+- 入力に`見に`/`家で見に`のようなaction-internal fragmentがある場合は、候補側fragmentのsuffixと一致する場合だけ許可。`買いに行かなかった`を`見に行った`へ誤照合しない
+- external adjunct(主語/companion/place regexで既に抽出済みのもの)は従来通り厳密照合。複合動詞を真のmorphology解析するのではなく、既存分解を入力/候補でconsistentにする最小修正
+
+検証: event suite **211/211**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`54日前展覧会を見に行った`+`いや、54日前展覧会を見に行かなかった`で完全削除、`55日前音楽会を聴きに行った`+`のは2回だけ`で`55日前音楽会を聴きに2回行った。`になることを確認。production e2eはwarm fact 27ms、新規fact query 31ms、event query 34ms、日本語60msでCPU実用性を維持。
+
+判断: **採用**。既存のfirst-stem照合やambiguity conservative挙動は変えず、compound actionの照合不能だけを直した。残るlimitationは、action-internal fragment判定が真のmorphologyではなくsuffix heuristicなこと、複雑なplace+purpose連鎖をover/under-matchし得ること、movement destination event自体のcount/correction grammarは別途未対応なこと。

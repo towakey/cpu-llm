@@ -407,6 +407,14 @@ movement_semdup_distinct_ok = len(srv.without_duplicate_past_surfaces(srv.experi
 post("53日前港に行った")
 post("53日前港へ行った")
 movement_semdup_particle_distinct_ok = len(srv.without_duplicate_past_surfaces(srv.experience_index.get("港", []), "港")) == 2
+post("54日前展覧会を見に行った")
+compoundneg_write_ack = post("いや、54日前展覧会を見に行かなかった")
+srv.memory_state = None
+compoundneg_query = post("展覧会の経験は？")
+post("55日前音楽会を聴きに行った")
+compoundcount_write_ack = post("いや、55日前音楽会を聴きに行ったのは2回だけ")
+srv.memory_state = None
+compoundcount_query = post("音楽会の経験は？")
 chain_parse = srv.parse_event_write("昨日コーヒーを飲んで映画を見た")
 chain_after_parse = srv.parse_event_write("昨日映画を見てから本を読んだ")
 chain_ato_parse = srv.parse_event_write("昨日映画を見たあと本を読んだ")
@@ -765,6 +773,11 @@ result = {
     "movement_semdup_distinct_adjuncts": movement_semdup_distinct_ok,
     "movement_semdup_particle_distinct": movement_semdup_particle_distinct_ok,
     "movement_semdup_actual": movement_semdup_query,
+    "compoundneg_correction_ack": compoundneg_write_ack == "はい。",
+    "compoundneg_correction_gone": compoundneg_query == "展覧会の経験はまだ覚えていません。",
+    "compoundcount_correction_ack": compoundcount_write_ack == "はい。",
+    "compoundcount_correction_exact": compoundcount_query == "55日前音楽会を聴きに2回行った。",
+    "compoundcount_correction_actual": compoundcount_query,
     "multi_object_chain_indexed": multi_object_chain_indexed,
     "chain_write_exact": chain_write == "はい。",
     "chain_extra_query_exact": chain_extra_query == "49日前ほうじ茶を飲んで友達と軽食を食べた。",

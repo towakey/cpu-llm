@@ -778,6 +778,14 @@ def split_event_adjunct(action):
     return "", action
 
 
+def correction_action_matches(input_action, event_action):
+    input_adjunct, bare_input = split_event_adjunct(input_action)
+    event_adjunct, bare_event = split_event_adjunct(event_action)
+    if input_adjunct and not event_adjunct.endswith(input_adjunct):
+        return False
+    return bool(bare_input and bare_event and bare_input[0] == bare_event[0])
+
+
 def is_future_time_word(time_word):
     canonical_time = canonical_time_word(time_word)
     return canonical_time in ("明日", "明後日", "来週末", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
@@ -1138,10 +1146,10 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
             rest = event[len(event_time_prefix(event)):]
             prefix = topic + "を"
             event_action = rest[len(prefix):] if rest.startswith(prefix) else rest
-            adjunct, bare_event_action = split_event_adjunct(event_action)
+            adjunct = split_event_adjunct(event_action)[0]
             if adjunct_filter and adjunct != adjunct_filter:
                 continue
-            if bare_event_action and bare_event_action[0] == action[0]:
+            if correction_action_matches(action, event_action):
                 candidates.append(event)
         if len(candidates) == 1:
             return candidates[0]
@@ -1153,10 +1161,10 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
     for event in events:
         if not event.startswith(event_prefix):
             continue
-        adjunct, bare_event_action = split_event_adjunct(event[len(event_prefix):])
+        adjunct = split_event_adjunct(event[len(event_prefix):])[0]
         if adjunct_filter and adjunct != adjunct_filter:
             continue
-        if bare_event_action and bare_event_action[0] == action[0]:
+        if correction_action_matches(action, event[len(event_prefix):]):
             candidates.append(event)
     if len(candidates) == 1:
         return candidates[0]

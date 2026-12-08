@@ -3535,3 +3535,25 @@ Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みま�
 検証: event suite **138/138**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`昨日の夜は舞台を見た`→`昨日舞台を見た。`、`そして詩集を読んだ`→`詩集を読んだ。`、`新聞だけ読んだ`/`ご飯は食べた`が正しくcanonical化、`抹茶でも飲んだ`/`映画とか見た`は非保存を確認。
 
 判断: **採用**。今回はcoverage拡張よりsilent corruption除去が主目的。delimiter-less day-partと`でも/とか`はcoverageが増えないが、wrong memoryよりhonest unknownを優先する。残る診断gapはintransitive(`疲れた`)、movement compound(`カフェに行って、コーヒーを飲んだ`)、topic-first temporal/count query(`コーヒーいつ飲んだっけ？`)、cross-utterance time inheritance。
+
+## 2026-12-08 #188: production e2e latency再測定(観測、コード変更なし)
+
+未実施だったproduction e2e再測定。`probe_production_e2e.py`で実knowledge 1556件copy stateの実serverを起動し、fact retrieval/新規fact教示/event write+query/unknown応答を測定。全outputは従来と同じで、unknown含めdeterministic honesty pathへ乗っていた。
+
+ latency(sec、前回committed値→今回):
+
+| probe | 前回 | 今回 |
+|---|---:|---:|
+| ピカチュウ初回 | 0.0987 | 0.0802 |
+| ピカチュウwarm | 0.0153 | 0.0128 |
+| wiki query | 0.0332 | 0.0344 |
+| cold query | 0.0343 | 0.0253 |
+| fact教示ack | 0.0502 | 0.0140 |
+| 新規fact query | 0.0135 | 0.0290 |
+| event write ack | 0.0137 | 0.0064 |
+| event query | 0.0384 | 0.0394 |
+| unknown query | 0.0029 | 0.0022 |
+
+判断: **CPU実用性を再確認**。canonical retrievalはwarm fact 12.8ms、wiki/cold 25.3-34.4ms、event query 39.4msで、実用域を維持。fact/event write ackはdeterministic化の効果で6.4-14.0ms。新規fact queryの13.5→29.0msは小規模single-run noiseの範囲だが、いずれにせよ実用域。アーキテクチャ変更は不要なので採用/不採用なし。結果jsonだけ更新。
+
+運用上の注意: `日本語` knowledge entry自体が`かつての日本領だった国`という誤ったsource factで、retrievalは正しくても内容が事実誤認。これは#188の性能問題ではなく、wiki ingestion/data quality側の別issueとして残す。

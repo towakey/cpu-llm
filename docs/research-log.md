@@ -3108,3 +3108,16 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - event suite 60/60、全regression無退行
 
 判断: **採用**。surface preservationの設計原則とも一致し、range queryの情報量が増える。
+
+## 2026-12-07 #160: fact queryひらがなvariant coverage(採用)
+
+form-binding frontierのcoverage測定で、現実的な33個のquery variantのうち28個は既にcanonicalへ乗ることを確認したが、ひらがな系(`はなに？`/`ってなに？`/`はなんですか？`/`ってなんですか？`/`はなんなの？`/`ってなんなの？`)が抜けていた。漢字`何`系の正字variantなのでambiguousでなく安全に追加できる。
+
+変更: `FACT_QUERY_RE`に6つのひらがなsuffixを追加。rewriteとquery_key抽出は同じregex駆動なので両方に効く。
+
+検証:
+
+- `犬はなに？`/`猫ってなんですか？`がcanonical retrievalに乗る
+- realworld stress 28/28(paraphrase 5/5に拡張)、event suite 60/60、crowding 20/20+7/7など全regression無退行
+
+判断: **採用**。残るuncovered variantは`X教えて`(particle無し)、`ってどんなポケモン？`(category付き`どんな`)、`ピカチュウなに？`(particle無し)で、いずれも曖昧性リスクがあるため保守的に見送り。

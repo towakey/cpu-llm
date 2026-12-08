@@ -90,6 +90,8 @@ chat("いや、猫は小型の哺乳類ではなく大型猫科動物です")
 check("correction-seq", "猫について教えて", "大型猫科動物です。")
 check("aftermath", "犬について教えて", "大型の哺乳類です。")
 check("paraphrase", "犬のこと教えて", "大型の哺乳類です。")
+check("paraphrase", "犬はなに？", "大型の哺乳類です。")
+check("paraphrase", "猫ってなんですか？", "大型猫科動物です。")
 
 server.shutdown()
 server.server_close()

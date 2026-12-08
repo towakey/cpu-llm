@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#193)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#194)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-08時点の状態と次の手(#193反映)
+## 2026-12-08時点の状態と次の手(#194反映)
 
-### 12-06/08セッションの成果(#93-#193、全てcommit/push済み)
+### 12-06/08セッションの成果(#93-#194、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -101,6 +101,7 @@
 - trained form invariance判断(#191): first-read copy weightはtrained variantでも不完全だが、実generation passage QAは4write x 3query全12組合せ10/10 exact。control_no_memory/in-contextは0/10。production inference pathがfirst-readを吸収するためtrained variant向け追加学習は見送り。残るform-bindingはresponse boundary欠落/未学習schema一般化
 - PyTorch dynamic int8 probe(#192): batch-1 CPUの主要GEMV shapeでfp32より2.16-2.34倍遅く、量化pathは品質評価以前に不採用。base cost削減はMLP幅削減/不要op除去へ進む
 - bitwise-exact inference op削減/fusion(#193): read-only dead projection skip、RoPE共有、eval-only qkv/SwiGLU/memory read連結GEMM。empty decode paired median約5.8%削減、production e2e退行なし、event 162/162を含む全regression無退行
+- 自然会話診断#5 uncertainty/adverb/emphasis guards(#194): `ちゃんと/やっと`等の長い副詞をcanonical化、`だけ/すら/こそ`等をobject topicから分離。frequency/uncertainty/短い`もまた`fuse/movement+object chainはwrong memory防止のためreject。event suite 173/173・realworld 34/34・crowding 20/20+7/7無退行
 
 ### 学習運用ルール(必読)
 
@@ -111,14 +112,14 @@
 
 ### 残りfrontier(優先度順)
 
-1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、無敬称人名/subject-topic ambiguity、複文parser、複合動詞/否定/継続相の実行status意味論、cancellation後のstatus履歴/複数plan/複雑surface、一般名词+`と`の真の並列object ambiguity
+1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、無敬称人名/subject-topic ambiguity、複文parser、複合動詞/否定/継続相の実行status意味論、cancellation後のstatus履歴/複数plan/複雑surface、一般名词+`と`の真の並列object ambiguity、delimiter-less daypart・`も/また`始まり名詞・uncertainty語内部一致のmorphology ambiguity
 2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。free-form scanのindex/top-k構造は#151で上限10-13%と評価し見送り。cross-chunk capacityは#154でraw cache約500 topics wallと判明しserver hierarchical設計の妥当性を裏付け。残りはcache ids照合/write-time episode metadata、eviction/importance/semantic retrieval管理、MLP幅/head shapeなど学習を伴うbase model shape削減
 3. form-binding残件: #191でtrained write/query variantは実generation全12組合せ10/10と判明し、追加学習は見送り。残るのは`\n応答: ` boundary欠落や未学習schemaへの一般化。serverは常にboundaryを入れるため、次はcanonicalization coverage外の実使用form収集か、boundary-less raw modelが必要になった場合だけ学習/architecture実験を判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #193】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #194】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

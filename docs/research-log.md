@@ -3639,3 +3639,20 @@ form-invariant retrieval key frontierへ入る前に、学習なしで現行v7�
 検証: memory scaling 49/49、multiturn全noise 10/10、漢字/実語copy 10/10、event suite 162/162、realworld 34/34、crowding 20/20+7/7、absolute suite全true。
 
 判断: **採用**。再学習なし・bitwise exact・全regression無退行で、base model小op overheadを小さく削る。残るcost frontierはMLP幅/head shapeやconv/attention cacheのメモリコピー削減だが、次の大きな削減にはmodel shape変更か学習が必要。
+
+## 2026-12-08 #194: 自然会話診断#5 uncertainty/adverb/emphasis silent corruption guards(採用)
+
+自然会話診断probeを継続し、coverage拡張より先に、supported parserがwrong memoryを書く境界を再測した。今回見つかった主なcorruptionは、`昨日ちゃんと部屋を片付けた`が`ちゃんと部屋`へfuseする、`昨日たぶん映画を見た`が不確かな記憶を確定event化する、`昨日映画だけを見た`/`映画すら見た`がparticle込みtopicになる、`昨日カフェに行ってコーヒーを飲んだ`でplace regexがmovement clauseを飲み込む、という4型。あわせて`猫はたぶんかわいい`がuncertain factとしてknowledgeへ確定writeされることも確認した。
+
+実装:
+
+- long manner/aspect adverb `もう一度/とりあえず/一応/ちょっと/ちゃんと/やっと`は、`の/した`へ続く形容詞的用法を除いてstripし、object identityを保持。文頭だけでなくsubject/companion後にも適用
+- 短い`も/また`は副詞と名詞prefix(`もも/もち/もやし/またたび`等)の両方があり得るためstripしない。小さいnoun-prefix exception以外では`も映画`/`また映画`のようなfused topicをrejectし、wrong memoryを防ぐ。coverageは増えないがhonest unknown側へ倒す
+- frequency adverb `よく/たまに/時々/いつも/たいてい`は1回のexact occurrenceではないためevent writeをreject
+- uncertainty marker `たぶん/多分/たしか/もしかして/もしかしたら/おそらく`を含むobject eventをreject。factでもleading/value uncertaintyはwriteしない。`たしかに/たしかな`は不確実markerではないため除外
+- object-adjacent emphasis/restriction particle `だけ/のみ/こそ/すら/さえ`と`だけは`をcanonicalをtopicへ正規化
+- movement+object chainはmulti-event parser未実装のままrejectし、`行ってコーヒー`のようなmalformed topicを防ぐ
+
+検証: event suite **173/173**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite全true。`昨日ちゃんと部屋を片付けた`→`昨日部屋を片付けた`、`昨日友達とちゃんと映画を見た`→`昨日映画を友達と見た`、`昨日ちょっと疲れた`→`昨日疲れた`、emphasis6 form→`昨日映画を見た`を確認。`昨日よく/たまに映画を見た`、`昨日たぶん/たしか映画を見た`、`昨日も/また映画を見た`、`昨日カフェに行ってコーヒーを飲んだ`はwriteしないことを確認。`昨日もも/もちを食べた`、`昨日またたびを使った`は従来通り正しくparseできる。
+
+判断: **採用**。今回もparser coverageよりsilent corruption除去を優先した。残る既知limitationは、delimiter-less daypart(`昨日夜映画を見た`)が`夜曲/夜空`等のcompound objectとambiguousで未解決なこと、例外lexicon外の`も/また`始まり名詞をrejectし得ること、uncertainty markerがobject内部の固有名詞に偶然含まれる場合もover-rejectし得ること。いずれもwrong memoryを書くよりunknown側が安全という現行設計に従う。

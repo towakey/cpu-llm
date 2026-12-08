@@ -299,6 +299,28 @@ topicwa_write = post("ご飯は食べた")
 srv.memory_state = None
 topicwa_query = post("ご飯の経験は？")
 uncertain_markers_rejected = all(srv.parse_event_write(text) is None for text in ("抹茶でも飲んだ", "映画とか見た", "コーヒーなんか飲んだ"))
+adverb_write = post("昨日ちゃんと部屋を片付けた")
+srv.memory_state = None
+adverb_query = post("部屋の経験は？")
+adverb_intrans_parse_ok = srv.parse_event_write("昨日ちょっと疲れた") == ("疲れ", "昨日疲れた")
+adverb_companion_parse_ok = srv.parse_event_write("昨日友達とちゃんと映画を見た") == ("映画", "昨日映画を友達と見た")
+frequency_leads_rejected = all(srv.parse_event_write(text) is None for text in ("昨日よく映画を見た", "昨日たまに映画を見た"))
+short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "昨日また映画を見た", "明日も映画を見る"))
+uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日たぶん映画を見た", "昨日たしか映画を見た"))
+uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
+noun_prefix_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日ももを食べた", ("もも", "昨日ももを食べた")),
+        ("昨日もちを食べた", ("もち", "昨日もちを食べた")),
+        ("昨日またたびを使った", ("またたび", "昨日またたびを使った")),
+    )
+)
+movement_chain_rejected = all(srv.parse_event_write(text) is None for text in ("昨日カフェに行ってコーヒーを飲んだ", "昨日駅に行って切符を買った"))
+emphasis_parse_ok = all(
+    srv.parse_event_write(text) == ("映画", "昨日映画を見た")
+    for text in ("昨日映画だけを見た", "昨日映画だけは見た", "昨日映画すら見た", "昨日映画こそ見た", "昨日映画さえ見た", "昨日映画のみ見た")
+)
 mealframe_write = post("夜ご飯にサンドイッチを食べた")
 srv.memory_state = None
 mealframe_query = post("サンドイッチの経験は？")
@@ -591,6 +613,18 @@ result = {
     "topicwa_write_exact": topicwa_write == "はい。",
     "topicwa_query_exact": topicwa_query == "ご飯を食べた。",
     "uncertain_markers_rejected": uncertain_markers_rejected,
+    "adverb_write_exact": adverb_write == "はい。",
+    "adverb_query_exact": adverb_query == "昨日部屋を片付けた。",
+    "adverb_intrans_parse_ok": adverb_intrans_parse_ok,
+    "adverb_companion_parse_ok": adverb_companion_parse_ok,
+    "frequency_leads_rejected": frequency_leads_rejected,
+    "short_adverbs_rejected": short_adverbs_rejected,
+    "uncertain_event_rejected": uncertain_event_rejected,
+    "uncertain_fact_rejected": uncertain_fact_rejected,
+    "noun_prefix_parse_ok": noun_prefix_parse_ok,
+    "movement_chain_rejected": movement_chain_rejected,
+    "emphasis_parse_ok": emphasis_parse_ok,
+    "adverb_query_actual": adverb_query,
     "mealframe_write_exact": mealframe_write == "はい。",
     "mealframe_query_exact": mealframe_query == "サンドイッチを食べた。",
     "mealframe_day_write_exact": mealframe_day_write == "はい。",

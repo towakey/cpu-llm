@@ -452,6 +452,8 @@ def message_content(message):
     return content
 
 
+EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
+UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
 FACT_WRITE_RE = re.compile(r"(?:好きな[^は？]{1,20}は[^。？]{1,30}です[。]?|" + GENERIC_FACT_RE.pattern + ")")
 
@@ -461,6 +463,8 @@ def is_fact_write(content):
     # and would otherwise corrupt the knowledge with the question word as an aspect
     stripped = content.strip()
     if stripped.endswith(("？", "?", "か")):
+        return False
+    if UNCERTAIN_FACT_RE.search(stripped):
         return False
     return bool(FACT_WRITE_RE.search(content))
 
@@ -534,7 +538,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
@@ -568,6 +572,31 @@ EVENT_FUTURE_WRITE_RE = re.compile(
 
 EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
+# long manner/aspect adverbs are safe to strip; short additive/frequency adverbs like
+# `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)[、]?")
+EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
+
+
+def strip_event_lead_adverb(text):
+    return EVENT_LEAD_ADVERB_RE.sub("", text, count=1)
+
+
+SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")
+
+
+def canonical_event_topic(topic):
+    topic = strip_event_lead_adverb(topic)
+    if not topic:
+        return None
+    # bare `も`/`また` usually mean also/again before an object, but the same surface can be
+    # a real noun prefix (`もも`/`またたび`). without morphology we cannot separate the two,
+    # so outside a small noun-prefix lexicon reject rather than storing a fused topic
+    if not topic.startswith(SHORT_ADVERB_NOUN_PREFIXES):
+        for adverb in ("も", "また"):
+            if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
+                return None
+    return topic
 
 
 def normalize_event_text(content):
@@ -578,6 +607,9 @@ def normalize_event_text(content):
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
     # day-level, so dropping the frame is truer than canonicalizing it as `夜ご飯に食べた`
     text = re.sub(r"^(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", text)
+    # object-adjacent emphasis/restriction particles do not change which object happened;
+    # normalize them like the wo-drop `だけ` path instead of making them part of the topic
+    text = re.sub(r"([^をは？\s、。]{1,15}?)(?:だけ|のみ|こそ|すら|さえ)(?=を)", r"\1", text)
     text = EVENT_SUBJECT_RE.sub("", text, count=1)
     subject = ""
     subject_match = EVENT_THIRD_SUBJECT_RE.match(text)
@@ -592,7 +624,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return (subject + "が" if subject else "") + rest
+        return (subject + "が" if subject else "") + strip_event_lead_adverb(rest)
     rest = text[time_match.end():]
     # explicit day-part modifiers (`昨日の夜は/、`) are more precise than the day-level
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
@@ -605,7 +637,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return time_match.group(1) + (subject + "が" if subject else "") + rest
+    return time_match.group(1) + (subject + "が" if subject else "") + strip_event_lead_adverb(rest)
 
 
 def canonical_time_word(time_word):
@@ -742,9 +774,22 @@ def parse_event_write(content):
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:朝|昼|夜|晩|夕方|深夜)", normalized):
         return None
+    # uncertain recollection is not an exact episodic write; otherwise `たぶん`/`たしか`
+    # fuses into the object and creates a confidently wrong memory
+    if re.search(EVENT_UNCERTAIN_LEAD + r"[、]?(?=[^。]*を)", normalized):
+        return None
+    # frequency adverbs describe a habit/distribution rather than one exact occurrence
+    if re.search(EVENT_FREQUENCY_LEAD + r"[、]?(?=[^。]*を)", normalized):
+        return None
+    # movement + object chains (`カフェに行ってコーヒーを飲んだ`) need true multi-event parsing;
+    # reject them instead of letting the place regex swallow the movement clause into the topic
+    if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
+        return None
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and not is_future_time_word(match.group("time") or ""):
-        topic = match.group("topic")
+        topic = canonical_event_topic(match.group("topic"))
+        if topic is None:
+            return None
         event = canonical_time_word(match.group("time") or "") + topic + "を" + event_action_from_match(match)
         return topic, event
     if "を" not in normalized:
@@ -761,7 +806,9 @@ def parse_event_write(content):
         if mo and mo.group("topic").endswith(("で", "に", "へ", "と", "が")):
             mo = None
         if mo and not is_future_time_word(mo.group("time") or ""):
-            topic = mo.group("topic")
+            topic = canonical_event_topic(mo.group("topic"))
+            if topic is None:
+                return None
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
     if "を" not in normalized and "に" not in normalized and "へ" not in normalized:
@@ -786,7 +833,9 @@ def parse_event_write(content):
         if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
-            topic = drop_wo.group("topic")
+            topic = canonical_event_topic(drop_wo.group("topic"))
+            if topic is None:
+                return None
             event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_action_from_match(drop_wo)
             return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
@@ -832,7 +881,9 @@ def parse_event_write(content):
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
     if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
-    topic = future_match.group("topic")
+    topic = canonical_event_topic(future_match.group("topic"))
+    if topic is None:
+        return None
     event = canonical_time_word(future_match.group("time") or "") + topic + "を" + action
     return topic, event
 
@@ -2109,6 +2160,8 @@ def latest_user_memory_text(messages):
                 return canonical_fact_text(key, aspects)
             # experiment: queries and noise are not worth memorizing; only fact-shaped content writes memory.
             # writing everything crowds the cache and degrades retrieval (Q23)
+            if UNCERTAIN_FACT_RE.search(content.strip()):
+                return ""
             if os.environ.get("SELECTIVE_WRITE", "1") == "1" and not is_fact_write(content.strip()):
                 return ""
             # shortcut: canonicalize generic "XはYです" clauses (including compound sentences) into the trained

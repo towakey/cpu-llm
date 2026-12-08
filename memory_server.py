@@ -464,7 +464,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週", "来月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週", "来月", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -1292,6 +1292,13 @@ def time_range(time_word):
             next_first = first.replace(month=first.month + 1)
         month_end = (next_first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
         return (next_first.isoformat(), month_end.isoformat())
+    if time_word == "今週":
+        week_start = today - timedelta(days=today.weekday())
+        return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "今月":
+        first = today.replace(day=1)
+        month_end = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        return (first.isoformat(), month_end.isoformat())
     return None
 
 

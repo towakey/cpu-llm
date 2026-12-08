@@ -174,6 +174,13 @@ many_time_actual = post("12月1日は何をした？")
 six_time_expected = "12月2日本1を読んだ\n本2を読んだ\n本3を読んだ\n本4を読んだ\n本5を読んだ\n本6を読んだ。"
 six_time_actual = post("12月2日は何をした？")
 os.environ.pop("MEMORY_TODAY", None)
+os.environ["MEMORY_TODAY"] = "2027-01-04"
+post("今週祭りを見た")
+srv.memory_state = None
+current_week_expected = "今週祭りを見た。"
+current_week_actual = post("今週は何をした？")
+current_week_future_write_rejected = srv.parse_event_write("今週映画を見る") is None
+os.environ.pop("MEMORY_TODAY", None)
 server.shutdown()
 server.server_close()
 result = {
@@ -281,6 +288,10 @@ result = {
     "week_rollover_expected": week_rollover_expected,
     "week_rollover_actual": week_rollover_actual,
     "week_rollover_exact": week_rollover_actual == week_rollover_expected,
+    "current_week_expected": current_week_expected,
+    "current_week_actual": current_week_actual,
+    "current_week_exact": current_week_actual == current_week_expected,
+    "current_week_future_write_rejected": current_week_future_write_rejected,
     "many_expected": many_expected,
     "many_actual": many_actual,
     "many_exact": many_actual == many_expected,

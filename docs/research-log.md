@@ -3046,3 +3046,22 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - event suite 57/57、全regression無退行
 
 判断: **採用**。これでday-precision futureは`明日`/`明後日`/`N日後`/`N週間後`/absolute date、range futureは`来週`/`来月`まで覆盖。残りは`今週`/`今月`(時制曖昧)、`来年`、range correction。
+
+## 2026-12-07 #156: `今週`/`今月` range word(過去write+query、採用)
+
+#153の`来週`/`来月`に続く範囲性time word。`今週`/`今月`は時制が曖昧(過去にも未来にも使える)ため、過去write+queryの保守的subsetのみ対応した。
+
+変更:
+
+- `EVENT_TIME_WORDS`に`今週`/`今月`を追加
+- `time_range`に`今週`=当ISO week(Mon-Sun)、`今月`=当暦月を追加
+- `is_future_time_word`には入れない: `今週映画を見た`は`先週`と同じvague range eventとして保存、`今週映画を見る`のような未来形writeは曖昧なので拒否
+
+検証:
+
+- `今週祭りを見た`→当週rangeで索引化、`今週は何をした？`でretrieval
+- range queryは週内のexact-date event(`12月7日に本を読んだ`)も拾う
+- `今週映画を見る`はwrite拒否(保守)
+- event suite 59/59、全regression無退行
+
+判断: **採用**。既知の限界: range queryではexact-date eventもquery time wordへretimeされるため日付精度が落ちる(先週/先月からの既存挙動)。`今週何をする？`の未来queryは週の残りplanと既存planのstatus混線がありうるため未検証。range eventへのdate指定correctionは依然非対応。

@@ -3441,3 +3441,15 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 98/98(suruf追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。テスト設計gotcha 4度目: 旅行topicは`来週旅行を計画する`testと衝突、ハイキングに変更(実装は正しかった)。サ変否定cancel(`明日旅行しない`)はparticle-less未対応。
+
+## 2026-12-07 #182: bare教えて+っけ無しquery+time-は write(採用)
+
+診断#3残件の小粒3件を一括:
+
+1. **bare`X教えて`**: FACT_QUERY_REに追加。end-anchor必須: 無印だと`昨日教えてもらった`/`教えてあげた`等のmid-string false positiveでstatementがquery化する(実害確認済み)。`教えて$`で防止
+2. **`っけ`無しtime query**: `今日何したっけ`は？無しが自然。っけ/っけか終わりを検出して？を補ってから既存regexへ(最小hack)
+3. **time-は write tolerance**: `昨日はパスタを作った`/`明日は旅行する`のtime topicalization。全write/negative/correction regexのtime suffix`[、]?`を`[、は]?`に(13箇所)。time+はは常にtopicalizationでambiguity無し
+
+検証: event suite 100/100(kke/timewa追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。テスト設計gotcha 5度目: range event(先週)は複数dateにまたがるため、N日前testはrangeとoverlapしない遠い日付(40日前)を使う。`ピカチュウ教えてほしい`(bare+ほしい)は未対応。

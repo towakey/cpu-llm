@@ -488,18 +488,18 @@ EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒�
 MOVEMENT_VERB_PAST = r"(?:行った|行きました|来た|来ました|帰った|帰りました|向かった|向かいました)"
 MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます)"
 EVENT_MOVEMENT_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
 )
 
 EVENT_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -507,22 +507,22 @@ EVENT_WRITE_RE = re.compile(
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する|します)。?$"
 )
 EVENT_MO_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_FUTURE_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -805,7 +805,7 @@ def is_event_write_any(content):
 
 
 EVENT_NEGATIVE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -815,7 +815,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + r"(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -824,7 +824,7 @@ EVENT_REPLACEMENT_RE = re.compile(
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -832,7 +832,7 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -840,7 +840,7 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_NOMINAL_CANCEL_RE = re.compile(
@@ -849,7 +849,7 @@ EVENT_NOMINAL_CANCEL_RE = re.compile(
 )
 
 EVENT_NEGATIVE_CANCEL_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -1611,6 +1611,9 @@ def parse_temporal_experience_query(content):
 
 
 def parse_time_query(content):
+    # casual recall questions often drop the question mark after っけ
+    if re.fullmatch(r".+(?:っけ|っけか)", content):
+        content = content + "？"
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
     # 何かした(yes/no), 教えて(indirect)
@@ -1663,7 +1666,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
 
 
 FACT_QUERY_RE = re.compile(
-    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
+    r"(?!好きな)([^は？\s]{1,15}?)(?:とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
 )
 
 

@@ -238,6 +238,12 @@ interjection_actual = post("草の経験は？")
 post("10日後コンサートを予約する")
 srv.memory_state = None
 negcancel_before = post("10日後何をする？")
+timewa_write = post("40日前はサイクリングした")
+srv.memory_state = None
+kke_query = post("40日前何したっけ")
+timewa_future = post("13日後はドライブする")
+srv.memory_state = None
+timewa_future_q = post("13日後何する？")
 suruf_write = post("12日後ハイキングする")
 srv.memory_state = None
 suruf_time = post("12日後何をする？")
@@ -436,6 +442,8 @@ result = {
     "suru_casual_exact": suru_casual == "2日前読書した。",
     "suruf_time_exact": suruf_time == "12日後ハイキングする予定。",
     "suruf_topic_exact": suruf_topic == "12日後ハイキングする予定。",
+    "kke_exact": kke_query == "40日前サイクリングした。",
+    "timewa_future_exact": timewa_future_q == "13日後ドライブする予定。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

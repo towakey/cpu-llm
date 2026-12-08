@@ -345,13 +345,20 @@ quantity_query = post("資料の経験は？")
 quantity_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
-        ("昨日たくさん本を読んだ", ("本", "昨日本を読んだ")),
-        ("昨日いっぱい本を読んだ", ("本", "昨日本を読んだ")),
-        ("昨日少し本を読んだ", ("本", "昨日本を読んだ")),
-        ("昨日たくさんの本を読んだ", ("本", "昨日本を読んだ")),
+        ("昨日たくさん本を読んだ", ("本", "昨日本をたくさん読んだ")),
+        ("昨日いっぱい本を読んだ", ("本", "昨日本をいっぱい読んだ")),
+        ("昨日少し本を読んだ", ("本", "昨日本を少し読んだ")),
+        ("昨日たくさんの本を読んだ", ("本", "昨日本をたくさん読んだ")),
     )
 )
 quantity_objectless_rejected = srv.parse_event_write("昨日いっぱい食べた") is None
+saved_discourse = (srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD)
+post("57日前たくさん豆乳を飲んだ")
+quantityneg_write_ack = post("いや、57日前たくさん豆乳を飲まなかった")
+srv.memory_state = None
+quantityneg_query = post("豆乳の経験は？")
+srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
+quantity_semdup_ok = srv.without_duplicate_past_surfaces(["昨日資料をたくさん読みました", "昨日資料をたくさん読んだ"], "資料") == ["昨日資料をたくさん読んだ"]
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -758,9 +765,13 @@ result = {
     "movement_chain_rejected": movement_chain_rejected,
     "emphasis_parse_ok": emphasis_parse_ok,
     "quantity_write_exact": quantity_write == "はい。",
-    "quantity_query_exact": quantity_query == "42日前資料を読んだ。",
+    "quantity_query_exact": quantity_query == "42日前資料をたくさん読んだ。",
     "quantity_parse_ok": quantity_parse_ok,
     "quantity_objectless_rejected": quantity_objectless_rejected,
+    "quantityneg_correction_ack": quantityneg_write_ack == "はい。",
+    "quantityneg_correction_gone": quantityneg_query == "豆乳の経験はまだ覚えていません。",
+    "quantityneg_correction_actual": quantityneg_query,
+    "quantity_semdup_collapsed": quantity_semdup_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

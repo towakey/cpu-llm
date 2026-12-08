@@ -587,11 +587,26 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり)(?:の)?)[、]?")
+EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?[、]?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
 def strip_event_lead_adverb(text):
     return EVENT_LEAD_ADVERB_RE.sub("", text, count=1)
+
+
+def normalize_event_lead_adverb(text):
+    quantity_match = EVENT_QUANTITY_LEAD_RE.match(text)
+    if not quantity_match:
+        return strip_event_lead_adverb(text)
+    quantity = quantity_match.group("quantity")
+    rest = strip_event_lead_adverb(text[quantity_match.end():])
+    object_index = rest.find("を")
+    # pre-object quantity is grammatical, but the trained event schema is object-first;
+    # keep the meaning by moving it into the action only when the object boundary is explicit
+    if 0 < object_index <= 30:
+        return rest[:object_index + 1] + quantity + rest[object_index + 1:]
+    return rest
 
 
 SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")
@@ -657,7 +672,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return (subject + "が" if subject else "") + strip_event_lead_adverb(rest)
+        return (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)
     rest = text[time_match.end():]
     # explicit day-part modifiers (`昨日の夜は/、`) are more precise than the day-level
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
@@ -670,7 +685,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return time_match.group(1) + (subject + "が" if subject else "") + strip_event_lead_adverb(rest)
+    return time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)
 
 
 def canonical_time_word(time_word):

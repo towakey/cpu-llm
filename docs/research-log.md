@@ -3767,3 +3767,18 @@ ingest側の修正:
 検証: event suite **214/214**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 17ms、新規fact query 33ms、event query 37ms、日本語61msでCPU実用性を維持。
 
 判断: **採用**。`に` adjunctのsurface preservationは実用価値が高く、parser優先度をspecific-firstへ直す根因修正も小さい。残るlimitationは、recipient/goal/locationを意味typeとして区別しないこと、unsupported objectless transitiveの`...ました`がsuru-likeに見える既存noise riskは残ること、count/correction grammarはこのadjunctを厳密一致でしか扱わないこと。
+
+## 2026-12-08 #202: pre-object quantity/degreeの保存(採用)
+
+#196では`昨日たくさん資料を読んだ`のleading quantity/degreeをobject identity noiseとして落とし、`昨日資料を読んだ`へcanonicalizeしていた。これはwrong factではないが情報損失で、`少し読んだ`と`たくさん読んだ`を区別できなかった。post-objectの`本をたくさん読んだ`は既にaction surfaceとして保存されていたため、pre-object側だけを同じschemaへ寄せる最小修正にした。
+
+実装:
+
+- leading`たくさん/いっぱい/少し/かなり`(`の`付き含む)を検出したら、explicitな最初の`を`境界の直後へ移す
+- 例: `昨日たくさん本を読んだ` -> `昨日本をたくさん読んだ`、`昨日少し本を読んだ` -> `昨日本を少し読んだ`
+- object境界が無い/遠い場合は従来通り落とす。intransitive/suru/wo-dropのleading quantityは今回の範囲外で、従来挙動を維持する
+- manner/aspect(`ちょっと`など)は従来通りdrop、frequency(`よく`)の既存挙動も変更しない
+
+検証: event suite **217/217**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`42日前たくさん資料を読んだ`は`42日前資料をたくさん読んだ。`と返り、`昨日たくさん資料を読みました`/`読んだ`の敬常体semantic duplicateはcollapseする。`57日前たくさん豆乳を飲んだ`+`いや、57日前たくさん豆乳を飲まなかった`は完全削除できる。production e2eはwarm fact 16ms、新規fact query 33ms、event query 35ms、日本語60msでCPU実用性を維持。
+
+判断: **採用**。canonical object-first schemaへ寄せるだけで、retrieve/correction/duplicate machineryを再利用できた。残るlimitationは、`たくさんの本`と`本をたくさん`の意味が完全同一ではなく強い近似であること、objectless/intransitive/suru/wo-dropのquantityは依然dropされること、quantity入りeventへのcount correctionは`本を2回たくさん読んだ`のような不自然なsurfaceになり得ること。

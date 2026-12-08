@@ -3927,3 +3927,17 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **260/260**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`68日前電車で会社に行った`はqueryで同一surfaceを返し、`明日電車で会社に行く`もfuture plan化する。production e2eはwarm fact 15ms、新規fact query 30ms、event query 32ms、日本語57ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。transport/placeはsurface保持のadjunctとして分離でき、意味typeを推測せずにsilent corruptionを防げる。残るlimitationは、transport/place/recipient/goalの意味type区別がないこと、non-leading movement companion(`実家に家族と行った`)は依然unsupportedなこと、`まで`/`寄った`等は未対応なこと。
+
+## 2026-12-08 #213: subordinate clause込みobject topicのreject(採用)
+
+自然会話診断probeで、`仕事が終わってから映画を見た`がobject topic`仕事が終わってから映画`へ融合し、従属節込みのgarbage topicとしてsilent corruptionすることが判明した。一方、`ご飯を食べてから映画を見た`や`映画を見たあと本を読んだ`は既存設計どおり1 surfaceをchain object topicへ非破壊indexする対応済み構文なので、これを潰してはいけない。
+
+実装:
+
+- 最初のobject boundaryより前のsegmentに`てから/次第/ので/ながら/のに/けど/けれど`がある場合だけreject
+- `ご飯を食べてから映画を見た`はfirst object`ご飯`が単純なので従来通り受理し、chain object`映画`へのindexも維持
+- multi-event意味論を新たに推測はせず、garbage topic化だけを防ぐ
+
+検証: event suite **262/262**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 16ms、新規fact query 30ms、event query 33ms、日本語58ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。unsupportedな複文をwrong topicとして覚えるよりhonest non-writeの方が安全。残るlimitationは、marker listが真の構文解析ではないこと、`たら/れば`等のconditional formはobject名とのambiguityが強く未coverなこと、従属節の意味自体は保存されないこと。

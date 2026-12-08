@@ -944,6 +944,11 @@ def parse_event_write(content):
     # reject them instead of letting the place regex swallow the movement clause into the topic
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
         return None
+    first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
+    # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
+    # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
+    if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
+        return None
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and re.search(r"(?:ませんでした|ません|なかった)$", match.group("action")):
         match = None

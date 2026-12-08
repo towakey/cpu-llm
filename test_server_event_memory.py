@@ -361,6 +361,8 @@ noun_prefix_parse_ok = all(
     )
 )
 movement_chain_rejected = all(srv.parse_event_write(text) is None for text in ("昨日カフェに行ってコーヒーを飲んだ", "昨日駅に行って切符を買った"))
+subordinate_topic_rejected = all(srv.parse_event_write(text) is None for text in ("仕事が終わってから映画を見た", "昨日仕事が終わってから映画を見た", "仕事が終わり次第映画を見た"))
+subordinate_chain_kept = srv.parse_event_write("昨日ご飯を食べてから映画を見た") == ("ご飯", "昨日ご飯を食べてから映画を見た") and srv.event_compound_topics("昨日ご飯を食べてから映画を見た") == ["映画"]
 emphasis_parse_ok = all(
     srv.parse_event_write(text) == ("映画", "昨日映画を見た")
     for text in ("昨日映画だけを見た", "昨日映画だけは見た", "昨日映画すら見た", "昨日映画こそ見た", "昨日映画さえ見た", "昨日映画のみ見た")
@@ -873,6 +875,8 @@ result = {
     "copulaless_generic_event_rejected": copulaless_generic_event_rejected,
     "noun_prefix_parse_ok": noun_prefix_parse_ok,
     "movement_chain_rejected": movement_chain_rejected,
+    "subordinate_topic_rejected": subordinate_topic_rejected,
+    "subordinate_chain_kept": subordinate_chain_kept,
     "emphasis_parse_ok": emphasis_parse_ok,
     "quantity_write_exact": quantity_write == "はい。",
     "quantity_query_exact": quantity_query == "42日前資料をたくさん読んだ。",

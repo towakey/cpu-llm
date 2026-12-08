@@ -441,6 +441,17 @@ movement_transport_parse_ok = all(
         ("昨日電車で友達と会社に行った", ("会社", "昨日友達と電車で会社に行った")),
     )
 ) and srv.parse_movement_future_write("明日電車で会社に行く") == ("会社", "明日電車で会社に行く予定")
+movement_late_companion_write = post("69日前実家に家族と行った")
+srv.memory_state = None
+movement_late_companion_query = post("実家の経験は？")
+movement_late_companion_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日実家に家族と行った", ("実家", "昨日家族と実家に行った")),
+        ("昨日電車で実家に家族と行った", ("実家", "昨日家族と電車で実家に行った")),
+        ("少し実家に家族と行った", ("実家", "家族と少し実家に行った")),
+    )
+) and srv.parse_movement_future_write("明日実家に家族と行く") == ("実家", "明日家族と実家に行く予定")
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -923,6 +934,10 @@ result = {
     "movement_transport_query_exact": movement_transport_query == "68日前電車で会社に行った。",
     "movement_transport_query_actual": movement_transport_query,
     "movement_transport_parse_ok": movement_transport_parse_ok,
+    "movement_late_companion_write_exact": movement_late_companion_write == "はい。",
+    "movement_late_companion_query_exact": movement_late_companion_query == "69日前家族と実家に行った。",
+    "movement_late_companion_query_actual": movement_late_companion_query,
+    "movement_late_companion_parse_ok": movement_late_companion_parse_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

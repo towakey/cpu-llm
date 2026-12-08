@@ -3941,3 +3941,19 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **262/262**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 16ms、新規fact query 30ms、event query 33ms、日本語58ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。unsupportedな複文をwrong topicとして覚えるよりhonest non-writeの方が安全。残るlimitationは、marker listが真の構文解析ではないこと、`たら/れば`等のconditional formはobject名とのambiguityが強く未coverなこと、従属節の意味自体は保存されないこと。
+
+## 2026-12-08 #214: non-leading movement companionのcanonical化(採用)
+
+#212の残件だった`昨日実家に家族と行った`は、companionがdestinationより後ろに来ると既存movement regexに載らずhonest non-writeだった。自然会話では頻出し、eventとして覚えられない方が実用上の欠損なので、意味を変えずにcanonical adjunct順へ寄せる最小対応を行った。
+
+実装:
+
+- movement past/futureへlate companion regexを追加し、`<destination>に/へ<companion>と<movement verb>`を受理
+- stored surfaceは既存movementと同じcanonical adjunct順へ寄せる: `昨日実家に家族と行った` -> `昨日家族と実家に行った`
+- transport adjunct併用時も意味保持でcanonical化: `昨日電車で実家に家族と行った` -> `昨日家族と電車で実家に行った`
+- leading quantityも既存movementと同じくaction前canonical positionへ保持: `少し実家に家族と行った` -> `家族と少し実家に行った`
+- 複数companionやcoordinationの真の意味解析は行わない
+
+検証: event suite **265/265**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 16ms、新規fact query 31ms、event query 34ms、日本語68ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。canonical化は語順を変えるがcompanion/transport/destinationの意味関係は保持する。残るlimitationは、複数companion(`友達と家族と`)や`一人で`等のcompanion lexicon外形態、意味type付け、movement correction/count grammar非対応。

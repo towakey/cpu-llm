@@ -3237,3 +3237,13 @@ coverage測定をcorrection/cancellation pathへ拡張(seeded probeで正しく�
 - 全regression無退行(realworld 30/30、crowding 20/20+7/7)
 
 判断: **採用**。既知のtradeoff: `明日会議をやめる`は以前はfuture writeとしてparseされたが、cancellation semanticsが自然なため変更(planとしてのやめるは稀)。bare否定(prefix無し`昨日映画を見なかった`)はcorrectionか否定事実報告か区別できないため保守的に非対応のまま。
+
+## 2026-12-07 #167: `後`/`てから`接続の複文連鎖split(採用)
+
+#164残件の小さい拡張。`映画を見た後本を読んだ`/`見てから本を読んだ`/`見た後で本を読んだ`は連鎖markerがて/で限定でsplitされず、後続eventがtopic queryから到達不能だった。
+
+変更: compound topic抽出regexを`(?:[てで](?:から)?|後(?:で)?)、?`へ拡張。`から`単独は説明用法と区別できないため含めず、`てから`限定。`後`は`午後`等の誤splitリスクを検討したが、action内で`後`直後にtopic-`を`が続く配列は実質time-connectiveのみなので安全と判断。
+
+検証: 8 parse test全て正解(`た後`/`てから`/`た後で`/既存て-form/読点/`ことを`/同一topic非分割)、event suite 74/74・全regression無退行。
+
+判断: **採用**。複文frontierの接続形式カバーはこれでほぼ完了(残: `そして`は#165で対応済、`たり`列挙は未対応だが複数eventが1 surfaceに共存するだけで情報損失なし)。

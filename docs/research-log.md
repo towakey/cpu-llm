@@ -3972,3 +3972,20 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **271/271**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 15ms、新規fact query 30ms、event query 44ms、日本語55ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`とても疲れた`のwrong memoryは実運用破綻なので、coverage追加以上に重要なbugfix。残るlimitationは、degree語が真の程度意味としてtype化されているわけではなくsurface modifier扱いなこと、`とても本を読んだ`のような不自然なobject degreeもcanonical順ではやや不自然になること、`ほとんど/少しだけ/すごい`等のambiguityの強い程度表現は未対応なこと。
+
+## 2026-12-08 #216: source adjunct `から`の分離とtemporal duration reject(採用)
+
+自然会話診断probeで、`会社から家に帰った`がtopic`会社から家`、`東京から荷物を送った`がtopic`東京から荷物`へ融合するsilent corruptionを確認した。一方、`朝から映画を見た`や`昨日から映画を見た`はduration/habit frameであり、1回のexact episodic eventとして覚えると誤りなので、こちらはexpandせずrejectする必要があった。
+
+実装:
+
+- place adjunct particleへ`から`を追加し、具体sourceをsurface adjunctとして保持
+- movement: `会社から家に帰った` -> topic`家`、surface`会社から家に帰った`
+- object: `東京から荷物を送った` -> topic`荷物`、canonical surface`荷物を東京から送った`
+- future formも同じく処理: `明日会社から家に帰る` -> `明日会社から家に帰る予定`
+- temporal source/duration (`朝から/昨日から/先週から`等)はsingle eventと誤記憶しないようconservative reject
+- `からあげ`のような語頭`から`を含むobject名は従来通り受理
+
+検証: event suite **278/278**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 15ms、新規fact query 29ms、event query 34ms、日本語56ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。wrong topicのsilent corruptionを消しつつ、duration/habitのpositive化は増やさない。残るlimitationは、source/place/recipient/goalが意味typeなしのsurface adjunctなこと、`東京から来た`や`会社から帰った`のようなdestination-less movementはhonest non-writeなこと、`まで`/`より`等は未対応なこと。

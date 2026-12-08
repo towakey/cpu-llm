@@ -557,7 +557,7 @@ EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
-EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
+EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で|から))?"
 MOVEMENT_PAST_ACTIONS = ("行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます)"
@@ -964,6 +964,10 @@ def parse_event_write(content):
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
     if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
+        return None
+    # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
+    # concrete sources like `東京から` remain supported as surface adjuncts
+    if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and re.search(r"(?:ませんでした|ません|なかった)$", match.group("action")):

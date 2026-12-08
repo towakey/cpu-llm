@@ -3576,3 +3576,19 @@ Q19/Q24残件だった意味的重複の第一弾。`32日前麦茶を飲みま�
 検証: event suite **151/151**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`37日前疲れた`がtime/topic/casual queryで`37日前疲れた。`、`38日前寝ました`が正しい`寝` keyへ入ることを確認。
 
 判断: **採用**。seed lexicon外は引き続きunknown。残るintransitive frontierは三人称subject、未来/否定/correction、より広い動詞coverage、movement compound。
+
+## 2026-12-08 #190: cross-utterance time inheritance(採用)
+
+utterance-level履歴frontierの最小実装。`昨日映画を見た`→`そして本を読んだ`のような明示接続詞付きtimeless eventへ、直前のdiscourse frameを継承するようにした。bare timeless writeは従来通りtimelessのままで、誤継承を避けるため`そして/それから/それで/そのあと/その後`開始だけを対象にした。
+
+実装:
+
+- `DISCOURSE_LAST_EVENT`がindexに残っている場合だけframe候補化し、削除/cancel済みeventからは継承しない
+- past/future directional mismatchは継承しない。例えば過去frameへ未来形を継承したり、未来frameへ過去形を継承しない
+- timeless futureは通常parserがtime word必須で拒否するため、discourse frameを前置して再parseする。`14日後合唱を聴く`→`そして演奏を聴く`が`14日後演奏を聴く予定`になる
+- sentence-split複文でも同じframe解決を行い、turn先頭の接続詞だけが前utteranceを参照する。複文内の後続clauseは直前clause frameだけを使い、bare timeless clauseを跨いで前utteranceへ誤継承しない
+- `parse_event_write`自体はpureに保ち、discourse依存はserver側wrapperに限定
+
+検証: event suite **162/162**、realworld **34/34**、crowding **20/20+7/7**、absolute date suite無退行。`そして詩集を読んだ`が直前`昨日`frameへ継承、`講談を聞いた`のようなbare writeはtimeless維持、過去/未来それぞれの複文継承を確認。
+
+判断: **採用**。discourse stateは現行server同様にsingle-dialogue globalなので、独立会話を1 serverへ multiplexする運用では誤継承し得る。残るutterance-level frontierは会話session単位のstate分離、省略主語/対象のanaphora、correction対象選択の高度化。

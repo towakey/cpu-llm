@@ -274,6 +274,24 @@ daypart_nori_parse_ok = srv.parse_event_write("昨日のりを買った") == ("�
 connective_write = post("そして詩集を読んだ")
 srv.memory_state = None
 connective_query = post("詩集の経験は？")
+connective_parse_timeless = srv.parse_event_write("そして詩集を読んだ") == ("詩集", "詩集を読んだ")
+future_frame_write = post("16日後合唱を聴く")
+connective_future_write = post("そして演奏を聴く")
+srv.memory_state = None
+connective_future_query = post("演奏の経験は？")
+connective_future_time_query = post("16日後は何をする？")
+nonconnective_write = post("講談を聞いた")
+srv.memory_state = None
+nonconnective_query = post("講談の経験は？")
+post("42日前俳句を読んだ")
+multi_discourse_write = post("そして短歌を読んだ。そして川柳を読んだ")
+srv.memory_state = None
+multi_discourse_time_query = post("42日前は何をした？")
+post("17日後組曲を聴く")
+multi_future_discourse_write = post("そして序曲を聴く。そして夜曲を聴く")
+srv.memory_state = None
+multi_future_discourse_time_query = post("17日後は何をする？")
+multi_future_intra_parse_ok = srv.parse_event_write_multi("明日映画を見る。そして本を読む") == [("映画", "明日映画を見る予定"), ("本", "明日本を読む予定")]
 only_write = post("新聞だけ読んだ")
 srv.memory_state = None
 only_query = post("新聞の経験は？")
@@ -556,7 +574,18 @@ result = {
     "daypart_bare_rejected": daypart_bare_rejected,
     "daypart_nori_parse_ok": daypart_nori_parse_ok,
     "connective_write_exact": connective_write == "はい。",
-    "connective_query_exact": connective_query == "詩集を読んだ。",
+    "connective_query_exact": connective_query == "昨日詩集を読んだ。",
+    "connective_parse_timeless": connective_parse_timeless,
+    "connective_future_write_exact": connective_future_write == "はい。",
+    "connective_future_query_exact": connective_future_query == "16日後演奏を聴く予定。",
+    "connective_future_time_exact": connective_future_time_query == "16日後合唱を聴く予定\n演奏を聴く予定。",
+    "nonconnective_write_exact": nonconnective_write == "はい。",
+    "nonconnective_query_exact": nonconnective_query == "講談を聞いた。",
+    "multi_discourse_write_exact": multi_discourse_write == "はい。",
+    "multi_discourse_time_exact": multi_discourse_time_query == "42日前俳句を読んだ\n短歌を読んだ\n川柳を読んだ。",
+    "multi_future_discourse_write_exact": multi_future_discourse_write == "はい。",
+    "multi_future_discourse_time_exact": multi_future_discourse_time_query == "17日後組曲を聴く予定\n序曲を聴く予定\n夜曲を聴く予定。",
+    "multi_future_intra_parse_ok": multi_future_intra_parse_ok,
     "only_write_exact": only_write == "はい。",
     "only_query_exact": only_query == "新聞を読んだ。",
     "topicwa_write_exact": topicwa_write == "はい。",
@@ -571,6 +600,11 @@ result = {
     "mealframe_day_query_actual": mealframe_day_query,
     "daypart_query_actual": daypart_query,
     "connective_query_actual": connective_query,
+    "connective_future_query_actual": connective_future_query,
+    "connective_future_time_actual": connective_future_time_query,
+    "nonconnective_query_actual": nonconnective_query,
+    "multi_discourse_time_actual": multi_discourse_time_query,
+    "multi_future_discourse_time_actual": multi_future_discourse_time_query,
     "only_query_actual": only_query,
     "topicwa_query_actual": topicwa_query,
     "intrans_write_exact": intrans_write == "はい。",

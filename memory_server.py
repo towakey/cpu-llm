@@ -849,27 +849,47 @@ def parse_movement_future_write(normalized):
     return topic, event
 
 
+DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで|そのあと|その後)[、]?")
+
+
 def parse_event_write_multi(content):
     # sentence-split compound writes: `昨日映画を見た。そして本を読んだ`.
-    # conservative: every clause must parse as an event write; no time inheritance across clauses
+    # conservative: every clause must parse as an event write; time inheritance requires a connective
     parts = [part.strip() for part in re.split(r"[。]", content) if part.strip()]
     if len(parts) < 2:
         return None
     results = []
     inherited_time = ""
     for part in parts:
-        connective = re.match(r"^(そして|それから|それで)[、]?", part)
+        connective = DISCOURSE_TIME_CONNECTIVE_RE.match(part)
         if connective:
             part = part[connective.end():]
         parsed = parse_event_write(part)
+        if not parsed and connective:
+            # timeless future forms need a temporal frame before the directional future parser
+            # accepts them. later clauses use the clause frame; only a connective at turn start
+            # may look back to the previous utterance
+            frame_candidates = ([inherited_time] if inherited_time else [])
+            if not results:
+                frame_candidates.extend(time_word for time_word in discourse_time_candidates() if time_word not in frame_candidates)
+            for frame_time in frame_candidates:
+                parsed = parse_event_write(frame_time + part)
+                if parsed:
+                    break
         if not parsed:
             return None
         topic, event = parsed
-        # `そして本を読んだ` continues the temporal context of the previous clause;
-        # without a connective the time scope is ambiguous, so no inheritance there
+        # `そして本を読んだ` continues the temporal context of the previous clause or, at the
+        # start of a turn, the previous utterance; without a connective the scope is ambiguous
         event_time = event_time_prefix(event)
-        if connective and not event_time and inherited_time:
-            event = inherited_time + event
+        if connective and not event_time:
+            if inherited_time:
+                event = inherited_time + event
+            elif not results:
+                discourse_time = discourse_time_for_event(event)
+                if discourse_time:
+                    event = discourse_time + event
+            event_time = event_time_prefix(event)
         if event_time:
             inherited_time = event_time
         results.append((topic, event))
@@ -877,7 +897,7 @@ def parse_event_write_multi(content):
 
 
 def is_event_write_any(content):
-    return bool(parse_event_write(content) or parse_event_write_multi(content))
+    return bool(parse_event_write_discourse(content) or parse_event_write_multi(content))
 
 
 EVENT_NEGATIVE_RE = re.compile(
@@ -1607,6 +1627,57 @@ def event_compound_topics(event):
     return [topic for topic in dict.fromkeys(topics) if topic != main_topic]
 
 
+def discourse_time_candidates():
+    candidates = []
+    if DISCOURSE_LAST_EVENT and topic_for_event(DISCOURSE_LAST_EVENT):
+        candidates.append(event_time_prefix(DISCOURSE_LAST_EVENT))
+    if DISCOURSE_LAST_TIME_WORD:
+        candidates.append(DISCOURSE_LAST_TIME_WORD)
+    return [canonical_time_word(time_word) for time_word in candidates if time_word]
+
+
+def discourse_time_for_event(event):
+    future = event_is_future(event)
+    if DISCOURSE_LAST_EVENT and topic_for_event(DISCOURSE_LAST_EVENT):
+        canonical_time = canonical_time_word(event_time_prefix(DISCOURSE_LAST_EVENT))
+        if canonical_time and event_is_future(DISCOURSE_LAST_EVENT) == future:
+            return canonical_time
+    if DISCOURSE_LAST_TIME_WORD:
+        canonical_time = canonical_time_word(DISCOURSE_LAST_TIME_WORD)
+        if canonical_time and is_future_write_time(canonical_time) == future:
+            return canonical_time
+    return ""
+
+
+def discourse_inherited_time(content, event):
+    # cross-utterance time inheritance is deliberately narrower than generic timeless writes:
+    # an explicit sequencing connective makes the previous temporal frame salient, while a bare
+    # timeless write remains timeless. inherit only past-to-past or future-to-future frames
+    if event_time_prefix(event) or not DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()):
+        return ""
+    return discourse_time_for_event(event)
+
+
+def parse_event_write_discourse(content):
+    parsed = parse_event_write(content)
+    if parsed:
+        topic, event = parsed
+        inherited_time = discourse_inherited_time(content, event)
+        return (topic, inherited_time + event) if inherited_time else parsed
+    connective = DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip())
+    if not connective:
+        return None
+    # timeless future forms fail ordinary parsing because the future grammar requires a time
+    # word. retry with the discourse frame prepended; past/future mismatches still reject in
+    # the underlying directional parsers
+    inner = content.strip()[connective.end():]
+    for time_word in discourse_time_candidates():
+        reparsed = parse_event_write(time_word + inner)
+        if reparsed:
+            return reparsed
+    return None
+
+
 def write_experience_event(topic, event):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
     DISCOURSE_LAST_EVENT = event
@@ -2002,7 +2073,7 @@ def latest_user_memory_text(messages):
                     _, topic, event, target_date = event_correction
                     delete_experience_event(topic, event, target_date)
                 return ""
-            event_write = parse_event_write(content)
+            event_write = parse_event_write_discourse(content)
             if event_write:
                 topic, event = event_write
                 write_experience_event(topic, event)

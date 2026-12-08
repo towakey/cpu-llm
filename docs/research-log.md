@@ -3294,3 +3294,13 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 - event suiteに3 test追加、77/77 bool pass、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。documented risk: indexに無いtopicがindexed topicのprefixで始まる場合(`本棚`vs`本`)を脱落形で誤segmentし得る。頻度低と判断し最長match優先で軽減。
+
+## 2026-12-07 #171: `いつ` temporal experience query(採用)
+
+`いつ映画を見た？`はevent memoryのdate indexが直答できる自然な質問だが、現状はcasual experience regexが`いつ映画`をtopicとして誤segmentしunknown化していた(unknownより悪質)。
+
+設計: `いつ`/`いつは`/`いつごろ` leadをstripしてからcasual experience queryとして処理。event自体がtime surfaceを保持するので応答はそのままtemporal答えになる(`25日前将棋を指した。`)。`いつも`/`いつか`は別語なのでlookaheadで除外。
+
+検証: 4 variant正しくtopic抽出、`いつも`は誤stripされない、event suiteに`いつ将棋を指した？`test追加で78/78、全regression無退行。
+
+判断: **採用**。`いつも`+過去形のような奇妙な入力は`いつも映画`へ誤segmentし得るが、indexになければhonest unknownへ落ちるだけなので許容。

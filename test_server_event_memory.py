@@ -225,6 +225,7 @@ casual_eq_expected = "25日前将棋を指した。"
 casual_eq_bare_actual = post("将棋指した？")
 casual_eq_wo_actual = post("将棋を指したことある？")
 casual_eq_memory_actual = post("将棋覚えてる？")
+casual_eq_when_actual = post("いつ将棋を指した？")
 server.shutdown()
 server.server_close()
 result = {
@@ -370,6 +371,7 @@ result = {
     "casual_eq_bare_exact": casual_eq_bare_actual == casual_eq_expected,
     "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
     "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
+    "casual_eq_when_exact": casual_eq_when_actual == casual_eq_expected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

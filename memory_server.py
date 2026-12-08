@@ -1478,6 +1478,16 @@ def parse_experience_casual_query(content):
     return None
 
 
+def parse_temporal_experience_query(content):
+    # `いつ映画を見た？` asks when; the answer is the topic's events, which already carry
+    # their time surfaces, so strip the いつ lead and treat it as an experience query.
+    # いつも/いつか are different words, not the when-question lead
+    match = re.match(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?", content)
+    if not match or match.end() >= len(content):
+        return None
+    return parse_experience_casual_query(content[match.end():])
+
+
 def parse_time_query(content):
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
@@ -1558,7 +1568,7 @@ def canonical_user_text(content):
         time_word, future = tq
         time_word = canonical_time_word(time_word)
         return time_word + time_query_suffix(time_word, future)
-    casual_eq = parse_experience_casual_query(content)
+    casual_eq = parse_temporal_experience_query(content) or parse_experience_casual_query(content)
     if casual_eq:
         return casual_eq + "の経験は？"
     if qm:
@@ -1743,7 +1753,7 @@ class Handler(BaseHTTPRequestHandler):
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
-                    casual_eq = parse_experience_casual_query(c)
+                    casual_eq = parse_temporal_experience_query(c) or parse_experience_casual_query(c)
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)

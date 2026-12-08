@@ -486,7 +486,7 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"

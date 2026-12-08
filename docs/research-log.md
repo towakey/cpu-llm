@@ -3159,3 +3159,17 @@ fact側(#160/#161)と同じcoverage測定をevent time queryへ適用。canonica
 - 全regression無退行(realworld 30/30、crowding 20/20+7/7)
 
 判断: **採用**。test設計上の発見: `おととい`はcanonical化で`2日前`へ正規化され、time queryはdate一致なので`N日前仕事`seriesと衝突した。implementationは正しくtest側の問題だった。
+
+## 2026-12-07 #163: event write終助詞coverage(採用)
+
+4面coverage測定の最後(event write側)。20 variant中16は既に通ったが、終助詞付き(`見たよ`/`見ましたよ`/`見たの`/`見たよね`/`見たね`)が落ちていた。action末尾が`ました|した|た|だ`で終わる必要があるため、終助詞1字でparse全体が失敗していた。
+
+変更: `EVENT_WRITE_RE`の末尾に`(?:よね|よ|ね|の)?`を追加。終助詞はevent semanticsに含まれないためstripし、canonical surface(`昨日映画を見た`)で保存。
+
+検証:
+
+- 全終助詞variantで正しくcanonical抽出、既存form不変
+- event suiteにwrite particle test追加(`苔を育てたよ`→`苔の経験は？`)、66/66 bool pass
+- 全regression無退行(realworld 30/30、crowding 20/20+7/7)
+
+判断: **採用**。残るuncovered: `昨日映画見た`(を脱落)はobject境界が形態素なしでは決定できず曖昧性が本質的なので見送り、`昨日さ、映画を見た`(間投詞)は稀なので見送り。#160-163でfact query/fact write/time query/event writeの4面coverage揃った。

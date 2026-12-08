@@ -3709,3 +3709,17 @@ ingest側の修正:
 検証: event suite **203/203**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`50日前夜に浪曲を聞いた`→`50日前浪曲を聞いた。`、`昨日夜に/は/、映画を見た`→`昨日映画を見た`、`昨日夜映画を見た`と`昨日夜温泉に行った`→writeしない、`昨日夜曲を聴いた`/`昨日夜更かしした`/`昨日朝食を食べた`→lexical compoundとして保存を確認。`17日後夜曲を聴く`のfuture regressionも維持。production e2eはwarm fact 17ms、新規fact query 32ms、event query 36ms、日本語60msでCPU実用性を維持。
 
 判断: **採用**。今回もambiguous inputの意味を推測せず、lexicon外はhonest unknownへ倒した。残るlimitationは、`朝日/夜曲`など限定的な例外に入らないvalid compound nounをover-rejectし得ること、delimiter-lessな自然なtime modifier自体もmeaning ambiguityがあるためdownsampleせずrejectしていること、intra-day granularityは依然保存しないこと。
+
+## 2026-12-08 #198: movement eventの敬体/常体semantic duplicate(採用)
+
+#196でcompanion/subject付きmovement eventを保存できるようにしたが、semantic duplicate判定はobject/intransitive/suruだけに対応していたため、`昨日温泉に行きました`+`昨日温泉に行った`は同一experienceなのにdisplayへ2件出ていた。
+
+実装:
+
+- movement past actionをtuple化し、canonical surfaceから`<adjunct><destination><に/へ><action>`を分解する`movement_event_action_parts`を追加
+- object/intransitive/suruに続くsemantic duplicate対象としてmovementを追加。同一date/adjunct/particle/action stemなら敬体/常体をdisplay-layerでcollapseし、indexには両surfaceを残す
+- `に`と`へ`は近いが完全な同一surfaceではないため、action keyへparticleを保持してcross-particle mergeはしない。`家族と`と`友達と`、`彼が`有無などadjunct差もmergeしない
+
+検証: event suite **207/207**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、absolute/relative/weekmonth suite全true。`51日前家族と宿に行きました`+`51日前家族と宿に行った`は`宿の経験は？`へ`51日前家族と宿に行った。`だけを返しつつindexへ両surfaceを保持、`52日前母と空港に行きました`+`52日前父と空港に行った`は2件のまま、`53日前港に行った`+`53日前港へ行った`も2件のままであることを確認。production e2eはwarm fact 16ms、新規fact query 32ms、event query 35ms、日本語59msでCPU実用性を維持。
+
+判断: **採用**。displayのみの非破壊統合なのでcorrection元surfaceは失われない。残るlimitationは、future movement/planはstatus意味論が違うため対象外なこと、`映画を見に行った`のようなobject+複合移動動詞はobject parser側のcompound godan制限で敬常体統合されないこと、movementのcount/correction grammar自体は依然保守的に未拡張なこと。

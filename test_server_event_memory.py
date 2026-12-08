@@ -396,6 +396,17 @@ movement_participant_parse_ok = all(
         ("明日彼が駅に行く", ("駅", "明日彼が駅に行く予定")),
     )
 )
+post("51日前家族と宿に行きました")
+post("51日前家族と宿に行った")
+srv.memory_state = None
+movement_semdup_query = post("宿の経験は？")
+movement_semdup_index_ok = srv.experience_index.get("宿") == ["51日前家族と宿に行きました", "51日前家族と宿に行った"]
+post("52日前母と空港に行きました")
+post("52日前父と空港に行った")
+movement_semdup_distinct_ok = len(srv.without_duplicate_past_surfaces(srv.experience_index.get("空港", []), "空港")) == 2
+post("53日前港に行った")
+post("53日前港へ行った")
+movement_semdup_particle_distinct_ok = len(srv.without_duplicate_past_surfaces(srv.experience_index.get("港", []), "港")) == 2
 chain_parse = srv.parse_event_write("昨日コーヒーを飲んで映画を見た")
 chain_after_parse = srv.parse_event_write("昨日映画を見てから本を読んだ")
 chain_ato_parse = srv.parse_event_write("昨日映画を見たあと本を読んだ")
@@ -749,6 +760,11 @@ result = {
     "movement_subject_write_exact": movement_subject_write == "はい。",
     "movement_subject_query_exact": movement_subject_query == "46日前彼が市民病院に行った。",
     "movement_participant_parse_ok": movement_participant_parse_ok,
+    "movement_semdup_exact": movement_semdup_query == "51日前家族と宿に行った。",
+    "movement_semdup_index_nondestructive": movement_semdup_index_ok,
+    "movement_semdup_distinct_adjuncts": movement_semdup_distinct_ok,
+    "movement_semdup_particle_distinct": movement_semdup_particle_distinct_ok,
+    "movement_semdup_actual": movement_semdup_query,
     "multi_object_chain_indexed": multi_object_chain_indexed,
     "chain_write_exact": chain_write == "はい。",
     "chain_extra_query_exact": chain_extra_query == "49日前ほうじ茶を飲んで友達と軽食を食べた。",

@@ -489,7 +489,8 @@ EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で))?"
-MOVEMENT_VERB_PAST = r"(?:行った|行きました|来た|来ました|帰った|帰りました|向かった|向かいました)"
+MOVEMENT_PAST_ACTIONS = ("行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった")
+MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます)"
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1605,6 +1606,10 @@ def without_duplicate_future_surfaces(events):
 
 
 def past_action_surface_match(action_a, action_b):
+    if action_a.startswith(("に", "へ")) or action_b.startswith(("に", "へ")):
+        if action_a[:1] != action_b[:1]:
+            return False
+        return past_action_surface_match(action_a[1:], action_b[1:])
     if action_a == action_b:
         return True
 
@@ -1650,8 +1655,19 @@ def suru_event_action_parts(topic, event):
     return None
 
 
+def movement_event_action_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for particle in ("に", "へ"):
+        for action in MOVEMENT_PAST_ACTIONS:
+            suffix = topic + particle + action
+            if rest.endswith(suffix):
+                # keep the movement particle in the action key; に/へ are close but not collapse-equivalent
+                return rest[:-len(suffix)], particle + action
+    return None
+
+
 def semantic_event_action_parts(topic, event):
-    return object_event_action_parts(topic, event) or intransitive_event_action_parts(topic, event) or suru_event_action_parts(topic, event)
+    return object_event_action_parts(topic, event) or intransitive_event_action_parts(topic, event) or suru_event_action_parts(topic, event) or movement_event_action_parts(topic, event)
 
 
 def event_temporal_identity(event):

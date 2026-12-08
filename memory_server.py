@@ -567,7 +567,7 @@ EVENT_MOVEMENT_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -581,7 +581,7 @@ EVENT_MOVEMENT_LATE_COMPANION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_PLACE_PATTERN
-    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)"
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
@@ -600,7 +600,7 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -608,7 +608,7 @@ EVENT_SURU_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -636,7 +636,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
@@ -659,7 +659,7 @@ EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -675,8 +675,8 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり)(?:の)?)[、]?")
-EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?[、]?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
@@ -896,14 +896,14 @@ def split_event_adjunct(action):
 
 def split_event_action_quantity(action):
     quantity = ""
-    for candidate in ("たくさん", "いっぱい", "少し", "かなり"):
+    for candidate in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ"):
         if action.startswith(candidate):
             quantity = candidate
             action = action[len(candidate):]
             break
     adjunct, bare = split_event_adjunct(action)
     if not quantity:
-        for candidate in ("たくさん", "いっぱい", "少し", "かなり"):
+        for candidate in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ"):
             if bare.startswith(candidate):
                 quantity = candidate
                 bare = bare[len(candidate):]
@@ -987,6 +987,9 @@ def parse_event_write(content):
         # `コーヒーでも飲んだ` is not additive `も`; without the guard the topic becomes
         # `コーヒーで` and the canonical memory is malformed (`コーヒーでを飲んだ`)
         if mo and mo.group("topic").endswith(("で", "に", "へ", "と", "が")):
+            mo = None
+        # `とても疲れた` is a degree adverb, not additive object `...+とて+も`
+        if mo and mo.group("topic").endswith("とて"):
             mo = None
         if mo and re.search(r"(?:ませんでした|ません|なかった)$", mo.group("action")):
             mo = None
@@ -1158,7 +1161,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     # negative frames topicalize the object with は as often as を: `カレーは作らなかった`.
     # the negative ending keeps this unambiguous with positive fact shapes
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1166,7 +1169,7 @@ EVENT_REPLACEMENT_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
@@ -1175,7 +1178,7 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1183,7 +1186,7 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"

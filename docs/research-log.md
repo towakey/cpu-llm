@@ -3957,3 +3957,18 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **265/265**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 16ms、新規fact query 31ms、event query 34ms、日本語68ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。canonical化は語順を変えるがcompanion/transport/destinationの意味関係は保持する。残るlimitationは、複数companion(`友達と家族と`)や`一人で`等のcompanion lexicon外形態、意味type付け、movement correction/count grammar非対応。
+
+## 2026-12-08 #215: degree adverbのfusion/mo誤parse修正(採用)
+
+自然会話診断probeで、`とても疲れた`がadditive object marker`も`と誤認されてtopic`とて`・surface`とてを疲れた`へsilent corruptionすることを確認した。また、`すごく/めっちゃ/めちゃくちゃ/めちゃ`はleading degree adverbとして認識されず、explicit objectでは`すごく本`のようなgarbage topicへ融合し、wo-drop/suru/movementではhonest non-writeまたは誤parseだった。
+
+実装:
+
+- quantity/degree lexiconへ`とても/すごく/めちゃくちゃ/めっちゃ/めちゃ`を追加し、object/dropwo/suru/intransitive/movementでcanonical eventへ保持
+- correction/count/replacement側のoptional quantity patternと`split_event_action_quantity`も同じlexiconへ揃え、degree omitted correctionは従来通り許し、explicit mismatchはreject
+- `とても`を`とて+も` additive objectと誤認するguardを追加。companion/place付きでも`...とても<verb>`はdegree adverbとしてintransitive/suru/dropwo/movementへ届く
+- `ちょっと`の既存drop挙動、`すごい本を読んだ`の形容詞的ambiguityは変更しない
+
+検証: event suite **271/271**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 15ms、新規fact query 30ms、event query 44ms、日本語55ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`とても疲れた`のwrong memoryは実運用破綻なので、coverage追加以上に重要なbugfix。残るlimitationは、degree語が真の程度意味としてtype化されているわけではなくsurface modifier扱いなこと、`とても本を読んだ`のような不自然なobject degreeもcanonical順ではやや不自然になること、`ほとんど/少しだけ/すごい`等のambiguityの強い程度表現は未対応なこと。

@@ -452,6 +452,26 @@ movement_late_companion_parse_ok = all(
         ("少し実家に家族と行った", ("実家", "家族と少し実家に行った")),
     )
 ) and srv.parse_movement_future_write("明日実家に家族と行く") == ("実家", "明日家族と実家に行く予定")
+degree_adverb_write = post("70日前とても歌った")
+srv.memory_state = None
+degree_adverb_query = post("歌の経験は？")
+degree_object_write = post("71日前めっちゃ紙芝居を見た")
+srv.memory_state = None
+degree_object_query = post("紙芝居の経験は？")
+degree_adverb_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("とても疲れた", ("疲れ", "とても疲れた")),
+        ("すごく疲れた", ("疲れ", "すごく疲れた")),
+        ("めちゃくちゃ疲れた", ("疲れ", "めちゃくちゃ疲れた")),
+        ("昨日めっちゃ映画を見た", ("映画", "昨日映画をめっちゃ見た")),
+        ("昨日すごくコーヒー飲んだ", ("コーヒー", "昨日コーヒーをすごく飲んだ")),
+        ("昨日めちゃくちゃ掃除した", ("掃除", "昨日めちゃくちゃ掃除した")),
+        ("昨日めちゃ銀行に行った", ("銀行", "昨日めちゃ銀行に行った")),
+        ("昨日友達ととても疲れた", ("疲れ", "昨日友達ととても疲れた")),
+    )
+) and srv.parse_event_write("蕎麦も打った") == ("蕎麦", "蕎麦を打った")
+degree_adverb_correction_ok = srv.correction_action_matches("見た", "友達とめっちゃ見た") and srv.correction_action_matches("めっちゃ見た", "友達とめっちゃ見た") and not srv.correction_action_matches("すごく見た", "友達とめっちゃ見た")
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -938,6 +958,14 @@ result = {
     "movement_late_companion_query_exact": movement_late_companion_query == "69日前家族と実家に行った。",
     "movement_late_companion_query_actual": movement_late_companion_query,
     "movement_late_companion_parse_ok": movement_late_companion_parse_ok,
+    "degree_adverb_write_exact": degree_adverb_write == "はい。",
+    "degree_adverb_query_exact": degree_adverb_query == "70日前とても歌った。",
+    "degree_adverb_query_actual": degree_adverb_query,
+    "degree_object_write_exact": degree_object_write == "はい。",
+    "degree_object_query_exact": degree_object_query == "71日前紙芝居をめっちゃ見た。",
+    "degree_object_query_actual": degree_object_query,
+    "degree_adverb_parse_ok": degree_adverb_parse_ok,
+    "degree_adverb_correction_ok": degree_adverb_correction_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

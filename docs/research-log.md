@@ -3034,3 +3034,15 @@ cross-chunk persistent capacity frontierの計測。実wiki topicsをcap20000の
 - wrong-answer contaminationは部分evictionが原因でなくfree-form fallback自体の性質。evicted knowledgeへの「分からない」応答はform-binding/architecture級の問題で、episode-aligned evictionでは解決しない
 
 判断: **negative/capacity-wall resultとして記録**。対策はcap増設でなく、hierarchical memory運用の維持。probe scriptは`probe_wiki_scaling.py`。
+
+## 2026-12-07 #155: `N週間後` future time word(採用)
+
+#152の`N日後`と同じday-precision系で、`N週間後`(`2週間後`/`二週間後`)をday_offset `-7N`として追加。漢数字もcanonical `N週間後`へ正規化される。date rollover・status renderも既存の絶対日付基盤に乗る。
+
+検証:
+
+- `2週間後歯医者を予約する`→`2週間後歯医者を予約する予定`で索引化、`2週間後は何をする？`でretrieval
+- `二週間後映画を見る予定`は`2週間後映画を見る予定`へ正規化
+- event suite 57/57、全regression無退行
+
+判断: **採用**。これでday-precision futureは`明日`/`明後日`/`N日後`/`N週間後`/absolute date、range futureは`来週`/`来月`まで覆盖。残りは`今週`/`今月`(時制曖昧)、`来年`、range correction。

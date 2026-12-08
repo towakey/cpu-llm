@@ -97,6 +97,7 @@
   "relative_future_kanji_exact": true,
   "week_future_expected": "来週旅行を計画する予定。",
   "week_future_actual": "来週旅行を計画する予定。",
+  "weeks_future_exact": true,
   "week_future_exact": true,
   "month_future_exact": true,
   "week_rollover_expected": "来週旅行を計画する予定でした。",

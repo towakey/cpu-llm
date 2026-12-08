@@ -3426,3 +3426,18 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 96/96(suru追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。future サ変(`明日旅行する`)はevent_is_futureのparticle-less対応が必要で別途。intransitive(`疲れた`)はtopic抽出不能で未対応のまま。
+
+## 2026-12-07 #181: futureサ変event(採用)
+
+#180のpast サ変に続き、`明日旅行する`/`来週旅行します`のfuture form対応。診断#3の`来週末に旅行する`系。
+
+実装:
+
+- EVENT_SURU_FUTURE_RE(`する|します`、pastと同じ保守guard: particle-less専用、time word始まりtopic reject)
+- 明示future time必須(timeless`旅行する`はhabitual/未来ambiguityのためreject)
+- 辞書形`する`は`する予定`で格納(object eventと同じ規則)、polite`します`はsurface保持(#138と同じ方針)
+- event_is_futureをparticle optional+non-greedyに汎化(サ変eventはparticle無し)。endswith checkは境界非依存なので精度影響なし、object/movement eventの検出も維持
+
+検証: event suite 98/98(suruf追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。テスト設計gotcha 4度目: 旅行topicは`来週旅行を計画する`testと衝突、ハイキングに変更(実装は正しかった)。サ変否定cancel(`明日旅行しない`)はparticle-less未対応。

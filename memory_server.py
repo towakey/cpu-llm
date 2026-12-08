@@ -511,6 +511,11 @@ EVENT_SURU_WRITE_RE = re.compile(
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
 )
+EVENT_SURU_FUTURE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する|します)。?$"
+)
 EVENT_MO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -631,8 +636,9 @@ def current_date():
 
 def event_is_future(event):
     rest = event[len(event_time_prefix(event)):]
-    # movement events carry に/へ instead of を; treat them as the same frame
-    match = re.match(r"^[^を]{1,15}(?:を|に|へ)(?P<action>.+)", rest)
+    # movement events carry に/へ and suru-events no particle at all; the endswith check
+    # is boundary-insensitive, so the particle is optional with a non-greedy topic
+    match = re.match(r"^[^を]{1,15}?(?:を|に|へ)?(?P<action>.+)", rest)
     return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます")))
 
 
@@ -720,6 +726,16 @@ def parse_event_write(content):
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
             event = canonical_time_word(suru.group("time") or "") + topic + suru.group("action")
+            return topic, event
+        suru_future = EVENT_SURU_FUTURE_RE.fullmatch(normalized)
+        if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
+            suru_future = None
+        if suru_future and is_future_write_time(suru_future.group("time") or ""):
+            topic = suru_future.group("topic")
+            action = suru_future.group("action")
+            if action == "する":
+                action = "する予定"
+            event = canonical_time_word(suru_future.group("time") or "") + topic + action
             return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):

@@ -238,6 +238,10 @@ interjection_actual = post("草の経験は？")
 post("10日後コンサートを予約する")
 srv.memory_state = None
 negcancel_before = post("10日後何をする？")
+suruf_write = post("12日後ハイキングする")
+srv.memory_state = None
+suruf_time = post("12日後何をする？")
+suruf_topic = post("ハイキングの経験は？")
 suru_write = post("昨日ジョギングした")
 srv.memory_state = None
 suru_query = post("ジョギングの経験は？")
@@ -430,6 +434,8 @@ result = {
     "haneg_gone": "まだ覚えていません" in haneg_query,
     "suru_query_exact": suru_query == "昨日ジョギングした。",
     "suru_casual_exact": suru_casual == "2日前読書した。",
+    "suruf_time_exact": suruf_time == "12日後ハイキングする予定。",
+    "suruf_topic_exact": suruf_topic == "12日後ハイキングする予定。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

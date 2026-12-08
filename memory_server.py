@@ -547,7 +547,7 @@ EVENT_SURU_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -575,7 +575,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
@@ -637,6 +637,12 @@ def normalize_event_lead_adverb(text):
     intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest)
     if intransitive and not intransitive.groupdict().get("quantity"):
         return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
+    drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(rest)
+    if drop_wo and not drop_wo.groupdict().get("quantity"):
+        return event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("topic") + (drop_wo.group("drop_marker") or "") + drop_wo.group("action")
+    suru = EVENT_SURU_WRITE_RE.fullmatch(rest)
+    if suru and not suru.groupdict().get("quantity"):
+        return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action")
     return rest
 
 
@@ -928,7 +934,8 @@ def parse_event_write(content):
             topic = canonical_event_topic(drop_wo.group("topic"))
             if topic is None:
                 return None
-            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_action_from_match(drop_wo)
+            quantity = drop_wo.groupdict().get("quantity") or ""
+            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + quantity + event_action_from_match(drop_wo)
             return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
@@ -946,7 +953,8 @@ def parse_event_write(content):
             suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
-            event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + topic + suru.group("action")
+            quantity = suru.groupdict().get("quantity") or ""
+            event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event
         suru_future = EVENT_SURU_FUTURE_RE.fullmatch(normalized)
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):

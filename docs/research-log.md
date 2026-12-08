@@ -3823,3 +3823,18 @@ ingest側の修正:
 検証: event suite **228/228**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`58日前友達と少し泳いだ`はqueryで同一surfaceを返し、`少し休みました`/`少し休んだ`は敬常体semantic duplicateとしてcollapseする。production e2eはwarm fact 16ms、新規fact query 32ms、event query 35ms、日本語76ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。closed intransitive lexicon限定なので、morphology guessingなしに自然なdegree位置を保存できる。残るlimitationは、suru/wo-dropのleading quantityは依然dropされること、movement quantityは意味位置が不安定でdropされること、quantity入りintransitiveのcorrection/count照合はquantity省略形と一致しないこと、count renderingは`少し2回休んだ`のような不自然なsurfaceになり得ること。
+
+## 2026-12-08 #206: suru/wo-drop quantity/degreeの保存(採用)
+
+#205でintransitiveは保存できるようになったが、suru/wo-dropでは`昨日少し勉強した`が`昨日勉強した`、`昨日少しコーヒー飲んだ`が`昨日コーヒーを飲んだ`へ情報損失していた。特にadjunct後の`昨日友達と少し勉強した`はquantity込みで`少し勉強`というgarbage topicへsilent corruptionしていた。
+
+実装:
+
+- suru/wo-drop regexに`たくさん/いっぱい/少し/かなり`のoptional quantityを追加
+- suruは自然なsurface順`time adjunct quantity topic action`を保持。例: `昨日少し友達と勉強した` -> `昨日友達と少し勉強した`
+- wo-dropはobject event canonical schemaへ寄せ、quantityを`を`直後へ置く。例: `昨日少しコーヒー飲んだ` -> `昨日コーヒーを少し飲んだ`
+- movementは意味位置が不安定なため従来通りdropし、closed lexicon外では保守挙動を維持
+
+検証: event suite **233/233**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`59日前友達と少し掃除した`はqueryで同一surface、`60日前少しせんべい食べた`は`60日前せんべいを少し食べた`で返る。quantityを含むobject negative correction(`いや、61日前少しせんべいを食べなかった`)はcancelできる。production e2eはwarm fact 18ms、新規fact query 29ms、event query 45ms、日本語55ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。自然なadjunct後quantityのsilent corruptionを除去しつつ、object/wo-drop/suru/intransitiveの主要past eventでdegree保存が揃った。残るlimitationは、movement quantityがdropされること、quantity省略correctionはquantity入りstored actionと一致しないこと、suru eventのcorrection/count grammarが未対応なこと、`少しずつ`のような複合程度表現を正確なmorphologyとしては扱えないこと。

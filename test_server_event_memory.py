@@ -376,6 +376,13 @@ quantity_intrans_write = post("58日前友達と少し泳いだ")
 srv.memory_state = None
 quantity_intrans_query = post("泳ぎの経験は？")
 quantity_intrans_semdup_ok = srv.without_duplicate_past_surfaces(["昨日少し休みました", "昨日少し休んだ"], "休み") == ["昨日少し休んだ"]
+quantity_suru_write = post("59日前友達と少し掃除した")
+srv.memory_state = None
+quantity_suru_query = post("掃除の経験は？")
+quantity_dropwo_write = post("60日前少しせんべい食べた")
+srv.memory_state = None
+quantity_dropwo_query = post("せんべいの経験は？")
+quantity_suru_semdup_ok = srv.without_duplicate_past_surfaces(["昨日少し掃除しました", "昨日少し掃除した"], "掃除") == ["昨日少し掃除した"]
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -383,6 +390,11 @@ degree_intrans_parse_ok = all(
         ("昨日かなり疲れた", ("疲れ", "昨日かなり疲れた")),
         ("昨日友達と少し泳いだ", ("泳ぎ", "昨日友達と少し泳いだ")),
         ("昨日少し友達と泳いだ", ("泳ぎ", "昨日友達と少し泳いだ")),
+        ("昨日少し掃除した", ("掃除", "昨日少し掃除した")),
+        ("昨日友達と少し掃除した", ("掃除", "昨日友達と少し掃除した")),
+        ("昨日少し友達と掃除した", ("掃除", "昨日友達と少し掃除した")),
+        ("昨日少しせんべい食べた", ("せんべい", "昨日せんべいを少し食べた")),
+        ("昨日友達と少しせんべい食べた", ("せんべい", "昨日せんべいを少し友達と食べた")),
     )
 )
 suru_companion_write = post("43日前母と電話した")
@@ -805,6 +817,13 @@ result = {
     "quantity_intrans_query_exact": quantity_intrans_query == "58日前友達と少し泳いだ。",
     "quantity_intrans_query_actual": quantity_intrans_query,
     "quantity_intrans_semdup_collapsed": quantity_intrans_semdup_ok,
+    "quantity_suru_write_exact": quantity_suru_write == "はい。",
+    "quantity_suru_query_exact": quantity_suru_query == "59日前友達と少し掃除した。",
+    "quantity_suru_query_actual": quantity_suru_query,
+    "quantity_dropwo_write_exact": quantity_dropwo_write == "はい。",
+    "quantity_dropwo_query_exact": quantity_dropwo_query == "60日前せんべいを少し食べた。",
+    "quantity_dropwo_query_actual": quantity_dropwo_query,
+    "quantity_suru_semdup_collapsed": quantity_suru_semdup_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

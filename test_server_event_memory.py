@@ -235,6 +235,12 @@ movement_past_actual = post("映画館行った？")
 post("そういえば25日前草を摘んだ")
 srv.memory_state = None
 interjection_actual = post("草の経験は？")
+post("10日後コンサートを予約する")
+srv.memory_state = None
+negcancel_before = post("10日後何をする？")
+negcancel_ack = post("やっぱり10日後コンサートを見ない")
+srv.memory_state = None
+negcancel_after = post("10日後何をする？")
 server.shutdown()
 server.server_close()
 result = {
@@ -385,6 +391,9 @@ result = {
     "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
     "movement_past_exact": movement_past_actual == "25日前映画館に行った。",
     "interjection_exact": interjection_actual == "25日前草を摘んだ。",
+    "negcancel_write": negcancel_before == "10日後コンサートを予約する予定。",
+    "negcancel_ack": negcancel_ack == "はい。",
+    "negcancel_gone": "コンサート" not in negcancel_after,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

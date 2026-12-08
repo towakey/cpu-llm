@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-07 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#174)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#175)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-07時点の状態と次の手(#174反映)
+## 2026-12-07時点の状態と次の手(#175反映)
 
-### 12-06/07セッションの成果(#93-#174、全てcommit/push済み)
+### 12-06/07セッションの成果(#93-#175、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -83,6 +83,7 @@
 - 移動verb event(#172): `歯医者に行く`/`映画館に行った`を目的地topicでindex。event suite 80/80。自然会話診断で発見した最大gap
 - interjection stripping+知ってるvariant(#173): `そういえば`等strip、`って知ってる？`追加。event suite 80/80
 - interrogative汚染修正+fact write ack(#174): `犬は何ですか？`が`何`をknowledgeに書き込む重大bugをroot fix、fact write応答deterministic化。event suite 81/81
+- future否定cancellation+ack ordering(#175): `明日Xを見ない`でplan cancel、cancel応答garbageのone-shot消費ordering bug修正。event suite 84/84
 
 ### 学習運用ルール(必読)
 
@@ -100,7 +101,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #174】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #175】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

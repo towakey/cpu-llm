@@ -3348,3 +3348,15 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 - event suite 81/81、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。1は実運用破綻級のbugで発見価値が高い。自然会話診断probeの有効性を裏付けた。
+
+## 2026-12-07 #175: future否定cancellation+ack ordering修正(採用)
+
+自然会話診断#2で`やっぱり明日映画を見ない`が未対応と判明。最も自然なcancellation表現。
+
+1. **negative-present cancellation**: `明日Xを見ない`/`見ません`/`に行かない`をplan否定として解釈。conservative設計: 明示time word必須+exactly-one-future-candidate規則(既存cancellationと同じ)。timeless habitual否定(`甘いものを食べない`)はcancelしない。verb stem照合は意図的に緩い: 否定形はplan動詞を再利用しないことが多い(`予約する`planを`見ない`でcancel)ため、topic+time+一意性に依存。`10日後コンサートを見ない`で`コンサートを予約する`planが正しく除去されることを検証
+2. **ack ordering bug(実bug)**: cancellation/correctionはlatest_user_memory_text内でone-shot消費されるため、後続のwrite_ack判定でparse_event_cancellationが再parse失敗し、cancel応答がgeneration replayのgarbage(`来週何をする？
+応答: ...`)になっていた。ack意図をmemory消費前に確定するよう修正。既存testがcancel応答textを検査していなかったため見逃されていた
+
+検証: event suite 84/84(negcancel_write/ack/gone追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。移動verb否定cancel(`歯医者に行かない`)は移動cancel自体が未対応のため既知gapのまま。

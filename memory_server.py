@@ -791,6 +791,15 @@ EVENT_NOMINAL_CANCEL_RE = re.compile(
     + r"(?P<topic>[^をはが？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
 )
 
+EVENT_NEGATIVE_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をはが？\s、。]{1,15})(?:を|に|へ)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
+)
+
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
@@ -887,6 +896,12 @@ def parse_event_cancellation(content):
     action_match = EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
+    negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
+    if negative_match and negative_match.group("time"):
+        # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
+        # requires an explicit time word plus the exactly-one-future-candidate rule below;
+        # bare habitual negatives (timeless) never reach here as cancellations
+        match = negative_match
     if not match:
         return None
     topic = match.group("topic")
@@ -1854,13 +1869,14 @@ class Handler(BaseHTTPRequestHandler):
             prompt = messages_to_prompt(msgs)
             max_tokens = min(int(request.get("max_tokens", 120)), 512)
             temperature = float(request.get("temperature", 0.8))
+            # ack predicates must be evaluated before latest_user_memory_text consumes
+            # corrections/cancellations (they are one-shot: the mutation empties the candidates)
+            last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
+            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely
-            last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            write_ack = RECONSOLIDATION_ENABLED and memory_text == "" and bool(
-                is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user)
-            )
+            write_ack = RECONSOLIDATION_ENABLED and memory_text == "" and ack_intent
             if not write_ack and RECONSOLIDATION_ENABLED and is_fact_write(last_user.strip()):
                 # fact writes are persisted in the knowledge index above; replaying the canonical episode
                 # through generation only reproduces the ack unreliably (tokenization-dependent), so ack

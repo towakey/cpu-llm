@@ -621,7 +621,8 @@ def current_date():
 
 def event_is_future(event):
     rest = event[len(event_time_prefix(event)):]
-    match = re.match(r"^[^を]{1,15}を(?P<action>.+)", rest)
+    # movement events carry に/へ instead of を; treat them as the same frame
+    match = re.match(r"^[^を]{1,15}(?:を|に|へ)(?P<action>.+)", rest)
     return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます")))
 
 

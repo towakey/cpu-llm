@@ -3360,3 +3360,16 @@ coverage測定で`ピカチュウは？`/`ピカチュウ？`/`ピカチュウ�
 検証: event suite 84/84(negcancel_write/ack/gone追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
 
 判断: **採用**。移動verb否定cancel(`歯医者に行かない`)は移動cancel自体が未対応のため既知gapのまま。
+
+## 2026-12-07 #176: 移動event future扱い修正+移動否定cancel(採用)
+
+#175で移動否定cancel(`明日歯医者に行かない`)が動かない原因を調査し、root cause発見: `event_is_future`がを-frame前提のregexで、に/へ移動eventを一切future扱いしていなかった。影響はcancellationに留まらず、移動eventのfuture rendering/rollover/dedupe全般に及んでいた(#172で追加したばかりの機能の根本的欠陥)。
+
+修正: frame regexを`を|に|へ`対応に汎化。これだけで移動否定cancelが#175のregexでそのまま動作。
+
+検証:
+
+- `明日歯科医院に行く`→`やっぱり明日歯科医院に行かない`で`はい。`ack+event除去
+- event suite 86/86(negmove追加)、全regression無退行(realworld 32/32、crowding 20/20+7/7)
+
+判断: **採用**。テスト設計gotcha再確認: topic-experience unknown応答はtopic自体を含むため`topic in response`による不在確認は不可(event surfaceで確認)。

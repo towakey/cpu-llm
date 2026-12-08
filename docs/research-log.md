@@ -3882,3 +3882,18 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **246/246**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`64日前少し寒天を食べた`はquantity省略negative correctionでcancelでき、`65日前たくさんようかんを食べた`はquantity省略count correctionで`2回`へ更新できる。`少し`指定が`たくさん`stored eventへは一致しない。production e2eはwarm fact 16ms、新規fact query 30ms、event query 44ms、日本語58ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。degreeは訂正対象の動詞同一性ではなく付加情報なので、省略照合は自然。異quantity不一致を残したため、degree自体を間違えた訂正まで広く取消しすぎることはない。残るlimitationは、複数のquantity variantが同時刻に共存する場合はambiguousとして保守的に無反応になること、count renderingは`2回たくさん食べた`のような不自然なsurfaceになり得ること、movement/suru/intransitiveのcorrection/count grammar自体は別途未対応なこと。
+
+## 2026-12-08 #210: adjunct後pre-object quantity/degreeの保存とcorrection(採用)
+
+#202/#206でleading quantityは保存できるようになったが、自然なadjunct後pre-object位置`昨日友達と少しコーヒーを飲んだ`はquantityがtopicへ融合したあと`canonical_event_topic`でdropされ、`昨日コーヒーを友達と飲んだ`へ情報損失していた。さらに、exact quantityを繰り返すcorrection(`いや、昨日母と少し抹茶を飲まなかった`)はtopicが`少し抹茶`へずれて無反応だった。
+
+実装:
+
+- object/wo-drop write regexにpre-object optional quantityを追加し、`たくさんの本`の`の`もobject boundaryが明確な場合だけconsume
+- object canonical orderingを`objectを adjunct quantity action`へ統一。これにより`昨日母と少し抹茶を飲んだ`、`昨日少し母と抹茶を飲んだ`、wo-drop形が同一canonical surfaceになる
+- negative/count/count reduction/replacement correction regexにもpre-object quantityを追加し、correction input actionへquantityを載せて#209のquantity-aware照合へ渡す
+- 異なるquantityは引き続き不一致、quantity省略は#209通り照合可能
+
+検証: event suite **254/254**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。`66日前母と少し抹茶を飲んだ`は`66日前抹茶を母と少し飲んだ`で返り、exact quantity negative correctionでcancelできる。`67日前母とたくさんの辞典を読んだ`はexact quantity count correctionで`2回`へ更新できる。production e2eはwarm fact 17ms、新規fact query 31ms、event query 35ms、日本語59ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。自然なadjunct後pre-object quantityの情報損失とexact correction無反応を同時に解消し、object/wo-dropのcanonical orderingも揃った。残るlimitationは、count renderingが`母と2回たくさん読んだ`のような不自然なsurfaceになり得ること、replacement positive側のquantity canonicalizationは未検証なこと、quantity語がobject名の一部である稀なcaseはclosed lexicon heuristicでは区別できないこと。

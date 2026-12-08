@@ -389,6 +389,24 @@ quantityomitcount_write_ack = post("いや、65日前ようかんを食べたの
 srv.memory_state = None
 quantityomitcount_query = post("ようかんの経験は？")
 quantitymismatch_correction_none = srv.correction_candidates("ようかん", "65日前", "少し食べなかった") is None
+quantity_adjunct_object_write = post("66日前母と少し抹茶を飲んだ")
+srv.memory_state = None
+quantity_adjunct_object_query = post("抹茶の経験は？")
+quantity_adjunct_object_parse_ok = all(
+    srv.parse_event_write(text) == ("抹茶", "昨日抹茶を母と少し飲んだ")
+    for text in ("昨日母と少し抹茶を飲んだ", "昨日少し母と抹茶を飲んだ")
+)
+quantity_adjunct_no_particle_parse_ok = all(
+    srv.parse_event_write(text) == ("本", "昨日本を母とたくさん読んだ")
+    for text in ("昨日母とたくさんの本を読んだ", "昨日母とたくさんの本読んだ")
+)
+quantity_adjunct_object_correction_write = post("いや、66日前母と少し抹茶を飲まなかった")
+srv.memory_state = None
+quantity_adjunct_object_correction_query = post("抹茶の経験は？")
+post("67日前母とたくさんの辞典を読んだ")
+quantity_adjunct_count_correction_write = post("いや、67日前母とたくさんの辞典を読んだのは2回だけ")
+srv.memory_state = None
+quantity_adjunct_count_correction_query = post("辞典の経験は？")
 srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
 quantity_semdup_ok = srv.without_duplicate_past_surfaces(["昨日資料をたくさん読みました", "昨日資料をたくさん読んだ"], "資料") == ["昨日資料をたくさん読んだ"]
 quantity_intrans_write = post("58日前友達と少し泳いだ")
@@ -417,7 +435,7 @@ degree_intrans_parse_ok = all(
         ("昨日友達と少し掃除した", ("掃除", "昨日友達と少し掃除した")),
         ("昨日少し友達と掃除した", ("掃除", "昨日友達と少し掃除した")),
         ("昨日少しせんべい食べた", ("せんべい", "昨日せんべいを少し食べた")),
-        ("昨日友達と少しせんべい食べた", ("せんべい", "昨日せんべいを少し友達と食べた")),
+        ("昨日友達と少しせんべい食べた", ("せんべい", "昨日せんべいを友達と少し食べた")),
         ("昨日少し銀行に行った", ("銀行", "昨日少し銀行に行った")),
         ("昨日友達と少し銀行に行った", ("銀行", "昨日友達と少し銀行に行った")),
         ("昨日少し友達と銀行に行った", ("銀行", "昨日友達と少し銀行に行った")),
@@ -852,6 +870,17 @@ result = {
     "quantityomitcount_correction_exact": quantityomitcount_query == "65日前ようかんを2回たくさん食べた。",
     "quantityomitcount_correction_actual": quantityomitcount_query,
     "quantitymismatch_correction_none": quantitymismatch_correction_none,
+    "quantity_adjunct_object_write_exact": quantity_adjunct_object_write == "はい。",
+    "quantity_adjunct_object_query_exact": quantity_adjunct_object_query == "66日前抹茶を母と少し飲んだ。",
+    "quantity_adjunct_object_query_actual": quantity_adjunct_object_query,
+    "quantity_adjunct_object_parse_ok": quantity_adjunct_object_parse_ok,
+    "quantity_adjunct_no_particle_parse_ok": quantity_adjunct_no_particle_parse_ok,
+    "quantity_adjunct_object_correction_ack": quantity_adjunct_object_correction_write == "はい。",
+    "quantity_adjunct_object_correction_gone": quantity_adjunct_object_correction_query == "抹茶の経験はまだ覚えていません。",
+    "quantity_adjunct_object_correction_actual": quantity_adjunct_object_correction_query,
+    "quantity_adjunct_count_correction_ack": quantity_adjunct_count_correction_write == "はい。",
+    "quantity_adjunct_count_correction_exact": quantity_adjunct_count_correction_query == "67日前辞典を母と2回たくさん読んだ。",
+    "quantity_adjunct_count_correction_actual": quantity_adjunct_count_correction_query,
     "quantity_semdup_collapsed": quantity_semdup_ok,
     "quantity_intrans_write_exact": quantity_intrans_write == "はい。",
     "quantity_intrans_query_exact": quantity_intrans_query == "58日前友達と少し泳いだ。",

@@ -565,7 +565,7 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -601,7 +601,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>たくさん|いっぱい|少し|かなり)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
@@ -876,6 +876,10 @@ def split_event_action_quantity(action):
     return quantity, adjunct, bare
 
 
+def correction_input_action(match):
+    return (match.groupdict().get("quantity") or "") + match.group("action")
+
+
 def correction_action_matches(input_action, event_action):
     input_quantity, input_adjunct, bare_input = split_event_action_quantity(input_action)
     event_quantity, event_adjunct, bare_event = split_event_action_quantity(event_action)
@@ -926,7 +930,8 @@ def parse_event_write(content):
         topic = canonical_event_topic(match.group("topic"))
         if topic is None:
             return None
-        event = canonical_time_word(match.group("time") or "") + topic + "を" + event_action_from_match(match)
+        quantity = match.groupdict().get("quantity") or ""
+        event = canonical_time_word(match.group("time") or "") + topic + "を" + event_adjunct_from_match(match) + quantity + match.group("action")
         return topic, event
     if "を" not in normalized:
         # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/
@@ -984,7 +989,7 @@ def parse_event_write(content):
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or ""
-            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + quantity + event_action_from_match(drop_wo)
+            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("action")
             return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
@@ -1109,7 +1114,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     # negative frames topicalize the object with は as often as を: `カレーは作らなかった`.
     # the negative ending keeps this unambiguous with positive fact shapes
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1117,7 +1122,7 @@ EVENT_REPLACEMENT_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<wrong_action>[^。？]{1,30}?)(?:の)?(?:で|では)なく(?P<positive>.+?)。?$"
 )
 COMPOUND_CORRECTION_RE = re.compile(r"^(?P<negative>[^。]+)。(?P<positive>.+)$")
 EVENT_COUNT_CORRECTION_RE = re.compile(
@@ -1126,7 +1131,7 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1134,7 +1139,7 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1332,7 +1337,7 @@ def replacement_correction(negative_match, positive_text):
     positive_time = canonical_time_word(positive_match.group("time") or negative_match.group("time") or "")
     positive_topic = positive_match.group("topic")
     positive_event = positive_time + positive_topic + "を" + event_action_from_match(positive_match)
-    wrong_action = negative_match.groupdict().get("wrong_action") or negative_match.group("action")
+    wrong_action = negative_match.groupdict().get("wrong_action") or correction_input_action(negative_match)
     old_event = correction_candidates(
         negative_match.group("topic"), negative_match.group("time") or "", wrong_action, event_adjunct_from_match(negative_match), group_semantic=True
     )
@@ -1348,7 +1353,7 @@ def parse_event_correction(content):
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(
-            count_correction.group("topic"), count_correction.group("time") or "", count_correction.group("action"), event_adjunct_from_match(count_correction), group_semantic=True
+            count_correction.group("topic"), count_correction.group("time") or "", correction_input_action(count_correction), event_adjunct_from_match(count_correction), group_semantic=True
         )
         if not old_event:
             return None
@@ -1357,7 +1362,7 @@ def parse_event_correction(content):
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
         old_event = correction_candidates(
-            count_reduction.group("topic"), count_reduction.group("time") or "", count_reduction.group("action"), event_adjunct_from_match(count_reduction), group_semantic=True
+            count_reduction.group("topic"), count_reduction.group("time") or "", correction_input_action(count_reduction), event_adjunct_from_match(count_reduction), group_semantic=True
         )
         if not old_event:
             return None
@@ -1394,7 +1399,7 @@ def parse_event_correction(content):
     if not match:
         return None
     topic = match.group("topic")
-    old_event = correction_candidates(topic, match.group("time") or "", match.group("action"), event_adjunct_from_match(match), group_semantic=True)
+    old_event = correction_candidates(topic, match.group("time") or "", correction_input_action(match), event_adjunct_from_match(match), group_semantic=True)
     if not old_event:
         return None
     target_date = time_target_date(match.group("time") or "") if match.group("time") else None

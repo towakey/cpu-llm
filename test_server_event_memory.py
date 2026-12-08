@@ -213,6 +213,13 @@ multisentence_second_expected = "25日前折り紙を折った。"
 multisentence_second_actual = post("折り紙の経験は？")
 multisentence_timeless_expected = "チェスを指した。"
 multisentence_timeless_actual = post("チェスの経験は？")
+post("明後日歌舞伎を見る")
+srv.memory_state = None
+post("明後日歌舞伎が中止になった")
+casual_cancel_index_empty = srv.experience_index.get("歌舞伎", []) == []
+post("やっぱり25日前苔を育てなかった")
+srv.memory_state = None
+yappari_correction_deleted = srv.experience_index.get("苔", []) == []
 server.shutdown()
 server.server_close()
 result = {
@@ -353,6 +360,8 @@ result = {
     "multisentence_first_exact": multisentence_first_actual == multisentence_first_expected,
     "multisentence_second_exact": multisentence_second_actual == multisentence_second_expected,
     "multisentence_timeless_exact": multisentence_timeless_actual == multisentence_timeless_expected,
+    "casual_cancel_index_empty": casual_cancel_index_empty,
+    "yappari_correction_deleted": yappari_correction_deleted,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

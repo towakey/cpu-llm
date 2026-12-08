@@ -714,7 +714,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
@@ -743,11 +743,11 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?"
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|取りやめた|中止した|中止になった|キャンセルした|キャンセルになった)。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?[、]?(?:の)?)?"
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
+    + r"(?P<topic>[^をはが？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
 )
 
 BARE_COUNT_REDUCTION_RE = re.compile(
@@ -759,7 +759,7 @@ BARE_DELETE_RE = re.compile(
 BARE_DELETE_ALL_RE = re.compile(
     r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
-CORRECTION_PREFIX_RE = re.compile(r"^(?:いや|違う|違います|訂正|本当は)[、。:：]?\s*(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
 COUNT_WORDS = {word: index for index, word in enumerate("一二三四五六七八九", 1)}
 COUNT_WORDS["十"] = 10
 

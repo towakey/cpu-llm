@@ -3214,3 +3214,26 @@ Q24複文frontier残件。`昨日映画を見た。そして本を読んだ`は�
 - event suiteに3 test追加、72/72 bool pass、全regression無退行
 
 判断: **採用**。timeless eventはdate indexを持たずtopic queryからのみ到達可能(保守的degradationとして意図的)。
+
+## 2026-12-07 #166: correction/cancellation casual coverage+`が`bug修正(採用)
+
+coverage測定をcorrection/cancellation pathへ拡張(seeded probeで正しく測定)。結果:
+
+- correction prefixは`いや`系のみで`やっぱり`/`ごめん`/`すみません`が落ち、反復(`いやいや`)も不可
+- 否定correctionは終助詞(`見なかったよ`)で落ちる(#163と同じ穴)
+- cancellation: `会議が中止になった`が**topic文字classが`が`を除外していない実bug**でparse不能だった(`は`は除外済みなのに`が`だけ抜けていた)。present形(`キャンセルする`/`やめる`)と終助詞も未対応
+
+変更:
+
+1. `CORRECTION_PREFIX_RE`に`やっぱり/ごめん/すみません`追加+反復対応。prefixはrestがcorrection形状のときのみ発火するので`やっぱり映画を見た`(affirmation)には無害
+2. 否定correction末尾に`(?:よね|よ|ね|の)?`追加(#163と同じstrip semantics)
+3. nominal cancellationのtopic classに`が`を追加し`会議が中止になった`を修正
+4. action cancellationにpresent形(`やめる/取りやめる/中止する/キャンセルする`)と終助詞tolerance追加
+
+検証:
+
+- 全variant正しくdelete/cancel判定、`やっぱり映画を見た`/`ごめんね`は正しく非correction
+- event suiteに`が中止`cancellationと`やっぱり`correction test追加、74/74 bool pass
+- 全regression無退行(realworld 30/30、crowding 20/20+7/7)
+
+判断: **採用**。既知のtradeoff: `明日会議をやめる`は以前はfuture writeとしてparseされたが、cancellation semanticsが自然なため変更(planとしてのやめるは稀)。bare否定(prefix無し`昨日映画を見なかった`)はcorrectionか否定事実報告か区別できないため保守的に非対応のまま。

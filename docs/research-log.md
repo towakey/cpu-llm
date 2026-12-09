@@ -4076,3 +4076,20 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **307/307**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 16ms、新規fact query 34ms、event write 14ms、event query 35ms、日本語61ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。これは真のnegative episodic semanticsではなく、negative surfaceをpositive化せず保持する最小実装。wrong positive memoryより遥かに安全で、queryもcopy cache経由でexactに返る。残るlimitationは、positive assertionとの矛盾をtruth conflictとして解決しないこと(explicit correctionなしにpositive/negativeが併存し得る)、explicit negative correctionがpositive削除のみでnegative statusへ置換しないこと、movement/intransitive/suru/wo-drop negativeは未対応なこと、`見ませんでした`/`なかった`の敬常体semantic duplicate統合は未対応なこと、range/habit/degree negativeは未対応なこと。
+
+## 2026-12-09 #222: movement/intransitive/suru negative eventのsurface memory(採用)
+
+#221でobject negative(`XをVなかった`)だけをsurface memory化したが、自然会話のnegative eventはmovement/intransitive/suruにも広がる。`昨日歯医者に行かなかった`、`昨日疲れなかった`、`昨日勉強しなかった`はpositive化せず残したい一方、negative scopeを変える副詞までpositive-oriented normalizerで落とすと意味が変わる。そこでpositive eventの構造regexをnegative surrogateへ再利用しつつ、scope/degree/frequency/manner modifierは保守的にrejectする最小実装を追加した。
+
+実装:
+
+- movement negative: `昨日歯医者に行かなかった`/`行きませんでした`をdestination topic、`昨日支店から帰らなかった`をsource topicでindex。companion/place canonical化もpositive movementと共通で、`歯医者に母と行かなかった`は`母と歯医者に行かなかった`へ寄せる
+- intransitive negative: 既存seed lexiconのnegative/polite-negativeを対応付け、`昨日笑わなかった` -> topic`笑い`、`昨日起きませんでした` -> topic`起き`でindex
+- suru negative: `昨日暗記しなかった`/`整理しませんでした`をactivity topicでindex
+- exact negative-surface confirmationをmemory-guidedに受理: `市民プールに行かなかった？`、`笑わなかった？`、`暗記しなかった？`はstored negative surfaceと完全一致する場合だけtopicへ解決する。positive occurrenceの推論はしない
+- negative scopeを変えるmodifierはraw inputでreject: quantity/degree(`少し/とても`等)、negative scope(`全然/あまり/特に/全く/ほとんど`)、partial scope(`全部/半分/一部`)、manner/aspect(`ちゃんと/やっと/もう一度`等)、frequency(`よく/いつも`等)。これらはunsupportedでもpositive/negativeいずれかへ倒すより安全
+- repeatは#221と同じく複数non-occurrenceとしてcount化しない。negative/count correction候補からは除外される
+
+検証: event suite **331/331**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 16ms、新規fact query 34ms、event write 15ms、event query 35ms、日本語wiki query 61ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。positive eventと同じ構造のnegative surfaceをwrong memory化せず保持できる。ただし真のnegative semanticsではなくsurface memoryである。残るlimitationは大きい: wo-drop negative(`コーヒー飲まなかった`)、negative敬常体semantic duplicate統合、positive/negative矛盾のconflict resolution、explicit negative correctionのnegative status化、movement/intransitive/suru negativeのcorrection/count、range/habit/degree/scope negative、adjunct-order違いのcasual negative確認は未対応。positive form queryでもnegative surfaceが証拠として返り得るが、それはpositive occurrenceの肯定ではない。

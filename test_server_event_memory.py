@@ -758,6 +758,37 @@ negative_future_rejected = srv.parse_event_write("明日映画を見ない") is 
 negative_present_rejected = srv.parse_event_write("昨日映画を見ません") is None
 negative_quantity_rejected = srv.parse_event_write("昨日たくさん映画を見なかった") is None
 negative_correction_target_none = srv.correction_candidates("人形劇", "76日前", "見なかった") is None
+movement_negative_write = post("78日前市民プールに行かなかった")
+srv.memory_state = None
+movement_negative_query = post("市民プールの経験は？")
+movement_negative_casual_query = post("市民プールに行かなかった？")
+movement_negative_polite_write = post("79日前図書館に行きませんでした")
+srv.memory_state = None
+movement_negative_polite_query = post("図書館の経験は？")
+movement_source_negative_write = post("80日前支店から帰らなかった")
+srv.memory_state = None
+movement_source_negative_query = post("支店の経験は？")
+intrans_negative_write = post("81日前笑わなかった")
+srv.memory_state = None
+intrans_negative_query = post("笑いの経験は？")
+intrans_negative_casual_query = post("笑わなかった？")
+intrans_negative_polite_write = post("82日前起きませんでした")
+srv.memory_state = None
+intrans_negative_polite_query = post("起きの経験は？")
+suru_negative_write = post("83日前暗記しなかった")
+srv.memory_state = None
+suru_negative_query = post("暗記の経験は？")
+suru_negative_casual_query = post("暗記しなかった？")
+suru_negative_polite_write = post("84日前整理しませんでした")
+srv.memory_state = None
+suru_negative_polite_query = post("整理の経験は？")
+movement_negative_parse_ok = srv.parse_event_write("昨日母と歯医者に行かなかった") == ("歯医者", "昨日母と歯医者に行かなかった") and srv.parse_event_write("昨日歯医者に母と行かなかった") == ("歯医者", "昨日母と歯医者に行かなかった")
+intrans_negative_parse_ok = srv.parse_event_write("昨日母と笑わなかった") == ("笑い", "昨日母と笑わなかった")
+suru_negative_parse_ok = srv.parse_event_write("昨日学校で暗記しなかった") == ("暗記", "昨日学校で暗記しなかった")
+negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日少し疲れなかった", "昨日は特に何もしなかった", "昨日何もしなかった", "昨日全然勉強しなかった", "昨日ちゃんと勉強しなかった", "昨日ちょっと疲れなかった", "昨日全部勉強しなかった", "昨日半分勉強しなかった", "昨日ほとんど勉強しなかった", "昨日いつも勉強しなかった"))
+negative_type_range_rejected = all(srv.parse_event_write(text) is None for text in ("先週歯医者に行かなかった", "先週疲れなかった", "先週勉強しなかった"))
+negative_type_future_rejected = all(srv.parse_event_write(text) is None for text in ("明日歯医者に行かなかった", "明日疲れなかった", "明日勉強しなかった"))
+negative_movement_present_rejected = srv.parse_event_write("昨日歯医者に行かない") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -1192,6 +1223,40 @@ result = {
     "negative_present_rejected": negative_present_rejected,
     "negative_quantity_rejected": negative_quantity_rejected,
     "negative_correction_target_none": negative_correction_target_none,
+    "movement_negative_write_exact": movement_negative_write == "はい。",
+    "movement_negative_query_exact": movement_negative_query == "78日前市民プールに行かなかった。",
+    "movement_negative_query_actual": movement_negative_query,
+    "movement_negative_casual_exact": movement_negative_casual_query == "78日前市民プールに行かなかった。",
+    "movement_negative_casual_actual": movement_negative_casual_query,
+    "movement_negative_polite_write_exact": movement_negative_polite_write == "はい。",
+    "movement_negative_polite_query_exact": movement_negative_polite_query == "79日前図書館に行きませんでした。",
+    "movement_negative_polite_query_actual": movement_negative_polite_query,
+    "movement_source_negative_write_exact": movement_source_negative_write == "はい。",
+    "movement_source_negative_query_exact": movement_source_negative_query == "80日前支店から帰らなかった。",
+    "movement_source_negative_query_actual": movement_source_negative_query,
+    "intrans_negative_write_exact": intrans_negative_write == "はい。",
+    "intrans_negative_query_exact": intrans_negative_query == "81日前笑わなかった。",
+    "intrans_negative_query_actual": intrans_negative_query,
+    "intrans_negative_casual_exact": intrans_negative_casual_query == "81日前笑わなかった。",
+    "intrans_negative_casual_actual": intrans_negative_casual_query,
+    "intrans_negative_polite_write_exact": intrans_negative_polite_write == "はい。",
+    "intrans_negative_polite_query_exact": intrans_negative_polite_query == "82日前起きませんでした。",
+    "intrans_negative_polite_query_actual": intrans_negative_polite_query,
+    "suru_negative_write_exact": suru_negative_write == "はい。",
+    "suru_negative_query_exact": suru_negative_query == "83日前暗記しなかった。",
+    "suru_negative_query_actual": suru_negative_query,
+    "suru_negative_casual_exact": suru_negative_casual_query == "83日前暗記しなかった。",
+    "suru_negative_casual_actual": suru_negative_casual_query,
+    "suru_negative_polite_write_exact": suru_negative_polite_write == "はい。",
+    "suru_negative_polite_query_exact": suru_negative_polite_query == "84日前整理しませんでした。",
+    "suru_negative_polite_query_actual": suru_negative_polite_query,
+    "movement_negative_parse_ok": movement_negative_parse_ok,
+    "intrans_negative_parse_ok": intrans_negative_parse_ok,
+    "suru_negative_parse_ok": suru_negative_parse_ok,
+    "negative_scope_rejected": negative_scope_rejected,
+    "negative_type_range_rejected": negative_type_range_rejected,
+    "negative_type_future_rejected": negative_type_future_rejected,
+    "negative_movement_present_rejected": negative_movement_present_rejected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

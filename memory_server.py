@@ -980,15 +980,31 @@ def is_future_write_time(time_word):
     return target is not None and target >= current_date().isoformat()
 
 
-def parse_negative_event_write(content):
-    normalized = normalize_event_text(content)
-    match = EVENT_NEGATIVE_RE.fullmatch(normalized)
-    if not match or not match.group("time"):
+def negative_write_time(match):
+    if not match.group("time"):
         return None
     time_word = canonical_time_word(match.group("time") or "")
     # standalone negative memory is exact only for day-precision past references.
     # vague ranges and future/habitual negatives need status semantics, not a simple event surface
     if is_future_write_time(time_word) or time_target_date(time_word) is None:
+        return None
+    return time_word
+
+
+def negative_surrogate(normalized, negative_action, positive_action):
+    # negative adjunct/topic structure is identical to positive past structure; only the terminal action differs
+    marker = re.search(re.escape(negative_action) + r"(?=(?:よね|よ|ね|の)?。?$)", normalized)
+    if not marker:
+        return None
+    return normalized[:marker.start()] + positive_action + normalized[marker.end():]
+
+
+def parse_negative_object_event_write(normalized):
+    match = EVENT_NEGATIVE_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = negative_write_time(match)
+    if time_word is None:
         return None
     action = match.group("action")
     # `見ません` is non-past negative even when a past time word is present; only
@@ -1002,6 +1018,119 @@ def parse_negative_event_write(content):
         return None
     event = time_word + topic + "を" + event_adjunct_from_match(match) + action
     return topic, event
+
+
+MOVEMENT_NEGATIVE_TO_POSITIVE = {
+    "行かなかった": "行った", "行きませんでした": "行きました",
+    "来なかった": "来た", "来ませんでした": "来ました",
+    "帰らなかった": "帰った", "帰りませんでした": "帰りました",
+    "向かわなかった": "向かった", "向かいませんでした": "向かいました",
+}
+
+
+def parse_negative_movement_write(normalized):
+    for negative_action, positive_action in sorted(MOVEMENT_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
+        surrogate = negative_surrogate(normalized, negative_action, positive_action)
+        if not surrogate:
+            continue
+        movement = EVENT_MOVEMENT_RE.fullmatch(surrogate) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(surrogate) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(surrogate)
+        if not movement:
+            continue
+        time_word = negative_write_time(movement)
+        if time_word is None or movement.groupdict().get("quantity"):
+            return None
+        topic = movement.group("topic")
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+            return None
+        event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
+        return topic, event
+    return None
+
+
+INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
+    "疲れなかった": "疲れた", "疲れませんでした": "疲れました",
+    "寝なかった": "寝た", "寝ませんでした": "寝ました",
+    "起きなかった": "起きた", "起きませんでした": "起きました",
+    "走らなかった": "走った", "走りませんでした": "走りました",
+    "歩かなかった": "歩いた", "歩きませんでした": "歩きました",
+    "泳がなかった": "泳いだ", "泳ぎませんでした": "泳ぎました",
+    "遊ばなかった": "遊んだ", "遊びませんでした": "遊びました",
+    "泣かなかった": "泣いた", "泣きませんでした": "泣きました",
+    "笑わなかった": "笑った", "笑いませんでした": "笑いました",
+    "休まなかった": "休んだ", "休みませんでした": "休みました",
+    "話さなかった": "話した", "話しませんでした": "話しました",
+    "歌わなかった": "歌った", "歌いませんでした": "歌いました",
+    "踊らなかった": "踊った", "踊りませんでした": "踊りました",
+    "困らなかった": "困った", "困りませんでした": "困りました",
+}
+
+
+def parse_negative_intransitive_write(normalized):
+    for negative_action, positive_action in sorted(INTRANSITIVE_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
+        surrogate = negative_surrogate(normalized, negative_action, positive_action)
+        if not surrogate:
+            continue
+        intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(surrogate)
+        if not intransitive:
+            continue
+        time_word = negative_write_time(intransitive)
+        if time_word is None or intransitive.groupdict().get("quantity"):
+            return None
+        topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
+        event = time_word + event_adjunct_from_match(intransitive) + negative_action
+        return topic, event
+    return None
+
+
+SURU_NEGATIVE_TO_POSITIVE = {"しなかった": "した", "しませんでした": "しました"}
+
+
+def parse_negative_suru_write(normalized):
+    for negative_action, positive_action in sorted(SURU_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
+        surrogate = negative_surrogate(normalized, negative_action, positive_action)
+        if not surrogate:
+            continue
+        suru = EVENT_SURU_WRITE_RE.fullmatch(surrogate)
+        if not suru:
+            continue
+        time_word = negative_write_time(suru)
+        if time_word is None or suru.groupdict().get("quantity"):
+            return None
+        if re.match(EVENT_TIME_PATTERN, suru.group("topic")):
+            return None
+        topic = suru.group("topic")
+        if topic in ("何も", "どこも", "誰も"):
+            return None
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+            return None
+        event = time_word + event_adjunct_from_match(suru) + topic + negative_action
+        return topic, event
+    return None
+
+
+NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
+    r"たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ"
+    r"|全然|特に|あまり|全く|ほとんど|全部|半分|一部"
+    r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと"
+    r"|よく|たまに|時々|いつも|たいてい"
+)
+
+
+def parse_negative_event_write(content, raw_content=None):
+    # modifiers change negative scope (`少し疲れなかった` != `疲れなかった`) but the
+    # positive-oriented lead-adverb normalizer can drop them before parsing; reject on the raw input
+    raw_content = content if raw_content is None else raw_content
+    normalized = normalize_event_text(content)
+    if not re.search(r"(?:なかった|ませんでした)(?:よね|よ|ね|の)?。?$", normalized):
+        return None
+    if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(raw_content):
+        return None
+    return (
+        parse_negative_object_event_write(normalized)
+        or parse_negative_movement_write(normalized)
+        or parse_negative_intransitive_write(normalized)
+        or parse_negative_suru_write(normalized)
+    )
 
 
 def parse_event_write(content):
@@ -1039,7 +1168,7 @@ def parse_event_write(content):
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
-    negative = parse_negative_event_write(normalized)
+    negative = parse_negative_event_write(normalized, content)
     if negative:
         return negative
     match = EVENT_WRITE_RE.fullmatch(normalized)
@@ -2252,6 +2381,15 @@ def parse_experience_casual_query(content):
     # を-anchored segmentation is unambiguous; を-less uses index keys as the segmentation oracle
     # (memory-guided, not morphology) — documented risk: an unindexed topic that merely starts
     # with an indexed one mis-segments to the indexed topic
+    # exact negative-surface confirmation (`行かなかった？`) is memory-guided: negative
+    # memory does not imply positive occurrence, so match only the stored negative surface
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        for topic, events in experience_index.items():
+            if topic.startswith("__"):
+                continue
+            for event in events:
+                if event_is_negative(event) and re.fullmatch(re.escape(event[len(event_time_prefix(event)):]) + r"(?:か)?？", content):
+                    return topic
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:
         return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]

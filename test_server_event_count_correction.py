@@ -99,6 +99,16 @@ post("5日前東京から帰った")
 movement_source_count_ack = post("いや、5日前東京から帰ったのは2回だけ")
 srv.memory_state = None
 movement_source_count = post("東京の経験は？")
+post("9日前植物園に友達と行った")
+movement_late_companion_count_ack = post("いや、9日前植物園に友達と行ったのは2回だけ")
+srv.memory_state = None
+movement_late_companion_count = post("植物園の経験は？")
+movement_late_wrong_companion = srv.parse_event_correction("いや、9日前植物園に母と行ったのは2回だけ") is None
+for _ in range(2):
+    post("6日前駅で科学館に友達と行った")
+movement_late_reduction_ack = post("いや、6日前駅で科学館に友達と行ったのは1回分違う")
+srv.memory_state = None
+movement_late_reduced = post("科学館の経験は？")
 post("4日前たくさん動物園に行った")
 movement_quantity_count_rejected = srv.parse_event_correction("いや、4日前動物園に行ったのは2回だけ") is None
 movement_quantity_original = post("動物園の経験は？")
@@ -151,6 +161,13 @@ result = {
     "movement_source_count_ack": movement_source_count_ack == "はい。",
     "movement_source_count_exact": movement_source_count == "5日前東京から2回帰った。",
     "movement_source_count_index_ok": srv.experience_index.get("__counts__", {}).get("5日前東京から帰った") == 2,
+    "movement_late_companion_count_ack": movement_late_companion_count_ack == "はい。",
+    "movement_late_companion_count_exact": movement_late_companion_count == "9日前友達と植物園に2回行った。",
+    "movement_late_companion_count_index_ok": srv.experience_index.get("__counts__", {}).get("9日前友達と植物園に行った") == 2,
+    "movement_late_wrong_companion": movement_late_wrong_companion,
+    "movement_late_reduction_ack": movement_late_reduction_ack == "はい。",
+    "movement_late_reduced_exact": movement_late_reduced == "6日前友達と駅で科学館に行った。",
+    "movement_late_reduced_index_ok": srv.experience_index.get("__counts__", {}).get("6日前友達と駅で科学館に行った") == 1,
     "movement_quantity_count_rejected": movement_quantity_count_rejected,
     "movement_quantity_original": movement_quantity_original == "4日前たくさん動物園に行った。",
     "delete_ok": "映画" not in srv.experience_index,

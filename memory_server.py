@@ -1489,6 +1489,20 @@ EVENT_MOVEMENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+EVENT_MOVEMENT_LATE_COUNT_CORRECTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)"
+    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+)
+EVENT_MOVEMENT_LATE_COUNT_REDUCTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_PLACE_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)"
+    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+)
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
@@ -1670,6 +1684,19 @@ def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
+
+
+def movement_count_parse_result(match, reduction=False):
+    adjunct = event_adjunct_from_match(match)
+    action = match.group("particle") + match.group("action")
+    old_event = movement_count_candidate(match.group("topic"), match.group("time") or "", action, adjunct)
+    if not old_event:
+        return None
+    target_date = time_target_date(match.group("time") or "") if match.group("time") else None
+    count = parse_count_text(match.group("count"))
+    if reduction:
+        count = max(semantic_past_event_group_count(match.group("topic"), old_event, target_date) - count, 0)
+    return "count", match.group("topic"), old_event, count, target_date
 
 
 def correction_candidates(topic, time_word, action, adjunct_filter=None, group_semantic=False):
@@ -2069,26 +2096,15 @@ def parse_event_correction(content):
         return None
     raw_rest = prefix.group("rest").strip()
     rest = normalize_event_text(raw_rest)
-    movement_count_correction = EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest)
-    if movement_count_correction:
-        adjunct = event_adjunct_from_match(movement_count_correction)
-        action = movement_count_correction.group("particle") + movement_count_correction.group("action")
-        old_event = movement_count_candidate(movement_count_correction.group("topic"), movement_count_correction.group("time") or "", action, adjunct)
-        if not old_event:
-            return None
-        target_date = time_target_date(movement_count_correction.group("time") or "") if movement_count_correction.group("time") else None
-        return "count", movement_count_correction.group("topic"), old_event, parse_count_text(movement_count_correction.group("count")), target_date
-    movement_count_reduction = EVENT_MOVEMENT_COUNT_REDUCTION_RE.fullmatch(rest)
-    if movement_count_reduction:
-        adjunct = event_adjunct_from_match(movement_count_reduction)
-        action = movement_count_reduction.group("particle") + movement_count_reduction.group("action")
-        old_event = movement_count_candidate(movement_count_reduction.group("topic"), movement_count_reduction.group("time") or "", action, adjunct)
-        if not old_event:
-            return None
-        target_date = time_target_date(movement_count_reduction.group("time") or "") if movement_count_reduction.group("time") else None
-        base_count = semantic_past_event_group_count(movement_count_reduction.group("topic"), old_event, target_date)
-        reduced_count = max(base_count - parse_count_text(movement_count_reduction.group("count")), 0)
-        return "count", movement_count_reduction.group("topic"), old_event, reduced_count, target_date
+    movement_count_matches = (
+        (EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest), False),
+        (EVENT_MOVEMENT_LATE_COUNT_CORRECTION_RE.fullmatch(rest), False),
+        (EVENT_MOVEMENT_COUNT_REDUCTION_RE.fullmatch(rest), True),
+        (EVENT_MOVEMENT_LATE_COUNT_REDUCTION_RE.fullmatch(rest), True),
+    )
+    for movement_count_match, movement_count_reduction in movement_count_matches:
+        if movement_count_match:
+            return movement_count_parse_result(movement_count_match, movement_count_reduction)
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(

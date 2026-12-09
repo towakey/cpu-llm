@@ -4399,3 +4399,19 @@ object eventでは`いや、昨日映画を見たのは2回だけ`と回数訂�
 検証: count correction suite **42/42**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonical rendering変更でbase generation pathは不変。
 
 判断: **採用**。既にwrite側でcanonical化しているadjunctをcorrection側でも同じ語順で参照できるようにする最小拡張で、quantity/degree eventの誤上書きも防げる。残るlimitationは、late companion surface(`水族館に友達と行った`)のままのcount correction、range time count、quantity/degreeの意味論的な回数変換、複数companion、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #241: late companion surfaceのmovement count correction(採用)
+
+write parserは`水族館に友達と行った`をcanonicalな`友達と水族館に行った`へ正規化できるが、#240までのcount correctionはcanonical leading companionでしか参照できなかった。ユーザーが元の発話語順をそのまま訂正へ使うとparseできず、記憶はあるのに訂正だけ無視された。
+
+実装:
+
+- `水族館に友達と行ったのは2回だけ`/`...のは1回分違う`のlate companion surfaceを追加。subject/place adjunctと`から` sourceも同じregex構成で扱う
+- correction入力はcanonical eventと同じsubject→companion→place順へ組み直して照合。companion不一致はreject
+- correction/reduction/late variantの共通処理を`movement_count_parse_result`へ集約。適用条件は変えず、入力surface coverageだけ増やす
+
+例: `9日前植物園に友達と行った`は`9日前友達と植物園に行った`へcanonical化される。`いや、9日前植物園に友達と行ったのは2回だけ`でcache clear後も`9日前友達と植物園に2回行った。`。`いや、9日前植物園に母と行ったのは2回だけ`はcompanion不一致で無変化。`6日前駅で科学館に友達と行った`の2回記録はlate surfaceのまま`1回分違う`で`6日前友達と駅で科学館に行った。`へ戻る。
+
+検証: count correction suite **49/49**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
+
+判断: **採用**。write parserが既に受理しているsurfaceをcorrectionでも受理するだけなので、canonicalization coverageの不一致を小さく埋められる。残るlimitationは、複数companion、range time count、quantity/degreeの意味論的な回数変換、correction inputの自由なadjunct順序全般、真のmorphology解析なしのaction照合。

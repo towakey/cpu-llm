@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-08 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#220)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#221)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#220反映)
+## 2026-12-09時点の状態と次の手(#221反映)
 
-### 12-06/09セッションの成果(#93-#220、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#221、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -128,6 +128,7 @@
 - time word + `に` normalize(#218): `来週末に映画を見る`のfake topic/`来週末に旅行する`のbacktracking corruptionを修正。event suite 289/289・correction系43/43・全regression無退行
 - 先週末/今週末range(#219): `先週末映画を見た`の`末映画` fusionを修正し、weekend range query/future rangeを対応。event suite 291/291・correction系43/43・weekmonth 17/17・全regression無退行
 - Theta weight-space foundation model評価(#220): weight autoencoder/latent optimizationは概念上参考になるが、GPT-2 reconstruction loss悪化・最小200M・CUDA依存のため現時点では不採用。code/model変更なしの外部評価
+- standalone negative object event(#221): `昨日映画を見なかった`/`見ませんでした`をpositive化せずsurface memory化。topic/casual/time queryでnegativeを返し、repeatはcount化しない。event suite 307/307・correction系43/43・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -145,7 +146,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #220】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #221】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -173,7 +174,7 @@
 - **採用checkpoint: `checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`**(vocab640, N_EMBD=96, 573k params)
 - server: memory_server.py。OpenAI互換API。memoryは hermes_fast_memory.pt に永続化
 - knowledge_index: hermes_knowledge.json(topic→aspects)。personal preferenceは `user:<topic>` namespace、encyclopedic/generic factはbare topic。canonical render時はnamespaceを剥がし、query formでreconsolidate対象をroutingする(#105)
-- experience_index: hermes_experience_index.json(topic→events)。`XをYました/した/た/だ` の単純な過去文だけparseし、文頭一人称主語とtime語直後の `は` は正規化して落とし、`Xの経験は？` canonical episodeへ変換。indexは全件保持、回答episodeは同action時間まとめ圧縮後120 token以内なら全件、長い場合は件数+最新5件相当。`昨日何をした？` 時間横断queryも固定時間語で対応し、`__order__` でwrite順保持、event serializationはnewline。event write時はindexのみ更新し、canonical episodeはquery時reconsolidateで作る。同一event反復は `__counts__` で保持し `昨日映画を2回見ました` 形式へcanonical化し、否定形correctionで削除、`XをYのでなくZ` 型correctionで置換、`XをYのはN回だけ` 型correctionで回数を明示更新できる。reconsolidationはsemantic memoryを更新せずcopy cache entryのvalidだけ強制する(research-log #58/#60-#73)
+- experience_index: hermes_experience_index.json(topic→events)。`XをYました/した/た/だ` の単純な過去文とday精度object negative(`XをVなかった/ませんでした`)をparseし、文頭一人称主語とtime語直後の `は` は正規化して落とし、`Xの経験は？` canonical episodeへ変換。indexは全件保持、回答episodeは同action時間まとめ圧縮後120 token以内なら全件、長い場合は件数+最新5件相当。`昨日何をした？` 時間横断queryも固定時間語で対応し、`__order__` でwrite順保持、event serializationはnewline。event write時はindexのみ更新し、canonical episodeはquery時reconsolidateで作る。同一event反復は `__counts__` で保持し `昨日映画を2回見ました` 形式へcanonical化し、否定形correctionで削除、`XをYのでなくZ` 型correctionで置換、`XをYのはN回だけ` 型correctionで回数を明示更新できる。reconsolidationはsemantic memoryを更新せずcopy cache entryのvalidだけ強制する(research-log #58/#60-#73)
 - **推論時 chaining: COPY_CHAIN_BOOST=2.0 がserver既定で有効**(Q23対策、後述)
 - **推論時 direct copy decode: COPY_DIRECT_BOOST=16/threshold 0.5/hidden_min 0.18 + byte tokenのみ2倍がserver既定で有効**(長byte decode対策、research-log #37/#40)
 - **推論時 exact prompt episode bias: COPY_EPISODE_PROMPT_BOOST=4.0 がserver既定で有効**(chain開始前のみ。cache_token_idsでprompt完全一致episodeへbias、research-log #40)。最終user turn抽出はtoken id scanでなくtext境界slice+再encode(tokenizer merge対策、#105)
@@ -216,7 +217,7 @@
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。`どういう意味/のこと教えて/何なの` 系もcanonical化済み。残りは助詞省略・音声ゆれ等の未登録言い換え、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81/#91)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。persistent importanceをreconsolidate/canonical write時accessへseedするとevict済み高頻度factも残存。importanceは半減期7日・上限8の日単位lazy decay・専用store・10回batch flush。personal namespace seed漏れは修正済み。synthetic Zipfではmax2 negative、max4/8 small positiveで現行8維持。write-back consolidationは現architectureでは不要、fact episode monopolyは実分布上ほぼ非問題と判明。残りは日跨ぎ実使用log較正、意味的重複(research-log #46-#49/#74/#75/#82-#86/#106)
-3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは古いevent内容のtime/semantic選択、発話単位履歴、subject query/無敬称人名、未来/複文などparser拡張。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)。topic queryの全件参照は圧縮+budget+件数fallbackで対応済み(#108)
+3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは古いevent内容のtime/semantic選択、発話単位履歴、subject query/無敬称人名、未来/複文などparser拡張、negative eventのconflict/status semantics・movement/intransitive/suru negative。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)。topic queryの全件参照は圧縮+budget+件数fallbackで対応済み(#108)
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 
 copy vector→byte token写像問題は direct copy decode で大きく改善し、boost16で長漢字8/8・manyfacts 76/76・全ベンチ無退行(research-log #37/#39)。exact prompt episode bias+byte-aware directでwiki80 61/80、さらにepisode-aware chain direct+chunk overlapでwiki80 canonical **80/80**、unique span direct lock-in+ingestion修正+初回lock初期化修正でparaphraseも **80/80**(research-log #40/#41/#43/#44)。制御ベンチマーク上のepisode内byte continuation/terminationとparaphrase初手選択問題は解決済み。

@@ -901,6 +901,11 @@ def event_is_future(event):
     return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます")))
 
 
+def event_is_negative(event):
+    rest = event[len(event_time_prefix(event)):]
+    return bool(re.search(r"(?:ませんでした|ません|なかった)$", rest))
+
+
 def event_write_date(event):
     prefix = event_time_prefix(event)
     absolute = absolute_date_for_time(prefix, future=event_is_future(event))
@@ -975,6 +980,30 @@ def is_future_write_time(time_word):
     return target is not None and target >= current_date().isoformat()
 
 
+def parse_negative_event_write(content):
+    normalized = normalize_event_text(content)
+    match = EVENT_NEGATIVE_RE.fullmatch(normalized)
+    if not match or not match.group("time"):
+        return None
+    time_word = canonical_time_word(match.group("time") or "")
+    # standalone negative memory is exact only for day-precision past references.
+    # vague ranges and future/habitual negatives need status semantics, not a simple event surface
+    if is_future_write_time(time_word) or time_target_date(time_word) is None:
+        return None
+    action = match.group("action")
+    # `見ません` is non-past negative even when a past time word is present; only
+    # `なかった`/`ませんでした` are exact episodic past negatives
+    if action.endswith("ません") and not action.endswith("ませんでした"):
+        return None
+    if match.groupdict().get("quantity") or split_event_action_quantity(action)[0]:
+        return None
+    topic = canonical_event_topic(match.group("topic"))
+    if topic is None:
+        return None
+    event = time_word + topic + "を" + event_adjunct_from_match(match) + action
+    return topic, event
+
+
 def parse_event_write(content):
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
@@ -1010,6 +1039,9 @@ def parse_event_write(content):
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
+    negative = parse_negative_event_write(normalized)
+    if negative:
+        return negative
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and re.search(r"(?:ませんでした|ません|なかった)$", match.group("action")):
         match = None
@@ -1206,7 +1238,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     # negative frames topicalize the object with は as often as を: `カレーは作らなかった`.
     # the negative ending keeps this unambiguous with positive fact shapes
-    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ません|なかった))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ませんでした|ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1336,7 +1368,9 @@ def collapse_semantic_past_event_group(topic, event):
 
 
 def correction_candidates(topic, time_word, action, adjunct_filter=None, group_semantic=False):
-    events = experience_index.get(topic, [])
+    # negative memories are assertions of non-occurrence, not countable positive occurrences;
+    # negative/count corrections must not delete or retune them as if they were positive events
+    events = [event for event in experience_index.get(topic, []) if not event_is_negative(event)]
     target_dates = time_target_dates(time_word) if time_word else set()
     if target_dates:
         candidates = []
@@ -2023,13 +2057,14 @@ def write_experience_event(topic, event):
     DISCOURSE_LAST_TIME_WORD = None
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
+    negative_repeat = event in events and event_is_negative(event)
     if event not in events:
         events.append(event)
         counts[event] = 1
         order = experience_order()
         if event not in order:
             order.append(event)
-    else:
+    elif not negative_repeat:
         counts[event] = counts.get(event, 1) + 1
     for extra in event_compound_topics(event):
         extra_events = experience_index.setdefault(extra, [])
@@ -2038,7 +2073,8 @@ def write_experience_event(topic, event):
     write_date = event_write_date(event)
     if write_date:
         date_counts = event_date_counts(event).copy()
-        date_counts[write_date] = int(date_counts.get(write_date, 0)) + 1
+        # repeating a negative assertion is emphasis, not multiple non-occurrences
+        date_counts[write_date] = 1 if negative_repeat else int(date_counts.get(write_date, 0)) + 1
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))

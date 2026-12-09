@@ -326,7 +326,7 @@ frequency_leads_rejected = all(srv.parse_event_write(text) is None for text in (
 short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "昨日また映画を見た", "明日も映画を見る"))
 uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日たぶん映画を見た", "昨日たしか映画を見た"))
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
-negative_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日映画を見なかった", "昨日映画を見ませんでした", "昨日コーヒーを飲まなかった", "昨日は特に何もしなかった"))
+negative_objectless_rejected = srv.parse_event_write("昨日は特に何もしなかった") is None
 negative_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は何も食べてない", "いや、映画は見てない", "猫はかわいくない", "空は青くない", "部屋は静かじゃない"))
 positive_nai_fact_ok = srv.generic_fact_parts("用事は危ない") == [("用事", "危ない")]
 copulaless_favorite_write = post("好きな飲み物はほうじ茶")
@@ -739,6 +739,25 @@ negmove_after = post("歯科医院の経験は？")
 negcancel_ack = post("やっぱり10日後コンサートを見ない")
 srv.memory_state = None
 negcancel_after = post("10日後何をする？")
+negative_write = post("76日前人形劇を見なかった")
+srv.memory_state = None
+negative_query = post("人形劇の経験は？")
+negative_casual_query = post("人形劇を見た？")
+negative_time_query = post("76日前は何をした？")
+negative_repeat_write = post("76日前人形劇を見なかった")
+srv.memory_state = None
+negative_repeat_query = post("人形劇の経験は？")
+negative_repeat_count_ok = srv.event_count("76日前人形劇を見なかった") == 1
+negative_polite_write = post("77日前吹奏楽を聞きませんでした")
+srv.memory_state = None
+negative_polite_query = post("吹奏楽の経験は？")
+negative_parse_ok = srv.parse_event_write("昨日映画を見なかった") == ("映画", "昨日映画を見なかった") and srv.parse_event_write("昨日コーヒーを飲まなかった") == ("コーヒー", "昨日コーヒーを飲まなかった") and srv.parse_event_write("昨日母と映画を見なかった") == ("映画", "昨日映画を母と見なかった")
+negative_timeless_rejected = srv.parse_event_write("映画を見なかった") is None
+negative_range_rejected = srv.parse_event_write("先週映画を見なかった") is None
+negative_future_rejected = srv.parse_event_write("明日映画を見ない") is None
+negative_present_rejected = srv.parse_event_write("昨日映画を見ません") is None
+negative_quantity_rejected = srv.parse_event_write("昨日たくさん映画を見なかった") is None
+negative_correction_target_none = srv.correction_candidates("人形劇", "76日前", "見なかった") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -958,7 +977,7 @@ result = {
     "short_adverbs_rejected": short_adverbs_rejected,
     "uncertain_event_rejected": uncertain_event_rejected,
     "uncertain_fact_rejected": uncertain_fact_rejected,
-    "negative_event_rejected": negative_event_rejected,
+    "negative_objectless_rejected": negative_objectless_rejected,
     "negative_fact_rejected": negative_fact_rejected,
     "positive_nai_fact_ok": positive_nai_fact_ok,
     "copulaless_favorite_write_exact": copulaless_favorite_write == "はい。",
@@ -1154,6 +1173,25 @@ result = {
     "semdup_countcorr_actual": semdup_countcorr_query,
     "semdup_query_actual": semdup_query,
     "semdup_count_actual": semdup_count_query,
+    "negative_write_exact": negative_write == "はい。",
+    "negative_query_exact": negative_query == "76日前人形劇を見なかった。",
+    "negative_query_actual": negative_query,
+    "negative_casual_exact": negative_casual_query == "76日前人形劇を見なかった。",
+    "negative_time_exact": negative_time_query == "76日前人形劇を見なかった。",
+    "negative_time_actual": negative_time_query,
+    "negative_repeat_write_exact": negative_repeat_write == "はい。",
+    "negative_repeat_query_exact": negative_repeat_query == "76日前人形劇を見なかった。",
+    "negative_repeat_count_ok": negative_repeat_count_ok,
+    "negative_polite_write_exact": negative_polite_write == "はい。",
+    "negative_polite_query_exact": negative_polite_query == "77日前吹奏楽を聞きませんでした。",
+    "negative_polite_query_actual": negative_polite_query,
+    "negative_parse_ok": negative_parse_ok,
+    "negative_timeless_rejected": negative_timeless_rejected,
+    "negative_range_rejected": negative_range_rejected,
+    "negative_future_rejected": negative_future_rejected,
+    "negative_present_rejected": negative_present_rejected,
+    "negative_quantity_rejected": negative_quantity_rejected,
+    "negative_correction_target_none": negative_correction_target_none,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

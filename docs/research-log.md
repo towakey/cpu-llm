@@ -4058,3 +4058,21 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 判断: **現時点では不採用**。cpu-llmの設計要件はCPU実用・小param・copy/cache exactnessなので、reconstructionでnext-token lossが悪化するweight autoencoderをbase modelへ使う方向は要件と逆向き。latent optimizationのstep削減も、外部200M+modelとCUDA依存を追加するcostに見合わない。ただし概念上の参考にはなる: weightsをcompress/manipulate可能なdataとして扱う発想は、将来copy cache consolidationやcheckpoint lineage検索へ応用できるかもしれない。現時点ではwatch list扱いとし、独立再現・小型化・custom architecture再構成品質の改善が出るまで実装実験には入らない。
 
 検証: 外部情報評価のみでrepo code/modelは変更していないためbenchmark再実行なし。既存採用系への影響はない。
+
+## 2026-12-09 #221: standalone negative object eventのsurface memory(採用)
+
+#211では`昨日映画を見なかった`をpositive event化しないようhonest non-writeへ落としたが、そのままでは「見なかった」という重要な経験/status情報自体を覚えられない。真のnegative semanticsは難しい一方、surfaceをpositive化せずそのまま保持するだけでも実用上の情報損失は防げるので、day精度のobject negativeに限定して最小対応した。
+
+実装:
+
+- `昨日映画を見なかった`/`昨日映画を見ませんでした`をnegative surfaceのままexperience indexへ保持: canonical topic/indexing/adjunct orderはpositive object eventと同じ
+- `昨日母と映画を見なかった` -> `昨日映画を母と見なかった`、`昨日映画は見なかった` -> `昨日映画を見なかった`のようにcanonicalize
+- topic query/casual query/time queryはnegative surfaceを返す: `76日前人形劇を見なかった` -> `76日前人形劇を見なかった。`
+- negative assertionのrepeatは「複数回のnon-occurrence」ではないのでcountへ進めない。同一surfaceの再writeはemphasisとしてcount1のまま
+- negative memoryはpositive occurrenceではないので、negative/count correctionの候補から除外し、誤ってdelete/retuneしない
+- `見ません`はnon-past negativeなのでreject。past negativeは`なかった`/`ませんでした`だけ
+- timeless/range/future/quantity/objectless negativeはreject: `映画を見なかった`/`先週映画を見なかった`/`明日映画を見ない`/`昨日たくさん映画を見なかった`/`昨日は特に何もしなかった`
+
+検証: event suite **307/307**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 16ms、新規fact query 34ms、event write 14ms、event query 35ms、日本語61ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。これは真のnegative episodic semanticsではなく、negative surfaceをpositive化せず保持する最小実装。wrong positive memoryより遥かに安全で、queryもcopy cache経由でexactに返る。残るlimitationは、positive assertionとの矛盾をtruth conflictとして解決しないこと(explicit correctionなしにpositive/negativeが併存し得る)、explicit negative correctionがpositive削除のみでnegative statusへ置換しないこと、movement/intransitive/suru/wo-drop negativeは未対応なこと、`見ませんでした`/`なかった`の敬常体semantic duplicate統合は未対応なこと、range/habit/degree negativeは未対応なこと。

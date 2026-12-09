@@ -162,6 +162,18 @@ srv.memory_state = None
 positive_narrow_timeless_query = post("絵画の経験は？")
 post("33日前母と彫刻を見なかった")
 positive_inverse_adjunct_mismatch = srv.parse_event_correction("いや、父と彫刻を見た") is None
+post("34日前復習をしなかった")
+suru_cross_inverse_ack = post("いや、復習した")
+srv.memory_state = None
+suru_cross_inverse_query = post("復習の経験は？")
+post("35日前演習しなかった")
+suru_cross_object_inverse_ack = post("いや、演習をした")
+srv.memory_state = None
+suru_cross_object_inverse_query = post("演習の経験は？")
+post("36日前勉強した")
+suru_cross_negative_ack = post("いや、勉強をしなかった")
+srv.memory_state = None
+suru_cross_negative_query = post("勉強の経験は？")
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -273,6 +285,15 @@ result = {
     "positive_narrow_timeless_write_ok": srv.experience_index.get("絵画") == ["32日前絵画を見た"],
     "positive_inverse_adjunct_mismatch": positive_inverse_adjunct_mismatch,
     "positive_inverse_mismatch_negative_ok": srv.experience_index.get("彫刻") == ["33日前彫刻を母と見なかった"],
+    "suru_cross_inverse_ack": suru_cross_inverse_ack == "はい。",
+    "suru_cross_inverse_exact": suru_cross_inverse_query == "34日前復習した。",
+    "suru_cross_inverse_write_ok": srv.experience_index.get("復習") == ["34日前復習した"],
+    "suru_cross_object_inverse_ack": suru_cross_object_inverse_ack == "はい。",
+    "suru_cross_object_inverse_exact": suru_cross_object_inverse_query == "35日前演習をした。",
+    "suru_cross_object_inverse_write_ok": srv.experience_index.get("演習") == ["35日前演習をした"],
+    "suru_cross_negative_ack": suru_cross_negative_ack == "はい。",
+    "suru_cross_negative_exact": suru_cross_negative_query == "36日前勉強をしなかった。",
+    "suru_cross_negative_write_ok": srv.experience_index.get("勉強") == ["36日前勉強をしなかった"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

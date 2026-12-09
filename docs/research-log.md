@@ -4250,3 +4250,19 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **98/98**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 32ms、event write 8ms、event query 22ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。negative/positive両方向の最小retractionが揃い、correction後のstale negativeを防げる。残るlimitationは、action照合のstem先頭heuristic、複数date/occurrence参照、explicit subjectのbare anaphora、quantity/scope negative、object/particle-less suru cross-frame correction、複数独立会話multiplex時のdiscourse誤参照。
+
+## 2026-12-09 #232: object/particle-less suru cross-frame correction(採用)
+
+`暗記をしなかった`と`暗記しなかった`はsemantic duplicateとして同じframeへ分解できていたが、correction/conflict照合はobject branchが先に失敗するため、`暗記をしなかった`↔`暗記した`や`暗記しなかった`↔`暗記をした`のcross-frame correctionが通らなかった。
+
+実装:
+
+- object形`topicをした/しなかった`とparticle-less suru`topicした/しなかった`を、correction照合では同じsuru frameとして扱う
+- negative object形なのにpositive object形が無い場合はobject照合で即失败せず、suru/intransitive/movement側のframe照合へfall throughする
+- suru positive側は従来通り`した/しました`だけを受理し、action/adjunct/date/particleの既存guardを維持する
+
+例: `34日前復習をしなかった`→`いや、復習した`でpositive objectlessへ置き換わる。`35日前演習しなかった`→`いや、演習をした`でpositive object形へ置き換わる。逆に`36日前勉強した`→`いや、勉強をしなかった`でもnegative object形を保持する。
+
+検証: event suite **412/412**、correction suite **107/107**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはevent write 8ms、event query 24ms、日本語wiki query 85ms(瞬間値・連続benchmark後の高め)でCPU実用性を維持。
+
+判断: **採用**。semantic duplicateと同じframe解釈をcorrection/conflictへ寄せただけで、対象はsuru動詞`した/しなかった`系に限定される。残るlimitationは、`話した`のようなsuru/intransitive ambiguity自体、action照合のstem先頭heuristic、quantity/scope negative semantics。

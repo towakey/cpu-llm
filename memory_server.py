@@ -1668,22 +1668,30 @@ def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=F
     return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
 
 
+def suru_frame_action_parts(topic, event):
+    object_parts = object_event_action_parts(topic, event)
+    if object_parts and object_parts[1] in ("しました", "した", "しませんでした", "しなかった"):
+        return object_parts
+    return suru_event_action_parts(topic, event)
+
+
 def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False):
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
-        if not positive_object or not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive):
-            return False
-        return correction_action_matches(negative_object[1], positive_object[1])
+        if positive_object:
+            if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive):
+                return False
+            return correction_action_matches(negative_object[1], positive_object[1])
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
         if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive):
             return False
         return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
-    negative_suru = suru_event_action_parts(topic, negative_event)
+    negative_suru = suru_frame_action_parts(topic, negative_event)
     if negative_suru:
-        positive_suru = suru_event_action_parts(topic, positive_event)
+        positive_suru = suru_frame_action_parts(topic, positive_event)
         if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct, inverse_positive):
             return False
         return positive_suru[1] in ("した", "しました")

@@ -4301,3 +4301,17 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **130/130**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
 
 判断: **採用**。subjectを落とすと別subject eventへ意味が変わるため、zero anaphora targetがexplicit subjectを持つ場合はsubject継承が必要。残るlimitationは、zero anaphoraが常に同subjectとは限らない語用論的曖昧さ、複数date/occurrence参照、suru/intransitive ambiguity、複数独立会話multiplex時のdiscourse誤参照。explicit subject付きintransitive event自体は未表現。
+
+## 2026-12-09 #235: Pixel/HyperPixel系architectureの外部評価(保留)
+
+ユーザー提示のPixel-LLM関連postを評価。画像中の約298万tok/sという数値は学習throughputで、CPU推論速度や生成品質を直接示すものではない。元になった[summer110622/Pixel](https://github.com/Summer110622/Pixel)はUTF-8 byteをRGB tripletへ詰めるtokenizer-free研究だが、repo自身のsmall controlled comparisonではRGB triplet予測のexact suffixが21.4%、next byte/BPEが100%で、単純なpixel化は精度上の利点を示していない。
+
+一方で[Negix/Foveated-HyperPixel-300M-Base](https://huggingface.co/Negix/Foveated-HyperPixel-300M-Base)は単純なRGB化ではなく、lossless micro-glyph CNN、4 tokenを1 patchへ圧縮するPixel-U-Net、MoD、auxiliary JEPA、foveated optical memoryの複合architectureである。17.83B Japanese tokensを1x B200で約4.5時間学習したという報告は training throughput としては強いが、これはGPU学習性能でありcpu-llmの主目的であるCPU推論実用性とは別問題。公開benchmarkもJCommonsenseQAではQwen2.5-0.5Bを上回る一方、JSQuAD F1とWiki BPBでは劣後し、品質面でも一方向的な勝利ではない。また推奨推論ではaccuracy優先でdense full trunkを使うため、sparse routingの速度利がそのまま推論へ出るわけでもない。
+
+cpu-llmとの関係:
+
+- copy-cacheはtoken id境界のexact chainが核心なので、token列を連続patchへ圧縮すると既存copy/write/reconsolidation機構と直接は整合しない
+- 有用なのはpixel化そのものより、patch圧縮による系列長削減、MoD的な条件付き計算、foveated memoryの「粗いindex→必要部分だけzoom」という設計要素
+- ただしpersistent index + copy cache reconsolidationは既にfoveated memoryに概念的に近い階層memoryなので、新規性は主にbase model側の計算量削減にある
+
+判断: **保留**。現行cpu-llmへpixel token化を直接導入する根拠はない。試すならpixel化ではなく、token interfaceとcopy-cacheを保ったままtrunk内部だけ複数tokenをpatch圧縮する別prototypeとして、documented recipe・同等以下params・全benchmark無退行・CPU推論改善を採用条件にする。GPU学習が必要なため優先度は現行parser/memory frontierより低い。code/model変更なし。

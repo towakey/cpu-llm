@@ -4022,3 +4022,19 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **289/289**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 14ms、新規fact query 30ms、event query 31ms、日本語55ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。silent corruptionを消しつつ、`にんじん`系の明確な名詞は壊さない。残るlimitationは、hiraganaで始まるobject(`えび/うどん`等)をtime particle付きでは区別できずhonest non-writeなこと、true `に` initial noun lexiconが不完全なこと、`には`等のdeadline/ topicalized timeは未対応なこと。
+
+## 2026-12-09 #219: 先週末/今週末time rangeとweekend prefix表示修正(採用)
+
+自然会話診断probeで、`先週末映画を見た`がtime`先週`+topic`末映画`、`先週末に映画を見た`がcanonical surface`先週映画を末に見た`へsilent corruptionすることを確認した。`来週末`だけでなく`先週末/今週末`も日常会話で頻出なので、week/month range機構へ正しく載せる。
+
+実装:
+
+- `先週末/今週末`をtime wordへ追加。`先週末`は前ISO weekのSat-Sun、`今週末`はcurrent ISO weekのSat-Sunとしてwrite時にabsolute range化
+- time word + `に`は#218のorthographic normalizationでcanonical formへ寄せる: `先週末に映画を見た` -> `先週末映画を見た`
+- `今週末/今週/今月`のfuture formはrange endが未来/今日以降ならplanとして受理: `今週末映画を見る` -> `今週末映画を見る予定`
+- bare `週末映画を見た`はtime frameとcompound object(`週末旅行`)の区別がつかないためconservative reject
+- range answer圧縮で`先週末舞台を見た`が`末舞台を見た`へ潰れる既存display bugを修正。time prefixが完全一致する場合だけ省略する
+
+検証: event suite **291/291**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite全true、weekmonth suite **17/17**。weekmonthでは`先週末舞台を見た`が先週末queryへ入り、先週queryでもprefixを保ち、`今週末展覧会を見る`がfuture range queryから返ることを確認。production e2eはwarm fact 16ms、新規fact query 31ms、event query 36ms、日本語58ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。週末の意味範囲を週全体へ広げず、silent corruptionも消せる。残るlimitationは、bare `週末`のtense-dependentな参照解決、`週末に映画を見た`のadjunct surfaceが依然不自然なこと、`先週末`がISO week前提のSat-Sun固定なこと。

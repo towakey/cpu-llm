@@ -542,7 +542,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週", "今月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週末", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -968,6 +968,9 @@ def is_future_write_time(time_word):
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
         return True
+    if canonical_time in ("今週末", "今週", "今月"):
+        target_range = time_range(canonical_time)
+        return target_range is not None and target_range[1] >= current_date().isoformat()
     target = absolute_date_for_time(canonical_time, future=True)
     return target is not None and target >= current_date().isoformat()
 
@@ -989,6 +992,10 @@ def parse_event_write(content):
         return None
     # frequency adverbs describe a habit/distribution rather than one exact occurrence
     if re.search(EVENT_FREQUENCY_LEAD + r"[、]?(?=[^。]*を)", normalized):
+        return None
+    # bare `週末` is ambiguous between a time frame and compound objects like `週末旅行`;
+    # reject the delimiter-less form rather than fusing it into `週末映画`
+    if re.match(r"^週末(?![に、は])", normalized):
         return None
     # movement + object chains (`カフェに行ってコーヒーを飲んだ`) need true multi-event parsing;
     # reject them instead of letting the place regex swallow the movement clause into the topic
@@ -2069,6 +2076,9 @@ def time_range(time_word):
     if time_word == "先週":
         week_start = today - timedelta(days=today.weekday() + 7)
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "先週末":
+        week_start = today - timedelta(days=today.weekday() + 7)
+        return ((week_start + timedelta(days=5)).isoformat(), (week_start + timedelta(days=6)).isoformat())
     if time_word == "先月":
         first = today.replace(day=1)
         last_month_end = first - timedelta(days=1)
@@ -2090,6 +2100,9 @@ def time_range(time_word):
     if time_word == "今週":
         week_start = today - timedelta(days=today.weekday())
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "今週末":
+        week_start = today - timedelta(days=today.weekday())
+        return ((week_start + timedelta(days=5)).isoformat(), (week_start + timedelta(days=6)).isoformat())
     if time_word == "今月":
         first = today.replace(day=1)
         month_end = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
@@ -2281,7 +2294,7 @@ def status_retimed_event_text(event, time_word, count=None, future_query=False, 
 
 
 def compressed_time_event_phrases(counted, time_word):
-    return counted[:1] + [event[len(time_word):] if event.startswith(time_word) else event for event in counted[1:]]
+    return counted[:1] + [event[len(time_word):] if event_time_prefix(event) == time_word else event for event in counted[1:]]
 
 
 def canonical_time_event_text(time_word, events, future=False, subject_query=None):

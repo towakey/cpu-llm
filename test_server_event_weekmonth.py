@@ -35,11 +35,15 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 post("先週映画を見ました")       # range write: resolves to Nov30-Dec6
-post("3日前寿司を食べました")     # day write: Dec 6 — inside 先週 range
+post("先週末舞台を見た")          # weekend range write: Dec 5-6
+post("3日前寿司を食べました")     # day write: Dec 6 — inside 先週末/先週 ranges
 post("先月本を読みました")        # range write: Nov 1-30
 post("昨日音楽を聞いた")          # day write: Dec 8 — this week, NOT in 先週
+post("今週末展覧会を見る")        # current-weekend future range write: Dec 12-13
 
 week_answer = post("先週は何をした？")
+weekend_answer = post("先週末は何をした？")
+current_weekend_answer = post("今週末は何をする？")
 month_answer = post("先月は何をした？")
 yesterday_answer = post("昨日は何をした？")
 server.shutdown()
@@ -53,6 +57,15 @@ result = {
     "week_has_sushi": "寿司を食べました" in week_answer,   # day-precision event inside range
     "week_no_music": "音楽" not in week_answer,            # this-week event excluded
     "week_no_book": "本を読みました" not in week_answer,     # last-month event excluded
+    "weekend_answer": weekend_answer,
+    "weekend_has_stage": "舞台を見た" in weekend_answer,
+    "weekend_has_sushi": "寿司を食べました" in weekend_answer,  # Dec 6 inside weekend range
+    "weekend_no_movie": "映画を見ました" not in weekend_answer,  # wider 先週 range stays out of weekend bucket
+    "weekend_no_music": "音楽" not in weekend_answer,
+    "week_preserves_weekend_prefix": "先週末舞台を見た" in week_answer,
+    "current_weekend_answer": current_weekend_answer,
+    "current_weekend_has_exhibition": "展覧会を見る予定" in current_weekend_answer,
+    "current_weekend_no_music": "音楽" not in current_weekend_answer,
     "month_answer": month_answer,
     "month_has_book": "本を読みました" in month_answer,
     "month_no_sushi": "寿司" not in month_answer,           # Dec 6 not in November
@@ -65,4 +78,4 @@ result = {
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 ok_keys = [k for k, v in result.items() if isinstance(v, bool)]
 print(json.dumps({k: result[k] for k in ok_keys}, ensure_ascii=False))
-print("week:", repr(week_answer), "month:", repr(month_answer), "yesterday:", repr(yesterday_answer))
+print("week:", repr(week_answer), "weekend:", repr(weekend_answer), "current_weekend:", repr(current_weekend_answer), "month:", repr(month_answer), "yesterday:", repr(yesterday_answer))

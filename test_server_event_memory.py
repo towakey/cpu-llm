@@ -179,7 +179,7 @@ post("今週祭りを見た")
 srv.memory_state = None
 current_week_expected = "今週祭りを見た。"
 current_week_actual = post("今週は何をした？")
-current_week_future_write_rejected = srv.parse_event_write("今週映画を見る") is None
+current_week_future_write_accepted = srv.parse_event_write("今週映画を見る") == ("映画", "今週映画を見る予定")
 post("1月4日に雪を見た")
 srv.memory_state = None
 range_date_expected = "今週祭りを見た\n1月4日雪を見た。"
@@ -529,6 +529,23 @@ if old_memory_today is None:
     os.environ.pop("MEMORY_TODAY", None)
 else:
     os.environ["MEMORY_TODAY"] = old_memory_today
+os.environ["MEMORY_TODAY"] = "2026-12-09"
+weekend_time_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("先週末映画を見た", ("映画", "先週末映画を見た")),
+        ("先週末に映画を見た", ("映画", "先週末映画を見た")),
+        ("今週末映画を見る", ("映画", "今週末映画を見る予定")),
+        ("今週末に映画を見る", ("映画", "今週末映画を見る予定")),
+        ("今週映画を見る", ("映画", "今週映画を見る予定")),
+        ("今月旅行する", ("旅行", "今月旅行する予定")),
+    )
+) and srv.time_range("先週末") == ("2026-12-05", "2026-12-06") and srv.time_range("今週末") == ("2026-12-12", "2026-12-13")
+bare_weekend_rejected = srv.parse_event_write("週末映画を見た") is None and srv.parse_event_write("週末旅行をした") is None
+if old_memory_today is None:
+    os.environ.pop("MEMORY_TODAY", None)
+else:
+    os.environ["MEMORY_TODAY"] = old_memory_today
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -832,7 +849,7 @@ result = {
     "current_week_expected": current_week_expected,
     "current_week_actual": current_week_actual,
     "current_week_exact": current_week_actual == current_week_expected,
-    "current_week_future_write_rejected": current_week_future_write_rejected,
+    "current_week_future_write_accepted": current_week_future_write_accepted,
     "range_date_expected": range_date_expected,
     "range_date_actual": range_date_actual,
     "range_date_exact": range_date_actual == range_date_expected,
@@ -1046,6 +1063,8 @@ result = {
     "time_particle_parse_ok": time_particle_parse_ok,
     "time_particle_ambiguous_rejected": time_particle_ambiguous_rejected,
     "time_particle_weekend_ok": time_particle_weekend_ok,
+    "weekend_time_parse_ok": weekend_time_parse_ok,
+    "bare_weekend_rejected": bare_weekend_rejected,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

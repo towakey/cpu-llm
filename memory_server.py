@@ -2997,7 +2997,7 @@ def parse_experience_casual_query(content):
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:
         return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
-    positive = parse_positive_wo_casual_event_query(content)
+    positive = parse_positive_casual_event_query(content)
     if positive:
         return positive[0]
     match = re.fullmatch(r"([^をは？\s、。]{1,15})を(?:[^？]{1,15}(?:た|だ|ました)(?:ことある)?|覚えてる|覚えています)(?:か)?？", content)
@@ -3034,6 +3034,33 @@ def parse_positive_wo_casual_event_query(content):
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
         return None
     return parsed[0], parsed[1], explicit_time
+
+
+def parse_positive_woless_casual_event_query(content):
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
+    if not match:
+        return None
+    body = match.group("body")
+    topics = [key for key in experience_index.keys() if not key.startswith("__")]
+    for topic in sorted(topics, key=len, reverse=True):
+        if not body.startswith(topic):
+            continue
+        action = body[len(topic):]
+        if not action:
+            continue
+        if re.fullmatch(MOVEMENT_VERB_PAST, action):
+            parsed = parse_event_write("昨日" + topic + "に" + action)
+        else:
+            parsed = parse_event_write("昨日" + topic + "を" + action)
+        if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
+            return parsed[0], parsed[1], False
+    return None
+
+
+def parse_positive_casual_event_query(content):
+    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content)
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
@@ -3415,7 +3442,7 @@ class Handler(BaseHTTPRequestHandler):
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
                         if casual_eq:
-                            casual_positive = parse_positive_wo_casual_event_query(c)
+                            casual_positive = parse_positive_casual_event_query(c)
                             if casual_positive and casual_positive[0] == event_topic:
                                 _positive_topic, positive_query_event, positive_explicit_time = casual_positive
                                 positive_time_frame_events = None

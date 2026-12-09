@@ -4481,3 +4481,21 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: event suite **421/421**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **20/20**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。既存time queryと同じrange意味論をread-side filterへ reuseするだけなので、mutation semanticsを決める前に安全に実装できる。残るlimitationは、range count correctionなど破壊的mutationでのexact-day occurrence横断集計/個別指定、wo-less casual queryと`覚えてる？`のtopic-level matching、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #246: simple wo-less positive casual queryのaction-aware filtering(採用)
+
+#243-#245でexplicit `を` queryはaction/time/adjunctで絞れるようになったが、`報告書書いた？`のようなwo-less queryはindex keysを使ったtopic推定だけで、同topicの別actionまで返していた。日本語のwo-less objectはwrite parser側でも限定的に扱っているため、query側でも同じくindex keysをsegmentation oracleにしてcanonical query eventへ変換する。
+
+実装:
+
+- `X Vた？`/`X Vましたか？`/`X Vたことある？`のような`を`を含まないsimple positive queryだけを対象にする。negative confirmationは従来経路
+- experience_indexのtopic keysを longest-matchで走査し、topic prefixが見つかったら残りをactionとして`昨日<topic>を<action>`へ仮変換し、`parse_event_write`でcanonical query eventを作る
+- `映画館行った？`のようにactionがmovement verbの場合は`を`でなく`に`を補い、`昨日映画館に行った`として既存movement eventと照合する
+- parseできない場合は従来のtopic-level fallbackへ落ちるため、未対応surfaceをunknown化しない。leading time/adjunct付きwo-less queryはまだ対象外
+- 以後のaction/adjunct filteringとnegative memoryの反証扱いは#243と同じ
+
+例: `121日前報告書を書いた`と`122日前報告書を送った`がある状態で`報告書書いた？`は`121日前報告書を書いた。`、`報告書送りましたか？`は`122日前報告書を送った。`。`報告書読んだ？`はunknown。`123日前請求書を送らなかった`だけがある状態で`請求書送った？`は`123日前請求書を送らなかった。`を返す。`25日前映画館に行った`には`映画館行った？`が`25日前映画館に行った。`を返す。
+
+検証: event suite **425/425**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **20/20**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。indexed topic oracleに依存する限定的な変換だが、既存fallbackを残したままwo-less queryの主要なaction混線を小さく抑えられる。残るlimitationは、wo-less queryのleading time/adjunct、`覚えてる？`のtopic-level matching、unindexed topicのmis-segmentation、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

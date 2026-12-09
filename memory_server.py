@@ -1748,9 +1748,8 @@ def timeless_negative_correction(rest):
 
 
 def bare_negative_correction(rest):
-    if rest in ("しなかった", "しませんでした"):
-        return None
-    if not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
+    bare_suru = rest in ("しなかった", "しませんでした")
+    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
         return None
     topic, positive_event, target_date = bare_correction_target()
     if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or event_compound_topics(positive_event):
@@ -1764,7 +1763,7 @@ def bare_negative_correction(rest):
 
     candidates = []
     object_parts = object_event_action_parts(topic, positive_event)
-    if object_parts and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
+    if object_parts and not bare_suru and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
         candidates.append(frame + topic + "を" + rest)
     movement_parts = movement_event_action_parts(topic, positive_event)
     if movement_parts and not explicit_subject(movement_parts[0]):
@@ -1775,6 +1774,13 @@ def bare_negative_correction(rest):
     intransitive_parts = intransitive_event_action_parts(topic, positive_event)
     if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
         candidates.append(frame + rest)
+    suru_parts = suru_frame_action_parts(topic, positive_event)
+    if bare_suru and suru_parts and not explicit_subject(suru_parts[0]) and suru_parts[1] in ("した", "しました"):
+        object_frame = object_event_action_parts(topic, positive_event) is not None
+        if object_frame:
+            candidates.append(frame + topic + "を" + suru_parts[0] + rest)
+        else:
+            candidates.append(frame + suru_parts[0] + topic + rest)
     if len(candidates) != 1:
         return None
     negative_event = candidates[0]
@@ -1804,9 +1810,10 @@ def replace_negative_correction(topic, negative_event, positive_event, target_da
 
 
 def bare_positive_correction(rest):
-    if rest in ("した", "しました") or rest.endswith(("なかった", "ませんでした")):
+    bare_suru = rest in ("した", "しました")
+    if rest.endswith(("なかった", "ませんでした")):
         return None
-    if not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|ました)", rest):
+    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|ました)", rest):
         return None
     topic, negative_event, target_date = bare_correction_target()
     if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
@@ -1820,7 +1827,7 @@ def bare_positive_correction(rest):
 
     candidates = []
     object_parts = object_event_action_parts(topic, negative_event)
-    if object_parts and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
+    if object_parts and not bare_suru and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
         candidates.append(frame + topic + "を" + rest)
     movement_parts = movement_event_action_parts(topic, negative_event)
     if movement_parts and not explicit_subject(movement_parts[0]):
@@ -1831,6 +1838,13 @@ def bare_positive_correction(rest):
     intransitive_parts = intransitive_event_action_parts(topic, negative_event)
     if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
         candidates.append(frame + rest)
+    suru_parts = suru_frame_action_parts(topic, negative_event)
+    if bare_suru and suru_parts and not explicit_subject(suru_parts[0]) and suru_parts[1] in ("しなかった", "しませんでした"):
+        object_frame = object_event_action_parts(topic, negative_event) is not None
+        if object_frame:
+            candidates.append(frame + topic + "を" + suru_parts[0] + rest)
+        else:
+            candidates.append(frame + suru_parts[0] + topic + rest)
     if len(candidates) != 1:
         return None
     positive_event = candidates[0]

@@ -4266,3 +4266,20 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **107/107**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはevent write 8ms、event query 24ms、日本語wiki query 85ms(瞬間値・連続benchmark後の高め)でCPU実用性を維持。
 
 判断: **採用**。semantic duplicateと同じframe解釈をcorrection/conflictへ寄せただけで、対象はsuru動詞`した/しなかった`系に限定される。残るlimitationは、`話した`のようなsuru/intransitive ambiguity自体、action照合のstem先頭heuristic、quantity/scope negative semantics。
+
+## 2026-12-09 #233: bare suru correctionの直前event参照(採用)
+
+#230/#231では`いや、見なかった`/`いや、見た`は直前event参照で解決できたが、bare suruの`いや、しなかった`/`いや、した`はaction語がtopicを含まず曖昧なためrejectしていた。ただしdiscourse targetがすでにsuru eventなら、target frameが`し`の意味を一意に限定するため同じ discrimination ruleで解釈できる。
+
+実装:
+
+- bare negative `いや、しなかった/しませんでした`は、直前targetがpositiveなsuru eventの場合だけ受理する
+- bare positive `いや、した/しました`は、直前targetがnegativeなsuru eventの場合だけ受理する
+- object形`topicをした/しなかった`とparticle-less suru`topicした/しなかった`の両方で、targetと同じsurface frameを保持してnegative/positive eventを作る
+- explicit subject付きtarget、negative/positive polarityが合わないtarget、future/compound target、非suru targetは従来通りreject。bare suruでもcompanion/place adjunctは引き継がないbroad correction扱い
+
+例: `37日前音読した`→`いや、しなかった`で`37日前音読しなかった`だけ残る。`38日前筆写をした`→`いや、しませんでした`ではobject形`38日前筆写をしませんでした`を保持する。逆に`39日前製図しなかった`→`いや、した`、`40日前翻訳をしなかった`→`いや、しました`でもnegativeを撤回してtarget frameのpositiveを保持する。
+
+検証: event suite **412/412**、correction suite **119/119**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
+
+判断: **採用**。直前eventがsuru frameと分かる場合だけなので、独立した`しなかった`を無秩序にobject/eventへ結びつける既存の曖昧さは増えない。残るlimitationは、explicit subjectのanaphoric継承、複数date/occurrence参照、suru/intransitive ambiguity、複数独立会話を1 serverへmultiplexした場合のdiscourse誤参照。

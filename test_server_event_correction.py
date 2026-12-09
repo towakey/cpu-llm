@@ -174,6 +174,22 @@ post("36日前勉強した")
 suru_cross_negative_ack = post("いや、勉強をしなかった")
 srv.memory_state = None
 suru_cross_negative_query = post("勉強の経験は？")
+post("37日前音読した")
+bare_suru_negative_ack = post("いや、しなかった")
+srv.memory_state = None
+bare_suru_negative_query = post("音読の経験は？")
+post("38日前筆写をした")
+bare_suru_object_negative_ack = post("いや、しませんでした")
+srv.memory_state = None
+bare_suru_object_negative_query = post("筆写の経験は？")
+post("39日前製図しなかった")
+bare_suru_positive_ack = post("いや、した")
+srv.memory_state = None
+bare_suru_positive_query = post("製図の経験は？")
+post("40日前翻訳をしなかった")
+bare_suru_object_positive_ack = post("いや、しました")
+srv.memory_state = None
+bare_suru_object_positive_query = post("翻訳の経験は？")
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -294,6 +310,18 @@ result = {
     "suru_cross_negative_ack": suru_cross_negative_ack == "はい。",
     "suru_cross_negative_exact": suru_cross_negative_query == "36日前勉強をしなかった。",
     "suru_cross_negative_write_ok": srv.experience_index.get("勉強") == ["36日前勉強をしなかった"],
+    "bare_suru_negative_ack": bare_suru_negative_ack == "はい。",
+    "bare_suru_negative_exact": bare_suru_negative_query == "37日前音読しなかった。",
+    "bare_suru_negative_write_ok": srv.experience_index.get("音読") == ["37日前音読しなかった"],
+    "bare_suru_object_negative_ack": bare_suru_object_negative_ack == "はい。",
+    "bare_suru_object_negative_exact": bare_suru_object_negative_query == "38日前筆写をしませんでした。",
+    "bare_suru_object_negative_write_ok": srv.experience_index.get("筆写") == ["38日前筆写をしませんでした"],
+    "bare_suru_positive_ack": bare_suru_positive_ack == "はい。",
+    "bare_suru_positive_exact": bare_suru_positive_query == "39日前製図した。",
+    "bare_suru_positive_write_ok": srv.experience_index.get("製図") == ["39日前製図した"],
+    "bare_suru_object_positive_ack": bare_suru_object_positive_ack == "はい。",
+    "bare_suru_object_positive_exact": bare_suru_object_positive_query == "40日前翻訳をしました。",
+    "bare_suru_object_positive_write_ok": srv.experience_index.get("翻訳") == ["40日前翻訳をしました"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

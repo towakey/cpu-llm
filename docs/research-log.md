@@ -4619,3 +4619,13 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **46/46**を含む **73/73**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
 
 判断: **採用**。意味不明示の間接要求だけを狭くcoverし、ambiguousな`Xがわからない`は残す。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #255: ASCII疑問符の入力正規化(採用)
+
+#251-#254でquery形を増やしても、ユーザーがASCIIの`?`を使うとfact query regexの`？`に一致せず、同じ意味の`映画は何?`がunknown/fallbackへ落ちた。これはcoverage以前の入力正規化不足なので、message content抽出時に末尾ASCII `?`を全角`？`へ正規化する。
+
+対象は末尾のASCII `?`だけ。内部の`?`や英字テキスト一般のnormalizeはしない。正規化はhandlerのintent判定とprompt canonicalizationの両方が通る`message_content`で行うため、fact queryだけでなくtime/event casual query側にも同じ入力規則が効く。
+
+検証: realworld stressはparaphrase **51/51**を含む **78/78**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/input normalization変更でbase generation pathは不変。
+
+判断: **採用**。全角/半角の表記差で意図認識が落ちるのは実用上のnoiseなので、狭い正規化として安全。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

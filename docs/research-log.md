@@ -4641,3 +4641,13 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **52/52**・writeform **5/5**・event **3/3**を含む **81/81**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。input normalization変更でbase generation pathは不変。
 
 判断: **採用**。末尾記号と空白の表記差を狭く吸収し、実用入力のnoiseを減らせる。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #257: 感嘆符付き挨拶のnoise reply復帰(採用)
+
+#256の感嘆符正規化で、`ありがとう!`が`ありがとう。`に変換され、noise replyの完全一致から外れる回帰があった。`ありがとう!`は宣言/fact/eventではなく挨拶なので、honest fallbackへ落ちるのは実用上の退行。
+
+実装: noise reply判定だけ末尾の句点/感嘆符を落としてcanonical keyと照合する。memory/fact/event parser側のcanonical formは変えず、挨拶のsurface差だけを局所的に吸収する。
+
+検証: realworld stressはnoise **1/1**を含む **82/82**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。noise判定変更でbase generation pathは不変。
+
+判断: **採用**。#256で導入した狭い回帰の修正。残る根本制約は#256と同じく、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

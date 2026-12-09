@@ -105,6 +105,7 @@ chat("豹は夜行性です!")
 check("writeform", "豹は何ですか？", "夜行性です。")
 chat("昨日図鑑を読んだ!")
 check("event", "図鑑の経験は？", "昨日図鑑を読んだ。")
+check("noise", "ありがとう!", "どういたしまして。")
 check("paraphrase", "犬は？", "大型の哺乳類です。")
 check("paraphrase", "猫？", "大型猫科動物です。")
 # broader natural query coverage; the regex must strip modifiers rather than absorb them into topic

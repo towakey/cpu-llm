@@ -43,9 +43,13 @@
     "writeform": {
       "exact": 5,
       "total": 5
+    },
+    "noise": {
+      "exact": 1,
+      "total": 1
     }
   },
   "failures": [],
-  "rows": 81,
+  "rows": 82,
   "weather_noise_not_fact": true
 }

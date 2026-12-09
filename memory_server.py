@@ -3533,8 +3533,8 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif c in NOISE_REPLIES:
-                        unknown_reply = NOISE_REPLIES[c]
+                    elif c.rstrip("。！!") in NOISE_REPLIES:
+                        unknown_reply = NOISE_REPLIES[c.rstrip("。！!")]
                     elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"

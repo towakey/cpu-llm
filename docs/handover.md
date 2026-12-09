@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#256)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#257)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#256反映)
+## 2026-12-09時点の状態と次の手(#257反映)
 
-### 12-06/09セッションの成果(#93-#256、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#257、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -164,6 +164,7 @@
 - 間接的説明要求(#254): `Xの意味がわからない`/`分かりません`系だけを保守的にfact query化し、ambiguousな`Xがわからない`は除外。realworld 73/73(paraphrase 46/46)・全regression無退行
 - ASCII疑問符正規化(#255): 末尾`?`を`？`へ正規化し、`映画は何?`等の半角入力でもfact/event queryを認識。realworld 78/78(paraphrase 51/51)・全regression無退行
 - 空白/感嘆符正規化(#256): 前後空白strip、末尾`!`/`！`を句点化。`昨日図鑑を読んだ!`や`犬は夜行性です!`をwrite可能化。realworld 81/81(paraphrase 52/52)・全regression無退行
+- 感嘆符挨拶修正(#257): `ありがとう!`等がnoise replyへ戻るよう句点/感嘆符を挨拶key照合時だけ除去。realworld 82/82・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -181,7 +182,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #256】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #257】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

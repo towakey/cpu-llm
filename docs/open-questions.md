@@ -163,4 +163,4 @@ generation時のcopy-cache readは、これまで最終logitsだけを使うの�
 
 controlled probe(#114)では、generationではなく1回目readのcopy softmaxを直接測定した。`ユーザー: 好きなXは？\n応答: ` exactではanswer-start entry weight 0.9975・top 8/8。`ユーザー: `除去でも0.9343・8/8なのでprefix依存は弱い。一方 `\n応答: ` を外すと0.0065・0/8、bare questionでも0.0011・0/8となり、response boundaryがanswer-start retrievalに必須。`Xとは？` schemaでは0.5049・4/8で、tokenization依存の部分転移に留まる。
 
-第一回答: copy retrievalは厳密な全文一致ではないが、trained surface schema特にresponse boundaryへ強くbindされる。server canonicalizationは現行memory利用の必須layer。#251/#252でfact queryの高頻度形(`の意味は？`、`詳しく教えて`、`が知りたい`、`説明してほしい`、`教えてください/くれる/もらえる`等)は増やしたが、ひらがな/砕けた語尾や否定/希求/比較/複合質問まで含む自由文理解は未解決。form invariant retrievalが必要なら、さらなるcanonicalization coverage拡張か、別途chain training/architecture実験が必要。
+第一回答: copy retrievalは厳密な全文一致ではないが、trained surface schema特にresponse boundaryへ強くbindされる。server canonicalizationは現行memory利用の必須layer。#251-#253でfact queryの高頻度形(`の意味は？`、`詳しく教えて`、`が知りたい`、`説明してほしい`、`教えてください/くれる/もらえる`、`おしえて`、`とはなんですか`、`知っている？`等)は増やしたが、間接的な説明要求や否定/希求/比較/複合質問まで含む自由文理解は未解決。form invariant retrievalが必要なら、さらなるcanonicalization coverage拡張か、別途chain training/architecture実験が必要。

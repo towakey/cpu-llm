@@ -4592,3 +4592,20 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **31/31**を含む **58/58**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
 
 判断: **採用**。依頼・丁寧形の高頻度パターンを小さいregex拡張でcoverし、query/write混線も防げる。残る根本制約は、自由文全体がparser coverage依存なこと、ひらがな/砕けた語尾・否定/希求/比較/複合質問のintent分類、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #253: 丁寧疑問形・ひらがな依頼形fact query(採用)
+
+#252までのcoverageでも、`映画とはなんですか？`は既存`はなんですか？` suffixがtopic `映画と`を返す誤解析になり、`映画を知っている？`や`映画をおしえてくれる？`はbare trailing `？`がmodifierごとtopicへ吸収された。さらに`映画って何かおしえて`は疑問符がないため、copula-less write heuristicへ入り得た。
+
+実装:
+
+- `とはなんですか？`・`はどんなものですか？`・`ってどういう意味ですか？`などの丁寧疑問形を追加
+- `の意味って何？` / `の意味ってなに？`を追加
+- request verbに`おしえて`/`せつめいして`を追加し、base形・`ください`・`ほしい`・`くれる？`・`もらえる？`等を同じclusterで処理
+- `知っている？`系を明示的にfact query化
+
+例: `犬とはなんですか？`、`犬はどんなものですか？`、`犬の意味って何？`、`犬についておしえて`、`犬って何かおしえて`、`犬をおしえてくれる？`、`犬を知っている？`がすべてtopic `犬`へcanonicalizeされ、fact writeとは判定されない。
+
+検証: realworld stressはparaphrase **43/43**を含む **70/70**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
+
+判断: **採用**。丁寧疑問形と砕けた依頼形を追加coverし、誤topic吸収とquery/write混線も防げる。残る根本制約は、自由文全体がparser coverage依存なこと、間接的な説明要求(`わからない`)、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

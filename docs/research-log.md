@@ -4576,3 +4576,19 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **19/19**を含む **46/46**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
 
 判断: **採用**。高頻度な自然文queryを正しいtopicへ寄せ、queryによるknowledge汚染も防げる。残る根本制約は、自由文全体が決められたparser coverage依存なこと、否定/希求/比較/複合質問のintent分類、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #252: 丁寧/依頼形fact query coverage(採用)
+
+#251のcoverage診断では、`教えてください`・`教えてくれる？`・`教えてもらえる？`系が未対応だった。`くれる？`系はbare trailing `？`がmodifierごとtopicへ吸収し、`映画は何か教えてください`はinterrogative markerがないためcopula-less fact writeと誤認され得た。
+
+実装:
+
+- `(について|を|のこと|のことを)+(詳しく)?+(教えて|説明して)`に`ください`・`くれる？`・`もらえる？`・`もらえますか？`・`いただけますか？`を許可
+- `の意味を教えて/説明して`系にも同じ依頼endingを許可
+- `(って|は)何(なの)?か教えて/説明して`系に`ください`・`くれる？`・`もらえる？`を許可
+
+例: `犬について教えてください`、`犬を教えてもらえる？`、`犬について教えていただけますか？`、`犬って何か教えてくれる？`、`犬は何か教えてください`、`犬の意味を教えてください`がすべてtopic `犬`へcanonicalizeされ、fact writeとは判定されない。
+
+検証: realworld stressはparaphrase **31/31**を含む **58/58**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
+
+判断: **採用**。依頼・丁寧形の高頻度パターンを小さいregex拡張でcoverし、query/write混線も防げる。残る根本制約は、自由文全体がparser coverage依存なこと、ひらがな/砕けた語尾・否定/希求/比較/複合質問のintent分類、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。

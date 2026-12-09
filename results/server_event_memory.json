@@ -595,6 +595,12 @@
   "polarity_multidate_positive_only_other_date": true,
   "polarity_multidate_negative_target_date": true,
   "polarity_retimed_conflict_index": true,
+  "negative_filter_time_exact": true,
+  "negative_filter_timeless_exact": true,
+  "negative_filter_wrong_time_rejected": true,
+  "negative_filter_topic_exact": true,
+  "negative_filter_movement_time_exact": true,
+  "negative_filter_movement_timeless_exact": true,
   "index_ok": true,
   "order_ok": true
 }

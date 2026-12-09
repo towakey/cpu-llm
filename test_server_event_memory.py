@@ -950,6 +950,18 @@ os.environ["MEMORY_TODAY"] = (polarity_multidate_base + srv.timedelta(days=1)).i
 post("2日前包装紙を書かなかった")
 polarity_retimed_index = list(srv.experience_index.get("包装紙", []))
 os.environ.pop("MEMORY_TODAY", None)
+post("130日前帳簿を書いた")
+post("131日前帳簿を書かなかった")
+srv.memory_state = None
+negative_filter_time_actual = post("131日前帳簿を書かなかった？")
+negative_filter_timeless_actual = post("帳簿を書かなかった？")
+negative_filter_wrong_time_rejected = srv.parse_experience_casual_query("130日前帳簿を書かなかった？") is None
+negative_filter_topic_actual = post("帳簿の経験は？")
+post("132日前市民ホールに行った")
+post("133日前市民ホールに行かなかった")
+srv.memory_state = None
+negative_filter_movement_time_actual = post("133日前市民ホールに行かなかった？")
+negative_filter_movement_timeless_actual = post("市民ホールに行かなかった？")
 server.shutdown()
 server.server_close()
 result = {
@@ -1550,6 +1562,12 @@ result = {
     "polarity_multidate_positive_only_other_date": polarity_multidate_positive_dates == {(polarity_multidate_base - srv.timedelta(days=1)).isoformat(): 1},
     "polarity_multidate_negative_target_date": polarity_multidate_negative_dates == {polarity_multidate_base.isoformat(): 1},
     "polarity_retimed_conflict_index": polarity_retimed_index == ["2日前包装紙を書かなかった"],
+    "negative_filter_time_exact": negative_filter_time_actual == "131日前帳簿を書かなかった。",
+    "negative_filter_timeless_exact": negative_filter_timeless_actual == "130日前帳簿を書いた\n131日前帳簿を書かなかった。",
+    "negative_filter_wrong_time_rejected": negative_filter_wrong_time_rejected,
+    "negative_filter_topic_exact": negative_filter_topic_actual == "130日前帳簿を書いた\n131日前帳簿を書かなかった。",
+    "negative_filter_movement_time_exact": negative_filter_movement_time_actual == "133日前市民ホールに行かなかった。",
+    "negative_filter_movement_timeless_exact": negative_filter_movement_timeless_actual == "132日前市民ホールに行った\n133日前市民ホールに行かなかった。",
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

@@ -4516,3 +4516,20 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: event suite **430/430**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。topic境界は依然としてindex oracle依存だが、explicit `を` queryと同じtime/adjunct/range semanticsへwo-less queryを乗せられる。残るlimitationは、`覚えてる？`のtopic-level matching、unindexed topicのmis-segmentation、nested nounの語彙依存性、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #248: negative casual confirmationのoccurrence filtering(採用)
+
+negative confirmationは#224でcross-register照合できるようになったが、topic解決後のretrievalはunfilteredだった。例えば`130日前帳簿を書いた`と`131日前帳簿を書かなかった`がある状態で`131日前帳簿を書かなかった？`と聞くと、別日のpositive eventまで連結されていた。negative queryでもpositive queryと同じく、action/adjunct/timeで候補を絞る必要がある。
+
+実装:
+
+- negative questionのcanonical query event化を`parse_negative_casual_event_query`へ分離し、retrieval側でも再利用する
+- negative queryに対しては、negative memoryをnegative敬常体surfaceで照合しつつ、同じaction/frameのpositive memoryも反証として残す。別actionや、explicit timeと一致しない別日eventは除外する
+- explicit time付きqueryではwrite-time absolute dateが一致するeventだけを対象にする。timeless queryではdate filterをかけず、同じactionのpositive/negative併存を隠さない
+- negative queryがmemory-guided scanに一致しなかった場合はpositive/fallback parsingへ落とさず`None`を返す。これにより`130日前帳簿を書かなかった？`がpositive regexへ誤fallthroughして`130日前帳簿`という偽topicになることを防ぐ
+
+例: `130日前帳簿を書いた`と`131日前帳簿を書かなかった`がある状態で、`131日前帳簿を書かなかった？`は`131日前帳簿を書かなかった。`だけ。timelessな`帳簿を書かなかった？`は反証 transparencyのため`130日前帳簿を書いた\n131日前帳簿を書かなかった。`を返す。`133日前市民ホールに行かなかった？`もmovement negativeだけを返し、別日の`132日前市民ホールに行った`は除外する。topic queryは従来通りpositive/negative両方を返す。
+
+検証: event suite **436/436**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。negative confirmationをtruth resolutionへ倒さず、occurrence filteringとcounterevidence transparencyに留めることで、別日/別actionのnoiseだけを除去できる。残るlimitationは、positive/negative併存そのもののtruth-status resolution、negative wrong-time queryのunknown応答一貫性、range/habit/scope negative、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

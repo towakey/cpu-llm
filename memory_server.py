@@ -2953,6 +2953,17 @@ def retimed_event_text(event, time_word, count=None):
     return text
 
 
+def parse_negative_casual_event_query(content):
+    if not re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    probe = re.sub(r"(?:か)?？$", "", content)
+    frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
+    parsed = parse_event_write(frame + probe)
+    if not parsed or not event_is_negative(parsed[1]):
+        return None
+    return parsed[0], parsed[1], bool(re.match(EVENT_TIME_PATTERN, probe))
+
+
 def parse_experience_casual_query(content):
     # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
     # types; natural forms are `映画を見た？`, `映画を見たことある？`, `映画覚えてる？`
@@ -2971,29 +2982,15 @@ def parse_experience_casual_query(content):
         # casual confirmation is topic-level like positive experience queries. compare the
         # negative action/particle across register; an explicit query adjunct must match,
         # while an adjunct-less query may recall any adjunct-bearing event for the topic
-        probe = re.sub(r"(?:か)?？$", "", content)
-        frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
-        parsed = parse_event_write(frame + probe)
-        if parsed:
-            query_topic, query_event = parsed
+        negative_query = parse_negative_casual_event_query(content)
+        if negative_query:
+            query_topic, query_event, explicit_time = negative_query
             query_parts = semantic_event_action_parts(query_topic, query_event)
-            if query_parts and event_is_negative(query_event):
-                explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
-                query_dates = time_target_dates(event_time_prefix(query_event)) if explicit_time else set()
+            if query_parts:
                 for event in experience_index.get(query_topic, []):
-                    if not event_is_negative(event):
-                        continue
-                    if query_dates:
-                        stored_dates = stored_event_dates(event)
-                        if stored_dates and not query_dates.intersection(stored_dates):
-                            continue
-                        if not stored_dates and event_time_prefix(event) != event_time_prefix(query_event):
-                            continue
-                    event_parts = semantic_event_action_parts(query_topic, event)
-                    if event_parts and query_parts[0] and event_parts[0] != query_parts[0]:
-                        continue
-                    if event_parts and past_action_surface_match(event_parts[1], query_parts[1]):
+                    if negative_casual_query_event_match(query_topic, query_event, event, explicit_time):
                         return query_topic
+        return None
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:
         return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
@@ -3068,6 +3065,30 @@ def parse_positive_woless_casual_event_query(content):
 
 def parse_positive_casual_event_query(content):
     return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content)
+
+
+def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):
+    negative_event = event_is_negative(event)
+    if not negative_event and not include_positive:
+        return False
+    query_parts = semantic_event_action_parts(topic, query_event)
+    event_parts = semantic_event_action_parts(topic, event)
+    if not query_parts or not event_parts:
+        return False
+    if query_parts[0] and event_parts[0] != query_parts[0]:
+        return False
+    if explicit_time:
+        query_time = event_time_prefix(query_event)
+        query_dates = time_target_dates(query_time)
+        if query_dates:
+            stored_dates = stored_event_dates(event)
+            if stored_dates and not query_dates.intersection(stored_dates):
+                return False
+            if not stored_dates and event_time_prefix(event) != query_time:
+                return False
+    if negative_event:
+        return past_action_surface_match(event_parts[1], query_parts[1])
+    return negative_positive_correction_match(topic, query_event, event)
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
@@ -3449,6 +3470,13 @@ class Handler(BaseHTTPRequestHandler):
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
                         if casual_eq:
+                            casual_negative = parse_negative_casual_event_query(c)
+                            if casual_negative and casual_negative[0] == event_topic:
+                                _negative_topic, negative_query_event, negative_explicit_time = casual_negative
+                                topic_events = [
+                                    event for event in topic_events
+                                    if negative_casual_query_event_match(event_topic, negative_query_event, event, negative_explicit_time, include_positive=True)
+                                ]
                             casual_positive = parse_positive_casual_event_query(c)
                             if casual_positive and casual_positive[0] == event_topic:
                                 _positive_topic, positive_query_event, positive_explicit_time = casual_positive

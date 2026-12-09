@@ -1287,7 +1287,7 @@ def parse_event_write(content):
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(normalized)
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
-        # surface preserved; correction/count grammar does not extend there (conservative)
+        # surface preserved; count correction uses the same adjunct canonical order
         topic = movement.group("topic")
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
             return None
@@ -1476,12 +1476,18 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
 EVENT_MOVEMENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_MOVEMENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1652,6 +1658,9 @@ def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
         if not parts:
             continue
         adjunct, event_action = parts
+        # movement quantity adverbs are degree/frequency claims, not exact countable occurrences
+        if any(adjunct.endswith(quantity) for quantity in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ")):
+            continue
         if input_subject != adjunct_subject(split_adjunct_components(adjunct)):
             continue
         if adjunct_filter and adjunct != adjunct_filter:
@@ -2062,8 +2071,7 @@ def parse_event_correction(content):
     rest = normalize_event_text(raw_rest)
     movement_count_correction = EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if movement_count_correction:
-        subject = movement_count_correction.groupdict().get("subject")
-        adjunct = subject + "が" if subject else ""
+        adjunct = event_adjunct_from_match(movement_count_correction)
         action = movement_count_correction.group("particle") + movement_count_correction.group("action")
         old_event = movement_count_candidate(movement_count_correction.group("topic"), movement_count_correction.group("time") or "", action, adjunct)
         if not old_event:
@@ -2072,8 +2080,7 @@ def parse_event_correction(content):
         return "count", movement_count_correction.group("topic"), old_event, parse_count_text(movement_count_correction.group("count")), target_date
     movement_count_reduction = EVENT_MOVEMENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if movement_count_reduction:
-        subject = movement_count_reduction.groupdict().get("subject")
-        adjunct = subject + "が" if subject else ""
+        adjunct = event_adjunct_from_match(movement_count_reduction)
         action = movement_count_reduction.group("particle") + movement_count_reduction.group("action")
         old_event = movement_count_candidate(movement_count_reduction.group("topic"), movement_count_reduction.group("time") or "", action, adjunct)
         if not old_event:
@@ -2287,7 +2294,7 @@ def counted_event_text(event, count=None):
     for action in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True):
         if rest.endswith(action):
             return time_word + rest[:-len(action)] + str(count) + "回" + action
-    movement = re.fullmatch(r"(?P<head>.+(?:に|へ))(?P<action>" + MOVEMENT_VERB_PAST + r")", rest)
+    movement = re.fullmatch(r"(?P<head>.+(?:から|に|へ))(?P<action>" + MOVEMENT_VERB_PAST + r")", rest)
     if movement:
         return time_word + movement.group("head") + str(count) + "回" + movement.group("action")
     return event + "（" + str(count) + "回）"
@@ -2511,10 +2518,11 @@ def negative_past_action_surface_match(action_a, action_b):
 
 
 def past_action_surface_match(action_a, action_b):
-    if action_a.startswith(("に", "へ")) or action_b.startswith(("に", "へ")):
-        if action_a[:1] != action_b[:1]:
-            return False
-        return past_action_surface_match(action_a[1:], action_b[1:])
+    for particle in ("から", "に", "へ"):
+        if action_a.startswith(particle) or action_b.startswith(particle):
+            if not action_a.startswith(particle) or not action_b.startswith(particle):
+                return False
+            return past_action_surface_match(action_a[len(particle):], action_b[len(particle):])
     if action_a == action_b:
         return True
 

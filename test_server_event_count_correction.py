@@ -81,6 +81,27 @@ movement_subject_count_ack = post("いや、7日前彼が博物館に行った�
 srv.memory_state = None
 movement_subject_count = post("博物館の経験は？")
 movement_subject_missing = srv.parse_event_correction("いや、7日前博物館に行ったのは2回だけ") is None
+post("8日前友達と水族館に行った")
+movement_companion_count_ack = post("いや、8日前友達と水族館に行ったのは2回だけ")
+srv.memory_state = None
+movement_companion_count = post("水族館の経験は？")
+movement_companion_wrong_adjunct = srv.parse_event_correction("いや、8日前駅で水族館に行ったのは2回だけ") is None
+for _ in range(2):
+    post("7日前友達と遊園地に行った")
+movement_companion_reduction_ack = post("いや、7日前友達と遊園地に行ったのは1回分違う")
+srv.memory_state = None
+movement_companion_reduced = post("遊園地の経験は？")
+post("6日前駅で美術館に行った")
+movement_place_count_ack = post("いや、6日前駅で美術館に行ったのは2回だけ")
+srv.memory_state = None
+movement_place_count = post("美術館の経験は？")
+post("5日前東京から帰った")
+movement_source_count_ack = post("いや、5日前東京から帰ったのは2回だけ")
+srv.memory_state = None
+movement_source_count = post("東京の経験は？")
+post("4日前たくさん動物園に行った")
+movement_quantity_count_rejected = srv.parse_event_correction("いや、4日前動物園に行ったのは2回だけ") is None
+movement_quantity_original = post("動物園の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -117,6 +138,21 @@ result = {
     "movement_subject_count_exact": movement_subject_count == "7日前彼が博物館に2回行った。",
     "movement_subject_count_index_ok": srv.experience_index.get("__counts__", {}).get("7日前彼が博物館に行った") == 2,
     "movement_subject_missing": movement_subject_missing,
+    "movement_companion_count_ack": movement_companion_count_ack == "はい。",
+    "movement_companion_count_exact": movement_companion_count == "8日前友達と水族館に2回行った。",
+    "movement_companion_count_index_ok": srv.experience_index.get("__counts__", {}).get("8日前友達と水族館に行った") == 2,
+    "movement_companion_wrong_adjunct": movement_companion_wrong_adjunct,
+    "movement_companion_reduction_ack": movement_companion_reduction_ack == "はい。",
+    "movement_companion_reduced_exact": movement_companion_reduced == "7日前友達と遊園地に行った。",
+    "movement_companion_reduced_index_ok": srv.experience_index.get("__counts__", {}).get("7日前友達と遊園地に行った") == 1,
+    "movement_place_count_ack": movement_place_count_ack == "はい。",
+    "movement_place_count_exact": movement_place_count == "6日前駅で美術館に2回行った。",
+    "movement_place_count_index_ok": srv.experience_index.get("__counts__", {}).get("6日前駅で美術館に行った") == 2,
+    "movement_source_count_ack": movement_source_count_ack == "はい。",
+    "movement_source_count_exact": movement_source_count == "5日前東京から2回帰った。",
+    "movement_source_count_index_ok": srv.experience_index.get("__counts__", {}).get("5日前東京から帰った") == 2,
+    "movement_quantity_count_rejected": movement_quantity_count_rejected,
+    "movement_quantity_original": movement_quantity_original == "4日前たくさん動物園に行った。",
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

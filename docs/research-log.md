@@ -4383,3 +4383,19 @@ object eventでは`いや、昨日映画を見たのは2回だけ`と回数訂�
 検証: count correction suite **27/27**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonical rendering変更でbase generation pathは不変。
 
 判断: **採用**。単純movement destinationの回数訂正という狭い缺口を、既存date-aware count mutationとsemantic duplicate collapseへ乗せて埋められる。残るlimitationは、companion/place adjunct付きmovement count、`から`移動、range time count、quantity/degree意味論、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #240: adjunct/source付きmovement count correction(採用)
+
+#239は単純なsubject付き/無しmovementだけで、`友達と水族館に行った`や`駅で美術館に行った`のようにwrite parserではcanonical adjunctとして保存できるeventを、count correction入力に書けなかった。また`東京から帰った`のsource movementはparticle照合が`に/へ`限定で、`たくさん...行った`のようなquantity/degree eventをexact occurrence扱いで回数上書きできてしまった。
+
+実装:
+
+- movement count correction/reduction regexをwrite parserと同じleading adjunct canonical order(subject→companion→place)へ拡張。`いや、8日前友達と水族館に行ったのは2回だけ`、`いや、6日前駅で美術館に行ったのは2回だけ`を受理し、adjunct不一致はreject
+- `から` source movementもcount correction対象へ追加。`5日前東京から帰った`→`5日前東京から2回帰った`と表示する
+- quantity/degree付きmovement eventはexact occurrence数を表さないため、count correction candidateから除外。`たくさん動物園に行った`へ`動物園に行ったのは2回だけ`としても無変化
+
+例: `8日前友達と水族館に行った`へ`いや、8日前友達と水族館に行ったのは2回だけ`とするとcache clear後も`8日前友達と水族館に2回行った。`。`いや、8日前駅で水族館に行ったのは2回だけ`のようなadjunct不一致はreject。`5日前東京から帰った`も同様に2回化できる。
+
+検証: count correction suite **42/42**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonical rendering変更でbase generation pathは不変。
+
+判断: **採用**。既にwrite側でcanonical化しているadjunctをcorrection側でも同じ語順で参照できるようにする最小拡張で、quantity/degree eventの誤上書きも防げる。残るlimitationは、late companion surface(`水族館に友達と行った`)のままのcount correction、range time count、quantity/degreeの意味論的な回数変換、複数companion、真のmorphology解析なしのaction照合。

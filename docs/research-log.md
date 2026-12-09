@@ -4609,3 +4609,13 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **43/43**を含む **70/70**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
 
 判断: **採用**。丁寧疑問形と砕けた依頼形を追加coverし、誤topic吸収とquery/write混線も防げる。残る根本制約は、自由文全体がparser coverage依存なこと、間接的な説明要求(`わからない`)、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #254: `Xの意味がわからない`の間接的説明要求(採用)
+
+#253まで直接の質問・依頼形はcoverしたが、`Xの意味がわからない`のような間接的な説明要求は未対応だった。`映画がわからない`は作品/内容が分からないなどの意味になり得るが、`Xの意味がわからない`は語義説明要求としてかなり強いので、そこだけ保守的にfact queryへcanonicalizeする。
+
+実装: `Xの意味がわからない`、`Xの意味が分からない`、`Xの意味が分かりません`、および`です`・句点・疑問符付き変種をfact queryとして扱う。`Xがわからない`のようなambiguous形は対象外。
+
+検証: realworld stressはparaphrase **46/46**を含む **73/73**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
+
+判断: **採用**。意味不明示の間接要求だけを狭くcoverし、ambiguousな`Xがわからない`は残す。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

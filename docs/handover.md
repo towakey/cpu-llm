@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#253)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#254)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#253反映)
+## 2026-12-09時点の状態と次の手(#254反映)
 
-### 12-06/09セッションの成果(#93-#253、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#254、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -161,6 +161,7 @@
 - fact query coverage拡張(#251): `の意味は？`/`詳しく教えて`/`が知りたい`/`説明してほしい`等をtopicへ正規化し、`犬って何か教えて`がcopula-less writeとしてknowledge汚染するbugも防止。realworld 46/46(paraphrase 19/19)・全regression無退行
 - 丁寧/依頼形fact query(#252): `教えてください`/`教えてくれる？`/`教えてもらえる？`/`いただけますか？`等をtopicへ正規化し、疑問符なし依頼形のwrite誤認も防止。realworld 58/58(paraphrase 31/31)・全regression無退行
 - 丁寧疑問形・ひらがな依頼形(#253): `とはなんですか`/`どんなものですか`/`おしえて`/`知っている？`等をtopicへ正規化。realworld 70/70(paraphrase 43/43)・全regression無退行。query regex保守性は将来課題
+- 間接的説明要求(#254): `Xの意味がわからない`/`分かりません`系だけを保守的にfact query化し、ambiguousな`Xがわからない`は除外。realworld 73/73(paraphrase 46/46)・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -178,7 +179,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #253】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #254】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

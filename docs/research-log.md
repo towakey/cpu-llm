@@ -4145,3 +4145,19 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **388/388**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 19ms、event write 16ms、event query 20ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。主要なcasual negative transitiveのgapをclosed lexiconで埋めつつ、scope/quantityの誤記憶は増やさない。残るlimitationは、closed lexicon外のwo-drop verbはhonest unknownのまま、`も`で終わる稀な固有名词はadditive ambiguityでrejectされ得ること、scope negativeそのものの意味表現は未対応なこと、negative correction/countとpositive/negative conflict resolutionは残ること。
+
+## 2026-12-09 #226: negative correctionのnegative surface保持(採用)
+
+#223時点では`いや、昨日母と舞台を見ませんでした`がpositive eventを削除するだけで、negative assertion自体はindexへ残らなかった。しかしexplicit negative correctionは単なる取消しではなく「そのeventは起きなかった」という明示発話なので、対応するpositive memoryを消したうえでnegative surface memoryとして保持する方が retrieval 一貫する。
+
+実装:
+
+- correction prefix除去後の文を通常のnegative write parserへ通し、exact day-precision negative eventならnegative event化。object/wo-drop/movement/intransitive/suruをcover
+- negative eventと同じtopic/dateのpositive eventをtype-awareに照合して削除。object/intransitiveは既存のstem先頭照合、suruはframe一致、movementは`に/へ/から` particle一致を要求。explicit adjunctは既存correction同様に末端一致、date不一致・action不一致・particle不一致・ambiguous candidateはmutationしない
+- 削除後にnegative eventを`write_experience_event`へ書く。例: `昨日舞台を母と見た`+`いや、昨日母と舞台を見ませんでした`→positive削除+`昨日舞台を母と見ませんでした`保持。`番茶飲んだ`+`いや、番茶飲まなかった`や`歯医者に行った`+`行きませんでした`、`笑った`+`笑わなかった`、`暗記した`+`暗記しなかった`も同様
+- quantity/scopeを含みnegative write parserがrejectするcorrection(`たくさん...なかった`)は、従来通りpositive削除だけに留める。unsupported negativeをsurface化しない
+- timeless negative correctionやcompound replacement/count correctionの既存経路は変更しない
+
+検証: event suite **388/388**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 11ms、新規fact query 31ms、event write 8ms、event query 22ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。explicit correctionの因果関係が限られるため、独立発話のpositive/negative矛盾より安全にnegative memoryを活用できる。残るlimitationは、これがtruth/status semanticsではなくsurface memoryなこと、独立に書かれたpositive/negative矛盾のconflict resolutionは無いこと、quantity/scope negative correctionはnegative surfaceを残さないこと、timeless/bare negative correctionは依然限定的なこと。

@@ -57,6 +57,30 @@ post("昨日母と舞台を見た")
 polite_negative_correction_ack = post("いや、昨日母と舞台を見ませんでした")
 srv.memory_state = None
 polite_negative_correction_query = post("舞台の経験は？")
+post("3日前番茶飲んだ")
+drop_negative_correction_ack = post("いや、3日前番茶飲まなかった")
+drop_negative_correction_immediate = post("番茶の経験は？")
+srv.memory_state = None
+drop_negative_correction_query = post("番茶の経験は？")
+post("4日前歯医者に行った")
+movement_negative_correction_ack = post("いや、4日前歯医者に行きませんでした")
+srv.memory_state = None
+movement_negative_correction_query = post("歯医者の経験は？")
+post("5日前笑った")
+intrans_negative_correction_ack = post("いや、5日前笑わなかった")
+srv.memory_state = None
+intrans_negative_correction_query = post("笑いの経験は？")
+post("6日前暗記した")
+suru_negative_correction_ack = post("いや、6日前暗記しなかった")
+srv.memory_state = None
+suru_negative_correction_query = post("暗記の経験は？")
+post("7日前母とコンサートを見た")
+negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
+negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
+negative_correction_action_mismatch = srv.parse_event_correction("いや、7日前母とコンサートを聞かなかった") is None
+negative_correction_particle_mismatch = srv.parse_event_correction("いや、4日前歯医者へ行きませんでした") is None
+srv.memory_state = None
+negative_correction_mismatch_query = post("コンサートの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -70,11 +94,36 @@ result = {
     "bare_delete_ok": "映画" not in srv.experience_index,
     "music_ok": srv.experience_index.get("音楽") == ["今日音楽を聞いた"],
     "polite_negative_correction_ack": polite_negative_correction_ack == "はい。",
-    "polite_negative_correction_exact": polite_negative_correction_query == "舞台の経験はまだ覚えていません。",
+    "polite_negative_correction_exact": polite_negative_correction_query == "昨日舞台を母と見ませんでした。",
     "polite_negative_correction_query_actual": polite_negative_correction_query,
-    "polite_negative_delete_ok": "舞台" not in srv.experience_index,
+    "polite_negative_delete_ok": "昨日舞台を母と見た" not in srv.experience_index.get("舞台", []),
+    "polite_negative_write_ok": srv.experience_index.get("舞台") == ["昨日舞台を母と見ませんでした"],
     "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
+    "drop_negative_correction_ack": drop_negative_correction_ack == "はい。",
+    "drop_negative_correction_immediate_exact": drop_negative_correction_immediate == "3日前番茶を飲まなかった。",
+    "drop_negative_correction_immediate_actual": drop_negative_correction_immediate,
+    "drop_negative_correction_exact": drop_negative_correction_query == "3日前番茶を飲まなかった。",
+    "drop_negative_correction_actual": drop_negative_correction_query,
+    "drop_negative_write_ok": srv.experience_index.get("番茶") == ["3日前番茶を飲まなかった"],
+    "movement_negative_correction_ack": movement_negative_correction_ack == "はい。",
+    "movement_negative_correction_exact": movement_negative_correction_query == "4日前歯医者に行きませんでした。",
+    "movement_negative_correction_actual": movement_negative_correction_query,
+    "movement_negative_write_ok": srv.experience_index.get("歯医者") == ["4日前歯医者に行きませんでした"],
+    "intrans_negative_correction_ack": intrans_negative_correction_ack == "はい。",
+    "intrans_negative_correction_exact": intrans_negative_correction_query == "5日前笑わなかった。",
+    "intrans_negative_correction_actual": intrans_negative_correction_query,
+    "intrans_negative_write_ok": srv.experience_index.get("笑い") == ["5日前笑わなかった"],
+    "suru_negative_correction_ack": suru_negative_correction_ack == "はい。",
+    "suru_negative_correction_exact": suru_negative_correction_query == "6日前暗記しなかった。",
+    "suru_negative_correction_actual": suru_negative_correction_query,
+    "suru_negative_write_ok": srv.experience_index.get("暗記") == ["6日前暗記しなかった"],
+    "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
+    "negative_correction_time_mismatch": negative_correction_time_mismatch,
+    "negative_correction_action_mismatch": negative_correction_action_mismatch,
+    "negative_correction_particle_mismatch": negative_correction_particle_mismatch,
+    "negative_correction_mismatch_exact": negative_correction_mismatch_query == "7日前コンサートを母と見た。",
+    "negative_correction_mismatch_actual": negative_correction_mismatch_query,
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

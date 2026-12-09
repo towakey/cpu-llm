@@ -219,7 +219,7 @@ post("明後日歌舞伎が中止になった")
 casual_cancel_index_empty = srv.experience_index.get("歌舞伎", []) == []
 post("やっぱり25日前苔を育てなかった")
 srv.memory_state = None
-yappari_correction_deleted = srv.experience_index.get("苔", []) == []
+yappari_correction_negative = srv.experience_index.get("苔", []) == ["25日前苔を育てなかった"]
 srv.memory_state = None
 casual_eq_expected = "25日前将棋を指した。"
 casual_eq_bare_actual = post("将棋指した？")
@@ -706,7 +706,7 @@ post("35日前烏龍茶を飲んだ")
 semdup_correct_ack = post("いや、35日前烏龍茶を飲まなかった")
 srv.memory_state = None
 semdup_correct_query = post("烏龍茶の経験は？")
-semdup_correct_index_empty = not srv.experience_index.get("烏龍茶")
+semdup_correct_index_negative = srv.experience_index.get("烏龍茶") == ["35日前烏龍茶を飲まなかった"]
 post("36日前玄米茶を飲みました")
 post("36日前玄米茶を飲んだ")
 semdup_countcorr_ack = post("いや、36日前玄米茶を飲んだのは3回")
@@ -945,8 +945,8 @@ result = {
     "third_topic_subject_exact": third_topic_subject_actual == third_topic_subject_expected,
     "missing_subject_topic_ok": missing_subject_topic_actual == "旅行の経験はまだ覚えていません。",
     "ambiguous_subject_conservative": ambiguous_subject_index == ["昨日ドラマを見た", "昨日ドラマを彼が見た"],
-    "subject_correction_index_exact": subject_correction_index == ["昨日ドラマを見た"],
-    "subject_correction_exact": subject_correction_actual == "昨日ドラマを見た。",
+    "subject_correction_index_exact": subject_correction_index == ["昨日ドラマを見た", "昨日ドラマを彼が見なかった"],
+    "subject_correction_exact": subject_correction_actual == "昨日ドラマを見た\n昨日ドラマを彼が見なかった。",
     "subject_correction_actual": subject_correction_actual,
     "rollover_expected": rollover_expected,
     "rollover_actual": rollover_actual,
@@ -1003,7 +1003,7 @@ result = {
     "multisentence_second_exact": multisentence_second_actual == multisentence_second_expected,
     "multisentence_timeless_exact": multisentence_timeless_actual == multisentence_timeless_expected,
     "casual_cancel_index_empty": casual_cancel_index_empty,
-    "yappari_correction_deleted": yappari_correction_deleted,
+    "yappari_correction_negative": yappari_correction_negative,
     "casual_eq_bare_exact": casual_eq_bare_actual == casual_eq_expected,
     "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
     "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
@@ -1025,7 +1025,7 @@ result = {
     "countq_bare_exact": countq_bare == "先週レポートを3回書いた。",
     "countq_unknown_honest": "まだ覚えていません" in countq_unknown,
     "haneg_ack": haneg_neg == "はい。",
-    "haneg_gone": "まだ覚えていません" in haneg_query,
+    "haneg_negative_exact": haneg_query == "昨日パスタを作らなかった。",
     "suru_query_exact": suru_query == "昨日ジョギングした。",
     "suru_casual_exact": suru_casual == "2日前読書した。",
     "suruf_time_exact": suruf_time == "12日後ハイキングする予定。",
@@ -1114,7 +1114,7 @@ result = {
     "quantityneg_correction_gone": quantityneg_query == "豆乳の経験はまだ覚えていません。",
     "quantityneg_correction_actual": quantityneg_query,
     "quantityomitneg_correction_ack": quantityomitneg_write_ack == "はい。",
-    "quantityomitneg_correction_gone": quantityomitneg_query == "寒天の経験はまだ覚えていません。",
+    "quantityomitneg_correction_exact": quantityomitneg_query == "64日前寒天を食べなかった。",
     "quantityomitneg_correction_actual": quantityomitneg_query,
     "quantityomitcount_correction_ack": quantityomitcount_write_ack == "はい。",
     "quantityomitcount_correction_exact": quantityomitcount_query == "65日前ようかんを2回たくさん食べた。",
@@ -1207,7 +1207,7 @@ result = {
     "movement_semdup_particle_distinct": movement_semdup_particle_distinct_ok,
     "movement_semdup_actual": movement_semdup_query,
     "compoundneg_correction_ack": compoundneg_write_ack == "はい。",
-    "compoundneg_correction_gone": compoundneg_query == "展覧会の経験はまだ覚えていません。",
+    "compoundneg_correction_exact": compoundneg_query == "54日前展覧会を見に行かなかった。",
     "compoundcount_correction_ack": compoundcount_write_ack == "はい。",
     "compoundcount_correction_exact": compoundcount_query == "55日前音楽会を聴きに2回行った。",
     "compoundcount_correction_actual": compoundcount_query,
@@ -1268,8 +1268,8 @@ result = {
     "semdup_godan_exact": semdup_godan_query == "33日前雑誌を読んだ。",
     "semdup_count_exact": semdup_count_query == "34日前緑茶を2回飲んだ。",
     "semdup_correct_ack": semdup_correct_ack == "はい。",
-    "semdup_correct_gone": semdup_correct_query == "烏龍茶の経験はまだ覚えていません。",
-    "semdup_correct_index_empty": semdup_correct_index_empty,
+    "semdup_correct_exact": semdup_correct_query == "35日前烏龍茶を飲まなかった。",
+    "semdup_correct_index_negative": semdup_correct_index_negative,
     "semdup_countcorr_ack": semdup_countcorr_ack == "はい。",
     "semdup_countcorr_exact": semdup_countcorr_query == "36日前玄米茶を3回飲んだ。",
     "semdup_countcorr_index_single": semdup_countcorr_index_single,

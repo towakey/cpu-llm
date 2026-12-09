@@ -1611,6 +1611,61 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
     return unique_semantic_event_candidate(topic, candidates) if group_semantic else None
 
 
+def negative_positive_correction_match(topic, negative_event, positive_event):
+    negative_object = object_event_action_parts(topic, negative_event)
+    if negative_object:
+        positive_object = object_event_action_parts(topic, positive_event)
+        if not positive_object:
+            return False
+        if negative_object[0] and not positive_object[0].endswith(negative_object[0]):
+            return False
+        return correction_action_matches(negative_object[1], positive_object[1])
+    negative_intransitive = intransitive_event_action_parts(topic, negative_event)
+    if negative_intransitive:
+        positive_intransitive = intransitive_event_action_parts(topic, positive_event)
+        if not positive_intransitive:
+            return False
+        if negative_intransitive[0] and not positive_intransitive[0].endswith(negative_intransitive[0]):
+            return False
+        return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
+    negative_suru = suru_event_action_parts(topic, negative_event)
+    if negative_suru:
+        positive_suru = suru_event_action_parts(topic, positive_event)
+        if not positive_suru:
+            return False
+        if negative_suru[0] and not positive_suru[0].endswith(negative_suru[0]):
+            return False
+        return positive_suru[1] in ("した", "しました")
+    negative_movement = movement_event_action_parts(topic, negative_event)
+    if negative_movement:
+        positive_movement = movement_event_action_parts(topic, positive_event)
+        if not positive_movement:
+            return False
+        negative_particle = next((particle for particle in ("から", "に", "へ") if negative_movement[1].startswith(particle)), "")
+        positive_particle = next((particle for particle in ("から", "に", "へ") if positive_movement[1].startswith(particle)), "")
+        if not negative_particle or negative_particle != positive_particle:
+            return False
+        if negative_movement[0] and not positive_movement[0].endswith(negative_movement[0]):
+            return False
+        return correction_action_matches(negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):])
+    return False
+
+
+def negative_correction_positive_candidate(topic, negative_event):
+    negative_dates = stored_event_dates(negative_event)
+    candidates = []
+    for event in experience_index.get(topic, []):
+        if event_is_negative(event) or event_is_future(event):
+            continue
+        if negative_dates and not negative_dates.intersection(stored_event_dates(event)):
+            continue
+        if negative_positive_correction_match(topic, negative_event, event):
+            candidates.append(event)
+    if len(candidates) == 1:
+        return candidates[0]
+    return unique_semantic_event_candidate(topic, candidates)
+
+
 def cancellation_action_matches(input_action, plan_action):
     _input_adjunct, bare_input = split_event_adjunct(input_action)
     _plan_adjunct, bare_plan = split_event_adjunct(plan_action)
@@ -1727,6 +1782,13 @@ def parse_event_correction(content):
         negative = EVENT_NEGATIVE_RE.fullmatch(compound.group("negative").strip())
         if negative:
             return replacement_correction(negative, compound.group("positive"))
+    negative_write = parse_event_write(prefix.group("rest"))
+    if negative_write and event_is_negative(negative_write[1]):
+        negative_topic, negative_event = negative_write
+        positive_event = negative_correction_positive_candidate(negative_topic, negative_event)
+        if positive_event:
+            target_date = time_target_date(event_time_prefix(negative_event))
+            return "delete_negative", negative_topic, positive_event, negative_event, target_date
     match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None
@@ -2701,6 +2763,10 @@ def latest_user_memory_text(messages):
                         topic = topic_for_event(event)
                         if topic:
                             delete_experience_event(topic, event, target_date)
+                elif kind == "delete_negative":
+                    _, topic, event, negative_event, target_date = event_correction
+                    delete_experience_event(topic, event, target_date)
+                    write_experience_event(topic, negative_event)
                 elif kind == "count":
                     _, topic, event, count, target_date = event_correction
                     if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):

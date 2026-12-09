@@ -1642,29 +1642,49 @@ def negative_positive_adjunct_strict_match(negative_adjunct, positive_adjunct):
     return set(negative_parts[negative_start:]).issubset(set(positive_parts[positive_start:]))
 
 
-def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False):
+def positive_inverse_adjunct_match(negative_adjunct, positive_adjunct):
+    negative_parts = split_adjunct_components(negative_adjunct)
+    positive_parts = split_adjunct_components(positive_adjunct)
+    negative_subject = adjunct_subject(negative_parts)
+    positive_subject = adjunct_subject(positive_parts)
+    if negative_subject != positive_subject:
+        return False
+    negative_start = 1 if negative_subject else 0
+    positive_start = 1 if positive_subject else 0
+    positive_constraints = set(positive_parts[positive_start:])
+    # a correction-prefix positive assertion retracts the negative claim it refers to.
+    # without new constraints it may therefore replace a narrower negative; with new
+    # constraints it must still describe an occurrence covered by that negative
+    if not positive_constraints:
+        return True
+    return set(negative_parts[negative_start:]).issubset(positive_constraints)
+
+
+def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False, inverse_positive=False):
     if strict:
         return negative_positive_adjunct_strict_match(negative_adjunct, positive_adjunct)
+    if inverse_positive:
+        return positive_inverse_adjunct_match(negative_adjunct, positive_adjunct)
     return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
 
 
-def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False):
+def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False):
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
-        if not positive_object or not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct):
+        if not positive_object or not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive):
             return False
         return correction_action_matches(negative_object[1], positive_object[1])
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
-        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct):
+        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive):
             return False
         return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
     negative_suru = suru_event_action_parts(topic, negative_event)
     if negative_suru:
         positive_suru = suru_event_action_parts(topic, positive_event)
-        if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct):
+        if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct, inverse_positive):
             return False
         return positive_suru[1] in ("した", "しました")
     negative_movement = movement_event_action_parts(topic, negative_event)
@@ -1676,7 +1696,7 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         positive_particle = next((particle for particle in ("から", "に", "へ") if positive_movement[1].startswith(particle)), "")
         if not negative_particle or negative_particle != positive_particle:
             return False
-        if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct):
+        if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct, inverse_positive):
             return False
         return correction_action_matches(negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):])
     return False
@@ -1756,9 +1776,87 @@ def bare_negative_correction(rest):
     return "delete_negative", topic, positive_event, negative_event, target_date
 
 
+def positive_correction_negative_candidate(topic, positive_event, use_dates=True):
+    positive_dates = stored_event_dates(positive_event) if use_dates else set()
+    candidates = []
+    for event in experience_index.get(topic, []):
+        if not event_is_negative(event) or event_is_future(event):
+            continue
+        if positive_dates and not positive_dates.intersection(stored_event_dates(event)):
+            continue
+        if negative_positive_correction_match(topic, event, positive_event, inverse_positive=True):
+            candidates.append(event)
+    if len(candidates) == 1:
+        return candidates[0]
+    return unique_semantic_event_candidate(topic, candidates)
+
+
+def replace_negative_correction(topic, negative_event, positive_event, target_date):
+    return "replace_negative", topic, negative_event, positive_event, target_date
+
+
+def bare_positive_correction(rest):
+    if rest in ("した", "しました") or rest.endswith(("なかった", "ませんでした")):
+        return None
+    if not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|ました)", rest):
+        return None
+    topic, negative_event, target_date = bare_correction_target()
+    if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
+        return None
+    frame = relative_time_for_date(negative_event, target_date)
+    if not frame:
+        return None
+
+    def explicit_subject(adjunct):
+        return bool(adjunct_subject(split_adjunct_components(adjunct)))
+
+    candidates = []
+    object_parts = object_event_action_parts(topic, negative_event)
+    if object_parts and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
+        candidates.append(frame + topic + "を" + rest)
+    movement_parts = movement_event_action_parts(topic, negative_event)
+    if movement_parts and not explicit_subject(movement_parts[0]):
+        particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")
+        negative_action = movement_parts[1][len(particle):] if particle else ""
+        if particle and rest in MOVEMENT_PAST_ACTIONS and correction_action_matches(rest, negative_action):
+            candidates.append(frame + topic + particle + rest)
+    intransitive_parts = intransitive_event_action_parts(topic, negative_event)
+    if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
+        candidates.append(frame + rest)
+    if len(candidates) != 1:
+        return None
+    positive_event = candidates[0]
+    parsed = parse_event_write(positive_event)
+    if not parsed or parsed[0] != topic or parsed[1] != positive_event:
+        return None
+    return replace_negative_correction(topic, negative_event, positive_event, target_date)
+
+
+def positive_inverse_correction(rest):
+    positive_write = parse_event_write(rest)
+    if positive_write and not event_is_negative(positive_write[1]) and not event_is_future(positive_write[1]):
+        topic, probe_event = positive_write
+        explicit_time = bool(event_time_prefix(probe_event))
+        negative_event = positive_correction_negative_candidate(topic, probe_event, use_dates=explicit_time)
+        if negative_event:
+            if explicit_time:
+                target_date = time_target_date(event_time_prefix(probe_event))
+                if target_date:
+                    return replace_negative_correction(topic, negative_event, probe_event, target_date)
+            else:
+                dates = sorted(stored_event_dates(negative_event))
+                if len(dates) == 1:
+                    target_date = dates[0]
+                    frame = relative_time_for_date(negative_event, target_date)
+                    framed = parse_event_write(frame + rest)
+                    if framed and framed[0] == topic and not event_is_negative(framed[1]):
+                        return replace_negative_correction(topic, negative_event, framed[1], target_date)
+    return bare_positive_correction(rest)
+
+
 def exact_polarity_conflicts(topic, event):
-    # only same-date/same-adjunct/action-frame contradictions are auto-resolved.
-    # broad/narrow adjunct logic needs truth-status semantics and stays conservative
+    # only same-date/action-frame contradictions whose adjunct constraints conflict
+    # are auto-resolved. quantity/scope/range/compound semantics stay conservative
     if event_is_future(event) or event_compound_topics(event):
         return []
     write_date = event_write_date(event)
@@ -1907,6 +2005,9 @@ def parse_event_correction(content):
     bare_negative = bare_negative_correction(rest)
     if bare_negative:
         return bare_negative
+    positive_inverse = positive_inverse_correction(rest)
+    if positive_inverse:
+        return positive_inverse
     match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None
@@ -2887,6 +2988,10 @@ def latest_user_memory_text(messages):
                     _, topic, event, negative_event, target_date = event_correction
                     delete_experience_event(topic, event, target_date)
                     write_experience_event(topic, negative_event)
+                elif kind == "replace_negative":
+                    _, topic, negative_event, positive_event, target_date = event_correction
+                    delete_experience_event(topic, negative_event, target_date)
+                    write_experience_event(topic, positive_event)
                 elif kind == "count":
                     _, topic, event, count, target_date = event_correction
                     if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):

@@ -4232,3 +4232,21 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **67/67**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 25ms、event write 9ms、event query 26ms、日本語wiki query 57ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。action一致とtarget制約がある範囲では実用的なdiscourse correctionになる。残るlimitationは、bare suru(`しなかった`)、explicit subjectのanaphoric継承、複数独立会話を1 serverへmultiplexした場合の誤参照、quantity/scope negative semantics。discourse stateは依然single-dialogue global。
+
+## 2026-12-09 #231: negative memoryへのpositive inverse correction(採用)
+
+自然会話probeで、`昨日映画を見なかった`へ`いや、映画を見た`/`いや、見た`と訂正してもnegative memoryが残り、fallbackのunknown応答になる実bugを確認した。negative correctionだけでなく逆向きのretractionも必要。
+
+実装:
+
+- explicit time付きpositive correctionは同じdateのnegative candidateを探し、negative削除後にpositive surfaceを書く
+- timeless positive correctionはpositive構造を直接parseし、date無視で一意なnegative targetを探す。targetの絶対dateが1件だけの場合、そのdateを現在基準のtime語へ変換してpositive surfaceを保持する
+- bare positive correction(`いや、見た`/`行った`/`泳いだ`)は直前negative eventを参照し、object/wo-drop相当のobject frame、movement、intransitiveに限定する。movement particleは保持し、bare positiveはbroad replacementなのでcompanion/place adjunctは引き継がない。bare`した/しました`は曖昧なのでreject
+- inverse correctionのadjunctはretraction semanticsで扱う。subjectは一致必須。positiveが新しいcompanion/place制約を持たなければnarrow negative全体を撤回でき、新制約がある場合はnegative制約をcoverする場合だけ採用。`父と`への付け替えのようなadjunct mismatchはreject
+- suruは`いや、暗記した`のようにtopic付きで対応。explicit subject付きnegativeへのsubjectless bare positive、negative/future/compound target、time/action/particle不一致、複数dateの曖昧targetはreject
+
+例: `24日前版画を見なかった`→`いや、見た`で`24日前版画を見た`だけ残る。`32日前母と絵画を見なかった`→`いや、絵画を見た`でもnarrow negativeを撤回してpositiveを保持する。`33日前母と彫刻を見なかった`→`いや、父と彫刻を見た`はadjunct mismatchなので無変化。
+
+検証: event suite **412/412**、correction suite **98/98**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 32ms、event write 8ms、event query 22ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。negative/positive両方向の最小retractionが揃い、correction後のstale negativeを防げる。残るlimitationは、action照合のstem先頭heuristic、複数date/occurrence参照、explicit subjectのbare anaphora、quantity/scope negative、object/particle-less suru cross-frame correction、複数独立会話multiplex時のdiscourse誤参照。

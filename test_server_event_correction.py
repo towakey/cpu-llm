@@ -123,6 +123,45 @@ post("20日前彼が漫画を読んだ")
 bare_subject_negative = srv.parse_event_correction("いや、読まなかった") is None
 post("21日前ラジオを聞いた")
 bare_action_mismatch = srv.parse_event_correction("いや、見なかった") is None
+post("23日前短歌を読まなかった")
+positive_timeless_correction_ack = post("いや、短歌を読んだ")
+srv.memory_state = None
+positive_timeless_correction_query = post("短歌の経験は？")
+post("24日前版画を見なかった")
+positive_bare_correction_ack = post("いや、見た")
+srv.memory_state = None
+positive_bare_correction_query = post("版画の経験は？")
+post("25日前病院に行きませんでした")
+positive_bare_movement_ack = post("いや、行きました")
+srv.memory_state = None
+positive_bare_movement_query = post("病院の経験は？")
+post("26日前歩かなかった")
+positive_bare_intrans_ack = post("いや、歩いた")
+srv.memory_state = None
+positive_bare_intrans_query = post("歩きの経験は？")
+post("27日前母と写真を見なかった")
+positive_bare_broad_ack = post("いや、見た")
+srv.memory_state = None
+positive_bare_broad_query = post("写真の経験は？")
+post("28日前記事を読まなかった")
+positive_explicit_time_ack = post("いや、28日前記事を読んだ")
+srv.memory_state = None
+positive_explicit_time_query = post("記事の経験は？")
+post("29日前予習しなかった")
+positive_suru_correction_ack = post("いや、予習した")
+srv.memory_state = None
+positive_suru_correction_query = post("予習の経験は？")
+post("31日前脚本を読まなかった")
+positive_time_mismatch = srv.parse_event_correction("いや、30日前脚本を読んだ") is None
+positive_action_mismatch = srv.parse_event_correction("いや、31日前脚本を聞いた") is None
+post("30日前彼が劇画を読まなかった")
+positive_subject_bare = srv.parse_event_correction("いや、読んだ") is None
+post("32日前母と絵画を見なかった")
+positive_narrow_timeless_ack = post("いや、絵画を見た")
+srv.memory_state = None
+positive_narrow_timeless_query = post("絵画の経験は？")
+post("33日前母と彫刻を見なかった")
+positive_inverse_adjunct_mismatch = srv.parse_event_correction("いや、父と彫刻を見た") is None
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -203,6 +242,37 @@ result = {
     "bare_subject_positive_ok": srv.experience_index.get("漫画") == ["20日前漫画を彼が読んだ"],
     "bare_action_mismatch": bare_action_mismatch,
     "bare_action_mismatch_positive_ok": srv.experience_index.get("ラジオ") == ["21日前ラジオを聞いた"],
+    "positive_timeless_correction_ack": positive_timeless_correction_ack == "はい。",
+    "positive_timeless_correction_exact": positive_timeless_correction_query == "23日前短歌を読んだ。",
+    "positive_timeless_write_ok": srv.experience_index.get("短歌") == ["23日前短歌を読んだ"],
+    "positive_bare_correction_ack": positive_bare_correction_ack == "はい。",
+    "positive_bare_correction_exact": positive_bare_correction_query == "24日前版画を見た。",
+    "positive_bare_write_ok": srv.experience_index.get("版画") == ["24日前版画を見た"],
+    "positive_bare_movement_ack": positive_bare_movement_ack == "はい。",
+    "positive_bare_movement_exact": positive_bare_movement_query == "25日前病院に行きました。",
+    "positive_bare_movement_write_ok": srv.experience_index.get("病院") == ["25日前病院に行きました"],
+    "positive_bare_intrans_ack": positive_bare_intrans_ack == "はい。",
+    "positive_bare_intrans_exact": positive_bare_intrans_query == "26日前歩いた。",
+    "positive_bare_intrans_write_ok": srv.experience_index.get("歩き") == ["26日前歩いた"],
+    "positive_bare_broad_ack": positive_bare_broad_ack == "はい。",
+    "positive_bare_broad_exact": positive_bare_broad_query == "27日前写真を見た。",
+    "positive_bare_broad_write_ok": srv.experience_index.get("写真") == ["27日前写真を見た"],
+    "positive_explicit_time_ack": positive_explicit_time_ack == "はい。",
+    "positive_explicit_time_exact": positive_explicit_time_query == "28日前記事を読んだ。",
+    "positive_explicit_time_write_ok": srv.experience_index.get("記事") == ["28日前記事を読んだ"],
+    "positive_suru_correction_ack": positive_suru_correction_ack == "はい。",
+    "positive_suru_correction_exact": positive_suru_correction_query == "29日前予習した。",
+    "positive_suru_write_ok": srv.experience_index.get("予習") == ["29日前予習した"],
+    "positive_time_mismatch": positive_time_mismatch,
+    "positive_action_mismatch": positive_action_mismatch,
+    "positive_subject_bare": positive_subject_bare,
+    "positive_subject_negative_ok": srv.experience_index.get("劇画") == ["30日前劇画を彼が読まなかった"],
+    "positive_mismatch_negative_ok": srv.experience_index.get("脚本") == ["31日前脚本を読まなかった"],
+    "positive_narrow_timeless_ack": positive_narrow_timeless_ack == "はい。",
+    "positive_narrow_timeless_exact": positive_narrow_timeless_query == "32日前絵画を見た。",
+    "positive_narrow_timeless_write_ok": srv.experience_index.get("絵画") == ["32日前絵画を見た"],
+    "positive_inverse_adjunct_mismatch": positive_inverse_adjunct_mismatch,
+    "positive_inverse_mismatch_negative_ok": srv.experience_index.get("彫刻") == ["33日前彫刻を母と見なかった"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

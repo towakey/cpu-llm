@@ -683,6 +683,19 @@ daypart_ni_parse_ok = srv.parse_event_write("昨日の夜に映画を見た") ==
 daypart_meridiem_write = post("51日前の午後に砂絵を見た")
 srv.memory_state = None
 daypart_meridiem_query = post("砂絵の経験は？")
+evening_time_parse_ok = all((
+    srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
+    srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
+    srv.parse_event_write("今晩映画を見る") == ("映画", "今日映画を見る予定"),
+    srv.parse_event_write("今夜は映画を見る") == ("映画", "今日映画を見る予定"),
+    srv.parse_event_write("今夜歯医者に行く") == ("歯医者", "今日歯医者に行く予定"),
+))
+evening_past_write = post("昨晩水墨画を見た")
+srv.memory_state = None
+evening_past_query = post("水墨画の経験は？")
+evening_future_write = post("今晩版画を見る")
+srv.memory_state = None
+evening_future_query = post("版画の経験は？")
 post("48日前母とオンライン会議しました")
 post("48日前母とオンライン会議した")
 srv.memory_state = None
@@ -1358,6 +1371,11 @@ result = {
     "daypart_ni_parse_ok": daypart_ni_parse_ok,
     "daypart_meridiem_write_exact": daypart_meridiem_write == "はい。",
     "daypart_meridiem_query_exact": daypart_meridiem_query == "51日前砂絵を見た。",
+    "evening_time_parse_ok": evening_time_parse_ok,
+    "evening_past_write_exact": evening_past_write == "はい。",
+    "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",
+    "evening_future_write_exact": evening_future_write == "はい。",
+    "evening_future_query_exact": evening_future_query == "今日版画を見る予定。",
     "suru_semdup_exact": suru_semdup_query == "48日前母とオンライン会議した。",
     "suru_semdup_index_nondestructive": suru_semdup_index_ok,
     "suru_semdup_actual": suru_semdup_query,

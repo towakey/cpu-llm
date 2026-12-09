@@ -549,7 +549,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "さっき", "先週末", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "さっき", "先週末", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -835,6 +835,10 @@ def canonical_time_word(time_word):
         return ""
     if time_word in ("おととい", "一昨日"):
         return "2日前"
+    if time_word in ("今晩", "今夜"):
+        return "今日"
+    if time_word in ("昨晩", "昨夜"):
+        return "昨日"
     relative_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日前", time_word)
     if relative_day:
         return str(parse_count_text(relative_day.group("count"))) + "日前"
@@ -993,6 +997,8 @@ def is_future_time_word(time_word):
 
 
 def is_future_write_time(time_word):
+    if time_word in ("今晩", "今夜"):
+        return True
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
         return True

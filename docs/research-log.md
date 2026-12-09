@@ -4663,3 +4663,15 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **444/444**、realworld stress **82/82**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
 
 判断: **採用**。午前/午後の高頻度表現について、壊れたcanonicalへ落ちるsilent corruptionを防げる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #259: 今晩/今夜/昨晩/昨夜のday-level canonical化(採用)
+
+`昨晩映画を見た`や`今夜映画を見る`は高頻度の時間表現だが、time word未登録のため`昨晩映画`のような fused topicへsilent corruptionするか、未来形ではrejectされていた。day-level event indexではこれらは日付語として扱える。
+
+実装: `今晩/今夜`を`今日`、`昨晩/昨夜`を`昨日`へcanonicalizeするtime wordとして追加。future判定では`今晩/今夜`を今日これからの予定として扱い、`今晩映画を見る`は`今日映画を見る予定`になる。intra-day precisionは#258と同じく保持しない。
+
+例: `昨晩映画を見た`→`昨日映画を見た`、`今夜歯医者に行く`→`今日歯医者に行く予定`。
+
+検証: event suite **449/449**、realworld stress **82/82**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
+
+判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

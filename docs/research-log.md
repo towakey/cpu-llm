@@ -4197,3 +4197,20 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 23ms、event write 8ms、event query 24ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。adjunctを連言制約として扱う範囲ではtruth-statusなしでも矛盾しない限定推論になる。残るlimitationは、day内の別occurrenceや-aspect/scopeが絡む否定、quantity negative、range/habit negative、compound multi-topic event、adjunct component自体の語内particle ambiguity。例外的に`にわとり舎で`のような語内particleは分割が近似になる。
+
+## 2026-12-09 #229: timeless negative correctionのtarget date継承(採用)
+
+#226-#228でexplicit negative correctionとpolarity衝突は改善したが、自然な`いや、映画を見なかった`はtimelessなためpositive candidateすら見つからず、削除もnegative surface保持もできなかった。timeless correctionは直前に述べたeventへの訂正なので、target eventの絶対dateだけを継承する。
+
+実装:
+
+- correction本文にtime語が無い場合だけ、人工的に`昨日`を前置してobject/wo-drop/movement/intransitive/suru negative構造をparseする
+- negative frameに対応するpositive candidateをdate無視で検索し、semantic重複を除いて一意な場合だけ採用。target eventの絶対dateが複数ある場合はoccurrence参照が必要なのでmutationしない
+- target dateを現在基準の`昨日/N日前/今日`へ変換してcorrection本文へ前置し、通常のnegative write parserへ通す。これでnegative surfaceのregister/adjunct/actionを入力通り保持する
+- broad negativeはbroadなまま保持し、narrow negativeやparticle/action/subject不一致は既存correction同様にrejectする
+
+例: `8日前絵本を読みました`→`いや、絵本を読みませんでした`で`8日前絵本を読みませんでした`だけ残る。wo-drop`切符買わなかった`、movement`医院に行きませんでした`、intransitive`泣かなかった`、suru`整理しなかった`も同様。`14日前`と`15日前`に同名eventがある場合は曖昧なのでmutationしない。
+
+検証: event suite **412/412**、correction suite **51/51**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 25ms、event write 9ms、event query 27ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。timeless correctionのdateだけを一意targetから継承し、複数dateでは止めるため安全側。残るlimitationは、`いや、見なかった`のようなtopic/destinationを省いたbare negative correction、複数dateや複数adjunct候補がある場合のoccurrence/discourse参照、quantity/scope negative semantics。bare action補完はdiscourse stateのsingle-dialogue global問題と直結するため未対応。

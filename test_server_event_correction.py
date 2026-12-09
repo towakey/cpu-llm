@@ -74,6 +74,35 @@ post("6日前暗記した")
 suru_negative_correction_ack = post("いや、6日前暗記しなかった")
 srv.memory_state = None
 suru_negative_correction_query = post("暗記の経験は？")
+post("8日前絵本を読みました")
+timeless_object_correction_ack = post("いや、絵本を読みませんでした")
+srv.memory_state = None
+timeless_object_correction_query = post("絵本の経験は？")
+post("9日前切符買った")
+timeless_drop_correction_ack = post("いや、切符買わなかった")
+srv.memory_state = None
+timeless_drop_correction_query = post("切符の経験は？")
+post("10日前医院に行った")
+timeless_movement_correction_ack = post("いや、医院に行きませんでした")
+srv.memory_state = None
+timeless_movement_correction_query = post("医院の経験は？")
+post("11日前泣いた")
+timeless_intrans_correction_ack = post("いや、泣かなかった")
+srv.memory_state = None
+timeless_intrans_correction_query = post("泣きの経験は？")
+post("12日前整理した")
+timeless_suru_correction_ack = post("いや、整理しなかった")
+srv.memory_state = None
+timeless_suru_correction_query = post("整理の経験は？")
+post("13日前母と雑誌を読んだ")
+timeless_broad_correction_ack = post("いや、雑誌を読まなかった")
+srv.memory_state = None
+timeless_broad_correction_query = post("雑誌の経験は？")
+post("14日前色紙を書いた")
+post("15日前色紙を書いた")
+timeless_ambiguous_correction = srv.parse_event_correction("いや、色紙を書かなかった") is None
+srv.memory_state = None
+timeless_ambiguous_query = post("色紙の経験は？")
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -118,6 +147,26 @@ result = {
     "suru_negative_correction_exact": suru_negative_correction_query == "6日前暗記しなかった。",
     "suru_negative_correction_actual": suru_negative_correction_query,
     "suru_negative_write_ok": srv.experience_index.get("暗記") == ["6日前暗記しなかった"],
+    "timeless_object_correction_ack": timeless_object_correction_ack == "はい。",
+    "timeless_object_correction_exact": timeless_object_correction_query == "8日前絵本を読みませんでした。",
+    "timeless_object_write_ok": srv.experience_index.get("絵本") == ["8日前絵本を読みませんでした"],
+    "timeless_drop_correction_ack": timeless_drop_correction_ack == "はい。",
+    "timeless_drop_correction_exact": timeless_drop_correction_query == "9日前切符を買わなかった。",
+    "timeless_drop_write_ok": srv.experience_index.get("切符") == ["9日前切符を買わなかった"],
+    "timeless_movement_correction_ack": timeless_movement_correction_ack == "はい。",
+    "timeless_movement_correction_exact": timeless_movement_correction_query == "10日前医院に行きませんでした。",
+    "timeless_movement_write_ok": srv.experience_index.get("医院") == ["10日前医院に行きませんでした"],
+    "timeless_intrans_correction_ack": timeless_intrans_correction_ack == "はい。",
+    "timeless_intrans_correction_exact": timeless_intrans_correction_query == "11日前泣かなかった。",
+    "timeless_intrans_write_ok": srv.experience_index.get("泣き") == ["11日前泣かなかった"],
+    "timeless_suru_correction_ack": timeless_suru_correction_ack == "はい。",
+    "timeless_suru_correction_exact": timeless_suru_correction_query == "12日前整理しなかった。",
+    "timeless_suru_write_ok": srv.experience_index.get("整理") == ["12日前整理しなかった"],
+    "timeless_broad_correction_ack": timeless_broad_correction_ack == "はい。",
+    "timeless_broad_correction_exact": timeless_broad_correction_query == "13日前雑誌を読まなかった。",
+    "timeless_broad_write_ok": srv.experience_index.get("雑誌") == ["13日前雑誌を読まなかった"],
+    "timeless_ambiguous_correction": timeless_ambiguous_correction,
+    "timeless_ambiguous_positive_ok": srv.experience_index.get("色紙") == ["14日前色紙を書いた", "15日前色紙を書いた"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

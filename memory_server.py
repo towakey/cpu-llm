@@ -1680,8 +1680,8 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
     return False
 
 
-def negative_correction_positive_candidate(topic, negative_event):
-    negative_dates = stored_event_dates(negative_event)
+def negative_correction_positive_candidate(topic, negative_event, use_dates=True):
+    negative_dates = stored_event_dates(negative_event) if use_dates else set()
     candidates = []
     for event in experience_index.get(topic, []):
         if event_is_negative(event) or event_is_future(event):
@@ -1693,6 +1693,28 @@ def negative_correction_positive_candidate(topic, negative_event):
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
+
+
+def timeless_negative_correction(rest):
+    if re.match(EVENT_TIME_PATTERN, rest):
+        return None
+    probe = parse_event_write("昨日" + rest)
+    if not probe or not event_is_negative(probe[1]):
+        return None
+    topic, probe_event = probe
+    positive_event = negative_correction_positive_candidate(topic, probe_event, use_dates=False)
+    if not positive_event:
+        return None
+    dates = sorted(stored_event_dates(positive_event))
+    if len(dates) != 1:
+        # repeated occurrences need utterance-level occurrence reference; do not guess a date
+        return None
+    target_date = dates[0]
+    frame = relative_time_for_date(positive_event, target_date)
+    framed = parse_event_write(frame + rest)
+    if not framed or framed[0] != topic or not event_is_negative(framed[1]):
+        return None
+    return "delete_negative", topic, positive_event, framed[1], target_date
 
 
 def exact_polarity_conflicts(topic, event):
@@ -1840,6 +1862,9 @@ def parse_event_correction(content):
         if positive_event:
             target_date = time_target_date(event_time_prefix(negative_event))
             return "delete_negative", negative_topic, positive_event, negative_event, target_date
+    timeless = timeless_negative_correction(rest)
+    if timeless:
+        return timeless
     match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None

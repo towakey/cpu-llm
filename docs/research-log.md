@@ -4006,3 +4006,19 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **284/284**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 17ms、新規fact query 39ms、event query 41ms、日本語68ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。source-only movementは目的地情報がないため完全な移動意味論ではないが、wrong memoryではなくsurface exactなepisodeとして保持できる。残るlimitationは、sourceを目的地ではなく出発地として意味type付けしていないこと、`家から出た`の`出た`や`駅まで行った`の`まで`は未対応なこと、movement correction/count grammarは依然unsupportedなこと。
+
+## 2026-12-09 #218: time word + `に`のorthographic normalization(採用)
+
+`来週末に映画を見る`はtopic`に映画`、`来週末に実家に行く`はdestination`に実家`へsilent corruptionしていた。さらに`来週末に旅行する`はregex backtrackingによりtime`来週`+place`末に`と解釈され、週末情報を失っていた。形態素解析なしでは`来週末にんじんを食べる`の`にんじん`との区別が本質的に難しいが、日本語の表記上、hiragana `に`の直後に漢字/カタカナが来る形はほぼtemporal particleなので、その範囲だけ保守的にnormalizeする。
+
+実装:
+
+- time word直後の`に、<object>`はcommaで明示されているため常にtemporal particleとしてstrip
+- commaなしでも、`に`の次が漢字/カタカナ/英数字ならtemporal particleとしてstrip: `来週末に映画を見る` -> `来週末映画を見る予定`、`来週末に実家に行く` -> `来週末実家に行く予定`、`来週末に旅行する` -> `来週末旅行する予定`
+- `にんじん/にく/にほん/にわとり`等のtrue `に` initial nounは小lexiconで保持: `来週末にんじんを食べる` -> topic`にんじん`
+- lexicon外のhiragana-initial fake topic(`にえび`等)はreject。`来週末にえびを食べる`は正しくは`えび`だが、`にえ`系名詞との区別がつかないためhonest non-write
+- 相対future `2週間後に`も同じ規則でnormalizeし、週末固有表現だけの特別扱いを避ける
+
+検証: event suite **289/289**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative/weekmonth suite全true。production e2eはwarm fact 14ms、新規fact query 30ms、event query 31ms、日本語55ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。silent corruptionを消しつつ、`にんじん`系の明確な名詞は壊さない。残るlimitationは、hiraganaで始まるobject(`えび/うどん`等)をtime particle付きでは区別できずhonest non-writeなこと、true `に` initial noun lexiconが不完全なこと、`には`等のdeadline/ topicalized timeは未対応なこと。

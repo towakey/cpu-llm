@@ -752,9 +752,19 @@ def ambiguous_delimiterless_daypart(normalized):
     return not lexical_daypart_compound(surface)
 
 
+NI_INITIAL_NOUNS = ("にんじん", "にんにく", "にく", "にほん", "にほんご", "にっぽん", "にわとり", "にわ", "にぎり", "にしん", "にら", "におい", "にがうり")
+
+
+def invalid_ni_initial_topic(topic):
+    # hiragana `に` + kanji/katakana after a time word is usually a temporal particle and is
+    # stripped before parsing. remaining `に...` is accepted only for a small noun lexicon;
+    # otherwise fake topics like `に映画`/`に実家` would become silent corruption
+    return topic.startswith("に") and not topic.startswith(NI_INITIAL_NOUNS)
+
+
 def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
-    if not topic:
+    if not topic or invalid_ni_initial_topic(topic):
         return None
     # bare `も`/`また` usually mean also/again before an object, but the same surface can be
     # a real noun prefix (`もも`/`またたび`). without morphology we cannot separate the two,
@@ -793,6 +803,12 @@ def normalize_event_text(content):
                 rest = rest[subject_match.end():]
         return (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)
     rest = text[time_match.end():]
+    # `来週末に、` is an explicit temporal particle. without a comma, orthography is the
+    # only signal: hiragana `に` directly before kanji/katakana is normally a particle
+    # (`に映画`/`に実家`), while hiragana-initial nouns like `にんじん` must stay intact
+    rest = re.sub(r"^に、(?=.)", "", rest)
+    if re.match(r"^に(?=[一-鿿゠-ヿA-Za-z0-9])", rest):
+        rest = rest[1:]
     # explicit day-part modifiers (`昨日の夜は/、`) are more precise than the day-level
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
     # forms are ambiguous with compound objects and are rejected in parse_event_write
@@ -1026,7 +1042,7 @@ def parse_event_write(content):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; correction/count grammar does not extend there (conservative)
         topic = movement.group("topic")
-        if "と" in topic or "や" in topic:
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
         event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
@@ -1072,7 +1088,7 @@ def parse_event_write(content):
             suru = None
         # unextracted companion/coordination particles in a suru topic mean the optional
         # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase
-        if suru and ("と" in suru.group("topic") or "や" in suru.group("topic")):
+        if suru and ("と" in suru.group("topic") or "や" in suru.group("topic") or invalid_ni_initial_topic(suru.group("topic"))):
             suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
@@ -1082,7 +1098,7 @@ def parse_event_write(content):
         suru_future = EVENT_SURU_FUTURE_RE.fullmatch(normalized)
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
             suru_future = None
-        if suru_future and ("と" in suru_future.group("topic") or "や" in suru_future.group("topic")):
+        if suru_future and ("と" in suru_future.group("topic") or "や" in suru_future.group("topic") or invalid_ni_initial_topic(suru_future.group("topic"))):
             suru_future = None
         if suru_future and is_future_write_time(suru_future.group("time") or ""):
             topic = suru_future.group("topic")
@@ -1118,7 +1134,7 @@ def parse_movement_future_write(normalized):
     if not action.endswith("ます"):
         action += "予定"
     topic = match.group("topic")
-    if "と" in topic or "や" in topic:
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
         return None
     event = canonical_time_word(match.group("time") or "") + event_adjunct_from_match(match) + topic + match.group("particle") + action
     return topic, event

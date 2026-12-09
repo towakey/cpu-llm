@@ -507,6 +507,28 @@ source_only_movement_parse_ok = all(
     )
 ) and srv.parse_event_write("明日会社から帰る") == ("会社", "明日会社から帰る予定") and srv.parse_event_write("明日東京から来る") == ("東京", "明日東京から来る予定")
 source_only_temporal_rejected = all(srv.parse_event_write(text) is None for text in ("朝から帰った", "昨日から帰った"))
+time_particle_write = post("2週間後に陶芸展を見る")
+srv.memory_state = None
+time_particle_query = post("陶芸展の経験は？")
+time_particle_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("2週間後に陶芸展を見る", ("陶芸展", "2週間後陶芸展を見る予定")),
+        ("2週間後に、陶芸展を見る", ("陶芸展", "2週間後陶芸展を見る予定")),
+        ("2週間後に実家に行く", ("実家", "2週間後実家に行く予定")),
+        ("2週間後に旅行する", ("旅行", "2週間後旅行する予定")),
+        ("2週間後にんじんを食べる", ("にんじん", "2週間後にんじんを食べる予定")),
+        ("2週間後にくを食べる", ("にく", "2週間後にくを食べる予定")),
+    )
+)
+time_particle_ambiguous_rejected = srv.parse_event_write("2週間後にえびを食べる") is None
+old_memory_today = os.environ.get("MEMORY_TODAY")
+os.environ["MEMORY_TODAY"] = "2026-12-09"
+time_particle_weekend_ok = srv.parse_event_write("来週末に映画を見る") == ("映画", "来週末映画を見る予定") and srv.parse_event_write("来週末に旅行する") == ("旅行", "来週末旅行する予定")
+if old_memory_today is None:
+    os.environ.pop("MEMORY_TODAY", None)
+else:
+    os.environ["MEMORY_TODAY"] = old_memory_today
 degree_intrans_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -1018,6 +1040,12 @@ result = {
     "source_only_arrive_query_actual": source_only_arrive_query,
     "source_only_movement_parse_ok": source_only_movement_parse_ok,
     "source_only_temporal_rejected": source_only_temporal_rejected,
+    "time_particle_write_exact": time_particle_write == "はい。",
+    "time_particle_query_exact": time_particle_query == "2週間後陶芸展を見る予定。",
+    "time_particle_query_actual": time_particle_query,
+    "time_particle_parse_ok": time_particle_parse_ok,
+    "time_particle_ambiguous_rejected": time_particle_ambiguous_rejected,
+    "time_particle_weekend_ok": time_particle_weekend_ok,
     "degree_intrans_parse_ok": degree_intrans_parse_ok,
     "suru_companion_write_exact": suru_companion_write == "はい。",
     "suru_companion_query_exact": suru_companion_query == "43日前母と電話した。",

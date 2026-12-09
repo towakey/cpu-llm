@@ -4366,3 +4366,20 @@ cpu-llmとの関係:
 検証: correction suite **158/158**、event suite **412/412**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/server-state変更でgeneration pathは不変。
 
 判断: **採用**。subject filter後の実回答参照列を保存するため、time/topic範囲から推測するより安全。残るlimitationは、圧縮表示で複数eventが1行へmergeされた場合の「件」とindex entryのずれ、同じcanonical eventの複数occurrenceを`回`単位で選ぶ表現、range timeのoccurrence指定、`直近2件`や`2つ`などの表記揺れ、複数独立会話multiplex時のglobal discourse誤参照。
+
+## 2026-12-09 #239: movement destinationのcount correction(採用)
+
+object eventでは`いや、昨日映画を見たのは2回だけ`と回数訂正できるが、movement destinationでは`いや、3日前歯医者に行ったのは2回だけ`がparseできなかった。#200でobject+複合移動動詞(`音楽会を聴きに行った`)は対応済みだが、単純な`図書館に行った`系はobject構文を前提するcount regex/candidate検索から外れていた。
+
+実装:
+
+- `いや、9日前図書館に行ったのは2回だけ`と`...のは1回分違う`を追加。`に/へ`をaction keyへ含めて照合し、`行きました/行った`の敬常体は既存surface matchで扱う
+- explicit subject付きは`いや、7日前彼が博物館に行ったのは2回だけ`を受理。subject不一致だけでなく、subjectless inputがexplicit third-person eventへ誤って適用されることもrejectする。object count correctionよりstrictだが、回数上書きは破壊的なので安全側
+- companion/place adjunct付きmovement count、range time、quantity/degree付きは未対応のままreject
+- movement count表示を`3日前歯医者に行った（2回）`ではなく`3日前歯医者に2回行った`へcanonicalize。subject付きも`7日前彼が博物館に2回行った`となる
+
+例: `9日前図書館に行った`へ`いや、9日前図書館に行ったのは2回だけ`とするとcache clear後も`9日前図書館に2回行った。`、続けて`1回分違う`で`9日前図書館に行った。`へ戻る。`7日前彼が博物館に行った`はsubject付きcorrectionでのみ2回化でき、subjectless correctionは無変化。
+
+検証: count correction suite **27/27**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonical rendering変更でbase generation pathは不変。
+
+判断: **採用**。単純movement destinationの回数訂正という狭い缺口を、既存date-aware count mutationとsemantic duplicate collapseへ乗せて埋められる。残るlimitationは、companion/place adjunct付きmovement count、`から`移動、range time count、quantity/degree意味論、真のmorphology解析なしのaction照合。

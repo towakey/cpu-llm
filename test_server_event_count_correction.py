@@ -69,6 +69,18 @@ multi_place_count = post("そばの経験は？")
 post("今日駅で友達と一緒にうどんを食べた")
 post("いや、今日駅で友達と一緒にうどんを食べたのは2回だけ")
 companion_count = post("うどんの経験は？")
+post("9日前図書館に行った")
+movement_count_ack = post("いや、9日前図書館に行ったのは2回だけ")
+srv.memory_state = None
+movement_count = post("図書館の経験は？")
+movement_reduction_ack = post("いや、9日前図書館に行ったのは1回分違う")
+srv.memory_state = None
+movement_reduced = post("図書館の経験は？")
+post("7日前彼が博物館に行った")
+movement_subject_count_ack = post("いや、7日前彼が博物館に行ったのは2回だけ")
+srv.memory_state = None
+movement_subject_count = post("博物館の経験は？")
+movement_subject_missing = srv.parse_event_correction("いや、7日前博物館に行ったのは2回だけ") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -96,6 +108,15 @@ result = {
     "companion_count": companion_count,
     "companion_count_exact": companion_count == "今日うどんを駅で友達と一緒に2回食べた。",
     "companion_count_index_ok": srv.experience_index.get("__counts__", {}).get("今日うどんを駅で友達と一緒に食べた") == 2,
+    "movement_count_ack": movement_count_ack == "はい。",
+    "movement_count_exact": movement_count == "9日前図書館に2回行った。",
+    "movement_count_index_ok": srv.experience_index.get("__counts__", {}).get("9日前図書館に行った") == 1,
+    "movement_reduction_ack": movement_reduction_ack == "はい。",
+    "movement_reduced_exact": movement_reduced == "9日前図書館に行った。",
+    "movement_subject_count_ack": movement_subject_count_ack == "はい。",
+    "movement_subject_count_exact": movement_subject_count == "7日前彼が博物館に2回行った。",
+    "movement_subject_count_index_ok": srv.experience_index.get("__counts__", {}).get("7日前彼が博物館に行った") == 2,
+    "movement_subject_missing": movement_subject_missing,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

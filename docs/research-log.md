@@ -4038,3 +4038,23 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **291/291**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite全true、weekmonth suite **17/17**。weekmonthでは`先週末舞台を見た`が先週末queryへ入り、先週queryでもprefixを保ち、`今週末展覧会を見る`がfuture range queryから返ることを確認。production e2eはwarm fact 16ms、新規fact query 31ms、event query 36ms、日本語58ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。週末の意味範囲を週全体へ広げず、silent corruptionも消せる。残るlimitationは、bare `週末`のtense-dependentな参照解決、`週末に映画を見た`のadjunct surfaceが依然不自然なこと、`先週末`がISO week前提のSat-Sun固定なこと。
+
+## 2026-12-09 #220: Theta weight-space foundation modelの適用性評価(不採用)
+
+ユーザー報告を受け、2026-12-08公開のTheta(Weight Space Labs)をcpu-llmのbase-cost削減・重み更新・copy-cache設計へ使えるか評価した。一次情報は公式announcement/GitHub/Hugging Face model card。
+
+- 公式: https://weightspacelabs.ai/theta/
+- code: https://github.com/weightspacelabs/theta
+- model card: https://huggingface.co/weightspacelabs/theta-3B
+
+観測した事実:
+
+- Thetaはneural networkのweight自体をdata modalityとして学習するconditional VAEで、200M/1B/3B checkpointが公開されている。weight matrixを256 weight tokenへ切り、50k Hugging Faceモデル/約170B weight tokenでpretrainされている
+- 主な用途はmodel embedding、weight reconstruction+latent refinement、latent space内optimization。CIFAR-10 CNNではAdamより2.8x少ないstepというlab-reported結果があるが、3 task geometric meanでは1.46x
+- 公開tableのGPT-2(6 layers x 128, LM1B)ではnext-token lossがoriginal 4.75に対し、Theta-3B reconstruction 6.49、10 step refinement後でも5.75。visionでもViT-S/ImageNetはoriginal 79.4%に対しrefine後30.6%まで低下する例がある
+- quickstartはCUDA前提で、最小でも200Mパラメータの外部modelを必要とする。対照的に現行cpu-llm採用checkpointは約0.6Mパラメータ/2.41MBで、Theta-200Mですらbase modelの300倍超
+- 数値は現時点ではlab-reportedで、独立再現は未確認
+
+判断: **現時点では不採用**。cpu-llmの設計要件はCPU実用・小param・copy/cache exactnessなので、reconstructionでnext-token lossが悪化するweight autoencoderをbase modelへ使う方向は要件と逆向き。latent optimizationのstep削減も、外部200M+modelとCUDA依存を追加するcostに見合わない。ただし概念上の参考にはなる: weightsをcompress/manipulate可能なdataとして扱う発想は、将来copy cache consolidationやcheckpoint lineage検索へ応用できるかもしれない。現時点ではwatch list扱いとし、独立再現・小型化・custom architecture再構成品質の改善が出るまで実装実験には入らない。
+
+検証: 外部情報評価のみでrepo code/modelは変更していないためbenchmark再実行なし。既存採用系への影響はない。

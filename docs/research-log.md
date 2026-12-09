@@ -4283,3 +4283,21 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **119/119**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
 
 判断: **採用**。直前eventがsuru frameと分かる場合だけなので、独立した`しなかった`を無秩序にobject/eventへ結びつける既存の曖昧さは増えない。残るlimitationは、explicit subjectのanaphoric継承、複数date/occurrence参照、suru/intransitive ambiguity、複数独立会話を1 serverへmultiplexした場合のdiscourse誤参照。
+
+## 2026-12-09 #234: explicit subjectのbare correction anaphora(採用)
+
+#230-#233ではexplicit subject付きeventへのbare correctionをrejectしていたが、`彼が漫画を読んだ`→`いや、読まなかった`では日本語のzero anaphoraは通常同じsubjectを指す。subjectだけを継承すれば、companion/place adjunctを無条件に引き継ぐより狭く安全に解釈できる。
+
+実装:
+
+- bare negative/positive correctionで、target eventのexplicit subject(`彼が`等)だけをcorrection surfaceへ継承する
+- object形は`topicをsubject action`、movementは`subject destination particle action`、particle-less suruは`subject topic action`、object形suruは`topicをsubject action`のcanonical frameで保持する
+- companion/placeなどsubject以外のadjunctは従来通り引き継がない。#233のbare suruでもこの挙動へ揃えた
+- explicit subjectを持たないintransitive eventは現parserが表現できないため対象外。action/particle/date/compound/futureの既存guardは変更しない
+- positive bare correctionが`読んだ`/`泳いだ`のようなvoiced godan pastを受理できなかった問題も修正。受理形は`んだ/いだ`に限定し、任意の`だ`終わり語は増やさない
+
+例: `20日前彼が漫画を読んだ`→`いや、読まなかった`で`20日前漫画を彼が読まなかった`だけ残る。`41日前彼が市民病院に行った`→`いや、行かなかった`ではmovement frameのsubjectを保持する。`30日前彼が劇画を読まなかった`→`いや、読んだ`ではnegativeを撤回して`30日前劇画を彼が読んだ`を保持する。`彼が暗算した`/`彼が解析をした`へのbare suru correctionも同様。
+
+検証: event suite **412/412**、correction suite **130/130**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
+
+判断: **採用**。subjectを落とすと別subject eventへ意味が変わるため、zero anaphora targetがexplicit subjectを持つ場合はsubject継承が必要。残るlimitationは、zero anaphoraが常に同subjectとは限らない語用論的曖昧さ、複数date/occurrence参照、suru/intransitive ambiguity、複数独立会話multiplex時のdiscourse誤参照。explicit subject付きintransitive event自体は未表現。

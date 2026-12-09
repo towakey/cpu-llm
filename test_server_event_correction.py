@@ -120,7 +120,9 @@ bare_broad_negative_ack = post("いや、読みませんでした")
 srv.memory_state = None
 bare_broad_negative_query = post("新聞の経験は？")
 post("20日前彼が漫画を読んだ")
-bare_subject_negative = srv.parse_event_correction("いや、読まなかった") is None
+bare_subject_negative_ack = post("いや、読まなかった")
+srv.memory_state = None
+bare_subject_negative_query = post("漫画の経験は？")
 post("21日前ラジオを聞いた")
 bare_action_mismatch = srv.parse_event_correction("いや、見なかった") is None
 post("23日前短歌を読まなかった")
@@ -155,7 +157,9 @@ post("31日前脚本を読まなかった")
 positive_time_mismatch = srv.parse_event_correction("いや、30日前脚本を読んだ") is None
 positive_action_mismatch = srv.parse_event_correction("いや、31日前脚本を聞いた") is None
 post("30日前彼が劇画を読まなかった")
-positive_subject_bare = srv.parse_event_correction("いや、読んだ") is None
+positive_subject_bare_ack = post("いや、読んだ")
+srv.memory_state = None
+positive_subject_bare_query = post("劇画の経験は？")
 post("32日前母と絵画を見なかった")
 positive_narrow_timeless_ack = post("いや、絵画を見た")
 srv.memory_state = None
@@ -190,6 +194,18 @@ post("40日前翻訳をしなかった")
 bare_suru_object_positive_ack = post("いや、しました")
 srv.memory_state = None
 bare_suru_object_positive_query = post("翻訳の経験は？")
+post("41日前彼が市民病院に行った")
+bare_subject_movement_ack = post("いや、行かなかった")
+srv.memory_state = None
+bare_subject_movement_query = post("市民病院の経験は？")
+post("42日前彼が暗算した")
+bare_subject_suru_ack = post("いや、しなかった")
+srv.memory_state = None
+bare_subject_suru_query = post("暗算の経験は？")
+post("43日前彼が解析をした")
+bare_subject_suru_object_ack = post("いや、しませんでした")
+srv.memory_state = None
+bare_subject_suru_object_query = post("解析の経験は？")
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -266,8 +282,9 @@ result = {
     "bare_broad_negative_ack": bare_broad_negative_ack == "はい。",
     "bare_broad_negative_exact": bare_broad_negative_query == "19日前新聞を読みませんでした。",
     "bare_broad_write_ok": srv.experience_index.get("新聞") == ["19日前新聞を読みませんでした"],
-    "bare_subject_negative": bare_subject_negative,
-    "bare_subject_positive_ok": srv.experience_index.get("漫画") == ["20日前漫画を彼が読んだ"],
+    "bare_subject_negative_ack": bare_subject_negative_ack == "はい。",
+    "bare_subject_negative_exact": bare_subject_negative_query == "20日前漫画を彼が読まなかった。",
+    "bare_subject_negative_write_ok": srv.experience_index.get("漫画") == ["20日前漫画を彼が読まなかった"],
     "bare_action_mismatch": bare_action_mismatch,
     "bare_action_mismatch_positive_ok": srv.experience_index.get("ラジオ") == ["21日前ラジオを聞いた"],
     "positive_timeless_correction_ack": positive_timeless_correction_ack == "はい。",
@@ -293,8 +310,9 @@ result = {
     "positive_suru_write_ok": srv.experience_index.get("予習") == ["29日前予習した"],
     "positive_time_mismatch": positive_time_mismatch,
     "positive_action_mismatch": positive_action_mismatch,
-    "positive_subject_bare": positive_subject_bare,
-    "positive_subject_negative_ok": srv.experience_index.get("劇画") == ["30日前劇画を彼が読まなかった"],
+    "positive_subject_bare_ack": positive_subject_bare_ack == "はい。",
+    "positive_subject_bare_exact": positive_subject_bare_query == "30日前劇画を彼が読んだ。",
+    "positive_subject_bare_write_ok": srv.experience_index.get("劇画") == ["30日前劇画を彼が読んだ"],
     "positive_mismatch_negative_ok": srv.experience_index.get("脚本") == ["31日前脚本を読まなかった"],
     "positive_narrow_timeless_ack": positive_narrow_timeless_ack == "はい。",
     "positive_narrow_timeless_exact": positive_narrow_timeless_query == "32日前絵画を見た。",
@@ -322,6 +340,15 @@ result = {
     "bare_suru_object_positive_ack": bare_suru_object_positive_ack == "はい。",
     "bare_suru_object_positive_exact": bare_suru_object_positive_query == "40日前翻訳をしました。",
     "bare_suru_object_positive_write_ok": srv.experience_index.get("翻訳") == ["40日前翻訳をしました"],
+    "bare_subject_movement_ack": bare_subject_movement_ack == "はい。",
+    "bare_subject_movement_exact": bare_subject_movement_query == "41日前彼が市民病院に行かなかった。",
+    "bare_subject_movement_write_ok": srv.experience_index.get("市民病院") == ["41日前彼が市民病院に行かなかった"],
+    "bare_subject_suru_ack": bare_subject_suru_ack == "はい。",
+    "bare_subject_suru_exact": bare_subject_suru_query == "42日前彼が暗算しなかった。",
+    "bare_subject_suru_write_ok": srv.experience_index.get("暗算") == ["42日前彼が暗算しなかった"],
+    "bare_subject_suru_object_ack": bare_subject_suru_object_ack == "はい。",
+    "bare_subject_suru_object_exact": bare_subject_suru_object_query == "43日前解析を彼がしませんでした。",
+    "bare_subject_suru_object_write_ok": srv.experience_index.get("解析") == ["43日前解析を彼がしませんでした"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

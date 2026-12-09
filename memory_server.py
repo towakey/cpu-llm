@@ -1758,29 +1758,30 @@ def bare_negative_correction(rest):
     if not frame:
         return None
 
-    def explicit_subject(adjunct):
-        return bool(adjunct_subject(split_adjunct_components(adjunct)))
+    def inherited_subject(adjunct):
+        return adjunct_subject(split_adjunct_components(adjunct))
 
     candidates = []
     object_parts = object_event_action_parts(topic, positive_event)
-    if object_parts and not bare_suru and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
-        candidates.append(frame + topic + "を" + rest)
+    if object_parts and not bare_suru and correction_action_matches(rest, object_parts[1]):
+        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + rest)
     movement_parts = movement_event_action_parts(topic, positive_event)
-    if movement_parts and not explicit_subject(movement_parts[0]):
+    if movement_parts:
         particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")
         positive_action = movement_parts[1][len(particle):] if particle else ""
         if particle and rest in MOVEMENT_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, positive_action):
-            candidates.append(frame + topic + particle + rest)
+            candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, positive_event)
-    if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
+    if intransitive_parts and not inherited_subject(intransitive_parts[0]) and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
         candidates.append(frame + rest)
     suru_parts = suru_frame_action_parts(topic, positive_event)
-    if bare_suru and suru_parts and not explicit_subject(suru_parts[0]) and suru_parts[1] in ("した", "しました"):
+    if bare_suru and suru_parts and suru_parts[1] in ("した", "しました"):
+        subject = inherited_subject(suru_parts[0])
         object_frame = object_event_action_parts(topic, positive_event) is not None
         if object_frame:
-            candidates.append(frame + topic + "を" + suru_parts[0] + rest)
+            candidates.append(frame + topic + "を" + subject + rest)
         else:
-            candidates.append(frame + suru_parts[0] + topic + rest)
+            candidates.append(frame + subject + topic + rest)
     if len(candidates) != 1:
         return None
     negative_event = candidates[0]
@@ -1813,7 +1814,7 @@ def bare_positive_correction(rest):
     bare_suru = rest in ("した", "しました")
     if rest.endswith(("なかった", "ませんでした")):
         return None
-    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|ました)", rest):
+    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
         return None
     topic, negative_event, target_date = bare_correction_target()
     if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
@@ -1822,29 +1823,30 @@ def bare_positive_correction(rest):
     if not frame:
         return None
 
-    def explicit_subject(adjunct):
-        return bool(adjunct_subject(split_adjunct_components(adjunct)))
+    def inherited_subject(adjunct):
+        return adjunct_subject(split_adjunct_components(adjunct))
 
     candidates = []
     object_parts = object_event_action_parts(topic, negative_event)
-    if object_parts and not bare_suru and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
-        candidates.append(frame + topic + "を" + rest)
+    if object_parts and not bare_suru and correction_action_matches(rest, object_parts[1]):
+        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + rest)
     movement_parts = movement_event_action_parts(topic, negative_event)
-    if movement_parts and not explicit_subject(movement_parts[0]):
+    if movement_parts:
         particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")
         negative_action = movement_parts[1][len(particle):] if particle else ""
         if particle and rest in MOVEMENT_PAST_ACTIONS and correction_action_matches(rest, negative_action):
-            candidates.append(frame + topic + particle + rest)
+            candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, negative_event)
-    if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
+    if intransitive_parts and not inherited_subject(intransitive_parts[0]) and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
         candidates.append(frame + rest)
     suru_parts = suru_frame_action_parts(topic, negative_event)
-    if bare_suru and suru_parts and not explicit_subject(suru_parts[0]) and suru_parts[1] in ("しなかった", "しませんでした"):
+    if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした"):
+        subject = inherited_subject(suru_parts[0])
         object_frame = object_event_action_parts(topic, negative_event) is not None
         if object_frame:
-            candidates.append(frame + topic + "を" + suru_parts[0] + rest)
+            candidates.append(frame + topic + "を" + subject + rest)
         else:
-            candidates.append(frame + suru_parts[0] + topic + rest)
+            candidates.append(frame + subject + topic + rest)
     if len(candidates) != 1:
         return None
     positive_event = candidates[0]

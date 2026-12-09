@@ -3036,7 +3036,7 @@ def parse_positive_wo_casual_event_query(content):
     return parsed[0], parsed[1], explicit_time
 
 
-def casual_positive_query_event_match(topic, query_event, event, explicit_time=False):
+def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
     query_parts = semantic_event_action_parts(topic, query_event)
     event_parts = semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
@@ -3044,13 +3044,16 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     if query_parts[0] and event_parts[0] != query_parts[0]:
         return False
     if explicit_time:
-        query_dates = time_target_dates(event_time_prefix(query_event))
+        query_time = event_time_prefix(query_event)
+        query_dates = time_target_dates(query_time)
         if query_dates:
             stored_dates = stored_event_dates(event)
             if stored_dates and not query_dates.intersection(stored_dates):
                 return False
-            if not stored_dates and event_time_prefix(event) != event_time_prefix(query_event):
+            if not stored_dates and event_time_prefix(event) != query_time:
                 return False
+        elif time_frame_events is not None and event not in time_frame_events:
+            return False
     query_quantity, _query_adjunct, query_bare = split_event_action_quantity(query_parts[1])
     event_quantity, _event_adjunct, event_bare = split_event_action_quantity(event_parts[1])
     if query_quantity and query_quantity != event_quantity:
@@ -3415,9 +3418,14 @@ class Handler(BaseHTTPRequestHandler):
                             casual_positive = parse_positive_wo_casual_event_query(c)
                             if casual_positive and casual_positive[0] == event_topic:
                                 _positive_topic, positive_query_event, positive_explicit_time = casual_positive
+                                positive_time_frame_events = None
+                                if positive_explicit_time:
+                                    positive_query_time = event_time_prefix(positive_query_event)
+                                    if not time_target_dates(positive_query_time) and time_range(canonical_time_word(positive_query_time)):
+                                        positive_time_frame_events = set(_events_for_time(positive_query_time))
                                 topic_events = [
                                     event for event in topic_events
-                                    if casual_positive_query_event_match(event_topic, positive_query_event, event, positive_explicit_time)
+                                    if casual_positive_query_event_match(event_topic, positive_query_event, event, positive_explicit_time, positive_time_frame_events)
                                 ]
                         if query_subject is not None:
                             expected_subject = canonical_subject_query(query_subject)

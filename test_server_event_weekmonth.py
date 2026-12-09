@@ -40,7 +40,13 @@ post("3日前寿司を食べました")     # day write: Dec 6 — inside 先週
 post("先月本を読みました")        # range write: Nov 1-30
 post("昨日音楽を聞いた")          # day write: Dec 8 — this week, NOT in 先週
 post("今週末展覧会を見る")        # current-weekend future range write: Dec 12-13
+post("3日前証明書を書いた")       # Dec 6 — inside 先週末/先週 ranges
+post("昨日証明書を書いた")        # Dec 8 — this week, outside both ranges
+srv.memory_state = None
 
+certificate_week_answer = post("先週証明書を書いた？")
+certificate_weekend_answer = post("先週末証明書を書いた？")
+certificate_month_answer = post("先月証明書を書いた？")
 week_answer = post("先週は何をした？")
 weekend_answer = post("先週末は何をした？")
 current_weekend_answer = post("今週末は何をする？")
@@ -52,6 +58,9 @@ server.server_close()
 def norm(text):
     return text.replace("・", "\n")
 result = {
+    "certificate_week_exact": certificate_week_answer == "3日前証明書を書いた。",
+    "certificate_weekend_exact": certificate_weekend_answer == "3日前証明書を書いた。",
+    "certificate_month_unknown": certificate_month_answer == "証明書の経験はまだ覚えていません。",
     "week_answer": week_answer,
     "week_has_movie": "映画を見ました" in week_answer,
     "week_has_sushi": "寿司を食べました" in week_answer,   # day-precision event inside range

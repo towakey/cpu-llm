@@ -4465,3 +4465,19 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: event suite **421/421**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **17/17**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。negative confirmationと同じくwrite parserをquery segmentation oracleとして使う小さい変更で、leading time/adjunctのfalse topic化を防げる。残るlimitationは、range timeのoccurrence絞り込み、wo-less casual queryと`覚えてる？`のtopic-level matching、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #245: range time positive casual queryのoccurrence filtering(採用)
+
+#244では`先週証明書を書いた？`のようなrange time queryで日付絞り込みをせず、action/adjunctだけを見ていた。するとrange外の`昨日証明書を書いた`まで返りうる。range count correctionのような破壊的mutationとは違い、query側は既存の`_events_for_time`が既に「exact-day eventはrange内dateへaggregateし、range-written eventは自分のrange bucketに留める」意味論を持つため、それをpositive casual filterでも再利用する。
+
+実装:
+
+- explicit range time付きpositive casual queryでは、`_events_for_time(query_time)`のevent集合を1回だけ計算し、その集合に入るeventだけを残す
+- exact-day eventはwrite-time absolute dateがrange内なら対象。range-written eventはstored write-time rangeがquery rangeへ完全包含される場合だけ対象。どちらもないlegacy eventだけsurface prefix一致を許す従来の意味論をそのまま使う
+- count correction/delete/replacementなど破壊的mutationのrange意味論には触れない
+
+例: 固定date 2026-12-09では`3日前`は2026-12-06で先週/先週末内、`昨日`は2026-12-08で今週。`3日前証明書を書いた`と`昨日証明書を書いた`がある状態で`先週証明書を書いた？`も`先週末証明書を書いた？`も`3日前証明書を書いた。`だけを返し、`先月証明書を書いた？`はunknown。
+
+検証: event suite **421/421**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **20/20**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。既存time queryと同じrange意味論をread-side filterへ reuseするだけなので、mutation semanticsを決める前に安全に実装できる。残るlimitationは、range count correctionなど破壊的mutationでのexact-day occurrence横断集計/個別指定、wo-less casual queryと`覚えてる？`のtopic-level matching、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

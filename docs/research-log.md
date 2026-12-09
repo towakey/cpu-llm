@@ -4533,3 +4533,19 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **436/436**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。negative confirmationをtruth resolutionへ倒さず、occurrence filteringとcounterevidence transparencyに留めることで、別日/別actionのnoiseだけを除去できる。残るlimitationは、positive/negative併存そのもののtruth-status resolution、negative wrong-time queryのunknown応答一貫性、range/habit/scope negative、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #249: negative wrong-time queryのintent分離とcounterevidence応答(採用)
+
+#248まではnegative confirmationがmemory-guided scanに一致した場合だけtopicを返していた。すると`83日前起きなかった？`のようなwrong-time queryがintent parserから落ち、event memoryのunknownではなく汎用honest応答(`Factを教えて...`)へ流れた。また`130日前帳簿を書かなかった？`のように、聞いたdateにはpositive counterevidenceがある場合でも、そのpositive eventを回答候補へ乗せられなかった。
+
+実装:
+
+- parse可能なnegative confirmationはmemory一致の有無に関わらずtopic intentとして返す。exact negative-surface fallbackだけはparser gap用にmemory-guidedのまま残す
+- occurrence filteringは#248のままretrieval側で行い、候補がなければtopic event unknown、候補があればcanonical episodeをreconsolidateする
+- explicit wrong-time queryでも、query dateに同じactionのpositive eventがある場合はcounterevidenceとして返す。negative memoryがなければnegativeを捏造しない
+
+例: `82日前起きませんでした`だけがある状態で`83日前起きなかった？`は`起きの経験はまだ覚えていません。`。`130日前帳簿を書いた`と`131日前帳簿を書かなかった`がある状態で`130日前帳簿を書かなかった？`はcounterevidenceとして`130日前帳簿を書いた。`を返す。`父と困らなかった？`や`図書館へ行かなかった？`もintent topicへ解析され、mismatchなら汎用fallbackではなくevent側でunknown判定できる。
+
+検証: event suite **438/438**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。intent recognitionとmemory existence checkを分離する小さい修正で、positive queryとnegative queryのunknown応答を揃えられる。残るlimitationは、positive/negative併存そのもののtruth-status resolution、range/habit/scope negative、unsupported modifier付きnegative query、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

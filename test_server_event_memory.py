@@ -863,10 +863,11 @@ negative_reverse_intrans_query = post("困りませんでした？")
 negative_reverse_suru_write = post("90日前暗算しなかった")
 srv.memory_state = None
 negative_reverse_suru_query = post("暗算しませんでした？")
-negative_cross_adjunct_mismatch_rejected = srv.parse_experience_casual_query("父と困らなかった？") is None
+negative_cross_adjunct_mismatch_topic = srv.parse_experience_casual_query("父と困らなかった？") == "困り"
 negative_cross_time_match = srv.parse_experience_casual_query("82日前起きなかった？") == "起き"
-negative_cross_time_mismatch_rejected = srv.parse_experience_casual_query("83日前起きなかった？") is None
-negative_cross_particle_rejected = srv.parse_experience_casual_query("図書館へ行かなかった？") is None
+negative_cross_time_mismatch_topic = srv.parse_experience_casual_query("83日前起きなかった？") == "起き"
+negative_cross_time_mismatch_unknown_actual = post("83日前起きなかった？")
+negative_cross_particle_topic = srv.parse_experience_casual_query("図書館へ行かなかった？") == "図書館"
 negative_drop_write = post("91日前番茶飲まなかった")
 srv.memory_state = None
 negative_drop_query = post("番茶の経験は？")
@@ -955,7 +956,8 @@ post("131日前帳簿を書かなかった")
 srv.memory_state = None
 negative_filter_time_actual = post("131日前帳簿を書かなかった？")
 negative_filter_timeless_actual = post("帳簿を書かなかった？")
-negative_filter_wrong_time_rejected = srv.parse_experience_casual_query("130日前帳簿を書かなかった？") is None
+negative_filter_wrong_time_actual = post("130日前帳簿を書かなかった？")
+negative_filter_wrong_time_topic = srv.parse_experience_casual_query("130日前帳簿を書かなかった？") == "帳簿"
 negative_filter_topic_actual = post("帳簿の経験は？")
 post("132日前市民ホールに行った")
 post("133日前市民ホールに行かなかった")
@@ -1497,10 +1499,11 @@ result = {
     "negative_reverse_suru_write_exact": negative_reverse_suru_write == "はい。",
     "negative_reverse_suru_exact": negative_reverse_suru_query == "90日前暗算しなかった。",
     "negative_reverse_suru_actual": negative_reverse_suru_query,
-    "negative_cross_adjunct_mismatch_rejected": negative_cross_adjunct_mismatch_rejected,
+    "negative_cross_adjunct_mismatch_topic": negative_cross_adjunct_mismatch_topic,
     "negative_cross_time_match": negative_cross_time_match,
-    "negative_cross_time_mismatch_rejected": negative_cross_time_mismatch_rejected,
-    "negative_cross_particle_rejected": negative_cross_particle_rejected,
+    "negative_cross_time_mismatch_topic": negative_cross_time_mismatch_topic,
+    "negative_cross_time_mismatch_unknown": negative_cross_time_mismatch_unknown_actual == "起きの経験はまだ覚えていません。",
+    "negative_cross_particle_topic": negative_cross_particle_topic,
     "negative_drop_write_exact": negative_drop_write == "はい。",
     "negative_drop_query_exact": negative_drop_query == "91日前番茶を飲まなかった。",
     "negative_drop_query_actual": negative_drop_query,
@@ -1564,7 +1567,8 @@ result = {
     "polarity_retimed_conflict_index": polarity_retimed_index == ["2日前包装紙を書かなかった"],
     "negative_filter_time_exact": negative_filter_time_actual == "131日前帳簿を書かなかった。",
     "negative_filter_timeless_exact": negative_filter_timeless_actual == "130日前帳簿を書いた\n131日前帳簿を書かなかった。",
-    "negative_filter_wrong_time_rejected": negative_filter_wrong_time_rejected,
+    "negative_filter_wrong_time_positive": negative_filter_wrong_time_actual == "130日前帳簿を書いた。",
+    "negative_filter_wrong_time_topic": negative_filter_wrong_time_topic,
     "negative_filter_topic_exact": negative_filter_topic_actual == "130日前帳簿を書いた\n131日前帳簿を書かなかった。",
     "negative_filter_movement_time_exact": negative_filter_movement_time_actual == "133日前市民ホールに行かなかった。",
     "negative_filter_movement_timeless_exact": negative_filter_movement_timeless_actual == "132日前市民ホールに行った\n133日前市民ホールに行かなかった。",

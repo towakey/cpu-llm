@@ -2979,17 +2979,11 @@ def parse_experience_casual_query(content):
             for event in events:
                 if event_is_negative(event) and re.fullmatch(re.escape(event[len(event_time_prefix(event)):]) + r"(?:か)?？", content):
                     return topic
-        # casual confirmation is topic-level like positive experience queries. compare the
-        # negative action/particle across register; an explicit query adjunct must match,
-        # while an adjunct-less query may recall any adjunct-bearing event for the topic
+        # parseable negative confirmation is a topic intent even when no stored negative
+        # matches; retrieval applies action/adjunct/time filtering and can answer unknown
         negative_query = parse_negative_casual_event_query(content)
         if negative_query:
-            query_topic, query_event, explicit_time = negative_query
-            query_parts = semantic_event_action_parts(query_topic, query_event)
-            if query_parts:
-                for event in experience_index.get(query_topic, []):
-                    if negative_casual_query_event_match(query_topic, query_event, event, explicit_time):
-                        return query_topic
+            return negative_query[0]
         return None
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:

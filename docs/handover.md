@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#227)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#228)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#227反映)
+## 2026-12-09時点の状態と次の手(#228反映)
 
-### 12-06/09セッションの成果(#93-#227、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#228、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -135,6 +135,7 @@
 - wo-drop negative event(#225): `番茶飲まなかった`/`乗車券買いませんでした`をcanonical object negative化。`確認しなかった`objectless suruとの衝突を回避し、scope粒子はreject。event suite 388/388・correction系46/46・全regression無退行
 - negative correction surface保持(#226): explicit negative correctionでpositive削除後にnegative eventをobject/wo-drop/movement/intransitive/suruで保持。date/action/adjunct/particle不一致やambiguityはmutationしない。event suite 388/388・correction系65/65・全regression無退行
 - exact polarity conflict recency解消(#227): 同一topic/date/adjunct/action frameのpositive/negativeだけ最新write優先。multi-dateは対象dateのみ削除し、broad/narrow adjunctやparticle不一致は併存。event suite 405/405・correction系65/65・全regression無退行
+- adjunct subset polarity conflict(#228): negative制約がpositive制約へ含まれる同subject eventもrecency解消。`母と見た`+`見なかった`やplace-only negativeに対応し、narrow negative/subject不一致は併存。event suite 412/412・correction系65/65・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -152,7 +153,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #227】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #228】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

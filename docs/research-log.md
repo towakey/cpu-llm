@@ -4179,3 +4179,21 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **405/405**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 14ms、新規fact query 22ms、event write 18ms、event query 25ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。厳密に両立しないframeだけに限定すれば、latest writeを訂正とみなすrecency解消はsurface memoryでも安全側に働く。残るlimitationは、broad/narrow adjunctやsubject/companionshipを含む包含関係の真理値解釈、quantity/scope negative、range/habit negative、compound multi-topic eventのconflictは未解決なこと。action照合は既存correction同様にstem先頭ベースのheuristicなので、同頭の異動詞まで完全には区別しない。
+
+## 2026-12-09 #228: adjunct subset polarity衝突のrecency解消(採用)
+
+#227はcanonical adjunct完全一致だけを解消し、`母と音楽祭を見た`→`音楽祭を見なかった`のような自然なbroad negative correctionを併存させていた。しかしcompanion/place adjunctはeventの連言的な制約なので、negative側の制約がpositive側へ含まれるなら、そのpositive occurrenceはnegative assertionと両立しない。
+
+実装:
+
+- canonical adjunctを`彼が`/`母と`/`県立ホールで`のようなcomponentへ分解し、subjectと制約を分ける。subjectは明示なら完全一致、省略同士は従来通りuserイベントとして同一扱い
+- negative adjunctの非subject制約がpositive adjunctの制約集合へ含まれる場合だけpolarity衝突とみなす。完全一致はこの特殊形
+- これで`母と見た`+無adjunct`見なかった`、`彼が母と見た`+`彼が見なかった`、`母と県立ホールで見た`+`県立ホールで見なかった`をrecency解消できる
+- negativeの方が狭い例(`見た`+`母と見なかった`)、subject不一致(`彼が見た`+subjectless`見なかった`)、particle/action/date不一致は併存または無変化のまま
+- multi-date処理、movement particle一致、敬常体照合など#227の枠組みはそのまま再利用
+
+例: `103日前母と音楽祭を見た`→`103日前音楽祭を見なかった`ではnegativeだけ残る。一方、`107日前彼が映画祭を見た`→subjectless negativeは別subjectなので併存する。
+
+検証: event suite **412/412**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 23ms、event write 8ms、event query 24ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。adjunctを連言制約として扱う範囲ではtruth-statusなしでも矛盾しない限定推論になる。残るlimitationは、day内の別occurrenceや-aspect/scopeが絡む否定、quantity negative、range/habit negative、compound multi-topic event、adjunct component自体の語内particle ambiguity。例外的に`にわとり舎で`のような語内particleは分割が近似になる。

@@ -879,6 +879,22 @@ polarity_adjunct_positive_write = post("103日前母と音楽祭を見た")
 polarity_adjunct_negative_write = post("103日前音楽祭を見なかった")
 srv.memory_state = None
 polarity_adjunct_query = post("音楽祭の経験は？")
+polarity_subject_positive_write = post("107日前彼が映画祭を見た")
+polarity_subject_negative_write = post("107日前映画祭を見なかった")
+srv.memory_state = None
+polarity_subject_query = post("映画祭の経験は？")
+polarity_narrow_positive_write = post("108日前演劇を見た")
+polarity_narrow_negative_write = post("108日前母と演劇を見なかった")
+srv.memory_state = None
+polarity_narrow_query = post("演劇の経験は？")
+polarity_subject_broad_positive_write = post("109日前彼が母と作品展を見た")
+polarity_subject_broad_negative_write = post("109日前彼が作品展を見なかった")
+srv.memory_state = None
+polarity_subject_broad_query = post("作品展の経験は？")
+polarity_place_broad_positive_write = post("110日前母と県立ホールで写真展を見た")
+polarity_place_broad_negative_write = post("110日前県立ホールで写真展を見なかった")
+srv.memory_state = None
+polarity_place_broad_query = post("写真展の経験は？")
 polarity_particle_positive_write = post("104日前公会堂に行った")
 polarity_particle_negative_write = post("104日前公会堂へ行かなかった")
 srv.memory_state = None
@@ -1463,8 +1479,19 @@ result = {
     "polarity_movement_exact": polarity_movement_query == "102日前公民館に行かなかった。",
     "polarity_movement_actual": polarity_movement_query,
     "polarity_movement_index": srv.experience_index.get("公民館") == ["102日前公民館に行かなかった"],
-    "polarity_adjunct_coexist": srv.experience_index.get("音楽祭") == ["103日前音楽祭を母と見た", "103日前音楽祭を見なかった"],
+    "polarity_broad_negative_index": srv.experience_index.get("音楽祭") == ["103日前音楽祭を見なかった"],
+    "polarity_broad_negative_exact": polarity_adjunct_query == "103日前音楽祭を見なかった。",
     "polarity_adjunct_actual": polarity_adjunct_query,
+    "polarity_subject_coexist": srv.experience_index.get("映画祭") == ["107日前映画祭を彼が見た", "107日前映画祭を見なかった"],
+    "polarity_subject_actual": polarity_subject_query,
+    "polarity_narrow_coexist": srv.experience_index.get("演劇") == ["108日前演劇を見た", "108日前演劇を母と見なかった"],
+    "polarity_narrow_actual": polarity_narrow_query,
+    "polarity_subject_broad_index": srv.experience_index.get("作品展") == ["109日前作品展を彼が見なかった"],
+    "polarity_subject_broad_exact": polarity_subject_broad_query == "109日前作品展を彼が見なかった。",
+    "polarity_subject_broad_actual": polarity_subject_broad_query,
+    "polarity_place_broad_index": srv.experience_index.get("写真展") == ["110日前写真展を県立ホールで見なかった"],
+    "polarity_place_broad_exact": polarity_place_broad_query == "110日前写真展を県立ホールで見なかった。",
+    "polarity_place_broad_actual": polarity_place_broad_query,
     "polarity_particle_coexist": srv.experience_index.get("公会堂") == ["104日前公会堂に行った", "104日前公会堂へ行かなかった"],
     "polarity_particle_actual": polarity_particle_query,
     "polarity_intrans_exact": polarity_intrans_query == "105日前踊らなかった。",

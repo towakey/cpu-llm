@@ -1611,9 +1611,38 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
     return unique_semantic_event_candidate(topic, candidates) if group_semantic else None
 
 
+EVENT_ADJUNCT_COMPONENT_RE = re.compile(r"[^をは？\s、。]{1,15}?(?:と一緒に|にて|から|へ|に|で|と|が)")
+
+
+def split_adjunct_components(adjunct):
+    if not adjunct:
+        return []
+    parts = EVENT_ADJUNCT_COMPONENT_RE.findall(adjunct)
+    return parts if "".join(parts) == adjunct else [adjunct]
+
+
+def adjunct_subject(parts):
+    return parts[0] if parts and re.fullmatch(EVENT_COMPANION_CORE + r"が", parts[0]) else ""
+
+
+def negative_positive_adjunct_strict_match(negative_adjunct, positive_adjunct):
+    negative_parts = split_adjunct_components(negative_adjunct)
+    positive_parts = split_adjunct_components(positive_adjunct)
+    negative_subject = adjunct_subject(negative_parts)
+    positive_subject = adjunct_subject(positive_parts)
+    # subject-less events use the user as the implicit subject. an explicit third-person
+    # subject is a different event, but same-subject companion/place constraints are
+    # conjunctive: a negative assertion covers all positive occurrences that include them
+    if negative_subject != positive_subject:
+        return False
+    negative_start = 1 if negative_subject else 0
+    positive_start = 1 if positive_subject else 0
+    return set(negative_parts[negative_start:]).issubset(set(positive_parts[positive_start:]))
+
+
 def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False):
     if strict:
-        return negative_adjunct == positive_adjunct
+        return negative_positive_adjunct_strict_match(negative_adjunct, positive_adjunct)
     return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
 
 

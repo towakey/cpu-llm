@@ -4161,3 +4161,21 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **388/388**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 11ms、新規fact query 31ms、event write 8ms、event query 22ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。explicit correctionの因果関係が限られるため、独立発話のpositive/negative矛盾より安全にnegative memoryを活用できる。残るlimitationは、これがtruth/status semanticsではなくsurface memoryなこと、独立に書かれたpositive/negative矛盾のconflict resolutionは無いこと、quantity/scope negative correctionはnegative surfaceを残さないこと、timeless/bare negative correctionは依然限定的なこと。
+
+## 2026-12-09 #227: exact polarity衝突のrecency解消(採用)
+
+#226でexplicit correctionはnegative surfaceを残せるようになったが、correction markerの無い独立発話では`昨日映画を見た`と`昨日映画を見なかった`が併存した。同一frameのpositive/negativeは両立し得ないので、exactな衝突だけは後から書いたsurfaceを最新の訂正とみなして優先する。
+
+実装:
+
+- write時に同じtopicの既存eventを調べ、positive/negative polarityが反対で、対象絶対dateが重なり、canonical adjunctが厳密一致し、action type/frameが対応する場合だけ競合解消する
+- object/wo-drop/movement/intransitive/suruをcover。movementは`に/へ/から` particle一致が必要。敬常体やgodan活用差はcross-registerで照合する
+- polarityはどちら向きでもrecency優先: positive→negativeならnegativeだけ残り、negative→positiveならpositiveだけ残る
+- multi-date positiveは衝突dateだけ削除し、他dateのpositive occurrenceを残す。`昨日`と`2日前`のようにsurface time語が違ってもwrite-time絶対dateが同じなら衝突判定する
+- broad/narrow adjunctは真理値意味論が必要なので対象外。例えば`母と音楽祭を見た`と`音楽祭を見なかった`は現時点では併存させる。`に行った`と`へ行かなかった`もparticle不一致として併存。compound multi-topic event、future/range eventもauto-resolveしない
+
+例: `99日前絵葉書を書きました`→`99日前絵葉書を書かなかった`でpositiveが消えnegativeだけ残る。逆に`100日前写真を撮らなかった`→`100日前写真を撮った`ではpositiveだけ残る。
+
+検証: event suite **405/405**、correction suite **31/31**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 14ms、新規fact query 22ms、event write 18ms、event query 25ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。厳密に両立しないframeだけに限定すれば、latest writeを訂正とみなすrecency解消はsurface memoryでも安全側に働く。残るlimitationは、broad/narrow adjunctやsubject/companionshipを含む包含関係の真理値解釈、quantity/scope negative、range/habit negative、compound multi-topic eventのconflictは未解決なこと。action照合は既存correction同様にstem先頭ベースのheuristicなので、同頭の異動詞まで完全には区別しない。

@@ -862,6 +862,49 @@ negative_drop_topical_ha_parse = srv.parse_event_write("昨日番茶は飲まな
 negative_drop_momo_write = post("98日前もも食べなかった")
 srv.memory_state = None
 negative_drop_momo_query = post("ももの経験は？")
+polarity_pos_neg_write = post("99日前絵葉書を書きました")
+polarity_pos_neg_correctionless_write = post("99日前絵葉書を書かなかった")
+polarity_pos_neg_immediate = post("絵葉書の経験は？")
+srv.memory_state = None
+polarity_pos_neg_query = post("絵葉書の経験は？")
+polarity_neg_pos_write = post("100日前写真を撮らなかった")
+polarity_neg_pos_correctionless_write = post("100日前写真を撮った")
+srv.memory_state = None
+polarity_neg_pos_query = post("写真の経験は？")
+polarity_movement_write = post("102日前公民館に行った")
+polarity_movement_negative_write = post("102日前公民館に行かなかった")
+srv.memory_state = None
+polarity_movement_query = post("公民館の経験は？")
+polarity_adjunct_positive_write = post("103日前母と音楽祭を見た")
+polarity_adjunct_negative_write = post("103日前音楽祭を見なかった")
+srv.memory_state = None
+polarity_adjunct_query = post("音楽祭の経験は？")
+polarity_particle_positive_write = post("104日前公会堂に行った")
+polarity_particle_negative_write = post("104日前公会堂へ行かなかった")
+srv.memory_state = None
+polarity_particle_query = post("公会堂の経験は？")
+polarity_intrans_positive_write = post("105日前踊った")
+polarity_intrans_negative_write = post("105日前踊らなかった")
+srv.memory_state = None
+polarity_intrans_query = post("踊りの経験は？")
+polarity_suru_positive_write = post("106日前勉強した")
+polarity_suru_negative_write = post("106日前勉強しなかった")
+srv.memory_state = None
+polarity_suru_query = post("勉強の経験は？")
+polarity_multidate_base = srv.current_date()
+os.environ["MEMORY_TODAY"] = polarity_multidate_base.isoformat()
+post("昨日画用紙を書いた")
+os.environ["MEMORY_TODAY"] = (polarity_multidate_base + srv.timedelta(days=1)).isoformat()
+post("昨日画用紙を書いた")
+post("昨日画用紙を書かなかった")
+polarity_multidate_positive_dates = srv.event_date_counts("昨日画用紙を書いた")
+polarity_multidate_negative_dates = srv.event_date_counts("昨日画用紙を書かなかった")
+os.environ["MEMORY_TODAY"] = polarity_multidate_base.isoformat()
+post("昨日包装紙を書いた")
+os.environ["MEMORY_TODAY"] = (polarity_multidate_base + srv.timedelta(days=1)).isoformat()
+post("2日前包装紙を書かなかった")
+polarity_retimed_index = list(srv.experience_index.get("包装紙", []))
+os.environ.pop("MEMORY_TODAY", None)
 server.shutdown()
 server.server_close()
 result = {
@@ -1408,6 +1451,31 @@ result = {
     "negative_drop_momo_write_exact": negative_drop_momo_write == "はい。",
     "negative_drop_momo_exact": negative_drop_momo_query == "98日前ももを食べなかった。",
     "negative_drop_momo_actual": negative_drop_momo_query,
+    "polarity_pos_neg_write_exact": polarity_pos_neg_write == "はい。" and polarity_pos_neg_correctionless_write == "はい。",
+    "polarity_pos_neg_immediate_exact": polarity_pos_neg_immediate == "99日前絵葉書を書かなかった。",
+    "polarity_pos_neg_immediate_actual": polarity_pos_neg_immediate,
+    "polarity_pos_neg_exact": polarity_pos_neg_query == "99日前絵葉書を書かなかった。",
+    "polarity_pos_neg_actual": polarity_pos_neg_query,
+    "polarity_pos_neg_index": srv.experience_index.get("絵葉書") == ["99日前絵葉書を書かなかった"],
+    "polarity_neg_pos_exact": polarity_neg_pos_query == "100日前写真を撮った。",
+    "polarity_neg_pos_actual": polarity_neg_pos_query,
+    "polarity_neg_pos_index": srv.experience_index.get("写真") == ["100日前写真を撮った"],
+    "polarity_movement_exact": polarity_movement_query == "102日前公民館に行かなかった。",
+    "polarity_movement_actual": polarity_movement_query,
+    "polarity_movement_index": srv.experience_index.get("公民館") == ["102日前公民館に行かなかった"],
+    "polarity_adjunct_coexist": srv.experience_index.get("音楽祭") == ["103日前音楽祭を母と見た", "103日前音楽祭を見なかった"],
+    "polarity_adjunct_actual": polarity_adjunct_query,
+    "polarity_particle_coexist": srv.experience_index.get("公会堂") == ["104日前公会堂に行った", "104日前公会堂へ行かなかった"],
+    "polarity_particle_actual": polarity_particle_query,
+    "polarity_intrans_exact": polarity_intrans_query == "105日前踊らなかった。",
+    "polarity_intrans_actual": polarity_intrans_query,
+    "polarity_intrans_index": srv.experience_index.get("踊り") == ["105日前踊らなかった"],
+    "polarity_suru_exact": polarity_suru_query == "106日前勉強しなかった。",
+    "polarity_suru_actual": polarity_suru_query,
+    "polarity_suru_index": srv.experience_index.get("勉強") == ["106日前勉強しなかった"],
+    "polarity_multidate_positive_only_other_date": polarity_multidate_positive_dates == {(polarity_multidate_base - srv.timedelta(days=1)).isoformat(): 1},
+    "polarity_multidate_negative_target_date": polarity_multidate_negative_dates == {polarity_multidate_base.isoformat(): 1},
+    "polarity_retimed_conflict_index": polarity_retimed_index == ["2日前包装紙を書かなかった"],
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

@@ -1611,29 +1611,29 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
     return unique_semantic_event_candidate(topic, candidates) if group_semantic else None
 
 
-def negative_positive_correction_match(topic, negative_event, positive_event):
+def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False):
+    if strict:
+        return negative_adjunct == positive_adjunct
+    return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
+
+
+def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False):
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
-        if not positive_object:
-            return False
-        if negative_object[0] and not positive_object[0].endswith(negative_object[0]):
+        if not positive_object or not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct):
             return False
         return correction_action_matches(negative_object[1], positive_object[1])
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
-        if not positive_intransitive:
-            return False
-        if negative_intransitive[0] and not positive_intransitive[0].endswith(negative_intransitive[0]):
+        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct):
             return False
         return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
     negative_suru = suru_event_action_parts(topic, negative_event)
     if negative_suru:
         positive_suru = suru_event_action_parts(topic, positive_event)
-        if not positive_suru:
-            return False
-        if negative_suru[0] and not positive_suru[0].endswith(negative_suru[0]):
+        if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct):
             return False
         return positive_suru[1] in ("した", "しました")
     negative_movement = movement_event_action_parts(topic, negative_event)
@@ -1645,7 +1645,7 @@ def negative_positive_correction_match(topic, negative_event, positive_event):
         positive_particle = next((particle for particle in ("から", "に", "へ") if positive_movement[1].startswith(particle)), "")
         if not negative_particle or negative_particle != positive_particle:
             return False
-        if negative_movement[0] and not positive_movement[0].endswith(negative_movement[0]):
+        if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct):
             return False
         return correction_action_matches(negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):])
     return False
@@ -1664,6 +1664,28 @@ def negative_correction_positive_candidate(topic, negative_event):
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
+
+
+def exact_polarity_conflicts(topic, event):
+    # only same-date/same-adjunct/action-frame contradictions are auto-resolved.
+    # broad/narrow adjunct logic needs truth-status semantics and stays conservative
+    if event_is_future(event) or event_compound_topics(event):
+        return []
+    write_date = event_write_date(event)
+    if not write_date:
+        return []
+    new_negative = event_is_negative(event)
+    conflicts = []
+    for existing in experience_index.get(topic, []):
+        if event_is_future(existing) or event_is_negative(existing) == new_negative:
+            continue
+        if write_date not in stored_event_dates(existing):
+            continue
+        negative_event = event if new_negative else existing
+        positive_event = existing if new_negative else event
+        if negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=True):
+            conflicts.append(existing)
+    return conflicts
 
 
 def cancellation_action_matches(input_action, plan_action):
@@ -2338,6 +2360,8 @@ def parse_event_write_discourse(content):
 
 def write_experience_event(topic, event):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
+    for conflict in exact_polarity_conflicts(topic, event):
+        delete_experience_event(topic, conflict, event_write_date(event))
     DISCOURSE_LAST_EVENT = event
     DISCOURSE_LAST_EVENT_DATE = event_write_date(event)
     DISCOURSE_LAST_TIME_WORD = None

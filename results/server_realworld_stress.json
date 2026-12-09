@@ -13,8 +13,8 @@
       "total": 1
     },
     "event": {
-      "exact": 2,
-      "total": 2
+      "exact": 3,
+      "total": 3
     },
     "rewrite": {
       "exact": 1,
@@ -29,8 +29,8 @@
       "total": 2
     },
     "paraphrase": {
-      "exact": 51,
-      "total": 51
+      "exact": 52,
+      "total": 52
     },
     "correction-seq": {
       "exact": 1,
@@ -41,11 +41,11 @@
       "total": 1
     },
     "writeform": {
-      "exact": 4,
-      "total": 4
+      "exact": 5,
+      "total": 5
     }
   },
   "failures": [],
-  "rows": 78,
+  "rows": 81,
   "weather_noise_not_fact": true
 }

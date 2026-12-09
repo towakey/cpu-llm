@@ -101,6 +101,10 @@ chat("狸はかわいい")
 check("writeform", "狸は何ですか？", "かわいいです。")
 chat("鼠は小動物だよ")
 check("writeform", "鼠は何ですか？", "小動物です。")
+chat("豹は夜行性です!")
+check("writeform", "豹は何ですか？", "夜行性です。")
+chat("昨日図鑑を読んだ!")
+check("event", "図鑑の経験は？", "昨日図鑑を読んだ。")
 check("paraphrase", "犬は？", "大型の哺乳類です。")
 check("paraphrase", "猫？", "大型猫科動物です。")
 # broader natural query coverage; the regex must strip modifiers rather than absorb them into topic
@@ -145,6 +149,7 @@ for query in (
     "犬の意味が分かりません",
     "犬の意味がわからないです",
     "犬は何?",
+    "犬は何? ",
     "犬って何?",
     "犬の意味は?",
     "犬を知っている?",

@@ -449,7 +449,12 @@ def message_content(message):
     content = message.get("content", "")
     if isinstance(content, list):
         content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
-    return content[:-1] + "？" if content.endswith("?") else content
+    content = content.strip()
+    if content.endswith("?"):
+        return content[:-1] + "？"
+    if content.endswith(("!", "！")):
+        return content[:-1] + "。"
+    return content
 
 
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"

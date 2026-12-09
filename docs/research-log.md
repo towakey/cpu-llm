@@ -4629,3 +4629,15 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはparaphrase **51/51**を含む **78/78**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/input normalization変更でbase generation pathは不変。
 
 判断: **採用**。全角/半角の表記差で意図認識が落ちるのは実用上のnoiseなので、狭い正規化として安全。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #256: 末尾空白と感嘆符の入力正規化(採用)
+
+#255のASCII疑問符正規化は末尾空白があると効かなかった。また`昨日映画を見た!`や`犬は夜行性です!`のような感嘆符付き入力は、意味は宣言/経験報告でもsurface punctuationの違いでparserに落ちていた。
+
+実装: message content抽出時に前後空白をstripし、末尾ASCII `?`を`？`へ、末尾`!`/`！`を`。`へ正規化する。内部の記号や英文一般のnormalizeはしない。感嘆符は強調を落とすが、現行memory schemaでは感情強度を保持しないため宣言句点へ寄せる。
+
+例: `犬は何? `がfact queryとして認識され、`豹は夜行性です!`はfact write、`昨日図鑑を読んだ!`はevent writeになる。
+
+検証: realworld stressはparaphrase **52/52**・writeform **5/5**・event **3/3**を含む **81/81**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。input normalization変更でbase generation pathは不変。
+
+判断: **採用**。末尾記号と空白の表記差を狭く吸収し、実用入力のnoiseを減らせる。残る根本制約は、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

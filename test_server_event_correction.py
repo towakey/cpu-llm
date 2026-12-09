@@ -206,6 +206,17 @@ post("43日前彼が解析をした")
 bare_subject_suru_object_ack = post("いや、しませんでした")
 srv.memory_state = None
 bare_subject_suru_object_query = post("解析の経験は？")
+post("5日前落語を見た")
+post("3日前落語を見た")
+date_topic_delete_ack = post("いや、3日前の落語は嘘")
+srv.memory_state = None
+date_topic_delete_query = post("落語の経験は？")
+post("6日前講演を聞いた")
+post("4日前講演を聞いた")
+date_only_delete_ack = post("いや、6日前のは嘘")
+srv.memory_state = None
+date_only_delete_query = post("講演の経験は？")
+dated_missing_delete = srv.parse_event_correction("いや、2日前の講演は嘘") is None
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -349,6 +360,13 @@ result = {
     "bare_subject_suru_object_ack": bare_subject_suru_object_ack == "はい。",
     "bare_subject_suru_object_exact": bare_subject_suru_object_query == "43日前解析を彼がしませんでした。",
     "bare_subject_suru_object_write_ok": srv.experience_index.get("解析") == ["43日前解析を彼がしませんでした"],
+    "date_topic_delete_ack": date_topic_delete_ack == "はい。",
+    "date_topic_delete_exact": date_topic_delete_query == "5日前落語を見た。",
+    "date_topic_delete_write_ok": srv.experience_index.get("落語") == ["5日前落語を見た"],
+    "date_only_delete_ack": date_only_delete_ack == "はい。",
+    "date_only_delete_exact": date_only_delete_query == "4日前講演を聞いた。",
+    "date_only_delete_write_ok": srv.experience_index.get("講演") == ["4日前講演を聞いた"],
+    "dated_missing_delete": dated_missing_delete,
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

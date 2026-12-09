@@ -4315,3 +4315,20 @@ cpu-llmとの関係:
 - ただしpersistent index + copy cache reconsolidationは既にfoveated memoryに概念的に近い階層memoryなので、新規性は主にbase model側の計算量削減にある
 
 判断: **保留**。現行cpu-llmへpixel token化を直接導入する根拠はない。試すならpixel化ではなく、token interfaceとcopy-cacheを保ったままtrunk内部だけ複数tokenをpatch圧縮する別prototypeとして、documented recipe・同等以下params・全benchmark無退行・CPU推論改善を採用条件にする。GPU学習が必要なため優先度は現行parser/memory frontierより低い。code/model変更なし。
+
+## 2026-12-09 #236: date-qualified bare delete correction(採用)
+
+#229以降のtimeless correctionは複数dateを曖昧stopにしていたが、自然会話では`いや、3日前のは嘘`や`いや、3日前の映画は嘘`のように、訂正したいoccurrence dateを明示できる。これはtimeless correctionへdateを推測させるのではなく、ユーザーが明示したdateだけを選ぶので安全側に実装できる。
+
+実装:
+
+- topic明示形`いや、3日前の映画は嘘`を追加。そのtopicのeventのうち、指定time語の絶対dateを含むeventがちょうど1件の場合だけ削除する
+- topic省略形`いや、3日前のは嘘`は、直前discourse targetのtopicだけを使い、同じ一意date candidate規則で削除する
+- 対象はday precisionのtime語に限定し、週/月などrange timeや、同じdateに複数candidateがある場合はreject。`違う/違います`も`嘘`と同じcorrectionとして扱う
+- 削除自体は既存のdate-aware `delete_experience_event`へ渡すため、同一eventが複数dateを持つ場合は対象dateだけを削る
+
+例: `5日前落語を見た`と`3日前落語を見た`がある状態で`いや、3日前の落語は嘘`とすると、queryは`5日前落語を見た。`だけを返す。`6日前講演を聞いた`と`4日前講演を聞いた`の直後なら`いや、6日前のは嘘`でもtopic省略を解決し、`4日前講演を聞いた。`だけ残る。存在しない`2日前の講演`へのcorrectionは無変化。
+
+検証: event suite **412/412**、correction suite **137/137**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
+
+判断: **採用**。複数dateを推測しないで、明示dateと一意candidateがある場合だけmutationするため既存の保守性を保てる。残るlimitationは、`3日前は見なかった`のようなdate-only polarity correction、`最後の2件`や複数occurrence参照、同一dateのsemantic duplicate群、range timeのoccurrence指定、複数独立会話multiplex時のdiscourse誤参照。

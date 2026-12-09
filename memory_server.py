@@ -1502,6 +1502,12 @@ BARE_COUNT_REDUCTION_RE = re.compile(
 BARE_DELETE_RE = re.compile(
     r"^(?:最後|さっき|直前)の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
+DATE_TOPIC_DELETE_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")の(?P<topic>[^をはがにへ？\s、。]{1,15})は(?:嘘|違う|違います)(?:です|だ)?。?$"
+)
+DATE_DELETE_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
+)
 BARE_DELETE_ALL_RE = re.compile(
     r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
@@ -1529,6 +1535,16 @@ def bare_correction_target():
         dates = sorted(event_date_counts(event))
         target_date = dates[-1] if dates else None
     return (topic, event, target_date) if topic and event else (None, None, None)
+
+
+def dated_correction_candidate(topic, time_word):
+    target_date = time_target_date(time_word)
+    if not topic or not target_date:
+        return None, None
+    candidates = [event for event in experience_index.get(topic, []) if target_date in stored_event_dates(event)]
+    if len(candidates) != 1:
+        return None, None
+    return candidates[0], target_date
 
 
 def event_adjunct_from_match(match):
@@ -1999,6 +2015,19 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    date_topic_delete = DATE_TOPIC_DELETE_RE.fullmatch(rest)
+    if date_topic_delete:
+        old_event, target_date = dated_correction_candidate(date_topic_delete.group("topic"), date_topic_delete.group("time"))
+        if old_event:
+            return "delete", date_topic_delete.group("topic"), old_event, target_date
+        return None
+    date_delete = DATE_DELETE_RE.fullmatch(rest)
+    if date_delete:
+        topic, _reference_event, _reference_date = bare_correction_target()
+        old_event, target_date = dated_correction_candidate(topic, date_delete.group("time"))
+        if old_event:
+            return "delete", topic, old_event, target_date
+        return None
     bare_delete_all = BARE_DELETE_ALL_RE.fullmatch(rest)
     if bare_delete_all and DISCOURSE_LAST_TIME_WORD:
         return "delete_time", DISCOURSE_LAST_TIME_WORD

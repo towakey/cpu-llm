@@ -226,15 +226,26 @@ casual_eq_bare_actual = post("将棋指した？")
 casual_eq_wo_actual = post("将棋を指したことある？")
 casual_eq_memory_actual = post("将棋覚えてる？")
 casual_eq_when_actual = post("いつ将棋を指した？")
-post("35日前報告書を書いた")
-post("34日前報告書を送った")
+post("121日前報告書を書いた")
+post("122日前報告書を送った")
 srv.memory_state = None
 casual_action_write_actual = post("報告書を書いた？")
 casual_action_send_actual = post("報告書を送ったことある？")
 casual_action_read_actual = post("報告書を読んだ？")
-post("33日前請求書を送らなかった")
+post("123日前請求書を送らなかった")
 srv.memory_state = None
 casual_action_negative_actual = post("請求書を送った？")
+post("124日前注文書を作成した")
+post("125日前注文書を送った")
+srv.memory_state = None
+casual_time_send_actual = post("125日前注文書を送った？")
+casual_time_wrong_actual = post("126日前注文書を送った？")
+casual_time_create_actual = post("124日前注文書を作成したか？")
+post("127日前家で証書を書いた")
+post("128日前駅で証書を書いた")
+srv.memory_state = None
+casual_adjunct_home_actual = post("家で証書を書いた？")
+casual_adjunct_wrong_time_actual = post("128日前家で証書を書いた？")
 post("明日耳鼻科に行く")
 srv.memory_state = None
 movement_future_actual = post("耳鼻科の経験は？")
@@ -1076,10 +1087,15 @@ result = {
     "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
     "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
     "casual_eq_when_exact": casual_eq_when_actual == casual_eq_expected,
-    "casual_action_write_exact": casual_action_write_actual == "35日前報告書を書いた。",
-    "casual_action_send_exact": casual_action_send_actual == "34日前報告書を送った。",
+    "casual_action_write_exact": casual_action_write_actual == "121日前報告書を書いた。",
+    "casual_action_send_exact": casual_action_send_actual == "122日前報告書を送った。",
     "casual_action_read_unknown": casual_action_read_actual == "報告書の経験はまだ覚えていません。",
-    "casual_action_negative_exact": casual_action_negative_actual == "33日前請求書を送らなかった。",
+    "casual_action_negative_exact": casual_action_negative_actual == "123日前請求書を送らなかった。",
+    "casual_time_send_exact": casual_time_send_actual == "125日前注文書を送った。",
+    "casual_time_wrong_unknown": casual_time_wrong_actual == "注文書の経験はまだ覚えていません。",
+    "casual_time_create_exact": casual_time_create_actual == "124日前注文書を作成した。",
+    "casual_adjunct_home_exact": casual_adjunct_home_actual == "127日前証書を家で書いた。",
+    "casual_adjunct_wrong_time_unknown": casual_adjunct_wrong_time_actual == "証書の経験はまだ覚えていません。",
     "movement_future_actual": movement_future_actual,
     "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
     "movement_past_exact": movement_past_actual == "25日前映画館に行った。",

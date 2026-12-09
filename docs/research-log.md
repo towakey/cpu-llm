@@ -4448,3 +4448,20 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: event suite **416/416**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **17/17**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。explicit `を` のpositive queryに限定すれば、topic-level coarse matchingの主要な混線をindex semanticsだけで小さく抑えられる。残るlimitationは、wo-less casual queryと`覚えてる？`のtopic-level matching、explicit time/adjunctを前置したcasual query segmentation、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #244: explicit time/adjunct付きpositive casual query segmentation(採用)
+
+#243のfilterは`報告書を書いた？`には効いたが、`125日前注文書を送った？`や`家で証書を書いた？`はleading time/adjunctまでtopicへ融合し、正しいevent topicへ到達しなかった。negative casual confirmation側では既に`parse_event_write`へ通してtime/adjunctを解釈していたため、positive側も同じwrite parserをsegmentation oracleとして使う。
+
+実装:
+
+- explicit `を` positive past queryを`parse_event_write`へ通し、返却されたcanonical topicをcasual query topicとして使う。time付きはそのまま、timeless queryだけ比較用に`昨日`を仮置きする
+- explicit day-precision timeがあるqueryでは、stored write-time absolute dateと一致するeventだけを残す。dateが解けないrange timeでは日付絞り込みを行わず、action/adjunct filterだけ適用する安全側
+- adjunctを明示したqueryではcanonical adjunct一致を必須にし、adjunctless queryは従来通りadjunct付きeventも召回する
+- leading time/adjunct付きでもreconsolidation対象はfiltered event列だけにする
+
+例: `124日前注文書を作成した`と`125日前注文書を送った`がある状態で`125日前注文書を送った？`は`125日前注文書を送った。`、`126日前注文書を送った？`はunknown。`127日前家で証書を書いた`と`128日前駅で証書を書いた`がある状態で`家で証書を書いた？`は`127日前証書を家で書いた。`、`128日前家で証書を書いた？`はunknown。
+
+検証: event suite **421/421**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **17/17**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。negative confirmationと同じくwrite parserをquery segmentation oracleとして使う小さい変更で、leading time/adjunctのfalse topic化を防げる。残るlimitationは、range timeのoccurrence絞り込み、wo-less casual queryと`覚えてる？`のtopic-level matching、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

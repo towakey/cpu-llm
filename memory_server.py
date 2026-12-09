@@ -2997,6 +2997,9 @@ def parse_experience_casual_query(content):
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:
         return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
+    positive = parse_positive_wo_casual_event_query(content)
+    if positive:
+        return positive[0]
     match = re.fullmatch(r"([^をは？\s、。]{1,15})を(?:[^？]{1,15}(?:た|だ|ました)(?:ことある)?|覚えてる|覚えています)(?:か)?？", content)
     if match:
         return match.group(1)
@@ -3025,19 +3028,29 @@ def parse_positive_wo_casual_event_query(content):
     if not match:
         return None
     probe = match.group("body")
-    parsed = parse_event_write("昨日" + probe)
+    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    frame = "" if explicit_time else "昨日"
+    parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
         return None
-    return parsed[0], parsed[1]
+    return parsed[0], parsed[1], explicit_time
 
 
-def casual_positive_query_event_match(topic, query_event, event):
+def casual_positive_query_event_match(topic, query_event, event, explicit_time=False):
     query_parts = semantic_event_action_parts(topic, query_event)
     event_parts = semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
         return False
+    if explicit_time:
+        query_dates = time_target_dates(event_time_prefix(query_event))
+        if query_dates:
+            stored_dates = stored_event_dates(event)
+            if stored_dates and not query_dates.intersection(stored_dates):
+                return False
+            if not stored_dates and event_time_prefix(event) != event_time_prefix(query_event):
+                return False
     query_quantity, _query_adjunct, query_bare = split_event_action_quantity(query_parts[1])
     event_quantity, _event_adjunct, event_bare = split_event_action_quantity(event_parts[1])
     if query_quantity and query_quantity != event_quantity:
@@ -3401,10 +3414,10 @@ class Handler(BaseHTTPRequestHandler):
                         if casual_eq:
                             casual_positive = parse_positive_wo_casual_event_query(c)
                             if casual_positive and casual_positive[0] == event_topic:
-                                _positive_topic, positive_query_event = casual_positive
+                                _positive_topic, positive_query_event, positive_explicit_time = casual_positive
                                 topic_events = [
                                     event for event in topic_events
-                                    if casual_positive_query_event_match(event_topic, positive_query_event, event)
+                                    if casual_positive_query_event_match(event_topic, positive_query_event, event, positive_explicit_time)
                                 ]
                         if query_subject is not None:
                             expected_subject = canonical_subject_query(query_subject)

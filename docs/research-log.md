@@ -4349,3 +4349,20 @@ cpu-llmとの関係:
 検証: correction suite **150/150**、event suite **412/412**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
 
 判断: **採用**。bare correctionの既存frame推論を再利用し、date/topic明示がある場合だけexplicit targetへ差し替える小さい変更で済む。残るlimitationは、`3日前見なかった`のような`は`なしdate-only形(wo-drop correctionとstructural ambiguity)、`最後の2件`や複数occurrence参照、同一dateのsemantic duplicate群、range timeのoccurrence指定、複数独立会話multiplex時のdiscourse誤参照。
+
+## 2026-12-09 #238: 複数event参照のbare delete correction(採用)
+
+`最後のは嘘`は単一eventだけを削除できるが、回答に複数eventが並んだ後の`いや、最後の2件は嘘`は扱えなかった。ここで単にtopicやtime範囲から推測すると、subject-filtered queryやunknown queryをまたいだstale参照で破壊的な誤削除になりうる。そこで回答対象event列そのものをdiscourse stateとして保持する最小限の発話単位履歴を追加した。
+
+実装:
+
+- topic query / time queryが成功したとき、subject filter適用後のevent列を`DISCOURSE_LAST_EVENTS`へ保存する。unknown event/time queryではこの列だけを空にし、multi-deleteのstale参照を防ぐ
+- `いや、最後の2件は嘘` / `違う` / `違います`を追加。直近参照列の末尾N件だけを対象にし、N件未満しかない場合はreject
+- 各eventの削除は既存date-aware deletionを使う。time queryではそのtimeの絶対date、topic queryではeventの最新dateだけを削る。range timeや対象date不明はreject
+- event write後は参照列をその1件へresetし、full deleteされたeventは参照列からも除く。write連続だけで暗黙の複数件参照が育たないようにし、基本的には直前回答へ anchored な訂正だけを許す
+
+例: `5日前/3日前/2日前朗読をした`の後に`朗読の経験は？`へ`いや、最後の2件は嘘`とすると、最新2件だけ消えて`5日前朗読をした。`が残る。`2020年1月2日彼は何をした？`の後ならsubject-filter済みの`素描`と`色彩`だけが消え、同じ日の`プラネタリウム`は残る。残1件の状態で`最後の2件は嘘`としても無変化。
+
+検証: correction suite **158/158**、event suite **412/412**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/server-state変更でgeneration pathは不変。
+
+判断: **採用**。subject filter後の実回答参照列を保存するため、time/topic範囲から推測するより安全。残るlimitationは、圧縮表示で複数eventが1行へmergeされた場合の「件」とindex entryのずれ、同じcanonical eventの複数occurrenceを`回`単位で選ぶ表現、range timeのoccurrence指定、`直近2件`や`2つ`などの表記揺れ、複数独立会話multiplex時のglobal discourse誤参照。

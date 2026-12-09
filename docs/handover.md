@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#237)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#238)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#237反映)
+## 2026-12-09時点の状態と次の手(#238反映)
 
-### 12-06/09セッションの成果(#93-#237、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#238、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -145,6 +145,7 @@
 - Pixel/HyperPixel外部評価(#235): token pixel化そのものはcopy-cache token境界と不整合で保留。patch圧縮/MoD/foveated memoryだけ将来prototype候補。code/model変更なし
 - date-qualified bare delete correction(#236): `いや、3日前の映画は嘘`/`いや、3日前のは嘘`で明示dateの一意eventだけ削除。複数candidate/range time/欠損dateはreject。correction suite 137/137・event suite 412/412・全regression無退行
 - date-qualified polarity correction(#237): `いや、3日前は見なかった`/`いや、3日前の映画は見なかった`、positive inverseも明示dateの一意eventだけ対象化。date-onlyはraw textのexplicit `は`必須でwo-drop correctionと区別。correction suite 150/150・event suite 412/412・全regression無退行
+- multi-event bare delete(#238): `いや、最後の2件は嘘`を直前回答のsubject-filter済み参照列末尾N件限定で削除。件数不足/range time/date不明はreject。correction suite 158/158・event suite 412/412・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -162,7 +163,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #237】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #238】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

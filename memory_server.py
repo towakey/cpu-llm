@@ -1514,6 +1514,9 @@ DATE_TOPIC_POLARITY_RE = re.compile(
 DATE_POLARITY_RE = re.compile(
     r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?は(?P<action>[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした|た|んだ|いだ|ました))(?:です|だ)?。?$"
 )
+BARE_MULTI_DELETE_RE = re.compile(
+    r"^最後の(?P<count>[0-9]+|[一二三四五六七八九十])件(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
+)
 BARE_DELETE_ALL_RE = re.compile(
     r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
@@ -1527,6 +1530,25 @@ def parse_count_text(count_text):
 
 def topic_for_event(event):
     return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
+
+
+def bare_multi_delete(count):
+    if count <= 0 or len(DISCOURSE_LAST_EVENTS) < count:
+        return None
+    selected = []
+    for event in DISCOURSE_LAST_EVENTS[-count:]:
+        topic = topic_for_event(event)
+        if not topic:
+            return None
+        if DISCOURSE_LAST_TIME_WORD:
+            target_date = time_target_date(DISCOURSE_LAST_TIME_WORD)
+        else:
+            dates = sorted(stored_event_dates(event))
+            target_date = dates[-1] if dates else None
+        if not target_date or target_date not in stored_event_dates(event):
+            return None
+        selected.append((topic, event, target_date))
+    return "delete_events", selected
 
 
 def bare_correction_target():
@@ -2050,6 +2072,9 @@ def parse_event_correction(content):
         if old_event:
             return "delete", topic, old_event, target_date
         return None
+    bare_multi = BARE_MULTI_DELETE_RE.fullmatch(rest)
+    if bare_multi:
+        return bare_multi_delete(parse_count_text(bare_multi.group("count")))
     bare_delete_all = BARE_DELETE_ALL_RE.fullmatch(rest)
     if bare_delete_all and DISCOURSE_LAST_TIME_WORD:
         return "delete_time", DISCOURSE_LAST_TIME_WORD
@@ -2095,7 +2120,7 @@ def parse_event_correction(content):
 
 
 def _delete_experience_event_record(topic, event, target_date=None):
-    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_EVENTS
     events = experience_index.get(topic, [])
     if event not in events:
         return False
@@ -2122,6 +2147,7 @@ def _delete_experience_event_record(topic, event, target_date=None):
     if DISCOURSE_LAST_EVENT == event:
         DISCOURSE_LAST_EVENT = order[-1] if order else None
         DISCOURSE_LAST_EVENT_DATE = None
+    DISCOURSE_LAST_EVENTS = [candidate for candidate in DISCOURSE_LAST_EVENTS if candidate != event]
     save_experience_index(experience_index)
     return True
 
@@ -2144,6 +2170,7 @@ EVENT_DATE_KEY = "__dates__"
 DISCOURSE_LAST_EVENT = None
 DISCOURSE_LAST_EVENT_DATE = None
 DISCOURSE_LAST_TIME_WORD = None
+DISCOURSE_LAST_EVENTS = []
 
 
 def event_count(event):
@@ -2631,12 +2658,13 @@ def parse_event_write_discourse(content):
 
 
 def write_experience_event(topic, event):
-    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
     for conflict in exact_polarity_conflicts(topic, event):
         delete_experience_event(topic, conflict, event_write_date(event))
     DISCOURSE_LAST_EVENT = event
     DISCOURSE_LAST_EVENT_DATE = event_write_date(event)
     DISCOURSE_LAST_TIME_WORD = None
+    DISCOURSE_LAST_EVENTS = [event]
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     negative_repeat = event in events and event_is_negative(event)
@@ -3059,6 +3087,9 @@ def latest_user_memory_text(messages):
                         topic = topic_for_event(event)
                         if topic:
                             delete_experience_event(topic, event, target_date)
+                elif kind == "delete_events":
+                    for topic, event, target_date in event_correction[1]:
+                        delete_experience_event(topic, event, target_date)
                 elif kind == "delete_negative":
                     _, topic, event, negative_event, target_date = event_correction
                     delete_experience_event(topic, event, target_date)
@@ -3175,7 +3206,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -3222,11 +3253,13 @@ class Handler(BaseHTTPRequestHandler):
                             query_subject = None
                         time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:
+                            DISCOURSE_LAST_EVENTS = []
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
                             DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word, future=future_query)
                             DISCOURSE_LAST_TIME_WORD = time_word
+                            DISCOURSE_LAST_EVENTS = list(time_events)
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word, future_query, query_subject)
@@ -3243,12 +3276,14 @@ class Handler(BaseHTTPRequestHandler):
                             expected_subject = canonical_subject_query(query_subject)
                             topic_events = [event for event in topic_events if (event_subject(event) or "") == expected_subject]
                         if not topic_events:
+                            DISCOURSE_LAST_EVENTS = []
                             unknown_reply = event_topic + "の経験はまだ覚えていません。"
                         else:
                             DISCOURSE_LAST_EVENT = topic_events[-1]
                             dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))
                             DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
                             DISCOURSE_LAST_TIME_WORD = None
+                            DISCOURSE_LAST_EVENTS = list(topic_events)
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic, query_subject)

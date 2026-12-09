@@ -240,6 +240,22 @@ date_topic_negative_query = post("精読の経験は？")
 post("2日前速読をした")
 post("2日前速読を母とした")
 dated_ambiguous_polarity = srv.parse_event_correction("いや、2日前の速読はしなかった") is None
+post("5日前朗読をした")
+post("3日前朗読をした")
+post("2日前朗読をした")
+post("朗読の経験は？")
+multi_topic_delete_ack = post("いや、最後の2件は嘘")
+srv.memory_state = None
+multi_topic_delete_query = post("朗読の経験は？")
+multi_topic_insufficient = srv.parse_event_correction("いや、最後の2件は嘘") is None
+post("2020年1月2日彼が素描をした")
+post("2020年1月2日彼が色彩をした")
+post("2020年1月2日母とプラネタリウムを見た")
+post("2020年1月2日彼は何をした？")
+multi_time_delete_ack = post("いや、最後の2件は嘘")
+srv.memory_state = None
+multi_time_subject_query = post("2020年1月2日彼は何をした？")
+multi_time_general_query = post("2020年1月2日何をした？")
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -406,6 +422,14 @@ result = {
     "date_topic_negative_exact": date_topic_negative_query == "5日前精読をした\n3日前精読をしなかった。",
     "date_topic_negative_write_ok": srv.experience_index.get("精読") == ["5日前精読をした", "3日前精読をしなかった"],
     "dated_ambiguous_polarity": dated_ambiguous_polarity,
+    "multi_topic_delete_ack": multi_topic_delete_ack == "はい。",
+    "multi_topic_delete_exact": multi_topic_delete_query == "5日前朗読をした。",
+    "multi_topic_delete_write_ok": srv.experience_index.get("朗読") == ["5日前朗読をした"],
+    "multi_topic_insufficient": multi_topic_insufficient,
+    "multi_time_delete_ack": multi_time_delete_ack == "はい。",
+    "multi_time_subject_unknown": multi_time_subject_query == "2020年1月2日の経験はまだ覚えていません。",
+    "multi_time_general_exact": multi_time_general_query == "2020年1月2日プラネタリウムを母と見た。",
+    "multi_time_delete_write_ok": "素描" not in srv.experience_index and "色彩" not in srv.experience_index,
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

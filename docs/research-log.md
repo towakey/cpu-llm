@@ -4549,3 +4549,15 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **438/438**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。intent recognitionとmemory existence checkを分離する小さい修正で、positive queryとnegative queryのunknown応答を揃えられる。残るlimitationは、positive/negative併存そのもののtruth-status resolution、range/habit/scope negative、unsupported modifier付きnegative query、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #250: count/temporal queryのaction filteringとnumeric count surface(採用)
+
+#243-#247で`報告書を書いた？`系のcasual queryはaction-aware filteringするようになったが、`何回報告書を書いた？`や`いつ報告書を書いた？`ではleading `何回/いつ`を剥がしてtopicだけcanonicalizeし、retrieval側では元のquery文字列をaction parserへ入れていた。そのためaction filteringが効かず、同じtopicの`書いた/送った`が両方返った。さらにrepeated writeはinternal eventが`3回書いた`のようなnumeric count surfaceを持つため、`書いた` queryとのaction照合にも失敗していた。
+
+ユーザーからも「`○○について教えて`のように決められたワードでないと認識しない」という指摘があった。これは仕様上の根本制約で、現状はbase modelの自由文理解ではなくserver側parser/canonicalizationに依存している。今回はそのcoverageの穴として、`何回/いつ` lead付きqueryではstrip後のinner queryをpositive/negative filteringへ渡すように修正した。numeric count surfaceはdegree adverbと同じquantity slotとして分離し、quantity指定のないqueryは`3回書いた` eventへmatchする。query側に明示countがある場合は従来通りcount一致を要求する。
+
+例: `先週レポートを3回書いた`と`先週レポートを送った`がある状態で、`何回レポートを書いた？`は`先週レポートを3回書いた。`、`何回レポートを送った？`は`先週レポートを送った。`。`いつレポートを書いた？`/`いつレポートを送った？`も対応するactionだけを返す。
+
+検証: event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。leading query wordのcanonicalizationとretrieval filter入力を揃える小さい修正で、count/temporal queryでも#243のaction-aware semanticsを維持できる。残る根本制約は、自由文全体が決められたparser coverage依存なこと、range/habit/scope negative、truth-status resolution、count semanticsの自然言語的曖昧さ、真のmorphology解析なしのaction照合。

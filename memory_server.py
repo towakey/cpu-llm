@@ -942,18 +942,27 @@ def split_event_adjunct(action):
 
 def split_event_action_quantity(action):
     quantity = ""
-    for candidate in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ"):
+    quantity_candidates = ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ")
+    for candidate in quantity_candidates:
         if action.startswith(candidate):
             quantity = candidate
             action = action[len(candidate):]
             break
+    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])回", action)
+    if not quantity and count_match:
+        quantity = count_match.group(0)
+        action = action[count_match.end():]
     adjunct, bare = split_event_adjunct(action)
     if not quantity:
-        for candidate in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ"):
+        for candidate in quantity_candidates:
             if bare.startswith(candidate):
                 quantity = candidate
                 bare = bare[len(candidate):]
                 break
+        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])回", bare)
+        if not quantity and count_match:
+            quantity = count_match.group(0)
+            bare = bare[count_match.end():]
     return quantity, adjunct, bare
 
 
@@ -3112,10 +3121,14 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     return past_action_surface_match(query_bare, event_bare)
 
 
+COUNT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^何回[、]?")
+TEMPORAL_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?")
+
+
 def parse_count_experience_query(content):
     # `何回XをVた？` asks about past counts; the memory answer is the topic's canonical
     # counted surfaces, identical to the topic-experience answer, so strip and delegate
-    match = re.match(r"^何回[、]?", content)
+    match = COUNT_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if not match or match.end() >= len(content):
         return None
     return parse_experience_casual_query(content[match.end():])
@@ -3125,10 +3138,18 @@ def parse_temporal_experience_query(content):
     # `いつ映画を見た？` asks when; the answer is the topic's events, which already carry
     # their time surfaces, so strip the いつ lead and treat it as an experience query.
     # いつも/いつか are different words, not the when-question lead
-    match = re.match(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?", content)
+    match = TEMPORAL_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if not match or match.end() >= len(content):
         return None
     return parse_experience_casual_query(content[match.end():])
+
+
+def casual_structured_query_body(content):
+    for lead_re in (COUNT_EXPERIENCE_QUERY_LEAD_RE, TEMPORAL_EXPERIENCE_QUERY_LEAD_RE):
+        match = lead_re.match(content)
+        if match and match.end() < len(content):
+            return content[match.end():]
+    return content
 
 
 def parse_time_query(content):
@@ -3464,14 +3485,15 @@ class Handler(BaseHTTPRequestHandler):
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
                         if casual_eq:
-                            casual_negative = parse_negative_casual_event_query(c)
+                            structured_query_body = casual_structured_query_body(c)
+                            casual_negative = parse_negative_casual_event_query(structured_query_body)
                             if casual_negative and casual_negative[0] == event_topic:
                                 _negative_topic, negative_query_event, negative_explicit_time = casual_negative
                                 topic_events = [
                                     event for event in topic_events
                                     if negative_casual_query_event_match(event_topic, negative_query_event, event, negative_explicit_time, include_positive=True)
                                 ]
-                            casual_positive = parse_positive_casual_event_query(c)
+                            casual_positive = parse_positive_casual_event_query(structured_query_body)
                             if casual_positive and casual_positive[0] == event_topic:
                                 _positive_topic, positive_query_event, positive_explicit_time = casual_positive
                                 positive_time_frame_events = None

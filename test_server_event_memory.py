@@ -753,10 +753,14 @@ haneg_neg = post("いや、昨日パスタは作らなかった")
 srv.memory_state = None
 haneg_query = post("パスタの経験は？")
 countq_write = post("先週レポートを3回書いた")
+countq_send_write = post("先週レポートを送った")
 srv.memory_state = None
 countq_wo = post("何回レポートを書いた？")
+countq_send_wo = post("何回レポートを送った？")
 countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
+temporal_write_action = post("いつレポートを書いた？")
+temporal_send_action = post("いつレポートを送った？")
 mo_write = post("25日前蕎麦も打った")
 srv.memory_state = None
 mo_query = post("蕎麦の経験は？")
@@ -1142,7 +1146,10 @@ result = {
     "mo_query_exact": mo_query == "25日前蕎麦を打った。",
     "mo_multi_exact": mo_multi == "はい。",
     "countq_wo_exact": countq_wo == "先週レポートを3回書いた。",
+    "countq_send_wo_exact": countq_send_wo == "先週レポートを送った。",
     "countq_bare_exact": countq_bare == "先週レポートを3回書いた。",
+    "temporal_write_action_exact": temporal_write_action == "先週レポートを3回書いた。",
+    "temporal_send_action_exact": temporal_send_action == "先週レポートを送った。",
     "countq_unknown_honest": "まだ覚えていません" in countq_unknown,
     "haneg_ack": haneg_neg == "はい。",
     "haneg_negative_exact": haneg_query == "昨日パスタを作らなかった。",

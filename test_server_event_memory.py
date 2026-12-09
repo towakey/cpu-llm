@@ -838,6 +838,30 @@ negative_cross_adjunct_mismatch_rejected = srv.parse_experience_casual_query("�
 negative_cross_time_match = srv.parse_experience_casual_query("82日前起きなかった？") == "起き"
 negative_cross_time_mismatch_rejected = srv.parse_experience_casual_query("83日前起きなかった？") is None
 negative_cross_particle_rejected = srv.parse_experience_casual_query("図書館へ行かなかった？") is None
+negative_drop_write = post("91日前番茶飲まなかった")
+srv.memory_state = None
+negative_drop_query = post("番茶の経験は？")
+negative_drop_cross_query = post("番茶飲みませんでした？")
+negative_drop_reverse_write = post("92日前乗車券買いませんでした")
+srv.memory_state = None
+negative_drop_reverse_query = post("乗車券買わなかった？")
+negative_drop_godan_write = post("93日前味噌汁作らなかった")
+srv.memory_state = None
+negative_drop_godan_query = post("味噌汁の経験は？")
+negative_drop_suru_object_write = post("94日前企画書確認しなかった")
+srv.memory_state = None
+negative_drop_suru_object_query = post("企画書確認しませんでした？")
+negative_objectless_suru_write = post("95日前確認しなかった")
+srv.memory_state = None
+negative_objectless_suru_query = post("確認の経験は？")
+negative_drop_quantity_rejected = srv.parse_event_write("96日前少し番茶飲まなかった") is None
+negative_drop_marker_rejected = srv.parse_event_write("97日前番茶だけ飲まなかった") is None
+negative_drop_future_rejected = srv.parse_event_write("明日番茶飲まなかった") is None
+negative_drop_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日番茶しか飲まなかった", "昨日番茶も飲まなかった", "昨日ももも食べなかった", "昨日番茶だけは飲まなかった", "昨日番茶だけを飲まなかった"))
+negative_drop_topical_ha_parse = srv.parse_event_write("昨日番茶は飲まなかった") == ("番茶", "昨日番茶を飲まなかった")
+negative_drop_momo_write = post("98日前もも食べなかった")
+srv.memory_state = None
+negative_drop_momo_query = post("ももの経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -1359,6 +1383,31 @@ result = {
     "negative_cross_time_match": negative_cross_time_match,
     "negative_cross_time_mismatch_rejected": negative_cross_time_mismatch_rejected,
     "negative_cross_particle_rejected": negative_cross_particle_rejected,
+    "negative_drop_write_exact": negative_drop_write == "はい。",
+    "negative_drop_query_exact": negative_drop_query == "91日前番茶を飲まなかった。",
+    "negative_drop_query_actual": negative_drop_query,
+    "negative_drop_cross_exact": negative_drop_cross_query == "91日前番茶を飲まなかった。",
+    "negative_drop_cross_actual": negative_drop_cross_query,
+    "negative_drop_reverse_write_exact": negative_drop_reverse_write == "はい。",
+    "negative_drop_reverse_exact": negative_drop_reverse_query == "92日前乗車券を買いませんでした。",
+    "negative_drop_reverse_actual": negative_drop_reverse_query,
+    "negative_drop_godan_write_exact": negative_drop_godan_write == "はい。",
+    "negative_drop_godan_exact": negative_drop_godan_query == "93日前味噌汁を作らなかった。",
+    "negative_drop_godan_actual": negative_drop_godan_query,
+    "negative_drop_suru_object_write_exact": negative_drop_suru_object_write == "はい。",
+    "negative_drop_suru_object_exact": negative_drop_suru_object_query == "94日前企画書を確認しなかった。",
+    "negative_drop_suru_object_actual": negative_drop_suru_object_query,
+    "negative_objectless_suru_write_exact": negative_objectless_suru_write == "はい。",
+    "negative_objectless_suru_exact": negative_objectless_suru_query == "95日前確認しなかった。",
+    "negative_objectless_suru_actual": negative_objectless_suru_query,
+    "negative_drop_quantity_rejected": negative_drop_quantity_rejected,
+    "negative_drop_marker_rejected": negative_drop_marker_rejected,
+    "negative_drop_future_rejected": negative_drop_future_rejected,
+    "negative_drop_scope_rejected": negative_drop_scope_rejected,
+    "negative_drop_topical_ha_parse": negative_drop_topical_ha_parse,
+    "negative_drop_momo_write_exact": negative_drop_momo_write == "はい。",
+    "negative_drop_momo_exact": negative_drop_momo_query == "98日前ももを食べなかった。",
+    "negative_drop_momo_actual": negative_drop_momo_query,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

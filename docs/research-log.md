@@ -4126,3 +4126,22 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **370/370**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 13ms、新規fact query 21ms、event write 8ms、event query 23ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。negative memoryを自然な敬常体confirmationで使えるようになり、particle/time/adjunctの明確な不一致は混線しない。残るlimitationは、object casual query自体がtopic-levelで粗くpositive form queryにもnegative surfaceを返し得ること、object-form suru(`仕事をしなかった`)とparticle-less suru(`仕事しなかった`)のframe duplicateは未統合なこと、positive/negative矛盾のconflict resolution、wo-drop negative、range/habit/scope negativeは未対応なこと。
+
+## 2026-12-09 #225: wo-drop negative eventのcanonical object negative化(採用)
+
+positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegativeでは未対応で、`コーヒー飲まなかった`がhonest unknownのままだった。negativeもpositiveと同じくcanonicalな`を`形surfaceへ寄せ、既存のnegative retrieval/semantic duplicate/cross-register confirmationを再利用する。
+
+実装:
+
+- closed wo-drop lexiconのpositive敬体/常体pairからnegative敬常体を派生。`飲まなかった`↔`飲んだ`、`飲みませんでした`↔`飲みました`、`作らなかった`↔`作った`をcover
+- ichidan/suru風 noun verb/godanを区別し、`確認しなかった`/`予約しませんでした`と`渡さなかった`を分ける。`確認`や`予約`だけのobjectless suru negativeは従来通りparticle-less suruとして扱い、wo-drop object(`レポート確認しなかった`)だけcanonical object negative化する
+- `昨日番茶は飲まなかった`のtopical `は`はobject negativeと同じくcanonical `を`へ寄せる
+- quantity/degree、future/range/timeless、不明動詞は従来通りreject
+- negative scope粒子は意味を変えるのでreject: `だけ/のみ/こそ/すら/さえ/しか`、additive `も`。`もも`/`いも`はlexical endingとして誤rejectしないが、`ももも食べなかった`のようなadditive形はreject
+- これに伴い、explicit object negativeでも`番茶だけは/だけを飲まなかった`をbare objectへ誤canonicalizeしないようscope guardを追加
+
+例: `91日前番茶飲まなかった`→`91日前番茶を飲まなかった`、`92日前乗車券買いませんでした`→`92日前乗車券を買いませんでした`。casual confirmationは#224のcross-register照合で`番茶飲みませんでした？`↔`番茶を飲まなかった`が通る。
+
+検証: event suite **388/388**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 19ms、event write 16ms、event query 20ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。主要なcasual negative transitiveのgapをclosed lexiconで埋めつつ、scope/quantityの誤記憶は増やさない。残るlimitationは、closed lexicon外のwo-drop verbはhonest unknownのまま、`も`で終わる稀な固有名词はadditive ambiguityでrejectされ得ること、scope negativeそのものの意味表現は未対応なこと、negative correction/countとpositive/negative conflict resolutionは残ること。

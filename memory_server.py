@@ -1087,6 +1087,73 @@ def parse_negative_intransitive_write(normalized):
     return None
 
 
+POLITE_NEGATIVE_GODAN_ENDINGS = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}
+
+
+DROP_WO_SURU_STYLE_STEMS = {"確認し", "予約し"}
+_DROP_WO_NEGATIVE_TO_POSITIVE = None
+
+
+def drop_wo_negative_to_positive():
+    global _DROP_WO_NEGATIVE_TO_POSITIVE
+    if _DROP_WO_NEGATIVE_TO_POSITIVE is not None:
+        return _DROP_WO_NEGATIVE_TO_POSITIVE
+    result = {}
+    for polite in EVENT_DROP_WO_ACTIONS:
+        if not polite.endswith("ました"):
+            continue
+        stem = polite[:-len("ました")]
+        candidates = []
+        direct = stem + "た"
+        if direct in EVENT_DROP_WO_ACTIONS:
+            candidates.append(direct)
+        forms = polite_godan_past_forms(stem)
+        if stem.endswith("り"):
+            forms = forms + (stem[:-1] + "った",)
+        candidates.extend(form for form in forms if form != polite and form in EVENT_DROP_WO_ACTIONS and form not in candidates)
+        if len(candidates) != 1:
+            continue
+        positive_casual = candidates[0]
+        if stem in DROP_WO_SURU_STYLE_STEMS or (positive_casual == direct and not stem.endswith("し")):
+            casual_negative = stem + "なかった"
+        else:
+            negative_ending = POLITE_NEGATIVE_GODAN_ENDINGS.get(stem[-1:] or "")
+            if not negative_ending:
+                continue
+            casual_negative = stem[:-1] + negative_ending + "なかった"
+        result[casual_negative] = positive_casual
+        result[stem + "ませんでした"] = polite
+    _DROP_WO_NEGATIVE_TO_POSITIVE = result
+    return result
+
+
+def parse_negative_drop_wo_write(normalized):
+    for negative_action, positive_action in sorted(drop_wo_negative_to_positive().items(), key=lambda item: len(item[0]), reverse=True):
+        surrogate = negative_surrogate(normalized, negative_action, positive_action)
+        if not surrogate:
+            continue
+        drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(surrogate)
+        if not drop_wo:
+            continue
+        time_word = negative_write_time(drop_wo)
+        drop_marker = drop_wo.groupdict().get("drop_marker")
+        if time_word is None or drop_wo.groupdict().get("quantity") or (drop_marker and drop_marker != "は"):
+            return None
+        raw_topic = drop_wo.group("topic")
+        # negative scope particles are meaning-bearing. `もも/いも` are lexical endings;
+        # other trailing も is conservatively treated as additive scope rather than an object
+        if re.fullmatch(EVENT_TIME_PATTERN, raw_topic) or raw_topic in ("も", "で", "と") or raw_topic.endswith(("でも", "とか", "なんか", "しか")):
+            return None
+        if raw_topic.endswith("も") and raw_topic != "もも" and not raw_topic.endswith("いも"):
+            return None
+        topic = canonical_event_topic(raw_topic)
+        if topic is None:
+            return None
+        event = time_word + topic + "を" + event_adjunct_from_match(drop_wo) + negative_action
+        return topic, event
+    return None
+
+
 SURU_NEGATIVE_TO_POSITIVE = {"しなかった": "した", "しませんでした": "しました"}
 
 
@@ -1130,10 +1197,15 @@ def parse_negative_event_write(content, raw_content=None):
         return None
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(raw_content):
         return None
+    # restriction/exemplifying scope before an object marker changes negative meaning;
+    # do not canonicalize it away as a bare object
+    if re.search(r"(?:だけは|だけ|のみ|こそ|すら|さえ|しか)(?=を|は)", raw_content):
+        return None
     return (
         parse_negative_object_event_write(normalized)
         or parse_negative_movement_write(normalized)
         or parse_negative_intransitive_write(normalized)
+        or parse_negative_drop_wo_write(normalized)
         or parse_negative_suru_write(normalized)
     )
 
@@ -1979,9 +2051,6 @@ def without_duplicate_future_surfaces(events):
             latest[key] = (rank, event)
     keep = {event for _rank, event in latest.values()}
     return [event for event in events if future_surface_key(event) is None or event in keep]
-
-
-POLITE_NEGATIVE_GODAN_ENDINGS = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}
 
 
 def negative_past_action_surface_match(action_a, action_b):

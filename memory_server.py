@@ -1508,6 +1508,12 @@ DATE_TOPIC_DELETE_RE = re.compile(
 DATE_DELETE_RE = re.compile(
     r"^(?P<time>" + EVENT_TIME_PATTERN + r")の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
+DATE_TOPIC_POLARITY_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")の(?P<topic>[^をはがにへ？\s、。]{1,15})は(?P<action>[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした|た|んだ|いだ|ました))(?:です|だ)?。?$"
+)
+DATE_POLARITY_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?は(?P<action>[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした|た|んだ|いだ|ました))(?:です|だ)?。?$"
+)
 BARE_DELETE_ALL_RE = re.compile(
     r"^(?:全部|すべて)(?:の)?(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
@@ -1545,6 +1551,14 @@ def dated_correction_candidate(topic, time_word):
     if len(candidates) != 1:
         return None, None
     return candidates[0], target_date
+
+
+def dated_polarity_correction(topic, time_word, action):
+    event, target_date = dated_correction_candidate(topic, time_word)
+    if not event:
+        return None
+    correction_target = (topic, event, target_date)
+    return bare_negative_correction(action, correction_target) or bare_positive_correction(action, correction_target)
 
 
 def event_adjunct_from_match(match):
@@ -1763,11 +1777,11 @@ def timeless_negative_correction(rest):
     return "delete_negative", topic, positive_event, framed[1], target_date
 
 
-def bare_negative_correction(rest):
+def bare_negative_correction(rest, correction_target=None):
     bare_suru = rest in ("しなかった", "しませんでした")
     if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
         return None
-    topic, positive_event, target_date = bare_correction_target()
+    topic, positive_event, target_date = correction_target or bare_correction_target()
     if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or event_compound_topics(positive_event):
         return None
     frame = relative_time_for_date(positive_event, target_date)
@@ -1826,13 +1840,13 @@ def replace_negative_correction(topic, negative_event, positive_event, target_da
     return "replace_negative", topic, negative_event, positive_event, target_date
 
 
-def bare_positive_correction(rest):
+def bare_positive_correction(rest, correction_target=None):
     bare_suru = rest in ("した", "しました")
     if rest.endswith(("なかった", "ませんでした")):
         return None
     if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
         return None
-    topic, negative_event, target_date = bare_correction_target()
+    topic, negative_event, target_date = correction_target or bare_correction_target()
     if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
         return None
     frame = relative_time_for_date(negative_event, target_date)
@@ -1986,7 +2000,8 @@ def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
         return None
-    rest = normalize_event_text(prefix.group("rest"))
+    raw_rest = prefix.group("rest").strip()
+    rest = normalize_event_text(raw_rest)
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(
@@ -2015,6 +2030,13 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    date_topic_polarity = DATE_TOPIC_POLARITY_RE.fullmatch(raw_rest)
+    if date_topic_polarity:
+        return dated_polarity_correction(date_topic_polarity.group("topic"), date_topic_polarity.group("time"), date_topic_polarity.group("action"))
+    date_polarity = DATE_POLARITY_RE.fullmatch(raw_rest)
+    if date_polarity:
+        topic, _reference_event, _reference_date = bare_correction_target()
+        return dated_polarity_correction(topic, date_polarity.group("time"), date_polarity.group("action"))
     date_topic_delete = DATE_TOPIC_DELETE_RE.fullmatch(rest)
     if date_topic_delete:
         old_event, target_date = dated_correction_candidate(date_topic_delete.group("topic"), date_topic_delete.group("time"))

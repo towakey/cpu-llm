@@ -217,6 +217,29 @@ date_only_delete_ack = post("いや、6日前のは嘘")
 srv.memory_state = None
 date_only_delete_query = post("講演の経験は？")
 dated_missing_delete = srv.parse_event_correction("いや、2日前の講演は嘘") is None
+post("8日前速読をした")
+post("6日前速読をした")
+date_only_negative_ack = post("いや、6日前はしなかった")
+srv.memory_state = None
+date_only_negative_query = post("速読の経験は？")
+post("8日前速記しなかった")
+post("6日前速記しなかった")
+date_only_positive_ack = post("いや、6日前はした")
+srv.memory_state = None
+date_only_positive_query = post("速記の経験は？")
+post("5日前筆記をしなかった")
+post("3日前筆記をしなかった")
+date_topic_positive_ack = post("いや、3日前の筆記はしました")
+srv.memory_state = None
+date_topic_positive_query = post("筆記の経験は？")
+post("5日前精読をした")
+post("3日前精読をした")
+date_topic_negative_ack = post("いや、3日前の精読はしなかった")
+srv.memory_state = None
+date_topic_negative_query = post("精読の経験は？")
+post("2日前速読をした")
+post("2日前速読を母とした")
+dated_ambiguous_polarity = srv.parse_event_correction("いや、2日前の速読はしなかった") is None
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -367,6 +390,22 @@ result = {
     "date_only_delete_exact": date_only_delete_query == "4日前講演を聞いた。",
     "date_only_delete_write_ok": srv.experience_index.get("講演") == ["4日前講演を聞いた"],
     "dated_missing_delete": dated_missing_delete,
+    "date_only_negative_ack": date_only_negative_ack == "はい。",
+    "date_only_negative_exact": date_only_negative_query == "8日前速読をした\n6日前速読をしなかった。",
+    "date_only_negative_actual": date_only_negative_query,
+    "date_only_negative_write_ok": srv.experience_index.get("速読") == ["8日前速読をした", "6日前速読をしなかった", "2日前速読をした", "2日前速読を母とした"],
+    "date_only_positive_ack": date_only_positive_ack == "はい。",
+    "date_only_positive_exact": date_only_positive_query == "8日前速記しなかった\n6日前速記した。",
+    "date_only_positive_actual": date_only_positive_query,
+    "date_only_positive_write_ok": srv.experience_index.get("速記") == ["8日前速記しなかった", "6日前速記した"],
+    "date_topic_positive_ack": date_topic_positive_ack == "はい。",
+    "date_topic_positive_exact": date_topic_positive_query == "5日前筆記をしなかった\n3日前筆記をしました。",
+    "date_topic_positive_actual": date_topic_positive_query,
+    "date_topic_positive_write_ok": srv.experience_index.get("筆記") == ["5日前筆記をしなかった", "3日前筆記をしました"],
+    "date_topic_negative_ack": date_topic_negative_ack == "はい。",
+    "date_topic_negative_exact": date_topic_negative_query == "5日前精読をした\n3日前精読をしなかった。",
+    "date_topic_negative_write_ok": srv.experience_index.get("精読") == ["5日前精読をした", "3日前精読をしなかった"],
+    "dated_ambiguous_polarity": dated_ambiguous_polarity,
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

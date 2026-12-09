@@ -4332,3 +4332,20 @@ cpu-llmとの関係:
 検証: event suite **412/412**、correction suite **137/137**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
 
 判断: **採用**。複数dateを推測しないで、明示dateと一意candidateがある場合だけmutationするため既存の保守性を保てる。残るlimitationは、`3日前は見なかった`のようなdate-only polarity correction、`最後の2件`や複数occurrence参照、同一dateのsemantic duplicate群、range timeのoccurrence指定、複数独立会話multiplex時のdiscourse誤参照。
+
+## 2026-12-09 #237: date-qualified polarity correction(採用)
+
+#236で明示date付きdelete correctionを扱えるようにしたが、自然会話では削除だけでなく`いや、3日前は見なかった`や`いや、3日前の映画は見なかった`のように、特定dateのpolarityそのものを訂正する。既存bare correctionは直近参照eventだけを対象にするため、古いdateやtopicを明示した訂正には使えなかった。
+
+実装:
+
+- topic明示形`いや、3日前の映画は見なかった` / positive inverse `いや、4日前の製図はした`を追加
+- topic省略形`いや、3日前は見なかった` / `いや、4日前はした`は直前discourse targetまたは直近writeのtopicだけを使う
+- `#236`と同じく、指定time語の絶対dateを含むeventがtopic内でちょうど1件の場合だけ対象化し、既存bare negative/positive correctionへexplicit targetとして渡す。action mismatch、複数candidate、range time、欠損dateはreject
+- date-only形はraw correction textに`は`がある場合だけ受理する。`normalize_event_text`はtime後の`は`を落とすため、normalized textだけだと`3日前は見なかった`とwo-drop correction`3日前番茶飲まなかった`を区別できない。実際にnormalized textへ広げる試行では`番茶飲まなかった`をdate-only actionと誤認して既存correctionを壊したため、raw textのexplicit `は`を必須にした
+
+例: `8日前速読をした`と`6日前速読をした`がある状態で`いや、6日前はしなかった`とすると、6日前だけ`速読をしなかった`へ変わり8日前は残る。`8日前速記しなかった`と`6日前速記しなかった`への`いや、6日前はした`は、6日前だけpositiveへ置換する。topic明示でも同様に`3日前の筆記はしました`/`3日前の精読はしなかった`を扱える。同じdateに`速読をした`と`速読を母とした`がある場合は一意でないため無変化。
+
+検証: correction suite **150/150**、event suite **412/412**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser-only変更でgeneration pathは不変。
+
+判断: **採用**。bare correctionの既存frame推論を再利用し、date/topic明示がある場合だけexplicit targetへ差し替える小さい変更で済む。残るlimitationは、`3日前見なかった`のような`は`なしdate-only形(wo-drop correctionとstructural ambiguity)、`最後の2件`や複数occurrence参照、同一dateのsemantic duplicate群、range timeのoccurrence指定、複数独立会話multiplex時のdiscourse誤参照。

@@ -821,6 +821,23 @@ negative_adjunct_semdup_polite_write = post("87日前母と紙人形を見ませ
 srv.memory_state = None
 negative_adjunct_semdup_query = post("紙人形の経験は？")
 negative_adjunct_semdup_index_ok = srv.experience_index.get("紙人形") == ["87日前紙人形を母と見なかった", "87日前紙人形を母と見ませんでした"]
+negative_cross_object_query = post("吹奏楽を聞かなかった？")
+negative_cross_movement_query = post("図書館に行かなかった？")
+negative_cross_intrans_query = post("起きなかった？")
+negative_cross_suru_query = post("整理しなかった？")
+negative_reverse_movement_write = post("88日前営業所から帰らなかった")
+srv.memory_state = None
+negative_reverse_movement_query = post("営業所から帰りませんでした？")
+negative_reverse_intrans_write = post("89日前困らなかった")
+srv.memory_state = None
+negative_reverse_intrans_query = post("困りませんでした？")
+negative_reverse_suru_write = post("90日前暗算しなかった")
+srv.memory_state = None
+negative_reverse_suru_query = post("暗算しませんでした？")
+negative_cross_adjunct_mismatch_rejected = srv.parse_experience_casual_query("父と困らなかった？") is None
+negative_cross_time_match = srv.parse_experience_casual_query("82日前起きなかった？") == "起き"
+negative_cross_time_mismatch_rejected = srv.parse_experience_casual_query("83日前起きなかった？") is None
+negative_cross_particle_rejected = srv.parse_experience_casual_query("図書館へ行かなかった？") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -1321,6 +1338,27 @@ result = {
     "negative_adjunct_semdup_query_exact": negative_adjunct_semdup_query == "87日前紙人形を母と見ませんでした。",
     "negative_adjunct_semdup_query_actual": negative_adjunct_semdup_query,
     "negative_adjunct_semdup_index_nondestructive": negative_adjunct_semdup_index_ok,
+    "negative_cross_object_exact": negative_cross_object_query == "77日前吹奏楽を聞きませんでした。",
+    "negative_cross_object_actual": negative_cross_object_query,
+    "negative_cross_movement_exact": negative_cross_movement_query == "79日前図書館に行きませんでした。",
+    "negative_cross_movement_actual": negative_cross_movement_query,
+    "negative_cross_intrans_exact": negative_cross_intrans_query == "82日前起きませんでした。",
+    "negative_cross_intrans_actual": negative_cross_intrans_query,
+    "negative_cross_suru_exact": negative_cross_suru_query == "84日前整理しませんでした。",
+    "negative_cross_suru_actual": negative_cross_suru_query,
+    "negative_reverse_movement_write_exact": negative_reverse_movement_write == "はい。",
+    "negative_reverse_movement_exact": negative_reverse_movement_query == "88日前営業所から帰らなかった。",
+    "negative_reverse_movement_actual": negative_reverse_movement_query,
+    "negative_reverse_intrans_write_exact": negative_reverse_intrans_write == "はい。",
+    "negative_reverse_intrans_exact": negative_reverse_intrans_query == "89日前困らなかった。",
+    "negative_reverse_intrans_actual": negative_reverse_intrans_query,
+    "negative_reverse_suru_write_exact": negative_reverse_suru_write == "はい。",
+    "negative_reverse_suru_exact": negative_reverse_suru_query == "90日前暗算しなかった。",
+    "negative_reverse_suru_actual": negative_reverse_suru_query,
+    "negative_cross_adjunct_mismatch_rejected": negative_cross_adjunct_mismatch_rejected,
+    "negative_cross_time_match": negative_cross_time_match,
+    "negative_cross_time_mismatch_rejected": negative_cross_time_mismatch_rejected,
+    "negative_cross_particle_rejected": negative_cross_particle_rejected,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

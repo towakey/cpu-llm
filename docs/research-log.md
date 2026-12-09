@@ -4109,3 +4109,20 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **356/356**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 18ms、新規fact query 33ms、event write 14ms、event query 34ms、日本語wiki query 70ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。negative duplicateの表示ノイズをindex非破壊で減らし、adjunct付きpolite negative correctionの実bugも修正できた。残るlimitationは、negative cross-register casual confirmation(`見ませんでした`記憶への`見なかった？`)がexact surface中心で弱いこと、explicit negative correctionがnegative statusを書かずpositive削除だけなこと、positive/negative矛盾のconflict resolution、wo-drop negative、range/habit/scope negativeは未対応なこと。
+
+## 2026-12-09 #224: negative casual confirmationのcross-register照合(採用)
+
+#223でnegative敬常体をdisplay-layer統合しても、retrieval側はstored surfaceとの完全一致中心だった。例えば`82日前起きませんでした`を記憶していても、自然な`起きなかった？`ではmovement/intransitive/suru negativeのtopicを引けなかった。positive experience queryがtopic-levelなのに合わせ、negative confirmationもcross-registerで解決する。
+
+実装:
+
+- negative questionをterminal punctuationだけ落とし、timelessなら artificial `昨日` frameを前置して既存negative write parserでcanonicalize。time付きquestion(`82日前起きなかった？`)はframeを足さずexplicit timeとして扱う
+- query eventとstored negative eventをsemantic action分解し、negative敬常体照合で比較。`起きなかった？`は`起きませんでした`、`困りませんでした？`は`困らなかった`をtopic retrievalできる
+- movementの`に/へ/から`はaction keyに残し、`図書館へ行かなかった？`を`図書館に行きませんでした`へ誤照合しない
+- explicit time付きならstored eventの絶対dateと一致する場合だけ返す。`82日前`と`83日前`は混線させない
+- explicit adjunct付きならcanonical adjunct一致を要求する。adjunct-less queryはpositive experience queryと同じくtopic-levelなので、adjunct付きeventを広めに返し得る
+- object negativeは従来のobject casual segmentationが既に広いため、主な改善対象はmovement/intransitive/suru negative
+
+検証: event suite **370/370**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 13ms、新規fact query 21ms、event write 8ms、event query 23ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。negative memoryを自然な敬常体confirmationで使えるようになり、particle/time/adjunctの明確な不一致は混線しない。残るlimitationは、object casual query自体がtopic-levelで粗くpositive form queryにもnegative surfaceを返し得ること、object-form suru(`仕事をしなかった`)とparticle-less suru(`仕事しなかった`)のframe duplicateは未統合なこと、positive/negative矛盾のconflict resolution、wo-drop negative、range/habit/scope negativeは未対応なこと。

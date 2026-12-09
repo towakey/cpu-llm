@@ -2416,6 +2416,32 @@ def parse_experience_casual_query(content):
             for event in events:
                 if event_is_negative(event) and re.fullmatch(re.escape(event[len(event_time_prefix(event)):]) + r"(?:か)?？", content):
                     return topic
+        # casual confirmation is topic-level like positive experience queries. compare the
+        # negative action/particle across register; an explicit query adjunct must match,
+        # while an adjunct-less query may recall any adjunct-bearing event for the topic
+        probe = re.sub(r"(?:か)?？$", "", content)
+        frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
+        parsed = parse_event_write(frame + probe)
+        if parsed:
+            query_topic, query_event = parsed
+            query_parts = semantic_event_action_parts(query_topic, query_event)
+            if query_parts and event_is_negative(query_event):
+                explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+                query_dates = time_target_dates(event_time_prefix(query_event)) if explicit_time else set()
+                for event in experience_index.get(query_topic, []):
+                    if not event_is_negative(event):
+                        continue
+                    if query_dates:
+                        stored_dates = stored_event_dates(event)
+                        if stored_dates and not query_dates.intersection(stored_dates):
+                            continue
+                        if not stored_dates and event_time_prefix(event) != event_time_prefix(query_event):
+                            continue
+                    event_parts = semantic_event_action_parts(query_topic, event)
+                    if event_parts and query_parts[0] and event_parts[0] != query_parts[0]:
+                        continue
+                    if event_parts and past_action_surface_match(event_parts[1], query_parts[1]):
+                        return query_topic
     intransitive = re.fullmatch(r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:ことある)?(?:か)?？", content)
     if intransitive:
         return EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]

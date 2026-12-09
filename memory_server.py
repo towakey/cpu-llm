@@ -927,10 +927,15 @@ def event_action_from_match(match):
 
 
 def split_event_adjunct(action):
+    # polite negative `ませんでした` contains で but it is auxiliary morphology, not a place adjunct
+    negative_auxiliary = ""
+    if action.endswith("ませんでした"):
+        negative_auxiliary = "ませんでした"
+        action = action[:-len(negative_auxiliary)]
     match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と|が))+)(?P<rest>.+)", action)
     if match:
-        return match.group("adjunct"), match.group("rest")
-    return "", action
+        return match.group("adjunct"), match.group("rest") + negative_auxiliary
+    return "", action + negative_auxiliary
 
 
 def split_event_action_quantity(action):
@@ -1976,6 +1981,22 @@ def without_duplicate_future_surfaces(events):
     return [event for event in events if future_surface_key(event) is None or event in keep]
 
 
+POLITE_NEGATIVE_GODAN_ENDINGS = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}
+
+
+def negative_past_action_surface_match(action_a, action_b):
+    def polite_matches(polite, casual):
+        if not polite.endswith("ませんでした") or not casual.endswith("なかった"):
+            return False
+        stem = polite[:-len("ませんでした")]
+        if casual == stem + "なかった":
+            return True
+        negative_ending = POLITE_NEGATIVE_GODAN_ENDINGS.get(stem[-1:] or "")
+        return bool(negative_ending and casual == stem[:-1] + negative_ending + "なかった")
+
+    return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
+
+
 def past_action_surface_match(action_a, action_b):
     if action_a.startswith(("に", "へ")) or action_b.startswith(("に", "へ")):
         if action_a[:1] != action_b[:1]:
@@ -1994,7 +2015,11 @@ def past_action_surface_match(action_a, action_b):
             return True
         return bool(stem.endswith("り") and casual == stem[:-1] + "った")
 
-    return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
+    return (
+        polite_matches(action_a, action_b)
+        or polite_matches(action_b, action_a)
+        or negative_past_action_surface_match(action_a, action_b)
+    )
 
 
 def object_event_action_parts(topic, event):
@@ -2009,7 +2034,8 @@ def intransitive_event_action_parts(topic, event):
     if topic not in EVENT_INTRANSITIVE_ACTION_TOPICS.values():
         return None
     rest = event[len(event_time_prefix(event)):]
-    for action in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True):
+    negative_actions = tuple(INTRANSITIVE_NEGATIVE_TO_POSITIVE)
+    for action in sorted(tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + negative_actions, key=len, reverse=True):
         if rest.endswith(action):
             return rest[:-len(action)], action
     return None
@@ -2017,7 +2043,7 @@ def intransitive_event_action_parts(topic, event):
 
 def suru_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
-    for action in ("しました", "した"):
+    for action in ("しました", "した", "しませんでした", "しなかった"):
         if not rest.endswith(action):
             continue
         stem = rest[:-len(action)]
@@ -2028,11 +2054,11 @@ def suru_event_action_parts(topic, event):
 
 def movement_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
-    for particle in ("に", "へ"):
-        for action in MOVEMENT_PAST_ACTIONS:
+    for particle in ("に", "へ", "から"):
+        for action in MOVEMENT_PAST_ACTIONS + tuple(MOVEMENT_NEGATIVE_TO_POSITIVE):
             suffix = topic + particle + action
             if rest.endswith(suffix):
-                # keep the movement particle in the action key; に/へ are close but not collapse-equivalent
+                # keep the movement particle in the action key; different particles are not collapse-equivalent
                 return rest[:-len(suffix)], particle + action
     return None
 

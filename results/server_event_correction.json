@@ -8,6 +8,10 @@
   "bare_unknown_ok": true,
   "bare_delete_ok": true,
   "music_ok": true,
+  "polite_negative_correction_ack": true,
+  "polite_negative_correction_exact": true,
+  "polite_negative_correction_query_actual": "舞台の経験はまだ覚えていません。",
+  "polite_negative_delete_ok": true,
   "delete_ok": true,
   "order_ok": true,
   "count_ok": true

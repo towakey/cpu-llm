@@ -789,6 +789,38 @@ negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("
 negative_type_range_rejected = all(srv.parse_event_write(text) is None for text in ("先週歯医者に行かなかった", "先週疲れなかった", "先週勉強しなかった"))
 negative_type_future_rejected = all(srv.parse_event_write(text) is None for text in ("明日歯医者に行かなかった", "明日疲れなかった", "明日勉強しなかった"))
 negative_movement_present_rejected = srv.parse_event_write("昨日歯医者に行かない") is None
+negative_semdup_write = post("85日前影絵を見なかった")
+negative_semdup_polite_write = post("85日前影絵を見ませんでした")
+srv.memory_state = None
+negative_semdup_query = post("影絵の経験は？")
+negative_semdup_index_ok = srv.experience_index.get("影絵") == ["85日前影絵を見なかった", "85日前影絵を見ませんでした"]
+movement_negative_semdup_write = post("78日前市民プールに行きませんでした")
+srv.memory_state = None
+movement_negative_semdup_query = post("市民プールの経験は？")
+movement_negative_semdup_index_ok = len(srv.experience_index.get("市民プール", [])) == 2
+movement_source_negative_semdup_write = post("80日前支店から帰りませんでした")
+srv.memory_state = None
+movement_source_negative_semdup_query = post("支店の経験は？")
+movement_source_negative_semdup_index_ok = len(srv.experience_index.get("支店", [])) == 2
+intrans_negative_semdup_write = post("81日前笑いませんでした")
+srv.memory_state = None
+intrans_negative_semdup_query = post("笑いの経験は？")
+intrans_negative_semdup_index_ok = len(srv.experience_index.get("笑い", [])) == 2
+suru_negative_semdup_write = post("83日前暗記しませんでした")
+srv.memory_state = None
+suru_negative_semdup_query = post("暗記の経験は？")
+suru_negative_semdup_index_ok = len(srv.experience_index.get("暗記", [])) == 2
+negative_surface_match_ok = srv.past_action_surface_match("見なかった", "見ませんでした") and srv.past_action_surface_match("飲まなかった", "飲みませんでした") and not srv.past_action_surface_match("見た", "見ませんでした")
+movement_source_positive_semdup_write = post("86日前倉庫から帰った")
+movement_source_positive_semdup_polite_write = post("86日前倉庫から帰りました")
+srv.memory_state = None
+movement_source_positive_semdup_query = post("倉庫の経験は？")
+movement_source_positive_semdup_index_ok = len(srv.experience_index.get("倉庫", [])) == 2
+negative_adjunct_semdup_write = post("87日前母と紙人形を見なかった")
+negative_adjunct_semdup_polite_write = post("87日前母と紙人形を見ませんでした")
+srv.memory_state = None
+negative_adjunct_semdup_query = post("紙人形の経験は？")
+negative_adjunct_semdup_index_ok = srv.experience_index.get("紙人形") == ["87日前紙人形を母と見なかった", "87日前紙人形を母と見ませんでした"]
 server.shutdown()
 server.server_close()
 result = {
@@ -1257,6 +1289,38 @@ result = {
     "negative_type_range_rejected": negative_type_range_rejected,
     "negative_type_future_rejected": negative_type_future_rejected,
     "negative_movement_present_rejected": negative_movement_present_rejected,
+    "negative_semdup_write_exact": negative_semdup_write == "はい。",
+    "negative_semdup_polite_write_exact": negative_semdup_polite_write == "はい。",
+    "negative_semdup_query_exact": negative_semdup_query == "85日前影絵を見ませんでした。",
+    "negative_semdup_query_actual": negative_semdup_query,
+    "negative_semdup_index_nondestructive": negative_semdup_index_ok,
+    "movement_negative_semdup_write_exact": movement_negative_semdup_write == "はい。",
+    "movement_negative_semdup_query_exact": movement_negative_semdup_query == "78日前市民プールに行きませんでした。",
+    "movement_negative_semdup_query_actual": movement_negative_semdup_query,
+    "movement_negative_semdup_index_nondestructive": movement_negative_semdup_index_ok,
+    "movement_source_negative_semdup_write_exact": movement_source_negative_semdup_write == "はい。",
+    "movement_source_negative_semdup_query_exact": movement_source_negative_semdup_query == "80日前支店から帰りませんでした。",
+    "movement_source_negative_semdup_query_actual": movement_source_negative_semdup_query,
+    "movement_source_negative_semdup_index_nondestructive": movement_source_negative_semdup_index_ok,
+    "intrans_negative_semdup_write_exact": intrans_negative_semdup_write == "はい。",
+    "intrans_negative_semdup_query_exact": intrans_negative_semdup_query == "81日前笑いませんでした。",
+    "intrans_negative_semdup_query_actual": intrans_negative_semdup_query,
+    "intrans_negative_semdup_index_nondestructive": intrans_negative_semdup_index_ok,
+    "suru_negative_semdup_write_exact": suru_negative_semdup_write == "はい。",
+    "suru_negative_semdup_query_exact": suru_negative_semdup_query == "83日前暗記しませんでした。",
+    "suru_negative_semdup_query_actual": suru_negative_semdup_query,
+    "suru_negative_semdup_index_nondestructive": suru_negative_semdup_index_ok,
+    "negative_surface_match_ok": negative_surface_match_ok,
+    "movement_source_positive_semdup_write_exact": movement_source_positive_semdup_write == "はい。",
+    "movement_source_positive_semdup_polite_write_exact": movement_source_positive_semdup_polite_write == "はい。",
+    "movement_source_positive_semdup_query_exact": movement_source_positive_semdup_query == "86日前倉庫から帰りました。",
+    "movement_source_positive_semdup_query_actual": movement_source_positive_semdup_query,
+    "movement_source_positive_semdup_index_nondestructive": movement_source_positive_semdup_index_ok,
+    "negative_adjunct_semdup_write_exact": negative_adjunct_semdup_write == "はい。",
+    "negative_adjunct_semdup_polite_write_exact": negative_adjunct_semdup_polite_write == "はい。",
+    "negative_adjunct_semdup_query_exact": negative_adjunct_semdup_query == "87日前紙人形を母と見ませんでした。",
+    "negative_adjunct_semdup_query_actual": negative_adjunct_semdup_query,
+    "negative_adjunct_semdup_index_nondestructive": negative_adjunct_semdup_index_ok,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

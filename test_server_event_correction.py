@@ -53,6 +53,10 @@ post("今日音楽を聞いた")
 post("映画の経験は？")
 post("いや、最後のは嘘")
 bare_unknown = post("映画の経験は？")
+post("昨日母と舞台を見た")
+polite_negative_correction_ack = post("いや、昨日母と舞台を見ませんでした")
+srv.memory_state = None
+polite_negative_correction_query = post("舞台の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -65,6 +69,10 @@ result = {
     "bare_unknown_ok": bare_unknown == "映画の経験はまだ覚えていません。",
     "bare_delete_ok": "映画" not in srv.experience_index,
     "music_ok": srv.experience_index.get("音楽") == ["今日音楽を聞いた"],
+    "polite_negative_correction_ack": polite_negative_correction_ack == "はい。",
+    "polite_negative_correction_exact": polite_negative_correction_query == "舞台の経験はまだ覚えていません。",
+    "polite_negative_correction_query_actual": polite_negative_correction_query,
+    "polite_negative_delete_ok": "舞台" not in srv.experience_index,
     "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

@@ -4093,3 +4093,19 @@ copula-less形容詞fact(`猫はかわいい`)は既存regexで扱えていた�
 検証: event suite **331/331**、correction suite **9/9**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 16ms、新規fact query 34ms、event write 15ms、event query 35ms、日本語wiki query 61ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。positive eventと同じ構造のnegative surfaceをwrong memory化せず保持できる。ただし真のnegative semanticsではなくsurface memoryである。残るlimitationは大きい: wo-drop negative(`コーヒー飲まなかった`)、negative敬常体semantic duplicate統合、positive/negative矛盾のconflict resolution、explicit negative correctionのnegative status化、movement/intransitive/suru negativeのcorrection/count、range/habit/degree/scope negative、adjunct-order違いのcasual negative確認は未対応。positive form queryでもnegative surfaceが証拠として返り得るが、それはpositive occurrenceの肯定ではない。
+
+## 2026-12-09 #223: negative敬常体semantic duplicate統合とpolite negative修正(採用)
+
+#222でnegative eventをmovement/intransitive/suruへ広げた結果、同じ非発生を`見なかった`/`見ませんでした`で二度書くとtopic/time queryへ両方表示されるようになった。positive eventでは#185/#198で敬常体semantic duplicateをdisplay-layer統合済みなので、negativeにも同じ非破壊統合を適用する。また調査中に、polite negative `ませんでした`内部の`で`をplace adjunctとして誤分割し、semantic groupingだけでなくadjunct付きpolite negative correctionも壊れていた既存bugを見つけたため同時修正した。
+
+実装:
+
+- negative敬常体action照合を追加。ichidan/suru系は`見なかった`↔`見ませんでした`のように同じstem、godanはpolite stemの最後をa-rowへ写して`飲みませんでした`↔`飲まなかった`、`行きませんでした`↔`行かなかった`を照合
+- object/movement/intransitive/suru negativeをsemantic event action分解へ追加し、同一topic/date/adjunct/particleならdisplay-layerで最新surfaceだけ返す。indexは非破壊
+- movement semantic分解をsource particle`から`にも拡張し、negativeだけでなくpositive source movement(`倉庫から帰った/帰りました`)の敬常体duplicateも統合
+- `split_event_adjunct`で`ませんでした`をauxiliaryとして保護し、`見ませんで`をfake place adjunctへ誤分割しないように修正。これにより`いや、昨日母と舞台を見ませんでした`のpolite negative correctionも正しくpositive eventを削除できることをe2e追加確認
+- positiveとnegativeは照合しない。`見た`↔`見ませんでした`は別主張なのでmergeしない
+
+検証: event suite **356/356**、correction suite **12/12**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 18ms、新規fact query 33ms、event write 14ms、event query 34ms、日本語wiki query 70ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。negative duplicateの表示ノイズをindex非破壊で減らし、adjunct付きpolite negative correctionの実bugも修正できた。残るlimitationは、negative cross-register casual confirmation(`見ませんでした`記憶への`見なかった？`)がexact surface中心で弱いこと、explicit negative correctionがnegative statusを書かずpositive削除だけなこと、positive/negative矛盾のconflict resolution、wo-drop negative、range/habit/scope negativeは未対応なこと。

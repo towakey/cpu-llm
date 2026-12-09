@@ -4561,3 +4561,18 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。leading query wordのcanonicalizationとretrieval filter入力を揃える小さい修正で、count/temporal queryでも#243のaction-aware semanticsを維持できる。残る根本制約は、自由文全体が決められたparser coverage依存なこと、range/habit/scope negative、truth-status resolution、count semanticsの自然言語的曖昧さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #251: fact query自然文coverage拡張とquery/write混線防止(採用)
+
+ユーザーの「`○○について教えて`のように決められたワードでないと認識しない」という指摘を受けて、fact queryのcoverageを診断した。既存regexは`の意味は？`や`詳しく教えて`系を正式suffixとして持たず、genericな`は？`/`教えて$`がmodifierごとtopicへ吸収していた。例えば`映画の意味は？`はtopic `映画の意味`、`映画を詳しく教えて`はtopic `映画を詳しく`と誤認していた。
+
+実装:
+
+- `の意味は？`、`の意味を教えて`、`詳しく教えて`、`が知りたい`、`のこと知りたい`、`ってどんなもの？`、`何か教えて`、`説明してほしい`、`詳しく説明して`などの高頻度query suffixを、generic suffixより前へ追加
+- query/write混線を防ぐため、fact query regexに一致する入力はcopula-less fact writeと判定しない
+
+後者は実害を伴うbugだった。`犬って何か教えて`はinterrogative marker `？`を持たないため、copula-less noun write heuristicが`犬は何か教えて`というfactとして受理し、persistent knowledgeを汚染した。query regex除外を入れると同入力はwriteせず、既存factを正しく返す。
+
+検証: realworld stressはparaphrase **19/19**を含む **46/46**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/canonicalization変更でbase generation pathは不変。
+
+判断: **採用**。高頻度な自然文queryを正しいtopicへ寄せ、queryによるknowledge汚染も防げる。残る根本制約は、自由文全体が決められたparser coverage依存なこと、否定/希求/比較/複合質問のintent分類、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。

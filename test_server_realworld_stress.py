@@ -103,6 +103,22 @@ chat("鼠は小動物だよ")
 check("writeform", "鼠は何ですか？", "小動物です。")
 check("paraphrase", "犬は？", "大型の哺乳類です。")
 check("paraphrase", "猫？", "大型猫科動物です。")
+# broader natural query coverage; the regex must strip modifiers rather than absorb them into topic
+for query in (
+    "犬の意味は？",
+    "犬の意味を教えて",
+    "犬について詳しく教えて",
+    "犬を詳しく教えて",
+    "犬が知りたい",
+    "犬のこと知りたい",
+    "犬ってどんなもの？",
+    "犬って何か教えて",
+    "犬って何なのか教えて",
+    "犬のことを説明して",
+    "犬について説明してほしい",
+    "犬を詳しく説明して",
+):
+    check("paraphrase", query, "大型の哺乳類です。")
 
 server.shutdown()
 server.server_close()

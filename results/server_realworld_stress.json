@@ -29,8 +29,8 @@
       "total": 2
     },
     "paraphrase": {
-      "exact": 7,
-      "total": 7
+      "exact": 19,
+      "total": 19
     },
     "correction-seq": {
       "exact": 1,
@@ -46,6 +46,6 @@
     }
   },
   "failures": [],
-  "rows": 34,
+  "rows": 46,
   "weather_noise_not_fact": true
 }

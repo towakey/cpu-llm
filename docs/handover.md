@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#250)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#251)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#250反映)
+## 2026-12-09時点の状態と次の手(#251反映)
 
-### 12-06/09セッションの成果(#93-#250、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#251、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -158,6 +158,7 @@
 - negative casual occurrence filtering(#248): `131日前帳簿を書かなかった？`で別日positiveを除外し、timeless queryでは同action positiveを反証として残す。negative wrong-timeのpositive regex fallthroughも防止。event suite 436/436・全regression無退行
 - negative wrong-time intent分離(#249): parse可能なnegative queryはmemory一致なしでもtopic intent化し、候補なしならevent unknown、query dateのpositiveは反証応答。`83日前起きなかった？`は`起き` unknown、`130日前帳簿を書かなかった？`はpositive counterevidence。event suite 438/438・全regression無退行
 - count/temporal action filtering(#250): `何回/いつ` lead付きqueryはinner queryをaction filteringし、`3回書いた` numeric count surfaceもquantity slotとして照合。`何回レポートを書いた？`/`いつレポートを送った？`が対応actionだけを返す。event suite 441/441・全regression無退行。ユーザー指摘通り自由文理解は依然canonicalization coverage依存
+- fact query coverage拡張(#251): `の意味は？`/`詳しく教えて`/`が知りたい`/`説明してほしい`等をtopicへ正規化し、`犬って何か教えて`がcopula-less writeとしてknowledge汚染するbugも防止。realworld 46/46(paraphrase 19/19)・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -175,7 +176,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #250】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #251】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

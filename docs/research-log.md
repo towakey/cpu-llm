@@ -4499,3 +4499,20 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: event suite **425/425**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **20/20**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
 
 判断: **採用**。indexed topic oracleに依存する限定的な変換だが、既存fallbackを残したままwo-less queryの主要なaction混線を小さく抑えられる。残るlimitationは、wo-less queryのleading time/adjunct、`覚えてる？`のtopic-level matching、unindexed topicのmis-segmentation、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #247: leading time/adjunct付きwo-less casual query segmentation(採用)
+
+#246ではsimple wo-less queryをtopic prefix前提で処理していたため、`125日前注文書送った？`や`家で証書書いた？`はstructured filterへ乗らなかった。explicit `を` queryではwrite parserがleading time/adjunctを解釈できるため、wo-lessでもtopic位置をprefix限定せず、topicの直後へだけ`を`/`に`を補って同じparserへ通す。
+
+実装:
+
+- wo-less query body内でindexed topicを longest-match順に検索し、topic前のtextはtime/adjunct/subject candidateとして残したまま、topic直後へ`を`を補う。movement verbなら従来通り`に`を補う
+- probeがtime語で始まる場合はexplicit timeとして扱い、day precision/range occurrence filteringを#244/#245と同じく適用する。timeless queryだけ従来通り`昨日`を仮置きする
+- `映画館で映画見た？`のようなnested nounでは、同じ位置のlonger topic(`映画館`)を優先し、shorter topic(`映画`)がそのprefixを誤ってobject化しないようにする。particleで始まるactionはtopic boundary誤りとして候補を捨て、後ろの真正なtopic occurrenceを再探索する
+- parseできない場合は従来のtopic-level fallbackへ落ちる
+
+例: `124日前注文書を作成した`と`125日前注文書を送った`がある状態で`125日前注文書送った？`は`125日前注文書を送った。`、`126日前注文書送った？`はunknown。`127日前家で証書を書いた`と`128日前駅で証書を書いた`がある状態で`家で証書書いた？`は`127日前証書を家で書いた。`、`128日前家で証書書いた？`はunknown。`先週証明書書いた？`はrange内の`3日前証明書を書いた。`だけを返し、`先月証明書書いた？`はunknown。`映画館で映画見た？`はtopicを`映画館`でなく`映画`と判定し、canonical query eventは`昨日映画を映画館で見た`になる。
+
+検証: event suite **430/430**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。topic境界は依然としてindex oracle依存だが、explicit `を` queryと同じtime/adjunct/range semanticsへwo-less queryを乗せられる。残るlimitationは、`覚えてる？`のtopic-level matching、unindexed topicのmis-segmentation、nested nounの語彙依存性、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

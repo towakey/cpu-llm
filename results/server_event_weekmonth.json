@@ -2,6 +2,8 @@
   "certificate_week_exact": true,
   "certificate_weekend_exact": true,
   "certificate_month_unknown": true,
+  "certificate_woless_week_exact": true,
+  "certificate_woless_month_unknown": true,
   "week_answer": "先週映画を見ました\n先週末舞台を見た\n3日前寿司を食べました\n3日前証明書を書いた。",
   "week_has_movie": true,
   "week_has_sushi": true,

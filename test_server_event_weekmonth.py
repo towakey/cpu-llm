@@ -47,6 +47,8 @@ srv.memory_state = None
 certificate_week_answer = post("先週証明書を書いた？")
 certificate_weekend_answer = post("先週末証明書を書いた？")
 certificate_month_answer = post("先月証明書を書いた？")
+certificate_woless_week_answer = post("先週証明書書いた？")
+certificate_woless_month_answer = post("先月証明書書いた？")
 week_answer = post("先週は何をした？")
 weekend_answer = post("先週末は何をした？")
 current_weekend_answer = post("今週末は何をする？")
@@ -61,6 +63,8 @@ result = {
     "certificate_week_exact": certificate_week_answer == "3日前証明書を書いた。",
     "certificate_weekend_exact": certificate_weekend_answer == "3日前証明書を書いた。",
     "certificate_month_unknown": certificate_month_answer == "証明書の経験はまだ覚えていません。",
+    "certificate_woless_week_exact": certificate_woless_week_answer == "3日前証明書を書いた。",
+    "certificate_woless_month_unknown": certificate_woless_month_answer == "証明書の経験はまだ覚えていません。",
     "week_answer": week_answer,
     "week_has_movie": "映画を見ました" in week_answer,
     "week_has_sushi": "寿司を食べました" in week_answer,   # day-precision event inside range

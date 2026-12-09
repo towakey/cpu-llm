@@ -3044,18 +3044,25 @@ def parse_positive_woless_casual_event_query(content):
         return None
     body = match.group("body")
     topics = [key for key in experience_index.keys() if not key.startswith("__")]
+    blocked_positions = set()
     for topic in sorted(topics, key=len, reverse=True):
-        if not body.startswith(topic):
-            continue
-        action = body[len(topic):]
-        if not action:
-            continue
-        if re.fullmatch(MOVEMENT_VERB_PAST, action):
-            parsed = parse_event_write("昨日" + topic + "に" + action)
-        else:
-            parsed = parse_event_write("昨日" + topic + "を" + action)
-        if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
-            return parsed[0], parsed[1], False
+        start = 0
+        while True:
+            pos = body.find(topic, start)
+            if pos < 0:
+                break
+            if pos not in blocked_positions:
+                action = body[pos + len(topic):]
+                if action and not action.startswith(("で", "に", "へ", "と", "が", "は")):
+                    particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"
+                    probe = body[:pos] + topic + particle + action
+                    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+                    frame = "" if explicit_time else "昨日"
+                    parsed = parse_event_write(frame + probe)
+                    if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
+                        return parsed[0], parsed[1], explicit_time
+                blocked_positions.add(pos)
+            start = pos + 1
     return None
 
 

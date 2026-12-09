@@ -318,6 +318,10 @@ daypart_particle_parse_ok = all(
     srv.parse_event_write(text) == ("映画", "昨日映画を見た")
     for text in ("昨日夜に映画を見た", "昨日夜は映画を見た", "昨日夜、映画を見た")
 )
+daypart_meridiem_parse_ok = all(
+    srv.parse_event_write(text) == ("映画", "昨日映画を見た")
+    for text in ("昨日午後に映画を見た", "昨日午後は映画を見た", "昨日午後、映画を見た", "昨日の午後に映画を見た", "昨日の午前中は映画を見た")
+) and srv.parse_event_write("昨日午後映画を見た") is None
 connective_write = post("そして詩集を読んだ")
 srv.memory_state = None
 connective_query = post("詩集の経験は？")
@@ -676,6 +680,9 @@ daypart_ni_write = post("47日前の夜にミュージカルを見た")
 srv.memory_state = None
 daypart_ni_query = post("ミュージカルの経験は？")
 daypart_ni_parse_ok = srv.parse_event_write("昨日の夜に映画を見た") == ("映画", "昨日映画を見た")
+daypart_meridiem_write = post("51日前の午後に砂絵を見た")
+srv.memory_state = None
+daypart_meridiem_query = post("砂絵の経験は？")
 post("48日前母とオンライン会議しました")
 post("48日前母とオンライン会議した")
 srv.memory_state = None
@@ -1181,6 +1188,7 @@ result = {
     "daypart_nodelim_rejected": daypart_nodelim_rejected,
     "daypart_compound_parse_ok": daypart_compound_parse_ok,
     "daypart_particle_parse_ok": daypart_particle_parse_ok,
+    "daypart_meridiem_parse_ok": daypart_meridiem_parse_ok,
     "daypart_nodelim_query_actual": daypart_nodelim_query,
     "connective_write_exact": connective_write == "はい。",
     "connective_query_exact": connective_query == "昨日詩集を読んだ。",
@@ -1348,6 +1356,8 @@ result = {
     "daypart_ni_write_exact": daypart_ni_write == "はい。",
     "daypart_ni_query_exact": daypart_ni_query == "47日前ミュージカルを見た。",
     "daypart_ni_parse_ok": daypart_ni_parse_ok,
+    "daypart_meridiem_write_exact": daypart_meridiem_write == "はい。",
+    "daypart_meridiem_query_exact": daypart_meridiem_query == "51日前砂絵を見た。",
     "suru_semdup_exact": suru_semdup_query == "48日前母とオンライン会議した。",
     "suru_semdup_index_nondestructive": suru_semdup_index_ok,
     "suru_semdup_actual": suru_semdup_query,

@@ -752,7 +752,7 @@ def lexical_daypart_compound(surface):
 
 
 def ambiguous_delimiterless_daypart(normalized):
-    match = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?P<daypart>朝|昼|夜|晩|夕方|深夜)", normalized)
+    match = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?P<daypart>午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized)
     if not match:
         return False
     surface = match.group("daypart") + normalized[match.end():]
@@ -820,7 +820,7 @@ def normalize_event_text(content):
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
     # forms are ambiguous with compound objects and are rejected in parse_event_write
     rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", rest)
-    rest = re.sub(r"^の?(?:朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
+    rest = re.sub(r"^の?(?:午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
     rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
@@ -1232,7 +1232,7 @@ def parse_event_write(content):
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
-    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:朝|昼|夜|晩|夕方|深夜)", normalized):
+    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized):
         return None
     # delimiter-less `昨日夜映画を見た` is usually a time modifier, but `昨日夜曲を聴いた`
     # is a lexical compound object. without morphology the two cannot be separated, so keep
@@ -1261,7 +1261,7 @@ def parse_event_write(content):
         return None
     # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
     # concrete sources like `東京から` remain supported as surface adjuncts
-    if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
+    if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
     negative = parse_negative_event_write(normalized, content)
     if negative:

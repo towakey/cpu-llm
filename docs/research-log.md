@@ -4651,3 +4651,15 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: realworld stressはnoise **1/1**を含む **82/82**、event suite **441/441**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。noise判定変更でbase generation pathは不変。
 
 判断: **採用**。#256で導入した狭い回帰の修正。残る根本制約は#256と同じく、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-09 #258: 午前/午後のdaypart normalization(採用)
+
+`昨日の夜は映画を見た`系は既にday-level indexへ落とす仕組みがあったが、`午前/午後/午前中`が漏れていた。`今日の午後に映画を見た`は`映画をの午後に見た`という壊れたcanonicalへsilent corruptionし、`昨日午後に映画を見た`も`午後に`を場所/手段adjunctとして残していた。delimiter-less `昨日午後映画を見た`はcompound objectとの区別が付かないのに誤indexし得た。
+
+実装: 既存daypart処理へ`午前中/午前/午後`を追加し、`は/に/、`付きでは intra-day modifierだけを落として日付精度のeventへcanonical化する。delimiter-less形は従来通りconservativeにrejectし、誤ったtopic融合を防ぐ。時間帯そのものの精度は現行day-level indexでは保持しない。
+
+例: `昨日の午後に映画を見た`→`昨日映画を見た`、`昨日午後映画を見た`→reject。
+
+検証: event suite **444/444**、realworld stress **82/82**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
+
+判断: **採用**。午前/午後の高頻度表現について、壊れたcanonicalへ落ちるsilent corruptionを防げる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。

@@ -109,6 +109,21 @@ for _ in range(2):
 movement_late_reduction_ack = post("いや、6日前駅で科学館に友達と行ったのは1回分違う")
 srv.memory_state = None
 movement_late_reduced = post("科学館の経験は？")
+post("先週小説を読んだ")
+object_range_count_ack = post("いや、先週小説を読んだのは2回だけ")
+srv.memory_state = None
+object_range_count = post("小説の経験は？")
+object_range_mismatch = srv.parse_event_correction("いや、先月小説を読んだのは2回だけ") is None
+post("先週映画館に行った")
+movement_range_count_ack = post("いや、先週映画館に行ったのは2回だけ")
+srv.memory_state = None
+movement_range_count = post("映画館の経験は？")
+movement_range_mismatch = srv.parse_event_correction("いや、先月映画館に行ったのは2回だけ") is None
+for _ in range(2):
+    post("先週末友達とプールに行った")
+movement_range_reduction_ack = post("いや、先週末友達とプールに行ったのは1回分違う")
+srv.memory_state = None
+movement_range_reduced = post("プールの経験は？")
 post("4日前たくさん動物園に行った")
 movement_quantity_count_rejected = srv.parse_event_correction("いや、4日前動物園に行ったのは2回だけ") is None
 movement_quantity_original = post("動物園の経験は？")
@@ -168,6 +183,17 @@ result = {
     "movement_late_reduction_ack": movement_late_reduction_ack == "はい。",
     "movement_late_reduced_exact": movement_late_reduced == "6日前友達と駅で科学館に行った。",
     "movement_late_reduced_index_ok": srv.experience_index.get("__counts__", {}).get("6日前友達と駅で科学館に行った") == 1,
+    "object_range_count_ack": object_range_count_ack == "はい。",
+    "object_range_count_exact": object_range_count == "先週小説を2回読んだ。",
+    "object_range_count_index_ok": srv.experience_index.get("__counts__", {}).get("先週小説を読んだ") == 2,
+    "object_range_mismatch": object_range_mismatch,
+    "movement_range_count_ack": movement_range_count_ack == "はい。",
+    "movement_range_count_exact": movement_range_count == "先週映画館に2回行った。",
+    "movement_range_count_index_ok": srv.experience_index.get("__counts__", {}).get("先週映画館に行った") == 2,
+    "movement_range_mismatch": movement_range_mismatch,
+    "movement_range_reduction_ack": movement_range_reduction_ack == "はい。",
+    "movement_range_reduced_exact": movement_range_reduced == "先週末友達とプールに行った。",
+    "movement_range_reduced_index_ok": srv.experience_index.get("__counts__", {}).get("先週末友達とプールに行った") == 1,
     "movement_quantity_count_rejected": movement_quantity_count_rejected,
     "movement_quantity_original": movement_quantity_original == "4日前たくさん動物園に行った。",
     "delete_ok": "映画" not in srv.experience_index,

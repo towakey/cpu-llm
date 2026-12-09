@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#241)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#242)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#241反映)
+## 2026-12-09時点の状態と次の手(#242反映)
 
-### 12-06/09セッションの成果(#93-#241、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#242、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -148,7 +148,8 @@
 - multi-event bare delete(#238): `いや、最後の2件は嘘`を直前回答のsubject-filter済み参照列末尾N件限定で削除。件数不足/range time/date不明はreject。correction suite 158/158・event suite 412/412・全regression無退行
 - movement destination count correction(#239): `いや、9日前図書館に行ったのは2回だけ`/差分減算に対応。subjectless inputはexplicit third-person eventへ適用しない。movement count表示を`に2回行った`へcanonicalize
 - adjunct/source movement count correction(#240): companion/place canonical orderと`から` sourceをcount correction対象化。quantity/degree付きmovement count上書きはreject
-- late companion movement count correction(#241): `水族館に友達と行ったのは2回だけ`/差分減算を元surfaceのまま受理しcanonical照合。count suite 49/49・correction 158/158・event 412/412・全regression無退行
+- late companion movement count correction(#241): `水族館に友達と行ったのは2回だけ`/差分減算を元surfaceのまま受理しcanonical照合
+- range time count correction(#242): `先週...のは2回だけ`/差分減算をwrite-time absolute range一致event限定でobject/movement両方に対応。count suite 60/60・correction 158/158・event 412/412・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -159,14 +160,14 @@
 
 ### 残りfrontier(優先度順)
 
-1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、無敬称人名/subject-topic ambiguity、複文parser、複合動詞/否定/継続相の実行status意味論、cancellation後のstatus履歴/複数plan/複雑surface、一般名词+`と`の真の並列object ambiguity、daypart compound lexicon外のover-reject・`も/また`始まり名詞・uncertainty語内部一致のmorphology ambiguity、movement companionの非leading order、複合動詞の真のmorphology解析、recipient/goal/locationの意味type区別、range timeのmovement count、place/coordinationを含むchained object extraction
+1. Q24残り: 古いevent内容のtime/semantic選択、発話単位履歴、無敬称人名/subject-topic ambiguity、複文parser、複合動詞/否定/継続相の実行status意味論、cancellation後のstatus履歴/複数plan/複雑surface、一般名词+`と`の真の並列object ambiguity、daypart compound lexicon外のover-reject・`も/また`始まり名詞・uncertainty語内部一致のmorphology ambiguity、movement companionの非leading order、複合動詞の真のmorphology解析、recipient/goal/locationの意味type区別、range内exact-day occurrenceの横断集計/個別指定、place/coordinationを含むchained object extraction
 2. capacity scaling: N_EMBD拡大は#109で否定、wiki300 shared-prefix retrievalも#110で破綻なし。read側全位置scanは#111、lock中full-entry scanは#115で除去済み。write-only dead read scanは#116で除去済み。conv/attention再計算は#123でincremental decode化済み。exact entry選択は#125でlock化済み。free-form scanのindex/top-k構造は#151で上限10-13%と評価し見送り。cross-chunk capacityは#154でraw cache約500 topics wallと判明しserver hierarchical設計の妥当性を裏付け。残りはcache ids照合/write-time episode metadata、eviction/importance/semantic retrieval管理、MLP幅/head shapeなど学習を伴うbase model shape削減
 3. form-binding残件: #191でtrained write/query variantは実generation全12組合せ10/10と判明し、追加学習は見送り。残るのは`\n応答: ` boundary欠落や未学習schemaへの一般化。serverは常にboundaryを入れるため、次はcanonicalization coverage外の実使用form収集か、boundary-less raw modelが必要になった場合だけ学習/architecture実験を判断
 4. Q19残件: 日跨ぎ実使用logによるimportance本較正、意味的重複/cache-only free-form memoryを将来入れる場合のwrite-back
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #241】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #242】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

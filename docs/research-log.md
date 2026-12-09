@@ -4415,3 +4415,19 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: count correction suite **49/49**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
 
 判断: **採用**。write parserが既に受理しているsurfaceをcorrectionでも受理するだけなので、canonicalization coverageの不一致を小さく埋められる。残るlimitationは、複数companion、range time count、quantity/degreeの意味論的な回数変換、correction inputの自由なadjunct順序全般、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #242: range timeのcount correction(採用)
+
+`先週図書館に行った`はwrite時にabsolute range metadataを持ち、反復回数も`__counts__`へ入るが、movement count candidateはday-precision dateが解決できないrange timeを即rejectしていた。object count側はrange metadataを見ずに`先週`surface prefixだけで照合していたため、週/月を跨いだ後のstale surfaceやrange metadata欠損eventへ適用される余地があった。
+
+実装:
+
+- movement count correction/reductionで`先週/先週末/先月/今週/今週末/今月`など`time_range`解決できるrange timeを受理。write-time absolute rangeが現在のinput rangeと一致するeventだけ対象
+- object count/replacement/delete系が使う共通candidate検索でも、range time時はwrite-time absolute range必須に変更。surface一致だけでは照合しない
+- 対象はあくまで同じrange frameで書かれたeventのtotal count。range内のexact-day eventを横断集計する意味論には拡張しない
+
+例: `先週映画館に行った`へ`いや、先週映画館に行ったのは2回だけ`とするとcache clear後も`先週映画館に2回行った。`。`いや、先月映画館に行ったのは2回だけ`はrange不一致で無変化。`先週末友達とプールに行った`2回分はlate/leadingに関係なく`1回分違う`で1回へ戻る。object側も`先週小説を読んだ`→`先週小説を2回読んだ。`を確認。
+
+検証: count correction suite **60/60**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/index metadata利用変更でbase generation pathは不変。
+
+判断: **採用**。range frameで書かれたeventのtotal countを、write-time absolute rangeで安全に訂正できる。残るlimitationは、range内exact-day occurrenceの横断集計/個別指定、range queryとrange-written eventの表示意味論、quantity/degreeの意味論的な回数変換、複数companion、真のmorphology解析なしのaction照合。

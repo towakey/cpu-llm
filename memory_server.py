@@ -1658,8 +1658,10 @@ def collapse_semantic_past_event_group(topic, event):
 
 
 def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
+    canonical_time = canonical_time_word(time_word)
     target_dates = time_target_dates(time_word) if time_word else set()
-    if time_word and not target_dates:
+    input_range = time_range(canonical_time) if time_word and not target_dates else None
+    if time_word and not target_dates and not input_range:
         return None
     input_subject = adjunct_subject(split_adjunct_components(adjunct_filter))
     candidates = []
@@ -1668,6 +1670,10 @@ def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
             continue
         if target_dates and not target_dates.intersection(event_date_counts(event)):
             continue
+        if input_range:
+            event_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
+            if not event_range or tuple(event_range) != tuple(input_range):
+                continue
         parts = movement_event_action_parts(topic, event)
         if not parts:
             continue
@@ -1722,11 +1728,17 @@ def correction_candidates(topic, time_word, action, adjunct_filter=None, group_s
         if group_semantic:
             return unique_semantic_event_candidate(topic, candidates)
         return None
-    event_prefix = canonical_time_word(time_word) + topic + "を"
+    canonical_time = canonical_time_word(time_word)
+    input_range = time_range(canonical_time) if time_word else None
+    event_prefix = canonical_time + topic + "を"
     candidates = []
     for event in events:
         if not event.startswith(event_prefix):
             continue
+        if input_range:
+            event_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
+            if not event_range or tuple(event_range) != tuple(input_range):
+                continue
         adjunct = split_event_adjunct(event[len(event_prefix):])[0]
         if adjunct_filter and adjunct != adjunct_filter:
             continue

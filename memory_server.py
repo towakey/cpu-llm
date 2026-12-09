@@ -929,9 +929,11 @@ def event_action_from_match(match):
 def split_event_adjunct(action):
     # polite negative `ませんでした` contains で but it is auxiliary morphology, not a place adjunct
     negative_auxiliary = ""
-    if action.endswith("ませんでした"):
-        negative_auxiliary = "ませんでした"
-        action = action[:-len(negative_auxiliary)]
+    for negative_ending in ("ませんでした", "なかった"):
+        if action.endswith(negative_ending):
+            negative_auxiliary = negative_ending
+            action = action[:-len(negative_auxiliary)]
+            break
     match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と|が))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest") + negative_auxiliary
@@ -1717,6 +1719,43 @@ def timeless_negative_correction(rest):
     return "delete_negative", topic, positive_event, framed[1], target_date
 
 
+def bare_negative_correction(rest):
+    if rest in ("しなかった", "しませんでした"):
+        return None
+    if not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
+        return None
+    topic, positive_event, target_date = bare_correction_target()
+    if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or event_compound_topics(positive_event):
+        return None
+    frame = relative_time_for_date(positive_event, target_date)
+    if not frame:
+        return None
+
+    def explicit_subject(adjunct):
+        return bool(adjunct_subject(split_adjunct_components(adjunct)))
+
+    candidates = []
+    object_parts = object_event_action_parts(topic, positive_event)
+    if object_parts and not explicit_subject(object_parts[0]) and correction_action_matches(rest, object_parts[1]):
+        candidates.append(frame + topic + "を" + rest)
+    movement_parts = movement_event_action_parts(topic, positive_event)
+    if movement_parts and not explicit_subject(movement_parts[0]):
+        particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")
+        positive_action = movement_parts[1][len(particle):] if particle else ""
+        if particle and rest in MOVEMENT_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, positive_action):
+            candidates.append(frame + topic + particle + rest)
+    intransitive_parts = intransitive_event_action_parts(topic, positive_event)
+    if intransitive_parts and not explicit_subject(intransitive_parts[0]) and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
+        candidates.append(frame + rest)
+    if len(candidates) != 1:
+        return None
+    negative_event = candidates[0]
+    parsed = parse_event_write(negative_event)
+    if not parsed or parsed[0] != topic or parsed[1] != negative_event:
+        return None
+    return "delete_negative", topic, positive_event, negative_event, target_date
+
+
 def exact_polarity_conflicts(topic, event):
     # only same-date/same-adjunct/action-frame contradictions are auto-resolved.
     # broad/narrow adjunct logic needs truth-status semantics and stays conservative
@@ -1865,6 +1904,9 @@ def parse_event_correction(content):
     timeless = timeless_negative_correction(rest)
     if timeless:
         return timeless
+    bare_negative = bare_negative_correction(rest)
+    if bare_negative:
+        return bare_negative
     match = EVENT_NEGATIVE_RE.fullmatch(rest)
     if not match:
         return None

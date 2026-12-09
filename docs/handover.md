@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#229)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#230)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#229反映)
+## 2026-12-09時点の状態と次の手(#230反映)
 
-### 12-06/09セッションの成果(#93-#229、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#230、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -137,6 +137,7 @@
 - exact polarity conflict recency解消(#227): 同一topic/date/adjunct/action frameのpositive/negativeだけ最新write優先。multi-dateは対象dateのみ削除し、broad/narrow adjunctやparticle不一致は併存。event suite 405/405・correction系65/65・全regression無退行
 - adjunct subset polarity conflict(#228): negative制約がpositive制約へ含まれる同subject eventもrecency解消。`母と見た`+`見なかった`やplace-only negativeに対応し、narrow negative/subject不一致は併存。event suite 412/412・correction系65/65・全regression無退行
 - timeless negative correction date継承(#229): `いや、映画を見なかった`でも一意targetのdateを継承してnegative surfaceを保持。object/wo-drop/movement/intransitive/suru対応、複数dateは曖昧stop。correction suite 51/51・event suite 412/412・全regression無退行
+- bare negative correction(#230): `いや、見なかった`を直前positive event限定でobject/movement/intransitiveに対応。subject付き/compound/future/action不一致/bare suruはreject。`泳がなかった`fake adjunctも修正。correction suite 67/67・event suite 412/412・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -154,7 +155,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #229】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #230】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

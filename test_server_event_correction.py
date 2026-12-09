@@ -103,6 +103,26 @@ post("15日前色紙を書いた")
 timeless_ambiguous_correction = srv.parse_event_correction("いや、色紙を書かなかった") is None
 srv.memory_state = None
 timeless_ambiguous_query = post("色紙の経験は？")
+post("16日前小説を読んだ")
+bare_object_negative_ack = post("いや、読まなかった")
+srv.memory_state = None
+bare_object_negative_query = post("小説の経験は？")
+post("17日前商店に行った")
+bare_movement_negative_ack = post("いや、行かなかった")
+srv.memory_state = None
+bare_movement_negative_query = post("商店の経験は？")
+post("18日前泳いだ")
+bare_intrans_negative_ack = post("いや、泳がなかった")
+srv.memory_state = None
+bare_intrans_negative_query = post("泳ぎの経験は？")
+post("19日前父と新聞を読んだ")
+bare_broad_negative_ack = post("いや、読みませんでした")
+srv.memory_state = None
+bare_broad_negative_query = post("新聞の経験は？")
+post("20日前彼が漫画を読んだ")
+bare_subject_negative = srv.parse_event_correction("いや、読まなかった") is None
+post("21日前ラジオを聞いた")
+bare_action_mismatch = srv.parse_event_correction("いや、見なかった") is None
 post("7日前母とコンサートを見た")
 negative_correction_adjunct_mismatch = srv.parse_event_correction("いや、7日前父とコンサートを見ませんでした") is None
 negative_correction_time_mismatch = srv.parse_event_correction("いや、8日前母とコンサートを見ませんでした") is None
@@ -167,6 +187,22 @@ result = {
     "timeless_broad_write_ok": srv.experience_index.get("雑誌") == ["13日前雑誌を読まなかった"],
     "timeless_ambiguous_correction": timeless_ambiguous_correction,
     "timeless_ambiguous_positive_ok": srv.experience_index.get("色紙") == ["14日前色紙を書いた", "15日前色紙を書いた"],
+    "bare_object_negative_ack": bare_object_negative_ack == "はい。",
+    "bare_object_negative_exact": bare_object_negative_query == "16日前小説を読まなかった。",
+    "bare_object_write_ok": srv.experience_index.get("小説") == ["16日前小説を読まなかった"],
+    "bare_movement_negative_ack": bare_movement_negative_ack == "はい。",
+    "bare_movement_negative_exact": bare_movement_negative_query == "17日前商店に行かなかった。",
+    "bare_movement_write_ok": srv.experience_index.get("商店") == ["17日前商店に行かなかった"],
+    "bare_intrans_negative_ack": bare_intrans_negative_ack == "はい。",
+    "bare_intrans_negative_exact": bare_intrans_negative_query == "18日前泳がなかった。",
+    "bare_intrans_write_ok": srv.experience_index.get("泳ぎ") == ["18日前泳がなかった"],
+    "bare_broad_negative_ack": bare_broad_negative_ack == "はい。",
+    "bare_broad_negative_exact": bare_broad_negative_query == "19日前新聞を読みませんでした。",
+    "bare_broad_write_ok": srv.experience_index.get("新聞") == ["19日前新聞を読みませんでした"],
+    "bare_subject_negative": bare_subject_negative,
+    "bare_subject_positive_ok": srv.experience_index.get("漫画") == ["20日前漫画を彼が読んだ"],
+    "bare_action_mismatch": bare_action_mismatch,
+    "bare_action_mismatch_positive_ok": srv.experience_index.get("ラジオ") == ["21日前ラジオを聞いた"],
     "negative_correction_adjunct_mismatch": negative_correction_adjunct_mismatch,
     "negative_correction_time_mismatch": negative_correction_time_mismatch,
     "negative_correction_action_mismatch": negative_correction_action_mismatch,

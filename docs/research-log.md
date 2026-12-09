@@ -4214,3 +4214,21 @@ positiveでは対応済みのcasual wo-drop(`コーヒー飲んだ`)がnegative�
 検証: event suite **412/412**、correction suite **51/51**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 25ms、event write 9ms、event query 27ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。timeless correctionのdateだけを一意targetから継承し、複数dateでは止めるため安全側。残るlimitationは、`いや、見なかった`のようなtopic/destinationを省いたbare negative correction、複数dateや複数adjunct候補がある場合のoccurrence/discourse参照、quantity/scope negative semantics。bare action補完はdiscourse stateのsingle-dialogue global問題と直結するため未対応。
+
+## 2026-12-09 #230: bare negative correctionの直前event参照(採用)
+
+#229で`いや、映画を見なかった`は対応したが、自然会話ではさらに短い`いや、見なかった`が多い。これはtopic/destinationも省略したanaphoric correctionなので、直前event参照がある場合だけ最小限に解釈する。
+
+実装:
+
+- correction本文がnegative actionだけの場合、`DISCOURSE_LAST_EVENT`/直前writeのpositive eventをtargetにする
+- object/wo-drop、movement、intransitiveを対象にし、入力negative actionとtarget positive actionがcorrection照合する場合だけ採用。bare`しなかった`は対象外
+- target dateはdiscourse上の参照dateを使い、現在基準のtime語へ変換。negative surfaceはbroad correctionなのでcompanion/place adjunctは引き継がない
+- explicit subject付きtarget、negative/future/compound target、action/particle不一致はreject。movement particleはtargetから保持する
+- あわせて`泳がなかった`が`泳が`をfake adjunctへ分割していたbugを修正。`なかった`も`ませんでした`と同様にnegative auxiliaryとして保護する
+
+例: `16日前小説を読んだ`→`いや、読まなかった`で`16日前小説を読まなかった`だけ残る。`17日前商店に行った`→`いや、行かなかった`、`18日前泳いだ`→`いや、泳がなかった`も同様。`彼が漫画を読んだ`へのsubjectless bare negativeは別subject ambiguityなので無変化。
+
+検証: event suite **412/412**、correction suite **67/67**、count correction suite **18/18**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。production e2eはwarm fact 12ms、新規fact query 25ms、event write 9ms、event query 26ms、日本語wiki query 57ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。action一致とtarget制約がある範囲では実用的なdiscourse correctionになる。残るlimitationは、bare suru(`しなかった`)、explicit subjectのanaphoric継承、複数独立会話を1 serverへmultiplexした場合の誤参照、quantity/scope negative semantics。discourse stateは依然single-dialogue global。

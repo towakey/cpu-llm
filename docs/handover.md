@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#242)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#243)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-09時点の状態と次の手(#242反映)
+## 2026-12-09時点の状態と次の手(#243反映)
 
-### 12-06/09セッションの成果(#93-#242、全てcommit/push済み)
+### 12-06/09セッションの成果(#93-#243、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -150,6 +150,7 @@
 - adjunct/source movement count correction(#240): companion/place canonical orderと`から` sourceをcount correction対象化。quantity/degree付きmovement count上書きはreject
 - late companion movement count correction(#241): `水族館に友達と行ったのは2回だけ`/差分減算を元surfaceのまま受理しcanonical照合
 - range time count correction(#242): `先週...のは2回だけ`/差分減算をwrite-time absolute range一致event限定でobject/movement両方に対応。count suite 60/60・correction 158/158・event 412/412・全regression無退行
+- explicit `を` positive casual queryのaction-aware filtering(#243): `報告書を書いた？`が同topicの別action(`送った`)を混ぜず、negative memoryは反証として返す。event suite 416/416・correction 158/158・count 60/60・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -167,7 +168,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #242】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #243】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)
@@ -251,7 +252,7 @@ copy vector→byte token写像問題は direct copy decode で大きく改善し
 - heredocでパッチを書くときはreplace適用をassert/確認する(サイレント失敗でcorpus破壊の前例)
 - git commit/pushは定期的に。negative resultも正直に研究ログへ
 - Issueは時々チェック(#2/#3はtowakey本人、実験コメント投稿済み)
-- 意見募集はSlackで行う運用(docs/opinion-solicitation.md がドラフト。投稿はSlack連携済みの新セッションから)
+- 意見募集はai-chat room2で行う運用(docs/opinion-solicitation.md は古いSlack運用のドラフト)
 
 ## 実験の進め方の指針
 

@@ -4431,3 +4431,20 @@ write parserは`水族館に友達と行った`をcanonicalな`友達と水族�
 検証: count correction suite **60/60**、correction suite **158/158**、event suite **412/412**、replacement suite **16/16**、absolute date suite **47/47**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **17/17**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/index metadata利用変更でbase generation pathは不変。
 
 判断: **採用**。range frameで書かれたeventのtotal countを、write-time absolute rangeで安全に訂正できる。残るlimitationは、range内exact-day occurrenceの横断集計/個別指定、range queryとrange-written eventの表示意味論、quantity/degreeの意味論的な回数変換、複数companion、真のmorphology解析なしのaction照合。
+
+## 2026-12-09 #243: explicit `を` positive casual queryのaction-aware filtering(採用)
+
+`報告書を書いた？` はこれまでtopic `報告書` だけで全eventを返し、同じtopicでも`報告書を送った`のような別actionまで混ざった。一方でpositive queryへnegative memoryを隠すと、`送らなかった`という反証情報をunknown扱いしてしまう。そこでexplicit `を` を持つpositive casual queryだけを対象に、write parserへ通したcanonical query eventのaction/adjunctで回答候補を絞る第一段階を追加した。
+
+実装:
+
+- `XをVた？` / `XをVたことある？` / `XをVましたか？` など、explicit `を` のpositive past queryだけをparseする。`覚えてる？`・wo-less query・negative confirmationは従来通り
+- query eventにadjunctがある場合はadjunct一致必須、quantity明示時は同quantityのみ。positive memoryは敬常体surfaceを`past_action_surface_match`で照合する
+- negative memoryはpositive queryへの反証として残し、action先頭の粗い`correction_action_matches`でだけ一致させる
+- reconsolidationへfiltered event列を渡し、cacheへ別actionのcanonical eventを載せない。候補がなければunknown応答
+
+例: `35日前報告書を書いた`と`34日前報告書を送った`がある状態で`報告書を書いた？`は`35日前報告書を書いた。`、`報告書を送ったことある？`は`34日前報告書を送った。`。`報告書を読んだ？`は`報告書の経験はまだ覚えていません。`。`33日前請求書を送らなかった`だけがある状態で`請求書を送った？`は`33日前請求書を送らなかった。`を返す。
+
+検証: event suite **416/416**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **17/17**、realworld **34/34**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser/reconsolidation選択変更でbase generation pathは不変。
+
+判断: **採用**。explicit `を` のpositive queryに限定すれば、topic-level coarse matchingの主要な混線をindex semanticsだけで小さく抑えられる。残るlimitationは、wo-less casual queryと`覚えてる？`のtopic-level matching、explicit time/adjunctを前置したcasual query segmentation、positive/negative併存時のtruth-status resolution、action先頭一致の粗さ、真のmorphology解析なしのaction照合。

@@ -226,6 +226,15 @@ casual_eq_bare_actual = post("将棋指した？")
 casual_eq_wo_actual = post("将棋を指したことある？")
 casual_eq_memory_actual = post("将棋覚えてる？")
 casual_eq_when_actual = post("いつ将棋を指した？")
+post("35日前報告書を書いた")
+post("34日前報告書を送った")
+srv.memory_state = None
+casual_action_write_actual = post("報告書を書いた？")
+casual_action_send_actual = post("報告書を送ったことある？")
+casual_action_read_actual = post("報告書を読んだ？")
+post("33日前請求書を送らなかった")
+srv.memory_state = None
+casual_action_negative_actual = post("請求書を送った？")
 post("明日耳鼻科に行く")
 srv.memory_state = None
 movement_future_actual = post("耳鼻科の経験は？")
@@ -1067,6 +1076,10 @@ result = {
     "casual_eq_wo_exact": casual_eq_wo_actual == casual_eq_expected,
     "casual_eq_memory_exact": casual_eq_memory_actual == casual_eq_expected,
     "casual_eq_when_exact": casual_eq_when_actual == casual_eq_expected,
+    "casual_action_write_exact": casual_action_write_actual == "35日前報告書を書いた。",
+    "casual_action_send_exact": casual_action_send_actual == "34日前報告書を送った。",
+    "casual_action_read_unknown": casual_action_read_actual == "報告書の経験はまだ覚えていません。",
+    "casual_action_negative_exact": casual_action_negative_actual == "33日前請求書を送らなかった。",
     "movement_future_actual": movement_future_actual,
     "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
     "movement_past_exact": movement_past_actual == "25日前映画館に行った。",

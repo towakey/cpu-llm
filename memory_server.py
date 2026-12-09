@@ -326,8 +326,8 @@ def reconsolidate_topic(topic):
     return reconsolidate_text(canonical_fact_text(topic, aspects), importance_value("fact:" + topic))
 
 
-def reconsolidate_experience(topic, subject_query=None):
-    events = experience_index.get(topic)
+def reconsolidate_experience(topic, subject_query=None, events=None):
+    events = experience_index.get(topic) if events is None else list(events)
     if not events:
         return False
     if subject_query is not None:
@@ -3018,6 +3018,35 @@ def parse_experience_casual_query(content):
     return None
 
 
+def parse_positive_wo_casual_event_query(content):
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    match = re.fullmatch(r"(?P<body>[^を？]+を[^？]{1,15}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
+    if not match:
+        return None
+    probe = match.group("body")
+    parsed = parse_event_write("昨日" + probe)
+    if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
+        return None
+    return parsed[0], parsed[1]
+
+
+def casual_positive_query_event_match(topic, query_event, event):
+    query_parts = semantic_event_action_parts(topic, query_event)
+    event_parts = semantic_event_action_parts(topic, event)
+    if not query_parts or not event_parts:
+        return False
+    if query_parts[0] and event_parts[0] != query_parts[0]:
+        return False
+    query_quantity, _query_adjunct, query_bare = split_event_action_quantity(query_parts[1])
+    event_quantity, _event_adjunct, event_bare = split_event_action_quantity(event_parts[1])
+    if query_quantity and query_quantity != event_quantity:
+        return False
+    if event_is_negative(event):
+        return correction_action_matches(query_bare, event_bare)
+    return past_action_surface_match(query_bare, event_bare)
+
+
 def parse_count_experience_query(content):
     # `何回XをVた？` asks about past counts; the memory answer is the topic's canonical
     # counted surfaces, identical to the topic-experience answer, so strip and delegate
@@ -3369,6 +3398,14 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
+                        if casual_eq:
+                            casual_positive = parse_positive_wo_casual_event_query(c)
+                            if casual_positive and casual_positive[0] == event_topic:
+                                _positive_topic, positive_query_event = casual_positive
+                                topic_events = [
+                                    event for event in topic_events
+                                    if casual_positive_query_event_match(event_topic, positive_query_event, event)
+                                ]
                         if query_subject is not None:
                             expected_subject = canonical_subject_query(query_subject)
                             topic_events = [event for event in topic_events if (event_subject(event) or "") == expected_subject]
@@ -3383,7 +3420,7 @@ class Handler(BaseHTTPRequestHandler):
                             DISCOURSE_LAST_EVENTS = list(topic_events)
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
-                                reconsolidate_experience(event_topic, query_subject)
+                                reconsolidate_experience(event_topic, query_subject, topic_events)
                     elif query_key and query_key not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_key:

@@ -1159,6 +1159,16 @@ intrans_casual_time_parse_ok = all((
     srv.parse_positive_casual_event_query("145日前泳いだっけ？") == ("泳ぎ", "145日前泳いだ", True),
     srv.parse_positive_casual_event_query("昨日ゆっくり泳いだ？") == ("泳ぎ", "昨日ゆっくり泳いだ", True),
 ))
+hataraku_write = post("147日前会社で働いた")
+srv.memory_state = None
+hataraku_casual_query = post("147日前働いた？")
+hataraku_parse_ok = all((
+    srv.parse_event_write("昨日会社で働いた") == ("働き", "昨日会社で働いた"),
+    srv.parse_event_write("明日会社で働く") == ("働き", "明日会社で働く予定"),
+    srv.parse_event_write("昨日会社で働かなかった") == ("働き", "昨日会社で働かなかった"),
+    srv.parse_positive_casual_event_query("働いた？") == ("働き", "昨日働いた", False),
+    srv.parse_positive_casual_event_query("147日前働いた？") == ("働き", "147日前働いた", True),
+))
 time_plan_write = post("30日後市役所に行く")
 time_plan_other_day_write = post("31日後美術館に行く")
 time_plan_query = post("30日後の予定を教えて")
@@ -1688,6 +1698,10 @@ result = {
     "decision_object_cancel_empty": decision_object_cancel_empty,
     "bare_intrans_negative_rejected": bare_intrans_negative_rejected,
     "bare_intrans_negative_kept": bare_intrans_negative_kept,
+    "hataraku_write_exact": hataraku_write == "はい。",
+    "hataraku_casual_exact": hataraku_casual_query == "147日前会社で働いた。",
+    "hataraku_casual_actual": hataraku_casual_query,
+    "hataraku_parse_ok": hataraku_parse_ok,
     "intrans_casual_time_write_exact": intrans_casual_time_write == "はい。",
     "intrans_casual_time_exact": intrans_casual_time_query == "145日前ゆっくり泳いだ。",
     "intrans_casual_time_actual": intrans_casual_time_query,

@@ -706,6 +706,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "歌った": "歌", "歌いました": "歌",
     "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
+    "働いた": "働き", "働きました": "働き",
 }
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -730,6 +731,7 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "歌う": "歌", "歌います": "歌",
     "踊る": "踊り", "踊ります": "踊り",
     "困る": "困り", "困ります": "困り",
+    "働く": "働き", "働きます": "働き",
 }
 EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -748,7 +750,7 @@ EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE = {
     "走らない": "走り", "歩かない": "歩き", "泳がない": "泳ぎ",
     "遊ばない": "遊び", "泣かない": "泣き", "笑わない": "笑い",
     "休まない": "休み", "話さない": "話", "歌わない": "歌",
-    "踊らない": "踊り", "困らない": "困り",
+    "踊らない": "踊り", "困らない": "困り", "働かない": "働き",
 }
 EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS = {
     **EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE,
@@ -1249,6 +1251,7 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "歌わなかった": "歌った", "歌いませんでした": "歌いました",
     "踊らなかった": "踊った", "踊りませんでした": "踊りました",
     "困らなかった": "困った", "困りませんでした": "困りました",
+    "働かなかった": "働いた", "働きませんでした": "働きました",
 }
 
 

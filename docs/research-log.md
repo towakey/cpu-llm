@@ -5299,3 +5299,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **616/616**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 10ms、新規fact query 18ms、event write 8ms、event query 20ms、日本語wiki query 35ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。object queryと同じprecisionをintransitiveへ揃えられ、実運用で自然な`いつ泳いだ？`系の確認に効く。残るlimitationはlexicon外intransitive、`昨日泳いだことある？`のような不自然なtime+experience組合せの意味論、bare queryは日付なし confirmationとして複数件を返し得ること。
+
+
+## 2026-12-10 #301: 働く intransitive event(採用)
+
+自然会話probeで、`会社で働いた`/`家で働いた`が未対応だった。`仕事した`はsuru eventとして扱えるが、日常では`働く`も頻出で、意味もintransitive eventとして明確なため語彙拡張の価値が高い。
+
+実装:
+
+- `働いた/働きました`をpast intransitive、`働く/働きます`をfuture intransitiveへ追加
+- `働かなかった/働きませんでした`のnegative surface、`明日働かない`のfuture cancellationへ対応
+- `会社で働いた`のplace adjunctは既存intransitive adjunctとして保持
+- #300のstructured queryで`147日前働いた？`がexact time照合できる
+
+検証: event suite **619/619**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 28ms、event write 10ms、event query 23ms、日本語wiki query 37ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。語彙追加だけで既存correction/cancellation/query機構へ乗り、実運用recallが改善する。残るlimitationは`友達と駅で会った`のcomitative meeting語順、`友達から電話があった`系incoming communication、`残業で遅く帰った`の因果adjunct。

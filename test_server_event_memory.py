@@ -1299,8 +1299,19 @@ post("133日前市民ホールに行かなかった")
 srv.memory_state = None
 negative_filter_movement_time_actual = post("133日前市民ホールに行かなかった？")
 negative_filter_movement_timeless_actual = post("市民ホールに行かなかった？")
+concurrent_write_texts = ["140日前記録" + marker + "を書いた" for marker in ("一", "二", "三", "四")]
+concurrent_threads = [threading.Thread(target=lambda text=text: post(text)) for text in concurrent_write_texts]
+for concurrent_thread in concurrent_threads:
+    concurrent_thread.start()
+for concurrent_thread in concurrent_threads:
+    concurrent_thread.join()
+concurrent_write_index_ok = all(
+    text in srv.experience_index.get("記録" + marker, [])
+    for text, marker in zip(concurrent_write_texts, ("一", "二", "三", "四"))
+)
 server.shutdown()
 server.server_close()
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -2084,6 +2095,7 @@ result = {
     "negative_filter_topic_exact": negative_filter_topic_actual == "130日前帳簿を書いた\n131日前帳簿を書かなかった。",
     "negative_filter_movement_time_exact": negative_filter_movement_time_actual == "133日前市民ホールに行かなかった。",
     "negative_filter_movement_timeless_exact": negative_filter_movement_timeless_actual == "132日前市民ホールに行った\n133日前市民ホールに行かなかった。",
+    "concurrent_write_index_ok": concurrent_write_index_ok,
     "index_ok": srv.experience_index.get("映画") == events,
     "order_ok": srv.experience_index.get("__order__", []).index("昨日本を読みました") < srv.experience_index.get("__order__", []).index("昨日寿司を作りました"),
 }

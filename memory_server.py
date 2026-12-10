@@ -182,6 +182,7 @@ for block in model.blocks:
 QUERY_UPDATE = checkpoint.get("query_update", True)
 
 memory_lock = Lock()
+request_lock = Lock()
 memory_state = None
 if MEMORY_PATH.exists():
     saved = torch.load(MEMORY_PATH, map_location="cpu", weights_only=False)
@@ -4155,6 +4156,15 @@ def latest_user_memory_text(messages):
     return None
 
 
+def serialized_request(handler):
+    def wrapper(*args, **kwargs):
+        # index writes, discourse state and cache reconsolidation are process-global; CPU generation
+        # cannot usefully parallelize anyway, so serialize the whole request instead of racing them
+        with request_lock:
+            return handler(*args, **kwargs)
+    return wrapper
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, data, status=200):
         body = json.dumps(data).encode("utf-8")
@@ -4170,6 +4180,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_json({"error": "not found"}, 404)
 
+    @serialized_request
     def do_POST(self):
         global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
         if self.path != "/v1/chat/completions":

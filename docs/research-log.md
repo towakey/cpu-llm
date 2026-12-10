@@ -5172,3 +5172,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **584/584**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 27ms、event write 14ms、event query 33ms、日本語wiki query 53ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。既存adjunct/subject機構へ載る小さな修正で、家族・知人の状態記憶に必要。残るlimitationはsubject付きcorrection/cancellationのcoverage、複数subject会話のdiscourse分離、敬語/人称語彙の有限性。
+
+
+## 2026-12-10 #293: request直列化でstate race防止(採用)
+
+#292までのserver構造を確認すると、copy-cache memory更新は`memory_lock`で直列化されていたが、knowledge/experience index、discourse state、importance更新はrequest全体では直列化されていなかった。ThreadingHTTPServerでは並行requestがこれらをinterleaveし得るため、pilotで同時送信した場合にindex破損や誤参照の可能性があった。
+
+実装:
+
+- `request_lock`を追加し、`do_POST`全体をdecoratorで直列化
+- copy-cache generationを含めてもデッドロックしないよう、既存`memory_lock`とは別lock
+- event suiteに4件の並行event write smoke testを追加
+
+検証: event suite **585/585**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 35ms、event write 10ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。小型CPUモデルではgeneration自体が既に直列なので実質的な並列性を失わず、state整合性を得られる。残るlimitationは長いgeneration中のwrite待ち、複数会話の論理分離、外部CGI経路の未検証。

@@ -780,6 +780,7 @@
   "negative_filter_topic_exact": true,
   "negative_filter_movement_time_exact": true,
   "negative_filter_movement_timeless_exact": true,
+  "concurrent_write_index_ok": true,
   "index_ok": true,
   "order_ok": true
 }

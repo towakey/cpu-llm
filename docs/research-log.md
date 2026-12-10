@@ -5315,3 +5315,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **619/619**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 28ms、event write 10ms、event query 23ms、日本語wiki query 37ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。語彙追加だけで既存correction/cancellation/query機構へ乗り、実運用recallが改善する。残るlimitationは`友達と駅で会った`のcomitative meeting語順、`友達から電話があった`系incoming communication、`残業で遅く帰った`の因果adjunct。
+
+## 2026-12-10 #302: comitative meeting語順とmovement particle query(採用)
+
+自然会話probeで、`友達と会った`や`友達と駅で会った`が未対応だった。さらに`友達に会った？`のようなexplicit particle付きmovement confirmationもstructured queryにならず、`会社から帰った？`はwo-drop query側で`会社をから帰った`へ誤変換され得た。
+
+実装:
+
+- `友達と会った`、`友達と駅で会った`、`駅で友達と会った`、`友達に駅で会った`を既存の`駅で友達に会った` canonical surfaceへ正規化
+- past/future/negative/correction/cancellationを既存movement frameで再利用し、`明日友達と会うのをやめた`やplace付き`明日駅で友達に会うのをやめた`にも対応
+- explicit particle付きpositive movement queryをstructured化: `友達に会った？`、`会社から帰った？`、`昨日駅に着いたっけ？`
+- wo-drop推定では`から`始まりをaction扱いしないようにし、`会社をから帰った`のsilent corruptionを防止
+
+検証: event suite **632/632**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 19ms、event write 8ms、event query 21ms、日本語wiki query 37ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。日常会話で頻出するmeeting語順を小さなcanonicalizationでカバーし、既存correction/cancellation/queryへ乗せられた。残るlimitationはcomitative `と`をtarget `に`へ近似するため相互/単方向nuanceを保存しないこと、cancellation語尾の一部variant未対応、`友達から電話があった`系incoming communication、`残業で遅く帰った`の因果adjunct。

@@ -892,6 +892,49 @@ def canonical_event_topic(topic):
     return topic
 
 
+MEETING_ACTION_SURFACE = r"(?:会いませんでした|会わなかった|会いません|会わない|会いました|会った|会います|会う)"
+
+
+def normalize_meeting_surface(text):
+    pos = 0
+    time_match = re.match(EVENT_TIME_PATTERN, text)
+    if time_match:
+        pos = time_match.end()
+    subject_match = re.match(EVENT_COMPANION_CORE + r"が", text[pos:])
+    if subject_match:
+        pos += subject_match.end()
+    prefix, body = text[:pos], text[pos:]
+    if not body:
+        return text
+    quantity = r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?"
+    person = r"(?P<person>" + EVENT_COMPANION_CORE + r")"
+    action = r"(?P<action>" + MEETING_ACTION_SURFACE + r")"
+    suffix = r"(?P<suffix>(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)|(?:よね|よ|ね|の)?。?)"
+    place = r"(?P<place>[^をは？\s、。]{1,20}?で)"
+
+    def canonical(match):
+        return (
+            prefix
+            + (match.groupdict().get("place") or "")
+            + (match.groupdict().get("quantity") or "")
+            + match.group("person")
+            + "に"
+            + match.group("action")
+            + match.group("suffix")
+        )
+
+    patterns = (
+        re.compile(r"^" + quantity + person + r"と(?:" + place + r")?" + action + suffix + r"$"),
+        re.compile(r"^" + quantity + place + person + r"と" + action + suffix + r"$"),
+        re.compile(r"^" + quantity + person + r"に" + place + action + suffix + r"$"),
+    )
+    for pattern in patterns:
+        match = pattern.fullmatch(body)
+        if match:
+            return canonical(match)
+    return text
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -917,7 +960,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)
+        return normalize_meeting_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(rest))
     rest = text[time_match.end():]
     # `来週末に、` is an explicit temporal particle. without a comma, orthography is the
     # only signal: hiragana `に` directly before kanji/katakana is normally a particle
@@ -936,7 +979,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)
+    return normalize_meeting_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest))
 
 
 def canonical_time_word(time_word):
@@ -1825,7 +1868,7 @@ EVENT_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -3820,7 +3863,7 @@ def parse_positive_woless_casual_event_query(content):
                 break
             if pos not in blocked_positions:
                 action = body[pos + len(topic):]
-                if action and not action.startswith(("で", "に", "へ", "と", "が", "は")):
+                if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
                     particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"
                     probe = body[:pos] + topic + particle + action
                     explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
@@ -3831,6 +3874,26 @@ def parse_positive_woless_casual_event_query(content):
                 blocked_positions.add(pos)
             start = pos + 1
     return None
+
+
+def parse_positive_movement_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    actions = "|".join(sorted(MOVEMENT_PAST_ACTIONS, key=len, reverse=True))
+    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    if not match:
+        return None
+    probe = match.group("body")
+    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    frame = "" if explicit_time else "昨日"
+    parsed = parse_event_write(frame + probe)
+    if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
+        return None
+    if not movement_event_action_parts(parsed[0], parsed[1]):
+        return None
+    return parsed[0], parsed[1], explicit_time
 
 
 def parse_positive_intransitive_casual_event_query(content):
@@ -3854,7 +3917,7 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
-    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
+    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
 
 
 def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):

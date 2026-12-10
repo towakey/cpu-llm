@@ -1187,6 +1187,37 @@ all_plan_alt_answer = post("今後の予定は？")
 existence_future_write = post("42日後書道する")
 srv.memory_state = None
 existence_future_actual = post("42日後何かある？")
+meeting_comitative_write = post("148日前幼なじみと駅で会った")
+srv.memory_state = None
+meeting_comitative_query = post("148日前幼なじみに会った？")
+meeting_comitative_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日友達と会った", ("友達", "昨日友達に会った")),
+        ("昨日友達と駅で会った", ("友達", "昨日駅で友達に会った")),
+        ("昨日駅で友達と会った", ("友達", "昨日駅で友達に会った")),
+        ("昨日友達に駅で会った", ("友達", "昨日駅で友達に会った")),
+        ("明日友達と会う", ("友達", "明日友達に会う予定")),
+        ("明日友達と駅で会う", ("友達", "明日駅で友達に会う予定")),
+        ("昨日友達と会わなかった", ("友達", "昨日友達に会わなかった")),
+        ("昨日友達と駅で会わなかった", ("友達", "昨日駅で友達に会わなかった")),
+    )
+)
+movement_casual_particle_parse_ok = all((
+    srv.parse_positive_casual_event_query("148日前幼なじみに会った？") == ("幼なじみ", "148日前幼なじみに会った", True),
+    srv.parse_positive_casual_event_query("会社から帰った？") == ("会社", "昨日会社から帰った", False),
+    srv.parse_positive_casual_event_query("昨日駅に着いたっけ？") == ("駅", "昨日駅に着いた", True),
+))
+meeting_correction_write = post("149日前恋人と駅で会った")
+meeting_correction_ack = post("いや、149日前恋人と会わなかった")
+srv.memory_state = None
+meeting_correction_query = post("恋人の経験は？")
+meeting_future_write = post("明日パートナーと駅で会う")
+meeting_cancel_ack = post("明日パートナーと会うのをやめた")
+meeting_cancel_empty = srv.experience_index.get("パートナー") in (None, [])
+meeting_place_cancel_write = post("明日パートナーと駅で会う")
+meeting_place_cancel_ack = post("明日駅でパートナーに会うのをやめた")
+meeting_place_cancel_empty = srv.experience_index.get("パートナー") in (None, [])
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1716,6 +1747,21 @@ result = {
     "time_plan_multi_cancel_ack": time_plan_multi_cancel_ack == "はい。",
     "time_plan_multi_cancel_empty": time_plan_multi_cancel_empty,
     "time_plan_multi_other_day_kept": time_plan_multi_other_day_kept,
+    "meeting_comitative_write_exact": meeting_comitative_write == "はい。",
+    "meeting_comitative_query_exact": meeting_comitative_query == "148日前駅で幼なじみに会った。",
+    "meeting_comitative_query_actual": meeting_comitative_query,
+    "meeting_comitative_parse_ok": meeting_comitative_parse_ok,
+    "movement_casual_particle_parse_ok": movement_casual_particle_parse_ok,
+    "meeting_correction_write_exact": meeting_correction_write == "はい。",
+    "meeting_correction_ack": meeting_correction_ack == "はい。",
+    "meeting_correction_exact": meeting_correction_query == "149日前恋人に会わなかった。",
+    "meeting_correction_actual": meeting_correction_query,
+    "meeting_future_write_exact": meeting_future_write == "はい。",
+    "meeting_cancel_ack": meeting_cancel_ack == "はい。",
+    "meeting_cancel_empty": meeting_cancel_empty,
+    "meeting_place_cancel_write_exact": meeting_place_cancel_write == "はい。",
+    "meeting_place_cancel_ack": meeting_place_cancel_ack == "はい。",
+    "meeting_place_cancel_empty": meeting_place_cancel_empty,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

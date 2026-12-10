@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#260)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#261)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#260反映)
+## 2026-12-10時点の状態と次の手(#261反映)
 
-### 12-06/10セッションの成果(#93-#260、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#261、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -168,6 +168,7 @@
 - 午前/午後daypart(#258): `昨日の午後に映画を見た`等をday-level eventへ正規化し、delimiter-lessはreject。`映画をの午後に見た`型のsilent corruptionを防止。event 444/444・全regression無退行
 - 夜間time語(#259): `今晩/今夜`→`今日`、`昨晩/昨夜`→`昨日`。`今晩映画を見る`は当日future予定化。event 449/449・全regression無退行
 - movement`予定です`+cessation guard(#260): `明日歯医者に行く予定です/だ`をmovement future化し、`行くのをやめた`系nominal cessationのfake topic記憶をreject。event 453/453・correction 158/158・count 60/60・全regression無退行
+- negative nominal cancellation(#261): `診療所に行かないことになった`、`試写会を見ないことになりました`、`復習しないことにした`を一意future plan限定でcancel扱い。複数date/candidateとtimeless habitual negativeはreject。event 466/466・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -185,7 +186,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #260】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #261】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

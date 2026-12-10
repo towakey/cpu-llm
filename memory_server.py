@@ -2076,16 +2076,21 @@ def parse_event_cancellation(content):
     if prefix:
         text = prefix.group("rest")
     normalized = normalize_event_text(text)
+    nominal_negative_cancel = False
+    nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
+    if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
+        normalized = nominal_negative.group("body")
+        nominal_negative_cancel = True
     action_match = EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if not negative_match and "を" not in normalized and "に" not in normalized and "へ" not in normalized:
         negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized)
-    if negative_match and negative_match.group("time"):
+    if negative_match and (negative_match.group("time") or nominal_negative_cancel):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
-        # requires an explicit time word plus the exactly-one-future-candidate rule below;
-        # bare habitual negatives (timeless) never reach here as cancellations
+        # bare negatives need either an explicit time word or a cancellation/decision suffix
+        # (`ことになった`/`ことにした`) plus the exactly-one-future-candidate rule below
         match = negative_match
     if not match:
         return None
@@ -2111,6 +2116,10 @@ def parse_event_cancellation(content):
     if len(groups) != 1:
         return None
     candidates = next(iter(groups.values()))
+    if nominal_negative_cancel and not time_word:
+        candidate_dates = set().union(*(stored_event_dates(event) for event in candidates))
+        if len(candidate_dates) != 1:
+            return None
     target_date = time_target_date(time_word, future=True) if time_word else None
     return topic, candidates, target_date
 

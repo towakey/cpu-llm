@@ -800,6 +800,21 @@ negmove_write = post("明日歯科医院に行く")
 negmove_cancel = post("やっぱり明日歯科医院に行かない")
 srv.memory_state = None
 negmove_after = post("歯科医院の経験は？")
+nominal_movement_plan_write = post("明日診療所に行く予定です")
+nominal_movement_cancel_before = post("明日何をする？")
+nominal_movement_cancel_ack = post("診療所に行かないことになった")
+srv.memory_state = None
+nominal_movement_cancel_after = post("明日何をする？")
+nominal_object_plan_write = post("明日試写会を見る予定です")
+nominal_object_cancel_ack = post("明日試写会を見ないことになりました")
+nominal_object_cancel_index_empty = srv.experience_index.get("試写会", []) == []
+nominal_suru_plan_write = post("明日復習する")
+nominal_suru_cancel_ack = post("復習しないことにした")
+nominal_suru_cancel_index_empty = srv.experience_index.get("復習", []) == []
+post("明日検査に行く")
+post("明後日検査に行く")
+nominal_cancel_ambiguous_rejected = srv.parse_event_cancellation("検査に行かないことになった") is None
+nominal_habit_negative_rejected = srv.parse_event_cancellation("診療所に行かない") is None
 negcancel_ack = post("やっぱり10日後コンサートを見ない")
 srv.memory_state = None
 negcancel_after = post("10日後何をする？")
@@ -1171,6 +1186,20 @@ result = {
     "negcancel_ack": negcancel_ack == "はい。",
     "negcancel_gone": "コンサート" not in negcancel_after,
     "negmove_cancel_exact": negmove_cancel == "はい。",
+    "nominal_movement_plan_write_exact": nominal_movement_plan_write == "はい。",
+    "nominal_movement_cancel_before_contains": "診療所" in nominal_movement_cancel_before,
+    "nominal_movement_cancel_ack_exact": nominal_movement_cancel_ack == "はい。",
+    "nominal_movement_cancel_gone": "診療所" not in nominal_movement_cancel_after,
+    "nominal_movement_cancel_index_empty": srv.experience_index.get("診療所", []) == [],
+    "nominal_movement_cancel_after_actual": nominal_movement_cancel_after,
+    "nominal_object_plan_write_exact": nominal_object_plan_write == "はい。",
+    "nominal_object_cancel_ack_exact": nominal_object_cancel_ack == "はい。",
+    "nominal_object_cancel_index_empty": nominal_object_cancel_index_empty,
+    "nominal_suru_plan_write_exact": nominal_suru_plan_write == "はい。",
+    "nominal_suru_cancel_ack_exact": nominal_suru_cancel_ack == "はい。",
+    "nominal_suru_cancel_index_empty": nominal_suru_cancel_index_empty,
+    "nominal_cancel_ambiguous_rejected": nominal_cancel_ambiguous_rejected,
+    "nominal_habit_negative_rejected": nominal_habit_negative_rejected,
     # the topic-experience unknown reply embeds the topic itself, so check the event surface
     "negmove_gone": "行く" not in negmove_after,
     "mo_write_exact": mo_write == "はい。",

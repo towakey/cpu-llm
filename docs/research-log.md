@@ -4688,3 +4688,17 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **453/453**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 20ms、event write 8ms、event query 21ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`予定です`は自然なmovement予定surfaceを补い、nominal cessationの誤記憶は明確なsilent corruptionだった。残るlimitationは、`行かないことになった`等のcancel/status semantics自体、`昨日映画だけ見た`のscope情報損失、aspect/quantity/scope negative、time-dependent fact。
+
+## 2026-12-10 #261: negative nominal cancellation(採用)
+
+#260で`行くのをやめた`系のfake event化はrejectしたが、自然会話probeでは`歯医者に行かないことになった`のような実際のcancel/decision surfaceが残っていた。これは過去eventではなくfuture planのstatus操作なので、既存のfuture cancellation machineryへ conservative に接続した。
+
+実装:
+
+- `〜ないことになった/なりました`、`〜ないことにした/しました`をnegative cancellation surfaceとして扱い、内部では既存の`〜ない`cancel候補へ変換する
+- timeless形も、suffixが明示的なcancel/decisionである場合に限り対象にする。通常のtimeless habitual negative(`歯医者に行かない`)は従来通りreject
+- timeless形では同一surfaceのfuture occurrenceが複数dateにまたがる場合はguessせずreject。object/movement/suruの3系統を対象にする
+
+検証: event suite **466/466**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 20ms、event write 8ms、event query 22ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。既存cancellationのdelete semanticsを変えず、自然なcancel/decision surfaceだけを一意plan限定で接続できた。残るlimitationはcancel/status履歴の保存(`予定していたがcancelされた`というfact)、複数planの参照解決、`行くのをやめた`等の nominal cessation semantics本体、`昨日映画だけ見た`のscope情報損失、time-dependent fact。

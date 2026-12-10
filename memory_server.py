@@ -771,6 +771,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
+EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
@@ -1112,7 +1113,7 @@ def split_event_action_quantity(action):
             quantity = candidate
             action = action[len(candidate):]
             break
-    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)", action)
+    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|杯|冊|個|枚|本|曲)", action)
     if not quantity and count_match:
         quantity = count_match.group(0)
         action = action[count_match.end():]
@@ -1123,7 +1124,7 @@ def split_event_action_quantity(action):
                 quantity = candidate
                 bare = bare[len(candidate):]
                 break
-        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)", bare)
+        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|杯|冊|個|枚|本|曲)", bare)
         if not quantity and count_match:
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
@@ -1448,7 +1449,12 @@ def future_plan_write_text(normalized):
 def parse_event_write(content):
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
-    if EVENT_COUNTER_COMPOUND_RE.search(content.strip()):
+    stripped_content = content.strip()
+    if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
+        return None
+    # pre-object counters (`2杯コーヒーを`) otherwise fuse into the topic. they are ambiguous
+    # with counter compounds (`3本勝負を`), so reject rather than inventing a wrong object
+    if EVENT_OBJECT_COUNTER_RE.search(stripped_content.split("を", 1)[0]):
         return None
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like

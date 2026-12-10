@@ -5236,3 +5236,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **604/604**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 34ms、event write 13ms、event query 26ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。diffが小さく、pilotで最も自然な確認/予定確認表現をカバーする。残るlimitationは`っけ`を常に確認 marker とみなす近似、topicなしwo-less queryはindex oracle依存、`何かある`をyes/noではなく一覧回答へ寄せる仕様。
+
+
+## 2026-12-10 #297: object counter quantity(採用)
+
+自然会話probeで、`コーヒーを2杯飲んだ`や`本を3冊読んだ`はtopic自体は正しい一方、数量がactionへ残ってconfirmation query/correction照合を妨げていた。さらに`2杯コーヒーを飲んだ`は`2杯コーヒー`という誤topicへ融合し、`3本勝負を見た`のようなcounter compoundと形だけでは区別できなかった。
+
+実装:
+
+- post-object counter(`杯/冊/個/枚/本/曲`)をquantity metadataとしてsplitし、`白湯飲んだ？`が`白湯を2杯飲んだ`へ一致するようにする
+- pre-object counterを含む入力はconservativeにrejectし、`2杯コーヒー`のような誤topicを作らない
+- `3本勝負を見た`もcounter compound ambiguityとして現状はrejectする(誤記憶よりunknownを選ぶ)
+
+検証: event suite **608/608**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 25ms、event write 9ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。post-object counterの検索性が上がり、pre-objectのsilent corruptionを防げる。残るlimitationはpre-object counterの正当文(`2杯コーヒーを飲んだ`)までrejectすること、counter compound本体の記憶未対応、counter semantics(杯数と回数の区別)がquery回答ではまだ浅いこと。

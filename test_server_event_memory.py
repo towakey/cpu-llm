@@ -248,6 +248,23 @@ counter_compound_rejected = all(
         "昨日2回目薬をさした",
     )
 )
+object_counter_parse_ok = all((
+    srv.parse_event_write("昨日白湯を2杯飲んだ") == ("白湯", "昨日白湯を2杯飲んだ"),
+    srv.parse_event_write("昨日本を3冊読んだ") == ("本", "昨日本を3冊読んだ"),
+    srv.parse_event_write("昨日卵を2個食べた") == ("卵", "昨日卵を2個食べた"),
+))
+object_counter_preobject_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日2杯白湯を飲んだ", "昨日3冊本を読んだ", "昨日2個卵を食べた", "昨日3本勝負を見た")
+)
+object_counter_split_ok = all((
+    srv.split_event_action_quantity("2杯飲んだ") == ("2杯", "", "飲んだ"),
+    srv.split_event_action_quantity("3冊読んだ") == ("3冊", "", "読んだ"),
+    srv.split_event_action_quantity("2個食べた") == ("2個", "", "食べた"),
+))
+post("144日前白湯を2杯飲んだ")
+srv.memory_state = None
+object_counter_casual_query = post("白湯飲んだ？")
 post("昨日2回画集を見た")
 srv.memory_state = None
 numeric_quantity_object_query = post("画集の経験は？")
@@ -1479,6 +1496,11 @@ result = {
     "numeric_quantity_parse_ok": numeric_quantity_parse_ok,
     "numeric_quantity_negative_rejected": numeric_quantity_negative_rejected,
     "counter_compound_rejected": counter_compound_rejected,
+    "object_counter_parse_ok": object_counter_parse_ok,
+    "object_counter_preobject_rejected": object_counter_preobject_rejected,
+    "object_counter_split_ok": object_counter_split_ok,
+    "object_counter_casual_exact": object_counter_casual_query == "144日前白湯を2杯飲んだ。",
+    "object_counter_casual_actual": object_counter_casual_query,
     "numeric_quantity_object_query_exact": numeric_quantity_object_query == "昨日画集を2回見た。",
     "numeric_quantity_object_query_actual": numeric_quantity_object_query,
     "minute_duration_object_query_exact": minute_duration_object_query == "昨日写真集を3分間見た。",

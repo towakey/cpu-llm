@@ -592,7 +592,8 @@ EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
-EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で|から))?"
+EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
+EVENT_PLACE_PATTERN = r"(?:(?P<place>" + EVENT_CAUSAL_TE_SURFACE + r"|(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います)"
@@ -775,7 +776,6 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
-CAUSAL_TE_LEAD_RE = re.compile(r"(?:疲れて|忙しくて|寂しくて|嬉しくて|悲しくて|体調が悪くて|具合が悪くて)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
@@ -791,6 +791,10 @@ def normalize_event_lead_adverb(text):
         return strip_event_lead_adverb(text)
     quantity = quantity_match.group("quantity")
     rest = strip_event_lead_adverb(text[quantity_match.end():])
+    # `とても疲れて寝た` degrees the cause (`very tired`), not the sleeping;
+    # moving `とても` onto the action would invert the claim
+    if re.match(EVENT_CAUSAL_TE_SURFACE, rest):
+        return text
     object_index = rest.find("を")
     # pre-object quantity is grammatical, but the trained event schema is object-first;
     # keep the meaning by moving it into the action only when the object boundary is explicit
@@ -1183,7 +1187,7 @@ def split_event_adjunct(action):
             negative_auxiliary = negative_ending
             action = action[:-len(negative_auxiliary)]
             break
-    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から|と|が))+)(?P<rest>.+)", action)
+    match = re.match(r"(?P<adjunct>(?:" + EVENT_CAUSAL_TE_SURFACE + r"|[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から|と|が))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest") + negative_auxiliary
     return "", action + negative_auxiliary
@@ -1464,7 +1468,8 @@ def parse_negative_event_write(content, raw_content=None):
     normalized = normalize_event_text(content)
     if not re.search(r"(?:なかった|ませんでした)(?:よね|よ|ね|の)?。?$", normalized):
         return None
-    if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(raw_content):
+    modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
+    if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
         return None
     # restriction/exemplifying scope before an object marker changes negative meaning;
     # do not canonicalize it away as a bare object
@@ -1601,10 +1606,6 @@ def parse_event_write(content):
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
     if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
-        return None
-    # causal/adverbial te-clauses are not part of the object noun (`忙しくて映画を...` !=
-    # an object named `忙しくて映画`); without morphology reject rather than indexing garbage
-    if CAUSAL_TE_LEAD_RE.search(first_object_prefix):
         return None
     # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
     # concrete sources like `東京から` remain supported as surface adjuncts
@@ -2108,7 +2109,7 @@ def event_adjunct_from_match(match):
         adjunct += companion + "と"
     place = match.groupdict().get("place")
     if place:
-        adjunct += place + match.group("place_particle")
+        adjunct += place
     return adjunct
 
 

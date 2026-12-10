@@ -5361,3 +5361,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **656/656**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 18ms、event write 8ms、event query 21ms、日本語wiki query 36ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。bare `帰る`自体は頻出で、causal noun+`で`のsurfaceも失わずに済む。残るlimitationは`家に帰った`(topic `家`)とbare `帰った`(topic `帰り`)のcross-frame統合がないこと、bare `明日帰らない`がdestination付きplanをcancelしないこと、`疲れて寝た`のようなte-causal chain本体は未対応、noun+`で`のcause/place/instrument type区別はしていないこと。
+
+## 2026-12-11 #305: te-causal adjunct surface保持(採用)
+
+#304でrejectだけだった`疲れて寝た`系をprobeした。`疲れて`は独立eventを立てる因果chain本体ではなく、しばしば主イベントの状態/原因を修飾するadjunctとして使われる。現行schemaでは因果typeを表現できないため、semantic解釈を invent せず、限定surfaceを既存adjunct機構へ乗せるのが最小安全実装と判断した。
+
+実装:
+
+- `疲れて`とgeneric i-adjective causal te(`寒くて/眠くて/忙しくて/悲しくて`等の`...くて`)をadjunct surfaceとして保持
+- intransitive/object/movement/suruのpast/future/negativeで同じ機構に乗り、`疲れて寝た`、`疲れて家に帰った`、`忙しくて映画を見なかった`を誤topic化せず記憶
+- adjunct照合は既存exact/subset semanticsを使うため、`疲れて見た`記憶を`忙しくて見なかった`でcorrectionすることはrejectされる
+- `とても疲れて寝た`の`とても`をsleeping側quantityへ移動すると意味反転するため、degree-bearing causal teは移動せずsurface保持。negative modifier rejectionでもcausal内部degreeを除外し、`とても疲れて見なかった`をnegative surfaceとして保持できる
+- `EVENT_PLACE_PATTERN`はplace+particle分離からsurface連結へ内部表現を整理。言語としては既存adjunctと同じ範囲にcausal teを加えただけで、外部schemaは変更なし
+
+検証: event suite **669/669**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 22ms、event write 13ms、event query 19ms、日本語wiki query 30ms(median瞬間値)でCPU実用性を維持。
+
+判断: **採用**。誤記憶防止だった#304のrejectを、より実用的なsurface保持へ進められた。残るlimitationは因果/同時/順序の意味typeを持たないsurface adjunctであること、`食べて寝た`のような動詞te-chainはmulti-eventとして未対応であること、object frameではcanonical语顺が`映画を疲れて見た`系になり自然性が落ちること、`疲れて眠かった`のような形容詞状態event自体は別schemaのままなこと。

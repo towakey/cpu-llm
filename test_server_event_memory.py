@@ -1265,13 +1265,53 @@ bare_return_parse_ok = all(
 bare_return_correction_write = post("154日前用事で早く帰った")
 bare_return_correction_ack = post("いや、154日前帰らなかった")
 bare_return_correction_index_ok = "154日前帰らなかった" in srv.experience_index.get("帰り", []) and "154日前用事で早く帰った" not in srv.experience_index.get("帰り", [])
-causal_te_object_rejected = all(
-    srv.parse_event_write(text) is None
-    for text in ("昨日忙しくて映画を見なかった", "昨日疲れて映画を見た")
+causal_te_object_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日忙しくて映画を見なかった", ("映画", "昨日映画を忙しくて見なかった")),
+        ("昨日疲れて映画を見た", ("映画", "昨日映画を疲れて見た")),
+    )
 )
 bare_return_future_write = post("明日残業で遅く帰る")
 bare_return_cancel_ack = post("やっぱり明日帰らない")
 bare_return_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("帰り", []))
+te_causal_write = post("155日前疲れて早く寝た")
+srv.memory_state = None
+te_causal_query = post("155日前寝た？")
+te_causal_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日疲れて寝た", ("寝", "昨日疲れて寝た")),
+        ("昨日疲れて早く寝た", ("寝", "昨日疲れて早く寝た")),
+        ("昨日疲れて寝なかった", ("寝", "昨日疲れて寝なかった")),
+        ("明日疲れて早く寝る", ("寝", "明日疲れて早く寝る予定")),
+        ("昨日疲れて映画を見た", ("映画", "昨日映画を疲れて見た")),
+        ("昨日忙しくて映画を見なかった", ("映画", "昨日映画を忙しくて見なかった")),
+        ("昨日疲れて家に帰った", ("家", "昨日疲れて家に帰った")),
+        ("昨日疲れて帰った", ("帰り", "昨日疲れて帰った")),
+    )
+)
+te_causal_object_write = post("156日前疲れてドキュメンタリーを見た")
+te_causal_mismatch_rejected = srv.parse_event_correction("いや、156日前忙しくてドキュメンタリーを見なかった") is None
+te_causal_correction_ack = post("いや、156日前疲れてドキュメンタリーを見なかった")
+srv.memory_state = None
+te_causal_negative_query = post("ドキュメンタリーの経験は？")
+te_causal_degree_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日とても疲れて寝た", ("寝", "昨日とても疲れて寝た")),
+        ("昨日とても疲れて映画を見なかった", ("映画", "昨日映画をとても疲れて見なかった")),
+        ("昨日かなり忙しくて勉強しなかった", ("勉強", "昨日かなり忙しくて勉強しなかった")),
+        ("昨日寒くて寝た", ("寝", "昨日寒くて寝た")),
+        ("昨日眠くて映画を見なかった", ("映画", "昨日映画を眠くて見なかった")),
+    )
+)
+te_causal_degree_write = post("157日前とても疲れて海洋映画を見なかった")
+srv.memory_state = None
+te_causal_degree_query = post("157日前海洋映画を見なかった？")
+te_causal_future_write = post("明日疲れて自宅に帰る")
+te_causal_cancel_ack = post("やっぱり明日疲れて自宅に帰らない")
+te_causal_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("自宅", []))
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1841,10 +1881,26 @@ result = {
     "bare_return_correction_write_exact": bare_return_correction_write == "はい。",
     "bare_return_correction_ack": bare_return_correction_ack == "はい。",
     "bare_return_correction_index_ok": bare_return_correction_index_ok,
-    "causal_te_object_rejected": causal_te_object_rejected,
+    "causal_te_object_parse_ok": causal_te_object_parse_ok,
     "bare_return_future_write_exact": bare_return_future_write == "はい。",
     "bare_return_cancel_ack": bare_return_cancel_ack == "はい。",
     "bare_return_cancel_empty": bare_return_cancel_empty,
+    "te_causal_write_exact": te_causal_write == "はい。",
+    "te_causal_query_exact": te_causal_query == "155日前疲れて早く寝た。",
+    "te_causal_query_actual": te_causal_query,
+    "te_causal_parse_ok": te_causal_parse_ok,
+    "te_causal_object_write_exact": te_causal_object_write == "はい。",
+    "te_causal_mismatch_rejected": te_causal_mismatch_rejected,
+    "te_causal_correction_ack": te_causal_correction_ack == "はい。",
+    "te_causal_negative_exact": te_causal_negative_query == "156日前ドキュメンタリーを疲れて見なかった。",
+    "te_causal_negative_actual": te_causal_negative_query,
+    "te_causal_degree_parse_ok": te_causal_degree_parse_ok,
+    "te_causal_degree_write_exact": te_causal_degree_write == "はい。",
+    "te_causal_degree_query_exact": te_causal_degree_query == "157日前海洋映画をとても疲れて見なかった。",
+    "te_causal_degree_query_actual": te_causal_degree_query,
+    "te_causal_future_write_exact": te_causal_future_write == "はい。",
+    "te_causal_cancel_ack": te_causal_cancel_ack == "はい。",
+    "te_causal_cancel_empty": te_causal_cancel_empty,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

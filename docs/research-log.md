@@ -4990,3 +4990,19 @@ intransitiveはpast/negativeまで対応していたが、`明日走る`/`明日
 検証: count correction suite **111/111**、event suite **550/550**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 27ms、event write 14ms、event query 26ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。#280で入れたfuture intransitiveのquantity lifecycleが揃った。残るlimitationはtopic/action付きduration correction、duration+count複合quantity、lexicon外動詞、negative duration semantics。
+
+
+## 2026-12-10 #282: full-history bare correctionの誤参照防止(採用)
+
+自然会話probeで、full-history clientを2会話 multiplexしたときの実害を再現した: 会話Aで`昨日2回複写した`、会話Bで`昨日3分間墨書した`を書いた後、会話Aの`いや、3回だけ`がBの`墨書`eventへ効き、Bのcountが3へ書き換わっていた。bare correctionがsingle-dialogue globalな最新eventを見るため、full historyに正しいtargetがあっても使われていなかった。
+
+実装:
+
+- request履歴の直前user turnがevent writeなら、そのcanonical eventがindexに残っている場合だけdiscourse targetとしてprime
+- 直前user turnがqueryなら、その直後assistant responseが1行のevent surfaceの場合だけindex内eventへ照合してprime
+- targetを復元できない場合は従来のlegacy discourse stateへfallbackし、複数行/圧縮表示/ambiguous matchでは推測しない
+- count correctionだけでなくbare duration/delete/polarity correctionやcross-utterance time inheritanceにも同じrequest-local evidenceが効く
+
+検証: count correction suite **115/115**、event suite **550/550**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 27ms、event write 13ms、event query 31ms、日本語wiki query 61ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。full-history clientでは少なくとも直前write/1件回答を参照したbare correctionのwrong writeを防げる。残るlimitationは真のconversation-state分離ではないこと、並行request race、latest-only clientや複数event回答/圧縮表示からの参照復元、single-dialogue global fallback自体。

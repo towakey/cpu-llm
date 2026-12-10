@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#281)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#282)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#281反映)
+## 2026-12-10時点の状態と次の手(#282反映)
 
-### 12-06/10セッションの成果(#93-#281、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#282、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -189,6 +189,7 @@
 - future duration correction(#279): objectless future suru/movementの`いや、1時間だけ/30分だけ`に対応。count correction 107/107・全regression無退行
 - future intransitive(#280): `明日走る/起きる`系をcanonical plan化し、敬常体duplicateとnegative/cessation cancellationにも対応。event 550/550・全regression無退行
 - future intransitive duration correction(#281): `明日3分間泳ぐ`→`いや、1時間だけ`に対応。count correction 111/111・全regression無退行
+- history-primed discourse(#282): full-historyの直前write/1件回答からbare correction targetを復元し、multiplex時のwrong correctionを防止。count correction 115/115・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -206,7 +207,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #281】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #282】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

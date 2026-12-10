@@ -28,6 +28,18 @@ thread.start()
 port = server.server_address[1]
 
 
+def post_messages(messages):
+    body = json.dumps({"messages": messages, "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/v1/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+
 def post(content):
     body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
@@ -222,6 +234,25 @@ duration_future_intrans = post("泳ぎの経験は？")
 duration_future_intrans_adjunct_replacement = srv.duration_replaced_event_text("走り", "明日母と1時間半走る予定", "30分") == "明日母と30分走る予定"
 duration_future_intrans_polite_replacement = srv.duration_replaced_event_text("泳ぎ", "明日3分間泳ぎます", "1時間") == "明日1時間泳ぎます"
 duration_future_polite_parse_ok = srv.parse_event_write("明日3分間天文館に行きます") == ("天文館", "明日3分間天文館に行きます")
+history_write_target_ack_initial = post("昨日2回写経した")
+post("昨日3分間速記した")
+history_write_target_ack = post_messages([
+    {"role": "user", "content": "昨日2回写経した"},
+    {"role": "assistant", "content": history_write_target_ack_initial},
+    {"role": "user", "content": "いや、3回だけ"},
+])
+history_write_target_counts_ok = srv.experience_index.get("__counts__", {}).get("昨日2回写経した") == 3 and srv.experience_index.get("__counts__", {}).get("昨日3分間速記した") == 1
+history_query_target_write_ack = post("昨日2回筆写した")
+history_query_target_answer = post("筆写の経験は？")
+post("昨日3分間写譜した")
+history_query_target_ack = post_messages([
+    {"role": "user", "content": "昨日2回筆写した"},
+    {"role": "assistant", "content": history_query_target_write_ack},
+    {"role": "user", "content": "筆写の経験は？"},
+    {"role": "assistant", "content": history_query_target_answer},
+    {"role": "user", "content": "いや、3回だけ"},
+])
+history_query_target_counts_ok = srv.experience_index.get("__counts__", {}).get("昨日2回筆写した") == 3 and srv.experience_index.get("__counts__", {}).get("昨日3分間写譜した") == 1
 post("3分間速写した")
 duration_multidate_event = srv.experience_index.get("速写", [None])[0]
 if duration_multidate_event:
@@ -346,6 +377,10 @@ result = {
     "duration_future_intrans_adjunct_replacement": duration_future_intrans_adjunct_replacement,
     "duration_future_intrans_polite_replacement": duration_future_intrans_polite_replacement,
     "duration_future_polite_parse_ok": duration_future_polite_parse_ok,
+    "history_write_target_ack": history_write_target_ack == "はい。",
+    "history_write_target_counts_ok": history_write_target_counts_ok,
+    "history_query_target_ack": history_query_target_ack == "はい。",
+    "history_query_target_counts_ok": history_query_target_counts_ok,
     "duration_multidate_rejected": duration_multidate_event is not None and duration_multidate_rejected,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),

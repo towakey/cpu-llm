@@ -1840,6 +1840,54 @@ def bare_multi_delete(count):
     return "delete_events", selected
 
 
+def set_discourse_event_target(event, events=None):
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
+    DISCOURSE_LAST_EVENT = event
+    dates = sorted(stored_event_dates(event))
+    DISCOURSE_LAST_EVENT_DATE = dates[-1] if dates else None
+    DISCOURSE_LAST_TIME_WORD = None
+    DISCOURSE_LAST_EVENTS = list(events or [event])
+
+
+def prime_discourse_from_messages(messages):
+    # full-history clients carry the conversation branch explicitly. use the immediately
+    # preceding write or one-event answer as request-local evidence so a bare correction
+    # does not follow the latest event of an unrelated conversation in this shared process
+    user_indices = [index for index, message in enumerate(messages) if message.get("role", "user") == "user"]
+    if len(user_indices) < 2:
+        return False
+    last_user_index = user_indices[-1]
+    previous_user_index = user_indices[-2]
+    previous_content = message_content(messages[previous_user_index]).strip()
+    parsed = parse_event_write(previous_content)
+    if not parsed:
+        multi = parse_event_write_multi(previous_content)
+        if multi and len(multi) == 1:
+            parsed = multi[0]
+    if parsed:
+        topic, event = parsed
+        if event in experience_index.get(topic, []):
+            set_discourse_event_target(event)
+            return True
+    assistant = next(
+        (message_content(message).strip() for message in reversed(messages[previous_user_index + 1:last_user_index]) if message.get("role") == "assistant"),
+        "",
+    )
+    lines = [line.strip() for line in assistant.splitlines() if line.strip()]
+    if len(lines) != 1:
+        return False
+    target = lines[0].rstrip("。")
+    matches = []
+    for event in experience_order():
+        surfaces = {event, counted_event_text(event)}
+        if target in surfaces and event not in matches:
+            matches.append(event)
+    if len(matches) != 1:
+        return False
+    set_discourse_event_target(matches[0])
+    return True
+
+
 def bare_correction_target():
     order = experience_index.get(EVENT_ORDER_KEY, [])
     event = DISCOURSE_LAST_EVENT if topic_for_event(DISCOURSE_LAST_EVENT) else None
@@ -3976,6 +4024,7 @@ class Handler(BaseHTTPRequestHandler):
             # without this the model attributes the strongest memory to any similar query (false knowledge)
             unknown_reply = None
             msgs = request.get("messages", [])
+            prime_discourse_from_messages(msgs)
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
             # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
             # ungrounded garbage at real cost, the same reason fact unknowns are deterministic

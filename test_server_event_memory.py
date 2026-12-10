@@ -942,7 +942,14 @@ srv.memory_state = None
 intrans_place_query = post("走りの経験は？")
 intrans_place_casual = post("走った？")
 intrans_companion_parse = srv.parse_event_write("昨日友達と泳いだ")
-intrans_third_rejected = srv.parse_event_write("彼は疲れた") is None
+intrans_third_write = post("42日前彼は疲れた")
+intrans_third_index_ok = "42日前彼が疲れた" in srv.experience_index.get("疲れ", [])
+intrans_third_parse_ok = all((
+    srv.parse_event_write("母は疲れた") == ("疲れ", "母が疲れた"),
+    srv.parse_event_write("昨日母は走った") == ("走り", "昨日母が走った"),
+    srv.parse_event_write("明日母は走る") == ("走り", "明日母が走る予定"),
+    srv.parse_event_write("昨日母は疲れなかった") == ("疲れ", "昨日母が疲れなかった"),
+))
 intrans_timeless_write = post("休んだ")
 srv.memory_state = None
 intrans_timeless_query = post("休みの経験は？")
@@ -1875,7 +1882,9 @@ result = {
     "intrans_place_exact": intrans_place_query == "39日前公園で走った。",
     "intrans_place_casual_exact": intrans_place_casual == "39日前公園で走った。",
     "intrans_companion_parse_ok": intrans_companion_parse == ("泳ぎ", "昨日友達と泳いだ"),
-    "intrans_third_rejected": intrans_third_rejected,
+    "intrans_third_write_exact": intrans_third_write == "はい。",
+    "intrans_third_index_ok": intrans_third_index_ok,
+    "intrans_third_parse_ok": intrans_third_parse_ok,
     "intrans_timeless_exact": intrans_timeless_query == "休んだ。",
     "intrans_semdup_exact": intrans_semdup_query == "40日前遊んだ。",
     "intrans_semdup_index_nondestructive": intrans_semdup_index_ok,

@@ -5155,3 +5155,20 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **582/582**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 31ms、event write 11ms、event query 25ms、日本語wiki query 41ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。compound nounと既知actionが両立する場合だけなのでprecisionを保ったままrecall改善。残るlimitationは`夜道歩いた`などintransitive型compound、delimiter-less daypart本体の曖昧性、未知compound語彙。
+
+
+## 2026-12-10 #292: 第三者subject付きintransitive event(採用)
+
+#291後のsubject probeで、object eventでは`母は映画を見た`が`母が見た`として保持される一方、intransitiveでは`母は疲れた`がhonest unknownになる不整合を確認した。未来形`明日母は走る`と否定形`昨日母は疲れなかった`も同様だった。
+
+実装:
+
+- past/future intransitive regexに既存のthird-person subject patternを追加
+- `母は疲れた`→`母が疲れた`、`昨日母は走った`→`昨日母が走った`
+- 未来形`明日母は走る`→`明日母が走る予定`
+- 否定形`昨日母は疲れなかった`→`昨日母が疲れなかった`
+- 一人称`私は疲れた`は従来どおりsubject省略の本人event
+
+検証: event suite **584/584**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 27ms、event write 14ms、event query 33ms、日本語wiki query 53ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。既存adjunct/subject機構へ載る小さな修正で、家族・知人の状態記憶に必要。残るlimitationはsubject付きcorrection/cancellationのcoverage、複数subject会話のdiscourse分離、敬語/人称語彙の有限性。

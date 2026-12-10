@@ -708,6 +708,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
 }
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -731,6 +732,7 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
 }
 EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
@@ -1558,8 +1560,7 @@ def parse_event_write(content):
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
         if intransitive and not is_future_time_word(intransitive.group("time") or ""):
             # objectless intransitive events are indexed under the verb-stem key, but the stored
-            # surface stays the natural action sentence (`昨日疲れた`). third-person subjects are
-            # intentionally unsupported here because subject extraction is object-event oriented
+            # surface stays the natural action sentence (`昨日疲れた` / `昨日母が疲れた`)
             topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
             quantity = intransitive.groupdict().get("quantity") or ""
             event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")

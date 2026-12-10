@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#303)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#304)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#303反映)
+## 2026-12-10時点の状態と次の手(#304反映)
 
-### 12-06/10セッションの成果(#93-#303、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#304、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -211,6 +211,7 @@
 - 働く intransitive(#301): `会社で働いた`/`明日働く`/`働かなかった`対応。event 619/619・全regression無退行
 - comitative meeting語順(#302): `友達と駅で会った`/place交換語順/correction/cancellationと`会社から帰った？`系explicit particle query対応。event 632/632・全regression無退行
 - incoming communication(#303): `友達から電話があった`/`母からメールが来た`をreception canonical化し、query/correction/cancellation対応。event 646/646・全regression無退行
+- bare帰る/causal guard(#304): `残業で遅く帰った`対応、movement future precedence修正、causal teのgarbage topic防止。event 656/656・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -228,7 +229,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #303】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #304】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

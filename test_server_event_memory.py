@@ -1248,6 +1248,30 @@ incoming_inverse_query = post("メッセージの経験は？")
 incoming_future_write = post("明日同僚からチャットが来る")
 incoming_cancel_ack = post("やっぱり明日同僚からチャットが来ない")
 incoming_cancel_empty = srv.experience_index.get("チャット") in (None, [])
+bare_return_write = post("153日前残業で遅く帰った")
+srv.memory_state = None
+bare_return_query = post("153日前帰った？")
+bare_return_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日帰った", ("帰り", "昨日帰った")),
+        ("昨日残業で遅く帰った", ("帰り", "昨日残業で遅く帰った")),
+        ("昨日残業で帰らなかった", ("帰り", "昨日残業で帰らなかった")),
+        ("明日帰る", ("帰り", "明日帰る予定")),
+        ("明日残業で遅く帰る", ("帰り", "明日残業で遅く帰る予定")),
+        ("明日家に帰る", ("家", "明日家に帰る予定")),
+    )
+)
+bare_return_correction_write = post("154日前用事で早く帰った")
+bare_return_correction_ack = post("いや、154日前帰らなかった")
+bare_return_correction_index_ok = "154日前帰らなかった" in srv.experience_index.get("帰り", []) and "154日前用事で早く帰った" not in srv.experience_index.get("帰り", [])
+causal_te_object_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日忙しくて映画を見なかった", "昨日疲れて映画を見た")
+)
+bare_return_future_write = post("明日残業で遅く帰る")
+bare_return_cancel_ack = post("やっぱり明日帰らない")
+bare_return_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("帰り", []))
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1810,6 +1834,17 @@ result = {
     "incoming_future_write_exact": incoming_future_write == "はい。",
     "incoming_cancel_ack": incoming_cancel_ack == "はい。",
     "incoming_cancel_empty": incoming_cancel_empty,
+    "bare_return_write_exact": bare_return_write == "はい。",
+    "bare_return_query_exact": bare_return_query == "153日前残業で遅く帰った。",
+    "bare_return_query_actual": bare_return_query,
+    "bare_return_parse_ok": bare_return_parse_ok,
+    "bare_return_correction_write_exact": bare_return_correction_write == "はい。",
+    "bare_return_correction_ack": bare_return_correction_ack == "はい。",
+    "bare_return_correction_index_ok": bare_return_correction_index_ok,
+    "causal_te_object_rejected": causal_te_object_rejected,
+    "bare_return_future_write_exact": bare_return_future_write == "はい。",
+    "bare_return_cancel_ack": bare_return_cancel_ack == "はい。",
+    "bare_return_cancel_empty": bare_return_cancel_empty,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

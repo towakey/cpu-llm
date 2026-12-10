@@ -5346,3 +5346,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **646/646**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 18ms、event write 8ms、event query 20ms、日本語wiki query 36ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。頻出なincoming communicationを小さなcanonicalizationで実用域へ入れ、positive/negative両方向correctionとfuture cancellationへ乗せられた。残るlimitationはcommunication lexicon依存、`受け取る`主体の規範的なreception frameへ寄せるため非制御なincoming aspectは近似、`明日...来る`をuser planとして扱う既存future schemaの近似、`line` lowercaseやapp名一般は未対応。
+
+## 2026-12-10 #304: bare帰るとcausal adjunct corruption guard(採用)
+
+自然会話probeで、`残業で遅く帰った`が未対応だった。主な欠損はcausal `で`そのものではなく、destinationのないbare `帰った`だった。あわせて`忙しくて映画を見なかった`が`忙しくて映画`というgarbage topicへsilent corruptionすることが分かった。
+
+実装:
+
+- `帰った/帰りました`をpast intransitive、`帰る/帰ります`をfuture intransitive、`帰らなかった/帰りませんでした`のnegative surfaceとfuture cancellationへ追加
+- `残業で遅く帰った`や`用事で早く帰った`は既存adjunct/quantity機構でsurfaceを保持したまま記憶・照合できる
+- `明日家に帰る`は引き続きdestination `家`のmovement eventとして優先し、bare `明日帰る`だけを`帰り` topicへ入れる
+- `疲れて/忙しくて`などのcausal te-clauseがobject topicへ融合する入力はconservativeにrejectし、誤記憶を防ぐ
+
+検証: event suite **656/656**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 18ms、event write 8ms、event query 21ms、日本語wiki query 36ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。bare `帰る`自体は頻出で、causal noun+`で`のsurfaceも失わずに済む。残るlimitationは`家に帰った`(topic `家`)とbare `帰った`(topic `帰り`)のcross-frame統合がないこと、bare `明日帰らない`がdestination付きplanをcancelしないこと、`疲れて寝た`のようなte-causal chain本体は未対応、noun+`で`のcause/place/instrument type区別はしていないこと。

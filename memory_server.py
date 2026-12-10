@@ -707,6 +707,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
     "働いた": "働き", "働きました": "働き",
+    "帰った": "帰り", "帰りました": "帰り",
 }
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -732,6 +733,7 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "踊る": "踊り", "踊ります": "踊り",
     "困る": "困り", "困ります": "困り",
     "働く": "働き", "働きます": "働き",
+    "帰る": "帰り", "帰ります": "帰り",
 }
 EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -750,7 +752,7 @@ EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE = {
     "走らない": "走り", "歩かない": "歩き", "泳がない": "泳ぎ",
     "遊ばない": "遊び", "泣かない": "泣き", "笑わない": "笑い",
     "休まない": "休み", "話さない": "話", "歌わない": "歌",
-    "踊らない": "踊り", "困らない": "困り", "働かない": "働き",
+    "踊らない": "踊り", "困らない": "困り", "働かない": "働き", "帰らない": "帰り",
 }
 EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS = {
     **EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE,
@@ -773,6 +775,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
+CAUSAL_TE_LEAD_RE = re.compile(r"(?:疲れて|忙しくて|寂しくて|嬉しくて|悲しくて|体調が悪くて|具合が悪くて)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
@@ -1331,6 +1334,7 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "踊らなかった": "踊った", "踊りませんでした": "踊りました",
     "困らなかった": "困った", "困りませんでした": "困りました",
     "働かなかった": "働いた", "働きませんでした": "働きました",
+    "帰らなかった": "帰った", "帰りませんでした": "帰りました",
 }
 
 
@@ -1598,6 +1602,10 @@ def parse_event_write(content):
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
     if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
         return None
+    # causal/adverbial te-clauses are not part of the object noun (`忙しくて映画を...` !=
+    # an object named `忙しくて映画`); without morphology reject rather than indexing garbage
+    if CAUSAL_TE_LEAD_RE.search(first_object_prefix):
+        return None
     # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
@@ -1662,6 +1670,9 @@ def parse_event_write(content):
             quantity = intransitive.groupdict().get("quantity") or ""
             event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
             return topic, event
+        movement_future = parse_movement_future_write(normalized)
+        if movement_future:
+            return movement_future
         intransitive_future = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(future_plan_write_text(normalized))
         if intransitive_future and is_future_write_time(intransitive_future.group("time") or ""):
             topic = EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[intransitive_future.group("action")]

@@ -593,9 +593,9 @@ EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?)(?P<place_particle>と一緒に|にて|へ|に|で|から))?"
-MOVEMENT_PAST_ACTIONS = ("行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった")
+MOVEMENT_PAST_ACTIONS = ("行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
-MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます)"
+MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います)"
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1207,6 +1207,10 @@ MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "来なかった": "来た", "来ませんでした": "来ました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
     "向かわなかった": "向かった", "向かいませんでした": "向かいました",
+    "寄らなかった": "寄った", "寄りませんでした": "寄りました",
+    "着かなかった": "着いた", "着きませんでした": "着きました",
+    "乗らなかった": "乗った", "乗りませんでした": "乗りました",
+    "会わなかった": "会った", "会いませんでした": "会いました",
 }
 
 
@@ -1812,7 +1816,7 @@ EVENT_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -3170,6 +3174,10 @@ MOVEMENT_FUTURE_ACTION_KEYS = {
     "来る予定": "来", "来ます": "来",
     "帰る予定": "帰り", "帰ります": "帰り",
     "向かう予定": "向かい", "向かいます": "向かい",
+    "寄る予定": "寄り", "寄ります": "寄り",
+    "着く予定": "着き", "着きます": "着き",
+    "乗る予定": "乗り", "乗ります": "乗り",
+    "会う予定": "会い", "会います": "会い",
 }
 
 

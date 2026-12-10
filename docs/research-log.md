@@ -5203,3 +5203,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **585/585**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 33ms、event write 13ms、event query 27ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。subjectの誤削除は実運用で致命的な一方、bare correctionの使い勝手は維持できる。残るlimitationはsubjectless topical correctionの曖昧性、複数subject discourse分離、subject語彙の有限性。
+
+
+## 2026-12-10 #295: 寄る/着く/乗る/会う movement event(採用)
+
+自然会話probeで、`コンビニに寄った`/`駅に着いた`/`電車に乗った`/`友達に会った`が未対応だった。これらは日常的に頻出で、pilot導入時のrecall不足に直結する。`会う`は厳密には移動動詞ではないが、現行schemaはsurface memory中心であり、`topic+に+action`を既存movement frameで保持すればcorrection/cancellation/敬常体duplicate処理を再利用できる。
+
+実装:
+
+- movement動詞に`寄る/寄った`、`着く/着いた`、`乗る/乗った`、`会う/会った`を追加
+- 対応するpolite形、negative形、future plan key、cancellation nominal形を追加
+- `明日友達に会う`→`明日友達に会う予定`、`明日友達に会います`とsemantic duplicate統合
+- `いや、会わなかった`や`明日知人に会うのをやめた`も既存correction/cancellation経路で動作
+
+検証: event suite **596/596**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 24ms、event write 13ms、event query 27ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。日常会話recallの改善が大きく、既存movement frameの再利用でdiffが小さい。残るlimitationは`会う`を移動動詞とみなすschema上の近似、`乗る/着く/会う`の目的語・乗り物区別の粗さ、`降りる`や`着く`の状態/到着aspect未分離。

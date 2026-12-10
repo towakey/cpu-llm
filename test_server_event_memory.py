@@ -663,6 +663,34 @@ movement_transport_parse_ok = all(
         ("昨日電車で友達と会社に行った", ("会社", "昨日友達と電車で会社に行った")),
     )
 ) and srv.parse_movement_future_write("明日電車で会社に行く") == ("会社", "明日電車で会社に行く予定")
+movement_extended_write = post("141日前コンビニに寄った")
+srv.memory_state = None
+movement_extended_query = post("コンビニの経験は？")
+movement_extended_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日コンビニに寄った", ("コンビニ", "昨日コンビニに寄った")),
+        ("昨日駅に着いた", ("駅", "昨日駅に着いた")),
+        ("昨日電車に乗った", ("電車", "昨日電車に乗った")),
+        ("昨日友達に会った", ("友達", "昨日友達に会った")),
+        ("明日友達に会う", ("友達", "明日友達に会う予定")),
+        ("明日電車に乗ります", ("電車", "明日電車に乗ります")),
+    )
+)
+movement_extended_negative_write = post("142日前友達に会わなかった")
+srv.memory_state = None
+movement_extended_negative_query = post("友達の経験は？")
+movement_extended_correction_write = post("昨日同僚に会った")
+movement_extended_correction_ack = post("いや、会わなかった")
+srv.memory_state = None
+movement_extended_correction_query = post("同僚の経験は？")
+post("明日友人に会う")
+post("明日友人に会います")
+srv.memory_state = None
+movement_extended_future_query = post("友人の経験は？")
+movement_extended_cancel_write = post("明日知人に会う")
+movement_extended_cancel_ack = post("明日知人に会うのをやめた")
+movement_extended_cancel_empty = srv.experience_index.get("知人") in (None, [])
 movement_late_companion_write = post("69日前実家に家族と行った")
 srv.memory_state = None
 movement_late_companion_query = post("実家の経験は？")
@@ -1775,6 +1803,21 @@ result = {
     "movement_transport_query_exact": movement_transport_query == "68日前電車で会社に行った。",
     "movement_transport_query_actual": movement_transport_query,
     "movement_transport_parse_ok": movement_transport_parse_ok,
+    "movement_extended_write_exact": movement_extended_write == "はい。",
+    "movement_extended_query_exact": movement_extended_query == "141日前コンビニに寄った。",
+    "movement_extended_query_actual": movement_extended_query,
+    "movement_extended_parse_ok": movement_extended_parse_ok,
+    "movement_extended_negative_write_exact": movement_extended_negative_write == "はい。",
+    "movement_extended_negative_query_exact": movement_extended_negative_query == "142日前友達に会わなかった。",
+    "movement_extended_negative_query_actual": movement_extended_negative_query,
+    "movement_extended_correction_ack": movement_extended_correction_ack == "はい。",
+    "movement_extended_correction_exact": movement_extended_correction_query == "昨日同僚に会わなかった。",
+    "movement_extended_correction_actual": movement_extended_correction_query,
+    "movement_extended_future_exact": movement_extended_future_query == "明日友人に会います。",
+    "movement_extended_future_actual": movement_extended_future_query,
+    "movement_extended_cancel_write_exact": movement_extended_cancel_write == "はい。",
+    "movement_extended_cancel_ack": movement_extended_cancel_ack == "はい。",
+    "movement_extended_cancel_empty": movement_extended_cancel_empty,
     "movement_late_companion_write_exact": movement_late_companion_write == "はい。",
     "movement_late_companion_query_exact": movement_late_companion_query == "69日前家族と実家に行った。",
     "movement_late_companion_query_actual": movement_late_companion_query,

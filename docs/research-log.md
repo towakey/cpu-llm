@@ -5187,3 +5187,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **585/585**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 35ms、event write 10ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。小型CPUモデルではgeneration自体が既に直列なので実質的な並列性を失わず、state整合性を得られる。残るlimitationは長いgeneration中のwrite待ち、複数会話の論理分離、外部CGI経路の未検証。
+
+
+## 2026-12-10 #294: subject付きintransitive correction(採用)
+
+#292の第三者subject対応後、correction semanticsをprobeした。`母は疲れた`へのbare correction `いや、疲れなかった`はsubjectを失い、本人のnegative surfaceを作り得た。逆に`昨日疲れなかった`のようなsubjectless dated correctionは、第三者のpositive eventへ誤って効き得た。一方、user/第三者の両方のpositiveがある既存仕様ではsubjectless correctionをambiguityとして保守的に拒否する必要があった。
+
+実装:
+
+- bare intransitive negative/positive correctionはdiscourse targetのsubjectを継承: `母は疲れた`→`いや、疲れなかった`で`母が疲れなかった`
+- explicit negative correctionではsubjectless statementをimplicit user eventとして扱い、第三者positiveへ単独では効かないようにする
+- user/第三者の両方に一致し得る場合は従来どおりambiguity blockerとして拒否
+- explicit same-subject correctionは従来どおり動作: `昨日母は疲れなかった`
+
+検証: event suite **585/585**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 33ms、event write 13ms、event query 27ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。subjectの誤削除は実運用で致命的な一方、bare correctionの使い勝手は維持できる。残るlimitationはsubjectless topical correctionの曖昧性、複数subject discourse分離、subject語彙の有限性。

@@ -2282,11 +2282,22 @@ def positive_inverse_adjunct_match(negative_adjunct, positive_adjunct):
     return set(negative_parts[negative_start:]).issubset(positive_constraints)
 
 
-def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False, inverse_positive=False):
+def negative_positive_adjunct_match(negative_adjunct, positive_adjunct, strict=False, inverse_positive=False, ignore_subject=False):
     if strict:
         return negative_positive_adjunct_strict_match(negative_adjunct, positive_adjunct)
     if inverse_positive:
         return positive_inverse_adjunct_match(negative_adjunct, positive_adjunct)
+    if ignore_subject:
+        return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
+    negative_parts = split_adjunct_components(negative_adjunct)
+    positive_parts = split_adjunct_components(positive_adjunct)
+    negative_subject = adjunct_subject(negative_parts)
+    positive_subject = adjunct_subject(positive_parts)
+    # subject-less statements refer to the user, not to a remembered third-person subject
+    if negative_subject != positive_subject:
+        return False
+    if negative_subject:
+        return set(negative_parts[1:]).issubset(set(positive_parts[1:]))
     return not negative_adjunct or positive_adjunct.endswith(negative_adjunct)
 
 
@@ -2297,24 +2308,24 @@ def suru_frame_action_parts(topic, event):
     return suru_event_action_parts(topic, event)
 
 
-def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False):
+def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False, ignore_subject=False):
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
         if positive_object:
-            if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive):
+            if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive, ignore_subject):
                 return False
             return correction_action_matches(negative_object[1], positive_object[1])
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
-        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive):
+        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
         return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
     negative_suru = suru_frame_action_parts(topic, negative_event)
     if negative_suru:
         positive_suru = suru_frame_action_parts(topic, positive_event)
-        if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct, inverse_positive):
+        if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
         return positive_suru[1] in ("した", "しました")
     negative_movement = movement_event_action_parts(topic, negative_event)
@@ -2326,15 +2337,24 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         positive_particle = next((particle for particle in ("から", "に", "へ") if positive_movement[1].startswith(particle)), "")
         if not negative_particle or negative_particle != positive_particle:
             return False
-        if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct, inverse_positive):
+        if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
         return correction_action_matches(negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):])
     return False
 
 
+def semantic_event_adjunct_subject(topic, event):
+    parts = semantic_event_action_parts(topic, event)
+    if not parts:
+        return ""
+    return adjunct_subject(split_adjunct_components(parts[0]))
+
+
 def negative_correction_positive_candidate(topic, negative_event, use_dates=True):
     negative_dates = stored_event_dates(negative_event) if use_dates else set()
+    negative_subject = semantic_event_adjunct_subject(topic, negative_event)
     candidates = []
+    subject_blockers = []
     for event in experience_index.get(topic, []):
         if event_is_negative(event) or event_is_future(event):
             continue
@@ -2342,6 +2362,12 @@ def negative_correction_positive_candidate(topic, negative_event, use_dates=True
             continue
         if negative_positive_correction_match(topic, negative_event, event):
             candidates.append(event)
+        elif not negative_subject and negative_positive_correction_match(topic, negative_event, event, ignore_subject=True):
+            # a subject-less correction can be the user's event or an underspecified reference to
+            # a third-person event. if both readings exist, refuse rather than choosing silently
+            subject_blockers.append(event)
+    if subject_blockers:
+        return None
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
@@ -2394,8 +2420,8 @@ def bare_negative_correction(rest, correction_target=None):
         if particle and rest in MOVEMENT_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, positive_action):
             candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, positive_event)
-    if intransitive_parts and not inherited_subject(intransitive_parts[0]) and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
-        candidates.append(frame + rest)
+    if intransitive_parts and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
+        candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
     suru_parts = suru_frame_action_parts(topic, positive_event)
     if bare_suru and suru_parts and suru_parts[1] in ("した", "しました"):
         subject = inherited_subject(suru_parts[0])
@@ -2459,8 +2485,8 @@ def bare_positive_correction(rest, correction_target=None):
         if particle and rest in MOVEMENT_PAST_ACTIONS and correction_action_matches(rest, negative_action):
             candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, negative_event)
-    if intransitive_parts and not inherited_subject(intransitive_parts[0]) and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
-        candidates.append(frame + rest)
+    if intransitive_parts and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
+        candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
     suru_parts = suru_frame_action_parts(topic, negative_event)
     if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした"):
         subject = inherited_subject(suru_parts[0])

@@ -206,6 +206,16 @@ post("43日前彼が解析をした")
 bare_subject_suru_object_ack = post("いや、しませんでした")
 srv.memory_state = None
 bare_subject_suru_object_query = post("解析の経験は？")
+post("44日前彼は疲れた")
+bare_subject_intrans_ack = post("いや、疲れなかった")
+srv.memory_state = None
+bare_subject_intrans_query = post("疲れの経験は？")
+post("45日前彼は走った")
+subjectless_dated_intrans_mismatch = srv.parse_event_correction("いや、45日前走らなかった") is None
+subjectless_dated_intrans_positive_kept = srv.experience_index.get("走り") == ["45日前彼が走った"]
+post("46日前彼は踊った")
+explicit_subject_intrans_ack = post("いや、46日前彼は踊らなかった")
+explicit_subject_intrans_write_ok = srv.experience_index.get("踊り") == ["46日前彼が踊らなかった"]
 post("5日前落語を見た")
 post("3日前落語を見た")
 date_topic_delete_ack = post("いや、3日前の落語は嘘")
@@ -399,6 +409,14 @@ result = {
     "bare_subject_suru_object_ack": bare_subject_suru_object_ack == "はい。",
     "bare_subject_suru_object_exact": bare_subject_suru_object_query == "43日前解析を彼がしませんでした。",
     "bare_subject_suru_object_write_ok": srv.experience_index.get("解析") == ["43日前解析を彼がしませんでした"],
+    "bare_subject_intrans_ack": bare_subject_intrans_ack == "はい。",
+    "bare_subject_intrans_exact": bare_subject_intrans_query == "44日前彼が疲れなかった。",
+    "bare_subject_intrans_actual": bare_subject_intrans_query,
+    "bare_subject_intrans_write_ok": srv.experience_index.get("疲れ") == ["44日前彼が疲れなかった"],
+    "subjectless_dated_intrans_mismatch": subjectless_dated_intrans_mismatch,
+    "subjectless_dated_intrans_positive_kept": subjectless_dated_intrans_positive_kept,
+    "explicit_subject_intrans_ack": explicit_subject_intrans_ack == "はい。",
+    "explicit_subject_intrans_write_ok": explicit_subject_intrans_write_ok,
     "date_topic_delete_ack": date_topic_delete_ack == "はい。",
     "date_topic_delete_exact": date_topic_delete_query == "5日前落語を見た。",
     "date_topic_delete_write_ok": srv.experience_index.get("落語") == ["5日前落語を見た"],

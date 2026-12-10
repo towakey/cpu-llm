@@ -197,6 +197,21 @@ volitional_suru_query = post("速記の経験は？")
 post("明日科学館に行こうと思っている")
 srv.memory_state = None
 volitional_movement_query = post("科学館の経験は？")
+future_intransitive_parse_ok = all((
+    srv.parse_event_write("明日走る") == ("走り", "明日走る予定"),
+    srv.parse_event_write("明日走ります") == ("走り", "明日走ります"),
+    srv.parse_event_write("明日2回走る") == ("走り", "明日2回走る予定"),
+    srv.parse_event_write("明日母と2回走る") == ("走り", "明日母と2回走る予定"),
+    srv.parse_event_write("明日3分間歩く") == ("歩き", "明日3分間歩く予定"),
+    srv.parse_event_write("明日起きる予定です") == ("起き", "明日起きる予定"),
+    srv.parse_event_write("明日2回起きようと思う") == ("起き", "明日2回起きる予定"),
+    srv.parse_event_write("明日疲れるつもり") == ("疲れ", "明日疲れる予定"),
+    srv.parse_event_write("昨日走る") is None,
+))
+post("明日困る")
+post("明日困ります")
+srv.memory_state = None
+future_intransitive_semdup_query = post("困りの経験は？")
 numeric_quantity_parse_ok = all((
     srv.parse_event_write("昨日2回画集を見た") == ("画集", "昨日画集を2回見た"),
     srv.parse_event_write("明日2回画集を見る") == ("画集", "明日画集を2回見る予定"),
@@ -995,6 +1010,23 @@ suru_quantity_cessation_plan_write = post("明日2回写譜する")
 suru_quantity_cessation_cancel_ack = post("写譜するのをやめた")
 suru_quantity_cessation_cancel_index_empty = srv.experience_index.get("写譜", []) == []
 suru_cessation_nonexistent_target_rejected = srv.parse_event_cancellation("速写するのをやめた") is None
+post("明日走る")
+future_intrans_negative_cancel_ack = post("明日走らない")
+future_intrans_negative_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("走り", []))
+post("明日泳ぐ")
+future_intrans_cessation_cancel_ack = post("泳ぐのをやめた")
+future_intrans_cessation_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("泳ぎ", []))
+post("明日母と2回歩く")
+future_intrans_quantity_cancel_ack = post("明日歩かない")
+future_intrans_quantity_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("歩き", []))
+post("明日歌う")
+future_intrans_nominal_negative_cancel_ack = post("歌わないことになった")
+future_intrans_nominal_negative_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("歌", []))
+post("明日踊る")
+future_intrans_wrong_cancel_rejected = srv.parse_event_cancellation("泳ぐのをやめた") is None
+future_intrans_wrong_cancel_kept = any(srv.event_is_future(event) for event in srv.experience_index.get("踊り", []))
+future_intrans_correct_cancel_ack = post("踊るのをやめた")
+future_intrans_correct_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("踊り", []))
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -1327,6 +1359,8 @@ result = {
     "volitional_suru_query_exact": volitional_suru_query == "明日速記する予定。",
     "volitional_suru_query_actual": volitional_suru_query,
     "volitional_movement_query_exact": volitional_movement_query == "明日科学館に行く予定。",
+    "future_intransitive_parse_ok": future_intransitive_parse_ok,
+    "future_intransitive_semdup_query_exact": future_intransitive_semdup_query == "明日困ります。",
     "volitional_movement_query_actual": volitional_movement_query,
     "numeric_quantity_parse_ok": numeric_quantity_parse_ok,
     "numeric_quantity_negative_rejected": numeric_quantity_negative_rejected,
@@ -1463,6 +1497,18 @@ result = {
     "suru_quantity_cessation_cancel_ack_exact": suru_quantity_cessation_cancel_ack == "はい。",
     "suru_quantity_cessation_cancel_index_empty": suru_quantity_cessation_cancel_index_empty,
     "suru_cessation_nonexistent_target_rejected": suru_cessation_nonexistent_target_rejected,
+    "future_intrans_negative_cancel_ack": future_intrans_negative_cancel_ack == "はい。",
+    "future_intrans_negative_cancel_empty": future_intrans_negative_cancel_empty,
+    "future_intrans_cessation_cancel_ack": future_intrans_cessation_cancel_ack == "はい。",
+    "future_intrans_cessation_cancel_empty": future_intrans_cessation_cancel_empty,
+    "future_intrans_quantity_cancel_ack": future_intrans_quantity_cancel_ack == "はい。",
+    "future_intrans_quantity_cancel_empty": future_intrans_quantity_cancel_empty,
+    "future_intrans_nominal_negative_cancel_ack": future_intrans_nominal_negative_cancel_ack == "はい。",
+    "future_intrans_nominal_negative_cancel_empty": future_intrans_nominal_negative_cancel_empty,
+    "future_intrans_wrong_cancel_rejected": future_intrans_wrong_cancel_rejected,
+    "future_intrans_wrong_cancel_kept": future_intrans_wrong_cancel_kept,
+    "future_intrans_correct_cancel_ack": future_intrans_correct_cancel_ack == "はい。",
+    "future_intrans_correct_cancel_empty": future_intrans_correct_cancel_empty,
     "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
     "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
     "particle_mismatch_plan_kept": particle_mismatch_plan_kept,

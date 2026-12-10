@@ -695,6 +695,44 @@ EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
+EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
+    "疲れる": "疲れ", "疲れます": "疲れ",
+    "寝る": "寝", "寝ます": "寝",
+    "起きる": "起き", "起きます": "起き",
+    "走る": "走り", "走ります": "走り",
+    "歩く": "歩き", "歩きます": "歩き",
+    "泳ぐ": "泳ぎ", "泳ぎます": "泳ぎ",
+    "遊ぶ": "遊び", "遊びます": "遊び",
+    "泣く": "泣き", "泣きます": "泣き",
+    "笑う": "笑い", "笑います": "笑い",
+    "休む": "休み", "休みます": "休み",
+    "話す": "話", "話します": "話",
+    "歌う": "歌", "歌います": "歌",
+    "踊る": "踊り", "踊ります": "踊り",
+    "困る": "困り", "困ります": "困り",
+}
+EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
+EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS = {
+    (action if action.endswith("ます") else action + "予定"): topic
+    for action, topic in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS.items()
+}
+EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE = {
+    "疲れない": "疲れ", "寝ない": "寝", "起きない": "起き",
+    "走らない": "走り", "歩かない": "歩き", "泳がない": "泳ぎ",
+    "遊ばない": "遊び", "泣かない": "泣き", "笑わない": "笑い",
+    "休まない": "休み", "話さない": "話", "歌わない": "歌",
+    "踊らない": "踊り", "困らない": "困り",
+}
+EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS = {
+    **EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE,
+    **{action[:-2] + "ません": topic for action, topic in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS.items() if action.endswith("ます")},
+}
 EVENT_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -733,7 +771,7 @@ def normalize_event_lead_adverb(text):
     movement = EVENT_MOVEMENT_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(rest) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(rest) or EVENT_MOVEMENT_FUTURE_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(rest) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(rest)
     if movement and not movement.groupdict().get("quantity"):
         return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action")
-    intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest)
+    intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest) or EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(rest)
     if intransitive and not intransitive.groupdict().get("quantity"):
         return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
     drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(rest)
@@ -754,6 +792,9 @@ def normalize_event_lead_adverb(text):
         movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(core)
         if movement and not movement.groupdict().get("quantity"):
             return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + suffix + punctuation
+        intransitive = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(core)
+        if intransitive and not intransitive.groupdict().get("quantity"):
+            return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action") + suffix + punctuation
         suru = EVENT_SURU_FUTURE_RE.fullmatch(core)
         if suru and not suru.groupdict().get("quantity"):
             return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action") + suffix + punctuation
@@ -767,6 +808,9 @@ def normalize_event_lead_adverb(text):
         movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(converted)
         if movement and not movement.groupdict().get("quantity"):
             return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + punctuation
+        intransitive = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(converted)
+        if intransitive and not intransitive.groupdict().get("quantity"):
+            return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action") + punctuation
         suru = EVENT_SURU_FUTURE_RE.fullmatch(converted)
         if suru and not suru.groupdict().get("quantity"):
             return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action") + punctuation
@@ -1454,6 +1498,15 @@ def parse_event_write(content):
             quantity = intransitive.groupdict().get("quantity") or ""
             event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
             return topic, event
+        intransitive_future = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(future_plan_write_text(normalized))
+        if intransitive_future and is_future_write_time(intransitive_future.group("time") or ""):
+            topic = EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[intransitive_future.group("action")]
+            action = intransitive_future.group("action")
+            if not action.endswith("ます"):
+                action += "予定"
+            quantity = intransitive_future.groupdict().get("quantity") or ""
+            event = canonical_time_word(intransitive_future.group("time") or "") + event_adjunct_from_match(intransitive_future) + quantity + action
+            return topic, event
         # high-frequency transitive seed lexicon for casual wo-drop: `コーヒー飲んだ`.
         # stored canonically with を so retrieval/count/correction stay uniform; unsupported
         # verbs remain honest unknown rather than risking unconstrained morphology guesses
@@ -1690,6 +1743,10 @@ EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
+EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_SURU_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
@@ -1711,6 +1768,14 @@ EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しない|しません)(?:よね|よ|ね|の)?。?$"
+)
+
+EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 
 BARE_DURATION_CORRECTION_RE = re.compile(
@@ -2349,12 +2414,12 @@ def parse_event_cancellation(content):
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
         normalized = nominal_negative.group("body")
         nominal_negative_cancel = True
-    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
+    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if not negative_match and "を" not in normalized and "に" not in normalized and "へ" not in normalized:
-        negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized)
+        negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if negative_match and (negative_match.group("time") or nominal_negative_cancel):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
@@ -2362,7 +2427,13 @@ def parse_event_cancellation(content):
         match = negative_match
     if not match:
         return None
-    topic = match.group("topic")
+    topic = match.groupdict().get("topic")
+    if not topic and match.re is EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE:
+        topic = EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS[match.group("action")]
+    if not topic and match.re is EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE:
+        topic = EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[match.group("action")]
+    if not topic:
+        return None
     time_word = canonical_time_word(match.group("time") or "")
     target_dates = time_target_dates(time_word) if time_word else set()
     candidates = []
@@ -2922,6 +2993,14 @@ def suru_future_surface_parts(topic, event):
     return None
 
 
+def intransitive_future_surface_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for action in sorted(EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS, key=len, reverse=True):
+        if rest.endswith(action) and EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS[action] == topic:
+            return rest[:-len(action)], EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS[action]
+    return None
+
+
 def future_surface_key(event):
     if not event_is_future(event):
         return None
@@ -2950,6 +3029,10 @@ def future_surface_key(event):
     if suru:
         modifier, action_key = suru
         return "suru", topic, dates, modifier, action_key
+    intransitive = intransitive_future_surface_parts(topic, event)
+    if intransitive:
+        modifier, action_key = intransitive
+        return "intransitive", topic, dates, modifier, action_key
     return None
 
 def without_duplicate_future_surfaces(events):

@@ -1662,6 +1662,10 @@ EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
+EVENT_SURU_NOMINAL_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?[、]?(?:の)?)?"
     + r"(?P<topic>[^をはが？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
@@ -2216,8 +2220,8 @@ def exact_polarity_conflicts(topic, event):
 
 
 def cancellation_action_matches(input_action, plan_action):
-    _input_adjunct, bare_input = split_event_adjunct(input_action)
-    _plan_adjunct, bare_plan = split_event_adjunct(plan_action)
+    _input_quantity, _input_adjunct, bare_input = split_event_action_quantity(input_action)
+    _plan_quantity, _plan_adjunct, bare_plan = split_event_action_quantity(plan_action)
     return bool(bare_input and bare_plan and bare_input[0] == bare_plan[0])
 
 
@@ -2232,7 +2236,7 @@ def parse_event_cancellation(content):
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
         normalized = nominal_negative.group("body")
         nominal_negative_cancel = True
-    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
+    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
@@ -2268,7 +2272,10 @@ def parse_event_cancellation(content):
                 event_prefix = topic + "を"
                 if rest.startswith(event_prefix):
                     event_action = rest[len(event_prefix):]
-            if action_match.group("action") and not cancellation_action_matches(action_match.group("action"), event_action):
+            input_action = action_match.group("action")
+            if action_match.re is EVENT_SURU_NOMINAL_CANCEL_RE and input_action:
+                input_action = topic + input_action
+            if input_action and not cancellation_action_matches(input_action, event_action):
                 continue
         candidates.append(event)
     groups = {}

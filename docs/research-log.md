@@ -4889,3 +4889,19 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: count correction suite **91/91**、event suite **526/526**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 31ms、event write 14ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。短文修正は実運用頻度が高く、一意target限定ならwrong writeリスクを抑えられる。残るlimitationはdiscourse stateがsingle-dialogue globalな点、`いや、昨日は3回だけ`のtime付きbare形、duration correction(`いや、30分だけ`)、複数eventへの個別参照解決。
+
+
+## 2026-12-10 #276: objectless suru cessation cancellation(採用)
+
+`明日勉強する予定`のようなobjectless suru future planに対して、自然会話の`勉強するのをやめた`/`勉強することを中止した`がcancellationとして解釈されず、planが残ることを自然会話probeで確認した。object/movement cessationは#263で対応済みだったが、suruだけ欠けていた。
+
+実装:
+
+- objectless suru nominal cessationをcancel parserへ追加: `勉強するのをやめた`、`勉強することを中止した`、explicit time付き`明日勉強するのをやめた`
+- regex precedenceを調整し、従来のobject plan cancel regexが`勉強するの`をfake topicとして先取りしないようにした
+- cancellation action照合をquantity-awareにし、`明日2回写譜する`→`写譜するのをやめた`でもplan actionを照合できるようにした
+- nonexistent targetや別topic cessationは従来どおりreject
+
+検証: event suite **534/534**、count correction suite **91/91**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 34ms、event write 14ms、event query 31ms、日本語wiki query 59ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。過去eventの中途停止ではなくfuture plan cancellationとして限定しているため、delete semanticsの既存仕様内で小さく実装できた。残るlimitationはcancellation/status履歴本体、`勉強をやめた`のhabit cessation、quantity付きcessation入力、duration correction(`いや、1時間だけ`)、discourse stateのsingle-dialogue global性。

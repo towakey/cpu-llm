@@ -972,6 +972,16 @@ movement_source_cessation_cancel_index_empty = srv.experience_index.get("配送�
 object_cessation_plan_write = post("明日上映会を見る予定です")
 object_cessation_cancel_ack = post("上映会を見るのをやめた")
 object_cessation_cancel_index_empty = srv.experience_index.get("上映会", []) == []
+suru_cessation_plan_write = post("明日音写する予定です")
+suru_cessation_cancel_ack = post("音写するのをやめた")
+suru_cessation_cancel_index_empty = srv.experience_index.get("音写", []) == []
+suru_cessation_explicit_plan_write = post("明日暗譜する予定です")
+suru_cessation_explicit_cancel_ack = post("明日暗譜することを中止した")
+suru_cessation_explicit_cancel_index_empty = srv.experience_index.get("暗譜", []) == []
+suru_quantity_cessation_plan_write = post("明日2回写譜する")
+suru_quantity_cessation_cancel_ack = post("写譜するのをやめた")
+suru_quantity_cessation_cancel_index_empty = srv.experience_index.get("写譜", []) == []
+suru_cessation_nonexistent_target_rejected = srv.parse_event_cancellation("速写するのをやめた") is None
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -1430,6 +1440,14 @@ result = {
     "object_cessation_plan_write_exact": object_cessation_plan_write == "はい。",
     "object_cessation_cancel_ack_exact": object_cessation_cancel_ack == "はい。",
     "object_cessation_cancel_index_empty": object_cessation_cancel_index_empty,
+    "suru_cessation_plan_write_exact": suru_cessation_plan_write == "はい。",
+    "suru_cessation_cancel_ack_exact": suru_cessation_cancel_ack == "はい。",
+    "suru_cessation_cancel_index_empty": suru_cessation_cancel_index_empty,
+    "suru_cessation_explicit_cancel_ack_exact": suru_cessation_explicit_cancel_ack == "はい。",
+    "suru_cessation_explicit_cancel_index_empty": suru_cessation_explicit_cancel_index_empty,
+    "suru_quantity_cessation_cancel_ack_exact": suru_quantity_cessation_cancel_ack == "はい。",
+    "suru_quantity_cessation_cancel_index_empty": suru_quantity_cessation_cancel_index_empty,
+    "suru_cessation_nonexistent_target_rejected": suru_cessation_nonexistent_target_rejected,
     "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
     "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
     "particle_mismatch_plan_kept": particle_mismatch_plan_kept,

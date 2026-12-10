@@ -2893,13 +2893,14 @@ def write_experience_event(topic, event):
     events = experience_index.setdefault(topic, [])
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     negative_repeat = event in events and event_is_negative(event)
+    future_repeat = event in events and event_is_future(event)
     if event not in events:
         events.append(event)
         counts[event] = 1
         order = experience_order()
         if event not in order:
             order.append(event)
-    elif not negative_repeat:
+    elif not negative_repeat and not future_repeat:
         counts[event] = counts.get(event, 1) + 1
     for extra in event_compound_topics(event):
         extra_events = experience_index.setdefault(extra, [])
@@ -2908,8 +2909,8 @@ def write_experience_event(topic, event):
     write_date = event_write_date(event)
     if write_date:
         date_counts = event_date_counts(event).copy()
-        # repeating a negative assertion is emphasis, not multiple non-occurrences
-        date_counts[write_date] = 1 if negative_repeat else int(date_counts.get(write_date, 0)) + 1
+        # repeating a negative assertion or future plan is emphasis/restatement, not multiple occurrences
+        date_counts[write_date] = 1 if negative_repeat or future_repeat else int(date_counts.get(write_date, 0)) + 1
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))

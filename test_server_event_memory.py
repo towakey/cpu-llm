@@ -152,6 +152,11 @@ suru_plan_suffix_parse_ok = all((
 suru_plan_suffix_write = post("明後日音読する予定です")
 srv.memory_state = None
 suru_plan_suffix_query = post("音読の経験は？")
+post("明後日精読する予定です")
+post("明後日精読する予定だ")
+future_restatement_count_ok = srv.event_count("明後日精読する予定") == 1 and srv.event_date_counts("明後日精読する予定") == {(srv.current_date() + srv.timedelta(days=2)).isoformat(): 1}
+srv.memory_state = None
+future_restatement_query = post("精読の経験は？")
 post("明後日母と総合医院に行く")
 post("明後日総合医院に行きます")
 srv.memory_state = None
@@ -1171,6 +1176,9 @@ result = {
     "suru_plan_suffix_write_exact": suru_plan_suffix_write == "はい。",
     "suru_plan_suffix_query_exact": suru_plan_suffix_query == "明後日音読する予定。",
     "suru_plan_suffix_query_actual": suru_plan_suffix_query,
+    "future_restatement_count_ok": future_restatement_count_ok,
+    "future_restatement_query_exact": future_restatement_query == "明後日精読する予定。",
+    "future_restatement_query_actual": future_restatement_query,
     "movement_future_adjunct_distinct_exact": movement_future_adjunct_distinct_query == "明後日母と総合医院に行く予定\n明後日総合医院に行きます。",
     "movement_future_adjunct_distinct_actual": movement_future_adjunct_distinct_query,
     "relative_future_expected": relative_future_expected,

@@ -4753,3 +4753,13 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **500/500**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 13ms、新規fact query 19ms、event write 8ms、event query 21ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。狭いform parity修正で、既存のcanonical future schemaへ寄せられる。残るlimitationは同一future planの再述を回数カウントしてしまう仕様、cancel/status履歴保存、quantity future、scope/aspect semantics。
+
+## 2026-12-10 #266: future plan restatement count(採用)
+
+同一future planを`予定です/だ`や敬常体違いで再度書くと、canonical formが同じでも`（2回）`と表示されていた。未来planの再述は過去eventの反復発生ではなく、通常は同じ予定の確認・強調なのでoccurrence countへ入れるべきではない。
+
+実装: negative assertionと同様に、既存surfaceと同じfuture eventの再writeはglobal count/date countを増やさない。date metadataは残るため、cancel/query/absolute date semanticsは変えない。過去eventの反復countは従来通り増える。
+
+検証: event suite **502/502**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 10ms、新規fact query 28ms、event write 8ms、event query 31ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。意味的にfuture planはoccurrence seriesではなくplan stateに近く、negative repeatと同じrestatement扱いが自然。残るlimitationは同一relative surfaceが日付またぎで複数dateを持つ場合の表示retimeが粗いこと、cancel/status履歴保存、quantity future、scope/aspect semantics。

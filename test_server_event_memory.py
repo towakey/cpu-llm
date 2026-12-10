@@ -197,6 +197,32 @@ volitional_suru_query = post("速記の経験は？")
 post("明日科学館に行こうと思っている")
 srv.memory_state = None
 volitional_movement_query = post("科学館の経験は？")
+numeric_quantity_parse_ok = all((
+    srv.parse_event_write("昨日2回画集を見た") == ("画集", "昨日画集を2回見た"),
+    srv.parse_event_write("明日2回画集を見る") == ("画集", "明日画集を2回見る予定"),
+    srv.parse_event_write("昨日2回筆写した") == ("筆写", "昨日2回筆写した"),
+    srv.parse_event_write("明日2回筆写する") == ("筆写", "明日2回筆写する予定"),
+    srv.parse_event_write("明日たくさん筆写する") == ("筆写", "明日たくさん筆写する予定"),
+    srv.parse_event_write("明日2時間写経する") == ("写経", "明日2時間写経する予定"),
+    srv.parse_event_write("昨日2回水族館に行った") == ("水族館", "昨日2回水族館に行った"),
+    srv.parse_event_write("明日2回水族館に行く") == ("水族館", "明日2回水族館に行く予定"),
+))
+numeric_quantity_negative_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日2回画集を見なかった", "昨日2時間筆写しなかった", "昨日2回水族館に行かなかった")
+)
+post("昨日2回画集を見た")
+srv.memory_state = None
+numeric_quantity_object_query = post("画集の経験は？")
+post("明日2回筆写する")
+srv.memory_state = None
+numeric_quantity_suru_query = post("筆写の経験は？")
+post("明日2回水族館に行く")
+srv.memory_state = None
+numeric_quantity_movement_query = post("水族館の経験は？")
+post("明日2時間写経する")
+srv.memory_state = None
+duration_quantity_suru_query = post("写経の経験は？")
 post("明日暗唱する予定です")
 future_rollover_base = srv.current_date()
 os.environ["MEMORY_TODAY"] = (future_rollover_base + srv.timedelta(days=1)).isoformat()
@@ -1246,6 +1272,16 @@ result = {
     "volitional_suru_query_actual": volitional_suru_query,
     "volitional_movement_query_exact": volitional_movement_query == "明日科学館に行く予定。",
     "volitional_movement_query_actual": volitional_movement_query,
+    "numeric_quantity_parse_ok": numeric_quantity_parse_ok,
+    "numeric_quantity_negative_rejected": numeric_quantity_negative_rejected,
+    "numeric_quantity_object_query_exact": numeric_quantity_object_query == "昨日画集を2回見た。",
+    "numeric_quantity_object_query_actual": numeric_quantity_object_query,
+    "numeric_quantity_suru_query_exact": numeric_quantity_suru_query == "明日2回筆写する予定。",
+    "numeric_quantity_suru_query_actual": numeric_quantity_suru_query,
+    "numeric_quantity_movement_query_exact": numeric_quantity_movement_query == "明日2回水族館に行く予定。",
+    "numeric_quantity_movement_query_actual": numeric_quantity_movement_query,
+    "duration_quantity_suru_query_exact": duration_quantity_suru_query == "明日2時間写経する予定。",
+    "duration_quantity_suru_query_actual": duration_quantity_suru_query,
     "future_rollover_dates_ok": future_rollover_dates_ok,
     "future_rollover_retimed_exact": future_rollover_retimed_query == "今日暗唱する予定" + chr(10) + "明日暗唱する予定。",
     "future_rollover_retimed_actual": future_rollover_retimed_query,

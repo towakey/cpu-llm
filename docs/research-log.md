@@ -4797,3 +4797,19 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **514/514**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 22ms、新規fact query 20ms、event write 8ms、event query 22ms、日本語wiki query 55ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。volitional逆変換は規則的で、従来のgarbage surface化をpositive coverageへ転換できる。quotative desire/predictionのrejectはwrong memory防止として重要。残るlimitationはbare`見よう`のinvitation/exhortationニュアンスを単数planへ寄せる近似、timeless volitional intention、`ようとする` attempt/about-to semantics、decision/status履歴、quantity/scope/aspect semantics。
+
+## 2026-12-10 #270: numeric quantityとfuture quantity保存(採用)
+
+自然会話probeで`明日2回映画を見る`がtopic `2回映画`へ融合し、`明日2時間勉強する`がtopic `2時間勉強`へ融合していた。またobjectless suru/movement futureでは`明日たくさん勉強する`のquantity自体が正規化時に脱落していた。object eventではpost-object quantityが既にsurface保持されていたので、pre-object numeric/degree quantityを同じcanonical positionへ寄せる。
+
+実装:
+
+- quantity patternを共有化し、従来のdegree adverbに加えて`N回/N時間/N分`(阿拉伯数字・漢数字)をquantityとして扱う
+- pre-object quantityはobject explicitならaction直前へ移動: `明日2回映画を見る`→`明日映画を2回見る予定`、`昨日2時間映画を見た`→`昨日映画を2時間見た`
+- objectless suru/movement/intransitive/wo-dropではquantityをtopicへ融合せず保持: `昨日2回筆写した`、`明日2回水族館に行く予定`、`昨日2回コーヒー飲んだ`→`昨日コーヒーを2回飲んだ`
+- future movement/suru regexにもquantity groupを追加し、`明日たくさん筆写する`→`明日たくさん筆写する予定`、`明日2時間写経する`→`明日2時間写経する予定`を保持
+- correction/negative系regexも共有patternへ揃えたが、quantity付きnegativeはtruth/scope semanticsが無いので`昨日2時間勉強しなかった`等はreject
+
+検証: event suite **520/520**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 19ms、新規fact query 18ms、event write 12ms、event query 27ms、日本語wiki query 35ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。surface memoryの範囲でもquantityは意味を変えるため、落とすより保持し、unsupported negativeではrejectする方が安全。残るlimitationは`N回`をwrite回数カウントへ統合しないこと(あくまでsurface quantity)、`1時間半`や`何人/何枚`等の他量詞、duration付きnegative semantics、quantityを含むsemantic duplicate/count correctionの完全なtruth semantics。

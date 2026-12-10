@@ -1260,6 +1260,10 @@ def parse_event_write(content):
     # reject them instead of letting the place regex swallow the movement clause into the topic
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
         return None
+    # nominalized cessation/cancellation (`行くのをやめた`) is not an occurrence of topic `の`;
+    # status semantics are still unsupported, so reject rather than indexing the inverse as an event
+    if re.search(r"(?:のを|ことを)(?:やめ|取りやめ|取り止め|中止|キャンセル)", normalized):
+        return None
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
@@ -1396,6 +1400,8 @@ def parse_event_write(content):
 
 
 def parse_movement_future_write(normalized):
+    if normalized.endswith("予定"):
+        normalized = normalized[:-2]
     match = EVENT_MOVEMENT_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(normalized)
     if not match or not is_future_write_time(match.group("time") or ""):
         return None

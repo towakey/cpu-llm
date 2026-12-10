@@ -696,6 +696,17 @@ evening_past_query = post("水墨画の経験は？")
 evening_future_write = post("今晩版画を見る")
 srv.memory_state = None
 evening_future_query = post("版画の経験は？")
+movement_plan_suffix_parse_ok = all((
+    srv.parse_event_write("明日歯医者に行く予定です") == ("歯医者", "明日歯医者に行く予定"),
+    srv.parse_event_write("明日歯医者に行く予定だ") == ("歯医者", "明日歯医者に行く予定"),
+))
+movement_plan_suffix_write = post("明日クリニックに行く予定です")
+srv.memory_state = None
+movement_plan_suffix_query = post("クリニックの経験は？")
+nominal_cancel_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("明日歯医者に行くのをやめた", "映画を見るのをやめた", "旅行に行くことを中止した")
+)
 post("48日前母とオンライン会議しました")
 post("48日前母とオンライン会議した")
 srv.memory_state = None
@@ -1376,6 +1387,11 @@ result = {
     "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",
     "evening_future_write_exact": evening_future_write == "はい。",
     "evening_future_query_exact": evening_future_query == "今日版画を見る予定。",
+    "movement_plan_suffix_parse_ok": movement_plan_suffix_parse_ok,
+    "movement_plan_suffix_write_exact": movement_plan_suffix_write == "はい。",
+    "movement_plan_suffix_query_exact": movement_plan_suffix_query == "明日クリニックに行く予定。",
+    "movement_plan_suffix_query_actual": movement_plan_suffix_query,
+    "nominal_cancel_rejected": nominal_cancel_rejected,
     "suru_semdup_exact": suru_semdup_query == "48日前母とオンライン会議した。",
     "suru_semdup_index_nondestructive": suru_semdup_index_ok,
     "suru_semdup_actual": suru_semdup_query,

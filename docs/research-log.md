@@ -4675,3 +4675,16 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **449/449**、realworld stress **82/82**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、crowding **20/20+7/7**、memory scaling **49/49**。memory scalingはevalenv.sh相当の`CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt`とcopy envを指定して確認。parser変更でbase generation pathは不変。
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
+
+## 2026-12-10 #260: movement`予定です`とnominal cessation corruption防止(採用)
+
+#259後の自然会話probeで、`明日歯医者に行く予定です`がmovement futureとして受理されず、`歯医者に行くのをやめた`がfake topic `行くの`のpositive eventとして記憶される実bugを確認した。scope/aspect negativeはhonest unknownになっており、そちらは今回は触らない。
+
+実装:
+
+- movement futureで最後の`予定`をsuffixとして扱い、`明日歯医者に行く予定です/だ`を`明日歯医者に行く予定`へcanonicalizeする。object futureの`予定です`と揃える
+- `行くのをやめた`、`見るのをやめた`、`行くことを中止した`のようなnominalized cessation/cancellationは、発生eventではなくstatus操作なのでpositive writeをrejectする。`サッカーをやめた`のような通常の cessation event自体は従来通り受理する
+
+検証: event suite **453/453**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 20ms、event write 8ms、event query 21ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`予定です`は自然なmovement予定surfaceを补い、nominal cessationの誤記憶は明確なsilent corruptionだった。残るlimitationは、`行かないことになった`等のcancel/status semantics自体、`昨日映画だけ見た`のscope情報損失、aspect/quantity/scope negative、time-dependent fact。

@@ -5040,3 +5040,24 @@ pilot probeで`来週の月曜日は何日？`系がunknown fallbackになるこ
 検証: event suite **560/560**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 26ms、新規fact query 31ms、event write 12ms、event query 34ms、日本語wiki query 57ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。学習/memoryに依存せず正確に答えられる日付計算をdeterministic化できた。残るlimitationは週末rangeの日付回答、ISO week以外の週解釈、相対自然言語全般。
+
+
+## 2026-12-10 #285: pilot probeの会話bug修正(採用)
+
+plan中心のpilot probeで4件の実害を確認した。
+
+1. `来週末はいつ？`がunknown fallbackを通らず`サシゲにいます。`というhallucinationを返した。原因はnoise判定がsubstringで、`はいつ`中の`はい`をgreeting noise扱いしていたこと
+2. `明日の予定を教えて`がfact query`明日の予定`としてunknownだった
+3. `明日の予定をキャンセル`がtopic`予定`のcancellationとして解釈されず効かなかった
+4. `来週末は何日/いつ？`はdate rangeを答えられなかった
+
+実装:
+
+- noise suppressionをexact noise replyだけに限定し、`猫はいつ来る？`のような`はい`を含む通常文がhallucinationへ落ちないようにした
+- `先週末/今週末/来週末`の`いつ/何日`queryをdeterministic range回答化: `来週末は2026年12月19日から20日です。`
+- `Xの予定を教えて/ください/ほしい`をfuture time queryへ接続
+- `Xの予定をキャンセル/中止/取りやめる`をdate-level future cancellation化。同一dateの複数topic planも対象にし、別date planは残す
+
+検証: event suite **571/571**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 12ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。特にnoise substring bugは実運用でhallucinationへ直結する重大bugだった。残るlimitationは全future plan横断の`予定を教えて`、cancel/status履歴保存、range内個別日付指定、noise exact表の網羅性。

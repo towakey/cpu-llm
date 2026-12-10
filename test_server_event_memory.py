@@ -536,6 +536,8 @@ weekday_absolute_answer = post("2027年2月3日は何曜日？")
 weekday_date_thisweek_answer = post("今週の月曜日は何日？")
 weekday_date_nextweek_answer = post("来週の金曜日は何日ですか？")
 weekday_date_weekafter_answer = post("再来週の日曜日は何日？")
+weekend_date_answer = post("来週末はいつ？")
+noise_substring_unknown_answer = post("猫はいつ来る？")
 weekend_date_unknown = srv.weekday_date_query_answer("来週末は何日？") is None
 weekday_range_unknown = srv.weekday_query_answer("先週は何曜日？") is None
 volatile_fact_write = post("今日は月曜日です")
@@ -1040,6 +1042,17 @@ post("明日泳ぐ")
 bare_intrans_negative_rejected = srv.parse_event_cancellation("泳がない") is None
 bare_intrans_negative_kept = any(srv.event_is_future(event) for event in srv.experience_index.get("泳ぎ", []))
 post("泳ぐのをやめた")
+time_plan_write = post("30日後市役所に行く")
+time_plan_other_day_write = post("31日後美術館に行く")
+time_plan_query = post("30日後の予定を教えて")
+time_plan_cancel_ack = post("30日後の予定をキャンセル")
+time_plan_cancel_empty = not any(event.startswith("30日後") for event in srv.experience_index.get("市役所", []))
+time_plan_other_day_kept = any(event.startswith("31日後") for event in srv.experience_index.get("美術館", []))
+post("30日後市役所に行く")
+post("30日後美術館に行く")
+time_plan_multi_cancel_ack = post("30日後の予定をキャンセルして")
+time_plan_multi_cancel_empty = not any(event.startswith("30日後") for event in srv.experience_index.get("市役所", [])) and not any(event.startswith("30日後") for event in srv.experience_index.get("美術館", []))
+time_plan_multi_other_day_kept = any(event.startswith("31日後") for event in srv.experience_index.get("美術館", []))
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -1528,6 +1541,16 @@ result = {
     "decision_object_cancel_empty": decision_object_cancel_empty,
     "bare_intrans_negative_rejected": bare_intrans_negative_rejected,
     "bare_intrans_negative_kept": bare_intrans_negative_kept,
+    "time_plan_write_exact": time_plan_write == "はい。",
+    "time_plan_other_day_write_exact": time_plan_other_day_write == "はい。",
+    "time_plan_query_exact": time_plan_query == "30日後市役所に行く予定。",
+    "time_plan_query_actual": time_plan_query,
+    "time_plan_cancel_ack": time_plan_cancel_ack == "はい。",
+    "time_plan_cancel_empty": time_plan_cancel_empty,
+    "time_plan_other_day_kept": time_plan_other_day_kept,
+    "time_plan_multi_cancel_ack": time_plan_multi_cancel_ack == "はい。",
+    "time_plan_multi_cancel_empty": time_plan_multi_cancel_empty,
+    "time_plan_multi_other_day_kept": time_plan_multi_other_day_kept,
     "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
     "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
     "particle_mismatch_plan_kept": particle_mismatch_plan_kept,
@@ -1617,6 +1640,10 @@ result = {
     "weekday_date_thisweek_answer_exact": weekday_date_thisweek_answer == "今週の月曜日は2027年2月1日です。",
     "weekday_date_nextweek_answer_exact": weekday_date_nextweek_answer == "来週の金曜日は2027年2月12日です。",
     "weekday_date_weekafter_answer_exact": weekday_date_weekafter_answer == "再来週の日曜日は2027年2月21日です。",
+    "weekend_date_answer_exact": weekend_date_answer == "来週末は2027年2月13日から14日です。",
+    "weekend_date_answer_actual": weekend_date_answer,
+    "noise_substring_unknown_exact": noise_substring_unknown_answer == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+    "noise_substring_unknown_actual": noise_substring_unknown_answer,
     "weekend_date_unknown": weekend_date_unknown,
     "weekday_range_unknown": weekday_range_unknown,
     "volatile_fact_write_not_ack": volatile_fact_write != "はい。",

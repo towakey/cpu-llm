@@ -992,7 +992,27 @@ def current_date():
 
 WEEKDAY_QUERY_RE = re.compile(r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?何曜日(?:ですか)?[?？]?$")
 WEEKDAY_DATE_QUERY_RE = re.compile(r"^(?P<week>今週|来週|再来週)(?:の)?(?P<weekday>[月火水木金土日])曜日(?:は)?何日(?:ですか)?[?？]?$")
+WEEKEND_DATE_QUERY_RE = re.compile(r"^(?P<time>先週末|今週末|来週末)(?:は)?(?:いつ|何日)(?:ですか)?[?？]?$")
 JAPANESE_WEEKDAYS = "月火水木金土日"
+
+
+def weekend_date_query_answer(content):
+    match = WEEKEND_DATE_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    date_range = time_range(match.group("time"))
+    if not date_range:
+        return None
+    start = date.fromisoformat(date_range[0])
+    end = date.fromisoformat(date_range[1])
+    start_text = str(start.year) + "年" + str(start.month) + "月" + str(start.day) + "日"
+    if start.year == end.year and start.month == end.month:
+        end_text = str(end.day) + "日"
+    elif start.year == end.year:
+        end_text = str(end.month) + "月" + str(end.day) + "日"
+    else:
+        end_text = str(end.year) + "年" + str(end.month) + "月" + str(end.day) + "日"
+    return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
 def weekday_date_query_answer(content):
@@ -1751,6 +1771,9 @@ EVENT_MOVEMENT_LATE_COUNT_REDUCTION_RE = re.compile(
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)"
     + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+EVENT_TIME_PLAN_CANCEL_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")の予定を(?:キャンセルした|キャンセルする|キャンセルして|キャンセル|中止した|中止する|中止|取りやめた|取りやめる)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
@@ -2491,6 +2514,21 @@ def parse_event_cancellation(content):
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
         normalized = nominal_negative.group("body")
         nominal_negative_cancel = True
+    time_plan_match = EVENT_TIME_PLAN_CANCEL_RE.fullmatch(normalized)
+    if time_plan_match:
+        time_word = canonical_time_word(time_plan_match.group("time") or "")
+        target_dates = time_target_dates(time_word)
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if event_is_future(event) and target_dates.intersection(stored_event_dates(event)):
+                    candidates.append(event)
+        if not candidates:
+            return None
+        target_date = time_target_date(time_word, future=True)
+        return "", candidates, target_date
     action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
@@ -3778,7 +3816,7 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定は？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True
     return None
@@ -3895,7 +3933,7 @@ def latest_user_memory_text(messages):
             if event_cancellation:
                 cancel_topic, cancel_events, cancel_date = event_cancellation
                 for cancel_event in cancel_events:
-                    delete_experience_event(cancel_topic, cancel_event, cancel_date)
+                    delete_experience_event(topic_for_event(cancel_event) or cancel_topic, cancel_event, cancel_date)
                 return ""
             event_correction = parse_event_correction(content)
             if event_correction:
@@ -4075,7 +4113,7 @@ class Handler(BaseHTTPRequestHandler):
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
                     if weekday_reply:
                         unknown_reply = weekday_reply
                     elif tq or subject_tq:
@@ -4150,7 +4188,7 @@ class Handler(BaseHTTPRequestHandler):
                             reconsolidate_topic(query_key)
                     elif c.rstrip("。！!") in NOISE_REPLIES:
                         unknown_reply = NOISE_REPLIES[c.rstrip("。！!")]
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな") and not any(n in c for n in KNOWN_NOISE):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな"):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#274)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#275)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#274反映)
+## 2026-12-10時点の状態と次の手(#275反映)
 
-### 12-06/10セッションの成果(#93-#274、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#275、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -182,6 +182,7 @@
 - counter compound guard(#272): `3回戦`/`2時間目`/`3回目のX`のlead quantity誤分割をconservative rejectで防止。event 524/524・全regression無退行
 - duration units(#273): `3分間`/`1時間半`/`1分半`をpositive duration quantityとして保持し、counter guardは`回戦/回目/回生/時間目`のみへ縮小。event 526/526・全regression無退行
 - objectless count correction(#274): `勉強したのは3回だけ`/`起きたのは1回分違う`をobjectless suru/intransitiveへ適用。count correction 85/85・全regression無退行
+- bare count correction(#275): 直前一意targetへの`いや、3回だけ`をcount correction化し、複数target/future/negativeはreject。count correction 91/91・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -199,7 +200,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #274】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #275】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

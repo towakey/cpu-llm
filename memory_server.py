@@ -1681,6 +1681,9 @@ EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しない|しません)(?:よね|よ|ね|の)?。?$"
 )
 
+BARE_COUNT_CORRECTION_RE = re.compile(
+    r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+)
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
@@ -2341,6 +2344,16 @@ def parse_event_correction(content):
         base_count = semantic_past_event_group_count(count_reduction.group("topic"), old_event, target_date)
         reduced_count = max(base_count - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
+    bare_count = BARE_COUNT_CORRECTION_RE.fullmatch(raw_rest)
+    if bare_count:
+        # a bare count has no topic/action evidence, so unlike `そのうち...` it needs the
+        # live discourse target rather than the latest-index fallback
+        if not DISCOURSE_LAST_EVENT or not topic_for_event(DISCOURSE_LAST_EVENT) or len(DISCOURSE_LAST_EVENTS) != 1 or DISCOURSE_LAST_EVENTS[0] != DISCOURSE_LAST_EVENT:
+            return None
+        topic, old_event, target_date = bare_correction_target()
+        if not old_event or event_is_negative(old_event) or event_is_future(old_event):
+            return None
+        return "count", topic, old_event, parse_count_text(bare_count.group("count")), target_date
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
     if bare_reduction:
         topic, old_event, target_date = bare_correction_target()

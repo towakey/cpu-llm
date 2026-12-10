@@ -4874,3 +4874,18 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: count correction suite **85/85**、event suite **526/526**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 29ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。既存のconservative candidate matchingを再利用でき、positive exact count semanticsがobject/movement/objectlessで揃った。残るlimitationは`いや、3回だけ`のようなbare count correction、duration+count複合quantity、quantityを含むsemantic duplicateの完全なtruth semantics、positive exact repeatを追加occurrenceとして数える既存仕様。
+
+## 2026-12-10 #275: bare count correction(採用)
+
+自然会話では`昨日2回勉強した`の直後に`いや、3回だけ`だけで修正することが多い。#274までtopic/action付きのcount correctionは効いたが、この最短形は未対応だった。quantity normalizationが`3回`を数量副詞として落とすため、normalized textではなくcorrection raw textで判定する必要があった。
+
+実装:
+
+- `いや、3回だけ`/`3回だけです`/`3回だった`/`3回でした`/`3回です`を直前eventへのcount correctionとして扱う
+- bare形はtopic/action evidenceが無いので、live discourse上の一意targetがある場合だけ適用。index最新eventへのfallbackは使わない
+- query結果が複数eventならtarget ambiguityとしてreject
+- negative memory/future planはcountable positive occurrenceではないのでreject
+
+検証: count correction suite **91/91**、event suite **526/526**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 31ms、event write 14ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。短文修正は実運用頻度が高く、一意target限定ならwrong writeリスクを抑えられる。残るlimitationはdiscourse stateがsingle-dialogue globalな点、`いや、昨日は3回だけ`のtime付きbare形、duration correction(`いや、30分だけ`)、複数eventへの個別参照解決。

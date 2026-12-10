@@ -171,6 +171,21 @@ suru_adjunct_count_ack = post("いや、昨日友達と筆記したのは3回だ
 srv.memory_state = None
 suru_adjunct_count = post("筆記の経験は？")
 suru_wrong_adjunct_rejected = srv.parse_event_correction("いや、昨日母と筆記したのは2回だけ") is None
+post("昨日2回複写した")
+bare_count3_ack = post("いや、3回だけ")
+srv.memory_state = None
+bare_count3 = post("複写の経験は？")
+bare_count1_ack = post("いや、1回だけ")
+srv.memory_state = None
+bare_count1 = post("複写の経験は？")
+bare_count_variants_ok = all(
+    srv.parse_event_correction(text) is not None
+    for text in ("いや、3回だけです", "いや、3回だった", "いや、3回でした", "いや、3回です", "いや、三回だけ")
+)
+post("昨日音写した")
+post("今日音写した")
+post("音写の経験は？")
+bare_count_ambiguous_rejected = srv.parse_event_correction("いや、3回だけ") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -265,6 +280,12 @@ result = {
     "suru_adjunct_count_ack": suru_adjunct_count_ack == "はい。",
     "suru_adjunct_count_exact": suru_adjunct_count == "昨日友達と3回筆記した。",
     "suru_wrong_adjunct_rejected": suru_wrong_adjunct_rejected,
+    "bare_count3_ack": bare_count3_ack == "はい。",
+    "bare_count3_exact": bare_count3 == "昨日3回複写した。",
+    "bare_count1_ack": bare_count1_ack == "はい。",
+    "bare_count1_exact": bare_count1 == "昨日複写した。",
+    "bare_count_variants_ok": bare_count_variants_ok,
+    "bare_count_ambiguous_rejected": bare_count_ambiguous_rejected,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

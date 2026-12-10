@@ -207,6 +207,15 @@ post("昨日2回暗写した")
 duration_count_target_rejected = srv.parse_event_correction("いや、1時間だけ") is None
 post("昨日たくさん音読した")
 duration_adverb_target_rejected = srv.parse_event_correction("いや、1時間だけ") is None
+post("明日3分間墨書する")
+duration_future_suru_ack = post("いや、1時間だけ")
+srv.memory_state = None
+duration_future_suru = post("墨書の経験は？")
+post("明日母と3分間天文館に行く")
+duration_future_movement_ack = post("いや、30分だけ")
+srv.memory_state = None
+duration_future_movement = post("天文館の経験は？")
+duration_future_polite_parse_ok = srv.parse_event_write("明日3分間天文館に行きます") == ("天文館", "明日3分間天文館に行きます")
 post("3分間速写した")
 duration_multidate_event = srv.experience_index.get("速写", [None])[0]
 if duration_multidate_event:
@@ -322,6 +331,11 @@ result = {
     "duration_variants_ok": duration_variants_ok,
     "duration_count_target_rejected": duration_count_target_rejected,
     "duration_adverb_target_rejected": duration_adverb_target_rejected,
+    "duration_future_suru_ack": duration_future_suru_ack == "はい。",
+    "duration_future_suru_exact": duration_future_suru == "明日1時間墨書する予定。",
+    "duration_future_movement_ack": duration_future_movement_ack == "はい。",
+    "duration_future_movement_exact": duration_future_movement == "明日母と30分天文館に行く予定。",
+    "duration_future_polite_parse_ok": duration_future_polite_parse_ok,
     "duration_multidate_rejected": duration_multidate_event is not None and duration_multidate_rejected,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),

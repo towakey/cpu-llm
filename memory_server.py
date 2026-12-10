@@ -1922,6 +1922,23 @@ def duration_replaced_event_text(topic, event, duration):
         if not duration_quantity_text(quantity) or bare_prefix:
             return None
         return time_word + adjunct + duration + action
+    if event_is_future(event):
+        for action in ("する予定", "します"):
+            if rest.endswith(action):
+                stem = rest[:-len(action)]
+                if stem.endswith(topic):
+                    prefix = stem[:-len(topic)]
+                    quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+                    if duration_quantity_text(quantity) and not bare_prefix:
+                        return time_word + adjunct + duration + topic + action
+        for particle in ("に", "へ", "から"):
+            for action in ("行く予定", "来る予定", "帰る予定", "向かう予定", "行きます", "来ます", "帰ります", "向かいます"):
+                suffix = topic + particle + action
+                if rest.endswith(suffix):
+                    prefix = rest[:-len(suffix)]
+                    quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+                    if duration_quantity_text(quantity) and not bare_prefix:
+                        return time_word + adjunct + duration + topic + particle + action
     return None
 
 

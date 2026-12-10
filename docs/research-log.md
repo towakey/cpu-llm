@@ -4938,3 +4938,20 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **536/536**、count correction suite **102/102**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 15ms、新規fact query 26ms、event write 24ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。既存のquantity regexとfuture parserを再利用でき、wrong memory化していた情報落ちを防げる。残るlimitationはfuture intransitive自体の未対応、objectless future suru/movementへのbare duration correctionの一部非対応、duration+count複合quantity、negative duration semantics。
+
+
+## 2026-12-10 #279: objectless future suru/movement duration correction(採用)
+
+#277/#278で`明日3分間暗記する`のようなfuture quantityは保持できるようになったが、bare duration correctionのsurface replacementはpast frame向けの`suru_event_action_parts`/`movement_event_action_parts`に依存していたため、`明日3分間墨書する`→`いや、1時間だけ`が解釈できなかった。
+
+実装:
+
+- duration replacement helperにcanonical future surfaceの解析を追加
+- objectless suru: `明日3分間墨書する予定`→`明日1時間墨書する予定`
+- movement: `明日母と3分間天文館に行く予定`→`明日母と30分天文館に行く予定`
+- polite movement surface(`行きます`)も対象。quantityが無いplanは従来どおりreject
+- count/date/range metadataとevent orderは#277と同じく引き継ぐ
+
+検証: count correction suite **107/107**、event suite **536/536**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 48ms、event write 10ms、event query 34ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。canonical future surface限定なので過剰なmorphology推測を増やさず、#278で保持できるようになったquantityを修正できる。残るlimitationはtopic/action付きduration correction、duration+count複合quantity、future intransitive自体、negative duration semantics。

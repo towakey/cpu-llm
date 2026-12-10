@@ -2450,20 +2450,43 @@ def set_event_count(event, count, target_date=None):
 
 def counted_event_text(event, count=None):
     count = event_count(event) if count is None else count
-    if count <= 1:
+    if event_is_future(event) or event_is_negative(event):
         return event
     time_word = event_time_prefix(event)
     rest = event[len(time_word):]
+    count_prefix = str(count) + "回" if count > 1 else ""
+    topic = topic_for_event(event)
     match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
     if match:
-        adjunct, bare_action = split_event_adjunct(match.group("action"))
-        return time_word + match.group("topic") + "を" + adjunct + str(count) + "回" + bare_action
+        quantity, adjunct, bare_action = split_event_action_quantity(match.group("action"))
+        quantity_prefix = quantity if quantity and not count_quantity_value(quantity) else ""
+        return time_word + match.group("topic") + "を" + adjunct + count_prefix + quantity_prefix + bare_action
+    if topic:
+        movement = movement_event_action_parts(topic, event)
+        if movement:
+            prefix, particle_action = movement
+            _surface_count, prefix = split_trailing_count_quantity(prefix)
+            particle = "から" if particle_action.startswith("から") else particle_action[0]
+            action = particle_action[len(particle):]
+            return time_word + prefix + topic + particle + count_prefix + action
+        suru = suru_event_action_parts(topic, event)
+        if suru:
+            prefix, action = suru
+            _surface_count, prefix = split_trailing_count_quantity(prefix)
+            return time_word + prefix + count_prefix + topic + action
+        intransitive = intransitive_event_action_parts(topic, event)
+        if intransitive:
+            prefix, action = intransitive
+            _surface_count, prefix = split_trailing_count_quantity(prefix)
+            return time_word + prefix + count_prefix + action
+    if count <= 1:
+        return event
     for action in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True):
         if rest.endswith(action):
-            return time_word + rest[:-len(action)] + str(count) + "回" + action
+            return time_word + rest[:-len(action)] + count_prefix + action
     movement = re.fullmatch(r"(?P<head>.+(?:から|に|へ))(?P<action>" + MOVEMENT_VERB_PAST + r")", rest)
     if movement:
-        return time_word + movement.group("head") + str(count) + "回" + movement.group("action")
+        return time_word + movement.group("head") + count_prefix + movement.group("action")
     return event + "（" + str(count) + "回）"
 
 
@@ -2955,6 +2978,32 @@ def parse_event_write_discourse(content):
     return None
 
 
+COUNT_QUANTITY_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])回")
+
+
+def count_quantity_value(quantity):
+    if not quantity or not re.fullmatch(COUNT_QUANTITY_RE, quantity):
+        return None
+    return parse_count_text(quantity[:-1])
+
+
+def split_trailing_count_quantity(text):
+    match = re.search(r"(?:[0-9]+|[一二三四五六七八九十])回$", text)
+    if not match:
+        return None, text
+    return parse_count_text(match.group(0)[:-1]), text[:match.start()]
+
+
+def explicit_event_occurrence_count(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    object_prefix = topic + "を"
+    if rest.startswith(object_prefix):
+        quantity, _adjunct, _bare = split_event_action_quantity(rest[len(object_prefix):])
+    else:
+        quantity, _adjunct, _bare = split_event_action_quantity(rest)
+    return count_quantity_value(quantity)
+
+
 def write_experience_event(topic, event):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
     for conflict in exact_polarity_conflicts(topic, event):
@@ -2967,14 +3016,15 @@ def write_experience_event(topic, event):
     counts = experience_index.setdefault(EVENT_COUNT_KEY, {})
     negative_repeat = event in events and event_is_negative(event)
     future_repeat = event in events and event_is_future(event)
+    write_count = 1 if event_is_negative(event) or event_is_future(event) else explicit_event_occurrence_count(topic, event) or 1
     if event not in events:
         events.append(event)
-        counts[event] = 1
+        counts[event] = write_count
         order = experience_order()
         if event not in order:
             order.append(event)
     elif not negative_repeat and not future_repeat:
-        counts[event] = counts.get(event, 1) + 1
+        counts[event] = counts.get(event, 1) + write_count
     for extra in event_compound_topics(event):
         extra_events = experience_index.setdefault(extra, [])
         if event not in extra_events:
@@ -2983,7 +3033,7 @@ def write_experience_event(topic, event):
     if write_date:
         date_counts = event_date_counts(event).copy()
         # repeating a negative assertion or future plan is emphasis/restatement, not multiple occurrences
-        date_counts[write_date] = 1 if negative_repeat or future_repeat else int(date_counts.get(write_date, 0)) + 1
+        date_counts[write_date] = 1 if negative_repeat or future_repeat else int(date_counts.get(write_date, 0)) + write_count
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))

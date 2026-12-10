@@ -4813,3 +4813,19 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **520/520**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 19ms、新規fact query 18ms、event write 12ms、event query 27ms、日本語wiki query 35ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。surface memoryの範囲でもquantityは意味を変えるため、落とすより保持し、unsupported negativeではrejectする方が安全。残るlimitationは`N回`をwrite回数カウントへ統合しないこと(あくまでsurface quantity)、`1時間半`や`何人/何枚`等の他量詞、duration付きnegative semantics、quantityを含むsemantic duplicate/count correctionの完全なtruth semantics。
+
+## 2026-12-10 #271: 明示`N回`quantityのoccurrence count統合(採用)
+
+#270で`昨日2回映画を見た`のsurfaceは保持できるようになったが、count metadataは1のままだった。さらにcount correctionで`3回`へ直すと`昨日映画を3回2回見た`と二重表示され、objectless suruでは`昨日2回勉強した（3回）`のようなfallback表示になっていた。`N回`は装飾ではなくoccurrence countそのものなので、surfaceとmetadataを分離したままでは修正不能だった。
+
+実装:
+
+- positive past eventのexplicit `N回`をwrite時のinitial/increment countとして`__counts__`/date countへ反映: `昨日2回画帖を見た`はcount2で保持
+- counted renderingは既存surfaceの`N回`を重複表示せず、metadata countへ置換する: count correctionで`2回`→`3回`、`1回`なら`N回`を除去
+- object explicitだけでなくobjectless suru/movement/intransitiveでも同じcount renderingを行う: `昨日2回勉強した`、`昨日歯医者に2回行った`、`昨日2回起きた`
+- future planとnegative memoryはoccurrence countではないので従来どおりcount metadataへ統合せず、surfaceをそのまま返す
+- movementのcount表示は既存count correction系に合わせて`歯医者に2回行った`のcanonical positionへ寄せる
+
+検証: event suite **523/523**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 22ms、新規fact query 21ms、event write 14ms、event query 29ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`N回`のsurfaceとcount metadataを一致させることで、count correctionが実際の発話回数へ効くようになり、二重表示も消えた。残るlimitationは`3回戦`/`2時間目`のようなcounter compoundとの衝突、`1時間半`や`何人/何枚`等の他量詞、duration+count複合quantity、objectless suru/intransitiveへのcount correction未対応、positive exact repeatを追加occurrenceとして数える既存仕様。

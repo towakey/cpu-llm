@@ -223,6 +223,18 @@ numeric_quantity_movement_query = post("水族館の経験は？")
 post("明日2時間写経する")
 srv.memory_state = None
 duration_quantity_suru_query = post("写経の経験は？")
+post("68日前2回墨書した")
+srv.memory_state = None
+numeric_quantity_suru_count_query = post("墨書の経験は？")
+post("68日前2回歩いた")
+srv.memory_state = None
+numeric_quantity_intrans_count_query = post("歩きの経験は？")
+numeric_quantity_count_index_ok = all((
+    srv.event_count("68日前2回墨書した") == 2,
+    srv.event_count("68日前2回歩いた") == 2,
+    srv.event_date_counts("68日前2回墨書した") == {(srv.current_date() - srv.timedelta(days=68)).isoformat(): 2},
+    srv.event_date_counts("68日前2回歩いた") == {(srv.current_date() - srv.timedelta(days=68)).isoformat(): 2},
+))
 post("明日暗唱する予定です")
 future_rollover_base = srv.current_date()
 os.environ["MEMORY_TODAY"] = (future_rollover_base + srv.timedelta(days=1)).isoformat()
@@ -1282,6 +1294,11 @@ result = {
     "numeric_quantity_movement_query_actual": numeric_quantity_movement_query,
     "duration_quantity_suru_query_exact": duration_quantity_suru_query == "明日2時間写経する予定。",
     "duration_quantity_suru_query_actual": duration_quantity_suru_query,
+    "numeric_quantity_suru_count_query_exact": numeric_quantity_suru_count_query == "68日前2回墨書した。",
+    "numeric_quantity_suru_count_query_actual": numeric_quantity_suru_count_query,
+    "numeric_quantity_intrans_count_query_exact": numeric_quantity_intrans_count_query == "68日前2回歩いた。",
+    "numeric_quantity_intrans_count_query_actual": numeric_quantity_intrans_count_query,
+    "numeric_quantity_count_index_ok": numeric_quantity_count_index_ok,
     "future_rollover_dates_ok": future_rollover_dates_ok,
     "future_rollover_retimed_exact": future_rollover_retimed_query == "今日暗唱する予定" + chr(10) + "明日暗唱する予定。",
     "future_rollover_retimed_actual": future_rollover_retimed_query,

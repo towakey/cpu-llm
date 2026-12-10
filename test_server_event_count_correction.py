@@ -127,6 +127,24 @@ movement_range_reduced = post("プールの経験は？")
 post("4日前たくさん動物園に行った")
 movement_quantity_count_rejected = srv.parse_event_correction("いや、4日前動物園に行ったのは2回だけ") is None
 movement_quantity_original = post("動物園の経験は？")
+post("昨日2回画帖を見た")
+srv.memory_state = None
+explicit_quantity_object_initial = post("画帖の経験は？")
+explicit_quantity_object_count3_ack = post("いや、昨日画帖を見たのは3回だけ")
+srv.memory_state = None
+explicit_quantity_object_count3 = post("画帖の経験は？")
+explicit_quantity_object_count1_ack = post("いや、昨日画帖を見たのは1回だけ")
+srv.memory_state = None
+explicit_quantity_object_count1 = post("画帖の経験は？")
+post("4日前2回昆虫館に行った")
+srv.memory_state = None
+explicit_quantity_movement_initial = post("昆虫館の経験は？")
+explicit_quantity_movement_count3_ack = post("いや、4日前昆虫館に行ったのは3回だけ")
+srv.memory_state = None
+explicit_quantity_movement_count3 = post("昆虫館の経験は？")
+explicit_quantity_movement_count1_ack = post("いや、4日前昆虫館に行ったのは1回だけ")
+srv.memory_state = None
+explicit_quantity_movement_count1 = post("昆虫館の経験は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -196,6 +214,16 @@ result = {
     "movement_range_reduced_index_ok": srv.experience_index.get("__counts__", {}).get("先週末友達とプールに行った") == 1,
     "movement_quantity_count_rejected": movement_quantity_count_rejected,
     "movement_quantity_original": movement_quantity_original == "4日前たくさん動物園に行った。",
+    "explicit_quantity_object_initial_exact": explicit_quantity_object_initial == "昨日画帖を2回見た。",
+    "explicit_quantity_object_count3_ack": explicit_quantity_object_count3_ack == "はい。",
+    "explicit_quantity_object_count3_exact": explicit_quantity_object_count3 == "昨日画帖を3回見た。",
+    "explicit_quantity_object_count1_ack": explicit_quantity_object_count1_ack == "はい。",
+    "explicit_quantity_object_count1_exact": explicit_quantity_object_count1 == "昨日画帖を見た。",
+    "explicit_quantity_movement_initial_exact": explicit_quantity_movement_initial == "4日前昆虫館に2回行った。",
+    "explicit_quantity_movement_count3_ack": explicit_quantity_movement_count3_ack == "はい。",
+    "explicit_quantity_movement_count3_exact": explicit_quantity_movement_count3 == "4日前昆虫館に3回行った。",
+    "explicit_quantity_movement_count1_ack": explicit_quantity_movement_count1_ack == "はい。",
+    "explicit_quantity_movement_count1_exact": explicit_quantity_movement_count1 == "4日前昆虫館に行った。",
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

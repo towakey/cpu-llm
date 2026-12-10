@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#270)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#271)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#270反映)
+## 2026-12-10時点の状態と次の手(#271反映)
 
-### 12-06/10セッションの成果(#93-#270、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#271、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -178,6 +178,7 @@
 - future intention/decision suffix(#268): `明日...つもり/ことにした`をcanonical plan化し、past/timeless intention nominalの誤event化をreject。event 509/509・全regression無退行
 - volitional future plan(#269): `見よう/読もう/行こう/しようと思う`をdictionary future plan化し、desire/prediction quotative thoughtをreject。event 514/514・全regression無退行
 - numeric/future quantity(#270): `N回/N時間/N分`のpre-object/objectless quantityをtopic融合せず保持し、future movement/suru quantity脱落を修正。quantity negativeはreject。event 520/520・全regression無退行
+- explicit occurrence count(#271): positive pastの`N回`をcount metadataへ統合し、count correction時の`3回2回`二重表示とobjectless fallback表示を修正。event 523/523・count correction 70/70・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -195,7 +196,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #270】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #271】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

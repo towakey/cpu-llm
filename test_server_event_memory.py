@@ -211,6 +211,18 @@ numeric_quantity_negative_rejected = all(
     srv.parse_event_write(text) is None
     for text in ("昨日2回画集を見なかった", "昨日2時間筆写しなかった", "昨日2回水族館に行かなかった")
 )
+counter_compound_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in (
+        "昨日3回戦を見た",
+        "昨日三回戦を見た",
+        "昨日2時間目を受けた",
+        "昨日3回目の映画を見た",
+        "明日2時間目を受ける",
+        "昨日2回目薬をさした",
+        "昨日3分間映画を見た",
+    )
+)
 post("昨日2回画集を見た")
 srv.memory_state = None
 numeric_quantity_object_query = post("画集の経験は？")
@@ -1286,6 +1298,7 @@ result = {
     "volitional_movement_query_actual": volitional_movement_query,
     "numeric_quantity_parse_ok": numeric_quantity_parse_ok,
     "numeric_quantity_negative_rejected": numeric_quantity_negative_rejected,
+    "counter_compound_rejected": counter_compound_rejected,
     "numeric_quantity_object_query_exact": numeric_quantity_object_query == "昨日画集を2回見た。",
     "numeric_quantity_object_query_actual": numeric_quantity_object_query,
     "numeric_quantity_suru_query_exact": numeric_quantity_suru_query == "明日2回筆写する予定。",

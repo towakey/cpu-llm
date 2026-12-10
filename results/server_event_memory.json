@@ -124,6 +124,7 @@
   "volitional_movement_query_actual": "明日科学館に行く予定。",
   "numeric_quantity_parse_ok": true,
   "numeric_quantity_negative_rejected": true,
+  "counter_compound_rejected": true,
   "numeric_quantity_object_query_exact": true,
   "numeric_quantity_object_query_actual": "昨日画集を2回見た。",
   "numeric_quantity_suru_query_exact": true,

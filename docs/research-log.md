@@ -4829,3 +4829,17 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **523/523**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 22ms、新規fact query 21ms、event write 14ms、event query 29ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`N回`のsurfaceとcount metadataを一致させることで、count correctionが実際の発話回数へ効くようになり、二重表示も消えた。残るlimitationは`3回戦`/`2時間目`のようなcounter compoundとの衝突、`1時間半`や`何人/何枚`等の他量詞、duration+count複合quantity、objectless suru/intransitiveへのcount correction未対応、positive exact repeatを追加occurrenceとして数える既存仕様。
+
+## 2026-12-10 #272: counter compound/ordinalとlead quantity衝突の保守的reject(採用)
+
+#270/#271のlead quantity対応後、`昨日3回戦を見た`が`昨日戦を3回見た`、`昨日2時間目を受けた`が`昨日目を2時間受けた`、`昨日3回目の映画を見た`が`昨日目の映画を3回見た`へ誤正規化されることを確認した。`2回目薬をさした`のようにfrequency+`目薬`の正当な読みもあるため、形態素解析なしでは`3回/目薬`と`3回目/薬`を分けられない。
+
+実装:
+
+- `3回戦`/`2時間目`/`3回目`/`3分間`/`2時間半`など、counter compound・ordinal・未対応durationと衝突するnumeric leadをevent write前にreject
+- 通常のquantityは維持: `昨日2回画集を見た`、`昨日2時間映画を見た`、`明日2回筆写する`、`昨日2回水族館に行った`
+- quantity normalizationがsurfaceを動かす前にraw textでguardする(normalize後だと`3回戦`→`戦を3回`へ既に変形済みで検出できない)
+
+検証: event suite **524/524**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 23ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`3回戦`を正しく記憶できるわけではないが、wrong memoryよりhonest unknownを優先する現方針ではrejectが安全。残るlimitationは`3回戦`/`2時間目`そのもののpositive/negative memory未対応、`3分間`/`2時間半`の正当durationまでrejectすること、`2回目薬をさした`のようなfrequency+compound nounもrejectすること、objectless suru/intransitiveへのcount correction未対応。

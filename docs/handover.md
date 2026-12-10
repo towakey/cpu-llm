@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#263)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#264)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#263反映)
+## 2026-12-10時点の状態と次の手(#264反映)
 
-### 12-06/10セッションの成果(#93-#263、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#264、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -171,6 +171,7 @@
 - negative nominal cancellation(#261): `診療所に行かないことになった`、`試写会を見ないことになりました`、`復習しないことにした`を一意future plan限定でcancel扱い。複数date/candidateとtimeless habitual negativeはreject。event 466/466・全regression無退行
 - weekday query+time-dependent fact guard(#262): `今日/明日/absolute dateは何曜日？`をdeterministic計算し、time wordをtopicにするpersistent fact writeをreject。event 473/473・全regression無退行
 - movement nominal cessation cancellation(#263): `医院に行くのをやめた`、`配送センターから帰るのをやめた`、`分院に行くことを中止した`をparticle一致する一意future planのcancelとして処理。companion adjunct付きplanにも対応し、object cessationをregression固定。event 490/490・全regression無退行
+- future movement/suru semantic duplicate統合(#264): `行く予定`/`行きます`、`復習する予定`/`復習します`、objectful/objectless suruをmodifier/date/particle一致限定で非破壊統合。cancellation groupingにも適用。event 497/497・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -188,7 +189,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #263】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #264】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

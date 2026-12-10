@@ -4729,3 +4729,17 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **490/490**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 21ms、新規fact query 21ms、event write 8ms、event query 25ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。fake positive write防止に留めず、実際のplan cancel意図を既存delete semanticsへ安全に接続できた。残るlimitationはcancel/status履歴の保存、複数planやoccurrenceの参照解決、 cessation が過去eventの中途停止を意味する場合のstatus semantics、scope/aspect semantics。
+
+## 2026-12-10 #264: future movement/suru semantic duplicate統合(採用)
+
+object futureでは`確認する予定`/`確認します`の敬常体surfaceが既に非破壊統合されていたが、movementとobjectless suruでは`行く予定`/`行きます`、`復習する予定`/`復習します`が両方表示され、cancellationでも別候補扱いでambiguous rejectになり得た。probeで実再現を確認し、semantic duplicate frontierの小さい部分として実装した。
+
+実装:
+
+- movement futureを固定動詞活用表で正規化し、`行く予定`/`行きます`、`来る予定`/`来ます`、`帰る予定`/`帰ります`、`向かう予定`/`向かいます`を同一semantic surfaceとして扱う。`に/へ/から`、date集合、companion/place/subject modifierが違うplanは別扱い
+- objectless suru futureの`する予定`/`します`を同一surfaceとして扱う。objectful suru(`復習をする予定`)とも、modifierが同じ場合だけ統合する
+- indexは非破壊で両surfaceを保持し、表示だけ最新surfaceを使う。cancellation候補groupingも同じkeyを使うため、敬常体duplicateがそろっていても一意planなら両方cancelできる
+
+検証: event suite **497/497**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 30ms、event write 8ms、event query 22ms、日本語wiki query 42ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。敬体/常体の表記違いだけを統合し、particle/modifier/date違いは残す保守的な範囲。残るlimitationは複数dateへまたがる同一relative surface、cancel/status履歴保存、quantity future、scope/aspect semantics。

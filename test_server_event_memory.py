@@ -132,6 +132,22 @@ os.environ.pop("MEMORY_TODAY", None)
 post("明日会議を確認します")
 polite_future_expected = "明日会議を確認します。"
 polite_future_actual = post("私の会議の経験は？")
+post("明後日病院に行く")
+post("明後日病院に行きます")
+movement_future_duplicate_index = list(srv.experience_index.get("病院", []))
+srv.memory_state = None
+movement_future_duplicate_query = post("病院の経験は？")
+movement_future_duplicate_cancel = post("やっぱり明後日病院に行かない")
+movement_future_duplicate_cancel_empty = srv.experience_index.get("病院", []) == []
+post("明後日復唱をする")
+post("明後日復唱します")
+suru_future_duplicate_index = list(srv.experience_index.get("復唱", []))
+srv.memory_state = None
+suru_future_duplicate_query = post("復唱の経験は？")
+post("明後日母と総合医院に行く")
+post("明後日総合医院に行きます")
+srv.memory_state = None
+movement_future_adjunct_distinct_query = post("総合医院の経験は？")
 post("3日後切符を買う")
 post("三日後葉書を書く予定")
 srv.memory_state = None
@@ -1135,6 +1151,16 @@ result = {
     "polite_future_expected": polite_future_expected,
     "polite_future_actual": polite_future_actual,
     "polite_future_exact": polite_future_actual == polite_future_expected,
+    "movement_future_duplicate_index_exact": movement_future_duplicate_index == ["明後日病院に行く予定", "明後日病院に行きます"],
+    "movement_future_duplicate_exact": movement_future_duplicate_query == "明後日病院に行きます。",
+    "movement_future_duplicate_actual": movement_future_duplicate_query,
+    "movement_future_duplicate_cancel_exact": movement_future_duplicate_cancel == "はい。",
+    "movement_future_duplicate_cancel_empty": movement_future_duplicate_cancel_empty,
+    "suru_future_duplicate_index_exact": suru_future_duplicate_index == ["明後日復唱をする予定", "明後日復唱します"],
+    "suru_future_duplicate_exact": suru_future_duplicate_query == "明後日復唱します。",
+    "suru_future_duplicate_actual": suru_future_duplicate_query,
+    "movement_future_adjunct_distinct_exact": movement_future_adjunct_distinct_query == "明後日母と総合医院に行く予定\n明後日総合医院に行きます。",
+    "movement_future_adjunct_distinct_actual": movement_future_adjunct_distinct_query,
     "relative_future_expected": relative_future_expected,
     "relative_future_actual": relative_future_actual,
     "relative_future_exact": relative_future_actual == relative_future_expected,

@@ -2576,19 +2576,68 @@ def future_action_compare_key(action):
     return None
 
 
+MOVEMENT_FUTURE_ACTION_KEYS = {
+    "行く予定": "行き", "行きます": "行き",
+    "来る予定": "来", "来ます": "来",
+    "帰る予定": "帰り", "帰ります": "帰り",
+    "向かう予定": "向かい", "向かいます": "向かい",
+}
+
+
+def movement_future_surface_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for particle in ("に", "へ", "から"):
+        marker = topic + particle
+        topic_index = rest.rfind(marker)
+        if topic_index < 0:
+            continue
+        action = rest[topic_index + len(marker):]
+        action_key = MOVEMENT_FUTURE_ACTION_KEYS.get(action)
+        if action_key:
+            return rest[:topic_index], particle, action_key
+    return None
+
+
+def suru_future_surface_parts(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for action in ("する予定", "します"):
+        if not rest.endswith(action):
+            continue
+        stem = rest[:-len(action)]
+        if stem.endswith(topic):
+            return stem[:-len(topic)], "し"
+    return None
+
+
 def future_surface_key(event):
     if not event_is_future(event):
         return None
     rest = event[len(event_time_prefix(event)):]
-    match = re.match(r"^(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
-    if not match:
-        return None
-    action_key = future_action_compare_key(match.group("action"))
     dates = frozenset(stored_event_dates(event))
-    if not action_key or not dates:
+    if not dates:
         return None
-    return match.group("topic"), dates, action_key
-
+    match = re.match(r"^(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
+    if match:
+        action = match.group("action")
+        action_key = future_action_compare_key(action)
+        if not action_key:
+            return None
+        quantity, adjunct, bare_action = split_event_action_quantity(action)
+        if bare_action in ("する予定", "します") and future_action_compare_key(bare_action) == "し":
+            return "suru", match.group("topic"), dates, adjunct + quantity, "し"
+        return match.group("topic"), dates, action_key
+    topic = topic_for_event(event)
+    if not topic:
+        return None
+    movement = movement_future_surface_parts(topic, event)
+    if movement:
+        modifier, particle, action_key = movement
+        return "movement", topic, dates, modifier, particle, action_key
+    suru = suru_future_surface_parts(topic, event)
+    if suru:
+        modifier, action_key = suru
+        return "suru", topic, dates, modifier, action_key
+    return None
 
 def without_duplicate_future_surfaces(events):
     latest = {}

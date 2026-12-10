@@ -248,6 +248,28 @@ counter_compound_rejected = all(
         "昨日2回目薬をさした",
     )
 )
+manner_adverb_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日早く寝た", ("寝", "昨日早く寝た")),
+        ("昨日遅く起きた", ("起き", "昨日遅く起きた")),
+        ("昨日ゆっくり走った", ("走り", "昨日ゆっくり走った")),
+        ("昨日ぐっすり寝た", ("寝", "昨日ぐっすり寝た")),
+        ("昨日早く映画を見た", ("映画", "昨日映画を早く見た")),
+        ("明日早く起きる", ("起き", "明日早く起きる予定")),
+        ("昨日ゆっくり銀行に行った", ("銀行", "昨日ゆっくり銀行に行った")),
+        ("昨日早く掃除した", ("掃除", "昨日早く掃除した")),
+        ("昨日早くコーヒー飲んだ", ("コーヒー", "昨日コーヒーを早く飲んだ")),
+    )
+)
+manner_adverb_negative_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日早く寝なかった", "昨日ぐっすり寝れなかった", "昨日ゆっくり走らなかった")
+)
+manner_adverb_intrans_match_ok = srv.casual_positive_query_event_match("泳ぎ", "昨日泳いだ", "145日前ゆっくり泳いだ") and not srv.correction_action_matches("遅く泳いだ", "ゆっくり泳いだ")
+manner_adverb_object_write = post("146日前早く冷水を飲んだ")
+srv.memory_state = None
+manner_adverb_object_query = post("冷水飲んだ？")
 object_counter_parse_ok = all((
     srv.parse_event_write("昨日白湯を2杯飲んだ") == ("白湯", "昨日白湯を2杯飲んだ"),
     srv.parse_event_write("昨日本を3冊読んだ") == ("本", "昨日本を3冊読んだ"),
@@ -1496,6 +1518,12 @@ result = {
     "numeric_quantity_parse_ok": numeric_quantity_parse_ok,
     "numeric_quantity_negative_rejected": numeric_quantity_negative_rejected,
     "counter_compound_rejected": counter_compound_rejected,
+    "manner_adverb_parse_ok": manner_adverb_parse_ok,
+    "manner_adverb_negative_rejected": manner_adverb_negative_rejected,
+    "manner_adverb_intrans_match_ok": manner_adverb_intrans_match_ok,
+    "manner_adverb_object_write_exact": manner_adverb_object_write == "はい。",
+    "manner_adverb_object_query_exact": manner_adverb_object_query == "146日前冷水を早く飲んだ。",
+    "manner_adverb_object_query_actual": manner_adverb_object_query,
     "object_counter_parse_ok": object_counter_parse_ok,
     "object_counter_preobject_rejected": object_counter_preobject_rejected,
     "object_counter_split_ok": object_counter_split_ok,

@@ -5267,3 +5267,19 @@ plan中心のpilot probeで4件の実害を確認した。
 一方で**ARCは設計参考になる**。長大なtool outputや履歴をSQLiteへexact archiveし、model-visible contextではcompact referenceだけを保持し、必要時に`_catalog`/`_recall_range`で正確に参照する方式は、cpu-llmの「知識は重みではなく外部memory/indexへ置く」方向と一致する。特にHermes agentへ長いcommand outputや会話履歴を入れる段階では、transactional archive、occurrence ID、exact range recall、body checksum、final-provider guardは borrow すべき設計要素。ただし現行cpu-llmには長大tool output経路がないため、今すぐpackage導入はしない。
 
 結論: quantization frontierとしてのOneComp導入は見送り。ARCのexact-addressable memory設計だけをHermes/context圧縮frontierの参考にする。コード変更なしのためbenchmark再実行は省略。
+
+
+## 2026-12-10 #299: positive manner adverb付きevent(採用)
+
+自然会話probeで、`早く寝た`/`遅く起きた`/`ゆっくり走った`/`ぐっすり寝た`が未対応だった。これらはpolarityを変えないpositive manner/time adverbなので、発生fact自体はexactに保持しつつ、bare queryやcorrectionではquantity/degree adverbと同じくmodifierとして扱える。
+
+実装:
+
+- `早く/遅く/ゆっくり/ぐっすり`をevent modifier語彙へ追加
+- object/drop-wo/suru/movement/intransitive/futureの既存quantity正規化を再利用: `昨日早く映画を見た`→`昨日映画を早く見た`
+- `泳いだ`のbare照合は`ゆっくり泳いだ`へ一致し、`遅く泳いだ`とのmodifier mismatchは弾く
+- `昨日早く寝なかった`のようなnegative adverb scopeは引き続きrejectし、誤ってpositive化しない
+
+検証: event suite **613/613**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 10ms、新規fact query 24ms、event write 8ms、event query 19ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。2行の語彙拡張で日常会話recallが上がり、negative scopeは増やさない。残るlimitationは`よく`が頻度/程度の ambiguityで未対応、`あまり/全然`のnegative scope未対応、intransitive explicit-time casual query(`145日前泳いだ？`)未対応。

@@ -581,7 +581,7 @@ EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一�
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|遅く|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -1107,7 +1107,7 @@ def split_event_adjunct(action):
 
 def split_event_action_quantity(action):
     quantity = ""
-    quantity_candidates = ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ")
+    quantity_candidates = ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "遅く", "ゆっくり", "ぐっすり")
     for candidate in quantity_candidates:
         if action.startswith(candidate):
             quantity = candidate

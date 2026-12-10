@@ -845,6 +845,8 @@ def lexical_daypart_compound(surface):
     for topic in DAYPART_COMPOUND_OBJECTS:
         if any(surface.startswith(topic + marker) for marker in ("を", "は", "も")):
             return True
+        if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS):
+            return True
     return any(
         surface.startswith(activity + action)
         for activity in DAYPART_COMPOUND_ACTIVITIES

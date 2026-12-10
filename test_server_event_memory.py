@@ -883,6 +883,15 @@ clock_supported_order_ok = all((
     srv.parse_event_write("明日9時に走る") == ("走り", "明日9時に走る予定"),
 ))
 clock_duration_still_ok = srv.parse_event_write("昨日9時間映画を見た") == ("映画", "昨日映画を9時間見た")
+daypart_compound_dropwo_parse_ok = all((
+    srv.parse_event_write("さっき昼ご飯食べた") == ("昼ご飯", "さっき昼ご飯を食べた"),
+    srv.parse_event_write("昨日朝ご飯食べた") == ("朝ご飯", "昨日朝ご飯を食べた"),
+    srv.parse_event_write("昨日夜桜見た") == ("夜桜", "昨日夜桜を見た"),
+))
+daypart_compound_ambiguous_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日朝食べた", "昨日昼食べた", "昨日夜食べた")
+)
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -1823,6 +1832,8 @@ result = {
     "clock_object_rejected": clock_object_rejected,
     "clock_supported_order_ok": clock_supported_order_ok,
     "clock_duration_still_ok": clock_duration_still_ok,
+    "daypart_compound_dropwo_parse_ok": daypart_compound_dropwo_parse_ok,
+    "daypart_compound_ambiguous_rejected": daypart_compound_ambiguous_rejected,
     "evening_time_parse_ok": evening_time_parse_ok,
     "evening_past_write_exact": evening_past_write == "はい。",
     "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",

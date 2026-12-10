@@ -5140,3 +5140,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **580/580**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 14ms、event query 29ms、日本語wiki query 64ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。嗜好の主語/対象逆転は実運用で致命的なので、未対応構文はhonest unknownへ倒す。残るlimitationは`Xが好き`のobject-first構文、嗜好の専用relation表現、`好み`など追加語彙。
+
+
+## 2026-12-10 #291: delimiterless meal/compound object event(採用)
+
+自然会話probeで`さっき昼ご飯食べた`がhonest unknownになることを確認した。原因はdaypart ambiguity guardが`昼`を時間修飾とみなし、`昼ご飯`のcompound objectをaction付きで認識できていなかったこと。同様に`昨日夜桜見た`もrejectされていた。
+
+実装:
+
+- daypart compound objectの直後が既知drop-wo actionならlexical compoundとして許可
+- `昼ご飯食べた`→`昼ご飯を食べた`、`夜桜見た`→`夜桜を見た`へcanonical化
+- `朝食べた/昼食べた/夜食べた`は`朝食/昼食/夜食`と誤認できるため引き続きreject
+
+検証: event suite **582/582**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 31ms、event write 11ms、event query 25ms、日本語wiki query 41ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。compound nounと既知actionが両立する場合だけなのでprecisionを保ったままrecall改善。残るlimitationは`夜道歩いた`などintransitive型compound、delimiter-less daypart本体の曖昧性、未知compound語彙。

@@ -535,6 +535,8 @@
   "clock_object_rejected": true,
   "clock_supported_order_ok": true,
   "clock_duration_still_ok": true,
+  "daypart_compound_dropwo_parse_ok": true,
+  "daypart_compound_ambiguous_rejected": true,
   "evening_time_parse_ok": true,
   "evening_past_write_exact": true,
   "evening_past_query_exact": true,

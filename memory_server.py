@@ -3858,6 +3858,36 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
     return render(shown_events, str(len(events)) + "件の記録があります。\n")
 
 
+ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?予定(?:は？|を教えて(?:ください|ほしい)?。?)$")
+
+
+def all_future_plan_items():
+    rows = []
+    order = {event: index for index, event in enumerate(experience_order())}
+    for topic, topic_events in experience_index.items():
+        if topic.startswith("__"):
+            continue
+        future_events = [event for event in topic_events if event_is_future(event)]
+        future_events = without_duplicate_future_surfaces(without_confirmed_future_plans(topic, future_events))
+        for event in future_events:
+            dates = sorted(stored_event_dates(event))
+            rows.append((dates[0] if dates else "9999-12-31", order.get(event, -1), topic, event))
+    rows.sort()
+    return rows
+
+
+def all_future_plan_answer(rows):
+    if not rows:
+        return "予定はまだ覚えていません。"
+    lines = []
+    for _date, _order, _topic, event in rows:
+        for time_word, count, base_event in event_occurrences(event):
+            lines.append(retimed_event_text(base_event, time_word, count))
+    if len(lines) <= MAX_EVENTS_PER_RESPONSE:
+        return chr(10).join(lines) + "。"
+    return str(len(lines)) + "件の予定があります。" + chr(10) + chr(10).join(lines[-MAX_EVENTS_PER_RESPONSE:]) + "。"
+
+
 FACT_QUERY_RE = re.compile(
     r"(?!好きな)([^は？\s]{1,15}?)(?:(?:について|を|のこと|のことを)(?:詳しく)?(?:教えて|おしえて|説明して|せつめいして)(?:ください|ほしい|くれる？|もらえる？|もらえますか？|いただけますか？)?|の意味を(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|(?:って|は)何(?:なの)?か(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|の意味が(?:わからない|分からない|分かりません)(?:です)?(?:。)?(?:？)?|とはなんですか？|とはなに？|とはなんなの？|はどんなものですか？|ってどんなものですか？|はどういうものですか？|ってどういうものですか？|はどういう意味ですか？|ってどういう意味ですか？|の意味ってなんですか？|の意味って何？|の意味ってなに？|について知っている？|を知っている？|って知っている？|は知っている？|のことを知っている？|のこと知っている？|の意味は何？|の意味は？|の意味を教えて|の意味が知りたい|ってどんなもの？|ってどういうもの？|のことが知りたい|のこと知りたい|が知りたい|って何なのか教えて|は何なのか教えて|って何か教えて|は何か教えて|について詳しく教えてほしい|を詳しく教えてほしい|について詳しく教えて|を詳しく教えて|について詳しく説明してほしい|を詳しく説明してほしい|について詳しく説明して|を詳しく説明して|のことを説明してほしい|のことを説明して|のこと説明して|について説明してほしい|を説明してほしい|とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
 )
@@ -4114,8 +4144,17 @@ class Handler(BaseHTTPRequestHandler):
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
+                    all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     if weekday_reply:
                         unknown_reply = weekday_reply
+                    elif all_plans_match:
+                        plan_rows = all_future_plan_items()
+                        unknown_reply = all_future_plan_answer(plan_rows)
+                        plan_events = [event for _date, _order, _topic, event in plan_rows]
+                        DISCOURSE_LAST_EVENT = plan_events[-1] if plan_events else None
+                        DISCOURSE_LAST_EVENT_DATE = plan_rows[-1][0] if plan_rows else None
+                        DISCOURSE_LAST_TIME_WORD = None
+                        DISCOURSE_LAST_EVENTS = plan_events
                     elif tq or subject_tq:
                         if subject_tq:
                             time_word, query_subject, future_query = subject_tq

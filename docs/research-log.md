@@ -5061,3 +5061,21 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **571/571**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 12ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。特にnoise substring bugは実運用でhallucinationへ直結する重大bugだった。残るlimitationは全future plan横断の`予定を教えて`、cancel/status履歴保存、range内個別日付指定、noise exact表の網羅性。
+
+
+## 2026-12-10 #286: 全future plan query(採用)
+
+#285では`明日の予定を教えて`とdate-level cancellationを対応したが、time word無しの`予定を教えて`はfact query`予定`としてunknownのままだった。pilotでは「これからの予定」を一覧する自然な導線なので対応した。
+
+実装:
+
+- `予定を教えて`、`予定を教えてください/ほしい`、`予定は？`、`今後の予定は？`を全future plan query化
+- confirmed済みplanと敬常体semantic duplicateを除外し、date順・同dateはwrite順でdeterministic回答
+- 例: `明日歯医者に行く予定
+明後日映画を母と見る予定。`
+- 多数時は`N件の予定があります。`+最新MAX件に圧縮
+- query参照event列をdiscourse stateへ保持し、後続correctionの既存仕組みへ接続
+
+検証: event suite **573/573**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 9ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。model生成へ任せずindexのground truthから返すためhallucination riskが無く、pilotのplan確認導線が揃った。残るlimitationは複数plan回答からのbare correction参照復元、过期planの自動expire/status化、cancel/status履歴保存。

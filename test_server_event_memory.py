@@ -1053,6 +1053,11 @@ post("30日後美術館に行く")
 time_plan_multi_cancel_ack = post("30日後の予定をキャンセルして")
 time_plan_multi_cancel_empty = not any(event.startswith("30日後") for event in srv.experience_index.get("市役所", [])) and not any(event.startswith("30日後") for event in srv.experience_index.get("美術館", []))
 time_plan_multi_other_day_kept = any(event.startswith("31日後") for event in srv.experience_index.get("美術館", []))
+post("40日後市役所に行く")
+post("41日後美術館に行く")
+all_plan_answer = post("予定を教えて")
+all_plan_alt_answer = post("今後の予定は？")
+all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -1551,6 +1556,9 @@ result = {
     "time_plan_multi_cancel_ack": time_plan_multi_cancel_ack == "はい。",
     "time_plan_multi_cancel_empty": time_plan_multi_cancel_empty,
     "time_plan_multi_other_day_kept": time_plan_multi_other_day_kept,
+    "all_plan_order_ok": all_plan_order_ok,
+    "all_plan_answer": all_plan_answer,
+    "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,
     "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
     "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
     "particle_mismatch_plan_kept": particle_mismatch_plan_kept,

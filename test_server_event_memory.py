@@ -204,12 +204,16 @@ numeric_quantity_parse_ok = all((
     srv.parse_event_write("明日2回筆写する") == ("筆写", "明日2回筆写する予定"),
     srv.parse_event_write("明日たくさん筆写する") == ("筆写", "明日たくさん筆写する予定"),
     srv.parse_event_write("明日2時間写経する") == ("写経", "明日2時間写経する予定"),
+    srv.parse_event_write("昨日3分間写真集を見た") == ("写真集", "昨日写真集を3分間見た"),
+    srv.parse_event_write("昨日1時間半写真集を見た") == ("写真集", "昨日写真集を1時間半見た"),
+    srv.parse_event_write("明日3分間写経する") == ("写経", "明日3分間写経する予定"),
+    srv.parse_event_write("明日1時間半写経する") == ("写経", "明日1時間半写経する予定"),
     srv.parse_event_write("昨日2回水族館に行った") == ("水族館", "昨日2回水族館に行った"),
     srv.parse_event_write("明日2回水族館に行く") == ("水族館", "明日2回水族館に行く予定"),
 ))
 numeric_quantity_negative_rejected = all(
     srv.parse_event_write(text) is None
-    for text in ("昨日2回画集を見なかった", "昨日2時間筆写しなかった", "昨日2回水族館に行かなかった")
+    for text in ("昨日2回画集を見なかった", "昨日2時間筆写しなかった", "昨日3分間筆写しなかった", "昨日1時間半筆写しなかった", "昨日2回水族館に行かなかった")
 )
 counter_compound_rejected = all(
     srv.parse_event_write(text) is None
@@ -220,12 +224,17 @@ counter_compound_rejected = all(
         "昨日3回目の映画を見た",
         "明日2時間目を受ける",
         "昨日2回目薬をさした",
-        "昨日3分間映画を見た",
     )
 )
 post("昨日2回画集を見た")
 srv.memory_state = None
 numeric_quantity_object_query = post("画集の経験は？")
+post("昨日3分間写真集を見た")
+srv.memory_state = None
+minute_duration_object_query = post("写真集の経験は？")
+post("昨日1時間半楽譜を見た")
+srv.memory_state = None
+half_hour_duration_object_query = post("楽譜の経験は？")
 post("明日2回筆写する")
 srv.memory_state = None
 numeric_quantity_suru_query = post("筆写の経験は？")
@@ -1301,6 +1310,10 @@ result = {
     "counter_compound_rejected": counter_compound_rejected,
     "numeric_quantity_object_query_exact": numeric_quantity_object_query == "昨日画集を2回見た。",
     "numeric_quantity_object_query_actual": numeric_quantity_object_query,
+    "minute_duration_object_query_exact": minute_duration_object_query == "昨日写真集を3分間見た。",
+    "minute_duration_object_query_actual": minute_duration_object_query,
+    "half_hour_duration_object_query_exact": half_hour_duration_object_query == "昨日楽譜を1時間半見た。",
+    "half_hour_duration_object_query_actual": half_hour_duration_object_query,
     "numeric_quantity_suru_query_exact": numeric_quantity_suru_query == "明日2回筆写する予定。",
     "numeric_quantity_suru_query_actual": numeric_quantity_suru_query,
     "numeric_quantity_movement_query_exact": numeric_quantity_movement_query == "明日2回水族館に行く予定。",

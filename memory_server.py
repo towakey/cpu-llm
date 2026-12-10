@@ -562,7 +562,7 @@ EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一�
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -711,7 +711,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
-EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目|時間半|分間|分半)")
+EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
@@ -1234,7 +1234,7 @@ NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"|全然|特に|あまり|全く|ほとんど|全部|半分|一部"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと"
     r"|よく|たまに|時々|いつも|たいてい"
-    r"|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分)"
+    r"|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)"
 )
 
 

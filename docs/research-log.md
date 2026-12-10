@@ -4843,3 +4843,18 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **524/524**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 23ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`3回戦`を正しく記憶できるわけではないが、wrong memoryよりhonest unknownを優先する現方針ではrejectが安全。残るlimitationは`3回戦`/`2時間目`そのもののpositive/negative memory未対応、`3分間`/`2時間半`の正当durationまでrejectすること、`2回目薬をさした`のようなfrequency+compound nounもrejectすること、objectless suru/intransitiveへのcount correction未対応。
+
+## 2026-12-10 #273: `分間/時間半/分半`duration quantity対応(採用)
+
+#272ではwrong memory防止のため`3分間`/`2時間半`もrejectしたが、これらはcounter compoundではなく正当なduration表現だった。`3回戦`や`2時間目`と違って数量副詞としてほぼ一意に読めるため、positive surface quantityとして保持する方が実用的。
+
+実装:
+
+- quantity unitsへ`時間半/分間/分半`を追加: `昨日3分間写真集を見た`→`昨日写真集を3分間見た`、`昨日1時間半楽譜を見た`→`昨日楽譜を1時間半見た`
+- future objectless suruでも保持: `明日3分間写経する`→`明日3分間写経する予定`
+- counter compound guardは`回戦/回目/回生/時間目`だけへ縮小し、正当durationはrejectしない
+- duration付きnegativeはscope semanticsが無いので従来どおりreject
+
+検証: event suite **526/526**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 26ms、event write 14ms、event query 29ms、日本語wiki query 58ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`3分間`/`1時間半`はcompound ambiguityよりduration readingが強く、positive surface memoryでは情報損失なく保持できる。残るlimitationは`3回戦`/`2時間目`の記憶未対応、`半時間`や`数分`/`何十分`等の他duration、duration+count複合quantity、duration付きnegative semantics、objectless suru/intransitiveへのcount correction未対応。

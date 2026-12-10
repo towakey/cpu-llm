@@ -215,6 +215,12 @@ post("明日母と3分間天文館に行く")
 duration_future_movement_ack = post("いや、30分だけ")
 srv.memory_state = None
 duration_future_movement = post("天文館の経験は？")
+post("明日3分間泳ぐ")
+duration_future_intrans_ack = post("いや、1時間だけ")
+srv.memory_state = None
+duration_future_intrans = post("泳ぎの経験は？")
+duration_future_intrans_adjunct_replacement = srv.duration_replaced_event_text("走り", "明日母と1時間半走る予定", "30分") == "明日母と30分走る予定"
+duration_future_intrans_polite_replacement = srv.duration_replaced_event_text("泳ぎ", "明日3分間泳ぎます", "1時間") == "明日1時間泳ぎます"
 duration_future_polite_parse_ok = srv.parse_event_write("明日3分間天文館に行きます") == ("天文館", "明日3分間天文館に行きます")
 post("3分間速写した")
 duration_multidate_event = srv.experience_index.get("速写", [None])[0]
@@ -335,6 +341,10 @@ result = {
     "duration_future_suru_exact": duration_future_suru == "明日1時間墨書する予定。",
     "duration_future_movement_ack": duration_future_movement_ack == "はい。",
     "duration_future_movement_exact": duration_future_movement == "明日母と30分天文館に行く予定。",
+    "duration_future_intrans_ack": duration_future_intrans_ack == "はい。",
+    "duration_future_intrans_exact": duration_future_intrans == "明日1時間泳ぐ予定。",
+    "duration_future_intrans_adjunct_replacement": duration_future_intrans_adjunct_replacement,
+    "duration_future_intrans_polite_replacement": duration_future_intrans_polite_replacement,
     "duration_future_polite_parse_ok": duration_future_polite_parse_ok,
     "duration_multidate_rejected": duration_multidate_event is not None and duration_multidate_rejected,
     "delete_ok": "映画" not in srv.experience_index,

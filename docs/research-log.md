@@ -4973,3 +4973,20 @@ intransitiveはpast/negativeまで対応していたが、`明日走る`/`明日
 検証: event suite **550/550**、count correction suite **107/107**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 27ms、event write 9ms、event query 28ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。lexicon限定なのでmorphology推測を広げず、将来plan/cancellationの最低限のlifecycleが揃った。残るlimitationはfuture intransitiveへのduration correction、三人称subject、lexicon外動詞、negative truth semantics、cancel/status履歴本体。
+
+
+## 2026-12-10 #281: future intransitive duration correction(採用)
+
+#280で`明日3分間歩く`のようなfuture intransitive quantityを記憶できるようになったが、duration replacement helperはsuru/movementのfuture surfaceしか解析できず、`いや、1時間だけ`が効かなかった。
+
+実装:
+
+- canonical future intransitive surfaceをduration replacement対象へ追加
+- dictionary plan: `明日3分間泳ぐ予定`→`明日1時間泳ぐ予定`
+- adjunct付き: `明日母と1時間半走る予定`→`明日母と30分走る予定`
+- polite surface: `明日3分間泳ぎます`→`明日1時間泳ぎます`
+- quantityが無いplanや複数date/複数targetは#277と同じくreject
+
+検証: count correction suite **111/111**、event suite **550/550**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 27ms、event write 14ms、event query 26ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。#280で入れたfuture intransitiveのquantity lifecycleが揃った。残るlimitationはtopic/action付きduration correction、duration+count複合quantity、lexicon外動詞、negative duration semantics。

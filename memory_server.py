@@ -2004,6 +2004,12 @@ def duration_replaced_event_text(topic, event, duration):
                     quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
                     if duration_quantity_text(quantity) and not bare_prefix:
                         return time_word + adjunct + duration + topic + particle + action
+        for action in sorted(EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS, key=len, reverse=True):
+            if rest.endswith(action) and EVENT_INTRANSITIVE_FUTURE_ACTION_KEYS[action] == topic:
+                prefix = rest[:-len(action)]
+                quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+                if duration_quantity_text(quantity) and not bare_prefix:
+                    return time_word + adjunct + duration + action
     return None
 
 

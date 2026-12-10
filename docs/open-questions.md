@@ -166,4 +166,4 @@ controlled probe(#114)では、generationではなく1回目readのcopy softmax�
 第一回答: copy retrievalは厳密な全文一致ではないが、trained surface schema特にresponse boundaryへ強くbindされる。server canonicalizationは現行memory利用の必須layer。#251-#255でfact queryの高頻度形(`の意味は？`、`詳しく教えて`、`が知りたい`、`説明してほしい`、`教えてください/くれる/もらえる`、`おしえて`、`とはなんですか`、`知っている？`、`の意味がわからない`等)と末尾ASCII疑問符・感嘆符・空白正規化を追加したが、ambiguousな間接要求や否定/希求/比較/複合質問まで含む自由文理解は未解決。form invariant retrievalが必要なら、さらなるcanonicalization coverage拡張か、別途chain training/architecture実験が必要。
 - date依存fact(`今日は火曜日`等)のexpiration/valid-date metadata。#262で曜日query計算とtime word topicのpersistent write防止は入ったが、一般のdate依存factは未対応
 
-- `3回戦`/`2時間目`/`3回目のX`のようなcounter compound/ordinal表現は#272でwrong memory防止のためrejectしたが、positive/negative memoryとしては未対応。`3分間`/`2時間半`は#273でpositive durationとして保持する。
+- `3回戦`/`2時間目`/`3回目のX`のようなcounter compound/ordinal表現は#272でwrong memory防止のためrejectしたが、positive/negative memoryとしては未対応。`3分間`/`2時間半`は#273でpositive durationとして保持し、#277でbare duration correctionにも対応した。残るのはtopic/action付きduration correction、duration+count複合quantity、`明日3分間暗記する予定です/しようと思う`でのquantity normalization脱落、negative duration semantics。

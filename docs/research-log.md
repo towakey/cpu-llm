@@ -4905,3 +4905,20 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **534/534**、count correction suite **91/91**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 34ms、event write 14ms、event query 31ms、日本語wiki query 59ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。過去eventの中途停止ではなくfuture plan cancellationとして限定しているため、delete semanticsの既存仕様内で小さく実装できた。残るlimitationはcancellation/status履歴本体、`勉強をやめた`のhabit cessation、quantity付きcessation入力、duration correction(`いや、1時間だけ`)、discourse stateのsingle-dialogue global性。
+
+
+## 2026-12-10 #277: bare duration correctionとduration quantity parser修正(採用)
+
+自然会話probeで`昨日3分間暗譜した`→`いや、1時間だけ`がunsupportedになることを確認した。また実装中、`split_event_action_quantity`が`3分間`を`3分`+`間...`へpartial matchし、`1時間半`/`分半`もquantityとして分解できないlatent bugを見つけた。#273でsurface保持はできていても、quantity-awareな照合/再構成ではduration unitが壊れていた。
+
+実装:
+
+- quantity parserのunitを`回/時間半/時間/分間/分半/分`へ修正し、`3分間`や`1時間半`を一つのquantityとして分解
+- `いや、1時間だけ`/`30分だけです`/`2時間半だった`等のbare duration correctionを追加
+- targetがobject/objectless suru/movement/intransitiveのduration quantityを持つ場合だけsurfaceを置換: `昨日3分間暗譜した`→`昨日1時間暗譜した`、`昨日写真集を3分間見た`→`昨日写真集を2時間半見た`
+- count-only target(`2回`)、degree adverb target(`たくさん`)、negative memory、複数dateを持つtimeless event、複数live targetはreject
+- surface replacementではcount/date/range metadataとevent orderを引き継ぐ
+
+検証: count correction suite **102/102**、event suite **534/534**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 29ms、event write 14ms、event query 32ms、日本語wiki query 42ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。bare count correctionと同じ一意target限定なら、自然会話の短いduration修正をwrong writeリスク低く扱える。残るlimitationはtopic/action付きduration correction(`昨日勉強したのは1時間だけ`)、duration+count複合quantity、objectless future suru surfaceへの一部非対応、`明日3分間暗記する予定です/しようと思う`でquantityがnormalize時に落ちる別bug、negative duration semantics。

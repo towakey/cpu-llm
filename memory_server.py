@@ -984,7 +984,7 @@ def split_event_action_quantity(action):
             quantity = candidate
             action = action[len(candidate):]
             break
-    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分)", action)
+    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)", action)
     if not quantity and count_match:
         quantity = count_match.group(0)
         action = action[count_match.end():]
@@ -995,7 +995,7 @@ def split_event_action_quantity(action):
                 quantity = candidate
                 bare = bare[len(candidate):]
                 break
-        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分)", bare)
+        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)", bare)
         if not quantity and count_match:
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
@@ -1685,6 +1685,10 @@ EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しない|しません)(?:よね|よ|ね|の)?。?$"
 )
 
+BARE_DURATION_CORRECTION_RE = re.compile(
+    r"^(?P<duration>(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+)
+DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分)$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
@@ -1852,6 +1856,70 @@ def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
+
+
+def duration_quantity_text(quantity):
+    return quantity if quantity and DURATION_QUANTITY_FULL_RE.fullmatch(quantity) else None
+
+
+def duration_replaced_event_text(topic, event, duration):
+    time_word = event_time_prefix(event)
+    rest = event[len(time_word):]
+    match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
+    if match:
+        quantity, adjunct, bare_action = split_event_action_quantity(match.group("action"))
+        if not duration_quantity_text(quantity):
+            return None
+        return time_word + match.group("topic") + "を" + adjunct + duration + bare_action
+    movement = movement_event_action_parts(topic, event)
+    if movement:
+        prefix, particle_action = movement
+        quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+        if not duration_quantity_text(quantity) or bare_prefix:
+            return None
+        particle = "から" if particle_action.startswith("から") else particle_action[0]
+        action = particle_action[len(particle):]
+        return time_word + adjunct + duration + topic + particle + action
+    suru = suru_event_action_parts(topic, event)
+    if suru:
+        prefix, action = suru
+        quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+        if not duration_quantity_text(quantity) or bare_prefix:
+            return None
+        return time_word + adjunct + duration + topic + action
+    intransitive = intransitive_event_action_parts(topic, event)
+    if intransitive:
+        prefix, action = intransitive
+        quantity, adjunct, bare_prefix = split_event_action_quantity(prefix)
+        if not duration_quantity_text(quantity) or bare_prefix:
+            return None
+        return time_word + adjunct + duration + action
+    return None
+
+
+def replace_experience_event_surface(topic, event, new_event):
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENTS
+    events = experience_index.get(topic, [])
+    if event not in events or not new_event or event == new_event or new_event in events:
+        return False
+    events[events.index(event)] = new_event
+    counts = experience_index.get(EVENT_COUNT_KEY, {})
+    if event in counts:
+        counts[new_event] = counts.pop(event)
+    dates = experience_index.get(EVENT_DATE_KEY, {})
+    if event in dates:
+        dates[new_event] = dates.pop(event)
+    ranges = experience_index.get(EVENT_RANGE_KEY, {})
+    if event in ranges:
+        ranges[new_event] = ranges.pop(event)
+    order = experience_index.get(EVENT_ORDER_KEY, [])
+    if event in order:
+        order[order.index(event)] = new_event
+    if DISCOURSE_LAST_EVENT == event:
+        DISCOURSE_LAST_EVENT = new_event
+    DISCOURSE_LAST_EVENTS = [new_event if candidate == event else candidate for candidate in DISCOURSE_LAST_EVENTS]
+    save_experience_index(experience_index)
+    return True
 
 
 def objectless_count_parse_result(match, reduction=False, intransitive=False):
@@ -2351,6 +2419,18 @@ def parse_event_correction(content):
         base_count = semantic_past_event_group_count(count_reduction.group("topic"), old_event, target_date)
         reduced_count = max(base_count - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
+    bare_duration = BARE_DURATION_CORRECTION_RE.fullmatch(raw_rest)
+    if bare_duration:
+        # like bare counts, a duration-only correction needs one unambiguous live target
+        if not DISCOURSE_LAST_EVENT or not topic_for_event(DISCOURSE_LAST_EVENT) or len(DISCOURSE_LAST_EVENTS) != 1 or DISCOURSE_LAST_EVENTS[0] != DISCOURSE_LAST_EVENT:
+            return None
+        topic, old_event, target_date = bare_correction_target()
+        if not old_event or event_is_negative(old_event) or len(event_date_counts(old_event)) > 1:
+            return None
+        duration = bare_duration.group("duration")
+        if not duration_replaced_event_text(topic, old_event, duration):
+            return None
+        return "duration", topic, old_event, duration, target_date
     bare_count = BARE_COUNT_CORRECTION_RE.fullmatch(raw_rest)
     if bare_count:
         # a bare count has no topic/action evidence, so unlike `そのうち...` it needs the
@@ -3638,6 +3718,11 @@ def latest_user_memory_text(messages):
                     _, topic, negative_event, positive_event, target_date = event_correction
                     delete_experience_event(topic, negative_event, target_date)
                     write_experience_event(topic, positive_event)
+                elif kind == "duration":
+                    _, topic, event, duration, _target_date = event_correction
+                    new_event = duration_replaced_event_text(topic, event, duration)
+                    if new_event:
+                        replace_experience_event_surface(topic, event, new_event)
                 elif kind == "count":
                     _, topic, event, count, target_date = event_correction
                     if count <= 0 and not (target_date and len(event_date_counts(event)) > 1):

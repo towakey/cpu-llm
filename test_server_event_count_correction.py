@@ -186,6 +186,32 @@ post("昨日音写した")
 post("今日音写した")
 post("音写の経験は？")
 bare_count_ambiguous_rejected = srv.parse_event_correction("いや、3回だけ") is None
+post("昨日3分間暗譜した")
+duration_suru_ack = post("いや、1時間だけ")
+srv.memory_state = None
+duration_suru = post("暗譜の経験は？")
+duration_suru_index_ok = "昨日1時間暗譜した" in srv.experience_index.get("暗譜", []) and "昨日3分間暗譜した" not in srv.experience_index.get("暗譜", [])
+post("昨日母と3分間歩いた")
+duration_intrans_ack = post("いや、30分だけ")
+srv.memory_state = None
+duration_intrans = post("歩きの経験は？")
+post("昨日写真集を3分間見た")
+duration_object_ack = post("いや、2時間半だけ")
+srv.memory_state = None
+duration_object = post("写真集の経験は？")
+duration_variants_ok = all(
+    srv.BARE_DURATION_CORRECTION_RE.fullmatch(text[len("いや、"):])
+    for text in ("いや、1時間だけです", "いや、30分だった", "いや、2時間半でした", "いや、45分です", "いや、一時間だけ")
+)
+post("昨日2回暗写した")
+duration_count_target_rejected = srv.parse_event_correction("いや、1時間だけ") is None
+post("昨日たくさん音読した")
+duration_adverb_target_rejected = srv.parse_event_correction("いや、1時間だけ") is None
+post("3分間速写した")
+duration_multidate_event = srv.experience_index.get("速写", [None])[0]
+if duration_multidate_event:
+    srv.experience_index.setdefault("__dates__", {})[duration_multidate_event] = {"2026-12-08": 1, "2026-12-09": 1}
+duration_multidate_rejected = srv.parse_event_correction("いや、1時間だけ") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -286,6 +312,17 @@ result = {
     "bare_count1_exact": bare_count1 == "昨日複写した。",
     "bare_count_variants_ok": bare_count_variants_ok,
     "bare_count_ambiguous_rejected": bare_count_ambiguous_rejected,
+    "duration_suru_ack": duration_suru_ack == "はい。",
+    "duration_suru_exact": duration_suru == "昨日1時間暗譜した。",
+    "duration_suru_index_ok": duration_suru_index_ok,
+    "duration_intrans_ack": duration_intrans_ack == "はい。",
+    "duration_intrans_exact": duration_intrans == "昨日母と30分歩いた。",
+    "duration_object_ack": duration_object_ack == "はい。",
+    "duration_object_exact": duration_object == "昨日写真集を2時間半見た。",
+    "duration_variants_ok": duration_variants_ok,
+    "duration_count_target_rejected": duration_count_target_rejected,
+    "duration_adverb_target_rejected": duration_adverb_target_rejected,
+    "duration_multidate_rejected": duration_multidate_event is not None and duration_multidate_rejected,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

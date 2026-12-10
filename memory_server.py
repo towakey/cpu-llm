@@ -760,6 +760,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
+EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
@@ -1475,6 +1476,19 @@ def parse_event_write(content):
             return None
         normalized = volitional_normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
+    # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
+    # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive
+    # clock surfaces but reject object frames until the schema can represent pre-object time
+    if "を" in normalized and EVENT_CLOCK_TIME_RE.search(first_object_prefix):
+        return None
+    clock_match = EVENT_CLOCK_TIME_RE.search(normalized)
+    if "を" not in normalized and clock_match:
+        after_clock = normalized[clock_match.end():]
+        if any(
+            re.fullmatch(r"(?P<topic>.+)" + re.escape(action) + r"(?:よね|よ|ね|の)?。?", after_clock)
+            for action in EVENT_DROP_WO_ACTIONS
+        ):
+            return None
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
     if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):

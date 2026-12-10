@@ -867,6 +867,17 @@ daypart_ni_parse_ok = srv.parse_event_write("昨日の夜に映画を見た") ==
 daypart_meridiem_write = post("51日前の午後に砂絵を見た")
 srv.memory_state = None
 daypart_meridiem_query = post("砂絵の経験は？")
+clock_object_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日9時に会議をした", "明日9時に映画を見る", "昨日9時半に映画を見た", "昨日9時にコーヒー飲んだ", "昨日9時ごろコーヒー飲んだ")
+)
+clock_supported_order_ok = all((
+    srv.parse_event_write("昨日9時に歯医者に行った") == ("歯医者", "昨日9時に歯医者に行った"),
+    srv.parse_event_write("昨日9時に勉強した") == ("勉強", "昨日9時に勉強した"),
+    srv.parse_event_write("昨日9時に疲れた") == ("疲れ", "昨日9時に疲れた"),
+    srv.parse_event_write("明日9時に走る") == ("走り", "明日9時に走る予定"),
+))
+clock_duration_still_ok = srv.parse_event_write("昨日9時間映画を見た") == ("映画", "昨日映画を9時間見た")
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -1802,6 +1813,9 @@ result = {
     "daypart_ni_parse_ok": daypart_ni_parse_ok,
     "daypart_meridiem_write_exact": daypart_meridiem_write == "はい。",
     "daypart_meridiem_query_exact": daypart_meridiem_query == "51日前砂絵を見た。",
+    "clock_object_rejected": clock_object_rejected,
+    "clock_supported_order_ok": clock_supported_order_ok,
+    "clock_duration_still_ok": clock_duration_still_ok,
     "evening_time_parse_ok": evening_time_parse_ok,
     "evening_past_write_exact": evening_past_write == "はい。",
     "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",

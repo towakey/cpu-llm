@@ -5109,3 +5109,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **575/575**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 15ms、新規fact query 32ms、event write 20ms、event query 31ms、日本語wiki query 49ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。epistemic inferenceを確実なfactへ変換しなくなった。残るlimitationは`でしょう/だろう`の一部助動詞、推量を確度付きで保持する表現、時刻表現の意味保存。
+
+
+## 2026-12-10 #289: 時刻付きobject eventの語順corruption防止(採用)
+
+#288のprobe拡張で、時刻付きobject eventがcanonical object schemaの語順制約と衝突することを確認した。例:`昨日9時に会議をした`が`昨日会議を9時にした`へ変換され、「会議を9時に変えた」ような誤意味になる。`明日9時に映画を見る`やwo-drop `昨日9時にコーヒー飲んだ`も同様だった。
+
+実装:
+
+- explicit object frameでは、first objectより前の`9時に/9時半に/9時ごろ`などを保守的にreject
+- wo-drop objectでも、clock直後にobject nounを伴う場合だけreject
+- movement/suru/intransitive/objectless suruはcanonical語順が自然なため従来どおり記憶: `昨日9時に歯医者に行った`、`昨日9時に勉強した`、`昨日9時に疲れた`
+- `9時間`/`9時間半`のduration quantityをclockと誤認しない
+
+検証: event suite **578/578**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 22ms、event write 11ms、event query 24ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。object時刻eventのrecallは落ちるが、誤意味の記憶よりhonest unknownの方が安全。残るlimitationはpre-object時刻を保持できるevent schema、object時刻event本体の非対応、分/秒粒度。

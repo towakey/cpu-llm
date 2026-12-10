@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#288)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#289)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#288反映)
+## 2026-12-10時点の状態と次の手(#289反映)
 
-### 12-06/10セッションの成果(#93-#288、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#289、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -196,6 +196,7 @@
 - all future plan query(#286): `予定を教えて`/`今後の予定は？`をdate順deterministic一覧化。event 573/573・全regression無退行
 - expired future plan表示(#287): upcoming一覧から過去planを除外し、topic queryでは`昨日...予定でした`表示。range planも対応。event 575/575・全regression無退行
 - epistemic `はず` fact誤記憶防止(#288): `昨日映画を見たはず`を確実な知識へ誤変換しない。event 575/575・全regression無退行
+- 時刻付きobject event corruption防止(#289): `会議を9時にした`化をreject。movement/suru/intransitive時刻語順は維持。event 578/578・全regression無退行
 
 ### 学習運用ルール(必読)
 
@@ -213,7 +214,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #288】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #289】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

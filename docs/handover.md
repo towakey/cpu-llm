@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#297)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#298)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-10時点の状態と次の手(#297反映)
+## 2026-12-10時点の状態と次の手(#298反映)
 
-### 12-06/10セッションの成果(#93-#297、全てcommit/push済み)
+### 12-06/10セッションの成果(#93-#298、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -205,6 +205,7 @@
 - movement verb拡張(#295): `寄る/着く/乗る/会う`のpast/future/negative/correction/cancellation対応。event 596/596・全regression無退行
 - natural query拡張(#296): `Xを見たっけ？`確認、`明日何かある？`/`昨日何かあった？`time query対応。event 604/604・全regression無退行
 - object counter quantity(#297): `コーヒーを2杯飲んだ`の照合改善、pre-object counterの誤topic化をreject。event 608/608・全regression無退行
+- OneCompression外部評価(#298): quantization本体はcustom 0.593Mモデルとexactness要件に不合で不採用。ARCのexact-addressable archive設計のみ参考
 
 ### 学習運用ルール(必読)
 
@@ -222,7 +223,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #297】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #298】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

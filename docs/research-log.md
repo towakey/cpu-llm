@@ -5251,3 +5251,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **608/608**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 25ms、event write 9ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。post-object counterの検索性が上がり、pre-objectのsilent corruptionを防げる。残るlimitationはpre-object counterの正当文(`2杯コーヒーを飲んだ`)までrejectすること、counter compound本体の記憶未対応、counter semantics(杯数と回数の区別)がquery回答ではまだ浅いこと。
+
+
+## 2026-12-10 #298: Fujitsu OneCompression外部評価(一部参考/本体不採用)
+
+ユーザー提示の [FujitsuResearch/OneCompression](https://github.com/FujitsuResearch/OneCompression) を調査した。中身は1つの手法ではなく、QEP/LPCD/AutoBit/JointQ/MDBFなどのpost-training quantization、GGUF/OpenVINO/vLLM連携、ARC(Addressable Recall Compaction)を束ねたツール群だった。
+
+量子化本体は現行cpu-llmでは**不採用**と判断する。理由:
+
+- 検証済み対象はLlama/Qwen/Gemma/GPT-OSSなどで、最小でもQwen3-0.6B級。現行checkpointは約0.593M params・2.4MBのcustom architectureで3桁小さい
+- 4bit/3bitでも公開benchmarkでperplexity・accuracy低下があり、2bitは壊滅的。copy/cache exactnessを重視する現行設計ではlossy quantizationの許容度が低い
+- 小模型では重み bandwidth よりPython/token loopと生成制御のoverheadが支配的で、int4/int8化してもdequantize/unpack overheadでCPU latencyが悪化する可能性が高い
+- GGUF/vLLM/OpenVINO連携は現行custom checkpointと実行経路にそのまま適用できない
+
+一方で**ARCは設計参考になる**。長大なtool outputや履歴をSQLiteへexact archiveし、model-visible contextではcompact referenceだけを保持し、必要時に`_catalog`/`_recall_range`で正確に参照する方式は、cpu-llmの「知識は重みではなく外部memory/indexへ置く」方向と一致する。特にHermes agentへ長いcommand outputや会話履歴を入れる段階では、transactional archive、occurrence ID、exact range recall、body checksum、final-provider guardは borrow すべき設計要素。ただし現行cpu-llmには長大tool output経路がないため、今すぐpackage導入はしない。
+
+結論: quantization frontierとしてのOneComp導入は見送り。ARCのexact-addressable memory設計だけをHermes/context圧縮frontierの参考にする。コード変更なしのためbenchmark再実行は省略。

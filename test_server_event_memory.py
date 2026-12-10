@@ -1150,6 +1150,15 @@ post("明日泳ぐ")
 bare_intrans_negative_rejected = srv.parse_event_cancellation("泳がない") is None
 bare_intrans_negative_kept = any(srv.event_is_future(event) for event in srv.experience_index.get("泳ぎ", []))
 post("泳ぐのをやめた")
+intrans_casual_time_write = post("145日前ゆっくり泳いだ")
+srv.memory_state = None
+intrans_casual_time_query = post("145日前泳いだ？")
+intrans_casual_time_parse_ok = all((
+    srv.parse_positive_casual_event_query("泳いだ？") == ("泳ぎ", "昨日泳いだ", False),
+    srv.parse_positive_casual_event_query("145日前泳いだ？") == ("泳ぎ", "145日前泳いだ", True),
+    srv.parse_positive_casual_event_query("145日前泳いだっけ？") == ("泳ぎ", "145日前泳いだ", True),
+    srv.parse_positive_casual_event_query("昨日ゆっくり泳いだ？") == ("泳ぎ", "昨日ゆっくり泳いだ", True),
+))
 time_plan_write = post("30日後市役所に行く")
 time_plan_other_day_write = post("31日後美術館に行く")
 time_plan_query = post("30日後の予定を教えて")
@@ -1679,6 +1688,10 @@ result = {
     "decision_object_cancel_empty": decision_object_cancel_empty,
     "bare_intrans_negative_rejected": bare_intrans_negative_rejected,
     "bare_intrans_negative_kept": bare_intrans_negative_kept,
+    "intrans_casual_time_write_exact": intrans_casual_time_write == "はい。",
+    "intrans_casual_time_exact": intrans_casual_time_query == "145日前ゆっくり泳いだ。",
+    "intrans_casual_time_actual": intrans_casual_time_query,
+    "intrans_casual_time_parse_ok": intrans_casual_time_parse_ok,
     "time_plan_write_exact": time_plan_write == "はい。",
     "time_plan_other_day_write_exact": time_plan_other_day_write == "はい。",
     "time_plan_query_exact": time_plan_query == "30日後市役所に行く予定。",

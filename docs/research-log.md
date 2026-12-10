@@ -5283,3 +5283,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **613/613**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 10ms、新規fact query 24ms、event write 8ms、event query 19ms、日本語wiki query 44ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。2行の語彙拡張で日常会話recallが上がり、negative scopeは増やさない。残るlimitationは`よく`が頻度/程度の ambiguityで未対応、`あまり/全然`のnegative scope未対応、intransitive explicit-time casual query(`145日前泳いだ？`)未対応。
+
+
+## 2026-12-10 #300: intransitive explicit-time casual query(採用)
+
+#299検証中、`145日前泳いだ？`がstructured queryにならず、exact timeを指定してもretrieveできないことが分かった。object eventにはexplicit-time casual queryがあったが、intransitiveはtopic fallbackだけで、時間やadjunctで絞れなかった。
+
+実装:
+
+- positive intransitive confirmationをstructured query化: `泳いだ？`、`昨日泳いだ？`、`145日前泳いだっけ？`、`昨日ゆっくり泳いだ？`
+- explicit timeがある場合はstored dateと照合し、wrong dateを排除
+- bare queryは従来どおりtimeless confirmationとしてtopic内を照合
+- negative confirmation(`泳がなかった？`)は既存negative経路を優先し、positive queryへ混ぜない
+
+検証: event suite **616/616**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 10ms、新規fact query 18ms、event write 8ms、event query 20ms、日本語wiki query 35ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。object queryと同じprecisionをintransitiveへ揃えられ、実運用で自然な`いつ泳いだ？`系の確認に効く。残るlimitationはlexicon外intransitive、`昨日泳いだことある？`のような不自然なtime+experience組合せの意味論、bare queryは日付なし confirmationとして複数件を返し得ること。

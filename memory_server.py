@@ -3830,8 +3830,28 @@ def parse_positive_woless_casual_event_query(content):
     return None
 
 
+def parse_positive_intransitive_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    actions = "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True))
+    match = re.fullmatch(r"(?P<body>[^を？]{0,30}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    if not match:
+        return None
+    probe = match.group("body")
+    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    frame = "" if explicit_time else "昨日"
+    parsed = parse_event_write(frame + probe)
+    if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
+        return None
+    if parsed[0] not in EVENT_INTRANSITIVE_ACTION_TOPICS.values():
+        return None
+    return parsed[0], parsed[1], explicit_time
+
+
 def parse_positive_casual_event_query(content):
-    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content)
+    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
 
 
 def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):

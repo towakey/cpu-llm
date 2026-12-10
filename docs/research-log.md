@@ -4922,3 +4922,19 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: count correction suite **102/102**、event suite **534/534**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 29ms、event write 14ms、event query 32ms、日本語wiki query 42ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。bare count correctionと同じ一意target限定なら、自然会話の短いduration修正をwrong writeリスク低く扱える。残るlimitationはtopic/action付きduration correction(`昨日勉強したのは1時間だけ`)、duration+count複合quantity、objectless future suru surfaceへの一部非対応、`明日3分間暗記する予定です/しようと思う`でquantityがnormalize時に落ちる別bug、negative duration semantics。
+
+
+## 2026-12-10 #278: future suffix形式のquantity normalization修正(採用)
+
+#277の残件確認で、`明日3分間暗記する予定です`/`明日3分間暗記しようと思う`や`明日2回水族館に行く予定です`では、leading quantityがnormalize時に完全に落ちることを確認した。通常のfuture形`明日3分間暗記する`では保持できるため、suffix付きほど情報を失う逆転が起きていた。
+
+実装:
+
+- `予定です/予定だ/つもり/ことにした`付きのobjectless suru/movementについて、suffixを除いたcoreで既存future regexへ照合し、adjunct後のcanonical positionへquantityを再挿入
+- volitional thought(`しようと思う`/`行こうと思う`)はcoreをdictionary future formへ変換してから同じquantity再挿入を行い、canonical future plan化を維持
+- companion adjunct付きでも正しい位置へ保持: `明日2回友達と暗記する予定です`→`明日友達と2回暗記する予定`
+- suffixを解釈できない場合はquantityを黙って捨てず残し、downstreamでparseできなければhonest unknownへ倒す
+
+検証: event suite **536/536**、count correction suite **102/102**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 15ms、新規fact query 26ms、event write 24ms、event query 30ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。既存のquantity regexとfuture parserを再利用でき、wrong memory化していた情報落ちを防げる。残るlimitationはfuture intransitive自体の未対応、objectless future suru/movementへのbare duration correctionの一部非対応、duration+count複合quantity、negative duration semantics。

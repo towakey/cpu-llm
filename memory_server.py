@@ -742,7 +742,35 @@ def normalize_event_lead_adverb(text):
     suru = EVENT_SURU_WRITE_RE.fullmatch(rest) or EVENT_SURU_FUTURE_RE.fullmatch(rest)
     if suru and not suru.groupdict().get("quantity"):
         return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action")
-    return rest
+
+    # future suffixes prevent the normal write regexes from matching before the suffix is
+    # stripped in parse_event_write. match the core here so leading quantity is not erased
+    punctuation = "。" if rest.endswith("。") else ""
+    body = rest[:-1] if punctuation else rest
+    for suffix in ("予定です", "予定だ", "予定", "つもりです", "つもりだ", "つもり", "ことにしました", "ことにした"):
+        if not body.endswith(suffix):
+            continue
+        core = body[:-len(suffix)]
+        movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(core)
+        if movement and not movement.groupdict().get("quantity"):
+            return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + suffix + punctuation
+        suru = EVENT_SURU_FUTURE_RE.fullmatch(core)
+        if suru and not suru.groupdict().get("quantity"):
+            return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action") + suffix + punctuation
+    thought_body = body
+    for suffix in ("と思っています", "と思っている", "と思います", "と思う"):
+        if thought_body.endswith(suffix):
+            thought_body = thought_body[:-len(suffix)]
+            break
+    converted = volitional_dictionary_form(thought_body)
+    if converted:
+        movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(converted)
+        if movement and not movement.groupdict().get("quantity"):
+            return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + punctuation
+        suru = EVENT_SURU_FUTURE_RE.fullmatch(converted)
+        if suru and not suru.groupdict().get("quantity"):
+            return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action") + punctuation
+    return quantity + rest
 
 
 SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")

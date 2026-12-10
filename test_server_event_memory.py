@@ -210,6 +210,13 @@ numeric_quantity_parse_ok = all((
     srv.parse_event_write("明日1時間半写経する") == ("写経", "明日1時間半写経する予定"),
     srv.parse_event_write("昨日2回水族館に行った") == ("水族館", "昨日2回水族館に行った"),
     srv.parse_event_write("明日2回水族館に行く") == ("水族館", "明日2回水族館に行く予定"),
+    srv.parse_event_write("明日3分間暗記する予定です") == ("暗記", "明日3分間暗記する予定"),
+    srv.parse_event_write("明日3分間暗記するつもり") == ("暗記", "明日3分間暗記する予定"),
+    srv.parse_event_write("明日3分間暗記しようと思う") == ("暗記", "明日3分間暗記する予定"),
+    srv.parse_event_write("明日2回水族館に行く予定です") == ("水族館", "明日2回水族館に行く予定"),
+    srv.parse_event_write("明日2回水族館に行こうと思う") == ("水族館", "明日2回水族館に行く予定"),
+    srv.parse_event_write("明日2回友達と暗記する予定です") == ("暗記", "明日友達と2回暗記する予定"),
+    srv.parse_event_write("明日2回友達と水族館に行こうと思う") == ("水族館", "明日友達と2回水族館に行く予定"),
 ))
 numeric_quantity_negative_rejected = all(
     srv.parse_event_write(text) is None
@@ -244,6 +251,12 @@ numeric_quantity_movement_query = post("水族館の経験は？")
 post("明日2時間写経する")
 srv.memory_state = None
 duration_quantity_suru_query = post("写経の経験は？")
+post("明日3分間暗写する予定です")
+srv.memory_state = None
+duration_quantity_suru_suffix_query = post("暗写の経験は？")
+post("明日2回天文館に行こうと思う")
+srv.memory_state = None
+numeric_quantity_movement_volitional_query = post("天文館の経験は？")
 post("68日前2回墨書した")
 srv.memory_state = None
 numeric_quantity_suru_count_query = post("墨書の経験は？")
@@ -1329,6 +1342,8 @@ result = {
     "numeric_quantity_movement_query_exact": numeric_quantity_movement_query == "明日2回水族館に行く予定。",
     "numeric_quantity_movement_query_actual": numeric_quantity_movement_query,
     "duration_quantity_suru_query_exact": duration_quantity_suru_query == "明日2時間写経する予定。",
+    "duration_quantity_suru_suffix_query_exact": duration_quantity_suru_suffix_query == "明日3分間暗写する予定。",
+    "numeric_quantity_movement_volitional_query_exact": numeric_quantity_movement_volitional_query == "明日2回天文館に行く予定。",
     "duration_quantity_suru_query_actual": duration_quantity_suru_query,
     "numeric_quantity_suru_count_query_exact": numeric_quantity_suru_count_query == "68日前2回墨書した。",
     "numeric_quantity_suru_count_query_actual": numeric_quantity_suru_count_query,

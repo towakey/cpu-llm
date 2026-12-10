@@ -361,6 +361,15 @@ uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in (
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
 negative_objectless_rejected = srv.parse_event_write("昨日は特に何もしなかった") is None
 negative_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は何も食べてない", "いや、映画は見てない", "猫はかわいくない", "空は青くない", "部屋は静かじゃない"))
+volatile_time_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は月曜日です", "明日は火曜日です", "2027年2月1日は月曜日です"))
+os.environ["MEMORY_TODAY"] = "2027-02-01"
+weekday_today_answer = post("今日は何曜日？")
+weekday_tomorrow_answer = post("明日は何曜日ですか？")
+weekday_absolute_answer = post("2027年2月3日は何曜日？")
+weekday_range_unknown = srv.weekday_query_answer("先週は何曜日？") is None
+volatile_fact_write = post("今日は月曜日です")
+volatile_fact_not_stored = "今日" not in srv.knowledge_index
+os.environ.pop("MEMORY_TODAY", None)
 positive_nai_fact_ok = srv.generic_fact_parts("用事は危ない") == [("用事", "危ない")]
 copulaless_favorite_write = post("好きな飲み物はほうじ茶")
 srv.memory_state = None
@@ -1271,6 +1280,17 @@ result = {
     "uncertain_fact_rejected": uncertain_fact_rejected,
     "negative_objectless_rejected": negative_objectless_rejected,
     "negative_fact_rejected": negative_fact_rejected,
+    "volatile_time_fact_rejected": volatile_time_fact_rejected,
+    "weekday_today_answer_exact": weekday_today_answer == "今日は月曜日です。",
+    "weekday_today_answer_actual": weekday_today_answer,
+    "weekday_tomorrow_answer_exact": weekday_tomorrow_answer == "明日は火曜日です。",
+    "weekday_tomorrow_answer_actual": weekday_tomorrow_answer,
+    "weekday_absolute_answer_exact": weekday_absolute_answer == "2027年2月3日は水曜日です。",
+    "weekday_absolute_answer_actual": weekday_absolute_answer,
+    "weekday_range_unknown": weekday_range_unknown,
+    "volatile_fact_write_not_ack": volatile_fact_write != "はい。",
+    "volatile_fact_not_stored": volatile_fact_not_stored,
+    "volatile_fact_write_actual": volatile_fact_write,
     "positive_nai_fact_ok": positive_nai_fact_ok,
     "copulaless_favorite_write_exact": copulaless_favorite_write == "はい。",
     "copulaless_favorite_query_exact": copulaless_favorite_query == "ほうじ茶です。",

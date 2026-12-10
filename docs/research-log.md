@@ -4702,3 +4702,16 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **466/466**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 20ms、event write 8ms、event query 22ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。既存cancellationのdelete semanticsを変えず、自然なcancel/decision surfaceだけを一意plan限定で接続できた。残るlimitationはcancel/status履歴の保存(`予定していたがcancelされた`というfact)、複数planの参照解決、`行くのをやめた`等の nominal cessation semantics本体、`昨日映画だけ見た`のscope情報損失、time-dependent fact。
+
+## 2026-12-10 #262: weekday queryとtime-dependent fact guard(採用)
+
+#259後probeで`今日は火曜日です`がpersistent fact `今日→火曜日`として保存される一方、`今日は何曜日？`には答えられないことを確認した。これは翌日には誤事实化するtime-dependent factなので、記憶ではなく暫定計算として扱う。
+
+実装:
+
+- `今日は何曜日？`、`明日は何曜日ですか？`、absolute date(`2027年2月3日は何曜日？`)をdeterministicに曜日計算して回答する。day単位へ解決できないrange time(`先週`)はreject
+- generic/copula-less fact writeのtopicが`今日/明日/昨日/N日前/N日後/absolute date`等のtime wordならpersistent knowledgeへ保存しない。誤った長期factよりhonest unknownを優先する
+
+検証: event suite **473/473**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 29ms、event write 9ms、event query 24ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。曜日は記憶ではなく現在dateから計算できるため、small CPU modelでもdeterministic fallbackの方が正確。残るlimitationはvolatile fact writeへの応答がgeneric unknown文言なこと、date依存fact全般のexpiration metadata、cancel/status履歴保存、scope/aspect semantics。

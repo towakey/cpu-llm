@@ -509,6 +509,8 @@ def copulaless_noun_fact_parts(content):
     # accept only values that do not end in common verb/adjective forms. precision beats recall here
     if value.endswith(COPULALESS_NOUN_VERB_ENDINGS) or value.endswith(("ね", "よ", "な", "わ", "ぞ", "ぜ", "の")) or value in ("何", "なに", "誰", "どこ", "どれ", "いつ") or "を" in value:
         return None
+    if volatile_time_fact_topic(match.group("name")):
+        return None
     return (match.group("name"), value) if value else None
 
 
@@ -518,12 +520,16 @@ def negative_fact_value(value):
     return value.endswith("ない")
 
 
+def volatile_time_fact_topic(name):
+    return bool(re.fullmatch(EVENT_TIME_PATTERN, name))
+
+
 def generic_fact_parts(text):
     parts = []
     for clause in GENERIC_FACT_RE.finditer(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")
         value = clause.group("value") or clause.group("value2") or clause.group("value3")
-        if not name.startswith("好きな") and not negative_fact_value(value):
+        if not name.startswith("好きな") and not negative_fact_value(value) and not volatile_time_fact_topic(name):
             parts.append((name, value))
     return parts
 
@@ -902,6 +908,21 @@ def day_offset(time_word):
 def current_date():
     override = os.environ.get("MEMORY_TODAY")
     return date.fromisoformat(override) if override else date.today()
+
+
+WEEKDAY_QUERY_RE = re.compile(r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?何曜日(?:ですか)?[?？]?$")
+JAPANESE_WEEKDAYS = "月火水木金土日"
+
+
+def weekday_query_answer(content):
+    match = WEEKDAY_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    target = time_target_date(match.group("time"))
+    if not target:
+        return None
+    weekday = JAPANESE_WEEKDAYS[date.fromisoformat(target).weekday()]
+    return match.group("time") + "は" + weekday + "曜日です。"
 
 
 def event_is_future(event):
@@ -3484,7 +3505,10 @@ class Handler(BaseHTTPRequestHandler):
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
-                    if tq or subject_tq:
+                    weekday_reply = weekday_query_answer(c)
+                    if weekday_reply:
+                        unknown_reply = weekday_reply
+                    elif tq or subject_tq:
                         if subject_tq:
                             time_word, query_subject, future_query = subject_tq
                         else:

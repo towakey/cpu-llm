@@ -461,6 +461,7 @@ EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかし�
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
 CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
+DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20})は([^。？、]{1,30})")
 
 
@@ -2459,9 +2460,16 @@ def cancellation_action_matches(input_action, plan_action):
 
 def parse_event_cancellation(content):
     text = content.strip()
+    decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
+    if decision_prefix:
+        text = decision_prefix.group("rest")
     prefix = CORRECTION_PREFIX_RE.match(text)
     if prefix:
         text = prefix.group("rest")
+    if not decision_prefix:
+        decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
+        if decision_prefix:
+            text = decision_prefix.group("rest")
     normalized = normalize_event_text(text)
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
@@ -2474,7 +2482,7 @@ def parse_event_cancellation(content):
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if not negative_match and "を" not in normalized and "に" not in normalized and "へ" not in normalized:
         negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE.fullmatch(normalized)
-    if negative_match and (negative_match.group("time") or nominal_negative_cancel):
+    if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
         # (`ことになった`/`ことにした`) plus the exactly-one-future-candidate rule below

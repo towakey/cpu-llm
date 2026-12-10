@@ -5006,3 +5006,20 @@ intransitiveはpast/negativeまで対応していたが、`明日走る`/`明日
 検証: count correction suite **115/115**、event suite **550/550**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 27ms、event write 13ms、event query 31ms、日本語wiki query 61ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。full-history clientでは少なくとも直前write/1件回答を参照したbare correctionのwrong writeを防げる。残るlimitationは真のconversation-state分離ではないこと、並行request race、latest-only clientや複数event回答/圧縮表示からの参照復元、single-dialogue global fallback自体。
+
+
+## 2026-12-10 #283: decision adverb付きbare negative cancellation(採用)
+
+pilot probeで`明日走る`→`やっぱり走らない`がunknown fallbackになり、future planが残ることを確認した。bare negativeはhabitual/ambiguousなので従来はrejectしていたが、`やっぱり`/`結局`はplan変更の強い信号で、一意future candidate限定ならcancelとして扱える。
+
+実装:
+
+- `やっぱり`/`結局`で始まるnegativeをdecision prefixとして認識
+- `やっぱり走らない`、`結局写真集を見ない`を一意future planのcancellationへ接続
+- prefixが無いbare negative(`泳がない`)は従来どおりreject
+- intransitive敬常体duplicate groupも1 semantic groupとしてまとめてcancel
+- `いや、結局...`のようにcorrection prefixの後ろにdecision adverbが来る形にも対応
+
+検証: event suite **556/556**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 16ms、新規fact query 27ms、event write 14ms、event query 31ms、日本語wiki query 54ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。自然会話で頻出なplan変更表現を安全側の一意性条件付きでカバーできた。残るlimitationは`いや、やっぱり...`のような重複prefix、decision adverb以外のbare negative、cancel/status履歴本体、並行request race。

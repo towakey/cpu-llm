@@ -1027,6 +1027,15 @@ future_intrans_wrong_cancel_rejected = srv.parse_event_cancellation("泳ぐの�
 future_intrans_wrong_cancel_kept = any(srv.event_is_future(event) for event in srv.experience_index.get("踊り", []))
 future_intrans_correct_cancel_ack = post("踊るのをやめた")
 future_intrans_correct_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("踊り", []))
+decision_intrans_cancel_ack = post("やっぱり困らない")
+decision_intrans_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("困り", []))
+post("明日写真集を見る")
+decision_object_cancel_ack = post("結局写真集を見ない")
+decision_object_cancel_empty = not any(srv.event_is_future(event) for event in srv.experience_index.get("写真集", []))
+post("明日泳ぐ")
+bare_intrans_negative_rejected = srv.parse_event_cancellation("泳がない") is None
+bare_intrans_negative_kept = any(srv.event_is_future(event) for event in srv.experience_index.get("泳ぎ", []))
+post("泳ぐのをやめた")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -1509,6 +1518,12 @@ result = {
     "future_intrans_wrong_cancel_kept": future_intrans_wrong_cancel_kept,
     "future_intrans_correct_cancel_ack": future_intrans_correct_cancel_ack == "はい。",
     "future_intrans_correct_cancel_empty": future_intrans_correct_cancel_empty,
+    "decision_intrans_cancel_ack": decision_intrans_cancel_ack == "はい。",
+    "decision_intrans_cancel_empty": decision_intrans_cancel_empty,
+    "decision_object_cancel_ack": decision_object_cancel_ack == "はい。",
+    "decision_object_cancel_empty": decision_object_cancel_empty,
+    "bare_intrans_negative_rejected": bare_intrans_negative_rejected,
+    "bare_intrans_negative_kept": bare_intrans_negative_kept,
     "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
     "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
     "particle_mismatch_plan_kept": particle_mismatch_plan_kept,

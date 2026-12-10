@@ -144,6 +144,14 @@ post("明後日復唱します")
 suru_future_duplicate_index = list(srv.experience_index.get("復唱", []))
 srv.memory_state = None
 suru_future_duplicate_query = post("復唱の経験は？")
+suru_plan_suffix_parse_ok = all((
+    srv.parse_event_write("明日復習する予定です") == ("復習", "明日復習する予定"),
+    srv.parse_event_write("明日復習する予定だ") == ("復習", "明日復習する予定"),
+    srv.parse_event_write("明日母と復習する予定です") == ("復習", "明日母と復習する予定"),
+))
+suru_plan_suffix_write = post("明後日音読する予定です")
+srv.memory_state = None
+suru_plan_suffix_query = post("音読の経験は？")
 post("明後日母と総合医院に行く")
 post("明後日総合医院に行きます")
 srv.memory_state = None
@@ -1159,6 +1167,10 @@ result = {
     "suru_future_duplicate_index_exact": suru_future_duplicate_index == ["明後日復唱をする予定", "明後日復唱します"],
     "suru_future_duplicate_exact": suru_future_duplicate_query == "明後日復唱します。",
     "suru_future_duplicate_actual": suru_future_duplicate_query,
+    "suru_plan_suffix_parse_ok": suru_plan_suffix_parse_ok,
+    "suru_plan_suffix_write_exact": suru_plan_suffix_write == "はい。",
+    "suru_plan_suffix_query_exact": suru_plan_suffix_query == "明後日音読する予定。",
+    "suru_plan_suffix_query_actual": suru_plan_suffix_query,
     "movement_future_adjunct_distinct_exact": movement_future_adjunct_distinct_query == "明後日母と総合医院に行く予定\n明後日総合医院に行きます。",
     "movement_future_adjunct_distinct_actual": movement_future_adjunct_distinct_query,
     "relative_future_expected": relative_future_expected,

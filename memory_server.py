@@ -1389,7 +1389,14 @@ def parse_event_write(content):
             quantity = suru.groupdict().get("quantity") or ""
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event
-        suru_future = EVENT_SURU_FUTURE_RE.fullmatch(normalized)
+        suru_future_text = normalized
+        if suru_future_text.endswith("です"):
+            suru_future_text = suru_future_text[:-2]
+        elif suru_future_text.endswith("だ"):
+            suru_future_text = suru_future_text[:-1]
+        if suru_future_text.endswith("予定"):
+            suru_future_text = suru_future_text[:-2]
+        suru_future = EVENT_SURU_FUTURE_RE.fullmatch(suru_future_text)
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
             suru_future = None
         if suru_future and ("と" in suru_future.group("topic") or "や" in suru_future.group("topic") or invalid_ni_initial_topic(suru_future.group("topic"))):

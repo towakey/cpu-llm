@@ -4743,3 +4743,13 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **497/497**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 30ms、event write 8ms、event query 22ms、日本語wiki query 42ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。敬体/常体の表記違いだけを統合し、particle/modifier/date違いは残す保守的な範囲。残るlimitationは複数dateへまたがる同一relative surface、cancel/status履歴保存、quantity future、scope/aspect semantics。
+
+## 2026-12-10 #265: objectless suru future`予定です/だ`(採用)
+
+#260でmovement futureの`予定です/だ`は対応したが、objectless suruでは`明日復習する予定です`がrejectされていた。object futureとmovement futureに揃う自然なplan surfaceなので、同じcanonical formへ寄せる。
+
+実装: objectless suru futureで末尾の`です/だ`をcopulaとして除き、さらに末尾の`予定`をsuffixとして解釈する。`明日復習する予定です`、`明日復習する予定だ`、`明日母と復習する予定です`はすべて`明日(母と)復習する予定`へcanonicalizeする。
+
+検証: event suite **500/500**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 13ms、新規fact query 19ms、event write 8ms、event query 21ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。狭いform parity修正で、既存のcanonical future schemaへ寄せられる。残るlimitationは同一future planの再述を回数カウントしてしまう仕様、cancel/status履歴保存、quantity future、scope/aspect semantics。

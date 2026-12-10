@@ -4858,3 +4858,19 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **526/526**、count correction suite **70/70**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 26ms、event write 14ms、event query 29ms、日本語wiki query 58ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`3分間`/`1時間半`はcompound ambiguityよりduration readingが強く、positive surface memoryでは情報損失なく保持できる。残るlimitationは`3回戦`/`2時間目`の記憶未対応、`半時間`や`数分`/`何十分`等の他duration、duration+count複合quantity、duration付きnegative semantics、objectless suru/intransitiveへのcount correction未対応。
+
+## 2026-12-10 #274: objectless suru/intransitive count correction(採用)
+
+#271で`昨日2回勉強した`/`昨日2回起きた`のcount metadataは正しくなったが、自然な修正文`いや、昨日勉強したのは3回だけ`はobject explicit用regexにしか対応していなかった。movement/objectだけ修正できてobjectlessだけ無視されるのは実運用上の非対称なので、既存correction candidate/semantic count machineryへ接続した。
+
+実装:
+
+- objectless suru count correction: `いや、昨日暗記したのは3回だけ`→count3、`1回だけ`ならsurfaceの`N回`を除去
+- objectless suru count reduction: `いや、昨日暗記したのは1回分違う`→semantic countから減算
+- intransitive count correction/reduction: `いや、昨日起きたのは3回だけ`等に対応
+- subject/companion/place adjunctはobject/movementと同じく一致必須: `母と`違いはreject
+- negative memoryやfuture planはcountable positive occurrenceとして扱わない既存規則を維持
+
+検証: count correction suite **85/85**、event suite **526/526**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 29ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。既存のconservative candidate matchingを再利用でき、positive exact count semanticsがobject/movement/objectlessで揃った。残るlimitationは`いや、3回だけ`のようなbare count correction、duration+count複合quantity、quantityを含むsemantic duplicateの完全なtruth semantics、positive exact repeatを追加occurrenceとして数える既存仕様。

@@ -145,6 +145,32 @@ explicit_quantity_movement_count3 = post("昆虫館の経験は？")
 explicit_quantity_movement_count1_ack = post("いや、4日前昆虫館に行ったのは1回だけ")
 srv.memory_state = None
 explicit_quantity_movement_count1 = post("昆虫館の経験は？")
+post("昨日2回暗記した")
+srv.memory_state = None
+suru_count_initial = post("暗記の経験は？")
+suru_count3_ack = post("いや、昨日暗記したのは3回だけ")
+srv.memory_state = None
+suru_count3 = post("暗記の経験は？")
+suru_reduction_ack = post("いや、昨日暗記したのは1回分違う")
+srv.memory_state = None
+suru_reduced = post("暗記の経験は？")
+suru_count1_ack = post("いや、昨日暗記したのは1回だけ")
+srv.memory_state = None
+suru_count1 = post("暗記の経験は？")
+post("昨日2回起きた")
+srv.memory_state = None
+intrans_count_initial = post("起きの経験は？")
+intrans_count3_ack = post("いや、昨日起きたのは3回だけ")
+srv.memory_state = None
+intrans_count3 = post("起きの経験は？")
+intrans_reduction_ack = post("いや、昨日起きたのは1回分違う")
+srv.memory_state = None
+intrans_reduced = post("起きの経験は？")
+post("昨日友達と2回筆記した")
+suru_adjunct_count_ack = post("いや、昨日友達と筆記したのは3回だけ")
+srv.memory_state = None
+suru_adjunct_count = post("筆記の経験は？")
+suru_wrong_adjunct_rejected = srv.parse_event_correction("いや、昨日母と筆記したのは2回だけ") is None
 server.shutdown()
 server.server_close()
 result = {
@@ -224,6 +250,21 @@ result = {
     "explicit_quantity_movement_count3_exact": explicit_quantity_movement_count3 == "4日前昆虫館に3回行った。",
     "explicit_quantity_movement_count1_ack": explicit_quantity_movement_count1_ack == "はい。",
     "explicit_quantity_movement_count1_exact": explicit_quantity_movement_count1 == "4日前昆虫館に行った。",
+    "suru_count_initial_exact": suru_count_initial == "昨日2回暗記した。",
+    "suru_count3_ack": suru_count3_ack == "はい。",
+    "suru_count3_exact": suru_count3 == "昨日3回暗記した。",
+    "suru_reduction_ack": suru_reduction_ack == "はい。",
+    "suru_reduced_exact": suru_reduced == "昨日2回暗記した。",
+    "suru_count1_ack": suru_count1_ack == "はい。",
+    "suru_count1_exact": suru_count1 == "昨日暗記した。",
+    "intrans_count_initial_exact": intrans_count_initial == "昨日2回起きた。",
+    "intrans_count3_ack": intrans_count3_ack == "はい。",
+    "intrans_count3_exact": intrans_count3 == "昨日3回起きた。",
+    "intrans_reduction_ack": intrans_reduction_ack == "はい。",
+    "intrans_reduced_exact": intrans_reduced == "昨日2回起きた。",
+    "suru_adjunct_count_ack": suru_adjunct_count_ack == "はい。",
+    "suru_adjunct_count_exact": suru_adjunct_count == "昨日友達と3回筆記した。",
+    "suru_wrong_adjunct_rejected": suru_wrong_adjunct_rejected,
     "delete_ok": "映画" not in srv.experience_index,
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),

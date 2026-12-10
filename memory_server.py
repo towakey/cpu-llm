@@ -1594,6 +1594,36 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
+EVENT_SURU_COUNT_CORRECTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+)
+EVENT_SURU_COUNT_REDUCTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+)
+EVENT_INTRANSITIVE_COUNT_CORRECTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ)?(?:です|だ)?。?$"
+)
+EVENT_INTRANSITIVE_COUNT_REDUCTION_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9]+|[一二三四五六七八九十])回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+)
 EVENT_MOVEMENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1815,6 +1845,27 @@ def movement_count_candidate(topic, time_word, action, adjunct_filter=""):
     if len(candidates) == 1:
         return candidates[0]
     return unique_semantic_event_candidate(topic, candidates)
+
+
+def objectless_count_parse_result(match, reduction=False, intransitive=False):
+    if intransitive:
+        topic = EVENT_INTRANSITIVE_ACTION_TOPICS[match.group("action")]
+        input_action = (match.groupdict().get("quantity") or "") + match.group("action")
+    else:
+        topic = match.group("topic")
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+            return None
+        input_action = (match.groupdict().get("quantity") or "") + topic + match.group("action")
+    old_event = correction_candidates(
+        topic, match.group("time") or "", input_action, event_adjunct_from_match(match), group_semantic=True
+    )
+    if not old_event:
+        return None
+    target_date = time_target_date(match.group("time") or "") if match.group("time") else None
+    count = parse_count_text(match.group("count"))
+    if reduction:
+        count = max(semantic_past_event_group_count(topic, old_event, target_date) - count, 0)
+    return "count", topic, old_event, count, target_date
 
 
 def movement_count_parse_result(match, reduction=False):
@@ -2261,6 +2312,15 @@ def parse_event_correction(content):
     for movement_count_match, movement_count_reduction in movement_count_matches:
         if movement_count_match:
             return movement_count_parse_result(movement_count_match, movement_count_reduction)
+    objectless_count_matches = (
+        (EVENT_INTRANSITIVE_COUNT_CORRECTION_RE.fullmatch(rest), False, True),
+        (EVENT_INTRANSITIVE_COUNT_REDUCTION_RE.fullmatch(rest), True, True),
+        (EVENT_SURU_COUNT_CORRECTION_RE.fullmatch(rest), False, False),
+        (EVENT_SURU_COUNT_REDUCTION_RE.fullmatch(rest), True, False),
+    )
+    for objectless_count_match, objectless_count_reduction, objectless_intransitive in objectless_count_matches:
+        if objectless_count_match:
+            return objectless_count_parse_result(objectless_count_match, objectless_count_reduction, objectless_intransitive)
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
         old_event = correction_candidates(

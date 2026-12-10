@@ -2921,6 +2921,29 @@ def event_occurrences(event):
     ]
 
 
+def event_has_upcoming_occurrence(event):
+    today = current_date().isoformat()
+    if any(day >= today for day in stored_event_dates(event)):
+        return True
+    event_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
+    return bool(event_range and event_range[1] >= today)
+
+
+def occurrence_past_reference(event, time_word):
+    today = current_date().isoformat()
+    target = time_target_date(time_word)
+    if target:
+        return target < today
+    date_range = time_range(time_word)
+    if not date_range and event_time_prefix(event) == time_word:
+        date_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
+        if isinstance(date_range, list):
+            date_range = tuple(date_range)
+    if date_range:
+        return date_range[1] < today
+    return True
+
+
 def compressed_event_phrases(topic, events):
     groups = {}
     for event in events:
@@ -2935,7 +2958,16 @@ def compressed_event_phrases(topic, events):
         if object_frame and len(items) > 1 and all(time_word for time_word, _, _ in items) and all(count == 1 for _, count, _ in items):
             phrases.append("・".join(time_word for time_word, _, _ in items) + "に" + topic + "を" + action)
         else:
-            phrases.extend(retimed_event_text(event, time_word, count) for time_word, count, event in items)
+            phrases.extend(
+                status_retimed_event_text(
+                    event,
+                    time_word,
+                    count,
+                    future_query=False,
+                    past_reference=occurrence_past_reference(event, time_word),
+                )
+                for time_word, count, event in items
+            )
     return phrases
 
 
@@ -3867,7 +3899,11 @@ def all_future_plan_items():
     for topic, topic_events in experience_index.items():
         if topic.startswith("__"):
             continue
-        future_events = [event for event in topic_events if event_is_future(event)]
+        today = current_date().isoformat()
+        future_events = [
+            event for event in topic_events
+            if event_is_future(event) and event_has_upcoming_occurrence(event)
+        ]
         future_events = without_duplicate_future_surfaces(without_confirmed_future_plans(topic, future_events))
         for event in future_events:
             dates = sorted(stored_event_dates(event))

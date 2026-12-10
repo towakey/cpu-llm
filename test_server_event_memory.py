@@ -448,6 +448,8 @@ os.environ["MEMORY_TODAY"] = "2027-02-01"
 weekend_write = post("来週末キャンプする")
 srv.memory_state = None
 weekend_query = post("来週末は何をする？")
+weekend_topic_query = post("キャンプの経験は？")
+weekend_all_plan_answer = post("予定を教えて")
 os.environ.pop("MEMORY_TODAY", None)
 suruneg_write = post("15日後マラソンする")
 srv.memory_state = None
@@ -1587,6 +1589,9 @@ result = {
     "kke_exact": kke_query == "40日前サイクリングした。",
     "timewa_future_exact": timewa_future_q == "13日後ドライブする予定。",
     "weekend_exact": weekend_query == "来週末キャンプする予定。",
+    "weekend_topic_exact": weekend_topic_query == "来週末キャンプする予定。",
+    "weekend_topic_actual": weekend_topic_query,
+    "weekend_all_plan_included": "来週末キャンプする予定" in weekend_all_plan_answer,
     "suruneg_before_exact": suruneg_before == "15日後マラソンする予定。",
     "suruneg_ack": suruneg_cancel == "はい。",
     "suruneg_gone": suruneg_after == "15日後の予定はまだ覚えていません。",

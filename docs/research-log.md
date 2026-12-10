@@ -5079,3 +5079,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **573/573**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 9ms、event query 22ms、日本語wiki query 47ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。model生成へ任せずindexのground truthから返すためhallucination riskが無く、pilotのplan確認導線が揃った。残るlimitationは複数plan回答からのbare correction参照復元、过期planの自動expire/status化、cancel/status履歴保存。
+
+
+## 2026-12-10 #287: 过期future plan表示(採用)
+
+#286のall-plan probeで、日付を進めると`予定を教えて`が`昨日歯医者に行く予定。`を返すことを確認した。これはupcoming plan一覧として誤り。一方でtopic queryでも同じ表面になり、過去時点のplan状態なのか実施済みeventなのか読めなかった。
+
+実装:
+
+- all future plan queryはexact date/rangeの終了日が今日以降のoccurrenceだけを返す
+- topic queryのfuture plan表示をoccurrence date aware化。過ぎたplanは`昨日歯医者に行く予定でした`、当日以降は従来どおり`今日/明日...予定`
+- `来週/今週末`のようなrange future planはrange終了日基準でupcoming判定し、誤って`予定でした`化しない
+- range planもall future plan queryへ含める
+
+検証: event suite **575/575**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 30ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。planを occurrence series と混ぜず、過去plan状態として読めるようになった。残るlimitationはmissed/expired planの明示status管理、当日終了時刻の粒度がないこと、cancel/status履歴保存。

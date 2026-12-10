@@ -519,6 +519,9 @@ def copulaless_noun_fact_parts(content):
     return (match.group("name"), value) if value else None
 
 
+PREFERENCE_PREDICATES = ("好き", "嫌い", "大好き", "大嫌い", "苦手")
+
+
 def negative_fact_value(value):
     if value.endswith(("危ない", "少ない")):
         return False
@@ -537,7 +540,12 @@ def generic_fact_parts(text):
     for clause in GENERIC_FACT_RE.finditer(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")
         value = clause.group("value") or clause.group("value2") or clause.group("value3")
-        if not name.startswith("好きな") and not negative_fact_value(value) and not volatile_time_fact_topic(name):
+        if (
+            not name.startswith("好きな")
+            and value not in PREFERENCE_PREDICATES
+            and not negative_fact_value(value)
+            and not volatile_time_fact_topic(name)
+        ):
             parts.append((name, value))
     return parts
 

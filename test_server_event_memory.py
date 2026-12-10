@@ -565,6 +565,11 @@ copulaless_generic_query = post("東京は？")
 copulaless_generic_correction_write = post("いや、東京は日本の政治的中心")
 srv.memory_state = None
 copulaless_generic_correction_query = post("東京は？")
+preference_inversion_rejected = all(
+    not srv.is_fact_write(text)
+    for text in ("猫は好きです", "猫は嫌いです", "猫は大好きです", "猫は大嫌いです", "犬は苦手です")
+)
+preference_subject_fact_ok = srv.is_fact_write("私は猫が好きです")
 copulaless_generic_event_rejected = all(not srv.is_fact_write(text) for text in ("私は疲れた", "犬は走った", "私は映画を見た", "昨日映画を見たはず", "昨日映画を見たはずです", "東京は日本の首都かも", "東京って何", "東京って何なの", "猫はかわいいね")) and all(
     srv.latest_user_memory_text([{"role": "user", "content": text}]) == ""
     for text in ("犬は走った", "東京は日本の首都かも")
@@ -1690,6 +1695,8 @@ result = {
     "copulaless_generic_correction_write_exact": copulaless_generic_correction_write == "はい。",
     "copulaless_generic_correction_exact": copulaless_generic_correction_query == "日本の政治的中心です。",
     "copulaless_generic_correction_actual": copulaless_generic_correction_query,
+    "preference_inversion_rejected": preference_inversion_rejected,
+    "preference_subject_fact_ok": preference_subject_fact_ok,
     "copulaless_generic_event_rejected": copulaless_generic_event_rejected,
     "noun_prefix_parse_ok": noun_prefix_parse_ok,
     "movement_chain_rejected": movement_chain_rejected,

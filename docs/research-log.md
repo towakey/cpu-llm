@@ -5125,3 +5125,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **578/578**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 22ms、event write 11ms、event query 24ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。object時刻eventのrecallは落ちるが、誤意味の記憶よりhonest unknownの方が安全。残るlimitationはpre-object時刻を保持できるevent schema、object時刻event本体の非対応、分/秒粒度。
+
+
+## 2026-12-10 #290: 好き嫌いの逆転fact誤記憶防止(採用)
+
+自然会話probeで`猫は好きです`が`猫=好き`という属性factとして記憶されることを確認した。日本語では通常「自分は猫が好き」なので、意味が逆転する。`嫌い/大好き/大嫌い/苦手`も同じ問題だった。
+
+実装:
+
+- generic factでvalueが`好き/嫌い/大好き/大嫌い/苦手`だけの場合はfact化しない
+- `私は猫が好きです`はvalue全体が`猫が好き`なので、従来どおりuser属性factとして保持
+- `猫はかわいいです`や`東京は日本の首都です`など通常の属性/名詞factは維持
+
+検証: event suite **580/580**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 28ms、event write 14ms、event query 29ms、日本語wiki query 64ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。嗜好の主語/対象逆転は実運用で致命的なので、未対応構文はhonest unknownへ倒す。残るlimitationは`Xが好き`のobject-first構文、嗜好の専用relation表現、`好み`など追加語彙。

@@ -407,6 +407,8 @@
   "copulaless_generic_correction_write_exact": true,
   "copulaless_generic_correction_exact": true,
   "copulaless_generic_correction_actual": "日本の政治的中心です。",
+  "preference_inversion_rejected": true,
+  "preference_subject_fact_ok": true,
   "copulaless_generic_event_rejected": true,
   "noun_prefix_parse_ok": true,
   "movement_chain_rejected": true,

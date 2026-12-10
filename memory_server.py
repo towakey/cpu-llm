@@ -1556,6 +1556,10 @@ EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
 )
+EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?[、]?(?:の)?)?"
     + r"(?P<topic>[^をはが？\s、。]{1,15})(?:は|が)?(?:キャンセル|中止)(?:になった|です|だ)?。?$"
@@ -2102,7 +2106,7 @@ def parse_event_cancellation(content):
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
         normalized = nominal_negative.group("body")
         nominal_negative_cancel = True
-    action_match = EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
+    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
@@ -2126,8 +2130,18 @@ def parse_event_cancellation(content):
             continue
         if action_match:
             rest = event[len(event_time_prefix(event)):]
-            event_prefix = topic + "を"
-            event_action = rest[len(event_prefix):] if rest.startswith(event_prefix) else rest
+            particle = action_match.groupdict().get("particle") or ""
+            if particle and topic + particle not in rest:
+                continue
+            event_action = rest
+            if particle:
+                topic_index = rest.rfind(topic + particle)
+                if topic_index >= 0:
+                    event_action = rest[topic_index + len(topic + particle):]
+            else:
+                event_prefix = topic + "を"
+                if rest.startswith(event_prefix):
+                    event_action = rest[len(event_prefix):]
             if action_match.group("action") and not cancellation_action_matches(action_match.group("action"), event_action):
                 continue
         candidates.append(event)

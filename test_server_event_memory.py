@@ -824,6 +824,23 @@ post("明日検査に行く")
 post("明後日検査に行く")
 nominal_cancel_ambiguous_rejected = srv.parse_event_cancellation("検査に行かないことになった") is None
 nominal_habit_negative_rejected = srv.parse_event_cancellation("診療所に行かない") is None
+movement_cessation_plan_write = post("明日医院に行く予定です")
+movement_cessation_cancel_ack = post("医院に行くのをやめた")
+movement_cessation_cancel_index_empty = srv.experience_index.get("医院", []) == []
+movement_source_cessation_plan_write = post("明日配送センターから帰る")
+movement_source_cessation_cancel_ack = post("配送センターから帰るのをやめた")
+movement_source_cessation_cancel_index_empty = srv.experience_index.get("配送センター", []) == []
+object_cessation_plan_write = post("明日上映会を見る予定です")
+object_cessation_cancel_ack = post("上映会を見るのをやめた")
+object_cessation_cancel_index_empty = srv.experience_index.get("上映会", []) == []
+particle_mismatch_plan_write = post("明日分院に行く")
+movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
+particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
+movement_cessation_explicit_cancel_ack = post("明日分院に行くことを中止した")
+particle_mismatch_plan_then_canceled = srv.experience_index.get("分院", []) == []
+movement_cessation_adjunct_plan_write = post("明日母と本院に行く")
+movement_cessation_adjunct_cancel_ack = post("本院に行くのをやめた")
+movement_cessation_adjunct_index_empty = srv.experience_index.get("本院", []) == []
 negcancel_ack = post("やっぱり10日後コンサートを見ない")
 srv.memory_state = None
 negcancel_after = post("10日後何をする？")
@@ -1209,6 +1226,23 @@ result = {
     "nominal_suru_cancel_index_empty": nominal_suru_cancel_index_empty,
     "nominal_cancel_ambiguous_rejected": nominal_cancel_ambiguous_rejected,
     "nominal_habit_negative_rejected": nominal_habit_negative_rejected,
+    "movement_cessation_plan_write_exact": movement_cessation_plan_write == "はい。",
+    "movement_cessation_cancel_ack_exact": movement_cessation_cancel_ack == "はい。",
+    "movement_cessation_cancel_index_empty": movement_cessation_cancel_index_empty,
+    "movement_source_cessation_plan_write_exact": movement_source_cessation_plan_write == "はい。",
+    "movement_source_cessation_cancel_ack_exact": movement_source_cessation_cancel_ack == "はい。",
+    "movement_source_cessation_cancel_index_empty": movement_source_cessation_cancel_index_empty,
+    "object_cessation_plan_write_exact": object_cessation_plan_write == "はい。",
+    "object_cessation_cancel_ack_exact": object_cessation_cancel_ack == "はい。",
+    "object_cessation_cancel_index_empty": object_cessation_cancel_index_empty,
+    "particle_mismatch_plan_write_exact": particle_mismatch_plan_write == "はい。",
+    "movement_cessation_particle_mismatch": movement_cessation_particle_mismatch,
+    "particle_mismatch_plan_kept": particle_mismatch_plan_kept,
+    "movement_cessation_explicit_cancel_ack_exact": movement_cessation_explicit_cancel_ack == "はい。",
+    "particle_mismatch_plan_then_canceled": particle_mismatch_plan_then_canceled,
+    "movement_cessation_adjunct_plan_write_exact": movement_cessation_adjunct_plan_write == "はい。",
+    "movement_cessation_adjunct_cancel_ack_exact": movement_cessation_adjunct_cancel_ack == "はい。",
+    "movement_cessation_adjunct_index_empty": movement_cessation_adjunct_index_empty,
     # the topic-experience unknown reply embeds the topic itself, so check the event surface
     "negmove_gone": "行く" not in negmove_after,
     "mo_write_exact": mo_write == "はい。",

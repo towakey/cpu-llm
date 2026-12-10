@@ -4715,3 +4715,17 @@ negative confirmationは#224でcross-register照合できるようになった�
 検証: event suite **473/473**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 11ms、新規fact query 29ms、event write 9ms、event query 24ms、日本語wiki query 51ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。曜日は記憶ではなく現在dateから計算できるため、small CPU modelでもdeterministic fallbackの方が正確。残るlimitationはvolatile fact writeへの応答がgeneric unknown文言なこと、date依存fact全般のexpiration metadata、cancel/status履歴保存、scope/aspect semantics。
+
+## 2026-12-10 #263: movement nominal cessation cancellation(採用)
+
+#260では`歯医者に行くのをやめた`のfake event化を防いだが、future planがあるときのnatural cancel surfaceとしてはまだ効かなかった。既存のobject cancellation regexは`映画を見るのをやめた`を構造的には認識していたが、movement形は`歯医者に行くの`をfake topicとして扱い、対象planへ届かなかった。
+
+実装:
+
+- `目的地に/へ行くのを(またはことを)やめた/中止した/キャンセルした`、`出発地から帰るのをやめた`等のmovement cessationを専用regexで分解する
+- cancellation候補照合でmovement eventの`topic+particle`を正しく除いてaction比較し、`に/へ/から`のparticle不一致はcancelしない。companion adjunct付きplan(`母と本院に行く予定`)も同じparticleの cessation でcancelできる
+- object cessation`上映会を見るのをやめた`が既存pathで一意future planをcancelすることをe2e regressionとして固定した
+
+検証: event suite **490/490**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 21ms、新規fact query 21ms、event write 8ms、event query 25ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。fake positive write防止に留めず、実際のplan cancel意図を既存delete semanticsへ安全に接続できた。残るlimitationはcancel/status履歴の保存、複数planやoccurrenceの参照解決、 cessation が過去eventの中途停止を意味する場合のstatus semantics、scope/aspect semantics。

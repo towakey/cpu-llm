@@ -157,6 +157,17 @@ post("明後日精読する予定だ")
 future_restatement_count_ok = srv.event_count("明後日精読する予定") == 1 and srv.event_date_counts("明後日精読する予定") == {(srv.current_date() + srv.timedelta(days=2)).isoformat(): 1}
 srv.memory_state = None
 future_restatement_query = post("精読の経験は？")
+post("明日暗唱する予定です")
+future_rollover_base = srv.current_date()
+os.environ["MEMORY_TODAY"] = (future_rollover_base + srv.timedelta(days=1)).isoformat()
+post("明日暗唱する予定だ")
+future_rollover_dates_ok = sorted(srv.event_date_counts("明日暗唱する予定")) == [
+    (future_rollover_base + srv.timedelta(days=1)).isoformat(),
+    (future_rollover_base + srv.timedelta(days=2)).isoformat(),
+]
+srv.memory_state = None
+future_rollover_retimed_query = post("暗唱の経験は？")
+os.environ.pop("MEMORY_TODAY", None)
 post("明後日母と総合医院に行く")
 post("明後日総合医院に行きます")
 srv.memory_state = None
@@ -1179,6 +1190,9 @@ result = {
     "future_restatement_count_ok": future_restatement_count_ok,
     "future_restatement_query_exact": future_restatement_query == "明後日精読する予定。",
     "future_restatement_query_actual": future_restatement_query,
+    "future_rollover_dates_ok": future_rollover_dates_ok,
+    "future_rollover_retimed_exact": future_rollover_retimed_query == "今日暗唱する予定" + chr(10) + "明日暗唱する予定。",
+    "future_rollover_retimed_actual": future_rollover_retimed_query,
     "movement_future_adjunct_distinct_exact": movement_future_adjunct_distinct_query == "明後日母と総合医院に行く予定\n明後日総合医院に行きます。",
     "movement_future_adjunct_distinct_actual": movement_future_adjunct_distinct_query,
     "relative_future_expected": relative_future_expected,

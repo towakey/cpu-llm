@@ -2408,12 +2408,24 @@ def counted_event_text(event, count=None):
 
 
 def relative_time_for_date(event, day):
+    prefix = event_time_prefix(event)
     try:
+        future_event = event_is_future(event)
+        relative_prefix = bool(prefix and day_offset(prefix) is not None)
+        if prefix and (future_event or relative_prefix) and time_target_date(prefix, future=future_event) == day:
+            return prefix
         delta = (current_date() - date.fromisoformat(day)).days
     except ValueError:
-        return event_time_prefix(event)
-    if delta <= 0:
-        return event_time_prefix(event) or "今日"
+        return prefix
+    if delta == 0:
+        return "今日"
+    if delta < 0:
+        future_delta = -delta
+        if future_delta == 1:
+            return "明日"
+        if future_delta == 2:
+            return "明後日"
+        return str(future_delta) + "日後"
     if delta == 1:
         return "昨日"
     return str(delta) + "日前"
@@ -2435,12 +2447,13 @@ def compressed_event_phrases(topic, events):
     for event in events:
         rest = event[len(event_time_prefix(event)):]
         prefix = topic + "を"
-        action = rest[len(prefix):] if rest.startswith(prefix) else event
+        object_frame = rest.startswith(prefix)
+        action = rest[len(prefix):] if object_frame else event
         for time_word, count, base_event in event_occurrences(event):
-            groups.setdefault(action, []).append((time_word, count, base_event))
+            groups.setdefault((object_frame, action), []).append((time_word, count, base_event))
     phrases = []
-    for action, items in groups.items():
-        if len(items) > 1 and all(time_word for time_word, _, _ in items) and all(count == 1 for _, count, _ in items):
+    for (object_frame, action), items in groups.items():
+        if object_frame and len(items) > 1 and all(time_word for time_word, _, _ in items) and all(count == 1 for _, count, _ in items):
             phrases.append("・".join(time_word for time_word, _, _ in items) + "に" + topic + "を" + action)
         else:
             phrases.extend(retimed_event_text(event, time_word, count) for time_word, count, event in items)

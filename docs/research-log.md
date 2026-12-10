@@ -4763,3 +4763,13 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **502/502**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 10ms、新規fact query 28ms、event write 8ms、event query 31ms、日本語wiki query 39ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。意味的にfuture planはoccurrence seriesではなくplan stateに近く、negative repeatと同じrestatement扱いが自然。残るlimitationは同一relative surfaceが日付またぎで複数dateを持つ場合の表示retimeが粗いこと、cancel/status履歴保存、quantity future、scope/aspect semantics。
+
+## 2026-12-10 #267: future rollover retime(採用)
+
+#266でfuture plan restatementを重複countしないようにした残件として、同じ`明日...`surfaceが日付またぎで複数dateを持つ場合、topic queryが両方を元surfaceの`明日`のまま返し、さらにobjectless futureでは圧縮表示が`明日・明日に復習を明日復習する予定`のように壊れていた。
+
+実装: occurrence表示のrelative retimeで、target dateが未来の場合も`明日/明後日/N日後`を現在日付から計算する。ただし元surfaceが現在も同じtarget dateへ正確に解決できる場合は`2週間後`や`今朝`などのsurfaceを保持し、absolute past eventの既存relative化(`12月5日`→`2日前`)は維持する。あわせて複数date圧縮はobject frameだけに限定し、objectless future/intransitive/movementは壊れた`topicを`圧縮をせず日付別行で返す。
+
+検証: event suite **504/504**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 12ms、新規fact query 18ms、event write 8ms、event query 38ms、日本語wiki query 38ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。date indexのground truthへ表示を合わせられ、future rolloverで`今日/明日`を混同しなくなる。残るlimitationはrange/週粒度の未来retime、cancel/status履歴保存、quantity future、scope/aspect semantics。object future複数dateは従来通り`今日・明日に...`へ圧縮するため、表現の自然さは未検証。

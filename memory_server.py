@@ -1255,6 +1255,45 @@ def parse_negative_event_write(content, raw_content=None):
     )
 
 
+VOLITIONAL_GODAN_ENDINGS = (
+    ("こう", "く"), ("ごう", "ぐ"), ("そう", "す"), ("とう", "つ"),
+    ("のう", "ぬ"), ("ぼう", "ぶ"), ("もう", "む"), ("ろう", "る"), ("おう", "う"),
+)
+
+
+def volitional_dictionary_form(text):
+    for source, target in (("しよう", "する"), ("来よう", "来る"), ("こよう", "来る")):
+        if text.endswith(source):
+            return text[:-len(source)] + target
+    for source, target in VOLITIONAL_GODAN_ENDINGS:
+        if text.endswith(source):
+            return text[:-len(source)] + target
+    if text.endswith("よう"):
+        return text[:-2] + "る"
+    return None
+
+
+def volitional_plan_write_text(normalized):
+    punctuation = "。" if normalized.endswith("。") else ""
+    core = normalized[:-1] if punctuation else normalized
+    for suffix in ("としています", "としている"):
+        if core.endswith(suffix):
+            return normalized, "aspect"
+    for suffix in ("と思いました", "と思った"):
+        if core.endswith(suffix):
+            return normalized, "past_thought"
+    thought = False
+    for suffix in ("と思っています", "と思っている", "と思います", "と思う"):
+        if core.endswith(suffix):
+            core = core[:-len(suffix)]
+            thought = True
+            break
+    converted = volitional_dictionary_form(core)
+    if converted:
+        return converted + punctuation, "volitional_thought" if thought else "volitional"
+    return normalized, "thought" if thought else ""
+
+
 def future_plan_write_text(normalized):
     text = normalized
     if text.endswith("です"):
@@ -1306,6 +1345,12 @@ def parse_event_write(content):
         future_intention = time_match and is_future_write_time(time_match.group(0)) and not normalized.endswith("つもりだった")
         if not future_intention:
             return None
+    volitional_normalized, volitional_kind = volitional_plan_write_text(normalized)
+    if volitional_kind:
+        time_match = re.match(EVENT_TIME_PATTERN, normalized)
+        if not volitional_kind.startswith("volitional") or not time_match or not is_future_write_time(time_match.group(0)):
+            return None
+        normalized = volitional_normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported

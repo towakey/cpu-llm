@@ -177,6 +177,26 @@ future_intention_suru_query = post("速読の経験は？")
 post("明日博物館に行くつもりだ")
 srv.memory_state = None
 future_intention_movement_query = post("博物館の経験は？")
+volitional_future_parse_ok = all((
+    srv.parse_event_write("明日句集を読もう") == ("句集", "明日句集を読む予定"),
+    srv.parse_event_write("明日句集を読もうと思う") == ("句集", "明日句集を読む予定"),
+    srv.parse_event_write("明日句集を読もうと思います") == ("句集", "明日句集を読む予定"),
+    srv.parse_event_write("明日速記しようと思っている") == ("速記", "明日速記する予定"),
+    srv.parse_event_write("明日科学館に行こうと思います") == ("科学館", "明日科学館に行く予定"),
+))
+volitional_modal_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("明日映画を見たいと思う", "明日映画を見ると思う", "明日映画を見ようとしている", "昨日映画を見ようと思った", "映画を見ようと思う")
+)
+post("明後日句集を読もう")
+srv.memory_state = None
+volitional_object_query = post("句集の経験は？")
+post("明日速記しようと思う")
+srv.memory_state = None
+volitional_suru_query = post("速記の経験は？")
+post("明日科学館に行こうと思っている")
+srv.memory_state = None
+volitional_movement_query = post("科学館の経験は？")
 post("明日暗唱する予定です")
 future_rollover_base = srv.current_date()
 os.environ["MEMORY_TODAY"] = (future_rollover_base + srv.timedelta(days=1)).isoformat()
@@ -1218,6 +1238,14 @@ result = {
     "future_intention_suru_query_actual": future_intention_suru_query,
     "future_intention_movement_query_exact": future_intention_movement_query == "明日博物館に行く予定。",
     "future_intention_movement_query_actual": future_intention_movement_query,
+    "volitional_future_parse_ok": volitional_future_parse_ok,
+    "volitional_modal_rejected": volitional_modal_rejected,
+    "volitional_object_query_exact": volitional_object_query == "明後日句集を読む予定。",
+    "volitional_object_query_actual": volitional_object_query,
+    "volitional_suru_query_exact": volitional_suru_query == "明日速記する予定。",
+    "volitional_suru_query_actual": volitional_suru_query,
+    "volitional_movement_query_exact": volitional_movement_query == "明日科学館に行く予定。",
+    "volitional_movement_query_actual": volitional_movement_query,
     "future_rollover_dates_ok": future_rollover_dates_ok,
     "future_rollover_retimed_exact": future_rollover_retimed_query == "今日暗唱する予定" + chr(10) + "明日暗唱する予定。",
     "future_rollover_retimed_actual": future_rollover_retimed_query,

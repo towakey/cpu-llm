@@ -4783,3 +4783,17 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **509/509**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 10ms、新規fact query 18ms、event write 22ms、event query 26ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。`つもり/ことにした`はplan stateとして既存`予定`schemaに十分近く、反対に過去intentionの誤event化はwrong memoryなのでrejectが安全。残るlimitationはtimeless`映画を見ることにした`の現在決意としての扱い、decision時刻/status履歴、cancel/status履歴保存、quantity/scope/aspect semantics。
+
+## 2026-12-10 #269: volitional future planとquotative thought guard(採用)
+
+自然会話probeで`明日映画を見ようと思う`が`見ようと思う予定`という壊れたsurfaceでplan化され、`明日映画を見たいと思う`(desire)や`明日映画を見ると思う`(prediction)まで同じくplan扱いされるsilent corruptionを確認した。volitional intentionは頻出なので正しくcanonical化し、volitionalでないquotative thoughtはevent/planとして記憶しない。
+
+実装:
+
+- volitional endingをdictionary formへ逆変換: ichidan `見よう`→`見る`、godan `読もう`→`読む`/`行こう`→`行く`、suru `勉強しよう`→`勉強する`、irregular `来よう/こよう`→`来る`
+- bare volitionalと`と思う/と思います/と思っている/と思っています`付きを、future timeがある場合だけ既存future plan schemaへ入力。object/objectless suru/movementをcover: `明日句集を読もう`→`明日句集を読む予定`、`明日速記しようと思う`→`明日速記する予定`、`明日科学館に行こうと思っている`→`明日科学館に行く予定`
+- volitionalでないquotative thought(`見たいと思う`=desire、`見ると思う`=prediction)、`としている` aspect、past/timeless volitional thoughtはreject。timeless volitional intentionもdateless plan semanticsが無いので現時点ではreject
+
+検証: event suite **514/514**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 22ms、新規fact query 20ms、event write 8ms、event query 22ms、日本語wiki query 55ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。volitional逆変換は規則的で、従来のgarbage surface化をpositive coverageへ転換できる。quotative desire/predictionのrejectはwrong memory防止として重要。残るlimitationはbare`見よう`のinvitation/exhortationニュアンスを単数planへ寄せる近似、timeless volitional intention、`ようとする` attempt/about-to semantics、decision/status履歴、quantity/scope/aspect semantics。

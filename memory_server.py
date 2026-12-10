@@ -1255,6 +1255,20 @@ def parse_negative_event_write(content, raw_content=None):
     )
 
 
+def future_plan_write_text(normalized):
+    text = normalized
+    if text.endswith("です"):
+        text = text[:-2]
+    elif text.endswith("だ"):
+        text = text[:-1]
+    if text.endswith("予定"):
+        return text[:-2]
+    for suffix in ("ことにしました", "ことにした", "つもり"):
+        if text.endswith(suffix):
+            return text[:-len(suffix)]
+    return text
+
+
 def parse_event_write(content):
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
@@ -1285,6 +1299,13 @@ def parse_event_write(content):
     # status semantics are still unsupported, so reject rather than indexing the inverse as an event
     if re.search(r"(?:のを|ことを)(?:やめ|取りやめ|取り止め|中止|キャンセル)", normalized):
         return None
+    # intention/decision nominals are plan state, not occurrences. future-time forms are handled
+    # by the future parser below; past/timeless forms must not fall through to the broad past regex
+    if re.search(r"(?:つもり(?:だった|だ|です)?|ことに(?:した|しました))。?$", normalized):
+        time_match = re.match(EVENT_TIME_PATTERN, normalized)
+        future_intention = time_match and is_future_write_time(time_match.group(0)) and not normalized.endswith("つもりだった")
+        if not future_intention:
+            return None
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
@@ -1389,14 +1410,7 @@ def parse_event_write(content):
             quantity = suru.groupdict().get("quantity") or ""
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event
-        suru_future_text = normalized
-        if suru_future_text.endswith("です"):
-            suru_future_text = suru_future_text[:-2]
-        elif suru_future_text.endswith("だ"):
-            suru_future_text = suru_future_text[:-1]
-        if suru_future_text.endswith("予定"):
-            suru_future_text = suru_future_text[:-2]
-        suru_future = EVENT_SURU_FUTURE_RE.fullmatch(suru_future_text)
+        suru_future = EVENT_SURU_FUTURE_RE.fullmatch(future_plan_write_text(normalized))
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
             suru_future = None
         if suru_future and ("と" in suru_future.group("topic") or "や" in suru_future.group("topic") or invalid_ni_initial_topic(suru_future.group("topic"))):
@@ -1408,11 +1422,7 @@ def parse_event_write(content):
                 action = "する予定"
             event = canonical_time_word(suru_future.group("time") or "") + event_adjunct_from_match(suru_future) + topic + action
             return topic, event
-    future_text = normalized
-    if future_text.endswith("です"):
-        future_text = future_text[:-2]
-    elif future_text.endswith("だ"):
-        future_text = future_text[:-1]
+    future_text = future_plan_write_text(normalized)
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
     if not future_match or not is_future_write_time(future_match.group("time") or ""):
         return parse_movement_future_write(future_text)
@@ -1428,8 +1438,7 @@ def parse_event_write(content):
 
 
 def parse_movement_future_write(normalized):
-    if normalized.endswith("予定"):
-        normalized = normalized[:-2]
+    normalized = future_plan_write_text(normalized)
     match = EVENT_MOVEMENT_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(normalized)
     if not match or not is_future_write_time(match.group("time") or ""):
         return None

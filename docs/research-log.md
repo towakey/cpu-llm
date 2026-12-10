@@ -4773,3 +4773,13 @@ object futureでは`確認する予定`/`確認します`の敬常体surfaceが�
 検証: event suite **504/504**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 12ms、新規fact query 18ms、event write 8ms、event query 38ms、日本語wiki query 38ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。date indexのground truthへ表示を合わせられ、future rolloverで`今日/明日`を混同しなくなる。残るlimitationはrange/週粒度の未来retime、cancel/status履歴保存、quantity future、scope/aspect semantics。object future複数dateは従来通り`今日・明日に...`へ圧縮するため、表現の自然さは未検証。
+
+## 2026-12-10 #268: future intention/decision suffix(採用)
+
+自然会話で頻出する`明日映画を見るつもり`/`明日映画を見ることにした`がfuture planへcanonicalizeされず、timeless/past intentionはbroad past regexで実際に見たeventのように索引され得た。`つもりだった`や`昨日...ことにした`は発生eventではなく、黙ってwrong memoryを作るべきではない。
+
+実装: future write正規化で末尾の`つもり/ことにした/ことにしました`を`予定`と同じplan suffixとして除き、object/objectless suru/movement futureを既存canonical formへ寄せる。`明日...つもりです/だ`も対応。一方、future timeを持たないintention/decision nominalと`つもりだった`は保守的にrejectし、過去occurrenceとして索引しない。
+
+検証: event suite **509/509**、correction suite **158/158**、count correction suite **60/60**、replacement suite **16/16**、absolute date suite **47/47**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**、relative suite **34/34**、weekmonth suite **22/22**。production e2eはwarm fact 10ms、新規fact query 18ms、event write 22ms、event query 26ms、日本語wiki query 40ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。`つもり/ことにした`はplan stateとして既存`予定`schemaに十分近く、反対に過去intentionの誤event化はwrong memoryなのでrejectが安全。残るlimitationはtimeless`映画を見ることにした`の現在決意としての扱い、decision時刻/status履歴、cancel/status履歴保存、quantity/scope/aspect semantics。

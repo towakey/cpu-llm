@@ -157,6 +157,26 @@ post("明後日精読する予定だ")
 future_restatement_count_ok = srv.event_count("明後日精読する予定") == 1 and srv.event_date_counts("明後日精読する予定") == {(srv.current_date() + srv.timedelta(days=2)).isoformat(): 1}
 srv.memory_state = None
 future_restatement_query = post("精読の経験は？")
+future_intention_parse_ok = all((
+    srv.parse_event_write("明日譜面を確認するつもり") == ("譜面", "明日譜面を確認する予定"),
+    srv.parse_event_write("明日譜面を確認するつもりです") == ("譜面", "明日譜面を確認する予定"),
+    srv.parse_event_write("明日譜面を確認することにした") == ("譜面", "明日譜面を確認する予定"),
+    srv.parse_event_write("明日速読するつもりだ") == ("速読", "明日速読する予定"),
+    srv.parse_event_write("明日博物館に行くことにしました") == ("博物館", "明日博物館に行く予定"),
+))
+future_intention_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日映画を見るつもりだった", "昨日映画を見ることにした", "映画を見ることにした", "映画を見たつもりだった")
+)
+post("明後日譜面を確認するつもりです")
+srv.memory_state = None
+future_intention_object_query = post("譜面の経験は？")
+post("明日速読することにした")
+srv.memory_state = None
+future_intention_suru_query = post("速読の経験は？")
+post("明日博物館に行くつもりだ")
+srv.memory_state = None
+future_intention_movement_query = post("博物館の経験は？")
 post("明日暗唱する予定です")
 future_rollover_base = srv.current_date()
 os.environ["MEMORY_TODAY"] = (future_rollover_base + srv.timedelta(days=1)).isoformat()
@@ -1190,6 +1210,14 @@ result = {
     "future_restatement_count_ok": future_restatement_count_ok,
     "future_restatement_query_exact": future_restatement_query == "明後日精読する予定。",
     "future_restatement_query_actual": future_restatement_query,
+    "future_intention_parse_ok": future_intention_parse_ok,
+    "future_intention_rejected": future_intention_rejected,
+    "future_intention_object_query_exact": future_intention_object_query == "明後日譜面を確認する予定。",
+    "future_intention_object_query_actual": future_intention_object_query,
+    "future_intention_suru_query_exact": future_intention_suru_query == "明日速読する予定。",
+    "future_intention_suru_query_actual": future_intention_suru_query,
+    "future_intention_movement_query_exact": future_intention_movement_query == "明日博物館に行く予定。",
+    "future_intention_movement_query_actual": future_intention_movement_query,
     "future_rollover_dates_ok": future_rollover_dates_ok,
     "future_rollover_retimed_exact": future_rollover_retimed_query == "今日暗唱する予定" + chr(10) + "明日暗唱する予定。",
     "future_rollover_retimed_actual": future_rollover_retimed_query,

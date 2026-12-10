@@ -681,7 +681,7 @@ EVENT_DROP_WO_ACTIONS = (
     "読みました", "読んだ", "書きました", "書いた", "作りました", "作った", "買いました", "買った",
     "聞きました", "聞いた", "使いました", "使った", "洗いました", "洗った", "送りました", "送った",
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
-    "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた",
+    "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
 )
 EVENT_DROP_WO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -935,6 +935,42 @@ def normalize_meeting_surface(text):
     return text
 
 
+INCOMING_COMMUNICATION_CORE = r"(?:電話|メール|LINE|メッセージ|手紙|連絡|チャット)"
+INCOMING_RECEIPT_ACTIONS = {
+    "あった": "もらった", "ありました": "もらいました", "来た": "もらった", "来ました": "もらいました",
+    "なかった": "もらわなかった", "ありませんでした": "もらいませんでした", "来なかった": "もらわなかった", "来ませんでした": "もらいませんでした",
+    "ある": "もらう", "あります": "もらいます", "来る": "もらう", "来ます": "もらいます",
+    "ない": "もらわない", "ありません": "もらいません", "来ない": "もらわない", "来ません": "もらいません",
+}
+INCOMING_ACTION_SURFACE = "(?:" + "|".join(sorted(INCOMING_RECEIPT_ACTIONS, key=len, reverse=True)) + ")"
+
+
+def normalize_incoming_communication_surface(text):
+    pos = 0
+    time_match = re.match(EVENT_TIME_PATTERN, text)
+    if time_match:
+        pos = time_match.end()
+    subject_match = re.match(EVENT_COMPANION_CORE + r"が", text[pos:])
+    if subject_match:
+        pos += subject_match.end()
+    prefix, body = text[:pos], text[pos:]
+    pattern = re.compile(
+        r"^(?P<sender>[^をはが？\s、。]{1,15}から)?(?P<communication>" + INCOMING_COMMUNICATION_CORE + r")が?"
+        + r"(?P<action>" + INCOMING_ACTION_SURFACE + r")(?P<suffix>(?:よね|よ|ね|の)?。?)$"
+    )
+    match = pattern.fullmatch(body)
+    if not match:
+        return text
+    return (
+        prefix
+        + match.group("communication")
+        + "を"
+        + (match.group("sender") or "")
+        + INCOMING_RECEIPT_ACTIONS[match.group("action")]
+        + match.group("suffix")
+    )
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -960,7 +996,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return normalize_meeting_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(rest))
+        return normalize_meeting_surface(normalize_incoming_communication_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(rest)))
     rest = text[time_match.end():]
     # `来週末に、` is an explicit temporal particle. without a comma, orthography is the
     # only signal: hiragana `に` directly before kanji/katakana is normally a particle
@@ -979,7 +1015,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return normalize_meeting_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest))
+    return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)))
 
 
 def canonical_time_word(time_word):
@@ -1144,7 +1180,7 @@ def split_event_adjunct(action):
             negative_auxiliary = negative_ending
             action = action[:-len(negative_auxiliary)]
             break
-    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|と|が))+)(?P<rest>.+)", action)
+    match = re.match(r"(?P<adjunct>(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から|と|が))+)(?P<rest>.+)", action)
     if match:
         return match.group("adjunct"), match.group("rest") + negative_auxiliary
     return "", action + negative_auxiliary
@@ -1584,6 +1620,10 @@ def parse_event_write(content):
         # correction machinery stays uniform; the additive nuance is not memory-relevant.
         # conservative: mixed を-inputs and adverbial `今日も` forms never reach here
         mo = EVENT_MO_WRITE_RE.fullmatch(normalized)
+        # `メールもらった` starts the reception verb with も; prefer the wo-drop parse over
+        # splitting that も as an additive marker (`メールをらった` corruption)
+        if mo and EVENT_DROP_WO_WRITE_RE.fullmatch(normalized):
+            mo = None
         # `今日も走った` uses adverbial も on the time word; without the guard the time word
         # itself becomes the topic. reject topics that are time words
         if mo and re.fullmatch(EVENT_TIME_PATTERN, mo.group("topic")):
@@ -3876,6 +3916,27 @@ def parse_positive_woless_casual_event_query(content):
     return None
 
 
+def parse_positive_incoming_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
+    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+        return None
+    actions = "|".join(sorted(("あった", "ありました", "来た", "来ました"), key=len, reverse=True))
+    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    if not match:
+        return None
+    probe = match.group("body")
+    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    frame = "" if explicit_time else "昨日"
+    parsed = parse_event_write(frame + probe)
+    if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
+        return None
+    parts = object_event_action_parts(parsed[0], parsed[1])
+    if not parts or not parts[1].endswith(("もらった", "もらいました")):
+        return None
+    return parsed[0], parsed[1], explicit_time
+
+
 def parse_positive_movement_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
@@ -3917,7 +3978,7 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
-    return parse_positive_wo_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
+    return parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
 
 
 def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):

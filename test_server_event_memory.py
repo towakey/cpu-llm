@@ -1218,6 +1218,36 @@ meeting_cancel_empty = srv.experience_index.get("パートナー") in (None, [])
 meeting_place_cancel_write = post("明日パートナーと駅で会う")
 meeting_place_cancel_ack = post("明日駅でパートナーに会うのをやめた")
 meeting_place_cancel_empty = srv.experience_index.get("パートナー") in (None, [])
+incoming_write = post("150日前母からメールが来た")
+srv.memory_state = None
+incoming_query = post("150日前母からメールが来た？")
+incoming_broad_query = post("メールがあった？")
+incoming_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日友達から電話があった", ("電話", "昨日電話を友達からもらった")),
+        ("昨日電話があった", ("電話", "昨日電話をもらった")),
+        ("昨日メール来た", ("メール", "昨日メールをもらった")),
+        ("昨日友達から電話がなかった", ("電話", "昨日電話を友達からもらわなかった")),
+        ("明日友達からメールが来る", ("メール", "明日メールを友達からもらう予定")),
+    )
+)
+incoming_query_parse_ok = all((
+    srv.parse_positive_casual_event_query("友達から電話があった？") == ("電話", "昨日電話を友達からもらった", False),
+    srv.parse_positive_casual_event_query("メール来たっけ？") == ("メール", "昨日メールをもらった", False),
+    srv.parse_negative_casual_event_query("電話がなかった？") == ("電話", "昨日電話をもらわなかった", False),
+))
+incoming_negative_write = post("151日前友達からLINEがあった")
+incoming_negative_ack = post("いや、151日前友達からLINEがなかった")
+srv.memory_state = None
+incoming_negative_query = post("LINEの経験は？")
+incoming_inverse_negative_write = post("152日前祖母からメッセージが来なかった")
+incoming_inverse_ack = post("いや、152日前祖母からメッセージが来た")
+srv.memory_state = None
+incoming_inverse_query = post("メッセージの経験は？")
+incoming_future_write = post("明日同僚からチャットが来る")
+incoming_cancel_ack = post("やっぱり明日同僚からチャットが来ない")
+incoming_cancel_empty = srv.experience_index.get("チャット") in (None, [])
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1762,6 +1792,24 @@ result = {
     "meeting_place_cancel_write_exact": meeting_place_cancel_write == "はい。",
     "meeting_place_cancel_ack": meeting_place_cancel_ack == "はい。",
     "meeting_place_cancel_empty": meeting_place_cancel_empty,
+    "incoming_write_exact": incoming_write == "はい。",
+    "incoming_query_exact": incoming_query == "150日前メールを母からもらった。",
+    "incoming_query_actual": incoming_query,
+    "incoming_broad_query_exact": incoming_broad_query == "150日前メールを母からもらった。",
+    "incoming_broad_query_actual": incoming_broad_query,
+    "incoming_parse_ok": incoming_parse_ok,
+    "incoming_query_parse_ok": incoming_query_parse_ok,
+    "incoming_negative_write_exact": incoming_negative_write == "はい。",
+    "incoming_negative_ack": incoming_negative_ack == "はい。",
+    "incoming_negative_exact": incoming_negative_query == "151日前LINEを友達からもらわなかった。",
+    "incoming_negative_actual": incoming_negative_query,
+    "incoming_inverse_negative_write_exact": incoming_inverse_negative_write == "はい。",
+    "incoming_inverse_ack": incoming_inverse_ack == "はい。",
+    "incoming_inverse_exact": incoming_inverse_query == "152日前メッセージを祖母からもらった。",
+    "incoming_inverse_actual": incoming_inverse_query,
+    "incoming_future_write_exact": incoming_future_write == "はい。",
+    "incoming_cancel_ack": incoming_cancel_ack == "はい。",
+    "incoming_cancel_empty": incoming_cancel_empty,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

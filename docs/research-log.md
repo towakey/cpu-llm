@@ -5330,3 +5330,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **632/632**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 19ms、event write 8ms、event query 21ms、日本語wiki query 37ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。日常会話で頻出するmeeting語順を小さなcanonicalizationでカバーし、既存correction/cancellation/queryへ乗せられた。残るlimitationはcomitative `と`をtarget `に`へ近似するため相互/単方向nuanceを保存しないこと、cancellation語尾の一部variant未対応、`友達から電話があった`系incoming communication、`残業で遅く帰った`の因果adjunct。
+
+## 2026-12-10 #303: incoming communication event(採用)
+
+自然会話probeで、`友達から電話があった`/`母からメールが来た`/`友達からLINEが来た`が未対応だった。これらはmovementではなくincoming communicationだが、既存のobject eventとadjunct/correction機構を再利用すると、`電話を友達からもらった`という自然なreception canonicalへ寄せられる。
+
+実装:
+
+- `電話/メール/LINE/メッセージ/手紙/連絡/チャット`について、`senderからXがあった/来た`を`Xをsenderからもらった`へ正規化
+- senderless・particleless casual(`電話があった`/`メール来た`)、negative(`来なかった`)、future(`明日...来る`)、future negative cancellationへ対応
+- `友達から電話があった？`/`メール来たっけ？`をpositive structured query化し、negative queryは既存negative経路で`もらわなかった` canonicalへ寄せる
+- `から`source adjunctをquantity/adjunct splitへ追加し、senderless queryがsender付きreceptionへ一致するようにする
+- `メールもらった`がadditive `も`と誤認されて`メールをらった`へ壊れる経路を防ぎ、incoming queryをwo-less推定より先に解決
+
+検証: event suite **646/646**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 18ms、event write 8ms、event query 20ms、日本語wiki query 36ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。頻出なincoming communicationを小さなcanonicalizationで実用域へ入れ、positive/negative両方向correctionとfuture cancellationへ乗せられた。残るlimitationはcommunication lexicon依存、`受け取る`主体の規範的なreception frameへ寄せるため非制御なincoming aspectは近似、`明日...来る`をuser planとして扱う既存future schemaの近似、`line` lowercaseやapp名一般は未対応。

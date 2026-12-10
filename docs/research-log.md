@@ -5095,3 +5095,17 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **575/575**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 26ms、event write 14ms、event query 30ms、日本語wiki query 50ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。planを occurrence series と混ぜず、過去plan状態として読めるようになった。残るlimitationはmissed/expired planの明示status管理、当日終了時刻の粒度がないこと、cancel/status履歴保存。
+
+
+## 2026-12-10 #288: epistemic `はず`のfact誤記憶防止(採用)
+
+自然会話probeで`昨日映画を見たはず`がfact writeと判定され、内部的に`昨日映画を見た=ず`のcopula-less noun factへ誤分割されることを確認した。`はずです/はずだ`ではgeneric fact regexでも同じ誤分割が起きた。これは推量を確実な知識へ変える危険なcorruption。
+
+実装:
+
+- sentence-final `はず/はずです/はずだ`をfact write全体から除外
+- copula-less noun parserでも正規表現が`は`で分割する前にguard
+
+検証: event suite **575/575**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 15ms、新規fact query 32ms、event write 20ms、event query 31ms、日本語wiki query 49ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。epistemic inferenceを確実なfactへ変換しなくなった。残るlimitationは`でしょう/だろう`の一部助動詞、推量を確度付きで保持する表現、時刻表現の意味保存。

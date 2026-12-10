@@ -565,7 +565,7 @@ copulaless_generic_query = post("東京は？")
 copulaless_generic_correction_write = post("いや、東京は日本の政治的中心")
 srv.memory_state = None
 copulaless_generic_correction_query = post("東京は？")
-copulaless_generic_event_rejected = all(not srv.is_fact_write(text) for text in ("私は疲れた", "犬は走った", "私は映画を見た", "東京は日本の首都かも", "東京って何", "東京って何なの", "猫はかわいいね")) and all(
+copulaless_generic_event_rejected = all(not srv.is_fact_write(text) for text in ("私は疲れた", "犬は走った", "私は映画を見た", "昨日映画を見たはず", "昨日映画を見たはずです", "東京は日本の首都かも", "東京って何", "東京って何なの", "猫はかわいいね")) and all(
     srv.latest_user_memory_text([{"role": "user", "content": text}]) == ""
     for text in ("犬は走った", "東京は日本の首都かも")
 ) and all(key not in srv.knowledge_index for key in ("私", "犬"))

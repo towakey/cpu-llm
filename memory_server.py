@@ -500,6 +500,10 @@ def copulaless_noun_fact_parts(content):
         stripped = correction_prefix.group("rest")
         if stripped.endswith("。"):
             stripped = stripped[:-1]
+    # sentence-final `はず` is inference, not a copula. guard before the regex can split
+    # at its `は` and invent a fact like `昨日映画を見た=ず`
+    if re.search(r"はず(?:です|だ)?$", stripped):
+        return None
     match = COPULALESS_NOUN_FACT_RE.fullmatch(stripped)
     if not match:
         return None
@@ -547,6 +551,8 @@ def is_fact_write(content):
     if FACT_QUERY_RE.fullmatch(stripped):
         return False
     if UNCERTAIN_FACT_RE.search(stripped):
+        return False
+    if re.search(r"はず(?:です|だ)?。?$", stripped):
         return False
     favorite_probe = CORRECTION_PREFIX_RE.match(stripped)
     favorite_probe_text = favorite_probe.group("rest") if favorite_probe else stripped

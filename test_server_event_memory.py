@@ -528,11 +528,15 @@ uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in (
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
 negative_objectless_rejected = srv.parse_event_write("昨日は特に何もしなかった") is None
 negative_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は何も食べてない", "いや、映画は見てない", "猫はかわいくない", "空は青くない", "部屋は静かじゃない"))
-volatile_time_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は月曜日です", "明日は火曜日です", "2027年2月1日は月曜日です"))
+volatile_time_fact_rejected = all(not srv.is_fact_write(text) for text in ("今日は月曜日です", "明日は火曜日です", "2027年2月1日は月曜日です", "今週の月曜日は2027年2月1日です", "来週の金曜日は2027年2月12日です"))
 os.environ["MEMORY_TODAY"] = "2027-02-01"
 weekday_today_answer = post("今日は何曜日？")
 weekday_tomorrow_answer = post("明日は何曜日ですか？")
 weekday_absolute_answer = post("2027年2月3日は何曜日？")
+weekday_date_thisweek_answer = post("今週の月曜日は何日？")
+weekday_date_nextweek_answer = post("来週の金曜日は何日ですか？")
+weekday_date_weekafter_answer = post("再来週の日曜日は何日？")
+weekend_date_unknown = srv.weekday_date_query_answer("来週末は何日？") is None
 weekday_range_unknown = srv.weekday_query_answer("先週は何曜日？") is None
 volatile_fact_write = post("今日は月曜日です")
 volatile_fact_not_stored = "今日" not in srv.knowledge_index
@@ -1610,6 +1614,10 @@ result = {
     "weekday_tomorrow_answer_actual": weekday_tomorrow_answer,
     "weekday_absolute_answer_exact": weekday_absolute_answer == "2027年2月3日は水曜日です。",
     "weekday_absolute_answer_actual": weekday_absolute_answer,
+    "weekday_date_thisweek_answer_exact": weekday_date_thisweek_answer == "今週の月曜日は2027年2月1日です。",
+    "weekday_date_nextweek_answer_exact": weekday_date_nextweek_answer == "来週の金曜日は2027年2月12日です。",
+    "weekday_date_weekafter_answer_exact": weekday_date_weekafter_answer == "再来週の日曜日は2027年2月21日です。",
+    "weekend_date_unknown": weekend_date_unknown,
     "weekday_range_unknown": weekday_range_unknown,
     "volatile_fact_write_not_ack": volatile_fact_write != "はい。",
     "volatile_fact_not_stored": volatile_fact_not_stored,

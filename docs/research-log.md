@@ -5023,3 +5023,20 @@ pilot probeで`明日走る`→`やっぱり走らない`がunknown fallbackに�
 検証: event suite **556/556**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 16ms、新規fact query 27ms、event write 14ms、event query 31ms、日本語wiki query 54ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。自然会話で頻出なplan変更表現を安全側の一意性条件付きでカバーできた。残るlimitationは`いや、やっぱり...`のような重複prefix、decision adverb以外のbare negative、cancel/status履歴本体、並行request race。
+
+
+## 2026-12-10 #284: 週指定曜日の日付query(採用)
+
+pilot probeで`来週の月曜日は何日？`系がunknown fallbackになることを確認した。event memory本体ではないが、予定確認とセットで必要なdeterministic date calculationなので、曜日queryと同じくmodel生成へ任せず計算する。
+
+実装:
+
+- `今週/来週/再来週` + `月火水木金土日`曜日の`何日`queryに対応
+- 週境界は既存の`先週/今週/来週`rangeと同じISO week(Mon-Sun)
+- 例: MEMORY_TODAY=2027-02-01で`来週の金曜日は何日ですか？`→`来週の金曜日は2027年2月12日です。`
+- あわせて`来週の月曜日は2027年2月8日です`のようなtime-dependent factがknowledgeへ残らないようvolatile fact guardへ追加
+- `来週末は何日？`は土日2日のrangeでambiguousなのでrejectのまま
+
+検証: event suite **560/560**、count correction suite **115/115**、correction suite **158/158**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 26ms、新規fact query 31ms、event write 12ms、event query 34ms、日本語wiki query 57ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。学習/memoryに依存せず正確に答えられる日付計算をdeterministic化できた。残るlimitationは週末rangeの日付回答、ISO week以外の週解釈、相対自然言語全般。

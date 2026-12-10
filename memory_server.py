@@ -522,7 +522,10 @@ def negative_fact_value(value):
 
 
 def volatile_time_fact_topic(name):
-    return bool(re.fullmatch(EVENT_TIME_PATTERN, name))
+    return bool(
+        re.fullmatch(EVENT_TIME_PATTERN, name)
+        or re.fullmatch(r"(?:今週|来週|再来週)(?:の)?[月火水木金土日]曜日", name)
+    )
 
 
 def generic_fact_parts(text):
@@ -988,7 +991,19 @@ def current_date():
 
 
 WEEKDAY_QUERY_RE = re.compile(r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?何曜日(?:ですか)?[?？]?$")
+WEEKDAY_DATE_QUERY_RE = re.compile(r"^(?P<week>今週|来週|再来週)(?:の)?(?P<weekday>[月火水木金土日])曜日(?:は)?何日(?:ですか)?[?？]?$")
 JAPANESE_WEEKDAYS = "月火水木金土日"
+
+
+def weekday_date_query_answer(content):
+    match = WEEKDAY_DATE_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    week_offset = {"今週": 0, "来週": 1, "再来週": 2}[match.group("week")]
+    today = current_date()
+    monday = today - timedelta(days=today.weekday()) + timedelta(weeks=week_offset)
+    target = monday + timedelta(days=JAPANESE_WEEKDAYS.index(match.group("weekday")))
+    return match.group("week") + "の" + match.group("weekday") + "曜日は" + str(target.year) + "年" + str(target.month) + "月" + str(target.day) + "日です。"
 
 
 def weekday_query_answer(content):
@@ -4060,7 +4075,7 @@ class Handler(BaseHTTPRequestHandler):
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
-                    weekday_reply = weekday_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c)
                     if weekday_reply:
                         unknown_reply = weekday_reply
                     elif tq or subject_tq:

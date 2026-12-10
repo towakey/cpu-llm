@@ -3712,6 +3712,8 @@ def retimed_event_text(event, time_word, count=None):
 
 
 def parse_negative_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
     if not re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     probe = re.sub(r"(?:か)?？$", "", content)
@@ -3723,6 +3725,9 @@ def parse_negative_casual_event_query(content):
 
 
 def parse_experience_casual_query(content):
+    # `Xを見たっけ？` is the same confirmation question with a recollection marker
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
     # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
     # types; natural forms are `映画を見た？`, `映画を見たことある？`, `映画覚えてる？`
     # を-anchored segmentation is unambiguous; を-less uses index keys as the segmentation oracle
@@ -3771,6 +3776,8 @@ def parse_experience_casual_query(content):
 
 
 def parse_positive_wo_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     match = re.fullmatch(r"(?P<body>[^を？]+を[^？]{1,15}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
@@ -3786,6 +3793,8 @@ def parse_positive_wo_casual_event_query(content):
 
 
 def parse_positive_woless_casual_event_query(content):
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
@@ -3912,6 +3921,12 @@ def parse_time_query(content):
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか)(?:あった|ありました)(?:の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか)(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を教えて(?:ください|ほしい)?。?)", content)

@@ -5219,3 +5219,20 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **596/596**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 12ms、新規fact query 24ms、event write 13ms、event query 27ms、日本語wiki query 46ms(瞬間値)でCPU実用性を維持。
 
 判断: **採用**。日常会話recallの改善が大きく、既存movement frameの再利用でdiffが小さい。残るlimitationは`会う`を移動動詞とみなすschema上の近似、`乗る/着く/会う`の目的語・乗り物区別の粗さ、`降りる`や`着く`の状態/到着aspect未分離。
+
+
+## 2026-12-10 #296: っけ確認queryと何かあるschedule query(採用)
+
+自然会話probeで、`報告書を書いたっけ？`や`明日何かある？`が未対応だった。`っけ`は思い出し確認の標識で書き込みではない。`何かある/あった`はyes/no構文だが、time queryとしてevent一覧を返す方が実用的で曖昧性も低い。
+
+実装:
+
+- positive/negative/intransitive confirmation queryで語尾`っけ(?:か)?`をrecollection markerとして扱い、構造化query eventへ変換
+- `報告書を書いたっけ？`は`書いた`だけに絞り、`送った`を混ぜない
+- `請求書を送らなかったっけ？`はnegative surface confirmationとして扱う
+- `疲れたっけ？`はintransitive topic queryとして扱う
+- `明日何かある？`/`今週何かある？`はfuture time query、`昨日何かあった？`はpast time queryとして扱う
+
+検証: event suite **604/604**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 34ms、event write 13ms、event query 26ms、日本語wiki query 45ms(瞬間値)でCPU実用性を維持。
+
+判断: **採用**。diffが小さく、pilotで最も自然な確認/予定確認表現をカバーする。残るlimitationは`っけ`を常に確認 marker とみなす近似、topicなしwo-less queryはindex oracle依存、`何かある`をyes/noではなく一覧回答へ寄せる仕様。

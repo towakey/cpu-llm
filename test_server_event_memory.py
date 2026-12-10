@@ -414,6 +414,13 @@ casual_time_wrong_actual = post("126日前注文書を送った？")
 casual_time_create_actual = post("124日前注文書を作成したか？")
 casual_woless_time_send_actual = post("125日前注文書送った？")
 casual_woless_time_wrong_actual = post("126日前注文書送った？")
+takke_positive_actual = post("報告書を書いたっけ？")
+takke_woless_actual = post("報告書書いたっけ？")
+takke_negative_actual = post("請求書を送らなかったっけ？")
+takke_intransitive_parse_ok = srv.parse_experience_casual_query("疲れたっけ？") == "疲れ"
+existence_past_write = post("143日前煎茶を飲んだ")
+srv.memory_state = None
+existence_past_actual = post("143日前何かあった？")
 post("127日前家で証書を書いた")
 post("128日前駅で証書を書いた")
 srv.memory_state = None
@@ -1119,6 +1126,9 @@ post("40日後市役所に行く")
 post("41日後美術館に行く")
 all_plan_answer = post("予定を教えて")
 all_plan_alt_answer = post("今後の予定は？")
+existence_future_write = post("42日後書道する")
+srv.memory_state = None
+existence_future_actual = post("42日後何かある？")
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1803,6 +1813,19 @@ result = {
     "movement_transport_query_exact": movement_transport_query == "68日前電車で会社に行った。",
     "movement_transport_query_actual": movement_transport_query,
     "movement_transport_parse_ok": movement_transport_parse_ok,
+    "takke_positive_exact": takke_positive_actual == "121日前報告書を書いた。",
+    "takke_positive_actual": takke_positive_actual,
+    "takke_woless_exact": takke_woless_actual == "121日前報告書を書いた。",
+    "takke_woless_actual": takke_woless_actual,
+    "takke_negative_exact": takke_negative_actual == "123日前請求書を送らなかった。",
+    "takke_negative_actual": takke_negative_actual,
+    "takke_intransitive_parse_ok": takke_intransitive_parse_ok,
+    "existence_future_write_exact": existence_future_write == "はい。",
+    "existence_future_exact": existence_future_actual == "42日後書道する予定。",
+    "existence_future_actual": existence_future_actual,
+    "existence_past_write_exact": existence_past_write == "はい。",
+    "existence_past_exact": existence_past_actual == "143日前煎茶を飲んだ。",
+    "existence_past_actual": existence_past_actual,
     "movement_extended_write_exact": movement_extended_write == "はい。",
     "movement_extended_query_exact": movement_extended_query == "141日前コンビニに寄った。",
     "movement_extended_query_actual": movement_extended_query,

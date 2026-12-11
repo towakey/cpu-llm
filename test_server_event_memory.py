@@ -1095,6 +1095,8 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+comma_fused_rejected = srv.parse_event_write("昨日映画を見た、面白かった") is None
+comma_time_prefix_ok = srv.parse_event_write("昨日、映画を見た") == ("映画", "昨日映画を見た")
 kedo_event_write = post("昨日映画を見たけどつまらなかった")
 kedo_event_rejected = srv.parse_event_write("昨日映画を見たけどつまらなかった") is None
 kedo_fact_rejected = srv.generic_fact_parts("猫はかわいいけど犬もかわいい") == []
@@ -2108,6 +2110,8 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "comma_fused_rejected": comma_fused_rejected,
+    "comma_time_prefix_ok": comma_time_prefix_ok,
 
     "inventory_populated": "件の経験を覚えています" in inventory_filled,
     "inventory_actual": inventory_filled,

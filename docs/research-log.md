@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #328: comma-clause融合のevent汚染を遮断
+
+- #327と同族の実bug: `昨日映画を見た、面白かった`のようにcommaで接続された評価節がevent surfaceへ融合し、複文全体が1つのeventとして記憶されていた。
+- normalizationは時間語直後のcomma(`昨日、映画を見た`)を既に除去するため、normalized surfaceに残るcommaは節境界以外の正当な用途を持たない。残存comma/`，`を含むevent writeを保守的reject。
+- 動作確認: `昨日、映画を見た`は正常記憶を保持、`昨日映画を見た、面白かった`はhonest fallback。
+- 検証: event suite 967 assertions false 0(新規2件含む)、correction/count/realworld/crowding/memory scaling/reliability無退行。
+- 残件: comma区切りの複文split、`猫はかわいい。犬もかわいい。`のcopulaless複数文は先頭のみ記憶(lossy,非汚染)、`東京は、日本の首都です`のtopic直後commaは非対応(lossy,非汚染)。
+
 ## 2026-12-11 #327: contrastive/causal trailing clauseのmemory汚染を遮断(実bug修正)
 
 - 診断probeで発見: `昨日映画を見たけどつまらなかった`/`昨日映画を見たのに面白くなかった`/`昨日映画を見たので今日は疲れた`のような対比・因果接続節を含む入力が、接続節ごとevent surfaceとして記憶されていた。factも同様で`猫はかわいいけど犬もかわいい`がaspect `かわいいけど犬もかわいい`として汚染記憶された。

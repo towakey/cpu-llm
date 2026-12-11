@@ -1850,6 +1850,11 @@ def parse_event_write(content):
     # `から`/`し` are intentionally not here: causal `疲れたから寝た` chains are supported memory
     if re.search(r"けど|のに|ので", normalized):
         return None
+    # a comma surviving normalization is a clause boundary (`見た、面白かった`), not part of the
+    # event — legitimate time-prefix commas (`昨日、`) are already stripped. fused evaluation
+    # clauses otherwise corrupt the stored surface
+    if "、" in normalized or "，" in normalized:
+        return None
     # nominalized cessation/cancellation (`行くのをやめた`) is not an occurrence of topic `の`;
     # status semantics are still unsupported, so reject rather than indexing the inverse as an event
     if re.search(r"(?:のを|ことを)(?:やめ|取りやめ|取り止め|中止|キャンセル)", normalized):

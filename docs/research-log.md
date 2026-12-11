@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #427: cessation cancel `行くのやめた`(を-drop)
+
+- `買い物に行くのやめた`のを-drop cessation cancel対応。particle-less二重casual(`買い物行くのやめた`)はgreedy topicがtrailingにを吞みcanonical particle-ful formを破壊するため**不採用**(revert)——atomic negativeとして記録。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #426: existence frame week-compound修正+daypart write探索(negative)
 
 - **実bug修正**: `先週の金曜日に飲み会があった`がrejectされていた——`is_future_write_time`がcanonical absoluteをfuture=True year inferenceで再解決し、先週compoundを**未来にbump**してmisclassify(存在frameのpast/future整合checkがfalse拒否)。explicit-past marker(先週/先月/去年等)をshort-circuit。bare曜日はfuture=True inferenceがdirection決定のcircular dependency回避に必須と判明し維持——`土曜日に行く`の分類が空転する所まで検証で確認。

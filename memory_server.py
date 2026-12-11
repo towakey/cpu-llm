@@ -2599,7 +2599,7 @@ EVENT_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う|入る)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う|入る)(?:のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"

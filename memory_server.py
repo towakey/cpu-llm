@@ -4798,18 +4798,13 @@ def object_event_action_parts(topic, event):
         return None
     if rest.startswith(prefix):
         return split_event_adjunct(rest[len(prefix):])
-    # adjective-prefixed objects (`新しいゲームを買った`): the adjective is a modifier, not
-    # object identity — extract through it so verification queries treat them as the same event
-    for adj in ("新しい", "大きい", "大きな", "小さい", "小さな", "古い", "可愛い", "かわいい"):
-        adj_prefix = adj + prefix
-        if rest.startswith(adj_prefix):
-            return split_event_adjunct(rest[len(adj_prefix):])
-    # possessor-prefixed objects (`推しのCDを予約した`/`ミケのご飯`): same modifier logic — the
-    # retrieval layer already suffix-matches these keys, the filter must agree or it empties
-    # the result into a lying denial
-    possessor = re.match(r"^[^をはがにへ？\s、。]{1,12}の[^をはがにへ？\s、。]{0,10}?" + re.escape(prefix), rest)
-    if possessor:
-        return split_event_adjunct(rest[len(possessor.group(0)):])
+    # modifier-prefixed objects (`推しのCDを`/`新しいゲームを`/`クリスマスプレゼントを`): the
+    # modifier is not object identity — extract through any particle-free noun run. the
+    # retrieval layer suffix-matches these keys, the filter must agree or it empties the
+    # result into a lying denial
+    modifier = re.match(r"^[^をはがにへでと？\s、。]{1,12}?" + re.escape(prefix), rest)
+    if modifier:
+        return split_event_adjunct(rest[len(modifier.group(0)):])
     return None
 
 
@@ -5372,6 +5367,7 @@ def parse_positive_woless_casual_event_query(content):
             head = key.rsplit("の", 1)[-1]
             if head:
                 oracle_topics.add(head)
+
     topics = sorted(oracle_topics)
     blocked_positions = set()
     for topic in sorted(topics, key=len, reverse=True):

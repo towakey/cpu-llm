@@ -1180,6 +1180,14 @@ bare_daypart_write_ok = srv.parse_event_write("昼に散歩した") is not None
 nimo_write = post("昨日カラオケにも行った")
 srv.memory_state = None
 nimo_query_ok = "カラオケ" in post("昨日何かした？")
+post("今日落語を聞く予定")
+srv.memory_state = None
+today_plan_ok = "落語" in post("今日の予定は？")
+post("昨日風邪をひいた")
+srv.memory_state = None
+kaze_ok = "風邪" in post("昨日何かした？")
+today_copula_write_ok = srv.parse_event_write("今日は雨だった") is not None
+tomorrow_copula_reject_ok = srv.parse_event_write("明日雨だった") is None
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2399,6 +2407,10 @@ result = {
     "bare_daypart_ok": bare_daypart_ok,
     "bare_daypart_write_ok": bare_daypart_write_ok,
     "nimo_query_ok": nimo_query_ok,
+    "today_plan_ok": today_plan_ok,
+    "kaze_ok": kaze_ok,
+    "today_copula_write_ok": today_copula_write_ok,
+    "tomorrow_copula_reject_ok": tomorrow_copula_reject_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

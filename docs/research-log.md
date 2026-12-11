@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #383: `今日`の時制両義性の正しい処理+`風邪をひいた`語彙
+
+- **実bug修正(自分が混入させたもの)**: `is_future_write_time`に今日を含めたところ`今日は雨だった`/`今日映画を見なかった`の過去形がrejectされる退行が発生——今日は時制両義(非過去動詞ならplan、過去動詞なら過去)なので、reject guardはstrictly-future(明日以降)のみを弾く`is_strictly_future_write_time`へ分離。accept gate(plan frame)は今日を受け入れるまま。
+- `今日映画を見る`/`今日歯医者に行く`の当日plan対応——`今日の予定は？`で正しく一覧。
+- `風邪をひいた`/`ピアノをひいた`+wo-drop `風邪ひいた`対応(ひく語彙追加)。
+- 検証: event suite **1095 assertions false 0**(新規2件)、correction 218/218、count correction 124/124、weekmonth/crowding/realworld無退行。
+- 教訓: 時制guardの意味論を変える変更は両方向(gateとguard)の caller を全数確認しないとshadowing退行を起こす——今回はprobeが即検出。
+
 ## 2026-12-11 #382: width256デフォルトcheckpoint採用+`にも`additive movement
 
 - **width256を正式採用**: ユーザー基準「全ベンチマーク無退行+CPU実用性確認」を充足——event 1093/1093、correction 218/218、count correction全true、crowding 20/20+7/7、weekmonth全true、reliability ALL PASSED(全てwidth256実行)、realworld 82/82・memory scaling 49/49(#378実測済)。CPU latencyもwrite 9ms/query 24msで実用域(#378)。`evalenv.sh`とmemory_serverのデフォルトCHECKPOINTを`japanese_width256_doc1500_seed1337.pt`へ変更。width auto-detect(#373)でN_EMBD env不要のまま動作確認。

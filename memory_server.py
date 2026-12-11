@@ -782,7 +782,7 @@ EVENT_DROP_WO_ACTIONS = (
     "聞きました", "聞いた", "使いました", "使った", "洗いました", "洗った", "送りました", "送った",
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
-    "打ちました", "打った", "咲きました", "咲いた",
+    "打ちました", "打った", "咲きました", "咲いた", "ひきました", "ひいた",
 )
 
 EVENT_MO_WRITE_RE = re.compile(
@@ -1490,8 +1490,20 @@ def is_future_time_word(time_word):
     return canonical_time in ("明日", "明後日", "来週末", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
 
 
+def is_strictly_future_write_time(time_word):
+    # past-tense frames must not reject 今日: `今日雨だった` is a coherent past state of today.
+    # only times strictly after today are incoherent with past verbs
+    if canonical_time_word(time_word) == "今日":
+        return False
+    return is_future_write_time(time_word)
+
+
 def is_future_write_time(time_word):
     if time_word in ("今晩", "今夜"):
+        return True
+    # 今日 with a non-past verb is a plan/state for later today — the frames that call this
+    # only match non-past verb forms, so 今日 here always means the remaining part of today
+    if canonical_time_word(time_word) == "今日":
         return True
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
@@ -1509,7 +1521,7 @@ def negative_write_time(match):
     time_word = canonical_time_word(match.group("time") or "")
     # standalone negative memory is exact only for day-precision past references.
     # vague ranges and future/habitual negatives need status semantics, not a simple event surface
-    if is_future_write_time(time_word) or time_target_date(time_word) is None:
+    if is_strictly_future_write_time(time_word) or time_target_date(time_word) is None:
         return None
     return time_word
 
@@ -2035,17 +2047,17 @@ def parse_event_write(content):
     # not an episodic memory
     symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました)(?:の)?。?", normalized)
     if symptom:
-        if is_future_write_time(symptom.group("time")):
+        if is_strictly_future_write_time(symptom.group("time")):
             return None
         return symptom.group("topic"), normalized
     passive = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました)(?:の)?。?", normalized)
     if passive:
-        if is_future_write_time(passive.group("time")):
+        if is_strictly_future_write_time(passive.group("time")):
             return None
         return passive.group("verb"), normalized
     copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
     if copula_state:
-        if is_future_write_time(copula_state.group("time")):
+        if is_strictly_future_write_time(copula_state.group("time")):
             return None
         return copula_state.group("topic"), normalized
     # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
@@ -2054,7 +2066,7 @@ def parse_event_write(content):
     # (negative type/range must stay rejected), and 疲れた is the intransitive frame's job
     adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", normalized)
     if adj_state:
-        if is_future_write_time(adj_state.group("time")):
+        if is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.

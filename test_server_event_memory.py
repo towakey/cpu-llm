@@ -1224,6 +1224,8 @@ _next_sun = _today + _td(days=(6 - _today.weekday()) % 7)
 bare_wkday_query_direction_ok = str(_next_sun.month) + "月" + str(_next_sun.day) + "日" in wkday_q and "盆栽" in wkday_q
 srv.memory_state = None
 
+ni_drop_ok = srv.parse_event_write("昨日コンビニ行った") == ("コンビニ", "昨日コンビニに行った") and srv.parse_event_write("行った") == ("行き", "行った")
+
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2446,6 +2448,7 @@ result = {
     "noise_iine_ok": noise_iine_ok,
     "bare_weekday_direction_ok": bare_weekday_direction_ok,
     "bare_wkday_query_direction_ok": bare_wkday_query_direction_ok,
+    "ni_drop_ok": ni_drop_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #417: ni-drop movement(`コンビニ行った`)対応
+
+- casual ni-drop movement——wo-dropと同じregister。`昨日コンビニ行った`→canonical`昨日コンビニに行った`でretrieval uniform。`初詣行った`も通る。movement frame(に/へ有り)は引き続き優先、bare`行った`はintransitiveのまま。timeless futureは他frameと同じくreject。
+- seasonal scan 22項目中gap僅か1件でcoverage programはほぼ収束と判断できる。badarch checkpoint削除(cleanup)。
+- 検証: event suite **1108 assertions false 0**(新規1件)、correction 221/221無退行。
+
 ## 2026-12-11 #416: social noise大幅拡充
 
 - smalltalk scanで16/32がhonest fallbackに落ちていた——`おつかれ`(ひらがなvariant)/`お疲れ様でした`/`すみません`/`ごめんね`/`了解`/`はじめまして`/`おやすみ`/`じゃあね`等の挨拶ritual variantsをnoise応答へ。memoryを持たないritualに「答えられません」は不自然。

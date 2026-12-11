@@ -2336,6 +2336,28 @@ def parse_event_write(content):
             quantity = drop_wo.groupdict().get("quantity") or ""
             event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("action")
             return topic, event
+        # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
+        # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like
+        # suru: unsupported shapes degrade to local noise, never cross-contaminate queries
+        ni_drop = re.fullmatch(
+            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|行く|行きます)(?:の)?。?",
+            normalized,
+        )
+        if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
+            topic = canonical_event_topic(ni_drop.group("topic"))
+            if topic is not None:
+                future = ni_drop.group("action") in ("行く", "行きます")
+                if future and not is_future_write_time(ni_drop.group("time") or ""):
+                    pass
+                elif not future and is_future_write_time(ni_drop.group("time") or ""):
+                    pass
+                else:
+                    action = ni_drop.group("action")
+                    if future and not action.endswith("ます"):
+                        action += "予定"
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + topic + "に" + action
+                    return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
         # past only, min 2-char topic avoids godan false positives like `貸した`/`出した`.

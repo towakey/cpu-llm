@@ -3,16 +3,23 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12、#466時点)
+## 最新状態(2026-12-12、#480時点)
 
-- #456-#466: **lying-class bugの連鎖修正とprobe駆動の精度向上**。計画会話・雑談・家族・料理の4シナリオprobeでrecall系(`先週の土曜日って何してたっけ`→正確な日付付き回答)は一貫して正しく動作することを確認
-- critical修正群: future_copula verbatim格納でbare曜日eventが`来週の予定を全部教えて`から漏れるlying bug(#458)→全verbatim frameのcanonical化(#459)→surface marker消失でyear推論が**去年に着地**するbug(#459)→undated events sort氾濫でdated plansがlistingから押し出されるbug(#459)と3連鎖。interrogative wo-drop write汚染(#463`昨日の夜は何してたの`がtopic`何`で記憶)、`何するか決めた`の過去方向誤routing(#464)、nakya intransitive stem object-binding corruption(#461)
-- 応答quality: anti-parroting(#462/466——長文・疑問詞・動詞終止形のecho抑制、noun topicのみecho)、sentence-final よ strip拡張+present-day adj state(#460`忙しい`=`今日忙しい`)、social noise拡充、うん/ええ interjection(#465)
-- **重要な構造的結論(#466)**: 4probe連続で同じ壁——unsupportedは全てdiscourse依存bare answer(`チキンカレーだよ`/`じゃがいもと人参と玉ねぎ`/`今月3回目だよ`)。parser coverageのlong-tailはほぼ尽きた。会話qualityの最大leverageはutterance-level discourse(#457のbare adjunct bindingが第一歩、#444のbare verb bindingが存在)
-- deferred確認: timeless つもり/ことにした、comma-compound第2節、三人称reported speech、bare approximate date answer、`また`repetition、invitation/negotiation acts(`行かない？`/`でどう？`)、negative plan statement(`明日は特にない`)
-- 運用注意: heredoc escaping事故はpatch file方式で回避継続中。`DISCOURSE_FRAME_ADJACENT = False`等の重複出現anchorにはmulti-line anchor必須
+- #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
+- critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
+- scheduling loop: booking frame(#471`歯医者の予約を入れた`)+active postponement(#472`じゃあ木曜日に変えた`)+clock query(#473`映画は何時だっけ`)+clock-position booking(#474)+遅れてた forms(#480)+direct nominalized when-query(#479-480`飲みはいつ？`/`定期の更新っていつだっけ`、index-consulting guardでfact shadowing回避)
+- その他: ておいた/といた collapse(#475)、symptom onset(#477`膝が痛くなった`)、future yes/no(#469`明日カレー作る？`)、逆参照preference verification(#470`パクチーは好き？`)、persistence検証(#468再起動後もevent/fact生存)
+- **probe発見率の逓減継続**: 新規probeのunsupportedはbare answer(`20分くらい`)/habitual query(`いつもは何時に`)/synonymy(`旅行はいつだっけ`で沖縄行きplanにdenial——topic identityの設計級問題)/conjecture(`切れそう`)が中心。parserの浅いgapはほぼ消えた
+- 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1121 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#466/id390まで。
+テスト規模: event suite **1124 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#480/id404まで。
+
+### #456-#466の成果(前々回の区切り)
+
+- #456-#466: lying-class bugの連鎖修正とprobe駆動の精度向上。計画会話・雑談・家族・料理の4シナリオprobeでrecall系は一貫して正しく動作
+- critical修正群: future_copula verbatim格納bare曜日lying(#458)→全verbatim frame canonical化(#459)→year推論が去年に着地するbug→undated events sort氾濫の3連鎖。interrogative wo-drop write汚染(#463)、`何するか決めた`過去方向誤routing(#464)
+- 応答quality: anti-parroting(#462/466)、sentence-final よ strip+present-day adj state(#460)、うん/ええ interjection(#465)
+- **構造的結論(#466)**: unsupportedは全てdiscourse依存bare answer。parser coverageのlong-tailはほぼ尽きた。最大leverageはutterance-level discourse
 
 ### #434-#444の成果(前回の区切り)
 

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #500: malformed-input corruption guards
+
+- adversarial probeで発見: typo入力がgarbage memory化する4経路——`映画をを見た`(particle重複)、`昨日を映画を見た`(time直後のparticle——time wordがgarbage topic化)、`昨日昨日映画を見た`(time word重複——2個目がtopicに融合)、`見た見た`(動詞reduplication)。全てhonest rejectへ。epistemic marker(気がする/はず/かも/たぶん/っぽい/らしい/そう)は既に正しくrejectされていることを確認——設計は正しかった。
+- 教訓2件: (1) `とと`をparticle重複guardに入れると`おととい`/`友達ととても`が踏む——自明なfalse positiveを見落とし、batteryが即検出。guardはを/は/が/に/へのみに限定。(2) heredoc経由で``がchr(1)に化ける既知のescaping hazardを再踏——write toolでpatch script化する運用を厳守する。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #499: present adj degree adverb(`めちゃくちゃ忙しい`)
 
 - slang probeで発見: `今日めちゃくちゃ忙しい`がreject——present adj frameにdegree adverb slotが無かった。めっちゃ/まじで/普通に/ガチで等のslang adverb付きevent writeは既に一通り通ることを確認(parse coverageの深部到達の証左)。degreeはsurfaceにtruthful保持。

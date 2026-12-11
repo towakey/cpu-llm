@@ -2185,6 +2185,24 @@ def parse_event_write(content):
             if arranged_topic is not None:
                 event = canonical_time_word(arranged.group("time"), future=True) + arranged_topic + "を" + arranged_dict + "予定"
                 return arranged_topic, event
+    # malformed-input corruption guards: typos must not become garbage memories — honest
+    # fallback costs nothing, a wrong surface/index key corrupts retrieval
+    # doubled particles (`映画をを見た`), a particle directly after the leading time word
+    # (`昨日を映画を見た` — the time word becomes a garbage topic), and exact repetition of the
+    # leading time word (`昨日昨日映画を見た` — the second copy fuses into the topic)
+    if re.search(r"(をを|はは|がが|にに|へへ)", normalized):
+        return None
+    time_lead = re.match(EVENT_TIME_PATTERN, normalized)
+    if time_lead:
+        rest_after_time = normalized[time_lead.end():]
+        if rest_after_time.startswith(("を", "が")):
+            return None
+        if rest_after_time.startswith(time_lead.group(0)):
+            return None
+    # reduplicated verb ending (`見た見た`/`食べた食べた`): the same 2-5 char past-form block twice
+    reduplicated = re.search(r"((?:[^。？]{1,4}?)(?:た|ました))\1(?:の)?。?$", normalized)
+    if reduplicated:
+        return None
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized):

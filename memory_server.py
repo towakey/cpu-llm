@@ -5382,6 +5382,9 @@ def parse_time_query(content):
     # `何かした？` is often classified yes/no, but the event list IS the correct answer to
     # both readings: empty means no, non-empty IS what happened. って is casual topicalization
     # of the time word. `昨日の出来事は？` is the same listing question
+    match = re.fullmatch(r"(?:午前中|午前|午後|朝|昼|夜|夕方|晩)は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return "今日", False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の出来事は?[?？]", content)
     if match:
         return match.group(1), False

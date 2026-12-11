@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #456: bare daypart-scoped query(`午後は何したの？`)
+
+- bare daypart queryをimplicit今日解決——write側のbare daypart expansionと整合。day-level memoryはdaypartでfilterできないため回答は当日全件(impreciseだがtruthful、documented limitation)。
+- 検証: event 1116 assertions false 0、correction/count 0 false、realworld/crowding無退行。
+
 ## 2026-12-12 #455: degree adverb付きevaluative state(`すごく楽しかった`)
 
 - `すごく/とても/めっちゃ`等のdegree adverb付きadj state/topic evalを受理——frame matchはstrip後、surfaceはtruthfulな原文保持。time-word後位置(`昨日はすごく楽しかった`)とtopicは後位置(`昨日映画はすごく面白かった`)の両方対応。

@@ -1095,6 +1095,11 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+remember_write = post("きのう講演会を聞いたって覚えておいて")
+remember_query = post("講演会を聞いた？")
+remember_stored = "講演会" in remember_query
+remember_unwrap_ok = srv.unwrap_remember_command("昨日映画を見たって覚えておいて") == "昨日映画を見た"
+remember_state_preserved = srv.unwrap_remember_command("映画を覚えてる") == "映画を覚えてる"
 noise_write = post("昨日落語会を見たwww")
 noise_query = post("落語会を見た？")
 noise_canonical = "昨日落語会を見た" in noise_query and "www" not in noise_query
@@ -2154,6 +2159,9 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "remember_stored": remember_stored,
+    "remember_unwrap_ok": remember_unwrap_ok,
+    "remember_state_preserved": remember_state_preserved,
     "noise_canonical": noise_canonical,
     "noise_bang_ok": noise_bang_ok,
     "noise_wara_ok": noise_wara_ok,

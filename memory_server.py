@@ -4666,10 +4666,24 @@ def messages_to_prompt(messages):
     return "\n".join(lines) + "\n応答: " if lines else "応答: "
 
 
+REMEMBER_COMMAND_RE = re.compile(r"^(?P<inner>.+?)(?:って|ことを?)(?:覚えて|おぼえて)(?:おいて|いて|ください)?[。！!]?$")
+
+
+def unwrap_remember_command(content):
+    # explicit memory-directed commands (`映画を見たって覚えておいて`) unwrap to the inner
+    # statement, which still goes through full write validation. state forms (`覚えてる/いる`)
+    # do not match: they end in る, not the imperative te-form
+    match = REMEMBER_COMMAND_RE.fullmatch(content.strip())
+    if match and len(match.group("inner")) >= 4:
+        return match.group("inner")
+    return content
+
+
 def latest_user_memory_text(messages):
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
+            content = unwrap_remember_command(content)
             event_cancellation = parse_event_cancellation(content)
             if event_cancellation:
                 cancel_topic, cancel_events, cancel_date = event_cancellation

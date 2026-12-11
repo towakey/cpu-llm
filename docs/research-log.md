@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #336: 記憶指示コマンド(`Xって覚えておいて`)対応
+
+- memory-centric agentの実使用で自然な`昨日映画を見たって覚えておいて`/`ことを覚えて`がhonest fallbackでmemory化されなかった。imperative te-form wrapperを剥がし、inner statementを通常の全write validationへ通す設計——innerが不正なら従来通りfallbackなので汚染リスクは増えない。
+- state formとの区別: `映画を覚えてる/覚えている`(私が覚えている)は`る`で終わりimperative te-formと一致しないため誤unwrapされないことをtest確認。
+- `東京は日本の首都ですって覚えて`のfact指示も動作。
+- 検証: event suite **1000 assertions** false 0(新規3件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `Xのことは忘れて`のtargeted forgetting command(deletion semanticsはcorrection系に存在するが命令形未対応)、`メモして`系の薄い指示。
+
 ## 2026-12-11 #335: casual trailing noise strip(`!`/`www`/`笑`)
 
 - probeで発見: `昨日映画を見た！`/`見たwww`/`見た(笑)`のようなcasual trailing noiseがあるとwrite全体がrejectされmemoryが完全に失われていた(corruptionではなくlossだが頻出)。末尾の`!！…~〜`/`w/ｗ`(1-4個)/`^^`/`(笑)`/`笑`をstripしてからparse。fact pathにも適用。

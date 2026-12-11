@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #389: width512-3000でlength-6退行解消+`なきゃ`obligation対応
+
+- **scaling科学の進展**: width512を3000iterで学習し直したところ#380のlength-6退行(48/49)が**解消し49/49**。退行は容量/干渉の問題ではなくtransplant希釈+iter不足だったと確認。width512-3000はフルバッテリ無退行: event 1099/1099・correction 219/219・realworld 82/82・crowding 20/20+7/7・scaling 49/49(`checkpoints/japanese_width512_doc3000_seed1337.pt`として保存)。**width scalingはiter比例の学習コストで正しくconsolidateされる**——padded transplantはwidth方向の有効なscaling手法と確認。
+- **採用判断**: width512-3000は基準充足だがデフォルトはwidth256のまま——現行vocab/copy構造では512の追加容量に測れる利益が無く、per-step latencyだけ増える。データ/語彙がスケールした時点で再評価。width256が sweet spot という正直な結論。
+- `牛乳買わなきゃ`/`歯医者行かなきゃ`/`宿題しなきゃ`obligation対応——日常で最頻出のpending-task形式。negative stemは列挙、surface verbatim(obligationのままtruthful)、event_is_futureをなきゃ語尾へ拡張しupcoming listingで正しくretrieve。
+- 検証: event suite 1099 assertions false 0、correction 219/219無退行(nakya regression test追加済み、次回runから1100件)。
+
 ## 2026-12-11 #388: `やっぱり明後日になった`reschedule announcement対応
 
 - `やっぱり(time)になった`の予定変更announcement形式をdate-only correctionへ追加(`に変更`無しの自然形)。discourse上の直近future plan一意ruleでredate——`明日は何かある？`から消え`明後日`へ正しく移動。

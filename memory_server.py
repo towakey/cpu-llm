@@ -1440,7 +1440,7 @@ def event_is_future(event):
     # movement events carry に/へ and suru-events no particle at all; the endswith check
     # is boundary-insensitive, so the particle is optional with a non-greedy topic
     match = re.match(r"^[^を]{1,15}?(?:を|に|へ)?(?P<action>.+)", rest)
-    return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます")))
+    return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます") or match.group("action").endswith("なきゃ") or match.group("action").endswith("なきゃ。")))
 
 
 def event_is_negative(event):
@@ -2114,6 +2114,23 @@ def parse_event_write(content):
         if is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
+    # obligation `牛乳買わなきゃ`/`歯医者行かなきゃ`/`宿題しなきゃ` — a stated need to act, the most
+    # common everyday pending-task form. negative stems are lexicon-dependent, so enumerated.
+    # surface verbatim: the obligation reading stays truthful (we do not claim a settled plan)
+    nakya = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
+        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|送ら|し|勉強し|予約し|確認し|掃除し|準備し)なきゃ(?:。|$)",
+        normalized,
+    )
+    if nakya:
+        stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "準備し": "準備", "食べ": None, "寝": None, "起き": None}
+        obj = nakya.group("object")
+        if obj is None and stem_topic.get(nakya.group("stem")):
+            obj = stem_topic[nakya.group("stem")]
+        if obj is None:
+            obj = nakya.group("stem")
+        return obj, normalized
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
     # statements that are facts, not episodes

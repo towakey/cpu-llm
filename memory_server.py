@@ -2355,6 +2355,10 @@ def parse_event_write(content):
     present_adj = re.fullmatch(r"(?:(?P<time>今日|今))?(?:は)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<adj>忙しい|暇)(?P<copula>だ|です)?(?:の)?。?", normalized)
     if present_adj:
         return present_adj.group("adj"), "今日" + (present_adj.group("degree") or "") + present_adj.group("adj") + (present_adj.group("copula") or "")
+    present_continuous = re.fullmatch(r"(?:(?P<time>今日|今|最近))?(?:は|なんか)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<stem>疲れ|落ち込ん|落ちこん|凹ん|へこん|イライラし|モヤモヤし|緊張し)(?P<te>てる|ている|ています|てます|でる|でいる|でいます)(?:の)?。?", normalized)
+    if present_continuous:
+        stem = present_continuous.group("stem")
+        return stem, "今日" + (present_continuous.group("degree") or "") + stem + present_continuous.group("te")
     future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています)(?:だ|です)?(?:の)?。?", normalized)
     if future_adj_state:
         if not is_strictly_future_write_time(future_adj_state.group("time")):

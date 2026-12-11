@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #530: present continuous emotional state
+
+- `落ち込んでる`/`疲れてる`/`イライラしてる`——companion中核の感情開示。present_adj同列の今日canonicalize。既存progressive frameが先にmatchするのでdegree(`ちょっと`)は落ちる——nuance損失だがfabricationではないと判断し正直記録。
+- emotion probeで`最悪の一日だった`/`喧嘩した`/`いいことがあった`/`先週は楽しかった`は全てtruthful recall確認済み。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #529: nakya stem拡張(提出し/やら/返さ/払わ)
 
 - `プレゼンの資料を提出しなきゃ`/`宿題をやらなきゃ`/`メールを返さなきゃ`/`家賃を払わなきゃ`——義務表現の残存頻出stem。提出しはcommunication stems同様topic`提出`でindex整合。

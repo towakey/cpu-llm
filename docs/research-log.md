@@ -5591,3 +5591,15 @@ latency profileで read-only query 1回につき `atomic_torch_save` が2回(各
 - event query: 21-27ms、unknown query: 3ms
 
 結論: 全てCPU実用域。残るcold costはwrite-encodingで、これは#314の知見(neural=write専用)と一致。write path自体は既に数ms/entryなので、さらなる最適化よりparser/discourse設計frontierの方が価値が大きい。
+
+## 2026-12-11 #319: semantic duplicate write-time merge(不採用・negative result)
+
+past event敬常体restatement(`昨日映画を見た`+`昨日映画を見ました`)がindex内に2 surface残る問題に対し、write時に既存surfaceへcanonicalizeしてmergeする変更を試みたが**不採用**。
+
+理由:
+
+- 既存設計は意図的にnondestructive(index両surface保持、display側で`without_duplicate_past_surfaces`dedupe)で、`test_server_event_memory.py`の`semdup_*`テスト群(14件)がこの契約を明示的にencodeしていた
+- merge版はcount semanticsを悪化させた: restatement(同一occurrenceの言い換え)が`2回`表示になってしまう。現行nondestructive版はcount==1 guard付きgroupingで正しく1 occurrence扱い
+- baseline計測で user-visible behaviorは既に正しいことを確認: display dedupe正確、correctionは両surfaceをまとめてcollapse、count queryはgroup-aware
+
+教訓: index重複はmemory効率上のnoiseだがcorrectness問題ではない。effortはuser-visible bugへ向けるべき。semantic duplicate自体は解決済みとみなしてよい。

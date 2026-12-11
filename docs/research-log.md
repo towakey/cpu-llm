@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #520: shimau completive aspect lying修正
+
+- `鍵をなくしてしまった`→`鍵なくした？`がdenial——shimauはaspectであって別eventではない。tekita normalizerと同列の`shimau_base_action`で`て/でしまった(いました)`をplain pastに正規化して比較。answerはfull surfaceでtruthful。
+- 併せて確認: compound verb completion(`見終わった`/`書き終わった`)、`乗り過ごした`、寝坊等は既にpass。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #519: modifier-prefix compound extraction(layer consistency完成)
 
 - `プレゼントいつ買ったっけ`→`昨日クリスマスプレゼントを買った`——object extractionをmodifier-prefix透過に統一(possessor/adjective個別carve-outを廃しparticle-free noun run一般化)。#518 retrieval拡張と合わせてlying-class解消。`クリスマスプレゼント`/`期末テスト`いずれのquery形でもtruthful surface。

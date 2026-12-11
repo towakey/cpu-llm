@@ -4763,14 +4763,21 @@ def tekita_base_action(action):
     return action
 
 
+def shimau_base_action(action):
+    for aux, ending in (("てしまった", "た"), ("でしまった", "だ"), ("てしまいました", "た"), ("でしまいました", "だ")):
+        if action.endswith(aux):
+            return action[:-len(aux)] + ending
+    return action
+
+
 def past_action_surface_match(action_a, action_b):
     for particle in ("から", "に", "へ"):
         if action_a.startswith(particle) or action_b.startswith(particle):
             if not action_a.startswith(particle) or not action_b.startswith(particle):
                 return False
             return past_action_surface_match(action_a[len(particle):], action_b[len(particle):])
-    action_a = tekita_base_action(action_a)
-    action_b = tekita_base_action(action_b)
+    action_a = shimau_base_action(tekita_base_action(action_a))
+    action_b = shimau_base_action(tekita_base_action(action_b))
     if action_a == action_b:
         return True
 

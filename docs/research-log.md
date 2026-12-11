@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #371: indirect question`見たかどうか教えて`対応
+
+- `映画を見たかどうか教えて`/`見たかどうか`をconfirmation questionとして解決——`かどうか(教えて...)`をstripして`？`へ正規化。request frame付きindirect questionは日常会話で頻出。
+- 検証: event suite **1075 assertions false 0**(新規1件)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 並行作業としてwidth256 scale-up学習(N_EMBD 96→256 padded width transplant、documented recipe厳守)をGPUで進行中——ユーザー要求「v0.1性能でいいのでスケールさせたものが欲しい」に対応。
+
 ## 2026-12-11 #370: よね confirmation questionのfalse memory化阻止とwo-drop count query lying修正
 
 - interrogative probe第2ラウンドで**critical発見**: `昨日パリに行ったよね`が`はい。`でWRITE化——よねは確認questionなのに casual emphasisとしてwrite regexに含まれていた。**存在しないeventを聞くだけでfalse memoryが作られる**最悪class。`よ/ね`はstatement emphasisとして残し`よね`のみwrite reject。query側は`よね`を`っけ`同様stripしてconfirmation解決——`昨日映画を見たよね`は正しくevent応答、存在しなければhonest empty応答。

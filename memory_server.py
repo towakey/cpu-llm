@@ -4508,6 +4508,10 @@ def parse_negative_casual_event_query(content):
 
 
 def parse_experience_casual_query(content):
+    # indirect questions `見たかどうか(教えて)` are the same confirmation question embedded
+    # in a request frame
+    content = re.sub(r"かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?[。？]?$", "？", content)
+    content = re.sub(r"かどうか[？?]?$", "？", content)
     # っけ/かな/かしら are interrogative-only markers; users often drop the question mark after them
     if re.search(r"(?:っけ|っけか|かな|かしら)$", content):
         content = content + "？"

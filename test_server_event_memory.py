@@ -1145,6 +1145,8 @@ yone_write_blocked = srv.parse_event_write("昨日パリに行ったよね") is 
 post("昨日ちらし寿司を食べた")
 count_wodrop = post("ちらし寿司何回食べた？")
 count_wodrop_ok = "ちらし寿司" in count_wodrop and "覚えていません" not in count_wodrop
+post("昨日御神酒を飲んだ")
+kadouka_ok = "御神酒" in post("御神酒を飲んだかどうか教えて")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2344,6 +2346,7 @@ result = {
     "yone_query_ok": yone_query_ok,
     "yone_write_blocked": yone_write_blocked,
     "count_wodrop_ok": count_wodrop_ok,
+    "kadouka_ok": kadouka_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

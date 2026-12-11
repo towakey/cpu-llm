@@ -2023,7 +2023,21 @@ def future_plan_write_text(normalized):
     return text
 
 
+
+def resolve_bare_weekend(content):
+    match = re.match(r"^週末(?=[にはの])", content.strip())
+    if not match:
+        return content
+    past = bool(re.search(r"(?:た|ました|だった|なかった|ませんでした)(?:の|ん)?(?:です|だ)?[。？?]?$", content))
+    today = current_date()
+    if past:
+        compound = "今週末" if today.weekday() in (5, 6) else "先週末"
+    else:
+        compound = "今週末"
+    return compound + content.strip()[len("週末"):]
+
 def parse_event_write(content):
+    content = resolve_bare_weekend(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
     stripped_content = content.strip()
@@ -5086,6 +5100,7 @@ def casual_structured_query_body(content):
 
 
 def parse_time_query(content):
+    content = resolve_bare_weekend(content)
     # casual recall questions often drop the question mark after っけ
     if re.fullmatch(r".+(?:っけ|っけか)", content):
         content = content + "？"

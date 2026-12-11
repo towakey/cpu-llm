@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #401: bare週末のdirection-aware解決
+
+- `週末に映画を見た`が`映画を週末に見た`という**語順破壊surface**にcorruptされていた実bugを修正——bare週末はEVENT_TIME_PATTERNに無く、に-adjunctとして変な経路で拾われていた。
+- 書き込み・query両方でleading bare週末をdirection解決: future→今週末、past→先週末(土日当日は今週末)。`週末の予定は？`queryも通る。
+- delimiter-less `週末何した`はcompound ambiguityで未対応のまま(既存設計どおり)。
+- 検証: event suite 1106 assertions false 0、correction 221/221、weekmonth全true無退行。
+
 ## 2026-12-11 #400: bare曜日のdirection-aware解決(未来=次回/過去=直近)
 
 - **実bug修正**: 旧reject guardは`る/ます/予定/つもり`終わりだけ捕捉し、`行く`のく終わりfuture動詞をすり抜けさせていた——`土曜日に買い物に行く`が**直前の土曜(過去)にmisdate**されて記憶されるlying-class bugだった。

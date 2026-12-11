@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #392: `じゃあおやすみ`leading noise対応
+
+- 挨拶/社交noiseのleading`じゃあ`/`それじゃ`/`じゃ`をstripしてlookup。remainderがnoise tableにある場合のみ適用なのでquery corruption無し。
+- 検証: event suite **1102 assertions false 0**無退行。
+- memory_dim128探索runはiter 500/1500通過中。
+
 ## 2026-12-11 #391: は-marked daypart(`昼はラーメン食べた`)対応
 
 - `昼は`/`夜は`/`朝は`のは-marked daypartも今日へexpand(に-formと同じwrite/query不整合class)。`今日の昼は`はnormalizeが既に処理するためprependだけで通る。

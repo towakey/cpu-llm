@@ -709,6 +709,8 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "困った": "困り", "困りました": "困り",
     "働いた": "働き", "働きました": "働き",
     "帰った": "帰り", "帰りました": "帰り",
+    "食べた": "食べ", "食べました": "食べ",
+    "飲んだ": "飲み", "飲みました": "飲み",
 }
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -735,6 +737,8 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "困る": "困り", "困ります": "困り",
     "働く": "働き", "働きます": "働き",
     "帰る": "帰り", "帰ります": "帰り",
+    "食べる": "食べ", "食べます": "食べ",
+    "飲む": "飲み", "飲みます": "飲み",
 }
 EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -754,6 +758,7 @@ EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE = {
     "遊ばない": "遊び", "泣かない": "泣き", "笑わない": "笑い",
     "休まない": "休み", "話さない": "話", "歌わない": "歌",
     "踊らない": "踊り", "困らない": "困り", "働かない": "働き", "帰らない": "帰り",
+    "食べない": "食べ", "飲まない": "飲み",
 }
 EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS = {
     **EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE,
@@ -1295,6 +1300,8 @@ MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "行かなかった": "行った", "行きませんでした": "行きました",
     "来なかった": "来た", "来ませんでした": "来ました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
+    "食べなかった": "食べた", "食べませんでした": "食べました",
+    "飲まなかった": "飲んだ", "飲みませんでした": "飲みました",
     "向かわなかった": "向かった", "向かいませんでした": "向かいました",
     "寄らなかった": "寄った", "寄りませんでした": "寄りました",
     "着かなかった": "着いた", "着きませんでした": "着きました",
@@ -1339,6 +1346,8 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "困らなかった": "困った", "困りませんでした": "困りました",
     "働かなかった": "働いた", "働きませんでした": "働きました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
+    "食べなかった": "食べた", "食べませんでした": "食べました",
+    "飲まなかった": "飲んだ", "飲みませんでした": "飲みました",
 }
 
 
@@ -1392,6 +1401,49 @@ def parse_movement_intransitive_chain_write(normalized):
         + match.group("action")
     )
     return topic, event
+
+
+ACTIVITY_TE_ACTIONS = {
+    "食べて": ("食べ", "食べた"),
+    "飲んで": ("飲み", "飲んだ"),
+}
+EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<first_quantity>" + EVENT_QUANTITY_CORE + r")?(?P<activity>" + "|".join(ACTIVITY_TE_ACTIONS) + r")(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
+
+
+def parse_activity_intransitive_chain_write(normalized):
+    match = EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    topic = ACTIVITY_TE_ACTIONS[match.group("activity")][0]
+    event = (
+        time_word
+        + event_adjunct_from_match(match)
+        + (match.group("first_quantity") or "")
+        + match.group("activity")
+        + (match.group("quantity") or "")
+        + match.group("action")
+    )
+    return topic, event
+
+
+def activity_intransitive_chain_parts(topic, event):
+    match = EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE.fullmatch(event)
+    if not match:
+        return None
+    activity = ACTIVITY_TE_ACTIONS[match.group("activity")]
+    if activity[0] != topic:
+        return None
+    return event_adjunct_from_match(match) + (match.group("first_quantity") or ""), activity[1]
 
 
 MOVEMENT_TE_TO_PAST = {
@@ -1697,6 +1749,10 @@ def parse_event_write(content):
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
+    if "を" in normalized and re.search(r"(?:食べて|飲んで)[^をは？\s、。]{0,15}$", first_object_prefix):
+        # `食べて映画を見た` is an activity+object chain, not an object named `食べて映画`;
+        # the full chain schema is still unsupported, so reject rather than indexing garbage
+        return None
     if "を" in normalized:
         chain_probe = EVENT_WRITE_RE.fullmatch(normalized)
         if chain_probe:
@@ -1705,6 +1761,9 @@ def parse_event_write(content):
                 # `映画を見て寝なかった` is not a negative movie event, and `見ないで寝た`
                 # is not a positive one; mixed-polarity chains need a real multi-event schema
                 return None
+    activity_intransitive_chain = parse_activity_intransitive_chain_write(normalized)
+    if activity_intransitive_chain:
+        return activity_intransitive_chain
     movement_intransitive_chain = parse_movement_intransitive_chain_write(normalized)
     if movement_intransitive_chain:
         return movement_intransitive_chain
@@ -3615,6 +3674,11 @@ def event_compound_topics(event):
         if movement_chain:
             chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(movement_chain.group("action"))
             return [chain_topic] if chain_topic and chain_topic != movement_chain.group("topic") else []
+        activity_chain = EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE.fullmatch(event)
+        if activity_chain:
+            chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(activity_chain.group("action"))
+            first_topic = ACTIVITY_TE_ACTIONS[activity_chain.group("activity")][0]
+            return [chain_topic] if chain_topic and chain_topic != first_topic else []
         return []
     action = event[boundary + 1:]
     main_topic = event[:boundary]
@@ -4125,9 +4189,8 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
     query_parts = semantic_event_action_parts(topic, query_event)
-    event_parts = semantic_event_action_parts(topic, event)
-    if not event_parts:
-        event_parts = movement_intransitive_chain_parts(topic, event)
+    chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event)
+    event_parts = chain_event_parts or semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:

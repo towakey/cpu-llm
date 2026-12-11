@@ -5394,3 +5394,19 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **679/679**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 20ms、event write 13ms、event query 23ms、日本語wiki query 26ms(median瞬間値)でCPU実用性を維持。
 
 判断: **採用**。full surfaceを両topicへindexするため情報を失わず、confirmation queryもfirst/last eventどちらにも答えられる。残るlimitationはchainが1つのsurface eventであり部分correctionではwhole surfaceを消す保守挙動になること、mixed polarity chainはrejectのまま、future chain(`明日家に帰って寝る`)やobjectless transitive chain(`食べて寝た`)は未対応、因果/順序typeは持たないこと。
+
+## 2026-12-11 #307: objectless食べる/飲むとactivity chain(採用)
+
+#306後のprobeで、bare `昨日食べた`/`昨日飲んだ`が未対応なだけでなく、`昨日食べました`がobjectless suru parserによりtopic `食べま`+`した`へsilent corruptionすることが分かった。`飲みました`も同じ型。object省略の`食べた/飲んだ`は日本語では自然なactivity叙述なので、transitive objectを invent せずintransitive-likeなactivity eventとして扱うのが安全。
+
+実装:
+
+- `食べた/食べました`、`飲んだ/飲みました`をactivity eventとして追加し、`食べま`/`飲みま`というgarbage topic化を防止
+- future(`明日食べる`/`明日飲みます`)、negative(`食べなかった`/`飲まなかった`)、correction、cancellationを既存intransitive機構へ接続
+- `いっぱい食べた`などpositive quantityもsurface保持。旧testのreject期待はcoverage拡張に伴いparse期待へ更新
+- `食べて寝た`/`飲んで寝た`はfull surfaceをfirst activity topicと終端intransitive topicの両方へindexし、`食べた？`/`飲んだ？`/`寝た？`のどちら側からも照合
+- `食べて寝なかった`のmixed polarity chainと、`食べて映画を見た`のactivity+object chainはschema未対応のため、garbage topic化するよりconservativeにreject
+
+検証: event suite **692/692**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 11ms、event write 13ms、event query 23ms、日本語wiki query 21ms(median瞬間値)でCPU実用性を維持。
+
+判断: **採用**。頻出なobjectless activityを自然に扱え、`食べました`系の実害bugもseed範囲では解消した。残るlimitationは`読みました`/`書きました`等他のbare transitive politeが同型の`読みま`topicへ corruptionし得ること、activity+object chain本体はreject、future chainやmixed polarity chainは未対応、object省略内容のdiscourse補完はしていないこと。

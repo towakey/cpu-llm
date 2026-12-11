@@ -651,7 +651,7 @@ quantity_parse_ok = all(
         ("昨日たくさんの本を読んだ", ("本", "昨日本をたくさん読んだ")),
     )
 )
-quantity_objectless_rejected = srv.parse_event_write("昨日いっぱい食べた") is None
+quantity_objectless_parse_ok = srv.parse_event_write("昨日いっぱい食べた") == ("食べ", "昨日いっぱい食べた")
 saved_discourse = (srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD)
 post("57日前たくさん豆乳を飲んだ")
 quantityneg_write_ack = post("いや、57日前たくさん豆乳を飲まなかった")
@@ -1348,6 +1348,39 @@ te_chain_extra_topics_ok = all(
         ("昨日家に帰って寝た", "寝"),
     )
 )
+objectless_activity_write = post("161日前食べた")
+srv.memory_state = None
+objectless_activity_query = post("161日前食べた？")
+objectless_activity_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日食べた", ("食べ", "昨日食べた")),
+        ("昨日食べました", ("食べ", "昨日食べました")),
+        ("昨日飲んだ", ("飲み", "昨日飲んだ")),
+        ("昨日食べなかった", ("食べ", "昨日食べなかった")),
+        ("明日食べる", ("食べ", "明日食べる予定")),
+        ("明日飲みます", ("飲み", "明日飲みます")),
+    )
+)
+objectless_activity_correction_write = post("162日前飲んだ")
+objectless_activity_correction_ack = post("いや、162日前飲まなかった")
+srv.memory_state = None
+objectless_activity_negative_query = post("162日前飲まなかった？")
+objectless_activity_future_write = post("明日食べる")
+objectless_activity_cancel_ack = post("やっぱり明日食べない")
+objectless_activity_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("食べ", []))
+activity_chain_write = post("163日前食べて早く寝た")
+srv.memory_state = None
+activity_chain_first_query = post("163日前食べた？")
+srv.memory_state = None
+activity_chain_second_query = post("163日前寝た？")
+activity_chain_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日食べて寝た", ("食べ", "昨日食べて寝た")),
+        ("昨日飲んで早く寝た", ("飲み", "昨日飲んで早く寝た")),
+    )
+) and srv.parse_event_write("昨日食べて寝なかった") is None and srv.parse_event_write("昨日食べて映画を見た") is None
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1951,6 +1984,23 @@ result = {
     "te_chain_negative_rejected": te_chain_negative_rejected,
     "te_chain_transitive_negative_preserved": te_chain_transitive_negative_preserved,
     "te_chain_extra_topics_ok": te_chain_extra_topics_ok,
+    "objectless_activity_write_exact": objectless_activity_write == "はい。",
+    "objectless_activity_query_exact": objectless_activity_query == "161日前食べた。",
+    "objectless_activity_query_actual": objectless_activity_query,
+    "objectless_activity_parse_ok": objectless_activity_parse_ok,
+    "objectless_activity_correction_write_exact": objectless_activity_correction_write == "はい。",
+    "objectless_activity_correction_ack": objectless_activity_correction_ack == "はい。",
+    "objectless_activity_negative_exact": objectless_activity_negative_query == "162日前飲まなかった。",
+    "objectless_activity_negative_actual": objectless_activity_negative_query,
+    "objectless_activity_future_write_exact": objectless_activity_future_write == "はい。",
+    "objectless_activity_cancel_ack": objectless_activity_cancel_ack == "はい。",
+    "objectless_activity_cancel_empty": objectless_activity_cancel_empty,
+    "activity_chain_write_exact": activity_chain_write == "はい。",
+    "activity_chain_first_query_exact": activity_chain_first_query == "163日前食べて早く寝た。",
+    "activity_chain_first_query_actual": activity_chain_first_query,
+    "activity_chain_second_query_exact": activity_chain_second_query == "163日前食べて早く寝た。",
+    "activity_chain_second_query_actual": activity_chain_second_query,
+    "activity_chain_parse_ok": activity_chain_parse_ok,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,
@@ -2083,7 +2133,7 @@ result = {
     "quantity_write_exact": quantity_write == "はい。",
     "quantity_query_exact": quantity_query == "42日前資料をたくさん読んだ。",
     "quantity_parse_ok": quantity_parse_ok,
-    "quantity_objectless_rejected": quantity_objectless_rejected,
+    "quantity_objectless_parse_ok": quantity_objectless_parse_ok,
     "quantityneg_correction_ack": quantityneg_write_ack == "はい。",
     "quantityneg_correction_gone": quantityneg_query == "豆乳の経験はまだ覚えていません。",
     "quantityneg_correction_actual": quantityneg_query,

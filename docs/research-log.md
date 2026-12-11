@@ -5664,6 +5664,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #342: fusion防止adverb追加と`また`の設計判定理解
+
+- multi-turn probeで発見: `昨日偶然映画を見た`/`たまたま`/`ちょうど`が`偶然映画`等のfake topicに融合するcorruption。`偶然/たまたま/ちょうど/ついに/遂に`をEVENT_LEAD_ADVERB_REへ追加してstrip。
+- **negative result/lesson**: `また`も同時に追加したが`short_adverbs_rejected`/`noun_prefix_parse_ok`のregressionで検出——`またたびを使った`のobject noun prefixと衝突し、previous sessionが`また`を**意図的にreject**する設計だったことが判明。`また映画を見た`と`またたびを使った`はlexicon無しでは区別不可能。`また`はrevertしdocumented tradeoffを維持。bare`も`は`今日もちを食べた`との区別が不可能で最初からskip。
+- 検証: event suite 1018 assertions false 0(新規5件+既存regression解消)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `も/また`のadditive/repetition nuance喪失(morphology級)、`もちろん`。
+
 ## 2026-12-11 #341: `最近何をした？`をtrailing 7日range query化
 
 - multi-turn probeで発見: 昨日のevent存在下で`最近何をした？`が`最近の経験はまだ覚えていません`というmisleading応答。`最近`は本質的にvagueだが、回答はexact date surfaceを伴うためselection windowだけの問題——trailing 7日のdocumented approximationとして`time_range`へ追加(shortcut comment付き、upgrade pathはusage log較正)。

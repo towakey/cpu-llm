@@ -1095,6 +1095,12 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+guzen_write = post("昨日偶然文楽を見た")
+guzen_query = post("文楽を見た？")
+guzen_stored_ok = "昨日文楽を見た" in guzen_query
+guzen_ok = srv.parse_event_write("昨日偶然映画を見た") == ("映画", "昨日映画を見た")
+tamatama_ok = srv.parse_event_write("昨日たまたま映画を見た") == ("映画", "昨日映画を見た")
+mochi_safe = srv.parse_event_write("昨日もちを食べた") == ("もち", "昨日もちを食べた")
 saikin_recent_write = post("昨日能楽を見た")
 saikin_old_write = post("10日前雑煮を食べた")
 saikin_query = post("最近何をした？")
@@ -2186,6 +2192,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "guzen_stored_ok": guzen_stored_ok,
+    "guzen_ok": guzen_ok,
+    "tamatama_ok": tamatama_ok,
+    "mochi_safe": mochi_safe,
     "saikin_recent_included": saikin_recent_included,
     "saikin_old_excluded": saikin_old_excluded,
     "yotei_nanda_ok": yotei_nanda_ok,

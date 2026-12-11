@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #495: adjective-prefixed object retrieval(部分対応)
+
+- sports/hobby probeで発見: `新しいゲームを買った`がtopic`新しいゲーム`にindexされ、`ゲームの経験は？`がdenial——memory exists lying-adjacent。`新しいXを買った`は買い物talkで最頻出。
+- 実装: #486のpossessor suffix retrievalを拡張——key末尾がquery topicに一致し、prefix部分がseed adjective(新しい/大きい/小さい/古い/可愛い等)ならretrieve。surfaceはfull objectを保持するのでtruthful。denialをretrievalに変えるだけでcorrect answerを壊さないbounded design。
+- 残件: `ゲームいつ買ったっけ`のwhen-queryはstructured positive filterがobject一致を要求し`新しいゲーム`≠`ゲーム`でreject——filter semanticは部品抽出級の深い問題で未対応。topic identity問題(synonymy家族)の一部。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #494: active cessation cancellation(`Xをキャンセルした`)
 
 - arrangement lifecycle probeで発見: `来週歯医者を予約した`→`やっぱり歯医者をキャンセルした`が効かずplanが残る——userが明示的にcancelしたのにmemoryが残るのはlying-adjacent。既存coverageはmovement cessation(`行くのをやめた`)とpassive wa-cancel(`キャンセルになった`)のみで、active object cessationが無かった。

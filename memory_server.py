@@ -6522,9 +6522,14 @@ class Handler(BaseHTTPRequestHandler):
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__") or candidate_topic == event_topic:
                                     continue
-                                if candidate_topic.endswith(event_topic) and "の" in candidate_topic:
-                                    topic_events = list(candidate_events)
-                                    break
+                                if candidate_topic.endswith(event_topic):
+                                    # adjective-prefixed objects (`新しいゲームを買った` -> query `ゲームいつ買ったっけ`):
+                                    # same truthful-suffix logic as possessor keys — the surface
+                                    # carries the full object, the adjective is just a modifier
+                                    adj_prefix = candidate_topic[:-len(event_topic)]
+                                    if "の" in candidate_topic or adj_prefix in ("新しい", "大きい", "大きな", "小さい", "小さな", "古い", "可愛い", "かわいい"):
+                                        topic_events = list(candidate_events)
+                                        break
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)
                             casual_negative = parse_negative_casual_event_query(structured_query_body)

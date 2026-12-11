@@ -5645,3 +5645,11 @@ probeで発見: `何を覚えてる？`がfact query pathに誤routingされ、`
 検証: event 953 assertions false 0(test追加: 163 topics規模でもcompact応答)、correction/count/realworld/crowding/memory scaling/reliability全て無退行。
 
 limitation: importance orderingなし(insertion order)、件数超過分のpagingなし、`何でも覚えてる？`(yes/no強調形)は未対応でhonest fallback。
+
+## 2026-12-11 #324: 行ってきた(round-trip movement)対応
+
+probe round4で`昨日ジムに行ってきた`がfallbackと確認。日常会話で非常に頻出のround-trip movement。`MOVEMENT_PAST_ACTIONS`に`行ってきました/行ってきた`を追加し、surface保持で記憶。correction(`いや、...行かなかった`)もcross-form matchで動作確認。
+
+検証: event 960 assertions false 0(test追加: write/query/cancel)、correction/count/realworld/crowding/memory scaling無退行。
+
+同probeの残gap(全てhonest fallbackで破綻なし): particle-less movement(`ジム行ってきた`)、`今日は早く寝る`(今日はpast+future混在でdesign上reject)、`食べちゃった`のcanonical化(surface保持で記憶はされるがcorrection matchは弱い。形態素解析なしの`書いちゃった`型godanと`見ちゃった`型ichidanの区別がつかないためcanonical化は不採用)。

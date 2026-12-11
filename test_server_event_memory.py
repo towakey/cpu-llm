@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+ittekita_write = post("26日前美術館に行ってきた")
+srv.memory_state = None
+ittekita_query = post("美術館の経験は？")
+ittekita_cancel = post("いや、26日前美術館に行かなかった")
+srv.memory_state = None
+ittekita_after = post("美術館の経験は？")
+ittekita_parse_ok = srv.parse_event_write("昨日ジムに行ってきた") == ("ジム", "昨日ジムに行ってきた")
 inventory_empty = post("何を覚えてる？")
 inventory_filled = post("覚えていることを教えて")
 mo_write = post("25日前蕎麦も打った")
@@ -2084,7 +2091,14 @@ result = {
     "movement_cessation_adjunct_index_empty": movement_cessation_adjunct_index_empty,
     # the topic-experience unknown reply embeds the topic itself, so check the event surface
     "negmove_gone": "行く" not in negmove_after,
-    "mo_write_exact": mo_write == "はい。",
+    "mo_write_exact": mo_write == "はい。",    "ittekita_write_exact": ittekita_write == "はい。",
+    "ittekita_query_exact": ittekita_query == "26日前美術館に行ってきた。",
+    "ittekita_query_actual": ittekita_query,
+    "ittekita_cancel_exact": ittekita_cancel == "はい。",
+    "ittekita_cancel_negative": ittekita_after == "26日前美術館に行かなかった。",
+    "ittekita_cancel_actual": ittekita_after,
+    "ittekita_parse_ok": ittekita_parse_ok,
+
     "inventory_populated": "件の経験を覚えています" in inventory_filled,
     "inventory_actual": inventory_filled,
     "mo_adjective_rejected": mo_adjective_rejected,

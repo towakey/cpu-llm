@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #494: active cessation cancellation(`Xをキャンセルした`)
+
+- arrangement lifecycle probeで発見: `来週歯医者を予約した`→`やっぱり歯医者をキャンセルした`が効かずplanが残る——userが明示的にcancelしたのにmemoryが残るのはlying-adjacent。既存coverageはmovement cessation(`行くのをやめた`)とpassive wa-cancel(`キャンセルになった`)のみで、active object cessationが無かった。
+- 実装: `Xをキャンセルした`/`Xキャンセルした`は無prefixでcancellation語彙としてunambiguous、`やめた`はhabit-quit(`タバコをやめた`)とambiguousなのでdecision prefix必須。exactly-one-future-candidate gateはwa-cancelと同一。
+- 動作確認: arrangement→cancel→honest denialのfull lifecycle 3種(予約/買う/会議)で完走。
+- 残件: `有給取るのやめた`のverb nominalized形はsegmentation困難で未対応、week-compoundのcanonical date解決はarranged frameではverbatim保持(無害だが他frameと不整合)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #493: present symptomの今日時間語+topic corruption guard(実bug修正)
 
 - probeで発見2件: (1)`今日頭が痛い`/`今日は頭が痛い`がreject——present symptom frameは時間語付きを一律rejectしていたが、`今日`はpresentと矛盾しない。(2)**`今頭が痛い`がtopic`今頭`のgarbage memoryとして書き込まれるcorruption**——`今`はEVENT_TIME_PATTERN未収録でtopicに融合。

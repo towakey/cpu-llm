@@ -3689,6 +3689,19 @@ def parse_event_cancellation(content):
         if len(wa_groups) == 1:
             return wa_topic, next(iter(wa_groups.values())), None
         return None
+    # active cessation (`歯医者をキャンセルした`/`やっぱり歯医者をやめた`) — cancellation vocabulary
+    # is unambiguous; やめた alone is ambiguous with habit-quitting (`タバコをやめた`) so it needs
+    # the decision prefix. same exactly-one-future-candidate gate as the wa-cancel below
+    active_cancel = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:を)?(?P<verb>キャンセルした|キャンセルしました|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
+    if active_cancel and (active_cancel.group("verb").startswith("キャンセル") or decision_prefix or prefix):
+        ac_topic = active_cancel.group("topic")
+        ac_candidates = [e for e in (experience_index.get(ac_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+        ac_groups = {}
+        for event in ac_candidates:
+            ac_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+        if len(ac_groups) == 1:
+            return ac_topic, next(iter(ac_groups.values())), None
+        return None
     action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #404: bare time-only query`日曜は？` + query direction threading
+
+- `日曜は？`/`明日は？`のbare time-only query対応(weekdayはparticleを食うので別regex)。
+- **lying-adjacent修正**: future queryの曜日が**後方向(past)にresolve**されて既存planに「覚えていません」と答えていた——canonical_time_wordがdirectionを落としていた。`_events_for_time`/`time_target_date`/query pipeline2箇所にfuture paramを通した。retrievalのcore pathなのでrealworld含む広めのbatteryで検証。
+- 検証: event suite **1107 assertions false 0**(新規1件)、correction 221/221、realworld 82/82 exact無退行。
+
 ## 2026-12-11 #403: topic-shift interjection(`ところで`/`ちなみに`)対応
 
 - **corruption修正**: `ところで昨日映画を見た`が`昨日映画をところで見た`というinterjection混入surfaceにcorruptされていた。strip listに`ところで`/`ちなみに`/`そういえば`を追加(fact path含む)。

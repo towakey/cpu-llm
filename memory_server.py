@@ -4548,7 +4548,7 @@ def write_experience_event(topic, event):
 
 
 def time_target_date(time_word, future=False):
-    canonical_time = canonical_time_word(time_word)
+    canonical_time = canonical_time_word(time_word, future=future)
     absolute = absolute_date_for_time(canonical_time, future=future)
     if absolute:
         return absolute
@@ -4622,7 +4622,7 @@ EVENT_RANGE_KEY = "__ranges__"
 
 
 def _events_for_time(time_word, future=False):
-    canonical_time = canonical_time_word(time_word)
+    canonical_time = canonical_time_word(time_word, future=future)
     target_date = time_target_date(canonical_time, future=future)
     dates = experience_index.get(EVENT_DATE_KEY, {})
     if target_date is None:
@@ -5140,6 +5140,16 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True
+    # bare time-only question `日曜は？`/`明日は？` — the time frame itself is the question;
+    # future-directed since nobody asks about a bare past day this way without more context
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は[?？]", content)
+    if match:
+        return match.group(1), True
+    # bare weekday question `日曜は？` — the weekday pattern already eats the は particle,
+    # so the question is just the time word plus the question mark
+    match = re.fullmatch(r"((?:[月火水木金土日]曜日?)(?:に|は))[?？]", content)
+    if match:
+        return match.group(1), True
     return None
 
 
@@ -5264,7 +5274,7 @@ def canonical_user_text(content):
         return time_word + subject + "は" + time_query_suffix(time_word, future)
     if tq:
         time_word, future = tq
-        time_word = canonical_time_word(time_word)
+        time_word = canonical_time_word(time_word, future=future)
         return time_word + time_query_suffix(time_word, future)
     casual_eq = parse_temporal_experience_query(content) or parse_count_experience_query(content) or parse_experience_casual_query(content)
     if casual_eq:
@@ -5627,7 +5637,7 @@ class Handler(BaseHTTPRequestHandler):
                             time_word, query_subject, future_query = subject_tq
                         else:
                             time_word, future_query = tq
-                            time_word = canonical_time_word(time_word)
+                            time_word = canonical_time_word(time_word, future=future_query)
                             query_subject = None
                         time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:

@@ -1217,6 +1217,13 @@ bare_weekday_direction_ok = (
     and _wp is not None and str(_last_sat.month) + "月" + str(_last_sat.day) + "日" in _wp[1]
 )
 
+wkday_q_write = post("日曜は盆栽展に行く")
+srv.memory_state = None
+wkday_q = post("日曜は？")
+_next_sun = _today + _td(days=(6 - _today.weekday()) % 7)
+bare_wkday_query_direction_ok = str(_next_sun.month) + "月" + str(_next_sun.day) + "日" in wkday_q and "盆栽" in wkday_q
+srv.memory_state = None
+
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2438,6 +2445,7 @@ result = {
     "chatta_ok": chatta_ok,
     "noise_iine_ok": noise_iine_ok,
     "bare_weekday_direction_ok": bare_weekday_direction_ok,
+    "bare_wkday_query_direction_ok": bare_wkday_query_direction_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

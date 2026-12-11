@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #399: ちゃった/んじゃった contraction + social noise拡充
+
+- `疲れちゃった`/`昨日ケーキ食べちゃった`/`飲んじゃった`のちゃった contractionをplain pastへ正規化——casual talkで非常に頻出。regret nuanceはday-level memoryでは無意味なので落とす。
+- noise応答に`いいね`/`ただいま`/`行ってきます`/`頑張って`等の挨拶ritualを追加——honest fallbackに落ちていたのは不自然。
+- 未対応メモ: `ちょっとコンビニ行ってくる`の目的語付きdeparture announcement(state追跡は設計級deferred)、`夕方に歩いて帰った`のte-manner adjunct。
+- 検証: event suite **1105 assertions false 0**(新規2件)、correction 221/221無退行。
+
 ## 2026-12-11 #398: 午前/午後/午前中daypart対応(から消費はrevert)
 
 - `午前中は仕事だった`/`午後は映画を見る`のは-marked meridiem daypartを今日へ解決(daypart stripは午前/午後を既に認識していた——prepend listだけがgapだった)。

@@ -1193,6 +1193,10 @@ def normalize_event_text(content):
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
+    # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
+    # does not matter to day-level memory; collapse to the plain past form
+    text = re.sub(r"ちゃった(?=。|$)", "た", text)
+    text = re.sub(r"んじゃった(?=。|$)", "んだ", text)
     # non-past explanatory `行くんだ`/`見るんです` — same のだ on dictionary forms. limited to
     # く/る endings: other stems risk eating genuine word-final morphology
     text = re.sub(r"(?<=く)ん(?:だ|です)$", "", text)
@@ -5518,6 +5522,14 @@ class Handler(BaseHTTPRequestHandler):
                 "お疲れさま": "お疲れさまです。",
                 "お疲れ様": "お疲れさまです。",
                 "お疲れ様です": "お疲れさまです。",
+                "いいね": "そうですね。",
+                "いいですね": "そうですね。",
+                "ただいま": "おかえりなさい。",
+                "おかえり": "おかえりなさい。",
+                "行ってきます": "いってらっしゃい。",
+                "いってきます": "いってらっしゃい。",
+                "頑張って": "はい。",
+                "がんばって": "はい。",
                 "よろしく": "よろしくお願いします。",
                 "よろしくお願いします": "よろしくお願いします。",
                 "ばいばい": "さようなら。",

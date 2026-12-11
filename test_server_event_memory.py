@@ -1202,6 +1202,9 @@ desire_not_plan_ok = "能楽" not in post("予定を全部教えて")
 post("昨日落語は面白かった")
 srv.memory_state = None
 topic_eval_ok = "面白かった" in post("昨日何かした？")
+chatta_ok = srv.parse_event_write("昨日ケーキ食べちゃった") == ("ケーキ", "昨日ケーキを食べた") and srv.parse_event_write("疲れちゃった") == ("疲れ", "疲れた")
+noise_iine_ok = srv.parse_event_write("いいね") is None
+
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2420,6 +2423,8 @@ result = {
     "ndesuka_ok": ndesuka_ok,
     "bare_daypart_ok": bare_daypart_ok,
     "bare_daypart_write_ok": bare_daypart_write_ok,
+    "chatta_ok": chatta_ok,
+    "noise_iine_ok": noise_iine_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

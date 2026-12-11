@@ -1095,6 +1095,11 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+nerare_write = post("昨日なかなか寝られなかった")
+nerare_query = post("昨日何をした？")
+nerare_ok = "寝られなかった" in nerare_query
+amari_negative_rejected = srv.parse_event_write("昨日あまり寝られなかった") is None
+zenzen_negative_rejected = srv.parse_event_write("昨日全然眠れなかった") is None
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2260,6 +2265,9 @@ result = {
     "kara_chain_still_ok": kara_chain_still_ok,
     "hoka_empty_ok": hoka_empty_ok,
     "hoka_regex_ok": hoka_regex_ok,
+    "nerare_ok": nerare_ok,
+    "amari_negative_rejected": amari_negative_rejected,
+    "zenzen_negative_rejected": zenzen_negative_rejected,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

@@ -5669,6 +5669,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #357: potential negative `寝られなかった`とnegative-scope adverb設計確認
+
+- health log probeで発見: `昨日寝られなかった`/`眠れなかった`がhonest fallback——睡眠報告で頻出。INTRANSITIVE_NEGATIVE_TO_POSITIVEへpotential forms追加(寝られ/眠れ、敬常体)。`なかなか`はdifficulty nuanceの喪失はdegree adverb precedentで許容しstrip。
+- **設計確認(negative result的)**: `あまり`/`全然`は最初stripへ入れたが、NEGATIVE_UNSUPPORTED_MODIFIER_REでraw input検査される既存設計を発見——これらはnegative scopeを変える(`あまり寝られなかった`≠`寝られなかった`)のでrejectが**正しい設計**だった。positive側でのcorruption riskもあるためstripからrevert。`眠れなかった`のpositiveは`寝た`へ正規化(同義動詞)。
+- 検証: event suite **1047 assertions false 0**(新規3件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `雨が降った`weather(impersonal eventのmemory semantics)、`仕事が終わらなかった`negative未完成aspect、object potential negativeのquery cross-form。
+
 ## 2026-12-11 #356: symptom statement `Xがした/痛かった`
 
 - health log probeで発見: `昨日頭痛がした`/`昨日歯が痛かった`がhonest fallback——hermesの健康log用途で頻出。existence statementと同じくsurface verbatim+time必須(past形のみ、present`痛い`は現在状態でepisodic memoryではない)。future/timelessはreject。

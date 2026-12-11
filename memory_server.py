@@ -4514,6 +4514,10 @@ def parse_negative_casual_event_query(content):
 
 
 def parse_experience_casual_query(content):
+    # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
+    # a 何-topic query whose empty answer is a lie
+    if re.match(r"^(?:何|なに|なん)(?:を|が|か)?", content.strip()):
+        return None
     # indirect questions `見たかどうか(教えて)` are the same confirmation question embedded
     # in a request frame
     content = re.sub(r"かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?[。？]?$", "？", content)
@@ -4881,6 +4885,12 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?予定(?:が)?(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
+    # verb-specific object recall `昨日何を見たっけ？` — without this the positive parser
+    # fabricates a 何-topic query and LIES empty. the day listing is truthful (the watched
+    # items are in it); verb filtering would be better but needs action-keyed retrieval
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True

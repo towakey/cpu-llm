@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #375: verb-specific object recall `昨日何を見たっけ？`のlying修正
+
+- **lying class発見**: `昨日何を見たっけ？`がpositive parserで`何`topic fabricationされ`何の経験はまだ覚えていません`と嘘応答。interrogative-as-noun corruptionの残存系。
+- 修正2層: (1)time query化——`(time)何を?Vたっけ？`をtime listingとして解決(verb filterはretrievalがtopic-keyedなので残件、day listingはtruthfulで実用的)。実際の応答は`昨日映画を見た
+ドラマを見た。`と正しく両方列挙。(2)fabrication guard——bare interrogative(何/なに/なん)で始まるcasual queryをpositive parserでreject。
+- `どうだった`評価質問はhonest fallbackのまま(評価意味論は設計級、正直な unknownが正しい)。
+- 検証: event suite **1084 assertions false 0**(新規1件)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #374: plan existence query variants対応とarch env documentation gap修正
 
 - `明日何か予定ある？`/`明日予定ある？`をplan listing query化(何か予定/用のinfixとbare形式)。#372までの`明日何かある？`はカバー済みだったが予定入り形が抜けていた。

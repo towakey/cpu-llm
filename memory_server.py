@@ -2324,9 +2324,9 @@ def parse_event_write(content):
         return adj_state.group("adj"), canonicalize_surface_time(normalized, adj_state.group("time"), False) if adj_state.group("time") else normalized
     # present-day self-state (`忙しい`/`今日は忙しい`/`今暇だ`): bare present adjectives are
     # today's state in conversation. day-level memory stores them canonicalized under 今日
-    present_adj = re.fullmatch(r"(?:(?P<time>今日|今))?(?:は)?(?P<adj>忙しい|暇)(?P<copula>だ|です)?(?:の)?。?", normalized)
+    present_adj = re.fullmatch(r"(?:(?P<time>今日|今))?(?:は)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<adj>忙しい|暇)(?P<copula>だ|です)?(?:の)?。?", normalized)
     if present_adj:
-        return present_adj.group("adj"), "今日" + present_adj.group("adj") + (present_adj.group("copula") or "")
+        return present_adj.group("adj"), "今日" + (present_adj.group("degree") or "") + present_adj.group("adj") + (present_adj.group("copula") or "")
     future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています)(?:だ|です)?(?:の)?。?", normalized)
     if future_adj_state:
         if not is_strictly_future_write_time(future_adj_state.group("time")):

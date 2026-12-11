@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #499: present adj degree adverb(`めちゃくちゃ忙しい`)
+
+- slang probeで発見: `今日めちゃくちゃ忙しい`がreject——present adj frameにdegree adverb slotが無かった。めっちゃ/まじで/普通に/ガチで等のslang adverb付きevent writeは既に一通り通ることを確認(parse coverageの深部到達の証左)。degreeはsurfaceにtruthful保持。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #498: communication obligation stems(`連絡しなきゃ`)
 
 - social coordination probeで発見: `山田さんに連絡しなきゃ`がunsupported——nakya frameのstem lexiconにcommunication系が無かった。追加時の罠: objectはtarget personでtopicではない——past frameは`連絡した`を連絡にindexするので、obligationも連絡にしないとretrievalが分裂する。連絡し/返事し/電話しをnoun topic固定で追加。

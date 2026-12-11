@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #480: 遅れてた forms+って-when-query modifier stripping
+
+- `今朝は電車が遅れてた`/`バスが遅れていた`——progressive-past delay formsをsymptom frameに追加。通勤probe発見。
+- `定期の更新っていつだっけ`——って-variant、question mark無し、`XのY`modifier strip(head noun index)の3点をdirect when-queryに追加。`更新はいつ？`も通る。patch途中でheredoc backtick喰い事故(日本語comment消失)があったがwrite tool化で修正——escaping hazardの教訓通り。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+- probe残件: `20分くらい`bare quantity answer、`おかげで`因果接続、`いつもは何時に` habitual query、`定期券が切れそう` conjecture、`更新できた？` completion query——いずれもdeferred。
+
 ## 2026-12-12 #479: direct nominalized when-query
 
 - `飲みはいつ？`/`田中さんとの飲みはいつ？`を対応——noun-ish activity topicの直接いつquery。companion prefix(`Xとの`)をstrip。indexにeventがある時だけ発火し、`誕生日はいつ？`等fact pathをshadowしない(index-consulting guard——初回実装はbirthday_itsu_ok regressionを起こしbattery検出で修正、memory rule通り出力を読んでからcommit)。

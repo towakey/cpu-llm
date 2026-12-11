@@ -2217,7 +2217,7 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None
@@ -5400,7 +5400,7 @@ def parse_temporal_experience_query(content):
     # direct form `飲みはいつ？`/`田中さんとの飲みはいつ？` — nominalized events carry their
     # dates in the surface, so the plain experience answer answers the question. companion
     # prefixes (`Xとの`/`Xと`) strip to the bare activity topic
-    direct = re.fullmatch(r"(?P<body>[^？\s]{1,20}?)はいつ(?:だっけ|かな|ですか)?(?:か)?[?？]", content.strip())
+    direct = re.fullmatch(r"(?P<body>[^？\s]{1,20}?)(?:は|って)いつ(?:だっけ|かな|ですか)?(?:か)?[?？]?", content.strip())
     if direct:
         direct_body = direct.group("body")
         direct_body = re.sub(r"^" + EVENT_COMPANION_CORE + r"との?", "", direct_body)
@@ -5410,7 +5410,11 @@ def parse_temporal_experience_query(content):
             # or honestly deny when nothing is stored
             if experience_index.get(direct_body):
                 return direct_body
-            # no events under the topic: fall through so fact paths () still answer
+            # modifier stripping: `XのY` bodies index under the head noun Y
+            stripped_body = re.sub(r"^[^の]{1,10}の", "", direct_body)
+            if stripped_body != direct_body and experience_index.get(stripped_body):
+                return stripped_body
+            # no events under the topic: fall through so fact paths (birthday queries) still answer
     # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query.
     # wo-drop bodies (`映画見たのいつだっけ？`) are canonicalized through the write parser first:
     # the casual query segments を-less input with index keys as oracle, but memory-guided

@@ -3959,6 +3959,9 @@ def weekend_range_dates(time_word):
 
 
 def parse_postponement(content):
+    # leading conversational interjections (`あ、でも...`) — noise-strip does not own these,
+    # and scoping the strip to postponement keeps reaction `あ、` elsewhere safe
+    content = re.sub(r"^(?:(?:あ|うーん|えっと|えーっと|あの|でも|うん)[、。]?\s*)+", "", content.strip())
     # postponement `歯医者は来週の火曜日に延期になった` / bare `明後日に延期になった` —
     # a redate of a FUTURE plan. exactly-one-candidate gate, day-resolvable new times only
     # (`来週に` alone is a range, not a date — rejected rather than guessed)

@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #537: postponement leading interjection`あ、でも`
+
+- realistic full form`あ、でも買い物やっぱ日曜に変えた`がleading interjectionで落ちる——postponement入口でscoped strip(句読点optional——実入力は`でも買`のように句読点無し)。redate正しく`12月13日`へ。診断注意: parse_postponement直接testはmemory空だとcandidate gateで常にNone——HTTP flow必須。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #536: infix postponement`買い物やっぱ日曜に変えた`
 
 - long mixed dialogue probeで発見: particle-less topic+infix `やっぱ`のpostponementが落ちてredateされず、planが旧曜日に残るmisinformation状態に。lookahead topic+optional infix markerで対応、redate正しく`12月13日`へ。negative: correction prefix拡張(`あ`/`でも`)は実害なしspeculativeでrevert——真の原因はinfix側だった。

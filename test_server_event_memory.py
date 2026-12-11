@@ -1134,6 +1134,10 @@ excess_query = post("昨日何をした？")
 excess_ok = "寝すぎた" in excess_query
 hayaku_write = srv.parse_event_write("明日はやく起きる")
 hayaku_ok = hayaku_write is not None and "はやく起きる予定" in hayaku_write[1]
+post("昨日護摩供を見た")
+kke_writeless = post("護摩供見たっけ")
+kke_writeless_ok = "昨日" in kke_writeless and "護摩供" in kke_writeless
+kashira_ok = "護摩供" in post("護摩供を見たかしら")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2328,6 +2332,8 @@ result = {
     "ndakke_ok": ndakke_ok,
     "excess_ok": excess_ok,
     "hayaku_ok": hayaku_ok,
+    "kke_writeless_ok": kke_writeless_ok,
+    "kashira_ok": kashira_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

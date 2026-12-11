@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #369: casual interrogative marker `っけ/かな/かしら`のquestion mark-less対応
+
+- interrogative adversarial probeで発見: corruption(`はい。`化)は#368のguardで全滅していたが、`映画見たっけ`/`映画を見たかしら`/`誕生日はいつかな`がhonest fallback。これらのmarkerはinterrogative-onlyなのでquestion mark補完は意味保存——parse_experience_casual_queryで`っけ/っけか/かな/かしら`終端に`？`補完+marker strip。FACT_QUERY_REへ`はいつかな`、BARE_FOLLOWUPへ`っけ`+optional question mark追加。
+- 検証: event suite **1071 assertions false 0**(新規2件)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行、wiki ingest 9/9。
+- 残件: `昨日何食べた？`meal query、`何を見たっけ`object-recall followup(open-ended、discourse依存)。
+
 ## 2026-12-11 #368: inverted when-query lying cluster修正(重要)
 
 - query coverage probeで発見した**lying class bug群**:

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #517: `大晦日` absolute time word + 年末probe
+
+- `大晦日に帰省する`→`12月31日帰省する予定`——fixed-date canonicalizeでyear inference乗る。
+- 残件(documented): `年末`/`年始`vague time、`Xで過ごす`future spend frame、`期末テスト`/`クリスマスプレゼント`のmodifier-prefix compound key——bare query`テスト`/`プレゼント`がindex missするlying-class。write/read両層改造が必要で設計級(#509系の一般化)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #516: `今から` time word
 
 - `今から買い物に行く`——immediate-future最頻出形。TIME_WORDS追加+canonicalizeを今日へ(残り今日planのruleが既にあったのでgate通過)。surface`今日買い物に行く予定`はtruthful。

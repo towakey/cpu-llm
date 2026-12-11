@@ -4309,6 +4309,17 @@ def event_has_upcoming_occurrence(event):
 
 def occurrence_past_reference(event, time_word):
     today = current_date().isoformat()
+    # stored date metadata is authoritative: bare month-day surfaces re-infer toward the past
+    # (`12月18日` -> 2025) and future plans rendered as `予定でした` — a tense lie
+    stored = sorted(stored_event_dates(event))
+    if stored:
+        if len(stored) > 1:
+            # recurring events: match the occurrence's own month-day against each stored date
+            for day in stored:
+                mm, dd = int(day[5:7]), int(day[8:10])
+                if time_word in (str(mm) + "月" + str(dd) + "日", str(mm) + "月" + str(dd).zfill(2) + "日"):
+                    return day < today
+        return stored[-1] < today
     target = time_target_date(time_word)
     if target:
         return target < today

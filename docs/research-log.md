@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #481: future plan tense lie修正(予定でした)
+
+- `飲みはいつ？`→`12月18日田中さんと飲みに行く予定でした`——未来planに過去copulaが付くtense lie。原因: occurrence_past_referenceがsurface time wordを再推論し、bare month-day(`12月18日`)はpast方向defaultで**2025年に着地**——stored metadata(2026)を見ていなかった。#459のyear推論bugと同根。
+- 修正: stored date metadataをauthoritativeに。recurring eventsはoccurrence月日を個別matching。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+- 設計注記: `旅行はいつだっけ`で沖縄planにdenialするsynonymy問題はtopic identityの設計級課題として記録——単純なsubstringマッチでは解決しない(沖縄≠旅行)。
+
 ## 2026-12-12 #480: 遅れてた forms+って-when-query modifier stripping
 
 - `今朝は電車が遅れてた`/`バスが遅れていた`——progressive-past delay formsをsymptom frameに追加。通勤probe発見。

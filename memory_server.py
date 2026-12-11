@@ -3964,6 +3964,8 @@ DISCOURSE_LAST_EVENT = None
 DISCOURSE_LAST_EVENT_DATE = None
 DISCOURSE_LAST_TIME_WORD = None
 DISCOURSE_LAST_EVENTS = []
+DISCOURSE_FRAME_SOURCE = None
+DISCOURSE_FRAME_ADJACENT = False
 
 
 def event_count(event):
@@ -4592,10 +4594,12 @@ def discourse_time_for_event(event):
 
 
 def discourse_inherited_time(content, event):
-    # cross-utterance time inheritance is deliberately narrower than generic timeless writes:
-    # an explicit sequencing connective makes the previous temporal frame salient, while a bare
-    # timeless write remains timeless. inherit only past-to-past or future-to-future frames
-    if event_time_prefix(event) or not DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()):
+    # bare answers bind like connective-led ones: after `昨日何した？` the answer `映画を見た`
+    # can only be about yesterday — the question itself makes the frame salient. the direction
+    # guard in discourse_time_for_event still blocks past-into-future mismatches
+    if event_time_prefix(event):
+        return ""
+    if not DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()) and not DISCOURSE_FRAME_ADJACENT:
         return ""
     return discourse_time_for_event(event)
 
@@ -4611,6 +4615,8 @@ def parse_event_write_discourse(content):
     # the underlying directional parsers. bare answers (no connective) bind the same way —
     # the frame reading is the only natural conversational one
     connective = DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip())
+    if not connective and not DISCOURSE_FRAME_ADJACENT:
+        return None
     inner = content.strip()[connective.end():] if connective else content.strip()
     if not inner:
         return None
@@ -5299,6 +5305,9 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の経験(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)
+    if match:
+        return match.group(1), False
     # bare time-only question `日曜は？`/`明日は？` — the time frame itself is the question;
     # future-directed since nobody asks about a bare past day this way without more context
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は[?？]", content)
@@ -5696,7 +5705,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @serialized_request
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -5708,6 +5717,25 @@ class Handler(BaseHTTPRequestHandler):
             unknown_reply = None
             msgs = request.get("messages", [])
             prime_discourse_from_messages(msgs)
+            frame_user_indices = [index for index, message in enumerate(msgs) if message.get("role", "user") == "user"]
+            if len(frame_user_indices) >= 2 and DISCOURSE_FRAME_SOURCE:
+                # adjacency persists through a chain of bound writes: after `昨日何した？` the user
+                # typically lists several events (`映画を見た` then `買い物もした`), and each write
+                # continues the frame rather than ending it. any non-write message breaks the chain
+                DISCOURSE_FRAME_ADJACENT = False
+                scan = 0
+                for index in reversed(frame_user_indices[:-1]):
+                    scan += 1
+                    if scan > 4:
+                        break
+                    content = message_content(msgs[index]).strip()
+                    if content == DISCOURSE_FRAME_SOURCE:
+                        DISCOURSE_FRAME_ADJACENT = True
+                        break
+                    if not (parse_event_write(content) or parse_event_write_discourse(content) or parse_event_write_multi(content)):
+                        break
+            else:
+                DISCOURSE_FRAME_ADJACENT = False
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
             # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
             # ungrounded garbage at real cost, the same reason fact unknowns are deterministic
@@ -5868,11 +5896,13 @@ class Handler(BaseHTTPRequestHandler):
                         if not time_events:
                             DISCOURSE_LAST_EVENTS = []
                             DISCOURSE_LAST_TIME_WORD = time_word
+                            DISCOURSE_FRAME_SOURCE = c
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
                             DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word, future=future_query)
                             DISCOURSE_LAST_TIME_WORD = time_word
+                            DISCOURSE_FRAME_SOURCE = c
                             DISCOURSE_LAST_EVENTS = list(time_events)
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:

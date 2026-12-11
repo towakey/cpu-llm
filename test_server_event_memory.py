@@ -1229,9 +1229,12 @@ ni_drop_ok = srv.parse_event_write("昨日コンビニ行った") == ("コンビ
 interrogative_reject_ok = srv.parse_event_write("昨日何を食べた") is None and srv.parse_event_write("昨日映画を何回見た") is None and srv.parse_event_write("昨日映画を見た") is not None
 mofuture_ok = srv.parse_event_write("明日映画も見る") is not None and srv.parse_event_write("明日もも食べる") is None
 _saved_time_word = srv.DISCOURSE_LAST_TIME_WORD
+_saved_adjacent = srv.DISCOURSE_FRAME_ADJACENT
 srv.DISCOURSE_LAST_TIME_WORD = "明日"
+srv.DISCOURSE_FRAME_ADJACENT = True
 discourse_bare_ok = srv.parse_event_write_discourse("買い物に行く") is not None
 srv.DISCOURSE_LAST_TIME_WORD = _saved_time_word
+srv.DISCOURSE_FRAME_ADJACENT = _saved_adjacent
 
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")

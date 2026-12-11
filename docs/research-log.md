@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #445: adjacency-gated discourse inheritance(amnesia修正) + 経験listing
+
+- probeでcriticalなamnesia発見: `昨日何した？`→`映画を見た`でbare writeはtimeless parseが先に成功しtime無しで格納——後の`昨日何した？`が`覚えていません`と応答(厳密にはly­ingではないがユーザーからは記憶喪失)。discourse_inherited_timeをbare入力にも拡張。
+- ただし無制限bindingはstale frameの誤captureを起こす(event suite 2件のexact-surface退行で検出)。設計解決: **frame adjacency**——frame設定queryが直前のuser message chain内にある時のみbind。chainはwrite継続で延長(`映画を見た`→`買い物もした`の列挙flow)、非write messageで切断。connective-led(`そして`)は自己完結なのでungated。
+- `Xの経験を全部教えて`listing formも追加(past-directed)。
+- 検証: event 1111 assertions false 0(discourse testはadjacent flag込みに更新)、correction/count/crowding 20/20+7/7/realworld全exact/weekmonth/absolute/relative/reliability無退行。e2e: bare過去write 2件が両方bind・retrieval成功。
+
 ## 2026-12-11 #444: discourse bare-answer binding + additive-mo future plan
 
 - 実使用会話probe最大のgap: `明日何する？`→`買い物に行く`(connective無しbare回答)がdiscourse frameにbindされずfallback。parse_event_write_discourseをbare入力にも拡張——frameが無ければcandidates空で無変化なので安全。`あと`/`それと`をadditive connectiveに追加。

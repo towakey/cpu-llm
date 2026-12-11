@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #465: うん/ええ interjection+interrogative echo抑制
+
+- 家族会話probe: 最終recall`先週の土曜日って何してたっけ`→`12月5日実家に帰った`は正しく動作。中間のdiscourse項目は概ね設計外と確認。
+- 修正: `うん、`/`ええ、`interjection strip追加(`うん、昨日映画を見た`が書ける)。interrogative含有topic(`何日に帰るの`)のecho応答を抑制——疑問詞を含む「topic」のechoは nonsense。
+- deferred記録: timeless つもり/ことにした(`駅前の和菓子屋で買うつもり`)、comma-compound(`元気だったよ、一緒に買い物に行った`の第2節event)、三人称reported speech(`父は腰が痛いって言ってた`)、bare approximate date answer(`10日ごろかな`)、`また`repetition adverb、destination-less `行く予定`。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #464: `何するか決めた`future direction修正+social noise
 
 - probe発見lying-adjacent: `土曜日は何するか決めた？`がverb-recall patternの`た`に食われて**過去方向**の経験queryに誤routingされ、`12月5日の経験はまだ覚えていません`と答えていた(来る土曜の話なのに先週の土曜を参照)。`何するか決めた/考えてる/かな`はfuture-plan queryとして優先pattern化。e2eで正しく`12月12日友達とカラオケに行く予定`と応答。

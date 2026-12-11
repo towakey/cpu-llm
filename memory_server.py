@@ -1191,7 +1191,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|ごめん(?=[、，])|あ[、，]|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|ごめん(?=[、，])|あ[、，]|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -6215,7 +6215,9 @@ class Handler(BaseHTTPRequestHandler):
                         if base_key and base_key != query_key and base_key in knowledge_index:
                             unknown_reply = "と".join(knowledge_index[base_key]) + "です。"
                         else:
-                            if len(query_topic) <= 8:
+                            if re.search(r"何|いつ|どこ|どう|誰", query_topic):
+                                unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+                            elif len(query_topic) <= 8:
                                 unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                             else:
                                 # long unmatched inputs are whole sentences, not topics (`じゃあ買い物行かない？`):

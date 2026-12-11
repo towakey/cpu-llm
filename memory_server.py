@@ -1057,6 +1057,10 @@ def ambiguous_delimiterless_daypart(normalized):
     match = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?P<daypart>午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized)
     if not match:
         return False
+    # `明日午後2時に` is a clock, not a bare daypart: the digits disambiguate it from
+    # compound objects like `夜空`
+    if re.match(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)", normalized[match.end() - len(match.group("daypart")):] if match.group("daypart") in ("午前", "午後") else ""):
+        return False
     surface = match.group("daypart") + normalized[match.end():]
     return not lexical_daypart_compound(surface)
 
@@ -1183,7 +1187,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -1635,7 +1639,7 @@ def parse_negative_object_event_write(normalized):
     topic = canonical_event_topic(match.group("topic"))
     if topic is None:
         return None
-    event = time_word + topic + "を" + event_adjunct_from_match(match) + action
+    event = time_word + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + action
     return topic, event
 
 
@@ -1922,7 +1926,7 @@ def parse_negative_drop_wo_write(normalized):
         topic = canonical_event_topic(raw_topic)
         if topic is None:
             return None
-        event = time_word + topic + "を" + event_adjunct_from_match(drop_wo) + negative_action
+        event = time_word + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + negative_action
         return topic, event
     return None
 
@@ -2073,9 +2077,9 @@ def parse_event_write(content):
     # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
     # accepted but no day query can ever retrieve it — a worse inconsistency than either
     # rejecting or resolving. expand before normalize so the daypart strip runs normally
-    if re.match(r"^(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)", content.strip()):
+    if re.match(r"^(?:(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
-    normalized = normalize_event_text(content)
+    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized):
@@ -2130,7 +2134,7 @@ def parse_event_write(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if existence:
         future = is_future_write_time(existence.group("time"))
         if existence.group("aru") in ("ある", "あります") and not future:
@@ -2218,10 +2222,10 @@ def parse_event_write(content):
             return None
         return future_copula.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
-    # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
-    # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive
-    # clock surfaces but reject object frames until the schema can represent pre-object time
-    if "を" in normalized and EVENT_CLOCK_TIME_RE.search(first_object_prefix):
+    # object events canonicalize adjuncts after `Xを`. a POST-object clock stays rejected
+    # (`会議を9時にした` = turned it into 9 o'clock), but a PRE-object clock (`明日午後2時に映画を`)
+    # is unambiguous event time and the frame regexes already route it into the adjunct slot
+    if "を" in normalized and EVENT_CLOCK_TIME_RE.search(normalized.split("を", 1)[1].split("。", 1)[0] if "。" in normalized else normalized.split("を", 1)[1]):
         return None
     clock_match = EVENT_CLOCK_TIME_RE.search(normalized)
     if "を" not in normalized and clock_match:
@@ -2268,7 +2272,7 @@ def parse_event_write(content):
         if topic is None:
             return None
         quantity = match.groupdict().get("quantity") or ""
-        event = canonical_time_word(match.group("time") or "") + topic + "を" + event_adjunct_from_match(match) + quantity + match.group("action")
+        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + match.group("action")
         return topic, event
     if "を" not in normalized:
         # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/
@@ -2351,7 +2355,7 @@ def parse_event_write(content):
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or ""
-            event = canonical_time_word(drop_wo.group("time") or "") + topic + "を" + event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("action")
+            event = canonical_time_word(drop_wo.group("time") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + drop_wo.group("action")
             return topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
         # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like
@@ -2421,7 +2425,7 @@ def parse_event_write(content):
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
     if not future_match or not is_future_write_time(future_match.group("time") or ""):
         return parse_movement_future_write(future_text)
-    action = event_action_from_match(future_match)
+    action = future_match.group("action")
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
     if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
@@ -2435,7 +2439,7 @@ def parse_event_write(content):
     topic = canonical_event_topic(future_match.group("topic"))
     if topic is None:
         return None
-    event = canonical_time_word(future_match.group("time") or "", future=True) + topic + "を" + action
+    event = canonical_time_word(future_match.group("time") or "", future=True) + clock_only_place(future_match) + topic + "を" + event_adjunct_from_match(future_match, skip_clock_place=True) + action
     return topic, event
 
 
@@ -2829,7 +2833,7 @@ def dated_polarity_correction(topic, time_word, action):
     return bare_negative_correction(action, correction_target) or bare_positive_correction(action, correction_target)
 
 
-def event_adjunct_from_match(match):
+def event_adjunct_from_match(match, skip_clock_place=False):
     adjunct = ""
     subject = match.groupdict().get("subject")
     if subject:
@@ -2838,9 +2842,16 @@ def event_adjunct_from_match(match):
     if companion:
         adjunct += companion + "と"
     place = match.groupdict().get("place")
-    if place:
+    if place and not (skip_clock_place and clock_only_place(match)):
         adjunct += place
     return adjunct
+
+
+def clock_only_place(match):
+    # clock-only place adjuncts go pre-object in canonical object-event surfaces:
+    # post-object reordering (`会議を9時にした`) reads as rescheduling, not as event time
+    place = match.groupdict().get("place") or ""
+    return place if EVENT_CLOCK_TIME_RE.fullmatch(place) else ""
 
 
 def unique_semantic_event_candidate(topic, candidates):

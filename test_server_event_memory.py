@@ -959,9 +959,21 @@ daypart_ni_parse_ok = srv.parse_event_write("昨日の夜に映画を見た") ==
 daypart_meridiem_write = post("51日前の午後に砂絵を見た")
 srv.memory_state = None
 daypart_meridiem_query = post("砂絵の経験は？")
-clock_object_rejected = all(
+# pre-object clocks are unambiguous event time and supported since #449 — canonical surfaces
+# keep the clock PRE-object because post-object reordering (`会議を9時にした`) reads as rescheduling
+clock_object_supported = all((
+    srv.parse_event_write("昨日9時に会議をした") == ("会議", "昨日9時に会議をした"),
+    srv.parse_event_write("明日9時に映画を見る") == ("映画", "明日9時に映画を見る予定"),
+    srv.parse_event_write("昨日9時半に映画を見た") == ("映画", "昨日9時半に映画を見た"),
+    srv.parse_event_write("明日午後2時に映画を見る予定") == ("映画", "明日午後2時に映画を見る予定"),
+))
+clock_dropwo_rejected = all(
     srv.parse_event_write(text) is None
-    for text in ("昨日9時に会議をした", "明日9時に映画を見る", "昨日9時半に映画を見た", "昨日9時にコーヒー飲んだ", "昨日9時ごろコーヒー飲んだ")
+    for text in ("昨日9時にコーヒー飲んだ", "昨日9時ごろコーヒー飲んだ")
+)
+clock_post_object_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("会議を9時にした", "昨日映画を9時に見た")
 )
 clock_supported_order_ok = all((
     srv.parse_event_write("昨日9時に歯医者に行った") == ("歯医者", "昨日9時に歯医者に行った"),
@@ -2830,7 +2842,9 @@ result = {
     "daypart_ni_parse_ok": daypart_ni_parse_ok,
     "daypart_meridiem_write_exact": daypart_meridiem_write == "はい。",
     "daypart_meridiem_query_exact": daypart_meridiem_query == "51日前砂絵を見た。",
-    "clock_object_rejected": clock_object_rejected,
+    "clock_object_supported": clock_object_supported,
+    "clock_dropwo_rejected": clock_dropwo_rejected,
+    "clock_post_object_rejected": clock_post_object_rejected,
     "clock_supported_order_ok": clock_supported_order_ok,
     "clock_duration_still_ok": clock_duration_still_ok,
     "daypart_compound_dropwo_parse_ok": daypart_compound_dropwo_parse_ok,

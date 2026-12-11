@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #449: clock time on object events + じゃあ interjection
+
+- 実使用probe発見: `じゃあ明日午後2時に映画を見る予定`がparseされない——計画会話の中核表現。3層の問題: (1) pre-object clockは`会議を9時にした`のreschedule読み保護で全面rejectされていた、(2) `明日午後2時`がdelimiterless daypart ambiguity判定に誤命中、(3) existence frame(`明日14時に会議がある`)がclockをtopicに融合。
+- 設計: pre-object clockはambiguousでないのでadjunctとして受理、canonical surfaceではclockをpre-object保持(post-object再配置はreschedule読みと衝突しrecall時にユーザーをmisleadingする)。existenceはclock slot追加。bare clock(`午後2時に`始まり)はbare daypart同様`今日`へexpand。`じゃあ`interjection strip追加。
+- negative/残件: wo-drop+clock(`昨日9時にコーヒー飲んだ`)は未対応でrejectのまま。`明日午後に`のbare daypartは従来通りdrop(既知の情報loss)。
+- 検証: event 1113 assertions false 0(clock spec 3件更新)、correction/count 0 false、crowding 20/20+7/7、weekmonth pass。e2e `じゃあ明日午後2時に映画を見る予定`→write→plan queryでclock付きsurface recall確認。途中heredoc escaping事故(\1制御バイト化)再発——patch file必須の教訓再確認。
+
 ## 2026-12-12 #448: 週末range postponement(`来週末に延期になった`)
 
 - weekend compound(`来週末`等)をSat+Sun pairへ解決してpostponement可能に。global time_target_dates変更はcount-correctionがrangeのdate-empty semanticsに依存していたため3件regression——postponement局所helper(weekend_range_dates)にscope縮小で解消。

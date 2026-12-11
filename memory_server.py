@@ -6215,7 +6215,10 @@ class Handler(BaseHTTPRequestHandler):
                         if base_key and base_key != query_key and base_key in knowledge_index:
                             unknown_reply = "と".join(knowledge_index[base_key]) + "です。"
                         else:
-                            if re.search(r"何|いつ|どこ|どう|誰", query_topic):
+                            # echo only helps for pure noun topics (`ルギアは？`). anything with an
+                            # interrogative, a verb/sentence ending, or a time word is a malformed
+                            # question or clause — echoing it is nonsense regardless of length
+                            if re.search(r"何|いつ|どこ|どう|誰", query_topic) or re.search(r"(?:の|た|な|る|く|い|し|き|ます)$", query_topic) or re.search(EVENT_TIME_PATTERN, query_topic):
                                 unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                             elif len(query_topic) <= 8:
                                 unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #466: echo fallback noun-only化+probe総括
+
+- echo応答をpure noun topic(`ルギア`)限定に tightening——動詞/文末形(の/た/な/る/く/い/し/き/ます)やtime wordを含む「topic」は常にmalformed questionか節で、echoはnonsense。
+- 料理会話probe総括(重要な構造的発見): recall系(`昨日何作ったっけ`→`昨日カレーを作った`)は連続して正しく動作。unsupportedは全て**discourse依存bare answer**(`チキンカレーだよ`/`じゃがいもと人参と玉ねぎ`/`今月3回目だよ`)——3probe連続で同じ壁。会話qualityの最大leverageはutterance-level discourse(bare answerの話題binding)であり、parser coverageのlong-tailはほぼ尽きたと判断。#457のbare adjunct answerがこの方向の第一歩として既に存在する。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #465: うん/ええ interjection+interrogative echo抑制
 
 - 家族会話probe: 最終recall`先週の土曜日って何してたっけ`→`12月5日実家に帰った`は正しく動作。中間のdiscourse項目は概ね設計外と確認。

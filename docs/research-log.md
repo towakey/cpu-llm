@@ -5664,6 +5664,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #327: contrastive/causal trailing clauseのmemory汚染を遮断(実bug修正)
+
+- 診断probeで発見: `昨日映画を見たけどつまらなかった`/`昨日映画を見たのに面白くなかった`/`昨日映画を見たので今日は疲れた`のような対比・因果接続節を含む入力が、接続節ごとevent surfaceとして記憶されていた。factも同様で`猫はかわいいけど犬もかわいい`がaspect `かわいいけど犬もかわいい`として汚染記憶された。
+- これらの複文は正しく扱うには節レベルの意味解析が必要で、単純splitでは主節/従属節の極性・時制が決められない(例: `見たけどつまらなかった`はeventはpositive、評価はnegative)。誤記憶回避を優先し、`けど/のに/ので`を含むevent/fact writeを保守的にrejectしてhonest fallback化した。
+- `から`/`し`は意図的に対象外: `疲れたから早めに寝た`系causal chainは#304-305で意図的に対応済みの記憶であり、動作確認で保持された。
+- 検証: event suite 965 assertions false 0(新規5件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 補足発見: 拡張regression battery(普段回さない34 test)を初めて一括実行。31 pass、`test_server_hierarchical_memory`はmemory_state遅延化(書込時にfast weightを即エンコードしない設計)への前提未更新で失敗するが、cap160でfact10件ではevictionが起きずvacuousであり、reconsolidation意味論は`test_server_reconsolidation`/`test_server_importance_reconsolidation`でカバー済み。`test_hardnegative_copy`は外部server接続前提の非標準test。
+- 残件: `が、`(逆接)、`し`(列挙)接続節、`AがB`順の文末コントラスト、複文の正しい節split実装(形態素/節解析級)。
+
 ## 2026-12-11 #326: 長期運用scale妥当性probe(index-driven retrieval)
 
 Q23系の懸念(経験蓄積でmemory劣化)に対し、現行architectureの定性的な強みを定量確認: production回答はpersistent index由来のdeterministic compositionが支配的で、copy cacheはreplay加速に過ぎない。index自体はdict lookupでO(1)のはず。

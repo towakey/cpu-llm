@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #425: `来週の予定を全部教えて`+`会議は中止になった`
+
+- time-qualified plan listingに`全部`対応。`会議は中止になった`のは-topic cancel対応(existence frame含む、exactly-one-candidate gate)。
+- 検証: event suite 1109 assertions false 0、correction 221/221、count 124/124無退行。
+
 ## 2026-12-11 #424: postponement(`明後日に延期になった`)+redate year bug修正
 
 - **延期対応**: `明後日に延期になった`/`検診は来週の水曜日に延期になった`でfuture planをredate。exactly-one-candidate gate、day-resolvable新日付のみ(`来週に`単独はrangeなのでreject)。`それは`anaphoraもtopic扱い。existence frame(`検診がある`)はevent_is_futureがFalseを返すため、postponable判定はstored date>=todayで統一。

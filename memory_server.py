@@ -3427,6 +3427,16 @@ def parse_event_cancellation(content):
         if len(candidates) != 1:
             return None
         return topic_for_event(candidates[0]) or cancel_obj, candidates, None
+    wa_cancel = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?:中止になった|中止になりました|キャンセルになった|キャンセルされた|中止だ|中止です)(?:よね|よ|ね|の)?。?", normalized)
+    if wa_cancel:
+        wa_topic = wa_cancel.group("topic")
+        wa_candidates = [e for e in (experience_index.get(wa_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+        wa_groups = {}
+        for event in wa_candidates:
+            wa_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+        if len(wa_groups) == 1:
+            return wa_topic, next(iter(wa_groups.values())), None
+        return None
     action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
@@ -5238,7 +5248,7 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?教えて(?:ください|ほしい)?。?)", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True
     # bare time-only question `日曜は？`/`明日は？` — the time frame itself is the question;

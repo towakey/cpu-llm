@@ -5664,6 +5664,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #355: 入るmovement追加と`行ってきた`cross-form retrieval修正
+
+- **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
+- `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
+
+## 2026-12-11 #356: symptom statement `Xがした/痛かった`
+
+- health log probeで発見: `昨日頭痛がした`/`昨日歯が痛かった`がhonest fallback——hermesの健康log用途で頻出。existence statementと同じくsurface verbatim+time必須(past形のみ、present`痛い`は現在状態でepisodic memoryではない)。future/timelessはreject。
+- 検証: event suite **1044 assertions false 0**(新規6件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `なかなか寝られなかった`potential negative、`今朝頭痛がする`present state memory semantics、symptom correction。
+
 ## 2026-12-11 #354: adjunct追加correction `いや、母と見た`
 
 - correction probe残件: `いや、母と見た`/`いや、寄席で聞いた`がhonest fallback。discourse単一target+action stem一致+**既存adjunct無し**(particle-free action partで判定——`と/で/に/へ`を含めば reject)の保守条件で、canonical位置(`<topic>を`直後、companion→place順)へinsert。既存adjunct持ちやaction mismatchはreject(mergeはmorphology無しではscramble risk)。

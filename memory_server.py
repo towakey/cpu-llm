@@ -687,9 +687,9 @@ EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>" + EVENT_CAUSAL_TE_SURFACE + r"|(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
-MOVEMENT_PAST_ACTIONS = ("行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った")
+MOVEMENT_PAST_ACTIONS = ("行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
-MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います)"
+MOVEMENT_VERB_FUTURE = r"(?:行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります)"
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1499,6 +1499,7 @@ MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "着かなかった": "着いた", "着きませんでした": "着きました",
     "乗らなかった": "乗った", "乗りませんでした": "乗りました",
     "会わなかった": "会った", "会いませんでした": "会いました",
+    "入らなかった": "入った", "入りませんでした": "入りました",
 }
 
 
@@ -1567,7 +1568,7 @@ def chained_intransitive_action_parts(action):
     return None
 
 
-MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て")
+MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て", "入って")
 EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1657,7 +1658,7 @@ def activity_intransitive_chain_parts(topic, event):
 
 MOVEMENT_TE_TO_PAST = {
     "行って": "行った", "来て": "来た", "帰って": "帰った", "向かって": "向かった",
-    "寄って": "寄った", "着いて": "着いた", "乗って": "乗った", "会って": "会った",
+    "寄って": "寄った", "着いて": "着いた", "乗って": "乗った", "会って": "会った", "入って": "入った",
 }
 
 
@@ -1961,6 +1962,14 @@ def parse_event_write(content):
         if existence.group("aru") in ("あった", "ありました") and future:
             return None
         return existence.group("topic"), normalized
+    # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
+    # surface verbatim like existence. past forms only — present `痛い` is a current state,
+    # not an episodic memory
+    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった)(?:の)?。?", normalized)
+    if symptom:
+        if is_future_write_time(symptom.group("time")):
+            return None
+        return symptom.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
     # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive
@@ -2325,7 +2334,7 @@ EVENT_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う|入る)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -3851,6 +3860,7 @@ MOVEMENT_FUTURE_ACTION_KEYS = {
     "着く予定": "着き", "着きます": "着き",
     "乗る予定": "乗り", "乗ります": "乗り",
     "会う予定": "会い", "会います": "会い",
+    "入る予定": "入り", "入ります": "入り",
 }
 
 
@@ -3948,12 +3958,26 @@ def negative_past_action_surface_match(action_a, action_b):
     return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
 
 
+def tekita_base_action(action):
+    # `行ってきた` confirms `行った` — the completive carries the movement. limited to the
+    # movement te-map: ichidan/godan te-conversion is lexicon-dependent (`買って`→`買った`
+    # not `買た`), so object-verb tekita stays unmerged rather than wrong
+    for suffix in ("きました", "きた"):
+        if action.endswith(suffix):
+            te = action[:-len(suffix)]
+            if te in MOVEMENT_TE_TO_PAST:
+                return MOVEMENT_TE_TO_PAST[te]
+    return action
+
+
 def past_action_surface_match(action_a, action_b):
     for particle in ("から", "に", "へ"):
         if action_a.startswith(particle) or action_b.startswith(particle):
             if not action_a.startswith(particle) or not action_b.startswith(particle):
                 return False
             return past_action_surface_match(action_a[len(particle):], action_b[len(particle):])
+    action_a = tekita_base_action(action_a)
+    action_b = tekita_base_action(action_b)
     if action_a == action_b:
         return True
 

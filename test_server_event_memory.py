@@ -1095,6 +1095,20 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+hairu_write = post("昨日銭湯に入った")
+hairu_query = post("銭湯に入った？")
+hairu_ok = "昨日銭湯に入った" in hairu_query
+tekita_write = post("昨日駅前の湯に行ってきた")
+tekita_query = post("駅前の湯に行った？")
+tekita_cross_ok = "駅前の湯" in tekita_query
+tekita_object_safe = not srv.past_action_surface_match("見た", "見てきた")
+symptom_write = post("昨日頭痛がした")
+symptom_query = post("昨日何をした？")
+symptom_ok = "頭痛がした" in symptom_query
+symptom_itai_write = post("昨日歯が痛かった")
+symptom_itai_query = post("歯の経験は？")
+symptom_itai_ok = "歯が痛かった" in symptom_itai_query
+symptom_future_rejected = srv.parse_event_write("明日頭痛がした") is None
 followup_write = post("昨日能面を見た")
 def post_hist(turns):
     msgs = [{"role": role, "content": c} for role, c in turns]
@@ -2246,6 +2260,12 @@ result = {
     "kara_chain_still_ok": kara_chain_still_ok,
     "hoka_empty_ok": hoka_empty_ok,
     "hoka_regex_ok": hoka_regex_ok,
+    "hairu_ok": hairu_ok,
+    "tekita_cross_ok": tekita_cross_ok,
+    "tekita_object_safe": tekita_object_safe,
+    "symptom_ok": symptom_ok,
+    "symptom_itai_ok": symptom_itai_ok,
+    "symptom_future_rejected": symptom_future_rejected,
     "followup_itsu_ok": followup_itsu_ok,
     "followup_dare_ok": followup_dare_ok,
     "followup_mismatch_ok": followup_mismatch_ok,

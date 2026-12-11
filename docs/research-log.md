@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #434: bare noun-phrase fact request(`ルギアの図鑑説明`)
+
+- ユーザー実使用報告から: 512版の挙動は#389の結論通り変わらず(容量=需要先行、flunency=data-boundを再確認)。screenshot内で唯一の実用gapだった`ルギアの図鑑説明`(疑問符なしnoun phrase)をfact queryとして認識——retrievalはgroundedなので誤認してもfabricateしない。
+- 検証: event suite 1109 assertions false 0、correction 221/221、reliability pass。
+
 ## 2026-12-11 #433: whitespace collapse+えーと interjection
 
 - 内部空白(半角/全角)は日本語入力で意味を持たないのに全frameを阻害していた——normalizeでcollapse。`えーと、`interjection追加。

@@ -680,7 +680,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日に|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -1258,7 +1258,7 @@ WEEK_COMPOUND_OFFSET = {"先々週": -2, "先週": -1, "今週": 0, "来週": 1,
 
 
 def week_compound_date(time_word, future=False):
-    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?P<ni>に|は)?", time_word)
     if not match:
         return None
     today = current_date()
@@ -1278,7 +1278,7 @@ def week_compound_date(time_word, future=False):
 
 
 def week_compound_iso_date(time_word, future=False):
-    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?P<ni>に|は)?", time_word)
     if not match:
         return None
     today = current_date()

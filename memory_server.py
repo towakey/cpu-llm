@@ -680,7 +680,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -1261,11 +1261,11 @@ WEEK_COMPOUND_OFFSET = {"先々週": -2, "先週": -1, "今週": 0, "来週": 1,
 
 
 def week_compound_date(time_word, future=False):
-    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?P<ni>に|は)?", time_word)
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週|今度)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?P<ni>に|は)?", time_word)
     if not match:
         return None
     today = current_date()
-    if match.group("week"):
+    if match.group("week") and match.group("week") != "今度":
         monday = today - timedelta(days=today.weekday())
         target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
     else:
@@ -1281,11 +1281,11 @@ def week_compound_date(time_word, future=False):
 
 
 def week_compound_iso_date(time_word, future=False):
-    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?P<ni>に|は)?", time_word)
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週|今度)(?:の)?)?(?P<weekday>[月火水木金土日])曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?P<ni>に|は)?", time_word)
     if not match:
         return None
     today = current_date()
-    if match.group("week"):
+    if match.group("week") and match.group("week") != "今度":
         monday = today - timedelta(days=today.weekday())
         target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
     else:
@@ -2195,11 +2195,11 @@ def parse_event_write(content):
     nakya = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
-        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|送ら|し|勉強し|予約し|確認し|掃除し|準備し)なきゃ(?:。|$)",
+        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
     )
     if nakya:
-        stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "準備し": "準備", "食べ": None, "寝": None, "起き": None}
+        stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "洗濯し": "洗濯", "準備し": "準備", "食べ": None, "寝": None, "起き": None}
         obj = nakya.group("object")
         if obj is None and stem_topic.get(nakya.group("stem")):
             obj = stem_topic[nakya.group("stem")]

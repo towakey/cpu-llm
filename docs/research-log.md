@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #429: `しないと` obligation+`今度の日曜日`
+
+- `洗濯しないと`/`買わないと`/`ないといけない` obligation対応(なきゃ frameと同shape)。`洗濯し` stem追加。
+- `今度の(X)曜日`対応——fixed week offsetではなくdirection-aware bare weekday解決(未来=次回/過去=直近)。未対応時は`映画を今度の日曜日に見た`の語順破壊surfaceが生成されるcorruptionだったのも解消。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #428: evaluation query `映画はどうだった？`+の-topic bleed修正
 
 - evaluation loopが閉じた: `映画は面白かった`のwriteがあれば`映画はどうだった？`でtruthfulに返る。queryはtopic解決のみで、最新event(評価自体を含む)がそのまま答えになる設計。`どうでしたか`形も。

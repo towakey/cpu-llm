@@ -348,6 +348,10 @@ post("2週間後歯医者を予約する")
 srv.memory_state = None
 weeks_future_expected = "2週間後歯医者を予約する予定。"
 weeks_future_actual = post("2週間後は何をする？")
+# the earlier `3日後` fixtures are relative to the real run date and can enter the
+# fixed simulated `来週` range as the calendar moves; they are not part of the range test
+srv.delete_experience_event("切符", "3日後切符を買う予定")
+srv.delete_experience_event("葉書", "3日後葉書を書く予定")
 os.environ["MEMORY_TODAY"] = "2026-12-07"
 post("来週旅行を計画する")
 post("来月引っ越しをする予定")
@@ -1312,6 +1316,38 @@ te_causal_degree_query = post("157日前海洋映画を見なかった？")
 te_causal_future_write = post("明日疲れて自宅に帰る")
 te_causal_cancel_ack = post("やっぱり明日疲れて自宅に帰らない")
 te_causal_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("自宅", []))
+object_intransitive_chain_write = post("158日前特撮映画を見て早く寝た")
+srv.memory_state = None
+object_intransitive_chain_query = post("158日前寝た？")
+srv.memory_state = None
+object_chain_first_query = post("158日前特撮映画を見た？")
+movement_intransitive_chain_write = post("160日前疲れて自宅に帰って早く寝た")
+srv.memory_state = None
+movement_intransitive_chain_query = post("160日前寝た？")
+srv.memory_state = None
+movement_chain_first_query = post("160日前自宅に帰った？")
+te_chain_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日映画を見て寝た", ("映画", "昨日映画を見て寝た")),
+        ("昨日映画を見てから寝た", ("映画", "昨日映画を見てから寝た")),
+        ("昨日家に帰って寝た", ("家", "昨日家に帰って寝た")),
+        ("昨日疲れて家に帰って早く寝た", ("家", "昨日疲れて家に帰って早く寝た")),
+    )
+)
+te_chain_negative_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日映画を見て寝なかった", "昨日映画を見ないで寝た", "昨日映画を見ずに寝た")
+)
+te_chain_transitive_negative_preserved = srv.parse_event_write("昨日彼を笑わなかった") == ("彼", "昨日彼を笑わなかった")
+te_chain_extra_topics_ok = all(
+    topic in srv.event_compound_topics(event)
+    for event, topic in (
+        ("昨日映画を見て寝た", "寝"),
+        ("昨日映画を見てから寝た", "寝"),
+        ("昨日家に帰って寝た", "寝"),
+    )
+)
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -1901,6 +1937,20 @@ result = {
     "te_causal_future_write_exact": te_causal_future_write == "はい。",
     "te_causal_cancel_ack": te_causal_cancel_ack == "はい。",
     "te_causal_cancel_empty": te_causal_cancel_empty,
+    "object_intransitive_chain_write_exact": object_intransitive_chain_write == "はい。",
+    "object_intransitive_chain_query_exact": object_intransitive_chain_query == "158日前特撮映画を見て早く寝た。",
+    "object_intransitive_chain_query_actual": object_intransitive_chain_query,
+    "object_chain_first_query_exact": object_chain_first_query == "158日前特撮映画を見て早く寝た。",
+    "object_chain_first_query_actual": object_chain_first_query,
+    "movement_intransitive_chain_write_exact": movement_intransitive_chain_write == "はい。",
+    "movement_intransitive_chain_query_exact": movement_intransitive_chain_query == "160日前疲れて自宅に帰って早く寝た。",
+    "movement_intransitive_chain_query_actual": movement_intransitive_chain_query,
+    "movement_chain_first_query_exact": movement_chain_first_query == "160日前疲れて自宅に帰って早く寝た。",
+    "movement_chain_first_query_actual": movement_chain_first_query,
+    "te_chain_parse_ok": te_chain_parse_ok,
+    "te_chain_negative_rejected": te_chain_negative_rejected,
+    "te_chain_transitive_negative_preserved": te_chain_transitive_negative_preserved,
+    "te_chain_extra_topics_ok": te_chain_extra_topics_ok,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

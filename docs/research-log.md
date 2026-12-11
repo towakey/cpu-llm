@@ -5377,3 +5377,20 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **669/669**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 11ms、新規fact query 22ms、event write 13ms、event query 19ms、日本語wiki query 30ms(median瞬間値)でCPU実用性を維持。
 
 判断: **採用**。誤記憶防止だった#304のrejectを、より実用的なsurface保持へ進められた。残るlimitationは因果/同時/順序の意味typeを持たないsurface adjunctであること、`食べて寝た`のような動詞te-chainはmulti-eventとして未対応であること、object frameではcanonical语顺が`映画を疲れて見た`系になり自然性が落ちること、`疲れて眠かった`のような形容詞状態event自体は別schemaのままなこと。
+
+## 2026-12-11 #306: 動詞te-chainのintransitive index(採用)
+
+自然会話probeで、`昨日映画を見て寝た`が`映画`だけに入り`寝た？`へ答えられないこと、`昨日家に帰って寝た`が全く記憶されないことが分かった。さらに`昨日映画を見て寝なかった`は「映画を見なかった」という逆の意味へsilent corruptionし得る重大なpolarity混線だった。
+
+実装:
+
+- object+intransitive chain(`映画を見て寝た`/`映画を見てから寝た`)はfull surfaceをmain object topicへ入れつつ、終端intransitive topic(`寝`)へも非破壊index
+- movement+intransitive chain(`家に帰って寝た`)をfull surfaceのままdestination topicへparseし、終端intransitive topicへもindex
+- `映画を見た？`/`家に帰った？`の確認queryでは、te-formのfirst actionを過去形へ変換してchainのfirst event entailmentとして照合。`寝た？`側は終端intransitiveとして照合
+- mixed polarity/negative chainはschema未対応のため保守的reject: `映画を見て寝なかった`、`映画を見ないで寝た`、`映画を見ずに寝た`を誤ったobject positive/negative memoryへ入れない
+- `彼を笑わなかった`のような通常object negativeはintransitive negativeと同形でもchain connectorが無い限り維持
+- test fixtureのdate-sensitive bugも修正: 実run日依存の`3日後`eventが固定`MEMORY_TODAY`の`来週`rangeへ混入しないようmetadataごとcleanup
+
+検証: event suite **679/679**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 20ms、event write 13ms、event query 23ms、日本語wiki query 26ms(median瞬間値)でCPU実用性を維持。
+
+判断: **採用**。full surfaceを両topicへindexするため情報を失わず、confirmation queryもfirst/last eventどちらにも答えられる。残るlimitationはchainが1つのsurface eventであり部分correctionではwhole surfaceを消す保守挙動になること、mixed polarity chainはrejectのまま、future chain(`明日家に帰って寝る`)やobjectless transitive chain(`食べて寝た`)は未対応、因果/順序typeは持たないこと。

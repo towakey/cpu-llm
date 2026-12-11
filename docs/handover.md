@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#305)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#306)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#305反映)
+## 2026-12-11時点の状態と次の手(#306反映)
 
-### 12-06/11セッションの成果(#93-#305、全てcommit/push済み)
+### 12-06/11セッションの成果(#93-#306、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -213,6 +213,7 @@
 - incoming communication(#303): `友達から電話があった`/`母からメールが来た`をreception canonical化し、query/correction/cancellation対応。event 646/646・全regression無退行
 - bare帰る/causal guard(#304): `残業で遅く帰った`対応、movement future precedence修正、causal teのgarbage topic防止。event 656/656・全regression無退行
 - te-causal adjunct(#305): `疲れて寝た`/`寒くて寝た`/`とても疲れて映画を見なかった`をsurface保持で記憶・correction/cancellation対応。event 669/669・全regression無退行
+- 動詞te-chain index(#306): `映画を見て寝た`/`家に帰って寝た`をfull surfaceで両event topicへindexし、first/last confirmation query対応。mixed polarityはreject。event 679/679・全regression無退行
 
 ### 学習運用ルール(必読)
 

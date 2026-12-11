@@ -1342,6 +1342,92 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
 }
 
 
+CHAIN_INTRANSITIVE_ACTION_TOPICS = dict(EVENT_INTRANSITIVE_ACTION_TOPICS)
+for negative_action, positive_action in INTRANSITIVE_NEGATIVE_TO_POSITIVE.items():
+    if positive_action in EVENT_INTRANSITIVE_ACTION_TOPICS:
+        CHAIN_INTRANSITIVE_ACTION_TOPICS[negative_action] = EVENT_INTRANSITIVE_ACTION_TOPICS[positive_action]
+CHAIN_INTRANSITIVE_ACTION_SURFACES = sorted(CHAIN_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)
+CHAIN_INTRANSITIVE_CONNECTOR_RE = re.compile(r"(?:てから|あとで|後で|あと|後|て|で)、?(?:" + EVENT_QUANTITY_CORE + r")?$")
+CHAIN_INTRANSITIVE_NEGATIVE_LEAD_RE = re.compile(r"ないで|ずに|ことなく")
+
+
+def chained_intransitive_action_parts(action):
+    for surface in CHAIN_INTRANSITIVE_ACTION_SURFACES:
+        if not action.endswith(surface):
+            continue
+        prefix = action[:-len(surface)]
+        connected = bool(CHAIN_INTRANSITIVE_CONNECTOR_RE.search(prefix))
+        return CHAIN_INTRANSITIVE_ACTION_TOPICS[surface], surface, prefix, connected
+    return None
+
+
+MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て")
+EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
+
+
+def parse_movement_intransitive_chain_write(normalized):
+    match = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    topic = match.group("topic")
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        return None
+    event = (
+        time_word
+        + event_adjunct_from_match(match)
+        + topic
+        + match.group("particle")
+        + match.group("movement_action")
+        + (match.group("quantity") or "")
+        + match.group("action")
+    )
+    return topic, event
+
+
+MOVEMENT_TE_TO_PAST = {
+    "行って": "行った", "来て": "来た", "帰って": "帰った", "向かって": "向かった",
+    "寄って": "寄った", "着いて": "着いた", "乗って": "乗った", "会って": "会った",
+}
+
+
+def movement_intransitive_chain_parts(topic, event):
+    match = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)
+    if not match or match.group("topic") != topic:
+        return None
+    return event_adjunct_from_match(match), match.group("particle") + MOVEMENT_TE_TO_PAST[match.group("movement_action")]
+
+
+def te_form_past_surface(te_form):
+    for ending, past_ending in (("って", "った"), ("んで", "んだ"), ("いて", "いた"), ("いで", "いだ"), ("して", "した")):
+        if te_form.endswith(ending):
+            return te_form[:-len(ending)] + past_ending
+    if te_form.endswith("て"):
+        return te_form[:-1] + "た"
+    if te_form.endswith("で"):
+        return te_form[:-1] + "だ"
+    return None
+
+
+def chained_first_past_surface(action):
+    for index, char in enumerate(action):
+        if char not in "てで":
+            continue
+        converted = te_form_past_surface(action[:index + 1])
+        if converted:
+            return converted
+    return None
+
+
 def parse_negative_intransitive_write(normalized):
     for negative_action, positive_action in sorted(INTRANSITIVE_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
         surrogate = negative_surrogate(normalized, negative_action, positive_action)
@@ -1611,6 +1697,17 @@ def parse_event_write(content):
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
+    if "を" in normalized:
+        chain_probe = EVENT_WRITE_RE.fullmatch(normalized)
+        if chain_probe:
+            chain_parts = chained_intransitive_action_parts(chain_probe.group("action"))
+            if chain_parts and ((chain_parts[3] and chain_parts[1] in INTRANSITIVE_NEGATIVE_TO_POSITIVE) or CHAIN_INTRANSITIVE_NEGATIVE_LEAD_RE.search(chain_parts[2])):
+                # `映画を見て寝なかった` is not a negative movie event, and `見ないで寝た`
+                # is not a positive one; mixed-polarity chains need a real multi-event schema
+                return None
+    movement_intransitive_chain = parse_movement_intransitive_chain_write(normalized)
+    if movement_intransitive_chain:
+        return movement_intransitive_chain
     negative = parse_negative_event_write(normalized, content)
     if negative:
         return negative
@@ -3514,6 +3611,10 @@ def event_compound_topics(event):
     # counts/dates stay single because the surface is one utterance
     boundary = event.find("を")
     if boundary < 0:
+        movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)
+        if movement_chain:
+            chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(movement_chain.group("action"))
+            return [chain_topic] if chain_topic and chain_topic != movement_chain.group("topic") else []
         return []
     action = event[boundary + 1:]
     main_topic = event[:boundary]
@@ -3534,6 +3635,11 @@ def event_compound_topics(event):
             continue
         if topic != main_topic and topic not in topics:
             topics.append(topic)
+    chain_parts = chained_intransitive_action_parts(action)
+    if chain_parts and chain_parts[3]:
+        chain_topic = chain_parts[0]
+        if chain_topic != main_topic and chain_topic not in topics:
+            topics.append(chain_topic)
     return topics
 
 
@@ -4020,6 +4126,8 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
     query_parts = semantic_event_action_parts(topic, query_event)
     event_parts = semantic_event_action_parts(topic, event)
+    if not event_parts:
+        event_parts = movement_intransitive_chain_parts(topic, event)
     if not query_parts or not event_parts:
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
@@ -4041,7 +4149,13 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         return False
     if event_is_negative(event):
         return correction_action_matches(query_bare, event_bare)
-    return past_action_surface_match(query_bare, event_bare)
+    if past_action_surface_match(query_bare, event_bare):
+        return True
+    chain_parts = chained_intransitive_action_parts(event_bare)
+    if chain_parts and chain_parts[3]:
+        first_action = chained_first_past_surface(event_bare)
+        return bool(first_action and past_action_surface_match(query_bare, first_action))
+    return False
 
 
 COUNT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^何回[、]?")

@@ -1941,6 +1941,11 @@ def parse_event_write(content):
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
     stripped_content = content.strip()
+    # `よね` is confirmation-seeking, not a statement: storing `昨日パリに行ったよね` would
+    # write a false memory for something the user is merely ASKING about. bare よ/ね stay
+    # valid casual emphasis since they carry no question force
+    if re.search(r"よね(?:か)?[?？]?$", stripped_content):
+        return None
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None
     # pre-object counters (`2杯コーヒーを`) otherwise fuse into the topic. they are ambiguous
@@ -4506,8 +4511,10 @@ def parse_experience_casual_query(content):
     # っけ/かな/かしら are interrogative-only markers; users often drop the question mark after them
     if re.search(r"(?:っけ|っけか|かな|かしら)$", content):
         content = content + "？"
-    # `Xを見たっけ？`/`見たかな？`/`見たかしら？` are the same confirmation question with
-    # recollection/wondering markers
+    # `Xを見たっけ？`/`見たかな？`/`見たかしら？`/`見たよね(？)` are the same confirmation
+    # question with recollection/wondering/confirmation markers
+    if re.search(r"よね(?:か)?[?？]?$", content):
+        content = re.sub(r"よね(?:か)?[?？]?$", "", content) + "？"
     if re.search(r"(?:っけ(?:か)?|かな|かしら)？$", content):
         content = re.sub(r"(?:っけ(?:か)?|かな|かしら)？$", "？", content)
     # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
@@ -4745,6 +4752,13 @@ def parse_count_experience_query(content):
     infix = re.fullmatch(r"(?P<head>.+?を)何回(?P<tail>[^？]{1,15}？)", content.strip())
     if infix:
         return parse_experience_casual_query(infix.group("head") + infix.group("tail"))
+    # wo-drop infix `カレー何回食べた？` — same lying class; canonicalize through the write
+    # parser so the segmentation oracle gets the を-anchored surface
+    infix_wodrop = re.fullmatch(r"(?P<head>[^をはが？\s、。]{1,15}?)何回(?P<tail>[^？]{1,15}?)[?？]", content.strip())
+    if infix_wodrop:
+        parsed_body = parse_event_write(infix_wodrop.group("head") + infix_wodrop.group("tail"))
+        if parsed_body:
+            return parse_experience_casual_query(parsed_body[1] + "？")
     return None
 
 
@@ -4819,6 +4833,11 @@ def casual_structured_query_body(content):
     infix = re.fullmatch(r"(?P<head>.+?を)何回(?P<tail>[^？]{1,15}？)", content.strip())
     if infix:
         return infix.group("head") + infix.group("tail")
+    infix_wodrop = re.fullmatch(r"(?P<head>[^をはが？\s、。]{1,15}?)何回(?P<tail>[^？]{1,15}?)[?？]", content.strip())
+    if infix_wodrop:
+        parsed_body = parse_event_write(infix_wodrop.group("head") + infix_wodrop.group("tail"))
+        if parsed_body:
+            return parsed_body[1] + "？"
     return content
 
 

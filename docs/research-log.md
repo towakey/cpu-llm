@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #370: よね confirmation questionのfalse memory化阻止とwo-drop count query lying修正
+
+- interrogative probe第2ラウンドで**critical発見**: `昨日パリに行ったよね`が`はい。`でWRITE化——よねは確認questionなのに casual emphasisとしてwrite regexに含まれていた。**存在しないeventを聞くだけでfalse memoryが作られる**最悪class。`よ/ね`はstatement emphasisとして残し`よね`のみwrite reject。query側は`よね`を`っけ`同様stripしてconfirmation解決——`昨日映画を見たよね`は正しくevent応答、存在しなければhonest empty応答。
+- `カレー何回食べた？`wo-drop count queryのlying修正——#339のinfix対応は`を`必須だった。inverted when-queryと同じくwrite parser canonicalizeで解決、filter側も同型追加。
+- ``制御文字trap4度目——backreference不要なsub設計(`stripして末尾に？再付加`)で回避するのが正解と学習。
+- 検証: event suite **1074 assertions false 0**(新規3件)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行、wiki ingest 9/9。
+- 残件: `昨日何か食べた？`meal query、`映画を見たかどうか教えて` indirect question、`昨日映画見たでしょ` confirmation variant。
+
 ## 2026-12-11 #369: casual interrogative marker `っけ/かな/かしら`のquestion mark-less対応
 
 - interrogative adversarial probeで発見: corruption(`はい。`化)は#368のguardで全滅していたが、`映画見たっけ`/`映画を見たかしら`/`誕生日はいつかな`がhonest fallback。これらのmarkerはinterrogative-onlyなのでquestion mark補完は意味保存——parse_experience_casual_queryで`っけ/っけか/かな/かしら`終端に`？`補完+marker strip。FACT_QUERY_REへ`はいつかな`、BARE_FOLLOWUPへ`っけ`+optional question mark追加。

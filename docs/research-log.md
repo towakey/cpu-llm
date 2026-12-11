@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #493: present symptomの今日時間語+topic corruption guard(実bug修正)
+
+- probeで発見2件: (1)`今日頭が痛い`/`今日は頭が痛い`がreject——present symptom frameは時間語付きを一律rejectしていたが、`今日`はpresentと矛盾しない。(2)**`今頭が痛い`がtopic`今頭`のgarbage memoryとして書き込まれるcorruption**——`今`はEVENT_TIME_PATTERN未収録でtopicに融合。
+- 修正: present動詞は今日系時間語(今日/今朝/今晩/今夜/きょう)を許容しverbatim保持、未認識時間語らしきprefix(今/さっき/あとで/もう)で始まるtopicはreject——corruptionをhonest fallbackへ。
+- 残件: `さっきから頭が痛い`のonset duration、`頭痛いつから？`/`昨日から`のonset query/answerは設計級で未対応。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #492: infix adjunct queryのlying修正+1文字companion bare answer
 
 - discourse probeで発見: `昨日カレーを食べた`+bare answer`田中さんと`でadjunctが正しくbindされるのに、**`カレーを誰と食べた？`が`経験はまだ覚えていません`と嘘をつく**——lead form(`誰とカレーを食べた？`)は既対応だがinfix formはpositive_casual parserが`誰と`をevent surfaceに捏造して何にもmatchしなかった。日本語はadjunctをobject後ろにも浮かせるので両form同等に頻出。

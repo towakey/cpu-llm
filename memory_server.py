@@ -2268,9 +2268,14 @@ def parse_event_write(content):
         present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")
         if present_verb:
             if symptom.group("time"):
-                # present tense with a past time word is inconsistent; future already rejected
-                if not is_future_write_time(symptom.group("time")):
-                    return None
+                # present tense is consistent only with today-ish times (`今日頭が痛い`);
+                # past times contradict it, future already rejected above
+                if symptom.group("time").rstrip("は") in ("今日", "今朝", "今晩", "今夜", "きょう"):
+                    return symptom.group("topic"), normalized
+                return None
+            # topic corruption guard: unrecognized time-ish prefixes (`今`/`さっきから`) fuse
+            # into the topic (`今頭が痛い` -> topic `今頭`) — reject rather than write garbage
+            if re.match(r"^(?:今|さっき|あとで|もう)", symptom.group("topic")):
                 return None
             return symptom.group("topic"), "今日" + normalized
         return symptom.group("topic"), canonicalize_surface_time(normalized, symptom.group("time"), False) if symptom.group("time") else normalized

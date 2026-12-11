@@ -3909,7 +3909,11 @@ def event_has_upcoming_occurrence(event):
     if any(day >= today for day in stored_event_dates(event)):
         return True
     event_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
-    return bool(event_range and event_range[1] >= today)
+    if event_range and event_range[1] >= today:
+        return True
+    # undated future events (timeless obligations like `牛乳買わなきゃ`) carry no completion
+    # evidence — there is no completion machinery — so they stay pending indefinitely
+    return not stored_event_dates(event) and not event_range
 
 
 def occurrence_past_reference(event, time_word):

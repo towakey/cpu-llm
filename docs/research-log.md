@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #396: timeless obligation/planのupcoming listing修正
+
+- `牛乳買わなきゃ`(timeless)がplan listingに出ない不整合を修正——undated future eventはcompletion evidenceが存在しない以上pending扱いが正直(completion machinery自体が無い)。range/date無しfutureをupcomingに含める。
+- 検証: event suite **1103 assertions false 0**、correction 219/219無退行。
+- 残gap(probe確認済み): desire/nakyaのcancellation(`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`)——撤回後も記憶が残るlying-adjacent gap。
+
 ## 2026-12-11 #395: memory_dim128は現行scaleで中立(正直なnegative)
 
 - memory_dim 64→128の探索学習(chain from width256、1500iter、transplantがck/cv projectionも正しく拡張することを確認)——結果は**benchmark完全無退行だが利益も測れない**: scaling 49/49・crowding 20/20+7/7・realworld 82/82全てmemdim64と同じ。artifactは`checkpoints/japanese_memdim128_width256_doc1500_seed1337.pt`に保存。

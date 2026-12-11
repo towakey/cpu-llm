@@ -1,7 +1,35 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#342)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
+
+## 最新状態(2026-12-11夜、#408時点)
+
+テスト規模: event suite **1107 assertions false 0**、correction **221 assertions false 0**、realworld 82/82、count 124/124、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49。ai-chat投稿は#408/id332まで。
+
+### #395-#408の成果(全てcommit/push済み)
+
+- #396: undated obligation listing
+- #397: desire/nakya cancellation(`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`)
+- #398: 午前/午後daypart。**`から`消費はtemporal-source reject specに抵触するのでrevertした経緯あり——reject specは設計の仕様書**
+- #399: ちゃった/んじゃった contraction、noise ritual拡充
+- #400: **bare曜日direction-aware解決(大物)**——`土曜日に買い物に行く`がguardをすり抜けて過去の土曜にmisdateされるlying-class bugを発見し、設計変更(未来=次回/過去=直近)で解消。canonical_time_word/week_compound系にfuture param
+- #401: bare週末direction-aware解決+`映画を週末に見た`語順破壊corruption修正
+- #402: bare曜日は-topic+短縮形(`日曜は`)
+- #403: topic-shift interjection(`ところで`/`ちなみに`)——write/query両方。interjection混入corruption修正
+- #404: **`日曜は？`bare time query+retrieval direction threading(lying-adjacent修正)**——future queryが曜日をpast方向にresolveして既存planに「覚えていません」と答えていた。`_events_for_time`/`time_target_date`にfuture param
+- #405: weekday+daypart compound(`土曜の夜に`)
+- #406: counted existence(`会議が3つもあった`)、`んだね`strip。**`よね`はconfirmation-seekingでrejectが正しい設計**——`行ったよね`は尋ねなので記憶するとfalse memory
+- #407: bare `もう` adverb corruption(`もうを食べた`)修正
+- #408: 日常動詞lexicon batch(`雨に濡れた`/`バスに乗り遅れた`/`咳が出た`/`肩がこった`/`食べ過ぎた`)
+
+### 現時点の残gap(優先度順)
+
+- **データscalingが次の本筋frontier**(変わらず)。parser coverageのlong-tailは1件あたりの価値が逓減中——probeの実bug発見率は低下しているがcorruption-scanは依然1件/ラウンド程度見つかる
+- transport手段(`自転車で行った`)、te-manner(`歩いて帰った`)——frame設計が必要
+- 設計級deferred(変わらず): present-state memory、attribute alias、multi-sentence writes、status対話、bare answer anaphora、deadline
+- `もう食べなかった`のnegative scope(unsupported modifier)
+- `日曜の朝`等のcompound週time語のrange系は未整備
 
 ## 2026-12-11時点の状態と次の手(#386反映)
 

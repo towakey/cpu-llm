@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #433: whitespace collapse+えーと interjection
+
+- 内部空白(半角/全角)は日本語入力で意味を持たないのに全frameを阻害していた——normalizeでcollapse。`えーと、`interjection追加。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #432: 祝日copula+state yes/no query
 
 - copula lexiconに祝日/祭日/振替休日/休日追加。`来週の月曜日は休み？`/`祝日？`のstate yes/no query対応——topic retrievalでstate surface(date入り)が返る。`休み？`に対し`祝日`memoryを持っていても推論しない(semantic inference外、truthfulなliteral回答)。

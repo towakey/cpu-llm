@@ -1179,10 +1179,11 @@ def normalize_event_text(content):
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
     text = strip_trailing_noise(content.strip())
+    text = re.sub(r"[ 　]+", "", text)
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)

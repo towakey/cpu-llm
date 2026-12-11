@@ -3057,6 +3057,26 @@ def replacement_correction(negative_match, positive_text):
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
 
 
+MEMORY_INVENTORY_QUERY_RE = re.compile(r"^(?:(?:何を|なにを)(?:覚えて|おぼえて)(?:る|いる|います)(?:か)?[？?]?|覚えていることを教えて[。]?|記憶を全部教えて[。]?|何を記憶してる[？?]?)$")
+
+
+def memory_inventory_answer():
+    fact_lines = []
+    for key, aspects in knowledge_index.items():
+        if not aspects:
+            continue
+        label = ("好きな" + key[len("user:"):]) if key.startswith("user:") else key
+        fact_lines.append(label + "は" + "と".join(aspects) + "です")
+    event_topics = [topic for topic in experience_index if not topic.startswith("__") and experience_index.get(topic)]
+    if not fact_lines and not event_topics:
+        return "まだ何も覚えていません。"
+    lines = [str(len(fact_lines)) + "件のfactと" + str(len(event_topics)) + "件の経験を覚えています。"]
+    lines.extend(fact_lines[:3])
+    if event_topics:
+        lines.append("経験: " + "・".join(event_topics[:5]))
+    return chr(10).join(lines)
+
+
 FACT_RETRACTION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})は(?P<value>[^。？、]{1,30}?)(?:じゃありません|ではありません|じゃない|ではない)[。]?$")
 
 
@@ -4781,7 +4801,9 @@ class Handler(BaseHTTPRequestHandler):
                     query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
-                    if weekday_reply:
+                    if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):
+                        unknown_reply = memory_inventory_answer()
+                    elif weekday_reply:
                         unknown_reply = weekday_reply
                     elif all_plans_match:
                         plan_rows = all_future_plan_items()

@@ -425,6 +425,8 @@
   "movement_cessation_adjunct_index_empty": true,
   "negmove_gone": true,
   "mo_write_exact": true,
+  "inventory_populated": true,
+  "inventory_actual": "3件のfactと163件の経験を覚えています。\n好きな飲み物は緑茶です\n好きな果物はりんごです\n東京は日本の政治的中心です\n経験: 映画・寿司・本・音楽・カレー",
   "mo_adjective_rejected": true,
   "mo_adjective_query_unknown": true,
   "mo_additive_still_ok": true,

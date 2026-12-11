@@ -5635,3 +5635,13 @@ probeで発見: positive fact correction(`訂正、XはZです`)は動いたが�
 検証: correction suite false 0(新規test: multi-aspect topicから1つ削除し残り保持、unknown retraction honest、favorite retraction)、event 951、count/realworld/crowding/memory scaling/reliability全て無退行。
 
 スコープ外: `高くない`等のi-adj否定撤回(`くない`形はaspect復元が形態素解析なしでは脆弱なので未対応)、否定factの記憶自体(従来通りreject)。
+
+## 2026-12-11 #323: memory inventory query(何を覚えてる？)
+
+probeで発見: `何を覚えてる？`がfact query pathに誤routingされ、`何を覚えてるについてはまだ知りません`というnonsense topic応答になっていた。memory中心システムでinventory queryは高頻度のはずなのに未対応。
+
+実装: `何を覚えてる/いますか`/`覚えていることを教えて`/`記憶を全部教えて`/`何を記憶してる`をfact queryより先にinterceptし、deterministic inventory応答。形式: `N件のfactとM件の経験を覚えています。`+fact文(最大3件)+`経験: topic・…`(最大5件)。空なら`まだ何も覚えていません。`
+
+検証: event 953 assertions false 0(test追加: 163 topics規模でもcompact応答)、correction/count/realworld/crowding/memory scaling/reliability全て無退行。
+
+limitation: importance orderingなし(insertion order)、件数超過分のpagingなし、`何でも覚えてる？`(yes/no強調形)は未対応でhonest fallback。

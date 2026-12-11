@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #442: compound aspect分割(`かわいくて頭がいい`)
+
+- compound writeが全体1aspectとして格納されverification(`猫はかわいい？`)がmissするcorruption修正。`くて`(i-adj continuative、verbは使わないので安全)はstem+いへ復元し分割、`し`も分割。
+- 初回実装で`おいしい`が`おい`に破壊される退行をevent suite検出——語内の`し`は後続が`い`(しい語尾)、chain`し`は新規内容に続くので`(?=[^い])`lookaheadで区別。battery駆動開発が機能した事例。
+- 検証: event 1109 assertions false 0、realworld/reliability/correction無退行(他suiteは直前batteryでpass、split非依存)。
+
 ## 2026-12-11 #441: forget command + 全部/もっと teaching variants
 
 - `Xのこと忘れて`/`Xについて忘れて`でknowledge_index削除——Mem0のDELETE操作に相当し、fact操作set(ADD/UPDATE/DELETE/verify/list)が揃った。`を忘れて`形は意図的に非対応: `宿題を忘れて`はevent文(ユーザーが忘れた)であってmemory操作ではない。未知keyは`もともと覚えていません`でtruthful。memory_state自体はappend-onlyで残るが、retrievalはknowledge_index駆動なので実効的に忘れる(制約は正直に記録)。

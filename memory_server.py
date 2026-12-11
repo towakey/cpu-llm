@@ -3623,6 +3623,17 @@ def parse_fact_retraction(content):
     return None
 
 
+def split_compound_aspect(value):
+    # くて/し are unambiguous chain boundaries even when a piece internally has が (`頭がいい`);
+    # verb chains use て/で/いて, never くて, so the restoration cannot hit verbs
+    if len(value) > 20:
+        return [value]
+    text = re.sub(r"(?<=[ぁ-ん])くて(?=.)", "い、", value)
+    text = re.sub(r"(?<=い)し(?=[^い])", "、", text)
+    parts = [part for part in text.split("、") if len(part) >= 2]
+    return parts or [value]
+
+
 ADJUNCT_ADD_CORRECTION_RE = re.compile(
     r"^(?:(?P<companion>[^をはがにへ？\s、。]{1,12}?)と)?(?:(?P<place>[^をはがにへ？\s、。]{1,12}?)で)?(?P<action>[^？。]{1,15}?)(?:よ|ね)?[。]?$"
 )
@@ -5639,8 +5650,10 @@ def latest_user_memory_text(messages):
                     aspects = knowledge_index.setdefault(name, [])
                     if correction:
                         aspects[:] = [value]
-                    elif value not in aspects:
-                        aspects.append(value)
+                    else:
+                        for piece in split_compound_aspect(value):
+                            if piece not in aspects:
+                                aspects.append(piece)
                     compound = "と".join(aspects)
                     out.append(f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {compound}です。◆" + chr(10))
                 save_knowledge(knowledge_index)

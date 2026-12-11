@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #451: casual progressive contraction + suru progressive
+
+- `寝てた`/`飲んでた` casual contraction: enumerate lexiconのていた形からい-drop variantを機械生成(global normalizationは`立てた`系stem corruption riskのため不採用)。suru progressive `ゲームしてた`/`勉強していた`をframe追加——日常報告の頻出形。future time reject、plain past `した`と`してた`は区別維持。
+- 検証: event 1113 assertions false 0、correction/count 0 false、crowding 20/20+7/7、weekmonth/realworld無退行。
+
 ## 2026-12-12 #450: future availability state(`明日は忙しい`)+だよ emphasis
 
 - `明日は忙しい`/`明日暇だ`: future time + present adjはfuture availability stateとして受理(present timelessは従来通りreject)。availability報告は計画会話の中核。`休みだよ`等のだ終わり+よ emphasis strip追加(ねはconfirmation-seekingで危険なので対象外)。

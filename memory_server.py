@@ -875,6 +875,10 @@ EVENT_INTRANSITIVE_PROGRESSIVE = {
     "使っていた": "使い", "使っていました": "使い",
     "聞いていた": "聞き", "聞いていました": "聞き",
 }
+for _prog_form, _prog_stem in list(EVENT_INTRANSITIVE_PROGRESSIVE.items()):
+    if "ていた" in _prog_form or "でいた" in _prog_form:
+        _casual = _prog_form.replace("ていた", "てた").replace("でいた", "でた")
+        EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_casual, _prog_stem)
 EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
 
 # excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
@@ -2156,6 +2160,11 @@ def parse_event_write(content):
         if passive.group("time") and is_strictly_future_write_time(passive.group("time")):
             return None
         return passive.group("verb"), normalized
+    suru_progressive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<place>[^をはが？\s、。]{1,15}?で)?(?P<topic>[^をはが？\s、。]{1,15}?)して(?:いた|いました|た)(?:の)?。?", normalized)
+    if suru_progressive:
+        if suru_progressive.group("time") and is_strictly_future_write_time(suru_progressive.group("time")):
+            return None
+        return suru_progressive.group("topic"), normalized
     copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
     if copula_state:
         if is_strictly_future_write_time(copula_state.group("time")):

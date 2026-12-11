@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #516: `今から` time word
+
+- `今から買い物に行く`——immediate-future最頻出形。TIME_WORDS追加+canonicalizeを今日へ(残り今日planのruleが既にあったのでgate通過)。surface`今日買い物に行く予定`はtruthful。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #515: progressive-state recall(lying-class修正)
 
 - `さっきまで寝てた`→`寝てたのいつだっけ`がdenial——copulaと同じoracle garbage class: action`てた`にを挿入で`寝をてた`。auxiliary-only action(てた/ていた/てる等)はparticle不挿入に。

@@ -21,8 +21,9 @@
 
 ### 進行中/次の論点
 
-- width512-3000iter学習中(#380のlength-6退行がtransplant希釈由来かiter不足かの検証)
-- 残る大物: present-state memory semantics(`眠い`は記憶すべきか)、attribute alias(`父の職業は何？`)、multi-sentence writes、memory_dim/depth scaling
+- **scaling探索は一旦閉じた(#389/#395)**: width512-3000は全無退行(length-6解消)だが利益なし、memory_dim128も中立——容量は全方向で需要に先行。binding constraintはデータ/coverage。デフォルトはwidth256のまま。再開条件: データか語彙のスケール
+- #387-#394のparser深化: timeless plan query、再来週/再来月、reschedule announcement(`やっぱり明後日になった`)、**なきゃobligation**、**desire memory kind**、topic evaluation(`映画は面白かった`)、`行くんだ`/`今日さ、`casual speech。event suite **1103 assertions false 0**
+- 残る大物: present-state memory semantics(`眠い`)、attribute alias、multi-sentence writes、`まだ終わってない`status対話、bare answer anaphora(`沖縄`)、`明日までに`deadline。**データscalingが次の本筋frontier**(fluencyはdata-boundと確定しているため)
 
 ### width scalingの記録(#378/#380)
 

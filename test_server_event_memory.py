@@ -1104,6 +1104,11 @@ post("鯛焼きはおいしい")
 adjfact_donna = "おいしい" in post("鯛焼きはどんな？")
 adjfact_dou = "おいしい" in post("鯛焼きはどう？")
 adjfact_tte = "おいしい" in post("鯛焼きってどんな？")
+impersonal_write = post("昨日雨が降った")
+impersonal_query = post("昨日何があった？")
+impersonal_ok = "雨が降った" in impersonal_query
+impersonal_bus_ok = srv.parse_event_write("昨日バスが遅れた") is not None
+impersonal_future_rejected = srv.parse_event_write("明日雪が降った") is None
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2275,6 +2280,9 @@ result = {
     "adjfact_donna": adjfact_donna,
     "adjfact_dou": adjfact_dou,
     "adjfact_tte": adjfact_tte,
+    "impersonal_ok": impersonal_ok,
+    "impersonal_bus_ok": impersonal_bus_ok,
+    "impersonal_future_rejected": impersonal_future_rejected,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

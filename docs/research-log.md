@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #377: bare adjective state `昨日は忙しかった`対応
+
+- 一人称経験state(`忙しかった/疲れた/楽しかった/嬉しかった/悲しかった/つまらなかった/暇だった`+否定形、lexicon列挙)をwrite対応——topic noun無しの超頻出形。`昨日何した？`で`昨日忙しかった。`と応答。
+- probeスキップ確認: `明日雨らしい`hearsay(記憶対象でない)、`見るつもりだったけど見なかった`contra-expectation複文(設計級)、`週末は何する？`bare週末query(write側の意図的rejectと一貫性判断で保留)。
+- 検証: event suite **1088 assertions false 0**(新規2件)、correction/realworld/memory scaling/reliability無退行。
+
 ## 2026-12-11 #376: future copula state `明日は休み`対応
 
 - `明日は休み(だ)`をscheduled day-stateとしてwrite対応——topic lexicon列挙(休み/仕事/授業/会議/試験/面接/出張/旅行/検診/歯医者/病院)で無制限`XはY`のfact混線を防止。`明日何する？`/`明日の予定教えて`で`明日休み。`と正しく応答。

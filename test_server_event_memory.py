@@ -1164,6 +1164,9 @@ naniwo_recall_ok = "風呂敷" in naniwo_recall and "覚えていません" not 
 post("明日は休み")
 future_copula_ok = "休み" in post("明日何する？")
 future_copula_write_ok = srv.parse_event_write("明日は休み") is not None
+post("昨日は忙しかった")
+adj_state_ok = "忙しかった" in post("昨日何した？")
+adj_state_write_ok = srv.parse_event_write("昨日は忙しかった") is not None
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2375,6 +2378,8 @@ result = {
     "naniwo_recall_ok": naniwo_recall_ok,
     "future_copula_ok": future_copula_ok,
     "future_copula_write_ok": future_copula_write_ok,
+    "adj_state_ok": adj_state_ok,
+    "adj_state_write_ok": adj_state_write_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

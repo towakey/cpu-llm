@@ -2043,6 +2043,13 @@ def parse_event_write(content):
         if is_future_write_time(copula_state.group("time")):
             return None
         return copula_state.group("topic"), normalized
+    # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
+    # lexicon enumerated; surface verbatim. past forms only (present is a current state)
+    adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しかった|忙しくなかった|疲れた|疲れなかった|楽しかった|楽しくなかった|嬉しかった|悲しかった|つまらなかった|暇だった|暇ではなかった)(?:の)?。?", normalized)
+    if adj_state:
+        if is_future_write_time(adj_state.group("time")):
+            return None
+        return adj_state.group("adj"), normalized
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
     # statements that are facts, not episodes

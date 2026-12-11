@@ -5439,3 +5439,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **704/704**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 12ms、event write 19ms、event query 15ms、日本語wiki query 11ms(median瞬間値)でCPU実用性を維持。smokeでは`昨日読んで寝た`→`はい。`、`昨日寝た？`→`昨日読んで寝た。`を確認。
 
 判断: **採用**。bare transitiveの頻出seedをobject補完なしで扱えるようになり、#308のhonest unknownを実用coverageへ転換できた。残るlimitationはobject省略内容をdiscourseから補完しないこと、te-chainがtrue multi-event semanticsではなくsurface indexing近似なこと、mixed polarity/future chainはrejectのままなこと、`見`のような1文字activity topicが未知の複合語と衝突し得ること。
+
+## 2026-12-11 #310: memory_server reliability修正(PR #7をmain採用)
+
+別AIがIssue #5で指摘しPR #7として実装した運用bugをコードレビューした。大枠の「regex parserがモデルをバイパスしている」診断は後述の設計論点として扱うが、指摘された4件は小さく検証可能な実害だったため、PR #7のcommit `68a2b5b`をcherry-pick相当でmainへ採用した(commit `e290261`)。PR自体はmerge/closeしていない。
+
+採用内容:
+
+- `HIDDEN_BETA_SCALE`/`CROWD_BETA_FACTOR`をmodel本体ではなく`model.blocks`内のmemory blockへ設定。従来は属性代入先が違い環境変数が実効していなかった
+- `memory_text=""`のread-only/non-write生成で`encode("")`がfallback newlineになる問題を回避し、write不要時は`update_memory`とcache clone/saveを行わない。cold startの`memory_state=None` crashも防止
+- knowledge/experience/importance/fast memory保存をtemp file + `os.replace`のatomic write化
+- OpenAI互換`finish_reason`をEOS/決定的応答は`stop`、max_tokens打ち切りのみ`length`へ修正
+
+検証: 新規`test_server_reliability.py` ALL PASSED。event suite **704/704**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 16ms、新規fact query 7ms、event write 9ms、event query 18ms、日本語wiki query 10ms(median瞬間値)でCPU実用性を維持し、API応答の`finish_reason=stop`を確認。
+
+判断: **採用**。parser coverageではなく運用 correctness の修正で、dummy newline writeの除去はcopy cache汚染と無駄な保存処理も減らす。残るlimitationはatomic writeが同一process内のcrash耐性を改善するだけでmulti-process同時書き込みを直すものではないこと、`finish_reason`はOpenAI互換の最小近似なこと、Issue #5/#6の構造提案本体は未採用の設計frontierであること。

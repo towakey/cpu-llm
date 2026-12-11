@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#309)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#310)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#309反映)
+## 2026-12-11時点の状態と次の手(#310反映)
 
-### 12-06/11セッションの成果(#93-#309、全てcommit/push済み)
+### 12-06/11セッションの成果(#93-#310、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -217,6 +217,7 @@
 - objectless食べる/飲む(#307): `食べた`/`飲んだ`をactivity event化し`食べま` corruption防止、`食べて寝た`chain対応。event 692/692・全regression無退行
 - masu分割corruption防止(#308): `読みました`等の`読みま`+`した`誤索引をreject。event 693/693・全regression無退行
 - objectless transitive activity化(#309): `読んだ/書いた/見た`等をobject補完なしでactivity event化、`読んで寝た`chain対応。event 704/704・全regression無退行
+- memory_server reliability(#310): PR #7のenv override/read-only empty write/atomic save/finish_reason修正をmain採用。event 704/704・全regression無退行
 
 ### 学習運用ルール(必読)
 

@@ -5135,6 +5135,7 @@ def casual_structured_query_body(content):
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
     content = resolve_bare_weekend(content)
+    content = re.sub(r"^([月火水木金土日]曜日?)(?=の(?:予定|用事|出来事))", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か
     if re.fullmatch(r".+(?:っけ|っけか|か)", content):
         content = content + "？"

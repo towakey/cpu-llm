@@ -3707,7 +3707,7 @@ def parse_postponement(content):
     # (`来週に` alone is a range, not a date — rejected rather than guessed)
     # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
     text = content.strip()
-    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する)(?:よ|ね|の)?。?", text)
+    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する)(?:よ|ね|の)?。?", text)
     if not postpone:
         return None
     p_topic = postpone.group("topic")
@@ -3723,7 +3723,10 @@ def parse_postponement(content):
         return None
     def postponable(event):
         dates = stored_event_dates(event)
-        return bool(dates) and all(d >= current_date().isoformat() for d in dates)
+        if dates:
+            return all(d >= current_date().isoformat() for d in dates)
+        prefix = event_time_prefix(event).rstrip("に")
+        return bool(prefix) and is_future_write_time(prefix)
     p_candidates = []
     if p_topic:
         p_candidates = [e for e in (experience_index.get(p_topic) or []) if postponable(e)]
@@ -3740,7 +3743,8 @@ def parse_postponement(content):
     if len(p_groups) != 1 or not p_groups:
         return None
     p_events = next(iter(p_groups.values()))
-    if len(p_events) != 1 or len(stored_event_dates(p_events[0])) != 1:
+    p_event_dates = stored_event_dates(p_events[0])
+    if len(p_events) != 1 or (p_event_dates and len(p_event_dates) != 1):
         return None
     if event_time_prefix(p_events[0]).rstrip("に") == p_newtime.rstrip("に"):
         return None
@@ -5491,6 +5495,10 @@ def canonical_user_text(content):
     # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
     qm = FACT_QUERY_RE.fullmatch(content)
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
+    if not eq:
+        plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", content)
+        if plan_eq and not re.fullmatch(EVENT_TIME_PATTERN + r"(?:の(?:朝|昼|夜|夕方|晩))?", plan_eq.group(1)):
+            eq = plan_eq
     tq = parse_time_query(content)
     subject_tq = parse_time_subject_query(content)
     subject_eq = parse_subject_experience_query(content)
@@ -5878,6 +5886,10 @@ class Handler(BaseHTTPRequestHandler):
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
+                    if not eq:
+                        plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", c)
+                        if plan_eq and not re.fullmatch(EVENT_TIME_PATTERN + r"(?:の(?:朝|昼|夜|夕方|晩))?", plan_eq.group(1)):
+                            eq = plan_eq
                     casual_eq = parse_temporal_experience_query(c) or parse_count_experience_query(c) or parse_experience_casual_query(c)
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)

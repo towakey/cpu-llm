@@ -1245,6 +1245,27 @@ _saved_adjacent = srv.DISCOURSE_FRAME_ADJACENT
 srv.DISCOURSE_LAST_TIME_WORD = "明日"
 srv.DISCOURSE_FRAME_ADJACENT = True
 discourse_bare_ok = srv.parse_event_write_discourse("買い物に行く") is not None
+
+# #449-451 regression anchors: clock/adjunct canonical forms, future availability, suru progressive
+postpone_src = post("来週乳歯科検診がある")
+postpone_henkou = post("乳歯科検診は明後日に変更になった")
+srv.memory_state = None
+postpone_moved = post("乳歯科検診の予定は？")
+henkou_postpone_parse_ok = (
+    postpone_henkou == "はい。"
+    and postpone_moved.startswith("明後日")
+    and "乳歯科検診" in postpone_moved
+)
+future_adj_state_ok = all((
+    srv.parse_event_write("明日は忙しい") == ("忙しい", "明日忙しい"),
+    srv.parse_event_write("明日暇だ") == ("暇", "明日暇だ"),
+    srv.parse_event_write("忙しい") is None,
+))
+suru_progressive_ok = all((
+    srv.parse_event_write("昨日ゲームしてた") == ("ゲーム", "昨日ゲームしてた"),
+    srv.parse_event_write("昨日寝てた") == ("寝", "昨日寝てた"),
+    srv.parse_event_write("明日ゲームしてた") is None,
+))
 srv.DISCOURSE_LAST_TIME_WORD = _saved_time_word
 srv.DISCOURSE_FRAME_ADJACENT = _saved_adjacent
 
@@ -2474,6 +2495,12 @@ result = {
     "interrogative_reject_ok": interrogative_reject_ok,
     "mofuture_ok": mofuture_ok,
     "discourse_bare_ok": discourse_bare_ok,
+    "clock_object_supported": clock_object_supported,
+    "clock_dropwo_rejected": clock_dropwo_rejected,
+    "clock_post_object_rejected": clock_post_object_rejected,
+    "henkou_postpone_parse_ok": henkou_postpone_parse_ok,
+    "future_adj_state_ok": future_adj_state_ok,
+    "suru_progressive_ok": suru_progressive_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

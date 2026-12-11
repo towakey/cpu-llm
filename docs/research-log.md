@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #452: 変更 postponement同義語+range-dated event延期+topic plan query
+
+- 実使用probe発見3件: (1) `明後日に変更になった`——延期と同義だが未対応、(2) range-dated event(`来週健康診断がある`)はdate metadataが無くpostponement対象から完全に漏れていた(延期formすら効かない deeper bug)、(3) `健康診断の予定は？`topic plan queryがlying的にunknownを返していた(経験queryは既にfuture eventを返すのに接続されていなかった)。
+- 修正: 変更系動詞をpostponement regexに追加、postponable判定をdate metadata無し時にfuture time prefix fallbackへ拡張、pipeline/canonicalize両方に`Xの予定`→topic経験query rewrite追加(time-word形式`明日の予定`は除外)。
+- 検証: event 1116 assertions false 0(postpone e2e regression test含む)、correction/count 0 false、crowding 20/20+7/7、weekmonth/realworld/reliability無退行。
+
 ## 2026-12-12 #451: casual progressive contraction + suru progressive
 
 - `寝てた`/`飲んでた` casual contraction: enumerate lexiconのていた形からい-drop variantを機械生成(global normalizationは`立てた`系stem corruption riskのため不採用)。suru progressive `ゲームしてた`/`勉強していた`をframe追加——日常報告の頻出形。future time reject、plain past `した`と`してた`は区別維持。

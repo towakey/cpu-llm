@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #498: communication obligation stems(`連絡しなきゃ`)
+
+- social coordination probeで発見: `山田さんに連絡しなきゃ`がunsupported——nakya frameのstem lexiconにcommunication系が無かった。追加時の罠: objectはtarget personでtopicではない——past frameは`連絡した`を連絡にindexするので、obligationも連絡にしないとretrievalが分裂する。連絡し/返事し/電話しをnoun topic固定で追加。
+- 残件: `田中さんとは何の予定だっけ`(companion-keyed inverse lookup)、`先週の飲み会楽しかった`(event evaluation)、`誰と行くんだっけ`(bare infix interrogative)は設計級。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #497: schedulable arrival(`明日荷物が届く`)
 
 - household probeで発見: `明日荷物が届く予定`がunsupported——symptom/impersonal frameは将来時間を一律rejectしているが、配送/訪問は未来plannable。`届く`/`来る`を含むarrival frameを追加し、movement futureと同じく`予定`canonicalizeでevent_is_future整合。

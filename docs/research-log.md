@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #536: infix postponement`買い物やっぱ日曜に変えた`
+
+- long mixed dialogue probeで発見: particle-less topic+infix `やっぱ`のpostponementが落ちてredateされず、planが旧曜日に残るmisinformation状態に。lookahead topic+optional infix markerで対応、redate正しく`12月13日`へ。negative: correction prefix拡張(`あ`/`でも`)は実害なしspeculativeでrevert——真の原因はinfix側だった。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #535: negative result——movement future lexicon拡張はshadowing
 
 - `明日も走る予定`unsupportedを`走る`/`泳ぐ`をMOVEMENT_VERB_FUTUREに追加で対応しようとしたが、既にactivity frameで完全対応済みだった(`明日9時に走る`→`走り`正解)。追加するとmovement frameが先にmatchしclock `9時`をdestination扱いしてtopic`9時`のcorruption——battery即検出(clock_supported_order_ok)。全revert。教訓再確認: 新frame追加前に既存frameのparse確認必須。exercise probe自体は概ねpass(ジョギング/キロ歩行/count listing)。残件: `腕立て30回やった`quantity write、`体重が増えた`body state、`明日も走る`additiveも。

@@ -3965,7 +3965,7 @@ def parse_postponement(content):
     # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
     text = content.strip()
     text = re.sub(r"^(?:じゃあ|それじゃ|なら|だったら|やっぱり)[、]?", "", text)
-    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|ずらした|ずらしました)(?:よ|ね|の)?。?", text)
+    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を|(?=やっぱ)))?(?:やっぱり?|結局)?[、]?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|ずらした|ずらしました)(?:よ|ね|の)?。?", text)
     if not postpone:
         return None
     p_topic = postpone.group("topic")

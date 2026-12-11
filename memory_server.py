@@ -1218,6 +1218,11 @@ def normalize_event_text(content):
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=。|$)", "た", text)
     text = re.sub(r"んじゃった(?=。|$)", "んだ", text)
+    # ておいた/といた completion (`買っておいた`/`買っといた`/`食べとく`系の過去形) — the
+    # preparatory nuance does not matter to day-level memory; the purchase did happen.
+    # っ stays as the godan te-stem remnant so `買っ`+`た`=`買った` and `食べ`+`た`=`食べた` both land right
+    text = re.sub(r"ておいた(?=。|$)", "た", text)
+    text = re.sub(r"といた(?=。|$)", "た", text)
     # non-past explanatory `行くんだ`/`見るんです` — same のだ on dictionary forms. limited to
     # く/る endings: other stems risk eating genuine word-final morphology
     text = re.sub(r"(?<=く)ん(?:だ|です)(?:よね|よ|ね)?$", "", text)

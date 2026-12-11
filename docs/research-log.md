@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #475: ておいた/といた completion collapse
+
+- `パンも買っといた`/`卵を買っておいた`——買い物probeで発見。ておく-family過去形をplain pastにcollapse(買いはした——truthful)。っがgodan te-stem remnantとして残り`買っ`+`た`/`食べ`+`た`両方正しく着地。
+- deferred(正直に記録): `買っとく`/`買っておく`の非過去plan形——godan辞書形が機械的に導出不能で未対応。`何買うんだっけ`の買い物recall、`洗剤も切れてた`の家庭state、`忘れ物しちゃいそう`speculationは設計級。`午後にスーパーに寄る予定`が`今日`に潰れるdaypart lossは既知の設計 limit。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #474: clock-position booking
 
 - `来週の水曜日の午前10時に歯医者の予約を入れた`——clockを挟む自然な語順でもbooking frameが効くように。surfaceはclock保持`12月16日午前10時に歯医者の予約`。

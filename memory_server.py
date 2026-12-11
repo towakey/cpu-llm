@@ -19,7 +19,7 @@ os.environ.setdefault("SEMANTIC_WRITE", "0")
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_greedy640_mem64_v7_seed1337.pt")
+CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_width256_doc1500_seed1337.pt")
 MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
 KNOWLEDGE_PATH = Path(os.environ.get("KNOWLEDGE_PATH", str(ROOT / "hermes_knowledge.json")))
 EXPERIENCE_INDEX_PATH = Path(os.environ.get("EXPERIENCE_INDEX_PATH", str(ROOT / "hermes_experience_index.json")))
@@ -707,7 +707,7 @@ EVENT_MOVEMENT_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?:も)?(?P<action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -715,7 +715,7 @@ EVENT_MOVEMENT_FUTURE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?:も)?(?P<action>" + MOVEMENT_VERB_FUTURE + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_LATE_COMPANION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #382: width256デフォルトcheckpoint採用+`にも`additive movement
+
+- **width256を正式採用**: ユーザー基準「全ベンチマーク無退行+CPU実用性確認」を充足——event 1093/1093、correction 218/218、count correction全true、crowding 20/20+7/7、weekmonth全true、reliability ALL PASSED(全てwidth256実行)、realworld 82/82・memory scaling 49/49(#378実測済)。CPU latencyもwrite 9ms/query 24msで実用域(#378)。`evalenv.sh`とmemory_serverのデフォルトCHECKPOINTを`japanese_width256_doc1500_seed1337.pt`へ変更。width auto-detect(#373)でN_EMBD env不要のまま動作確認。
+- `カラオケにも行った`/`母にも会った`のadditive `にも`対応——もはdiscourse級の付加標識でcanonical surfaceから落とすのが意味的に正しい。
+- 今後の学習runはINIT_CHECKPOINTをwidth256へ更新すべき(documented recipeのchain ruleに従う)。
+- 検証: event suite **1094 assertions false 0**(新規1件)、width256フルバッテリ無退行。
+- 進行中: width512の3000iter学習(length-6退行がtransplant希釈由来かの検証、#380のroot cause probe)。
+
 ## 2026-12-11 #381: bare daypart write/query不整合の解消と`今日は在宅勤務`present day-state
 
 - **write/query不整合の実bug**: `昼に散歩した`がwrite`はい`で受理されるのに`今日何した？`で引けない——canonical date無しで受理されるのはreject/resolveどちらにも劣る最悪の状態。bare daypart+にを`今日の`展開で解決(normalize前に適用——daypart stripが正しく走る必要がある)。`今日何した？`→`今日散歩した。`と正しく応答。

@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #508: prod e2e latency再測定(#502時点checkout相当)
+
+- probe_production_e2e再測定: wiki fact query cold 43ms/warm 8ms、fact teach 8ms、event write 20ms、event query 17ms、unknown query 5ms。#502までのquery/parse追加を入れてもCPU実用域を維持——parser行数の増大はhot path latencyに影響していない(regex fullmatchは軽く、retrievalはindex駆動)。
+- 検証: 本計測のみ(parser変更無し)。
+
 ## 2026-12-12 #507: existence-flavored day listing(`明日は何がある？`)
 
 - `今日は何があるんだっけ`/`明日は何がある？`——`予定ある？`と同意味のexistence flavor day listing。day scheduling会話の自然な問い方で頻出。future-orientedで返す。

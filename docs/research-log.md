@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #514: object-object te-chain(設計級gapの記録)
+
+- probeで発見: `昨日映画を見てカレーを食べた`はackされるが**両方引けない**——surface`昨日映画を見てカレーを食べた`自体はtruthfulだが、action比較でfilterがrejectしretrieval不能。ack-lie severity(最悪級: 覚えたと言いつつ実質喪失)。`昨日買い物に行って掃除もした`はtopic`行って掃除`のgarbage corruption。`泳いで、走った`のintransitive chainはhonest reject(安全側)。
+- 設計級の理由: object-object/movement+activity chainの正しい分割はte形態素の辞書なし分割が必要で、既存のchain機構(#306)はobject+intransitive限定。multi-event write splittingとして設計が必要。実装は見送り、honest記録。
+- 緩和の方向性(将来): (1)te境界の動詞辞書分割で2 eventにsplit、(2)少なくともgarbage topic化はrejectしてhonest fallbackへ。
+- 検証: probe記録のみ(parser変更無し)。
+
 ## 2026-12-12 #513: weather/day-quality adjectives(`今日は暑かった`)
 
 - 日本語のsmall-talkで最頻出のstate family——暑かった/寒かった/涼しかった/暖かかった/温かかったをadj_state lexiconに追加。#512のcopula-state機構でrecallも通る(adjでも同じtruthful match path)。

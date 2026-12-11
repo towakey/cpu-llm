@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #463: casual interrogative wo-drop write汚染遮断+の-ending query
+
+- 雑談probe続きで**critical**発見: `昨日の夜は何してたの`がevent WRITEされtopic`何`で記憶される#419級汚染がwo-drop casual形で残存。bare 何/なに直接+動詞stemは常にinterrogativeなので位置不問でreject(`何か/何を/何が`は除外)。`昨日何食べた`も遮断。
+- query側gap: `昨日何してたの`/`昨日の夜は何してたの`がunanswerableだった——casual questionは`？`を落とすのが普通。の-endingに`？`を補完してtime-query解決。write-side interrogative rejectが堅いので反転リスクなし。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #462: anti-parroting応答+social noise拡充
 
 - 自然な雑談probe(16 utterance)で発見: `じゃあ買い物行かない？`のような文全体がbare-`？`query fallbackで「topic」扱いされ、`じゃあ買い物行かないについてはまだ知りません`と**ユーザーの言葉をそのままオウム返し**する悪い応答を生成。8文字超のunmatched inputは文とみなしgeneric honest fallbackへ。短いtopic(`ルギアは？`)は従来通りechoして教えてもらう導線を維持。

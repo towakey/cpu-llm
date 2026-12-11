@@ -2107,6 +2107,12 @@ def parse_event_write(content):
         return None
     if re.search(r"何を|何が|何回|何時|何人|何個|何本|何枚|何日|何年|何番|(?:^|[、。])(?:いつ|どこ|どう|どんな|なぜ|なんで|どなた|誰(?:が|を|に|と|は)?)", stripped_content):
         return None
+    # casual interrogative wo-drop (`昨日の夜は何してたの`/`何食べた？`): bare 何/なに directly
+    # followed by a verb stem is a question, not an object — without this the progressive/suru
+    # frames write it as an event with garbage topic `何` (the #419 contamination class).
+    # `何か`/`何を`/`何が` are excluded: indefinite or already covered above
+    if re.search(r"(?<![之])(?:何|なに)(?![かをがにへもん])", stripped_content):
+        return None
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None
     # pre-object counters (`2杯コーヒーを`) otherwise fuse into the topic. they are ambiguous
@@ -5434,6 +5440,11 @@ def parse_time_query(content):
     content = re.sub(r"^([月火水木金土日]曜日?)(?=の(?:予定|用事|出来事))", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か
     if re.fullmatch(r".+(?:っけ|っけか|か)", content):
+        content = content + "？"
+    # casual questions drop the question mark after の (`昨日何してたの`). appending it is safe:
+    # every consumer pattern still requires the full interrogative shape, and write-side
+    # interrogative rejection means nothing here can flip a statement into a memory write
+    if re.fullmatch(r".+(?<!。)(?<![0-9０-９])の", content):
         content = content + "？"
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),

@@ -4205,6 +4205,18 @@ def parse_event_correction(content):
         if not old_event:
             return None
         return "delete", topic, old_event, target_date
+    if DISCOURSE_WRITE_ADJACENT_EVENT:
+        verb_object_write = parse_event_write(raw_rest)
+        if verb_object_write and "を" in verb_object_write[1] and not event_is_negative(verb_object_write[1]):
+            vo_topic, vo_event = verb_object_write
+            adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+            if "を" in adjacent and vo_topic != topic_for_event(adjacent):
+                adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
+                vo_parts = object_event_action_parts(vo_topic, vo_event)
+                if adj_parts and vo_parts and adj_parts[1] and adj_parts[1] == vo_parts[1]:
+                    dates = sorted(event_date_counts(adjacent))
+                    target_date = dates[-1] if dates else None
+                    return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and DISCOURSE_WRITE_ADJACENT_EVENT:
         new_object = bare_object.group("object")

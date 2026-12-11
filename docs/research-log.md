@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #394: casual speech深化(`行くんだ`/`今日さ、`)
+
+- 非過去explanatory`行くんだ`/`見るんです`(のだ on dictionary forms、く/る語尾限定——`読んだ`等の過去形とは無衝突)
+- time-word`さ`interjection(`今日さ、上司に怒られた`)——comma必須time anchored
+- 実写probeの失敗分析から発見: `上司に怒られたんだ`は`さ`+`んだ`の二重で落ちていた
+- 検証: event suite **1103 assertions false 0**、correction 219/219無退行
+- 残件: `明日までに`deadline(time suffix semantics、`夜遅くまで`durationと区別が必要で見送り)、`まだ終わってない`status対話、`沖縄`bare answer anaphora(discourse級)
+
 ## 2026-12-11 #393: topic evaluation(`映画は面白かった`)対応
 
 - enjoyment reportの最頻出form。`は`必須でself-state adj frameと区別、positive lexiconのみ(verb negative scope specsとは無関係——形容詞評価はpositive-past)。timelessも許容(object eventのtimeless designと同じ保守degradation)。

@@ -1193,6 +1193,12 @@ def normalize_event_text(content):
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
+    # non-past explanatory `行くんだ`/`見るんです` — same のだ on dictionary forms. limited to
+    # く/る endings: other stems risk eating genuine word-final morphology
+    text = re.sub(r"(?<=く)ん(?:だ|です)$", "", text)
+    text = re.sub(r"(?<=る)ん(?:だ|です)$", "", text)
+    # time-word さ interjection (`今日さ、上司に怒られた`): comma-required, time-anchored
+    text = re.sub(r"^(" + EVENT_TIME_PATTERN + r")さ[、，]", r"\g<1>", text)
     # explanatory `予定なんだ/なんです` — the な-form of のだ attached to plan nouns
     text = re.sub(r"(?<=予定)なん(?:だ|です)$", "", text)
     text = re.sub(r"(?<=つもり)なん(?:だ|です)$", "", text)

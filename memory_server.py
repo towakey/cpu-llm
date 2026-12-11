@@ -2190,14 +2190,14 @@ def parse_event_write(content):
     if re.search(r"(?:を|に)(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", normalized):
         return None
     booking = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)?(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
         normalized,
     )
     if booking:
         canonical_booking_time = canonical_time_word(booking.group("time"), future=True)
         if not is_future_write_time(booking.group("time")) and canonical_booking_time != "今日":
             return None
-        return booking.group("topic"), canonical_booking_time + booking.group("topic") + "の予約"
+        return booking.group("topic"), canonical_booking_time + (booking.group("clock") or "") + booking.group("topic") + "の予約"
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time

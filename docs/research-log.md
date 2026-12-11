@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #474: clock-position booking
+
+- `来週の水曜日の午前10時に歯医者の予約を入れた`——clockを挟む自然な語順でもbooking frameが効くように。surfaceはclock保持`12月16日午前10時に歯医者の予約`。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #473: clock query
 
 - `映画は何時？`/`映画は何時だっけ`を対応——surfaceにclockがあればsurfaceごと応答(truthful)、なければhonest。`Xは何時から？`等variant含む。clock queryは#449のclock writeと対になりscheduling loopが閉じた。

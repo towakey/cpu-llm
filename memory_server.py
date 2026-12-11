@@ -4733,9 +4733,17 @@ def past_action_surface_match(action_a, action_b):
 def object_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
     prefix = topic + "を"
-    if not topic or not rest.startswith(prefix):
+    if not topic:
         return None
-    return split_event_adjunct(rest[len(prefix):])
+    if rest.startswith(prefix):
+        return split_event_adjunct(rest[len(prefix):])
+    # adjective-prefixed objects (`新しいゲームを買った`): the adjective is a modifier, not
+    # object identity — extract through it so verification queries treat them as the same event
+    for adj in ("新しい", "大きい", "大きな", "小さい", "小さな", "古い", "可愛い", "かわいい"):
+        adj_prefix = adj + prefix
+        if rest.startswith(adj_prefix):
+            return split_event_adjunct(rest[len(adj_prefix):])
+    return None
 
 
 def intransitive_event_action_parts(topic, event):

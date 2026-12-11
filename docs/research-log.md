@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #496: adjective-prefixed objectのwhen-query filter通過
+
+- #495の残件を解決: `ゲームいつ買ったっけ`のstructured positive filterがobject一致を要求し`新しいゲーム`≠`ゲーム`でrejectしていた問題。object_event_action_partsでseed adjective prefixをmodifierとして透過抽出——形容詞は修飾語でobject identityではないという言語事実に基づく正規化。query/stored両surfaceで一貫するのでverification semanticsも保持。
+- 動作確認: `新しいゲームを買った`→`ゲームいつ買ったっけ`→`新しいゲームを買った。`(truthful surface)。
+- 残件: `ゲーム買った？`のwoless verification形は別frameで未対応。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #495: adjective-prefixed object retrieval(部分対応)
 
 - sports/hobby probeで発見: `新しいゲームを買った`がtopic`新しいゲーム`にindexされ、`ゲームの経験は？`がdenial——memory exists lying-adjacent。`新しいXを買った`は買い物talkで最頻出。

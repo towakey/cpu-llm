@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #384: week-compound日付登録のlying修正
+
+- **lying-class実bug修正**: `来週の火曜日に検診がある`がwrite受理されるのに`来週の火曜日は何かある？`で`12月15日の予定はまだ覚えていません`と嘘をついていた。原因は`event_write_date`がtime prefixをcanonicalizeせずweek compoundがdate登録されないこと+compound解決がmonth/day文字列経由で年を失いtense heuristicで2025へ巻かれる二重bug。compoundはISO日付を直接計算する`week_compound_iso_date`で正確に登録。
+- 検証: event suite **1099 assertions false 0**、correction 218/218、weekmonth 27/27無退行。exact-date query(`12月15日は何かある？`)でも正しくretrieve。
+- 残件: `父の職業は何？`のattribute-alias(職業≒会社員valueのkey不一致)はhonest fallbackで安全側、意味論級なので後回し。
+
 ## 2026-12-11 #383: `今日`の時制両義性の正しい処理+`風邪をひいた`語彙
 
 - **実bug修正(自分が混入させたもの)**: `is_future_write_time`に今日を含めたところ`今日は雨だった`/`今日映画を見なかった`の過去形がrejectされる退行が発生——今日は時制両義(非過去動詞ならplan、過去動詞なら過去)なので、reject guardはstrictly-future(明日以降)のみを弾く`is_strictly_future_write_time`へ分離。accept gate(plan frame)は今日を受け入れるまま。

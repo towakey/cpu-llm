@@ -1264,6 +1264,16 @@ def week_compound_date(time_word):
     return str(target.month) + "月" + str(target.day) + "日"
 
 
+def week_compound_iso_date(time_word):
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
+    if not match or not match.group("week"):
+        return None
+    today = current_date()
+    monday = today - timedelta(days=today.weekday())
+    target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    return target.isoformat()
+
+
 def canonical_time_word(time_word):
     if not time_word:
         return ""
@@ -1412,7 +1422,15 @@ def event_is_negative(event):
 
 
 def event_write_date(event):
-    prefix = event_time_prefix(event)
+    # canonicalize first: week-compound prefixes (`来週の火曜日に`) resolve to absolute dates here,
+    # otherwise the write never gets a date and exact-date queries can never retrieve it
+    raw_prefix = event_time_prefix(event)
+    # week compounds carry their exact year — resolving through the month/day string would
+    # lose it and roll the year by tense heuristics
+    compound_iso = week_compound_iso_date(raw_prefix)
+    if compound_iso:
+        return compound_iso
+    prefix = canonical_time_word(raw_prefix)
     absolute = absolute_date_for_time(prefix, future=event_is_future(event))
     if absolute:
         return absolute

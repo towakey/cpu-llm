@@ -1188,6 +1188,9 @@ srv.memory_state = None
 kaze_ok = "風邪" in post("昨日何かした？")
 today_copula_write_ok = srv.parse_event_write("今日は雨だった") is not None
 tomorrow_copula_reject_ok = srv.parse_event_write("明日雨だった") is None
+post("来週の火曜日に健康診断がある")
+srv.memory_state = None
+compound_future_ok = "健康診断" in post("来週の火曜日は何かある？")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2411,6 +2414,7 @@ result = {
     "kaze_ok": kaze_ok,
     "today_copula_write_ok": today_copula_write_ok,
     "tomorrow_copula_reject_ok": tomorrow_copula_reject_ok,
+    "compound_future_ok": compound_future_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

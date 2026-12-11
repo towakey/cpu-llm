@@ -1374,6 +1374,10 @@ srv.memory_state = None
 activity_chain_first_query = post("163日前食べた？")
 srv.memory_state = None
 activity_chain_second_query = post("163日前寝た？")
+masu_split_corruption_rejected = all(
+    srv.parse_event_write(text) is None
+    for text in ("昨日読みました", "昨日書きました", "昨日買いました")
+) and srv.parse_event_write("昨日勉強しました") == ("勉強", "昨日勉強しました") and srv.parse_event_write("昨日食べました") == ("食べ", "昨日食べました")
 activity_chain_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -2000,6 +2004,7 @@ result = {
     "activity_chain_first_query_actual": activity_chain_first_query,
     "activity_chain_second_query_exact": activity_chain_second_query == "163日前食べて早く寝た。",
     "activity_chain_second_query_actual": activity_chain_second_query,
+    "masu_split_corruption_rejected": masu_split_corruption_rejected,
     "activity_chain_parse_ok": activity_chain_parse_ok,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,

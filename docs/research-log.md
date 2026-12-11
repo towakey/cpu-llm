@@ -5410,3 +5410,17 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **692/692**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 23ms、新規fact query 11ms、event write 13ms、event query 23ms、日本語wiki query 21ms(median瞬間値)でCPU実用性を維持。
 
 判断: **採用**。頻出なobjectless activityを自然に扱え、`食べました`系の実害bugもseed範囲では解消した。残るlimitationは`読みました`/`書きました`等他のbare transitive politeが同型の`読みま`topicへ corruptionし得ること、activity+object chain本体はreject、future chainやmixed polarity chainは未対応、object省略内容のdiscourse補完はしていないこと。
+
+## 2026-12-11 #308: bare transitive politeの`ま`分割corruption防止(採用)
+
+#307のprobeで、`昨日読みました`/`昨日書きました`/`昨日買いました`がobjectless suru parserによりtopic `読みま`/`書きま`/`買いま`+`した`へsilent corruptionすることが分かった。surfaceは偶然同じに見えるが、自然なactivity/topic retrievalが成立しないwrong memoryなので、coverageを invent するより先に安全側へ倒した。
+
+実装:
+
+- objectless suru parseで、action `した`かつtopicがひらがな`ま`で終わる分割をreject
+- `勉強しました`/`ジョギングした`のような正当suru/activity nounは維持
+- #307でactivity化済みの`食べました`は引き続き正しくparse
+
+検証: event suite **693/693**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 12ms、event write 13ms、event query 20ms、日本語wiki query 25ms(median瞬間値)でCPU実用性を維持。
+
+判断: **採用**。これはcoverage拡張ではなくwrong-memory防止。残るlimitationはbare `読みました`自体はhonest unknownのままなこと、`読んだ`などobjectless transitive全般のactivity化は未実装なこと、`蒸した`など`した`で終わるbare transitiveは依然fused topic noiseになり得ること。

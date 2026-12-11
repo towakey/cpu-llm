@@ -396,6 +396,7 @@
   "activity_chain_first_query_actual": "163日前食べて早く寝た。",
   "activity_chain_second_query_exact": true,
   "activity_chain_second_query_actual": "163日前食べて早く寝た。",
+  "masu_split_corruption_rejected": true,
   "activity_chain_parse_ok": true,
   "all_plan_order_ok": true,
   "all_plan_answer": "44件の予定があります。\n40日後市役所に行く予定\n41日後美術館に行く予定\n来週旅行を計画する予定\n来月引っ越しをする予定\n来週末キャンプする予定。",

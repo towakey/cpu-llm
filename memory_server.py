@@ -1868,6 +1868,10 @@ def parse_event_write(content):
         # unconsumed time word fuses into the topic. legit topics never start with time words
         if suru and re.match(EVENT_TIME_PATTERN, suru.group("topic")):
             suru = None
+        # bare masu-form transitives (`読みました`) otherwise split as topic `読みま` + `した`;
+        # a real suru noun ending in bare ま is vanishingly rare compared with that corruption
+        if suru and suru.group("action") == "した" and suru.group("topic").endswith("ま"):
+            suru = None
         # unextracted companion/coordination particles in a suru topic mean the optional
         # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase
         if suru and ("と" in suru.group("topic") or "や" in suru.group("topic") or invalid_ni_initial_topic(suru.group("topic"))):

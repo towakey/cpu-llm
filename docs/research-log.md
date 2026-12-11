@@ -5664,6 +5664,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #351: bare follow-up queryのdiscourse解決(`いつ見たの？`/`誰と見たの？`)
+
+- **utterance-level discourse frontier初手**: probeで`いつ見たの？`/`誰と見たの？`/`どこで見たの？`が全てhonest fallback——topicを持たないfollow-up queryは自然対話で頻出だが、これまでtopic必須だった。既存のDISCOURSE_LAST_EVENTS/prime_discourse_from_messages(bare correction用)を再利用し、(1)query verbのstemとsurface-final actionの一致、(2)exactly-one-candidate ruleの2条件を両方満たす時だけ解決。回答はmatching event surfaceそのもの(inverted when-queryと同じtruthful form)。`何で/なんで`はwhy/how ambiguityで除外。
+- mismatch verb(`いつ泳いだの？`でmovie event)は正しくhonest fallbackへ落ちることを確認。
+- 検証: event suite **1036 assertions false 0**(新規3件含む、full-history clientで検証)、correction 209、count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `他には？`(query-discourse必要)、`それ/あれ`anaphora write、multi-event時の選択、evaluation質問(`おもしろかった？`)。
+
 ## 2026-12-11 #349: fact `はいつ？` queryと`私の/うちの`key正規化+`っていう`命名文
 
 - fact/probe実bug3件: (1)`私の誕生日は3月15日`は記憶されるのに`私の誕生日はいつ？`が非対応——FACT_QUERY_REに`はいつ？/はいつですか？/いつだっけ/いつかな`等を追加。(2)`誕生日いつだっけ`はkey不一致(`私の誕生日` vs `誕生日`)——single-user memoryでは`私の/うちの`prefixはredundantなのでwrite/query両側でstrip。(3)`うちの猫はミケっていう`命名文がverb-ending guardで喪失——sentence-final quotative`っていう/という`をstrip。

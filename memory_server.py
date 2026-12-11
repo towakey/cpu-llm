@@ -2424,6 +2424,32 @@ def bare_multi_delete(count):
     return "delete_events", selected
 
 
+BARE_FOLLOWUP_QUERY_RE = re.compile(r"^(?P<kind>いつ|誰と|だれと|どこで|どこに|どこへ)(?P<verb>[^？?\s]{1,12}?)(?:の|ん)?[?？]$")
+
+
+def resolve_bare_followup_query(content):
+    # discourse-dependent follow-up (`いつ見たの？`/`誰と見たの？`): the topic comes from the
+    # conversation, not the text. resolve against the primed discourse events, requiring the
+    # surface-final action to share the query verb stem and exactly one candidate — anything
+    # less certain falls through to the honest fallback. 何で/なんで is excluded (why-vs-how)
+    match = BARE_FOLLOWUP_QUERY_RE.fullmatch(content.strip())
+    if not match or not DISCOURSE_LAST_EVENTS:
+        return None
+    verb = match.group("verb")
+    stem = re.sub(r"(?:ました|ませんでした|ます|んだ|なかった|ない|た|る)$", "", verb)
+    if not stem or len(stem) > 6:
+        return None
+    endings = ("なかった", "ませんでした", "ました", "る予定", "た", "る", "ます", "した")
+    candidates = []
+    for event in DISCOURSE_LAST_EVENTS:
+        rest = event[len(event_time_prefix(event)):]
+        if any(rest.endswith(stem + ending) for ending in endings) and event not in candidates:
+            candidates.append(event)
+    if len(candidates) != 1:
+        return None
+    return candidates[0]
+
+
 def set_discourse_event_target(event, events=None):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
     DISCOURSE_LAST_EVENT = event
@@ -5027,8 +5053,11 @@ class Handler(BaseHTTPRequestHandler):
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
+                    bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):
                         unknown_reply = memory_inventory_answer()
+                    elif bare_followup_event:
+                        unknown_reply = counted_event_text(bare_followup_event) + "。"
                     elif weekday_reply:
                         unknown_reply = weekday_reply
                     elif all_plans_match:

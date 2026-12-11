@@ -1095,6 +1095,19 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+followup_write = post("昨日能面を見た")
+def post_hist(turns):
+    msgs = [{"role": role, "content": c} for role, c in turns]
+    body = json.dumps({"messages": msgs, "temperature": 0.0, "max_tokens": 80}, ensure_ascii=False).encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=body, headers={"Content-Type": "application/json"}, method="POST")
+    return json.loads(urllib.request.urlopen(req, timeout=60).read())["choices"][0]["message"]["content"]
+followup_hist = [("user", "昨日能面を見た"), ("assistant", followup_write)]
+followup_itsu = post_hist(followup_hist + [("user", "いつ見たの？")])
+followup_itsu_ok = "昨日能面を見た" in followup_itsu
+followup_dare = post_hist(followup_hist + [("user", "誰と見たの？")])
+followup_dare_ok = "能面" in followup_dare
+followup_mismatch = post_hist(followup_hist + [("user", "いつ泳いだの？")])
+followup_mismatch_ok = "能面" not in followup_mismatch
 momo_drop_ok = srv.parse_event_write("昨日もも食べた") == ("もも", "昨日ももを食べた")
 sumomo_drop_ok = srv.parse_event_write("昨日すもも食べた") == ("すもも", "昨日すももを食べた")
 mo_additive_ok = srv.parse_event_write("昨日柿も食べた") == ("柿", "昨日柿を食べた")
@@ -2226,6 +2239,9 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "followup_itsu_ok": followup_itsu_ok,
+    "followup_dare_ok": followup_dare_ok,
+    "followup_mismatch_ok": followup_mismatch_ok,
     "momo_drop_ok": momo_drop_ok,
     "sumomo_drop_ok": sumomo_drop_ok,
     "mo_additive_ok": mo_additive_ok,

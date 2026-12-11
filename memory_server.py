@@ -5221,6 +5221,10 @@ def parse_negative_casual_event_query(content):
 
 
 def parse_experience_casual_query(content):
+    # noise/interjections carry no query content but fuse into probe bodies (`そういえばカレー…`
+    # builds the probe `昨日そういえばカレーを食べた`) — the memory exists but never matches,
+    # a lying-class denial. writes never reach this function so correction prefixes are safe to omit
+    content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", strip_trailing_noise(content.strip()))
     # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:何|なに|なん)(?:を|が|か)?", content.strip()):
@@ -5588,7 +5592,7 @@ def parse_temporal_experience_query(content):
             body = parsed_body[1]
         return parse_experience_casual_query(body + "？")
     # infix-いつ inverted form `映画いつ見た？` — same question with the いつ floated forward
-    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
         # episodic when-queries are past-oriented: non-past verbs (`猫はいつ来る？`) and date-ish
         # fact topics (`入籍日いつだっけ`) belong to other paths — shadowing them is a lying inversion
@@ -5623,6 +5627,12 @@ def parse_temporal_experience_query(content):
 
 
 def casual_structured_query_body(content):
+    # noise carries no query content but otherwise blocks every pattern below — a memory that
+    # exists would be denied (`Xいつ食べたっけ😋`/`Xいつだっけ！`). interjections fuse into the
+    # inverted-query topic (`えーっとカレー...` -> topic `えーっとカレー`) — same lying class.
+    # correction-significant prefixes (いや/ごめん) never appear on query-shaped input here
+    content = strip_trailing_noise(content.strip())
+    content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", content)
     # inverted when-queries (`映画見たのいつだっけ？`/`映画いつ見た？`) resolve to the topic, but
     # the positive-confirmation filter would otherwise match the mangled interrogative surface
     # against events and empty the result — a lying response. rewrite to the canonical body
@@ -5631,7 +5641,7 @@ def casual_structured_query_body(content):
         body = inverted.group("body")
         parsed_body = parse_event_write(body)
         return (parsed_body[1] if parsed_body else body) + "？"
-    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
         # episodic when-queries are past-oriented: non-past verbs (`猫はいつ来る？`) and date-ish
         # fact topics (`入籍日いつだっけ`) belong to other paths — shadowing them is a lying inversion
@@ -6345,6 +6355,14 @@ class Handler(BaseHTTPRequestHandler):
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
+                    # query-shaped input (ends with ？or recall suffixes — writes never do) gets
+                    # noise/interjection stripping at entry: every downstream query parser keys off
+                    # c, and unstripped noise either blocks the match or fuses into the topic —
+                    # both deny existing memories (lying class). correction prefixes (いや/ごめん)
+                    # are statement openers, not query openers, so they are never in this list
+                    if re.search(r"(?:[?？]|っけ|かな|だっけ)\s*$", c):
+                        c = strip_trailing_noise(c)
+                        c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)

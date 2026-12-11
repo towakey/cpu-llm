@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #502: query-side noise/interjection robustness(lying-class修正)
+
+- query probeでlying-class発見: `えーっとカレーいつだっけ`はinterjectionがtopicに融合して`えーっとカレーの経験はまだ覚えていません`——**記憶があるのにdenial**。`カレーっていつ食べたんだっけ`のって-topicalizationも同class。`カレーいつ食べたっけ😋`のemojiは丸ごとmiss。
+- 修正: (1)parse_experience_casual_query入口でnoise+interjection strip——probe pathはraw contentから`昨日<body>`を構築するのでupstream stripでは届かない(配管の教訓)、(2)infix inverted queryに`(は|って)`、(3)casual_structured_query_body入口にもstrip。
+- 残件: `カレーいつだっけ！`(語尾！のwhen-query)はpositive-confirmation filterとの絡みで未解決——marginalなので記録のみ。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #501: trailing emoji strip + stretched interjections
 
 - 実用gap: `昨日カレーを食べた😋`のemoji suffixがwriteを丸ごと落としていた——corruptionではなくmemory喪失だが、実chatでemojiは頻出なので実害大。TRAILING_NOISE_REにemoji/symbol ranges追加。`えーっと`のstretched hesitation variantも追加。

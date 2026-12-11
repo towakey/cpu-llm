@@ -6130,6 +6130,32 @@ class Handler(BaseHTTPRequestHandler):
                                     fv_answer = "はい、そうです。"
                                 else:
                                     fv_answer = "いいえ。" + fv_key + "は" + "と".join(fv_aspects) + "です。"
+                            elif fv_value in ("好き", "大好き", "嫌い", "苦手"):
+                                # inverse preference verification `パクチーは好き？`: the fact lives on the
+                                # preference key (`嫌いな食べ物`), not the food — scan aspect membership.
+                                # aspect containment is substring-based because aspects can be compound
+                                # (`寿司とラーメン`); the keys' polarity carries the answer
+                                positive_hit = False
+                                negative_hit = False
+                                negative_ground = None
+                                for k, aspects in knowledge_index.items():
+                                    if not any(fv_key in aspect for aspect in aspects):
+                                        continue
+                                    kneg = bool(re.match(r"(?:私の|うちの)?(?:嫌いな|大嫌いな|苦手な)", k))
+                                    if kneg:
+                                        negative_hit = True
+                                        negative_ground = k
+                                    elif k.startswith("user:") or re.match(r"(?:私の|うちの)?好きな", k):
+                                        positive_hit = True
+                                asked_positive = fv_value in ("好き", "大好き")
+                                if asked_positive and positive_hit and not negative_hit:
+                                    fv_answer = "はい、そうです。"
+                                elif asked_positive and negative_hit:
+                                    fv_answer = "いいえ。" + (negative_ground or "嫌いなもの") + "です。"
+                                elif not asked_positive and negative_hit:
+                                    fv_answer = "はい、そうです。"
+                                elif not asked_positive and positive_hit:
+                                    fv_answer = "いいえ。好きなものです。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c)

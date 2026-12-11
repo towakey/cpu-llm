@@ -650,6 +650,12 @@ def is_fact_write(content):
     stripped = content.strip()
     if stripped.endswith(("？", "?", "か")):
         return False
+    # recall/interrogative markers are never fact statements even without a question mark:
+    # `誕生日はいつだっけ` would otherwise be stored as the garbage fact 誕生日=いつだっけ
+    if re.search(r"(?:だっけ|っけか|っけ|かな)[。]?$", stripped):
+        return False
+    if re.search(r"は(?:いつ|何|なに|誰|だれ|どこ|どう|なぜ)(?:だっけ|っけ|かな|ですか|なの|)?[。]?$", stripped):
+        return False
     if FACT_QUERY_RE.fullmatch(stripped):
         return False
     if UNCERTAIN_FACT_RE.search(stripped):
@@ -4754,14 +4760,54 @@ def parse_temporal_experience_query(content):
     adjunct = ADJUNCT_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if adjunct and adjunct.end() < len(content):
         return parse_experience_casual_query(content[adjunct.end():])
-    # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query
+    # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query.
+    # wo-drop bodies (`映画見たのいつだっけ？`) are canonicalized through the write parser first:
+    # the casual query segments を-less input with index keys as oracle, but memory-guided
+    # segmentation cannot split `映画見た` when 見た is not itself indexed — a false-negative
+    # (lying) response for events that exist
     inverted = WHEN_QUERY_INVERTED_RE.fullmatch(content.strip())
     if inverted:
-        return parse_experience_casual_query(inverted.group("body") + "？")
+        body = inverted.group("body")
+        parsed_body = parse_event_write(body)
+        if parsed_body:
+            body = parsed_body[1]
+        return parse_experience_casual_query(body + "？")
+    # infix-いつ inverted form `映画いつ見た？` — same question with the いつ floated forward
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]", content.strip())
+    if infix_inverted:
+        body = infix_inverted.group("topic") + infix_inverted.group("verb")
+        parsed_body = parse_event_write(body)
+        if parsed_body:
+            body = parsed_body[1]
+            return parse_experience_casual_query(body + "？")
+    # verb-less date recall `歯医者いつだっけ？` — the topic alone identifies the events
+    verbless = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?:だっけ|っけ|ですか|かな)?[?？]", content.strip())
+    if verbless:
+        return verbless.group("topic")
     return None
 
 
 def casual_structured_query_body(content):
+    # inverted when-queries (`映画見たのいつだっけ？`/`映画いつ見た？`) resolve to the topic, but
+    # the positive-confirmation filter would otherwise match the mangled interrogative surface
+    # against events and empty the result — a lying response. rewrite to the canonical body
+    inverted = WHEN_QUERY_INVERTED_RE.fullmatch(content.strip())
+    if inverted:
+        body = inverted.group("body")
+        parsed_body = parse_event_write(body)
+        return (parsed_body[1] if parsed_body else body) + "？"
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]", content.strip())
+    if infix_inverted:
+        body = infix_inverted.group("topic") + infix_inverted.group("verb")
+        parsed_body = parse_event_write(body)
+        if parsed_body:
+            return parsed_body[1] + "？"
+    # verb-less date recall `歯医者いつだっけ？` — without this the positive-confirmation parser
+    # treats いつだっけ as a verb and fabricates the garbage query surface `歯医者をいつだ`,
+    # emptying retrieval for events that exist. the bare topic carries no action to filter on
+    verbless = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?:だっけ|っけ|ですか|かな)?[?？]", content.strip())
+    if verbless:
+        return verbless.group("topic") + "？"
     for lead_re in (COUNT_EXPERIENCE_QUERY_LEAD_RE, TEMPORAL_EXPERIENCE_QUERY_LEAD_RE, ADJUNCT_EXPERIENCE_QUERY_LEAD_RE):
         match = lead_re.match(content)
         if match and match.end() < len(content):
@@ -4869,7 +4915,7 @@ def all_future_plan_answer(rows):
 
 
 FACT_QUERY_RE = re.compile(
-    r"(?!好きな)([^は？\s]{1,15}?)(?:(?:について|を|のこと|のことを)(?:詳しく)?(?:教えて|おしえて|説明して|せつめいして)(?:ください|ほしい|くれる？|もらえる？|もらえますか？|いただけますか？)?|の意味を(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|(?:って|は)何(?:なの)?か(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|の意味が(?:わからない|分からない|分かりません)(?:です)?(?:。)?(?:？)?|とはなんですか？|とはなに？|とはなんなの？|はどんなものですか？|ってどんなものですか？|はどういうものですか？|ってどういうものですか？|はどういう意味ですか？|ってどういう意味ですか？|の意味ってなんですか？|の意味って何？|の意味ってなに？|について知っている？|を知っている？|って知っている？|は知っている？|のことを知っている？|のこと知っている？|の意味は何？|の意味は？|の意味を教えて|の意味が知りたい|ってどんなもの？|ってどういうもの？|のことが知りたい|のこと知りたい|が知りたい|って何なのか教えて|は何なのか教えて|って何か教えて|は何か教えて|について詳しく教えてほしい|を詳しく教えてほしい|について詳しく教えて|を詳しく教えて|について詳しく説明してほしい|を詳しく説明してほしい|について詳しく説明して|を詳しく説明して|のことを説明してほしい|のことを説明して|のこと説明して|について説明してほしい|を説明してほしい|とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|はどんな？|ってどんな？|はどう？|ってどう？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|はいつ？|はいつですか？|はいつなの？|っていつ？|っていつだっけ|いつだっけ|いつかな|は？|って？|(?<![ただ])？)"
+    r"(?!好きな)([^は？\s]{1,15}?)(?:(?:について|を|のこと|のことを)(?:詳しく)?(?:教えて|おしえて|説明して|せつめいして)(?:ください|ほしい|くれる？|もらえる？|もらえますか？|いただけますか？)?|の意味を(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|(?:って|は)何(?:なの)?か(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|の意味が(?:わからない|分からない|分かりません)(?:です)?(?:。)?(?:？)?|とはなんですか？|とはなに？|とはなんなの？|はどんなものですか？|ってどんなものですか？|はどういうものですか？|ってどういうものですか？|はどういう意味ですか？|ってどういう意味ですか？|の意味ってなんですか？|の意味って何？|の意味ってなに？|について知っている？|を知っている？|って知っている？|は知っている？|のことを知っている？|のこと知っている？|の意味は何？|の意味は？|の意味を教えて|の意味が知りたい|ってどんなもの？|ってどういうもの？|のことが知りたい|のこと知りたい|が知りたい|って何なのか教えて|は何なのか教えて|って何か教えて|は何か教えて|について詳しく教えてほしい|を詳しく教えてほしい|について詳しく教えて|を詳しく教えて|について詳しく説明してほしい|を詳しく説明してほしい|について詳しく説明して|を詳しく説明して|のことを説明してほしい|のことを説明して|のこと説明して|について説明してほしい|を説明してほしい|とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|はどんな？|ってどんな？|はどう？|ってどう？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|はいつ？|はいつですか？|はいつなの？|っていつ？|っていつだっけ|はいつだっけ|いつだっけ|いつかな|は？|って？|(?<![ただ])？)"
 )
 
 

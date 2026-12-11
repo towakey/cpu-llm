@@ -1134,6 +1134,14 @@ excess_query = post("昨日何をした？")
 excess_ok = "寝すぎた" in excess_query
 hayaku_write = srv.parse_event_write("明日はやく起きる")
 hayaku_ok = hayaku_write is not None and "はやく起きる予定" in hayaku_write[1]
+invwhen_write = post("昨日蘇民将来を見た")
+invwhen_casual = post("蘇民将来見たのいつだっけ？")
+invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
+invwhen_infix = post("蘇民将来いつ見た？")
+invwhen_infix_ok = "昨日" in invwhen_infix
+invwhen_verbless = post("蘇民将来いつだっけ？")
+invwhen_verbless_ok = "昨日" in invwhen_verbless
+fact_interrogative_blocked = not srv.is_fact_write("誕生日はいつだっけ")
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2320,6 +2328,10 @@ result = {
     "ndakke_ok": ndakke_ok,
     "excess_ok": excess_ok,
     "hayaku_ok": hayaku_ok,
+    "invwhen_casual_ok": invwhen_casual_ok,
+    "invwhen_infix_ok": invwhen_infix_ok,
+    "invwhen_verbless_ok": invwhen_verbless_ok,
+    "fact_interrogative_blocked": fact_interrogative_blocked,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

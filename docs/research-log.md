@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #368: inverted when-query lying cluster修正(重要)
+
+- query coverage probeで発見した**lying class bug群**:
+  1. `映画見たのいつだっけ？`(casual inverted)が記憶存在下で`覚えていません`——positive-confirmation filterがinterrogative混じりのmangled surfaceで照合し全件空化。canonical invertedはfilter parserが認識失敗して**偶然**通っていただけだった
+  2. `映画いつ見た？`(infix inverted)未対応で同様にlying
+  3. `歯医者いつだっけ？`(verb-less)はpositive parserが`いつだっけ`を動詞と誤認しgarbage query surface`歯医者をいつだ`を捏造して空化
+  4. **最深**: `誕生日はいつだっけ`(question mark無し)がFACT WRITE化し`誕生日=いつだっけ`のgarbage memoryにsilent corruption——is_fact_writeのinterrogative guardが`？`終端のみで、marker終端(だっけ/かな)やは+疑問詞終端を通していた。**pre-existingのsevere corruption**
+- 修正: structured bodyをwrite parserでcanonicalize、infix/verb-less pattern追加、is_fact_writeへinterrogative marker/疑問詞終端guard。`はいつだっけ`query ending追加。
+- 検証: event suite **1069 assertions false 0**(新規4件含む)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行、wiki ingest 9/9。test topic collision(`紙人形`既存testと衝突)で偽退行1件——unique topic運用の教訓再確認。
+- 残件: `昨日何食べた？`meal query、`明日の予定教えて`particle-less variants、positive parserのinterrogative動詞誤認の根本修正。
+
 ## 2026-12-11 #367: parser coverage benchmark(定量)とpassive`怒られた`
 
 - probe-anecdoteではなく定量coverage測定のためprobe_parser_coverage.py新設。**既修正caseでなく未見の30文で測定(重要:既修正caseだと100%で循環)**——novel coverage **29/30 = 97%**。parser frontierは日常event記述domainで概ね穷尽。

@@ -5579,3 +5579,15 @@ latency profileで read-only query 1回につき `atomic_torch_save` が2回(各
 検証: event 947 assertions false 0、correction/count correction/realworld/crowding/memory scaling/weekmonth/reliability全て無退行(ONNX default-on)。
 
 注: CGI per-process環境では毎request新規processなので、従来は全queryで76ms分のsave costが乗っていた。この環境では効果が特に大きい。非derived write(freeform会話memory)は従来通りwrite時にpersistされる。
+
+## 2026-12-11 #318: prod e2e latency再測定(#313/#317反映後)
+
+`probe_production_e2e.py`(hermes_knowledge.json実データ、3回試行)の現状値:
+
+- pikachu初回cold query: 87-91ms(複数aspect長文factのwrite-encoding支配。ONNX化前比較で大きな変化なし — costはwrite側なので)
+- pikachu warm repeat: 7ms
+- wiki cold query(日本語/アジア): 25-45ms
+- fact write: 7ms、event write: 9ms
+- event query: 21-27ms、unknown query: 3ms
+
+結論: 全てCPU実用域。残るcold costはwrite-encodingで、これは#314の知見(neural=write専用)と一致。write path自体は既に数ms/entryなので、さらなる最適化よりparser/discourse設計frontierの方が価値が大きい。

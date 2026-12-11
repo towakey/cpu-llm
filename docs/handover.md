@@ -3,9 +3,28 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#342)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#380反映)
+## 2026-12-11時点の状態と次の手(#386反映)
 
-### 最新マイルストーン: width scaling成功(#378/#380)
+### width256正式採用(#382)——デフォルトcheckpoint昇格済み
+
+**width256(3.48M params)が本番デフォルト**(`evalenv.sh`とmemory_server両方のdefaultを変更済み)。ユーザー基準「全ベンチマーク無退行+CPU実用性」を充足: width256でevent 1093/1093・correction 218/218・count/crowding/weekmonth/reliability全pass、write 9ms/query 24ms。ONNX driver build失敗時はeager fallbackするのでproduction環境にonnxruntimeが無くても動く。今後の学習runはINIT_CHECKPOINTをwidth256にすべき(chain rule)。
+
+### #381-#386の成果(全てcommit/push済み)
+
+- #381: bare daypart `昼に散歩した`のwrite/query不整合修正(今日展開)+`今日は在宅勤務`present day-state
+- #382: width256採用+`カラオケにも行った`additive movement
+- #383: **`今日`の時制両義性**——`今日映画を見る`(plan)と`今日は雨だった`(過去)を正しく分離。is_future_write_timeへ今日を足すと過去frameが壊れる罠がありstrictly-future分離で解決。**caller全数確認しないとshadowing退行する教訓**
+- #384: **week-compound lying修正**——`来週の火曜日に検診がある`がdate未登録+年巻き戻りで`覚えていません`と嘘をついていた。week_compound_iso_dateで正確に登録
+- #385: trailing `なあ`対応
+- #386: `週末まであと何日？`calendar arithmetic
+- テスト規模: event suite **1099 assertions false 0**、correction 218/218、count 124/124
+
+### 進行中/次の論点
+
+- width512-3000iter学習中(#380のlength-6退行がtransplant希釈由来かiter不足かの検証)
+- 残る大物: present-state memory semantics(`眠い`は記憶すべきか)、attribute alias(`父の職業は何？`)、multi-sentence writes、memory_dim/depth scaling
+
+### width scalingの記録(#378/#380)
 
 ユーザー要求「v0.1性能でいいのでスケールさせたものが欲しい」に対応。**production inferenceがchain replay/ONNX支配なのでparametric widthはhot pathにほぼ寄与しない**ことが実証された——容量拡大はほぼ無料:
 

@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#316)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#325)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#316反映)
+## 2026-12-11時点の状態と次の手(#325反映)
 
-### 12-06/11セッションの成果(#93-#316、全てcommit/push済み)
+### 12-06/11セッションの成果(#93-#325、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -224,6 +224,14 @@
 - neural usage probe(#314): 自然会話16 utteranceでneural generation forward 0回。neural計算はwrite encoding専用で、generationはchain replayかdeterministic。generation scale-upは依然低優先、write/encoder品質とparser設計が上位frontier
 - favorite query variation+garbage leak修正(#315): `は何？/って何？`等のretrieval対応、honesty fallbackの`好きな`exemption除去、interrogative write corruption(`何`がaspect化)をend-anchorで修正
 - casual correction/write variation(#316): て-negative correction(ichidan系)、bare やっぱ、って-write、なんか time query、interrogative topic guard。残: godan音便て-negative、particle-less movement cancel
+- copy-cache persistence最適化(#317): read-only queryのdisk save 2x38ms除去でfact query 34→20ms。fast weightsはderived cache
+- semantic duplicate検証(#319): negative result。既存nondestructive設計が正しく、write-time mergeは不採用
+- も含有i-adjective corruption修正(#320): `おもしろかった`がmid-word splitでgarbage memory化していたcritical bug。mo-write actionをcurated list化
+- negative fact retraction(#322): `いや、XはYじゃない`でexact aspect限定の撤回
+- memory inventory query(#323): `何を覚えてる？`のdeterministic inventory応答
+- 行ってきた(#324): round-trip movement対応
+- hearsay って汚染修正(#325): `だって`がfact valueに混入し`...だってです。`と壊れていたbug
+- CGI誤認訂正(#321): prod構成はCGI thin bridge→persistent backend。per-process cost記述は誤りだった
 
 ### 学習運用ルール(必読)
 

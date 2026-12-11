@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #395: memory_dim128は現行scaleで中立(正直なnegative)
+
+- memory_dim 64→128の探索学習(chain from width256、1500iter、transplantがck/cv projectionも正しく拡張することを確認)——結果は**benchmark完全無退行だが利益も測れない**: scaling 49/49・crowding 20/20+7/7・realworld 82/82全てmemdim64と同じ。artifactは`checkpoints/japanese_memdim128_width256_doc1500_seed1337.pt`に保存。
+- **scaling探索の総括**: width(96→512)・memory_dim(64→128)いずれも現行benchmarkで容量増の利益が測れない——容量は全方向で需要に先行している。binding constraintはモデル容量ではなく**データ/coverage**(fluencyは依然data-bound、casual coverageはparser側で進行中)。これ以上の容量scalingはデータか語彙が育つまで意味を持たないという正直な結論。
+- 副作用の確認: chain trainingはoutputを`japanese_instruction_seed1337.pt`へ上書きする——artifactは即座にrename保存してgit restoreしないと混ざる(今回正しく処理)。
+
 ## 2026-12-11 #394: casual speech深化(`行くんだ`/`今日さ、`)
 
 - 非過去explanatory`行くんだ`/`見るんです`(のだ on dictionary forms、く/る語尾限定——`読んだ`等の過去形とは無衝突)

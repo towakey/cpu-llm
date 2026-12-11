@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #441: forget command + 全部/もっと teaching variants
+
+- `Xのこと忘れて`/`Xについて忘れて`でknowledge_index削除——Mem0のDELETE操作に相当し、fact操作set(ADD/UPDATE/DELETE/verify/list)が揃った。`を忘れて`形は意図的に非対応: `宿題を忘れて`はevent文(ユーザーが忘れた)であってmemory操作ではない。未知keyは`もともと覚えていません`でtruthful。memory_state自体はappend-onlyで残るが、retrievalはknowledge_index駆動なので実効的に忘れる(制約は正直に記録)。
+- `について全部/もっと教えて`バリアント追加(garbage topic `猫について全部`の修正)。
+- 検証: event 1109 assertions false 0、correction/count/crowding/realworld/weekmonth/reliability/absolute/relative全無退行。
+
 ## 2026-12-11 #440: fact verification yes/no questions(`猫はかわいい？`)
 
 - memory操作の core missing piece: assertしたfactの検証質問が全てfallbackだった。exact aspect match→`はい、そうです。`、key既知でaspect無し→`いいえ。Xは<aspects>です。`(memoryについてtruthful)、key未知→通常honest unknownへfallthrough。

@@ -3289,6 +3289,10 @@ def parse_fact_retraction(content):
     return None
 
 
+ADJUNCT_ADD_CORRECTION_RE = re.compile(
+    r"^(?:(?P<companion>[^をはがにへ？\s、。]{1,12}?)と)?(?:(?P<place>[^をはがにへ？\s、。]{1,12}?)で)?(?P<action>[^？。]{1,15}?)(?:よ|ね)?[。]?$"
+)
+
 DATE_ONLY_CORRECTION_RE = re.compile(
     r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:だ|だった|です|だよ)?[。]?$"
 )
@@ -3368,6 +3372,25 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    adjunct_add = ADJUNCT_ADD_CORRECTION_RE.fullmatch(raw_rest)
+    if adjunct_add and (adjunct_add.group("companion") or adjunct_add.group("place")):
+        # adjunct-adding correction (`いや、母と見た`): the action must stem-match the target
+        # event, and the event must not already carry adjuncts — merging into an existing
+        # adjunct chain without morphology risks scrambling the surface
+        if DISCOURSE_LAST_EVENT and topic_for_event(DISCOURSE_LAST_EVENT) and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
+            topic, old_event, target_date = bare_correction_target()
+            if old_event and "を" in old_event:
+                rest_surface = old_event[len(event_time_prefix(old_event)):]
+                action_part = rest_surface.rsplit("を", 1)[-1]
+                input_stem = re.sub(r"(?:ました|んだ|た)$", "", adjunct_add.group("action"))
+                stem = re.sub(r"(?:ました|んだ|た)$", "", action_part)
+                # adjuncts always carry a particle (と/で/に/へ), so a particle-free action part
+                # means the event has no adjuncts and the insertion point is unambiguous
+                no_existing_adjunct = not re.search(r"[とでにへ]", action_part)
+                if input_stem and stem.startswith(input_stem) and no_existing_adjunct:
+                    insertion = (adjunct_add.group("companion") + "と" if adjunct_add.group("companion") else "") + (adjunct_add.group("place") + "で" if adjunct_add.group("place") else "")
+                    if insertion:
+                        return "adjunct_add", topic, old_event, insertion, target_date
     date_only = DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
     if date_only:
         # date-only correction (`いや、一昨日だった`): like bare counts it has no topic evidence,
@@ -4920,6 +4943,13 @@ def latest_user_memory_text(messages):
                         collapse_semantic_past_event_group(topic, event)
                         set_event_count(event, count, target_date)
                         save_experience_index(experience_index)
+                elif kind == "adjunct_add":
+                    _, topic, event, insertion, _target_date = event_correction
+                    prefix = event_time_prefix(event)
+                    rest_surface = event[len(prefix):] if prefix else event
+                    object_part, action_part = rest_surface.rsplit("を", 1)
+                    new_event = prefix + object_part + "を" + insertion + action_part
+                    replace_experience_event_surface(topic, event, new_event)
                 elif kind == "redate":
                     _, topic, event, new_time, _target_date = event_correction
                     prefix = event_time_prefix(event)

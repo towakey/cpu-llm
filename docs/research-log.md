@@ -5664,6 +5664,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #354: adjunct追加correction `いや、母と見た`
+
+- correction probe残件: `いや、母と見た`/`いや、寄席で聞いた`がhonest fallback。discourse単一target+action stem一致+**既存adjunct無し**(particle-free action partで判定——`と/で/に/へ`を含めば reject)の保守条件で、canonical位置(`<topic>を`直後、companion→place順)へinsert。既存adjunct持ちやaction mismatchはreject(mergeはmorphology無しではscramble risk)。
+- 検証: correction 214 assertions false 0(新規3件含む)、event suite無退行、count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: 既存adjunctの置換(`母と`→`父と`)、movement/intransitive frameのadjunct追加、複合adjunct同時追加のcanonical order検証。
+
 ## 2026-12-11 #353: date-only correction `いや、一昨日だった`
 
 - correction probeで発見: `いや、一昨日だった`/`いや、昨日じゃなくて一昨日だ`がhonest fallback——date修正は自然な訂正で頻出。discourse live target必須(bare countと同じ単一candidate rule)で、surfaceのtime prefix swap+**date metadataのrebuild**が必要だった——最初の実装はsurfaceだけswapしてmetadataが旧dateのままmoveしなかった(query verificationで検出)。range word/multi-date eventはambiguousなのでreject。explicit old time指定時はcurrent prefixとの一致を検証。

@@ -304,6 +304,18 @@ negative_correction_action_mismatch = srv.parse_event_correction("いや、7日�
 negative_correction_particle_mismatch = srv.parse_event_correction("いや、4日前歯医者へ行きませんでした") is None
 srv.memory_state = None
 negative_correction_mismatch_query = post("コンサートの経験は？")
+adjadd_w = post("昨日浪曲を見た")
+adjadd_c = post("いや、母と見た")
+adjadd_q = post("浪曲の経験は？")
+adjadd_ok = "浪曲を母と見た" in adjadd_q
+adjadd_place_w = post("昨日音曲を聞いた")
+adjadd_place_c = post("いや、寄席で聞いた")
+adjadd_place_q = post("音曲の経験は？")
+adjadd_place_ok = "音曲を寄席で聞いた" in adjadd_place_q
+adjadd_mismatch_w = post("昨日義太夫を聞いた")
+adjadd_mismatch_c = post("いや、母と見た")
+adjadd_mismatch_q = post("義太夫の経験は？")
+adjadd_mismatch_safe = "母と" not in adjadd_mismatch_q
 redate_w = post("昨日謡曲を見た")
 redate_c = post("いや、一昨日だった")
 redate_ototoi = post("一昨日何をした？")
@@ -534,6 +546,9 @@ result = {
     "negative_correction_mismatch_exact": negative_correction_mismatch_query == "7日前コンサートを母と見た。",
     "negative_correction_mismatch_actual": negative_correction_mismatch_query,
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
+    "adjadd_ok": adjadd_ok,
+    "adjadd_place_ok": adjadd_place_ok,
+    "adjadd_mismatch_safe": adjadd_mismatch_safe,
     "redate_moved": redate_moved,
     "redate_swap_ok": redate_swap_ok,
     "jitsuha_key_ok": jitsuha_key_ok,

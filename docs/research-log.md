@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #414: `出かけた` movement対応
+
+- `散歩に出かけた`/`買い物に出かけた`——出かける familyをmovement lexiconへ(日常で非常に頻出)。household scan 30項目でgapは僅か2件まで縮小。coverage long-tailはほぼ収束しつつある。
+- 残: `家にいた`(presence/stay、設計級)、bare `出かける`destination-less future(marginal)。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #413: social event lexicon batch
 
 - `親戚が来た`(visitor arrival、が-markedでmovement衝突なし)、`子供と遊んだ`(companion lexiconに子供/子ども)、`謝った`、`上司に謝られた`/`感謝された`/`怒鳴られた`(passive)。social scan 30項目中7件gapをほぼ解消。

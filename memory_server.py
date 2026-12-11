@@ -5839,7 +5839,7 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?何(?:を)?する(?:予定|つもり)?(?:の)?(?:か)?[?？]", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?何(?:を)?する(?:予定|つもり)?(?:だっけ|の)?(?:か)?[?？]", content)
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:予定|用)?(?:がある|ある|あります)(?:の)?(?:か)?？", content)

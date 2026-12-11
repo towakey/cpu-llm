@@ -5480,3 +5480,32 @@ Issue #6の提案1を検証するため、`probe_inference_compilation.py`を追
 - 別途current production modelのincremental decodeを測ると、cache hitする生成stepでも約5.7ms/forwardだった。ONNX read pathがproduction意味論を保てれば、現行serverにも実効速度効果が残る可能性がある
 
 判断: ** production導入はまだだが、次frontierが具体化した**。必要なのはfixed-cap転換より先に、(1)episode bias/chain boostをtensor input化、(2)copy weights/queryをONNX output化しdirect-copy判定とcache access更新をPythonへ戻す、(3)`force_null_read`とcrowd betaをscalar input化、(4)exportable readと現行readの比較testを揃えること。これができればcopy-cache dynamic shapeのままhybrid ONNX inferenceを試せる。
+
+## 2026-12-11 #313: hybrid ONNX inference採用(continuous read ONNX化+direct/chain制御Python分離) — 生成2.4倍速・全ベンチ無退行
+
+#312のprobeをproduction化した。`onnx_inference.py`を新設し、copy-cacheの連続値readだけをtensor-native graphとしてexportし、direct-copy判定・chain追跡・episode biasはPython側に残すhybrid構成。memory blockが最終blockなので、graphは`logits/weights/cq`を出力し、Pythonがweightsからchain_prev更新・direct boost適用を行う。
+
+設計:
+
+- ONNX inputs: `idx/mem_s/keys/values/valid/episode_bias/chain_boost/crowd_scale/copy_enabled`。entriesはdynamic axisのまま、fixed-capacity化は不要だった
+- episode biasはchain active時にPython側でゼロ化(eagerの条件分岐と一致)。chain boostはnext-entry one-hot vectorとして入力。force_null_readはcopy_enabled=0でout_c/confidenceをexactゼロ化。crowd betaはscalar input
+- direct-copy判定はweights出力+`cq`とkeysのhidden部内積をPythonで再計算し、threshold/hidden_min/byte ratioをeagerと同一ロジックで適用
+- 空cacheはvalid=falseのdummy entryでpadding(fp32でexp(-1e4)はexactly 0にunderflowするためsoftmax意味論を維持)
+- exportはmodel hashでcache(`results/onnx_cache`)、session生成は2回目以降約113ms
+
+検証:
+
+- `test_onnx_control_plane.py`: exact match fact/unknown force-null/freeform/event query/empty memoryの7シナリオでeager vs ONNXの生成出力が**完全一致**(driver engagementを明示確認。初期版はdriver build失敗がsilent fallbackで隠れるvacuous testになっていた問題を修正済み)
+- ONNX有効でevent 704/704、correction 165/165、count correction 115/115、realworld 82/82、crowding 20/20+7/7、memory scaling 49/49、replacement/absolute/relative/weekmonth/repetition/reliabilityすべてexit 0無退行
+- per-step forward: eager incremental約4.5ms→ONNX driver約1.5-2.2ms(140 entries、**約2.5-3倍速**)。raw graph自体は1.3-2.2msで、Python marshal overheadは0.2-0.6msに留まる
+- end-to-end freeform生成: 28.4ms→12.0ms(**2.37倍**)
+- prod e2e: deterministic path支配のため改善は部分的(pikachu初回94→75ms、event write 13→8ms、event query 26→20ms)。出力は全一致
+
+制限・リスク:
+
+- fast_chain_read(graph内chain direct read)は複製していない。productionではdirect_chain_tokenが先にbypassするため到達しないが、`COPY_CHAIN_DIRECT_BYPASS=0`構成ではeagerと意味論がズレる可能性がある
+- freeform生成のfp32演算順はeagerと完全には一致しない(現行テストではargmax一致)。長文freeformでは分岐し得るが、これはincremental vs non-incremental eager間でも同様
+- CGI per-process実行ではsession生成113ms+初回export costが乗る。persistent serverでは1回だけ
+- 依存にonnx/onnxruntimeを追加。import失敗時はwarning付きでeager fallback
+
+採用: **default-on**(`ONNX_INFERENCE=0`でopt-out)。全ベンチマーク無退行とCPU実用性を確認済み。

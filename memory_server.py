@@ -216,6 +216,24 @@ if MEMORY_PATH.exists():
     saved = torch.load(MEMORY_PATH, map_location="cpu", weights_only=False)
     memory_state = (saved["memory"], saved["momentum"])
 
+onnx_driver = "uninitialized"
+
+
+def get_onnx_driver():
+    global onnx_driver
+    if onnx_driver == "uninitialized":
+        try:
+            if os.environ.get("ONNX_INFERENCE", "1") != "0":
+                import onnx_inference
+                session, _exportable = onnx_inference.build_session(model)
+                onnx_driver = onnx_inference.OnnxCopyDriver(model, session)
+            else:
+                onnx_driver = None
+        except Exception as exc:
+            print(f"ONNX_INFERENCE requested but driver build failed: {exc}")
+            onnx_driver = None
+    return onnx_driver
+
 
 def clone_part(value):
     if torch.is_tensor(value):
@@ -442,7 +460,11 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None, return_f
             if not QUERY_UPDATE and chain_block is not None and state is not None:
                 direct_id = chain_block.direct_chain_token(state[0][1])
             if direct_id is None:
-                logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
+                driver = get_onnx_driver() if not QUERY_UPDATE else None
+                if driver is not None and state is not None:
+                    logits = driver.forward_step(list(x[0].tolist()), state, episode_bias, require_copy_match)
+                else:
+                    logits = model(x, memory_state=state, update_memory=QUERY_UPDATE, last_only=not QUERY_UPDATE)
             if direct_id is not None:
                 next_id = direct_id
             elif temperature <= 0.01:

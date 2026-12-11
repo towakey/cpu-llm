@@ -1,0 +1,69 @@
+{
+ "cases": [
+  {
+   "name": "exact_fact",
+   "query": "好きな果物は？",
+   "reply": "りんごです。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "fact_casual",
+   "query": "好きな果物って何？",
+   "reply": "りんごです。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "fact_particle_drop",
+   "query": "好きな果物は何？",
+   "reply": "りんごです。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "fact_desuka",
+   "query": "好きな果物は何ですか？",
+   "reply": "りんごです。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "fact_typo",
+   "query": "好きな果もは？",
+   "reply": "果もについてはまだ知りません。教えてもらえれば覚えます。",
+   "unknown": true,
+   "hit": false
+  },
+  {
+   "name": "exact_event",
+   "query": "映画の経験は？",
+   "reply": "昨日映画を見た。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "event_whatdid",
+   "query": "昨日何をした？",
+   "reply": "昨日映画を見た。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "event_casual",
+   "query": "映画見たっけ？",
+   "reply": "昨日映画を見た。",
+   "unknown": false,
+   "hit": true
+  },
+  {
+   "name": "event_synonym",
+   "query": "ムービーの経験は？",
+   "reply": "ムービーの経験はまだ覚えていません。",
+   "unknown": true,
+   "hit": false
+  }
+ ],
+ "hits": 7,
+ "total": 9
+}

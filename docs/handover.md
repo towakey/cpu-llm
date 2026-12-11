@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#314)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#315)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#314反映)
+## 2026-12-11時点の状態と次の手(#315反映)
 
-### 12-06/11セッションの成果(#93-#314、全てcommit/push済み)
+### 12-06/11セッションの成果(#93-#315、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -222,6 +222,7 @@
 - exportable memory read probe(#312): continuous readはdynamic entriesのままONNX化可能、10/15 entriesで一致・約6.2倍速。次はepisode/chain入力化とdirect判定Python分離
 - hybrid ONNX inference採用(#313): continuous readをONNX化しdirect/chain制御はPython分離。生成2.4倍・per-step2.5-3倍速で全ベンチ無退行、default-on。依存にonnx/onnxruntime追加
 - neural usage probe(#314): 自然会話16 utteranceでneural generation forward 0回。neural計算はwrite encoding専用で、generationはchain replayかdeterministic。generation scale-upは依然低優先、write/encoder品質とparser設計が上位frontier
+- favorite query variation+garbage leak修正(#315): `は何？/って何？`等のretrieval対応、honesty fallbackの`好きな`exemption除去、interrogative write corruption(`何`がaspect化)をend-anchorで修正
 
 ### 学習運用ルール(必読)
 

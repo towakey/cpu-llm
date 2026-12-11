@@ -5530,3 +5530,20 @@ Issue #6の提案1を検証するため、`probe_inference_compilation.py`を追
 - 一方でwrite pathはまだeager PyTorchのまま。productionでneural計算が実際に走るのはwriteなので、もしwrite costが問題になるなら最適化対象はwrite側(prod e2eでは6-19msで実用域だが、reconsolidation多重write時は増え得る)
 
 frontier更新: generation scale-upではなく、(1)parser/distillationの設計級改善、(2)write encodingの正確性検証、(3)utterance-level discourse、(4)必要になった時点でwrite pathのONNX化、が上位。
+
+## 2026-12-11 #315: favorite query variation対応+interrogative write corruption修正(garbage leak根絶)
+
+#314のfuzzy retrieval probe(`probe_fuzzy_retrieval.py`)で実bugを2件発見し修正:
+
+1. **garbage leak**: `好きな果物は何？`→`すレ`、`好きな果物って何？`→`たたはい。`のように、自然なfavorite query variationがneural freeform garbageをそのままユーザーへ返していた。原因は二重で、(a)favorite query regexが厳密形`好きなXは？`のみ対応、(b)honesty fallbackが`好きな`始まりを無条件exemptしていた。exemptionはwrite保護目的だったが、is_fact_writeはinterrogativeを常にrejectするためexemptはunrecognized入力の保護にしか効いておらず、garbage leakの盾になっていた
+2. **interrogative write corruption(更深い既存bug)**: `好きな果物は何ですか？`が`latest_user_memory_text`のunanchored regex `好きな(...)は(...)です`にマッチし、疑問詞`何`がfactのaspectとしてknowledge_indexへ**書き込まれていた**(`user:果物`が`["りんご","何"]`に汚染)。end-anchor(`です[。]?$`)で修正
+
+修正:
+
+- `FAVORITE_QUERY_RE`を追加し、`は何？/って何？/って？/はなに？/は何ですか？/はなんですか？/ってなん？`等のvariationをtopic抽出可能に。`canonical_user_text`でcanonical形`好きなXは？`へrewriteしexact episode matchを保証
+- handlerのfq判定を共有regex化、honesty fallbackから`好きな`exemptionを除去
+- write regexをend-anchor化
+
+検証: probe 9ケースでhit 7/9・残2はtypo/ synonymのhonest unknownでgarbageゼロ。event suite 947 assertions false 0(新規favorite variation test 6件追加)、correction 165/165、count correction 115/115、realworld 82/82、crowding 20/20+7/7、memory scaling 49/49、reliability pass、全てONNX default-onで無退行。
+
+所感: fallback安全網があるとparser variationの未対応が「honest unknown」に落ちるため、garbage露出事故は構造的に消えた。fuzzy retrievalの残gapはtypo/ synonymだが、これらをhonest unknownで返すのは現行設計思想(誤記憶より正直な未知)に合致する。

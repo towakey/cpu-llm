@@ -606,6 +606,15 @@ favorite_epistemic_rejected = all(
 favorite_da_write = post("好きな果物はりんごだ")
 srv.memory_state = None
 favorite_da_query = post("好きな果物は？")
+favorite_nani_query = post("好きな果物は何？")
+srv.memory_state = None
+favorite_tte_query = post("好きな果物って何？")
+srv.memory_state = None
+favorite_tte_bare_query = post("好きな果物って？")
+srv.memory_state = None
+favorite_desuka_query = post("好きな果物は何ですか？")
+srv.memory_state = None
+favorite_unknown_query = post("好きな野菜は何？")
 copulaless_favorite_correction_write = post("いや、好きな飲み物は緑茶")
 srv.memory_state = None
 copulaless_favorite_correction_query = post("好きな飲み物は？")
@@ -2165,6 +2174,16 @@ result = {
     "favorite_epistemic_rejected": favorite_epistemic_rejected,
     "favorite_da_write_exact": favorite_da_write == "はい。",
     "favorite_da_query_exact": favorite_da_query == "りんごです。",
+    "favorite_nani_query_exact": favorite_nani_query == "りんごです。",
+    "favorite_nani_query_actual": favorite_nani_query,
+    "favorite_tte_query_exact": favorite_tte_query == "りんごです。",
+    "favorite_tte_query_actual": favorite_tte_query,
+    "favorite_tte_bare_query_exact": favorite_tte_bare_query == "りんごです。",
+    "favorite_tte_bare_query_actual": favorite_tte_bare_query,
+    "favorite_desuka_query_exact": favorite_desuka_query == "りんごです。",
+    "favorite_desuka_query_actual": favorite_desuka_query,
+    "favorite_unknown_honest": favorite_unknown_query == "野菜についてはまだ知りません。教えてもらえれば覚えます。",
+    "favorite_unknown_actual": favorite_unknown_query,
     "favorite_da_namespace_ok": srv.knowledge_index.get("user:果物") == ["りんご"] and "きな果物" not in srv.knowledge_index,
     "copulaless_favorite_correction_write_exact": copulaless_favorite_correction_write == "はい。",
     "copulaless_favorite_correction_exact": copulaless_favorite_correction_query == "緑茶です。",

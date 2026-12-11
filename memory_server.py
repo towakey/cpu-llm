@@ -4468,6 +4468,9 @@ FACT_QUERY_RE = re.compile(
 )
 
 
+FAVORITE_QUERY_RE = re.compile(r"好きな([^は？\s]{1,15}?)(?:は何ですか？|はなんですか？|は何なの？|はなんなの？|は何？|はなに？|はなん？|って何ですか？|ってなんですか？|って何なの？|ってなんなの？|って何？|ってなに？|ってなん？|は？|って？)")
+
+
 def canonical_user_text(content):
     # shortcut: canonicalize fact statements to the trained punctuated form; upgrade by variety-training write-ack examples (they are static today)
     match = re.fullmatch(r"(好きな[^は？]{1,20}は[^。？]{1,30}です)", content)
@@ -4476,6 +4479,9 @@ def canonical_user_text(content):
     copula_less_fact = favorite_fact_parts(content)
     if copula_less_fact:
         return "好きな" + copula_less_fact[0] + "は" + copula_less_fact[1] + "です。"
+    favorite_query = FAVORITE_QUERY_RE.fullmatch(content)
+    if favorite_query and content != "好きな" + favorite_query.group(1) + "は？":
+        return "好きな" + favorite_query.group(1) + "は？"
     # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
     qm = FACT_QUERY_RE.fullmatch(content)
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
@@ -4608,7 +4614,9 @@ def latest_user_memory_text(messages):
                 knowledge_index.setdefault(key, [])[:] = [value]
                 save_knowledge(knowledge_index)
                 return canonical_fact_text(key, knowledge_index[key])
-            match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です", content)
+            # end-anchored: unanchored search let interrogatives like `好きな果物は何ですか？`
+            # match value `何`+`です` mid-sentence and corrupted the fact with the question word
+            match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です[。]?$", content)
             copula_less_fact = favorite_fact_parts(content)
             if match or copula_less_fact:
                 kind, value = match.groups() if match else copula_less_fact
@@ -4720,7 +4728,7 @@ class Handler(BaseHTTPRequestHandler):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
                     qm = FACT_QUERY_RE.fullmatch(c)
-                    fq = re.fullmatch(r"好きな([^は？\s]{1,15})は？", c)
+                    fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     casual_eq = parse_temporal_experience_query(c) or parse_count_experience_query(c) or parse_experience_casual_query(c)
                     tq = parse_time_query(c)
@@ -4812,7 +4820,7 @@ class Handler(BaseHTTPRequestHandler):
                             reconsolidate_topic(query_key)
                     elif c.rstrip("。！!") in NOISE_REPLIES:
                         unknown_reply = NOISE_REPLIES[c.rstrip("。！!")]
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not c.startswith("好きな"):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break

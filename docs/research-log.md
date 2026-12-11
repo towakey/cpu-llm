@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #455: degree adverb付きevaluative state(`すごく楽しかった`)
+
+- `すごく/とても/めっちゃ`等のdegree adverb付きadj state/topic evalを受理——frame matchはstrip後、surfaceはtruthfulな原文保持。time-word後位置(`昨日はすごく楽しかった`)とtopicは後位置(`昨日映画はすごく面白かった`)の両方対応。
+- 検証: event 1116 assertions false 0、correction/count 0 false、crowding 20/20+7/7、realworld無退行。
+
 ## 2026-12-12 #454: 予定ね emphasis + weekday-referring cancel(`土曜日は無理になった`)
 
 - 実使用probe: 計画会話の中核flowが通った。`じゃあ来週の土曜日に買い物に行く予定ね`の`予定ね`trailingがwriteをkillしていた(よね confirmationとは別物)。`あ、ごめん、土曜日は無理になった`は3層: leading interjection(あ、ごめん)、無理になったcancel form、そして最深部——bare曜日cancelはdiscourse参照(話題の土曜=12/19)だがbare解決は直近土曜(12/12)を指す。weekday fallback設計: 解決dateに候補無し時、同曜日のfuture eventをexactly-one-group gate付きでcancel。

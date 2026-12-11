@@ -2185,7 +2185,18 @@ def parse_event_write(content):
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)
     # positive forms only: negative forms collide with the negative-scope reject specs
     # (negative type/range must stay rejected), and 疲れた is the intransitive frame's job
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", normalized)
+    adj_stripped = strip_event_lead_adverb(normalized)
+    adj_stripped = re.sub(
+        r"^((?:" + EVENT_TIME_PATTERN + r")は?)(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?",
+        lambda m: m.group(1),
+        adj_stripped,
+    )
+    adj_stripped = re.sub(
+        r"^((?:" + EVENT_TIME_PATTERN + r")は?[^をはが？\s、。]{1,15}?は)(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?",
+        lambda m: m.group(1),
+        adj_stripped,
+    )
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -2198,7 +2209,7 @@ def parse_event_write(content):
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
     # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
     # positive lexicon only, same negative-scope reasoning as adj_state
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)は(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", normalized)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)は(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None

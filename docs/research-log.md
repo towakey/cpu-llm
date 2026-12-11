@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #471: booking-action frame+muri cancel particle修正
+
+- 予約probe発見(**critical**): `来週の水曜日に歯医者の予約を入れた`が過去のbooking行為として格納され`来週の予定を教えて`に載らない——ユーザーが最も記憶してほしいappointment本体が見えない。booking frame追加: future time+`Xの予約を入れた/した/取った`はappointment surface`DATE+Xの予約`として格納(timeless bookingは従来通り過去memory)。`の予約`末尾をevent_is_future closed-setに追加(booking frame由来surfaceは構造上future-only)。
+- 連鎖修正: `やっぱり来週の水曜日は無理になった`のcancelが効かない2重bug——(a)`やっぱり`がstripされずtopic化、(b)normalizeがtime後のはを剥がすのでmuri regexのparticle必須が不一致。両方修正しcancel flow完走(booking→listing→cancel→消去をe2e検証)。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #470: inverse preference verification
 
 - `パクチーは好き？`→`いいえ。嫌いな食べ物です。`/`パクチーは嫌い？`→`はい、そうです。`——preference factはkey`嫌いな食べ物`側にありfood名では引けない逆参照問題をaspect membership scanで解決。好き/嫌い双方向、compound aspectはsubstring含有で判定。未知なら従来通りhonest fallback。

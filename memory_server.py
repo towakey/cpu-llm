@@ -1512,6 +1512,8 @@ def event_is_future(event):
     # (`忙しい` -> topic `忙` + action `しい`), so the action group never carries the ending
     if action.endswith(("ある", "あります")) or rest.endswith(("ある", "ある。")):
         return True
+    if rest.rstrip("。").endswith("の予約"):
+        return True
     if rest.rstrip("。").endswith(("忙しい", "暇", "疲れている", "疲れています")):
         return True
     if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日)(?:だ|です)?。?", rest):
@@ -2185,6 +2187,15 @@ def parse_event_write(content):
         if not volitional_kind.startswith("volitional") or not time_match or not is_future_write_time(time_match.group(0)):
             return None
         normalized = volitional_normalized
+    booking = re.fullmatch(
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
+        normalized,
+    )
+    if booking:
+        canonical_booking_time = canonical_time_word(booking.group("time"), future=True)
+        if not is_future_write_time(booking.group("time")) and canonical_booking_time != "今日":
+            return None
+        return booking.group("topic"), canonical_booking_time + booking.group("topic") + "の予約"
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
@@ -3582,7 +3593,9 @@ def parse_event_cancellation(content):
         if decision_prefix:
             text = decision_prefix.group("rest")
     normalized = normalize_event_text(text)
-    muri = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?無理になった(?:よ|ね|の)?。?", normalized)
+    # the topic particle is optional: normalize strips the は after leading time words
+    # (`来週の水曜日は無理になった` -> `来週の水曜日無理になった`) before this regex sees it
+    muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?無理になった(?:よ|ね|の)?。?", normalized)
     if muri and muri.group("topic") and (re.fullmatch(EVENT_TIME_PATTERN, muri.group("topic")) or re.fullmatch(r"[月火水木金土日]曜日?", muri.group("topic"))):
         return time_scoped_plan_cancel(muri.group("topic"))
     nominal_negative_cancel = False

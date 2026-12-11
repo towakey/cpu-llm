@@ -5664,6 +5664,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #345: casual inverted when-query `X見たのいつだっけ/かな`
+
+- `映画見たのいつだっけ`がhonest fallback——casualでは`っけ/かな`終わりで`？`無しが普通。WHEN_QUERY_INVERTED_REの終端を`ですか？/だっけ/かな/っけ`(question mark optional)へ拡張。
+- 検証: event suite無退行(後続#346-#348と同時battery)。
+
+## 2026-12-11 #346: existence statement `Xがある/あった`
+
+- `来週検診がある`/`昨日通帳の確認があった`がhonest fallbackでmemory喪失——予定・実績報告で頻出。surface verbatim保持+time word index。`ある`形はfuture time必須(timeless/pastはhabit/ambiguous)、`あった`形はpast必須でmismatchはreject。
+- 検証: event suite無退行。残件: existence planのcancellation(`検診をキャンセル`は`Xを/に`action frame前提で非対応)。
+
+## 2026-12-11 #347: は-particle negative cancel `やっぱり遠足は行かない`
+
+- `やっぱりランチに行かない`は動作したが`は`variantは非対応。EVENT_NEGATIVE_CANCEL_REのparticleへ`は`追加でmovement/object両方のcancel対応。unique-candidate ruleが安全弁。
+- なお`Xに行くのをやめた`nominal cessationは既存実装で動作確認(probe sequencing artifactだった)。
+
+## 2026-12-11 #348: `もも食べた`topic corruption修正とsuru additive も
+
+- **実bug**: `昨日もも食べた`がadditiveも regexでtopic `も`+particleもに誤splitされ`昨日もを食べた`というcorruption memoryになっていた。も-ending nounはgenuine additiveと区別不可能だが`ももも食べた`は稀なので、も-ending topicをrejectしてwo-dropへ落とす。`すもも`も修正。genuine additive(`柿も食べた`)は維持。
+- suru frame: `昨日掃除もした`がtopic`掃除も`に融合していた問題をstripで修正(future pathも)。object frameと同じくadditive nuanceはmemory-relevantではない設計。
+- 検証: event suite **1033 assertions false 0**(新規13件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #344: continuation interjection `あと、/そうそう、/それと、/そうだ、`
 
 - daily-report probeで発見: `あと、カレーを作った`/`そうそう、あと犬の散歩をした`がhonest fallbackでmemory喪失。日報styleの列挙continuation markerは実用頻出。comma保持の`そうそう`等と、comma無しでも時間readingが常に`で/から/は`を伴う`あと`をiterative strip(3回まで、stacked対応)。`そうだね`等のcontent useはcomma必須で保護、`あとで映画を見る`は引き続き非対応(vague future)。

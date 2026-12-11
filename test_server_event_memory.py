@@ -1095,6 +1095,33 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+momo_drop_ok = srv.parse_event_write("昨日もも食べた") == ("もも", "昨日ももを食べた")
+sumomo_drop_ok = srv.parse_event_write("昨日すもも食べた") == ("すもも", "昨日すももを食べた")
+mo_additive_ok = srv.parse_event_write("昨日柿も食べた") == ("柿", "昨日柿を食べた")
+suru_mo_write = post("昨日獅子舞の練習もした")
+suru_mo_query = post("獅子舞の練習の経験は？")
+suru_mo_ok = "獅子舞の練習" in suru_mo_query and "練習も" not in suru_mo_query
+ha_cancel_write = post("明日潮干狩りに行く予定")
+ha_cancel_resp = post("やっぱり潮干狩りは行かない")
+ha_cancel_query = post("明日の予定は？")
+ha_cancel_ok = "潮干狩り" not in ha_cancel_query
+ha_obj_cancel_write = post("明日能面を見る予定")
+ha_obj_cancel_resp = post("やっぱり能面は見ない")
+ha_obj_cancel_query = post("明日の予定は？")
+ha_obj_cancel_ok = "能面" not in ha_obj_cancel_query
+sonzai_future_write = post("来週検診がある")
+sonzai_future_query = post("来週の予定は？")
+sonzai_future_ok = "検診がある" in sonzai_future_query
+sonzai_past_write = post("昨日通帳の確認があった")
+sonzai_past_query = post("昨日何をした？")
+sonzai_past_ok = "通帳の確認があった" in sonzai_past_query
+sonzai_timeless_rejected = srv.parse_event_write("検診がある") is None
+sonzai_mismatch_rejected = srv.parse_event_write("昨日検診がある") is None and srv.parse_event_write("来週検診があった") is None
+dakke_write = post("昨日奉納を見た")
+dakke_query = post("奉納見たのいつだっけ")
+dakke_ok = "昨日" in dakke_query and "奉納" in dakke_query
+kana_query = post("奉納を見たのはいつかな")
+kana_ok = "昨日" in kana_query
 ato_write = post("あと、佃煮を作った")
 ato_query = post("佃煮の経験は？")
 ato_stored_ok = "佃煮を作った" in ato_query
@@ -2199,6 +2226,18 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "momo_drop_ok": momo_drop_ok,
+    "sumomo_drop_ok": sumomo_drop_ok,
+    "mo_additive_ok": mo_additive_ok,
+    "suru_mo_ok": suru_mo_ok,
+    "ha_cancel_ok": ha_cancel_ok,
+    "ha_obj_cancel_ok": ha_obj_cancel_ok,
+    "sonzai_future_ok": sonzai_future_ok,
+    "sonzai_past_ok": sonzai_past_ok,
+    "sonzai_timeless_rejected": sonzai_timeless_rejected,
+    "sonzai_mismatch_rejected": sonzai_mismatch_rejected,
+    "dakke_ok": dakke_ok,
+    "kana_ok": kana_ok,
     "ato_stored_ok": ato_stored_ok,
     "sousou_stored_ok": sousou_stored_ok,
     "ato_time_safe": ato_time_safe,

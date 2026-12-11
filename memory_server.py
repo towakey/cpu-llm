@@ -1936,6 +1936,17 @@ def parse_event_write(content):
         if not volitional_kind.startswith("volitional") or not time_match or not is_future_write_time(time_match.group(0)):
             return None
         normalized = volitional_normalized
+    # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
+    # and indexed by the time word like any other event. ある-forms require future time
+    # (timeless/past ある is a habit or ambiguous); あった-forms require past time
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    if existence:
+        future = is_future_write_time(existence.group("time"))
+        if existence.group("aru") in ("ある", "あります") and not future:
+            return None
+        if existence.group("aru") in ("あった", "ありました") and future:
+            return None
+        return existence.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
     # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive
@@ -2007,6 +2018,12 @@ def parse_event_write(content):
             mo = None
         # `とても疲れた` is a degree adverb, not additive object `...+とて+も`
         if mo and mo.group("topic").endswith("とて"):
+            mo = None
+        # nouns ending in も create false additive matches: `もも食べた` would otherwise split
+        # into topic `も` + particle も instead of wo-drop topic `もも`. a genuine additive on a
+        # も-ending noun (`ももも食べた`) is vanishingly rare, so reject any も-ending topic here
+        # and let the wo-drop path take the whole noun
+        if mo and mo.group("topic").endswith("も"):
             mo = None
         if mo and re.search(r"(?:ませんでした|ません|なかった)$", mo.group("action")):
             mo = None
@@ -2086,6 +2103,10 @@ def parse_event_write(content):
             suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
+            # additive も on suru topics (`掃除もした`): strip like the object frame does;
+            # も-ending suru nouns are rare enough that the fused topic is the bigger evil
+            if topic.endswith("も") and len(topic) > 2:
+                topic = topic[:-1]
             quantity = suru.groupdict().get("quantity") or ""
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event
@@ -2096,6 +2117,8 @@ def parse_event_write(content):
             suru_future = None
         if suru_future and is_future_write_time(suru_future.group("time") or ""):
             topic = suru_future.group("topic")
+            if topic.endswith("も") and len(topic) > 2:
+                topic = topic[:-1]
             action = suru_future.group("action")
             if action == "する":
                 action = "する予定"
@@ -2309,7 +2332,7 @@ EVENT_NEGATIVE_CANCEL_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはが？\s、。]{1,15})(?:を|に|へ)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはが？\s、。]{1,15})(?:を|に|へ|は)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -4529,7 +4552,7 @@ def parse_count_experience_query(content):
     return None
 
 
-WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか|だっけ|かな|っけ)?？$")
+WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか？|だっけ？?|かな？?|っけ？?|？)$")
 
 
 def parse_temporal_experience_query(content):

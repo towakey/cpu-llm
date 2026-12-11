@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #410: timeless episodic symptom/passive対応
+
+- `頭痛がした`/`雨に濡れた`/`電車が遅れた`/`パソコンが壊れた`のtimeless形——object frameは既にtimelessをundatedで受け入れているのにsymptom/passiveだけtime必須だった不整合を解消。同じundated semanticsで受け入れ。日報的な自然な報告はtimelessが多いので実用価値あり。
+- destination entertainment(scan 32/32)は既にfull coverageだった。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #409: device trouble/ incoming call lexicon
 
 - `パソコンが壊れた`/`wifiが切れた`/`アプリが落ちた`/`電話がかかってきた`をsymptom frame lexiconへ(が-subject必須なので汎用動詞でもoverreachは限定的)。corruption-scan 32/38 parse、残gapはこれでほぼ解消。

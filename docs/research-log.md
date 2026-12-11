@@ -5690,7 +5690,7 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - pikachu warm: 8ms、wiki cold: 25-51ms、fact write: 11-12ms
 - event write: **19-20ms**(同9msから約2倍)、event query: 28-29ms、unknown: 5ms
 
-正直な評価: parser coverage深化(#318以降100+のframe/lexicon追加)がwrite pathのregex試行costを増やした影響と思われる。cold cost本体はwrite-encoding支配(#318分析通り)だが、frame数増は確実に寄与している。全てCPU実用域(worstでも200ms未満)だが、coverage追加が無料ではないことを定量化できた——今後frame追加のcost意識と、hot pathのparse short-circuit最適化が課題。最適化自体はparser correctnessが安定してからの方が安全。
+正直な評価: 当初「parser coverage深化のregex cost」と推測したが、**profileで否定された**——parse_event_writeは0.6ms/write、write_experience_eventは0.9msで、どちらもe2e 20msの説明にならない。costはe2e pipelineの他部分(response生成/永続化/reconsolidation/HTTP)か、共有VMの負荷varianceの可能性が高い。#318との差分の帰属は**未解決**と正直に記録する。全てCPU実用域(worstでも200ms未満)なのは変わらない。
 
 結論: 実用判定は維持(CPUで問題なく使える)。latency計測は定期実施の価値あり。
 

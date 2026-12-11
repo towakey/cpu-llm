@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #397: desire/nakya cancellation対応
+
+- `やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`でpending wish/obligationを削除——撤回後も記憶が残るlying-adjacent gapを解消。exactly-one-candidate ruleで保守的に。
+- 検証: correction **221 assertions false 0**(新規2件)、event 1103/1103無退行。
+
 ## 2026-12-11 #396: timeless obligation/planのupcoming listing修正
 
 - `牛乳買わなきゃ`(timeless)がplan listingに出ない不整合を修正——undated future eventはcompletion evidenceが存在しない以上pending扱いが正直(completion machinery自体が無い)。range/date無しfutureをupcomingに含める。

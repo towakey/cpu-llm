@@ -3355,6 +3355,23 @@ def parse_event_cancellation(content):
             return None
         target_date = time_target_date(time_word, future=True)
         return "", candidates, target_date
+    # desire/obligation retraction (`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`) — the negative
+    # wish cancels the pending wish itself. conservative exactly-one-candidate rule, same as the
+    # other cancels; stem matching is loose because the negative form reuses the masu-stem
+    desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|し)たくない(?:。|$)", normalized)
+    iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
+    if desire_cancel or iranai_cancel:
+        cancel_obj = (desire_cancel or iranai_cancel).group("object")
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if cancel_obj in event and re.search(r"(?:たい|なきゃ)(?:なあ|な)?。?$", event):
+                    candidates.append(event)
+        if len(candidates) != 1:
+            return None
+        return topic_for_event(candidates[0]) or cancel_obj, candidates, None
     action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match

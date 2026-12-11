@@ -363,6 +363,16 @@ wodrop_cancel = post("やっぱりキャンプ行かないことにした")
 wodrop_cancel_query = post("来週末は何かある？")
 wodrop_cancel_ok = "はい" in wodrop_cancel and "覚えていません" in wodrop_cancel_query
 
+post("沖縄行きたい")
+desire_cancel = post("やっぱり沖縄行きたくない")
+desire_after = post("やりたいことある？")
+desire_cancel_ok = "はい" in desire_cancel and "覚えていません" in desire_after
+
+post("牛乳買わなきゃ")
+iranai_cancel = post("やっぱり牛乳いらない")
+iranai_after = post("予定を全部教えて")
+iranai_cancel_ok = "はい" in iranai_cancel and "牛乳" not in iranai_after
+
 post("明日美容院に行く")
 resched = post("やっぱり明後日になった")
 resched_asatte = post("明後日は何かある？")
@@ -592,6 +602,8 @@ result = {
     "topic_adjadd_ok": topic_adjadd_ok,
     "wodrop_cancel_ok": wodrop_cancel_ok,
     "resched_ok": resched_ok,
+    "desire_cancel_ok": desire_cancel_ok,
+    "iranai_cancel_ok": iranai_cancel_ok,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

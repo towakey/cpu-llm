@@ -1307,6 +1307,11 @@ def canonical_time_word(time_word, future=False):
     compound = week_compound_date(time_word, future=future)
     if compound:
         return compound
+    # date-word daypart compounds () canonicalize to the base date word — the
+    # daypart is dropped, same as weekday compounds ( -> the date) already do
+    daypart_suffix = re.fullmatch(r"(?P<base>.+?)の(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)?", time_word)
+    if daypart_suffix:
+        return canonical_time_word(daypart_suffix.group("base"), future=future)
     if time_word in ("ついさっき", "今さっき", "先ほど"):
         return "さっき"
     if time_word == "きのう":
@@ -1583,6 +1588,12 @@ def is_future_write_time(time_word):
     if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月"):
         target_range = time_range(canonical_time)
         return target_range is not None and target_range[1] >= current_date().isoformat()
+    # explicit-past compounds canonicalize to absolutes whose year inference would otherwise
+    # bump them forward ( = 12/4 -> misclassified future). bare weekdays NEED the
+    # future=True inference below: their direction is decided by the write's own tense, so the
+    # classification must stay future-capable to avoid the circular reject
+    if re.search(r"先々週|先週|先月|去年", time_word):
+        return False
     target = absolute_date_for_time(canonical_time, future=True)
     return target is not None and target >= current_date().isoformat()
 

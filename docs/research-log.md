@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #426: existence frame week-compound修正+daypart write探索(negative)
+
+- **実bug修正**: `先週の金曜日に飲み会があった`がrejectされていた——`is_future_write_time`がcanonical absoluteをfuture=True year inferenceで再解決し、先週compoundを**未来にbump**してmisclassify(存在frameのpast/future整合checkがfalse拒否)。explicit-past marker(先週/先月/去年等)をshort-circuit。bare曜日はfuture=True inferenceがdirection決定のcircular dependency回避に必須と判明し維持——`土曜日に行く`の分類が空転する所まで検証で確認。
+- **negative result**: date word+daypart(`昨日の夜映画を見た`)のwrite対応は**不採用**。EVENT_TIME_PATTERNへoptional daypartを入れると`夜ご飯`(meal frame)と`夜空`が衝突し5件regression——`夜`が時間語かlexical compoundの一部かは形態素解析なしに分離不能。delimiter付き(`昨日の夜に`)だけ救おうとしても同じ衝突が起きる。既存reject specが正しい設計だったと再確認しrevert。
+- 教訓: time classificationのyear inferenceは双方向に罠があり、canonical化済みabsoluteの再解決は原則危険。direction-aware resolutionとyear inferenceの依存関係はresearch-log記載通り。
+- 検証: event suite 1109 assertions false 0、correction 221/221、count 124/124無退行。
+
 ## 2026-12-11 #425: `来週の予定を全部教えて`+`会議は中止になった`
 
 - time-qualified plan listingに`全部`対応。`会議は中止になった`のは-topic cancel対応(existence frame含む、exactly-one-candidate gate)。

@@ -3,7 +3,31 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#342)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#361反映)
+## 2026-12-11時点の状態と次の手(#380反映)
+
+### 最新マイルストーン: width scaling成功(#378/#380)
+
+ユーザー要求「v0.1性能でいいのでスケールさせたものが欲しい」に対応。**production inferenceがchain replay/ONNX支配なのでparametric widthはhot pathにほぼ寄与しない**ことが実証された——容量拡大はほぼ無料:
+
+| width | params | write | query | scaling | realworld |
+|---|---|---|---|---|---|
+| 96(v7) | 0.59M | 6ms | 22ms | 49/49 | 82/82 |
+| 256 | 3.48M | 9ms | 24ms | 49/49 | 82/82 |
+| 512 | 13.06M | 14ms | 36ms | 48/49(length-6で1件、再現確認) | 82/82 |
+
+- **現時点の推奨はwidth256**(`checkpoints/japanese_width256_doc1500_seed1337.pt`)——完全parityで5.9倍容量。server側はwidth自動検出(#373)で`CHECKPOINT`差し替えのみ。standalone eval scriptは`N_EMBD`env必要
+- **arch env必須の罠**: scriptはarch flagをinit checkpointから引き継がない——初回runは誤archを学習して破棄。documented recipe節に全10変数を明記済み
+- freeform fluencyはwidth512でも改善せず——fluencyは容量の問題ではない(#109/#110再確認)
+- 次のscaling論点: memory_dim/depth方向(scratch必要でrisk)、データ/iter scaling、width512 length-6退行のroot cause
+
+### 12-11夕方セッションの成果(#362-#379、全てcommit/push済み)
+
+- interrogative対応の深耕: `っけ/かな/かしら`question-mark-less(#369)、**よねconfirmationのfalse memory化阻止(critical)**(#370)、`かどうか教えて`indirect(#371)、`でしょ/じゃん`(#372)、`何かした？`listing化(#373)、plan existence variants(#374)、**verb-specific recall lying修正**`昨日何を見たっけ？`(#375)、future copula state`明日は休み`(#376)、bare adjective state`昨日は忙しかった`(#377)
+- full-history実対話probeの修正群(#379): topic-inclusive correction(`いや、映画は一昨日だった`/`いや、映画は母と見た`)、**clock query lying**`昨日何時に歯医者に行った？`、infix-いつ particle-drop lying(`歯医者いつ行った？`)、particle-less movement cancel`やっぱりキャンプ行かないことにした`+来週末range誤reject緩和、`んですか`interrogative
+- **process教訓**: #377でadj lexiconがintransitive`疲れた`をshadowしnegative-scope reject specを破壊——background validation outputを読む前にcommitしたのが原因。**validation outputを読んでからcommitすること**。testファイル末尾のserver.shutdown()以降にtestを挿入するとconnrefusedで死ぬ罠も確認
+- テスト規模: event suite **1091 assertions false 0**、correction **218 assertions false 0**、count 124/124、realworld 82/82
+
+### 12-11夜セッションの成果(#343-#361、全てcommit/push済み)
 
 ### 12-11夜セッションの成果(#343-#361、全てcommit/push済み)
 

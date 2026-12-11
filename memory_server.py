@@ -573,7 +573,7 @@ def copulaless_noun_fact_parts(content):
     stripped = strip_hearsay_particle(strip_trailing_noise(content.strip()))
     # `実は` is not a correction (is_correction must stay narrow) but it is a content-free
     # interjection — without stripping it the `は` splits the fact as key `実` + garbage aspect
-    stripped = re.sub(r"^(?:実は|正直)[、]?", "", stripped)
+    stripped = re.sub(r"^(?:実は|正直|ところで|ちなみに|そういえば)[、]?", "", stripped)
     # naming/reporting quotative `ミケっていう`/`ミケという`: the quotative frames the same fact,
     # so strip it rather than losing the write to the verb-ending guard
     stripped = re.sub(r"(?:っていう|って言う|という|と言う)(?:の)?。?$", "", stripped)
@@ -630,7 +630,7 @@ def strip_hearsay_particle(text):
 def generic_fact_parts(text):
     text = strip_hearsay_particle(strip_trailing_noise(text))
     # same interjection corruption as the copulaless path: `実は猫はかわいい` otherwise keys as `実`
-    text = re.sub(r"^(?:実は|正直)[、]?", "", text)
+    text = re.sub(r"^(?:実は|正直|ところで|ちなみに|そういえば)[、]?", "", text)
     # contrastive/causal trailing clauses (`けど/のに/ので`) need clause-level semantics;
     # without it `かわいいけど犬もかわいい` becomes one garbage aspect. reject, never corrupt
     if re.search(r"けど|のに|ので", text):
@@ -1179,7 +1179,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -5100,6 +5100,7 @@ def casual_structured_query_body(content):
 
 
 def parse_time_query(content):
+    content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
     content = resolve_bare_weekend(content)
     # casual recall questions often drop the question mark after っけ
     if re.fullmatch(r".+(?:っけ|っけか)", content):

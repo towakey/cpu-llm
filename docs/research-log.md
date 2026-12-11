@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #403: topic-shift interjection(`ところで`/`ちなみに`)対応
+
+- **corruption修正**: `ところで昨日映画を見た`が`昨日映画をところで見た`というinterjection混入surfaceにcorruptされていた。strip listに`ところで`/`ちなみに`/`そういえば`を追加(fact path含む)。
+- query pathでもleading interjectionをstrip——`ところで土曜に何か予定ある？`が通る。topic-shift markerは実対話で非常に頻出。
+- 検証: event suite 1106 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #402: bare曜日のは-topic + 短縮形対応
 
 - `日曜日は実家に帰る`のは-topic bare曜日と、`日曜は`/`土曜に`の短縮形(終わりの日を落とす話し言葉)を#400のdirection-aware解決に乗せた。未来=次回/過去=直近で正しく解決。

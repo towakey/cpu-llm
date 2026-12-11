@@ -2337,7 +2337,7 @@ def parse_event_write(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None

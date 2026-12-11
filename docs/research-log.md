@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #513: weather/day-quality adjectives(`今日は暑かった`)
+
+- 日本語のsmall-talkで最頻出のstate family——暑かった/寒かった/涼しかった/暖かかった/温かかったをadj_state lexiconに追加。#512のcopula-state機構でrecallも通る(adjでも同じtruthful match path)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #512: copula-state recall(lying-class修正)
 
 - `今日は最悪だった`→`最悪だったのいつだっけ`が**denial**——2箇所の連鎖: (1)positive oracleがcopula actionにもを/にを挿入してgarbage probe`最悪をだった`を構築、(2)parts extractionはcopula stateを知らずfilterが常にreject。両方修正——copula actionにはparticle不挿入+state surface一致はtruthful match。感情state共有はcompanion用途の中核なので実害大。

@@ -295,6 +295,12 @@ def user_fact_key(topic):
     return USER_FACT_PREFIX + topic
 
 
+def personal_fact_key_name(name):
+    # single-user memory: a leading 私の/うちの on a fact key is redundant. stripping it at both
+    # write and query keeps `私の誕生日はX` and `誕生日はいつ？` on the same key
+    return re.sub(r"^(?:私|うち)の", "", name)
+
+
 def fact_surface_topic(topic):
     return topic[len(USER_FACT_PREFIX):] if topic.startswith(USER_FACT_PREFIX) else topic
 
@@ -560,6 +566,12 @@ COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない",
 
 def copulaless_noun_fact_parts(content):
     stripped = strip_hearsay_particle(strip_trailing_noise(content.strip()))
+    # `実は` is not a correction (is_correction must stay narrow) but it is a content-free
+    # interjection — without stripping it the `は` splits the fact as key `実` + garbage aspect
+    stripped = re.sub(r"^(?:実は|正直)[、]?", "", stripped)
+    # naming/reporting quotative `ミケっていう`/`ミケという`: the quotative frames the same fact,
+    # so strip it rather than losing the write to the verb-ending guard
+    stripped = re.sub(r"(?:っていう|って言う|という|と言う)(?:の)?。?$", "", stripped)
     if re.search(r"けど|のに|ので", stripped):
         return None
     if stripped.endswith("。"):
@@ -585,7 +597,7 @@ def copulaless_noun_fact_parts(content):
         return None
     if volatile_time_fact_topic(match.group("name")):
         return None
-    return (match.group("name"), value) if value else None
+    return (personal_fact_key_name(match.group("name")), value) if value else None
 
 
 PREFERENCE_PREDICATES = ("好き", "嫌い", "大好き", "大嫌い", "苦手")
@@ -612,6 +624,8 @@ def strip_hearsay_particle(text):
 
 def generic_fact_parts(text):
     text = strip_hearsay_particle(strip_trailing_noise(text))
+    # same interjection corruption as the copulaless path: `実は猫はかわいい` otherwise keys as `実`
+    text = re.sub(r"^(?:実は|正直)[、]?", "", text)
     # contrastive/causal trailing clauses (`けど/のに/ので`) need clause-level semantics;
     # without it `かわいいけど犬もかわいい` becomes one garbage aspect. reject, never corrupt
     if re.search(r"けど|のに|ので", text):
@@ -626,7 +640,7 @@ def generic_fact_parts(text):
             and not negative_fact_value(value)
             and not volatile_time_fact_topic(name)
         ):
-            parts.append((name, value))
+            parts.append((personal_fact_key_name(name), value))
     return parts
 
 
@@ -4682,7 +4696,7 @@ def all_future_plan_answer(rows):
 
 
 FACT_QUERY_RE = re.compile(
-    r"(?!好きな)([^は？\s]{1,15}?)(?:(?:について|を|のこと|のことを)(?:詳しく)?(?:教えて|おしえて|説明して|せつめいして)(?:ください|ほしい|くれる？|もらえる？|もらえますか？|いただけますか？)?|の意味を(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|(?:って|は)何(?:なの)?か(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|の意味が(?:わからない|分からない|分かりません)(?:です)?(?:。)?(?:？)?|とはなんですか？|とはなに？|とはなんなの？|はどんなものですか？|ってどんなものですか？|はどういうものですか？|ってどういうものですか？|はどういう意味ですか？|ってどういう意味ですか？|の意味ってなんですか？|の意味って何？|の意味ってなに？|について知っている？|を知っている？|って知っている？|は知っている？|のことを知っている？|のこと知っている？|の意味は何？|の意味は？|の意味を教えて|の意味が知りたい|ってどんなもの？|ってどういうもの？|のことが知りたい|のこと知りたい|が知りたい|って何なのか教えて|は何なのか教えて|って何か教えて|は何か教えて|について詳しく教えてほしい|を詳しく教えてほしい|について詳しく教えて|を詳しく教えて|について詳しく説明してほしい|を詳しく説明してほしい|について詳しく説明して|を詳しく説明して|のことを説明してほしい|のことを説明して|のこと説明して|について説明してほしい|を説明してほしい|とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|は？|って？|(?<![ただ])？)"
+    r"(?!好きな)([^は？\s]{1,15}?)(?:(?:について|を|のこと|のことを)(?:詳しく)?(?:教えて|おしえて|説明して|せつめいして)(?:ください|ほしい|くれる？|もらえる？|もらえますか？|いただけますか？)?|の意味を(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|(?:って|は)何(?:なの)?か(?:教えて|おしえて|説明して|せつめいして)(?:ください|くれる？|もらえる？)?|の意味が(?:わからない|分からない|分かりません)(?:です)?(?:。)?(?:？)?|とはなんですか？|とはなに？|とはなんなの？|はどんなものですか？|ってどんなものですか？|はどういうものですか？|ってどういうものですか？|はどういう意味ですか？|ってどういう意味ですか？|の意味ってなんですか？|の意味って何？|の意味ってなに？|について知っている？|を知っている？|って知っている？|は知っている？|のことを知っている？|のこと知っている？|の意味は何？|の意味は？|の意味を教えて|の意味が知りたい|ってどんなもの？|ってどういうもの？|のことが知りたい|のこと知りたい|が知りたい|って何なのか教えて|は何なのか教えて|って何か教えて|は何か教えて|について詳しく教えてほしい|を詳しく教えてほしい|について詳しく教えて|を詳しく教えて|について詳しく説明してほしい|を詳しく説明してほしい|について詳しく説明して|を詳しく説明して|のことを説明してほしい|のことを説明して|のこと説明して|について説明してほしい|を説明してほしい|とは？|とは何？|は何？|は何ですか？|は何なの？|って何？|って何ですか？|って何なの？|はなに？|ってなに？|はなんですか？|ってなんですか？|はなんなの？|ってなんなの？|はどんなもの？|はどういうもの？|ってどういう意味？|はどういう意味？|ってどういうこと？|はどういうこと？|のこと教えて|のことを教えて|について教えて|を教えて|教えて$|について教えてほしい|を教えてほしい|について知りたい|を知りたい|について知ってる？|を知ってる？|って知ってる？|は知ってる？|って知っていますか？|は知っていますか？|のこと知ってる？|のことを知ってる？|について知っていますか？|を知っていますか？|について説明して|を説明して|が気になる|はいつ？|はいつですか？|はいつなの？|っていつ？|っていつだっけ|いつだっけ|いつかな|は？|って？|(?<![ただ])？)"
 )
 
 
@@ -5010,7 +5024,7 @@ class Handler(BaseHTTPRequestHandler):
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
-                    query_key = user_fact_key(query_topic) if fq and query_topic else query_topic
+                    query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

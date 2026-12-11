@@ -304,6 +304,15 @@ negative_correction_action_mismatch = srv.parse_event_correction("いや、7日�
 negative_correction_particle_mismatch = srv.parse_event_correction("いや、4日前歯医者へ行きませんでした") is None
 srv.memory_state = None
 negative_correction_mismatch_query = post("コンサートの経験は？")
+jitsuha_write = post("実は蛇はかっこいい")
+jitsuha_query = post("蛇は？")
+jitsuha_key_ok = "かっこいい" in jitsuha_query and "実" not in srv.knowledge_index
+jitsuha_comp_rejected = not srv.is_fact_write("実は餃子より焼きそばが好き") and srv.latest_user_memory_text([{"role": "user", "content": "実は餃子より焼きそばが好き"}]) == "" and "実" not in srv.knowledge_index
+birthday_write = post("私の入籍日は4月1日")
+birthday_itsu = post("私の入籍日はいつ？")
+birthday_dakke = post("入籍日いつだっけ")
+name_quotative_write = post("うちのハムスターはチョコっていう")
+name_quotative_query = post("ハムスターは何？")
 post("好きな花は紫陽花です")
 fact_replace_ack = post("いや、紫陽花じゃなくて朝顔")
 srv.memory_state = None
@@ -516,6 +525,11 @@ result = {
     "negative_correction_mismatch_exact": negative_correction_mismatch_query == "7日前コンサートを母と見た。",
     "negative_correction_mismatch_actual": negative_correction_mismatch_query,
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
+    "jitsuha_key_ok": jitsuha_key_ok,
+    "jitsuha_comp_rejected": jitsuha_comp_rejected,
+    "birthday_itsu_ok": "4月1日" in birthday_itsu,
+    "birthday_dakke_ok": "4月1日" in birthday_dakke,
+    "name_quotative_ok": "チョコ" in name_quotative_query,
     "fact_replace_ack_ok": fact_replace_ack == "はい。",
     "fact_replace_exact": fact_replace_query == "朝顔です。",
     "fact_replace_no_prefix": fact_replace_no_prefix,

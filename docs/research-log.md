@@ -5664,6 +5664,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #349: fact `はいつ？` queryと`私の/うちの`key正規化+`っていう`命名文
+
+- fact/probe実bug3件: (1)`私の誕生日は3月15日`は記憶されるのに`私の誕生日はいつ？`が非対応——FACT_QUERY_REに`はいつ？/はいつですか？/いつだっけ/いつかな`等を追加。(2)`誕生日いつだっけ`はkey不一致(`私の誕生日` vs `誕生日`)——single-user memoryでは`私の/うちの`prefixはredundantなのでwrite/query両側でstrip。(3)`うちの猫はミケっていう`命名文がverb-ending guardで喪失——sentence-final quotative`っていう/という`をstrip。
+
+## 2026-12-11 #350: `実は`interjection fact corruption修正
+
+- **実bug**: `実は餃子より焼きそばが好き`がcopulaless splitでkey `実`+garbage aspectのcorruption memoryになっていた。`実は/正直`をfact path両方(copulaless/generic)でstrip——is_correctionへは入れない(訂正semanticsではない)。比較preference`XよりYが好き`自体はcategory/極性のsemanticが必要でhonest reject維持(deferred)。
+- 検証: correction 209 assertions false 0(新規5件含む)、event 1033、count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #345: casual inverted when-query `X見たのいつだっけ/かな`
 
 - `映画見たのいつだっけ`がhonest fallback——casualでは`っけ/かな`終わりで`？`無しが普通。WHEN_QUERY_INVERTED_REの終端を`ですか？/だっけ/かな/っけ`(question mark optional)へ拡張。

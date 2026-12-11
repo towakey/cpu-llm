@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #390: desire(`映画見たい`)memory kind対応
+
+- `沖縄行きたい`/`寿司食べたい`のdesire write/query対応——**planではなくwishなのでupcoming listingには入れず**、`やりたいことある？`/`したいこと教えて`の専用queryでlisting。surface verbatimでtruthful。masu-stemは列挙。
+- 過去recall`見たっけ？`がdesire surfaceを拾わないことも確認(memoryはexperienceなしで嘘をつかない)。
+- 検証: event suite **1100 assertions false 0**(nakya test込み)、correction 219/219無退行。desire regression test追加(次回runから1102件)。
+
 ## 2026-12-11 #389: width512-3000でlength-6退行解消+`なきゃ`obligation対応
 
 - **scaling科学の進展**: width512を3000iterで学習し直したところ#380のlength-6退行(48/49)が**解消し49/49**。退行は容量/干渉の問題ではなくtransplant希釈+iter不足だったと確認。width512-3000はフルバッテリ無退行: event 1099/1099・correction 219/219・realworld 82/82・crowding 20/20+7/7・scaling 49/49(`checkpoints/japanese_width512_doc3000_seed1337.pt`として保存)。**width scalingはiter比例の学習コストで正しくconsolidateされる**——padded transplantはwidth方向の有効なscaling手法と確認。

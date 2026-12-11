@@ -2114,6 +2114,20 @@ def parse_event_write(content):
         if is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
+    # desire `沖縄行きたい`/`寿司食べたい` — a stated wish, NOT a plan: surface verbatim keeps the
+    # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the
+    # dedicated desire query. timeless is fine: a wish is not date-bound
+    desire = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
+        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
+        normalized,
+    )
+    if desire:
+        obj = desire.group("object")
+        if obj is None:
+            obj = desire.group("stem")
+        return obj, normalized
     # obligation `牛乳買わなきゃ`/`歯医者行かなきゃ`/`宿題しなきゃ` — a stated need to act, the most
     # common everyday pending-task form. negative stems are lexicon-dependent, so enumerated.
     # surface verbatim: the obligation reading stays truthful (we do not claim a settled plan)
@@ -5122,6 +5136,22 @@ def all_future_plan_items():
     return rows
 
 
+DESIRE_QUERY_RE = re.compile(r"^(?:何か|なにか)?(?:やりたいこと|したいこと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$|^(?:やりたいこと|したいこと)(?:は?|を?)(?:教えて|は？)[。?？]?$")
+
+
+def all_desire_items():
+    rows = []
+    order = {event: index for index, event in enumerate(experience_order())}
+    for topic, topic_events in experience_index.items():
+        if topic.startswith("__"):
+            continue
+        for event in topic_events:
+            if re.search(r"たい(?:なあ|な)?。?$", event):
+                rows.append((order.get(event, -1), topic, event))
+    rows.sort()
+    return rows
+
+
 def all_future_plan_answer(rows):
     if not rows:
         return "予定はまだ覚えていません。"
@@ -5505,6 +5535,12 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = "\n".join(compressed_time_event_phrases(counted, hoka_time)) + "。"
                     elif weekday_reply:
                         unknown_reply = weekday_reply
+                    elif DESIRE_QUERY_RE.fullmatch(c):
+                        desire_rows = all_desire_items()
+                        if desire_rows:
+                            unknown_reply = chr(10).join(event for _order, _topic, event in desire_rows) + "。"
+                        else:
+                            unknown_reply = "やりたいことはまだ覚えていません。"
                     elif all_plans_match:
                         plan_rows = all_future_plan_items()
                         unknown_reply = all_future_plan_answer(plan_rows)

@@ -6281,6 +6281,7 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             unknown_reply = "その予定は覚えていません。"
                     elif tq or subject_tq:
+                        raw_tq_word = (subject_tq or tq)[0]
                         if subject_tq:
                             time_word, query_subject, future_query = subject_tq
                         else:
@@ -6288,11 +6289,40 @@ class Handler(BaseHTTPRequestHandler):
                             time_word = canonical_time_word(time_word, future=future_query)
                             query_subject = None
                         time_events = events_for_time(time_word, query_subject, future=future_query)
+                        if not time_events and future_query and re.fullmatch(r"[月火水木金土日]曜日?(?:は)?", raw_tq_word.strip()):
+                            # bare-weekday plan query on an empty day: `金曜日の予定は？` asked on a
+                            # Friday with the plan stored NEXT Friday must not deny — look at the
+                            # same weekday up to 3 weeks out before answering
+                            weekday_order = "月火水木金土日"
+                            wanted = weekday_order.index(raw_tq_word.strip()[0])
+                            dates_index = experience_index.get(EVENT_DATE_KEY, {})
+                            base = current_date()
+                            first_forward = (wanted - base.weekday()) % 7
+                            if first_forward == 0:
+                                first_forward = 7
+                            for weeks_ahead in (0, 1, 2):
+                                scan_date = (base + timedelta(days=first_forward + 7 * weeks_ahead)).isoformat()
+                                for event in experience_order():
+                                    event_dates = dates_index.get(event)
+                                    if event_dates and scan_date in event_dates and event_is_future(event):
+                                        time_events.append(event)
+                                if time_events:
+                                    break
+                        weekday_fallback_hit = bool(time_events) and not events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:
                             DISCOURSE_LAST_EVENTS = []
                             DISCOURSE_LAST_TIME_WORD = time_word
                             DISCOURSE_FRAME_SOURCE = c
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
+                        elif weekday_fallback_hit:
+                            # the events live on a LATER same-weekday date — reconsolidation keyed to
+                            # the canonical (empty) date generated garbage; answer the truthful surfaces
+                            DISCOURSE_LAST_EVENT = time_events[-1]
+                            DISCOURSE_LAST_EVENT_DATE = None
+                            DISCOURSE_LAST_TIME_WORD = time_word
+                            DISCOURSE_FRAME_SOURCE = c
+                            DISCOURSE_LAST_EVENTS = list(time_events)
+                            unknown_reply = chr(10).join(time_events) + "。"
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]
                             DISCOURSE_LAST_EVENT_DATE = time_target_date(time_word, future=future_query)

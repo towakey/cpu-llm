@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #478: bare-weekday plan query forward fallback
+
+- 飲み会probe発見のlying-adjacent bug: 金曜当日に`金曜日の予定は？`と聞くと当日(空)に解決し`覚えていません`——**来週の金曜のplanが存在するのに**。修正: bare weekdayのfuture queryで当日/直近が空なら同曜日を最大3週先までscanし、見つかればsurface応答。`土曜日の予定は？`(どこにも無し)は正直にdenialのまま。
+- 副次bug: fallback経由でeventを返すとreconsolidationがcanonical(空)dateに紐付きneural garbage(`ゲ今ぼ持画…`)を生成——fallback時はsurface直接応答に。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。e2e: `金曜日の予定は？`→`12月18日田中さんと飲みに行く予定。`
+- probe残件: `場所は新宿の居酒屋`(bare場所answer discourse)、`19時に集合ね`(bare clock answer)、`二次会はカラオケに行きたいね`(niji复合desire)、`田中さんとの飲みはいつ？`(companion付きいつquery)——いずれもdeferred。
+
 ## 2026-12-12 #477: symptom onset forms
 
 - `膝が痛くなった`/`お腹が痛くなっちゃった`——症状の発生形をsymptom frameに追加。ちゃった collapseと組み合わせでcontractionも通る。

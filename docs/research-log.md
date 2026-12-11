@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #490: arranged-future past form(実bug修正+3 regression教訓)
+
+- 実対話probeで発見: `来週有給取ったんだ`がunsupported——未来時間語+過去形動詞は日本語ではarrangement/決定表現でcontradictionではない。将来frame要求の非過去語尾と過去frameの未来時間rejectの狭間に落ちていた。
+- 実装: 無歧義未来時間語(明日/来週/今夜等——方向解決可能な`週末`は除外)+decision verb lexicon(取った/決めた/入れた/買った/頼んだ/予約した/手配した)限定で`を取る予定`形へcanonicalize。woless casualは動詞境界resegmentで対応。
+- **3件のregressionをbattery検出**: (1)genericなサ変`した`derivationがintention nominal(`明日譜面を確認することにした`)を`確認することにする予定`というgarbageに変換、(2)`明日頭痛がした`のsymptom subjectをarrangement化、(3)設計済みの`明日打ち合わせをした`拒否(矛盾入力)を反転。全てgeneric derivation撤廃で解決——arrangementはlexicon動詞のみ。query/parse拡張は広く取りすぎると既存の意味論設計を踏み壊す教訓の再確認(#485/#489に続く3度目)。
+- 残件: `来週契約をした`等の非lexicon arrangementはhonest fallback、ました形の非suru動詞はderivation不可。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。e2e`来週有給取ったんだ`→`有給いつだっけ`→`来週有給を取る予定。`を確認。
+
 ## 2026-12-12 #488: correction filler interjection+weekday date correction方向推論(実bug修正)
 
 - 訂正flow probeで発見: `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった`のfiller入り訂正がparseされず、**`ごめん、火曜日だった`のbare曜日訂正が将来planを過去(12/8)にredateするlying-class bug**——canonical_time_wordの方向推論がfuture eventを考慮していなかった。

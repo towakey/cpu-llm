@@ -2111,6 +2111,19 @@ def canonicalize_surface_time(normalized, time_word, future):
     return canonical + rest
 
 
+# arrangement verbs in past form -> dictionary form, for the arranged-future write frame
+# (`来週有給を取った`). bounded: unknown verbs degrade to honest fallback, never guessed morphology
+ARRANGED_FUTURE_VERBS = {
+    "取った": "取る", "取りました": "取る",
+    "決めた": "決める", "決めました": "決める",
+    "入れた": "入れる", "入れました": "入れる",
+    "買った": "買う", "買いました": "買う",
+    "頼んだ": "頼む", "頼みました": "頼む",
+    "予約した": "予約する", "予約しました": "予約する",
+    "手配した": "手配する", "手配しました": "手配する",
+}
+
+
 def parse_event_write(content):
     content = resolve_bare_weekend(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
@@ -2142,6 +2155,36 @@ def parse_event_write(content):
     if re.match(r"^(?:(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # arranged-future past form (`来週有給を取った` = arrangement/decision, not a past event):
+    # unambiguous future time words never combine with a genuine past reading. bounded lexicon +
+    # clean suru derivation; anything else stays honest fallback — no morphology guessing
+    arranged = re.fullmatch(
+        r"(?P<time>明日|明後日|あした|あさって|来週|来月|来年|今夜|今晩|今週末|来週末)[、は]?"
+        r"(?P<topic>[^をは？\s、。]{1,15})(?:を)?(?P<action>[^。？]{1,15}(?:た|ました|んだ))(?:の)?。?",
+        normalized,
+    )
+    if arranged and arranged.group("action") not in ARRANGED_FUTURE_VERBS and not arranged.group("action").endswith(("した",)):
+        # woless casual (`来週有給取った`): the greedy topic eats verb characters; resegment at
+        # the lexicon verb boundary — the verb is the only reliable anchor without the particle
+        woless = re.fullmatch(
+            r"(?P<time>明日|明後日|あした|あさって|来週|来月|来年|今夜|今晩|今週末|来週末)[、は]?"
+            r"(?P<topic>[^をは？\s、。]{1,15}?)(?P<action>取った|取りました|決めた|決めました|入れた|入れました|買った|買いました|頼んだ|頼みました|予約した|予約しました|手配した|手配しました)(?:の)?。?",
+            normalized,
+        )
+        if woless:
+            arranged = woless
+    if arranged:
+        arranged_action = arranged.group("action")
+        arranged_dict = None
+        # meta-operation verbs (`変更した`/`延期した`) reschedule existing plans — never an
+        # arrangement write; the meta-op write block and postponement parser own those
+        if not re.search(r"(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました|やめた|やめました)$", arranged_action):
+            arranged_dict = ARRANGED_FUTURE_VERBS.get(arranged_action)
+        if arranged_dict:
+            arranged_topic = canonical_event_topic(arranged.group("topic"))
+            if arranged_topic is not None:
+                event = canonical_time_word(arranged.group("time"), future=True) + arranged_topic + "を" + arranged_dict + "予定"
+                return arranged_topic, event
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")の(?:午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)", normalized):

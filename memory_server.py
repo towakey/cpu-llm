@@ -2018,7 +2018,7 @@ def parse_event_write(content):
     # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
     # accepted but no day query can ever retrieve it — a worse inconsistency than either
     # rejecting or resolving. expand before normalize so the daypart strip runs normally
-    if re.match(r"^(?:朝|昼|夜|夕方|晩)に", content.strip()):
+    if re.match(r"^(?:朝|昼|夜|夕方|晩)(?:に|は)", content.strip()):
         content = "今日の" + content.strip()
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like

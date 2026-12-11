@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #391: は-marked daypart(`昼はラーメン食べた`)対応
+
+- `昼は`/`夜は`/`朝は`のは-marked daypartも今日へexpand(に-formと同じwrite/query不整合class)。`今日の昼は`はnormalizeが既に処理するためprependだけで通る。
+- 検証: event suite **1102 assertions false 0**(desire/nakya test込み)無退行。
+- 実写realistic probe所見: 挨拶(`ただいま`→`おかえりなさい`)・`そういえば来週の水曜日に検診だ`・なきゃは通る。残gap: `会議が3つもあった`counter+も、`お腹すいた`present state(設計級)、`カレーにする`decision、`じゃあ`leading noise。
+
 ## 2026-12-11 #390: desire(`映画見たい`)memory kind対応
 
 - `沖縄行きたい`/`寿司食べたい`のdesire write/query対応——**planではなくwishなのでupcoming listingには入れず**、`やりたいことある？`/`したいこと教えて`の専用queryでlisting。surface verbatimでtruthful。masu-stemは列挙。

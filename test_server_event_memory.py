@@ -1095,6 +1095,10 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+nda_canonical = srv.parse_event_write("昨日映画を見たんだ") == ("映画", "昨日映画を見た")
+wa_canonical = srv.parse_event_write("昨日映画を見たわ") == ("映画", "昨日映画を見た")
+tte_canonical = srv.parse_event_write("昨日映画を見たって") == ("映画", "昨日映画を見た")
+yonda_preserved = srv.parse_event_write("昨日本を読んだ") == ("本", "昨日本を読んだ")
 comma_fused_rejected = srv.parse_event_write("昨日映画を見た、面白かった") is None
 comma_time_prefix_ok = srv.parse_event_write("昨日、映画を見た") == ("映画", "昨日映画を見た")
 kedo_event_write = post("昨日映画を見たけどつまらなかった")
@@ -2110,6 +2114,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "nda_canonical": nda_canonical,
+    "wa_canonical": wa_canonical,
+    "tte_canonical": tte_canonical,
+    "yonda_preserved": yonda_preserved,
     "comma_fused_rejected": comma_fused_rejected,
     "comma_time_prefix_ok": comma_time_prefix_ok,
 

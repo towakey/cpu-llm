@@ -1106,6 +1106,9 @@ def normalize_event_text(content):
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
     text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", content.strip())
+    # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
+    # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
+    text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
     # day-level, so dropping the frame is truer than canonicalizing it as `夜ご飯に食べた`
     text = re.sub(r"^(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", text)

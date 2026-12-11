@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #329: event文末のcasual終助詞/説明形式canonicalization
+
+- probeで発見: `昨日映画を見たんだ`が説明形式ごとsurfaceに残り、`見たの`とは不整合だった。`見たわ/ぞ/って`はhonest fallbackでlossy。
+- 共通funnel(normalize_event_text)で文処理の最初にcanonicalize: `たんだ/たんです`→`た`、文末`わ/ぞ/さ/って`を除去。`た`直後にanchoredしているため、過去形そのものの`読んだ`(読+んだ)は誤剥がしされない。
+- 効果: `昨日映画を見たんだ/わ/ぞ/って/んです`がすべて`昨日映画を見た`に正規化され、plain writeとの重複統合・correction照合が効く。
+- 検証: event suite 971 assertions false 0(新規4件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `見ちゃった/見てしまった`はsurface保持のまま(設計判断)、`見たりした`のたり形aspect、negativeの`なかったんだ`系(未probe)。
+
 ## 2026-12-11 #328: comma-clause融合のevent汚染を遮断
 
 - #327と同族の実bug: `昨日映画を見た、面白かった`のようにcommaで接続された評価節がevent surfaceへ融合し、複文全体が1つのeventとして記憶されていた。

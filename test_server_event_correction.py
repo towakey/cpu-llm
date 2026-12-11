@@ -349,8 +349,23 @@ post("福岡は屋台の街です")
 post("いや、屋台の街じゃなくて博多の街")
 srv.memory_state = None
 fact_replace_generic_query = post("福岡は？")
+post("昨日雛祭りを見た")
+topic_redate = post("いや、雛祭りは一昨日だった")
+topic_redate_query = post("雛祭りいつ見たんだっけ")
+topic_redate_ok = "はい" in topic_redate and ("一昨日" in topic_redate_query or "2日前" in topic_redate_query)
+post("昨日盆踊りを見た")
+topic_adjadd = post("いや、盆踊りは母と見た")
+topic_adjadd_query = post("盆踊りを見たっけ？")
+topic_adjadd_ok = "はい" in topic_adjadd and "母と" in topic_adjadd_query
+
+post("来週末キャンプに行く")
+wodrop_cancel = post("やっぱりキャンプ行かないことにした")
+wodrop_cancel_query = post("来週末は何かある？")
+wodrop_cancel_ok = "はい" in wodrop_cancel and "覚えていません" in wodrop_cancel_query
+
 server.shutdown()
 server.server_close()
+
 result = {
     "before": before,
     "expected": expected,
@@ -567,6 +582,9 @@ result = {
     "fact_replace_no_prefix": fact_replace_no_prefix,
     "fact_replace_event_safe": fact_replace_event_safe,
     "fact_replace_generic_exact": fact_replace_generic_query == "博多の街です。",
+    "topic_redate_ok": topic_redate_ok,
+    "topic_adjadd_ok": topic_adjadd_ok,
+    "wodrop_cancel_ok": wodrop_cancel_ok,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

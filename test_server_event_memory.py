@@ -1167,6 +1167,13 @@ future_copula_write_ok = srv.parse_event_write("明日は休み") is not None
 post("昨日は忙しかった")
 adj_state_ok = "忙しかった" in post("昨日何した？")
 adj_state_write_ok = srv.parse_event_write("昨日は忙しかった") is not None
+post("昨日9時に床屋に行った")
+nanji_query = post("昨日何時に床屋に行った？")
+nanji_ok = "9時" in nanji_query
+itsu_wodrop = post("床屋いつ行った？")
+itsu_wodrop_ok = "床屋" in itsu_wodrop and "覚えていません" not in itsu_wodrop
+ndesuka_q = post("床屋に行ったんですか？")
+ndesuka_ok = "床屋" in ndesuka_q or "行った" in ndesuka_q
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2380,6 +2387,9 @@ result = {
     "future_copula_write_ok": future_copula_write_ok,
     "adj_state_ok": adj_state_ok,
     "adj_state_write_ok": adj_state_write_ok,
+    "nanji_ok": nanji_ok,
+    "itsu_wodrop_ok": itsu_wodrop_ok,
+    "ndesuka_ok": ndesuka_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

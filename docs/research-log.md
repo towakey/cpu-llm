@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #379: full-history実対話probeの修正群——topic-inclusive correction/clock query lying/itsudrop lying/movement cancel
+
+full-history clientでの実対話probeで発見した実bug群を修正:
+
+- **topic-inclusive date correction** `いや、映画は一昨日だった`——topic指定でdiscourse不要、unique単date eventに限定
+- **topic-inclusive adjunct correction** `いや、映画は母と見た`——同様にtopic同定+stem一致+無adjunct条件
+- **clock query lying修正(critical)**: `昨日何時に歯医者に行った？`が`覚えていません`と嘘——何時infixをstripしてwrite parser canonicalize、filter側も同型
+- **infix-いつ particle-drop lying修正**: `歯医者いつ行った？`がreconstruction失敗で嘘——write parse失敗時はbare topic fallback(truthful)へ。っけ混入でreconstructionが常に失敗する別bugも修正
+- **particle-less movement cancel**: `やっぱりキャンプ行かないことにした`——casualに-drop+nominal negativeの組合せ。nominal cancelの単date制限が`来週末`(2日range)を誤rejectする問題はdateset一致条件へ緩和
+- **んですか interrogative**対応、write側は既に安全
+- **#377退行の修正混入**: adj_state lexiconがintransitive`疲れた`をshadowしnegative-scope reject specを2件破壊していた——positive adjectiveのみへ縮小。process教訓: background validationのoutputを読む前にcommitしたことが原因、memoryに記録
+- test infrastructureの罠: correction suite末尾のserver.shutdown()以降にtest挿入するとconnrefusedで死ぬ
+- 検証: event suite **1091 assertions false 0**、correction suite **218 assertions false 0**(新規3件全pass)、count correction 124/124、realworld 82/82無退行
+
 ## 2026-12-11 #378: width256 scale-up(3.48M params)——CPU costほぼゼロで全benchmark完全parity
 
 ユーザー要求「v0.1性能でいいのでスケールさせたものが欲しい」に対応。N_EMBD 96→256 padded width transplant + documented recipe厳守(arch env 10変数込み、chain from v7、bs32、1500iter、cuda)。final_loss 0.040。

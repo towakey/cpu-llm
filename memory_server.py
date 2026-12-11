@@ -2045,7 +2045,9 @@ def parse_event_write(content):
         return copula_state.group("topic"), normalized
     # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)
-    adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しかった|忙しくなかった|疲れた|疲れなかった|楽しかった|楽しくなかった|嬉しかった|悲しかった|つまらなかった|暇だった|暇ではなかった)(?:の)?。?", normalized)
+    # positive forms only: negative forms collide with the negative-scope reject specs
+    # (negative type/range must stay rejected), and 疲れた is the intransitive frame's job
+    adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", normalized)
     if adj_state:
         if is_future_write_time(adj_state.group("time")):
             return None
@@ -3250,6 +3252,10 @@ def parse_event_cancellation(content):
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
     if not negative_match and "を" not in normalized and "に" not in normalized and "へ" not in normalized:
         negative_match = EVENT_SURU_NEGATIVE_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE.fullmatch(normalized)
+        # particle-less movement negative `キャンプ行かない` — casual speech drops に freely;
+        # the same exactly-one-future-candidate gate downstream keeps this safe
+        if not negative_match:
+            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない)(?:よね|よ|ね|の)?。?", normalized)
     if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
@@ -3299,8 +3305,11 @@ def parse_event_cancellation(content):
         return None
     candidates = next(iter(groups.values()))
     if nominal_negative_cancel and not time_word:
-        candidate_dates = set().union(*(stored_event_dates(event) for event in candidates))
-        if len(candidate_dates) != 1:
+        # ambiguous only when candidates disagree about their dates: a single 来週末 plan
+        # spanning Sat-Sun is still one unambiguous deletion target even though the union
+        # has two dates
+        date_sets = {frozenset(stored_event_dates(event)) for event in candidates}
+        if len(date_sets) != 1:
             return None
     target_date = time_target_date(time_word, future=True) if time_word else None
     return topic, candidates, target_date
@@ -3469,6 +3478,25 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    # topic-inclusive adjunct correction `いや、映画は母と見た` — same logic as the bare
+    # form but the topic identifies the event instead of the discourse target
+    topic_adjunct = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?:(?P<companion>[^をはがにへ、。]{1,10})と)?(?:(?P<place>[^をはがにへ、。]{1,10})で)?(?P<action>[^を、。]{1,12}(?:た|ました|んだ))[。]?$", raw_rest)
+    if topic_adjunct and (topic_adjunct.group("companion") or topic_adjunct.group("place")):
+        topic = topic_adjunct.group("topic")
+        candidates = experience_index.get(topic) or []
+        if len(candidates) == 1 and "を" in candidates[0]:
+            old_event = candidates[0]
+            dates = sorted(event_date_counts(old_event))
+            target_date = dates[-1] if dates else None
+            rest_surface = old_event[len(event_time_prefix(old_event)):]
+            action_part = rest_surface.rsplit("を", 1)[-1]
+            input_stem = re.sub(r"(?:ました|んだ|た)$", "", topic_adjunct.group("action"))
+            stem = re.sub(r"(?:ました|んだ|た)$", "", action_part)
+            no_existing_adjunct = not re.search(r"[とでにへ]", action_part)
+            if input_stem and stem.startswith(input_stem) and no_existing_adjunct:
+                insertion = (topic_adjunct.group("companion") + "と" if topic_adjunct.group("companion") else "") + (topic_adjunct.group("place") + "で" if topic_adjunct.group("place") else "")
+                if insertion:
+                    return "adjunct_add", topic, old_event, insertion, target_date
     adjunct_add = ADJUNCT_ADD_CORRECTION_RE.fullmatch(raw_rest)
     if adjunct_add and (adjunct_add.group("companion") or adjunct_add.group("place")):
         # adjunct-adding correction (`いや、母と見た`): the action must stem-match the target
@@ -3488,6 +3516,20 @@ def parse_event_correction(content):
                     insertion = (adjunct_add.group("companion") + "と" if adjunct_add.group("companion") else "") + (adjunct_add.group("place") + "で" if adjunct_add.group("place") else "")
                     if insertion:
                         return "adjunct_add", topic, old_event, insertion, target_date
+    # topic-inclusive date correction `いや、映画は一昨日だった` — the topic identifies the
+    # event, so no discourse target is needed. same day-resolvable/single-date restrictions
+    topic_date = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:だった|だ|です|だよ)[。]?$", raw_rest)
+    if topic_date:
+        topic = topic_date.group("topic")
+        candidates = experience_index.get(topic) or []
+        if len(candidates) == 1:
+            old_event = candidates[0]
+            new_time = canonical_time_word(topic_date.group("newtime"))
+            current_prefix = event_time_prefix(old_event).rstrip("に")
+            if new_time.rstrip("に") != current_prefix and time_target_date(new_time) and len(stored_event_dates(old_event)) == 1:
+                dates = sorted(event_date_counts(old_event))
+                if dates:
+                    return "redate", topic, old_event, new_time, dates[-1]
     date_only = DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
     if date_only:
         # date-only correction (`いや、一昨日だった`): like bare counts it has no topic evidence,
@@ -4540,6 +4582,9 @@ def parse_experience_casual_query(content):
     # っけ/かな/かしら are interrogative-only markers; users often drop the question mark after them
     if re.search(r"(?:っけ|っけか|かな|かしら)$", content):
         content = content + "？"
+    # explanatory interrogative `見たんですか？` is the same question with the のだ-frame
+    if re.search(r"んですか[?？]?$", content):
+        content = re.sub(r"んですか[?？]?$", "", content) + "？"
     # `Xを見たっけ？`/`見たかな？`/`見たかしら？`/`見たよね(？)` are the same confirmation
     # question with recollection/wondering/confirmation markers
     if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", content):
@@ -4822,11 +4867,27 @@ def parse_temporal_experience_query(content):
     # infix-いつ inverted form `映画いつ見た？` — same question with the いつ floated forward
     infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]", content.strip())
     if infix_inverted:
-        body = infix_inverted.group("topic") + infix_inverted.group("verb")
+        body = infix_inverted.group("topic") + re.sub(r"っけ$", "", infix_inverted.group("verb"))
         parsed_body = parse_event_write(body)
         if parsed_body:
             body = parsed_body[1]
             return parse_experience_casual_query(body + "？")
+        # reconstruction can fail when the user drops the movement particle (`歯医者いつ行った？`
+        # for a `歯医者に行った` event) — the bare topic still identifies the events, which is
+        # truthful, while falling through would let the filter fabricate a lying empty answer
+        return infix_inverted.group("topic")
+    # clock-time recall `昨日何時に歯医者に行った？` — the event surface already carries the
+    # clock, so plain retrieval answers it. strip the 何時/何時に infix and canonicalize;
+    # without this the positive parser fabricates a lying 何時-topic or misses entirely
+    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    if clock and clock.group("body"):
+        head = (clock.group("head") or "").strip()
+        body = head + clock.group("body")
+        parsed_body = parse_event_write(body)
+        if parsed_body:
+            return parse_experience_casual_query(parsed_body[1] + "？")
+        if head:
+            return parse_experience_casual_query(clock.group("body") + "？")
     # verb-less date recall `歯医者いつだっけ？` — the topic alone identifies the events
     verbless = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?:だっけ|っけ|ですか|かな)?[?？]", content.strip())
     if verbless:
@@ -4845,16 +4906,23 @@ def casual_structured_query_body(content):
         return (parsed_body[1] if parsed_body else body) + "？"
     infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]", content.strip())
     if infix_inverted:
-        body = infix_inverted.group("topic") + infix_inverted.group("verb")
+        body = infix_inverted.group("topic") + re.sub(r"っけ$", "", infix_inverted.group("verb"))
         parsed_body = parse_event_write(body)
         if parsed_body:
             return parsed_body[1] + "？"
+        return infix_inverted.group("topic") + "？"
     # verb-less date recall `歯医者いつだっけ？` — without this the positive-confirmation parser
     # treats いつだっけ as a verb and fabricates the garbage query surface `歯医者をいつだ`,
     # emptying retrieval for events that exist. the bare topic carries no action to filter on
     verbless = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?:だっけ|っけ|ですか|かな)?[?？]", content.strip())
     if verbless:
         return verbless.group("topic") + "？"
+    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    if clock and clock.group("body"):
+        head = (clock.group("head") or "").strip()
+        parsed_clock = parse_event_write(head + clock.group("body"))
+        if parsed_clock:
+            return parsed_clock[1] + "？"
     for lead_re in (COUNT_EXPERIENCE_QUERY_LEAD_RE, TEMPORAL_EXPERIENCE_QUERY_LEAD_RE, ADJUNCT_EXPERIENCE_QUERY_LEAD_RE):
         match = lead_re.match(content)
         if match and match.end() < len(content):

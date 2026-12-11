@@ -5268,7 +5268,7 @@ def parse_experience_casual_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", strip_trailing_noise(content.strip()))
     # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
     # a 何-topic query whose empty answer is a lie
-    if re.match(r"^(?:何|なに|なん)(?:を|が|か)?", content.strip()):
+    if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):
         return None
     eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
     if eval_query:
@@ -5665,6 +5665,14 @@ def parse_temporal_experience_query(content):
     # clock-time recall `昨日何時に歯医者に行った？` — the event surface already carries the
     # clock, so plain retrieval answers it. strip the 何時/何時に infix and canonicalize;
     # without this the positive parser fabricates a lying 何時-topic or misses entirely
+    # っけ/かな are interrogative-only markers; users often drop the question mark after them.
+    # normalized here rather than at entry: inverted rewrites above need the っけ intact
+    # only 何-leading forms: inverted `見たのいつだっけ` rewrites downstream need the っけ intact
+    if re.match(r"^何(?:時|回|日)", content):
+        if re.search(r"(?:っけ|っけか|かな|かしら)$", content):
+            content = content + "？"
+        if re.search(r"(?:っけ(?:か)?|かな|かしら)？$", content):
+            content = re.sub(r"(?:っけ(?:か)?|かな|かしら)？$", "？", content)
     clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
     if clock and clock.group("body"):
         head = (clock.group("head") or "").strip()

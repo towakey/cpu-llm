@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #523: leading何時clock query(lying修正2件)
+
+- `何時に起きたっけ`→`朝7時に起きた`——2つの連鎖bug: (1)bare interrogative guardが何-leading全てを殺していた(何時/何回は正当な疑問詞compound)、(2)temporal parserにっけ正規化が無かった。
+- 教訓再確認: entry-level正規化はinverted rewrite(`見たのいつだっけ`)が必要とするっけを破壊——2件regressionで検出、normalizationを何-leading限定+clock直前配置に修正。patch scriptがassertで死んだ場合、それ以前のeditは永続しない(write_text未実行)ことも確認。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #522: `Xの予約がある` key正規化
 
 - `明日2時半に歯医者の予約がある`→`歯医者何時だっけ`/`歯医者いつだっけ`——`の予約`はframe noiseでcontentでないためkeyをbare Xに正規化。surfaceはverbatimでtruthful。逆方向suffix logicが効かない形状だった(write Xの予約 vs query Xはprefix関係)。

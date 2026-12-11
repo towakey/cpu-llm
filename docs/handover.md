@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12、#487時点)
+## 最新状態(2026-12-12、#497時点)
 
 - #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
 - critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
@@ -11,9 +11,10 @@
 - その他: ておいた/といた collapse(#475)、symptom onset(#477`膝が痛くなった`)、future yes/no(#469`明日カレー作る？`)、逆参照preference verification(#470`パクチーは好き？`)、persistence検証(#468再起動後もevent/fact生存)
 - **probe発見率の逓減継続**: 新規probeのunsupportedはbare answer(`20分くらい`)/habitual query(`いつもは何時に`)/synonymy(`旅行はいつだっけ`で沖縄行きplanにdenial——topic identityの設計級問題)/conjecture(`切れそう`)が中心。parserの浅いgapはほぼ消えた
 - #481-#487追加: future plan tense lie修正(#481 `予定でした`——bare month-day再推論が2025に着地、stored metadata authoritative化)、から-clock existence(#482 topic混入)+copula noun拡張(3サイト同時)、existence yes/no(#483)、なんだっけ/何歳fact query(#484)、は-infix when-query+連れて行く(#485 shadowing guard付き——query拡張は過去動詞限定+日-ending topic除外が標準mitigation)、**possessor key oracle(#486 `ミケのご飯`が`ご飯あげたっけ`でretrieve)**、濡れた+でも/だって/結局(#487)。probeは買い物/健康/飲み会/通勤/旅行/仕事/ペット/天気/日常の9領域消化で発見率は逓減——残りはsynonymy/bare answer/negative state/attribute routing等の設計級
+- #488-#497追加: **訂正flow完成度向上**(filler interjection訂正、weekday date訂正の方向推論lying修正、bare favorite-value訂正——event write時のfavorite context resetでshadowing回避)、**arrangement lifecycle開通**(#490 arranged-future past form`来週有給取った`——decision verb lexicon限定、generic derivationは3 regressionで撤廃、#494 active cessation`Xをキャンセルした`)、infix adjunct query lying修正+1文字companion(#492)、present symptom今日時間語+`今頭`corruption guard(#493)、adjective-prefixed object retrieval(#495-496`新しいゲーム`——extraction-level正規化でwhen-queryも通過)、schedulable arrival(#497`明日荷物が届く`)。negative result: hiragana動詞casual write(#491——`なかった`が`かった`にmatchする語尾衝突で12 regression、形態素解析なしでは区別不能)
 - 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1124 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#487/id411まで。
+テスト規模: event suite **1124 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#497/id421まで。
 
 ### #456-#466の成果(前々回の区切り)
 

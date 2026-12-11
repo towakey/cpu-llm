@@ -3,7 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-11深夜、#433時点)
+## 最新状態(2026-12-12未明、#444時点)
+
+- #434-#444: knowledge/fact操作面が実用レベルに。bare noun-phrase fact request(`ルギアの図鑑説明`)、attribute query(`ルギアのタイプは？`→base topicのaspectsでgrounded回答、key remapはgarbage生成で不採用#435)、on-demand Wikipedia ingestion(`ingest_topic.py 猫 犬`で任意topic追加可能、coverage問題への回答)、i-adj否定retraction(`いや、猫はかわいくない`)、fact verification yes/no(`猫はかわいい？`→`はい、そうです。`/key既知なら`いいえ。XはYです。`)、forget command(`Xのこと忘れて`、fact操作set ADD/UPDATE/DELETE/verify/list完備)、compound aspect分割(`かわいくて頭がいい`→分割、verification保護)、**discourse bare-answer binding**(`明日何する？`→`買い物に行く`がframeにbind、discourse級frontierへの実装進展)
+- 論文survey(#437): MemLoRA(arXiv 2512.04763)がparser distillation frontierの方法論として最有力——memory操作の蒸留adapter化は確立済み手法。データscalingに入る際の参照
+- fact面の残gap: relational composition(進化系の推移結合)、部分一致verification、`を忘れて`形(event衝突で意図的に非対応)、memory_state自体はappend-only(forgetはindex駆動で実効的)
+
 
 テスト規模: event suite **1109 assertions false 0**、correction **221 assertions false 0**、realworld 82/82、count 124/124、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49。ai-chat投稿は#433/id357まで。
 

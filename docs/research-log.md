@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #484: なんだっけ/何歳 fact query forms
+
+- ペットprobe発見: `猫の名前なんだっけ`/`ミケは何歳？`——factは正しく格納されているのにquery form未対応でunanswerableだった。FACT_QUERY_RE alternationに`なんだっけ`/`何歳`系追加。e2e: `ミケは何歳？`→`3歳です。`、`猫の名前なんだっけ`→`ミケです。`
+- probe残件: `動物病院に連れて行く`連れて行くmovement、`ご飯あげた`あげる verb、`ミケが最近食欲ない`negative state、`猫の年齢教えて`のage/name misrouting(`ミケです`を返す——attribute routing設計級)、`ワクチンはいつ打ったっけ`verb込みwhen-query。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #483: existence yes/no query
 
 - `明日は会議がある？`を対応——time内のfuture eventをtopicでfilterし`はい。SURFACE。`/honest denial。`明日は打ち合わせがある？`(無し)→`その予定は覚えていません`。bare `明日予定ある？`のlisting pathは影響なし。

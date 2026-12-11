@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #423: bare/topic-less movement cancel(`やっぱり行かない`)
+
+- `やっぱり行かない`(topic無し)と`やっぱりキャンプ行かない`(time無しtopic有り)のcancel対応。correction/decision prefix(`やっぱり`/`いや`等)をcancel intent signalとしてnegativeをpromote——bare否定がpresent-state陳述と区別できない問題はprefixで解決、exactly-one-future-candidate gateは維持。topic無しは全future planをverb stemで走査して一意のときのみ。
+- 検証: event suite 1109 assertions false 0、correction 221/221、count correction 124/124無退行。
+
 ## 2026-12-11 #422: bare weekday `の予定` query(`土曜の予定は？`)
 
 - bare曜日+`の予定/用事/出来事`をtime wordとして認識(は suffix付与)。write/query両方がdirection-aware解決で同一dateを指すのでround-tripする。bare曜日はnext occurrence(=直近土曜)を指すので`来週の土曜`planは`来週`まで明示しないと引けない——documented設計通り。

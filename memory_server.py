@@ -3436,8 +3436,8 @@ def parse_event_cancellation(content):
         # particle-less movement negative `キャンプ行かない` — casual speech drops に freely;
         # the same exactly-one-future-candidate gate downstream keeps this safe
         if not negative_match:
-            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない)(?:よね|よ|ね|の)?。?", normalized)
-    if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix):
+            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない)(?:よね|よ|ね|の)?。?", normalized)
+    if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix or prefix):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
         # (`ことになった`/`ことにした`) plus the exactly-one-future-candidate rule below
@@ -3449,6 +3449,25 @@ def parse_event_cancellation(content):
         topic = EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS[match.group("action")]
     if not topic and match.re is EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE:
         topic = EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[match.group("action")]
+    if not topic and negative_match and (prefix or decision_prefix):
+        # bare `やっぱり行かない` — no topic at all: resolve against every future plan whose
+        # surface shares the verb stem; the exactly-one-candidate gate is the safety
+        stem = {"行かない": "行", "行きません": "行", "帰らない": "帰", "帰りません": "帰", "来ない": "来", "来ません": "来", "向かわない": "向か", "寄らない": "寄", "着かない": "着", "乗らない": "乗", "会わない": "会", "入らない": "入"}.get(negative_match.groupdict().get("action") or "")
+        if stem:
+            bare_candidates = []
+            for candidate_topic, candidate_events in experience_index.items():
+                if candidate_topic.startswith("__"):
+                    continue
+                for event in candidate_events:
+                    if event_is_future(event) and stem in event[len(event_time_prefix(event)):]:
+                        bare_candidates.append(event)
+            bare_groups = {}
+            for event in bare_candidates:
+                bare_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+            if len(bare_groups) == 1:
+                bare_events = next(iter(bare_groups.values()))
+                return topic_for_event(bare_events[0]) or "", bare_events, None
+        return None
     if not topic:
         return None
     time_word = canonical_time_word(match.group("time") or "")

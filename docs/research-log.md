@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #535: negative result——movement future lexicon拡張はshadowing
+
+- `明日も走る予定`unsupportedを`走る`/`泳ぐ`をMOVEMENT_VERB_FUTUREに追加で対応しようとしたが、既にactivity frameで完全対応済みだった(`明日9時に走る`→`走り`正解)。追加するとmovement frameが先にmatchしclock `9時`をdestination扱いしてtopic`9時`のcorruption——battery即検出(clock_supported_order_ok)。全revert。教訓再確認: 新frame追加前に既存frameのparse確認必須。exercise probe自体は概ねpass(ジョギング/キロ歩行/count listing)。残件: `腕立て30回やった`quantity write、`体重が増えた`body state、`明日も走る`additiveも。
+
 ## 2026-12-12 #534: bare-adjunct interjection誤結合修正(corruption critical)
 
 - `まじで`が直前eventにplace adjunctとして結合され`をまじで食べた`というcorruption surfaceがmemory化——bare-answer機能のfalse-positive class(`まじで`/`なんで`等の`-で`終わり相槌はplace answerではない)。mobile noise probeで発見。interjection exclusionで遮断、surfaceは`昨日カレーを食べた`に浄化。ひらがな-only write(`きのうカレーたべた`)は依然unsupported(#491系のhonest unknown、安全側)。

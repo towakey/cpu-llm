@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #407: bare `もう` adverb corruption修正
+
+- `もう食べた`が`もうを食べた`というbroken surfaceにcorruptされていた——bare `もう`がlead adverb lexiconになくobjectless frameが変に拾った。`やっと`等と同じdrop-classに追加。negative scope側(`もう食べなかった`=もう〜ないの意)is unsupported modifierとして未対応メモ。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #406: counted existence + んだね + noise拡充
 
 - `会議が3つもあった`のcounted existence対応(counterはverbatim surfaceの一部)。

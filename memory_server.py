@@ -707,7 +707,7 @@ EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>" + EVENT_CAUSAL_TE_SURFACE + r"|(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
-MOVEMENT_PAST_ACTIONS = ("連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
+MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
 EVENT_MOVEMENT_RE = re.compile(
@@ -4784,6 +4784,28 @@ def tekita_base_action(action):
     return action
 
 
+POTENTIAL_TO_PLAIN_PAST = {
+    "取れた": "取った", "とれた": "取った", "行けた": "行った", "いけた": "行った",
+    "買えた": "買った", "見れた": "見た", "見られた": "見た", "寝られた": "寝た",
+    "寝れた": "寝た", "食べられた": "食べた", "食べれた": "食べた", "飲めた": "飲んだ",
+    "読めた": "読んだ", "書けた": "書いた", "会えた": "会った", "帰れた": "帰った",
+    "作れた": "作った", "乗れた": "乗った", "入れた": "入った",
+    "聞けた": "聞いた", "聴けた": "聞いた", "泳げた": "泳いだ", "走れた": "走った",
+    "遊べた": "遊んだ", "話せた": "話した", "送れた": "送った",
+}
+
+
+def potential_base_action(action):
+    polite = action.endswith("ました")
+    core = action[:-3] + "た" if polite else action
+    plain = POTENTIAL_TO_PLAIN_PAST.get(core)
+    if not plain:
+        return action
+    if polite:
+        return plain[:-1] + "ました"
+    return plain
+
+
 def shimau_base_action(action):
     for aux, ending in (("てしまった", "た"), ("でしまった", "だ"), ("てしまいました", "た"), ("でしまいました", "だ")):
         if action.endswith(aux):
@@ -4797,8 +4819,8 @@ def past_action_surface_match(action_a, action_b):
             if not action_a.startswith(particle) or not action_b.startswith(particle):
                 return False
             return past_action_surface_match(action_a[len(particle):], action_b[len(particle):])
-    action_a = shimau_base_action(tekita_base_action(action_a))
-    action_b = shimau_base_action(tekita_base_action(action_b))
+    action_a = potential_base_action(shimau_base_action(tekita_base_action(action_a)))
+    action_b = potential_base_action(shimau_base_action(tekita_base_action(action_b)))
     if action_a == action_b:
         return True
 

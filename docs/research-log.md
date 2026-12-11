@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #533: potential-positive query(object+movement lying修正)
+
+- `チケット取れた？`/`ディズニー行けた？`がdenial——potentialはability nuanceであって別eventではない。2層修正: (1)past_action_surface_matchにpotential正規化lexicon(shimau/tekita同列の中央層)、(2)MOVEMENT_PAST_ACTIONSにpotential形追加(write自体も`行けた`で正当)。両形でtruthful surface回答。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #532: nakya`取ら`+music domain probe
 
 - `チケットを取らなきゃ`——ライブ/イベント予約の中核動詞。music probeで`ライブに行く`/`アルバム聞いた`/`ずっと音楽聴いてた`は全てpass。残件: `取れた？`potential completion query、`楽しみだな`anticipation state、`うん、取れた`discourse answer(既知class)。

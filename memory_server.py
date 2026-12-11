@@ -5252,6 +5252,9 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?何(?:を)?する(?:予定|つもり)?(?:の)?(?:か)?[?？]", content)
+    if match:
+        return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:予定|用)?(?:がある|ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
@@ -5684,6 +5687,11 @@ class Handler(BaseHTTPRequestHandler):
                 "元気ですか？": "元気です。",
                 "へえ": "そうです。",
                 "そうなんだ": "そうです。",
+                "そうだよ": "そうですね。",
+                "そうだね": "そうですね。",
+                "ほんと": "そうですね。",
+                "本当": "そうですね。",
+                "たしかに": "そうですね。",
                 "なるほど": "そうです。",
                 "そっか": "そうです。",
                 "そうか": "そうです。",

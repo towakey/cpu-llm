@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #431: `何する予定？` query+agreement noise
+
+- `明日は何する予定？`(何する+予定 shape)対応。agreement noise追加: そうだよ/そうだね/ほんと/本当/たしかに。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #430: prod e2e latency再測定(#318比較)
 
 `probe_production_e2e.py`再測定(2 trial一致):

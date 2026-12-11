@@ -3,7 +3,21 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#342)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#342反映)
+## 2026-12-11時点の状態と次の手(#361反映)
+
+### 12-11夜セッションの成果(#343-#361、全てcommit/push済み)
+
+- **utterance-level discourse frontier着手**(#351-#354): topic-less follow-up query`いつ見たの？`/`誰と見たの？`をdiscourse解決(verb stem一致+単一candidate rule)。`他には？`time-frame継続listing。`いや、一昨日だった`date-only correction——**date metadataがsurface keyedで旧dateを保持する落とし穴**を修正(redate時はEVENT_DATE_KEY再構築必須)。`いや、母と見た`adjunct追加correction(canonical位置insert)
+- fact実bug修正(#349/#350): `実はX`がkey`実`のcorruption memoryになる問題、`私の誕生日はいつ？`query(key正規化personal_fact_key_name)、`うちの猫はミケっていう`命名文(quotative strip)
+- **misleading response修正(#355)**: `行ってきた`記憶への`行った？`が`覚えていません`と返すlying。tekita completiveはmovement te-map限定でbase form normalize——object動詞`見てきた`はichidan/godan conversionがlexicon依存で安全側に非merge(documented design)。`入る`をmovement lexicon全面追加
+- symptom/impersonal event(#356/#359/#360): `昨日頭痛がした`/`歯が痛かった`(past形のみ、present`痛い`は現在状態でepisodic memoryではない)、`雨が降った`/`バスが遅れた`/`電車が止まった`、`仕事が忙しかった`adjective state report。全てsurface verbatim+time必須
+- progressive past(#360): `寝ていた`/`働いていた`——te-formはgodan音便でlexicon依存なので**列挙**(tekita lesson)。`一日中`/`ずっと`はstripすると主張が弱くなる方向なのでtruth-preservingと判断しlead adverb追加
+- potential negative(#357): `寝られなかった`/`眠れなかった`。negative-scope adverb`あまり/全然`は**scopeを変えるのでrejectが正しい既存設計**と再確認(stripへ入れてrevertした経緯あり——NEGATIVE_UNSUPPORTED_MODIFIER_REがraw input検査する二重防御)
+- adjective property query(#358): `猫はどんな？`/`猫はどう？`——copula-less形容詞factはwriteが既存でquery形だけがgapだった。**original handover gap listのcopula-less形容詞fact close**
+- daypart query(#361): `昨日の夜は何をした？`query側のみ対応。**write側stripは`夜空`(night sky compound)/`夜ご飯`meal frameと衝突するため意図的reject維持**——query側は`何`anchorがcompound後に来られないので安全。またpatch scriptの``backreferenceが``になるWindows heredoc escape trap再発——edit toolまたはchr()連結で直すこと
+- テスト規模: event suite **1058 assertions false 0**、correction/realworld/crowding/memory scaling/weekmonth/reliability全pass
+
+### 12-11後半セッションの成果(#332-#342、全てcommit/push済み)
 
 ### 12-11後半セッションの成果(#332-#342、全てcommit/push済み)
 
@@ -339,6 +353,7 @@
 
 1. **wrong episode lock-in耐性の残り**: retrieval confidenceではwrongを弾けないことが判明し、serverのquestion-shaped promptではexact-match gateを採用済み。`どういう意味/のこと教えて/何なの` 系もcanonical化済み。残りは助詞省略・音声ゆれ等の未登録言い換え、standalone生成品質、意味的に近いが正しいepisodeとの区別(research-log #69/#81/#91)
 2. Q19: 長期運用のentry管理。wiki160 cap4096は107/160でFIFO wall。cap8192はwiki160満点だがscaling 24/49へ退行し不採用。serverではrewrite compaction+episode eviction+index reconsolidation+rewrite importance+canonical write forceを採用し、interleaved important 0/3→3/3、rewrite+crowding testでもforce+boost時のみexact、実HTTP cap90でもboostありだけworking memory残存。persistent importanceをreconsolidate/canonical write時accessへseedするとevict済み高頻度factも残存。importanceは半減期7日・上限8の日単位lazy decay・専用store・10回batch flush。personal namespace seed漏れは修正済み。synthetic Zipfではmax2 negative、max4/8 small positiveで現行8維持。write-back consolidationは現architectureでは不要、fact episode monopolyは実分布上ほぼ非問題と判明。残りは日跨ぎ実使用log較正、意味的重複(research-log #46-#49/#74/#75/#82-#86/#106)
+2.5. utterance-level discourse(#351-#354で着手): bare follow-up query/date-only/adjunct追加correctionは対応済み。残りは`それ/あれ`anaphora write、multi-event選択、複数会話multiplex時の誤参照(single-dialogue global discourseの既知リスク)、`一昨日から風邪をひいている`継続state、`週末`bare time word、`最近疲れ気味`現在state memory semantics
 3. Q24: event memoryの構造化境界。時間横断query・write順・newline serialization・canonical rewrite安定化・反復回数・否定形削除・置換correction・明示/対象省略の回数差分減算・相対日付表現canonical化・day精度の絶対日付解決・日別回数・日付別count/delete/replacement correction・bare correctionの参照occurrence dateは解決済み。対象省略correctionと`最後のは嘘`はlast referenced eventを使う。残りは古いevent内容のtime/semantic選択、発話単位履歴、subject query/無敬称人名、未来/複文などparser拡張、negative eventのconflict/status semantics・wo-drop negative。前置きで/にて adjunctはobject-first canonical化で対応済み(#107)。topic queryの全件参照は圧縮+budget+件数fallbackで対応済み(#108)
 4. parametric fluencyは1.46M params級でも意味coherenceが出ないと確認済み——pivot済み、追求しない
 

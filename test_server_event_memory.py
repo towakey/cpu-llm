@@ -1116,6 +1116,11 @@ prog_read_ok = srv.parse_event_write("昨日読んでいた") is not None
 adjstate_write = post("昨日仕事が忙しかった")
 adjstate_query = post("昨日何があった？")
 adjstate_ok = "仕事が忙しかった" in adjstate_query
+post("昨日紙芝居を見た")
+daypart_nani_query = post("昨日の夜は何をした？")
+daypart_ok = "紙芝居" in daypart_nani_query
+# write side stays rejected: 夜空/夜ご飯 compound collision is a deliberate design rejection
+daypart_write_rejected = srv.parse_event_write("昨日の夜映画を見た") is None
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2293,6 +2298,8 @@ result = {
     "prog_ok": prog_ok,
     "prog_read_ok": prog_read_ok,
     "adjstate_ok": adjstate_ok,
+    "daypart_ok": daypart_ok,
+    "daypart_write_rejected": daypart_write_rejected,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

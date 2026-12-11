@@ -5669,6 +5669,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #361: daypart query `昨日の夜は何をした？`(query側のみ)とhandover更新
+
+- probeで発見: `昨日の夜は何をした？`が`何の経験は...`というbroken surface fallback。query側は`何`anchorがcompound後に来られないので安全にstrip可能——parse_time_query全5 patternにoptional daypart追加。
+- **write側stripは意図的reject維持**: 最初write側もstrip実装したがbattery が`昨日の夜空を見た`(夜空=night sky compound)/`昨日の夜ご飯に`(meal frame)corruption regressionを即検出——pre-existing testの`daypart_bare_rejected`がまさにこのdesign rejectionをencodeしていた。`また`/`もも`に続く3度目の教訓: reject testは仕様書。
+- Windows heredoc escape trap再発: patch scriptの``backreferenceが``制御文字化——chr()連結scriptで修正。test変数名reuse(`daypart_query`clobbering)で無関係assertionが偽退行する罠も確認。
+- handover.mdを#342→#361へ更新(utterance-level discourse frontier着手の記録含む)。
+- 検証: event suite **1058 assertions false 0**(新規2件含む)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `一昨日から風邪をひいている`継続state、`週末`bare time word、`それおいしかった？`evaluation anaphora。
+
 ## 2026-12-11 #360: progressive past `寝ていた`とadjective state report `忙しかった`
 
 - weekend outing probeで発見: `昨日寝ていた`/`昨日働いていた`/`昨日仕事が忙しかった`がhonest fallback——日報で頻出。progressiveはactivity-in-progress memoryとしてplain pastと同topicへ(te-formはgodan音便でlexicon依存なので列挙、tekita lesson)。objectless activity verbsにも主要6動詞追加。`忙しかった/楽しかった`はsymptom/impersonal frameのverb alternationへ(negative forms含む)。

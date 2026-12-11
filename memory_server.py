@@ -1179,6 +1179,9 @@ def normalize_event_text(content):
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
     # day-level, so dropping the frame is truer than canonicalizing it as `夜ご飯に食べた`
     text = re.sub(r"^(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", text)
+    # explicit daypart after a concrete time word (`昨日の夜`) is deliberately NOT stripped
+    # on writes: `昨日の夜空を見た` (夜空 = night sky compound) and `昨日の夜ご飯に` (meal frame)
+    # would corrupt. queries strip it safely instead because the 何/ある anchor can't follow a compound
     # object-adjacent emphasis/restriction particles do not change which object happened;
     # normalize them like the wo-drop `だけ` path instead of making them part of the topic
     text = re.sub(r"([^をは？\s、。]{1,15}?)(?:だけ|のみ|こそ|すら|さえ)(?=を)", r"\1", text)
@@ -4755,16 +4758,17 @@ def parse_time_query(content):
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
     # 何かした(yes/no), 教えて(indirect)
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
+    daypart = r"(?:の(?:朝|昼|夜|夕方|晩))?"
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか|なんか)(?:ある|あります)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を教えて(?:ください|ほしい)?。?)", content)

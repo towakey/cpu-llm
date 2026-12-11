@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #528: bare`在宅` copula lexicon
+
+- `昨日は在宅だった`——wfh最頻出の短縮形。copula lexicon 3箇所に追加(sed global、在宅勤務の後ろでalternation順安全)。
+- 残件: bare weekday+copula state(`水曜日は在宅だった`)はclass全体のgap、`会議続きで`compound causal、`提出しなきゃ`submission nakya。work-week probeで`今週何があった？`listing、`終電逃した`、`早退する予定`等は全てpass確認。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #527: impersonal occurrence(`が入った`/`ができた`)
 
 - `昨日は急用ができた`等——plan negotiation中核語彙。symptom frameと同じepisodicが-frameに動詞追加。

@@ -5303,7 +5303,11 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     if not query_parts or not event_parts:
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
-        return False
+        # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
+        # contradict the stored quantity — the surface answer shows the truth either way, while
+        # a hard rejection denies experiences that exist (lying class)
+        if not re.fullmatch(EVENT_QUANTITY_CORE + r"?", query_parts[0] or ""):
+            return False
     if explicit_time:
         query_time = event_time_prefix(query_event)
         query_dates = time_target_dates(query_time)
@@ -5318,7 +5322,16 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     query_quantity, _query_adjunct, query_bare = split_event_action_quantity(query_parts[1])
     event_quantity, _event_adjunct, event_bare = split_event_action_quantity(event_parts[1])
     if query_quantity and query_quantity != event_quantity:
-        return False
+        # count-vs-measurement mixed families (`3回走った？` vs stored `5キロ走った`) are not
+        # contradictions — the 回 in the query is a verification count, not the event's unit.
+        # rejecting here denied experiences that DO exist (lying class); fall through to the
+        # loose surface match, which answers with the truthful surface
+        query_is_count = query_quantity.endswith("回")
+        event_is_count = (event_quantity or "").endswith("回")
+        if query_is_count and not event_is_count:
+            pass
+        else:
+            return False
     if event_is_negative(event):
         return correction_action_matches(query_bare, event_bare)
     if past_action_surface_match(query_bare, event_bare):

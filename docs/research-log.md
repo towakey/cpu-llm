@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #476: count/quantity verification lying修正
+
+- 健康probe発見のlying-class bug: `昨日は5キロ走った`記憶後に`今週は3回走った？`と聞くと`走りの経験はまだ覚えていません`——**正しい回数(1回)で聞いてもdenial**。原因: intransitive eventのquantityがsemantic parts[0]に入り、query側quantity(`3回`)とstored(`5キロ`)のmismatchでhard reject。count verificationはunit familyをまたぐ比較で意味をなさない。
+- 修正: query parts[0]がquantity句(EVENT_QUANTITY_CORE fullmatch)ならrejectしない——surface応答が常にtruthfulなのに対しhard rejectionは存在する経験を否定するlyingになるため。`3時間勉強した？`vs無quantity記憶も同様に修正。companion/object slotの比較は既存のまま。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。e2e: `今週は3回走った？`→`昨日5キロ走った。`(truthful)。
+- 正直な設計注記: 応答はsurface表示でcountの直接確認/否定はしない(loose-match設計の一貫)。count-awareな`いいえ、1回です`応答はdesign-level deferred。
+
 ## 2026-12-12 #475: ておいた/といた completion collapse
 
 - `パンも買っといた`/`卵を買っておいた`——買い物probeで発見。ておく-family過去形をplain pastにcollapse(買いはした——truthful)。っがgodan te-stem remnantとして残り`買っ`+`た`/`食べ`+`た`両方正しく着地。

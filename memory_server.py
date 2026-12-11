@@ -692,6 +692,27 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
+# topic -> (casual past, polite past, casual future, polite future, casual negative, casual negative past)
+# objectless transitive activity verbs; the omitted object is left unknown rather than invented
+OBJECTLESS_ACTIVITY_VERBS = {
+    "見": ("見た", "見ました", "見る", "見ます", "見ない", "見なかった"),
+    "観": ("観た", "観ました", "観る", "観ます", "観ない", "観なかった"),
+    "読み": ("読んだ", "読みました", "読む", "読みます", "読まない", "読まなかった"),
+    "書き": ("書いた", "書きました", "書く", "書きます", "書かない", "書かなかった"),
+    "作り": ("作った", "作りました", "作る", "作ります", "作らない", "作らなかった"),
+    "買い": ("買った", "買いました", "買う", "買います", "買わない", "買わなかった"),
+    "聞き": ("聞いた", "聞きました", "聞く", "聞きます", "聞かない", "聞かなかった"),
+    "使い": ("使った", "使いました", "使う", "使います", "使わない", "使わなかった"),
+    "洗い": ("洗った", "洗いました", "洗う", "洗います", "洗わない", "洗わなかった"),
+    "送り": ("送った", "送りました", "送る", "送ります", "送らない", "送らなかった"),
+    "渡し": ("渡した", "渡しました", "渡す", "渡します", "渡さない", "渡さなかった"),
+    "開き": ("開いた", "開きました", "開く", "開きます", "開かない", "開かなかった"),
+    "閉め": ("閉めた", "閉めました", "閉める", "閉めます", "閉めない", "閉めなかった"),
+    "始め": ("始めた", "始めました", "始める", "始めます", "始めない", "始めなかった"),
+    "もらい": ("もらった", "もらいました", "もらう", "もらいます", "もらわない", "もらわなかった"),
+}
+
+
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
     "寝た": "寝", "寝ました": "寝",
@@ -712,6 +733,11 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "食べた": "食べ", "食べました": "食べ",
     "飲んだ": "飲み", "飲みました": "飲み",
 }
+for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
+    EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[0]] = activity_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[1]] = activity_topic
+
+
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -740,6 +766,11 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "食べる": "食べ", "食べます": "食べ",
     "飲む": "飲み", "飲みます": "飲み",
 }
+for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
+    EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[activity_forms[2]] = activity_topic
+    EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS[activity_forms[3]] = activity_topic
+
+
 EVENT_INTRANSITIVE_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -760,6 +791,10 @@ EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE = {
     "踊らない": "踊り", "困らない": "困り", "働かない": "働き", "帰らない": "帰り",
     "食べない": "食べ", "飲まない": "飲み",
 }
+for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
+    EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE[activity_forms[4]] = activity_topic
+
+
 EVENT_INTRANSITIVE_NEGATIVE_CANCEL_ACTION_TOPICS = {
     **EVENT_INTRANSITIVE_NEGATIVE_CANCEL_BASE,
     **{action[:-2] + "ません": topic for action, topic in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS.items() if action.endswith("ます")},
@@ -1351,12 +1386,17 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
 }
 
 
+for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
+    INTRANSITIVE_NEGATIVE_TO_POSITIVE[activity_forms[5]] = activity_forms[0]
+    INTRANSITIVE_NEGATIVE_TO_POSITIVE[activity_forms[3][:-2] + "ませんでした"] = activity_forms[1]
+
+
 CHAIN_INTRANSITIVE_ACTION_TOPICS = dict(EVENT_INTRANSITIVE_ACTION_TOPICS)
 for negative_action, positive_action in INTRANSITIVE_NEGATIVE_TO_POSITIVE.items():
     if positive_action in EVENT_INTRANSITIVE_ACTION_TOPICS:
         CHAIN_INTRANSITIVE_ACTION_TOPICS[negative_action] = EVENT_INTRANSITIVE_ACTION_TOPICS[positive_action]
 CHAIN_INTRANSITIVE_ACTION_SURFACES = sorted(CHAIN_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)
-CHAIN_INTRANSITIVE_CONNECTOR_RE = re.compile(r"(?:てから|あとで|後で|あと|後|て|で)、?(?:" + EVENT_QUANTITY_CORE + r")?$")
+CHAIN_INTRANSITIVE_CONNECTOR_RE = re.compile(r"(?:てから|あとで|後で|あと|後|て|んで|いで)、?(?:" + EVENT_QUANTITY_CORE + r")?$")
 CHAIN_INTRANSITIVE_NEGATIVE_LEAD_RE = re.compile(r"ないで|ずに|ことなく")
 
 
@@ -1404,9 +1444,21 @@ def parse_movement_intransitive_chain_write(normalized):
 
 
 ACTIVITY_TE_ACTIONS = {
-    "食べて": ("食べ", "食べた"),
-    "飲んで": ("飲み", "飲んだ"),
+    "食べて": ("食べ", "食べた"), "飲んで": ("飲み", "飲んだ"),
+    "見て": ("見", "見た"), "観て": ("観", "観た"),
+    "読んで": ("読み", "読んだ"), "書いて": ("書き", "書いた"),
+    "作って": ("作り", "作った"), "買って": ("買い", "買った"),
+    "聞いて": ("聞き", "聞いた"), "使って": ("使い", "使った"),
+    "洗って": ("洗い", "洗った"), "送って": ("送り", "送った"),
+    "渡して": ("渡し", "渡した"), "開いて": ("開き", "開いた"),
+    "閉めて": ("閉め", "閉めた"), "始めて": ("始め", "始めた"),
+    "もらって": ("もらい", "もらった"),
 }
+ACTIVITY_TE_OBJECT_CHAIN_RE = re.compile(
+    r"(?:" + "|".join(sorted((re.escape(action) for action in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")[^をは？\s、。]{0,15}$"
+)
+
+
 EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1749,7 +1801,7 @@ def parse_event_write(content):
     # concrete sources like `東京から` remain supported as surface adjuncts
     if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
         return None
-    if "を" in normalized and re.search(r"(?:食べて|飲んで)[^をは？\s、。]{0,15}$", first_object_prefix):
+    if "を" in normalized and ACTIVITY_TE_OBJECT_CHAIN_RE.search(first_object_prefix):
         # `食べて映画を見た` is an activity+object chain, not an object named `食べて映画`;
         # the full chain schema is still unsupported, so reject rather than indexing garbage
         return None

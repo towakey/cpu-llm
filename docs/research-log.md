@@ -5424,3 +5424,18 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: event suite **693/693**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 14ms、新規fact query 12ms、event write 13ms、event query 20ms、日本語wiki query 25ms(median瞬間値)でCPU実用性を維持。
 
 判断: **採用**。これはcoverage拡張ではなくwrong-memory防止。残るlimitationはbare `読みました`自体はhonest unknownのままなこと、`読んだ`などobjectless transitive全般のactivity化は未実装なこと、`蒸した`など`した`で終わるbare transitiveは依然fused topic noiseになり得ること。
+
+## 2026-12-11 #309: 主要objectless transitiveのactivity化(採用)
+
+#308では`読みました`系を安全側rejectしたが、bare `読んだ`/`書いた`/`見た`は日本語ではobject省略として自然であり、objectを推測しないままactivity eventとして扱う方が実用的と判断した。#307の`食べた`/`飲んだ`と同じframeへ拡張した。
+
+実装:
+
+- `見る/観る/読む/書く/作る/買う/聞く/使う/洗う/送る/渡す/開く/閉める/始める/もらう`のobjectless activityを、casual/polite past、future、negative、correction、cancellationへ接続。`読みました`はhonest unknownではなくtopic `読み`のactivity eventになる
+- `読んで寝た`/`書いて寝た`などactivity te-chainもfull surfaceをfirst activity topicと終端intransitive topicの両方へindexし、`読んだ？`/`寝た？`双方から照合
+- `読んで映画を見た`のようなactivity+object chainはtrue multi-event schema未対応なので、object `読んで映画`へ corrupt するよりreject
+- regression中に、place adjunctの`県立ホールで`がte-chain connector `で`と混線し、`写真展を...見た`がactivity topic `見`へ誤indexされるbugを発見。chain connectorとしての`で`は`んで/いで`へ限定し、place particleとの衝突を解消
+
+検証: event suite **704/704**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 13ms、新規fact query 12ms、event write 19ms、event query 15ms、日本語wiki query 11ms(median瞬間値)でCPU実用性を維持。smokeでは`昨日読んで寝た`→`はい。`、`昨日寝た？`→`昨日読んで寝た。`を確認。
+
+判断: **採用**。bare transitiveの頻出seedをobject補完なしで扱えるようになり、#308のhonest unknownを実用coverageへ転換できた。残るlimitationはobject省略内容をdiscourseから補完しないこと、te-chainがtrue multi-event semanticsではなくsurface indexing近似なこと、mixed polarity/future chainはrejectのままなこと、`見`のような1文字activity topicが未知の複合語と衝突し得ること。

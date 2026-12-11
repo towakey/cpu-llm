@@ -1374,17 +1374,51 @@ srv.memory_state = None
 activity_chain_first_query = post("163日前食べた？")
 srv.memory_state = None
 activity_chain_second_query = post("163日前寝た？")
-masu_split_corruption_rejected = all(
-    srv.parse_event_write(text) is None
-    for text in ("昨日読みました", "昨日書きました", "昨日買いました")
-) and srv.parse_event_write("昨日勉強しました") == ("勉強", "昨日勉強しました") and srv.parse_event_write("昨日食べました") == ("食べ", "昨日食べました")
+masu_activity_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日読みました", ("読み", "昨日読みました")),
+        ("昨日書きました", ("書き", "昨日書きました")),
+        ("昨日買いました", ("買い", "昨日買いました")),
+        ("昨日勉強しました", ("勉強", "昨日勉強しました")),
+        ("昨日食べました", ("食べ", "昨日食べました")),
+    )
+)
 activity_chain_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
         ("昨日食べて寝た", ("食べ", "昨日食べて寝た")),
         ("昨日飲んで早く寝た", ("飲み", "昨日飲んで早く寝た")),
+        ("昨日読んで寝た", ("読み", "昨日読んで寝た")),
     )
 ) and srv.parse_event_write("昨日食べて寝なかった") is None and srv.parse_event_write("昨日食べて映画を見た") is None
+objectless_transitive_write = post("164日前読んだ")
+srv.memory_state = None
+objectless_transitive_query = post("164日前読んだ？")
+objectless_transitive_polite_write = post("165日前書きました")
+srv.memory_state = None
+objectless_transitive_polite_query = post("165日前書いた？")
+objectless_transitive_parse_ok = all(
+    srv.parse_event_write(text) == expected
+    for text, expected in (
+        ("昨日読んだ", ("読み", "昨日読んだ")),
+        ("昨日読みました", ("読み", "昨日読みました")),
+        ("昨日見た", ("見", "昨日見た")),
+        ("昨日買わなかった", ("買い", "昨日買わなかった")),
+        ("昨日使いませんでした", ("使い", "昨日使いませんでした")),
+        ("明日書く", ("書き", "明日書く予定")),
+        ("明日作ります", ("作り", "明日作ります")),
+        ("昨日開いた", ("開き", "昨日開いた")),
+        ("昨日もらった", ("もらい", "昨日もらった")),
+    )
+)
+objectless_transitive_correction_write = post("166日前見た")
+objectless_transitive_correction_ack = post("いや、166日前見なかった")
+srv.memory_state = None
+objectless_transitive_negative_query = post("166日前見なかった？")
+objectless_transitive_future_write = post("明日読む")
+objectless_transitive_cancel_ack = post("やっぱり明日読まない")
+objectless_transitive_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("読み", []))
 all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
@@ -2004,8 +2038,22 @@ result = {
     "activity_chain_first_query_actual": activity_chain_first_query,
     "activity_chain_second_query_exact": activity_chain_second_query == "163日前食べて早く寝た。",
     "activity_chain_second_query_actual": activity_chain_second_query,
-    "masu_split_corruption_rejected": masu_split_corruption_rejected,
+    "masu_activity_parse_ok": masu_activity_parse_ok,
     "activity_chain_parse_ok": activity_chain_parse_ok,
+    "objectless_transitive_write_exact": objectless_transitive_write == "はい。",
+    "objectless_transitive_query_exact": objectless_transitive_query == "164日前読んだ。",
+    "objectless_transitive_query_actual": objectless_transitive_query,
+    "objectless_transitive_polite_write_exact": objectless_transitive_polite_write == "はい。",
+    "objectless_transitive_polite_query_exact": objectless_transitive_polite_query == "165日前書きました。",
+    "objectless_transitive_polite_query_actual": objectless_transitive_polite_query,
+    "objectless_transitive_parse_ok": objectless_transitive_parse_ok,
+    "objectless_transitive_correction_write_exact": objectless_transitive_correction_write == "はい。",
+    "objectless_transitive_correction_ack": objectless_transitive_correction_ack == "はい。",
+    "objectless_transitive_negative_exact": objectless_transitive_negative_query == "166日前見なかった。",
+    "objectless_transitive_negative_actual": objectless_transitive_negative_query,
+    "objectless_transitive_future_write_exact": objectless_transitive_future_write == "はい。",
+    "objectless_transitive_cancel_ack": objectless_transitive_cancel_ack == "はい。",
+    "objectless_transitive_cancel_empty": objectless_transitive_cancel_empty,
     "all_plan_order_ok": all_plan_order_ok,
     "all_plan_answer": all_plan_answer,
     "all_plan_alt_same": all_plan_alt_answer == all_plan_answer,

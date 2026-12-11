@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #330: 曖昧過去時間語のtopic融合汚染を修正+時間語coverage拡大
+
+- probeで発見: `この間映画を見た`/`先日映画を見た`/`先ほど映画を見た`で未認識の時間語がtopicへ融合し、`この間映画`のようなgarbage topicで記憶されていた(実bug)。
+- 既存の`最近`先例に従い対応: `先ほど`/`今さっき`は`さっき`(同日)へcanonicalize、`この間`/`この前`/`先日`はdate resolutionなしの曖昧過去としてsurface保持で記憶。曖昧語の精密なdate推定は推測になるため行わない。
+- end-to-end確認: `先日昆虫展を見た`のwrite後、topic queryで正しいsurfaceが返る。
+- 検証: event suite 976 assertions false 0(新規5件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: 曖昧過去eventのdate query精度(vagueはvagueのまま返る設計)、`きのう`系ひらがな時間語、`ついさっき`。
+
 ## 2026-12-11 #329: event文末のcasual終助詞/説明形式canonicalization
 
 - probeで発見: `昨日映画を見たんだ`が説明形式ごとsurfaceに残り、`見たの`とは不整合だった。`見たわ/ぞ/って`はhonest fallbackでlossy。

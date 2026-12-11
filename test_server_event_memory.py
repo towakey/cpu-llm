@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+senjitsu_write = post("先日昆虫展を見た")
+senjitsu_parse_ok = srv.parse_event_write("先日昆虫展を見た") == ("昆虫展", "先日昆虫展を見た")
+senjitsu_query = post("昆虫展を見た？")
+senjitsu_surface_ok = "先日昆虫展を見た" in senjitsu_query
+senjitsu_no_fusion = srv.parse_event_write("先日昆虫展を見た")[0] == "昆虫展"
+sakki_canonical = srv.parse_event_write("先ほど映画を見た") == ("映画", "さっき映画を見た")
+konoma_ok = srv.parse_event_write("この間映画を見た") == ("映画", "この間映画を見た")
 nda_canonical = srv.parse_event_write("昨日映画を見たんだ") == ("映画", "昨日映画を見た")
 wa_canonical = srv.parse_event_write("昨日映画を見たわ") == ("映画", "昨日映画を見た")
 tte_canonical = srv.parse_event_write("昨日映画を見たって") == ("映画", "昨日映画を見た")
@@ -2114,6 +2121,11 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "senjitsu_parse_ok": senjitsu_parse_ok,
+    "senjitsu_surface_ok": senjitsu_surface_ok,
+    "senjitsu_no_fusion": senjitsu_no_fusion,
+    "sakki_canonical": sakki_canonical,
+    "konoma_ok": konoma_ok,
     "nda_canonical": nda_canonical,
     "wa_canonical": wa_canonical,
     "tte_canonical": tte_canonical,

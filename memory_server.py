@@ -653,7 +653,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "さっき", "先週末", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先週末", "先週", "先月", "去年", "最近", "おととい", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -1154,6 +1154,8 @@ def normalize_event_text(content):
 def canonical_time_word(time_word):
     if not time_word:
         return ""
+    if time_word in ("今さっき", "先ほど"):
+        return "さっき"
     if time_word in ("おととい", "一昨日"):
         return "2日前"
     if time_word in ("今晩", "今夜"):

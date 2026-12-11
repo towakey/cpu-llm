@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #446: prod e2e再測定(width256 default + #434-445適用後)
+
+- pikachu cold 137ms/warm 6ms、wiki cold 21-35ms、fact write 8ms、fact query 16ms、event write 12ms、event query 19ms、unknown 4ms。width256化と全query-path拡張後もCPU実用域を維持——parser coverage拡大はlatencyに影響していない(#430の2倍問題は再現せず、あれは測定時の一時的要因だった可能性)。
+- 応答品質: fact retrieval/event retrieval/unknown honesty全て正しい。
+
 ## 2026-12-11 #445: adjacency-gated discourse inheritance(amnesia修正) + 経験listing
 
 - probeでcriticalなamnesia発見: `昨日何した？`→`映画を見た`でbare writeはtimeless parseが先に成功しtime無しで格納——後の`昨日何した？`が`覚えていません`と応答(厳密にはly­ingではないがユーザーからは記憶喪失)。discourse_inherited_timeをbare入力にも拡張。

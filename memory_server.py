@@ -5962,6 +5962,14 @@ class Handler(BaseHTTPRequestHandler):
                 "元気？": "元気です。",
                 "元気ですか？": "元気です。",
                 "へえ": "そうです。",
+                "いいね": "そうですね。",
+                "いいよ": "はい。",
+                "それはよかったね": "そうですね。",
+                "それはよかった": "そうですね。",
+                "そうなんだよね": "そうですね。",
+                "うんうん": "はい。",
+                "わかる": "そうですね。",
+                "わかるわ": "そうですね。",
                 "そうなんだ": "そうです。",
                 "そうだよ": "そうですね。",
                 "そうだね": "そうですね。",
@@ -6183,7 +6191,13 @@ class Handler(BaseHTTPRequestHandler):
                         if base_key and base_key != query_key and base_key in knowledge_index:
                             unknown_reply = "と".join(knowledge_index[base_key]) + "です。"
                         else:
-                            unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
+                            if len(query_topic) <= 8:
+                                unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
+                            else:
+                                # long unmatched inputs are whole sentences, not topics (`じゃあ買い物行かない？`):
+                                # echoing them as `Xについては知りません` parrots the user's own words back —
+                                # worse than the generic honest fallback
+                                unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     elif query_key:
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:

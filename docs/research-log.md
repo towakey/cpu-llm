@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #462: anti-parroting応答+social noise拡充
+
+- 自然な雑談probe(16 utterance)で発見: `じゃあ買い物行かない？`のような文全体がbare-`？`query fallbackで「topic」扱いされ、`じゃあ買い物行かないについてはまだ知りません`と**ユーザーの言葉をそのままオウム返し**する悪い応答を生成。8文字超のunmatched inputは文とみなしgeneric honest fallbackへ。短いtopic(`ルギアは？`)は従来通りechoして教えてもらう導線を維持。
+- social noise追加: いいね/いいよ/それはよかったね/そうなんだよね/うんうん/わかる系。雑談で`答えられません`が連発される体験を緩和。
+- 未対応として記録: invitation/negotiation acts(`買い物行かない？`/`10時くらいでどう？`/`うんそれでいいよ`)、negative plan statement(`明日は特にないよ`)、hearsay weather(`午後から雨らしいよ`)——これらはmemory-writeではなくdiscourse/negotiation actで、現frame設計の外。応答quality向上のみでは意味を捉えられない。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #461: nakya intransitive stem object-binding corruption修正
 
 - `明日早朝に起きなきゃ`がtopic`早朝`でcorruption記憶されていた——intransitive stem(起き|寝)はに/をobjectを取らないので、object binding時はframe全体をreject。honest unknown優先。`早く起きなきゃ`の`早く`topic化も同時に遮断。daypart+obligation coverage(`早朝に起きなきゃ`を正しく記憶する方)はdeferred。

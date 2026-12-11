@@ -5664,6 +5664,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #335: casual trailing noise strip(`!`/`www`/`笑`)
+
+- probeで発見: `昨日映画を見た！`/`見たwww`/`見た(笑)`のようなcasual trailing noiseがあるとwrite全体がrejectされmemoryが完全に失われていた(corruptionではなくlossだが頻出)。末尾の`!！…~〜`/`w/ｗ`(1-4個)/`^^`/`(笑)`/`笑`をstripしてからparse。fact pathにも適用。
+- **重要なやらかしと修正**: 初版は`?`/`？`もnoiseに含めていたが、これはqueryをwriteに反転させる致命的regressionだった(97/997 fail)。`映画を見た？`の疑問符が剥がれてwriteとして記憶されていた。疑問符はnoiseではない——コメントに教訓として明記。
+- 検証: event suite 997 assertions false 0(新規4件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `ですね/だね`のfact confirmatory ending、`見ちゃったw`系の複合noise+ちゃった、emoji末尾(Unicode範囲扱いのため非対応)。
+
 ## 2026-12-11 #334: 季節/年末年始/approximate dateのvague time認識
 
 - probeで発見: `今年映画を見た`→topic `今年映画`融合、`去年の夏に映画を見た`→surface scrambling(`去年映画をの夏に見た`)、`12月10日ごろ`→topic `ごろ映画`融合(いずれも実bug)。

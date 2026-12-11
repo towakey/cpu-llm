@@ -1095,6 +1095,12 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+noise_write = post("昨日落語会を見たwww")
+noise_query = post("落語会を見た？")
+noise_canonical = "昨日落語会を見た" in noise_query and "www" not in noise_query
+noise_bang_ok = srv.parse_event_write("昨日映画を見た！") == ("映画", "昨日映画を見た")
+noise_wara_ok = srv.parse_event_write("昨日映画を見た(笑)") == ("映画", "昨日映画を見た")
+noise_fact_ok = srv.generic_fact_parts("東京は日本の首都ですw") == [("東京", "日本の首都")]
 kotoshi_write = post("今年邦画展を見た")
 kotoshi_query = post("邦画展を見た？")
 kotoshi_surface_ok = "今年邦画展を見た" in kotoshi_query
@@ -2148,6 +2154,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "noise_canonical": noise_canonical,
+    "noise_bang_ok": noise_bang_ok,
+    "noise_wara_ok": noise_wara_ok,
+    "noise_fact_ok": noise_fact_ok,
     "kotoshi_surface_ok": kotoshi_surface_ok,
     "kotoshi_no_fusion": kotoshi_no_fusion,
     "season_surface_ok": season_surface_ok,

@@ -559,7 +559,7 @@ COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない",
 
 
 def copulaless_noun_fact_parts(content):
-    stripped = strip_hearsay_particle(content.strip())
+    stripped = strip_hearsay_particle(strip_trailing_noise(content.strip()))
     if re.search(r"けど|のに|ので", stripped):
         return None
     if stripped.endswith("。"):
@@ -611,7 +611,7 @@ def strip_hearsay_particle(text):
 
 
 def generic_fact_parts(text):
-    text = strip_hearsay_particle(text)
+    text = strip_hearsay_particle(strip_trailing_noise(text))
     # contrastive/causal trailing clauses (`けど/のに/ので`) need clause-level semantics;
     # without it `かわいいけど犬もかわいい` becomes one garbage aspect. reject, never corrupt
     if re.search(r"けど|のに|ので", text):
@@ -1101,11 +1101,21 @@ def normalize_incoming_communication_surface(text):
     )
 
 
+TRAILING_NOISE_RE = re.compile(r"(?:[!！…~〜]+|w{1,4}|ｗ{1,4}|\^{1,2}|[(（]笑[)）]|笑)+$")
+
+
+def strip_trailing_noise(text):
+    # casual trailing noise (`見た!`/`見たwww`/`見た(笑)`) carries no memory content but otherwise
+    # blocks the write entirely. anchored at the absolute end so topic/verb content is untouched.
+    # question marks are NOT noise: stripping them inverted queries into writes (97-test regression)
+    return TRAILING_NOISE_RE.sub("", text)
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
-    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", content.strip())
+    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", strip_trailing_noise(content.strip()))
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)

@@ -1214,6 +1214,11 @@ weekday_existence_parse = srv.parse_event_write("土曜日に検診がある")
 weekday_existence_canonical_ok = bool(weekday_existence_parse and re.fullmatch(r"\d+月\d+日検診がある", weekday_existence_parse[1]))
 weekday_existence_dated_ok = bool(weekday_existence_parse and any(d >= srv.current_date().isoformat() for d in srv.event_date_counts(weekday_existence_parse[1])))
 weekday_existence_future_ok = bool(weekday_existence_parse and srv.event_is_future(weekday_existence_parse[1]))
+post("私の好きな色は青")
+srv.memory_state = None
+watashi_favorite_key_ok = "user:色" in srv.knowledge_index and "好きな色" not in srv.knowledge_index
+watashi_favorite_query_ok = post("好きな色は何？") == "青です。"
+watashi_favorite_dakke_ok = post("好きな色って何だっけ") == "青です。"
 post("明日消毒液を買わなきゃ")
 srv.memory_state = None
 nakya_ok = "消毒液" in post("明日は何かある？")
@@ -2526,6 +2531,9 @@ result = {
     "weekday_existence_canonical_ok": weekday_existence_canonical_ok,
     "weekday_existence_dated_ok": weekday_existence_dated_ok,
     "weekday_existence_future_ok": weekday_existence_future_ok,
+    "watashi_favorite_key_ok": watashi_favorite_key_ok,
+    "watashi_favorite_query_ok": watashi_favorite_query_ok,
+    "watashi_favorite_dakke_ok": watashi_favorite_dakke_ok,
     "nakya_ok": nakya_ok,
     "desire_query_ok": desire_query_ok,
     "desire_not_plan_ok": desire_not_plan_ok,

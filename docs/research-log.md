@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #467: favorite key mismatch lying-class bug修正+だっけ query
+
+- fact probe発見(**critical**): `私の好きな色は青`がgeneric pathでkey`好きな色`に格納される一方queryは`user:色`を引く——**書き込んだmemoryが永遠にretrieveできない**key不一致。`私の`有無でwrite pathが分岐していた。favorite側で私の/うちのstrip+generic側の除外をstrip後nameに適用し両側修正。query側`私の好きな色は何？`もprefix許容。
+- 副次bug: `好きな色は何だっけ`がinterrogativeのままfact WRITEにcanonicalizeされていた(interrogative-capture)——`何だっけ/かな/なの`形valueをfavorite_fact_partsでreject。
+- `って何だっけ`/`は何だっけ`recall query variant追加。
+- 検証: event **1124 assertions false 0**(新規3件)、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+- 教訓: write path分岐(prefix有無等)は必ずkey一致性をtestせよ——parse成功だけではretrieve不能に気づかない。
+
 ## 2026-12-12 #466: echo fallback noun-only化+probe総括
 
 - echo応答をpure noun topic(`ルギア`)限定に tightening——動詞/文末形(の/た/な/る/く/い/し/き/ます)やtime wordを含む「topic」は常にmalformed questionか節で、echoはnonsense。

@@ -541,6 +541,10 @@ def favorite_fact_parts(content):
     stripped = content.strip()
     if stripped.endswith("。"):
         stripped = stripped[:-1]
+    # single-user memory: `私の好きな色は青` is the same favorite fact as `好きな色は青`.
+    # without stripping here it fell through to the generic path and stored key `好きな色`
+    # while queries look up `user:色` — a written memory that can never be retrieved (lying-class)
+    stripped = re.sub(r"^(?:私|うち)の", "", stripped)
     correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
     if correction_prefix:
         stripped = correction_prefix.group("rest")
@@ -555,6 +559,11 @@ def favorite_fact_parts(content):
         return None
     value = match.group(2)
     if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ"):
+        return None
+    # interrogative-shaped values (`何だっけ`/`何かな`/`誰なの`) are recall questions, never
+    # fact values — without this `好きな色って何だっけ` canonicalizes into a fact WRITE with
+    # the question itself as the stored value (the interrogative-capture bug class)
+    if re.fullmatch(r"(?:何|なに|なん|誰|どこ|いつ|どれ|どんな)(?:だっけ(?:か)?|かな|なの|ですか|か)?", value):
         return None
     if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい)", value):
         return None
@@ -640,7 +649,7 @@ def generic_fact_parts(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")
         value = clause.group("value") or clause.group("value2") or clause.group("value3")
         if (
-            not name.startswith("好きな")
+            not personal_fact_key_name(name).startswith("好きな")
             and value not in PREFERENCE_PREDICATES
             and not negative_fact_value(value)
             and not volatile_time_fact_topic(name)
@@ -5620,7 +5629,7 @@ FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|っ
 VERIFICATION_INTERROGATIVE_RE = re.compile(r"何|なに|なん|どこ|いつ|どう|どんな|誰")
 
 
-FAVORITE_QUERY_RE = re.compile(r"好きな([^は？\s]{1,15}?)(?:は何ですか？|はなんですか？|は何なの？|はなんなの？|は何？|はなに？|はなん？|って何ですか？|ってなんですか？|って何なの？|ってなんなの？|って何？|ってなに？|ってなん？|は？|って？)")
+FAVORITE_QUERY_RE = re.compile(r"(?:私の|うちの)?好きな([^は？\s]{1,15}?)(?:は何ですか？|はなんですか？|は何なの？|はなんなの？|は何だっけ(?:か)?？?|はなんだっけ(?:か)?？?|って何だっけ(?:か)?？?|ってなんだっけ(?:か)?？?|は何？|はなに？|はなん？|って何ですか？|ってなんですか？|って何なの？|ってなんなの？|って何？|ってなに？|ってなん？|は？|って？)")
 
 
 def canonical_user_text(content):

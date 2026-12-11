@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #486: possessor key oracle+suffix retrieval
+
+- ペットprobe発見のlying-class bug: `ミケのご飯をあげた`記憶後`ご飯あげたっけ`でdenial——write topicがpossessor付き`ミケのご飯`でmemory-guided segmentation oracleが効かず、query topic`ご飯`とkey不一致。2段修正: (a)segmentation oracleにhead noun variant追加(parse側)、(b)consumerでkey suffix matching(retrieval側——`の`を含みquery topicで終わるkey)。
+- e2e: `ご飯あげたっけ`→`今朝ミケのご飯をあげた。`(truthful surface)。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #485: は-infix when-query+連れて行く+shadowing guard
 
 - `ワクチンはいつ打ったっけ`——は-infixとっけ終わり(？無し)をinfix_invertedに対応。**初回実装は2件のshadowing regression**(入籍日fact pathと`猫はいつ来る？`noise)を起こしbattery検出——episodic when-queryは過去動詞限定+日-ending topic除外のguard追加で修正。query拡張は既存pathとのshadowing test必須の教訓を再確認。

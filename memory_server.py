@@ -5196,6 +5196,16 @@ def parse_positive_woless_casual_event_query(content):
         return None
     body = match.group("body")
     topics = [key for key in experience_index.keys() if not key.startswith("__")]
+    # possessor-modified keys (`ミケのご飯`) can never oracle a query phrased by the head noun
+    # (`ご飯あげたっけ`) — index the head noun as an additional oracle term. the returned topic
+    # is the parsed one; the consumer's suffix matching joins the events back
+    oracle_topics = set(topics)
+    for key in topics:
+        if "の" in key:
+            head = key.rsplit("の", 1)[-1]
+            if head:
+                oracle_topics.add(head)
+    topics = sorted(oracle_topics)
     blocked_positions = set()
     for topic in sorted(topics, key=len, reverse=True):
         start = 0
@@ -6397,6 +6407,16 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
+                        if not topic_events:
+                            # possessor-modified keys: `ミケのご飯をあげた` indexes under `ミケのご飯`,
+                            # while the natural recall query is `ご飯あげたっけ` — the head noun is a
+                            # suffix of the key. matching is truthful: surfaces carry the full object
+                            for candidate_topic, candidate_events in experience_index.items():
+                                if candidate_topic.startswith("__") or candidate_topic == event_topic:
+                                    continue
+                                if candidate_topic.endswith(event_topic) and "の" in candidate_topic:
+                                    topic_events = list(candidate_events)
+                                    break
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)
                             casual_negative = parse_negative_casual_event_query(structured_query_body)

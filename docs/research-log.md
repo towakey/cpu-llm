@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #443: って-category-noun query(`ピカチュウってどんなポケモン？`)
+
+- #439の`はどんな<noun>？`のって-variant不足を実使用probeで発見し追加。event 1109 assertions false 0、realworld/reliability無退行。
+- 同probeで確認: attribute fallback(`ピカチュウの進化系は？`)はbase factでtruthful応答——relational composition(進化関係の推移的結合)は範囲外として正しく動作。
+
 ## 2026-12-11 #442: compound aspect分割(`かわいくて頭がいい`)
 
 - compound writeが全体1aspectとして格納されverification(`猫はかわいい？`)がmissするcorruption修正。`くて`(i-adj continuative、verbは使わないので安全)はstem+いへ復元し分割、`し`も分割。

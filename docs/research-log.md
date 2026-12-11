@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #472: active postponement forms+meta-op write遮断
+
+- `歯医者を木曜日に変更した`/`木曜日に変えた`/`じゃあ木曜日に変えた`をpostponement対応——active voice(`変えた/ずらした`)とを-topic、weekday target(time patternがにを内包するため外側にをoptional化)、interjection strip。redate flowが自然な日本語で完走。
+- corruption遮断: rescheduling動詞はplanに対するmeta-operationでeventではない——`歯医者を木曜日に変更した`がobject eventとして、`木曜日に変更した`がtopic`変更`としてgarbage記憶されるのを遮断。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #471: booking-action frame+muri cancel particle修正
 
 - 予約probe発見(**critical**): `来週の水曜日に歯医者の予約を入れた`が過去のbooking行為として格納され`来週の予定を教えて`に載らない——ユーザーが最も記憶してほしいappointment本体が見えない。booking frame追加: future time+`Xの予約を入れた/した/取った`はappointment surface`DATE+Xの予約`として格納(timeless bookingは従来通り過去memory)。`の予約`末尾をevent_is_future closed-setに追加(booking frame由来surfaceは構造上future-only)。

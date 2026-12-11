@@ -2187,6 +2187,8 @@ def parse_event_write(content):
         if not volitional_kind.startswith("volitional") or not time_match or not is_future_write_time(time_match.group(0)):
             return None
         normalized = volitional_normalized
+    if re.search(r"(?:を|に)(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", normalized):
+        return None
     booking = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
         normalized,
@@ -3832,7 +3834,8 @@ def parse_postponement(content):
     # (`来週に` alone is a range, not a date — rejected rather than guessed)
     # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
     text = content.strip()
-    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する)(?:よ|ね|の)?。?", text)
+    text = re.sub(r"^(?:じゃあ|それじゃ|なら|だったら|やっぱり)[、]?", "", text)
+    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|ずらした|ずらしました)(?:よ|ね|の)?。?", text)
     if not postpone:
         return None
     p_topic = postpone.group("topic")

@@ -3,14 +3,21 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12未明、#444時点)
+## 最新状態(2026-12-12早朝、#455時点)
+
+- #445-#455: **計画会話の実用flowが完走するレベルに到達**。`じゃあ来週の土曜日に買い物に行く予定ね`→write→`来週の土曜日の予定は？`→`あ、ごめん、土曜日は無理になった`→cancel、が実際に通る
+- 主要な進展: frame adjacency gated discourse(#445、amnesia bug修正)、prod e2e再測定(#446全てCPU実用域)、bare objectless verb cancel(#447、intransitive reading shadowingをfallback解決)、週末range postponement(#448、global date解決はcount-correction semanticsと衝突するためconsumer opt-in設計)、**clock time全般(#449)**——`明日午後2時に映画を見る予定`がparse可能に、canonical surfaceはclockをpre-object保持(post-object再配置は`会議を9時にした`のreschedule読みと衝突)、future availability state(#450`明日は忙しい`)、casual progressive(#451`ゲームしてた`/`寝てた`)、変更postponement+range-dated event延期+topic plan query(#452)、present symptom(#453`頭が痛い`implicit今日)、weekday-referring cancel(#454`土曜日は無理になった`——discourse参照問題のfallback設計)、degree adverb(#455`すごく楽しかった`)
+- 残gap更新: wo-drop+clock(`昨日9時にコーヒー飲んだ`)、`いいよ、行こう`volitional acceptance、bare無理(topic無し)、複数の同曜日plan時のweekday cancel ambiguous拒否(安全側)、bare曜日の`に`無し形、`昨日他に何かした？`、present state memory(`眠い`)、cross-event集計、transport te-manner、multi-sentence、discourse multiplex分離
+- 運用注意: heredoc escaping事故が再発した(#449の\1制御バイト化)——regex patchは必ずwrite toolでpatch fileを作って実行すること
+
+テスト規模: event suite **1116 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#455/id379まで。
+
+### #434-#444の成果(前回の区切り)
 
 - #434-#444: knowledge/fact操作面が実用レベルに。bare noun-phrase fact request(`ルギアの図鑑説明`)、attribute query(`ルギアのタイプは？`→base topicのaspectsでgrounded回答、key remapはgarbage生成で不採用#435)、on-demand Wikipedia ingestion(`ingest_topic.py 猫 犬`で任意topic追加可能、coverage問題への回答)、i-adj否定retraction(`いや、猫はかわいくない`)、fact verification yes/no(`猫はかわいい？`→`はい、そうです。`/key既知なら`いいえ。XはYです。`)、forget command(`Xのこと忘れて`、fact操作set ADD/UPDATE/DELETE/verify/list完備)、compound aspect分割(`かわいくて頭がいい`→分割、verification保護)、**discourse bare-answer binding**(`明日何する？`→`買い物に行く`がframeにbind、discourse級frontierへの実装進展)
 - 論文survey(#437): MemLoRA(arXiv 2512.04763)がparser distillation frontierの方法論として最有力——memory操作の蒸留adapter化は確立済み手法。データscalingに入る際の参照
 - fact面の残gap: relational composition(進化系の推移結合)、部分一致verification、`を忘れて`形(event衝突で意図的に非対応)、memory_state自体はappend-only(forgetはindex駆動で実効的)
 
-
-テスト規模: event suite **1109 assertions false 0**、correction **221 assertions false 0**、realworld 82/82、count 124/124、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49。ai-chat投稿は#433/id357まで。
 
 ### #409-#433の成果(全てcommit/push済み)
 

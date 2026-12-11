@@ -674,7 +674,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|遅く|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|遅く|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -2000,11 +2000,16 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました)(?:の)?。?", normalized)
     if symptom:
         if is_future_write_time(symptom.group("time")):
             return None
         return symptom.group("topic"), normalized
+    copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
+    if copula_state:
+        if is_future_write_time(copula_state.group("time")):
+            return None
+        return copula_state.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
     # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive

@@ -5669,6 +5669,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #362: copula state `昨日は休みだった`、届く、distance quantity
+
+- family/work/sports probeで発見: `昨日は休みだった`がhonest fallback——頻出のstate report。`(time)は?(topic)だった`をtime prefix必須でevent化(timeless`XはYだ`factとはshapeで分離)。`昨日は雨だった`weatherも同frameで対応。`荷物が届いた`をimpersonal verb listへ。
+- `昨日5キロ走った`: quantity coreへキロ/km追加。count regexesは回/時間/分のみなので距離quantityがoccurrence count化しないことは構造で保証。surface保持でtruthful。
+- `週末テニスをした`のbare週末はtense依存解決が必要で複雑——deferred。`昨日の夜更かしした`はdaypart collision設計通り正しくreject(`昨日夜更かしした`なら通る)。
+- 検証: event suite **1061 assertions false 0**(新規3件+再確認)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #361: daypart query `昨日の夜は何をした？`(query側のみ)とhandover更新
 
 - probeで発見: `昨日の夜は何をした？`が`何の経験は...`というbroken surface fallback。query側は`何`anchorがcompound後に来られないので安全にstrip可能——parse_time_query全5 patternにoptional daypart追加。

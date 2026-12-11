@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12、#508時点)
+## 最新状態(2026-12-12、#513時点)
 
 - #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
 - critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
@@ -12,12 +12,13 @@
 - **probe発見率の逓減継続**: 新規probeのunsupportedはbare answer(`20分くらい`)/habitual query(`いつもは何時に`)/synonymy(`旅行はいつだっけ`で沖縄行きplanにdenial——topic identityの設計級問題)/conjecture(`切れそう`)が中心。parserの浅いgapはほぼ消えた
 - #481-#487追加: future plan tense lie修正(#481 `予定でした`——bare month-day再推論が2025に着地、stored metadata authoritative化)、から-clock existence(#482 topic混入)+copula noun拡張(3サイト同時)、existence yes/no(#483)、なんだっけ/何歳fact query(#484)、は-infix when-query+連れて行く(#485 shadowing guard付き——query拡張は過去動詞限定+日-ending topic除外が標準mitigation)、**possessor key oracle(#486 `ミケのご飯`が`ご飯あげたっけ`でretrieve)**、濡れた+でも/だって/結局(#487)。probeは買い物/健康/飲み会/通勤/旅行/仕事/ペット/天気/日常の9領域消化で発見率は逓減——残りはsynonymy/bare answer/negative state/attribute routing等の設計級
 - #488-#497追加: **訂正flow完成度向上**(filler interjection訂正、weekday date訂正の方向推論lying修正、bare favorite-value訂正——event write時のfavorite context resetでshadowing回避)、**arrangement lifecycle開通**(#490 arranged-future past form`来週有給取った`——decision verb lexicon限定、generic derivationは3 regressionで撤廃、#494 active cessation`Xをキャンセルした`)、infix adjunct query lying修正+1文字companion(#492)、present symptom今日時間語+`今頭`corruption guard(#493)、adjective-prefixed object retrieval(#495-496`新しいゲーム`——extraction-level正規化でwhen-queryも通過)、schedulable arrival(#497`明日荷物が届く`)。negative result: hiragana動詞casual write(#491——`なかった`が`かった`にmatchする語尾衝突で12 regression、形態素解析なしでは区別不能)
+- #509-#513追加: **possessor-transparent extraction(#509 lying-class——retrieval層とfilter層の不一致、`推しのCD`/`ミケのご飯`)**、multi-segment attributive(#510)、meal-frame nouns(#511`昼飯はそばを食べた`——日報頻出)、**copula-state recall(#512 lying-class——oracle garbage probe`最悪をだった`+filter copula無知の2連鎖、感情state共有はcompanion中核)**、weather adjectives(#513`今日は暑かった`——small-talk最頻出)。教訓: マッチング規則は全層で共有必要
 - #503-#508追加: correction-path noise(#503 misinformation class)、**bare object replacement訂正(#504`いや、うどんだった`+reindex)**、correction filler`そうじゃなくて`+emphasis-わ date訂正(#505——raw/normalized配管の罠)、verb-form object訂正(#506`いや、うどん食べた`——action一致gating)、existence-flavored day listing(#507`明日は何がある？`)、prod e2e再測定(#508 event query 17ms、CPU実用域維持)
 - #498-#502追加: communication obligation stems(#498`山田さんに連絡しなきゃ`——objectはtarget personでtopicではない、past frameとindex分裂回避)、**malformed-input corruption guards(#500)**——typo入力のgarbage memory化4経路(particle重複/time直後particle/time重複/動詞reduplication)を遮断、epistemic marker(かも/はず/気がする等)は既に正しくrejectと確認。trailing emoji strip(#501`食べた😋`でwrite喪失——実chat頻出なので実害大)+stretched interjection。**query-side noise robustness(#502 lying-class)**——`えーっとカレーいつだっけ`がinterjection融合で既存記憶denial、って-topicalization、query中emoji。query parser入口でのstripが必須(probe pathはraw contentから構築するのでupstream stripでは届かない)
 - 教訓追加: `とと`をparticle重複guardに入れると`おととい`/`友達ととても`を踏む自明なfalse positive——battery即検出。guardはを/は/が/に/へのみ。残件: `カレーいつだっけ！`(語尾！when-query、positive-confirmation filterとの絡み、marginal)
 - 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1124+ assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#508/id432まで。
+テスト規模: event suite **1124+ assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#513/id437まで。
 
 ### #456-#466の成果(前々回の区切り)
 

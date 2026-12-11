@@ -3,14 +3,16 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12早朝、#455時点)
+## 最新状態(2026-12-12、#466時点)
 
-- #445-#455: **計画会話の実用flowが完走するレベルに到達**。`じゃあ来週の土曜日に買い物に行く予定ね`→write→`来週の土曜日の予定は？`→`あ、ごめん、土曜日は無理になった`→cancel、が実際に通る
-- 主要な進展: frame adjacency gated discourse(#445、amnesia bug修正)、prod e2e再測定(#446全てCPU実用域)、bare objectless verb cancel(#447、intransitive reading shadowingをfallback解決)、週末range postponement(#448、global date解決はcount-correction semanticsと衝突するためconsumer opt-in設計)、**clock time全般(#449)**——`明日午後2時に映画を見る予定`がparse可能に、canonical surfaceはclockをpre-object保持(post-object再配置は`会議を9時にした`のreschedule読みと衝突)、future availability state(#450`明日は忙しい`)、casual progressive(#451`ゲームしてた`/`寝てた`)、変更postponement+range-dated event延期+topic plan query(#452)、present symptom(#453`頭が痛い`implicit今日)、weekday-referring cancel(#454`土曜日は無理になった`——discourse参照問題のfallback設計)、degree adverb(#455`すごく楽しかった`)
-- 残gap更新: wo-drop+clock(`昨日9時にコーヒー飲んだ`)、`いいよ、行こう`volitional acceptance、bare無理(topic無し)、複数の同曜日plan時のweekday cancel ambiguous拒否(安全側)、bare曜日の`に`無し形、`昨日他に何かした？`、present state memory(`眠い`)、cross-event集計、transport te-manner、multi-sentence、discourse multiplex分離
-- 運用注意: heredoc escaping事故が再発した(#449の\1制御バイト化)——regex patchは必ずwrite toolでpatch fileを作って実行すること
+- #456-#466: **lying-class bugの連鎖修正とprobe駆動の精度向上**。計画会話・雑談・家族・料理の4シナリオprobeでrecall系(`先週の土曜日って何してたっけ`→正確な日付付き回答)は一貫して正しく動作することを確認
+- critical修正群: future_copula verbatim格納でbare曜日eventが`来週の予定を全部教えて`から漏れるlying bug(#458)→全verbatim frameのcanonical化(#459)→surface marker消失でyear推論が**去年に着地**するbug(#459)→undated events sort氾濫でdated plansがlistingから押し出されるbug(#459)と3連鎖。interrogative wo-drop write汚染(#463`昨日の夜は何してたの`がtopic`何`で記憶)、`何するか決めた`の過去方向誤routing(#464)、nakya intransitive stem object-binding corruption(#461)
+- 応答quality: anti-parroting(#462/466——長文・疑問詞・動詞終止形のecho抑制、noun topicのみecho)、sentence-final よ strip拡張+present-day adj state(#460`忙しい`=`今日忙しい`)、social noise拡充、うん/ええ interjection(#465)
+- **重要な構造的結論(#466)**: 4probe連続で同じ壁——unsupportedは全てdiscourse依存bare answer(`チキンカレーだよ`/`じゃがいもと人参と玉ねぎ`/`今月3回目だよ`)。parser coverageのlong-tailはほぼ尽きた。会話qualityの最大leverageはutterance-level discourse(#457のbare adjunct bindingが第一歩、#444のbare verb bindingが存在)
+- deferred確認: timeless つもり/ことにした、comma-compound第2節、三人称reported speech、bare approximate date answer、`また`repetition、invitation/negotiation acts(`行かない？`/`でどう？`)、negative plan statement(`明日は特にない`)
+- 運用注意: heredoc escaping事故はpatch file方式で回避継続中。`DISCOURSE_FRAME_ADJACENT = False`等の重複出現anchorにはmulti-line anchor必須
 
-テスト規模: event suite **1116 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#455/id379まで。
+テスト規模: event suite **1121 assertions false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。ai-chat投稿は#466/id390まで。
 
 ### #434-#444の成果(前回の区切り)
 

@@ -1155,6 +1155,9 @@ post("昨日神饌を食べた")
 nanika_ok = "神饌" in post("昨日何かした？")
 tte_nanika_ok = "神饌" in post("昨日って何かした？")
 dekigoto_ok = "神饌" in post("昨日の出来事は？")
+post("明日法要に行く予定です")
+nanika_yotei_ok = "法要" in post("明日何か予定ある？")
+bare_yotei_ok = "法要" in post("明日予定ある？")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2361,6 +2364,8 @@ result = {
     "nanika_ok": nanika_ok,
     "tte_nanika_ok": tte_nanika_ok,
     "dekigoto_ok": dekigoto_ok,
+    "nanika_yotei_ok": nanika_yotei_ok,
+    "bare_yotei_ok": bare_yotei_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

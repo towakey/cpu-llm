@@ -269,6 +269,7 @@
 ### 学習運用ルール(必読)
 
 - **documented recipe厳守**: ASSOC_RATIO=0.0 EPISODIC_RATIO=0.4 NEGATIVE_RATIO=0.6 DELIM_RATIO=0.35 REPEAT_RATIO=0.25 NOVEL_KIND_RATIO=0.8 VARIETY_RATIO=0.5 PREFIX_RATIO=0.5 KANJI_RATIO=0.3 REALWORD_RATIO=0.2、INIT_CHECKPOINT=checkpoints/japanese_greedy640_mem64_v7_seed1337.pt、MAX_ITERS=1500、BATCH_SIZE=32、TRAIN_DEVICE=cuda、DATA_DIR=data/japanese_greedy640。低NOVEL_KIND_RATIOはretrieval回路を破壊(scaling 1/49壊滅事故あり)。ASSOC_RATIOはscript default 0.1なので明示必須
+- **arch env必須**: scriptはarch flagをinit checkpointから引き継がずenvで再指定しないとcopy-cache無しの別物を学習する(2026-12-11にwidth256初回runをこの罠で破棄)。`TOKEN_KEY=1 MEMORY_AFTER_ATTENTION=1 NGRAM_KEY=1 TRIGRAM_KEY=1 SPARSE_KEY=1 REPEAT_KEY=1 LENGTH_KEY=1 COPY_CACHE=1 CACHE_GATE=1 HIDDEN_KEY=1 SPLIT_KEY_SCORE=1 MEMORY_KIND=dual MEMORY_DIM=64 QUERY_UPDATE=0`を必ず付ける
 - 学習は1本ずつserialで(並行効率は未検証——誤記訂正済み)
 - evalenv.shのsource必須。MSYS quirk: child bash script内exportはpythonに伝播しない——inline env varかsourceで起動
 - 採用条件: 全benchmark無退行+CPU実用性確認

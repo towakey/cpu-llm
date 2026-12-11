@@ -5465,6 +5465,16 @@ def casual_structured_query_body(content):
     return content
 
 
+def parse_clock_query(content):
+    match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")の)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は)?何時(?:から|まで|ごろ|頃)?(?:だっけ|かな|なの)?(?:か)?[?？]", content.strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    if topic in ("何", "なに", "いつ", "どこ", "誰"):
+        return None
+    return topic
+
+
 def parse_future_yesno_plan_query(content):
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
@@ -6211,6 +6221,31 @@ class Handler(BaseHTTPRequestHandler):
                         DISCOURSE_LAST_EVENT_DATE = plan_rows[-1][0] if plan_rows else None
                         DISCOURSE_LAST_TIME_WORD = None
                         DISCOURSE_LAST_EVENTS = plan_events
+                    elif parse_clock_query(c):
+                        clock_topic = parse_clock_query(c)
+                        clock_events = []
+                        for candidate_topic, candidate_events in experience_index.items():
+                            if candidate_topic.startswith("__"):
+                                continue
+                            if clock_topic not in candidate_topic and not any(clock_topic in event for event in candidate_events):
+                                continue
+                            for event in candidate_events:
+                                if clock_topic in event or clock_topic in candidate_topic:
+                                    clock_events.append(event)
+                        clock_found = None
+                        clock_event = None
+                        for event in clock_events:
+                            clock_match = EVENT_CLOCK_TIME_RE.search(event)
+                            if clock_match:
+                                clock_found = clock_match.group(0).rstrip("に")
+                                clock_event = event
+                                break
+                        if clock_found and clock_event:
+                            unknown_reply = clock_event + "。"
+                        elif clock_events:
+                            unknown_reply = clock_events[-1] + "。"
+                        else:
+                            unknown_reply = "その予定は覚えていません。"
                     elif parse_future_yesno_plan_query(c):
                         yn_time, yn_object, yn_verb = parse_future_yesno_plan_query(c)
                         yn_canonical = canonical_time_word(yn_time, future=True)

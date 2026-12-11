@@ -3289,6 +3289,11 @@ def parse_fact_retraction(content):
     return None
 
 
+DATE_ONLY_CORRECTION_RE = re.compile(
+    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:だ|だった|です|だよ)?[。]?$"
+)
+
+
 def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
@@ -3363,6 +3368,30 @@ def parse_event_correction(content):
         base_count = event_count_on_date(old_event, target_date) if target_date else event_count(old_event)
         reduced_count = max(base_count - parse_count_text(bare_reduction.group("count")), 0)
         return "count", topic, old_event, reduced_count, target_date
+    date_only = DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
+    if date_only:
+        # date-only correction (`いや、一昨日だった`): like bare counts it has no topic evidence,
+        # so it needs the live discourse target. an explicit old time must match the event's
+        # current prefix, otherwise the user is correcting some other event
+        if not DISCOURSE_LAST_EVENT or not topic_for_event(DISCOURSE_LAST_EVENT) or len(DISCOURSE_LAST_EVENTS) != 1 or DISCOURSE_LAST_EVENTS[0] != DISCOURSE_LAST_EVENT:
+            return None
+        topic, old_event, target_date = bare_correction_target()
+        if not old_event:
+            return None
+        new_time = canonical_time_word(date_only.group("newtime"))
+        old_time_input = date_only.group("oldtime")
+        current_prefix = event_time_prefix(old_event).rstrip("に")
+        if old_time_input and canonical_time_word(old_time_input).rstrip("に") != current_prefix:
+            return None
+        if new_time.rstrip("に") == current_prefix:
+            return None
+        # range words and multi-date events make the target date ambiguous; restrict to
+        # day-resolvable times and single-date events rather than guessing
+        if not time_target_date(new_time):
+            return None
+        if len(stored_event_dates(old_event)) != 1:
+            return None
+        return "redate", topic, old_event, new_time, target_date
     date_topic_polarity = DATE_TOPIC_POLARITY_RE.fullmatch(raw_rest)
     if date_topic_polarity:
         return dated_polarity_correction(date_topic_polarity.group("topic"), date_topic_polarity.group("time"), date_topic_polarity.group("action"))
@@ -4890,6 +4919,17 @@ def latest_user_memory_text(messages):
                         # representative and make its count the total for the semantic group
                         collapse_semantic_past_event_group(topic, event)
                         set_event_count(event, count, target_date)
+                        save_experience_index(experience_index)
+                elif kind == "redate":
+                    _, topic, event, new_time, _target_date = event_correction
+                    prefix = event_time_prefix(event)
+                    rest_surface = event[len(prefix):] if prefix else event
+                    new_event = new_time + rest_surface
+                    # date metadata is keyed by surface but still holds the OLD resolved date
+                    # after the surface swap; redate moves the occurrence itself, so rebuild it
+                    total = sum(event_date_counts(event).values()) or 1
+                    if replace_experience_event_surface(topic, event, new_event):
+                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {time_target_date(new_time): total}
                         save_experience_index(experience_index)
                 else:
                     _, topic, event, target_date = event_correction

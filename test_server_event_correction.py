@@ -304,6 +304,15 @@ negative_correction_action_mismatch = srv.parse_event_correction("いや、7日�
 negative_correction_particle_mismatch = srv.parse_event_correction("いや、4日前歯医者へ行きませんでした") is None
 srv.memory_state = None
 negative_correction_mismatch_query = post("コンサートの経験は？")
+redate_w = post("昨日謡曲を見た")
+redate_c = post("いや、一昨日だった")
+redate_ototoi = post("一昨日何をした？")
+redate_kinou = post("昨日何をした？")
+redate_moved = "謡曲" in redate_ototoi and "謡曲" not in redate_kinou
+redate_swap_w = post("昨日素謡を聞いた")
+redate_swap_c = post("いや、昨日じゃなくて一昨日だ")
+redate_swap_q = post("一昨日何をした？")
+redate_swap_ok = "素謡" in redate_swap_q
 jitsuha_write = post("実は蛇はかっこいい")
 jitsuha_query = post("蛇は？")
 jitsuha_key_ok = "かっこいい" in jitsuha_query and "実" not in srv.knowledge_index
@@ -525,6 +534,8 @@ result = {
     "negative_correction_mismatch_exact": negative_correction_mismatch_query == "7日前コンサートを母と見た。",
     "negative_correction_mismatch_actual": negative_correction_mismatch_query,
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
+    "redate_moved": redate_moved,
+    "redate_swap_ok": redate_swap_ok,
     "jitsuha_key_ok": jitsuha_key_ok,
     "jitsuha_comp_rejected": jitsuha_comp_rejected,
     "birthday_itsu_ok": "4月1日" in birthday_itsu,

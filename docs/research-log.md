@@ -5664,6 +5664,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #353: date-only correction `いや、一昨日だった`
+
+- correction probeで発見: `いや、一昨日だった`/`いや、昨日じゃなくて一昨日だ`がhonest fallback——date修正は自然な訂正で頻出。discourse live target必須(bare countと同じ単一candidate rule)で、surfaceのtime prefix swap+**date metadataのrebuild**が必要だった——最初の実装はsurfaceだけswapしてmetadataが旧dateのままmoveしなかった(query verificationで検出)。range word/multi-date eventはambiguousなのでreject。explicit old time指定時はcurrent prefixとの一致を検証。
+- 検証: correction 211 assertions false 0(新規2件含む)、event 1038、count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `いや、母と見た`のadjunct追加correction、multi-date event redate、range-word redate。
+
 ## 2026-12-11 #352: `他には？` follow-up listing
 
 - time-frame queryの直後の`他には？`を解決: 同一frameのうち既に提示したevent(DISCOURSE_LAST_EVENTS)を除く残りをlist。全件提示済みなら`他にはありません。`(truthful)。frame無し/不確実な場合はhonest fallback。query→follow-up chainとcapped listing(MAX_EVENTS超過)の残件提示が主な効用で、writeを挟むとframeがreseatされる設計(bare correction優先の既存semantics)はdocumented limitation。

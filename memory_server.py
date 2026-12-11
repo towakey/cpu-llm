@@ -4200,6 +4200,16 @@ def parse_event_correction(content):
         if not old_event:
             return None
         return "delete", topic, old_event, target_date
+    bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
+    if bare_object and DISCOURSE_WRITE_ADJACENT_EVENT:
+        new_object = bare_object.group("object")
+        if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object):
+            old_event = DISCOURSE_WRITE_ADJACENT_EVENT
+            topic = topic_for_event(old_event)
+            if topic and "を" in old_event and new_object != topic:
+                dates = sorted(event_date_counts(old_event))
+                target_date = dates[-1] if dates else None
+                return "object_replace", topic, old_event, new_object, target_date
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))
@@ -6067,6 +6077,18 @@ def latest_user_memory_text(messages):
                         # representative and make its count the total for the semantic group
                         collapse_semantic_past_event_group(topic, event)
                         set_event_count(event, count, target_date)
+                        save_experience_index(experience_index)
+                elif kind == "object_replace":
+                    _, topic, event, new_object, _target_date = event_correction
+                    prefix = event_time_prefix(event)
+                    rest_surface = event[len(prefix):] if prefix else event
+                    _object_part, action_part = rest_surface.rsplit("を", 1)
+                    new_event = prefix + new_object + "を" + action_part
+                    old_dates = dict(event_date_counts(event))
+                    delete_experience_event(topic, event)
+                    write_experience_event(new_object, new_event)
+                    if old_dates:
+                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = old_dates
                         save_experience_index(experience_index)
                 elif kind == "adjunct_add":
                     _, topic, event, insertion, _target_date = event_correction

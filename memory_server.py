@@ -1115,7 +1115,17 @@ def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
-    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", strip_trailing_noise(content.strip()))
+    text = strip_trailing_noise(content.strip())
+    # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
+    # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
+    for _ in range(3):
+        stripped = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        # あと strips with optional comma (time reading always carries で/から/は); the others
+        # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
+        stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|そうだ(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
+        if stripped == text:
+            break
+        text = stripped
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
@@ -4519,7 +4529,7 @@ def parse_count_experience_query(content):
     return None
 
 
-WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか)?？$")
+WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか|だっけ|かな|っけ)?？$")
 
 
 def parse_temporal_experience_query(content):

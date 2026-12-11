@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+ato_write = post("あと、佃煮を作った")
+ato_query = post("佃煮の経験は？")
+ato_stored_ok = "佃煮を作った" in ato_query
+sousou_write = post("そうそう、あと薪割りをした")
+sousou_query = post("薪割りの経験は？")
+sousou_stored_ok = "薪割りをした" in sousou_query
+ato_time_safe = srv.parse_event_write("あとで映画を見る") is None
 guzen_write = post("昨日偶然文楽を見た")
 guzen_query = post("文楽を見た？")
 guzen_stored_ok = "昨日文楽を見た" in guzen_query
@@ -2192,6 +2199,9 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "ato_stored_ok": ato_stored_ok,
+    "sousou_stored_ok": sousou_stored_ok,
+    "ato_time_safe": ato_time_safe,
     "guzen_stored_ok": guzen_stored_ok,
     "guzen_ok": guzen_ok,
     "tamatama_ok": tamatama_ok,

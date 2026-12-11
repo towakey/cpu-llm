@@ -5664,6 +5664,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #344: continuation interjection `あと、/そうそう、/それと、/そうだ、`
+
+- daily-report probeで発見: `あと、カレーを作った`/`そうそう、あと犬の散歩をした`がhonest fallbackでmemory喪失。日報styleの列挙continuation markerは実用頻出。comma保持の`そうそう`等と、comma無しでも時間readingが常に`で/から/は`を伴う`あと`をiterative strip(3回まで、stacked対応)。`そうだね`等のcontent useはcomma必須で保護、`あとで映画を見る`は引き続き非対応(vague future)。
+- 検証: event suite 1021 assertions false 0(新規3件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: topic-`も` additive(`カレーも作った`、noun-も衝突の設計検討中)、`Xがある`plan existence(`来週検診がある`)、casual when-query(`映画見たのいつだっけ`)、movement cancel cross-frame(`やっぱりランチは行かない`)。
+
 ## 2026-12-11 #342: fusion防止adverb追加と`また`の設計判定理解
 
 - multi-turn probeで発見: `昨日偶然映画を見た`/`たまたま`/`ちょうど`が`偶然映画`等のfake topicに融合するcorruption。`偶然/たまたま/ちょうど/ついに/遂に`をEVENT_LEAD_ADVERB_REへ追加してstrip。

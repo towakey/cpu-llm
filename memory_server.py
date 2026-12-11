@@ -5481,6 +5481,12 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:は|の)?予定(?:が)?(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
+    # `何するか決めた？`/`考えてる？`/`かな` asks about FUTURE plans (the decision or the plan
+    # itself), never a past event — without this the verb-recall pattern below eats the た of
+    # 決めた and answers with past-direction memories, the wrong frame entirely
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?するか(?:決めた|決めました|考えて(?:る|いる|います)|かな)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
     # verb-specific object recall `昨日何を見たっけ？` — without this the positive parser
     # fabricates a 何-topic query and LIES empty. the day listing is truthful (the watched
     # items are in it); verb filtering would be better but needs action-keyed retrieval
@@ -5981,6 +5987,13 @@ class Handler(BaseHTTPRequestHandler):
                 "うんうん": "はい。",
                 "わかる": "そうですね。",
                 "わかるわ": "そうですね。",
+                "それは疲れるね": "そうですね。",
+                "それは疲れる": "そうですね。",
+                "早いね": "そうですね。",
+                "楽しみだね": "そうですね。",
+                "楽しみ": "そうですね。",
+                "大変だね": "そうですね。",
+                "大変だったね": "そうですね。",
                 "そうなんだ": "そうです。",
                 "そうだよ": "そうですね。",
                 "そうだね": "そうですね。",

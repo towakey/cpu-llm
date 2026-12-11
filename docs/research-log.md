@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #464: `何するか決めた`future direction修正+social noise
+
+- probe発見lying-adjacent: `土曜日は何するか決めた？`がverb-recall patternの`た`に食われて**過去方向**の経験queryに誤routingされ、`12月5日の経験はまだ覚えていません`と答えていた(来る土曜の話なのに先週の土曜を参照)。`何するか決めた/考えてる/かな`はfuture-plan queryとして優先pattern化。e2eで正しく`12月12日友達とカラオケに行く予定`と応答。
+- social noise追加: それは疲れるね/早いね/楽しみだね/大変だね系。
+- probe記録(deferred): `朝から会議が3つもあって疲れた`(counter+も+causal)、`午前中に`daypart detail existence書き込みでdrop(day-level設計通りだが情報損失)、`午後は休みを取ったから家でゆっくりする`はcausal compoundのまま格納(truthfulだが分解なし)。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #463: casual interrogative wo-drop write汚染遮断+の-ending query
 
 - 雑談probe続きで**critical**発見: `昨日の夜は何してたの`がevent WRITEされtopic`何`で記憶される#419級汚染がwo-drop casual形で残存。bare 何/なに直接+動詞stemは常にinterrogativeなので位置不問でreject(`何か/何を/何が`は除外)。`昨日何食べた`も遮断。

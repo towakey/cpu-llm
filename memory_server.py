@@ -3804,6 +3804,20 @@ def parse_postponement(content):
 
 
 def parse_event_correction(content):
+    bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{2,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", content.strip())
+    if bare_adjunct and DISCOURSE_WRITE_ADJACENT_EVENT:
+        old_event = DISCOURSE_WRITE_ADJACENT_EVENT
+        topic = topic_for_event(old_event)
+        dates = sorted(event_date_counts(old_event))
+        target_date = dates[-1] if dates else None
+        if topic and old_event and "を" in old_event:
+            rest_surface = old_event[len(event_time_prefix(old_event)):]
+            action_part = rest_surface.rsplit("を", 1)[-1]
+            no_existing_adjunct = not re.search(r"[とでにへ]", action_part)
+            if no_existing_adjunct:
+                insertion = (bare_adjunct.group("companion") + "と" if bare_adjunct.group("companion") else "") + (bare_adjunct.group("place") + "で" if bare_adjunct.group("place") else "")
+                if insertion:
+                    return "adjunct_add", topic, old_event, insertion, target_date
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
         return None
@@ -4077,6 +4091,7 @@ DISCOURSE_LAST_TIME_WORD = None
 DISCOURSE_LAST_EVENTS = []
 DISCOURSE_FRAME_SOURCE = None
 DISCOURSE_FRAME_ADJACENT = False
+DISCOURSE_WRITE_ADJACENT_EVENT = None
 
 
 def event_count(event):
@@ -5826,7 +5841,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @serialized_request
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -5857,6 +5872,26 @@ class Handler(BaseHTTPRequestHandler):
                         break
             else:
                 DISCOURSE_FRAME_ADJACENT = False
+            DISCOURSE_WRITE_ADJACENT_EVENT = None
+            if len(frame_user_indices) >= 2:
+                scan_back = 0
+                for index in reversed(frame_user_indices[:-1]):
+                    scan_back += 1
+                    if scan_back > 3:
+                        break
+                    prev_content = message_content(msgs[index]).strip()
+                    parsed_prev = parse_event_write(prev_content)
+                    if not parsed_prev:
+                        multi_prev = parse_event_write_multi(prev_content)
+                        if multi_prev and len(multi_prev) == 1:
+                            parsed_prev = multi_prev[0]
+                    if parsed_prev:
+                        ptopic, pevent = parsed_prev
+                        if pevent in experience_index.get(ptopic, []):
+                            DISCOURSE_WRITE_ADJACENT_EVENT = pevent
+                        break
+                    if not prev_content.endswith(("？", "?")):
+                        break
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
             # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
             # ungrounded garbage at real cost, the same reason fact unknowns are deterministic

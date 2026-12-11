@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #457: bare adjunct answer(`駅前のカフェで`)
+
+- 実使用probeの核心flow: `明日ランチを食べる`→`どこで？`→`駅前のカフェで`がadjunct additionとしてbindされ`明日ランチを駅前のカフェで食べる予定`に。write-adjacency設計: 直前のuser messageがwriteまたはinterrogative経由のwrite chain(3件までscan)、targetはwriteされたevent自体。object event限定(movementはcanonical adjunct orderが曖昧)、no-existing-adjunct gate踏襲。
+- negative/残件: adjunct answer後のchain継続(`母と`を続けて追加)は未対応——adjunct適用でsurfaceが変わりwrite membership判定が外れるため。movement eventへのadjunct addition。
+- 検証: event 1116 assertions false 0、correction/count 0 false、crowding 20/20+7/7、weekmonth/realworld/reliability無退行。
+
 ## 2026-12-12 #456: bare daypart-scoped query(`午後は何したの？`)
 
 - bare daypart queryをimplicit今日解決——write側のbare daypart expansionと整合。day-level memoryはdaypartでfilterできないため回答は当日全件(impreciseだがtruthful、documented limitation)。

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #393: topic evaluation(`映画は面白かった`)対応
+
+- enjoyment reportの最頻出form。`は`必須でself-state adj frameと区別、positive lexiconのみ(verb negative scope specsとは無関係——形容詞評価はpositive-past)。timelessも許容(object eventのtimeless designと同じ保守degradation)。
+- retrievalは既存listing経路で動くことを確認(`昨日何かした？`/`映画の経験は？`両方に出る)——専用queryは不要と判断。
+- 検証: event suite **1102 assertions false 0**、correction 219/219無退行。
+
 ## 2026-12-11 #392: `じゃあおやすみ`leading noise対応
 
 - 挨拶/社交noiseのleading`じゃあ`/`それじゃ`/`じゃ`をstripしてlookup。remainderがnoise tableにある場合のみ適用なのでquery corruption無し。

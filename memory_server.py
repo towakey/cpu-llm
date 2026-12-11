@@ -2114,6 +2114,14 @@ def parse_event_write(content):
         if is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
+    # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
+    # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
+    # positive lexicon only, same negative-scope reasoning as adj_state
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)は(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", normalized)
+    if topic_eval:
+        if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
+            return None
+        return topic_eval.group("topic"), normalized
     # desire `沖縄行きたい`/`寿司食べたい` — a stated wish, NOT a plan: surface verbatim keeps the
     # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the
     # dedicated desire query. timeless is fine: a wish is not date-bound

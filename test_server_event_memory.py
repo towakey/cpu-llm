@@ -1199,6 +1199,9 @@ srv.memory_state = None
 desire_query_ok = "能楽" in post("やりたいことある？")
 srv.memory_state = None
 desire_not_plan_ok = "能楽" not in post("予定を全部教えて")
+post("昨日落語は面白かった")
+srv.memory_state = None
+topic_eval_ok = "面白かった" in post("昨日何かした？")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2426,6 +2429,7 @@ result = {
     "nakya_ok": nakya_ok,
     "desire_query_ok": desire_query_ok,
     "desire_not_plan_ok": desire_not_plan_ok,
+    "topic_eval_ok": topic_eval_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

@@ -2146,9 +2146,9 @@ def parse_event_write(content):
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)
     # positive forms only: negative forms collide with the negative-scope reject specs
     # (negative type/range must stay rejected), and 疲れた is the intransitive frame's job
-    adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", normalized)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった)(?:の)?。?", normalized)
     if adj_state:
-        if is_strictly_future_write_time(adj_state.group("time")):
+        if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
@@ -5131,7 +5131,7 @@ def parse_time_query(content):
     if match:
         return match.group(1), True
     # `明日予定ある？` — bare plan existence question, same listing answer
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?予定(?:が)?(?:ある|あります)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:は|の)?予定(?:が)?(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
     # verb-specific object recall `昨日何を見たっけ？` — without this the positive parser

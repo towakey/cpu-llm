@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #415: queryの-form + timeless adj state + full battery確認
+
+- `今週の予定ある？`のの-form plan existence query——最も自然な形が抜けていた。
+- timeless bare adj state(`嬉しかった`/`楽しかった`)を#410と同じundated semanticsで受け入れ——日報で頻出。lexiconは小さくpositive-onlyなのでambiguity risk限定。
+- **full battery再確認**(core path変更累積の保険): crowding 20/20+7/7 exact、count correction 115/115、weekmonth/relative/absolute/reliability全pass、realworld 82/82。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #414: `出かけた` movement対応
 
 - `散歩に出かけた`/`買い物に出かけた`——出かける familyをmovement lexiconへ(日常で非常に頻出)。household scan 30項目でgapは僅か2件まで縮小。coverage long-tailはほぼ収束しつつある。

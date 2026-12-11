@@ -5669,6 +5669,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #360: progressive past `寝ていた`とadjective state report `忙しかった`
+
+- weekend outing probeで発見: `昨日寝ていた`/`昨日働いていた`/`昨日仕事が忙しかった`がhonest fallback——日報で頻出。progressiveはactivity-in-progress memoryとしてplain pastと同topicへ(te-formはgodan音便でlexicon依存なので列挙、tekita lesson)。objectless activity verbsにも主要6動詞追加。`忙しかった/楽しかった`はsymptom/impersonal frameのverb alternationへ(negative forms含む)。
+- `一日中`/`ずっと`をlead adverb stripへ追加——duration情報の喪失だがstored surfaceの主張は**弱く**なる方向なのでtruth-preserving(保守設計と整合)。
+- 検証: event suite **1056 assertions false 0**(新規3件含む)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `昨日の夜`daypart付きtime word、`一昨日から風邪をひいている`継続state、`週末`bare time word、object verb progressiveのquery cross-form未検証。
+
 ## 2026-12-11 #359: impersonal event `雨が降った`/`バスが遅れた`
 
 - probeで発見: `昨日雨が降った`/`昨日電車が止まった`/`昨日バスが遅れた`がhonest fallback——日記・日報で頻出のimpersonal-subject event。symptom frameと同構造なのでverb alternationを共有lexiconへ拡張(降った/遅れた/止まった/終わらなかった+敬体)。past形のみ・time必須・surface verbatimはsymptomと同じ設計。

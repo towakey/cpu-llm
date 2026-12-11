@@ -1109,6 +1109,13 @@ impersonal_query = post("昨日何があった？")
 impersonal_ok = "雨が降った" in impersonal_query
 impersonal_bus_ok = srv.parse_event_write("昨日バスが遅れた") is not None
 impersonal_future_rejected = srv.parse_event_write("明日雪が降った") is None
+prog_write = post("昨日働いていた")
+prog_query = post("昨日何をした？")
+prog_ok = "働いていた" in prog_query
+prog_read_ok = srv.parse_event_write("昨日読んでいた") is not None
+adjstate_write = post("昨日仕事が忙しかった")
+adjstate_query = post("昨日何があった？")
+adjstate_ok = "仕事が忙しかった" in adjstate_query
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2283,6 +2290,9 @@ result = {
     "impersonal_ok": impersonal_ok,
     "impersonal_bus_ok": impersonal_bus_ok,
     "impersonal_future_rejected": impersonal_future_rejected,
+    "prog_ok": prog_ok,
+    "prog_read_ok": prog_read_ok,
+    "adjstate_ok": adjstate_ok,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

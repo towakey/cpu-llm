@@ -834,6 +834,36 @@ for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
     EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[0]] = activity_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[1]] = activity_topic
 
+# progressive past (`寝ていた`/`働いていた`): activity-in-progress memory, same topic as the
+# plain past. te-forms are lexicon-dependent (godan euphony), so enumerated not generated
+EVENT_INTRANSITIVE_PROGRESSIVE = {
+    "疲れていた": "疲れ", "疲れていました": "疲れ",
+    "寝ていた": "寝", "寝ていました": "寝",
+    "起きていた": "起き", "起きていました": "起き",
+    "走っていた": "走り", "走っていました": "走り",
+    "歩いていた": "歩き", "歩いていました": "歩き",
+    "泳いでいた": "泳ぎ", "泳いでいました": "泳ぎ",
+    "遊んでいた": "遊び", "遊んでいました": "遊び",
+    "泣いていた": "泣き", "泣いていました": "泣き",
+    "笑っていた": "笑い", "笑っていました": "笑い",
+    "休んでいた": "休み", "休んでいました": "休み",
+    "話していた": "話", "話していました": "話",
+    "歌っていた": "歌", "歌っていました": "歌",
+    "踊っていた": "踊り", "踊っていました": "踊り",
+    "困っていた": "困り", "困っていました": "困り",
+    "働いていた": "働き", "働いていました": "働き",
+    "帰っていた": "帰り", "帰っていました": "帰り",
+    "食べていた": "食べ", "食べていました": "食べ",
+    "飲んでいた": "飲み", "飲んでいました": "飲み",
+    "読んでいた": "読み", "読んでいました": "読み",
+    "書いていた": "書き", "書いていました": "書き",
+    "見ていた": "見", "見ていました": "見",
+    "買っていた": "買い", "買っていました": "買い",
+    "使っていた": "使い", "使っていました": "使い",
+    "聞いていた": "聞き", "聞いていました": "聞き",
+}
+EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
+
 
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -910,7 +940,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|偶然|たまたま|ちょうど|ついに|遂に|なかなか)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
@@ -1967,7 +1997,7 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった)(?:の)?。?", normalized)
     if symptom:
         if is_future_write_time(symptom.group("time")):
             return None

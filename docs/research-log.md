@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #398: 午前/午後/午前中daypart対応(から消費はrevert)
+
+- `午前中は仕事だった`/`午後は映画を見る`のは-marked meridiem daypartを今日へ解決(daypart stripは午前/午後を既に認識していた——prepend listだけがgapだった)。
+- **regression経緯**: `午後から会議がある`を通そうとしてstripの`から`消費を追加したら4件退行——`朝から映画を見た`のtemporal-source reject spec(`から`はduration-STARTでday解決すると主張を偽る)とcomma lookaheadの破壊。**から消費はrevertしspec通りrejectのまま**。 reject specは設計の仕様書という教訓を再確認。
+- 検証: event suite **1103 assertions false 0**、correction 221/221無退行。
+
 ## 2026-12-11 #397: desire/nakya cancellation対応
 
 - `やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`でpending wish/obligationを削除——撤回後も記憶が残るlying-adjacent gapを解消。exactly-one-candidate ruleで保守的に。

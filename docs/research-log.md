@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #338: 告白interjection(`実は/本当は`)とinverted when-query
+
+- multi-turn probeで発見: `実は昨日映画を見た`/`本当は寿司を食べた`がhonest fallback。`実は`は日常会話で頻出のleading interjectionなのでstrip listへ追加(正直/ほんとはも)。
+- `映画を見たのはいつ？`のinverted when-queryが未対応でfallback、さらに`映画を見たのいつ？`は知識queryと誤認されて`映画を見たのいつについてはまだ知りません`というconfusing応答になっていた。`(のは|は|の)いつ(ですか)?？`終止形をplain experience queryへrewrite。`(?!いつ)`でlead formとの競合を回避。
+- 検証: event suite 1003 assertions false 0(新規3件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 観察した既知仕様: `昨日映画を見た`と`昨日映画を見たよ`の再述はcount=2になる(occurrence semantics、restating vs反復の区別は意味論が必要なため設計通り)。
+- 残件: `何をした？`timeless queryの`何`topic扱い(nonsense queryなので低優先)、`どこで映画を見た？`place query、`誰と映画を見た？`companion query。
+
 ## 2026-12-11 #337: fact replacement correction(`いや、XじゃなくてY`)
 
 - 実multi-turn probeで発見: `好きな果物はりんごです`→`いや、りんごじゃなくてみかん`がhonest fallbackで訂正できず、factが誤りのまま残った。preference/fact訂正の自然な形なので対応。

@@ -1115,7 +1115,7 @@ def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
-    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", strip_trailing_noise(content.strip()))
+    text = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", strip_trailing_noise(content.strip()))
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
@@ -4505,14 +4505,21 @@ def parse_count_experience_query(content):
     return parse_experience_casual_query(content[match.end():])
 
 
+WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか)?？$")
+
+
 def parse_temporal_experience_query(content):
     # `いつ映画を見た？` asks when; the answer is the topic's events, which already carry
     # their time surfaces, so strip the いつ lead and treat it as an experience query.
     # いつも/いつか are different words, not the when-question lead
     match = TEMPORAL_EXPERIENCE_QUERY_LEAD_RE.match(content)
-    if not match or match.end() >= len(content):
-        return None
-    return parse_experience_casual_query(content[match.end():])
+    if match and match.end() < len(content):
+        return parse_experience_casual_query(content[match.end():])
+    # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query
+    inverted = WHEN_QUERY_INVERTED_RE.fullmatch(content.strip())
+    if inverted:
+        return parse_experience_casual_query(inverted.group("body") + "？")
+    return None
 
 
 def casual_structured_query_body(content):

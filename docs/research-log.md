@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #448: 週末range postponement(`来週末に延期になった`)
+
+- weekend compound(`来週末`等)をSat+Sun pairへ解決してpostponement可能に。global time_target_dates変更はcount-correctionがrangeのdate-empty semanticsに依存していたため3件regression——postponement局所helper(weekend_range_dates)にscope縮小で解消。
+- redates先が週末rangeの場合は両日のdate metadataを登録。e2e: `来週の金曜日に会議がある`→`来週末に延期になった`で週末queryヒット・元日付喪失を確認。
+- 検証: event 1111 assertions false 0、correction/count 0 false、weekmonth pass。教訓: range resolutionはglobal導入できず consumerごとにopt-inが必要(#447 negative resultの発展として正直に記録)。
+
 ## 2026-12-12 #447: bare objectless verb cancel(`やっぱり読まない`)
 
 - 実使用probe発見: `明日本を読む`→`やっぱり読まない`がfallback。intransitive activity reading(`読まない`=読書activity cancel)がobject verbをshadowし、topic`本`の下に候補が無くsilent miss。解決: bare stem resolutionをhelper化し、intransitive topic-pathで候補0件かつprefix/decision存在時にfallback——object-event readingにexactly-one-group gate付きで倒れる。movement以外のobject verb(見/読/食べ/飲/買/書/聞)をstem mapに追加。

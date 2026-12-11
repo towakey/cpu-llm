@@ -3665,6 +3665,16 @@ DATE_ONLY_CORRECTION_RE = re.compile(
 )
 
 
+def weekend_range_dates(time_word):
+    weekend = re.fullmatch(r"(先々週|先週|今週|来週|再来週)末", time_word)
+    if not weekend:
+        return set()
+    sat = week_compound_iso_date(weekend.group(1) + "の土曜日")
+    if not sat:
+        return set()
+    return {sat, (date.fromisoformat(sat) + timedelta(days=1)).isoformat()}
+
+
 def parse_postponement(content):
     # postponement `歯医者は来週の火曜日に延期になった` / bare `明後日に延期になった` —
     # a redate of a FUTURE plan. exactly-one-candidate gate, day-resolvable new times only
@@ -3678,7 +3688,11 @@ def parse_postponement(content):
     if p_topic in ("それ", "それは"):
         p_topic = None
     p_newtime = canonical_time_word(postpone.group("newtime"), future=True)
-    p_date = time_target_date(p_newtime, future=True)
+    p_dates = weekend_range_dates(p_newtime)
+    if not p_dates:
+        singular = time_target_date(p_newtime, future=True)
+        p_dates = {singular} if singular else set()
+    p_date = sorted(p_dates)[0] if p_dates else None
     if not p_date:
         return None
     def postponable(event):
@@ -5605,8 +5619,11 @@ def latest_user_memory_text(messages):
                         # needs future=True when moving a future plan, or it lands last year
                         old_dates = stored_event_dates(event)
                         was_future = bool(old_dates) and all(d >= current_date().isoformat() for d in old_dates)
-                        new_date = time_target_date(new_time, future=True) if was_future else time_target_date(new_time)
-                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {new_date: total}
+                        new_dates = weekend_range_dates(new_time)
+                        if not new_dates:
+                            fallback_date = time_target_date(new_time, future=True) if was_future else time_target_date(new_time)
+                            new_dates = {fallback_date} if fallback_date else set()
+                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {d: total for d in new_dates}
                         save_experience_index(experience_index)
                 else:
                     _, topic, event, target_date = event_correction

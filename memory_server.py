@@ -5127,8 +5127,8 @@ def casual_structured_query_body(content):
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
     content = resolve_bare_weekend(content)
-    # casual recall questions often drop the question mark after っけ
-    if re.fullmatch(r".+(?:っけ|っけか)", content):
+    # casual recall questions often drop the question mark after っけ/か
+    if re.fullmatch(r".+(?:っけ|っけか|か)", content):
         content = content + "？"
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
@@ -5138,6 +5138,9 @@ def parse_time_query(content):
     # both readings: empty means no, non-empty IS what happened. って is casual topicalization
     # of the time word. `昨日の出来事は？` is the same listing question
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の出来事は?[?？]", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:のこと)?(?:を)?覚えて(?:る|いる|います)(?:か)?[?？]?", content)
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)

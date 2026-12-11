@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #418: `昨日のこと覚えてる？`lying修正 + か-ending question inference
+
+- **lying修正**: `昨日のこと覚えてる？`が`昨日`をtopicとするexperience queryにmisrouteされ、既存memoryに「覚えていません」と答えていた——時間listing queryとして対応。query-shape scanで発見。
+- `昨日何をしましたか`(か-ending、？無し)が落ちていた——か-endingはほぼ確実にquestionなので？を補う。polite formは実利用で頻出。
+- 検証: event suite 1108 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #417: ni-drop movement(`コンビニ行った`)対応
 
 - casual ni-drop movement——wo-dropと同じregister。`昨日コンビニ行った`→canonical`昨日コンビニに行った`でretrieval uniform。`初詣行った`も通る。movement frame(に/へ有り)は引き続き優先、bare`行った`はintransitiveのまま。timeless futureは他frameと同じくreject。

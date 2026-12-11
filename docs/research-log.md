@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #477: symptom onset forms
+
+- `膝が痛くなった`/`お腹が痛くなっちゃった`——症状の発生形をsymptom frameに追加。ちゃった collapseと組み合わせでcontractionも通る。
+- deferred: `コレステロールが高かった`等のが-adjective state(汎用化はsemantic drift危険)、`医者に運動しろって言われた`reported speech、`5キロくらい`bare answer、`何キロ走るの`habitual quantity query。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #476: count/quantity verification lying修正
 
 - 健康probe発見のlying-class bug: `昨日は5キロ走った`記憶後に`今週は3回走った？`と聞くと`走りの経験はまだ覚えていません`——**正しい回数(1回)で聞いてもdenial**。原因: intransitive eventのquantityがsemantic parts[0]に入り、query側quantity(`3回`)とstored(`5キロ`)のmismatchでhard reject。count verificationはunit familyをまたぐ比較で意味をなさない。

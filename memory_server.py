@@ -1521,7 +1521,7 @@ def event_is_future(event):
         return True
     if rest.rstrip("。").endswith(("忙しい", "暇", "疲れている", "疲れています")):
         return True
-    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日)(?:だ|です)?。?", rest):
+    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:だ|です)?。?", rest):
         return True
     return False
 
@@ -2206,7 +2206,7 @@ def parse_event_write(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if existence:
         future = is_future_write_time(existence.group("time"))
         if existence.group("aru") in ("ある", "あります") and not future:
@@ -2325,7 +2325,7 @@ def parse_event_write(content):
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
     # statements that are facts, not episodes
-    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日)(?:です|だ)?。?", normalized)
+    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:です|だ)?。?", normalized)
     if future_copula:
         # future times are scheduled states; 今日 is the current day-state. both are episodic
         canonical_copula_time = canonical_time_word(future_copula.group("time"), future=True)
@@ -5103,7 +5103,7 @@ def parse_experience_casual_query(content):
         return eval_query.group("topic")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by
     # topic returns the stored state surface which carries its own date
-    copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日)(?:ですか|か)?[?？]", content.strip())
+    copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:ですか|か)?[?？]", content.strip())
     if copula_query:
         return copula_query.group("topic")
     # indirect questions `見たかどうか(教えて)` are the same confirmation question embedded

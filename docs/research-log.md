@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #482: から-clock existence+copula noun拡張
+
+- 仕事probe発見: `明日10時から会議がある`でtopic`10時から会議`にclockが混入し`会議`queryでretrieve不能——existence frameのclock groupがに限定だった。から-variant追加でtopic`会議`に修正。
+- future_copula閉noun list拡張(打ち合わせ/研修/飲み会/会食/商談/面談/説明会/発表会)——write/event_is_future/queryの**3サイト全て同時更新**(片方だけだとlying-class gapになる)。
+- probe残件: `企画会議`等のcompound copula-less noun(汎用化はgarbage riskで設計判断済み)、`何時まで残業したの`clock-until query、`明日は会議がある？`existence yes/no queryのhonest denial化、`資料はまだ作ってない`negative state。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #481: future plan tense lie修正(予定でした)
 
 - `飲みはいつ？`→`12月18日田中さんと飲みに行く予定でした`——未来planに過去copulaが付くtense lie。原因: occurrence_past_referenceがsurface time wordを再推論し、bare month-day(`12月18日`)はpast方向defaultで**2025年に着地**——stored metadata(2026)を見ていなかった。#459のyear推論bugと同根。

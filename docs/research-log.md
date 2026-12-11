@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #380: width512(13.06M params)scaling curve測定——sublinear cost剛性と初の微小retrieval退行
+
+width256の成功を受けscaling curveを測定。同recipe(chain from v7、width transplant、1500iter)。
+
+- **checkpoint**: `japanese_width512_doc1500_seed1337.pt`、**13.06M params(v7の22倍)、49.8MB**、final_loss 0.186(width256の0.040より高い——transplant random領域の希釈か)
+- **latency scaling curve(CPU)**:
+  | width | params | write | query |
+  |---|---|---|---|
+  | 96 | 0.59M | 6ms | 22ms |
+  | 256 | 3.48M | 9ms | 24ms |
+  | 512 | 13.06M | 14ms | 36ms |
+  22倍のparamsでlatencyは1.6-2.3倍のみ——**sublinear**。chain replay/ONNX支配の設計ではparametric capacityはほぼ無料で、write encodingのみ線形に効く
+- **benchmark**: realworld **82/82**完全parity。**memory scaling 48/49**——length-6 groupで1件落ち、width96/256の49/49から微小退行(**rerunで再現確認済み**——noiseではなく実退行)。retrieval correctnessは維持(`昨日映画を見た。`正答)
+- 解釈: width256までは完全無料、width512で初めて微小なcostが見え始めた。実用採用はwidth256が現時点の最適点候補。width512は研究用artifactとして保持
+- negative honest: freeform fluencyはwidth512でも改善せず——parametric fluencyの問題は容量ではなくデータ/学習信号の問題という#109/#110の結論を再確認
+
 ## 2026-12-11 #379: full-history実対話probeの修正群——topic-inclusive correction/clock query lying/itsudrop lying/movement cancel
 
 full-history clientでの実対話probeで発見した実bug群を修正:

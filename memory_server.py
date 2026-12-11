@@ -5801,6 +5801,11 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?するか(?:決めた|決めました|考えて(?:る|いる|います)|かな)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), True
+    # `Xは何がある？`/`何があるんだっけ` — existence-flavored day listing: same semantics as the
+    # 予定ある？ shape above. future-oriented (people ask about what is ahead or due today)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?:が)?ある(?:んだっけ|んだ|のっけ|の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
     # verb-specific object recall `昨日何を見たっけ？` — without this the positive parser
     # fabricates a 何-topic query and LIES empty. the day listing is truthful (the watched
     # items are in it); verb filtering would be better but needs action-keyed retrieval

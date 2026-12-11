@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #507: existence-flavored day listing(`明日は何がある？`)
+
+- `今日は何があるんだっけ`/`明日は何がある？`——`予定ある？`と同意味のexistence flavor day listing。day scheduling会話の自然な問い方で頻出。future-orientedで返す。
+- 検証: 当日/翌日のtruthful listing、空の日はhonest denial。event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #506: verb-form object correction(`いや、うどん食べた`)
 
 - bare form(`いや、うどんだった`)の動詞あり版——同じrepair意図で最頻出のもう一形。gating: restがpositive object event writeとしてparse、discourse-adjacent event存在、action一致(action不一致なら訂正ではなく新情報)。object_replace機構を再利用。

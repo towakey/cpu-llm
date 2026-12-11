@@ -72,6 +72,18 @@ srv.memory_state = None
 intrans_negative_correction_query = post("笑いの経験は？")
 post("6日前暗記した")
 suru_negative_correction_ack = post("いや、6日前暗記しなかった")
+post("60日前パスタを食べた")
+te_negative_correction_ack = post("いや、60日前パスタ食べてない")
+srv.memory_state = None
+te_negative_correction_query = post("パスタの経験は？")
+post("61日前オペラを見た")
+yappa_te_correction_ack = post("やっぱ61日前オペラ見てない")
+srv.memory_state = None
+yappa_te_correction_query = post("オペラの経験は？")
+post("62日前烏龍茶を飲んだ")
+tte_write_ok = post("好きなお茶って烏龍茶なんだ")
+srv.memory_state = None
+tte_write_query = post("好きなお茶は？")
 srv.memory_state = None
 suru_negative_correction_query = post("暗記の経験は？")
 post("8日前絵本を読みました")
@@ -292,6 +304,15 @@ result = {
     "polite_negative_write_ok": srv.experience_index.get("舞台") == ["昨日舞台を母と見ませんでした"],
     "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
+    "te_negative_correction_ack": te_negative_correction_ack == "はい。",
+    "te_negative_correction_exact": te_negative_correction_query == "60日前パスタを食べなかった。",
+    "te_negative_correction_actual": te_negative_correction_query,
+    "yappa_te_correction_ack": yappa_te_correction_ack == "はい。",
+    "yappa_te_correction_exact": yappa_te_correction_query == "61日前オペラを見なかった。",
+    "yappa_te_correction_actual": yappa_te_correction_query,
+    "tte_favorite_write_exact": tte_write_ok == "はい。",
+    "tte_favorite_query_exact": tte_write_query == "烏龍茶です。",
+    "tte_favorite_query_actual": tte_write_query,
     "drop_negative_correction_ack": drop_negative_correction_ack == "はい。",
     "drop_negative_correction_immediate_exact": drop_negative_correction_immediate == "3日前番茶を飲まなかった。",
     "drop_negative_correction_immediate_actual": drop_negative_correction_immediate,

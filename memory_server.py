@@ -521,9 +521,9 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
-DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|結局)[、。:：\s]*)+(?P<rest>.+)$")
-FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20})は([^。？、]{1,30})")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
+DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
+FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 
 
 def favorite_fact_parts(content):
@@ -535,10 +535,13 @@ def favorite_fact_parts(content):
         stripped = correction_prefix.group("rest")
         if stripped.endswith("。"):
             stripped = stripped[:-1]
+    stripped = re.sub(r"な(?:ん|の)(だ|です)$", lambda m: m.group(1), stripped)
     match = FAVORITE_FACT_RE.fullmatch(stripped)
     if not match:
         return None
     value = match.group(2)
+    if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ"):
+        return None
     if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい)", value):
         return None
     for copula in ("ですよ", "である", "です", "だよ", "だ"):
@@ -2934,8 +2937,15 @@ def cancellation_action_matches(input_action, plan_action):
     return bool(bare_input and bare_plan and bare_input[0] == bare_plan[0])
 
 
+def normalize_te_negative(text):
+    # casual ichidan/suru negative `食べてない`/`してない` in corrections means the event did not happen;
+    # rewrite to the canonical past negative the machinery already handles. godan sound-change stems
+    # (`行ってない`) yield ungrammatical forms that simply fail to parse — same honest fallback as before
+    return re.sub(r"てない(?=$|。)", "なかった", text)
+
+
 def parse_event_cancellation(content):
-    text = content.strip()
+    text = normalize_te_negative(content.strip())
     decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
     if decision_prefix:
         text = decision_prefix.group("rest")
@@ -3048,7 +3058,7 @@ def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
         return None
-    raw_rest = prefix.group("rest").strip()
+    raw_rest = normalize_te_negative(prefix.group("rest").strip())
     rest = normalize_event_text(raw_rest)
     movement_count_matches = (
         (EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest), False),
@@ -3158,7 +3168,7 @@ def parse_event_correction(content):
         negative = EVENT_NEGATIVE_RE.fullmatch(compound.group("negative").strip())
         if negative:
             return replacement_correction(negative, compound.group("positive"))
-    negative_write = parse_event_write(prefix.group("rest"))
+    negative_write = parse_event_write(raw_rest)
     if negative_write and event_is_negative(negative_write[1]):
         negative_topic, negative_event = negative_write
         positive_event = negative_correction_positive_candidate(negative_topic, negative_event)
@@ -4145,10 +4155,10 @@ def parse_experience_casual_query(content):
     if positive:
         return positive[0]
     match = re.fullmatch(r"([^をは？\s、。]{1,15})を(?:[^？]{1,15}(?:た|だ|ました)(?:ことある)?|覚えてる|覚えています)(?:か)?？", content)
-    if match:
+    if match and match.group(1) not in ("何", "なに", "誰", "どこ", "いつ"):
         return match.group(1)
     match = re.fullmatch(r"([^をは？\s、。]{1,15}?)(?:のこと)?覚えて(?:る|います)(?:か)?？", content)
-    if match:
+    if match and match.group(1) not in ("何", "なに", "誰", "どこ", "いつ"):
         return match.group(1)
     match = re.fullmatch(r"(.+?)(?:た|だ|ました)(?:ことある)?(?:か)?？", content)
     if match:
@@ -4381,10 +4391,10 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか)(?:あった|ありました)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか)(?:ある|あります)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")は?(?:何か|なにか|なんか)(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を教えて(?:ください|ほしい)?。?)", content)

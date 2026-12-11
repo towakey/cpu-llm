@@ -1,0 +1,174 @@
+{
+ "cases": [
+  {
+   "name": "write_casual_desune",
+   "utterance": "好きな色は青ですね",
+   "reply": "はい。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "write_casual_da",
+   "utterance": "好きな動物は猫だ",
+   "reply": "はい。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": "はい。",
+   "exact": true
+  },
+  {
+   "name": "write_tte",
+   "utterance": "好きな食べ物って寿司なんだ",
+   "reply": "はい。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "query_nanka",
+   "utterance": "好きな果物なんかあったっけ？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "event_polite_write",
+   "utterance": "昨日映画を見ました",
+   "reply": "はい。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": "はい。",
+   "exact": true
+  },
+  {
+   "name": "event_casual_query2",
+   "utterance": "映画見た？",
+   "reply": "昨日映画を見ました。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "event_when",
+   "utterance": "いつ映画を見た？",
+   "reply": "昨日映画を見ました。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "event_whatdo_yesterday",
+   "utterance": "昨日何した？",
+   "reply": "昨日映画を見ました。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "event_nothing",
+   "utterance": "昨日何もしてない",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "correct_casual",
+   "utterance": "やっぱ今日寿司食べてない",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "correct_simple",
+   "utterance": "いや、食べてない",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "plan_cancel_casual",
+   "utterance": "やっぱ明日歯医者行かない",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "plan_query_casual",
+   "utterance": "明日なんかある？",
+   "reply": "明日歯医者に行く予定。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "what_remember",
+   "utterance": "何を覚えてる？",
+   "reply": "何を覚えてるについてはまだ知りません。教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": true,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "who_are_you",
+   "utterance": "あなたは誰？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  },
+  {
+   "name": "thanks_after",
+   "utterance": "ありがとう",
+   "reply": "どういたしまして。",
+   "garbage": false,
+   "fallback": false,
+   "unknown": false,
+   "expected": "どういたしまして。",
+   "exact": true
+  },
+  {
+   "name": "yes_no_question",
+   "utterance": "映画は面白かった？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "garbage": false,
+   "fallback": true,
+   "unknown": false,
+   "expected": null,
+   "exact": null
+  }
+ ]
+}

@@ -5547,3 +5547,19 @@ frontier更新: generation scale-upではなく、(1)parser/distillationの設�
 検証: probe 9ケースでhit 7/9・残2はtypo/ synonymのhonest unknownでgarbageゼロ。event suite 947 assertions false 0(新規favorite variation test 6件追加)、correction 165/165、count correction 115/115、realworld 82/82、crowding 20/20+7/7、memory scaling 49/49、reliability pass、全てONNX default-onで無退行。
 
 所感: fallback安全網があるとparser variationの未対応が「honest unknown」に落ちるため、garbage露出事故は構造的に消えた。fuzzy retrievalの残gapはtypo/ synonymだが、これらをhonest unknownで返すのは現行設計思想(誤記憶より正直な未知)に合致する。
+
+## 2026-12-11 #316: casual correction/write variation対応(自然会話probe round2)
+
+`probe_natural_conversation2.py`で realistic utteranceを診断し、fallbackに落ちる realistic gapを修正:
+
+修正:
+
+- **て-negative correction**: `いや、今日寿司食べてない`/`やっぱ61日前オペラ見てない`が`なかった`形へ正規化され既存negative correction machineryへ乗るように。`normalize_te_negative`はichidan/suru系のみ正しく変換し、godan音便形(`行ってない/飲んでない`)は非文法形になりparse失敗=従来通りのhonest fallback(意図的スコープ)。applyはcorrection/cancellation parser入口のみで、`negative_write`判定がunrewritten restを使うbugも修正
+- **bare やっぱ**: CORRECTION_PREFIX_REに追加(やっぱりのみだった)。`やっぱ今日寿司食べてない`が過去event correctionとして動作
+- **って-write**: `好きな食べ物って寿司なんだ`がfavorite writeとして学習されるように。FAVORITE_FACT_REをって-frame対応、なんだ/なのですcopula正規化、疑問詞value guard追加
+- **なんか time query**: `明日なんかある？`がfuture time queryとしてparseされplan retrievalに到達(以前はFact queryに誤routingされtopic `明日なんかある`の意味不明unknownになっていた)
+- **casual experience query interrogative guard**: `何を覚えてる？`がtopic`何`の経験queryとして意味不明replyになるのを防止(疑問詞はtopicにしない)
+
+検証: correction suite false 0(te-negative/やっぱ/って-write新規test追加)、event 947 assertions false 0、realworld 82/82、count correction 115/115、crowding 20/20+7/7、memory scaling 49/49、weekmonth/reliability無退行。全てONNX default-on。
+
+残gap(honest fallbackのまま、意図的): godan音便て-negative(`行ってない`)、particle-less movement cancel(`歯医者行かない`)、bare correctionの複数event ambiguity(安全側rejectは設計通り)、`昨日何もしてない`のnegative existence、`映画は面白かった？`のevaluative質問。

@@ -5563,3 +5563,19 @@ frontier更新: generation scale-upではなく、(1)parser/distillationの設�
 検証: correction suite false 0(te-negative/やっぱ/って-write新規test追加)、event 947 assertions false 0、realworld 82/82、count correction 115/115、crowding 20/20+7/7、memory scaling 49/49、weekmonth/reliability無退行。全てONNX default-on。
 
 残gap(honest fallbackのまま、意図的): godan音便て-negative(`行ってない`)、particle-less movement cancel(`歯医者行かない`)、bare correctionの複数event ambiguity(安全側rejectは設計通り)、`昨日何もしてない`のnegative existence、`映画は面白かった？`のevaluative質問。
+
+## 2026-12-11 #317: copy-cache persistence最適化(query latency 1.4-1.7x)
+
+latency profileで read-only query 1回につき `atomic_torch_save` が2回(各~38ms)走ることを発見。fast weights(memory.pt)は knowledge_index/experience_index(JSON)から再構成可能なderived cacheなのに、query毎にdisk persistしていた。
+
+修正:
+
+- `reconsolidate_text`: index由来のreconsolidationではdisk saveしない。cold processは初回query時に数msで再encodeするだけで、38ms saveより常に安い
+- `generate`: fast weightsのsaveを`write_ids`がある時(実際にmemory writeが起きた時)だけに限定。read-only generationではsaveしない
+- `test_server_reliability`: `memory.pt`存在assertを実contractへ更新 — knowledge.json永続化 + cold restart(memory_state=None)後のretrieval正確性
+
+結果(in-process、cache cold worst caseでmemory_state reset込み): fact-write 11.8→7.4ms、fact-query 33.9→20.4ms(mean)、min 20.6→12.0ms。correctness変化なし。
+
+検証: event 947 assertions false 0、correction/count correction/realworld/crowding/memory scaling/weekmonth/reliability全て無退行(ONNX default-on)。
+
+注: CGI per-process環境では毎request新規processなので、従来は全queryで76ms分のsave costが乗っていた。この環境では効果が特に大きい。非derived write(freeform会話memory)は従来通りwrite時にpersistされる。

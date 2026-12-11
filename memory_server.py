@@ -362,7 +362,8 @@ def reconsolidate_text(text, importance=0.0):
         if IMPORTANCE_SEEDING:
             seed_copy_episode_access(state, ids, importance)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
-        atomic_torch_save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+        # no disk save: reconsolidated entries are derived from the persistent indices,
+        # so a cold process re-encodes them on first use. saving here cost ~38ms per query
     return True
 
 
@@ -496,9 +497,8 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None, return_f
             state = update_memory(write_ids, state, copy_write_force=canonical_memory)
             if canonical_memory and IMPORTANCE_SEEDING:
                 seed_copy_episode_access(state, write_ids, canonical_memory_importance(memory_text))
-        if state is not None:
-            if write_ids:
-                memory_state = (clone_part(state[0]), clone_part(state[1]))
+        if state is not None and write_ids:
+            memory_state = (clone_part(state[0]), clone_part(state[1]))
             atomic_torch_save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     finish_reason = "stop" if (hit_eos or len(generated) < max_tokens) else "length"
     if return_finish_reason:

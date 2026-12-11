@@ -72,7 +72,13 @@ def main():
             saved = json.loads((tmp / "knowledge.json").read_text(encoding="utf-8"))
             assert "user:果物" in saved
             assert (tmp / "importance.json").exists()
-            assert (tmp / "memory.pt").exists()
+            # memory.pt is derived copy-cache fast weights and may not exist after fact-only
+            # use; the durability contract is that knowledge survives a cold restart
+            srv.memory_state = None
+            cold = json.loads((tmp / "knowledge.json").read_text(encoding="utf-8"))
+            assert "user:果物" in cold
+            r_cold = post_raw(port, "好きな果物は？")
+            assert "りんご" in r_cold["choices"][0]["message"]["content"]
             leftovers = list(tmp.glob("*.tmp"))
             assert not leftovers, f"leftover temp files: {leftovers}"
         finally:

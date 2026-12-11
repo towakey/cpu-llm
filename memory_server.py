@@ -5757,15 +5757,15 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic, query_subject, topic_events)
+                    elif c.rstrip("。！!") in NOISE_REPLIES or re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", c.rstrip("。！!")) in NOISE_REPLIES:
+                        noise_key = c.rstrip("。！!")
+                        unknown_reply = NOISE_REPLIES.get(noise_key) or NOISE_REPLIES[re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", noise_key)]
                     elif query_key and query_key not in knowledge_index:
                         unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_key:
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif c.rstrip("。！!") in NOISE_REPLIES or re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", c.rstrip("。！!")) in NOISE_REPLIES:
-                        noise_key = c.rstrip("。！!")
-                        unknown_reply = NOISE_REPLIES.get(noise_key) or NOISE_REPLIES[re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", noise_key)]
                     elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"

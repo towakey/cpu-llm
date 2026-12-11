@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #421: noise ritual優先順位修正
+
+- `大丈夫？`がfact-query fallback(`大丈夫についてはまだ知りません`)に負けていた——noise checkが query_key branchの後にあったordering問題。noise ritualはexact full-input matchでfact keyと衝突しないので先へhoist。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #420: time-prefixed yes/no query(`昨日映画は見た？`)
 
 - time lead stripでplain experience queryへ解決——回答surfaceはdateを持つのでtruthful(adjunct queryと同じtradeoff、documented)。

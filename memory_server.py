@@ -1199,8 +1199,8 @@ def normalize_event_text(content):
     text = re.sub(r"んじゃった(?=。|$)", "んだ", text)
     # non-past explanatory `行くんだ`/`見るんです` — same のだ on dictionary forms. limited to
     # く/る endings: other stems risk eating genuine word-final morphology
-    text = re.sub(r"(?<=く)ん(?:だ|です)$", "", text)
-    text = re.sub(r"(?<=る)ん(?:だ|です)$", "", text)
+    text = re.sub(r"(?<=く)ん(?:だ|です)(?:よね|よ|ね)?$", "", text)
+    text = re.sub(r"(?<=る)ん(?:だ|です)(?:よね|よ|ね)?$", "", text)
     # time-word さ interjection (`今日さ、上司に怒られた`): comma-required, time-anchored
     text = re.sub(r"^(" + EVENT_TIME_PATTERN + r")さ[、，]", r"\g<1>", text)
     # explanatory `予定なんだ/なんです` — the な-form of のだ attached to plan nouns
@@ -2113,7 +2113,7 @@ def parse_event_write(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if existence:
         future = is_future_write_time(existence.group("time"))
         if existence.group("aru") in ("ある", "あります") and not future:
@@ -5558,6 +5558,9 @@ class Handler(BaseHTTPRequestHandler):
                 "お疲れさま": "お疲れさまです。",
                 "お疲れ様": "お疲れさまです。",
                 "お疲れ様です": "お疲れさまです。",
+                "大丈夫？": "はい。",
+                "大丈夫ですか？": "はい。",
+                "よかった": "そうですね。",
                 "いいね": "そうですね。",
                 "いいですね": "そうですね。",
                 "ただいま": "おかえりなさい。",

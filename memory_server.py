@@ -1220,6 +1220,9 @@ def normalize_event_text(content):
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=。|$)", "た", text)
     text = re.sub(r"んじゃった(?=。|$)", "んだ", text)
+    # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,
+    # same normalization class as んじゃった
+    text = re.sub(r"んだった(?=。|$)", "んだ", text)
     # ておいた/といた completion (`買っておいた`/`買っといた`/`食べとく`系の過去形) — the
     # preparatory nuance does not matter to day-level memory; the purchase did happen.
     # っ stays as the godan te-stem remnant so `買っ`+`た`=`買った` and `食べ`+`た`=`食べた` both land right

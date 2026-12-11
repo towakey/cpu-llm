@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #526: んだった remembrance write
+
+- `日曜は祖母の家に行くんだった`→`12月13日祖母の家に行く予定`——plan回想形の頻出表現。んじゃったと同列のnormalize。`明日映画を見るんだった`も同様。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #525: bare曜week-compound corruption修正+potential cancel
 
 - **corruption修正**: `来週の土曜に映画を見る`(日無し曜)が`来週映画をの土曜に見る予定`という意味不明surfaceに——week-compound regexが曜日必須で`来週`だけtime扱いされ残りがbody混入。曜日?化で`12月19日映画を見る予定`に正しくcanonicalize。weekend planning probeで発見、実害大。

@@ -5619,3 +5619,9 @@ past event敬常体restatement(`昨日映画を見た`+`昨日映画を見まし
 検証: event 951 assertions false 0(adjective rejection/additive両方のtest追加)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability全て無退行。
 
 残gap(round3 probeより): `きのこは嫌い`のnegative/evaluative fact、`また明日`等のsmalltalk、`朝ごはん食べて会社行った`のparticle-less chain。いずれもhonest fallbackで破綻はしない。
+
+## 2026-12-11 #321: CGI architecture誤認の訂正(記録のみ)
+
+#313/#317で「CGI per-process環境では毎request新規process」という前提でcost評価していたが、実際のproduction構成(`cgi-bin/memory_chat.py`)はCGI自体がpersistent backend(port 8000常駐`memory_server.py`)へのthin bridgeで、backendが落ちていればdetached spawnするだけだった。つまりONNX session作成costもprocess起動costもrequest毎には乗らず、#317のsave削減効果はpersistent serverでそのまま有効だが「CGI環境で特に効果大」という注記は誤り。prod e2e probe(in-process server計測)はproduction構成と一致しており、値はvalid。
+
+教訓: deployment構成を仮定で書かず、`docs/xampp-setup.md`と`cgi-bin/`を先に読むべきだった。

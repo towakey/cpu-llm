@@ -5320,6 +5320,12 @@ def parse_count_experience_query(content):
     match = COUNT_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if match and match.end() < len(content):
         return parse_experience_casual_query(content[match.end():])
+    # time-prefixed count question `昨日は何回映画を見た？` — the natural word order puts the
+    # time first; without this shape the query is unsupported even though the counted memory
+    # exists (same lying-adjacent class as the infix form below)
+    timelead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?何回(?![目])(?P<rest>[^？]{1,15}?)[?？]", content.strip())
+    if timelead:
+        return parse_experience_casual_query(timelead.group("time") + timelead.group("rest") + "？")
     # infix form `映画を何回見た？` — without this rewrite the count filter matched nothing and
     # the answer lied `まだ覚えていません` despite existing events
     infix = re.fullmatch(r"(?P<head>.+?を)何回(?P<tail>[^？]{1,15}？)", content.strip())

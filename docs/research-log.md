@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #468: time-prefixed count query+persistence検証+probe consolidation
+
+- `昨日は何回映画を見た？`(time+は+何回の自然な語順)を対応——`映画を2回見た`と正しくcount応答。`何回目`ordinalは除外。
+- **persistence検証(pilot critical)**: server再起動後もevent(`明日歯医者に行く予定`)とfact(`青です`)が正しくretrieve——disk format経由の耐久性を確認。
+- probe consolidation(回数/映画probe): 新規hitは`何回目？`ordinal discourse、`先週も見たっけ`のも-additive query、`先週は見てない`negative assertion——全てdiscourse/設計級。parser級cheap winのhit率は10 utteranceあたり1-2件まで低下。
+- `映画は先週見た？`が昨日のeventで応答する挙動を確認——surfaceは`昨日`を含むので嘘ではないがtime mismatchを明示しないloose-match。設計判断として記録(厳密にするとrecallを大きく損なう)。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #467: favorite key mismatch lying-class bug修正+だっけ query
 
 - fact probe発見(**critical**): `私の好きな色は青`がgeneric pathでkey`好きな色`に格納される一方queryは`user:色`を引く——**書き込んだmemoryが永遠にretrieveできない**key不一致。`私の`有無でwrite pathが分岐していた。favorite側で私の/うちのstrip+generic側の除外をstrip後nameに適用し両側修正。query側`私の好きな色は何？`もprefix許容。

@@ -5397,6 +5397,20 @@ def parse_temporal_experience_query(content):
     adjunct = ADJUNCT_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if adjunct and adjunct.end() < len(content):
         return parse_experience_casual_query(content[adjunct.end():])
+    # direct form `飲みはいつ？`/`田中さんとの飲みはいつ？` — nominalized events carry their
+    # dates in the surface, so the plain experience answer answers the question. companion
+    # prefixes (`Xとの`/`Xと`) strip to the bare activity topic
+    direct = re.fullmatch(r"(?P<body>[^？\s]{1,20}?)はいつ(?:だっけ|かな|ですか)?(?:か)?[?？]", content.strip())
+    if direct:
+        direct_body = direct.group("body")
+        direct_body = re.sub(r"^" + EVENT_COMPANION_CORE + r"との?", "", direct_body)
+        if direct_body and not re.search(EVENT_TIME_PATTERN, direct_body) and direct_body not in ("何", "なに") and not re.search(r"(?:た|る|く|ぐ|す|つ|ぬ|ぶ|む|い|き|し|ます|の)$", direct_body):
+            # noun-ish activity topics only — verb-ending bodies are real experience queries
+            # handled elsewhere; returning the topic lets retrieval answer with dated surfaces
+            # or honestly deny when nothing is stored
+            if experience_index.get(direct_body):
+                return direct_body
+            # no events under the topic: fall through so fact paths () still answer
     # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query.
     # wo-drop bodies (`映画見たのいつだっけ？`) are canonicalized through the write parser first:
     # the casual query segments を-less input with index keys as oracle, but memory-guided

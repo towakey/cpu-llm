@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #479: direct nominalized when-query
+
+- `飲みはいつ？`/`田中さんとの飲みはいつ？`を対応——noun-ish activity topicの直接いつquery。companion prefix(`Xとの`)をstrip。indexにeventがある時だけ発火し、`誕生日はいつ？`等fact pathをshadowしない(index-consulting guard——初回実装はbirthday_itsu_ok regressionを起こしbattery検出で修正、memory rule通り出力を読んでからcommit)。
+- 応答はdated surface(truthful)。`予定でした`のcopulaが未来planに不自然なのはpolish itemとして記録。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #478: bare-weekday plan query forward fallback
 
 - 飲み会probe発見のlying-adjacent bug: 金曜当日に`金曜日の予定は？`と聞くと当日(空)に解決し`覚えていません`——**来週の金曜のplanが存在するのに**。修正: bare weekdayのfuture queryで当日/直近が空なら同曜日を最大3週先までscanし、見つかればsurface応答。`土曜日の予定は？`(どこにも無し)は正直にdenialのまま。

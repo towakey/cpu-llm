@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #509: possessor-transparent extraction(lying-class修正)
+
+- `推しのCDを予約した`→`CDいつ予約したっけ`が**denial**——retrieval layerはpossessor keyをsuffix matchするがpositive-confirmation filterはbare query topicでextractして空match——層間の不一致がlying class。`ミケのご飯`も同classだった(#486はretrievalのみでfilter未対応だった)。object_event_action_partsに`Xの`prefix透過を追加——surface truthfulness設計(修飾はobject identityではない)の一貫適用。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #508: prod e2e latency再測定(#502時点checkout相当)
 
 - probe_production_e2e再測定: wiki fact query cold 43ms/warm 8ms、fact teach 8ms、event write 20ms、event query 17ms、unknown query 5ms。#502までのquery/parse追加を入れてもCPU実用域を維持——parser行数の増大はhot path latencyに影響していない(regex fullmatchは軽く、retrievalはindex駆動)。

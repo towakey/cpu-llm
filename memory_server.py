@@ -4801,6 +4801,12 @@ def object_event_action_parts(topic, event):
         adj_prefix = adj + prefix
         if rest.startswith(adj_prefix):
             return split_event_adjunct(rest[len(adj_prefix):])
+    # possessor-prefixed objects (`推しのCDを予約した`/`ミケのご飯`): same modifier logic — the
+    # retrieval layer already suffix-matches these keys, the filter must agree or it empties
+    # the result into a lying denial
+    possessor = re.match(r"^[^をはがにへ？\s、。]{1,10}の" + re.escape(prefix), rest)
+    if possessor:
+        return split_event_adjunct(rest[len(possessor.group(0)):])
     return None
 
 

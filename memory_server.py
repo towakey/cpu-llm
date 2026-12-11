@@ -5507,7 +5507,9 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         if state_surface and event_rest == query_rest:
             return True
         return False
-    if query_parts[0] and event_parts[0] != query_parts[0]:
+    query_object = query_parts[0] or ""
+    object_suffix_match = bool(query_object) and len(query_object) >= 2 and (event_parts[0] or "").endswith(query_object)
+    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match:
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
         # contradict the stored quantity — the surface answer shows the truth either way, while
         # a hard rejection denies experiences that exist (lying class)
@@ -6648,7 +6650,7 @@ class Handler(BaseHTTPRequestHandler):
                                     # same truthful-suffix logic as possessor keys — the surface
                                     # carries the full object, the adjective is just a modifier
                                     adj_prefix = candidate_topic[:-len(event_topic)]
-                                    if "の" in candidate_topic or adj_prefix in ("新しい", "大きい", "大きな", "小さい", "小さな", "古い", "可愛い", "かわいい"):
+                                    if len(event_topic) >= 2 and adj_prefix:
                                         topic_events = list(candidate_events)
                                         break
                         if casual_eq:

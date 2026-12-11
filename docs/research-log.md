@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #518: modifier-prefix compound key部分修正
+
+- `テストいつだっけ`が`期末テスト`を引けるように——suffix fallbackのwhitelist制限を撤廃(len>=2 guard)。truthful-surface principle: object surfaceは常にfull表示なのでprefix拡張は安全(possessor keyで既に受容済みの論理の一般化)。
+- positive confirmation filterにも同じsuffix許容(layer consistency)。
+- 残件正直記録: を-object eventの`いつ`query(`プレゼントいつ買ったっけ`)は別解決layerで依然denial、を-drop positive oracle(`ゲーム買った？`)はhonest unknownのまま——multi-layer設計問題、index正規化か中央lookup化が必要。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #517: `大晦日` absolute time word + 年末probe
 
 - `大晦日に帰省する`→`12月31日帰省する予定`——fixed-date canonicalizeでyear inference乗る。

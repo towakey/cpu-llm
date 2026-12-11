@@ -4013,6 +4013,8 @@ def parse_event_correction(content):
     # 1-char companions are the most frequent family members (母/父/妻/夫) — the 2-char minimum
     # silently dropped exactly the answers users give most. adjacency-gated so collision cost is low
     bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{1,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", strip_trailing_noise(content.strip()))
+    if bare_adjunct and bare_adjunct.group(0).rstrip("。") in ("まじで", "マジで", "なんで", "そうで", "いやで", "ほんとで", "ほんまにで"):
+        bare_adjunct = None
     if bare_adjunct and DISCOURSE_WRITE_ADJACENT_EVENT:
         old_event = DISCOURSE_WRITE_ADJACENT_EVENT
         topic = topic_for_event(old_event)

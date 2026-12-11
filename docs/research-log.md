@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #534: bare-adjunct interjection誤結合修正(corruption critical)
+
+- `まじで`が直前eventにplace adjunctとして結合され`をまじで食べた`というcorruption surfaceがmemory化——bare-answer機能のfalse-positive class(`まじで`/`なんで`等の`-で`終わり相槌はplace answerではない)。mobile noise probeで発見。interjection exclusionで遮断、surfaceは`昨日カレーを食べた`に浄化。ひらがな-only write(`きのうカレーたべた`)は依然unsupported(#491系のhonest unknown、安全側)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #533: potential-positive query(object+movement lying修正)
 
 - `チケット取れた？`/`ディズニー行けた？`がdenial——potentialはability nuanceであって別eventではない。2層修正: (1)past_action_surface_matchにpotential正規化lexicon(shimau/tekita同列の中央層)、(2)MOVEMENT_PAST_ACTIONSにpotential形追加(write自体も`行けた`で正当)。両形でtruthful surface回答。

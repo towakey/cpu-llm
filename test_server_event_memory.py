@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+wkday_expected = srv.week_compound_date("先週の金曜日")
+compound_write = post("先週の金曜日陶磁器展を見た")
+compound_query = post(wkday_expected + "は何をした？")
+compound_date_ok = "陶磁器展" in compound_query
+compound_surface_ok = srv.parse_event_write("先週の金曜日映画を見た") == ("映画", wkday_expected + "映画を見た")
+compound_ni_ok = srv.parse_event_write("先週の金曜日に映画を見た") == ("映画", wkday_expected + "映画を見た")
+compound_no_scramble = srv.parse_event_write("先週の金曜日に映画を見た")[1].find("の金曜日") == -1
 kinou_write = post("きのう陶芸展を見た")
 kinou_query = post("陶芸展を見た？")
 kinou_canonical = "昨日陶芸展を見た" in kinou_query
@@ -2127,6 +2134,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "compound_date_ok": compound_date_ok,
+    "compound_surface_ok": compound_surface_ok,
+    "compound_ni_ok": compound_ni_ok,
+    "compound_no_scramble": compound_no_scramble,
     "kinou_canonical": kinou_canonical,
     "kinou_date_ok": kinou_date_ok,
     "tui_sakki": tui_sakki,

@@ -5664,6 +5664,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #332: 週compound曜日のdate解決とscrambling corruption修正
+
+- probeで発見: `先週の金曜日映画を見た`でtopic `の金曜日映画`へgarbage融合、`先週の金曜日に映画を見た`では`先週`だけがtime wordとしてmatchし残りの`の金曜日に`がadjunct化されて`surface=先週映画をの金曜日に見た`という語順破壊corruptionが発生していた(実害大、自然な入力)。
+- `(先々週|先週|今週|来週|再来週)(の)?[月火水木金土日]曜日(に)?`をtime patternに追加し、Monday-start週算術でexact dateへcanonicalize。alternation順序が重要:`先週`単体が先にmatchするとprefixだけ消費するため、compoundを先に置く必要があった。
+- surfaceは`12月4日`absolute formにcanonical化——週相対表現は時間経過でsurface自体が誤りになるため、exact dateが最もtruthful。`先週`単体のvague表現は従来通り保持。
+- end-to-end確認: write後にabsolute date query(`12月4日は何をした？`)で正しくretrieve。testは`week_compound_date`で期待値を動的計算しdate-independent。
+- 検証: event suite 984 assertions false 0(新規4件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: bare曜日(`金曜日映画を見た`)はtense依存解決が必要で未対応(topic融合corruptionは残る)、`12月10日ごろ`/`12月上旬`のvague date、週の開始はMonday-start前提。
+
 ## 2026-12-11 #331: ひらがな時間語と追加時間表現のcanonicalization
 
 - #330同族: `きのう映画を見た`/`ついさっき`/`先々週`/`一昨年`でも時間語がtopicへ融合していた。casual会話で頻出のひらがな時間語を中心に対応。

@@ -655,7 +655,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -1151,9 +1151,26 @@ def normalize_event_text(content):
     return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)))
 
 
+WEEKDAY_INDEX = {"月": 0, "火": 1, "水": 2, "木": 3, "金": 4, "土": 5, "日": 6}
+WEEK_COMPOUND_OFFSET = {"先々週": -2, "先週": -1, "今週": 0, "来週": 1, "再来週": 2}
+
+
+def week_compound_date(time_word):
+    match = re.fullmatch(r"(?P<week>先々週|先週|今週|来週|再来週)(?:の)?(?P<weekday>[月火水木金土日])曜日(?:に)?", time_word)
+    if not match:
+        return None
+    today = current_date()
+    monday = today - timedelta(days=today.weekday())
+    target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    return str(target.month) + "月" + str(target.day) + "日"
+
+
 def canonical_time_word(time_word):
     if not time_word:
         return ""
+    compound = week_compound_date(time_word)
+    if compound:
+        return compound
     if time_word in ("ついさっき", "今さっき", "先ほど"):
         return "さっき"
     if time_word == "きのう":

@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #438: on-demand Wikipedia topic ingestion(知識coverage拡張)
+
+- ユーザー実使用で`猫のこと知ってる？`がhonest unknownだった直接の動機から。既存wiki corpus(2107記事)は固定sampleで猫/犬すら無い——coverageはcorpus依存のままでは拡張できない。
+- `ingest_topic.py`: ja.wikipedia APIからintroをfetchし既存parse_article pipelineでfact化、memory+knowledgeへ書き込み。resolve先title(ネコ)と要求title(猫)の両方へindexするので`猫は？`/`ネコは？`どちらでも引ける。`狭義には`先頭modifierのstripも追加。
+- 検証: ingest quality test pass、`猫のこと知ってる？`/`猫は？`がtruthful回答、未知topic(カピバラ)はhonest unknown維持。event suite無退行は#436 batteryで確認済み(このchangeはmemory_server非依存のingest側のみ)。
+- 使い方: `python ingest_topic.py 猫 犬` でサーバーの知識に追加可能。運用側で任意topicを拡張できる。
+
 ## 2026-12-11 #436: attribute query(`ルギアのタイプは？`)のgrounded回答
 
 - compound key(`XのY`)がknowledge indexに無い時、base topic(`X`)のaspectsで直接回答を合成。key remap方式はchain replayとdesyncしてgarbageを生成したが(#435 negative)、reply合成方式はmemory経路を経ないため安全。base keyも無ければ従来通りhonest unknown。

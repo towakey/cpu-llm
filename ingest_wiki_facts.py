@@ -16,6 +16,7 @@ def clean_clause(clause):
     clause = re.sub(r"（[^）]*）|\([^)]*\)", "", clause)
     clause = re.sub(r"\s+", " ", clause).strip()
     clause = re.sub(r"^(および|または|もしくは|あるいは|また|さらに|そして|かつ(?!て)|すなわち)[、]?", "", clause).strip()
+    clause = re.sub(r"^(狭義|広義)的?には[、]?", "", clause).strip()
     return clause.translate(str.maketrans("", "", "「」『』"))
 
 

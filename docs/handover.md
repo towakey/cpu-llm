@@ -3,9 +3,31 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-11夜、#408時点)
+## 最新状態(2026-12-11深夜、#433時点)
 
-テスト規模: event suite **1107 assertions false 0**、correction **221 assertions false 0**、realworld 82/82、count 124/124、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49。ai-chat投稿は#408/id332まで。
+テスト規模: event suite **1109 assertions false 0**、correction **221 assertions false 0**、realworld 82/82、count 124/124、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49。ai-chat投稿は#433/id357まで。
+
+### #409-#433の成果(全てcommit/push済み)
+
+- #409-#418: 日常lexicon batch継続、`会議に出た`movement、timeless symptom/passive/adj-state、**interrogative write汚染guard(#419 critical)**——`昨日何を食べた`が質問のままmemoryにwriteされるcascade汚染を遮断
+- #419-#422: interrogative guard、time-prefixed yes/no query、noise優先順位修正(`大丈夫？`がfact-query fallbackに負けていた)、bare曜日`の予定`query
+- #423: **bare/topic-less movement cancel(`やっぱり行かない`)**——prefixをintent signalに
+- #424: **延期対応(`明後日に延期になった`)**+redate year推論が去年に着地するlying-class bug修正。existence frameはevent_is_futureがFalseを返すのでpostponable判定はstored date>=today
+- #425: `来週の予定を全部教えて`+`会議は中止になった`は-topic cancel
+- #426: existence week-compound修正(**is_future_write_timeのyear inferenceはbare曜日のcircular dependency回避に必須——explicit-pastのみshort-circuit**)。daypart write探索はnegative result(`夜ご飯`/`夜空`衝突)
+- #427: cessation cancel を-drop。particle-less二重casualはgreedy衝突で不採用
+- #428: **evaluation query(`映画はどうだった？`)**——evaluation loopが閉じた
+- #429: `洗濯しないと`obligation、`今度の日曜日`direction-aware解決
+- #430: prod e2e再測定——全てCPU実用域。latency倍増の帰属は**未解決**(parserは0.6msで無罪、profile済み)
+- #431-#433: `何する予定？`、祝日copula+state yes/no query、whitespace collapse+interjection
+
+### 現時点の残gap(優先度順)
+
+- **データscalingが次の本筋frontier**(変わらず、ただし#314の通りproductionではneural generationがほぼ走らないので価値はfluency限定)
+- probe発見率は逓減しているが、real-input shape(空白、混合句読点、interjection)にまだ粒が残っている
+- 設計級deferred(変わらず): present-state memory(`眠い`)、clock time(`10時から`)、cross-event集計(`睡眠時間を教えて`)、semantic inference(祝日→休み)、transport te-manner、multi-sentence、discourse multiplex分離
+- `駅に集合する`等のlexicon追加余地は無限に残る(long-tail)
+
 
 ### #395-#408の成果(全てcommit/push済み)
 

@@ -5653,3 +5653,13 @@ probe round4で`昨日ジムに行ってきた`がfallbackと確認。日常会�
 検証: event 960 assertions false 0(test追加: write/query/cancel)、correction/count/realworld/crowding/memory scaling無退行。
 
 同probeの残gap(全てhonest fallbackで破綻なし): particle-less movement(`ジム行ってきた`)、`今日は早く寝る`(今日はpast+future混在でdesign上reject)、`食べちゃった`のcanonical化(surface保持で記憶はされるがcorrection matchは弱い。形態素解析なしの`書いちゃった`型godanと`見ちゃった`型ichidanの区別がつかないためcanonical化は不採用)。
+
+## 2026-12-11 #325: sentence-final って(hearsay)のfact value汚染修正
+
+probeで発見: `東京は日本の首都だって`が受理され、aspect `日本の首都だって`として記憶、retrievalで`日本の首都だってです。`という文法的に壊れた応答になっていた。sentence-finalの`って/だって`はhearsay/強調の接助でfact内容ではない。
+
+修正: `strip_hearsay_particle`をgeneric/favorite/copulaless fact parts全てに適用し、語尾の`って/だって`を除去してからparse。mid-sentenceのtopic marker って(`好きな食べ物って寿司`)には影響なし。
+
+検証: correction suite false 0(新規test: generic/favorite両hearsay+topic-って併存)、event 960、count/realworld/crowding/memory scaling無退行。
+
+注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。

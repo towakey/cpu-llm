@@ -72,6 +72,15 @@ srv.memory_state = None
 intrans_negative_correction_query = post("笑いの経験は？")
 post("6日前暗記した")
 suru_negative_correction_ack = post("いや、6日前暗記しなかった")
+hearsay_fact_write = post("仙台は東北の都市だって")
+srv.memory_state = None
+hearsay_fact_query = post("仙台は？")
+hearsay_fav_write = post("好きな飲み物はコーヒーだって")
+srv.memory_state = None
+hearsay_fav_query = post("好きな飲み物は？")
+hearsay_tte_write = post("好きな食べ物って寿司なんだ")
+srv.memory_state = None
+hearsay_tte_query = post("好きな食べ物は？")
 post("札幌は北海道の都市です")
 post("札幌は雪の街です")
 fact_retract_ack = post("いや、札幌は雪の街じゃない")
@@ -314,6 +323,11 @@ result = {
     "polite_negative_write_ok": srv.experience_index.get("舞台") == ["昨日舞台を母と見ませんでした"],
     "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
+    "hearsay_fact_exact": hearsay_fact_query == "東北の都市です。",
+    "hearsay_fact_actual": hearsay_fact_query,
+    "hearsay_fact_write_ok": hearsay_fact_write == "はい。",
+    "hearsay_fav_exact": hearsay_fav_query == "コーヒーです。",
+    "hearsay_tte_exact": hearsay_tte_query == "寿司です。",
     "fact_retract_ack": fact_retract_ack == "はい。",
     "fact_retract_exact": fact_retract_query == "北海道の都市です。",
     "fact_retract_actual": fact_retract_query,

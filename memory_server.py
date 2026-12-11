@@ -535,6 +535,7 @@ def favorite_fact_parts(content):
         stripped = correction_prefix.group("rest")
         if stripped.endswith("。"):
             stripped = stripped[:-1]
+    stripped = strip_hearsay_particle(stripped)
     stripped = re.sub(r"な(?:ん|の)(だ|です)$", lambda m: m.group(1), stripped)
     match = FAVORITE_FACT_RE.fullmatch(stripped)
     if not match:
@@ -556,7 +557,7 @@ COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない",
 
 
 def copulaless_noun_fact_parts(content):
-    stripped = content.strip()
+    stripped = strip_hearsay_particle(content.strip())
     if stripped.endswith("。"):
         stripped = stripped[:-1]
     correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
@@ -599,7 +600,14 @@ def volatile_time_fact_topic(name):
     )
 
 
+def strip_hearsay_particle(text):
+    # sentence-final って/だって is casual emphasis/hearsay, not part of the fact. without this
+    # `東京は日本の首都だって` stored the broken aspect `日本の首都だって` and answered `...だってです。`
+    return re.sub(r"(?:だ)?って[。]?$", "", text)
+
+
 def generic_fact_parts(text):
+    text = strip_hearsay_particle(text)
     parts = []
     for clause in GENERIC_FACT_RE.finditer(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")

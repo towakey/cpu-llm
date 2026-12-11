@@ -1958,6 +1958,11 @@ def parse_event_write(content):
     # with counter compounds (`3本勝負を`), so reject rather than inventing a wrong object
     if EVENT_OBJECT_COUNTER_RE.search(stripped_content.split("を", 1)[0]):
         return None
+    # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
+    # accepted but no day query can ever retrieve it — a worse inconsistency than either
+    # rejecting or resolving. expand before normalize so the daypart strip runs normally
+    if re.match(r"^(?:朝|昼|夜|夕方|晩)に", content.strip()):
+        content = "今日の" + content.strip()
     normalized = normalize_event_text(content)
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
@@ -2055,9 +2060,11 @@ def parse_event_write(content):
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
     # statements that are facts, not episodes
-    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院)(?:です|だ)?。?", normalized)
+    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤)(?:です|だ)?。?", normalized)
     if future_copula:
-        if not is_future_write_time(future_copula.group("time")):
+        # future times are scheduled states; 今日 is the current day-state. both are episodic
+        canonical_copula_time = canonical_time_word(future_copula.group("time"))
+        if not is_future_write_time(future_copula.group("time")) and canonical_copula_time != "今日":
             return None
         return future_copula.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized

@@ -1174,6 +1174,9 @@ itsu_wodrop = post("床屋いつ行った？")
 itsu_wodrop_ok = "床屋" in itsu_wodrop and "覚えていません" not in itsu_wodrop
 ndesuka_q = post("床屋に行ったんですか？")
 ndesuka_ok = "床屋" in ndesuka_q or "行った" in ndesuka_q
+post("昼に散歩した")
+bare_daypart_ok = "散歩" in post("今日何した？")
+bare_daypart_write_ok = srv.parse_event_write("昼に散歩した") is not None
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2390,6 +2393,8 @@ result = {
     "nanji_ok": nanji_ok,
     "itsu_wodrop_ok": itsu_wodrop_ok,
     "ndesuka_ok": ndesuka_ok,
+    "bare_daypart_ok": bare_daypart_ok,
+    "bare_daypart_write_ok": bare_daypart_write_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

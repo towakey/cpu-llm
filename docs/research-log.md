@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #381: bare daypart write/query不整合の解消と`今日は在宅勤務`present day-state
+
+- **write/query不整合の実bug**: `昼に散歩した`がwrite`はい`で受理されるのに`今日何した？`で引けない——canonical date無しで受理されるのはreject/resolveどちらにも劣る最悪の状態。bare daypart+にを`今日の`展開で解決(normalize前に適用——daypart stripが正しく走る必要がある)。`今日何した？`→`今日散歩した。`と正しく応答。
+- `今日は在宅勤務`/`今日は出勤`present day-state対応——future copula frameを今日へ拡張(過去形は`だった`のcopula_stateが担当)。
+- 検証: event suite **1093 assertions false 0**(新規2件)、correction 218/218、realworld/crowding/memory scaling/reliability無退行。
+- 残件: `それから？`continuation(honest fallbackで許容)、`昨日の夜遅くまで残業だった`複合時間+state。
+
 ## 2026-12-11 #380: width512(13.06M params)scaling curve測定——sublinear cost剛性と初の微小retrieval退行
 
 width256の成功を受けscaling curveを測定。同recipe(chain from v7、width transplant、1500iter)。

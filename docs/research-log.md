@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #492: infix adjunct queryのlying修正+1文字companion bare answer
+
+- discourse probeで発見: `昨日カレーを食べた`+bare answer`田中さんと`でadjunctが正しくbindされるのに、**`カレーを誰と食べた？`が`経験はまだ覚えていません`と嘘をつく**——lead form(`誰とカレーを食べた？`)は既対応だがinfix formはpositive_casual parserが`誰と`をevent surfaceに捏造して何にもmatchしなかった。日本語はadjunctをobject後ろにも浮かせるので両form同等に頻出。
+- 修正: parse_positive_casual_event_query先頭でinfix adjunct(`を`直後の誰と/どこで等)をstrip——lead formと同じく、回答surfaceがadjunctを保持するのでplain queryが答えになる設計。
+- 併せて: bare answer`母と`が効かなかった原因はcompanion最小2文字制限——**母/父/妻/夫という最頻出1文字家族companionを全部落としていた**。adjacency-gatedなのでcollision costは低く1文字へ緩和。
+- 動作確認: `昨日映画を見た`→`母と`→`映画を誰と見た？`→`昨日映画を母と見た。`のfull flow完走。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #491: hiragana動詞casual write(不採用——negative result)
 
 - 動機: casual inputのひらがな動詞(`昨日カレーたべた`)はhonest fallbackで、を particle付き(`昨日映画をみた`)は既に通る。retrievalはtopic anchoredでひらがなqueryは問題なく動く——gapはwriteのみ。

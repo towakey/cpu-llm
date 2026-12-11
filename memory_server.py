@@ -3947,7 +3947,9 @@ def parse_postponement(content):
 
 
 def parse_event_correction(content):
-    bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{2,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", content.strip())
+    # 1-char companions are the most frequent family members (母/父/妻/夫) — the 2-char minimum
+    # silently dropped exactly the answers users give most. adjacency-gated so collision cost is low
+    bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{1,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", content.strip())
     if bare_adjunct and DISCOURSE_WRITE_ADJACENT_EVENT:
         old_event = DISCOURSE_WRITE_ADJACENT_EVENT
         topic = topic_for_event(old_event)
@@ -5358,6 +5360,12 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
+    # infix adjunct questions (`映画を誰と見た？`): without stripping, the adjunct fabricates into
+    # the query surface and matches nothing — a lying denial for events that exist. the answer
+    # surface carries the adjunct, so the plain query answers the question (same design as lead)
+    infix_adj = re.search(r"(?<=を)(?:誰と|だれと|どこで|どこに|どこへ)", content)
+    if infix_adj:
+        content = content[:infix_adj.start()] + content[infix_adj.end():]
     return parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
 
 
@@ -5486,6 +5494,12 @@ def parse_temporal_experience_query(content):
     adjunct = ADJUNCT_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if adjunct and adjunct.end() < len(content):
         return parse_experience_casual_query(content[adjunct.end():])
+    # infix adjunct questions (`映画を誰と見た？`): Japanese floats the adjunct after the object
+    # as often as to the front; without this the form hit the empty topic index and answered
+    # `まだ覚えていません` for events that DO exist — the same lying class as the lead form
+    infix_adj = re.search(r"(?<=を)(?:誰と|だれと|どこで|どこに|どこへ)", content)
+    if infix_adj:
+        return parse_experience_casual_query(content[:infix_adj.start()] + content[infix_adj.end():])
     # direct form `飲みはいつ？`/`田中さんとの飲みはいつ？` — nominalized events carry their
     # dates in the surface, so the plain experience answer answers the question. companion
     # prefixes (`Xとの`/`Xと`) strip to the bare activity topic

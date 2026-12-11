@@ -678,7 +678,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
+EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日に|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -1532,7 +1532,7 @@ def correction_action_matches(input_action, event_action):
 
 def is_future_time_word(time_word):
     canonical_time = canonical_time_word(time_word)
-    return canonical_time in ("明日", "明後日", "来週末", "来週", "来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
+    return canonical_time in ("明日", "明後日", "来週末", "来週", "来月", "再来週", "再来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
 
 
 def is_strictly_future_write_time(time_word):
@@ -1553,7 +1553,7 @@ def is_future_write_time(time_word):
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
         return True
-    if canonical_time in ("今週末", "今週", "今月"):
+    if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月"):
         target_range = time_range(canonical_time)
         return target_range is not None and target_range[1] >= current_date().isoformat()
     target = absolute_date_for_time(canonical_time, future=True)
@@ -4497,15 +4497,18 @@ def time_range(time_word):
     if time_word == "来週":
         week_start = today + timedelta(days=7 - today.weekday())
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
+    if time_word == "再来週":
+        week_start = today + timedelta(days=14 - today.weekday())
+        return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())
     if time_word == "来週末":
         week_start = today + timedelta(days=7 - today.weekday())
         return ((week_start + timedelta(days=5)).isoformat(), (week_start + timedelta(days=6)).isoformat())
-    if time_word == "来月":
+    if time_word in ("来月", "再来月"):
         first = today.replace(day=1)
-        if first.month == 12:
-            next_first = first.replace(year=first.year + 1, month=1)
-        else:
-            next_first = first.replace(month=first.month + 1)
+        month_index = first.month - 1 + (1 if time_word == "来月" else 2)
+        year = first.year + month_index // 12
+        month = month_index % 12 + 1
+        next_first = date(year, month, 1)
         month_end = (next_first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
         return (next_first.isoformat(), month_end.isoformat())
     if time_word == "今週":
@@ -5080,7 +5083,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
     return render(shown_events, str(len(events)) + "件の記録があります。\n")
 
 
-ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?予定(?:は？|を?教えて(?:ください|ほしい)?。?)$")
+ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?(?:何か|なにか)?予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|(?:は|が)?ある[?？]?|(?:は|が)?あります(?:か)?[?？]?)$")
 
 
 def all_future_plan_items():

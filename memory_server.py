@@ -1257,7 +1257,7 @@ WEEKDAY_INDEX = {"月": 0, "火": 1, "水": 2, "木": 3, "金": 4, "土": 5, "�
 WEEK_COMPOUND_OFFSET = {"先々週": -2, "先週": -1, "今週": 0, "来週": 1, "再来週": 2}
 
 
-def week_compound_date(time_word):
+def week_compound_date(time_word, future=False):
     match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
     if not match:
         return None
@@ -1266,28 +1266,42 @@ def week_compound_date(time_word):
         monday = today - timedelta(days=today.weekday())
         target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
     else:
-        # bare weekday: the most recent such weekday including today. future actions with a bare
-        # weekday are rejected downstream (a past-resolved date cannot host a future plan), which
-        # matches the pre-support behavior where they parsed as nothing at all
-        delta = (today.weekday() - WEEKDAY_INDEX[match.group("weekday")]) % 7
-        target = today - timedelta(days=delta)
+        # bare weekday is direction-dependent: future actions mean the next occurrence,
+        # past actions the most recent. both include today when the weekday matches
+        if future:
+            delta = (WEEKDAY_INDEX[match.group("weekday")] - today.weekday()) % 7
+            target = today + timedelta(days=delta)
+        else:
+            delta = (today.weekday() - WEEKDAY_INDEX[match.group("weekday")]) % 7
+            target = today - timedelta(days=delta)
     return str(target.month) + "月" + str(target.day) + "日"
 
 
-def week_compound_iso_date(time_word):
+def week_compound_iso_date(time_word, future=False):
     match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
-    if not match or not match.group("week"):
+    if not match:
         return None
     today = current_date()
-    monday = today - timedelta(days=today.weekday())
-    target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    if match.group("week"):
+        monday = today - timedelta(days=today.weekday())
+        target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    else:
+        # bare weekday is direction-dependent: a future action means the next occurrence
+        # (`土曜日に行く` = this coming Saturday), a past one the most recent (`土曜日に見た` =
+        # last Saturday). both include today when the weekday matches
+        if future:
+            delta = (WEEKDAY_INDEX[match.group("weekday")] - today.weekday()) % 7
+            target = today + timedelta(days=delta)
+        else:
+            delta = (today.weekday() - WEEKDAY_INDEX[match.group("weekday")]) % 7
+            target = today - timedelta(days=delta)
     return target.isoformat()
 
 
-def canonical_time_word(time_word):
+def canonical_time_word(time_word, future=False):
     if not time_word:
         return ""
-    compound = week_compound_date(time_word)
+    compound = week_compound_date(time_word, future=future)
     if compound:
         return compound
     if time_word in ("ついさっき", "今さっき", "先ほど"):
@@ -1464,7 +1478,7 @@ def event_write_date(event):
     raw_prefix = event_time_prefix(event)
     # week compounds carry their exact year — resolving through the month/day string would
     # lose it and roll the year by tense heuristics
-    compound_iso = week_compound_iso_date(raw_prefix)
+    compound_iso = week_compound_iso_date(raw_prefix, future=event_is_future(event))
     if compound_iso:
         return compound_iso
     prefix = canonical_time_word(raw_prefix)
@@ -2055,10 +2069,6 @@ def parse_event_write(content):
     # reject them instead of letting the place regex swallow the movement clause into the topic
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
         return None
-    # bare weekday + future action is direction-ambiguous (`金曜日に見る` = this or next?);
-    # past resolution would silently misdate the plan, so reject. week-compounds are unambiguous
-    if re.match(r"^[月火水木金土日]曜日に", normalized) and re.search(r"(?:る|ます|予定|つもり)(?:ん)?(?:です|だ)?。?$", normalized) and not re.search(r"(?:た|なかった|ませんでした)(?:の|ん)?(?:です|だ|か)?。?$", normalized):
-        return None
     # contrastive/causal trailing clauses (`見たけどつまらなかった`/`見たので疲れた`) fuse the
     # trailing clause into the stored event surface. clause semantics is unsupported, so reject.
     # `から`/`し` are intentionally not here: causal `疲れたから寝た` chains are supported memory
@@ -2169,7 +2179,7 @@ def parse_event_write(content):
     future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤)(?:です|だ)?。?", normalized)
     if future_copula:
         # future times are scheduled states; 今日 is the current day-state. both are episodic
-        canonical_copula_time = canonical_time_word(future_copula.group("time"))
+        canonical_copula_time = canonical_time_word(future_copula.group("time"), future=True)
         if not is_future_write_time(future_copula.group("time")) and canonical_copula_time != "今日":
             return None
         return future_copula.group("topic"), normalized
@@ -2288,7 +2298,7 @@ def parse_event_write(content):
             if not action.endswith("ます"):
                 action += "予定"
             quantity = intransitive_future.groupdict().get("quantity") or ""
-            event = canonical_time_word(intransitive_future.group("time") or "") + event_adjunct_from_match(intransitive_future) + quantity + action
+            event = canonical_time_word(intransitive_future.group("time") or "", future=True) + event_adjunct_from_match(intransitive_future) + quantity + action
             return topic, event
         # high-frequency transitive seed lexicon for casual wo-drop: `コーヒー飲んだ`.
         # stored canonically with を so retrieval/count/correction stay uniform; unsupported
@@ -2349,7 +2359,7 @@ def parse_event_write(content):
             if action == "する":
                 action = "する予定"
             quantity = suru_future.groupdict().get("quantity") or ""
-            event = canonical_time_word(suru_future.group("time") or "") + event_adjunct_from_match(suru_future) + quantity + topic + action
+            event = canonical_time_word(suru_future.group("time") or "", future=True) + event_adjunct_from_match(suru_future) + quantity + topic + action
             return topic, event
     future_text = future_plan_write_text(normalized)
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
@@ -2362,7 +2372,7 @@ def parse_event_write(content):
     topic = canonical_event_topic(future_match.group("topic"))
     if topic is None:
         return None
-    event = canonical_time_word(future_match.group("time") or "") + topic + "を" + action
+    event = canonical_time_word(future_match.group("time") or "", future=True) + topic + "を" + action
     return topic, event
 
 
@@ -2378,7 +2388,7 @@ def parse_movement_future_write(normalized):
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
         return None
     quantity = match.groupdict().get("quantity") or ""
-    event = canonical_time_word(match.group("time") or "") + event_adjunct_from_match(match) + quantity + topic + match.group("particle") + action
+    event = canonical_time_word(match.group("time") or "", future=True) + event_adjunct_from_match(match) + quantity + topic + match.group("particle") + action
     return topic, event
 
 

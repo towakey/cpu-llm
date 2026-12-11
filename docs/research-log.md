@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #400: bare曜日のdirection-aware解決(未来=次回/過去=直近)
+
+- **実bug修正**: 旧reject guardは`る/ます/予定/つもり`終わりだけ捕捉し、`行く`のく終わりfuture動詞をすり抜けさせていた——`土曜日に買い物に行く`が**直前の土曜(過去)にmisdate**されて記憶されるlying-class bugだった。
+- 設計変更: bare曜日+futureをrejectする代わりに方向解決——futureは次回 occurrence(当日含む)、pastは直近。`土曜日に映画を見る`→12/12、`土曜日に映画を見た`→12/5。日本語のbare曜日は実際にはこの意味でほぼ一意なので、rejectは過剰保守だった。
+- week_compound_iso_date/week_compound_date/canonical_time_wordにfuture paramを通し、5つのfuture構築site(copula/intransitive_future/suru_future/future_match/movement future)だけfuture=True。past frameとquery経路はdefault後方向のまま。
+- 旧spec`bare_wkday_future_rejected`は意図的なspec変更で`bare_wkday_future_resolved`へ更新。
+- 検証: event suite **1106 assertions false 0**、correction 221/221無退行。
+
 ## 2026-12-11 #399: ちゃった/んじゃった contraction + social noise拡充
 
 - `疲れちゃった`/`昨日ケーキ食べちゃった`/`飲んじゃった`のちゃった contractionをplain pastへ正規化——casual talkで非常に頻出。regret nuanceはday-level memoryでは無意味なので落とす。

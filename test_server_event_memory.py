@@ -1205,6 +1205,18 @@ topic_eval_ok = "面白かった" in post("昨日何かした？")
 chatta_ok = srv.parse_event_write("昨日ケーキ食べちゃった") == ("ケーキ", "昨日ケーキを食べた") and srv.parse_event_write("疲れちゃった") == ("疲れ", "疲れた")
 noise_iine_ok = srv.parse_event_write("いいね") is None
 
+from datetime import date as _date, timedelta as _td
+_today = srv.current_date()
+_sat_delta_f = (5 - _today.weekday()) % 7 or 7
+_next_sat = _today + _td(days=(5 - _today.weekday()) % 7)
+_last_sat = _today - _td(days=(_today.weekday() - 5) % 7)
+_wf = srv.parse_event_write("土曜日に映画を見る")
+_wp = srv.parse_event_write("土曜日に映画を見た")
+bare_weekday_direction_ok = (
+    _wf is not None and str(_next_sat.month) + "月" + str(_next_sat.day) + "日" in _wf[1]
+    and _wp is not None and str(_last_sat.month) + "月" + str(_last_sat.day) + "日" in _wp[1]
+)
+
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -1335,7 +1347,7 @@ bare_wkday_expected = srv.week_compound_date("金曜日に")
 bare_wkday_write = post("金曜日に能楽を見た")
 bare_wkday_query = post(bare_wkday_expected + "は何をした？")
 bare_wkday_date_ok = "能楽" in bare_wkday_query
-bare_wkday_future_rejected = srv.parse_event_write("金曜日に映画を見る") is None
+bare_wkday_future_resolved = srv.parse_event_write("金曜日に映画を見る") is not None
 compound_topic_preserved = srv.parse_event_write("金曜日限定ランチを食べた") == ("金曜日限定ランチ", "金曜日限定ランチを食べた")
 wkday_expected = srv.week_compound_date("先週の金曜日")
 compound_write = post("先週の金曜日陶磁器展を見た")
@@ -2425,6 +2437,7 @@ result = {
     "bare_daypart_write_ok": bare_daypart_write_ok,
     "chatta_ok": chatta_ok,
     "noise_iine_ok": noise_iine_ok,
+    "bare_weekday_direction_ok": bare_weekday_direction_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,
@@ -2495,7 +2508,7 @@ result = {
     "goro_surface_ok": goro_surface_ok,
     "joun_surface_ok": joun_surface_ok,
     "bare_wkday_date_ok": bare_wkday_date_ok,
-    "bare_wkday_future_rejected": bare_wkday_future_rejected,
+    "bare_wkday_future_resolved": bare_wkday_future_resolved,
     "compound_topic_preserved": compound_topic_preserved,
     "compound_date_ok": compound_date_ok,
     "compound_surface_ok": compound_surface_ok,

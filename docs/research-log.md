@@ -5467,3 +5467,16 @@ Issue #6の提案1を検証するため、`probe_inference_compilation.py`を追
 - direct/chain boostをoffにしたtensor-only proxyではmatched/unknownいずれもmax diff約4e-6でargmax一致。連続値memory read自体はONNX化可能なので、問題はcopy-cacheのPython制御・動的形状であり、numel計算本体ではない
 
 判断: **現行では不採用だが方向は有希望**。ONNXの速度差はIssue #6の見込みを裏付ける一方、そのままexportするとdirect-copy/exact-lockの意味論が失われる。次の設計frontierは、direct/chain/episode biasをPython側へ明示分離し、copy-cache readをfixed-capacityのtensor-native graphとしてexportするhybrid inference path。それができない限りONNX本体をserverへ入れない。probe依存はoptionalで、`onnx`/`onnxruntime`とWindowsでは`vcruntime140_1.dll`が必要。
+
+## 2026-12-11 #312: tensor-only exportable memory read probe(設計frontier突破候補)
+
+#311で分かった制約を切り分けるため、現行memory-last checkpointのread-only連続値部分だけをtensor-only moduleとして再実装する`probe_exportable_memory_read.py`を追加した。direct/chain/episode制御は意図的に含めず、Python側へ分離する前提のfeasibility probe。
+
+結果:
+
+- tensor-only eager reimplementationは、direct/chainをoffにした現行modelと10/15 entriesの両stateでmax diff 0〜1.9e-6。初期版はsparse keyのintermediate normalization漏れでmax diff 1.1までズレたが、これはprobe実装側のbugとして修正し、以後は一致
+- ONNX exportは`idx`のseqと`keys/values/valid`のentriesをdynamic axisにしたまま成立。10/15 entries、matched/unknown queryともmax diff 2.9〜4.8e-6、argmax一致。**copy-cacheをfixed capacity化しなくても、少なくともcontinuous readはdynamic entriesのままONNX化できる**
+- 15 entriesのproxy latencyはeager 6.93ms→ONNX 1.13ms、**約6.2倍高速化**
+- 別途current production modelのincremental decodeを測ると、cache hitする生成stepでも約5.7ms/forwardだった。ONNX read pathがproduction意味論を保てれば、現行serverにも実効速度効果が残る可能性がある
+
+判断: ** production導入はまだだが、次frontierが具体化した**。必要なのはfixed-cap転換より先に、(1)episode bias/chain boostをtensor input化、(2)copy weights/queryをONNX output化しdirect-copy判定とcache access更新をPythonへ戻す、(3)`force_null_read`とcrowd betaをscalar input化、(4)exportable readと現行readの比較testを揃えること。これができればcopy-cache dynamic shapeのままhybrid ONNX inferenceを試せる。

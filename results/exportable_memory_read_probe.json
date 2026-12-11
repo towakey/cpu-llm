@@ -1,0 +1,76 @@
+{
+ "eager_tensor_read_comparison": [
+  {
+   "state": "ユーザー: 好きな果物は？\n応答: りんごです。◆",
+   "case": "matched",
+   "entries": 10,
+   "max_diff": 0.0,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな果物は？\n応答: りんごです。◆",
+   "case": "unknown",
+   "entries": 10,
+   "max_diff": 0.0,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな色は？\n応答: 青です。◆",
+   "case": "matched",
+   "entries": 15,
+   "max_diff": 0.0,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな色は？\n応答: 青です。◆",
+   "case": "unknown",
+   "entries": 15,
+   "max_diff": 1.9073486328125e-06,
+   "argmax_same": true
+  }
+ ],
+ "onnxruntime_import": "ok",
+ "onnx_tensor_read_comparison": [
+  {
+   "state": "ユーザー: 好きな果物は？\n応答: りんごです。◆",
+   "case": "matched",
+   "entries": 10,
+   "max_diff": 2.86102294921875e-06,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな果物は？\n応答: りんごです。◆",
+   "case": "unknown",
+   "entries": 10,
+   "max_diff": 3.874301910400391e-06,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな色は？\n応答: 青です。◆",
+   "case": "matched",
+   "entries": 15,
+   "max_diff": 3.337860107421875e-06,
+   "argmax_same": true
+  },
+  {
+   "state": "ユーザー: 好きな色は？\n応答: 青です。◆",
+   "case": "unknown",
+   "entries": 15,
+   "max_diff": 4.76837158203125e-06,
+   "argmax_same": true
+  }
+ ],
+ "onnx_inputs": [
+  "idx",
+  "mem_s",
+  "keys",
+  "values",
+  "valid"
+ ],
+ "benchmark": {
+  "entries": 15,
+  "eager_ms": 6.933800001206691,
+  "onnx_ms": 1.1260999999649357,
+  "speedup": 6.15735725195151
+ }
+}

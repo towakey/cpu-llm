@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #503: correction-path trailing noise(misinformation class)
+
+- correction probeで発見: `いや、おとといだった😅`/`いや、母と食べた(笑)`がnoiseでparse失敗——**訂正が効かず記憶がwrongのまま残るmisinformation class**。両correction entryとbare adjunct entryでstrip_trailing_noise。
+- 重要な切り分け: `いや、うどんだった`(bare object replacement)はnoise無しでもunsupported——noise問題ではなく設計級gap(discourse文脈でどのobjectをreplaceするかの曖昧性)。記録のみ。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #502: query-side noise/interjection robustness(lying-class修正)
 
 - query probeでlying-class発見: `えーっとカレーいつだっけ`はinterjectionがtopicに融合して`えーっとカレーの経験はまだ覚えていません`——**記憶があるのにdenial**。`カレーっていつ食べたんだっけ`のって-topicalizationも同class。`カレーいつ食べたっけ😋`のemojiは丸ごとmiss。

@@ -3880,7 +3880,7 @@ def parse_bare_favorite_correction(content):
     # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
     if not DISCOURSE_LAST_FAVORITE_KEY:
         return None
-    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", content.strip())
+    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -3998,7 +3998,7 @@ def parse_postponement(content):
 def parse_event_correction(content):
     # 1-char companions are the most frequent family members (母/父/妻/夫) — the 2-char minimum
     # silently dropped exactly the answers users give most. adjacency-gated so collision cost is low
-    bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{1,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", content.strip())
+    bare_adjunct = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{1,10}?)と|(?P<place>[^をはがにへ、。?？]{2,10}?)で)[。]?$", strip_trailing_noise(content.strip()))
     if bare_adjunct and DISCOURSE_WRITE_ADJACENT_EVENT:
         old_event = DISCOURSE_WRITE_ADJACENT_EVENT
         topic = topic_for_event(old_event)
@@ -4014,7 +4014,7 @@ def parse_event_correction(content):
                     return "adjunct_add", topic, old_event, insertion, target_date
     # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
     # the correction prefix; comma-required so content-initial uses stay untouched
-    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", content.strip())
+    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:

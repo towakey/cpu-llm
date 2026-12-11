@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #527: impersonal occurrence(`が入った`/`ができた`)
+
+- `昨日は急用ができた`等——plan negotiation中核語彙。symptom frameと同じepisodicが-frameに動詞追加。
+- 残件正直記録: `土曜は仕事が入った`(bare曜+過去形のdirection両義——conservative拒否はhonest)、`明日予定が入った`(未来dated occurrence——arrangement semantics)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #526: んだった remembrance write
 
 - `日曜は祖母の家に行くんだった`→`12月13日祖母の家に行く予定`——plan回想形の頻出表現。んじゃったと同列のnormalize。`明日映画を見るんだった`も同様。

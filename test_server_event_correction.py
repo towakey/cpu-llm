@@ -72,6 +72,16 @@ srv.memory_state = None
 intrans_negative_correction_query = post("笑いの経験は？")
 post("6日前暗記した")
 suru_negative_correction_ack = post("いや、6日前暗記しなかった")
+post("札幌は北海道の都市です")
+post("札幌は雪の街です")
+fact_retract_ack = post("いや、札幌は雪の街じゃない")
+srv.memory_state = None
+fact_retract_query = post("札幌は？")
+fact_retract_unknown = post("いや、札幌は人口が多くない")
+post("好きな野菜はトマトです")
+fav_retract_ack = post("いや、好きな野菜はトマトじゃない")
+srv.memory_state = None
+fav_retract_query = post("好きな野菜は？")
 post("60日前パスタを食べた")
 te_negative_correction_ack = post("いや、60日前パスタ食べてない")
 srv.memory_state = None
@@ -304,6 +314,12 @@ result = {
     "polite_negative_write_ok": srv.experience_index.get("舞台") == ["昨日舞台を母と見ませんでした"],
     "delete_ok": "今日映画を見ました" not in srv.experience_index.get("__order__", []),
     "order_ok": "昨日映画を見ました" not in srv.experience_index.get("__order__", []),
+    "fact_retract_ack": fact_retract_ack == "はい。",
+    "fact_retract_exact": fact_retract_query == "北海道の都市です。",
+    "fact_retract_actual": fact_retract_query,
+    "fact_retract_unknown_honest": "上手く答えられません" in fact_retract_unknown,
+    "fav_retract_ack": fav_retract_ack == "はい。",
+    "fav_retract_unknown": "知りません" in fav_retract_query,
     "te_negative_correction_ack": te_negative_correction_ack == "はい。",
     "te_negative_correction_exact": te_negative_correction_query == "60日前パスタを食べなかった。",
     "te_negative_correction_actual": te_negative_correction_query,

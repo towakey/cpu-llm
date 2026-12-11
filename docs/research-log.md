@@ -5625,3 +5625,13 @@ past event敬常体restatement(`昨日映画を見た`+`昨日映画を見まし
 #313/#317で「CGI per-process環境では毎request新規process」という前提でcost評価していたが、実際のproduction構成(`cgi-bin/memory_chat.py`)はCGI自体がpersistent backend(port 8000常駐`memory_server.py`)へのthin bridgeで、backendが落ちていればdetached spawnするだけだった。つまりONNX session作成costもprocess起動costもrequest毎には乗らず、#317のsave削減効果はpersistent serverでそのまま有効だが「CGI環境で特に効果大」という注記は誤り。prod e2e probe(in-process server計測)はproduction構成と一致しており、値はvalid。
 
 教訓: deployment構成を仮定で書かず、`docs/xampp-setup.md`と`cgi-bin/`を先に読むべきだった。
+
+## 2026-12-11 #322: negative fact retraction(事実の撤回)
+
+probeで発見: positive fact correction(`訂正、XはZです`)は動いたが、`いや、東京は日本の首都じゃない`の撤回はfallbackだった。ユーザーが誤って教えたfactを消す手段がなかった。
+
+実装: `parse_fact_retraction` — correction prefix + `XはYじゃない/ではない/じゃありません/ではありません`で、**実際にindexにあるaspectとexact一致する時だけ**削除。aspectが無ければhonest fallback(嘘の撤回をackしない)。topicの全aspectが消えたらtopic自体も削除。`好きなX`はfavorite keyへcanonicalize。
+
+検証: correction suite false 0(新規test: multi-aspect topicから1つ削除し残り保持、unknown retraction honest、favorite retraction)、event 951、count/realworld/crowding/memory scaling/reliability全て無退行。
+
+スコープ外: `高くない`等のi-adj否定撤回(`くない`形はaspect復元が形態素解析なしでは脆弱なので未対応)、否定factの記憶自体(従来通りreject)。

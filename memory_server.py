@@ -3057,6 +3057,26 @@ def replacement_correction(negative_match, positive_text):
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
 
 
+FACT_RETRACTION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})は(?P<value>[^。？、]{1,30}?)(?:じゃありません|ではありません|じゃない|ではない)[。]?$")
+
+
+def parse_fact_retraction(content):
+    # `いや、東京は日本の首都じゃない` retracts one exact aspect. conservative: only fires when
+    # the aspect is actually stored, so a wrong/unknown retraction stays an honest fallback
+    prefix = CORRECTION_PREFIX_RE.match(content.strip())
+    if not prefix:
+        return None
+    match = FACT_RETRACTION_RE.fullmatch(prefix.group("rest").strip())
+    if not match:
+        return None
+    name = match.group("name")
+    value = match.group("value")
+    key = user_fact_key(name[len("好きな"):]) if name.startswith("好きな") else name
+    if value in knowledge_index.get(key, []):
+        return key, value
+    return None
+
+
 def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
@@ -4559,6 +4579,16 @@ def latest_user_memory_text(messages):
                 for cancel_event in cancel_events:
                     delete_experience_event(topic_for_event(cancel_event) or cancel_topic, cancel_event, cancel_date)
                 return ""
+            fact_retraction = parse_fact_retraction(content)
+            if fact_retraction:
+                retract_key, retract_value = fact_retraction
+                aspects = knowledge_index.get(retract_key, [])
+                if retract_value in aspects:
+                    aspects.remove(retract_value)
+                if not aspects:
+                    knowledge_index.pop(retract_key, None)
+                save_knowledge(knowledge_index)
+                return ""
             event_correction = parse_event_correction(content)
             if event_correction:
                 kind = event_correction[0]
@@ -4833,7 +4863,7 @@ class Handler(BaseHTTPRequestHandler):
                             reconsolidate_topic(query_key)
                     elif c.rstrip("。！!") in NOISE_REPLIES:
                         unknown_reply = NOISE_REPLIES[c.rstrip("。！!")]
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -4843,7 +4873,7 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user))
+            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely

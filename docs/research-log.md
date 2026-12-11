@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #491: hiragana動詞casual write(不採用——negative result)
+
+- 動機: casual inputのひらがな動詞(`昨日カレーたべた`)はhonest fallbackで、を particle付き(`昨日映画をみた`)は既に通る。retrievalはtopic anchoredでひらがなqueryは問題なく動く——gapはwriteのみ。
+- 試行: EVENT_DROP_WO_ACTIONSにunambiguousひらがな変種(みた/たべた/のんだ等)を追加+kanji canonicalizationでscript-split duplicate防止まで実装。
+- **12件regressionで不採用**: ひらがな語尾は形態的に無差別——`なかった`が`かった`で終わりnegative formがaction化、`おもしろかった`の形容詞が分割、quantity/manner negative系も衝突。curated kanji-only lexiconはこの衝突を構造的に回避していた。形態素解析なしにひらがな語尾の動詞性と形容詞/否定語尾を区別する方法はなく、誤記憶リスクがbenefitを上回る。
+- 結論: woless+hiraganaの二重casual registerは対応しない。honest fallbackは正しい挙動。`いった`(行/言/居)等のhomophone問題もある。tokenizer-levelの制約として研究ログに記録。
+- 教訓: lexicon拡張は「追加は安全に見える」が語尾衝突で負のscopeを破壊する——curated listのcuratedたる理由を再確認。
+
 ## 2026-12-12 #490: arranged-future past form(実bug修正+3 regression教訓)
 
 - 実対話probeで発見: `来週有給取ったんだ`がunsupported——未来時間語+過去形動詞は日本語ではarrangement/決定表現でcontradictionではない。将来frame要求の非過去語尾と過去frameの未来時間rejectの狭間に落ちていた。

@@ -1108,6 +1108,11 @@ followup_dare = post_hist(followup_hist + [("user", "誰と見たの？")])
 followup_dare_ok = "能面" in followup_dare
 followup_mismatch = post_hist(followup_hist + [("user", "いつ泳いだの？")])
 followup_mismatch_ok = "能面" not in followup_mismatch
+hoka_q_hist = followup_hist + [("user", "昨日何をした？")]
+hoka_listing = post_hist(hoka_q_hist)
+hoka_empty = post_hist(hoka_q_hist + [("assistant", hoka_listing), ("user", "他には？")])
+hoka_empty_ok = hoka_empty == "他にはありません。"
+hoka_regex_ok = bool(srv.HOKA_FOLLOWUP_QUERY_RE.fullmatch("他には？")) and bool(srv.HOKA_FOLLOWUP_QUERY_RE.fullmatch("他は？")) and not srv.HOKA_FOLLOWUP_QUERY_RE.fullmatch("他の映画は？")
 momo_drop_ok = srv.parse_event_write("昨日もも食べた") == ("もも", "昨日ももを食べた")
 sumomo_drop_ok = srv.parse_event_write("昨日すもも食べた") == ("すもも", "昨日すももを食べた")
 mo_additive_ok = srv.parse_event_write("昨日柿も食べた") == ("柿", "昨日柿を食べた")
@@ -2239,6 +2244,8 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "hoka_empty_ok": hoka_empty_ok,
+    "hoka_regex_ok": hoka_regex_ok,
     "followup_itsu_ok": followup_itsu_ok,
     "followup_dare_ok": followup_dare_ok,
     "followup_mismatch_ok": followup_mismatch_ok,

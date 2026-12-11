@@ -2450,6 +2450,20 @@ def resolve_bare_followup_query(content):
     return candidates[0]
 
 
+HOKA_FOLLOWUP_QUERY_RE = re.compile("^(?:他|ほか)(?:には?|は)[?？]$")
+
+
+def resolve_hoka_followup():
+    # `他には？` continues the immediately preceding time-frame listing: same frame, minus the
+    # events already shown. direction comes from the time word itself; no frame means no answer
+    time_word = DISCOURSE_LAST_TIME_WORD
+    if not time_word:
+        return None
+    future = is_future_time_word(time_word)
+    events = events_for_time(time_word, None, future=future)
+    return [event for event in events if event not in (DISCOURSE_LAST_EVENTS or [])]
+
+
 def set_discourse_event_target(event, events=None):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
     DISCOURSE_LAST_EVENT = event
@@ -5058,6 +5072,20 @@ class Handler(BaseHTTPRequestHandler):
                         unknown_reply = memory_inventory_answer()
                     elif bare_followup_event:
                         unknown_reply = counted_event_text(bare_followup_event) + "。"
+                    elif HOKA_FOLLOWUP_QUERY_RE.fullmatch(c) and DISCOURSE_LAST_TIME_WORD:
+                        hoka_events = resolve_hoka_followup()
+                        if hoka_events is None:
+                            pass
+                        elif not hoka_events:
+                            unknown_reply = "他にはありません。"
+                        else:
+                            hoka_time = DISCOURSE_LAST_TIME_WORD
+                            hoka_future = is_future_time_word(hoka_time)
+                            hoka_date = time_target_date(hoka_time, future=hoka_future)
+                            hoka_past = not hoka_future and (hoka_date is None or hoka_date <= current_date().isoformat())
+                            counted = [status_retimed_event_text(event, hoka_time, event_count_on_date(event, hoka_date), hoka_future, hoka_past) for event in hoka_events]
+                            DISCOURSE_LAST_EVENTS = list(DISCOURSE_LAST_EVENTS or []) + hoka_events
+                            unknown_reply = "\n".join(compressed_time_event_phrases(counted, hoka_time)) + "。"
                     elif weekday_reply:
                         unknown_reply = weekday_reply
                     elif all_plans_match:

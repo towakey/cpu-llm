@@ -5664,6 +5664,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #352: `他には？` follow-up listing
+
+- time-frame queryの直後の`他には？`を解決: 同一frameのうち既に提示したevent(DISCOURSE_LAST_EVENTS)を除く残りをlist。全件提示済みなら`他にはありません。`(truthful)。frame無し/不確実な場合はhonest fallback。query→follow-up chainとcapped listing(MAX_EVENTS超過)の残件提示が主な効用で、writeを挟むとframeがreseatされる設計(bare correction優先の既存semantics)はdocumented limitation。
+- 途中でregex bug: fullwidth `？`をASCII quantifier `?`と書き間違えてpatternがdeadだった——module import後のcompiled pattern直接検証で検出。日本語regexのASCII/fullwidth混在はinspect対象。
+- 検証: event suite **1038 assertions false 0**(新規2件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `それ/あれ`anaphora write、evaluation質問、multi-event時の選択的follow-up。
+
 ## 2026-12-11 #351: bare follow-up queryのdiscourse解決(`いつ見たの？`/`誰と見たの？`)
 
 - **utterance-level discourse frontier初手**: probeで`いつ見たの？`/`誰と見たの？`/`どこで見たの？`が全てhonest fallback——topicを持たないfollow-up queryは自然対話で頻出だが、これまでtopic必須だった。既存のDISCOURSE_LAST_EVENTS/prime_discourse_from_messages(bare correction用)を再利用し、(1)query verbのstemとsurface-final actionの一致、(2)exactly-one-candidate ruleの2条件を両方満たす時だけ解決。回答はmatching event surfaceそのもの(inverted when-queryと同じtruthful form)。`何で/なんで`はwhy/how ambiguityで除外。

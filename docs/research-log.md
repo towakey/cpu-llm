@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #522: `Xの予約がある` key正規化
+
+- `明日2時半に歯医者の予約がある`→`歯医者何時だっけ`/`歯医者いつだっけ`——`の予約`はframe noiseでcontentでないためkeyをbare Xに正規化。surfaceはverbatimでtruthful。逆方向suffix logicが効かない形状だった(write Xの予約 vs query Xはprefix関係)。
+- 時半clock(2時半)は既にregex対応済みだった。残件: bare noun`待ち合わせ`(する/ある無し)、intransitive infix clock query(`何時に起きたっけ`)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #521: suru progressive extraction(#515残件解消)
 
 - `ゲームしてた`→`ゲームしてたのいつだっけ`/`ゲームしてた？`——suru extractionのaction listに`してた/していた/してる/している(います)`追加。#515で記録した残件を解消。

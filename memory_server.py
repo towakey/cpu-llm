@@ -2279,7 +2279,10 @@ def parse_event_write(content):
             return None
         if existence.group("aru") in ("あった", "ありました") and future:
             return None
-        return existence.group("topic"), canonicalize_surface_time(normalized, existence.group("time"), future)
+        existence_topic = existence.group("topic")
+        if existence_topic.endswith("の予約") and len(existence_topic) > 3:
+            existence_topic = existence_topic[:-3]
+        return existence_topic, canonicalize_surface_time(normalized, existence.group("time"), future)
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it

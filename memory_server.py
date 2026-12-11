@@ -689,7 +689,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -3749,8 +3749,8 @@ def parse_event_cancellation(content):
         # particle-less movement negative `キャンプ行かない` — casual speech drops に freely;
         # the same exactly-one-future-candidate gate downstream keeps this safe
         if not negative_match:
-            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない|見ない|見ません|読まない|読みません|食べない|食べません|飲まない|飲みません|買わない|買いません|書かない|書きません|聞かない|聞きません|聴かない|聴きません|やらない)(?:よね|よ|ね|の)?。?", normalized)
-    if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix or prefix):
+            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?P<action>行けなくなった|行けなくなりました|いけなくなった|来られなくなった|来れなくなった|見られなくなった|見れなくなった|会えなくなった|入れなくなった|乗れなくなった|行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない|見ない|見ません|読まない|読みません|食べない|食べません|飲まない|飲みません|買わない|買いません|書かない|書きません|聞かない|聞きません|聴かない|聴きません|やらない)(?:よね|よ|ね|の)?。?", normalized)
+    if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix or prefix or negative_match.groupdict().get("action", "").endswith(("なくなった", "なくなりました"))):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
         # (`ことになった`/`ことにした`) plus the exactly-one-future-candidate rule below

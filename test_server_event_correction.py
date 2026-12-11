@@ -363,6 +363,12 @@ wodrop_cancel = post("やっぱりキャンプ行かないことにした")
 wodrop_cancel_query = post("来週末は何かある？")
 wodrop_cancel_ok = "はい" in wodrop_cancel and "覚えていません" in wodrop_cancel_query
 
+post("明日美容院に行く")
+resched = post("やっぱり明後日になった")
+resched_asatte = post("明後日は何かある？")
+resched_asu = post("明日は何かある？")
+resched_ok = "はい" in resched and "美容院" in resched_asatte and "美容院" not in resched_asu
+
 server.shutdown()
 server.server_close()
 
@@ -585,6 +591,7 @@ result = {
     "topic_redate_ok": topic_redate_ok,
     "topic_adjadd_ok": topic_adjadd_ok,
     "wodrop_cancel_ok": wodrop_cancel_ok,
+    "resched_ok": resched_ok,
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

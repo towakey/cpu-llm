@@ -3464,7 +3464,7 @@ ADJUNCT_ADD_CORRECTION_RE = re.compile(
 )
 
 DATE_ONLY_CORRECTION_RE = re.compile(
-    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に変更(?:になった|になったよ|です|だ)|だ|だった|です|だよ)?[。]?$"
+    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に変更(?:になった|になったよ|です|だ)|になった(?:よ)?|だ|だった|です|だよ)?[。]?$"
 )
 
 

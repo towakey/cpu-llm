@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #388: `やっぱり明後日になった`reschedule announcement対応
+
+- `やっぱり(time)になった`の予定変更announcement形式をdate-only correctionへ追加(`に変更`無しの自然形)。discourse上の直近future plan一意ruleでredate——`明日は何かある？`から消え`明後日`へ正しく移動。
+- 検証: correction **219 assertions false 0**(新規1件)、event 1099/1099無退行。
+- width512-3000iter学習が完了——#380のlength-6退行がtransplant希釈/iter不足由来か検証中。
+
 ## 2026-12-11 #387: timeless plan query拡張+再来週/再来月time word
 
 - `予定を全部教えて`/`予定ある？`/`何か予定ある？`/`予定ありますか`でupcoming plan全件listing。

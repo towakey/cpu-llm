@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #378: width256 scale-up(3.48M params)——CPU costほぼゼロで全benchmark完全parity
+
+ユーザー要求「v0.1性能でいいのでスケールさせたものが欲しい」に対応。N_EMBD 96→256 padded width transplant + documented recipe厳守(arch env 10変数込み、chain from v7、bs32、1500iter、cuda)。final_loss 0.040。
+
+- **checkpoint**: `japanese_width256_doc1500_seed1337.pt`、**3.48M params(v7の5.9倍)、13.9MB**(v7は0.59M/2.4MB)
+- **CPU latencyはほぼ不変**: write avg 9ms(v7は6ms)、query avg 24ms(v7は22ms)。production inferenceがchain replay/ONNX支配なのでparametric widthはhot pathのcostにほぼ寄与しない——**「知識を重みに持たせない」設計の核心的優位性の実証**。容量だけは5.9倍に増やせる
+- **benchmark完全parity**: realworld stress **82/82**、memory scaling **49/49**(全length group/schema/multi/noise)。server width自動検出(#373)でenv無しload
+- negative honest記録: freeform parametric fluencyは相変わらず壊れている(`東京とは何ですか`→`しして。`)——width拡大がfluencyを救わない#109/#110の知見を再確認。productionはchain replay依存なので実害は無し
+- 罠記録: 初回runはarch env未指定でcopy-cache無し誤archを学習し破棄(#374でhandover修正済み)。test_memory_scaling等のstandalone scriptはauto-detect無しなのでN_EMBD=256 envが必要
+- 結論: **width scalingはCPU実用性を損なわず採用可能**。次の論点はデータ/iterスケーリングとmemory_dim・depth方向の拡大
+
 ## 2026-12-11 #377: bare adjective state `昨日は忙しかった`対応
 
 - 一人称経験state(`忙しかった/疲れた/楽しかった/嬉しかった/悲しかった/つまらなかった/暇だった`+否定形、lexicon列挙)をwrite対応——topic noun無しの超頻出形。`昨日何した？`で`昨日忙しかった。`と応答。

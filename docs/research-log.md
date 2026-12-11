@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #461: nakya intransitive stem object-binding corruption修正
+
+- `明日早朝に起きなきゃ`がtopic`早朝`でcorruption記憶されていた——intransitive stem(起き|寝)はに/をobjectを取らないので、object binding時はframe全体をreject。honest unknown優先。`早く起きなきゃ`の`早く`topic化も同時に遮断。daypart+obligation coverage(`早朝に起きなきゃ`を正しく記憶する方)はdeferred。
+- probe確認済み仕様: duration(`3時間寝た`)は既にparse可能、`明日行く`destination-less movementはdiscourse依存で対応しない設計。
+- 検証: event 1121 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #460: sentence-final よ strip拡張+present-day adj state
 
 - trailing よをた/い/です/ます語尾後でもstrip(`疲れたよ`/`頭が痛いよ`/`休みですよ`)——#450は`だよ`のみで、実使用頻出の`忙しいよ`/`痛いよ`が漏れていた。

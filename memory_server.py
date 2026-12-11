@@ -2279,6 +2279,11 @@ def parse_event_write(content):
     if nakya:
         stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "洗濯し": "洗濯", "準備し": "準備", "食べ": None, "寝": None, "起き": None}
         obj = nakya.group("object")
+        # intransitive stems (起き/寝) never take a に/を object: `明日早朝に起きなきゃ` binds
+        # the daypart `早朝` as a garbage topic otherwise — a corruption, not an obligation.
+        # honest unsupported beats a wrong memory; daypart+obligation coverage is deferred
+        if obj is not None and nakya.group("stem") in ("起き", "寝"):
+            return None
         if obj is None and stem_topic.get(nakya.group("stem")):
             obj = stem_topic[nakya.group("stem")]
         if obj is None:

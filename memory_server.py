@@ -878,6 +878,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
 # excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
 for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎた"] = excess_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "過ぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎました"] = excess_topic
 
 
@@ -2124,12 +2125,12 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました)(?:の)?。?", normalized)
     if symptom:
         if is_strictly_future_write_time(symptom.group("time")):
             return None
         return symptom.group("topic"), normalized
-    passive = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました)(?:の)?。?", normalized)
+    passive = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました)(?:の)?。?", normalized)
     if passive:
         if is_strictly_future_write_time(passive.group("time")):
             return None

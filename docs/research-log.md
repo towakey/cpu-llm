@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #512: copula-state recall(lying-class修正)
+
+- `今日は最悪だった`→`最悪だったのいつだっけ`が**denial**——2箇所の連鎖: (1)positive oracleがcopula actionにもを/にを挿入してgarbage probe`最悪をだった`を構築、(2)parts extractionはcopula stateを知らずfilterが常にreject。両方修正——copula actionにはparticle不挿入+state surface一致はtruthful match。感情state共有はcompanion用途の中核なので実害大。
+- 検証: `幸せだった`等でもtruthful。event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #511: meal-frame nouns(`昼飯はそばを食べた`)
 
 - 日報probeで発見: `昼飯は`/`夕飯は`等のmeal-frame nounがwriteを落としていた——日本語の日常会話で非常に頻出。frame nounはmealのtime-ish modifierであってtopicではないのでstrip。`夜ご飯`/`夜空`衝突のdocumented negative resultとは違いこれらのcompoundには衝突nounが無い。time word前置も対応(`昨日朝ごはんは`)。

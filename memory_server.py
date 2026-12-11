@@ -5381,8 +5381,11 @@ def parse_positive_woless_casual_event_query(content):
             if pos not in blocked_positions:
                 action = body[pos + len(topic):]
                 if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
-                    particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"
-                    probe = body[:pos] + topic + particle + action
+                    if re.fullmatch(r"(?:だった|でした|だ|です)", action):
+                        probe = body[:pos] + topic + action
+                    else:
+                        particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"
+                        probe = body[:pos] + topic + particle + action
                     explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
                     frame = "" if explicit_time else "昨日"
                     parsed = parse_event_write(frame + probe)
@@ -5493,6 +5496,14 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
+        # copula/noun states (`今日最悪だった`/`幸せだった`): no action parts exist by design —
+        # the topic IS the state. the query body referencing the same state word is a truthful
+        # match; rejecting here denied memories that exist (lying class)
+        event_rest = event[len(event_time_prefix(event)):]
+        query_rest = query_event[len(event_time_prefix(query_event)):]
+        state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
+        if state_surface and event_rest == query_rest:
+            return True
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not

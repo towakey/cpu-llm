@@ -1943,8 +1943,9 @@ def parse_event_write(content):
     stripped_content = content.strip()
     # `よね` is confirmation-seeking, not a statement: storing `昨日パリに行ったよね` would
     # write a false memory for something the user is merely ASKING about. bare よ/ね stay
-    # valid casual emphasis since they carry no question force
-    if re.search(r"よね(?:か)?[?？]?$", stripped_content):
+    # valid casual emphasis since they carry no question force. でしょ/でしょう/じゃん are
+    # the same confirmation class on verb-final forms (`映画見たでしょ`)
+    if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", stripped_content):
         return None
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None
@@ -4517,8 +4518,8 @@ def parse_experience_casual_query(content):
         content = content + "？"
     # `Xを見たっけ？`/`見たかな？`/`見たかしら？`/`見たよね(？)` are the same confirmation
     # question with recollection/wondering/confirmation markers
-    if re.search(r"よね(?:か)?[?？]?$", content):
-        content = re.sub(r"よね(?:か)?[?？]?$", "", content) + "？"
+    if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", content):
+        content = re.sub(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", "", content) + "？"
     if re.search(r"(?:っけ(?:か)?|かな|かしら)？$", content):
         content = re.sub(r"(?:っけ(?:か)?|かな|かしら)？$", "？", content)
     # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
@@ -4865,7 +4866,7 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:ある|あります)(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を教えて(?:ください|ほしい)?。?)", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True
     return None
@@ -4907,7 +4908,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
     return render(shown_events, str(len(events)) + "件の記録があります。\n")
 
 
-ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?予定(?:は？|を教えて(?:ください|ほしい)?。?)$")
+ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?予定(?:は？|を?教えて(?:ください|ほしい)?。?)$")
 
 
 def all_future_plan_items():

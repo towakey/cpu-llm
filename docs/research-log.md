@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #372: でしょ/じゃん confirmation対応とplan query wo-drop
+
+- `映画見たでしょ`/`見たじゃん`を`よね`と同じconfirmation classとして処理——write reject+query canonicalize。verb-finalのでしょ/じゃんは確認question。
+- `明日の予定教えて`wo-drop対応——`を?`optional化(時刻指定plan queryと全plan query両方)。
+- 検証: event suite **1078 assertions false 0**(新規3件)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #371: indirect question`見たかどうか教えて`対応
 
 - `映画を見たかどうか教えて`/`見たかどうか`をconfirmation questionとして解決——`かどうか(教えて...)`をstripして`？`へ正規化。request frame付きindirect questionは日常会話で頻出。

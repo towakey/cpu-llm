@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #521: suru progressive extraction(#515残件解消)
+
+- `ゲームしてた`→`ゲームしてたのいつだっけ`/`ゲームしてた？`——suru extractionのaction listに`してた/していた/してる/している(います)`追加。#515で記録した残件を解消。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #520: shimau completive aspect lying修正
 
 - `鍵をなくしてしまった`→`鍵なくした？`がdenial——shimauはaspectであって別eventではない。tekita normalizerと同列の`shimau_base_action`で`て/でしまった(いました)`をplain pastに正規化して比較。answerはfull surfaceでtruthful。

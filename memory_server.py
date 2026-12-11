@@ -4828,7 +4828,7 @@ def intransitive_event_action_parts(topic, event):
 
 def suru_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
-    for action in ("しました", "した", "しませんでした", "しなかった"):
+    for action in ("しました", "しませんでした", "しなかった", "していました", "していた", "しています", "している", "してた", "してる", "した"):
         if not rest.endswith(action):
             continue
         stem = rest[:-len(action)]

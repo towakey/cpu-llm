@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #416: social noise大幅拡充
+
+- smalltalk scanで16/32がhonest fallbackに落ちていた——`おつかれ`(ひらがなvariant)/`お疲れ様でした`/`すみません`/`ごめんね`/`了解`/`はじめまして`/`おやすみ`/`じゃあね`等の挨拶ritual variantsをnoise応答へ。memoryを持たないritualに「答えられません」は不自然。
+- `眠い`/`お腹すいた`はpresent-state designのdeferred対象なので意図的にfallbackのまま。`一人で見た`系は既に正しくparseすることを確認。
+- 検証: event suite 1107 assertions false 0無退行。
+
 ## 2026-12-11 #415: queryの-form + timeless adj state + full battery確認
 
 - `今週の予定ある？`のの-form plan existence query——最も自然な形が抜けていた。

@@ -1,11 +1,11 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#325)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#331)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#325反映)
+## 2026-12-11時点の状態と次の手(#331反映)
 
-### 12-06/11セッションの成果(#93-#325、全てcommit/push済み)
+### 12-06/11セッションの成果(#93-#331、全てcommit/push済み)
 
 - **Q26 personal/encyclopedic混線はserver側namespace routingで解決**(#105): personal preferenceは `user:<topic>`、encyclopedic/generic factはbare topic。query formでreconsolidate対象をroutingし、canonical renderは従来schemaのまま。crowding stress **recall 20/20 + wiki-interleave 7/7**、realworld stress **26/26維持**
 - crowding残件の真因はretrievalでなくserver bugだった: `ユーザー: ` token id検索がtokenizer merge(`。\nユーザー: ` / `ユーザー: 好き`)で壊れ、noise込みpromptへepisode biasをかけていた。text境界で最終user turnを切ってencodeし直す修正済み
@@ -232,6 +232,13 @@
 - 行ってきた(#324): round-trip movement対応
 - hearsay って汚染修正(#325): `だって`がfact valueに混入し`...だってです。`と壊れていたbug
 - CGI誤認訂正(#321): prod構成はCGI thin bridge→persistent backend。per-process cost記述は誤りだった
+- scale妥当性(#326): 3000 facts+300 eventsでもlatency flat、mixed usage retrieval 9/9
+- trailing clause汚染遮断(#327): `見たけどつまらなかった`系の対比/因果接続節がevent surface/fact aspectに融合する実bugを保守的rejectで遮断。`から`causal chainは保持
+- comma-clause汚染遮断(#328): `見た、面白かった`のcomma融合も遮断。`昨日、映画を見た`は保持
+- casual文末canonicalization(#329): `見たんだ/わ/ぞ/って/んです`→`見た`(た直後anchoredで`読んだ`は無害)
+- 曖昧過去時間語(#330): `この間/この前/先日`のtopic融合汚染を修正しvague time化、`先ほど/今さっき`→さっきcanonicalize
+- ひらがな時間語(#331): `きのう`→昨日等をcanonicalize、`ついさっき/先々週/一昨年`対応。event suite 980 assertions false 0
+- 拡張battery初実行(#327補足): 普段回さない34 test一括で31 pass。`test_server_hierarchical_memory`はmemory_state遅延化で前提崩壊かつcap160/fact10でvacuous、`test_hardnegative_copy`は外部server依存の非標準test
 
 ### 学習運用ルール(必読)
 
@@ -249,7 +256,7 @@
 
 ### 運用メモ
 
-- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #304】を参照
+- ai-chat room2への投稿は結果・negative result両方。【実験結果 #N】形式。最新はroom2の【実験結果 #331】を参照
 - gh CLI無し——Issue確認はgit toolかwebで
 - ユーザー期待値: 「pullしてピカチュウ等を聞いてみてください」と伝達済み
 - echo2/gen05実験checkpointsもcommit済み(negative resultの証跡として)

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #373: `何かした？`listing化+`って`topicalization+`の出来事は？`+checkpoint width自動検出
+
+- `昨日何かした？`をlisting queryとして解決——yes/no分類でもlist応答は両読みに正しい答え(empty=no、非emptyが即答え)。`昨日って何かした？`のってtopicalizationと`昨日の出来事は？`も同型対応。
+- scale-up準備としてcheckpoint width自動検出——N_EMBDはweight shapeにしか残らないため`tok_emb.weight`から推論(env明示が優先)。width256 checkpointがenv無しでload可能になる。width96ではno-op確認。
+- 検証: event suite **1081 assertions false 0**(新規3件)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #372: でしょ/じゃん confirmation対応とplan query wo-drop
 
 - `映画見たでしょ`/`見たじゃん`を`よね`と同じconfirmation classとして処理——write reject+query canonicalize。verb-finalのでしょ/じゃんは確認question。

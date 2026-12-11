@@ -1151,6 +1151,10 @@ post("昨日護摩供を見た")
 desho_ok = "護摩供" in post("昨日護摩供見たでしょ")
 jan_ok = "護摩供" in post("昨日護摩供見たじゃん")
 desho_write_blocked = srv.parse_event_write("昨日パリに行ったでしょ") is None
+post("昨日神饌を食べた")
+nanika_ok = "神饌" in post("昨日何かした？")
+tte_nanika_ok = "神饌" in post("昨日って何かした？")
+dekigoto_ok = "神饌" in post("昨日の出来事は？")
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2354,6 +2358,9 @@ result = {
     "desho_ok": desho_ok,
     "jan_ok": jan_ok,
     "desho_write_blocked": desho_write_blocked,
+    "nanika_ok": nanika_ok,
+    "tte_nanika_ok": tte_nanika_ok,
+    "dekigoto_ok": dekigoto_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

@@ -152,6 +152,11 @@ RECONSOLIDATION_ENABLED = os.environ.get("RECONSOLIDATION", "1") != "0"
 IMPORTANCE_SEEDING = os.environ.get("IMPORTANCE_SEEDING", "1") != "0"
 
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
+# width is an architecture hyperparameter stored only in the weight shapes: auto-detect it
+# so scaled checkpoints load without a matching N_EMBD env var. explicit env still wins
+_tok_weight = checkpoint.get("model_state", {}).get("tok_emb.weight")
+if _tok_weight is not None and "N_EMBD" not in os.environ and _tok_weight.shape[1] != ac.N_EMBD:
+    ac.N_EMBD = int(_tok_weight.shape[1])
 meta = checkpoint["meta"]
 stoi = meta["stoi"]
 itos = meta["itos"]
@@ -4854,7 +4859,13 @@ def parse_time_query(content):
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
     # 何かした(yes/no), 教えて(indirect)
     daypart = r"(?:の(?:朝|昼|夜|夕方|晩))?"
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
+    # `何かした？` is often classified yes/no, but the event list IS the correct answer to
+    # both readings: empty means no, non-empty IS what happened. って is casual topicalization
+    # of the time word. `昨日の出来事は？` is the same listing question
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の出来事は?[?？]", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:するんだ|するの|する|します|やる)(?:の|っけ)?(?:か)?？", content)

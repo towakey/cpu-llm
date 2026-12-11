@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #485: は-infix when-query+連れて行く+shadowing guard
+
+- `ワクチンはいつ打ったっけ`——は-infixとっけ終わり(？無し)をinfix_invertedに対応。**初回実装は2件のshadowing regression**(入籍日fact pathと`猫はいつ来る？`noise)を起こしbattery検出——episodic when-queryは過去動詞限定+日-ending topic除外のguard追加で修正。query拡張は既存pathとのshadowing test必須の教訓を再確認。
+- `動物病院に連れて行く`——連れて行く/連れてくるをmovement verb両方に追加(longest-firstで`行った`との衝突回避)。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #484: なんだっけ/何歳 fact query forms
 
 - ペットprobe発見: `猫の名前なんだっけ`/`ミケは何歳？`——factは正しく格納されているのにquery form未対応でunanswerableだった。FACT_QUERY_RE alternationに`なんだっけ`/`何歳`系追加。e2e: `ミケは何歳？`→`3歳です。`、`猫の名前なんだっけ`→`ミケです。`

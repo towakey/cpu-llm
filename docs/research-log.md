@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #419: interrogative write contamination guard(critical)
+
+- **critical pollution修正**: `昨日映画を何回見たの`が**質問のままmemoryにwrite**され(「はい。」ack)、`昨日何を食べた`がtopic`何`で記憶されていた——後続queryが`映画を何回見た`というgarbage eventを返すcascade污染。疑問詞を含むwriteはmisheard questionとしてreject(何を/何が/何回/いつ/どこ/誰等)。`何か`(indefinite)と`いつもの`(lexicalized)は通す。
+- query-shape probeが依然として最重要の実bug発見源であることを再確認。
+- 検証: event suite **1109 assertions false 0**(新規1件)、correction 221/221無退行。
+
 ## 2026-12-11 #418: `昨日のこと覚えてる？`lying修正 + か-ending question inference
 
 - **lying修正**: `昨日のこと覚えてる？`が`昨日`をtopicとするexperience queryにmisrouteされ、既存memoryに「覚えていません」と答えていた——時間listing queryとして対応。query-shape scanで発見。

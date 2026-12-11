@@ -2050,6 +2050,8 @@ def parse_event_write(content):
     # the same confirmation class on verb-final forms (`映画見たでしょ`)
     if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", stripped_content):
         return None
+    if re.search(r"何を|何が|何回|何時|何人|何個|何本|何枚|何日|何年|何番|(?:^|[、。])(?:いつ|どこ|どう|どんな|なぜ|なんで|どなた|誰(?:が|を|に|と|は)?)", stripped_content):
+        return None
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None
     # pre-object counters (`2杯コーヒーを`) otherwise fuse into the topic. they are ambiguous

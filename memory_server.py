@@ -4494,15 +4494,21 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
 
 COUNT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^何回[、]?")
 TEMPORAL_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?")
+ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこへ|誰と|だれと|誰が|だれが|何で|なんで|なにで)[、]?")
 
 
 def parse_count_experience_query(content):
     # `何回XをVた？` asks about past counts; the memory answer is the topic's canonical
     # counted surfaces, identical to the topic-experience answer, so strip and delegate
     match = COUNT_EXPERIENCE_QUERY_LEAD_RE.match(content)
-    if not match or match.end() >= len(content):
-        return None
-    return parse_experience_casual_query(content[match.end():])
+    if match and match.end() < len(content):
+        return parse_experience_casual_query(content[match.end():])
+    # infix form `映画を何回見た？` — without this rewrite the count filter matched nothing and
+    # the answer lied `まだ覚えていません` despite existing events
+    infix = re.fullmatch(r"(?P<head>.+?を)何回(?P<tail>[^？]{1,15}？)", content.strip())
+    if infix:
+        return parse_experience_casual_query(infix.group("head") + infix.group("tail"))
+    return None
 
 
 WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)いつ(?:ですか)?？$")
@@ -4515,6 +4521,12 @@ def parse_temporal_experience_query(content):
     match = TEMPORAL_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if match and match.end() < len(content):
         return parse_experience_casual_query(content[match.end():])
+    # adjunct questions (`どこで/誰と映画を見た？`) — the stored surfaces carry the adjuncts, so the
+    # plain experience answer answers the question. without this the query hit the topic index
+    # empty-handed and answered `まだ覚えていません` for events that DO exist — a lying response
+    adjunct = ADJUNCT_EXPERIENCE_QUERY_LEAD_RE.match(content)
+    if adjunct and adjunct.end() < len(content):
+        return parse_experience_casual_query(content[adjunct.end():])
     # inverted form `映画を見たのはいつ？` — rewrite to the plain experience query
     inverted = WHEN_QUERY_INVERTED_RE.fullmatch(content.strip())
     if inverted:
@@ -4523,10 +4535,13 @@ def parse_temporal_experience_query(content):
 
 
 def casual_structured_query_body(content):
-    for lead_re in (COUNT_EXPERIENCE_QUERY_LEAD_RE, TEMPORAL_EXPERIENCE_QUERY_LEAD_RE):
+    for lead_re in (COUNT_EXPERIENCE_QUERY_LEAD_RE, TEMPORAL_EXPERIENCE_QUERY_LEAD_RE, ADJUNCT_EXPERIENCE_QUERY_LEAD_RE):
         match = lead_re.match(content)
         if match and match.end() < len(content):
             return content[match.end():]
+    infix = re.fullmatch(r"(?P<head>.+?を)何回(?P<tail>[^？]{1,15}？)", content.strip())
+    if infix:
+        return infix.group("head") + infix.group("tail")
     return content
 
 

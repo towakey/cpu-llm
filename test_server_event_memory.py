@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+adjunct_q_write = post("昨日友達と映画館で狂言を見た")
+adjunct_doko = post("どこで狂言を見た？")
+adjunct_doko_ok = "映画館で見た" in adjunct_doko
+adjunct_dare = post("誰と狂言を見た？")
+adjunct_dare_ok = "友達と" in adjunct_dare
+adjunct_unknown_ok = "まだ覚えていません" in post("どこで天ぷらを食べた？")
+infix_count_ok = "狂言を" in post("狂言を何回見た？") and "まだ覚えていません" not in post("狂言を何回見た？")
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2167,6 +2174,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "adjunct_doko_ok": adjunct_doko_ok,
+    "adjunct_dare_ok": adjunct_dare_ok,
+    "adjunct_unknown_ok": adjunct_unknown_ok,
+    "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,
     "inverted_when_ha_ok": inverted_when_ha_ok,

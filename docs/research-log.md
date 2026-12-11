@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #339: adjunct query(`どこで/誰と`)とinfix count queryのlying response修正
+
+- multi-turn probeで発見した**lying response**(honest fallbackより悪い): `どこで映画を見た？`がevent存在下で`映画の経験はまだ覚えていません`と虚偽応答。原因は2段: (1)query parse段でadjunct leadが除去されず、(2)`casual_structured_query_body`が`どこで`付きbodyをpositive queryとしてfilterし全eventが脱落。
+- `映画を何回見た？`(infix count)も同じく虚偽のempty応答。lead form(`何回映画を見た？`)は動いていたのでinfixをlead相当へrewrite。
+- 設計: adjunct質問はsurface自体がadjunctを含むため、lead stripしてplain experience queryとして応答すれば質問に答えられる。`ADJUNCT_EXPERIENCE_QUERY_LEAD_RE`を共有化し、parse/filter両経路で除去。
+- 検証: event suite 1007 assertions false 0(新規4件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `最近何をした？`のvague time query意味論(空応答はmisleading)、`映画と寿司の経験は？`multi-topic、 habitual query `よく映画を見る？`の知識query誤認、adjunctでの絞り込み回答(`映画館で`だけを答える)は未対応でfull surface返し。
+
 ## 2026-12-11 #338: 告白interjection(`実は/本当は`)とinverted when-query
 
 - multi-turn probeで発見: `実は昨日映画を見た`/`本当は寿司を食べた`がhonest fallback。`実は`は日常会話で頻出のleading interjectionなのでstrip listへ追加(正直/ほんとはも)。

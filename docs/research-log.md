@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #524: object-verb tekita merge(lying修正+設計更新)
+
+- `駅前のケーキ屋でケーキを予約してきた`→`ケーキいつ予約したっけ`がdenial——te-formからの変換は機械的(`買って`→`買っ`+`た`)で元の設計懸念(stem-based変換の辞書依存)は不適用だった。tekita_base_actionをmovement lexicon限定からgeneral化。test`tekita_object_safe`は旧設計をencodeしていたため`tekita_object_merge`に更新。
+- birthday planning probeの残件正直記録: `花束いつ買うんだっけ`(nakya obligationのfuture query)、`ケーキはキャンセルした`(cancel verb)、`Xが母の誕生日なんだ`(が-subject fact)、`祝った`(verb lexicon)、`何見たっけ`のverb-scoped listing未対応(time-scope listingでover-broadだがtruthful)。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #523: leading何時clock query(lying修正2件)
 
 - `何時に起きたっけ`→`朝7時に起きた`——2つの連鎖bug: (1)bare interrogative guardが何-leading全てを殺していた(何時/何回は正当な疑問詞compound)、(2)temporal parserにっけ正規化が無かった。

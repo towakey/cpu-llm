@@ -1302,7 +1302,7 @@ hairu_ok = "昨日銭湯に入った" in hairu_query
 tekita_write = post("昨日駅前の湯に行ってきた")
 tekita_query = post("駅前の湯に行った？")
 tekita_cross_ok = "駅前の湯" in tekita_query
-tekita_object_safe = not srv.past_action_surface_match("見た", "見てきた")
+tekita_object_merge = srv.past_action_surface_match("見た", "見てきた")
 symptom_write = post("昨日頭痛がした")
 symptom_query = post("昨日何をした？")
 symptom_ok = "頭痛がした" in symptom_query
@@ -2544,7 +2544,7 @@ result = {
     "fact_interrogative_blocked": fact_interrogative_blocked,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
-    "tekita_object_safe": tekita_object_safe,
+    "tekita_object_merge": tekita_object_merge,
     "symptom_ok": symptom_ok,
     "symptom_itai_ok": symptom_itai_ok,
     "symptom_future_rejected": symptom_future_rejected,

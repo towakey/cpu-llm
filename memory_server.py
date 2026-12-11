@@ -4754,15 +4754,26 @@ def negative_past_action_surface_match(action_a, action_b):
     return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
 
 
+def teform_to_past(te):
+    if te.endswith("て"):
+        return te[:-1] + "た"
+    if te.endswith("で"):
+        return te[:-1] + "だ"
+    return None
+
+
 def tekita_base_action(action):
-    # `行ってきた` confirms `行った` — the completive carries the movement. limited to the
-    # movement te-map: ichidan/godan te-conversion is lexicon-dependent (`買って`→`買った`
-    # not `買た`), so object-verb tekita stays unmerged rather than wrong
+    # `行ってきた` confirms `行った` — the completive carries the movement. conversion from the
+    # te-form is mechanical (`買って`→`買っ`+`た`), so this is safe beyond the movement lexicon;
+    # the shimau transform already relies on the same sound conversion
     for suffix in ("きました", "きた"):
         if action.endswith(suffix):
             te = action[:-len(suffix)]
             if te in MOVEMENT_TE_TO_PAST:
                 return MOVEMENT_TE_TO_PAST[te]
+            past = teform_to_past(te)
+            if past and len(te) >= 2:
+                return past
     return action
 
 

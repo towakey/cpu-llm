@@ -5669,6 +5669,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #358: adjective property query `Xはどんな？/どう？`
+
+- probeで発見: copula-less形容詞fact(`猫はかわいい`)はgeneric_fact_partsで既にwrite可能だったが、性質を尋ねる自然なquery形`猫はどんな？`/`猫はどう？`/`猫ってどんな？`だけhonest fallback——`は何？`では性質を聞けない。FACT_QUERY_REへ4 ending追加のみ。これでoriginal handover gap listのcopula-less形容詞factはwrite/query両対応でclose。
+- 検証: event suite **1050 assertions false 0**(新規3件含む)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #357: potential negative `寝られなかった`とnegative-scope adverb設計確認
 
 - health log probeで発見: `昨日寝られなかった`/`眠れなかった`がhonest fallback——睡眠報告で頻出。INTRANSITIVE_NEGATIVE_TO_POSITIVEへpotential forms追加(寝られ/眠れ、敬常体)。`なかなか`はdifficulty nuanceの喪失はdegree adverb precedentで許容しstrip。

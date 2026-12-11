@@ -1100,6 +1100,10 @@ nerare_query = post("昨日何をした？")
 nerare_ok = "寝られなかった" in nerare_query
 amari_negative_rejected = srv.parse_event_write("昨日あまり寝られなかった") is None
 zenzen_negative_rejected = srv.parse_event_write("昨日全然眠れなかった") is None
+post("鯛焼きはおいしい")
+adjfact_donna = "おいしい" in post("鯛焼きはどんな？")
+adjfact_dou = "おいしい" in post("鯛焼きはどう？")
+adjfact_tte = "おいしい" in post("鯛焼きってどんな？")
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2268,6 +2272,9 @@ result = {
     "nerare_ok": nerare_ok,
     "amari_negative_rejected": amari_negative_rejected,
     "zenzen_negative_rejected": zenzen_negative_rejected,
+    "adjfact_donna": adjfact_donna,
+    "adjfact_dou": adjfact_dou,
+    "adjfact_tte": adjfact_tte,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

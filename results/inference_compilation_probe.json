@@ -1,0 +1,88 @@
+{
+ "torch": "2.6.0+cu126",
+ "torch_compile_simple": "BackendCompilerFailed: backend='inductor' raised:",
+ "onnxruntime_import": "ok",
+ "static_empty_memory_proxy": [
+  {
+   "length": 8,
+   "max_diff": 6.198883056640625e-06,
+   "argmax_same": true,
+   "eager_ms": 6.933249999747204,
+   "onnx_ms": 0.7663500000489876,
+   "speedup": 9.047106412610438
+  },
+  {
+   "length": 16,
+   "max_diff": 7.62939453125e-06,
+   "argmax_same": true,
+   "eager_ms": 7.610299999214476,
+   "onnx_ms": 0.9083499999178457,
+   "speedup": 8.378158198825098
+  },
+  {
+   "length": 64,
+   "max_diff": 9.059906005859375e-06,
+   "argmax_same": true,
+   "eager_ms": 7.223049999993236,
+   "onnx_ms": 1.3432499999908032,
+   "speedup": 5.3772938768231455
+  }
+ ],
+ "stateful_current_control_flow": {
+  "onnx_inputs": [
+   "idx",
+   "mem_s",
+   "keys",
+   "values"
+  ],
+  "cases": [
+   {
+    "case": "matched_query",
+    "max_diff": 2.86102294921875e-06,
+    "argmax_same": true,
+    "eager_direct_copy": true
+   },
+   {
+    "case": "matched_prefix",
+    "max_diff": 15.999828338623047,
+    "argmax_same": true,
+    "eager_direct_copy": true
+   },
+   {
+    "case": "unknown_query",
+    "max_diff": 15.99983024597168,
+    "argmax_same": true,
+    "eager_direct_copy": false
+   }
+  ]
+ },
+ "stateful_tensor_only_proxy": {
+  "onnx_inputs": [
+   "idx",
+   "mem_s",
+   "keys",
+   "values"
+  ],
+  "cases": [
+   {
+    "case": "matched_query",
+    "max_diff": 2.86102294921875e-06,
+    "argmax_same": true,
+    "eager_direct_copy": false
+   },
+   {
+    "case": "matched_prefix",
+    "max_diff": 3.814697265625e-06,
+    "argmax_same": true,
+    "eager_direct_copy": false
+   },
+   {
+    "case": "unknown_query",
+    "max_diff": 3.874301910400391e-06,
+    "argmax_same": true,
+    "eager_direct_copy": false
+   }
+  ]
+ },
+ "production_scope": "static proxy plus diagnostic stateful export only; production use needs Python direct/chain control externalized and copy-cache dynamic shape/control made tensor-native"
+}

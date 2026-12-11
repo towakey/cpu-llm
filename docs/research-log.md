@@ -5454,3 +5454,16 @@ plan中心のpilot probeで4件の実害を確認した。
 検証: 新規`test_server_reliability.py` ALL PASSED。event suite **704/704**、correction suite **165/165**、count correction suite **115/115**、replacement suite **16/16**、absolute date suite **47/47**、relative suite **34/34**、weekmonth suite **22/22**、event repetition **7/7**、realworld **82/82**、crowding **20/20+7/7**、memory scaling **49/49**。production e2eはwarm fact 16ms、新規fact query 7ms、event write 9ms、event query 18ms、日本語wiki query 10ms(median瞬間値)でCPU実用性を維持し、API応答の`finish_reason=stop`を確認。
 
 判断: **採用**。parser coverageではなく運用 correctness の修正で、dummy newline writeの除去はcopy cache汚染と無駄な保存処理も減らす。残るlimitationはatomic writeが同一process内のcrash耐性を改善するだけでmulti-process同時書き込みを直すものではないこと、`finish_reason`はOpenAI互換の最小近似なこと、Issue #5/#6の構造提案本体は未採用の設計frontierであること。
+
+## 2026-12-11 #311: ONNX/AOT inference compilation probe(条件付き有希望・現行では不採用)
+
+Issue #6の提案1を検証するため、`probe_inference_compilation.py`を追加し、torch.compileとONNX exportを現行checkpointでprobeした。結論は「速度向上の天井は本物だが、現行copy-cache制御を含むproduction推論をそのままONNX化することはできない」。
+
+結果:
+
+- `torch.compile`: Windows環境ではInductor backendが`cl is not found`で失敗。simple Linearでも同じなのでmodel固有問題ではなくC++ compiler依存。AOTInductorもこの環境では現実的でない
+- ONNX Runtime: `memory_state=None`/`update_memory=False`のstatic empty-memory proxyでは、seq len 8/16/64でeager 6.9-7.6ms→ONNX 0.77-1.34ms、**約5.4-9.0倍高速化**。数値差は最大約9e-6、argmax一致
+- 非空memory stateを入力にしたcurrent control-flow exportもファイル自体は生成できるが、ONNX inputsは`idx/mem_s/keys/values`だけになり、`valid/cache_token_ids/access`はgraphへ残らない。direct-copy/chain制御はPython `.item()`/branchへ依存するためexport時の入力へfreezeされる。matched queryでは偶然一致しても、prefix/unknown queryではlogit max diff約16になり、production semanticsを満たさない
+- direct/chain boostをoffにしたtensor-only proxyではmatched/unknownいずれもmax diff約4e-6でargmax一致。連続値memory read自体はONNX化可能なので、問題はcopy-cacheのPython制御・動的形状であり、numel計算本体ではない
+
+判断: **現行では不採用だが方向は有希望**。ONNXの速度差はIssue #6の見込みを裏付ける一方、そのままexportするとdirect-copy/exact-lockの意味論が失われる。次の設計frontierは、direct/chain/episode biasをPython側へ明示分離し、copy-cache readをfixed-capacityのtensor-native graphとしてexportするhybrid inference path。それができない限りONNX本体をserverへ入れない。probe依存はoptionalで、`onnx`/`onnxruntime`とWindowsでは`vcruntime140_1.dll`が必要。

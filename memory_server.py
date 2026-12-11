@@ -2150,10 +2150,18 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None
+        present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")
+        if present_verb:
+            if symptom.group("time"):
+                # present tense with a past time word is inconsistent; future already rejected
+                if not is_future_write_time(symptom.group("time")):
+                    return None
+                return None
+            return symptom.group("topic"), "今日" + normalized
         return symptom.group("topic"), normalized
     passive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました|謝られた|謝られました|感謝された|感謝されました|怒鳴られた|怒鳴られました)(?:の)?。?", normalized)
     if passive:

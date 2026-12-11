@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #453: present-tense symptom(`頭が痛い`)
+
+- 現在形symptom(`頭が痛い`/`頭痛がする`/`咳が出る`)をimplicit今日解決で受理——bare daypartと同じ設計。past time+present tenseは不整合としてreject、futureも拒否。健康logは実使用の頻出領域。
+- 検証: event 1116 assertions false 0、correction/count 0 false、crowding 20/20+7/7、realworld無退行。
+
 ## 2026-12-12 #452: 変更 postponement同義語+range-dated event延期+topic plan query
 
 - 実使用probe発見3件: (1) `明後日に変更になった`——延期と同義だが未対応、(2) range-dated event(`来週健康診断がある`)はdate metadataが無くpostponement対象から完全に漏れていた(延期formすら効かない deeper bug)、(3) `健康診断の予定は？`topic plan queryがlying的にunknownを返していた(経験queryは既にfuture eventを返すのに接続されていなかった)。

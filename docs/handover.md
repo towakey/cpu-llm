@@ -1,9 +1,21 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#331)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#342)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 2026-12-11時点の状態と次の手(#331反映)
+## 2026-12-11時点の状態と次の手(#342反映)
+
+### 12-11後半セッションの成果(#332-#342、全てcommit/push済み)
+
+- 曜日解決(#332/#333): `先週の金曜日に`の語順破壊bug修正+週compound曜日をexact date解決。bare`金曜日に`は過去方位のみ。`に`無しbare曜日とbare daypart(`夜映画を見た`)はcompound noun ambiguityで意図的未対応
+- 季節/approximate date(#334): `去年の夏`/`12月10日ごろ`はtruthful surface保持で記憶——精度をinventしない設計
+- casual canonicalization(#329/#335/#336/#338): 語尾`たんだ/わ/ぞ/って`、interjection`実は`、trailing noise(`www`/`(笑)`)、記憶指示`って覚えておいて`、inverted when-query(`映画を見たのはいつ？`)。noise stripに`？`を入れるとqueryがwriteに反転する教訓あり(#335)
+- fact replacement(#337): `いや、りんごじゃなくてみかん`で一意key限定のfact訂正。`実は`prefix経由も可
+- **虚偽応答修正(#339)**: `どこで映画を見た？`/`映画を何回見た？`が記憶存在下で`覚えていません`と答えるlyingを修正。honest fallbackより悪い部類のバグで、infix-count (`XをN回Yた？`) とadjunct query両方対応
+- social noise(#340): `へえ/なるほど/お疲れ/よろしく/ばいばい`に`Factを教えて`応答は不適切なので応答table拡張。`明日...予定なんだ`/`つもりなんです`strip
+- `最近何をした？`(#341): trailing 7日range query(documented approximation、回答はexact surface保持でtruthful)
+- fusion adverb(#342): `偶然/たまたま/ちょうど/ついに`strip。negative result: `また`は`またたび`と衝突するため意図的reject(previous session設計)、bare`も`は`今日もちを食べた`と区別不可能で未対応
+- テスト規模: event suite **1018 assertions false 0**、correction 204、count correction/realworld 82/crowding/memory scaling/weekmonth/reliability全pass。probe-driven修正が中心でparser casual coverageは深部まで到達、新規probeの実bug発見率は低下傾向
 
 ### 12-06/11セッションの成果(#93-#331、全てcommit/push済み)
 

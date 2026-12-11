@@ -5384,6 +5384,10 @@ FACT_QUERY_RE = re.compile(
 )
 
 
+FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:です)?(?:か|の)?[?？]$")
+VERIFICATION_INTERROGATIVE_RE = re.compile(r"何|なに|なん|どこ|いつ|どう|どんな|誰")
+
+
 FAVORITE_QUERY_RE = re.compile(r"好きな([^は？\s]{1,15}?)(?:は何ですか？|はなんですか？|は何なの？|はなんなの？|は何？|はなに？|はなん？|って何ですか？|ってなんですか？|って何なの？|ってなんなの？|って何？|ってなに？|ってなん？|は？|って？)")
 
 
@@ -5768,6 +5772,18 @@ class Handler(BaseHTTPRequestHandler):
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)
+                    fv_answer = None
+                    if True:
+                        fv = FACT_VERIFICATION_RE.fullmatch(c)
+                        if fv and not VERIFICATION_INTERROGATIVE_RE.search(fv.group("value")):
+                            fv_key = fv.group("name")
+                            fv_value = re.sub(r"です$", "", fv.group("value"))
+                            if fv_key in knowledge_index:
+                                fv_aspects = knowledge_index[fv_key]
+                                if fv_value in fv_aspects:
+                                    fv_answer = "はい、そうです。"
+                                else:
+                                    fv_answer = "いいえ。" + fv_key + "は" + "と".join(fv_aspects) + "です。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
                     weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c)
@@ -5874,6 +5890,8 @@ class Handler(BaseHTTPRequestHandler):
                     elif c.rstrip("。！!") in NOISE_REPLIES or re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", c.rstrip("。！!")) in NOISE_REPLIES:
                         noise_key = c.rstrip("。！!")
                         unknown_reply = NOISE_REPLIES.get(noise_key) or NOISE_REPLIES[re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", noise_key)]
+                    elif fv_answer:
+                        unknown_reply = fv_answer
                     elif query_key and query_key not in knowledge_index:
                         # attribute-shaped keys (): the base topic's aspects ARE about
                         # the right entity, so answering with them is grounded truth — synthesize the reply

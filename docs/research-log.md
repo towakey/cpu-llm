@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #440: fact verification yes/no questions(`猫はかわいい？`)
+
+- memory操作の core missing piece: assertしたfactの検証質問が全てfallbackだった。exact aspect match→`はい、そうです。`、key既知でaspect無し→`いいえ。Xは<aspects>です。`(memoryについてtruthful)、key未知→通常honest unknownへfallthrough。
+- 設計上の注意2点: (1)interrogative語(何/どこ/いつ等)を含むvalueはverificationから除外——`猫は何を食べた？`が`いいえ`と誤答するのを防ぐ。(2)`not qm`ゲートは不適切だった——bare`？` alternativeが`猫ってかわいい？`をgarbage topicとして先に吞むため、fvを無条件計算に変更(fv regexは`は?`直前にvalue必須なので`ルギアは？`等の真のretrieval queryはmatchしない)。
+- 検証: event 1109 assertions false 0、correction/count/crowding/realworld/weekmonth/reliability/absolute/relative全無退行。
+
 ## 2026-12-11 #439: i-adjective negative retraction + どんな<noun> query
 
 - 実使用probeで発見: `いや、猫はかわいくない`がunhandledだった。FACT_RETRACTION_REに`くない/くありません`を追加——surfaceはstem+くない、aspectはstem+いに変換。conservative設計は不変(aspect未格納ならfireしない)。

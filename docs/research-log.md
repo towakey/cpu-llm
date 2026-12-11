@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #459: verbatim-frame canonicalization全面化+year-inference lying bug修正
+
+- #458のsystematic監査: existence/symptom/passive/copula/adj各frameがverbatim格納でbare曜日未解決のまま残り、date-driven retrievalから漏れる同種bugを一括修正。`canonicalize_surface_time` helperで全frameのtime wordをcanonical化。
+- 副産物で**より深いlying-class bug**を露出・修正: canonical化されたsurface(`12月15日健康診断がある`)はfuture markerを失い、`event_is_future`がFalseと判定→`event_write_date`のyear推論が**去年(2025)に着地**。existence/copula/adj future frameはwrite consumerがfuture-onlyを強制するため末尾`ある/忙しい/休みだ`等は確実なfuture marker——closed-setを`event_is_future`に追加(particle-less形でtopic regexがmis-splitする落とし穴も`rest`直検査で回避)。
+- 3つ目の連鎖bug: 上記修正で`来週検診がある`等のundated eventsがlistingに載るようになり、`9999-12-31`sort keyがtail-sliceを氾濫させdated plans(`40日後市役所`)を押し出す問題を露出。sort-only heuristic(range start/`time_target_date`)で修正——metadata非登録の設計(count-correction range意味論)は維持。
+- 検証: event suite **1121 assertions false 0**(新規5件: canonical化/listing/date-metadata)、correction/count 0 false、crowding 20/20+7/7、realworld全exact、weekmonth/absolute/relative/reliability無退行。
+- 教訓: surface canonicalizationは見た目の変更ではなくretrieval意味論の変更。将来canonical化を広げる際は(a)write-date方向推論(b)listing sort(c)frame marker消失の3点を必ず監査する。
+
 ## 2026-12-12 #458: future_copula canonicalization lying-class bug修正
 
 - 実使用probe発見(**critical**): `水曜日は在宅勤務`がbare曜日verbatimで記憶され、`来週の予定を全部教えて`のdate-driven listingから漏れていた——全件列出力が実は不完全というlying-class bug。causeはfuture_copula frameがcanonical timeを計算しながらsurfaceには適用していなかった設計ミス。

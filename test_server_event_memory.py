@@ -1,5 +1,6 @@
 # end-to-end event memory test: natural event writes persist in experience_index and reconsolidate into copy cache
 import json
+import re
 import os
 import sys
 import threading
@@ -1203,6 +1204,16 @@ tomorrow_copula_reject_ok = srv.parse_event_write("明日雨だった") is None
 post("来週の火曜日に健康診断がある")
 srv.memory_state = None
 compound_future_ok = "健康診断" in post("来週の火曜日は何かある？")
+post("水曜日は在宅勤務")
+srv.memory_state = None
+weekday_copula_canonical_ok = bool(srv.parse_event_write("水曜日は在宅勤務") and re.fullmatch(r"\d+月\d+日在宅勤務", srv.parse_event_write("水曜日は在宅勤務")[1]))
+weekday_copula_listed_ok = "在宅勤務" in post("来週の予定を全部教えて")
+weekday_existence_write = post("土曜日に検診がある")
+srv.memory_state = None
+weekday_existence_parse = srv.parse_event_write("土曜日に検診がある")
+weekday_existence_canonical_ok = bool(weekday_existence_parse and re.fullmatch(r"\d+月\d+日検診がある", weekday_existence_parse[1]))
+weekday_existence_dated_ok = bool(weekday_existence_parse and any(d >= srv.current_date().isoformat() for d in srv.event_date_counts(weekday_existence_parse[1])))
+weekday_existence_future_ok = bool(weekday_existence_parse and srv.event_is_future(weekday_existence_parse[1]))
 post("明日消毒液を買わなきゃ")
 srv.memory_state = None
 nakya_ok = "消毒液" in post("明日は何かある？")
@@ -2507,6 +2518,11 @@ result = {
     "today_copula_write_ok": today_copula_write_ok,
     "tomorrow_copula_reject_ok": tomorrow_copula_reject_ok,
     "compound_future_ok": compound_future_ok,
+    "weekday_copula_canonical_ok": weekday_copula_canonical_ok,
+    "weekday_copula_listed_ok": weekday_copula_listed_ok,
+    "weekday_existence_canonical_ok": weekday_existence_canonical_ok,
+    "weekday_existence_dated_ok": weekday_existence_dated_ok,
+    "weekday_existence_future_ok": weekday_existence_future_ok,
     "nakya_ok": nakya_ok,
     "desire_query_ok": desire_query_ok,
     "desire_not_plan_ok": desire_not_plan_ok,

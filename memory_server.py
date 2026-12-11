@@ -1485,7 +1485,24 @@ def event_is_future(event):
     # movement events carry に/へ and suru-events no particle at all; the endswith check
     # is boundary-insensitive, so the particle is optional with a non-greedy topic
     match = re.match(r"^[^を]{1,15}?(?:を|に|へ)?(?P<action>.+)", rest)
-    return bool(match and (match.group("action").endswith("予定") or match.group("action").endswith("ます") or match.group("action").endswith("なきゃ") or match.group("action").endswith("なきゃ。")))
+    if not match:
+        return False
+    action = match.group("action")
+    if action.endswith(("予定", "ます", "なきゃ", "なきゃ。")):
+        return True
+    # existence/copula/adj future frames only store future-directed events (the write consumer
+    # rejects non-future times), so their endings are certain future markers. without these the
+    # canonicalized surface (`12月15日健康診断がある`) loses every marker and the year inference
+    # in event_write_date rolls a future plan into LAST year — a lying-class misdate. tested
+    # against `rest` not `action`: the non-greedy topic regex mis-splits particle-less forms
+    # (`忙しい` -> topic `忙` + action `しい`), so the action group never carries the ending
+    if action.endswith(("ある", "あります")) or rest.endswith(("ある", "ある。")):
+        return True
+    if rest.rstrip("。").endswith(("忙しい", "暇", "疲れている", "疲れています")):
+        return True
+    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|出勤|祝日|祭日|振替休日|休日)(?:だ|です)?。?", rest):
+        return True
+    return False
 
 
 def event_is_negative(event):
@@ -2063,6 +2080,15 @@ def resolve_bare_weekend(content):
         compound = "今週末"
     return compound + content.strip()[len("週末"):]
 
+def canonicalize_surface_time(normalized, time_word, future):
+    canonical = canonical_time_word(time_word, future=future)
+    if canonical == time_word:
+        return normalized
+    rest = normalized[len(time_word):]
+    rest = re.sub(r"^は", "", rest)
+    return canonical + rest
+
+
 def parse_event_write(content):
     content = resolve_bare_weekend(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
@@ -2149,7 +2175,7 @@ def parse_event_write(content):
             return None
         if existence.group("aru") in ("あった", "ありました") and future:
             return None
-        return existence.group("topic"), normalized
+        return existence.group("topic"), canonicalize_surface_time(normalized, existence.group("time"), future)
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
@@ -2165,12 +2191,12 @@ def parse_event_write(content):
                     return None
                 return None
             return symptom.group("topic"), "今日" + normalized
-        return symptom.group("topic"), normalized
+        return symptom.group("topic"), canonicalize_surface_time(normalized, symptom.group("time"), False) if symptom.group("time") else normalized
     passive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました|謝られた|謝られました|感謝された|感謝されました|怒鳴られた|怒鳴られました)(?:の)?。?", normalized)
     if passive:
         if passive.group("time") and is_strictly_future_write_time(passive.group("time")):
             return None
-        return passive.group("verb"), normalized
+        return passive.group("verb"), canonicalize_surface_time(normalized, passive.group("time"), False) if passive.group("time") else normalized
     suru_progressive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<place>[^をはが？\s、。]{1,15}?で)?(?P<topic>[^をはが？\s、。]{1,15}?)して(?:いた|いました|た)(?:の)?。?", normalized)
     if suru_progressive:
         if suru_progressive.group("time") and is_strictly_future_write_time(suru_progressive.group("time")):
@@ -2180,7 +2206,7 @@ def parse_event_write(content):
     if copula_state:
         if is_strictly_future_write_time(copula_state.group("time")):
             return None
-        return copula_state.group("topic"), normalized
+        return copula_state.group("topic"), canonicalize_surface_time(normalized, copula_state.group("time"), False)
     # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)
     # positive forms only: negative forms collide with the negative-scope reject specs
@@ -2200,12 +2226,12 @@ def parse_event_write(content):
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
-        return adj_state.group("adj"), normalized
+        return adj_state.group("adj"), canonicalize_surface_time(normalized, adj_state.group("time"), False) if adj_state.group("time") else normalized
     future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています)(?:だ|です)?(?:の)?。?", normalized)
     if future_adj_state:
         if not is_strictly_future_write_time(future_adj_state.group("time")):
             return None
-        return future_adj_state.group("adj"), normalized
+        return future_adj_state.group("adj"), canonicalize_surface_time(normalized, future_adj_state.group("time"), True)
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
     # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
     # positive lexicon only, same negative-scope reasoning as adj_state
@@ -5507,7 +5533,17 @@ def all_future_plan_items():
         future_events = without_duplicate_future_surfaces(without_confirmed_future_plans(topic, future_events))
         for event in future_events:
             dates = sorted(stored_event_dates(event))
-            rows.append((dates[0] if dates else "9999-12-31", order.get(event, -1), topic, event))
+            if dates:
+                sort_date = dates[0]
+            else:
+                # undated events must not sort as infinitely-future: week/month-range events
+                # (`来週検診がある`) carry no date metadata by design (count-correction range
+                # semantics), but sorting them at 9999 lets a handful of them flood the
+                # tail-slice of long plan listings and push real dated plans out of view
+                prefix = event_time_prefix(event).rstrip("に")
+                event_range = time_range(prefix)
+                sort_date = event_range[0] if event_range else (time_target_date(canonical_time_word(prefix), future=True) or "9999-12-31")
+            rows.append((sort_date, order.get(event, -1), topic, event))
     rows.sort()
     return rows
 

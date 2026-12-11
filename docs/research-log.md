@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #515: progressive-state recall(lying-class修正)
+
+- `さっきまで寝てた`→`寝てたのいつだっけ`がdenial——copulaと同じoracle garbage class: action`てた`にを挿入で`寝をてた`。auxiliary-only action(てた/ていた/てる等)はparticle不挿入に。
+- 残件: `ゲームしてた`のsuru progressiveはmodule parseは通るがfilter chainのparts extractionが`した`前提でdenialのまま——narrow、正直に記録。`今から買い物に行く`(今からtime word)、`まだ宿題をやってない`(unfinished negative state)は設計級。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #514: object-object te-chain(設計級gapの記録)
 
 - probeで発見: `昨日映画を見てカレーを食べた`はackされるが**両方引けない**——surface`昨日映画を見てカレーを食べた`自体はtruthfulだが、action比較でfilterがrejectしretrieval不能。ack-lie severity(最悪級: 覚えたと言いつつ実質喪失)。`昨日買い物に行って掃除もした`はtopic`行って掃除`のgarbage corruption。`泳いで、走った`のintransitive chainはhonest reject(安全側)。

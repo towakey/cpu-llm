@@ -5381,7 +5381,7 @@ def parse_positive_woless_casual_event_query(content):
             if pos not in blocked_positions:
                 action = body[pos + len(topic):]
                 if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
-                    if re.fullmatch(r"(?:だった|でした|だ|です)", action):
+                    if re.fullmatch(r"(?:だった|でした|だ|です|てた|していた|していました|してる|している|しています|してた|てた|ていた|ていました|てる|ている|ています)", action):
                         probe = body[:pos] + topic + action
                     else:
                         particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"

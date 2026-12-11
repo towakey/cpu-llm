@@ -5509,3 +5509,24 @@ Issue #6の提案1を検証するため、`probe_inference_compilation.py`を追
 - 依存にonnx/onnxruntimeを追加。import失敗時はwarning付きでeager fallback
 
 採用: **default-on**(`ONNX_INFERENCE=0`でopt-out)。全ベンチマーク無退行とCPU実用性を確認済み。
+
+## 2026-12-11 #314: neural usage probe — productionではneural generationがほぼ実行されない(Issue #5の定量的裏付け)
+
+`probe_neural_usage.py`で自然会話16 utteranceを実HTTP handlerに流し、generate呼出・neural forward・chain bypass・write forwardを計測した。
+
+結果(16 utterance合計):
+
+- **neural generation forward: 0回**
+- chain episode bypass(全文replay): 5回 / generate呼出: 5回 — generateが呼ばれた場合も全てdirect chain replayで完結し、model forwardは一度も走らない
+- write forward pass(update_memory): 5回 — neural modelの計算は**事実上write encoding専用**
+- 11/16 utteranceはgenerateすら呼ばれず、parser/canonical deterministic replyで完結(fact write ack、未知質問の定型unknown、smalltalk canonical、plan一覧)
+- fact writeはknowledge_indexへの構造化格納だけでneural writeせず、query時のreconsolidationで初めてcanonical textがcopy-cacheへwriteされる設計のため、write costもquery側にdeferされている
+
+解釈(両面):
+
+- Issue #5の「neuralバイパス」指摘は定量的に正しい。現行productが**うまく動く範囲では**neural generationは使われず、systemは実質「neural write encoder付きsymbolic memory system」
+- 逆に言えばopen-domain generation能力はproductに存在しない。neural generationが必要な場面では「知りません」定型か低品質freeformに落ちる
+- したがってbase-modelのgeneration品質向上や学習スケールアップは**依然として優先度が低い**(#313のONNX generation高速化も現行behaviorにはほぼ効かない)。効くのはwrite encoding品質、parser/coverage、retrieval設計
+- 一方でwrite pathはまだeager PyTorchのまま。productionでneural計算が実際に走るのはwriteなので、もしwrite costが問題になるなら最適化対象はwrite側(prod e2eでは6-19msで実用域だが、reconsolidation多重write時は増え得る)
+
+frontier更新: generation scale-upではなく、(1)parser/distillationの設計級改善、(2)write encodingの正確性検証、(3)utterance-level discourse、(4)必要になった時点でwrite pathのONNX化、が上位。

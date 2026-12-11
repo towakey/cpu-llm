@@ -1,0 +1,175 @@
+{
+ "per_utterance": [
+  {
+   "utterance": "好きな果物はりんごです",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "好きな果物は？",
+   "reply": "りんごです。",
+   "generate_calls": 1,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 1,
+   "generated_tokens": 4,
+   "write_forward_passes": 1
+  },
+  {
+   "utterance": "昨日映画を見た",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "映画の経験は？",
+   "reply": "昨日映画を見た。",
+   "generate_calls": 1,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 1,
+   "generated_tokens": 10,
+   "write_forward_passes": 1
+  },
+  {
+   "utterance": "今日寿司を食べた",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "いや、今日寿司を食べなかった",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "寿司の経験は？",
+   "reply": "今日寿司を食べなかった。",
+   "generate_calls": 1,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 1,
+   "generated_tokens": 12,
+   "write_forward_passes": 1
+  },
+  {
+   "utterance": "明日歯医者に行く予定です",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "明日の予定を教えて",
+   "reply": "明日歯医者に行く予定。",
+   "generate_calls": 1,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 1,
+   "generated_tokens": 23,
+   "write_forward_passes": 1
+  },
+  {
+   "utterance": "ピカチュウとは？",
+   "reply": "ピカチュウについてはまだ知りません。教えてもらえれば覚えます。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "未知の惑星とは？",
+   "reply": "未知の惑星についてはまだ知りません。教えてもらえれば覚えます。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "こんにちは",
+   "reply": "こんにちは。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "今日の気分は？",
+   "reply": "今日の気分についてはまだ知りません。教えてもらえれば覚えます。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "好きな色は青です",
+   "reply": "はい。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  },
+  {
+   "utterance": "好きな色は？",
+   "reply": "青です。",
+   "generate_calls": 1,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 1,
+   "generated_tokens": 2,
+   "write_forward_passes": 1
+  },
+  {
+   "utterance": "先週末何をした？",
+   "reply": "先週末の経験はまだ覚えていません。",
+   "generate_calls": 0,
+   "neural_forward_steps": 0,
+   "chain_token_steps": 0,
+   "chain_episode_bypass": 0,
+   "generated_tokens": 0,
+   "write_forward_passes": 0
+  }
+ ],
+ "totals": {
+  "generate_calls": 5,
+  "neural_forward_steps": 0,
+  "chain_token_steps": 0,
+  "chain_episode_bypass": 5,
+  "generated_tokens": 51,
+  "write_forward_passes": 5
+ },
+ "neural_steps_per_utterance": 0.0,
+ "chain_steps_per_utterance": 0.0,
+ "chain_episode_bypasses": 5
+}

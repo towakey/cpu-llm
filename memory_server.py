@@ -735,17 +735,21 @@ EVENT_SURU_FUTURE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する|します)。?$"
 )
-EVENT_MO_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + EVENT_SUBJECT_PATTERN
-    + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
-)
 EVENT_DROP_WO_ACTIONS = (
     "見ました", "見た", "観ました", "観た", "食べました", "食べた", "飲みました", "飲んだ",
     "読みました", "読んだ", "書きました", "書いた", "作りました", "作った", "買いました", "買った",
     "聞きました", "聞いた", "使いました", "使った", "洗いました", "洗った", "送りました", "送った",
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
+    "打ちました", "打った", "咲きました", "咲いた",
+)
+
+EVENT_MO_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    # curated action list: an open `...+た` pattern let i-adjectives containing も
+    # (`昨日の映画おもしろかった`) split mid-word into garbage topic `の映画お` + action `しろかった`
+    + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_DROP_WO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1900,10 +1904,9 @@ def parse_event_write(content):
         # correction machinery stays uniform; the additive nuance is not memory-relevant.
         # conservative: mixed を-inputs and adverbial `今日も` forms never reach here
         mo = EVENT_MO_WRITE_RE.fullmatch(normalized)
-        # `メールもらった` starts the reception verb with も; prefer the wo-drop parse over
-        # splitting that も as an additive marker (`メールをらった` corruption)
-        if mo and EVENT_DROP_WO_WRITE_RE.fullmatch(normalized):
-            mo = None
+        # the wo-drop preference guard for `メールもらった` is obsolete: with the curated action
+        # list the mo pattern can no longer match the verb-initial も fragment (`らった` is not an
+        # action), so a mo match here is always the genuine additive particle
         # `今日も走った` uses adverbial も on the time word; without the guard the time word
         # itself becomes the topic. reject topics that are time words
         if mo and re.fullmatch(EVENT_TIME_PATTERN, mo.group("topic")):

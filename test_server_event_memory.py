@@ -1096,6 +1096,12 @@ countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
 mo_write = post("25日前蕎麦も打った")
+# i-adjectives containing も must not split mid-word into a garbage additive-も write
+mo_adjective_write = post("昨日の映画おもしろかった")
+srv.memory_state = None
+mo_adjective_query = post("の映画おの経験は？")
+mo_adjective_rejected = srv.parse_event_write("昨日の映画おもしろかった") is None
+mo_additive_still_ok = srv.parse_event_write("蕎麦も打った") == ("蕎麦", "蕎麦を打った")
 srv.memory_state = None
 mo_query = post("蕎麦の経験は？")
 mo_multi = post("25日前うどんを作った。そして蕎麦も打った")
@@ -2077,6 +2083,10 @@ result = {
     # the topic-experience unknown reply embeds the topic itself, so check the event surface
     "negmove_gone": "行く" not in negmove_after,
     "mo_write_exact": mo_write == "はい。",
+    "mo_adjective_rejected": mo_adjective_rejected,
+    "mo_adjective_query_unknown": "まだ覚えていません" in mo_adjective_query or "知りません" in mo_adjective_query,
+    "mo_additive_still_ok": mo_additive_still_ok,
+    "mo_adjective_write_actual": mo_adjective_write,
     "mo_query_exact": mo_query == "25日前蕎麦を打った。",
     "mo_multi_exact": mo_multi == "はい。",
     "countq_wo_exact": countq_wo == "先週レポートを3回書いた。",

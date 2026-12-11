@@ -5603,3 +5603,19 @@ past event敬常体restatement(`昨日映画を見た`+`昨日映画を見まし
 - baseline計測で user-visible behaviorは既に正しいことを確認: display dedupe正確、correctionは両surfaceをまとめてcollapse、count queryはgroup-aware
 
 教訓: index重複はmemory効率上のnoiseだがcorrectness問題ではない。effortはuser-visible bugへ向けるべき。semantic duplicate自体は解決済みとみなしてよい。
+
+## 2026-12-11 #320: も含有i-adjectiveのmid-word split corruption修正
+
+自然会話probe round3で発見: `昨日の映画おもしろかった`(評価コメント)が`はい。`で受理され、topic `の映画お`+event `昨日の映画おをしろかった`というgarbage memoryとして記憶されていた。queryでは「覚えていません」になるためwrite自体がsilent corruption。
+
+原因: additive-も write pattern(`EVENT_MO_WRITE_RE`)のactionがopen `[^。？]{1,30}(?:ました|した|た|だ)`で、もを含むi-adjective(`おもしろかった`/`楽しかった`等)が単語途中でsplitされていた。system内の他のwrite pathは全てcurated action listを使うのがhouse styleなのに、このpathだけwildcardだった。
+
+修正:
+
+- mo-write actionを`EVENT_DROP_WO_ACTIONS` curated listへ統一(打った/咲いたを追加)
+- `メールもらった`用のwo-drop優先guardはobsolete化(curated listで`らった`はmatchしない)ので除去し、mo-parseを常に優先
+- 副作用で直ったケース: `手紙ももらった`が正しくadditive parseされるように
+
+検証: event 951 assertions false 0(adjective rejection/additive両方のtest追加)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability全て無退行。
+
+残gap(round3 probeより): `きのこは嫌い`のnegative/evaluative fact、`また明日`等のsmalltalk、`朝ごはん食べて会社行った`のparticle-less chain。いずれもhonest fallbackで破綻はしない。

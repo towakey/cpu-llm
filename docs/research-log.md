@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #435: Expert Tiering論文評価(arXiv 2612.15161) — 直接適用なし、設計思想のみ一致
+
+- ユーザーリクエストで評価。内容: 188GB Qwen MoEを128GBワークステーションで動かすexpert tiering(専門家重みをDRAM/SSDへtierし、routing予測で先読みstream、single-copy tier)。
+- 判定: **現cpu-llmへ直接適用するものは無い**。対象は188GB級MoE、cpu-llmは3.5M/14MBでメモリ階層問題自体が存在しない。量子化+offload系の研究はcpu-llmのスケールでは常に不適合(#298 OneCompressionと同じ結論)。
+- 概念的一致のみ: 「重みを全部載せず必要時に外部から引く」思想はcpu-llmの「知識は重みではなく外部memory」と同じ方向。routing localityでexpert cacheが効く=経験indexの参照局所性と同型。将来ユーザーが大きめbase modelをCPU運用したくなった時の選択肢として記録。
+- negative resultとして記録: attribute query fallback(`ルギアのタイプは？`→base keyへのfallback)はgarbage応答を生成し不採用。memory textとchain replayがquery surfaceで整合する設計のため、key remapはdesyncを起こす。honest unknownの方がgarbageより上位と再確認。
+
 ## 2026-12-11 #434: bare noun-phrase fact request(`ルギアの図鑑説明`)
 
 - ユーザー実使用報告から: 512版の挙動は#389の結論通り変わらず(容量=需要先行、flunency=data-boundを再確認)。screenshot内で唯一の実用gapだった`ルギアの図鑑説明`(疑問符なしnoun phrase)をfact queryとして認識——retrievalはgroundedなので誤認してもfabricateしない。

@@ -1095,6 +1095,12 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+kinou_write = post("きのう陶芸展を見た")
+kinou_query = post("陶芸展を見た？")
+kinou_canonical = "昨日陶芸展を見た" in kinou_query
+kinou_date_ok = srv.day_offset("きのう") == 1
+tui_sakki = srv.parse_event_write("ついさっき映画を見た") == ("映画", "さっき映画を見た")
+sensenshuu_ok = srv.parse_event_write("先々週映画を見た") == ("映画", "先々週映画を見た")
 senjitsu_write = post("先日昆虫展を見た")
 senjitsu_parse_ok = srv.parse_event_write("先日昆虫展を見た") == ("昆虫展", "先日昆虫展を見た")
 senjitsu_query = post("昆虫展を見た？")
@@ -2121,6 +2127,10 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "kinou_canonical": kinou_canonical,
+    "kinou_date_ok": kinou_date_ok,
+    "tui_sakki": tui_sakki,
+    "sensenshuu_ok": sensenshuu_ok,
     "senjitsu_parse_ok": senjitsu_parse_ok,
     "senjitsu_surface_ok": senjitsu_surface_ok,
     "senjitsu_no_fusion": senjitsu_no_fusion,

@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #331: ひらがな時間語と追加時間表現のcanonicalization
+
+- #330同族: `きのう映画を見た`/`ついさっき`/`先々週`/`一昨年`でも時間語がtopicへ融合していた。casual会話で頻出のひらがな時間語を中心に対応。
+- canonicalize: `きのう`→昨日、`きょう`→今日、`あした`→明日、`あさって`→明後日、`ついさっき`→さっき。`先々週`/`一昨年`はvague time(先週/去年の先例)としてsurface保持。surface自体がcanonical timeへ書き換わるため敬常体統合やdate queryがそのまま効く。
+- `きょう映画を見る予定`は既存設計通りreject(今日はpartly-past dayのためfuture非対応)。
+- 検証: event suite 980 assertions false 0(新規4件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: bare daypart先頭(`夜映画を見た`)は`朝顔を買った`系との区別がつかず非対応のまま(現在はtopic融合される既知の汚染リスク、使用頻度は低いと判断)。`昨日の夜`系はhonest fallback。
+
 ## 2026-12-11 #330: 曖昧過去時間語のtopic融合汚染を修正+時間語coverage拡大
 
 - probeで発見: `この間映画を見た`/`先日映画を見た`/`先ほど映画を見た`で未認識の時間語がtopicへ融合し、`この間映画`のようなgarbage topicで記憶されていた(実bug)。

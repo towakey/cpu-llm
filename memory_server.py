@@ -26,6 +26,28 @@ EXPERIENCE_INDEX_PATH = Path(os.environ.get("EXPERIENCE_INDEX_PATH", str(ROOT / 
 IMPORTANCE_PATH = Path(os.environ.get("IMPORTANCE_PATH", str(KNOWLEDGE_PATH.with_name(KNOWLEDGE_PATH.stem + "_importance.json"))))
 
 
+def atomic_write_text(path, text):
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    except Exception:
+        if tmp.exists():
+            tmp.unlink()
+        raise
+
+
+def atomic_torch_save(obj, path):
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        torch.save(obj, tmp)
+        os.replace(tmp, path)
+    except Exception:
+        if tmp.exists():
+            tmp.unlink()
+        raise
+
+
 def load_knowledge():
     if KNOWLEDGE_PATH.exists():
         return json.loads(KNOWLEDGE_PATH.read_text(encoding="utf-8"))
@@ -33,7 +55,7 @@ def load_knowledge():
 
 
 def save_knowledge(index):
-    KNOWLEDGE_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write_text(KNOWLEDGE_PATH, json.dumps(index, ensure_ascii=False, indent=1))
 
 
 def load_experience_index():
@@ -43,7 +65,7 @@ def load_experience_index():
 
 
 def save_experience_index(index):
-    EXPERIENCE_INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write_text(EXPERIENCE_INDEX_PATH, json.dumps(index, ensure_ascii=False, indent=1))
 
 
 def load_importance():
@@ -53,7 +75,7 @@ def load_importance():
 
 
 def save_importance(index):
-    IMPORTANCE_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write_text(IMPORTANCE_PATH, json.dumps(index, ensure_ascii=False, indent=1))
 
 
 # retrieval-grounded conversation: facts about the same topic accumulate into a compound value
@@ -156,9 +178,15 @@ model.load_state_dict(checkpoint["model_state"], strict=False)
 model.eval()
 # inference-time retrieval sharpness override for interference experiments (Q23)
 if os.environ.get("HIDDEN_BETA_SCALE"):
-    model.hidden_beta_scale = float(os.environ["HIDDEN_BETA_SCALE"])
+    _hidden_beta = float(os.environ["HIDDEN_BETA_SCALE"])
+    for block in model.blocks:
+        if hasattr(block, "hidden_beta_scale"):
+            block.hidden_beta_scale = _hidden_beta
 if os.environ.get("CROWD_BETA_FACTOR"):
-    model.crowd_beta_factor = float(os.environ["CROWD_BETA_FACTOR"])
+    _crowd_beta = float(os.environ["CROWD_BETA_FACTOR"])
+    for block in model.blocks:
+        if hasattr(block, "crowd_beta_factor"):
+            block.crowd_beta_factor = _crowd_beta
 if os.environ.get("COPY_DEDUPE") == "0":
     for block in model.blocks:
         if hasattr(block, "copy_dedupe"):
@@ -316,7 +344,7 @@ def reconsolidate_text(text, importance=0.0):
         if IMPORTANCE_SEEDING:
             seed_copy_episode_access(state, ids, importance)
         memory_state = (clone_part(state[0]), clone_part(state[1]))
-        torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+        atomic_torch_save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
     return True
 
 
@@ -347,7 +375,7 @@ def reconsolidate_time_events(time_word, future=False, subject_query=None):
 
 
 @torch.no_grad()
-def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
+def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None, return_finish_reason=False):
     global memory_state
     prompt_ids = encode(prompt)
     with memory_lock:
@@ -401,10 +429,11 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                     block.chain_prev_batched = span_match["answer_start"]
         chain_block = next((b for b in model.blocks if hasattr(b, "direct_chain_token")), None)
         direct_episode = None
+        hit_eos = False
         if not QUERY_UPDATE and chain_block is not None and state is not None and hasattr(chain_block, "direct_chain_episode"):
             direct_episode = chain_block.direct_chain_episode(state[0][1], max_tokens, stoi.get(meta.get("eos", "◆"), -1))
             if direct_episode is not None:
-                direct_ids, _hit_eos = direct_episode
+                direct_ids, hit_eos = direct_episode
                 generated.extend(direct_ids)
                 context.extend(direct_ids)
         for _ in range(0 if direct_episode is not None else max_tokens):
@@ -423,6 +452,7 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
                 probs = F.softmax(logits, dim=-1)
                 next_id = torch.multinomial(probs, num_samples=1).item()
             if meta.get("eos") and next_id == stoi.get(meta["eos"]):
+                hit_eos = True
                 break
             generated.append(next_id)
             context.append(next_id)
@@ -430,6 +460,8 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             write_ids = prompt_ids + generated
             if meta.get("eos") and meta["eos"] in stoi:
                 write_ids = write_ids + [stoi[meta["eos"]]]
+        elif memory_text == "":
+            write_ids = []
         else:
             write_ids = encode(memory_text)
         canonical_memory = memory_text is not None and (
@@ -438,11 +470,17 @@ def generate(prompt, max_tokens=120, temperature=0.8, memory_text=None):
             or "何をした？\n応答: " in memory_text
             or "何をする？\n応答: " in memory_text
         )
-        state = update_memory(write_ids, state, copy_write_force=canonical_memory)
-        if canonical_memory and IMPORTANCE_SEEDING:
-            seed_copy_episode_access(state, write_ids, canonical_memory_importance(memory_text))
-        memory_state = (clone_part(state[0]), clone_part(state[1]))
-        torch.save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+        if write_ids:
+            state = update_memory(write_ids, state, copy_write_force=canonical_memory)
+            if canonical_memory and IMPORTANCE_SEEDING:
+                seed_copy_episode_access(state, write_ids, canonical_memory_importance(memory_text))
+        if state is not None:
+            if write_ids:
+                memory_state = (clone_part(state[0]), clone_part(state[1]))
+            atomic_torch_save({"memory": memory_state[0], "momentum": memory_state[1]}, MEMORY_PATH)
+    finish_reason = "stop" if (hit_eos or len(generated) < max_tokens) else "length"
+    if return_finish_reason:
+        return decode(generated).strip(), len(prompt_ids), len(generated), finish_reason
     return decode(generated).strip(), len(prompt_ids), len(generated)
 
 
@@ -4773,15 +4811,15 @@ class Handler(BaseHTTPRequestHandler):
                 # deterministically exactly like event writes
                 write_ack = True
             if unknown_reply is not None:
-                text, prompt_tokens, completion_tokens = unknown_reply, 0, 0
+                text, prompt_tokens, completion_tokens, finish_reason = unknown_reply, 0, 0, "stop"
             elif write_ack:
                 if memory_text and CORRECTION_PREFIX_RE.match(last_user.strip()):
                     # deterministic acks bypass generation, but a correction still has to replace
                     # the older canonical episode in copy cache or the stale answer survives
                     reconsolidate_text(memory_text, canonical_memory_importance(memory_text))
-                text, prompt_tokens, completion_tokens = "はい。", 0, 0
+                text, prompt_tokens, completion_tokens, finish_reason = "はい。", 0, 0, "stop"
             else:
-                text, prompt_tokens, completion_tokens = generate(prompt, max_tokens, temperature, memory_text)
+                text, prompt_tokens, completion_tokens, finish_reason = generate(prompt, max_tokens, temperature, memory_text, return_finish_reason=True)
             with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
             self.send_json({
@@ -4789,7 +4827,7 @@ class Handler(BaseHTTPRequestHandler):
                 "object": "chat.completion",
                 "created": int(time.time()),
                 "model": request.get("model", "tiny-titans-cpu"),
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "length"}],
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish_reason}],
                 "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens, "total_tokens": prompt_tokens + completion_tokens},
             })
         except Exception as exc:

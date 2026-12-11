@@ -2043,6 +2043,14 @@ def parse_event_write(content):
         if is_future_write_time(copula_state.group("time")):
             return None
         return copula_state.group("topic"), normalized
+    # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
+    # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
+    # statements that are facts, not episodes
+    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院)(?:です|だ)?。?", normalized)
+    if future_copula:
+        if not is_future_write_time(future_copula.group("time")):
+            return None
+        return future_copula.group("topic"), normalized
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a clock there becomes the wrong reading
     # (`会議を9時にした` = turned it into 9 o'clock), so keep correct movement/suru/intransitive

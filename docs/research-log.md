@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #376: future copula state `明日は休み`対応
+
+- `明日は休み(だ)`をscheduled day-stateとしてwrite対応——topic lexicon列挙(休み/仕事/授業/会議/試験/面接/出張/旅行/検診/歯医者/病院)で無制限`XはY`のfact混線を防止。`明日何する？`/`明日の予定教えて`で`明日休み。`と正しく応答。
+- probe確認済みの非対応(意図的スキップ): 空白分かち`昨日 Netflix を見た`(日本語では稀)、`明日14時から会議`のbare clock noun。ASCII topic(Netflix/iPhone)は空白無しならwrite/query/fact全て正常動作。
+- 検証: event suite **1086 assertions false 0**(新規2件)、correction/realworld/memory scaling/reliability無退行。
+
 ## 2026-12-11 #375: verb-specific object recall `昨日何を見たっけ？`のlying修正
 
 - **lying class発見**: `昨日何を見たっけ？`がpositive parserで`何`topic fabricationされ`何の経験はまだ覚えていません`と嘘応答。interrogative-as-noun corruptionの残存系。

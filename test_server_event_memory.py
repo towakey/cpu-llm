@@ -1161,6 +1161,9 @@ bare_yotei_ok = "法要" in post("明日予定ある？")
 post("昨日風呂敷を見た")
 naniwo_recall = post("昨日何を見たっけ？")
 naniwo_recall_ok = "風呂敷" in naniwo_recall and "覚えていません" not in naniwo_recall
+post("明日は休み")
+future_copula_ok = "休み" in post("明日何する？")
+future_copula_write_ok = srv.parse_event_write("明日は休み") is not None
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
 invwhen_casual_ok = "昨日" in invwhen_casual and "蘇民将来" in invwhen_casual
@@ -2370,6 +2373,8 @@ result = {
     "nanika_yotei_ok": nanika_yotei_ok,
     "bare_yotei_ok": bare_yotei_ok,
     "naniwo_recall_ok": naniwo_recall_ok,
+    "future_copula_ok": future_copula_ok,
+    "future_copula_write_ok": future_copula_write_ok,
     "invwhen_casual_ok": invwhen_casual_ok,
     "invwhen_infix_ok": invwhen_infix_ok,
     "invwhen_verbless_ok": invwhen_verbless_ok,

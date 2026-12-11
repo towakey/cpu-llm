@@ -1095,6 +1095,12 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+bare_wkday_expected = srv.week_compound_date("金曜日に")
+bare_wkday_write = post("金曜日に能楽を見た")
+bare_wkday_query = post(bare_wkday_expected + "は何をした？")
+bare_wkday_date_ok = "能楽" in bare_wkday_query
+bare_wkday_future_rejected = srv.parse_event_write("金曜日に映画を見る") is None
+compound_topic_preserved = srv.parse_event_write("金曜日限定ランチを食べた") == ("金曜日限定ランチ", "金曜日限定ランチを食べた")
 wkday_expected = srv.week_compound_date("先週の金曜日")
 compound_write = post("先週の金曜日陶磁器展を見た")
 compound_query = post(wkday_expected + "は何をした？")
@@ -2134,6 +2140,9 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "bare_wkday_date_ok": bare_wkday_date_ok,
+    "bare_wkday_future_rejected": bare_wkday_future_rejected,
+    "compound_topic_preserved": compound_topic_preserved,
     "compound_date_ok": compound_date_ok,
     "compound_surface_ok": compound_surface_ok,
     "compound_ni_ok": compound_ni_ok,

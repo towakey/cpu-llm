@@ -5664,6 +5664,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #333: bare曜日(`金曜日に`)のpast date解決
+
+- `金曜日に映画を見た`がtime word未認識でlocative adjunct風surface(`映画を金曜日に見た`)に留まり、date semanticsが失われていた。bare曜日+`に`をmost-recent weekday(today含む)へ解決するようにした。
+- 設計上の重要な制約2つ:
+  1. bare曜日は`に`必須。`金曜日限定ランチを食べた`のような正当なcompound topicを壊さないため(実際に初版でregressionしかけた)。`に`なしbare曜日は従来通りtopic融合のknown limitation
+  2. future actionとの組合せ(`金曜日に映画を見る`)はdirection ambiguous(this/next)なのでearly reject。初版はpast dateがfuture planをhostする意味破綻を起こした
+- week-compound(先週の金曜日等)は#332のままunambiguous対応。
+- 検証: event suite 987 assertions false 0(新規3件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `に`なしbare曜日のtopic融合、`金曜日の夜に`系daypart compound(adjunct surface扱いでundated)、`毎週金曜日`等の habitual。
+
 ## 2026-12-11 #332: 週compound曜日のdate解決とscrambling corruption修正
 
 - probeで発見: `先週の金曜日映画を見た`でtopic `の金曜日映画`へgarbage融合、`先週の金曜日に映画を見た`では`先週`だけがtime wordとしてmatchし残りの`の金曜日に`がadjunct化されて`surface=先週映画をの金曜日に見た`という語順破壊corruptionが発生していた(実害大、自然な入力)。

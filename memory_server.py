@@ -655,7 +655,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:先々週|先週|今週|来週|再来週)(?:の)?[月火水木金土日]曜日(?:に)?|[月火水木金土日]曜日に|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -1156,12 +1156,19 @@ WEEK_COMPOUND_OFFSET = {"先々週": -2, "先週": -1, "今週": 0, "来週": 1,
 
 
 def week_compound_date(time_word):
-    match = re.fullmatch(r"(?P<week>先々週|先週|今週|来週|再来週)(?:の)?(?P<weekday>[月火水木金土日])曜日(?:に)?", time_word)
+    match = re.fullmatch(r"(?:(?P<week>先々週|先週|今週|来週|再来週)(?:の)?)?(?P<weekday>[月火水木金土日])曜日(?P<ni>に)?", time_word)
     if not match:
         return None
     today = current_date()
-    monday = today - timedelta(days=today.weekday())
-    target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    if match.group("week"):
+        monday = today - timedelta(days=today.weekday())
+        target = monday + timedelta(weeks=WEEK_COMPOUND_OFFSET[match.group("week")], days=WEEKDAY_INDEX[match.group("weekday")])
+    else:
+        # bare weekday: the most recent such weekday including today. future actions with a bare
+        # weekday are rejected downstream (a past-resolved date cannot host a future plan), which
+        # matches the pre-support behavior where they parsed as nothing at all
+        delta = (today.weekday() - WEEKDAY_INDEX[match.group("weekday")]) % 7
+        target = today - timedelta(days=delta)
     return str(target.month) + "月" + str(target.day) + "日"
 
 
@@ -1874,6 +1881,10 @@ def parse_event_write(content):
     # movement + object chains (`カフェに行ってコーヒーを飲んだ`) need true multi-event parsing;
     # reject them instead of letting the place regex swallow the movement clause into the topic
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
+        return None
+    # bare weekday + future action is direction-ambiguous (`金曜日に見る` = this or next?);
+    # past resolution would silently misdate the plan, so reject. week-compounds are unambiguous
+    if re.match(r"^[月火水木金土日]曜日に", normalized) and re.search(r"(?:る|ます|予定|つもり)(?:ん)?(?:です|だ)?。?$", normalized) and not re.search(r"(?:た|なかった|ませんでした)(?:の|ん)?(?:です|だ|か)?。?$", normalized):
         return None
     # contrastive/causal trailing clauses (`見たけどつまらなかった`/`見たので疲れた`) fuse the
     # trailing clause into the stored event surface. clause semantics is unsupported, so reject.

@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #409: device trouble/ incoming call lexicon
+
+- `パソコンが壊れた`/`wifiが切れた`/`アプリが落ちた`/`電話がかかってきた`をsymptom frame lexiconへ(が-subject必須なので汎用動詞でもoverreachは限定的)。corruption-scan 32/38 parse、残gapはこれでほぼ解消。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #408: 日常動詞lexicon batch(濡れた/乗り遅れた/咳が出た/こった/過ぎた)
 
 - corruption-scan(48日常表現)でtimeless gapとlexicon gapを洗い出し。time prefix付きなら大半は通ることが分かり、純粋なlexicon gapだけbatch追加: passive系`雨に濡れた`/`バスに乗り遅れた`、symptom系`咳が出た`/`肩がこった`、excess漢字variant`食べ過ぎた`。

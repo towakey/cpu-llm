@@ -2125,7 +2125,7 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました)(?:の)?。?", normalized)
     if symptom:
         if is_strictly_future_write_time(symptom.group("time")):
             return None

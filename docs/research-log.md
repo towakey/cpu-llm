@@ -5664,6 +5664,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #341: `最近何をした？`をtrailing 7日range query化
+
+- multi-turn probeで発見: 昨日のevent存在下で`最近何をした？`が`最近の経験はまだ覚えていません`というmisleading応答。`最近`は本質的にvagueだが、回答はexact date surfaceを伴うためselection windowだけの問題——trailing 7日のdocumented approximationとして`time_range`へ追加(shortcut comment付き、upgrade pathはusage log較正)。
+- 動作確認: 昨日のeventは含まれ、10日前のeventは正しく除外される。
+- 検証: event suite 1014 assertions false 0(新規2件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: write側の`最近`は引き続きvague surface保持(query非対称はdocumented)、`ここ数日`/`近頃`、vague time query全般の較正。
+
 ## 2026-12-11 #340: social noise応答と`予定なんだ`explanatory ending
 
 - multi-turn probeで発見: (1)`へえ/そうなんだ/なるほど/お疲れ/よろしく/ばいばい`等のsocial noiseに対して`Factを教えてもらえれば覚えます`という不適切な応答(noiseに記憶要求は変)。NOISE_REPLIESへ一般的な相槌・挨拶・了解語を追加。(2)`明日映画を見る予定なんだ`がhonest fallbackでmemory喪失——`予定+なんだ`のexplanatoryは日常で頻出。`(?<=予定)なん(だ|です)$`と`つもり`版をstrip。`転んだ`等の`んだ`で終わる動詞はlookbehindで無害。

@@ -4122,6 +4122,11 @@ def time_target_dates(time_word):
 def time_range(time_word):
     # week/month-granularity absolute resolution: 先週 = previous ISO week (Mon-Sun), 先月 = previous calendar month
     today = current_date()
+    if time_word == "最近":
+        # shortcut: 最近 is genuinely vague; the trailing 7 days is a documented approximation.
+        # answers carry exact date surfaces, so the response content stays truthful even though
+        # the selection window is a convention. upgrade: user-calibrated range from usage logs
+        return ((today - timedelta(days=6)).isoformat(), today.isoformat())
     if time_word == "先週":
         week_start = today - timedelta(days=today.weekday() + 7)
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())

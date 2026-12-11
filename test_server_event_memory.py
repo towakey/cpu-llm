@@ -1095,6 +1095,11 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+saikin_recent_write = post("昨日能楽を見た")
+saikin_old_write = post("10日前雑煮を食べた")
+saikin_query = post("最近何をした？")
+saikin_recent_included = "能楽" in saikin_query
+saikin_old_excluded = "雑煮" not in saikin_query
 yotei_nanda_write = post("明日雅楽を聞く予定なんだ")
 yotei_nanda_ok = srv.parse_event_write("明日雅楽を見る予定なんだ") is not None or srv.parse_event_write("明日雅楽を聞く予定なんだ") == ("雅楽", "明日雅楽を聞く予定")
 yotei_nanda_query = post("明日の予定は？")
@@ -2181,6 +2186,8 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "saikin_recent_included": saikin_recent_included,
+    "saikin_old_excluded": saikin_old_excluded,
     "yotei_nanda_ok": yotei_nanda_ok,
     "yotei_nanda_in_plans": yotei_nanda_in_plans,
     "hee_noise_ok": hee_noise == "そうです。",

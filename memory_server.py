@@ -536,6 +536,8 @@ def favorite_fact_parts(content):
         if stripped.endswith("。"):
             stripped = stripped[:-1]
     stripped = strip_hearsay_particle(stripped)
+    if re.search(r"けど|のに|ので", stripped):
+        return None
     stripped = re.sub(r"な(?:ん|の)(だ|です)$", lambda m: m.group(1), stripped)
     match = FAVORITE_FACT_RE.fullmatch(stripped)
     if not match:
@@ -558,6 +560,8 @@ COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない",
 
 def copulaless_noun_fact_parts(content):
     stripped = strip_hearsay_particle(content.strip())
+    if re.search(r"けど|のに|ので", stripped):
+        return None
     if stripped.endswith("。"):
         stripped = stripped[:-1]
     correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
@@ -608,6 +612,10 @@ def strip_hearsay_particle(text):
 
 def generic_fact_parts(text):
     text = strip_hearsay_particle(text)
+    # contrastive/causal trailing clauses (`けど/のに/ので`) need clause-level semantics;
+    # without it `かわいいけど犬もかわいい` becomes one garbage aspect. reject, never corrupt
+    if re.search(r"けど|のに|ので", text):
+        return []
     parts = []
     for clause in GENERIC_FACT_RE.finditer(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")
@@ -1836,6 +1844,11 @@ def parse_event_write(content):
     # movement + object chains (`カフェに行ってコーヒーを飲んだ`) need true multi-event parsing;
     # reject them instead of letting the place regex swallow the movement clause into the topic
     if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
+        return None
+    # contrastive/causal trailing clauses (`見たけどつまらなかった`/`見たので疲れた`) fuse the
+    # trailing clause into the stored event surface. clause semantics is unsupported, so reject.
+    # `から`/`し` are intentionally not here: causal `疲れたから寝た` chains are supported memory
+    if re.search(r"けど|のに|ので", normalized):
         return None
     # nominalized cessation/cancellation (`行くのをやめた`) is not an occurrence of topic `の`;
     # status semantics are still unsupported, so reject rather than indexing the inverse as an event

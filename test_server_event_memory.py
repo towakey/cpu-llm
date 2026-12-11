@@ -1095,6 +1095,11 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+kedo_event_write = post("昨日映画を見たけどつまらなかった")
+kedo_event_rejected = srv.parse_event_write("昨日映画を見たけどつまらなかった") is None
+kedo_fact_rejected = srv.generic_fact_parts("猫はかわいいけど犬もかわいい") == []
+node_event_rejected = srv.parse_event_write("昨日映画を見たので今日は疲れた") is None
+kara_chain_still_ok = srv.parse_event_write("疲れたから早めに寝た") is not None
 ittekita_write = post("26日前美術館に行ってきた")
 srv.memory_state = None
 ittekita_query = post("美術館の経験は？")
@@ -2098,6 +2103,11 @@ result = {
     "ittekita_cancel_negative": ittekita_after == "26日前美術館に行かなかった。",
     "ittekita_cancel_actual": ittekita_after,
     "ittekita_parse_ok": ittekita_parse_ok,
+    "kedo_event_rejected": kedo_event_rejected,
+    "kedo_event_write_honest": "答えられません" in kedo_event_write,
+    "kedo_fact_rejected": kedo_fact_rejected,
+    "node_event_rejected": node_event_rejected,
+    "kara_chain_still_ok": kara_chain_still_ok,
 
     "inventory_populated": "件の経験を覚えています" in inventory_filled,
     "inventory_actual": inventory_filled,

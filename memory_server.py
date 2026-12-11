@@ -2257,7 +2257,11 @@ def parse_event_write(content):
         canonical_copula_time = canonical_time_word(future_copula.group("time"), future=True)
         if not is_future_write_time(future_copula.group("time")) and canonical_copula_time != "今日":
             return None
-        return future_copula.group("topic"), normalized
+        # canonicalize the time word: bare weekdays (`水曜日は在宅勤務`) stored verbatim are
+        # invisible to date-driven listings like `来週の予定を全部教えて` — a lying-class gap
+        copula_rest = normalized[len(future_copula.group("time")):]
+        copula_rest = re.sub(r"^は", "", copula_rest)
+        return future_copula.group("topic"), canonical_copula_time + copula_rest
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a POST-object clock stays rejected
     # (`会議を9時にした` = turned it into 9 o'clock), but a PRE-object clock (`明日午後2時に映画を`)

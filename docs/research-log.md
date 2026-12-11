@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #458: future_copula canonicalization lying-class bug修正
+
+- 実使用probe発見(**critical**): `水曜日は在宅勤務`がbare曜日verbatimで記憶され、`来週の予定を全部教えて`のdate-driven listingから漏れていた——全件列出力が実は不完全というlying-class bug。causeはfuture_copula frameがcanonical timeを計算しながらsurfaceには適用していなかった設計ミス。
+- 修正: surfaceを`canonical_time + rest`で再構築。`水曜日は在宅勤務`→`12月16日在宅勤務`で正しくlistingに乗る。
+- 検証: event 1116 assertions false 0、correction/count 0 false、crowding 20/20+7/7、realworld全exact、weekmonth/absolute/relative/reliability無退行。
+
 ## 2026-12-12 #457: bare adjunct answer(`駅前のカフェで`)
 
 - 実使用probeの核心flow: `明日ランチを食べる`→`どこで？`→`駅前のカフェで`がadjunct additionとしてbindされ`明日ランチを駅前のカフェで食べる予定`に。write-adjacency設計: 直前のuser messageがwriteまたはinterrogative経由のwrite chain(3件までscan)、targetはwriteされたevent自体。object event限定(movementはcanonical adjunct orderが曖昧)、no-existing-adjunct gate踏襲。

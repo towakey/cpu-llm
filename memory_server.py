@@ -1215,6 +1215,7 @@ def normalize_event_text(content):
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
+    text = re.sub(r"(?<=だ)わ$", "", text)
     # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=。|$)", "た", text)
@@ -4020,6 +4021,10 @@ def parse_event_correction(content):
     if not prefix:
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
+    # `そうじゃなくてX` — the そう points at the prior statement; it is not the negative object.
+    # stripping exposes the bare correction (`パスタだった`) — otherwise the replacement shape
+    # consumes `そう` as an object and acks without effect
+    raw_rest = re.sub(r"^そう(?:なん|ん)?じゃなくて[、]?", "", raw_rest)
     rest = normalize_event_text(raw_rest)
     movement_count_matches = (
         (EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest), False),
@@ -4144,7 +4149,7 @@ def parse_event_correction(content):
     postpone_result = parse_postponement(raw_rest)
     if postpone_result:
         return postpone_result
-    date_only = DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
+    date_only = DATE_ONLY_CORRECTION_RE.fullmatch(rest) or DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
     if date_only:
         # date-only correction (`いや、一昨日だった`): like bare counts it has no topic evidence,
         # so it needs the live discourse target. an explicit old time must match the event's

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #505: correction filler + emphasis-わ date訂正
+
+- `いや、そうじゃなくてパスタだった`が**ackされて無効**だったlying/misinformation class——`そう`がnegative objectとしてreplacement shapeに誤消費されていた。`そうじゃなくて`はprior statementを指すfillerなのでstripしてbare object訂正に露出。
+- `やっぱ明後日だわ`が失効——emphasis-わのstripはnormalize_event_textにあったがdate_only matchingはraw_rest(unnormalized)に対して行う配管の罠。rest優先+raw fallbackのdual matchに。教訓: correction内部でraw/normalizedの使い分けは罠の温床。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #504: bare object-replacement correction(`いや、うどんだった`)
 
 - #503で切り分けた設計級gapを実装: `昨日カレーを食べた`→`いや、うどんだった`でobject reindex訂正——最頻出のobject repair形状。conservative gates: correction prefix必須、time word/interrogative除外、discourse-adjacent eventにをobject必須、new object≠旧topic。consumerはreindex——旧topic delete+new topic write+date metadata引き継ぎ。

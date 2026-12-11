@@ -1161,7 +1161,7 @@ def normalize_incoming_communication_surface(text):
     )
 
 
-TRAILING_NOISE_RE = re.compile(r"(?:[!！…~〜]+|w{1,4}|ｗ{1,4}|\^{1,2}|[(（]笑[)）]|笑)+$")
+TRAILING_NOISE_RE = re.compile(r"(?:[!！…~〜]+|w{1,4}|ｗ{1,4}|\^{1,2}|[(（]笑[)）]|笑|なあ|なぁ)+$")
 
 
 def strip_trailing_noise(text):

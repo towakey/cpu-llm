@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #385: trailing `なあ`対応
+
+- `疲れたなあ`/`見たなあ`の感叹尾がparseを阻害していたのをtrailing noiseへ追加。`疲れた`はtimeless designで既に保存されるためstripだけで通る。単独`な`は語内部衝突リスクで非対応のまま。
+- 検証: event suite **1099 assertions false 0**、realworld無退行。
+
 ## 2026-12-11 #384: week-compound日付登録のlying修正
 
 - **lying-class実bug修正**: `来週の火曜日に検診がある`がwrite受理されるのに`来週の火曜日は何かある？`で`12月15日の予定はまだ覚えていません`と嘘をついていた。原因は`event_write_date`がtime prefixをcanonicalizeせずweek compoundがdate登録されないこと+compound解決がmonth/day文字列経由で年を失いtense heuristicで2025へ巻かれる二重bug。compoundはISO日付を直接計算する`week_compound_iso_date`で正確に登録。

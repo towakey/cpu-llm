@@ -1095,6 +1095,13 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+yotei_nanda_write = post("明日雅楽を聞く予定なんだ")
+yotei_nanda_ok = srv.parse_event_write("明日雅楽を見る予定なんだ") is not None or srv.parse_event_write("明日雅楽を聞く予定なんだ") == ("雅楽", "明日雅楽を聞く予定")
+yotei_nanda_query = post("明日の予定は？")
+yotei_nanda_in_plans = "雅楽" in yotei_nanda_query
+hee_noise = post("へえ")
+otsukare_noise = post("お疲れ")
+noise_not_memory = srv.parse_event_write("へえ") is None
 adjunct_q_write = post("昨日友達と映画館で狂言を見た")
 adjunct_doko = post("どこで狂言を見た？")
 adjunct_doko_ok = "映画館で見た" in adjunct_doko
@@ -2174,6 +2181,11 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "yotei_nanda_ok": yotei_nanda_ok,
+    "yotei_nanda_in_plans": yotei_nanda_in_plans,
+    "hee_noise_ok": hee_noise == "そうです。",
+    "otsukare_noise_ok": otsukare_noise == "お疲れさまです。",
+    "noise_not_memory": noise_not_memory,
     "adjunct_doko_ok": adjunct_doko_ok,
     "adjunct_dare_ok": adjunct_dare_ok,
     "adjunct_unknown_ok": adjunct_unknown_ok,

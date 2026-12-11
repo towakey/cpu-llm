@@ -1119,6 +1119,9 @@ def normalize_event_text(content):
     # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
     # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
     text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
+    # explanatory `予定なんだ/なんです` — the な-form of のだ attached to plan nouns
+    text = re.sub(r"(?<=予定)なん(?:だ|です)$", "", text)
+    text = re.sub(r"(?<=つもり)なん(?:だ|です)$", "", text)
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
     # day-level, so dropping the frame is truer than canonicalizing it as `夜ご飯に食べた`
     text = re.sub(r"^(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", text)
@@ -4932,6 +4935,31 @@ class Handler(BaseHTTPRequestHandler):
                 "うん": "はい。",
                 "元気？": "元気です。",
                 "元気ですか？": "元気です。",
+                "へえ": "そうです。",
+                "そうなんだ": "そうです。",
+                "なるほど": "そうです。",
+                "そっか": "そうです。",
+                "そうか": "そうです。",
+                "お疲れ": "お疲れさまです。",
+                "お疲れさま": "お疲れさまです。",
+                "お疲れ様": "お疲れさまです。",
+                "お疲れ様です": "お疲れさまです。",
+                "よろしく": "よろしくお願いします。",
+                "よろしくお願いします": "よろしくお願いします。",
+                "ばいばい": "さようなら。",
+                "バイバイ": "さようなら。",
+                "じゃあね": "さようなら。",
+                "またね": "さようなら。",
+                "おやすみ": "おやすみなさい。",
+                "おやすみなさい": "おやすみなさい。",
+                "こんばんは": "こんばんは。",
+                "ただいま": "おかえりなさい。",
+                "すごい": "そうです。",
+                "わかった": "はい。",
+                "了解": "はい。",
+                "了解です": "はい。",
+                "ok": "はい。",
+                "OK": "はい。",
             }
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":

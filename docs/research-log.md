@@ -5664,6 +5664,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #340: social noise応答と`予定なんだ`explanatory ending
+
+- multi-turn probeで発見: (1)`へえ/そうなんだ/なるほど/お疲れ/よろしく/ばいばい`等のsocial noiseに対して`Factを教えてもらえれば覚えます`という不適切な応答(noiseに記憶要求は変)。NOISE_REPLIESへ一般的な相槌・挨拶・了解語を追加。(2)`明日映画を見る予定なんだ`がhonest fallbackでmemory喪失——`予定+なんだ`のexplanatoryは日常で頻出。`(?<=予定)なん(だ|です)$`と`つもり`版をstrip。`転んだ`等の`んだ`で終わる動詞はlookbehindで無害。
+- 検証: event suite 1012 assertions false 0(新規5件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `最近何をした？`vague time query意味論、`大丈夫？`の知識query誤認(socialかどうか文脈依存でnoise化は見送り)、`映画と寿司の経験は？`multi-topic、habitual query。
+
 ## 2026-12-11 #339: adjunct query(`どこで/誰と`)とinfix count queryのlying response修正
 
 - multi-turn probeで発見した**lying response**(honest fallbackより悪い): `どこで映画を見た？`がevent存在下で`映画の経験はまだ覚えていません`と虚偽応答。原因は2段: (1)query parse段でadjunct leadが除去されず、(2)`casual_structured_query_body`が`どこで`付きbodyをpositive queryとしてfilterし全eventが脱落。

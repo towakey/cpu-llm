@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #483: existence yes/no query
+
+- `明日は会議がある？`を対応——time内のfuture eventをtopicでfilterし`はい。SURFACE。`/honest denial。`明日は打ち合わせがある？`(無し)→`その予定は覚えていません`。bare `明日予定ある？`のlisting pathは影響なし。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #482: から-clock existence+copula noun拡張
 
 - 仕事probe発見: `明日10時から会議がある`でtopic`10時から会議`にclockが混入し`会議`queryでretrieve不能——existence frameのclock groupがに限定だった。から-variant追加でtopic`会議`に修正。

@@ -5522,6 +5522,16 @@ def parse_clock_query(content):
     return topic
 
 
+def parse_existence_yesno_query(content):
+    match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)がある(?:の)?[?？]", content.strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    if topic in ("何", "なに", "予定"):
+        return None
+    return match.group("time"), topic
+
+
 def parse_future_yesno_plan_query(content):
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
@@ -6291,6 +6301,15 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = clock_event + "。"
                         elif clock_events:
                             unknown_reply = clock_events[-1] + "。"
+                        else:
+                            unknown_reply = "その予定は覚えていません。"
+                    elif parse_existence_yesno_query(c):
+                        ex_time, ex_topic = parse_existence_yesno_query(c)
+                        ex_canonical = canonical_time_word(ex_time, future=True)
+                        ex_events = [event for event in events_for_time(ex_canonical, None, future=True) if event_is_future(event)]
+                        ex_matches = [event for event in ex_events if ex_topic in event]
+                        if ex_matches:
+                            unknown_reply = "はい。" + ex_matches[-1] + "。"
                         else:
                             unknown_reply = "その予定は覚えていません。"
                     elif parse_future_yesno_plan_query(c):

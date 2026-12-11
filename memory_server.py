@@ -846,6 +846,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
     "謝った": "謝り", "謝りました": "謝り",
+    "濡れた": "濡れ", "濡れました": "濡れ",
     "働いた": "働き", "働きました": "働き",
     "帰った": "帰り", "帰りました": "帰り",
     "行った": "行き", "行きました": "行き",
@@ -972,7 +973,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
@@ -1200,7 +1201,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|ごめん(?=[、，])|あ[、，]|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|ごめん(?=[、，])|あ[、，]|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)

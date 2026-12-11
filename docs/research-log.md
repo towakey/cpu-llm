@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #487: 濡れた+結局/でも/だって interjection
+
+- 天気probe発見: `でも結局濡れちゃった`——`濡れた`をlexicon追加、結局をlead adverbに、でも/だってをinterjection stripに追加し連鎖でparse可能に。`だって疲れた`も通る。
+- probe残件: `洗濯物が乾かない`negative state、`明日の天気は？`天気query(外部知識でmemory外)、`明日傘いるかな`判断依頼、`この間買った除湿機が活躍してる`relative clause+state、`雨はいつまで続くの`未来予測——全てdeferred。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #486: possessor key oracle+suffix retrieval
 
 - ペットprobe発見のlying-class bug: `ミケのご飯をあげた`記憶後`ご飯あげたっけ`でdenial——write topicがpossessor付き`ミケのご飯`でmemory-guided segmentation oracleが効かず、query topic`ご飯`とkey不一致。2段修正: (a)segmentation oracleにhead noun variant追加(parse側)、(b)consumerでkey suffix matching(retrieval側——`の`を含みquery topicで終わるkey)。

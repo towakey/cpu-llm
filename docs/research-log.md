@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #454: 予定ね emphasis + weekday-referring cancel(`土曜日は無理になった`)
+
+- 実使用probe: 計画会話の中核flowが通った。`じゃあ来週の土曜日に買い物に行く予定ね`の`予定ね`trailingがwriteをkillしていた(よね confirmationとは別物)。`あ、ごめん、土曜日は無理になった`は3層: leading interjection(あ、ごめん)、無理になったcancel form、そして最深部——bare曜日cancelはdiscourse参照(話題の土曜=12/19)だがbare解決は直近土曜(12/12)を指す。weekday fallback設計: 解決dateに候補無し時、同曜日のfuture eventをexactly-one-group gate付きでcancel。
+- negative/残件: bare `無理になった`(topic無し)は未対応。weekday fallbackは複数の土曜planがあるとambiguous拒否(安全側)。`いいよ、行こう`のvolitional acceptanceはdiscourse級でdefer。`すごく楽しかった`のintensifier付きadj state未対応。
+- 検証: event 1116 assertions false 0、correction/count 0 false、crowding 20/20+7/7、weekmonth/absolute/relative/realworld/reliability無退行。e2e計画flow完走(write→weekday cancel→喪失確認)。
+
 ## 2026-12-12 #453: present-tense symptom(`頭が痛い`)
 
 - 現在形symptom(`頭が痛い`/`頭痛がする`/`咳が出る`)をimplicit今日解決で受理——bare daypartと同じ設計。past time+present tenseは不整合としてreject、futureも拒否。健康logは実使用の頻出領域。

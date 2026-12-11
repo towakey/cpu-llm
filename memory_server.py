@@ -1191,7 +1191,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|ごめん(?=[、，])|あ[、，]|あの[、ー]|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -1217,6 +1217,9 @@ def normalize_event_text(content):
     text = re.sub(r"^(" + EVENT_TIME_PATTERN + r")さ[、，]", r"\g<1>", text)
     # explanatory `予定なんだ/なんです` — the な-form of のだ attached to plan nouns
     text = re.sub(r"(?<=だ)よ$", "", text)
+    # soft emphasis after plan nouns (`行く予定ね/よ`) — よね stays confirmation-seeking and is
+    # rejected upstream before normalization, so stripping here cannot invert a question
+    text = re.sub(r"(?<=予定)(?:ね|よ)$", "", text)
     text = re.sub(r"(?<=予定)なん(?:だ|です)$", "", text)
     text = re.sub(r"(?<=つもり)なん(?:だ|です)$", "", text)
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
@@ -3456,6 +3459,45 @@ def bare_stem_cancel_events(action):
     return None
 
 
+def time_scoped_plan_cancel(raw_time_word):
+    time_word = canonical_time_word(raw_time_word)
+    target_dates = time_target_dates(time_word)
+    candidates = []
+    for candidate_topic, events in experience_index.items():
+        if candidate_topic.startswith("__"):
+            continue
+        for event in events:
+            if event_is_future(event) and target_dates.intersection(stored_event_dates(event)):
+                candidates.append(event)
+    if not candidates:
+        bare_weekday = re.fullmatch(r"([月火水木金土日])曜日?", raw_time_word)
+        if bare_weekday:
+            wanted = "月火水木金土日".index(bare_weekday.group(1))
+            for candidate_topic, events in experience_index.items():
+                if candidate_topic.startswith("__"):
+                    continue
+                for event in events:
+                    if not event_is_future(event):
+                        continue
+                    event_dates = stored_event_dates(event)
+                    if not event_dates:
+                        prefix = event_time_prefix(event).rstrip("に")
+                        resolved = time_target_date(prefix, future=True) if prefix else None
+                        event_dates = {resolved} if resolved else set()
+                    if any(date.fromisoformat(d).weekday() == wanted for d in event_dates):
+                        candidates.append(event)
+            if candidates:
+                fallback_groups = {}
+                for event in candidates:
+                    fallback_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+                if len(fallback_groups) != 1:
+                    candidates = []
+    if not candidates:
+        return None
+    target_date = time_target_date(time_word, future=True)
+    return "", candidates, target_date
+
+
 def parse_event_cancellation(content):
     text = normalize_te_negative(content.strip())
     decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
@@ -3469,6 +3511,9 @@ def parse_event_cancellation(content):
         if decision_prefix:
             text = decision_prefix.group("rest")
     normalized = normalize_event_text(text)
+    muri = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?無理になった(?:よ|ね|の)?。?", normalized)
+    if muri and muri.group("topic") and (re.fullmatch(EVENT_TIME_PATTERN, muri.group("topic")) or re.fullmatch(r"[月火水木金土日]曜日?", muri.group("topic"))):
+        return time_scoped_plan_cancel(muri.group("topic"))
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
@@ -3476,19 +3521,7 @@ def parse_event_cancellation(content):
         nominal_negative_cancel = True
     time_plan_match = EVENT_TIME_PLAN_CANCEL_RE.fullmatch(normalized)
     if time_plan_match:
-        time_word = canonical_time_word(time_plan_match.group("time") or "")
-        target_dates = time_target_dates(time_word)
-        candidates = []
-        for candidate_topic, events in experience_index.items():
-            if candidate_topic.startswith("__"):
-                continue
-            for event in events:
-                if event_is_future(event) and target_dates.intersection(stored_event_dates(event)):
-                    candidates.append(event)
-        if not candidates:
-            return None
-        target_date = time_target_date(time_word, future=True)
-        return "", candidates, target_date
+        return time_scoped_plan_cancel(time_plan_match.group("time") or "")
     # desire/obligation retraction (`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`) — the negative
     # wish cancels the pending wish itself. conservative exactly-one-candidate rule, same as the
     # other cancels; stem matching is loose because the negative form reuses the masu-stem

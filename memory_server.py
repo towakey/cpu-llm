@@ -2127,6 +2127,7 @@ ARRANGED_FUTURE_VERBS = {
 
 def parse_event_write(content):
     content = resolve_bare_weekend(content)
+    content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
     stripped_content = content.strip()

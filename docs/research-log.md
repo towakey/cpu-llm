@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #511: meal-frame nouns(`昼飯はそばを食べた`)
+
+- 日報probeで発見: `昼飯は`/`夕飯は`等のmeal-frame nounがwriteを落としていた——日本語の日常会話で非常に頻出。frame nounはmealのtime-ish modifierであってtopicではないのでstrip。`夜ご飯`/`夜空`衝突のdocumented negative resultとは違いこれらのcompoundには衝突nounが無い。time word前置も対応(`昨日朝ごはんは`)。
+- 残件: `出張いつだっけ`——`出張で大阪に行く`は目的adjunct付きでdestination keyにindex、purpose recallは設計級(multi-index)。`夕飯はカレーだった`のcopula内容は設計級。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #510: multi-segment attributive(`彼女の誕生日プレゼント`)
 
 - #509のpossessor透過は`Xの`がtopic直前にある場合のみ——`彼女の誕生日プレゼント`のような多段attributiveは途中にcompound segmentを挟む。intervening segment許容に拡張。truthful-surface設計なのでloose matchのcostは低い(応答は常にfull objectを載せる)。

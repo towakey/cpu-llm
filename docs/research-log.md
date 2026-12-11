@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #529: nakya stem拡張(提出し/やら/返さ/払わ)
+
+- `プレゼンの資料を提出しなきゃ`/`宿題をやらなきゃ`/`メールを返さなきゃ`/`家賃を払わなきゃ`——義務表現の残存頻出stem。提出しはcommunication stems同様topic`提出`でindex整合。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #528: bare`在宅` copula lexicon
 
 - `昨日は在宅だった`——wfh最頻出の短縮形。copula lexicon 3箇所に追加(sed global、在宅勤務の後ろでalternation順安全)。

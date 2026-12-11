@@ -304,6 +304,16 @@ negative_correction_action_mismatch = srv.parse_event_correction("いや、7日�
 negative_correction_particle_mismatch = srv.parse_event_correction("いや、4日前歯医者へ行きませんでした") is None
 srv.memory_state = None
 negative_correction_mismatch_query = post("コンサートの経験は？")
+post("好きな花は紫陽花です")
+fact_replace_ack = post("いや、紫陽花じゃなくて朝顔")
+srv.memory_state = None
+fact_replace_query = post("好きな花は？")
+fact_replace_no_prefix = srv.parse_fact_replacement("紫陽花じゃなくて朝顔") is None
+fact_replace_event_safe = srv.parse_fact_replacement("東京じゃなくて大阪に行った") is None
+post("福岡は屋台の街です")
+post("いや、屋台の街じゃなくて博多の街")
+srv.memory_state = None
+fact_replace_generic_query = post("福岡は？")
 server.shutdown()
 server.server_close()
 result = {
@@ -506,6 +516,11 @@ result = {
     "negative_correction_mismatch_exact": negative_correction_mismatch_query == "7日前コンサートを母と見た。",
     "negative_correction_mismatch_actual": negative_correction_mismatch_query,
     "count_ok": "昨日映画を見ました" not in srv.experience_index.get("__counts__", {}),
+    "fact_replace_ack_ok": fact_replace_ack == "はい。",
+    "fact_replace_exact": fact_replace_query == "朝顔です。",
+    "fact_replace_no_prefix": fact_replace_no_prefix,
+    "fact_replace_event_safe": fact_replace_event_safe,
+    "fact_replace_generic_exact": fact_replace_generic_query == "博多の街です。",
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

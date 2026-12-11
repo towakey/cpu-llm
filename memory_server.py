@@ -3157,6 +3157,31 @@ def memory_inventory_answer():
 FACT_RETRACTION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})は(?P<value>[^。？、]{1,30}?)(?:じゃありません|ではありません|じゃない|ではない)[。]?$")
 
 
+FACT_REPLACEMENT_RE = re.compile(r"^(?P<old>[^。？、]{1,30}?)(?:じゃなくて|ではなくて|じゃなく|ではなく)(?P<new>[^。？、]{1,30}?)(?:です|だ)?[。]?$")
+
+
+def parse_fact_replacement(content):
+    # `いや、りんごじゃなくてみかん` — aspect replacement. conservative: only when exactly one
+    # knowledge key holds the old aspect; ambiguity stays honest fallback rather than guessing
+    # correction prefix required: bare `東京じゃなくて大阪に行った` is a legitimate event statement,
+    # not a correction — without the prefix requirement it would be hijacked into fact mutation
+    prefix = CORRECTION_PREFIX_RE.match(content.strip())
+    if not prefix:
+        return None
+    rest = prefix.group("rest").strip()
+    match = FACT_REPLACEMENT_RE.fullmatch(rest)
+    if not match:
+        return None
+    old_value = match.group("old").strip()
+    new_value = match.group("new").strip()
+    if not old_value or not new_value or old_value == new_value:
+        return None
+    holders = [key for key, aspects in knowledge_index.items() if old_value in aspects]
+    if len(holders) != 1:
+        return None
+    return holders[0], old_value, new_value
+
+
 def parse_fact_retraction(content):
     # `いや、東京は日本の首都じゃない` retracts one exact aspect. conservative: only fires when
     # the aspect is actually stored, so a wrong/unknown retraction stays an honest fallback
@@ -4690,6 +4715,14 @@ def latest_user_memory_text(messages):
                 for cancel_event in cancel_events:
                     delete_experience_event(topic_for_event(cancel_event) or cancel_topic, cancel_event, cancel_date)
                 return ""
+            fact_replacement = parse_fact_replacement(content)
+            if fact_replacement:
+                replace_key, replace_old, replace_new = fact_replacement
+                aspects = knowledge_index.get(replace_key, [])
+                if replace_old in aspects:
+                    aspects[aspects.index(replace_old)] = replace_new
+                save_knowledge(knowledge_index)
+                return ""
             fact_retraction = parse_fact_retraction(content)
             if fact_retraction:
                 retract_key, retract_value = fact_retraction
@@ -4976,7 +5009,7 @@ class Handler(BaseHTTPRequestHandler):
                             reconsolidate_topic(query_key)
                     elif c.rstrip("。！!") in NOISE_REPLIES:
                         unknown_reply = NOISE_REPLIES[c.rstrip("。！!")]
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -4986,7 +5019,7 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user))
+            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely

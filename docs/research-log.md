@@ -5664,6 +5664,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #337: fact replacement correction(`いや、XじゃなくてY`)
+
+- 実multi-turn probeで発見: `好きな果物はりんごです`→`いや、りんごじゃなくてみかん`がhonest fallbackで訂正できず、factが誤りのまま残った。preference/fact訂正の自然な形なので対応。
+- 設計: correction prefix(`いや/違う`等)必須——bare`東京じゃなくて大阪に行った`は正当なevent文であり、prefixなしだとfact mutationへhijackされる。old aspectを保持するkeyが**一意**の場合のみ置換(曖昧ならfallback)、key直接操作後はindex-driven retrievalがそのまま新aspectを返す。
+- 動作確認: favorite/generic両方で置換+即時query反映。prefixなしはreject、event-like inputは安全にスルー。
+- probe hygiene教訓: server testは`EXPERIENCE_INDEX_PATH`も含め全`*_PATH`を隔離しないとrepo localのproduction stateを汚染する(今回`INDEX_PATH`という存在しないenv名でprobeしてしまい、repoの`hermes_experience_index.json`を読み書きしていた)。
+- 検証: correction suite 204 assertions false 0(新規5件含む)、event/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: bare cancel(`やっぱり見ない`)のdiscourse解決、multi-aspect時の部分置換確認、`AじゃなくてBじゃなくてC`連鎖。
+
 ## 2026-12-11 #336: 記憶指示コマンド(`Xって覚えておいて`)対応
 
 - memory-centric agentの実使用で自然な`昨日映画を見たって覚えておいて`/`ことを覚えて`がhonest fallbackでmemory化されなかった。imperative te-form wrapperを剥がし、inner statementを通常の全write validationへ通す設計——innerが不正なら従来通りfallbackなので汚染リスクは増えない。

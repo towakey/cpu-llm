@@ -1227,6 +1227,11 @@ srv.memory_state = None
 ni_drop_ok = srv.parse_event_write("昨日コンビニ行った") == ("コンビニ", "昨日コンビニに行った") and srv.parse_event_write("行った") == ("行き", "行った")
 
 interrogative_reject_ok = srv.parse_event_write("昨日何を食べた") is None and srv.parse_event_write("昨日映画を何回見た") is None and srv.parse_event_write("昨日映画を見た") is not None
+mofuture_ok = srv.parse_event_write("明日映画も見る") is not None and srv.parse_event_write("明日もも食べる") is None
+_saved_time_word = srv.DISCOURSE_LAST_TIME_WORD
+srv.DISCOURSE_LAST_TIME_WORD = "明日"
+discourse_bare_ok = srv.parse_event_write_discourse("買い物に行く") is not None
+srv.DISCOURSE_LAST_TIME_WORD = _saved_time_word
 
 invwhen_write = post("昨日蘇民将来を見た")
 invwhen_casual = post("蘇民将来見たのいつだっけ？")
@@ -2452,6 +2457,8 @@ result = {
     "bare_wkday_query_direction_ok": bare_wkday_query_direction_ok,
     "ni_drop_ok": ni_drop_ok,
     "interrogative_reject_ok": interrogative_reject_ok,
+    "mofuture_ok": mofuture_ok,
+    "discourse_bare_ok": discourse_bare_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

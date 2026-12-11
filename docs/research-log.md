@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #444: discourse bare-answer binding + additive-mo future plan
+
+- 実使用会話probe最大のgap: `明日何する？`→`買い物に行く`(connective無しbare回答)がdiscourse frameにbindされずfallback。parse_event_write_discourseをbare入力にも拡張——frameが無ければcandidates空で無変化なので安全。`あと`/`それと`をadditive connectiveに追加。
+- `明日映画も見る`のadditive object もがfuture plan非対応だったのを修正——EVENT_FUTURE_WRITE_REのobject particleを`[をも]`へ拡張し、past mo-pathと同じguard群(も-ending noun `もも`、particle-ending fragment、adverbial time も)を適用。canonically をで格納。
+- DISCOURSE_LAST_TIME_WORDをempty time queryでも設定——空frameこそplan入力が始まる場面。trade-off: empty frame後の`他には？`がfallthroughせず`他にはありません`と答えるがtruthfulなので許容。
+- 検証: event 1111 assertions false 0(regression test追加: mofuture/discourse_bare)、correction/count/crowding/realworld/weekmonth/reliability/absolute/relative全無退行。e2e会話flow確認: bare回答2件がplan listingに正しく出る。
+
 ## 2026-12-11 #443: って-category-noun query(`ピカチュウってどんなポケモン？`)
 
 - #439の`はどんな<noun>？`のって-variant不足を実使用probeで発見し追加。event 1109 assertions false 0、realworld/reliability無退行。

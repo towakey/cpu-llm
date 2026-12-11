@@ -951,7 +951,7 @@ EVENT_FUTURE_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:予定|する|る|う|く|ぐ|す|つ|ぬ|ぶ|む))。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<objp>[をも])(?P<action>[^。？]{1,30}(?:予定|する|る|う|く|ぐ|す|つ|ぬ|ぶ|む))。?$"
 )
 
 
@@ -2425,6 +2425,13 @@ def parse_event_write(content):
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
     if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
+    if future_match.group("objp") == "も":
+        raw_topic = future_match.group("topic")
+        if (
+            re.fullmatch(EVENT_TIME_PATTERN, raw_topic)
+            or raw_topic.endswith(("で", "に", "へ", "と", "が", "も", "とて"))
+        ):
+            return None
     topic = canonical_event_topic(future_match.group("topic"))
     if topic is None:
         return None
@@ -2448,7 +2455,7 @@ def parse_movement_future_write(normalized):
     return topic, event
 
 
-DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで|そのあと|その後)[、]?")
+DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで|そのあと|その後|あと|それと)[、]?")
 
 
 def parse_event_write_multi(content):
@@ -4599,13 +4606,14 @@ def parse_event_write_discourse(content):
         topic, event = parsed
         inherited_time = discourse_inherited_time(content, event)
         return (topic, inherited_time + event) if inherited_time else parsed
-    connective = DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip())
-    if not connective:
-        return None
     # timeless future forms fail ordinary parsing because the future grammar requires a time
     # word. retry with the discourse frame prepended; past/future mismatches still reject in
-    # the underlying directional parsers
-    inner = content.strip()[connective.end():]
+    # the underlying directional parsers. bare answers (no connective) bind the same way —
+    # the frame reading is the only natural conversational one
+    connective = DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip())
+    inner = content.strip()[connective.end():] if connective else content.strip()
+    if not inner:
+        return None
     for time_word in discourse_time_candidates():
         reparsed = parse_event_write(time_word + inner)
         if reparsed:
@@ -5859,6 +5867,7 @@ class Handler(BaseHTTPRequestHandler):
                         time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events:
                             DISCOURSE_LAST_EVENTS = []
+                            DISCOURSE_LAST_TIME_WORD = time_word
                             unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         else:
                             DISCOURSE_LAST_EVENT = time_events[-1]

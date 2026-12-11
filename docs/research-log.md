@@ -5674,6 +5674,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - full-history multi-turn probeで発見: `あそうだ、/そういや、`がstripされずwrite化失敗、`来週末何するんだっけ`がfallback。interjection stripへ`(あ)?そうだ/そういえば/そういや`追加(いずれもcomma必須でcontent use保護)、future queryへ`するんだ/するの`+`っけ`対応。
 - probe確認: `他には？`はlisting文脈なしでのfallbackは正しい挙動、`ともみと`未登録人名はcompanion lexiconの限界(documented)。
 
+## 2026-12-11 #365: plan redate `明後日に変更になった`
+
+- plan管理probeで発見: `いや、明後日に変更になった`がhonest fallback——date-only correction(#353)は`だ/だった`endingsのみだった。`に変更(になった/です/だ)`を追加。plan移動はdate metadata rebuild込みで正しく動作(明日→明後日で予定query両方正解)。
+
+## 2026-12-11 #366: retrospective frame `昨日のことだけど`
+
+- `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
+
+## 2026-12-11 #367: parser coverage benchmark(定量)とpassive`怒られた`
+
+- probe-anecdoteではなく定量coverage測定のためprobe_parser_coverage.py新設。**既修正caseでなく未見の30文で測定(重要:既修正caseだと100%で循環)**——novel coverage **29/30 = 97%**。parser frontierは日常event記述domainで概ね穷尽。
+- 唯一のgap: passive`昨日上司に怒られた`。passive experience lexicon(怒られた/褒められた/叱られた/呼ばれた/誘われた/頼まれた+敬体)をtime必須で追加、surface verbatim。godan passive stemは動詞依存なので列挙。
+- 検証: event suite 1065 assertions false 0、correction 215/215、count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: counted existence`会議が3件あった`、bare`週末`、anaphora evaluation、passive negative/correction。passive topicはverb側(agent indexingは未対応)。
+
 ## 2026-12-11 #364: excess form `寝すぎた`と`はやく`のは-collision修正
 
 - adversarial probeで発見: `昨日寝すぎた`がfallback(object pathの`飲みすぎた`は動くのに)。intransitive lexiconへ主要7動詞のすぎ forms追加、surface verbatim。

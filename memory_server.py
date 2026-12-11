@@ -1172,6 +1172,10 @@ def normalize_event_text(content):
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
+        # retrospective frame `昨日のことだけど、昼にラーメン食べた`: the frame restates the time
+        # word the event already carries, so stripping it loses nothing. daypart nouns inside the
+        # frame (`昼に`) stay untouched because they follow the frame, not the time word
+        stripped = re.sub(r"^(" + EVENT_TIME_PATTERN + r")のこと(?:だけど|なんだけど|なんだが|だけれど)[、，]?", r"\1", stripped)
         if stripped == text:
             break
         text = stripped
@@ -2012,6 +2016,11 @@ def parse_event_write(content):
         if is_future_write_time(symptom.group("time")):
             return None
         return symptom.group("topic"), normalized
+    passive = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました)(?:の)?。?", normalized)
+    if passive:
+        if is_future_write_time(passive.group("time")):
+            return None
+        return passive.group("verb"), normalized
     copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
     if copula_state:
         if is_future_write_time(copula_state.group("time")):
@@ -3350,7 +3359,7 @@ ADJUNCT_ADD_CORRECTION_RE = re.compile(
 )
 
 DATE_ONLY_CORRECTION_RE = re.compile(
-    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:だ|だった|です|だよ)?[。]?$"
+    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に変更(?:になった|になったよ|です|だ)|だ|だった|です|だよ)?[。]?$"
 )
 
 

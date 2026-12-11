@@ -321,6 +321,11 @@ redate_c = post("いや、一昨日だった")
 redate_ototoi = post("一昨日何をした？")
 redate_kinou = post("昨日何をした？")
 redate_moved = "謡曲" in redate_ototoi and "謡曲" not in redate_kinou
+redate_plan_w = post("明日文楽に行く")
+redate_plan_c = post("いや、明後日に変更になった")
+redate_plan_asu = post("明日の予定は？")
+redate_plan_sar = post("明後日の予定は？")
+redate_plan_ok = "文楽" in redate_plan_sar and "文楽" not in redate_plan_asu
 redate_swap_w = post("昨日素謡を聞いた")
 redate_swap_c = post("いや、昨日じゃなくて一昨日だ")
 redate_swap_q = post("一昨日何をした？")
@@ -550,6 +555,7 @@ result = {
     "adjadd_place_ok": adjadd_place_ok,
     "adjadd_mismatch_safe": adjadd_mismatch_safe,
     "redate_moved": redate_moved,
+    "redate_plan_ok": redate_plan_ok,
     "redate_swap_ok": redate_swap_ok,
     "jitsuha_key_ok": jitsuha_key_ok,
     "jitsuha_comp_rejected": jitsuha_comp_rejected,

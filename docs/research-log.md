@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #469: future yes/no plan query
+
+- `明日カレー作る？`/`明日カレーを作るの？`/`来週映画を見る予定？`を対応——planがある時は`はい。+surface`、無い時は`その予定は覚えていません`。pilotで最頻出と予想される自分のplan確認形。time word必須・dictionary-form動詞限定で過去query/fact queryと非重畳設計。wo-drop比較はを-strip flat match。
+- shadowing退行1件をtestが検出: `明日予定ある？`(bare plan existence listing)を食った——`予定`含有verbをexclude。memory entry通りvalidation読みが救った。
+- 検証: event 1124 assertions false 0、correction/count 0 false、crowding/realworld/weekmonth/reliability無退行。
+
 ## 2026-12-12 #468: time-prefixed count query+persistence検証+probe consolidation
 
 - `昨日は何回映画を見た？`(time+は+何回の自然な語順)を対応——`映画を2回見た`と正しくcount応答。`何回目`ordinalは除外。

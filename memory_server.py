@@ -5449,6 +5449,28 @@ def casual_structured_query_body(content):
     return content
 
 
+def parse_future_yesno_plan_query(content):
+    match = re.fullmatch(
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
+        r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",
+        content.strip(),
+    )
+    if not match:
+        return None
+    obj = match.group("object") or ""
+    if obj in ("何", "なに", "誰", "どこ", "いつ") or match.group("verb") in ("する", "やる", "ある", "いる"):
+        return None
+    # interrogative verbs (`明日何する？`/`何をする？`) are time-listing queries handled by
+    # parse_time_query — the yes/no branch runs earlier and must not shadow them
+    if re.match(r"(?:何|なに)", match.group("verb")):
+        return None
+    # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
+    # plan — parse_time_query owns it and must not be shadowed
+    if "予定" in match.group("verb") or match.group("verb").startswith("ある"):
+        return None
+    return match.group("time"), obj, match.group("verb")
+
+
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
     content = resolve_bare_weekend(content)
@@ -6147,6 +6169,22 @@ class Handler(BaseHTTPRequestHandler):
                         DISCOURSE_LAST_EVENT_DATE = plan_rows[-1][0] if plan_rows else None
                         DISCOURSE_LAST_TIME_WORD = None
                         DISCOURSE_LAST_EVENTS = plan_events
+                    elif parse_future_yesno_plan_query(c):
+                        yn_time, yn_object, yn_verb = parse_future_yesno_plan_query(c)
+                        yn_canonical = canonical_time_word(yn_time, future=True)
+                        yn_events = [event for event in events_for_time(yn_canonical, None, future=True) if event_is_future(event)]
+                        yn_matches = []
+                        for event in yn_events:
+                            yn_flat = event.replace("を", "")
+                            if yn_object and yn_object not in yn_flat:
+                                continue
+                            if yn_verb[:-1] not in yn_flat:
+                                continue
+                            yn_matches.append(event)
+                        if yn_matches:
+                            unknown_reply = "はい。" + yn_matches[-1] + "。"
+                        else:
+                            unknown_reply = "その予定は覚えていません。"
                     elif tq or subject_tq:
                         if subject_tq:
                             time_word, query_subject, future_query = subject_tq

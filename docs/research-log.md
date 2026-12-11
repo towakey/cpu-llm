@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #430: prod e2e latency再測定(#318比較)
+
+`probe_production_e2e.py`再測定(2 trial一致):
+
+- pikachu cold query: **188-191ms**(#318時点87-91msから約2倍)
+- pikachu warm: 8ms、wiki cold: 25-51ms、fact write: 11-12ms
+- event write: **19-20ms**(同9msから約2倍)、event query: 28-29ms、unknown: 5ms
+
+正直な評価: parser coverage深化(#318以降100+のframe/lexicon追加)がwrite pathのregex試行costを増やした影響と思われる。cold cost本体はwrite-encoding支配(#318分析通り)だが、frame数増は確実に寄与している。全てCPU実用域(worstでも200ms未満)だが、coverage追加が無料ではないことを定量化できた——今後frame追加のcost意識と、hot pathのparse short-circuit最適化が課題。最適化自体はparser correctnessが安定してからの方が安全。
+
+結論: 実用判定は維持(CPUで問題なく使える)。latency計測は定期実施の価値あり。
+
 ## 2026-12-11 #429: `しないと` obligation+`今度の日曜日`
 
 - `洗濯しないと`/`買わないと`/`ないといけない` obligation対応(なきゃ frameと同shape)。`洗濯し` stem追加。

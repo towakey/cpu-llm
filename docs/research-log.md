@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #439: i-adjective negative retraction + どんな<noun> query
+
+- 実使用probeで発見: `いや、猫はかわいくない`がunhandledだった。FACT_RETRACTION_REに`くない/くありません`を追加——surfaceはstem+くない、aspectはstem+いに変換。conservative設計は不変(aspect未格納ならfireしない)。
+- `猫はどんな動物？`(category-noun interrogative)をquery対応。`はどんな[^は？]{1,10}？`を追加、`はどんなもの？`/bare`はどんな？`は既存alternativeが先にmatchするのでshadow無し。
+- 検証: event 1109 assertions false 0、correction/count/crowding/realworld/weekmonth/reliability全無退行。
+
 ## 2026-12-11 #438: on-demand Wikipedia topic ingestion(知識coverage拡張)
 
 - ユーザー実使用で`猫のこと知ってる？`がhonest unknownだった直接の動機から。既存wiki corpus(2107記事)は固定sampleで猫/犬すら無い——coverageはcorpus依存のままでは拡張できない。

@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #488: correction filler interjection+weekday date correction方向推論(実bug修正)
+
+- 訂正flow probeで発見: `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった`のfiller入り訂正がparseされず、**`ごめん、火曜日だった`のbare曜日訂正が将来planを過去(12/8)にredateするlying-class bug**——canonical_time_wordの方向推論がfuture eventを考慮していなかった。
+- 修正: 訂正入力正規化(嘘/あ/ああをcomma必須でstrip——content先頭の`あ`保護)、DATE_ONLY_CORRECTION_REのnewtimeにbare曜日alternative追加、date correctionのcanonicalizationを`future=event_is_future(old_event)`で方向付け。
+- 動作確認: `12月14日会議がある`+`ごめん、火曜日だった`→12/15(forward)にredate、過去eventの`いや、おとといだった`はbackwardのまま正常。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
+## 2026-12-12 #489: bare favorite-value訂正(実bug修正+shadowing教訓再確認)
+
+- 訂正flow probeで発見: `好きな色は青`→`いや、緑だった`が効かずfactが青のまま——bare value訂正はdiscourse favorite keyを参照する仕組みが無かった。#337の`じゃなくて`形のみ対応だった。
+- 実装: DISCOURSE_LAST_FAVORITE_KEY globalをfavorite write時に設定、bare value訂正parser(correction prefix+短いparticle-less値、interrogative/time語reject)をfact replacementの前に配置、intent classifier/ack両方に登録。
+- **shadowing regressionをbatteryが検出**: `いや、読んだ`(event訂正)が`読ん`+`だ`に分解されてfavorite訂正として消費された——bare value regexの`だ`がverb過去形と衝突。修正: event write時にDISCOURSE_LAST_FAVORITE_KEYをreset——会話がeventに移ったらfavorite訂正contextは無効。`好きな色は青`直後の`いや、緑だった`は正しく効き、event会話中の`いや、読んだ`はevent側へ回る。
+- guard確認: prefix無し`犬だった`はmutationしない、time語値`いや、昨日だった`はreject。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+- 残件: `あ、違う、やっぱり昨日だった`のre-correctionはsame-date no-op設計で正しい挙動、noun fact(`誕生日`)のbare訂正は未対応。
+
 ## 2026-12-12 #487: 濡れた+結局/でも/だって interjection
 
 - 天気probe発見: `でも結局濡れちゃった`——`濡れた`をlexicon追加、結局をlead adverbに、でも/だってをinterjection stripに追加し連鎖でparse可能に。`だって疲れた`も通る。

@@ -3784,6 +3784,24 @@ def parse_fact_replacement(content):
     return holders[0], old_value, new_value
 
 
+def parse_bare_favorite_correction(content):
+    # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
+    if not DISCOURSE_LAST_FAVORITE_KEY:
+        return None
+    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", content.strip())
+    correction_input = re.sub(r"([、。])(?:あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
+    prefix = CORRECTION_PREFIX_RE.match(correction_input)
+    if not prefix:
+        return None
+    bare = re.fullmatch(r"(?P<value>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です|だよ|なんだ|なの)[。]?", prefix.group("rest").strip())
+    if not bare:
+        return None
+    value = bare.group("value")
+    if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") or re.search(EVENT_TIME_PATTERN, value):
+        return None
+    return DISCOURSE_LAST_FAVORITE_KEY, value
+
+
 def parse_fact_retraction(content):
     # `いや、東京は日本の首都じゃない` retracts one exact aspect. conservative: only fires when
     # the aspect is actually stored, so a wrong/unknown retraction stays an honest fallback
@@ -3820,7 +3838,7 @@ ADJUNCT_ADD_CORRECTION_RE = re.compile(
 )
 
 DATE_ONLY_CORRECTION_RE = re.compile(
-    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に変更(?:になった|になったよ|です|だ)|になった(?:よ)?|だ|だった|です|だよ)?[。]?$"
+    r"^(?:(?P<oldtime>" + EVENT_TIME_PATTERN + r")(?:じゃなくて|ではなくて|じゃなく|ではなく)[、]?)?(?P<newtime>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜日?)(?:に変更(?:になった|になったよ|です|だ)|になった(?:よ)?|だ|だった|です|だよ)?[。]?$"
 )
 
 
@@ -3900,7 +3918,11 @@ def parse_event_correction(content):
                 insertion = (bare_adjunct.group("companion") + "と" if bare_adjunct.group("companion") else "") + (bare_adjunct.group("place") + "で" if bare_adjunct.group("place") else "")
                 if insertion:
                     return "adjunct_add", topic, old_event, insertion, target_date
-    prefix = CORRECTION_PREFIX_RE.match(content.strip())
+    # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
+    # the correction prefix; comma-required so content-initial uses stay untouched
+    correction_input = re.sub(r"^(?:あ|ああ|嘘|うそ)[、]", "", content.strip())
+    correction_input = re.sub(r"([、。])(?:あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
+    prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
@@ -4019,7 +4041,7 @@ def parse_event_correction(content):
         candidates = experience_index.get(topic) or []
         if len(candidates) == 1:
             old_event = candidates[0]
-            new_time = canonical_time_word(topic_date.group("newtime"))
+            new_time = canonical_time_word(topic_date.group("newtime"), future=event_is_future(old_event))
             current_prefix = event_time_prefix(old_event).rstrip("に")
             if new_time.rstrip("に") != current_prefix and time_target_date(new_time) and len(stored_event_dates(old_event)) == 1:
                 dates = sorted(event_date_counts(old_event))
@@ -4038,7 +4060,7 @@ def parse_event_correction(content):
         topic, old_event, target_date = bare_correction_target()
         if not old_event:
             return None
-        new_time = canonical_time_word(date_only.group("newtime"))
+        new_time = canonical_time_word(date_only.group("newtime"), future=event_is_future(old_event))
         old_time_input = date_only.group("oldtime")
         current_prefix = event_time_prefix(old_event).rstrip("に")
         if old_time_input and canonical_time_word(old_time_input).rstrip("に") != current_prefix:
@@ -4174,6 +4196,7 @@ DISCOURSE_LAST_EVENTS = []
 DISCOURSE_FRAME_SOURCE = None
 DISCOURSE_FRAME_ADJACENT = False
 DISCOURSE_WRITE_ADJACENT_EVENT = None
+DISCOURSE_LAST_FAVORITE_KEY = None
 
 
 def event_count(event):
@@ -4873,7 +4896,8 @@ def explicit_event_occurrence_count(topic, event):
 
 
 def write_experience_event(topic, event):
-    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS
+    global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_LAST_FAVORITE_KEY
+    DISCOURSE_LAST_FAVORITE_KEY = None
     for conflict in exact_polarity_conflicts(topic, event):
         delete_experience_event(topic, conflict, event_write_date(event))
     DISCOURSE_LAST_EVENT = event
@@ -5855,6 +5879,12 @@ def latest_user_memory_text(messages):
                 for cancel_event in cancel_events:
                     delete_experience_event(topic_for_event(cancel_event) or cancel_topic, cancel_event, cancel_date)
                 return ""
+            bare_favorite = parse_bare_favorite_correction(content)
+            if bare_favorite:
+                bare_key, bare_value = bare_favorite
+                knowledge_index.setdefault(bare_key, [])[:] = [bare_value]
+                save_knowledge(knowledge_index)
+                return ""
             fact_replacement = parse_fact_replacement(content)
             if fact_replacement:
                 replace_key, replace_old, replace_new = fact_replacement
@@ -5974,6 +6004,8 @@ def latest_user_memory_text(messages):
             if match or copula_less_fact:
                 kind, value = match.groups() if match else copula_less_fact
                 key = user_fact_key(kind)
+                global DISCOURSE_LAST_FAVORITE_KEY
+                DISCOURSE_LAST_FAVORITE_KEY = key
                 aspects = knowledge_index.setdefault(key, [])
                 if is_correction(content):
                     aspects[:] = [value]
@@ -6486,7 +6518,7 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c) and not parse_bare_favorite_correction(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -6496,7 +6528,7 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user))
+            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user) or parse_bare_favorite_correction(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely

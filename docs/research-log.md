@@ -5663,3 +5663,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 検証: correction suite false 0(新規test: generic/favorite両hearsay+topic-って併存)、event 960、count/realworld/crowding/memory scaling無退行。
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
+
+## 2026-12-11 #326: 長期運用scale妥当性probe(index-driven retrieval)
+
+Q23系の懸念(経験蓄積でmemory劣化)に対し、現行architectureの定性的な強みを定量確認: production回答はpersistent index由来のdeterministic compositionが支配的で、copy cacheはreplay加速に過ぎない。index自体はdict lookupでO(1)のはず。
+
+検証: knowledge_indexへ3000 facts・experience_indexへ300 events(各1 entry)を直接注入した状態で、memory_state reset込み worst-case cold query latencyを計測:
+
+- fact query: mean 24.0ms / min 13.4ms
+- event query: mean 23.5ms / min 17.3ms
+- unknown query: mean 5.5ms
+- inventory query: mean 4.7ms
+
+小規模時(20ms前後)とほぼ flat。mixed usage(60 entries、corrections/retractions/noise interleave)のretrieval正確性も9/9。
+
+結論: index-driven deterministic retrievalは長期運用scaleで劣化しない。残るscaling懸念はcopy cache側(entry混雑時の選択精度、Q23系)で、これはdeterministic化により実害が限定的。inventory応答のformat自体は全件列挙しないので大規模でも問題ないが、fact列挙が3件capなのは大規模運用では情報量不足になり得る。

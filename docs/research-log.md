@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #428: evaluation query `映画はどうだった？`+の-topic bleed修正
+
+- evaluation loopが閉じた: `映画は面白かった`のwriteがあれば`映画はどうだった？`でtruthfulに返る。queryはtopic解決のみで、最新event(評価自体を含む)がそのまま答えになる設計。`どうでしたか`形も。
+- `昨日の映画は面白かった`でtopicが`の映画`にbleedするcorruption修正(leadingの strip)。
+- 検証: event suite 1109 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #427: cessation cancel `行くのやめた`(を-drop)
 
 - `買い物に行くのやめた`のを-drop cessation cancel対応。particle-less二重casual(`買い物行くのやめた`)はgreedy topicがtrailingにを吞みcanonical particle-ful formを破壊するため**不採用**(revert)——atomic negativeとして記録。

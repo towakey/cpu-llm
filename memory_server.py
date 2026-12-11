@@ -2171,7 +2171,10 @@ def parse_event_write(content):
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None
-        return topic_eval.group("topic"), normalized
+        eval_topic = topic_eval.group("topic")
+        if eval_topic.startswith("の"):
+            eval_topic = eval_topic[1:]
+        return eval_topic, normalized
     # desire `沖縄行きたい`/`寿司食べたい` — a stated wish, NOT a plan: surface verbatim keeps the
     # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the
     # dedicated desire query. timeless is fine: a wish is not date-bound
@@ -4848,6 +4851,9 @@ def parse_experience_casual_query(content):
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:何|なに|なん)(?:を|が|か)?", content.strip()):
         return None
+    eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
+    if eval_query:
+        return eval_query.group("topic")
     # indirect questions `見たかどうか(教えて)` are the same confirmation question embedded
     # in a request frame
     content = re.sub(r"かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?[。？]?$", "？", content)

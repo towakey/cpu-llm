@@ -5034,6 +5034,12 @@ def parse_temporal_experience_query(content):
     match = TEMPORAL_EXPERIENCE_QUERY_LEAD_RE.match(content)
     if match and match.end() < len(content):
         return parse_experience_casual_query(content[match.end():])
+    time_lead = re.match(EVENT_TIME_PATTERN, content.strip())
+    if time_lead and time_lead.end() < len(content.strip()):
+        rest = re.sub(r"^[は、]", "", content.strip()[time_lead.end():])
+        casual = parse_experience_casual_query(rest)
+        if casual:
+            return casual
     # adjunct questions (`どこで/誰と映画を見た？`) — the stored surfaces carry the adjuncts, so the
     # plain experience answer answers the question. without this the query hit the topic index
     # empty-handed and answered `まだ覚えていません` for events that DO exist — a lying response

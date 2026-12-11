@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #447: bare objectless verb cancel(`やっぱり読まない`)
+
+- 実使用probe発見: `明日本を読む`→`やっぱり読まない`がfallback。intransitive activity reading(`読まない`=読書activity cancel)がobject verbをshadowし、topic`本`の下に候補が無くsilent miss。解決: bare stem resolutionをhelper化し、intransitive topic-pathで候補0件かつprefix/decision存在時にfallback——object-event readingにexactly-one-group gate付きで倒れる。movement以外のobject verb(見/読/食べ/飲/買/書/聞)をstem mapに追加。
+- 検証: event 1111 assertions false 0、correction/count/crowding 20/20+7/7/realworld全exact/weekmonth/absolute/relative無退行。e2e cancel flow動作確認。
+- negative/deferred: `来週末に延期になった`はweekend compoundがdate解決不能(range)でpostponement不可——週末rangeのdate設計が必要でdefer。
+
 ## 2026-12-12 #446: prod e2e再測定(width256 default + #434-445適用後)
 
 - pikachu cold 137ms/warm 6ms、wiki cold 21-35ms、fact write 8ms、fact query 16ms、event write 12ms、event query 19ms、unknown 4ms。width256化と全query-path拡張後もCPU実用域を維持——parser coverage拡大はlatencyに影響していない(#430の2倍問題は再現せず、あれは測定時の一時的要因だった可能性)。

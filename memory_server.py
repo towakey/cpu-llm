@@ -3399,6 +3399,29 @@ def normalize_te_negative(text):
     return re.sub(r"てない(?=$|。)", "なかった", text)
 
 
+CANCEL_STEM_MAP = {"行かない": "行", "行きません": "行", "帰らない": "帰", "帰りません": "帰", "来ない": "来", "来ません": "来", "向かわない": "向か", "寄らない": "寄", "着かない": "着", "乗らない": "乗", "会わない": "会", "入らない": "入", "見ない": "見", "見ません": "見", "読まない": "読", "読みません": "読", "食べない": "食べ", "食べません": "食べ", "飲まない": "飲", "飲みません": "飲", "買わない": "買", "買いません": "買", "書かない": "書", "書きません": "書", "聞かない": "聞", "聞きません": "聞", "聴かない": "聴", "聴きません": "聴", "やらない": "や"}
+
+
+def bare_stem_cancel_events(action):
+    stem = CANCEL_STEM_MAP.get(action or "")
+    if not stem:
+        return None
+    bare_candidates = []
+    for candidate_topic, candidate_events in experience_index.items():
+        if candidate_topic.startswith("__"):
+            continue
+        for event in candidate_events:
+            if event_is_future(event) and stem in event[len(event_time_prefix(event)):]:
+                bare_candidates.append(event)
+    bare_groups = {}
+    for event in bare_candidates:
+        bare_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+    if len(bare_groups) == 1:
+        bare_events = next(iter(bare_groups.values()))
+        return topic_for_event(bare_events[0]) or "", bare_events, None
+    return None
+
+
 def parse_event_cancellation(content):
     text = normalize_te_negative(content.strip())
     decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
@@ -3468,7 +3491,7 @@ def parse_event_cancellation(content):
         # particle-less movement negative `キャンプ行かない` — casual speech drops に freely;
         # the same exactly-one-future-candidate gate downstream keeps this safe
         if not negative_match:
-            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない)(?:よね|よ|ね|の)?。?", normalized)
+            negative_match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?P<action>行かない|行きません|帰らない|帰りません|来ない|来ません|向かわない|寄らない|着かない|乗らない|会わない|入らない|見ない|見ません|読まない|読みません|食べない|食べません|飲まない|飲みません|買わない|買いません|書かない|書きません|聞かない|聞きません|聴かない|聴きません|やらない)(?:よね|よ|ね|の)?。?", normalized)
     if negative_match and (negative_match.group("time") or nominal_negative_cancel or decision_prefix or prefix):
         # `明日映画を見ない`/`歯医者に行かない` negates the plan itself. conservative:
         # bare negatives need either an explicit time word or a cancellation/decision suffix
@@ -3484,21 +3507,9 @@ def parse_event_cancellation(content):
     if not topic and negative_match and (prefix or decision_prefix):
         # bare `やっぱり行かない` — no topic at all: resolve against every future plan whose
         # surface shares the verb stem; the exactly-one-candidate gate is the safety
-        stem = {"行かない": "行", "行きません": "行", "帰らない": "帰", "帰りません": "帰", "来ない": "来", "来ません": "来", "向かわない": "向か", "寄らない": "寄", "着かない": "着", "乗らない": "乗", "会わない": "会", "入らない": "入"}.get(negative_match.groupdict().get("action") or "")
-        if stem:
-            bare_candidates = []
-            for candidate_topic, candidate_events in experience_index.items():
-                if candidate_topic.startswith("__"):
-                    continue
-                for event in candidate_events:
-                    if event_is_future(event) and stem in event[len(event_time_prefix(event)):]:
-                        bare_candidates.append(event)
-            bare_groups = {}
-            for event in bare_candidates:
-                bare_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
-            if len(bare_groups) == 1:
-                bare_events = next(iter(bare_groups.values()))
-                return topic_for_event(bare_events[0]) or "", bare_events, None
+        bare_result = bare_stem_cancel_events(negative_match.groupdict().get("action"))
+        if bare_result:
+            return bare_result
         return None
     if not topic:
         return None
@@ -3530,6 +3541,10 @@ def parse_event_cancellation(content):
             if input_action and not cancellation_action_matches(input_action, event_action):
                 continue
         candidates.append(event)
+    if not candidates and negative_match and (prefix or decision_prefix) and match.re is EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE:
+        bare_result = bare_stem_cancel_events(negative_match.groupdict().get("action"))
+        if bare_result:
+            return bare_result
     groups = {}
     for event in candidates:
         groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)

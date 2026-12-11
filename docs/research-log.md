@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #436: attribute query(`ルギアのタイプは？`)のgrounded回答
+
+- compound key(`XのY`)がknowledge indexに無い時、base topic(`X`)のaspectsで直接回答を合成。key remap方式はchain replayとdesyncしてgarbageを生成したが(#435 negative)、reply合成方式はmemory経路を経ないため安全。base keyも無ければ従来通りhonest unknown。
+- ユーザー実使用のscreenshot発見からの修正。検証: event 1109 assertions false 0、correction/count/crowding/realworld/weekmonth/reliability無退行。
+
+## 2026-12-11 #437: 関連論文survey(ユーザーリクエスト)
+
+- **MemLoRA (arXiv 2512.04763, 2025-12)**: 最も関連。memory operation(knowledge extraction, update ADD/UPDATE/DELETE, memory-augmented generation)をsmall LoRA adapterへ蒸留し、SLMがon-deviceでmemory操作可能に。LoCoMo benchで10倍大きいbaselineを上回る。cpu-llmのparser distillation frontier(Issue #5/#6方向)の具体的先行事例——regex parserでやっている抽出/更新判定を蒸留adapter化する方法論が確立済み。Mem0のADD/UPDATE/DELETE構造はcpu-llmのfact replacement/retraction設計と同型で、方向の正当性を裏付け。
+- **LightMem (arXiv 2604.07798)**: SLM駆動の軽量agent memory。STM/MTM/LTMの3層とonline/offline consolidation分離。cpu-llmのexperience index consolidationと同じ問題意識。fixed retrieval budgetの発想は参考。
+- **Edge Deployment of SLMs (arXiv 2511.22334)**: CPU/GPU/NPU backend比較。cpu-llm(3.5M)にはほぼ無関係だがCPU推論の計量手法は参考。
+- **BitNet.cpp**: ternary LUT推論6.25x高速化。cpu-llmスケールでは転送よりpython loop支配なので不適合(過去評価と同じ結論)。
+- 結論: **MemLoRAが次の学習frontier(parser distillation)の方法論として最有力**。データscalingに入る際にmemory操作の蒸留データ生成手順として採用検討。
+
 ## 2026-12-11 #435: Expert Tiering論文評価(arXiv 2612.15161) — 直接適用なし、設計思想のみ一致
 
 - ユーザーリクエストで評価。内容: 188GB Qwen MoEを128GBワークステーションで動かすexpert tiering(専門家重みをDRAM/SSDへtierし、routing予測で先読みstream、single-copy tier)。

@@ -5872,7 +5872,15 @@ class Handler(BaseHTTPRequestHandler):
                         noise_key = c.rstrip("。！!")
                         unknown_reply = NOISE_REPLIES.get(noise_key) or NOISE_REPLIES[re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", noise_key)]
                     elif query_key and query_key not in knowledge_index:
-                        unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
+                        # attribute-shaped keys (): the base topic's aspects ARE about
+                        # the right entity, so answering with them is grounded truth — synthesize the reply
+                        # directly rather than remapping keys (remap desyncs memory text from chain replay
+                        # and produces garbage, see #435)
+                        base_key = query_key.split("の", 1)[0] if "の" in query_key else None
+                        if base_key and base_key != query_key and base_key in knowledge_index:
+                            unknown_reply = "と".join(knowledge_index[base_key]) + "です。"
+                        else:
+                            unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。"
                     elif query_key:
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:

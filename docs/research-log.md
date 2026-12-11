@@ -5664,6 +5664,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 注: hearsayとしての不確かさは記録しない(ユーザーがagentに教える意図の発話としてfact化)。quotation hearsay event(`友達が...見たって`)は従来通りhonest fallback。
 
+## 2026-12-11 #334: 季節/年末年始/approximate dateのvague time認識
+
+- probeで発見: `今年映画を見た`→topic `今年映画`融合、`去年の夏に映画を見た`→surface scrambling(`去年映画をの夏に見た`)、`12月10日ごろ`→topic `ごろ映画`融合(いずれも実bug)。
+- 対応: `今年`/`来年`をvague year word化、`(去年|今年|来年)の(春|夏|秋|冬)`、`12月10日ごろ/頃`、`12月上旬/中旬/下旬`をtime patternで認識。いずれもdate resolutionなしのvague timeとして**truthfulなsurfaceをそのまま保持**——approximateな表現をexact dateに偽装しないのはprecision-firstの設計判断。topic retrievalは通常通り効く。
+- alternation順序: plain absolute date patternが`12月10日`prefixだけ先に消費しないよう、ごろ/旬alternativeを前に置く必要があった。
+- 検証: event suite 993 assertions false 0(新規6件含む)、correction/count/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+- 残件: `来年映画を見る`等のvague future+future actionはhonest fallback(解決不能なdateをinventしない)、`夏に`単体はadjunct surface(undated)、`毎週/毎月`habitual、`年末/年始/クリスマス`のdate解決(現在はcoherent adjunct surface)。
+
 ## 2026-12-11 #333: bare曜日(`金曜日に`)のpast date解決
 
 - `金曜日に映画を見た`がtime word未認識でlocative adjunct風surface(`映画を金曜日に見た`)に留まり、date semanticsが失われていた。bare曜日+`に`をmost-recent weekday(today含む)へ解決するようにした。

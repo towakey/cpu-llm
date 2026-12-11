@@ -1095,6 +1095,14 @@ countq_bare = post("何回レポート書いた？")
 countq_unknown = post("何回株を買った？")
 temporal_write_action = post("いつレポートを書いた？")
 temporal_send_action = post("いつレポートを送った？")
+kotoshi_write = post("今年邦画展を見た")
+kotoshi_query = post("邦画展を見た？")
+kotoshi_surface_ok = "今年邦画展を見た" in kotoshi_query
+kotoshi_no_fusion = srv.parse_event_write("今年邦画展を見た") == ("邦画", "今年邦画を見た") or srv.parse_event_write("今年邦画展を見た")[0] == "邦画展"
+season_surface_ok = srv.parse_event_write("去年の夏映画を見た") == ("映画", "去年の夏映画を見た")
+season_no_scramble = "の夏に" not in (srv.parse_event_write("去年の夏に映画を見た") or ("",""))[1].replace("去年の夏に","")
+goro_surface_ok = srv.parse_event_write("12月10日ごろ映画を見た") == ("映画", "12月10日ごろ映画を見た")
+joun_surface_ok = srv.parse_event_write("12月上旬映画を見た") == ("映画", "12月上旬映画を見た")
 bare_wkday_expected = srv.week_compound_date("金曜日に")
 bare_wkday_write = post("金曜日に能楽を見た")
 bare_wkday_query = post(bare_wkday_expected + "は何をした？")
@@ -2140,6 +2148,12 @@ result = {
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
+    "kotoshi_surface_ok": kotoshi_surface_ok,
+    "kotoshi_no_fusion": kotoshi_no_fusion,
+    "season_surface_ok": season_surface_ok,
+    "season_no_scramble": season_no_scramble,
+    "goro_surface_ok": goro_surface_ok,
+    "joun_surface_ok": joun_surface_ok,
     "bare_wkday_date_ok": bare_wkday_date_ok,
     "bare_wkday_future_rejected": bare_wkday_future_rejected,
     "compound_topic_preserved": compound_topic_preserved,

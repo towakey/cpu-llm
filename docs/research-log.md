@@ -5669,6 +5669,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - **misleading response修正**: `コンビニに行ってきた`記憶への`コンビニに行った？`が`覚えていません`と返していた(#339と同じlying class)。tekita completiveはmovementを含意するので、movement te-map限定でbase formへnormalizeして照合。object動詞の`見てきた`はichidan/godan conversionがlexicon依存なので安全側に非merge(documented)。
 - `温泉に入った`がhonest fallback——入るをmovement lexicon全面(past/future/negative/te/cancel/キタ形)へ追加。`銭湯に行った？`が`入った`eventにmatchしないことも確認。
 
+## 2026-12-11 #363: `あそうだ`interjectionと`何するんだっけ`casual query
+
+- full-history multi-turn probeで発見: `あそうだ、/そういや、`がstripされずwrite化失敗、`来週末何するんだっけ`がfallback。interjection stripへ`(あ)?そうだ/そういえば/そういや`追加(いずれもcomma必須でcontent use保護)、future queryへ`するんだ/するの`+`っけ`対応。
+- probe確認: `他には？`はlisting文脈なしでのfallbackは正しい挙動、`ともみと`未登録人名はcompanion lexiconの限界(documented)。
+
+## 2026-12-11 #364: excess form `寝すぎた`と`はやく`のは-collision修正
+
+- adversarial probeで発見: `昨日寝すぎた`がfallback(object pathの`飲みすぎた`は動くのに)。intransitive lexiconへ主要7動詞のすぎ forms追加、surface verbatim。
+- **は-collision修正**: `明日はやく起きる`の`は`がtime separatorとして消費され`やく起きる`に破壊——はやく/はやいの語頭はなのでlookahead除外。kanji`早く`はseparatorとしての`は`と語が分離するため元々正しく、hiraganaのみblind spotだった。
+- quantity coreへ`はやく/おそく`hiragana variants追加。
+- `明日また映画を見る`の`また`stripは`またたび`collisionでprevious session意図的reject維持——今回は実施せず。
+- 検証: event suite **1065 assertions false 0**(新規4件含む)、correction/realworld/crowding/memory scaling/weekmonth/reliability無退行。
+
 ## 2026-12-11 #362: copula state `昨日は休みだった`、届く、distance quantity
 
 - family/work/sports probeで発見: `昨日は休みだった`がhonest fallback——頻出のstate report。`(time)は?(topic)だった`をtime prefix必須でevent化(timeless`XはYだ`factとはshapeで分離)。`昨日は雨だった`weatherも同frameで対応。`荷物が届いた`をimpersonal verb listへ。

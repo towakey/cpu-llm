@@ -674,7 +674,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|遅く|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅く|おそく|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -863,6 +863,11 @@ EVENT_INTRANSITIVE_PROGRESSIVE = {
     "聞いていた": "聞き", "聞いていました": "聞き",
 }
 EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
+
+# excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
+for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎた"] = excess_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎました"] = excess_topic
 
 
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
@@ -1166,7 +1171,7 @@ def normalize_event_text(content):
         stripped = re.sub(r"^(?:そういえば|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|あの[、ー]|えっと[、]?|えー[、]?|うーん[、]?)[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
-        stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|そうだ(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
+        stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
         if stripped == text:
             break
         text = stripped
@@ -1191,7 +1196,9 @@ def normalize_event_text(content):
     if subject_match:
         subject = subject_match.group("subject")
         text = text[subject_match.end():]
-    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は)?[、]?", text)
+    # `は` after a time word is a topic separator except in はやく/はやい where it is part
+    # of the word (`明日はやく起きる`) — without the lookahead the strip eats the word-initial は
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい))?[、]?", text)
     if not time_match:
         rest = EVENT_SUBJECT_RE.sub("", text, count=1)
         if not subject:
@@ -4767,7 +4774,7 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:する|します|やる)(?:の)?(?:か)?？", content)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何|なに)(?:を)?(?:するんだ|するの|する|します|やる)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:あった|ありました)(?:の)?(?:か)?？", content)

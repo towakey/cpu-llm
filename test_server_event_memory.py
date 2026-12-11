@@ -1126,6 +1126,14 @@ copulastate_query = post("昨日何があった？")
 copulastate_ok = "休みだった" in copulastate_query
 copulastate_future_rejected = srv.parse_event_write("明日は休みだった") is None
 todoku_ok = srv.parse_event_write("昨日荷物が届いた") is not None
+asouda_write = srv.parse_event_write("あそうだ、来週末実家に帰る")
+asouda_ok = asouda_write is not None and asouda_write[1] == "来週末実家に帰る予定"
+ndakke_ok = srv.parse_time_query("来週末何するんだっけ") == ("来週末", True)
+excess_write = post("昨日寝すぎた")
+excess_query = post("昨日何をした？")
+excess_ok = "寝すぎた" in excess_query
+hayaku_write = srv.parse_event_write("明日はやく起きる")
+hayaku_ok = hayaku_write is not None and "はやく起きる予定" in hayaku_write[1]
 hairu_write = post("昨日銭湯に入った")
 hairu_query = post("銭湯に入った？")
 hairu_ok = "昨日銭湯に入った" in hairu_query
@@ -2308,6 +2316,10 @@ result = {
     "copulastate_ok": copulastate_ok,
     "copulastate_future_rejected": copulastate_future_rejected,
     "todoku_ok": todoku_ok,
+    "asouda_ok": asouda_ok,
+    "ndakke_ok": ndakke_ok,
+    "excess_ok": excess_ok,
+    "hayaku_ok": hayaku_ok,
     "hairu_ok": hairu_ok,
     "tekita_cross_ok": tekita_cross_ok,
     "tekita_object_safe": tekita_object_safe,

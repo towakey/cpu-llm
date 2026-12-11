@@ -2259,6 +2259,14 @@ def parse_event_write(content):
             return None
         return existence.group("topic"), canonicalize_surface_time(normalized, existence.group("time"), future)
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
+    # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
+    # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it
+    arrival = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)が(?P<verb>届く|届きます|来る|来ます)(?P<yotei>予定)?(?:の)?。?", normalized)
+    if arrival and is_future_write_time(arrival.group("time")):
+        arrival_surface = normalized
+        if not arrival.group("yotei"):
+            arrival_surface = re.sub(r"(?:の)?。?$", "", arrival_surface) + "予定"
+        return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
     symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)

@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #497: schedulable arrival(`明日荷物が届く`)
+
+- household probeで発見: `明日荷物が届く予定`がunsupported——symptom/impersonal frameは将来時間を一律rejectしているが、配送/訪問は未来plannable。`届く`/`来る`を含むarrival frameを追加し、movement futureと同じく`予定`canonicalizeでevent_is_future整合。
+- 動作確認: `明日荷物が届く`/`届く予定`/`届きます`/`来週母が来る`全て`予定`付きsurfaceで記憶、過去形`昨日届いた`は不変、将来symptom(`来週頭が痛い`)はreject維持。
+- 残件: `ゴミ出し忘れた`(forgetting statement)、`あ、ゴミ出してきた`(interjection+te-kuru複合動詞+woless三重casual)は未対応。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #496: adjective-prefixed objectのwhen-query filter通過
 
 - #495の残件を解決: `ゲームいつ買ったっけ`のstructured positive filterがobject一致を要求し`新しいゲーム`≠`ゲーム`でrejectしていた問題。object_event_action_partsでseed adjective prefixをmodifierとして透過抽出——形容詞は修飾語でobject identityではないという言語事実に基づく正規化。query/stored両surfaceで一貫するのでverification semanticsも保持。

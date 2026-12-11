@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #501: trailing emoji strip + stretched interjections
+
+- 実用gap: `昨日カレーを食べた😋`のemoji suffixがwriteを丸ごと落としていた——corruptionではなくmemory喪失だが、実chatでemojiは頻出なので実害大。TRAILING_NOISE_REにemoji/symbol ranges追加。`えーっと`のstretched hesitation variantも追加。
+- probeで確認された設計の正しさ: `www`/`(笑)`/`！`suffixは既に通る。all-hiragana write(`きのうたべた`)は#491のdocumented negative result通りreject。
+- 検証: event suite false 0、correction/count/realworld/crowding/weekmonth/reliability無退行。
+
 ## 2026-12-12 #500: malformed-input corruption guards
 
 - adversarial probeで発見: typo入力がgarbage memory化する4経路——`映画をを見た`(particle重複)、`昨日を映画を見た`(time直後のparticle——time wordがgarbage topic化)、`昨日昨日映画を見た`(time word重複——2個目がtopicに融合)、`見た見た`(動詞reduplication)。全てhonest rejectへ。epistemic marker(気がする/はず/かも/たぶん/っぽい/らしい/そう)は既に正しくrejectされていることを確認——設計は正しかった。

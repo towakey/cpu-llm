@@ -1212,6 +1212,7 @@ def normalize_event_text(content):
     # time-word さ interjection (`今日さ、上司に怒られた`): comma-required, time-anchored
     text = re.sub(r"^(" + EVENT_TIME_PATTERN + r")さ[、，]", r"\g<1>", text)
     # explanatory `予定なんだ/なんです` — the な-form of のだ attached to plan nouns
+    text = re.sub(r"(?<=だ)よ$", "", text)
     text = re.sub(r"(?<=予定)なん(?:だ|です)$", "", text)
     text = re.sub(r"(?<=つもり)なん(?:だ|です)$", "", text)
     # meal-frame `夜ご飯に` is temporal context, not a place adjunct; the event index is
@@ -2169,6 +2170,11 @@ def parse_event_write(content):
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
         return adj_state.group("adj"), normalized
+    future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています)(?:だ|です)?(?:の)?。?", normalized)
+    if future_adj_state:
+        if not is_strictly_future_write_time(future_adj_state.group("time")):
+            return None
+        return future_adj_state.group("adj"), normalized
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
     # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
     # positive lexicon only, same negative-scope reasoning as adj_state

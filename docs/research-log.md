@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #450: future availability state(`明日は忙しい`)+だよ emphasis
+
+- `明日は忙しい`/`明日暇だ`: future time + present adjはfuture availability stateとして受理(present timelessは従来通りreject)。availability報告は計画会話の中核。`休みだよ`等のだ終わり+よ emphasis strip追加(ねはconfirmation-seekingで危険なので対象外)。
+- 残件: `忙しいよ`のadj直後よ、`買ったよ`のた後よは未strip(frame側が許容するものは動く)。`Xが痛い`present symptom、`してた`casual progressiveは未対応。
+- 検証: event 1113 assertions false 0、correction/count 0 false、crowding 20/20+7/7、weekmonth/realworld無退行。
+
 ## 2026-12-12 #449: clock time on object events + じゃあ interjection
 
 - 実使用probe発見: `じゃあ明日午後2時に映画を見る予定`がparseされない——計画会話の中核表現。3層の問題: (1) pre-object clockは`会議を9時にした`のreschedule読み保護で全面rejectされていた、(2) `明日午後2時`がdelimiterless daypart ambiguity判定に誤命中、(3) existence frame(`明日14時に会議がある`)がclockをtopicに融合。

@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #424: postponement(`明後日に延期になった`)+redate year bug修正
+
+- **延期対応**: `明後日に延期になった`/`検診は来週の水曜日に延期になった`でfuture planをredate。exactly-one-candidate gate、day-resolvable新日付のみ(`来週に`単独はrangeなのでreject)。`それは`anaphoraもtopic扱い。existence frame(`検診がある`)はevent_is_futureがFalseを返すため、postponable判定はstored date>=todayで統一。
+- **実bug修正**: redate consumerが`time_target_date(new_time)`をdirection無しで再計算し、bare absolute `12月16日`のyear推論が**2025年(去年)に着地**していた——未来planのredateが過去日付 metadataを立てるlying-class bug。future eventのredateはfuture=Trueで再解決。既存のpast correction redatesは相対time wordなので影響なし(無退行確認済み)。
+- ack配線: parse_postponementをfallback/ack_intent判定に追加(mutation成功なのにfallback応答していた)。
+- 検証: event suite 1109 assertions false 0、correction 221/221、count correction 124/124無退行。
+
 ## 2026-12-11 #423: bare/topic-less movement cancel(`やっぱり行かない`)
 
 - `やっぱり行かない`(topic無し)と`やっぱりキャンプ行かない`(time無しtopic有り)のcancel対応。correction/decision prefix(`やっぱり`/`いや`等)をcancel intent signalとしてnegativeをpromote——bare否定がpresent-state陳述と区別できない問題はprefixで解決、exactly-one-future-candidate gateは維持。topic無しは全future planをverb stemで走査して一意のときのみ。

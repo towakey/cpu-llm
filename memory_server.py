@@ -3604,6 +3604,48 @@ DATE_ONLY_CORRECTION_RE = re.compile(
 )
 
 
+def parse_postponement(content):
+    # postponement `歯医者は来週の火曜日に延期になった` / bare `明後日に延期になった` —
+    # a redate of a FUTURE plan. exactly-one-candidate gate, day-resolvable new times only
+    # (`来週に` alone is a range, not a date — rejected rather than guessed)
+    # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
+    text = content.strip()
+    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が))?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する)(?:よ|ね|の)?。?", text)
+    if not postpone:
+        return None
+    p_topic = postpone.group("topic")
+    if p_topic in ("それ", "それは"):
+        p_topic = None
+    p_newtime = canonical_time_word(postpone.group("newtime"), future=True)
+    p_date = time_target_date(p_newtime, future=True)
+    if not p_date:
+        return None
+    def postponable(event):
+        dates = stored_event_dates(event)
+        return bool(dates) and all(d >= current_date().isoformat() for d in dates)
+    p_candidates = []
+    if p_topic:
+        p_candidates = [e for e in (experience_index.get(p_topic) or []) if postponable(e)]
+    else:
+        for candidate_topic, candidate_events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in candidate_events:
+                if postponable(event):
+                    p_candidates.append(event)
+    p_groups = {}
+    for event in p_candidates:
+        p_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+    if len(p_groups) != 1 or not p_groups:
+        return None
+    p_events = next(iter(p_groups.values()))
+    if len(p_events) != 1 or len(stored_event_dates(p_events[0])) != 1:
+        return None
+    if event_time_prefix(p_events[0]).rstrip("に") == p_newtime.rstrip("に"):
+        return None
+    return "redate", topic_for_event(p_events[0]) or p_topic or "", p_events[0], p_newtime, p_date
+
+
 def parse_event_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(content.strip())
     if not prefix:
@@ -3730,6 +3772,9 @@ def parse_event_correction(content):
                 dates = sorted(event_date_counts(old_event))
                 if dates:
                     return "redate", topic, old_event, new_time, dates[-1]
+    postpone_result = parse_postponement(raw_rest)
+    if postpone_result:
+        return postpone_result
     date_only = DATE_ONLY_CORRECTION_RE.fullmatch(raw_rest)
     if date_only:
         # date-only correction (`いや、一昨日だった`): like bare counts it has no topic evidence,
@@ -5410,7 +5455,7 @@ def latest_user_memory_text(messages):
                     knowledge_index.pop(retract_key, None)
                 save_knowledge(knowledge_index)
                 return ""
-            event_correction = parse_event_correction(content)
+            event_correction = parse_event_correction(content) or parse_postponement(content)
             if event_correction:
                 kind = event_correction[0]
                 if kind == "replace":
@@ -5467,7 +5512,12 @@ def latest_user_memory_text(messages):
                     # after the surface swap; redate moves the occurrence itself, so rebuild it
                     total = sum(event_date_counts(event).values()) or 1
                     if replace_experience_event_surface(topic, event, new_event):
-                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {time_target_date(new_time): total}
+                        # direction-aware re-resolution:  bare-absolute year inference
+                        # needs future=True when moving a future plan, or it lands last year
+                        old_dates = stored_event_dates(event)
+                        was_future = bool(old_dates) and all(d >= current_date().isoformat() for d in old_dates)
+                        new_date = time_target_date(new_time, future=True) if was_future else time_target_date(new_time)
+                        experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {new_date: total}
                         save_experience_index(experience_index)
                 else:
                     _, topic, event, target_date = event_correction
@@ -5786,7 +5836,7 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -5796,7 +5846,7 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user))
+            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely

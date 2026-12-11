@@ -1270,7 +1270,10 @@ henkou_postpone_parse_ok = (
 future_adj_state_ok = all((
     srv.parse_event_write("明日は忙しい") == ("忙しい", "明日忙しい"),
     srv.parse_event_write("明日暇だ") == ("暇", "明日暇だ"),
-    srv.parse_event_write("忙しい") is None,
+    srv.parse_event_write("忙しい") == ("忙しい", "今日忙しい"),
+    srv.parse_event_write("今日は忙しい") == ("忙しい", "今日忙しい"),
+    srv.parse_event_write("暇だよ") == ("暇", "今日暇だ"),
+    srv.parse_event_write("頭が痛いよ") == ("頭", "今日頭が痛い"),
 ))
 suru_progressive_ok = all((
     srv.parse_event_write("昨日ゲームしてた") == ("ゲーム", "昨日ゲームしてた"),

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #460: sentence-final よ strip拡張+present-day adj state
+
+- trailing よをた/い/です/ます語尾後でもstrip(`疲れたよ`/`頭が痛いよ`/`休みですよ`)——#450は`だよ`のみで、実使用頻出の`忙しいよ`/`痛いよ`が漏れていた。
+- present-day self-state追加: bare現在形形容詞(`忙しい`/`今日は忙しい`/`今暇だ`)は会話では「今日の状態」を意味するのに無対応だった。`今日`canonical化で格納。lexiconは忙しい|暇のclosed-set(過去形adj_frameと対称)。
+- 検証: event 1121 assertions false 0(旧spec`忙しい is None`を新specへ更新+新規3件)、correction/count 0 false、crowding/realworld無退行。
+
 ## 2026-12-12 #459: verbatim-frame canonicalization全面化+year-inference lying bug修正
 
 - #458のsystematic監査: existence/symptom/passive/copula/adj各frameがverbatim格納でbare曜日未解決のまま残り、date-driven retrievalから漏れる同種bugを一括修正。`canonicalize_surface_time` helperで全frameのtime wordをcanonical化。

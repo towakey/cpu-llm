@@ -1386,6 +1386,33 @@ def weekend_date_query_answer(content):
     return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
+DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
+
+
+def days_until_query_answer(content):
+    # pure calendar arithmetic: no memory access, so the answer is exact by construction
+    match = DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    target_word = match.group("target") or match.group("target2")
+    if target_word.endswith("週末"):
+        date_range = time_range("今週末" if target_word == "週末" else target_word)
+        if not date_range:
+            return None
+        target = date.fromisoformat(date_range[0])
+    else:
+        resolved = absolute_date_for_time(target_word, future=True)
+        if not resolved:
+            return None
+        target = date.fromisoformat(resolved)
+    days = (target - current_date()).days
+    if days < 0:
+        return None
+    if days == 0:
+        return target_word + "は今日です。"
+    return target_word + "まであと" + str(days) + "日です。"
+
+
 def weekday_date_query_answer(content):
     match = WEEKDAY_DATE_QUERY_RE.fullmatch(content.strip())
     if not match:
@@ -5435,7 +5462,7 @@ class Handler(BaseHTTPRequestHandler):
                     subject_eq = parse_subject_experience_query(c)
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

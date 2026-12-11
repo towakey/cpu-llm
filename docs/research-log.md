@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #386: `週末まであと何日？`calendar arithmetic
+
+- `Xまであと何日？`/`あと何日でX？`対応(週末/今週末/来週末/絶対日付)。memory access無しのpure計算なのでconstruction的にexact。負の日付(過去日)はNoneでfallback。
+- 検証: event suite **1099 assertions false 0**無退行。
+
 ## 2026-12-11 #385: trailing `なあ`対応
 
 - `疲れたなあ`/`見たなあ`の感叹尾がparseを阻害していたのをtrailing noiseへ追加。`疲れた`はtimeless designで既に保存されるためstripだけで通る。単独`な`は語内部衝突リスクで非対応のまま。

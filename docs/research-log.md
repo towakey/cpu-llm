@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-11 #413: social event lexicon batch
+
+- `親戚が来た`(visitor arrival、が-markedでmovement衝突なし)、`子供と遊んだ`(companion lexiconに子供/子ども)、`謝った`、`上司に謝られた`/`感謝された`/`怒鳴られた`(passive)。social scan 30項目中7件gapをほぼ解消。
+- 検証: event suite 1107 assertions false 0、correction 221/221無退行。
+
 ## 2026-12-11 #412: attend-movement `会議に出た`対応
 
 - movement verb lexiconに`出た/出る`系追加——`会議に出た`/`授業に出た`/`明日会議に出る`の出席動詞(仕事・学校talkで非常に頻出)。が-symptom `咳が出た`とはparticleが違うので衝突なし。

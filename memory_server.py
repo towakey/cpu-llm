@@ -690,7 +690,7 @@ EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|
 
 EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
-    "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "恋人", "パートナー",
+    "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
 )
 EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
@@ -836,6 +836,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "歌った": "歌", "歌いました": "歌",
     "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
+    "謝った": "謝り", "謝りました": "謝り",
     "働いた": "働き", "働きました": "働き",
     "帰った": "帰り", "帰りました": "帰り",
     "行った": "行き", "行きました": "行き",
@@ -2126,12 +2127,12 @@ def parse_event_write(content):
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|降った|降りました|遅れた|遅れました|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました)(?:の)?。?", normalized)
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None
         return symptom.group("topic"), normalized
-    passive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました)(?:の)?。?", normalized)
+    passive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました|謝られた|謝られました|感謝された|感謝されました|怒鳴られた|怒鳴られました)(?:の)?。?", normalized)
     if passive:
         if passive.group("time") and is_strictly_future_write_time(passive.group("time")):
             return None

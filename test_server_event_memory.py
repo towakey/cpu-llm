@@ -1508,6 +1508,17 @@ adverb_corruption_gone = all(
     (srv.parse_event_write(form) or ("",))[0] == "宿題"
     for form in ("全然宿題をやってない", "ぜんぜん宿題をやってない", "全く宿題をやってない")
 )
+youyaku_write = post("ようやく旅行記を書いた")
+youyaku_ok = post("旅行記を書いた？") == "旅行記を書いた。"
+buji_write = post("無事に家に着いた")
+buji_ok = post("家に着いた？") is not None and "着いた" in post("家に着いた？")
+uso_w_write = post("昨日羊羹を食べた")
+uso_w_delete = post("嘘w")
+uso_w_ok = "羊羹を食べた" not in post("羊羹を食べた？")
+uso_iya_write = post("昨日饅頭を食べた")
+uso_iya_delete = post("いや、嘘w")
+uso_iya_ok = "饅頭を食べた" not in post("饅頭を食べた？")
+uso_gate_ok = not srv.is_correction("嘘ついた")
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2762,6 +2773,11 @@ result = {
     "hainfix_teneg_ok": hainfix_teneg_ok,
     "hainfix_wo_infix_ok": hainfix_wo_infix_ok,
     "hainfix_parse_ok": hainfix_parse_ok,
+    "youyaku_ok": youyaku_ok,
+    "buji_ok": buji_ok,
+    "uso_w_ok": uso_w_ok,
+    "uso_iya_ok": uso_iya_ok,
+    "uso_gate_ok": uso_gate_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

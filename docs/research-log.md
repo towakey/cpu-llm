@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #545: adverb corruption(`ようやく`/`無事に`) + correction noise(`嘘w`)bare delete
+
+- probe: `ようやくレポートを書いた`のtopicが`ようやくレポート`に corruption(lying-class)、`無事に着いた`はtopic`無事`に corruption。`やっと`等は既存lead-adverb strip対象だったが`ようやく`/`無事に`が抜けていた
+- 修正: EVENT_LEAD_ADVERB_REに`ようやく|無事に`追加(positive writeでstrip)、NEGATIVE_UNSUPPORTED_MODIFIER_REにも追加(negative writeはscope有意なのでhonest reject維持)。`無事に`は`に`付きのみstrip——`無事着いた`はunsupported honest維持
+- correction noise: `嘘w`/`いや、嘘w`がhonest fallbackだったのを、bare `嘘`/`うそ`を「直前の自分のwriteの撤回」と解釈するdeleteに。`嘘ついた`等のcontent useを防ぐlookahead付きgate。**`最後のは嘘`と違いmemory-order fallbackを使わずDISCOURSE-adjacent writeのみ対象**——冗談markerで無関係な古い記憶が消えるのを防ぐ安全側設計。discourse adjacencyがないcold `嘘w`はno-op honest fallback
+- 結果: event suite **1191 checks false 0**(+5)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49維持。CPU write avg 17ms/query avg 18ms(#544同様VM負荷noise帯。実用域内)
+- honest note: bare `嘘`の解釈は「直前writeの撤回」に限定。`嘘だ`/`嘘です`形は`だ`がひらがなでgateに掛からず現状unsupported——cancel semanticsではなくdeleteとしてのみ機能
+
 ## 2026-12-12 #544: は-infix negative completion(`Xはまだやってない`)+`やった` wo-drop lexicon
 
 - は-infix開通: `宿題はまだやってない`/`レポートは書いてない`がcanonicalizeしてwrite可能に。drop-wo lexiconにte-negative形を追加——te-stemは音便依存でpast形から機械導出不能(`書いた`godan vs `見た`ichidan)なのでintransitive表と同じくenumerate設計。`やった/やりました`もpositive lexiconに追加(`宿題やった`自体が unsupportedだった)。

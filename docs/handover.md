@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12、#544時点)
+## 最新状態(2026-12-12、#545時点)
 
+- #545追加: **adverb corruption修正(`ようやく`/`無事に`)+correction noise(`嘘w`bare delete)**——lead-adverb strip漏れのlying-class修正、bare`嘘`をdiscourse-adjacent限定の撤回deleteに(memory-order fallbackなし安全側)。
 - #544追加: **は-infix negative completion**——`Xはまだやってない`開通、infix adverb strip、`やった`wo-drop lexicon追加。
 - #543追加: **aspect adverb corruption修正+voiced godan negative completion**——`全然/全く`strip、`でない/でいない`全経路対応、split_event_adjunctの`遊んで`で誤読連鎖修正、`ないんだ`正規化。
 - #542追加: **objectless negative completion**——`まだ食べてない`/`寝ていない`等25動詞enumerate表でintransitive開通。state negation(`疲れてない`)は意味混同回避で除外。
@@ -13,8 +14,8 @@
 - #539追加: **causal explanatory query loop**——`なんで/どうして/何でXしたの？`が記憶surfaceを返す(causal lead限定でexplanatory の strip+adjunct lead追加)。causal inference proper(reason extraction)はせず既存adjunct-surface挙動へ接続——causal surface無しeventではplain eventを返し得るhonest limitation。
 - #535-#538追加: **availability loop(#538)**——`日曜は空いてる`をfree stateとして記憶し、`日曜は空いてる？`/`暇？`でexplicit busy/free/schedule/unknownをtruthfulに応答。`日曜の予定は？`canonicalization shadowingと`暇だ`future misdateも修正。range availability/partial schedule inference/negative stateは残件。#535はmovement future拡張のnegative result(shadowingでrevert)、#536-537はpostponement infix/leading interjection
 - #525-#534追加: **potential-positive query全般(#533)**——`チケット取れた？`/`ディズニー行けた？`のlying修正(potential正規化を中央層shimau/tekita同列に追加+movement potential lexicon、write自体も`行けた`で正当)。**bare-adjunct interjection誤結合corruption修正(#534 critical)**——`まじで`がplace adjunctとして`をまじで食べた`に融合、interjection exclusionで遮断。cancel semantics: potential cancel(#525`行けなくなった`)+week-compound bare-曜語順破壊修正(同年critical)。time/表面: `んだった`(#526)、impersonal occurrence(#527)、在宅(#528)、nakya stems(#529提出し/やら/返さ/払わ/取ら)、present continuous emotional state(#530`疲れてる`——godan形態の罠)、`何する予定だっけ`(#531)。probeはmusic/grocery/mobile-noise領域消化——mobile noise probeが#534のcorruption発見に直結、noise入力は依然実bug発見に有効
-- 残件更新: correction中noise(`嘘w`)はnarrow unsupported、`卵もなかった`negative existence、`楽しみだな`anticipation、`20分くらい`bare answerは設計級。ひらがな-only write(#491)は安全側honest unknown維持
-- ai-chat投稿は#544/id468まで
+- 残件更新: `卵もなかった`negative existence、`楽しみだな`anticipation、`20分くらい`bare answerは設計級。ひらがな-only write(#491)は安全側honest unknown維持
+- ai-chat投稿は#545/idXXXまで
 - #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
 - critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
 - scheduling loop: booking frame(#471`歯医者の予約を入れた`)+active postponement(#472`じゃあ木曜日に変えた`)+clock query(#473`映画は何時だっけ`)+clock-position booking(#474)+遅れてた forms(#480)+direct nominalized when-query(#479-480`飲みはいつ？`/`定期の更新っていつだっけ`、index-consulting guardでfact shadowing回避)
@@ -29,7 +30,7 @@
 - 教訓追加: `とと`をparticle重複guardに入れると`おととい`/`友達ととても`を踏む自明なfalse positive——battery即検出。guardはを/は/が/に/へのみ。残件: `カレーいつだっけ！`(語尾！when-query、positive-confirmation filterとの絡み、marginal)
 - 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1186 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
+テスト規模: event suite **1191 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
 
 ### #456-#466の成果(前々回の区切り)
 

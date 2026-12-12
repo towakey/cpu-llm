@@ -684,6 +684,10 @@ def is_fact_write(content):
 
 
 def is_correction(content):
+    # bare `嘘`/`うそ` ("just kidding") is a delete correction for the user's own adjacent
+    # write; the lookahead blocks content uses like `嘘ついた` where 嘘 is the topic
+    if re.match(r"^(?:嘘|うそ)(?![ぁ-んァ-ン一-龥々])", content.strip()):
+        return True
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
 
 
@@ -999,7 +1003,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
@@ -2049,7 +2053,7 @@ def parse_negative_suru_write(normalized):
 NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ"
     r"|全然|特に|あまり|全く|ほとんど|全部|半分|一部"
-    r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと"
+    r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
     r"|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)"
 )
@@ -3057,6 +3061,19 @@ def prime_discourse_from_messages(messages):
         return False
     set_discourse_event_target(matches[0])
     return True
+
+
+def bare_uso_delete_target():
+    # bare `嘘` ("just kidding") retracts only the user's own discourse-adjacent write;
+    # unlike `最後のは嘘` it must not fall back to the memory-order last event, or an
+    # unrelated older memory would be deleted by a joke marker
+    event = DISCOURSE_LAST_EVENT
+    topic = topic_for_event(event) if event else None
+    if not (topic and event):
+        return None
+    dates = sorted(event_date_counts(event))
+    target_date = DISCOURSE_LAST_EVENT_DATE or (dates[-1] if dates else None)
+    return "delete", topic, event, target_date
 
 
 def bare_correction_target():
@@ -4086,6 +4103,10 @@ def parse_event_correction(content):
     correction_input = re.sub(r"([、。])(?:あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
+        if re.fullmatch(r"(?:嘘|うそ)(?:だ|です)?。?", correction_input):
+            uso_delete = bare_uso_delete_target()
+            if uso_delete:
+                return uso_delete
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
     # `そうじゃなくてX` — the そう points at the prior statement; it is not the negative object.
@@ -4266,6 +4287,10 @@ def parse_event_correction(content):
     bare_delete_all = BARE_DELETE_ALL_RE.fullmatch(rest)
     if bare_delete_all and DISCOURSE_LAST_TIME_WORD:
         return "delete_time", DISCOURSE_LAST_TIME_WORD
+    if re.fullmatch(r"(?:嘘|うそ)(?:だ|です)?。?", rest):
+        uso_delete = bare_uso_delete_target()
+        if uso_delete:
+            return uso_delete
     bare_delete = BARE_DELETE_RE.fullmatch(rest)
     if bare_delete:
         topic, old_event, target_date = bare_correction_target()

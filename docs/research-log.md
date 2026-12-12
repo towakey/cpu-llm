@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #548: household domain probe——wo-drop verb lexicon(`干した`/`返した`/`提出した`)+interjection batch 2(`あー`/`てか`/`ていうか`)
+
+- household/shopping/health/work domain probeで発見: `洗濯物干した`がwo-drop lexiconに`干した`が無くtopic`洗濯物干`に corruption(retrieval不能のlying-class)、`メール返した`/`レポート提出した`も同型。`あーカレー食べた`はtopic`あーカレー`化、`てか映画見た`はtopic`てか映画`化
+- 修正: EVENT_DROP_WO_ACTIONSに`干した/返した/提出した`+ました形、te-negative stemに`干して/返して/提出して`追加(は-infix negative completionも開通)。lead stripに`あー|あぁ|てか|ていうか`追加
+- probeで確認した既対応: `えーっと`/`そういえば`strip、`薬飲んだ`/`資料作った`/`セールで服買った`等は既に正当、`マジで疲れたわ`は#546の効果で開通済み
+- 残件(probe確認、honest unsupported): `お風呂入った`/`シャワー浴びた`wo-drop compound、`牛乳買ってきた`tekita wo-drop、`ゴミ出し忘れた`forgetting、`コンビニ寄った`、`熱出た`、`やばい寝坊した`、`普通に寝坊した`のmanner adverb表面残存(marginal)
+- 結果: event suite **1206 checks false 0**(+5)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 10ms/query avg 16ms(実用域内)
+
 ## 2026-12-12 #547: negative existence(`卵がなかった`/`卵もなかった`)
 
 - user-listed gap: negative existence writeは全てhonest Noneだった(positive `昨日検診があった`はtime-requiredで既対応)

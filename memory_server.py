@@ -797,6 +797,7 @@ EVENT_DROP_WO_ACTIONS = (
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "咲きました", "咲いた", "ひきました", "ひいた",
     "やりました", "やった",
+    "干しました", "干した", "返しました", "返した", "提出しました", "提出した",
 )
 # te-negative completion forms of the drop-wo lexicon (`宿題はやってない`/`レポートは書いてない`):
 # te-stems are euphony-dependent and cannot be derived from the past form (`書いた` godan vs
@@ -804,7 +805,7 @@ EVENT_DROP_WO_ACTIONS = (
 EVENT_DROP_WO_TENEG_TE = {
     "見て", "観て", "食べて", "飲んで", "読んで", "書いて", "作って", "買って",
     "聞いて", "使って", "洗って", "送って", "渡して", "開いて", "閉めて", "始めて",
-    "片付けて", "もらって", "やって", "打って",
+    "片付けて", "もらって", "やって", "打って", "干して", "返して", "提出して",
 }
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
@@ -1003,7 +1004,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|思わず|なんか|なんだか|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")

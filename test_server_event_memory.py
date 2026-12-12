@@ -1542,6 +1542,20 @@ negexist_parse_ok = all((
 ))
 negexist_verb_guard = srv.parse_event_write("泳がなかった") is None
 negexist_future_reject = srv.parse_event_write("明日卵がなかった") is None
+wodrop_hoshi_write = post("毛布干した")
+wodrop_hoshi_ok = post("毛布を干した？") == "毛布を干した。"
+wodrop_hoshi_teneg_write = post("シーツはまだ干してない")
+wodrop_hoshi_teneg_ok = post("シーツを干した？") == "シーツを干してない。"
+intj_aa_write = post("あー天丼を食べた")
+intj_aa_ok = post("天丼を食べた？") == "天丼を食べた。"
+intj_teka_write = post("てか釜飯を食べた")
+intj_teka_ok = post("釜飯を食べた？") == "釜飯を食べた。"
+wodrop_parse_ok = all((
+    srv.parse_event_write("洗濯物干した") == ("洗濯物", "洗濯物を干した"),
+    srv.parse_event_write("メール返した") == ("メール", "メールを返した"),
+    srv.parse_event_write("レポート提出した") == ("レポート", "レポートを提出した"),
+    srv.parse_event_write("ていうか寝た") == ("寝", "寝た"),
+))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2811,6 +2825,11 @@ result = {
     "negexist_parse_ok": negexist_parse_ok,
     "negexist_verb_guard": negexist_verb_guard,
     "negexist_future_reject": negexist_future_reject,
+    "wodrop_hoshi_ok": wodrop_hoshi_ok,
+    "wodrop_hoshi_teneg_ok": wodrop_hoshi_teneg_ok,
+    "intj_aa_ok": intj_aa_ok,
+    "intj_teka_ok": intj_teka_ok,
+    "wodrop_parse_ok": wodrop_parse_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

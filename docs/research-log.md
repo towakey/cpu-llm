@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #562: companion ni-drop
+
+probe(social/communication round): social writesはほぼ全て既対応(`友達と遊んだ`/`Xに電話した`/`友達が来た`/`みんなで飲んだ`/`一人で映画見た`等)——coverage深部。唯一のcorruption: **companion+place ni-drop fusion**`友達とコンビニ行った`→topic`友達とコンビニ`。に-form `友達とカラオケに行った`は正しくcompanion付きcanonicalになるのにparticle-less形だけfusion。修正: ni-drop regexにEVENT_COMPANION_COREのoptional companion slot追加——canonical surfaceはcompanion再 emitでに-formと完全一致(`友達とコンビニに行った`)。retrieval/echoは既存machineryがそのまま機能。
+結果: event suite **1260 checks false 0**(+3)、correction/count false 0、realworld無退行、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write 17ms/query 15ms(noise帯)。残frontier: symptom states、negative object付きquery、habitual/progressive、te-compound action-query、supersede。
+
 ## 2026-12-12 #561: negative movement/potential lexicon + ni-drop negative
 
 probe(negative action/symptom round): negative intransitive machineryは存在したがtimeless negativeは設計上reject("day-precision必須"——正当)。真のgap: (1)**`行かなかった`がlexicon未収録**——`昨日行かなかった`すらNone。(2)ら抜き`寝れなかった`未収録(寝られなかったのみ)。(3)**ni-drop negative `昨日学校行かなかった`**——surrogate`学校行った`はEVENT_INTRANSITIVE_WRITE_REに載らない(ni-dropは別frame)でNone。修正: `行かなかった`/`行きませんでした`/`寝れなかった`/`寝れませんでした`をINTRANSITIVE_NEGATIVE_TO_POSITIVEに追加。parse_negative_intransitive_writeにni-drop fallback追加——canonical`昨日学校に行かなかった`(positive ni-dropのに-insertionと一致)。`来なかった`はbare`来た`がintransitiveに載らない(行き先ambiguous)ので対象外。retrieval確認: negative confirmation query `行かなかった？`echo、`行った？`positive queryにもnegative surface echo(truthful)。design gap記録: object付き`パン屋行った？`はnegative memoryがtopic`行き`にindexされるためhonest unknown——negative eventのmulti-topic indexは設計級。symptom states(`お腹すいた`/`頭痛い`)は全てhonest None——present symptom timelessは設計級frontier。

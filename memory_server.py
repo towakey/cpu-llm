@@ -2746,6 +2746,7 @@ def parse_event_write(content):
         # suru: unsupported shapes degrade to local noise, never cross-contaminate queries
         ni_drop = re.fullmatch(
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+            r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます)(?:の)?。?",
             normalized,
         )
@@ -2761,7 +2762,7 @@ def parse_event_write(content):
                     action = ni_drop.group("action")
                     if future and not action.endswith("ます"):
                         action += "予定"
-                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + topic + "に" + action
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.group("companion") or "") + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:

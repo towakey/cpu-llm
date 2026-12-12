@@ -1723,6 +1723,15 @@ print("negmove_ok:", negmove_ok)
 print("negmove_positive_echo:", negmove_positive_echo)
 print("negpot_ok:", negpot_ok)
 print("negpot_nemure_ok:", negpot_nemure_ok)
+#562 companion ni-drop: `友達とX行った` — the companion is re-emitted in the canonical
+# surface exactly like the particle-ful `友達とXに行った` form, not fused into the topic
+compnidrop_write = post("27日前友達と魚屋行った")
+compnidrop_ok = post("魚屋の経験は？") == "27日前友達と魚屋に行った。"
+compnidrop_haha_ok = srv.parse_event_write("母と病院行った") == ("病院", "母と病院に行った")
+compnidrop_bare_ok = srv.parse_event_write("コンビニ行った") == ("コンビニ", "コンビニに行った")
+print("compnidrop_ok:", compnidrop_ok)
+print("compnidrop_haha_ok:", compnidrop_haha_ok)
+print("compnidrop_bare_ok:", compnidrop_bare_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3046,6 +3055,9 @@ result = {
     "daypart_evening_ok": daypart_evening_ok,
     "daypart_nonsense_gone": daypart_nonsense_gone,
     "daypart_compound_kept": daypart_compound_kept,
+    "compnidrop_ok": compnidrop_ok,
+    "compnidrop_haha_ok": compnidrop_haha_ok,
+    "compnidrop_bare_ok": compnidrop_bare_ok,
     "negmove_ok": negmove_ok,
     "negmove_positive_echo": negmove_positive_echo,
     "negpot_ok": negpot_ok,

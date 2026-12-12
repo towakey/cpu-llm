@@ -1591,6 +1591,18 @@ weather_parse_ok = all((
     srv.parse_event_write("雪積もった") == ("雪", "雪が積もった"),
     srv.parse_event_write("明日雨降った") is None,
 ))
+wodrop552_write = post("窓開けた")
+wodrop552_ok = post("窓を開けた？") == "窓を開けた。"
+wodrop552b_write = post("靴磨いた")
+wodrop552b_ok = post("靴を磨いた？") == "靴を磨いた。"
+wodrop_parse552_ok = all((
+    srv.parse_event_write("ゲームクリアした") == ("ゲーム", "ゲームをクリアした"),
+    srv.parse_event_write("写真撮った") == ("写真", "写真を撮った"),
+    srv.parse_event_write("エアコン消した") == ("エアコン", "エアコンを消した"),
+    srv.parse_event_write("漢字覚えた") == ("漢字", "漢字を覚えた"),
+    srv.parse_event_write("面接受けた") == ("面接", "面接を受けた"),
+    srv.parse_event_write("窓は開けてない") == ("窓", "窓を開けてない"),
+))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2875,6 +2887,9 @@ result = {
     "weather_hail_ok": weather_hail_ok,
     "weather_thunder_ok": weather_thunder_ok,
     "weather_parse_ok": weather_parse_ok,
+    "wodrop552_ok": wodrop552_ok,
+    "wodrop552b_ok": wodrop552b_ok,
+    "wodrop_parse552_ok": wodrop_parse552_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

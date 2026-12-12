@@ -2682,6 +2682,11 @@ def parse_event_write(content):
         # reject instead of storing the nonsense `奢ってをもらった` surface
         if drop_wo and drop_wo.group("topic").endswith(("て", "で")):
             drop_wo = None
+        # te-compound fusion (`カレー食べて映画見た`/`起きて顔洗った`): a medial te/de marks the
+        # first verb's te-form fused into the "topic" — the real schema is multi-event, so
+        # reject instead of storing garbage topics no query can reach truthfully
+        if drop_wo and re.search(r"[^てで][てで].", drop_wo.group("topic")):
+            drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
             topic = canonical_event_topic(drop_wo.group("topic"))
             if topic is None:

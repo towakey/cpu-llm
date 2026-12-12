@@ -1652,6 +1652,20 @@ wodrop_parse556_ok = all((
     srv.parse_event_write("予約キャンセルした") == ("予約", "予約をキャンセルした"),
     srv.parse_event_write("怒られた") == ("怒られ", "怒られた"),
 ))
+#557 te-compound fusion guard: wo-drop topics with a medial te/de are fused first-verb
+# forms (`カレー食べて映画見た`), not noun objects — reject instead of storing unreachable garbage
+fusion_write = post("カレー食べて映画見た")
+fusion_none = "カレー食べて映画を見た" not in fusion_write
+passive2_write = post("彼氏に振られた")
+passive2_ok = "彼氏に振られた" in post("振られた？")
+borrow_write = post("30日前図書カードを借りた")
+borrow_ok = post("図書カードを借りた？") == "30日前図書カードを借りた。"
+borrow_drop_write = post("草むしり頼んだ")
+borrow_drop_ok = post("草むしり頼んだ？") == "草むしりを頼んだ。"
+print("fusion_none:", fusion_none)
+print("passive2_ok:", passive2_ok)
+print("borrow_ok:", borrow_ok)
+print("borrow_drop_ok:", borrow_drop_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2970,6 +2984,10 @@ result = {
     "season_no_scramble": season_no_scramble,
     "goro_surface_ok": goro_surface_ok,
     "joun_surface_ok": joun_surface_ok,
+    "fusion_none": fusion_none,
+    "passive2_ok": passive2_ok,
+    "borrow_ok": borrow_ok,
+    "borrow_drop_ok": borrow_drop_ok,
     "bare_wkday_date_ok": bare_wkday_date_ok,
     "bare_wkday_future_resolved": bare_wkday_future_resolved,
     "compound_topic_preserved": compound_topic_preserved,

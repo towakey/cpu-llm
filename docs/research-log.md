@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #557: te-compound fusion guard + agent-passive既存確認
+
+probe(round 7/query-side/multi-event): query variants `Xたっけ`/`Xたんだっけ`/`XってVたっけ`/`Xのいつだっけ`/`いつVたっけ`/`昨日何食べたっけ`/`何食べたかな`等ほぼ全て既対応——query側coverageは深部。残narrow gap: `映画見たのいつ`(終助詞なし裸形)、`昨日何食べたかな`(かな終止listing)。te-compound `昨日カレーを食べて映画を見た`はwrite自体は既存chain machineryで受理・experience/listing queryは両topicで正しくechoされるが、action-specific yes/no query(`カレーを食べた？`/`映画を見た？`)はcompound surfaceとaction stemが一致せずhonest unknown——memory exists denial(lying-class)。完全な修正はmulti-event split storageで設計級(te/taは連用形を共有するので分割は機械的だが、chain fixtures `ほうじ茶を飲んで軽食を食べた`等がfused単一event前提で1232 checksに組み込まれており書き換えrisk大)。今回はcorruption側のみ閉じる: wo-drop fusion `カレー食べて映画見た`→topic`カレー食べて映画`/`起きて顔洗った`→`起きて顔` はmedial te/deを持つtopicを拒否してhonest unknown化(ひらがなte/deをmedialに含むobject名詞は実質存在しない)。`彼氏に振られた`はagent-passiveとして既に正しくparse/echoされることを確認(#556 assertionミスだった)。 fixture注意: `昨日`writeはbare-weekday fixture date-listing capと衝突(再検証)、shared-timelineでは遠い過去かtimelessを使う。passive topic重複時echoはmulti-lineになるためassertionは`in`で書く。
+結果: event suite **1236 checks false 0**(+4)、correction/count/realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write 11ms/query 15ms。残frontier: te-compound action-query(設計級multi-event split)、supersede semantics、`映画見たのいつ`裸形、`Xかな`listing終止、range availability、negative action、bare answer anaphora。
+
 ## 2026-12-12 #556: social/transport probe——wo-drop batch 5(`借りた`/`貸した`/`運転した`他)+passive intransitive(`振られた`/`怒られた`)
 
 - probe発見: `本借りた`/`CD借りた`がhonest None——貸借は頻出。`金貸した`はtopic`金貸` corruption、`車運転した`はtopic`車運転` corruption(lying-class)

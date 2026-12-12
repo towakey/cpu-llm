@@ -1473,7 +1473,17 @@ teneg_suru_ok = post("年賀状の印刷した？") == "年賀状の印刷して
 teneg_plain_write_ok = srv.parse_event_write("宿題をやってない") == ("宿題", "宿題をやってない")
 teneg_mada_strip_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってないんだ")
 teneg_negative_classified = srv.event_is_negative("宿題をやってない") and srv.event_is_negative("宿題をやっていないんだ")
-teneg_objectless_rejected = srv.parse_event_write("まだ食べてない") is None
+objless_teneg_write = post("まだ謝ってない")
+objless_teneg_pos_ok = post("謝った？") == "謝ってない。"
+objless_teneg_neg_ok = post("謝ってない？") == "謝ってない。"
+objless_teneg_te_write = post("まだ謝っていない")
+objless_teneg_te_ok = "謝っていない" in post("謝った？")
+objless_teneg_parse_ok = all((
+    srv.parse_event_write("まだ食べてない") == ("食べ", "食べてない"),
+    srv.parse_event_write("まだ帰ってない") == ("帰り", "帰ってない"),
+    srv.parse_event_write("まだ見ていない") == ("見", "見ていない"),
+))
+objless_positive_write_ok = srv.parse_event_write("昨日泳いだ") is not None
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2715,7 +2725,11 @@ result = {
     "teneg_plain_write_ok": teneg_plain_write_ok,
     "teneg_mada_strip_ok": teneg_mada_strip_ok,
     "teneg_negative_classified": teneg_negative_classified,
-    "teneg_objectless_rejected": teneg_objectless_rejected,
+    "objless_teneg_pos_ok": objless_teneg_pos_ok,
+    "objless_teneg_neg_ok": objless_teneg_neg_ok,
+    "objless_teneg_te_ok": objless_teneg_te_ok,
+    "objless_teneg_parse_ok": objless_teneg_parse_ok,
+    "objless_positive_write_ok": objless_positive_write_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #542: objectless negative completion(`まだ食べてない`)
+
+- intransitive negative completion開通: `まだ食べてない`/`寝ていない`/`帰ってない`等25動詞×`てない/ていない`をenumerate表でEVENT_INTRANSITIVE_ACTION_TOPICSに追加(progressive表と同pattern——godan音便は機械生成不能)。write→positive query(`食べた？`)がnegative surfaceをtruthful echo、negative confirmation queryも開通。
+- 設計判断: state negation(`疲れてない`=疲れていない状態、非completion)は意図的に除外——completionとstateの意味混同を避ける。`濡れ`も同理由で除外。
+- test教訓: 同topicに複数negative variant(`謝ってない`/`謝っていない`)があるとpositive queryは複数surface listingを返す——truthfulなのでtestはmembership assertionに。共通動詞は既存fixtureと衝突するので未使用動詞(謝)を選択。
+- 検証: event suite **1177 checks false 0**(新規4件+修正1件)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4ms/query avg 10ms(width256、steady state)。
+- 残件: `Xはまだやってない`は-infix、`もう/全然`等の他aspect adverb topic corruption、te-negativeの`なかった`正規化(godan音便逆変換)、supersede semantics(negative completion後のpositive writeで状態解除)、range availability、causal inference proper。
+
 ## 2026-12-12 #541: negative completion state(`まだXやってない`)+topic corruption lying修正
 
 - **lying-class修正**: `まだ句帳を書いてないんだ`がtopic`まだ句帳`にcorruptしてwriteされ、`句帳を書いた？`が`経験はまだ覚えていません`を返していた——記憶が存在するのにdenial。leading`まだ`をnegative completion限定でstripしtopic抽出を修正。

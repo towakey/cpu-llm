@@ -891,6 +891,20 @@ for _prog_form, _prog_stem in list(EVENT_INTRANSITIVE_PROGRESSIVE.items()):
         EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_casual, _prog_stem)
 EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
 
+# negative completion (`まだ寝てない`/`まだ食べていない`): the event did not happen yet.
+# te-forms are euphony-dependent, so enumerated like the progressive table. state-reading
+# adjectives (`疲れてない` = not tired) are excluded — they are state negation, not completion
+EVENT_INTRANSITIVE_TENEGATIVE_TE = {
+    "寝": "寝て", "起き": "起きて", "走り": "走って", "歩き": "歩いて", "泳ぎ": "泳いで",
+    "遊び": "遊んで", "泣き": "泣いて", "笑い": "笑って", "休み": "休んで", "話": "話して",
+    "歌": "歌って", "踊り": "踊って", "困り": "困って", "謝り": "謝って", "働き": "働いて",
+    "帰り": "帰って", "行き": "行って", "食べ": "食べて", "飲み": "飲んで", "読み": "読んで",
+    "書き": "書いて", "見": "見て", "買い": "買って", "使い": "使って", "聞き": "聞いて",
+}
+for _teneg_topic, _teneg_te in EVENT_INTRANSITIVE_TENEGATIVE_TE.items():
+    EVENT_INTRANSITIVE_ACTION_TOPICS[_teneg_te + "ない"] = _teneg_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[_teneg_te + "いない"] = _teneg_topic
+
 # excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
 for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎた"] = excess_topic

@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #561: negative movement/potential lexicon + ni-drop negative
+
+probe(negative action/symptom round): negative intransitive machineryは存在したがtimeless negativeは設計上reject("day-precision必須"——正当)。真のgap: (1)**`行かなかった`がlexicon未収録**——`昨日行かなかった`すらNone。(2)ら抜き`寝れなかった`未収録(寝られなかったのみ)。(3)**ni-drop negative `昨日学校行かなかった`**——surrogate`学校行った`はEVENT_INTRANSITIVE_WRITE_REに載らない(ni-dropは別frame)でNone。修正: `行かなかった`/`行きませんでした`/`寝れなかった`/`寝れませんでした`をINTRANSITIVE_NEGATIVE_TO_POSITIVEに追加。parse_negative_intransitive_writeにni-drop fallback追加——canonical`昨日学校に行かなかった`(positive ni-dropのに-insertionと一致)。`来なかった`はbare`来た`がintransitiveに載らない(行き先ambiguous)ので対象外。retrieval確認: negative confirmation query `行かなかった？`echo、`行った？`positive queryにもnegative surface echo(truthful)。design gap記録: object付き`パン屋行った？`はnegative memoryがtopic`行き`にindexされるためhonest unknown——negative eventのmulti-topic indexは設計級。symptom states(`お腹すいた`/`頭痛い`)は全てhonest None——present symptom timelessは設計級frontier。
+結果: event suite **1257 checks false 0**(+4)、correction/count false 0、realworld無退行、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write 16ms/query 18ms(noise帯)。残frontier: symptom states、negative object付きquery、habitual/progressive、te-compound action-query、supersede。
+
 ## 2026-12-12 #560: directional te-iku + contraction extensions
 
 probe(contraction/directional round): `ちゃった`系は既対応だったがgap散在——`読んじゃったよ`(よ終止でcontraction rewrite不発)、`食べちゃいました`(polite)、**directional te-iku全般`パン買ってきた`/`カレー食べてきた`がhonest None**(日常的に極めて高頻度)。修正: (1)`ちゃった/んじゃった`lookaheadを`よ?`許容に拡張——`読んじゃったよ`→`読んだよ`→既存よ-stripで`読んだ`。(2)`ちゃいました`→`ました`。(3)**te-iku rewrite`てきた`→`た`/`んできた`→`んだ`/`てきました`→`ました`**——ておいた rewriteと同じstem trick(てはmain verbのte-form所属なのでgodan/ichidan両対応)。帰ってきた等のcome-back nuanceはadjunctで中核eventは行為自体——truthful。`行ってきた`はni-drop movement frame所有なので`(?<!行っ)`で除外——`コンビニ行ってきた`既存canonical不変。`見てきた`等objectlessも開通。te-kuru未来形(`行ってくる`)はfuture-orientedで unsupported維持。

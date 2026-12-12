@@ -1799,6 +1799,8 @@ def parse_negative_movement_write(normalized):
 
 
 INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
+    "行かなかった": "行った", "行きませんでした": "行きました",
+    "寝れなかった": "寝た", "寝れませんでした": "寝ました",
     "疲れなかった": "疲れた", "疲れませんでした": "疲れました",
     "寝なかった": "寝た", "寝ませんでした": "寝ました",
     "寝られなかった": "寝た", "寝られませんでした": "寝ました",
@@ -1975,7 +1977,23 @@ def parse_negative_intransitive_write(normalized):
             continue
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(surrogate)
         if not intransitive:
-            continue
+            # ni-drop negative movement (`昨日学校行かなかった`): the surrogate `学校行った`
+            # is the casual particle-less shape the positive ni-drop frame owns — same
+            # canonicalization with に so retrieval stays uniform
+            ni_drop = re.fullmatch(
+                r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+                r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った)(?:の)?。?",
+                surrogate,
+            )
+            if not ni_drop or re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
+                continue
+            time_word = negative_write_time(ni_drop)
+            if time_word is None:
+                return None
+            ni_topic = canonical_event_topic(ni_drop.group("topic"))
+            if ni_topic is None:
+                continue
+            return EVENT_INTRANSITIVE_ACTION_TOPICS["行った"], time_word + ni_topic + "に" + negative_action
         time_word = negative_write_time(intransitive)
         if time_word is None or intransitive.groupdict().get("quantity"):
             return None

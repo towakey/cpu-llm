@@ -1711,6 +1711,18 @@ print("teiku_ok:", teiku_ok)
 print("teiku_movement_kept:", teiku_movement_kept)
 print("chaimashita_ok:", chaimashita_ok)
 print("jattayo_ok:", jattayo_ok)
+#561 negative movement/potential: `昨日X行かなかった` canonicalizes with に like positive
+# ni-drop; ら抜き `寝れなかった` anchors on 寝た
+negmove_write = post("25日前パン屋行かなかった")
+negmove_ok = post("パン屋行かなかった？") == "25日前パン屋に行かなかった。"
+negmove_positive_echo = "行かなかった" in post("行った？")
+negpot_write = post("26日前寝れなかった")
+negpot_ok = "26日前寝れなかった" in post("寝れなかった？")
+negpot_nemure_ok = srv.parse_event_write("昨日眠れなかった") == ("寝", "昨日眠れなかった")
+print("negmove_ok:", negmove_ok)
+print("negmove_positive_echo:", negmove_positive_echo)
+print("negpot_ok:", negpot_ok)
+print("negpot_nemure_ok:", negpot_nemure_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3034,6 +3046,10 @@ result = {
     "daypart_evening_ok": daypart_evening_ok,
     "daypart_nonsense_gone": daypart_nonsense_gone,
     "daypart_compound_kept": daypart_compound_kept,
+    "negmove_ok": negmove_ok,
+    "negmove_positive_echo": negmove_positive_echo,
+    "negpot_ok": negpot_ok,
+    "negpot_nemure_ok": negpot_nemure_ok,
     "teiku_ok": teiku_ok,
     "teiku_movement_kept": teiku_movement_kept,
     "chaimashita_ok": chaimashita_ok,

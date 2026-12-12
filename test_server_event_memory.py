@@ -1432,6 +1432,13 @@ adjunct_doko_ok = "映画館で見た" in adjunct_doko
 adjunct_dare = post("誰と狂言を見た？")
 adjunct_dare_ok = "友達と" in adjunct_dare
 adjunct_unknown_ok = "まだ覚えていません" in post("どこで天ぷらを食べた？")
+causal_write = post("171日前人形浄瑠璃を疲れて見た")
+causal_nande_query = post("なんで人形浄瑠璃を見たの？")
+causal_nande_ok = causal_nande_query == "171日前人形浄瑠璃を疲れて見た。"
+causal_doushite_query = post("どうして人形浄瑠璃を見たの？")
+causal_doushite_ok = causal_doushite_query == causal_nande_query
+causal_polite_query = post("何で人形浄瑠璃を見たのですか？")
+causal_polite_ok = causal_polite_query == causal_nande_query
 infix_count_ok = "狂言を" in post("狂言を何回見た？") and "まだ覚えていません" not in post("狂言を何回見た？")
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
@@ -2652,6 +2659,11 @@ result = {
     "adjunct_doko_ok": adjunct_doko_ok,
     "adjunct_dare_ok": adjunct_dare_ok,
     "adjunct_unknown_ok": adjunct_unknown_ok,
+    "causal_write_exact": causal_write == "はい。",
+    "causal_nande_ok": causal_nande_ok,
+    "causal_doushite_ok": causal_doushite_ok,
+    "causal_polite_ok": causal_polite_ok,
+    "causal_nande_actual": causal_nande_query,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,

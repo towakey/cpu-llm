@@ -5604,7 +5604,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
 
 COUNT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^何回[、]?")
 TEMPORAL_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?")
-ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこへ|誰と|だれと|誰が|だれが|何で|なんで|なにで)[、]?")
+ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこへ|誰と|だれと|誰が|だれが|どうして|何で|なんで|なにで)[、]?")
 
 
 def parse_count_experience_query(content):
@@ -5650,6 +5650,10 @@ def parse_temporal_experience_query(content):
         casual = parse_experience_casual_query(rest)
         if casual:
             return casual
+    # causal explanatory ending (`何で寝たの？`): the の is the explanation marker, not content.
+    # strip it only behind an explicit causal lead; bare explanatory queries stay conservative
+    if re.match(r"^(?:どうして|何で|なんで)[、]?", content):
+        content = re.sub(r"の(?:ですか)?[?？]$", "？", content)
     # adjunct questions (`どこで/誰と映画を見た？`) — the stored surfaces carry the adjuncts, so the
     # plain experience answer answers the question. without this the query hit the topic index
     # empty-handed and answered `まだ覚えていません` for events that DO exist — a lying response
@@ -5742,6 +5746,8 @@ def casual_structured_query_body(content):
     # correction-significant prefixes (いや/ごめん) never appear on query-shaped input here
     content = strip_trailing_noise(content.strip())
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", content)
+    if re.match(r"^(?:どうして|何で|なんで)[、]?", content):
+        content = re.sub(r"の(?:ですか)?[?？]$", "？", content)
     # inverted when-queries (`映画見たのいつだっけ？`/`映画いつ見た？`) resolve to the topic, but
     # the positive-confirmation filter would otherwise match the mangled interrogative surface
     # against events and empty the result — a lying response. rewrite to the canonical body

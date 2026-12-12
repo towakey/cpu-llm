@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #539: causal explanatory query(`何でXの？`)
+
+- causal query loop開通: `なんで/どうして/何で` leadをadjunct query leadに追加し、explanatory endingの`の`/`のですか`をcausal lead限定で剥がしてから既存adjunct-surface retrievalへ接続。`なんで人形浄瑠璃を見たの？`が`まだ覚えていません`を返さず記憶surface(`171日前人形浄瑠璃を疲れて見た`)を返す。stripはcausal lead明示時のみ——bare`Xしたの？`の保守的readingは変更しない。
+- honest limitation: causal inferenceではない。答えは既存adjunct-surface挙動の返却で、理由の抽出・検証はしない。causal surface無しで書かれたeventへの`なんで`質問はplain eventを返し得る——これは`の`無しcausal形の既存挙動と同じで、reason抽出は設計級の残件。
+- test教訓: causal fixtureに`昨日`を使うとbare weekday fixture(`金曜日に能楽を見た`→当日金曜解決で同日)とdate listing capで衝突しbare_wkday_date_okが落ちた。新規fixtureは遠い`171日前`frameで隔離——same-day fixture混入はcommit前にbatteryで検出。
+- 検証: event suite **1155 checks false 0**(新規5件含む)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4ms/query avg 12ms(width256)。
+- 残件: causal inference proper(reason extraction/verification)、negative state(`まだXしてない`/`空いてない`)、range availability、correction中noise、ひらがな-only write。
+
 ## 2026-12-12 #538: availability state/query loop(`日曜は空いてる`)
 
 - availability loop開通: declarative `日曜は空いてる`/`空いています`/`あいてる`をfuture stateとして記憶し、`日曜は空いてる？`/`暇？`/`ひま？`で応答。裸曜日の助詞落ちはquery-localでだけ許容(write側のcompound topic保護を維持)。

@@ -1732,6 +1732,30 @@ compnidrop_bare_ok = srv.parse_event_write("コンビニ行った") == ("コン�
 print("compnidrop_ok:", compnidrop_ok)
 print("compnidrop_haha_ok:", compnidrop_haha_ok)
 print("compnidrop_bare_ok:", compnidrop_bare_ok)
+#563 symptom intransitives: bare noun+symptom-adjective contractions (`頭痛かった`/`お腹すいた`/
+# `喉乾いた`/`眠い`) write as intransitive events, and the yes/no query echo matches — this required
+# reordering parse_positive_casual_event_query so the intransitive frame runs before the wo-frame,
+# which otherwise fabricated `Xをかった` garbage queries (lying denial). `頭が痛い` keeps the
+# pre-existing symptom-frame topic `頭`; the bare contraction `頭痛い` indexes under `頭痛`
+symp_zutsu_write = post("28日前頭痛かった")
+symp_zutsu_ok = "28日前頭痛かった" in post("頭痛かった？")
+symp_zutsu_exp_ok = "28日前頭痛かった" in post("頭痛の経験は？")
+symp_hara_ok = srv.parse_event_write("お腹すいた") == ("お腹", "お腹すいた")
+symp_hara_ga_ok = srv.parse_event_write("お腹がすいた") == ("お腹", "お腹がすいた")
+symp_nodo_write = post("27日前喉乾いた")
+symp_nodo_ok = "27日前喉乾いた" in post("喉乾いた？")
+symp_nemui_write = post("眠い")
+symp_nemui_ok = post("眠い？") == "眠い。"
+symp_nemukatta_ok = srv.parse_event_write("眠たかった") == ("眠", "眠たかった")
+symp_azu_ga_ok = srv.parse_event_write("頭が痛かった") == ("頭", "頭が痛かった")
+print("symp_zutsu_ok:", symp_zutsu_ok)
+print("symp_zutsu_exp_ok:", symp_zutsu_exp_ok)
+print("symp_hara_ok:", symp_hara_ok)
+print("symp_hara_ga_ok:", symp_hara_ga_ok)
+print("symp_nodo_ok:", symp_nodo_ok)
+print("symp_nemui_ok:", symp_nemui_ok)
+print("symp_nemukatta_ok:", symp_nemukatta_ok)
+print("symp_azu_ga_ok:", symp_azu_ga_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3078,6 +3102,14 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "symp_zutsu_ok": symp_zutsu_ok,
+    "symp_zutsu_exp_ok": symp_zutsu_exp_ok,
+    "symp_hara_ok": symp_hara_ok,
+    "symp_hara_ga_ok": symp_hara_ga_ok,
+    "symp_nodo_ok": symp_nodo_ok,
+    "symp_nemui_ok": symp_nemui_ok,
+    "symp_nemukatta_ok": symp_nemukatta_ok,
+    "symp_azu_ga_ok": symp_azu_ga_ok,
     "bare_wkday_date_ok": bare_wkday_date_ok,
     "bare_wkday_future_resolved": bare_wkday_future_resolved,
     "compound_topic_preserved": compound_topic_preserved,

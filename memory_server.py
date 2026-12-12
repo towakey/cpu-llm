@@ -863,6 +863,10 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
     "痩せた": "痩せ", "痩せました": "痩せ", "太った": "太り", "太りました": "太り", "咲いた": "咲き", "咲きました": "咲き",
     "振られた": "振られ", "振られました": "振られ", "怒られた": "怒られ", "怒られました": "怒られ", "褒められた": "褒められ", "褒められました": "褒められ", "叱られた": "叱られ", "叱られました": "叱られ",
+    "頭痛い": "頭痛", "頭痛かった": "頭痛", "頭が痛い": "頭", "頭が痛かった": "頭",
+    "お腹すいた": "お腹", "お腹がすいた": "お腹", "お腹空いた": "お腹", "おなかすいた": "お腹",
+    "喉乾いた": "喉", "喉が乾いた": "喉", "喉渇いた": "喉", "のど乾いた": "喉",
+    "眠い": "眠", "眠かった": "眠", "眠たい": "眠", "眠たかった": "眠",
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
@@ -5714,7 +5718,7 @@ def parse_positive_casual_event_query(content):
     infix_adj = re.search(r"(?<=を)(?:誰と|だれと|どこで|どこに|どこへ)", content)
     if infix_adj:
         content = content[:infix_adj.start()] + content[infix_adj.end():]
-    return parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content) or parse_positive_intransitive_casual_event_query(content)
+    return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 
 def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):

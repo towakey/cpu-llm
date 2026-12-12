@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #563: symptom intransitives + positive-query frame ordering
+
+### 目的
+
+- 体調・生理状態の縮約形(`頭痛かった`/`お腹すいた`/`喉乾いた`/`眠い`)は日常会話で頻出だが非対応だった
+- 既存の symptom frame は `頭が痛い` のが-form のみカバーし、が-less 縮約形は write 自体が None
+
+### 変更
+
+- EVENT_INTRANSITIVE_ACTION_TOPICS に symptom 語彙を追加: `頭痛い/頭痛かった`(topic 頭痛)、`お腹すいた`系(topic お腹)、`喉乾いた`系(topic 喉)、`眠い/眠かった/眠たい/眠たかった`(topic 眠)
+- `頭が痛い/頭が痛かった` は既存 symptom frame が topic 頭 で先に処理するため、intransitive 側の topic も 頭 に揃えた(初版は 頭痛 で write/query の index 不整合による退行を起こした)
+- **parse_positive_casual_event_query の frame 順序を変更**: intransitive を先頭へ。従来は wo-frame が先に走り、`頭痛かった？` を object 頭痛 + 動詞 `かった` の garbage query(`昨日頭痛をかった`)と誤解析して lying denial していた。intransitive は parse_event_write での再検証 guard があるため先に試しても安全(非intransitive なら None で fallthrough)
+
+### 結果
+
+- `28日前頭痛かった` write → `頭痛かった？` で `28日前頭痛かった。` と正しく echo、timed prefix 保持
+- `お腹すいた`/`喉乾いた`/`眠い` も write→yes/no loop 閉通、`眠い？`→`眠い。`
+- event suite 1017 keys false 0(+8 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 25ms
+- `桜咲いた`(#554)の yes/no denial は topic が 桜 で values に無い別原因で依然非対応(既存 limitation、今回は踏まない)
+
+### honest limitation
+
+- `頭痛`系と `頭が痛い`系は topic が別(頭痛 vs 頭)で cross-form 照合は非対応。bare 縮約形と が-form の統一は canonicalization 設計級
+- 現在形 symptom の意味論(今日限定の時間解釈)は symptom frame 側の既存設計に従う
+
 ## 2026-12-12 #562: companion ni-drop
 
 probe(social/communication round): social writesはほぼ全て既対応(`友達と遊んだ`/`Xに電話した`/`友達が来た`/`みんなで飲んだ`/`一人で映画見た`等)——coverage深部。唯一のcorruption: **companion+place ni-drop fusion**`友達とコンビニ行った`→topic`友達とコンビニ`。に-form `友達とカラオケに行った`は正しくcompanion付きcanonicalになるのにparticle-less形だけfusion。修正: ni-drop regexにEVENT_COMPANION_COREのoptional companion slot追加——canonical surfaceはcompanion再 emitでに-formと完全一致(`友達とコンビニに行った`)。retrieval/echoは既存machineryがそのまま機能。

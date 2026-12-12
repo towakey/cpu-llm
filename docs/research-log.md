@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #544: は-infix negative completion(`Xはまだやってない`)+`やった` wo-drop lexicon
+
+- は-infix開通: `宿題はまだやってない`/`レポートは書いてない`がcanonicalizeしてwrite可能に。drop-wo lexiconにte-negative形を追加——te-stemは音便依存でpast形から機械導出不能(`書いた`godan vs `見た`ichidan)なのでintransitive表と同じくenumerate設計。`やった/やりました`もpositive lexiconに追加(`宿題やった`自体が unsupportedだった)。
+- infix aspect adverb strip: `Xはまだ`/`Xを全然`のinfix位置でもobject frameがadverbをactionに呑み込みecho matchingのstem比較が壊れる同class corruption——negative completion限定でparticle直後の`まだ/全然/ぜんぜん/全く/まったく`をstrip。
+- test教訓: `絵葉書`はpolarity suite既存fixtureと衝突——object名も共通語は避け`暑中見舞い`/`住民票`を選択。fixture衝突はbattery即検出。
+- 検証: event suite **1186 checks false 0**(新規4件)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4-16ms/query avg 10-18msでrun間変動( stash比較でHEAD同一——変更起因でなくVM負荷noise。実用域内)。
+- 残件: `もう`infix(`チケットはもう買ってない`——not-anymore意味区別も未解決)、supersede semantics、range availability、causal inference proper、correction中noise。
+
 ## 2026-12-12 #543: negative completion補完——aspect adverb corruption+voiced godan+ないんだ正規化
 
 - **aspect adverb corruption修正(lying-class)**: `全然宿題をやってない`がtopic`全然宿題`でcorrupt writeされていた。#541の`まだ`stripを`全然/ぜんぜん/全く/まったく`に拡張——negative-polarity adverbはpositive意味を持たないのでstripは安全。objectless(`全然読んでない`)にも効く。

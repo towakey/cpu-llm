@@ -1492,6 +1492,18 @@ adverb_mattaku_ok = srv.parse_event_write("全く進んでない") is None or sr
 nda_teneg_write = post("まだ飲んでいないんだ")
 nda_teneg_ok = post("飲んだ？") == "飲んでいない。"
 nda_teneg_canonical_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってない")
+hainfix_teneg_write = post("暑中見舞いはまだ書いてない")
+hainfix_teneg_ok = post("暑中見舞いを書いた？") == "暑中見舞いを書いてない。"
+hainfix_wodrop_ok = post("暑中見舞い書いた？") is not None
+hainfix_wo_infix_write = post("住民票をまだ出してない")
+hainfix_wo_infix_ok = post("住民票を出した？") == "住民票を出してない。"
+hainfix_parse_ok = all((
+    srv.parse_event_write("宿題はやってない") == ("宿題", "宿題をやってない"),
+    srv.parse_event_write("宿題はまだやってない") == ("宿題", "宿題をやってない"),
+    srv.parse_event_write("宿題は全然やっていない") == ("宿題", "宿題をやっていない"),
+    srv.parse_event_write("本は読んでない") == ("本", "本を読んでない"),
+))
+yatta_wodrop_ok = srv.parse_event_write("宿題やった") == ("宿題", "宿題をやった")
 adverb_corruption_gone = all(
     (srv.parse_event_write(form) or ("",))[0] == "宿題"
     for form in ("全然宿題をやってない", "ぜんぜん宿題をやってない", "全く宿題をやってない")
@@ -2747,6 +2759,10 @@ result = {
     "nda_teneg_ok": nda_teneg_ok,
     "nda_teneg_canonical_ok": nda_teneg_canonical_ok,
     "adverb_corruption_gone": adverb_corruption_gone,
+    "hainfix_teneg_ok": hainfix_teneg_ok,
+    "hainfix_wo_infix_ok": hainfix_wo_infix_ok,
+    "hainfix_parse_ok": hainfix_parse_ok,
+    "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,

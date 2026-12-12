@@ -792,6 +792,18 @@ EVENT_DROP_WO_ACTIONS = (
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "咲きました", "咲いた", "ひきました", "ひいた",
+    "やりました", "やった",
+)
+# te-negative completion forms of the drop-wo lexicon (`宿題はやってない`/`レポートは書いてない`):
+# te-stems are euphony-dependent and cannot be derived from the past form (`書いた` godan vs
+# `見た` ichidan), so enumerated per verb like the intransitive tables
+EVENT_DROP_WO_TENEG_TE = {
+    "見て", "観て", "食べて", "飲んで", "読んで", "書いて", "作って", "買って",
+    "聞いて", "使って", "洗って", "送って", "渡して", "開いて", "閉めて", "始めて",
+    "片付けて", "もらって", "やって", "打って",
+}
+EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
+    te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
 )
 
 EVENT_MO_WRITE_RE = re.compile(
@@ -2163,6 +2175,11 @@ def parse_event_write(content):
     # stripping them loses nothing; leaving them corrupts the topic the same way (`全然宿題`)
     if re.match(r"^(?:まだ|全然|ぜんぜん|全く|まったく)", content.strip()) and re.search(r"(?:てない|ていない|でない|でいない)(?:んだ|の)?。?$", content.strip()):
         content = re.sub(r"^\s*(?:まだ|全然|ぜんぜん|全く|まったく)", "", content.strip())
+    # infix aspect adverbs (`宿題はまだやってない`/`宿題を全然やってない`): same corruption class —
+    # the object frame swallows the adverb into the action and echo matching then compares
+    # the wrong stem. limited to negative-completion sentences where they are unambiguous
+    if re.search(r"(?:てない|ていない|でない|でいない)(?:んだ|の)?。?$", content.strip()):
+        content = re.sub(r"(?<=[はを])(?:まだ|全然|ぜんぜん|全く|まったく)", "", content.strip())
     content = resolve_bare_weekend(content)
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     # quantity normalization happens inside normalize_event_text, so counter-compound

@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #541: negative completion state(`まだXやってない`)+topic corruption lying修正
+
+- **lying-class修正**: `まだ句帳を書いてないんだ`がtopic`まだ句帳`にcorruptしてwriteされ、`句帳を書いた？`が`経験はまだ覚えていません`を返していた——記憶が存在するのにdenial。leading`まだ`をnegative completion限定でstripしtopic抽出を修正。
+- negative completion loop開通: object frame(`宿題をやってない`/`やってないんだ`)+suru frame(`掃除してない`)でplain/んだ両形write可能に。`event_is_negative`を`てない|ていない`endingに拡張し、positive query(`書いた？`)がnegative surfaceをtruthfulにecho、negative confirmation query(`書いてない？`)も開通。suru_event_action_partsに`してない`系ending追加——parts分割不能でpositive echoがfilter落ちしていた連鎖を修正。
+- correction`いや、食べてない`は既存normalize_te_negative(correction限定)で`食べなかった`に正規化され既に動作——write pathとは独立に機能していたことを確認。
+- scope制限: objectless`まだ食べてない`はintransitive frame未対応でhonest reject維持(test固定)。`Xはまだやってない`のは-infix、godan te-negativeの`なかった`正規化(行ってない→行かなかったは音便逆変換が必要)、`もう/全然`等の他aspect adverb topic corruptionは残件。progressive`まだ見てる`は意味保持のためstrip対象外。
+- 検証: event suite **1173 checks false 0**(新規10件含む)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4ms/query avg 10ms(width256、warm-up除くsteady state)。
+- 残件: objectless/infix negative completion、`てないんだ`/`てない`のsurface variant正規化(query `書いてない？`がstored`書いてないんだ`にexact一致しない)、range availability、causal inference proper、correction中noise。
+
 ## 2026-12-12 #540: negative availability state(`空いてない`)
 
 - negative availability loop開通: `25日後は空いてない`/`空いていない`/`あいてない`/`あいていない`(ひらがな含む)をnot-free stateとして記憶。positive query`空いてる？`に`いいえ。`+surface、negative query`空いてない？`に`はい。`+surfaceで両極truthfulに応答。explicit free記憶がある日のnegative queryは`いいえ。`+free surface、予定のみの日はyes/noをcommitせず`予定があります`+件数/内容(#538のhedge設計をnegative極にも拡張)、無記憶はhonest unknown。

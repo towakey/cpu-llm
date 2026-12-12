@@ -1461,6 +1461,19 @@ causal_doushite_ok = causal_doushite_query == causal_nande_query
 causal_polite_query = post("何で人形浄瑠璃を見たのですか？")
 causal_polite_ok = causal_polite_query == causal_nande_query
 infix_count_ok = "狂言を" in post("狂言を何回見た？") and "まだ覚えていません" not in post("狂言を何回見た？")
+teneg_write = post("まだ家計簿をつけてない")
+teneg_pos_query = post("家計簿をつけた？")
+teneg_pos_ok = teneg_pos_query == "家計簿をつけてない。"
+teneg_neg_query = post("家計簿をつけてない？")
+teneg_neg_ok = teneg_neg_query == "家計簿をつけてない。"
+teneg_nda_write = post("まだ確定申告書を出してないんだ")
+teneg_nda_ok = post("確定申告書を出した？") == "確定申告書を出してないんだ。"
+teneg_suru_write = post("まだ年賀状の印刷してない")
+teneg_suru_ok = post("年賀状の印刷した？") == "年賀状の印刷してない。"
+teneg_plain_write_ok = srv.parse_event_write("宿題をやってない") == ("宿題", "宿題をやってない")
+teneg_mada_strip_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってないんだ")
+teneg_negative_classified = srv.event_is_negative("宿題をやってない") and srv.event_is_negative("宿題をやっていないんだ")
+teneg_objectless_rejected = srv.parse_event_write("まだ食べてない") is None
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2693,6 +2706,16 @@ result = {
     "causal_doushite_ok": causal_doushite_ok,
     "causal_polite_ok": causal_polite_ok,
     "causal_nande_actual": causal_nande_query,
+    "teneg_write_exact": teneg_write == "はい。",
+    "teneg_pos_ok": teneg_pos_ok,
+    "teneg_pos_actual": teneg_pos_query,
+    "teneg_neg_ok": teneg_neg_ok,
+    "teneg_nda_ok": teneg_nda_ok,
+    "teneg_suru_ok": teneg_suru_ok,
+    "teneg_plain_write_ok": teneg_plain_write_ok,
+    "teneg_mada_strip_ok": teneg_mada_strip_ok,
+    "teneg_negative_classified": teneg_negative_classified,
+    "teneg_objectless_rejected": teneg_objectless_rejected,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,

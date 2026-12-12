@@ -767,7 +767,7 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|た|だ))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|ていない|てない|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -775,7 +775,7 @@ EVENT_SURU_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|していない|してない|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1536,7 +1536,10 @@ def event_is_future(event):
 
 def event_is_negative(event):
     rest = event[len(event_time_prefix(event)):]
-    return bool(re.search(r"(?:ませんでした|ません|なかった)$", rest))
+    # `てない`/`ていない` are the casual negative-completion forms of the same non-occurrence
+    # assertion (`宿題をやってないんだ`) — correction and positive-answer logic must treat them
+    # as negative exactly like `やらなかった`, or positive queries deny memories that exist
+    return bool(re.search(r"(?:ませんでした|ません|なかった|てない|ていない)(?:んだ|の)?$", rest))
 
 
 def event_write_date(event):
@@ -2132,6 +2135,12 @@ ARRANGED_FUTURE_VERBS = {
 
 
 def parse_event_write(content):
+    # leading `まだ` on negative-completion writes (`まだ宿題をやってないんだ`) is an aspect
+    # adverb, not part of the topic — without stripping it the object frame fuses it into
+    # the topic (`まだ宿題`) and every later topic query denies a memory that exists.
+    # negative-ending-only: progressive `まだ見てる` keeps its (unsupported) shape
+    if re.match(r"^まだ", content.strip()) and re.search(r"(?:てない|ていない)(?:んだ|の)?。?$", content.strip()):
+        content = re.sub(r"^\s*まだ", "", content.strip())
     content = resolve_bare_weekend(content)
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
@@ -4877,7 +4886,7 @@ def intransitive_event_action_parts(topic, event):
 
 def suru_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
-    for action in ("しました", "しませんでした", "しなかった", "していました", "していた", "しています", "している", "してた", "してる", "した"):
+    for action in ("しました", "しませんでした", "しなかった", "していませんでした", "していなかった", "していない", "してない", "していました", "していた", "しています", "している", "してた", "してる", "した"):
         if not rest.endswith(action):
             continue
         stem = rest[:-len(action)]
@@ -5297,7 +5306,7 @@ def retimed_event_text(event, time_word, count=None):
 def parse_negative_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
-    if not re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+    if not re.search(r"(?:なかった|ませんでした|てない|ていない)(?:か)?？$", content):
         return None
     probe = re.sub(r"(?:か)?？$", "", content)
     frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
@@ -5347,7 +5356,7 @@ def parse_experience_casual_query(content):
     # with an indexed one mis-segments to the indexed topic
     # exact negative-surface confirmation (`行かなかった？`) is memory-guided: negative
     # memory does not imply positive occurrence, so match only the stored negative surface
-    if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
+    if re.search(r"(?:なかった|ませんでした|てない|ていない)(?:か)?？$", content):
         for topic, events in experience_index.items():
             if topic.startswith("__"):
                 continue

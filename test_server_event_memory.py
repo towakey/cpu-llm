@@ -1519,6 +1519,19 @@ uso_iya_write = post("昨日饅頭を食べた")
 uso_iya_delete = post("いや、嘘w")
 uso_iya_ok = "饅頭を食べた" not in post("饅頭を食べた？")
 uso_gate_ok = not srv.is_correction("嘘ついた")
+intj_maji_write = post("マジで冷やし中華を食べた")
+intj_maji_ok = post("冷やし中華を食べた？") == "冷やし中華を食べた。"
+intj_iya_write = post("いやー肉じゃがを食べた")
+intj_iya_ok = post("肉じゃがを食べた？") == "肉じゃがを食べた。"
+intj_tui_write = post("つい筑前煮を食べちゃった")
+intj_tui_ok = post("筑前煮を食べた？") == "筑前煮を食べた。"
+intj_parse_ok = all((
+    srv.parse_event_write("ガチで豚汁を作った") == ("豚汁", "豚汁を作った"),
+    srv.parse_event_write("思わず泣いちゃった") == ("泣き", "泣いた"),
+    srv.parse_event_write("なんか疲れた") == ("疲れ", "疲れた"),
+    srv.parse_event_write("ついさっきカレー食べた") == ("カレー", "さっきカレーを食べた"),
+))
+intj_uncertain_kept = srv.parse_event_write("コーヒーなんか飲んだ") is None
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2778,6 +2791,11 @@ result = {
     "uso_w_ok": uso_w_ok,
     "uso_iya_ok": uso_iya_ok,
     "uso_gate_ok": uso_gate_ok,
+    "intj_maji_ok": intj_maji_ok,
+    "intj_iya_ok": intj_iya_ok,
+    "intj_tui_ok": intj_tui_ok,
+    "intj_parse_ok": intj_parse_ok,
+    "intj_uncertain_kept": intj_uncertain_kept,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

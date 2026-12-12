@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #546: emphasis/filler interjection corruption batch(`マジで`/`ガチで`/`いやー`/`つい`/`思わず`/`なんか`)
+
+- probe: `マジでカレー食べた`がevent surface`カレーをマジで食べた`に corruption(-で終わりがplace adjunct誤読、#534と同クラスだが今回はwrite内leading位置)、`いやーカレー食べた`はtopic`いやーカレー`化、`ついカレー食べちゃった`はtopic`ついカレー`化——全てlying-class
+- 修正: EVENT_LEAD_ADVERB_REに`マジで|まじで|ガチで|がちで|いやー|いやぁ|思わず|なんか|なんだか|つい(?!さっき|に)`追加。`つい`は`ついさっき`(time word)/`ついに`(既存adverb)をlookaheadで保護
+- `なんか疲れた`/`思わず泣いちゃった`はhonest Noneから開通。mid-position`コーヒーなんか飲んだ`のuncertain marker rejectは維持(leading stripのみなので無干渉、test固定)
+- `いやー`はcorrection gate(`^いや`)に先にマッチするがcorrection parseが失敗してwrite pathへfall through——end-to-endで正しくwrite確認済み
+- 結果: event suite **1196 checks false 0**(+5)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 9ms/query avg 15ms(実用域内)
+- honest note: 非leading位置の`カレーをマジで食べた`明示入力は稀なので未対応。supersede semantics(`まだやってない`→`やった`で両方listing)は設計級残件としてprobe確認済み
+
 ## 2026-12-12 #545: adverb corruption(`ようやく`/`無事に`) + correction noise(`嘘w`)bare delete
 
 - probe: `ようやくレポートを書いた`のtopicが`ようやくレポート`に corruption(lying-class)、`無事に着いた`はtopic`無事`に corruption。`やっと`等は既存lead-adverb strip対象だったが`ようやく`/`無事に`が抜けていた

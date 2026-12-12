@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #538: availability state/query loop(`日曜は空いてる`)
+
+- availability loop開通: declarative `日曜は空いてる`/`空いています`/`あいてる`をfuture stateとして記憶し、`日曜は空いてる？`/`暇？`/`ひま？`で応答。裸曜日の助詞落ちはquery-localでだけ許容(write側のcompound topic保護を維持)。
+- truthful semantics: explicit `忙しい`なら`いいえ`、explicit `空いてる/暇/休み`なら`はい`、通常予定は空き無しと断言せず`予定があります`+件数/内容、何も無ければ「予定は覚えていない」——absence of evidenceをfreeと嘘判定しない。range(`来週`)は部分週推理が必要なのでhonest capability limit。
+- 連鎖bug修正: `日曜の予定は？`がgenitive bare weekdayをtopic誤認してexperience queryへcanonicalize、`暇だ`がterminal copulaでfuture classificationを外れてpast yearへmisdate。両方修正。availability listingは5件超で件数のみ(実用応答長制御)、`疲れている`は予定と混同しない。
+- test hardening: 週/曜日fixturesをfar-future isolated frame化——real calendar進行でrelative fixturesがcapped listingへ混入する既存date sensitivityを解消。
+- 検証: event suite **1150 checks false 0**(新規26件含む)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU latency write avg 4ms/query avg 10ms(width256)。
+- 残件: range availability(`来週空いてる？`)、partial scheduleからの空き時間推論、negative state(`空いてない`)、助詞無しdeclarative(`日曜空いてる`)は設計保留。
+
 ## 2026-12-12 #537: postponement leading interjection`あ、でも`
 
 - realistic full form`あ、でも買い物やっぱ日曜に変えた`がleading interjectionで落ちる——postponement入口でscoped strip(句読点optional——実入力は`でも買`のように句読点無し)。redate正しく`12月13日`へ。診断注意: parse_postponement直接testはmemory空だとcandidate gateで常にNone——HTTP flow必須。

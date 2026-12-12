@@ -1526,7 +1526,8 @@ def event_is_future(event):
         return True
     if rest.rstrip("。").endswith("の予約"):
         return True
-    if rest.rstrip("。").endswith(("忙しい", "暇", "疲れている", "疲れています")):
+    availability_rest = re.sub(r"(?:だ|です)$", "", rest.rstrip("。"))
+    if availability_rest.endswith(("忙しい", "暇", "疲れている", "疲れています", "空いてる", "空いている", "空いています", "空いてます", "あいてる", "あいている", "あいています", "あいてます")):
         return True
     if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:だ|です)?。?", rest):
         return True
@@ -2352,14 +2353,14 @@ def parse_event_write(content):
         return adj_state.group("adj"), canonicalize_surface_time(normalized, adj_state.group("time"), False) if adj_state.group("time") else normalized
     # present-day self-state (`忙しい`/`今日は忙しい`/`今暇だ`): bare present adjectives are
     # today's state in conversation. day-level memory stores them canonicalized under 今日
-    present_adj = re.fullmatch(r"(?:(?P<time>今日|今))?(?:は)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<adj>忙しい|暇)(?P<copula>だ|です)?(?:の)?。?", normalized)
+    present_adj = re.fullmatch(r"(?:(?P<time>今日|今))?(?:は)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<adj>忙しい|暇|空いてる|空いている|空いています|空いてます|あいてる|あいている|あいています|あいてます)(?P<copula>だ|です)?(?:の)?。?", normalized)
     if present_adj:
         return present_adj.group("adj"), "今日" + (present_adj.group("degree") or "") + present_adj.group("adj") + (present_adj.group("copula") or "")
     present_continuous = re.fullmatch(r"(?:(?P<time>今日|今|最近))?(?:は|なんか)?(?P<degree>かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)?(?P<stem>疲れ|落ち込ん|落ちこん|凹ん|へこん|イライラし|モヤモヤし|緊張し)(?P<te>てる|ている|ています|てます|でる|でいる|でいます)(?:の)?。?", normalized)
     if present_continuous:
         stem = present_continuous.group("stem")
         return stem, "今日" + (present_continuous.group("degree") or "") + stem + present_continuous.group("te")
-    future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています)(?:だ|です)?(?:の)?。?", normalized)
+    future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています|空いてる|空いている|空いています|空いてます|あいてる|あいている|あいています|あいてます)(?:だ|です)?(?:の)?。?", normalized)
     if future_adj_state:
         if not is_strictly_future_write_time(future_adj_state.group("time")):
             return None
@@ -5797,6 +5798,57 @@ def parse_clock_query(content):
     return topic
 
 
+AVAILABILITY_QUERY_RE = re.compile(
+    r"^(?P<time>" + EVENT_TIME_PATTERN + r")(?:は|って)?"
+    r"(?P<state>空いて(?:る|いる|います|ます)|あいて(?:る|いる|います|ます)|暇|ひま)"
+    r"(?:だ|です)?(?:の)?(?:か)?[?？]$"
+)
+
+
+def parse_availability_query(content):
+    text = content.strip()
+    # query-local particle drop: `日曜空いてる？` is unambiguous because the availability
+    # predicate anchors the end, while bare weekday nouns remain protected everywhere else
+    text = re.sub(r"^([月火水木金土日]曜日?)(?=空いて|あいて|暇|ひま)", r"\1は", text)
+    match = AVAILABILITY_QUERY_RE.fullmatch(text)
+    if not match:
+        return None
+    time_word = canonical_time_word(match.group("time"), future=True)
+    return time_word, time_target_date(time_word, future=True)
+
+
+def availability_event_state(event):
+    rest = event[len(event_time_prefix(event)):].rstrip("。")
+    rest = re.sub(r"(?:だ|です)$", "", rest)
+    rest = re.sub(r"^(?:かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|ちょっと|少し)", "", rest)
+    if rest == "忙しい":
+        return "busy"
+    if rest in ("暇", "休み", "休日", "振替休日", "空いてる", "空いている", "空いています", "空いてます", "あいてる", "あいている", "あいています", "あいてます"):
+        return "free"
+    if rest in ("疲れている", "疲れています"):
+        return "other"
+    return None
+
+
+def availability_query_answer(time_word, target_date):
+    if not target_date:
+        return time_word + "の空き状況にはまだ答えられません。"
+    events = [event for event in events_for_time(time_word, None, future=True) if event_is_future(event)]
+    busy_events = [event for event in events if availability_event_state(event) == "busy"]
+    free_events = [event for event in events if availability_event_state(event) == "free"]
+    schedule_events = [event for event in events if availability_event_state(event) is None]
+    if busy_events:
+        return "いいえ。" + busy_events[-1] + "。"
+    if schedule_events:
+        if len(schedule_events) > MAX_EVENTS_PER_RESPONSE:
+            return str(len(schedule_events)) + "件の予定があります。"
+        return "予定があります。\n" + "\n".join(schedule_events) + "。"
+    if free_events:
+        return "はい。" + free_events[-1] + "。"
+    # absence of a remembered plan is not evidence that the user is free; say exactly what is known
+    return time_word + "の予定はまだ覚えていません。"
+
+
 def parse_existence_yesno_query(content):
     match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)がある(?:の)?[?？]", content.strip())
     if not match:
@@ -5910,6 +5962,15 @@ def parse_time_query(content):
     if match:
         return match.group(1), True
     return None
+
+
+def is_time_plan_query_topic(text):
+    # genitive `日曜の予定` drops the particle that EVENT_TIME_PATTERN normally requires;
+    # in this guard position the bare weekday is a time expression, not a topic noun
+    return bool(
+        re.fullmatch(EVENT_TIME_PATTERN + r"(?:の(?:朝|昼|夜|夕方|晩))?", text)
+        or re.fullmatch(r"[月火水木金土日]曜日?", text)
+    )
 
 
 def time_query_suffix(time_word, future=False):
@@ -6039,7 +6100,7 @@ def canonical_user_text(content):
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
     if not eq:
         plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", content)
-        if plan_eq and not re.fullmatch(EVENT_TIME_PATTERN + r"(?:の(?:朝|昼|夜|夕方|晩))?", plan_eq.group(1)):
+        if plan_eq and not is_time_plan_query_topic(plan_eq.group(1)):
             eq = plan_eq
     tq = parse_time_query(content)
     subject_tq = parse_time_subject_query(content)
@@ -6493,7 +6554,7 @@ class Handler(BaseHTTPRequestHandler):
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     if not eq:
                         plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", c)
-                        if plan_eq and not re.fullmatch(EVENT_TIME_PATTERN + r"(?:の(?:朝|昼|夜|夕方|晩))?", plan_eq.group(1)):
+                        if plan_eq and not is_time_plan_query_topic(plan_eq.group(1)):
                             eq = plan_eq
                     casual_eq = parse_temporal_experience_query(c) or parse_count_experience_query(c) or parse_experience_casual_query(c)
                     tq = parse_time_query(c)
@@ -6611,6 +6672,9 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = clock_events[-1] + "。"
                         else:
                             unknown_reply = "その予定は覚えていません。"
+                    elif parse_availability_query(c):
+                        availability_time, availability_date = parse_availability_query(c)
+                        unknown_reply = availability_query_answer(availability_time, availability_date)
                     elif parse_existence_yesno_query(c):
                         ex_time, ex_topic = parse_existence_yesno_query(c)
                         ex_canonical = canonical_time_word(ex_time, future=True)

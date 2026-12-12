@@ -353,7 +353,8 @@ weeks_future_actual = post("2週間後は何をする？")
 # fixed simulated `来週` range as the calendar moves; they are not part of the range test
 srv.delete_experience_event("切符", "3日後切符を買う予定")
 srv.delete_experience_event("葉書", "3日後葉書を書く予定")
-os.environ["MEMORY_TODAY"] = "2026-12-07"
+# far-future fixed frame: real-date relative fixtures must not enter the tested week as the calendar moves
+os.environ["MEMORY_TODAY"] = "2030-12-02"
 post("来週旅行を計画する")
 post("来月引っ越しをする予定")
 srv.memory_state = None
@@ -361,7 +362,7 @@ week_future_expected = "来週旅行を計画する予定。"
 week_future_actual = post("来週は何をする？")
 month_future_expected = "来月引っ越しをする予定。"
 month_future_actual = post("来月は何をする？")
-os.environ["MEMORY_TODAY"] = "2026-12-21"
+os.environ["MEMORY_TODAY"] = "2030-12-16"
 srv.memory_state = None
 week_rollover_expected = "来週旅行を計画する予定でした。"
 week_rollover_actual = post("先週は何をした？")
@@ -1204,10 +1205,14 @@ tomorrow_copula_reject_ok = srv.parse_event_write("明日雨だった") is None
 post("来週の火曜日に健康診断がある")
 srv.memory_state = None
 compound_future_ok = "健康診断" in post("来週の火曜日は何かある？")
+# isolated far-future frame: the all-week listing is capped, so real-date fixtures
+# must not push the copula state out of the answer as the calendar moves
+os.environ["MEMORY_TODAY"] = "2030-12-07"
 post("水曜日は在宅勤務")
 srv.memory_state = None
 weekday_copula_canonical_ok = bool(srv.parse_event_write("水曜日は在宅勤務") and re.fullmatch(r"\d+月\d+日在宅勤務", srv.parse_event_write("水曜日は在宅勤務")[1]))
 weekday_copula_listed_ok = "在宅勤務" in post("来週の予定を全部教えて")
+os.environ.pop("MEMORY_TODAY", None)
 weekday_existence_write = post("土曜日に検診がある")
 srv.memory_state = None
 weekday_existence_parse = srv.parse_event_write("土曜日に検診がある")
@@ -1245,11 +1250,23 @@ bare_weekday_direction_ok = (
     and _wp is not None and str(_last_sat.month) + "月" + str(_last_sat.day) + "日" in _wp[1]
 )
 
+# isolated weekend frame: real-date `明日` fixtures otherwise crowd Sunday availability answers
+os.environ["MEMORY_TODAY"] = "2030-12-07"
+_today = srv.current_date()
 wkday_q_write = post("日曜は盆栽展に行く")
 srv.memory_state = None
 wkday_q = post("日曜は？")
 _next_sun = _today + _td(days=(6 - _today.weekday()) % 7)
 bare_wkday_query_direction_ok = str(_next_sun.month) + "月" + str(_next_sun.day) + "日" in wkday_q and "盆栽" in wkday_q
+wkday_plan_query = post("日曜の予定は？")
+wkday_plan_query_ok = "盆栽展" in wkday_plan_query and str(_next_sun.month) + "月" + str(_next_sun.day) + "日" in wkday_plan_query
+wkday_plan_day_query = post("日曜日の予定は？")
+wkday_plan_day_query_ok = wkday_plan_day_query == wkday_plan_query
+wkday_availability_query = post("日曜は空いてる？")
+wkday_availability_ok = "盆栽展" in wkday_availability_query and str(_next_sun.month) + "月" + str(_next_sun.day) + "日" in wkday_availability_query
+wkday_availability_particleless_query = post("日曜空いてる？")
+wkday_availability_particleless_ok = wkday_availability_particleless_query == wkday_availability_query
+os.environ.pop("MEMORY_TODAY", None)
 srv.memory_state = None
 
 ni_drop_ok = srv.parse_event_write("昨日コンビニ行った") == ("コンビニ", "昨日コンビニに行った") and srv.parse_event_write("行った") == ("行き", "行った")
@@ -1285,6 +1302,32 @@ suru_progressive_ok = all((
     srv.parse_event_write("昨日寝てた") == ("寝", "昨日寝てた"),
     srv.parse_event_write("明日ゲームしてた") is None,
 ))
+availability_empty = post("20日後空いてる？")
+availability_plan_write = post("20日後盆栽市に行く")
+availability_plan = post("20日後空いてる？")
+availability_busy_write = post("21日後は忙しい")
+availability_busy = post("21日後は空いてる？")
+availability_free_write = post("22日後は暇だ")
+availability_free = post("22日後は空いてる？")
+availability_free_hiragana = post("22日後はひま？")
+availability_open_write = post("24日後は空いてる")
+availability_open = post("24日後は空いてる？")
+availability_open_parse_ok = all((
+    srv.parse_event_write("25日後は空いています") is not None,
+    srv.parse_event_write("26日後はあいてる") is not None,
+    srv.parse_event_write("昨日は空いてる") is None,
+))
+availability_range = post("来週空いてる？")
+for availability_topic in ("書類", "荷物", "資料", "備品", "部品", "道具"):
+    post("23日後" + availability_topic + "を確認する")
+availability_many = post("23日後空いてる？")
+availability_free_date_ok = srv.event_write_date("22日後暇だ") == (srv.current_date() + srv.timedelta(days=22)).isoformat()
+availability_query_parse_ok = all((
+    srv.parse_availability_query("日曜空いてる？") is not None,
+    srv.parse_availability_query("来週の日曜日は空いてますか？") is not None,
+    srv.parse_availability_query("来週空いてる？") is not None,
+))
+availability_degree_state_ok = srv.availability_event_state("今日かなり忙しい") == "busy" and srv.availability_event_state("今日少し空いてる") == "free"
 srv.DISCOURSE_LAST_TIME_WORD = _saved_time_word
 srv.DISCOURSE_FRAME_ADJACENT = _saved_adjacent
 
@@ -1342,8 +1385,11 @@ ha_obj_cancel_write = post("明日能面を見る予定")
 ha_obj_cancel_resp = post("やっぱり能面は見ない")
 ha_obj_cancel_query = post("明日の予定は？")
 ha_obj_cancel_ok = "能面" not in ha_obj_cancel_query
+# isolated far-future frame: relative real-date fixtures otherwise crowd the capped week listing
+os.environ["MEMORY_TODAY"] = "2030-12-07"
 sonzai_future_write = post("来週検診がある")
 sonzai_future_query = post("来週の予定は？")
+os.environ.pop("MEMORY_TODAY", None)
 sonzai_future_ok = "検診がある" in sonzai_future_query
 sonzai_past_write = post("昨日通帳の確認があった")
 sonzai_past_query = post("昨日何をした？")
@@ -2510,6 +2556,12 @@ result = {
     "noise_iine_ok": noise_iine_ok,
     "bare_weekday_direction_ok": bare_weekday_direction_ok,
     "bare_wkday_query_direction_ok": bare_wkday_query_direction_ok,
+    "wkday_plan_query_ok": wkday_plan_query_ok,
+    "wkday_plan_day_query_ok": wkday_plan_day_query_ok,
+    "wkday_plan_query_actual": wkday_plan_query,
+    "wkday_availability_ok": wkday_availability_ok,
+    "wkday_availability_particleless_ok": wkday_availability_particleless_ok,
+    "wkday_availability_actual": wkday_availability_query,
     "ni_drop_ok": ni_drop_ok,
     "interrogative_reject_ok": interrogative_reject_ok,
     "mofuture_ok": mofuture_ok,
@@ -2520,6 +2572,26 @@ result = {
     "henkou_postpone_parse_ok": henkou_postpone_parse_ok,
     "future_adj_state_ok": future_adj_state_ok,
     "suru_progressive_ok": suru_progressive_ok,
+    "availability_empty_exact": availability_empty == "20日後の予定はまだ覚えていません。",
+    "availability_plan_write_exact": availability_plan_write == "はい。",
+    "availability_plan_exact": availability_plan == "予定があります。\n20日後盆栽市に行く予定。",
+    "availability_plan_actual": availability_plan,
+    "availability_busy_write_exact": availability_busy_write == "はい。",
+    "availability_busy_exact": availability_busy == "いいえ。21日後忙しい。",
+    "availability_busy_actual": availability_busy,
+    "availability_free_write_exact": availability_free_write == "はい。",
+    "availability_free_exact": availability_free == "はい。22日後暇だ。",
+    "availability_free_hiragana_exact": availability_free_hiragana == availability_free,
+    "availability_open_write_exact": availability_open_write == "はい。",
+    "availability_open_exact": availability_open == "はい。24日後空いてる。",
+    "availability_open_actual": availability_open,
+    "availability_open_parse_ok": availability_open_parse_ok,
+    "availability_range_exact": availability_range == "来週の空き状況にはまだ答えられません。",
+    "availability_many_exact": availability_many == "6件の予定があります。",
+    "availability_many_actual": availability_many,
+    "availability_free_date_ok": availability_free_date_ok,
+    "availability_query_parse_ok": availability_query_parse_ok,
+    "availability_degree_state_ok": availability_degree_state_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

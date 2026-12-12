@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #553: social/money/season probe——wo-drop verb batch 3(`払った`/`下ろした`/`測った`/`染めた`/`かけた`)+intransitive身体変化+`咲いた`正義化
+
+- probe発見: `家賃払った`/`光熱費払った`/`体重測った`/`髪染めた`/`電話かけた`がhonest None——支払い系は頻出ドメイン。`お金下ろした`はtopic`お金下ろ` corruption(lying-class)
+- 修正: wo-dropに`払った/下ろした/測った/染めた/かけた`+te-stem追加。intransitive tableに`痩せた/太った/咲いた`追加(objectless身体変化/開花)
+- truthfulness修正: **`咲いた`をwo-drop lexiconから除去**——`桜咲いた`が`桜を咲いた`というnonsense canonicalにmisfileされていた(咲くはintransitive、を-transitive読みは非文)。fixture無し speculative entryだった。noun+intransitive compound(`桜咲いた`)はhonest Noneへ——wrong memoryよりhonest unknownの原則
+- probeで確認した既対応: `結婚した`/`離婚した`/`花見した`/`年賀状書いた`/`おせち食べた`/`紅葉見た`/`同窓会行った`/`墓参り行った`等は正当
+- 残件honest unsupported: `試験受かった`系intransitive合格動詞、`電車間に合った`、`予約取れた`potential-intransitive、`彼女できた`/`子供生まれた`occurrence、`風邪治った`、`桜咲いた`noun+intransitive compound、`宿題終わった`、`太った`はobjectless開通済み
+- 結果: event suite **1222 checks false 0**(+3)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 18ms/query avg 17ms(VM noise帯、実用域内)
+
 ## 2026-12-12 #552: hobby/school/work probe——wo-drop verb batch 2(`撮った`/`消した`/`開けた`他10動詞)
 
 - probe発見: `ゲームクリアした`→topic`ゲームクリア`化、`エアコン消した`→topic`エアコン消`化、`湯沸かした`→topic`湯沸か`化(lying-class)。`写真撮った`/`窓開けた`等はhonest None

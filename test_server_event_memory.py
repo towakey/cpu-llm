@@ -1640,6 +1640,18 @@ wodrop_parse555_ok = all((
     srv.parse_event_write("データ消えた") == ("データ", "データが消えた"),
     srv.parse_event_write("電球変えた") == ("電球", "電球を変えた"),
 ))
+wodrop556_write = post("布団畳んだ")
+wodrop556_ok = post("布団を畳んだ？") == "布団を畳んだ。"
+passive556_write = post("振られた")
+passive556_ok = "振られた" in post("振られたの経験は？") or "振られ" in post("振られた？")
+wodrop_parse556_ok = all((
+    srv.parse_event_write("車運転した") == ("車", "車を運転した"),
+    srv.parse_event_write("本借りた") == ("本", "本を借りた"),
+    srv.parse_event_write("金貸した") == ("金", "金を貸した"),
+    srv.parse_event_write("バス降りた") == ("バス", "バスを降りた"),
+    srv.parse_event_write("予約キャンセルした") == ("予約", "予約をキャンセルした"),
+    srv.parse_event_write("怒られた") == ("怒られ", "怒られた"),
+))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2937,6 +2949,9 @@ result = {
     "occ555_ok": occ555_ok,
     "benefactive_guard_ok": benefactive_guard_ok,
     "wodrop_parse555_ok": wodrop_parse555_ok,
+    "wodrop556_ok": wodrop556_ok,
+    "passive556_ok": passive556_ok,
+    "wodrop_parse556_ok": wodrop_parse556_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

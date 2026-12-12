@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #556: social/transport probe——wo-drop batch 5(`借りた`/`貸した`/`運転した`他)+passive intransitive(`振られた`/`怒られた`)
+
+- probe発見: `本借りた`/`CD借りた`がhonest None——貸借は頻出。`金貸した`はtopic`金貸` corruption、`車運転した`はtopic`車運転` corruption(lying-class)
+- 修正: wo-dropに`運転した/貸した/借りた/畳んだ/敷いた/剃った/降りた/拾った/キャンセルした/変更した`+te-stem追加。`バス降りた`のcanonicalは`を`——降りるはvehicleに`を`を取る正しい形。`予約キャンセルした`のcanonicalは`予約をキャンセルした`で#494 cancellation frameと一致
+- passive intransitive追加: `振られた/怒られた/褒められた/叱られた`——objectless passiveをverb-stem topicで記憶(intransitive pattern流用)。`Xに振られた`agent付きは残件
+- probeで確認した既対応: `友達と喧嘩した`/`仲直りした`/`告白した`/`遅刻した`/`欠席した`/`待ち合わせした`/`タクシー乗った`/`新幹線乗った`/`迎えに行った`/`化粧した`等は正当
+- 残件honest unsupported: `告白された`passive対象variant、`約束破った`、`ドタキャンされた`、`友達に貸した`recipient付き、`迎えに行った`は対応済みだが`送迎`系variants
+- 結果: event suite **1232 checks false 0**(+3)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 14ms/query avg 19ms(VM noise帯、実用域内)
+
 ## 2026-12-12 #555: digital/school probe——benefactive corruption guard+wo-drop batch 4+occurrence breakdown verbs
 
 - probe発見(critical corruption): `奢ってもらった`がwo-drop frameでtopic`奢って`+`もらった`にマッチし`奢ってをもらった`というnonsense surfaceがmemory化——te-formはobjectではあり得ない

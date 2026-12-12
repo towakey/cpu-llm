@@ -2339,6 +2339,23 @@ def parse_event_write(content):
         if existence_topic.endswith("の予約") and len(existence_topic) > 3:
             existence_topic = existence_topic[:-3]
         return existence_topic, canonicalize_surface_time(normalized, existence.group("time"), future)
+    # negative existence (`昨日卵がなかった`/`卵もなかった`): unlike positive あった the negative
+    # past is unambiguously episodic even timeless (no habitual reading), so the time word is
+    # optional. も is the additive variant of the same statement. present ない is a current
+    # state, not an episodic memory — deliberately unsupported
+    existence_negative = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{1,15}?)(?:が|も)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
+    # ぐ-godan negative stems (`泳がなかった` = did not swim) collide with the が-particle
+    # reading exactly — negative-action semantics are unsupported, so these must stay honest
+    # unknown rather than misfile as existence of a nonsense topic
+    if existence_negative and existence_negative.group("topic") in ("泳", "騒", "脱", "注", "磨", "嗅"):
+        existence_negative = None
+    if existence_negative:
+        negative_time = existence_negative.group("time")
+        if negative_time and is_future_write_time(negative_time):
+            return None
+        if negative_time:
+            return existence_negative.group("topic"), canonicalize_surface_time(normalized, negative_time, False)
+        return existence_negative.group("topic"), normalized
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it

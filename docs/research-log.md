@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #547: negative existence(`卵がなかった`/`卵もなかった`)
+
+- user-listed gap: negative existence writeは全てhonest Noneだった(positive `昨日検診があった`はtime-requiredで既対応)
+- 実装: existence frameにnegative past(`なかった`/`ありませんでした`)追加、particleは`が|も`。positiveと違い**timelessを許可**——negative pastはhabitual読みがなくunambiguously episodic。future timeはreject。present `ない`はcurrent stateでepisodic memoryではなく意図的に非対応
+- 衝突guard: ぐ-godan negative stem(`泳がなかった`=did not swim)が`が`particle readingと完全一致——negative-action semanticsはunsupportedなのでnonsense topicのexistence misfileを防ぐためstoplist(泳/騒/脱/注/磨/嗅)でhonest unknown維持。`金がなかった`等の正当nounは通過
+- write→query loop: affirmative query `食パンがあった？`がnegative surface`食パンがなかった。`をtruthful echo(polarity machinery既存のまま開通)
+- 結果: event suite **1201 checks false 0**(+5)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 14ms/query avg 21ms(VM noise帯、実用域内)
+- 既知symmetric gap: wo-less existence query(`検診あった？`)はpositiveでも同じくhonest unknown——pre-existing limitationで今回の退行ではない。`泳がなかった`等のnegative-action write自体は設計級残件
+- test教訓再確認: `昨日`付きfixtureはbare weekday fixtureのdate-listing capと衝突(#539と同じ)——timeless writeで回避
+
 ## 2026-12-12 #546: emphasis/filler interjection corruption batch(`マジで`/`ガチで`/`いやー`/`つい`/`思わず`/`なんか`)
 
 - probe: `マジでカレー食べた`がevent surface`カレーをマジで食べた`に corruption(-で終わりがplace adjunct誤読、#534と同クラスだが今回はwrite内leading位置)、`いやーカレー食べた`はtopic`いやーカレー`化、`ついカレー食べちゃった`はtopic`ついカレー`化——全てlying-class

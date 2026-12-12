@@ -1532,6 +1532,16 @@ intj_parse_ok = all((
     srv.parse_event_write("ついさっきカレー食べた") == ("カレー", "さっきカレーを食べた"),
 ))
 intj_uncertain_kept = srv.parse_event_write("コーヒーなんか飲んだ") is None
+negexist_write = post("食パンがなかった")
+negexist_ok = post("食パンがあった？") == "食パンがなかった。"
+negexist_mo_write = post("充電器もなかった")
+negexist_mo_ok = "充電器もなかった" in post("充電器があった？")
+negexist_parse_ok = all((
+    srv.parse_event_write("卵がなかった") == ("卵", "卵がなかった"),
+    srv.parse_event_write("昨日電池がありませんでした") == ("電池", "昨日電池がありませんでした"),
+))
+negexist_verb_guard = srv.parse_event_write("泳がなかった") is None
+negexist_future_reject = srv.parse_event_write("明日卵がなかった") is None
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2796,6 +2806,11 @@ result = {
     "intj_tui_ok": intj_tui_ok,
     "intj_parse_ok": intj_parse_ok,
     "intj_uncertain_kept": intj_uncertain_kept,
+    "negexist_ok": negexist_ok,
+    "negexist_mo_ok": negexist_mo_ok,
+    "negexist_parse_ok": negexist_parse_ok,
+    "negexist_verb_guard": negexist_verb_guard,
+    "negexist_future_reject": negexist_future_reject,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

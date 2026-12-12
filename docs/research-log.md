@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #551: weather/occurrence が-drop(`雨降った`/`雪やんだ`/`台風来た`)+weather verb拡張
+
+- probe: が-marked weather writeは`降った/来た/出た`のみ対応で`やんだ/積もった/鳴った`はNone、が-drop形は全てhonest None
+- 実装: (1)symptom frame verb listに`やんだ/積もった/鳴った/降ってきた`追加(が-marked側)、(2)weather が-drop frame新設——noun lexicon(雨/雪/雷/霧/嵐/雹/霜/台風/地震)でunambiguous、canonicalは`が`挿入でが-marked writeとretrieval一致。**ni-drop shortcutより前に配置必須**——`台風来た`が`台風に来た`(movement INTO)に mis-surface するのを防ぐ。#550でdocumentedした limitationの台風caseはこれで解消
+- 結果: event suite **1216 checks false 0**(+3)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 12ms/query avg 17ms(実用域内)
+- honest note: `地震来た`も通る(日本語として微妙だがharmless)。`風`は単一字で他義多いため lexicon除外。`地震があった`timeless positive existenceは既存設計でreject維持
+
 ## 2026-12-12 #550: daily life probe——wo-drop verb batch(`なくした`/`逃した`/`抜いた`/`頼んだ`/`取った`/`忘れた`)
 
 - eating out/evening/travel/weather/communication/money probeで発見: `鍵なくした`がtopic`鍵なく`に corruption、`終電逃した`はtopic`終電逃`化——object-verb wo-drop lexiconに無い動詞はobject部分ごとtopicに融合するlying-class

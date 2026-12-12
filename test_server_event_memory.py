@@ -1580,6 +1580,17 @@ wodrop_parse550_ok = all((
     srv.parse_event_write("出前取った") == ("出前", "出前を取った"),
     srv.parse_event_write("チケットは取ってない") == ("チケット", "チケットを取ってない"),
 ))
+weather_hail_write = post("雹降った")
+weather_hail_ok = "雹が降った" in post("雹の経験は？")
+weather_thunder_write = post("雷鳴った")
+weather_thunder_ok = "雷が鳴った" in post("雷の経験は？")
+weather_parse_ok = all((
+    srv.parse_event_write("雪降った") == ("雪", "雪が降った"),
+    srv.parse_event_write("雨やんだ") == ("雨", "雨がやんだ"),
+    srv.parse_event_write("台風来た") == ("台風", "台風が来た"),
+    srv.parse_event_write("雪積もった") == ("雪", "雪が積もった"),
+    srv.parse_event_write("明日雨降った") is None,
+))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2861,6 +2872,9 @@ result = {
     "wodrop_nakusu_ok": wodrop_nakusu_ok,
     "wodrop_wasure_ok": wodrop_wasure_ok,
     "wodrop_parse550_ok": wodrop_parse550_ok,
+    "weather_hail_ok": weather_hail_ok,
+    "weather_thunder_ok": weather_thunder_ok,
+    "weather_parse_ok": weather_parse_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

@@ -2360,6 +2360,19 @@ def parse_event_write(content):
         if negative_time:
             return existence_negative.group("topic"), canonicalize_surface_time(normalized, negative_time, False)
         return existence_negative.group("topic"), normalized
+    # weather/occurrence が-drop (`雨降った`/`雪やんだ`/`台風来た`): casual Japanese drops が for
+    # weather nouns constantly. the noun lexicon keeps this unambiguous (these nouns are never
+    # verb stems), and it must run before the ni-drop shortcut or `台風来た` misfiles as
+    # movement INTO the typhoon. canonicalized with が so retrieval matches the が-marked writes
+    weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震)(?P<verb>降った|降りました|降ってきた|降ってきました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|吹いた|吹きました|出た|出ました|来た|来ました)(?:の)?。?", normalized)
+    if weather_drop:
+        weather_time = weather_drop.group("time")
+        if weather_time and is_strictly_future_write_time(weather_time):
+            return None
+        weather_surface = weather_drop.group("topic") + "が" + weather_drop.group("verb")
+        if weather_time:
+            weather_surface = canonical_time_word(weather_time) + weather_surface
+        return weather_drop.group("topic"), weather_surface
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it
@@ -2371,7 +2384,7 @@ def parse_event_write(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None

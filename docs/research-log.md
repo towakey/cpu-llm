@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #564: noun-topic occurrence yes/no loop
+
+### 目的
+
+- #554で開通した occurrence intransitive write(`桜咲いた`/`検定受かった`/`宿題終わった`)は yes/no query で denial になる既存 gap があった
+- #563で verb-stem topics(疲れ等)は閉じたが noun-topic occurrence は topic が values に無く guard reject だった
+
+### 変更
+
+- OCCURRENCE_SURFACE_ACTIONS を共有定数化(write frame の verb list と同一)
+- intransitive_event_action_parts: verb-stem topics は従来通り values 検証、occurrence verbs は stem == topic+が(attainment は +に)の厳密一致のみ受理——任意の wo-event が suffix 一致で誤 match するのを防ぐ
+- parse_positive_intransitive_casual_event_query: regex を occurrence actions に拡張、guard を intransitive_event_action_parts による再検証に統一
+
+### 結果
+
+- `25日前桜咲いた` → `桜咲いた？` で `25日前桜が咲いた。` と canonical surface(particle+time prefix 保持)で echo
+- `検定受かった？`→`検定に受かった。`、`工事終わった？`→`26日前工事が終わった。`
+- movement(`学校に行った`)/wo(`映画を見た`)の guard test 無退行——に-stem 拡張は attainment verbs 限定で movement を誤認しない
+- event suite 1022 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 17ms/query 17ms
+
+### honest limitation
+
+- `落ちた` は従来通り両義で除外。negative occurrence(`終わらなかった`)の yes/no は未検証
+
 ## 2026-12-12 #563: symptom intransitives + positive-query frame ordering
 
 ### 目的

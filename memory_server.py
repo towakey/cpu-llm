@@ -5064,14 +5064,28 @@ def object_event_action_parts(topic, event):
     return None
 
 
+# canonical occurrence surfaces (`桜が咲いた`/`試験に受かった`) — shared by the write frame
+# and the yes/no query derivation. keyed by surface verb, not by EVENT_INTRANSITIVE_ACTION_TOPICS:
+# those keys are verb-stem topics (`疲れ`), while occurrences index under the noun (`桜`)
+OCCURRENCE_SURFACE_ACTIONS = ("咲いた", "咲きました", "終わった", "終わりました", "治った", "治りました", "生まれた", "生まれました", "死んだ", "死にました", "亡くなった", "亡くなりました", "なくなった", "なくなりました", "壊れた", "壊れました", "固まった", "固まりました", "消えた", "消えました", "止まった", "止まりました", "切れた", "切れました", "受かった", "受かりました", "間に合った", "間に合いました")
+OCCURRENCE_ATTAINMENT_ACTIONS = ("受かった", "受かりました", "間に合った", "間に合いました")
+
+
 def intransitive_event_action_parts(topic, event):
-    if topic not in EVENT_INTRANSITIVE_ACTION_TOPICS.values():
-        return None
+    stem_topic_validated = topic in EVENT_INTRANSITIVE_ACTION_TOPICS.values()
     rest = event[len(event_time_prefix(event)):]
     negative_actions = tuple(INTRANSITIVE_NEGATIVE_TO_POSITIVE)
-    for action in sorted(tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + negative_actions, key=len, reverse=True):
+    for action in sorted(tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + negative_actions + OCCURRENCE_SURFACE_ACTIONS, key=len, reverse=True):
         if rest.endswith(action):
-            return rest[:-len(action)], action
+            stem = rest[:-len(action)]
+            # noun-topic occurrences canonicalize to `桜が咲いた`/`試験に受かった`: the stem is
+            # topic+が (or +に for attainment). accepting exactly that form extends the verb-stem
+            # topics without letting arbitrary wo-events ending in lookalike suffixes match
+            occurrence_validated = action in OCCURRENCE_SURFACE_ACTIONS and (
+                stem == topic + "が" or (action in OCCURRENCE_ATTAINMENT_ACTIONS and stem == topic + "に")
+            )
+            if stem_topic_validated or occurrence_validated:
+                return stem, action
     return None
 
 
@@ -5696,7 +5710,7 @@ def parse_positive_intransitive_casual_event_query(content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
-    actions = "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True))
+    actions = "|".join(sorted(tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + OCCURRENCE_SURFACE_ACTIONS, key=len, reverse=True))
     match = re.fullmatch(r"(?P<body>[^を？]{0,30}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
     if not match:
         return None
@@ -5706,7 +5720,7 @@ def parse_positive_intransitive_casual_event_query(content):
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
         return None
-    if parsed[0] not in EVENT_INTRANSITIVE_ACTION_TOPICS.values():
+    if not intransitive_event_action_parts(parsed[0], parsed[1]):
         return None
     return parsed[0], parsed[1], explicit_time
 

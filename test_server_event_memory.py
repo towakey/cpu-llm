@@ -1756,6 +1756,22 @@ print("symp_nodo_ok:", symp_nodo_ok)
 print("symp_nemui_ok:", symp_nemui_ok)
 print("symp_nemukatta_ok:", symp_nemukatta_ok)
 print("symp_azu_ga_ok:", symp_azu_ga_ok)
+#564 noun-topic occurrence yes/no: `桜咲いた`/`検定受かった`/`工事終わった` canonicalize under
+# the noun topic (topic+が/に surface), not the verb-stem topics. intransitive_event_action_parts
+# accepts exactly stem==topic+が (or +に for attainment) so the yes/no query derivation matches,
+# closing the pre-existing denial gap without touching verb-stem validation
+occyn_sakura_write = post("25日前桜咲いた")
+occyn_sakura_ok = post("桜咲いた？") == "25日前桜が咲いた。"
+occyn_kentei_ok = post("検定受かった？") == "検定に受かった。"
+occyn_kouji_write = post("26日前工事終わった")
+occyn_kouji_ok = post("工事終わった？") == "26日前工事が終わった。"
+occyn_movement_guard_ok = srv.intransitive_event_action_parts("学校", "昨日学校に行った") is None
+occyn_wo_guard_ok = srv.intransitive_event_action_parts("映画", "昨日映画を見た") is None
+print("occyn_sakura_ok:", occyn_sakura_ok)
+print("occyn_kentei_ok:", occyn_kentei_ok)
+print("occyn_kouji_ok:", occyn_kouji_ok)
+print("occyn_movement_guard_ok:", occyn_movement_guard_ok)
+print("occyn_wo_guard_ok:", occyn_wo_guard_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3102,6 +3118,11 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "occyn_sakura_ok": occyn_sakura_ok,
+    "occyn_kentei_ok": occyn_kentei_ok,
+    "occyn_kouji_ok": occyn_kouji_ok,
+    "occyn_movement_guard_ok": occyn_movement_guard_ok,
+    "occyn_wo_guard_ok": occyn_wo_guard_ok,
     "symp_zutsu_ok": symp_zutsu_ok,
     "symp_zutsu_exp_ok": symp_zutsu_exp_ok,
     "symp_hara_ok": symp_hara_ok,

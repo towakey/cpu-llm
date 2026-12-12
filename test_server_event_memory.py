@@ -1687,6 +1687,19 @@ daypart_hirune_ok = srv.parse_event_write("昼寝した") == ("昼寝", "昼寝�
 print("nidrop_today_ok:", nidrop_today_ok)
 print("daypart_hirumeshi_ok:", daypart_hirumeshi_ok)
 print("daypart_hirune_ok:", daypart_hirune_ok)
+#559 bare holiday frames: holiday words are fuzzy time frames stripped to timeless storage —
+# fusion topics (`連休旅行`) or fake places (`お盆に帰った`) were garbage memory
+holiday_renkyu_write = post("連休ひまわり見た")
+holiday_renkyu_ok = post("ひまわりの経験は？") == "ひまわりを見た。"
+holiday_shogatsu_ok = srv.parse_event_write("正月実家帰った") == ("実家", "実家に帰った")
+holiday_tanjobi_ok = srv.parse_event_write("誕生日ケーキ食べた") == ("ケーキ", "ケーキを食べた")
+holiday_obon_ok = srv.parse_event_write("お盆帰った") == ("帰り", "帰った")
+holiday_weekend_still_rejected = srv.parse_event_write("週末映画を見た") is None
+print("holiday_renkyu_ok:", holiday_renkyu_ok)
+print("holiday_shogatsu_ok:", holiday_shogatsu_ok)
+print("holiday_tanjobi_ok:", holiday_tanjobi_ok)
+print("holiday_obon_ok:", holiday_obon_ok)
+print("holiday_weekend_still_rejected:", holiday_weekend_still_rejected)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3010,6 +3023,11 @@ result = {
     "daypart_evening_ok": daypart_evening_ok,
     "daypart_nonsense_gone": daypart_nonsense_gone,
     "daypart_compound_kept": daypart_compound_kept,
+    "holiday_renkyu_ok": holiday_renkyu_ok,
+    "holiday_shogatsu_ok": holiday_shogatsu_ok,
+    "holiday_tanjobi_ok": holiday_tanjobi_ok,
+    "holiday_obon_ok": holiday_obon_ok,
+    "holiday_weekend_still_rejected": holiday_weekend_still_rejected,
     "nidrop_today_ok": nidrop_today_ok,
     "daypart_hirumeshi_ok": daypart_hirumeshi_ok,
     "daypart_hirune_ok": daypart_hirune_ok,

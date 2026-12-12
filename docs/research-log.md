@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #559: bare holiday frame strip(timeless storage)
+
+probe(holiday/season round): `連休旅行した`→topic`連休旅行`、`誕生日ケーキ食べた`→`誕生日ケーキ`、`正月実家帰った`→`正月実家`——holiday語のfusion corruption多数。`お盆帰った`→`お盆に帰った`はni-dropで偽place化(お盆は場所ではない)。修正: bare holiday語(ゴールデンウィーク|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末|お盆|GW、delimiter無し)をstripして**timeless storage**——正確な日付が決定不能なfuzzy time frameなのでtime prefix無しが唯一truthfulなcanonical。`正月実家帰った`→`実家に帰った`、`お盆帰った`→`帰った`で正しいtopicに開通。bare `週末`は除外——`bare_weekend_rejected` fixtureが示す通り故意のreject(将来/直近ambiguous)で既存design尊重。`週末はX`→今週末の既存mappingも不変。`正月に実家帰った`等delimited形はhonest unknownのまま(残件)。`誕生日プレゼントもらった`等のstripも結果的にtruthful(`プレゼントもらった`)。
+結果: event suite **1249 checks false 0**(+5)、correction 221/count 124 false 0、realworld無退行、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write 15ms/query 15ms(VM noise帯、#549 baseline実用域)。
+結果のfixture消費: ひまわり/モノレール/尺八/レンタル使用済み。残frontier: delimited holiday形、habitual/progressive、te-compound action-query、supersede、bare answer anaphora。
+
 ## 2026-12-12 #558: bare daypart prefix support + ni-drop今日bug fix
 
 probe(habitual/progressive/time-word round): habitual/progressive `毎朝Xしてる`/`X見てる`はhonest unknown(設計級、既知)。bare `週末`/`正月`/`連休`はtime word未収録でfusion corruption(`正月実家帰った`→topic`正月実家`)——残件。主要発見: **bare daypart prefix corruption**——`夜散歩した`→topic`夜散歩`fusion、`朝ジョギングした`→`朝ジョギング`、`朝食べた`→**`朝を食べた` nonsense object**(lying-class garbage memory)。修正: delimiter無しbare daypart(`朝|昼|夜|晩|夕方|深夜`)をstripして`今日`付与——`昼にラーメン食べた`→今日の既存conventionと同じ。lexical compound(朝食/夜食/夜空等)は既存DAYPART_COMPOUND_OBJECTSで保護。同時に2つの潜伏bugを修正: (1)**ni-drop+`今日`がNone**——`is_future_write_time(今日)`=Trueで過去形movementがrejectされていた(正直unknownだが retrieval gap)。`is_strictly_future_write_time`に置換。(2)compound保護の穴——`昼飯`/`朝飯`/`夜飯`/`昼寝`/`朝風呂`/`夜更かし`/`夜遊び`をDAYPART_COMPOUND_OBJECTSに追加、`朝顔咲いた`型intransitive/occurrence動詞でもcompound証明するよう`lexical_daypart_compound`拡張(#553で咲いたがDROP_WOから外れたことで保護が外れていた)。

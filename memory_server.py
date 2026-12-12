@@ -2242,6 +2242,14 @@ def parse_event_write(content):
     bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は])", normalized)
     if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
         normalized = "今日" + normalized[bare_daypart.end():]
+    # bare 週末 is excluded: it is deliberately rejected as ambiguous (bare_weekend_rejected)
+    # bare holiday/season frames (`連休旅行した`/`正月実家帰った`/`誕生日ケーキ食べた`): the holiday
+    # word is a fuzzy time frame, not part of the topic — left alone it fuses into a garbage
+    # topic (`連休旅行`) or a fake place (`お盆に帰った`). no exact date is determinable, so the
+    # only truthful canonical is a timeless event: strip and store without a time prefix
+    bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末|お盆|GW)(?![に、は])", normalized)
+    if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized):
+        normalized = normalized[bare_holiday.end():]
     # arranged-future past form (`来週有給を取った` = arrangement/decision, not a past event):
     # unambiguous future time words never combine with a genuine past reading. bounded lexicon +
     # clean suru derivation; anything else stays honest fallback — no morphology guessing

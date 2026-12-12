@@ -1095,7 +1095,7 @@ def normalize_event_lead_adverb(text):
 
 
 SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")
-DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食", "昼ご飯", "夜曲", "夜空", "夜食", "夜ご飯", "夜桜", "夜風", "夜道", "夜光虫", "夜行列車")
+DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食", "昼ご飯", "夜曲", "夜空", "夜食", "夜ご飯", "夜桜", "夜風", "夜道", "夜光虫", "夜行列車", "昼飯", "朝飯", "夜飯", "昼寝", "朝風呂", "夜更かし", "夜遊び")
 DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 
 
@@ -1104,6 +1104,10 @@ def lexical_daypart_compound(surface):
         if any(surface.startswith(topic + marker) for marker in ("を", "は", "も")):
             return True
         if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS):
+            return True
+        # intransitive/occurrence verbs (`朝顔咲いた`): the compound noun is the subject, not
+        # a daypart prefix — without these the strip would mangle the flower into 顔咲いた
+        if any(surface.startswith(topic + action) for action in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました")):
             return True
     return any(
         surface.startswith(activity + action)
@@ -2230,6 +2234,14 @@ def parse_event_write(content):
     if re.match(r"^(?:(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # bare leading daypart without a delimiter (`夜散歩した`/`朝ジョギングした`): the daypart is
+    # a time frame, not part of the topic — without stripping it fuses into a garbage topic
+    # (`夜散歩`) or the nonsense object `朝を食べた`. canonical time is 今日 by the same
+    # convention as the delimited forms (`昼にラーメン食べた`→今日). lexical compounds
+    # (朝食/夜食/夜空) are objects and stay untouched
+    bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は])", normalized)
+    if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
+        normalized = "今日" + normalized[bare_daypart.end():]
     # arranged-future past form (`来週有給を取った` = arrangement/decision, not a past event):
     # unambiguous future time words never combine with a genuine past reading. bounded lexicon +
     # clean suru derivation; anything else stays honest fallback — no morphology guessing
@@ -2708,7 +2720,7 @@ def parse_event_write(content):
                 future = ni_drop.group("action") in ("行く", "行きます")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
                     pass
-                elif not future and is_future_write_time(ni_drop.group("time") or ""):
+                elif not future and is_strictly_future_write_time(ni_drop.group("time") or ""):
                     pass
                 else:
                     action = ni_drop.group("action")

@@ -1666,6 +1666,27 @@ print("fusion_none:", fusion_none)
 print("passive2_ok:", passive2_ok)
 print("borrow_ok:", borrow_ok)
 print("borrow_drop_ok:", borrow_drop_ok)
+#558 bare daypart prefix: `夜X`/`深夜X`/`夕方X` without delimiter — the daypart is a time
+# frame canonicalized to 今日 (same convention as `昼にラーメン食べた`), not part of the topic
+daypart_night_write = post("夜モノレール乗った")
+daypart_night_ok = post("モノレールの経験は？") == "今日モノレールに乗った。"
+daypart_midnight_write = post("深夜レンタル返した")
+daypart_midnight_ok = post("レンタルの経験は？") == "今日レンタルを返した。"
+daypart_evening_write = post("夕方尺八練習した")
+daypart_evening_ok = post("尺八の経験は？") == "今日尺八を練習した。"
+daypart_nonsense_gone = srv.parse_event_write("朝食べた") != ("朝", "朝を食べた")
+daypart_compound_kept = srv.parse_event_write("朝食食べた") == ("朝食", "朝食を食べた")
+print("daypart_night_ok:", daypart_night_ok)
+print("daypart_midnight_ok:", daypart_midnight_ok)
+print("daypart_evening_ok:", daypart_evening_ok)
+print("daypart_nonsense_gone:", daypart_nonsense_gone)
+print("daypart_compound_kept:", daypart_compound_kept)
+nidrop_today_ok = srv.parse_event_write("今日電車乗った") == ("電車", "今日電車に乗った")
+daypart_hirumeshi_ok = srv.parse_event_write("昼飯抜いた") == ("昼飯", "昼飯を抜いた")
+daypart_hirune_ok = srv.parse_event_write("昼寝した") == ("昼寝", "昼寝した")
+print("nidrop_today_ok:", nidrop_today_ok)
+print("daypart_hirumeshi_ok:", daypart_hirumeshi_ok)
+print("daypart_hirune_ok:", daypart_hirune_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2984,6 +3005,14 @@ result = {
     "season_no_scramble": season_no_scramble,
     "goro_surface_ok": goro_surface_ok,
     "joun_surface_ok": joun_surface_ok,
+    "daypart_night_ok": daypart_night_ok,
+    "daypart_midnight_ok": daypart_midnight_ok,
+    "daypart_evening_ok": daypart_evening_ok,
+    "daypart_nonsense_gone": daypart_nonsense_gone,
+    "daypart_compound_kept": daypart_compound_kept,
+    "nidrop_today_ok": nidrop_today_ok,
+    "daypart_hirumeshi_ok": daypart_hirumeshi_ok,
+    "daypart_hirune_ok": daypart_hirune_ok,
     "fusion_none": fusion_none,
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,

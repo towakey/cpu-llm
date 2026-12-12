@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #543: negative completion補完——aspect adverb corruption+voiced godan+ないんだ正規化
+
+- **aspect adverb corruption修正(lying-class)**: `全然宿題をやってない`がtopic`全然宿題`でcorrupt writeされていた。#541の`まだ`stripを`全然/ぜんぜん/全く/まったく`に拡張——negative-polarity adverbはpositive意味を持たないのでstripは安全。objectless(`全然読んでない`)にも効く。
+- **voiced godan negative completion**: `読んでない`/`飲んでいない`/`遊んでない`等の濁音形はobject frame ending・adverb strip・event_is_negative・negative confirmation queryの4箇所すべて`てない`限定で未対応だった——`でない/でいない`を全経路に追加。
+- **adjunct誤読連鎖修正**: `split_event_adjunct`が`遊んで`の`で`をplace adjunctと誤読しbare actionが`ない`にcollapse——correction/echo matchingが全voiced godan negativeで壊れていた。te-negative endingを`ませんでした`同様auxiliary morphologyとして先に剥がす方式に修正。
+- **`ないんだ`正規化**: `やってないんだ`のexplanatory のだをnormalize段階で剥がす(`たんだ`と同class)。surface variantが統一されnegative confirmation queryのexact一致率が向上。
+- 検証: event suite **1182 checks false 0**(新規5件+#541のんだ期待値修正2件)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4ms/query avg 10ms(width256)。
+- 残件: `Xはまだやってない`は-infix(verb lexicon依存で`レポートは書いた`級の個別対応が必要)、supersede semantics、`もう`のnot-anymore意味区別(現在はnot-yetと同一視)、range availability、causal inference proper。
+
 ## 2026-12-12 #542: objectless negative completion(`まだ食べてない`)
 
 - intransitive negative completion開通: `まだ食べてない`/`寝ていない`/`帰ってない`等25動詞×`てない/ていない`をenumerate表でEVENT_INTRANSITIVE_ACTION_TOPICSに追加(progressive表と同pattern——godan音便は機械生成不能)。write→positive query(`食べた？`)がnegative surfaceをtruthful echo、negative confirmation queryも開通。

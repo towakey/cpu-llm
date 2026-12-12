@@ -1467,11 +1467,11 @@ teneg_pos_ok = teneg_pos_query == "家計簿をつけてない。"
 teneg_neg_query = post("家計簿をつけてない？")
 teneg_neg_ok = teneg_neg_query == "家計簿をつけてない。"
 teneg_nda_write = post("まだ確定申告書を出してないんだ")
-teneg_nda_ok = post("確定申告書を出した？") == "確定申告書を出してないんだ。"
+teneg_nda_ok = post("確定申告書を出した？") == "確定申告書を出してない。"
 teneg_suru_write = post("まだ年賀状の印刷してない")
 teneg_suru_ok = post("年賀状の印刷した？") == "年賀状の印刷してない。"
 teneg_plain_write_ok = srv.parse_event_write("宿題をやってない") == ("宿題", "宿題をやってない")
-teneg_mada_strip_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってないんだ")
+teneg_mada_strip_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってない")
 teneg_negative_classified = srv.event_is_negative("宿題をやってない") and srv.event_is_negative("宿題をやっていないんだ")
 objless_teneg_write = post("まだ謝ってない")
 objless_teneg_pos_ok = post("謝った？") == "謝ってない。"
@@ -1484,6 +1484,18 @@ objless_teneg_parse_ok = all((
     srv.parse_event_write("まだ見ていない") == ("見", "見ていない"),
 ))
 objless_positive_write_ok = srv.parse_event_write("昨日泳いだ") is not None
+adverb_teneg_write = post("全然調味料を買ってない")
+adverb_teneg_ok = post("調味料を買った？") == "調味料を買ってない。"
+adverb_teneg_objless_write = post("全然読んでない")
+adverb_teneg_objless_ok = post("読んだ？") == "読んでない。"
+adverb_mattaku_ok = srv.parse_event_write("全く進んでない") is None or srv.parse_event_write("全く進んでない")[0] != "全く進んでない"
+nda_teneg_write = post("まだ飲んでいないんだ")
+nda_teneg_ok = post("飲んだ？") == "飲んでいない。"
+nda_teneg_canonical_ok = srv.parse_event_write("まだ宿題をやってないんだ") == ("宿題", "宿題をやってない")
+adverb_corruption_gone = all(
+    (srv.parse_event_write(form) or ("",))[0] == "宿題"
+    for form in ("全然宿題をやってない", "ぜんぜん宿題をやってない", "全く宿題をやってない")
+)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2730,6 +2742,11 @@ result = {
     "objless_teneg_te_ok": objless_teneg_te_ok,
     "objless_teneg_parse_ok": objless_teneg_parse_ok,
     "objless_positive_write_ok": objless_positive_write_ok,
+    "adverb_teneg_ok": adverb_teneg_ok,
+    "adverb_teneg_objless_ok": adverb_teneg_objless_ok,
+    "nda_teneg_ok": nda_teneg_ok,
+    "nda_teneg_canonical_ok": nda_teneg_canonical_ok,
+    "adverb_corruption_gone": adverb_corruption_gone,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,
     "inverted_when_ok": inverted_when_ok,

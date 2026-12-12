@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #550: daily life probe——wo-drop verb batch(`なくした`/`逃した`/`抜いた`/`頼んだ`/`取った`/`忘れた`)
+
+- eating out/evening/travel/weather/communication/money probeで発見: `鍵なくした`がtopic`鍵なく`に corruption、`終電逃した`はtopic`終電逃`化——object-verb wo-drop lexiconに無い動詞はobject部分ごとtopicに融合するlying-class
+- 修正: `なくした/逃した/抜いた/頼んだ/取った/忘れた`+ました形をwo-drop lexiconに、te-stem(`なくして/逃して/抜いて/頼んで/取って/忘れて`)も追加でnegative completionも開通。canonicalは`を`挿入でtruthful(`鍵をなくした`/`傘を忘れた`)
+- probeで確認した既対応: `友達と飲んだ`companion、`夜更かしした`/`二度寝した`/`昼寝した`/`外食した`/`返信した`suru-noun、`ラーメン屋行った`ni-drop、`LINE送った`wo-drop既存
+- 観察したaccepted limitation: `台風来た`→`台風に来た`/`給料入った`→`給料に入った`——ni-drop frameの`に`挿入は非場所名詞でsurface awkward(が-marked arrival/occurrence読みが正しい)。event identityは保持されるがsurfaceは歪む——place-noun guardは semantics無しでは不能、documented limitation。`入った`を#549で追加した影響で`給料入った`がhonest Noneから mis-surface化した面は honest note
+- 残件honest unsupported: weather が-drop(`雪降った`)、忘れ物verb複合(`鍵かけ忘れた`/`目覚まし忘れた`はset-forgetting)、`乗り過ごした`単一动詞、`電車間に合った`、`既読つけた`、`振り込んだ`、`引き落とされた`、supersede semantics(設計級確認済み)
+- 結果: event suite **1213 checks false 0**(+3)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 12ms/query avg 23ms(VM noise帯、実用域内)
+
 ## 2026-12-12 #549: ni-drop movement拡張(`薬局寄った`/`駅着いた`/`家帰った`)+`浴びた`wo-drop
 
 - probe: ni-drop movement frameは`行った`系のみで`寄った`/`着いた`/`帰った`等はhonest None。daily casualではparticle省略が最頻出

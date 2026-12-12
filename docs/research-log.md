@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #555: digital/school probe——benefactive corruption guard+wo-drop batch 4+occurrence breakdown verbs
+
+- probe発見(critical corruption): `奢ってもらった`がwo-drop frameでtopic`奢って`+`もらった`にマッチし`奢ってをもらった`というnonsense surfaceがmemory化——te-formはobjectではあり得ない
+- 修正: (1)wo-drop topicが`て`/`で`終わりの場合reject(benefactive`Xてもらった/あげた/くれた`はunsupported honestへ、nonsense memory防止)、(2)wo-drop batch 4: `更新した/練習した/現像した/完成した/弾いた/描いた/落とした/変えた`+te-stem、(3)occurrence frameにbreakdown/cessation動詞`壊れた/固まった/消えた/止まった/切れた`追加——`スマホ壊れた`/`パソコン固まった`/`データ消えた`/`電球切れた`開通
+- probeで確認した既対応: `朝飯食べた`/`弁当作った`/`プラモ作った`/`ランニングした`/`ジム行った`/`発表した`/`塾行った`等は正当——頻出域のcoverageはかなり埋まった
+- 残件honest unsupported: `授業出た`/`ゼミ出た`attendance出る(noun-dependent canonical)、`ネット繋がらなかった`negative potential、`昼抜きだった`copula、`単位取れた`potential-intransitive、`修理呼んだ`
+- 結果: event suite **1229 checks false 0**(+4)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 17ms/query avg 18ms(VM noise帯、実用域内)
+
 ## 2026-12-12 #554: occurrence intransitive frame(`桜咲いた`/`宿題終わった`/`試験受かった`/`電車間に合った`)
 
 - probe: が/に-markedすら`桜が咲いた`/`試験に受かった`はhonest None——occurrence intransitiveのframe自体が無かった(#553で`咲いた`をwo-dropから除去した正義化の後続きとしてframeを新設)

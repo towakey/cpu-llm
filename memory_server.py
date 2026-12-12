@@ -802,6 +802,7 @@ EVENT_DROP_WO_ACTIONS = (
     "クリアしました", "クリアした", "撮りました", "撮った", "消しました", "消した", "沸かしました", "沸かした", "覚えました", "覚えた",
     "磨きました", "磨いた", "切りました", "切った", "拭きました", "拭いた", "開けました", "開けた", "つけました", "つけた", "受けました", "受けた",
     "払いました", "払った", "下ろしました", "下ろした", "測りました", "測った", "染めました", "染めた", "かけました", "かけた",
+    "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた",
 
 )
 # te-negative completion forms of the drop-wo lexicon (`宿題はやってない`/`レポートは書いてない`):
@@ -814,6 +815,7 @@ EVENT_DROP_WO_TENEG_TE = {
     "なくして", "逃して", "抜いて", "頼んで", "取って", "忘れて",
     "クリアして", "撮って", "消して", "沸かして", "覚えて", "磨いて", "切って", "拭いて", "開けて", "つけて", "受けて",
     "払って", "下ろして", "測って", "染めて", "かけて",
+    "更新して", "練習して", "現像して", "完成して", "弾いて", "描いて", "落として", "変えて",
 }
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
@@ -2386,7 +2388,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -2671,6 +2673,11 @@ def parse_event_write(content):
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic
         if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
+            drop_wo = None
+        # benefactive/auxiliary constructions (`奢ってもらった`): a te/de-ending "topic" is the
+        # te-form of a verb, never a noun object — the benefactive reading is unsupported, so
+        # reject instead of storing the nonsense `奢ってをもらった` surface
+        if drop_wo and drop_wo.group("topic").endswith(("て", "で")):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
             topic = canonical_event_topic(drop_wo.group("topic"))

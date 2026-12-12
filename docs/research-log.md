@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #540: negative availability state(`空いてない`)
+
+- negative availability loop開通: `25日後は空いてない`/`空いていない`/`あいてない`/`あいていない`(ひらがな含む)をnot-free stateとして記憶。positive query`空いてる？`に`いいえ。`+surface、negative query`空いてない？`に`はい。`+surfaceで両極truthfulに応答。explicit free記憶がある日のnegative queryは`いいえ。`+free surface、予定のみの日はyes/noをcommitせず`予定があります`+件数/内容(#538のhedge設計をnegative極にも拡張)、無記憶はhonest unknown。
+- scope制限: `ません`形(`空いてません`)は意図的に非対応——`event_is_negative`のaction-correction semantics(`見なかった`等)とsuffix衝突し、訂正frameに誤分類される。testでreject固定。`忙しくない`はnot-busy≠freeの意味論で保守的skip。`まだXやってない`action negative stateはsupersede/訂正interactionが設計級で残件。
+- test教訓: all-plan listingは`lines[-MAX:]`のtail-slice——**最遠future**5件を表示する。far-future isolated frameで書いたfixtureは1494日後等にre-expressされてtailを占拠し40/41日後plan fixtureを押し出す。isolationはdate collisionには効くがcapped listing crowdingには逆効果——近い未使用日(25-29日後)のshared timelineが正解。
+- 検証: event suite **1163 checks false 0**(新規8件含む)、correction 221/count 124/realworld 82/82/crowding 27/27/weekmonth 27/memory scaling 49/49/reliability全無退行。CPU write avg 4ms/query avg 10ms(width256)。
+- 残件: `まだXやってない`action negative state(設計級)、`忙しくない`、range availability、causal inference proper、correction中noise。
+
 ## 2026-12-12 #539: causal explanatory query(`何でXの？`)
 
 - causal query loop開通: `なんで/どうして/何で` leadをadjunct query leadに追加し、explanatory endingの`の`/`のですか`をcausal lead限定で剥がしてから既存adjunct-surface retrievalへ接続。`なんで人形浄瑠璃を見たの？`が`まだ覚えていません`を返さず記憶surface(`171日前人形浄瑠璃を疲れて見た`)を返す。stripはcausal lead明示時のみ——bare`Xしたの？`の保守的readingは変更しない。

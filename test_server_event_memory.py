@@ -1328,6 +1328,27 @@ availability_query_parse_ok = all((
     srv.parse_availability_query("来週空いてる？") is not None,
 ))
 availability_degree_state_ok = srv.availability_event_state("今日かなり忙しい") == "busy" and srv.availability_event_state("今日少し空いてる") == "free"
+# near-day fixtures on write-free days (25-29): the all-plan listing tail-slices the FARTHEST
+# dates, so anything beyond ~31日後 would crowd 40/41日後 plan fixtures out of the capped answer
+negavail_write = post("25日後は空いてない")
+negavail_pos_query = post("25日後は空いてる？")
+negavail_pos_ok = negavail_pos_query == "いいえ。25日後空いてない。"
+negavail_neg_query = post("25日後は空いてない？")
+negavail_neg_ok = negavail_neg_query == "はい。25日後空いてない。"
+negavail_te_write = post("26日後は空いていない")
+negavail_te_ok = post("26日後は空いてる？") == "いいえ。26日後空いていない。"
+negavail_hiragana_write = post("27日後はあいてない")
+negavail_hiragana_ok = post("27日後は空いてない？") == "はい。27日後あいてない。"
+negavail_free_write = post("28日後は暇だ")
+negavail_free_neg_query_ok = post("28日後は空いてない？") == "いいえ。28日後暇だ。"
+negavail_unknown_ok = "まだ覚えていません" in post("29日後は空いてない？")
+negavail_parse_ok = all((
+    srv.parse_event_write("46日後は空いてない") is not None,
+    srv.parse_event_write("47日後はあいていない") is not None,
+    srv.parse_availability_query("日曜空いてない？") is not None,
+    # ません forms stay unsupported: they would collide with event_is_negative action semantics
+    srv.parse_event_write("48日後は空いてません") is None,
+))
 srv.DISCOURSE_LAST_TIME_WORD = _saved_time_word
 srv.DISCOURSE_FRAME_ADJACENT = _saved_adjacent
 
@@ -1607,16 +1628,16 @@ hataraku_parse_ok = all((
     srv.parse_positive_casual_event_query("147日前働いた？") == ("働き", "147日前働いた", True),
 ))
 time_plan_write = post("30日後市役所に行く")
-time_plan_other_day_write = post("31日後美術館に行く")
+time_plan_other_day_write = post("44日後美術館に行く")
 time_plan_query = post("30日後の予定を教えて")
 time_plan_cancel_ack = post("30日後の予定をキャンセル")
 time_plan_cancel_empty = not any(event.startswith("30日後") for event in srv.experience_index.get("市役所", []))
-time_plan_other_day_kept = any(event.startswith("31日後") for event in srv.experience_index.get("美術館", []))
+time_plan_other_day_kept = any(event.startswith("44日後") for event in srv.experience_index.get("美術館", []))
 post("30日後市役所に行く")
 post("30日後美術館に行く")
 time_plan_multi_cancel_ack = post("30日後の予定をキャンセルして")
 time_plan_multi_cancel_empty = not any(event.startswith("30日後") for event in srv.experience_index.get("市役所", [])) and not any(event.startswith("30日後") for event in srv.experience_index.get("美術館", []))
-time_plan_multi_other_day_kept = any(event.startswith("31日後") for event in srv.experience_index.get("美術館", []))
+time_plan_multi_other_day_kept = any(event.startswith("44日後") for event in srv.experience_index.get("美術館", []))
 post("40日後市役所に行く")
 post("41日後美術館に行く")
 all_plan_answer = post("予定を教えて")
@@ -2599,6 +2620,14 @@ result = {
     "availability_free_date_ok": availability_free_date_ok,
     "availability_query_parse_ok": availability_query_parse_ok,
     "availability_degree_state_ok": availability_degree_state_ok,
+    "negavail_pos_ok": negavail_pos_ok,
+    "negavail_neg_ok": negavail_neg_ok,
+    "negavail_pos_actual": negavail_pos_query,
+    "negavail_te_ok": negavail_te_ok,
+    "negavail_hiragana_ok": negavail_hiragana_ok,
+    "negavail_free_neg_query_ok": negavail_free_neg_query_ok,
+    "negavail_unknown_ok": negavail_unknown_ok,
+    "negavail_parse_ok": negavail_parse_ok,
     "nimo_query_ok": nimo_query_ok,
     "today_plan_ok": today_plan_ok,
     "kaze_ok": kaze_ok,

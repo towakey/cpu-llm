@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #565: drunk/stiffness intransitives + 酔っ払った corruption fix
+
+### 目的
+
+- probe batch で `酔っ払った` が `('酔っ', '酔っを払った')` の nonsense surface に corruption される lying-class bug を発見——`払った` wo-drop が複合動詞を誤分割
+- `肩こった` は symptom frame `肩がこった` のが-less縮約(#563と同クラス)で未対応
+
+### 変更
+
+- EVENT_INTRANSITIVE_ACTION_TOPICS に追加: `酔っ払った/酔っ払いました`(topic 酔っ払)、`酔った/酔いました`(topic 酔い)、`肩こった/肩がこった/肩凝った/肩が凝った`(topic 肩、symptom frame と alignment)
+- intransitive frame が wo-drop より先に走るため corruption は構造的に遮断
+
+### 結果
+
+- `23日前酔っ払った` → `酔っ払った？` で `23日前酔っ払った。` echo、`酔っ払の経験は？` も正しい
+- `肩こった？` echo、`風邪ひいた？`→`風邪をひいた。`(wo-drop側無退行)、`代金払った` wo-drop 無退行
+- event suite 1029 keys false 0(+7 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 5ms/query 17ms
+
+### honest limitation
+
+- `道に迷った`/`迷子になった`/`熱出た`/`鼻水出る`/`虫歯できた`/`目が疲れた`/`二日酔い` は未対応(honest unknown維持)。`おなか壊した` は topic `おなか壊` の fusion 気味だが surface は正しい borderline
+
 ## 2026-12-12 #564: noun-topic occurrence yes/no loop
 
 ### 目的

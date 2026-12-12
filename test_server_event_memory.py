@@ -1772,6 +1772,25 @@ print("occyn_kentei_ok:", occyn_kentei_ok)
 print("occyn_kouji_ok:", occyn_kouji_ok)
 print("occyn_movement_guard_ok:", occyn_movement_guard_ok)
 print("occyn_wo_guard_ok:", occyn_wo_guard_ok)
+#565 drunk/stiffness intransitives: `酔っ払った` was corrupted by the 払った wo-drop into
+# nonsense `酔っを払った` (lying-class) — the intransitive entry now wins first. `肩こった` is the
+# が-less contraction of the symptom-frame `肩がこった`, same class as the #563 symptoms
+yopparai_write = post("23日前酔っ払った")
+yopparai_ok = post("酔っ払った？") == "23日前酔っ払った。"
+yopparai_exp_ok = "23日前酔っ払った" in post("酔っ払の経験は？")
+yopparai_corrupt_ok = srv.parse_event_write("酔っ払った") == ("酔っ払", "酔っ払った")
+katakori_write = post("22日前肩こった")
+katakori_ok = post("肩こった？") == "22日前肩こった。"
+katakori_ga_ok = srv.parse_event_write("肩がこった") == ("肩", "肩がこった")
+katakori_kanji_ok = srv.parse_event_write("肩凝った") == ("肩", "肩凝った")
+yotta_ok = srv.parse_event_write("酔った") == ("酔い", "酔った")
+print("yopparai_ok:", yopparai_ok)
+print("yopparai_exp_ok:", yopparai_exp_ok)
+print("yopparai_corrupt_ok:", yopparai_corrupt_ok)
+print("katakori_ok:", katakori_ok)
+print("katakori_ga_ok:", katakori_ga_ok)
+print("katakori_kanji_ok:", katakori_kanji_ok)
+print("yotta_ok:", yotta_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3118,6 +3137,13 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "yopparai_ok": yopparai_ok,
+    "yopparai_exp_ok": yopparai_exp_ok,
+    "yopparai_corrupt_ok": yopparai_corrupt_ok,
+    "katakori_ok": katakori_ok,
+    "katakori_ga_ok": katakori_ga_ok,
+    "katakori_kanji_ok": katakori_kanji_ok,
+    "yotta_ok": yotta_ok,
     "occyn_sakura_ok": occyn_sakura_ok,
     "occyn_kentei_ok": occyn_kentei_ok,
     "occyn_kouji_ok": occyn_kouji_ok,

@@ -1556,6 +1556,19 @@ wodrop_parse_ok = all((
     srv.parse_event_write("レポート提出した") == ("レポート", "レポートを提出した"),
     srv.parse_event_write("ていうか寝た") == ("寝", "寝た"),
 ))
+nidrop_write = post("薬局寄った")
+nidrop_ok = "薬局に寄った" in post("薬局の経験は？")
+nidrop_ofuro_write = post("お風呂入った")
+nidrop_ofuro_ok = "お風呂に入った" in post("お風呂の経験は？")
+abita_write = post("シャワー浴びた")
+abita_ok = post("シャワーを浴びた？") == "シャワーを浴びた。"
+abita_teneg_write = post("シャワーはまだ浴びてない")
+nidrop_parse_ok = all((
+    srv.parse_event_write("駅着いた") == ("駅", "駅に着いた"),
+    srv.parse_event_write("家帰った") == ("家", "家に帰った"),
+    srv.parse_event_write("電車乗った") == ("電車", "電車に乗った"),
+    srv.parse_event_write("明日コンビニ寄った") is None,
+))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2830,6 +2843,10 @@ result = {
     "intj_aa_ok": intj_aa_ok,
     "intj_teka_ok": intj_teka_ok,
     "wodrop_parse_ok": wodrop_parse_ok,
+    "nidrop_ok": nidrop_ok,
+    "nidrop_ofuro_ok": nidrop_ofuro_ok,
+    "abita_ok": abita_ok,
+    "nidrop_parse_ok": nidrop_parse_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

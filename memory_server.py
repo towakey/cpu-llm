@@ -797,7 +797,8 @@ EVENT_DROP_WO_ACTIONS = (
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "咲きました", "咲いた", "ひきました", "ひいた",
     "やりました", "やった",
-    "干しました", "干した", "返しました", "返した", "提出しました", "提出した",
+    "干しました", "干した", "返しました", "返した", "提出しました", "提出した", "浴びました", "浴びた",
+
 )
 # te-negative completion forms of the drop-wo lexicon (`宿題はやってない`/`レポートは書いてない`):
 # te-stems are euphony-dependent and cannot be derived from the past form (`書いた` godan vs
@@ -805,7 +806,7 @@ EVENT_DROP_WO_ACTIONS = (
 EVENT_DROP_WO_TENEG_TE = {
     "見て", "観て", "食べて", "飲んで", "読んで", "書いて", "作って", "買って",
     "聞いて", "使って", "洗って", "送って", "渡して", "開いて", "閉めて", "始めて",
-    "片付けて", "もらって", "やって", "打って", "干して", "返して", "提出して",
+    "片付けて", "もらって", "やって", "打って", "干して", "返して", "提出して", "浴びて",
 }
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
@@ -2642,7 +2643,7 @@ def parse_event_write(content):
         # suru: unsupported shapes degrade to local noise, never cross-contaminate queries
         ni_drop = re.fullmatch(
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|行く|行きます)(?:の)?。?",
+            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます)(?:の)?。?",
             normalized,
         )
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):

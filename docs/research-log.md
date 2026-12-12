@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #549: ni-drop movement拡張(`薬局寄った`/`駅着いた`/`家帰った`)+`浴びた`wo-drop
+
+- probe: ni-drop movement frameは`行った`系のみで`寄った`/`着いた`/`帰った`等はhonest None。daily casualではparticle省略が最頻出
+- 実装: ni-drop action alternationに`帰った/寄った/着いた/出かけた/向かった/乗った/入った`+ました形追加。canonicalは`に`挿入でretrieval uniform維持。`お風呂入った`→`お風呂に入った`がこのframeで正しく開通(movement入るとして正確)。`出た`はambiguity(熱出たsymptom/会議出たattend/部屋出たleave)で意図的除外。`浴びた`はwo-drop lexiconへ(`シャワー浴びた`→`シャワーを浴びた`)
+- negative result(自分のbug): lexicon追記時のcomma忘れでPython文字列concatenation(`"提出して" "浴びて"`→merged)が2箇所発生し`レポート提出した`がobjectless-suru readingに退行——battery即検出。tuple追記は末尾comma確認必須の教訓
+- 発見したsystematic limitation: `うがい`等が/を/は/に/へを内包する名詞はtopic charset exclusionでそもそもparse不能(`うがいした`None、`うがいをした`はを分割で通過)。charset撤廃は shadowing risk大で設計級
+- 結果: event suite **1210 checks false 0**(+4)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 4ms/query avg 11ms(baseline回復——#544-547の高値はVM noiseと確定)
+- 残件: `熱出た`/`会議出た`出るpolysemy、`友達会った`companion会った、tekita wo-drop(`牛乳買ってきた`)、forgetting(`ゴミ出し忘れた`)
+
 ## 2026-12-12 #548: household domain probe——wo-drop verb lexicon(`干した`/`返した`/`提出した`)+interjection batch 2(`あー`/`てか`/`ていうか`)
 
 - household/shopping/health/work domain probeで発見: `洗濯物干した`がwo-drop lexiconに`干した`が無くtopic`洗濯物干`に corruption(retrieval不能のlying-class)、`メール返した`/`レポート提出した`も同型。`あーカレー食べた`はtopic`あーカレー`化、`てか映画見た`はtopic`てか映画`化

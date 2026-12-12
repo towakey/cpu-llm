@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #554: occurrence intransitive frame(`桜咲いた`/`宿題終わった`/`試験受かった`/`電車間に合った`)
+
+- probe: が/に-markedすら`桜が咲いた`/`試験に受かった`はhonest None——occurrence intransitiveのframe自体が無かった(#553で`咲いた`をwo-dropから除去した正義化の後続きとしてframeを新設)
+- 実装: verb lexiconがstrictly intransitiveなのでnounはunambiguously subject——particle optional両対応、canonical particleはverb class依存(occurrence/changeは`が`、attainment`受かった`/`間に合った`は`に`)。**`落ちた`は意図的除外**——落下物readingは`が`、試験fail readingは`に`でsemantics無しに区別不能。timeless許可(episodic past)、future reject
+- fixture衝突の正直な記録: #553で`桜咲いた is None`をassertしたばかりだったが、これはframe新設で正しくparseされるようになったためassertion更新——battery即検出、退行ではなく機能追加に伴うtest更新
+- 結果: event suite **1225 checks false 0**(+3)、correction/count/realworld/crowding/weekmonth/reliability無退行、memory scaling 49/49。CPU write avg 5ms/query avg 19ms(実用域内)
+- honest note: `犬死んだ`/`子供生まれた`等のsensitive/重要memoryも開通。`彼女できた`は既にsymptom frameの`できた`で対応済みだった
+
 ## 2026-12-12 #553: social/money/season probe——wo-drop verb batch 3(`払った`/`下ろした`/`測った`/`染めた`/`かけた`)+intransitive身体変化+`咲いた`正義化
 
 - probe発見: `家賃払った`/`光熱費払った`/`体重測った`/`髪染めた`/`電話かけた`がhonest None——支払い系は頻出ドメイン。`お金下ろした`はtopic`お金下ろ` corruption(lying-class)

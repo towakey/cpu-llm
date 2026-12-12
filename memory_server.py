@@ -2379,6 +2379,26 @@ def parse_event_write(content):
         if weather_time:
             weather_surface = canonical_time_word(weather_time) + weather_surface
         return weather_drop.group("topic"), weather_surface
+    # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
+    # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
+    # optional in casual speech. canonical particle is verb-class dependent: が for
+    # occurrence/change, に for attainment (`受かった`/`間に合った`). 落ちた is deliberately
+    # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
+    # distinguished without semantics
+    occurrence = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        normalized,
+    )
+    if occurrence:
+        occurrence_time = occurrence.group("time")
+        if occurrence_time and is_strictly_future_write_time(occurrence_time):
+            return None
+        attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました")
+        occurrence_particle = "に" if attainment else "が"
+        occurrence_surface = occurrence.group("topic") + occurrence_particle + occurrence.group("verb")
+        if occurrence_time:
+            occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
+        return occurrence.group("topic"), occurrence_surface
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it

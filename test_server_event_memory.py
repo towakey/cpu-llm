@@ -1613,7 +1613,19 @@ wodrop_parse553_ok = all((
     srv.parse_event_write("体重測った") == ("体重", "体重を測った"),
     srv.parse_event_write("電話かけた") == ("電話", "電話をかけた"),
     srv.parse_event_write("痩せた") == ("痩せ", "痩せた"),
-    srv.parse_event_write("桜咲いた") is None,
+    srv.parse_event_write("桜咲いた") == ("桜", "桜が咲いた"),
+))
+occ554_write = post("朝顔咲いた")
+occ554_ok = "朝顔が咲いた" in post("朝顔の経験は？")
+occ554_write2 = post("検定受かった")
+occ554_ok2 = "検定に受かった" in post("検定の経験は？")
+occ554_parse_ok = all((
+    srv.parse_event_write("桜咲いた") == ("桜", "桜が咲いた"),
+    srv.parse_event_write("宿題終わった") == ("宿題", "宿題が終わった"),
+    srv.parse_event_write("電車間に合った") == ("電車", "電車に間に合った"),
+    srv.parse_event_write("子供生まれた") == ("子供", "子供が生まれた"),
+    srv.parse_event_write("試験落ちた") is None,
+    srv.parse_event_write("明日桜咲いた") is None,
 ))
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
@@ -2905,6 +2917,9 @@ result = {
     "wodrop553_ok": wodrop553_ok,
     "wodrop553_teneg_ok": wodrop553_teneg_ok,
     "wodrop_parse553_ok": wodrop_parse553_ok,
+    "occ554_ok": occ554_ok,
+    "occ554_ok2": occ554_ok2,
+    "occ554_parse_ok": occ554_parse_ok,
     "yatta_wodrop_ok": yatta_wodrop_ok,
     "infix_count_ok": infix_count_ok,
     "jitsuha_ok": jitsuha_ok,

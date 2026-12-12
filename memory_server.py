@@ -1270,8 +1270,17 @@ def normalize_event_text(content):
     text = re.sub(r"(?<=だ)わ$", "", text)
     # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
     # does not matter to day-level memory; collapse to the plain past form
-    text = re.sub(r"ちゃった(?=。|$)", "た", text)
-    text = re.sub(r"んじゃった(?=。|$)", "んだ", text)
+    text = re.sub(r"ちゃった(?=よ?[。]?$)", "た", text)
+    text = re.sub(r"んじゃった(?=よ?[。]?$)", "んだ", text)
+    # polite contraction `食べちゃいました` — same class as ちゃった
+    text = re.sub(r"ちゃいました(?=。|$)", "ました", text)
+    # directional te-iku completion (`パン買ってきた`/`食べてきた`): the come-back nuance is an
+    # adjunct; the core event is the purchase/meal itself. same stem trick as ておいた — the
+    # て immediately before きた belongs to the main verb's te-form, so てきた→た lands right
+    # for godan and ichidan alike. `行ってきた` is excluded: the ni-drop movement frame owns it
+    text = re.sub(r"(?<!行っ)てきた(?=。|$)", "た", text)
+    text = re.sub(r"(?<!行っ)てきました(?=。|$)", "ました", text)
+    text = re.sub(r"んできた(?=。|$)", "んだ", text)
     # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,
     # same normalization class as んじゃった
     text = re.sub(r"んだった(?=。|$)", "んだ", text)

@@ -1700,6 +1700,17 @@ print("holiday_shogatsu_ok:", holiday_shogatsu_ok)
 print("holiday_tanjobi_ok:", holiday_tanjobi_ok)
 print("holiday_obon_ok:", holiday_obon_ok)
 print("holiday_weekend_still_rejected:", holiday_weekend_still_rejected)
+#560 directional te-iku + contraction extensions: `X買ってきた` canonicalizes to the core
+# event (`Xを買った`); `ちゃいました`/`じゃったよ` variants collapse to plain past
+teiku_write = post("便座買ってきた")
+teiku_ok = post("便座の経験は？") == "便座を買った。"
+teiku_movement_kept = srv.parse_event_write("コンビニ行ってきた") == ("コンビニ", "コンビニに行ってきた")
+chaimashita_ok = srv.parse_event_write("昨日ケーキ食べちゃいました") == ("ケーキ", "昨日ケーキを食べました")
+jattayo_ok = srv.parse_event_write("読んじゃったよ") == ("読み", "読んだ")
+print("teiku_ok:", teiku_ok)
+print("teiku_movement_kept:", teiku_movement_kept)
+print("chaimashita_ok:", chaimashita_ok)
+print("jattayo_ok:", jattayo_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3023,6 +3034,10 @@ result = {
     "daypart_evening_ok": daypart_evening_ok,
     "daypart_nonsense_gone": daypart_nonsense_gone,
     "daypart_compound_kept": daypart_compound_kept,
+    "teiku_ok": teiku_ok,
+    "teiku_movement_kept": teiku_movement_kept,
+    "chaimashita_ok": chaimashita_ok,
+    "jattayo_ok": jattayo_ok,
     "holiday_renkyu_ok": holiday_renkyu_ok,
     "holiday_shogatsu_ok": holiday_shogatsu_ok,
     "holiday_tanjobi_ok": holiday_tanjobi_ok,

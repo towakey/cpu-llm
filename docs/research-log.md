@@ -5682,6 +5682,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #560: directional te-iku + contraction extensions
+
+probe(contraction/directional round): `ちゃった`系は既対応だったがgap散在——`読んじゃったよ`(よ終止でcontraction rewrite不発)、`食べちゃいました`(polite)、**directional te-iku全般`パン買ってきた`/`カレー食べてきた`がhonest None**(日常的に極めて高頻度)。修正: (1)`ちゃった/んじゃった`lookaheadを`よ?`許容に拡張——`読んじゃったよ`→`読んだよ`→既存よ-stripで`読んだ`。(2)`ちゃいました`→`ました`。(3)**te-iku rewrite`てきた`→`た`/`んできた`→`んだ`/`てきました`→`ました`**——ておいた rewriteと同じstem trick(てはmain verbのte-form所属なのでgodan/ichidan両対応)。帰ってきた等のcome-back nuanceはadjunctで中核eventは行為自体——truthful。`行ってきた`はni-drop movement frame所有なので`(?<!行っ)`で除外——`コンビニ行ってきた`既存canonical不変。`見てきた`等objectlessも開通。te-kuru未来形(`行ってくる`)はfuture-orientedで unsupported維持。
+結果: event suite **1253 checks false 0**(+4)、correction/count false 0、realworld無退行、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write 14ms/query 19ms(VM noise帯)。残frontier: te-kuru、habitual/progressive、delimited holiday形、te-compound action-query、supersede、correction残件。
+
 ## 2026-12-12 #559: bare holiday frame strip(timeless storage)
 
 probe(holiday/season round): `連休旅行した`→topic`連休旅行`、`誕生日ケーキ食べた`→`誕生日ケーキ`、`正月実家帰った`→`正月実家`——holiday語のfusion corruption多数。`お盆帰った`→`お盆に帰った`はni-dropで偽place化(お盆は場所ではない)。修正: bare holiday語(ゴールデンウィーク|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末|お盆|GW、delimiter無し)をstripして**timeless storage**——正確な日付が決定不能なfuzzy time frameなのでtime prefix無しが唯一truthfulなcanonical。`正月実家帰った`→`実家に帰った`、`お盆帰った`→`帰った`で正しいtopicに開通。bare `週末`は除外——`bare_weekend_rejected` fixtureが示す通り故意のreject(将来/直近ambiguous)で既存design尊重。`週末はX`→今週末の既存mappingも不変。`正月に実家帰った`等delimited形はhonest unknownのまま(残件)。`誕生日プレゼントもらった`等のstripも結果的にtruthful(`プレゼントもらった`)。

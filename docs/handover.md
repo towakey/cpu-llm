@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#648時点)
+## 最新状態(2026-12-13、#649時点)
 
+- #649追加: `間違えた`correction opener開通。`間違い`名詞形は衝突リスクで意図的除外。correction noise系はほぼ飽和——残: measure correction(km/kg)、companion/place correction、`どっち行った？`alternative question。
 - #648追加: bare object correction一般化——`いや、バレーだった`(negatedなし)もsingle-messageで開通。negative targetへのobject-replaceは拒否(positive-inverse支配、battery検出退行をguardで解消)。残: measure/companion/place correction、`ごめん,`opener。
 - #647追加: single-message contrastive correction——history を送らない client でも`いや、XじゃなくてYだった`のobject-replaceが動く(negated object検証付きrecency fallback、mismatchは拒否)。残: measure correction(2km/59kg)、`ごめん、`opener、`どっち行った？`。
 - #646追加: hiragana fake-place split修正——`おでんを食べた`がplace`おで`+topic`ん`のfragmentに corruption されていたsystematic bug根治(ひらがな-only placeは再融合、kanji/katakana地名は維持)。contrastive correction strip(`XじゃなくてYだった`)も追加したがdiscourse-state interactionで長い会話ではfailする設計級残件あり。measure correction(2km/59kg)未対応。

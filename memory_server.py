@@ -532,7 +532,7 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません)[、。:：\s]*)+(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 

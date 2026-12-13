@@ -2573,6 +2573,22 @@ game648_ok = (
 )
 print("game648_ok:", game648_ok, game648_takkyu, game648_volley, repr(game648_echo))
 
+#649 `間違えた` correction opener——`あれ、間違えた、ハイボールだった` が gate fail して
+# stale object が報告され続けていた。prefix 追加で object-replace 開通。
+post("昨日ビールを飲んだ")
+game649_before = list(srv.experience_index.get("ビール", []))
+post("あれ、間違えた、ハイボールだった")
+game649_beer = list(srv.experience_index.get("ビール", []))
+game649_highball = list(srv.experience_index.get("ハイボール", []))
+game649_echo = post("ハイボール飲んだ？")
+game649_ok = (
+    bool(game649_before)
+    and not game649_beer
+    and any("ハイボール" in e for e in game649_highball)
+    and "ハイボール" in game649_echo and "覚えていません" not in game649_echo
+)
+print("game649_ok:", game649_ok, game649_beer, game649_highball, repr(game649_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4798,6 +4814,7 @@ result = {
     "game645_companion_ok": game645_ok,
     "game646_objreplace_ok": game646_ok,
     "game648_barecorr_ok": game648_ok,
+    "game649_machigaeta_ok": game649_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

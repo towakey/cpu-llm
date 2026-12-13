@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #649: `間違えた` correction opener——`あれ、間違えた、Xだった` 開通
+
+### probe 発見
+
+correction opener probe: `ごめん,`/`すみません,` は既存 prefix で動いていた(#647/#648 の fallback 開通後)が、`あれ、間違えた、ハイボールだった` は `間違えた` が prefix 未登録で gate fail——stale object が報告され続ける lying。
+
+### 修正
+
+CORRECTION_PREFIX_RE に 間違えた/まちがえた 追加。`間違い`(名詞形)は `間違いを直した` の object を誤 strip する衝突リスクで意図的に除外(verb た形の sentence opener は支配的に corrective)。standalone `昨日電話番号を間違えた` write は object 位置なので無影響を確認。
+
+### validation
+
+- event suite 1257 bool keys false 0(1508 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 16ms
+
 ## 2026-12-13 #648: bare object correction の recency fallback 一般化——`いや、バレーだった` 開通
 
 ### probe 発見(correction 系 single-message 9 件)

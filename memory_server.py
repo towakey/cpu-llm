@@ -1204,6 +1204,12 @@ def canonical_event_topic(topic):
     # group, so a bare-topic hit never happens on a correct parse
     if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "遅く", "おそく", "ゆっくり", "ぐっすり"):
         return None
+    # te/de-final topics are te-compound fusion (`猫病院連れて行った` swallowing 連れて into
+    # the topic), which canonicalizes to nonsense (`連れてに行った`). japanese nouns do not
+    # end in bare て/で, and drop_wo already rejected this shape without any regression —
+    # unify the guard across all frames
+    if topic.endswith(("て", "で")):
+        return None
     return topic
 
 

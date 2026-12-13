@@ -2139,6 +2139,12 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#592 te-fusion structural guard: canonical_event_topic が て/で 終わり topic を reject——te-compound fusion の nonsense canonical(`連れてに行った`)を遮断。
+game592_tefusion_ok = srv.parse_event_write("昨日猫病院連れて行った") is None
+game592_movement_intact = srv.parse_event_write("昨日友達と魚屋行った") == ("魚屋", "昨日友達と魚屋に行った")
+print("game592_tefusion_ok:", game592_tefusion_ok)
+print("game592_movement_intact:", game592_movement_intact)
+
 #591 companion/composite batch: companion += 親友/フレンド/夫/妻/彼氏/クラスメート、wo-drop += 受け取った/祝った/あげた/見逃した/揃えた、occurrence += 当たった、symptom emergence += せき/アレルギー。
 game591_takarakuji_write = post("40日前宝くじ当たった")
 game591_takarakuji_ok = post("宝くじ当たった？") == "40日前宝くじが当たった。"
@@ -3643,6 +3649,8 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game592_tefusion_ok": game592_tefusion_ok,
+    "game592_movement_intact": game592_movement_intact,
     "game591_takarakuji_ok": game591_takarakuji_ok,
     "game591_zenkan_ok": game591_zenkan_ok,
     "game591_parse_ok": game591_parse_ok,

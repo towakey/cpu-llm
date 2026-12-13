@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #592: te-fusion structural guard(lying-class nonsense canonical遮断)
+
+### 目的
+
+- probe で発見: `猫病院連れて行った`→topic `猫病院連れて`+surface `昨日猫病院連れてに行った`——te-compound `連れて行く` が ni-drop frame に誤分割され、echo が nonsense canonical `連れてに行った` を返す lying-class corruption
+
+### 変更
+
+- canonical_event_topic で て/で 終わり topic を一律 reject——日本語の名詞は bare て/で で終わらず、drop_wo path では既に同 shape を無退行で reject していた実績があるため全 frame に統一。te-compound 自体の記憶は設計級残件だが、nonsense を記憶するより honest unknown の方が truthful
+
+### honest limitation
+
+- te-compound(`連れて行く`/`持って行く`/`送って行く`)の truthful 記憶は引き続き非対応——分離 multi-event 化が必要な設計級
+- `地震あった`/`初雪降った`/`犬吠えた`/`猫逃げた`/`虹出た` は occurrence/weather 拡張候補だが多義性精査が必要
+
+### validation
+
+- event suite 1150 bool keys false 0(1401 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 14ms/query avg 23ms
+
+### 副次発見(bare answer anaphora の実態)
+
+- probe で確認: bare answer binding(`明日何する？`→`買い物に行く`/`昨日何した？`→`映画を見た`)は **既に実装済みで正しく動く**——ただしクライアントが各ターンを履歴付きで live 処理する場合に限る。discourse frame は DISCOURSE_FRAME_SOURCE live 処理+履歴 scan でのみ adjacent 判定されるため、single-message クライアント(履歴なし)では一切 bind されない。handover の「bare answer chain/anaphora 残件」の実態はこの integration gap
+
 ## 2026-12-13 #591: companion lexicon + 複合動詞 batch(受け取った/見逃した corruption修正)
 
 ### 目的

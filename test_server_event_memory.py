@@ -2358,6 +2358,14 @@ game632_yesno_ok = "来週ピクニックに行く予定" in game632_q1 and "来
 game632_absent = "覚えていません" in game632_absent
 print("game632_yesno_ok:", game632_yesno_ok, repr(game632_q1), repr(game632_q2), "absent:", game632_absent)
 
+#633 causal connective noise(おかげで/せいで)が surface に残留しないこと——
+# `おかげで遅刻した` は noise strip され `遅刻した` として記憶される。
+post("おかげで遅刻した")
+game633_index = srv.experience_index.get("遅刻", [])
+game633_echo = post("遅刻したっけ")
+game633_noise_ok = any(e == "遅刻した" for e in game633_index) and "おかげ" not in game633_echo
+print("game633_noise_ok:", game633_noise_ok, game633_index, repr(game633_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4566,6 +4574,7 @@ result = {
     "game631_noise_selfframed_rejected": game631_noise_selfframed,
     "game632_future_yesno_ok": game632_yesno_ok,
     "game632_future_absent_denied": game632_absent,
+    "game633_causal_noise_ok": game633_noise_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

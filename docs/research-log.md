@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #633: causal connective noise(おかげで/せいで)strip
+
+### multi-turn probe 発見
+
+`おかげで遅刻した` の echo が `おかげで遅刻した` —— noise connective が surface に残留。そういえば/ところで 等は strip 済みだが因果 connective(おかげで/おかげさまで/せいで)が未登録だった。infix 位置(`昨日おかげで`)は従来通り非対応(leading-only 設計)。
+
+### validation
+
+- event suite 1240 bool keys false 0(1491 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 11ms/query avg 16ms
+
+### 同 probe の傍証(対応しない判断)
+
+- `それはまだ` が `はい` を返すが記憶なし——全 parse None で LLM generation 由来の応答と思われ systematic な false-ack ではない。backlog に記録
+- object-anaphora(`さっき買ってきた` の目的語は discourse のみ)は設計級。`洗剤買った？` cold-start wo-drop segmentation は memory-guided で既知制限
+
 ## 2026-12-13 #632: future yes/no query particle 不整合——plan 存在下 denial 修正
 
 ### multi-turn probe 発見

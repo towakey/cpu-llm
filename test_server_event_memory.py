@@ -1791,6 +1791,25 @@ print("katakori_ok:", katakori_ok)
 print("katakori_ga_ok:", katakori_ga_ok)
 print("katakori_kanji_ok:", katakori_kanji_ok)
 print("yotta_ok:", yotta_ok)
+#566 body-part pain contractions: `腰痛い`/`歯痛い`/`喉痛かった` etc — the が-less contraction of
+# the symptom-frame `腰が痛い` family, same class as #563 `頭痛い`. entries align topic with the
+# symptom frame (腰/歯/喉...) so write/query index consistently; both present and かった-past forms
+pain_koshi_write = post("20日前腰痛かった")
+pain_koshi_ok = post("腰痛かった？") == "20日前腰痛かった。"
+pain_koshi_exp_ok = "20日前腰痛かった" in post("腰の経験は？")
+pain_ha_write = post("歯痛い")
+pain_ha_ok = post("歯痛い？") == "歯痛い。"
+pain_nodo_ok = srv.parse_event_write("喉痛かった") == ("喉", "喉痛かった")
+pain_ashi_ok = srv.parse_event_write("昨日足痛かった") == ("足", "昨日足痛かった")
+pain_ga_symptom_ok = srv.parse_event_write("背中が痛い") == ("背中", "今日背中が痛い")
+pain_mune_ok = srv.parse_event_write("胸痛かった") == ("胸", "胸痛かった")
+print("pain_koshi_ok:", pain_koshi_ok)
+print("pain_koshi_exp_ok:", pain_koshi_exp_ok)
+print("pain_ha_ok:", pain_ha_ok)
+print("pain_nodo_ok:", pain_nodo_ok)
+print("pain_ashi_ok:", pain_ashi_ok)
+print("pain_ga_symptom_ok:", pain_ga_symptom_ok)
+print("pain_mune_ok:", pain_mune_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3137,6 +3156,13 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "pain_koshi_ok": pain_koshi_ok,
+    "pain_koshi_exp_ok": pain_koshi_exp_ok,
+    "pain_ha_ok": pain_ha_ok,
+    "pain_nodo_ok": pain_nodo_ok,
+    "pain_ashi_ok": pain_ashi_ok,
+    "pain_ga_symptom_ok": pain_ga_symptom_ok,
+    "pain_mune_ok": pain_mune_ok,
     "yopparai_ok": yopparai_ok,
     "yopparai_exp_ok": yopparai_exp_ok,
     "yopparai_corrupt_ok": yopparai_corrupt_ok,

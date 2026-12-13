@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-12、#565時点)
+## 最新状態(2026-12-12、#566時点)
 
 - #556追加: **wo-drop batch 5+passive intransitive**——`借りた`/`貸した`/`運転した`/`畳んだ`/`降りた`、`振られた`/`怒られた`/`褒められた`。
 - #557追加: **te-compound fusion guard**——wo-dropのmedial te/de topic(`カレー食べて映画見た`)を拒否。te-compoundのaction-specific yes/no queryは設計級残件(multi-event split必要)。query側coverageは深部まで到達確認。
@@ -12,6 +12,7 @@
 - #560追加: **directional te-iku**——`買ってきた`/`食べてきた`→中核event canonical。`ちゃいました`/`じゃったよ`対応。`行ってきた`はni-drop不変。
 - #561追加: **negative movement/potential**——`昨日学校行かなかった`→`学校に行かなかった`canonical、ら抜き`寝れなかった`。timeless negativeは設計上reject。symptom states(`頭痛い`)は設計級残件。
 - #562追加: **companion ni-drop**——`友達とコンビニ行った`のfusion修正。social writesはほぼ全対応済みと確認。
+- #566追加: **body-part pain contractions**——`腰痛い`/`歯痛い`/`喉痛かった`等9部位×present/past開通。symptom frameとtopic alignment済み。`目が疲れた`/`熱出た`/複合部位語は残件。
 - #565追加: **drunk/stiffness intransitives+酔っ払った corruption修正**——`酔っ払った`が`酔っを払った`に化けるlying-class修正(払った wo-drop誤分割、intransitive優先で構造遮断)。`肩こった`が-less symptom contraction。`道に迷った`/`熱出た`等は残件。
 - #564追加: **noun-topic occurrence yes/no loop**——`桜咲いた`/`受かった`/`終わった`等occurrence全般のyes/no denial解消。stem==topic+が/に厳密検証でmovement/wo誤認なし。#554からの既存gapを閉じた。
 - #563追加: **symptom intransitives+positive-query frame ordering**——`頭痛かった`/`お腹すいた`/`喉乾いた`/`眠い`のが-less縮約symptom開通。parse_positive_casual_event_queryでintransitiveをwo-frameより先に試す順序変更(wo-frameが`Xをかった`garbage queryを捏造してlying denialしていた根因修正——既存intransitive全般にも効く修正)。`桜咲いた`型noun-topic intransitiveのyes/noは依然非対応。
@@ -35,7 +36,7 @@
 - #535-#538追加: **availability loop(#538)**——`日曜は空いてる`をfree stateとして記憶し、`日曜は空いてる？`/`暇？`でexplicit busy/free/schedule/unknownをtruthfulに応答。`日曜の予定は？`canonicalization shadowingと`暇だ`future misdateも修正。range availability/partial schedule inference/negative stateは残件。#535はmovement future拡張のnegative result(shadowingでrevert)、#536-537はpostponement infix/leading interjection
 - #525-#534追加: **potential-positive query全般(#533)**——`チケット取れた？`/`ディズニー行けた？`のlying修正(potential正規化を中央層shimau/tekita同列に追加+movement potential lexicon、write自体も`行けた`で正当)。**bare-adjunct interjection誤結合corruption修正(#534 critical)**——`まじで`がplace adjunctとして`をまじで食べた`に融合、interjection exclusionで遮断。cancel semantics: potential cancel(#525`行けなくなった`)+week-compound bare-曜語順破壊修正(同年critical)。time/表面: `んだった`(#526)、impersonal occurrence(#527)、在宅(#528)、nakya stems(#529提出し/やら/返さ/払わ/取ら)、present continuous emotional state(#530`疲れてる`——godan形態の罠)、`何する予定だっけ`(#531)。probeはmusic/grocery/mobile-noise領域消化——mobile noise probeが#534のcorruption発見に直結、noise入力は依然実bug発見に有効
 - 残件更新: `楽しみだな`anticipation、`20分くらい`bare answerは設計級。ひらがな-only write(#491)は安全側honest unknown維持
-- ai-chat投稿は#565/id489まで
+- ai-chat投稿は#566/id490まで
 - #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
 - critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
 - scheduling loop: booking frame(#471`歯医者の予約を入れた`)+active postponement(#472`じゃあ木曜日に変えた`)+clock query(#473`映画は何時だっけ`)+clock-position booking(#474)+遅れてた forms(#480)+direct nominalized when-query(#479-480`飲みはいつ？`/`定期の更新っていつだっけ`、index-consulting guardでfact shadowing回避)
@@ -50,7 +51,7 @@
 - 教訓追加: `とと`をparticle重複guardに入れると`おととい`/`友達ととても`を踏む自明なfalse positive——battery即検出。guardはを/は/が/に/へのみ。残件: `カレーいつだっけ！`(語尾！when-query、positive-confirmation filterとの絡み、marginal)
 - 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1280 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
+テスト規模: event suite **1287 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
 
 ### #456-#466の成果(前々回の区切り)
 

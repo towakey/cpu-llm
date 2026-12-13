@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-12 #566: body-part pain contractions
+
+### 目的
+
+- `Xが痛い` は symptom frame で身体部位全般に対応済みだが、が-less縮約 `X痛い` は頭痛(#563)以外全て None —— 日常頻出の系統的 gap
+
+### 変更
+
+- EVENT_INTRANSITIVE_ACTION_TOPICS に身体部位 pain 語彙を追加: 腰/歯/喉/腹/胸/背中/足/手/耳 × (痛い/痛かった、が有無両形)、topic は symptom frame と同じ部位名で alignment
+- write path では が-form は symptom frame が先に処理(`今日背中が痛い` の today-binding 維持)、intransitive entries は主に query 側の alignment に効く
+
+### 結果
+
+- `20日前腰痛かった` → `腰痛かった？` で time prefix 保持 echo、`歯痛い？`→`歯痛い。`、`腰の経験は？` も正しい
+- `昨日何した？` の listing にも疼痛 event が出る
+- event suite 1036 keys false 0(+7 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 14ms
+
+### honest limitation
+
+- 関節痛い等の複合部位語・`目が疲れた`/`鼻水出た`/`熱出た` は未対応。bare縮約の present-tense は timeless 記録で symptom frame の today-binding と意味論が微妙に異なる(#563からの既知 design)
+
 ## 2026-12-12 #565: drunk/stiffness intransitives + 酔っ払った corruption fix
 
 ### 目的

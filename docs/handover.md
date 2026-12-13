@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#631時点)
+## 最新状態(2026-12-13、#632時点)
 
+- #632追加: future yes/no query particle 不整合修正——`来週ピクニック行く？` ni-drop query が stored plan に一致せず lying denial していた。particle-less flat 比較で両方向 echo、不在 denial は維持。timeless 未来 yes/no(`病院行く？`)は未対応で backlog。
+- probe分析メモ(#631後): `昨日何時に起きた？`(対象event無し)が無関係event列挙を返す件——`何時に起きた？` が parse_experience_casual_query で None になる原因は clock path が timeless parse_event_write(起きた)=None で失敗し head空で fallback 無し。time_lead strip 後の再帰で日付情報が失われる。真正解は clock query の target 不在時に enumerate せず deny することだが、parse 経路が多重再帰で複雑——設計級。列挙内容自体は全て真のevent(lying ではなく non-responsive)。
 - #631追加: discourse binding guard——noise+self-framed未来内容(そういえば明日休みになった)の二重corruption(noise topic融合+矛盾frame前置)を遮断。会話履歴ありserver flowのみで再現するinteraction bug、multi-turn probe固有の収穫。
 - #630追加: post-topic counter(X2回/X3杯飲んだ)——quantity_late frame+杯をquantity coreへ。topic融合corruption修正。pre-object杯pin正当更新。multi-turn food/health simulation起点。
 - #629追加: casual cancellation(Xはやめた/Xはキャンセルした)開通——はparticle+やめたをcandidate-gate保護で受理。nominal cessation横取り退行をguard修正。planning対話でpostponement/supersedeは既存正解確認済み。

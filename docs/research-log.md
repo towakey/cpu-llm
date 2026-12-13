@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #632: future yes/no query particle 不整合——plan 存在下 denial 修正
+
+### multi-turn probe 発見
+
+`来週ピクニックに行く` write 後の `来週ピクニック行く？`(ni-drop)が `その予定は覚えていません` denial——plan 存在下の lying-by-omission。exact form `ピクニックに行く？` は正しく echo するため particle 不整合と特定。`明日病院行く` write→`明日病院行く？`(同一文字列!)すら denial——write 側 canonical `明日病院に行く予定` に対し query matcher が flat 比較で を のみ除去し に/へ が残っていたため substring が一致しない。
+
+### 修正
+
+future yes/no matcher の flat 比較を particle-less(`をにへがは`除去)に——write/query 間の particle 揺れを両方向で吸収。不在 plan の denial は維持(truthful)。timeless `病院行く？` は方向性が検証できず非対応のまま(backlog)。
+
+### validation
+
+- event suite 1239 bool keys false 0(1490 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 20ms
+
 ## 2026-12-13 #631: discourse binding noise+self-framed guard——二重corruption遮断
 
 ### multi-turn probe 発見(会話履歴あり server flow のみで再現)

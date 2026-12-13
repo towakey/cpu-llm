@@ -2348,6 +2348,16 @@ game631_noise_selfframed = not any(
 )
 print("game631_noise_selfframed:", game631_noise_selfframed, {k: v for k, v in srv.experience_index.items() if not k.startswith("__")})
 
+#632 future yes/no query の particle 不整合——ni-drop/を-drop query が stored plan に一致せず
+# lying denial していた。particle-less 比較で両方向が正しく echo され、不在 plan は deny を維持する。
+post("来週ピクニックに行く")
+game632_q1 = post("来週ピクニック行く？")
+game632_q2 = post("来週ピクニックに行く？")
+game632_absent = post("明後日人間ドック行く？")
+game632_yesno_ok = "来週ピクニックに行く予定" in game632_q1 and "来週ピクニックに行く予定" in game632_q2
+game632_absent = "覚えていません" in game632_absent
+print("game632_yesno_ok:", game632_yesno_ok, repr(game632_q1), repr(game632_q2), "absent:", game632_absent)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4554,6 +4564,8 @@ result = {
     "game629_echo_ok": game629_echo_ok,
     "game630_echo_ok": game630_echo_ok,
     "game631_noise_selfframed_rejected": game631_noise_selfframed,
+    "game632_future_yesno_ok": game632_yesno_ok,
+    "game632_future_absent_denied": game632_absent,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

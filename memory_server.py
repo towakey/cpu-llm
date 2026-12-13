@@ -7532,7 +7532,10 @@ class Handler(BaseHTTPRequestHandler):
                         yn_events = [event for event in events_for_time(yn_canonical, None, future=True) if event_is_future(event)]
                         yn_matches = []
                         for event in yn_events:
-                            yn_flat = event.replace("を", "")
+                            # particles vary freely between write and query (`明日病院行く` stored as
+                            # `明日病院に行く予定`, queried as `病院行く？`) — compare on the particle-less
+                            # surface or every ni/を-drop variant denies a plan that exists (lying)
+                            yn_flat = re.sub(r"[をにへがは]", "", event)
                             if yn_object and yn_object not in yn_flat:
                                 continue
                             if yn_verb[:-1] not in yn_flat:

@@ -817,6 +817,11 @@ EVENT_DROP_WO_ACTIONS = (
     "払いました", "払った", "下ろしました", "下ろした", "測りました", "測った", "染めました", "染めた", "かけました", "かけた",
     "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた",
     "運転しました", "運転した", "貸しました", "貸した", "借りました", "借りた", "畳みました", "畳んだ", "敷きました", "敷いた", "剃りました", "剃った", "降りました", "降りた", "拾いました", "拾った", "キャンセルしました", "キャンセルした", "変更しました", "変更した",
+    # hiragana variants (`昨日カレーたべた` — casual hiragana-only input). `かった` is deliberately
+    # excluded: i-adjective past ends in it (`おもしろかった`) and wo-drop would split mid-word into
+    # garbage topics — the lying class the curated list exists to prevent
+    "たべました", "たべた", "のみました", "のんだ", "よみました", "よんだ", "みました", "みた",
+    "うたいました", "うたった", "ききました", "きいた", "つくりました", "つくった",
 
 )
 # te-negative completion forms of the drop-wo lexicon (`宿題はやってない`/`レポートは書いてない`):
@@ -835,6 +840,23 @@ EVENT_DROP_WO_TENEG_TE = {
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
 )
+
+# hiragana wo-drop actions canonicalize to their kanji forms so a hiragana write
+# (`ヨーグルトたべた`) and a kanji query (`ヨーグルト食べた？`) meet at one canonical surface —
+# without this the write stored `をたべた` and the kanji query fabricated a denial (lying class).
+# `かった` has no entry because it is excluded from the lexicon itself (i-adjective clash).
+# `かいた`/`ひいた` stay hiragana: their kanji are ambiguous (書いた/描いた, 引いた/弾いた) and
+# normalizing would pick a meaning the user did not write
+HIRAGANA_DROP_WO_TO_KANJI = {
+    "たべた": "食べた", "たべました": "食べました",
+    "のんだ": "飲んだ", "のみました": "飲みました",
+    "よんだ": "読んだ", "よみました": "読みました",
+    "みた": "見た", "みました": "見ました",
+    "うたった": "歌った", "うたいました": "歌いました",
+    "きいた": "聞いた", "ききました": "聞きました",
+    "つくった": "作った", "つくりました": "作りました",
+}
+
 
 EVENT_MO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -1103,7 +1125,7 @@ def normalize_event_lead_adverb(text):
         return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
     drop_wo = EVENT_DROP_WO_WRITE_RE.fullmatch(rest)
     if drop_wo and not drop_wo.groupdict().get("quantity"):
-        return event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("topic") + (drop_wo.group("drop_marker") or "") + drop_wo.group("action")
+        return event_adjunct_from_match(drop_wo) + quantity + drop_wo.group("topic") + (drop_wo.group("drop_marker") or "") + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
     suru = EVENT_SURU_WRITE_RE.fullmatch(rest) or EVENT_SURU_FUTURE_RE.fullmatch(rest)
     if suru and not suru.groupdict().get("quantity"):
         return event_adjunct_from_match(suru) + quantity + suru.group("topic") + suru.group("action")
@@ -2930,7 +2952,7 @@ def parse_event_write(content):
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or ""
-            event = canonical_time_word(drop_wo.group("time") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + drop_wo.group("action")
+            event = canonical_time_word(drop_wo.group("time") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
             return topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
         # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like

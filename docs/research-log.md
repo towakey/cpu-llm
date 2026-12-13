@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #596: ひらがな wo-drop開通 + cross-script verb正規化
+
+### 目的
+
+- handover 残件「ひらがな-only write(安全側honest unknown維持)」——probe で実態は narrow: wo-frame を使う full-hiragana 文(`昨日えいがをみた`)は既に開通しており、未対応は wo-drop のひらがな動詞のみ
+
+### 変更
+
+- EVENT_DROP_WO_ACTIONS にひらがな動詞14形追加(たべた/のんだ/よんだ/みた/うたった/きいた/つくった+ます形)
+- `かった`は**意図的に除外**: i-adjective past の語尾であり wo-drop が形容詞文を mid-word split して garbage topic を製造する——curated list が防ぐべき lying class そのもの
+- HIRAGANA_DROP_WO_TO_KANJI: canonical 構築時に動詞を漢字形へ正規化。これがないとひらがな write(`ヨーグルトたべた`)が漢字 query(`ヨーグルト食べた？`)と canonical surface で不一致となり lying denial になった。matcher ではなく parse 出力で正規化するので write/query 両側が自動的に一致
+- `かいた`/`ひいた`(既存entry)は正規化しない: 漢字が ambiguous(書いた/描いた、引いた/弾いた)で正規化が意味を選んでしまう
+
+### honest limitation
+
+- `えいが`等の が終わりひらがな名詞は wo-drop topic charset(`[^をはが]`)の構造制約で非対応——honest unknown 維持。対応には charset 再設計が必要でリスクが大きい
+- topic 側のひらがな↔漢字同一性(`うた`write→`歌`query)は open-ended な名詞 lexicon が必要で未対応——同じく honest unknown
+
+### validation
+
+- event suite 1165 bool keys false 0(1416 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 13ms/query avg 16ms
+
 ## 2026-12-13 #595: count query shadow修正(temporal greedy swallow)
 
 ### 目的

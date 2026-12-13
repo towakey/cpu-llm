@@ -2139,6 +2139,24 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#596 hiragana wo-drop開通——lexiconにひらがな動詞追加+canonical verb正規化でcross-script(ひらがなwrite/漢字query) loopを閉じる。`かった`はi-adjective衝突で意図的に除外、`えいが`等のが終わり名詞はtopic charset構造制約で非対応(honest unknown維持)。
+post("40日前ヨーグルトたべた")
+game596_cross_kanji_ok = post("ヨーグルト食べた？") == "40日前ヨーグルトを食べた。"
+game596_cross_hiragana_ok = post("ヨーグルトたべた？") == "40日前ヨーグルトを食べた。"
+post("40日前ジュースのんだ")
+game596_nonda_ok = post("ジュース飲んだ？") == "40日前ジュースを飲んだ。"
+game596_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日ほんよんだ", "昨日グミつくった", "昨日ゼリーたべました")
+)
+# i-adjective guard: `かった`非追加で形容詞文がwo-drop corruptionされないこと
+game596_adj_guard_ok = srv.parse_event_write("昨日のえいがおもしろかった") is None
+print("game596_cross_kanji_ok:", game596_cross_kanji_ok)
+print("game596_cross_hiragana_ok:", game596_cross_hiragana_ok)
+print("game596_nonda_ok:", game596_nonda_ok)
+print("game596_parse_ok:", game596_parse_ok)
+print("game596_adj_guard_ok:", game596_adj_guard_ok)
+
 #595 count query shadow fix——temporal parserがcount infixをtopic `何回映画`にgreedy swallowしていたlying-class denial。count parseをtemporalより先に(何回はcount queryのintentそのもの、pure temporal queryは含まないので安全)。
 post("40日前マンガを3回読みました")
 game595_timelead_ok = post("40日前何回マンガを読んだ？") == "40日前マンガを3回読みました。"
@@ -3705,6 +3723,11 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game596_cross_kanji_ok": game596_cross_kanji_ok,
+    "game596_cross_hiragana_ok": game596_cross_hiragana_ok,
+    "game596_nonda_ok": game596_nonda_ok,
+    "game596_parse_ok": game596_parse_ok,
+    "game596_adj_guard_ok": game596_adj_guard_ok,
     "game595_timelead_ok": game595_timelead_ok,
     "game595_ha_ok": game595_ha_ok,
     "game594_nega_echo_ok": game594_nega_echo_ok,

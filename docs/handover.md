@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#595時点)
+## 最新状態(2026-12-13、#596時点)
 
+- #596追加: ひらがな wo-drop開通+HIRAGANA_DROP_WO_TO_KANJI正規化でcross-script loop閉結。`かった`はi-adjective衝突で除外、が含有名詞(えいが/めがね)はcharset構造制約でhonest unknown維持。event suite 1416 checks false 0
 - #595追加: count query shadow修正——temporal parserが`昨日何回映画を見た？`をtopic `何回映画`にgreedy swallowするlying-class denial。chainをcount-firstに。count frontier closure。event suite 1411 checks false 0
 - #594追加: negative-occurrence query denial 修正(splitter 語幹吸収 bug——correction_action_matches polarity正規化+full-action化) + weather 虹/初雪/あった/起きた + occurrence 吠えた/逃げた。event suite 1409 checks false 0、全 regression 無退行、scaling 49/49
 - #593追加: single-message discourse fallback(履歴なし client でも bare answer binding——chain 意味論を module state で再現、noise で break、方向 guard 維持) + 今日 direction-neutral 修正。**utterance-level discourse の主要残件はこれで閉じた**。event suite 1406 checks false 0、全 regression 無退行、scaling 49/49

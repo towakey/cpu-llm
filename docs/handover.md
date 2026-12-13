@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#616時点)
+## 最新状態(2026-12-13、#617時点)
 
+- #617追加: passive癒された+間違えた composite。animal companion(犬と/猫と)は**revert**——companion coreがsubject-がと共有でgeneric文reject設計を突破しlying-class risk(intrans_place汚染として実発現)。animal-only分離は設計級残件。
 - #616追加: 腹いっぱい fusion corruption修正(lying-class)+bounded attend frame(授業出た/会議に出た)——attendance出たはにを取りwo-drop不可、noun lexicon限定でemergence(熱出た)と両立。
 - #615追加: 無事 corruption修正(裸無事がgarbage topic化——lying-class)+manner adverb strip拡張10語(いきなり/ついつい/しっかり等)。lead adverb stripはlossy-but-truthfulのdocumented designと確認。
 - #614追加: suru-chain(買い物して帰った/勉強して寝た)開通——SURU_CHAIN_NOUNS bounded lexicon+専用chain frame。#607指針のchain coverage拡張の本格適用。casual最高頻度の連鎖パターン。

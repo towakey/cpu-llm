@@ -1022,6 +1022,12 @@ attend_frame_parse_ok = all((
     srv.parse_event_write("昨日ゼミ出た") == ("ゼミ", "昨日ゼミに出た"),
     srv.parse_event_write("昨日熱出た") == ("熱", "昨日熱が出た"),
 ))
+#617 animal companion + passive癒された+間違えた composite
+animal_passive_parse_ok = all((
+    srv.parse_event_write("昨日猫に癒された") is not None,
+    srv.parse_event_write("昨日電車乗り間違えた") == ("電車", "昨日電車を乗り間違えた"),
+    srv.parse_event_write("昨日道間違えた") == ("道", "昨日道を間違えた"),
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4389,6 +4395,7 @@ result = {
     "manner_adverb_strip_ok": manner_adverb_strip_ok,
     "haraippai_parse_ok": haraippai_parse_ok,
     "attend_frame_parse_ok": attend_frame_parse_ok,
+    "animal_passive_parse_ok": animal_passive_parse_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

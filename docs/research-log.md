@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #617: animal companion(犬と/猫と)+ passive 癒された + 間違えた composite
+
+### probe 発見
+
+- `犬と散歩した`/`猫と遊んだ` —— companion lexicon が human-only で全滅。pet との行動は高頻度 self-log
+- `猫に癒された` passive 未対応(他 passive は #577/#600 で開通済み)
+- `電車乗り間違えた`/`道間違えた` composite register-miss
+- 併せて probe した 9 件(傘忘れた/コンビニ寄った/薬局で薬買った/100均行った等)は全て既対応
+
+### 変更
+
+- EVENT_COMPANION_WORDS への 犬/猫 追加は **revert**——companion core は subject-が pattern と共有で、`犬は走った` 等の generic/三人称文を reject する保守設計(copulaless_generic_event_rejected の精神)を突破し event として fabricate する lying-class リスクと判明。intrans_place fixture で enumeration 汚染として実際に発現。animal-only companion の分離実装は設計級残件
+- passive frame+stem map に 癒された——既存 passive と同一設計(surface indexing)
+- composite lexicon に 乗り間違えた/間違えた——canonical は を+verb(道を間違えた は正しい日本語)
+
+### validation
+
+- event suite 1214 bool keys false 0(1465 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 19ms
+
 ## 2026-12-13 #616: 腹いっぱい fusion corruption 修正 + bounded attend frame(授業出た)
 
 ### probe 発見

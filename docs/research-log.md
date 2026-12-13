@@ -5682,6 +5682,42 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #585: knowledge-chain corpus injection(negative result、mode collapse)
+
+### 目的
+
+- data scaling frontier: schema-aligned な知識 episode を corpus に混入すれば raw wiki(WIKI_RATIO=0.5でkanji 10→5退行)と違って copy circuit と競合せず、fluency/world-prior を改善できるか——user 要望「知識を先にデータセット化」の予備実験
+
+### 設計
+
+- gen_knowledge_episodes.py で hermes_knowledge.json(1550 topics)から episode bank を合成。VA variant: production canonical schema と同一の chain episode(`好きなXはYです。`write+ack→`好きなXは？`recall)300件を base corpus(755 examples)に追加(28%)
+- documented recipe 厳守(arch env 全変数・chain from width256・bs32・1500iter)。**CPU inline で学習可能と判明**(約2s/iter steady、13.1min——GPU不要、VM restart回避)。control再chainは memdim128 の無退行実績から省略
+- final_loss 0.053(control 0.040と同程度に収束)
+
+### 結果(完全な negative)
+
+- **copy circuit 破壊**: memory scaling 49→**40/49**(length-4が2/5)、kanji copy 10→**2/10**、realword 10→**0/10**——raw wiki 実験より悪い
+- **fluency 改善ゼロ**: 全問が `音楽です。`/`カレーです。` への mode collapse(control は `読書です。` 等だったが同程度に nonsense)
+- **in-set parametric recall ゼロ**: 学習済み topic ですら `オリーニョとは`→`音楽です。`——parametric memorization は全く起きていない
+- trade-off ですらなく純粋な退行。VA checkpoint は不採用、production は width256 のまま(artifact は保存)
+
+### 机制分析(仮説)
+
+- instruction_loss は corpus episode を memory state 非依存で byte-predict させる。知識回答は corpus に1回しか出ない unpredictable な長文 noun phrase で、copy/記憶なしには予測不能——モデルは「canonical schema の答えは本質的にランダム」と学習し、応答分布を high-entropy 化+copy 精度を犠牲にする方向へ収束したと解釈
+- mode collapse はその帰結: どの質問にも corpus 高頻度の短答を返すのが instruction loss を下げる安全側解
+- base corpus の favorite episodes は短く高頻度語(色/食べ物)で予測可能だから copy circuit と共存できていた——**知識の「内容語彙の unpredictable 性」自体が copy circuit と競合する**という示唆。schema 一致は必要条件だが十分条件ではない
+
+### 次の仮説(未検証)
+
+1. 知識混入比率を 5-10% に下げれば共存可能か(量の問題か)
+2. 各 episode を複数回混入すれば repetition が copy 学習を支えるか(頻度の問題か)
+3. corpus ではなく synthetic episodic loss へ実知識 content を注入——retrieval-of-knowledge を学習させる方向(アーキテクチャ思想「知識は retrieval 層」と整合)。training script 改造必要
+4. いっそ fluency は別経路(応答 template 拡張/server composition)で解決し、weights は copy/記憶専用に割り切る
+
+### honest conclusion
+
+現行レシピでは知識の重み込みは copy circuit と両立しない。ingest_wiki_facts.py の retrieval-grounded 知識(学習不要・truthful)が依然正しい知識経路。data scaling frontier は open のまま。
+
 ## 2026-12-13 #586: fact query echo deterministic化+max_tokens truncation contract
 
 ### 目的

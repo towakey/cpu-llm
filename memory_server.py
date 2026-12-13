@@ -2782,9 +2782,22 @@ def parse_event_write(content):
         if canonical_event_topic(occurrence_topic) is None:
             occurrence = None
     if occurrence:
+        # leading place adjunct (`コンビニで荷物が届いた`): で is not in the topic charset's
+        # exclusion set, so the place fuses into the topic and the memory indexes under a key
+        # no query can oracle — unreachable memory behind a false ack. extract the place into
+        # the canonical adjunct slot instead: the parts machinery keys adjunct-in-action the
+        # same way as object events (`お金を友達に貸した`), so echo keeps working
+        occurrence_place = ""
+        place_lead = re.match(r"^(?P<place>[^をはがにへで？\s、。]{1,10}?)で(?P<rest>[^で].*)$", occurrence_topic)
+        if place_lead:
+            occurrence_place = place_lead.group("place") + "で"
+            occurrence_topic = place_lead.group("rest")
+            if canonical_event_topic(occurrence_topic) is None:
+                occurrence = None
+    if occurrence:
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
         occurrence_particle = "に" if attainment else "が"
-        occurrence_surface = occurrence_topic + occurrence_particle + occurrence.group("verb")
+        occurrence_surface = occurrence_topic + occurrence_particle + occurrence_place + occurrence.group("verb")
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
         return occurrence_topic, occurrence_surface
@@ -3077,6 +3090,11 @@ def parse_event_write(content):
         return negative
     match = EVENT_WRITE_RE.fullmatch(normalized)
     if match and re.search(r"(?:ませんでした|ません|なかった)$", match.group("action")):
+        match = None
+    # same te-chain fusion guard as the drop-wo frame (`着替えて洗濯機を回した`): the first
+    # verb's te-form fuses into the object noun — multi-event schema is unsupported, so
+    # reject into honest fallback instead of indexing a garbage fused topic behind a false ack
+    if match and re.search(r"[^てで][てで].", match.group("topic")):
         match = None
     if match and not is_future_time_word(match.group("time") or ""):
         topic = canonical_event_topic(match.group("topic"))
@@ -6409,6 +6427,18 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # memories that exist (lying class)
         if not explicit_time and transitivity_normalized_flat(event_rest) == transitivity_normalized_flat(query_rest):
             return True
+        # embedded place adjuncts (`荷物がコンビニで届いた`): parts-less surfaces carry no
+        # te-chains (those have parts by construction), so a medial `Xで` segment is always a
+        # place/method adjunct — a bare query does not name the place and the echo answers
+        # with the verbatim surface either way, same design as the unfiltered enumeration path
+        if not explicit_time:
+            # strip place segments BEFORE flattening: after flattening the noun boundaries are
+            # gone and the topic itself is indistinguishable from the adjunct. canonical
+            # surfaces never lead with an adjunct (time is already stripped), so a `Xで`
+            # segment following another particle is always a place/method adjunct
+            strip_de = lambda surface: transitivity_normalized_flat(re.sub(r"(?<=[がをにへは])[^をにへがはでと、。]{1,10}で", "", surface))
+            if strip_de(event_rest) == strip_de(query_rest):
+                return True
         # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
         # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that
         # frame. strip the frequency prefix from BOTH sides before comparing: cross-frequency

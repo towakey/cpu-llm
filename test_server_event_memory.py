@@ -2446,6 +2446,24 @@ game640_ok = (
 )
 print("game640_ok:", game640_ok, game640_index, repr(game640_self_echo), repr(game640_self_echo2))
 
+#641 occurrence leading-place extraction + object frame te-chain guard。
+# `amazonで包みが届いた` は topic `amazonで包み` に融合し到達不能 memory、
+# `着替えて洗濯機を回した` は object 融合——両方 corruption。
+post("昨日amazonで包みが届いた")
+game641_index = list(srv.experience_index.get("包み", []))
+game641_echo = post("包み届いた？")
+game641_fused = any("で包み" in k or "で荷" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game641_chain_resp = post("朝起きて歯磨き粉を買った")
+game641_chain_stored = any("起きて" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game641_ok = (
+    any(e == "昨日包みがamazonで届いた" for e in game641_index)
+    and "昨日包みがamazonで届いた" in game641_echo
+    and not game641_fused
+    and "すみません" in game641_chain_resp
+    and not game641_chain_stored
+)
+print("game641_ok:", game641_ok, game641_index, repr(game641_echo), "fused:", game641_fused, repr(game641_chain_resp), "chain:", game641_chain_stored)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4664,6 +4682,7 @@ result = {
     "game638_passive_echo_ok": game638_ok,
     "game639_te_chain_guard_ok": game639_ok,
     "game640_transitivity_echo_ok": game640_ok,
+    "game641_occurrence_place_ok": game641_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

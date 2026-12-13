@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #641: occurrence leading-place extraction + object frame te-chain guard
+
+### probe 発見(errand/money multi-turn)
+
+2件の corruption:
+1. `amazonで荷物が届いた` → topic `amazonで荷物` に place 融合——occurrence frame の topic charset が で を除外しておらず place が topic に融合、どの query からも oracle 不能な到達不能 memory + false ack
+2. `着替えて洗濯機を回した` → topic `着替えて洗濯機`——主 object frame に te-chain fusion guard がなかった(drop-wo/suru には #557/#639 で適用済み)
+
+### 修正
+
+1. occurrence frame で leading `Xで` を抽出し canonical adjunct slot へ(`昨日包みがamazonで届いた`)——topic 浄化で oracle 到達可能に。matcher 側は parts-less fallback で pre-flat の で-adjunct strip 比較を追加(flat 化後では名詞境界が消失し topic 自体を食う bug を経て順序修正)——bare query `包み届いた？` 開通
+2. 主 object frame に drop-wo 同型の medial te/de guard——honest fallback へ
+
+### validation
+
+- event suite 1250 bool keys false 0(1501 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 17ms
+
+### 残件
+
+- `ポストに回覧板が届いた` の に-place は symptom frame 経由で topic `ポストに回覧板` に融合——未修正(設計級: symptom frame は grab-bag で抽出リスク高)
+
 ## 2026-12-13 #640: transitivity-pair cross-form echo——を-write/contraction query lying 解消
 
 ### probe 発見(family/health multi-turn)

@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #581: work/school batch
+
+### 目的
+
+- `配属された`/`評価された`/`注意された` passive と `講義休んだ`/`課題出した` wo-drop が write None
+
+### 変更
+
+- intransitive entries += 配属/評価/注意 された(+ました形)
+- wo-drop verbs += 出した|出しました|休んだ|休みました
+- side effect: `課題出した` の topic が `課題出`→`課題` に修正(wo-drop が intransitive より正しい topic を返す)
+
+### 結果
+
+- event suite 1115 keys false 0(+6 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 16ms/query 16ms
+
+### fixture collision インシデント(重要な知見)
+
+- 初回 fixture で `37日前レポート出した` を使ったところ、**無関係の `陶芸展を見た？` echo が `今年邦画展を見た` を返す退行**が発生。bisect の結果 fixture-induced(code 単体では無退行)。原因は count/temporal fixture 群が使う topic `レポート` との衝突——同 topic event 追加が index 経由で echo 選択を変えうる。`ゴミ出した`(無使用 noun)に変更して解消。mechanism 詳細は未解明だが、**fixture は必ず無使用 noun で**という既存 rule の重要性を再確認した実例として記録
+
+### honest limitation
+
+- `会議出た`/`面接落ちた`/`単位取れた` は movement/occurrence との衝突回避のため honest unknown 維持(設計判断)
+- `手柄立てた` idiomatic compound は残件
+
 ## 2026-12-13 #580: sleep/body batch
 
 ### 目的

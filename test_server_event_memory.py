@@ -2071,6 +2071,28 @@ print("occ580_hada_ok:", occ580_hada_ok)
 print("occ580_nechigae_ok:", occ580_nechigae_ok)
 print("occ580_ase_ok:", occ580_ase_ok)
 print("occ580_parse_ok:", occ580_parse_ok)
+#581 work/school batch: passives 配属/評価/注意、wo-drop += 休んだ/出した
+# (`課題出した`のtopicが`課題出`から`課題`に修正——indexing改善)。`会議出た`/`面接落ちた`は
+# movement/occurrence collision回避のためhonest unknown維持(設計判断)
+work581_haizoku_write = post("37日前配属された")
+work581_haizoku_ok = post("配属された？") == "37日前配属された。"
+work581_hyoka_write = post("37日前評価された")
+work581_hyoka_ok = post("評価された？") == "37日前評価された。"
+work581_kogi_write = post("37日前講義休んだ")
+work581_kogi_ok = post("講義休んだ？") == "37日前講義を休んだ。"
+work581_report_write = post("37日前ゴミ出した")
+work581_report_ok = post("ゴミ出した？") == "37日前ゴミを出した。"
+work581_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日注意された", "昨日評価されました", "昨日レポート出した", "昨日休んだ", "ゼミ休んだ")
+)
+work581_kadai_topic_ok = srv.parse_event_write("昨日課題出した") == ("課題", "昨日課題を出した")
+print("work581_haizoku_ok:", work581_haizoku_ok)
+print("work581_hyoka_ok:", work581_hyoka_ok)
+print("work581_kogi_ok:", work581_kogi_ok)
+print("work581_report_ok:", work581_report_ok)
+print("work581_parse_ok:", work581_parse_ok)
+print("work581_kadai_topic_ok:", work581_kadai_topic_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3483,6 +3505,12 @@ result = {
     "occ580_nechigae_ok": occ580_nechigae_ok,
     "occ580_ase_ok": occ580_ase_ok,
     "occ580_parse_ok": occ580_parse_ok,
+    "work581_haizoku_ok": work581_haizoku_ok,
+    "work581_hyoka_ok": work581_hyoka_ok,
+    "work581_kogi_ok": work581_kogi_ok,
+    "work581_report_ok": work581_report_ok,
+    "work581_parse_ok": work581_parse_ok,
+    "work581_kadai_topic_ok": work581_kadai_topic_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

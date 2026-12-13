@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #570: symptom-emergence が-drop
+
+### 目的
+
+- `熱出た`/`鼻水出た`/`咳出た` は体調報告の最頻出形だが write が None(が-form のみ通っていた)
+
+### 変更
+
+- weather_drop と同構造の emergence_drop frame 新設: noun lexicon 熱|鼻水|咳|汗|痰 × verb 出た|出ました のみ。出た は movement 動詞でもあるため generic occurrence 動詞への追加は `家出た` collision で危険——noun lexicon 限定が安全弁(emergence 名詞は movement の source/destination になりえない)
+
+### 結果
+
+- `27日前熱出た` → canonical `27日前熱が出た` で保存、が-form query `熱が出た？` echo、listing にも出る
+- movement collision `家出た`/`会社出た` は従来通り honest unknown、future も reject
+- event suite 1058 keys false 0(+6 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 4ms/query 11ms
+
+### honest limitation
+
+- contraction query `熱出た？` は weather と同じく honest unknown(#551 からの pre-existing design gap——query 側の が-drop canonicalization は設計級)
+- 湿疹/蕁麻疹/痰以外の emergence 名詞(吐き気/めまい等)は未対応——めまいは する/出る 両方で動詞が違うため別 frame 要検討
+
 ## 2026-12-13 #569: body-part fatigue + person-subject symptom guard
 
 ### 目的

@@ -1866,6 +1866,26 @@ print("fatigue_me_ga_ok:", fatigue_me_ga_ok)
 print("fatigue_me_exp_ok:", fatigue_me_exp_ok)
 print("fatigue_kata_ok:", fatigue_kata_ok)
 print("fatigue_parse_ok:", fatigue_parse_ok)
+#570 symptom-emergence が-drop: `熱出た`/`咳出た` canonicalize to `Xが出た` like the weather
+# frame — the noun lexicon (熱/鼻水/咳/汗/痰) does the safety work since 出た is also a
+# movement verb. が-form queries echo through the generic symptom-query path
+emergence_netsu_write = post("27日前熱出た")
+emergence_netsu_ok = post("熱が出た？") == "27日前熱が出た。"
+emergence_netsu_exp_ok = "27日前熱が出た" in post("熱の経験は？")
+emergence_seki_write = post("27日前咳出た")
+emergence_seki_ok = post("咳が出た？") == "27日前咳が出た。"
+emergence_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日鼻水出た", "汗出た", "昨日痰出た", "昨日熱出ました")
+)
+emergence_future_ok = srv.parse_event_write("明日熱出た") is None
+emergence_movement_ok = srv.parse_event_write("昨日家出た") is None and srv.parse_event_write("家出た") is None
+print("emergence_netsu_ok:", emergence_netsu_ok)
+print("emergence_netsu_exp_ok:", emergence_netsu_exp_ok)
+print("emergence_seki_ok:", emergence_seki_ok)
+print("emergence_parse_ok:", emergence_parse_ok)
+print("emergence_future_ok:", emergence_future_ok)
+print("emergence_movement_ok:", emergence_movement_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3221,6 +3241,12 @@ result = {
     "fatigue_me_exp_ok": fatigue_me_exp_ok,
     "fatigue_kata_ok": fatigue_kata_ok,
     "fatigue_parse_ok": fatigue_parse_ok,
+    "emergence_netsu_ok": emergence_netsu_ok,
+    "emergence_netsu_exp_ok": emergence_netsu_exp_ok,
+    "emergence_seki_ok": emergence_seki_ok,
+    "emergence_parse_ok": emergence_parse_ok,
+    "emergence_future_ok": emergence_future_ok,
+    "emergence_movement_ok": emergence_movement_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

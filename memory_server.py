@@ -2490,6 +2490,18 @@ def parse_event_write(content):
         if weather_time:
             weather_surface = canonical_time_word(weather_time) + weather_surface
         return weather_drop.group("topic"), weather_surface
+    # symptom-emergence が-drop (`熱出た`/`鼻水出た`/`咳出た`): same casual が-drop as weather,
+    # but 出た is also a movement verb (`家を出た`) so the noun lexicon does the safety work —
+    # emergence nouns are never places or objects of movement, keeping the frame unambiguous
+    emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰)(?P<verb>出た|出ました)(?:の)?。?", normalized)
+    if emergence_drop:
+        emergence_time = emergence_drop.group("time")
+        if emergence_time and is_strictly_future_write_time(emergence_time):
+            return None
+        emergence_surface = emergence_drop.group("topic") + "が" + emergence_drop.group("verb")
+        if emergence_time:
+            emergence_surface = canonical_time_word(emergence_time) + emergence_surface
+        return emergence_drop.group("topic"), emergence_surface
     # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
     # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
     # optional in casual speech. canonical particle is verb-class dependent: が for

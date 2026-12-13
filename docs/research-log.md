@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #580: sleep/body batch
+
+### 目的
+
+- `目覚まし鳴った`/`ベル鳴った`/`肌荒れた`/`寝違えた`/`汗かいた`/`いびきかいた` が write None。probe 中に `寝つけなかった`→`寝をつけなかった` の wo-drop corruption を発見
+
+### 変更
+
+- occurrence verbs += 鳴った|鳴りました|荒れた|荒れました
+- intransitive entries += 寝違えた→寝違え(+ました形)
+- wo-drop verbs += かいた|かきました(汗かいた/いびきかいた — hiragana-surface verb。絵かいた 等も同時開通)
+
+### 結果
+
+- 全 write→contraction query echo 開通。雷鳴った(weather)・汗をかいた(wo-drop)との共存も正しい
+- event suite 1109 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 16ms/query 17ms
+
+### honest limitation
+
+- `寝つけなかった`/`寝つけた` は wo-drop が `寝をつけた` に corruption——compound verb 寝つく/寝つける の awareness が必要で設計級残件
+- `夢出た` は emergence lexicon 外(安全側 honest unknown)
+
 ## 2026-12-13 #579: money/arrival batch
 
 ### 目的

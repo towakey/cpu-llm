@@ -2051,6 +2051,26 @@ print("money579_point_ok:", money579_point_ok)
 print("money579_furikomi_ok:", money579_furikomi_ok)
 print("money579_parse_ok:", money579_parse_ok)
 print("money579_movement_ok:", money579_movement_ok)
+#580 sleep/body batch: occurrence verbs += 鳴った/荒れた、intransitive 寝違えた、wo-drop += かいた
+# (汗かいた/いびきかいた — hiragana-surface verb). `寝つけなかった`のwo-drop corruption
+# (`寝をつけなかった`)はcompound-verb awarenessが必要で設計級残件として記録
+occ580_mezamashi_write = post("36日前目覚まし鳴った")
+occ580_mezamashi_ok = post("目覚まし鳴った？") == "36日前目覚ましが鳴った。"
+occ580_hada_write = post("36日前肌荒れた")
+occ580_hada_ok = post("肌荒れた？") == "36日前肌が荒れた。"
+occ580_nechigae_write = post("36日前寝違えた")
+occ580_nechigae_ok = post("寝違えた？") == "36日前寝違えた。"
+occ580_ase_write = post("36日前汗かいた")
+occ580_ase_ok = post("汗かいた？") == "36日前汗をかいた。"
+occ580_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日ベル鳴った", "喉荒れた", "いびきかいた", "昨日寝違えました", "昨日汗かきました")
+)
+print("occ580_mezamashi_ok:", occ580_mezamashi_ok)
+print("occ580_hada_ok:", occ580_hada_ok)
+print("occ580_nechigae_ok:", occ580_nechigae_ok)
+print("occ580_ase_ok:", occ580_ase_ok)
+print("occ580_parse_ok:", occ580_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3458,6 +3478,11 @@ result = {
     "money579_furikomi_ok": money579_furikomi_ok,
     "money579_parse_ok": money579_parse_ok,
     "money579_movement_ok": money579_movement_ok,
+    "occ580_mezamashi_ok": occ580_mezamashi_ok,
+    "occ580_hada_ok": occ580_hada_ok,
+    "occ580_nechigae_ok": occ580_nechigae_ok,
+    "occ580_ase_ok": occ580_ase_ok,
+    "occ580_parse_ok": occ580_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

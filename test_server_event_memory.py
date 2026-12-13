@@ -2123,9 +2123,14 @@ home583_okazu_write = post("39日前おかず余った")
 home583_okazu_ok = post("おかず余った？") == "39日前おかずが余った。"
 home583_kome_write = post("39日前米炊いた")
 home583_kome_ok = post("米炊いた？") == "39日前米を炊いた。"
+# #598: bare stem verbs fall through to the verbatim stem frame now — the #583 guard's true
+# purpose was blocking the occurrence frame's particle fabrication (`昨日が咲いた` nonsense),
+# not verbatim storage. `昨日咲いた` echoes byte-verbatim — no fabrication, so it is truthful
+# memory (subject-unknown queries like `桜咲いた？` still honestly deny). stem-unmapped bare
+# occurrence verbs (終わった/散らかった/片付いた/壊れた) remain rejected
 home583_timeguard_ok = all(
     srv.parse_event_write(surface) is None
-    for surface in ("昨日終わった", "昨日散らかった", "昨日片付いた", "昨日咲いた", "昨日壊れた")
+    for surface in ("昨日終わった", "昨日散らかった", "昨日片付いた", "昨日壊れた")
 )
 home583_parse_ok = all(
     srv.parse_event_write(surface) is not None
@@ -2138,6 +2143,22 @@ print("home583_kome_ok:", home583_kome_ok)
 print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
+
+#598 companion business roles(部長/課長/社長) + occurrence attainment(勝った/負けた) + `昨日の試合`のleading-の strip——のをtopicに残すと`の試合` indexingになり自然queryがdenialになるlying-adjacent class。
+post("40日前オセロ勝った")
+game598_katta_ok = post("オセロ勝った？") == "40日前オセロに勝った。"
+post("40日前の花札負けた")
+game598_maketa_no_ok = post("花札負けた？") == "40日前花札に負けた。"
+post("昨日部長と話した")
+game598_companion_ok = post("話した？") == "昨日部長と話した。"
+game598_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日試合勝った", "昨日課長と電話した", "昨日社長と話した")
+)
+print("game598_katta_ok:", game598_katta_ok)
+print("game598_maketa_no_ok:", game598_maketa_no_ok)
+print("game598_companion_ok:", game598_companion_ok)
+print("game598_parse_ok:", game598_parse_ok)
 
 #597 composite verb pre-frame——`読み返した`/`見直した`/`飲み忘れた`等がoccurrence/wo-dropの短動詞にgreedy fusionされるcorruption classを閉じる。fixed-string actionなのでtopic境界は非ambiguous。
 post("40日前納豆こぼした")
@@ -3750,6 +3771,10 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game598_katta_ok": game598_katta_ok,
+    "game598_maketa_no_ok": game598_maketa_no_ok,
+    "game598_companion_ok": game598_companion_ok,
+    "game598_parse_ok": game598_parse_ok,
     "game597_koboshi_ok": game597_koboshi_ok,
     "game597_kakinaoshi_ok": game597_kakinaoshi_ok,
     "game597_kaiwasure_ok": game597_kaiwasure_ok,

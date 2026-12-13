@@ -705,6 +705,7 @@ EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
     "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート",
+    "部長", "課長", "社長",
 )
 EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
@@ -934,7 +935,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "むかついた": "むかつき", "むかつきました": "むかつき", "キレた": "キレ", "キレました": "キレ",
     "ほっとした": "ほっと", "ほっとしました": "ほっと",
     "寝違えた": "寝違え", "寝違えました": "寝違え",
-    "負けた": "負け", "負けました": "負け",
+    "負けた": "負け", "負けました": "負け", "勝った": "勝ち", "勝ちました": "勝ち",
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
@@ -2657,7 +2658,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -2665,16 +2666,24 @@ def parse_event_write(content):
         if occurrence_time and is_strictly_future_write_time(occurrence_time):
             return None
         # bare-verb inputs (`昨日終わった` with no subject noun) backtrack the regex into
-        # time-as-topic — `昨日が終わった` fabricates nonsense, and the implicit subject is
-        # genuinely unknown, so reject instead of canonicalizing corruption
+        # time-as-topic — `昨日が終わった` fabricates nonsense. skip the occurrence frame
+        # rather than rejecting outright: later frames (intransitive verb-stem topics like
+        # bare `負けた`) may still parse the input truthfully, and a hard return None here
+        # would kill those pre-existing paths (#598 regression ent582)
         if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
-            return None
-        attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました")
+            occurrence = None
+    if occurrence:
+        # `昨日の試合勝った`: the の links the time word to the noun, it is not part of the
+        # topic — keeping it would index under `の試合` and deny the natural `試合勝った？` query
+        occurrence_topic = occurrence.group("topic")
+        if occurrence.group("time") and occurrence_topic.startswith("の"):
+            occurrence_topic = occurrence_topic[1:]
+        attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
         occurrence_particle = "に" if attainment else "が"
-        occurrence_surface = occurrence.group("topic") + occurrence_particle + occurrence.group("verb")
+        occurrence_surface = occurrence_topic + occurrence_particle + occurrence.group("verb")
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
-        return occurrence.group("topic"), occurrence_surface
+        return occurrence_topic, occurrence_surface
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it
@@ -5303,7 +5312,7 @@ def object_event_action_parts(topic, event):
 # canonical occurrence surfaces (`桜が咲いた`/`試験に受かった`) — shared by the write frame
 # and the yes/no query derivation. keyed by surface verb, not by EVENT_INTRANSITIVE_ACTION_TOPICS:
 # those keys are verb-stem topics (`疲れ`), while occurrences index under the noun (`桜`)
-OCCURRENCE_SURFACE_ACTIONS = ("咲いた", "咲きました", "終わった", "終わりました", "治った", "治りました", "生まれた", "生まれました", "死んだ", "死にました", "亡くなった", "亡くなりました", "なくなった", "なくなりました", "壊れた", "壊れました", "固まった", "固まりました", "消えた", "消えました", "止まった", "止まりました", "切れた", "切れました", "受かった", "受かりました", "間に合った", "間に合いました", "繋がった", "繋がりました")
+OCCURRENCE_SURFACE_ACTIONS = ("咲いた", "咲きました", "終わった", "終わりました", "治った", "治りました", "生まれた", "生まれました", "死んだ", "死にました", "亡くなった", "亡くなりました", "なくなった", "なくなりました", "壊れた", "壊れました", "固まった", "固まりました", "消えた", "消えました", "止まった", "止まりました", "切れた", "切れました", "受かった", "受かりました", "間に合った", "間に合いました", "繋がった", "繋がりました", "勝った", "勝ちました", "負けた", "負けました")
 OCCURRENCE_ATTAINMENT_ACTIONS = ("受かった", "受かりました", "間に合った", "間に合いました")
 
 

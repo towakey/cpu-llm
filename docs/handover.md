@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#597時点)
+## 最新状態(2026-12-13、#598時点)
 
+- #598追加: companion役職(部長/課長/社長)+attainment(勝った/負けた)+leading-の strip。occurrence guardをfall-throughに修正(latent bug——bare verbが後続frameを殺していた)。`昨日咲いた`等bare stem verbのverbatim記憶をtruthfulと再解釈しfixture更新。event suite 1425 checks false 0
 - #597追加: composite verb pre-frame——`読み返した`/`見直した`/`飲み忘れた`等のregister-miss corruption classをfixed-string action列挙で部分閉鎖(20 composite+ます形)。lexicon外compositeは残留(設計級)。event suite 1421 checks false 0
 - #596追加: ひらがな wo-drop開通+HIRAGANA_DROP_WO_TO_KANJI正規化でcross-script loop閉結。`かった`はi-adjective衝突で除外、が含有名詞(えいが/めがね)はcharset構造制約でhonest unknown維持。event suite 1416 checks false 0
 - #595追加: count query shadow修正——temporal parserが`昨日何回映画を見た？`をtopic `何回映画`にgreedy swallowするlying-class denial。chainをcount-firstに。count frontier closure。event suite 1411 checks false 0

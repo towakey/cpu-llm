@@ -5682,6 +5682,35 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #598: companion business roles + attainment(勝った/負けた) + leading-の strip
+
+### 目的
+
+- 仕事/競技 domain probe の残件: `部長と話した`(companion 未登録)、`試合勝った`/`負けた`(occurrence 未登録)
+
+### 変更
+
+- EVENT_COMPANION_WORDS += 部長/課長/社長(上司/部下は既存——役職 bare 形が抜けていた)
+- occurrence verbs += 勝った/勝ちました/負けた/負けました、attainment tuple にも追加し canonical particle は に(`試合に勝った`)
+- leading-の strip: `昨日の試合勝った` で time 直後の topic が の始まりになると `の試合` indexing になり自然 query `試合勝った？` が denial になる lying-adjacent class。time 存在時に限り先頭 の を strip——canonical は `昨日試合に勝った` で両 form が同一 canonical に収束
+
+### honest limitation
+
+- `会議出た`/`授業出た` は意図的に非対応: `部屋出た`(を=退出)と`会議出た`(に=出席)の particle 選択は semantics なしに区別不能で、に-canonical 化は退出意味を歪曲しうる。honest unknown を維持
+- `昨日先生怒られた`(に-drop passive)は非対応——passive frame は agent に必須
+- 勝たなかった/負けなかった negative 形は未追加(必要になれば INTRANSITIVE_NEGATIVE_TO_POSITIVE パターンで)
+
+### regression 修正(同 commit に含む)
+
+- 初回 battery で ent582(`38日前負けた` bare)退行を検出。根因: occurrence regex が bare-verb 入力を backtrack で topic=time-as-topic(`38日前`)に食わせ、guard が `return None` で後続 frame(intransitive stem-topic——pre-existing の truthful path)を殺していた。guard を fall-through(occurrence = None)に修正——この latent bug は attainment 系全般に存在したが bare fixture がなく暴露していなかった。ついでに bare `勝った` の stem mapping も追加(負けたとの対称性)
+- fall-through で home583 timeguard fixture が再解釈を要求: `昨日咲いた` bare が stem frame で verbatim 記憶されるように。#583 guard の本来目的は occurrence frame の particle fabrication(`昨日が咲いた` nonsense)阻止であり、verbatim stem 記憶は fabrication を含まない truthful memory——subject-unknown query(`桜咲いた？`)は依然 honest denial。fixture を更新し stem-unmapped bare verbs(終わった/散らかった/片付いた/壊れた)は従来通り reject
+
+### validation
+
+- event suite 1174 bool keys false 0(1425 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 16ms/query avg 12ms
+
 ## 2026-12-13 #597: composite verb pre-frame(register-miss corruption class の構造的部分閉鎖)
 
 ### 目的

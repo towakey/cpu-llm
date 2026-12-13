@@ -2144,6 +2144,14 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#601 stem怒った + occurrence topic guard——manner/quantity adverbがoccurrence subjectにbacktrackするのを遮断(ゆっくりができた nonsense canonical)。
+game601_okotta_ok = srv.parse_event_write("昨日怒った") == ("怒り", "昨日怒った")
+game601_adverb_guard_ok = srv.parse_event_write("昨日ゆっくりできた") is None
+game601_occurrence_intact_ok = srv.parse_event_write("昨日桜咲いた") == ("桜", "昨日桜が咲いた") and srv.parse_event_write("昨日試合勝った") == ("試合", "昨日試合に勝った")
+print("game601_okotta_ok:", game601_okotta_ok)
+print("game601_adverb_guard_ok:", game601_adverb_guard_ok)
+print("game601_occurrence_intact_ok:", game601_occurrence_intact_ok)
+
 #600 壊した wo-drop(`お腹壊した`のtopic融合corruption——composite register-miss同クラス) + passive(刺された/噛まれた) + stem(吐いた)。
 post("40日前ケータイ壊した")
 game600_kowashi_ok = post("ケータイ壊した？") == "40日前ケータイを壊した。"
@@ -3795,6 +3803,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game601_okotta_ok": game601_okotta_ok,
+    "game601_adverb_guard_ok": game601_adverb_guard_ok,
+    "game601_occurrence_intact_ok": game601_occurrence_intact_ok,
     "game600_kowashi_ok": game600_kowashi_ok,
     "game600_sasareta_ok": game600_sasareta_ok,
     "game600_parse_ok": game600_parse_ok,

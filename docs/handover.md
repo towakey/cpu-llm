@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#600時点)
+## 最新状態(2026-12-13、#601時点)
 
+- #601追加: stem怒った+occurrence adverb-topic guard(ゆっくりができた nonsense canonical遮断)。event suite 1434 checks false 0
 - #600追加: 壊した wo-drop(お腹壊した corruption修正)+passive刺された/噛まれた(intransitive stem mapでindexing一貫)+stem吐いた。event suite 1431 checks false 0
 - #599追加: どこもに corruption修正(`どこにも行かなかった`)。occurrence `あった`はnegative-existence echo破壊でrevert——negative result詳細はresearch-log、再挑戦はmatcher existence-negative parts splitから。event suite 1428 checks false 0
 - #598追加: companion役職(部長/課長/社長)+attainment(勝った/負けた)+leading-の strip。occurrence guardをfall-throughに修正(latent bug——bare verbが後続frameを殺していた)。`昨日咲いた`等bare stem verbのverbatim記憶をtruthfulと再解釈しfixture更新。event suite 1425 checks false 0

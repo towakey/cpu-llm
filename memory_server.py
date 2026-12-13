@@ -938,6 +938,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "寝違えた": "寝違え", "寝違えました": "寝違え",
     "負けた": "負け", "負けました": "負け", "勝った": "勝ち", "勝ちました": "勝ち",
     "吐いた": "吐き", "吐きました": "吐き",
+    "怒った": "怒り", "怒りました": "怒り",
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
@@ -2692,6 +2693,11 @@ def parse_event_write(content):
         occurrence_topic = occurrence.group("topic")
         if occurrence.group("time") and occurrence_topic.startswith("の"):
             occurrence_topic = occurrence_topic[1:]
+        # manner/quantity adverbs are never occurrence subjects — `ゆっくりできた` backtracks
+        # into topic `ゆっくり` and canonicalizes the nonsense `ゆっくりができた`
+        if canonical_event_topic(occurrence_topic) is None:
+            occurrence = None
+    if occurrence:
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
         occurrence_particle = "に" if attainment else "が"
         occurrence_surface = occurrence_topic + occurrence_particle + occurrence.group("verb")

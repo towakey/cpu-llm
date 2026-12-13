@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #601: stem怒った + occurrence adverb-topic guard
+
+### 変更
+
+- stem map += 怒った/怒りました(bare objectless——got angry の高頻度感情動詞が抜けていた)
+- occurrence frame に canonical_event_topic guard 追加——`ゆっくりできた` が topic `ゆっくり` に backtrack し nonsense canonical `ゆっくりができた` を製造していた。manner/quantity adverb は occurrence subject になりえないので honest unknown に。桜咲いた/終わった/勝った等の legit parse は無退行
+
+### validation
+
+- event suite 1183 bool keys false 0(1434 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49
+
 ## 2026-12-13 #600: 壊した corruption + passive(刺された/噛まれた) + stem(吐いた)
 
 ### 目的

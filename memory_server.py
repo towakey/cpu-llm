@@ -3230,6 +3230,11 @@ def parse_event_write(content):
         # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase
         if suru and ("と" in suru.group("topic") or "や" in suru.group("topic") or invalid_ni_initial_topic(suru.group("topic"))):
             suru = None
+        # te-chain fusion (`起きて歯磨きした`): the first verb's te-form fuses into the suru
+        # topic — same guard as the drop-wo frame. chains ending in suru verbs are not the
+        # supported chain shape (those end in movement verbs), so reject into honest fallback
+        if suru and re.search(r"[^てで][てで].", suru.group("topic")):
+            suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
             # additive も on suru topics (`掃除もした`): strip like the object frame does;

@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #639: suru frame te-chain fusion guard
+
+### probe 発見
+
+`朝起きて顔洗って歯磨きした`/`起きて歯磨きした` が garbage topic `起きて顔洗って歯磨き`/`起きて歯磨き` で記憶され false-ack——te-chain の第一動詞が suru topic に融合。drop-wo frame には同種 guard(#557)があるが suru frame に未適用だった。支持される chain(勉強して寝た/買い物して帰った)は movement 動詞終端で影響なし。
+
+### 修正
+
+suru frame に drop-wo と同型の medial te/de guard——融合 topic を reject し honest fallback へ。
+
+### fixture collision インシデント
+
+初回 fixture が `勉強` topic を使用し polarity_suru exact-pin(110行近い以前 fixture)と衝突して 2 regression——battery が正しく検出。`入浴` に変更して解消。topic 共有の exact-equality pin は substring pin では防げない干渉を受ける実例の再確認。
+
+### validation
+
+- event suite 1248 bool keys false 0(1499 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 16ms/query avg 17ms
+
 ## 2026-12-13 #638: agentful passive index key 統一——passive class 全般の lying 解消
 
 ### probe 発見

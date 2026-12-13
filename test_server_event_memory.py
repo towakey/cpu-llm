@@ -2424,6 +2424,15 @@ game638_echo2 = post("誘われたっけ")
 game638_ok = bool(game638_index) and "昨日取引先に誘われた" in game638_echo and "昨日取引先に誘われた" in game638_echo2
 print("game638_ok:", game638_ok, game638_index, repr(game638_echo), repr(game638_echo2))
 
+#639 suru frame te-chain fusion guard——`起きて歯磨きした` の garbage topic 遮断、honest fallback へ。
+# 支持される chain(勉強して寝た)は影響しないこと。
+game639_garbage_resp = post("朝起きて顔洗って歯磨きした")
+game639_garbage_stored = any("起きて" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+post("昨日入浴して寝た")
+game639_chain = list(srv.experience_index.get("入浴", []))
+game639_ok = "すみません" in game639_garbage_resp and not game639_garbage_stored and any("入浴して寝た" in e for e in game639_chain)
+print("game639_ok:", game639_ok, repr(game639_garbage_resp), "garbage:", game639_garbage_stored, game639_chain)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4640,6 +4649,7 @@ result = {
     "game637_yappari_ok": game637_ok,
     "game637_te_negative_ok": game637_te_neg_ok,
     "game638_passive_echo_ok": game638_ok,
+    "game639_te_chain_guard_ok": game639_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#639時点)
+## 最新状態(2026-12-13、#640時点)
 
+- #640追加: transitivity-pair cross-form echo——`熱を出した`writeに`熱出た？`queryがdenialする広いlying class解消。同一イベントがを-write(他動詞canonical)とcontraction query(自動詞canonical)で2形状を持つ構造。normalized-flat比較をparts比較より前に配置(18 pair bounded table)。subject-bearing bare query・canonical語順(object-first)は設計級残件。
 - #639追加: suru frame te-chain fusion guard——`起きて歯磨きした`のgarbage topic遮断。fixture collisionでpolarity_suru退行をbattery検出しtopic変更で解消——exact-equality pinはsubstring pinで防げない干渉を受ける実例。
 - #638追加: agentful passive index key統一——`上司に怒鳴られた`がfull verb keyでquery stemと不一致、passive memory全般がdenialだったlying解消。#577 fixtureがstructural pinのみでecho未検証だった潜伏bug。
 - #637追加: やっぱりfiller+casual negative retraction(てない)開通——TE_NEGATIVE_GODAN table(25動詞)で音便逆変換。correction noise gapの中核(casual retractionは`てない`支配的)を閉鎖。pipeline自体は完動作と判明しgapはnormalizeのみだった。

@@ -6355,7 +6355,38 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
     return negative_positive_correction_match(topic, query_event, event)
 
 
+# transitivity pairs (`熱を出した` write vs `熱出た？` query): the same real-world event
+# canonicalizes into two shapes — を-write keeps the transitive verb, while the contraction
+# query re-parses through the intransitive/emergence frame. within one topic key they are the
+# same event; normalized comparison keys the intransitive form onto the transitive. bounded to
+# high-frequency self-log pairs — both sides normalize, so same-form comparisons are unchanged
+INTRANSITIVE_TRANSITIVE_PAIRS = {
+    "出た": "出した", "付いた": "付けた", "消えた": "消した", "壊れた": "壊した",
+    "止まった": "止めた", "入った": "入れた", "冷えた": "冷やした", "沸いた": "沸かした",
+    "始まった": "始めた", "集まった": "集めた", "閉まった": "閉めた", "開いた": "開けた",
+    "乾いた": "乾かした", "温まった": "温めた", "変わった": "変えた", "増えた": "増やした",
+    "減った": "減らした", "落ちた": "落とした",
+}
+
+
+def transitivity_normalized_flat(surface):
+    flat = re.sub(r"[をにへがは]", "", surface)
+    for intrans, trans in sorted(INTRANSITIVE_TRANSITIVE_PAIRS.items(), key=lambda kv: -len(kv[0])):
+        flat = flat.replace(intrans, trans)
+    return flat
+
+
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
+    # normalized-flat equality first: within one topic key, surfaces identical modulo
+    # particles and transitivity-pair form ARE the same event — quantities/adjuncts stay in
+    # the flat, so equality implies no contradiction. the parts path below rejects these on
+    # the object slot (`水道を止めた` write vs `水道止まった？` query) — a lying denial for
+    # memories that exist
+    if not explicit_time:
+        early_event_rest = event[len(event_time_prefix(event)):]
+        early_query_rest = query_event[len(event_time_prefix(query_event)):]
+        if transitivity_normalized_flat(early_event_rest) == transitivity_normalized_flat(early_query_rest):
+            return True
     query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or suru_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
     chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event) or suru_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)
@@ -6371,6 +6402,12 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # parts by design, and rejecting here denied memories that exist (lying class).
         # timeless queries only: explicit-time verification needs the parts path's date check
         if not explicit_time and event_rest == query_rest:
+            return True
+        # cross-transitivity writes (`熱を出した` stored, `熱出た？` queried): particles and the
+        # verb-pair form are the only difference — the echo answers with the verbatim stored
+        # surface either way, so a normalized comparison is truthful and missing it denies
+        # memories that exist (lying class)
+        if not explicit_time and transitivity_normalized_flat(event_rest) == transitivity_normalized_flat(query_rest):
             return True
         # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
         # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that

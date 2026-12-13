@@ -2433,6 +2433,19 @@ game639_chain = list(srv.experience_index.get("入浴", []))
 game639_ok = "すみません" in game639_garbage_resp and not game639_garbage_stored and any("入浴して寝た" in e for e in game639_chain)
 print("game639_ok:", game639_ok, repr(game639_garbage_resp), "garbage:", game639_garbage_stored, game639_chain)
 
+#640 transitivity-pair cross-form echo——を-write(他動詞 canonical)に contraction query(自動詞)が
+# マッチし memory 存在下で denial していた lying class。subject-bearing event も同時に開通。
+post("昨日水道を止めた")
+game640_self_echo = post("水道止まった？")
+game640_self_echo2 = post("水道止まったっけ")
+game640_index = list(srv.experience_index.get("水道", []))
+game640_ok = (
+    any("水道を止めた" in e for e in game640_index)
+    and "昨日水道を止めた" in game640_self_echo
+    and "昨日水道を止めた" in game640_self_echo2
+)
+print("game640_ok:", game640_ok, game640_index, repr(game640_self_echo), repr(game640_self_echo2))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4650,6 +4663,7 @@ result = {
     "game637_te_negative_ok": game637_te_neg_ok,
     "game638_passive_echo_ok": game638_ok,
     "game639_te_chain_guard_ok": game639_ok,
+    "game640_transitivity_echo_ok": game640_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

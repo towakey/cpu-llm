@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #640: transitivity-pair cross-form echo——を-write/contraction query lying 解消
+
+### probe 発見(family/health multi-turn)
+
+`昨日熱を出した` write 後の `熱出た？` が denial——self memory でも発生する広い lying-class。同一実世界イベントが2つの canonical 形状を持つ: を-write は他動詞形(`熱を出した`)、contraction query は intransitive/emergence frame に再 parse され自動詞形(`熱が出た`)。subject-bearing(`子供が熱を出した`)も同じ構造で denial。
+
+### 診断
+
+matcher の parts 比較が object slot mismatch(`水道が` vs ``)で reject し、parts-less fallback に到達しない。oracle は index 依存のため直接テストで再現しない罠あり——populate 必須。
+
+### 修正
+
+INTRANSITIVE_TRANSITIVE_PAIRS(18 pair: 出た/出した、消えた/消した、壊れた/壊した等)で normalized-flat 比較を parts 比較より前に配置。quantity/adjunct は flat に残るので equality は矛盾なしを意味し truthful。negative event は flat が不一致なので誤マッチなし。TE_NEGATIVE_GODAN と同じ bounded-table 先例。
+
+### validation
+
+- event suite 1249 bool keys false 0(1500 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 12ms/query avg 17ms
+
+### 残件(probe 発見・未修正)
+
+- subject-bearing contraction query は っけ 経路(positive parse 非適用)でのみ echo——bare `？` は subject 挿入で flat 不一致。設計級
+- canonical 語順(`熱を子供が出した`は object-first adjunct-after の設計——全 fixture が依存、変更は設計級)
+- `明日歯医者に行く予定` write は記憶されるが timeless `歯医者行く？` は parse しない(handover 記載済み)
+- `今日は一日中家にいた` duration+state は honest fallback(coverage gap)
+
 ## 2026-12-13 #639: suru frame te-chain fusion guard
 
 ### probe 発見

@@ -5682,6 +5682,32 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #591: companion lexicon + 複合動詞 batch(受け取った/見逃した corruption修正)
+
+### 目的
+
+- #590 probe で判明した2つの構造修正:
+  1. companion+suru名詞は設計級ではなく **companion lexicon 不足**——`友人と喧嘩した`は開通済みで `親友と喧嘩した`/`フレンドと対戦した` だけ None。handover の「設計級残件」記述は誤りだった
+  2. 複合動詞 register-miss corruption クラス: `宅配受け取った`→topic `宅配受け`+`宅配受けを取った`、`ドラマ見逃した`→topic `ドラマ見`+`ドラマ見を逃した`——X+取った/逃した で X-verb 未登録だと短い動詞が match して topic に接頭辞が融合。`バグ直した`(#590)と同根因
+
+### 変更
+
+- EVENT_COMPANION_WORDS += 親友|フレンド|夫|妻|彼氏|クラスメート
+- wo-drop += 受け取った|受け取りました|祝った|祝いました|あげた|あげました|見逃した|見逃しました|揃えた|揃えました(longest-match で 取った/逃した より先に複合動詞が match)
+- occurrence += 当たった|当たりました(`宝くじが当たった`——hit 読みでも が は正しい)
+- symptom emergence topics += せき(咳のひらがな variant)|アレルギー
+
+### honest limitation
+
+- 複合動詞 corruption は lexicon 追加でしか潰せない——未知の複合動詞は依然として topic 融合しうる。構造的 guard(topic末尾が動詞幹形なら reject)は誤爆 risk が高く未着手
+- `頭痛ひどかった`/`かゆかった` 等の adjective symptom は別 frame 必要で残件
+
+### validation
+
+- event suite 1148 bool keys false 0(1399 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 8ms/query avg 20ms
+
 ## 2026-12-13 #590: tech/household batch + バグ直した corruption修正
 
 ### 目的

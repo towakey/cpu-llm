@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#590時点)
+## 最新状態(2026-12-13、#591時点)
 
+- #591追加: companion lexicon(親友/フレンド/夫/妻/彼氏/クラスメート——companion+suruは設計級でなくlexicon不足だった) + 複合動詞 wo-drop(受け取った/見逃した/揃えた/祝った/あげた——topic融合corruption修正) + occurrence 当たった + emergence せき/アレルギー。event suite 1399 checks false 0、全 regression 無退行、scaling 49/49
 - #590追加: tech/household batch(wo-drop += 捨てた/焼いた/淹れた/入れた/直した、occurrence += 繋がった/できた、negative occurrence 繋がらなかった開通) + `バグ直した` topic corruption 修正。event suite 1395 checks false 0、全 regression 無退行、scaling 49/49
 - #589追加: hobby/music batch(wo-drop += やめた/聴いた/歌った/踊った/回った、occurrence += 釣れた)。event suite 1390 checks false 0、全 regression 無退行、scaling 49/49、CPU write 13ms/query 18ms
 - #588追加: gaming/sports batch(倒した/集めた/走った/泳いだ/登った wo-drop、決まった occurrence) + companion-fusion guard(`友達と練習した`の`友達とを` corruption 遮断——topic endswith と reject) + quantity/manner bare-topic guard(`ゆっくり走らなかった` corruption 遮断)。event suite 1385 checks false 0、全 regression 無退行、scaling 49/49、CPU write 8ms/query 13ms

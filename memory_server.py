@@ -704,6 +704,7 @@ EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|
 EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
+    "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート",
 )
 EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
@@ -799,6 +800,8 @@ EVENT_DROP_WO_ACTIONS = (
     "引きました", "引いた",
     "焦がしました", "焦がした", "炊きました", "炊いた",
     "倒しました", "倒した", "集めました", "集めた",
+    "受け取りました", "受け取った", "祝いました", "祝った", "あげました", "あげた",
+    "見逃しました", "見逃した", "揃えました", "揃えた",
     "捨てました", "捨てた", "焼きました", "焼いた", "淹れました", "淹れた",
     "入れました", "入れた", "直しました", "直した",
     "やめました", "やめた", "聴きました", "聴いた", "歌いました", "歌った",
@@ -2547,7 +2550,7 @@ def parse_event_write(content):
             return None
         negative_weather_surface = negative_weather_drop.group("topic") + "が" + negative_weather_drop.group("verb")
         return negative_weather_drop.group("topic"), canonical_time_word(negative_weather_time) + negative_weather_surface
-    negative_emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい)(?P<particle>が)?(?P<verb>出なかった|出ませんでした)(?:の)?。?", normalized)
+    negative_emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|せき|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい|アレルギー)(?P<particle>が)?(?P<verb>出なかった|出ませんでした)(?:の)?。?", normalized)
     if negative_emergence_drop:
         negative_emergence_time = negative_emergence_drop.group("time")
         if negative_emergence_time is None or is_strictly_future_write_time(negative_emergence_time) or is_future_write_time(negative_emergence_time):
@@ -2570,7 +2573,7 @@ def parse_event_write(content):
     # symptom-emergence が-drop (`熱出た`/`鼻水出た`/`咳出た`): same casual が-drop as weather,
     # but 出た is also a movement verb (`家を出た`) so the noun lexicon does the safety work —
     # emergence nouns are never places or objects of movement, keeping the frame unambiguous
-    emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい)(?P<verb>出た|出ました)(?:の)?。?", normalized)
+    emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|せき|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい|アレルギー)(?P<verb>出た|出ました)(?:の)?。?", normalized)
     if emergence_drop:
         emergence_time = emergence_drop.group("time")
         if emergence_time and is_strictly_future_write_time(emergence_time):
@@ -2598,7 +2601,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました)(?:の)?。?",
         normalized,
     )
     if occurrence:

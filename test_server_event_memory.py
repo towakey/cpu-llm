@@ -2139,6 +2139,22 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#591 companion/composite batch: companion += 親友/フレンド/夫/妻/彼氏/クラスメート、wo-drop += 受け取った/祝った/あげた/見逃した/揃えた、occurrence += 当たった、symptom emergence += せき/アレルギー。
+game591_takarakuji_write = post("40日前宝くじ当たった")
+game591_takarakuji_ok = post("宝くじ当たった？") == "40日前宝くじが当たった。"
+game591_zenkan_write = post("40日前全巻揃えた")
+game591_zenkan_ok = post("全巻揃えた？") == "40日前全巻を揃えた。"
+game591_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日親友と喧嘩した", "昨日フレンドと対戦した", "昨日夫と話した", "昨日宅配受け取った", "昨日ドラマ見逃した", "昨日誕生日祝った", "昨日プレゼントあげた", "昨日せき出た", "昨日アレルギー出た")
+)
+# 複合動詞 corruption 修正の確認(topic に 受け/見 が融合しない)
+game591_composite_ok = srv.parse_event_write("昨日宅配受け取った") == ("宅配", "昨日宅配を受け取った") and srv.parse_event_write("昨日ドラマ見逃した") == ("ドラマ", "昨日ドラマを見逃した")
+print("game591_takarakuji_ok:", game591_takarakuji_ok)
+print("game591_zenkan_ok:", game591_zenkan_ok)
+print("game591_parse_ok:", game591_parse_ok)
+print("game591_composite_ok:", game591_composite_ok)
+
 #590 tech/household batch: バグ直した topic corruption 修正 + wo-drop(捨てた/焼いた/淹れた/入れた/直した) + occurrence(繋がった/できた) + negative occurrence(繋がらなかった)。
 game590_bug_write = post("40日前バグ直した")
 game590_bug_ok = post("バグ直した？") == "40日前バグを直した。"
@@ -3627,6 +3643,10 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game591_takarakuji_ok": game591_takarakuji_ok,
+    "game591_zenkan_ok": game591_zenkan_ok,
+    "game591_parse_ok": game591_parse_ok,
+    "game591_composite_ok": game591_composite_ok,
     "game590_bug_ok": game590_bug_ok,
     "game590_wifi_ok": game590_wifi_ok,
     "game590_parse_ok": game590_parse_ok,

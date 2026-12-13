@@ -2139,6 +2139,20 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#594 negative-occurrence query fix(correction_action_matches polarity normalization + full-action passing——`繋がる`語幹吸収 bug) + weather拡張(虹/初雪/あった/起きた) + occurrence(吠えた/逃げた)。
+game594_nega_write = post("40日前ネット繋がらなかった")
+game594_nega_query = post("ネット繋がった？")
+game594_nega_echo_ok = game594_nega_query == "40日前ネットが繋がらなかった。"
+game594_jishin_write = post("40日前地震あった")
+game594_jishin_ok = post("地震あった？") == "40日前地震があった。"
+game594_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日虹出た", "昨日初雪降った", "昨日犬吠えた", "昨日猫逃げた", "昨日地震起きた")
+)
+print("game594_nega_echo_ok:", game594_nega_echo_ok)
+print("game594_jishin_ok:", game594_jishin_ok)
+print("game594_parse_ok:", game594_parse_ok)
+
 #593 single-message discourse fallback: 履歴なし client でも bare answer binding が効くことを確認(chain/break/方向guard/今日neutral)。
 d593_q = post("明日何する？")
 d593_a = post("雪山に行く")
@@ -3684,6 +3698,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game594_nega_echo_ok": game594_nega_echo_ok,
+    "game594_jishin_ok": game594_jishin_ok,
+    "game594_parse_ok": game594_parse_ok,
     "game593_bind_future_ok": game593_bind_future_ok,
     "game593_bind_past_chain_ok": game593_bind_past_chain_ok,
     "game593_today_neutral_ok": game593_today_neutral_ok,

@@ -1740,6 +1740,12 @@ def correction_input_action(match):
 
 
 def correction_action_matches(input_action, event_action):
+    # normalize polarity away before splitting: verb-internal particles (`繋がる`/`間に合う`)
+    # are absorbed into the splitter "adjunct", and when the whole stem is absorbed the bare
+    # first-char comparison mismatches valid negative/positive pairs (`らなかった` vs `った`).
+    # polarity is the caller's concern — this match is about verb identity
+    input_action = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(input_action, input_action)
+    event_action = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(event_action, event_action)
     input_quantity, input_adjunct, bare_input = split_event_action_quantity(input_action)
     event_quantity, event_adjunct, bare_event = split_event_action_quantity(event_action)
     if input_adjunct and not event_adjunct.endswith(input_adjunct):
@@ -2567,7 +2573,7 @@ def parse_event_write(content):
     # weather nouns constantly. the noun lexicon keeps this unambiguous (these nouns are never
     # verb stems), and it must run before the ni-drop shortcut or `台風来た` misfiles as
     # movement INTO the typhoon. canonicalized with が so retrieval matches the が-marked writes
-    weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震)(?P<verb>降った|降りました|降ってきた|降ってきました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|吹いた|吹きました|出た|出ました|来た|来ました)(?:の)?。?", normalized)
+    weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震|虹|初雪)(?P<verb>降った|降りました|降ってきた|降ってきました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|吹いた|吹きました|出た|出ました|来た|来ました|あった|ありました|起きた|起きました)(?:の)?。?", normalized)
     if weather_drop:
         weather_time = weather_drop.group("time")
         if weather_time and is_strictly_future_write_time(weather_time):
@@ -2607,7 +2613,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -6019,7 +6025,10 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         else:
             return False
     if event_is_negative(event):
-        return correction_action_matches(query_bare, event_bare)
+        # pass the full actions, not the pre-split bares: the splitter absorbs verb-internal
+        # particles (`繋がる`) into the adjunct, leaving fragments (`らなかった`) that the
+        # negative→positive normalization inside correction_action_matches cannot key on
+        return correction_action_matches(query_parts[1], event_parts[1])
     if past_action_surface_match(query_bare, event_bare):
         return True
     chain_parts = chained_intransitive_action_parts(event_bare)

@@ -5682,6 +5682,34 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #594: negative-occurrence query denial修正(splitter語幹吸収 bug) + weather/occurrence batch
+
+### 目的
+
+- probe で発見: `ネット繋がらなかった` が記憶されているのに positive query `ネット繋がった？` が `まだ覚えていません` を返す lying-class denial——reference case `宿題終わらなかった` では正しく negative echo されるのに
+
+### 根因(2層)
+
+1. `split_event_action_quantity` は adjunct 分割で動詞内部の助詞(繋がる の が、間に合う の に)を adjunct と誤認する。`間に合う` は語幹 `合` が bare に残るため両側で一致し相殺されるが、`繋がる` は語幹全体(繋が)が吸収され bare が `らなかった`/`った` となり first-char 比較が不一致
+2. `casual_positive_query_event_match` は split 済みの bare 断片を `correction_action_matches` に渡していたため、negative→positive 正規化(INTRANSITIVE_NEGATIVE_TO_POSITIVE は full form key)がキーできない
+
+### 変更
+
+- correction_action_matches: split 前に negative→positive 正規化——この match は動詞同一性の判定で polarity は caller の責務
+- casual_positive_query_event_match: bare 断片ではなく full action を渡す(他 caller と同じ設計)
+- weather topics += 虹|初雪、verbs += あった|ありました|起きた|起きました(`地震があった/起きた`/`虹が出た`/`初雪が降った`)
+- occurrence += 吠えた|吠えました|逃げた|逃げました(`犬が吠えた`/`猫が逃げた`)
+
+### honest limitation
+
+- splitter の adjunct 誤認自体は残る——consistent mis-split が相殺する限り无害だが、今回のクラスは正規化で構造的に遮断。完全な構造修正は動詞 lexicon を splitter に持たせること(大掛かりで未着手)
+
+### validation
+
+- event suite 1158 bool keys false 0(1409 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 19ms/query avg 17ms
+
 ## 2026-12-13 #593: single-message discourse fallback + 今日 direction-neutral binding
 
 ### 目的

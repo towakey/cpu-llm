@@ -2144,6 +2144,19 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#606 habitual progressive(毎日ジョギングしてる)——frequency lexicon closed(毎Xのみ)、verbatim storage、episodic occurrenceへの推論なし。
+post("毎日ジョギングしてる")
+game606_habit_echo = post("ジョギングしてる？")
+game606_habit_echo_ok = game606_habit_echo == "毎日ジョギングしてる。"
+game606_habit_exact_echo_ok = post("毎日ジョギングしてる？") == "毎日ジョギングしてる。"
+game606_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("毎朝ランニングしてる", "毎晩読書してる", "毎週筋トレしている")
+)
+print("game606_habit_echo_ok:", game606_habit_echo_ok, repr(game606_habit_echo))
+print("game606_habit_exact_echo_ok:", game606_habit_exact_echo_ok)
+print("game606_parse_ok:", game606_parse_ok)
+
 #605 negative-polarity indefinite(何も食べなかった)——topic固定でopen capture安全、verbatim storage。
 post("40日前何も食べなかった")
 game605_nanimo_echo_ok = post("何も食べなかった？") == "40日前何も食べなかった。"
@@ -3866,6 +3879,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game606_habit_echo_ok": game606_habit_echo_ok,
+    "game606_habit_exact_echo_ok": game606_habit_exact_echo_ok,
+    "game606_parse_ok": game606_parse_ok,
     "game605_nanimo_echo_ok": game605_nanimo_echo_ok,
     "game605_parse_ok": game605_parse_ok,
     "game605_negobj_intact_ok": game605_negobj_intact_ok,

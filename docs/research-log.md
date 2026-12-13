@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #606: habitual progressive(毎日ジョギングしてる)——handover 主要 gap の1つを閉鎖
+
+### 変更
+
+utterance-level 残件だった habitual/progressive の最小 truthful 版を実装:
+
+- write frame: `(毎日|毎朝|毎晩|毎週|毎月)activity(してる|している|してます|します)` —— frequency lexicon closed(たまに/よくは degree-ambiguous で除外)、activity は canonical topic 必須。**verbatim storage——episodic occurrence への推論は一切しない**(habit の memory は habit の証拠であって個別 event の証拠ではない)
+- query 開通に3箇所必要だった: (1) casual query entry regex が た/だ/ました 終わり限定で progressive query を入口で reject していた——してる/している/してます/します を追加、(2) re-parse block で freq-body は frame 無し raw parse(昨日 prefix は habitual frame を壊す)、(3) bare progressive query は 毎日 probe を retrieval key として使用し、matcher 側で freq-strip(`毎日Xしてる` minus freq == bare query_rest なら truthful match——echo は常に full verbatim surface)
+
+### validation
+
+- event suite 1197 bool keys false 0(1448 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 21ms
+
+### limitation
+
+- 非-suru habitual(毎日走ってる/泳いでる)は te-form progressive で別設計が必要、未対応
+- frequency 違い cross-match(毎朝 write に毎日 query)は matcher freq-strip が部分的にカバー
+- count/temporal query との interaction は未検証
+
 ## 2026-12-13 #605: negative-polarity indefinite(何も食べなかった)
 
 ### 変更

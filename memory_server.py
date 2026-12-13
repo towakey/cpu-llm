@@ -2742,6 +2742,18 @@ def parse_event_write(content):
         if nanimo_time:
             nanimo_surface = canonical_time_word(nanimo_time) + nanimo_surface
         return "何", nanimo_surface
+    # habitual progressive (`毎日ジョギングしてる`/`毎朝勉強している`): habit statements are
+    # high-frequency self-log entries with no episodic date. the frequency lexicon is closed
+    # (毎X only — たまに/よく are degree-ambiguous) and the activity must be a noun-like
+    # suru stem, so the boundary is unambiguous. stored verbatim without canonicalization —
+    # no inference to specific occurrences is ever made: a habitual memory is evidence of
+    # the habit, not of any single event
+    habitual = re.fullmatch(
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<activity>[^をはがにへ？\s、。]{1,10}?)(?P<verb>してる|している|してます|します)(?:の)?。?",
+        normalized,
+    )
+    if habitual and canonical_event_topic(habitual.group("activity")) is not None:
+        return habitual.group("activity"), normalized
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it
@@ -5929,7 +5941,10 @@ def parse_positive_woless_casual_event_query(content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
-    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
+    # progressive endings (`してる`/`している`) included: habitual queries (`毎日ジョギングしてる？`)
+    # end in the progressive, not a past suffix — without them the entry regex rejected before
+    # the re-parse machinery could run at all
+    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|た|だ|ました))(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     body = match.group("body")
@@ -5970,6 +5985,20 @@ def parse_positive_woless_casual_event_query(content):
                     raw_parsed = parse_event_write(frame + body)
                     if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
+                    # habitual queries (`毎日ジョギングしてる？`): the frequency word IS the
+                    # time frame — prepending 昨日 breaks the habitual write frame, so parse
+                    # the bare body. timeless surfaces match verbatim in the parts-less path
+                    if re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", body):
+                        habitual_parsed = parse_event_write(body)
+                        if habitual_parsed and habitual_parsed[0] == topic:
+                            return habitual_parsed[0], habitual_parsed[1], explicit_time
+                    # bare progressive query (`ジョギングしてる？`): no frame parses, but the
+                    # habitual frame accepts it with any frequency prepended — the frequency
+                    # is a retrieval key only; the matcher freq-strip handles any mismatch
+                    if re.search(r"(?:してる|している|してます|します)$", body):
+                        habitual_probe = parse_event_write("毎日" + body)
+                        if habitual_probe and habitual_probe[0] == topic:
+                            return habitual_probe[0], habitual_probe[1], explicit_time
                     parsed = parse_event_write(frame + probe)
                     if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
                         return parsed[0], parsed[1], explicit_time
@@ -6098,6 +6127,12 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # parts by design, and rejecting here denied memories that exist (lying class).
         # timeless queries only: explicit-time verification needs the parts path's date check
         if not explicit_time and event_rest == query_rest:
+            return True
+        # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
+        # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that
+        # frame. the echo answers with the full verbatim surface either way
+        habitual_strip = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", event_rest)
+        if not explicit_time and habitual_strip and habitual_strip.group("habitual_rest") == query_rest:
             return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:

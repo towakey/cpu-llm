@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#618時点)
+## 最新状態(2026-12-13、#619時点)
 
+- #619追加: emotion/release/occurrence batch(めげ/くじけ/目覚め/ホッと/上がった/宿題出た/成績出た)。mega-probe36件でpass29——coverage深さ確認。落ちた両義除外・へこんだ不整合(凹んだはparse)は設計メモ。
 - #618追加: 遅くまで語順corruption修正(lying-class——までが遅く前に移動)+intensifier strip(ちょー/超絶)。超/バカ/鬼/クソはcompound-productive衝突(超人を見た→人を見た)で意図的除外——除外が正しい。
 - #617追加: passive癒された+間違えた composite。animal companion(犬と/猫と)は**revert**——companion coreがsubject-がと共有でgeneric文reject設計を突破しlying-class risk(intrans_place汚染として実発現)。animal-only分離は設計級残件。
 - #616追加: 腹いっぱい fusion corruption修正(lying-class)+bounded attend frame(授業出た/会議に出た)——attendance出たはにを取りwo-drop不可、noun lexicon限定でemergence(熱出た)と両立。

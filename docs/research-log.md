@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #619: emotion/release/occurrence lexicon batch + へこんだ 不整合メモ
+
+### mega-probe(36件 domain 横断)
+
+pass 29/36 —— coverage の深さ再確認(感動/びっくり/焦った/喧嘩した/模様替えした/アップデートした/昇進した等は全て既対応)。missing 12 の内訳分析: lexicon gap 7、design-level 5。
+
+### 変更
+
+- intransitive stems: めげ/くじけ/目覚め + ホッと cross-script variant
+- release_drop lexicon に 宿題/成績/結果(issue 意味の 出た——movement/症状と衝突しない noun 群)
+- occurrence に 上がった(テンション上がった/値段上がった——下がった と同じ設計)
+
+### 意図的除外(honest-None 維持)
+
+- `アプリ落ちた` —— 落ちた は fall-object(が)/exam-fail(に)の両義で occurrence から設計除外済み
+- `へこんだ` —— regex は action まで正しく match するが pipeline 内部で reject。凹んだ(kanji)は parse する不整合。hiragana-only stem 関連の何かが絡むが深追いの価値なし——honest-None は安全側
+- `振った` bare/`テスト返ってきた`/`こむら返った` —— 低頻度または object-required
+
+### validation
+
+- event suite 1217 bool keys false 0(1468 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 18ms
+
 ## 2026-12-13 #618: 遅くまで 語順 corruption 修正 + intensifier strip(ちょー/超絶)と除外判断
 
 ### probe 発見

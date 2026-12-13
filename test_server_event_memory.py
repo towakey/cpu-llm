@@ -1039,6 +1039,16 @@ osokumade_parse_ok = all((
     srv.parse_event_write("昨日遅くまで起きてた") == ("起き", "昨日遅くまで起きてた"),
     srv.parse_event_write("昨日遅くまでゲームしてた") == ("ゲーム", "昨日遅くまでゲームしてた"),
 ))
+#619 emotion/release/occurrence lexicon batch
+emotion_batch_parse_ok = all((
+    srv.parse_event_write("昨日めげた") == ("めげ", "昨日めげた"),
+    srv.parse_event_write("昨日くじけた") == ("くじけ", "昨日くじけた"),
+    srv.parse_event_write("昨日目覚めた") == ("目覚め", "昨日目覚めた"),
+    srv.parse_event_write("昨日ホッとした") == ("ホッと", "昨日ホッとした"),
+    srv.parse_event_write("昨日テンション上がった") == ("テンション", "昨日テンションが上がった"),
+    srv.parse_event_write("昨日宿題出た") == ("宿題", "昨日宿題が出た"),
+    srv.parse_event_write("昨日成績出た") == ("成績", "昨日成績が出た"),
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4409,6 +4419,7 @@ result = {
     "animal_passive_parse_ok": animal_passive_parse_ok,
     "intensifier_strip_ok": intensifier_strip_ok,
     "osokumade_parse_ok": osokumade_parse_ok,
+    "emotion_batch_parse_ok": emotion_batch_parse_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

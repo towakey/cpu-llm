@@ -2494,6 +2494,20 @@ game643_ok = (
 )
 print("game643_ok:", game643_ok, game643_index, repr(game643_echo), repr(game643_qty_resp), "qty:", game643_qty_stored)
 
+#644 meal copula strip——`昨日の朝ご飯は目玉焼きだった` が honest fallback だった coverage gap。
+# meal-time noun は frame、food が topic——食べ/飲 strip と同型で copula 対応。
+post("昨日の朝ご飯は目玉焼きだった")
+game644_index = list(srv.experience_index.get("目玉焼き", []))
+game644_echo = post("目玉焼きだった？")
+game644_fused = any("朝ご飯" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game644_ok = (
+    any("目玉焼きだった" in e for e in game644_index)
+    and not game644_fused
+    and "目玉焼き" in game644_echo
+    and "覚えていません" not in game644_echo
+)
+print("game644_ok:", game644_ok, game644_index, repr(game644_echo), "fused:", game644_fused)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4715,6 +4729,7 @@ result = {
     "game641_occurrence_place_ok": game641_ok,
     "game642_ohiru_copula_ok": game642_ok,
     "game643_hiruyasumi_ok": game643_ok,
+    "game644_meal_copula_ok": game644_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

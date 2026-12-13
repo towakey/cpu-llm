@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #644: meal copula strip——`朝ご飯はXだった` coverage 開通
+
+### probe 発見(day-in-life multi-turn)
+
+`昨日の朝ご飯は納豆ご飯だった` が honest fallback——meal-time noun strip(#612系)は 食べ/飲 lookahead の に/には 形のみ対応で、は+copula 形が未対応だった。実運用で高頻度の meal report 形。
+
+### 修正
+
+copula lookahead の parallel strip 追加——`昨日納豆だった` に正規化、echo 開通。既存の食べ/飲 strip は無変更。
+
+### 副次 probe 観察(未修正)
+
+- relative-clause object(`録画したドラマを見た`)は full compound key で index され query `ドラマ見た？` が oracle 不能——head-noun oracle は の-key のみ対応、suffix oracle は probe 再構成が破綻するため設計級
+- verb-only query(`説明した？`)は unsupported(honest)
+- `帰りに` write は timeless 記憶——echo は date なし verbatim で truthful だが 今日 default との不整合は quality 残件
+
+### validation
+
+- event suite 1253 bool keys false 0(1504 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 22ms
+
 ## 2026-12-13 #643: 昼休み adjunct 認識 + occurrence quantity-topic guard
 
 ### probe 発見(commute/work multi-turn)

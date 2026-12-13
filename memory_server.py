@@ -798,6 +798,8 @@ EVENT_DROP_WO_ACTIONS = (
     "出しました", "出した", "休みました", "休んだ",
     "引きました", "引いた",
     "焦がしました", "焦がした", "炊きました", "炊いた",
+    "倒しました", "倒した", "集めました", "集めた",
+    "走りました", "走った", "泳ぎました", "泳いだ", "登りました", "登った",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "ひきました", "ひいた",
     "やりました", "やった",
@@ -1190,6 +1192,11 @@ def canonical_event_topic(topic):
         for adverb in ("も", "また"):
             if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
                 return None
+    # quantity/manner words as bare topic are always frame-mismatch corruption (`ゆっくり走らなかった`
+    # putting ゆっくり in topic position) — the positive frames capture these in the quantity
+    # group, so a bare-topic hit never happens on a correct parse
+    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "遅く", "おそく", "ゆっくり", "ぐっすり"):
+        return None
     return topic
 
 
@@ -2586,7 +2593,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -2881,6 +2888,12 @@ def parse_event_write(content):
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic
         if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
+            drop_wo = None
+        # companion-fusion guard (`友達と練習した`): when the companion pattern misses,
+        # a topic ending in と is the companion particle fused into the object — inserting
+        # を after it (`友達とを練習した`) is nonsense. nouns never end in bare と
+        # (`りんごとみかん` compounds end in a noun, so they are unaffected)
+        if drop_wo and drop_wo.group("topic").endswith("と"):
             drop_wo = None
         # benefactive/auxiliary constructions (`奢ってもらった`): a te/de-ending "topic" is the
         # te-form of a verb, never a noun object — the benefactive reading is unsupported, so

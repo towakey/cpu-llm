@@ -5682,6 +5682,36 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #588: gaming/sports batch + companion-fusion guard(lying-class)
+
+### 目的
+
+- gaming/sports domain probe: `ボス倒した`/`装備集めた`/`マラソン走った`/`プール泳いだ`/`山登った`/`スマッシュ決まった` が write None または誤 parse
+
+### 変更
+
+- wo-drop verbs += 倒した|倒しました|集めた|集めました|走った|走りました|泳いだ|泳ぎました|登った|登りました(`マラソンを走る`/`プールを泳ぐ`/`山を登る` は全て合法的なを-object 構文)
+- occurrence verbs += 決まった|決まりました
+- **companion-fusion guard(lying-class修正)**: probe中に`友達と練習した`→topic`友達と`+surface`友達とを練習した`の nonsense canonical corruption を発見——companion pattern が miss したとき topic末尾の bare `と` は companion 助詞の fusion であり、後ろに を を挿入すると nonsense になる。日本語の名詞は bare `と` で終わらない(`りんごとみかん`等のcompoundは名詞終わりなので影響なし)ので endswith guard で reject——正しい companion path へ回帰
+
+### probe結果(修正後)
+
+- `ボス倒した`→`ボスを倒した`——wo-drop未登録がtopic `ボス倒` corruptionの原因だった
+- `装備集めた`→`装備を集めた`、`マラソン走った`→`マラソンを走った`、`スマッシュ決まった`→`スマッシュが決まった`
+- `友達と練習した`→(`練習`,`友達と練習した`)——companion正規path
+
+### honest limitation
+
+- `予選落ちた`(落ちたはが/に両義で設計判断reject)、`レベル上がった`(上がった多義)は安全側unknown維持
+- `フレンドと対戦した`はcompanion+する名詞の組合せで別机制——残件
+
+### validation
+
+- event suite 1134 bool keys false 0(1385 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 8ms/query avg 13ms
+- 副次修正: canonical_event_topic に quantity/manner 語の bare-topic reject を追加——`ゆっくり走らなかった`が topic `ゆっくり`+`ゆっくりを走らなかった` corruption になる穴を遮断(manner+negative は設計通り reject に回帰)
+
 ## 2026-12-13 #587: knowledge注入 ratio-dependence + chain stability control(進行中)
 
 ### 目的

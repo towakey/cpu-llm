@@ -2139,6 +2139,28 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#588 gaming/sports batch: wo-drop += 倒した/集めた/走った/泳いだ/登った、occurrence += 決まった。
+# `ボス倒した`が topic `ボス倒` corruption だったのは wo-drop 未登録が原因——登録で `ボスを倒した` に修正
+game588_boss_write = post("40日前ボス倒した")
+game588_boss_ok = post("ボス倒した？") == "40日前ボスを倒した。"
+game588_soubi_write = post("40日前装備集めた")
+game588_soubi_ok = post("装備集めた？") == "40日前装備を集めた。"
+game588_smash_write = post("40日前スマッシュ決まった")
+game588_smash_ok = post("スマッシュ決まった？") == "40日前スマッシュが決まった。"
+game588_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日マラソン走った", "昨日プール泳いだ", "昨日山登った", "昨日試合決まった", "昨日トラック走った", "丘登った")
+)
+print("game588_boss_ok:", game588_boss_ok)
+print("game588_soubi_ok:", game588_soubi_ok)
+print("game588_smash_ok:", game588_smash_ok)
+game588_companion_guard_ok = srv.parse_event_write("友達と練習した") == ("練習", "友達と練習した")
+game588_manner_negative_ok = srv.parse_event_write("昨日ゆっくり走らなかった") is None
+game588_compound_preserved = srv.parse_event_write("昨日りんごとみかんを食べた") == ("りんごとみかん", "昨日りんごとみかんを食べた")
+print("game588_parse_ok:", game588_parse_ok)
+print("game588_companion_guard_ok:", game588_companion_guard_ok)
+print("game588_compound_preserved:", game588_compound_preserved)
+
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3569,6 +3591,13 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game588_boss_ok": game588_boss_ok,
+    "game588_soubi_ok": game588_soubi_ok,
+    "game588_smash_ok": game588_smash_ok,
+    "game588_parse_ok": game588_parse_ok,
+    "game588_companion_guard_ok": game588_companion_guard_ok,
+    "game588_manner_negative_ok": game588_manner_negative_ok,
+    "game588_compound_preserved": game588_compound_preserved,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

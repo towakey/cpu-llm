@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #576: occurrence verbs batch 3 + experiencer-intransitive 別れた
+
+### 目的
+
+- `荷物届いた`/`友達増えた`/`体重減った`/`電話かかってきた`/`別れた` が write None
+
+### 変更
+
+- occurrence write frame verb list += 届いた|増えた|減った|かかった(+ました形)。調査で判明: normalize_event_text が てきた→た に畳むため `かかってきた` の canonical は かかった——結果的に `時間がかかった` 系も開通(全 reading で intransitive、安全)
+- EVENT_INTRANSITIVE_ACTION_TOPICS += 別れた|別れました→別れ(疲れたと同じ experiencer-intransitive——companion `彼女と別れた` も frame の companion slot に載る)
+
+### 結果
+
+- `32日前Amazon届いた` → `Amazon届いた？` echo、`32日前彼女と別れた` → `別れた？` で companion 付き echo
+- event suite 1091 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 20ms/query 17ms
+
+### honest limitation
+
+- agentless passive(`昨日怒鳴られた`/`無視された`/`告白された`)は passive frame が agent `Xに` を必須とするため未対応——experiencer=speaker の新 frame が必要で別実験
+- `連絡来た`→`連絡をもらった` は pre-existing の意図的 semantic normalization(変更せず)
+- `返信来た`→`返信に来た` movement normalization との非対称は既存 design
+
 ## 2026-12-13 #575: occurrence verbs batch 2 (割れた/折れた/効いた/治まった)
 
 ### 目的

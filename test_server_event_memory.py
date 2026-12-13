@@ -1979,6 +1979,26 @@ print("occ575_gamen_ga_ok:", occ575_gamen_ga_ok)
 print("occ575_hone_ok:", occ575_hone_ok)
 print("occ575_kusuri_ok:", occ575_kusuri_ok)
 print("occ575_parse_ok:", occ575_parse_ok)
+#576 occurrence verbs batch 3 + experiencer-intransitive 別れた: 届いた/増えた/減った/かかった
+# (かかってきた は normalize_event_text が てきた→た に畳むため canonical は かかった)。
+# 別れた は 疲れた と同じ experiencer-intransitive で companion も載る
+occ576_amazon_write = post("32日前Amazon届いた")
+occ576_amazon_ok = post("Amazon届いた？") == "32日前Amazonが届いた。"
+occ576_takuhai_write = post("32日前宅配便届いた")
+occ576_takuhai_ok = post("宅配便が届いた？") == "32日前宅配便が届いた。"
+occ576_taiju_write = post("32日前体重減った")
+occ576_taiju_ok = post("体重減った？") == "32日前体重が減った。"
+occ576_wakare_write = post("32日前彼女と別れた")
+occ576_wakare_ok = post("別れた？") == "32日前彼女と別れた。"
+occ576_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日友達増えた", "昨日電話かかってきた", "昨日電話かかった", "昨日時間かかった", "荷物届いた", "昨日別れた", "別れました")
+)
+print("occ576_amazon_ok:", occ576_amazon_ok)
+print("occ576_takuhai_ok:", occ576_takuhai_ok)
+print("occ576_taiju_ok:", occ576_taiju_ok)
+print("occ576_wakare_ok:", occ576_wakare_ok)
+print("occ576_parse_ok:", occ576_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3368,6 +3388,11 @@ result = {
     "occ575_hone_ok": occ575_hone_ok,
     "occ575_kusuri_ok": occ575_kusuri_ok,
     "occ575_parse_ok": occ575_parse_ok,
+    "occ576_amazon_ok": occ576_amazon_ok,
+    "occ576_takuhai_ok": occ576_takuhai_ok,
+    "occ576_taiju_ok": occ576_taiju_ok,
+    "occ576_wakare_ok": occ576_wakare_ok,
+    "occ576_parse_ok": occ576_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

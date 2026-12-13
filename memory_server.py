@@ -1444,7 +1444,7 @@ def normalize_event_text(content):
     # event index. keep the true date and drop only the intra-day modifier; delimiter-less
     # forms are ambiguous with compound objects and are rejected in parse_event_write
     rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:には|に)[、]?(?=[^。]*(?:食べ|飲))", "", rest)
-    rest = re.sub(r"^の?(?:午前中|午前|午後|お昼|朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
+    rest = re.sub(r"^の?(?:午前中|午前|午後|お昼|昼休み|朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
     rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
@@ -2472,7 +2472,7 @@ def parse_event_write(content):
     # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
     # accepted but no day query can ever retrieve it — a worse inconsistency than either
     # rejecting or resolving. expand before normalize so the daypart strip runs normally
-    if re.match(r"^(?:(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
+    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # date+daypart compounds (`昨日夜11時に寝た`/`昨日朝早く起きた`): this design canonicalizes
@@ -2794,6 +2794,12 @@ def parse_event_write(content):
             occurrence_topic = place_lead.group("rest")
             if canonical_event_topic(occurrence_topic) is None:
                 occurrence = None
+    # quantities are never occurrence subjects — `通勤で1時間かかった` is a duration statement,
+    # not an event whose subject is `1時間`; indexing under the quantity is an unreachable
+    # garbage topic behind a false ack. must run AFTER the place extraction: pre-extraction
+    # the topic still carries the place prefix and the fullmatch never fires
+    if occurrence and re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十]{1,2})(?:時間半|時間|分間|分半|分|日間|日|週間|か月|ヶ月|年|キロメートル|キロ|メートル|回)", occurrence_topic):
+        occurrence = None
     if occurrence:
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
         occurrence_particle = "に" if attainment else "が"

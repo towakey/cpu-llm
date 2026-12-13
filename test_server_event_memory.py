@@ -2477,6 +2477,23 @@ game642_ok = (
 )
 print("game642_ok:", game642_ok, game642_index, repr(game642_echo), "fused:", game642_fused)
 
+#643 昼休み adjunct 認識 + occurrence quantity-topic guard。
+# `昼休みに立ち話した` は 昼 のみ strip され `休みに立ち話した` の意味 corruption(別意味)。
+# `通勤で2時間かかった` は topic `2時間` の到達不能 garbage topic + false ack。
+post("昼休みに立ち話した")
+game643_index = list(srv.experience_index.get("立ち話", []))
+game643_echo = post("立ち話した？")
+game643_qty_resp = post("昨日通勤で2時間かかった")
+game643_qty_stored = any("時間" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game643_ok = (
+    any("立ち話" in e and "休みに" not in e for e in game643_index)
+    and "立ち話" in game643_echo
+    and "休みに" not in game643_echo
+    and "すみません" in game643_qty_resp
+    and not game643_qty_stored
+)
+print("game643_ok:", game643_ok, game643_index, repr(game643_echo), repr(game643_qty_resp), "qty:", game643_qty_stored)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4697,6 +4714,7 @@ result = {
     "game640_transitivity_echo_ok": game640_ok,
     "game641_occurrence_place_ok": game641_ok,
     "game642_ohiru_copula_ok": game642_ok,
+    "game643_hiruyasumi_ok": game643_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

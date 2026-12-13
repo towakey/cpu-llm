@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #643: 昼休み adjunct 認識 + occurrence quantity-topic guard
+
+### probe 発見(commute/work multi-turn)
+
+2件の corruption:
+1. `昼休みに同僚と雑談した` → canonical `今日同僚と休みに雑談した`——bare daypart strip(#558)が 昼 のみ消費し `休みに` が残存、意味 corruption(`休みに雑談した`は別意味「休日に」。lying-adjacent surface)
+2. `昨日通勤で1時間かかった` → topic `1時間`——duration statement が quantity を occurrence subject に誤認、到達不能 garbage topic + false ack
+
+### 修正
+
+1. `昼休み` を daypart-shaped adjunct として両 alternation に追加——設計通り daypart canonicalize-away(`今日同僚と雑談した`)で一貫。`昨日昼休みに` も同様に正規化
+2. occurrence frame に quantity-topic guard——place extraction 後に適用する順序が本質(extraction 前は prefix 付きで fullmatch が発火しない、初回配置ミスを修正)
+
+### validation
+
+- event suite 1252 bool keys false 0(1503 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 22ms/query avg 16ms
+
 ## 2026-12-13 #642: お-prefixed daypart strip——copula meal fusion 修正
 
 ### probe 発見(cooking/food multi-turn)

@@ -2010,6 +2010,10 @@ ACTIVITY_TE_ACTIONS = {
     "渡して": ("渡し", "渡した"), "開いて": ("開き", "開いた"),
     "閉めて": ("閉め", "閉めた"), "始めて": ("始め", "始めた"),
     "もらって": ("もらい", "もらった"),
+    # benefactive てもらった verbs: indexed by stem like the rest of the table; the ni-agent
+    # companion frame (`母に祝ってもらった`) reuses the same chain machinery
+    "祝って": ("祝い", "祝った"), "教えて": ("教え", "教えた"),
+    "手伝って": ("手伝い", "手伝った"), "貸して": ("貸し", "貸した"), "診て": ("診", "診た"),
 }
 ACTIVITY_TE_OBJECT_CHAIN_RE = re.compile(
     r"(?:" + "|".join(sorted((re.escape(action) for action in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")[^をは？\s、。]{0,15}$"
@@ -6120,7 +6124,10 @@ def parse_positive_intransitive_casual_event_query(content):
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
         return None
-    if not intransitive_event_action_parts(parsed[0], parsed[1]):
+    # te-chain/benefactive events (`祝ってもらった`): no simple intransitive parts exist, but
+    # the chain parts extraction keys the same (activity, final-action) pair both sides —
+    # the matcher's chain-aware comparison then matches on the action with the agent ignored
+    if not intransitive_event_action_parts(parsed[0], parsed[1]) and not movement_intransitive_chain_parts(parsed[0], parsed[1]) and not activity_intransitive_chain_parts(parsed[0], parsed[1]):
         return None
     return parsed[0], parsed[1], explicit_time
 
@@ -6169,7 +6176,7 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
-    query_parts = semantic_event_action_parts(topic, query_event)
+    query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
     chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#612時点)
+## 最新状態(2026-12-13、#613時点)
 
+- #613追加: benefactive てもらった(祝って/教えて/手伝って/貸して/診て)write+query loop開通。**chain-aware matcher一般化**(#607指針の正規適用)——query側もchain parts抽出+intransitive parserのparts guardがchain受理。従来chain eventはquery側で全rejectされていた構造を解消。
 - #612追加: date+daypart複合時刻(昨日夜11時に寝た/昨日朝早く起きた)開通——daypartはcanonicalでもdropされる設計なのでclock/adverb直前のstripはlossless。昼寝曖昧性は維持。
 - #611追加: adj_state すぎた intensifier + **habitual write-path corruption修正(lying-class)**——discourse_inherited_timeがfreq-frame eventをtimelessと误判し昨日をprependしていた(昨日毎日ちくわ食べてる)。freq eventはself-framedとして除外。
 - #610追加: object-ful habitual(毎日野菜食べてる)+matcher両側freq-strip+parts path freq-object例外。habitual系は write/query ともほぼ完成——残りは object verb 拡張と exact-object-form query。

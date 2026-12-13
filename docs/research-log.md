@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #613: benefactive てもらった query loop 開通 + chain-aware matcher 一般化
+
+### probe 発見
+
+`祝ってもらった`/`教えてもらった`/`手伝ってもらった`/`貸してもらった`/`診てもらった` write 全滅(送って/作ってのみ ACTIVITY_TE_ACTIONS に存在)。加えて write が通る `送ってもらった` も **query echo は一度も検証されていなかった**——実測で loop 不開通と判明。
+
+### 変更
+
+- ACTIVITY_TE_ACTIONS に benefactive 5 動詞追加(祝って/教えて/手伝って/貸して/診て)で write 開通
+- query 側 2 箇所の構造修正(#607 の chain-aware matcher 拡張指針の正規適用):
+  1. `casual_positive_query_event_match` の query 側も chain parts 抽出——event 側のみだった非対称を解消。agent 付き event(友達に祝ってもらった)と agentless query(祝ってもらった)が action 一致で正当にマッチ
+  2. intransitive query parser の parts guard が chain parts を受理——従来は simple intransitive parts のみで chain event は全 reject だった
+- 異動詞 cross-match(祝って query vs 教えて event)は正しく reject 確認
+
+### validation
+
+- event suite 1207 bool keys false 0(1458 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 17ms
+
 ## 2026-12-13 #612: date+daypart compound time 開通(昨日夜11時に寝た)
 
 ### probe 発見

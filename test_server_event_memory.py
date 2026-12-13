@@ -2165,6 +2165,17 @@ game611_parse_ok = all(
 print("game611_echo_ok:", game611_echo_ok, repr(game611_sugita_echo))
 print("game611_parse_ok:", game611_parse_ok)
 
+#613 benefactive てもらった(祝って/教えて/手伝って/貸して/診て)——ACTIVITY_TE_ACTIONS lexicon 拡張。
+post("昨日友達に祝ってもらった")
+game613_iwai_echo = post("祝ってもらった？")
+game613_echo_ok = "祝ってもらった" in game613_iwai_echo
+game613_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日先輩に教えてもらった", "昨日友達に手伝ってもらった", "昨日兄に貸してもらった", "昨日医者に診てもらった")
+)
+print("game613_echo_ok:", game613_echo_ok, repr(game613_iwai_echo))
+print("game613_parse_ok:", game613_parse_ok)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4343,6 +4354,8 @@ result = {
     "daypart_compound_dropwo_parse_ok": daypart_compound_dropwo_parse_ok,
     "daypart_compound_ambiguous_rejected": daypart_compound_ambiguous_rejected,
     "date_daypart_compound_parse_ok": date_daypart_compound_parse_ok,
+    "game613_echo_ok": game613_echo_ok,
+    "game613_parse_ok": game613_parse_ok,
     "evening_time_parse_ok": evening_time_parse_ok,
     "evening_past_write_exact": evening_past_write == "はい。",
     "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",

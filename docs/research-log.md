@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #620: query-side topic-marker strip(映画って見たっけ？/は/なんて)——garbage surface corruption 修正
+
+### probe 発見(query-side mega-probe)
+
+- **lying-by-omission class**: `映画って見たっけ？` —— woless oracle が topic noun の後ろを機械的に verb と見なして を を挿入し、query surface が `映画をって見た` に corrupt——memory 存在下で応答なし。`なんて` も同じ
+- `映画は見た？` —— contrastive/topic は が block list で skip され全て honest-None——超高頻度 query form の構造的 gap
+- `よね/でしょ` confirmation query、`よく寝た？` は別 shape の残件
+- write-side probe(わ/よ/ぞ/の/んだ 終末粒子、走っていた progressive)はほぼ全て既対応——write coverage 飽和の再確認。`疲れたっけ` は recall query で write reject が正しい設計
+
+### 変更
+
+- woless oracle の action 計算で って/なんて/は を strip——write 側と同じく topic particle は透明。oracle は body 内に noun key がある場合のみ発火するので te-form 動詞(待ってた)との衝突なし
+- confirmation-ending strip(よね/でしょ/でしょう/だよね)を casual query 前処理に追加——`走ったよね？` は write では reject が正しいが query では verification semantics が正しい
+- **leading question-adjunct strip(どこで/誰と)——lying-by-omission 修正**: objectless query `どこで走った？` は infix rule(を後方のみ)が効かず question word が query surface を汚染し memory 存在下で denial。echo が場所を保持する設計なので strip は lossless
+- fixture collision インシデント1件——歌舞伎は inverted_when fixture が使用済で、game620 初版が enumeration を汚染。未使用 noun rule の grep 確認を怠った人的ミス——展示会(grep 0)に変更
+
+### validation
+
+- event suite 1221 bool keys false 0(1472 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 20ms
+
 ## 2026-12-13 #619: emotion/release/occurrence lexicon batch + へこんだ 不整合メモ
 
 ### mega-probe(36件 domain 横断)

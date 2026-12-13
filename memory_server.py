@@ -6079,6 +6079,19 @@ def parse_positive_woless_casual_event_query(content):
                 break
             if pos not in blocked_positions:
                 action = body[pos + len(topic):]
+                # topic-attached colloquial markers (`映画って見た？`/`映画なんて見た？`): って/なんて
+                # are topic-marking particles, never part of the verb — without stripping they fuse
+                # into the fabricated query surface (`映画をって見た`) and the memory is denied.
+                # the oracle only fires when a noun key is present in the body, so te-form verbs
+                # (`待ってた` — no object noun) never reach here
+                if action.startswith("なんて"):
+                    action = action[len("なんて"):]
+                elif action.startswith("って"):
+                    action = action[len("って"):]
+                elif action.startswith("は"):
+                    # contrastive/topic は (`映画は見た？`): same blocking particle as って —
+                    # the write side strips it identically (`昨日映画は見た`→映画を見た)
+                    action = action[len("は"):]
                 if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
                     if re.fullmatch(r"(?:だった|でした|だ|です|てた|していた|していました|してる|している|しています|してた|てた|ていた|ていました|てる|ている|ています)", action):
                         probe = body[:pos] + topic + action
@@ -6202,6 +6215,15 @@ def parse_positive_casual_event_query(content):
     infix_adj = re.search(r"(?<=を)(?:誰と|だれと|どこで|どこに|どこへ)", content)
     if infix_adj:
         content = content[:infix_adj.start()] + content[infix_adj.end():]
+    # leading question-adjunct in objectless queries (`どこで走った？`/`誰と走った？`): the
+    # intransitive path has no を for the infix rule above, so the question word contaminates
+    # the query surface and denies memories that exist. the echo carries the truthful place/
+    # companion either way, so stripping loses nothing — same design as the infix form
+    content = re.sub(r"^(?:どこで|誰と|だれと|どこに|どこへ)[、]?(?=.{1,20}(?:た|てる|ている|ました)(?:か)?？$)", "", content)
+    # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
+    # and asks for verification — semantically the same lookup as the plain query. write-side
+    # rejects よね as non-statement, but in a query the question force IS the point
+    content = re.sub(r"(?:よね|でしょ|でしょう|だよね)(?:か)?？$", "？", content)
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 

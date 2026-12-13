@@ -2234,6 +2234,25 @@ game614_parse_ok = all(
 print("game614_echo_ok:", game614_echo_ok, repr(game614_sentaku_echo))
 print("game614_parse_ok:", game614_parse_ok)
 
+#620 query-side topic-marker strip(映画って見たっけ？/映画なんて見た？/映画は見た？)——garbage query surface corruption修正。
+post("昨日展示会を見た")
+game620_tte_echo = post("展示会って見たっけ？")
+game620_echo_ok = "展示会を見た" in game620_tte_echo
+game620_ha_echo = post("展示会は見た？")
+game620_ha_echo_ok = "展示会を見た" in game620_ha_echo
+print("game620_echo_ok:", game620_echo_ok, repr(game620_tte_echo))
+print("game620_ha_echo_ok:", game620_ha_echo_ok, repr(game620_ha_echo))
+game620_yone_echo = post("展示会見たよね？")
+game620_yone_echo_ok = "展示会を見た" in game620_yone_echo
+print("game620_yone_echo_ok:", game620_yone_echo_ok, repr(game620_yone_echo))
+# objectless どこで query は unit-level pin(走り topic enumeration は exact pin が多く HTTP fixture が衝突する)
+game620_doko_parse = srv.parse_positive_casual_event_query("どこで走った？")
+game620_doko_echo_ok = bool(
+    game620_doko_parse
+    and srv.casual_positive_query_event_match(game620_doko_parse[0], game620_doko_parse[1], "昨日公園で走った", game620_doko_parse[2])
+)
+print("game620_doko_echo_ok:", game620_doko_echo_ok)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4420,6 +4439,10 @@ result = {
     "intensifier_strip_ok": intensifier_strip_ok,
     "osokumade_parse_ok": osokumade_parse_ok,
     "emotion_batch_parse_ok": emotion_batch_parse_ok,
+    "game620_echo_ok": game620_echo_ok,
+    "game620_ha_echo_ok": game620_ha_echo_ok,
+    "game620_yone_echo_ok": game620_yone_echo_ok,
+    "game620_doko_echo_ok": game620_doko_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -2412,6 +2412,16 @@ def parse_event_write(content):
     if re.match(r"^(?:(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # date+daypart compounds (`昨日夜11時に寝た`/`昨日朝早く起きた`): this design canonicalizes
+    # dayparts away everywhere (`昨夜`→昨日), so stripping a date-word's trailing daypart before
+    # a clock or speed adverb is lossless here and lets the ordinary time parse run. 午前/午後
+    # are excluded — they are part of the clock itself. verb-final dayparts stay untouched
+    # (`昨日の昼寝た` = nap, not a daypart frame)
+    normalized = re.sub(
+        r"^(" + EVENT_TIME_PATTERN + r")の?(?:朝|昼|夜|夕方|晩|深夜)(?=(?:[0-9]+|[一二三四五六七八九十]{1,2})時|遅く|早く|はやく|おそく)",
+        lambda m: m.group(1),
+        normalized,
+    )
     # bare leading daypart without a delimiter (`夜散歩した`/`朝ジョギングした`): the daypart is
     # a time frame, not part of the topic — without stripping it fuses into a garbage topic
     # (`夜散歩`) or the nonsense object `朝を食べた`. canonical time is 今日 by the same

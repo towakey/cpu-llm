@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #612: date+daypart compound time 開通(昨日夜11時に寝た)
+
+### probe 発見
+
+date-word+daypart 複合が全滅: `昨日夜11時に寝た`/`昨日朝早く起きた`/`昨日深夜2時に寝た`/`明日の朝早く起きる` 全て None。`昨夜11時に寝た` は parse するが canonical は `昨日11時に寝た` —— この設計は daypart を canonicalization で全て drop する(既存一貫動作)。
+
+### 変更
+
+- 正規化で date-word の trailing daypart(朝|昼|夜|夕方|晩|深夜、の有無両方)を clock(数値+時)または速度 adverb(遅く|早く等)の直前でのみ strip。canonical でも drop される以上 lossless。午前/午後は clock の一部なので対象外。verb-final daypart(昨日の昼寝た=昼寝)は曖昧性維持で strip しない honest fallback
+
+### validation
+
+- event suite 1205 bool keys false 0(1456 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 19ms/query avg 19ms
+
 ## 2026-12-13 #611: adj_state すぎた intensifier + habitual write-path corruption 修正(lying-class)
 
 ### 変更

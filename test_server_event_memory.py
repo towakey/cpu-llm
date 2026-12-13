@@ -993,6 +993,15 @@ daypart_compound_ambiguous_rejected = all(
     srv.parse_event_write(text) is None
     for text in ("昨日朝食べた", "昨日昼食べた", "昨日夜食べた")
 )
+# date+daypart compounds before a clock/speed adverb: dayparts canonicalize away in this
+# design anyway, so the strip is lossless. verb-final dayparts stay rejected (昼寝 ambiguity)
+date_daypart_compound_parse_ok = all((
+    srv.parse_event_write("昨日夜11時に寝た") == ("寝", "昨日11時に寝た"),
+    srv.parse_event_write("昨日深夜2時に寝た") == ("寝", "昨日2時に寝た"),
+    srv.parse_event_write("昨日朝早く起きた") == ("起き", "昨日早く起きた"),
+    srv.parse_event_write("昨日の夜11時に寝た") == ("寝", "昨日11時に寝た"),
+    srv.parse_event_write("明日の朝早く起きる") == ("起き", "明日早く起きる予定"),
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4333,6 +4342,7 @@ result = {
     "clock_duration_still_ok": clock_duration_still_ok,
     "daypart_compound_dropwo_parse_ok": daypart_compound_dropwo_parse_ok,
     "daypart_compound_ambiguous_rejected": daypart_compound_ambiguous_rejected,
+    "date_daypart_compound_parse_ok": date_daypart_compound_parse_ok,
     "evening_time_parse_ok": evening_time_parse_ok,
     "evening_past_write_exact": evening_past_write == "はい。",
     "evening_past_query_exact": evening_past_query == "昨日水墨画を見た。",

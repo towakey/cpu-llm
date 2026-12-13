@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#611時点)
+## 最新状態(2026-12-13、#612時点)
 
+- #612追加: date+daypart複合時刻(昨日夜11時に寝た/昨日朝早く起きた)開通——daypartはcanonicalでもdropされる設計なのでclock/adverb直前のstripはlossless。昼寝曖昧性は維持。
 - #611追加: adj_state すぎた intensifier + **habitual write-path corruption修正(lying-class)**——discourse_inherited_timeがfreq-frame eventをtimelessと误判し昨日をprependしていた(昨日毎日ちくわ食べてる)。freq eventはself-framedとして除外。
 - #610追加: object-ful habitual(毎日野菜食べてる)+matcher両側freq-strip+parts path freq-object例外。habitual系は write/query ともほぼ完成——残りは object verb 拡張と exact-object-form query。
 - #609追加: exact-form habitual query(毎朝走ってる？)開通——freq-prefix probe bare parse。#608 limitation解消、habitual両形echo完成。

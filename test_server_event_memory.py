@@ -2144,6 +2144,18 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#602 挫いた/痛めた/回した wo-drop(洗濯回した→topic洗濯回 corruption修正) + occurrence下がった(熱下がった)。
+game602_parse_ok = all(
+    srv.parse_event_write(surface) is not None and srv.parse_event_write(surface)[0] == expected
+    for surface, expected in (
+        ("昨日足挫いた", "足"),
+        ("昨日肩痛めた", "肩"),
+        ("昨日洗濯回した", "洗濯"),
+        ("昨日熱下がった", "熱"),
+    )
+)
+print("game602_parse_ok:", game602_parse_ok)
+
 #601 stem怒った + occurrence topic guard——manner/quantity adverbがoccurrence subjectにbacktrackするのを遮断(ゆっくりができた nonsense canonical)。
 game601_okotta_ok = srv.parse_event_write("昨日怒った") == ("怒り", "昨日怒った")
 game601_adverb_guard_ok = srv.parse_event_write("昨日ゆっくりできた") is None
@@ -3803,6 +3815,7 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game602_parse_ok": game602_parse_ok,
     "game601_okotta_ok": game601_okotta_ok,
     "game601_adverb_guard_ok": game601_adverb_guard_ok,
     "game601_occurrence_intact_ok": game601_occurrence_intact_ok,

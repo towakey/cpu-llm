@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #602: 挫いた/痛めた/回した wo-drop + occurrence下がった
+
+### 変更
+
+- wo-drop += 挫いた/痛めた/回した(+ます形)——`足を挫いた`/`肩を痛めた`/`洗濯を回した`。`洗濯回した` は topic `洗濯回` corruption(composite register-miss 同クラス)だった
+- occurrence += 下がった/下がりました(`熱下がった`/`値段下がった`)
+
+### validation
+
+- event suite 1184 bool keys false 0(1435 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 20ms/query avg 20ms
+
+### coverage census(参考測定)
+
+未probeの日常自己ログ32件を新規測定: hit 24/32(75%)。miss は adverb+occurrence 複合(やっと終わった/ようやく片付いた/かなり進んだ/だいぶ痩せた——#601 の canonical guard が honest unknown に落としている、安全側)と抜いた(食事skip動詞)、複合時刻(夜11時)。lexicon 追加は逓減し残りは設計級が中心。
+
 ## 2026-12-13 #601: stem怒った + occurrence adverb-topic guard
 
 ### 変更

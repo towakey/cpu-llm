@@ -2139,6 +2139,23 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#590 tech/household batch: バグ直した topic corruption 修正 + wo-drop(捨てた/焼いた/淹れた/入れた/直した) + occurrence(繋がった/できた) + negative occurrence(繋がらなかった)。
+game590_bug_write = post("40日前バグ直した")
+game590_bug_ok = post("バグ直した？") == "40日前バグを直した。"
+game590_wifi_write = post("40日前Wi-Fi繋がった")
+game590_wifi_ok = post("Wi-Fi繋がった？") == "40日前Wi-Fiが繋がった。"
+game590_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日ゴミ捨てた", "昨日ケーキ焼いた", "昨日コーヒー淹れた", "昨日お茶入れた", "昨日友達できた", "昨日彼女できた", "昨日宿題できた")
+)
+game590_nega_ok = srv.parse_event_write("昨日ネット繋がらなかった") == ("ネット", "昨日ネットが繋がらなかった")
+game590_suru_preserved = srv.parse_event_write("昨日料理失敗した") == ("料理失敗", "昨日料理失敗した")
+print("game590_bug_ok:", game590_bug_ok)
+print("game590_wifi_ok:", game590_wifi_ok)
+print("game590_parse_ok:", game590_parse_ok)
+print("game590_nega_ok:", game590_nega_ok)
+print("game590_suru_preserved:", game590_suru_preserved)
+
 #589 hobby/music batch: wo-drop += やめた/聴いた/歌った/踊った/回った、occurrence += 釣れた。
 game589_band_write = post("40日前バンドやめた")
 game589_band_ok = post("バンドやめた？") == "40日前バンドをやめた。"
@@ -3610,6 +3627,11 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game590_bug_ok": game590_bug_ok,
+    "game590_wifi_ok": game590_wifi_ok,
+    "game590_parse_ok": game590_parse_ok,
+    "game590_nega_ok": game590_nega_ok,
+    "game590_suru_preserved": game590_suru_preserved,
     "game589_band_ok": game589_band_ok,
     "game589_ongaku_ok": game589_ongaku_ok,
     "game589_sakana_ok": game589_sakana_ok,

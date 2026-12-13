@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #590: tech/household batch + バグ直した corruption修正
+
+### 目的
+
+- probe で発見: `バグ直した`→topic `バグ直` corruption(retrieval dead)、`ゴミ捨てた`/`ケーキ焼いた`/`コーヒー淹れた`/`お茶入れた`/`Wi-Fi繋がった`/`友達できた`/`ネット繋がらなかった` が None
+
+### 変更
+
+- wo-drop += 捨てた|捨てました|焼いた|焼きました|淹れた|淹れました|入れた|入れました|直した|直しました
+- occurrence += 繋がった|繋がりました|できた|できました(`Wi-Fiが繋がった`/`友達ができた`——できた は completion 読みでも が が正しいので両 reading で truthful)
+- INTRANSITIVE_NEGATIVE_TO_POSITIVE += 繋がらなかった|繋がりませんでした、OCCURRENCE_SURFACE_ACTIONS += 繋がった|繋がりました——negative occurrence `ネットが繋がらなかった` 開通
+- `バグ直した` corruption は 直した 未登録で noun-suru fusion が `バグ直`+した と誤分割していたのが根因——登録で `バグを直した` に修正
+
+### honest limitation
+
+- `できなかった` は potential との両義で negative 非対応
+- `サーバー落ちた`/`会議出た`/`ボーナス出た` は落ちた/出た の多義で安全側 unknown 維持(設計判断既記録)
+- `連絡取れた` 等の potential 形は design-level skip class
+
+### validation
+
+- event suite 1144 bool keys false 0(1395 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 16ms/query avg 17ms
+
 ## 2026-12-13 #589: hobby/music batch(やめた/聴いた/歌った/踊った/回った/釣れた)
 
 ### 目的

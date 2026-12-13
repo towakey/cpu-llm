@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #647: single-message contrastive correction——negated object 検証付き object-replace
+
+### probe 発見
+
+#646 で残件とした correction fail の根因を特定: object-replace の bare_object path は DISCOURSE_WRITE_ADJACENT_EVENT 必須で、これは client が会話履歴を送る場合のみセットされる。single-message client(history を送らない)では `いや、おでんじゃなくてすき焼きだった` が常に fallback——**correction が言えないと stale memory が報告され続ける lying**。実運用の client 実装次第で頻発しうる。
+
+### 修正
+
+negated object を verification key として利用: strip 時に `Xじゃなくて` の X を捕捉し、adjacency 不在時は bare_correction_target(recency/DISCOURSE_LAST_EVENT)に fallback するが、**target event の object が negated object と一致する場合のみ** replace を許可。`カレーじゃなくて` と言いながら object が `映画` の event は replace しない(guard 検証済み: mismatched では memory 無傷 + honest fallback)。unverified guess による memory corruption を防ぐ truthful 設計。
+
+### validation
+
+- event suite 1255 bool keys false 0(1506 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 21ms
+
 ## 2026-12-13 #646: hiragana fake-place split 修正——object fragment corruption の根治 + contrastive correction strip
 
 ### probe 発見(correction 多用 realistic 会話)

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#646時点)
+## 最新状態(2026-12-13、#647時点)
 
+- #647追加: single-message contrastive correction——history を送らない client でも`いや、XじゃなくてYだった`のobject-replaceが動く(negated object検証付きrecency fallback、mismatchは拒否)。残: measure correction(2km/59kg)、`ごめん、`opener、`どっち行った？`。
 - #646追加: hiragana fake-place split修正——`おでんを食べた`がplace`おで`+topic`ん`のfragmentに corruption されていたsystematic bug根治(ひらがな-only placeは再融合、kanji/katakana地名は維持)。contrastive correction strip(`XじゃなくてYだった`)も追加したがdiscourse-state interactionで長い会話ではfailする設計級残件あり。measure correction(2km/59kg)未対応。
 - #645追加: companion lexicon kanji/collective拡張(幼馴染cross-script gap+両親/兄弟/姉妹/同期/親戚)+久しぶりにlead-adverb strip(topic hijack修正)。
 - #644追加: meal copula strip——`昨日の朝ご飯は目玉焼きだった`開通(食べ/飲 stripのcopula版)。relative-clause object(`録画したドラマ`)のoracle gapは設計級残件。

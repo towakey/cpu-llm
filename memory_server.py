@@ -4779,7 +4779,14 @@ def parse_event_correction(content):
     # is the user's discarded claim — same strip as the inline-write path (#622), exposing
     # the replacement `しゃぶしゃぶだった` for the bare-object machinery. without it the whole
     # clause is one over-long noun, nothing matches, and the stale object keeps being reported
-    raw_rest = re.sub(r"^[^をはがにへ？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?", "", raw_rest)
+    # capture the negated object before stripping: it is a truthful verification key — an
+    # object-replace correction without write adjacency (single-message clients) is only safe
+    # when the resolution target's object actually IS the negated noun
+    negated_object = None
+    contrastive_strip = re.match(r"^(?P<negated>[^をはがにへ？\s、。]{1,15}?)(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?", raw_rest)
+    if contrastive_strip:
+        negated_object = contrastive_strip.group("negated")
+        raw_rest = raw_rest[contrastive_strip.end():]
     rest = normalize_event_text(raw_rest)
     movement_count_matches = (
         (EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest), False),
@@ -4977,10 +4984,22 @@ def parse_event_correction(content):
                     target_date = dates[-1] if dates else None
                     return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
-    if bare_object and DISCOURSE_WRITE_ADJACENT_EVENT:
+    bare_object_event = DISCOURSE_WRITE_ADJACENT_EVENT
+    if bare_object and not bare_object_event and negated_object:
+        # single-message clients have no write adjacency — fall back to recency resolution but
+        # only when the negated clause confirms the target's object (`おでんじゃなくてすき焼き`
+        # may only replace an event whose object is `おでん`); unverified guesses corrupt memory
+        _bt, _be, _bd = bare_correction_target()
+        if _be and "を" in _be:
+            # canonical object surfaces move place/adjuncts after を, so the pre-を surface
+            # minus the time prefix is the object itself
+            target_object = _be[len(event_time_prefix(_be)):].rsplit("を", 1)[0]
+            if target_object == negated_object:
+                bare_object_event = _be
+    if bare_object and bare_object_event:
         new_object = bare_object.group("object")
         if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object):
-            old_event = DISCOURSE_WRITE_ADJACENT_EVENT
+            old_event = bare_object_event
             topic = topic_for_event(old_event)
             if topic and "を" in old_event and new_object != topic:
                 dates = sorted(event_date_counts(old_event))

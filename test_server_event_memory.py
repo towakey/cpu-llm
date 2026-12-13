@@ -2533,6 +2533,13 @@ post("昨日おでんを食べた")
 game646_index = list(srv.experience_index.get("おでん", []))
 game646_echo = post("おでん食べた？")
 game646_frag = srv.experience_index.get("ん", []) or srv.experience_index.get("ぎり", [])
+# contrastive correction——single-message mode でも negated object 検証付きで object-replace
+# (recency resolution は直近 write を拾うため、他の write を挟む前に実行する)
+game646_c_before = list(srv.experience_index.get("おでん", []))
+post("いや、おでんじゃなくてすき焼きだった")
+game646_c_oden = list(srv.experience_index.get("おでん", []))
+game646_c_suki = list(srv.experience_index.get("すき焼き", []))
+game646_c_echo = post("すき焼き食べた？")
 post("昨日おにぎりを食べた")
 game646_index2 = list(srv.experience_index.get("おにぎり", []))
 game646_echo2 = post("おにぎり食べた？")
@@ -2542,8 +2549,12 @@ game646_ok = (
     and not game646_frag
     and any(e == "昨日おにぎりを食べた" for e in game646_index2)
     and "昨日おにぎりを食べた" in game646_echo2
+    and bool(game646_c_before)
+    and not game646_c_oden
+    and any("すき焼き" in e for e in game646_c_suki)
+    and "すき焼き" in game646_c_echo and "覚えていません" not in game646_c_echo
 )
-print("game646_ok:", game646_ok, game646_index, repr(game646_echo), "frag:", game646_frag, game646_index2, repr(game646_echo2))
+print("game646_ok:", game646_ok, game646_index, repr(game646_echo), "frag:", game646_frag, game646_index2, repr(game646_echo2), "corr:", game646_c_oden, game646_c_suki, repr(game646_c_echo))
 
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")

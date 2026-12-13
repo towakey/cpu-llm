@@ -2400,6 +2400,21 @@ game636_uso_after = list(srv.experience_index.get("洗顔", []))
 game636_uso_ok = bool(game636_uso_before) and not game636_uso_after
 print("game636_redate_ok:", game636_redate_ok, game636_redate_events, "uso:", game636_uso_ok, game636_uso_before, game636_uso_after)
 
+#637 やっぱり/やっぱ filler correction——`やっぱり違う、一昨日だった` redate 開通。
+post("昨日老眼鏡を買った")
+post("やっぱり違う、一昨日だった")
+game637_events = list(srv.experience_index.get("老眼鏡", []))
+game637_ok = any(e.startswith("2日前") for e in game637_events) and not any(e.startswith("昨日") for e in game637_events)
+print("game637_ok:", game637_ok, game637_events)
+
+#637b casual negative retraction——`違う、行ってない` が godan 音便逆変換で replace_negative 開通。
+# positive memory が negative canonical に置き換わること。
+post("昨日ピクニックに行った")
+post("違う、行ってない")
+game637_te_neg_events = list(srv.experience_index.get("ピクニック", []))
+game637_te_neg_ok = any("行かなかった" in e for e in game637_te_neg_events) and not any(e.endswith("行った") for e in game637_te_neg_events)
+print("game637_te_neg_ok:", game637_te_neg_ok, game637_te_neg_events)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4613,6 +4628,8 @@ result = {
     "game635_uso_noise_ok": game635_ok,
     "game636_filler_redate_ok": game636_redate_ok,
     "game636_filler_uso_ok": game636_uso_ok,
+    "game637_yappari_ok": game637_ok,
+    "game637_te_negative_ok": game637_te_neg_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

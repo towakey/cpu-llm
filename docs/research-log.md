@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #637: やっぱり filler + casual negative retraction(てない)開通
+
+### probe 発見
+
+correction noise variant 調査で2件:
+1. `やっぱり違う、一昨日だった` —— やっぱり/やっぱ filler 未対応で redate 不通
+2. **`違う、行ってない` —— casual negative retraction 全般**——probe で pipeline 自体は完動作と判明(`違う、行かなかった`/`食べなかった`/`見なかった` は全て正しく replace_negative)。gap は normalize_te_negative のみ——`てない→なかった` の suffix 単純置換が godan 音便で ungrammatical(`行ってない→行かった`)になり silent fail(line4255 documented 通り)
+
+### 修正
+
+- filler strip/gate に やっぱり/やっぱ 追加
+- TE_NEGATIVE_GODAN table(25動詞)——音便 te-form を動詞 identity 経由で正しい negative stem に逆変換(`行って→行か`/`読んで→読ま`/`泳いで→泳が`)。`帰って` は 帰る/う/つ の ambiguity が phoneme レベルで不可分なため table は identity 必須——ichidan/suru は stem 不変で table 不要
+
+### 意義
+
+casual 日本語の retraction は `てない` が支配的で `なかった` は稀——実運用の correction noise gap(user-listed)の中核を閉鎖。positive memory が negative canonical(`昨日ピクニックに行かなかった`)に正しく置き換わり lying 解消。
+
+### validation
+
+- event suite 1246 bool keys false 0(1497 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 22ms
+
 ## 2026-12-13 #636: hesitation filler correction——redate/delete variant 開通
 
 ### probe 発見(#635 の variant)

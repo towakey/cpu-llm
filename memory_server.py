@@ -689,7 +689,7 @@ def is_correction(content):
     # hesitation fillers (`えっと、違う`/`あのー、嘘`) precede the correction marker in real
     # speech; the comma makes them unambiguous. strip before both correction tests or the
     # retraction never reaches the pipeline and the retracted memory keeps being reported
-    uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|え|ええ)[、，])+", "", content.strip())
+    uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|え|ええ)[、，])+", "", content.strip())
     if re.match(r"^(?:嘘|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
         return True
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
@@ -4251,10 +4251,25 @@ def cancellation_action_matches(input_action, plan_action):
     return bool(bare_input and bare_plan and bare_input[0] == bare_plan[0])
 
 
+# godan sound-change te-forms reverse to the correct negative stem only through the verb
+# identity — `帰って` could be 帰る/う/つ. bounded to the movement/action lexicon; ichidan
+# and suru need no table because their て-negative drops the stem unchanged
+TE_NEGATIVE_GODAN = {
+    "行って": "行か", "帰って": "帰ら", "買って": "買わ", "会って": "会わ", "立って": "立た",
+    "座って": "座ら", "言って": "言わ", "思って": "思わ", "使って": "使わ", "洗って": "洗わ",
+    "送って": "送ら", "待って": "待た", "取って": "取ら", "撮って": "撮ら", "乗って": "乗ら",
+    "走って": "走ら", "入って": "入ら", "聞いて": "聞か", "書いて": "書か", "泳いで": "泳が",
+    "読んで": "読ま", "飲んで": "飲ま", "遊んで": "遊ば", "呼んで": "呼ば", "頼んで": "頼ま",
+}
+
+
 def normalize_te_negative(text):
     # casual ichidan/suru negative `食べてない`/`してない` in corrections means the event did not happen;
     # rewrite to the canonical past negative the machinery already handles. godan sound-change stems
-    # (`行ってない`) yield ungrammatical forms that simply fail to parse — same honest fallback as before
+    # reverse through the identity table first — the bare suffix rewrite would yield the
+    # ungrammatical `行かった` and the retraction of a real memory would fail silently
+    for te_stem, neg_stem in sorted(TE_NEGATIVE_GODAN.items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(te_stem + "ない", neg_stem + "なかった")
     return re.sub(r"てない(?=$|。)", "なかった", text)
 
 
@@ -4541,7 +4556,7 @@ def parse_bare_favorite_correction(content):
     # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
     if not DISCOURSE_LAST_FAVORITE_KEY:
         return None
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -4680,7 +4695,7 @@ def parse_event_correction(content):
                     return "adjunct_add", topic, old_event, insertion, target_date
     # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
     # the correction prefix; comma-required so content-initial uses stay untouched
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:

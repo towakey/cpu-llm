@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #608: bare-verb habitual(毎朝走ってる) + present progressive query 開通
+
+### 変更
+
+- write frame 追加: `(freq)(te-form lexicon)る` —— closed te-form lexicon(走って/泳いで/働いて/通って/遊んで/歩いて/飲んで/食べて/読んで/書いて/聞いて/見て)、verbatim storage、intransitive 同様 stem index(走り/泳ぎ…)
+- EVENT_INTRANSITIVE_PROGRESSIVE に present progressive 自動生成追加(ていた→てる/でいた→でる)——**既存の intransitive query 解決は action-keyed regex で segmentation oracle を経ない**ことを発見(#607 の調査がここで生きた)、`走ってる？` が topic 走り に直接 resolve するように。query entry regex にも てる/ている 追加
+- echo 確認: `走ってる？` → `毎朝走ってる。`(matcher freq-strip が効く)
+
+### limitation
+
+- exact-form query(`毎朝走ってる？`)は honest unknown——intransitive query path は bare action のみで freq prefix を扱えない。安全側 degradation として受容
+- object 付き habitual(毎日野菜食べてる)は未対応
+
+### validation
+
+- event suite 1199 bool keys false 0(1450 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 19ms
+
 ## 2026-12-13 #607: te-chain multi-event split — negative result(既存 verbatim-chain 設計と矛盾、revert)
 
 ### 試みたこと

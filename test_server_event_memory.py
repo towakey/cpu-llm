@@ -2144,6 +2144,19 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#608 bare-verb habitual(毎朝走ってる)——closed te-form lexicon、verbatim、stem index。
+post("毎朝走ってる")
+game608_hashiru_echo = post("走ってる？")
+game608_echo_ok = game608_hashiru_echo == "毎朝走ってる。"
+game608_exact_echo = post("毎朝走ってる？")
+game608_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("毎日泳いでる", "毎朝働いてる", "毎日読んでる")
+)
+print("game608_echo_ok:", game608_echo_ok, repr(game608_hashiru_echo))
+print("game608_exact_echo:", repr(game608_exact_echo))
+print("game608_parse_ok:", game608_parse_ok)
+
 #606 habitual progressive(毎日ジョギングしてる)——frequency lexicon closed(毎Xのみ)、verbatim storage、episodic occurrenceへの推論なし。
 post("毎日ジョギングしてる")
 game606_habit_echo = post("ジョギングしてる？")
@@ -3879,6 +3892,8 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game608_echo_ok": game608_echo_ok,
+    "game608_parse_ok": game608_parse_ok,
     "game606_habit_echo_ok": game606_habit_echo_ok,
     "game606_habit_exact_echo_ok": game606_habit_exact_echo_ok,
     "game606_parse_ok": game606_parse_ok,

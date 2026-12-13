@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#606時点)
+## 最新状態(2026-12-13、#608時点)
 
+- #608追加: bare-verb habitual(毎朝走ってる)+present progressive query開通。EVENT_INTRANSITIVE_PROGRESSIVEにpresent自動生成——intransitive query解決はaction-keyed regexでoracle不要と判明。coverage census: write-side 96%で実用飽和。
 - #607追加: te-chain multi-event split は negative result で revert——**既存設計は chain verbatim 記憶+chain-aware matcher(te_chain_parse_ok pin 群)だった**。handover の「split必要な設計級」記載は不正確。残存 gap は chain frame の pattern coverage(suru-chain 買い物して帰った 等)。再挑戦は ACTIVITY_TE_ACTIONS/chain frame 拡張から。
 - #606追加: habitual progressive(毎日Xしてる)——handover主要gap閉鎖。verbatim storage/occurrence推論なし。query3箇所修正(entry regex progressive拡張/freq-body raw parse/matcher freq-strip)。非suru habitual(走ってる)は残件。
 - #605追加: negative-polarity indefinite(何も食べなかった)verbatim frame。NPI/additive-も区別でnegative_scope pinを正当更新——verbatim echoはtruthful。

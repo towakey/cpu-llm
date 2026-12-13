@@ -996,6 +996,11 @@ for _prog_form, _prog_stem in list(EVENT_INTRANSITIVE_PROGRESSIVE.items()):
     if "ていた" in _prog_form or "でいた" in _prog_form:
         _casual = _prog_form.replace("ていた", "てた").replace("でいた", "でた")
         EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_casual, _prog_stem)
+        # present progressive (`走ってる`/`泳いでる`) — needed for habitual queries
+        # (`毎朝走ってる？`): the intransitive query regex resolves the action through this
+        # map, no segmentation oracle involved
+        _present = _prog_form.replace("ていた", "てる").replace("でいた", "でる")
+        EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_present, _prog_stem)
 EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
 
 # negative completion (`まだ寝てない`/`まだ食べていない`): the event did not happen yet.
@@ -2754,6 +2759,20 @@ def parse_event_write(content):
     )
     if habitual and canonical_event_topic(habitual.group("activity")) is not None:
         return habitual.group("activity"), normalized
+    # bare-verb habitual (`毎朝走ってる`/`毎日泳いでる`): closed te-form lexicon, verbatim
+    # storage, indexed under the verb stem like the intransitive frames. transitive entries
+    # (食べて/飲んで) are objectless-habit readings — still verbatim, no object inference
+    habitual_verb = re.fullmatch(
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<te>走って|泳いで|働いて|通って|遊んで|歩いて|飲んで|食べて|読んで|書いて|聞いて|見て)る(?:の)?。?",
+        normalized,
+    )
+    if habitual_verb:
+        habitual_stem = {
+            "走って": "走り", "泳いで": "泳ぎ", "働いて": "働き", "通って": "通い",
+            "遊んで": "遊び", "歩いて": "歩き", "飲んで": "飲み", "食べて": "食べ",
+            "読んで": "読み", "書いて": "書き", "聞いて": "聞き", "見て": "見",
+        }[habitual_verb.group("te")]
+        return habitual_stem, normalized
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it
@@ -5944,7 +5963,7 @@ def parse_positive_woless_casual_event_query(content):
     # progressive endings (`してる`/`している`) included: habitual queries (`毎日ジョギングしてる？`)
     # end in the progressive, not a past suffix — without them the entry regex rejected before
     # the re-parse machinery could run at all
-    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|た|だ|ました))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|てる|ている|た|だ|ました))(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     body = match.group("body")

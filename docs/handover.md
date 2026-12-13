@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#622時点)
+## 最新状態(2026-12-13、#624時点)
 
+- #623追加(negative result): interjection-led correction stripはrevert——correction pipelineが既にambiguity-aware conservativeで処理済み。probe方法論教訓: correction系は必ずserver flow(HTTP)でprobe。
+- #624追加: positive-correction fallback+filler noise strip——違う、X/いや、あの、Xでpositive content記憶開通。try-original-first設計(interjection-noise経路保護)。negative guardでpipeline領域を侵さず。supersedeはdesign-level残件。
 - #622追加: inline correction(XじゃなくてY)のcorruption修正——negated clauseをstripしpositive remainderを記憶。supersedeはdesign-level残件。user-listed correction noise gapの一部閉鎖。
 - #621追加: infix/leading question-word strip一般化(映画いつ見た？/なんで映画見た？/映画誰と見た？)——event surfaceはquestion wordを含まないのでstripは常にlossless。fixture collision再発(紙芝居)——grep 0厳格確認をmemoryに強調記録。
 - #620追加: query-side frontier 開始——(1)って/なんて/は topic-marker strip(garbage query surface corruption修正) (2)よね/でしょ confirmation query (3)leading どこで/誰と strip(lying-by-omission修正)。write飽和によりquery側へ重心移動。

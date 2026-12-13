@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #624: positive-correction fallback + correction 中 filler noise——user-listed correction noise gap 部分閉鎖
+
+### server-flow probe(#623の方法論教訓を適用)
+
+- `違う、一昨日映画を見た` → positive correction content が完全に消失——correction pipeline は negative/ambiguous のみ処理し positive assertion は通さない
+- `いや、あの、一昨日映画を見た` → filler noise `あの` で死亡
+- `いや、昨日映画を見なかった` → pipeline が正しく negative write+supersede(既存実装確認)
+
+### 実装
+
+event write 失敗時の fallback として: correction prefix strip + filler chain strip(あの/えっと等)後の positive remainder を parse。**original-content parse を先に試す**設計——最初の実装は strip を無条件適用して 3 pin 退行(`いやー` noise strip 横取り/fact correction 経路汚染)を battery が検出、try-original-first に再構成。negative-form remainder(なかった/てない等)は guard で reject——pipeline の ambiguity-conservative 領域を侵さない。supersede は design-level 残件のまま。
+
+### validation
+
+- event suite 1227 bool keys false 0(1478 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 21ms/query avg 21ms。初版実装(pin formatミス1件+try-order設計ミス3件)は battery が検出し修正済み——battery が機能している実例
+
 ## 2026-12-13 #623: interjection-led correction ——negative result(revert) + probe 方法論の教訓
 
 ### 経緯

@@ -2270,6 +2270,18 @@ game622_clean_ok = "じゃなくて" not in game622_write and "竹とんぼ" not
 print("game622_echo_ok:", game622_echo_ok, repr(game622_echo))
 print("game622_clean_ok:", game622_clean_ok, repr(game622_write))
 
+#624 positive-correction fallback(違う、X/いや、あの、X)——server-flowでpositive content記憶。negative/ambiguousはcorrection pipelineの領域なのでguard。
+post("昨日竹細工を見た")
+game624_corr = post("違う、一昨日竹細工を見た")
+game624_echo = post("竹細工を見た？")
+game624_echo_ok = ("2日前" in game624_echo or "一昨日" in game624_echo) and "竹細工" in game624_echo
+post("昨日石けんを買った")
+game624_noise = post("いや、あの、一昨日石けんを買った")
+game624_noise_echo = post("石けんを買った？")
+game624_noise_ok = "2日前" in game624_noise_echo or "一昨日" in game624_noise_echo
+print("game624_echo_ok:", game624_echo_ok, repr(game624_echo))
+print("game624_noise_ok:", game624_noise_ok, repr(game624_noise_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4464,6 +4476,8 @@ result = {
     "game621_nande_echo_ok": game621_nande_echo_ok,
     "game622_echo_ok": game622_echo_ok,
     "game622_clean_ok": game622_clean_ok,
+    "game624_echo_ok": game624_echo_ok,
+    "game624_noise_ok": game624_noise_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

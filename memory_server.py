@@ -7052,6 +7052,19 @@ def latest_user_memory_text(messages):
                     delete_experience_event(topic, event, target_date)
                 return ""
             event_write = parse_event_write_discourse(content)
+            if not event_write:
+                # positive-correction fallback (`違う、一昨日映画を見た`/`いや、あの、昨日走った`):
+                # the correction pipeline above owns negative/ambiguous inputs; what falls through
+                # here with a correction prefix is a positive truth-assertion the user expects
+                # remembered. original-content parse runs first so interjection-noise forms
+                # (`いやー美味しかった`) keep their existing handling. negative-form remainders
+                # stay rejected — they are the pipeline's ambiguity-conservative domain.
+                # supersede of the corrected memory stays the documented design-level gap
+                correction_prefixed = CORRECTION_PREFIX_RE.match(content.strip())
+                if correction_prefixed:
+                    correction_rest = re.sub(r"^(?:(?:あの|あのー|えっと|えー|ええと|その|うーん|うん)[、。\s]*)+", "", correction_prefixed.group("rest"))
+                    if not re.search(r"(?:なかった|てない|ていない|でない|でいない|ないんだ)(?:の)?。?$", correction_rest.strip()):
+                        event_write = parse_event_write_discourse(correction_rest)
             if event_write:
                 topic, event = event_write
                 write_experience_event(topic, event)

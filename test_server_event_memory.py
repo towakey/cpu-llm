@@ -2556,6 +2556,23 @@ game646_ok = (
 )
 print("game646_ok:", game646_ok, game646_index, repr(game646_echo), "frag:", game646_frag, game646_index2, repr(game646_echo2), "corr:", game646_c_oden, game646_c_suki, repr(game646_c_echo))
 
+#648 bare object correction の recency fallback 一般化——single-message mode で
+# `いや、バレーだった`(negated clause なし)も object-replace される。
+# correction は本質的に意図的な操作で、recency target がユーザーの意図と一致する。
+post("昨日卓球を見た")
+game648_before = list(srv.experience_index.get("卓球", []))
+post("いや、バレーだった")
+game648_takkyu = list(srv.experience_index.get("卓球", []))
+game648_volley = list(srv.experience_index.get("バレー", []))
+game648_echo = post("バレー見た？")
+game648_ok = (
+    bool(game648_before)
+    and not game648_takkyu
+    and any("バレー" in e for e in game648_volley)
+    and "バレー" in game648_echo and "覚えていません" not in game648_echo
+)
+print("game648_ok:", game648_ok, game648_takkyu, game648_volley, repr(game648_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4780,6 +4797,7 @@ result = {
     "game644_meal_copula_ok": game644_ok,
     "game645_companion_ok": game645_ok,
     "game646_objreplace_ok": game646_ok,
+    "game648_barecorr_ok": game648_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -4985,16 +4985,19 @@ def parse_event_correction(content):
                     return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     bare_object_event = DISCOURSE_WRITE_ADJACENT_EVENT
-    if bare_object and not bare_object_event and negated_object:
-        # single-message clients have no write adjacency — fall back to recency resolution but
-        # only when the negated clause confirms the target's object (`おでんじゃなくてすき焼き`
-        # may only replace an event whose object is `おでん`); unverified guesses corrupt memory
+    if bare_object and not bare_object_event:
+        # single-message clients have no write adjacency — fall back to recency resolution.
+        # corrections are inherently intentional (`いや、野球だった` targets what the user just
+        # logged); when a negated clause is present it must confirm the target's object or the
+        # replace is rejected — unverified guesses corrupt memory
         _bt, _be, _bd = bare_correction_target()
         if _be and "を" in _be:
             # canonical object surfaces move place/adjuncts after を, so the pre-を surface
             # minus the time prefix is the object itself
             target_object = _be[len(event_time_prefix(_be)):].rsplit("を", 1)[0]
-            if target_object == negated_object:
+            # a negative target flips the dominant reading of bare `Xだ` corrections to
+            # positive-inverse (`いや、読んだ` = "no, I DID read it"), never object replacement
+            if (not negated_object or target_object == negated_object) and not event_is_negative(_be):
                 bare_object_event = _be
     if bare_object and bare_object_event:
         new_object = bare_object.group("object")

@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #648: bare object correction の recency fallback 一般化——`いや、バレーだった` 開通
+
+### probe 発見(correction 系 single-message 9 件)
+
+`いや、Yだった`(negated clause なし)の bare object correction が single-message mode で全滅。measure correction(`2kmだった`/`59kgだった`)、`ごめん,`opener、person/place correction も未対応と判明。
+
+### 修正
+
+#647 の negated-object 検証付き fallback を一般化: negated clause がない bare correction でも recency target を許可(correction は本質的に意図的操作で、recency target がユーザー意図と一致する)。ただし battery が検出した退行を受けて guard 追加——**negative target への object-replace は拒否**: `昨日読まなかった`→`いや、読んだ` は positive-inverse("やっぱり読んだ")が支配的解釈で object replacement ではない。`読んだ`の`ん`+`だ`が bare object regex に一致する ambiguity は battery の positive_subject_bare 退行として実証された。
+
+### 残件(正直な記録)
+
+measure correction(km/kg——count machinery は回のみ)、`ごめん,`/`あれ、間違えた,` opener、companion/place correction(`父だった`/`図書館だった`——object replace と positional に区別が必要で設計級)、positive write 後の bare verb correction ambiguity。`体重59kgだった`の quantity topic 融合も write-side corruption として確認。
+
+### validation
+
+- event suite 1256 bool keys false 0(1507 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 17ms
+
 ## 2026-12-13 #647: single-message contrastive correction——negated object 検証付き object-replace
 
 ### probe 発見

@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #572: contraction-query canonicalization (lying-class fix)
+
+### 目的
+
+- contraction query `雨降った？`/`熱出た？`/`いいことあった？` が memory が存在するのに denial —— #551 weather 以来の全系共通 lying-class defect。原因調査で2段の欠陥を特定:
+  1. woless query path の oracle が particle insertion(`を`)してから write re-parse するため `昨日雨を降った` という garbage query surface を製造し real memory を filter out していた
+  2. positive matcher が semantic_event_action_parts 非対応動詞(weather/emergence/koto)を parts なしで reject していた
+
+### 変更
+
+- parse_positive_woless_casual_event_query: particle insertion の前に raw-body write re-parse を試す。contraction write と同じ frame(weather/emergence/occurrence)で canonicalize されるため query surface が stored surfaceと一致。legit な wo-drop(`コーヒー飲んだ？`)は wo-drop write frame が同じ canonical を返すので無損失
+- casual_positive_query_event_match: timeless query 限定で canonical-surface equality fallback を追加。両側が同じ canonicalization を通る以上、time を除く surface 一致は同じ event——parts 非対応動詞の truthful match を開通
+
+### 結果
+
+- `雨降った？`→`昨日雨が降った。`、`熱出た？`→`27日前熱が出た。`、`いいことあった？`→`28日前いいことがあった。`、`桜咲いた？`→`25日前桜が咲いた。` 全て truthful echo
+- explicit-time mismatch(`昨日雨降った？` with 26日前 memory)は従来通り time-scoped denial(over-match なし)、no-memory は honest unknown
+- event suite 1069 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 14ms/query 16ms
+
+### honest limitation
+
+- explicit-time contraction query は parts path が動かない依然として denial 気味(timeless でカバーされる実害は小)
+- この fix は query 側の構造修正であり、今後追加される contraction write frame は自動的に query も開通する(whack-a-mole 解消)
+
 ## 2026-12-13 #571: nominalized-event が-drop (`Xことあった`)
 
 ### 目的

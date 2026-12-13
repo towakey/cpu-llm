@@ -1905,6 +1905,20 @@ print("koto_warukoto_ok:", koto_warukoto_ok)
 print("koto_parse_ok:", koto_parse_ok)
 print("koto_future_ok:", koto_future_ok)
 print("koto_shigoto_ok:", koto_shigoto_ok)
+#572 contraction-query canonicalization: raw-body write-parse in the woless query path lets
+# contraction queries canonicalize through the same frames as writes (weather/emergence/koto/
+# occurrence), and canonical-surface equality in the positive matcher answers them — fixing
+# lying denials across every contraction family since #551. reuses writes from earlier fixtures
+contraction_rain_query_ok = post("雨降った？") == "昨日雨が降った。"
+contraction_rain_ga_query_ok = post("雨が降った？") == "昨日雨が降った。"
+contraction_netsu_query_ok = post("熱出た？") == "27日前熱が出た。"
+contraction_iikoto_query_ok = post("いいことあった？") == "28日前いいことがあった。"
+contraction_sakura_query_ok = post("桜咲いた？") == "25日前桜が咲いた。"
+print("contraction_rain_query_ok:", contraction_rain_query_ok)
+print("contraction_rain_ga_query_ok:", contraction_rain_ga_query_ok)
+print("contraction_netsu_query_ok:", contraction_netsu_query_ok)
+print("contraction_iikoto_query_ok:", contraction_iikoto_query_ok)
+print("contraction_sakura_query_ok:", contraction_sakura_query_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3272,6 +3286,11 @@ result = {
     "koto_parse_ok": koto_parse_ok,
     "koto_future_ok": koto_future_ok,
     "koto_shigoto_ok": koto_shigoto_ok,
+    "contraction_rain_query_ok": contraction_rain_query_ok,
+    "contraction_rain_ga_query_ok": contraction_rain_ga_query_ok,
+    "contraction_netsu_query_ok": contraction_netsu_query_ok,
+    "contraction_iikoto_query_ok": contraction_iikoto_query_ok,
+    "contraction_sakura_query_ok": contraction_sakura_query_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

@@ -5741,6 +5741,14 @@ def parse_positive_woless_casual_event_query(content):
                         probe = body[:pos] + topic + particle + action
                     explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
                     frame = "" if explicit_time else "昨日"
+                    # raw-body first: contraction writes (weather `雨降った`/emergence `熱出た`/
+                    # occurrence `桜咲いた`) canonicalize through their own frames — inserting を
+                    # fabricates a garbage query surface (`昨日雨を降った`) that filters the real
+                    # memory out, a lying denial. the wo-drop write frame canonicalizes legit
+                    # object contractions identically, so nothing is lost by trying raw first
+                    raw_parsed = parse_event_write(frame + body)
+                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                        return raw_parsed[0], raw_parsed[1], explicit_time
                     parsed = parse_event_write(frame + probe)
                     if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
                         return parsed[0], parsed[1], explicit_time
@@ -5854,6 +5862,13 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # match; rejecting here denied memories that exist (lying class)
         event_rest = event[len(event_time_prefix(event)):]
         query_rest = query_event[len(event_time_prefix(query_event)):]
+        # canonical-surface equality: both sides pass through the same write canonicalization,
+        # so identical action sentences modulo time ARE the same event — weather/emergence/
+        # nominalized-event verbs (`雨が降った`/`熱が出た`/`いいことがあった`) have no action
+        # parts by design, and rejecting here denied memories that exist (lying class).
+        # timeless queries only: explicit-time verification needs the parts path's date check
+        if not explicit_time and event_rest == query_rest:
+            return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:
             return True

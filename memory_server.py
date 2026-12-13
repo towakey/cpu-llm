@@ -5440,6 +5440,18 @@ def potential_base_action(action):
     return plain
 
 
+def progressive_base_action(action):
+    # `見ていた`/`読んでいた` progressive-past: the underlying occurrence is the same event as
+    # the simple past, and the echo always carries the verbatim surface — normalization only
+    # affects matching, never what the user is told. limited to the long forms: no plain-past
+    # verb ends in ていた/でいた, so this cannot corrupt same-form matching. the contracted
+    # forms てた/でた collide with plain pasts of て/で-stem verbs (`出た`/`立てた`) and stay out
+    for aux, ending in (("ていました", "ました"), ("でいました", "ました"), ("ていた", "た"), ("でいた", "だ")):
+        if action.endswith(aux):
+            return action[:-len(aux)] + ending
+    return action
+
+
 def shimau_base_action(action):
     for aux, ending in (("てしまった", "た"), ("でしまった", "だ"), ("てしまいました", "た"), ("でしまいました", "だ")):
         if action.endswith(aux):
@@ -5453,8 +5465,8 @@ def past_action_surface_match(action_a, action_b):
             if not action_a.startswith(particle) or not action_b.startswith(particle):
                 return False
             return past_action_surface_match(action_a[len(particle):], action_b[len(particle):])
-    action_a = potential_base_action(shimau_base_action(tekita_base_action(action_a)))
-    action_b = potential_base_action(shimau_base_action(tekita_base_action(action_b)))
+    action_a = potential_base_action(shimau_base_action(progressive_base_action(tekita_base_action(action_a))))
+    action_b = potential_base_action(shimau_base_action(progressive_base_action(tekita_base_action(action_b))))
     if action_a == action_b:
         return True
 
@@ -6237,7 +6249,7 @@ def parse_positive_casual_event_query(content):
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point
-    content = re.sub(r"(?:よね|でしょ|でしょう|だよね)(?:か)?？$", "？", content)
+    content = re.sub(r"(?:よねっけ|よね|でしょ|でしょう|だよね|かなあ?|かしら)(?:か)?？$", "？", content)
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 

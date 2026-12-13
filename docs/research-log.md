@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #625: query endings(かな/かしら/よねっけ) + long-form progressive-past matcher normalization
+
+### probe 発見
+
+- `映画見たかな？`/`かしら？`/`よねっけ？` → None——self-directed recall endings が confirmation strip に未収録
+- `映画を見ていた` progressive-past memory が simple-past query に match しない(双方向)——matcher に progressive normalization なし。echo は verbatim surface を返すので normalization は match にのみ効き lying 不可能な安全クラス
+
+### 設計判断
+
+long form(ていた/でいた/ていました/でいました)のみ正規化——plain past がこれらで終わる動詞は存在しないので same-form match を壊さない。contracted てた/でた は て/で-stem 動詞の plain past(出た/立てた)と衝突し、polite 交叉 match を壊す危険があるため **除外**——documented remaining。出た安全を probe 確認。
+
+### validation
+
+- event suite 1229 bool keys false 0(1480 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 17ms/query avg 18ms
+
 ## 2026-12-13 #624: positive-correction fallback + correction 中 filler noise——user-listed correction noise gap 部分閉鎖
 
 ### server-flow probe(#623の方法論教訓を適用)

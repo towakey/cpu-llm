@@ -2282,6 +2282,16 @@ game624_noise_ok = "2日前" in game624_noise_echo or "一昨日" in game624_noi
 print("game624_echo_ok:", game624_echo_ok, repr(game624_echo))
 print("game624_noise_ok:", game624_noise_ok, repr(game624_noise_echo))
 
+#625 query endings(かな/かしら/よねっけ) strip + long-form progressive-past matcher normalization。
+post("昨日望遠鏡を買った")
+game625_kana_echo = post("望遠鏡買ったかな？")
+game625_kana_ok = "昨日望遠鏡を買った" in game625_kana_echo
+post("昨日顕微鏡を見ていた")
+game625_prog_echo = post("顕微鏡見た？")
+game625_prog_ok = "昨日顕微鏡を見ていた" in game625_prog_echo
+print("game625_kana_ok:", game625_kana_ok, repr(game625_kana_echo))
+print("game625_prog_ok:", game625_prog_ok, repr(game625_prog_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4478,6 +4488,8 @@ result = {
     "game622_clean_ok": game622_clean_ok,
     "game624_echo_ok": game624_echo_ok,
     "game624_noise_ok": game624_noise_ok,
+    "game625_kana_ok": game625_kana_ok,
+    "game625_prog_ok": game625_prog_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

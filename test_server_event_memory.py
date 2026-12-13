@@ -2621,6 +2621,21 @@ game651_ok = (
 )
 print("game651_ok:", game651_ok, game651_before, game651_after, repr(game651_echo))
 
+#652 place correction——`いや、書店じゃなくて郵便局だった` が companion と同型の
+# verification(negated place が place slot `で` に実在)で未対応だった gap。
+post("昨日書店で小説を読んだ")
+game652_before = list(srv.experience_index.get("小説", []))
+post("いや、書店じゃなくて郵便局だった")
+game652_after = list(srv.experience_index.get("小説", []))
+game652_echo = post("どこで小説を読んだ？")
+game652_ok = (
+    any("書店で" in e for e in game652_before)
+    and any("郵便局で" in e for e in game652_after)
+    and not any("書店で" in e for e in game652_after)
+    and "郵便局で" in game652_echo
+)
+print("game652_ok:", game652_ok, game652_before, game652_after, repr(game652_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4849,6 +4864,7 @@ result = {
     "game649_machigaeta_ok": game649_ok,
     "game650_measurement_ok": game650_ok,
     "game651_companioncorr_ok": game651_ok,
+    "game652_placecorr_ok": game652_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

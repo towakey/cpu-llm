@@ -5031,6 +5031,13 @@ def parse_event_correction(content):
                 target_date = dates[-1] if dates else None
                 new_event = companion_event.replace(negated_object + "と", new_companion + "と", 1)
                 return "event_rewrite", topic_for_event(companion_event), companion_event, new_event, target_date
+            # place correction (`いや、カフェじゃなくて図書館だった`): same verification shape —
+            # the negated place must occupy the target's place slot (`カフェで`) before any swap
+            if companion_event and negated_object + "で" in companion_event:
+                dates = sorted(event_date_counts(companion_event))
+                target_date = dates[-1] if dates else None
+                new_event = companion_event.replace(negated_object + "で", new_companion + "で", 1)
+                return "event_rewrite", topic_for_event(companion_event), companion_event, new_event, target_date
     # bare measure correction (`いや、58kgだった`): quantity-only correction targeting a
     # measurement event. verification: the resolution target must BE a measurement event
     # whose unit matches — replacing digits in a non-measurement memory corrupts dates/counts

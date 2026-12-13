@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#651時点)
+## 最新状態(2026-12-13、#652時点)
 
+- #652追加: place correction開通——correction主要slot(object/companion/place/measure/count/redate/delete/positive-inverse)全開通でcorrection noise gapは実質閉鎖。残: alternative question、複合noise。
 - #651追加: companion correction(`いや、叔父じゃなくて叔母だった`)開通——negated companion検証付きswap。count correctionは既に完動と判明(probe誤読の記録)。correction系は object/measure/companion/count/redate/delete/positive-inverse が開通——残: place correction、`どっち行った？`alternative question。
 - #650追加: measurement frame——`体重59kgだった`のquantity topic融合corruption根治+measure correction(`いや、58kgだった`)unit検証付き開通。measure系のuser-listed gap閉鎖。残correction frontier: companion/place correction(設計級)、count correction(`2回だった`)。
 - #649追加: `間違えた`correction opener開通。`間違い`名詞形は衝突リスクで意図的除外。correction noise系はほぼ飽和——残: measure correction(km/kg)、companion/place correction、`どっち行った？`alternative question。

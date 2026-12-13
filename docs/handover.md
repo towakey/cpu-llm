@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#655時点)
+## 最新状態(2026-12-13、#656時点)
 
+- #656追加: realistic interaction batch——timeless meal copula(朝ご飯はXだった)+帰りに adjunct fusion 修正。multi-turn simulationは依然収穫あり(各round write interaction bug発見)。残: counter+object複合、bare object-question、に-occurrence/potential(全honest fallback、設計級)。
 - #655追加: composite verb batch(乗り過ごし/寝過ごし/乗り換え間違え)。work domain probeは12/14 passで飽和確認。残probe級: `渋滞にはまった`に-occurrence、`有給取れた`potential、bare composite、intransitive alternative。
 - #654追加: passive lexicon batch(注射/踏ま/押/いじめ/助け)。probe収穫は完全に逓減——残は複合動詞融合・に-occurrence・intransitive alternative等の設計級のみ。
 - #653追加: alternative question開通——`AとBどっちV？`がexactly-one時truthful echo、both/neitherはhonest fallback(coin-flip guessなし)。user-listed correction frontier完走。残probe級: intransitive alternative、複合動詞+object融合(乗り過ごした)、注射された等passive lexicon、渋滞にはまった。

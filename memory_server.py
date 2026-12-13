@@ -1111,7 +1111,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰りに|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -2440,6 +2440,12 @@ def parse_event_write(content):
     inline_correction = re.match(r"^[^をは？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?(?P<rest>.+)$", content.strip())
     if inline_correction and inline_correction.group("rest"):
         return parse_event_write(inline_correction.group("rest"))
+    # timeless meal copula (`朝ご飯は納豆ご飯だった`): the normalize-time strip only runs when
+    # a date prefix exists, so the frame noun reaches the frames unfused and nothing parses.
+    # rewrite to the bare food copula — the timeless path canonicalizes the date itself
+    timeless_meal = re.fullmatch(r"(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)(?:は|には)(?P<food>[^をはがにへ？\s、。]{1,15}?)(?P<cop>だった|でした|だ|です)。?", content.strip())
+    if timeless_meal:
+        return parse_event_write("今日" + timeless_meal.group("food") + timeless_meal.group("cop"))
     # leading `まだ` on negative-completion writes (`まだ宿題をやってないんだ`) is an aspect
     # adverb, not part of the topic — without stripping it the object frame fuses it into
     # the topic (`まだ宿題`) and every later topic query denies a memory that exists.

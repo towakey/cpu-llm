@@ -2663,6 +2663,24 @@ game654_ok = (
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
 
+#656 realistic interaction batch——multi-turn simulation で発見した write-side gap:
+# timeless meal copula(`朝ご飯は納豆ご飯だった`)と `帰りに` adjunct fusion 修正。
+post("朝ご飯は卵かけご飯だった")
+game656_meal_index = list(srv.experience_index.get("卵かけご飯", []))
+game656_meal_echo = post("卵かけご飯だった？")
+post("帰りにコンビニ寄った")
+game656_kaeri_index = list(srv.experience_index.get("コンビニ", []))
+game656_kaeri_bad = srv.experience_index.get("帰り", [])
+game656_kaeri_echo = post("コンビニ寄った？")
+game656_ok = (
+    any("卵かけご飯" in e for e in game656_meal_index)
+    and "卵かけご飯" in game656_meal_echo and "覚えていません" not in game656_meal_echo
+    and any("コンビニに寄った" in e for e in game656_kaeri_index)
+    and not any("帰りに" in e for e in game656_kaeri_bad)
+    and "寄った" in game656_kaeri_echo and "覚えていません" not in game656_kaeri_echo
+)
+print("game656_ok:", game656_ok, game656_meal_index[:1], game656_kaeri_index[:1], repr(game656_kaeri_echo))
+
 #655 composite verb batch——`電車乗り過ごした` が topic `電車乗り過ご` に融合して
 # 到達不能だった corruption。#597 frame に乗り過ごし/寝過ごし/乗り換え間違え追加。
 post("昨日電車乗り過ごした")
@@ -4908,6 +4926,7 @@ result = {
     "game653_altquery_ok": game653_ok,
     "game654_passive_ok": game654_ok,
     "game655_composite_ok": game655_ok,
+    "game656_interaction_ok": game656_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

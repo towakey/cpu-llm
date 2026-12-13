@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #656: realistic interaction batch——timeless meal copula + `帰りに` adjunct
+
+multi-turn 実運用 simulation で write-side interaction bug を複数発見し2件修正:
+1. timeless meal copula(`朝ご飯は納豆ご飯だった`)——normalize の meal strip が time-prefix 必須で、timeless 入力は frame noun が融合したまま到達不能。parse preprocess で bare copula rewrite + 今日 canonicalize
+2. `帰りに` adjunct——`昨日帰りに寄った` が topic `帰り` に corrupt。lead-adverb strip に追加(corruption → honest fallback/正しい parse)
+
+残発見(未修正): `午後は会議3つ出た` counter+object 複合、`何見た？` bare object-question(topic なしで直近 event 解決がない)。どちらも設計級。
+
+### validation
+
+- event suite 1264 bool keys false 0(1515 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #655: composite verb batch——`電車乗り過ごした` 融合 corruption 修正
 
 probe 残件消化: `電車乗り過ごした` が topic `電車乗り過ご` に融合して到達不能だった corruption。#597 composite frame に乗り過ごし/寝過ごし/乗り換え間違えを追加。bare composite(`寝過ごした`——object なし)は frame 構造上 object 必須で honest fallback のまま(設計級残件)。

@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #607: te-chain multi-event split — negative result(既存 verbatim-chain 設計と矛盾、revert)
+
+### 試みたこと
+
+`昨日買い物して帰った` 等の te-chain を2 event に split する `parse_event_write_te_chain` を実装——te→ta 変換は音便共有で exceptionless、both-parse 制約、時間継承優先、ひらがな語尾制約(place で との衝突回避)まで作り込み、probe では正しく split した。
+
+### なぜ revert したか
+
+battery で `place_index_ok`/`index_ok` が退行し調査すると、**te-chain は既存設計で既に扱われていた**——`te_chain_parse_ok` pin 群が示す通り、chain は verbatim 単一 event として記憶し、query 側の chain-aware matcher(`movement_intransitive_chain_parts`/`activity_intransitive_chain_parts`)が `158日前寝た？` のような部分 query に応答する設計だった(handover の「te-compound multi-event split必要な設計級」という記載は不正確だった——split ではなく chain-aware matching が確立済み)。split はこの設計と矛盾し、(1) verbatim-chain fixture(`カレー食べて映画見た` fusion guard)と衝突して余分な event を index に書き、(2) negative chain(`疲れて映画を見なかった`)の scope 解釈問題を持ち込む。
+
+### 学び
+
+- 残存 gap は split の欠如ではなく、**chain verbatim frame の pattern coverage**——`買い物して帰った`(suru-chain)は現行 None だが、正しい修正は既存 chain frame の拡張であって split ではない
+- 単漢字 ichidan(見て/寝て)と place-で の判別は構造的に困難で、split アプローチ自体も脆弱だった
+- negative result として記録——再挑戦する場合は chain-aware matcher の coverage 拡張から入ること
+
 ## 2026-12-13 #606: habitual progressive(毎日ジョギングしてる)——handover 主要 gap の1つを閉鎖
 
 ### 変更

@@ -5,6 +5,7 @@
 
 ## 最新状態(2026-12-13、#606時点)
 
+- #607追加: te-chain multi-event split は negative result で revert——**既存設計は chain verbatim 記憶+chain-aware matcher(te_chain_parse_ok pin 群)だった**。handover の「split必要な設計級」記載は不正確。残存 gap は chain frame の pattern coverage(suru-chain 買い物して帰った 等)。再挑戦は ACTIVITY_TE_ACTIONS/chain frame 拡張から。
 - #606追加: habitual progressive(毎日Xしてる)——handover主要gap閉鎖。verbatim storage/occurrence推論なし。query3箇所修正(entry regex progressive拡張/freq-body raw parse/matcher freq-strip)。非suru habitual(走ってる)は残件。
 - #605追加: negative-polarity indefinite(何も食べなかった)verbatim frame。NPI/additive-も区別でnegative_scope pinを正当更新——verbatim echoはtruthful。
 - #604追加: becoming-state frame(Xなった/Xになった)新設——illness/role変化の高頻度self-log。contractionのに-insertionは正規化(なるの文法強制)、く-finalはverbatim、occurrenceの後で亡くなった保護。echo両形開通。

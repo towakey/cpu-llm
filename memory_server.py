@@ -872,7 +872,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?:(?P<companion_late>" + EVENT_COMPANION_CORE + r")と)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 # topic -> (casual past, polite past, casual future, polite future, casual negative, casual negative past)
 # objectless transitive activity verbs; the omitted object is left unknown rather than invented
@@ -3663,7 +3663,7 @@ def event_adjunct_from_match(match, skip_clock_place=False):
     subject = match.groupdict().get("subject")
     if subject:
         adjunct += subject + "が"
-    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after")
+    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after") or match.groupdict().get("companion_late")
     if companion:
         adjunct += companion + "と"
     place = match.groupdict().get("place")

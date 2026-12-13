@@ -2301,6 +2301,12 @@ game626_infix_ok = "固定資産税を払ってない" in game626_infix_echo
 print("game626_echo_ok:", game626_echo_ok, repr(game626_echo))
 print("game626_infix_ok:", game626_infix_ok, repr(game626_infix_echo))
 
+#627 post-topic companion(Xは友達と食べた/X友達と食べた)——drop-frameにcompanion_late追加、canonicalは友達とを正位置に。
+post("昨日砂時計は友達と買った")
+game627_echo = post("砂時計買った？")
+game627_echo_ok = "砂時計を友達と買った" in game627_echo
+print("game627_echo_ok:", game627_echo_ok, repr(game627_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4501,6 +4507,7 @@ result = {
     "game625_prog_ok": game625_prog_ok,
     "game626_echo_ok": game626_echo_ok,
     "game626_infix_ok": game626_infix_ok,
+    "game627_echo_ok": game627_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

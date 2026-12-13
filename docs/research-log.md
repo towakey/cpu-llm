@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #627: post-topic companion(Xは友達と食べた/X友達と食べた)——multi-turn probe 発見
+
+### 発見経緯
+
+実運用 multi-turn 対話 simulation で発見——`あとカレーを食べた`(bare answer chain)・`ごめん、映画は一昨日だった`(redate correction+supersede)等は既存実装が正しく動く一方、elaboration 形 `カレーは友達と食べた` が死亡。drop-frame の companion は topic 前位置のみで、casual で頻出の topic後 companion 配置が未対応だった。
+
+### 修正
+
+EVENT_DROP_WO_WRITE_RE に companion_late group(drop_marker後・action前)+event_adjunct_from_match の lookup 追加の 2 行級変更。canonical surface は正位置(`カレーを友達と食べた`)に組立。companion core は lexicon 限定なので非-companion の と-phrase 誤横取りなし。
+
+### validation
+
+- event suite 1232 bool keys false 0(1483 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 16ms
+
 ## 2026-12-13 #626: negative-state verification query(まだXやってない？)——lying denial 修正(user-listed negative state gap)
 
 ### server-flow probe 発見

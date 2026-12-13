@@ -5682,6 +5682,35 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #604: becoming-state frame(Xなった/Xになった)
+
+### 変更
+
+新規 frame: `(time)?topic(に)?なった/なりました` —— illness/role/status 変化の高頻度 self-log(`昨日インフルなった`/`昨日コロナなった`/`昨日先生になった`)。全形がこれまで honest unknown だった clean slate。
+
+### 設計判断
+
+- **contraction の に-insertion は解釈でなく正規化**: なる は文法的に に-complement を必須とし、`Xなった` は `Xになった` の純粋な縮約——wo-drop の を-insertion(解釈の余地あり)とは性格が違う
+- **く-final topic は verbatim**: `寒くなった` は く が既に complement 形で完結——に を挿入すると nonsense `寒くになった` に corrupt する。endswith("く") guard で verbatim 保持(実際に初版は corrupt し probe で検出修正)
+- **ordering は occurrence の後**: 亡くなった/なくなった が同じ suffix で終わり、先にマッチすると `祖父亡く`+`なった` に fuse する——occurrence を先に通すことで保護(fixture で pin)
+- guards: future-time / time-as-topic / canonical_event_topic
+
+### validation
+
+- event suite 1191 bool keys false 0(1442 checks、echo fixture 含む)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 20ms/query avg 16ms(#603 と同一 battery——両者は独立 micro-batch で union 検証)
+
+## 2026-12-13 #603: 抜いた wo-drop + companion 取引先/担当者
+
+### 変更
+
+- wo-drop += 抜いた/抜きました(食事 skip——朝食/昼食/夕食を抜いた)。`朝ごはん抜いた` は は-in-topic charset 制約で残存(えいがと同クラス、設計級)。`朝抜いた` の reject は time-word topic guard で正しい挙動
+- EVENT_COMPANION_WORDS += 取引先/担当者——companion+suru/話した開通
+
+### validation
+
+- #604 と同一 battery(#603+#604 union で全 green)——event suite 1191 keys false 0、全 regression 無退行、scaling 49/49
+
 ## 2026-12-13 #602: 挫いた/痛めた/回した wo-drop + occurrence下がった
 
 ### 変更

@@ -705,7 +705,7 @@ EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
     "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート",
-    "部長", "課長", "社長",
+    "部長", "課長", "社長", "取引先", "担当者",
 )
 EVENT_COMPANION_CORE = r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r"|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
@@ -816,7 +816,7 @@ EVENT_DROP_WO_ACTIONS = (
     "クリアしました", "クリアした", "撮りました", "撮った", "消しました", "消した", "沸かしました", "沸かした", "覚えました", "覚えた",
     "磨きました", "磨いた", "切りました", "切った", "拭きました", "拭いた", "開けました", "開けた", "つけました", "つけた", "受けました", "受けた",
     "払いました", "払った", "下ろしました", "下ろした", "測りました", "測った", "染めました", "染めた", "かけました", "かけた",
-    "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた", "壊しました", "壊した", "挫きました", "挫いた", "痛めました", "痛めた", "回しました", "回した",
+    "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた", "壊しました", "壊した", "挫きました", "挫いた", "痛めました", "痛めた", "回しました", "回した", "抜きました", "抜いた",
     "運転しました", "運転した", "貸しました", "貸した", "借りました", "借りた", "畳みました", "畳んだ", "敷きました", "敷いた", "剃りました", "剃った", "降りました", "降りた", "拾いました", "拾った", "キャンセルしました", "キャンセルした", "変更しました", "変更した",
     # hiragana variants (`昨日カレーたべた` — casual hiragana-only input). `かった` is deliberately
     # excluded: i-adjective past ends in it (`おもしろかった`) and wo-drop would split mid-word into
@@ -2704,6 +2704,44 @@ def parse_event_write(content):
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
         return occurrence_topic, occurrence_surface
+    # becoming-state (`昨日インフルなった`/`昨日先生になった`): illness/role/status changes are
+    # high-frequency self-log entries. `Xなった` is a pure contraction of `Xになった` — なる
+    # grammatically requires the に-complement, so the insertion is normalization rather than
+    # interpretation. must run AFTER occurrence: 亡くなった/なくなった end in the same suffix
+    # and would otherwise fuse (`祖父亡く`+`なった`)
+    becoming = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<ni>に)?(?P<verb>なった|なりました)(?:の)?。?",
+        normalized,
+    )
+    if becoming:
+        becoming_time = becoming.group("time")
+        if becoming_time and is_strictly_future_write_time(becoming_time):
+            return None
+        if re.fullmatch(EVENT_TIME_PATTERN, becoming.group("topic")):
+            becoming = None
+    if becoming and canonical_event_topic(becoming.group("topic")) is not None:
+        # く-final topics already carry the adverbial complement form (`寒くなった` is
+        # complete as-is) — inserting に would corrupt to nonsense `寒くになった`
+        becoming_comp = becoming.group("ni") or ("" if becoming.group("topic").endswith("く") else "に")
+        becoming_surface = becoming.group("topic") + becoming_comp + becoming.group("verb")
+        if becoming_time:
+            becoming_surface = canonical_time_word(becoming_time) + becoming_surface
+        return becoming.group("topic"), becoming_surface
+    # negative-polarity indefinite object (`昨日何も食べなかった`): the topic is the FIXED
+    # string 何も/なにも, so the action boundary is unambiguous and open capture is safe.
+    # stored verbatim — no particle insertion, no semantic rewriting
+    nanimo = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>何も|なにも)(?P<action>[^をはがにへ？\s、。]{1,12}(?:なかった|ませんでした))(?:の)?。?",
+        normalized,
+    )
+    if nanimo:
+        nanimo_time = nanimo.group("time")
+        if nanimo_time and is_strictly_future_write_time(nanimo_time):
+            return None
+        nanimo_surface = nanimo.group("topic") + nanimo.group("action")
+        if nanimo_time:
+            nanimo_surface = canonical_time_word(nanimo_time) + nanimo_surface
+        return "何", nanimo_surface
     # symptom statements (`昨日頭痛がした`/`昨日歯が痛かった`): episodic health log entries,
     # schedulable arrival (`明日荷物が届く`): deliveries/visits are future-plannable, unlike
     # symptoms. canonicalized with 予定 like the movement-future frame so event_is_future sees it

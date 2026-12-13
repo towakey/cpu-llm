@@ -2144,6 +2144,41 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#604 becoming-state frame(Xなった/Xになった——illness/role変化の高頻度self-log)。contractionはなるのに-complement強制でnormalization、く-finalはverbatim。
+post("40日前インフルなった")
+game604_influ_echo_ok = post("インフルなった？") == "40日前インフルになった。"
+game604_influ_ni_echo_ok = post("インフルになった？") == "40日前インフルになった。"
+game604_parse_ok = all(
+    srv.parse_event_write(surface) is not None and srv.parse_event_write(surface)[0] == expected
+    for surface, expected in (
+        ("昨日コロナなった", "コロナ"),
+        ("昨日先生になった", "先生"),
+        ("昨日寒くなった", "寒く"),
+    )
+)
+# occurrence亡くなった/なくなったは無退行(frame orderingで保護)、く-finalはに-corruptしない
+game604_ku_verbatim_ok = srv.parse_event_write("昨日寒くなった")[1] == "昨日寒くなった"
+game604_naku_intact_ok = srv.parse_event_write("昨日祖父が亡くなった") == ("祖父", "昨日祖父が亡くなった")
+# future guard
+game604_future_guard_ok = srv.parse_event_write("明日インフルなった") is None
+print("game604_influ_echo_ok:", game604_influ_echo_ok)
+print("game604_influ_ni_echo_ok:", game604_influ_ni_echo_ok)
+print("game604_parse_ok:", game604_parse_ok)
+print("game604_ku_verbatim_ok:", game604_ku_verbatim_ok)
+print("game604_naku_intact_ok:", game604_naku_intact_ok)
+print("game604_future_guard_ok:", game604_future_guard_ok)
+
+#603 抜いた wo-drop + companion 取引先/担当者。
+game603_parse_ok = all(
+    srv.parse_event_write(surface) is not None and srv.parse_event_write(surface)[0] == expected
+    for surface, expected in (
+        ("昨日朝食抜いた", "朝食"),
+        ("昨日取引先と会食した", "会食"),
+        ("昨日担当者と話した", "話"),
+    )
+)
+print("game603_parse_ok:", game603_parse_ok)
+
 #602 挫いた/痛めた/回した wo-drop(洗濯回した→topic洗濯回 corruption修正) + occurrence下がった(熱下がった)。
 game602_parse_ok = all(
     srv.parse_event_write(surface) is not None and srv.parse_event_write(surface)[0] == expected
@@ -3815,6 +3850,13 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game604_influ_echo_ok": game604_influ_echo_ok,
+    "game604_influ_ni_echo_ok": game604_influ_ni_echo_ok,
+    "game604_parse_ok": game604_parse_ok,
+    "game604_ku_verbatim_ok": game604_ku_verbatim_ok,
+    "game604_naku_intact_ok": game604_naku_intact_ok,
+    "game604_future_guard_ok": game604_future_guard_ok,
+    "game603_parse_ok": game603_parse_ok,
     "game602_parse_ok": game602_parse_ok,
     "game601_okotta_ok": game601_okotta_ok,
     "game601_adverb_guard_ok": game601_adverb_guard_ok,

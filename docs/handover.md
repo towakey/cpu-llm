@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#602時点)
+## 最新状態(2026-12-13、#604時点)
 
+- #604追加: becoming-state frame(Xなった/Xになった)新設——illness/role変化の高頻度self-log。contractionのに-insertionは正規化(なるの文法強制)、く-finalはverbatim、occurrenceの後で亡くなった保護。echo両形開通。
+- #603追加: wo-drop抜いた + companion取引先/担当者。朝ごはんのは-in-topicはcharset設計級で残存。
 - #602追加: wo-drop 挫いた/痛めた/回した + occurrence 下がった。coverage census: 未probe日常文32件で hit 75%——miss は adverb+occurrence 複合(安全側 unknown)と抜いた/複合時刻。lexicon 逓減・残り設計級。
 - #601追加: stem怒った+occurrence adverb-topic guard(ゆっくりができた nonsense canonical遮断)。event suite 1434 checks false 0
 - #600追加: 壊した wo-drop(お腹壊した corruption修正)+passive刺された/噛まれた(intransitive stem mapでindexing一貫)+stem吐いた。event suite 1431 checks false 0

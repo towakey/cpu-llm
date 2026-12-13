@@ -2606,6 +2606,21 @@ game650_ok = (
 )
 print("game650_ok:", game650_ok, game650_index, "fused:", game650_fused, game650_corrected, repr(game650_echo))
 
+#651 companion correction——`いや、母じゃなくて父だった` が companion event(を を持たない)に
+# 到達しなかった gap。negated companion が target の companion slot に実在する場合のみ swap。
+post("昨日叔父と相談した")
+game651_before = list(srv.experience_index.get("相談", []))
+post("いや、叔父じゃなくて叔母だった")
+game651_after = list(srv.experience_index.get("相談", []))
+game651_echo = post("誰と相談した？")
+game651_ok = (
+    any("叔父と" in e for e in game651_before)
+    and any("叔母と" in e for e in game651_after)
+    and not any("叔父と" in e for e in game651_after)
+    and "叔母と" in game651_echo
+)
+print("game651_ok:", game651_ok, game651_before, game651_after, repr(game651_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4833,6 +4848,7 @@ result = {
     "game648_barecorr_ok": game648_ok,
     "game649_machigaeta_ok": game649_ok,
     "game650_measurement_ok": game650_ok,
+    "game651_companioncorr_ok": game651_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

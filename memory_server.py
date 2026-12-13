@@ -5018,6 +5018,19 @@ def parse_event_correction(content):
                 dates = sorted(event_date_counts(old_event))
                 target_date = dates[-1] if dates else None
                 return "object_replace", topic, old_event, new_object, target_date
+    # companion correction (`いや、母じゃなくて父だった`): negated-verified companion swap.
+    # companion events often lack を so object-replace never reaches them; verification is
+    # the negated companion actually appearing in the target's companion slot (`母と`)
+    if bare_object and negated_object:
+        new_companion = bare_object.group("object")
+        if new_companion != negated_object:
+            _ct, _ce, _cd = bare_correction_target()
+            companion_event = _ce or DISCOURSE_WRITE_ADJACENT_EVENT
+            if companion_event and negated_object + "と" in companion_event:
+                dates = sorted(event_date_counts(companion_event))
+                target_date = dates[-1] if dates else None
+                new_event = companion_event.replace(negated_object + "と", new_companion + "と", 1)
+                return "event_rewrite", topic_for_event(companion_event), companion_event, new_event, target_date
     # bare measure correction (`いや、58kgだった`): quantity-only correction targeting a
     # measurement event. verification: the resolution target must BE a measurement event
     # whose unit matches — replacing digits in a non-measurement memory corrupts dates/counts

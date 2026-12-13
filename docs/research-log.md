@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #651: companion correction——`いや、叔父じゃなくて叔母だった` 開通
+
+### probe 発見
+
+companion event(を を持たない `昨日母と話した`)は object-replace が到達不能で、companion correction が全滅——誰と会ったかの記憶違いは casual conversation で最高頻度の correction 対象。count correction(`いや、2回だった`)は probe 再検証で**既に完動**と判明(count metadata と read-time canonicalization で一貫——idx surface のみを見た初回 probe の誤読、正直に記録)。
+
+### 修正
+
+negated-verified companion swap: `母じゃなくて父だった` の negated companion が target event の companion slot(`母と`)に実在する場合のみ置換。mismatch(`母じゃなくて` と言いつつ target が `兄と` の event)は拒否して memory 無傷。non-negated bare companion correction は検証不能で意図的に非対応。
+
+fixture 教訓(再確認): 家族 noun 祖母/祖父は既存 fixture と衝突(game598 退行を検出)——叔父/叔母に変更。加えて当初 fixture の動詞 `話した` が game598 の topic `話` exact pin と衝突——`相談した` に変更。fixture collision rule の実例2件。
+
+### validation
+
+- event suite 1259 bool keys false 0(1510 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 12ms/query avg 17ms
+
 ## 2026-12-13 #650: measurement frame + bare measure correction——`体重59kgだった` 融合 corruption 根治
 
 ### probe 発見

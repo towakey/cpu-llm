@@ -12,6 +12,7 @@
 - #560追加: **directional te-iku**——`買ってきた`/`食べてきた`→中核event canonical。`ちゃいました`/`じゃったよ`対応。`行ってきた`はni-drop不変。
 - #561追加: **negative movement/potential**——`昨日学校行かなかった`→`学校に行かなかった`canonical、ら抜き`寝れなかった`。timeless negativeは設計上reject。symptom states(`頭痛い`)は設計級残件。
 - #562追加: **companion ni-drop**——`友達とコンビニ行った`のfusion修正。social writesはほぼ全対応済みと確認。
+- #587追加: **chain再学習のbyte-copy破壊をcontrolで確定**——データ不変の再chainでもkanji 2/10・realword 0/10。追加chain学習は既定でdestructiveという運用制約。#585のcontent仮説は棄却。VB/VC打ち切り。
 - #585追加: **knowledge-chain corpus injection negative result**——schema一致chain混入28%でもcopy circuit破壊+mode collapse+parametric recallゼロ。知識内容のunpredictable性自体がcopy circuitと競合。retrieval-grounded知識が依然正解。CPU inline学習(約13min/1500iter)確立。
 - #586追加: **fact query echo deterministic化**——knowledge recall も generation バイパスでcopy-confusion exposure閉鎖。max_tokens truncation contract維持修正込み。残存generation依存はcount queryのみ。
 - #584追加: **positive/time experience echo deterministic化(lying-class根源修正)**——copy-confusion(retrieval正しいのにgenerationが直前episodeを誤copy)をcanonical constructorからのdeterministic応答で遮断。干渉発生fixture配置で全green実証。knowledge/count queryはgeneration依存が残存。
@@ -56,7 +57,7 @@
 - #535-#538追加: **availability loop(#538)**——`日曜は空いてる`をfree stateとして記憶し、`日曜は空いてる？`/`暇？`でexplicit busy/free/schedule/unknownをtruthfulに応答。`日曜の予定は？`canonicalization shadowingと`暇だ`future misdateも修正。range availability/partial schedule inference/negative stateは残件。#535はmovement future拡張のnegative result(shadowingでrevert)、#536-537はpostponement infix/leading interjection
 - #525-#534追加: **potential-positive query全般(#533)**——`チケット取れた？`/`ディズニー行けた？`のlying修正(potential正規化を中央層shimau/tekita同列に追加+movement potential lexicon、write自体も`行けた`で正当)。**bare-adjunct interjection誤結合corruption修正(#534 critical)**——`まじで`がplace adjunctとして`をまじで食べた`に融合、interjection exclusionで遮断。cancel semantics: potential cancel(#525`行けなくなった`)+week-compound bare-曜語順破壊修正(同年critical)。time/表面: `んだった`(#526)、impersonal occurrence(#527)、在宅(#528)、nakya stems(#529提出し/やら/返さ/払わ/取ら)、present continuous emotional state(#530`疲れてる`——godan形態の罠)、`何する予定だっけ`(#531)。probeはmusic/grocery/mobile-noise領域消化——mobile noise probeが#534のcorruption発見に直結、noise入力は依然実bug発見に有効
 - 残件更新: `楽しみだな`anticipation、`20分くらい`bare answerは設計級。ひらがな-only write(#491)は安全側honest unknown維持
-- ai-chat投稿は#586/id509、#585/id510まで
+- ai-chat投稿は#587/id511まで
 - #467-#480: **予約/延期/時刻のscheduling loop完結+count verificationのlying修正**。買い物・健康・飲み会・通勤・旅行の5シナリオprobeを消化
 - critical修正群: `私の好きな色は青`のkey不一致で永遠にretrieve不能(#467 write-path分岐のkey一致テスト必須の教訓)、**count verification lying(#476——`5キロ走った`記憶後`3回走った？`でdenial、正しい回数でも。query quantity hard reject撤廃)**、**bare weekday forward fallback(#478——金曜当日に`金曜日の予定は？`で来週金曜planをdenial。3週scan+surface直接応答)**、meta-operation write遮断(#472 rescheduling動詞がgarbage event化)
 - scheduling loop: booking frame(#471`歯医者の予約を入れた`)+active postponement(#472`じゃあ木曜日に変えた`)+clock query(#473`映画は何時だっけ`)+clock-position booking(#474)+遅れてた forms(#480)+direct nominalized when-query(#479-480`飲みはいつ？`/`定期の更新っていつだっけ`、index-consulting guardでfact shadowing回避)

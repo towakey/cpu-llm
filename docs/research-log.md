@@ -5690,7 +5690,7 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 ### validation
 
-- event suite 1200 bool keys false 0(1453 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 17ms
+- event suite 1200 bool keys false 0(1451 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 17ms
 
 ## 2026-12-13 #608: bare-verb habitual(毎朝走ってる) + present progressive query 開通
 

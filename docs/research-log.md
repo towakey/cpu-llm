@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #577: agentless passive batch
+
+### 目的
+
+- `昨日怒鳴られた`/`無視された`/`告白された` が write None —— agentless passive は intransitive entries(#556 振られた pattern)で開通する設計と判明し、カバーが 4 動詞しかなかった
+
+### 変更
+
+- EVENT_INTRANSITIVE_ACTION_TOPICS += 怒鳴られた|無視された|告白された|呼ばれた|誘われた|頼まれた|謝られた|感謝された|裏切られた|騙された|だまされた(+ました形)
+
+### 結果
+
+- `33日前怒鳴られた` → `怒鳴られた？` echo、`33日前彼女に告白された` → agent adjunct 付き echo(友達に無視された も同様)
+- event suite 1095 keys false 0(+4 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 9ms/query 16ms
+
+### honest limitation
+
+- agented passive frame の topic は full-verb(`怒鳴られた`)、agentless intransitive は stem(`怒鳴られ`)——pre-existing の fragmentation(#556 からの design)で cross-form 照合なし
+- benefactive `助けてもらった`/`親切にされた` は別構文のため未対応
+
 ## 2026-12-13 #576: occurrence verbs batch 3 + experiencer-intransitive 別れた
 
 ### 目的

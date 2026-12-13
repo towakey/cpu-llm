@@ -1999,6 +1999,23 @@ print("occ576_takuhai_ok:", occ576_takuhai_ok)
 print("occ576_taiju_ok:", occ576_taiju_ok)
 print("occ576_wakare_ok:", occ576_wakare_ok)
 print("occ576_parse_ok:", occ576_parse_ok)
+#577 agentless passive batch: 怒鳴られた/無視された/告白された/裏切られた/騙された + the remaining
+# agented-frame verbs as intransitive entries — same pattern as #556 振られた. agented forms
+# (`先輩に怒鳴られた`) keep the pre-existing passive-frame topic fragmentation (documented design)
+pass577_donara_write = post("33日前怒鳴られた")
+pass577_donara_ok = post("怒鳴られた？") == "33日前怒鳴られた。"
+pass577_mushi_write = post("33日前無視された")
+pass577_mushi_ok = post("無視された？") == "33日前無視された。"
+pass577_kokuhaku_write = post("33日前彼女に告白された")
+pass577_kokuhaku_ok = post("告白された？") == "33日前彼女に告白された。"
+pass577_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日裏切られた", "騙された", "だまされた", "昨日呼ばれた", "誘われた", "頼まれた", "昨日謝られた", "感謝された", "昨日友達に無視された")
+)
+print("pass577_donara_ok:", pass577_donara_ok)
+print("pass577_mushi_ok:", pass577_mushi_ok)
+print("pass577_kokuhaku_ok:", pass577_kokuhaku_ok)
+print("pass577_parse_ok:", pass577_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3393,6 +3410,10 @@ result = {
     "occ576_taiju_ok": occ576_taiju_ok,
     "occ576_wakare_ok": occ576_wakare_ok,
     "occ576_parse_ok": occ576_parse_ok,
+    "pass577_donara_ok": pass577_donara_ok,
+    "pass577_mushi_ok": pass577_mushi_ok,
+    "pass577_kokuhaku_ok": pass577_kokuhaku_ok,
+    "pass577_parse_ok": pass577_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

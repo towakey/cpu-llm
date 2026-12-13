@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#584時点)
+## 最新状態(2026-12-13、#586時点)
 
 - #556追加: **wo-drop batch 5+passive intransitive**——`借りた`/`貸した`/`運転した`/`畳んだ`/`降りた`、`振られた`/`怒られた`/`褒められた`。
 - #557追加: **te-compound fusion guard**——wo-dropのmedial te/de topic(`カレー食べて映画見た`)を拒否。te-compoundのaction-specific yes/no queryは設計級残件(multi-event split必要)。query側coverageは深部まで到達確認。
@@ -12,6 +12,7 @@
 - #560追加: **directional te-iku**——`買ってきた`/`食べてきた`→中核event canonical。`ちゃいました`/`じゃったよ`対応。`行ってきた`はni-drop不変。
 - #561追加: **negative movement/potential**——`昨日学校行かなかった`→`学校に行かなかった`canonical、ら抜き`寝れなかった`。timeless negativeは設計上reject。symptom states(`頭痛い`)は設計級残件。
 - #562追加: **companion ni-drop**——`友達とコンビニ行った`のfusion修正。social writesはほぼ全対応済みと確認。
+- #586追加: **fact query echo deterministic化**——knowledge recall も generation バイパスでcopy-confusion exposure閉鎖。max_tokens truncation contract維持修正込み。残存generation依存はcount queryのみ。
 - #584追加: **positive/time experience echo deterministic化(lying-class根源修正)**——copy-confusion(retrieval正しいのにgenerationが直前episodeを誤copy)をcanonical constructorからのdeterministic応答で遮断。干渉発生fixture配置で全green実証。knowledge/count queryはgeneration依存が残存。
 - #583追加: **food/home batch+time-as-topic guard+干渉机制解明**——occurrence腐った/余った/散らかった/片付いた、wo-drop焦がした/炊いた開通。bare-verb input`昨日終わった`のtime-as-topic nonsense canonical(全occurrence共通pre-existing corruption)をguardでhonest unknown化。**fixture干渉の机制を解明**: retrieval正しくgeneration/copy層で汚染——wrong echoは直前queryがreconsolidateしたepisodeのcopy(cache contamination)。positive echoのdeterministic化が次の根源修正候補。
 - #582追加: **entertainment batch**——release_drop lexicon frame(`続編出た`/`レア出た`)、passive発売/ネタバレ、wo-drop引いた、intransitive負けた開通。`映画泣いた`/`勝てた`は安全側unknown維持。

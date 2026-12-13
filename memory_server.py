@@ -7258,6 +7258,14 @@ class Handler(BaseHTTPRequestHandler):
                         bump_importance("fact:" + query_key)
                         if RECONSOLIDATION_ENABLED:
                             reconsolidate_topic(query_key)
+                        # deterministic echo — same copy-confusion exposure as the experience
+                        # path (#584): the aspects ARE the truthful answer, generation only
+                        # copies the canonical episode and can grab a wrong one under crowding
+                        fact_aspects = knowledge_index.get(query_key)
+                        if fact_aspects:
+                            canonical_fact_echo = canonical_fact_text(query_key, fact_aspects)
+                            if "\n応答: " in canonical_fact_echo and "◆" in canonical_fact_echo:
+                                unknown_reply = canonical_fact_echo.split("\n応答: ", 1)[1].split("◆", 1)[0]
                     elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c) and not parse_bare_favorite_correction(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
@@ -7279,7 +7287,14 @@ class Handler(BaseHTTPRequestHandler):
                 # deterministically exactly like event writes
                 write_ack = True
             if unknown_reply is not None:
-                text, prompt_tokens, completion_tokens, finish_reason = unknown_reply, 0, 0, "stop"
+                # deterministic replies still honor the generation contract: a reply that
+                # does not fit max_tokens is truncated and reported as "length", exactly as
+                # copied generation was (#586 reliability regression)
+                reply_ids = encode(unknown_reply)
+                if len(reply_ids) > max_tokens:
+                    text, prompt_tokens, completion_tokens, finish_reason = decode(reply_ids[:max_tokens]), 0, max_tokens, "length"
+                else:
+                    text, prompt_tokens, completion_tokens, finish_reason = unknown_reply, 0, len(reply_ids), "stop"
             elif write_ack:
                 if memory_text and CORRECTION_PREFIX_RE.match(last_user.strip()):
                     # deterministic acks bypass generation, but a correction still has to replace

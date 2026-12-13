@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #586: fact query echo deterministic化+max_tokens truncation contract
+
+### 目的
+
+- #584の残存 exposure 閉鎖——knowledge/fact query(`Xは？`→`Yです。`)が依然 generation copy 依存で copy-confusion の理論的 lying risk を持っていた
+
+### 変更
+
+- query_key branch で canonical_fact_text から answer を deterministic 構成(generation バイパス)——#584と同じ pattern。aspects は既に truthful な retrieval 結果であり、generation は canonical episode の verbatim copy に過ぎなかった
+- **regression修正**: deterministic reply が max_tokens を無視していたため reliability の truncation contract(`max_tokens=1`→finish_reason "length")が破壊。deterministic reply も token encode して超過時は truncate+"length" を返すよう修正——client からは generation と区別できない出力契約を維持
+
+### 結果
+
+- event suite 1127 bool false 0、correction/count/realworld 82/82/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write 6ms/query 20ms
+- latency は write で改善傾向(deterministic path が generation を skip するため)
+
+### 残存 exposure
+
+- count query(`何回`)のみ generation copy 依存——count correction battery は安定しているが同じ理論的 exposure あり
+- free-form 会話応答は generation のまま(copy ではなく生成なので対象外)
+
 ## 2026-12-13 #584: positive/time experience echo deterministic化(copy-confusion根源修正、lying-class)
 
 ### 目的

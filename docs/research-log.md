@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #575: occurrence verbs batch 2 (割れた/折れた/効いた/治まった)
+
+### 目的
+
+- `画面割れた`/`骨折れた`/`薬効いた`/`頭痛治まった` が write None —— いずれも日常頻出
+
+### 変更
+
+- occurrence write frame verb list += 割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました。全て strictly intransitive(transitive は別形 割った/折った)のため generic-topic frame で安全
+
+### 結果
+
+- `31日前画面割れた` → `画面割れた？`/`画面が割れた？` 両 query echo(query 側追加作業ゼロ、#572 効果)
+- event suite 1086 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 18ms
+
+### honest limitation
+
+- `乗り過ごした`/`風邪悪化した` は suru frame が topic `乗り過ご`/`風邪悪化` に fuse する borderline(動詞 stem の suru 誤認)——round-trip はするが canonical ではない。設計級
+- `乗り間違えた`/`乗り遅れた` 複合動詞、te-causal `落として画面割れた` multi-event は従来通り設計級残件
+
 ## 2026-12-13 #574: negative weather/emergence
 
 ### 目的

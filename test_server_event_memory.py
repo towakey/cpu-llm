@@ -1960,6 +1960,25 @@ print("negemerge_netsu_neg_ok:", negemerge_netsu_neg_ok)
 print("negweather_parse_ok:", negweather_parse_ok)
 print("negweather_timeless_ok:", negweather_timeless_ok)
 print("negweather_future_ok:", negweather_future_ok)
+#575 occurrence verbs batch 2: 割れた/折れた/効いた/治まった — all strictly intransitive
+# (transitives are the distinct 割った/折った forms), safe for the generic-topic frame.
+# query echo free through #572 canonical-surface equality
+occ575_gamen_write = post("31日前画面割れた")
+occ575_gamen_ok = post("画面割れた？") == "31日前画面が割れた。"
+occ575_gamen_ga_ok = post("画面が割れた？") == "31日前画面が割れた。"
+occ575_hone_write = post("31日前骨折れた")
+occ575_hone_ok = post("骨折れた？") == "31日前骨が折れた。"
+occ575_kusuri_write = post("31日前薬効いた")
+occ575_kusuri_ok = post("薬効いた？") == "31日前薬が効いた。"
+occ575_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日頭痛治まった", "痛み治まった", "昨日傘折れた", "傘が折れた", "昨日薬が効いた", "画面が割れました")
+)
+print("occ575_gamen_ok:", occ575_gamen_ok)
+print("occ575_gamen_ga_ok:", occ575_gamen_ga_ok)
+print("occ575_hone_ok:", occ575_hone_ok)
+print("occ575_kusuri_ok:", occ575_kusuri_ok)
+print("occ575_parse_ok:", occ575_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3344,6 +3363,11 @@ result = {
     "negweather_parse_ok": negweather_parse_ok,
     "negweather_timeless_ok": negweather_timeless_ok,
     "negweather_future_ok": negweather_future_ok,
+    "occ575_gamen_ok": occ575_gamen_ok,
+    "occ575_gamen_ga_ok": occ575_gamen_ga_ok,
+    "occ575_hone_ok": occ575_hone_ok,
+    "occ575_kusuri_ok": occ575_kusuri_ok,
+    "occ575_parse_ok": occ575_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

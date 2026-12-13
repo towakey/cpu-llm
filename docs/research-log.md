@@ -5695,10 +5695,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - しかし **kanji copy 2/10・realword copy 0/10 は28%時と同じ完全破壊**——byte-copy 系は量の問題ではなく質的に壊れる
 - fluency は相変わらず改善なし(28%でゼロなので9%に期待する根拠はそもそも無い)
 
-### control(データ不変 chain再学習)の意味
+### control 結果(決定的): chain再学習自体が byte-copy を破壊する
 
-- kanji/realword 退行が control でも起きるなら、原因は知識 content ではなく chain再学習のrecipe自体——corpus注入の是非以前に、現行recipeでは追加学習がbyte-copyを維持できないという重要な運用制約
-- control で維持されるなら、知識 content の unpredictable 性が少量でもbyte-copyを壊すことが確定——#585の机制仮説を支持
+- **control(データ完全不変の再chain)で kanji 2/10・realword 0/10・scaling 44/49**——知識 content は無関係。**chain 再学習の recipe 自体が byte-copy を維持できない**
+- 比較表: production width256(v7からの初回chain)は scaling 49/49・kanji 10/10・realword 10/10。control再chain で scaling 44・kanji 2・realword 0。VA-low で scaling 47・kanji 2・realword 0。VA で scaling 40・kanji 2・realword 0
+- #585の机制仮説(unpredictable content 説)は kanji/realword については**棄却**——内容無しのcontrolでも同じ破壊。scaling への影響だけは content 量依存の可能性が残る(VA 40 < ctrl 44 < VA-low 47)
+- 解釈: byte-copy 精度は v7→width256 の chain で累積的に形成されたもので、同一データでの反復 chain は corpus 統計への overfit を進め exact-copy 回路を侵食する(catastrophic forgettingの一種)。KANJI_RATIO/REALWORD_RATIO の synthetic copy 訓練は維持されているはずだが、それでも失われる——synthetic copy訓練と実corpus byte-predictの干渉はrecipeの根本制約
+- **運用制約(重要)**: 現行 recipe では production checkpoint への追加 chain 学習は byte-copy を壊す——「ちょっと追加学習」は既定で destructive。今後の学習系実験はこの制約を前提に設計すること(scratchからの一発学習、または copy退行を許容する用途に限定)
+- ただし production 正確性は deterministic 化により neural copy に依存しないため、実害は count query 等の残存経路に限定される。VB/VC variant は mechanism が変わらないため実施せず打ち切り
 
 ### 補足: 評価基準の意味変化(重要な戦略note)
 

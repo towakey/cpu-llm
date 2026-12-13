@@ -2016,6 +2016,22 @@ print("pass577_donara_ok:", pass577_donara_ok)
 print("pass577_mushi_ok:", pass577_mushi_ok)
 print("pass577_kokuhaku_ok:", pass577_kokuhaku_ok)
 print("pass577_parse_ok:", pass577_parse_ok)
+#578 experiencer-intransitive emotion verbs: 焦った/慌てた/落ち込んだ/凹んだ/むかついた/キレた/ほっとした
+# — first-person emotion intransitives, same pattern as 疲れた/泣いた
+emo578_aseri_write = post("34日前焦った")
+emo578_aseri_ok = post("焦った？") == "34日前焦った。"
+emo578_ochikomi_write = post("34日前落ち込んだ")
+emo578_ochikomi_ok = post("落ち込んだ？") == "34日前落ち込んだ。"
+emo578_hotto_write = post("34日前ほっとした")
+emo578_hotto_ok = post("ほっとした？") == "34日前ほっとした。"
+emo578_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日慌てた", "凹んだ", "昨日むかついた", "キレた", "昨日焦りました", "落ち込みました")
+)
+print("emo578_aseri_ok:", emo578_aseri_ok)
+print("emo578_ochikomi_ok:", emo578_ochikomi_ok)
+print("emo578_hotto_ok:", emo578_hotto_ok)
+print("emo578_parse_ok:", emo578_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3414,6 +3430,10 @@ result = {
     "pass577_mushi_ok": pass577_mushi_ok,
     "pass577_kokuhaku_ok": pass577_kokuhaku_ok,
     "pass577_parse_ok": pass577_parse_ok,
+    "emo578_aseri_ok": emo578_aseri_ok,
+    "emo578_ochikomi_ok": emo578_ochikomi_ok,
+    "emo578_hotto_ok": emo578_hotto_ok,
+    "emo578_parse_ok": emo578_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

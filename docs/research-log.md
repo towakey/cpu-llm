@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #578: experiencer-intransitive emotion verbs
+
+### 目的
+
+- `焦った`/`慌てた`/`落ち込んだ`/`凹んだ`/`むかついた`/`キレた`/`ほっとした` —— 感情の experiencer-intransitive が write None(びっくりした/感動した等は既存)
+
+### 変更
+
+- EVENT_INTRANSITIVE_ACTION_TOPICS += 7 動詞(+ました形)。全て first-person emotion intransitive で object を取らない
+
+### 結果
+
+- `34日前焦った` → `焦った？` echo、他も同様
+- event suite 1099 keys false 0(+4 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 18ms/query 24ms
+
+### honest limitation
+
+- `泣けた`/`疲れすぎた` は potential/excess の別機構で未対応
+- 感情の causal 修飾(`試験に落ちて落ち込んだ`)は te-causal multi-event の設計級残件
+
 ## 2026-12-13 #577: agentless passive batch
 
 ### 目的

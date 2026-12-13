@@ -6182,6 +6182,18 @@ def parse_experience_casual_query(content):
     copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:ですか|か)?[?？]", content.strip())
     if copula_query:
         return copula_query.group("topic")
+    # alternative questions (`映画とドラマどっち見た？`): the question presupposes exactly one
+    # alternative — rewrite to the singular object query for the alternative memory actually
+    # holds. both or neither holding stays unparsed → honest fallback, never a coin-flip guess.
+    # the singular rewrite then passes through the normal retrieval matcher, so verb agreement
+    # is still verified and a mismatched alternative answers unknown truthfully
+    alt_query = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<a>[^とをはが？\s、。]{1,10})と(?P<b>[^とをはが？\s、。]{1,10})(?:どっち|どちら)(?P<verb>[^？?]{1,12}(?:た|ました))(?:か)?？", content)
+    if alt_query:
+        alt_a, alt_b = alt_query.group("a"), alt_query.group("b")
+        a_in, b_in = alt_a in experience_index, alt_b in experience_index
+        if a_in != b_in:
+            alt_pick = alt_a if a_in else alt_b
+            content = (alt_query.group("time") or "") + alt_pick + "を" + alt_query.group("verb") + "？"
     # indirect questions `見たかどうか(教えて)` are the same confirmation question embedded
     # in a request frame
     content = re.sub(r"かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?[。？]?$", "？", content)

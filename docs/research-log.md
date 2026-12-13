@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #653: alternative question——`漫才とオペラどっち見た？` 開通で correction/query frontier 完走
+
+### probe 発見
+
+alternative question(`AとBどっちV？`)は memory 存在下でも全滅——user-listed correction frontier の最後の残件。
+
+### 修正
+
+index oracle rewrite: exactly-one の alternative が memory に存在する場合のみ singular object query に rewrite——通常の retrieval matcher が動詞一致を検証するので mismatch alternative は truthful unknown。both/neither は unparsed のまま honest fallback——coin-flip guess は絶対にしない保守設計。intransitive alternative(`どっち行った？`)は を-frame 限定で未対応(設計級残件)。
+
+### validation
+
+- event suite 1261 bool keys false 0(1512 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 23ms
+
 ## 2026-12-13 #652: place correction——`いや、書店じゃなくて郵便局だった` 開通
 
 companion correction(#651)と同型の negated verification を place slot に適用: negated place が target event の `Xで` slot に実在する場合のみ置換。これで correction 系の主要 slot(object/companion/place/measure/count/redate/delete/positive-inverse)が全て開通——user-listed correction noise gap は実質閉鎖。残: `どっち行った？` alternative question、correction 中の複合 noise。

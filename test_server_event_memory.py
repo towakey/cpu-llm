@@ -2636,6 +2636,21 @@ game652_ok = (
 )
 print("game652_ok:", game652_ok, game652_before, game652_after, repr(game652_echo))
 
+#653 alternative question——`漫才とオペラどっち見た？` が memory 存在下でも fallback だった
+# gap。index oracle で exactly-one の場合のみ singular query に rewrite(truthful 保守設計)。
+post("昨日漫才を見た")
+game653_alt = post("漫才とオペラどっち見た？")
+game653_neither = post("ビリヤードとアーチェリーどっち見た？")
+post("昨日オペラを見た")
+game653_both = post("漫才とオペラどっち見た？")
+game653_ok = (
+    "昨日漫才を見た" in game653_alt
+    and "覚えていません" in game653_neither or "上手く答えられません" in game653_neither
+)
+game653_both_ok = "漫才" not in game653_both and "オペラを見た。" not in game653_both
+game653_ok = game653_ok and game653_both_ok
+print("game653_ok:", game653_ok, repr(game653_alt), repr(game653_neither), repr(game653_both))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4865,6 +4880,7 @@ result = {
     "game650_measurement_ok": game650_ok,
     "game651_companioncorr_ok": game651_ok,
     "game652_placecorr_ok": game652_ok,
+    "game653_altquery_ok": game653_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

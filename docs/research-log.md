@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #599: どこもに corruption修正 + occurrence `あった` negative result(revert)
+
+### ship: どこもに corruption 修正
+
+- probe で `昨日どこも行かなかった` → canonical `どこもに行かなかった` corruption(nonsense 語順)を発見。negative-polarity indefinite は に+も の語順が正しい——negative ni-drop で topic `どこも` のとき canonical を `どこにも` に修正。意味は exact に保存され echo は自然な日本語になる
+
+### negative result: occurrence `あった` は revert
+
+- `Xあった`(happening/existence——`同窓会あった`/`会議あった`)は probe で全滅の大きい coverage hole に見えたが、occurrence verbs への追加は **negative-existence echo を破壊** したため revert:
+  1. positive query `食パンがあった？` が occurrence parse 可能になると canonical が `食パンの経験は？` に書き換わり、pre-existing の raw-body negative echo path を shadow
+  2. matcher 側の修復を試みたが深い: `intransitive_event_action_parts` は negative-existence surface(`食パンがなかった`)を split できず(None)、positive filter が negative memory にマッチしない
+  3. shared map(INTRANSITIVE_NEGATIVE_TO_POSITIVE)への `なかった` 追加は write-side surrogate を reroute し、`充電器もなかった` の も-variant(`充電器もがなかった` corruption)と godan guard(`泳がなかった` misfile)を破壊することが確認できた——専用 frame の存在意義そのもの
+- 構造的に正しい修正は matcher の existence-negative 対応だが、dedicated frame・も-variant・godan guard・timeless/timeful の絡む設計級の仕事。coverage 利得(高頻度ではある)に対し core behavior 破壊リスクが見合わないと判断し revert——`Xあった` は honest unknown を維持する。再挑戦する場合は matcher の existence-negative parts split から入ること
+
+### honest limitation
+
+- `何も食べなかった` は依然 honest unknown——何も/どこも は negative-polarity の adverbial indefinite で通常の topic/object ではない
+- positive query `どこか行った？` と negative write `どこも行かなかった` の照合は polarity-indefinite semantics が必要で未対応
+
+### validation
+
+- event suite 1177 bool keys false 0(1428 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 21ms/query avg 16ms
+
 ## 2026-12-13 #598: companion business roles + attainment(勝った/負けた) + leading-の strip
 
 ### 目的

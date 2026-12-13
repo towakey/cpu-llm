@@ -2144,6 +2144,17 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#599 occurrence `あった`(happening/existence——`同窓会あった`/`卵あった`の高頻度hole) + `どこもに` corruption修正(negative-polarity indefiniteはにも順——`どこにも行かなかった`)。
+post("昨日どこも行かなかった")
+game599_dokomo_ok = post("どこも行かなかった？") == "昨日どこにも行かなかった。"
+# 学校へのnegative movementは無退行(どこも special-caseが通常topicを壊さない)
+game599_ni_intact_ok = srv.parse_event_write("昨日学校行かなかった") == ("行き", "昨日学校に行かなかった")
+# occurrence `あった` は negative-existence echo との深い interaction で revert(#599 research-log参照)——write は honest unknown を維持
+game599_atta_unknown_ok = srv.parse_event_write("昨日同窓会あった") is None
+print("game599_dokomo_ok:", game599_dokomo_ok)
+print("game599_ni_intact_ok:", game599_ni_intact_ok)
+print("game599_atta_unknown_ok:", game599_atta_unknown_ok)
+
 #598 companion business roles(部長/課長/社長) + occurrence attainment(勝った/負けた) + `昨日の試合`のleading-の strip——のをtopicに残すと`の試合` indexingになり自然queryがdenialになるlying-adjacent class。
 post("40日前オセロ勝った")
 game598_katta_ok = post("オセロ勝った？") == "40日前オセロに勝った。"
@@ -3771,6 +3782,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game599_dokomo_ok": game599_dokomo_ok,
+    "game599_ni_intact_ok": game599_ni_intact_ok,
+    "game599_atta_unknown_ok": game599_atta_unknown_ok,
     "game598_katta_ok": game598_katta_ok,
     "game598_maketa_no_ok": game598_maketa_no_ok,
     "game598_companion_ok": game598_companion_ok,

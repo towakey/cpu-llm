@@ -1762,13 +1762,22 @@ def correction_input_action(match):
     return (match.groupdict().get("quantity") or "") + match.group("action")
 
 
+# matcher-local existence polarity supplement — see correction_action_matches comment
+EXISTENCE_NEGATIVE_TO_POSITIVE = {"なかった": "あった", "ありませんでした": "ありました"}
+
+
 def correction_action_matches(input_action, event_action):
     # normalize polarity away before splitting: verb-internal particles (`繋がる`/`間に合う`)
     # are absorbed into the splitter "adjunct", and when the whole stem is absorbed the bare
     # first-char comparison mismatches valid negative/positive pairs (`らなかった` vs `った`).
     # polarity is the caller's concern — this match is about verb identity
+    # existence polarity pair — matcher-local ONLY: adding なかった to the shared
+    # INTRANSITIVE_NEGATIVE_TO_POSITIVE map would reroute negative-existence WRITES through
+    # the negative-occurrence surrogate and lose the dedicated frame's も-variant/godan guard
     input_action = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(input_action, input_action)
     event_action = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(event_action, event_action)
+    input_action = EXISTENCE_NEGATIVE_TO_POSITIVE.get(input_action, input_action)
+    event_action = EXISTENCE_NEGATIVE_TO_POSITIVE.get(event_action, event_action)
     input_quantity, input_adjunct, bare_input = split_event_action_quantity(input_action)
     event_quantity, event_adjunct, bare_event = split_event_action_quantity(event_action)
     if input_adjunct and not event_adjunct.endswith(input_adjunct):
@@ -2095,7 +2104,10 @@ def parse_negative_intransitive_write(normalized):
             ni_topic = canonical_event_topic(ni_drop.group("topic"))
             if ni_topic is None:
                 continue
-            return EVENT_INTRANSITIVE_ACTION_TOPICS["行った"], time_word + ni_topic + "に" + negative_action
+            # `どこも行かなかった`: negative-polarity indefinites take に BEFORE も —
+            # `どこもに` is nonsense, `どこにも` preserves the meaning exactly
+            ni_surface_place = "どこにも" if ni_topic == "どこも" else ni_topic + "に"
+            return EVENT_INTRANSITIVE_ACTION_TOPICS["行った"], time_word + ni_surface_place + negative_action
         time_word = negative_write_time(intransitive)
         if time_word is None or intransitive.groupdict().get("quantity"):
             return None

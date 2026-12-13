@@ -796,6 +796,7 @@ EVENT_DROP_WO_ACTIONS = (
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
     "かきました", "かいた",
     "出しました", "出した", "休みました", "休んだ",
+    "引きました", "引いた",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "ひきました", "ひいた",
     "やりました", "やった",
@@ -874,6 +875,8 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "配属された": "配属され", "配属されました": "配属され",
     "評価された": "評価され", "評価されました": "評価され",
     "注意された": "注意され", "注意されました": "注意され",
+    "発売された": "発売され", "発売されました": "発売され",
+    "ネタバレされた": "ネタバレされ", "ネタバレされました": "ネタバレされ",
     "頭痛い": "頭痛", "頭痛かった": "頭痛", "頭が痛い": "頭", "頭が痛かった": "頭",
     "お腹すいた": "お腹", "お腹がすいた": "お腹", "お腹空いた": "お腹", "おなかすいた": "お腹",
     "喉乾いた": "喉", "喉が乾いた": "喉", "喉渇いた": "喉", "のど乾いた": "喉",
@@ -899,6 +902,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "むかついた": "むかつき", "むかつきました": "むかつき", "キレた": "キレ", "キレました": "キレ",
     "ほっとした": "ほっと", "ほっとしました": "ほっと",
     "寝違えた": "寝違え", "寝違えました": "寝違え",
+    "負けた": "負け", "負けました": "負け",
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
@@ -2506,6 +2510,18 @@ def parse_event_write(content):
         if money_time:
             money_surface = canonical_time_word(money_time) + money_surface
         return money_arrival_drop.group("topic"), money_surface
+    # release が-drop (`続編出た`/`新刊出た`/`ガチャでレア出た`): `出た` is movement-heavy so a
+    # generic frame is unsafe — but release nouns are never movement destinations nor symptom
+    # nouns, so the lexicon keeps the frame unambiguous. canonical `Xが出た`
+    release_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>続編|新刊|新曲|アルバム|シングル|レア)(?P<verb>出た|出ました)(?:の)?。?", normalized)
+    if release_drop:
+        release_time = release_drop.group("time")
+        if release_time and is_strictly_future_write_time(release_time):
+            return None
+        release_surface = release_drop.group("topic") + "が" + release_drop.group("verb")
+        if release_time:
+            release_surface = canonical_time_word(release_time) + release_surface
+        return release_drop.group("topic"), release_surface
     # negative weather/emergence (`昨日雨降らなかった`/`熱が出なかった`): "it did not rain /
     # the fever never came" are episodic negative facts — the positive-only frames above cannot
     # canonicalize them and the generic negative-occurrence machinery cannot host 降った/出た

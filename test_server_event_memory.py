@@ -2093,6 +2093,27 @@ print("work581_kogi_ok:", work581_kogi_ok)
 print("work581_report_ok:", work581_report_ok)
 print("work581_parse_ok:", work581_parse_ok)
 print("work581_kadai_topic_ok:", work581_kadai_topic_ok)
+#582 entertainment batch: release_drop frame (続編/新刊/レア — `出た`はmovement危険なのでlexicon)、
+# passives 発売/ネタバレ、wo-drop 引いた、intransitive 負けた
+ent582_zokuhen_write = post("38日前続編出た")
+ent582_zokuhen_ok = post("続編出た？") == "38日前続編が出た。"
+ent582_hatsubai_write = post("38日前発売された")
+ent582_hatsubai_ok = post("発売された？") == "38日前発売された。"
+ent582_gacha_write = post("38日前ガチャ引いた")
+ent582_gacha_ok = post("ガチャ引いた？") == "38日前ガチャを引いた。"
+ent582_make_write = post("38日前負けた")
+ent582_make_ok = post("負けた？") == "38日前負けた。"
+ent582_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日新刊出た", "昨日レア出た", "昨日ネタバレされた", "昨日発売されました", "カード引いた")
+)
+ent582_coexist_ok = srv.parse_event_write("昨日熱出た") == ("熱", "昨日熱が出た") and srv.parse_event_write("昨日部屋出た") is None
+print("ent582_zokuhen_ok:", ent582_zokuhen_ok)
+print("ent582_hatsubai_ok:", ent582_hatsubai_ok)
+print("ent582_gacha_ok:", ent582_gacha_ok)
+print("ent582_make_ok:", ent582_make_ok)
+print("ent582_parse_ok:", ent582_parse_ok)
+print("ent582_coexist_ok:", ent582_coexist_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3511,6 +3532,12 @@ result = {
     "work581_report_ok": work581_report_ok,
     "work581_parse_ok": work581_parse_ok,
     "work581_kadai_topic_ok": work581_kadai_topic_ok,
+    "ent582_zokuhen_ok": ent582_zokuhen_ok,
+    "ent582_hatsubai_ok": ent582_hatsubai_ok,
+    "ent582_gacha_ok": ent582_gacha_ok,
+    "ent582_make_ok": ent582_make_ok,
+    "ent582_parse_ok": ent582_parse_ok,
+    "ent582_coexist_ok": ent582_coexist_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

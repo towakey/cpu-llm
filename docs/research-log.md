@@ -5682,6 +5682,29 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #582: entertainment batch
+
+### 目的
+
+- `続編出た`/`新刊出た`/`レア出た` release-出た、`発売された`/`ネタバレされた` passive、`ガチャ引いた` wo-drop、`負けた` experiencer が write None
+
+### 変更
+
+- release_drop frame 新設: lexicon 続編|新刊|新曲|アルバム|シングル|レア × 出た|出ました——`出た`は movement と衝突するため generic には開けられないが、release noun は movement destination にも symptom noun にもなりえないので lexicon で安全
+- intransitive entries += 発売/ネタバレ された(+ました形)
+- wo-drop verbs += 引いた|引きました
+- intransitive entries += 負けた→負け
+
+### 結果
+
+- 全 write→contraction query echo 開通。`熱出た`(emergence)・`部屋出た` None(movement 拒否)の共存も正しい
+- event suite 1121 keys false 0(+6 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 12ms/query 22ms
+
+### honest limitation
+
+- `映画泣いた`(cause-conflation)/`勝てた`(potential)/`ランク上がった`(上がったは多義で危険)は honest unknown 維持
+- `ライブ最高だった` が topic `ライブ最高` に indexing される evaluative fusion は既知残件
+
 ## 2026-12-13 #581: work/school batch
 
 ### 目的

@@ -1836,6 +1836,10 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
     "食べなかった": "食べた", "食べませんでした": "食べました",
     "飲まなかった": "飲んだ", "飲みませんでした": "飲みました",
+    "終わらなかった": "終わった", "終わりませんでした": "終わりました",
+    "咲かなかった": "咲いた", "咲きませんでした": "咲きました",
+    "受からなかった": "受かった", "受かりませんでした": "受かりました",
+    "間に合わなかった": "間に合った", "間に合いませんでした": "間に合いました",
 }
 
 
@@ -2018,6 +2022,34 @@ def parse_negative_intransitive_write(normalized):
     return None
 
 
+def parse_negative_occurrence_write(normalized):
+    # negative occurrence (`昨日宿題終わらなかった`/`終電間に合わなかった`): the surrogate
+    # mechanism in parse_negative_intransitive_write only knows verb-stem intransitives —
+    # noun-topic occurrences canonicalize with a particle like the positive frame so
+    # retrieval and yes/no matching stay uniform (`宿題が終わらなかった`)
+    for negative_action, positive_action in sorted(INTRANSITIVE_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
+        if positive_action not in OCCURRENCE_SURFACE_ACTIONS:
+            continue
+        surrogate = negative_surrogate(normalized, negative_action, positive_action)
+        if not surrogate:
+            continue
+        occurrence = re.fullmatch(
+            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?" + re.escape(positive_action) + r"(?:の)?。?",
+            surrogate,
+        )
+        if not occurrence:
+            continue
+        time_word = negative_write_time(occurrence)
+        if time_word is None:
+            return None
+        topic = canonical_event_topic(occurrence.group("topic"))
+        if topic is None:
+            continue
+        particle = "に" if positive_action in OCCURRENCE_ATTAINMENT_ACTIONS else "が"
+        return topic, time_word + topic + particle + negative_action
+    return None
+
+
 POLITE_NEGATIVE_GODAN_ENDINGS = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}
 
 
@@ -2138,6 +2170,7 @@ def parse_negative_event_write(content, raw_content=None):
         parse_negative_object_event_write(normalized)
         or parse_negative_movement_write(normalized)
         or parse_negative_intransitive_write(normalized)
+        or parse_negative_occurrence_write(normalized)
         or parse_negative_drop_wo_write(normalized)
         or parse_negative_suru_write(normalized)
     )
@@ -5092,8 +5125,9 @@ def intransitive_event_action_parts(topic, event):
             # noun-topic occurrences canonicalize to `桜が咲いた`/`試験に受かった`: the stem is
             # topic+が (or +に for attainment). accepting exactly that form extends the verb-stem
             # topics without letting arbitrary wo-events ending in lookalike suffixes match
-            occurrence_validated = action in OCCURRENCE_SURFACE_ACTIONS and (
-                stem == topic + "が" or (action in OCCURRENCE_ATTAINMENT_ACTIONS and stem == topic + "に")
+            positive_form = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(action, action)
+            occurrence_validated = positive_form in OCCURRENCE_SURFACE_ACTIONS and (
+                stem == topic + "が" or (positive_form in OCCURRENCE_ATTAINMENT_ACTIONS and stem == topic + "に")
             )
             if stem_topic_validated or occurrence_validated:
                 return stem, action

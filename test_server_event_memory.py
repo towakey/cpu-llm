@@ -1810,6 +1810,27 @@ print("pain_nodo_ok:", pain_nodo_ok)
 print("pain_ashi_ok:", pain_ashi_ok)
 print("pain_ga_symptom_ok:", pain_ga_symptom_ok)
 print("pain_mune_ok:", pain_mune_ok)
+#567 negative occurrence: `昨日宿題終わらなかった`/`終電間に合わなかった`/`試験受からなかった`
+# canonicalize with the same particle as positive occurrences (`が`/`に`) and write/query/listing
+# all echo the negative surface truthfully — positive yes/no queries answer with the negative
+# memory instead of a lying denial. timeless negatives stay rejected by design (negative_write_time)
+negocc_kadai_write = post("16日前課題終わらなかった")
+negocc_kadai_neg_ok = post("課題終わらなかった？") == "16日前課題が終わらなかった。"
+negocc_kadai_pos_ok = post("課題終わった？") == "16日前課題が終わらなかった。"
+negocc_bus_write = post("17日前バス間に合わなかった")
+negocc_bus_neg_ok = post("バス間に合わなかった？") == "17日前バスに間に合わなかった。"
+negocc_bus_pos_ok = post("バス間に合った？") == "17日前バスに間に合わなかった。"
+negocc_senkou_write = post("18日前選考受からなかった")
+negocc_senkou_pos_ok = post("選考受かった？") == "18日前選考に受からなかった。"
+negocc_timeless_ok = srv.parse_event_write("課題終わらなかった") is None
+negocc_sakura_ok = srv.parse_event_write("昨日桜咲かなかった") == ("桜", "昨日桜が咲かなかった")
+print("negocc_kadai_neg_ok:", negocc_kadai_neg_ok)
+print("negocc_kadai_pos_ok:", negocc_kadai_pos_ok)
+print("negocc_bus_neg_ok:", negocc_bus_neg_ok)
+print("negocc_bus_pos_ok:", negocc_bus_pos_ok)
+print("negocc_senkou_pos_ok:", negocc_senkou_pos_ok)
+print("negocc_timeless_ok:", negocc_timeless_ok)
+print("negocc_sakura_ok:", negocc_sakura_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3156,6 +3177,13 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
+    "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
+    "negocc_bus_neg_ok": negocc_bus_neg_ok,
+    "negocc_bus_pos_ok": negocc_bus_pos_ok,
+    "negocc_senkou_pos_ok": negocc_senkou_pos_ok,
+    "negocc_timeless_ok": negocc_timeless_ok,
+    "negocc_sakura_ok": negocc_sakura_ok,
     "pain_koshi_ok": pain_koshi_ok,
     "pain_koshi_exp_ok": pain_koshi_exp_ok,
     "pain_ha_ok": pain_ha_ok,

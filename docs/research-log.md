@@ -5682,6 +5682,29 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #567: negative occurrence writes
+
+### 目的
+
+- positive occurrence(#554/#564)は閉じたが、negative occurrence(`昨日宿題終わらなかった`/`終電間に合わなかった`/`試験受からなかった`)は write 自体が None —— 「できなかった/間に合わなかった」の報告は日常頻出
+
+### 変更
+
+- INTRANSITIVE_NEGATIVE_TO_POSITIVE に occurrence 4 動詞の negative 形を追加(終わら/咲か/受から/間に合わ + ませんでした形)
+- parse_negative_occurrence_write 新設: surrogate 経由で positive occurrence 形に復元し、positive frame と同じ particle canonicalization(が/attainment は に)で negative surface を保存
+- intransitive_event_action_parts の occurrence validation を negative 形にも拡張(positive_form 経由で OCCURRENCE_SURFACE_ACTIONS 判定)
+
+### 結果
+
+- `16日前課題終わらなかった` → negative query `課題終わらなかった？` で echo、**positive query `課題終わった？` も negative memory を truthful echo**(lying denial ではない)
+- `バス間に合った？`→`17日前バスに間に合わなかった。`、`選考受かった？`→`18日前選考に受からなかった。`
+- timeless negative は従来設計通り reject(negative_write_time の day-precision 制約)
+- event suite 1043 keys false 0(+7 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 16ms
+
+### honest limitation
+
+- occurrence 4 動詞以外の negative(消えなかった/壊れなかった等)は未対応——同じ機構で拡張可能だが頻度を見て判断
+
 ## 2026-12-12 #566: body-part pain contractions
 
 ### 目的

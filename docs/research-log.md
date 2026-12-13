@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #650: measurement frame + bare measure correction——`体重59kgだった` 融合 corruption 根治
+
+### probe 発見
+
+measurement write が topic に quantity 融合(`体重59kg`)して indexing され、全ての `体重` query から到達不能——write-side corruption。`血圧120`/`体温36.5度` も同型。measure correction(`いや、58kgだった`)は count machinery が回のみ対応で未対応だった。
+
+### 修正
+
+1. measurement frame: 体重/血圧/体温/身長/スコア/点数/血糖値/心拍数 + 数値 + unit(kg/cm/度/点/mmHg/キロ/センチ、optional) + copula を専用 parse——topic は measurement noun、surface は quantity 保持(data そのもの)
+2. bare measure correction: `いや、58kgだった` を unit 検証付きで開通——resolution target が measurement event で unit が一致する場合のみ数値を置換(non-measurement memory の date/count digit を置換する corruption を防ぐ)。event_rewrite kind 新設——surface 置換は既存 machinery
+
+### validation
+
+- event suite 1258 bool keys false 0(1509 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 12ms/query avg 16ms
+
 ## 2026-12-13 #649: `間違えた` correction opener——`あれ、間違えた、Xだった` 開通
 
 ### probe 発見

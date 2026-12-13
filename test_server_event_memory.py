@@ -2589,6 +2589,23 @@ game649_ok = (
 )
 print("game649_ok:", game649_ok, game649_beer, game649_highball, repr(game649_echo))
 
+#650 measurement frame——`体重59kgだった` が topic `体重59kg` に融合して到達不能だった
+# corruption 修正 + bare measure correction(`いや、58kgだった`)unit 検証付き開通。
+post("昨日体重59kgだった")
+game650_index = list(srv.experience_index.get("体重", []))
+game650_fused = srv.experience_index.get("体重59kg", [])
+post("いや、58kgだった")
+game650_corrected = list(srv.experience_index.get("体重", []))
+game650_echo = post("体重の経験は？")
+game650_ok = (
+    any(e == "昨日体重59kgだった" for e in game650_index)
+    and not game650_fused
+    and any(e == "昨日体重58kgだった" for e in game650_corrected)
+    and not any("59kg" in e for e in game650_corrected)
+    and "58kg" in game650_echo
+)
+print("game650_ok:", game650_ok, game650_index, "fused:", game650_fused, game650_corrected, repr(game650_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4815,6 +4832,7 @@ result = {
     "game646_objreplace_ok": game646_ok,
     "game648_barecorr_ok": game648_ok,
     "game649_machigaeta_ok": game649_ok,
+    "game650_measurement_ok": game650_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

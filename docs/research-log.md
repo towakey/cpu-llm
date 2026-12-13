@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #622: inline correction `XじゃなくてY` ——corruption 修正(lying-class、user-listed correction noise gap)
+
+### probe 発見
+
+- `昨日じゃなくて一昨日映画見た` → topic `一昨日映画`+surface `昨日一昨日映画をじゃなくて見た` の garbage corruption
+- `映画じゃなくてドラマを見た` → surface `ドラマを映画じゃなくて見た`——negated clause が memory に混入
+- correction framework(is_correction)は interjection-led(いや/違う/訂正)のみ対応で inline contrastive 形は抜けていた
+
+### 修正
+
+parse_event_write 先頭で `Aじゃなくて/じゃない/ではなく(て)B` を検出し positive remainder B を再帰 parse。`AではなくB` は常に「AでなくB」という対比で B が positive assertion なので lossless。supersede(旧 memory の自動削除)は design-level gap のまま honest limitation として残る——少なくとも記憶される内容は user が truth として表明したもの。`Xじゃない` に rest がない exclamation 形(`すごいじゃない`)は `.+` 必須で no-match、を含む否定文は negated clause が を exclusion で fail し安全。
+
+### validation
+
+- event suite 1225 bool keys false 0(1476 checks)、correction/count/realworld/crowding/weekmonth 無退行、memory scaling 49/49、CPU write avg 13ms/query avg 18ms
+
 ## 2026-12-13 #621: infix/leading question-word strip 一般化(いつ/なんで/誰と)——lying-by-omission class
 
 ### probe 発見

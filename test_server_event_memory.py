@@ -2262,6 +2262,14 @@ game621_nande_echo_ok = "昨日万華鏡を見た" in game621_nande_echo
 print("game621_echo_ok:", game621_echo_ok, repr(game621_itsu_echo))
 print("game621_nande_echo_ok:", game621_nande_echo_ok, repr(game621_nande_echo))
 
+#622 inline correction(XじゃなくてY)——corrupted topic/surface を防ぎ positive remainder を正しく記憶。
+game622_write = post("竹とんぼじゃなくて紙風船を買った")
+game622_echo = post("紙風船買った？")
+game622_echo_ok = "紙風船を買った" in game622_echo
+game622_clean_ok = "じゃなくて" not in game622_write and "竹とんぼ" not in game622_write
+print("game622_echo_ok:", game622_echo_ok, repr(game622_echo))
+print("game622_clean_ok:", game622_clean_ok, repr(game622_write))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4454,6 +4462,8 @@ result = {
     "game620_doko_echo_ok": game620_doko_echo_ok,
     "game621_echo_ok": game621_echo_ok,
     "game621_nande_echo_ok": game621_nande_echo_ok,
+    "game622_echo_ok": game622_echo_ok,
+    "game622_clean_ok": game622_clean_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

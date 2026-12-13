@@ -2417,6 +2417,14 @@ ARRANGED_FUTURE_VERBS = {
 
 
 def parse_event_write(content):
+    # inline correction `昨日じゃなくて一昨日映画見た`/`映画じゃなくてドラマを見た`: the contrastive
+    # `AじゃなくてB` asserts B positively — but without intervention the negated clause fuses into
+    # the topic/surface (`昨日一昨日映画をじゃなくて見た`) and corrupts the memory. strip the
+    # negated clause and parse the positive remainder. supersede of the corrected memory is
+    # the documented design-level gap — the old memory is not auto-deleted here
+    inline_correction = re.match(r"^[^をは？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?(?P<rest>.+)$", content.strip())
+    if inline_correction and inline_correction.group("rest"):
+        return parse_event_write(inline_correction.group("rest"))
     # leading `まだ` on negative-completion writes (`まだ宿題をやってないんだ`) is an aspect
     # adverb, not part of the topic — without stripping it the object frame fuses it into
     # the topic (`まだ宿題`) and every later topic query denies a memory that exists.

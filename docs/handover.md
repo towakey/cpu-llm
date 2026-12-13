@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#621時点)
+## 最新状態(2026-12-13、#622時点)
 
+- #622追加: inline correction(XじゃなくてY)のcorruption修正——negated clauseをstripしpositive remainderを記憶。supersedeはdesign-level残件。user-listed correction noise gapの一部閉鎖。
 - #621追加: infix/leading question-word strip一般化(映画いつ見た？/なんで映画見た？/映画誰と見た？)——event surfaceはquestion wordを含まないのでstripは常にlossless。fixture collision再発(紙芝居)——grep 0厳格確認をmemoryに強調記録。
 - #620追加: query-side frontier 開始——(1)って/なんて/は topic-marker strip(garbage query surface corruption修正) (2)よね/でしょ confirmation query (3)leading どこで/誰と strip(lying-by-omission修正)。write飽和によりquery側へ重心移動。
 - #619追加: emotion/release/occurrence batch(めげ/くじけ/目覚め/ホッと/上がった/宿題出た/成績出た)。mega-probe36件でpass29——coverage深さ確認。落ちた両義除外・へこんだ不整合(凹んだはparse)は設計メモ。

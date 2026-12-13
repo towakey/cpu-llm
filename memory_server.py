@@ -3108,6 +3108,33 @@ def parse_event_write(content):
     # reject into honest fallback instead of indexing a garbage fused topic behind a false ack
     if match and re.search(r"[^てで][てで].", match.group("topic")):
         match = None
+    if match and match.groupdict().get("place") and not match.groupdict().get("subject") and re.fullmatch(r"[ぁ-んー]{1,6}(?:で|に|へ)", match.group("place")):
+        # hiragana-only "places" are object-internal particles, never real locations — real
+        # pre-object places are proper nouns written in kanji/katakana (`図書館で`), while
+        # `おでんを食べた` backtracks into place `おで` + garbage topic `ん`. re-fuse the
+        # contiguous object or the memory indexes under a fragment no query can reach
+        fused_topic = match.group("place") + match.group("topic")
+
+        class _RefusedObjectMatch:
+            __slots__ = ("_m", "_topic")
+
+            def __init__(self, m, topic):
+                self._m, self._topic = m, topic
+
+            def group(self, name, *args):
+                if name == "topic":
+                    return self._topic
+                if name == "place":
+                    return None
+                return self._m.group(name, *args)
+
+            def groupdict(self):
+                d = self._m.groupdict()
+                d["place"] = None
+                d["topic"] = self._topic
+                return d
+
+        match = _RefusedObjectMatch(match, fused_topic)
     if match and not is_future_time_word(match.group("time") or ""):
         topic = canonical_event_topic(match.group("topic"))
         if topic is None:
@@ -4748,6 +4775,11 @@ def parse_event_correction(content):
     # stripping exposes the bare correction (`パスタだった`) — otherwise the replacement shape
     # consumes `そう` as an object and acks without effect
     raw_rest = re.sub(r"^そう(?:なん|ん)?じゃなくて[、]?", "", raw_rest)
+    # contrastive correction clause (`焼き肉じゃなくてしゃぶしゃぶだった`): the negated object
+    # is the user's discarded claim — same strip as the inline-write path (#622), exposing
+    # the replacement `しゃぶしゃぶだった` for the bare-object machinery. without it the whole
+    # clause is one over-long noun, nothing matches, and the stale object keeps being reported
+    raw_rest = re.sub(r"^[^をはがにへ？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?", "", raw_rest)
     rest = normalize_event_text(raw_rest)
     movement_count_matches = (
         (EVENT_MOVEMENT_COUNT_CORRECTION_RE.fullmatch(rest), False),

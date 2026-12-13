@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #646: hiragana fake-place split 修正——object fragment corruption の根治 + contrastive correction strip
+
+### probe 発見(correction 多用 realistic 会話)
+
+`いや、焼き肉じゃなくてしゃぶしゃぶだった` の correction を追っていたら write 側の根本原因を発見: `昨日おでんを食べた` が place `おで` + topic `ん` の fragment に split され canonical `昨日んをおで食べた` に corruption。`おにぎり`→`ぎりをおに食べた` も同型——pre-object place optional group が object-internal の で/に を fake place として greedy capture する systematic bug。実在地名(図書館で/スーパーで)は正しく動いていたが、ひらがな object は無差別に broken だった。
+
+### 修正
+
+1. hiragana-only place の再融合——実在 pre-object place は proper noun で kanji/katakana 必須、ひらがなのみの "place" は object-internal particle でありえない。`おでん`/`おにぎり` が正しく単一 topic に
+2. contrastive correction clause strip——correction pipeline が `XじゃなくてYだった` の negated clause ごと1 noun として扱い object-replace に到達しなかった問題に、inline write(#622)と同型の strip を追加。clean な会話では correction が正しく動くことを確認
+
+### 未解決(正直な記録)
+
+correction は minimal/noise 混入の両方の直接 probe では動くが、event suite の共有状態(数百 fixture の discourse 履歴)下では fail する——discourse-state interaction が残る。実運用の長い会話でも発生しうるため設計級残件として記録。`2kmだった`/`59kgだった` の measure correction も未対応(回 count のみ)。
+
+### validation
+
+- event suite 1255 bool keys false 0(1506 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 19ms
+
 ## 2026-12-13 #645: companion lexicon kanji/collective 拡張 + 久しぶりに lead-adverb strip
 
 ### probe 発見(weekend/leisure multi-turn)

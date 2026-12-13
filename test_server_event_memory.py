@@ -2526,6 +2526,25 @@ game645_ok = (
 )
 print("game645_ok:", game645_ok, game645_index, repr(game645_echo), game645_index2, repr(game645_echo2), "hijack:", game645_hijack)
 
+#646 hiragana-place fake split 修正——`おでんを食べた`/`おにぎりを食べた` が
+# place `おで`+topic `ん` の fragment に split され到達不能だった systematic corruption。
+# ひらがな-only place は object-internal particle であり実在地名ではない(kanji/katakana 地名は維持)。
+post("昨日おでんを食べた")
+game646_index = list(srv.experience_index.get("おでん", []))
+game646_echo = post("おでん食べた？")
+game646_frag = srv.experience_index.get("ん", []) or srv.experience_index.get("ぎり", [])
+post("昨日おにぎりを食べた")
+game646_index2 = list(srv.experience_index.get("おにぎり", []))
+game646_echo2 = post("おにぎり食べた？")
+game646_ok = (
+    any(e == "昨日おでんを食べた" for e in game646_index)
+    and "昨日おでんを食べた" in game646_echo
+    and not game646_frag
+    and any(e == "昨日おにぎりを食べた" for e in game646_index2)
+    and "昨日おにぎりを食べた" in game646_echo2
+)
+print("game646_ok:", game646_ok, game646_index, repr(game646_echo), "frag:", game646_frag, game646_index2, repr(game646_echo2))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4749,6 +4768,7 @@ result = {
     "game643_hiruyasumi_ok": game643_ok,
     "game644_meal_copula_ok": game644_ok,
     "game645_companion_ok": game645_ok,
+    "game646_objreplace_ok": game646_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

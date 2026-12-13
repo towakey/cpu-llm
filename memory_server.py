@@ -2762,6 +2762,15 @@ def parse_event_write(content):
     # bare-verb habitual (`毎朝走ってる`/`毎日泳いでる`): closed te-form lexicon, verbatim
     # storage, indexed under the verb stem like the intransitive frames. transitive entries
     # (食べて/飲んで) are objectless-habit readings — still verbatim, no object inference
+    # object-ful variant (`毎日野菜食べてる`/`毎朝コーヒー飲んでる`): the object is captured
+    # verbatim before the te-form — no particle insertion, the whole surface stays as-written.
+    # indexed under the OBJECT (retrieval key — `野菜食べてる？` queries the object habit)
+    habitual_object = re.fullmatch(
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:を)?(?P<te>食べて|飲んで|読んで|聞いて|見て)る(?:の)?。?",
+        normalized,
+    )
+    if habitual_object and len(habitual_object.group("object")) >= 2 and canonical_event_topic(habitual_object.group("object")) is not None:
+        return habitual_object.group("object"), normalized
     habitual_verb = re.fullmatch(
         r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<te>走って|泳いで|働いて|通って|遊んで|歩いて|飲んで|食べて|読んで|書いて|聞いて|見て)る(?:の)?。?",
         normalized,
@@ -6085,6 +6094,13 @@ def parse_positive_intransitive_casual_event_query(content):
         freq_parsed = parse_event_write(probe)
         if freq_parsed:
             return freq_parsed[0], freq_parsed[1], explicit_time
+    # bare progressive habitual-object probe (`豆腐食べてる？`): no frame parses it, but the
+    # habitual-object frame accepts it with any frequency prepended — the frequency is a
+    # retrieval key only; the echo answers with the full verbatim surface either way
+    if re.search(r"(?:てる|ている)$", probe):
+        habitual_probe = parse_event_write("毎日" + probe)
+        if habitual_probe:
+            return habitual_probe[0], habitual_probe[1], explicit_time
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
@@ -6156,17 +6172,29 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             return True
         # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
         # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that
-        # frame. the echo answers with the full verbatim surface either way
-        habitual_strip = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", event_rest)
-        if not explicit_time and habitual_strip and habitual_strip.group("habitual_rest") == query_rest:
-            return True
+        # frame. strip the frequency prefix from BOTH sides before comparing: cross-frequency
+        # queries (`毎朝` write vs `毎日` probe) and bare queries then match on the shared
+        # remainder. the echo answers with the full verbatim surface either way
+        habitual_event = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", event_rest)
+        if not explicit_time and habitual_event:
+            query_habitual = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", query_rest)
+            query_compare = query_habitual.group("habitual_rest") if query_habitual else query_rest
+            if habitual_event.group("habitual_rest") == query_compare:
+                return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:
             return True
         return False
     query_object = query_parts[0] or ""
     object_suffix_match = bool(query_object) and len(query_object) >= 2 and (event_parts[0] or "").endswith(query_object)
-    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match:
+    # frequency frames are not objects: habitual memories (`毎朝走ってる`) carry 毎日/毎朝… in
+    # the naive parts split's object slot, so a cross-frequency or freq-probe query must not
+    # hard-reject on the mismatch — the action comparison below is the real check
+    freq_object_pair = bool(
+        re.fullmatch(r"毎日|毎朝|毎晩|毎週|毎月", query_parts[0] or "")
+        and re.fullmatch(r"毎日|毎朝|毎晩|毎週|毎月", event_parts[0] or "")
+    )
+    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match and not freq_object_pair:
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
         # contradict the stored quantity — the surface answer shows the truth either way, while
         # a hard rejection denies experiences that exist (lying class)

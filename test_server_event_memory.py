@@ -2144,6 +2144,17 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
+post("毎日寒天食べてる")
+game610_tofu_echo = post("寒天食べてる？")
+game610_echo_ok = game610_tofu_echo == "毎日寒天食べてる。"
+game610_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("毎日野菜食べてる", "毎晩ゼリー食べてる", "毎日アイス食べてる")
+)
+print("game610_echo_ok:", game610_echo_ok, repr(game610_tofu_echo))
+print("game610_parse_ok:", game610_parse_ok)
+
 #608 bare-verb habitual(毎朝走ってる)——closed te-form lexicon、verbatim、stem index。
 post("毎朝走ってる")
 game608_hashiru_echo = post("走ってる？")
@@ -3893,6 +3904,8 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game610_echo_ok": game610_echo_ok,
+    "game610_parse_ok": game610_parse_ok,
     "game608_exact_echo_ok": game608_exact_echo_ok,
     "game608_echo_ok": game608_echo_ok,
     "game608_parse_ok": game608_parse_ok,

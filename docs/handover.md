@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#609時点)
+## 最新状態(2026-12-13、#610時点)
 
+- #610追加: object-ful habitual(毎日野菜食べてる)+matcher両側freq-strip+parts path freq-object例外。habitual系は write/query ともほぼ完成——残りは object verb 拡張と exact-object-form query。
 - #609追加: exact-form habitual query(毎朝走ってる？)開通——freq-prefix probe bare parse。#608 limitation解消、habitual両形echo完成。
 - #608追加: bare-verb habitual(毎朝走ってる)+present progressive query開通。EVENT_INTRANSITIVE_PROGRESSIVEにpresent自動生成——intransitive query解決はaction-keyed regexでoracle不要と判明。coverage census: write-side 96%で実用飽和。
 - #607追加: te-chain multi-event split は negative result で revert——**既存設計は chain verbatim 記憶+chain-aware matcher(te_chain_parse_ok pin 群)だった**。handover の「split必要な設計級」記載は不正確。残存 gap は chain frame の pattern coverage(suru-chain 買い物して帰った 等)。再挑戦は ACTIVITY_TE_ACTIONS/chain frame 拡張から。

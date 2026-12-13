@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #610: object-ful habitual(毎日野菜食べてる) + habitual matcher 整合
+
+### 変更
+
+- write frame: `(freq)(object)(を)?(te)る` —— object verbatim capture(particle insertion なし)、object index。closed te lexicon(食べて/飲んで/読んで/聞いて/見て)
+- query: bare progressive probe(`豆腐食べてる？`)は 毎日 prepend を retrieval key として parse(#606 の してる probe と同パターン)
+- **matcher の両側 freq-strip**: cross-frequency probe(毎日)と stored(毎朝)の mismatch で game608 が退行——freq prefix を event/query 両側から strip して比較に統一
+- **parts path の freq-object 例外**: `semantic_event_action_parts` が freq word を object slot に入れるため cross-freq query が hard-reject されていた——両側 freq の場合は object mismatch reject を skip(action 比較が真のチェック)
+
+### validation
+
+- event suite 1202 bool keys false 0(1453 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 11ms/query avg 16ms
+
 ## 2026-12-13 #609: exact-form habitual query(毎朝走ってる？)開通——#608 limitation 解消
 
 ### 変更

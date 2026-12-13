@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #571: nominalized-event が-drop (`Xことあった`)
+
+### 目的
+
+- `いいことあった`/`悪いことあった`/`変なことあった` は が-form のみ通り contraction が None —— 日常の出来事報告で頻出
+
+### 変更
+
+- koto_drop frame 新設: `(?P<topic>...{1,10}こと)(?P<verb>あった|ありました)` —— こと-final nominal は movement object になりえないため suffix 自体が安全弁(weather/emergence と同構造)
+
+### 結果
+
+- `28日前いいことあった` → canonical `28日前いいことがあった` で保存、が-form query echo、経験 listing も開通
+- `仕事あった`(事-final、こと ではない)は従来通り honest unknown、future reject
+- event suite 1064 keys false 0(+6 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 4ms/query 14ms
+
+### honest limitation
+
+- contraction query `いいことあった？` は weather/emergence と同じく honest unknown(query 側 が-drop canonicalization は design-level、全 contraction 系に共通の残件)
+
 ## 2026-12-13 #570: symptom-emergence が-drop
 
 ### 目的

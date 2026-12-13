@@ -2502,6 +2502,18 @@ def parse_event_write(content):
         if emergence_time:
             emergence_surface = canonical_time_word(emergence_time) + emergence_surface
         return emergence_drop.group("topic"), emergence_surface
+    # nominalized-event が-drop (`いいことあった`/`変なことあった`): こと-final nominals are
+    # never movement objects, so the suffix alone keeps the frame unambiguous — same safety
+    # shape as the weather/emergence lexica. canonicalized with が like the explicit writes
+    koto_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,10}こと)(?P<verb>あった|ありました)(?:の)?。?", normalized)
+    if koto_drop:
+        koto_time = koto_drop.group("time")
+        if koto_time and is_strictly_future_write_time(koto_time):
+            return None
+        koto_surface = koto_drop.group("topic") + "が" + koto_drop.group("verb")
+        if koto_time:
+            koto_surface = canonical_time_word(koto_time) + koto_surface
+        return koto_drop.group("topic"), koto_surface
     # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
     # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
     # optional in casual speech. canonical particle is verb-class dependent: が for

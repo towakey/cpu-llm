@@ -1886,6 +1886,25 @@ print("emergence_seki_ok:", emergence_seki_ok)
 print("emergence_parse_ok:", emergence_parse_ok)
 print("emergence_future_ok:", emergence_future_ok)
 print("emergence_movement_ok:", emergence_movement_ok)
+#571 nominalized-event が-drop: `いいことあった`/`悪いことあった` canonicalize to `Xことがあった`
+# — the こと suffix keeps the frame unambiguous (nominalized events are never movement objects)
+koto_iikoto_write = post("28日前いいことあった")
+koto_iikoto_ok = post("いいことがあった？") == "28日前いいことがあった。"
+koto_iikoto_exp_ok = "28日前いいことがあった" in post("いいことの経験は？")
+koto_warukoto_write = post("28日前悪いことあった")
+koto_warukoto_ok = post("悪いことがあった？") == "28日前悪いことがあった。"
+koto_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日変なことあった", "嫌なことあった", "昨日珍しいことあった", "楽しいことあった")
+)
+koto_future_ok = srv.parse_event_write("明日いいことあった") is None
+koto_shigoto_ok = srv.parse_event_write("昨日仕事あった") is None
+print("koto_iikoto_ok:", koto_iikoto_ok)
+print("koto_iikoto_exp_ok:", koto_iikoto_exp_ok)
+print("koto_warukoto_ok:", koto_warukoto_ok)
+print("koto_parse_ok:", koto_parse_ok)
+print("koto_future_ok:", koto_future_ok)
+print("koto_shigoto_ok:", koto_shigoto_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3247,6 +3266,12 @@ result = {
     "emergence_parse_ok": emergence_parse_ok,
     "emergence_future_ok": emergence_future_ok,
     "emergence_movement_ok": emergence_movement_ok,
+    "koto_iikoto_ok": koto_iikoto_ok,
+    "koto_iikoto_exp_ok": koto_iikoto_exp_ok,
+    "koto_warukoto_ok": koto_warukoto_ok,
+    "koto_parse_ok": koto_parse_ok,
+    "koto_future_ok": koto_future_ok,
+    "koto_shigoto_ok": koto_shigoto_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

@@ -2292,6 +2292,15 @@ game625_prog_ok = "昨日顕微鏡を見ていた" in game625_prog_echo
 print("game625_kana_ok:", game625_kana_ok, repr(game625_kana_echo))
 print("game625_prog_ok:", game625_prog_ok, repr(game625_prog_echo))
 
+#626 negative-state verification query(まだXやってない？)——frame prepend が write-side strip anchor を破壊し topic に adverb 融合していた lying denial 修正。
+post("まだ固定資産税を払ってない")
+game626_echo = post("まだ固定資産税払ってない？")
+game626_echo_ok = "固定資産税を払ってない" in game626_echo
+game626_infix_echo = post("固定資産税まだ払ってない？")
+game626_infix_ok = "固定資産税を払ってない" in game626_infix_echo
+print("game626_echo_ok:", game626_echo_ok, repr(game626_echo))
+print("game626_infix_ok:", game626_infix_ok, repr(game626_infix_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4490,6 +4499,8 @@ result = {
     "game624_noise_ok": game624_noise_ok,
     "game625_kana_ok": game625_kana_ok,
     "game625_prog_ok": game625_prog_ok,
+    "game626_echo_ok": game626_echo_ok,
+    "game626_infix_ok": game626_infix_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

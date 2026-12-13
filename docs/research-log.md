@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #626: negative-state verification query(まだXやってない？)——lying denial 修正(user-listed negative state gap)
+
+### server-flow probe 発見
+
+- `まだ宿題やってない？` → `まだ宿題の経験はまだ覚えていません`——**memory 存在下での lying denial**。原因: parse_negative_casual_event_query が frame(昨日)を prepend してから parse_event_write に投げるため、write 側の leading-まだ strip anchor(行頭)が破壊され adverb が topic `まだ宿題` に融合
+- `宿題まだやってない？` infix も同根
+- positive query `宿題やった？` は negative memory を正しく echo(既存 #567 動作確認)
+
+### 修正
+
+negative query preprocessing で まだ/全然/ぜんぜん/全く/まったく を位置に関係なく strip——negative-completion 文末が保証されている文脈ではこれらは常に pure aspect adverb で strip は lossless。topic noun にこれらを含む rare case は accepted risk。
+
+### validation
+
+- event suite 1231 bool keys false 0(1482 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 23ms
+
 ## 2026-12-13 #625: query endings(かな/かしら/よねっけ) + long-form progressive-past matcher normalization
 
 ### probe 発見

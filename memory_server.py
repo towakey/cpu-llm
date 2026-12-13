@@ -5962,6 +5962,12 @@ def parse_negative_casual_event_query(content):
     if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:か)?？$", content):
         return None
     probe = re.sub(r"(?:か)?？$", "", content)
+    # aspect adverbs (`まだ宿題やってない？`/`宿題まだやってない？`): the write side strips these
+    # only at sentence start, but the negative-query path prepends a frame (`昨日まだ…`) which
+    # defeats that anchor and fuses the adverb into the topic — retrieval then denies a memory
+    # that exists. in negative-completion sentences these adverbs are pure aspect markers
+    # wherever they appear, so stripping loses nothing
+    probe = re.sub(r"まだ|全然|ぜんぜん|全く|まったく", "", probe)
     frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or not event_is_negative(parsed[1]):

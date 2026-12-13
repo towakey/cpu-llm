@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#625時点)
+## 最新状態(2026-12-13、#626時点)
 
+- #626追加: negative-state verification query(まだXやってない？)のlying denial修正——negative query pathのframe prependがwrite-side strip anchorを破壊していた。negative state gapのverification側閉鎖。
 - #625追加: query endings(かな/かしら/よねっけ) strip + long-form progressive-past matcher normalization——映画を見ていた memory が simple query に echo。contracted てた/でた は て/で-stem plain past 衝突で除外(documented remaining)。
 - #623追加(negative result): interjection-led correction stripはrevert——correction pipelineが既にambiguity-aware conservativeで処理済み。probe方法論教訓: correction系は必ずserver flow(HTTP)でprobe。
 - #624追加: positive-correction fallback+filler noise strip——違う、X/いや、あの、Xでpositive content記憶開通。try-original-first設計(interjection-noise経路保護)。negative guardでpipeline領域を侵さず。supersedeはdesign-level残件。

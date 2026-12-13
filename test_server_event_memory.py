@@ -2149,6 +2149,7 @@ post("毎朝走ってる")
 game608_hashiru_echo = post("走ってる？")
 game608_echo_ok = game608_hashiru_echo == "毎朝走ってる。"
 game608_exact_echo = post("毎朝走ってる？")
+game608_exact_echo_ok = game608_exact_echo == "毎朝走ってる。"
 game608_parse_ok = all(
     srv.parse_event_write(surface) is not None
     for surface in ("毎日泳いでる", "毎朝働いてる", "毎日読んでる")
@@ -3892,6 +3893,7 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game608_exact_echo_ok": game608_exact_echo_ok,
     "game608_echo_ok": game608_echo_ok,
     "game608_parse_ok": game608_parse_ok,
     "game606_habit_echo_ok": game606_habit_echo_ok,

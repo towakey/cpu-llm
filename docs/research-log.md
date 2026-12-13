@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #609: exact-form habitual query(毎朝走ってる？)開通——#608 limitation 解消
+
+### 変更
+
+`parse_positive_intransitive_casual_event_query` に freq-prefix probe の bare parse 追加——freq word は frame そのものなので 昨日 prepend は habitual frame を壊す。#608 で documented limitation だった exact-form query が開通: `毎朝走ってる？` → `毎朝走ってる。`(verbatim 完全一致 path)。bare-form と併せて両形 echo。
+
+### validation
+
+- event suite 1200 bool keys false 0(1453 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 17ms
+
 ## 2026-12-13 #608: bare-verb habitual(毎朝走ってる) + present progressive query 開通
 
 ### 変更

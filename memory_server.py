@@ -6078,6 +6078,13 @@ def parse_positive_intransitive_casual_event_query(content):
         return None
     probe = match.group("body")
     explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    # habitual queries (`毎朝走ってる？`): the frequency word IS the frame — prepending 昨日
+    # breaks the habitual write frame. freq-prefixed probes parse bare, and the stored
+    # habitual surface matches verbatim in the parts-less path
+    if re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", probe):
+        freq_parsed = parse_event_write(probe)
+        if freq_parsed:
+            return freq_parsed[0], freq_parsed[1], explicit_time
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):

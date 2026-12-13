@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#637時点)
+## 最新状態(2026-12-13、#638時点)
 
+- #638追加: agentful passive index key統一——`上司に怒鳴られた`がfull verb keyでquery stemと不一致、passive memory全般がdenialだったlying解消。#577 fixtureがstructural pinのみでecho未検証だった潜伏bug。
 - #637追加: やっぱりfiller+casual negative retraction(てない)開通——TE_NEGATIVE_GODAN table(25動詞)で音便逆変換。correction noise gapの中核(casual retractionは`てない`支配的)を閉鎖。pipeline自体は完動作と判明しgapはnormalizeのみだった。
 - probe分析メモ(#636後): `違う、行ってない` negative-specifier retraction は design gap——normalize_te_negative が てない→なかった に書き換えるが godan 音便 stem(行ってない→行かった)は ungrammatical で fail(documented line4255)。真正解は音便逆変換 table(行って→行かなかった等)だが morphology 設計級。bare 違う 単体の retract は ambiguity で意図的非対応。`違う、Xなかった` 形式の specifier は pipeline 経路あり——音便さえ解決すれば開通見込み。
 - #636追加: hesitation filler correction——`えーと、違う、一昨日だった`redate/`えっと、嘘`delete開通。filler(えっと/あのー/うーん)strip反復量化+correction-prefix testにも適用。correction noise gapの主要variant解消。

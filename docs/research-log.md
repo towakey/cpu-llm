@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #638: agentful passive index key 統一——passive class 全般の lying 解消
+
+### probe 発見
+
+`昨日上司に怒鳴られた` write 後の `怒鳴られた？`/`怒鳴られたっけ` が全て denial——passive memory 存在下の lying-by-omission。agentless passive(#577)は stem-indexed(`怒鳴られ`)で echo が動くが、agentful frame(`Xに怒られた`)は full inflected form(`怒鳴られた`)を topic に使い query-side stem key と構造的に一致しなかった。#577 fixture が structural-pin のみで echo を検証していなかったため潜伏。
+
+### 修正
+
+agentful passive frame の topic を stem 化(ました/た strip)——agentless/query 両側と一致的。全 passive 動詞(怒鳴る/褒める/叱る/呼ぶ/誘う/頼む/濡れる/謝る/感謝/癒す等)で write→yes/no loop 開通。
+
+### validation
+
+- event suite 1247 bool keys false 0(1498 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 12ms/query avg 23ms
+
 ## 2026-12-13 #637: やっぱり filler + casual negative retraction(てない)開通
 
 ### probe 発見

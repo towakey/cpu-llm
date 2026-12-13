@@ -2415,6 +2415,15 @@ game637_te_neg_events = list(srv.experience_index.get("ピクニック", []))
 game637_te_neg_ok = any("行かなかった" in e for e in game637_te_neg_events) and not any(e.endswith("行った") for e in game637_te_neg_events)
 print("game637_te_neg_ok:", game637_te_neg_ok, game637_te_neg_events)
 
+#638 agentful passive index key——stem-indexed に統一し query echo 開通。
+# 修正前は full inflected form key で全 passive memory が denial だった(lying-by-omission)。
+post("昨日取引先に誘われた")
+game638_index = srv.experience_index.get("誘われ", [])
+game638_echo = post("誘われた？")
+game638_echo2 = post("誘われたっけ")
+game638_ok = bool(game638_index) and "昨日取引先に誘われた" in game638_echo and "昨日取引先に誘われた" in game638_echo2
+print("game638_ok:", game638_ok, game638_index, repr(game638_echo), repr(game638_echo2))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4630,6 +4639,7 @@ result = {
     "game636_filler_uso_ok": game636_uso_ok,
     "game637_yappari_ok": game637_ok,
     "game637_te_negative_ok": game637_te_neg_ok,
+    "game638_passive_echo_ok": game638_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

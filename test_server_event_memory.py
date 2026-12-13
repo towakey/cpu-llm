@@ -1002,6 +1002,15 @@ date_daypart_compound_parse_ok = all((
     srv.parse_event_write("昨日の夜11時に寝た") == ("寝", "昨日11時に寝た"),
     srv.parse_event_write("明日の朝早く起きる") == ("起き", "明日早く起きる予定"),
 ))
+#615 無事 corruption 修正(裸 無事 が garbage topic 化していた)+ manner adverb strip 拡張
+buji_corruption_fixed = srv.parse_event_write("昨日無事終わった") != ("無事", "昨日無事が終わった")
+manner_adverb_strip_ok = all((
+    srv.parse_event_write("昨日無事退院した") == ("退院", "昨日退院した"),
+    srv.parse_event_write("昨日いきなり疲れた") == ("疲れ", "昨日疲れた"),
+    srv.parse_event_write("昨日ついつい寝てた") == ("寝", "昨日寝てた"),
+    srv.parse_event_write("昨日しっかり寝た") == ("寝", "昨日寝た"),
+    srv.parse_event_write("昨日がっつり食べた") is not None,
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4365,6 +4374,8 @@ result = {
     "daypart_compound_dropwo_parse_ok": daypart_compound_dropwo_parse_ok,
     "daypart_compound_ambiguous_rejected": daypart_compound_ambiguous_rejected,
     "date_daypart_compound_parse_ok": date_daypart_compound_parse_ok,
+    "buji_corruption_fixed": buji_corruption_fixed,
+    "manner_adverb_strip_ok": manner_adverb_strip_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

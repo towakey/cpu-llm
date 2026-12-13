@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #615: 無事 corruption 修正 + manner adverb strip 拡張
+
+### probe 発見
+
+- **lying-class**: `無事終わった` → `('無事', '昨日無事が終わった')` garbage topic+nonsense surface。lead adverb strip は 無事に のみ対象で裸 無事 が occurrence frame に落ちていた
+- 他 adverb probe 16 件は全て honest-None(corruption なし)——裸 終わった/着いた は topicless design で正しい fallback
+- lead adverb strip は lossy-but-truthful の documented design(ずっと寝てた→寝てた は真)。変更しない
+
+### 変更
+
+- strip lexicon の 無事に を 無事に? に——裸 無事 も strip され corruption 消滅
+- manner adverb 追加: いきなり/だんだん/ついつい/思いっきり/しっかり/がっつり/たっぷり/ばっちり/少しずつ/どんどん——従来 honest-None だった高頻度 casual adverb 群が strip 経由で開通
+
+### validation
+
+- event suite 1211 bool keys false 0(1462 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 15ms
+
 ## 2026-12-13 #614: suru-chain(買い物して帰った/勉強して寝た)開通——#607 指針の chain frame 拡張
 
 ### probe 発見

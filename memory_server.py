@@ -797,6 +797,7 @@ EVENT_DROP_WO_ACTIONS = (
     "かきました", "かいた",
     "出しました", "出した", "休みました", "休んだ",
     "引きました", "引いた",
+    "焦がしました", "焦がした", "炊きました", "炊いた",
     "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "ひきました", "ひいた",
     "やりました", "やった",
@@ -2585,12 +2586,17 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
         normalized,
     )
     if occurrence:
         occurrence_time = occurrence.group("time")
         if occurrence_time and is_strictly_future_write_time(occurrence_time):
+            return None
+        # bare-verb inputs (`昨日終わった` with no subject noun) backtrack the regex into
+        # time-as-topic — `昨日が終わった` fabricates nonsense, and the implicit subject is
+        # genuinely unknown, so reject instead of canonicalizing corruption
+        if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
             return None
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました")
         occurrence_particle = "に" if attainment else "が"

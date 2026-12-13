@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#582時点)
+## 最新状態(2026-12-13、#583時点)
 
 - #556追加: **wo-drop batch 5+passive intransitive**——`借りた`/`貸した`/`運転した`/`畳んだ`/`降りた`、`振られた`/`怒られた`/`褒められた`。
 - #557追加: **te-compound fusion guard**——wo-dropのmedial te/de topic(`カレー食べて映画見た`)を拒否。te-compoundのaction-specific yes/no queryは設計級残件(multi-event split必要)。query側coverageは深部まで到達確認。
@@ -12,6 +12,7 @@
 - #560追加: **directional te-iku**——`買ってきた`/`食べてきた`→中核event canonical。`ちゃいました`/`じゃったよ`対応。`行ってきた`はni-drop不変。
 - #561追加: **negative movement/potential**——`昨日学校行かなかった`→`学校に行かなかった`canonical、ら抜き`寝れなかった`。timeless negativeは設計上reject。symptom states(`頭痛い`)は設計級残件。
 - #562追加: **companion ni-drop**——`友達とコンビニ行った`のfusion修正。social writesはほぼ全対応済みと確認。
+- #583追加: **food/home batch+time-as-topic guard+干渉机制解明**——occurrence腐った/余った/散らかった/片付いた、wo-drop焦がした/炊いた開通。bare-verb input`昨日終わった`のtime-as-topic nonsense canonical(全occurrence共通pre-existing corruption)をguardでhonest unknown化。**fixture干渉の机制を解明**: retrieval正しくgeneration/copy層で汚染——wrong echoは直前queryがreconsolidateしたepisodeのcopy(cache contamination)。positive echoのdeterministic化が次の根源修正候補。
 - #582追加: **entertainment batch**——release_drop lexicon frame(`続編出た`/`レア出た`)、passive発売/ネタバレ、wo-drop引いた、intransitive負けた開通。`映画泣いた`/`勝てた`は安全側unknown維持。
 - #581追加: **work/school batch**——passive配属/評価/注意、wo-drop休んだ/出した開通。`課題出した`topic修正。fixture collisionで`レポート`使用時に無関係echoが退行する実例を発見・記録(fixtureは無使用noun必須の実証)。
 - #580追加: **sleep/body batch**——`目覚まし鳴った`/`肌荒れた`/`寝違えた`/`汗かいた`開通。`寝つけなかった`wo-drop corruption発見・compound verb設計級残件として記録。
@@ -67,7 +68,7 @@
 - 教訓追加: `とと`をparticle重複guardに入れると`おととい`/`友達ととても`を踏む自明なfalse positive——battery即検出。guardはを/は/が/に/へのみ。残件: `カレーいつだっけ！`(語尾！when-query、positive-confirmation filterとの絡み、marginal)
 - 運用注意: heredoc escaping事故はpatch file方式で回避継続中——backtickはbashに喰われるので日本語comment入りpatchはwrite tool必須。#479でindex-guard無し初回実装がbirthday regressionを起こしbattery検出(出力を読んでからcommitのmemory rule通り)
 
-テスト規模: event suite **1372 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
+テスト規模: event suite **1378 checks false 0**、correction/count correction 0 false、realworld 82/82、weekmonth全pass、crowding 20/20+7/7、memory scaling 49/49、reliability pass。
 
 ### #456-#466の成果(前々回の区切り)
 

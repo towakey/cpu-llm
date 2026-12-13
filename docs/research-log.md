@@ -5682,6 +5682,40 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #583: food/home batch + time-as-topic guard + 干渉机制解明
+
+### 目的
+
+- `牛乳腐った`/`おかず余った`/`部屋散らかった`/`片付いた` occurrence、`鍋焦がした`/`米炊いた` wo-drop が write None
+- probe 中に pre-existing corruption class を発見: bare-verb input(`昨日終わった`等subject noun なし)で regex が backtrack し time語を topic に取り込む `昨日が終わった` という nonsense canonical を全 occurrence verb で製造していた
+
+### 変更
+
+- occurrence verbs += 腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました
+- wo-drop verbs += 焦がした|焦がしました|炊いた|炊きました
+- **time-as-topic guard**: positive occurrence frame で topic が EVENT_TIME_PATTERN に完全一致する場合は reject——implicit subject は genuinely unknown なので canonicalize せず honest unknown(全 occurrence verb 共通の構造修正)。既存 fixture はこの corrupt 挙動に依存していないことを grep で確認済み
+- `乾いた`は`喉乾いた`既存 fixture(symp_nodo)との canonical conflict のため batch から除外
+
+### fixture 干渉の机制解明(重要)
+
+#581 からの未解明問題(fixture 追加で無関係 echo が arbitrary な wrong event を返す)を instrumentation で追跡:
+
+1. **retrieval は正しい**——topic extraction・experience_index lookup・topic_events 全て正しい event を返しているのに response は wrong event。corruption は filtering でも retrieval でもなく downstream
+2. wrong echo `昨日講演会を聞いた`は**直前の query が reconsolidate した episode**——copy cache contamination: prompt-episode matching が borderline のとき、model は current episode ではなく最近 reconsolidate された別 episode を copy する
+3. fixture 位置依存性は neural state の数値 noise が borderline matching を flip するため——rewrite は retrieval/index 層ではなく generation/copy 層の問題
+4. negative yes/no query は既に deterministic reply channel(`unknown_reply`経路)を使っているが、positive experience echo は reconsolidate+generate 経路のまま——この asymmetry が残存 lying-class の源泉
+
+次実験候補: positive experience echo の deterministic 化(canonical_event_text から answer 抽出)——copy-confusion class を根源遮断できる。fixture は今回末尾配置で回避(1378 checks false 0)したが、これは対症療法。
+
+### 結果
+
+- event suite 1378 checks false 0(1127 bool +251、+6 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write/query 実用域維持
+
+### honest limitation
+
+- positive echo の neural copy 依存は残存——deterministic 化は #584 候補
+- `洗濯物乾いた`は`喉乾いた`conflict 回避のため未対応(occurrence 乾いたを入れると symp canonical が変わる)
+
 ## 2026-12-13 #582: entertainment batch
 
 ### 目的

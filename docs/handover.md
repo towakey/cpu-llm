@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#641時点)
+## 最新状態(2026-12-13、#642時点)
 
+- #642追加: お-prefixed daypart strip——`昨日のお昼は牛丼だった`のcopula meal fusion修正(1語追加)。volitional `鍋にしよう`はhonest fallback残件。
 - #641追加: occurrence leading-place抽出(`amazonで荷物が届いた`のplace融合で到達不能memory)+主object frame te-chain guard。matcherにpre-flat で-adjunct strip追加——flat化後は名詞境界消失の罠。に-place融合(symptom frame経由)は残件。
 - #640追加: transitivity-pair cross-form echo——`熱を出した`writeに`熱出た？`queryがdenialする広いlying class解消。同一イベントがを-write(他動詞canonical)とcontraction query(自動詞canonical)で2形状を持つ構造。normalized-flat比較をparts比較より前に配置(18 pair bounded table)。subject-bearing bare query・canonical語順(object-first)は設計級残件。
 - #639追加: suru frame te-chain fusion guard——`起きて歯磨きした`のgarbage topic遮断。fixture collisionでpolarity_suru退行をbattery検出しtopic変更で解消——exact-equality pinはsubstring pinで防げない干渉を受ける実例。

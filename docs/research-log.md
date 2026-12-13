@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #642: お-prefixed daypart strip——copula meal fusion 修正
+
+### probe 発見(cooking/food multi-turn)
+
+`昨日のお昼はラーメンだった` → topic `のお昼はラーメン` に融合——daypart strip(#612 系)が `お昼` の お-prefix 未対応で、融合 topic のまま copula frame に到達し到達不能 memory + false ack。`の昼は`/`の夜は` は既に正しく strip されていた。
+
+### 修正
+
+daypart strip alternation に `お昼` 追加(1語)。write canonical は `昨日牛丼だった` に正規化、echo 開通。
+
+### 副次 probe 観察(未修正・honest 側)
+
+- `今夜は鍋にしよう` volitional/intention は honest fallback(coverage gap)
+- `明日の朝はパンを買う` は正しく記憶されるが timeless `パン買う？` は documented 設計級
+- `卵焼きを失敗した` に `卵焼き作った？` の denial は意味不一致で defensible(verb 非同義)
+
+### validation
+
+- event suite 1251 bool keys false 0(1502 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 20ms/query avg 20ms
+
 ## 2026-12-13 #641: occurrence leading-place extraction + object frame te-chain guard
 
 ### probe 発見(errand/money multi-turn)

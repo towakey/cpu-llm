@@ -2464,6 +2464,19 @@ game641_ok = (
 )
 print("game641_ok:", game641_ok, game641_index, repr(game641_echo), "fused:", game641_fused, repr(game641_chain_resp), "chain:", game641_chain_stored)
 
+#642 お-prefixed daypart strip——`昨日のお昼は牛丼だった` が topic `のお昼は牛丼` に融合する corruption。
+post("昨日のお昼は牛丼だった")
+game642_index = list(srv.experience_index.get("牛丼", []))
+game642_echo = post("牛丼だった？")
+game642_fused = any("お昼" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game642_ok = (
+    any("牛丼だった" in e for e in game642_index)
+    and not game642_fused
+    and "牛丼" in game642_echo
+    and "覚えていません" not in game642_echo
+)
+print("game642_ok:", game642_ok, game642_index, repr(game642_echo), "fused:", game642_fused)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4683,6 +4696,7 @@ result = {
     "game639_te_chain_guard_ok": game639_ok,
     "game640_transitivity_echo_ok": game640_ok,
     "game641_occurrence_place_ok": game641_ok,
+    "game642_ohiru_copula_ok": game642_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

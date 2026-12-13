@@ -6561,7 +6561,9 @@ def canonical_user_text(content):
         time_word, future = tq
         time_word = canonical_time_word(time_word, future=future)
         return time_word + time_query_suffix(time_word, future)
-    casual_eq = parse_temporal_experience_query(content) or parse_count_experience_query(content) or parse_experience_casual_query(content)
+    # count before temporal: count is strictly more specific (requires 何回) and temporal greedily
+    # swallows the count infix into its topic (`昨日何回映画を見た？` -> `何回映画`), a lying-class denial
+    casual_eq = parse_count_experience_query(content) or parse_temporal_experience_query(content) or parse_experience_casual_query(content)
     if casual_eq:
         return casual_eq + "の経験は？"
     if qm:
@@ -7020,7 +7022,7 @@ class Handler(BaseHTTPRequestHandler):
                         plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", c)
                         if plan_eq and not is_time_plan_query_topic(plan_eq.group(1)):
                             eq = plan_eq
-                    casual_eq = parse_temporal_experience_query(c) or parse_count_experience_query(c) or parse_experience_casual_query(c)
+                    casual_eq = parse_count_experience_query(c) or parse_temporal_experience_query(c) or parse_experience_casual_query(c)
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)

@@ -2139,6 +2139,13 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#595 count query shadow fix——temporal parserがcount infixをtopic `何回映画`にgreedy swallowしていたlying-class denial。count parseをtemporalより先に(何回はcount queryのintentそのもの、pure temporal queryは含まないので安全)。
+post("40日前マンガを3回読みました")
+game595_timelead_ok = post("40日前何回マンガを読んだ？") == "40日前マンガを3回読みました。"
+game595_ha_ok = post("40日前は何回マンガを読んだ？") == "40日前マンガを3回読みました。"
+print("game595_timelead_ok:", game595_timelead_ok)
+print("game595_ha_ok:", game595_ha_ok)
+
 #594 negative-occurrence query fix(correction_action_matches polarity normalization + full-action passing——`繋がる`語幹吸収 bug) + weather拡張(虹/初雪/あった/起きた) + occurrence(吠えた/逃げた)。
 game594_nega_write = post("40日前ネット繋がらなかった")
 game594_nega_query = post("ネット繋がった？")
@@ -3698,6 +3705,8 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game595_timelead_ok": game595_timelead_ok,
+    "game595_ha_ok": game595_ha_ok,
     "game594_nega_echo_ok": game594_nega_echo_ok,
     "game594_jishin_ok": game594_jishin_ok,
     "game594_parse_ok": game594_parse_ok,

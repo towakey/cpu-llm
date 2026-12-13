@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #595: count query shadow修正(temporal greedy swallow)
+
+### 目的
+
+- probe で発見: `昨日何回映画を見た？` が記憶存在下で `何回映画の経験はまだ覚えていません`——fabricated topic `何回映画` を含む nonsense denial(lying-class)
+
+### 根因
+
+- canonical_user_text/handler の parse chain は temporal → count の順。parse_temporal_experience_query が count infix を greedy に topic へ吞み込む(`昨日何回映画を見た？` → topic `何回映画`)。count parser 自体は timelead/ha/infix 全対応済みだったが到達しない
+
+### 変更
+
+- chain を count-first に(2箇所)。count regex は全て `何回` を必須とし、pure temporal query は `何回` を含まないので shadow 方向は一方向のみ——交換は安全
+
+### 確認
+
+- `昨日何回映画を見た？`/`昨日は何回映画を見た？`/`映画を何回見た？` 全て counted memory echo。temporal(`いつ`)/experience query は無退行
+- count answer は retimed/counted_event_text による deterministic compose——#586 時点で generation 非依存と確認。count 系の frontier はこれで閉じた
+
+### validation
+
+- event suite 1160 bool keys false 0(1411 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 16ms/query avg 17ms
+
 ## 2026-12-13 #594: negative-occurrence query denial修正(splitter語幹吸収 bug) + weather/occurrence batch
 
 ### 目的

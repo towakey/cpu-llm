@@ -1850,6 +1850,22 @@ print("negocc2_kizu_neg_ok:", negocc2_kizu_neg_ok)
 print("negocc2_kizu_pos_ok:", negocc2_kizu_pos_ok)
 print("negocc2_data_pos_ok:", negocc2_data_pos_ok)
 print("negocc2_parse_ok:", negocc2_parse_ok)
+#569 body-part fatigue: `目が疲れた` opens through the symptom frame verb list (が-form write+query
+# like 電車が遅れた), `目疲れた` contractions through intransitive entries — same pattern as the #566
+# pain batch. cross-form fragmentation (write が-form, query contraction) stays a documented limitation
+fatigue_me_write = post("24日前目が疲れた")
+fatigue_me_ga_ok = post("目が疲れた？") == "24日前目が疲れた。"
+fatigue_me_exp_ok = "24日前目が疲れた" in post("目の経験は？")
+fatigue_kata_write = post("23日前肩疲れた")
+fatigue_kata_ok = post("肩疲れた？") == "23日前肩疲れた。"
+fatigue_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日体が疲れた", "首疲れました", "昨日足疲れた", "体が疲れました", "昨日首が疲れた")
+)
+print("fatigue_me_ga_ok:", fatigue_me_ga_ok)
+print("fatigue_me_exp_ok:", fatigue_me_exp_ok)
+print("fatigue_kata_ok:", fatigue_kata_ok)
+print("fatigue_parse_ok:", fatigue_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3201,6 +3217,10 @@ result = {
     "negocc2_kizu_pos_ok": negocc2_kizu_pos_ok,
     "negocc2_data_pos_ok": negocc2_data_pos_ok,
     "negocc2_parse_ok": negocc2_parse_ok,
+    "fatigue_me_ga_ok": fatigue_me_ga_ok,
+    "fatigue_me_exp_ok": fatigue_me_exp_ok,
+    "fatigue_kata_ok": fatigue_kata_ok,
+    "fatigue_parse_ok": fatigue_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #569: body-part fatigue + person-subject symptom guard
+
+### 目的
+
+- `目が疲れた`/`目疲れた` は日常頻出の体調報告だが write 自体が None
+
+### 変更
+
+- symptom frame verb list に 疲れた/疲れました 追加(が-form write+query は 電車が遅れた と同じ機構で自動開通)
+- EVENT_INTRANSITIVE_ACTION_TOPICS に が-less contraction 10 エントリ + が-form 5 エントリ(目/体/肩/首/足)
+- **潜伏 bug 修正**: symptom frame が person-subject experiencer(`彼が疲れた`)を乗っ取り topic を人物にしていた——normalize_event_text が は→が 変換するため `彼は疲れた` すら symptom frame に入り topic `彼` の garbage event になっていた(疲れたを verb list に入れて初めて顕在化)。EVENT_COMPANION_CORE guard で人物 subject は intransitive frame に委譲
+
+### 結果
+
+- `24日前目が疲れた` → `目が疲れた？` echo、`23日前肩疲れた` → `肩疲れた？` echo、parse 5 面開通
+- `44日前彼は疲れた` が topic `疲れ` に正しく戻る(correction suite の依存経路)
+- event suite 1052 keys false 0(+4 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 11ms/query 19ms
+
+### honest limitation
+
+- 行為変更容易注意: guard により `彼が遅れた`/`彼が届いた` 等 person+occurrence 動詞の組合せは honest unknown に変わった(従来は topic `彼` の誤 indexing)。テスト依存なし・意味的にこちらが安全側
+- cross-form fragmentation(write が-form/query contraction)は #566 と同じ設計 limitation
+- `道に迷った` は MOVEMENT_PAST_ACTIONS 追加だけでは開通せず(destination lexicon 等の深部制約)——設計級残件
+- が-less `熱出た`/`鼻水出た` は 出た が movement 動詞でもあるため generic が-drop は危険(`会社出た` collision)——noun lexicon 限定なら可能だが未実装
+
 ## 2026-12-13 #568: negative occurrence completion
 
 ### 目的

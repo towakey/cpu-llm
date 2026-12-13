@@ -878,6 +878,10 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "手痛い": "手", "手が痛い": "手", "手痛かった": "手", "手が痛かった": "手",
     "耳痛い": "耳", "耳が痛い": "耳", "耳痛かった": "耳", "耳が痛かった": "耳",
     "酔っ払った": "酔っ払", "酔っ払いました": "酔っ払", "酔った": "酔い", "酔いました": "酔い",
+    "目疲れた": "目", "目疲れました": "目", "体疲れた": "体", "体疲れました": "体",
+    "肩疲れた": "肩", "肩疲れました": "肩", "首疲れた": "首", "首疲れました": "首",
+    "足疲れた": "足", "足疲れました": "足", "目が疲れた": "目", "体が疲れた": "体",
+    "肩が疲れた": "肩", "首が疲れた": "首", "足が疲れた": "足",
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
@@ -2517,7 +2521,12 @@ def parse_event_write(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
+    # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
+    # the verb, not the event topic — the intransitive frame indexes these under the verb
+    # stem. without the guard the symptom frame hijacks them into person-topic events
+    if symptom and re.fullmatch(EVENT_COMPANION_CORE, symptom.group("topic")):
+        symptom = None
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None

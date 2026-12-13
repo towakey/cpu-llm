@@ -7153,6 +7153,10 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("time:" + time_word)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_time_events(time_word, future_query, query_subject)
+                            # deterministic echo — same copy-confusion hole as the experience path
+                            canonical_time_echo = canonical_time_event_text(time_word, time_events, future_query, query_subject)
+                            if "\n応答: " in canonical_time_echo and "◆" in canonical_time_echo:
+                                unknown_reply = canonical_time_echo.split("\n応答: ", 1)[1].split("◆", 1)[0]
                     elif subject_eq or eq or casual_eq:
                         query_subject = None
                         if subject_eq:
@@ -7213,6 +7217,15 @@ class Handler(BaseHTTPRequestHandler):
                             bump_importance("event:" + event_topic)
                             if RECONSOLIDATION_ENABLED:
                                 reconsolidate_experience(event_topic, query_subject, topic_events)
+                            # deterministic echo: retrieval already selected the exact truthful events,
+                            # and generation only copies the canonical episode — but under copy-cache
+                            # crowding the model can copy a DIFFERENT recently-reconsolidated episode
+                            # (wrong-event echo = lying, see #583). the negative yes/no path is already
+                            # deterministic for the same reason; compose the answer from the canonical
+                            # constructor instead of trusting the copy
+                            canonical_echo = canonical_event_text(event_topic, topic_events, query_subject)
+                            if "\n応答: " in canonical_echo and "◆" in canonical_echo:
+                                unknown_reply = canonical_echo.split("\n応答: ", 1)[1].split("◆", 1)[0]
                     elif c.rstrip("。！!") in NOISE_REPLIES or re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", c.rstrip("。！!")) in NOISE_REPLIES:
                         noise_key = c.rstrip("。！!")
                         unknown_reply = NOISE_REPLIES.get(noise_key) or NOISE_REPLIES[re.sub(r"^(?:それじゃ|じゃあ|じゃ)[、]?", "", noise_key)]

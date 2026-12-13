@@ -5682,6 +5682,37 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #584: positive/time experience echo deterministic化(copy-confusion根源修正、lying-class)
+
+### 目的
+
+- #583で解明した copy-confusion の根源修正——retrieval が正しいのに generation が wrong event を返す lying-class を構造的に遮断する
+
+### 背景机制(#583調査の結論)
+
+- experience/time query の echo は reconsolidate で canonical episode を copy cache に seed → generation が copy する設計だった
+- copy cache crowding 下では prompt-episode matching が borderline になり、model が current episode ではなく直近 reconsolidate された別 episode を copy する(copy contamination)——wrong echo は常に real memory 内の別 event で arbitrary に見えるが実は直前 query の episode
+- fixture 位置依存性は neural state の数値 noise が borderline matchingを flip するためで、retrieval/index 層は無実
+
+### 変更
+
+- positive experience echo: retrieval 済みの correct events から canonical_event_text で answer を構成し deterministic に返答(generation バイパス)
+- time query echo(`Xは何をした？`系): 同様に canonical_time_event_text から deterministic 構成
+- negative yes/no query は既に deterministic だった——本修正で asymmetry を解消
+- generation 出力は元々 canonical episode の verbatim copy であり、deterministic 構成は同じ文字列を**確実に**返すだけ——出力契約は不変
+
+### 検証(決定的実験)
+
+- #583で干渉が発生していた fixture 配置(home583 block を jitsuha 前)に戻して full suite 実行——**1378 checks false 0**。修正前は同じ配置で noise_canonical/kotoshi_surface_ok が arbitrary wrong event を返していた。copy-confusion 遮断を実証
+- 初回実行で bare_wkday/compound_date が退行——time query branch が同じ hole を持っていたためで、同修正を適用して解消(whack-a-mole ではなく同根因の対処)
+- correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49
+
+### 残存 exposure(honest limitation)
+
+- knowledge/fact query(`Xは？`→`Yです。`)と count query(`何回`)は依然 generation copy 依存——同じ contamination class の理論的 exposure あり。ただし battery 上は安定しており、fact は episode が distinct で発現しにくい可能性。必要なら同パターンで deterministic 化可能
+- free-form 会話応答は generation のまま(これは copy ではなく生成なので対象外)
+- CPU latency は query で generation を skip する分むしろ改善するはず——bench で確認
+
 ## 2026-12-13 #583: food/home batch + time-as-topic guard + 干渉机制解明
 
 ### 目的

@@ -2114,6 +2114,31 @@ print("ent582_gacha_ok:", ent582_gacha_ok)
 print("ent582_make_ok:", ent582_make_ok)
 print("ent582_parse_ok:", ent582_parse_ok)
 print("ent582_coexist_ok:", ent582_coexist_ok)
+#583 food/home batch: occurrence += 腐った/余った/散らかった/片付いた、wo-drop += 焦がした/炊いた。
+# 構造修正: bare-verb input(`昨日終わった`)がregex backtrackでtime-as-topic(`昨日が終わった`)に
+# corruption していた pre-existing bug class を guard で honest unknown 化(全 occurrence verb 共通)
+home583_gyunyu_write = post("39日前牛乳腐った")
+home583_gyunyu_ok = post("牛乳腐った？") == "39日前牛乳が腐った。"
+home583_okazu_write = post("39日前おかず余った")
+home583_okazu_ok = post("おかず余った？") == "39日前おかずが余った。"
+home583_kome_write = post("39日前米炊いた")
+home583_kome_ok = post("米炊いた？") == "39日前米を炊いた。"
+home583_timeguard_ok = all(
+    srv.parse_event_write(surface) is None
+    for surface in ("昨日終わった", "昨日散らかった", "昨日片付いた", "昨日咲いた", "昨日壊れた")
+)
+home583_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日部屋散らかった", "部屋片付いた", "昨日鍋焦がした", "昨日洗濯物乾いた" if False else "牛乳腐りました", "おかず余りました")
+)
+home583_nodo_preserved = srv.parse_event_write("昨日喉乾いた") == ("喉", "昨日喉乾いた")
+print("home583_gyunyu_ok:", home583_gyunyu_ok)
+print("home583_okazu_ok:", home583_okazu_ok)
+print("home583_kome_ok:", home583_kome_ok)
+print("home583_timeguard_ok:", home583_timeguard_ok)
+print("home583_parse_ok:", home583_parse_ok)
+print("home583_nodo_preserved:", home583_nodo_preserved)
+
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -2744,31 +2769,6 @@ concurrent_write_index_ok = all(
     text in srv.experience_index.get("記録" + marker, [])
     for text, marker in zip(concurrent_write_texts, ("一", "二", "三", "四"))
 )
-#583 food/home batch: occurrence += 腐った/余った/散らかった/片付いた、wo-drop += 焦がした/炊いた。
-# 構造修正: bare-verb input(`昨日終わった`)がregex backtrackでtime-as-topic(`昨日が終わった`)に
-# corruption していた pre-existing bug class を guard で honest unknown 化(全 occurrence verb 共通)
-home583_gyunyu_write = post("39日前牛乳腐った")
-home583_gyunyu_ok = post("牛乳腐った？") == "39日前牛乳が腐った。"
-home583_okazu_write = post("39日前おかず余った")
-home583_okazu_ok = post("おかず余った？") == "39日前おかずが余った。"
-home583_kome_write = post("39日前米炊いた")
-home583_kome_ok = post("米炊いた？") == "39日前米を炊いた。"
-home583_timeguard_ok = all(
-    srv.parse_event_write(surface) is None
-    for surface in ("昨日終わった", "昨日散らかった", "昨日片付いた", "昨日咲いた", "昨日壊れた")
-)
-home583_parse_ok = all(
-    srv.parse_event_write(surface) is not None
-    for surface in ("昨日部屋散らかった", "部屋片付いた", "昨日鍋焦がした", "昨日洗濯物乾いた" if False else "牛乳腐りました", "おかず余りました")
-)
-home583_nodo_preserved = srv.parse_event_write("昨日喉乾いた") == ("喉", "昨日喉乾いた")
-print("home583_gyunyu_ok:", home583_gyunyu_ok)
-print("home583_okazu_ok:", home583_okazu_ok)
-print("home583_kome_ok:", home583_kome_ok)
-print("home583_timeguard_ok:", home583_timeguard_ok)
-print("home583_parse_ok:", home583_parse_ok)
-print("home583_nodo_preserved:", home583_nodo_preserved)
-
 server.shutdown()
 server.server_close()
 

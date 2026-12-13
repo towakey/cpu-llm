@@ -2144,6 +2144,19 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#600 壊した wo-drop(`お腹壊した`のtopic融合corruption——composite register-miss同クラス) + passive(刺された/噛まれた) + stem(吐いた)。
+post("40日前ケータイ壊した")
+game600_kowashi_ok = post("ケータイ壊した？") == "40日前ケータイを壊した。"
+post("40日前蚊に刺された")
+game600_sasareta_ok = post("刺された？") == "40日前蚊に刺された。"
+game600_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日蜂に刺された", "昨日犬に噛まれた", "昨日吐いた")
+)
+print("game600_kowashi_ok:", game600_kowashi_ok)
+print("game600_sasareta_ok:", game600_sasareta_ok)
+print("game600_parse_ok:", game600_parse_ok)
+
 #599 occurrence `あった`(happening/existence——`同窓会あった`/`卵あった`の高頻度hole) + `どこもに` corruption修正(negative-polarity indefiniteはにも順——`どこにも行かなかった`)。
 post("昨日どこも行かなかった")
 game599_dokomo_ok = post("どこも行かなかった？") == "昨日どこにも行かなかった。"
@@ -3782,6 +3795,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game600_kowashi_ok": game600_kowashi_ok,
+    "game600_sasareta_ok": game600_sasareta_ok,
+    "game600_parse_ok": game600_parse_ok,
     "game599_dokomo_ok": game599_dokomo_ok,
     "game599_ni_intact_ok": game599_ni_intact_ok,
     "game599_atta_unknown_ok": game599_atta_unknown_ok,

@@ -5682,6 +5682,32 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #600: 壊した corruption + passive(刺された/噛まれた) + stem(吐いた)
+
+### 目的
+
+- probe 継続: `お腹壊した` → topic `お腹壊` corruption(composite register-miss 同クラス——壊した が wo-drop 未登録で suru-fallback が食う)、`蚊に刺された`/`犬に噛まれた` passive 未登録、`吐いた` bare stem 未登録
+
+### 変更
+
+- EVENT_DROP_WO_ACTIONS += 壊した/壊しました(`お腹を壊した`/`パソコンを壊した`——canonical を-insertion は正しい日本語)
+- passive += 刺された/刺されました/噛まれた/噛まれました(passive frame の design 通り topic=verb、agent は surface に保持)
+- stem map += 吐いた/吐きました(bare objectless——verbatim 記憶)
+
+### honest limitation
+
+- `インフルなった`/`コロナなった`(Xなった becoming-state)は非対応——に-insertion canonicalization は新規 semantic 判断を含むので慎重に。頻度は高いので将来候補
+
+### 修正経緯
+
+- passive regex に最初追加したが、既存 passive 動詞(振られた等)は intransitive stem map で stem indexing される設計で query path も stem を期待する——full-verb topic では query が届かない。intransitive stem map 追加に変更し indexing 一貫性を確保。dedicated passive regex(怒鳴られた等)は agent に必須の動詞用で別役割
+
+### validation
+
+- event suite 1180 bool keys false 0(1431 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 16ms/query avg 16ms
+
 ## 2026-12-13 #599: どこもに corruption修正 + occurrence `あった` negative result(revert)
 
 ### ship: どこもに corruption 修正

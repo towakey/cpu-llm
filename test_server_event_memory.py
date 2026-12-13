@@ -2315,6 +2315,15 @@ game628_echo = ""
 game628_echo_ok = any(e.startswith("昨日") for e in srv.experience_index.get("縄跳び", []))
 print("game628_echo_ok:", game628_echo_ok, srv.experience_index.get("縄跳び", []))
 
+#629 casual cancellation(Xはやめた/Xはキャンセルした)——は-particle+やめたをcandidate-gate保護付きで開通。
+post("来週花見に行く")
+post("花見はやめた")
+game629_echo = post("予定を教えて")
+# structural pin: cancellation must DELETE the future event from the index — the listing
+# tail-slice could pass vacuously when farther-future fixture plans dominate it
+game629_echo_ok = not any("花見" in e for e in srv.experience_index.get("花見", [])) and not srv.experience_index.get("花見")
+print("game629_echo_ok:", game629_echo_ok, srv.experience_index.get("花見", []), repr(game629_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4517,6 +4526,7 @@ result = {
     "game626_infix_ok": game626_infix_ok,
     "game627_echo_ok": game627_echo_ok,
     "game628_echo_ok": game628_echo_ok,
+    "game629_echo_ok": game629_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -4359,8 +4359,16 @@ def parse_event_cancellation(content):
     # active cessation (`歯医者をキャンセルした`/`やっぱり歯医者をやめた`) — cancellation vocabulary
     # is unambiguous; やめた alone is ambiguous with habit-quitting (`タバコをやめた`) so it needs
     # the decision prefix. same exactly-one-future-candidate gate as the wa-cancel below
-    active_cancel = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:を)?(?P<verb>キャンセルした|キャンセルしました|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
-    if active_cancel and (active_cancel.group("verb").startswith("キャンセル") or decision_prefix or prefix):
+    active_cancel = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<ac_part>を|は)?(?P<verb>キャンセルした|キャンセルしました|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
+    # `旅行はやめた` — the は-marked topic with a cancellation verb is the casual cancellation
+    # frame; habit-quitting (`タバコをやめた`) stays safe because the exactly-one-future-candidate
+    # gate below finds no plan for the habit object and the write path stores it as an event
+    # nominalized cessation (`配送センターから帰るのをやめた` — "stopped doing X") is a different
+    # cancellation shape owned by the nominal parsers below: a topic ending in の is the
+    # nominalizer fused to the verb phrase, never a noun — reject here so the flow falls through
+    if active_cancel and active_cancel.group("topic").endswith("の"):
+        active_cancel = None
+    if active_cancel and (active_cancel.group("verb").startswith("キャンセル") or decision_prefix or prefix or active_cancel.group("ac_part")):
         ac_topic = active_cancel.group("topic")
         ac_candidates = [e for e in (experience_index.get(ac_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
         ac_groups = {}

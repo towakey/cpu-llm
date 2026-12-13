@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #629: casual cancellation(Xはやめた/Xはキャンセルした)——stale-plan misleading 修正
+
+### multi-turn probe 発見
+
+planning 対話 simulation: postponement(延期)+supersede は既存実装が正しく動く一方、`旅行はやめた` 後も `予定を教えて` が旅行を列挙し続ける stale-memory misleading を発見。cancellation parser は 中止になった/キャンセルになった passive 形と を+decision-prefix 付き やめた のみで、は-particle の casual cancellation が抜けていた——`Xはやめた` は casual で最高頻度の cancel 形。
+
+### 修正
+
+active_cancel regex に は particle 追加+explicit particle(を/は)あれば やめた を prefix なしで受理。habit-quitting(タバコをやめた)との ambiguity は exactly-one-future-candidate gate が構造的に保護——habit object に future plan は存在せず candidate なしで write path に fall-through し event として正しく記憶される。
+
+### 修正過程の退行と guard
+
+初版は nominalized cessation(配送センターから帰るのをやめた)を横取りし 8 pin 退行——active_cancel が topic `Xの`+を で match し candidate なし return None が nominal parser への fall-through を遮断していた。topic endswith の guard で reject し fall-through 復旧。battery 検出の実例。
+
+### validation
+
+- event suite 1234 bool keys false 0(1485 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 15ms/query avg 17ms
+
 ## 2026-12-13 #628: bare-daypart discourse binding(朝ジョギングもした in 昨日 frame)——multi-turn probe 発見の interaction bug
 
 ### 発見経緯

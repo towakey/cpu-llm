@@ -2032,6 +2032,25 @@ print("emo578_aseri_ok:", emo578_aseri_ok)
 print("emo578_ochikomi_ok:", emo578_ochikomi_ok)
 print("emo578_hotto_ok:", emo578_hotto_ok)
 print("emo578_parse_ok:", emo578_parse_ok)
+#579 money/arrival batch: occurrence verbs += 貯まった/始まった、passive entries += 振り込まれた、
+# money-arrival lexicon frame — `給料入った` was misrouting to movement `給料に入った` (nonsense:
+# salary is not a building) until the lexicon frame won first
+money579_kyuryo_write = post("35日前給料入った")
+money579_kyuryo_ok = post("給料入った？") == "35日前給料が入った。"
+money579_point_write = post("35日前ポイント貯まった")
+money579_point_ok = post("ポイント貯まった？") == "35日前ポイントが貯まった。"
+money579_furikomi_write = post("35日前振り込まれた")
+money579_furikomi_ok = post("振り込まれた？") == "35日前振り込まれた。"
+money579_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日セール始まった", "昨日ボーナス入った", "還付金入った", "昨日給料が入った", "昨日振り込まれました")
+)
+money579_movement_ok = srv.parse_event_write("昨日コンビニ入った") == ("コンビニ", "昨日コンビニに入った")
+print("money579_kyuryo_ok:", money579_kyuryo_ok)
+print("money579_point_ok:", money579_point_ok)
+print("money579_furikomi_ok:", money579_furikomi_ok)
+print("money579_parse_ok:", money579_parse_ok)
+print("money579_movement_ok:", money579_movement_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3434,6 +3453,11 @@ result = {
     "emo578_ochikomi_ok": emo578_ochikomi_ok,
     "emo578_hotto_ok": emo578_hotto_ok,
     "emo578_parse_ok": emo578_parse_ok,
+    "money579_kyuryo_ok": money579_kyuryo_ok,
+    "money579_point_ok": money579_point_ok,
+    "money579_furikomi_ok": money579_furikomi_ok,
+    "money579_parse_ok": money579_parse_ok,
+    "money579_movement_ok": money579_movement_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

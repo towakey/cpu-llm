@@ -868,6 +868,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "誘われた": "誘われ", "誘われました": "誘われ", "頼まれた": "頼まれ", "頼まれました": "頼まれ",
     "謝られた": "謝られ", "謝られました": "謝られ", "感謝された": "感謝され", "感謝されました": "感謝され",
     "裏切られた": "裏切られ", "裏切られました": "裏切られ", "騙された": "騙され", "騙されました": "騙され", "だまされた": "だまされ",
+    "振り込まれた": "振り込まれ", "振り込まれました": "振り込まれ",
     "頭痛い": "頭痛", "頭痛かった": "頭痛", "頭が痛い": "頭", "頭が痛かった": "頭",
     "お腹すいた": "お腹", "お腹がすいた": "お腹", "お腹空いた": "お腹", "おなかすいた": "お腹",
     "喉乾いた": "喉", "喉が乾いた": "喉", "喉渇いた": "喉", "のど乾いた": "喉",
@@ -2487,6 +2488,18 @@ def parse_event_write(content):
         if negative_time:
             return existence_negative.group("topic"), canonicalize_surface_time(normalized, negative_time, False)
         return existence_negative.group("topic"), normalized
+    # money-arrival が-drop (`給料入った`/`ボーナス入った`): without the lexicon the movement
+    # ni-drop steals these into `給料に入った` — nonsense (salary is not a building). money
+    # nouns are never movement destinations, so the lexicon keeps the frame unambiguous
+    money_arrival_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>給料|ボーナス|振込|入金|配当|還付金)(?P<verb>入った|入りました)(?:の)?。?", normalized)
+    if money_arrival_drop:
+        money_time = money_arrival_drop.group("time")
+        if money_time and is_strictly_future_write_time(money_time):
+            return None
+        money_surface = money_arrival_drop.group("topic") + "が" + money_arrival_drop.group("verb")
+        if money_time:
+            money_surface = canonical_time_word(money_time) + money_surface
+        return money_arrival_drop.group("topic"), money_surface
     # negative weather/emergence (`昨日雨降らなかった`/`熱が出なかった`): "it did not rain /
     # the fever never came" are episodic negative facts — the positive-only frames above cannot
     # canonicalize them and the generic negative-occurrence machinery cannot host 降った/出た
@@ -2550,7 +2563,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
         normalized,
     )
     if occurrence:

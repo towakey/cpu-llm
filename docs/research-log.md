@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #579: money/arrival batch
+
+### 目的
+
+- `給料入った` が movement ni-drop に横取りされ `給料に入った` の nonsense canonical に(給料は建物ではない)——semantic corruption。`ポイント貯まった`/`セール始まった`/`振り込まれた` は write None
+
+### 変更
+
+- money_arrival_drop frame 新設: lexicon 給料|ボーナス|振込|入金|配当|還付金 × 入った|入りました(money noun は movement destination になりえない)
+- occurrence verbs += 貯まった|始まった(+ました形)
+- intransitive entries += 振り込まれた→振り込まれ
+
+### 結果
+
+- `35日前給料入った` → `給料入った？` echo(canonical `給料が入った`)、movement `コンビニ入った`→`に入った` は無退行
+- event suite 1104 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 22ms
+
+### honest limitation
+
+- `売り切れた` は 売り+切れた に misparse(compound verb 売り切れる が正)——compound lexicon が必要で設計級
+- `支払い済ませた`/`引き落としあった`/`交換してもらった` benefactive/compound は残件
+
 ## 2026-12-13 #578: experiencer-intransitive emotion verbs
 
 ### 目的

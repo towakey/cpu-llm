@@ -2663,6 +2663,19 @@ game654_ok = (
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
 
+#655 composite verb batch——`電車乗り過ごした` が topic `電車乗り過ご` に融合して
+# 到達不能だった corruption。#597 frame に乗り過ごし/寝過ごし/乗り換え間違え追加。
+post("昨日電車乗り過ごした")
+game655_index = list(srv.experience_index.get("電車", []))
+game655_fused = srv.experience_index.get("電車乗り過ご", [])
+game655_echo = post("電車乗り過ごした？")
+game655_ok = (
+    any("乗り過ごした" in e for e in game655_index)
+    and not game655_fused
+    and "乗り過ごした" in game655_echo and "覚えていません" not in game655_echo
+)
+print("game655_ok:", game655_ok, game655_index, "fused:", game655_fused, repr(game655_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4894,6 +4907,7 @@ result = {
     "game652_placecorr_ok": game652_ok,
     "game653_altquery_ok": game653_ok,
     "game654_passive_ok": game654_ok,
+    "game655_composite_ok": game655_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #655: composite verb batch——`電車乗り過ごした` 融合 corruption 修正
+
+probe 残件消化: `電車乗り過ごした` が topic `電車乗り過ご` に融合して到達不能だった corruption。#597 composite frame に乗り過ごし/寝過ごし/乗り換え間違えを追加。bare composite(`寝過ごした`——object なし)は frame 構造上 object 必須で honest fallback のまま(設計級残件)。
+
+### validation
+
+- event suite 1263 bool keys false 0(1514 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #654: passive lexicon batch——`注射された`/`踏まれた`/`押された`/`いじめられた`/`助けられた`
 
 健康 probe で passive coverage の残りが純粋な lexical gap と判明——高頻度 self-log 5 動詞を EVENT_INTRANSITIVE_ACTION_TOPICS に追加。place-bearing passive(`病院で注射された`)も開通。残 probe 級: 複合動詞+object 融合(`電車乗り過ごした`→topic `電車乗り過ご`)、`渋滞にはまった`、intransitive alternative。

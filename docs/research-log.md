@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #621: infix/leading question-word strip 一般化(いつ/なんで/誰と)——lying-by-omission class
+
+### probe 発見
+
+- `映画いつ見た？` → query surface `映画をいつ見た` contamination、`なんで映画見た？`/`映画誰と見た？` も同じ——#620 の leading strip は どこで系+先頭のみで infix の いつ/なんで/誰と が残っていた
+- `いつ映画見た？`/`映画見たのいつ？` 等の casual when-query も同根で不開通
+- `どの/何の/どんな映画見た？` content question は honest-None が正しい(システムは内容知識を持たない)
+
+### 設計判断
+
+event surface は question word を決して含まない——なので casual positive query からの strip は常に lossless。echo が truthful surface(date/companion 込み)を返す。 causal question の echo は #539 設計と同じ(memory surface を返し reason 抽出はしない honest limitation)
+
+### validation
+
+- event suite 1223 bool keys false 0(1474 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 24ms/query avg 16ms
+
 ## 2026-12-13 #620: query-side topic-marker strip(映画って見たっけ？/は/なんて)——garbage surface corruption 修正
 
 ### probe 発見(query-side mega-probe)

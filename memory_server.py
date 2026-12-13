@@ -6220,6 +6220,12 @@ def parse_positive_casual_event_query(content):
     # the query surface and denies memories that exist. the echo carries the truthful place/
     # companion either way, so stripping loses nothing — same design as the infix form
     content = re.sub(r"^(?:どこで|誰と|だれと|どこに|どこへ)[、]?(?=.{1,20}(?:た|てる|ている|ました)(?:か)?？$)", "", content)
+    # infix/leading question words (`映画いつ見た？`/`なんで映画見た？`/`映画誰と見た？`): event
+    # surfaces never contain question words, so they can only contaminate the query surface —
+    # the same lying-by-omission class as the leading forms. the echo answers with the truthful
+    # surface (date/companion included) either way. いつも/いつか and count 何回 are not
+    # question words here and stay untouched
+    content = re.sub(r"(?:いつ(?!も|か)|なんで|どうして|何で|誰と|だれと|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point

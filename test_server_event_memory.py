@@ -2253,6 +2253,15 @@ game620_doko_echo_ok = bool(
 )
 print("game620_doko_echo_ok:", game620_doko_echo_ok)
 
+#621 infix/leading question-word strip 一般化(映画いつ見た？/なんで映画見た？/映画誰と見た？)——lying-by-omission class。
+post("昨日万華鏡を見た")
+game621_itsu_echo = post("万華鏡いつ見た？")
+game621_echo_ok = "昨日万華鏡を見た" in game621_itsu_echo
+game621_nande_echo = post("なんで万華鏡見た？")
+game621_nande_echo_ok = "昨日万華鏡を見た" in game621_nande_echo
+print("game621_echo_ok:", game621_echo_ok, repr(game621_itsu_echo))
+print("game621_nande_echo_ok:", game621_nande_echo_ok, repr(game621_nande_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4443,6 +4452,8 @@ result = {
     "game620_ha_echo_ok": game620_ha_echo_ok,
     "game620_yone_echo_ok": game620_yone_echo_ok,
     "game620_doko_echo_ok": game620_doko_echo_ok,
+    "game621_echo_ok": game621_echo_ok,
+    "game621_nande_echo_ok": game621_nande_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

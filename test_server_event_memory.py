@@ -2375,6 +2375,18 @@ game634_echo = post("連絡したっけ")
 game634_ok = any("父に連絡した" in e for e in game634_index) and not game634_garbage and "父に連絡した" in game634_echo
 print("game634_ok:", game634_ok, game634_index, "garbage:", game634_garbage, repr(game634_echo))
 
+#635 correction noise——`あれ、嘘` が bare-嘘 path に届かず撤回が効かない lying を修正。
+# 撤回後は memory が残らず、再 query でも報告されないこと。
+game635_write_resp = post("昨日入れ歯を洗った")
+# copy the list: the index value is the live mutable list — the correction delete mutates
+# it in place, so a bare reference would look empty afterwards even though the write succeeded
+game635_before = list(srv.experience_index.get("入れ歯", []))
+post("あれ、嘘")
+game635_after = list(srv.experience_index.get("入れ歯", []))
+game635_echo = post("入れ歯洗ったっけ")
+game635_ok = bool(game635_before) and not game635_after and "入れ歯を洗った" not in game635_echo
+print("game635_ok:", game635_ok, "before:", game635_before, "after:", game635_after, repr(game635_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4585,6 +4597,7 @@ result = {
     "game632_future_absent_denied": game632_absent,
     "game633_causal_noise_ok": game633_noise_ok,
     "game634_dative_additive_ok": game634_ok,
+    "game635_uso_noise_ok": game635_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

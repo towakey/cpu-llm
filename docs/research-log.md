@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #635: correction noise `あれ、嘘`——撤回経路開通
+
+### multi-turn probe 発見(user-listed correction noise gap の実例)
+
+`昨日入れ歯を洗った` write→`あれ、嘘` が honest-fallback で撤回が効かず、後続 query が撤回済み memory を真として報告し続ける lying。bare `嘘` は動くが、驚き interjection(あれ/あら)prefix が is_correction gate と filler strip の両方で未対応だった。correction pipeline 本体(4677-4683)は filler 処理済みと判明——gate+list の拡張のみで開通。
+
+### 修正
+
+- is_correction gate: leading interjection(あれ/あら/あ/ああ/え/ええ)strip 後に bare-嘘 test
+- filler strip 2箇所(4540/4679)に あれ/あら 追加
+
+### fixture 方法論の教訓
+
+`.get` は live mutable list reference を返す——correction delete が in-place mutation するため、pin が capture した `before` list も空に見える false regression を3回調査した。server は最初から正しく動いていた。correction pin は必ず `list(...)` copy で capture すること。
+
+### validation
+
+- event suite 1242 bool keys false 0(1493 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 16ms
+
 ## 2026-12-13 #634: dative-additive も の topic 融合 corruption 修正
 
 ### multi-turn probe 発見(家族/連絡 domain)

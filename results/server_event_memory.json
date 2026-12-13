@@ -1241,6 +1241,7 @@
   "game632_future_absent_denied": true,
   "game633_causal_noise_ok": true,
   "game634_dative_additive_ok": true,
+  "game635_uso_noise_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

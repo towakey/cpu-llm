@@ -4716,6 +4716,11 @@ DISCOURSE_LAST_TIME_WORD = None
 DISCOURSE_LAST_EVENTS = []
 DISCOURSE_FRAME_SOURCE = None
 DISCOURSE_FRAME_ADJACENT = False
+# single-message client chain state: history-less requests cannot scan back, so continuity is
+# tracked across requests in module state (single-user server — see handler comment)
+DISCOURSE_SM_PREV = None
+DISCOURSE_SM_CHAIN = False
+DISCOURSE_SM_DEPTH = 0
 DISCOURSE_WRITE_ADJACENT_EVENT = None
 DISCOURSE_LAST_FAVORITE_KEY = None
 
@@ -5415,7 +5420,9 @@ def discourse_time_for_event(event):
             return canonical_time
     if DISCOURSE_LAST_TIME_WORD:
         canonical_time = canonical_time_word(DISCOURSE_LAST_TIME_WORD)
-        if canonical_time and is_future_write_time(canonical_time) == future:
+        # 今日 is direction-neutral: `今日何した？` and `今日何する？` share the frame, and the
+        # answer's own tense decides which half of today it belongs to — both are truthful
+        if canonical_time and (is_future_write_time(canonical_time) == future or canonical_time == "今日"):
             return canonical_time
     return ""
 
@@ -6822,7 +6829,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @serialized_request
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT, DISCOURSE_SM_PREV, DISCOURSE_SM_CHAIN, DISCOURSE_SM_DEPTH
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -6852,7 +6859,26 @@ class Handler(BaseHTTPRequestHandler):
                     if not (parse_event_write(content) or parse_event_write_discourse(content) or parse_event_write_multi(content)):
                         break
             else:
-                DISCOURSE_FRAME_ADJACENT = False
+                # single-message clients carry no history, so the scan above can never grant
+                # adjacency — but the frame state is still live in module memory from the
+                # previous request. reproduce the scan semantics across requests: the chain is
+                # alive when the previous processed turn was the frame question itself or a
+                # continuation of write-parseable turns (same shape the scan accepts). shared-
+                # process cross-talk is accepted — this is a single-user personal memory server
+                if DISCOURSE_SM_PREV is not None and DISCOURSE_FRAME_SOURCE is not None and DISCOURSE_SM_PREV == DISCOURSE_FRAME_SOURCE:
+                    DISCOURSE_SM_CHAIN = True
+                    DISCOURSE_SM_DEPTH = 0
+                elif not (
+                    DISCOURSE_SM_CHAIN
+                    and DISCOURSE_SM_DEPTH < 4
+                    and DISCOURSE_SM_PREV
+                    and (parse_event_write(DISCOURSE_SM_PREV) or parse_event_write_discourse(DISCOURSE_SM_PREV) or parse_event_write_multi(DISCOURSE_SM_PREV))
+                ):
+                    DISCOURSE_SM_CHAIN = False
+                    DISCOURSE_SM_DEPTH = 0
+                elif DISCOURSE_SM_CHAIN:
+                    DISCOURSE_SM_DEPTH += 1
+                DISCOURSE_FRAME_ADJACENT = DISCOURSE_SM_CHAIN and DISCOURSE_FRAME_SOURCE is not None
             DISCOURSE_WRITE_ADJACENT_EVENT = None
             if len(frame_user_indices) >= 2:
                 scan_back = 0
@@ -6977,6 +7003,7 @@ class Handler(BaseHTTPRequestHandler):
                     if re.search(r"(?:[?？]|っけ|かな|だっけ)\s*$", c):
                         c = strip_trailing_noise(c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
+                    DISCOURSE_SM_PREV = c
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)

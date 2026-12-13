@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#592時点)
+## 最新状態(2026-12-13、#593時点)
 
+- #593追加: single-message discourse fallback(履歴なし client でも bare answer binding——chain 意味論を module state で再現、noise で break、方向 guard 維持) + 今日 direction-neutral 修正。**utterance-level discourse の主要残件はこれで閉じた**。event suite 1406 checks false 0、全 regression 無退行、scaling 49/49
 - #592追加: te-fusion structural guard(canonical_event_topic が て/で 終わり topic を reject——`猫病院連れて行った`の nonsense canonical `連れてに行った` を遮断)。bare answer anaphora は履歴付き live 処理で既に動作すると判明——残件は single-message client 用 fallback のみ。event suite 1401 checks false 0、全 regression 無退行、scaling 49/49
 - #591追加: companion lexicon(親友/フレンド/夫/妻/彼氏/クラスメート——companion+suruは設計級でなくlexicon不足だった) + 複合動詞 wo-drop(受け取った/見逃した/揃えた/祝った/あげた——topic融合corruption修正) + occurrence 当たった + emergence せき/アレルギー。event suite 1399 checks false 0、全 regression 無退行、scaling 49/49
 - #590追加: tech/household batch(wo-drop += 捨てた/焼いた/淹れた/入れた/直した、occurrence += 繋がった/できた、negative occurrence 繋がらなかった開通) + `バグ直した` topic corruption 修正。event suite 1395 checks false 0、全 regression 無退行、scaling 49/49

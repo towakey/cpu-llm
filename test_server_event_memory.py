@@ -2139,6 +2139,41 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#593 single-message discourse fallback: 履歴なし client でも bare answer binding が効くことを確認(chain/break/方向guard/今日neutral)。
+d593_q = post("明日何する？")
+d593_a = post("雪山に行く")
+d593_confirm = post("明日の予定は？")
+# echo format puts the time prefix only on the first event, so verify binding structurally:
+# timeless future forms cannot be stored at all without binding — a time-prefixed stored
+# event is proof the discourse frame attached
+game593_bind_future_ok = any(e.startswith("明日") for e in srv.experience_index.get("雪山", []))
+d593q2 = post("昨日何した？")
+d593a2 = post("彫刻を見た")
+d593a2b = post("根付も買った")
+d593c2 = post("昨日の出来事は？")
+game593_bind_past_chain_ok = any(e.startswith("昨日") for e in srv.experience_index.get("彫刻", [])) and any(e.startswith("昨日") for e in srv.experience_index.get("根付", []))
+# 今日 direction-neutral binding
+d593q3 = post("今日何した？")
+d593a3 = post("草鞋を編んだ")
+d593c3 = post("今日の出来事は？")
+game593_today_neutral_ok = any(e.startswith("今日") for e in srv.experience_index.get("草鞋", []))
+# chain break: noise turn breaks adjacency
+d593q4 = post("明日何する？")
+d593noise = post("こんにちは")
+d593a4 = post("籠を編む")
+d593c4 = post("明日の予定は？")
+game593_break_ok = not any(e.startswith("明日") for e in srv.experience_index.get("籠", []))
+# direction guard: 明日 question + past-tense answer must not bind to 明日
+d593q5 = post("明日何する？")
+d593a5 = post("風鈴を買った")
+d593c5 = post("明日の予定は？")
+game593_direction_guard_ok = not any(e.startswith("明日") for e in srv.experience_index.get("風鈴", []))
+print("game593_bind_future_ok:", game593_bind_future_ok)
+print("game593_bind_past_chain_ok:", game593_bind_past_chain_ok)
+print("game593_today_neutral_ok:", game593_today_neutral_ok)
+print("game593_break_ok:", game593_break_ok)
+print("game593_direction_guard_ok:", game593_direction_guard_ok)
+
 #592 te-fusion structural guard: canonical_event_topic が て/で 終わり topic を reject——te-compound fusion の nonsense canonical(`連れてに行った`)を遮断。
 game592_tefusion_ok = srv.parse_event_write("昨日猫病院連れて行った") is None
 game592_movement_intact = srv.parse_event_write("昨日友達と魚屋行った") == ("魚屋", "昨日友達と魚屋に行った")
@@ -3649,6 +3684,11 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game593_bind_future_ok": game593_bind_future_ok,
+    "game593_bind_past_chain_ok": game593_bind_past_chain_ok,
+    "game593_today_neutral_ok": game593_today_neutral_ok,
+    "game593_break_ok": game593_break_ok,
+    "game593_direction_guard_ok": game593_direction_guard_ok,
     "game592_tefusion_ok": game592_tefusion_ok,
     "game592_movement_intact": game592_movement_intact,
     "game591_takarakuji_ok": game591_takarakuji_ok,

@@ -5682,6 +5682,39 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #593: single-message discourse fallback + 今日 direction-neutral binding
+
+### 目的
+
+- #592 で判明: bare answer anaphora は履歴付き client では既に動くが、single-message client(履歴なし)では adjacency scan が `len(frame_user_indices) >= 2` を要求するため一切 bind されない。test harness や最小 client はこちらなので実用上の gap
+
+### 変更
+
+- DISCOURSE_SM_PREV/DISCOURSE_SM_CHAIN/DISCOURSE_SM_DEPTH を追加し、single-message request では scan 相当の chain 意味論を request 間の module state で再現: 直前 turn が frame question 自身なら chain 開始、write-parseable turn が続く限り維持(4 deep 上限)、非 write turn で break——shared-process cross-talk は single-user personal server として受容(comment 明記)
+- `今日` の direction guard 修正: `is_future_write_time(今日)` は True(today は future を含む)だが、`今日何した？`/`今日何する？` は同じ frame で回答側の時制が帰属を決める——両方向で truthful なので direction-neutral として扱う
+- 方向 guard 自体は維持: `明日何する？`+過去形回答 `映画を見た` は bind せず timeless write になることを fixture 化
+
+### probe結果(修正後、全て single-message chain)
+
+- `明日何する？`→`雪山に行く`→`明日雪山に行く予定` として記憶・echo
+- `昨日何した？`→`彫刻を見た`→`根付も買った`の連続 write が両方 bind し `昨日彫刻を見た
+根付を買った` 相当で echo
+- `今日何した？`→`草鞋を編んだ` が 今日 に bind(修正前は direction guard で不 bind)
+- noise turn(`こんにちは`)で chain break し以後 bind しない
+
+### honest limitation
+
+- multi-message client と single-message client が混在すると chain state が汚染しうる(single-user 前提で受容)
+- depth 上限は scan の 4 に合わせた近似
+- `今夜`/`今週末` 等の他 direction-ambiguous 時間語は未対応(今日のみ)
+
+### validation
+
+- event suite 1155 bool keys false 0(1406 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 17ms/query avg 16ms
+- fixture は echo substring ではなく experience_index の structural 検証——multi-event echo は時間 prefix が先頭イベントのみなので substring 判定は偽 negative を生む(教訓)
+
 ## 2026-12-13 #592: te-fusion structural guard(lying-class nonsense canonical遮断)
 
 ### 目的

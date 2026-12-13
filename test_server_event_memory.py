@@ -1938,6 +1938,28 @@ print("occ573_hana_ga_ok:", occ573_hana_ga_ok)
 print("occ573_koe_ok:", occ573_koe_ok)
 print("occ573_eshin_ok:", occ573_eshin_ok)
 print("occ573_parse_ok:", occ573_parse_ok)
+#574 negative weather/emergence: `昨日雨降らなかった`/`熱が出なかった` write frames (lexicon-scoped,
+# movement collision impossible) + negative matcher canonical-surface equality — the negative-query
+# echo analog of #572. positive-query negative echo needs verb-class negative stems — design-level
+negweather_ame_write = post("30日前雨降らなかった")
+negweather_ame_neg_ok = post("雨降らなかった？") == "30日前雨が降らなかった。"
+negweather_ame_ga_ok = post("雨が降らなかった？") == "30日前雨が降らなかった。"
+negweather_ame_exp_ok = "30日前雨が降らなかった" in post("雨の経験は？")
+negemerge_netsu_write = post("30日前熱が出なかった")
+negemerge_netsu_neg_ok = post("熱出なかった？") == "30日前熱が出なかった。"
+negweather_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日雪やまなかった", "昨日鼻水出なかった", "昨日咳出なかった", "昨日湿疹出なかった", "昨日雷鳴らなかった")
+)
+negweather_timeless_ok = srv.parse_event_write("雨降らなかった") is None
+negweather_future_ok = srv.parse_event_write("明日雨降らなかった") is None
+print("negweather_ame_neg_ok:", negweather_ame_neg_ok)
+print("negweather_ame_ga_ok:", negweather_ame_ga_ok)
+print("negweather_ame_exp_ok:", negweather_ame_exp_ok)
+print("negemerge_netsu_neg_ok:", negemerge_netsu_neg_ok)
+print("negweather_parse_ok:", negweather_parse_ok)
+print("negweather_timeless_ok:", negweather_timeless_ok)
+print("negweather_future_ok:", negweather_future_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3315,6 +3337,13 @@ result = {
     "occ573_koe_ok": occ573_koe_ok,
     "occ573_eshin_ok": occ573_eshin_ok,
     "occ573_parse_ok": occ573_parse_ok,
+    "negweather_ame_neg_ok": negweather_ame_neg_ok,
+    "negweather_ame_ga_ok": negweather_ame_ga_ok,
+    "negweather_ame_exp_ok": negweather_ame_exp_ok,
+    "negemerge_netsu_neg_ok": negemerge_netsu_neg_ok,
+    "negweather_parse_ok": negweather_parse_ok,
+    "negweather_timeless_ok": negweather_timeless_ok,
+    "negweather_future_ok": negweather_future_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

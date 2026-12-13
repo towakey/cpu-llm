@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #574: negative weather/emergence
+
+### 目的
+
+- `昨日雨降らなかった`/`熱が出なかった` は日常的な negative 報告だが write None —— generic negative occurrence machinery(#567)は 降った/出た の movement collision で使えない
+
+### 変更
+
+- negative_weather_drop frame: lexicon 雨|雪|雷|霧|嵐|雹|霜|台風|地震 × negative verb(降ら/やま/積もら/鳴ら/吹か/来なかった+ませんでした形)。canonical `Xが<negative>` で保存、time必須(#567 と同じ day-precision 制約)
+- negative_emergence_drop frame: emergence lexicon × 出なかった|出ませんでした
+- negative_casual_query_event_match に canonical-surface equality fallback(#572 の negative 版)——polarity は surface 内に埋まっているため equality が negative/positive を混ぜることは構造的にない
+
+### 結果
+
+- `30日前雨降らなかった` → `雨降らなかった？`/`雨が降らなかった？` 両 query で echo、経験 listing にも出る
+- `熱出なかった？` も echo。timeless/future は reject
+- event suite 1081 keys false 0(+7 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 15ms/query 20ms
+
+### honest limitation
+
+- positive query `雨降った？` に negative memory は echo されない(denial)——negative echo には verb-class 別 negative stem 正規化(降ら→降っ 等)が必要で設計級。#567 occurrence 系とは挙動が異なる非対称あり
+
 ## 2026-12-13 #573: body/occurrence extensions (湿疹/くしゃみ/腫れた/枯れた/詰まった)
 
 ### 目的

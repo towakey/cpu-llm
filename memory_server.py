@@ -2477,6 +2477,25 @@ def parse_event_write(content):
         if negative_time:
             return existence_negative.group("topic"), canonicalize_surface_time(normalized, negative_time, False)
         return existence_negative.group("topic"), normalized
+    # negative weather/emergence (`昨日雨降らなかった`/`熱が出なかった`): "it did not rain /
+    # the fever never came" are episodic negative facts — the positive-only frames above cannot
+    # canonicalize them and the generic negative-occurrence machinery cannot host 降った/出た
+    # (movement collision), so the noun lexica do the safety work here too. surfaces store the
+    # negative verbatim with canonical が; negative yes/no echo is memory-guided surface match
+    negative_weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震)(?P<particle>が)?(?P<verb>降らなかった|降りませんでした|やまなかった|やみませんでした|積もらなかった|積もりませんでした|鳴らなかった|鳴りませんでした|吹かなかった|吹きませんでした|来なかった|来ませんでした)(?:の)?。?", normalized)
+    if negative_weather_drop:
+        negative_weather_time = negative_weather_drop.group("time")
+        if negative_weather_time is None or is_strictly_future_write_time(negative_weather_time) or is_future_write_time(negative_weather_time):
+            return None
+        negative_weather_surface = negative_weather_drop.group("topic") + "が" + negative_weather_drop.group("verb")
+        return negative_weather_drop.group("topic"), canonical_time_word(negative_weather_time) + negative_weather_surface
+    negative_emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい)(?P<particle>が)?(?P<verb>出なかった|出ませんでした)(?:の)?。?", normalized)
+    if negative_emergence_drop:
+        negative_emergence_time = negative_emergence_drop.group("time")
+        if negative_emergence_time is None or is_strictly_future_write_time(negative_emergence_time) or is_future_write_time(negative_emergence_time):
+            return None
+        negative_emergence_surface = negative_emergence_drop.group("topic") + "が" + negative_emergence_drop.group("verb")
+        return negative_emergence_drop.group("topic"), canonical_time_word(negative_emergence_time) + negative_emergence_surface
     # weather/occurrence が-drop (`雨降った`/`雪やんだ`/`台風来た`): casual Japanese drops が for
     # weather nouns constantly. the noun lexicon keeps this unambiguous (these nouns are never
     # verb stems), and it must run before the ni-drop shortcut or `台風来た` misfiles as
@@ -5835,6 +5854,15 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
     query_parts = semantic_event_action_parts(topic, query_event)
     event_parts = semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
+        # canonical-surface equality: negative weather/emergence verbs (`雨が降らなかった`/
+        # `熱が出なかった`) have no action parts, but both sides canonicalize through the same
+        # write frames — identical sentences modulo time are the same event. polarity is
+        # carried inside the surface, so equality can never mix negative with positive
+        if not explicit_time:
+            event_rest = event[len(event_time_prefix(event)):]
+            query_rest = query_event[len(event_time_prefix(query_event)):]
+            if event_rest == query_rest:
+                return True
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
         return False

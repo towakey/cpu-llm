@@ -698,7 +698,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅く|おそく|ゆっくり|ぐっすり|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -2771,6 +2771,21 @@ def parse_event_write(content):
     # grammatically requires the に-complement, so the insertion is normalization rather than
     # interpretation. must run AFTER occurrence: 亡くなった/なくなった end in the same suffix
     # and would otherwise fuse (`祖父亡く`+`なった`)
+    # bounded attend frame (`授業出た`/`会議に出た`): the attendance 出た takes に, never を —
+    # the wo-drop machinery cannot express it, and an open topic capture would steal emergence
+    # events (`熱出た`). bounded noun lexicon keeps both truthful
+    attend = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>授業|講義|会議|ゼミ|部活|練習|打ち合わせ|ミーティング|説明会|セミナー)(?P<ni>に)?(?P<verb>出た|出ました)(?:の)?。?",
+        normalized,
+    )
+    if attend:
+        attend_time = attend.group("time")
+        if attend_time and is_strictly_future_write_time(attend_time):
+            return None
+        attend_surface = attend.group("topic") + "に" + attend.group("verb")
+        if attend_time:
+            attend_surface = canonical_time_word(attend_time) + attend_surface
+        return attend.group("topic"), attend_surface
     becoming = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<ni>に)?(?P<verb>なった|なりました)(?:の)?。?",
         normalized,

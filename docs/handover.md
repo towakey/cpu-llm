@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#615時点)
+## 最新状態(2026-12-13、#616時点)
 
+- #616追加: 腹いっぱい fusion corruption修正(lying-class)+bounded attend frame(授業出た/会議に出た)——attendance出たはにを取りwo-drop不可、noun lexicon限定でemergence(熱出た)と両立。
 - #615追加: 無事 corruption修正(裸無事がgarbage topic化——lying-class)+manner adverb strip拡張10語(いきなり/ついつい/しっかり等)。lead adverb stripはlossy-but-truthfulのdocumented designと確認。
 - #614追加: suru-chain(買い物して帰った/勉強して寝た)開通——SURU_CHAIN_NOUNS bounded lexicon+専用chain frame。#607指針のchain coverage拡張の本格適用。casual最高頻度の連鎖パターン。
 - #613追加: benefactive てもらった(祝って/教えて/手伝って/貸して/診て)write+query loop開通。**chain-aware matcher一般化**(#607指針の正規適用)——query側もchain parts抽出+intransitive parserのparts guardがchain受理。従来chain eventはquery側で全rejectされていた構造を解消。

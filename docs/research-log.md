@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #616: 腹いっぱい fusion corruption 修正 + bounded attend frame(授業出た)
+
+### probe 発見
+
+- **lying-class**: `腹いっぱい食べた`/`お腹いっぱい食べた` → topic `腹いっぱい`+nonsense surface `腹いっぱいを食べた`——満腹 adverb 句が object slot に fusion
+- `授業出た`/`会議出た`/`ゼミ出た` 全滅——attendance 出た は に を取り wo-drop machinery では表現不能。open topic capture だと emergence(熱出た)を奪う設計級問題
+- 他 probe(テスト受けた/徹夜した/残業した/風邪ひいた/頭痛かった/美容院行った等12件)は全て既対応——coverage の深さを再確認
+
+### 変更
+
+- EVENT_QUANTITY_CORE に お腹いっぱい|腹いっぱい 追加——adjunct として保持、object-ful では canonical 再配置(ご飯を腹いっぱい食べた)。ゆっくり/ぐっすり と同じ設計
+- bounded attend frame 新設——noun lexicon(授業/講義/会議/ゼミ/部活/練習/打ち合わせ/ミーティング/説明会/セミナー)限定で (に)?出た を verbatim canonical に保持。emergence(熱出た→が出た)との優先順位衝突なし確認
+
+### validation
+
+- event suite 1213 bool keys false 0(1464 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 19ms
+
 ## 2026-12-13 #615: 無事 corruption 修正 + manner adverb strip 拡張
 
 ### probe 発見

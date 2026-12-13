@@ -1011,6 +1011,17 @@ manner_adverb_strip_ok = all((
     srv.parse_event_write("昨日しっかり寝た") == ("寝", "昨日寝た"),
     srv.parse_event_write("昨日がっつり食べた") is not None,
 ))
+#616 腹いっぱい fusion corruption 修正 + bounded attend frame(授業出た)
+haraippai_parse_ok = all((
+    srv.parse_event_write("昨日腹いっぱい食べた") == ("食べ", "昨日腹いっぱい食べた"),
+    srv.parse_event_write("昨日腹いっぱいご飯を食べた") == ("ご飯", "昨日ご飯を腹いっぱい食べた"),
+))
+attend_frame_parse_ok = all((
+    srv.parse_event_write("昨日授業出た") == ("授業", "昨日授業に出た"),
+    srv.parse_event_write("昨日会議に出た") == ("会議", "昨日会議に出た"),
+    srv.parse_event_write("昨日ゼミ出た") == ("ゼミ", "昨日ゼミに出た"),
+    srv.parse_event_write("昨日熱出た") == ("熱", "昨日熱が出た"),
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4376,6 +4387,8 @@ result = {
     "date_daypart_compound_parse_ok": date_daypart_compound_parse_ok,
     "buji_corruption_fixed": buji_corruption_fixed,
     "manner_adverb_strip_ok": manner_adverb_strip_ok,
+    "haraippai_parse_ok": haraippai_parse_ok,
+    "attend_frame_parse_ok": attend_frame_parse_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

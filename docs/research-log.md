@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #623: interjection-led correction ——negative result(revert) + probe 方法論の教訓
+
+### 経緯
+
+- 仮説: `違う、昨日映画見た` 等の interjection-led correction が write 経路で死ぬ→positive content 消失、と考え parse_event_write 先頭で CORRECTION_PREFIX strip を実装
+- 結果: event suite で 4 件退行(ambiguous_subject_conservative/subject_correction_index_exact/subject_correction_exact/intj_iya_ok)を battery が検出し **revert**
+
+### 発見(重要)
+
+1. interjection-led correction は **correction pipeline が既に処理している**——`いや、昨日ドラマを見なかった` は ambiguity-aware な conservative 設計(target 不明瞭なら no-op、subject 指定なら negative write)が実装済み。自分の probe は parse_event_write を直接叩いていて server flow の修正経路を見ていなかった——**correction 系の probe は必ず server flow(HTTP)で行う**べきという方法論教訓
+2. `いや` は correction marker と単なる間投詞(`いやー美味しかった`)の両義——prefix strip は区別できず、既存の noise-strip 設計を破壊する。strip による「positive content は user の truth-assertion」理屈も supersede なしでは stale-truth を残すため、conservative no-op の方が truthful という結論
+3. `いやー肉じゃがを食べた` が `ー肉じゃが` garbage topic に corrupt される退行も確認——strip 非適用でも残る `ー` の混入。これは別クラスの潜伏 bug だが影響小(noise form のみ)
+
+correction noise gap の正しい frontier は server-flow レベルの probe からやり直す必要あり
+
 ## 2026-12-13 #622: inline correction `XじゃなくてY` ——corruption 修正(lying-class、user-listed correction noise gap)
 
 ### probe 発見

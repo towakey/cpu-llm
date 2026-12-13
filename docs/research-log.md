@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #568: negative occurrence completion
+
+### 目的
+
+- #567 は 4 動詞(終わら/咲か/受から/間に合わ)のみ——残りの positive occurrence 動詞(#554: 壊れた/消えた/固まった/止まった/切れた/治った/生まれた)の negative 形が未開通
+
+### 変更
+
+- INTRANSITIVE_NEGATIVE_TO_POSITIVE に 7 動詞分追加(なかった/ませんでした両形)——#567 の機構がそのまま効く辞書拡張のみ
+
+### 結果
+
+- `19日前コンクリート固まらなかった` → positive query `コンクリート固まった？` で negative memory echo、傷/データ/電車/パン/電話/赤ちゃん 同様
+- event suite 1048 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 15ms/query 18ms
+
+### honest limitation
+
+- 死ななかった/亡くならなかった/なくならなかった は意味的にほぼ使われないため未追加(追加自体は trivial)
+
 ## 2026-12-13 #567: negative occurrence writes
 
 ### 目的

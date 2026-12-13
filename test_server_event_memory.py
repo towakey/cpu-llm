@@ -1831,6 +1831,25 @@ print("negocc_bus_pos_ok:", negocc_bus_pos_ok)
 print("negocc_senkou_pos_ok:", negocc_senkou_pos_ok)
 print("negocc_timeless_ok:", negocc_timeless_ok)
 print("negocc_sakura_ok:", negocc_sakura_ok)
+#568 negative occurrence completion: the remaining positive occurrence verbs (#554) now have
+# negative forms (壊れなかった/消えなかった/固まらなかった/止まらなかった/切れなかった/治らなかった/生まれなかった)
+# through the same surrogate machinery — positive queries echo the negative memory truthfully
+negocc2_concrete_write = post("19日前コンクリート固まらなかった")
+negocc2_concrete_pos_ok = post("コンクリート固まった？") == "19日前コンクリートが固まらなかった。"
+negocc2_kizu_write = post("19日前傷治らなかった")
+negocc2_kizu_neg_ok = post("傷治らなかった？") == "19日前傷が治らなかった。"
+negocc2_kizu_pos_ok = post("傷治った？") == "19日前傷が治らなかった。"
+negocc2_data_write = post("19日前データ消えなかった")
+negocc2_data_pos_ok = post("データ消えた？") == "19日前データが消えなかった。"
+negocc2_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日電車止まらなかった", "昨日パン切れなかった", "昨日赤ちゃん生まれなかった", "昨日電話切れなかった")
+)
+print("negocc2_concrete_pos_ok:", negocc2_concrete_pos_ok)
+print("negocc2_kizu_neg_ok:", negocc2_kizu_neg_ok)
+print("negocc2_kizu_pos_ok:", negocc2_kizu_pos_ok)
+print("negocc2_data_pos_ok:", negocc2_data_pos_ok)
+print("negocc2_parse_ok:", negocc2_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3177,6 +3196,11 @@ result = {
     "passive2_ok": passive2_ok,
     "borrow_ok": borrow_ok,
     "borrow_drop_ok": borrow_drop_ok,
+    "negocc2_concrete_pos_ok": negocc2_concrete_pos_ok,
+    "negocc2_kizu_neg_ok": negocc2_kizu_neg_ok,
+    "negocc2_kizu_pos_ok": negocc2_kizu_pos_ok,
+    "negocc2_data_pos_ok": negocc2_data_pos_ok,
+    "negocc2_parse_ok": negocc2_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

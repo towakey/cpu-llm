@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #636: hesitation filler correction——redate/delete variant 開通
+
+### probe 発見(#635 の variant)
+
+`えーと、違う、一昨日だった`/`えっと、嘘`/`あのー、違う、...` —— hesitation filler(えっと/えーと/あの/あのー/うーん)は日常 correction で最高頻度だが、#635 は驚き interjection(あれ/あら)のみ対応だった。redate correction 自体は pipeline が処理可能で、filler gate 通過のみが bottleneck。
+
+### 修正
+
+- is_correction gate: filler strip を反復対応(`+`量化)し correction-prefix test にも適用——従来は bare-嘘 test のみで `えーと、違う` が gate 不通過
+- filler strip 2箇所に あのー?/えーっと/えっと/えーと/うーん 追加+反復量化
+
+### 検証ハイライト
+
+`昨日歯磨きをした`→`えーと、違う、一昨日だった` で canonical `2日前歯磨きをした` に正しく redate。`えっと、嘘` で adjacent write delete。
+
+### validation
+
+- event suite 1244 bool keys false 0(1495 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 16ms
+
 ## 2026-12-13 #635: correction noise `あれ、嘘`——撤回経路開通
 
 ### multi-turn probe 発見(user-listed correction noise gap の実例)

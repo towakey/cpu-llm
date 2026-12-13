@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#635時点)
+## 最新状態(2026-12-13、#636時点)
 
+- #636追加: hesitation filler correction——`えーと、違う、一昨日だった`redate/`えっと、嘘`delete開通。filler(えっと/あのー/うーん)strip反復量化+correction-prefix testにも適用。correction noise gapの主要variant解消。
 - #635追加: correction noise `あれ、嘘`開通——is_correction gate+filler stripに驚きinterjection追加。user-listed correction noise gapの実例解消。fixture教訓: correction pinはlist copy capture必須(live mutable list)。
 - #634追加: dative-additive も topic融合corruption修正——`父にも連絡した`がtopicも連絡に化けていた。place particle後のleadingもstrip(suru/drop-wo両frame対称)。objectless-dative(妹にも貸した)は設計級noise。
 - #633追加: causal connective noise(おかげで/せいで/おかげさまで)strip——surface残留修正。それはまだ false-ack は generation 由来で非 systematic と判断し backlog。

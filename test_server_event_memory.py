@@ -2387,6 +2387,19 @@ game635_echo = post("入れ歯洗ったっけ")
 game635_ok = bool(game635_before) and not game635_after and "入れ歯を洗った" not in game635_echo
 print("game635_ok:", game635_ok, "before:", game635_before, "after:", game635_after, repr(game635_echo))
 
+#636 hesitation filler correction——`えーと、違う、一昨日だった` redate と `えっと、嘘` delete が
+# filler で block されていた。user-listed correction noise gap の variant。
+post("昨日歯磨きをした")
+post("えーと、違う、一昨日だった")
+game636_redate_events = list(srv.experience_index.get("歯磨き", []))
+game636_redate_ok = any(e.startswith("2日前") for e in game636_redate_events) and not any(e.startswith("昨日") for e in game636_redate_events)
+post("昨日洗顔もした")
+game636_uso_before = list(srv.experience_index.get("洗顔", []))
+post("えっと、嘘")
+game636_uso_after = list(srv.experience_index.get("洗顔", []))
+game636_uso_ok = bool(game636_uso_before) and not game636_uso_after
+print("game636_redate_ok:", game636_redate_ok, game636_redate_events, "uso:", game636_uso_ok, game636_uso_before, game636_uso_after)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4598,6 +4611,8 @@ result = {
     "game633_causal_noise_ok": game633_noise_ok,
     "game634_dative_additive_ok": game634_ok,
     "game635_uso_noise_ok": game635_ok,
+    "game636_filler_redate_ok": game636_redate_ok,
+    "game636_filler_uso_ok": game636_uso_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

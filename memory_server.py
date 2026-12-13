@@ -686,10 +686,13 @@ def is_fact_write(content):
 def is_correction(content):
     # bare `嘘`/`うそ` ("just kidding") is a delete correction for the user's own adjacent
     # write; the lookahead blocks content uses like `嘘ついた` where 嘘 is the topic
-    uso_gate = re.sub(r"^(?:あれ|あら|あ|ああ|え|ええ)[、，]", "", content.strip())
+    # hesitation fillers (`えっと、違う`/`あのー、嘘`) precede the correction marker in real
+    # speech; the comma makes them unambiguous. strip before both correction tests or the
+    # retraction never reaches the pipeline and the retracted memory keeps being reported
+    uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|え|ええ)[、，])+", "", content.strip())
     if re.match(r"^(?:嘘|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
         return True
-    return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", content.strip()))
+    return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
@@ -4538,7 +4541,7 @@ def parse_bare_favorite_correction(content):
     # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
     if not DISCOURSE_LAST_FAVORITE_KEY:
         return None
-    correction_input = re.sub(r"^(?:あれ|あら|あ|ああ|嘘|うそ)[、]", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -4677,7 +4680,7 @@ def parse_event_correction(content):
                     return "adjunct_add", topic, old_event, insertion, target_date
     # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
     # the correction prefix; comma-required so content-initial uses stay untouched
-    correction_input = re.sub(r"^(?:あれ|あら|あ|ああ|嘘|うそ)[、]", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:

@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #628: bare-daypart discourse binding(朝ジョギングもした in 昨日 frame)——multi-turn probe 発見の interaction bug
+
+### 発見経緯
+
+noise-heavy multi-turn simulation で `あ、そういえば朝ジョギングもした` が `昨日ジョギングした？` で denial される lying-class interaction bug を発見。原因: bare daypart の standalone default(朝→今日 prepend)が parse 内で先に firing し、event が time prefix を持つため discourse_inherited_time が発火しない——昨日-framed 会話では frame date が勝るべき。
+
+### 修正
+
+bare_daypart prepend を frame 非活性時に限定——frame active 時は daypart strip のみ行い timeless parse → discourse binding が frame date を付与。standalone 動作(今日 default)は不変。daypart lossy は documented design 通り。
+
+### 副次発見(未対応・honest 側)
+
+- `昨日何時に寝た？` が無関係 memory(めっちゃ疲れた)を返す——clock 未所持の質問への fall-back 応答、misleading だが嘘ではない。要設計検討
+- `結局/でさ/仕事で` 等の leading filler・progressive explanatory(直してたんだよね)は honest-fallback
+- `何食べたっけ` が非食事 event を含む全列挙を返す——分類能力不足の honest limitation
+
+### validation
+
+- event suite 1233 bool keys false 0(1484 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 14ms/query avg 17ms
+
 ## 2026-12-13 #627: post-topic companion(Xは友達と食べた/X友達と食べた)——multi-turn probe 発見
 
 ### 発見経緯

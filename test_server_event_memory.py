@@ -2307,6 +2307,14 @@ game627_echo = post("砂時計買った？")
 game627_echo_ok = "砂時計を友達と買った" in game627_echo
 print("game627_echo_ok:", game627_echo_ok, repr(game627_echo))
 
+#628 bare-daypart discourse binding——frame active時は今日defaultを抑止しdiscourse dateをbind。structural pin(game593 pattern: index direct確認)。
+d628q = post("昨日何した？")
+d628a = post("逆上がりをした")
+d628b = post("朝縄跳びもした")
+game628_echo = ""
+game628_echo_ok = any(e.startswith("昨日") for e in srv.experience_index.get("縄跳び", []))
+print("game628_echo_ok:", game628_echo_ok, srv.experience_index.get("縄跳び", []))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4508,6 +4516,7 @@ result = {
     "game626_echo_ok": game626_echo_ok,
     "game626_infix_ok": game626_infix_ok,
     "game627_echo_ok": game627_echo_ok,
+    "game628_echo_ok": game628_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

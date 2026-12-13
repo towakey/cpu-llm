@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#627時点)
+## 最新状態(2026-12-13、#628時点)
 
+- #628追加: bare-daypart discourse binding——frame active時は今日default抑止しframe dateをbind。multi-turn実運用simulation起点のinteraction bug修正。何時に寝た？の無関係memory応答等は副次発見として記録(要設計検討)。
 - #627追加: post-topic companion(Xは友達と食べた)——multi-turn実運用simulationから発見。drop-frame companion_late追加のみの2行級。multi-turn対話はbare answer chain/redate supersede等既存実装が正しく動くことを確認済み。
 - #626追加: negative-state verification query(まだXやってない？)のlying denial修正——negative query pathのframe prependがwrite-side strip anchorを破壊していた。negative state gapのverification側閉鎖。
 - #625追加: query endings(かな/かしら/よねっけ) strip + long-form progressive-past matcher normalization——映画を見ていた memory が simple query に echo。contracted てた/でた は て/で-stem plain past 衝突で除外(documented remaining)。

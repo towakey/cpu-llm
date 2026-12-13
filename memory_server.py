@@ -2486,7 +2486,13 @@ def parse_event_write(content):
     # (朝食/夜食/夜空) are objects and stay untouched
     bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は])", normalized)
     if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
-        normalized = "今日" + normalized[bare_daypart.end():]
+        if DISCOURSE_FRAME_ADJACENT or DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()):
+            # discourse frame active (`朝ジョギングもした` in a 昨日-framed exchange): the
+            # standalone 今日 default would block discourse binding with the wrong date —
+            # strip the daypart instead and let discourse_inherited_time bind the frame date
+            normalized = normalized[bare_daypart.end():]
+        else:
+            normalized = "今日" + normalized[bare_daypart.end():]
     # bare 週末 is excluded: it is deliberately rejected as ambiguous (bare_weekend_rejected)
     # bare holiday/season frames (`連休旅行した`/`正月実家帰った`/`誕生日ケーキ食べた`): the holiday
     # word is a fuzzy time frame, not part of the topic — left alone it fuses into a garbage

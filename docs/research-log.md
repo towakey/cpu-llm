@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #573: body/occurrence extensions (湿疹/くしゃみ/腫れた/枯れた/詰まった)
+
+### 目的
+
+- `湿疹出た`/`くしゃみ出た`/`鼻詰まった`/`声枯れた`/`顔腫れた` 等の身体 occurrence が write None
+
+### 変更
+
+- emergence_drop lexicon += 湿疹|蕁麻疹|くしゃみ|めまい
+- occurrence write frame verb list += 腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました(全て strictly intransitive、object を取らないため generic-topic frame で安全)
+
+### 結果
+
+- `29日前鼻詰まった` → `鼻詰まった？`/`鼻が詰まった？` 両 query で echo —— **#572 の canonical-surface equality が効き query 側の追加作業ゼロ**(whack-a-mole 解消の実証)
+- event suite 1074 keys false 0(+5 fixture)、correction/count/realworld/crowding/weekmonth/reliability 無退行、memory scaling 49/49、CPU write 13ms/query 21ms
+
+### honest limitation
+
+- negative emergence/weather(`熱が出なかった`/`雨降らなかった`)は未対応——出た/降ったは movement collision があるため occurrence negative machinery に直接載せられず、lexicon 限定 negative frame が必要
+- `虫歯できた` contraction は が-form(`虫歯ができた`)は symptom frame で通るが contraction は未対応
+
 ## 2026-12-13 #572: contraction-query canonicalization (lying-class fix)
 
 ### 目的

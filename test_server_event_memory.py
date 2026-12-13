@@ -1919,6 +1919,25 @@ print("contraction_rain_ga_query_ok:", contraction_rain_ga_query_ok)
 print("contraction_netsu_query_ok:", contraction_netsu_query_ok)
 print("contraction_iikoto_query_ok:", contraction_iikoto_query_ok)
 print("contraction_sakura_query_ok:", contraction_sakura_query_ok)
+#573 body/occurrence extensions: emergence lexicon += 湿疹/蕁麻疹/くしゃみ/めまい、occurrence verbs
+# += 腫れた/枯れた/詰まった (strictly intransitive, safe for generic-topic frame). query echo comes
+# free through #572 canonical-surface equality — zero query-side work needed
+occ573_hana_write = post("29日前鼻詰まった")
+occ573_hana_ok = post("鼻詰まった？") == "29日前鼻が詰まった。"
+occ573_hana_ga_ok = post("鼻が詰まった？") == "29日前鼻が詰まった。"
+occ573_koe_write = post("29日前声枯れた")
+occ573_koe_ok = post("声枯れた？") == "29日前声が枯れた。"
+occ573_eshin_write = post("29日前湿疹出た")
+occ573_eshin_ok = post("湿疹出た？") == "29日前湿疹が出た。"
+occ573_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日蕁麻疹出た", "くしゃみ出た", "昨日めまい出た", "昨日顔腫れた", "昨日花枯れた", "鼻が詰まった", "昨日足が腫れた")
+)
+print("occ573_hana_ok:", occ573_hana_ok)
+print("occ573_hana_ga_ok:", occ573_hana_ga_ok)
+print("occ573_koe_ok:", occ573_koe_ok)
+print("occ573_eshin_ok:", occ573_eshin_ok)
+print("occ573_parse_ok:", occ573_parse_ok)
 jitsuha_write = post("実は昨日落語を聞いた")
 jitsuha_query = post("落語を聞いた？")
 jitsuha_ok = "昨日落語を聞いた" in jitsuha_query
@@ -3291,6 +3310,11 @@ result = {
     "contraction_netsu_query_ok": contraction_netsu_query_ok,
     "contraction_iikoto_query_ok": contraction_iikoto_query_ok,
     "contraction_sakura_query_ok": contraction_sakura_query_ok,
+    "occ573_hana_ok": occ573_hana_ok,
+    "occ573_hana_ga_ok": occ573_hana_ga_ok,
+    "occ573_koe_ok": occ573_koe_ok,
+    "occ573_eshin_ok": occ573_eshin_ok,
+    "occ573_parse_ok": occ573_parse_ok,
     "negocc_kadai_neg_ok": negocc_kadai_neg_ok,
     "negocc_kadai_pos_ok": negocc_kadai_pos_ok,
     "negocc_bus_neg_ok": negocc_bus_neg_ok,

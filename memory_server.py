@@ -2493,7 +2493,7 @@ def parse_event_write(content):
     # symptom-emergence が-drop (`熱出た`/`鼻水出た`/`咳出た`): same casual が-drop as weather,
     # but 出た is also a movement verb (`家を出た`) so the noun lexicon does the safety work —
     # emergence nouns are never places or objects of movement, keeping the frame unambiguous
-    emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰)(?P<verb>出た|出ました)(?:の)?。?", normalized)
+    emergence_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>熱|鼻水|咳|汗|痰|湿疹|蕁麻疹|くしゃみ|めまい)(?P<verb>出た|出ました)(?:の)?。?", normalized)
     if emergence_drop:
         emergence_time = emergence_drop.group("time")
         if emergence_time and is_strictly_future_write_time(emergence_time):
@@ -2521,7 +2521,7 @@ def parse_event_write(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|固まった|固まりました|消えた|消えました|止まった|止まりました|切れた|切れました|腫れた|腫れました|枯れた|枯れました|詰まった|詰まりました|受かった|受かりました|間に合った|間に合いました)(?:の)?。?",
         normalized,
     )
     if occurrence:

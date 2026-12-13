@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #630: post-topic counter(X2回飲んだ/X3杯飲んだ)——topic融合corruption修正+杯counter
+
+### multi-turn probe 発見
+
+food/health logging simulation で発見——`今日コーヒー3杯飲んだ` 全滅+`コーヒー2回飲んだ` が topic `コーヒー2回`+nonsense surface `コーヒー2回を飲んだ` の lying-class corruption。drop-frame の quantity は pre-topic position のみで、casual 頻出の post-topic counter が未対応。#627 companion_late と同じ構造。
+
+### 修正
+
+- drop-frame に quantity_late position 追加(companion_late 前)——canonical は正位置 `コーヒーを2回飲んだ`
+- 杯 を quantity core に追加し EVENT_OBJECT_COUNTER_RE から除去——杯は noun-compound 化が稀で quantity position で正しく segment できる。冊/個/枚/本/曲 は compound risk で reject 維持
+- pre-topic `3杯コーヒー飲んだ` も同時開通
+
+### pin 正当更新
+
+object_counter_preobject_rejected から杯を分離——pre-object `2杯白湯を飲んだ` は counter+object の正しい segmentation が可能になり accept が正しい(#605 同様の design evolution)。冊/個/本の compound risk(3本勝負)は reject 維持。object_counter_hai_accepted pin 追加。
+
+### validation
+
+- event suite 1236 bool keys false 0(1487 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 16ms/query avg 17ms
+
 ## 2026-12-13 #629: casual cancellation(Xはやめた/Xはキャンセルした)——stale-plan misleading 修正
 
 ### multi-turn probe 発見

@@ -698,7 +698,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -872,7 +872,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?:(?P<companion_late>" + EVENT_COMPANION_CORE + r")と)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?:(?P<quantity_late>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?:(?P<companion_late>" + EVENT_COMPANION_CORE + r")と)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 # topic -> (casual past, polite past, casual future, polite future, casual negative, casual negative past)
 # objectless transitive activity verbs; the omitted object is left unknown rather than invented
@@ -1104,7 +1104,9 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
-EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")
+# 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
+# correctly — the compound-ambiguity rejection stays for the noun-compounding counters
+EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲)")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
@@ -3171,7 +3173,7 @@ def parse_event_write(content):
             topic = canonical_event_topic(drop_wo.group("topic"))
             if topic is None:
                 return None
-            quantity = drop_wo.groupdict().get("quantity") or ""
+            quantity = drop_wo.groupdict().get("quantity") or drop_wo.groupdict().get("quantity_late") or ""
             event = canonical_time_word(drop_wo.group("time") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
             return topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the

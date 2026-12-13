@@ -276,10 +276,14 @@ object_counter_parse_ok = all((
     srv.parse_event_write("昨日本を3冊読んだ") == ("本", "昨日本を3冊読んだ"),
     srv.parse_event_write("昨日卵を2個食べた") == ("卵", "昨日卵を2個食べた"),
 ))
+# 杯 dropped from this rejection list in #630: it joined the quantity core and pre-object
+# `2杯白湯を飲んだ` now segments correctly (counter+object), matching the post-を behavior.
+# the noun-compounding counters stay rejected — `3本勝負` is a compound noun, not a quantity
 object_counter_preobject_rejected = all(
     srv.parse_event_write(text) is None
-    for text in ("昨日2杯白湯を飲んだ", "昨日3冊本を読んだ", "昨日2個卵を食べた", "昨日3本勝負を見た")
+    for text in ("昨日3冊本を読んだ", "昨日2個卵を食べた", "昨日3本勝負を見た")
 )
+object_counter_hai_accepted = srv.parse_event_write("昨日2杯白湯を飲んだ") == ("白湯", "昨日白湯を2杯飲んだ")
 object_counter_split_ok = all((
     srv.split_event_action_quantity("2杯飲んだ") == ("2杯", "", "飲んだ"),
     srv.split_event_action_quantity("3冊読んだ") == ("3冊", "", "読んだ"),
@@ -2324,6 +2328,13 @@ game629_echo = post("予定を教えて")
 game629_echo_ok = not any("花見" in e for e in srv.experience_index.get("花見", [])) and not srv.experience_index.get("花見")
 print("game629_echo_ok:", game629_echo_ok, srv.experience_index.get("花見", []), repr(game629_echo))
 
+#630 post-topic counter(X2回飲んだ/X3杯飲んだ)——quantity_late frame + 杯をquantity coreへ。topic融合corruption修正。
+post("今日甘酒2杯飲んだ")
+game630_index = srv.experience_index.get("甘酒", [])
+game630_echo = post("甘酒飲んだ？")
+game630_echo_ok = any("甘酒を2杯飲んだ" in e for e in game630_index) and "甘酒を2杯飲んだ" in game630_echo
+print("game630_echo_ok:", game630_echo_ok, game630_index, repr(game630_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -3424,6 +3435,7 @@ result = {
     "manner_adverb_object_query_actual": manner_adverb_object_query,
     "object_counter_parse_ok": object_counter_parse_ok,
     "object_counter_preobject_rejected": object_counter_preobject_rejected,
+    "object_counter_hai_accepted": object_counter_hai_accepted,
     "object_counter_split_ok": object_counter_split_ok,
     "object_counter_casual_exact": object_counter_casual_query == "144日前白湯を2杯飲んだ。",
     "object_counter_casual_actual": object_counter_casual_query,
@@ -4527,6 +4539,7 @@ result = {
     "game627_echo_ok": game627_echo_ok,
     "game628_echo_ok": game628_echo_ok,
     "game629_echo_ok": game629_echo_ok,
+    "game630_echo_ok": game630_echo_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#588時点)
+## 最新状態(2026-12-13、#589時点)
 
+- #589追加: hobby/music batch(wo-drop += やめた/聴いた/歌った/踊った/回った、occurrence += 釣れた)。event suite 1390 checks false 0、全 regression 無退行、scaling 49/49、CPU write 13ms/query 18ms
 - #588追加: gaming/sports batch(倒した/集めた/走った/泳いだ/登った wo-drop、決まった occurrence) + companion-fusion guard(`友達と練習した`の`友達とを` corruption 遮断——topic endswith と reject) + quantity/manner bare-topic guard(`ゆっくり走らなかった` corruption 遮断)。event suite 1385 checks false 0、全 regression 無退行、scaling 49/49、CPU write 8ms/query 13ms
 - #556追加: **wo-drop batch 5+passive intransitive**——`借りた`/`貸した`/`運転した`/`畳んだ`/`降りた`、`振られた`/`怒られた`/`褒められた`。
 - #557追加: **te-compound fusion guard**——wo-dropのmedial te/de topic(`カレー食べて映画見た`)を拒否。te-compoundのaction-specific yes/no queryは設計級残件(multi-event split必要)。query側coverageは深部まで到達確認。

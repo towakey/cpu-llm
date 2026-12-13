@@ -2139,6 +2139,25 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#589 hobby/music batch: wo-drop += やめた/聴いた/歌った/踊った/回った、occurrence += 釣れた。
+game589_band_write = post("40日前バンドやめた")
+game589_band_ok = post("バンドやめた？") == "40日前バンドをやめた。"
+game589_ongaku_write = post("40日前楽曲聴いた")
+game589_ongaku_ok = post("楽曲聴いた？") == "40日前楽曲を聴いた。"
+game589_sakana_write = post("40日前魚釣れた")
+game589_sakana_ok = post("魚釣れた？") == "40日前魚が釣れた。"
+game589_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日歌歌った", "昨日ダンス踊った", "昨日スタンプラリー回った", "昨日薬やめた")
+)
+# bare objectless forms keep stem topics(wo-drop誤爆なし)
+game589_bare_ok = srv.parse_event_write("昨日歌った") == ("歌", "昨日歌った") and srv.parse_event_write("昨日踊った") == ("踊り", "昨日踊った")
+print("game589_band_ok:", game589_band_ok)
+print("game589_ongaku_ok:", game589_ongaku_ok)
+print("game589_sakana_ok:", game589_sakana_ok)
+print("game589_parse_ok:", game589_parse_ok)
+print("game589_bare_ok:", game589_bare_ok)
+
 #588 gaming/sports batch: wo-drop += 倒した/集めた/走った/泳いだ/登った、occurrence += 決まった。
 # `ボス倒した`が topic `ボス倒` corruption だったのは wo-drop 未登録が原因——登録で `ボスを倒した` に修正
 game588_boss_write = post("40日前ボス倒した")
@@ -3591,6 +3610,11 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game589_band_ok": game589_band_ok,
+    "game589_ongaku_ok": game589_ongaku_ok,
+    "game589_sakana_ok": game589_sakana_ok,
+    "game589_parse_ok": game589_parse_ok,
+    "game589_bare_ok": game589_bare_ok,
     "game588_boss_ok": game588_boss_ok,
     "game588_soubi_ok": game588_soubi_ok,
     "game588_smash_ok": game588_smash_ok,

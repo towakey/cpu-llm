@@ -5682,6 +5682,29 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #589: hobby/music batch(やめた/聴いた/歌った/踊った/回った/釣れた)
+
+### 目的
+
+- hobby/music probe: `バンドやめた`/`音楽聴いた`/`歌歌った`/`ダンス踊った`/`スタンプラリー回った`/`魚釣れた` が None
+
+### 変更
+
+- wo-drop += やめた|やめました|聴いた|聴きました|歌った|歌いました|踊った|踊りました|回った|回りました(全て合法的なを-object 構文: `バンドをやめる`/`音楽を聴く`/`歌を歌う`/`ダンスを踊る`/`スタンプラリーを回る`)
+- occurrence += 釣れた|釣れました(`魚が釣れた` spontaneous occurrence)
+- bare objectless forms は既存の stem-topic path が維持されることを確認(`昨日歌った`→(`歌`,`昨日歌った`))
+
+### honest limitation
+
+- `歌わなかった`等の objectless negative surrogate は未対応(既存 design gap、batch 非対象)
+- `チケット取れた/取れなかった`は potential 形で design-level skip class(既記録通り)
+
+### validation
+
+- event suite 1139 bool keys false 0(1390 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 13ms/query avg 18ms
+
 ## 2026-12-13 #588: gaming/sports batch + companion-fusion guard(lying-class)
 
 ### 目的

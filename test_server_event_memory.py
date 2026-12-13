@@ -2335,6 +2335,19 @@ game630_echo = post("甘酒飲んだ？")
 game630_echo_ok = any("甘酒を2杯飲んだ" in e for e in game630_index) and "甘酒を2杯飲んだ" in game630_echo
 print("game630_echo_ok:", game630_echo_ok, game630_index, repr(game630_echo))
 
+#631 noise+self-framed future が discourse binding で corrupt しないこと——
+# `そういえば明日休みになった` は unsupported future becoming で honest fallback、
+# 昨日 frame を前置したり noise を topic に融合させたりしない(lying-class 遮断)。
+post("昨日万華鏡を見た")
+post("そういえば明日休みになった")
+game631_noise_selfframed = not any(
+    k.startswith("そういえば") or ("昨日" in e and "明日" in e)
+    for k, events in srv.experience_index.items()
+    if not k.startswith("__")
+    for e in events
+)
+print("game631_noise_selfframed:", game631_noise_selfframed, {k: v for k, v in srv.experience_index.items() if not k.startswith("__")})
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4540,6 +4553,7 @@ result = {
     "game628_echo_ok": game628_echo_ok,
     "game629_echo_ok": game629_echo_ok,
     "game630_echo_ok": game630_echo_ok,
+    "game631_noise_selfframed_rejected": game631_noise_selfframed,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

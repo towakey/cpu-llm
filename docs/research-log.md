@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #631: discourse binding noise+self-framed guard——二重corruption遮断
+
+### multi-turn probe 発見(会話履歴あり server flow のみで再現)
+
+`昨日映画見た` でdiscourse frame成立後に `そういえば明日休みになった` を書くと:
+1. noise `そういえば` が strip されず topic `そういえば明日休み` に融合
+2. explicit `明日` を含む未来内容に `昨日` frame が前置され surface `昨日そういえば明日休みになった` の矛盾canonical
+の二重 lying-class corruption。parse_event_write の noise strip は leading position のみで、discourse fallback 経路では frame 前置後に noise が infix 化して素通りしていた。
+
+### 修正(parse_event_write_discourse fallback 経路)
+
+- frame bind 前に inner から leading noise strip(そういえば/ところで/ちなみに/実は等)
+- inner が EVENT_TIME_PATTERN を含む場合は bind せず None——self-framed 内容が parse できないのは unsupported であり、矛盾する frame の捏造は truthful でない。honest fallback が正しい答え
+
+### validation
+
+- event suite 1237 bool keys false 0(1488 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 16ms/query avg 19ms
+
 ## 2026-12-13 #630: post-topic counter(X2回飲んだ/X3杯飲んだ)——topic融合corruption修正+杯counter
 
 ### multi-turn probe 発見

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#630時点)
+## 最新状態(2026-12-13、#631時点)
 
+- #631追加: discourse binding guard——noise+self-framed未来内容(そういえば明日休みになった)の二重corruption(noise topic融合+矛盾frame前置)を遮断。会話履歴ありserver flowのみで再現するinteraction bug、multi-turn probe固有の収穫。
 - #630追加: post-topic counter(X2回/X3杯飲んだ)——quantity_late frame+杯をquantity coreへ。topic融合corruption修正。pre-object杯pin正当更新。multi-turn food/health simulation起点。
 - #629追加: casual cancellation(Xはやめた/Xはキャンセルした)開通——はparticle+やめたをcandidate-gate保護で受理。nominal cessation横取り退行をguard修正。planning対話でpostponement/supersedeは既存正解確認済み。
 - #628追加: bare-daypart discourse binding——frame active時は今日default抑止しframe dateをbind。multi-turn実運用simulation起点のinteraction bug修正。何時に寝た？の無関係memory応答等は副次発見として記録(要設計検討)。

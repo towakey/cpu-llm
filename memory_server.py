@@ -5727,7 +5727,15 @@ def parse_event_write_discourse(content):
     if not connective and not DISCOURSE_FRAME_ADJACENT:
         return None
     inner = content.strip()[connective.end():] if connective else content.strip()
+    # leading noise (`そういえば明日休みになった`) must be stripped before the frame bind —
+    # otherwise it fuses into the topic (`そういえば明日休み`) or survives inside the surface
+    inner = re.sub(r"^(?:(?:あの|あのー|えっと|えーっと|えーと|うーん|そういえば|そういや|ところで|ちなみに|実は|本当は|ほんとは|正直)[、，]?)+", "", inner)
     if not inner:
+        return None
+    # a self-framed body (`明日休みになった`) that failed parsing must never receive a
+    # discourse frame — prepending `昨日` to an explicit `明日` invents a contradiction.
+    # honest fallback is the truthful answer for unsupported self-framed content
+    if re.search(EVENT_TIME_PATTERN, inner):
         return None
     for time_word in discourse_time_candidates():
         reparsed = parse_event_write(time_word + inner)

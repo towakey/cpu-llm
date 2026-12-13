@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #611: adj_state すぎた intensifier + habitual write-path corruption 修正(lying-class)
+
+### 変更
+
+- adj_state lexicon に すぎた intensifier 追加(忙しすぎた/楽しすぎた/疲れすぎた等9形)——verbatim storage。direct adj echo query(`忙しかった？`)は base adjective にも存在しない設計と判明——day enumeration で検証
+- **write-path corruption 修正(lying-class)**: `discourse_inherited_time` は time prefix のない event に discourse frame の日付を prepend するが、habitual event(`毎日ちくわ食べてる`)の frequency frame は EVENT_TIME_PATTERN に含まれず「timeless」と误判され、会話中の habitual write が `昨日毎日ちくわ食べてる` に corrupt していた。freq-prefix event は self-framed として inheritance 除外。game611 fixture の挿入で順序依存の退行として発現——fixture ordering が real bug を露出させた事例
+
+### validation
+
+- event suite 1204 bool keys false 0(1455 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 10ms/query avg 20ms
+
 ## 2026-12-13 #610: object-ful habitual(毎日野菜食べてる) + habitual matcher 整合
 
 ### 変更

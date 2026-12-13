@@ -2846,7 +2846,7 @@ def parse_event_write(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -5589,6 +5589,11 @@ def discourse_inherited_time(content, event):
     # can only be about yesterday — the question itself makes the frame salient. the direction
     # guard in discourse_time_for_event still blocks past-into-future mismatches
     if event_time_prefix(event):
+        return ""
+    # habitual events (`毎日ちくわ食べてる`) carry their own frequency frame — it is not in
+    # EVENT_TIME_PATTERN (it is not a date) but the event is fully self-framed, so binding a
+    # discourse date corrupts the surface (`昨日毎日ちくわ食べてる`)
+    if re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", event):
         return ""
     if not DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()) and not DISCOURSE_FRAME_ADJACENT:
         return ""

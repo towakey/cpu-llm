@@ -2059,6 +2059,49 @@ def activity_intransitive_chain_parts(topic, event):
     return event_adjunct_from_match(match) + (match.group("first_quantity") or ""), activity[1]
 
 
+# suru-chains (`買い物して帰った`/`勉強して寝た`): the activity te-form is して and the noun
+# carries the meaning — the ACTIVITY frame cannot capture it (its lexicon keys bare te-forms).
+# bounded noun lexicon: open-ended noun capture would fuse with ordinary suru writes
+SURU_CHAIN_NOUNS = (
+    "買い物", "勉強", "仕事", "掃除", "散歩", "運動", "洗濯", "料理", "食事", "休憩",
+    "入浴", "水泳", "ドライブ", "旅行", "ジョギング", "読書", "昼寝", "昼食", "夕食", "朝食",
+)
+EVENT_SURU_INTRANSITIVE_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<first_quantity>" + EVENT_QUANTITY_CORE + r")?(?P<suru_noun>" + "|".join(SURU_CHAIN_NOUNS) + r")して(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+)
+
+
+def parse_suru_intransitive_chain_write(normalized):
+    match = EVENT_SURU_INTRANSITIVE_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    topic = match.group("suru_noun")
+    event = (
+        time_word
+        + event_adjunct_from_match(match)
+        + (match.group("first_quantity") or "")
+        + match.group("suru_noun") + "して"
+        + (match.group("quantity") or "")
+        + match.group("action")
+    )
+    return topic, event
+
+
+def suru_intransitive_chain_parts(topic, event):
+    match = EVENT_SURU_INTRANSITIVE_CHAIN_RE.fullmatch(event)
+    if not match or match.group("suru_noun") != topic:
+        return None
+    return event_adjunct_from_match(match) + (match.group("first_quantity") or ""), match.group("suru_noun") + "した"
+
+
 MOVEMENT_TE_TO_PAST = {
     "行って": "行った", "来て": "来た", "帰って": "帰った", "向かって": "向かった",
     "寄って": "寄った", "着いて": "着いた", "乗って": "乗った", "会って": "会った", "入って": "入った",
@@ -2982,6 +3025,9 @@ def parse_event_write(content):
     activity_intransitive_chain = parse_activity_intransitive_chain_write(normalized)
     if activity_intransitive_chain:
         return activity_intransitive_chain
+    suru_intransitive_chain = parse_suru_intransitive_chain_write(normalized)
+    if suru_intransitive_chain:
+        return suru_intransitive_chain
     movement_intransitive_chain = parse_movement_intransitive_chain_write(normalized)
     if movement_intransitive_chain:
         return movement_intransitive_chain
@@ -6127,7 +6173,7 @@ def parse_positive_intransitive_casual_event_query(content):
     # te-chain/benefactive events (`祝ってもらった`): no simple intransitive parts exist, but
     # the chain parts extraction keys the same (activity, final-action) pair both sides —
     # the matcher's chain-aware comparison then matches on the action with the agent ignored
-    if not intransitive_event_action_parts(parsed[0], parsed[1]) and not movement_intransitive_chain_parts(parsed[0], parsed[1]) and not activity_intransitive_chain_parts(parsed[0], parsed[1]):
+    if not intransitive_event_action_parts(parsed[0], parsed[1]) and not movement_intransitive_chain_parts(parsed[0], parsed[1]) and not activity_intransitive_chain_parts(parsed[0], parsed[1]) and not suru_intransitive_chain_parts(parsed[0], parsed[1]):
         return None
     return parsed[0], parsed[1], explicit_time
 
@@ -6176,8 +6222,8 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
-    query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
-    chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event)
+    query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or suru_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
+    chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event) or suru_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:
         # copula/noun states (`今日最悪だった`/`幸せだった`): no action parts exist by design —

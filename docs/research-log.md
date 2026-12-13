@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #614: suru-chain(買い物して帰った/勉強して寝た)開通——#607 指針の chain frame 拡張
+
+### probe 発見
+
+suru-chain 全滅: `買い物して帰った`/`勉強して寝た`/`仕事して帰った`/`掃除して寝た` 全て None。casual 日本語で最高頻度の連鎖パターンの一つ。ACTIVITY frame は te-form lexicon 駆動で noun+して を捕捉できない構造的 gap。
+
+### 変更
+
+- SURU_CHAIN_NOUNS bounded lexicon(買い物/勉強/仕事/掃除/散歩/運動/洗濯/料理/食事/休憩/入浴/水泳/ドライブ/旅行/ジョギング/読書/昼寝/昼食/夕食/朝食)+ EVENT_SURU_INTRANSITIVE_CHAIN_RE frame。topic=suru noun、event は verbatim canonical
+- write pipeline/ query guard/ matcher 両側に suru_intransitive_chain_parts を配線(#613 の chain-aware 一般化に乗る)。cross-noun control(勉強 query vs 買い物 event)は正しく reject
+
+### validation
+
+- event suite 1209 bool keys false 0(1460 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 13ms/query avg 17ms
+
 ## 2026-12-13 #613: benefactive てもらった query loop 開通 + chain-aware matcher 一般化
 
 ### probe 発見

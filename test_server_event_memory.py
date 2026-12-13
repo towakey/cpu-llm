@@ -2176,6 +2176,17 @@ game613_parse_ok = all(
 print("game613_echo_ok:", game613_echo_ok, repr(game613_iwai_echo))
 print("game613_parse_ok:", game613_parse_ok)
 
+#614 suru-chain(買い物して帰った/勉強して寝た)——bounded noun lexicon+chain frame拡張。
+post("昨日洗濯して寝た")
+game614_sentaku_echo = post("洗濯して寝た？")
+game614_echo_ok = "洗濯して寝た" in game614_sentaku_echo
+game614_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日買い物して帰った", "昨日勉強して寝た", "昨日仕事して帰った", "昨日友達と散歩して帰った", "昨日運動して寝た")
+)
+print("game614_echo_ok:", game614_echo_ok, repr(game614_sentaku_echo))
+print("game614_parse_ok:", game614_parse_ok)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4355,6 +4366,8 @@ result = {
     "daypart_compound_ambiguous_rejected": daypart_compound_ambiguous_rejected,
     "date_daypart_compound_parse_ok": date_daypart_compound_parse_ok,
     "game613_echo_ok": game613_echo_ok,
+    "game614_echo_ok": game614_echo_ok,
+    "game614_parse_ok": game614_parse_ok,
     "game613_parse_ok": game613_parse_ok,
     "evening_time_parse_ok": evening_time_parse_ok,
     "evening_past_write_exact": evening_past_write == "はい。",

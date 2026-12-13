@@ -5682,6 +5682,32 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #597: composite verb pre-frame(register-miss corruption class の構造的部分閉鎖)
+
+### 目的
+
+- broad probe で大規模 corruption class を発見: composite verb(`本読み返した`/`メール見直した`/`薬飲み忘れた`/`ご飯食べ終わった`)が軒並み topic 融合する——`本読み`/`メール見`/`薬飲み` のような garbage topic が製造されどの query からも truthful に辿れない。#590 の `バグ直した` と同クラスだが casual 日本語で極めて高頻度
+
+### 根因
+
+- occurrence/wo-drop lexicon は短い終止動詞(`終わった`/`直した`/`忘れた`/`返した`)を含む。composite 入力の末尾がこれらに一致し、stem(読み/見/飲み/食べ)が topic 側に greedy fusion する
+
+### 変更
+
+- composite 専用 pre-frame を occurrence より前に追加。action は fixed-string 列挙(こぼした/読み返した/読み終わった/見直した/やり直した/かけ直した/書き直した/作り直した/聞き返した/言い直した/飲み忘れた/食べ過ぎた/飲み過ぎた/食べ終わった/飲み終わった/見終わった/買い忘れた/買い足した/出し忘れた/炊き忘れた+ます形)——stem が action の一部なので topic 境界は非 ambiguous
+- canonical は `topic+を+action` で echo も自然な日本語
+
+### honest limitation
+
+- **lexicon 外の composite は依然 corrupt する**(例: `歌い直した`——`直した`に食われて `歌い` topic)。完全な構造修正は(a) open morphology + stem/topic 境界解決(名詞 lexicon なしには ambiguous)、または(b) masu-stem lexicon による guard が必要で設計級。ただし corruption は garbage topic への local noise であり他 query を汚染しない
+- `食べ過ぎた`型は程度副詞的意味を含むが byte-copy echo は truthful を維持
+
+### validation
+
+- event suite 1170 bool keys false 0(1421 checks)
+- correction/count/realworld/crowding exact mismatch 0、weekmonth全true、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 14ms/query avg 14ms
+
 ## 2026-12-13 #596: ひらがな wo-drop開通 + cross-script verb正規化
 
 ### 目的

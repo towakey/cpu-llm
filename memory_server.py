@@ -2628,6 +2628,28 @@ def parse_event_write(content):
         if koto_time:
             koto_surface = canonical_time_word(koto_time) + koto_surface
         return koto_drop.group("topic"), koto_surface
+    # composite verbs (`本読み返した`/`メール見直した`/`薬飲み忘れた`): the stem is part of the
+    # fixed action string, so the topic boundary is unambiguous — unlike open morphology. this
+    # frame must run BEFORE occurrence/wo-drop: those lexica contain the short final verbs
+    # (`終わった`/`直した`/`忘れた`) and greedily fuse the stem into the topic (`本読み`+`終わった`),
+    # the composite register-miss corruption class. only enumerated composites are supported;
+    # unlisted ones still corrupt (honest fix needs a stem lexicon — design-level, see research-log)
+    composite = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<verb>こぼしました|こぼした|読み返しました|読み返した|読み終わりました|読み終わった|見直しました|見直した|やり直しました|やり直した|かけ直しました|かけ直した|書き直しました|書き直した|作り直しました|作り直した|聞き返しました|聞き返した|言い直しました|言い直した|飲み忘れました|飲み忘れた|食べ過ぎました|食べ過ぎた|飲み過ぎました|飲み過ぎた|食べ終わりました|食べ終わった|飲み終わりました|飲み終わった|見終わりました|見終わった|買い忘れました|買い忘れた|買い足しました|買い足した|出し忘れました|出し忘れた|炊き忘れました|炊き忘れた)(?:の)?。?",
+        normalized,
+    )
+    if composite:
+        composite_time = composite.group("time")
+        if composite_time and is_strictly_future_write_time(composite_time):
+            return None
+        if re.fullmatch(EVENT_TIME_PATTERN, composite.group("topic")):
+            return None
+        composite_topic = canonical_event_topic(composite.group("topic"))
+        if composite_topic is not None:
+            composite_surface = composite_topic + "を" + composite.group("verb")
+            if composite_time:
+                composite_surface = canonical_time_word(composite_time) + composite_surface
+            return composite_topic, composite_surface
     # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
     # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
     # optional in casual speech. canonical particle is verb-class dependent: が for

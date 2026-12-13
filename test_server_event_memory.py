@@ -2139,6 +2139,33 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#597 composite verb pre-frame——`読み返した`/`見直した`/`飲み忘れた`等がoccurrence/wo-dropの短動詞にgreedy fusionされるcorruption classを閉じる。fixed-string actionなのでtopic境界は非ambiguous。
+post("40日前納豆こぼした")
+game597_koboshi_ok = post("納豆こぼした？") == "40日前納豆をこぼした。"
+post("40日前日報書き直した")
+game597_kakinaoshi_ok = post("日報書き直した？") == "40日前日報を書き直した。"
+post("40日前豆腐買い忘れた")
+game597_kaiwasure_ok = post("豆腐買い忘れた？") == "40日前豆腐を買い忘れた。"
+game597_parse_ok = all(
+    srv.parse_event_write(surface) is not None and srv.parse_event_write(surface)[0] == expected
+    for surface, expected in (
+        ("昨日本読み返した", "本"),
+        ("昨日メール見直した", "メール"),
+        ("昨日薬飲み忘れた", "薬"),
+        ("昨日本読み終わった", "本"),
+        ("昨日ご飯食べ終わった", "ご飯"),
+        ("昨日宿題やり直した", "宿題"),
+        ("昨日電話かけ直した", "電話"),
+    )
+)
+# occurrence無退行: 短動詞の通常parseはcomposite frameにshadowされない
+game597_occurrence_intact_ok = srv.parse_event_write("昨日桜咲いた") == ("桜", "昨日桜が咲いた") and srv.parse_event_write("昨日宿題終わった") == ("宿題", "昨日宿題が終わった")
+print("game597_koboshi_ok:", game597_koboshi_ok)
+print("game597_kakinaoshi_ok:", game597_kakinaoshi_ok)
+print("game597_kaiwasure_ok:", game597_kaiwasure_ok)
+print("game597_parse_ok:", game597_parse_ok)
+print("game597_occurrence_intact_ok:", game597_occurrence_intact_ok)
+
 #596 hiragana wo-drop開通——lexiconにひらがな動詞追加+canonical verb正規化でcross-script(ひらがなwrite/漢字query) loopを閉じる。`かった`はi-adjective衝突で意図的に除外、`えいが`等のが終わり名詞はtopic charset構造制約で非対応(honest unknown維持)。
 post("40日前ヨーグルトたべた")
 game596_cross_kanji_ok = post("ヨーグルト食べた？") == "40日前ヨーグルトを食べた。"
@@ -3723,6 +3750,11 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game597_koboshi_ok": game597_koboshi_ok,
+    "game597_kakinaoshi_ok": game597_kakinaoshi_ok,
+    "game597_kaiwasure_ok": game597_kaiwasure_ok,
+    "game597_parse_ok": game597_parse_ok,
+    "game597_occurrence_intact_ok": game597_occurrence_intact_ok,
     "game596_cross_kanji_ok": game596_cross_kanji_ok,
     "game596_cross_hiragana_ok": game596_cross_hiragana_ok,
     "game596_nonda_ok": game596_nonda_ok,

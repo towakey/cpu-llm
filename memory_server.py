@@ -698,7 +698,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
 
 
 EVENT_COMPANION_WORDS = (
@@ -1099,7 +1099,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:杯|冊|個|枚|本|曲)")

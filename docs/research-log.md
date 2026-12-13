@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #618: 遅くまで 語順 corruption 修正 + intensifier strip(ちょー/超絶)と除外判断
+
+### probe 発見
+
+- **lying-class**: `昨日遅くまで起きてた` → `昨日まで遅く起きてた` —— まで が遅くの前に移動する語順 corruption。遅くが quantity core で adjunct 再配置される際に まで が分断される。`夜遅くまで` は正しい語順で strip 後に正しく残る狭い edge
+- intensifier probe: 超/バカ/鬼/クソ/ちょー/超絶 全て honest-None。ただし strip に 超/バカ/鬼/クソ を入れると compound-productive 衝突で corruption(`超人を見た`→`人を見た` lying、`バカを見た`が None 化)——**除外が正しい**と判断。ちょー/超絶は noun compound を形成しない安全な intensifier
+- duration probe(3時間寝た/30分走った/2時間勉強した)は全て既対応
+- `全然寝てない`/`全然寝なかった` は scope 維持のため honest-None が正しい設計——verbatim 保存は query 整合が必要な設計級残件
+- 複文(映画見て、それから寝た/見てから寝た)は te-compound multi-event の設計級残件として再確認
+
+### 変更
+
+- EVENT_QUANTITY_CORE に 遅くまで を単位として追加(遅くより前に配置)——分断されず verbatim 保持
+- strip lexicon に ちょー/超絶
+
+### validation
+
+- event suite 1216 bool keys false 0(1467 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 12ms/query avg 15ms
+
 ## 2026-12-13 #617: animal companion(犬と/猫と)+ passive 癒された + 間違えた composite
 
 ### probe 発見

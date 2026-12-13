@@ -1028,6 +1028,17 @@ animal_passive_parse_ok = all((
     srv.parse_event_write("昨日電車乗り間違えた") == ("電車", "昨日電車を乗り間違えた"),
     srv.parse_event_write("昨日道間違えた") == ("道", "昨日道を間違えた"),
 ))
+#618 intensifier strip(ちょー/超絶)+遅くまで語順corruption修正。超/バカ/鬼/クソはcompound-productiveで意図的除外
+intensifier_strip_ok = all((
+    srv.parse_event_write("昨日ちょー疲れた") == ("疲れ", "昨日疲れた"),
+    srv.parse_event_write("昨日超絶疲れた") == ("疲れ", "昨日疲れた"),
+    srv.parse_event_write("昨日超人を見た") == ("超人", "昨日超人を見た"),
+    srv.parse_event_write("昨日超疲れた") is None,
+))
+osokumade_parse_ok = all((
+    srv.parse_event_write("昨日遅くまで起きてた") == ("起き", "昨日遅くまで起きてた"),
+    srv.parse_event_write("昨日遅くまでゲームしてた") == ("ゲーム", "昨日遅くまでゲームしてた"),
+))
 evening_time_parse_ok = all((
     srv.parse_event_write("昨晩映画を見た") == ("映画", "昨日映画を見た"),
     srv.parse_event_write("昨夜は映画を見た") == ("映画", "昨日映画を見た"),
@@ -4396,6 +4407,8 @@ result = {
     "haraippai_parse_ok": haraippai_parse_ok,
     "attend_frame_parse_ok": attend_frame_parse_ok,
     "animal_passive_parse_ok": animal_passive_parse_ok,
+    "intensifier_strip_ok": intensifier_strip_ok,
+    "osokumade_parse_ok": osokumade_parse_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

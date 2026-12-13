@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #587: knowledge注入 ratio-dependence + chain stability control(進行中)
+
+### 目的
+
+- #585の mechanism 分岐: copy退行は量の問題か質的問題か——9%低比率版(75 episodes)で検証
+- 同時に未検証だった control 疑義: chain再学習自体が kanji/realword copy を壊す可能性(memdim128の無退行検証には kanji/realword が含まれていなかった)
+
+### 低比率結果(9%、75 episodes)
+
+- memory scaling **47/49** にほぼ回復(length-3のみ3/5)——scaling への影響は量依存
+- しかし **kanji copy 2/10・realword copy 0/10 は28%時と同じ完全破壊**——byte-copy 系は量の問題ではなく質的に壊れる
+- fluency は相変わらず改善なし(28%でゼロなので9%に期待する根拠はそもそも無い)
+
+### control(データ不変 chain再学習)の意味
+
+- kanji/realword 退行が control でも起きるなら、原因は知識 content ではなく chain再学習のrecipe自体——corpus注入の是非以前に、現行recipeでは追加学習がbyte-copyを維持できないという重要な運用制約
+- control で維持されるなら、知識 content の unpredictable 性が少量でもbyte-copyを壊すことが確定——#585の机制仮説を支持
+
+### 補足: 評価基準の意味変化(重要な戦略note)
+
+- #584/#586で production memory recall は deterministic 化済み——kanji/realword/scaling が測る neural copy circuit は production 正確性にほぼ寄与しなくなっている(count query等の残存経路のみ)
+- つまり copy退行は「正確性の退行」ではなく「neural memory機構の健康度退行」。adoption基準(全ベンチマーク無退行)は依然これをgateするが、基準の解釈はユーザー判断が必要な領域になりつつある
+- ただし今回は fluency 改善もゼロなので、判断を迫られるtrade-off自体が存在しない
+
 ## 2026-12-13 #585: knowledge-chain corpus injection(negative result、mode collapse)
 
 ### 目的

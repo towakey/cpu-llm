@@ -2651,6 +2651,18 @@ game653_both_ok = "漫才" not in game653_both and "オペラを見た。" not i
 game653_ok = game653_ok and game653_both_ok
 print("game653_ok:", game653_ok, repr(game653_alt), repr(game653_neither), repr(game653_both))
 
+#654 passive lexicon batch——`注射された`/`踏まれた`/`押された`/`いじめられた`/`助けられた`。
+# probe で passive coverage の残りが lexical gap のみと判明(高頻度 self-log 5 動詞追加)。
+post("昨日注射された")
+game654_echo = post("注射された？")
+post("昨日電車で踏まれた")
+game654_echo2 = post("踏まれた？")
+game654_ok = (
+    "昨日注射された" in game654_echo
+    and "昨日電車で踏まれた" in game654_echo2
+)
+print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4881,6 +4893,7 @@ result = {
     "game651_companioncorr_ok": game651_ok,
     "game652_placecorr_ok": game652_ok,
     "game653_altquery_ok": game653_ok,
+    "game654_passive_ok": game654_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

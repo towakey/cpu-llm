@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#653時点)
+## 最新状態(2026-12-13、#654時点)
 
+- #654追加: passive lexicon batch(注射/踏ま/押/いじめ/助け)。probe収穫は完全に逓減——残は複合動詞融合・に-occurrence・intransitive alternative等の設計級のみ。
 - #653追加: alternative question開通——`AとBどっちV？`がexactly-one時truthful echo、both/neitherはhonest fallback(coin-flip guessなし)。user-listed correction frontier完走。残probe級: intransitive alternative、複合動詞+object融合(乗り過ごした)、注射された等passive lexicon、渋滞にはまった。
 - #652追加: place correction開通——correction主要slot(object/companion/place/measure/count/redate/delete/positive-inverse)全開通でcorrection noise gapは実質閉鎖。残: alternative question、複合noise。
 - #651追加: companion correction(`いや、叔父じゃなくて叔母だった`)開通——negated companion検証付きswap。count correctionは既に完動と判明(probe誤読の記録)。correction系は object/measure/companion/count/redate/delete/positive-inverse が開通——残: place correction、`どっち行った？`alternative question。

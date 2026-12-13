@@ -2144,6 +2144,19 @@ print("home583_timeguard_ok:", home583_timeguard_ok)
 print("home583_parse_ok:", home583_parse_ok)
 print("home583_nodo_preserved:", home583_nodo_preserved)
 
+#605 negative-polarity indefinite(何も食べなかった)——topic固定でopen capture安全、verbatim storage。
+post("40日前何も食べなかった")
+game605_nanimo_echo_ok = post("何も食べなかった？") == "40日前何も食べなかった。"
+game605_parse_ok = all(
+    srv.parse_event_write(surface) is not None
+    for surface in ("昨日何も飲まなかった", "昨日何も買わなかった", "昨日なにもしなかった")
+)
+# explicit negative object無退行
+game605_negobj_intact_ok = srv.parse_event_write("昨日卵を食べなかった") == ("卵", "昨日卵を食べなかった")
+print("game605_nanimo_echo_ok:", game605_nanimo_echo_ok)
+print("game605_parse_ok:", game605_parse_ok)
+print("game605_negobj_intact_ok:", game605_negobj_intact_ok)
+
 #604 becoming-state frame(Xなった/Xになった——illness/role変化の高頻度self-log)。contractionはなるのに-complement強制でnormalization、く-finalはverbatim。
 post("40日前インフルなった")
 game604_influ_echo_ok = post("インフルなった？") == "40日前インフルになった。"
@@ -2890,7 +2903,10 @@ suru_negative_polite_query = post("整理の経験は？")
 movement_negative_parse_ok = srv.parse_event_write("昨日母と歯医者に行かなかった") == ("歯医者", "昨日母と歯医者に行かなかった") and srv.parse_event_write("昨日歯医者に母と行かなかった") == ("歯医者", "昨日母と歯医者に行かなかった")
 intrans_negative_parse_ok = srv.parse_event_write("昨日母と笑わなかった") == ("笑い", "昨日母と笑わなかった")
 suru_negative_parse_ok = srv.parse_event_write("昨日学校で暗記しなかった") == ("暗記", "昨日学校で暗記しなかった")
-negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日少し疲れなかった", "昨日は特に何もしなかった", "昨日何もしなかった", "昨日全然勉強しなかった", "昨日ちゃんと勉強しなかった", "昨日ちょっと疲れなかった", "昨日全部勉強しなかった", "昨日半分勉強しなかった", "昨日ほとんど勉強しなかった", "昨日いつも勉強しなかった"))
+# `昨日何もしなかった` は #605 で NPI(否定極性項)として verbatim frame 化——additive も(#225 reject 対象)とは
+# 言語学的に別物で、何も の も は否定読みに必須の形態素であり scope を変えない。verbatim storage は意味を
+# 変えないので echo は truthful。`は特に` 付きや degree/scope 副詞は従来通り reject を維持
+negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日少し疲れなかった", "昨日は特に何もしなかった", "昨日全然勉強しなかった", "昨日ちゃんと勉強しなかった", "昨日ちょっと疲れなかった", "昨日全部勉強しなかった", "昨日半分勉強しなかった", "昨日ほとんど勉強しなかった", "昨日いつも勉強しなかった"))
 negative_type_range_rejected = all(srv.parse_event_write(text) is None for text in ("先週歯医者に行かなかった", "先週疲れなかった", "先週勉強しなかった"))
 negative_type_future_rejected = all(srv.parse_event_write(text) is None for text in ("明日歯医者に行かなかった", "明日疲れなかった", "明日勉強しなかった"))
 negative_movement_present_rejected = srv.parse_event_write("昨日歯医者に行かない") is None
@@ -3850,6 +3866,9 @@ result = {
     "home583_timeguard_ok": home583_timeguard_ok,
     "home583_parse_ok": home583_parse_ok,
     "home583_nodo_preserved": home583_nodo_preserved,
+    "game605_nanimo_echo_ok": game605_nanimo_echo_ok,
+    "game605_parse_ok": game605_parse_ok,
+    "game605_negobj_intact_ok": game605_negobj_intact_ok,
     "game604_influ_echo_ok": game604_influ_echo_ok,
     "game604_influ_ni_echo_ok": game604_influ_ni_echo_ok,
     "game604_parse_ok": game604_parse_ok,

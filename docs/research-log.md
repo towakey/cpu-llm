@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #605: negative-polarity indefinite(何も食べなかった)
+
+### 変更
+
+新規 frame: `(time)?(何も|なにも)action(なかった|ませんでした)` —— topic が固定文字列なので action 境界に ambiguity がなく open capture が安全。verbatim storage で particle insertion/semantic rewriting なし。index topic は 何。future guard あり。
+
+`昨日何も食べなかった` は health logging で高頻度。`どこも行かなかった`(#599)に続く negative-polarity indefinite 第2弾。
+
+### validation
+
+- event suite 1194 bool keys false 0(1445 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED
+- memory scaling 49/49、CPU write avg 13ms/query avg 15ms
+
+### negative_scope pin との衝突と解決
+
+初回 battery で `negative_scope_rejected` pin が fail——`昨日何もしなかった` は #222/#225 系で意図的 reject に pin されていた。調査すると reject 対象は **additive も**(意味の scope を変える)であり、何も/なもの も は NPI(否定極性項)で否定読みに必須の形態素——言語学的に別物。verbatim storage は意味を変えないため echo は truthful と判断し、pin から `昨日何もしなかった` のみ除去(根拠コメント付き)。`は特に`付きや degree/scope 副詞の reject は維持。home583 以来2度目の正当 fixture 更新。
+
 ## 2026-12-13 #604: becoming-state frame(Xなった/Xになった)
 
 ### 変更

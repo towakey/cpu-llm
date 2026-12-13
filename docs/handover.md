@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#644時点)
+## 最新状態(2026-12-13、#645時点)
 
+- #645追加: companion lexicon kanji/collective拡張(幼馴染cross-script gap+両親/兄弟/姉妹/同期/親戚)+久しぶりにlead-adverb strip(topic hijack修正)。
 - #644追加: meal copula strip——`昨日の朝ご飯は目玉焼きだった`開通(食べ/飲 stripのcopula版)。relative-clause object(`録画したドラマ`)のoracle gapは設計級残件。
 - #643追加: 昼休み adjunct認識(半strip corruption`休みに雑談した`=別意味のlying-adjacent surface修正)+occurrence quantity-topic guard(`1時間かかった`がtopic`1時間`に)。guardはplace extraction後適用が本質。
 - #642追加: お-prefixed daypart strip——`昨日のお昼は牛丼だった`のcopula meal fusion修正(1語追加)。volitional `鍋にしよう`はhonest fallback残件。

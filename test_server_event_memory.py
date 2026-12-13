@@ -2508,6 +2508,24 @@ game644_ok = (
 )
 print("game644_ok:", game644_ok, game644_index, repr(game644_echo), "fused:", game644_fused)
 
+#645 companion lexicon kanji/collective 拡張 + 久しぶりに lead-adverb strip。
+# `幼馴染と会った` は 幼なじみ(ひらがな)のみ登録で cross-script gap、`久しぶりに` は topic hijack。
+post("昨日幼馴染と会った")
+game645_index = list(srv.experience_index.get("幼馴染", []))
+game645_echo = post("幼馴染と会った？")
+post("昨日久しぶりに親戚と会った")
+game645_index2 = list(srv.experience_index.get("親戚", []))
+game645_echo2 = post("親戚と会った？")
+game645_hijack = any("久しぶり" in k or "久々" in k for k in srv.experience_index.keys() if not k.startswith("__"))
+game645_ok = (
+    any("幼馴染" in e for e in game645_index)
+    and "幼馴染" in game645_echo and "覚えていません" not in game645_echo
+    and any("親戚" in e for e in game645_index2)
+    and "親戚" in game645_echo2 and "覚えていません" not in game645_echo2
+    and not game645_hijack
+)
+print("game645_ok:", game645_ok, game645_index, repr(game645_echo), game645_index2, repr(game645_echo2), "hijack:", game645_hijack)
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4730,6 +4748,7 @@ result = {
     "game642_ohiru_copula_ok": game642_ok,
     "game643_hiruyasumi_ok": game643_ok,
     "game644_meal_copula_ok": game644_ok,
+    "game645_companion_ok": game645_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

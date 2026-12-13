@@ -5682,6 +5682,29 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #645: companion lexicon kanji/collective 拡張 + 久しぶりに lead-adverb strip
+
+### probe 発見(weekend/leisure multi-turn)
+
+2件:
+1. `幼馴染と会った` が parse しない——companion lexicon に 幼なじみ(ひらがな)はあるが kanji 幼馴染 がなく cross-script gap。同期/両親/兄弟/姉妹/親戚 の collective relation も未登録
+2. `昨日久しぶりに幼馴染と会った` → topic `久しぶり` に hijack——temporal adverb が lead-adverb strip 未登録で meeting frame の topic を奪う corruption
+
+### 修正
+
+1. EVENT_COMPANION_WORDS に 幼馴染/同期/両親/兄弟/姉妹/親戚 追加
+2. EVENT_LEAD_ADVERB_RE に 久しぶりに/久々に/ひさしぶりに 追加——strip 後は正しく 幼馴染 topic に
+
+### 副次 probe 観察(未修正・honest 側)
+
+- `入ってみた` 等 movement+てみた trial form は unsupported(object frame は verbatim で通る非対称)
+- mimetic progressive(ごろごろしてた)は unsupported
+- verb-only query(歩いた？)は topic `歩き` で denial——memory は terrain object(近所)index で到達不能。設計級
+
+### validation
+
+- event suite 1254 bool keys false 0(1505 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 16ms/query avg 15ms
+
 ## 2026-12-13 #644: meal copula strip——`朝ご飯はXだった` coverage 開通
 
 ### probe 発見(day-in-life multi-turn)

@@ -2366,6 +2366,15 @@ game633_echo = post("遅刻したっけ")
 game633_noise_ok = any(e == "遅刻した" for e in game633_index) and "おかげ" not in game633_echo
 print("game633_noise_ok:", game633_noise_ok, game633_index, repr(game633_echo))
 
+#634 dative-additive も の topic 融合 corruption——`父にも連絡した` が topic `も連絡` に化けていた。
+# place particle 後の leading も strip で topic 正しく、surfacescanonical は も drop(既存 additive 先例と一貫)。
+post("昨日父にも連絡した")
+game634_index = srv.experience_index.get("連絡", [])
+game634_garbage = srv.experience_index.get("も連絡", [])
+game634_echo = post("連絡したっけ")
+game634_ok = any("父に連絡した" in e for e in game634_index) and not game634_garbage and "父に連絡した" in game634_echo
+print("game634_ok:", game634_ok, game634_index, "garbage:", game634_garbage, repr(game634_echo))
+
 #610 object-ful habitual(毎日野菜食べてる)——object verbatim capture、object index。
 post("毎日ちくわ食べてる")
 game610_tofu_echo = post("ちくわ食べてる？")
@@ -4575,6 +4584,7 @@ result = {
     "game632_future_yesno_ok": game632_yesno_ok,
     "game632_future_absent_denied": game632_absent,
     "game633_causal_noise_ok": game633_noise_ok,
+    "game634_dative_additive_ok": game634_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

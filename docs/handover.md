@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#633時点)
+## 最新状態(2026-12-13、#634時点)
 
+- #634追加: dative-additive も topic融合corruption修正——`父にも連絡した`がtopicも連絡に化けていた。place particle後のleadingもstrip(suru/drop-wo両frame対称)。objectless-dative(妹にも貸した)は設計級noise。
 - #633追加: causal connective noise(おかげで/せいで/おかげさまで)strip——surface残留修正。それはまだ false-ack は generation 由来で非 systematic と判断し backlog。
 - #632追加: future yes/no query particle 不整合修正——`来週ピクニック行く？` ni-drop query が stored plan に一致せず lying denial していた。particle-less flat 比較で両方向 echo、不在 denial は維持。timeless 未来 yes/no(`病院行く？`)は未対応で backlog。
 - probe分析メモ(#631後): `昨日何時に起きた？`(対象event無し)が無関係event列挙を返す件——`何時に起きた？` が parse_experience_casual_query で None になる原因は clock path が timeless parse_event_write(起きた)=None で失敗し head空で fallback 無し。time_lead strip 後の再帰で日付情報が失われる。真正解は clock query の target 不在時に enumerate せず deny することだが、parse 経路が多重再帰で複雑——設計級。列挙内容自体は全て真のevent(lying ではなく non-responsive)。

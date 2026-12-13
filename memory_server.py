@@ -3170,7 +3170,12 @@ def parse_event_write(content):
         if drop_wo and re.search(r"[^てで][てで].", drop_wo.group("topic")):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
-            topic = canonical_event_topic(drop_wo.group("topic"))
+            drop_topic_raw = drop_wo.group("topic")
+            # same dative-additive fusion as the suru frame (`妹にも貸した` -> topic `も貸`):
+            # strip only behind a particle-ending place so も-initial nouns stay intact
+            if drop_topic_raw.startswith("も") and len(drop_topic_raw) > 2 and (drop_wo.groupdict().get("place") or "").endswith(("に", "へ", "で", "から", "にて", "と一緒に")):
+                drop_topic_raw = drop_topic_raw[1:]
+            topic = canonical_event_topic(drop_topic_raw)
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or drop_wo.groupdict().get("quantity_late") or ""
@@ -3223,6 +3228,12 @@ def parse_event_write(content):
             # も-ending suru nouns are rare enough that the fused topic is the bigger evil
             if topic.endswith("も") and len(topic) > 2:
                 topic = topic[:-1]
+            # leading も is the dative-additive fused into the topic after the place pattern
+            # consumed the recipient particle (`父にも連絡した` -> place `父に` + topic `も連絡`).
+            # the place-ending particle makes the も unambiguous — も-initial nouns (もやし)
+            # never follow a particle here
+            if topic.startswith("も") and len(topic) > 2 and (suru.groupdict().get("place") or "").endswith(("に", "へ", "で", "から", "にて", "と一緒に")):
+                topic = topic[1:]
             quantity = suru.groupdict().get("quantity") or ""
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event

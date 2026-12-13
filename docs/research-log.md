@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #634: dative-additive も の topic 融合 corruption 修正
+
+### multi-turn probe 発見(家族/連絡 domain)
+
+`父にも連絡した` → topic `も連絡`+surface 残留も——place pattern が recipient `父に` を consume した後、dative-additive の も が topic に融合する lying-class corruption。`母にも電話した` 等同 class。query `父に連絡したっけ` は memory 存在下で fallback(lying-by-omission)。
+
+### 修正
+
+suru frame/drop-wo frame 両方に対称修正——place group が particle 終わり(に/へ/で/から)の場合のみ topic leading も を strip。も-initial 名詞(もやし/もも)は place 非 consume 時は影響なし·len2 以下は guard。canonical surface は も drop——additive object(蕎麦も打った→蕎麦を打った)の既存先例と一貫(additive nuance は memory-relevant でない設計)。
+
+### 残存 noise(対応しない判断)
+
+`妹にも貸した` は objectless-dative 構造で topic `も` 1char——unsupported input であり noise は local(garbage topic は real query に一致しない)。同型の精密対応は設計級。
+
+### validation
+
+- event suite 1241 bool keys false 0(1492 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49、CPU write avg 19ms/query avg 16ms
+
 ## 2026-12-13 #633: causal connective noise(おかげで/せいで)strip
 
 ### multi-turn probe 発見

@@ -3617,6 +3617,19 @@ game725_ok = (
 )
 print("game725_ok:", game725_ok, repr(game725_echo), repr(game725_echo2))
 
+# game726: fact query `はどこ？` family — place-facts (`出身は大阪`) were only reachable by
+# `は何？`/`は？` shapes; the natural `出身はどこ？` fell to honest fallback despite the fact
+# existing. episodic place queries are `どこでXた？`-shaped, no collision
+post("私の実家は北海道")
+game726_echo = post("実家はどこ？")
+game726_echo2 = post("実家はどこですか？")
+game726_ok = (
+    "北海道" in game726_echo
+    and "北海道" in game726_echo2
+    and post("実家は？")[:3] == "北海道"
+)
+print("game726_ok:", game726_ok, repr(game726_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5999,6 +6012,7 @@ result = {
     "game723_query_interjection_ok": game723_ok,
     "game724_occurrence_te_guard_ok": game724_ok,
     "game725_ni_quantity_ok": game725_ok,
+    "game726_fact_doko_ok": game726_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

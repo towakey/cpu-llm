@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#725時点)
+## 最新状態(2026-12-15、#726時点)
 
+- #726追加: fact query `はどこ？` family 開通(place-fact の自然 query shape)。ai-chat #726/id650
 - 未着手backlog(#725 probe 発見): compound-noun head retrieval——`誕生日プレゼントあげた` write は正しく parse/index されるが `プレゼントあげた？` query は exact-index-key lookup で miss(lying-by-omission)。日本語複合名詞の head は suffix なので suffix-match は意味的に正しいが、experience_index.get(topic) が 20+ 箇所に散在し systemic リスク大——設計級
 - 未着手backlog(#725 probe 発見): plan/schedule 領域の設計級 gap 群。(a)listing query retrieval: plan は storage されるが `X日何する？`/`X日何かある？`/`X日の予定は？` が全て denial("その予定は覚えていません"——plan 存在下で user-visible lying)。availability query(`X日は空いてる？`)のみ正しく retrieval する。原因の一部: bare `N日` が EVENT_TIME_PATTERN に無く listing parser が解決できない。(b)plan-write coverage: `明日はXの予定`/`明日Xの予定` は全て honest-None だが `24日はXの予定` は受付——frame の非対称。`明日ディナーに行く予定` は動作。修復は write/query 両側の設計級仕事
 - 未着手backlog(#725 probe 発見): time-less casual negative write(`朝ご飯食べなかった`/`ジム行ってない`)——negative frame が time anchor 必須(#719)で reject され、object 系は positive wo-drop path に落ちる hybrid(`今日ご飯を食べなかった` canonical で 朝 喪失+positive index——canonical 自体は truthful だが negative-memory 系の query 到達性なし)。movement 系は完全 honest-None。修復には negative frame の time-less 許容か positive path での negative-action 除外が必要——設計級

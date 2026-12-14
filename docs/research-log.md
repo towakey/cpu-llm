@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #726: fact query はどこ？ family
+
+fact vein probe で発見: place-fact(`出身は大阪`/`実家は北海道`)は `は何？`/`は？` では到達できるが自然な `出身はどこ？` は honest fallback——FACT_QUERY_RE に `はいつ？` family はあるが `はどこ？` family が無かった。episodic place query は `どこでXた？` shape で衝突なし。`はどこ？`/`はどこですか？`/`はどこなの？`/`ってどこ？`/`はどこだっけ` 追加で loop 開通。
+
+validation: event suite 1335 bool keys false 0(1586 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #725: ni-drop quantity fusion
 
 repetition probe で発見: `3回ジム行った` → topic `3回ジム` に count 融合——unreachable memory + count query が fused surface を再量化して nonsense doubling(`3回ジムに3回行った`)。existence-drop adjunct extraction と同じ手法で count を canonical prefix に抽出、index key は bare destination。`3回X行った` は self-log で高頻度。server flow で両 query 形 echo 確認(`昨日ジムに3回行った`——自然な語順で doubling なし)。

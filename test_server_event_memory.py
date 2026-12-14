@@ -3277,6 +3277,19 @@ game704_echo = post("お腹すいた？")
 game704_ok = srv.parse_event_write("おなかすいた") is not None and "すいた" in game704_echo
 print("game704_ok:", game704_ok, repr(game704_echo))
 
+# game705: cooking wo-drop verbs (茹でた/蒸した/炒めた/煮た/揚げた/浸した) — beyond coverage
+# this fixes a systemic corruption class: any missing す-verb wo-drop input (`卵蒸した`)
+# fell through to the suru frame and fused into a nonsense topic (`卵蒸`). genuine suru
+# compounds (勉強した/料理した) verified unaffected. fixture uses シューマイ (count-0 noun)
+post("シューマイ蒸した")
+game705_echo = post("シューマイ蒸した？")
+game705_parse = srv.parse_event_write("卵蒸した")
+game705_ok = (
+    game705_parse is not None and game705_parse[0] == "卵"
+    and "シューマイ" in game705_echo and "シューマイを蒸した" in game705_echo
+)
+print("game705_ok:", game705_ok, repr(game705_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5635,6 +5648,7 @@ result = {
     "game702_temporal_nominal_movement_ok": game702_ok,
     "game703_nodo_kawaita_ok": game703_ok,
     "game704_cross_script_noun_ok": game704_ok,
+    "game705_cooking_wodrop_ok": game705_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

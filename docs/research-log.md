@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #705: cooking wo-drop verbs + す-verb suru-fusion corruption 修正
+
+multi-turn probe(在宅勤務シナリオ)で発見: `卵蒸した` が topic `卵蒸` の nonsense canonical で記憶される corruption——**未収録の す-動詞 wo-drop 入力が suru frame に落ちて融合する systemic class**。object+す-verb は casual 日本語で高頻度(蒸した/沸した/乾した/浸した 等は無数にありうる)で、lexicon 追加は whack-a-mole だが現実解。cooking batch(茹でた/蒸した/炒めた/煮た/揚げた/浸した+te-neg)を追加し `勉強した`/`料理した` の genuine suru compound は無影響を確認。
+
+構造的残件: 他の未収録 す-verb(乾した/沸した/漬した 等)では同じ corruption が再発しうる。suru frame に「noun が既知の suru 名詞でなければ reject」する guard は legitimate novel compound を壊す trade-off があり未実装——設計級。漸進的には probe で見つかるたび lexicon 追加が現実的。
+
+同 probe で判明した残 gap(honest-None): `風邪ひいてた`(object-verb episodic progressive——documented backlog)、`咳残ってる`/`残った`(occurrence lexicon)、`昨日やっと治った`(やっと adverb+objectless occurrence)。
+
+validation: event suite 1313 bool keys false 0(1564 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #704: cross-script noun 正規化(user-visible lying 修正)
 
 #703 で判明した backlog を即消化: `おなかすいた` write 成功なのに漢字 query `お腹すいた？` が denial する user-visible lying。transitivity_normalized_flat に noun script 正規化(のど→喉・おなか→お腹)を追加——両側が deterministic に kanji 正規化されるため same-script 比較は不変で、collision はもともと同一イベントの文字列同士のみ。身体部位名詞は script が揺れる高頻度領域。

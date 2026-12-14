@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#704時点)
+## 最新状態(2026-12-15、#705時点)
 
+- #705追加: cooking wo-drop verbs(茹でた/蒸した/炒めた/煮た/揚げた/浸した)+す-verb suru-fusion corruption修正。構造残件: 未収録す-verbの再発リスク(設計級)
 - #704追加: cross-script noun正規化(のど→喉・おなか→お腹、matcher flat比較)——user-visible lying修正。身体部位nounのscript揺れ対応
 - #703追加: のど渇いたcontraction variants開通(same-script loop)。backlog: cross-script noun正規化(喉↔のど)、te-form chain(XてすぐY含む)はmulti-event設計級
 - #702追加: temporal-nominal adjunct+movement開通(`仕事終わりにジム行った`)——ni-dropにadjunct group追加。残backlog: te-form+すぐ、X前に+intransitive、のど渇いた

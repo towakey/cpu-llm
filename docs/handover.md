@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#723時点)
+## 最新状態(2026-12-15、#724時点)
 
+- #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648
 - #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647
 - #722追加: **compound verb `見つける` systemic corruption修正**——`財布見つけた`→`財布見をつけた` nonsense を連用形 resplit で修正(positive+negative両consumer)。1331 keys false 0。ai-chat #722/id646
 - #721追加: manner-adverb strip batch(うっかり/なんとなく/せっかく/わざわざ)
@@ -92,7 +93,7 @@
 - #639追加: suru frame te-chain fusion guard——`起きて歯磨きした`のgarbage topic遮断。fixture collisionでpolarity_suru退行をbattery検出しtopic変更で解消——exact-equality pinはsubstring pinで防げない干渉を受ける実例。
 - #638追加: agentful passive index key統一——`上司に怒鳴られた`がfull verb keyでquery stemと不一致、passive memory全般がdenialだったlying解消。#577 fixtureがstructural pinのみでecho未検証だった潜伏bug。
 - #637追加: やっぱりfiller+casual negative retraction(てない)開通——TE_NEGATIVE_GODAN table(25動詞)で音便逆変換。correction noise gapの中核(casual retractionは`てない`支配的)を閉鎖。pipeline自体は完動作と判明しgapはnormalizeのみだった。
-- probe分析メモ(#636後): `違う、行ってない` negative-specifier retraction は design gap——normalize_te_negative が てない→なかった に書き換えるが godan 音便 stem(行ってない→行かった)は ungrammatical で fail(documented line4255)。真正解は音便逆変換 table(行って→行かなかった等)だが morphology 設計級。bare 違う 単体の retract は ambiguity で意図的非対応。`違う、Xなかった` 形式の specifier は pipeline 経路あり——音便さえ解決すれば開通見込み。
+- probe分析メモ(#636後、#637で解消済み): `違う、行ってない` negative-specifier retraction は **#637 で閉鎖**——TE_NEGATIVE_GODAN table(25動詞の音便逆変換)で開通済み。bare 違う 単体の retract は ambiguity で意図的非対応のまま。
 - #636追加: hesitation filler correction——`えーと、違う、一昨日だった`redate/`えっと、嘘`delete開通。filler(えっと/あのー/うーん)strip反復量化+correction-prefix testにも適用。correction noise gapの主要variant解消。
 - #635追加: correction noise `あれ、嘘`開通——is_correction gate+filler stripに驚きinterjection追加。user-listed correction noise gapの実例解消。fixture教訓: correction pinはlist copy capture必須(live mutable list)。
 - #634追加: dative-additive も topic融合corruption修正——`父にも連絡した`がtopicも連絡に化けていた。place particle後のleadingもstrip(suru/drop-wo両frame対称)。objectless-dative(妹にも貸した)は設計級noise。

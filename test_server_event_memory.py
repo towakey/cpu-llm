@@ -3589,6 +3589,19 @@ game723_ok = (
 )
 print("game723_ok:", game723_ok, repr(game723_echo), repr(game723_echo2))
 
+# game724: occurrence te-chain fusion guard — `スマホ落として画面割れた` indexed under the
+# fused chain-topic `スマホ落として画面` — canonical verbatim-truthful but unreachable by any
+# natural query (unreachable memory behind a false ack). same guard shape as the drop-wo
+# frame; multi-event schema is unsupported so honest-None beats unreachable memory.
+# 割れた/咲いた/届いた legitimate occurrences pinned unaffected
+game724_ok = (
+    srv.parse_event_write("スマホ落として画面割れた") is None
+    and srv.parse_event_write("画面割れた") == ("画面", "画面が割れた")
+    and srv.parse_event_write("桜咲いた") == ("桜", "桜が咲いた")
+    and srv.parse_event_write("荷物届いた") == ("荷物", "荷物が届いた")
+)
+print("game724_ok:", game724_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5969,6 +5982,7 @@ result = {
     "game721_manner_adverb_strip_ok": game721_ok,
     "game722_tsuke_compound_ok": game722_ok,
     "game723_query_interjection_ok": game723_ok,
+    "game724_occurrence_te_guard_ok": game724_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

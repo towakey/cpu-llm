@@ -1332,6 +1332,7 @@
   "game721_manner_adverb_strip_ok": true,
   "game722_tsuke_compound_ok": true,
   "game723_query_interjection_ok": true,
+  "game724_occurrence_te_guard_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

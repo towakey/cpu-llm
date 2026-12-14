@@ -3064,6 +3064,15 @@ def _parse_event_write_impl(content):
             occurrence_topic = place_lead.group("rest")
             if canonical_event_topic(occurrence_topic) is None:
                 occurrence = None
+        # te-chain fusion (`スマホ落として画面割れた`): the first verb's te-form fuses into the
+        # occurrence subject — topic `スマホ落として画面` is unreachable by any natural query
+        # (the canonical is verbatim-truthful, but the index key is garbage — unreachable
+        # memory behind a false ack). same guard as the drop-wo frame; multi-event schema is
+        # unsupported, so reject into honest fallback. must run AFTER the place extraction:
+        # the で of a legitimate place-infix (`amazonで包みが届いた`) is medial too, and
+        # extraction removes it before this check
+        if occurrence and re.search(r"[^てで][てで].", occurrence_topic):
+            occurrence = None
     # quantities are never occurrence subjects — `通勤で1時間かかった` is a duration statement,
     # not an event whose subject is `1時間`; indexing under the quantity is an unreachable
     # garbage topic behind a false ack. must run AFTER the place extraction: pre-extraction

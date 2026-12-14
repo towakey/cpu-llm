@@ -1828,6 +1828,12 @@ def is_strictly_future_write_time(time_word):
     # only times strictly after today are incoherent with past verbs
     if canonical_time_word(time_word) == "今日":
         return False
+    # bare weekdays are directionally ambiguous and tense-directed: inside a past-frame guard
+    # the write itself supplies the past direction (`土曜日にゲームした` = LAST saturday), so a
+    # bare weekday is never STRICTLY future. the future=True year-bump inference otherwise
+    # circularly rejects coherent past writes (#678 ni_drop had the same bug pointwise)
+    if re.fullmatch(r"[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)?", (time_word or "").strip()):
+        return False
     return is_future_write_time(time_word)
 
 

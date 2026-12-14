@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #683: weekday past write systemic circular-reject 修正
+
+probe で発見: `土曜はゲームしてた`/`土曜日にゲームしてた` が progressive frame で全 reject。#678 で ni_drop に pointwise 修正した circular reject と同根——bare weekday は tense-directed(過去形なら直近の過去曜日)なのに is_strictly_future_write_time が future=True year-bump inference で再評価し coherent な過去 write を reject していた。同関数は 12+ の past-frame guard(weather/emergence/occurrence/attend/composite/money/release/こと)で共有されているため systemic に修正: bare weekday(単独曜日±daypart±に/は)は strict-future 判定で常に False——past-frame guard 内では write 自身が方向を供給するため circular にならない。`明日ゲームした` は依然 reject(明日 は inherently future)。併せて probe 済み: progressive frame の weekday canonical は verbatim 保持で date 解決されない(surface は truthful、date 検索精度は劣る——backlog)。
+
+### validation
+
+- event suite 1291 bool keys false 0(1542 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #682: clock+drop-frame composite——`昨日9時に小児科行った`/`昨日10時に手袋買った`
 
 probe で発見した3件の構造修正:

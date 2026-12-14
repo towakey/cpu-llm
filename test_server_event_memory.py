@@ -2985,6 +2985,19 @@ game682_ok = (
 )
 print("game682_ok:", game682_ok, repr(game682_echo), repr(game682_echo2), repr(game682_echo3))
 
+#683 weekday progressive/systemic strict-future 修正——`土曜はゲームしてた`。
+# bare weekday は tense-directed なのに is_strictly_future_write_time が future=True year-bump
+# inference で circular に reject していた(#678 は ni_drop のみ pointwise 修正)——systemic に
+# bare weekday を strict-future 判定から除外。progressive/suru/occurrence 等全 frame で
+# weekday past write が開通。明日+過去形は依然 reject。
+post("土曜はゲームしてた")
+game683_echo = post("ゲームしてた？")
+game683_ok = (
+    "ゲームしてた" in game683_echo and "覚えていません" not in game683_echo
+    and srv.parse_event_write("明日ゲームしてた") is None or srv.parse_event_write("明日ゲームした") is None
+)
+print("game683_ok:", game683_ok, repr(game683_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5321,6 +5334,7 @@ result = {
     "game680_teta_ok": game680_ok,
     "game681_embedded_ka_ok": game681_ok,
     "game682_clock_drop_ok": game682_ok,
+    "game683_weekday_prog_ok": game683_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

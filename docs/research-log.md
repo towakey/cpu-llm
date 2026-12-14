@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #659: seasonal lexicon batch——乾いた occurrence + 断った wo-drop(pin 正当更新あり)
+
+seasonal domain probe 16件で 13 pass——残り honest fallback 3件のうち2件を lexicon 追加で開通: 乾いた occurrence(洗濯物乾いた)、断った wo-drop(飲み会断った)。`忘年会あった` は #599 documented trap で意図的に未対応。
+
+**pin 正当更新**: `喉乾いた` が occurrence frame に capture されるようになり canonical が形(昨日喉が乾いた)に変化。symptom contraction の verbatim pin 2件が退行したが、echo loop は contraction query が query 両形で正確に動作することを確認し canonical 形に pin 更新(#605 と同じ sanctioned pattern)。`昼まで寝てた` は quantity core 拡張では開通せず(frame 構造の問題)——revert して probe 級として記録。
+
+### validation
+
+- event suite 1267 bool keys false 0(1518 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #658: wo-drop object chain——`ケーキ買って帰った` casual chain 開通
 
 multi-turn simulation の最大 gap: object+te-chain の casual wo-drop 形(`ケーキ買って帰った`/`ご飯食べて寝た`)が wo-form のみ対応で全落ち。te-table 境界一致で を挿入 rewrite し既存 chain machinery に乗せる。日常会話で極めて高頻度のパターン。

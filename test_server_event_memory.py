@@ -1803,7 +1803,7 @@ symp_zutsu_exp_ok = "28日前頭痛かった" in post("頭痛の経験は？")
 symp_hara_ok = srv.parse_event_write("お腹すいた") == ("お腹", "お腹すいた")
 symp_hara_ga_ok = srv.parse_event_write("お腹がすいた") == ("お腹", "お腹がすいた")
 symp_nodo_write = post("27日前喉乾いた")
-symp_nodo_ok = "27日前喉乾いた" in post("喉乾いた？")
+symp_nodo_ok = "27日前喉が乾いた" in post("喉乾いた？")
 symp_nemui_write = post("眠い")
 symp_nemui_ok = post("眠い？") == "眠い。"
 symp_nemukatta_ok = srv.parse_event_write("眠たかった") == ("眠", "眠たかった")
@@ -2196,7 +2196,7 @@ home583_parse_ok = all(
     srv.parse_event_write(surface) is not None
     for surface in ("昨日部屋散らかった", "部屋片付いた", "昨日鍋焦がした", "昨日洗濯物乾いた" if False else "牛乳腐りました", "おかず余りました")
 )
-home583_nodo_preserved = srv.parse_event_write("昨日喉乾いた") == ("喉", "昨日喉乾いた")
+home583_nodo_preserved = srv.parse_event_write("昨日喉乾いた") == ("喉", "昨日喉が乾いた")
 print("home583_gyunyu_ok:", home583_gyunyu_ok)
 print("home583_okazu_ok:", home583_okazu_ok)
 print("home583_kome_ok:", home583_kome_ok)
@@ -2662,6 +2662,22 @@ game654_ok = (
     and "昨日電車で踏まれた" in game654_echo2
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
+
+#659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
+# 忘年会あった は #599 documented trap で意図的に未対応。
+post("昨日洗濯物乾いた")
+game659_index = list(srv.experience_index.get("洗濯物", []))
+game659_echo = post("洗濯物乾いた？")
+post("昨日飲み会断った")
+game659_index2 = list(srv.experience_index.get("飲み会", []))
+game659_echo2 = post("飲み会断った？")
+game659_ok = (
+    any("洗濯物が乾いた" in e for e in game659_index)
+    and "乾いた" in game659_echo and "覚えていません" not in game659_echo
+    and any("飲み会を断った" in e for e in game659_index2)
+    and "断った" in game659_echo2 and "覚えていません" not in game659_echo2
+)
+print("game659_ok:", game659_ok, game659_index[:1], repr(game659_echo), repr(game659_echo2))
 
 #658 wo-drop object chain——`ケーキ買って帰った`/`ご飯食べて寝た` の casual chain が
 # wo-form しか受け付けず全落ちしていた。te-table 境界一致で を挿入 rewrite。
@@ -4959,6 +4975,7 @@ result = {
     "game656_interaction_ok": game656_ok,
     "game657_counter_ok": game657_ok,
     "game658_wodropchain_ok": game658_ok,
+    "game659_seasonal_ok": game659_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

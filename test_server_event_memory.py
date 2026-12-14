@@ -3126,6 +3126,20 @@ game692_ok = (
 )
 print("game692_ok:", game692_ok, repr(game692_echo))
 
+# game693: object-habitual place adjunct — write-side place group added to the object frame
+# (`毎朝駅で新聞読んでる` indexed `駅で新聞` without it) and the matcher chain strip needed
+# remainder validation: godan te-forms end in で so an unguarded `Xで` strip eats object+verb
+post("毎朝駅で新聞読んでる")
+# bare progressive query (`新聞読んでる？`) is a pre-existing honest-coverage gap even without
+# place — the freq-form query is the shape this frame guarantees
+game693_echo = post("毎日新聞読んでる？")
+game693_parse = srv.parse_event_write("毎朝駅で新聞読んでる")
+game693_ok = (
+    game693_parse is not None and game693_parse[0] == "新聞"
+    and "新聞" in game693_echo and "覚えていません" not in game693_echo and "知りません" not in game693_echo
+)
+print("game693_ok:", game693_ok, repr(game693_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5472,6 +5486,7 @@ result = {
     "game690_prog_companion_ok": game690_ok,
     "game691_habitual_companion_ok": game691_ok,
     "game692_habitual_place_ok": game692_ok,
+    "game693_object_habitual_place_ok": game693_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

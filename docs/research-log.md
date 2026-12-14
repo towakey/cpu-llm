@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #693: object-habitual place adjunct + matcher strip の remainder 検証
+
+#692 の続き: object-ful habitual(`毎朝駅で新聞読んでる`)にも place fusion が残っていた——object frame に place group がなく index topic が `駅で新聞` に corrupt。place group 追加。
+
+より重要な構造修正: matcher の adjunct chain strip が **godan te-form を食う** ことを発見。`Xで` strip は lazily 最初の で に止まるはずが、regex の optional group は match を優先するため object+te-form 全体(`新聞読んで`)を place として消費しうる——te-form が で 終わるため。修正: strip 後の remainder が verb fragment(`る/た/んで` 等)または2文字未満なら strip を reject する検証を追加。これは #688 の語内 particle 問題と同じクラスの regex 設計罠。
+
+判明した既存 honest gap: bare object-progressive query(`新聞読んでる？`)は place 無関係に未対応——fixture は freq-form query を assert。realworld の `犬について教えてくれる` 系 paraphrase 5件 FAIL は #692 時点で既存(knowledge query 系の gap、退行ではない)。
+
+validation: event suite 1301 bool keys false 0(1552 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #692: habitual place adjunct 開通(write+retrieval 両側)
 
 #691 の教訓適用で即発見: `毎日ジムでスクワットしてる` — write 側が place を index topic に融合(`ジムでスクワット`)。episodic progressive frame には place group があったが habitual 系にはなかった。place group 追加(freq+place+companion+activity の自然語順に対応)。

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#692時点)
+## 最新状態(2026-12-15、#693時点)
 
+- #693追加: object-habitual place開通+matcher strip remainder検証——te-formで終わる語をplace stripが食う罠を構造修正。bare object-progressive query(`X読んでる？`)は既存honest gap
 - #692追加: habitual place adjunct開通——write側place group追加+retrieval側stripをfreq+place+companion chainに拡張。verbatim surface設計ではadjunct寛容性は全てmatcher側責任
 - #691追加: habitual+companion fusion修正——write側2 frame+retrieval側2段(fallback比較とparts経路object slot)。教訓: verbatim storage系はmatcherのadjunct寛容性がbottleneck、writeを開けてもretrievalが追いつかないとuser-visible lying
 - #690追加: progressive+companion fusion修正(user-visible lying)——suru-progressive frameにcompanion groupがなく`弟とゲーム`に融合、plain queryがmemory存在下でdenial。corruption fuzz(particle含有名詞/adjunct複合)が高収穫であることを確認

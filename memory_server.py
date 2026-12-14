@@ -3004,7 +3004,7 @@ def _parse_event_write_impl(content):
     # verbatim before the te-form — no particle insertion, the whole surface stays as-written.
     # indexed under the OBJECT (retrieval key — `野菜食べてる？` queries the object habit)
     habitual_object = re.fullmatch(
-        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:を)?(?P<te>食べて|飲んで|読んで|聞いて|見て)る(?:の)?。?",
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<place>[^をはがにへ？\s、。]{1,10}?で)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:を)?(?P<te>食べて|飲んで|読んで|聞いて|見て)る(?:の)?。?",
         normalized,
     )
     if habitual_object and len(habitual_object.group("object")) >= 2 and canonical_event_topic(habitual_object.group("object")) is not None:
@@ -6736,20 +6736,28 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # frame. strip the frequency prefix from BOTH sides before comparing: cross-frequency
         # queries (`毎朝` write vs `毎日` probe) and bare queries then match on the shared
         # remainder. the echo answers with the full verbatim surface either way
-        habitual_event = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", event_rest)
-        if not explicit_time and habitual_event:
-            query_habitual = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)(?P<habitual_rest>.+)$", query_rest)
-            query_compare = query_habitual.group("habitual_rest") if query_habitual else query_rest
-            # companion lead (`毎日弟とゲームしてる`): the companion is adjunct information the
-            # verbatim echo carries — a plain query (`ゲームしてる？`) is truthfully answered by
-            # the habit regardless of who joined, same design as the place strip above
-            strip_habitual_adjuncts = lambda surface: re.sub(
-                r"^" + EVENT_COMPANION_CORE + r"と", "",
-                re.sub(r"^[^をはがにへ？\s、。]{1,10}?で", "", surface),
-            )
-            habitual_compare = strip_habitual_adjuncts(habitual_event.group("habitual_rest"))
-            query_compare = strip_habitual_adjuncts(query_compare)
-            if habitual_compare == query_compare:
+        # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
+        # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that
+        # frame. the freq lead may already be consumed by event_time_prefix, so strip the full
+        # adjunct chain (freq/place/companion — all adjuncts the verbatim echo carries) from
+        # both sides and compare the remainder. gated on the memory carrying a freq frame in
+        # the raw surface so episodic events never overmatch
+        def strip_habitual_chain(surface):
+            # freq lead first; then place/companion adjuncts. the place strip must validate
+            # its remainder: godan te-forms end in で (`読んで`), so an unguarded `Xで` strip
+            # eats object+verb chunks — a real place adjunct is short and never leaves a
+            # verb-fragment remainder
+            rest = re.sub(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", "", surface)
+            place_lead = re.match(r"^([^をはがにへ？\s、。]{1,4}?で)(?P<rem>.{2,})$", rest)
+            if place_lead and not re.match(r"^(?:る|た|り|んで|って)", place_lead.group("rem")):
+                rest = place_lead.group("rem")
+            rest = re.sub(r"^" + EVENT_COMPANION_CORE + r"と", "", rest)
+            return rest
+        event_is_habitual = re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", event)
+        if not explicit_time and event_is_habitual:
+            habitual_compare = strip_habitual_chain(event[len(event_time_prefix(event)):])
+            query_compare = strip_habitual_chain(query_rest)
+            if habitual_compare and habitual_compare == query_compare:
                 return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:
@@ -6781,7 +6789,24 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             and not strip_freq_companion(query_parts[0])
             and not strip_freq_companion(event_parts[0])
         )
-    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match and not freq_object_pair:
+    # habitual object slots carry the adjunct chain verbatim (`毎朝駅で新聞` vs query `毎日新聞`):
+    # freq/place/companion are adjuncts the echo surfaces, so compare the stripped remainder —
+    # a hard reject here denies object-habitual memories that exist (lying class)
+    strip_habitual_object = lambda surface: re.sub(
+        r"^" + EVENT_COMPANION_CORE + r"と", "",
+        re.sub(
+            r"^[^をはがにへ？\s、。]{1,10}?で", "",
+            re.sub(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", "", surface or ""),
+        ),
+    )
+    habitual_object_match = bool(
+        query_parts[0]
+        and re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", query_parts[0])
+        and re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", event_parts[0] or "")
+        and strip_habitual_object(query_parts[0])
+        and strip_habitual_object(query_parts[0]) == strip_habitual_object(event_parts[0])
+    )
+    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match and not freq_object_pair and not habitual_object_match:
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
         # contradict the stored quantity — the surface answer shows the truth either way, while
         # a hard rejection denies experiences that exist (lying class)

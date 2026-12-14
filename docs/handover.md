@@ -3,15 +3,16 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#728時点)
+## 最新状態(2026-12-15、#729時点)
 
+- #729追加: bare-N日 plan/existence の write/read 全経路開通+yes/no garbage-verb guard(lying 根治)。plan/schedule の user-visible lying は全経路解消。ai-chat #729/id653
 - #728追加: copula-plan frame——`金曜は彼女とディナーの予定`がfact path落ちでretrieval不可視だったlying-classを解消。`明日はXの予定`/`来週の金曜はXの予定`も開通。ai-chat #728/id652
 - #727追加: plan/schedule subsystem 調査——plan write は fact path 経由で storage される構造を解明、lying 経路(garbage-verb swallow)と非対称を特定。修正候補は research-log #727。ai-chat #727/id651
 - #726追加: fact query `はどこ？` family 開通(place-fact の自然 query shape)。ai-chat #726/id650
 - 未着手backlog(#727 probe 発見・実験 revert): `てみた` trial aspect(`映画見てみた`)——write は aux 拡張で容易に開通するが、plain query `映画見た？` が canonical 不一致で denial する lying-by-omission を招く(exact-shape query のみ echo)。修復には matcher の trial-aware 正規化か canonical weakening(`見てみた`→`見た`——意味変化で verbatim-storage 原則と抵触)が必要で設計級。honest-None が現状正しい——write coverage を query 到達性なしで広げない原則の適用例
 - 未着手backlog(#726 probe 発見): self-attribute inverse lookup——`私は卵アレルギー`/`私はベジタリアン` は fact storage され verification(`私は卵アレルギー？`)は開通するが、listing 系 query(`アレルギーは何？`/`何かアレルギーある？`)は inverse lookup が無く unreachable。health-critical な memory type なので価値は高いが、write-time dual-keying か query-time inverse scan の設計級仕事。`Xアレルギーがある`/`Xアレルギーだ` write variants も coverage 外(honest-None)
 - 未着手backlog(#725 probe 発見): compound-noun head retrieval——`誕生日プレゼントあげた` write は正しく parse/index されるが `プレゼントあげた？` query は exact-index-key lookup で miss(lying-by-omission)。日本語複合名詞の head は suffix なので suffix-match は意味的に正しいが、experience_index.get(topic) が 20+ 箇所に散在し systemic リスク大——設計級
-- 未着手backlog(#725 probe 発見): plan/schedule 領域の設計級 gap 群。(a)listing query retrieval: plan は storage されるが `X日何する？`/`X日何かある？`/`X日の予定は？` が全て denial("その予定は覚えていません"——plan 存在下で user-visible lying)。availability query(`X日は空いてる？`)のみ正しく retrieval する。原因の一部: bare `N日` が EVENT_TIME_PATTERN に無く listing parser が解決できない。(b)plan-write coverage: `明日はXの予定`/`明日Xの予定` は全て honest-None だが `24日はXの予定` は受付——frame の非対称。`明日ディナーに行く予定` は動作。修復は write/query 両側の設計級仕事
+- 解消済み(#728/#729): plan/schedule listing query の lying は全経路解消——copula-plan frame+bare-N日 inference+garbage-verb guard で write/read 全開通
 - 未着手backlog(#725 probe 発見): time-less casual negative write(`朝ご飯食べなかった`/`ジム行ってない`)——negative frame が time anchor 必須(#719)で reject され、object 系は positive wo-drop path に落ちる hybrid(`今日ご飯を食べなかった` canonical で 朝 喪失+positive index——canonical 自体は truthful だが negative-memory 系の query 到達性なし)。movement 系は完全 honest-None。修復には negative frame の time-less 許容か positive path での negative-action 除外が必要——設計級
 - #725追加: ni-drop quantity fusion(`3回ジム行った`→topic `3回ジム` unreachable+doubling echo)をexistence-drop手法で抽出。ai-chat #725/id649
 - #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648

@@ -3646,6 +3646,39 @@ game728_ok = (
 )
 print("game728_ok:", game728_ok, repr(game728_echo), repr(game728_echo3))
 
+# game729: bare day-of-month plans — `24日は彼女とディナーの予定` fell to the fact path where
+# only `X日は？` reached it; `X日何する？` was garbage-verb-swallowed into a yes/no denial
+# (plan exists — user-visible lying). write-side month inference in the copula-plan frame,
+# query-side inference in parse_time_query/parse_availability_query, garbage-verb guard in
+# parse_future_yesno_plan_query (digits/何 in a verb is always fusion garbage)
+post("26日は友達と忘年会の予定")
+game729_echo = post("26日は何をする？")
+game729_echo2 = post("26日何する？")
+game729_echo3 = post("26日の予定は？")
+game729_echo4 = post("26日は空いてる？")
+game729_echo5 = post("26日何かある？")
+game729_ok = (
+    srv.parse_event_write("26日は友達と忘年会の予定") == ("友達と忘年会の予定", "12月26日友達と忘年会の予定")
+    and srv.parse_future_yesno_plan_query("26日何する？") is None
+    and "忘年会の予定" in game729_echo
+    and "忘年会の予定" in game729_echo2
+    and "忘年会の予定" in game729_echo3
+    and "忘年会の予定" in game729_echo4
+    and "忘年会の予定" in game729_echo5
+)
+print("game729_ok:", game729_ok, repr(game729_echo2), repr(game729_echo4))
+
+# game729b: bare-N日 existence write (`28日は発表がある`) — the ある/あった anchor makes the
+# date reading unambiguous (a duration never takes が+ある); same month inference
+post("29日は吹奏楽の発表会がある")
+game729b_echo = post("29日は何かある？")
+game729b_ok = (
+    srv.parse_event_write("29日は吹奏楽の発表会がある") == ("吹奏楽の発表会", "12月29日吹奏楽の発表会がある")
+    and "発表会がある" in game729b_echo
+    and srv.parse_event_write("15日は検診の予定") == ("検診の予定", "12月15日検診の予定")
+)
+print("game729b_ok:", game729b_ok, repr(game729b_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6030,6 +6063,8 @@ result = {
     "game725_ni_quantity_ok": game725_ok,
     "game726_fact_doko_ok": game726_ok,
     "game728_copula_plan_ok": game728_ok,
+    "game729_bare_day_plan_ok": game729_ok,
+    "game729b_bare_day_existence_ok": game729b_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

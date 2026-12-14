@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #729: bare day-of-month plans — plan/schedule lying 完全解消
+
+#727 調査の残りを全て実装——`24日は彼女とディナーの予定` の write/read 全経路:
+
+1. **write**: copula-plan frame に bare-N日 month inference 追加(`X日はYの予定` shape では date reading が支配的——duration なら `3日間`。plan は future なので当日以降なら今月・過ぎていれば来月)。`24日`→`12月24日` canonical で event storage——fact path 依存を解消
+2. **query**: parse_time_query/parse_availability_query に同じ inference(direction は verb suffix で分岐——future form は前方・past form は後方)
+3. **lying 根治**: parse_future_yesno_plan_query の garbage-verb guard——verb に digit/何 を含むのは常に fusion garbage(従来は leading-何 のみ guard していて `24日何する` をすり抜け)
+
+開通確認: `24日は何をする？`/`24日何する？`/`24日の予定は？`/`24日は空いてる？`/`24日何かある？` 全て truthful echo——#727 で特定した user-visible lying は全経路で解消。legit yes/no(`歯医者行くの？`)は無影響。
+
+追加(同一 experiment 内): existence frame にも bare-N日(`28日は発表がある`)——が+ある anchor で date reading は unambiguous(duration は が+ある を取らない)。当日 edge 修正(`15日`は来月でなく今日)。validation: event suite 1338 bool keys false 0(1589 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #728: copula-plan frame
 
 #727 の調査を実装に転換: `金曜は彼女とディナーの予定` 等の copula-plan write は generic fact path に落ち、event/plan retrieval 全系から不可視だった(write ack 済みなのに listing も availability も denial——unreachable-memory lying class)。`の予定` suffix は plan の確実な discriminator なので unrestricted-fact swallow リスクなく frame 追加可能。weekday は canonical date(`12月18日`)に正規化され date-driven listing にも載る。`金曜は何をする？`/`金曜の予定は？`/`金曜は空いてる？` 全て echo 開通。fact write(`私の誕生日は3月15日`)は引き続き event frame 外で正しい。

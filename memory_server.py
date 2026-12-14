@@ -2851,6 +2851,24 @@ def _parse_event_write_impl(content):
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
     existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    if not existence:
+        # bare day-of-month existence (`28日は発表がある`): the ある/あった anchor makes the
+        # date reading unambiguous here — a duration never takes が+ある. future-directed
+        # month inference mirrors the copula-plan frame
+        existence_bare = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日(?:は)?(?P<topic>[^を、。が]{1,15}?)が(?P<aru>ある|あります)(?:の)?。?", normalized)
+        if existence_bare:
+            day_number = parse_count_text(existence_bare.group("day"))
+            if day_number is None or not 1 <= day_number <= 31:
+                return None
+            today = current_date()
+            month = today.month + (1 if day_number < today.day else 0)
+            if month > 12:
+                month = 1
+            inferred = str(month) + "月" + str(day_number) + "日"
+            existence_topic_bare = existence_bare.group("topic")
+            if existence_topic_bare.endswith("の予約") and len(existence_topic_bare) > 3:
+                existence_topic_bare = existence_topic_bare[:-3]
+            return existence_topic_bare, inferred + existence_bare.group("topic") + "が" + existence_bare.group("aru")
     if existence:
         future = is_future_write_time(existence.group("time"))
         if existence.group("aru") in ("ある", "あります") and not future:
@@ -3352,6 +3370,31 @@ def _parse_event_write_impl(content):
     # generic fact path and becomes invisible to every event/plan retrieval — write ack'd
     # while listing and availability deny, the unreachable-memory lying class
     future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)の予定(?:です|だ)?。?", normalized)
+    bare_day_plan = None
+    if not future_copula_plan:
+        # bare day-of-month plan (`24日は彼女とディナーの予定`): in the `X日はYの予定` shape
+        # the date reading dominates (a duration would be `3日間`), and plans are future —
+        # infer the month: later this month, else next month. without this the write falls
+        # to the fact path where only `X日は？` can reach it and `X日何する？` denies
+        bare_day_plan = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日は(?P<plan>[^をはがにへ？\s、。]{1,20}?)の予定(?:です|だ)?。?", normalized)
+    if bare_day_plan:
+        day_number = parse_count_text(bare_day_plan.group("day"))
+        if day_number is None or not 1 <= day_number <= 31:
+            return None
+        today = current_date()
+        year, month = today.year, today.month
+        if day_number < today.day:
+            month += 1
+            if month > 12:
+                month = 1
+                year += 1
+        import datetime as _datetime
+        try:
+            _datetime.date(year, month, day_number)
+        except ValueError:
+            return None
+        inferred_time = str(month) + "月" + str(day_number) + "日"
+        return bare_day_plan.group("plan") + "の予定", inferred_time + bare_day_plan.group("plan") + "の予定"
     if future_copula_plan:
         canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
         if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":
@@ -7332,6 +7375,17 @@ def parse_availability_query(content):
     # query-local particle drop: `日曜空いてる？` is unambiguous because the availability
     # predicate anchors the end, while bare weekday nouns remain protected everywhere else
     text = re.sub(r"^([月火水木金土日]曜日?)(?=空いて|あいて|暇|ひま)", r"\1は", text)
+    # bare day-of-month (`24日は空いてる？`): same month inference as the copula-plan write —
+    # availability questions are future-directed, so later this month else next
+    bare_day_avail = re.match(r"^(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日(?=は|って)", text)
+    if bare_day_avail:
+        day_number = parse_count_text(bare_day_avail.group("day"))
+        if day_number is not None and 1 <= day_number <= 31:
+            today = current_date()
+            month = today.month + (1 if day_number < today.day else 0)
+            if month > 12:
+                month = 1
+            text = str(month) + "月" + str(day_number) + "日" + text[bare_day_avail.end():]
     match = AVAILABILITY_QUERY_RE.fullmatch(text)
     if not match:
         return None
@@ -7395,8 +7449,10 @@ def parse_future_yesno_plan_query(content):
     if obj in ("何", "なに", "誰", "どこ", "いつ") or match.group("verb") in ("する", "やる", "ある", "いる"):
         return None
     # interrogative verbs (`明日何する？`/`何をする？`) are time-listing queries handled by
-    # parse_time_query — the yes/no branch runs earlier and must not shadow them
-    if re.match(r"(?:何|なに)", match.group("verb")):
+    # parse_time_query — the yes/no branch runs earlier and must not shadow them. the 何 can
+    # sit inside the verb when an unsupported time word fuses into it (`24日何する？` with bare
+    # N日 unrecognized: verb `24日何する`) — digits in a verb are always fusion garbage too
+    if re.search(r"(?:何|なに)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
         return None
     # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
     # plan — parse_time_query owns it and must not be shadowed
@@ -7419,6 +7475,30 @@ def parse_future_yesno_plan_query(content):
 
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
+    # bare day-of-month lead (`24日は何をする？`): events are stored under absolute canonicals
+    # (`12月24日`) — infer the month the same way the copula-plan write does. direction comes
+    # from the verb suffix: future forms look forward (later this month else next), past forms
+    # look back (earlier this month else last)
+    bare_day_query = re.match(r"^(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日(?=は|の|何|なに|って)", content)
+    if bare_day_query:
+        day_number = parse_count_text(bare_day_query.group("day"))
+        if day_number is not None and 1 <= day_number <= 31:
+            future_cue = re.search(r"する|します|やる|ある|あります|予定", content)
+            today = current_date()
+            year, month = today.year, today.month
+            if future_cue:
+                if day_number < today.day:
+                    month += 1
+                    if month > 12:
+                        month = 1
+                        year += 1
+            else:
+                if day_number > today.day:
+                    month -= 1
+                    if month < 1:
+                        month = 12
+                        year -= 1
+            content = str(month) + "月" + str(day_number) + "日" + content[bare_day_query.end():]
     content = resolve_bare_weekend(content)
     content = re.sub(r"^([月火水木金土日]曜日?)(?=の(?:予定|用事|出来事))", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か

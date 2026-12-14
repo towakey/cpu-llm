@@ -2797,6 +2797,24 @@ def _parse_event_write_impl(content):
         if existence_topic.endswith("の予約") and len(existence_topic) > 3:
             existence_topic = existence_topic[:-3]
         return existence_topic, canonicalize_surface_time(normalized, existence.group("time"), future)
+    # positive existence が-drop (`昨日会議あった`/`ミーティングあった`): casual drops が the same
+    # way as the contraction frames. canonicalize to the identical が-full surface — the
+    # existence matcher/query machinery (including the negative-memory echo on positive
+    # queries) then applies unchanged, no matcher surgery. timeless accepted like the
+    # negative frame: casual past-tense あった is episodic — the habitual reading carries
+    # adverbs or ん-form. guards: len>=2 topics only (noise), 合/当-ending topics rejected —
+    # `巡り合った`/`思い当たった` are compound verbs (met/realized), not existence
+    existence_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{2,15}?)(?P<aru>あった|ありました)(?:の)?。?", normalized)
+    if existence_drop and existence_drop.group("topic").endswith(("合", "当", "出")):
+        existence_drop = None
+    if existence_drop:
+        drop_time = existence_drop.group("time")
+        if drop_time and is_future_write_time(drop_time):
+            return None
+        existence_drop_surface = existence_drop.group("topic") + "が" + existence_drop.group("aru")
+        if drop_time:
+            existence_drop_surface = canonical_time_word(drop_time) + existence_drop_surface
+        return existence_drop.group("topic"), existence_drop_surface
     # negative existence (`昨日卵がなかった`/`卵もなかった`): unlike positive あった the negative
     # past is unambiguously episodic even timeless (no habitual reading), so the time word is
     # optional. も is the additive variant of the same statement. present ない is a current

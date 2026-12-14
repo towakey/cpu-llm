@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #711: positive existence が-drop 開通(#599 negative の部分的成功)
+
+#599 は occurrence verbs への あった 追加で negative echo を破壊し revert だったが、今回調査で**構造が変わっていた**ことを発見: positive existence frame(が-full・time 必須)は既に存在し、negative echo も positive query で正しく動いていた。gap は が-drop 形のみ——専用 drop frame を追加し canonical を が-full と同形にすることで matcher 変更不要で開通。これは #599 が指摘した正しい方向(dedicated frame)そのもの。
+
+重要な判明事項: positive existence query は parse_positive_casual_event_query が None を返し、全て raw-body fallback path で処理される——surface ベースの echo は positive memory で正しく動く。guards: 合/当/出-ending topics(巡り合った/助け合ったは複合動詞で existence ではない)、len>=2。
+
+pre-existing edge(今回非依存・backlog): negative memory(`食パンがなかった`)存在下で drop 形 positive query `食パンあった？` は negative echo されない——raw-body fallback の polarity inversion が が-form 依存で、drop query `食パンあった` の inversion は `食パンなかった` となり stored `食パンがなかった` にマッチしない。が-full query `食パンがあった？` は正しく echo される。修正は inversion の drop-tolerant 化。
+
+残 inconsistency(documented): timeless が-full positive(`会議があった`)は time 必須で reject だが、drop timeless(`会議あった`)は episodic 読みで accept——episodic 引数は両者に同等に適用できるが、が-full の緩和は別設計判断として未着手。
+
+sanctioned pin update 2件: game599_atta_unknown_ok(#599 の honest-None pin——意図的な behavior 変更のため正しい parse assertion に更新)、koto_shigoto_ok(同型)。`明日いいことあった` の future rejection は維持。
+
+validation: event suite 1320 bool keys false 0(1571 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #710: wo-drop lexicon batch(止めた/選んだ/詰めた)
 
 coverage census(日常 routine 30 文)の honest-None から小さい batch を消化: 目覚まし止めた/服選んだ/弁当詰めた——wo-ful 形(`服を選んだ`)は既に開通していたので wo-drop lexicon のみの不足。te-neg 込みで追加。続く probe で 辞めた/決めた も同型と判明し追加——ひらがな やめた は lexicon にあったが kanji script はなく cross-script lexicon hole(wo-ful kanji は parse 済み)。

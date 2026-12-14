@@ -1961,7 +1961,9 @@ koto_parse_ok = all(
     for surface in ("昨日変なことあった", "嫌なことあった", "昨日珍しいことあった", "楽しいことあった")
 )
 koto_future_ok = srv.parse_event_write("明日いいことあった") is None
-koto_shigoto_ok = srv.parse_event_write("昨日仕事あった") is None
+# #711 sanctioned pin update: positive existence が-drop is now supported — `昨日仕事あった`
+# canonicalizes to the truthful existence surface (was pinned honest-None before the frame)
+koto_shigoto_ok = srv.parse_event_write("昨日仕事あった") == ("仕事", "昨日仕事があった")
 print("koto_iikoto_ok:", koto_iikoto_ok)
 print("koto_iikoto_exp_ok:", koto_iikoto_exp_ok)
 print("koto_warukoto_ok:", koto_warukoto_ok)
@@ -3396,6 +3398,22 @@ game710_ok = (
 )
 print("game710_ok:", game710_ok, repr(game710_echo))
 
+# game711: positive existence が-drop (`昨日ミーティングあった`) — the #599 negative result
+# documented adding あった to occurrence verbs breaking negative echo; the surgical path is a
+# dedicated drop frame canonicalizing to the identical が-full surface, so the existing
+# existence machinery applies unchanged. guards: 合/当/出-ending topics (巡り合った is a
+# compound verb), len>=2. ミーティング is a count-0 topic
+post("昨日ミーティングあった")
+game711_echo = post("ミーティングあった？")
+game711_echo_ga = post("ミーティングがあった？")
+game711_ok = (
+    srv.parse_event_write("昨日会議あった") == ("会議", "昨日会議があった")
+    and srv.parse_event_write("巡り合った") is None
+    and "ミーティングがあった" in game711_echo
+    and "ミーティングがあった" in game711_echo_ga
+)
+print("game711_ok:", game711_ok, repr(game711_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -3597,8 +3615,10 @@ post("昨日どこも行かなかった")
 game599_dokomo_ok = post("どこも行かなかった？") == "昨日どこにも行かなかった。"
 # 学校へのnegative movementは無退行(どこも special-caseが通常topicを壊さない)
 game599_ni_intact_ok = srv.parse_event_write("昨日学校行かなかった") == ("行き", "昨日学校に行かなかった")
-# occurrence `あった` は negative-existence echo との深い interaction で revert(#599 research-log参照)——write は honest unknown を維持
-game599_atta_unknown_ok = srv.parse_event_write("昨日同窓会あった") is None
+# occurrence `あった` は #599 で negative-existence echo との interaction により revert されたが、
+# #711 で専用 drop frame(canonical は が-full と同形——matcher 無変更)として正しく開通。
+# sanctioned pin update: honest-None pin を正しい existence parse の assertion に更新
+game599_atta_unknown_ok = srv.parse_event_write("昨日同窓会あった") == ("同窓会", "昨日同窓会があった")
 print("game599_dokomo_ok:", game599_dokomo_ok)
 print("game599_ni_intact_ok:", game599_ni_intact_ok)
 print("game599_atta_unknown_ok:", game599_atta_unknown_ok)
@@ -5761,6 +5781,7 @@ result = {
     "game708_household_verbs_ok": game708_ok,
     "game709_daypart_compound_guard_ok": game709_ok,
     "game710_wodrop_lexicon_batch_ok": game710_ok,
+    "game711_existence_drop_ok": game711_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

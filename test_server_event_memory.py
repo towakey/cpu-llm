@@ -3191,6 +3191,20 @@ game697_ok = (
 )
 print("game697_ok:", game697_ok, repr(game697_echo))
 
+# game698: clock/time expressions are never movement destinations or memory topics —
+# `3時に着いた` indexed under topic `3時` (unreachable garbage memory), `昼過ぎに出かけた` had
+# 昼 stripped as a bare daypart and 過ぎ fused as a movement destination. both corruption
+# class (write acks, memory semantically wrong). guard rejects at every movement consumer;
+# legit clock+destination (`3時に大阪着いた`) and bare dayparts (`夜散歩した`) unaffected
+game698_ok = (
+    srv.parse_event_write("昨日3時に着いた") is None
+    and srv.parse_event_write("昼過ぎに出かけた") is None
+    and srv.parse_event_write("昨日病院に着いた") is not None
+    and srv.parse_event_write("昨日3時に大阪着いた")[0] == "大阪"
+    and srv.parse_event_write("夜散歩した") is not None
+)
+print("game698_ok:", game698_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5542,6 +5556,7 @@ result = {
     "game695_bare_object_progressive_ok": game695_ok,
     "game696_daypart_compound_progressive_ok": game696_ok,
     "game697_suru_cross_aspect_ok": game697_ok,
+    "game698_clock_topic_guard_ok": game698_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

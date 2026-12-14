@@ -1252,6 +1252,13 @@ def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
     if not topic or invalid_ni_initial_topic(topic):
         return None
+    # clock expressions are never memory topics — they are time modifiers. frames whose topic
+    # charset admits digits/particles capture `3時に着いた` as topic `3時` (the movement/occurrence
+    # frames have no clock group for these verbs), storing an unreachable, semantically wrong
+    # memory (corruption class). honest rejection beats a wrong memory; absorbing clock+bare-
+    # arrival properly is a coverage backlog item
+    if re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        return None
     # bare `も`/`また` usually mean also/again before an object, but the same surface can be
     # a real noun prefix (`もも`/`またたび`). without morphology we cannot separate the two,
     # so outside a small noun-prefix lexicon reject rather than storing a fused topic
@@ -1936,7 +1943,7 @@ def parse_negative_movement_write(normalized):
         if time_word is None or movement.groupdict().get("quantity"):
             return None
         topic = movement.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
         return topic, event
@@ -2024,7 +2031,7 @@ def parse_movement_intransitive_chain_write(normalized):
     if time_word and is_future_time_word(time_word):
         return None
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     event = (
         time_word
@@ -2324,7 +2331,7 @@ def parse_negative_suru_write(normalized):
         topic = suru.group("topic")
         if topic in ("何も", "どこも", "誰も"):
             return None
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(suru) + topic + negative_action
         return topic, event
@@ -2596,7 +2603,7 @@ def _parse_event_write_impl(content):
     # (`夜散歩`) or the nonsense object `朝を食べた`. canonical time is 今日 by the same
     # convention as the delimited forms (`昼にラーメン食べた`→今日). lexical compounds
     # (朝食/夜食/夜空) are objects and stay untouched
-    bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は])", normalized)
+    bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)", normalized)
     if bare_daypart and normalized[bare_daypart.end():].startswith("から"):
         # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
         # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
@@ -3284,7 +3291,7 @@ def _parse_event_write_impl(content):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; count correction uses the same adjunct canonical order
         topic = movement.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
         event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
@@ -3480,7 +3487,7 @@ def parse_movement_future_write(normalized):
     if not action.endswith("ます"):
         action += "予定"
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     quantity = match.groupdict().get("quantity") or ""
     event = canonical_time_word(match.group("time") or "", future=True) + event_adjunct_from_match(match) + quantity + topic + match.group("particle") + action
@@ -4053,7 +4060,7 @@ def objectless_count_parse_result(match, reduction=False, intransitive=False):
         input_action = (match.groupdict().get("quantity") or "") + match.group("action")
     else:
         topic = match.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         input_action = (match.groupdict().get("quantity") or "") + topic + match.group("action")
     old_event = correction_candidates(

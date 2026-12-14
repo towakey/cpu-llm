@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #698: clock/time expression は movement destination でも memory topic でもない(systemic corruption cluster)
+
+probe で systemic corruption cluster を発見: `3時に着いた`/`5時に出た`/`6時に始まった` 等 clock+intransitive/movement verb の write が **topic=時刻式**(`3時`)で index されていた——到達不能で意味のない記憶(corruption class: ack は返るが query 不能)。`3時に大阪着いた` は正しく parse されるため検出が遅れた。根因: movement frame 群の topic charset は digits を許容し、past movement verb には clock group がない。
+
+さらに連鎖 corruption: `昼過ぎに出かけた`——bare daypart strip が 昼 を食い、残りの `過ぎに` が movement frame に topic `過ぎ` として capture される二段 corruption。daypart+過ぎ/すぎ/ごろ/頃 は複合時間名詞。
+
+修正: (1) canonical_event_topic に clock-topic guard、(2) movement consumer 5箇所の guard に時刻式+daypart時間名詞の reject を追加、(3) bare daypart strip が 過ぎ/すぎ/ごろ/頃 前では発火しないよう lookahead 追加。全て honest-None に変換——`昨日着いた` bare arrival 自体が未対応のため coverage 損失なし。bare arrival/clock+bare arrival の proper support は coverage backlog。
+
+validation: event suite 1306 bool keys false 0(1557 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #697: suru cross-aspect matching(aspect-mismatch の安全部分集合)
 
 #696 で記録した設計級 backlog の安全部分を実装: `昼寝した？`(completive query)が progressive 記憶 `昼寝してた` を denial していた。progressive_base_action に suru 進行形の正規化を追加——`してた/してる/している/していた/しています` → `した`。し は suru 語幹で plain-past 動詞に してた 終わりは存在しないため **衝突ゼロ**。

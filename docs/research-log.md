@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #658: wo-drop object chain——`ケーキ買って帰った` casual chain 開通
+
+multi-turn simulation の最大 gap: object+te-chain の casual wo-drop 形(`ケーキ買って帰った`/`ご飯食べて寝た`)が wo-form のみ対応で全落ち。te-table 境界一致で を挿入 rewrite し既存 chain machinery に乗せる。日常会話で極めて高頻度のパターン。
+
+### validation
+
+- event suite 1266 bool keys false 0(1517 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #657: generic counter つ corruption 修正 + `何Xた？` verb filtering は設計級と判定
 
 multi-turn simulation 続き: `資料2つ作った` が topic `資料2つ` に融合し object/count 両 query から到達不能だった corruption。object-counter reject リスト(冊/個/枚/本/曲)に `つ` を追加し honest fallback 化——既存設計(compound ambiguity では reject)の一貫した拡張。

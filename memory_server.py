@@ -2443,6 +2443,21 @@ def parse_event_write(content):
     inline_correction = re.match(r"^[^をは？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?(?P<rest>.+)$", content.strip())
     if inline_correction and inline_correction.group("rest"):
         return parse_event_write(inline_correction.group("rest"))
+    # wo-drop object chains (`ケーキ買って帰った`/`ご飯食べて寝た`): casual speech drops を even
+    # in chains — the chain machinery only accepts the explicit-object shape, so the write
+    # fell through every frame. the te-forms are phonotactically distinctive enough that a
+    # boundary-exact match rarely misfires: rewrite with を and let the chain parse normally.
+    # bounded to chains whose first verb is in the curated te-table — open verb capture would
+    # fuse ordinary compounds (`見て回った` is not an object chain)
+    wodrop_chain = re.fullmatch(
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
+        content.strip(),
+    )
+    if wodrop_chain and "を" not in content:
+        rewritten = (wodrop_chain.group("time") or "") + wodrop_chain.group("topic") + "を" + wodrop_chain.group("te") + wodrop_chain.group("tail")
+        reparsed = parse_event_write(rewritten)
+        if reparsed:
+            return reparsed
     # timeless meal copula (`朝ご飯は納豆ご飯だった`): the normalize-time strip only runs when
     # a date prefix exists, so the frame noun reaches the frames unfused and nothing parses.
     # rewrite to the bare food copula — the timeless path canonicalizes the date itself

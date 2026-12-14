@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#657時点)
+## 最新状態(2026-12-13、#658時点)
 
+- #658追加: wo-drop object chain(ケーキ買って帰った)開通——高頻度 casual pattern。残 probe 級: の-phrase correction(母じゃなくて父の誕生日)、と-並列 object(洗濯と掃除した)、Xまで寝てた、何キロ走った distance query、起きて歯磨きした chain+suru second。
 - #657追加: generic counter `つ` corruption 修正(reject 化)。`何Xた？` verb filtering は canonical query 連鎖の設計級と判定し記録のみ。write coverage は飽和——残りは設計級+probe級小物。
 - #656追加: realistic interaction batch——timeless meal copula(朝ご飯はXだった)+帰りに adjunct fusion 修正。multi-turn simulationは依然収穫あり(各round write interaction bug発見)。残: counter+object複合、bare object-question、に-occurrence/potential(全honest fallback、設計級)。
 - #655追加: composite verb batch(乗り過ごし/寝過ごし/乗り換え間違え)。work domain probeは12/14 passで飽和確認。残probe級: `渋滞にはまった`に-occurrence、`有給取れた`potential、bare composite、intransitive alternative。

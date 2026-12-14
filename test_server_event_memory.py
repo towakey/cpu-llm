@@ -2663,6 +2663,22 @@ game654_ok = (
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
 
+#658 wo-drop object chain——`ケーキ買って帰った`/`ご飯食べて寝た` の casual chain が
+# wo-form しか受け付けず全落ちしていた。te-table 境界一致で を挿入 rewrite。
+post("昨日ケーキ買って帰った")
+game658_index = list(srv.experience_index.get("ケーキ", []))
+game658_echo = post("ケーキ買って帰った？")
+post("昨日パスタ食べて寝た")
+game658_index2 = list(srv.experience_index.get("パスタ", []))
+game658_echo2 = post("パスタ食べて寝た？")
+game658_ok = (
+    any("ケーキを買って帰った" in e for e in game658_index)
+    and "ケーキ" in game658_echo and "覚えていません" not in game658_echo
+    and any("パスタを食べて寝た" in e for e in game658_index2)
+    and "パスタ" in game658_echo2 and "覚えていません" not in game658_echo2
+)
+print("game658_ok:", game658_ok, game658_index[:1], repr(game658_echo))
+
 #657 generic counter つ corruption——`資料2つ作った` が topic `資料2つ` に融合して
 # object/count 両 query から到達不能だった。reject リストに追加し honest fallback 化。
 post("昨日資料2つ作った")
@@ -4942,6 +4958,7 @@ result = {
     "game655_composite_ok": game655_ok,
     "game656_interaction_ok": game656_ok,
     "game657_counter_ok": game657_ok,
+    "game658_wodropchain_ok": game658_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

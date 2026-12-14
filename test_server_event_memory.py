@@ -3267,6 +3267,16 @@ game703_echo = post("のど渇いた？")
 game703_ok = srv.parse_event_write("のど渇いた") is not None and "のど渇いた" in game703_echo
 print("game703_ok:", game703_ok, repr(game703_echo))
 
+# game704: cross-script noun normalization — `おなかすいた` write was denied by the kanji
+# query `お腹すいた？` (user-visible lying: write succeeded, plain query denied). both sides
+# of the normalized-flat comparison now canonicalize body-part noun scripts (のど→喉,
+# おなか→お腹); deterministic normalization cannot merge distinct events. fixture uses
+# おなか/お腹 because のど/喉 already appears in other fixtures (collision rule)
+post("おなかすいた")
+game704_echo = post("お腹すいた？")
+game704_ok = srv.parse_event_write("おなかすいた") is not None and "すいた" in game704_echo
+print("game704_ok:", game704_ok, repr(game704_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5624,6 +5634,7 @@ result = {
     "game701_temporal_nominal_peel_ok": game701_ok,
     "game702_temporal_nominal_movement_ok": game702_ok,
     "game703_nodo_kawaita_ok": game703_ok,
+    "game704_cross_script_noun_ok": game704_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -6730,6 +6730,11 @@ def transitivity_normalized_flat(surface):
     flat = re.sub(r"[をにへがは]", "", surface)
     for intrans, trans in sorted(INTRANSITIVE_TRANSITIVE_PAIRS.items(), key=lambda kv: -len(kv[0])):
         flat = flat.replace(intrans, trans)
+    # noun script normalization: body-part nouns are written in either script with identical
+    # meaning (`のど渇いた` write vs `喉渇いた？` query). both sides normalize to kanji, so
+    # same-script comparisons are unchanged and normalization is deterministic — collisions
+    # only merge strings that were already the same event
+    flat = flat.replace("のど", "喉").replace("おなか", "お腹")
     return flat
 
 

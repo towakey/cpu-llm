@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #704: cross-script noun 正規化(user-visible lying 修正)
+
+#703 で判明した backlog を即消化: `おなかすいた` write 成功なのに漢字 query `お腹すいた？` が denial する user-visible lying。transitivity_normalized_flat に noun script 正規化(のど→喉・おなか→お腹)を追加——両側が deterministic に kanji 正規化されるため same-script 比較は不変で、collision はもともと同一イベントの文字列同士のみ。身体部位名詞は script が揺れる高頻度領域。
+
+設計メモ: #596 の動詞正規化は write 時 canonical への変換だったが、noun は echo の verbatim 性を保つため matcher 側で正規化——write surface はユーザーの script を保持する。
+
+validation: event suite 1312 bool keys false 0(1563 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #703: のど渇いた contraction variants
 
 probe 発見: symptom contraction table に `喉渇いた` はあるが `のど渇いた`(ひらがな topic 形)がなく inconsistent coverage hole——両者は等しく一般的。`のど渇いた`/`のどが渇いた`/`のどが乾いた`/`喉が渇いた` を追加し same-script loop 閉結。

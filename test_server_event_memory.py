@@ -3702,6 +3702,19 @@ game731_ok = (
 )
 print("game731_ok:", game731_ok, repr(game731_echo))
 
+# game732: single-char adj-state (`土曜は暇`) — event_is_future's topic regex required
+# width>=1, leaving nothing for the action group on a 1-char rest; the stored event was
+# invisible to every future retrieval (availability/listing denied — write ack'd lying class)
+post("木曜は暇")
+game732_echo = post("木曜は空いてる？")
+game732_echo2 = post("木曜は何をする？")
+game732_ok = (
+    srv.event_is_future("12月17日暇")
+    and "暇" in game732_echo
+    and "暇" in game732_echo2
+)
+print("game732_ok:", game732_ok, repr(game732_echo), repr(game732_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6090,6 +6103,7 @@ result = {
     "game729b_bare_day_existence_ok": game729b_ok,
     "game729c_copula_plan_cancel_ok": game729c_ok,
     "game731_yoyaku_plan_ok": game731_ok,
+    "game732_hima_future_ok": game732_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

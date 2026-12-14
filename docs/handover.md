@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#731時点)
+## 最新状態(2026-12-15、#732時点)
 
+- #732追加: 単字 adj-state(`土曜は暇`)の event_is_future regex gate 修正——write+storage 正しいのに全 retrieval denial だった latent bug。ai-chat #732/id656
 - #731追加: `の予約` variant(歯医者/美容院等 appointment 高頻度)。supersede/cancellation 完動確認。ai-chat #731/id655
 - #730追加: copula-plan cancellation index key 修正——cancel しても plan が残る stale-plan misleading を解消。ai-chat #730/id654
 - #729追加: bare-N日 plan/existence の write/read 全経路開通+yes/no garbage-verb guard(lying 根治)。plan/schedule の user-visible lying は全経路解消。ai-chat #729/id653

@@ -1705,7 +1705,9 @@ def event_is_future(event):
     rest = event[len(event_time_prefix(event)):]
     # movement events carry に/へ and suru-events no particle at all; the endswith check
     # is boundary-insensitive, so the particle is optional with a non-greedy topic
-    match = re.match(r"^[^を]{1,15}?(?:を|に|へ)?(?P<action>.+)", rest)
+    # topic is optional-width: single-char adj-states (`12月19日暇` -> rest `暇`) have nothing
+    # left for the action group at width 1 and were invisible to every future retrieval
+    match = re.match(r"^[^を]{0,15}?(?:を|に|へ)?(?P<action>.+)", rest)
     if not match:
         return False
     action = match.group("action")

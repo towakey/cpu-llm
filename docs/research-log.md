@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #732: single-char adj-state event_is_future gate
+
+availability probe で発見: `土曜は暇` は write も storage も正しいのに availability/listing 全系が denial。根因は event_is_future の先頭 regex——topic `[^を]{1,15}?` が最小幅1を要求するため rest が1文字(`暇`)だと action group に何も残らず match 自体が失敗。lexicon には 暇 が登録済みなのに gate で死んでいた latent bug(多文字の 忙しい/空いてる は通るので検出されにくい)。topic を `{0,15}?` に緩めて修正——`土曜は空いてる？`→`はい。12月19日暇。` 開通。
+
+validation: event suite 1341 bool keys false 0(1592 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #731: の予約 variant
 
 appointment には `予定` と同頻度で `予約` を使う(`明日は歯医者の予約`/`25日は美容院の予約`)——copula-plan frame 両方(relative-time/bare-day)に追加。canonical は user の語を verbatim 保持(`の予約`→`の予約`)。plan supersede/cancellation は #730 の機構がそのまま効くことを確認済み(`やっぱり土曜に変えた` で金曜が正しく空き土曜に移動)。

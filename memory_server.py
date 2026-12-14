@@ -3073,7 +3073,7 @@ def _parse_event_write_impl(content):
         # agentful passive memory was denied despite existing (lying-by-omission)
         passive_topic = re.sub(r"(?:ました|た)$", "", passive.group("verb"))
         return passive_topic, canonicalize_surface_time(normalized, passive.group("time"), False) if passive.group("time") else normalized
-    suru_progressive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<place>[^をはが？\s、。]{1,15}?で)?(?P<topic>[^をはが？\s、。]{1,15}?)して(?:いた|いました|た)(?:の)?。?", normalized)
+    suru_progressive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<place>[^をはが？\s、。]{1,15}?で)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<topic>[^をはが？\s、。]{1,15}?)して(?:いた|いました|た)(?:の)?。?", normalized)
     if suru_progressive:
         if suru_progressive.group("time") and is_strictly_future_write_time(suru_progressive.group("time")):
             return None

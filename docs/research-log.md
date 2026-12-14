@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #690: progressive+companion fusion 修正(user-visible lying)
+
+companion fuzz batchで発見: `昨日弟とゲームしてた` — suru-progressive frame に companion group がなく、topic charset は と を除外しないため companion が topic に融合(`弟とゲーム`)。canonical は verbatim で truthful だが index が non-word になり、plain query `ゲームしてたっけ？` が**memory 存在下で denial**——user-visible lying(companion query は別経路で取れる潜伏まぎらわしさ付き)。
+
+修正: companion pattern 追加(EVENT_COMPANION_CORE+と)。non-progressive suru や place との複合も正しく分割。canonical は verbatim 温存で companion 情報も失われない。
+
+併せて fuzz 記録: `昨日みんなで食べた` は topic `食べ` stem corruption(みんなで collective adjunct 未対応——honest 側に倒すか coverage かは backlog)、`昨日先生と話した` の topic `話` は suru 語として言語学的には正しい。
+
+validation: event suite 1298 bool keys false 0(1549 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #689: time-word swallow 修正(にんじん corruption)
 
 corruption fuzz(particle含有ひらがな名詞 batch)で発見: `昨日にんじん買った` → canonical `んじんを昨日に買った` —— place chain が backtrack で**時刻語 昨日 を呑み込み**、語順の broken な garbage canonical を truth echo(lying-class)。にんじん等の particle 始まり名詞で発火。

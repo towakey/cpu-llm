@@ -3086,6 +3086,20 @@ game689_ok = (
 )
 print("game689_ok:", game689_ok, repr(game689_echo))
 
+# game690: progressive+companion fusion — `昨日弟とゲームしてた` fused the companion into the
+# topic (`弟とゲーム`) because the suru-progressive frame lacked a companion group; the memory
+# indexed under a non-word and plain queries denied it (user-visible lying). companion pattern
+# added; canonical stays verbatim-truthful
+post("昨日弟とボクシングしてた")
+game690_echo = post("ボクシングしてたっけ？")
+game690_parse = srv.parse_event_write("昨日弟とゲームしてた")
+game690_ok = (
+    game690_parse is not None and game690_parse[0] == "ゲーム"
+    and "ボクシング" in game690_echo and "覚えていません" not in game690_echo and "知りません" not in game690_echo
+    and srv.parse_event_write("昨日ゲームしてた") is not None
+)
+print("game690_ok:", game690_ok, repr(game690_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5429,6 +5443,7 @@ result = {
     "game687_te_fragment_topic_ok": game687_ok,
     "game688_hiragana_place_peel_ok": game688_ok,
     "game689_time_word_swallow_ok": game689_ok,
+    "game690_prog_companion_ok": game690_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3355,6 +3355,31 @@ if "__counts__" in srv.experience_index:
 game707b_ok = "一緒に食べた" in game707b_hira and "一緒に食べた" in game707b_kanji
 print("game707b_ok:", game707b_ok, repr(game707b_hira), repr(game707b_kanji))
 
+# game708: household wo-drop verbs (取り込んだ/掃いた/絞った/叩いた) — probe of a household
+# multi-turn scenario (`でも雨降ってきたから取り込んだ`) found 取り込んだ missing from the
+# lexicon; the batch probe found three more gaps, no corruption. 雑巾 is a count-0 topic
+post("雑巾絞った")
+game708_echo = post("雑巾絞った？")
+game708_ok = (
+    srv.parse_event_write("洗濯物取り込んだ") == ("洗濯物", "洗濯物を取り込んだ")
+    and "雑巾を絞った" in game708_echo
+)
+print("game708_ok:", game708_ok, repr(game708_echo))
+
+# game709: daypart-compound corruption guard — `朝会で進捗報告した` canonicalized to the
+# nonsense `今日会で進捗報告した` (bare-daypart strip cannot distinguish compound from prefix
+# reading — `朝ジョギング` IS a prefix). reject parses that destroyed the compound: honest-None
+# beats a corrupted memory. legit prefix reads and object-frame compounds stay unaffected.
+# parse-level fixture: 進捗/連絡 topics are not needed server-side for a rejection guard
+game709_ok = (
+    srv.parse_event_write("朝会で進捗報告した") is None
+    and srv.parse_event_write("朝礼で連絡した") is None
+    and srv.parse_event_write("朝夕食べた") is None
+    and srv.parse_event_write("朝ジョギングした") is not None
+    and srv.parse_event_write("夜食食べた") == ("夜食", "夜食を食べた")
+)
+print("game709_ok:", game709_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5717,6 +5742,8 @@ result = {
     "game706_occurrence_adverb_nokotta_ok": game706_ok,
     "game707_atode_connective_guard_ok": game707_ok,
     "game707b_gohan_query_normalization_ok": game707b_ok,
+    "game708_household_verbs_ok": game708_ok,
+    "game709_daypart_compound_guard_ok": game709_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

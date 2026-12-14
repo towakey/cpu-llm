@@ -832,6 +832,7 @@ EVENT_DROP_WO_ACTIONS = (
     "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた", "壊しました", "壊した", "挫きました", "挫いた", "痛めました", "痛めた", "回しました", "回した", "抜きました", "抜いた",
     "運転しました", "運転した", "貸しました", "貸した", "借りました", "借りた", "畳みました", "畳んだ", "敷きました", "敷いた", "剃りました", "剃った", "降りました", "降りた", "拾いました", "拾った", "キャンセルしました", "キャンセルした", "変更しました", "変更した", "断りました", "断った", "サボりました", "サボった", "漕ぎました", "漕いだ",
     "茹でました", "茹でた", "蒸しました", "蒸した", "炒めました", "炒めた", "煮ました", "煮た", "揚げました", "揚げた", "浸しました", "浸した",
+    "取り込みました", "取り込んだ", "掃きました", "掃いた", "絞りました", "絞った", "叩きました", "叩いた",
     # hiragana variants (`昨日カレーたべた` — casual hiragana-only input). `かった` is deliberately
     # excluded: i-adjective past ends in it (`おもしろかった`) and wo-drop would split mid-word into
     # garbage topics — the lying class the curated list exists to prevent
@@ -850,7 +851,7 @@ EVENT_DROP_WO_TENEG_TE = {
     "クリアして", "撮って", "消して", "沸かして", "覚えて", "磨いて", "切って", "拭いて", "開けて", "つけて", "受けて",
     "払って", "下ろして", "測って", "染めて", "かけて",
     "更新して", "練習して", "現像して", "完成して", "弾いて", "描いて", "落として", "変えて",
-    "運転して", "貸して", "借りて", "畳んで", "敷いて", "剃って", "降りて", "拾って", "キャンセルして", "変更して", "茹でて", "蒸して", "炒めて", "煮て", "揚げて", "浸して",
+    "運転して", "貸して", "借りて", "畳んで", "敷いて", "剃って", "降りて", "拾って", "キャンセルして", "変更して", "茹でて", "蒸して", "炒めて", "煮て", "揚げて", "浸して", "取り込んで", "掃いて", "絞って", "叩いて",
 }
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
@@ -2504,6 +2505,15 @@ def _refuse_trailing_hiragana_place(match):
     return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
 
 
+# daypart-initial lexicalized compounds (`朝会`/`朝礼`/`朝食`/`夜食`): the bare-daypart time
+# strip cannot tell the compound reading from the prefix reading (`朝ジョギング`), so
+# `朝会で進捗報告した` canonicalizes to the nonsense `今日会で進捗報告した` — the echo itself
+# corrupts the event (user-visible lying). distinguishing prefix from compound needs lexical
+# knowledge the regex frames do not have; until then, reject parses that dropped the compound
+# — honest-None beats a corrupted memory. coverage cost documented in research-log #708
+EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
+
+
 def parse_event_write(content):
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
@@ -2513,6 +2523,13 @@ def parse_event_write(content):
     parsed = _parse_event_write_impl(content)
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None
+    # daypart-compound corruption guard: input opens with a lexicalized daypart compound but
+    # the canonical surface lost it — the daypart strip ate the first char and substituted a
+    # date word (`朝会で…` → `今日会で…`)
+    if parsed:
+        compound = EVENT_DAYPART_COMPOUNDS_RE.match(content.strip())
+        if compound and compound.group(0) not in parsed[1]:
+            return None
     return parsed
 
 

@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #709: daypart-compound corruption guard
+
+multi-turn probe(仕事シナリオ)で発見: `朝会で進捗報告した` → echo `今日会で進捗報告した`、**`朝礼で連絡した` → `今日礼で連絡した`、`朝夕食べた` → topic `夕`+`今日夕を食べた`**——bare-daypart strip が lexicalized compound(朝会/朝礼/朝夕)の先頭文字を time prefix と誤認し date 語に置換する systemic corruption class。#643 昼休みと同族だが今回は置換型で echo 自体が nonsense になる user-visible lying。
+
+根本的には prefix reading(`朝ジョギング`——正当)と compound reading の区別が必要で、regex frame には lexical knowledge がない。truthfulness 優先で wrapper guard: 入力が whitelist compound(朝会/朝礼/朝食/朝刊/朝市/朝夕/朝風呂/昼食/夜食/夜会/夜勤/朝勤)で始まり canonical が compound を保持していない parse を reject——honest-None 化。確認: legit prefix(朝ジョギング/朝散歩)無影響、object frame が正しく処理する `夜食食べた` も無影響。
+
+coverage cost(honest-None のまま): `朝会でXした` 型の place 用法全般。compound-aware な正式対応は設計級——time strip 前に compound mask する方式が候補だが charset 絡みで複雑。
+
+validation: event suite 1318 bool keys false 0(1569 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #708: household wo-drop verbs batch
+
+multi-turn probe(家事シナリオ)で `でも雨降ってきたから取り込んだ` が不通——原因は単純に 取り込んだ の lexicon 不足(causal 複文 `XからY` の分割は別途設計級)。household 動詞を batch probe し 取り込んだ/掃いた/絞った/叩いた を追加(te-neg 込み)。corruption なし。
+
+発見したが見送り: `水やりした` —— や-並列 guard(`AやB` listing fusion 防止)が noun 内部の や に false positive。guard を緩めると listing corruption が復活する trade-off で、whitelist 式の例外は保守コストに見合わず honest-None のまま。頻度も中程度。
+
+残 backlog: causal 複文(`雨降ってきたから取り込んだ`——複文分割は設計級)、no-anaphora(`新しいの買ってきた`——discourse 級)。
+
+validation: event suite 1317 bool keys false 0(1568 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #707: あとで connective strip corruption 修正
 
 multi-turn probe( social/future シナリオ)で発見: future-plan 会話で `あとでスーパー寄る` が **`明日でスーパーに寄る予定` という nonsense canonical で topic `でスーパー` に index** される user-visible corruption。原因: DISCOURSE_TIME_CONNECTIVE_RE の bare あと に で/から/は の lookahead guard がなく、`あと` だけ剥がれて粒子 `で` が残る。interjection strip 側(1385)には既に guard があった——片側だけの修正漏れ。guard 追加で honest-None に。connective 用法(`あと映画見る`)は生存確認。

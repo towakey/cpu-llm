@@ -2296,6 +2296,21 @@ def drop_wo_negative_to_positive():
     return result
 
 
+def _resplit_tsuke_compound(topic_raw, action):
+    # continuative-stem+つける compounds (`財布見つけた`/`見つけなかった`) split at the wrong
+    # boundary in the drop-wo frames — topic `財布見`+action `つけた` is nonsense Japanese;
+    # the real verb is 見つける. returns (topic, action) with the stem moved back, or None
+    # when the remainder is empty (objectless — object unknown, reject honest). legitimate
+    # objects never end in these stems
+    if action in ("つけた", "つけました") and topic_raw.endswith(("見", "寝")):
+        stem = topic_raw[-1]
+        rest = topic_raw[:-1]
+        if not rest:
+            return None
+        return rest, stem + action
+    return topic_raw, action
+
+
 def parse_negative_drop_wo_write(normalized):
     for negative_action, positive_action in sorted(drop_wo_negative_to_positive().items(), key=lambda item: len(item[0]), reverse=True):
         surrogate = negative_surrogate(normalized, negative_action, positive_action)
@@ -2309,6 +2324,15 @@ def parse_negative_drop_wo_write(normalized):
         if time_word is None or drop_wo.groupdict().get("quantity") or (drop_marker and drop_marker != "は"):
             return None
         raw_topic = drop_wo.group("topic")
+        tsuke_resplit = _resplit_tsuke_compound(raw_topic, positive_action)
+        if tsuke_resplit is None:
+            continue
+        resplit_topic, resplit_positive = tsuke_resplit
+        if resplit_positive != positive_action:
+            # the stem moves into the negative action too (`鍵見`+`つけなかった` is nonsense;
+            # the real verb is 見つける — `鍵を見つけなかった`)
+            negative_action = resplit_positive[:-len(positive_action)] + negative_action
+            raw_topic = resplit_topic
         # negative scope particles are meaning-bearing. `もも/いも` are lexical endings;
         # other trailing も is conservatively treated as additive scope rather than an object
         if re.fullmatch(EVENT_TIME_PATTERN, raw_topic) or raw_topic in ("も", "で", "と") or raw_topic.endswith(("でも", "とか", "なんか", "しか")):
@@ -3497,11 +3521,22 @@ def _parse_event_write_impl(content):
             # strip only behind a particle-ending place so も-initial nouns stay intact
             if drop_topic_raw.startswith("も") and len(drop_topic_raw) > 2 and (drop_wo.groupdict().get("place") or "").endswith(("に", "へ", "で", "から", "にて", "と一緒に")):
                 drop_topic_raw = drop_topic_raw[1:]
+            # compound-verb stem fusion (`財布見つけた`): continuative-stem+つける compounds split
+            # at the wrong boundary — topic `財布見`+action `つけた` is nonsense Japanese; the
+            # real verb is 見つける. move the stem back into the action. empty remainder means
+            # the write was objectless (`見つけた` — object unknown): reject honest per the
+            # objectless design. legitimate objects never end in these stems
+            drop_action = drop_wo.group("action")
+            if drop_action in ("つけた", "つけました") and drop_topic_raw.endswith(("見", "寝")):
+                drop_topic_raw = drop_topic_raw[:-1]
+                drop_action = ("見" if drop_wo.group("topic").endswith("見") else "寝") + drop_action
+                if not drop_topic_raw:
+                    return None
             topic = canonical_event_topic(drop_topic_raw)
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or drop_wo.groupdict().get("quantity_late") or ""
-            event = canonical_time_word(drop_wo.group("time") or "") + (drop_wo.groupdict().get("clock") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
+            event = canonical_time_word(drop_wo.group("time") or "") + (drop_wo.groupdict().get("clock") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_action, drop_action)
             return topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
         # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like

@@ -3,8 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#719時点)
+## 最新状態(2026-12-15、#722時点)
 
+- #722追加: **compound verb `見つける` systemic corruption修正**——`財布見つけた`→`財布見をつけた` nonsense を連用形 resplit で修正(positive+negative両consumer)。1331 keys false 0。ai-chat #722/id646
+- #721追加: manner-adverb strip batch(うっかり/なんとなく/せっかく/わざわざ)
+- #720追加: bare まじ strip+epistemic `気がする` reject(uncertaintyをfact化するtruthfulness違反)
 - #719追加: weekday negative movement(`金曜は飲みに行かなかった`)——negative_write_timeがcanonicalize後にstrict-future checkしweekday circular reject(#678系統の最後の枝)。raw word先checkに修正。1328 keys false 0。ai-chat #719/id643
 - #718追加: progressive wo-drop(`資料作ってた`/`本読んでた`)——chain rewriteと同じrewrite-with-を+re-parse。freq-prefix exclude(habitual desync防止)
 - #717追加: **weekday future availability write開通**(`日曜は空いてない`)——user-listed availability gapをend-to-end閉鎖。`日曜は空いてる？`→`いいえ。12月20日空いてない。` loop確認

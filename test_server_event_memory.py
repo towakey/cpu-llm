@@ -3559,6 +3559,23 @@ game721_ok = (
 )
 print("game721_ok:", game721_ok, repr(game721_echo))
 
+# game722: compound-verb つけ resplit — `財布見つけた` split at the wrong boundary into
+# topic `財布見`+action `つけた` (nonsense canonical, truth-echo corruption); the real verb
+# is 見つける. positive AND negative (surrogate) consumers both re-split via shared helper.
+# objectless (`見つけた`) stays honest-None per the objectless design; `昨日は寝つけなかった`
+# no longer corrupts (honest-None). legitimate objects never end in these stems (電気つけた
+# unaffected). イヤホン is a count-0 topic
+post("昨日イヤホン見つけた")
+game722_echo = post("イヤホン見つけた？")
+game722_ok = (
+    srv.parse_event_write("財布見つけた") == ("財布", "財布を見つけた")
+    and srv.parse_event_write("昨日鍵見つけなかった") == ("鍵", "昨日鍵を見つけなかった")
+    and srv.parse_event_write("電気つけた") == ("電気", "電気をつけた")
+    and srv.parse_event_write("昨日は寝つけなかった") is None
+    and "イヤホンを見つけた" in game722_echo
+)
+print("game722_ok:", game722_ok, repr(game722_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5937,6 +5954,7 @@ result = {
     "game719_weekday_negative_movement_ok": game719_ok,
     "game720_maji_epistemic_ok": game720_ok,
     "game721_manner_adverb_strip_ok": game721_ok,
+    "game722_tsuke_compound_ok": game722_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

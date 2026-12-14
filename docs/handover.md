@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#699時点)
+## 最新状態(2026-12-15、#700時点)
 
+- #700追加: object-first chain retrieval(`薬飲んで寝た`→`薬飲んだ？` denialのuser-visible lying修正)——first-action比較追加。tail-action queryはmulti-event indexing設計級backlog
 - #699追加: manner te-adjunct+movement——`歩いて帰った`開通+`走って学校行った`のmanner fusion latent corruption修正(ni-drop manner group+bare movement home専用frame)
 - #698追加: clock/time式はmovement destinationでもtopicでもない——`3時に着いた`topic=`3時`corruption+`昼過ぎに`二段corruption(systemic cluster)をguardでhonest-None化。bare arrival/clock+bare arrival proper supportはcoverage backlog
 - #697追加: suru cross-aspect matching——`昼寝した？`completive queryがprogressive記憶をdenialしていたaspect-mismatchの安全部分集合(してた/してる→した、衝突ゼロ)。object-verb進行形(`食べてた`)はte-stem衝突で意図的除外・設計級backlog継続

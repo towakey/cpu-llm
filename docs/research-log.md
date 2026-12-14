@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #700: object-first chain retrieval(薬飲んで寝た → 薬飲んだ？)
+
+probe 発見: `薬飲んで寝た` は write も正しく canonical(`薬を飲んで寝た`)なのに `薬飲んだ？` が denial——**user-visible lying**。原因: naive parts split が chain の te-form を object slot(`飲んで`)、tail 動詞を action slot(`寝た`)に入れるため、first-action query が action 比較で落ちる。chain-aware matcher は intransitive chain(action slot の chain)のみ対応で object-first chain は盲点だった。
+
+修正: object slot が ACTIVITY_TE_ACTIONS の te-form と一致する場合、first-action の past 形と query を比較。echo は full chain verbatim で truthful。tail-action query(`寝た？`)は topic key が異なるため multi-event indexing の設計級 backlog に残る。negative control: 無関係動詞は reject 維持。
+
+validation: event suite 1308 bool keys false 0(1559 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #699: manner te-adjunct + movement(歩いて帰った/走って学校行った)
 
 probe 発見2件: (1) `歩いて帰った` が全 frame をすり抜ける honest gap——chain frame は object 前提、intransitive に manner group なし、adverb strip は te-form 非対応。高頻度 casual 形。(2) `走って学校行った` が topic `走って学校` に **latent corruption**——ni-drop frame が manner te-form を destination topic に融合。echo は偶然正しく見えるため検出困難な型。

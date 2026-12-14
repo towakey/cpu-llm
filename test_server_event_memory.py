@@ -3220,6 +3220,20 @@ game699_ok = (
 )
 print("game699_ok:", game699_ok, repr(game699_echo), repr(game699_echo2))
 
+# game700: object-first chain retrieval — `薬を飲んで寝た` memory vs `薬飲んだ？` query denied
+# each other: the naive parts split puts the chain te-form in the object slot and the tail
+# verb in the action slot, so the plain first-action query never matched (user-visible lying
+# for a memory that exists). first-action comparison via ACTIVITY_TE_ACTIONS closes the loop;
+# the echo carries the full chain verbatim
+post("薬飲んで寝た")
+game700_echo = post("薬飲んだ？")
+game700_neg = post("薬食べた？")
+game700_ok = (
+    "飲んで寝た" in game700_echo
+    and "飲んで寝た" not in game700_neg
+)
+print("game700_ok:", game700_ok, repr(game700_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5573,6 +5587,7 @@ result = {
     "game697_suru_cross_aspect_ok": game697_ok,
     "game698_clock_topic_guard_ok": game698_ok,
     "game699_manner_movement_ok": game699_ok,
+    "game700_object_chain_retrieval_ok": game700_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

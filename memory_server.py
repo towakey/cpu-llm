@@ -6902,6 +6902,13 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     if chain_parts and chain_parts[3]:
         first_action = chained_first_past_surface(event_bare)
         return bool(first_action and past_action_surface_match(query_bare, first_action))
+    # object-first chains (`薬を飲んで寝た`): the naive parts split puts the chain's te-form
+    # into the object slot (`飲んで`) and the final verb into the action slot — a plain query
+    # (`薬飲んだ？`) asks about the FIRST action, which the chain did perform. the echo
+    # surfaces the full chain verbatim, so matching on the first action is truthful
+    if event_parts[0] and event_parts[0] in ACTIVITY_TE_ACTIONS:
+        first_action = ACTIVITY_TE_ACTIONS[event_parts[0]][1]
+        return past_action_surface_match(query_bare, first_action)
     return False
 
 

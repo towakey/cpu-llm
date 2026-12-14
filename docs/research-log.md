@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #689: time-word swallow 修正(にんじん corruption)
+
+corruption fuzz(particle含有ひらがな名詞 batch)で発見: `昨日にんじん買った` → canonical `んじんを昨日に買った` —— place chain が backtrack で**時刻語 昨日 を呑み込み**、語順の broken な garbage canonical を truth echo(lying-class)。にんじん等の particle 始まり名詞で発火。
+
+修正: place が時刻語で始まることは決してない——re-interpretation として時刻語を time slot に strip し、残 fragment を topic に再融合(`に`+`んじん`)。drop-wo 経路に適用。legit place(コンビニで)・time なしは無傷。
+
+併せて測定: うに/かに(に終わる2字ひらがな名詞)は charset 除外で latent corruption(verbatim surface は truthful・自然 query で正しく echo されるが index が動詞語幹)——user-visible では正しいため既知限界として backlog。おはぎ/はがき(は含有)は charset 上 parse 不能で honest reject——coverage casualty だが lying ではない。
+
+validation: event suite 1297 bool keys false 0(1548 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #688: hiragana object-internal particle peel 一般化(おにぎり corruption 根治)
 
 multi-turn probe(通勤シナリオ)で重大な lying-class 発見: `朝コンビニでおにぎり買った` → echo `今日ぎりをコンビニでおに買った` —— place chain が おにぎり の語内 に を adjunct として消費し garbage canonical を**truth として echo**。#646 のおでん修正は を-frame のみかつ fullmatch だったため、(a) katakana place との chain(コンビニで+おに)で回避、(b) wo-drop 経路は無防備、の2つの穴が残っていた。

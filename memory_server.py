@@ -2452,23 +2452,27 @@ ARRANGED_FUTURE_VERBS = {
 class _RefusedPlaceMatch:
     # object-internal particle re-fusion shim: a hiragana "place" adjunct (おに/おで) is a noun
     # fragment, never a location — the trailing segment re-fuses into the topic and the real
-    # place chain (if any) survives. overrides only topic/place lookups on the wrapped match
-    __slots__ = ("_m", "_topic", "_kept_place")
+    # place chain (if any) survives. overrides only topic/place/time lookups on the wrapped match
+    __slots__ = ("_m", "_topic", "_kept_place", "_time")
 
-    def __init__(self, m, topic, kept_place=None):
-        self._m, self._topic, self._kept_place = m, topic, kept_place
+    def __init__(self, m, topic, kept_place=None, time_word=...):
+        self._m, self._topic, self._kept_place, self._time = m, topic, kept_place, time_word
 
     def group(self, name, *args):
         if name == "topic":
             return self._topic
         if name == "place":
             return self._kept_place
+        if name == "time" and self._time is not ...:
+            return self._time
         return self._m.group(name, *args)
 
     def groupdict(self):
         d = self._m.groupdict()
         d["place"] = self._kept_place
         d["topic"] = self._topic
+        if self._time is not ...:
+            d["time"] = self._time
         return d
 
 
@@ -3333,6 +3337,20 @@ def _parse_event_write_impl(content):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
             drop_wo = _refuse_trailing_hiragana_place(drop_wo)
+            # time-word swallow (`昨日にんじん買った` -> place `昨日に`): the place chain backtracks
+            # over the leading time word when the object starts with a particle char. the time word
+            # is never a real place — re-interpret: strip it into the time slot, fuse the remainder
+            # fragment back into the topic (`に` + `んじん`)
+            if drop_wo.groupdict().get("place") and not drop_wo.group("time"):
+                place_tw = re.match(EVENT_TIME_PATTERN, drop_wo.group("place"))
+                if place_tw:
+                    rest_fragment = drop_wo.group("place")[place_tw.end():]
+                    drop_wo = _RefusedPlaceMatch(
+                        drop_wo,
+                        rest_fragment + drop_wo.group("topic"),
+                        None,
+                        time_word=place_tw.group(0),
+                    )
             drop_topic_raw = drop_wo.group("topic")
             # same dative-additive fusion as the suru frame (`妹にも貸した` -> topic `も貸`):
             # strip only behind a particle-ending place so も-initial nouns stay intact

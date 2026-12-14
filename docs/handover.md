@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#688時点)
+## 最新状態(2026-12-15、#689時点)
 
+- #689追加: time-word swallow修正——place chainが時刻語を呑み込み語順brokenなcanonicalをtruth echo(にんじん等particle始まり名詞)。時刻語で始まるplaceは存在しないとしてre-interpret。うに/かに型はlatentでuser-visible正しいことを確認済み
 - #688追加: hiragana語内particle peel一般化——`コンビニでおにぎり買った`がplace chainに語内のにを食われgarbage canonicalをtruth echoしていた重大lying-class。segment-exact peelで再融合、を-frame/wo-drop両経路に適用。残件: 2字object(うに)の別corruption backlog
 - #687追加: te-continuity fragment topic根治——parse_event_write wrapper化しtopic先頭のひらがなて/で+漢字を一律reject(lazy charsetがて/でを除外しないsystematic hole)。再帰にも一律適用、将来のframe追加にも自動防護
 - #686追加: te-form って fact-write steal修正(動詞て形をquotativeと誤分割しgarbage fact store+ack——二重lying) + hallucinated generative ack guard(parse不能writeに生成が無根拠ack——systemic misleading)。truthfulness直結の大きめ修正

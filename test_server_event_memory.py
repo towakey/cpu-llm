@@ -3072,6 +3072,20 @@ game688_ok = (
 )
 print("game688_ok:", game688_ok, repr(game688_echo))
 
+# game689: time-word swallow — `昨日にんじん買った` backtracked the place chain over the
+# leading time word (place `昨日に`), canonicalizing garbage word order (`んじんを昨日に買った`)
+# echoed as truth. re-interpretation: a place starting with a time word is never real — strip
+# into the time slot and re-fuse the fragment into the topic
+post("昨日にんじん買った")
+game689_echo = post("にんじん買ったっけ？")
+game689_parse = srv.parse_event_write("昨日にんじん買った")
+game689_ok = (
+    game689_parse is not None and game689_parse[0] == "にんじん" and "にんじんを" in game689_parse[1]
+    and "んじんを昨日に" not in game689_echo and "にんじん" in game689_echo and "覚えていません" not in game689_echo
+    and srv.parse_event_write("昨日コンビニでパン買った") is not None
+)
+print("game689_ok:", game689_ok, repr(game689_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5414,6 +5428,7 @@ result = {
     "game686_te_form_fact_steal_ok": game686_ok,
     "game687_te_fragment_topic_ok": game687_ok,
     "game688_hiragana_place_peel_ok": game688_ok,
+    "game689_time_word_swallow_ok": game689_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

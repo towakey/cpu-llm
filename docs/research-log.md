@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #670: hedge infix 拡張——だって/ぐらい/くらい/でも
+
+#669 probe の続き: `ケーキだって焼いた？`/`ぐらい`/`くらい`/`でも` も同じ lying-class denial。hedge strip を拡張。こそ/すら/だけ は wo-query の line-1429 strip で既対応と判明。`ちゃんと焼いた？` 等 manner adverb query は echo が manner 情報を持たないため strip すると別の質問に答える形になり design-level として skip(denial は lying だが manner 未検証の echo より安全側)。`電話かけた` synonym verb、`焼けた` potential、`焼いてた` progressive-past も design-level。
+
+### validation
+
+- event suite 1278 bool keys false 0(1529 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #669: query-side の-form + hedge infix strip——`X行ったの？`/`Xなんか行った？` lying-class 修正
 
 query robustness probe 20件で 11 MISS 発覚——**write は飽和したが query 側は未飽和**だった。そのうち5件は memory 存在下の denial(lying-class):

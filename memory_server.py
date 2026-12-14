@@ -6500,7 +6500,7 @@ def parse_positive_casual_event_query(content):
     # hedge particles in topic infix (`カラオケなんか行った？`/`カラオケとか行った？`): the hedge
     # broadens the question but the plain event is a truthful answer — without stripping the
     # particle fabricates into the query surface and denies memories that exist (lying-class)
-    content = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて)(?=[^？]{1,15}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    content = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて|だって|ぐらい|くらい|でも)(?=[^？]{1,15}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point

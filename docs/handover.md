@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#669時点)
+## 最新状態(2026-12-13、#670時点)
 
+- #670追加: hedge infix 拡張(だって/ぐらい/くらい/でも)。event suite 1278 bool keys false 0(1529 checks)
 - #669追加: query-side の-form + hedge infix strip——X行ったの？/Xなんか行った？ の lying-class denial 修正。query 側は未飽和と判明。event suite 1277 bool keys false 0(1528 checks)
 - #668追加: 初めて adverb strip(初めて入籍した)。event suite 1276 bool keys false 0(1527 checks)
 - #667追加: fitness batch(attend 大会/マラソン/試合 + つった contraction + 漕いだ wo-drop)。event suite 1275 bool keys false 0(1526 checks)

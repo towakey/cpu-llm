@@ -2799,6 +2799,19 @@ game669_ok = (
 )
 print("game669_ok:", game669_ok, repr(game669_echo), repr(game669_echo2), repr(game669_echo3), repr(game669_echo4))
 
+#670 hedge infix 拡張——だって/ぐらい/くらい/でも。
+# なんか/とか と同じ hedge 級で memory 存在下の denial(lying-class)だった。
+post("昨日クッキー焼いた")
+game670_echo = post("クッキーだって焼いた？")
+game670_echo2 = post("クッキーぐらい焼いた？")
+game670_echo3 = post("クッキーでも焼いた？")
+game670_ok = (
+    "昨日クッキーを焼いた" in game670_echo
+    and "昨日クッキーを焼いた" in game670_echo2
+    and "昨日クッキーを焼いた" in game670_echo3
+)
+print("game670_ok:", game670_ok, repr(game670_echo), repr(game670_echo2), repr(game670_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5122,6 +5135,7 @@ result = {
     "game667_fitness_ok": game667_ok,
     "game668_hajimete_ok": game668_ok,
     "game669_queryform_ok": game669_ok,
+    "game670_hedge_ok": game670_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

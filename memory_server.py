@@ -1882,10 +1882,18 @@ def is_future_write_time(time_word):
 def negative_write_time(match):
     if not match.group("time"):
         return None
-    time_word = canonical_time_word(match.group("time") or "")
+    # strict-future must be checked on the RAW time word, not the canonicalized one: a bare
+    # weekday is tense-directed — past inside a negative-past write — but canonicalization
+    # resolves it to an absolute month-day (`金曜は` → `12月11日`), which the year-inference
+    # then treats as possibly-future and circularly rejects the coherent past negative.
+    # (positive frames check the raw word the same way — #683 fixed their half of this)
+    raw_time = (match.group("time") or "").strip()
+    if is_strictly_future_write_time(raw_time):
+        return None
+    time_word = canonical_time_word(raw_time)
     # standalone negative memory is exact only for day-precision past references.
     # vague ranges and future/habitual negatives need status semantics, not a simple event surface
-    if is_strictly_future_write_time(time_word) or time_target_date(time_word) is None:
+    if time_target_date(time_word) is None:
         return None
     return time_word
 
@@ -2587,6 +2595,22 @@ def _parse_event_write_impl(content):
         reparsed = parse_event_write(rewritten)
         if reparsed:
             return reparsed
+    # wo-drop progressive (`資料作ってた`/`本読んでた`): casual drops を in progressive the same
+    # as in simple past — the progressive frames only accept the explicit-object shape.
+    # rewrite with を and re-parse, same pattern as the chain rewrite above. the te-form
+    # alternation is the curated table — open capture would fuse compounds (`見てる` alone is
+    # not an object progressive). freq-prefixed content is excluded: the habitual frames store
+    # wo-drop verbatim (`毎日野菜食べてる`) and rewriting would desync the canonical surface
+    if not re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", content.strip()):
+        wodrop_prog = re.fullmatch(
+            r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<aux>いました|いる|います|ます|た|る)(?:よね|よ|ね|の)?。?",
+            content.strip(),
+        )
+        if wodrop_prog and "を" not in content:
+            rewritten = (wodrop_prog.group("time") or "") + wodrop_prog.group("topic") + "を" + wodrop_prog.group("te") + wodrop_prog.group("aux")
+            reparsed = parse_event_write(rewritten)
+            if reparsed:
+                return reparsed
     # timeless meal copula (`朝ご飯は納豆ご飯だった`): the normalize-time strip only runs when
     # a date prefix exists, so the frame noun reaches the frames unfused and nothing parses.
     # rewrite to the bare food copula — the timeless path canonicalizes the date itself
@@ -3209,9 +3233,15 @@ def _parse_event_write_impl(content):
         return stem, "今日" + (present_continuous.group("degree") or "") + stem + present_continuous.group("te")
     future_adj_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<adj>忙しい|暇|疲れている|疲れています|空いてる|空いている|空いています|空いてます|あいてる|あいている|あいています|あいてます|空いてない|空いていない|あいてない|あいていない)(?:だ|です)?(?:の)?。?", normalized)
     if future_adj_state:
-        if not is_strictly_future_write_time(future_adj_state.group("time")):
+        # bare weekdays are tense-directed; this frame matches non-past adjectives only, so a
+        # bare weekday reference is the UPCOMING one — future by construction.
+        # is_strictly_future_write_time deliberately returns False for bare weekdays (it also
+        # serves past-frame guards where the direction is opposite), so whitelist them here
+        fut_time = future_adj_state.group("time")
+        fut_weekday = re.fullmatch(r"[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)?", (fut_time or "").strip())
+        if not fut_weekday and not is_strictly_future_write_time(fut_time):
             return None
-        return future_adj_state.group("adj"), canonicalize_surface_time(normalized, future_adj_state.group("time"), True)
+        return future_adj_state.group("adj"), canonicalize_surface_time(normalized, fut_time, True)
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
     # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
     # positive lexicon only, same negative-scope reasoning as adj_state

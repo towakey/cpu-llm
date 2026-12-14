@@ -3481,6 +3481,54 @@ game716_ok = (
 )
 print("game716_ok:", game716_ok, repr(game716_echo))
 
+# game717: weekday future availability — `日曜は空いてない`/`土曜は忙しい` write + negative
+# availability echo. is_strictly_future_write_time deliberately returns False for bare
+# weekdays (tense-directed: past in past frames), but the future_adj frame only matches
+# non-past adjectives so a bare weekday is the upcoming one — whitelisted. date resolution
+# verified both directions (日曜→12/20 future write, 日曜…かった→12/13 past write).
+# this closes the user-listed `日曜は空いてる` availability gap end-to-end
+post("日曜は空いてない")
+game717_echo = post("日曜は空いてる？")
+game717_ok = (
+    srv.parse_event_write("日曜は空いてない") == ("空いてない", "12月20日空いてない")
+    and srv.parse_event_write("土曜は暇") == ("暇", "12月19日暇")
+    and srv.parse_event_write("昨日は忙しい") is None
+    and "空いてない" in game717_echo
+)
+print("game717_ok:", game717_ok, repr(game717_echo))
+
+# game718: progressive wo-drop — `資料作ってた`/`本読んでた`. casual drops を in progressive
+# as in simple past; the progressive frames only accept explicit-object. rewrite-with-を +
+# re-parse, same pattern as the chain rewrite. freq-prefix excluded (habitual stores wo-drop
+# verbatim — rewriting would desync canonicals). present progressive (`本読んでる`) stays
+# honest-None consistently with wo-ful (episodic present progressive unsupported by design).
+# 設計書/雑誌 are count-0 topics
+post("昨日設計書作ってた")
+game718_echo = post("設計書作ってた？")
+game718_ok = (
+    srv.parse_event_write("資料作ってた") == ("資料", "資料を作ってた")
+    and srv.parse_event_write("本読んでいました") == ("本", "本を読んでいました")
+    and srv.parse_event_write("毎日野菜食べてる") == ("野菜", "毎日野菜食べてる")
+    and srv.parse_event_write("本読んでる") is None
+    and "設計書を作ってた" in game718_echo
+)
+print("game718_ok:", game718_ok, repr(game718_echo))
+
+# game719: weekday negative movement — `金曜は飲みに行かなかった`. negative_write_time
+# canonicalized BEFORE the strict-future check, so a bare weekday resolved to an absolute
+# month-day (`金曜は`→`12月11日`) and the year-inference treated it as possibly-future —
+# circularly rejecting coherent past negatives. positive frames got their half in #683.
+# the fix checks strict-future on the raw word first. `明日は行かなかった` stays rejected
+post("金曜は飲みに行かなかった")
+game719_echo = post("金曜に飲みに行った？")
+game719_ok = (
+    srv.parse_event_write("金曜は飲みに行かなかった") == ("飲み", "12月11日飲みに行かなかった")
+    and srv.parse_event_write("明日は行かなかった") is None
+    and srv.parse_event_write("昨日は飲みに行かなかった") == ("飲み", "昨日飲みに行かなかった")
+    and "行かなかった" in game719_echo
+)
+print("game719_ok:", game719_ok, repr(game719_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5854,6 +5902,9 @@ result = {
     "game714_tsuideni_ok": game714_ok,
     "game715_chain_lead_ok": game715_ok,
     "game716_longvowel_peel_ok": game716_ok,
+    "game717_weekday_availability_ok": game717_ok,
+    "game718_progressive_wodrop_ok": game718_ok,
+    "game719_weekday_negative_movement_ok": game719_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

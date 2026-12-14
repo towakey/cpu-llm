@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #719: weekday negative movement
+
+negative-state probe で発見: `金曜は飲みに行かなかった` が全て None——negative_write_time が canonicalize してから strict-future check するため、bare weekday が absolute month-day(`金曜は`→`12月11日`)に解決された後 year-inference が possibly-future と誤判定し coherent past negative を circular reject。positive frames は #683 で半分修正済みだったが negative 経路は残っていた(#678 系統の latent bug の最後の枝)。raw word で先に check する順序に修正。`明日は行かなかった`(future+past 不整合)は正しく reject 維持、先週の金曜 compound も開通。
+
+documented gap: bare weekday query(`金曜飲みに行った？`、particle なし)は weekday が topic に融合して denial——write 側も同じ制約なので asymmetric ではないが、casual では particle drop が自然なので coverage 候補。`金曜に`/`金曜は` 付きなら polarity inversion echo が正しく動くことを確認。
+
+validation: event suite 1328 bool keys false 0(1579 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #718: progressive wo-drop
+
+documented gap `部屋探してる` 系の past 側を開通: `資料作ってた`/`本読んでた`——casual は progressive でも を を落とすが progressive frames は explicit-object のみ。chain rewrite と同じ rewrite-with-を+re-parse パターン。te-table 由来の aux 設計ミス(て二重要求)を probe で即検出修正。freq-prefix は exclude(habitual は wo-drop verbatim storage——rewrite すると canonical desync で regression するところだった)。present progressive(`本読んでる`)は wo-ful も None で設計通り asymmetric なし。suru-progressive は te-table に して なしで競合なし確認。
+
+validation: event suite 1327 bool keys false 0(1578 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #717: weekday future availability write
+
+user-listed gap `日曜は空いてる` の残件を閉鎖。query 側は既に動いていたが write 側が死んでいた: `日曜は空いてない`/`土曜は忙しい` が全て None——is_strictly_future_write_time が bare weekday を意図的に False にする設計(past frame guard では tense-directed に past なので正しい)だが、future_adj frame は non-past adjective のみ match するため bare weekday は言語学的に必ず upcoming=future。frame 側で weekday whitelist を追加。date resolution は双方向正しい(日曜 write→12/20 future、日曜…かった→12/13 past)。server flow で loop 確認: `日曜は空いてない` write→`日曜は空いてる？`→`いいえ。12月20日空いてない。`、`土曜は忙しい`→`いいえ。12月19日忙しい。`、予定なし曜日はhonest unknown維持。
+
+validation: event suite 1326 bool keys false 0(1577 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #716: long-vowel place peel corruption
 
 shopping probe で発見: `スーパーで牛乳買った` → topic `ーで牛乳`+canonical `ーで牛乳をスーパ買った`(nonsense——write 成功なのに全 query denial の lying-class)。#646 の hiragana fragmentation peel(`おでん`→おで+ん の根治)が charset `[ぁ-んー]` に長音を含むため `スーパーで` の `ーで` を fragment と誤認。デパート/カフェ/駅ビルは endchar が長音でないので無事だった——長音終わりカタカナ地名全般の systemic corruption。guard「peel segment に真のひらがな必須」で修正。おでん/おにぎりの既存 fragmentation 動作は pin で無退行確認。wo-ful/wo-drop 両経路で発生していた(共有 helper なので一括修正)。

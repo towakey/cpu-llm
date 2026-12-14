@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #664: positive-query っけ strip——`ドライブ誰と行ったっけ？` lying denial 修正
+
+weekend leisure multi-turn simulation で発見: positive query path に っけ strip が無く(negative path にはあった)、infix question-word strip の lookahead(た+？直結)が っけ に敗れる。結果 `ドライブ誰と行ったっけ？` で 誰と が query surface に fabricate し memory 存在下で denial——lying-by-omission。っけ strip を関数先頭に追加し全形開通(って+誰と+っけ の三重組み合わせ含む)。simulation 中の他の fallback(`どこ行ったの？` 設計級 discourse、複文 split)は documented design-level。
+
+### validation
+
+- event suite 1272 bool keys false 0(1523 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #663: bare motion intransitive batch——`つまずいた`/`転んだ`/`滑った`
 
 backlog probe の残件: bare self-motion の lexicon gap 3動詞を EVENT_INTRANSITIVE_ACTION_TOPICS に追加(走った型の stem indexing)。`落とし物した` は 落とした verb との greedy 干渉で複雑、`二日酔いだ` state copula は design-level——両者 skip。

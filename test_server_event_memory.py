@@ -2715,6 +2715,18 @@ game663_ok = (
 )
 print("game663_ok:", game663_ok, repr(game663_echo), repr(game663_echo2))
 
+#664 positive-query っけ strip——`ドライブ誰と行ったっけ？` lying denial 修正。
+# positive path に っけ strip が無く、infix question-word strip の lookahead(た+？直結)が
+# っけ に敗れて adjunct が query surface に fabricate——memory 存在下で denial していた。
+post("昨日友達と遊園地行った")
+game664_echo = post("遊園地誰と行ったっけ？")
+game664_echo2 = post("遊園地って誰と行ったっけ？")
+game664_ok = (
+    "昨日友達と遊園地に行った" in game664_echo
+    and "昨日友達と遊園地に行った" in game664_echo2
+)
+print("game664_ok:", game664_ok, repr(game664_echo), repr(game664_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5032,6 +5044,7 @@ result = {
     "game661_batch_ok": game661_ok,
     "game662_particle_ok": game662_ok,
     "game663_motion_ok": game663_ok,
+    "game664_kke_ok": game664_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

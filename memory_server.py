@@ -6473,6 +6473,12 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
+    # っけ recall ending must go first: the infix/leading question-word strips below anchor
+    # on た directly before ？, so a surviving っけ (`ドライブ誰と行ったっけ？`) defeats the
+    # lookahead and the adjunct fabricates into the query surface — a lying denial for
+    # memories that exist. same normalization as the negative path
+    if re.search(r"っけ(?:か)?？$", content):
+        content = re.sub(r"っけ(?:か)?？$", "？", content)
     # infix adjunct questions (`映画を誰と見た？`): without stripping, the adjunct fabricates into
     # the query surface and matches nothing — a lying denial for events that exist. the answer
     # surface carries the adjunct, so the plain query answers the question (same design as lead)

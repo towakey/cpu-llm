@@ -2463,7 +2463,9 @@ def future_plan_write_text(normalized):
 
 
 def resolve_bare_weekend(content):
-    match = re.match(r"^週末(?=[にはの])", content.strip())
+    # 何/なに lead: what-queries (`週末何した？`) are the same time-topic use — without them
+    # the resolution never fired for the most natural weekend query shape
+    match = re.match(r"^週末(?=[にはの何な])", content.strip())
     if not match:
         return content
     past = bool(re.search(r"(?:た|ました|だった|なかった|ませんでした)(?:の|ん)?(?:です|だ)?[。？?]?$", content))
@@ -3304,7 +3306,9 @@ def _parse_event_write_impl(content):
     # topic evaluation `昨日映画は面白かった` — how the user reports enjoyment. the は is required:
     # without it the topic/adj boundary is ambiguous with the bare self-state frame above.
     # positive lexicon only, same negative-scope reasoning as adj_state
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)は(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
+    # が-marked evaluation (`料理がまずかった`) is equally explicit about the boundary — the
+    # ambiguity the は-requirement guards against only exists particle-less
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?:は|が)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None

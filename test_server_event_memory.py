@@ -3730,6 +3730,18 @@ game733_ok = (
 )
 print("game733_ok:", game733_ok, repr(game733_echo), repr(game733_wrongday))
 
+# game734: bare-週末 what-queries — resolve_bare_weekend's lookahead covered only particles
+# (にはの), so the most natural weekend query shape (`週末何した？`) never resolved and the
+# range machinery behind it (proven by 先週末/今週末) stayed unreachable. past-looking
+# queries resolve to the recent weekend, future-looking to the upcoming one
+post("土曜に渓流で釣りをした")
+game734_past = post("週末何した？")
+game734_ok = "渓流" in game734_past and "釣り" in game734_past
+post("週末は高原に行く")
+game734_future = post("週末何する？")
+game734_ok = game734_ok and "高原" in game734_future
+print("game734_ok:", game734_ok, repr(game734_past), repr(game734_future))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6120,6 +6132,7 @@ result = {
     "game731_yoyaku_plan_ok": game731_ok,
     "game732_hima_future_ok": game732_ok,
     "game733_timed_occurrence_ok": game733_ok,
+    "game734_bare_weekend_query_ok": game734_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

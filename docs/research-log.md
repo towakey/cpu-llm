@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #734: bare週末 what-query の resolution
+
+multi-turn leisure probe で発見: `週末何した？` が honest fallback——resolve_bare_weekend の lookahead は粒子(にはの)のみで、最も自然な週末 query 形状(何/なに lead)が対象外だった。range 機構自体は先週末/今週末で実証済みなので lookahead 拡張のみで開通——`週末何した？`→先週末の経験を echo、`週末何する？`→今週末の予定を echo、past/future 方向も既存の suffix 判定で正しく分岐。併せて evaluative query(`Xはどうだった？`)の調査を記録: canonical_user_text rewrite は prompt 層で retrieval 層ではない wrong layer、topic-intent 追加は downstream の action filtering に阻まれ no-op——新規 query type として design-level、撤退して記録。
+
+validation: event suite 1343 bool keys false 0(1594 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+既知の未解決観測: battery の大規模 memory 状態(134 events)では `週末何した？` が range-filter されず全件 enumeration overflow になる挙動を1回観測。isolated 再現(memory 1/9/30/31 events・MEMORY_TODAY 12-15/12-16・relative-frame 混入)では全て正しく range-filter されるため原因未特定——over-inclusive であって lying ではない(列挙内容は全て真の memory)。battery 特有の干渉要因の可能性。再現条件が特定でき次第追う。
+
 ## 2026-12-15 #733: timed occurrence yes/no query の systemic lying 修正+見つかった開通
 
 probe で発見: `昨日雨降った` 記憶下で `昨日雨降った？` が denial——timeless なら通るのに timed は全 occurrence 動詞で落ちる systemic class(fixture は timeless しか cover していなかった検出困難な型)。根因: matcher の canonical-surface equality path は `not explicit_time` gate 付き——date verification が parts path 下流にあり、parts を持たない occurrence event は early return でそこに到達しない構造。date verification を helper 化して equality/transitivity-pair/strip_de の3 path に適用。timed query で date 一致すれば echo、wrong-day は正しく denial、timeless も従来通り。併せて `見つかった`(見つけるの対動詞、spontaneous discovery)を occurrence lexicon に追加。

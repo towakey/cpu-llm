@@ -3630,6 +3630,22 @@ game726_ok = (
 )
 print("game726_ok:", game726_ok, repr(game726_echo))
 
+# game728: copula-plan frame — `金曜は彼女とディナーの予定` fell through to the generic fact
+# path, invisible to every event/plan retrieval (write ack'd while listing/availability
+# denied — the unreachable-memory lying class). the `の予定` suffix is the plan discriminator
+post("土曜は彼氏とドライブの予定")
+game728_echo = post("土曜は何をする？")
+game728_echo2 = post("土曜の予定は？")
+game728_echo3 = post("土曜は空いてる？")
+game728_ok = (
+    srv.parse_event_write("土曜は彼氏とドライブの予定") is not None
+    and "ドライブの予定" in game728_echo
+    and "ドライブの予定" in game728_echo2
+    and "ドライブの予定" in game728_echo3
+    and srv.parse_event_write("私の誕生日は3月15日") is None
+)
+print("game728_ok:", game728_ok, repr(game728_echo), repr(game728_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6013,6 +6029,7 @@ result = {
     "game724_occurrence_te_guard_ok": game724_ok,
     "game725_ni_quantity_ok": game725_ok,
     "game726_fact_doko_ok": game726_ok,
+    "game728_copula_plan_ok": game728_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

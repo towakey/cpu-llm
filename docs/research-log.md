@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #728: copula-plan frame
+
+#727 の調査を実装に転換: `金曜は彼女とディナーの予定` 等の copula-plan write は generic fact path に落ち、event/plan retrieval 全系から不可視だった(write ack 済みなのに listing も availability も denial——unreachable-memory lying class)。`の予定` suffix は plan の確実な discriminator なので unrestricted-fact swallow リスクなく frame 追加可能。weekday は canonical date(`12月18日`)に正規化され date-driven listing にも載る。`金曜は何をする？`/`金曜の予定は？`/`金曜は空いてる？` 全て echo 開通。fact write(`私の誕生日は3月15日`)は引き続き event frame 外で正しい。
+
+残件: bare `N日` copula-plan(`24日はXの予定`)は duration ambiguity(`3日`=3日間の読みがありうる)で意図的に対象外——fact path 経由で `X日は？` には答えられる状態を維持。`明日はXの予定` は本 frame で開通。
+
+validation: event suite 1336 bool keys false 0(1587 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #727: plan/schedule subsystem 調査(design-level 解析)
 
 listing query 設計作業の調査フェーズで判明した構造:

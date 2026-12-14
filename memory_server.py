@@ -3347,6 +3347,18 @@ def _parse_event_write_impl(content):
         copula_rest = normalized[len(future_copula.group("time")):]
         copula_rest = re.sub(r"^は", "", copula_rest)
         return future_copula.group("topic"), canonical_copula_time + copula_rest
+    # copula plan `金曜は彼女とディナーの予定` — the `の予定` suffix IS the plan discriminator
+    # (no unrestricted-fact swallow risk). without this frame the write falls through to the
+    # generic fact path and becomes invisible to every event/plan retrieval — write ack'd
+    # while listing and availability deny, the unreachable-memory lying class
+    future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)の予定(?:です|だ)?。?", normalized)
+    if future_copula_plan:
+        canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
+        if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":
+            return None
+        plan_rest = normalized[len(future_copula_plan.group("time")):]
+        plan_rest = re.sub(r"^は", "", plan_rest)
+        return future_copula_plan.group("plan") + "の予定", canonical_plan_time + plan_rest
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a POST-object clock stays rejected
     # (`会議を9時にした` = turned it into 9 o'clock), but a PRE-object clock (`明日午後2時に映画を`)

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#727時点)
+## 最新状態(2026-12-15、#728時点)
 
+- #728追加: copula-plan frame——`金曜は彼女とディナーの予定`がfact path落ちでretrieval不可視だったlying-classを解消。`明日はXの予定`/`来週の金曜はXの予定`も開通。ai-chat #728/id652
 - #727追加: plan/schedule subsystem 調査——plan write は fact path 経由で storage される構造を解明、lying 経路(garbage-verb swallow)と非対称を特定。修正候補は research-log #727。ai-chat #727/id651
 - #726追加: fact query `はどこ？` family 開通(place-fact の自然 query shape)。ai-chat #726/id650
 - 未着手backlog(#727 probe 発見・実験 revert): `てみた` trial aspect(`映画見てみた`)——write は aux 拡張で容易に開通するが、plain query `映画見た？` が canonical 不一致で denial する lying-by-omission を招く(exact-shape query のみ echo)。修復には matcher の trial-aware 正規化か canonical weakening(`見てみた`→`見た`——意味変化で verbatim-storage 原則と抵触)が必要で設計級。honest-None が現状正しい——write coverage を query 到達性なしで広げない原則の適用例

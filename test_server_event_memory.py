@@ -2924,6 +2924,19 @@ game678_ok = (
 )
 print("game678_ok:", game678_ok, game678_index, repr(game678_echo))
 
+#679 食った rough-register wo-drop——`昨日たこ焼き食った`。
+# 食う/食った は casual 高頻度だが wo-drop lexicon 不在で write 自体が reject されていた。
+# cross-register(`食べた？` query vs 食った write)は同一動詞の register 違いで design-level
+# marginal——documented のみ。negative `食わなかった` は既存 frame で開通済み。
+post("昨日たこ焼き食った")
+game679_echo = post("たこ焼き食った？")
+game679_echo2 = post("たこ焼き食ったの？")
+game679_ok = (
+    "たこ焼きを食った" in game679_echo
+    and "たこ焼きを食った" in game679_echo2
+)
+print("game679_ok:", game679_ok, repr(game679_echo), repr(game679_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5256,6 +5269,7 @@ result = {
     "game676_negprog_ok": game676_ok,
     "game677_asakara_ok": game677_ok,
     "game678_weekday_daypart_ok": game678_ok,
+    "game679_kutta_ok": game679_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

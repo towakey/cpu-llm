@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #679: 食った rough-register wo-drop
+
+probe で発見: `昨日たこ焼き食った` が write 自体 reject——食う/食った は casual 高頻度(特に masculine register)だが wo-drop lexicon 不在。食いました/食った を追加し write→same-form query loop 開通。negative `食わなかった` は既存 frame で開通済み。cross-register(`食べた？` query vs 食った write)は同一動詞の register 違いで同一イベントに到達できない lying-class だが、正規化は echo の register 再構成を伴い design-level marginal として documented のみ。併せて probe 済み: `本屋どこの？`/`どこの本屋？` 施設-place query は honest fallback(design gap)、`駅前の本屋` 型の place 修飾 write は開通済みで `本屋寄った？` には答えられる。
+
+### validation
+
+- event suite 1287 bool keys false 0(1538 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #678: weekday+daypart composite particle-drop + weekday past movement write の circular reject 修正
 
 multi-turn probe で発見した2件の構造修正:

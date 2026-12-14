@@ -2663,6 +2663,19 @@ game654_ok = (
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
 
+#660 transport delay——`新幹線遅れた`/`フライト遅れた` が-drop contraction 開通。
+# symptom frame の が-required 形と canonical 統一。
+post("昨日新幹線遅れた")
+game660_index = list(srv.experience_index.get("新幹線", []))
+game660_echo = post("新幹線遅れた？")
+game660_echo2 = post("新幹線が遅れた？")
+game660_ok = (
+    any("新幹線が遅れた" in e for e in game660_index)
+    and "遅れた" in game660_echo and "覚えていません" not in game660_echo
+    and "遅れた" in game660_echo2 and "覚えていません" not in game660_echo2
+)
+print("game660_ok:", game660_ok, game660_index[:1], repr(game660_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -4976,6 +4989,7 @@ result = {
     "game657_counter_ok": game657_ok,
     "game658_wodropchain_ok": game658_ok,
     "game659_seasonal_ok": game659_ok,
+    "game660_delay_ok": game660_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

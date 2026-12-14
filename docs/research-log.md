@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #660: transport delay——`新幹線遅れた` が-drop contraction 開通
+
+travel/shopping probe 18件で16 pass。`X遅れた` transport delay のみ fail——symptom frame には が-required 形があったが contraction が未対応。occurrence lexicon に追加し両形 canonical 統一(昨日新幹線が遅れた)。
+
+### validation
+
+- event suite 1268 bool keys false 0(1519 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #659: seasonal lexicon batch——乾いた occurrence + 断った wo-drop(pin 正当更新あり)
 
 seasonal domain probe 16件で 13 pass——残り honest fallback 3件のうち2件を lexicon 追加で開通: 乾いた occurrence(洗濯物乾いた)、断った wo-drop(飲み会断った)。`忘年会あった` は #599 documented trap で意図的に未対応。

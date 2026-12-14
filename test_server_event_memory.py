@@ -3715,6 +3715,21 @@ game732_ok = (
 )
 print("game732_ok:", game732_ok, repr(game732_echo), repr(game732_echo2))
 
+# game733: timed occurrence yes/no queries (`昨日雨降った？`) — the canonical-equality path in
+# the matcher was gated to timeless queries because date verification lived downstream in the
+# parts path, which parts-less occurrence events never reach. every timed contraction query
+# denied memories that exist (systemic lying class — fixtures only covered timeless forms)
+post("昨日霰が降った")
+game733_echo = post("昨日霰降った？")
+game733_wrongday = post("おととい霰降った？")
+game733_timeless = post("霰降った？")
+game733_ok = (
+    game733_echo == "昨日霰が降った。"
+    and game733_wrongday == "霰の経験はまだ覚えていません。"
+    and game733_timeless == "昨日霰が降った。"
+)
+print("game733_ok:", game733_ok, repr(game733_echo), repr(game733_wrongday))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6104,6 +6119,7 @@ result = {
     "game729c_copula_plan_cancel_ok": game729c_ok,
     "game731_yoyaku_plan_ok": game731_ok,
     "game732_hima_future_ok": game732_ok,
+    "game733_timed_occurrence_ok": game733_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -965,7 +965,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
-    "つまずいた": "つまずき", "つまずきました": "つまずき", "転んだ": "転び", "転びました": "転び", "滑った": "滑り", "滑りました": "滑り",
+    "つまずいた": "つまずき", "つまずきました": "つまずき", "見つかった": "見つかり", "見つかりました": "見つかり", "転んだ": "転び", "転びました": "転び", "滑った": "滑り", "滑りました": "滑り",
     "歩いた": "歩き", "歩きました": "歩き",
     "泳いだ": "泳ぎ", "泳ぎました": "泳ぎ",
     "遊んだ": "遊び", "遊びました": "遊び",
@@ -3036,7 +3036,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -7000,31 +7000,46 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # match; rejecting here denied memories that exist (lying class)
         event_rest = event[len(event_time_prefix(event)):]
         query_rest = query_event[len(event_time_prefix(query_event)):]
+        # explicit-time date verification, mirroring the parts path below: parts-less events
+        # (occurrence/weather/emergence) return early here and never reach that check, so
+        # timed queries (`昨日雨降った？`) were blanket-denied even when the memory exists
+        # (lying class). verify the date inside the equality path instead
+        def explicit_time_date_ok():
+            if not explicit_time:
+                return True
+            query_time = event_time_prefix(query_event)
+            query_dates = time_target_dates(query_time)
+            if query_dates:
+                stored_dates = stored_event_dates(event)
+                if stored_dates:
+                    return bool(query_dates.intersection(stored_dates))
+                return event_time_prefix(event) == query_time
+            if time_frame_events is not None:
+                return event in time_frame_events
+            return True
         # canonical-surface equality: both sides pass through the same write canonicalization,
         # so identical action sentences modulo time ARE the same event — weather/emergence/
         # nominalized-event verbs (`雨が降った`/`熱が出た`/`いいことがあった`) have no action
-        # parts by design, and rejecting here denied memories that exist (lying class).
-        # timeless queries only: explicit-time verification needs the parts path's date check
-        if not explicit_time and event_rest == query_rest:
+        # parts by design, and rejecting here denied memories that exist (lying class)
+        if event_rest == query_rest and explicit_time_date_ok():
             return True
         # cross-transitivity writes (`熱を出した` stored, `熱出た？` queried): particles and the
         # verb-pair form are the only difference — the echo answers with the verbatim stored
         # surface either way, so a normalized comparison is truthful and missing it denies
         # memories that exist (lying class)
-        if not explicit_time and transitivity_normalized_flat(event_rest) == transitivity_normalized_flat(query_rest):
+        if transitivity_normalized_flat(event_rest) == transitivity_normalized_flat(query_rest) and explicit_time_date_ok():
             return True
         # embedded place adjuncts (`荷物がコンビニで届いた`): parts-less surfaces carry no
         # te-chains (those have parts by construction), so a medial `Xで` segment is always a
         # place/method adjunct — a bare query does not name the place and the echo answers
         # with the verbatim surface either way, same design as the unfiltered enumeration path
-        if not explicit_time:
-            # strip place segments BEFORE flattening: after flattening the noun boundaries are
-            # gone and the topic itself is indistinguishable from the adjunct. canonical
-            # surfaces never lead with an adjunct (time is already stripped), so a `Xで`
-            # segment following another particle is always a place/method adjunct
-            strip_de = lambda surface: transitivity_normalized_flat(re.sub(r"(?<=[がをにへは])[^をにへがはでと、。]{1,10}で", "", surface))
-            if strip_de(event_rest) == strip_de(query_rest):
-                return True
+        # strip place segments BEFORE flattening: after flattening the noun boundaries are
+        # gone and the topic itself is indistinguishable from the adjunct. canonical
+        # surfaces never lead with an adjunct (time is already stripped), so a `Xで`
+        # segment following another particle is always a place/method adjunct
+        strip_de = lambda surface: transitivity_normalized_flat(re.sub(r"(?<=[がをにへは])[^をにへがはでと、。]{1,10}で", "", surface))
+        if strip_de(event_rest) == strip_de(query_rest) and explicit_time_date_ok():
+            return True
         # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
         # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that
         # frame. strip the frequency prefix from BOTH sides before comparing: cross-frequency

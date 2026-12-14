@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #733: timed occurrence yes/no query の systemic lying 修正+見つかった開通
+
+probe で発見: `昨日雨降った` 記憶下で `昨日雨降った？` が denial——timeless なら通るのに timed は全 occurrence 動詞で落ちる systemic class(fixture は timeless しか cover していなかった検出困難な型)。根因: matcher の canonical-surface equality path は `not explicit_time` gate 付き——date verification が parts path 下流にあり、parts を持たない occurrence event は early return でそこに到達しない構造。date verification を helper 化して equality/transitivity-pair/strip_de の3 path に適用。timed query で date 一致すれば echo、wrong-day は正しく denial、timeless も従来通り。併せて `見つかった`(見つけるの対動詞、spontaneous discovery)を occurrence lexicon に追加。
+
+validation: event suite 1342 bool keys false 0(1593 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #732: single-char adj-state event_is_future gate
 
 availability probe で発見: `土曜は暇` は write も storage も正しいのに availability/listing 全系が denial。根因は event_is_future の先頭 regex——topic `[^を]{1,15}?` が最小幅1を要求するため rest が1文字(`暇`)だと action group に何も残らず match 自体が失敗。lexicon には 暇 が登録済みなのに gate で死んでいた latent bug(多文字の 忙しい/空いてる は通るので検出されにくい)。topic を `{0,15}?` に緩めて修正——`土曜は空いてる？`→`はい。12月19日暇。` 開通。

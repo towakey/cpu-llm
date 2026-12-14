@@ -1216,10 +1216,13 @@ def lexical_daypart_compound(surface):
         # a daypart prefix — without these the strip would mangle the flower into 顔咲いた
         if any(surface.startswith(topic + action) for action in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました")):
             return True
+    # progressive/incomplete aspects included (`昼寝してた`/`夜更かししている`): without them
+    # the daypart strip eats 昼/夜 and the remainder parses as a garbage progressive —
+    # corruption, not coverage
     return any(
         surface.startswith(activity + action)
         for activity in DAYPART_COMPOUND_ACTIVITIES
-        for action in ("した", "しました", "する", "します", "を")
+        for action in ("した", "しました", "する", "します", "を", "してた", "していた", "していました", "してる", "している", "しています")
     )
 
 

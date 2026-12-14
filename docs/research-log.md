@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #696: daypart-compound protection の進行形穴(`昼寝してた` corruption)
+
+probe 発見: `昼寝してた` → topic `寝` + surface `今日寝してた` に **corrupt**(lying-class——記憶は取られるが意味が変わり query 到達不能)。lexical_daypart_compound の guard は `昼寝+した/する/を` のみカバーし、進行形 `してた/してる/している/していた` が穴だった。昼が daypart として strip され残りが progressive frame に parse される。
+
+修正: guard の action list に進行形・完了形を追加。write parse が `('昼寝', '昼寝してた')` に正しくなり loop 閉結。
+
+判明した設計級 backlog: aspect-mismatch cross query——`昼寝した？`(completive)が progressive 記憶 `昼寝してた` を denial。echo は verbatim なので truthfully 答えられるはずだが、aspect 緩和の over-match リスク設計が必要。
+
+validation: event suite 1304 bool keys false 0(1555 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #695: bare object progressive query 開通(godan 進行形の構造的 blind spot)
 
 probe で発見: `新聞読んでる？`/`牛乳飲んでた？` が記憶存在下で fallback。二つの独立した構造的原因:

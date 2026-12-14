@@ -3166,6 +3166,18 @@ game695_ok = (
 )
 print("game695_ok:", game695_ok, repr(game695_echo), repr(game695_echo2))
 
+# game696: daypart-compound protection must cover progressive aspects — `昼寝してた` had 昼
+# stripped as a daypart and the remainder parsed as garbage `今日寝してた` (corruption class:
+# memory stored but unqueryable and semantically wrong). してた/してる etc added to the guard
+post("昼寝してた")
+game696_echo = post("昼寝してた？")
+game696_write = srv.parse_event_write("昼寝してた")
+game696_ok = (
+    game696_write is not None and game696_write[0] == "昼寝"
+    and "昼寝してた" in game696_echo and "知りません" not in game696_echo
+)
+print("game696_ok:", game696_ok, repr(game696_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5515,6 +5527,7 @@ result = {
     "game693_object_habitual_place_ok": game693_ok,
     "game694_benefactive_request_ok": game694_ok,
     "game695_bare_object_progressive_ok": game695_ok,
+    "game696_daypart_compound_progressive_ok": game696_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

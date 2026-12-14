@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #687: te-continuity fragment topic 根治(wrapper guard)
+
+#686 の class sweep で発見: `本読んでて寝落ちした`(て補助連鎖)が topic `て寝落ち` という fragment に corrupt——lazy charset は を/は/が/に/へ を除外するが て/で を除外しない systematic hole。index が non-word になり自然 query では到達不能(lying-class)。
+
+修正: parse_event_write を wrapper 化し、topic がひらがな て/で+漢字で始まる parse を一律 reject(本物の名詞に存在しない形状——ひらがな topic てがみ等は全ひらがななので無傷)。wrapper は再帰呼出にも一律適用されるため segment 分割由来の garbage も遮断。legit chain(`本読んで寝落ちした`)・bare(`昨日寝落ちした`)は温存。
+
+て/で始まり topic が受け入れられうる全 frame を個別 audit しなくて済む構造修正——今後追加される frame にも自動適用される。
+
+validation: event suite 1295 bool keys false 0(1546 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #686: te-form って fact-write steal + hallucinated generative ack 修正(二重 lying-class)
 
 probe(夕飯シナリオ)から派生調査で発見した2件の truthfulness defect:

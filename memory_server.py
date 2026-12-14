@@ -2450,6 +2450,18 @@ ARRANGED_FUTURE_VERBS = {
 
 
 def parse_event_write(content):
+    # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
+    # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
+    # a non-word the memory indexes under, unreachable by any natural query (lying-class).
+    # a topic starting with hiragana て/で followed by kanji is never a real noun — genuine
+    # hiragana topics (てがみ) are all-hiragana
+    parsed = _parse_event_write_impl(content)
+    if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
+        return None
+    return parsed
+
+
+def _parse_event_write_impl(content):
     # 見/観 orthographic variant unification: the variants are semantically identical for
     # viewing events, but memory written in one script and queried in the other mismatches
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations

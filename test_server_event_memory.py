@@ -3042,6 +3042,20 @@ game686_ok = (
 )
 print("game686_ok:", game686_ok, repr(game686_resp), repr(game686_fact))
 
+# game687: te-continuity fragment topic guard — verb chains with て-auxiliaries
+# (`本読んでて寝落ちした`) captured fragment topics (`て寝落ち` non-word) through lazy
+# charsets that exclude を/は/が but not て/で. hiragana て/で + kanji topic start is never
+# a real noun — rejection is honest fallback instead of unreachable memory
+game687_corrupt = srv.parse_event_write("本読んでて寝落ちした")
+game687_legit = srv.parse_event_write("昨日寝落ちした")
+game687_chain = srv.parse_event_write("本読んで寝落ちした")
+game687_ok = (
+    game687_corrupt is None
+    and game687_legit is not None and game687_legit[0] == "寝落ち"
+    and game687_chain is not None
+)
+print("game687_ok:", game687_ok, repr(game687_corrupt), repr(game687_legit))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5382,6 +5396,7 @@ result = {
     "game684_embedded_ka_ok": game684_ok,
     "game685_dropwo_ga_stem_ok": game685_ok,
     "game686_te_form_fact_steal_ok": game686_ok,
+    "game687_te_fragment_topic_ok": game687_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

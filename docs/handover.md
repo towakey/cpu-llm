@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#715時点)
+## 最新状態(2026-12-15、#716時点)
 
+- #716追加: **long-vowel place peel corruption修正**——`スーパーで牛乳買った`がtopic=`ーで牛乳`+canonical nonsense(lying-class)。#646 peelのcharset `[ぁ-んー]`が長音をfragment誤認——長音終わりカタカナ地名全般のsystemic。guard「真のひらがな必須」で修正。1325 keys false 0。ai-chat #716/id640
 - #715追加: chain lead-adjunct strip(`帰りにケーキ買って帰った`開通)——chain pre-frameがun-strippedで走っていた。1324 keys false 0。ai-chat #715/id639
 - #714追加: `ついでに` lead-strip corruption修正(bareついが`ついでに`を半stripし`でに`融合)。1323 keys false 0。ai-chat #714/id638
 - #713追加: benefactive chain あげた(`おもちゃ買ってあげた`)——wo-drop chain tailにくれた/もらったのみであげた欠落。family self-logで高頻度

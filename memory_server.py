@@ -2502,6 +2502,12 @@ def _refuse_trailing_hiragana_place(match):
     if not trailing:
         return match
     seg = trailing.group(1)
+    # long-vowel-only segments are katakana tails, never fragmented objects: `スーパーで…`
+    # would otherwise peel `ーで` into the topic (`ーで牛乳` garbage, canonical
+    # `ーで牛乳をスーパ買った` nonsense — user-visible corruption). genuine fragments
+    # (`おに`/`ぎり`) always contain a true hiragana
+    if not re.search(r"[ぁ-ん]", seg[:-1]):
+        return match
     kept = match.group("place")[:-len(seg)] or None
     return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
 

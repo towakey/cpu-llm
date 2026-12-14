@@ -3466,6 +3466,21 @@ game715_ok = (
 )
 print("game715_ok:", game715_ok, repr(game715_echo))
 
+# game716: long-vowel place peel corruption — `スーパーで牛乳買った` peeled `ーで` into the
+# topic because the peel charset [ぁ-んー] treats ー as hiragana: topic `ーで牛乳`, canonical
+# `ーで牛乳をスーパ買った` (nonsense, write accepted → every query denies = lying-class).
+# the peel is for genuine hiragana fragmentation (おでん→おで+ん); long-vowel-only segments
+# are katakana tails. guard: peel requires a true hiragana in the segment. ハム is count-0
+post("スーパーでハム買った")
+game716_echo = post("ハム買った？")
+game716_ok = (
+    srv.parse_event_write("スーパーで牛乳買った") == ("牛乳", "牛乳をスーパーで買った")
+    and srv.parse_event_write("おでんを食べた") == ("おでん", "おでんを食べた")
+    and srv.parse_event_write("コンビニでおにぎり買った") == ("おにぎり", "おにぎりをコンビニで買った")
+    and "ハムをスーパーで買った" in game716_echo
+)
+print("game716_ok:", game716_ok, repr(game716_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5838,6 +5853,7 @@ result = {
     "game713_benefactive_ageta_ok": game713_ok,
     "game714_tsuideni_ok": game714_ok,
     "game715_chain_lead_ok": game715_ok,
+    "game716_longvowel_peel_ok": game716_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

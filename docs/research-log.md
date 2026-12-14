@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #716: long-vowel place peel corruption
+
+shopping probe で発見: `スーパーで牛乳買った` → topic `ーで牛乳`+canonical `ーで牛乳をスーパ買った`(nonsense——write 成功なのに全 query denial の lying-class)。#646 の hiragana fragmentation peel(`おでん`→おで+ん の根治)が charset `[ぁ-んー]` に長音を含むため `スーパーで` の `ーで` を fragment と誤認。デパート/カフェ/駅ビルは endchar が長音でないので無事だった——長音終わりカタカナ地名全般の systemic corruption。guard「peel segment に真のひらがな必須」で修正。おでん/おにぎりの既存 fragmentation 動作は pin で無退行確認。wo-ful/wo-drop 両経路で発生していた(共有 helper なので一括修正)。
+
+validation: event suite 1325 bool keys false 0(1576 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #715: chain lead-adjunct strip
 
 evening-routine probe で発見: `帰りにケーキ買って帰った`/`帰り道にコンビニ寄った` が honest-None——object frames は per-frame で lead strip するが wo-drop chain pre-frame は un-stripped content で走り、adjunct が chain topic に融合して全体不成立。strip_event_lead_adverb を chain candidate に適用+`帰り道に` を lead lexicon に追加。3 形態(plain/帰りに/帰り道に)で parse 確認。帰りにの nuance 喪失は object frame と同じ truthfulness contract。

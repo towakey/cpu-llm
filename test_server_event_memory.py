@@ -3602,6 +3602,21 @@ game724_ok = (
 )
 print("game724_ok:", game724_ok)
 
+# game725: ni-drop quantity fusion — `3回ジム行った` fused the count into the index key
+# (`3回ジム`) — unreachable memory, and count queries re-quantified the fused surface into
+# nonsense doubling (`3回ジムに3回行った`). extraction mirrors the existence-drop adjunct
+# handling: bare-destination index key, count preserved in the canonical prefix
+post("昨日3回ボルダリング行った")
+game725_echo = post("ボルダリング行った？")
+game725_echo2 = post("ボルダリング何回行った？")
+game725_ok = (
+    srv.parse_event_write("3回ジム行った") == ("ジム", "3回ジムに行った")
+    and srv.parse_event_write("ジム行った") == ("ジム", "ジムに行った")
+    and "ボルダリングに3回行った" in game725_echo
+    and "ボルダリングに3回行った" in game725_echo2
+)
+print("game725_ok:", game725_ok, repr(game725_echo), repr(game725_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5983,6 +5998,7 @@ result = {
     "game722_tsuke_compound_ok": game722_ok,
     "game723_query_interjection_ok": game723_ok,
     "game724_occurrence_te_guard_ok": game724_ok,
+    "game725_ni_quantity_ok": game725_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

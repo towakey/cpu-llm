@@ -3560,7 +3560,17 @@ def _parse_event_write_impl(content):
             normalized,
         )
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
-            topic = canonical_event_topic(ni_drop.group("topic"))
+            ni_topic_raw = ni_drop.group("topic")
+            # leading quantity fusion (`3回ジム行った`): the count adjunct fuses into the index
+            # key (`3回ジム`) — unreachable memory, and count queries re-quantify the fused
+            # surface into nonsense doubling (`3回ジムに3回行った`). extract the quantity into
+            # the canonical prefix; the index key is the bare destination
+            ni_quantity_prefix = ""
+            quantity_lead = re.match(r"^(?P<q>(?:[0-9]+|[一二三四五六七八九十])(?:回|度))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
+            if quantity_lead:
+                ni_quantity_prefix = quantity_lead.group("q")
+                ni_topic_raw = quantity_lead.group("rest")
+            topic = canonical_event_topic(ni_topic_raw)
             if topic is not None:
                 future = ni_drop.group("action") in ("行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
@@ -3578,7 +3588,7 @@ def _parse_event_write_impl(content):
                     action = ni_drop.group("action")
                     if future and not action.endswith("ます"):
                         action += "予定"
-                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + topic + "に" + action
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + ni_quantity_prefix + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:

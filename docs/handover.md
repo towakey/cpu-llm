@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#724時点)
+## 最新状態(2026-12-15、#725時点)
 
+- #725追加: ni-drop quantity fusion(`3回ジム行った`→topic `3回ジム` unreachable+doubling echo)をexistence-drop手法で抽出。ai-chat #725/id649
 - #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648
 - #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647
 - #722追加: **compound verb `見つける` systemic corruption修正**——`財布見つけた`→`財布見をつけた` nonsense を連用形 resplit で修正(positive+negative両consumer)。1331 keys false 0。ai-chat #722/id646

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#694時点)
+## 最新状態(2026-12-15、#695時点)
 
+- #695追加: bare object progressive query開通——godan進行形(んでる/ってる/いでる)がentry regexに無くparserに入らなかった構造blind spot+past wo-drop queryのを挿入retry。write側wo-drop episodic progressive(`昨日野菜食べてた`)は未対応honest gap
 - #694追加: benefactive request(`Xを教えてくれる？`)がplan yes/no queryに誤認されschedule denialを返すlying修正——realworld stress初の全green。bare object-progressive query(`X読んでる？`)は既存honest gap
 - #693追加: object-habitual place開通+matcher strip remainder検証——te-formで終わる語をplace stripが食う罠を構造修正。bare object-progressive query(`X読んでる？`)は既存honest gap
 - #692追加: habitual place adjunct開通——write側place group追加+retrieval側stripをfreq+place+companion chainに拡張。verbatim surface設計ではadjunct寛容性は全てmatcher側責任

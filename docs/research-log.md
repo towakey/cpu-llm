@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #695: bare object progressive query 開通(godan 進行形の構造的 blind spot)
+
+probe で発見: `新聞読んでる？`/`牛乳飲んでた？` が記憶存在下で fallback。二つの独立した構造的原因:
+
+1. **godan 進行形の entry regex blind spot**: woless parser の entry regex が `てる/ている` のみ——godan 動詞の te-form は で/って/いで で終わるため `読んでる`/`買ってる`/`泳いでる` が parser に **入ることすらなかった**。ichidan(食べてる)だけが通る半分の coverage だった。entry alternation に godan 進行形語尾追加。
+2. **past-progressive wo-drop query**: `牛乳飲んでた？` は を を落とすのが自然だが episodic object-progressive write frame は を 必須——raw parse 失敗時に を 挿入 retry を追加。
+
+habitual-probe trigger も同じ blind spot を持っていたため同時拡張。negative control: 無関係 topic は honest fallback 維持。
+
+validation: event suite 1303 bool keys false 0(1554 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #694: benefactive request は plan yes/no query ではない(realworld FAIL 根治)
 
 realworld stress で長期間 FAIL していた `犬を教えてくれる？`/`犬について教えてもらえる？` 系5件の根因を特定修正: parse_future_yesno_plan_query が request-benefactive 形(`てくれる/てもらえる/てください/てほしい`)を plan query の動詞として capture し、知識リクエストに **schedule denial** を返していた(lying class——応答 type が完全に間違い)。`Xを教えて` 単独では正しく動いていたため検出が遅れた。

@@ -6430,7 +6430,7 @@ def parse_positive_woless_casual_event_query(content):
     # progressive endings (`してる`/`している`) included: habitual queries (`毎日ジョギングしてる？`)
     # end in the progressive, not a past suffix — without them the entry regex rejected before
     # the re-parse machinery could run at all
-    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|てる|ている|た|だ|ました))(?:の)?(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|てる|ている|た|だ|ました|んでる|んでた|ってる|ってた|いでる|いでた|いてる|いてた))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     body = match.group("body")
@@ -6484,6 +6484,14 @@ def parse_positive_woless_casual_event_query(content):
                     raw_parsed = parse_event_write(frame + body)
                     if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
+                    # bare object progressive (`野菜食べてた？`): casual speech drops を, but the
+                    # episodic object-progressive write frame requires it — retry with を
+                    # inserted so a stored `昨日野菜を食べてた` is not denied (lying class)
+                    if not raw_parsed and re.search(r"(?:てた|ていた|ていました)$", body):
+                        wo_probe = body[:pos] + topic + "を" + action
+                        wo_parsed = parse_event_write(frame + wo_probe)
+                        if wo_parsed and wo_parsed[0] == topic and not event_is_negative(wo_parsed[1]) and not event_is_future(wo_parsed[1]):
+                            return wo_parsed[0], wo_parsed[1], explicit_time
                     # habitual queries (`毎日ジョギングしてる？`): the frequency word IS the
                     # time frame — prepending 昨日 breaks the habitual write frame, so parse
                     # the bare body. timeless surfaces match verbatim in the parts-less path
@@ -6494,7 +6502,11 @@ def parse_positive_woless_casual_event_query(content):
                     # bare progressive query (`ジョギングしてる？`): no frame parses, but the
                     # habitual frame accepts it with any frequency prepended — the frequency
                     # is a retrieval key only; the matcher freq-strip handles any mismatch
-                    if re.search(r"(?:してる|している|してます|します)$", body):
+                    # trigger widened to any te-progressive (`新聞読んでる？`): the object-
+                    # habitual frame parses the 毎日-prepended probe, so a stored habit
+                    # answers the bare query — the topic-equality guard keeps non-habit
+                    # shapes out
+                    if re.search(r"(?:てる|ている|てます|ています|してます|します|んでる|ってる|いでる|いてる)$", body):
                         habitual_probe = parse_event_write("毎日" + body)
                         if habitual_probe and habitual_probe[0] == topic:
                             return habitual_probe[0], habitual_probe[1], explicit_time

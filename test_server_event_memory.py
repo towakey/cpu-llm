@@ -3152,6 +3152,20 @@ game694_ok = (
 )
 print("game694_ok:", game694_ok, repr(game694_echo))
 
+# game695: bare object progressive queries — godan te-forms (`読んでる`/`飲んでた`) end でる/って
+# not てる, so the woless entry regex never even entered the parser; and past-progressive
+# wo-drop queries needed a を-insertion retry against the episodic frame. both close the
+# loop on memories that exist (lying-by-omission class)
+post("毎日新聞読んでる")
+post("昨日牛乳を飲んでた")
+game695_echo = post("新聞読んでる？")
+game695_echo2 = post("牛乳飲んでた？")
+game695_ok = (
+    "新聞読んでる" in game695_echo and "飲んでた" in game695_echo2
+    and "知りません" not in game695_echo and "知りません" not in game695_echo2
+)
+print("game695_ok:", game695_ok, repr(game695_echo), repr(game695_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5500,6 +5514,7 @@ result = {
     "game692_habitual_place_ok": game692_ok,
     "game693_object_habitual_place_ok": game693_ok,
     "game694_benefactive_request_ok": game694_ok,
+    "game695_bare_object_progressive_ok": game695_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

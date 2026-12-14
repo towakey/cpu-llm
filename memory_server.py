@@ -6490,13 +6490,13 @@ def parse_positive_casual_event_query(content):
     # intransitive path has no を for the infix rule above, so the question word contaminates
     # the query surface and denies memories that exist. the echo carries the truthful place/
     # companion either way, so stripping loses nothing — same design as the infix form
-    content = re.sub(r"^(?:どこで|誰と|だれと|どこに|どこへ)[、]?(?=.{1,20}(?:た|てる|ている|ました)(?:か)?？$)", "", content)
+    content = re.sub(r"^(?:どこで|誰と|だれと|誰に|だれに|どこに|どこへ)[、]?(?=.{1,20}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # infix/leading question words (`映画いつ見た？`/`なんで映画見た？`/`映画誰と見た？`): event
     # surfaces never contain question words, so they can only contaminate the query surface —
     # the same lying-by-omission class as the leading forms. the echo answers with the truthful
     # surface (date/companion included) either way. いつも/いつか and count 何回 are not
     # question words here and stay untouched
-    content = re.sub(r"(?:いつ(?!も|か)|なんで|どうして|何で|誰と|だれと|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    content = re.sub(r"(?:いつ(?!も|か)|なんで|どうして|何で|誰と|だれと|誰に|だれに|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # hedge particles in topic infix (`カラオケなんか行った？`/`カラオケとか行った？`): the hedge
     # broadens the question but the plain event is a truthful answer — without stripping the
     # particle fabricates into the query surface and denies memories that exist (lying-class)
@@ -6677,7 +6677,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
 
 COUNT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^何回[、]?")
 TEMPORAL_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^いつ(?!も|か)(?:は|ごろ|頃)?[、]?")
-ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこへ|誰と|だれと|誰が|だれが|どうして|何で|なんで|なにで)[、]?")
+ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこへ|誰と|だれと|誰に|だれに|誰が|だれが|どうして|何で|なんで|なにで)[、]?")
 
 
 def parse_count_experience_query(content):

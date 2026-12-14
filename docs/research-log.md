@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #671: 誰に recipient query strip——`誰に電話した？` lying-class 修正
+
+wh query probe で発見: `誰に` recipient query が全形 denial(lying-class)。strip 3箇所(leading/infix/ADJUNCT_LEAD)に 誰と はあるのに 誰に が無かった——dative recipient は高頻度で実運用直結。echo は recipient を含む truthful surface を返す既存設計に乗るだけ。残 MISS: `電話したの誰に？`/`した日いつ？` 語順変種、`っけな`/`いつだっけX` 稀有形、`電話していつ？` progressive+wh——marginal で skip。
+
+### validation
+
+- event suite 1279 bool keys false 0(1530 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #670: hedge infix 拡張——だって/ぐらい/くらい/でも
 
 #669 probe の続き: `ケーキだって焼いた？`/`ぐらい`/`くらい`/`でも` も同じ lying-class denial。hedge strip を拡張。こそ/すら/だけ は wo-query の line-1429 strip で既対応と判明。`ちゃんと焼いた？` 等 manner adverb query は echo が manner 情報を持たないため strip すると別の質問に答える形になり design-level として skip(denial は lying だが manner 未検証の echo より安全側)。`電話かけた` synonym verb、`焼けた` potential、`焼いてた` progressive-past も design-level。

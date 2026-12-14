@@ -2812,6 +2812,20 @@ game670_ok = (
 )
 print("game670_ok:", game670_ok, repr(game670_echo), repr(game670_echo2), repr(game670_echo3))
 
+#671 誰に recipient query strip——`誰にお土産送った？` lying-class 修正。
+# wh query probe で 誰に が全形 denial: strip 3箇所(leading/infix/ADJUNCT_LEAD)に
+# 誰と はあるのに 誰に が無かった。dative recipient は高頻度。
+post("昨日母にお土産送った")
+game671_echo = post("誰にお土産送った？")
+game671_echo2 = post("お土産誰に送った？")
+game671_echo3 = post("誰にお土産送ったっけ？")
+game671_ok = (
+    "昨日お土産を母に送った" in game671_echo
+    and "昨日お土産を母に送った" in game671_echo2
+    and "昨日お土産を母に送った" in game671_echo3
+)
+print("game671_ok:", game671_ok, repr(game671_echo), repr(game671_echo2), repr(game671_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5136,6 +5150,7 @@ result = {
     "game668_hajimete_ok": game668_ok,
     "game669_queryform_ok": game669_ok,
     "game670_hedge_ok": game670_ok,
+    "game671_dareni_ok": game671_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -2954,6 +2954,18 @@ game680_ok = (
 )
 print("game680_ok:", game680_ok, game679b_w, repr(game680_echo))
 
+#681 embedded-か listing query——`昨日何してたか覚えてる？`。
+# か-nominalized listing query が未対応で `何してたか` 全体が fake topic に融合し、
+# memory 存在下で denial していた lying-class。time listing として parse する経路を追加。
+post("昨日頭痛くて内科行った")
+game681_echo = post("昨日何してたか覚えてる？")
+game681_echo2 = post("昨日何したか覚えてる？")
+game681_ok = (
+    "内科" in game681_echo and "覚えていません" not in game681_echo
+    and "内科" in game681_echo2
+)
+print("game681_ok:", game681_ok, repr(game681_echo), repr(game681_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5288,6 +5300,7 @@ result = {
     "game678_weekday_daypart_ok": game678_ok,
     "game679_kutta_ok": game679_ok,
     "game680_teta_ok": game680_ok,
+    "game681_embedded_ka_ok": game681_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

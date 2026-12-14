@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#680時点)
+## 最新状態(2026-12-13、#681時点)
 
+- #681追加: embedded-か listing query(`昨日何してたか覚えてる？`)開通——fake topic 融合 denial 解消。症状動詞 non-past query の future-capture 応答型違い・cause-adjunct 副次索引は design-level
 - #680追加: progressive-past occurrence/weather(遅れてた/降ってた)開通。cross-aspect query は design-level(#677と同じ)。異種動詞chain write・非時刻eventへの何時overmatch は probe 済み design-level
 - #679追加: 食った rough-register wo-drop。cross-register query(食べた？ vs 食った write)は design-level marginal。`どこのX？` 施設-place query は design gap
 - #678追加: weekday+daypart composite particle-drop 開通 + weekday past movement write の circular reject 修正(高頻度潜伏 bug——bare weekday は tense-directed なのに strict guard が future=True inference で再評価していた)。bare weekday 無 particle の topic 融合は compound-topic 区別不能で設計上許容

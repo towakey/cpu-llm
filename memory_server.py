@@ -7044,6 +7044,12 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:のこと)?(?:を)?覚えて(?:る|いる|います)(?:か)?[?？]?", content)
     if match:
         return match.group(1), False
+    # embedded-か listing (`昨日何してたか覚えてる？`): the か-nominalized form of the plain
+    # listing query — without it the whole `何してたか` fuses into a fake topic and the answer
+    # denies memories that exist
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった)か覚えて(?:る|いる|います)(?:か)?[?？]?", content)
+    if match:
+        return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった|があった)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False

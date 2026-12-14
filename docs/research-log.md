@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #681: embedded-か listing query——`昨日何してたか覚えてる？`
+
+probe で発見した lying-class: か-nominalized listing query(`昨日何してたか覚えてる？`)が未対応で `何してたか` 全体が fake topic に融合し、memory 存在下で denial。parse_time_query に embedded-か 経路を追加——empty case は honest fallback 維持。併せて probe 済み design-level: `咳出る？` 等の症状動詞 non-past query が bare future yes/no(#675)に capture されて `その予定は覚えていません` と応答型違いになる件(症状動詞は present-state 読みが支配的——movement 系の future 読みとの区別は semantics 必要)、`喉痛くて病院行った` の cause-adjunct が topic index されない件(喉 で query すると denial——adjunct 副次索引は設計級)。
+
+### validation
+
+- event suite 1289 bool keys false 0(1540 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #680: progressive-past occurrence/weather——`電車遅れてた`/`雨降ってた`
 
 multi-turn probe(commute domain)で発見: occurrence/weather write frame に てた/ていた 形不在で `昨日電車遅れてた`/`昨日雨降ってた` が write 自体 reject。progressive-past は occurrence 系(雨・電車遅延)で支配的な casual 形。高頻度 verb(遅れ/止ま/壊れ/消え/降/やみ/積も/鳴/吹)に列挙追加し write→てた-query loop 開通。cross-aspect query(`遅れた？` vs 遅れてた memory)は #677 documented と同じ design-level aspect mismatch——denial は安全側(honest unknown)。併せて probe 済み design-level: `残業して終電逃した` 異種動詞 chain write、`会議何時から` が非時刻 event に overmatch echo する件(borderline——verbatim memory だが質問に答えていない)。

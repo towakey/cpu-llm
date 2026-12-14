@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #727: plan/schedule subsystem 調査(design-level 解析)
+
+listing query 設計作業の調査フェーズで判明した構造:
+
+- `24日は彼女とディナーの予定` の write は parse_event_write ではなく **generic copula/fact path** で storage される(fact key `24日` → value `彼女とディナーの予定`)。`24日は？`/`24日は何？`/verification は全て正しく echo——つまり fact 経路が実質的に plan storage を兼ねている
+- availability(`24日は空いてる？`)が正しく動くのもこの storage のおかげだが、イベントとしても index されている形跡があり write 経路は複数の store にまたがっている(要詳細トレース)
+- **非対称**: `12月24日は彼女とディナーの予定`(absolute)は write 自体が reject される——bare `N日` のみ受付。`明日はXの予定` も reject。`明日Xに行く予定` は受付(movement future frame)
+- **lying 経路の特定**: `24日何する？` は parse_future_yesno_plan_query が verb=`24日何する` という garbage に greedy swallow し、verb filter miss で「その予定は覚えていません」——plan 存在下の denial
+- bare `N日` が EVENT_TIME_PATTERN に無いのは duration 単位(`3日`=3日間)との ambiguity が理由で正当——listing query 文脈では ambiguity が無いので query-local な拡張は可能だが、write/read canonicalization の alignment(現在 write は bare 保持、date index 未解決)まで含む設計級
+
+probe 発見の修正候補(優先度順): (a) yes/no plan parser の garbage-verb reject(digit/日/何含有)で lying-denial を honest fallback 化——cheap だが echo にはならない、(b) bare-N日 listing の query-local 解決+events_for_time の date-index 参照——本筋、(c) absolute/compound write 非対称の解消。
+
+このエントリは調査記録——code 変更なし(event suite 1335 keys false 0 は #726 時点で検証済み)。
+
 ## 2026-12-15 #726: fact query はどこ？ family
 
 fact vein probe で発見: place-fact(`出身は大阪`/`実家は北海道`)は `は何？`/`は？` では到達できるが自然な `出身はどこ？` は honest fallback——FACT_QUERY_RE に `はいつ？` family はあるが `はどこ？` family が無かった。episodic place query は `どこでXた？` shape で衝突なし。`はどこ？`/`はどこですか？`/`はどこなの？`/`ってどこ？`/`はどこだっけ` 追加で loop 開通。

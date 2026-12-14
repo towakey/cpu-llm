@@ -2998,6 +2998,21 @@ game683_ok = (
 )
 print("game683_ok:", game683_ok, repr(game683_echo))
 
+# game684: embedded-か yes/no recall — `飲んだか覚えてる？` / `飲まなかったか覚えてる？` must
+# normalize to the plain yes/no query BEFORE the negative-ending gate; unstripped, the whole
+# body fabricated into the topic and the query denied memories that exist (positive and negative)
+post("昨日ダーツした")
+game684_pos = post("ダーツしたか覚えてる？")
+post("昨日ワイン飲まなかった")
+game684_neg = post("ワイン飲まなかったか覚えてる？")
+game684_unknown = post("テニスしたか覚えてる？")
+game684_ok = (
+    "ダーツ" in game684_pos and "覚えていません" not in game684_pos
+    and "ワイン" in game684_neg and "飲まなかった" in game684_neg and "覚えていません" not in game684_neg
+    and ("上手く答えられません" in game684_unknown or "覚えていません" in game684_unknown or "知りません" in game684_unknown)
+)
+print("game684_ok:", game684_ok, repr(game684_pos), repr(game684_neg), repr(game684_unknown))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5335,6 +5350,7 @@ result = {
     "game681_embedded_ka_ok": game681_ok,
     "game682_clock_drop_ok": game682_ok,
     "game683_weekday_prog_ok": game683_ok,
+    "game684_embedded_ka_ok": game684_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

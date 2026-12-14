@@ -6225,6 +6225,7 @@ def retimed_event_text(event, time_word, count=None):
 def parse_negative_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
+    content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
     if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         return None
     probe = re.sub(r"(?:の)?(?:か)?？$", "", content)
@@ -6249,6 +6250,10 @@ def parse_experience_casual_query(content):
     # builds the probe `昨日そういえばカレーを食べた`) — the memory exists but never matches,
     # a lying-class denial. writes never reach this function so correction prefixes are safe to omit
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", strip_trailing_noise(content.strip()))
+    # embedded-か yes/no recall (`食べなかったか覚えてる？`) must normalize before the
+    # negative-ending gate below — unstripped, the form fails the negative gate and falls
+    # through to the generic head regex, which fabricates the whole body into the topic
+    content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
     # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):
@@ -6522,6 +6527,9 @@ def parse_positive_casual_event_query(content):
     # memories that exist. same normalization as the negative path
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
+    # embedded-か yes/no recall (`読書してたか覚えてる？`): the か-nominalized form of the plain
+    # yes/no query — without stripping, the whole `してたか` contaminates the query surface
+    content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
     # infix adjunct questions (`映画を誰と見た？`): without stripping, the adjunct fabricates into
     # the query surface and matches nothing — a lying denial for events that exist. the answer
     # surface carries the adjunct, so the plain query answers the question (same design as lead)

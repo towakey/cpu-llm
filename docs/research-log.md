@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #684: embedded-か yes/no recall query (`食べたか覚えてる？`) 開通 + pipeline gate ordering 修正
+
+probe(雪の日シナリオ)で発見: `読書してたか覚えてる？` — yes/no 確認の embedded-か 形(か名詞化+覚えてる frame、casual で中頻度)が全落ち。positive/negative 両方で body 全体が fake topic(`食べなかったか`)に製造され lying-class denial。
+
+構造: strip を parse_negative/parse_positive 内部に入れても**不十分**——topic 抽出(parse_experience_casual_query)の negative-ending gate が strip 前の形で判定するため embedded 形は gate を通らず generic fallback に落ちる。修正は最上流(parse_experience_casual_query 冒頭)での strip + 両 parse 内部 strip(defense in depth)。unknown は引き続き honest fallback。
+
+併せて probe 記録: `朝起きたら雪積もってた`(when節 write)・`昼ごはんは鍋にした`(meal decision copula-variant)・`電車止まってて会社休んだ`(te-chain+因果)は write 側 design-level gap として honest fallback/無記憶——後者は「はい」応答だが parse None で記憶されない(嘘ではないが ack が misleading——ack semantics の既知限界)。
+
+validation: event suite 1292 bool keys false 0(1543 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-13 #683: weekday past write systemic circular-reject 修正
 
 probe で発見: `土曜はゲームしてた`/`土曜日にゲームしてた` が progressive frame で全 reject。#678 で ni_drop に pointwise 修正した circular reject と同根——bare weekday は tense-directed(過去形なら直近の過去曜日)なのに is_strictly_future_write_time が future=True year-bump inference で再評価し coherent な過去 write を reject していた。同関数は 12+ の past-frame guard(weather/emergence/occurrence/attend/composite/money/release/こと)で共有されているため systemic に修正: bare weekday(単独曜日±daypart±に/は)は strict-future 判定で常に False——past-frame guard 内では write 自身が方向を供給するため circular にならない。`明日ゲームした` は依然 reject(明日 は inherently future)。併せて probe 済み: progressive frame の weekday canonical は verbatim 保持で date 解決されない(surface は truthful、date 検索精度は劣る——backlog)。

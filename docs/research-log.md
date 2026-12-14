@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #662: occurrence explicit-particle preservation——`床に落ちた` 意味 inversion corruption 修正(lying-class)
+
+backlog probe で発見: occurrence frame は input particle(が/に)を無視し verb class で強制していたため、`床に落ちた`(床の上に落ちた)が canonical `床が落ちた`(床が落ちた=意味 inversion)に corrupt されていた lying-class。`恋に落ちた`→`恋が落ちた` も同じ構造。explicit particle はユーザの意味の一部なので canonical に preserve し、particle 未記述の contraction のみ per-verb-class default( attainment に/他 が)を使うよう修正。`電車に間に合った`/`桜が咲いた` 等の既存 canonical は不変。
+
+medical multi-turn simulation では lying 検出されず(honest fallback のみ)——coverage 飽和の再確認。残り backlog fail は design-level: `渋滞にはまった`(には-marked occurrence)、`有給取れた` potential、`締切過ぎた`、`昼まで寝てた` frame 構造、`起きて歯磨きした` chain+suru-second、`つまずいた`/`転んだ`/`滑った` bare motion intransitive、`落とし物した` suru compound、`二日酔いだ` state copula。
+
+### validation
+
+- event suite 1270 bool keys false 0(1521 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #661: school/tech batch——落ちた occurrence + サボった wo-drop(意味 trap guard あり)
 
 school/tech probe 18件で 13 pass、fail 5件のうち3件を開通: `サーバー落ちた`/`財布落ちた`(occurrence が-drop)、`授業サボった`(wo-drop)。`テストを返された`は既開通済みで wo-drop passive(`テスト返された`)は marginal のため意図的に非対応。`単位取れた` attainment/`懇談会あった` #599 trap は documented design-level のまま。

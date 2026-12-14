@@ -2849,7 +2849,11 @@ def parse_event_write(content):
         occurrence = None
     if occurrence:
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
-        occurrence_particle = "に" if attainment else "が"
+        # an explicit input particle is part of the meaning — `床に落ちた` (fell onto the
+        # floor) canonicalized with forced が inverts the meaning into nonsense `床が落ちた`
+        # (the floor fell) — a lying-class corruption. preserve the user's particle; only
+        # contractions (no particle written) take the per-verb-class default
+        occurrence_particle = occurrence.group("particle") or ("に" if attainment else "が")
         occurrence_surface = occurrence_topic + occurrence_particle + occurrence_place + occurrence.group("verb")
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface

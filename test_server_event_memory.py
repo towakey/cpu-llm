@@ -2692,6 +2692,15 @@ game661_ok = (
 )
 print("game661_ok:", game661_ok, repr(game661_server_echo), repr(game661_sabo_echo), repr(game661_wallet_echo))
 
+#662 occurrence explicit-particle preservation——`玄関に落ちた`/`階段にぶつかった` 系。
+# frame が input particle を無視して が/に を verb class で強制していたため
+# `床に落ちた`→`床が落ちた` の意味 inverted corruption(lying-class)があった。
+# explicit particle は canonical に preserve し contraction のみ default を使う。
+post("昨日玄関に落ちた")
+game662_echo = post("玄関に落ちた？")
+game662_ok = "昨日玄関に落ちた" in game662_echo and "玄関が落ちた" not in game662_echo
+print("game662_ok:", game662_ok, repr(game662_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5007,6 +5016,7 @@ result = {
     "game659_seasonal_ok": game659_ok,
     "game660_delay_ok": game660_ok,
     "game661_batch_ok": game661_ok,
+    "game662_particle_ok": game662_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

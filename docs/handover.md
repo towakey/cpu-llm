@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#661時点)
+## 最新状態(2026-12-13、#662時点)
 
+- #662追加: occurrence explicit-particle preservation——床に落ちた→床が落ちた 意味 inversion corruption(lying-class)修正。event suite 1270 bool keys false 0(1521 checks)
 - #661追加: school/tech batch——落ちた occurrence が-drop(サーバー落ちた/財布落ちた)+サボった wo-drop 開通。試験落ちた attainment-failure 意味 trap guard 追加(battery 検出の退行を修正)。event suite 1269 bool keys false 0(1520 checks)
 - #660追加: transport delay(X遅れた)。travel/shopping probe 16/18 pass——write coverage は複数 domain で飽和確認。
 - #659追加: seasonal batch(乾いた/断った)。喉乾いた canonical が化で pin 正当更新2件(sanctioned pattern)。忘年会あったは#599 trap。昼まで寝てたは frame 構造級。

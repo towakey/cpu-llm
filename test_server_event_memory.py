@@ -2771,6 +2771,16 @@ game667_ok = (
 )
 print("game667_ok:", game667_ok, repr(game667_echo), repr(game667_echo2), repr(game667_echo3))
 
+#668 初めて adverb strip——`昨日初めてスカイダイビングした` 開通。
+# lead adverb lexicon に 初めて/はじめて 追加。`初めての雪` guard は維持(honest fallback)。
+post("昨日初めてスカイダイビングした")
+game668_echo = post("スカイダイビングした？")
+game668_ok = (
+    "昨日スカイダイビングした" in game668_echo
+    and srv.parse_event_write("昨日初めての雪見た") is None
+)
+print("game668_ok:", game668_ok, repr(game668_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5092,6 +5102,7 @@ result = {
     "game665_nidrop_future_ok": game665_ok,
     "game666_benefactive_ok": game666_ok,
     "game667_fitness_ok": game667_ok,
+    "game668_hajimete_ok": game668_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

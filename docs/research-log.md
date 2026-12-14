@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #668: 初めて adverb strip——`昨日初めて入籍した` 開通
+
+social/tech probe 20件で 15 pass。lead adverb lexicon に 初めて/はじめて を追加——`初めて入籍した` が adverb に block されて全落ちしていた。`初めての雪` の の-form は guard 維持(honest fallback)。残 fail: `同窓会あった` #599 trap、`アカウント凍結された` wo-drop passive(marginal)、`キーボード買い替えた` composite wo-drop(open-class)、`ログインできなかった` negative potential(design-level)——いずれも skip。
+
+### validation
+
+- event suite 1276 bool keys false 0(1527 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #667: fitness batch——attend 拡張(大会/マラソン/試合)+ つった + 漕いだ
 
 fitness probe 20件で 15 pass、fail 5のうち3件開通: attend lexicon に マラソン/大会/試合 追加(contraction 開通)、足つった/ふくらはぎつった contraction(が-form は symptom frame で開通済み)、漕いだ wo-drop。`筋肉痛ひどい` intensity state、`新記録出た` emergence/attend 境界は design-level で skip。

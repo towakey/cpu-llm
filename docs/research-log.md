@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #715: chain lead-adjunct strip
+
+evening-routine probe で発見: `帰りにケーキ買って帰った`/`帰り道にコンビニ寄った` が honest-None——object frames は per-frame で lead strip するが wo-drop chain pre-frame は un-stripped content で走り、adjunct が chain topic に融合して全体不成立。strip_event_lead_adverb を chain candidate に適用+`帰り道に` を lead lexicon に追加。3 形態(plain/帰りに/帰り道に)で parse 確認。帰りにの nuance 喪失は object frame と同じ truthfulness contract。
+
+validation: event suite 1324 bool keys false 0(1575 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #714: ついでに lead-strip corruption
 
 lead-adjunct probe で発見: `ついでにパン買った` → canonical `パンをでに買った`(nonsense——truth echo なので user-visible corruption)。bare `つい(?!さっき|に)` strip が ついでに の つい のみを食い、`でに` を表面に融合していた。`ついでに` を独立 entry 化+`つい(?!さっき|に|で)` guard で修正。ついに/つい/ついさっき の既存挙動は無退行を pin。

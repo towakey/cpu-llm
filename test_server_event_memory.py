@@ -3452,6 +3452,20 @@ game714_ok = (
 )
 print("game714_ok:", game714_ok, repr(game714_echo))
 
+# game715: chain lead-adjunct — `帰りにケーキ買って帰った`/`帰り道にコンビニ寄った` fused the
+# adjunct into the chain topic because the wo-drop chain rewrite ran on un-stripped content
+# (object frames strip per-frame, the chain pre-frame did not). strip_event_lead_adverb now
+# applies to the chain candidate; 帰り道に added to the lead lexicon. ショートケーキ count-0
+post("帰りにショートケーキ買って帰った")
+game715_echo = post("ショートケーキ買って帰った？")
+game715_ok = (
+    srv.parse_event_write("帰りにケーキ買って帰った") == ("ケーキ", "ケーキを買って帰った")
+    and srv.parse_event_write("帰り道にコンビニ寄った") == ("コンビニ", "コンビニに寄った")
+    and srv.parse_event_write("帰りにおもちゃ買ってあげた") == ("おもちゃ", "おもちゃを買ってあげた")
+    and "ショートケーキを買って帰った" in game715_echo
+)
+print("game715_ok:", game715_ok, repr(game715_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5823,6 +5837,7 @@ result = {
     "game712_existence_adjunct_ok": game712_ok,
     "game713_benefactive_ageta_ok": game713_ok,
     "game714_tsuideni_ok": game714_ok,
+    "game715_chain_lead_ok": game715_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

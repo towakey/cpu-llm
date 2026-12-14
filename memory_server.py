@@ -1123,7 +1123,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰りに|ついでに|つい(?!さっき|に|で))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -2568,9 +2568,13 @@ def _parse_event_write_impl(content):
     # boundary-exact match rarely misfires: rewrite with を and let the chain parse normally.
     # bounded to chains whose first verb is in the curated te-table — open verb capture would
     # fuse ordinary compounds (`見て回った` is not an object chain)
+    # lead adverbs (`帰りにケーキ買って帰った`) fuse into the chain topic the same way they do
+    # in object frames — strip first; nuance lost, no semantic inversion (same contract as the
+    # object-frame lead strip)
+    chain_content = strip_event_lead_adverb(content.strip())
     wodrop_chain = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<agent>[^をはがにへ？\s、。]{1,10}が)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(list(EVENT_INTRANSITIVE_ACTION_TOPICS) + ["くれました", "くれた", "もらいました", "もらった", "あげました", "あげた"], key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
-        content.strip(),
+        chain_content,
     )
     if wodrop_chain and "を" not in content:
         rewritten = (wodrop_chain.group("time") or "") + wodrop_chain.group("topic") + "を" + (wodrop_chain.group("agent") or "") + wodrop_chain.group("te") + wodrop_chain.group("tail")

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #663: bare motion intransitive batch——`つまずいた`/`転んだ`/`滑った`
+
+backlog probe の残件: bare self-motion の lexicon gap 3動詞を EVENT_INTRANSITIVE_ACTION_TOPICS に追加(走った型の stem indexing)。`落とし物した` は 落とした verb との greedy 干渉で複雑、`二日酔いだ` state copula は design-level——両者 skip。
+
+### validation
+
+- event suite 1271 bool keys false 0(1522 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #662: occurrence explicit-particle preservation——`床に落ちた` 意味 inversion corruption 修正(lying-class)
 
 backlog probe で発見: occurrence frame は input particle(が/に)を無視し verb class で強制していたため、`床に落ちた`(床の上に落ちた)が canonical `床が落ちた`(床が落ちた=意味 inversion)に corrupt されていた lying-class。`恋に落ちた`→`恋が落ちた` も同じ構造。explicit particle はユーザの意味の一部なので canonical に preserve し、particle 未記述の contraction のみ per-verb-class default( attainment に/他 が)を使うよう修正。`電車に間に合った`/`桜が咲いた` 等の既存 canonical は不変。

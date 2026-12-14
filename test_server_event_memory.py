@@ -2701,6 +2701,20 @@ game662_echo = post("玄関に落ちた？")
 game662_ok = "昨日玄関に落ちた" in game662_echo and "玄関が落ちた" not in game662_echo
 print("game662_ok:", game662_ok, repr(game662_echo))
 
+#663 bare motion intransitive batch——`つまずいた`/`転んだ`/`滑った`。
+# backlog probe の残件: bare self-motion の lexicon gap。走った型の stem indexing に乗せる。
+post("昨日つまずいた")
+post("昨日転んだ")
+game663_echo = post("つまずいた？")
+game663_echo2 = post("転んだ？")
+game663_parse_ok = srv.parse_event_write("昨日滑った") == ("滑り", "昨日滑った")
+game663_ok = (
+    "昨日つまずいた" in game663_echo
+    and "昨日転んだ" in game663_echo2
+    and game663_parse_ok
+)
+print("game663_ok:", game663_ok, repr(game663_echo), repr(game663_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5017,6 +5031,7 @@ result = {
     "game660_delay_ok": game660_ok,
     "game661_batch_ok": game661_ok,
     "game662_particle_ok": game662_ok,
+    "game663_motion_ok": game663_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #661: school/tech batch——落ちた occurrence + サボった wo-drop(意味 trap guard あり)
+
+school/tech probe 18件で 13 pass、fail 5件のうち3件を開通: `サーバー落ちた`/`財布落ちた`(occurrence が-drop)、`授業サボった`(wo-drop)。`テストを返された`は既開通済みで wo-drop passive(`テスト返された`)は marginal のため意図的に非対応。`単位取れた` attainment/`懇談会あった` #599 trap は documented design-level のまま。
+
+**意味 trap guard**: `試験落ちた` は occurrence ではなく attainment-failure(不合格)の意味——occurrence frame への 落ちた 追加で `試験が落ちた` という nonsense canonical に parse される退行を battery が検出(occ554_parse_ok)。試験/検定/受験/テスト/入試 topic + 落ちた を fall-through させる guard を追加し、attainment 意味の honest fallback を維持。battery が設計通り機能した事例。
+
+### validation
+
+- event suite 1269 bool keys false 0(1520 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #660: transport delay——`新幹線遅れた` が-drop contraction 開通
 
 travel/shopping probe 18件で16 pass。`X遅れた` transport delay のみ fail——symptom frame には が-required 形があったが contraction が未対応。occurrence lexicon に追加し両形 canonical 統一(昨日新幹線が遅れた)。

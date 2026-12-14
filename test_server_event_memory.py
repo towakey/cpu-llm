@@ -2676,6 +2676,22 @@ game660_ok = (
 )
 print("game660_ok:", game660_ok, game660_index[:1], repr(game660_echo))
 
+#661 occurrence/wo-drop batch——`サーバー落ちた`/`授業サボった`/`財布落ちた`。
+# school/tech probe の残件: が-drop occurrence(落ちた)+ wo-drop 動詞(サボった)。
+# `テストを返された` は既開通、wo-drop passive は marginal で意図的に非対応。
+post("昨日サーバー落ちた")
+post("昨日授業サボった")
+post("昨日財布落ちた")
+game661_server_echo = post("サーバー落ちた？")
+game661_sabo_echo = post("授業サボった？")
+game661_wallet_echo = post("財布落ちた？")
+game661_ok = (
+    "昨日サーバーが落ちた" in game661_server_echo
+    and "昨日授業をサボった" in game661_sabo_echo
+    and "昨日財布が落ちた" in game661_wallet_echo
+)
+print("game661_ok:", game661_ok, repr(game661_server_echo), repr(game661_sabo_echo), repr(game661_wallet_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -4990,6 +5006,7 @@ result = {
     "game658_wodropchain_ok": game658_ok,
     "game659_seasonal_ok": game659_ok,
     "game660_delay_ok": game660_ok,
+    "game661_batch_ok": game661_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

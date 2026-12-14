@@ -3529,6 +3529,22 @@ game719_ok = (
 )
 print("game719_ok:", game719_ok, repr(game719_echo))
 
+# game720: bare まじ/マジ lead strip + epistemic 気がする reject. `まじ映画見た` fused the
+# interjection into the topic (`まじ映画` — unreachable memory). the strip entries covered
+# マジで but not the bare form common in casual; boundary lookahead (?=[一-龥ァ-ン]) protects
+# まじめな. `映画見た気がする` is epistemic uncertainty — storing it as event memory asserts
+# as fact what was offered as a guess; aligned with かも/はず/っぽい honest-None.
+# ホラー映画 is a count-0 topic
+post("まじホラー映画見た")
+game720_echo = post("ホラー映画見た？")
+game720_ok = (
+    srv.parse_event_write("まじ映画見た") == ("映画", "映画を見た")
+    and srv.parse_event_write("映画見た気がする") is None
+    and srv.parse_event_write("まじめな映画見た") is not None
+    and "ホラー映画を見た" in game720_echo
+)
+print("game720_ok:", game720_ok, repr(game720_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5905,6 +5921,7 @@ result = {
     "game717_weekday_availability_ok": game717_ok,
     "game718_progressive_wodrop_ok": game718_ok,
     "game719_weekday_negative_movement_ok": game719_ok,
+    "game720_maji_epistemic_ok": game720_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

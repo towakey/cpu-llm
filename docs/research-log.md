@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #720: bare まじ strip + epistemic 気がする reject
+
+noise probe で2件発見: (1) `まじ映画見た` → topic `まじ映画` 融合(unreachable-memory)——lead strip は マジで/まじで をカバーするが bare まじ はなし。casual では で なしも普通。boundary lookahead `(?=[一-龥ァ-ン])` で まじめな を保護しつつ strip。(2) `映画見た気がする` → topic `映画見た気`+event memory 化——epistemic uncertainty を fact として記憶する truthfulness 違反。かも/はず/っぽい は既に honest-None なので 気がする を揃えた。epistemic marker の verbatim 記憶+uncertainty semantics は design-level 候補として残る。
+
+validation: event suite 1329 bool keys false 0(1580 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #719: weekday negative movement
 
 negative-state probe で発見: `金曜は飲みに行かなかった` が全て None——negative_write_time が canonicalize してから strict-future check するため、bare weekday が absolute month-day(`金曜は`→`12月11日`)に解決された後 year-inference が possibly-future と誤判定し coherent past negative を circular reject。positive frames は #683 で半分修正済みだったが negative 経路は残っていた(#678 系統の latent bug の最後の枝)。raw word で先に check する順序に修正。`明日は行かなかった`(future+past 不整合)は正しく reject 維持、先週の金曜 compound も開通。

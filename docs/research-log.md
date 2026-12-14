@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #702: temporal-nominal adjunct + movement 開通
+
+#701 backlog の中で最高頻度: `仕事終わりにジム行った`/`学校の帰りにカラオケ寄った`——ni-drop frame の topic charset が に を跨げず honest-None だった。manner group と同じ機構で temporal-nominal adjunct group(`X上がり/終わり/帰り+に`)を追加し canonical surface に verbatim 含有。object 系 frame は place chain が既に adjunct を吸収していた(#701)ため movement のみの gap だった。
+
+残 backlog: te-form+すぐ(`起きてすぐ水飲んだ`)、`X前に`+intransitive(`朝ごはん前に走った`)、`のど渇いた` contraction。
+
+validation: event suite 1310 bool keys false 0(1561 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #701: temporal-nominal adjunct は peel しない(風呂上がりに corruption)
 
 probe 発見: `風呂上がりにビール飲んだ` → topic `がりにビール` + surface `がりにビールを風呂上飲んだ` の **severe corruption**(ack は返るが記憶は nonsense)。#688 の hiragana-place peel が temporal nominal `上がりに` を noun fragment と誤認し語を引き裂いていた。drop-wo regex 自体は正しく parse していたため canonicalization 段の corruption として検出が遅れた型。

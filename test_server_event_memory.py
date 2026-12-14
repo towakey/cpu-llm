@@ -3246,6 +3246,18 @@ game701_ok = (
 )
 print("game701_ok:", game701_ok, repr(game701_echo))
 
+# game702: temporal-nominal adjunct + movement (`仕事終わりにジム行った`) — high-frequency
+# self-log shape was honest-None because the ni-drop frame's topic cannot span に. adjunct
+# group added beside manner; canonical surface keeps the adjunct verbatim
+post("仕事終わりにジム行った")
+game702_echo = post("ジム行った？")
+game702_parse = srv.parse_event_write("仕事終わりにジム行った")
+game702_ok = (
+    game702_parse is not None and game702_parse[0] == "ジム"
+    and "仕事終わりに" in game702_echo
+)
+print("game702_ok:", game702_ok, repr(game702_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5601,6 +5613,7 @@ result = {
     "game699_manner_movement_ok": game699_ok,
     "game700_object_chain_retrieval_ok": game700_ok,
     "game701_temporal_nominal_peel_ok": game701_ok,
+    "game702_temporal_nominal_movement_ok": game702_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3576,6 +3576,19 @@ game722_ok = (
 )
 print("game722_ok:", game722_ok, repr(game722_echo))
 
+# game723: query-side bare interjection strip — `え、映画見た？`/`あれ、…`/`ねえ、…`. surprise
+# and hesitation openers are constant in real chat; the query strips covered えっと/えー but
+# not bare single chars. the comma is REQUIRED in the new alternation branch — word-initial
+# え/あ are legitimate noun parts (映画). 時代映画 is a count-0 topic
+post("昨日時代映画見た")
+game723_echo = post("え、時代映画見た？")
+game723_echo2 = post("あれ、時代映画見た？")
+game723_ok = (
+    "時代映画を見た" in game723_echo
+    and "時代映画を見た" in game723_echo2
+)
+print("game723_ok:", game723_ok, repr(game723_echo), repr(game723_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5955,6 +5968,7 @@ result = {
     "game720_maji_epistemic_ok": game720_ok,
     "game721_manner_adverb_strip_ok": game721_ok,
     "game722_tsuke_compound_ok": game722_ok,
+    "game723_query_interjection_ok": game723_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

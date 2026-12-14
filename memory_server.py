@@ -6499,7 +6499,10 @@ def parse_experience_casual_query(content):
     # noise/interjections carry no query content but fuse into probe bodies (`そういえばカレー…`
     # builds the probe `昨日そういえばカレーを食べた`) — the memory exists but never matches,
     # a lying-class denial. writes never reach this function so correction prefixes are safe to omit
-    content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", strip_trailing_noise(content.strip()))
+    # bare single-char interjections (`え、映画見た？`/`あ、…`/`あれ、…`/`ねえ、…`) — surprise/
+    # hesitation openers are constant in real chat. the comma is REQUIRED: え/あ word-initially
+    # are legitimate noun parts (映画) — an optional comma would eat them
+    content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", strip_trailing_noise(content.strip()))
     # embedded-か yes/no recall (`食べなかったか覚えてる？`) must normalize before the
     # negative-ending gate below — unstripped, the form fails the negative gate and falls
     # through to the generic head regex, which fabricates the whole body into the topic
@@ -7227,7 +7230,7 @@ def casual_structured_query_body(content):
     # inverted-query topic (`えーっとカレー...` -> topic `えーっとカレー`) — same lying class.
     # correction-significant prefixes (いや/ごめん) never appear on query-shaped input here
     content = strip_trailing_noise(content.strip())
-    content = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", content)
+    content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", content)
     if re.match(r"^(?:どうして|何で|なんで)[、]?", content):
         content = re.sub(r"の(?:ですか)?[?？]$", "？", content)
     # inverted when-queries (`映画見たのいつだっけ？`/`映画いつ見た？`) resolve to the topic, but

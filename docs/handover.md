@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#722時点)
+## 最新状態(2026-12-15、#723時点)
 
+- #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647
 - #722追加: **compound verb `見つける` systemic corruption修正**——`財布見つけた`→`財布見をつけた` nonsense を連用形 resplit で修正(positive+negative両consumer)。1331 keys false 0。ai-chat #722/id646
 - #721追加: manner-adverb strip batch(うっかり/なんとなく/せっかく/わざわざ)
 - #720追加: bare まじ strip+epistemic `気がする` reject(uncertaintyをfact化するtruthfulness違反)

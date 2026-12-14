@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #723: query-side bare interjection strip
+
+query noise probe で発見: `え、映画見た？`/`あれ、…`/`ねえ、…`/`あ、…` が honest fallback——query strip は えっと/えー/あの をカバーするが bare single-char はなし。驚き・躊躇の opener は実対話で常連。comma 必須の alternation branch で拡張——optional だと語頭の え/あ が legitimate noun(映画)を食うため。2箇所の query strip(positive object path/ causal-normalize path)に同一拡張。write/query 両側で interjection coverage が揃った。
+
+validation: event suite 1332 bool keys false 0(1583 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #722: compound-verb つけ resplit
 
 noise probe で発見: `財布見つけた` → topic `財布見`+canonical `財布見をつけた`(nonsense——truth echo corruption)。連用形+つける compound(見つける/寝つける)が drop-wo frame の action lexicon つけた と境界を誤る systemic class。`昨日見つけなかった` 等 negative も surrogate 経由で同じ corruption(`昨日見をつけなかった`)。shared helper `_resplit_tsuke_compound` で positive/negative 両 consumer に stem 移動を適用——`財布を見つけた`/`昨日鍵を見つけなかった` の正しい canonical に。objectless(`見つけた`)は object unknown で honest-None(objectless 設計通り)、`昨日は寝つけなかった` も corruption 解消で honest-None(寝つける objectless intransitive サポートは marginal 残件)。電気つけた 等の legitimate object は pin で無退行確認。

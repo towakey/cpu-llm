@@ -6950,7 +6950,7 @@ def parse_existence_yesno_query(content):
 
 def parse_future_yesno_plan_query(content):
     match = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",
         content.strip(),
     )
@@ -6966,6 +6966,13 @@ def parse_future_yesno_plan_query(content):
     # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
     # plan — parse_time_query owns it and must not be shadowed
     if "予定" in match.group("verb") or match.group("verb").startswith("ある"):
+        return None
+    # time-less bare queries must be conservative: progressive (`してる？`) and experience
+    # (`送ったことある？`) shapes end in the same u-class chars and would otherwise be captured
+    # here, shadowing the habitual/past-experience paths behind them (the branch answers even
+    # on zero matches). timed queries keep the loose shape — the time word already signals
+    # future intent. bare ichidan future (`捨てる？`) is the accepted casualty
+    if not match.group("time") and ("ことある" in match.group("verb") or re.search(r"(?:てる|ている|てた|ていた|んでる|んでた)$", match.group("verb"))):
         return None
     return match.group("time"), obj, match.group("verb")
 
@@ -7813,8 +7820,13 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = "その予定は覚えていません。"
                     elif parse_future_yesno_plan_query(c):
                         yn_time, yn_object, yn_verb = parse_future_yesno_plan_query(c)
-                        yn_canonical = canonical_time_word(yn_time, future=True)
-                        yn_events = [event for event in events_for_time(yn_canonical, None, future=True) if event_is_future(event)]
+                        if yn_time:
+                            yn_canonical = canonical_time_word(yn_time, future=True)
+                            yn_events = [event for event in events_for_time(yn_canonical, None, future=True) if event_is_future(event)]
+                        else:
+                            # bare future yes/no (`歯医者行くの？`): no time scope — scan every indexed
+                            # event for future plans; the object/verb filter below still applies
+                            yn_events = [event for topic_events in experience_index.values() for event in topic_events if event_is_future(event)]
                         yn_matches = []
                         for event in yn_events:
                             # particles vary freely between write and query (`明日病院行く` stored as

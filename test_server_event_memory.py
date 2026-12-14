@@ -2867,6 +2867,20 @@ game674_ok = (
 )
 print("game674_ok:", game674_ok, repr(game674_echo), repr(game674_echo2))
 
+#675 bare future yes/no query——`床屋行くの？`/`床屋行く？` 開通。
+# parse_future_yesno_plan_query は time word 必須で bare query が全落ち。
+# 実運用では確認時に time を省略するのが普通。time optional 化 + None 時は全 index scan。
+post("明日床屋行く予定")
+game675_echo = post("床屋行くの？")
+game675_echo2 = post("床屋行く？")
+game675_echo3 = post("明日床屋行く？")
+game675_ok = (
+    "明日床屋に行く予定" in game675_echo
+    and "明日床屋に行く予定" in game675_echo2
+    and "明日床屋に行く予定" in game675_echo3
+)
+print("game675_ok:", game675_ok, repr(game675_echo), repr(game675_echo2), repr(game675_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5195,6 +5209,7 @@ result = {
     "game672_negquery_ok": game672_ok,
     "game673_variant_ok": game673_ok,
     "game674_itsugoro_ok": game674_ok,
+    "game675_barefuture_ok": game675_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

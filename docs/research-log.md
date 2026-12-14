@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #675: bare future yes/no query——`眼科行くの？`/`眼科行く？` 開通
+
+future/habitual query probe で発見: parse_future_yesno_plan_query は time word 必須で bare query(`歯医者行くの？`)が全落ち。実運用では確認時に time を省略するのが普通なので実害大。time optional 化し None 時は全 index scan(future event のみ)——object/verb filter は既存のまま。absent 時は `その予定は覚えていません` の honest fallback 維持。habitual query は hedge strip が乗ってほぼ全通を確認。残: `ジョギングしてない？` negative query with positive habitual memory は contradiction echo 設計が必要で design-level、`行くことになってる`/`は明日？` 変種は marginal。
+
+### validation
+
+- event suite 1283 bool keys false 0(1534 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #674: infix when-query いつ頃——`温泉いつ頃行った？` garbage fabrication 修正
 
 count/time query probe で発見: `Xいつ頃V？` で infix_inverted regex(2箇所に存在)が いつ のみ capture し、頃/ごろ が verb capture に吸収されて `温泉頃に行った` という garbage query surface を製造——memory 存在下で denial(lying-class)。parse 直接は正しいのに structured body 経路で corrupt する oracle trap の典型——server flow probe の重要性を再確認。両箇所を修正。併せて infix strip(6507)にも いつ頃/いつごろ を unit 追加。残: count mismatch query(`映画2回見た？` に対し 3回 memory)は echo すると count を confirm する lying になるジレンマ——ideal は `いや、3回` 訂正 echo で design-level。

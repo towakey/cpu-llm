@@ -2663,6 +2663,20 @@ game654_ok = (
 )
 print("game654_ok:", game654_ok, repr(game654_echo), repr(game654_echo2))
 
+#657 generic counter つ corruption——`資料2つ作った` が topic `資料2つ` に融合して
+# object/count 両 query から到達不能だった。reject リストに追加し honest fallback 化。
+post("昨日資料2つ作った")
+game657_fused = srv.experience_index.get("資料2つ", [])
+post("昨日企画書作った")
+game657_clean = list(srv.experience_index.get("企画書", []))
+game657_echo = post("企画書作った？")
+game657_ok = (
+    not game657_fused
+    and any("企画書を作った" in e for e in game657_clean)
+    and "企画書を作った" in game657_echo and "覚えていません" not in game657_echo
+)
+print("game657_ok:", game657_ok, "fused:", game657_fused, game657_clean[:1])
+
 #656 realistic interaction batch——multi-turn simulation で発見した write-side gap:
 # timeless meal copula(`朝ご飯は納豆ご飯だった`)と `帰りに` adjunct fusion 修正。
 post("朝ご飯は卵かけご飯だった")
@@ -4927,6 +4941,7 @@ result = {
     "game654_passive_ok": game654_ok,
     "game655_composite_ok": game655_ok,
     "game656_interaction_ok": game656_ok,
+    "game657_counter_ok": game657_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

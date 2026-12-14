@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#696時点)
+## 最新状態(2026-12-15、#697時点)
 
+- #697追加: suru cross-aspect matching——`昼寝した？`completive queryがprogressive記憶をdenialしていたaspect-mismatchの安全部分集合(してた/してる→した、衝突ゼロ)。object-verb進行形(`食べてた`)はte-stem衝突で意図的除外・設計級backlog継続
 - #696追加: daypart-compound protection進行形穴修正(`昼寝してた`→`今日寝してた` corruption根治)。aspect-mismatch cross query(completive query vs progressive memory denial)は設計級backlog
 - #695追加: bare object progressive query開通——godan進行形(んでる/ってる/いでる)がentry regexに無くparserに入らなかった構造blind spot+past wo-drop queryのを挿入retry。write側wo-drop episodic progressive(`昨日野菜食べてた`)は未対応honest gap
 - #694追加: benefactive request(`Xを教えてくれる？`)がplan yes/no queryに誤認されschedule denialを返すlying修正——realworld stress初の全green。bare object-progressive query(`X読んでる？`)は既存honest gap

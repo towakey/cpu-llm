@@ -3178,6 +3178,19 @@ game696_ok = (
 )
 print("game696_ok:", game696_ok, repr(game696_echo))
 
+# game697: suru cross-aspect matching — `昼寝した？` completive query vs `昼寝してた`
+# progressive memory denied each other (aspect mismatch). してた/してる/している normalize to
+# した in progressive_base_action: し is the suru stem so no plain-past collision exists,
+# unlike the Xてた object-verb case (`捨てた` ambiguity) which stays honestly open
+post("昼寝してた")
+game697_echo = post("昼寝した？")
+game697_neg = post("朝寝坊した？")
+game697_ok = (
+    "昼寝してた" in game697_echo
+    and ("知りません" in game697_neg or "上手く" in game697_neg or "覚えていません" in game697_neg)
+)
+print("game697_ok:", game697_ok, repr(game697_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5528,6 +5541,7 @@ result = {
     "game694_benefactive_request_ok": game694_ok,
     "game695_bare_object_progressive_ok": game695_ok,
     "game696_daypart_compound_progressive_ok": game696_ok,
+    "game697_suru_cross_aspect_ok": game697_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

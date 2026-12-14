@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #697: suru cross-aspect matching(aspect-mismatch の安全部分集合)
+
+#696 で記録した設計級 backlog の安全部分を実装: `昼寝した？`(completive query)が progressive 記憶 `昼寝してた` を denial していた。progressive_base_action に suru 進行形の正規化を追加——`してた/してる/している/していた/しています` → `した`。し は suru 語幹で plain-past 動詞に してた 終わりは存在しないため **衝突ゼロ**。
+
+object-verb 進行形(`食べてた`)は意図的に除外——`捨てた` のような te-stem ichidan plain past と区別不能で、原作者の documented な保守的判断を維持。この制約分析も research-log に残す: symmetric reduction は same-form matching を壊さないが、false positive の構成可能性を完全には排除できない(同 topic key 内で異動詞が同 stem に reduce する例は構成困難だが証明不能)。honest backlog として残る。
+
+副次効果: habitual 進行形記憶(`毎日昼寝してる`)に対する completive query も開通。negative control: desire/無関係 topic は reject 維持。加えて no-parts fallback にも aspect-strip 比較を追加(len≥2 guard 付き、parts を持たない surface 用)。
+
+validation: event suite 1305 bool keys false 0(1556 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #696: daypart-compound protection の進行形穴(`昼寝してた` corruption)
 
 probe 発見: `昼寝してた` → topic `寝` + surface `今日寝してた` に **corrupt**(lying-class——記憶は取られるが意味が変わり query 到達不能)。lexical_daypart_compound の guard は `昼寝+した/する/を` のみカバーし、進行形 `してた/してる/している/していた` が穴だった。昼が daypart として strip され残りが progressive frame に parse される。

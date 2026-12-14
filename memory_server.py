@@ -5766,6 +5766,13 @@ def progressive_base_action(action):
     for aux, ending in (("ていました", "ました"), ("でいました", "ました"), ("ていた", "た"), ("でいた", "だ")):
         if action.endswith(aux):
             return action[:-len(aux)] + ending
+    # suru progressive contractions (`してた`/`してる`/`している`): し is the suru stem and no
+    # plain-past verb ends in してた — zero collision, unlike the Xてた object-verb case where
+    # te-stem ichidan plain pasts (`捨てた`) are indistinguishable. cross-aspect matching is
+    # truthful: the echo surfaces the verbatim memory either way
+    for aux in ("していました", "していた", "しています", "している", "してた", "してる"):
+        if action.endswith(aux):
+            return "した"
     return action
 
 
@@ -6777,6 +6784,21 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:
             return True
+        # aspect mismatch (`昼寝した？` completive query vs `昼寝してた` progressive memory):
+        # the echo surfaces the verbatim memory, so cross-aspect matching is truthful — the
+        # user is asking about the same event under a different aspect. both sides reduce to
+        # the stem once particles and aspect endings strip. negatives/desires never reduce to
+        # the same stem (なかった/たい are not in the strip set), so polarity is safe
+        if not explicit_time:
+            strip_aspect = lambda surface: re.sub(
+                r"(?:していました|していた|しています|している|でいました|でいた|でいます|でいる|ていました|ていた|ています|ている|してた|してる|てた|でた|てる|でる|ました|した|た)$",
+                "",
+                re.sub(r"[をにへがは]", "", surface),
+            )
+            event_stem = strip_aspect(event_rest)
+            query_stem = strip_aspect(query_rest)
+            if event_stem and len(event_stem) >= 2 and event_stem == query_stem:
+                return True
         return False
     query_object = query_parts[0] or ""
     object_suffix_match = bool(query_object) and len(query_object) >= 2 and (event_parts[0] or "").endswith(query_object)

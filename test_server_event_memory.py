@@ -3100,6 +3100,19 @@ game690_ok = (
 )
 print("game690_ok:", game690_ok, repr(game690_echo))
 
+# game691: habitual+companion fusion — same class as #690 in the freq frames:
+# `毎日弟とゲームしてる`/`毎日弟と野菜食べてる` fused companion into the index topic
+post("毎日弟とボクシングしてる")
+game691_echo = post("ボクシングしてる？")
+game691_parse = srv.parse_event_write("毎日弟とゲームしてる")
+game691_parse_obj = srv.parse_event_write("毎日弟と野菜食べてる")
+game691_ok = (
+    game691_parse is not None and game691_parse[0] == "ゲーム"
+    and game691_parse_obj is not None and game691_parse_obj[0] == "野菜"
+    and "ボクシング" in game691_echo and "覚えていません" not in game691_echo and "知りません" not in game691_echo
+)
+print("game691_ok:", game691_ok, repr(game691_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5444,6 +5457,7 @@ result = {
     "game688_hiragana_place_peel_ok": game688_ok,
     "game689_time_word_swallow_ok": game689_ok,
     "game690_prog_companion_ok": game690_ok,
+    "game691_habitual_companion_ok": game691_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

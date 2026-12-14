@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #691: habitual+companion fusion 修正(#690 同クラス sweep)
+
+#690 の companion fusion は habitual frame にも存在した: `毎日弟とゲームしてる`/`毎日弟と野菜食べてる` が topic `弟とゲーム`/`弟と野菜` に融合。両 freq frame に companion group 追加。
+
+さらに retrieval 側にも2段の companion 非対応があった:
+1. habitual fallback 比較(matcher 末尾)—— companion 介在で rest 不一致
+2. **parts 経路の object slot**(より根本)—— naive split が `毎日弟と` を object slot に融合し、freq_object_pair(freq 同士の緩和)に合致せず hard reject。fallback 以前に門前払いだった。freq+companion strip で正規化
+
+negative control: 無関係 activity(テニス)は引き続き reject。
+
+教訓: verbatim storage の habitual/progressive 系は adjunct(companion/place)が surface 内に残る設計なので、matcher 側の adjunc 寛容性が開通の bottleneck——write 側を開けても retrieval が追いつかないと user-visible lying になる。
+
+validation: event suite 1299 bool keys false 0(1550 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #690: progressive+companion fusion 修正(user-visible lying)
 
 companion fuzz batchで発見: `昨日弟とゲームしてた` — suru-progressive frame に companion group がなく、topic charset は と を除外しないため companion が topic に融合(`弟とゲーム`)。canonical は verbatim で truthful だが index が non-word になり、plain query `ゲームしてたっけ？` が**memory 存在下で denial**——user-visible lying(companion query は別経路で取れる潜伏まぎらわしさ付き)。

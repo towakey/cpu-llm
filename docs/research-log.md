@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #721: manner-adverb strip batch
+
+endings probe で発見: `うっかり映画見ちゃった`/`なんとなく映画見た`/`せっかく映画見た`/`わざわざ映画見に行った` が全て topic 融合(unreachable-memory)。全て manner adverb で event-semantics inversion なし——established strip contract で一括追加。`せっかくの` は (?!の|した) guard で保護。`映画見てしまった`(full form)は ちゃった contraction と不整合で honest-None——teしまった normalize は verb-dependent で marginal、documented。`映画見たのよ` 等の語尾も honest-None(marginal)。
+
+validation: event suite 1330 bool keys false 0(1581 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #720: bare まじ strip + epistemic 気がする reject
 
 noise probe で2件発見: (1) `まじ映画見た` → topic `まじ映画` 融合(unreachable-memory)——lead strip は マジで/まじで をカバーするが bare まじ はなし。casual では で なしも普通。boundary lookahead `(?=[一-龥ァ-ン])` で まじめな を保護しつつ strip。(2) `映画見た気がする` → topic `映画見た気`+event memory 化——epistemic uncertainty を fact として記憶する truthfulness 違反。かも/はず/っぽい は既に honest-None なので 気がする を揃えた。epistemic marker の verbatim 記憶+uncertainty semantics は design-level 候補として残る。

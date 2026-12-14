@@ -3545,6 +3545,20 @@ game720_ok = (
 )
 print("game720_ok:", game720_ok, repr(game720_echo))
 
+# game721: manner-adverb strip batch — うっかり/なんとなく/せっかく/わざわざ fused into topics
+# the same way as earlier interjections (unreachable memory). all are manner adverbs with no
+# event-semantics inversion; the (?!の|した) guard protects せっかくの. SF映画 is count-0
+post("うっかりSF映画見ちゃった")
+game721_echo = post("SF映画見た？")
+game721_ok = (
+    srv.parse_event_write("うっかり映画見ちゃった") == ("映画", "映画を見た")
+    and srv.parse_event_write("なんとなく映画見た") == ("映画", "映画を見た")
+    and srv.parse_event_write("せっかく映画見た") == ("映画", "映画を見た")
+    and srv.parse_event_write("わざわざ映画見に行った") == ("映画見", "映画見に行った")
+    and "SF映画を見た" in game721_echo
+)
+print("game721_ok:", game721_ok, repr(game721_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5922,6 +5936,7 @@ result = {
     "game718_progressive_wodrop_ok": game718_ok,
     "game719_weekday_negative_movement_ok": game719_ok,
     "game720_maji_epistemic_ok": game720_ok,
+    "game721_manner_adverb_strip_ok": game721_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

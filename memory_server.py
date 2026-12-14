@@ -3297,6 +3297,16 @@ def _parse_event_write_impl(content):
         event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
         return topic, event
     if "を" not in normalized and "へ" not in normalized:
+        # manner te-adjunct + bare movement home (`歩いて帰った`): the intransitive frame has no
+        # manner group and the chain frames expect an object — without this the write falls
+        # through every frame despite being a high-frequency casual shape. surface verbatim
+        manner_home = re.fullmatch(
+            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<manner>歩いて|走って|泳いで|自転車で)(?P<action>帰った|帰りました)(?:の)?。?",
+            normalized,
+        )
+        if manner_home and not is_future_time_word(manner_home.group("time") or ""):
+            event = canonical_time_word(manner_home.group("time") or "") + manner_home.group("manner") + manner_home.group("action")
+            return "帰り", event
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
         if intransitive and not is_future_time_word(intransitive.group("time") or ""):
             # objectless intransitive events are indexed under the verb-stem key, but the stored
@@ -3379,6 +3389,7 @@ def _parse_event_write_impl(content):
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
             r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
             r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
+            r"(?P<manner>歩いて|走って|泳いで|自転車で)?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
@@ -3401,7 +3412,7 @@ def _parse_event_write_impl(content):
                     action = ni_drop.group("action")
                     if future and not action.endswith("ます"):
                         action += "予定"
-                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + topic + "に" + action
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:

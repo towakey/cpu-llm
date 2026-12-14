@@ -3205,6 +3205,21 @@ game698_ok = (
 )
 print("game698_ok:", game698_ok)
 
+# game699: manner te-adjuncts on movement — `歩いて帰った` fell through every frame (chain
+# frames expect an object, intransitive has no manner group) and `走って学校行った` fused the
+# manner into the destination topic (`走って学校`, latent corruption). ni-drop gained a manner
+# group; bare movement home gained a dedicated verbatim frame
+post("歩いて帰った")
+post("走って学校行った")
+game699_echo = post("帰った？")
+game699_echo2 = post("学校行った？")
+game699_ok = (
+    srv.parse_event_write("走って学校行った")[0] == "学校"
+    and "歩いて帰った" in game699_echo
+    and "走って学校" in game699_echo2
+)
+print("game699_ok:", game699_ok, repr(game699_echo), repr(game699_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5557,6 +5572,7 @@ result = {
     "game696_daypart_compound_progressive_ok": game696_ok,
     "game697_suru_cross_aspect_ok": game697_ok,
     "game698_clock_topic_guard_ok": game698_ok,
+    "game699_manner_movement_ok": game699_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

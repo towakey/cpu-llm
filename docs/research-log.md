@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #699: manner te-adjunct + movement(歩いて帰った/走って学校行った)
+
+probe 発見2件: (1) `歩いて帰った` が全 frame をすり抜ける honest gap——chain frame は object 前提、intransitive に manner group なし、adverb strip は te-form 非対応。高頻度 casual 形。(2) `走って学校行った` が topic `走って学校` に **latent corruption**——ni-drop frame が manner te-form を destination topic に融合。echo は偶然正しく見えるため検出困難な型。
+
+修正: ni-drop frame に manner group(歩いて/走って/泳いで/自転車で)追加+canonical surface への含有、bare movement home には専用 verbatim frame を追加。両 loop 閉結、echo truthful。
+
+validation: event suite 1307 bool keys false 0(1558 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #698: clock/time expression は movement destination でも memory topic でもない(systemic corruption cluster)
 
 probe で systemic corruption cluster を発見: `3時に着いた`/`5時に出た`/`6時に始まった` 等 clock+intransitive/movement verb の write が **topic=時刻式**(`3時`)で index されていた——到達不能で意味のない記憶(corruption class: ack は返るが query 不能)。`3時に大阪着いた` は正しく parse されるため検出が遅れた。根因: movement frame 群の topic charset は digits を許容し、past movement verb には clock group がない。

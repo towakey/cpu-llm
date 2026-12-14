@@ -3298,13 +3298,13 @@ def parse_event_write(content):
         ni_drop = re.fullmatch(
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
             r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
-            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます)(?:の)?。?",
+            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
             topic = canonical_event_topic(ni_drop.group("topic"))
             if topic is not None:
-                future = ni_drop.group("action") in ("行く", "行きます")
+                future = ni_drop.group("action") in ("行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
                     pass
                 elif not future and is_strictly_future_write_time(ni_drop.group("time") or ""):

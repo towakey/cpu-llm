@@ -2727,6 +2727,22 @@ game664_ok = (
 )
 print("game664_ok:", game664_ok, repr(game664_echo), repr(game664_echo2))
 
+#665 ni-drop future/plan——`明日美容院行く`/`明日美容院行く予定` 開通。
+# ni-drop frame が future 行く のみ対応で 帰る/寄る/着く 等と 予定 suffix が未対応。
+# casual future は ni-drop が支配的(`明日実家帰る`)なので実運用インパクト大。
+post("明日美容院行く")
+game665_echo = post("明日美容院行く？")
+game665_parse_ok = all((
+    srv.parse_event_write("明日美容院行く予定") == ("美容院", "明日美容院に行く予定"),
+    srv.parse_event_write("明日美容院帰る") == ("美容院", "明日美容院に帰る予定"),
+    srv.parse_event_write("昨日美容院行く") is None,
+))
+game665_ok = (
+    "明日美容院に行く予定" in game665_echo
+    and game665_parse_ok
+)
+print("game665_ok:", game665_ok, repr(game665_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5045,6 +5061,7 @@ result = {
     "game662_particle_ok": game662_ok,
     "game663_motion_ok": game663_ok,
     "game664_kke_ok": game664_ok,
+    "game665_nidrop_future_ok": game665_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

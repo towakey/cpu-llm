@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #665: ni-drop future/plan——`明日実家帰る`/`明日病院行く予定` 開通
+
+parenting multi-turn simulation で発見: ni-drop movement frame は future `行く` のみ対応で、帰る/寄る/着く/向かう/乗る/入る/出かける/来る の future 形と explicit 予定 suffix が全落ち。casual future は ni-drop が支配的(`明日実家帰る`)なので実運用インパクト大。全 movement 動詞の future 形を alternation に追加し 予定 capture を追加——canonical は既存規則(non-masu future は 予定 付き)で統一。past-time+future-verb reject も維持。`は`-infix(来週末は実家帰る予定)も開通。
+
+同 simulation の残件: benefactive `息子がハンバーグ作ってくれた` の wo-drop 形(wo-form は開通済み)、`夜ご飯は何食べた？` 内容 query、`妻が残業だったから` causal explain——いずれも design-level または honest fallback。
+
+### validation
+
+- event suite 1273 bool keys false 0(1524 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #664: positive-query っけ strip——`ドライブ誰と行ったっけ？` lying denial 修正
 
 weekend leisure multi-turn simulation で発見: positive query path に っけ strip が無く(negative path にはあった)、infix question-word strip の lookahead(た+？直結)が っけ に敗れる。結果 `ドライブ誰と行ったっけ？` で 誰と が query surface に fabricate し memory 存在下で denial——lying-by-omission。っけ strip を関数先頭に追加し全形開通(って+誰と+っけ の三重組み合わせ含む)。simulation 中の他の fallback(`どこ行ったの？` 設計級 discourse、複文 split)は documented design-level。

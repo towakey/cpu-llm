@@ -2781,6 +2781,24 @@ game668_ok = (
 )
 print("game668_ok:", game668_ok, repr(game668_echo))
 
+#669 query-side の-form + hedge infix strip——`ボウリング行ったの？`/`ボウリングなんか行った？`。
+# query robustness probe で 11/20 MISS 発覚、そのうち5件は memory 存在下の denial(lying-class)。
+# (1) positive 5 path に (の)? optional 追加——高頻度の の-終止 query が全落ちしていた
+# (2) なんか/とか/なんて hedge infix strip——hedge は question を広げるだけで plain event は
+#     truthful answer、strip 無しでは surface fabricate で denial
+post("昨日友達とボウリング行った")
+game669_echo = post("ボウリング行ったの？")
+game669_echo2 = post("ボウリングなんか行った？")
+game669_echo3 = post("ボウリングとか行った？")
+game669_echo4 = post("ボウリング行ったのかな？")
+game669_ok = (
+    "昨日友達とボウリングに行った" in game669_echo
+    and "昨日友達とボウリングに行った" in game669_echo2
+    and "昨日友達とボウリングに行った" in game669_echo3
+    and "昨日友達とボウリングに行った" in game669_echo4
+)
+print("game669_ok:", game669_ok, repr(game669_echo), repr(game669_echo2), repr(game669_echo3), repr(game669_echo4))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5103,6 +5121,7 @@ result = {
     "game666_benefactive_ok": game666_ok,
     "game667_fitness_ok": game667_ok,
     "game668_hajimete_ok": game668_ok,
+    "game669_queryform_ok": game669_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

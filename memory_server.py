@@ -6299,7 +6299,7 @@ def parse_positive_wo_casual_event_query(content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
-    match = re.fullmatch(r"(?P<body>[^を？]+を[^？]{1,15}(?:た|だ|ました))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]+を[^？]{1,15}(?:た|だ|ました))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     probe = match.group("body")
@@ -6319,7 +6319,7 @@ def parse_positive_woless_casual_event_query(content):
     # progressive endings (`してる`/`している`) included: habitual queries (`毎日ジョギングしてる？`)
     # end in the progressive, not a past suffix — without them the entry regex rejected before
     # the re-parse machinery could run at all
-    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|てる|ている|た|だ|ました))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{1,25}(?:してる|している|してます|します|てる|ている|た|だ|ました))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     body = match.group("body")
@@ -6401,7 +6401,7 @@ def parse_positive_incoming_casual_event_query(content):
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     actions = "|".join(sorted(("あった", "ありました", "来た", "来ました"), key=len, reverse=True))
-    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     probe = match.group("body")
@@ -6422,7 +6422,7 @@ def parse_positive_movement_casual_event_query(content):
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     actions = "|".join(sorted(MOVEMENT_PAST_ACTIONS, key=len, reverse=True))
-    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{0,35}(?:" + actions + r"))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     probe = match.group("body")
@@ -6442,7 +6442,7 @@ def parse_positive_intransitive_casual_event_query(content):
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
         return None
     actions = "|".join(sorted(tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + OCCURRENCE_SURFACE_ACTIONS, key=len, reverse=True))
-    match = re.fullmatch(r"(?P<body>[^を？]{0,30}(?:" + actions + r"))(?:ことある)?(?:か)?？", content)
+    match = re.fullmatch(r"(?P<body>[^を？]{0,30}(?:" + actions + r"))(?:の)?(?:ことある)?(?:か)?？", content)
     if not match:
         return None
     probe = match.group("body")
@@ -6497,6 +6497,10 @@ def parse_positive_casual_event_query(content):
     # surface (date/companion included) either way. いつも/いつか and count 何回 are not
     # question words here and stay untouched
     content = re.sub(r"(?:いつ(?!も|か)|なんで|どうして|何で|誰と|だれと|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    # hedge particles in topic infix (`カラオケなんか行った？`/`カラオケとか行った？`): the hedge
+    # broadens the question but the plain event is a truthful answer — without stripping the
+    # particle fabricates into the query surface and denies memories that exist (lying-class)
+    content = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて)(?=[^？]{1,15}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point

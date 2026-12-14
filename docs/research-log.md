@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #669: query-side の-form + hedge infix strip——`X行ったの？`/`Xなんか行った？` lying-class 修正
+
+query robustness probe 20件で 11 MISS 発覚——**write は飽和したが query 側は未飽和**だった。そのうち5件は memory 存在下の denial(lying-class):
+
+1. **の-form**: positive query 5 path(wo/intransitive/movement/incoming/woless)全てに `(?:の)?` が無く、最高頻度の口語 query `X行ったの？` が全落ち(honest fallback)。全 path に追加
+2. **hedge infix**: `カラオケなんか行った？`/`とか行った？` で hedge particle が query surface に fabricate し denial。なんか/とか/なんて strip を追加——hedge は question を広げるだけで plain event は truthful answer
+
+残 MISS(全て honest fallback、denial なし): `行ったんでしょ`/`っけな` rare 変種、`行った？昨日` 語順逆転、`行ったりした` たり-form、`の覚えてる` 迂回——marginal で skip。`Xさ行った` dialectal さ-infix は単字 risk で skip。
+
+### validation
+
+- event suite 1277 bool keys false 0(1528 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #668: 初めて adverb strip——`昨日初めて入籍した` 開通
 
 social/tech probe 20件で 15 pass。lead adverb lexicon に 初めて/はじめて を追加——`初めて入籍した` が adverb に block されて全落ちしていた。`初めての雪` の の-form は guard 維持(honest fallback)。残 fail: `同窓会あった` #599 trap、`アカウント凍結された` wo-drop passive(marginal)、`キーボード買い替えた` composite wo-drop(open-class)、`ログインできなかった` negative potential(design-level)——いずれも skip。

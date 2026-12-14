@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#672時点)
+## 最新状態(2026-12-13、#673時点)
 
+- #673追加: 見/観 variant unification(cross-script lying-class 修正)。event suite 1281 bool keys false 0(1532 checks)
 - #672追加: negative query の-form + hedge(食べなかったの？/なんか食べなかった？)。event suite 1280 bool keys false 0(1531 checks)
 - #671追加: 誰に recipient query strip(誰に電話した？ lying-class 修正)。event suite 1279 bool keys false 0(1530 checks)
 - #670追加: hedge infix 拡張(だって/ぐらい/くらい/でも)。event suite 1278 bool keys false 0(1529 checks)

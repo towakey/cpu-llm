@@ -2437,6 +2437,11 @@ ARRANGED_FUTURE_VERBS = {
 
 
 def parse_event_write(content):
+    # 見/観 orthographic variant unification: the variants are semantically identical for
+    # viewing events, but memory written in one script and queried in the other mismatches
+    # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
+    # to 見 — compounds (観戦/観客/観光) never end in these conjugation endings so they pass
+    content = re.sub(r"観(?=た|ました|る|ます|ない|なかった|て)", "見", content)
     # inline correction `昨日じゃなくて一昨日映画見た`/`映画じゃなくてドラマを見た`: the contrastive
     # `AじゃなくてB` asserts B positively — but without intervention the negated clause fuses into
     # the topic/surface (`昨日一昨日映画をじゃなくて見た`) and corrupts the memory. strip the

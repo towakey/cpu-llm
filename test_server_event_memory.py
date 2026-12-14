@@ -2840,6 +2840,20 @@ game672_ok = (
 )
 print("game672_ok:", game672_ok, repr(game672_echo), repr(game672_echo2), repr(game672_echo3))
 
+#673 見/観 variant unification——`時代劇観た？`/`観なかった？` cross-script 開通。
+# positive/negative 両方で script 違いの surface exact mismatch が lying-class denial。
+# 観-conjugation を 見 に normalize(観戦/観客 compound は語尾が違うので無影響)。
+post("昨日時代劇見た")
+game673_echo = post("時代劇観た？")
+post("昨日ホラー見なかった")
+game673_echo2 = post("ホラー観なかった？")
+game673_ok = (
+    "昨日時代劇を見た" in game673_echo
+    and "昨日ホラーを見なかった" in game673_echo2
+    and srv.parse_event_write("昨日野球観戦した") is not None
+)
+print("game673_ok:", game673_ok, repr(game673_echo), repr(game673_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5166,6 +5180,7 @@ result = {
     "game670_hedge_ok": game670_ok,
     "game671_dareni_ok": game671_ok,
     "game672_negquery_ok": game672_ok,
+    "game673_variant_ok": game673_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

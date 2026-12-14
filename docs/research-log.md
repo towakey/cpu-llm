@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #673: 見/観 variant unification——cross-script lying-class 修正
+
+negative cross-script probe の調査で判明: `映画観た？`/`観なかった？` は positive/negative 両方で memory 存在下 denial——script 違いの surface exact mismatch。見/観 は viewing event では意味同一なので、parse_event_write 先頭で 観-conjugation を 見 に normalize。compound(観戦/観客/観光)は conjugation 語尾で終わらないので無影響を確認。echo は 見 に正規化されるが orthographic shift のみで semantic identity——既存 canonical normalization と同じ哲学。
+
+### validation
+
+- event suite 1281 bool keys false 0(1532 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #672: negative query の-form + hedge——`食べなかったの？`/`なんか食べなかった？`
 
 negative query probe で発見: negative path は positive とは別経路で同じ gap を持っていた。(1) `(?:の)?` が gate regex(topic intent 判定)と parse 両方に無く `食べなかったの？` が経路に enter すらしない構造、(2) hedge strip が無く `なんか食べなかった？` が fabricate。両方修正。残: `食べてない？` は negative-completion/completive の semantics 差で design-level(strict には別物、denial は保守側)、`映画観なかった` negative cross-script、`ずにいた` ず-form、`んだ` 変種——skip。

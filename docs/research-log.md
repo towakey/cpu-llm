@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #682: clock+drop-frame composite——`昨日9時に小児科行った`/`昨日10時に手袋買った`
+
+probe で発見した3件の構造修正:
+
+1. **clock+wo-drop obsolete rejection**: `昨日9時にコーヒー飲んだ` は意図的 reject だったが、clock_only_place 機構(pre-object clock は event time として正しく canonical 化)の整備後は obsolete になっていた。reject 撤廃し pin を正当更新(#605 pattern——truthful loop 検証済みを記録)。
+2. **ni_drop movement clock**: `昨日9時に病院行った` が reject——clock group 追加で開通。future plan も `明日9時に病院行く予定` と正しく。
+3. **clocked-memory plain-query denial**(lying-class): `昨日10時に手袋を買った` memory に `手袋買った？` が denial——object_event_action_parts が clock prefix で parse 不能だった。clock は extra precision(同じ event)なので extractor で strip——plain query は superset question として到達、何時 query は verbatim surface を読む両立。
+
+ごろ/頃/半 の に-less clock も開通(`昨日9時ごろコーヒー飲んだ`——従来 topic 融合 corruption)。fixture collision(帽子 count 3)で一度退行を踏み無使用 noun rule を再確認。
+
+### validation
+
+- event suite 1290 bool keys false 0(1541 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #681: embedded-か listing query——`昨日何してたか覚えてる？`
 
 probe で発見した lying-class: か-nominalized listing query(`昨日何してたか覚えてる？`)が未対応で `何してたか` 全体が fake topic に融合し、memory 存在下で denial。parse_time_query に embedded-か 経路を追加——empty case は honest fallback 維持。併せて probe 済み design-level: `咳出る？` 等の症状動詞 non-past query が bare future yes/no(#675)に capture されて `その予定は覚えていません` と応答型違いになる件(症状動詞は present-state 読みが支配的——movement 系の future 読みとの区別は semantics 必要)、`喉痛くて病院行った` の cause-adjunct が topic index されない件(喉 で query すると denial——adjunct 副次索引は設計級)。

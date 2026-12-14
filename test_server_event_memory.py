@@ -973,8 +973,11 @@ clock_object_supported = all((
     srv.parse_event_write("昨日9時半に映画を見た") == ("映画", "昨日9時半に映画を見た"),
     srv.parse_event_write("明日午後2時に映画を見る予定") == ("映画", "明日午後2時に映画を見る予定"),
 ))
+# sanctioned pin update (#682): the clock+wo-drop rejection predated the clock_only_place
+# canonical machinery — pre-object clocks now canonicalize correctly as event time
+# (`昨日9時にコーヒーを飲んだ`), so the pin flips from rejection to correct-shape assertion
 clock_dropwo_rejected = all(
-    srv.parse_event_write(text) is None
+    srv.parse_event_write(text) is not None and "9時" in srv.parse_event_write(text)[1] and "を" in srv.parse_event_write(text)[1]
     for text in ("昨日9時にコーヒー飲んだ", "昨日9時ごろコーヒー飲んだ")
 )
 clock_post_object_rejected = all(
@@ -2965,6 +2968,22 @@ game681_ok = (
     and "内科" in game681_echo2
 )
 print("game681_ok:", game681_ok, repr(game681_echo), repr(game681_echo2))
+
+#682 clock+drop-frame composite——`昨日9時に小児科行った`/`昨日9時に本読んだ`。
+# clock+wo-drop は意図的 reject されていたが、frame は clock_only_place で既に対応済みで
+# reject は obsolete だった(pre-object clock は event time として正しく canonical 化される)。
+# ni_drop movement にも clock group 追加。`9時にX` bare は 今日 expansion で開通。
+post("昨日9時に小児科行った")
+game682_echo = post("小児科行った？")
+game682_echo2 = post("小児科何時に行った？")
+post("昨日10時に手袋買った")
+game682_echo3 = post("手袋買った？")
+game682_ok = (
+    "9時に小児科に行った" in game682_echo
+    and "9時" in game682_echo2 and "覚えていません" not in game682_echo2
+    and "10時に手袋を買った" in game682_echo3
+)
+print("game682_ok:", game682_ok, repr(game682_echo), repr(game682_echo2), repr(game682_echo3))
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
@@ -5301,6 +5320,7 @@ result = {
     "game679_kutta_ok": game679_ok,
     "game680_teta_ok": game680_ok,
     "game681_embedded_ka_ok": game681_ok,
+    "game682_clock_drop_ok": game682_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

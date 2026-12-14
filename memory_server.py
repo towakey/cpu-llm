@@ -875,6 +875,7 @@ EVENT_MO_WRITE_RE = re.compile(
 )
 EVENT_DROP_WO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に?))?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -2514,7 +2515,7 @@ def parse_event_write(content):
     # rejecting or resolving. expand before normalize so the daypart strip runs normally
     if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
-    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # date+daypart compounds (`昨日夜11時に寝た`/`昨日朝早く起きた`): this design canonicalizes
     # dayparts away everywhere (`昨夜`→昨日), so stripping a date-word's trailing daypart before
     # a clock or speed adverb is lossless here and lets the ordinary time parse run. 午前/午後
@@ -3117,13 +3118,6 @@ def parse_event_write(content):
     if "を" in normalized and EVENT_CLOCK_TIME_RE.search(normalized.split("を", 1)[1].split("。", 1)[0] if "。" in normalized else normalized.split("を", 1)[1]):
         return None
     clock_match = EVENT_CLOCK_TIME_RE.search(normalized)
-    if "を" not in normalized and clock_match:
-        after_clock = normalized[clock_match.end():]
-        if any(
-            re.fullmatch(r"(?P<topic>.+)" + re.escape(action) + r"(?:よね|よ|ね|の)?。?", after_clock)
-            for action in EVENT_DROP_WO_ACTIONS
-        ):
-            return None
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
     if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
@@ -3300,7 +3294,7 @@ def parse_event_write(content):
             if topic is None:
                 return None
             quantity = drop_wo.groupdict().get("quantity") or drop_wo.groupdict().get("quantity_late") or ""
-            event = canonical_time_word(drop_wo.group("time") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
+            event = canonical_time_word(drop_wo.group("time") or "") + (drop_wo.groupdict().get("clock") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_wo.group("action"), drop_wo.group("action"))
             return topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
         # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like
@@ -3308,6 +3302,7 @@ def parse_event_write(content):
         ni_drop = re.fullmatch(
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
             r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
+            r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った|来ました|来た|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
@@ -3330,7 +3325,7 @@ def parse_event_write(content):
                     action = ni_drop.group("action")
                     if future and not action.endswith("ます"):
                         action += "予定"
-                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.group("companion") or "") + topic + "に" + action
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:
@@ -5742,6 +5737,10 @@ def past_action_surface_match(action_a, action_b):
 
 def object_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
+    # clock adjunct between time and object (`昨日10時に手袋を買った`): the clock is extra
+    # precision on the same event — stripping it here lets plain queries reach clocked
+    # memories instead of denying them, while 何時-queries still read the verbatim surface
+    rest = re.sub(r"^(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に", "", rest)
     prefix = topic + "を"
     if not topic:
         return None

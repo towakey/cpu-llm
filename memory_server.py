@@ -697,7 +697,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -3317,7 +3317,14 @@ def parse_event_write(content):
                 future = ni_drop.group("action") in ("行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
                     pass
-                elif not future and is_strictly_future_write_time(ni_drop.group("time") or ""):
+                elif not future and is_strictly_future_write_time(ni_drop.group("time") or "") and not (
+                    # bare weekdays are tense-directed: `土曜日に行った` means LAST saturday and the
+                    # canonical already resolves there. the strict check re-infers with future=True
+                    # (year bump) and would circularly reject a coherent past write — re-check
+                    # against the past-directed resolution instead
+                    absolute_date_for_time(canonical_time_word(ni_drop.group("time") or "", future=False), future=False) is not None
+                    and absolute_date_for_time(canonical_time_word(ni_drop.group("time") or "", future=False), future=False) < current_date().isoformat()
+                ):
                     pass
                 else:
                     action = ni_drop.group("action")

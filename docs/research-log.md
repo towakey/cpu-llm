@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #678: weekday+daypart composite particle-drop + weekday past movement write の circular reject 修正
+
+multi-turn probe で発見した2件の構造修正:
+
+1. **weekday+daypart composite**(`土曜日の朝動物園行った`): time pattern は weekday+daypart 後に に/は を必須とし、particle-less casual で topic 融合(`土曜日の朝動物園`)していた。daypart ありの場合のみ particle optional 化。bare weekday 無 particle は weekday-compound topic(`金曜日限定ランチ`)と区別不能で融合は設計上許容(documented)。
+
+2. **weekday past movement write の circular reject**(高頻度 bug): `土曜日に動物園行った` が全 reject されていた。bare weekday は tense-directed(過去形なら直近の過去曜日)で canonical は正しく過去に解決するが、ni_drop の strict-future guard が future=True inference(year bump)で再評価し circular に reject していた。past-directed resolution と照合するよう修正。object frame は通っていたので movement 系のみの潜伏不整合。echo は正しく `2日前` に re-date される。
+
+### validation
+
+- event suite 1286 bool keys false 0(1537 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #677: duration-start corruption 修正 + progressive-past loop
 
 probe で発見: `朝から掃除してた` が bare daypart strip により topic `から掃除` に corruption(lying-class)。duration-start は design 上 fuzzy-span で deliberate reject(pins: temporal_source_rejected/source_only_temporal_rejected)だが、progressive chain parse が から を topic に吸収して reject を迂回していた。daypart strip 前に から remainder を検出し return None で正直な reject に統一。ついでに progressive-past(`昨日編み物してた`)write→`してた？` query loop の開通を確認。`した？` non-progressive query が progressive memory を denial するのは aspect mismatch——echo すべきかは design-level として documented(honest fallback 側で安全)。併せて probe 済み gap: 状態形容詞 past(`パソコン重かった`)、`ずっと家にいた` existence-duration、`財布忘れて出かけた` 異種動詞 chain——いずれも write-side reject(正直側)。

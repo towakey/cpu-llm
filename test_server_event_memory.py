@@ -2911,6 +2911,19 @@ game677_ok = (
 )
 print("game677_ok:", game677_ok, repr(game677_echo), game677_rejected)
 
+#678 weekday+daypart composite particle-drop——`土曜日の朝動物園行った`。
+# time pattern は weekday+daypart 後に に/は を必須とし、particle-less casual で topic
+# 融合(`土曜日の朝動物園`)していた。daypart ありの場合のみ particle optional 化。
+# bare weekday 無 particle は weekday-compound topic(`金曜日限定ランチ`)と区別不能——融合は設計上許容。
+post("土曜日の朝動物園行った")
+game678_index = list(srv.experience_index.get("動物園", []))
+game678_echo = post("動物園行った？")
+game678_ok = (
+    any("動物園" in e and "土曜日の朝動物園" not in e for e in game678_index)
+    and "動物園" in game678_echo and "覚えていません" not in game678_echo
+)
+print("game678_ok:", game678_ok, game678_index, repr(game678_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5242,6 +5255,7 @@ result = {
     "game675_barefuture_ok": game675_ok,
     "game676_negprog_ok": game676_ok,
     "game677_asakara_ok": game677_ok,
+    "game678_weekday_daypart_ok": game678_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

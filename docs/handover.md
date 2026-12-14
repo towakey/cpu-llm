@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#677時点)
+## 最新状態(2026-12-13、#678時点)
 
+- #678追加: weekday+daypart composite particle-drop 開通 + weekday past movement write の circular reject 修正(高頻度潜伏 bug——bare weekday は tense-directed なのに strict guard が future=True inference で再評価していた)。bare weekday 無 particle の topic 融合は compound-topic 区別不能で設計上許容
 - #677追加: duration-start(`朝からX`)corruption 除去——deliberate reject を迂回する topic 融合を正直な reject に統一。progressive-past write→`してた？` loop 開通確認。残probe gap: 状態形容詞past/existence-duration/異種動詞chain(正直reject側)、aspect mismatch query(design-level)
 - #676追加: negative-progressive query contradiction echo(`ヨガしてない？`→positive habitual memory を echo)開通。allow_progressive は query path のみ——correction write path は従来通り。splitter が progressive を parse できない object-ful は flat equality fallback
 - #675追加: bare future yes/no query(`眼科行くの？`/`床屋行く？`——time省略が普通の確認形)開通。time-less は progressive/ことある shadowing guard 必須(branch は zero-match でも答えるため)。habitual query はほぼ飽和、negative-habitual contradiction echo は design-level

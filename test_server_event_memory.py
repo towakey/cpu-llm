@@ -2743,6 +2743,19 @@ game665_ok = (
 )
 print("game665_ok:", game665_ok, repr(game665_echo))
 
+#666 benefactive wo-drop chain——`ハンバーグ作ってくれた`/`息子がハンバーグ作ってくれた`。
+# #658 chain rewrite の tail に benefactive(くれた/もらった)を追加し agent が-subject にも
+# 対応。`XがYしてくれた` は self-log の高頻度形。
+post("昨日ハンバーグ作ってくれた")
+post("昨日息子がオムライス作ってくれた")
+game666_echo = post("ハンバーグ作ってくれた？")
+game666_echo2 = post("オムライス作ってくれた？")
+game666_ok = (
+    "昨日ハンバーグを作ってくれた" in game666_echo
+    and "昨日オムライスを息子が作ってくれた" in game666_echo2
+)
+print("game666_ok:", game666_ok, repr(game666_echo), repr(game666_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5062,6 +5075,7 @@ result = {
     "game663_motion_ok": game663_ok,
     "game664_kke_ok": game664_ok,
     "game665_nidrop_future_ok": game665_ok,
+    "game666_benefactive_ok": game666_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

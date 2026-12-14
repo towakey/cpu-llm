@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #666: benefactive wo-drop chain——`ハンバーグ作ってくれた`/`息子がオムライス作ってくれた`
+
+parenting simulation の残件: benefactive chain の wo-drop 形が全落ち(wo-form は開通済み)。#658 chain rewrite の tail alternation に benefactive auxiliary(くれた/くれました/もらった/もらいました)を追加し、agent が-subject(`息子がハンバーグ作ってくれた`)にも対応する agent group を追加。`XがYしてくれた` は self-log の高頻度形。既存 chain(`ケーキ買って帰った`)の canonical 不変、`見て回った` guard 維持を確認。
+
+### validation
+
+- event suite 1274 bool keys false 0(1525 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #665: ni-drop future/plan——`明日実家帰る`/`明日病院行く予定` 開通
 
 parenting multi-turn simulation で発見: ni-drop movement frame は future `行く` のみ対応で、帰る/寄る/着く/向かう/乗る/入る/出かける/来る の future 形と explicit 予定 suffix が全落ち。casual future は ni-drop が支配的(`明日実家帰る`)なので実運用インパクト大。全 movement 動詞の future 形を alternation に追加し 予定 capture を追加——canonical は既存規則(non-masu future は 予定 付き)で統一。past-time+future-verb reject も維持。`は`-infix(来週末は実家帰る予定)も開通。

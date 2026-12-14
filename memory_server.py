@@ -2451,11 +2451,11 @@ def parse_event_write(content):
     # bounded to chains whose first verb is in the curated te-table — open verb capture would
     # fuse ordinary compounds (`見て回った` is not an object chain)
     wodrop_chain = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<agent>[^をはがにへ？\s、。]{1,10}が)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(list(EVENT_INTRANSITIVE_ACTION_TOPICS) + ["くれました", "くれた", "もらいました", "もらった"], key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
         content.strip(),
     )
     if wodrop_chain and "を" not in content:
-        rewritten = (wodrop_chain.group("time") or "") + wodrop_chain.group("topic") + "を" + wodrop_chain.group("te") + wodrop_chain.group("tail")
+        rewritten = (wodrop_chain.group("time") or "") + wodrop_chain.group("topic") + "を" + (wodrop_chain.group("agent") or "") + wodrop_chain.group("te") + wodrop_chain.group("tail")
         reparsed = parse_event_write(rewritten)
         if reparsed:
             return reparsed

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#705時点)
+## 最新状態(2026-12-15、#706時点)
 
+- #706追加: mid-position adverb strip global化(やっと/ついに/結局等)+occurrence残った+**ごはん→ご飯正規化**(超高頻度語が全経路で死んでいたsystemic corruption——は粒子内蔵でtopic charset破断)。probe発見未修正: あとでX寄る→明日で corruption、それから一緒に朝ごはん食べた server-flow問い合わせ不通
 - #705追加: cooking wo-drop verbs(茹でた/蒸した/炒めた/煮た/揚げた/浸した)+す-verb suru-fusion corruption修正。構造残件: 未収録す-verbの再発リスク(設計級)
 - #704追加: cross-script noun正規化(のど→喉・おなか→お腹、matcher flat比較)——user-visible lying修正。身体部位nounのscript揺れ対応
 - #703追加: のど渇いたcontraction variants開通(same-script loop)。backlog: cross-script noun正規化(喉↔のど)、te-form chain(XてすぐY含む)はmulti-event設計級

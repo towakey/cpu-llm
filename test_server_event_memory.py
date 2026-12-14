@@ -3290,6 +3290,35 @@ game705_ok = (
 )
 print("game705_ok:", game705_ok, repr(game705_echo))
 
+# game706: mid-position completion adverbs (`風邪やっと治った`) fused into the occurrence
+# topic — the lead strip only covers string-start. strip trailing やっと/ようやく/ついに/遂に/
+# 結局 from the occurrence topic; bare-adverb objectless input stays honest-None. also adds
+# 残った/残ってた to the occurrence lexicon. fixture uses シチュー (count-0 noun); the adverb
+# case is parse-level since 風邪 already appears in other fixtures
+game706_adverb = srv.parse_event_write("風邪やっと治った")
+post("シチュー残った")
+game706_echo = post("シチュー残った？")
+game706_ok = (
+    game706_adverb is not None and game706_adverb[0] == "風邪"
+    and srv.parse_event_write("やっと治った") is None
+    and srv.parse_event_write("シチュー残った") is not None
+    and "シチューが残った" in game706_echo
+    # mid-position strip in object/intransitive frames: `レポートついに書いた` indexed under
+    # the garbage stem-topic `書き` before the global strip (unreachable memory); object
+    # frames were honest-None. both now parse with the adverb dropped (nuance lost, no
+    # semantic inversion — same contract as the lead strip)
+    and srv.parse_event_write("レポートついに書いた") == ("レポート", "レポートを書いた")
+    and srv.parse_event_write("カレーやっと食べた") == ("カレー", "カレーを食べた")
+    # ごはん→ご飯 script normalization: the hiragana form's internal は breaks every frame's
+    # topic charset — all writes failed honest-None (`ごはんを食べた`) or corrupted
+    # (`昼ごはん食べなかった` → topic `ご` + canonical `今日ごをん…`). parse-level only:
+    # ご飯 topics are heavily used in earlier fixtures (collision rule)
+    and srv.parse_event_write("ごはん食べた") == ("ご飯", "ご飯を食べた")
+    and srv.parse_event_write("昼ごはん食べなかった") == ("ご飯", "今日ご飯を食べなかった")
+    and srv.parse_event_write("ごはん炊いた") == ("ご飯", "ご飯を炊いた")
+)
+print("game706_ok:", game706_ok, repr(game706_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5649,6 +5678,7 @@ result = {
     "game703_nodo_kawaita_ok": game703_ok,
     "game704_cross_script_noun_ok": game704_ok,
     "game705_cooking_wodrop_ok": game705_ok,
+    "game706_occurrence_adverb_nokotta_ok": game706_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

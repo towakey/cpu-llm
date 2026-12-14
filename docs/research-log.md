@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #706: occurrence mid-position adverb strip + 残った lexicon
+
+probe(回復シナリオ)で発見: `風邪やっと治った` が topic `風邪やっと` に融合 corruption——lead adverb strip(#546等)は文字列先頭のみカバーし、topic 後の mid-position は素通しだった。occurrence frame consumer で topic 末尾の やっと/ようやく/ついに/遂に/結局 を strip。bare-adverb objectless 入力(`やっと治った`)は strip で空になり honest-None 維持。併せて 残った/残りました/残ってた/残っていた を occurrence lexicon に追加(`シチュー残った`/`仕事残ってた` 開通)。
+
+続けて probe した object/intransitive frame でも同型を確認し、global mid-position strip(やっと/ようやく/ついに/遂に/結局、先頭以外)を `_parse_event_write_impl` の入力正規化に追加——`レポートついに書いた` が garbage stem-topic `書き` に index される user-visible corruption を修正し、`カレーやっと食べた` 等の object frame honest-None gap も同時に開通。adverb drop は lead strip と同じ truthfulness contract(nuance 喪失・意味 inversion なし)。実装注意: re.sub の replacement に `""` を使うと octal escape で chr(1) に化ける——`r"\g<1>"` を使う。
+
+併せて発見し修正: `昼ごはん食べなかった` が topic `ご` canonical `今日ごをん食べなかった` に corrupt——ひらがな ごはん の は が**全 frame の** topic charset を破断する systemic 問題で、`ごはんを食べた` すら honest-None だった(超高頻度語が全経路で死んでいた)。write 入力正規化で ごはん→ご飯(観→見と同じ contract——意味同一の script variant、query も同じ write canonicalization を通るので kanji surface で会合)。食べた/炊いた/残った/negative/copula 全経路開通。echo は kanji script になる trade-off あり。
+
+残 backlog: `残ってる`/`咳残ってる` の present-progressive state(occurrence frame は past のみ)、`風邪ひいてた` object-verb episodic progressive(documented 設計級)。
+
+validation: event suite 1314 bool keys false 0(1565 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #705: cooking wo-drop verbs + す-verb suru-fusion corruption 修正
 
 multi-turn probe(在宅勤務シナリオ)で発見: `卵蒸した` が topic `卵蒸` の nonsense canonical で記憶される corruption——**未収録の す-動詞 wo-drop 入力が suru frame に落ちて融合する systemic class**。object+す-verb は casual 日本語で高頻度(蒸した/沸した/乾した/浸した 等は無数にありうる)で、lexicon 追加は whack-a-mole だが現実解。cooking batch(茹でた/蒸した/炒めた/煮た/揚げた/浸した+te-neg)を追加し `勉強した`/`料理した` の genuine suru compound は無影響を確認。

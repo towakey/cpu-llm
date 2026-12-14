@@ -2522,6 +2522,20 @@ def _parse_event_write_impl(content):
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
     # to 見 — compounds (観戦/観客/観光) never end in these conjugation endings so they pass
     content = re.sub(r"観(?=た|ました|る|ます|ない|なかった|て)", "見", content)
+    # mid-position completion adverbs (`レポートついに書いた`/`カレーやっと食べた`): the lead
+    # strip covers string-start only, so mid-string the adverb fused into frame topics —
+    # `レポートついに書いた` indexed under the garbage stem-topic `書き` (unreachable memory,
+    # user-visible corruption) while object frames fell to honest-None. these adverbs are
+    # emphasis, never noun suffixes; dropping them matches the lead strip's truthfulness
+    # contract (nuance lost, no semantic inversion). the preceding-char requirement keeps
+    # start position for the lead strip
+    content = re.sub(r"(.)(?:やっと|ようやく|ついに|遂に|結局)", r"\g<1>", content)
+    # ごはん→ご飯 script normalization: the は inside the hiragana form is a topic-charset
+    # particle in every frame, so ALL ごはん writes either failed honest-None (`ごはんを食べた`)
+    # or corrupted (`昼ごはん食べなかった` → topic `ご` + garbage canonical `今日ごをん…`).
+    # semantically identical word, same contract as 観→見; queries re-parse through this
+    # same write canonicalization so both sides meet at the kanji surface
+    content = content.replace("ごはん", "ご飯")
     # inline correction `昨日じゃなくて一昨日映画見た`/`映画じゃなくてドラマを見た`: the contrastive
     # `AじゃなくてB` asserts B positively — but without intervention the negated clause fuses into
     # the topic/surface (`昨日一昨日映画をじゃなくて見た`) and corrupts the memory. strip the
@@ -2891,7 +2905,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -2911,6 +2925,13 @@ def _parse_event_write_impl(content):
         occurrence_topic = occurrence.group("topic")
         if occurrence.group("time") and occurrence_topic.startswith("の"):
             occurrence_topic = occurrence_topic[1:]
+        # mid-position completion adverbs fuse into the topic (`風邪やっと治った` — the lead
+        # strip only covers string-start position). the adverb is emphasis, not part of the
+        # subject; bare-adverb inputs (`やっと治った` with no subject noun) strip to empty and
+        # fall through honestly
+        occurrence_topic = re.sub(r"(?:やっと|ようやく|ついに|遂に|結局)$", "", occurrence_topic)
+        if not occurrence_topic:
+            occurrence = None
         # manner/quantity adverbs are never occurrence subjects — `ゆっくりできた` backtracks
         # into topic `ゆっくり` and canonicalizes the nonsense `ゆっくりができた`
         if canonical_event_topic(occurrence_topic) is None:

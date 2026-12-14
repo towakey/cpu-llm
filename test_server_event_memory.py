@@ -3692,6 +3692,16 @@ game729c_ok = (
 )
 print("game729c_ok:", game729c_ok, repr(game729c_pre), repr(game729c_post))
 
+# game731: の予約 variant — appointments use 予約 as often as 予定 (`明日は歯医者の予約`);
+# the copula-plan frames accept both, canonical preserves the user's word verbatim
+post("30日はネイルサロンの予約")
+game731_echo = post("30日は何をする？")
+game731_ok = (
+    srv.parse_event_write("30日はネイルサロンの予約") == ("ネイルサロン", "12月30日ネイルサロンの予約")
+    and "ネイルサロンの予約" in game731_echo
+)
+print("game731_ok:", game731_ok, repr(game731_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6079,6 +6089,7 @@ result = {
     "game729_bare_day_plan_ok": game729_ok,
     "game729b_bare_day_existence_ok": game729b_ok,
     "game729c_copula_plan_cancel_ok": game729c_ok,
+    "game731_yoyaku_plan_ok": game731_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

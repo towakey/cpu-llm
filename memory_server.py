@@ -3369,14 +3369,14 @@ def _parse_event_write_impl(content):
     # (no unrestricted-fact swallow risk). without this frame the write falls through to the
     # generic fact path and becomes invisible to every event/plan retrieval — write ack'd
     # while listing and availability deny, the unreachable-memory lying class
-    future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)の予定(?:です|だ)?。?", normalized)
+    future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)(?:の予定|の予約)(?:です|だ)?。?", normalized)
     bare_day_plan = None
     if not future_copula_plan:
         # bare day-of-month plan (`24日は彼女とディナーの予定`): in the `X日はYの予定` shape
         # the date reading dominates (a duration would be `3日間`), and plans are future —
         # infer the month: later this month, else next month. without this the write falls
         # to the fact path where only `X日は？` can reach it and `X日何する？` denies
-        bare_day_plan = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日は(?P<plan>[^をはがにへ？\s、。]{1,20}?)の予定(?:です|だ)?。?", normalized)
+        bare_day_plan = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日は(?P<plan>[^をはがにへ？\s、。]{1,20}?)(?P<plansuf>の予定|の予約)(?:です|だ)?。?", normalized)
     if bare_day_plan:
         day_number = parse_count_text(bare_day_plan.group("day"))
         if day_number is None or not 1 <= day_number <= 31:
@@ -3394,7 +3394,7 @@ def _parse_event_write_impl(content):
         except ValueError:
             return None
         inferred_time = str(month) + "月" + str(day_number) + "日"
-        return bare_day_plan.group("plan"), inferred_time + bare_day_plan.group("plan") + "の予定"
+        return bare_day_plan.group("plan"), inferred_time + bare_day_plan.group("plan") + bare_day_plan.group("plansuf")
     if future_copula_plan:
         canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
         if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":

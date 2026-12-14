@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #731: の予約 variant
+
+appointment には `予定` と同頻度で `予約` を使う(`明日は歯医者の予約`/`25日は美容院の予約`)——copula-plan frame 両方(relative-time/bare-day)に追加。canonical は user の語を verbatim 保持(`の予約`→`の予約`)。plan supersede/cancellation は #730 の機構がそのまま効くことを確認済み(`やっぱり土曜に変えた` で金曜が正しく空き土曜に移動)。
+
+残件(documented): `美容院行くの？` は movement-specific query で copula-plan memory と mismatch——予約は行くことを含意するが memory surface は予約であり semantic inference 層の設計級。`Xの予定ある？` existence yes/no も coverage 外(honest fallback)。
+
+validation: event suite 1340 bool keys false 0(1591 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #730: copula-plan cancellation index key
 
 #728/#729 で開通した copula-plan に cancellation が効かない相互作用 bug を修正: frame の index key が `Xの予定` だったため、cancellation lookup(`映画はやめた` → experience_index.get("映画"))の bare noun key と不一致——write 済み plan が cancel しても残り続ける stale-plan misleading(#629 と同クラス)。index key を bare plan noun に修正し cancellation loop 開通: `土曜は映画の予定` → `やっぱり映画はやめた` → listing が truthful に空に。bare-form `Xはキャンセル`/を-form `Xをキャンセルした` も動作確認。game728/729 の既存 assertion は bare key 期待値に更新。

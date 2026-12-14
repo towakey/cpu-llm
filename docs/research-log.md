@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #686: te-form って fact-write steal + hallucinated generative ack 修正(二重 lying-class)
+
+probe(夕飯シナリオ)から派生調査で発見した2件の truthfulness defect:
+
+1. **te-form って steal(更重い方)**: `電車止まってて会社休んだ` — 動詞の te-form(止まって)+て補助の連鎖を、quotative/topic って として誤分割し garbage fact(電車止ま=て会社休ん)を knowledge に store したうえ ack。generic_fact_parts の って-match で value が裸の て/で始まりの場合は動詞連鎖なので reject。は-marker は動詞に含まれえないため無傷、でかい等の legit value も温存。
+
+2. **hallucinated generative ack**: parse 不能な過去形 write に generation が訓練された write-ack(はい。)を無根拠コピー——記憶は存在しないのにユーザーは保存されたと信じ、後の query は全て denial する systemic な misleading。生成後 guard: bare ack+parse不能+過去形 statement+非 query なら honest fallback に置換。fact-write deterministic ack(is_fact_write経由)は1の修正でそもそも発火しなくなった。
+
+検証: chain unparsed は honest fallback・knowledge 無污染、legit fact write(犬はかわいい)は ack+recall 両存。
+
+validation: event suite 1294 bool keys false 0(1545 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #685: wo-drop が-stem verb steal 修正(`鍋焦がした` symptom frame 横取り)
 
 probe(夕飯シナリオ)で発見: `昨日ハンバーグ焦がした` が topic `ハンバーグ焦` という non-word に corrupt——symptom frame の lazy topic+`がした` 動詞列挙が、がを語幹に含む drop-wo 動詞(焦がした/倒した/直した等)の object write を横取り。index が non-word になるため**いかなる自然 query でも到達不能**な lying-class corruption。#583 の pin(鍋焦がした)も実は corrupt したまま通っていた(write/query が同じ corruption を共有し echo が一致する潜伏型)。

@@ -648,6 +648,12 @@ def generic_fact_parts(text):
     for clause in GENERIC_FACT_RE.finditer(text):
         name = clause.group("name") or clause.group("name2") or clause.group("name3")
         value = clause.group("value") or clause.group("value2") or clause.group("value3")
+        # te-form continuity steal (`電車止まってて会社休んだ`): the quotative って of the topic
+        # marker is indistinguishable from a godan te-form, and when the verb continues into the
+        # て/で-auxiliary the "value" starts with bare て/で — real fact values never do. storing
+        # the split would corrupt knowledge with a non-word key and a fragment value (lying-class)
+        if value and value[:1] in ("て", "で") and (name + "って" + value) in text:
+            continue
         if (
             not personal_fact_key_name(name).startswith("好きな")
             and value not in PREFERENCE_PREDICATES
@@ -8116,6 +8122,21 @@ class Handler(BaseHTTPRequestHandler):
                 text, prompt_tokens, completion_tokens, finish_reason = "はい。", 0, 0, "stop"
             else:
                 text, prompt_tokens, completion_tokens, finish_reason = generate(prompt, max_tokens, temperature, memory_text, return_finish_reason=True)
+                # hallucinated ack guard: generation copies the trained write-ack (`はい。`) for
+                # statement-like inputs even when nothing was stored — the user believes the memory
+                # exists and every later query denies it (lying-class). a bare ack for a past-tense
+                # statement that parsed nowhere is never truthful — replace with the honest fallback
+                if (
+                    text.strip() in ("はい。", "はい")
+                    and not ack_intent
+                    and memory_text == ""
+                    and re.search(r"(?:た|ました|だ)(?:の)?。?$", last_user.strip())
+                    and not re.search(r"[?？]|っけ|かな", last_user)
+                    and len(last_user.strip()) >= 6
+                ):
+                    text = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+                    completion_tokens = len(encode(text))
+                    finish_reason = "stop"
             with EXPERIENCE_PATH.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"time": time.time(), "prompt": prompt, "response": text}, ensure_ascii=False) + "\n")
             self.send_json({

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#685時点)
+## 最新状態(2026-12-15、#686時点)
 
+- #686追加: te-form って fact-write steal修正(動詞て形をquotativeと誤分割しgarbage fact store+ack——二重lying) + hallucinated generative ack guard(parse不能writeに生成が無根拠ack——systemic misleading)。truthfulness直結の大きめ修正
 - #685追加: wo-drop が-stem verb steal修正——symptom frameのlazy topicが`鍋焦がした`等をnon-word topicに corrupt(潜伏型: write/query同じcorruptionでecho一致)。nominalizer-の confirmation strip併せて修正。objectless query vs object-ful memory照合はdesign-level backlog
 - #684追加: embedded-か yes/no recall query(`食べたか覚えてる？`)開通——stripは最上流(parse_experience_casual_query冒頭)に置かないとnegative-ending gateを通らずfake topic化する pipeline ordering の構造修正。positive/negative両開通
 - #683追加: weekday past write systemic circular-reject 修正——is_strictly_future_write_time で bare weekday を除外(12+ past-frame guard 共有)。progressive/occurrence/weather 等の weekday write が一括開通。progressive frame の weekday canonical は verbatim 保持(backlog)

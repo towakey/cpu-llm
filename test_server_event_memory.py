@@ -3026,6 +3026,22 @@ game685_ok = (
 )
 print("game685_ok:", game685_ok, repr(game685_echo))
 
+# game686: te-form って steal in fact writes — `電車止まってて会社休んだ` split at the verb's
+# te-form as if quotative, storing garbage fact 電車止ま=て会社休ん AND acking it (double lying).
+# guard: value starting bare て/で in a って-match is a verb continuity, never a fact.
+# hallucinated generative ack: unparsed past-tense writes must not get a bare `はい。`
+post("電車止まってて会社休んだ")
+game686_knowledge = dict(srv.knowledge_index)
+game686_resp = post("水道止まってて風呂入れなかった")
+post("犬はかわいい")
+game686_fact = post("犬は？")
+game686_ok = (
+    not any("止ま" in key or "休ん" in str(vals) for key, vals in game686_knowledge.items())
+    and game686_resp != "はい。"
+    and "かわいい" in game686_fact
+)
+print("game686_ok:", game686_ok, repr(game686_resp), repr(game686_fact))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5365,6 +5381,7 @@ result = {
     "game683_weekday_prog_ok": game683_ok,
     "game684_embedded_ka_ok": game684_ok,
     "game685_dropwo_ga_stem_ok": game685_ok,
+    "game686_te_form_fact_steal_ok": game686_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

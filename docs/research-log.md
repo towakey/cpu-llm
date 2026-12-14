@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #692: habitual place adjunct 開通(write+retrieval 両側)
+
+#691 の教訓適用で即発見: `毎日ジムでスクワットしてる` — write 側が place を index topic に融合(`ジムでスクワット`)。episodic progressive frame には place group があったが habitual 系にはなかった。place group 追加(freq+place+companion+activity の自然語順に対応)。
+
+retrieval 側も同時に修正必要だった: object slot の freq strip を freq+place+companion chain strip に拡張、habitual fallback 比較も同様に。verbatim surface 設計では adjunct は全て matcher が寛容する必要があることを再確認。negative control: 無関係 activity は reject 維持。
+
+validation: event suite 1300 bool keys false 0(1551 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #691: habitual+companion fusion 修正(#690 同クラス sweep)
 
 #690 の companion fusion は habitual frame にも存在した: `毎日弟とゲームしてる`/`毎日弟と野菜食べてる` が topic `弟とゲーム`/`弟と野菜` に融合。両 freq frame に companion group 追加。

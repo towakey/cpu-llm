@@ -3113,6 +3113,19 @@ game691_ok = (
 )
 print("game691_ok:", game691_ok, repr(game691_echo))
 
+# game692: habitual place adjunct — write side fused place into the index topic
+# (`毎日ジムでスクワットしてる` -> `ジムでスクワット`), and the matcher object slot/habitual
+# fallback likewise fused freq+place+companion. both sides now strip the adjunct chain
+post("毎日ジムでスクワットしてる")
+game692_echo = post("スクワットしてる？")
+game692_parse = srv.parse_event_write("毎日ジムでスクワットしてる")
+game692_ok = (
+    game692_parse is not None and game692_parse[0] == "スクワット"
+    and "スクワット" in game692_echo and "覚えていません" not in game692_echo and "知りません" not in game692_echo
+    and srv.parse_event_write("毎日ジムで弟とダーツしてる") is not None
+)
+print("game692_ok:", game692_ok, repr(game692_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5458,6 +5471,7 @@ result = {
     "game689_time_word_swallow_ok": game689_ok,
     "game690_prog_companion_ok": game690_ok,
     "game691_habitual_companion_ok": game691_ok,
+    "game692_habitual_place_ok": game692_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

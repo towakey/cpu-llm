@@ -2992,7 +2992,7 @@ def _parse_event_write_impl(content):
     # no inference to specific occurrences is ever made: a habitual memory is evidence of
     # the habit, not of any single event
     habitual = re.fullmatch(
-        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<activity>[^をはがにへ？\s、。]{1,10}?)(?P<verb>してる|している|してます|します)(?:の)?。?",
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<place>[^をはがにへ？\s、。]{1,10}?で)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<activity>[^をはがにへ？\s、。]{1,10}?)(?P<verb>してる|している|してます|します)(?:の)?。?",
         normalized,
     )
     if habitual and canonical_event_topic(habitual.group("activity")) is not None:
@@ -6743,8 +6743,12 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             # companion lead (`毎日弟とゲームしてる`): the companion is adjunct information the
             # verbatim echo carries — a plain query (`ゲームしてる？`) is truthfully answered by
             # the habit regardless of who joined, same design as the place strip above
-            habitual_compare = re.sub(r"^" + EVENT_COMPANION_CORE + r"と", "", habitual_event.group("habitual_rest"))
-            query_compare = re.sub(r"^" + EVENT_COMPANION_CORE + r"と", "", query_compare)
+            strip_habitual_adjuncts = lambda surface: re.sub(
+                r"^" + EVENT_COMPANION_CORE + r"と", "",
+                re.sub(r"^[^をはがにへ？\s、。]{1,10}?で", "", surface),
+            )
+            habitual_compare = strip_habitual_adjuncts(habitual_event.group("habitual_rest"))
+            query_compare = strip_habitual_adjuncts(query_compare)
             if habitual_compare == query_compare:
                 return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
@@ -6766,7 +6770,10 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # leaves the same empty slot, and the action comparison below is the real check
         strip_freq_companion = lambda surface: re.sub(
             r"^" + EVENT_COMPANION_CORE + r"と", "",
-            re.sub(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", "", surface or ""),
+            re.sub(
+                r"^[^をはがにへ？\s、。]{1,10}?で", "",
+                re.sub(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", "", surface or ""),
+            ),
         )
         freq_object_pair = bool(
             re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", query_parts[0] or "")

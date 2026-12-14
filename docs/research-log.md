@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #714: ついでに lead-strip corruption
+
+lead-adjunct probe で発見: `ついでにパン買った` → canonical `パンをでに買った`(nonsense——truth echo なので user-visible corruption)。bare `つい(?!さっき|に)` strip が ついでに の つい のみを食い、`でに` を表面に融合していた。`ついでに` を独立 entry 化+`つい(?!さっき|に|で)` guard で修正。ついに/つい/ついさっき の既存挙動は無退行を pin。
+
+validation: event suite 1323 bool keys false 0(1574 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #713: benefactive chain あげた
+
+family multi-turn probe で発見: `おもちゃ買ってあげた` が honest-None——wo-ful は parse 済みで、#666 の wo-drop chain tail alternation が くれた/もらった のみで あげた/あげました なし。doing-for-others は family self-log で くれた と同頻度。tail alternation に追加し開通。残: `帰りにおもちゃ買ってあげた` の lead-adjunct+chain 複合は honest-None(marginal)。
+
+validation: event suite 1322 bool keys false 0(1573 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #712: existence-drop adjunct extraction
+
+#711 の fuzz で発見: `駅で事故あった`/`仕事終わりに飲み会あった` が place/temporal adjunct を topic に融合して index(`駅で事故`)——echo は truthful だが plain query で到達不能な unreachable-memory(user-visible lying-by-omission)だった。occurrence frame の place-lead と同じ手法で adjunct を canonical prefix に抽出し、index key は bare noun に。`事故があった？` で `昨日駅で事故があった` と echo されることを確認。
+
+documented gap: drop 形 query(`事故あった？`)は依然 miss——raw-body fallback の surface match が adjunct を許容しない。query-side existence 正規化(drop→が-form)は raw-body path が original content を使う構造のため dispatcher 正規化では届かず、handler レベルの rewrite が必要——リスク評価して未着手。
+
+validation: event suite 1321 bool keys false 0(1572 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #711: positive existence が-drop 開通(#599 negative の部分的成功)
 
 #599 は occurrence verbs への あった 追加で negative echo を破壊し revert だったが、今回調査で**構造が変わっていた**ことを発見: positive existence frame(が-full・time 必須)は既に存在し、negative echo も positive query で正しく動いていた。gap は が-drop 形のみ——専用 drop frame を追加し canonical を が-full と同形にすることで matcher 変更不要で開通。これは #599 が指摘した正しい方向(dedicated frame)そのもの。

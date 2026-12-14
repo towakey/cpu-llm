@@ -3414,6 +3414,44 @@ game711_ok = (
 )
 print("game711_ok:", game711_ok, repr(game711_echo))
 
+# game712: existence-drop adjunct extraction — `駅で事故あった` fused place/temporal adjuncts
+# into the index key (`駅で事故`), unreachable by any plain query. extraction mirrors the
+# occurrence frame's place-lead handling: bare-noun index key, adjunct preserved in the
+# canonical prefix. documented gap: drop-form queries (`事故あった？`) still miss because the
+# raw-body fallback's surface match is unprepared for the adjunct — が-full queries reach
+post("昨日駅で事故あった")
+game712_echo = post("事故があった？")
+game712_ok = (
+    srv.parse_event_write("駅で事故あった") == ("事故", "駅で事故があった")
+    and srv.parse_event_write("仕事終わりに飲み会あった") == ("飲み会", "仕事終わりに飲み会があった")
+    and "駅で事故があった" in game712_echo
+)
+print("game712_ok:", game712_ok, repr(game712_echo))
+
+# game713: benefactive chain あげた — `おもちゃ買ってあげた` (doing-for-others is as frequent as
+# くれた in family self-log). the wo-ful form already parsed; the wo-drop chain tail alternation
+# had くれた/もらった but not あげた. 絵本 is a count-0 topic
+post("絵本買ってあげた")
+game713_echo = post("絵本買ってあげた？")
+game713_ok = (
+    srv.parse_event_write("おもちゃ買ってあげた") == ("おもちゃ", "おもちゃを買ってあげた")
+    and "絵本を買ってあげた" in game713_echo
+)
+print("game713_ok:", game713_ok, repr(game713_echo))
+
+# game714: ついでに corruption — bare つい(?!さっき|に) in the lead strip ate only つい from
+# `ついでにパン買った`, leaving `でに` fused into the canonical (`パンをでに買った` — nonsense).
+# fixed with ついでに as its own entry + つい(?!さっき|に|で) guard. ベーグル is a count-0 topic
+post("ついでにベーグル買った")
+game714_echo = post("ベーグル買った？")
+game714_ok = (
+    srv.parse_event_write("ついでにパン買った") == ("パン", "パンを買った")
+    and srv.parse_event_write("ついにパン買った") == ("パン", "パンを買った")
+    and srv.parse_event_write("ついさっきパン買った") == ("パン", "さっきパンを買った")
+    and "ベーグルを買った" in game714_echo
+)
+print("game714_ok:", game714_ok, repr(game714_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5782,6 +5820,9 @@ result = {
     "game709_daypart_compound_guard_ok": game709_ok,
     "game710_wodrop_lexicon_batch_ok": game710_ok,
     "game711_existence_drop_ok": game711_ok,
+    "game712_existence_adjunct_ok": game712_ok,
+    "game713_benefactive_ageta_ok": game713_ok,
+    "game714_tsuideni_ok": game714_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

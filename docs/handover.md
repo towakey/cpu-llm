@@ -3,8 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#711時点)
+## 最新状態(2026-12-15、#714時点)
 
+- #714追加: `ついでに` lead-strip corruption修正(bareついが`ついでに`を半stripし`でに`融合)。1323 keys false 0。ai-chat #714/id638
+- #713追加: benefactive chain あげた(`おもちゃ買ってあげた`)——wo-drop chain tailにくれた/もらったのみであげた欠落。family self-logで高頻度
+- #712追加: existence-drop adjunct extraction(`駅で事故あった`→topic=`事故`+canonical prefix `駅で`)——#711 frameのunreachable-memory修正。残edge: drop形query(`事故あった？`)はadjunct許容せずmiss(が-full queryは到達)
 - #711追加: **positive existence が-drop開通**(`昨日ミーティングあった`)——#599 negativeを専用drop frameで部分的成功(canonicalをが-fullと同形化しmatcher無変更)。sanctioned pin update 2件。残edge: drop形positive query+negative memoryのpolarity inversion(が-form依存)、timelessが-full inconsistent
 - #710追加: wo-drop lexicon batch(止めた/選んだ/詰めた/辞めた/決めた)——辞めたはcross-script lexicon hole。query確認タグ系(よね/でしょ/かな/っけ)は全開通確認。家出た/読み始めた系はdocumented backlog
 - #708追加: household wo-drop verbs(取り込んだ/掃いた/絞った/叩いた)。水やりはや-並列guard false positiveで見送り

@@ -1123,7 +1123,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰りに|つい(?!さっき|に))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰りに|ついでに|つい(?!さっき|に|で))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -2569,7 +2569,7 @@ def _parse_event_write_impl(content):
     # bounded to chains whose first verb is in the curated te-table — open verb capture would
     # fuse ordinary compounds (`見て回った` is not an object chain)
     wodrop_chain = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<agent>[^をはがにへ？\s、。]{1,10}が)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(list(EVENT_INTRANSITIVE_ACTION_TOPICS) + ["くれました", "くれた", "もらいました", "もらった"], key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<agent>[^をはがにへ？\s、。]{1,10}が)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(list(EVENT_INTRANSITIVE_ACTION_TOPICS) + ["くれました", "くれた", "もらいました", "もらった", "あげました", "あげた"], key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
         content.strip(),
     )
     if wodrop_chain and "を" not in content:
@@ -2811,10 +2811,21 @@ def _parse_event_write_impl(content):
         drop_time = existence_drop.group("time")
         if drop_time and is_future_write_time(drop_time):
             return None
-        existence_drop_surface = existence_drop.group("topic") + "が" + existence_drop.group("aru")
+        existence_drop_topic = existence_drop.group("topic")
+        # leading adjunct fusion (`駅で事故あった`/`仕事終わりに飲み会あった`): the topic charset
+        # allows で/に, so place/temporal adjuncts fuse into the index key — the echo is
+        # truthful but a plain `事故あった？` query can never reach it (unreachable memory,
+        # user-visible lying-by-omission). extract the adjunct into the canonical prefix like
+        # the occurrence frame's place-lead handling, keeping the index key the bare noun
+        existence_drop_adjunct = ""
+        adjunct_lead = re.match(r"^(?P<adj>[^を、。が]{1,10}(?:上がり|終わり|帰り)に|[^を、。が]{1,10}で)(?P<rest>[^を、。が]{2,})$", existence_drop_topic)
+        if adjunct_lead:
+            existence_drop_adjunct = adjunct_lead.group("adj")
+            existence_drop_topic = adjunct_lead.group("rest")
+        existence_drop_surface = existence_drop_adjunct + existence_drop_topic + "が" + existence_drop.group("aru")
         if drop_time:
             existence_drop_surface = canonical_time_word(drop_time) + existence_drop_surface
-        return existence_drop.group("topic"), existence_drop_surface
+        return existence_drop_topic, existence_drop_surface
     # negative existence (`昨日卵がなかった`/`卵もなかった`): unlike positive あった the negative
     # past is unambiguously episodic even timeless (no habitual reading), so the time word is
     # optional. も is the additive variant of the same statement. present ない is a current

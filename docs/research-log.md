@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #707: あとで connective strip corruption 修正
+
+multi-turn probe( social/future シナリオ)で発見: future-plan 会話で `あとでスーパー寄る` が **`明日でスーパーに寄る予定` という nonsense canonical で topic `でスーパー` に index** される user-visible corruption。原因: DISCOURSE_TIME_CONNECTIVE_RE の bare あと に で/から/は の lookahead guard がなく、`あと` だけ剥がれて粒子 `で` が残る。interjection strip 側(1385)には既に guard があった——片側だけの修正漏れ。guard 追加で honest-None に。connective 用法(`あと映画見る`)は生存確認。
+
+併せて修正: **query-side ごはん→ご飯 正規化**——#706 の write-side 修正で記憶は正しく index されるようになったが、ひらがな query `朝ごはん食べた？` は内部 は で query-frame charset を破断し write-reparse fallback に届かず honest-None だった(kanji query は echo——script で応答が変わる inconsistent coverage)。positive/negative 両 dispatcher の先頭で正規化。fixture は save/restore 方式(朝ご飯は既存 fixture で使用中——live mutable list なので list()/dict() copy で capture)。
+
+残 backlog: bare future movement(`スーパー寄る` time なし)、`あとで` の relative-future time word としての正式対応(現状 honest-None)。
+
+validation: event suite 1316 bool keys false 0(1567 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #706: occurrence mid-position adverb strip + 残った lexicon
 
 probe(回復シナリオ)で発見: `風邪やっと治った` が topic `風邪やっと` に融合 corruption——lead adverb strip(#546等)は文字列先頭のみカバーし、topic 後の mid-position は素通しだった。occurrence frame consumer で topic 末尾の やっと/ようやく/ついに/遂に/結局 を strip。bare-adverb objectless 入力(`やっと治った`)は strip で空になり honest-None 維持。併せて 残った/残りました/残ってた/残っていた を occurrence lexicon に追加(`シチュー残った`/`仕事残ってた` 開通)。

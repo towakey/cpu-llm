@@ -3534,7 +3534,11 @@ def parse_movement_future_write(normalized):
     return topic, event
 
 
-DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで|そのあと|その後|あと|それと)[、]?")
+# bare あと carries the time reading when followed by で/から/は (`あとで寄る` = later) —
+# stripping it there leaves the particle as a garbage topic prefix (`でスーパー`) behind an
+# inherited time frame (`明日でスーパーに寄る予定` — nonsense canonical, user-visible corruption).
+# same guard as the iterative interjection strip
+DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで|そのあと|その後|あと(?!で|から|は)|それと)[、]?")
 
 
 def parse_event_write_multi(content):
@@ -6340,6 +6344,7 @@ def retimed_event_text(event, time_word, count=None):
 
 
 def parse_negative_casual_event_query(content):
+    content = content.replace("ごはん", "ご飯")
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
@@ -6654,6 +6659,11 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
+    # ごはん→ご飯: same script normalization as the write side — the write canonicalizes to
+    # ご飯, so a hiragana query must meet it there. without this the は inside ごはん broke
+    # every query-frame charset before the write-reparse fallback could run: memory existed
+    # but the hiragana query fell to honest-None (a query-side coverage hole of the #706 fix)
+    content = content.replace("ごはん", "ご飯")
     # っけ recall ending must go first: the infix/leading question-word strips below anchor
     # on た directly before ？, so a surviving っけ (`ドライブ誰と行ったっけ？`) defeats the
     # lookahead and the adjunct fabricates into the query surface — a lying denial for

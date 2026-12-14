@@ -3319,6 +3319,42 @@ game706_ok = (
 )
 print("game706_ok:", game706_ok, repr(game706_echo))
 
+# game707: `あとでスーパー寄る` in a future-plan discourse — the time connective regex stripped
+# bare あと (no で/から/は lookahead, though the interjection strip already had the guard),
+# leaving `でスーパー寄る` — memory indexed under garbage topic `でスーパー` with nonsense
+# canonical `明日でスーパーに寄る予定` (user-visible corruption). guarded connective now keeps
+# the input honest-None; the connective reading `あと映画見る` still strips. スーパー is a
+# count-0 topic noun in this file
+post("明日ドラッグストア行く")
+game707_write = post("あとでスーパー寄る")
+game707_query = post("スーパー寄る？")
+game707_corrupt_topics = [k for k in srv.experience_index if k.startswith("で")]
+game707_corrupt_events = [e for es in srv.experience_index.values() if isinstance(es, list) for e in es if isinstance(e, str) and "明日で" in e]
+game707_ok = (
+    not game707_corrupt_topics and not game707_corrupt_events
+    and "明日で" not in game707_query
+    and re.match(r"^(?:あと(?!で|から|は))", "あと映画見る") is not None
+)
+print("game707_ok:", game707_ok, repr(game707_query), game707_corrupt_topics, game707_corrupt_events)
+
+# game707b: query-side ごはん→ご飯 normalization — the #706 write-side fix left a query hole:
+# memory stored under 朝ご飯 but the hiragana query `朝ごはん食べた？` broke every query-frame
+# charset on the internal は before the write-reparse fallback, falling to honest-None while
+# the kanji query echoed. both dispatchers now normalize like the write side. 朝ご飯 is a
+# count-0 topic in this file (昼ご飯/ご飯 bare are used, 朝ご飯 is not)
+game707b_saved = list(srv.experience_index.get("朝ご飯", []))
+game707b_saved_counts = dict(srv.experience_index.get("__counts__", {}))
+post("それから一緒に朝ごはん食べた")
+game707b_hira = post("朝ごはん食べた？")
+game707b_kanji = post("朝ご飯食べた？")
+# collision hygiene: 朝ご飯 is used by earlier fixtures — restore the pinned list and counts
+# (the index stores live mutable lists, so capture with list()/dict() copies before writing)
+srv.experience_index["朝ご飯"] = game707b_saved
+if "__counts__" in srv.experience_index:
+    srv.experience_index["__counts__"] = game707b_saved_counts
+game707b_ok = "一緒に食べた" in game707b_hira and "一緒に食べた" in game707b_kanji
+print("game707b_ok:", game707b_ok, repr(game707b_hira), repr(game707b_kanji))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5679,6 +5715,8 @@ result = {
     "game704_cross_script_noun_ok": game704_ok,
     "game705_cooking_wodrop_ok": game705_ok,
     "game706_occurrence_adverb_nokotta_ok": game706_ok,
+    "game707_atode_connective_guard_ok": game707_ok,
+    "game707b_gohan_query_normalization_ok": game707b_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

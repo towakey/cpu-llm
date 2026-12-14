@@ -5,6 +5,7 @@
 
 ## 最新状態(2026-12-15、#725時点)
 
+- 未着手backlog(#725 probe 発見): time-less casual negative write(`朝ご飯食べなかった`/`ジム行ってない`)——negative frame が time anchor 必須(#719)で reject され、object 系は positive wo-drop path に落ちる hybrid(`今日ご飯を食べなかった` canonical で 朝 喪失+positive index——canonical 自体は truthful だが negative-memory 系の query 到達性なし)。movement 系は完全 honest-None。修復には negative frame の time-less 許容か positive path での negative-action 除外が必要——設計級
 - #725追加: ni-drop quantity fusion(`3回ジム行った`→topic `3回ジム` unreachable+doubling echo)をexistence-drop手法で抽出。ai-chat #725/id649
 - #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648
 - #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647

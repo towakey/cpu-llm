@@ -7141,6 +7141,11 @@ def parse_future_yesno_plan_query(content):
     # future intent. bare ichidan future (`捨てる？`) is the accepted casualty
     if not match.group("time") and ("ことある" in match.group("verb") or re.search(r"(?:てる|ている|てた|ていた|んでる|んでた)$", match.group("verb"))):
         return None
+    # benefactive request endings (`犬を教えてくれる？`/`説明してもらえる？`) are requests for
+    # information, not yes/no questions about the user's plans — the fact-query path owns
+    # them; capturing them here answers a knowledge request with a schedule denial (lying class)
+    if re.search(r"て(?:くれる|くれ|もらえる|もらえます|ください|ほしい|ちょうだい|いただけます)(?:か)?$", match.group("verb")):
+        return None
     return match.group("time"), obj, match.group("verb")
 
 

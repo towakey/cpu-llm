@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #694: benefactive request は plan yes/no query ではない(realworld FAIL 根治)
+
+realworld stress で長期間 FAIL していた `犬を教えてくれる？`/`犬について教えてもらえる？` 系5件の根因を特定修正: parse_future_yesno_plan_query が request-benefactive 形(`てくれる/てもらえる/てください/てほしい`)を plan query の動詞として capture し、知識リクエストに **schedule denial** を返していた(lying class——応答 type が完全に間違い)。`Xを教えて` 単独では正しく動いていたため検出が遅れた。
+
+修正: verb capture が benefactive request 接尾辞で終わる場合は None を返し fact-query path に委譲。ambiguous な構文(「犬について教えてくれる?」=过去の確認とも読める)だが、孤立発話では request 読みが支配的。plan yes/no query は無退行を確認。
+
+validation: event suite 1302 bool keys false 0(1553 checks)、realworld stress FAIL 5→0、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #693: object-habitual place adjunct + matcher strip の remainder 検証
 
 #692 の続き: object-ful habitual(`毎朝駅で新聞読んでる`)にも place fusion が残っていた——object frame に place group がなく index topic が `駅で新聞` に corrupt。place group 追加。

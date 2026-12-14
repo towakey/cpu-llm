@@ -3140,6 +3140,18 @@ game693_ok = (
 )
 print("game693_ok:", game693_ok, repr(game693_echo))
 
+# game694: benefactive request endings (`Xを教えてくれる？`) are knowledge requests, not plan
+# yes/no queries — parse_future_yesno_plan_query captured them and answered with a schedule
+# denial (lying class). guard rejects the benefactive shapes so the fact-query path owns them
+post("犬は大型の哺乳類")
+game694_echo = post("犬を教えてくれる？")
+game694_echo2 = post("犬について教えてもらえる？")
+game694_ok = (
+    "大型の哺乳類" in game694_echo and "大型の哺乳類" in game694_echo2
+    and "予定" not in game694_echo and "予定" not in game694_echo2
+)
+print("game694_ok:", game694_ok, repr(game694_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5487,6 +5499,7 @@ result = {
     "game691_habitual_companion_ok": game691_ok,
     "game692_habitual_place_ok": game692_ok,
     "game693_object_habitual_place_ok": game693_ok,
+    "game694_benefactive_request_ok": game694_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

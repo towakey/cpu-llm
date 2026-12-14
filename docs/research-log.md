@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #672: negative query の-form + hedge——`食べなかったの？`/`なんか食べなかった？`
+
+negative query probe で発見: negative path は positive とは別経路で同じ gap を持っていた。(1) `(?:の)?` が gate regex(topic intent 判定)と parse 両方に無く `食べなかったの？` が経路に enter すらしない構造、(2) hedge strip が無く `なんか食べなかった？` が fabricate。両方修正。残: `食べてない？` は negative-completion/completive の semantics 差で design-level(strict には別物、denial は保守側)、`映画観なかった` negative cross-script、`ずにいた` ず-form、`んだ` 変種——skip。
+
+### validation
+
+- event suite 1280 bool keys false 0(1531 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #671: 誰に recipient query strip——`誰に電話した？` lying-class 修正
 
 wh query probe で発見: `誰に` recipient query が全形 denial(lying-class)。strip 3箇所(leading/infix/ADJUNCT_LEAD)に 誰と はあるのに 誰に が無かった——dative recipient は高頻度で実運用直結。echo は recipient を含む truthful surface を返す既存設計に乗るだけ。残 MISS: `電話したの誰に？`/`した日いつ？` 語順変種、`っけな`/`いつだっけX` 稀有形、`電話していつ？` progressive+wh——marginal で skip。

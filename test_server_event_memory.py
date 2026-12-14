@@ -2826,6 +2826,20 @@ game671_ok = (
 )
 print("game671_ok:", game671_ok, repr(game671_echo), repr(game671_echo2), repr(game671_echo3))
 
+#672 negative query の-form + hedge——`ピーマン食べなかったの？`/`なんか食べなかった？`。
+# negative path は positive とは別経路で、(の)? と hedge strip が無かった。
+# gate regex(6260)にも (の)? が無く enter すらしなかった構造。
+post("昨日ピーマン食べなかった")
+game672_echo = post("ピーマン食べなかったの？")
+game672_echo2 = post("ピーマンなんか食べなかった？")
+game672_echo3 = post("ピーマン食べなかった？")
+game672_ok = (
+    "昨日ピーマンを食べなかった" in game672_echo
+    and "昨日ピーマンを食べなかった" in game672_echo2
+    and "昨日ピーマンを食べなかった" in game672_echo3
+)
+print("game672_ok:", game672_ok, repr(game672_echo), repr(game672_echo2), repr(game672_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5151,6 +5165,7 @@ result = {
     "game669_queryform_ok": game669_ok,
     "game670_hedge_ok": game670_ok,
     "game671_dareni_ok": game671_ok,
+    "game672_negquery_ok": game672_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -6186,9 +6186,12 @@ def retimed_event_text(event, time_word, count=None):
 def parse_negative_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
-    if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:か)?？$", content):
+    if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         return None
-    probe = re.sub(r"(?:か)?？$", "", content)
+    probe = re.sub(r"(?:の)?(?:か)?？$", "", content)
+    # hedge particles (`納豆なんか食べなかった？`) — same class as the positive path: the hedge
+    # broadens the question, the plain negative memory is a truthful answer
+    probe = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて|だって|ぐらい|くらい|でも)(?=[^？]{0,15}(?:なかった|ませんでした|てない|ていない)$)", "", probe)
     # aspect adverbs (`まだ宿題やってない？`/`宿題まだやってない？`): the write side strips these
     # only at sentence start, but the negative-query path prepends a frame (`昨日まだ…`) which
     # defeats that anchor and fuses the adverb into the topic — retrieval then denies a memory
@@ -6254,7 +6257,7 @@ def parse_experience_casual_query(content):
     # with an indexed one mis-segments to the indexed topic
     # exact negative-surface confirmation (`行かなかった？`) is memory-guided: negative
     # memory does not imply positive occurrence, so match only the stored negative surface
-    if re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:か)?？$", content):
+    if re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         for topic, events in experience_index.items():
             if topic.startswith("__"):
                 continue

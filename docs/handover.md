@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#687時点)
+## 最新状態(2026-12-15、#688時点)
 
+- #688追加: hiragana語内particle peel一般化——`コンビニでおにぎり買った`がplace chainに語内のにを食われgarbage canonicalをtruth echoしていた重大lying-class。segment-exact peelで再融合、を-frame/wo-drop両経路に適用。残件: 2字object(うに)の別corruption backlog
 - #687追加: te-continuity fragment topic根治——parse_event_write wrapper化しtopic先頭のひらがなて/で+漢字を一律reject(lazy charsetがて/でを除外しないsystematic hole)。再帰にも一律適用、将来のframe追加にも自動防護
 - #686追加: te-form って fact-write steal修正(動詞て形をquotativeと誤分割しgarbage fact store+ack——二重lying) + hallucinated generative ack guard(parse不能writeに生成が無根拠ack——systemic misleading)。truthfulness直結の大きめ修正
 - #685追加: wo-drop が-stem verb steal修正——symptom frameのlazy topicが`鍋焦がした`等をnon-word topicに corrupt(潜伏型: write/query同じcorruptionでecho一致)。nominalizer-の confirmation strip併せて修正。objectless query vs object-ful memory照合はdesign-level backlog

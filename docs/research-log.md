@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #688: hiragana object-internal particle peel 一般化(おにぎり corruption 根治)
+
+multi-turn probe(通勤シナリオ)で重大な lying-class 発見: `朝コンビニでおにぎり買った` → echo `今日ぎりをコンビニでおに買った` —— place chain が おにぎり の語内 に を adjunct として消費し garbage canonical を**truth として echo**。#646 のおでん修正は を-frame のみかつ fullmatch だったため、(a) katakana place との chain(コンビニで+おに)で回避、(b) wo-drop 経路は無防備、の2つの穴が残っていた。
+
+修正: peel を segment-exact に一般化——place chain の末尾がひらがな adjunct(内部に で/に/へ を含まない 1-6 字+particle)なら語内 particle として topic に再融合し、chain 上の本物の place(コンビニで)は温存。shared helper(_refuse_trailing_hiragana_place)として module 級に置き を-frame/wo-drop 両経路に適用。うちで/いえで のひらがな home place は従来設計どおり fusion 側の casualty(両経路で一貫)。
+
+残件: `朝市場でうに買った`(2字 object)が topic `買い` に corrupt する別 bug を発見——drop-wo 以外の frame 由来、未調査(backlog)。
+
+validation: event suite 1296 bool keys false 0(1547 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #687: te-continuity fragment topic 根治(wrapper guard)
 
 #686 の class sweep で発見: `本読んでて寝落ちした`(て補助連鎖)が topic `て寝落ち` という fragment に corrupt——lazy charset は を/は/が/に/へ を除外するが て/で を除外しない systematic hole。index が non-word になり自然 query では到達不能(lying-class)。

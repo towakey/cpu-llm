@@ -3056,6 +3056,22 @@ game687_ok = (
 )
 print("game687_ok:", game687_ok, repr(game687_corrupt), repr(game687_legit))
 
+# game688: hiragana object-internal particle peel — `コンビニでおにぎり買った` split おにぎり
+# at its に into a fake place chain, canonicalizing garbage (`ぎりをコンビニでおに買った`) that
+# was then echoed as truth (lying-class). segment-exact peel re-fuses the noun and keeps the
+# real place. applies to both を-frame (generalized from #646) and wo-drop path
+post("朝コンビニでおにぎり買った")
+game688_echo = post("おにぎり買ったっけ？")
+game688_parse_drop = srv.parse_event_write("朝公園でおにぎり買った")
+game688_parse_wo = srv.parse_event_write("朝コンビニでおにぎりを買った")
+game688_ok = (
+    "おにぎりを" in game688_echo and "ぎりをコンビニでおに" not in game688_echo and "覚えていません" not in game688_echo
+    and game688_parse_drop is not None and game688_parse_drop[0] == "おにぎり" and "公園で" in game688_parse_drop[1]
+    and game688_parse_wo is not None and game688_parse_wo[0] == "おにぎり" and "コンビニで" in game688_parse_wo[1]
+    and srv.parse_event_write("昨日おでんを食べた") is not None
+)
+print("game688_ok:", game688_ok, repr(game688_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5397,6 +5413,7 @@ result = {
     "game685_dropwo_ga_stem_ok": game685_ok,
     "game686_te_form_fact_steal_ok": game686_ok,
     "game687_te_fragment_topic_ok": game687_ok,
+    "game688_hiragana_place_peel_ok": game688_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -2449,6 +2449,40 @@ ARRANGED_FUTURE_VERBS = {
 }
 
 
+class _RefusedPlaceMatch:
+    # object-internal particle re-fusion shim: a hiragana "place" adjunct (おに/おで) is a noun
+    # fragment, never a location — the trailing segment re-fuses into the topic and the real
+    # place chain (if any) survives. overrides only topic/place lookups on the wrapped match
+    __slots__ = ("_m", "_topic", "_kept_place")
+
+    def __init__(self, m, topic, kept_place=None):
+        self._m, self._topic, self._kept_place = m, topic, kept_place
+
+    def group(self, name, *args):
+        if name == "topic":
+            return self._topic
+        if name == "place":
+            return self._kept_place
+        return self._m.group(name, *args)
+
+    def groupdict(self):
+        d = self._m.groupdict()
+        d["place"] = self._kept_place
+        d["topic"] = self._topic
+        return d
+
+
+def _refuse_trailing_hiragana_place(match):
+    if not match or not match.groupdict().get("place") or match.groupdict().get("subject"):
+        return match
+    trailing = re.search(r"((?:(?![でにへ])[ぁ-んー]){1,6}(?:で|に|へ))$", match.group("place"))
+    if not trailing:
+        return match
+    seg = trailing.group(1)
+    kept = match.group("place")[:-len(seg)] or None
+    return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
+
+
 def parse_event_write(content):
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
@@ -3192,33 +3226,12 @@ def _parse_event_write_impl(content):
     # reject into honest fallback instead of indexing a garbage fused topic behind a false ack
     if match and re.search(r"[^てで][てで].", match.group("topic")):
         match = None
-    if match and match.groupdict().get("place") and not match.groupdict().get("subject") and re.fullmatch(r"[ぁ-んー]{1,6}(?:で|に|へ)", match.group("place")):
-        # hiragana-only "places" are object-internal particles, never real locations — real
-        # pre-object places are proper nouns written in kanji/katakana (`図書館で`), while
-        # `おでんを食べた` backtracks into place `おで` + garbage topic `ん`. re-fuse the
-        # contiguous object or the memory indexes under a fragment no query can reach
-        fused_topic = match.group("place") + match.group("topic")
-
-        class _RefusedObjectMatch:
-            __slots__ = ("_m", "_topic")
-
-            def __init__(self, m, topic):
-                self._m, self._topic = m, topic
-
-            def group(self, name, *args):
-                if name == "topic":
-                    return self._topic
-                if name == "place":
-                    return None
-                return self._m.group(name, *args)
-
-            def groupdict(self):
-                d = self._m.groupdict()
-                d["place"] = None
-                d["topic"] = self._topic
-                return d
-
-        match = _RefusedObjectMatch(match, fused_topic)
+    if match and match.groupdict().get("place") and not match.groupdict().get("subject") and re.search(r"(?:(?![でにへ])[ぁ-んー]){1,6}(?:で|に|へ)$", match.group("place")):
+        # hiragana-only trailing "place" adjuncts are object-internal particles, never real
+        # locations (`おでんを食べた` -> place おで + topic ん without the re-fuse). real pre-object
+        # places are proper nouns in kanji/katakana. the peel is segment-exact so a chained real
+        # place survives (`コンビニでおにぎり…` keeps コンビニで)
+        match = _refuse_trailing_hiragana_place(match)
     if match and not is_future_time_word(match.group("time") or ""):
         topic = canonical_event_topic(match.group("topic"))
         if topic is None:
@@ -3319,6 +3332,7 @@ def _parse_event_write_impl(content):
         if drop_wo and re.search(r"[^てで][てで].", drop_wo.group("topic")):
             drop_wo = None
         if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
+            drop_wo = _refuse_trailing_hiragana_place(drop_wo)
             drop_topic_raw = drop_wo.group("topic")
             # same dative-additive fusion as the suru frame (`妹にも貸した` -> topic `も貸`):
             # strip only behind a particle-ending place so も-initial nouns stay intact

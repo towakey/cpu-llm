@@ -2897,6 +2897,20 @@ game676_ok = (
 )
 print("game676_ok:", game676_ok, repr(game676_echo), repr(game676_echo2), repr(game676_echo3))
 
+#677 duration-start corruption 修正 + progressive-past loop——`朝からXしてた` は
+# bare daypart strip が 朝 だけ消費し から が topic に融合(`から編み物`)する corruption だった。
+# duration-start は design 上 fuzzy-span で reject(pins 806/824)なので、corruption だけ除去し
+# 正直な reject に統一。progressive-past write→`してた？` query loop は開通を確認。
+# `した？` non-progressive query は aspect mismatch で honest fallback——design-level documented。
+post("昨日編み物してた")
+game677_echo = post("編み物してた？")
+game677_rejected = srv.parse_event_write("朝から編み物してた") is None
+game677_ok = (
+    "編み物してた" in game677_echo and "覚えていません" not in game677_echo
+    and game677_rejected
+)
+print("game677_ok:", game677_ok, repr(game677_echo), game677_rejected)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5227,6 +5241,7 @@ result = {
     "game674_itsugoro_ok": game674_ok,
     "game675_barefuture_ok": game675_ok,
     "game676_negprog_ok": game676_ok,
+    "game677_asakara_ok": game677_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

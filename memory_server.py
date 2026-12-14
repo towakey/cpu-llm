@@ -2531,6 +2531,10 @@ def parse_event_write(content):
     # convention as the delimited forms (`昼にラーメン食べた`→今日). lexical compounds
     # (朝食/夜食/夜空) are objects and stay untouched
     bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は])", normalized)
+    if bare_daypart and normalized[bare_daypart.end():].startswith("から"):
+        # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
+        # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
+        return None
     if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
         if DISCOURSE_FRAME_ADJACENT or DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()):
             # discourse frame active (`朝ジョギングもした` in a 昨日-framed exchange): the

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #677: duration-start corruption 修正 + progressive-past loop
+
+probe で発見: `朝から掃除してた` が bare daypart strip により topic `から掃除` に corruption(lying-class)。duration-start は design 上 fuzzy-span で deliberate reject(pins: temporal_source_rejected/source_only_temporal_rejected)だが、progressive chain parse が から を topic に吸収して reject を迂回していた。daypart strip 前に から remainder を検出し return None で正直な reject に統一。ついでに progressive-past(`昨日編み物してた`)write→`してた？` query loop の開通を確認。`した？` non-progressive query が progressive memory を denial するのは aspect mismatch——echo すべきかは design-level として documented(honest fallback 側で安全)。併せて probe 済み gap: 状態形容詞 past(`パソコン重かった`)、`ずっと家にいた` existence-duration、`財布忘れて出かけた` 異種動詞 chain——いずれも write-side reject(正直側)。
+
+### validation
+
+- event suite 1285 bool keys false 0(1536 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #676: negative-progressive query contradiction echo——`ヨガしてない？`/`バナナ食べてない？`
 
 probe で発見した lying-class: positive habitual memory(`毎朝ヨガしてる`)存在下で negative-progressive query(`ヨガしてない？`)が denial。negative_positive_correction_match は correction semantics 用に past-tense のみ許容し progressive positive を reject していた。query path に allow_progressive=True を追加: (1) suru frame は してる/している を許容、(2) object/intransitive/movement frame は aspectual ending strip 後に比較、(3) splitter が progressive を parse できない object-ful は freq lead+particles+aspectual strip の flat equality fallback。truthful contradiction echo(記憶をそのまま返す——premise の否定になる)で true negative は honest fallback 維持。correction write path は default False で影響なし。

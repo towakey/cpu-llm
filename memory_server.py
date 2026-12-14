@@ -2489,6 +2489,12 @@ class _RefusedPlaceMatch:
 def _refuse_trailing_hiragana_place(match):
     if not match or not match.groupdict().get("place") or match.groupdict().get("subject"):
         return match
+    # temporal-nominal adjuncts (`風呂上がりに`/`仕事終わりに`/`学校の帰りに`): the trailing
+    # hiragana segment IS part of the time noun, not a fragmented object noun — peeling it
+    # tears the word apart (`がりにビール` garbage topic, corruption class). the unpeeled
+    # surface stays truthful (`ビールを風呂上がりに飲んだ` preserves the adjunct verbatim)
+    if re.search(r"(?:上がりに|終わりに|帰りに|あがりに|おわりに|かえりに|前に|後に)$", match.group("place")):
+        return match
     trailing = re.search(r"((?:(?![でにへ])[ぁ-んー]){1,6}(?:で|に|へ))$", match.group("place"))
     if not trailing:
         return match

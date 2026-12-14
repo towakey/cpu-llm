@@ -3234,6 +3234,18 @@ game700_ok = (
 )
 print("game700_ok:", game700_ok, repr(game700_echo))
 
+# game701: temporal-nominal adjuncts must not peel — `風呂上がりにビール飲んだ` had the #688
+# hiragana-place peel tear 上がり apart into garbage topic `がりにビール` (severe corruption:
+# ack returned, memory nonsense). the unpeeled parse keeps the adjunct verbatim and truthful
+post("風呂上がりにビール飲んだ")
+game701_echo = post("ビール飲んだ？")
+game701_parse = srv.parse_event_write("風呂上がりにビール飲んだ")
+game701_ok = (
+    game701_parse is not None and game701_parse[0] == "ビール"
+    and "風呂上がりに" in game701_echo
+)
+print("game701_ok:", game701_ok, repr(game701_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5588,6 +5600,7 @@ result = {
     "game698_clock_topic_guard_ok": game698_ok,
     "game699_manner_movement_ok": game699_ok,
     "game700_object_chain_retrieval_ok": game700_ok,
+    "game701_temporal_nominal_peel_ok": game701_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

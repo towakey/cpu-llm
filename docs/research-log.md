@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #701: temporal-nominal adjunct は peel しない(風呂上がりに corruption)
+
+probe 発見: `風呂上がりにビール飲んだ` → topic `がりにビール` + surface `がりにビールを風呂上飲んだ` の **severe corruption**(ack は返るが記憶は nonsense)。#688 の hiragana-place peel が temporal nominal `上がりに` を noun fragment と誤認し語を引き裂いていた。drop-wo regex 自体は正しく parse していたため canonicalization 段の corruption として検出が遅れた型。
+
+修正: peel に temporal-nominal exemption(`上がりに/終わりに/帰りに/前に/後に` 終わりの place は剥がさない)。unpeeled surface は adjunct を verbatim 保持し truthful。`おにぎり` の正規 peel は無退行。
+
+coverage backlog(全て honest-None で corruption なし): temporal-nominal+movement(`仕事終わりにジム行った`)、te-form+すぐ(`起きてすぐ水飲んだ`)、`X前に`+intransitive(`朝ごはん前に走った`)、`のど渇いた` symptom contraction。これらは adjunct を時間式として扱う設計が必要。
+
+validation: event suite 1309 bool keys false 0(1560 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #700: object-first chain retrieval(薬飲んで寝た → 薬飲んだ？)
 
 probe 発見: `薬飲んで寝た` は write も正しく canonical(`薬を飲んで寝た`)なのに `薬飲んだ？` が denial——**user-visible lying**。原因: naive parts split が chain の te-form を object slot(`飲んで`)、tail 動詞を action slot(`寝た`)に入れるため、first-action query が action 比較で落ちる。chain-aware matcher は intransitive chain(action slot の chain)のみ対応で object-first chain は盲点だった。

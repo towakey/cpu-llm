@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #685: wo-drop が-stem verb steal 修正(`鍋焦がした` symptom frame 横取り)
+
+probe(夕飯シナリオ)で発見: `昨日ハンバーグ焦がした` が topic `ハンバーグ焦` という non-word に corrupt——symptom frame の lazy topic+`がした` 動詞列挙が、がを語幹に含む drop-wo 動詞(焦がした/倒した/直した等)の object write を横取り。index が non-word になるため**いかなる自然 query でも到達不能**な lying-class corruption。#583 の pin(鍋焦がした)も実は corrupt したまま通っていた(write/query が同じ corruption を共有し echo が一致する潜伏型)。
+
+guard: symptom verb が した/しました のとき、body が object+drop-wo 動詞に再分割できるなら drop-wo に譲る。legit symptom(`頭痛がした`)は影響なし。
+
+併せて修正: nominalizer-の confirmation(`焦がしたの覚えてる？`)—— の が topic に融合するのを strip(た/だ anchor で名詞のは無傷)。ただし objectless query vs object-ful memory の照合自体は design-level gap で honest fallback のまま(backlog)。
+
+validation: event suite 1293 bool keys false 0(1544 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #684: embedded-か yes/no recall query (`食べたか覚えてる？`) 開通 + pipeline gate ordering 修正
 
 probe(雪の日シナリオ)で発見: `読書してたか覚えてる？` — yes/no 確認の embedded-か 形(か名詞化+覚えてる frame、casual で中頻度)が全落ち。positive/negative 両方で body 全体が fake topic(`食べなかったか`)に製造され lying-class denial。

@@ -3013,6 +3013,19 @@ game684_ok = (
 )
 print("game684_ok:", game684_ok, repr(game684_pos), repr(game684_neg), repr(game684_unknown))
 
+# game685: wo-drop verb stems containing が (`鍋焦がした` = object+焦がした) were stolen by the
+# symptom frame's lazy topic (`鍋焦` non-word) — memory unreachable by any natural query.
+# guard defers to drop-wo when the body resegments as object+drop-wo verb
+post("昨日タルト焦がした")
+game685_echo = post("タルト焦がしたっけ？")
+game685_parse = srv.parse_event_write("昨日ハンバーグ焦がした")
+game685_ok = (
+    "タルトを焦がした" in game685_echo and "覚えていません" not in game685_echo
+    and game685_parse is not None and game685_parse[0] == "ハンバーグ" and "を焦がした" in game685_parse[1]
+    and srv.parse_event_write("昨日頭痛がした") is not None
+)
+print("game685_ok:", game685_ok, repr(game685_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5351,6 +5364,7 @@ result = {
     "game682_clock_drop_ok": game682_ok,
     "game683_weekday_prog_ok": game683_ok,
     "game684_embedded_ka_ok": game684_ok,
+    "game685_dropwo_ga_stem_ok": game685_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

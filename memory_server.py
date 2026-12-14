@@ -2981,6 +2981,16 @@ def parse_event_write(content):
     # stem. without the guard the symptom frame hijacks them into person-topic events
     if symptom and re.fullmatch(EVENT_COMPANION_CORE, symptom.group("topic")):
         symptom = None
+    # wo-drop object writes whose verb contains が (`鍋焦がした` = object 鍋 + verb 焦がした):
+    # the が is inside the transitive verb stem, not a subject particle — the symptom frame's
+    # lazy topic swallows the stem (`鍋焦`) and the memory indexes under a non-word, unreachable
+    # by any natural query. when the body resegments as object+drop-wo verb, defer to drop-wo
+    if symptom and symptom.group("verb") in ("した", "しました"):
+        symptom_body = (symptom.group("topic") or "") + "が" + symptom.group("verb")
+        for drop_verb in EVENT_DROP_WO_ACTIONS:
+            if symptom_body.endswith(drop_verb) and len(symptom_body) > len(drop_verb) and drop_verb.endswith(symptom.group("verb")):
+                symptom = None
+                break
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None
@@ -6254,6 +6264,10 @@ def parse_experience_casual_query(content):
     # negative-ending gate below — unstripped, the form fails the negative gate and falls
     # through to the generic head regex, which fabricates the whole body into the topic
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
+    # nominalizer-の confirmation (`焦がしたの覚えてる？`): the の nominalizes the verb phrase —
+    # unstripped it fuses into the topic (`焦がしたの`) and denies memories that exist.
+    # anchored on た/だ so noun-の (`父の`) is untouched
+    content = re.sub(r"(?<=[ただ])の覚えて", "覚えて", content)
     # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #730: copula-plan cancellation index key
+
+#728/#729 で開通した copula-plan に cancellation が効かない相互作用 bug を修正: frame の index key が `Xの予定` だったため、cancellation lookup(`映画はやめた` → experience_index.get("映画"))の bare noun key と不一致——write 済み plan が cancel しても残り続ける stale-plan misleading(#629 と同クラス)。index key を bare plan noun に修正し cancellation loop 開通: `土曜は映画の予定` → `やっぱり映画はやめた` → listing が truthful に空に。bare-form `Xはキャンセル`/を-form `Xをキャンセルした` も動作確認。game728/729 の既存 assertion は bare key 期待値に更新。
+
+validation: event suite 1339 bool keys false 0(1590 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49(#729 時点、parser-only 変更)。
+
 ## 2026-12-15 #729: bare day-of-month plans — plan/schedule lying 完全解消
 
 #727 調査の残りを全て実装——`24日は彼女とディナーの予定` の write/read 全経路:

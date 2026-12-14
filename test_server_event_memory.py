@@ -3658,7 +3658,7 @@ game729_echo3 = post("26日の予定は？")
 game729_echo4 = post("26日は空いてる？")
 game729_echo5 = post("26日何かある？")
 game729_ok = (
-    srv.parse_event_write("26日は友達と忘年会の予定") == ("友達と忘年会の予定", "12月26日友達と忘年会の予定")
+    srv.parse_event_write("26日は友達と忘年会の予定") == ("友達と忘年会", "12月26日友達と忘年会の予定")
     and srv.parse_future_yesno_plan_query("26日何する？") is None
     and "忘年会の予定" in game729_echo
     and "忘年会の予定" in game729_echo2
@@ -3675,9 +3675,22 @@ game729b_echo = post("29日は何かある？")
 game729b_ok = (
     srv.parse_event_write("29日は吹奏楽の発表会がある") == ("吹奏楽の発表会", "12月29日吹奏楽の発表会がある")
     and "発表会がある" in game729b_echo
-    and srv.parse_event_write("15日は検診の予定") == ("検診の予定", "12月15日検診の予定")
+    and srv.parse_event_write("15日は検診の予定") == ("検診", "12月15日検診の予定")
 )
 print("game729b_ok:", game729b_ok, repr(game729b_echo))
+
+# game729c: copula-plan cancellation — the index key must be the bare plan noun (`映画`),
+# not `映画の予定`: cancellation lookup (`映画はやめた`) keys on the bare noun. write plan,
+# cancel it, the listing must go truthfully empty
+post("来週の水曜は懇親会の予定")
+game729c_pre = post("来週の水曜は何をする？")
+post("やっぱり懇親会はやめた")
+game729c_post = post("来週の水曜は何をする？")
+game729c_ok = (
+    "懇親会の予定" in game729c_pre
+    and "懇親会" not in game729c_post
+)
+print("game729c_ok:", game729c_ok, repr(game729c_pre), repr(game729c_post))
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
@@ -6065,6 +6078,7 @@ result = {
     "game728_copula_plan_ok": game728_ok,
     "game729_bare_day_plan_ok": game729_ok,
     "game729b_bare_day_existence_ok": game729b_ok,
+    "game729c_copula_plan_cancel_ok": game729c_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

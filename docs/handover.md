@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#729時点)
+## 最新状態(2026-12-15、#730時点)
 
+- #730追加: copula-plan cancellation index key 修正——cancel しても plan が残る stale-plan misleading を解消。ai-chat #730/id654
 - #729追加: bare-N日 plan/existence の write/read 全経路開通+yes/no garbage-verb guard(lying 根治)。plan/schedule の user-visible lying は全経路解消。ai-chat #729/id653
 - #728追加: copula-plan frame——`金曜は彼女とディナーの予定`がfact path落ちでretrieval不可視だったlying-classを解消。`明日はXの予定`/`来週の金曜はXの予定`も開通。ai-chat #728/id652
 - #727追加: plan/schedule subsystem 調査——plan write は fact path 経由で storage される構造を解明、lying 経路(garbage-verb swallow)と非対称を特定。修正候補は research-log #727。ai-chat #727/id651

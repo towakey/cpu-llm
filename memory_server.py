@@ -3394,14 +3394,17 @@ def _parse_event_write_impl(content):
         except ValueError:
             return None
         inferred_time = str(month) + "月" + str(day_number) + "日"
-        return bare_day_plan.group("plan") + "の予定", inferred_time + bare_day_plan.group("plan") + "の予定"
+        return bare_day_plan.group("plan"), inferred_time + bare_day_plan.group("plan") + "の予定"
     if future_copula_plan:
         canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
         if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":
             return None
         plan_rest = normalized[len(future_copula_plan.group("time")):]
         plan_rest = re.sub(r"^は", "", plan_rest)
-        return future_copula_plan.group("plan") + "の予定", canonical_plan_time + plan_rest
+        # index key is the bare plan noun, not `Xの予定`: cancellation lookup
+        # (`映画はやめた` -> experience_index.get("映画")) keys on the bare noun — the
+        # suffix in the key made every copula-plan invisible to the cancellation machinery
+        return future_copula_plan.group("plan"), canonical_plan_time + plan_rest
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
     # object events canonicalize adjuncts after `Xを`. a POST-object clock stays rejected
     # (`会議を9時にした` = turned it into 9 o'clock), but a PRE-object clock (`明日午後2時に映画を`)

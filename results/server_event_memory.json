@@ -1338,6 +1338,7 @@
   "game728_copula_plan_ok": true,
   "game729_bare_day_plan_ok": true,
   "game729b_bare_day_existence_ok": true,
+  "game729c_copula_plan_cancel_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

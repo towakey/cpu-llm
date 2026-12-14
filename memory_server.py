@@ -4123,25 +4123,40 @@ def suru_frame_action_parts(topic, event):
     return suru_event_action_parts(topic, event)
 
 
-def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False, ignore_subject=False):
+def strip_aspectual_progressive(action):
+    # `食べてない`/`食べてる`/`読んでない`/`読んでる` share the same stem modulo aspect+polarity.
+    # a negative-progressive yes/no QUERY against a positive-progressive memory is answered
+    # truthfully by contradiction echo, so the query path compares stems with both stripped
+    return re.sub(r"(?:てない|ていない|でない|でいない|てる|ている|でる|でいる)$", "", action)
+
+
+def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False, ignore_subject=False, allow_progressive=False):
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
         if positive_object:
             if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive, ignore_subject):
                 return False
-            return correction_action_matches(negative_object[1], positive_object[1])
+            negative_action, positive_action = negative_object[1], positive_object[1]
+            if allow_progressive:
+                negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
+            return correction_action_matches(negative_action, positive_action)
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
         if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
-        return correction_action_matches(negative_intransitive[1], positive_intransitive[1])
+        negative_action, positive_action = negative_intransitive[1], positive_intransitive[1]
+        if allow_progressive:
+            negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
+        return correction_action_matches(negative_action, positive_action)
     negative_suru = suru_frame_action_parts(topic, negative_event)
     if negative_suru:
         positive_suru = suru_frame_action_parts(topic, positive_event)
         if not positive_suru or not negative_positive_adjunct_match(negative_suru[0], positive_suru[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
+        if allow_progressive and positive_suru[1] in ("してる", "している"):
+            return True
         return positive_suru[1] in ("した", "しました")
     negative_movement = movement_event_action_parts(topic, negative_event)
     if negative_movement:
@@ -4154,7 +4169,10 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             return False
         if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
-        return correction_action_matches(negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):])
+        negative_action, positive_action = negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):]
+        if allow_progressive:
+            negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
+        return correction_action_matches(negative_action, positive_action)
     return False
 
 
@@ -6516,7 +6534,7 @@ def parse_positive_casual_event_query(content):
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 
-def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False):
+def negative_casual_query_event_match(topic, query_event, event, explicit_time=False, include_positive=False, allow_progressive=False):
     negative_event = event_is_negative(event)
     if not negative_event and not include_positive:
         return False
@@ -6532,6 +6550,16 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
             query_rest = query_event[len(event_time_prefix(query_event)):]
             if event_rest == query_rest:
                 return True
+            if allow_progressive:
+                # progressive aspectual pairs the splitter cannot parse (`野菜食べてない？` query
+                # vs `毎日野菜食べてる` memory): both surfaces reduce to the same stem once
+                # particles, the frequency lead and the aspectual ending are stripped — the echo
+                # carries the frequency verbatim, so the contradiction answer stays truthful
+                event_progressive_rest = re.sub(r"^(?:毎日|毎朝|毎晩|毎週|いつも|たいてい|だいたい)", "", event_rest)
+                event_flat = strip_aspectual_progressive(re.sub(r"[をにへがは]", "", event_progressive_rest))
+                query_flat = strip_aspectual_progressive(re.sub(r"[をにへがは]", "", query_rest))
+                if event_flat and event_flat == query_flat:
+                    return True
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
         return False
@@ -6546,7 +6574,7 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
                 return False
     if negative_event:
         return past_action_surface_match(event_parts[1], query_parts[1])
-    return negative_positive_correction_match(topic, query_event, event)
+    return negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive)
 
 
 # transitivity pairs (`熱を出した` write vs `熱出た？` query): the same real-world event
@@ -7929,7 +7957,7 @@ class Handler(BaseHTTPRequestHandler):
                                 _negative_topic, negative_query_event, negative_explicit_time = casual_negative
                                 topic_events = [
                                     event for event in topic_events
-                                    if negative_casual_query_event_match(event_topic, negative_query_event, event, negative_explicit_time, include_positive=True)
+                                    if negative_casual_query_event_match(event_topic, negative_query_event, event, negative_explicit_time, include_positive=True, allow_progressive=True)
                                 ]
                             casual_positive = parse_positive_casual_event_query(structured_query_body)
                             if casual_positive and casual_positive[0] == event_topic:

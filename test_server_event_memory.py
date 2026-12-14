@@ -2881,6 +2881,22 @@ game675_ok = (
 )
 print("game675_ok:", game675_ok, repr(game675_echo), repr(game675_echo2), repr(game675_echo3))
 
+#676 negative-progressive query contradiction echo——`ヨガしてない？`/`ひなたぼっこしてない？`。
+# positive habitual memory 存在下で negative query が denial していた lying-class。
+# negative_positive_correction_match は correction 用に past-tense 要求で progressive を
+# reject。query path に allow_progressive を追加し aspectual strip fallback で開通。
+post("毎朝ヨガしてる")
+post("毎日バナナ食べてる")
+game676_echo = post("ヨガしてない？")
+game676_echo2 = post("ウォーキングしてない？")
+game676_echo3 = post("バナナ食べてない？")
+game676_ok = (
+    "毎朝ヨガしてる" in game676_echo
+    and "覚えていません" in game676_echo2
+    and "毎日バナナ食べてる" in game676_echo3
+)
+print("game676_ok:", game676_ok, repr(game676_echo), repr(game676_echo2), repr(game676_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5210,6 +5226,7 @@ result = {
     "game673_variant_ok": game673_ok,
     "game674_itsugoro_ok": game674_ok,
     "game675_barefuture_ok": game675_ok,
+    "game676_negprog_ok": game676_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

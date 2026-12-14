@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#675時点)
+## 最新状態(2026-12-13、#676時点)
 
+- #676追加: negative-progressive query contradiction echo(`ヨガしてない？`→positive habitual memory を echo)開通。allow_progressive は query path のみ——correction write path は従来通り。splitter が progressive を parse できない object-ful は flat equality fallback
 - #675追加: bare future yes/no query(`眼科行くの？`/`床屋行く？`——time省略が普通の確認形)開通。time-less は progressive/ことある shadowing guard 必須(branch は zero-match でも答えるため)。habitual query はほぼ飽和、negative-habitual contradiction echo は design-level
 - #674追加: infix when-query いつ頃 garbage fabrication 修正(温泉いつ頃行った？)。event suite 1282 bool keys false 0(1533 checks)
 - #673追加: 見/観 variant unification(cross-script lying-class 修正)。event suite 1281 bool keys false 0(1532 checks)

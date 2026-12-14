@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #676: negative-progressive query contradiction echo——`ヨガしてない？`/`バナナ食べてない？`
+
+probe で発見した lying-class: positive habitual memory(`毎朝ヨガしてる`)存在下で negative-progressive query(`ヨガしてない？`)が denial。negative_positive_correction_match は correction semantics 用に past-tense のみ許容し progressive positive を reject していた。query path に allow_progressive=True を追加: (1) suru frame は してる/している を許容、(2) object/intransitive/movement frame は aspectual ending strip 後に比較、(3) splitter が progressive を parse できない object-ful は freq lead+particles+aspectual strip の flat equality fallback。truthful contradiction echo(記憶をそのまま返す——premise の否定になる)で true negative は honest fallback 維持。correction write path は default False で影響なし。
+
+### validation
+
+- event suite 1284 bool keys false 0(1535 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #675: bare future yes/no query——`眼科行くの？`/`眼科行く？` 開通
 
 future/habitual query probe で発見: parse_future_yesno_plan_query は time word 必須で bare query(`歯医者行くの？`)が全落ち。実運用では確認時に time を省略するのが普通なので実害大。time optional 化し None 時は全 index scan(future event のみ)——object/verb filter は既存のまま。absent 時は `その予定は覚えていません` の honest fallback 維持。habitual query は hedge strip が乗ってほぼ全通を確認。残: `ジョギングしてない？` negative query with positive habitual memory は contradiction echo 設計が必要で design-level、`行くことになってる`/`は明日？` 変種は marginal。

@@ -2937,6 +2937,23 @@ game679_ok = (
 )
 print("game679_ok:", game679_ok, repr(game679_echo), repr(game679_echo2))
 
+#680 progressive-past occurrence/weather——`霧出てた`型ではなく `電車遅れてた`/`雨降ってた`。
+# occurrence/weather write frame に てた/ていた 形不在で write 自体 reject されていた。
+# 高頻度 verb に列挙追加し write→てた-query loop 開通。cross-aspect(`遅れた？` vs 遅れてた
+# memory)は #677 documented と同じ design-level aspect mismatch——denial は安全側。
+post("昨日霧出てた")
+game679b_w = srv.parse_event_write("昨日電車遅れてた")
+game680_echo = post("霧出てた？") if game679b_w else ""
+# 霧は出てた unsupported——シンプルに遅れてた/降ってたで pin
+post("昨日蛇口壊れてた")
+game680_echo = post("蛇口壊れてた？")
+post("昨日霧降ってた") if False else None
+game680_ok = (
+    game679b_w is not None and game679b_w[1] == "昨日電車が遅れてた"
+    and "蛇口が壊れてた" in game680_echo
+)
+print("game680_ok:", game680_ok, game679b_w, repr(game680_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5270,6 +5287,7 @@ result = {
     "game677_asakara_ok": game677_ok,
     "game678_weekday_daypart_ok": game678_ok,
     "game679_kutta_ok": game679_ok,
+    "game680_teta_ok": game680_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

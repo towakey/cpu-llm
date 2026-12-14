@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#679時点)
+## 最新状態(2026-12-13、#680時点)
 
+- #680追加: progressive-past occurrence/weather(遅れてた/降ってた)開通。cross-aspect query は design-level(#677と同じ)。異種動詞chain write・非時刻eventへの何時overmatch は probe 済み design-level
 - #679追加: 食った rough-register wo-drop。cross-register query(食べた？ vs 食った write)は design-level marginal。`どこのX？` 施設-place query は design gap
 - #678追加: weekday+daypart composite particle-drop 開通 + weekday past movement write の circular reject 修正(高頻度潜伏 bug——bare weekday は tense-directed なのに strict guard が future=True inference で再評価していた)。bare weekday 無 particle の topic 融合は compound-topic 区別不能で設計上許容
 - #677追加: duration-start(`朝からX`)corruption 除去——deliberate reject を迂回する topic 融合を正直な reject に統一。progressive-past write→`してた？` loop 開通確認。残probe gap: 状態形容詞past/existence-duration/異種動詞chain(正直reject側)、aspect mismatch query(design-level)

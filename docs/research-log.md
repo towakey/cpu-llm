@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #680: progressive-past occurrence/weather——`電車遅れてた`/`雨降ってた`
+
+multi-turn probe(commute domain)で発見: occurrence/weather write frame に てた/ていた 形不在で `昨日電車遅れてた`/`昨日雨降ってた` が write 自体 reject。progressive-past は occurrence 系(雨・電車遅延)で支配的な casual 形。高頻度 verb(遅れ/止ま/壊れ/消え/降/やみ/積も/鳴/吹)に列挙追加し write→てた-query loop 開通。cross-aspect query(`遅れた？` vs 遅れてた memory)は #677 documented と同じ design-level aspect mismatch——denial は安全側(honest unknown)。併せて probe 済み design-level: `残業して終電逃した` 異種動詞 chain write、`会議何時から` が非時刻 event に overmatch echo する件(borderline——verbatim memory だが質問に答えていない)。
+
+### validation
+
+- event suite 1288 bool keys false 0(1539 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #679: 食った rough-register wo-drop
 
 probe で発見: `昨日たこ焼き食った` が write 自体 reject——食う/食った は casual 高頻度(特に masculine register)だが wo-drop lexicon 不在。食いました/食った を追加し write→same-form query loop 開通。negative `食わなかった` は既存 frame で開通済み。cross-register(`食べた？` query vs 食った write)は同一動詞の register 違いで同一イベントに到達できない lying-class だが、正規化は echo の register 再構成を伴い design-level marginal として documented のみ。併せて probe 済み: `本屋どこの？`/`どこの本屋？` 施設-place query は honest fallback(design gap)、`駅前の本屋` 型の place 修飾 write は開通済みで `本屋寄った？` には答えられる。

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #674: infix when-query いつ頃——`温泉いつ頃行った？` garbage fabrication 修正
+
+count/time query probe で発見: `Xいつ頃V？` で infix_inverted regex(2箇所に存在)が いつ のみ capture し、頃/ごろ が verb capture に吸収されて `温泉頃に行った` という garbage query surface を製造——memory 存在下で denial(lying-class)。parse 直接は正しいのに structured body 経路で corrupt する oracle trap の典型——server flow probe の重要性を再確認。両箇所を修正。併せて infix strip(6507)にも いつ頃/いつごろ を unit 追加。残: count mismatch query(`映画2回見た？` に対し 3回 memory)は echo すると count を confirm する lying になるジレンマ——ideal は `いや、3回` 訂正 echo で design-level。
+
+### validation
+
+- event suite 1282 bool keys false 0(1533 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #673: 見/観 variant unification——cross-script lying-class 修正
 
 negative cross-script probe の調査で判明: `映画観た？`/`観なかった？` は positive/negative 両方で memory 存在下 denial——script 違いの surface exact mismatch。見/観 は viewing event では意味同一なので、parse_event_write 先頭で 観-conjugation を 見 に normalize。compound(観戦/観客/観光)は conjugation 語尾で終わらないので無影響を確認。echo は 見 に正規化されるが orthographic shift のみで semantic identity——既存 canonical normalization と同じ哲学。

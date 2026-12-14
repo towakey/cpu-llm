@@ -2854,6 +2854,19 @@ game673_ok = (
 )
 print("game673_ok:", game673_ok, repr(game673_echo), repr(game673_echo2))
 
+#674 infix when-query いつ頃——`砂浜いつ頃行った？` garbage fabrication 修正。
+# infix_inverted regex が いつ のみで 頃/ごろ を verb capture に吸収し
+# `砂浜頃に行った` という garbage query surface を製造——memory 存在下で denial。
+# 2箇所(casual_structured_query_body と並列コピー)に同じ regex があり両方修正。
+post("昨日砂浜行った")
+game674_echo = post("砂浜いつ頃行った？")
+game674_echo2 = post("砂浜いつ行った？")
+game674_ok = (
+    "昨日砂浜に行った" in game674_echo
+    and "昨日砂浜に行った" in game674_echo2
+)
+print("game674_ok:", game674_ok, repr(game674_echo), repr(game674_echo2))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5181,6 +5194,7 @@ result = {
     "game671_dareni_ok": game671_ok,
     "game672_negquery_ok": game672_ok,
     "game673_variant_ok": game673_ok,
+    "game674_itsugoro_ok": game674_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

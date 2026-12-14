@@ -6504,7 +6504,7 @@ def parse_positive_casual_event_query(content):
     # the same lying-by-omission class as the leading forms. the echo answers with the truthful
     # surface (date/companion included) either way. いつも/いつか and count 何回 are not
     # question words here and stay untouched
-    content = re.sub(r"(?:いつ(?!も|か)|なんで|どうして|何で|誰と|だれと|誰に|だれに|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    content = re.sub(r"(?:いつ頃|いつごろ|いつ(?!も|か|頃|ごろ)|なんで|どうして|何で|誰と|だれと|誰に|だれに|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # hedge particles in topic infix (`カラオケなんか行った？`/`カラオケとか行った？`): the hedge
     # broadens the question but the plain event is a truthful answer — without stripping the
     # particle fabricates into the query surface and denies memories that exist (lying-class)
@@ -6778,7 +6778,7 @@ def parse_temporal_experience_query(content):
             body = parsed_body[1]
         return parse_experience_casual_query(body + "？")
     # infix-いつ inverted form `映画いつ見た？` — same question with the いつ floated forward
-    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?:頃|ごろ)?(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
         # episodic when-queries are past-oriented: non-past verbs (`猫はいつ来る？`) and date-ish
         # fact topics (`入籍日いつだっけ`) belong to other paths — shadowing them is a lying inversion
@@ -6837,7 +6837,7 @@ def casual_structured_query_body(content):
         body = inverted.group("body")
         parsed_body = parse_event_write(body)
         return (parsed_body[1] if parsed_body else body) + "？"
-    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
+    infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?:頃|ごろ)?(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
         # episodic when-queries are past-oriented: non-past verbs (`猫はいつ来る？`) and date-ish
         # fact topics (`入籍日いつだっけ`) belong to other paths — shadowing them is a lying inversion

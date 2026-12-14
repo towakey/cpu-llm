@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-13、#666時点)
+## 最新状態(2026-12-13、#667時点)
 
+- #667追加: fitness batch(attend 大会/マラソン/試合 + つった contraction + 漕いだ wo-drop)。event suite 1275 bool keys false 0(1526 checks)
 - #666追加: benefactive wo-drop chain(ハンバーグ作ってくれた/息子がX作ってくれた)開通。event suite 1274 bool keys false 0(1525 checks)
 - #665追加: ni-drop future/plan 開通(明日実家帰る/明日病院行く予定)——casual future の高頻度 gap。event suite 1273 bool keys false 0(1524 checks)
 - #664追加: positive-query っけ strip——ドライブ誰と行ったっけ？ lying denial 修正(infix strip lookahead が っけ に敗れる構造)。event suite 1272 bool keys false 0(1523 checks)

@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-13 #667: fitness batch——attend 拡張(大会/マラソン/試合)+ つった + 漕いだ
+
+fitness probe 20件で 15 pass、fail 5のうち3件開通: attend lexicon に マラソン/大会/試合 追加(contraction 開通)、足つった/ふくらはぎつった contraction(が-form は symptom frame で開通済み)、漕いだ wo-drop。`筋肉痛ひどい` intensity state、`新記録出た` emergence/attend 境界は design-level で skip。
+
+remote-work simulation では `ジョギングしてビール飲んで寝た` suru-first chain が verbatim 記憶されるも component query に到達しない documented design-level(te-compound multi-event)を再確認——denial ではなく honest fallback なので truthfulness 問題なし。
+
+### validation
+
+- event suite 1275 bool keys false 0(1526 checks)、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49
+
 ## 2026-12-13 #666: benefactive wo-drop chain——`ハンバーグ作ってくれた`/`息子がオムライス作ってくれた`
 
 parenting simulation の残件: benefactive chain の wo-drop 形が全落ち(wo-form は開通済み)。#658 chain rewrite の tail alternation に benefactive auxiliary(くれた/くれました/もらった/もらいました)を追加し、agent が-subject(`息子がハンバーグ作ってくれた`)にも対応する agent group を追加。`XがYしてくれた` は self-log の高頻度形。既存 chain(`ケーキ買って帰った`)の canonical 不変、`見て回った` guard 維持を確認。

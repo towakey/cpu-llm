@@ -2756,6 +2756,21 @@ game666_ok = (
 )
 print("game666_ok:", game666_ok, repr(game666_echo), repr(game666_echo2))
 
+#667 fitness batch——attend 拡張(大会出た)+ つった contraction + 漕いだ wo-drop。
+# fitness probe 20件で fail 5のうち3件開通。筋肉痛ひどい/新記録出た は design-level。
+post("昨日大会出た")
+post("昨日ふくらはぎつった")
+post("昨日エアロバイク漕いだ")
+game667_echo = post("大会出た？")
+game667_echo2 = post("ふくらはぎつった？")
+game667_echo3 = post("エアロバイク漕いだ？")
+game667_ok = (
+    "昨日大会に出た" in game667_echo
+    and "つった" in game667_echo2 and "覚えていません" not in game667_echo2
+    and "昨日エアロバイクを漕いだ" in game667_echo3
+)
+print("game667_ok:", game667_ok, repr(game667_echo), repr(game667_echo2), repr(game667_echo3))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5076,6 +5091,7 @@ result = {
     "game664_kke_ok": game664_ok,
     "game665_nidrop_future_ok": game665_ok,
     "game666_benefactive_ok": game666_ok,
+    "game667_fitness_ok": game667_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

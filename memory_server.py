@@ -824,7 +824,7 @@ EVENT_DROP_WO_ACTIONS = (
     "磨きました", "磨いた", "切りました", "切った", "拭きました", "拭いた", "開けました", "開けた", "つけました", "つけた", "受けました", "受けた",
     "払いました", "払った", "下ろしました", "下ろした", "測りました", "測った", "染めました", "染めた", "かけました", "かけた",
     "更新しました", "更新した", "練習しました", "練習した", "現像しました", "現像した", "完成しました", "完成した", "弾きました", "弾いた", "描きました", "描いた", "落としました", "落とした", "変えました", "変えた", "壊しました", "壊した", "挫きました", "挫いた", "痛めました", "痛めた", "回しました", "回した", "抜きました", "抜いた",
-    "運転しました", "運転した", "貸しました", "貸した", "借りました", "借りた", "畳みました", "畳んだ", "敷きました", "敷いた", "剃りました", "剃った", "降りました", "降りた", "拾いました", "拾った", "キャンセルしました", "キャンセルした", "変更しました", "変更した", "断りました", "断った", "サボりました", "サボった",
+    "運転しました", "運転した", "貸しました", "貸した", "借りました", "借りた", "畳みました", "畳んだ", "敷きました", "敷いた", "剃りました", "剃った", "降りました", "降りた", "拾いました", "拾った", "キャンセルしました", "キャンセルした", "変更しました", "変更した", "断りました", "断った", "サボりました", "サボった", "漕ぎました", "漕いだ",
     # hiragana variants (`昨日カレーたべた` — casual hiragana-only input). `かった` is deliberately
     # excluded: i-adjective past ends in it (`おもしろかった`) and wo-drop would split mid-word into
     # garbage topics — the lying class the curated list exists to prevent
@@ -926,6 +926,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "喉乾いた": "喉", "喉が乾いた": "喉", "喉渇いた": "喉", "のど乾いた": "喉",
     "眠い": "眠", "眠かった": "眠", "眠たい": "眠", "眠たかった": "眠",
     "肩こった": "肩", "肩がこった": "肩", "肩凝った": "肩", "肩が凝った": "肩",
+    "足つった": "足", "足がつった": "足", "ふくらはぎつった": "ふくらはぎ", "ふくらはぎがつった": "ふくらはぎ", "手がつった": "手", "手つった": "手",
     "腰痛い": "腰", "腰が痛い": "腰", "腰痛かった": "腰", "腰が痛かった": "腰",
     "歯痛い": "歯", "歯が痛い": "歯", "歯痛かった": "歯", "歯が痛かった": "歯",
     "喉痛い": "喉", "喉が痛い": "喉", "喉痛かった": "喉", "喉が痛かった": "喉",
@@ -2868,7 +2869,7 @@ def parse_event_write(content):
     # the wo-drop machinery cannot express it, and an open topic capture would steal emergence
     # events (`熱出た`). bounded noun lexicon keeps both truthful
     attend = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>授業|講義|会議|ゼミ|部活|練習|打ち合わせ|ミーティング|説明会|セミナー)(?P<ni>に)?(?P<verb>出た|出ました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>授業|講義|会議|ゼミ|部活|練習|打ち合わせ|ミーティング|説明会|セミナー|マラソン|大会|試合)(?P<ni>に)?(?P<verb>出た|出ました)(?:の)?。?",
         normalized,
     )
     if attend:
@@ -2958,7 +2959,7 @@ def parse_event_write(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
     # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
     # the verb, not the event topic — the intransitive frame indexes these under the verb
     # stem. without the guard the symptom frame hijacks them into person-topic events

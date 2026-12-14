@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #710: wo-drop lexicon batch(止めた/選んだ/詰めた)
+
+coverage census(日常 routine 30 文)の honest-None から小さい batch を消化: 目覚まし止めた/服選んだ/弁当詰めた——wo-ful 形(`服を選んだ`)は既に開通していたので wo-drop lexicon のみの不足。te-neg 込みで追加。続く probe で 辞めた/決めた も同型と判明し追加——ひらがな やめた は lexicon にあったが kanji script はなく cross-script lexicon hole(wo-ful kanji は parse 済み)。
+
+併せて probe した query 確認タグ系(よね/でしょ/かな/んだよね/っけ/じゃん)は全開通——query 側 coverage は深部に到達。`読み始めた` 等の composite-verb+object は `本読みを始めた` に canonical される awkward-but-truthful 状態(意味はほぼ等価——corruption とは言い切れない、documented)。bare `始めた` が stem-topic `始め` に index される latent corruption は単動詞入力の稀少性から low priority。
+
+census の残り honest-None: `乗り遅れた`(composite verb)、`座れた`(potential)/`立ってた`、`家ついた`(ひらがな動詞——着/付/就 ambiguity で skip 確定)、`歯磨きして寝た`(chain 設計級)、`寝つけなかった`(potential negative)、`遅刻しそうだった`(documented)、`満員電車だった`/`残業でへとへと`/`気づいたら朝だった`(state/idiom)。corruption は引き続きゼロ——lexicon 逓減と設計級のみが残る段階。
+
+validation: event suite 1319 bool keys false 0(1570 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #709: daypart-compound corruption guard
 
 multi-turn probe(仕事シナリオ)で発見: `朝会で進捗報告した` → echo `今日会で進捗報告した`、**`朝礼で連絡した` → `今日礼で連絡した`、`朝夕食べた` → topic `夕`+`今日夕を食べた`**——bare-daypart strip が lexicalized compound(朝会/朝礼/朝夕)の先頭文字を time prefix と誤認し date 語に置換する systemic corruption class。#643 昼休みと同族だが今回は置換型で echo 自体が nonsense になる user-visible lying。

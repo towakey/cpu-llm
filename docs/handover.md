@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#709時点)
+## 最新状態(2026-12-15、#710時点)
 
+- #710追加: wo-drop lexicon batch(止めた/選んだ/詰めた/辞めた/決めた)——辞めたはcross-script lexicon hole。query確認タグ系(よね/でしょ/かな/っけ)は全開通確認。家出た/読み始めた系はdocumented backlog
 - #708追加: household wo-drop verbs(取り込んだ/掃いた/絞った/叩いた)。水やりはや-並列guard false positiveで見送り
 - #709追加: daypart-compound corruption guard(朝会で→今日会で nonsense、朝礼/朝夕同型)——wrapper reject で honest-None 化。coverage cost は設計級。coverage census 30文で corruption ゼロ・parse 53%
 - #707追加: あとでconnective strip corruption修正(`明日でスーパーに寄る予定`nonsense)+query-sideごはん→ご飯正規化。fixture初のsave/restore方式採用。残: bare future movement、取り込んだlexicon、causal複文(設計級)

@@ -3380,6 +3380,22 @@ game709_ok = (
 )
 print("game709_ok:", game709_ok)
 
+# game710: wo-drop lexicon batch (止めた/選んだ/詰めた) — the coverage census (30 daily-routine
+# sentences, zero corruption) showed these gaps; the wo-ful forms already parsed, so only the
+# drop lexicon lacked them. 服 is a count-0 topic in this file
+post("服選んだ")
+game710_echo = post("服選んだ？")
+game710_ok = (
+    srv.parse_event_write("目覚まし止めた") == ("目覚まし", "目覚ましを止めた")
+    and srv.parse_event_write("弁当詰めた") == ("弁当", "弁当を詰めた")
+    and "服を選んだ" in game710_echo
+    # same probe round: 辞めた/決めた — hiragana やめた was in the lexicon but the kanji
+    # script was not (cross-script lexicon hole); wo-ful kanji already parsed
+    and srv.parse_event_write("タバコ辞めた") == ("タバコ", "タバコを辞めた")
+    and srv.parse_event_write("転職決めた") == ("転職", "転職を決めた")
+)
+print("game710_ok:", game710_ok, repr(game710_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5744,6 +5760,7 @@ result = {
     "game707b_gohan_query_normalization_ok": game707b_ok,
     "game708_household_verbs_ok": game708_ok,
     "game709_daypart_compound_guard_ok": game709_ok,
+    "game710_wodrop_lexicon_batch_ok": game710_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3258,6 +3258,15 @@ game702_ok = (
 )
 print("game702_ok:", game702_ok, repr(game702_echo))
 
+# game703: のど渇いた contraction variants — the symptom contraction table had 喉渇いた but
+# not the hiragana-topic form のど渇いた, an inconsistent coverage hole (both are equally
+# common). same-script loop closes; cross-script noun normalization (喉↔のど in the matcher)
+# is the documented backlog — verb-form normalization (#596) does not cover noun scripts
+post("のど渇いた")
+game703_echo = post("のど渇いた？")
+game703_ok = srv.parse_event_write("のど渇いた") is not None and "のど渇いた" in game703_echo
+print("game703_ok:", game703_ok, repr(game703_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -5614,6 +5623,7 @@ result = {
     "game700_object_chain_retrieval_ok": game700_ok,
     "game701_temporal_nominal_peel_ok": game701_ok,
     "game702_temporal_nominal_movement_ok": game702_ok,
+    "game703_nodo_kawaita_ok": game703_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

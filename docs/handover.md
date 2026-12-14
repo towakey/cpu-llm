@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#702時点)
+## 最新状態(2026-12-15、#703時点)
 
+- #703追加: のど渇いたcontraction variants開通(same-script loop)。backlog: cross-script noun正規化(喉↔のど)、te-form chain(XてすぐY含む)はmulti-event設計級
 - #702追加: temporal-nominal adjunct+movement開通(`仕事終わりにジム行った`)——ni-dropにadjunct group追加。残backlog: te-form+すぐ、X前に+intransitive、のど渇いた
 - #701追加: temporal-nominal peel corruption(`風呂上がりに`→topic`がりにビール`)修正——#688 peelにexemption追加。temporal adjunct+movement/te-form+すぐ/X前に/のど渇いたはcoverage backlog(全てhonest-None)
 - #700追加: object-first chain retrieval(`薬飲んで寝た`→`薬飲んだ？` denialのuser-visible lying修正)——first-action比較追加。tail-action queryはmulti-event indexing設計級backlog

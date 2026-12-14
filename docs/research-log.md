@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #703: のど渇いた contraction variants
+
+probe 発見: symptom contraction table に `喉渇いた` はあるが `のど渇いた`(ひらがな topic 形)がなく inconsistent coverage hole——両者は等しく一般的。`のど渇いた`/`のどが渇いた`/`のどが乾いた`/`喉が渇いた` を追加し same-script loop 閉結。
+
+判明した backlog: cross-script noun 正規化——`喉渇いた？`(漢字 query)が `のど渇いた` 記憶にマッチしない。#596 の動詞正規化は noun script をカバーしない。matcher の flat 比較で noun の script 正規化を行う設計が必要(お腹/おなか、喉/のど、胸/むね 等)。
+
+validation: event suite 1311 bool keys false 0(1562 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #702: temporal-nominal adjunct + movement 開通
 
 #701 backlog の中で最高頻度: `仕事終わりにジム行った`/`学校の帰りにカラオケ寄った`——ni-drop frame の topic charset が に を跨げず honest-None だった。manner group と同じ機構で temporal-nominal adjunct group(`X上がり/終わり/帰り+に`)を追加し canonical surface に verbatim 含有。object 系 frame は place chain が既に adjunct を吸収していた(#701)ため movement のみの gap だった。

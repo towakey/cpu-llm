@@ -2700,6 +2700,16 @@ def _parse_event_write_impl(content):
     # 夜中 included: the late-night daypart produced garbage topics (`夜中に目が覚めた` ->
     # topic `中に目`) because the unexpanded write fell into generic parsing — corruption,
     # not coverage. same today-expansion as the other dayparts
+    # quantity approximation (`30分ぐらい走った`/`2時間くらい勉強した`): the approximation
+    # particle is adjunct noise — left in place the quantity+particle sequence breaks the
+    # frame grammars and the write corrupts (`昨日ぐらいを30分走った` with topic `ぐらい`).
+    # stripping after a quantity noun is lossless for episodic memory: the duration stays
+    # in the surface, the approximation is pragmatic hedging, not event content
+    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十]{1,3})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル))(?:ぐらい|くらい|ばかり)", lambda m: m.group(1), content)
+    # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
+    # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
+    # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
+    content = re.sub(r"(ちょっと|少し|すこし)だけ", lambda m: m.group(1), content)
     if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
@@ -2718,7 +2728,10 @@ def _parse_event_write_impl(content):
     # (`夜散歩`) or the nonsense object `朝を食べた`. canonical time is 今日 by the same
     # convention as the delimited forms (`昼にラーメン食べた`→今日). lexical compounds
     # (朝食/夜食/夜空) are objects and stay untouched
-    bare_daypart = re.match(r"^(?P<dp>朝|昼|夜|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)", normalized)
+    # 午前/午後 included: `午後買い物に行った` fused the daypart into the destination
+    # (topic `午後買い物`) — unreachable garbage, same class the strip was built for.
+    # longer forms first (ordered alternation); clock lookahead guards `午後2時` forms
+    bare_daypart = re.match(r"^(?P<dp>午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)(?!(?:[0-9]+|[一二三四五六七八九十]{1,2})時)", normalized)
     if bare_daypart and normalized[bare_daypart.end():].startswith("から"):
         # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
         # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
@@ -8581,6 +8594,7 @@ class Handler(BaseHTTPRequestHandler):
                                     if len(event_topic) >= 2 and adj_prefix:
                                         topic_events = list(candidate_events)
                                         break
+
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)
                             casual_negative = parse_negative_casual_event_query(structured_query_body)

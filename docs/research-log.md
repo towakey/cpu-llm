@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #753: quantity-approximation corruption cluster 修正
+
+probe で高頻度 corruption cluster 発見: `昨日30分ぐらい走った`→topic `ぐらい`+canonical `昨日ぐらいを30分走った`(語順 inversion+nonsense)、`昨日ちょっとだけ飲んだ`→topic `だけ`。approximation/focus particle が frame grammar を破壊していた。quantity 後の ぐらい/くらい/ばかり と degree-adverb 後の だけを strip——duration は surface に残り episodic memory として lossless。`一人だけ`/`カレーだけ` 等の意味のある だけは温存。
+
+validation: event suite bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #752: bare 午前/午後 daypart strip——fusion corruption 修正
+
+multi-turn probe で発見: `午後買い物に行った` が topic `午後買い物` に fusion し到達不能 garbage memory に。delimiterless strip は 朝/昼/夜/晩/夕方/深夜 のみで 午前/午後/午前中 を欠いていた——昼だけ動く不思議な非対称の正体。strip に追加(長い形を先に、clock lookahead で `午後2時` を保護)。lexical compound(昼寝/夜更かし/夜空)は温存確認。
+
+validation: event suite bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #750/#751: stem query cross-index scan——negative result で revert
+
+probe で発見した lying-class(`食べた？` stem query が object-indexed memory を denial——transitive event は object key に index され stem lookup は常に空)に対し retrieval scan を実装。isolated では正しく動いたが battery が2件退行を検出: crowded memory では echo が day-listing 的に非食事 event まで混入し polarity 制御も崩れた。孤立 matcher は正しいのに dispatch/echo 経路の相互作用で破綻——根本修復には echo 経路の再設計が必要で design-level と判断し revert。stem query が object-indexed memory に到達不能なのは長年の consistent な limitation として backlog に記録(lying-by-omission 級だが全 query で一貫)。battery が機能した実例としても記録。
+
 ## 2026-12-15 #749: bare-weekday listing query(`土曜何する？`)開通
 
 multi-turn probe で発見: plan redate 後の `土曜何する？` が fallback し investigate すると listing query 全体が unparseable——EVENT_TIME_PATTERN は裸曜日に particle を要求するが listing query は particle を持たない。weekday resolution は既に direction-aware(future verb→次の曜日、past→直近)なので修正は normalization(は insert)のみ。`土曜何した？`→直近土曜/`土曜何する？`→次の土曜の direction split 確認、redate 済み plan が正しく future listing に echo。

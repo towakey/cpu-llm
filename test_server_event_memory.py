@@ -3950,6 +3950,30 @@ game749_ok = (
 )
 print("game749_ok:", game749_ok)
 
+
+# game752: bare 午前/午後 daypart strip — the delimiterless strip covered 朝/昼/夜 but not
+# 午前/午後, so `午後買い物に行った` fused the daypart into the destination (topic `午後買い物`)
+# — unreachable garbage memory. parse-level assertions plus a same-day echo (today writes)
+game752_ok = (
+    srv.parse_event_write("午後買い物に行った") == ("買い物", "今日買い物に行った")
+    and srv.parse_event_write("午前ジョギングした") == ("ジョギング", "今日ジョギングした")
+    and srv.parse_event_write("昼寝した") == ("昼寝", "昼寝した")
+    and srv.parse_event_write("夜空を見た") == ("夜空", "夜空を見た")
+)
+print("game752_ok:", game752_ok)
+
+# game753: quantity-approximation writes (`30分ぐらい走った`/`ちょっとだけ飲んだ`) — the
+# approximation/focus particles broke the frame grammars and corrupted into garbage
+# (topic `ぐらい`/`だけ`, inverted word order `昨日ぐらいを30分走った`). stripping is
+# lossless for episodic memory: the duration stays in the surface
+game753_ok = (
+    srv.parse_event_write("昨日30分ぐらい走った") == ("走り", "昨日30分走った")
+    and srv.parse_event_write("昨日2時間ぐらい勉強した") == ("勉強", "昨日2時間勉強した")
+    and srv.parse_event_write("昨日ちょっとだけ飲んだ") == ("飲み", "昨日飲んだ")
+    and srv.parse_event_write("昨日一人だけ行った") is not None
+)
+print("game753_ok:", game753_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6356,6 +6380,8 @@ result = {
     "game747_clock_topic_guard_ok": game747_ok,
     "game748_person_arrival_ok": game748_ok,
     "game749_bare_weekday_listing_ok": game749_ok,
+    "game752_bare_gogo_strip_ok": game752_ok,
+    "game753_quantity_approximation_ok": game753_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

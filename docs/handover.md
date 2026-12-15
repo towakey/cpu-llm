@@ -3,8 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#747時点)
+## 最新状態(2026-12-15、#753時点)
 
+- #748-749: person-arrival(`母が来た`)開通+visitor query、bare-weekday listing(`土曜何する？`)開通——weekday direction-aware resolution 活用
+- #750-751: stem query cross-index scan は negative result で revert(crowded memory で echo 破綻——design-level backlog)
+- #752-753: bare 午前/午後 daypart fusion 修正、quantity-approximation corruption cluster(ぐらい/だけ)修正
 - #747追加: named clock-time guard 同期(`正午に着いた`→topic `正午` corruption 遮断)——6箇所の重複 guard list に正午/未明/真夜中/夜更け/早朝/明け方/夜中 を同期。重複 list の shared constant 化は設計級 refactor backlog
 - #746追加: 夜中に daypart corruption 修正+開通——alternation 順序問題(`夜`が先だと夜中を食う)の教訓
 - #745追加: 目が覚めた 開通(symptom frame verb list)

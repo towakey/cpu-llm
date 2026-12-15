@@ -1356,7 +1356,7 @@ def normalize_meeting_surface(text):
     return text
 
 
-INCOMING_COMMUNICATION_CORE = r"(?:電話|メール|LINE|メッセージ|手紙|連絡|チャット)"
+INCOMING_COMMUNICATION_CORE = r"(?:電話|メール|LINE|メッセージ|手紙|連絡|チャット|返事|返信)"
 INCOMING_RECEIPT_ACTIONS = {
     "あった": "もらった", "ありました": "もらいました", "来た": "もらった", "来ました": "もらいました",
     "なかった": "もらわなかった", "ありませんでした": "もらいませんでした", "来なかった": "もらわなかった", "来ませんでした": "もらいませんでした",
@@ -4871,6 +4871,15 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
     positive_rest = positive_event[len(event_time_prefix(positive_event)):]
     if negative_rest in (topic + "がなかった", topic + "がありませんでした") and positive_rest in (topic + "があった", topic + "がありました"):
         return True
+    # incoming communication has two truthful surface frames: arrival negative completion
+    # (`連絡が来てない`) and receipt positive (`連絡をもらった`, normalized from `連絡来た`).
+    # they are exact polarity inverses for the implicit recipient; a different explicit subject
+    # (`連絡を母がもらった`) is not
+    if re.fullmatch(re.escape(topic) + r"が(?:来てない|来ていない)", negative_rest) and re.fullmatch(INCOMING_COMMUNICATION_CORE, topic):
+        communication_positive = object_event_action_parts(topic, positive_event)
+        if communication_positive and communication_positive[1] in ("もらった", "もらいました"):
+            positive_subject = adjunct_subject(split_adjunct_components(communication_positive[0]))
+            return not positive_subject or ignore_subject
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
@@ -5107,7 +5116,10 @@ def bare_positive_correction(rest, correction_target=None):
     # subject/topic and negative-completion verb stem identify the polarity pair
     occurrence_negative = re.fullmatch(re.escape(topic) + r"(?:が|に)(?P<action>.+(?:てない|ていない|でない|でいない))", negative_existence_rest)
     if occurrence_negative and not object_parts and not movement_parts and not intransitive_parts and correction_action_matches(strip_aspectual_progressive(occurrence_negative.group("action")), rest):
-        candidates.append(frame + topic + "が" + rest)
+        if re.fullmatch(INCOMING_COMMUNICATION_CORE, topic) and rest in ("来た", "来ました"):
+            candidates.append(frame + topic + "を" + INCOMING_RECEIPT_ACTIONS[rest])
+        else:
+            candidates.append(frame + topic + "が" + rest)
     suru_parts = suru_frame_action_parts(topic, negative_event)
     if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした", "していない", "してない"):
         subject = inherited_subject(suru_parts[0])
@@ -7749,6 +7761,11 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 if event_is_negative(event) and not re.search(r"(?:ていない|てない|でいない|でない)$", event_rest):
                     return False
                 return True
+        # receipt-normalized positive queries (`連絡来た？` -> `連絡をもらった`) and arrival
+        # negative completion (`連絡が来てない`) are the same polarity pair despite different
+        # canonical frames; without the bridge the positive query denies the negative memory
+        if event_is_negative(event) and re.fullmatch(re.escape(topic) + r"が(?:来てない|来ていない)", event_rest) and re.fullmatch(INCOMING_COMMUNICATION_CORE, topic) and negative_positive_correction_match(topic, event, query_event, inverse_positive=True, allow_progressive=True) and explicit_time_date_ok():
+            return True
         return False
     query_object = query_parts[0] or ""
     object_suffix_match = bool(query_object) and len(query_object) >= 2 and (event_parts[0] or "").endswith(query_object)

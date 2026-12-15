@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #823: reply-arrival contraction corruption fix
+
+negative-state probe で corruption を発見: `返事来た`/`返信来た` が movement ni-drop に横取りされ `返事に来た`/`返信に来た` という nonsense canonical(実害: truthful な surface が意味 inversion で記憶され、query は到達不能)。`彼女から返事来た` も `彼女から返事に来た` に corrupt。根因は INCOMING_COMMUNICATION_CORE(`電話|メール|LINE|メッセージ|手紙|連絡|チャット`)に `返事`/`返信` が無く、incoming-communication normalization(`X来た`→`Xをもらった` receipt canonical)が適用されないまま ni-drop movement frame に落ちること。#576 で「非対称は既存 design」と記録していたのは誤診で、実態は corruption だった。
+
+対応: core に返事/返信を追加し、`返事来た`→`返事をもらった`、`彼女から返事来た`→`返事を彼女からもらった`、`昨日返事来なかった`→`昨日返事をもらわなかった` に receipt canonical 統一。これで arrival negative completion(#816/#821 の `返信が来てない`)と receipt positive(`返信をもらった`)が異なる canonical frame の polarity pair になったため、2本の bridge を追加:
+
+1. query 側: positive query(`返信来た？`→receipt)が negative completion memory を denial しないよう、implicit recipient の communication topic に限り negative-positive matcher へ転送して truthful echo(`返信が来てない。`)
+2. correction 側: `いや、返信来た`/`いや、来た`(bare)が negative completion を supersede するよう negative_positive_correction_match に communication 専用 pair を追加。explicit subject(`連絡を母がもらった`)は implicit recipient と inversion しないため除外。bare correction candidate も `来た` を occurrence(`返事が来た`)ではなく receipt(`返事をもらった`)で生成——初回実装では occurrence candidate が生成され normalize で receipt に変わり parse 検証と不一致で correction が全落ちしていた(event suite が検出)
+
+#816/#821 の `返事`/`返信` canonical migration に伴い game821 の pin 2件(`返事が来た`→`返事をもらった`)を正当更新。#576 の design 記述は誤訳として本文に superseded 注記。`回答来た`/`返答来た` は同クラス corruption が残る(honest-None ではなく movement corruption)が lexicon 拡張は逓減のため backlog。
+
+validation: event suite 1427 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #822: simple-present occurrence completion extension
 
 #821 の残件を拡張: `まだ期末集会終わらない`/`まだ入学説明会始まらない`/`まだ利用手続きできない` が honest-None だった。`終わらない/始まらない` は non-volitional occurrence で leading `まだ` が episodic な "not yet" を明示するため、arrival と同じ closed mapping で canonical te-negative(`期末集会が終わってない`/`入学説明会が始まってない`)へ寄せた。`できない` は `まだ料理できない` のような ability reading と区別できないため、write 側は procedure noun(`手続き`)suffix のみに限定し、`利用手続きができてない` に canonicalize する。query 側は simple-present negative を同じ current non-completion state として closed endings のみ rewrite し、te-form/positive query も negative memory を truthful echo。`いや、できた` の bare correction は既存 occurrence correction matcher が通る一方、bare-verb charset が hiragana `で` を adjunct particle として一律 exclude していたため rejection されていた latent gap を exact `できた/できました` exception で修正。`まだ料理できない` ability reading と `期末集会終わらない`(まだ無し)は honest-None 維持。
@@ -8459,7 +8472,7 @@ utterance-level 残件だった habitual/progressive の最小 truthful 版を�
 
 - agentless passive(`昨日怒鳴られた`/`無視された`/`告白された`)は passive frame が agent `Xに` を必須とするため未対応——experiencer=speaker の新 frame が必要で別実験
 - `連絡来た`→`連絡をもらった` は pre-existing の意図的 semantic normalization(変更せず)
-- `返信来た`→`返信に来た` movement normalization との非対称は既存 design
+- ~~`返信来た`→`返信に来た` movement normalization との非対称は既存 design~~ → superseded by #823: 非対称ではなく corruption で、返事/返信 を incoming-communication core に追加し receipt canonical に統一した
 
 ## 2026-12-13 #575: occurrence verbs batch 2 (割れた/折れた/効いた/治まった)
 

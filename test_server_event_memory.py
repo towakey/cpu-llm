@@ -5042,8 +5042,8 @@ game821_ok = (
     and game821_reply_te_echo == "返事が来てない。"
     and game821_reply_positive_echo == "返事が来てない。"
     and game821_correction_ack == "はい。"
-    and srv.experience_index.get("返事") == ["返事が来た"]
-    and game821_corrected_negative_echo == "返事が来た。"
+    and srv.experience_index.get("返事") == ["返事をもらった"]
+    and game821_corrected_negative_echo == "返事をもらった。"
     and srv.experience_index.get("贈答品") == ["贈答品が届いてない"]
     and game821_delivery_negative_echo == "贈答品が届いてない。"
     and game821_delivery_positive_echo == "贈答品が届いてない。"
@@ -5090,6 +5090,32 @@ game822_ok = (
     and not srv.experience_index.get("料理")
 )
 print("game822_ok:", game822_ok)
+
+# game823: reply-arrival contraction corruption——`返事来た`/`返信来た` は movement ni-drop に
+# 横取りされ `返事に来た` の nonsense canonical になっていた。incoming communication normalization
+# に返事/返信を加え receipt canonical(`返事をもらった`)へ統一し、arrival negative completion
+# (`返信が来てない`)との cross-frame polarity pair を query/correction で bridge する
+game823_reply_write_ack = post("返事来た")
+game823_reply_echo = post("返事来た？")
+game823_positive_before_correction = post("返信来た？")
+game823_correction_ack = post("いや、返信来た")
+game823_negative_after_correction = post("返信来ない？")
+game823_positive_after_correction = post("返信来た？")
+game823_ok = (
+    srv.parse_event_write("返事来た") == ("返事", "返事をもらった")
+    and srv.parse_event_write("返信来た") == ("返信", "返信をもらった")
+    and srv.parse_event_write("彼女から返事来た") == ("返事", "返事を彼女からもらった")
+    and srv.parse_event_write("昨日返事来なかった") == ("返事", "昨日返事をもらわなかった")
+    and srv.parse_event_write("返事来た") != ("返事", "返事に来た")
+    and game823_reply_write_ack == "はい。"
+    and "返事を" in game823_reply_echo and "もらった" in game823_reply_echo
+    and game823_positive_before_correction == "返信が来てない。"
+    and game823_correction_ack == "はい。"
+    and srv.experience_index.get("返信") == ["返信をもらった"]
+    and game823_negative_after_correction == "返信をもらった。"
+    and game823_positive_after_correction == "返信をもらった。"
+)
+print("game823_ok:", game823_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7592,6 +7618,10 @@ result = {
     "game822_end_negative_actual": game822_end_negative_echo,
     "game822_start_negative_actual": game822_start_negative_echo,
     "game822_ready_corrected_actual": game822_ready_corrected_echo,
+    "game823_reply_arrival_contraction_ok": game823_ok,
+    "game823_reply_positive_actual": game823_reply_echo,
+    "game823_before_correction_actual": game823_positive_before_correction,
+    "game823_corrected_negative_actual": game823_negative_after_correction,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

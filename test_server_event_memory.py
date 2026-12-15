@@ -4451,6 +4451,24 @@ game795_ok = (
     and srv.parse_event_write("宿題もうやった") == ("宿題", "宿題をやった")
     and srv.parse_event_write("プレゼント買った") == ("プレゼント", "プレゼントを買った")
 )
+
+# game797: bare day-of-month objectless suru plan(`27日に大掃除やる`/inverted)——
+# やる は casual suru、日+に は duration ではなく date。write 開通は query reachability 必須
+post("27日に大掃除やる")
+game797_topic_echo = post("大掃除する？")
+game797_day_echo = post("27日何する？")
+game797_avail_echo = post("27日は空いてる？")
+game797_time = srv.infer_future_bare_day_time("27")
+game797_ok = (
+    srv.parse_event_write("27日に大掃除やる") == ("大掃除", game797_time + "大掃除する予定")
+    and srv.parse_event_write("大掃除は27日にやる") == ("大掃除", game797_time + "大掃除する予定")
+    and srv.parse_event_write("明日年末片付けやる") == ("年末片付け", "明日年末片付けする予定")
+    and srv.parse_event_write("27日に2時間やる") is None
+    and "大掃除する予定" in game797_topic_echo
+    and "大掃除する予定" in game797_day_echo
+    and "大掃除する予定" in game797_avail_echo
+)
+print("game797_ok:", game797_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6901,6 +6919,7 @@ result = {
     "game793_casual_evaluative_ok": game793_ok,
     "game794_verbless_correction_ok": game794_ok,
     "game795_mou_infix_positive_ok": game795_ok,
+    "game797_bare_day_suru_plan_ok": game797_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

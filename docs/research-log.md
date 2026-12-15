@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #797: bare day-of-month object-suru plan + casual やる(`28日に大掃除やる`)
+
+handover backlog 閉鎖: explicit-date objectless suru plan が全落ち——`28日に大掃除やる`/`大掃除は28日にやる`。`X日に` は duration(`3日間`)と区別できる date anchor、やる は casual suru。bare day は copula-plan と同じ future-direction month inference を helper 化して共有。inverted topic-first も同一 canonical(`12月28日大掃除する予定`)へ正規化。duration-like topic(`2時間やる`)と adjunct fusion(topic 内 と/や/で)は reject。write 開通条件通り query reachability を確認: topic yes/no(`大掃除する？`)、day listing(`28日何する？`)、availability(`28日は空いてる？`)で truthful echo。fixture 教訓再確認: day listing は複数 event で日付 prefix を初件だけ出すため cumulative suite では exact canonical ではなく topic+suffix pin。
+
+validation: event suite 1401 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #796: timeless suru-negative correction ordering(`いや、整理しなかった`)
 
 #795 battery audit で発見: correction suite の `timeless_suru` が false——#778 で timeless suru-negative write を開けた際、`いや、整理しなかった` が negative-write correction path に先に捕捉され target_date None のまま返り、timeless_negative_correction の date inference を bypass していた latent regression。ack は出るが positive memory が残る correction integrity 違反。negative-write path を explicit-time のみに限定し、timeless は専用 path(単一 date inference)へ委譲。`いや、12日前整理しなかった` の explicit 形は同一結果を維持。

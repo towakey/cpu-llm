@@ -804,7 +804,7 @@ EVENT_SURU_FUTURE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する|します)。?$"
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>やります|やる|する|します)。?$"
 )
 EVENT_DROP_WO_ACTIONS = (
     "見ました", "見た", "観ました", "観た", "食べました", "食べた", "食いました", "食った", "飲みました", "飲んだ",
@@ -2588,6 +2588,24 @@ def _refuse_trailing_hiragana_place(match):
 EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
 
 
+def infer_future_bare_day_time(day_text):
+    day_number = parse_count_text(day_text)
+    if day_number is None or not 1 <= day_number <= 31:
+        return None
+    today = current_date()
+    year, month = today.year, today.month
+    if day_number < today.day:
+        month += 1
+        if month > 12:
+            month = 1
+            year += 1
+    try:
+        date(year, month, day_number)
+    except ValueError:
+        return None
+    return str(month) + "月" + str(day_number) + "日"
+
+
 def parse_event_write(content):
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
@@ -3555,23 +3573,28 @@ def _parse_event_write_impl(content):
         # to the fact path where only `X日は？` can reach it and `X日何する？` denies
         bare_day_plan = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日は(?P<plan>[^をはがにへ？\s、。]{1,20}?)(?P<plansuf>の予定|の予約)(?:です|だ)?。?", normalized)
     if bare_day_plan:
-        day_number = parse_count_text(bare_day_plan.group("day"))
-        if day_number is None or not 1 <= day_number <= 31:
+        inferred_time = infer_future_bare_day_time(bare_day_plan.group("day"))
+        if not inferred_time:
             return None
-        today = current_date()
-        year, month = today.year, today.month
-        if day_number < today.day:
-            month += 1
-            if month > 12:
-                month = 1
-                year += 1
-        import datetime as _datetime
-        try:
-            _datetime.date(year, month, day_number)
-        except ValueError:
-            return None
-        inferred_time = str(month) + "月" + str(day_number) + "日"
         return bare_day_plan.group("plan"), inferred_time + bare_day_plan.group("plan") + bare_day_plan.group("plansuf")
+    # bare day-of-month objectless suru plans (`28日に大掃除やる` / inverted `大掃除は28日にやる`):
+    # に marks the date reading (a duration is `3日間`), and やる is the casual suru shape.
+    # month inference matches the copula-plan frame; without it these high-frequency schedule
+    # statements fell to honest-None even though the query side already understands `28日`
+    bare_day_suru_future = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日に(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>やります|やる|します|する)。?", normalized)
+    bare_day_suru_inverted = None
+    if not bare_day_suru_future:
+        bare_day_suru_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?:は)?(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日に(?P<action>やります|やる|します|する)。?", normalized)
+    bare_day_suru = bare_day_suru_future or bare_day_suru_inverted
+    if bare_day_suru:
+        topic = bare_day_suru.group("topic")
+        if re.match(EVENT_TIME_PATTERN, topic) or "と" in topic or "や" in topic or "で" in topic or invalid_ni_initial_topic(topic) or re.match(r"^(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分間|分|日|週間)", topic):
+            return None
+        inferred_time = infer_future_bare_day_time(bare_day_suru.group("day"))
+        if not inferred_time:
+            return None
+        action = "する予定" if bare_day_suru.group("action") in ("やります", "やる", "する") else "します"
+        return topic, inferred_time + topic + action
     if future_copula_plan:
         canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
         if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":
@@ -3873,7 +3896,7 @@ def _parse_event_write_impl(content):
             if topic.endswith("も") and len(topic) > 2:
                 topic = topic[:-1]
             action = suru_future.group("action")
-            if action == "する":
+            if action in ("やります", "やる", "する"):
                 action = "する予定"
             quantity = suru_future.groupdict().get("quantity") or ""
             event = canonical_time_word(suru_future.group("time") or "", future=True) + event_adjunct_from_match(suru_future) + quantity + topic + action

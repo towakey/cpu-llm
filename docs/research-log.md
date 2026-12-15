@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #777: cancellation variant batch——infix やっぱり + pronoun muri
+
+cancel variant probe で shape 網羅: `それはやっぱりやめた`(infix filler——自然な cancellation の最多形)と `それは無理になった`(muri frame の pronoun topic——time-scoped のみ対応だった)を resolution 開通。両方とも write-adjacent referent+exactly-one-future-candidate gate の安全設計を再利用。habit-quitting/time-scoped 無退行確認。残り minor: `それはダメになった` ダメ variant、`それ行けなくなった` pronoun+negative-movement。
+
+validation: event suite 1382 bool keys false 0、battery 後に記載。
+
 ## 2026-12-15 #776: pronoun-topic cancellation resolution——`それはやめた` の stale-plan lying 修正
 
 interaction-focused chaos probe で発見: plan write 直後の `それはやめた`——cancellation frame は topic `それ` で candidate lookup し empty→None、write path に fallthrough して object-anaphora resolution(#771)が `歯医者をやめた` を新規 event として store——**plan は残り garbage event が増える二重 corruption(stale-plan lying)**。user-visible impact 大: 予定キャンセルの自然な会話形が全て嘘になる。修正: active_cancel の pronoun topic を write-adjacent referent(scan 存在検証済み)で resolve してから candidate lookup——habit-quitting(`タバコをやめた`)は topic が pronoun ではないため untouched 確認。loop 検証: cancel 後 `明日の予定は？`→空、`歯医者行く？`→absence truthful echo。

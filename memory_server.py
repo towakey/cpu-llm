@@ -4940,6 +4940,17 @@ def parse_event_cancellation(content):
     muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?無理になった(?:よ|ね|の)?。?", normalized)
     if muri and muri.group("topic") and (re.fullmatch(EVENT_TIME_PATTERN, muri.group("topic")) or re.fullmatch(r"[月火水木金土日]曜日?", muri.group("topic"))):
         return time_scoped_plan_cancel(muri.group("topic"))
+    # pronoun-topic `それは無理になった` — same resolution reasoning as the active-cancel below:
+    # write-adjacent referent is scan-verified; exactly-one-future-candidate gate is the safety
+    if muri and muri.group("topic") in ("それ", "あれ", "これ", "そいつ") and DISCOURSE_WRITE_ADJACENT_EVENT:
+        muri_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+        if muri_topic:
+            muri_candidates = [e for e in (experience_index.get(muri_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+            muri_groups = {}
+            for event in muri_candidates:
+                muri_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+            if len(muri_groups) == 1:
+                return muri_topic, next(iter(muri_groups.values())), None
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):
@@ -4978,7 +4989,7 @@ def parse_event_cancellation(content):
     # active cessation (`歯医者をキャンセルした`/`やっぱり歯医者をやめた`) — cancellation vocabulary
     # is unambiguous; やめた alone is ambiguous with habit-quitting (`タバコをやめた`) so it needs
     # the decision prefix. same exactly-one-future-candidate gate as the wa-cancel below
-    active_cancel = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<ac_part>を|は)?(?P<verb>キャンセルした|キャンセルしました|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
+    active_cancel = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<ac_part>を|は)?(?:やっぱり?|結局)?(?P<verb>キャンセルした|キャンセルしました|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
     # `旅行はやめた` — the は-marked topic with a cancellation verb is the casual cancellation
     # frame; habit-quitting (`タバコをやめた`) stays safe because the exactly-one-future-candidate
     # gate below finds no plan for the habit object and the write path stores it as an event

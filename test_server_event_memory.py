@@ -4233,6 +4233,23 @@ game776_ok = (
     and any("ゲーム776用歯医者" in e for e in game776_result[1])
     and srv.parse_event_write("タバコをやめた") is not None
 )
+
+# game777: cancellation variants — infix やっぱり(`それはやっぱりやめた`——自然形)と pronoun
+# muri(`それは無理になった`)。both resolve against the write-adjacent referent with the
+# exactly-one-future-candidate gate
+game777_saved2 = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+game777_prior = list(srv.experience_index.get("ゲーム777用歯医者", []))
+srv.experience_index["ゲーム777用歯医者"] = game777_prior + ["明日ゲーム777用歯医者に行く予定"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "明日ゲーム777用歯医者に行く予定"
+game777_infix = srv.parse_event_cancellation("それはやっぱりやめた")
+game777_muri = srv.parse_event_cancellation("それは無理になった")
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game777_saved2
+srv.experience_index["ゲーム777用歯医者"] = game777_prior
+game777_ok = (
+    game777_infix is not None and any("ゲーム777用歯医者" in e for e in game777_infix[1])
+    and game777_muri is not None and any("ゲーム777用歯医者" in e for e in game777_muri[1])
+    and srv.parse_event_cancellation("タバコをやめた") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6664,6 +6681,7 @@ result = {
     "game774_crowding_companion_ok": game774_ok,
     "game775_yokatta_eval_ok": game775_ok,
     "game776_pronoun_cancel_ok": game776_ok,
+    "game777_cancel_variants_ok": game777_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#817時点)
 
-- #817: **objectless 出かける corruption 修正**——`出かけた`/`まだ出かけてない`/`昨日出かけなかった` が drop-wo frame で impossible canonical `出をかけ…` に corrupt していた高頻度 latent bug を根治。past/progressive/te-negative/future/simple-negative を stem topic `出かけ` に統一。event suite 1421 keys false 0。ai-chat #817 投稿後id追記
+- #817: **objectless 出かける corruption 修正**——`出かけた`/`まだ出かけてない`/`昨日出かけなかった` が drop-wo frame で impossible canonical `出をかけ…` に corrupt していた高頻度 latent bug を根治。past/progressive/te-negative/future/simple-negative を stem topic `出かけ` に統一。event suite 1421 keys false 0。ai-chat #817/id736
 - #816: **negative-completion occurrence/arrival**——`まだ配達物届いてない`/`まだ返信来てない`/`まだ手続きできてない`/`集会終わってない` 開通。parts-less occurrence に対する positive query も te-negative 限定 cross-polarity matching で negative memory を truthful echo。event suite 1420 keys false 0。ai-chat #816/id735
 - #815: **existence polarity correction**——negative/positive existence が correction pair にならず contradictory memory が残っていた問題を修正。`パンあった`→`いや、なかった`、`人手なかった`→`いや、あった` の explicit/bare 両方向で unique timeless candidate に限り supersede。event suite 1419 keys false 0。ai-chat #815/id734
 - #814: **write-side wo-drop negative existence**——`お金なかった`/`時間なかった`/`在庫なかった` を closed concrete noun list で canonical が-form へ開通。#813 query loop に接続。ai-chat #814/id733

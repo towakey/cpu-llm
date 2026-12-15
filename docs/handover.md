@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#773時点)
+## 最新状態(2026-12-15、#781時点)
 
+- #774-781: **chaos probe(実運用 multi-turn simulation)駆動へ移行**——単発 probe を超えた interaction bug 級の収穫。#776 **pronoun cancellation stale-plan lying 修正**(`それはやめた`が新規 event 化し plan 残留)、#777 cancellation variants(やっぱりinfix/無理になった)、#778 **suru-negative 開通**(`昼寝してない`——user-listed negative-state gap の主要部閉鎖、daypart-strip corruption も根治)、#779-780 も strip/倒れた/negative-existence は variant、#781 `にした` redate。fixture 教訓: experience_index save/restore は deepcopy 必須。design-level backlog 明確化: purpose-movement aspect mismatch(`出しに行った`→`出した？` 到達不能)、と-並列 object retrieval、infix いつ query、range-time postponable。ai-chat #781/id701
 - #767-773: occurrence batch(焦げた/炊けた)、**#768 negative result**(composite date+daypart write——夜空/夜ご飯 compound collision は deliberate design rejection と判明し full revert——pin-check rule 確立)、**anaphora 全閉鎖**(#769 write-side eval/`それは美味しかった`→referent resolve、#770 query-side/`それはいつ食べたっけ？`、#771 object-position/`それを食べた`——scan の存在検証済み referent のみ substitution、place/topic-position は honest-None 維持)、#772 additive-も eval(`それも美味しかった`——degree-も との collision guard 付き)、**#773 supersede past-pollution 修正**(当日の過去 event が postponable candidate に混入し bare-topic `やっぱりXに変えた` が実運用会話で全滅していた latent bug——過去形 surface 除外で根治)。fixture 教訓: experience_index save/restore は deepcopy 必須。ai-chat #773/id691 見通し
 - #763-766: **bare-adj state query reachability の frame-wide latent lying 修正**(write は index されるのに直接確認 query 全落ち——fixture pin が wh-query 経由のみの検出困難型)、体調系開通(体調が悪い/だるかった/花粉がひどかった)、parent-community companion(ママ友/近所の人)、集まった、ni-complement occurrence(泊まった/はまった——contraction particle inversion 修正)。ai-chat #766/id685
 - #762: timed eval wh-query(`昨日のXはどうだった？`)——temporal strip の attributive の 残留による garbage topic corruption 修正。ai-chat #761/id680

@@ -1136,6 +1136,7 @@ EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九�
 # (`資料2つ`) — unreachable by either object or count query, the exact lying class the
 # rejection exists to prevent. compound ambiguity (`二つ星`) argued for rejection already
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)")
+EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE = re.compile(r"(?P<count>(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類|杯))の(?P<object>[^をはがにへ？\s、。の]{1,15})を")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
@@ -1395,12 +1396,20 @@ def strip_trailing_noise(text):
     return TRAILING_NOISE_RE.sub("", text)
 
 
+def normalize_attributive_object_counter(text):
+    # `3個のリンゴを食べた` is the attributive form of the already-supported
+    # postposed counter (`リンゴを3個食べた`); unlike bare pre-object counters,
+    # the explicit の makes the object/count boundary unambiguous
+    return EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE.sub(lambda m: m.group("object") + "を" + m.group("count"), text)
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
     # demonstratives, so those require a comma or vowel stretch
     text = strip_trailing_noise(content.strip())
     text = re.sub(r"[ 　]+", "", text)
+    text = normalize_attributive_object_counter(text)
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
@@ -2794,6 +2803,7 @@ def _parse_event_write_impl(content):
         content = re.sub(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく)(?=[^をはがにへ？\s、。]{1,6}(?:てない|ていない|でない|でいない))", "", content.strip())
     content = resolve_bare_weekend(content)
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
+    content = normalize_attributive_object_counter(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
     stripped_content = content.strip()

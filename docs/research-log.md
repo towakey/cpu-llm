@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #803: attributive object counter normalization(`3個のリンゴを食べた`)
+
+#802 の残件として object counter を probe: `3個のリンゴを食べた`/`2冊の本を読んだ` は既存 guard が pre-object counter fusion を防ぐため全 reject だった。しかし explicit の がある形は counter compound(`二つ星`)と違って object/count boundary が unambiguous で、意味も既存対応済みの postposed counter(`リンゴを3個食べた`)と同じ。そこで の付き attributive object counter だけを postposed canonical へ正規化。対象は冊/個/枚/本/曲/つ/種類/杯。bare pre-object counter(`3個梨を食べた`)は従来通り reject。write は plain query・attributive exact query・postposed exact query・future plan query の全てで同じ truthful echo に到達。companion/place adjunct も既存 canonicalization がそのまま効く。
+
+validation: event suite 1407 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #802: attributive measure head indexing(`100ページの本`/`500円の本`)
 
 #801 の probe 延長で measure-attributive compound の lying-by-omission を確認: `100ページの本を読んだ`/`500円の本を買った` は write 自体は surface 保持で成功するが full phrase(`100ページの本`)が index key になり、plain query `本を読んだ？`/`本を買った？` から到達不能だった。measure+の は object の一部として surface に残し、index topic のみ head noun へ分離。対象はページ/グラム/リットル/メートル系/kg/g/ml/cc/カロリー/円などの measure unitで、object counter(個/枚/本/つ)は既存 guard との衝突を避けて開けない。`1万円のバッグ` も対象。exact query は #801 の query-attributive filter に measure unit を統合し、`100ページの本を読んだ？` が `200ページの本` を over-echo しない。異なる measure の semantic duplicate merge も遮断。plain query は両方を truthful listing。

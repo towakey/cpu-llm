@@ -4575,6 +4575,33 @@ game802_ok = (
     and game802_future_echo == "はい。明日300グラムの鶏肉を食べる予定。"
 )
 print("game802_ok:", game802_ok)
+
+# game803: attributive object counter(`3個のリンゴを食べた`)——explicit の がある形は
+# postposed counter(`リンゴを3個食べた`)と同義。bare pre-object counter は compound ambiguity で
+# 既存通り reject しつつ、の付きだけ既存の count surface へ正規化して query loop を開く
+post("3個の梨を食べた")
+game803_plain_echo = post("梨を食べた？")
+game803_exact_echo = post("3個の梨を食べた？")
+game803_postposed_echo = post("梨を3個食べた？")
+post("明日2冊の参考書を読む")
+game803_future_echo = post("参考書を読む？")
+post("3杯のジャスミン茶を飲んだ")
+game803_cup_echo = post("ジャスミン茶を飲んだ？")
+game803_ok = (
+    srv.parse_event_write("3個の梨を食べた") == ("梨", "梨を3個食べた")
+    and srv.parse_event_write("昨日母と3個の梨を食べた") == ("梨", "昨日梨を母と3個食べた")
+    and srv.parse_event_write("2冊の参考書を読んだ") == ("参考書", "参考書を2冊読んだ")
+    and srv.parse_event_write("3杯のジャスミン茶を飲んだ") == ("ジャスミン茶", "ジャスミン茶を3杯飲んだ")
+    and srv.parse_event_write("明日2冊の参考書を読む") == ("参考書", "明日参考書を2冊読む予定")
+    and srv.parse_event_write("3個梨を食べた") is None
+    and srv.normalize_attributive_object_counter("二つ星のレストラン") == "二つ星のレストラン"
+    and game803_plain_echo == "梨を3個食べた。"
+    and game803_exact_echo == "梨を3個食べた。"
+    and game803_postposed_echo == "梨を3個食べた。"
+    and game803_future_echo == "はい。明日参考書を2冊読む予定。"
+    and game803_cup_echo == "ジャスミン茶を3杯飲んだ。"
+)
+print("game803_ok:", game803_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7031,6 +7058,7 @@ result = {
     "game800_money_suru_fusion_ok": game800_ok,
     "game801_attributive_quantity_ok": game801_ok,
     "game802_attributive_measure_head_ok": game802_ok,
+    "game803_attributive_object_counter_ok": game803_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

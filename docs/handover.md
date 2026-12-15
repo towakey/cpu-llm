@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#822時点)
 
-- #822: **simple-present occurrence completion extension**——`まだ期末集会終わらない`/`まだ入学説明会始まらない`/`まだ利用手続きできない` 開通。`できない` は ability reading 回避のため procedure noun(`手続き`)限定。bare correction `いや、できた` の charset exclusion latent gap も修正。event suite 1426 keys false 0。ai-chat #822/id pending
+- #822: **simple-present occurrence completion extension**——`まだ期末集会終わらない`/`まだ入学説明会始まらない`/`まだ利用手続きできない` 開通。`できない` は ability reading 回避のため procedure noun(`手続き`)限定。bare correction `いや、できた` の charset exclusion latent gap も修正。event suite 1426 keys false 0。ai-chat #822/id741
 - #821: **simple-present arrival negative completion**——`まだ返事来ない`/`まだ贈答品届かない` を leading `まだ` で episodic non-arrival state と判断し、closed arrival verbs のみ canonical te-negative へ寄せて開通。simple negative query/positive query/correction loop 完通。`まだ学校行かない` volitional movement と `まだ` 無し write は ambiguity のため honest-None 維持。event suite 1425 keys false 0。ai-chat #821/id740
 - #820: **meal-compound simple-negative integrity**——`朝食食べなかった`/`夜食食べなかった` が daypart strip で meal noun を失い `今日ご飯を食べなかった` 系へ collapse し、別 meal negative state が衝突していた corruption を修正。parse は timeless に保持し discourse date binding を優先、unframed write のみ implicit-today anchor。`夕食/夕飯/晩ご飯/晩飯` 補完で `晩ご飯食べた` positive corruption も解消。correction も既存 path で開通。event suite 1424 keys false 0。ai-chat #820/id739
 - #819: **negative-completion positive correction**——`まだX食べてない/行ってない/してない/届いてない`→`いや、食べた/行った/した/届いた` が correction にならず contradictory memory を残していた問題を修正。object/movement/suru/occurrence の explicit/bare positive correction が unique timeless candidate に限り supersede。bare verb correction が standalone write parse(`行った`→topic `行き`)に hijack される ambiguity も discourse-target priority で根治。event suite 1423 keys false 0。ai-chat #819/id738

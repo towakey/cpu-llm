@@ -4074,6 +4074,14 @@ game764_ok = (
     and srv.parse_event_write("昨日目がかゆかった") == ("目", "昨日目がかゆかった")
     and srv.parse_event_write("今日花粉がひどい") == ("花粉", "今日花粉がひどい")
 )
+
+# game765: parent-community companions (ママ友/パパ友/近所の人) + 集まった occurrence
+game765_ok = (
+    srv.parse_event_write("昨日ママ友とランチした") == ("ランチ", "昨日ママ友とランチした")
+    and srv.parse_event_write("昨日近所の人と話した") == ("話", "昨日近所の人と話した")
+    and srv.parse_event_write("昨日親戚が集まった") == ("親戚", "昨日親戚が集まった")
+    and srv.parse_event_write("昨日親戚集まった") == ("親戚", "昨日親戚が集まった")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6494,6 +6502,7 @@ result = {
     "game762_timed_eval_wh_query_ok": game762_ok,
     "game763_bare_adj_state_query_ok": game763_ok,
     "game764_symptom_condition_adj_ok": game764_ok,
+    "game765_companion_gathering_ok": game765_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

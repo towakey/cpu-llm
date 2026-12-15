@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #765: parent-community companion batch(ママ友/パパ友/近所の人)+集まった occurrence
+
+social probe で発見: `ママ友とランチした`/`近所の人と話した` が honest-None——companion lexicon は友達/家族系で parent-community 語彙なし。子育て世帯では高頻度。`親戚が集まった`/`家族が集まった` も occurrence lexicon に 集まった なし。両方追加。echo loop 確認: `昨日親戚集まった？`→echo、`ママ友とランチした？`→echo。観測メモ: `昨日誰とランチした？` の who-query scan は当日の companion event を広く enumerate するため無関係 event(親戚が集まった)を混ぜて返す——noise であって lie ではないが retrieval 精度の design-level 課題として記録。
+
+validation: event suite 1371 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #764: symptom condition adjective batch(ひどい/かゆい)
 
 `花粉がひどかった`/`目がかゆかった` が honest-None——花粉症 season の高頻度 symptom。symptom verb に ひどい/ひどかった/かゆい/かゆかった を追加。echo loop 確認: `昨日花粉ひどかった？`→echo、`昨日の花粉はどうだった？`→echo。

@@ -532,7 +532,7 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた)[、。:：\s]*)+(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うそ)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 
@@ -5568,7 +5568,7 @@ def parse_bare_favorite_correction(content):
     # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
     if not DISCOURSE_LAST_FAVORITE_KEY:
         return None
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -5712,7 +5712,7 @@ def parse_event_correction(content):
                     return "adjunct_add", topic, old_event, insertion, target_date
     # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
     # the correction prefix; comma-required so content-initial uses stay untouched
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|嘘|うそ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:

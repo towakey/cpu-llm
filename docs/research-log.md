@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #830: うそ correction opener
+
+probe で発見: `うそ、直した`/`嘘、直した` が correction にならず honest fallback——`いや、うそ、直した` は動くのに裸の `うそ、X` が全落ちする inconsistent coverage。根因は二段の interaction: leading interjection strip が先に `うそ、`を除去し、残った bare rest(`直した`)が CORRECTION_PREFIX_RE の marker 要件を満たさず correction pipeline を素通り。修正は marker 側への一本化: CORRECTION_PREFIX_RE に 嘘|うそ を追加し leading strip からは除去(mid-position filler strip `、嘘、`は維持——既に marker 済みの correction 内では noise)。`嘘ついた`/`嘘をついた` の content use は is_correction gate の lookahead で既に遮断済みで無影響。bare `嘘` delete(#635)と `えっと、嘘`(#636)は regress なし。副次開通: negative direction(`うそ、行ってない`——positive memory の negative correction)と chained polarity flip-flop(往復 correction chain 完動確認)。variants `うっそ`/`嘘嘘`/`ごめん嘘` は honest fallback のまま(marginal、backlog)。
+
+validation: event suite 1434 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #829: compound verb 売り切れる corruption
 
 probe で corruption 発見: `パン売り切れた` が lazy topic backtrack で `パン売りが切れた` nonsense canonical に corrupt(売り切れる は単一の複合動詞で、subject は商品)。#722 見つけると同じ複合動詞クラスの occurrence 版。verb list に 売り切れた/売り切れました/売り切れてない/売り切れていない を追加——lazy topic は最短一致なので正しい segmentation(パン+売り切れた)が常に勝ち、topic+売り segmentation は bare `売り切れた` のような subjectless input でのみ現れる。後者は guard(売り/品 suffix + bare 切れ verb——実在名詞組合せなし)で honest-None 化。`品切れた` も同クラス corruption だったため同じ guard で遮断。`息切れた`(息が切れた=valid)と `電球切れた`/`紐切れた` は影響なし。te-negative completion(`まだチケット売り切れてない`)も同時開通し query/correction loop 完通(bare `いや、売り切れた` で supersede)。

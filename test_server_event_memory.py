@@ -5300,6 +5300,28 @@ game829_ok = (
     and game829_negative_after == "チケットが売り切れた。"
 )
 print("game829_ok:", game829_ok)
+# game830: `うそ、X` correction opener — 嘘/うそ is a correction marker in its own right,
+# not filler to strip. stripping it first left a bare rest that failed the prefix requirement:
+# the correction silently fell through and the stale memory kept being reported
+post("まだ出張してない")
+game830_uso_positive_ack = post("うそ、出張した")
+game830_uso_positive_echo = post("出張してない？")
+post("55日前サウナ行った")
+game830_uso_negative_ack = post("うそ、行ってない")
+game830_uso_negative_echo = post("サウナ行った？")
+game830_ok = (
+    game830_uso_positive_ack == "はい。"
+    and "出張した" in game830_uso_positive_echo
+    and "してない" not in game830_uso_positive_echo
+    and game830_uso_negative_ack == "はい。"
+    and "サウナ" in game830_uso_negative_echo
+    and ("行かなかった" in game830_uso_negative_echo or "行ってない" in game830_uso_negative_echo)
+    and srv.parse_event_write("嘘をついた") == ("嘘", "嘘をついた")
+)
+print("game830_uso_opener_ok:", game830_ok)
+print("game830_uso_acks:", game830_uso_positive_ack, game830_uso_negative_ack)
+print("game830_uso_positive_echo_actual:", game830_uso_positive_echo)
+print("game830_uso_negative_echo_actual:", game830_uso_negative_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7821,6 +7843,9 @@ result = {
     "game828_suru_hijack_guard_ok": game828_ok,
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
+    "game830_uso_opener_ok": game830_ok,
+    "game830_uso_positive_echo_actual": game830_uso_positive_echo,
+    "game830_uso_negative_echo_actual": game830_uso_negative_echo,
     "game829_compound_urikireru_ok": game829_ok,
     "game829_negative_actual": game829_negative_echo,
     "game829_corrected_negative_actual": game829_negative_after,

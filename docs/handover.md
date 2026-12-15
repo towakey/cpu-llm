@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#829時点)
+## 最新状態(2026-12-15、#830時点)
 
+- #830: **うそ correction opener**——`うそ、直した`/`嘘、直した` が leading strip と prefix 要件の interaction で全落ちしていたのを marker 一本化で修正。negative direction(`うそ、行ってない`)と polarity flip-flop chain も開通。`嘘をついた` content use 無影響、bare `嘘` delete 無退行。event suite 1434 keys false 0。ai-chat #830/id 見通し
 - #829: **compound verb 売り切れる corruption 修正**——`パン売り切れた`→`パン売りが切れた` nonsense を複合動詞登録+guard で修正(#722 の occurrence 版)。te-negative も同時開通。`品切れた` corruption guard、`息切れた`/`電球切れた` 影響なし。event suite 1433 keys false 0。ai-chat #829/id748
 - #828: **suru-hijack guard + occurrence batch 3**——`ゴミ出してない`/`パソコン直してない` が suru-negative frame に stem-concatenation topic(`ゴミ出`)で hijack されていた latent corruption を guard で根治(positive drop-wo frame へ委譲)。te table し-stem 補完(出して/直して/焦がして/倒して/回して/見逃して)、occurrence te-negative batch 3(上がる/消える/間に合う/残る)。event suite 1432 keys false 0。ai-chat #828/id747
 - #827: **non-completion batch 2**——治まる/貯まる/見つかる/決まる te-negative completion、直る positive+negative 新規、drop-wo 済ませる。query/correction loop 無改変開通。吹くは笛を吹くとの両義で backlog(引くと同パターン)。event suite 1431 keys false 0。ai-chat #827/id746

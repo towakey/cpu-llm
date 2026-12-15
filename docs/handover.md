@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#841時点)
+## 最新状態(2026-12-15、#842時点)
 
+- #842: X-始める/X-かけ inchoative batch——transitive は3サイト登録、intransitive(泣き/走り/働き/降り)は INTRANSITIVE_ACTION_TOPICS 登録+**subject-steal guard**(particle-less subject input を drop-wo が compound 内部 split する corruption を reject)。event suite 1446 keys false 0。ai-chat #842/id761
 - #841: X-間違える/逃す/直す compound batch + **composite frame concatenation guard**——`見間違えた`→`見を間違えた` nonsense 修正。guard は composite にも必要だった(bare tail verb が alternation にある family 初)。event suite 1445 keys false 0。ai-chat #841/id760
 - 残件backlog: desire(`行きたい`)write-ack/retrieval asymmetry(lying ではないが read 不可)
 - #840: daypart+まで complement corruption を honest rejection 化——`朝まで起きてた`→`今日まで起きてた` nonsense 遮断。`夜(?!中)` backtracking 修正。coverage(full parse)は frame に daypart-complement group が無く設計級——timeless 保存は negative query noise corruption を起こすため却下(suite が検出)。clock `3時まで` は従来通り正開通。event suite 1444 keys false 0。ai-chat #840/id759

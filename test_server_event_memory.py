@@ -5602,6 +5602,34 @@ game841_ok = (
 )
 print("game841_mistake_compound_ok:", game841_ok)
 print("game841_echo_actual:", game841_echo)
+# game842: X-始める/X-かけ inchoative compounds — the tail verbs (始めた/かけた) are registered
+# simple actions, so unregistered compounds stem-split (`映画見始めた` -> `映画見を始めた`,
+# `本読みかけた` -> `本読みをかけた`). transitive stems register in the drop-wo/composite
+# frames; intransitive stems (泣き/走り/働き/降り) must NOT — `雨を降り始めた` is impossible
+# japanese — they join EVENT_INTRANSITIVE_ACTION_TOPICS like the すぎ excess forms, and a
+# subject-steal guard rejects particle-less subject inputs (`雨降り始めた`) the drop-wo frame
+# would otherwise split inside the compound
+post("ラジオドラマ見始めた")
+game842_echo = post("ラジオドラマを見始めた？")
+game842_ok = (
+    srv.parse_event_write("映画見始めた") == ("映画", "映画を見始めた")
+    and srv.parse_event_write("本読み始めた") == ("本", "本を読み始めた")
+    and srv.parse_event_write("ピアノ弾き始めた") == ("ピアノ", "ピアノを弾き始めた")
+    and srv.parse_event_write("ご飯食べ始めた") == ("ご飯", "ご飯を食べ始めた")
+    and srv.parse_event_write("本読みかけた") == ("本", "本を読みかけた")
+    and srv.parse_event_write("ご飯食べかけた") == ("ご飯", "ご飯を食べかけた")
+    and srv.parse_event_write("仕事やりかけた") == ("仕事", "仕事をやりかけた")
+    and srv.parse_event_write("泣き始めた") == ("泣き", "泣き始めた")
+    and srv.parse_event_write("走り始めた") == ("走り", "走り始めた")
+    and srv.parse_event_write("子供が泣き始めた") == ("泣き", "子供が泣き始めた")
+    and srv.parse_event_write("雨降り始めた") is None
+    and srv.parse_event_write("子供泣き始めた") is None
+    and srv.parse_event_write("見始めた") is None
+    and srv.parse_event_write("食べかけた") is None
+    and srv.parse_event_write("言いかけた") is None
+    and game842_echo == "ラジオドラマを見始めた。"
+)
+print("game842_inchoative_compound_ok:", game842_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8124,6 +8152,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game842_inchoative_compound_ok": game842_ok,
     "game841_mistake_compound_ok": game841_ok,
     "game840_made_complement_ok": game840_ok,
     "game839_sokonau_ok": game839_ok,

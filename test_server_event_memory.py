@@ -4602,6 +4602,26 @@ game803_ok = (
     and game803_cup_echo == "ジャスミン茶を3杯飲んだ。"
 )
 print("game803_ok:", game803_ok)
+
+# game804: object-quantity count query(`何個リンゴを食べた？`)——count lead が無いと
+# `何個リンゴ` を topic fabrication して memory 存在下で denial する。numeric aggregation は
+# unsupported のまま、counted canonical surface(`梨を3個食べた`)を返す truthful rewrite
+game804_count_lead = post("何個梨を食べた？")
+game804_count_timelead = post("昨日何個梨を食べた？")
+game804_count_infix = post("梨を何個食べた？")
+game804_count_wodrop = post("梨何個食べた？")
+game804_cup_lead = post("何杯ジャスミン茶を飲んだ？")
+game804_ok = (
+    srv.parse_count_experience_query("何個梨を食べた？") == "梨"
+    and srv.parse_count_experience_query("梨を何個食べた？") == "梨"
+    and srv.parse_count_experience_query("何杯ジャスミン茶を飲んだ？") == "ジャスミン茶"
+    and game804_count_lead == "梨を3個食べた。"
+    and game804_count_timelead == "梨を3個食べた。"
+    and game804_count_infix == "梨を3個食べた。"
+    and game804_count_wodrop == "梨を3個食べた。"
+    and game804_cup_lead == "ジャスミン茶を3杯飲んだ。"
+)
+print("game804_ok:", game804_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7059,6 +7079,7 @@ result = {
     "game801_attributive_quantity_ok": game801_ok,
     "game802_attributive_measure_head_ok": game802_ok,
     "game803_attributive_object_counter_ok": game803_ok,
+    "game804_object_quantity_count_query_ok": game804_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

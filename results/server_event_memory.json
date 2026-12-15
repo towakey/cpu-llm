@@ -1407,6 +1407,7 @@
   "game801_attributive_quantity_ok": true,
   "game802_attributive_measure_head_ok": true,
   "game803_attributive_object_counter_ok": true,
+  "game804_object_quantity_count_query_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

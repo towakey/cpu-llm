@@ -7600,6 +7600,22 @@ def parse_count_experience_query(content):
         parsed_body = parse_event_write(infix_wodrop.group("head") + infix_wodrop.group("tail"))
         if parsed_body:
             return parse_experience_casual_query(parsed_body[1] + "？")
+    # object-quantity counters (`何個`/`何杯`/`何冊`...) ask the same kind of question as
+    # 何回 but about object amount. exact numeric aggregation is unsupported; the counted
+    # canonical surfaces themselves carry the answer (`リンゴを3個食べた`), so rewrite to the
+    # plain experience query rather than fabricating a `何個リンゴ` topic denial
+    object_counter = r"(?:何個|何杯|何冊|何枚|何本|何曲|何種類)"
+    lead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?P<count>" + object_counter + r")(?P<rest>[^？]{1,15}?)[?？]", content.strip())
+    if lead and lead.group("rest"):
+        return parse_experience_casual_query((lead.group("time") or "") + lead.group("rest") + "？")
+    infix_object = re.fullmatch(r"(?P<head>.+?を)(?P<count>" + object_counter + r")(?P<tail>[^？]{1,15}?)[?？]", content.strip())
+    if infix_object:
+        return parse_experience_casual_query(infix_object.group("head") + infix_object.group("tail") + "？")
+    infix_wodrop_object = re.fullmatch(r"(?P<head>[^をはが？\s、。]{1,15}?)(?P<count>" + object_counter + r")(?P<tail>[^？]{1,15}?)[?？]", content.strip())
+    if infix_wodrop_object:
+        parsed_body = parse_event_write(infix_wodrop_object.group("head") + infix_wodrop_object.group("tail"))
+        if parsed_body:
+            return parse_experience_casual_query(parsed_body[1] + "？")
     return None
 
 

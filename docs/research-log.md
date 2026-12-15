@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #804: object-quantity count query(`何個リンゴを食べた？`)
+
+#803 で object count write が開いたことで query 側の lying-by-omission が露出: `何個リンゴを食べた？`/`リンゴを何個食べた？` は count lead を持たず、`何個リンゴ` を topic fabrication して memory 存在下で denial していた。numeric aggregation はまだ unsupported だが、counted canonical surface(`リンゴを3個食べた`)自体が answer を含むため、何回 query と同じ方針で plain experience query へ rewrite。lead/timelead/infix/wo-drop infix を対象化し、対象 counter は個/杯/冊/枚/本/曲/種類。write memory がある時は counted surface を truthful echo、無い時は従来通り honest unknown。
+
+validation: event suite 1408 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #803: attributive object counter normalization(`3個のリンゴを食べた`)
 
 #802 の残件として object counter を probe: `3個のリンゴを食べた`/`2冊の本を読んだ` は既存 guard が pre-object counter fusion を防ぐため全 reject だった。しかし explicit の がある形は counter compound(`二つ星`)と違って object/count boundary が unambiguous で、意味も既存対応済みの postposed counter(`リンゴを3個食べた`)と同じ。そこで の付き attributive object counter だけを postposed canonical へ正規化。対象は冊/個/枚/本/曲/つ/種類/杯。bare pre-object counter(`3個梨を食べた`)は従来通り reject。write は plain query・attributive exact query・postposed exact query・future plan query の全てで同じ truthful echo に到達。companion/place adjunct も既存 canonicalization がそのまま効く。

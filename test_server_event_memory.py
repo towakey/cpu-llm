@@ -4099,6 +4099,38 @@ game767_ok = (
     and srv.parse_event_write("昨日ご飯が炊けた") == ("ご飯", "昨日ご飯が炊けた")
     and srv.parse_event_write("昨日パン焦げた") == ("パン", "昨日パンが焦げた")
 )
+
+# game769: anaphoric eval resolution — `それは美味しかった` after writing `昨日カレーを食べた`
+# resolves against the write-adjacent event (indexing under the pronoun was unreachable
+# garbage behind a false ack — the lying class of the user-listed anaphora gap). without a
+# write-adjacent referent the pronoun eval rejects honestly. NOTE the fixture must clear the
+# module-global write-adjacency state: earlier fixtures write events and the state leaks
+# fixture-state isolation: the resolution consults module-global discourse state AND the
+# live index, both polluted by earlier fixtures — save/restore everything it touches
+# (the mutable-state fixture lesson: corrections mutate in place and leak across pins)
+game769_saved = (srv.DISCOURSE_WRITE_ADJACENT_EVENT, srv.DISCOURSE_FRAME_ADJACENT, srv.DISCOURSE_LAST_EVENT)
+game769_saved_kare = list(srv.experience_index.get("カレー", []))
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = None
+srv.DISCOURSE_FRAME_ADJACENT = False
+srv.DISCOURSE_LAST_EVENT = None
+game769_no_referent = srv.parse_event_write("それは美味しかった")
+# topic_for_event scans the live index — the referent must actually be stored, matching
+# the production invariant (the adjacency scan only sets events verified in the index)
+srv.experience_index["カレー"] = game769_saved_kare + ["game769用カレーを食べた"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "game769用カレーを食べた"
+game769_with_referent = srv.parse_event_write("それは美味しかった")
+srv.experience_index["カレー"] = game769_saved_kare
+srv.DISCOURSE_WRITE_ADJACENT_EVENT, srv.DISCOURSE_FRAME_ADJACENT, srv.DISCOURSE_LAST_EVENT = game769_saved
+game769_ok = (
+    game769_no_referent is None
+    and game769_with_referent is not None
+    and game769_with_referent[1] == "カレーは美味しかった"
+    and game769_with_referent[0] == "カレー"
+    and srv.parse_event_write("それを食べた") is None
+    and srv.parse_event_write("そこに行った") is None
+    and srv.parse_event_write("あれを見た") is None
+    and srv.parse_event_write("昨日映画は面白かった") == ("映画", "昨日映画は面白かった")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6522,6 +6554,7 @@ result = {
     "game765_companion_gathering_ok": game765_ok,
     "game766_ni_complement_occurrence_ok": game766_ok,
     "game767_cooking_occurrence_ok": game767_ok,
+    "game769_anaphoric_eval_ok": game769_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

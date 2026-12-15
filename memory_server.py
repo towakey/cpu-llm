@@ -2586,6 +2586,13 @@ def parse_event_write(content):
         compound = EVENT_DAYPART_COMPOUNDS_RE.match(content.strip())
         if compound and compound.group(0) not in parsed[1]:
             return None
+    # bare-pronoun topics (`それを食べた`/`そこに行った`/`あれを見た`): the pronoun as index key
+    # is unreachable garbage behind a false ack — no natural query can oracle it back, the
+    # exact lying class the memory rules forbid. evaluative pronouns (`それは美味しかった`) are
+    # already resolved upstream against the write-adjacent referent; everything else rejects
+    # honestly until shape-specific resolution lands
+    if parsed and parsed[0] in ("それ", "あれ", "これ", "そこ", "そいつ", "ここ", "あそこ"):
+        return None
     return parsed
 
 
@@ -3347,7 +3354,7 @@ def _parse_event_write_impl(content):
     # positive lexicon only, same negative-scope reasoning as adj_state
     # が-marked evaluation (`料理がまずかった`) is equally explicit about the boundary — the
     # ambiguity the は-requirement guards against only exists particle-less
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?:は|が)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -3360,6 +3367,26 @@ def _parse_event_write_impl(content):
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None
         eval_topic = topic_eval.group("topic")
+        if eval_topic in ("それ", "あれ", "これ", "そいつ"):
+            # anaphoric evaluation (`それは美味しかった`): indexing under the pronoun is an
+            # unreachable garbage key behind a false ack — the lying class the user's anaphora
+            # gap is made of. resolve against the discourse-adjacent event: the adjacency
+            # requirement keeps the referent unambiguous, and the canonical is rewritten with
+            # the resolved topic so the stored surface states exactly what the user meant.
+            # without an adjacent referent reject honestly rather than guessing a referent
+            # the referent is the write-adjacent event when present — the scan already verified
+            # it exists in memory, so resolution restates a fact the user just told us. the
+            # query-frame adjacent event is the fallback for answer-then-evaluate chains
+            referent_topic = None
+            if DISCOURSE_WRITE_ADJACENT_EVENT:
+                referent_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+            if not referent_topic and DISCOURSE_FRAME_ADJACENT and DISCOURSE_LAST_EVENT:
+                referent_topic = topic_for_event(DISCOURSE_LAST_EVENT)
+            if not referent_topic:
+                return None
+            eval_time = topic_eval.group("time")
+            resolved_surface = (canonical_time_word(eval_time) if eval_time else "") + referent_topic + topic_eval.group("ep") + topic_eval.group("adj")
+            return referent_topic, resolved_surface
         if eval_topic.startswith("の"):
             eval_topic = eval_topic[1:]
         return eval_topic, normalized

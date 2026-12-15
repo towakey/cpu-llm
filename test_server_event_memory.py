@@ -4337,6 +4337,18 @@ game784_ok = (
     game784_kawatta is not None and game784_kawatta[0] == "redate" and "ゲーム784用会議" in game784_kawatta[2]
     and game784_kaeta is not None and game784_kaeta[0] == "redate"
 )
+
+# game785: intransitive-object/particle-fusion corruption guard——`明日私も寝る`→`私を寝る予定`、
+# `明日母も来る`→`母もに来る予定`(past 形 `母も来た` も同 corruption を共有していた latent)
+# は不可能日本語 canonical。honest-None が正しい。legit 形は無影響
+game785_ok = (
+    srv.parse_event_write("明日私も寝る") is None
+    and srv.parse_event_write("明日母も来る") is None
+    and srv.parse_event_write("母も来た") is None
+    and srv.parse_event_write("明日寝る") == ("寝", "明日寝る予定")
+    and srv.parse_event_write("母が来た") == ("母", "母が来た")
+    and srv.parse_event_write("ももを食べた") == ("もも", "ももを食べた")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6776,6 +6788,7 @@ result = {
     "game782_buji_dame_ok": game782_ok,
     "game783_daypart_particle_guard_ok": game783_ok,
     "game784_kawatta_redate_ok": game784_ok,
+    "game785_intransitive_object_guard_ok": game785_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

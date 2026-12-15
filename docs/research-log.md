@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #785: intransitive-object/particle-fusion corruption guard
+
+chaos probe 発見の corruption class: `明日私も寝る`→canonical `明日私を寝る予定`(不可能日本語——寝るは自動詞でをを取らない)、`明日母も来る`→`母もに来る予定`(もに fusion)、`明日の朝は早いからもう寝る`→`早いからをう寝る予定`。調査で past 形 `母も来た`→`母もに来た` も同 corruption を共有する latent と判明——additive-も subject/companion を future/movement frame が object/place に誤 framing する構造。wrapper guard で不可能 canonical を honest-None 化: (1) を+intransitive verb(寝る/来る/行く/帰る/起きる)、(2) もに/もを/もへ particle fusion(もも等の doubled-も noun は lookbehind で保護)。legit 形(明日寝る/母が来た/ももを食べた)無退行。additive-も companion の positive 開通は別途 design-level backlog。
+
+validation: event suite 1390 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #784: intransitive schedule-change `やっぱ火曜に変わった`
 
 chaos probe 発見: `変えた`(能動)は redate 開通済みだが `変わった`(自動——会議側が動いた)は全落ち。schedule talk で頻度同等の形。postponement regex に 変わった/変わりました 追加——time-pattern 直結 fullmatch なので false positive リスク極小。`なった` は `来年になった` 等の state-change 衝突リスクで意図的除外。redate の日付解決は 変えた と完全 parity。

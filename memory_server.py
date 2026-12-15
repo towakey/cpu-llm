@@ -2603,6 +2603,16 @@ def parse_event_write(content):
     parsed = _parse_event_write_impl(content)
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None
+    # intransitive-object corruption guard: 寝る/来る/行く/帰る/起きる never take を — a canonical
+    # asserting `Xを寝る` is impossible Japanese and only arises when the future frame misframes
+    # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
+    if parsed and re.search(r"を(?:う)?(?:寝る|寝ます|来る|来ます|行く|行きます|帰る|帰ります|起きる|起きます)(?:予定)?。?$", parsed[1]):
+        return None
+    # particle-fusion corruption guard: `もに`/`もを`/`もへ` never occur in valid Japanese
+    # canonicals — they arise when additive-も fuses into a movement/object topic
+    # (`明日母も来る` → nonsense `母もに来る予定`). もも-ending nouns keep their doubled も
+    if parsed and re.search(r"(?<!も)も[にをへ]", parsed[1]):
+        return None
     # daypart-compound corruption guard: input opens with a lexicalized daypart compound but
     # the canonical surface lost it — the daypart strip ate the first char and substituted a
     # date word (`朝会で…` → `今日会で…`)

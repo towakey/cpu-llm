@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #818: movement negative-completion
+
+negative-state probe の残件: `まだ学校行ってない`/`まだ家帰ってない` が write できず、object/suru/occurrence negative completion と非対称だった。ni-drop movement frame に `行ってない/行っていない`/`帰ってない/帰っていない` を追加し、canonical に particle を保持(`学校に行ってない`)。negative query・explicit particle query・positive query(`学校行った？`)の全てが negative memory を truthful echo することを確認。objectless `行ってない` は既存 intransitive frame のまま。
+
+validation: event suite 1422 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #817: objectless 出かける corruption fix
 
 #816 probe で高頻度動詞 出かける の systemic corruption を発見: objectless `出かけた`/`昨日出かけた` が drop-wo frame で `出をかけた` impossible canonical になり、`昨日出かけなかった` も `出をかけなかった` に corrupt して false ack されていた。根因は intransitive lexicon に 出かける が無く、より後段の object frame が `出`+`かけた` に分割すること。past/progressive/present progressive/te-negative/future/simple-negative を同じ stem topic `出かけ` に揃え、`出かけた？`/`出かけてない？` の write/query loop に接続。timeless simple negative(`出かけなかった`)は従来設計通り time anchor がなく honest-None。

@@ -4923,6 +4923,27 @@ game817_ok = (
     and "昨日出かけた" in game817_positive_echo
 )
 print("game817_ok:", game817_ok)
+
+# game818: movement negative-completion——`まだ祖父母宅行ってない`/`社宅帰ってない` は
+# ni-drop movement の negative-completion pair。positive query からも negative memory を truthful echo する
+post("まだ祖父母宅行ってない")
+game818_go_echo = post("祖父母宅行ってない？")
+game818_go_particle_echo = post("祖父母宅に行ってない？")
+game818_go_positive_echo = post("祖父母宅行った？")
+post("まだ社宅帰ってない")
+game818_return_echo = post("社宅帰ってない？")
+game818_return_positive_echo = post("社宅帰った？")
+game818_ok = (
+    srv.parse_event_write("まだ祖父母宅行ってない") == ("祖父母宅", "祖父母宅に行ってない")
+    and srv.parse_event_write("病院行っていない") == ("病院", "病院に行っていない")
+    and srv.parse_event_write("社宅帰ってない") == ("社宅", "社宅に帰ってない")
+    and game818_go_echo == "祖父母宅に行ってない。"
+    and game818_go_particle_echo == "祖父母宅に行ってない。"
+    and game818_go_positive_echo == "祖父母宅に行ってない。"
+    and game818_return_echo == "社宅に帰ってない。"
+    and game818_return_positive_echo == "社宅に帰ってない。"
+)
+print("game818_ok:", game818_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7405,6 +7426,9 @@ result = {
     "game816_end_positive_actual": game816_end_positive_echo,
     "game817_objectless_dekakeru_ok": game817_ok,
     "game817_positive_actual": game817_positive_echo,
+    "game818_movement_negative_completion_ok": game818_ok,
+    "game818_go_positive_actual": game818_go_positive_echo,
+    "game818_return_positive_actual": game818_return_positive_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

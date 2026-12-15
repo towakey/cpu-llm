@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #821: simple-present arrival negative completion
+
+negative-state backlog probe で `まだ返事来ない`/`まだ商品届かない` が honest-None のまま残っていた。simple-present negative は一般には habitual/future refusal と ambiguity があるが、leading `まだ` は episodic な "not yet" reading を明示する。closed non-volitional arrival verbs(`来ない/来ません`/`届かない/届きません`)に限り canonical te-negative(`返事が来てない`/`贈答品が届いてない`)へ寄せ、write 側は `まだ` 無し・volitional movement(`まだ学校行かない`)を honest-None に保持した。explicit `に` は goal/dative complement で subject inversion になるため rejectし、time word/particle fusion topic も conservative reject。query 側は `返事来ない？`/`贈答品届かない？` を同じ current non-arrival state の確認として closed endings のみ te-negative query に rewriteし、te-form query と positive query(`返事来た？`)の両方が negative memory を truthful echo することを確認。positive correction(`いや、来た`)は #819 の occurrence correction path が無改変で動き、negative query も positive contradiction memory を echo する。
+
+validation: event suite 1425 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #820: meal-compound simple-negative integrity
 
 negative-state backlog probe で `朝ご飯食べなかった`/`夜ご飯食べなかった` が meal noun を持たない `今日ご飯を食べなかった` に collapse し、朝/夜の別 meal negative state が同じ canonical で衝突する corruption を確認。exact meal query は到達不能、positive query も collapsed memory を echo していた。根因は lexical daypart-compound guard が positive/te-negative action のみで simple-negative を認識せず、leading 朝/夜を時間接頭辞として剥がすこと。meal compounds を simple-negative でも compound object として認識し、parse は timeless に保持して discourse date binding を優先した上で、unframed write には bare daypart と同じ implicit-today anchor を wrapper で付ける(`昨日何した？`→`夕食食べなかった` は `昨日夕食を食べなかった`、単発なら `今日…`)。`夕食/夕飯/晩ご飯/晩飯` の欠落も同じ meal-compound クラスとして補完し、`晩ご飯食べた` positive corruption も解消。timeless generic negative(`ご飯食べなかった`)は設計通り honest-None を維持。implicit/discourse date anchor により既存 correction path が無改変で動き、bare/explicit positive correction で contradictory memory を残さないことを確認。

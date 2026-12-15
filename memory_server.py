@@ -2462,15 +2462,42 @@ NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
 )
 
 
+PRESENT_NEGATIVE_ARRIVAL_COMPLETION = {
+    "来ない": "来てない", "来ません": "来ていない",
+    "届かない": "届いてない", "届きません": "届いていない",
+}
+PRESENT_NEGATIVE_ARRIVAL_ACTIONS = "(?:" + "|".join(sorted(PRESENT_NEGATIVE_ARRIVAL_COMPLETION, key=len, reverse=True)) + ")"
+
+
+def parse_present_negative_arrival_completion_write(normalized):
+    # `まだ返事来ない` is the simple-present form of a current non-arrival state. leading まだ
+    # makes the episodic "not yet" reading explicit; without it the same string can be habitual
+    # or future refusal, so the write side stays closed. only が/no particle can canonicalize:
+    # an explicit に is a goal/dative complement, not the arrival subject
+    arrival = re.fullmatch(
+        r"まだ(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<action>" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r")(?:よね|よ|ね|の)?。?",
+        normalized,
+    )
+    if not arrival or arrival.group("particle") == "に":
+        return None
+    topic = canonical_event_topic(arrival.group("topic"))
+    if topic is None or re.match(EVENT_TIME_PATTERN, topic) or re.search(r"から|まで|より|と|の|で", topic) or topic.endswith("も"):
+        return None
+    return topic, topic + "が" + PRESENT_NEGATIVE_ARRIVAL_COMPLETION[arrival.group("action")]
+
+
 def parse_negative_event_write(content, raw_content=None):
     # modifiers change negative scope (`少し疲れなかった` != `疲れなかった`) but the
     # positive-oriented lead-adverb normalizer can drop them before parsing; reject on the raw input
     raw_content = content if raw_content is None else raw_content
     normalized = normalize_event_text(content)
-    if not re.search(r"(?:なかった|ませんでした|していない|してない)(?:よね|よ|ね|の)?。?$", normalized):
-        return None
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
+        return None
+    present_arrival = parse_present_negative_arrival_completion_write(normalized)
+    if present_arrival:
+        return present_arrival
+    if not re.search(r"(?:なかった|ませんでした|していない|してない)(?:よね|よ|ね|の)?。?$", normalized):
         return None
     # restriction/exemplifying scope before an object marker changes negative meaning;
     # do not canonicalize it away as a bare object
@@ -7075,6 +7102,13 @@ def parse_negative_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
+    # simple-present arrival questions (`返事来ない？`) ask the same current non-arrival state
+    # as the write-side `まだ…` form; rewrite only the closed non-volitional arrival endings
+    content = re.sub(
+        r"(" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r")((?:の)?(?:か)?？)$",
+        lambda match: PRESENT_NEGATIVE_ARRIVAL_COMPLETION[match.group(1)] + match.group(2),
+        content,
+    )
     if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         return None
     probe = re.sub(r"(?:の)?(?:か)?？$", "", content)
@@ -7192,7 +7226,7 @@ def parse_experience_casual_query(content):
     # with an indexed one mis-segments to the indexed topic
     # exact negative-surface confirmation (`行かなかった？`) is memory-guided: negative
     # memory does not imply positive occurrence, so match only the stored negative surface
-    if re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
+    if re.search(r"(?:" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r"|なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         for topic, events in experience_index.items():
             if topic.startswith("__"):
                 continue

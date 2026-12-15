@@ -5018,6 +5018,39 @@ game820_ok = (
     and game820_frame_today_echo == "夕食の経験はまだ覚えていません。"
 )
 print("game820_ok:", game820_ok)
+
+# game821: simple-present arrival negative completion——`まだ返事来ない`/`まだ贈答品届かない`
+# は leading まだ で episodic な non-arrival state に確定する。closed arrival verbs のみ
+# canonical te-negative に寄せ、まだ無し/volitional movement は honest-None のまま。
+post("まだ返事来ない")
+game821_reply_negative_echo = post("返事来ない？")
+game821_reply_te_echo = post("返事来てない？")
+game821_reply_positive_echo = post("返事来た？")
+game821_correction_ack = post("いや、来た")
+game821_corrected_negative_echo = post("返事来ない？")
+post("まだ贈答品届かない")
+game821_delivery_negative_echo = post("贈答品届かない？")
+game821_delivery_positive_echo = post("贈答品届いた？")
+game821_school_before = list(srv.experience_index.get("学校", []))
+game821_school_ack = post("まだ学校行かない")
+game821_ok = (
+    srv.parse_event_write("まだ返事来ない") == ("返事", "返事が来てない")
+    and srv.parse_event_write("まだ贈答品届かない") == ("贈答品", "贈答品が届いてない")
+    and srv.parse_event_write("返事来ない") is None
+    and srv.parse_event_write("まだ学校行かない") is None
+    and game821_reply_negative_echo == "返事が来てない。"
+    and game821_reply_te_echo == "返事が来てない。"
+    and game821_reply_positive_echo == "返事が来てない。"
+    and game821_correction_ack == "はい。"
+    and srv.experience_index.get("返事") == ["返事が来た"]
+    and game821_corrected_negative_echo == "返事が来た。"
+    and srv.experience_index.get("贈答品") == ["贈答品が届いてない"]
+    and game821_delivery_negative_echo == "贈答品が届いてない。"
+    and game821_delivery_positive_echo == "贈答品が届いてない。"
+    and game821_school_ack.startswith("すみません")
+    and srv.experience_index.get("学校", []) == game821_school_before
+)
+print("game821_ok:", game821_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7511,6 +7544,10 @@ result = {
     "game820_meal_negative_integrity_ok": game820_ok,
     "game820_morning_negative_actual": game820_morning_negative_echo,
     "game820_night_negative_actual": game820_night_negative_echo,
+    "game821_present_negative_arrival_ok": game821_ok,
+    "game821_reply_negative_actual": game821_reply_negative_echo,
+    "game821_delivery_negative_actual": game821_delivery_negative_echo,
+    "game821_corrected_negative_actual": game821_corrected_negative_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

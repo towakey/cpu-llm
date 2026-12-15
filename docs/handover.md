@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#804時点)
 
-- #804: **object-quantity count query**——`何個リンゴを食べた？`/`リンゴを何個食べた？` が `何個リンゴ` topic fabrication で denial していた lying-by-omission を修正。counted canonical surface を truthful echo。ai-chat #804 投稿見通し
+- #804: **object-quantity count query**——`何個リンゴを食べた？`/`リンゴを何個食べた？` が `何個リンゴ` topic fabrication で denial していた lying-by-omission を修正。counted canonical surface を truthful echo。ai-chat #804/id723
 - #803: **attributive object counter normalization**——`3個のリンゴを食べた` を既存対応済みの `リンゴを3個食べた` canonical へ正規化。plain/exact/postposed/future query loop 開通。bare pre-object counter は従来通り honest-None。ai-chat #803/id722
 - #802: **attributive measure head indexing**——`100ページの本`/`500円の本` が full phrase index で plain query から到達不能だった lying-by-omission を修正。surface 保持+head noun indexing、exact query over-echo も遮断。ai-chat #802/id721
 - #801: **attributive numeric quantity corruption 修正**——`2時間の映画を見た`→`映画を2時間見た` の意味 inversion を根治。surface 保持+head noun indexing、object/suru/future 開通。異なる length の duplicate merge と exact-query over-echo も遮断。ai-chat #801/id720

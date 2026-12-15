@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#814時点)
+## 最新状態(2026-12-15、#815時点)
 
+- #815: **existence polarity correction**——negative/positive existence が correction pair にならず contradictory memory が残っていた問題を修正。`パンあった`→`いや、なかった`、`人手なかった`→`いや、あった` の explicit/bare 両方向で unique timeless candidate に限り supersede。event suite 1419 keys false 0。ai-chat #815 投稿後id追記
 - #814: **write-side wo-drop negative existence**——`お金なかった`/`時間なかった`/`在庫なかった` を closed concrete noun list で canonical が-form へ開通。#813 query loop に接続。ai-chat #814/id733
 - #813: **wo-drop negative existence query**——`在庫がなかった` write に対し `在庫なかった？` が denial していた query-side lying を memory-key oracle で修正。timed negative existence matcher の latent date-check bypass も根治。write-side wo-drop は安全側 honest-None のまま。ai-chat #813/id732
 - #812: **commerce object-suru compounds**——`商品注文した`/`レビュー投稿した` 等の object+suru 融合 corruption を修正し cross-form query 開通。`予約注文した` preorder 読みは guard。ai-chat #812/id731

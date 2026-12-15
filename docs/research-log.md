@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #815: existence polarity correction
+
+#814 probe で correction truthfulness の大きな穴を発見: `在庫なかった`→`いや、在庫あった` は correction として認識されず positive memory が negative と併存し、逆方向(`パンあった`→`いや、なかった`)も positive memory が残っていた。bare form(`いや、あった`/`いや、なかった`)も不可。原因は negative/positive existence が parts-less で、既存 correction matcher が action pair を抽出できないこと、および timeless existence に date metadata がなく correction target 解決を拒否することだった。canonical exact polarity pair(`Xがなかった`↔`Xがあった`)を matcher に追加し、unique timeless candidate に限り target date を invent せず supersede する。explicit/bare 両方向で旧 polarity memory が消え、新 polarity だけが echo される。repeated occurrence や date-bearing event は従来通り ambiguity guard。
+
+validation: event suite 1419 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #814: write-side wo-drop negative existence
 
 #813 の query-side 開通で残った write-side gap を閉じる。`お金なかった`/`時間なかった`/`在庫なかった` は casual な availability/resource negative として高頻度だが、particle 必須のため write は honest-None だった。open morphology は godan negative(`行かなかった`)と衝突するが、availability/resource を表す closed concrete noun list(`商品/在庫/材料/卵/牛乳/パン/水/お金/時間/人手/席`)では衝突しない。同 list のみ canonical が-form(`お金がなかった`)へ開通し、#813 の wo-drop/particle query loop に接続する。`行かなかった` は existence negative 化しない。

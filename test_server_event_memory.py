@@ -4847,6 +4847,28 @@ game814_ok = (
     and game814_seat_particle_echo == "昨日席がなかった。"
 )
 print("game814_ok:", game814_ok)
+
+# game815: existence polarity correction——negative/positive existence は parts-less で
+# correction matcher が pairing できず、`いや、あった` が positive を併存させ、`いや、なかった`
+# は positive を残していた。exact polarity pair + timeless unique candidate に限り supersede する
+post("パンあった")
+game815_inverse_ack = post("いや、なかった")
+game815_positive_after_inverse = post("パンあった？")
+game815_negative_after_inverse = post("パンなかった？")
+post("人手なかった")
+game815_positive_ack = post("いや、あった")
+game815_negative_after_positive = post("人手なかった？")
+game815_positive_after_positive = post("人手あった？")
+game815_ok = (
+    srv.negative_positive_correction_match("パン", "パンがなかった", "パンがあった", inverse_positive=True)
+    and game815_inverse_ack == "はい。"
+    and game815_positive_after_inverse == "パンの経験はまだ覚えていません。"
+    and game815_negative_after_inverse == "パンがなかった。"
+    and game815_positive_ack == "はい。"
+    and game815_negative_after_positive == "人手の経験はまだ覚えていません。"
+    and game815_positive_after_positive == "人手があった。"
+)
+print("game815_ok:", game815_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7319,6 +7341,9 @@ result = {
     "game813_material_actual": game813_material_echo,
     "game813_material_particle_actual": game813_material_particle_echo,
     "game814_wodrop_negative_existence_write_ok": game814_ok,
+    "game815_existence_polarity_correction_ok": game815_ok,
+    "game815_positive_after_inverse_actual": game815_positive_after_inverse,
+    "game815_negative_after_positive_actual": game815_negative_after_positive,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

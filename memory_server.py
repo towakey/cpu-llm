@@ -4818,6 +4818,13 @@ def strip_aspectual_progressive(action):
 
 
 def negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=False, inverse_positive=False, ignore_subject=False, allow_progressive=False):
+    # negative/positive existence have no action parts, but the canonical surfaces are exact
+    # polarity pairs (`在庫がなかった` ↔ `在庫があった`). without this a correction stores the
+    # positive beside the negative instead of superseding it
+    negative_rest = negative_event[len(event_time_prefix(negative_event)):]
+    positive_rest = positive_event[len(event_time_prefix(positive_event)):]
+    if negative_rest in (topic + "がなかった", topic + "がありませんでした") and positive_rest in (topic + "があった", topic + "がありました"):
+        return True
     negative_object = object_event_action_parts(topic, negative_event)
     if negative_object:
         positive_object = object_event_action_parts(topic, positive_event)
@@ -4905,6 +4912,14 @@ def timeless_negative_correction(rest):
         return None
     dates = sorted(stored_event_dates(positive_event))
     if len(dates) != 1:
+        # timeless positive existence carries no date metadata; the positive candidate is
+        # already unique, so the negative inverse can replace it without inventing a date
+        positive_rest = positive_event[len(event_time_prefix(positive_event)):]
+        negative_rest = probe_event[len(event_time_prefix(probe_event)):]
+        if not dates and positive_rest in (topic + "があった", topic + "がありました") and negative_rest in (topic + "がなかった", topic + "がありませんでした"):
+            timeless_negative = parse_event_write(rest)
+            if timeless_negative and timeless_negative[0] == topic and event_is_negative(timeless_negative[1]):
+                return "delete_negative", topic, positive_event, timeless_negative[1], None
         # repeated occurrences need utterance-level occurrence reference; do not guess a date
         return None
     target_date = dates[0]
@@ -4917,9 +4932,17 @@ def timeless_negative_correction(rest):
 
 def bare_negative_correction(rest, correction_target=None):
     bare_suru = rest in ("しなかった", "しませんでした")
-    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
+    bare_existence = rest in ("なかった", "ありませんでした")
+    if not bare_suru and not bare_existence and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
         return None
     topic, positive_event, target_date = correction_target or bare_correction_target()
+    if positive_event and not target_date and rest in ("なかった", "ありませんでした") and not event_is_future(positive_event):
+        positive_rest = positive_event[len(event_time_prefix(positive_event)):]
+        if positive_rest in (topic + "があった", topic + "がありました"):
+            negative_event = topic + rest
+            parsed_negative = parse_event_write(negative_event)
+            if parsed_negative and parsed_negative[0] == topic and event_is_negative(parsed_negative[1]):
+                return "delete_negative", topic, positive_event, parsed_negative[1], None
     if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or event_compound_topics(positive_event):
         return None
     frame = relative_time_for_date(positive_event, target_date)
@@ -4985,6 +5008,13 @@ def bare_positive_correction(rest, correction_target=None):
     if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
         return None
     topic, negative_event, target_date = correction_target or bare_correction_target()
+    if negative_event and not target_date and rest in ("あった", "ありました") and not event_is_future(negative_event):
+        negative_rest = negative_event[len(event_time_prefix(negative_event)):]
+        if negative_rest in (topic + "がなかった", topic + "がありませんでした"):
+            positive_event = topic + rest
+            parsed_positive = parse_event_write(positive_event)
+            if parsed_positive and parsed_positive[0] == topic and not event_is_negative(parsed_positive[1]):
+                return replace_negative_correction(topic, negative_event, parsed_positive[1], None)
     if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
         return None
     frame = relative_time_for_date(negative_event, target_date)
@@ -5007,6 +5037,11 @@ def bare_positive_correction(rest, correction_target=None):
     intransitive_parts = intransitive_event_action_parts(topic, negative_event)
     if intransitive_parts and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
         candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
+    # bare existence inverse (`在庫なかった` → `いや、あった`): the positive write frame accepts
+    # the casual wo-drop form and canonicalizes the particle itself
+    negative_existence_rest = negative_event[len(event_time_prefix(negative_event)):]
+    if rest in ("あった", "ありました") and negative_existence_rest in (topic + "がなかった", topic + "がありませんでした"):
+        candidates.append(frame + topic + rest)
     suru_parts = suru_frame_action_parts(topic, negative_event)
     if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした"):
         subject = inherited_subject(suru_parts[0])
@@ -5043,6 +5078,13 @@ def positive_inverse_correction(rest):
                     framed = parse_event_write(frame + rest)
                     if framed and framed[0] == topic and not event_is_negative(framed[1]):
                         return replace_negative_correction(topic, negative_event, framed[1], target_date)
+                elif not dates:
+                    # timeless negative existence carries no date metadata; the candidate is
+                    # already unique, so the positive inverse can replace it without inventing a date
+                    negative_rest = negative_event[len(event_time_prefix(negative_event)):]
+                    positive_rest = probe_event[len(event_time_prefix(probe_event)):]
+                    if negative_rest in (topic + "がなかった", topic + "がありませんでした") and positive_rest in (topic + "があった", topic + "がありました"):
+                        return replace_negative_correction(topic, negative_event, probe_event, None)
     return bare_positive_correction(rest)
 
 

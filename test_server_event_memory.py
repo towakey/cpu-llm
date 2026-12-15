@@ -5473,6 +5473,23 @@ game835_ok = (
 )
 print("game835_kirasu_ok:", game835_ok)
 print("game835_prog_echo_actual:", game835_prog_echo)
+# game836: うっそ correction opener — the casual small-っ variant was missing from the
+# prefix alternation; うっそー required longest-first ordering or it stripped to garbage rest
+post("61日前アニメを見た")
+game836_usso_ack = post("うっそ、見てない")
+game836_after = post("61日前アニメ見た？")
+post("111日前番組を見た")
+game836_long_ack = post("うっそー、見てない")
+game836_long_after = post("111日前番組見た？")
+game836_ok = (
+    game836_usso_ack == "はい。"
+    and game836_after == "61日前アニメを見なかった。"
+    and game836_long_ack == "はい。"
+    and game836_long_after == "111日前番組を見なかった。"
+)
+print("game836_usso_ok:", game836_ok)
+print("game836_after_actual:", game836_after)
+print("game836_long_after_actual:", game836_long_after)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7995,6 +8012,8 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game836_usso_ok": game836_ok,
+    "game836_dbg_acks": [game836_usso_ack, game836_after, game836_long_ack, game836_long_after],
     "game835_kirasu_ok": game835_ok,
     "game834_compound_occurrence_ok": game834_ok,
     "game833_compound_batch2_ok": game833_ok,

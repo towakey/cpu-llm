@@ -532,7 +532,7 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うそ)[、。:：\s]*)+(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 
@@ -696,7 +696,7 @@ def is_correction(content):
     # speech; the comma makes them unambiguous. strip before both correction tests or the
     # retraction never reaches the pipeline and the retracted memory keeps being reported
     uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|え|ええ)[、，])+", "", content.strip())
-    if re.match(r"^(?:嘘|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
+    if re.match(r"^(?:嘘|うっそー|うっそ|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
         return True
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
@@ -6160,12 +6160,17 @@ def parse_event_correction(content):
         if positive_event:
             target_date = time_target_date(event_time_prefix(negative_event))
             return "delete_negative", negative_topic, positive_event, negative_event, target_date
-    timeless = timeless_negative_correction(rest)
-    if timeless:
-        return timeless
+    # discourse-adjacent bare correction BEFORE the timeless objectless scan: in crowded
+    # memory the objectless stem-topic scan (`見なかった` probing index `見`) hijacks a
+    # correction the user aimed at the just-written object event and silently rewrites an
+    # unrelated objectless memory. the discourse target is the stronger signal; the timeless
+    # scan stays as the fallback when no discourse-adjacent target matches
     bare_negative = bare_negative_correction(rest)
     if bare_negative:
         return bare_negative
+    timeless = timeless_negative_correction(rest)
+    if timeless:
+        return timeless
     positive_inverse = positive_inverse_correction(rest)
     if positive_inverse:
         return positive_inverse

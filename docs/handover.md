@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#835時点)
+## 最新状態(2026-12-15、#836時点)
 
+- #836: うっそ correction opener + **correction ordering 根治**——crowded memory 下で bare negative correction が無関係の objectless memory を silent 書き換えする ordering bug(discourse target 優先に変更)+ is_correction gate marker 不整合を修正。`ごめん嘘`/`うそうそ` は既開通と判明(backlog 誤記)。event suite 1440 keys false 0。ai-chat #836/id755
 - #835: 切らす lexical batch——`トイレットペーパー切らしてた` の topic 融合 corruption を lexical 登録(positive/te-table/chain table)で解消。full-form progressive/present は全動詞共通 honest-None boundary。**#834 誤記訂正**: bare te-chain stem-topic は OBJECTLESS_ACTIVITY_VERBS の意図的設計で corruption ではない。backlog: `うっそ` correction variant、movement-lead chain。event suite 1439 keys false 0。ai-chat #835/id754
 - #834: compound batch 3——transitive(繰り返す/引き抜く/抜く系5種/見届ける/追い越す/振り返る)+ occurrence intransitive(仕上がる/出来上がる/立ち上がる系/立ち直る/終わる系)一括登録。**bare correction latent bug 修正**: gate charset が が/に/を を除外するため verb-internal particle 複合動詞(`いや、仕上がった`/`いや、間に合った`)が correction として受理されなかった問題を closed list で開通。`まだ仕事仕上がってない`→`いや、仕上がった` loop 完通。backlog: 切らす lexical gap(#835 で解消)、negative occurrence 内 place adjunct の correction interaction。なお当初 corruption と記載した bare te-chain stem-topic(`買ってきた`→topic `買い`)は OBJECTLESS_ACTIVITY_VERBS の意図的設計と判明——objectless transitive は stem topic で記憶する設計で corruption ではない(#835 で訂正)。event suite 1438 keys false 0。ai-chat #834/id753
 - #833: compound batch 2——残存 steal 18動詞(取り出す/差し入れる/受け渡す/切り取る 等)+coverage class(換える/込む/上げる family)一括登録、te-negative 対応。追いつくは ni-particle で意図的除外。event suite 1437 keys false 0。ai-chat #833/id752

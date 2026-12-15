@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #763: bare-adj state query reachability——frame-wide latent lying 修正+体調系 condition adjective 開通
+
+health state probe で2件発見: (1) `体調が悪い`/`だるかった` が honest-None——日常健康 state としては超高頻度の coverage gap。(2) さらに深刻: 既存の bare-adj state frame(忙しかった/楽しかった等)は write が adjective 自身を topic として index するのに query parser が全く認識せず、直接確認 `昨日忙しかった？` が memory 存在下で全落ち——frame-wide の latent lying class が長期潜伏していた(write/query が別経路で fixture pin は wh-query 経由のみだったため検出を免れていた)。修正: parse_experience_casual_query に adj confirmation 形を追加——write lexicon を mirror し retrieval matcher が surface 検証するので mismatch は honest unknown を維持。併せて symptom verb に condition adjective(悪い/悪かった/良い/良かった/良くなかった)を追加し `体調が悪い`/`調子が良かった`/`気分が悪かった` 開通、adj_state に だるい/だるかった/眠い 追加。echo loop 検証済み: `昨日忙しかった？`→`昨日忙しかった。`、`昨日だるかった？`→echo。
+
+validation: event suite 1369 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #762: timed eval wh-query——`昨日のXはどうだった？` の garbage topic corruption 修正
 
 eval query probe で発見: time 前置きの eval wh-query `昨日のコンサートはどうだった？` が denial を返す——memory が存在するのに。根因は二重: (1) `parse_experience_casual_query` の bare eval regex が time prefix を topic に吸収(charset が 昨日の を exclusion しない)、(2) `parse_temporal_experience_query` の time-lead strip が attributive の を残し `のコンサート` garbage topic を生成——dispatch chain は temporal を先に評価するためこちらが勝っていた。修正: temporal strip で の も除去 + timed eval regex を bare より前に配置。time prefix を落とすのは unfiltered-enumeration 設計(#738)と同じ——echo surface が自身の date を carry するので truthful。regression check: `昨日はカレーを食べた？`/`昨日カレーを食べた？`/bare eval 全温存。

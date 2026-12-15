@@ -4054,6 +4054,19 @@ game762_ok = (
     and srv.parse_experience_casual_query("イルミネーションはどうだった？") == "イルミネーション"
     and srv.parse_temporal_experience_query("昨日はカレーを食べた？") == "カレー"
 )
+
+# game763: bare-adj state query reachability — write indexed under the adjective but no query
+# shape recognized them (frame-wide latent lying class); plus condition adjectives in symptom
+srv.parse_event_write("昨日はだるかった")
+srv.parse_event_write("昨日体調が悪かった")
+game763_ok = (
+    srv.parse_event_write("昨日はだるかった") == ("だるかった", "昨日だるかった")
+    and srv.parse_event_write("昨日体調が悪かった") == ("体調", "昨日体調が悪かった")
+    and srv.parse_event_write("今日体調が悪い") == ("体調", "今日体調が悪い")
+    and srv.parse_experience_casual_query("昨日忙しかった？") == "忙しかった"
+    and srv.parse_experience_casual_query("昨日だるかった？") == "だるかった"
+    and srv.parse_experience_casual_query("忙しかった？") == "忙しかった"
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6472,6 +6485,7 @@ result = {
     "game760_iadjective_occurrence_guard_ok": game760_ok,
     "game761_sugita_composites_ok": game761_ok,
     "game762_timed_eval_wh_query_ok": game762_ok,
+    "game763_bare_adj_state_query_ok": game763_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

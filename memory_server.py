@@ -3242,7 +3242,7 @@ def _parse_event_write_impl(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|悪い|悪かった|良い|良かった|良くなかった|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
     # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
     # the verb, not the event topic — the intransitive frame indexes these under the verb
     # stem. without the guard the symptom frame hijacks them into person-topic events.
@@ -3312,7 +3312,7 @@ def _parse_event_write_impl(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -6657,6 +6657,14 @@ def parse_experience_casual_query(content):
     eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
     if eval_query:
         return eval_query.group("topic")
+    # bare-adj state confirmation (`昨日忙しかった？`/`だるかった？`): the write side indexes
+    # these under the adjective itself, but no query shape recognized them at all — every
+    # direct confirmation denied memories that exist (latent frame-wide lying class).
+    # mirrors the write-side adj_state lexicon; the retrieval matcher still verifies the
+    # stored surface, so a mismatched adjective answers unknown truthfully
+    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
+    if adj_confirm:
+        return adj_confirm.group("adj")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by
     # topic returns the stored state surface which carries its own date
     copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:ですか|か)?[?？]", content.strip())

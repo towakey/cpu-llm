@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#820時点)
 
-- #820: **meal-compound simple-negative integrity**——`朝食食べなかった`/`夜食食べなかった` が daypart strip で meal noun を失い `今日ご飯を食べなかった` 系へ collapse し、別 meal negative state が衝突していた corruption を修正。parse は timeless に保持し discourse date binding を優先、unframed write のみ implicit-today anchor。`夕食/夕飯/晩ご飯/晩飯` 補完で `晩ご飯食べた` positive corruption も解消。correction も既存 path で開通。event suite 1424 keys false 0。ai-chat #820/id pending
+- #820: **meal-compound simple-negative integrity**——`朝食食べなかった`/`夜食食べなかった` が daypart strip で meal noun を失い `今日ご飯を食べなかった` 系へ collapse し、別 meal negative state が衝突していた corruption を修正。parse は timeless に保持し discourse date binding を優先、unframed write のみ implicit-today anchor。`夕食/夕飯/晩ご飯/晩飯` 補完で `晩ご飯食べた` positive corruption も解消。correction も既存 path で開通。event suite 1424 keys false 0。ai-chat #820/id739
 - #819: **negative-completion positive correction**——`まだX食べてない/行ってない/してない/届いてない`→`いや、食べた/行った/した/届いた` が correction にならず contradictory memory を残していた問題を修正。object/movement/suru/occurrence の explicit/bare positive correction が unique timeless candidate に限り supersede。bare verb correction が standalone write parse(`行った`→topic `行き`)に hijack される ambiguity も discourse-target priority で根治。event suite 1423 keys false 0。ai-chat #819/id738
 - #818: **movement negative-completion**——`まだ祖父母宅行ってない`/`社宅帰ってない` 開通。canonical particle 保持、negative/explicit-particle/positive query 全て negative memory を truthful echo。event suite 1422 keys false 0。ai-chat #818/id737
 - #817: **objectless 出かける corruption 修正**——`出かけた`/`まだ出かけてない`/`昨日出かけなかった` が drop-wo frame で impossible canonical `出をかけ…` に corrupt していた高頻度 latent bug を根治。past/progressive/te-negative/future/simple-negative を stem topic `出かけ` に統一。event suite 1421 keys false 0。ai-chat #817/id736

@@ -5459,6 +5459,20 @@ game834_ok = (
 print("game834_compound_occurrence_ok:", game834_ok)
 print("game834_negative_echo_actual:", game834_negative_echo)
 print("game834_negative_after_actual:", game834_negative_after)
+# game835: 切らす lexical batch — `トイレットペーパー切らしてた` fused into garbage topic
+# `トイレットペーパー切ら` because 切らす was missing from the object lexicon entirely
+post("トイレットペーパー切らしてた")
+game835_prog_echo = post("トイレットペーパー切らしてた？")
+game835_ok = (
+    srv.parse_event_write("トイレットペーパー切らした") == ("トイレットペーパー", "トイレットペーパーを切らした")
+    and srv.parse_event_write("牛乳切らしてた") == ("牛乳", "牛乳を切らしてた")
+    and srv.parse_event_write("まだ牛乳切らしてない") == ("牛乳", "牛乳を切らしてない")
+    and srv.parse_event_write("トイレットペーパー切らしてない") == ("トイレットペーパー", "トイレットペーパーを切らしてない")
+    and srv.parse_event_write("牛乳切った") == ("牛乳", "牛乳を切った")
+    and game835_prog_echo == "トイレットペーパーを切らしてた。"
+)
+print("game835_kirasu_ok:", game835_ok)
+print("game835_prog_echo_actual:", game835_prog_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7981,6 +7995,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game835_kirasu_ok": game835_ok,
     "game834_compound_occurrence_ok": game834_ok,
     "game833_compound_batch2_ok": game833_ok,
     "game832_compound_steal_ok": game832_ok,

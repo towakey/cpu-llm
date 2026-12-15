@@ -1403,6 +1403,22 @@ def normalize_attributive_object_counter(text):
     return EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE.sub(lambda m: m.group("object") + "を" + m.group("count"), text)
 
 
+def normalize_payment_money_amount(text):
+    # `電気代5000円払った`/`5000円電気代を払った` fuse the amount into the object.
+    # payment verbs make the boundary unambiguous; canonicalize to the already-supported
+    # object surface `電気代を5000円払った`
+    money = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円"
+    def trailing_payment_repl(match):
+        # digits inside the amount itself must not become a fake purpose (`5000円` → `5を000円`)
+        if re.search(r"[0-9一二三四五六七八九十百千万]$", match.group("purpose")):
+            return match.group(0)
+        return match.group("purpose") + "を" + match.group("amount") + match.group("action")
+
+    text = re.sub(r"(?P<purpose>[^をはがにへ？\s、。]{1,15}?)(?P<amount>" + money + r")(?P<action>払った|払いました)(?=(?:の)?。?$)", trailing_payment_repl, text)
+    text = re.sub(r"(?P<amount>" + money + r")(?P<purpose>[^をはがにへ？\s、。]{1,15}?)を(?P<action>払った|払いました)(?=(?:の)?。?$)", lambda m: m.group("purpose") + "を" + m.group("amount") + m.group("action"), text)
+    return text
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -1410,6 +1426,7 @@ def normalize_event_text(content):
     text = strip_trailing_noise(content.strip())
     text = re.sub(r"[ 　]+", "", text)
     text = normalize_attributive_object_counter(text)
+    text = normalize_payment_money_amount(text)
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
@@ -2618,10 +2635,10 @@ def spend_purpose_index_topic(topic, action, place=""):
     # money is the syntactic object of `500円をコーヒーに使った`, but the purpose/place
     # is the retrieval identity (`コーヒーにいくら使った？`). surface keeps the amount
     purpose = None
-    action_purpose = re.search(r"([^をはがにへでと？\s、。]{1,15})(?:に|で)(?=使(?:った|いました)$)", action)
+    action_purpose = re.search(r"([^をはがにへでと？\s、。]{1,15})(?:に|で)(?=(?:使|払)(?:った|いました)$)", action)
     if action_purpose:
         purpose = action_purpose.group(1)
-    elif action in ("使った", "使いました"):
+    elif action in ("使った", "使いました", "払った", "払いました"):
         place_purpose = re.search(r"([^をはがにへでと？\s、。]{1,15})(?:に|で)$", place or "")
         if place_purpose:
             purpose = place_purpose.group(1)
@@ -2833,6 +2850,7 @@ def _parse_event_write_impl(content):
         return meal, event
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     content = normalize_attributive_object_counter(content)
+    content = normalize_payment_money_amount(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence
     stripped_content = content.strip()
@@ -7103,6 +7121,9 @@ def parse_positive_wo_casual_event_query(content):
 
 
 def parse_positive_woless_casual_event_query(content):
+    # amount-first payment/spend queries may carry the object particle (`5000円を払った？`);
+    # the amount is self-delimiting, so the particle adds no segmentation information
+    content = re.sub(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)を(?=(?:使|払)(?:った|いました)(?:の)?(?:ことある)?(?:か)?？$)", r"", content)
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
@@ -7116,13 +7137,13 @@ def parse_positive_woless_casual_event_query(content):
     body = match.group("body")
     # money amounts are self-delimiting nouns: no memory-key oracle is needed to segment
     # `500円使った？` safely, and spend memories may be indexed under their purpose instead
-    money_spend = re.fullmatch(r"(?P<amount>(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(?P<action>使った|使いました)", body)
+    money_spend = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<amount>(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(?P<action>使った|使いました|払った|払いました)", body)
     if money_spend:
-        explicit_time = bool(re.match(EVENT_TIME_PATTERN, body))
-        frame = "" if explicit_time else "昨日"
-        parsed_body = parse_event_write(frame + body)
-        if parsed_body:
-            return parsed_body[0], parsed_body[1], explicit_time
+        # the amount and verb are already unambiguous; do not depend on the write-side
+        # frames accepting a timed amount-only payment
+        explicit_time = bool(money_spend.group("time"))
+        event = canonical_time_word(money_spend.group("time") or "") + money_spend.group("amount") + "を" + money_spend.group("action")
+        return money_spend.group("amount"), event, explicit_time
     topics = [key for key in experience_index.keys() if not key.startswith("__")]
     # possessor-modified keys (`ミケのご飯`) can never oracle a query phrased by the head noun
     # (`ご飯あげたっけ`) — index the head noun as an additional oracle term. the returned topic
@@ -7163,7 +7184,7 @@ def parse_positive_woless_casual_event_query(content):
                 # (`コーヒーに500円使った？`). try just that shape before the particle guard;
                 # unrestricted early parsing steals existence queries (`食パンがあった？`)
                 raw_parsed = None
-                if re.search(r"(?:に|で)(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円使(?:った|いました)$", body):
+                if re.search(r"(?:に|で)(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円(?:使|払)(?:った|いました)$", body):
                     raw_parsed = parse_event_write(frame + body)
                     if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
@@ -7414,6 +7435,13 @@ def transitivity_normalized_flat(surface):
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
+    # amount-first payment/spend recall scans events across purpose keys. the stored surface
+    # may postpose the amount (`電気代を5000円払った`) while the query canonicalizes it as the
+    # object (`5000円を払った`); both assert payment of the same amount
+    if not explicit_time and EVENT_MONEY_AMOUNT_RE.fullmatch(topic):
+        query_pay = re.search(r"(?:使|払)(?:った|いました)", query_event)
+        if query_pay and topic in event and query_pay.group(0) in event:
+            return True
     # an attributive quantity in the query is part of the asked object (`2時間の映画`),
     # not a loose modifier: otherwise exact queries over-echo every other cut/length
     query_attributive = object_attributive_quantity(topic, query_event)
@@ -9060,7 +9088,7 @@ class Handler(BaseHTTPRequestHandler):
                                 if candidate_topic.startswith("__"):
                                     continue
                                 for candidate_event in candidate_events:
-                                    if event_topic + "を" in candidate_event and re.search(r"使(?:った|いました)", candidate_event) and candidate_event not in topic_events:
+                                    if event_topic in candidate_event and re.search(r"(?:使|払)(?:った|いました)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)

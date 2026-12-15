@@ -4708,6 +4708,33 @@ game808_ok = (
     and game808_amount_echo == "2500円を晩ご飯に使った。"
 )
 print("game808_ok:", game808_ok)
+
+# game809: payment money boundary(`ガス代4200円払った`/`水道代に3800円払った`)——
+# trailing/leading amount は object に融合し、に-payment は amount key へ逃げていた。
+# payment verb では boundary が自明なので canonical object surface へ正規化し、purpose index
+# + cost/exact/amount-first query loop を開く
+post("ガス代4200円払った")
+post("水道代に3800円払った")
+game809_gas_cost = post("ガス代をいくら払った？")
+game809_gas_exact = post("ガス代4200円払った？")
+game809_amount_echo = post("4200円払った？")
+game809_amount_wo_echo = post("4200円を払った？")
+game809_water_cost = post("水道代にいくら払った？")
+game809_water_exact = post("水道代に3800円払った？")
+game809_ok = (
+    srv.parse_event_write("ガス代4200円払った") == ("ガス代", "ガス代を4200円払った")
+    and srv.parse_event_write("4200円ガス代を払った") == ("ガス代", "ガス代を4200円払った")
+    and srv.parse_event_write("昨日ガス代4200円払った") == ("ガス代", "昨日ガス代を4200円払った")
+    and srv.parse_event_write("水道代に3800円払った") == ("水道代", "3800円を水道代に払った")
+    and srv.parse_event_write("500円玉を拾った") == ("500円玉", "500円玉を拾った")
+    and game809_gas_cost == "ガス代を4200円払った。"
+    and game809_gas_exact == "ガス代を4200円払った。"
+    and game809_amount_echo == "ガス代を4200円払った。"
+    and game809_amount_wo_echo == "ガス代を4200円払った。"
+    and game809_water_cost == "3800円を水道代に払った。"
+    and game809_water_exact == "3800円を水道代に払った。"
+)
+print("game809_ok:", game809_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7170,6 +7197,7 @@ result = {
     "game806_cost_amount_query_ok": game806_ok,
     "game807_spend_purpose_indexing_ok": game807_ok,
     "game808_meal_purpose_spending_ok": game808_ok,
+    "game809_payment_money_boundary_ok": game809_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

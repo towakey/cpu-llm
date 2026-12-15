@@ -5682,6 +5682,36 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #747: named clock-time topic guard 同期——`正午に着いた` corruption 遮断
+
+probe で `正午に着いた` が topic `正午` に capture される corruption を発見——movement frame の inline guard が canonical_event_topic の list を複製していて named clock nouns(正午/未明/真夜中/夜更け/早朝/明け方/夜中)を欠いていた。unreachable で意味の違う memory(corruption class)。guard list を6箇所の重複サイト全てに同期。honest-None 化——clock+arrival の proper support は coverage backlog(#698 と同じ扱い)。重複 list の保守性リスクは顕在——shared constant 化は設計級 refactor として backlog。
+
+validation: event suite 1356 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #746: 夜中に daypart corruption 修正+開通
+
+#745 の probe で発見: bare `夜中に目が覚めた` が garbage topic `中に目`・canonical `今日中に目が覚めた` に corruption していた(lying-class——ack されるが nonsense canonical)。原因は二重: (1) 夜中 が daypart expansion list に無く today 展開されない、(2) normalize の daypart-に strip で alternation に 夜中 が無く、仮にあっても順序問題(regex alternation は ordered——`夜` が先だと 夜中 の 夜 を食い `中に` が残る)。両方修正し `夜中にX` timed/bare 両開通——`夜中にトイレに行った` 等の夜間 self-log 全般。
+
+validation: event suite 1355 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #745: 目が覚めた 開通——symptom frame verb list 拡張
+
+probe で wake-event write が全て honest-None。stem map には 目覚めた が一語で登録されているが自然形は が-marked `目が覚めた`——symptom frame verb list に 覚めた/覚めました を追加し loop 開通(`目が覚めた？` echo 確認)。`夜中に` 等の深夜 adjunct は未対応(honest-None、coverage backlog)。
+
+validation: event suite 1354 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #744: attribute-existence query(`アレルギーある？`)開通
+
+#743 の inverse lookup 後も存在形は broken: `アレルギーある？` は time-less yes/no として parse され category が verb `アレルギーある` に融合、plan-domain denial `その予定は覚えていません` を返していた(lying by frame——health-critical)。yn-miss path に aspect scan を追加し truthful echo。existence yes/no path にも同じ scan を配置(同クラス)。non-aspect query は従来通り。
+
+validation: event suite 1353 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #743: inverse attribute lookup(`アレルギーは何？`)開通——health-critical の design-level 項目
+
+backlog 記載の self-attribute inverse lookup を実装。attribute は person key の aspect として存储(`私`→`卵アレルギー`)されるが、自然な質問は attribute の CATEGORY を名指しする(`アレルギーは何？`)——key に存在せず全て `知りません` denial だった(lying-class、health-critical)。aspect-membership scan を追加——aspect 自体が fact であり verbatim echo は truthful。`Xは？`/`Xは何？` 両形で開通、非存在は honest のまま。preference/fact 系の既存 path は無退行を probe 確認。query-time scan を選択(write-time dual-keying は memory text との desync リスクあり #435 の教訓)。
+
+validation: event suite 1352 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #742: means/manner yes-no movement query(`昨日電車で行った？`)開通
 
 probe で `昨日電車で行った？` が memory 存在下で fabricated-topic denial(lying-class)。`で` は movement destination を mark しない(に/へが担当)ので leading Xで segment は常に means/place adjunct——surface が adjunct を verbatim 保持するので day listing が truthful 回答(何かした？の両読み design と同じ)。`バスで行った？` 等の mismatch query も echo が truthful surface を返すため user は adjunct を確認できる——companion/place design と同じ accepted philosophy。

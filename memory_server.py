@@ -1260,7 +1260,10 @@ def canonical_event_topic(topic):
     # frames have no clock group for these verbs), storing an unreachable, semantically wrong
     # memory (corruption class). honest rejection beats a wrong memory; absorbing clock+bare-
     # arrival properly is a coverage backlog item
-    if re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    # named clock-times are equally never topics: `正午に着いた` captured topic `正午` the
+    # same way digit clocks did — unreachable, semantically wrong memory. 未明/真夜中/夜更け
+    # are the remaining common late-night/early-morning clock nouns
+    if re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     # bare `も`/`また` usually mean also/again before an object, but the same surface can be
     # a real noun prefix (`もも`/`またたび`). without morphology we cannot separate the two,
@@ -1478,7 +1481,9 @@ def normalize_event_text(content):
     # meal copula (`昨日の朝ご飯は納豆だった`): the meal-time noun is the frame, the food is
     # the topic — same strip as the 食べ/飲 form above, keyed on the copula instead
     rest = re.sub(r"^の?(?:朝ご飯|朝食|昼ご飯|昼食|夜ご飯|夕食)は(?=[^。]{1,15}だった)", "", rest)
-    rest = re.sub(r"^の?(?:午前中|午前|午後|お昼|昼休み|朝|昼|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
+    # 夜中 must precede 夜 in the alternation: regex alternation is ordered, and `夜` first
+    # would eat the 夜 of 夜中 leaving `中に` to corrupt the topic (observed as topic `中に目`)
+    rest = re.sub(r"^の?(?:午前中|午前|午後|お昼|昼休み|朝|昼|夜中|夜|晩|夕方|深夜)(?=[は、に])(?:は|に)?[、]?", "", rest)
     rest = EVENT_SUBJECT_RE.sub("", rest, count=1)
     if not subject:
         subject_match = EVENT_THIRD_SUBJECT_RE.match(rest)
@@ -1956,7 +1961,7 @@ def parse_negative_movement_write(normalized):
         if time_word is None or movement.groupdict().get("quantity"):
             return None
         topic = movement.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
         return topic, event
@@ -2044,7 +2049,7 @@ def parse_movement_intransitive_chain_write(normalized):
     if time_word and is_future_time_word(time_word):
         return None
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     event = (
         time_word
@@ -2368,7 +2373,7 @@ def parse_negative_suru_write(normalized):
         topic = suru.group("topic")
         if topic in ("何も", "どこも", "誰も"):
             return None
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(suru) + topic + negative_action
         return topic, event
@@ -2692,7 +2697,10 @@ def _parse_event_write_impl(content):
     # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
     # accepted but no day query can ever retrieve it — a worse inconsistency than either
     # rejecting or resolving. expand before normalize so the daypart strip runs normally
-    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
+    # 夜中 included: the late-night daypart produced garbage topics (`夜中に目が覚めた` ->
+    # topic `中に目`) because the unexpanded write fell into generic parsing — corruption,
+    # not coverage. same today-expansion as the other dayparts
+    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # date+daypart compounds (`昨日夜11時に寝た`/`昨日朝早く起きた`): this design canonicalizes
@@ -3211,7 +3219,7 @@ def _parse_event_write_impl(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
     # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
     # the verb, not the event topic — the intransitive frame indexes these under the verb
     # stem. without the guard the symptom frame hijacks them into person-topic events
@@ -3517,7 +3525,7 @@ def _parse_event_write_impl(content):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; count correction uses the same adjunct canonical order
         topic = movement.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
         event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
@@ -3746,7 +3754,7 @@ def parse_movement_future_write(normalized):
     if not action.endswith("ます"):
         action += "予定"
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     quantity = match.groupdict().get("quantity") or ""
     event = canonical_time_word(match.group("time") or "", future=True) + event_adjunct_from_match(match) + quantity + topic + match.group("particle") + action
@@ -4323,7 +4331,7 @@ def objectless_count_parse_result(match, reduction=False, intransitive=False):
         input_action = (match.groupdict().get("quantity") or "") + match.group("action")
     else:
         topic = match.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         input_action = (match.groupdict().get("quantity") or "") + topic + match.group("action")
     old_event = correction_candidates(
@@ -8428,7 +8436,19 @@ class Handler(BaseHTTPRequestHandler):
                         if ex_matches:
                             unknown_reply = "はい。" + ex_matches[-1] + "。"
                         else:
-                            unknown_reply = "その予定は覚えていません。"
+                            # attribute-existence questions (`アレルギーある？`): the shape is
+                            # identical to plan-existence but the intent is the person's
+                            # attributes — aspects carry them, and echoing the aspect answers
+                            # truthfully where the plan-domain denial was a wrong-domain lie
+                            ex_aspect_hits = []
+                            for ex_key, ex_aspects in knowledge_index.items():
+                                for ex_aspect in ex_aspects:
+                                    if ex_topic in ex_aspect and ex_aspect not in ex_aspect_hits:
+                                        ex_aspect_hits.append(ex_aspect)
+                            if ex_aspect_hits:
+                                unknown_reply = "はい。" + "と".join(ex_aspect_hits) + "です。"
+                            else:
+                                unknown_reply = "その予定は覚えていません。"
                     elif parse_future_yesno_plan_query(c):
                         yn_time, yn_object, yn_verb = parse_future_yesno_plan_query(c)
                         if yn_time:
@@ -8452,7 +8472,22 @@ class Handler(BaseHTTPRequestHandler):
                         if yn_matches:
                             unknown_reply = "はい。" + yn_matches[-1] + "。"
                         else:
-                            unknown_reply = "その予定は覚えていません。"
+                            # attribute-existence questions that reached here (`アレルギーある？` parses
+                            # as time-less verb `アレルギーある`): no plan matches, but the intent may be
+                            # the person's attributes — aspects carry them. the leading topic segment
+                            # of the fused verb is the attribute category; scan before denying in the
+                            # wrong domain (the plan denial for an attribute question is a lie by frame)
+                            yn_aspect_hits = []
+                            if not yn_object and len(yn_verb) >= 3:
+                                yn_category = yn_verb[:-2] if yn_verb.endswith("ある") else yn_verb
+                                for yn_key, yn_aspects in knowledge_index.items():
+                                    for yn_aspect in yn_aspects:
+                                        if yn_category and yn_category in yn_aspect and yn_aspect not in yn_aspect_hits:
+                                            yn_aspect_hits.append(yn_aspect)
+                            if yn_aspect_hits:
+                                unknown_reply = "はい。" + "と".join(yn_aspect_hits) + "です。"
+                            else:
+                                unknown_reply = "その予定は覚えていません。"
                     elif tq or subject_tq:
                         raw_tq_word = (subject_tq or tq)[0]
                         if subject_tq:
@@ -8593,6 +8628,22 @@ class Handler(BaseHTTPRequestHandler):
                         base_key = query_key.split("の", 1)[0] if "の" in query_key else None
                         if base_key and base_key != query_key and base_key in knowledge_index:
                             unknown_reply = "と".join(knowledge_index[base_key]) + "です。"
+                        elif len(query_topic) >= 2 and not re.search(r"(?:の|た|な|る|く|い|し|き|ます)$", query_topic):
+                            # inverse attribute lookup (`アレルギーは何？`/`アレルギーは？`): attributes
+                            # live as aspects on the person key (`私` -> [`卵アレルギー`]) — the natural
+                            # question names the attribute CATEGORY, which only exists inside the
+                            # aspects. scanning for aspect membership is truthful: the aspect itself
+                            # is the fact, echoed verbatim. without this every inverse attribute
+                            # question answered "知りません" while the fact was in memory (lying class)
+                            inverse_hits = []
+                            for inverse_key, inverse_aspects in knowledge_index.items():
+                                for inverse_aspect in inverse_aspects:
+                                    if query_topic in inverse_aspect and inverse_aspect not in inverse_hits:
+                                        inverse_hits.append(inverse_aspect)
+                            if inverse_hits:
+                                unknown_reply = "と".join(inverse_hits) + "です。"
+                            else:
+                                unknown_reply = query_topic + "についてはまだ知りません。教えてもらえれば覚えます。" if len(query_topic) <= 8 else "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                         else:
                             # echo only helps for pure noun topics (`ルギアは？`). anything with an
                             # interrogative, a verb/sentence ending, or a time word is a malformed

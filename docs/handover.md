@@ -3,8 +3,13 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#742時点)
+## 最新状態(2026-12-15、#747時点)
 
+- #747追加: named clock-time guard 同期(`正午に着いた`→topic `正午` corruption 遮断)——6箇所の重複 guard list に正午/未明/真夜中/夜更け/早朝/明け方/夜中 を同期。重複 list の shared constant 化は設計級 refactor backlog
+- #746追加: 夜中に daypart corruption 修正+開通——alternation 順序問題(`夜`が先だと夜中を食う)の教訓
+- #745追加: 目が覚めた 開通(symptom frame verb list)
+- #744追加: attribute-existence query 開通(`アレルギーある？`)——yn-miss path の aspect scan
+- #743追加: **inverse attribute lookup 開通**(`アレルギーは何？`)——health-critical design-level 項目閉鎖。aspect-membership scan、query-time 選択(#435 の remap desync 教訓)
 - #742追加: means/manner yes-no movement query 開通(`昨日電車で行った？`)——leading Xで は常に means/place adjunct、day listing が truthful 回答
 - #741追加: future where/who movement query 開通(`明日どこ行く？`)——yes/no plan parser の interrogative-verb guard が どこ/誰/いつ 未カバーで time-query path を shadow していた構造修正。fixture は crowded-memory 設計ルール適用
 - #740追加: general where/who activity query 開通(`どこで遊んだ？`/`誰と遊んだ？`)——#739 を movement 以外に拡張。godan 鼻音語幹(だ終わり)の regex 語尾対称に注意。1349 keys false 0
@@ -23,7 +28,7 @@
 - #727追加: plan/schedule subsystem 調査——plan write は fact path 経由で storage される構造を解明、lying 経路(garbage-verb swallow)と非対称を特定。修正候補は research-log #727。ai-chat #727/id651
 - #726追加: fact query `はどこ？` family 開通(place-fact の自然 query shape)。ai-chat #726/id650
 - 未着手backlog(#727 probe 発見・実験 revert): `てみた` trial aspect(`映画見てみた`)——write は aux 拡張で容易に開通するが、plain query `映画見た？` が canonical 不一致で denial する lying-by-omission を招く(exact-shape query のみ echo)。修復には matcher の trial-aware 正規化か canonical weakening(`見てみた`→`見た`——意味変化で verbatim-storage 原則と抵触)が必要で設計級。honest-None が現状正しい——write coverage を query 到達性なしで広げない原則の適用例
-- 未着手backlog(#726 probe 発見): self-attribute inverse lookup——`私は卵アレルギー`/`私はベジタリアン` は fact storage され verification(`私は卵アレルギー？`)は開通するが、listing 系 query(`アレルギーは何？`/`何かアレルギーある？`)は inverse lookup が無く unreachable。health-critical な memory type なので価値は高いが、write-time dual-keying か query-time inverse scan の設計級仕事。`Xアレルギーがある`/`Xアレルギーだ` write variants も coverage 外(honest-None)
+- 解消済み(#743): self-attribute inverse lookup——`アレルギーは？`/`Xは何？` が aspect-membership scan で開通。残件: 存在形(`アレルギーある？`)は yes/no plan parser が捕捉し `その予定は覚えていません` を返す wrong-domain 応答(lying-ish)——plan parser の guard か miss 時 fallback が必要
 - 未着手backlog(#725 probe 発見): compound-noun head retrieval——`誕生日プレゼントあげた` write は正しく parse/index されるが `プレゼントあげた？` query は exact-index-key lookup で miss(lying-by-omission)。日本語複合名詞の head は suffix なので suffix-match は意味的に正しいが、experience_index.get(topic) が 20+ 箇所に散在し systemic リスク大——設計級
 - 解消済み(#728/#729): plan/schedule listing query の lying は全経路解消——copula-plan frame+bare-N日 inference+garbage-verb guard で write/read 全開通
 - 未着手backlog(#725 probe 発見): time-less casual negative write(`朝ご飯食べなかった`/`ジム行ってない`)——negative frame が time anchor 必須(#719)で reject され、object 系は positive wo-drop path に落ちる hybrid(`今日ご飯を食べなかった` canonical で 朝 喪失+positive index——canonical 自体は truthful だが negative-memory 系の query 到達性なし)。movement 系は完全 honest-None。修復には negative frame の time-less 許容か positive path での negative-action 除外が必要——設計級

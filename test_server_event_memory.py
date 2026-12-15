@@ -3867,6 +3867,60 @@ game742_ok = (
 )
 print("game742_ok:", game742_ok, repr(game742_echo))
 
+# game743: inverse attribute lookup — `アレルギーは何？` names the attribute CATEGORY which
+# only exists inside aspects (`私` -> [Xアレルギー]); every inverse question answered
+# "知りません" while the fact was in memory (lying class). aspect-membership scan is
+# truthful: the aspect itself IS the fact, echoed verbatim
+post("私はそばアレルギー")
+game743_echo = post("アレルギーは？")
+game743_echo2 = post("そばアレルギーは？")
+game743_honest = post("グルテンアレルギーは？")
+game743_ok = (
+    "そばアレルギー" in game743_echo
+    and game743_echo2.strip() == "そばアレルギーです。"
+    and "まだ" in game743_honest
+)
+print("game743_ok:", game743_ok, repr(game743_echo), repr(game743_honest))
+
+# game744: attribute-existence query (`アレルギーある？`) — parses as time-less yes/no with
+# the category fused into the verb (`アレルギーある`), and the plan-domain denial answered a
+# health-critical attribute question in the wrong frame (lying by frame). aspect scan in
+# the yn-miss path answers with the truthful aspect echo
+post("私は小麦アレルギー")
+game744_echo = post("アレルギーある？")
+game744_ok = "小麦アレルギー" in game744_echo
+print("game744_ok:", game744_ok, repr(game744_echo))
+
+# game745: 目が覚めた — body-part occurrence in the symptom frame verb list. the stem map
+# had 目覚めた as one word but the natural form is が-marked; without it every wake-event
+# write was honest-None despite the query paths existing
+game745_ok = (
+    srv.parse_event_write("昨日目が覚めた") == ("目", "昨日目が覚めた")
+    and srv.parse_event_write("42日前目が覚めた") == ("目", "42日前目が覚めた")
+)
+print("game745_ok:", game745_ok)
+
+# game746: 夜中に daypart — the unexpanded bare write corrupted into garbage topic `中に目`
+# (lying-class canonical); 夜中 must precede 夜 in the strip alternation since regex
+# alternation is ordered and `夜` first eats the prefix leaving `中に` behind
+game746_ok = (
+    srv.parse_event_write("夜中に目が覚めた") == ("目", "今日目が覚めた")
+    and srv.parse_event_write("昨日夜中に目が覚めた") == ("目", "昨日目が覚めた")
+    and srv.parse_event_write("夜中にトイレに行った") == ("トイレ", "今日トイレに行った")
+)
+print("game746_ok:", game746_ok)
+
+# game747: named clock-times are never topics — `正午に着いた` captured topic `正午` in the
+# movement frame whose inline guard duplicated canonical_event_topic's list without the
+# late-night/clock nouns. unreachable, semantically wrong memory (corruption class). the
+# guard lists were synchronized across all 6 duplicated sites
+game747_ok = (
+    srv.parse_event_write("昨日正午に着いた") is None
+    and srv.parse_event_write("昨日正午に着いた") != ("正午", "昨日正午に着いた")
+    and srv.parse_event_write("昨日駅に着いた") == ("駅", "昨日駅に着いた")
+)
+print("game747_ok:", game747_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6266,6 +6320,11 @@ result = {
     "game740_where_who_activity_ok": game740_ok,
     "game741_future_where_who_ok": game741_ok,
     "game742_means_movement_ok": game742_ok,
+    "game743_inverse_attribute_ok": game743_ok,
+    "game744_attribute_existence_ok": game744_ok,
+    "game745_me_ga_sameta_ok": game745_ok,
+    "game746_yonaka_daypart_ok": game746_ok,
+    "game747_clock_topic_guard_ok": game747_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

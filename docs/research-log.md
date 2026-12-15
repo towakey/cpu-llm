@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #761: composite すぎた batch(歌いすぎた/使いすぎた/やりすぎた+hiragana variants)
+
+`歌いすぎた` が honest-None——composite lexicon は kanji 過ぎ form のみで hiragana すぎ variant なし。歌い/使い/やり+食べすぎ/飲みすぎ hiragana variant を追加。topic 付き form は echo loop 確認。bare `食べすぎた`(objectless)は composite frame の topic 必須設計により未対応——honest-None 維持。
+
+validation: event suite 1367 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #760: i-adjective false-split guard——`暖かかった` corruption 修正
 
 seasonal probe で発見: `昨日は暖かかった` が topic `暖`+verb `かかった` に false split され到達不能 fragment に。adj_state lexicon は 暖かかった/温かかった を持つのに occurrence frame が先に走り かかった が lexicon にあるため横取り——frame-ordering 問題。topic+verb 連結が lexicon i-adjective past の場合は adjective frame に defer。legit `時間がかかった` は温存。冬季の超高頻度語なので実運用インパクト大。

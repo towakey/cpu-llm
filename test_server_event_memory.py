@@ -4037,6 +4037,15 @@ game760_ok = (
 )
 print("game760_ok:", game760_ok)
 
+# game761: composite すぎた batch (歌いすぎた/使いすぎた/やりすぎた + hiragana variants
+# 食べすぎた/飲みすぎた) — the composite lexicon had kanji 過ぎ forms only
+game761_ok = (
+    srv.parse_event_write("昨日歌を歌いすぎた") == ("歌", "昨日歌を歌いすぎた")
+    and srv.parse_event_write("昨日お金を使いすぎた") == ("お金", "昨日お金を使いすぎた")
+    and srv.parse_event_write("昨日薬を飲みすぎた") == ("薬", "昨日薬を飲みすぎた")
+)
+print("game761_ok:", game761_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6451,6 +6460,7 @@ result = {
     "game758_volume_counter_correction_ok": game758_ok,
     "game759_trouble_verbs_ok": game759_ok,
     "game760_iadjective_occurrence_guard_ok": game760_ok,
+    "game761_sugita_composites_ok": game761_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #774: 混んだ occurrence + companion の人/の方 suffix
+
+chaos probe round 3(出張 scenario)で発見: `新幹線が混んでた`——crowding self-log は日常高頻度だが 混む が occurrence lexicon に無く全形 reject。混んだ/混みました/混んでた/混んでいた 追加(plain subject-が change-of-state——inversion リスクなし)。併せて `取引先の人と会食した`——companion words の の人/の方 productive suffix を開通(organizational relation の自然形)。alternation precedence の罠: `"|".join(WORDS) + suffix` では最終 alternative にしか suffix が効かない——group wrapping 必須。bare `混んだ` は subject 不明のため honest-None 維持確認。
+
+validation: event suite 1379 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #773: supersede past-pollution 修正——実運用会話で `やっぱりXに変えた` が死ぬ潜伏 bug
 
 chaos probe で発見: `今朝ジョギングした` のような当日の過去 event が1件でも memory にあると bare-topic supersede(`やっぱり明後日に変えた`)が全て honest fallback になる。root cause: postponable() の date test が `d >= today` で当日を含み、過去形 occurrence が candidate set に混入——2群になり ambiguity 判定で reject。実運用では予定変更の前に何かしら当日の報告をしているのが普通なので実質 supersede が死んでいた高頻度 latent bug。修正: 過去形 surface(`た|ました` 終わり)は occurrence であり plan ではないため postponable から除外——plan canonical(予定/行く等の未来形)のみが candidate になる。検証: chaos flow で supersede 開通+明後日 echo+明日は空に。

@@ -4199,6 +4199,15 @@ game773_ok = (
     and game773_result[0] == "redate"
     and "ゲーム773用美容院" in game773_result[2]
 )
+
+# game774: 混んだ occurrence(電車/新幹線が混んだ——日常高頻度の crowding self-log)と companion
+# の人/の方 suffix(取引先の人——organizational relation の productive 形)
+game774_ok = (
+    srv.parse_event_write("新幹線が混んでた") == ("新幹線", "新幹線が混んでた")
+    and srv.parse_event_write("電車が混んだ") == ("電車", "電車が混んだ")
+    and srv.parse_event_write("取引先の人と飲んだ") == ("飲み", "取引先の人と飲んだ")
+    and srv.parse_event_write("混んだ") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6627,6 +6636,7 @@ result = {
     "game771_object_anaphora_ok": game771_ok,
     "game772_additive_mo_eval_ok": game772_ok,
     "game773_supersede_past_pollution_ok": game773_ok,
+    "game774_crowding_companion_ok": game774_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

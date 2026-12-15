@@ -4405,6 +4405,14 @@ game790_ok = (
     and srv.parse_event_write("会議ある") is None
     and srv.parse_event_write("昨日会議ある") is None
 )
+
+# game791: inverted time-copula(`歯医者は明日だ`/`ワクチン来週だ`)——casual topic-first
+# schedule statement を time-first canonical に。future-time only、time-word topic は reject
+game791_ok = (
+    srv.parse_event_write("歯医者は明日だ") == ("歯医者", "明日歯医者だ")
+    and srv.parse_event_write("会議は明日") == ("会議", "明日会議だ")
+    and srv.parse_event_write("明日は明日") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6850,6 +6858,7 @@ result = {
     "game788_nowo_fusion_guard_ok": game788_ok,
     "game789_kotoninatta_arrangement_ok": game789_ok,
     "game790_gadrop_future_existence_ok": game790_ok,
+    "game791_inverted_copula_ok": game791_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

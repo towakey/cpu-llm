@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #791: inverted time-copula(`歯医者は明日だ`)
+
+chaos probe(pet care)発見: `猫のワクチン来週だ` 等の topic-first schedule statement が全落ち——copula frame は time-first のみだった。`X(は)+time+(だ/です)?` を time-first canonical に変換して開通(`歯医者は明日だ`→`明日歯医者だ`)。guard: future-time のみ、time-word topic(`明日は明日`)は reject、copula 省略形(`会議は明日`)も対応。
+
+validation: event suite 1396 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。absolute month-day(`私の誕生日は3月15日`)は game728 pin(recurring calendar fact は episodic plan にしない)尊重で除外。
+
 ## 2026-12-15 #790: が-drop future existence(`明日会議ある`)
 
 chaos probe(mixed)発見: `来週の金曜に飲み会ある` が全落ち——が-drop は past(あった)のみ対応で future(ある)未対応だった。casual では `明日会議ある？` 系が普通。polarity guard 設計: future time 必須、timeless/past present は habitual/state ambiguity で honest-None、過去形+未来時も reject——past が-drop と対称。

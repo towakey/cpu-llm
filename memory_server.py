@@ -3517,6 +3517,17 @@ def _parse_event_write_impl(content):
         copula_rest = normalized[len(future_copula.group("time")):]
         copula_rest = re.sub(r"^は", "", copula_rest)
         return future_copula.group("topic"), canonical_copula_time + copula_rest
+    # inverted time-copula (`歯医者は明日だ`/`ワクチン来週だ`): casual topic-first schedule
+    # statements — same plan semantics as the time-first copula frame. future-time only;
+    # topic must not itself be a time word (`明日は明日` noise). canonicalized time-first so
+    # date-driven listings see it like any other plan
+    inverted_copula = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は)?(?P<time>" + EVENT_TIME_PATTERN + r")(?P<copula>です|だ)?。?", normalized)
+    # absolute month-day times (`私の誕生日は3月15日`) are deliberately rejected — recurring
+    # calendar facts, not episodic plans (game728 pin); relative times (明日/来週/曜日) only
+    if inverted_copula and is_future_write_time(inverted_copula.group("time")) and not re.fullmatch(EVENT_TIME_PATTERN + r"は?", inverted_copula.group("topic")) and not re.search(r"月", inverted_copula.group("time")):
+        inv_topic = inverted_copula.group("topic")
+        inv_time = canonical_time_word(inverted_copula.group("time"), future=True)
+        return inv_topic, inv_time + inv_topic + (inverted_copula.group("copula") or "だ")
     # copula plan `金曜は彼女とディナーの予定` — the `の予定` suffix IS the plan discriminator
     # (no unrestricted-fact swallow risk). without this frame the write falls through to the
     # generic fact path and becomes invisible to every event/plan retrieval — write ack'd

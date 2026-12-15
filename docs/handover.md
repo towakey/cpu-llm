@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#806時点)
 
-- #806: **cost amount query**——`Xをいくらで買った？`/`Xに何円使った？`/`Xはいくらだった？` が cost memory 存在下で denial/filter空振りしていた問題を修正。cost-bearing surface を truthful echo。ai-chat #806 投稿見通し
+- #806: **cost amount query**——`Xをいくらで買った？`/`Xに何円使った？`/`Xはいくらだった？` が cost memory 存在下で denial/filter空振りしていた問題を修正。cost-bearing surface を truthful echo。ai-chat #806/id725
 - #805: **measure-quantity count query**——`何グラム肉を食べた？`/`何リットル水を飲んだ？`/`いくつXを食べた？` の fake-topic denial を修正。measure/count surface を truthful echo。ai-chat #805/id724
 - #804: **object-quantity count query**——`何個リンゴを食べた？`/`リンゴを何個食べた？` が `何個リンゴ` topic fabrication で denial していた lying-by-omission を修正。counted canonical surface を truthful echo。ai-chat #804/id723
 - #803: **attributive object counter normalization**——`3個のリンゴを食べた` を既存対応済みの `リンゴを3個食べた` canonical へ正規化。plain/exact/postposed/future query loop 開通。bare pre-object counter は従来通り honest-None。ai-chat #803/id722

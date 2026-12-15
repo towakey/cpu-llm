@@ -4261,6 +4261,14 @@ game778_ok = (
     and srv.parse_event_write("掃除してない") == ("掃除", "掃除してない")
     and srv.parse_event_write("昼寝してた") == ("昼寝", "昼寝してた")
 )
+
+# game779: additive-も strip in suru-negative topics(`洗濯もしてない`——positive path と同じ
+# strip を negative にも適用しないと index key が `洗濯も` に fuse し plain query に到達不能)
+game779_ok = (
+    srv.parse_event_write("洗濯もしてない") == ("洗濯", "洗濯してない")
+    and srv.parse_event_write("洗濯してない") == ("洗濯", "洗濯してない")
+    and srv.parse_event_write("宿題もやってない") == ("宿題", "宿題をやってない")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6694,6 +6702,7 @@ result = {
     "game776_pronoun_cancel_ok": game776_ok,
     "game777_cancel_variants_ok": game777_ok,
     "game778_suru_negative_ok": game778_ok,
+    "game779_suru_negative_mo_ok": game779_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

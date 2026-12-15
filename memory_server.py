@@ -2381,6 +2381,11 @@ def parse_negative_suru_write(normalized):
         if re.fullmatch(EVENT_TIME_PATTERN + r"(?:過ぎ|すぎ|ごろ|頃)?", suru.group("topic")):
             return None
         topic = suru.group("topic")
+        # additive-も fusion (`洗濯もしてない`): the positive suru path strips the particle from
+        # the topic, and the negative must match or the index key is unreachable by plain
+        # queries. trailing-only strip — topic-internal/initial も is meaningful
+        if topic.endswith("も") and len(topic) > 2:
+            topic = topic[:-1]
         if topic in ("何も", "どこも", "誰も"):
             return None
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):

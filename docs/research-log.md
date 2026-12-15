@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #779: additive-も strip in suru-negative topics
+
+`洗濯もしてない`——positive path は trailing も を strip するが negative surrogate path は regex direct で strip が無く、index key が `洗濯も` に fuse し plain query 到達不能の corruption。trailing-only strip で修正(object-negative は既対応確認)。additive nuance は drop されるが core proposition 保持——positive と同じ precision-drop pattern。
+
+validation: event suite 1384 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #778: suru-negative te-forms(`昼寝してない`)開通——user-listed negative-state gap の suru 半分
 
 chaos probe で発見: object-negative(`宿題をやってない`)は開通済みだが suru-negative(`昼寝してない`/`掃除してない`)は全形 reject——negative-write gate が なかった|ませんでした のみで te-form を通さなかった。3段修正: (1)gate に していない|してない 追加、(2)SURU_NEGATIVE_TO_POSITIVE table 拡張、(3)timeless 許容(invalid time のみ reject——object-negative と同じ leniency)。途中で **daypart-strip corruption 検出**——`昼寝してない`→`今日寝してない`(#696 系統の negative 版——lexical_daypart_compound guard の progressive coverage に negative ending が無かった)——guard 拡張で根治。query loop 検証: `昼寝した？`→negative truthful echo、`昼寝してない？`→echo。`昼寝`/`夜更かし`/`朝寝坊` の compound 保護確認。謝罪なき honest-negative が書けるようになった実運用インパクト大。

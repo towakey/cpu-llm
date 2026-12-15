@@ -581,7 +581,10 @@ adverb_query = post("部屋の経験は？")
 adverb_intrans_parse_ok = srv.parse_event_write("昨日ちょっと疲れた") == ("疲れ", "昨日疲れた")
 adverb_companion_parse_ok = srv.parse_event_write("昨日友達とちゃんと映画を見た") == ("映画", "昨日映画を友達と見た")
 frequency_leads_rejected = all(srv.parse_event_write(text) is None for text in ("昨日よく映画を見た", "昨日たまに映画を見た"))
-short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "昨日また映画を見た", "明日も映画を見る"))
+short_adverbs_rejected = all(srv.parse_event_write(text) is None for text in ("昨日も映画を見た", "明日も映画を見る"))
+# #845: leading/mid また is now stripped as a lead adverb rather than fusing into the topic —
+# the pin flips from rejection to the truthful parse (repetition nuance drops, core event keeps)
+mata_mid_parse_ok = srv.parse_event_write("昨日また映画を見た") == ("映画", "昨日映画を見た")
 uncertain_event_rejected = all(srv.parse_event_write(text) is None for text in ("昨日たぶん映画を見た", "昨日たしか映画を見た"))
 uncertain_fact_rejected = not srv.is_fact_write("テスト生物はたぶんかわいい") and srv.latest_user_memory_text([{"role": "user", "content": "テスト生物はたぶんかわいい"}]) == "" and "テスト生物" not in srv.knowledge_index
 negative_objectless_rejected = srv.parse_event_write("昨日は特に何もしなかった") is None
@@ -5682,6 +5685,29 @@ game844_ok = (
 )
 print("game844_lexicon_batch_ok:", game844_ok)
 print("game844_echo_actual:", game844_echo)
+# game845: leading また strip + duration-adverb topic guard — two corruption classes from
+# adverb fuzz: (1) leading また was never stripped, so the drop-wo frame fused it as the
+# topic (`また買った` -> `またを買った` nonsense); it joins the lead-adverb strip like
+# もう一度/初めて (repetition nuance drops, core event stays truthful), with またたび/またぎ
+# noun prefixes guarded. (2) duration+adverb fused into the movement destination
+# (`10分早く着いた` -> canonical `10分早くに着いた` nonsense with garbage index) — a duration
+# expression is never a place, so canonical_event_topic rejects it into honest-None
+post("また柿を買った")
+game845_echo = post("柿を買った？")
+game845_ok = (
+    srv.parse_event_write("また買った") == ("買い", "買った")
+    and srv.parse_event_write("また柿を買った") == ("柿", "柿を買った")
+    and srv.parse_event_write("また遅刻した") == ("遅刻", "遅刻した")
+    and srv.parse_event_write("10分早く着いた") is None
+    and srv.parse_event_write("5分早く着いた") is None
+    and srv.parse_event_write("1時間早く着いた") is None
+    and srv.parse_event_write("30分歩いた") == ("歩き", "30分歩いた")
+    and srv.parse_event_write("3時間寝た") == ("寝", "3時間寝た")
+    and srv.parse_event_write("東京着いた") == ("東京", "東京に着いた")
+    and game845_echo == "柿を買った。"
+)
+print("game845_adverb_fusion_ok:", game845_ok)
+print("game845_echo_actual:", game845_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7731,6 +7757,7 @@ result = {
     "adverb_companion_parse_ok": adverb_companion_parse_ok,
     "frequency_leads_rejected": frequency_leads_rejected,
     "short_adverbs_rejected": short_adverbs_rejected,
+    "mata_mid_parse_ok": mata_mid_parse_ok,
     "uncertain_event_rejected": uncertain_event_rejected,
     "uncertain_fact_rejected": uncertain_fact_rejected,
     "negative_objectless_rejected": negative_objectless_rejected,
@@ -8204,6 +8231,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game845_adverb_fusion_ok": game845_ok,
     "game844_lexicon_batch_ok": game844_ok,
     "game843_outburst_compound_ok": game843_ok,
     "game842_inchoative_compound_ok": game842_ok,

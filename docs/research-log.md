@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #845: leading また strip + duration-adverb topic guard
+
+adverb fuzz で発見した corruption 2件: (1)**leading また が strip されず topic 融合**——`また買った`→`またを買った` nonsense。lead-adverb strip に追加(またたび/またぎ noun prefix は lookahead guard)——repetition nuance は落ちるが core event は真実保持(もう一度/初めて と同じ design)。mid-position `昨日また映画を見た` も正 parse 可能になったため corruption 時代の reject pin を正当更新(#660 と同じ pin 更新パターン)。(2)**duration+adverb の movement destination 融合**——`10分早く着いた`→canonical `10分早くに着いた` nonsense+garbage index。canonical_event_topic で duration expression を reject(honest-None)——duration は place たりえない。legit duration usage(`30分歩いた`/`3時間寝た`)と movement(`東京着いた`)は無影響。検証: event suite 1450 bool keys false 0(+2)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。write-side corruption の probe 収穫は逓減——query 到達性は compound/passive 全開通を確認。次候補: payment means-adjunct(`現金で払った` honest-None gap、高頻度)、`電話出た`/`出られなかった`。
+
 ## 2026-12-15 #844: passive/occurrence lexicon batch + 霜降りた corruption
 
 lexicon 級の残件を一括: (1)**`霜降りた` corruption**——weather frame が 降った/降りました を持つが casual 降りた が無く drop-wo で impossible transitive `霜を降りた` に corrupt していた——weather verb list に 降りた 追加で occurrence 正開通。(2)**object-passive theft report**——`財布盗まれた`/`自転車盗まれた` を occurrence frame に追加(発送された/返金された の先例)——`財布が盗まれた` canonical で正開通。(3)experiencer passive 追加(からかわれた/ばかにされた/笑われた/盗まれた bare+`友達にからかわれた` agentful)。(4)nature occurrence 追加(日が暮れた/日が昇った/雪解けた/川凍った/星見えた)。検証: event suite 1448 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。次候補(probe 発見済み corruption): `また買い忘れた`→`またを買い忘れた` nonsense、`10分早く着いた`→topic 融合+`10分早くに着いた` nonsense。`霜が降りた` particle-marked は honest-None(非 corruption、weather frame に particle group 無し——backlog)。

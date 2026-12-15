@@ -4269,6 +4269,15 @@ game779_ok = (
     and srv.parse_event_write("洗濯してない") == ("洗濯", "洗濯してない")
     and srv.parse_event_write("宿題もやってない") == ("宿題", "宿題をやってない")
 )
+
+# game780: 倒れた occurrence(家族の健康イベント——critical domain)と negative-existence は variant
+# (`卵はなかった`——contrastive は は core proposition 不変)
+game780_ok = (
+    srv.parse_event_write("父が倒れた") == ("父", "父が倒れた")
+    and srv.parse_event_write("倒れた") is None
+    and srv.parse_event_write("卵はなかった") == ("卵", "卵はなかった")
+    and srv.parse_event_write("泳がなかった") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6703,6 +6712,7 @@ result = {
     "game777_cancel_variants_ok": game777_ok,
     "game778_suru_negative_ok": game778_ok,
     "game779_suru_negative_mo_ok": game779_ok,
+    "game780_taoreta_ha_negative_ok": game780_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

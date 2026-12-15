@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #780: 倒れた occurrence + negative-existence は variant
+
+chaos probe(家族 emergency scenario)で発見: `父が倒れた`——健康 critical domain の collapse verb が occurrence lexicon 欠落。bare `倒れた` は subject 不明で honest-None 維持。併せて `卵はなかった`——contrastive は は core proposition 不変で安全に開通(godan-stem guard 無退行確認)。weekend-family probe では discourse binding が正しく機能することを確認(`帰りに渋滞にはまった`→先週末 inheritance)。残り minor backlog: `いつ帰る？` verb-inverted future when-query、`息子がゾウに大喜びだった` 複合 eval、`あとパンも` bare addition answer。
+
+validation: event suite 1385 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #779: additive-も strip in suru-negative topics
 
 `洗濯もしてない`——positive path は trailing も を strip するが negative surrogate path は regex direct で strip が無く、index key が `洗濯も` に fuse し plain query 到達不能の corruption。trailing-only strip で修正(object-negative は既対応確認)。additive nuance は drop されるが core proposition 保持——positive と同じ precision-drop pattern。

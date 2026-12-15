@@ -2966,7 +2966,7 @@ def _parse_event_write_impl(content):
     # past is unambiguously episodic even timeless (no habitual reading), so the time word is
     # optional. も is the additive variant of the same statement. present ない is a current
     # state, not an episodic memory — deliberately unsupported
-    existence_negative = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{1,15}?)(?:が|も)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
+    existence_negative = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。がは]{1,15}?)(?:が|も|は)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
     # ぐ-godan negative stems (`泳がなかった` = did not swim) collide with the が-particle
     # reading exactly — negative-action semantics are unsupported, so these must stay honest
     # unknown rather than misfile as existence of a nonsense topic
@@ -3088,7 +3088,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|混んだ|混みました|混んでた|混んでいた|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
         normalized,
     )
     if occurrence:

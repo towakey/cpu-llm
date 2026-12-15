@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#833時点)
+## 最新状態(2026-12-15、#834時点)
 
+- #834: compound batch 3——transitive(繰り返す/引き抜く/抜く系5種/見届ける/追い越す/振り返る)+ occurrence intransitive(仕上がる/出来上がる/立ち上がる系/立ち直る/終わる系)一括登録。**bare correction latent bug 修正**: gate charset が が/に/を を除外するため verb-internal particle 複合動詞(`いや、仕上がった`/`いや、間に合った`)が correction として受理されなかった問題を closed list で開通。`まだ仕事仕上がってない`→`いや、仕上がった` loop 完通。backlog: bare te-chain stem-as-topic corruption(`買ってきた`→topic `買い`)、切らす lexical gap、negative occurrence 内 place adjunct の correction interaction。event suite 1438 keys false 0。ai-chat #834/id753
 - #833: compound batch 2——残存 steal 18動詞(取り出す/差し入れる/受け渡す/切り取る 等)+coverage class(換える/込む/上げる family)一括登録、te-negative 対応。追いつくは ni-particle で意図的除外。event suite 1437 keys false 0。ai-chat #833/id752
 - #832: **compound-verb steal batch + concatenation guard**——連用形+tail 複合動詞の systematic corruption(思い出した→思いを出した 等)を compound 登録+exact concatenation guard で根治。object 付きは longest-first で正開通、bare objectless は guard で honest-None。suru guard は compound-only set(練習した等の兼用衝突回避)。乾かす/残す/壊す/申し込む/届ける/履く/着る も開通。event suite 1436 keys false 0。ai-chat #832/id751
 - #831: te-negative table batch(入れて/断って/捨てて)——`まだ予約入れてない`/`まだ誘い断ってない`/`まだゴミ捨ててない` 開通、query/correction loop 無改変完通。`乗って`は ni-particle 動詞で意図的除外。event suite 1435 keys false 0。ai-chat #831/id750

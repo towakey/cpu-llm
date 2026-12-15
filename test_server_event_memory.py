@@ -5426,6 +5426,39 @@ print("game833_p13:", srv.parse_event_write("まだ仕切り直してない"))
 print("game833_idx:", srv.experience_index.get("書類"))
 print("game833_negative_echo_actual:", game833_negative_echo)
 print("game833_negative_after_actual:", game833_negative_after)
+# game834: transitive compound batch (繰り返す/引き抜く/抜く系/見届ける/追い越す/振り返る) +
+# occurrence-side compound registration (立ち上がる/出来上がる/仕上がる family) + bare
+# correction for particle-internal verbs (`いや、仕上がった` — the gate charset excluded が,
+# silently blocking every compound with verb-internal particles)
+post("まだ仕事仕上がってない")
+game834_negative_echo = post("仕事仕上がってない？")
+game834_bare_correction_ack = post("いや、仕上がった")
+game834_negative_after = post("仕事仕上がってない？")
+game834_ok = (
+    srv.parse_event_write("ミス繰り返した") == ("ミス", "ミスを繰り返した")
+    and srv.parse_event_write("人材引き抜いた") == ("人材", "人材を引き抜いた")
+    and srv.parse_event_write("車追い越した") == ("車", "車を追い越した")
+    and srv.parse_event_write("最後見届けた") == ("最後", "最後を見届けた")
+    and srv.parse_event_write("繰り返した") is None
+    and srv.parse_event_write("追い越した") is None
+    and srv.parse_event_write("見届けた") is None
+    and srv.parse_event_write("仕事仕上がった") == ("仕事", "仕事が仕上がった")
+    and srv.parse_event_write("ケーキ出来上がった") == ("ケーキ", "ケーキが出来上がった")
+    and srv.parse_event_write("まだケーキ出来上がってない") == ("ケーキ", "ケーキが出来上がってない")
+    and srv.parse_event_write("出来上がった") is None
+    and srv.parse_event_write("仕上がった") is None
+    and srv.parse_event_write("立ち上がった") is None
+    and srv.parse_event_write("やり終わった") is None
+    and srv.parse_event_write("読み終わった") is None
+    and game834_negative_echo == "仕事が仕上がってない。"
+    and game834_bare_correction_ack == "はい。"
+    and "仕事が仕上がった" in srv.experience_index.get("仕事", [])
+    and "仕事が仕上がってない" not in srv.experience_index.get("仕事", [])
+    and game834_negative_after == "仕事が仕上がった。"
+)
+print("game834_compound_occurrence_ok:", game834_ok)
+print("game834_negative_echo_actual:", game834_negative_echo)
+print("game834_negative_after_actual:", game834_negative_after)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7948,6 +7981,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game834_compound_occurrence_ok": game834_ok,
     "game833_compound_batch2_ok": game833_ok,
     "game832_compound_steal_ok": game832_ok,
     "game830_uso_opener_ok": game830_ok,

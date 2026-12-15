@@ -2603,12 +2603,31 @@ def _refuse_trailing_hiragana_place(match):
 # — honest-None beats a corrupted memory. coverage cost documented in research-log #708
 EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
 EVENT_MONEY_LEAD_RE = re.compile(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(.+)$")
+EVENT_MONEY_AMOUNT_RE = re.compile(r"^(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円$")
 EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE = re.compile(r"^(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r"|" + EVENT_ATTRIBUTIVE_MEASURE_CORE + r")の(?P<head>.+)$")
 
 
 def attributive_quantity_index_topic(topic):
     match = EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE.fullmatch(topic)
     return match.group("head") if match else topic
+
+
+def spend_purpose_index_topic(topic, action, place=""):
+    if not EVENT_MONEY_AMOUNT_RE.fullmatch(topic):
+        return None
+    # money is the syntactic object of `500円をコーヒーに使った`, but the purpose/place
+    # is the retrieval identity (`コーヒーにいくら使った？`). surface keeps the amount
+    purpose = None
+    action_purpose = re.search(r"([^をはがにへでと？\s、。]{1,15})(?:に|で)(?=使(?:った|いました)$)", action)
+    if action_purpose:
+        purpose = action_purpose.group(1)
+    elif action in ("使った", "使いました"):
+        place_purpose = re.search(r"([^をはがにへでと？\s、。]{1,15})(?:に|で)$", place or "")
+        if place_purpose:
+            purpose = place_purpose.group(1)
+    if not purpose or re.fullmatch(EVENT_TIME_PATTERN, purpose) or EVENT_MONEY_AMOUNT_RE.fullmatch(purpose):
+        return None
+    return canonical_event_topic(purpose)
 
 
 def split_event_money_topic(topic):
@@ -3713,7 +3732,7 @@ def _parse_event_write_impl(content):
         # attributive numeric quantity is part of the object surface (`2時間の映画`) but
         # the head noun is the retrieval identity; the modifier-aware matcher already
         # accepts the prefix, so index the head while keeping the exact object in canonical
-        topic = attributive_quantity_index_topic(surface_topic)
+        topic = spend_purpose_index_topic(surface_topic, match.group("action")) or attributive_quantity_index_topic(surface_topic)
         event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + match.group("action")
         return topic, event
     if "を" not in normalized:
@@ -3855,7 +3874,8 @@ def _parse_event_write_impl(content):
                 return None
             quantity = drop_wo.groupdict().get("quantity") or drop_wo.groupdict().get("quantity_late") or ""
             event = canonical_time_word(drop_wo.group("time") or "") + (drop_wo.groupdict().get("clock") or "") + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(drop_action, drop_action)
-            return topic, event
+            index_topic = spend_purpose_index_topic(topic, drop_action, drop_wo.groupdict().get("place") or "") or topic
+            return index_topic, event
         # casual ni-drop movement: `コンビニ行った`/`学校行く` — same speech register as the
         # wo-drop above. canonicalized with に so retrieval stays uniform. conservative like
         # suru: unsupported shapes degrade to local noise, never cross-contaminate queries
@@ -7084,6 +7104,15 @@ def parse_positive_woless_casual_event_query(content):
     if not match:
         return None
     body = match.group("body")
+    # money amounts are self-delimiting nouns: no memory-key oracle is needed to segment
+    # `500円使った？` safely, and spend memories may be indexed under their purpose instead
+    money_spend = re.fullmatch(r"(?P<amount>(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(?P<action>使った|使いました)", body)
+    if money_spend:
+        explicit_time = bool(re.match(EVENT_TIME_PATTERN, body))
+        frame = "" if explicit_time else "昨日"
+        parsed_body = parse_event_write(frame + body)
+        if parsed_body:
+            return parsed_body[0], parsed_body[1], explicit_time
     topics = [key for key in experience_index.keys() if not key.startswith("__")]
     # possessor-modified keys (`ミケのご飯`) can never oracle a query phrased by the head noun
     # (`ご飯あげたっけ`) — index the head noun as an additional oracle term. the returned topic
@@ -7118,20 +7147,29 @@ def parse_positive_woless_casual_event_query(content):
                     # contrastive/topic は (`映画は見た？`): same blocking particle as って —
                     # the write side strips it identically (`昨日映画は見た`→映画を見た)
                     action = action[len("は"):]
+                explicit_time = bool(re.match(EVENT_TIME_PATTERN, body))
+                frame = "" if explicit_time else "昨日"
+                # spend exact queries are particle-leading after the purpose topic
+                # (`コーヒーに500円使った？`). try just that shape before the particle guard;
+                # unrestricted early parsing steals existence queries (`食パンがあった？`)
+                raw_parsed = None
+                if re.search(r"(?:に|で)(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円使(?:った|いました)$", body):
+                    raw_parsed = parse_event_write(frame + body)
+                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                        return raw_parsed[0], raw_parsed[1], explicit_time
                 if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
                     if re.fullmatch(r"(?:だった|でした|だ|です|てた|していた|していました|してる|している|しています|してた|てた|ていた|ていました|てる|ている|ています)", action):
                         probe = body[:pos] + topic + action
                     else:
                         particle = "に" if re.fullmatch(MOVEMENT_VERB_PAST, action) else "を"
                         probe = body[:pos] + topic + particle + action
-                    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
-                    frame = "" if explicit_time else "昨日"
                     # raw-body first: contraction writes (weather `雨降った`/emergence `熱出た`/
                     # occurrence `桜咲いた`) canonicalize through their own frames — inserting を
                     # fabricates a garbage query surface (`昨日雨を降った`) that filters the real
                     # memory out, a lying denial. the wo-drop write frame canonicalizes legit
                     # object contractions identically, so nothing is lost by trying raw first
-                    raw_parsed = parse_event_write(frame + body)
+                    if raw_parsed is None:
+                        raw_parsed = parse_event_write(frame + body)
                     if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
                     # bare object progressive (`野菜食べてた？`): casual speech drops を, but the
@@ -9003,6 +9041,17 @@ class Handler(BaseHTTPRequestHandler):
                                         topic_events = list(candidate_events)
                                         break
 
+                        if not topic_events and EVENT_MONEY_AMOUNT_RE.fullmatch(event_topic):
+                            # spend events index under their purpose (`コーヒー`) while the amount
+                            # remains in the surface (`500円をコーヒーに使った`). amount-first recall
+                            # (`500円使った？`) is still a valid memory query — scan for that exact
+                            # amount rather than denying the stored spend
+                            for candidate_topic, candidate_events in experience_index.items():
+                                if candidate_topic.startswith("__"):
+                                    continue
+                                for candidate_event in candidate_events:
+                                    if event_topic + "を" in candidate_event and re.search(r"使(?:った|いました)", candidate_event) and candidate_event not in topic_events:
+                                        topic_events.append(candidate_event)
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)
                             casual_negative = parse_negative_casual_event_query(structured_query_body)

@@ -4668,6 +4668,27 @@ game806_ok = (
     and game806_price_buy == "700円のカプチーノを買った。"
 )
 print("game806_ok:", game806_ok)
+
+# game807: spend-purpose indexing(`雑貨に2000円使った`)——money は syntactic object でも
+# retrieval identity は purpose/place。full surface は amount を保持し、cost/exact/amount-first
+# query の三方から到達できることを確認。particle-leading exact query は raw-body parse が必要
+post("雑貨に2000円使った")
+game807_cost_echo = post("雑貨にいくら使った？")
+game807_exact_echo = post("雑貨に2000円使った？")
+game807_amount_echo = post("2000円使った？")
+game807_amount_wo_echo = post("2000円を使った？")
+game807_ok = (
+    srv.parse_event_write("雑貨に2000円使った") == ("雑貨", "2000円を雑貨に使った")
+    and srv.parse_event_write("2000円を雑貨に使った") == ("雑貨", "2000円を雑貨に使った")
+    and srv.parse_event_write("服に5000円使った") == ("服", "5000円を服に使った")
+    and srv.parse_event_write("本屋で3000円使った") == ("本屋", "3000円を本屋で使った")
+    and srv.parse_event_write("2000円使った") == ("2000円", "2000円を使った")
+    and game807_cost_echo == "2000円を雑貨に使った。"
+    and game807_exact_echo == "2000円を雑貨に使った。"
+    and game807_amount_echo == "2000円を雑貨に使った。"
+    and game807_amount_wo_echo == "2000円を雑貨に使った。"
+)
+print("game807_ok:", game807_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7128,6 +7149,7 @@ result = {
     "game804_object_quantity_count_query_ok": game804_ok,
     "game805_measure_quantity_count_query_ok": game805_ok,
     "game806_cost_amount_query_ok": game806_ok,
+    "game807_spend_purpose_indexing_ok": game807_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

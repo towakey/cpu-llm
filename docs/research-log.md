@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #807: spend-purpose indexing(`コーヒーに500円使った`)
+
+#806 の money probe で write 側の retrieval inversion を発見: `コーヒーに500円使った`/`500円をコーヒーに使った` は surface 的には正しく記憶されるが index key が金額(`500円`)になり、自然な目的語 query `コーヒーにいくら使った？` から到達不能だった。money spend では目的語/場所を retrieval identity として index し、surface は `500円をコーヒーに使った` のまま amount を保持。object frame/wo-drop の両方で同じ canonical/index になる。一文字目的語(`服`)や場所 spending(`本屋で3000円使った`)も対象。
+
+副次構造修正2件: (1) `コーヒーに500円使った？` のような particle-leading exact query は wo-less oracle が topic 後の に/で を「動詞でない」と判断して raw-body parse 自体を skip していた——raw parse を particle guard より前へ移動、(2) purpose indexing により金額 key が消えるため `500円使った？`/`500円を使った？` は amount scan で surface 内の exact amount を探す。cost/exact/amount-first の3方向全てが同じ truthful echo に到達。
+
+validation: event suite 1411 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #806: cost amount query(`いくらで買った？`/`何円使った？`)
 
 money probe で query 側の lying-by-omission を発見: `コーヒーを500円で買った`/`500円のコーヒーを買った` があっても `コーヒーをいくらで買った？` は structured positive filter が cost 付き memory を落として denial、wo-drop form も fake topic になり得た。cost amount query は numeric extraction ではなく topic experience answer へ rewriteし、cost-bearing surface 自体を truthful echo する。対象は `Xを/は/いくらで買った？`、`Xに何円使った？`、`Xはいくらだった？` 系。structured query body も bare topic に戻し、cost で増減しない action filter の false exclusion を防ぐ。回答は purchase/price surface に金額が明示される。

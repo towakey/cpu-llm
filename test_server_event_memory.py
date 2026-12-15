@@ -5322,6 +5322,28 @@ print("game830_uso_opener_ok:", game830_ok)
 print("game830_uso_acks:", game830_uso_positive_ack, game830_uso_negative_ack)
 print("game830_uso_positive_echo_actual:", game830_uso_positive_echo)
 print("game830_uso_negative_echo_actual:", game830_uso_negative_echo)
+# game831: te-negative table completion — 入れて/断って. positives (`予約入れた`/`誘い断った`)
+# already parsed, but the casual wo-drop negative write was honest-None and the negative
+# completion query against an existing positive memory could not echo either
+post("まだ誘い断ってない")
+game831_negative_echo = post("誘い断ってない？")
+game831_positive_before = post("誘い断った？")
+game831_bare_correction_ack = post("いや、断った")
+game831_negative_after = post("誘い断ってない？")
+game831_ok = (
+    srv.parse_event_write("まだ予約入れてない") == ("予約", "予約を入れてない")
+    and srv.parse_event_write("注文入れてない") == ("注文", "注文を入れてない")
+    and srv.parse_event_write("まだゴミ捨ててない") == ("ゴミ", "ゴミを捨ててない")
+    and srv.parse_event_write("まだ電車乗ってない") is None
+    and game831_negative_echo == "誘いを断ってない。"
+    and game831_positive_before == "誘いを断ってない。"
+    and game831_bare_correction_ack == "はい。"
+    and srv.experience_index.get("誘い") == ["誘いを断った"]
+    and game831_negative_after == "誘いを断った。"
+)
+print("game831_teneg_table_ok:", game831_ok)
+print("game831_negative_echo_actual:", game831_negative_echo)
+print("game831_negative_after_actual:", game831_negative_after)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7843,6 +7865,7 @@ result = {
     "game828_suru_hijack_guard_ok": game828_ok,
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
+    "game831_teneg_table_ok": game831_ok,
     "game830_uso_opener_ok": game830_ok,
     "game830_uso_positive_echo_actual": game830_uso_positive_echo,
     "game830_uso_negative_echo_actual": game830_uso_negative_echo,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #831: te-negative table batch(入れて/断って/捨てて)
+
+probe で negative-completion query の asymmetric coverage 発見: を-form `予約を入れてない？` は positive memory を truthful echo するのに wo-drop `予約入れてない？` は honest fallback——write 側も `まだ予約入れてない` が honest-None。positive(入れた/断った/捨てた)は全て parse 済みで te-form のみ欠けていた。table 追加で write/query/correction loop は generic mechanism で無改変開通(bare `いや、入れた` supersede 含む)。`乗って` は ni-particle 動詞(電車に乗る)のため意図的除外——drop-wo object frame に入れると `を乗ってない` impossible canonical になる。残件: 申し込む(positive 自体未対応——複合動詞登録が必要)。
+
+validation: event suite 1435 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #830: うそ correction opener
 
 probe で発見: `うそ、直した`/`嘘、直した` が correction にならず honest fallback——`いや、うそ、直した` は動くのに裸の `うそ、X` が全落ちする inconsistent coverage。根因は二段の interaction: leading interjection strip が先に `うそ、`を除去し、残った bare rest(`直した`)が CORRECTION_PREFIX_RE の marker 要件を満たさず correction pipeline を素通り。修正は marker 側への一本化: CORRECTION_PREFIX_RE に 嘘|うそ を追加し leading strip からは除去(mid-position filler strip `、嘘、`は維持——既に marker 済みの correction 内では noise)。`嘘ついた`/`嘘をついた` の content use は is_correction gate の lookahead で既に遮断済みで無影響。bare `嘘` delete(#635)と `えっと、嘘`(#636)は regress なし。副次開通: negative direction(`うそ、行ってない`——positive memory の negative correction)と chained polarity flip-flop(往復 correction chain 完動確認)。variants `うっそ`/`嘘嘘`/`ごめん嘘` は honest fallback のまま(marginal、backlog)。

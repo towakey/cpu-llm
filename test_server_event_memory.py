@@ -4689,6 +4689,25 @@ game807_ok = (
     and game807_amount_wo_echo == "2000円を雑貨に使った。"
 )
 print("game807_ok:", game807_ok)
+
+# game808: meal-purpose spending(`晩ご飯に2500円使った`)——meal-time strip が目的語を
+# 消して amount-only memory(`2500円を使った`)へ corrupt するクラス。spend だけ専用 frame で
+# meal purpose を保持し、cost/exact/amount-first query loop を開く
+post("晩ご飯に2500円使った")
+game808_cost_echo = post("晩ご飯にいくら使った？")
+game808_exact_echo = post("晩ご飯に2500円使った？")
+game808_amount_echo = post("2500円使った？")
+game808_ok = (
+    srv.parse_event_write("昼食に1000円使った") == ("昼食", "1000円を昼食に使った")
+    and srv.parse_event_write("昼飯に1000円使った") == ("昼飯", "1000円を昼飯に使った")
+    and srv.parse_event_write("朝食に500円使った") == ("朝食", "500円を朝食に使った")
+    and srv.parse_event_write("昨日夕食に2000円使った") == ("夕食", "昨日2000円を夕食に使った")
+    and srv.parse_event_write("晩ご飯に2500円を使った") == ("晩ご飯", "2500円を晩ご飯に使った")
+    and game808_cost_echo == "2500円を晩ご飯に使った。"
+    and game808_exact_echo == "2500円を晩ご飯に使った。"
+    and game808_amount_echo == "2500円を晩ご飯に使った。"
+)
+print("game808_ok:", game808_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7150,6 +7169,7 @@ result = {
     "game805_measure_quantity_count_query_ok": game805_ok,
     "game806_cost_amount_query_ok": game806_ok,
     "game807_spend_purpose_indexing_ok": game807_ok,
+    "game808_meal_purpose_spending_ok": game808_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -2821,6 +2821,16 @@ def _parse_event_write_impl(content):
         # `年賀状まだを書いてない`. same corruption class; nouns never end in these adverbs
         content = re.sub(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく)(?=[^をはがにへ？\s、。]{1,6}(?:てない|ていない|でない|でいない))", "", content.strip())
     content = resolve_bare_weekend(content)
+    # meal-purpose spending (`昼食に1000円使った`) is not the meal-time frame
+    # (`昼食にカレーを食べた`): stripping the meal noun would erase the spending purpose
+    meal_spend = re.fullmatch(
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<meal>朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:に|は)(?P<amount>(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(?:を)?(?P<action>使った|使いました)(?:の)?。?",
+        content.strip(),
+    )
+    if meal_spend and not is_future_time_word(meal_spend.group("time") or ""):
+        meal = meal_spend.group("meal")
+        event = canonical_time_word(meal_spend.group("time") or "") + meal_spend.group("amount") + "を" + meal + "に" + meal_spend.group("action")
+        return meal, event
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     content = normalize_attributive_object_counter(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #808: meal-purpose spending(`昼食に1000円使った`)
+
+#807 の目的語 probe で corruption を発見: `昼飯に1000円使った`/`夕食に2000円使った` は meal-time strip が目的語を消し、amount-only memory(`1000円を使った`)になっていた。`昼食に1000円使った`/`朝食に500円使った` は honest-None。しかし `ランチに1000円使った` は既に正しく purpose index されており、meal 系だけ strip と衝突していた。`X食に/は<金額>(を)使った` だけを meal-time frame より先に専用 parse し、`1000円を昼食に使った` canonical + meal purpose index にする。食事時の frame(`昼食にカレーを食べた`)には触れない。cost query(`昼食にいくら使った？`)、exact query、amount-first query 全てが同じ truthful echo に到達。
+
+validation: event suite 1412 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #807: spend-purpose indexing(`コーヒーに500円使った`)
 
 #806 の money probe で write 側の retrieval inversion を発見: `コーヒーに500円使った`/`500円をコーヒーに使った` は surface 的には正しく記憶されるが index key が金額(`500円`)になり、自然な目的語 query `コーヒーにいくら使った？` から到達不能だった。money spend では目的語/場所を retrieval identity として index し、surface は `500円をコーヒーに使った` のまま amount を保持。object frame/wo-drop の両方で同じ canonical/index になる。一文字目的語(`服`)や場所 spending(`本屋で3000円使った`)も対象。

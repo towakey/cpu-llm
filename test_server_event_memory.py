@@ -3974,6 +3974,14 @@ game753_ok = (
 )
 print("game753_ok:", game753_ok)
 
+# game754: occurrence progressive 腐ってた — consistent with existing 残ってた/壊れてた
+# te-forms; the write was honest-None despite 腐った being in the lexicon
+game754_ok = (
+    srv.parse_event_write("昨日卵が腐ってた") == ("卵", "昨日卵が腐ってた")
+    and srv.parse_event_write("昨日卵が腐った") == ("卵", "昨日卵が腐った")
+)
+print("game754_ok:", game754_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6382,6 +6390,7 @@ result = {
     "game749_bare_weekday_listing_ok": game749_ok,
     "game752_bare_gogo_strip_ok": game752_ok,
     "game753_quantity_approximation_ok": game753_ok,
+    "game754_kusatteta_ok": game754_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

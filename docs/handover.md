@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#803時点)
 
-- #803: **attributive object counter normalization**——`3個のリンゴを食べた` を既存対応済みの `リンゴを3個食べた` canonical へ正規化。plain/exact/postposed/future query loop 開通。bare pre-object counter は従来通り honest-None。ai-chat #803 投稿見通し
+- #803: **attributive object counter normalization**——`3個のリンゴを食べた` を既存対応済みの `リンゴを3個食べた` canonical へ正規化。plain/exact/postposed/future query loop 開通。bare pre-object counter は従来通り honest-None。ai-chat #803/id722
 - #802: **attributive measure head indexing**——`100ページの本`/`500円の本` が full phrase index で plain query から到達不能だった lying-by-omission を修正。surface 保持+head noun indexing、exact query over-echo も遮断。ai-chat #802/id721
 - #801: **attributive numeric quantity corruption 修正**——`2時間の映画を見た`→`映画を2時間見た` の意味 inversion を根治。surface 保持+head noun indexing、object/suru/future 開通。異なる length の duplicate merge と exact-query over-echo も遮断。ai-chat #801/id720
 - #800: **money-amount suru fusion 修正**——`500円課金した`/`1万円貯金した` の金額融合で plain query 到達不能だった lying-by-omission を解消。surface 保持・index topic のみ活動名詞へ分離。future/explicit-date frame も同処理。ai-chat #800/id719

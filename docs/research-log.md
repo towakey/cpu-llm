@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #771: object-position anaphora resolution——`それを食べた` 開通
+
+#769/#770 に続き anaphora 最終 shape: `昨日ケーキを買った`→`それを食べた`——object position の pronoun を write-adjacent referent(scan が memory 存在検証済み)で substitution——index key と canonical 両方を rewrite(`ケーキを食べた`——user の意味をそのまま陳述)。place/topic position(`そこに行った`/`それはやめた`)は参照構造が object substitution と異なり guessing は corruption リスクのため honest-None 維持。loop 全閉結確認: `ケーキ食べた？`→echo、`ケーキの経験は？`→買った+食べた 両 echo。これで anaphora の主要 shape(eval/query/object)は全て閉鎖——残りは `そのX` demonstrative と place-position のみ(design-level backlog)。
+
+validation: event suite 1376 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #770: query-side anaphora resolution——`それはいつ食べたっけ？` 開通
 
 #769 の write 側に続き query 側: `それはいつ食べたっけ？`/`あれはどうだった？` が pronoun topic のまま retrieval に流れ literal miss——user は明確に curry を指しているのに denial する misleading-by-literalism。write 側と同じ verified referent invariant(write-adjacent scan が memory 存在を検証)で resolve する helper を consumption point に適用。referent なしは literal miss のまま(honest)。loop 確認: `それはいつ食べたっけ？`→`昨日カレーを食べた。`。verb mismatch の enumeration leniency(`いつ買ったっけ？` に食べた memory が echo)は anaphora 非依存の既存 enumeration 設計—— documented。これで user-listed utterance-level discourse 残件の anaphora は write/query 両側で中核閉鎖。残り: object/place position の shape-specific resolution(`それを食べた`)と `そのX` demonstrative——backlog。

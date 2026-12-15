@@ -4150,6 +4150,26 @@ game770_ok = (
     and game770_with_ref == "カレー"
     and srv.resolve_pronoun_query_topic("映画") == "映画"
 )
+
+# game771: object-position anaphora resolution — `それを食べた` after writing `昨日ケーキを
+# 買った` substitutes the write-adjacent referent (existence-verified) into both index key
+# and canonical. place/topic-position pronouns stay honest-None
+game771_saved = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+game771_saved_keki = list(srv.experience_index.get("ケーキ", []))
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = None
+game771_no_ref = srv.parse_event_write("それを食べた")
+srv.experience_index["ケーキ"] = game771_saved_keki + ["game771用ケーキを買った"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "game771用ケーキを買った"
+game771_with_ref = srv.parse_event_write("それを食べた")
+srv.experience_index["ケーキ"] = game771_saved_keki
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game771_saved
+game771_ok = (
+    game771_no_ref is None
+    and game771_with_ref is not None
+    and game771_with_ref[0] == "ケーキ"
+    and game771_with_ref[1] == "ケーキを食べた"
+    and srv.parse_event_write("そこに行った") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6575,6 +6595,7 @@ result = {
     "game767_cooking_occurrence_ok": game767_ok,
     "game769_anaphoric_eval_ok": game769_ok,
     "game770_query_anaphora_ok": game770_ok,
+    "game771_object_anaphora_ok": game771_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

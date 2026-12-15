@@ -2588,10 +2588,17 @@ def parse_event_write(content):
             return None
     # bare-pronoun topics (`それを食べた`/`そこに行った`/`あれを見た`): the pronoun as index key
     # is unreachable garbage behind a false ack — no natural query can oracle it back, the
-    # exact lying class the memory rules forbid. evaluative pronouns (`それは美味しかった`) are
-    # already resolved upstream against the write-adjacent referent; everything else rejects
-    # honestly until shape-specific resolution lands
+    # exact lying class the memory rules forbid. object-position pronouns (`それを食べた`)
+    # resolve against the write-adjacent referent: the scan already verified that event exists
+    # in memory, so substitution restates what the user meant with the thing they just told us
+    # about. place/topic-position pronouns stay honest-None — `そこ`/`それは` reference structure
+    # is not object substitution and guessing corrupts
     if parsed and parsed[0] in ("それ", "あれ", "これ", "そこ", "そいつ", "ここ", "あそこ"):
+        if parsed[0] in ("それ", "あれ", "これ") and DISCOURSE_WRITE_ADJACENT_EVENT:
+            referent = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+            if referent and re.search(re.escape(parsed[0]) + r"を", parsed[1]):
+                resolved = re.sub(re.escape(parsed[0]) + r"を", referent + "を", parsed[1], count=1)
+                return referent, resolved
         return None
     return parsed
 

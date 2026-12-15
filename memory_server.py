@@ -4065,6 +4065,26 @@ def topic_for_event(event):
     return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
 
 
+def resolve_pronoun_query_topic(topic):
+    # query-side anaphora (`それはいつ食べたっけ？` after writing `昨日カレーを食べた`): the
+    # pronoun topic has no index entry, so unmodified the query denies memory the user clearly
+    # means — misleading-by-literalism. resolve against the same verified referents the write
+    # side uses: the write-adjacent event (existence-verified by the scan) first, then the
+    # frame-adjacent discourse event. no referent means no resolution — the query stays a
+    # literal miss, which is honest
+    if topic not in ("それ", "あれ", "これ", "そいつ"):
+        return topic
+    if DISCOURSE_WRITE_ADJACENT_EVENT:
+        referent = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+        if referent:
+            return referent
+    if DISCOURSE_LAST_EVENT:
+        referent = topic_for_event(DISCOURSE_LAST_EVENT)
+        if referent:
+            return referent
+    return topic
+
+
 def bare_multi_delete(count):
     if count <= 0 or len(DISCOURSE_LAST_EVENTS) < count:
         return None
@@ -7944,6 +7964,8 @@ def canonical_user_text(content):
     # swallows the count infix into its topic (`昨日何回映画を見た？` -> `何回映画`), a lying-class denial
     casual_eq = parse_count_experience_query(content) or parse_temporal_experience_query(content) or parse_experience_casual_query(content)
     if casual_eq:
+        casual_eq = resolve_pronoun_query_topic(casual_eq)
+    if casual_eq:
         return casual_eq + "の経験は？"
     if qm:
         return "好きな" + qm.group(1) + "は？"
@@ -8418,6 +8440,8 @@ class Handler(BaseHTTPRequestHandler):
                         if plan_eq and not is_time_plan_query_topic(plan_eq.group(1)):
                             eq = plan_eq
                     casual_eq = parse_count_experience_query(c) or parse_temporal_experience_query(c) or parse_experience_casual_query(c)
+                    if casual_eq:
+                        casual_eq = resolve_pronoun_query_topic(casual_eq)
                     tq = parse_time_query(c)
                     subject_tq = parse_time_subject_query(c)
                     subject_eq = parse_subject_experience_query(c)

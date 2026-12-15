@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #770: query-side anaphora resolution——`それはいつ食べたっけ？` 開通
+
+#769 の write 側に続き query 側: `それはいつ食べたっけ？`/`あれはどうだった？` が pronoun topic のまま retrieval に流れ literal miss——user は明確に curry を指しているのに denial する misleading-by-literalism。write 側と同じ verified referent invariant(write-adjacent scan が memory 存在を検証)で resolve する helper を consumption point に適用。referent なしは literal miss のまま(honest)。loop 確認: `それはいつ食べたっけ？`→`昨日カレーを食べた。`。verb mismatch の enumeration leniency(`いつ買ったっけ？` に食べた memory が echo)は anaphora 非依存の既存 enumeration 設計—— documented。これで user-listed utterance-level discourse 残件の anaphora は write/query 両側で中核閉鎖。残り: object/place position の shape-specific resolution(`それを食べた`)と `そのX` demonstrative——backlog。
+
+validation: event suite 1375 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #769: anaphoric eval resolution——user-listed anaphora gap 閉鎖
 
 utterance-level discourse probe で発見: `昨日カレーを食べた` → `それは美味しかった` の multi-turn flow で anaphora eval が topic `それ` に index され到達不能 garbage memory を false ack——user-listed gap の lying-class 本体。修正: topic_eval frame で pronoun topic(それ/あれ/これ/そいつ)を検出したら write-adjacent event(DISCOURSE_WRITE_ADJACENT_EVENT——scan が memory 存在を検証済みの referent)に resolve し canonical を resolved topic で rewrite(`カレーは美味しかった`——user の意味をそのまま陳述)。referent なしは honest-None(false-ack lying は死滅)。query-frame adjacent event は fallback。loop 全閉結確認: `カレー美味しかった？`→echo、`カレーはどうだった？`→event+eval 両 echo。併せて bare answer chain の real flow 完動を確認(user query→bare answer は #593 mechanism で正しく time inheritance)。misattribution リスク: scan は直近 3 user message 以内の memory 存在 event のみ——documented 許容リスク。

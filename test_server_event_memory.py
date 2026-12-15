@@ -4131,6 +4131,25 @@ game769_ok = (
     and srv.parse_event_write("あれを見た") is None
     and srv.parse_event_write("昨日映画は面白かった") == ("映画", "昨日映画は面白かった")
 )
+
+# game770: query-side anaphora — `それはいつ食べたっけ？` resolves the pronoun against the
+# write-adjacent/frame referent (same verification invariant as the write side). no referent
+# leaves the literal miss, which is honest
+game770_saved = (srv.DISCOURSE_WRITE_ADJACENT_EVENT, srv.DISCOURSE_LAST_EVENT)
+game770_saved_kare = list(srv.experience_index.get("カレー", []))
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = None
+srv.DISCOURSE_LAST_EVENT = None
+game770_no_ref = srv.resolve_pronoun_query_topic("それ")
+srv.experience_index["カレー"] = game770_saved_kare + ["game770用カレーを食べた"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "game770用カレーを食べた"
+game770_with_ref = srv.resolve_pronoun_query_topic("それ")
+srv.experience_index["カレー"] = game770_saved_kare
+srv.DISCOURSE_WRITE_ADJACENT_EVENT, srv.DISCOURSE_LAST_EVENT = game770_saved
+game770_ok = (
+    game770_no_ref == "それ"
+    and game770_with_ref == "カレー"
+    and srv.resolve_pronoun_query_topic("映画") == "映画"
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6555,6 +6574,7 @@ result = {
     "game766_ni_complement_occurrence_ok": game766_ok,
     "game767_cooking_occurrence_ok": game767_ok,
     "game769_anaphoric_eval_ok": game769_ok,
+    "game770_query_anaphora_ok": game770_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

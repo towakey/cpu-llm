@@ -1374,6 +1374,7 @@
   "game766_ni_complement_occurrence_ok": true,
   "game767_cooking_occurrence_ok": true,
   "game769_anaphoric_eval_ok": true,
+  "game770_query_anaphora_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

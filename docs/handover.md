@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#798時点)
 
-- #798: **mid-position ずっと corruption 修正**——`レポートずっと書いてた`→topic `レポートずっと`+nonsense canonical を lead strip と同じ truth-preserving contract で解消。progressive query/experience query echo 確認。ai-chat #798 投稿見通し
+- #798: **mid-position ずっと corruption 修正**——`レポートずっと書いてた`→topic `レポートずっと`+nonsense canonical を lead strip と同じ truth-preserving contract で解消。progressive query/experience query echo 確認。ai-chat #798/id717
 - #797: **explicit-date object-suru plan 開通**——`28日に大掃除やる`/`大掃除は28日にやる`+casual やる。bare day month inference helper化、duration-like topic/adjunct fusion reject。topic yes/no・day listing・availability 全 query truthful echo。ai-chat #797/id716
 - #793-796: **correction integrity + seasonal completion corruption 修正**。#793 casual evaluative lexicon(微妙/最高/ひどい/やばい)、#794 **verb-less object correction**(`いや、マフィンじゃなくてスコーン`)+**adjacency path の pre-existing negated verification hole 根治**、#795 **mid-position もう corruption**(`プレゼントもう買った`——volitional `読もうと思います` 保護付き)、#796 **timeless suru-negative correction ordering**(`いや、整理しなかった` が ack だけで positive memory を残していた #778由来 latent regression——correction false 0 化)。ai-chat #796/id715
 - #787-792: **plan/report 形の開通+negative corruption 修正**。#787 種類 counter rejection、#788 **の-phrase fusion guard**(`歯医者の予約した`→nonsense `歯医者のを予約した`——`のを`は valid canonical に出ない)、#789 **arrangement form**(`Xことになった/ことにした`——decided-plan 報告の高頻度形、negative inner corruption も遮断)、#790 **が-drop future existence**(`明日会議ある`)、#791 **inverted time-copula**(`歯医者は明日だ`——absolute month-day は game728 pin 尊重で除外)、#792 **bare-topic infix まだ corruption**(`年賀状まだ書いてない`→topic `年賀状まだ`——negative-completion 高頻度形)。minor backlog 追加: 2次会 counter-compound、時課金 fusion(`Xは28日にやる` は #797、mid-position ずっとは #798 で閉鎖)。ai-chat #792/id712 見通し

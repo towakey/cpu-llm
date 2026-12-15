@@ -1210,6 +1210,17 @@ for hajime_topic, hajime_stem in (("泣き", "泣き"), ("走り", "走り"), ("
     EVENT_INTRANSITIVE_ACTION_TOPICS[hajime_stem + "始めた"] = hajime_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[hajime_stem + "始めました"] = hajime_topic
 
+# outburst compounds (`泣き出した`/`笑い出した`/`雨が降り出した`): 出した is a heavily
+# registered simple transitive, so unregistered forms stem-split with word-order inversion
+# (`急に泣き出した` -> `泣きを急に出した` nonsense) — same topic-as-stem intransitive shape
+for dasu_topic, dasu_stem in (("泣き", "泣き"), ("笑い", "笑い"), ("降り", "降り"), ("怒り", "怒り"), ("吠え", "吠え"), ("動き", "動き"), ("走り", "走り")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[dasu_stem + "出した"] = dasu_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[dasu_stem + "出しました"] = dasu_topic
+# bloom/wither inchoatives (`桜が咲き始めた`/`桜咲き始めた` particle-less stole into `桜咲きを始めた`)
+for hajime2_topic, hajime2_stem in (("咲き", "咲き"), ("散り", "散り")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[hajime2_stem + "始めた"] = hajime2_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[hajime2_stem + "始めました"] = hajime2_topic
+
 
 EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -4144,7 +4155,7 @@ def _parse_event_write_impl(content):
                     len(intransitive_action) >= 4
                     and len(drop_surface) > len(intransitive_action)
                     and drop_surface.endswith(intransitive_action)
-                    and intransitive_action.endswith(("始めた", "始めました", "すぎた", "すぎました", "過ぎた", "過ぎました"))
+                    and intransitive_action.endswith(("始めた", "始めました", "すぎた", "すぎました", "過ぎた", "過ぎました", "出した", "出しました"))
                 ):
                     drop_wo = None
                     break
@@ -4260,6 +4271,21 @@ def _parse_event_write_impl(content):
         # (`練習した`/`掃除した`) are not object-taking drop-wo verbs, so they never collide
         if suru and suru.group("action") in ("した", "しました", "してない", "していない") and (suru.group("topic") + suru.group("action")) in DROP_WO_COMPOUND_ONLY_SET:
             suru = None
+        # subject+intransitive-compound steal, suru edition (`雨降り出した` -> suru topic
+        # `雨降り出`): same suffix test as the drop-wo guard — the surface really is
+        # subject+始める/すぎ/出す intransitive compound, and concatenating the stem into a
+        # suru topic indexes garbage (`子供泣き出`) no query can reach
+        if suru and suru.group("action") in ("した", "しました"):
+            suru_surface = suru.group("topic") + suru.group("action")
+            for intransitive_action in EVENT_INTRANSITIVE_ACTION_TOPICS:
+                if (
+                    len(intransitive_action) >= 4
+                    and len(suru_surface) > len(intransitive_action)
+                    and suru_surface.endswith(intransitive_action)
+                    and intransitive_action.endswith(("始めた", "始めました", "すぎた", "すぎました", "過ぎた", "過ぎました", "出した", "出しました"))
+                ):
+                    suru = None
+                    break
         # unextracted companion/coordination particles in a suru topic mean the optional
         # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase
         if suru and ("と" in suru.group("topic") or "や" in suru.group("topic") or invalid_ni_initial_topic(suru.group("topic"))):

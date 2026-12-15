@@ -5630,6 +5630,31 @@ game842_ok = (
     and game842_echo == "ラジオドラマを見始めた。"
 )
 print("game842_inchoative_compound_ok:", game842_ok)
+# game843: X-出す outburst compounds + 咲き/散り始め — 出した is a heavily registered simple
+# transitive, so unregistered outburst compounds stem-split with word-order inversion
+# (`急に泣き出した` -> `泣きを急に出した` nonsense, `子供が泣き出した` -> `泣きを子供が出した`).
+# intransitive registration (like the 始める batch) opens the objectless and particle-marked
+# subject forms; the suru frame needed the same subject-steal suffix guard as drop-wo —
+# particle-less subject inputs (`雨降り出した`) otherwise surfaced as suru topics
+# (`雨降り出`+`した`) with a truthful-looking canonical but an unreachable garbage index key
+post("赤ちゃんが泣き出した")
+game843_echo = post("赤ちゃんが泣き出した？")
+game843_ok = (
+    srv.parse_event_write("泣き出した") == ("泣き", "泣き出した")
+    and srv.parse_event_write("笑い出した") == ("笑い", "笑い出した")
+    and srv.parse_event_write("動き出した") == ("動き", "動き出した")
+    and srv.parse_event_write("子供が泣き出した") == ("泣き", "子供が泣き出した")
+    and srv.parse_event_write("赤ちゃんが泣き出した") == ("泣き", "赤ちゃんが泣き出した")
+    and srv.parse_event_write("急に泣き出した") == ("泣き", "急に泣き出した")
+    and srv.parse_event_write("雨降り出した") is None
+    and srv.parse_event_write("子供泣き出した") is None
+    and srv.parse_event_write("桜咲き始めた") is None
+    and srv.parse_event_write("本取り出した") == ("本", "本を取り出した")
+    and srv.parse_event_write("掃除した") == ("掃除", "掃除した")
+    and game843_echo == "赤ちゃんが泣き出した。"
+)
+print("game843_outburst_compound_ok:", game843_ok)
+print("game843_echo_actual:", game843_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8152,6 +8177,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game843_outburst_compound_ok": game843_ok,
     "game842_inchoative_compound_ok": game842_ok,
     "game841_mistake_compound_ok": game841_ok,
     "game840_made_complement_ok": game840_ok,

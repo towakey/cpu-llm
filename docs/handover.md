@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#842時点)
+## 最新状態(2026-12-15、#843時点)
 
+- #843: X-出す outburst batch(語順 inversion corruption 修正)+**suru frame subject-steal guard**——particle-less subject input が suru topic 化する stealth corruption(garbage index key)を honest-None 化。event suite 1447 keys false 0。ai-chat #843/id762
 - #842: X-始める/X-かけ inchoative batch——transitive は3サイト登録、intransitive(泣き/走り/働き/降り)は INTRANSITIVE_ACTION_TOPICS 登録+**subject-steal guard**(particle-less subject input を drop-wo が compound 内部 split する corruption を reject)。event suite 1446 keys false 0。ai-chat #842/id761
 - #841: X-間違える/逃す/直す compound batch + **composite frame concatenation guard**——`見間違えた`→`見を間違えた` nonsense 修正。guard は composite にも必要だった(bare tail verb が alternation にある family 初)。event suite 1445 keys false 0。ai-chat #841/id760
 - 残件backlog: desire(`行きたい`)write-ack/retrieval asymmetry(lying ではないが read 不可)

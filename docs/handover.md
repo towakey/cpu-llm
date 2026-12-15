@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#818時点)
+## 最新状態(2026-12-15、#819時点)
 
+- #819: **negative-completion positive correction**——`まだX食べてない/行ってない/してない/届いてない`→`いや、食べた/行った/した/届いた` が correction にならず contradictory memory を残していた問題を修正。object/movement/suru/occurrence の explicit/bare positive correction が unique timeless candidate に限り supersede。bare verb correction が standalone write parse(`行った`→topic `行き`)に hijack される ambiguity も discourse-target priority で根治。event suite 1423 keys false 0。ai-chat #819/id pending
 - #818: **movement negative-completion**——`まだ祖父母宅行ってない`/`社宅帰ってない` 開通。canonical particle 保持、negative/explicit-particle/positive query 全て negative memory を truthful echo。event suite 1422 keys false 0。ai-chat #818/id737
 - #817: **objectless 出かける corruption 修正**——`出かけた`/`まだ出かけてない`/`昨日出かけなかった` が drop-wo frame で impossible canonical `出をかけ…` に corrupt していた高頻度 latent bug を根治。past/progressive/te-negative/future/simple-negative を stem topic `出かけ` に統一。event suite 1421 keys false 0。ai-chat #817/id736
 - #816: **negative-completion occurrence/arrival**——`まだ配達物届いてない`/`まだ返信来てない`/`まだ手続きできてない`/`集会終わってない` 開通。parts-less occurrence に対する positive query も te-negative 限定 cross-polarity matching で negative memory を truthful echo。event suite 1420 keys false 0。ai-chat #816/id735

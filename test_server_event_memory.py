@@ -4944,6 +4944,45 @@ game818_ok = (
     and game818_return_positive_echo == "社宅に帰ってない。"
 )
 print("game818_ok:", game818_ok)
+
+# game819: negative-completion positive correction——`まだXしてない/行ってない/届いてない`
+# に対する `いや、した/行った/届いた` が correction にならず contradictory memory を併存させていた。
+# unique timeless te-negative target に限り date を invent せず supersede する
+post("まだプロテイン飲んでない")
+game819_object_ack = post("いや、飲んだ")
+game819_object_negative_echo = post("プロテイン飲んでない？")
+game819_object_positive_echo = post("プロテイン飲んだ？")
+post("まだ支店倉庫行ってない")
+game819_movement_ack = post("いや、行った")
+game819_movement_negative_echo = post("支店倉庫行ってない？")
+game819_movement_positive_echo = post("支店倉庫行った？")
+post("まだ荷造りしてない")
+game819_suru_ack = post("いや、した")
+game819_suru_negative_echo = post("荷造りしてない？")
+game819_suru_positive_echo = post("荷造りした？")
+post("まだ返礼品届いてない")
+game819_occurrence_ack = post("いや、届いた")
+game819_occurrence_negative_echo = post("返礼品届いてない？")
+game819_occurrence_positive_echo = post("返礼品届いた？")
+game819_ok = (
+    game819_object_ack == "はい。"
+    and srv.experience_index.get("プロテイン") == ["プロテインを飲んだ"]
+    and game819_object_negative_echo == "プロテインを飲んだ。"
+    and game819_object_positive_echo == "プロテインを飲んだ。"
+    and game819_movement_ack == "はい。"
+    and srv.experience_index.get("支店倉庫") == ["支店倉庫に行った"]
+    and game819_movement_negative_echo == "支店倉庫に行った。"
+    and game819_movement_positive_echo == "支店倉庫に行った。"
+    and game819_suru_ack == "はい。"
+    and srv.experience_index.get("荷造り") == ["荷造りした"]
+    and game819_suru_negative_echo == "荷造りした。"
+    and game819_suru_positive_echo == "荷造りした。"
+    and game819_occurrence_ack == "はい。"
+    and srv.experience_index.get("返礼品") == ["返礼品が届いた"]
+    and game819_occurrence_negative_echo == "返礼品が届いた。"
+    and game819_occurrence_positive_echo == "返礼品が届いた。"
+)
+print("game819_ok:", game819_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7429,6 +7468,11 @@ result = {
     "game818_movement_negative_completion_ok": game818_ok,
     "game818_go_positive_actual": game818_go_positive_echo,
     "game818_return_positive_actual": game818_return_positive_echo,
+    "game819_negative_completion_correction_ok": game819_ok,
+    "game819_object_negative_actual": game819_object_negative_echo,
+    "game819_movement_negative_actual": game819_movement_negative_echo,
+    "game819_suru_negative_actual": game819_suru_negative_echo,
+    "game819_occurrence_negative_actual": game819_occurrence_negative_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -4871,6 +4871,20 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         if allow_progressive:
             negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
         return correction_action_matches(negative_action, positive_action)
+    # parts-less occurrence negative completion (`配達物が届いてない`) has the same
+    # correction structure as action frames: positive inverse is the same verb stem.
+    # particles are canonicalization artifacts here, not adjuncts
+    def occurrence_action(surface):
+        rest_surface = surface[len(event_time_prefix(surface)):]
+        for particle in ("が", "に"):
+            prefix = topic + particle
+            if rest_surface.startswith(prefix):
+                return rest_surface[len(prefix):]
+        return None
+    negative_action = occurrence_action(negative_event)
+    positive_action = occurrence_action(positive_event)
+    if negative_action and positive_action and re.search(r"(?:てない|ていない|でない|でいない)$", negative_action) and not event_is_negative(positive_event):
+        return correction_action_matches(strip_aspectual_progressive(negative_action), positive_action)
     return False
 
 
@@ -5019,10 +5033,11 @@ def bare_positive_correction(rest, correction_target=None):
             parsed_positive = parse_event_write(positive_event)
             if parsed_positive and parsed_positive[0] == topic and not event_is_negative(parsed_positive[1]):
                 return replace_negative_correction(topic, negative_event, parsed_positive[1], None)
-    if not negative_event or not target_date or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
+    timeless_te_negative = bool(negative_event and not target_date and re.search(r"(?:てない|ていない|でない|でいない)$", negative_event))
+    if not negative_event or (not target_date and not timeless_te_negative) or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
         return None
-    frame = relative_time_for_date(negative_event, target_date)
-    if not frame:
+    frame = relative_time_for_date(negative_event, target_date) if target_date else ""
+    if target_date and not frame:
         return None
 
     def inherited_subject(adjunct):
@@ -5046,8 +5061,13 @@ def bare_positive_correction(rest, correction_target=None):
     negative_existence_rest = negative_event[len(event_time_prefix(negative_event)):]
     if rest in ("あった", "ありました") and negative_existence_rest in (topic + "がなかった", topic + "がありませんでした"):
         candidates.append(frame + topic + rest)
+    # bare occurrence inverse (`配達物届いてない` → `いや、届いた`): parts-less but the
+    # subject/topic and negative-completion verb stem identify the polarity pair
+    occurrence_negative = re.fullmatch(re.escape(topic) + r"(?:が|に)(?P<action>.+(?:てない|ていない|でない|でいない))", negative_existence_rest)
+    if occurrence_negative and not object_parts and not movement_parts and not intransitive_parts and correction_action_matches(strip_aspectual_progressive(occurrence_negative.group("action")), rest):
+        candidates.append(frame + topic + "が" + rest)
     suru_parts = suru_frame_action_parts(topic, negative_event)
-    if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした"):
+    if bare_suru and suru_parts and suru_parts[1] in ("しなかった", "しませんでした", "していない", "してない"):
         subject = inherited_subject(suru_parts[0])
         object_frame = object_event_action_parts(topic, negative_event) is not None
         if object_frame:
@@ -5064,6 +5084,12 @@ def bare_positive_correction(rest, correction_target=None):
 
 
 def positive_inverse_correction(rest):
+    # bare verbs (`いや、行った`) are ambiguous with standalone event writes (`行った` parses
+    # as topic `行き`). in correction context the discourse-adjacent negative target is the
+    # stronger signal; otherwise an old unrelated `行き/飲み` memory can hijack the correction
+    bare_positive = bare_positive_correction(rest)
+    if bare_positive:
+        return bare_positive
     positive_write = parse_event_write(rest)
     if positive_write and not event_is_negative(positive_write[1]) and not event_is_future(positive_write[1]):
         topic, probe_event = positive_write
@@ -5083,13 +5109,15 @@ def positive_inverse_correction(rest):
                     if framed and framed[0] == topic and not event_is_negative(framed[1]):
                         return replace_negative_correction(topic, negative_event, framed[1], target_date)
                 elif not dates:
-                    # timeless negative existence carries no date metadata; the candidate is
-                    # already unique, so the positive inverse can replace it without inventing a date
+                    # timeless negative existence/completion carries no date metadata; the candidate
+                    # is already unique, so the positive inverse can replace it without inventing a date
                     negative_rest = negative_event[len(event_time_prefix(negative_event)):]
                     positive_rest = probe_event[len(event_time_prefix(probe_event)):]
                     if negative_rest in (topic + "がなかった", topic + "がありませんでした") and positive_rest in (topic + "があった", topic + "がありました"):
                         return replace_negative_correction(topic, negative_event, probe_event, None)
-    return bare_positive_correction(rest)
+                    if re.search(r"(?:てない|ていない|でない|でいない)$", negative_rest) and negative_positive_correction_match(topic, negative_event, probe_event, inverse_positive=True, allow_progressive=True):
+                        return replace_negative_correction(topic, negative_event, probe_event, None)
+    return None
 
 
 def exact_polarity_conflicts(topic, event):
@@ -6589,7 +6617,7 @@ def suru_event_action_parts(topic, event):
 def movement_event_action_parts(topic, event):
     rest = event[len(event_time_prefix(event)):]
     for particle in ("に", "へ", "から"):
-        for action in MOVEMENT_PAST_ACTIONS + tuple(MOVEMENT_NEGATIVE_TO_POSITIVE):
+        for action in MOVEMENT_PAST_ACTIONS + tuple(MOVEMENT_NEGATIVE_TO_POSITIVE) + ("行っていない", "行ってない", "帰っていない", "帰ってない"):
             suffix = topic + particle + action
             if rest.endswith(suffix):
                 # keep the movement particle in the action key; different particles are not collapse-equivalent
@@ -7490,6 +7518,9 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
                 query_flat = strip_aspectual_progressive(re.sub(r"[をにへがは]", "", query_rest))
                 if event_flat and event_flat == query_flat:
                     return True
+        query_negative_completion = re.search(r"(?:てない|ていない|でない|でいない)$", query_rest)
+        if query_negative_completion and not negative_event and include_positive and negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive):
+            return True
         return False
     if query_parts[0] and event_parts[0] != query_parts[0]:
         return False

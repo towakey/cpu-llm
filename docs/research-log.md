@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #819: negative-completion positive correction
+
+#818 probe で correction integrity の latent bug を発見: `まだご飯食べてない`→`いや、ご飯食べた` / `まだ学校行ってない`→`いや、行った` / `まだ洗濯してない`→`いや、した` が correction にならず、negative completion memory と positive memory が併存した。#816/#818 で開通した occurrence/movement も同じ構造だった。根因は3層: correction matcher が te-negative progressive pair を許可していない、timeless negative completion に date metadata がなく target 解決を拒否する、movement/suru parts・bare candidate generation が te-negative を認識しない。unique timeless candidate に限り date を invent せず supersede するよう修正し、object/movement/suru/occurrence の explicit/bare positive correction を開通。negative query 側も positive contradiction memory を truthful echo する。
+
+validation: event suite 1423 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #818: movement negative-completion
 
 negative-state probe の残件: `まだ学校行ってない`/`まだ家帰ってない` が write できず、object/suru/occurrence negative completion と非対称だった。ni-drop movement frame に `行ってない/行っていない`/`帰ってない/帰っていない` を追加し、canonical に particle を保持(`学校に行ってない`)。negative query・explicit particle query・positive query(`学校行った？`)の全てが negative memory を truthful echo することを確認。objectless `行ってない` は既存 intransitive frame のまま。

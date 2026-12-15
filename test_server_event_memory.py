@@ -5708,6 +5708,30 @@ game845_ok = (
 )
 print("game845_adverb_fusion_ok:", game845_ok)
 print("game845_echo_actual:", game845_echo)
+# game846: objectless payment 払い — bare/objectless payment was entirely unsupported
+# (`払った`/`コンビニで払った`/`現金で払った` all honest-None) because 払い was missing from
+# OBJECTLESS_ACTIVITY_VERBS although payment is one of the highest-frequency self-log
+# actions. object-explicit forms (`千円払った`/`電気代払った`) keep their dedicated parses;
+# the means/place adjunct attaches like it already did for 買い/食べ. the te-negative needs
+# the stem→te table entry (`払ってない`/`まだ払ってない` negative completion)
+post("現金で払った")
+game846_echo = post("払った？")
+game846_means_echo = post("現金で払った？")
+game846_ok = (
+    srv.parse_event_write("払った") == ("払い", "払った")
+    and srv.parse_event_write("現金で払った") == ("払い", "現金で払った")
+    and srv.parse_event_write("カードで払った") == ("払い", "カードで払った")
+    and srv.parse_event_write("コンビニで払った") == ("払い", "コンビニで払った")
+    and srv.parse_event_write("PayPayで払った") == ("払い", "PayPayで払った")
+    and srv.parse_event_write("千円払った") == ("千円", "千円を払った")
+    and srv.parse_event_write("電気代払った") == ("電気代", "電気代を払った")
+    and srv.parse_event_write("払ってない") == ("払い", "払ってない")
+    and srv.parse_event_write("まだ払ってない") == ("払い", "払ってない")
+    and game846_echo == "現金で払った。"
+    and game846_means_echo == "現金で払った。"
+)
+print("game846_objectless_payment_ok:", game846_ok)
+print("game846_echo_actual:", game846_echo, game846_means_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8231,6 +8255,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game846_objectless_payment_ok": game846_ok,
     "game845_adverb_fusion_ok": game845_ok,
     "game844_lexicon_batch_ok": game844_ok,
     "game843_outburst_compound_ok": game843_ok,

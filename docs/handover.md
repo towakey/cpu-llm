@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#845時点)
+## 最新状態(2026-12-15、#846時点)
 
 - #845: leading また strip+**duration-adverb topic guard**——`また買った`→`またを買った`、`10分早く着いた`→`10分早くに着いた` nonsense 修正。mid-また pin は corruption 修正に伴い正当更新。event suite 1450 keys false 0。ai-chat #845/id764
 - #844: passive/occurrence lexicon batch——`霜降りた`→`霜を降りた` impossible transitive corruption 修正(weather verb list に casual 降りた 追加)、object-passive theft(`財布盗まれた`)、experiencer passive(からかわれた/ばかにされた/笑われた)、nature occurrence(暮れた/昇った/解けた/凍った/見えた)。event suite 1448 keys false 0。ai-chat #844/id763

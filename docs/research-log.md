@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #846: objectless payment 払い開通(高頻度 self-log 動詞の欠落)
+
+`払った`/`現金で払った`/`コンビニで払った` が全て honest-None だった——支払いは最高頻度の
+self-log 動詞の一つだが OBJECTLESS_ACTIVITY_VERBS に未登録だった。object-explicit 形
+(`千円払った`/`電気代払った`)は dedicated parse が別に存在しており、objectless 側だけが
+抜けていた。実装: OBJECTLESS_ACTIVITY_VERBS に `払い` 登録(past/polite/plain/negative 6形)。
+means/place adjunct(`現金で`/`カードで`/`PayPayで`/`コンビニで`)は買い/食べと同じ機構で
+自動的に preserve されることを確認。te-negative は stem→te テーブル
+EVENT_INTRANSITIVE_TENEGATIVE_TE に `払い: 払って` が必要で、`払ってない`/`まだ払ってない`
+(negative completion)まで開通。`払わなかった`→None は objectless 動詞全体の design
+(`買わなかった`/`食べなかった` も同様)で一致。event suite 1451 bool keys false 0、
+correction false 0、count false 0、realworld FAIL 0、crowding FAIL 0、weekmonth false 0、
+reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #845: leading また strip + duration-adverb topic guard
 
 adverb fuzz で発見した corruption 2件: (1)**leading また が strip されず topic 融合**——`また買った`→`またを買った` nonsense。lead-adverb strip に追加(またたび/またぎ noun prefix は lookahead guard)——repetition nuance は落ちるが core event は真実保持(もう一度/初めて と同じ design)。mid-position `昨日また映画を見た` も正 parse 可能になったため corruption 時代の reject pin を正当更新(#660 と同じ pin 更新パターン)。(2)**duration+adverb の movement destination 融合**——`10分早く着いた`→canonical `10分早くに着いた` nonsense+garbage index。canonical_event_topic で duration expression を reject(honest-None)——duration は place たりえない。legit duration usage(`30分歩いた`/`3時間寝た`)と movement(`東京着いた`)は無影響。検証: event suite 1450 bool keys false 0(+2)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。write-side corruption の probe 収穫は逓減——query 到達性は compound/passive 全開通を確認。次候補: payment means-adjunct(`現金で払った` honest-None gap、高頻度)、`電話出た`/`出られなかった`。

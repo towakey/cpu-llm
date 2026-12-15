@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #810: financial composite/lexicon batch
+
+money errand probe で3つの corruption を発見: ひらがな `1000円おろした` は kanji `下ろした` だけの lexicon 外で topic `おろ` に corrupt、`現金引き出した`/`1000円引き出した` は composite register miss で `現金引き`/`1000円引き` topic に corrupt、`商品返品した` も `商品返品` topic に融合していた。`下ろした` のひらがな variant を drop-wo lexicon + cross-script map に追加し、`引き出した`/`返品した`/`振り込んだ` を fixed-string composite frame に登録。write は object boundary を保持し、wo/wo-drop と cross-script query loop が開く。
+
+validation: event suite 1414 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #809: payment money boundary(`ガス代4200円払った`)
 
 payment probe で spend と同型の retrieval inversion + money fusion を発見: `水道代に3800円払った` は surface が正しいのに amount key(`3800円`)へ index され、`ガス代4200円払った`/`4200円ガス代を払った` は amount が object に融合して `ガス代4200円` topic に corrupt していた。payment verb では目的/金額 boundary が自明なので、trailing/leading amount を既存 object surface(`ガス代を4200円払った`)へ正規化し、に-payment も spend-purpose indexing に乗せた。amount-first query(`4200円払った？`/`4200円を払った？`)は purpose-indexed payment を scan し、object surface に金額が後置される形も truthful echo する。`500円玉を拾った` は変化しない。

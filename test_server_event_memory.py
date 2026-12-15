@@ -4735,6 +4735,33 @@ game809_ok = (
     and game809_water_exact == "3800円を水道代に払った。"
 )
 print("game809_ok:", game809_ok)
+
+# game810: financial composite/lexicon batch——ひらがな `おろした` は kanji lexicon 外で
+# topic `おろ` に corrupt し、`現金引き出した`/`商品返品した` は composite register miss で
+# stem が object に融合していた。fixed-string composite/drop-wo lexicon で閉じる
+post("7000円おろした")
+game810_withdraw_echo = post("7000円おろした？")
+game810_withdraw_kanji_echo = post("7000円下ろした？")
+post("現金引き出した")
+game810_cash_echo = post("現金引き出した？")
+game810_cash_wo_echo = post("現金を引き出した？")
+post("商品返品した")
+game810_return_echo = post("商品返品した？")
+game810_return_wo_echo = post("商品を返品した？")
+game810_ok = (
+    srv.parse_event_write("1000円おろした") == ("1000円", "1000円を下ろした")
+    and srv.parse_event_write("ATMで1000円おろした") == ("1000円", "1000円をATMで下ろした")
+    and srv.parse_event_write("昨日現金引き出した") == ("現金", "昨日現金を引き出した")
+    and srv.parse_event_write("商品返品した") == ("商品", "商品を返品した")
+    and srv.parse_event_write("1000円振り込んだ") == ("1000円", "1000円を振り込んだ")
+    and game810_withdraw_echo == "7000円を下ろした。"
+    and game810_withdraw_kanji_echo == "7000円を下ろした。"
+    and game810_cash_echo == "現金を引き出した。"
+    and game810_cash_wo_echo == "現金を引き出した。"
+    and game810_return_echo == "商品を返品した。"
+    and game810_return_wo_echo == "商品を返品した。"
+)
+print("game810_ok:", game810_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7198,6 +7225,7 @@ result = {
     "game807_spend_purpose_indexing_ok": game807_ok,
     "game808_meal_purpose_spending_ok": game808_ok,
     "game809_payment_money_boundary_ok": game809_ok,
+    "game810_financial_composite_batch_ok": game810_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

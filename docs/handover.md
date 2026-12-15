@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#809時点)
+## 最新状態(2026-12-15、#810時点)
 
+- #810: **financial composite/lexicon batch**——`1000円おろした` topic `おろ` corruption、`現金引き出した`/`商品返品した` composite register miss corruption を修正。cross-script/wo-drop query loop 開通。ai-chat #810 投稿見通し
 - #809: **payment money boundary**——`ガス代4200円払った` の金額融合 corruption と `水道代に3800円払った` の目的語 retrieval inversion を修正。cost/exact/amount-first query 開通。ai-chat #809/id728
 - #808: **meal-purpose spending**——`昼飯に1000円使った` が meal-time strip で amount-only memory に corrupt していた問題を修正。meal purpose 保持、cost/exact/amount-first query 開通。ai-chat #808/id727
 - #807: **spend-purpose indexing**——`コーヒーに500円使った` が金額 key に index され目的語 query から到達不能だった inversion を修正。purpose/place index + amount surface 保持、cost/exact/amount-first query 全開通。particle-leading exact query の raw-parse blind spot も修正。ai-chat #807/id726

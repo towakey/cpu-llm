@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#814時点)
 
-- #814: **write-side wo-drop negative existence**——`お金なかった`/`時間なかった`/`在庫なかった` を closed concrete noun list で canonical が-form へ開通。#813 query loop に接続。ai-chat #814 投稿見通し
+- #814: **write-side wo-drop negative existence**——`お金なかった`/`時間なかった`/`在庫なかった` を closed concrete noun list で canonical が-form へ開通。#813 query loop に接続。ai-chat #814/id733
 - #813: **wo-drop negative existence query**——`在庫がなかった` write に対し `在庫なかった？` が denial していた query-side lying を memory-key oracle で修正。timed negative existence matcher の latent date-check bypass も根治。write-side wo-drop は安全側 honest-None のまま。ai-chat #813/id732
 - #812: **commerce object-suru compounds**——`商品注文した`/`レビュー投稿した` 等の object+suru 融合 corruption を修正し cross-form query 開通。`予約注文した` preorder 読みは guard。ai-chat #812/id731
 - #811: **commerce object-passive occurrence**——`注文品が発送された`/`通信費が引き落とされた` 開通。undergoer passive の natural particle query を oracle guard 経由で開通。#809 replacement escape typo も修正。ai-chat #811/id730

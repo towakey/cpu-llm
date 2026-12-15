@@ -1212,15 +1212,26 @@ DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 
 
 def lexical_daypart_compound(surface):
+    # time-noun compounds starting with a daypart morpheme (`昼下がりに`/`夜明け前に`/`朝イチで`) —
+    # the leading 朝/昼/夜/夕 is part of the time noun itself, never a strippable daypart prefix
+    if surface.startswith(("朝方", "朝イチ", "昼下がり", "夜明け", "夜更け")):
+        return True
     for topic in DAYPART_COMPOUND_OBJECTS:
-        if any(surface.startswith(topic + marker) for marker in ("を", "は", "も")):
+        # any particle after the compound proves noun function (`夜行列車に乗った`) — the strip
+        # must not eat the daypart morpheme of a noun that is clearly being used as one
+        if any(surface.startswith(topic + marker) for marker in ("を", "は", "も", "が", "に", "で")):
             return True
         if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS):
             return True
-        # intransitive/occurrence verbs (`朝顔咲いた`): the compound noun is the subject, not
-        # a daypart prefix — without these the strip would mangle the flower into 顔咲いた
-        if any(surface.startswith(topic + action) for action in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました")):
-            return True
+        # intransitive/occurrence verbs (`朝顔咲いた`/`朝顔が咲いた`/`夜風に当たった`): the compound
+        # noun is the subject, not a daypart prefix — without these the strip would mangle the
+        # flower into 顔咲いた. the particle between topic and verb is optional in casual speech,
+        # so check both directly-concatenated and particle-marked shapes
+        for action in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました", "当たった", "当たりました"):
+            if surface.startswith(topic + action):
+                return True
+            if any(surface.startswith(topic + particle + action) for particle in ("が", "は", "も", "に")):
+                return True
     # progressive/incomplete aspects included (`昼寝してた`/`夜更かししている`): without them
     # the daypart strip eats 昼/夜 and the remainder parses as a garbage progressive —
     # corruption, not coverage

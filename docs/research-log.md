@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #783: daypart-strip guard の particle gap——compound corruption 根治
+
+corruption fuzz で発見: `朝顔が咲いた`→`顔が咲いた` nonsense、`夜行列車に乗った`→`行列車に乗った` nonsense。guard は を/は/も のみで、が/に/で 等の particle-marked compound を素通りしていた。intransitive verb 側も直接結合のみチェックで particle 介在形(`朝顔が咲いた`)を miss。両方修正——compound+任意 particle(をはもがにで)で noun 機能確定、intransitive 動詞の particle 介在形も guard。`朝走った` 等の bare daypart strip は無退行(fixture で pin)。
+
+validation: event suite 1388 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。time-noun compound(昼下がり/夜明け/朝イチ/朝方/夜更け)も同 guard で nonsense corruption 遮断——夕方/夜中/朝夕は既存 pin(honest-None 設計)との衝突で除外。
+
 ## 2026-12-15 #782: 無事だった na-adj eval + ダメになった cancellation variant
 
 probe 発見の小物 batch: `手術は無事だった`(health/travel の安堵 eval——na-adj は初)と `それはダメになった`(muri variant)。bare `無事だった` は topic なし honest-None 維持。#781 probe で確定した purpose-movement aspect mismatch(`出しに行った`→`出した？` 到達不能)は matcher が多層分散のため design-level と判断——verbatim 記憶を崩す canonicalization は corruption リスクで不採用、matcher 側の stem-aware 再設計が必要で handover 最優先 backlog に記載。

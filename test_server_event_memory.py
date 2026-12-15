@@ -4310,6 +4310,21 @@ game782_ok = (
     and srv.parse_event_write("無事だった") is None
     and game782_dame is not None and any("ゲーム782用歯医者" in e for e in game782_dame[1])
 )
+
+# game783: daypart-strip guard の particle gap——`朝顔が咲いた`/`夜風に当たった` で strip が
+# particle-marked compound を素通りし `顔が咲いた` nonsense corruption になっていた
+game783_run = srv.parse_event_write("朝走った")
+game783_ok = (
+    srv.parse_event_write("朝顔が咲いた") == ("朝顔", "朝顔が咲いた")
+    and srv.parse_event_write("夜風に当たった") == ("夜風", "夜風に当たった")
+    and srv.parse_event_write("朝顔咲いた") == ("朝顔", "朝顔が咲いた")
+    and srv.parse_event_write("夜行列車に乗った") == ("夜行列車", "夜行列車に乗った")
+    # 朝走った: bare daypart strip must still fire — topic 走り, canonical ends 走った
+    # (今日 prefix presence is state-dependent in the cumulative suite)
+    and game783_run is not None and game783_run[0] == "走り" and game783_run[1].endswith("走った")
+    # time-noun compounds: 昼下がりは時間 prefix として残り strip されない
+    and srv.parse_event_write("昼下がりに昼寝した") == ("昼寝", "昼下がりに昼寝した")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6747,6 +6762,7 @@ result = {
     "game780_taoreta_ha_negative_ok": game780_ok,
     "game781_nishita_redate_ok": game781_ok,
     "game782_buji_dame_ok": game782_ok,
+    "game783_daypart_particle_guard_ok": game783_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#802時点)
 
-- #802: **attributive measure head indexing**——`100ページの本`/`500円の本` が full phrase index で plain query から到達不能だった lying-by-omission を修正。surface 保持+head noun indexing、exact query over-echo も遮断。ai-chat #802 投稿見通し
+- #802: **attributive measure head indexing**——`100ページの本`/`500円の本` が full phrase index で plain query から到達不能だった lying-by-omission を修正。surface 保持+head noun indexing、exact query over-echo も遮断。ai-chat #802/id721
 - #801: **attributive numeric quantity corruption 修正**——`2時間の映画を見た`→`映画を2時間見た` の意味 inversion を根治。surface 保持+head noun indexing、object/suru/future 開通。異なる length の duplicate merge と exact-query over-echo も遮断。ai-chat #801/id720
 - #800: **money-amount suru fusion 修正**——`500円課金した`/`1万円貯金した` の金額融合で plain query 到達不能だった lying-by-omission を解消。surface 保持・index topic のみ活動名詞へ分離。future/explicit-date frame も同処理。ai-chat #800/id719
 - #799: **event-topic occasion frame 開通**——`2次会はカラオケに行った` を closed gathering nouns 限定で `2次会で…` 正規化。leading time 保持、exact/plain query 両方で truthful echo。ai-chat #799/id718

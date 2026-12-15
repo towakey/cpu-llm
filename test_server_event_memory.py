@@ -5244,6 +5244,35 @@ game827_ok = (
     and game827_pain_index == ["腹痛が治まった"]
 )
 print("game827_ok:", game827_ok)
+
+# game828: suru-hijack guard + occurrence batch 3——`ゴミ出してない`/`パソコン直してない` が
+# suru-negative frame に stem-concatenation topic(`ゴミ出`)で hijack されていた corruption。
+# 根因: negative pipeline の gate が `してない` ending を全て捕捉するのに object te-negative は
+# positive drop-wo frame 依存で、`X<し-stem>してない` は suru frame に先に取られる。
+# drop-wo te-negative probe guard で positive frame に委譲。併せて te table に し-stem 補完
+# (出して/直して/焦がして/倒して/回して/見逃して——干しては既存で同じ hijack だった)と
+# occurrence te-negative batch 3(上がる/消える/間に合う/残る)
+post("まだパソコン直してない")
+game828_negative_echo = post("パソコン直してない？")
+game828_positive_before = post("パソコン直した？")
+game828_bare_correction_ack = post("いや、直した")
+game828_negative_after = post("パソコン直してない？")
+game828_ok = (
+    srv.parse_event_write("まだ資源ゴミ出してない") == ("資源ゴミ", "資源ゴミを出してない")
+    and srv.parse_event_write("まだ洗濯物干してない") == ("洗濯物", "洗濯物を干してない")
+    and srv.parse_event_write("まだ料理焦がしてない") == ("料理", "料理を焦がしてない")
+    and srv.parse_event_write("まだ勉強してない") == ("勉強", "勉強してない")
+    and srv.parse_event_write("まだ雨上がってない") == ("雨", "雨が上がってない")
+    and srv.parse_event_write("まだ泡消えてない") == ("泡", "泡が消えてない")
+    and srv.parse_event_write("まだ納期間に合ってない") == ("納期", "納期が間に合ってない")
+    and srv.parse_event_write("まだ半分残ってない") == ("半分", "半分が残ってない")
+    and game828_negative_echo == "パソコンを直してない。"
+    and game828_positive_before == "パソコンを直してない。"
+    and game828_bare_correction_ack == "はい。"
+    and srv.experience_index.get("パソコン") == ["パソコンを直した"]
+    and game828_negative_after == "パソコンを直した。"
+)
+print("game828_ok:", game828_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7762,6 +7791,9 @@ result = {
     "game827_noncompletion_batch_ok": game827_ok,
     "game827_negative_actual": game827_negative_echo,
     "game827_corrected_negative_actual": game827_negative_after,
+    "game828_suru_hijack_guard_ok": game828_ok,
+    "game828_negative_actual": game828_negative_echo,
+    "game828_corrected_negative_actual": game828_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

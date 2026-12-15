@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #828: suru-hijack guard + occurrence batch 3
+
+negative-state probe で latent corruption を発見: `ゴミ出してない`/`パソコン直してない`/`洗濯物干してない` が suru-negative frame に stem-concatenation topic(`ゴミ出`/`パソコン直`)で hijack され、object negative として到達不能な memory になっていた。根因: negative pipeline の gate が `してない` ending を全捕捉する一方、object te-negative は positive drop-wo frame(te table が EVENT_DROP_WO_ACTIONS に畳み込まれる)依存で、`X<し-stem>してない` は suru frame が先に掴む。`料理焦がしてない` は topic charset が が を除外するため偶然逃れていただけで、干しては te table 既存入りで同じ hijack にかかっていた長期潜伏型。guard 実装: parse_negative_suru_write で drop-wo frame が te-negative action で match する入力を reject し positive frame に委譲——object negative は正しく `ゴミを出してない` に canonicalize され、legitimate suru negative(`勉強してない`)は影響なし。併せて:
+
+- drop-wo te table し-stem 補完: 出して/直して/焦がして/倒して/回して/見逃して(正規化は normalize 経由で両側に効く)
+- occurrence te-negative batch 3: `まだ雨上がってない`/`まだ泡消えてない`/`まだ納期間に合ってない`/`まだ半分残ってない`(上がる/消える/間に合う/残る——いずれも strictly intransitive)
+
+query/correction loop 確認: `パソコン直した？`→`パソコンを直してない。` truthful echo、bare `いや、直した` で supersede。`売り切れた`→`売りが切れた` 複合動詞 corruption(#722 見つけると同クラス)は次実験の候補。
+
+validation: event suite 1432 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #827: non-completion batch 2
 
 #825/#826 同クラスの残件: 既存 positive occurrence verb の te-negative completion 拡張——`まだ頭痛治まってない`/`まだお金貯まってない`/`まだ財布見つかってない`/`まだ件決まってない`。positive/te-negative 直る 新規(`パソコン直った`/`まだパソコン直ってない`——transitive 直す とは形が別で衝突なし、`パソコン直した` は従来通り object frame)。drop-wo lexicon に 済ませる 追加(`支払い済ませた`/`まだ支払い済ませてない`——explicit を とは canonical 統一)。query/correction loop は generic mechanism で無改変開通(bare `いや、見つかった`/explicit `いや、腹痛治まった` で supersede)。吹くは 笛を吹く(transitive)との両義で occurrence に入れると `笛吹いた` が corrupt するため設計級 backlog(#826 の引くと同じ両義パターン)。

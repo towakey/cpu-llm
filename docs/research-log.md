@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #768: composite date+daypart——negative result で revert(意図的設計 pin と矛盾)
+
+time expression probe で `昨日の夜映画を見た` が全 shape honest-None と発見し、precision-drop strip(`昨夜`→`昨日` の house pattern に倣う)で開通を実装したが、**battery が既存 pin 6件の退行を検出**——調査すると test に明確なコメント: 「write side stays rejected: 夜空/夜ご飯 compound collision is a deliberate design rejection」。`昨日の夜空を見た` は「夜空を見た」であって「夜に何かを見た」ではない——compound collision は irreducible で、guard list(食|刊|空|…)は productive compound に対して際限がない。過去の設計審議で wholesale rejection が意図的に選択されていた。私の実装は pin 化された設計決定と矛盾するため全面 revert。教訓: honest-None 領域には意図的 rejection の pin がある場合がある——開通実装の前に該当 shape の既存 test pin を grep すべきだった。negative result として正直に記録。
+
 ## 2026-12-15 #767: cooking occurrence batch(焦げた/炊けた)
 
 food detail probe で `味噌汁が焦げた`/`ご飯が炊けた` が honest-None——kitchen 失敗/完了は日常 log 高頻度。occurrence lexicon に追加(が default で正しい verb)。

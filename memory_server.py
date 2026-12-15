@@ -6881,6 +6881,13 @@ def parse_positive_intransitive_casual_event_query(content):
 
 
 def parse_positive_casual_event_query(content):
+    # evaluative wh-queries (`映画はどうだった？`) are NOT action recalls: parsed as actions,
+    # the interrogative どうだった fabricates a pseudo-verb into the query surface and the
+    # matcher filters out the eval memory that exists — a lying denial. the eval branch in
+    # parse_experience_casual_query already extracted the topic; retrieval must enumerate
+    # the topic's events unfiltered so the canonical echo answers with the eval surface
+    if re.search(r"はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?$", content):
+        return None
     # ごはん→ご飯: same script normalization as the write side — the write canonicalizes to
     # ご飯, so a hiragana query must meet it there. without this the は inside ごはん broke
     # every query-frame charset before the write-reparse fallback could run: memory existed
@@ -7601,6 +7608,16 @@ def parse_time_query(content):
     # answering a count question about events that never happened with unrelated memories
     # (misleading). the `回` right after 何 is the count interrogative — exclude it
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    # where/who movement queries (`昨日どこ行った？`/`誰と行った？`): the interrogative is the
+    # asked element, and the day listing answers truthfully — every movement surface carries
+    # its destination/companion verbatim. same accepted design as verb-object recall above:
+    # unfiltered enumeration beats the fabricated-topic denial (lying class) these fell into
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?どこ(?:に|へ|かに|かへ|か)?行(?:った|きました)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と行(?:った|きました)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)

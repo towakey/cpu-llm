@@ -3788,6 +3788,42 @@ game737_ok = (
 )
 print("game737_ok:", game737_ok)
 
+# game738: evaluative wh-query (`Xはどうだった？`) — the natural way to ask about evaluations.
+# parse_experience_casual_query extracted the topic, but the positive-action parser treated
+# どうだった as a verb, fabricated `Xをどうだった` and filtered the eval memory out — a lying
+# denial for every eval memory. the positive parser now rejects eval-query shapes; retrieval
+# enumerates the topic's events and the canonical echo carries the eval surface
+post("昨日ぜんざいはおいしかった")
+game738_echo = post("ぜんざいはどうだった？")
+game738_echo2 = post("昨日ぜんざいはどうだった？")
+game738_echo3 = post("ぜんざいはどうでしたか？")
+game738_echo4 = post("夜景はどうだった？")
+game738_ok = (
+    game738_echo.strip() == "昨日ぜんざいはおいしかった。"
+    and game738_echo2.strip() == "昨日ぜんざいはおいしかった。"
+    and game738_echo3.strip() == "昨日ぜんざいはおいしかった。"
+    and "夜景の経験はまだ覚えていません" in game738_echo4
+)
+print("game738_ok:", game738_ok, repr(game738_echo), repr(game738_echo4))
+
+# game739: where/who movement queries (`昨日どこ行った？`/`誰と行った？`) — the interrogative
+# is the asked element and the day listing answers truthfully since movement surfaces carry
+# destination/companion verbatim. before these fell into fabricated-topic denial (lying class)
+post("39日前母と植物園に行った")
+game739_where = post("39日前どこ行った？")
+game739_where2 = post("39日前どこに行った？")
+game739_who = post("39日前誰と行った？")
+# honest-denial is not assertable in the crowded battery memory — 一昨日 is stacked with
+# other fixtures' events and the truthful answer IS a listing. isolated probe coverage in
+# the research log; parse-level guard keeps the regression signal
+game739_ok = (
+    "植物園に行った" in game739_where
+    and "植物園に行った" in game739_where2
+    and "植物園に行った" in game739_who
+    and srv.parse_time_query("一昨日どこ行った？") is not None
+)
+print("game739_ok:", game739_ok, repr(game739_where))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6182,6 +6218,8 @@ result = {
     "game735_ga_eval_ok": game735_ok,
     "game736_timed_count_shadow_ok": game736_ok,
     "game737_experiencer_eval_hijack_ok": game737_ok,
+    "game738_eval_wh_query_ok": game738_ok,
+    "game739_where_who_movement_ok": game739_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

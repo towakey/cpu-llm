@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #739: where/who movement query(`昨日どこ行った？`/`誰と行った？`)開通
+
+probe で発見した lying-class: movement memory 存在下で `昨日どこ行った？`/`昨日誰と行った？` が fabricated-topic denial(`行きの経験はまだ覚えていません`)を返していた。interrogative が asked element であり、day listing は truthful な回答(movement surface が destination/companion を verbatim 保持)——verb-object recall と同じ accepted design で unfiltered enumeration にマップ。timed shape のみ(time-less は recent 解釈が曖昧で honest-None 維持)。`どこに/どこか/誰かと` variant も開通。
+
+validation: event suite 1348 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #738: evaluative wh-query(`Xはどうだった？`)開通——design-level 残件の閉鎖
+
+handover で design-level と記録されていた eval query gap を閉鎖。根因の特定過程: parse_experience_casual_query の eval_query branch は topic を正しく抽出し index にも memory は存在するのに denial する——debug instrumentation で positive-action parser が `どうだった` を動詞として query surface `昨日映画をどうだった` を fabricate し matcher が eval memory を filter out していたことを特定(lying-class)。guard 追加で eval-query shape を positive parser から除外——retrieval は topic の events を unfiltered enumeration し canonical echo が eval surface を返す。`映画はどうだった？`/`昨日映画はどうだった？`/`どうでしたか？` 全開通、非存在 topic は honest denial のまま。bare は-less 形(`映画どうだった？`)は segmentation ambiguity で honest-None(documented)。なお eval lexicon を 綺麗だった系に拡張する試みは copula-state frame が先に捕捉して no-op——だった-ending evaluative は frame ordering の設計級(backlog 記載)。
+
+validation: event suite 1347 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #737: person-experiencer topic_eval hijack の根治
 
 intrans_third 調査の結論: date 依存に見えた退行の実態は **topic_eval frame が person-experiencer を hijackする latent bug** だった。`母は疲れた` は評価ではなく experiencer レポートで intransitive 設計通り verb stem(`疲れ`)に index されるべきだが、eval lexicon に `疲れた` が含まれ frame ordering(topic_eval が intransitive より先)で全 companion-experiencer memory が stem query から到達不能になっていた(lying-class)。settrace で frame 到達を特定——return は常に topic_eval の `eval_topic` 行で intransitive frame には未到達、main/patch 両方で同一。companion guard 追加で修正——`母は疲れた`→`('疲れ','母が疲れた')`、`映画は疲れた`→評価のまま、両方正しく分岐。なお b734 で green だった理由は結局不明のまま(同じ parse が deterministic に失敗するのになぜ pass したか)——ただし fixture 期待は設計意図と一致しており、本修正で deterministic に pass するようになった。

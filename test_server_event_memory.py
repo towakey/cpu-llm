@@ -4092,6 +4092,13 @@ game766_ok = (
     and srv.parse_event_write("昨日渋滞はまった") == ("渋滞", "昨日渋滞にはまった")
     and srv.parse_event_write("昨日電車遅れた") == ("電車", "昨日電車が遅れた")
 )
+
+# game767: cooking occurrence batch (焦げた/炊けた)
+game767_ok = (
+    srv.parse_event_write("昨日味噌汁が焦げた") == ("味噌汁", "昨日味噌汁が焦げた")
+    and srv.parse_event_write("昨日ご飯が炊けた") == ("ご飯", "昨日ご飯が炊けた")
+    and srv.parse_event_write("昨日パン焦げた") == ("パン", "昨日パンが焦げた")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6514,6 +6521,7 @@ result = {
     "game764_symptom_condition_adj_ok": game764_ok,
     "game765_companion_gathering_ok": game765_ok,
     "game766_ni_complement_occurrence_ok": game766_ok,
+    "game767_cooking_occurrence_ok": game767_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

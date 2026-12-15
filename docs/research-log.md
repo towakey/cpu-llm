@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #767: cooking occurrence batch(焦げた/炊けた)
+
+food detail probe で `味噌汁が焦げた`/`ご飯が炊けた` が honest-None——kitchen 失敗/完了は日常 log 高頻度。occurrence lexicon に追加(が default で正しい verb)。
+
+validation: event suite 1373 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #766: ni-complement occurrence verbs(泊まった/はまった)——contraction particle inversion 修正
 
 travel probe で `ホテルに泊まった`/`渋滞にはまった` が honest-None——occurrence lexicon に両者なし。追加したところ particle-less contraction `ホテル泊まった` が `ホテルが泊まった` に canonical 化される lying-class corruption を fixture 段階で検出——泊まる/はまるは に-complement 必須で、が default だと意味 inversion(the hotel stayed??)。既存の per-verb-class mechanism(attainment は に default)を ni-complement class に拡張し修正。contraction/particle 両形で正しい canonical。echo loop 確認: `昨日ホテル泊まった？`→echo。`どこ泊まった？` where-query は scan-all movement が 行った のみ対象のため honest fallback——design-level backlog。

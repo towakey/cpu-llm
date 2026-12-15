@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#762時点)
+## 最新状態(2026-12-15、#766時点)
 
+- #763-766: **bare-adj state query reachability の frame-wide latent lying 修正**(write は index されるのに直接確認 query 全落ち——fixture pin が wh-query 経由のみの検出困難型)、体調系開通(体調が悪い/だるかった/花粉がひどかった)、parent-community companion(ママ友/近所の人)、集まった、ni-complement occurrence(泊まった/はまった——contraction particle inversion 修正)。ai-chat #766/id685
 - #762: timed eval wh-query(`昨日のXはどうだった？`)——temporal strip の attributive の 残留による garbage topic corruption 修正。ai-chat #761/id680
 - #759-761: trouble-verb occurrence batch(パンク/故障/迷った)、i-adjective false-split guard(`暖かかった` corruption 修正——冬季高頻度)、composite すぎた batch(歌い/使い/やり+hiragana variants)
 - #754-758: occurrence 腐ってた、copula-plan yes/no 開通(`金曜ディナーの予定ある？`)、time-less where/who scan-all(`どこ行った？`)、volume-counter correction corruption 修正(`いや、3杯だった`)

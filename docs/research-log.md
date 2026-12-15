@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #786: potential-negative plan collapse `やっぱり行けなくなった`
+
+chaos probe(旅行シナリオ)発見: `行けなくなった`/`できなくなった`——plan 崩壊の最も自然な日本語形——が write path で nonsense canonical `行けがなくなった` に corruption(disappearance frame が potential stem を名詞と誤認)し、cancellation path でも muri variant 未対応+bare-topic scan-all path 自体が欠けていた。3点修正: (1) muri alternation に 行けなくなった/できなくなった 系追加、(2) bare-topic muri の scan-all future-plan path 新設(exactly-one-group gate——複数 plan 時は honest-None)、(3) write-side guard——消失 frame で topic が え-dan hiragana 終わりなら potential-stem fragment と見なし honest-None(財布/くすり等の legit 消失は無影響)。bare `無理になった` も同 path で開通。
+
+validation: event suite 1391 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。probe 副次発見: `薬3種類もらった` の wo-drop counter fusion(topic `薬3種類`——を-present rejection はあるが wo-drop path は未カバー)は minor backlog 記載。
+
 ## 2026-12-15 #785: intransitive-object/particle-fusion corruption guard
 
 chaos probe 発見の corruption class: `明日私も寝る`→canonical `明日私を寝る予定`(不可能日本語——寝るは自動詞でをを取らない)、`明日母も来る`→`母もに来る予定`(もに fusion)、`明日の朝は早いからもう寝る`→`早いからをう寝る予定`。調査で past 形 `母も来た`→`母もに来た` も同 corruption を共有する latent と判明——additive-も subject/companion を future/movement frame が object/place に誤 framing する構造。wrapper guard で不可能 canonical を honest-None 化: (1) を+intransitive verb(寝る/来る/行く/帰る/起きる)、(2) もに/もを/もへ particle fusion(もも等の doubled-も noun は lookbehind で保護)。legit 形(明日寝る/母が来た/ももを食べた)無退行。additive-も companion の positive 開通は別途 design-level backlog。

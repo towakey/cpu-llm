@@ -4349,6 +4349,29 @@ game785_ok = (
     and srv.parse_event_write("母が来た") == ("母", "母が来た")
     and srv.parse_event_write("ももを食べた") == ("もも", "ももを食べた")
 )
+
+# game786: potential-negative plan collapse `やっぱり行けなくなった`——bare muri scan-all path
+# (exactly-one-group gate) + write-side potential-fragment corruption guard。scan-all は
+# cumulative fixture state で必ず曖昧性 guard に当たるため deepcopy isolation で pin
+# (deepcopy 必須——shallow copy は __counts__/__dates__ の nested dict を共有し corruption)
+import copy as _copy786
+game786_saved_index = _copy786.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+srv.experience_index["ゲーム786用旅行"] = ["12月31日ゲーム786用旅行に行く予定"]
+game786_ikenai = srv.parse_event_cancellation("やっぱり行けなくなった")
+game786_dekinai = srv.parse_event_cancellation("できなくなった")
+game786_muri = srv.parse_event_cancellation("無理になった")
+srv.experience_index["ゲーム786用歯医者"] = ["明日ゲーム786用歯医者に行く予定"]
+game786_ambiguous = srv.parse_event_cancellation("行けなくなった")
+srv.experience_index.clear()
+srv.experience_index.update(game786_saved_index)
+game786_ok = (
+    game786_ikenai is not None and game786_ikenai[0] == "ゲーム786用旅行"
+    and game786_dekinai is not None and game786_muri is not None
+    and game786_ambiguous is None
+    and srv.parse_event_write("行けなくなった") is None
+    and srv.parse_event_write("財布がなくなった") == ("財布", "財布がなくなった")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6789,6 +6812,7 @@ result = {
     "game783_daypart_particle_guard_ok": game783_ok,
     "game784_kawatta_redate_ok": game784_ok,
     "game785_intransitive_object_guard_ok": game785_ok,
+    "game786_potential_negative_cancel_ok": game786_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

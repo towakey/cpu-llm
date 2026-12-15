@@ -1390,6 +1390,7 @@
   "game783_daypart_particle_guard_ok": true,
   "game784_kawatta_redate_ok": true,
   "game785_intransitive_object_guard_ok": true,
+  "game786_potential_negative_cancel_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

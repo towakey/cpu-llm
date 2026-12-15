@@ -2608,6 +2608,11 @@ def parse_event_write(content):
     # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
     if parsed and re.search(r"を(?:う)?(?:寝る|寝ます|来る|来ます|行く|行きます|帰る|帰ります|起きる|起きます)(?:予定)?。?$", parsed[1]):
         return None
+    # potential-fragment corruption guard: `行けなくなった`/`できなくなった` misparses in the
+    # disappearance frame as nonsense noun `行け`+が+なくなった — a pure-hiragana topic ending
+    # in an え-dan sound is a potential-stem fragment, never a noun that can disappear
+    if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"[けげせぜてねべめれ]$", parsed[0]):
+        return None
     # particle-fusion corruption guard: `もに`/`もを`/`もへ` never occur in valid Japanese
     # canonicals — they arise when additive-も fuses into a movement/object topic
     # (`明日母も来る` → nonsense `母もに来る予定`). もも-ending nouns keep their doubled も
@@ -4971,7 +4976,7 @@ def parse_event_cancellation(content):
     normalized = normalize_event_text(text)
     # the topic particle is optional: normalize strips the は after leading time words
     # (`来週の水曜日は無理になった` -> `来週の水曜日無理になった`) before this regex sees it
-    muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?(?:無理になった|ダメになった|だめになった)(?:よ|ね|の)?。?", normalized)
+    muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?(?:無理になった|ダメになった|だめになった|行けなくなった|行けなくなりました|できなくなった|できなくなりました)(?:よ|ね|の)?。?", normalized)
     if muri and muri.group("topic") and (re.fullmatch(EVENT_TIME_PATTERN, muri.group("topic")) or re.fullmatch(r"[月火水木金土日]曜日?", muri.group("topic"))):
         return time_scoped_plan_cancel(muri.group("topic"))
     # pronoun-topic `それは無理になった` — same resolution reasoning as the active-cancel below:
@@ -4985,6 +4990,26 @@ def parse_event_cancellation(content):
                 muri_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
             if len(muri_groups) == 1:
                 return muri_topic, next(iter(muri_groups.values())), None
+    # bare-topic muri/potential-negative collapse (`やっぱり行けなくなった`/`無理になった`): no
+    # explicit topic — scan all future plans with the exactly-one-group gate, same safety as
+    # the wa-cancel path. multi-plan ambiguity stays honest-None rather than guessing
+    if muri and not muri.group("topic"):
+        bare_muri_candidates = []
+        for bm_topic, bm_events in experience_index.items():
+            if bm_topic.startswith("__"):
+                continue
+            for event in bm_events:
+                if event_is_future(event) or (stored_event_dates(event) and all(d >= current_date().isoformat() for d in stored_event_dates(event))):
+                    bare_muri_candidates.append(event)
+        bare_muri_groups = {}
+        for event in bare_muri_candidates:
+            bare_muri_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+        if len(bare_muri_groups) == 1:
+            bm_events = next(iter(bare_muri_groups.values()))
+            bm_topic = topic_for_event(bm_events[0])
+            if bm_topic:
+                return bm_topic, bm_events, None
+        return None
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #814: write-side wo-drop negative existence
+
+#813 の query-side 開通で残った write-side gap を閉じる。`お金なかった`/`時間なかった`/`在庫なかった` は casual な availability/resource negative として高頻度だが、particle 必須のため write は honest-None だった。open morphology は godan negative(`行かなかった`)と衝突するが、availability/resource を表す closed concrete noun list(`商品/在庫/材料/卵/牛乳/パン/水/お金/時間/人手/席`)では衝突しない。同 list のみ canonical が-form(`お金がなかった`)へ開通し、#813 の wo-drop/particle query loop に接続する。`行かなかった` は existence negative 化しない。
+
+validation: event suite 1418 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #813: wo-drop negative existence query
 
 negative-state probe で query-side lying を発見: `在庫がなかった`/`商品がなかった` は explicit particle write で正しく記憶できるのに、natural casual query `在庫なかった？` が honest fallback になり memory を denial していた。open morphology では godan negative(`行かなかった`)と衝突するため write-side を無制限には開けられないが、query 側は memory key oracle で boundary が分かる。indexed topic + `なかった/ありませんでした` の完全一致に限り canonical が-form へ再 parse し、timed query(`昨日材料なかった？`)でも time prefix を保持する。write-side wo-drop negative existence は依然 honest-None(安全側)。

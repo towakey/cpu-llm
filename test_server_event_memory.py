@@ -4826,6 +4826,27 @@ game813_ok = (
     and game813_material_particle_echo == "昨日材料がなかった。"
 )
 print("game813_ok:", game813_ok)
+
+# game814: write-side wo-drop negative existence(`お金なかった`/`席なかった`)——casual
+# availability/resource negative は高頻度だが particle 必須で write 不可だった。closed concrete
+# noun list は godan negative(`行かなかった`)と衝突しないので、canonical が-form へ開通
+post("お金なかった")
+game814_money_echo = post("お金なかった？")
+game814_money_particle_echo = post("お金がなかった？")
+post("昨日席なかった")
+game814_seat_echo = post("昨日席なかった？")
+game814_seat_particle_echo = post("昨日席がなかった？")
+game814_ok = (
+    srv.parse_event_write("お金なかった") == ("お金", "お金がなかった")
+    and srv.parse_event_write("在庫なかった") == ("在庫", "在庫がなかった")
+    and srv.parse_event_write("昨日材料なかった") == ("材料", "昨日材料がなかった")
+    and srv.parse_event_write("行かなかった") != ("行か", "行かがなかった")
+    and game814_money_echo == "お金がなかった。"
+    and game814_money_particle_echo == "お金がなかった。"
+    and game814_seat_echo == "昨日席がなかった。"
+    and game814_seat_particle_echo == "昨日席がなかった。"
+)
+print("game814_ok:", game814_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7297,6 +7318,7 @@ result = {
     "game813_stock_particle_actual": game813_stock_particle_echo,
     "game813_material_actual": game813_material_echo,
     "game813_material_particle_actual": game813_material_particle_echo,
+    "game814_wodrop_negative_existence_write_ok": game814_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

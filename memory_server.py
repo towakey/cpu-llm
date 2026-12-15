@@ -3129,6 +3129,14 @@ def _parse_event_write_impl(content):
     # past is unambiguously episodic even timeless (no habitual reading), so the time word is
     # optional. も is the additive variant of the same statement. present ない is a current
     # state, not an episodic memory — deliberately unsupported
+    # casual negative existence often drops が for concrete availability/resource nouns
+    # (`在庫なかった`/`時間なかった`). unlike open morphology, this closed noun list cannot
+    # collide with godan negative verbs (`行かなかった`)
+    existence_negative_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>商品|在庫|材料|卵|牛乳|パン|水|お金|時間|人手|席)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
+    if existence_negative_drop and not is_future_time_word(existence_negative_drop.group("time") or ""):
+        topic = existence_negative_drop.group("topic")
+        event = canonical_time_word(existence_negative_drop.group("time") or "") + topic + "が" + existence_negative_drop.group("negative")
+        return topic, event
     existence_negative = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。がは]{1,15}?)(?:が|も|は)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
     # ぐ-godan negative stems (`泳がなかった` = did not swim) collide with the が-particle
     # reading exactly — negative-action semantics are unsupported, so these must stay honest

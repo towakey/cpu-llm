@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#739時点)
+## 最新状態(2026-12-15、#740時点)
 
+- #740追加: general where/who activity query 開通(`どこで遊んだ？`/`誰と遊んだ？`)——#739 を movement 以外に拡張。godan 鼻音語幹(だ終わり)の regex 語尾対称に注意。1349 keys false 0
 - #739追加: where/who movement query 開通(`昨日どこ行った？`/`誰と行った？`)——interrogative が asked element、day listing が truthful 回答。fixture は crowded memory の overflow/interaction で parse-level+containment に設計
 - #738追加: **evaluative wh-query(`Xはどうだった？`)開通——design-level 残件閉鎖**。根因は positive-action parser が `どうだった` を動詞扱いし eval memory を filter out していた構造。guard で eval shape を除外し unfiltered enumeration に。だった-ending evaluative(綺麗だった)は copula-state frame が先に捕捉——frame ordering の設計級 backlog
 - #737追加: **person-experiencer topic_eval hijack の根治**——intrans_third 調査の結論、date 依存に見えた退行の実態は topic_eval frame が person-experiencer を hijack する latent bug(eval lexicon の `疲れた` が frame ordering で intransitive を奪い companion-experiencer memory が stem query から到達不能=lying-class)。companion guard 追加で修正——`母は疲れた`→stem indexing、`映画は疲れた`→評価のまま。trade-off: `母の経験は？` inverse lookup は person-index 喪失で denial になるが、設計意図(stem indexing)と一致し inverse lookup は既存 backlog 項目。event suite 1346 keys false 0(intrans_third 復活)、scaling 49/49

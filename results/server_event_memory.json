@@ -1348,6 +1348,7 @@
   "game737_experiencer_eval_hijack_ok": true,
   "game738_eval_wh_query_ok": true,
   "game739_where_who_movement_ok": true,
+  "game740_where_who_activity_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #740: general where/who activity query(`どこで遊んだ？`/`誰と遊んだ？`)開通
+
+#739 の movement 限定を一般 activity に拡張。probe で `昨日どこで遊んだ？` が fabricated-topic denial(`遊びの経験はまだ覚えていません`——lying-class)、`誰と遊んだ？` が generic fallback に落ちることを確認。surface は place/companion を verbatim 保持するので day listing が truthful 回答。初回実装は godan 鼻音語幹(`遊んだ` は た でなく だ 終わり)を見落とし match せず——`[ただ]` width で修正。qa cycle で検出できた形で regex 語尾の対称性は要注意。
+
+validation: event suite 1349 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #739: where/who movement query(`昨日どこ行った？`/`誰と行った？`)開通
 
 probe で発見した lying-class: movement memory 存在下で `昨日どこ行った？`/`昨日誰と行った？` が fabricated-topic denial(`行きの経験はまだ覚えていません`)を返していた。interrogative が asked element であり、day listing は truthful な回答(movement surface が destination/companion を verbatim 保持)——verb-object recall と同じ accepted design で unfiltered enumeration にマップ。timed shape のみ(time-less は recent 解釈が曖昧で honest-None 維持)。`どこに/どこか/誰かと` variant も開通。

@@ -3824,6 +3824,20 @@ game739_ok = (
 )
 print("game739_ok:", game739_ok, repr(game739_where))
 
+# game740: general where/who activity queries (`昨日どこで遊んだ？`/`誰と遊んだ？`) — beyond
+# movement, activity surfaces carry place/companion verbatim so the day listing answers
+# truthfully; the alternative was fabricated-topic denial (lying class). godan nasal stems
+# (`遊んだ` ends だ not た) needed the [ただ] width
+post("59日前弟とめんこで遊んだ")
+game740_where = post("59日前どこで遊んだ？")
+game740_who = post("59日前誰と遊んだ？")
+game740_ok = (
+    "めんこで遊んだ" in game740_where
+    and "めんこで遊んだ" in game740_who
+    and srv.parse_time_query("59日前どこで遊んだ？") is not None
+)
+print("game740_ok:", game740_ok, repr(game740_where))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6220,6 +6234,7 @@ result = {
     "game737_experiencer_eval_hijack_ok": game737_ok,
     "game738_eval_wh_query_ok": game738_ok,
     "game739_where_who_movement_ok": game739_ok,
+    "game740_where_who_activity_ok": game740_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

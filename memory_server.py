@@ -7620,6 +7620,18 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と行(?:った|きました)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
+    # general where/who activity queries (`昨日どこで遊んだ？`/`誰と遊んだ？`): same structure as
+    # the movement shapes — the surfaces carry place/companion verbatim, and the alternative is
+    # a fabricated-topic denial or generic fallback for memories that exist (lying class).
+    # verb width mirrors the object-recall pattern above; 誰と行った is already covered but
+    # the overlap is harmless — identical answer
+    # godan nasal-stem verbs end in だ not た (`遊んだ`/`読んだ`) — [ただ] covers both
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?どこで[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)
     if match:
         return match.group(1), True

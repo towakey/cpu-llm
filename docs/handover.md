@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#829時点)
 
-- #829: **compound verb 売り切れる corruption 修正**——`パン売り切れた`→`パン売りが切れた` nonsense を複合動詞登録+guard で修正(#722 の occurrence 版)。te-negative も同時開通。`品切れた` corruption guard、`息切れた`/`電球切れた` 影響なし。event suite 1433 keys false 0。ai-chat #829/id 見通し
+- #829: **compound verb 売り切れる corruption 修正**——`パン売り切れた`→`パン売りが切れた` nonsense を複合動詞登録+guard で修正(#722 の occurrence 版)。te-negative も同時開通。`品切れた` corruption guard、`息切れた`/`電球切れた` 影響なし。event suite 1433 keys false 0。ai-chat #829/id748
 - #828: **suru-hijack guard + occurrence batch 3**——`ゴミ出してない`/`パソコン直してない` が suru-negative frame に stem-concatenation topic(`ゴミ出`)で hijack されていた latent corruption を guard で根治(positive drop-wo frame へ委譲)。te table し-stem 補完(出して/直して/焦がして/倒して/回して/見逃して)、occurrence te-negative batch 3(上がる/消える/間に合う/残る)。event suite 1432 keys false 0。ai-chat #828/id747
 - #827: **non-completion batch 2**——治まる/貯まる/見つかる/決まる te-negative completion、直る positive+negative 新規、drop-wo 済ませる。query/correction loop 無改変開通。吹くは笛を吹くとの両義で backlog(引くと同パターン)。event suite 1431 keys false 0。ai-chat #827/id746
 - #826: **cessation completion batch + 引く hijack guard**——止む/止まる/下がる/片付く の te-negative completion と positive 止んだ 開通、simple-present(`まだ雨止まらない`/`まだ熱下がらない`)も closed map 拡張。**strip_aspect 鼻音便 blind spot 修正**(`止んだ`等 `だ` 終わり過去形が stem reduce されず positive query が negative completion memory を denial——#816 動詞が全て `た` 終わりで潜伏していた lying-class)。`痛み引いた` transitive corruption は両義衝突のため honest-None guard(full frame は設計級 backlog)。event suite 1430 keys false 0。ai-chat #826/id745

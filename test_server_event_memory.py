@@ -5572,6 +5572,36 @@ game840_ok = (
     and srv.parse_event_write("3時まで起きてた") == ("起き", "3時まで起きてた")
 )
 print("game840_made_complement_ok:", game840_ok)
+# game841: X-間違える/逃す/直す compound batch — the tail verbs (間違えた/逃した/直した) are
+# registered simple actions, so the drop-wo/composite frames stem-split unregistered
+# compounds into impossible canonicals (`見間違えた` -> `見を間違えた`, `話聞き逃した` ->
+# `話聞きを逃した`, `布団干し直した` -> `布団干しを直した`). registering the compounds makes
+# the object form parse with the correct boundary; the composite frame also grew the exact
+# concatenation guard (bare `見間違えた` honestly rejects instead of corrupting — its
+# alternation carries the bare tail verb, which none of the earlier composite families did
+# in DROP_WO_ACTIONS-registered form)
+post("人見間違えた")
+game841_echo = post("人を見間違えた？")
+game841_ok = (
+    srv.parse_event_write("話聞き間違えた") == ("話", "話を聞き間違えた")
+    and srv.parse_event_write("人見間違えた") == ("人", "人を見間違えた")
+    and srv.parse_event_write("名前書き間違えた") == ("名前", "名前を書き間違えた")
+    and srv.parse_event_write("薬飲み間違えた") == ("薬", "薬を飲み間違えた")
+    and srv.parse_event_write("ボタン押し間違えた") == ("ボタン", "ボタンを押し間違えた")
+    and srv.parse_event_write("メール送り間違えた") == ("メール", "メールを送り間違えた")
+    and srv.parse_event_write("話聞き逃した") == ("話", "話を聞き逃した")
+    and srv.parse_event_write("布団干し直した") == ("布団", "布団を干し直した")
+    and srv.parse_event_write("服洗い直した") == ("服", "服を洗い直した")
+    and srv.parse_event_write("パン買い直した") == ("パン", "パンを買い直した")
+    and srv.parse_event_write("見間違えた") is None
+    and srv.parse_event_write("聞き間違えた") is None
+    and srv.parse_event_write("道間違えた") == ("道", "道を間違えた")
+    and srv.parse_event_write("電車乗り間違えた") == ("電車", "電車を乗り間違えた")
+    and srv.parse_event_write("宿題やり直した") == ("宿題", "宿題をやり直した")
+    and game841_echo == "人を見間違えた。"
+)
+print("game841_mistake_compound_ok:", game841_ok)
+print("game841_echo_actual:", game841_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8094,6 +8124,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game841_mistake_compound_ok": game841_ok,
     "game840_made_complement_ok": game840_ok,
     "game839_sokonau_ok": game839_ok,
     "game838_wasure_compound_ok": game838_ok,

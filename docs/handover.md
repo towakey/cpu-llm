@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#840時点)
+## 最新状態(2026-12-15、#841時点)
 
+- #841: X-間違える/逃す/直す compound batch + **composite frame concatenation guard**——`見間違えた`→`見を間違えた` nonsense 修正。guard は composite にも必要だった(bare tail verb が alternation にある family 初)。event suite 1445 keys false 0。ai-chat #841/id760
+- 残件backlog: desire(`行きたい`)write-ack/retrieval asymmetry(lying ではないが read 不可)
 - #840: daypart+まで complement corruption を honest rejection 化——`朝まで起きてた`→`今日まで起きてた` nonsense 遮断。`夜(?!中)` backtracking 修正。coverage(full parse)は frame に daypart-complement group が無く設計級——timeless 保存は negative query noise corruption を起こすため却下(suite が検出)。clock `3時まで` は従来通り正開通。event suite 1444 keys false 0。ai-chat #840/id759
 - 残件backlog: daypart+まで complement の full coverage(write frame 拡張+date binding 設計)
 - #839: X-損なう batch + **になる-frame concatenation guard**——`パン買い損なった`→`パン買い損になった` nonsense hijack を compound 登録+guard で修正。legit になる は無影響のゼロ偽陽性構造。焼きすぎ/沸かしすぎ/茹ですぎ も登録。event suite 1443 keys false 0。ai-chat #839/id758

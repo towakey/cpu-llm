@@ -5,6 +5,7 @@
 
 ## 最新状態(2026-12-15、#846時点)
 
+- #846: objectless payment 払い開通——`払った`/`現金で払った`/`コンビニで払った` が全て honest-None だった最高頻度 self-log 動詞の欠落修正(OBJECTLESS_ACTIVITY_VERBS 登録)。stem→te テーブルで `払ってない`/`まだ払ってない` negative completion まで開通。object-explicit 形(`千円払った`)は従来通り。event suite 1451 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #846/id765
 - #845: leading また strip+**duration-adverb topic guard**——`また買った`→`またを買った`、`10分早く着いた`→`10分早くに着いた` nonsense 修正。mid-また pin は corruption 修正に伴い正当更新。event suite 1450 keys false 0。ai-chat #845/id764
 - #844: passive/occurrence lexicon batch——`霜降りた`→`霜を降りた` impossible transitive corruption 修正(weather verb list に casual 降りた 追加)、object-passive theft(`財布盗まれた`)、experiencer passive(からかわれた/ばかにされた/笑われた)、nature occurrence(暮れた/昇った/解けた/凍った/見えた)。event suite 1448 keys false 0。ai-chat #844/id763
 - #843: X-出す outburst batch(語順 inversion corruption 修正)+**suru frame subject-steal guard**——particle-less subject input が suru topic 化する stealth corruption(garbage index key)を honest-None 化。event suite 1447 keys false 0。ai-chat #843/id762

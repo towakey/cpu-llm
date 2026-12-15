@@ -3407,7 +3407,10 @@ def _parse_event_write_impl(content):
     # (no unrestricted-fact swallow risk). without this frame the write falls through to the
     # generic fact path and becomes invisible to every event/plan retrieval — write ack'd
     # while listing and availability deny, the unreachable-memory lying class
-    future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)(?:の予定|の予約)(?:です|だ)?。?", normalized)
+    # `の日` calendar events included (`明日はゴミの日`/`来週は母の日`): same plan semantics —
+    # a dated upcoming occurrence. restricted to の日 forms so evaluative `いい日だった`
+    # never collides (no の), and past times still reject below
+    future_copula_plan = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<plan>[^をはがにへ？\s、。]{1,20}?)(?:の予定|の予約|の日)(?:です|だ)?。?", normalized)
     bare_day_plan = None
     if not future_copula_plan:
         # bare day-of-month plan (`24日は彼女とディナーの予定`): in the `X日はYの予定` shape
@@ -7570,7 +7573,7 @@ def parse_time_query(content):
     # bare weekday + interrogative (`土曜何する？`/`金曜何した？`): the time pattern requires
     # a particle after a bare weekday and the query never has one — without this the whole
     # listing query is unparseable even though weekday resolution is already direction-aware
-    content = re.sub(r"^([月火水木金土日]曜日?)(?=何|なに|誰|だれ|どこ)", lambda m: m.group(1) + "は", content)
+    content = re.sub(r"^([月火水木金土日]曜日?)(?=何|なに|誰|だれ|どこ|.{1,15}の(?:予定|予約|日)(?:がある|ある|あります|だ|です|か|？|$))", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か
     if re.fullmatch(r".+(?:っけ|っけか|か)", content):
         content = content + "？"
@@ -7614,6 +7617,13 @@ def parse_time_query(content):
     if match:
         return match.group(1), True
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")" + daypart + r"は?(?:何か|なにか|なんか)(?:予定|用)?(?:がある|ある|あります)(?:の)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
+    # copula-plan yes/no queries (`金曜ディナーの予定ある？`/`明日ゴミの日？`): the yes/no
+    # parser needs a verb and these noun-copula plans have none — but the day listing IS
+    # the truthful evidence: the plan surfaces verbatim when it exists, and an empty day
+    # answers no. same interrogative-is-the-answer design as the where/who shapes
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?[^をはがにへ、。？]{1,15}(?:の予定|の予約|の日)(?:がある|ある|あります|だ|です)?(?:の)?(?:か)?？", content)
     if match:
         return match.group(1), True
     # `明日予定ある？` — bare plan existence question, same listing answer

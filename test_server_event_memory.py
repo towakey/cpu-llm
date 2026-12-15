@@ -3982,6 +3982,18 @@ game754_ok = (
 )
 print("game754_ok:", game754_ok)
 
+# game755: copula-plan yes/no queries (`金曜ディナーの予定ある？`/`明日ゴミの日？`) — noun-copula
+# plans have no verb so the yes/no parser never reached them, but the day listing IS the
+# truthful evidence. `Xの日` calendar writes (`明日はゴミの日`) extended into the copula-plan
+# frame. parse-level assertions plus bare-weekday insert coverage
+game755_ok = (
+    srv.parse_event_write("明日はゴミの日") == ("ゴミ", "明日ゴミの日")
+    and srv.parse_time_query("明日ゴミの日？") is not None
+    and srv.parse_time_query("金曜ディナーの予定ある？") is not None
+    and srv.parse_time_query("金曜ディナーの予定ある？")[1] is True
+)
+print("game755_ok:", game755_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6391,6 +6403,7 @@ result = {
     "game752_bare_gogo_strip_ok": game752_ok,
     "game753_quantity_approximation_ok": game753_ok,
     "game754_kusatteta_ok": game754_ok,
+    "game755_copula_plan_yesno_ok": game755_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

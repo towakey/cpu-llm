@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #755: copula-plan yes/no query 開通+`Xの日` calendar write
+
+`Xの日` write 追加の過程で pre-existing gap を発見: copula-plan(`Xの予定`)は listing query(#728-729)では開通していたが yes/no query(`金曜ディナーの予定ある？`)は動詞を持たず全て denial だった——#728 以来の lying-by-omission。yes/no parser は動詞要求で到達不能、代わりに day listing が truthful evidence になる interrogative-is-the-answer 設計で parse_time_query に routing。併せて bare weekday insert を の予定形に拡張し `金曜ディナーの予定ある？` も開通。`Xの日`(`明日はゴミの日`/`来週は母の日`)は copula-plan frame に追加——`の日` 限定で evaluative `いい日だった` とは非衝突。
+
+validation: event suite 1362 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #754: occurrence progressive 腐ってた 追加+probe 収穫逓減の記録
 
 `卵が腐ってた` が honest-None(腐ったはあるのに te-form なし)——残ってた/壊れてたと同型なので追加、echo loop 確認。併せて実施した広範 probe の記録: household/errand/communication/quantity/copula 各 domain で write coverage はほぼ完全(10件中8-9件正解、残りは稀有語)。残存は design-level: means-adjunct leniency(parts path で `友達と電話で話した` が `友達と話した？` query に非到達)、`Xの日` copula schedule、compound verb 稀例(盛り上がった)、time+って topicalization query。

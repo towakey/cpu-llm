@@ -1133,7 +1133,7 @@ EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九�
 # つ is the generic counter: `資料2つ作った` otherwise fuses the counter into the topic
 # (`資料2つ`) — unreachable by either object or count query, the exact lying class the
 # rejection exists to prevent. compound ambiguity (`二つ星`) argued for rejection already
-EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ)")
+EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)")
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
@@ -2607,6 +2607,10 @@ def parse_event_write(content):
     # asserting `Xを寝る` is impossible Japanese and only arises when the future frame misframes
     # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
     if parsed and re.search(r"を(?:う)?(?:寝る|寝ます|来る|来ます|行く|行きます|帰る|帰ります|起きる|起きます)(?:予定)?。?$", parsed[1]):
+        return None
+    # no-phrase fusion corruption guard: `歯医者の予約した` splits at 予約 into topic `歯医者の`
+    # + nonsense canonical `歯医者のを予約した` — `のを` never occurs in valid canonical Japanese
+    if parsed and "のを" in parsed[1]:
         return None
     # potential-fragment corruption guard: `行けなくなった`/`できなくなった` misparses in the
     # disappearance frame as nonsense noun `行け`+が+なくなった — a pure-hiragana topic ending

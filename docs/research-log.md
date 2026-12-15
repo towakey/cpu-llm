@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #788: の-phrase fusion corruption guard
+
+chaos probe(週末 errands)発見: `歯医者の予約した`→topic `歯医者の`+nonsense canonical `歯医者のを予約した`——`Xの予約` noun-phrase を 予約 で split する fusion。`のを` は valid canonical Japanese に出現しないため wrapper guard で honest-None 化。`夕食の支度をした` 等の legit の-compound(`の`+noun+`を` で連続 `のを` ではない)は無影響。
+
+validation: event suite 1393 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #787: 種類 counter rejection(wo-drop fusion 修正)
+
+#786 probe 副次発見の修正: `薬3種類もらった` が wo-drop path で topic `薬3種類` に fusion し retrieval 不能——他の counter(冊/個/つ等)は rejection 済みで 種類 だけ漏れていた。EVENT_OBJECT_COUNTER_RE に追加で honest-None 化(を-present `薬を3種類もらった` は quantity 正抽出で無影響)。health talk で頻度あり。
+
+validation: event suite 1392 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #786: potential-negative plan collapse `やっぱり行けなくなった`
 
 chaos probe(旅行シナリオ)発見: `行けなくなった`/`できなくなった`——plan 崩壊の最も自然な日本語形——が write path で nonsense canonical `行けがなくなった` に corruption(disappearance frame が potential stem を名詞と誤認)し、cancellation path でも muri variant 未対応+bare-topic scan-all path 自体が欠けていた。3点修正: (1) muri alternation に 行けなくなった/できなくなった 系追加、(2) bare-topic muri の scan-all future-plan path 新設(exactly-one-group gate——複数 plan 時は honest-None)、(3) write-side guard——消失 frame で topic が え-dan hiragana 終わりなら potential-stem fragment と見なし honest-None(財布/くすり等の legit 消失は無影響)。bare `無理になった` も同 path で開通。

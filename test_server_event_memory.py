@@ -4372,6 +4372,22 @@ game786_ok = (
     and srv.parse_event_write("行けなくなった") is None
     and srv.parse_event_write("財布がなくなった") == ("財布", "財布がなくなった")
 )
+
+# game787: 種類 counter rejection——`薬3種類もらった` の wo-drop fusion(topic `薬3種類`——
+# retrieval 不能)を honest-None 化。を-present は quantity 正しく抽出済み
+game787_ok = (
+    srv.parse_event_write("薬3種類もらった") is None
+    and srv.parse_event_write("薬を3種類もらった") == ("薬", "薬を3種類もらった")
+    and srv.parse_event_write("コーヒー3杯飲んだ") == ("コーヒー", "コーヒーを3杯飲んだ")
+)
+
+# game788: の-phrase fusion corruption guard——`歯医者の予約した`→topic `歯医者の`+nonsense
+# canonical `歯医者のを予約した`。`のを` は valid canonical に出ない
+game788_ok = (
+    srv.parse_event_write("歯医者の予約した") is None
+    and srv.parse_event_write("歯医者予約した") == ("歯医者", "歯医者を予約した")
+    and srv.parse_event_write("夕食の支度をした") == ("夕食の支度", "夕食の支度をした")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6813,6 +6829,8 @@ result = {
     "game784_kawatta_redate_ok": game784_ok,
     "game785_intransitive_object_guard_ok": game785_ok,
     "game786_potential_negative_cancel_ok": game786_ok,
+    "game787_shurui_counter_ok": game787_ok,
+    "game788_nowo_fusion_guard_ok": game788_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

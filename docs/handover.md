@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#819時点)
+## 最新状態(2026-12-15、#820時点)
 
+- #820: **meal-compound simple-negative integrity**——`朝食食べなかった`/`夜食食べなかった` が daypart strip で meal noun を失い `今日ご飯を食べなかった` 系へ collapse し、別 meal negative state が衝突していた corruption を修正。parse は timeless に保持し discourse date binding を優先、unframed write のみ implicit-today anchor。`夕食/夕飯/晩ご飯/晩飯` 補完で `晩ご飯食べた` positive corruption も解消。correction も既存 path で開通。event suite 1424 keys false 0。ai-chat #820/id pending
 - #819: **negative-completion positive correction**——`まだX食べてない/行ってない/してない/届いてない`→`いや、食べた/行った/した/届いた` が correction にならず contradictory memory を残していた問題を修正。object/movement/suru/occurrence の explicit/bare positive correction が unique timeless candidate に限り supersede。bare verb correction が standalone write parse(`行った`→topic `行き`)に hijack される ambiguity も discourse-target priority で根治。event suite 1423 keys false 0。ai-chat #819/id738
 - #818: **movement negative-completion**——`まだ祖父母宅行ってない`/`社宅帰ってない` 開通。canonical particle 保持、negative/explicit-particle/positive query 全て negative memory を truthful echo。event suite 1422 keys false 0。ai-chat #818/id737
 - #817: **objectless 出かける corruption 修正**——`出かけた`/`まだ出かけてない`/`昨日出かけなかった` が drop-wo frame で impossible canonical `出をかけ…` に corrupt していた高頻度 latent bug を根治。past/progressive/te-negative/future/simple-negative を stem topic `出かけ` に統一。event suite 1421 keys false 0。ai-chat #817/id736
@@ -66,7 +67,7 @@
 - 解消済み(#743): self-attribute inverse lookup——`アレルギーは？`/`Xは何？` が aspect-membership scan で開通。残件: 存在形(`アレルギーある？`)は yes/no plan parser が捕捉し `その予定は覚えていません` を返す wrong-domain 応答(lying-ish)——plan parser の guard か miss 時 fallback が必要
 - 未着手backlog(#725 probe 発見): compound-noun head retrieval——`誕生日プレゼントあげた` write は正しく parse/index されるが `プレゼントあげた？` query は exact-index-key lookup で miss(lying-by-omission)。日本語複合名詞の head は suffix なので suffix-match は意味的に正しいが、experience_index.get(topic) が 20+ 箇所に散在し systemic リスク大——設計級
 - 解消済み(#728/#729): plan/schedule listing query の lying は全経路解消——copula-plan frame+bare-N日 inference+garbage-verb guard で write/read 全開通
-- 未着手backlog(#725 probe 発見): time-less casual negative write(`朝ご飯食べなかった`/`ジム行ってない`)——negative frame が time anchor 必須(#719)で reject され、object 系は positive wo-drop path に落ちる hybrid(`今日ご飯を食べなかった` canonical で 朝 喪失+positive index——canonical 自体は truthful だが negative-memory 系の query 到達性なし)。movement 系は完全 honest-None。修復には negative frame の time-less 許容か positive path での negative-action 除外が必要——設計級
+- 残backlog(#725/#820): time-less casual negative write——meal compounds(`朝食食べなかった`等)は #820 で implicit/discourse date anchor 付きで開通。generic object negative(`ご飯食べなかった`)と movement simple negative(`ジム行かなかった`)は time anchor 必須のまま honest-None。修復には negative frame の timeless episodic semantics と correction/supersede 設計が必要——設計級
 - #725追加: ni-drop quantity fusion(`3回ジム行った`→topic `3回ジム` unreachable+doubling echo)をexistence-drop手法で抽出。ai-chat #725/id649
 - #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648
 - #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647

@@ -3316,7 +3316,7 @@ game706_ok = (
     # (`昼ごはん食べなかった` → topic `ご` + canonical `今日ごをん…`). parse-level only:
     # ご飯 topics are heavily used in earlier fixtures (collision rule)
     and srv.parse_event_write("ごはん食べた") == ("ご飯", "ご飯を食べた")
-    and srv.parse_event_write("昼ごはん食べなかった") == ("ご飯", "今日ご飯を食べなかった")
+    and srv.parse_event_write("昼ごはん食べなかった") == ("昼ご飯", "昼ご飯を食べなかった")
     and srv.parse_event_write("ごはん炊いた") == ("ご飯", "ご飯を炊いた")
 )
 print("game706_ok:", game706_ok, repr(game706_echo))
@@ -4983,6 +4983,41 @@ game819_ok = (
     and game819_occurrence_positive_echo == "返礼品が届いた。"
 )
 print("game819_ok:", game819_ok)
+
+# game820: meal-compound simple-negative——`朝食食べなかった` は daypart strip が 朝 を食い、
+# `今日ご飯を食べなかった` 系へ意味を狭め/別mealと衝突していた。meal noun は compound object
+# として保持し、negative episodic memory には bare daypart と同じ implicit-today anchor を付ける。
+# timeless generic negative(`ご飯食べなかった`)は従来通り honest-None
+post("朝食食べなかった")
+game820_bare_correction_ack = post("いや、食べた")
+game820_morning_negative_echo = post("朝食食べなかった？")
+game820_morning_positive_echo = post("朝食食べた？")
+post("夜食食べなかった")
+game820_explicit_correction_ack = post("いや、夜食食べた")
+game820_night_negative_echo = post("夜食食べなかった？")
+game820_night_positive_echo = post("夜食食べた？")
+post("昨日何した？")
+post("夕食食べなかった")
+game820_frame_negative_echo = post("昨日夕食食べなかった？")
+game820_frame_today_echo = post("今日夕食食べなかった？")
+game820_ok = (
+    srv.parse_event_write("朝食食べなかった") == ("朝食", "朝食を食べなかった")
+    and srv.parse_event_write("夕食食べなかった") == ("夕食", "夕食を食べなかった")
+    and srv.parse_event_write("晩ご飯食べた") == ("晩ご飯", "晩ご飯を食べた")
+    and srv.parse_event_write("ご飯食べなかった") is None
+    and game820_bare_correction_ack == "はい。"
+    and srv.experience_index.get("朝食") == ["今日朝食を食べた"]
+    and game820_morning_negative_echo == "今日朝食を食べた。"
+    and game820_morning_positive_echo == "今日朝食を食べた。"
+    and game820_explicit_correction_ack == "はい。"
+    and srv.experience_index.get("夜食") == ["今日夜食を食べた"]
+    and game820_night_negative_echo == "今日夜食を食べた。"
+    and game820_night_positive_echo == "今日夜食を食べた。"
+    and srv.experience_index.get("夕食") == ["昨日夕食を食べなかった"]
+    and game820_frame_negative_echo == "昨日夕食を食べなかった。"
+    and game820_frame_today_echo == "夕食の経験はまだ覚えていません。"
+)
+print("game820_ok:", game820_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7473,6 +7508,9 @@ result = {
     "game819_movement_negative_actual": game819_movement_negative_echo,
     "game819_suru_negative_actual": game819_suru_negative_echo,
     "game819_occurrence_negative_actual": game819_occurrence_negative_echo,
+    "game820_meal_negative_integrity_ok": game820_ok,
+    "game820_morning_negative_actual": game820_morning_negative_echo,
+    "game820_night_negative_actual": game820_night_negative_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

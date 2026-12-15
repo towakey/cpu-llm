@@ -1220,7 +1220,7 @@ def normalize_event_lead_adverb(text):
 
 
 SHORT_ADVERB_NOUN_PREFIXES = ("もも", "もち", "もやし", "もんじゃ", "もずく", "もろこし", "もみじ", "もめん", "またたび", "またぎ")
-DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食", "昼ご飯", "夜曲", "夜空", "夜食", "夜ご飯", "夜桜", "夜風", "夜道", "夜光虫", "夜行列車", "昼飯", "朝飯", "夜飯", "昼寝", "朝風呂", "夜更かし", "夜遊び")
+DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食", "昼ご飯", "夜曲", "夜空", "夜食", "夜ご飯", "夜桜", "夜風", "夜道", "夜光虫", "夜行列車", "昼飯", "朝飯", "夜飯", "夕食", "夕飯", "晩ご飯", "晩飯", "昼寝", "朝風呂", "夜更かし", "夜遊び")
 DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 
 
@@ -1234,7 +1234,8 @@ def lexical_daypart_compound(surface):
         # must not eat the daypart morpheme of a noun that is clearly being used as one
         if any(surface.startswith(topic + marker) for marker in ("を", "は", "も", "が", "に", "で")):
             return True
-        if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS):
+        drop_negative_actions = tuple(drop_wo_negative_to_positive()) if "drop_wo_negative_to_positive" in globals() else ()
+        if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS + drop_negative_actions):
             return True
         # intransitive/occurrence verbs (`朝顔咲いた`/`朝顔が咲いた`/`夜風に当たった`): the compound
         # noun is the subject, not a daypart prefix — without these the strip would mangle the
@@ -2379,6 +2380,13 @@ def parse_negative_drop_wo_write(normalized):
         if not drop_wo:
             continue
         time_word = negative_write_time(drop_wo)
+        if time_word is None and not drop_wo.group("time") and lexical_daypart_compound(normalized):
+            # meal compounds (`朝ご飯食べなかった`) carry the meal-time frame in the object
+            # itself. keep the parse timeless here so parse_event_write_discourse can bind a
+            # salient discourse date first; the wrapper applies the implicit-today anchor only
+            # when no discourse frame exists. stripping 朝/夜 collapses distinct meals into the
+            # same false canonical
+            time_word = ""
         drop_marker = drop_wo.groupdict().get("drop_marker")
         if time_word is None or drop_wo.groupdict().get("quantity") or (drop_marker and drop_marker != "は"):
             return None
@@ -6782,12 +6790,25 @@ def discourse_inherited_time(content, event):
     return discourse_time_for_event(event)
 
 
+def timeless_meal_simple_negative(event):
+    if event_time_prefix(event):
+        return False
+    return bool(re.match(r"^(?:朝食|朝ご飯|朝飯|昼食|昼ご飯|昼飯|夕食|夕飯|夜食|夜ご飯|夜飯|晩ご飯|晩飯)を", event) and event.endswith(("なかった", "ませんでした")))
+
+
 def parse_event_write_discourse(content):
     parsed = parse_event_write(content)
     if parsed:
         topic, event = parsed
         inherited_time = discourse_inherited_time(content, event)
-        return (topic, inherited_time + event) if inherited_time else parsed
+        if inherited_time:
+            return topic, inherited_time + event
+        if timeless_meal_simple_negative(event):
+            # episodic negatives need a date for safe correction/supersede. the meal noun is
+            # intrinsically daypart-framed, so the unframed utterance uses the same implicit-today
+            # convention as bare leading dayparts — after discourse binding gets first claim
+            return topic, "今日" + event
+        return parsed
     # timeless future forms fail ordinary parsing because the future grammar requires a time
     # word. retry with the discourse frame prepended; past/future mismatches still reject in
     # the underlying directional parsers. bare answers (no connective) bind the same way —

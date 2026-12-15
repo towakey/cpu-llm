@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #820: meal-compound simple-negative integrity
+
+negative-state backlog probe で `朝ご飯食べなかった`/`夜ご飯食べなかった` が meal noun を持たない `今日ご飯を食べなかった` に collapse し、朝/夜の別 meal negative state が同じ canonical で衝突する corruption を確認。exact meal query は到達不能、positive query も collapsed memory を echo していた。根因は lexical daypart-compound guard が positive/te-negative action のみで simple-negative を認識せず、leading 朝/夜を時間接頭辞として剥がすこと。meal compounds を simple-negative でも compound object として認識し、parse は timeless に保持して discourse date binding を優先した上で、unframed write には bare daypart と同じ implicit-today anchor を wrapper で付ける(`昨日何した？`→`夕食食べなかった` は `昨日夕食を食べなかった`、単発なら `今日…`)。`夕食/夕飯/晩ご飯/晩飯` の欠落も同じ meal-compound クラスとして補完し、`晩ご飯食べた` positive corruption も解消。timeless generic negative(`ご飯食べなかった`)は設計通り honest-None を維持。implicit/discourse date anchor により既存 correction path が無改変で動き、bare/explicit positive correction で contradictory memory を残さないことを確認。
+
+validation: event suite 1424 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #819: negative-completion positive correction
 
 #818 probe で correction integrity の latent bug を発見: `まだご飯食べてない`→`いや、ご飯食べた` / `まだ学校行ってない`→`いや、行った` / `まだ洗濯してない`→`いや、した` が correction にならず、negative completion memory と positive memory が併存した。#816/#818 で開通した occurrence/movement も同じ構造だった。根因は3層: correction matcher が te-negative progressive pair を許可していない、timeless negative completion に date metadata がなく target 解決を拒否する、movement/suru parts・bare candidate generation が te-negative を認識しない。unique timeless candidate に限り date を invent せず supersede するよう修正し、object/movement/suru/occurrence の explicit/bare positive correction を開通。negative query 側も positive contradiction memory を truthful echo する。

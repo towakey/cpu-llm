@@ -4067,6 +4067,13 @@ game763_ok = (
     and srv.parse_experience_casual_query("昨日だるかった？") == "だるかった"
     and srv.parse_experience_casual_query("忙しかった？") == "忙しかった"
 )
+
+# game764: symptom condition adjectives (ひどい/かゆい) — hayfever-season high-frequency
+game764_ok = (
+    srv.parse_event_write("昨日花粉がひどかった") == ("花粉", "昨日花粉がひどかった")
+    and srv.parse_event_write("昨日目がかゆかった") == ("目", "昨日目がかゆかった")
+    and srv.parse_event_write("今日花粉がひどい") == ("花粉", "今日花粉がひどい")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6486,6 +6493,7 @@ result = {
     "game761_sugita_composites_ok": game761_ok,
     "game762_timed_eval_wh_query_ok": game762_ok,
     "game763_bare_adj_state_query_ok": game763_ok,
+    "game764_symptom_condition_adj_ok": game764_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

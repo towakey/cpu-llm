@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #764: symptom condition adjective batch(ひどい/かゆい)
+
+`花粉がひどかった`/`目がかゆかった` が honest-None——花粉症 season の高頻度 symptom。symptom verb に ひどい/ひどかった/かゆい/かゆかった を追加。echo loop 確認: `昨日花粉ひどかった？`→echo、`昨日の花粉はどうだった？`→echo。
+
+validation: event suite 1370 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #763: bare-adj state query reachability——frame-wide latent lying 修正+体調系 condition adjective 開通
 
 health state probe で2件発見: (1) `体調が悪い`/`だるかった` が honest-None——日常健康 state としては超高頻度の coverage gap。(2) さらに深刻: 既存の bare-adj state frame(忙しかった/楽しかった等)は write が adjective 自身を topic として index するのに query parser が全く認識せず、直接確認 `昨日忙しかった？` が memory 存在下で全落ち——frame-wide の latent lying class が長期潜伏していた(write/query が別経路で fixture pin は wh-query 経由のみだったため検出を免れていた)。修正: parse_experience_casual_query に adj confirmation 形を追加——write lexicon を mirror し retrieval matcher が surface 検証するので mismatch は honest unknown を維持。併せて symptom verb に condition adjective(悪い/悪かった/良い/良かった/良くなかった)を追加し `体調が悪い`/`調子が良かった`/`気分が悪かった` 開通、adj_state に だるい/だるかった/眠い 追加。echo loop 検証済み: `昨日忙しかった？`→`昨日忙しかった。`、`昨日だるかった？`→echo。

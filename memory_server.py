@@ -3242,7 +3242,7 @@ def _parse_event_write_impl(content):
         return arrival.group("topic"), canonicalize_surface_time(arrival_surface, arrival.group("time"), True)
     # surface verbatim like existence. past forms only — present `痛い` is a current state,
     # not an episodic memory
-    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|悪い|悪かった|良い|良かった|良くなかった|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
+    symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|悪い|悪かった|良い|良かった|良くなかった|ひどい|ひどかった|かゆい|かゆかった|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
     # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
     # the verb, not the event topic — the intransitive frame indexes these under the verb
     # stem. without the guard the symptom frame hijacks them into person-topic events.

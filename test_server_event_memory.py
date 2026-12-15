@@ -5116,6 +5116,37 @@ game823_ok = (
     and game823_positive_after_correction == "返信をもらった。"
 )
 print("game823_ok:", game823_ok)
+
+# game824: communication noun class completion——`通知来た`/`知らせ来た`/`回答来た` 等も
+# 返事/返信 と同じ movement corruption(`通知に来た`)だった。#823 の core 拡張で receipt canonical
+# へ統一し、negative completion との cross-frame polarity pair も同じ bridge で開通するか確認
+post("まだ通知来ない")
+game824_negative_echo = post("通知来ない？")
+game824_positive_before = post("通知来た？")
+game824_correction_ack = post("いや、通知来た")
+game824_negative_after = post("通知来ない？")
+game824_positive_after = post("通知来た？")
+game824_ok = (
+    srv.parse_event_write("通知来た") == ("通知", "通知をもらった")
+    and srv.parse_event_write("知らせ来た") == ("知らせ", "知らせをもらった")
+    and srv.parse_event_write("お知らせ来た") == ("お知らせ", "お知らせをもらった")
+    and srv.parse_event_write("回答来た") == ("回答", "回答をもらった")
+    and srv.parse_event_write("返答来た") == ("返答", "返答をもらった")
+    and srv.parse_event_write("応答来た") == ("応答", "応答をもらった")
+    and srv.parse_event_write("答え来た") == ("答え", "答えをもらった")
+    and srv.parse_event_write("お返事来た") == ("お返事", "お返事をもらった")
+    and srv.parse_event_write("便り来た") == ("便り", "便りをもらった")
+    and srv.parse_event_write("彼女から回答来た") == ("回答", "回答を彼女からもらった")
+    and srv.parse_event_write("昨日通知来なかった") == ("通知", "昨日通知をもらわなかった")
+    and srv.parse_event_write("通知来た") != ("通知", "通知に来た")
+    and game824_negative_echo == "通知が来てない。"
+    and game824_positive_before == "通知が来てない。"
+    and game824_correction_ack == "はい。"
+    and srv.experience_index.get("通知") == ["通知をもらった"]
+    and game824_negative_after == "通知をもらった。"
+    and game824_positive_after == "通知をもらった。"
+)
+print("game824_ok:", game824_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7622,6 +7653,9 @@ result = {
     "game823_reply_positive_actual": game823_reply_echo,
     "game823_before_correction_actual": game823_positive_before_correction,
     "game823_corrected_negative_actual": game823_negative_after_correction,
+    "game824_communication_noun_completion_ok": game824_ok,
+    "game824_negative_actual": game824_negative_echo,
+    "game824_corrected_negative_actual": game824_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#823時点)
+## 最新状態(2026-12-15、#824時点)
 
+- #824: **communication noun class completion**——`通知来た`/`知らせ来た`/`お知らせ来た`/`回答来た`/`返答来た`/`応答来た`/`答え来た`/`お返事来た`/`便り来た` の同クラス movement corruption を core 拡張で receipt canonical へ統一。#823 の cross-frame bridge が core 全体に効くため negative completion との query/correction loop も無改変で開通。event suite 1428 keys false 0。ai-chat #824/id 見通し
 - #823: **reply-arrival contraction corruption 修正**——`返事来た`/`返信来た`/`彼女から返事来た` が movement ni-drop に横取りされ `返事に来た` nonsense canonical になっていた corruption を修正(#576 で「既存 design」と誤記録されていた)。incoming-communication core に返事/返信を追加し receipt canonical(`返事をもらった`)へ統一。arrival negative completion(`返信が来てない`)と receipt positive の cross-frame polarity pair に対し query 側 bridge(positive query が negative memory を truthful echo)と correction 側 bridge(`いや、返信来た`/bare `いや、来た` が supersede)を追加。explicit subject(`連絡を母がもらった`)は inversion しないため除外。game821 pin 2件を canonical migration で正当更新。`回答来た`/`返答来た` は同クラス corruption 残件で backlog。event suite 1427 keys false 0。ai-chat #823/id742
 - #822: **simple-present occurrence completion extension**——`まだ期末集会終わらない`/`まだ入学説明会始まらない`/`まだ利用手続きできない` 開通。`できない` は ability reading 回避のため procedure noun(`手続き`)限定。bare correction `いや、できた` の charset exclusion latent gap も修正。event suite 1426 keys false 0。ai-chat #822/id741
 - #821: **simple-present arrival negative completion**——`まだ返事来ない`/`まだ贈答品届かない` を leading `まだ` で episodic non-arrival state と判断し、closed arrival verbs のみ canonical te-negative へ寄せて開通。simple negative query/positive query/correction loop 完通。`まだ学校行かない` volitional movement と `まだ` 無し write は ambiguity のため honest-None 維持。event suite 1425 keys false 0。ai-chat #821/id740
@@ -70,7 +71,7 @@
 - 解消済み(#743): self-attribute inverse lookup——`アレルギーは？`/`Xは何？` が aspect-membership scan で開通。残件: 存在形(`アレルギーある？`)は yes/no plan parser が捕捉し `その予定は覚えていません` を返す wrong-domain 応答(lying-ish)——plan parser の guard か miss 時 fallback が必要
 - 未着手backlog(#725 probe 発見): compound-noun head retrieval——`誕生日プレゼントあげた` write は正しく parse/index されるが `プレゼントあげた？` query は exact-index-key lookup で miss(lying-by-omission)。日本語複合名詞の head は suffix なので suffix-match は意味的に正しいが、experience_index.get(topic) が 20+ 箇所に散在し systemic リスク大——設計級
 - 解消済み(#728/#729): plan/schedule listing query の lying は全経路解消——copula-plan frame+bare-N日 inference+garbage-verb guard で write/read 全開通
-- 残backlog(#725/#820/#821/#822/#823): time-less/simple-present casual negative write——meal compounds は #820、non-volitional arrival/occurrence completion(`まだ返事来ない`/`届かない`/`終わらない`/`始まらない`、procedure `できない`)は #821/#822 で開通、返事/返信 contraction は #823 で修正(回答/返答 は同クラス corruption 残件)。generic object negative(`ご飯食べなかった`)と movement simple negative(`ジム行かなかった`/`まだ学校行かない`)は ambiguity/time anchor 必須のまま honest-None。修復には negative frame の timeless episodic semantics と correction/supersede 設計が必要——設計級
+- 残backlog(#725/#820/#821/#822/#823): time-less/simple-present casual negative write——meal compounds は #820、non-volitional arrival/occurrence completion(`まだ返事来ない`/`届かない`/`終わらない`/`始まらない`、procedure `できない`)は #821/#822 で開通、返事/返信 contraction は #823、残りの communication 名詞(通知/知らせ/回答/返答/応答/答え/お返事/便り)は #824 で修正済み。generic object negative(`ご飯食べなかった`)と movement simple negative(`ジム行かなかった`/`まだ学校行かない`)は ambiguity/time anchor 必須のまま honest-None。修復には negative frame の timeless episodic semantics と correction/supersede 設計が必要——設計級
 - #725追加: ni-drop quantity fusion(`3回ジム行った`→topic `3回ジム` unreachable+doubling echo)をexistence-drop手法で抽出。ai-chat #725/id649
 - #724追加: occurrence te-chain fusion guard(`スマホ落として画面割れた`のunreachable-memory)——初回実装がplace extraction前に発火しgame641退行、battery検出でextraction後に移動。1333 keys false 0。ai-chat #724/id648
 - #723追加: query-side bare interjection strip(`え、映画見た？`/`あれ、…`)——comma必須で語頭保護。1332 keys false 0。ai-chat #723/id647

@@ -1356,7 +1356,7 @@ def normalize_meeting_surface(text):
     return text
 
 
-INCOMING_COMMUNICATION_CORE = r"(?:電話|メール|LINE|メッセージ|手紙|連絡|チャット|返事|返信)"
+INCOMING_COMMUNICATION_CORE = r"(?:電話|メール|LINE|メッセージ|手紙|連絡|チャット|返事|返信|回答|返答|応答|答え|知らせ|お知らせ|通知|お返事|便り)"
 INCOMING_RECEIPT_ACTIONS = {
     "あった": "もらった", "ありました": "もらいました", "来た": "もらった", "来ました": "もらいました",
     "なかった": "もらわなかった", "ありませんでした": "もらいませんでした", "来なかった": "もらわなかった", "来ませんでした": "もらいませんでした",

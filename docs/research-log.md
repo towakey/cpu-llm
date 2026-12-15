@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #824: communication noun class completion
+
+#823 の残件を閉鎖: `通知来た`/`知らせ来た`/`お知らせ来た`/`回答来た`/`返答来た`/`応答来た`/`答え来た`/`お返事来た`/`便り来た` が全て同クラスの movement corruption(`通知に来た` nonsense canonical)だった。INCOMING_COMMUNICATION_CORE に9語を追加し receipt canonical へ統一。alternation は position-0 anchored で sender group は から suffix 必須のため、`お知らせ`/`お返事` と `知らせ`/`返事` の prefix 衝突は起きない。negative completion(`まだ通知来ない`→`通知が来てない`)は #821 path が無改変で動き、cross-frame polarity bridge(#823)が communication core 全体に適用されるため positive query/correction loop もそのまま開通することを fixture で確認。explicit が form(`通知が来た`)も receipt へ migrate——旧 occurrence canonical との migration は #823 と同じ設計。
+
+validation: event suite 1428 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #823: reply-arrival contraction corruption fix
 
 negative-state probe で corruption を発見: `返事来た`/`返信来た` が movement ni-drop に横取りされ `返事に来た`/`返信に来た` という nonsense canonical(実害: truthful な surface が意味 inversion で記憶され、query は到達不能)。`彼女から返事来た` も `彼女から返事に来た` に corrupt。根因は INCOMING_COMMUNICATION_CORE(`電話|メール|LINE|メッセージ|手紙|連絡|チャット`)に `返事`/`返信` が無く、incoming-communication normalization(`X来た`→`Xをもらった` receipt canonical)が適用されないまま ni-drop movement frame に落ちること。#576 で「非対称は既存 design」と記録していたのは誤診で、実態は corruption だった。

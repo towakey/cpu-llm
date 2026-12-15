@@ -4783,6 +4783,30 @@ game811_ok = (
     and game811_debit_particle_echo == "通信費が引き落とされた。"
 )
 print("game811_ok:", game811_ok)
+
+# game812: commerce object-suru compounds(`新商品注文した`/`商品レビュー投稿した`)——
+# casual Japanese concatenates object+suru verb, but lexicon miss fused them into unreachable
+# compound topics. drop-wo action lexicon extension keeps the object boundary; `予約注文した`
+# is the compound activity "preordered", so object insertion is guarded
+post("新商品注文した")
+game812_order_echo = post("新商品注文した？")
+game812_order_wo_echo = post("新商品を注文した？")
+post("商品レビュー投稿した")
+game812_review_echo = post("商品レビュー投稿した？")
+game812_review_wo_echo = post("商品レビューを投稿した？")
+game812_ok = (
+    srv.parse_event_write("新商品注文した") == ("新商品", "新商品を注文した")
+    and srv.parse_event_write("商品レビュー投稿した") == ("商品レビュー", "商品レビューを投稿した")
+    and srv.parse_event_write("商品比較した") == ("商品", "商品を比較した")
+    and srv.parse_event_write("ポイント交換した") == ("ポイント", "ポイントを交換した")
+    and srv.parse_event_write("クーポン利用した") == ("クーポン", "クーポンを利用した")
+    and srv.parse_event_write("予約注文した") != ("予約", "予約を注文した")
+    and game812_order_echo == "新商品を注文した。"
+    and game812_order_wo_echo == "新商品を注文した。"
+    and game812_review_echo == "商品レビューを投稿した。"
+    and game812_review_wo_echo == "商品レビューを投稿した。"
+)
+print("game812_ok:", game812_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7248,6 +7272,7 @@ result = {
     "game809_payment_money_boundary_ok": game809_ok,
     "game810_financial_composite_batch_ok": game810_ok,
     "game811_commerce_object_passive_ok": game811_ok,
+    "game812_commerce_object_suru_compound_ok": game812_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

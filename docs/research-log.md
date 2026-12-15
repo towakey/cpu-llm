@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #812: commerce object-suru compounds
+
+commerce probe で object+suru concatenation の広い corruption を確認: `商品注文した`/`レビュー投稿した`/`ポイント交換した`/`クーポン利用した` は、explicit を-form が正しく parse できるのに casual concatenation では object+verb noun が融合し、cross-form query で denial する unreachable memory になっていた。`注文した`/`投稿した`/`比較した`/`交換した`/`利用した` を drop-wo action lexicon に追加し、`新商品を注文した`/`商品レビューを投稿した` canonical + object index に統一。`予約注文した` は「予約を注文した」ではなく preorder の compound activity なので object insertion を guard し、従来 surface を維持する。
+
+validation: event suite 1416 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #811: commerce object-passive occurrence
 
 commerce probe で shipping/debit gap を発見: `注文品が発送された`/`通信費が引き落とされた` は occurrence lexicon 外で honest-None、lexicon 追加後も natural particle query(`注文品が発送された？`)は positive oracle の が guard に遮断されていた。これらは existence trap(`食パンがあった？`)と違い undergoer が自明なので、fixed passive verb に限り raw write parse を許可。あわせて oracle fallback は topic 後の が を を と同じ particle として剥がし、短い passive(`商品が発送された？`)も memory-guided segmentation に到達するようにした。`食パンがあった？` の negative-existence guard は変えない。

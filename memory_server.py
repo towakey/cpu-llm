@@ -825,7 +825,7 @@ EVENT_DROP_WO_ACTIONS = (
     "やめました", "やめた", "聴きました", "聴いた", "歌いました", "歌った",
     "踊りました", "踊った", "回りました", "回った",
     "走りました", "走った", "泳ぎました", "泳いだ", "登りました", "登った",
-    "確認しました", "確認した", "予約しました", "予約した", "片付けました", "片付けた", "もらいました", "もらった",
+    "確認しました", "確認した", "予約しました", "予約した", "注文しました", "注文した", "投稿しました", "投稿した", "比較しました", "比較した", "交換しました", "交換した", "利用しました", "利用した", "片付けました", "片付けた", "もらいました", "もらった",
     "打ちました", "打った", "ひきました", "ひいた",
     "やりました", "やった",
     "干しました", "干した", "返しました", "返した", "提出しました", "提出した", "浴びました", "浴びた",
@@ -3846,6 +3846,10 @@ def _parse_event_write_impl(content):
         if drop_wo and re.fullmatch(EVENT_TIME_PATTERN, drop_wo.group("topic")):
             drop_wo = None
         if drop_wo and drop_wo.group("topic") in ("も", "で", "と"):
+            drop_wo = None
+        # `予約注文した` is the compound activity "preordered", not ordering a reservation;
+        # object insertion would invert the claim
+        if drop_wo and drop_wo.group("topic") == "予約" and drop_wo.group("action").startswith("注文"):
             drop_wo = None
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic

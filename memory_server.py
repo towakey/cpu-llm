@@ -9592,6 +9592,7 @@ class Handler(BaseHTTPRequestHandler):
                                 for candidate_event in candidate_events:
                                     if event_topic in candidate_event and re.search(r"(?:使|払)(?:った|いました)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
+                        topic_had_index_entries = bool(topic_events)
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)
                             casual_negative = parse_negative_casual_event_query(structured_query_body)
@@ -9618,7 +9619,14 @@ class Handler(BaseHTTPRequestHandler):
                             topic_events = [event for event in topic_events if (event_subject(event) or "") == expected_subject]
                         if not topic_events:
                             DISCOURSE_LAST_EVENTS = []
-                            unknown_reply = event_topic + "の経験はまだ覚えていません。"
+                            if topic_had_index_entries:
+                                # the index DOES hold memories for this topic — verb/time/subject
+                                # filtering removed them all (`昨日熱が出た` stored, query `熱下がった？`).
+                                # claiming "no experience with X at all" overstates what memory holds
+                                # (misleading denial), so fall back to honest unknown instead
+                                unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+                            else:
+                                unknown_reply = event_topic + "の経験はまだ覚えていません。"
                         else:
                             DISCOURSE_LAST_EVENT = topic_events[-1]
                             dates = sorted(event_date_counts(DISCOURSE_LAST_EVENT))

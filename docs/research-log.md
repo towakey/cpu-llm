@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #847: filtered-to-empty misleading denial の根治(verb/time/subject filter で候補が空になった時の過大 denial)
+
+chaos probe(health シナリオ)で発見: `昨日熱が出た` が記憶にある状態で `熱下がった？` と
+聞くと `熱の経験はまだ覚えていません` と返していた。index に 熱 の記憶は存在するのに
+verb mismatch(出た≠下がった)で filter が候補を空にし、denial message が「その topic の
+記憶が全く無い」と偽っていた——misleading denial の構造的クラス。同じ構造が time-mismatch
+(`126日前に送った？` で記憶は125日前)、subject-mismatch(`彼の旅行の経験は？`)、
+polarity filter(existence correction 後)でも発火していた。
+
+修正: filter 開始前に index hit の有無を記録し、filtered-to-empty の時は topic 固有の
+denial を出さず honest fallback(「上手く答えられません」)へ。真に index が空の場合のみ
+従来の denial message。denial は「記憶が全く無い」場合に限り真であり、filter で消えた
+場合は常に過大主張だったため、fallback は全ケースで真理性が同等以上(情報量は減るが
+偽りは無くなる——truthfulness-first の原則通り)。
+
+pin 12件を正当更新(#660/#845 と同じパターン——corruption-era pin が旧 misleading 挙動を
+固定していた): casual_action/woless read、time_wrong 系4件、missing_subject_topic、
+game733 wrongday、game815 polarity 2件、game820 frame_today、negative_cross_time_mismatch。
+いずれも index 内に記憶が存在するのに「経験はまだ覚えていません」と偽っていたケース。
+理想的には scoped denial(`読んだ経験は無い`)や actual-date echo が望ましいが設計級——
+backlog に記録。
+
+event suite 1452 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #846: objectless payment 払い開通(高頻度 self-log 動詞の欠落)
 
 `払った`/`現金で払った`/`コンビニで払った` が全て honest-None だった——支払いは最高頻度の

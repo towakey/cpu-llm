@@ -3732,7 +3732,7 @@ game733_wrongday = post("おととい霰降った？")
 game733_timeless = post("霰降った？")
 game733_ok = (
     game733_echo == "昨日霰が降った。"
-    and game733_wrongday == "霰の経験はまだ覚えていません。"
+    and game733_wrongday == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
     and game733_timeless == "昨日霰が降った。"
 )
 print("game733_ok:", game733_ok, repr(game733_echo), repr(game733_wrongday))
@@ -4865,10 +4865,10 @@ game815_positive_after_positive = post("人手あった？")
 game815_ok = (
     srv.negative_positive_correction_match("パン", "パンがなかった", "パンがあった", inverse_positive=True)
     and game815_inverse_ack == "はい。"
-    and game815_positive_after_inverse == "パンの経験はまだ覚えていません。"
+    and game815_positive_after_inverse == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
     and game815_negative_after_inverse == "パンがなかった。"
     and game815_positive_ack == "はい。"
-    and game815_negative_after_positive == "人手の経験はまだ覚えていません。"
+    and game815_negative_after_positive == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
     and game815_positive_after_positive == "人手があった。"
 )
 print("game815_ok:", game815_ok)
@@ -5018,7 +5018,7 @@ game820_ok = (
     and game820_night_positive_echo == "今日夜食を食べた。"
     and srv.experience_index.get("夕食") == ["昨日夕食を食べなかった"]
     and game820_frame_negative_echo == "昨日夕食を食べなかった。"
-    and game820_frame_today_echo == "夕食の経験はまだ覚えていません。"
+    and game820_frame_today_echo == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
 )
 print("game820_ok:", game820_ok)
 
@@ -5732,6 +5732,21 @@ game846_ok = (
 )
 print("game846_objectless_payment_ok:", game846_ok)
 print("game846_echo_actual:", game846_echo, game846_means_echo)
+# game847: filtered-to-empty misleading denial — `昨日熱が出た` stored, then `熱下がった？`
+# claimed `熱の経験はまだ覚えていません` although the index DOES hold a 熱 memory (verb filter
+# emptied the candidate list). the denial message is only truthful when the index truly has
+# no entries for the topic; filtered-to-empty must fall back to honest unknown instead
+post("昨日寒気がした")
+game847_fallback = post("寒気治まった？")
+game847_echo = post("寒気した？")
+game847_absent = post("パリ行った？")
+game847_ok = (
+    game847_fallback.startswith("すみません")
+    and game847_echo == "昨日寒気がした。"
+    and game847_absent == "パリの経験はまだ覚えていません。"
+)
+print("game847_filtered_denial_ok:", game847_ok)
+print("game847_actual:", game847_fallback, "|", game847_echo, "|", game847_absent)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6855,7 +6870,7 @@ result = {
     "third_topic_subject_expected": third_topic_subject_expected,
     "third_topic_subject_actual": third_topic_subject_actual,
     "third_topic_subject_exact": third_topic_subject_actual == third_topic_subject_expected,
-    "missing_subject_topic_ok": missing_subject_topic_actual == "旅行の経験はまだ覚えていません。",
+    "missing_subject_topic_ok": missing_subject_topic_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "ambiguous_subject_conservative": ambiguous_subject_index == ["昨日ドラマを見た", "昨日ドラマを彼が見た"],
     "subject_correction_index_exact": subject_correction_index == ["昨日ドラマを見た", "昨日ドラマを彼が見なかった"],
     "subject_correction_exact": subject_correction_actual == "昨日ドラマを見た\n昨日ドラマを彼が見なかった。",
@@ -6994,21 +7009,21 @@ result = {
     "casual_eq_when_exact": casual_eq_when_actual == casual_eq_expected,
     "casual_action_write_exact": casual_action_write_actual == "121日前報告書を書いた。",
     "casual_action_send_exact": casual_action_send_actual == "122日前報告書を送った。",
-    "casual_action_read_unknown": casual_action_read_actual == "報告書の経験はまだ覚えていません。",
+    "casual_action_read_unknown": casual_action_read_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "casual_action_negative_exact": casual_action_negative_actual == "123日前請求書を送らなかった。",
     "casual_woless_write_exact": casual_woless_write_actual == "121日前報告書を書いた。",
     "casual_woless_send_exact": casual_woless_send_actual == "122日前報告書を送った。",
-    "casual_woless_read_unknown": casual_woless_read_actual == "報告書の経験はまだ覚えていません。",
+    "casual_woless_read_unknown": casual_woless_read_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "casual_woless_negative_exact": casual_woless_negative_actual == "123日前請求書を送らなかった。",
     "casual_time_send_exact": casual_time_send_actual == "125日前注文書を送った。",
-    "casual_time_wrong_unknown": casual_time_wrong_actual == "注文書の経験はまだ覚えていません。",
+    "casual_time_wrong_unknown": casual_time_wrong_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "casual_time_create_exact": casual_time_create_actual == "124日前注文書を作成した。",
     "casual_woless_time_send_exact": casual_woless_time_send_actual == "125日前注文書を送った。",
-    "casual_woless_time_wrong_unknown": casual_woless_time_wrong_actual == "注文書の経験はまだ覚えていません。",
+    "casual_woless_time_wrong_unknown": casual_woless_time_wrong_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "casual_adjunct_home_exact": casual_adjunct_home_actual == "127日前証書を家で書いた。",
-    "casual_adjunct_wrong_time_unknown": casual_adjunct_wrong_time_actual == "証書の経験はまだ覚えていません。",
+    "casual_adjunct_wrong_time_unknown": casual_adjunct_wrong_time_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "casual_woless_adjunct_home_exact": casual_woless_adjunct_home_actual == "127日前証書を家で書いた。",
-    "casual_woless_adjunct_wrong_time_unknown": casual_woless_adjunct_wrong_time_actual == "証書の経験はまだ覚えていません。",
+    "casual_woless_adjunct_wrong_time_unknown": casual_woless_adjunct_wrong_time_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "movement_future_actual": movement_future_actual,
     "movement_future_exact": movement_future_actual == "明日耳鼻科に行く予定。",
     "movement_past_exact": movement_past_actual == "25日前映画館に行った。",
@@ -8255,6 +8270,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game847_filtered_denial_ok": game847_ok,
     "game846_objectless_payment_ok": game846_ok,
     "game845_adverb_fusion_ok": game845_ok,
     "game844_lexicon_batch_ok": game844_ok,
@@ -8454,7 +8470,7 @@ result = {
     "negative_cross_adjunct_mismatch_topic": negative_cross_adjunct_mismatch_topic,
     "negative_cross_time_match": negative_cross_time_match,
     "negative_cross_time_mismatch_topic": negative_cross_time_mismatch_topic,
-    "negative_cross_time_mismatch_unknown": negative_cross_time_mismatch_unknown_actual == "起きの経験はまだ覚えていません。",
+    "negative_cross_time_mismatch_unknown": negative_cross_time_mismatch_unknown_actual == "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
     "negative_cross_particle_topic": negative_cross_particle_topic,
     "negative_drop_write_exact": negative_drop_write == "はい。",
     "negative_drop_query_exact": negative_drop_query == "91日前番茶を飲まなかった。",

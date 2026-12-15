@@ -4900,6 +4900,29 @@ game816_ok = (
     and game816_end_positive_echo == "集会が終わってない。"
 )
 print("game816_ok:", game816_ok)
+
+# game817: objectless 出かける——`出かけた`/`出かけてない`/`昨日出かけなかった` が
+# drop-wo frame で `出をかけ…` impossible canonical に corrupt されていた。intransitive
+# lexicon の欠落が根因で、past/progressive/te-negative/future/simple-negative を同じ stem topic に揃える
+post("まだ出かけてない")
+game817_negative_echo = post("出かけてない？")
+game817_negative_positive_echo = post("出かけた？")
+post("昨日出かけた")
+game817_positive_echo = post("出かけた？")
+game817_ok = (
+    srv.parse_event_write("出かけた") == ("出かけ", "出かけた")
+    and srv.parse_event_write("昨日出かけた") == ("出かけ", "昨日出かけた")
+    and srv.parse_event_write("出かけてた") == ("出かけ", "出かけてた")
+    and srv.parse_event_write("出かけてる") == ("出かけ", "出かけてる")
+    and srv.parse_event_write("まだ出かけてない") == ("出かけ", "出かけてない")
+    and srv.parse_event_write("昨日出かけなかった") == ("出かけ", "昨日出かけなかった")
+    and srv.parse_event_write("明日出かける") == ("出かけ", "明日出かける予定")
+    and srv.parse_event_write("出かけた") != ("出", "出をかけた")
+    and game817_negative_echo == "出かけてない。"
+    and game817_negative_positive_echo == "出かけてない。"
+    and "昨日出かけた" in game817_positive_echo
+)
+print("game817_ok:", game817_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7380,6 +7403,8 @@ result = {
     "game816_reply_positive_actual": game816_reply_positive_echo,
     "game816_ready_positive_actual": game816_ready_positive_echo,
     "game816_end_positive_actual": game816_end_positive_echo,
+    "game817_objectless_dekakeru_ok": game817_ok,
+    "game817_positive_actual": game817_positive_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

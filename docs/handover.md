@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#827時点)
 
-- #827: **non-completion batch 2**——治まる/貯まる/見つかる/決まる te-negative completion、直る positive+negative 新規、drop-wo 済ませる。query/correction loop 無改変開通。吹くは笛を吹くとの両義で backlog(引くと同パターン)。event suite 1431 keys false 0。ai-chat #827/id 見通し
+- #827: **non-completion batch 2**——治まる/貯まる/見つかる/決まる te-negative completion、直る positive+negative 新規、drop-wo 済ませる。query/correction loop 無改変開通。吹くは笛を吹くとの両義で backlog(引くと同パターン)。event suite 1431 keys false 0。ai-chat #827/id746
 - #826: **cessation completion batch + 引く hijack guard**——止む/止まる/下がる/片付く の te-negative completion と positive 止んだ 開通、simple-present(`まだ雨止まらない`/`まだ熱下がらない`)も closed map 拡張。**strip_aspect 鼻音便 blind spot 修正**(`止んだ`等 `だ` 終わり過去形が stem reduce されず positive query が negative completion memory を denial——#816 動詞が全て `た` 終わりで潜伏していた lying-class)。`痛み引いた` transitive corruption は両義衝突のため honest-None guard(full frame は設計級 backlog)。event suite 1430 keys false 0。ai-chat #826/id745
 - #825: **occurrence completion negative extension**——`まだタオル乾いてない`/`まだお湯沸いてない`/`まだ怪我治ってない`/`まだ痛み止め効いてない` 開通(乾く/沸く/治る/効くは strictly intransitive で衝突なし)。positive gap 沸いた も補完。query/correction loop は generic mechanism で無改変開通。残件: `熱引いた` transitive corruption(引く両義、設計級)、止む未登録、potential completion。event suite 1429 keys false 0。ai-chat #825/id744
 - #824: **communication noun class completion**——`通知来た`/`知らせ来た`/`お知らせ来た`/`回答来た`/`返答来た`/`応答来た`/`答え来た`/`お返事来た`/`便り来た` の同クラス movement corruption を core 拡張で receipt canonical へ統一。#823 の cross-frame bridge が core 全体に効くため negative completion との query/correction loop も無改変で開通。event suite 1428 keys false 0。ai-chat #824/id743

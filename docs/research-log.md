@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #813: wo-drop negative existence query
+
+negative-state probe で query-side lying を発見: `在庫がなかった`/`商品がなかった` は explicit particle write で正しく記憶できるのに、natural casual query `在庫なかった？` が honest fallback になり memory を denial していた。open morphology では godan negative(`行かなかった`)と衝突するため write-side を無制限には開けられないが、query 側は memory key oracle で boundary が分かる。indexed topic + `なかった/ありませんでした` の完全一致に限り canonical が-form へ再 parse し、timed query(`昨日材料なかった？`)でも time prefix を保持する。write-side wo-drop negative existence は依然 honest-None(安全側)。
+
+fixture 追加で既存の latent lying も発見: timed negative existence(`昨日材料がなかった` write → `昨日材料がなかった？` query)は explicit-time negative matcher が parts-less surface の date check を全て bypass し、常に denial していた。positive parts-less matcher と同じ stored-date/prefix verification を negative matcher にも実装した。初回実装は objectless action negative(`見なかった`)を existence negative と誤認する退行を event suite が検出したため、oracle は actual negative-existence memory が存在する topic に限定した。
+
+validation: event suite 1417 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #812: commerce object-suru compounds
 
 commerce probe で object+suru concatenation の広い corruption を確認: `商品注文した`/`レビュー投稿した`/`ポイント交換した`/`クーポン利用した` は、explicit を-form が正しく parse できるのに casual concatenation では object+verb noun が融合し、cross-form query で denial する unreachable memory になっていた。`注文した`/`投稿した`/`比較した`/`交換した`/`利用した` を drop-wo action lexicon に追加し、`新商品を注文した`/`商品レビューを投稿した` canonical + object index に統一。`予約注文した` は「予約を注文した」ではなく preorder の compound activity なので object insertion を guard し、従来 surface を維持する。

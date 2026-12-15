@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#812時点)
+## 最新状態(2026-12-15、#813時点)
 
+- #813: **wo-drop negative existence query**——`在庫がなかった` write に対し `在庫なかった？` が denial していた query-side lying を memory-key oracle で修正。timed negative existence matcher の latent date-check bypass も根治。write-side wo-drop は安全側 honest-None のまま。ai-chat #813 投稿見通し
 - #812: **commerce object-suru compounds**——`商品注文した`/`レビュー投稿した` 等の object+suru 融合 corruption を修正し cross-form query 開通。`予約注文した` preorder 読みは guard。ai-chat #812/id731
 - #811: **commerce object-passive occurrence**——`注文品が発送された`/`通信費が引き落とされた` 開通。undergoer passive の natural particle query を oracle guard 経由で開通。#809 replacement escape typo も修正。ai-chat #811/id730
 - #810: **financial composite/lexicon batch**——`1000円おろした` topic `おろ` corruption、`現金引き出した`/`商品返品した` composite register miss corruption を修正。cross-script/wo-drop query loop 開通。ai-chat #810/id729

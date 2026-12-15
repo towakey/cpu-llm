@@ -6984,7 +6984,27 @@ def parse_negative_casual_event_query(content):
     # that exists. in negative-completion sentences these adverbs are pure aspect markers
     # wherever they appear, so stripping loses nothing
     probe = re.sub(r"まだ|全然|ぜんぜん|全く|まったく", "", probe)
-    frame = "" if re.match(EVENT_TIME_PATTERN, probe) else "昨日"
+    explicit_probe_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    frame = "" if explicit_probe_time else "昨日"
+    # wo-drop negative existence (`在庫なかった？`) is natural casual Japanese, but an open
+    # morphological parse collides with godan negatives (`行かなかった`). memory keys are a
+    # safe oracle: once `在庫` is indexed, the boundary is known and the canonical particle
+    # form can be parsed without guessing
+    probe_time = re.match(EVENT_TIME_PATTERN, probe)
+    probe_rest = probe[len(probe_time.group(0)):] if probe_time else probe
+    negative_oracle_topics = sorted((key for key in experience_index.keys() if not key.startswith("__")), key=len, reverse=True)
+    for oracle_topic in negative_oracle_topics:
+        for negative_ending in ("なかった", "ありませんでした"):
+            if probe_rest != oracle_topic + negative_ending:
+                continue
+            # objectless action negatives (`見なかった?`/`起きませんでした?`) also use a stem-like
+            # index key. only an actual negative-existence memory makes the が-insertion truthful
+            if not any(event_is_negative(event) and event[len(event_time_prefix(event)):].startswith(oracle_topic + "が" + negative_ending) for event in experience_index.get(oracle_topic, [])):
+                continue
+            oracle_parsed = parse_event_write(((probe_time.group(0) if probe_time else frame)) + oracle_topic + "が" + negative_ending)
+            if oracle_parsed and oracle_parsed[0] == oracle_topic and event_is_negative(oracle_parsed[1]):
+                return oracle_parsed[0], oracle_parsed[1], explicit_probe_time
+            negative_oracle_hit = True
     parsed = parse_event_write(frame + probe)
     if not parsed or not event_is_negative(parsed[1]):
         return None
@@ -7389,11 +7409,23 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
         # `熱が出なかった`) have no action parts, but both sides canonicalize through the same
         # write frames — identical sentences modulo time are the same event. polarity is
         # carried inside the surface, so equality can never mix negative with positive
-        if not explicit_time:
-            event_rest = event[len(event_time_prefix(event)):]
-            query_rest = query_event[len(event_time_prefix(query_event)):]
-            if event_rest == query_rest:
+        event_rest = event[len(event_time_prefix(event)):]
+        query_rest = query_event[len(event_time_prefix(query_event)):]
+        if event_rest == query_rest:
+            if not explicit_time:
                 return True
+            # parts-less negative events (existence/weather/emergence) otherwise bypass every
+            # date check: the canonical surfaces already include the same time prefix, and the
+            # stored date metadata is authoritative when present
+            query_time = event_time_prefix(query_event)
+            query_dates = time_target_dates(query_time)
+            if query_dates:
+                stored_dates = stored_event_dates(event)
+                if stored_dates:
+                    return bool(query_dates.intersection(stored_dates))
+                return event_time_prefix(event) == query_time
+            return event_time_prefix(event) == query_time
+        if not explicit_time:
             if allow_progressive:
                 # progressive aspectual pairs the splitter cannot parse (`野菜食べてない？` query
                 # vs `毎日野菜食べてる` memory): both surfaces reduce to the same stem once

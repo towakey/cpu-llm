@@ -4807,6 +4807,25 @@ game812_ok = (
     and game812_review_wo_echo == "商品レビューを投稿した。"
 )
 print("game812_ok:", game812_ok)
+
+# game813: wo-drop negative existence query(`在庫なかった？`)——explicit が write は記憶
+# できるのに casual negative query が honest fallback になり memory を denial していた。open
+# morphology は godan negative(`行かなかった`)と衝突するので、memory key oracle で境界が
+# 分かる場合だけ canonical が-form へ再 parse する
+post("在庫がなかった")
+game813_stock_echo = post("在庫なかった？")
+game813_stock_particle_echo = post("在庫がなかった？")
+post("昨日材料がなかった")
+game813_material_echo = post("昨日材料なかった？")
+game813_material_particle_echo = post("昨日材料がなかった？")
+game813_ok = (
+    srv.parse_event_write("在庫がなかった") == ("在庫", "在庫がなかった")
+    and game813_stock_echo == "在庫がなかった。"
+    and game813_stock_particle_echo == "在庫がなかった。"
+    and game813_material_echo == "昨日材料がなかった。"
+    and game813_material_particle_echo == "昨日材料がなかった。"
+)
+print("game813_ok:", game813_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7273,6 +7292,11 @@ result = {
     "game810_financial_composite_batch_ok": game810_ok,
     "game811_commerce_object_passive_ok": game811_ok,
     "game812_commerce_object_suru_compound_ok": game812_ok,
+    "game813_wodrop_negative_existence_query_ok": game813_ok,
+    "game813_stock_actual": game813_stock_echo,
+    "game813_stock_particle_actual": game813_stock_particle_echo,
+    "game813_material_actual": game813_material_echo,
+    "game813_material_particle_actual": game813_material_particle_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

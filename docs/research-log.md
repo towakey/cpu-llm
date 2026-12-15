@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #848: inverted-ack lying class 根治——correction opener 付き write が store するのに failure ack を返していた構造
+
+chaos probe(work シナリオ)で発見: `いや、ちょっと怒られた` が honest fallback
+(`すみません…答えられません`)を返しながら memory には `怒られた` が store されていた。
+ユーザーは「記録されていない」と信じるが後の query では echo される——ack と memory の
+不整合は inverted-ack lying class。scope は広い: `いや、映画見た`/`違う、X`/`うそ、X`/
+`やっぱり、X` 等 correction opener(CORRECTION_PREFIX_RE)付きの positive write 全般。
+
+机制: store は positive-correction fallback path(#624)が strip 後の content を parse して
+実行するが、ack/fallback を決める2つの gate(inverted-fallback 判定と ack_intent)は
+prefix 付きの original content を test するため parse 失敗→「未知の input」と误判。
+結果として memory は書かれるのに response は failure fallback になっていた。
+
+修正: positive_correction_fallback_write helper 化——store path と両 gate が同一の
+認識を共有。negative-form remainder(`いや、行ってない`)は correction pipeline の管轄で
+従来通り(target 無しなら fallback+非store で一貫)、parse 不能 input も fallback+非store で
+一貫。実際に correction target がある input は pipeline が先に処理するため無影響。
+
+event suite 1453 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #847: filtered-to-empty misleading denial の根治(verb/time/subject filter で候補が空になった時の過大 denial)
 
 chaos probe(health シナリオ)で発見: `昨日熱が出た` が記憶にある状態で `熱下がった？` と

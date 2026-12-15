@@ -7168,6 +7168,21 @@ def parse_event_write_discourse(content):
     return None
 
 
+def positive_correction_fallback_write(content):
+    # shared by the store path and the ack/intent gates: correction-prefixed positive
+    # truth-assertions (`いや、映画見た`) get stored as plain writes when no correction
+    # target resolves. every gate deciding ack-vs-fallback must recognize the same inputs —
+    # otherwise memory stores silently behind a failure ack (the user believes nothing was
+    # recorded, later queries echo it: inverted-ack lying class)
+    correction_prefixed = CORRECTION_PREFIX_RE.match(content.strip())
+    if not correction_prefixed:
+        return None
+    correction_rest = re.sub(r"^(?:(?:あの|あのー|えっと|えー|ええと|その|うーん|うん)[、。\s]*)+", "", correction_prefixed.group("rest"))
+    if re.search(r"(?:なかった|てない|ていない|でない|でいない|ないんだ)(?:の)?。?$", correction_rest.strip()):
+        return None
+    return parse_event_write_discourse(correction_rest)
+
+
 COUNT_QUANTITY_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])回")
 
 
@@ -9014,11 +9029,7 @@ def latest_user_memory_text(messages):
                 # (`いやー美味しかった`) keep their existing handling. negative-form remainders
                 # stay rejected — they are the pipeline's ambiguity-conservative domain.
                 # supersede of the corrected memory stays the documented design-level gap
-                correction_prefixed = CORRECTION_PREFIX_RE.match(content.strip())
-                if correction_prefixed:
-                    correction_rest = re.sub(r"^(?:(?:あの|あのー|えっと|えー|ええと|その|うーん|うん)[、。\s]*)+", "", correction_prefixed.group("rest"))
-                    if not re.search(r"(?:なかった|てない|ていない|でない|でいない|ないんだ)(?:の)?。?$", correction_rest.strip()):
-                        event_write = parse_event_write_discourse(correction_rest)
+                event_write = positive_correction_fallback_write(content)
             if event_write:
                 topic, event = event_write
                 write_experience_event(topic, event)
@@ -9701,7 +9712,7 @@ class Handler(BaseHTTPRequestHandler):
                             canonical_fact_echo = canonical_fact_text(query_key, fact_aspects)
                             if "\n応答: " in canonical_fact_echo and "◆" in canonical_fact_echo:
                                 unknown_reply = canonical_fact_echo.split("\n応答: ", 1)[1].split("◆", 1)[0]
-                    elif not is_fact_write(c) and not is_event_write_any(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c) and not parse_bare_favorite_correction(c):
+                    elif not is_fact_write(c) and not is_event_write_any(c) and not positive_correction_fallback_write(c) and not parse_event_correction(c) and not parse_postponement(c) and not parse_event_cancellation(c) and not parse_fact_retraction(c) and not parse_fact_replacement(c) and not parse_bare_favorite_correction(c):
                         # inverted fallback: inputs matching no known intent get honesty instead of garbage
                         unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
                     break
@@ -9711,7 +9722,7 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
-            ack_intent = bool(is_event_write_any(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user) or parse_bare_favorite_correction(last_user))
+            ack_intent = bool(is_event_write_any(last_user) or positive_correction_fallback_write(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user) or parse_bare_favorite_correction(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids
             # ungrounded free-form fragments and the generation cost entirely

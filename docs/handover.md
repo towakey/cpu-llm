@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#847時点)
+## 最新状態(2026-12-15、#848時点)
 
+- #848: **inverted-ack lying class 根治**——`いや、映画見た` 等 correction opener 付き positive write が memory に store されながら failure ack(`答えられません`)を返していた不整合。store path(positive-correction fallback)と ack/fallback gate の認識不一致が根因——positive_correction_fallback_write helper で共有化。`違う/うそ/やっぱり` opener 同様。negative remainder と parse 不能は fallback+非store で一貫を確認。event suite 1453 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #848/id未
 - #847: **filtered-to-empty misleading denial 根治**——`昨日熱が出た` 記憶下で `熱下がった？` が `熱の経験はまだ覚えていません` と偽っていた構造的クラス(verb/time/subject/polarity filter で候補が空になると index に記憶があるのに「全く無い」と主張)。filter 前の index hit を記録し、filtered-to-empty は honest fallback へ。真の空 index のみ従来 denial。pin 12件正当更新(misleading 固定だった corruption-era pin)。残件backlog: scoped denial(動詞限定「読んだ経験は無い」)と actual-date echo は設計級。event suite 1452 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #847/id766
 - #846: objectless payment 払い開通——`払った`/`現金で払った`/`コンビニで払った` が全て honest-None だった最高頻度 self-log 動詞の欠落修正(OBJECTLESS_ACTIVITY_VERBS 登録)。stem→te テーブルで `払ってない`/`まだ払ってない` negative completion まで開通。object-explicit 形(`千円払った`)は従来通り。event suite 1451 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #846/id765
 - #845: leading また strip+**duration-adverb topic guard**——`また買った`→`またを買った`、`10分早く着いた`→`10分早くに着いた` nonsense 修正。mid-また pin は corruption 修正に伴い正当更新。event suite 1450 keys false 0。ai-chat #845/id764

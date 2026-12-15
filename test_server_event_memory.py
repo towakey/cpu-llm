@@ -5747,6 +5747,28 @@ game847_ok = (
 )
 print("game847_filtered_denial_ok:", game847_ok)
 print("game847_actual:", game847_fallback, "|", game847_echo, "|", game847_absent)
+# game848: inverted-ack lying class — `いや、映画見た` with no correctable target STORED
+# the memory through the positive-correction fallback path but acked with the failure
+# fallback (`すみません…答えられません`), because the ack/intent gates tested the original
+# correction-prefixed content which parses nowhere. the user believed nothing was recorded
+# while later queries echoed it. fix: positive_correction_fallback_write shared helper —
+# store path and both gates recognize the same inputs. unparseable/negative remainders stay
+# consistent (fallback + no store)
+game848_before = sum(len(v) for k, v in srv.experience_index.items() if not k.startswith("__"))
+game848_ack = post("いや、寸劇を見た")
+game848_after_positive = sum(len(v) for k, v in srv.experience_index.items() if not k.startswith("__"))
+game848_echo = post("寸劇見た？")
+game848_negative_ack = post("いや、醸造してない")
+game848_after_negative = sum(len(v) for k, v in srv.experience_index.items() if not k.startswith("__"))
+game848_ok = (
+    game848_ack == "はい。"
+    and game848_after_positive == game848_before + 1
+    and game848_echo == "寸劇を見た。"
+    and game848_negative_ack.startswith("すみません")
+    and game848_after_negative == game848_after_positive
+)
+print("game848_inverted_ack_ok:", game848_ok)
+print("game848_actual:", game848_ack, "|", game848_echo, "|", game848_negative_ack)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8270,6 +8292,8 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game848_inverted_ack_ok": game848_ok,
+    "game848_debug": [game848_ack, game848_echo, game848_negative_ack, game848_before, game848_after_positive, game848_after_negative],
     "game847_filtered_denial_ok": game847_ok,
     "game846_objectless_payment_ok": game846_ok,
     "game845_adverb_fusion_ok": game845_ok,

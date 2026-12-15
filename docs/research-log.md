@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #766: ni-complement occurrence verbs(泊まった/はまった)——contraction particle inversion 修正
+
+travel probe で `ホテルに泊まった`/`渋滞にはまった` が honest-None——occurrence lexicon に両者なし。追加したところ particle-less contraction `ホテル泊まった` が `ホテルが泊まった` に canonical 化される lying-class corruption を fixture 段階で検出——泊まる/はまるは に-complement 必須で、が default だと意味 inversion(the hotel stayed??)。既存の per-verb-class mechanism(attainment は に default)を ni-complement class に拡張し修正。contraction/particle 両形で正しい canonical。echo loop 確認: `昨日ホテル泊まった？`→echo。`どこ泊まった？` where-query は scan-all movement が 行った のみ対象のため honest fallback——design-level backlog。
+
+validation: event suite 1372 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #765: parent-community companion batch(ママ友/パパ友/近所の人)+集まった occurrence
 
 social probe で発見: `ママ友とランチした`/`近所の人と話した` が honest-None——companion lexicon は友達/家族系で parent-community 語彙なし。子育て世帯では高頻度。`親戚が集まった`/`家族が集まった` も occurrence lexicon に 集まった なし。両方追加。echo loop 確認: `昨日親戚集まった？`→echo、`ママ友とランチした？`→echo。観測メモ: `昨日誰とランチした？` の who-query scan は当日の companion event を広く enumerate するため無関係 event(親戚が集まった)を混ぜて返す——noise であって lie ではないが retrieval 精度の design-level 課題として記録。

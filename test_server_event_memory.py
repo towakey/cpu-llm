@@ -4082,6 +4082,16 @@ game765_ok = (
     and srv.parse_event_write("昨日親戚が集まった") == ("親戚", "昨日親戚が集まった")
     and srv.parse_event_write("昨日親戚集まった") == ("親戚", "昨日親戚が集まった")
 )
+
+# game766: ni-complement occurrence verbs (泊まった/はまった) — contraction default が
+# inverted the meaning (`ホテルが泊まった` = the hotel stayed?? — lying-class nonsense)
+game766_ok = (
+    srv.parse_event_write("昨日ホテルに泊まった") == ("ホテル", "昨日ホテルに泊まった")
+    and srv.parse_event_write("昨日ホテル泊まった") == ("ホテル", "昨日ホテルに泊まった")
+    and srv.parse_event_write("昨日渋滞にはまった") == ("渋滞", "昨日渋滞にはまった")
+    and srv.parse_event_write("昨日渋滞はまった") == ("渋滞", "昨日渋滞にはまった")
+    and srv.parse_event_write("昨日電車遅れた") == ("電車", "昨日電車が遅れた")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6503,6 +6513,7 @@ result = {
     "game763_bare_adj_state_query_ok": game763_ok,
     "game764_symptom_condition_adj_ok": game764_ok,
     "game765_companion_gathering_ok": game765_ok,
+    "game766_ni_complement_occurrence_ok": game766_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

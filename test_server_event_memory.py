@@ -4443,6 +4443,14 @@ game794_ok = (
     game794_verbless is not None and game794_verbless[0] == "object_replace" and game794_verbless[3] == "スコーン"
     and game794_wrong is None
 )
+
+# game795: mid-position `もう` strip(`プレゼントもう買った`→topic `プレゼントもう` corruption)——
+# already-completion aspect は lead strip と同じ nuance-loss contract
+game795_ok = (
+    srv.parse_event_write("プレゼントもう買った") == ("プレゼント", "プレゼントを買った")
+    and srv.parse_event_write("宿題もうやった") == ("宿題", "宿題をやった")
+    and srv.parse_event_write("プレゼント買った") == ("プレゼント", "プレゼントを買った")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6892,6 +6900,7 @@ result = {
     "game792_mada_infix_negative_ok": game792_ok,
     "game793_casual_evaluative_ok": game793_ok,
     "game794_verbless_correction_ok": game794_ok,
+    "game795_mou_infix_positive_ok": game795_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

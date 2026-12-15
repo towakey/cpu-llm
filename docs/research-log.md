@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #796: timeless suru-negative correction ordering(`いや、整理しなかった`)
+
+#795 battery audit で発見: correction suite の `timeless_suru` が false——#778 で timeless suru-negative write を開けた際、`いや、整理しなかった` が negative-write correction path に先に捕捉され target_date None のまま返り、timeless_negative_correction の date inference を bypass していた latent regression。ack は出るが positive memory が残る correction integrity 違反。negative-write path を explicit-time のみに限定し、timeless は専用 path(単一 date inference)へ委譲。`いや、12日前整理しなかった` の explicit 形は同一結果を維持。
+
+validation: event suite 1400 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #795: mid-position `もう` corruption(positive completion)
+
+年末 errands chaos probe 発見: `クリスマスプレゼントもう買った`→topic `プレゼントもう`+nonsense canonical `プレゼントもうを買った`。already-completion `もう` は季節行事(プレゼント/準備/支払い)で超高頻度。mid-position completion-adverb strip(#605 系統)に `もう一度|もう` を追加——lead strip と同じ nuance-loss-no-inversion contract。初回 lookahead は godan-mu volitional の活用形 `読もうと思います` まで strip し既存 fixture が検出——`と/かと` 続きを除外し活用の もう を保護。
+
+validation: event suite 1400 bool keys false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。correction battery は pre-existing の `timeless_suru` failure(#778由来)を検出し #796 で修正——#796 battery で correction false 0 を確認。
+
 ## 2026-12-15 #794: verb-less object correction(`いや、マフィンじゃなくてスコーン`)
 
 correction-heavy chaos probe 発見: copula 省略の verb-less 形が全落ち——`XじゃなくてY` で Y が裸名詞。casual correction では copula 省略が普通。negated 検証(negated object が target の object と一致必須)が既に corruption 防止として機能しているため、copula 省略を許容しても安全性は同等。wrong object は reject 確認。

@@ -2660,6 +2660,13 @@ def _parse_event_write_impl(content):
     # contract (nuance lost, no semantic inversion). the preceding-char requirement keeps
     # start position for the lead strip
     content = re.sub(r"(.)(?:やっと|ようやく|ついに|遂に|結局)", r"\g<1>", content)
+    # mid-position `もう` (`プレゼントもう買った`): same fusion corruption class — topic
+    # `プレゼントもう` + nonsense canonical. already-completion aspect; the lead strip covers
+    # start position with the same nuance-loss-no-inversion contract. `もう一度` first in the
+    # alternation so the longer form wins. requirement: followed by a verb-like tail within
+    # a few chars — never inside compounds mid-word. `と`/`かと` are excluded: godan-mu
+    # volitionals (`読もうと思います`) carry もう as inflection, not the adverb
+    content = re.sub(r"(.)(?:もう一度|もう)(?!か?と)(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
     # ごはん→ご飯 script normalization: the は inside the hiragana form is a topic-charset
     # particle in every frame, so ALL ごはん writes either failed honest-None (`ごはんを食べた`)
     # or corrupted (`昼ごはん食べなかった` → topic `ご` + garbage canonical `今日ごをん…`).
@@ -5701,7 +5708,10 @@ def parse_event_correction(content):
         if negative:
             return replacement_correction(negative, compound.group("positive"))
     negative_write = parse_event_write(raw_rest)
-    if negative_write and event_is_negative(negative_write[1]):
+    # explicit-time negative corrections only: a timeless negative has no target date here,
+    # and taking this path would bypass timeless_negative_correction's date inference — the
+    # correction then acked but left the positive memory intact (`いや、整理しなかった`)
+    if negative_write and event_is_negative(negative_write[1]) and event_time_prefix(negative_write[1]):
         negative_topic, negative_event = negative_write
         positive_event = negative_correction_positive_candidate(negative_topic, negative_event)
         if positive_event:

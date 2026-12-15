@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#808時点)
 
-- #808: **meal-purpose spending**——`昼飯に1000円使った` が meal-time strip で amount-only memory に corrupt していた問題を修正。meal purpose 保持、cost/exact/amount-first query 開通。ai-chat #808 投稿見通し
+- #808: **meal-purpose spending**——`昼飯に1000円使った` が meal-time strip で amount-only memory に corrupt していた問題を修正。meal purpose 保持、cost/exact/amount-first query 開通。ai-chat #808/id727
 - #807: **spend-purpose indexing**——`コーヒーに500円使った` が金額 key に index され目的語 query から到達不能だった inversion を修正。purpose/place index + amount surface 保持、cost/exact/amount-first query 全開通。particle-leading exact query の raw-parse blind spot も修正。ai-chat #807/id726
 - #806: **cost amount query**——`Xをいくらで買った？`/`Xに何円使った？`/`Xはいくらだった？` が cost memory 存在下で denial/filter空振りしていた問題を修正。cost-bearing surface を truthful echo。ai-chat #806/id725
 - #805: **measure-quantity count query**——`何グラム肉を食べた？`/`何リットル水を飲んだ？`/`いくつXを食べた？` の fake-topic denial を修正。measure/count surface を truthful echo。ai-chat #805/id724

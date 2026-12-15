@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #833: compound batch 2(取り出す/差し入れる/受け渡す/換える/込む/上げる family)
+
+#832 の probe 継続で残存 steal を全数洗い出し: tail が既登録の複合動詞は全て corrupt していた(財布取り出した→財布取りを出した、書類差し入れた→書類差しを入れた、荷物受け渡した→荷物受けを渡した、布切り取った→布切りを取った、等18動詞)。corruption class の残り(取り出す/吐き出す/運び出す/持ち出す/掘り出す/追い出す/貸し出す/差し入れる/取り入れる/受け渡す/引き渡す/打ち消す/切り取る/読み取る/聞き取る/書き取る/仕切り直す/塗り直す/取り戻す)と、tail 未登録で pure gain の coverage class(換える系9動詞——乗り換える/着替える/言い換える/入れ替える/切り替える/塗り替える/履き替える/張り替える/作り替える、込む系6動詞、上げる系4動詞+仕上げる+思いつく)を一括登録。te-negative も全対応。追いつくは ni-particle(`バスに追いつく`)のため意図的除外——object frame だと `を追いついた` impossible canonical になる。書類 fixture は cumulative-suite rule 違反(既存 fixture の plan memory と衝突)で1度 fail——membership 断言に修正。
+
+validation: event suite 1437 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #832: compound-verb steal batch + concatenation guard
 
 probe で systematic corruption cluster 発見: 連用形+tail 複合動詞(思い出す/やり直す/見直す/取り消す/受け取る/差し出す/受け入れる/切り捨てる/食べ残す 等)が wrong boundary で分割され nonsense object+verb memory に corrupt(`思い出した`→`思いを出した`——`思い`は名词として存在せず impossible)。tail 動詞(出した/直した/残した/入れた/消した/捨てた 等)が drop-wo list に登録されている限り production class で、compound 側の登録がなければ全て steal される構造。

@@ -5382,6 +5382,50 @@ game832_ok = (
 print("game832_compound_steal_ok:", game832_ok)
 print("game832_negative_echo_actual:", game832_negative_echo)
 print("game832_negative_after_actual:", game832_negative_after)
+# game833: compound batch 2 — the remaining registered-tail compounds (取り出す/吐き出す/
+# 差し入れる/受け渡す/切り取る/読み取る/仕切り直す/…) plus safe coverage additions
+# (換える/込む/上げる families — tails absent from the drop-wo list, so registration is pure gain)
+post("まだ書類仕上げてない")
+game833_negative_echo = post("書類仕上げてない？")
+game833_bare_correction_ack = post("いや、仕上げた")
+game833_negative_after = post("書類仕上げてない？")
+game833_ok = (
+    srv.parse_event_write("財布取り出した") == ("財布", "財布を取り出した")
+    and srv.parse_event_write("布切り取った") == ("布", "布を切り取った")
+    and srv.parse_event_write("文字読み取った") == ("文字", "文字を読み取った")
+    and srv.parse_event_write("時間取り戻した") == ("時間", "時間を取り戻した")
+    and srv.parse_event_write("電車乗り換えた") == ("電車", "電車を乗り換えた")
+    and srv.parse_event_write("服着替えた") == ("服", "服を着替えた")
+    and srv.parse_event_write("アイデア思いついた") == ("アイデア", "アイデアを思いついた")
+    and srv.parse_event_write("まだ財布取り出してない") == ("財布", "財布を取り出してない")
+    and srv.parse_event_write("仕切り直した") is None
+    and srv.parse_event_write("取り出した") is None
+    and srv.parse_event_write("仕上げた") is None
+    and srv.parse_event_write("乗り換えた") is None
+    and srv.parse_event_write("まだ仕切り直してない") is None
+    and game833_negative_echo == "書類を仕上げてない。"
+    and game833_bare_correction_ack == "はい。"
+    and "書類を仕上げた" in srv.experience_index.get("書類", [])
+    and "書類を仕上げてない" not in srv.experience_index.get("書類", [])
+    and game833_negative_after == "書類を仕上げた。"
+)
+print("game833_compound_batch2_ok:", game833_ok)
+print("game833_p1:", srv.parse_event_write("財布取り出した"))
+print("game833_p2:", srv.parse_event_write("布切り取った"))
+print("game833_p3:", srv.parse_event_write("文字読み取った"))
+print("game833_p4:", srv.parse_event_write("時間取り戻した"))
+print("game833_p5:", srv.parse_event_write("電車乗り換えた"))
+print("game833_p6:", srv.parse_event_write("服着替えた"))
+print("game833_p7:", srv.parse_event_write("アイデア思いついた"))
+print("game833_p8:", srv.parse_event_write("まだ財布取り出してない"))
+print("game833_p9:", srv.parse_event_write("仕切り直した"))
+print("game833_p10:", srv.parse_event_write("取り出した"))
+print("game833_p11:", srv.parse_event_write("仕上げた"))
+print("game833_p12:", srv.parse_event_write("乗り換えた"))
+print("game833_p13:", srv.parse_event_write("まだ仕切り直してない"))
+print("game833_idx:", srv.experience_index.get("書類"))
+print("game833_negative_echo_actual:", game833_negative_echo)
+print("game833_negative_after_actual:", game833_negative_after)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7904,6 +7948,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game833_compound_batch2_ok": game833_ok,
     "game832_compound_steal_ok": game832_ok,
     "game830_uso_opener_ok": game830_ok,
     "game830_uso_positive_echo_actual": game830_uso_positive_echo,

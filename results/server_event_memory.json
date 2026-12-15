@@ -1472,6 +1472,7 @@
   "game828_negative_actual": "パソコンを直してない。",
   "game828_corrected_negative_actual": "パソコンを直した。",
   "game831_teneg_table_ok": true,
+  "game833_compound_batch2_ok": true,
   "game832_compound_steal_ok": true,
   "game830_uso_opener_ok": true,
   "game830_uso_positive_echo_actual": "出張した。",

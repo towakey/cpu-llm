@@ -7604,8 +7604,8 @@ def parse_count_experience_query(content):
     # 何回 but about object amount. exact numeric aggregation is unsupported; the counted
     # canonical surfaces themselves carry the answer (`リンゴを3個食べた`), so rewrite to the
     # plain experience query rather than fabricating a `何個リンゴ` topic denial
-    object_counter = r"(?:何個|何杯|何冊|何枚|何本|何曲|何種類)"
-    lead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?P<count>" + object_counter + r")(?P<rest>[^？]{1,15}?)[?？]", content.strip())
+    object_counter = r"(?:いくつ|何個|何杯|何冊|何枚|何本|何曲|何種類|何グラム|何キログラム|何リットル|何ミリリットル|何ページ|何カロリー|何キロカロリー|何メートル|何キロメートル|何キロ)"
+    lead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?P<count>" + object_counter + r")(?:の)?(?P<rest>[^？]{1,15}?)[?？]", content.strip())
     if lead and lead.group("rest"):
         return parse_experience_casual_query((lead.group("time") or "") + lead.group("rest") + "？")
     infix_object = re.fullmatch(r"(?P<head>.+?を)(?P<count>" + object_counter + r")(?P<tail>[^？]{1,15}?)[?？]", content.strip())

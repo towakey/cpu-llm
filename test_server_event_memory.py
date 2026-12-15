@@ -4622,6 +4622,30 @@ game804_ok = (
     and game804_cup_lead == "ジャスミン茶を3杯飲んだ。"
 )
 print("game804_ok:", game804_ok)
+
+# game805: measure-quantity count query(`何グラム肉を食べた？`)——object counter と同じ
+# fabrication denial。measure surface 自体が answer を持つので plain experience rewrite。
+# いくつ も object count question として同じ経路に載せる
+post("豚肉を400グラム食べた")
+game805_gram_lead = post("何グラム豚肉を食べた？")
+game805_gram_infix = post("豚肉を何グラム食べた？")
+game805_gram_wodrop = post("豚肉何グラム食べた？")
+post("トマトジュースを2リットル飲んだ")
+game805_liter_lead = post("何リットルトマトジュースを飲んだ？")
+game805_ikutsu = post("いくつ梨を食べた？")
+game805_ok = (
+    srv.parse_count_experience_query("何グラム豚肉を食べた？") == "豚肉"
+    and srv.parse_count_experience_query("豚肉を何グラム食べた？") == "豚肉"
+    and srv.parse_count_experience_query("何リットルトマトジュースを飲んだ？") == "トマトジュース"
+    and srv.parse_count_experience_query("いくつ梨を食べた？") == "梨"
+    and srv.parse_count_experience_query("何ページの本を読んだ？") == "本"
+    and game805_gram_lead == "豚肉を400グラム食べた。"
+    and game805_gram_infix == "豚肉を400グラム食べた。"
+    and game805_gram_wodrop == "豚肉を400グラム食べた。"
+    and game805_liter_lead == "トマトジュースを2リットル飲んだ。"
+    and game805_ikutsu == "梨を3個食べた。"
+)
+print("game805_ok:", game805_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7080,6 +7104,7 @@ result = {
     "game802_attributive_measure_head_ok": game802_ok,
     "game803_attributive_object_counter_ok": game803_ok,
     "game804_object_quantity_count_query_ok": game804_ok,
+    "game805_measure_quantity_count_query_ok": game805_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

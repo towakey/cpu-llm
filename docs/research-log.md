@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #805: measure-quantity count query(`何グラム肉を食べた？`)
+
+#804 と同じ fabrication denial が measure quantity にも残っていた: `何グラム豚肉を食べた？`/`何リットルトマトジュースを飲んだ？` が `何グラム豚肉` などの fake topic で memory 存在下 denial。measure surface 自体が answer を持つため plain experience query へ rewrite。対象はグラム/キログラム/リットル/ミリリットル/ページ/カロリー/キロカロリー/メートル/キロメートル/キロ。object count query には `いくつ` も追加し、`何ページの本を読んだ？` の attributive の形も plain object query へ rewriteする。infix/wo-drop infix も object counter と同じ経路。
+
+validation: event suite 1409 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #804: object-quantity count query(`何個リンゴを食べた？`)
 
 #803 で object count write が開いたことで query 側の lying-by-omission が露出: `何個リンゴを食べた？`/`リンゴを何個食べた？` は count lead を持たず、`何個リンゴ` を topic fabrication して memory 存在下で denial していた。numeric aggregation はまだ unsupported だが、counted canonical surface(`リンゴを3個食べた`)自体が answer を含むため、何回 query と同じ方針で plain experience query へ rewrite。lead/timelead/infix/wo-drop infix を対象化し、対象 counter は個/杯/冊/枚/本/曲/種類。write memory がある時は counted surface を truthful echo、無い時は従来通り honest unknown。

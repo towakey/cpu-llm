@@ -7616,6 +7616,13 @@ def parse_count_experience_query(content):
         parsed_body = parse_event_write(infix_wodrop_object.group("head") + infix_wodrop_object.group("tail"))
         if parsed_body:
             return parse_experience_casual_query(parsed_body[1] + "？")
+    # cost amount questions (`コーヒーをいくらで買った？`/`コーヒーに何円使った？`) —
+    # the purchase/spend surface carries the amount. as with count questions the topic
+    # experience answer is the truthful answer carrier; extracting no topic fabricates
+    # fragments like `買い` and denies memories that exist
+    cost = re.fullmatch(r"(?:" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:を|に|で|は)?(?:いくら|何円)(?:で)?(?P<tail>[^？]{0,15}?)[?？]", content.strip())
+    if cost:
+        return cost.group("topic")
     return None
 
 
@@ -7736,6 +7743,13 @@ def casual_structured_query_body(content):
     content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", content)
     if re.match(r"^(?:どうして|何で|なんで)[、]?", content):
         content = re.sub(r"の(?:ですか)?[?？]$", "？", content)
+    # cost questions resolve to the topic-level experience answer. keeping the verb here lets
+    # the positive filter compare a cost-stripped surface against the cost-bearing memory and
+    # empty an existing answer (`コーヒーを500円で買った` vs `コーヒーを買った？` is safe, but
+    # `Xに使った` has no faithful action rewrite at all)
+    cost = re.fullmatch(r"(?:" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:を|に|で|は)?(?:いくら|何円)(?:で)?(?P<tail>[^？]{0,15}?)[?？]", content)
+    if cost:
+        return cost.group("topic") + "？"
     # inverted when-queries (`映画見たのいつだっけ？`/`映画いつ見た？`) resolve to the topic, but
     # the positive-confirmation filter would otherwise match the mangled interrogative surface
     # against events and empty the result — a lying response. rewrite to the canonical body

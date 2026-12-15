@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #806: cost amount query(`いくらで買った？`/`何円使った？`)
+
+money probe で query 側の lying-by-omission を発見: `コーヒーを500円で買った`/`500円のコーヒーを買った` があっても `コーヒーをいくらで買った？` は structured positive filter が cost 付き memory を落として denial、wo-drop form も fake topic になり得た。cost amount query は numeric extraction ではなく topic experience answer へ rewriteし、cost-bearing surface 自体を truthful echo する。対象は `Xを/は/いくらで買った？`、`Xに何円使った？`、`Xはいくらだった？` 系。structured query body も bare topic に戻し、cost で増減しない action filter の false exclusion を防ぐ。回答は purchase/price surface に金額が明示される。
+
+validation: event suite 1410 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #805: measure-quantity count query(`何グラム肉を食べた？`)
 
 #804 と同じ fabrication denial が measure quantity にも残っていた: `何グラム豚肉を食べた？`/`何リットルトマトジュースを飲んだ？` が `何グラム豚肉` などの fake topic で memory 存在下 denial。measure surface 自体が answer を持つため plain experience query へ rewrite。対象はグラム/キログラム/リットル/ミリリットル/ページ/カロリー/キロカロリー/メートル/キロメートル/キロ。object count query には `いくつ` も追加し、`何ページの本を読んだ？` の attributive の形も plain object query へ rewriteする。infix/wo-drop infix も object counter と同じ経路。

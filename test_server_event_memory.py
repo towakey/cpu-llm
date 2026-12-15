@@ -4646,6 +4646,28 @@ game805_ok = (
     and game805_ikutsu == "梨を3個食べた。"
 )
 print("game805_ok:", game805_ok)
+
+# game806: cost amount query(`いくらで買った？`/`何円使った？`)——cost surface 自体が
+# answer を持つのに、を-form は structured positive filter が cost 付き memory を落として
+# denial していた。topic experience answer へ rewriteし、filter body も bare topic に戻す
+post("エスプレッソを600円で買った")
+game806_cost_wo = post("エスプレッソをいくらで買った？")
+game806_cost_wodrop = post("エスプレッソいくらで買った？")
+game806_cost_spend = post("エスプレッソに何円使った？")
+post("700円のカプチーノを買った")
+game806_price_state = post("カプチーノはいくらだった？")
+game806_price_buy = post("カプチーノをいくらで買った？")
+game806_ok = (
+    srv.parse_count_experience_query("エスプレッソをいくらで買った？") == "エスプレッソ"
+    and srv.parse_count_experience_query("エスプレッソに何円使った？") == "エスプレッソ"
+    and srv.parse_count_experience_query("カプチーノはいくらだった？") == "カプチーノ"
+    and game806_cost_wo == "エスプレッソを600円で買った。"
+    and game806_cost_wodrop == "エスプレッソを600円で買った。"
+    and game806_cost_spend == "エスプレッソを600円で買った。"
+    and game806_price_state == "700円のカプチーノを買った。"
+    and game806_price_buy == "700円のカプチーノを買った。"
+)
+print("game806_ok:", game806_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7105,6 +7127,7 @@ result = {
     "game803_attributive_object_counter_ok": game803_ok,
     "game804_object_quantity_count_query_ok": game804_ok,
     "game805_measure_quantity_count_query_ok": game805_ok,
+    "game806_cost_amount_query_ok": game806_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

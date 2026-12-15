@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #776: pronoun-topic cancellation resolution——`それはやめた` の stale-plan lying 修正
+
+interaction-focused chaos probe で発見: plan write 直後の `それはやめた`——cancellation frame は topic `それ` で candidate lookup し empty→None、write path に fallthrough して object-anaphora resolution(#771)が `歯医者をやめた` を新規 event として store——**plan は残り garbage event が増える二重 corruption(stale-plan lying)**。user-visible impact 大: 予定キャンセルの自然な会話形が全て嘘になる。修正: active_cancel の pronoun topic を write-adjacent referent(scan 存在検証済み)で resolve してから candidate lookup——habit-quitting(`タバコをやめた`)は topic が pronoun ではないため untouched 確認。loop 検証: cancel 後 `明日の予定は？`→空、`歯医者行く？`→absence truthful echo。
+
+validation: event suite 1381 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。併せて `やっぱり日曜に変えた` supersede が flow で正しく redate することを再確認(#773 fix の実運用検証)。`それはやっぱりやめた` filler-infix variant は minor backlog。
+
 ## 2026-12-15 #775: よかった/よくなかった eval lexicon
 
 chaos probe round 5(family scenario)で発見: `それはよかった`——最高頻度の evaluative adjective が lexicon に無く honest fallback。relief-exclamation との ambiguity は ep-marked 必須の frame design で既に解消済み(bare `よかった` は topic なしで reject——正しい)。よくなかった/良くなかった/よかった/良かった 追加。併せて probe 発見の backlog 記録: `みんなでXを食べに行った` の purpose-movement+group-manner 複合は canonical は verbatim 正しいが index key に manner 融合——aspect mismatch と合わせて design-level。

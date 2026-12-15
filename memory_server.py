@@ -4989,6 +4989,13 @@ def parse_event_cancellation(content):
         active_cancel = None
     if active_cancel and (active_cancel.group("verb").startswith("キャンセル") or decision_prefix or prefix or active_cancel.group("ac_part")):
         ac_topic = active_cancel.group("topic")
+        # pronoun-topic cancellation (`それはやめた` right after a plan write): without resolution
+        # the candidate lookup under `それ` finds nothing, the write path then stores a garbage
+        # `Xをやめた` event, and the plan survives — a stale-plan lying. the write-adjacent event
+        # is scan-verified, so resolving it restates what the user just told us; habit-quitting
+        # (`タバコをやめた`) is untouched because its topic is never a pronoun
+        if ac_topic in ("それ", "あれ", "これ", "そいつ") and DISCOURSE_WRITE_ADJACENT_EVENT:
+            ac_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT) or ac_topic
         ac_candidates = [e for e in (experience_index.get(ac_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
         ac_groups = {}
         for event in ac_candidates:

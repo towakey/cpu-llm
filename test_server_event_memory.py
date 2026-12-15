@@ -4216,6 +4216,23 @@ game775_ok = (
     and srv.parse_event_write("映画はよくなかった") == ("映画", "映画はよくなかった")
     and srv.parse_event_write("よかった") is None
 )
+
+# game776: pronoun-topic cancellation resolution — `それはやめた` right after a plan write must
+# cancel the plan, not fall through to the write path storing a garbage `Xをやめた` event while
+# the plan survives (stale-plan lying). habit-quitting (`タバコをやめた`) untouched
+game776_saved = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+game776_saved_idx2 = dict((k2, list(v2)) for k2, v2 in srv.experience_index.items() if k2 == "ゲーム776用歯医者")
+srv.experience_index["ゲーム776用歯医者"] = ["明日ゲーム776用歯医者に行く予定"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "明日ゲーム776用歯医者に行く予定"
+game776_result = srv.parse_event_cancellation("それはやめた")
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game776_saved
+if not game776_result:
+    srv.experience_index["ゲーム776用歯医者"] = game776_saved_idx2.get("ゲーム776用歯医者", [])
+game776_ok = (
+    game776_result is not None
+    and any("ゲーム776用歯医者" in e for e in game776_result[1])
+    and srv.parse_event_write("タバコをやめた") is not None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6646,6 +6663,7 @@ result = {
     "game773_supersede_past_pollution_ok": game773_ok,
     "game774_crowding_companion_ok": game774_ok,
     "game775_yokatta_eval_ok": game775_ok,
+    "game776_pronoun_cancel_ok": game776_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

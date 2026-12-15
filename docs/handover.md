@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#831時点)
+## 最新状態(2026-12-15、#832時点)
 
+- #832: **compound-verb steal batch + concatenation guard**——連用形+tail 複合動詞の systematic corruption(思い出した→思いを出した 等)を compound 登録+exact concatenation guard で根治。object 付きは longest-first で正開通、bare objectless は guard で honest-None。suru guard は compound-only set(練習した等の兼用衝突回避)。乾かす/残す/壊す/申し込む/届ける/履く/着る も開通。event suite 1436 keys false 0。ai-chat #832/id 見通し
 - #831: te-negative table batch(入れて/断って/捨てて)——`まだ予約入れてない`/`まだ誘い断ってない`/`まだゴミ捨ててない` 開通、query/correction loop 無改変完通。`乗って`は ni-particle 動詞で意図的除外。event suite 1435 keys false 0。ai-chat #831/id750
 - #830: **うそ correction opener**——`うそ、直した`/`嘘、直した` が leading strip と prefix 要件の interaction で全落ちしていたのを marker 一本化で修正。negative direction(`うそ、行ってない`)と polarity flip-flop chain も開通。`嘘をついた` content use 無影響、bare `嘘` delete 無退行。event suite 1434 keys false 0。ai-chat #830/id749
 - #829: **compound verb 売り切れる corruption 修正**——`パン売り切れた`→`パン売りが切れた` nonsense を複合動詞登録+guard で修正(#722 の occurrence 版)。te-negative も同時開通。`品切れた` corruption guard、`息切れた`/`電球切れた` 影響なし。event suite 1433 keys false 0。ai-chat #829/id748

@@ -5344,6 +5344,44 @@ game831_ok = (
 print("game831_teneg_table_ok:", game831_ok)
 print("game831_negative_echo_actual:", game831_negative_echo)
 print("game831_negative_after_actual:", game831_negative_after)
+# game832: compound-verb steal batch — continuative-stem+tail compounds (思い出す/やり直す/
+# 取り消す/受け取る/…) were split at the wrong boundary into nonsense object+verb memories
+# (`思い出した` -> `思いを出した`). registering the compound makes object inputs correct; for
+# bare objectless inputs regex backtracking still stole via the tail action, so exact
+# concatenation guards reject them in both the drop-wo and suru frames (topic+action == a
+# registered compound means there is no object — the parse is a segmentation artifact)
+post("まだ試合申し込んでない")
+game832_negative_echo = post("試合申し込んでない？")
+game832_bare_correction_ack = post("いや、申し込んだ")
+game832_negative_after = post("試合申し込んでない？")
+game832_ok = (
+    srv.parse_event_write("思い出した") is None
+    and srv.parse_event_write("やり直した") is None
+    and srv.parse_event_write("見直した") is None
+    and srv.parse_event_write("食べ残した") is None
+    and srv.parse_event_write("読み返した") is None
+    and srv.parse_event_write("差し出した") is None
+    and srv.parse_event_write("まだ思い出してない") is None
+    and srv.parse_event_write("宿題やり直した") == ("宿題", "宿題をやり直した")
+    and srv.parse_event_write("座席取り消した") == ("座席", "座席を取り消した")
+    and srv.parse_event_write("まだ座席取り消してない") == ("座席", "座席を取り消してない")
+    and srv.parse_event_write("ご飯食べ残した") == ("ご飯", "ご飯を食べ残した")
+    and srv.parse_event_write("髪乾かした") == ("髪", "髪を乾かした")
+    and srv.parse_event_write("メモ残した") == ("メモ", "メモを残した")
+    and srv.parse_event_write("靴履いた") == ("靴", "靴を履いた")
+    and srv.parse_event_write("服着た") == ("服", "服を着た")
+    and srv.parse_event_write("荷物届けた") == ("荷物", "荷物を届けた")
+    and srv.parse_event_write("掃除した") == ("掃除", "掃除した")
+    and srv.parse_event_write("練習した") == ("練習", "練習した")
+    and srv.parse_event_write("まだ練習してない") == ("練習", "練習してない")
+    and game832_negative_echo == "試合を申し込んでない。"
+    and game832_bare_correction_ack == "はい。"
+    and srv.experience_index.get("試合") == ["試合を申し込んだ"]
+    and game832_negative_after == "試合を申し込んだ。"
+)
+print("game832_compound_steal_ok:", game832_ok)
+print("game832_negative_echo_actual:", game832_negative_echo)
+print("game832_negative_after_actual:", game832_negative_after)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7866,6 +7904,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game832_compound_steal_ok": game832_ok,
     "game830_uso_opener_ok": game830_ok,
     "game830_uso_positive_echo_actual": game830_uso_positive_echo,
     "game830_uso_negative_echo_actual": game830_uso_negative_echo,

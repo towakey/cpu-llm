@@ -815,6 +815,12 @@ EVENT_DROP_WO_ACTIONS = (
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
     "かきました", "かいた",
     "出しました", "出した", "休みました", "休んだ",
+    "取り消しました", "取り消した", "乾かしました", "乾かした", "残しました", "残した",
+    "食べ残しました", "食べ残した", "申し込みました", "申し込んだ", "届けました", "届けた",
+    "履きました", "履いた", "着ました", "着た", "思い出しました", "思い出した",
+    "やり直しました", "やり直した", "見直しました", "見直した", "書き直しました", "書き直した",
+    "読み直しました", "読み直した", "作り直しました", "作り直した", "受け入れました", "受け入れた",
+    "切り捨てました", "切り捨てた", "差し出しました", "差し出した",
     "引きました", "引いた",
     "焦がしました", "焦がした", "炊きました", "炊いた",
     "倒しました", "倒した", "集めました", "集めた",
@@ -857,9 +863,54 @@ EVENT_DROP_WO_TENEG_TE = {
     "払って", "下ろして", "測って", "染めて", "かけて", "出して", "直して", "焦がして", "倒して", "回して", "見逃して",
     "更新して", "練習して", "現像して", "完成して", "弾いて", "描いて", "落として", "変えて",
     "運転して", "貸して", "借りて", "畳んで", "敷いて", "剃って", "降りて", "拾って", "キャンセルして", "変更して", "茹でて", "蒸して", "炒めて", "煮て", "揚げて", "浸して", "取り込んで", "掃いて", "絞って", "叩いて", "止めて", "選んで", "詰めて", "辞めて", "決めて", "入れて", "断って", "捨てて",
+    "取り消して", "受け取って", "壊して", "乾かして", "残して", "食べ残して", "振り込んで",
+    "届けて", "履いて", "着て", "申し込んで", "思い出して", "やり直して", "見直して",
+    "書き直して", "読み直して", "作り直して", "受け入れて", "切り捨てて", "差し出して",
 }
 EVENT_DROP_WO_ACTIONS = EVENT_DROP_WO_ACTIONS + tuple(
     te + suffix for te in sorted(EVENT_DROP_WO_TENEG_TE) for suffix in ("ない", "いない")
+)
+# bare compound-verb steal guard: for an objectless input like `思い出した` the lazy topic
+# backtracks into stem+tail (`思い`+`出した`) even though the compound is registered, because
+# the topic requires >= 1 char. the concatenation test is exact: if topic+action is itself a
+# registered action the input was the bare compound — objectless — and the object parse is a
+# segmentation artifact. zero false positives by construction: a real object input never has
+# topic+action exactly equal to a verb. composite-frame verbs (handled with objects by their
+# own frame) are included so their bare forms reject too
+DROP_WO_COMPOSITE_FRAME_VERBS = (
+    "こぼしました", "こぼした", "引き出しました", "引き出した", "返品しました", "返品した",
+    "振り込みました", "振り込んだ", "読み返しました", "読み返した", "読み終わりました", "読み終わった",
+    "見直しました", "見直した", "やり直しました", "やり直した", "かけ直しました", "かけ直した",
+    "書き直しました", "書き直した", "作り直しました", "作り直した", "聞き返しました", "聞き返した",
+    "言い直しました", "言い直した", "飲み忘れました", "飲み忘れた", "食べ過ぎました", "食べ過ぎた",
+    "飲み過ぎました", "飲み過ぎた", "使いすぎました", "使いすぎた", "使い過ぎました", "使い過ぎた",
+    "食べ終わりました", "食べ終わった", "飲み終わりました", "飲み終わった", "見終わりました", "見終わった",
+    "買い忘れました", "買い忘れた", "買い足しました", "買い足した", "出し忘れました", "出し忘れた",
+    "炊き忘れました", "炊き忘れた", "間違えました", "間違えた",
+)
+DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
+# compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set
+# because an exact concatenation there implies objectless input, but the suru frame legitimately
+# parses bare suru nouns that are ALSO object verbs (`練習した`/`変更してない`) — those must not
+# reject. only stems that are never suru nouns belong here: the registered compound verbs
+# (思い出す/やり直す/…) whose `Xした` surface is one verb, never noun+する
+DROP_WO_COMPOUND_ONLY_POSITIVE = (
+    "取り消しました", "取り消した", "乾かしました", "乾かした", "残しました", "残した",
+    "食べ残しました", "食べ残した", "申し込みました", "申し込んだ", "届けました", "届けた",
+    "履きました", "履いた", "着ました", "着た", "思い出しました", "思い出した",
+    "やり直しました", "やり直した", "見直しました", "見直した", "書き直しました", "書き直した",
+    "読み直しました", "読み直した", "作り直しました", "作り直した", "受け入れました", "受け入れた",
+    "切り捨てました", "切り捨てた", "差し出しました", "差し出した",
+)
+DROP_WO_COMPOUND_ONLY_TE = (
+    "取り消して", "受け取って", "壊して", "乾かして", "残して", "食べ残して", "振り込んで",
+    "届けて", "履いて", "着て", "申し込んで", "思い出して", "やり直して", "見直して",
+    "書き直して", "読み直して", "作り直して", "受け入れて", "切り捨てて", "差し出して",
+)
+DROP_WO_COMPOUND_ONLY_SET = (
+    frozenset(DROP_WO_COMPOUND_ONLY_POSITIVE)
+    | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
+    | frozenset(te + suffix for te in DROP_WO_COMPOUND_ONLY_TE for suffix in ("ない", "いない"))
 )
 
 # hiragana wo-drop actions canonicalize to their kanji forms so a hiragana write
@@ -3938,6 +3989,11 @@ def _parse_event_write_impl(content):
         # (`りんごとみかん` compounds end in a noun, so they are unaffected)
         if drop_wo and drop_wo.group("topic").endswith("と"):
             drop_wo = None
+        # bare compound-verb steal (`思い出した` -> topic `思い`+`出した` — nonsense `思いを出した`):
+        # the whole surface is one compound verb, so there is no object; honest-None beats the
+        # corrupted memory. object inputs (`宿題やり直した`) never concatenate to a bare verb
+        if drop_wo and (drop_wo.group("topic") + drop_wo.group("action")) in DROP_WO_COMPOUND_GUARD_SET:
+            drop_wo = None
         # benefactive/auxiliary constructions (`奢ってもらった`): a te/de-ending "topic" is the
         # te-form of a verb, never a noun object — the benefactive reading is unsupported, so
         # reject instead of storing the nonsense `奢ってをもらった` surface
@@ -4043,6 +4099,12 @@ def _parse_event_write_impl(content):
         # bare masu-form transitives (`読みました`) otherwise split as topic `読みま` + `した`;
         # a real suru noun ending in bare ま is vanishingly rare compared with that corruption
         if suru and suru.group("action") == "した" and suru.group("topic").endswith("ま"):
+            suru = None
+        # bare compound-verb steal, suru edition (`思い出した` -> suru topic `思い出`): the whole
+        # surface is one compound verb (objectless), so the suru parse is a stem-concatenation
+        # artifact. same exact-concatenation test as the drop-wo guard — real suru nouns
+        # (`練習した`/`掃除した`) are not object-taking drop-wo verbs, so they never collide
+        if suru and suru.group("action") in ("した", "しました", "してない", "していない") and (suru.group("topic") + suru.group("action")) in DROP_WO_COMPOUND_ONLY_SET:
             suru = None
         # unextracted companion/coordination particles in a suru topic mean the optional
         # adjunct patterns failed (`友達や家族と話した`); do not index that fused noun phrase

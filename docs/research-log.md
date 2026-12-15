@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #832: compound-verb steal batch + concatenation guard
+
+probe で systematic corruption cluster 発見: 連用形+tail 複合動詞(思い出す/やり直す/見直す/取り消す/受け取る/差し出す/受け入れる/切り捨てる/食べ残す 等)が wrong boundary で分割され nonsense object+verb memory に corrupt(`思い出した`→`思いを出した`——`思い`は名词として存在せず impossible)。tail 動詞(出した/直した/残した/入れた/消した/捨てた 等)が drop-wo list に登録されている限り production class で、compound 側の登録がなければ全て steal される構造。
+
+修正は2層: (1)compound verb の登録——regex は longest-first sort 済みなので object 付き input(`宿題やり直した`/`座席取り消した`)は正しい segmentation が自動で勝つ。(2)bare objectless input(`思い出した`)は regex backtracking で tail action が steal し続けるため exact concatenation guard を drop-wo/suru 両 frame に追加——topic+action の連結が登録動詞と一致する=input 全体が objectless compound=object parse は segmentation artifact。構造上 false positive ゼロ(object 付き input の連結が動詞と一致することはない)。suru guard は compound-only set に限定——`練習した`/`変更してない` のような legit suru 名詞兼 object 動詞との衝突を回避(初回実装は `練習した` regression を起こし probe で検出)。composite frame(#810 系)の動詞も guard set に包含し bare `読み返した` 等を reject。
+
+併せて開通: 乾かす/残す/壊すの positive+te-negative(suru-hijack 解消)、申し込む/届ける/履く/着るの object 開通、取り消し/受け取り/食べ残し loop。`思い出した` 等 bare objectless は honest-None(object 不明の episodic memory は保持しない設計と整合)。`電車乗ってない` は ni-particle 動詞で意図的除外継続。残件: 取り出す/差し入れる/受け渡す/切り取る 等の同クラス compound(#833 batch)、追いつく等 ni-particle compound。
+
+validation: event suite 1436 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #831: te-negative table batch(入れて/断って/捨てて)
 
 probe で negative-completion query の asymmetric coverage 発見: を-form `予約を入れてない？` は positive memory を truthful echo するのに wo-drop `予約入れてない？` は honest fallback——write 側も `まだ予約入れてない` が honest-None。positive(入れた/断った/捨てた)は全て parse 済みで te-form のみ欠けていた。table 追加で write/query/correction loop は generic mechanism で無改変開通(bare `いや、入れた` supersede 含む)。`乗って` は ni-particle 動詞(電車に乗る)のため意図的除外——drop-wo object frame に入れると `を乗ってない` impossible canonical になる。残件: 申し込む(positive 自体未対応——複合動詞登録が必要)。

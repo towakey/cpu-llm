@@ -3376,7 +3376,7 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
     # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった)(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった)(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -4950,7 +4950,7 @@ def parse_event_cancellation(content):
     normalized = normalize_event_text(text)
     # the topic particle is optional: normalize strips the は after leading time words
     # (`来週の水曜日は無理になった` -> `来週の水曜日無理になった`) before this regex sees it
-    muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?無理になった(?:よ|ね|の)?。?", normalized)
+    muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?(?:無理になった|ダメになった|だめになった)(?:よ|ね|の)?。?", normalized)
     if muri and muri.group("topic") and (re.fullmatch(EVENT_TIME_PATTERN, muri.group("topic")) or re.fullmatch(r"[月火水木金土日]曜日?", muri.group("topic"))):
         return time_scoped_plan_cancel(muri.group("topic"))
     # pronoun-topic `それは無理になった` — same resolution reasoning as the active-cancel below:

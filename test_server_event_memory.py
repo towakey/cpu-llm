@@ -4295,6 +4295,21 @@ game781_ok = (
     and "ゲーム781用美容院" in game781_led[1]
     and srv.parse_postponement("カレーにした") is None
 )
+
+# game782: 無事だった na-adj eval(health/travel の安堵 eval——ep-marked のみ)と
+# ダメになった cancellation variant
+game782_saved4 = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+game782_prior = list(srv.experience_index.get("ゲーム782用歯医者", []))
+srv.experience_index["ゲーム782用歯医者"] = game782_prior + ["明日ゲーム782用歯医者に行く予定"]
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "明日ゲーム782用歯医者に行く予定"
+game782_dame = srv.parse_event_cancellation("それはダメになった")
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game782_saved4
+srv.experience_index["ゲーム782用歯医者"] = game782_prior
+game782_ok = (
+    srv.parse_event_write("手術は無事だった") == ("手術", "手術は無事だった")
+    and srv.parse_event_write("無事だった") is None
+    and game782_dame is not None and any("ゲーム782用歯医者" in e for e in game782_dame[1])
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6731,6 +6746,7 @@ result = {
     "game779_suru_negative_mo_ok": game779_ok,
     "game780_taoreta_ha_negative_ok": game780_ok,
     "game781_nishita_redate_ok": game781_ok,
+    "game782_buji_dame_ok": game782_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

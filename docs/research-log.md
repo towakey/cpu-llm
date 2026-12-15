@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #782: 無事だった na-adj eval + ダメになった cancellation variant
+
+probe 発見の小物 batch: `手術は無事だった`(health/travel の安堵 eval——na-adj は初)と `それはダメになった`(muri variant)。bare `無事だった` は topic なし honest-None 維持。#781 probe で確定した purpose-movement aspect mismatch(`出しに行った`→`出した？` 到達不能)は matcher が多層分散のため design-level と判断——verbatim 記憶を崩す canonicalization は corruption リスクで不採用、matcher 側の stem-aware 再設計が必要で handover 最優先 backlog に記載。
+
+validation: event suite 1387 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #781: `にした` redate variant
 
 travel planning probe で発見: `やっぱり沖縄は5月にした`——decision 形は casual redate の自然な variant だが verb lexicon に無く honest fallback。postpone regex に した|しました 追加。安全性は不変: newtime は time pattern 必須(`カレーにした` は非 time で不適合——decision 本来義と衝突しない)+exactly-one-future-candidate gate。併せて発見した pre-existing 制限を backlog 記録: range time(来週)の plan は stored_event_dates が空で postponable 判定に乗らない、月のみ表現(5月)は time pattern 外。

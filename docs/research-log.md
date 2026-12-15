@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #829: compound verb 売り切れる corruption
+
+probe で corruption 発見: `パン売り切れた` が lazy topic backtrack で `パン売りが切れた` nonsense canonical に corrupt(売り切れる は単一の複合動詞で、subject は商品)。#722 見つけると同じ複合動詞クラスの occurrence 版。verb list に 売り切れた/売り切れました/売り切れてない/売り切れていない を追加——lazy topic は最短一致なので正しい segmentation(パン+売り切れた)が常に勝ち、topic+売り segmentation は bare `売り切れた` のような subjectless input でのみ現れる。後者は guard(売り/品 suffix + bare 切れ verb——実在名詞組合せなし)で honest-None 化。`品切れた` も同クラス corruption だったため同じ guard で遮断。`息切れた`(息が切れた=valid)と `電球切れた`/`紐切れた` は影響なし。te-negative completion(`まだチケット売り切れてない`)も同時開通し query/correction loop 完通(bare `いや、売り切れた` で supersede)。
+
+validation: event suite 1433 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #828: suru-hijack guard + occurrence batch 3
 
 negative-state probe で latent corruption を発見: `ゴミ出してない`/`パソコン直してない`/`洗濯物干してない` が suru-negative frame に stem-concatenation topic(`ゴミ出`/`パソコン直`)で hijack され、object negative として到達不能な memory になっていた。根因: negative pipeline の gate が `してない` ending を全捕捉する一方、object te-negative は positive drop-wo frame(te table が EVENT_DROP_WO_ACTIONS に畳み込まれる)依存で、`X<し-stem>してない` は suru frame が先に掴む。`料理焦がしてない` は topic charset が が を除外するため偶然逃れていただけで、干しては te table 既存入りで同じ hijack にかかっていた長期潜伏型。guard 実装: parse_negative_suru_write で drop-wo frame が te-negative action で match する入力を reject し positive frame に委譲——object negative は正しく `ゴミを出してない` に canonicalize され、legitimate suru negative(`勉強してない`)は影響なし。併せて:

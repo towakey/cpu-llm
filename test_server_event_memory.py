@@ -5273,6 +5273,33 @@ game828_ok = (
     and game828_negative_after == "パソコンを直した。"
 )
 print("game828_ok:", game828_ok)
+
+# game829: compound verb 売り切れる corruption——`パン売り切れた` が lazy topic backtrack で
+# `パン売りが切れた` nonsense に corrupt していた(#722 見つけると同じ複合動詞クラス、occurrence 版)。
+# 複合動詞を verb list に追加——lazy topic が最短一致するため正しい segmentation(パン+売り切れた)が
+# 常に勝ち、topic+売り segmentation は bare `売り切れた` のような subjectless input でのみ現れる。
+# 後者は guard で honest-None(売り/品 suffix + bare 切れ verb は実在名詞組合せなし)。
+# 息切れた(息が切れた=valid)や電球切れたは影響なし
+post("まだチケット売り切れてない")
+game829_negative_echo = post("チケット売り切れてない？")
+game829_positive_before = post("チケット売り切れた？")
+game829_bare_correction_ack = post("いや、売り切れた")
+game829_negative_after = post("チケット売り切れてない？")
+game829_ok = (
+    srv.parse_event_write("パン売り切れた") == ("パン", "パンが売り切れた")
+    and srv.parse_event_write("惣菜売り切れた") == ("惣菜", "惣菜が売り切れた")
+    and srv.parse_event_write("売り切れた") is None
+    and srv.parse_event_write("品切れた") is None
+    and srv.parse_event_write("電球切れた") == ("電球", "電球が切れた")
+    and srv.parse_event_write("息切れた") == ("息", "息が切れた")
+    and srv.parse_event_write("まだパン売り切れてない") == ("パン", "パンが売り切れてない")
+    and game829_negative_echo == "チケットが売り切れてない。"
+    and game829_positive_before == "チケットが売り切れてない。"
+    and game829_bare_correction_ack == "はい。"
+    and srv.experience_index.get("チケット") == ["チケットが売り切れた"]
+    and game829_negative_after == "チケットが売り切れた。"
+)
+print("game829_ok:", game829_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7794,6 +7821,9 @@ result = {
     "game828_suru_hijack_guard_ok": game828_ok,
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
+    "game829_compound_urikireru_ok": game829_ok,
+    "game829_negative_actual": game829_negative_echo,
+    "game829_corrected_negative_actual": game829_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -708,7 +708,8 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km)"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -788,7 +789,7 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|ていない|てない|でいない|でない|た|だ))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|ていない|てない|でいない|でない|た|だ))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -796,7 +797,7 @@ EVENT_SURU_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|していない|してない|した)(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|していない|してない|した)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_FUTURE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -804,7 +805,7 @@ EVENT_SURU_FUTURE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>やります|やる|する|します)。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>やります|やる|する|します)。?$"
 )
 EVENT_DROP_WO_ACTIONS = (
     "見ました", "見た", "観ました", "観た", "食べました", "食べた", "食いました", "食った", "飲みました", "飲んだ",
@@ -1126,7 +1127,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
-EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?[、]?")
+EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
 # correctly — the compound-ambiguity rejection stays for the noun-compounding counters
@@ -1147,6 +1148,11 @@ def normalize_event_lead_adverb(text):
     if not quantity_match:
         return strip_event_lead_adverb(text)
     quantity = quantity_match.group("quantity")
+    # numeric quantity + の is attributive object content (`2時間の映画`/`5キロの道`), not
+    # event duration/distance: moving it onto the action (`映画を2時間見た`) asserts a
+    # different event. keep the noun phrase intact; the write frame indexes its head noun
+    if quantity_match.group("attributive_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
+        return text
     rest = strip_event_lead_adverb(text[quantity_match.end():])
     # `とても疲れて寝た` degrees the cause (`very tired`), not the sleeping;
     # moving `とても` onto the action would invert the claim
@@ -2587,6 +2593,12 @@ def _refuse_trailing_hiragana_place(match):
 # — honest-None beats a corrupted memory. coverage cost documented in research-log #708
 EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
 EVENT_MONEY_LEAD_RE = re.compile(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(.+)$")
+EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE = re.compile(r"^(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r")の(?P<head>.+)$")
+
+
+def attributive_quantity_index_topic(topic):
+    match = EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE.fullmatch(topic)
+    return match.group("head") if match else topic
 
 
 def split_event_money_topic(topic):
@@ -3679,11 +3691,19 @@ def _parse_event_write_impl(content):
         # place survives (`コンビニでおにぎり…` keeps コンビニで)
         match = _refuse_trailing_hiragana_place(match)
     if match and not is_future_time_word(match.group("time") or ""):
-        topic = canonical_event_topic(match.group("topic"))
-        if topic is None:
-            return None
         quantity = match.groupdict().get("quantity") or ""
-        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + match.group("action")
+        object_topic_text = match.group("topic")
+        if quantity and match.groupdict().get("quantity_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
+            object_topic_text = quantity + "の" + object_topic_text
+            quantity = ""
+        surface_topic = canonical_event_topic(object_topic_text)
+        if surface_topic is None:
+            return None
+        # attributive numeric quantity is part of the object surface (`2時間の映画`) but
+        # the head noun is the retrieval identity; the modifier-aware matcher already
+        # accepts the prefix, so index the head while keeping the exact object in canonical
+        topic = attributive_quantity_index_topic(surface_topic)
+        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + match.group("action")
         return topic, event
     if "を" not in normalized:
         # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/
@@ -3893,6 +3913,10 @@ def _parse_event_write_impl(content):
             suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
+            quantity = suru.groupdict().get("quantity") or ""
+            if quantity and suru.groupdict().get("quantity_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
+                topic = quantity + "の" + topic
+                quantity = ""
             # additive も on suru topics (`掃除もした`): strip like the object frame does;
             # も-ending suru nouns are rare enough that the fused topic is the bigger evil
             if topic.endswith("も") and len(topic) > 2:
@@ -3903,15 +3927,15 @@ def _parse_event_write_impl(content):
             # never follow a particle here
             if topic.startswith("も") and len(topic) > 2 and (suru.groupdict().get("place") or "").endswith(("に", "へ", "で", "から", "にて", "と一緒に")):
                 topic = topic[1:]
-            quantity = suru.groupdict().get("quantity") or ""
             # money amount is an argument of the activity (`500円課金した`), not part of
             # the activity noun; fused indexing makes the plain `課金した？` query miss
             money_split = split_event_money_topic(topic)
             if money_split:
                 money, topic = money_split
                 quantity += money
+            index_topic = attributive_quantity_index_topic(topic)
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
-            return topic, event
+            return index_topic, event
         suru_future = EVENT_SURU_FUTURE_RE.fullmatch(future_plan_write_text(normalized))
         if suru_future and re.match(EVENT_TIME_PATTERN, suru_future.group("topic")):
             suru_future = None
@@ -3919,18 +3943,22 @@ def _parse_event_write_impl(content):
             suru_future = None
         if suru_future and is_future_write_time(suru_future.group("time") or ""):
             topic = suru_future.group("topic")
+            quantity = suru_future.groupdict().get("quantity") or ""
+            if quantity and suru_future.groupdict().get("quantity_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
+                topic = quantity + "の" + topic
+                quantity = ""
             if topic.endswith("も") and len(topic) > 2:
                 topic = topic[:-1]
             action = suru_future.group("action")
             if action in ("やります", "やる", "する"):
                 action = "する予定"
-            quantity = suru_future.groupdict().get("quantity") or ""
             money_split = split_event_money_topic(topic)
             if money_split:
                 money, topic = money_split
                 quantity += money
+            index_topic = attributive_quantity_index_topic(topic)
             event = canonical_time_word(suru_future.group("time") or "", future=True) + event_adjunct_from_match(suru_future) + quantity + topic + action
-            return topic, event
+            return index_topic, event
     future_text = future_plan_write_text(normalized)
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
     if not future_match or not is_future_write_time(future_match.group("time") or ""):
@@ -3946,10 +3974,11 @@ def _parse_event_write_impl(content):
             or raw_topic.endswith(("で", "に", "へ", "と", "が", "も", "とて"))
         ):
             return None
-    topic = canonical_event_topic(future_match.group("topic"))
-    if topic is None:
+    surface_topic = canonical_event_topic(future_match.group("topic"))
+    if surface_topic is None:
         return None
-    event = canonical_time_word(future_match.group("time") or "", future=True) + clock_only_place(future_match) + topic + "を" + event_adjunct_from_match(future_match, skip_clock_place=True) + action
+    topic = attributive_quantity_index_topic(surface_topic)
+    event = canonical_time_word(future_match.group("time") or "", future=True) + clock_only_place(future_match) + surface_topic + "を" + event_adjunct_from_match(future_match, skip_clock_place=True) + action
     return topic, event
 
 
@@ -6472,8 +6501,20 @@ def day_precision_time_prefix(time_word):
     )
 
 
+def object_attributive_quantity(topic, event):
+    if not topic:
+        return ""
+    rest = event[len(event_time_prefix(event)):]
+    match = re.search(r"(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r")の" + re.escape(topic) + r"を", rest)
+    return match.group("quantity") if match else ""
+
+
 def same_semantic_past_event(topic, event_a, event_b):
     if event_a == event_b or event_is_future(event_a) or event_is_future(event_b):
+        return False
+    # attributive object quantity is object identity (`2時間の映画` vs `3時間の映画`),
+    # not interchangeable event duration; merging/replacing across it loses distinct events
+    if object_attributive_quantity(topic, event_a) != object_attributive_quantity(topic, event_b):
         return False
     # counts are explicitly meaningful today; merging counted repetitions would lose user intent
     if event_count(event_a) != 1 or event_count(event_b) != 1:
@@ -7314,6 +7355,11 @@ def transitivity_normalized_flat(surface):
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
+    # an attributive quantity in the query is part of the asked object (`2時間の映画`),
+    # not a loose modifier: otherwise exact queries over-echo every other cut/length
+    query_attributive = object_attributive_quantity(topic, query_event)
+    if query_attributive and query_attributive != object_attributive_quantity(topic, event):
+        return False
     # normalized-flat equality first: within one topic key, surfaces identical modulo
     # particles and transitivity-pair form ARE the same event — quantities/adjuncts stay in
     # the flat, so equality implies no contradiction. the parts path below rejects these on

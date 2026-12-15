@@ -4523,6 +4523,30 @@ game800_ok = (
     and "500円課金する予定" in game800_day_echo
 )
 print("game800_ok:", game800_ok)
+
+# game801: attributive numeric quantity(`2時間の映画を見た`)——action-position へ移すと
+# object duration/length を event duration と混同する意味 corruption。surface 保持+head indexing
+post("2時間の短編映画を見た")
+post("3時間の短編映画を見た")
+game801_plain_echo = post("短編映画を見た？")
+game801_exact_echo = post("2時間の短編映画を見た？")
+game801_exact3_echo = post("3時間の短編映画を見た？")
+post("明日2時間の短編映画を見る")
+game801_future_echo = post("短編映画を見る？")
+game801_ok = (
+    srv.parse_event_write("2時間の短編映画を見た") == ("短編映画", "2時間の短編映画を見た")
+    and srv.parse_event_write("昨日5キロの道を歩いた") == ("道", "昨日5キロの道を歩いた")
+    and srv.parse_event_write("2時間映画を見た") == ("映画", "映画を2時間見た")
+    and srv.parse_event_write("たくさんの本を読んだ") == ("本", "本をたくさん読んだ")
+    and srv.parse_event_write("2時間の翻訳した") == ("翻訳", "2時間の翻訳した")
+    and srv.parse_event_write("明日2時間の短編映画を見る") == ("短編映画", "明日2時間の短編映画を見る予定")
+    and not srv.same_semantic_past_event("映画", "昨日2時間の映画を見た", "昨日3時間の映画を見た")
+    and game801_plain_echo == "2時間の短編映画を見た\n3時間の短編映画を見た。"
+    and game801_exact_echo == "2時間の短編映画を見た。"
+    and game801_exact3_echo == "3時間の短編映画を見た。"
+    and game801_future_echo == "はい。明日2時間の短編映画を見る予定。"
+)
+print("game801_ok:", game801_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6977,6 +7001,7 @@ result = {
     "game798_zutto_infix_progressive_ok": game798_ok,
     "game799_event_topic_occasion_ok": game799_ok,
     "game800_money_suru_fusion_ok": game800_ok,
+    "game801_attributive_quantity_ok": game801_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

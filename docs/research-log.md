@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #801: attributive numeric quantity corruption(`2時間の映画を見た`)
+
+probe で大きめの意味 corruption を発見: `2時間の映画を見た`/`5キロの道を歩いた` が leading-quantity normalization と object frame の両方で action-position へ移され、`映画を2時間見た`/`道を5キロ歩いた` に canonical 化されていた。object の duration/length は event duration/distance ではない——これは echo 自体が別主張になる lying-class。numeric quantity+の は attributive object content として action-position move を止め、canonical surface は入力意味を保持(`2時間の映画を見た`)。一方 index topic は head noun(`映画`)へ分離し、plain query `映画を見た？` から到達可能にする。object/suru/object-future の3 frame に適用。`2時間映画を見た`(の無し)と `たくさんの本を読んだ` は従来通り event quantity/degree として正規化。
+
+副次構造修正2件: (1) attributive quantity が違う event(`2時間の映画` vs `3時間の映画`)を semantic duplicate として merge/replace しないよう object identity に含める、(2) exact query(`2時間の映画を見た？`)が別 length の memory まで over-echo しないよう query-attributive filter を追加。plain query は両方を truthful listing、exact query は一致 length のみ echo。count query は数値回答ではなく truthful listing に留まる(documented limitation)。
+
+validation: event suite 1405 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #800: money-amount suru fusion(`500円課金した`)
 
 handover の `時課金 fusion` backlog を probe で再確認: `1時間課金した` は既に正しく topic `課金` で、残っていた実害は金額側——`500円課金した`/`1万円貯金した` が topic `500円課金`/`1万円貯金` に融合し、plain query `課金した？` から到達不能になる lying-by-omission。円量を EVENT_QUANTITY_CORE へ入れると `500円の本` attributive や money-object wo-drop(`500円使った`)へ波及するため採らず、suru topic の先頭 money prefix だけを分離。canonical surface は `500円課金した` のまま保持し、index topic のみ `課金` にする。duration+money 複合(`昨日1時間500円課金した`)、future plan(`明日500円課金する`)、explicit-date bare-day frame(`28日に500円課金する`/inverted)も同じ分離。query reachability確認: plain past query、plan yes/no、day listing で truthful echo。`500円使った`/`500円玉を拾った` の object parse は不変。

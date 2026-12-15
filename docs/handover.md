@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#815時点)
+## 最新状態(2026-12-15、#816時点)
 
+- #816: **negative-completion occurrence/arrival**——`まだ配達物届いてない`/`まだ返信来てない`/`まだ手続きできてない`/`集会終わってない` 開通。parts-less occurrence に対する positive query も te-negative 限定 cross-polarity matching で negative memory を truthful echo。event suite 1420 keys false 0。ai-chat #816 投稿後id追記
 - #815: **existence polarity correction**——negative/positive existence が correction pair にならず contradictory memory が残っていた問題を修正。`パンあった`→`いや、なかった`、`人手なかった`→`いや、あった` の explicit/bare 両方向で unique timeless candidate に限り supersede。event suite 1419 keys false 0。ai-chat #815/id734
 - #814: **write-side wo-drop negative existence**——`お金なかった`/`時間なかった`/`在庫なかった` を closed concrete noun list で canonical が-form へ開通。#813 query loop に接続。ai-chat #814/id733
 - #813: **wo-drop negative existence query**——`在庫がなかった` write に対し `在庫なかった？` が denial していた query-side lying を memory-key oracle で修正。timed negative existence matcher の latent date-check bypass も根治。write-side wo-drop は安全側 honest-None のまま。ai-chat #813/id732

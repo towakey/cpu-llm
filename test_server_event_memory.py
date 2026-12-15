@@ -4869,6 +4869,37 @@ game815_ok = (
     and game815_positive_after_positive == "人手があった。"
 )
 print("game815_ok:", game815_ok)
+
+# game816: negative-completion occurrence/arrival——`まだ配達物届いてない`/`返信来てない`/
+# `手続きできてない`/`集会終わってない` は positive occurrence frame の negative-completion pair。
+# write だけでなく positive query からも negative memory を truthful echo する(parts-less cross-polarity)
+post("まだ配達物届いてない")
+game816_arrival_echo = post("配達物届いてない？")
+game816_arrival_positive_echo = post("配達物届いた？")
+post("まだ返信来てない")
+game816_reply_echo = post("返信来てない？")
+game816_reply_positive_echo = post("返信来た？")
+post("まだ手続きできてない")
+game816_ready_echo = post("手続きできてない？")
+game816_ready_positive_echo = post("手続きできた？")
+post("集会終わってない")
+game816_end_echo = post("集会終わってない？")
+game816_end_positive_echo = post("集会終わった？")
+game816_ok = (
+    srv.parse_event_write("まだ配達物届いてない") == ("配達物", "配達物が届いてない")
+    and srv.parse_event_write("返信来てない") == ("返信", "返信が来てない")
+    and srv.parse_event_write("手続きできてない") == ("手続き", "手続きができてない")
+    and srv.parse_event_write("集会終わってない") == ("集会", "集会が終わってない")
+    and game816_arrival_echo == "配達物が届いてない。"
+    and game816_arrival_positive_echo == "配達物が届いてない。"
+    and game816_reply_echo == "返信が来てない。"
+    and game816_reply_positive_echo == "返信が来てない。"
+    and game816_ready_echo == "手続きができてない。"
+    and game816_ready_positive_echo == "手続きができてない。"
+    and game816_end_echo == "集会が終わってない。"
+    and game816_end_positive_echo == "集会が終わってない。"
+)
+print("game816_ok:", game816_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7344,6 +7375,11 @@ result = {
     "game815_existence_polarity_correction_ok": game815_ok,
     "game815_positive_after_inverse_actual": game815_positive_after_inverse,
     "game815_negative_after_positive_actual": game815_negative_after_positive,
+    "game816_negative_completion_occurrence_ok": game816_ok,
+    "game816_arrival_positive_actual": game816_arrival_positive_echo,
+    "game816_reply_positive_actual": game816_reply_positive_echo,
+    "game816_ready_positive_actual": game816_ready_positive_echo,
+    "game816_end_positive_actual": game816_end_positive_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

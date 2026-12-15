@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #816: negative-completion occurrence/arrival
+
+negative-state probe で occurrence/arrival/completion の te-negative が未開通と判明: `まだ配達物届いてない`/`まだ返信来てない`/`まだ手続きできてない`/`集会終わってない` が write できず、object/suru negative completion(`ご飯食べてない`)と非対称だった。positive occurrence frame の exact negative-completion pairとして `届いてない`/`来てない`/`できてない`/`終わってない`/`始まってない`(+ていない variants)を追加。あわせて parts-less occurrence memory に対する positive query(`配達物届いた？`)が negative memory を denial する問題を、te-negative に限定した cross-polarity stem matching で修正し truthful echo(`配達物が届いてない。`)へ接続。simple-past negative(`なかった`)は従来通り strip しない。`朝礼終わってない` は leading 朝 daypart compound guard で honest-None のまま( corruption より安全側)。
+
+validation: event suite 1420 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #815: existence polarity correction
 
 #814 probe で correction truthfulness の大きな穴を発見: `在庫なかった`→`いや、在庫あった` は correction として認識されず positive memory が negative と併存し、逆方向(`パンあった`→`いや、なかった`)も positive memory が残っていた。bare form(`いや、あった`/`いや、なかった`)も不可。原因は negative/positive existence が parts-less で、既存 correction matcher が action pair を抽出できないこと、および timeless existence に date metadata がなく correction target 解決を拒否することだった。canonical exact polarity pair(`Xがなかった`↔`Xがあった`)を matcher に追加し、unique timeless candidate に限り target date を invent せず supersede する。explicit/bare 両方向で旧 polarity memory が消え、新 polarity だけが echo される。repeated occurrence や date-bearing event は従来通り ambiguity guard。

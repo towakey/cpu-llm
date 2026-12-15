@@ -4170,6 +4170,35 @@ game771_ok = (
     and game771_with_ref[1] == "ケーキを食べた"
     and srv.parse_event_write("そこに行った") is None
 )
+
+# game772: additive-も eval (`映画も面白かった`/`それも美味しかった`) — impression chains
+# naturally use the additive particle; ep extended. documented limitation: yes/no queries
+# with strict-particle matching miss も-marked canonicales — wh-queries reach them
+game772_ok = (
+    srv.parse_event_write("映画も面白かった") == ("映画", "映画も面白かった")
+    and srv.parse_event_write("昨日映画は面白かった") == ("映画", "昨日映画は面白かった")
+)
+
+# game773: past-occurrence events must not be postponable supersede candidates — `今朝ジョギング
+# した` happening today otherwise passes the date test and pollutes the bare-topic candidate set,
+# silently breaking `やっぱり明後日に変えた` in any conversation that also logged today's events.
+# unit-level pin: the HTTP flow is untestable in the cumulative suite because other fixtures'
+# future plans legitimately trigger the ambiguity guard
+# deep copy required: `__counts__`/`__dates__` hold nested dicts — a shallow list() copy
+# corrupts them on restore and crashes every later write with a 500
+import copy as _copy773
+game773_saved_idx = _copy773.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+srv.experience_index["ジョギング"] = ["今朝ジョギングした"]
+srv.experience_index["ゲーム773用美容院"] = ["明日ゲーム773用美容院に行く予定"]
+game773_result = srv.parse_postponement("やっぱり明後日に変えた")
+srv.experience_index.clear()
+srv.experience_index.update(game773_saved_idx)
+game773_ok = (
+    game773_result is not None
+    and game773_result[0] == "redate"
+    and "ゲーム773用美容院" in game773_result[2]
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6596,6 +6625,8 @@ result = {
     "game769_anaphoric_eval_ok": game769_ok,
     "game770_query_anaphora_ok": game770_ok,
     "game771_object_anaphora_ok": game771_ok,
+    "game772_additive_mo_eval_ok": game772_ok,
+    "game773_supersede_past_pollution_ok": game773_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

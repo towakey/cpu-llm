@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #773: supersede past-pollution 修正——実運用会話で `やっぱりXに変えた` が死ぬ潜伏 bug
+
+chaos probe で発見: `今朝ジョギングした` のような当日の過去 event が1件でも memory にあると bare-topic supersede(`やっぱり明後日に変えた`)が全て honest fallback になる。root cause: postponable() の date test が `d >= today` で当日を含み、過去形 occurrence が candidate set に混入——2群になり ambiguity 判定で reject。実運用では予定変更の前に何かしら当日の報告をしているのが普通なので実質 supersede が死んでいた高頻度 latent bug。修正: 過去形 surface(`た|ました` 終わり)は occurrence であり plan ではないため postponable から除外——plan canonical(予定/行く等の未来形)のみが candidate になる。検証: chaos flow で supersede 開通+明後日 echo+明日は空に。
+
+validation: event suite 1378 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。fixture 教訓: experience_index の save/restore は deepcopy 必須——`__counts__`/`__dates__` の nested dict を shallow copy すると restore で破壊し以降の write が全て 500 になる(memory lesson は既存の mutable-state 教訓の拡張)。
+
+## 2026-12-15 #772: additive-も eval(`映画も面白かった`/`それも美味しかった`)開通
+
+multi-turn chaos probe で発見: impression chain の natural な additive particle——`それは美味しかった`→`それも美味しかった`——が ep は|が のみで reject。ep に も を追加し direct write と anaphora resolution 両開通。wh-query loop 確認(`ラーメンはどうだった？`→event+eval 両 echo)。documented limitation: yes/no query の strict-particle matching は も-marked canonical を miss——wh-query では到達する。query 側に も を書く頻度は低く、matcher leniency は設計級のため現状維持。併せて確認: `帰りにラーメン食べた` の timeless canonical は honest な保守動作(frame なし write chain に時間推定しない——正しい)。
+
+battery が degree_adverb pin 退行を検出——`昨日友達ととても疲れた` が topic=`友達ととて` ep=`も` に誤分割される collision(degree adverb とても の断片)。topic endswith(とて/いと/えら) guard で解消——additive-も と degree-も の言語学的区別。
+
+validation: event suite 1377 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49(#773 battery で cumulative 再検証)。
+
 ## 2026-12-15 #771: object-position anaphora resolution——`それを食べた` 開通
 
 #769/#770 に続き anaphora 最終 shape: `昨日ケーキを買った`→`それを食べた`——object position の pronoun を write-adjacent referent(scan が memory 存在検証済み)で substitution——index key と canonical 両方を rewrite(`ケーキを食べた`——user の意味をそのまま陳述)。place/topic position(`そこに行った`/`それはやめた`)は参照構造が object substitution と異なり guessing は corruption リスクのため honest-None 維持。loop 全閉結確認: `ケーキ食べた？`→echo、`ケーキの経験は？`→買った+食べた 両 echo。これで anaphora の主要 shape(eval/query/object)は全て閉鎖——残りは `そのX` demonstrative と place-position のみ(design-level backlog)。

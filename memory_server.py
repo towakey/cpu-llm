@@ -3361,7 +3361,9 @@ def _parse_event_write_impl(content):
     # positive lexicon only, same negative-scope reasoning as adj_state
     # が-marked evaluation (`料理がまずかった`) is equally explicit about the boundary — the
     # ambiguity the は-requirement guards against only exists particle-less
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
+    # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
+    # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -3369,6 +3371,10 @@ def _parse_event_write_impl(content):
         # (`疲れた？`) access to the memory. things being exhausting (`映画は疲れた` =
         # the movie was tiring) stay evaluative — their topics are never companion words
         if re.fullmatch(EVENT_COMPANION_CORE, topic_eval.group("topic")):
+            topic_eval = None
+        # degree-adverb collision: `とても疲れた` would split as topic=`とて` ep=`も` —
+        # とても is a degree adverb, not additive-も on a `とて` topic; fall through
+        elif topic_eval.group("ep") == "も" and topic_eval.group("topic").endswith(("とて", "いと", "えら")):
             topic_eval = None
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
@@ -5226,6 +5232,11 @@ def parse_postponement(content):
     if not p_date:
         return None
     def postponable(event):
+        # past-tense surfaces are occurrences, not plans — `今朝ジョギングした` happening today
+        # otherwise passes the date test (today >= today) and pollutes the candidate set,
+        # breaking bare-topic supersede ambiguity detection in any real conversation
+        if re.search(r"(?:た|ました)(?:の)?$", event):
+            return False
         dates = stored_event_dates(event)
         if dates:
             return all(d >= current_date().isoformat() for d in dates)

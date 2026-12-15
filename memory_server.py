@@ -1227,7 +1227,7 @@ def lexical_daypart_compound(surface):
     return any(
         surface.startswith(activity + action)
         for activity in DAYPART_COMPOUND_ACTIVITIES
-        for action in ("した", "しました", "する", "します", "を", "してた", "していた", "していました", "してる", "している", "しています")
+        for action in ("した", "しました", "する", "します", "を", "してた", "していた", "していました", "してる", "している", "しています", "してない", "していない", "しなかった", "しませんでした")
     )
 
 
@@ -2356,7 +2356,7 @@ def parse_negative_drop_wo_write(normalized):
     return None
 
 
-SURU_NEGATIVE_TO_POSITIVE = {"しなかった": "した", "しませんでした": "しました"}
+SURU_NEGATIVE_TO_POSITIVE = {"しなかった": "した", "しませんでした": "しました", "していない": "した", "してない": "した"}
 
 
 def parse_negative_suru_write(normalized):
@@ -2368,9 +2368,17 @@ def parse_negative_suru_write(normalized):
         if not suru:
             continue
         time_word = negative_write_time(suru)
-        if time_word is None or suru.groupdict().get("quantity"):
+        if suru.groupdict().get("quantity"):
             return None
-        if re.match(EVENT_TIME_PATTERN, suru.group("topic")):
+        # invalid/vague time rejects, but timeless is fine — object-negative writes accept
+        # timeless (`宿題をやってない`) and suru negatives are the same negative-completion shape
+        if time_word is None and suru.group("time"):
+            return None
+        time_word = time_word or ""
+        # fullmatch not match: `昼寝`/`朝食` start with a daypart character but are legitimate
+        # topics — the prefix match silently rejected every suru-negative for them; genuine
+        # time-fusion corruption is caught by the exact-time and daypart-compound guards
+        if re.fullmatch(EVENT_TIME_PATTERN + r"(?:過ぎ|すぎ|ごろ|頃)?", suru.group("topic")):
             return None
         topic = suru.group("topic")
         if topic in ("何も", "どこも", "誰も"):
@@ -2396,7 +2404,7 @@ def parse_negative_event_write(content, raw_content=None):
     # positive-oriented lead-adverb normalizer can drop them before parsing; reject on the raw input
     raw_content = content if raw_content is None else raw_content
     normalized = normalize_event_text(content)
-    if not re.search(r"(?:なかった|ませんでした)(?:よね|よ|ね|の)?。?$", normalized):
+    if not re.search(r"(?:なかった|ませんでした|していない|してない)(?:よね|よ|ね|の)?。?$", normalized):
         return None
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):

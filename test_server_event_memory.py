@@ -4250,6 +4250,17 @@ game777_ok = (
     and game777_muri is not None and any("ゲーム777用歯医者" in e for e in game777_muri[1])
     and srv.parse_event_cancellation("タバコをやめた") is None
 )
+
+# game778: suru-negative te-forms(`昼寝してない`/`しなかった`)——user-listed negative-state gap の
+# suru 半分。gate extension+timeless 許容+daypart-compound guard の negative-ending coverage
+# (strip が 昼 を食う corruption 防止——#696 系統の negative 版)
+game778_ok = (
+    srv.parse_event_write("昼寝してない") == ("昼寝", "昼寝してない")
+    and srv.parse_event_write("昼寝しなかった") == ("昼寝", "昼寝しなかった")
+    and srv.parse_event_write("昨日昼寝してない") == ("昼寝", "昨日昼寝してない")
+    and srv.parse_event_write("掃除してない") == ("掃除", "掃除してない")
+    and srv.parse_event_write("昼寝してた") == ("昼寝", "昼寝してた")
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6682,6 +6693,7 @@ result = {
     "game775_yokatta_eval_ok": game775_ok,
     "game776_pronoun_cancel_ok": game776_ok,
     "game777_cancel_variants_ok": game777_ok,
+    "game778_suru_negative_ok": game778_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

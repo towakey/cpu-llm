@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #778: suru-negative te-forms(`昼寝してない`)開通——user-listed negative-state gap の suru 半分
+
+chaos probe で発見: object-negative(`宿題をやってない`)は開通済みだが suru-negative(`昼寝してない`/`掃除してない`)は全形 reject——negative-write gate が なかった|ませんでした のみで te-form を通さなかった。3段修正: (1)gate に していない|してない 追加、(2)SURU_NEGATIVE_TO_POSITIVE table 拡張、(3)timeless 許容(invalid time のみ reject——object-negative と同じ leniency)。途中で **daypart-strip corruption 検出**——`昼寝してない`→`今日寝してない`(#696 系統の negative 版——lexical_daypart_compound guard の progressive coverage に negative ending が無かった)——guard 拡張で根治。query loop 検証: `昼寝した？`→negative truthful echo、`昼寝してない？`→echo。`昼寝`/`夜更かし`/`朝寝坊` の compound 保護確認。謝罪なき honest-negative が書けるようになった実運用インパクト大。
+
+validation: event suite 1383 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。`まだ/全然` prefix variant も開通確認。残り minor: `昼寝はしてない` explicit-は topic(surrogate が は を残し suru regex に不適合)。
+
 ## 2026-12-15 #777: cancellation variant batch——infix やっぱり + pronoun muri
 
 cancel variant probe で shape 網羅: `それはやっぱりやめた`(infix filler——自然な cancellation の最多形)と `それは無理になった`(muri frame の pronoun topic——time-scoped のみ対応だった)を resolution 開通。両方とも write-adjacent referent+exactly-one-future-candidate gate の安全設計を再利用。habit-quitting/time-scoped 無退行確認。残り minor: `それはダメになった` ダメ variant、`それ行けなくなった` pronoun+negative-movement。

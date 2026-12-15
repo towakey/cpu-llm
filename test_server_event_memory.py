@@ -4413,6 +4413,14 @@ game791_ok = (
     and srv.parse_event_write("会議は明日") == ("会議", "明日会議だ")
     and srv.parse_event_write("明日は明日") is None
 )
+
+# game792: bare-topic infix まだ corruption(`年賀状まだ書いてない`→topic `年賀状まだ`+nonsense
+# `を` insertion)——particle なし infix でも te-negative 文では strip
+game792_ok = (
+    srv.parse_event_write("年賀状まだ書いてない") == ("年賀状", "年賀状を書いてない")
+    and srv.parse_event_write("昼寝まだしてない") == ("昼寝", "昼寝してない")
+    and srv.parse_event_write("宿題全然やってない") is not None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6859,6 +6867,7 @@ result = {
     "game789_kotoninatta_arrangement_ok": game789_ok,
     "game790_gadrop_future_existence_ok": game790_ok,
     "game791_inverted_copula_ok": game791_ok,
+    "game792_mada_infix_negative_ok": game792_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

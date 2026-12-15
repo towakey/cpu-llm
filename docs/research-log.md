@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #792: bare-topic infix まだ corruption(negative-completion)
+
+年末 chaos probe 発見: `年賀状まだ書いてない`→topic `年賀状まだ`+nonsense canonical `年賀状まだを書いてない`。既存 infix strip は は/を 後のみで bare-topic infix 未カバー——negative-completion では高頻度の形(`まだXしてない`系)。strip 拡張で canonical 統一。negative-state の実用形として重要——年賀状/大掃除/準備系の「まだやってない」は季節行事で多用。
+
+validation: event suite 1397 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #791: inverted time-copula(`歯医者は明日だ`)
 
 chaos probe(pet care)発見: `猫のワクチン来週だ` 等の topic-first schedule statement が全落ち——copula frame は time-first のみだった。`X(は)+time+(だ/です)?` を time-first canonical に変換して開通(`歯医者は明日だ`→`明日歯医者だ`)。guard: future-time のみ、time-word topic(`明日は明日`)は reject、copula 省略形(`会議は明日`)も対応。

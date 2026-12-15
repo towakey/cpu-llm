@@ -2739,6 +2739,10 @@ def _parse_event_write_impl(content):
     # the wrong stem. limited to negative-completion sentences where they are unambiguous
     if re.search(r"(?:てない|ていない|でない|でいない)(?:んだ|の)?。?$", content.strip()):
         content = re.sub(r"(?<=[はを])(?:まだ|全然|ぜんぜん|全く|まったく)", "", content.strip())
+        # bare-topic infix (`年賀状まだ書いてない`): without a preceding particle the adverb
+        # fuses INTO the topic (`年賀状まだ`) and the canonical inserts nonsense `を` —
+        # `年賀状まだを書いてない`. same corruption class; nouns never end in these adverbs
+        content = re.sub(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく)(?=[^をはがにへ？\s、。]{1,6}(?:てない|ていない|でない|でいない))", "", content.strip())
     content = resolve_bare_weekend(content)
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
     # quantity normalization happens inside normalize_event_text, so counter-compound

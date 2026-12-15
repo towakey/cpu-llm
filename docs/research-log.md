@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #794: verb-less object correction(`いや、マフィンじゃなくてスコーン`)
+
+correction-heavy chaos probe 発見: copula 省略の verb-less 形が全落ち——`XじゃなくてY` で Y が裸名詞。casual correction では copula 省略が普通。negated 検証(negated object が target の object と一致必須)が既に corruption 防止として機能しているため、copula 省略を許容しても安全性は同等。wrong object は reject 確認。
+
+**副次発見(大)**: fixture が暴露——adjacency path(DISCOURSE_WRITE_ADJACENT_EVENT 経由)には negated-object 検証が存在しなかった pre-existing corruption hole。copula 版でも `いや、ドーナツじゃなくてスコーンだった` が マフィン memory を blind replace していた。fallback path(no-adjacency)には検証があったのに adjacency path にだけ無かった latent inconsistency——correction integrity は truthfulness 直結なので両 path で検証を統一。
+
+validation: event suite 1399 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #793: casual evaluative lexicon(微妙/最高/ひどい/やばい)
 
 correction-heavy chaos probe 発見: `味は微妙だった`/`映画は最高だった`——casual evaluative の超高頻度語が lexicon 欠如で全落ち。ep-marked(は/が/も)のみ開通、bare は honest-None 維持。

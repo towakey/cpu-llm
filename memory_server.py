@@ -5622,6 +5622,11 @@ def parse_event_correction(content):
                     target_date = dates[-1] if dates else None
                     return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
+    if not bare_object and negated_object:
+        # verb-less correction (`いや、マフィンじゃなくてスコーン`): casual drops even the copula —
+        # the negated clause carries the correction intent, and the downstream verification
+        # (negated object must match the target's object) makes the bare noun unambiguous
+        bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:の)?。?", rest)
     bare_object_event = DISCOURSE_WRITE_ADJACENT_EVENT
     if bare_object and not bare_object_event:
         # single-message clients have no write adjacency — fall back to recency resolution.
@@ -5639,6 +5644,14 @@ def parse_event_correction(content):
                 bare_object_event = _be
     if bare_object and bare_object_event:
         new_object = bare_object.group("object")
+        # negated-object verification applies to the adjacency path too: `いや、ドーナツじゃなくて
+        # スコーン` correcting a マフィン memory is not an object correction — the user is talking
+        # about a different event; blindly swapping corrupts memory (the fallback path already
+        # enforced this; the adjacency path did not)
+        if negated_object and "を" in bare_object_event:
+            _target_object = bare_object_event[len(event_time_prefix(bare_object_event)):].rsplit("を", 1)[0]
+            if _target_object != negated_object:
+                bare_object_event = None
         if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object):
             old_event = bare_object_event
             topic = topic_for_event(old_event)

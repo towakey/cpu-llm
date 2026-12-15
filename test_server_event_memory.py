@@ -4428,6 +4428,21 @@ game793_ok = (
     and srv.parse_event_write("ライブは最高だった") == ("ライブ", "ライブは最高だった")
     and srv.parse_event_write("微妙だった") is None
 )
+
+# game794: verb-less object correction(`いや、マフィンじゃなくてスコーン`)——negated 検証付きで
+# copula 省略を許容。wrong object は reject
+game794_idx3 = list(srv.experience_index.get("ゲーム794用マフィン", []))
+srv.experience_index["ゲーム794用マフィン"] = game794_idx3 + ["昨日ゲーム794用マフィンを食べた"]
+game794_saved5 = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "昨日ゲーム794用マフィンを食べた"
+game794_verbless = srv.parse_event_correction("いや、ゲーム794用マフィンじゃなくてスコーン")
+game794_wrong = srv.parse_event_correction("いや、ドーナツじゃなくてスコーン")
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game794_saved5
+srv.experience_index["ゲーム794用マフィン"] = game794_idx3
+game794_ok = (
+    game794_verbless is not None and game794_verbless[0] == "object_replace" and game794_verbless[3] == "スコーン"
+    and game794_wrong is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6876,6 +6891,7 @@ result = {
     "game791_inverted_copula_ok": game791_ok,
     "game792_mada_infix_negative_ok": game792_ok,
     "game793_casual_evaluative_ok": game793_ok,
+    "game794_verbless_correction_ok": game794_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

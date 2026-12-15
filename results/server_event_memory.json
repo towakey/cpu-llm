@@ -1398,6 +1398,7 @@
   "game791_inverted_copula_ok": true,
   "game792_mada_infix_negative_ok": true,
   "game793_casual_evaluative_ok": true,
+  "game794_verbless_correction_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

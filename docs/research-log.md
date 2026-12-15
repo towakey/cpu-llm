@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #742: means/manner yes-no movement query(`昨日電車で行った？`)開通
+
+probe で `昨日電車で行った？` が memory 存在下で fabricated-topic denial(lying-class)。`で` は movement destination を mark しない(に/へが担当)ので leading Xで segment は常に means/place adjunct——surface が adjunct を verbatim 保持するので day listing が truthful 回答(何かした？の両読み design と同じ)。`バスで行った？` 等の mismatch query も echo が truthful surface を返すため user は adjunct を確認できる——companion/place design と同じ accepted philosophy。
+
+validation: event suite 1351 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #741: future where/who movement query(`明日どこ行く？`)開通——yes/no parser shadow 修正
+
+probe で `明日どこ行く？`/`明日誰と行く？` が plan 存在下で `その予定は覚えていません` を返す lying-class を発見。根因: parse_future_yesno_plan_query が interrogative-led shape を fake verb `どこ行く` として捕捉し parse_time_query を完全に shadow——interrogative-verb guard が 何/なに のみで どこ/誰/いつ をカバーしていなかった。guard 拡張で time-query path に正しく委譲、plan surface が destination/companion を保持するので enumeration が truthful 回答。q4 副次発見: `明日映画見る？` は plan が `見に行く` composite のため verb mismatch で denial——semantic 近接の設計級(backlog)。
+
+validation: event suite 1350 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #740: general where/who activity query(`どこで遊んだ？`/`誰と遊んだ？`)開通
 
 #739 の movement 限定を一般 activity に拡張。probe で `昨日どこで遊んだ？` が fabricated-topic denial(`遊びの経験はまだ覚えていません`——lying-class)、`誰と遊んだ？` が generic fallback に落ちることを確認。surface は place/companion を verbatim 保持するので day listing が truthful 回答。初回実装は godan 鼻音語幹(`遊んだ` は た でなく だ 終わり)を見落とし match せず——`[ただ]` width で修正。qa cycle で検出できた形で regex 語尾の対称性は要注意。

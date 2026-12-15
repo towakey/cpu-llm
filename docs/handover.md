@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#740時点)
+## 最新状態(2026-12-15、#742時点)
 
+- #742追加: means/manner yes-no movement query 開通(`昨日電車で行った？`)——leading Xで は常に means/place adjunct、day listing が truthful 回答
+- #741追加: future where/who movement query 開通(`明日どこ行く？`)——yes/no plan parser の interrogative-verb guard が どこ/誰/いつ 未カバーで time-query path を shadow していた構造修正。fixture は crowded-memory 設計ルール適用
 - #740追加: general where/who activity query 開通(`どこで遊んだ？`/`誰と遊んだ？`)——#739 を movement 以外に拡張。godan 鼻音語幹(だ終わり)の regex 語尾対称に注意。1349 keys false 0
 - #739追加: where/who movement query 開通(`昨日どこ行った？`/`誰と行った？`)——interrogative が asked element、day listing が truthful 回答。fixture は crowded memory の overflow/interaction で parse-level+containment に設計
 - #738追加: **evaluative wh-query(`Xはどうだった？`)開通——design-level 残件閉鎖**。根因は positive-action parser が `どうだった` を動詞扱いし eval memory を filter out していた構造。guard で eval shape を除外し unfiltered enumeration に。だった-ending evaluative(綺麗だった)は copula-state frame が先に捕捉——frame ordering の設計級 backlog

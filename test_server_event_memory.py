@@ -3838,6 +3838,35 @@ game740_ok = (
 )
 print("game740_ok:", game740_ok, repr(game740_where))
 
+# game741: future where/who movement queries (`明日どこ行く？`/`誰と行く？`) — the yes/no plan
+# parser captured the interrogative-led shape as a fake verb (`どこ行く`) and answered
+# schedule-denial for plans that exist (lying class), shadowing parse_time_query entirely.
+# the interrogative-verb guard now covers どこ/誰/だれ/いつ same as 何; the time-query path
+# then enumerates the truthful plan surfaces
+post("来週の月曜は妹と遊園地に行く")
+game741_where = post("来週の月曜どこ行く？")
+game741_who = post("来週の月曜誰と行く？")
+# honest-denial is not assertable in crowded memory: 来週の火曜 carries other fixtures'
+# events and the truthful answer IS a listing. parse-level guard keeps the signal
+game741_ok = (
+    "遊園地" in game741_where
+    and "遊園地" in game741_who
+    and srv.parse_time_query("来週の火曜どこ行く？") is not None
+)
+print("game741_ok:", game741_ok, repr(game741_where))
+
+# game742: means/manner yes/no movement query (`昨日電車で行った？`) — で never marks a
+# movement destination so a leading Xで segment is always a means/place adjunct; the
+# fabricated-topic path denied memories that exist (lying class). the day listing answers
+# truthfully since surfaces carry the adjunct verbatim
+post("62日前モノレールで空港に行った")
+game742_echo = post("62日前モノレールで行った？")
+game742_ok = (
+    "モノレールで空港に行った" in game742_echo
+    and srv.parse_time_query("62日前モノレールで行った？") is not None
+)
+print("game742_ok:", game742_ok, repr(game742_echo))
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6235,6 +6264,8 @@ result = {
     "game738_eval_wh_query_ok": game738_ok,
     "game739_where_who_movement_ok": game739_ok,
     "game740_where_who_activity_ok": game740_ok,
+    "game741_future_where_who_ok": game741_ok,
+    "game742_means_movement_ok": game742_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

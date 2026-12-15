@@ -7491,7 +7491,10 @@ def parse_future_yesno_plan_query(content):
     # parse_time_query — the yes/no branch runs earlier and must not shadow them. the 何 can
     # sit inside the verb when an unsupported time word fuses into it (`24日何する？` with bare
     # N日 unrecognized: verb `24日何する`) — digits in a verb are always fusion garbage too
-    if re.search(r"(?:何|なに)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
+    # どこ/誰/いつ lead the same listing-owned interrogatives as 何: `明日どこ行く？` is a
+    # where-listing question owned by parse_time_query, and captured here the interrogative
+    # fuses into the fake verb `どこ行く` — answering a schedule denial for plans that exist
+    if re.search(r"(?:何|なに|どこ|誰|だれ|いつ)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
         return None
     # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
     # plan — parse_time_query owns it and must not be shadowed
@@ -7630,6 +7633,23 @@ def parse_time_query(content):
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    # future where/who movement queries (`明日どこ行く？`/`誰と行く？`): same interrogative-is-
+    # the-answer structure as the past shapes — the plan surfaces carry destination/companion
+    # verbatim, and the alternative was `その予定は覚えていません` for plans that exist (lying)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?どこ(?:に|へ|かに|かへ|か)?行(?:く|きます)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と行(?:く|きます)(?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
+    # means/manner yes/no movement queries (`昨日電車で行った？`): で never marks a movement
+    # destination (those take に/へ), so a leading Xで segment is always a means/place
+    # adjunct. the surface carries the adjunct verbatim — the listing answers truthfully
+    # either way (same accepted design as 何かした？: the events ARE the answer to both
+    # readings); the alternative was fabricated-topic denial for memories that exist
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?[^をはがにへ、。？]{1,6}で行(?:った|きました)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)

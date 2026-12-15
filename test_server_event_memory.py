@@ -5211,6 +5211,39 @@ game826_ok = (
     and game826_price_index == ["値段が下がった"]
 )
 print("game826_ok:", game826_ok)
+
+# game827: non-completion batch 2——既存 positive occurrence verb の te-negative completion 拡張
+# (治まる/貯まる/見つかる/決まる)+ positive/te-negative 直る 新規+ drop-wo 済ませる。
+# いずれも strictly intransitive(直るは transitive 直す と形が別)か unambiguous transitive で
+# frame collision なし。吹くは 笛を吹く transitive との両義で occurrence に入れると笛吹いたが
+# corrupt するため backlog(#826 の引くと同じ設計級パターン)
+post("まだ鍵見つかってない")
+game827_negative_echo = post("鍵見つかってない？")
+game827_positive_before = post("鍵見つかった？")
+game827_bare_correction_ack = post("いや、見つかった")
+game827_negative_after = post("鍵見つかってない？")
+post("まだ腹痛治まってない")
+game827_explicit_correction_ack = post("いや、腹痛治まった")
+game827_pain_index = srv.experience_index.get("腹痛", []).copy()
+game827_ok = (
+    srv.parse_event_write("まだ頭痛治まってない") == ("頭痛", "頭痛が治まってない")
+    and srv.parse_event_write("まだお金貯まってない") == ("お金", "お金が貯まってない")
+    and srv.parse_event_write("まだ件決まってない") == ("件", "件が決まってない")
+    and srv.parse_event_write("パソコン直った") == ("パソコン", "パソコンが直った")
+    and srv.parse_event_write("まだパソコン直ってない") == ("パソコン", "パソコンが直ってない")
+    and srv.parse_event_write("支払い済ませた") == ("支払い", "支払いを済ませた")
+    and srv.parse_event_write("まだ支払い済ませてない") == ("支払い", "支払いを済ませてない")
+    and srv.parse_event_write("用事済ませた") == ("用事", "用事を済ませた")
+    and srv.parse_event_write("パソコン直した") == ("パソコン", "パソコンを直した")
+    and game827_negative_echo == "鍵が見つかってない。"
+    and game827_positive_before == "鍵が見つかってない。"
+    and game827_bare_correction_ack == "はい。"
+    and srv.experience_index.get("鍵") == ["鍵が見つかった"]
+    and game827_negative_after == "鍵が見つかった。"
+    and game827_explicit_correction_ack == "はい。"
+    and game827_pain_index == ["腹痛が治まった"]
+)
+print("game827_ok:", game827_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7726,6 +7759,9 @@ result = {
     "game826_cessation_completion_ok": game826_ok,
     "game826_negative_actual": game826_negative_echo,
     "game826_corrected_negative_actual": game826_negative_after,
+    "game827_noncompletion_batch_ok": game827_ok,
+    "game827_negative_actual": game827_negative_echo,
+    "game827_corrected_negative_actual": game827_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

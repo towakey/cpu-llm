@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #827: non-completion batch 2
+
+#825/#826 同クラスの残件: 既存 positive occurrence verb の te-negative completion 拡張——`まだ頭痛治まってない`/`まだお金貯まってない`/`まだ財布見つかってない`/`まだ件決まってない`。positive/te-negative 直る 新規(`パソコン直った`/`まだパソコン直ってない`——transitive 直す とは形が別で衝突なし、`パソコン直した` は従来通り object frame)。drop-wo lexicon に 済ませる 追加(`支払い済ませた`/`まだ支払い済ませてない`——explicit を とは canonical 統一)。query/correction loop は generic mechanism で無改変開通(bare `いや、見つかった`/explicit `いや、腹痛治まった` で supersede)。吹くは 笛を吹く(transitive)との両義で occurrence に入れると `笛吹いた` が corrupt するため設計級 backlog(#826 の引くと同じ両義パターン)。
+
+validation: event suite 1431 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #826: cessation completion batch + 引く hijack guard
 
 #825 probe の残件を拡張: cessation 系 change-of-state verb(止む/止まる/下がる/片付く)の te-negative completion が未開通で、止むは positive 自体も未登録だった。occurrence verb list に positive `止んだ/止みました` と te-negative forms(止んでない/止まってない/下がってない/片付いてない + ていない variants)を追加し、simple-present negative completion map(#821/#822)にも `止まらない→止まってない`/`止まない→止んでない`/`下がらない→下がってない` を拡張——`まだ雨止まらない`/`まだ熱下がらない` が canonical te-negative に寄る。

@@ -5710,7 +5710,7 @@ validation: event suite 1383 bool keys false 0、correction/count/realworld/crow
 
 cancel variant probe で shape 網羅: `それはやっぱりやめた`(infix filler——自然な cancellation の最多形)と `それは無理になった`(muri frame の pronoun topic——time-scoped のみ対応だった)を resolution 開通。両方とも write-adjacent referent+exactly-one-future-candidate gate の安全設計を再利用。habit-quitting/time-scoped 無退行確認。残り minor: `それはダメになった` ダメ variant、`それ行けなくなった` pronoun+negative-movement。
 
-validation: event suite 1382 bool keys false 0、battery 後に記載。
+validation: event suite 1382 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
 
 ## 2026-12-15 #776: pronoun-topic cancellation resolution——`それはやめた` の stale-plan lying 修正
 

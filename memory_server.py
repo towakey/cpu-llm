@@ -2586,6 +2586,14 @@ def _refuse_trailing_hiragana_place(match):
 # knowledge the regex frames do not have; until then, reject parses that dropped the compound
 # — honest-None beats a corrupted memory. coverage cost documented in research-log #708
 EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
+EVENT_MONEY_LEAD_RE = re.compile(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(.+)$")
+
+
+def split_event_money_topic(topic):
+    match = EVENT_MONEY_LEAD_RE.match(topic)
+    if not match or len(match.group(2)) < 2:
+        return None
+    return match.group(1), match.group(2)
 
 
 def infer_future_bare_day_time(day_text):
@@ -3602,7 +3610,11 @@ def _parse_event_write_impl(content):
         if not inferred_time:
             return None
         action = "する予定" if bare_day_suru.group("action") in ("やります", "やる", "する") else "します"
-        return topic, inferred_time + topic + action
+        quantity = ""
+        money_split = split_event_money_topic(topic)
+        if money_split:
+            quantity, topic = money_split
+        return topic, inferred_time + quantity + topic + action
     if future_copula_plan:
         canonical_plan_time = canonical_time_word(future_copula_plan.group("time"), future=True)
         if not is_future_write_time(future_copula_plan.group("time")) and canonical_plan_time != "今日":
@@ -3892,6 +3904,12 @@ def _parse_event_write_impl(content):
             if topic.startswith("も") and len(topic) > 2 and (suru.groupdict().get("place") or "").endswith(("に", "へ", "で", "から", "にて", "と一緒に")):
                 topic = topic[1:]
             quantity = suru.groupdict().get("quantity") or ""
+            # money amount is an argument of the activity (`500円課金した`), not part of
+            # the activity noun; fused indexing makes the plain `課金した？` query miss
+            money_split = split_event_money_topic(topic)
+            if money_split:
+                money, topic = money_split
+                quantity += money
             event = canonical_time_word(suru.group("time") or "") + event_adjunct_from_match(suru) + quantity + topic + suru.group("action")
             return topic, event
         suru_future = EVENT_SURU_FUTURE_RE.fullmatch(future_plan_write_text(normalized))
@@ -3907,6 +3925,10 @@ def _parse_event_write_impl(content):
             if action in ("やります", "やる", "する"):
                 action = "する予定"
             quantity = suru_future.groupdict().get("quantity") or ""
+            money_split = split_event_money_topic(topic)
+            if money_split:
+                money, topic = money_split
+                quantity += money
             event = canonical_time_word(suru_future.group("time") or "", future=True) + event_adjunct_from_match(suru_future) + quantity + topic + action
             return topic, event
     future_text = future_plan_write_text(normalized)

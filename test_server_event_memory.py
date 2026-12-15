@@ -4500,6 +4500,29 @@ game799_ok = (
     and "2次会でカラオケに行った" in game799_plain_echo
 )
 print("game799_ok:", game799_ok)
+
+# game800: money-amount suru fusion(`500円課金した`)——金額が topic に融合すると
+# plain query `課金した？` から到達不能。surface は保持し index topic だけ活動名詞へ分離
+post("500円課金した")
+game800_past_echo = post("課金した？")
+post("28日に500円課金する")
+game800_future_echo = post("課金する？")
+game800_day_echo = post("28日何する？")
+game800_time = srv.infer_future_bare_day_time("28")
+game800_ok = (
+    srv.parse_event_write("500円課金した") == ("課金", "500円課金した")
+    and srv.parse_event_write("1万円貯金した") == ("貯金", "1万円貯金した")
+    and srv.parse_event_write("昨日1時間500円課金した") == ("課金", "昨日1時間500円課金した")
+    and srv.parse_event_write("明日500円課金する") == ("課金", "明日500円課金する予定")
+    and srv.parse_event_write("28日に500円課金する") == ("課金", game800_time + "500円課金する予定")
+    and srv.parse_event_write("500円課金は28日にやる") == ("課金", game800_time + "500円課金する予定")
+    and srv.parse_event_write("500円使った") == ("500円", "500円を使った")
+    and srv.parse_event_write("500円玉を拾った") == ("500円玉", "500円玉を拾った")
+    and game800_past_echo == "500円課金した。"
+    and game800_future_echo == "はい。" + game800_time + "500円課金する予定。"
+    and "500円課金する予定" in game800_day_echo
+)
+print("game800_ok:", game800_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6953,6 +6976,7 @@ result = {
     "game797_bare_day_suru_plan_ok": game797_ok,
     "game798_zutto_infix_progressive_ok": game798_ok,
     "game799_event_topic_occasion_ok": game799_ok,
+    "game800_money_suru_fusion_ok": game800_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

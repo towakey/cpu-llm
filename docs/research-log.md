@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #800: money-amount suru fusion(`500円課金した`)
+
+handover の `時課金 fusion` backlog を probe で再確認: `1時間課金した` は既に正しく topic `課金` で、残っていた実害は金額側——`500円課金した`/`1万円貯金した` が topic `500円課金`/`1万円貯金` に融合し、plain query `課金した？` から到達不能になる lying-by-omission。円量を EVENT_QUANTITY_CORE へ入れると `500円の本` attributive や money-object wo-drop(`500円使った`)へ波及するため採らず、suru topic の先頭 money prefix だけを分離。canonical surface は `500円課金した` のまま保持し、index topic のみ `課金` にする。duration+money 複合(`昨日1時間500円課金した`)、future plan(`明日500円課金する`)、explicit-date bare-day frame(`28日に500円課金する`/inverted)も同じ分離。query reachability確認: plain past query、plan yes/no、day listing で truthful echo。`500円使った`/`500円玉を拾った` の object parse は不変。
+
+validation: event suite 1404 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #799: event-topic occasion frame(`2次会はカラオケに行った`)
 
 handover backlog 閉鎖: `2次会はカラオケに行った` が honest-None——は は contrastive topic だがこの構造では意味は occasion の で(`2次会でカラオケに行った`)に等しい。closed party/gathering nouns(2次会/二次会/3次会/三次会/飲み会/忘年会/新年会/同窓会/打ち上げ/歓迎会/送別会)だけを対象に は→で 正規化。open conversion は real subject(`母は…`)を壊すので採らない。leading time(`昨日飲み会は…`)も保持して変換。query reachability確認: exact query(`2次会はカラオケに行った？`)は query parser が time frame を前置しても同じ正規化で到達、plain query(`カラオケ行った？`)でも truthful echo。cumulative suite では plain query が複数 memory listing になるため exact query は exact、plain query は containment pin。

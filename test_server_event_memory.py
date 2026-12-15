@@ -4396,6 +4396,15 @@ game789_ok = (
     and srv.parse_event_write("明日ランチ行くことにした") == ("ランチ", "明日ランチに行く予定")
     and srv.parse_event_write("行かないことになった") is None
 )
+
+# game790: が-drop future existence(`明日会議ある`/`来週の金曜に飲み会ある`)——casual では
+# が-drop が普通。polarity guard: timeless/past present は habitual ambiguity で honest-None
+game790_ok = (
+    srv.parse_event_write("明日会議ある") == ("会議", "明日会議がある")
+    and srv.parse_event_write("昨日会議あった") == ("会議", "昨日会議があった")
+    and srv.parse_event_write("会議ある") is None
+    and srv.parse_event_write("昨日会議ある") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6840,6 +6849,7 @@ result = {
     "game787_shurui_counter_ok": game787_ok,
     "game788_nowo_fusion_guard_ok": game788_ok,
     "game789_kotoninatta_arrangement_ok": game789_ok,
+    "game790_gadrop_future_existence_ok": game790_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

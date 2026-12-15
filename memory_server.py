@@ -2981,12 +2981,17 @@ def _parse_event_write_impl(content):
     # negative frame: casual past-tense あった is episodic — the habitual reading carries
     # adverbs or ん-form. guards: len>=2 topics only (noise), 合/当-ending topics rejected —
     # `巡り合った`/`思い当たった` are compound verbs (met/realized), not existence
-    existence_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{2,15}?)(?P<aru>あった|ありました)(?:の)?。?", normalized)
+    existence_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{2,15}?)(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if existence_drop and existence_drop.group("topic").endswith(("合", "当", "出")):
         existence_drop = None
     if existence_drop:
         drop_time = existence_drop.group("time")
-        if drop_time and is_future_write_time(drop_time):
+        drop_future = bool(drop_time) and is_future_write_time(drop_time)
+        if existence_drop.group("aru") in ("あった", "ありました") and drop_future:
+            return None
+        # present-form が-drop (`来週の金曜に飲み会ある`): only meaningful as a future plan —
+        # timeless/past present ある is habitual or state ambiguity, honest-None
+        if existence_drop.group("aru") in ("ある", "あります") and not drop_future:
             return None
         existence_drop_topic = existence_drop.group("topic")
         # leading adjunct fusion (`駅で事故あった`/`仕事終わりに飲み会あった`): the topic charset

@@ -3310,6 +3310,14 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?:は|が)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
     if topic_eval:
+        # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
+        # reading dominates the evaluation reading — the intransitive frame indexes these
+        # under the verb stem (`疲れ`), and capturing them here denied every stem query
+        # (`疲れた？`) access to the memory. things being exhausting (`映画は疲れた` =
+        # the movie was tiring) stay evaluative — their topics are never companion words
+        if re.fullmatch(EVENT_COMPANION_CORE, topic_eval.group("topic")):
+            topic_eval = None
+    if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None
         eval_topic = topic_eval.group("topic")
@@ -7588,7 +7596,11 @@ def parse_time_query(content):
     # verb-specific object recall `昨日何を見たっけ？` — without this the positive parser
     # fabricates a 何-topic query and LIES empty. the day listing is truthful (the watched
     # items are in it); verb filtering would be better but needs action-keyed retrieval
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
+    # count queries (`昨日何回ジム行った？`) are NOT this shape: the count path answers them
+    # filtered by topic, while the day listing dumps every event of the day — including
+    # answering a count question about events that never happened with unrelated memories
+    # (misleading). the `回` right after 何 is the count interrogative — exclude it
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|を?全部教えて(?:ください|ほしい)?。?)", content)

@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #737: person-experiencer topic_eval hijack の根治
+
+intrans_third 調査の結論: date 依存に見えた退行の実態は **topic_eval frame が person-experiencer を hijackする latent bug** だった。`母は疲れた` は評価ではなく experiencer レポートで intransitive 設計通り verb stem(`疲れ`)に index されるべきだが、eval lexicon に `疲れた` が含まれ frame ordering(topic_eval が intransitive より先)で全 companion-experiencer memory が stem query から到達不能になっていた(lying-class)。settrace で frame 到達を特定——return は常に topic_eval の `eval_topic` 行で intransitive frame には未到達、main/patch 両方で同一。companion guard 追加で修正——`母は疲れた`→`('疲れ','母が疲れた')`、`映画は疲れた`→評価のまま、両方正しく分岐。なお b734 で green だった理由は結局不明のまま(同じ parse が deterministic に失敗するのになぜ pass したか)——ただし fixture 期待は設計意図と一致しており、本修正で deterministic に pass するようになった。
+
+validation: event suite 1346 bool keys false 0(intrans_third 復活込み)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #736: timed count query の shadow 修正
+
+probe で発見: `昨日何回ジム行った？` が day-listing に化けて全 event を dump——さらに `昨日何回映画見た？`(映画 memory 非存在)にも無関係の event を返す misleading 状態だった。根因: parse_time_query の verb-recall pattern(`昨日何を見たっけ？`用)が `何` 後の `回ジム行っ` を動詞部分として match し count query を shadow。count path は topic-filtered で正しく答えられるのに到達していなかった。`何` 直後の `回` を negative lookahead で除外し count path へ到達——timed count query が topic-filtered echo に、非存在 topic は honest fallback に。verb-recall の day-listing 設計(documented)は非 count query で従来通り。
+
+なお検証過程で intrans_third fixture が b735 で退行したが、parse は変更前後・index 状態にかかわらず同一で fixture 期待と不一致——date-dependent flake の可能性が高く、再実行で因果を切り分けた(詳細は git 履歴)。
+
+validation: event suite 1345 bool keys false 0 は intrans_third 既知問題(下記)を除く、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+**pre-existing known issue(2026-12-15 発見)**: intrans_third fixture(`母は疲れた` → topic `疲れ` 期待)が clean main(#734)でも fail することを確認——#734 battery 実行時は green だったが同日深夜以降 fail に転じた date 依存の問題で、#735/#736 の変更とは無関係(git stash による main 単独検証で因果を切り分け済み)。isolated では parse は常に `('母', '母が疲れた')` を返し fixture 期待 `('疲れ', ...)` と不一致——symptom guard・intransitive regex・normalization は全て単体では正しく動くのに impl では topic `母` になる deep frame-ordering 問題。設計意図(comment 3215)は person-subject experiencer の verb-stem indexing で fixture は正しい——つまりこれは latent code bug であり fixture bug ではない。frame ordering の本格調査は backlog。検証 baseline は「intrans_third 2 key を除く false 0」とする。
+
+## 2026-12-15 #735: が-marked topic evaluation 開通
+
+`駅弁がまずかった` — topic_eval frame の は-requirement は particle-less 境界曖昧性の guard だが、が は topic 境界を明示するため対象外。exclamatory report の自然形。write+query(timeless/は-variant/timed/listing)全形状で echo 確認。cross-particle query(`は`で聞いて`が`の memory)は verbatim surface echo で truthful。なお本変更は #734 の commit に混在していた(battery 開始後の編集——race rule 違反)ため、#735 として fixture 追加+battery を現状態に対して実行し直し検証した。
+
+validation: event suite 1344 bool keys false 0(1595 checks)、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #734: bare週末 what-query の resolution
 
 multi-turn leisure probe で発見: `週末何した？` が honest fallback——resolve_bare_weekend の lookahead は粒子(にはの)のみで、最も自然な週末 query 形状(何/なに lead)が対象外だった。range 機構自体は先週末/今週末で実証済みなので lookahead 拡張のみで開通——`週末何した？`→先週末の経験を echo、`週末何する？`→今週末の予定を echo、past/future 方向も既存の suffix 判定で正しく分岐。併せて evaluative query(`Xはどうだった？`)の調査を記録: canonical_user_text rewrite は prompt 層で retrieval 層ではない wrong layer、topic-intent 追加は downstream の action filtering に阻まれ no-op——新規 query type として design-level、撤退して記録。

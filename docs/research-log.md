@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #789: arrangement form `Xことになった/ことにした`
+
+chaos probe(social)発見: `明日一緒にランチ行くことになった`——decided-plan の高頻度報告形——が全落ち。formalizer strip で inner plan として parse(`明日歯医者行くことになった`→`明日歯医者に行く予定`)。negative inner(`行かないことになった`)は cancellation signal——そのままだと nonsense topic `行かないこと` に corrupt するのも発見し honest-None 化。
+
+validation: event suite 1394 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #788: の-phrase fusion corruption guard
 
 chaos probe(週末 errands)発見: `歯医者の予約した`→topic `歯医者の`+nonsense canonical `歯医者のを予約した`——`Xの予約` noun-phrase を 予約 で split する fusion。`のを` は valid canonical Japanese に出現しないため wrapper guard で honest-None 化。`夕食の支度をした` 等の legit の-compound(`の`+noun+`を` で連続 `のを` ではない)は無影響。

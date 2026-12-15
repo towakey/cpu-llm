@@ -4388,6 +4388,14 @@ game788_ok = (
     and srv.parse_event_write("歯医者予約した") == ("歯医者", "歯医者を予約した")
     and srv.parse_event_write("夕食の支度をした") == ("夕食の支度", "夕食の支度をした")
 )
+
+# game789: arrangement form `Xことになった/ことにした`——decided-plan report を inner plan
+# として parse。negative inner(`行かないことになった`)は cancellation signal——honest-None
+game789_ok = (
+    srv.parse_event_write("明日歯医者行くことになった") == ("歯医者", "明日歯医者に行く予定")
+    and srv.parse_event_write("明日ランチ行くことにした") == ("ランチ", "明日ランチに行く予定")
+    and srv.parse_event_write("行かないことになった") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6831,6 +6839,7 @@ result = {
     "game786_potential_negative_cancel_ok": game786_ok,
     "game787_shurui_counter_ok": game787_ok,
     "game788_nowo_fusion_guard_ok": game788_ok,
+    "game789_kotoninatta_arrangement_ok": game789_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

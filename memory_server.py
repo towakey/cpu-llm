@@ -2674,6 +2674,17 @@ def _parse_event_write_impl(content):
     inline_correction = re.match(r"^[^をは？\s、。]{1,15}?(?:じゃなくて|じゃない|ではなくて|ではなく)[、]?(?P<rest>.+)$", content.strip())
     if inline_correction and inline_correction.group("rest"):
         return parse_event_write(inline_correction.group("rest"))
+    # arrangement form (`明日歯医者行くことになった`/`行くことにした`): a decided-plan report —
+    # semantically a plan assertion identical to the bare form; strip the formalizer and parse
+    # the inner positive plan. negative inner (`行かないことになった`) is a cancellation signal,
+    # not a plan — left to the cancellation paths
+    arrangement = re.fullmatch(r"(?P<inner>.+)ことに(?:なった|なりました|した|しました)(?:の)?。?", content.strip())
+    if arrangement:
+        if re.search(r"(?:ない|ません)$", arrangement.group("inner")):
+            # negative inner (`行かないことになった`): a cancellation signal, never a storable
+            # event — without the rejection it corrupts into nonsense topic `行かないこと`
+            return None
+        return parse_event_write(arrangement.group("inner"))
     # wo-drop object chains (`ケーキ買って帰った`/`ご飯食べて寝た`): casual speech drops を even
     # in chains — the chain machinery only accepts the explicit-object shape, so the write
     # fell through every frame. the te-forms are phonotactically distinctive enough that a

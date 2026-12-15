@@ -5655,6 +5655,33 @@ game843_ok = (
 )
 print("game843_outburst_compound_ok:", game843_ok)
 print("game843_echo_actual:", game843_echo)
+# game844: passive/occurrence lexicon batch — theft/weather/nature gaps. `霜降りた` was a
+# corruption class: the weather frame carried 降った/降りました but not casual 降りた, so the
+# drop-wo frame canonicalized impossible transitive `霜を降りた`. object-passive theft
+# reports (`財布盗まれた`) join the occurrence frame like 発送された/返金された; experiencer
+# passives (からかわれた/ばかにされた/笑われた/盗まれた bare) join INTRANSITIVE_ACTION_TOPICS;
+# nature occurrences (暮れた/昇った/解けた/凍った/見えた) join the occurrence lexicon
+post("自転車盗まれた")
+game844_echo = post("自転車が盗まれた？")
+game844_ok = (
+    srv.parse_event_write("霜降りた") == ("霜", "霜が降りた")
+    and srv.parse_event_write("電車降りた") == ("電車", "電車を降りた")
+    and srv.parse_event_write("雪降った") == ("雪", "雪が降った")
+    and srv.parse_event_write("財布盗まれた") == ("財布", "財布が盗まれた")
+    and srv.parse_event_write("財布が盗まれた") == ("財布", "財布が盗まれた")
+    and srv.parse_event_write("自転車盗まれた") == ("自転車", "自転車が盗まれた")
+    and srv.parse_event_write("からかわれた") == ("からかわれ", "からかわれた")
+    and srv.parse_event_write("ばかにされた") == ("ばかにされ", "ばかにされた")
+    and srv.parse_event_write("友達にからかわれた") == ("からかわれ", "友達にからかわれた")
+    and srv.parse_event_write("日が暮れた") == ("日", "日が暮れた")
+    and srv.parse_event_write("日が昇った") == ("日", "日が昇った")
+    and srv.parse_event_write("雪解けた") == ("雪", "雪が解けた")
+    and srv.parse_event_write("川凍った") == ("川", "川が凍った")
+    and srv.parse_event_write("星見えた") == ("星", "星が見えた")
+    and game844_echo == "自転車が盗まれた。"
+)
+print("game844_lexicon_batch_ok:", game844_ok)
+print("game844_echo_actual:", game844_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8177,6 +8204,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game844_lexicon_batch_ok": game844_ok,
     "game843_outburst_compound_ok": game843_ok,
     "game842_inchoative_compound_ok": game842_ok,
     "game841_mistake_compound_ok": game841_ok,

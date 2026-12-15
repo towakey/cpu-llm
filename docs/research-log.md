@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #844: passive/occurrence lexicon batch + 霜降りた corruption
+
+lexicon 級の残件を一括: (1)**`霜降りた` corruption**——weather frame が 降った/降りました を持つが casual 降りた が無く drop-wo で impossible transitive `霜を降りた` に corrupt していた——weather verb list に 降りた 追加で occurrence 正開通。(2)**object-passive theft report**——`財布盗まれた`/`自転車盗まれた` を occurrence frame に追加(発送された/返金された の先例)——`財布が盗まれた` canonical で正開通。(3)experiencer passive 追加(からかわれた/ばかにされた/笑われた/盗まれた bare+`友達にからかわれた` agentful)。(4)nature occurrence 追加(日が暮れた/日が昇った/雪解けた/川凍った/星見えた)。検証: event suite 1448 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。次候補(probe 発見済み corruption): `また買い忘れた`→`またを買い忘れた` nonsense、`10分早く着いた`→topic 融合+`10分早くに着いた` nonsense。`霜が降りた` particle-marked は honest-None(非 corruption、weather frame に particle group 無し——backlog)。
+
 ## 2026-12-15 #843: X-出す outburst compounds + suru-frame subject-steal guard
 
 最後の大きな compound corruption class: 出した は登録頻度の高い simple transitive のため outburst compound が **語順 inversion つきで corrupt**——`急に泣き出した`→`泣きを急に出した` nonsense、`子供が泣き出した`→`泣きを子供が出した`(particle-marked subject ですら corrupt——始める batch より深刻)。intransitive 登録(泣き/笑い/降り/怒り/吠え/動き/走り+出した、咲き/散り+始めた)で objectless/particle-marked subject 正開通(`子供が泣き出した`→topic `泣き` canonical 保持)。調査で **suru frame にも subject-steal が必要と判明**: particle-less subject input(`雨降り出した`)が suru topic `雨降り出`+`した` として canonical は真実保持だが index key が garbage になる stealth corruption——drop-wo と同じ suffix guard を suru にも追加し honest-None 化。legit suru(`掃除した`/`練習した`)と object form(`本取り出した`)は無影響。検証: event suite 1447 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。backlog: compound memory の correction(`いや、見間違えなかった` は honest-None——設計級)、passive lexicon 追加(盗まれた/からかわれた/ばかにされた/笑われた)、occurrence 追加(暮れた/昇った/解けた/凍った/見えた)、`霜降りた`→`霜を降りた` impossible transitive corruption。

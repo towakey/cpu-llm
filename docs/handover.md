@@ -8,7 +8,7 @@
 - #737追加: **person-experiencer topic_eval hijack の根治**——intrans_third 調査の結論、date 依存に見えた退行の実態は topic_eval frame が person-experiencer を hijack する latent bug(eval lexicon の `疲れた` が frame ordering で intransitive を奪い companion-experiencer memory が stem query から到達不能=lying-class)。companion guard 追加で修正——`母は疲れた`→stem indexing、`映画は疲れた`→評価のまま。trade-off: `母の経験は？` inverse lookup は person-index 喪失で denial になるが、設計意図(stem indexing)と一致し inverse lookup は既存 backlog 項目。event suite 1346 keys false 0(intrans_third 復活)、scaling 49/49
 - #736追加: timed count query の misleading 修正——`昨日何回映画見た？` が映画非存在でも無関係 event を返していた。parse_time_query の verb-recall pattern が count query を shadow——`(?!回)` guard で除外し count path に正しく委譲
 - #735追加: が-marked eval 開通(`駅弁がまずかった`)——topic_eval の particle 要件を は|が に拡張
-- #734追加: bare週末 what-query 開通(`週末何した？`→先週末/`週末何する？`→今週末)。大规模 memory での range-filter 未適用観測は log 記載・再現未特定。ai-chat #734/id658
+- #734追加: bare週末 what-query 開通(`週末何した？`→先週末/`週末何する？`→今週末)。大规模 memory での range-filter 未適用観測は log 記載・再現未特定。ai-chat #737/id661
 - #733追加: timed occurrence yes/no query(`昨日雨降った？`)の systemic lying 修正——canonical-equality path に date verification 追加。`見つかった`開通。ai-chat #733/id657
 - #732追加: 単字 adj-state(`土曜は暇`)の event_is_future regex gate 修正——write+storage 正しいのに全 retrieval denial だった latent bug。ai-chat #732/id656
 - #731追加: `の予約` variant(歯医者/美容院等 appointment 高頻度)。supersede/cancellation 完動確認。ai-chat #731/id655

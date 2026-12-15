@@ -3363,7 +3363,7 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
     # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった)(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった)(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these

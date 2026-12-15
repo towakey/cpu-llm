@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #775: よかった/よくなかった eval lexicon
+
+chaos probe round 5(family scenario)で発見: `それはよかった`——最高頻度の evaluative adjective が lexicon に無く honest fallback。relief-exclamation との ambiguity は ep-marked 必須の frame design で既に解消済み(bare `よかった` は topic なしで reject——正しい)。よくなかった/良くなかった/よかった/良かった 追加。併せて probe 発見の backlog 記録: `みんなでXを食べに行った` の purpose-movement+group-manner 複合は canonical は verbatim 正しいが index key に manner 融合——aspect mismatch と合わせて design-level。
+
+validation: event suite 1380 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #774: 混んだ occurrence + companion の人/の方 suffix
 
 chaos probe round 3(出張 scenario)で発見: `新幹線が混んでた`——crowding self-log は日常高頻度だが 混む が occurrence lexicon に無く全形 reject。混んだ/混みました/混んでた/混んでいた 追加(plain subject-が change-of-state——inversion リスクなし)。併せて `取引先の人と会食した`——companion words の の人/の方 productive suffix を開通(organizational relation の自然形)。alternation precedence の罠: `"|".join(WORDS) + suffix` では最終 alternative にしか suffix が効かない——group wrapping 必須。bare `混んだ` は subject 不明のため honest-None 維持確認。

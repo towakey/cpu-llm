@@ -4208,6 +4208,14 @@ game774_ok = (
     and srv.parse_event_write("取引先の人と飲んだ") == ("飲み", "取引先の人と飲んだ")
     and srv.parse_event_write("混んだ") is None
 )
+
+# game775: よかった/よくなかった eval — the single most frequent evaluative adjective; ep-marked
+# context is unambiguous (bare `よかった` as relief-exclamation stays honest-None)
+game775_ok = (
+    srv.parse_event_write("映画はよかった") == ("映画", "映画はよかった")
+    and srv.parse_event_write("映画はよくなかった") == ("映画", "映画はよくなかった")
+    and srv.parse_event_write("よかった") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6637,6 +6645,7 @@ result = {
     "game772_additive_mo_eval_ok": game772_ok,
     "game773_supersede_past_pollution_ok": game773_ok,
     "game774_crowding_companion_ok": game774_ok,
+    "game775_yokatta_eval_ok": game775_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5147,6 +5147,35 @@ game824_ok = (
     and game824_positive_after == "通知をもらった。"
 )
 print("game824_ok:", game824_ok)
+
+# game825: occurrence completion negative extension——`まだタオル乾いてない`/`まだお湯沸いてない`/
+# `まだ怪我治ってない`/`まだ痛み止め効いてない` は #816 の occurrence negative completion が
+# 届く/来る/できる/終わる/始まる に限られていたため honest-None だった。いずれも strictly
+# intransitive な change-of-state verb で ambiguity がないため同クラスとして開通。
+# positive 側の gap(沸いた未登録)も補完。query/correction は #816/#819 の generic mechanism
+post("まだタオル乾いてない")
+game825_negative_echo = post("タオル乾いてない？")
+game825_positive_before = post("タオル乾いた？")
+game825_bare_correction_ack = post("いや、乾いた")
+game825_negative_after = post("タオル乾いてない？")
+post("まだ怪我治ってない")
+game825_explicit_correction_ack = post("いや、怪我治った")
+game825_injury_index = srv.experience_index.get("怪我", []).copy()
+game825_ok = (
+    srv.parse_event_write("まだタオル乾いてない") == ("タオル", "タオルが乾いてない")
+    and srv.parse_event_write("タオルまだ乾いてない") == ("タオル", "タオルが乾いてない")
+    and srv.parse_event_write("お湯沸いた") == ("お湯", "お湯が沸いた")
+    and srv.parse_event_write("まだお湯沸いてない") == ("お湯", "お湯が沸いてない")
+    and srv.parse_event_write("まだ痛み止め効いてない") == ("痛み止め", "痛み止めが効いてない")
+    and game825_negative_echo == "タオルが乾いてない。"
+    and game825_positive_before == "タオルが乾いてない。"
+    and game825_bare_correction_ack == "はい。"
+    and srv.experience_index.get("タオル") == ["タオルが乾いた"]
+    and game825_negative_after == "タオルが乾いた。"
+    and game825_explicit_correction_ack == "はい。"
+    and game825_injury_index == ["怪我が治った"]
+)
+print("game825_ok:", game825_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7656,6 +7685,9 @@ result = {
     "game824_communication_noun_completion_ok": game824_ok,
     "game824_negative_actual": game824_negative_echo,
     "game824_corrected_negative_actual": game824_negative_after,
+    "game825_occurrence_completion_negative_ok": game825_ok,
+    "game825_negative_actual": game825_negative_echo,
+    "game825_corrected_negative_actual": game825_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

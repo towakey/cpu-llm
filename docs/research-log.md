@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #825: occurrence completion negative extension
+
+negative-state probe の残件: `まだタオル乾いてない`/`まだお湯沸いてない`/`まだ怪我治ってない`/`まだ痛み止め効いてない` が honest-None。#816 の occurrence negative completion が届く/来る/できる/終わる/始まるに限られていたため。乾く/沸く/治る/効くはいずれも strictly intransitive な change-of-state verb で他動詞 reading と衝突しないため同クラスとして安全に開通——occurrence frame verb list に te-negative forms(乾いてない/沸いてない/治ってない/効いてない + ていない variants)を追加し、positive 側の gap(沸いた/沸きました未登録)も補完。leading/infix まだ strip は te-negative ending 一般に効くため `タオルまだ乾いてない` も無改変で開通。query/correction loop は #816/#819/#823 の generic mechanism がそのまま動くことを fixture で確認(positive query が negative completion を truthful echo、bare `いや、乾いた`・explicit `いや、怪我治った` correction で supersede)。同 probe で発見した残件: `熱引いた`/`腫れ引いた`/`痛み引いた` が transitive `熱を引いた` に corrupt する lying-class(引く は 風邪を引く=transitive と 熱が引く=intransitive の両義で frame ordering 衝突——設計級)、`まだ雨止んでない`(止む positive 自体が未登録)、potential completion(`予約取れてない`)は別実験。
+
+validation: event suite 1429 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #824: communication noun class completion
 
 #823 の残件を閉鎖: `通知来た`/`知らせ来た`/`お知らせ来た`/`回答来た`/`返答来た`/`応答来た`/`答え来た`/`お返事来た`/`便り来た` が全て同クラスの movement corruption(`通知に来た` nonsense canonical)だった。INCOMING_COMMUNICATION_CORE に9語を追加し receipt canonical へ統一。alternation は position-0 anchored で sender group は から suffix 必須のため、`お知らせ`/`お返事` と `知らせ`/`返事` の prefix 衝突は起きない。negative completion(`まだ通知来ない`→`通知が来てない`)は #821 path が無改変で動き、cross-frame polarity bridge(#823)が communication core 全体に適用されるため positive query/correction loop もそのまま開通することを fixture で確認。explicit が form(`通知が来た`)も receipt へ migrate——旧 occurrence canonical との migration は #823 と同じ設計。

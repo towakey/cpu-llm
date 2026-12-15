@@ -5490,6 +5490,24 @@ game836_ok = (
 print("game836_usso_ok:", game836_ok)
 print("game836_after_actual:", game836_after)
 print("game836_long_after_actual:", game836_long_after)
+# game837: meal-noun object topicalization — `昼飯は食べた`/`夕飯はまだ食べてない` treated
+# the meal noun as a time frame and stripped it, storing an unreachable objectless memory.
+# eat-verb remainders now rewrite particle-drop instead of stripping the noun
+post("112日前夕飯はまだ食べてない")
+game837_negative_echo = post("112日前夕飯食べてない？")
+post("昼飯は食べた")
+game837_positive_echo = post("昼飯食べた？")
+game837_ok = (
+    srv.parse_event_write("昼飯は食べた") == ("昼飯", "昼飯を食べた")
+    and srv.parse_event_write("夕飯はまだ食べてない") == ("夕飯", "夕飯を食べてない")
+    and srv.parse_event_write("朝ご飯は食べた") == ("朝ご飯", "朝ご飯を食べた")
+    and srv.parse_event_write("昼飯はカレーを食べた") == ("カレー", "カレーを食べた")
+    and game837_negative_echo == "112日前夕飯を食べてない。"
+    and game837_positive_echo == "昼飯を食べた。"
+)
+print("game837_meal_object_ok:", game837_ok)
+print("game837_negative_echo_actual:", game837_negative_echo)
+print("game837_positive_echo_actual:", game837_positive_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8012,6 +8030,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game837_meal_object_ok": game837_ok,
     "game836_usso_ok": game836_ok,
     "game836_dbg_acks": [game836_usso_ack, game836_after, game836_long_ack, game836_long_after],
     "game835_kirasu_ok": game835_ok,

@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #837: meal-noun object topicalization corruption 修正
+
+`昼飯は食べた`/`夕飯はまだ食べてない` が objectless `食べた`/`食べてない` に corruption——meal-noun+は/に の frame strip(#808 meal-spend 対応で導入)が eat-verb でも無条件で noun を消去し、到達不能な objectless memory になっていた(`昼飯食べた？` が denial する user-visible breakage)。remainder が `食べ` で始まる場合は particle-drop rewrite(`昼飯は食べた`→`昼飯食べた` として object parse)に変更し、frame-setting(`昼飯はカレーを食べた`/`昼飯は納豆だった`)は従来通り strip。`昼飯は納豆だった` は変更前から honest-None(昼飯 copula 未対応——退行なし)。検証: event suite 1441 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。副次発見: X-忘れる compound 未登録 cluster(`消し忘れた`→`消しを忘れた` 意味 inversion)——#838 候補。
+
 ## 2026-12-15 #836: うっそ correction opener + correction ordering 根治
 
 `うっそ、見てない`/`うっそー、見てない` が correction opener として受理されなかった gap——調査で2件の構造 bug を発見根治。(1)**correction ordering の silent corruption**: bare negative correction(`見てない`→normalize で`見なかった`)が timeless objectless scan を先に実行し、crowded memory 下で discourse 隣接の object event ではなく無関係の objectless stem-topic memory(`50日前見た`)を書き換えていた——ack は `はい` で corruption は invisible。bare_negative_correction(discourse target)を timeless scan より先に移動し、objectless scan は fallback に。(2)**is_correction gate の marker 不整合**: uso_gate が `嘘|うそ` のみで `うっそ` を弾いていた——correction opener の認識が prefix regex と不一致だった。`うっそー|うっそ` を longest-first で両方に追加。なお probe 過程で `ごめん嘘`/`うそうそ` は既に開通済みと判明(反復 strip+uso_gate 経由)——backlog 記載は誤りだった。検証: event suite 1440 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。cumulative suite が ordering bug を検出した実例(61日前 fixture が crowded 環境でのみ fail)。

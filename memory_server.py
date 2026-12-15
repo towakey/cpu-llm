@@ -3024,7 +3024,17 @@ def _parse_event_write_impl(content):
         meal = meal_spend.group("meal")
         event = canonical_time_word(meal_spend.group("time") or "") + meal_spend.group("amount") + "を" + meal + "に" + meal_spend.group("action")
         return meal, event
-    content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", lambda m: m.group(1) or "", content)
+    # meal noun + は/に is frame-setting ONLY when the remainder is not the meal verb itself:
+    # `昼飯は納豆だった`/`昼飯はカレーを食べた` set the meal frame, but `昼飯は食べた` topicalizes
+    # the meal as the OBJECT — stripping it there lost the noun entirely and the memory became
+    # an unreachable objectless `食べた` (user-visible denial of a written event). particle-drop
+    # rewrite keeps the object parse for eat-verbs; everything else keeps the frame strip
+    def meal_frame_strip(m):
+        remainder = content[m.end():]
+        if re.match(r"食べ", remainder):
+            return (m.group(1) or "") + m.group(2)
+        return m.group(1) or ""
+    content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", meal_frame_strip, content)
     content = normalize_attributive_object_counter(content)
     content = normalize_payment_money_amount(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#800時点)
 
-- #800: **money-amount suru fusion 修正**——`500円課金した`/`1万円貯金した` の金額融合で plain query 到達不能だった lying-by-omission を解消。surface 保持・index topic のみ活動名詞へ分離。future/explicit-date frame も同処理。ai-chat #800 投稿見通し
+- #800: **money-amount suru fusion 修正**——`500円課金した`/`1万円貯金した` の金額融合で plain query 到達不能だった lying-by-omission を解消。surface 保持・index topic のみ活動名詞へ分離。future/explicit-date frame も同処理。ai-chat #800/id719
 - #799: **event-topic occasion frame 開通**——`2次会はカラオケに行った` を closed gathering nouns 限定で `2次会で…` 正規化。leading time 保持、exact/plain query 両方で truthful echo。ai-chat #799/id718
 - #798: **mid-position ずっと corruption 修正**——`レポートずっと書いてた`→topic `レポートずっと`+nonsense canonical を lead strip と同じ truth-preserving contract で解消。progressive query/experience query echo 確認。ai-chat #798/id717
 - #797: **explicit-date object-suru plan 開通**——`28日に大掃除やる`/`大掃除は28日にやる`+casual やる。bare day month inference helper化、duration-like topic/adjunct fusion reject。topic yes/no・day listing・availability 全 query truthful echo。ai-chat #797/id716

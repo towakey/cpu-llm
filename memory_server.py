@@ -3222,8 +3222,11 @@ def _parse_event_write_impl(content):
     symptom = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^を、。が]{1,15}?)が(?P<verb>した|しました|痛かった|痛くなかった|痛くなった|痛くなりました|痛い|する|します|出る|出ます|降った|降りました|遅れた|遅れました|遅れていた|遅れていました|遅れてた|止まった|止まりました|出た|出ました|こった|こりました|疲れた|疲れました|つった|つりました|終わらなかった|終わりませんでした|忙しかった|忙しくなかった|楽しかった|楽しくなかった|届いた|届きました|かかってきた|かかってきました|壊れた|壊れました|切れた|切れました|落ちた|落ちました|来た|来ました|入った|入りました|できた|できました|やんだ|やみました|積もった|積もりました|鳴った|鳴りました|降ってきた|降ってきました|覚めた|覚めました)(?:の)?。?", normalized)
     # person-subject experiencers (`彼が疲れた`): the が-noun is the person who experienced
     # the verb, not the event topic — the intransitive frame indexes these under the verb
-    # stem. without the guard the symptom frame hijacks them into person-topic events
-    if symptom and re.fullmatch(EVENT_COMPANION_CORE, symptom.group("topic")):
+    # stem. without the guard the symptom frame hijacks them into person-topic events.
+    # arrival verbs (`母が来た`) are the exception: the person IS the event topic there —
+    # `誰が来た` is the natural recall key and no other frame parses companion arrivals,
+    # so every visit memory (`友達が来た`/`兄が来た`) was honest-None despite the frame
+    if symptom and re.fullmatch(EVENT_COMPANION_CORE, symptom.group("topic")) and symptom.group("verb") not in ("来た", "来ました"):
         symptom = None
     # wo-drop object writes whose verb contains が (`鍋焦がした` = object 鍋 + verb 焦がした):
     # the が is inside the transitive verb stem, not a subject particle — the symptom frame's
@@ -7551,6 +7554,10 @@ def parse_time_query(content):
             content = str(month) + "月" + str(day_number) + "日" + content[bare_day_query.end():]
     content = resolve_bare_weekend(content)
     content = re.sub(r"^([月火水木金土日]曜日?)(?=の(?:予定|用事|出来事))", lambda m: m.group(1) + "は", content)
+    # bare weekday + interrogative (`土曜何する？`/`金曜何した？`): the time pattern requires
+    # a particle after a bare weekday and the query never has one — without this the whole
+    # listing query is unparseable even though weekday resolution is already direction-aware
+    content = re.sub(r"^([月火水木金土日]曜日?)(?=何|なに|誰|だれ|どこ)", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か
     if re.fullmatch(r".+(?:っけ|っけか|か)", content):
         content = content + "？"
@@ -7641,6 +7648,12 @@ def parse_time_query(content):
     if match:
         return match.group(1), False
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?と[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
+    if match:
+        return match.group(1), False
+    # visitor queries (`昨日誰か来た？`/`誰来た？`): arrival memories are person-topic events
+    # (`母が来た`) and the day listing answers truthfully — the surfaces carry the visitor
+    # verbatim. same interrogative-is-the-answer design as the movement shapes
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?(?:が)?来(?:た|ました)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
     # future where/who movement queries (`明日どこ行く？`/`誰と行く？`): same interrogative-is-

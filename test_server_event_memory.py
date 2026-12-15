@@ -3921,6 +3921,35 @@ game747_ok = (
 )
 print("game747_ok:", game747_ok)
 
+# game748: person-arrival writes (`昨日母が来た`) — the companion guard nulled every
+# companion-topic symptom match, but for arrival verbs the person IS the event topic
+# (`誰が来た` is the natural recall key) and no other frame parses them: every visit
+# memory was honest-None. guard is now verb-sensitive; visitor listing queries
+# (`昨日誰か来た？`) map to the day listing
+post("44日前祖母が来た")
+game748_echo = post("祖母が来た？")
+game748_echo2 = post("44日前誰か来た？")
+game748_ok = (
+    game748_echo.strip() == "44日前祖母が来た。"
+    and "祖母が来た" in game748_echo2
+    and srv.parse_event_write("昨日母が来た") == ("母", "昨日母が来た")
+    and srv.parse_event_write("母は疲れた") == ("疲れ", "母が疲れた")
+)
+print("game748_ok:", game748_ok, repr(game748_echo), repr(game748_echo2))
+
+# game749: bare-weekday listing queries (`土曜何する？`/`金曜何した？`) — the time pattern
+# requires a particle after a bare weekday and listing queries never carry one, so the
+# whole query was unparseable. weekday resolution is already direction-aware, so the fix
+# is a normalization insert (は) — parse-level assertions avoid shared-date collisions
+game749_ok = (
+    srv.parse_time_query("土曜何する？") is not None
+    and srv.parse_time_query("土曜何した？") is not None
+    and srv.parse_time_query("金曜どこ行く？") is not None
+    and srv.parse_time_query("土曜何する？")[1] is True
+    and srv.parse_time_query("土曜何した？")[1] is False
+)
+print("game749_ok:", game749_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6325,6 +6354,8 @@ result = {
     "game745_me_ga_sameta_ok": game745_ok,
     "game746_yonaka_daypart_ok": game746_ok,
     "game747_clock_topic_guard_ok": game747_ok,
+    "game748_person_arrival_ok": game748_ok,
+    "game749_bare_weekday_listing_ok": game749_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

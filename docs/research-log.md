@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #840: daypart+まで complement corruption — honest rejection
+
+probe で発見した corruption class: `朝まで起きてた`→canonical `今日まで起きてた` nonsense(bare-daypart conversion が complement の 朝/深夜/夕方/夜中/昼 を frame-setting と誤認して 今日 に変換——clock `3時まで` は正常だったため daypart 固有)。`夜中まで` は regex backtracking で 夜 だけ食われ `今日中まで` と二重に corrupt。修正は2段: (1)alternation を `夜(?!中)` にして backtracking 遮断、(2)daypart+まで を **explicit honest rejection** 化。date-bind による full coverage も検討したが write frame に daypart-complement group が無く( timeless 保存では stem-matching negative query 全てに noise echo が混入する別 corruption を suite が検出——intrans_negative_polite/negative_cross_intrans exact 退行)、frame 拡張は設計級と判断して安全側に倒した。frame-setting daypart(`朝起きてた`→`今日起きてた`)と clock complement(`3時まで起きてた`)は無変更。coverage 損失は backlog に明記。検証: event suite 1444 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-15 #839: X-損なう compound batch + になる-frame concatenation guard
 
 fail-to-do compound 未登録で **になる frame が hijack** していた larger corruption class: `パン買い損なった`→topic `パン買い損`+`なった`→canonical `パン買い損になった` nonsense。買い/見/聞き/話し/かけ/取り/落とし/乗り/言い/書き/送り+損なった系11動詞と 焼きすぎ/沸かしすぎ/茹ですぎ(すぎ族の残り)を composite frame に登録し object form を正開通(`パンを買い損なった`)。bare objectless は drop-wo guard の対象外だったため **になる frame にも同じ exact concatenation guard を適用**——topic+verb が登録 action と一致すれば segmentation artifact として reject( legit `寒くなった`/`先生になった` は topic+なった が動詞形に一致しないため無影響——ゼロ偽陽性の構造)。query 安全性: exact-only echo、`チケット買った？` は truthful denial(買えていない)。検証: event suite 1443 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。副次発見: `朝まで起きてた`→`今日まで起きてた` nonsense(bare daypart conversion が まで complement を食う——#840 候補、clock `3時まで` は正常)。

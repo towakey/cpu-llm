@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#839時点)
+## 最新状態(2026-12-15、#840時点)
 
+- #840: daypart+まで complement corruption を honest rejection 化——`朝まで起きてた`→`今日まで起きてた` nonsense 遮断。`夜(?!中)` backtracking 修正。coverage(full parse)は frame に daypart-complement group が無く設計級——timeless 保存は negative query noise corruption を起こすため却下(suite が検出)。clock `3時まで` は従来通り正開通。event suite 1444 keys false 0。ai-chat #840/id759
+- 残件backlog: daypart+まで complement の full coverage(write frame 拡張+date binding 設計)
 - #839: X-損なう batch + **になる-frame concatenation guard**——`パン買い損なった`→`パン買い損になった` nonsense hijack を compound 登録+guard で修正。legit になる は無影響のゼロ偽陽性構造。焼きすぎ/沸かしすぎ/茹ですぎ も登録。event suite 1443 keys false 0。ai-chat #839/id758
 - #838: X-忘れる compound batch——forget-to-do 14動詞(消し/閉め/締め/かけ/止め/入れ/差し/切り/言い/書き/送り/払い/返し/置き+忘れた)の意味 inversion corruption 修正。bare は guard honest-None、query echo は exact-only で安全確認済み。event suite 1442 keys false 0。ai-chat #838/id757
 - #837: **meal-noun object topicalization corruption 修正**——`昼飯は食べた`/`夕飯はまだ食べてない` が meal-noun strip で objectless memory に corruption し到達不能になっていたのを、eat-verb remainder では particle-drop rewrite に変更して修正。frame-setting(copula/explicit object)は無変更。event suite 1441 keys false 0。ai-chat #837/id756

@@ -3112,12 +3112,19 @@ def _parse_event_write_impl(content):
     # 午前/午後 included: `午後買い物に行った` fused the daypart into the destination
     # (topic `午後買い物`) — unreachable garbage, same class the strip was built for.
     # longer forms first (ordered alternation); clock lookahead guards `午後2時` forms
-    bare_daypart = re.match(r"^(?P<dp>午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)(?!(?:[0-9]+|[一二三四五六七八九十]{1,2})時)", normalized)
+    bare_daypart = re.match(r"^(?P<dp>午前中|午前|午後|朝|昼|夜中|夜(?!中)|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)(?!(?:[0-9]+|[一二三四五六七八九十]{1,2})時)", normalized)
     if bare_daypart and normalized[bare_daypart.end():].startswith("から"):
         # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
         # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
         return None
     if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
+        if normalized[bare_daypart.end():].startswith("まで"):
+            # duration-end complement (`朝まで起きてた`/`深夜まで飲んでた`): the daypart belongs
+            # to まで, never frame-setting. converting it produced nonsense (`今日まで起きてた`),
+            # and the timeless memory it otherwise stored polluted every stem-matching negative
+            # query. clock complements (`3時まで`) do parse, but the write frames have no
+            # daypart-complement group — honest rejection until they grow one
+            return None
         if DISCOURSE_FRAME_ADJACENT or DISCOURSE_TIME_CONNECTIVE_RE.match(content.strip()):
             # discourse frame active (`朝ジョギングもした` in a 昨日-framed exchange): the
             # standalone 今日 default would block discourse binding with the wrong date —

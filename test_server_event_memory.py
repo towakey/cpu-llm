@@ -5552,6 +5552,26 @@ game839_ok = (
 print("game839_sokonau_ok:", game839_ok)
 print("game839_echo_actual:", game839_echo)
 print("game839_plain_actual:", game839_plain)
+# game840: daypart+まで complement — the bare-daypart conversion ate 朝/深夜/夕方/夜中 and
+# produced nonsense canonicals (`朝まで起きてた` -> `今日まで起きてた`). the complement now
+# rejects honestly: the write frames have no daypart-complement group, and the timeless
+# memory it otherwise stored polluted stem-matching negative queries (detected as the
+# intrans_negative_polite/negative_cross_intrans exact-echo regression in this suite).
+# clock complements (`3時まで`) already parse and must stay intact; frame-setting dayparts
+# (`朝起きてた`) still convert to implicit-today
+game840_ok = (
+    srv.parse_event_write("朝まで起きてた") is None
+    and srv.parse_event_write("深夜まで飲んでた") is None
+    and srv.parse_event_write("夕方まで寝てた") is None
+    and srv.parse_event_write("夜中まで起きてた") is None
+    and srv.parse_event_write("昼まで寝てた") is None
+    and srv.parse_event_write("朝までゲームしてた") is None
+    and srv.parse_event_write("朝起きてた") == ("起き", "今日起きてた")
+    and srv.parse_event_write("夜中起きた") == ("起き", "今日起きた")
+    and srv.parse_event_write("朝ジョギングした") == ("ジョギング", "今日ジョギングした")
+    and srv.parse_event_write("3時まで起きてた") == ("起き", "3時まで起きてた")
+)
+print("game840_made_complement_ok:", game840_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8074,6 +8094,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game840_made_complement_ok": game840_ok,
     "game839_sokonau_ok": game839_ok,
     "game838_wasure_compound_ok": game838_ok,
     "game837_meal_object_ok": game837_ok,

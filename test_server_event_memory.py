@@ -4762,6 +4762,27 @@ game810_ok = (
     and game810_return_wo_echo == "商品を返品した。"
 )
 print("game810_ok:", game810_ok)
+
+# game811: commerce object-passive occurrence(`注文品が発送された`/`通信費が引き落とされた`)——
+# shipping/debit は高頻度だが occurrence lexicon 外で write 不可、particle query は oracle の
+# が guard に遮断されていた。undergoer verb だけ raw parse を許可し、が/wo-drop 両 query を開く
+post("注文品が発送された")
+game811_ship_echo = post("注文品発送された？")
+game811_ship_particle_echo = post("注文品が発送された？")
+post("通信費が引き落とされた")
+game811_debit_echo = post("通信費引き落とされた？")
+game811_debit_particle_echo = post("通信費が引き落とされた？")
+game811_ok = (
+    srv.parse_event_write("注文品が発送された") == ("注文品", "注文品が発送された")
+    and srv.parse_event_write("昨日注文品が発送された") == ("注文品", "昨日注文品が発送された")
+    and srv.parse_event_write("通信費が引き落とされた") == ("通信費", "通信費が引き落とされた")
+    and srv.parse_event_write("通信費引き落とされた") == ("通信費", "通信費が引き落とされた")
+    and game811_ship_echo == "注文品が発送された。"
+    and game811_ship_particle_echo == "注文品が発送された。"
+    and game811_debit_echo == "通信費が引き落とされた。"
+    and game811_debit_particle_echo == "通信費が引き落とされた。"
+)
+print("game811_ok:", game811_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7226,6 +7247,7 @@ result = {
     "game808_meal_purpose_spending_ok": game808_ok,
     "game809_payment_money_boundary_ok": game809_ok,
     "game810_financial_composite_batch_ok": game810_ok,
+    "game811_commerce_object_passive_ok": game811_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

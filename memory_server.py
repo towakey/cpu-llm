@@ -935,6 +935,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "いじめられた": "いじめられ", "いじめられました": "いじめられ", "助けられた": "助けられ", "助けられました": "助けられ",
     "注意された": "注意され", "注意されました": "注意され",
     "発売された": "発売され", "発売されました": "発売され",
+    "発送された": "発送され", "発送されました": "発送され", "引き落とされた": "引き落とされ", "引き落とされました": "引き落とされ",
     "ネタバレされた": "ネタバレされ", "ネタバレされました": "ネタバレされ",
     "頭痛い": "頭痛", "頭痛かった": "頭痛", "頭が痛い": "頭", "頭が痛かった": "頭",
     "お腹すいた": "お腹", "お腹がすいた": "お腹", "お腹空いた": "お腹", "おなかすいた": "お腹",
@@ -3250,7 +3251,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|発送された|発送されました|引き落とされた|引き落とされました|返金された|返金されました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -7097,7 +7098,7 @@ def parse_experience_casual_query(content):
             if not head.startswith(topic):
                 continue
             rest = head[len(topic):]
-            if rest.startswith("を"):
+            if rest.startswith(("を", "が")):
                 rest = rest[1:]
             if 1 <= len(rest) <= 4:
                 return topic
@@ -7124,7 +7125,7 @@ def parse_positive_wo_casual_event_query(content):
 def parse_positive_woless_casual_event_query(content):
     # amount-first payment/spend queries may carry the object particle (`5000円を払った？`);
     # the amount is self-delimiting, so the particle adds no segmentation information
-    content = re.sub(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)を(?=(?:使|払)(?:った|いました)(?:の)?(?:ことある)?(?:か)?？$)", r"", content)
+    content = re.sub(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)を(?=(?:使|払)(?:った|いました)(?:の)?(?:ことある)?(?:か)?？$)", r"\1", content)
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     if re.search(r"(?:なかった|ませんでした)(?:か)?？$", content):
@@ -7186,6 +7187,13 @@ def parse_positive_woless_casual_event_query(content):
                 # unrestricted early parsing steals existence queries (`食パンがあった？`)
                 raw_parsed = None
                 if re.search(r"(?:に|で)(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円(?:使|払)(?:った|いました)$", body):
+                    raw_parsed = parse_event_write(frame + body)
+                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                        return raw_parsed[0], raw_parsed[1], explicit_time
+                # object-passive occurrence queries keep the subject particle naturally
+                # (`電気代が引き落とされた？`). unlike the existence trap (`食パンがあった？`),
+                # these verbs are unambiguous undergoer events, so the raw write parse is safe
+                if raw_parsed is None and re.search(r"が(?:発送された|発送されました|引き落とされた|引き落とされました|返金された|返金されました)$", body):
                     raw_parsed = parse_event_write(frame + body)
                     if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time

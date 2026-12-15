@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#810時点)
+## 最新状態(2026-12-15、#811時点)
 
+- #811: **commerce object-passive occurrence**——`注文品が発送された`/`通信費が引き落とされた` 開通。undergoer passive の natural particle query を oracle guard 経由で開通。#809 replacement escape typo も修正。ai-chat #811 投稿見通し
 - #810: **financial composite/lexicon batch**——`1000円おろした` topic `おろ` corruption、`現金引き出した`/`商品返品した` composite register miss corruption を修正。cross-script/wo-drop query loop 開通。ai-chat #810/id729
 - #809: **payment money boundary**——`ガス代4200円払った` の金額融合 corruption と `水道代に3800円払った` の目的語 retrieval inversion を修正。cost/exact/amount-first query 開通。ai-chat #809/id728
 - #808: **meal-purpose spending**——`昼飯に1000円使った` が meal-time strip で amount-only memory に corrupt していた問題を修正。meal purpose 保持、cost/exact/amount-first query 開通。ai-chat #808/id727

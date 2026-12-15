@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #811: commerce object-passive occurrence
+
+commerce probe で shipping/debit gap を発見: `注文品が発送された`/`通信費が引き落とされた` は occurrence lexicon 外で honest-None、lexicon 追加後も natural particle query(`注文品が発送された？`)は positive oracle の が guard に遮断されていた。これらは existence trap(`食パンがあった？`)と違い undergoer が自明なので、fixed passive verb に限り raw write parse を許可。あわせて oracle fallback は topic 後の が を を と同じ particle として剥がし、短い passive(`商品が発送された？`)も memory-guided segmentation に到達するようにした。`食パンがあった？` の negative-existence guard は変えない。
+
+併せて #809 実装時の patching escape typo(`r""` が control char 化)を修正。#809 battery は green だったが、deterministic parser 経路では `5000円を払った？` を通せていない latent defect だった。#811 fixture が同経路を再検証する。
+
+validation: event suite 1415 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #810: financial composite/lexicon batch
 
 money errand probe で3つの corruption を発見: ひらがな `1000円おろした` は kanji `下ろした` だけの lexicon 外で topic `おろ` に corrupt、`現金引き出した`/`1000円引き出した` は composite register miss で `現金引き`/`1000円引き` topic に corrupt、`商品返品した` も `商品返品` topic に融合していた。`下ろした` のひらがな variant を drop-wo lexicon + cross-script map に追加し、`引き出した`/`返品した`/`振り込んだ` を fixed-string composite frame に登録。write は object boundary を保持し、wo/wo-drop と cross-script query loop が開く。

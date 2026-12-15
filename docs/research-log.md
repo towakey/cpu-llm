@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #762: timed eval wh-query——`昨日のXはどうだった？` の garbage topic corruption 修正
+
+eval query probe で発見: time 前置きの eval wh-query `昨日のコンサートはどうだった？` が denial を返す——memory が存在するのに。根因は二重: (1) `parse_experience_casual_query` の bare eval regex が time prefix を topic に吸収(charset が 昨日の を exclusion しない)、(2) `parse_temporal_experience_query` の time-lead strip が attributive の を残し `のコンサート` garbage topic を生成——dispatch chain は temporal を先に評価するためこちらが勝っていた。修正: temporal strip で の も除去 + timed eval regex を bare より前に配置。time prefix を落とすのは unfiltered-enumeration 設計(#738)と同じ——echo surface が自身の date を carry するので truthful。regression check: `昨日はカレーを食べた？`/`昨日カレーを食べた？`/bare eval 全温存。
+
+validation: event suite 1368 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #761: composite すぎた batch(歌いすぎた/使いすぎた/やりすぎた+hiragana variants)
 
 `歌いすぎた` が honest-None——composite lexicon は kanji 過ぎ form のみで hiragana すぎ variant なし。歌い/使い/やり+食べすぎ/飲みすぎ hiragana variant を追加。topic 付き form は echo loop 確認。bare `食べすぎた`(objectless)は composite frame の topic 必須設計により未対応——honest-None 維持。

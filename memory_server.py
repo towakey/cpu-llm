@@ -6647,6 +6647,13 @@ def parse_experience_casual_query(content):
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):
         return None
+    # time-prefixed eval wh-queries (`昨日のコンサートはどうだった？`) must run BEFORE the
+    # bare form: the bare topic charset includes 昨日の so it would otherwise swallow the
+    # time prefix into the topic (denial for memories that exist). the echo surfaces carry
+    # their own dates, so dropping the time prefix is the same unfiltered-enumeration design
+    timed_eval = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:の)?(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
+    if timed_eval:
+        return timed_eval.group("topic")
     eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
     if eval_query:
         return eval_query.group("topic")
@@ -7285,7 +7292,10 @@ def parse_temporal_experience_query(content):
         return parse_experience_casual_query(content[match.end():])
     time_lead = re.match(EVENT_TIME_PATTERN, content.strip())
     if time_lead and time_lead.end() < len(content.strip()):
-        rest = re.sub(r"^[は、]", "", content.strip()[time_lead.end():])
+        # `昨日のコンサートは…`: the time's attributive の must strip with the time word —
+        # leftover の fused into eval-query topics (`のコンサート`) and denied memories
+        # that exist. real topics essentially never start with の
+        rest = re.sub(r"^(?:は|、|の)", "", content.strip()[time_lead.end():])
         casual = parse_experience_casual_query(rest)
         if casual:
             return casual

@@ -3,8 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#753時点)
+## 最新状態(2026-12-15、#762時点)
 
+- #762: timed eval wh-query(`昨日のXはどうだった？`)——temporal strip の attributive の 残留による garbage topic corruption 修正。ai-chat #761/id680
+- #759-761: trouble-verb occurrence batch(パンク/故障/迷った)、i-adjective false-split guard(`暖かかった` corruption 修正——冬季高頻度)、composite すぎた batch(歌い/使い/やり+hiragana variants)
+- #754-758: occurrence 腐ってた、copula-plan yes/no 開通(`金曜ディナーの予定ある？`)、time-less where/who scan-all(`どこ行った？`)、volume-counter correction corruption 修正(`いや、3杯だった`)
 - #748-749: person-arrival(`母が来た`)開通+visitor query、bare-weekday listing(`土曜何する？`)開通——weekday direction-aware resolution 活用
 - #750-751: stem query cross-index scan は negative result で revert(crowded memory で echo 破綻——design-level backlog)
 - #752-753: bare 午前/午後 daypart fusion 修正、quantity-approximation corruption cluster(ぐらい/だけ)修正

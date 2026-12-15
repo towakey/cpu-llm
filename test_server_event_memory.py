@@ -4044,6 +4044,16 @@ game761_ok = (
     and srv.parse_event_write("昨日お金を使いすぎた") == ("お金", "昨日お金を使いすぎた")
     and srv.parse_event_write("昨日薬を飲みすぎた") == ("薬", "昨日薬を飲みすぎた")
 )
+
+# game762: timed eval wh-query (`昨日のXはどうだった？`) — temporal lead strip left the
+# attributive の, fusing garbage topics (`のX`) and denying memories that exist
+srv.parse_event_write("昨日イルミネーションを見に行った")
+game762_ok = (
+    srv.parse_temporal_experience_query("昨日のイルミネーションはどうだった？") == "イルミネーション"
+    and srv.parse_temporal_experience_query("昨日イルミネーションはどうだった？") == "イルミネーション"
+    and srv.parse_experience_casual_query("イルミネーションはどうだった？") == "イルミネーション"
+    and srv.parse_temporal_experience_query("昨日はカレーを食べた？") == "カレー"
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6461,6 +6471,7 @@ result = {
     "game759_trouble_verbs_ok": game759_ok,
     "game760_iadjective_occurrence_guard_ok": game760_ok,
     "game761_sugita_composites_ok": game761_ok,
+    "game762_timed_eval_wh_query_ok": game762_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

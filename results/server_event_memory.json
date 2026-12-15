@@ -1367,6 +1367,7 @@
   "game759_trouble_verbs_ok": true,
   "game760_iadjective_occurrence_guard_ok": true,
   "game761_sugita_composites_ok": true,
+  "game762_timed_eval_wh_query_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

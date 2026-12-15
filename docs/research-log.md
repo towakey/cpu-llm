@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #760: i-adjective false-split guard——`暖かかった` corruption 修正
+
+seasonal probe で発見: `昨日は暖かかった` が topic `暖`+verb `かかった` に false split され到達不能 fragment に。adj_state lexicon は 暖かかった/温かかった を持つのに occurrence frame が先に走り かかった が lexicon にあるため横取り——frame-ordering 問題。topic+verb 連結が lexicon i-adjective past の場合は adjective frame に defer。legit `時間がかかった` は温存。冬季の超高頻度語なので実運用インパクト大。
+
+validation: event suite 1366 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #759: trouble-verb occurrence batch(パンクした/故障した/迷った)
+
+accident probe で発見: `自転車がパンクした`/`車が故障した`/`道に迷った` が honest-None——occurrence lexicon 不足。追加し topic query(`自転車パンクした？`)で echo loop 確認。bare stem query は documented limitation(#750/#751 revert 済み)で consistent。
+
+validation: event suite 1365 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #758: volume-counter correction(`いや、3杯だった`)開通——corruption 修正
 
 probe で user-visible corruption 発見: `昨日カレーを2杯食べた`→`いや、3杯だった` で echo が `昨日3杯を2杯食べた` の garbage に。原因は bare counter regex が 回 のみ対応で volume counter(杯/個/枚等)が object-replace に落ちること。duration-replacement machinery を volume counter に一般化——surface-quantity replacement semantics は同じ。`いや、3杯だった`→`昨日カレーを3杯食べた` の truthful correction に。回は occurrence count machinery に残し分離維持。

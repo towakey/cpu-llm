@@ -3059,7 +3059,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|止まった|止まりました|止まってた|止まっていた|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|届いた|届きました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|できた|できました|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|当たった|当たりました|吠えた|吠えました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|上がった|上がりました)(?:の)?。?",
         normalized,
     )
     if occurrence:
@@ -3072,6 +3072,16 @@ def _parse_event_write_impl(content):
         # bare `負けた`) may still parse the input truthfully, and a hard return None here
         # would kill those pre-existing paths (#598 regression ent582)
         if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
+            occurrence = None
+        # i-adjective false split (`昨日暖かかった` -> topic `暖` + verb `かかった`): the
+        # adjective lexicon owns these surface forms (adj_state lists 暖かかった/温かかった),
+        # but occurrence runs first and かかった IS in its verb lexicon — the memory indexed
+        # under a non-word fragment, unreachable by any natural query. whenever topic+verb
+        # concatenated is a lexicon i-adjective past, the adjective frame owns the input
+        if occurrence and occurrence.group("verb") in ("かかった", "かかりました") and (occurrence.group("topic") + occurrence.group("verb")) in (
+            "暖かかった", "温かかった", "柔らかかった", "滑らかかった", "平らかかった", "穏やかかった",
+            "暖かかりました", "温かかりました", "柔らかかりました", "滑らかかりました", "平らかかりました", "穏やかかりました",
+        ):
             occurrence = None
     if occurrence:
         # `昨日の試合勝った`: the の links the time word to the noun, it is not part of the

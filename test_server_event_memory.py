@@ -4018,6 +4018,25 @@ game758_ok = (
 )
 print("game758_ok:", game758_ok)
 
+# game759: trouble-verb occurrence batch (パンクした/故障した/迷った) — common accident
+# reports were honest-None despite the occurrence frame. parse-level assertions
+game759_ok = (
+    srv.parse_event_write("昨日自転車がパンクした") == ("自転車", "昨日自転車がパンクした")
+    and srv.parse_event_write("昨日車が故障した") == ("車", "昨日車が故障した")
+    and srv.parse_event_write("昨日道に迷った") == ("道", "昨日道に迷った")
+)
+print("game759_ok:", game759_ok)
+
+# game760: i-adjective false-split guard — occurrence's かかった split 暖かかった into
+# topic `暖` + verb `かかった` (garbage fragment) though adj_state owns the form.
+# frame-ordering guard: lexicon i-adjective pasts defer to the adjective frame
+game760_ok = (
+    srv.parse_event_write("昨日は暖かかった") == ("暖かかった", "昨日暖かかった")
+    and srv.parse_event_write("昨日時間がかかった") == ("時間", "昨日時間がかかった")
+    and srv.parse_event_write("昨日は寒かった") == ("寒かった", "昨日寒かった")
+)
+print("game760_ok:", game760_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6430,6 +6449,8 @@ result = {
     "game755_copula_plan_yesno_ok": game755_ok,
     "game757_timeless_where_ok": game757_ok,
     "game758_volume_counter_correction_ok": game758_ok,
+    "game759_trouble_verbs_ok": game759_ok,
+    "game760_iadjective_occurrence_guard_ok": game760_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

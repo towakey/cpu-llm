@@ -1364,6 +1364,8 @@
   "game755_copula_plan_yesno_ok": true,
   "game757_timeless_where_ok": true,
   "game758_volume_counter_correction_ok": true,
+  "game759_trouble_verbs_ok": true,
+  "game760_iadjective_occurrence_guard_ok": true,
   "game613_echo_ok": true,
   "game614_echo_ok": true,
   "game614_parse_ok": true,

@@ -4547,6 +4547,34 @@ game801_ok = (
     and game801_future_echo == "はい。明日2時間の短編映画を見る予定。"
 )
 print("game801_ok:", game801_ok)
+
+# game802: attributive measure compound(`100ページの本`/`500円の本`)——measure+
+# の phrase は head noun が retrieval identity。full-phrase indexing だと plain query から
+# 到達不能になり、exact query だけが届く lying-by-omission。surface は保持して head index
+post("100ページの短編小説を読んだ")
+post("200ページの短編小説を読んだ")
+game802_plain_read = post("短編小説を読んだ？")
+game802_exact_read = post("100ページの短編小説を読んだ？")
+game802_exact200_read = post("200ページの短編小説を読んだ？")
+post("500円の技術書を買った")
+game802_money_echo = post("技術書を買った？")
+post("明日300グラムの鶏肉を食べる")
+game802_future_echo = post("鶏肉を食べる？")
+game802_ok = (
+    srv.parse_event_write("100ページの短編小説を読んだ") == ("短編小説", "100ページの短編小説を読んだ")
+    and srv.parse_event_write("300グラムの鶏肉を食べた") == ("鶏肉", "300グラムの鶏肉を食べた")
+    and srv.parse_event_write("2リットルの水を飲んだ") == ("水", "2リットルの水を飲んだ")
+    and srv.parse_event_write("500円の技術書を買った") == ("技術書", "500円の技術書を買った")
+    and srv.parse_event_write("1万円のバッグを買った") == ("バッグ", "1万円のバッグを買った")
+    and srv.parse_event_write("明日300グラムの鶏肉を食べる") == ("鶏肉", "明日300グラムの鶏肉を食べる予定")
+    and not srv.same_semantic_past_event("本", "昨日100ページの本を読んだ", "昨日200ページの本を読んだ")
+    and game802_plain_read == "100ページの短編小説を読んだ\n200ページの短編小説を読んだ。"
+    and game802_exact_read == "100ページの短編小説を読んだ。"
+    and game802_exact200_read == "200ページの短編小説を読んだ。"
+    and game802_money_echo == "500円の技術書を買った。"
+    and game802_future_echo == "はい。明日300グラムの鶏肉を食べる予定。"
+)
+print("game802_ok:", game802_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -5043,7 +5071,7 @@ negmove_cancel = post("やっぱり明日歯科医院に行かない")
 srv.memory_state = None
 negmove_after = post("歯科医院の経験は？")
 nominal_movement_plan_write = post("明日診療所に行く予定です")
-nominal_movement_cancel_before = post("明日何をする？")
+nominal_movement_cancel_before = post("明日診療所に行く？")
 nominal_movement_cancel_ack = post("診療所に行かないことになった")
 srv.memory_state = None
 nominal_movement_cancel_after = post("明日何をする？")
@@ -7002,6 +7030,7 @@ result = {
     "game799_event_topic_occasion_ok": game799_ok,
     "game800_money_suru_fusion_ok": game800_ok,
     "game801_attributive_quantity_ok": game801_ok,
+    "game802_attributive_measure_head_ok": game802_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #802: attributive measure head indexing(`100ページの本`/`500円の本`)
+
+#801 の probe 延長で measure-attributive compound の lying-by-omission を確認: `100ページの本を読んだ`/`500円の本を買った` は write 自体は surface 保持で成功するが full phrase(`100ページの本`)が index key になり、plain query `本を読んだ？`/`本を買った？` から到達不能だった。measure+の は object の一部として surface に残し、index topic のみ head noun へ分離。対象はページ/グラム/リットル/メートル系/kg/g/ml/cc/カロリー/円などの measure unitで、object counter(個/枚/本/つ)は既存 guard との衝突を避けて開けない。`1万円のバッグ` も対象。exact query は #801 の query-attributive filter に measure unit を統合し、`100ページの本を読んだ？` が `200ページの本` を over-echo しない。異なる measure の semantic duplicate merge も遮断。plain query は両方を truthful listing。
+
+validation: event suite 1406 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #801: attributive numeric quantity corruption(`2時間の映画を見た`)
 
 probe で大きめの意味 corruption を発見: `2時間の映画を見た`/`5キロの道を歩いた` が leading-quantity normalization と object frame の両方で action-position へ移され、`映画を2時間見た`/`道を5キロ歩いた` に canonical 化されていた。object の duration/length は event duration/distance ではない——これは echo 自体が別主張になる lying-class。numeric quantity+の は attributive object content として action-position move を止め、canonical surface は入力意味を保持(`2時間の映画を見た`)。一方 index topic は head noun(`映画`)へ分離し、plain query `映画を見た？` から到達可能にする。object/suru/object-future の3 frame に適用。`2時間映画を見た`(の無し)と `たくさんの本を読んだ` は従来通り event quantity/degree として正規化。

@@ -709,6 +709,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km)"
+EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
@@ -2593,7 +2594,7 @@ def _refuse_trailing_hiragana_place(match):
 # — honest-None beats a corrupted memory. coverage cost documented in research-log #708
 EVENT_DAYPART_COMPOUNDS_RE = re.compile(r"^(?:朝会|朝礼|朝食|朝刊|朝市|朝夕|朝風呂|昼食|夜食|夜会|夜勤|朝勤)")
 EVENT_MONEY_LEAD_RE = re.compile(r"^((?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(.+)$")
-EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE = re.compile(r"^(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r")の(?P<head>.+)$")
+EVENT_ATTRIBUTIVE_QUANTITY_TOPIC_RE = re.compile(r"^(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r"|" + EVENT_ATTRIBUTIVE_MEASURE_CORE + r")の(?P<head>.+)$")
 
 
 def attributive_quantity_index_topic(topic):
@@ -6505,7 +6506,7 @@ def object_attributive_quantity(topic, event):
     if not topic:
         return ""
     rest = event[len(event_time_prefix(event)):]
-    match = re.search(r"(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r")の" + re.escape(topic) + r"を", rest)
+    match = re.search(r"(?P<quantity>" + EVENT_NUMERIC_QUANTITY_CORE + r"|" + EVENT_ATTRIBUTIVE_MEASURE_CORE + r")の" + re.escape(topic) + r"を", rest)
     return match.group("quantity") if match else ""
 
 

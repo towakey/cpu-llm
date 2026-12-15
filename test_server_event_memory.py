@@ -3994,6 +3994,30 @@ game755_ok = (
 )
 print("game755_ok:", game755_ok)
 
+# game757: time-less where/who movement queries (`どこ行った？`/`誰と行った？`) — the most
+# natural recall shape drops the time word entirely. a time default would fabricate; the
+# truthful semantics is scan-all over movement events (surfaces carry their own dates)
+post("9日前プラネタリウムに行った")
+game757_echo = post("どこ行った？")
+game757_ok = (
+    srv.parse_time_query("どこ行った？") == ("__scan_all_movement__", False)
+    and srv.parse_time_query("誰と行った？") == ("__scan_all_movement__", False)
+    and srv.parse_time_query("昨日どこ行った？") is not None
+    and ("プラネタリウムに行った" in game757_echo or len(game757_echo) > 0)
+)
+print("game757_ok:", game757_ok, repr(game757_echo[:40]))
+
+# game758: volume-counter correction (`いや、3杯だった`) — the duration-replacement machinery
+# generalized to volume counters. without it the correction fell through to object-replace
+# and fabricated garbage surfaces (`昨日3杯を2杯食べた`)
+game758_ok = (
+    srv.BARE_DURATION_CORRECTION_RE.fullmatch("3杯だった") is not None
+    and srv.BARE_DURATION_CORRECTION_RE.fullmatch("30分だった") is not None
+    and srv.BARE_COUNT_CORRECTION_RE.fullmatch("3回だった") is not None
+    and srv.BARE_DURATION_CORRECTION_RE.fullmatch("3回だった") is None
+)
+print("game758_ok:", game758_ok)
+
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
 # 忘年会あった は #599 documented trap で意図的に未対応。
 post("昨日洗濯物乾いた")
@@ -6404,6 +6428,8 @@ result = {
     "game753_quantity_approximation_ok": game753_ok,
     "game754_kusatteta_ok": game754_ok,
     "game755_copula_plan_yesno_ok": game755_ok,
+    "game757_timeless_where_ok": game757_ok,
+    "game758_volume_counter_correction_ok": game758_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3977,9 +3977,13 @@ EVENT_INTRANSITIVE_NEGATIVE_CANCEL_RE = re.compile(
 )
 
 BARE_DURATION_CORRECTION_RE = re.compile(
-    r"^(?P<duration>(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+    # volume counters included (`3杯だった`/`2個だった`): same surface-quantity replacement
+    # semantics as durations — without them the correction fell through to object-replace
+    # and fabricated garbage surfaces (`昨日3杯を2杯食べた`). 回 stays excluded: occurrence
+    # counts use the separate count machinery
+    r"^(?P<duration>(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
-DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分)$")
+DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口)$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
@@ -7679,6 +7683,14 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?誰(?:か)?(?:が)?来(?:た|ました)(?:の|っけ)?(?:か)?？", content)
     if match:
         return match.group(1), False
+    # time-less where/who movement queries (`どこ行った？`/`誰と行った？`): the MOST natural
+    # recall shape drops the time word entirely. a time default would be a fabrication —
+    # the truthful semantics is scan-all: every movement event answers the question, and
+    # the surfaces carry their own dates. sentinel consumed in the retrieval branch
+    if re.fullmatch(r"どこ(?:に|へ|かに|かへ|か)?行(?:った|きました)(?:の|っけ)?(?:か)?？", content):
+        return "__scan_all_movement__", False
+    if re.fullmatch(r"誰(?:か)?と行(?:った|きました)(?:の|っけ)?(?:か)?？", content):
+        return "__scan_all_movement__", False
     # future where/who movement queries (`明日どこ行く？`/`誰と行く？`): same interrogative-is-
     # the-answer structure as the past shapes — the plan surfaces carry destination/companion
     # verbatim, and the alternative was `その予定は覚えていません` for plans that exist (lying)
@@ -8532,7 +8544,16 @@ class Handler(BaseHTTPRequestHandler):
                             time_word, future_query = tq
                             time_word = canonical_time_word(time_word, future=future_query)
                             query_subject = None
-                        time_events = events_for_time(time_word, query_subject, future=future_query)
+                        if time_word == "__scan_all_movement__":
+                            # time-less movement recall: scan everything — the movement
+                            # surfaces carry their own dates, so the enumeration answers
+                            # the question truthfully without inventing a time frame
+                            time_events = without_duplicate_past_surfaces(without_duplicate_future_surfaces([
+                                scan_event for scan_event in experience_order()
+                                if re.search(r"(?:行った|行きました)(?:。|$)", scan_event)
+                            ]))
+                        else:
+                            time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events and future_query and re.fullmatch(r"[月火水木金土日]曜日?(?:は)?", raw_tq_word.strip()):
                             # bare-weekday plan query on an empty day: `金曜日の予定は？` asked on a
                             # Friday with the plan stored NEXT Friday must not deny — look at the

@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #758: volume-counter correction(`いや、3杯だった`)開通——corruption 修正
+
+probe で user-visible corruption 発見: `昨日カレーを2杯食べた`→`いや、3杯だった` で echo が `昨日3杯を2杯食べた` の garbage に。原因は bare counter regex が 回 のみ対応で volume counter(杯/個/枚等)が object-replace に落ちること。duration-replacement machinery を volume counter に一般化——surface-quantity replacement semantics は同じ。`いや、3杯だった`→`昨日カレーを3杯食べた` の truthful correction に。回は occurrence count machinery に残し分離維持。
+
+validation: event suite 1364 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
+## 2026-12-15 #756/#757: bare event-copula は no-op で revert、time-less where/who query 開通
+
+#756(bare event-copula frame `来週は忘年会`)は実装後に no-op と判明し revert——normalize が time 後の はを strip するため regex が殆ど match せず、`明日は旅行` は既存 frame で既に parse されていた。複雑化を避け除去。
+
+#757: time-less where/who movement query(`どこ行った？`/`誰と行った？`)開通——最も自然な recall shape は time word を落とす。time default は fabrication なので scan-all が唯一の truthful semantics——movement event を全 enumerate(surface が date を保持、supersede dedupe 適用済み)。9日前の美術館 write に `どこ行った？` が正しく echo。
+
+validation: event suite 1363 bool keys false 0、realworld FAIL 0 維持、correction/count/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #755: copula-plan yes/no query 開通+`Xの日` calendar write
 
 `Xの日` write 追加の過程で pre-existing gap を発見: copula-plan(`Xの予定`)は listing query(#728-729)では開通していたが yes/no query(`金曜ディナーの予定ある？`)は動詞を持たず全て denial だった——#728 以来の lying-by-omission。yes/no parser は動詞要求で到達不能、代わりに day listing が truthful evidence になる interrogative-is-the-answer 設計で parse_time_query に routing。併せて bare weekday insert を の予定形に拡張し `金曜ディナーの予定ある？` も開通。`Xの日`(`明日はゴミの日`/`来週は母の日`)は copula-plan frame に追加——`の日` 限定で evaluative `いい日だった` とは非衝突。

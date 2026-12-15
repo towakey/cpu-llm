@@ -5804,6 +5804,23 @@ game850_ok = (
 )
 print("game850_composite_place_ok:", game850_ok)
 print("game850_echo_actual:", game850_echo)
+# game851: connection negative completion — `まだWi-Fi繋がってない`/`ネット繋がってない`
+# were honest-None although positive `繋がった` and the negative-positive map entry already
+# existed: only the occurrence frame verb alternation lacked the te-negative forms. connection
+# trouble is one of the highest-frequency home self-log reports. bare correction
+# (`いや、繋がった`) does not fire — the static pieces all verify but the discourse target
+# scan misses it (backlog, same scan class as other occurrence corrections)
+post("まだホームルーター繋がってない")
+game851_negative_echo = post("ホームルーター繋がってない？")
+game851_positive_echo = post("ホームルーター繋がった？")
+game851_ok = (
+    srv.parse_event_write("まだホームルーター繋がってない") == ("ホームルーター", "ホームルーターが繋がってない")
+    and srv.parse_event_write("ネット繋がってない") == ("ネット", "ネットが繋がってない")
+    and game851_negative_echo == "ホームルーターが繋がってない。"
+    and game851_positive_echo == "ホームルーターが繋がってない。"
+)
+print("game851_connection_negative_ok:", game851_ok)
+print("game851_echos:", game851_negative_echo, "|", game851_positive_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8327,6 +8344,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,
     "game849_debug": [game849_write_ack, game849_echo, srv.experience_index.get("寸評")],

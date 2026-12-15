@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #851: connection negative completion(`まだWi-Fi繋がってない`/`ネット繋がってない`)
+
+接続トラブルは家庭 self-log の最高頻度カテゴリだが、positive `繋がった` と negative-positive
+map 項目(`繋がらなかった`→`繋がった`、game590 由来)が既存なのに occurrence frame の
+verb alternation だけ te-negative 形を持たず write が全て honest-None だった。alternation
+に `繋がってない|繋がっていない` を追加するだけで write/query/cross-polarity echo が generic
+mechanism で完通(`Wi-Fi繋がった？`→`Wi-Fiが繋がってない。` truthful echo)。
+
+残件backlog: bare correction `いや、繋がった` は static piece(strip/match/parse)は全て
+検証済みなのに discourse target scan が拾わず fire しない——dynamic scan 級の問題。
+また `映画一人で見た？` 型の mid-adjunct casual query が topic `見`(動詞 fragment)を
+抽出し `見の経験はまだ覚えていません` の garbage denial+misleading 二重 broken——
+query parser の設計級問題として記録。mixed-polarity memory(negative+positive 併存)の
+echo は両方 verbatim で truthful だが supersede semantics は従来の設計級 backlog。
+
+event suite 1456 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #850: composite frame leading place extraction(`ATMでお金引き出した` place fusion corruption)
 
 backlog probe で発見: `ATMでお金引き出した`/`コンビニでお金引き出した` が topic

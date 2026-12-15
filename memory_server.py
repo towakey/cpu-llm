@@ -2815,6 +2815,11 @@ def _parse_event_write_impl(content):
     if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # event-topic は before a destination (`2次会はカラオケに行った`): the は is contrastive
+    # topic marking, but semantically the event noun is the occasion (`2次会で`). closed party/
+    # gathering nouns only — open conversion would rewrite real subjects. without this the write
+    # is honest-None even though the で-form is fully supported and query-reachable
+    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r"の?)?(2次会|二次会|3次会|三次会|飲み会|忘年会|新年会|同窓会|打ち上げ|歓迎会|送別会)は(?=[^をはがにへ？\s、。]{1,15}に)", lambda m: (m.group(1) or "") + m.group(2) + "で", normalized, count=1)
     # date+daypart compounds (`昨日夜11時に寝た`/`昨日朝早く起きた`): this design canonicalizes
     # dayparts away everywhere (`昨夜`→昨日), so stripping a date-word's trailing daypart before
     # a clock or speed adverb is lossless here and lets the ordinary time parse run. 午前/午後

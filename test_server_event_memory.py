@@ -4483,6 +4483,23 @@ game798_ok = (
     and game798_lead_echo == "修論を書いてた。"
 )
 print("game798_ok:", game798_ok)
+
+# game799: event-topic は occasion frame(`2次会はカラオケに行った`)——
+# は は contrastive topic だが意味は `2次会で`。closed gathering nouns のみ変換し、
+# exact/plain 両 query で echo できることを確認(subject-は frame を汚染しない)
+post("2次会はカラオケに行った")
+game799_exact_echo = post("2次会はカラオケに行った？")
+game799_plain_echo = post("カラオケ行った？")
+game799_ok = (
+    srv.parse_event_write("2次会はカラオケに行った") == ("カラオケ", "2次会でカラオケに行った")
+    and srv.parse_event_write("二次会はカラオケに行った") == ("カラオケ", "二次会でカラオケに行った")
+    and srv.parse_event_write("昨日飲み会はカラオケに行った") == ("カラオケ", "昨日飲み会でカラオケに行った")
+    and srv.parse_event_write("母はカラオケに行った") == ("カラオケ", "母がカラオケに行った")
+    and srv.parse_event_write("2次会は行った") is None
+    and game799_exact_echo == "2次会でカラオケに行った。"
+    and "2次会でカラオケに行った" in game799_plain_echo
+)
+print("game799_ok:", game799_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6935,6 +6952,7 @@ result = {
     "game795_mou_infix_positive_ok": game795_ok,
     "game797_bare_day_suru_plan_ok": game797_ok,
     "game798_zutto_infix_progressive_ok": game798_ok,
+    "game799_event_topic_occasion_ok": game799_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #799: event-topic occasion frame(`2次会はカラオケに行った`)
+
+handover backlog 閉鎖: `2次会はカラオケに行った` が honest-None——は は contrastive topic だがこの構造では意味は occasion の で(`2次会でカラオケに行った`)に等しい。closed party/gathering nouns(2次会/二次会/3次会/三次会/飲み会/忘年会/新年会/同窓会/打ち上げ/歓迎会/送別会)だけを対象に は→で 正規化。open conversion は real subject(`母は…`)を壊すので採らない。leading time(`昨日飲み会は…`)も保持して変換。query reachability確認: exact query(`2次会はカラオケに行った？`)は query parser が time frame を前置しても同じ正規化で到達、plain query(`カラオケ行った？`)でも truthful echo。cumulative suite では plain query が複数 memory listing になるため exact query は exact、plain query は containment pin。
+
+validation: event suite 1403 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #798: mid-position `ずっと` corruption(progressive)
 
 handover backlog 閉鎖: `レポートずっと書いてた`/`カレーずっと食べてた` が topic `レポートずっと`+nonsense canonical `レポートずっとを書いてた` に corrupt——progressive 併用の duration adverb は日常報告で高頻度。lead strip は documented design で duration loss は主張を弱める方向のみ(truth-preserving)なので、mid-position も同じ contract で strip。`ずっと家にいた` 等の existence-duration は従来通り write-side reject(正直側)。query reachability確認: `修論書いてた？`/`ずっと修論書いてた？`/experience query で同一 echo。

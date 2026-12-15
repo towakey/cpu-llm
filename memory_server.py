@@ -2685,6 +2685,9 @@ def _parse_event_write_impl(content):
     # a few chars — never inside compounds mid-word. `と`/`かと` are excluded: godan-mu
     # volitionals (`読もうと思います`) carry もう as inflection, not the adverb
     content = re.sub(r"(.)(?:もう一度|もう)(?!か?と)(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
+    # mid-position `ずっと` (`レポートずっと書いてた`): same fusion corruption class —
+    # duration nuance is lost but never inverted, the documented lead-strip contract
+    content = re.sub(r"(.)ずっと(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
     # ごはん→ご飯 script normalization: the は inside the hiragana form is a topic-charset
     # particle in every frame, so ALL ごはん writes either failed honest-None (`ごはんを食べた`)
     # or corrupted (`昼ごはん食べなかった` → topic `ご` + garbage canonical `今日ごをん…`).

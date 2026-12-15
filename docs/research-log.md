@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #798: mid-position `ずっと` corruption(progressive)
+
+handover backlog 閉鎖: `レポートずっと書いてた`/`カレーずっと食べてた` が topic `レポートずっと`+nonsense canonical `レポートずっとを書いてた` に corrupt——progressive 併用の duration adverb は日常報告で高頻度。lead strip は documented design で duration loss は主張を弱める方向のみ(truth-preserving)なので、mid-position も同じ contract で strip。`ずっと家にいた` 等の existence-duration は従来通り write-side reject(正直側)。query reachability確認: `修論書いてた？`/`ずっと修論書いてた？`/experience query で同一 echo。
+
+validation: event suite 1402 bool keys false 0、correction false 0、count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #797: bare day-of-month object-suru plan + casual やる(`28日に大掃除やる`)
 
 handover backlog 閉鎖: explicit-date objectless suru plan が全落ち——`28日に大掃除やる`/`大掃除は28日にやる`。`X日に` は duration(`3日間`)と区別できる date anchor、やる は casual suru。bare day は copula-plan と同じ future-direction month inference を helper 化して共有。inverted topic-first も同一 canonical(`12月28日大掃除する予定`)へ正規化。duration-like topic(`2時間やる`)と adjunct fusion(topic 内 と/や/で)は reject。write 開通条件通り query reachability を確認: topic yes/no(`大掃除する？`)、day listing(`28日何する？`)、availability(`28日は空いてる？`)で truthful echo。fixture 教訓再確認: day listing は複数 event で日付 prefix を初件だけ出すため cumulative suite では exact canonical ではなく topic+suffix pin。

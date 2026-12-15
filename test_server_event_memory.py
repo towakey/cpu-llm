@@ -4469,6 +4469,20 @@ game797_ok = (
     and "大掃除する予定" in game797_avail_echo
 )
 print("game797_ok:", game797_ok)
+
+# game798: mid-position `ずっと` strip(`修論ずっと書いてた`→topic `修論ずっと` corruption)——
+# duration loss は lead strip と同じ truth-preserving contract。progressive query reachability必須
+post("修論ずっと書いてた")
+game798_echo = post("修論書いてた？")
+game798_lead_echo = post("ずっと修論書いてた？")
+game798_ok = (
+    srv.parse_event_write("修論ずっと書いてた") == ("修論", "修論を書いてた")
+    and srv.parse_event_write("カレーずっと食べてた") == ("カレー", "カレーを食べてた")
+    and srv.parse_event_write("修論書いてた") == ("修論", "修論を書いてた")
+    and game798_echo == "修論を書いてた。"
+    and game798_lead_echo == "修論を書いてた。"
+)
+print("game798_ok:", game798_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6920,6 +6934,7 @@ result = {
     "game794_verbless_correction_ok": game794_ok,
     "game795_mou_infix_positive_ok": game795_ok,
     "game797_bare_day_suru_plan_ok": game797_ok,
+    "game798_zutto_infix_progressive_ok": game798_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

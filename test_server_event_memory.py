@@ -5508,6 +5508,26 @@ game837_ok = (
 print("game837_meal_object_ok:", game837_ok)
 print("game837_negative_echo_actual:", game837_negative_echo)
 print("game837_positive_echo_actual:", game837_positive_echo)
+# game838: X-忘れる compound batch — unregistered forget-to-do compounds split as stem+忘れた
+# and inverted the meaning (`電気消し忘れた` -> `電気消しを忘れた`, forgetting-to-do became
+# forgetting-the-thing). positives registered in the composite frame; bare forms guard-reject
+post("電気消し忘れた")
+game838_echo = post("電気消し忘れた？")
+game838_ok = (
+    srv.parse_event_write("電気消し忘れた") == ("電気", "電気を消し忘れた")
+    and srv.parse_event_write("鍵かけ忘れた") == ("鍵", "鍵をかけ忘れた")
+    and srv.parse_event_write("ガス止め忘れた") == ("ガス", "ガスを止め忘れた")
+    and srv.parse_event_write("窓閉め忘れた") == ("窓", "窓を閉め忘れた")
+    and srv.parse_event_write("予約入れ忘れた") == ("予約", "予約を入れ忘れた")
+    and srv.parse_event_write("財布置き忘れた") == ("財布", "財布を置き忘れた")
+    and srv.parse_event_write("消し忘れた") is None
+    and srv.parse_event_write("かけ忘れた") is None
+    and srv.parse_event_write("閉め忘れた") is None
+    and srv.parse_event_write("傘忘れた") == ("傘", "傘を忘れた")
+    and game838_echo == "電気を消し忘れた。"
+)
+print("game838_wasure_compound_ok:", game838_ok)
+print("game838_echo_actual:", game838_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8030,6 +8050,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game838_wasure_compound_ok": game838_ok,
     "game837_meal_object_ok": game837_ok,
     "game836_usso_ok": game836_ok,
     "game836_dbg_acks": [game836_usso_ack, game836_after, game836_long_ack, game836_long_after],

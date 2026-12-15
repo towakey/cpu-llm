@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#837時点)
+## 最新状態(2026-12-15、#838時点)
 
+- #838: X-忘れる compound batch——forget-to-do 14動詞(消し/閉め/締め/かけ/止め/入れ/差し/切り/言い/書き/送り/払い/返し/置き+忘れた)の意味 inversion corruption 修正。bare は guard honest-None、query echo は exact-only で安全確認済み。event suite 1442 keys false 0。ai-chat #838/id757
 - #837: **meal-noun object topicalization corruption 修正**——`昼飯は食べた`/`夕飯はまだ食べてない` が meal-noun strip で objectless memory に corruption し到達不能になっていたのを、eat-verb remainder では particle-drop rewrite に変更して修正。frame-setting(copula/explicit object)は無変更。event suite 1441 keys false 0。ai-chat #837/id756
 - #836: うっそ correction opener + **correction ordering 根治**——crowded memory 下で bare negative correction が無関係の objectless memory を silent 書き換えする ordering bug(discourse target 優先に変更)+ is_correction gate marker 不整合を修正。`ごめん嘘`/`うそうそ` は既開通と判明(backlog 誤記)。event suite 1440 keys false 0。ai-chat #836/id755
 - #835: 切らす lexical batch——`トイレットペーパー切らしてた` の topic 融合 corruption を lexical 登録(positive/te-table/chain table)で解消。full-form progressive/present は全動詞共通 honest-None boundary。**#834 誤記訂正**: bare te-chain stem-topic は OBJECTLESS_ACTIVITY_VERBS の意図的設計で corruption ではない。backlog: `うっそ` correction variant、movement-lead chain。event suite 1439 keys false 0。ai-chat #835/id754

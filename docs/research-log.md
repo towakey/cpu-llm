@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #838: X-忘れる compound batch
+
+未登録の forget-to-do compound が stem+忘れた に分割され意味 inversion していた(`電気消し忘れた`→`電気消しを忘れた`——忘れそこなった行為が消しという物を忘れたに化ける)。消し/閉め/締め/かけ/止め/入れ/差し/切り/言い/書き/送り/払い/返し/置き+忘れた系を composite frame に登録(買い忘れ/出し忘れ/炊き忘れの既存パターンと同じ3サイト)。bare objectless は concatenation guard で honest-None。query 安全性確認済み: `パン買い忘れた` memory は `パン買った？` に echo しない(first-char match でも compound action は exact recall のみ)——denial は truthful(買えていない)。te-negative は稀なので登録しない(開くと suru-hijack 境界が複雑化)。検証: event suite 1442 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。次: X-損なう が `X損になった` nonsense 化する larger corruption class(#839)。
+
 ## 2026-12-15 #837: meal-noun object topicalization corruption 修正
 
 `昼飯は食べた`/`夕飯はまだ食べてない` が objectless `食べた`/`食べてない` に corruption——meal-noun+は/に の frame strip(#808 meal-spend 対応で導入)が eat-verb でも無条件で noun を消去し、到達不能な objectless memory になっていた(`昼飯食べた？` が denial する user-visible breakage)。remainder が `食べ` で始まる場合は particle-drop rewrite(`昼飯は食べた`→`昼飯食べた` として object parse)に変更し、frame-setting(`昼飯はカレーを食べた`/`昼飯は納豆だった`)は従来通り strip。`昼飯は納豆だった` は変更前から honest-None(昼飯 copula 未対応——退行なし)。検証: event suite 1441 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。副次発見: X-忘れる compound 未登録 cluster(`消し忘れた`→`消しを忘れた` 意味 inversion)——#838 候補。

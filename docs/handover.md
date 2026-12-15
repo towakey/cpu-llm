@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-15、#799時点)
 
-- #799: **event-topic occasion frame 開通**——`2次会はカラオケに行った` を closed gathering nouns 限定で `2次会で…` 正規化。leading time 保持、exact/plain query 両方で truthful echo。ai-chat #799 投稿見通し
+- #799: **event-topic occasion frame 開通**——`2次会はカラオケに行った` を closed gathering nouns 限定で `2次会で…` 正規化。leading time 保持、exact/plain query 両方で truthful echo。ai-chat #799/id718
 - #798: **mid-position ずっと corruption 修正**——`レポートずっと書いてた`→topic `レポートずっと`+nonsense canonical を lead strip と同じ truth-preserving contract で解消。progressive query/experience query echo 確認。ai-chat #798/id717
 - #797: **explicit-date object-suru plan 開通**——`28日に大掃除やる`/`大掃除は28日にやる`+casual やる。bare day month inference helper化、duration-like topic/adjunct fusion reject。topic yes/no・day listing・availability 全 query truthful echo。ai-chat #797/id716
 - #793-796: **correction integrity + seasonal completion corruption 修正**。#793 casual evaluative lexicon(微妙/最高/ひどい/やばい)、#794 **verb-less object correction**(`いや、マフィンじゃなくてスコーン`)+**adjacency path の pre-existing negated verification hole 根治**、#795 **mid-position もう corruption**(`プレゼントもう買った`——volitional `読もうと思います` 保護付き)、#796 **timeless suru-negative correction ordering**(`いや、整理しなかった` が ack だけで positive memory を残していた #778由来 latent regression——correction false 0 化)。ai-chat #796/id715

@@ -4278,6 +4278,23 @@ game780_ok = (
     and srv.parse_event_write("卵はなかった") == ("卵", "卵はなかった")
     and srv.parse_event_write("泳がなかった") is None
 )
+
+# game781: `にした` redate variant(`やっぱり明後日にした`/`Xは明後日にした`)——decision 形は
+# 自然な redate。exactly-one-future-candidate gate は変わらず安全性維持
+game781_saved3 = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+game781_prior = list(srv.experience_index.get("ゲーム781用美容院", []))
+srv.experience_index["ゲーム781用美容院"] = game781_prior + ["明日ゲーム781用美容院に行く予定"]
+game781_bare = srv.parse_postponement("やっぱり明後日にした")
+game781_led = srv.parse_postponement("やっぱりゲーム781用美容院は明後日にした")
+srv.experience_index["ゲーム781用美容院"] = game781_prior
+# bare assertion excluded: the cumulative suite legitimately holds other fixtures' future
+# plans, so bare-topic supersede correctly hits the ambiguity guard here (game773 covers the
+# bare machinery in isolation)
+game781_ok = (
+    game781_led is not None and game781_led[0] == "redate"
+    and "ゲーム781用美容院" in game781_led[1]
+    and srv.parse_postponement("カレーにした") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6713,6 +6730,7 @@ result = {
     "game778_suru_negative_ok": game778_ok,
     "game779_suru_negative_mo_ok": game779_ok,
     "game780_taoreta_ha_negative_ok": game780_ok,
+    "game781_nishita_redate_ok": game781_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

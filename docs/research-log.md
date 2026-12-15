@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #781: `にした` redate variant
+
+travel planning probe で発見: `やっぱり沖縄は5月にした`——decision 形は casual redate の自然な variant だが verb lexicon に無く honest fallback。postpone regex に した|しました 追加。安全性は不変: newtime は time pattern 必須(`カレーにした` は非 time で不適合——decision 本来義と衝突しない)+exactly-one-future-candidate gate。併せて発見した pre-existing 制限を backlog 記録: range time(来週)の plan は stored_event_dates が空で postponable 判定に乗らない、月のみ表現(5月)は time pattern 外。
+
+validation: event suite 1386 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。end-to-end flow 検証: →redate 適用+明日は空に。
+
 ## 2026-12-15 #780: 倒れた occurrence + negative-existence は variant
 
 chaos probe(家族 emergency scenario)で発見: `父が倒れた`——健康 critical domain の collapse verb が occurrence lexicon 欠落。bare `倒れた` は subject 不明で honest-None 維持。併せて `卵はなかった`——contrastive は は core proposition 不変で安全に開通(godan-stem guard 無退行確認)。weekend-family probe では discourse binding が正しく機能することを確認(`帰りに渋滞にはまった`→先週末 inheritance)。残り minor backlog: `いつ帰る？` verb-inverted future when-query、`息子がゾウに大喜びだった` 複合 eval、`あとパンも` bare addition answer。

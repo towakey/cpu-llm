@@ -5051,6 +5051,45 @@ game821_ok = (
     and srv.experience_index.get("学校", []) == game821_school_before
 )
 print("game821_ok:", game821_ok)
+
+# game822: simple-present occurrence completion extension——`終わらない/始まらない` は
+# non-volitional occurrence なので leading まだ で episodic "not yet" に確定する。
+# `できない` は ability reading があるため procedure noun(`手続き`)だけに限定する。
+post("まだ利用手続きできない")
+game822_ready_negative_echo = post("利用手続きできない？")
+game822_ready_te_echo = post("利用手続きできてない？")
+game822_ready_positive_echo = post("利用手続きできた？")
+game822_ready_correction_ack = post("いや、できた")
+game822_ready_corrected_echo = post("利用手続きできない？")
+post("まだ期末集会終わらない")
+game822_end_negative_echo = post("期末集会終わらない？")
+game822_end_positive_echo = post("期末集会終わった？")
+post("まだ入学説明会始まらない")
+game822_start_negative_echo = post("入学説明会始まらない？")
+game822_start_positive_echo = post("入学説明会始まった？")
+game822_cooking_ack = post("まだ料理できない")
+game822_ok = (
+    srv.parse_event_write("まだ利用手続きできない") == ("利用手続き", "利用手続きができてない")
+    and srv.parse_event_write("まだ期末集会終わらない") == ("期末集会", "期末集会が終わってない")
+    and srv.parse_event_write("まだ入学説明会始まらない") == ("入学説明会", "入学説明会が始まってない")
+    and srv.parse_event_write("期末集会終わらない") is None
+    and srv.parse_event_write("まだ料理できない") is None
+    and game822_ready_negative_echo == "利用手続きができてない。"
+    and game822_ready_te_echo == "利用手続きができてない。"
+    and game822_ready_positive_echo == "利用手続きができてない。"
+    and game822_ready_correction_ack == "はい。"
+    and srv.experience_index.get("利用手続き") == ["利用手続きができた"]
+    and game822_ready_corrected_echo == "利用手続きができた。"
+    and srv.experience_index.get("期末集会") == ["期末集会が終わってない"]
+    and game822_end_negative_echo == "期末集会が終わってない。"
+    and game822_end_positive_echo == "期末集会が終わってない。"
+    and srv.experience_index.get("入学説明会") == ["入学説明会が始まってない"]
+    and game822_start_negative_echo == "入学説明会が始まってない。"
+    and game822_start_positive_echo == "入学説明会が始まってない。"
+    and game822_cooking_ack.startswith("すみません")
+    and not srv.experience_index.get("料理")
+)
+print("game822_ok:", game822_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7548,6 +7587,11 @@ result = {
     "game821_reply_negative_actual": game821_reply_negative_echo,
     "game821_delivery_negative_actual": game821_delivery_negative_echo,
     "game821_corrected_negative_actual": game821_corrected_negative_echo,
+    "game822_present_negative_occurrence_ok": game822_ok,
+    "game822_ready_negative_actual": game822_ready_negative_echo,
+    "game822_end_negative_actual": game822_end_negative_echo,
+    "game822_start_negative_actual": game822_start_negative_echo,
+    "game822_ready_corrected_actual": game822_ready_corrected_echo,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

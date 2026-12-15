@@ -2462,20 +2462,23 @@ NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
 )
 
 
-PRESENT_NEGATIVE_ARRIVAL_COMPLETION = {
+PRESENT_NEGATIVE_OCCURRENCE_COMPLETION = {
     "来ない": "来てない", "来ません": "来ていない",
     "届かない": "届いてない", "届きません": "届いていない",
+    "終わらない": "終わってない", "終わりません": "終わっていない",
+    "始まらない": "始まってない", "始まりません": "始まっていない",
+    "できない": "できてない", "できません": "できていない",
 }
-PRESENT_NEGATIVE_ARRIVAL_ACTIONS = "(?:" + "|".join(sorted(PRESENT_NEGATIVE_ARRIVAL_COMPLETION, key=len, reverse=True)) + ")"
+PRESENT_NEGATIVE_OCCURRENCE_ACTIONS = "(?:" + "|".join(sorted(PRESENT_NEGATIVE_OCCURRENCE_COMPLETION, key=len, reverse=True)) + ")"
 
 
-def parse_present_negative_arrival_completion_write(normalized):
+def parse_present_negative_occurrence_completion_write(normalized):
     # `まだ返事来ない` is the simple-present form of a current non-arrival state. leading まだ
     # makes the episodic "not yet" reading explicit; without it the same string can be habitual
     # or future refusal, so the write side stays closed. only が/no particle can canonicalize:
-    # an explicit に is a goal/dative complement, not the arrival subject
+    # an explicit に is a goal/dative complement, not the occurrence subject
     arrival = re.fullmatch(
-        r"まだ(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<action>" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r")(?:よね|よ|ね|の)?。?",
+        r"まだ(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<action>" + PRESENT_NEGATIVE_OCCURRENCE_ACTIONS + r")(?:よね|よ|ね|の)?。?",
         normalized,
     )
     if not arrival or arrival.group("particle") == "に":
@@ -2483,7 +2486,11 @@ def parse_present_negative_arrival_completion_write(normalized):
     topic = canonical_event_topic(arrival.group("topic"))
     if topic is None or re.match(EVENT_TIME_PATTERN, topic) or re.search(r"から|まで|より|と|の|で", topic) or topic.endswith("も"):
         return None
-    return topic, topic + "が" + PRESENT_NEGATIVE_ARRIVAL_COMPLETION[arrival.group("action")]
+    if arrival.group("action") in ("できない", "できません") and not topic.endswith("手続き"):
+        # `まだ料理できない` is ability ("cannot yet"), not an uncompleted episode. only
+        # procedure nouns make the incomplete-instance reading strong enough to canonicalize
+        return None
+    return topic, topic + "が" + PRESENT_NEGATIVE_OCCURRENCE_COMPLETION[arrival.group("action")]
 
 
 def parse_negative_event_write(content, raw_content=None):
@@ -2494,7 +2501,7 @@ def parse_negative_event_write(content, raw_content=None):
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
         return None
-    present_arrival = parse_present_negative_arrival_completion_write(normalized)
+    present_arrival = parse_present_negative_occurrence_completion_write(normalized)
     if present_arrival:
         return present_arrival
     if not re.search(r"(?:なかった|ませんでした|していない|してない)(?:よね|よ|ね|の)?。?$", normalized):
@@ -5058,7 +5065,7 @@ def bare_positive_correction(rest, correction_target=None):
     bare_suru = rest in ("した", "しました")
     if rest.endswith(("なかった", "ませんでした")):
         return None
-    if not bare_suru and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
+    if not bare_suru and rest not in ("できた", "できました") and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
         return None
     topic, negative_event, target_date = correction_target or bare_correction_target()
     if negative_event and not target_date and rest in ("あった", "ありました") and not event_is_future(negative_event):
@@ -7102,11 +7109,11 @@ def parse_negative_casual_event_query(content):
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
-    # simple-present arrival questions (`返事来ない？`) ask the same current non-arrival state
+    # simple-present occurrence questions (`返事来ない？`/`集会終わらない？`) ask the same current non-arrival/non-completion state
     # as the write-side `まだ…` form; rewrite only the closed non-volitional arrival endings
     content = re.sub(
-        r"(" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r")((?:の)?(?:か)?？)$",
-        lambda match: PRESENT_NEGATIVE_ARRIVAL_COMPLETION[match.group(1)] + match.group(2),
+        r"(" + PRESENT_NEGATIVE_OCCURRENCE_ACTIONS + r")((?:の)?(?:か)?？)$",
+        lambda match: PRESENT_NEGATIVE_OCCURRENCE_COMPLETION[match.group(1)] + match.group(2),
         content,
     )
     if not re.search(r"(?:なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
@@ -7226,7 +7233,7 @@ def parse_experience_casual_query(content):
     # with an indexed one mis-segments to the indexed topic
     # exact negative-surface confirmation (`行かなかった？`) is memory-guided: negative
     # memory does not imply positive occurrence, so match only the stored negative surface
-    if re.search(r"(?:" + PRESENT_NEGATIVE_ARRIVAL_ACTIONS + r"|なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
+    if re.search(r"(?:" + PRESENT_NEGATIVE_OCCURRENCE_ACTIONS + r"|なかった|ませんでした|てない|ていない|でない|でいない)(?:の)?(?:か)?？$", content):
         for topic, events in experience_index.items():
             if topic.startswith("__"):
                 continue

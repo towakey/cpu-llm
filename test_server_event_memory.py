@@ -5176,6 +5176,41 @@ game825_ok = (
     and game825_injury_index == ["怪我が治った"]
 )
 print("game825_ok:", game825_ok)
+
+# game826: cessation completion batch——止む/止まる/下がる/片付く の te-negative completion と
+# positive 止んだ の開通、simple-present negative(`まだ雨止まらない`/`まだ熱下がらない`)の
+# closed mapping 拡張。併せて `痛み引いた`/`熱引いた`/`腫れ引いた` の transitive hijack
+# corruption(`痛みを引いた` impossible canonical)を honest-None guard で遮断——引く は
+# 風邪を引く(transitive)と熱が引く(intransitive subsidence)の両義で、occurrence list に
+# 無条件追加すると風邪引いたが occurrence に横取りされるため full frame は設計級 backlog
+post("まだ風止んでない")
+game826_negative_echo = post("風止んでない？")
+game826_positive_before = post("風止んだ？")
+game826_bare_correction_ack = post("いや、止んだ")
+game826_negative_after = post("風止んでない？")
+post("まだ値段下がらない")
+game826_explicit_correction_ack = post("いや、値段下がった")
+game826_price_index = srv.experience_index.get("値段", []).copy()
+game826_ok = (
+    srv.parse_event_write("雨止んだ") == ("雨", "雨が止んだ")
+    and srv.parse_event_write("まだ雨止んでない") == ("雨", "雨が止んでない")
+    and srv.parse_event_write("まだ雪止まらない") == ("雪", "雪が止まってない")
+    and srv.parse_event_write("まだ咳止まらない") == ("咳", "咳が止まってない")
+    and srv.parse_event_write("まだ部屋片付いてない") == ("部屋", "部屋が片付いてない")
+    and srv.parse_event_write("まだ値段下がらない") == ("値段", "値段が下がってない")
+    and srv.parse_event_write("痛み引いた") is None
+    and srv.parse_event_write("熱引いた") is None
+    and srv.parse_event_write("腫れ引いた") is None
+    and srv.parse_event_write("風邪引いた") == ("風邪", "風邪を引いた")
+    and game826_negative_echo == "風が止んでない。"
+    and game826_positive_before == "風が止んでない。"
+    and game826_bare_correction_ack == "はい。"
+    and srv.experience_index.get("風") == ["風が止んだ"]
+    and game826_negative_after == "風が止んだ。"
+    and game826_explicit_correction_ack == "はい。"
+    and game826_price_index == ["値段が下がった"]
+)
+print("game826_ok:", game826_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7688,6 +7723,9 @@ result = {
     "game825_occurrence_completion_negative_ok": game825_ok,
     "game825_negative_actual": game825_negative_echo,
     "game825_corrected_negative_actual": game825_negative_after,
+    "game826_cessation_completion_ok": game826_ok,
+    "game826_negative_actual": game826_negative_echo,
+    "game826_corrected_negative_actual": game826_negative_after,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

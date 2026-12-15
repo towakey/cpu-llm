@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #826: cessation completion batch + 引く hijack guard
+
+#825 probe の残件を拡張: cessation 系 change-of-state verb(止む/止まる/下がる/片付く)の te-negative completion が未開通で、止むは positive 自体も未登録だった。occurrence verb list に positive `止んだ/止みました` と te-negative forms(止んでない/止まってない/下がってない/片付いてない + ていない variants)を追加し、simple-present negative completion map(#821/#822)にも `止まらない→止まってない`/`止まない→止んでない`/`下がらない→下がってない` を拡張——`まだ雨止まらない`/`まだ熱下がらない` が canonical te-negative に寄る。
+
+併せて2件の構造修正:
+
+1. **strip_aspect の鼻音便 blind spot(lying-class latent bug)**: cross-polarity stem matching の aspect strip が `た` 終わりしか剥がせず、godan 鼻音便の過去形(`止んだ`/`死んだ`/`飲んだ`——`だ` 終わり)が stem に reduce されなかった。`風止んだ？` positive query が `風が止んでない` memory を denial していた。#816 開通動詞(届いた/終わった等)が全て `た` 終わりだったため潜伏していた。strip set に `だ` を追加——simple-past negative(`なかった`)は strip 対象外なので polarity 安全性は不変
+2. **symptom-subsidence transitive hijack guard**: `痛み引いた`/`熱引いた`/`腫れ引いた` が drop-wo frame で `痛みを引いた` impossible canonical に corrupt していた lying-class。引くは 風邪を引く(transitive)と 熱が引く(intransitive subsidence)の両義で、occurrence list への無条件追加では frame ordering(occurrence が drop-wo より先)により `風邪引いた` が横取りされる。full intransitive frame は設計級 backlog、guard で honest-None 化
+
+validation: event suite 1430 bool keys false 0; correction 202 false 0/count 115 false 0; realworld/crowding failures 0; weekmonth 22 false 0; reliability ALL PASSED; scaling exact 49 total 49。
+
 ## 2026-12-15 #825: occurrence completion negative extension
 
 negative-state probe の残件: `まだタオル乾いてない`/`まだお湯沸いてない`/`まだ怪我治ってない`/`まだ痛み止め効いてない` が honest-None。#816 の occurrence negative completion が届く/来る/できる/終わる/始まるに限られていたため。乾く/沸く/治る/効くはいずれも strictly intransitive な change-of-state verb で他動詞 reading と衝突しないため同クラスとして安全に開通——occurrence frame verb list に te-negative forms(乾いてない/沸いてない/治ってない/効いてない + ていない variants)を追加し、positive 側の gap(沸いた/沸きました未登録)も補完。leading/infix まだ strip は te-negative ending 一般に効くため `タオルまだ乾いてない` も無改変で開通。query/correction loop は #816/#819/#823 の generic mechanism がそのまま動くことを fixture で確認(positive query が negative completion を truthful echo、bare `いや、乾いた`・explicit `いや、怪我治った` correction で supersede)。同 probe で発見した残件: `熱引いた`/`腫れ引いた`/`痛み引いた` が transitive `熱を引いた` に corrupt する lying-class(引く は 風邪を引く=transitive と 熱が引く=intransitive の両義で frame ordering 衝突——設計級)、`まだ雨止んでない`(止む positive 自体が未登録)、potential completion(`予約取れてない`)は別実験。

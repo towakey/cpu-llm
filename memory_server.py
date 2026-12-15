@@ -3514,9 +3514,19 @@ def _parse_event_write_impl(content):
         # concatenates to a registered verb
         if (composite.group("topic") + composite.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
             return None
-        composite_topic = canonical_event_topic(composite.group("topic"))
+        # leading place adjunct (`ATMでお金引き出した`/`コンビニでお金引き出した`): で is not
+        # in the topic charset's exclusion set, so the place fuses into the topic — canonical
+        # `ATMでお金を引き出した` is nonsense (ATM-money) indexed under an unreachable key.
+        # same extraction as the occurrence frame: canonical keeps the adjunct verbatim
+        composite_place = ""
+        composite_raw_topic = composite.group("topic")
+        composite_place_lead = re.match(r"^(?P<place>[^をはがにへで？\s、。]{1,10}?)で(?P<rest>[^で].*)$", composite_raw_topic)
+        if composite_place_lead:
+            composite_place = composite_place_lead.group("place") + "で"
+            composite_raw_topic = composite_place_lead.group("rest")
+        composite_topic = canonical_event_topic(composite_raw_topic)
         if composite_topic is not None:
-            composite_surface = composite_topic + "を" + composite.group("verb")
+            composite_surface = composite_topic + "を" + composite_place + composite.group("verb")
             if composite_time:
                 composite_surface = canonical_time_word(composite_time) + composite_surface
             return composite_topic, composite_surface

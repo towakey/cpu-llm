@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #850: composite frame leading place extraction(`ATMでお金引き出した` place fusion corruption)
+
+backlog probe で発見: `ATMでお金引き出した`/`コンビニでお金引き出した` が topic
+`ATMでお金` に place を融合し canonical `ATMでお金を引き出した`(ATM-money の nonsense)
+になっていた。composite verb frame(引き出す/こぼす/返品/読み返す/間違える/忘れる系)には
+place group が無く、wo-drop object frame・occurrence frame は既に extraction 済みだった
+のに composite だけ残っていた構造的欠落。を-marked `ATMでお金を引き出した` は object
+frame が正しく処理するため wo-drop casual 形だけが corrupt だった。
+
+修正: occurrence frame と同じ post-extraction——topic 先頭の `Xで` を place として剥がし
+canonical `topicをplaceでverb` へ。place-less 入力無影響、canonical は adjunct を verbatim
+保持するので echo は truthful。
+
+event suite 1455 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #849: comma-less opener fusion corruption 修正(`いや映画見た`→topic `いや映画`)
 
 #848 の scope 調査中に発見: comma 無しの `いや映画見た`/`うそ映画見た` が opener を object に

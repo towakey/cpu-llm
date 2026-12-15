@@ -5788,6 +5788,22 @@ game849_ok = (
 )
 print("game849_commaless_opener_ok:", game849_ok)
 print("game849_echo_actual:", game849_echo)
+# game850: composite-frame leading place extraction — `ATMでお金引き出した` fused the place
+# into the topic (`ATMでお金` -> canonical nonsense `ATMでお金を引き出した` = ATM-money).
+# the composite verb frame (引き出す/こぼす/返品/読み返す…) had no place group at all, while
+# the wo-drop object frame and occurrence frame extract leading place already. same post-
+# extraction as occurrence: canonical keeps the adjunct verbatim (`お金をATMで引き出した`)
+post("ATMで株価メモ引き出した")
+game850_echo = post("株価メモ引き出した？")
+game850_ok = (
+    srv.parse_event_write("ATMで株価メモ引き出した") == ("株価メモ", "株価メモをATMで引き出した")
+    and srv.parse_event_write("コンビニでお金引き出した") == ("お金", "お金をコンビニで引き出した")
+    and srv.parse_event_write("お金引き出した") == ("お金", "お金を引き出した")
+    and srv.parse_event_write("水こぼした") == ("水", "水をこぼした")
+    and game850_echo == "株価メモをATMで引き出した。"
+)
+print("game850_composite_place_ok:", game850_ok)
+print("game850_echo_actual:", game850_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8311,6 +8327,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,
     "game849_debug": [game849_write_ack, game849_echo, srv.experience_index.get("寸評")],
     "game848_inverted_ack_ok": game848_ok,

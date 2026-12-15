@@ -4325,6 +4325,18 @@ game783_ok = (
     # time-noun compounds: 昼下がりは時間 prefix として残り strip されない
     and srv.parse_event_write("昼下がりに昼寝した") == ("昼寝", "昼下がりに昼寝した")
 )
+
+# game784: intransitive schedule-change `やっぱ火曜に変わった`——変えた parity。plan は
+# 他 fixture の未来 plan と曖昧性 guard に当たるため isolated topic-led のみ pin
+game784_idx = list(srv.experience_index.get("ゲーム784用会議", []))
+srv.experience_index["ゲーム784用会議"] = game784_idx + ["12月21日ゲーム784用会議がある"]
+game784_kawatta = srv.parse_postponement("ゲーム784用会議は火曜に変わった")
+game784_kaeta = srv.parse_postponement("ゲーム784用会議は火曜に変えた")
+srv.experience_index["ゲーム784用会議"] = game784_idx
+game784_ok = (
+    game784_kawatta is not None and game784_kawatta[0] == "redate" and "ゲーム784用会議" in game784_kawatta[2]
+    and game784_kaeta is not None and game784_kaeta[0] == "redate"
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6763,6 +6775,7 @@ result = {
     "game781_nishita_redate_ok": game781_ok,
     "game782_buji_dame_ok": game782_ok,
     "game783_daypart_particle_guard_ok": game783_ok,
+    "game784_kawatta_redate_ok": game784_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#838時点)
+## 最新状態(2026-12-15、#839時点)
 
+- #839: X-損なう batch + **になる-frame concatenation guard**——`パン買い損なった`→`パン買い損になった` nonsense hijack を compound 登録+guard で修正。legit になる は無影響のゼロ偽陽性構造。焼きすぎ/沸かしすぎ/茹ですぎ も登録。event suite 1443 keys false 0。ai-chat #839/id758
 - #838: X-忘れる compound batch——forget-to-do 14動詞(消し/閉め/締め/かけ/止め/入れ/差し/切り/言い/書き/送り/払い/返し/置き+忘れた)の意味 inversion corruption 修正。bare は guard honest-None、query echo は exact-only で安全確認済み。event suite 1442 keys false 0。ai-chat #838/id757
 - #837: **meal-noun object topicalization corruption 修正**——`昼飯は食べた`/`夕飯はまだ食べてない` が meal-noun strip で objectless memory に corruption し到達不能になっていたのを、eat-verb remainder では particle-drop rewrite に変更して修正。frame-setting(copula/explicit object)は無変更。event suite 1441 keys false 0。ai-chat #837/id756
 - #836: うっそ correction opener + **correction ordering 根治**——crowded memory 下で bare negative correction が無関係の objectless memory を silent 書き換えする ordering bug(discourse target 優先に変更)+ is_correction gate marker 不整合を修正。`ごめん嘘`/`うそうそ` は既開通と判明(backlog 誤記)。event suite 1440 keys false 0。ai-chat #836/id755

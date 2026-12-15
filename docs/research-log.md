@@ -5682,6 +5682,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #839: X-損なう compound batch + になる-frame concatenation guard
+
+fail-to-do compound 未登録で **になる frame が hijack** していた larger corruption class: `パン買い損なった`→topic `パン買い損`+`なった`→canonical `パン買い損になった` nonsense。買い/見/聞き/話し/かけ/取り/落とし/乗り/言い/書き/送り+損なった系11動詞と 焼きすぎ/沸かしすぎ/茹ですぎ(すぎ族の残り)を composite frame に登録し object form を正開通(`パンを買い損なった`)。bare objectless は drop-wo guard の対象外だったため **になる frame にも同じ exact concatenation guard を適用**——topic+verb が登録 action と一致すれば segmentation artifact として reject( legit `寒くなった`/`先生になった` は topic+なった が動詞形に一致しないため無影響——ゼロ偽陽性の構造)。query 安全性: exact-only echo、`チケット買った？` は truthful denial(買えていない)。検証: event suite 1443 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。副次発見: `朝まで起きてた`→`今日まで起きてた` nonsense(bare daypart conversion が まで complement を食う——#840 候補、clock `3時まで` は正常)。
+
 ## 2026-12-15 #838: X-忘れる compound batch
 
 未登録の forget-to-do compound が stem+忘れた に分割され意味 inversion していた(`電気消し忘れた`→`電気消しを忘れた`——忘れそこなった行為が消しという物を忘れたに化ける)。消し/閉め/締め/かけ/止め/入れ/差し/切り/言い/書き/送り/払い/返し/置き+忘れた系を composite frame に登録(買い忘れ/出し忘れ/炊き忘れの既存パターンと同じ3サイト)。bare objectless は concatenation guard で honest-None。query 安全性確認済み: `パン買い忘れた` memory は `パン買った？` に echo しない(first-char match でも compound action は exact recall のみ)——denial は truthful(買えていない)。te-negative は稀なので登録しない(開くと suru-hijack 境界が複雑化)。検証: event suite 1442 bool keys false 0(+1)、correction 202/count 115 false 0、realworld/crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。次: X-損なう が `X損になった` nonsense 化する larger corruption class(#839)。

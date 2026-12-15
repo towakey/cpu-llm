@@ -5528,6 +5528,30 @@ game838_ok = (
 )
 print("game838_wasure_compound_ok:", game838_ok)
 print("game838_echo_actual:", game838_echo)
+# game839: X-損なう compound batch + になる-frame concatenation guard — unregistered
+# fail-to-do compounds split as stem+なった into nonsense `パン買い損になった`. the object
+# forms now canonicalize (`パンを買い損なった`); bare forms guard-reject to honest-None.
+# query safety inherited from the composite frame: exact-only echo, plain queries deny
+# truthfully (the purchase never happened)
+post("チケット買い損なった")
+game839_echo = post("チケット買い損なった？")
+game839_plain = post("チケット買った？")
+game839_ok = (
+    srv.parse_event_write("パン買い損なった") == ("パン", "パンを買い損なった")
+    and srv.parse_event_write("映画見損なった") == ("映画", "映画を見損なった")
+    and srv.parse_event_write("電車乗り損なった") == ("電車", "電車を乗り損なった")
+    and srv.parse_event_write("ケーキ焼きすぎた") == ("ケーキ", "ケーキを焼きすぎた")
+    and srv.parse_event_write("パスタ茹ですぎた") == ("パスタ", "パスタを茹ですぎた")
+    and srv.parse_event_write("買い損なった") is None
+    and srv.parse_event_write("見損なった") is None
+    and srv.parse_event_write("乗り損なった") is None
+    and srv.parse_event_write("寒くなった") == ("寒く", "寒くなった")
+    and game839_echo == "チケットを買い損なった。"
+    and "買い損なった" not in game839_plain
+)
+print("game839_sokonau_ok:", game839_ok)
+print("game839_echo_actual:", game839_echo)
+print("game839_plain_actual:", game839_plain)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8050,6 +8074,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game839_sokonau_ok": game839_ok,
     "game838_wasure_compound_ok": game838_ok,
     "game837_meal_object_ok": game837_ok,
     "game836_usso_ok": game836_ok,

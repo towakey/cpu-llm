@@ -5682,6 +5682,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #793: casual evaluative lexicon(微妙/最高/ひどい/やばい)
+
+correction-heavy chaos probe 発見: `味は微妙だった`/`映画は最高だった`——casual evaluative の超高頻度語が lexicon 欠如で全落ち。ep-marked(は/が/も)のみ開通、bare は honest-None 維持。
+
+validation: event suite 1398 bool keys false 0、correction/count/realworld/crowding/weekmonth 無退行、reliability ALL PASSED、memory scaling 49/49。
+
 ## 2026-12-15 #792: bare-topic infix まだ corruption(negative-completion)
 
 年末 chaos probe 発見: `年賀状まだ書いてない`→topic `年賀状まだ`+nonsense canonical `年賀状まだを書いてない`。既存 infix strip は は/を 後のみで bare-topic infix 未カバー——negative-completion では高頻度の形(`まだXしてない`系)。strip 拡張で canonical 統一。negative-state の実用形として重要——年賀状/大掃除/準備系の「まだやってない」は季節行事で多用。

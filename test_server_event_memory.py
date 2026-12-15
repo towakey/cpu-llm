@@ -4421,6 +4421,13 @@ game792_ok = (
     and srv.parse_event_write("昼寝まだしてない") == ("昼寝", "昼寝してない")
     and srv.parse_event_write("宿題全然やってない") is not None
 )
+
+# game793: casual evaluative lexicon(微妙/最高/ひどい/やばい)——ep-marked のみ、bare は honest-None
+game793_ok = (
+    srv.parse_event_write("映画は微妙だった") == ("映画", "映画は微妙だった")
+    and srv.parse_event_write("ライブは最高だった") == ("ライブ", "ライブは最高だった")
+    and srv.parse_event_write("微妙だった") is None
+)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6868,6 +6875,7 @@ result = {
     "game790_gadrop_future_existence_ok": game790_ok,
     "game791_inverted_copula_ok": game791_ok,
     "game792_mada_infix_negative_ok": game792_ok,
+    "game793_casual_evaluative_ok": game793_ok,
     "game613_echo_ok": game613_echo_ok,
     "game614_echo_ok": game614_echo_ok,
     "game614_parse_ok": game614_parse_ok,

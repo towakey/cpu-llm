@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-15 #849: comma-less opener fusion corruption 修正(`いや映画見た`→topic `いや映画`)
+
+#848 の scope 調査中に発見: comma 無しの `いや映画見た`/`うそ映画見た` が opener を object に
+融合し topic `いや映画`・canonical `いや映画を見た` の nonsense memory になっていた
+(echo がユーザーの発話を偽る corruption)。is_correction は comma 無しでも True を返すのに
+write path の original-parse が先に成功するため fusion が store されていた。
+
+修正: canonical_event_topic guard——`いや|うそ|うっそ|嘘` で始まる topic を reject
+(これらの interjection で始まる名詞は存在しない)。reject により correction-prefix
+fallback path が opener を strip して正しく parse(`映画を見た`)。**`違う` は意図的に除外**——
+`違う映画を見た` の 違う は実形容詞で fused topic は truthful。巻き添えで `嘘をついた`
+(content use)が reject されたのは battery ではなく suite の game830 pin が検出——
+topic 完全一致は除外して修正。crowded memory では discourse-adjacent correction scan が
+comma-less input を dynamic capture し得る(comma あり bare correction と同じ interaction
+クラス——設計級 backlog)。isolated end-to-end は probe で検証済み。
+
+event suite 1454 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding FAIL 0、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
 ## 2026-12-15 #848: inverted-ack lying class 根治——correction opener 付き write が store するのに failure ack を返していた構造
 
 chaos probe(work シナリオ)で発見: `いや、ちょっと怒られた` が honest fallback

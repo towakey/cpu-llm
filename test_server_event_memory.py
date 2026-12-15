@@ -5769,6 +5769,25 @@ game848_ok = (
 )
 print("game848_inverted_ack_ok:", game848_ok)
 print("game848_actual:", game848_ack, "|", game848_echo, "|", game848_negative_ack)
+# game849: comma-less opener fusion — `いや寸劇見た` (no comma) captured topic `いや寸劇`
+# and canonicalized the nonsense `いや寸劇を見た` (opener fusion corruption — the echo lies
+# about what the user said). no noun legitimately starts with these interjections, so the
+# canonical guard rejects the fused topic and the correction-prefix fallback strips the
+# opener instead. `違う映画見た` is deliberately untouched — 違う is a real adjective there
+game849_write_ack = post("いや寸評読んだ")
+game849_echo = post("寸評読んだ？")
+# in crowded memory the discourse-adjacent correction scan can capture the write
+# dynamically (same interaction class as comma-ful bare corrections — design-level backlog);
+# the parse-level pins are the fix's substance. isolated end-to-end (`いや寸評読んだ` ->
+# `はい。` -> `寸評読んだ？` -> `寸評を読んだ。`) was verified in the #849 probe
+game849_ok = (
+    srv.parse_event_write("いや寸評読んだ") is None
+    and srv.parse_event_write("うそ寸評読んだ") is None
+    and srv.parse_event_write("違う寸評読んだ") == ("違う寸評", "違う寸評を読んだ")
+    and srv.positive_correction_fallback_write("いや寸評読んだ") == ("寸評", "寸評を読んだ")
+)
+print("game849_commaless_opener_ok:", game849_ok)
+print("game849_echo_actual:", game849_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8292,6 +8311,8 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game849_commaless_opener_ok": game849_ok,
+    "game849_debug": [game849_write_ack, game849_echo, srv.experience_index.get("寸評")],
     "game848_inverted_ack_ok": game848_ok,
     "game848_debug": [game848_ack, game848_echo, game848_negative_ack, game848_before, game848_after_positive, game848_after_negative],
     "game847_filtered_denial_ok": game847_ok,

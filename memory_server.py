@@ -1474,6 +1474,13 @@ def canonical_event_topic(topic):
     # group, so a bare-topic hit never happens on a correct parse
     if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "遅く", "おそく", "ゆっくり", "ぐっすり", "また"):
         return None
+    # comma-less correction openers fuse into the object (`いや映画見た` -> topic `いや映画`):
+    # no noun legitimately starts with these interjections, so the topic is always opener fusion.
+    # rejecting here lets the correction-prefix fallback strip the opener and parse the bare
+    # object instead. `違う` is deliberately NOT guarded — it is a real adjective
+    # (`違う映画を見た` = a different movie) whose fused topic is truthful
+    if re.match(r"^(?:いや|うそ|うっそ|嘘)", topic) and topic not in ("うそ", "うっそ", "嘘"):
+        return None
     # duration+adverb as bare topic (`10分早く着いた` fused into the movement destination,
     # canonicalizing nonsense `10分早くに着いた`): a duration expression is never a place
     if re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十]{1,2})(?:分|時間)(?:半)?(?:早く|はやく|遅く|おそく)?", topic):

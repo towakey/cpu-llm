@@ -6674,6 +6674,36 @@ def parse_event_correction(content):
                 if sc_new != sc_old:
                     sc_dates = sorted(event_date_counts(sc_old))
                     return "token_rewrite", topic_for_event(sc_old) or "", sc_old, sc_new, sc_dates[-1] if sc_dates else None, sc_repl if not sc_is_clock else None
+    # verb-suffixed companion contrastive (`母じゃなくて父と見た`): the negated noun is the
+    # discarded companion, the と+verb tail disambiguates the slot. without this the shape
+    # fell into the write path as a phantom fragment event (`父と見た` under the stem key `見`)
+    # while the stale companion memory survived — silent double corruption. conservative:
+    # exactly one candidate carrying negated+と, write-adjacent preferred
+    companion_contrastive = re.fullmatch(r"(?P<negated>[^をはがにへと？\s、。]{1,15}?)(?:じゃなくて|ではなくて)(?P<repl>[^をはがにへと？\s、。]{1,15}?)と(?P<verb>[^をはがにへと？\s、。]{1,10}?)(?:。|$)", raw_rest)
+    if companion_contrastive:
+        cc_negated = companion_contrastive.group("negated")
+        cc_repl = companion_contrastive.group("repl")
+        cc_verb = companion_contrastive.group("verb")
+        cc_stem = re.sub(r"(?:ました|ます|た|て|ない|なかった|る)$", "", cc_verb)
+        if cc_negated != cc_repl and cc_stem:
+            cc_candidates = []
+            def cc_matches(event):
+                return cc_negated + "と" in event and cc_stem in event
+            if DISCOURSE_WRITE_ADJACENT_EVENT and cc_matches(DISCOURSE_WRITE_ADJACENT_EVENT):
+                cc_candidates = [DISCOURSE_WRITE_ADJACENT_EVENT]
+            else:
+                for cc_topic_key, cc_events in experience_index.items():
+                    if cc_topic_key.startswith("__"):
+                        continue
+                    for cc_event in cc_events:
+                        if isinstance(cc_event, str) and cc_matches(cc_event) and cc_event not in cc_candidates:
+                            cc_candidates.append(cc_event)
+            if len(cc_candidates) == 1:
+                cc_old = cc_candidates[0]
+                cc_new = cc_old.replace(cc_negated + "と", cc_repl + "と", 1)
+                if cc_new != cc_old:
+                    cc_dates = sorted(event_date_counts(cc_old))
+                    return "token_rewrite", topic_for_event(cc_old) or "", cc_old, cc_new, cc_dates[-1] if cc_dates else None, cc_repl
     # contrastive correction clause (`焼き肉じゃなくてしゃぶしゃぶだった`): the negated object
     # is the user's discarded claim — same strip as the inline-write path (#622), exposing
     # the replacement `しゃぶしゃぶだった` for the bare-object machinery. without it the whole
@@ -7092,6 +7122,17 @@ def parse_event_correction(content):
                         comp_dates = sorted(event_date_counts(old_event))
                         comp_new = old_event[:len(event_time_prefix(old_event))] + re.sub(EVENT_COMPANION_CORE + r"と", new_object + "と", comp_rest, count=1)
                         return "event_rewrite", topic_for_event(old_event) or "", old_event, comp_new, comp_dates[-1] if comp_dates else None
+                # recipient correction (`いや、佐藤さんだった` after `田中さんにメール送った`):
+                # object-replace inverted into nonsense `佐藤さんを田中さんに送った`. person
+                # nouns on transfer/communication events rewrite the recipient に-slot
+                recip_like = new_object in EVENT_COMPANION_WORDS or re.fullmatch(r"[^をはがにへと、。\s]{1,10}(?:さん|くん|君|ちゃん)", new_object)
+                if recip_like:
+                    recip_rest = old_event[len(event_time_prefix(old_event)):]
+                    recip_match = re.search(r"[^をはがにへ、。]{1,10}に(?=(?:メール|LINE|電話|手紙|荷物|プレゼント|お金|資料|連絡|報告)[^をはがにへ、。]{0,6}(?:送った|送りました)|送った|送りました|あげた|あげました|渡した|渡しました|電話した|電話しました|伝えた|伝えました|返した|返しました|教えた|教えました|配った|配りました)", recip_rest)
+                    if recip_match:
+                        recip_dates = sorted(event_date_counts(old_event))
+                        recip_new = old_event[:len(event_time_prefix(old_event))] + re.sub(r"[^をはがにへ、。]{1,10}に(?=(?:メール|LINE|電話|手紙|荷物|プレゼント|お金|資料|連絡|報告)[^をはがにへ、。]{0,6}(?:送った|送りました)|送った|送りました|あげた|あげました|渡した|渡しました|電話した|電話しました|伝えた|伝えました|返した|返しました|教えた|教えました|配った|配りました)", new_object + "に", recip_rest, count=1)
+                        return "event_rewrite", topic_for_event(old_event) or "", old_event, recip_new, recip_dates[-1] if recip_dates else None
                 # means correction (`いや、バスだった` after `電車で行った`): transport nouns in
                 # a で-adjunct slot — object-replace never applies (no object) and the bare
                 # write fallthrough stored phantom `バスだった` fragments instead
@@ -8874,7 +8915,7 @@ def parse_positive_casual_event_query(content):
     # the same lying-by-omission class as the leading forms. the echo answers with the truthful
     # surface (date/companion included) either way. いつも/いつか and count 何回 are not
     # question words here and stay untouched
-    content = re.sub(r"(?:いつ頃|いつごろ|いつ(?!も|か|頃|ごろ)|なんで|どうして|何で|誰と|だれと|誰に|だれに|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    content = re.sub(r"(?:いつ頃|いつごろ|いつ(?!も|か|頃|ごろ)|なんで|どうして|何で|どうやって|誰と|だれと|誰に|だれに|どこで|どこに|どこへ)[、]?(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # hedge particles in topic infix (`カラオケなんか行った？`/`カラオケとか行った？`): the hedge
     # broadens the question but the plain event is a truthful answer — without stripping the
     # particle fabricates into the query surface and denies memories that exist (lying-class)

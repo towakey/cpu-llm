@@ -5712,13 +5712,25 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #953: verb-suffixed companion contrastive correction
+- chaos probe で severe double corruption 発見: `いや、母じゃなくて父と見た` が #900 copula contrastive(だった/だ/です 必須)に乗らず write path に堕落——phantom fragment event `父と見た` が stem key `見` に index され stale `母と` memory も残存。negated noun+と companion slot rewrite で根治(exactly-one candidate、write-adjacent 優先)。`映画を父と見た` echo まで完動。residual: いや 無し bare contrastive(`母じゃなくて父と見た`)は legitimate statement との両義で意図的に write 扱い——fragment write の objectless companion+verb は marginal input として documented
+- ai-chat #953/idXXX
+
+## 2026-12-16 #952: manner query `どうやって` fusion+misleading 根治
+- `昨日どうやって実家行った？` が garbage topic `どうやって実家` に fusion し memory 存在下で `どうやって実家の経験はまだ覚えていません` の二重 broken——sibling shape `何で実家行った？` は interrogative-lead strip で正しく echo していた。strip alternation に `どうやって` 追加の一行修正で truthful echo(`昨日電車で実家に行った。`)に。user-listed backlog `どうやって` coverage closure
+- ai-chat #952/idXXX
+
+## 2026-12-16 #950: bare recipient correction meaning-inversion 根治
+- chaos probe で発見(#948 と同クラス): `田中さんにメール送った`+`いや、佐藤さんだった` が object-replace に載り nonsense `佐藤さんを田中さんに送った`——transfer/communication verb(送る/あげる/渡す/電話/伝える/返す/教える/配る)の recipient に-slot rewrite に。person noun(honorific suffix/EVENT_COMPANION_WORDS)+verb lookahead で movement destination との衝突を回避。`メールを佐藤さんに送った` correct rewrite 確認
+- ai-chat #950/idXXX
+
 ## 2026-12-16 #951: ni-drop means+destination fusion 根治
 - chaos probe で write-ack lying class 発見: `電車で実家行った`/`バスで渋谷行った` の means+destination ni-drop が fused key `電車で実家`/`バスで渋谷` に index され destination query から全く到達不能——ni-drop frame の manner lexicon が `歩いて/走って/泳いで/自転車で` の4語のみで transport means が topic に融合していた。transport means(電車/バス/タクシー/車/徒歩/新幹線/飛行機/地下鉄/バイク)を manner slot に拡張——canonical `電車で実家に行った` は文法的で index key は destination 本体。#949 の means correction と組で write→correct→echo が完動。`車で` clipping 回避のため長い alternative を先に配置
 - ai-chat #951/id868
 
 ## 2026-12-16 #949: bare correction slot routing(companion/means/destination)
 - adversarial chaos probe で severe 3件発見——bare correction noun が true slot に届かず: (1)companion `母と映画見た`+`いや、父だった`→nonsense `父を母と見た`(object inversion、#948 と同クラス)、(2)means `電車で行った`+`いや、バスだった`→phantom write `バスだった`、(3)destination `渋谷行った`+`いや、新宿だった`→phantom write `新宿だった`。companion/transport/place noun を と/で/に adjunct slot に route(#948 の verified-swap と同構造)。destination は topic 自体が vacate するため token_rewrite rekeying を explicit key 付きで適用——`新宿行った？` echo/`渋谷行った？` correct denial まで完動確認
-- residual(次候補): recipient correction `田中さんにメール送った`+`いや、佐藤さんだった`→object inversion nonsense `佐藤さんを田中さんに送った`——transfer verb の recipient に-slot rewrite が必要(probe 済み、patch 用意あり)。copula cost fusion `ランチ1000円だった`→fused key `ランチ1000円` は correction rewrite は動くが stale key で query 不能——write-side fusion として別件
+- residual(次候補): copula cost fusion `ランチ1000円だった`→fused key `ランチ1000円` は correction rewrite は動くが stale key で query 不能——write-side fusion として別件
 - ai-chat #949/id867
 
 ## 2026-12-16 #948: bare place correction meaning-inversion 根治

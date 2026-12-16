@@ -7288,6 +7288,41 @@ game951_ok = (
     and "吉祥寺に行った" in game951_echo
 )
 print("game951_means_destination_fusion_ok:", game951_ok)
+
+# #950: bare recipient correction — `渡辺さんに招待状送った`+`いや、伊藤さんだった` object-replace
+# inverted into nonsense `伊藤さんを渡辺さんに送った`; person nouns on transfer events rewrite
+# the recipient に-slot instead
+post("昨日渡辺さんに招待状送った")
+game950_corr = post("いや、伊藤さんだった")
+game950_idx = srv.experience_index
+game950_ok = (
+    game950_corr.startswith("はい")
+    and any("伊藤さんに送った" in e for e in game950_idx.get("招待状", []))
+    and not any("伊藤さんを" in e for v in game950_idx.values() if isinstance(v, list) for e in v if isinstance(e, str))
+)
+print("game950_recipient_correction_ok:", game950_ok)
+
+# #952: manner query `どうやって` — fused into garbage topic `どうやって実家` with misleading
+# denial while the sibling `何で` shape already stripped and echoed truthfully
+post("昨日バスで立川行った")
+game952_echo = post("昨日どうやって立川行った？")
+game952_ok = "バスで立川に行った" in game952_echo and "覚えていません" not in game952_echo
+print("game952_manner_query_ok:", game952_ok)
+
+# #953: verb-suffixed companion contrastive correction `いや、母じゃなくて父と見た` — fell
+# into the write path as phantom fragment `父と見た` under stem key `見` while the stale
+# companion memory survived. rewrites the companion slot on the exactly-one candidate
+post("昨日叔母と相撲見た")
+game953_corr = post("いや、叔母じゃなくて叔父と見た")
+game953_echo = post("昨日誰と相撲見た？")
+game953_idx = srv.experience_index
+game953_ok = (
+    game953_corr.startswith("はい")
+    and any("叔父と見た" in e and "相撲" in e for e in game953_idx.get("相撲", []))
+    and "相撲を叔父と見た" in game953_echo
+    and not any(e == "父と見た" or e == "叔父と見た" for v in game953_idx.values() if isinstance(v, list) for e in v if isinstance(e, str))
+)
+print("game953_companion_contrastive_correction_ok:", game953_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9928,6 +9963,9 @@ result = {
     "game948_bare_place_correction_ok": game948_ok,
     "game949_correction_slot_routing_ok": game949_ok,
     "game951_means_destination_fusion_ok": game951_ok,
+    "game950_recipient_correction_ok": game950_ok,
+    "game952_manner_query_ok": game952_ok,
+    "game953_companion_contrastive_correction_ok": game953_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -3,8 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#951時点)
+## 最新状態(2026-12-16、#953時点)
 
+- #953: verb-suffixed companion contrastive correction(`いや、母じゃなくて父と見た` phantom write+stale memory double corruption 根治)。ai-chat #953/idXXX
+- #952: manner query `どうやって` fusion+misleading(interrogative-lead strip 一行——user-listed backlog closure)。ai-chat #952/idXXX
+- #950: bare recipient correction inversion(`いや、佐藤さんだった`→`佐藤さんを田中さんに送った` nonsense——transfer verb recipient slot rewrite)。ai-chat #950/idXXX
 - #951: ni-drop means+destination fusion(`電車で実家行った`→fused key `電車で実家` の write-ack lying——transport means を manner slot に拡張、index key は destination)。ai-chat #951/id868
 - #949: bare correction slot routing——companion(`父を母と見た` inversion)/means/destination(phantom write)3 class を adjunct slot rewrite に。ai-chat #949/id867
 - #948: bare place correction meaning-inversion(`いや、新宿だった`→`新宿を渋谷で見た` nonsense——place-like noun は で-adjunct rewrite に)。ai-chat #948/id866
@@ -22,7 +25,7 @@
 - #936: daypart-compound guard(`昼前に出かけた`→`今日前に出かけた` nonsense——strip guard 追加で honest-None 化)。ai-chat #936/id854
 - #935: person-arrival inversion(`母来た`→`母に来た` direction inversion nonsense)。ai-chat #935/id853
 - backlog追加(#935 副作用): bare person+来た query の empty-memory が movement denial から generic fallback に degrade(honest は維持・object query と同挙動)。query-side person-arrival canonical 認識の復元は design-level
-- backlog追加(chaos952 発見): recipient correction `田中さんにメール送った`+`いや、佐藤さんだった`→object inversion nonsense(#948 同クラス、transfer verb recipient slot)。copula cost `ランチ1000円だった`→fused key `ランチ1000円`(write-side fusion、correction 後 stale key で query 不能)。
+- backlog追加(chaos952 発見): copula cost `ランチ1000円だった`→fused key `ランチ1000円`(write-side fusion、correction 後 stale key で query 不能)。recipient correction は #950 で closure、bare contrastive の objectless companion fragment write は marginal documented。
 - backlog追加(chaos941 発見): polarity correction の compound-negative echo が非標準縮約(`食べきった`→`食べきっなかった`、正しくは`食べきらなかった`)。polarity は正しく意味も通じるが echo 品質の corruption。godan 連用形+tail compound 全般。
 - backlog追加(chaos947 発見): future wh-clock query misleading denial——`明日7時に起きる` 記録下で `明日何時に起きる？`/`何時に起きる？` が `その予定は覚えていません`(plan は存在し yes/no query `明日7時に起きる？` は正しく echo——misleading denial lying class)。past `昨日何時に起きた？` は完動。原因: clock query は 何時 strip 後に parse_event_write で canonicalize するが `明日起きる`(clockless intransitive future)が parse 不能で全経路 fallback。修正は clockless future intransitive の扱いを含む design-level
 - #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/id852

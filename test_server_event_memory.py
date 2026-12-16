@@ -6972,6 +6972,16 @@ game925_ok = (
 )
 print("game925_bare_cost_scanall_ok:", game925_ok)
 print("game925_cost_q_actual:", game925_cost_q)
+
+# game926: timed bare cost query — `昨日いくら使った？` resolves the time word normally
+# and the consumer post-filters the day's events to cost-bearing surfaces (truthful
+# enumeration; unfiltered listing over-answers, empty filtering denies existing memories)
+game926_ok = (
+    srv.parse_time_query("昨日いくら使った？") == ("昨日", False)
+    and srv.parse_time_query("一昨日何円使った？") == ("一昨日", False)
+    and srv.parse_time_query("昨日何した？") is not None
+)
+print("game926_timed_bare_cost_ok:", game926_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9587,6 +9597,7 @@ result = {
     "game923_time_subject_fact_guard_ok": game923_ok,
     "game924_sugoi_attributive_strip_ok": game924_ok,
     "game925_bare_cost_scanall_ok": game925_ok,
+    "game926_timed_bare_cost_ok": game926_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

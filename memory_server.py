@@ -9512,6 +9512,12 @@ def parse_time_query(content):
         return "__scan_all_movement__", False
     if re.fullmatch(r"誰(?:か)?と行(?:った|きました)(?:の|っけ)?(?:か)?？", content):
         return "__scan_all_movement__", False
+    # timed bare cost queries (`昨日いくら使った？`): the time word resolves normally —
+    # the consumer post-filters the day's events to cost-bearing surfaces keyed off the
+    # raw query shape (surfaces carry amount+date verbatim, truthful enumeration)
+    timed_cost = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:いくら|何円)(?:で)?(?:使った|使いました|かかった|かかりました|払った|払いました)(?:の|っけ)?(?:か)?？", content)
+    if timed_cost:
+        return timed_cost.group(1), False
     # time-less bare cost queries (`いくら使った？`/`何円かかった？`): no object means every
     # cost-bearing memory answers the question — the surfaces carry amount+date verbatim.
     # the topic-requiring cost regex cannot represent this, and falling through emptied
@@ -10519,6 +10525,11 @@ class Handler(BaseHTTPRequestHandler):
                             ]))
                         else:
                             time_events = events_for_time(time_word, query_subject, future=future_query)
+                            # timed bare cost (`昨日いくら使った？`): the truthful answer is the
+                            # day's COST events only — unfiltered listing would over-answer,
+                            # empty filtered-to-nothing would deny memories that exist
+                            if re.fullmatch(r"(?:" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:いくら|何円)(?:で)?(?:使った|使いました|かかった|かかりました|払った|払いました)(?:の|っけ)?(?:か)?？", c.strip()):
+                                time_events = [ev for ev in time_events if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)円", ev)]
                         if not time_events and future_query and re.fullmatch(r"[月火水木金土日]曜日?(?:は)?", raw_tq_word.strip()):
                             # bare-weekday plan query on an empty day: `金曜日の予定は？` asked on a
                             # Friday with the plan stored NEXT Friday must not deny — look at the

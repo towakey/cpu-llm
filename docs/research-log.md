@@ -5712,6 +5712,10 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #926: timed bare cost query closure
+- #925 の timed variant backlog を即 closure: `昨日いくら使った？` は time word を通常解決し consumer で cost-bearing surface に post-filter(unfiltered listing は over-answer、empty filtering は existing memory denial——どちらも避ける)。`昨日3000円使った`+`昨日映画見た` 下で `昨日いくら使った？`→cost のみ、`昨日何した？`→全件の使い分けを確認。bare/timed 両形で cost query coverage 完結
+- ai-chat #926/idXXX
+
 ## 2026-12-16 #925: bare cost query scan-all + sentinel leak fix
 - `いくら使った？`/`何円かかった？`(objectless cost query)は topic 必須の cost regex で表現できず misleading denial に落ちていた——objectless は全 cost memory が回答になる scan-all 意味論で、surface が amount+date を verbatim 保持するので enumeration が truthful。scan_all_movement sentinel を mirror して開通(`昨日3000円使った`+`一昨日コーヒーに500円使った`→両方正しく列挙)
 - 副次修正: **scan-all sentinel leak(pre-existing)**——空 scan 時の denial が `__scan_all_movement__の経験はまだ覚えていません` と internal literal を user に leak していた latent bug。両 sentinel で category-named honest denial に

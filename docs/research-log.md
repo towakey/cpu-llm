@@ -5714,6 +5714,23 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #972: negative eval correction 開通(#959 documented residual closure)
+
+`昨日映画は面白かった` + `いや、面白くなかった` が honest 全落ちで stale positive eval が
+echo され続けていた——#959 bare adjective correction の documented residual。
+negative form は i-adj から機械派生(かった→くなかった、`なかった` 含有語は除外——
+excess derivation #969 と同じ filter)し **correction-path 限定** の separate constant
+EVAL_ADJ_CORRECTION_LEXICON に。write-side negative eval は symptom-negative との
+ambiguity で design-level 維持(write lexicon には混入しない構造)。
+
+pre-existing 発見: write-side negative eval は honest-None ですらなく **corruption** だった
+——`昨日映画は面白くなかった` → object frame の を-insertion で canonical
+`昨日映画を面白くなかった` nonsense。`面白くなかった` を動詞と誤認する構造。
+guard/honest 化または negative eval write 正式対応は design-level として backlog 記載。
+
+eval correction coverage: positive→positive(#959)/positive→na-adj(#967系)/
+positive→negative(本件)/positive→excess(#969)で主要方向を網羅。
+
 ## 2026-12-16 #971: 朝方 composite time fusion 修正(write-ack lying corruption)
 
 `今朝方目が覚めた` → time regex が `今朝` を greedy 消費し residue の `方` が topic に

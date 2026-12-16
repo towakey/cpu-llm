@@ -7584,6 +7584,21 @@ game971_ok = (
     and srv.parse_event_write("昨日朝方起きた") == ("起き", "昨日朝方起きた")
 )
 print("game971_asagata_composite_ok:", game971_ok)
+
+# #972: negative eval correction — `いや、面白くなかった` after `映画は面白かった` fell
+# honest leaving the stale positive eval echoing (documented residual of #959). negative
+# forms are mechanical derivations (かった→くなかった) but CORRECTION-PATH ONLY —
+# write-side negative eval stays design-level (symptom ambiguity), separate lexicon constant
+post("昨日練り切りは美味しかった")
+post("いや、美味しくなかった")
+game972_echo = post("昨日練り切りはどうだった？")
+game972_idx = srv.experience_index
+game972_ok = (
+    any("練り切りは美味しくなかった" in e for e in game972_idx.get("練り切り", []))
+    and "美味しくなかった" in game972_echo
+    and not any("美味しかった" in e and "美味しくなかった" not in e for e in game972_idx.get("練り切り", []))
+)
+print("game972_negative_eval_correction_ok:", game972_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10245,6 +10260,7 @@ result = {
     "game969_excess_eval_ok": game969_ok,
     "game970_colloquial_companion_ok": game970_ok,
     "game971_asagata_composite_ok": game971_ok,
+    "game972_negative_eval_correction_ok": game972_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

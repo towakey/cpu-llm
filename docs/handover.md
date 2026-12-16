@@ -3,12 +3,14 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#971時点)
+## 最新状態(2026-12-16、#972時点)
 
+- #972: negative eval correction 開通——`いや、面白くなかった` が honest 全落ちで stale positive eval echo(#959 residual closure)。機械派生 negative lexicon は correction-path 限定(write-side は design-level 維持)。pre-existing 発見: write-side negative eval は honest ですらなく object frame corruption `映画を面白くなかった`——backlog 記載。ai-chat #972/idPENDING
 - #971: 朝方 composite time fusion 修正——`今朝方目が覚めた`→garbage key `方目`(write-ack lying)。EVENT_TIME_WORDS composite-first ordering+day_offset daypart strip。`夕方` composite は既存 daypart 基盤と衝突し documented residual。ai-chat #971/id889
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/id887
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#972 調査): write-side negative eval(`昨日映画は面白くなかった`)は honest-None ですらなく object frame の を-insertion で canonical `映画を面白くなかった` nonsense corruption——negative eval write 正式対応(polarity 保持)または honest guard が必要。symptom-negative との ambiguity あり design-level
 - backlog追加(#971 調査): extent-until movement(`飲み会2次会まで行った`)は index key `行き` に落ち topic query に false denial——`Xまで行った` の until-extent は destination extraction を破壊する。構造的曖昧性(飲み会の2次会 reading)もあり design-level。canonical verbatim は残るため generic movement query からは到達可能な半開き
 - backlog追加(chaos970 発見): correction mis-targeting interaction——counter-first write rejection(`3個卵買った` honest-None、#887 設計)と組み合わさると、user の count correction `いや、5個だった` が failed write ではなく直前の無関係 write(牛乳)に insertion 適用され semantic corruption(`牛乳を5個買った`)。root fix は counter-first coverage か insertion-requires-existing-slot の制約だが、後者は add-info correction を潰す trade-off——design-level
 - backlog追加(#968 調査): single-message client で write→query→correction が honest 全落ち——SM bridge が question を透過しない構造。修正は bare-correction block と specialized correction path の発火順序を含む correction routing 再設計が必要な design-level

@@ -6309,6 +6309,22 @@ game883_ok = (
     and game883_echo == "洗濯しなきゃ。"
 )
 print("game883_teoku_obligation_ok:", game883_ok)
+
+# game884: trailing とか/だけ in movement — `コンビニとか行った` indexed under `コンビニとか`
+# AND canonicalized to the ungrammatical `コンビニとかに行った` whose query scans miss
+# (write-ack lying end-to-end). the movement canonical is a normalization target
+# (に insertion), so dropping the focus particles matches the emphasis-adverb contract;
+# neither とか nor だけ ends a legitimate place noun. も is deliberately excluded
+# (くも/もも are real nouns)
+post("灯台とか行った")
+game884_echo = post("灯台行った？")
+game884_ok = (
+    srv.parse_event_write("コンビニとか行った") == ("コンビニ", "コンビニに行った")
+    and srv.parse_event_write("コンビニだけ行った") == ("コンビニ", "コンビニに行った")
+    and srv.parse_event_write("灯台とか行った") == ("灯台", "灯台に行った")
+    and "灯台" in game884_echo and "覚えていません" not in game884_echo
+)
+print("game884_toka_dake_strip_ok:", game884_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8874,6 +8890,7 @@ result = {
     "game881_occasion_adjunct_ok": game881_ok,
     "game882_chu_deadline_ok": game882_ok,
     "game883_teoku_obligation_ok": game883_ok,
+    "game884_toka_dake_strip_ok": game884_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

@@ -1342,7 +1342,7 @@ def normalize_event_lead_adverb(text):
         return rest[:object_index + 1] + quantity + rest[object_index + 1:]
     movement = EVENT_MOVEMENT_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(rest) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(rest) or EVENT_MOVEMENT_FUTURE_RE.fullmatch(rest) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(rest) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(rest)
     if movement and not movement.groupdict().get("quantity"):
-        return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action")
+        return event_adjunct_from_match(movement) + quantity + re.sub(r"(?:とか|だけ)$", "", movement.group("topic")) + movement.group("particle") + movement.group("action")
     intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(rest) or EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(rest)
     if intransitive and not intransitive.groupdict().get("quantity"):
         return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
@@ -1363,7 +1363,7 @@ def normalize_event_lead_adverb(text):
         core = body[:-len(suffix)]
         movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(core) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(core)
         if movement and not movement.groupdict().get("quantity"):
-            return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + suffix + punctuation
+            return event_adjunct_from_match(movement) + quantity + re.sub(r"(?:とか|だけ)$", "", movement.group("topic")) + movement.group("particle") + movement.group("action") + suffix + punctuation
         intransitive = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(core)
         if intransitive and not intransitive.groupdict().get("quantity"):
             return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action") + suffix + punctuation
@@ -1379,7 +1379,7 @@ def normalize_event_lead_adverb(text):
     if converted:
         movement = EVENT_MOVEMENT_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_LATE_COMPANION_FUTURE_RE.fullmatch(converted) or EVENT_MOVEMENT_SOURCE_FUTURE_RE.fullmatch(converted)
         if movement and not movement.groupdict().get("quantity"):
-            return event_adjunct_from_match(movement) + quantity + movement.group("topic") + movement.group("particle") + movement.group("action") + punctuation
+            return event_adjunct_from_match(movement) + quantity + re.sub(r"(?:とか|だけ)$", "", movement.group("topic")) + movement.group("particle") + movement.group("action") + punctuation
         intransitive = EVENT_INTRANSITIVE_FUTURE_RE.fullmatch(converted)
         if intransitive and not intransitive.groupdict().get("quantity"):
             return event_adjunct_from_match(intransitive) + quantity + intransitive.group("action") + punctuation
@@ -2193,7 +2193,12 @@ def parse_negative_movement_write(normalized):
         time_word = negative_write_time(movement)
         if time_word is None or movement.groupdict().get("quantity"):
             return None
-        topic = movement.group("topic")
+        # trailing focus particles on the destination (`コンビニとか行った`): keeping them
+        # yields the ungrammatical canonical `コンビニとかに行った` and breaks query substring
+        # scans — write-ack lying. the movement canonical is a normalization target
+        # (に insertion, time canonicalization), so dropping them matches the emphasis-adverb
+        # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
+        topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
@@ -3026,7 +3031,7 @@ def parse_event_write(content):
         # trailing suffix-particles fuse the same way: `沖縄なんか行きたい`/`牛乳ばっかり
         #買わなきゃ` indexed under `沖縄なんか`/`牛乳ばっかり` — diminisher/limitative
         # particles are never part of the topic noun. longest first so ばっかり wins over ばっか
-        for adv in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など", "ほんと", "マジ", "めちゃ", "すごく"):
+        for adv in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など", "ほんと", "マジ", "めちゃ", "すごく", "とか", "だけ"):
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])
                 break
@@ -4303,7 +4308,12 @@ def _parse_event_write_impl(content):
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; count correction uses the same adjunct canonical order
-        topic = movement.group("topic")
+        # trailing focus particles on the destination (`コンビニとか行った`): keeping them
+        # yields the ungrammatical canonical `コンビニとかに行った` and breaks query substring
+        # scans — write-ack lying. the movement canonical is a normalization target
+        # (に insertion, time canonicalization), so dropping them matches the emphasis-adverb
+        # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
+        topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
@@ -4454,6 +4464,10 @@ def _parse_event_write_impl(content):
             if quantity_lead:
                 ni_quantity_prefix = quantity_lead.group("q")
                 ni_topic_raw = quantity_lead.group("rest")
+            # trailing focus particles (`コンビニとか行った`/`コンビニだけ行った`) — same
+            # class as the に-marked movement frame: the canonical inserts に, so the
+            # particles must drop or the canonical is ungrammatical and query scans miss
+            ni_topic_raw = re.sub(r"(?:とか|だけ)$", "", ni_topic_raw)
             topic = canonical_event_topic(ni_topic_raw)
             if topic is not None:
                 future = ni_drop.group("action") in ("行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")

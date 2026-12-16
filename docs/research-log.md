@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #884: movement trailing とか/だけ corruption 修正
+
+`コンビニとか行った`/`コンビニだけ行った` —— index fusion(`コンビニとか`)に留まらず
+canonical が `コンビニとかに行った` と非文法化し query substring scan も全滅の
+二重 broken(end-to-end write-ack lying)。movement canonical は normalization target
+(に insertion/time canonicalization)なので focus particle drop は emphasis-adverb
+contract と同じ nuance-loss 扱いで正当。ni-marked/ni-drop/negative surrogate の
+3 frame 全てに適用。とか/だけは legitimate place noun の語尾に存在しない構造的前提、
+も は くも/もも 等の実在 noun があるため除外。
+
+negative result/限定: object frame の `牛乳とか買った` は frame が reject して
+honest-None(coverage gap、corruption ではない)——object frame particle 拡張は
+別途検討。wrapper trailing strip にも とか/だけ を追加済み(verbatim surface frame
+用の belt)。
+
+event suite 1489 bool keys false 0(game884 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #883: te-oku obligation contraction collapse
 
 `買っとかなきゃ`/`掃除しとかなきゃ`/`連絡しとかなきゃ` —— ておか の縮約形は casual

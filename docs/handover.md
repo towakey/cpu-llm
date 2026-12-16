@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#877時点)
 
-- #877: へ-particle desire/nakya 開通+ヤバい intensifier strip。次号: recall-opener fusion(そうだ/そういや/思い出した)。purpose-compound は ambiguous と確定し documented。event suite 1482 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #877/id未
+- #877: へ-particle desire/nakya 開通+ヤバい intensifier strip。次号: recall-opener fusion(そうだ/そういや/思い出した)。purpose-compound は ambiguous と確定し documented。event suite 1482 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #877/id796
 - #876: focus particle(くらい/こそ/すら/さえ/しか)+temporal(あとで/今度)fusion 根治。次号: へ-particle desire/nakya gap+ヤバい intensifier。backlog: purpose-compound/stem-fragment(設計級)。event suite 1481 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #876/id795
 - #875: trailing suffix-particle fusion(なんか/なんて/など/ばっかり)を wrapper strip で根治。次号: focus particle(くらい/こそ/すら/さえ/しか)+temporal adverb(あとで/今度)fusion。event suite 1480 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #875/id794
 - #874: emphasis-intensifier corruption 根治——normalization strip は degree-adverb 設計違反と battery 検出で方針転換、wrapper index-strip(surface verbatim)で全 frame 一貫修正。backlog: trailing なんか fusion、bare future wo-drop(`明日牛乳買う`、設計級)。event suite 1479 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #874/id793

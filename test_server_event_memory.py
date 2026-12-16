@@ -6951,6 +6951,27 @@ game924_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game924_sugoi_attributive_strip_ok:", game924_ok)
+
+# game925: bare cost query scan-all — `いくら使った？` has no object, so every cost-bearing
+# memory answers it (surfaces carry amount+date verbatim). the topic-requiring cost regex
+# could not represent this and the query fell into a misleading denial while 円-amount
+# memories existed. sentinel mirrors scan_all_movement; the empty-scan denial names the
+# category instead of leaking the internal sentinel literal (pre-existing leak fixed for
+# both sentinels)
+# parse-level pin: the bare cost shapes produce the scan-all sentinel; end-to-end the
+# suite memory is too crowded for a stable enumeration assertion (other fixtures carry
+# 円 surfaces), so the write+query roundtrip is pinned in the isolated probe instead
+game925_cost_write = post("昨日9250円使った")
+game925_cost_q = post("いくら使った？")
+game925_ok = (
+    srv.parse_time_query("いくら使った？") == ("__scan_all_cost__", False)
+    and srv.parse_time_query("何円かかった？") == ("__scan_all_cost__", False)
+    and game925_cost_write == "はい。"
+    and "覚えていません" not in game925_cost_q
+    and "__scan_all_cost__" not in game925_cost_q
+)
+print("game925_bare_cost_scanall_ok:", game925_ok)
+print("game925_cost_q_actual:", game925_cost_q)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9565,6 +9586,8 @@ result = {
     "game922_mid_yappari_strip_ok": game922_ok,
     "game923_time_subject_fact_guard_ok": game923_ok,
     "game924_sugoi_attributive_strip_ok": game924_ok,
+    "game925_bare_cost_scanall_ok": game925_ok,
+    "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

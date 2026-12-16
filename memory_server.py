@@ -9512,6 +9512,13 @@ def parse_time_query(content):
         return "__scan_all_movement__", False
     if re.fullmatch(r"誰(?:か)?と行(?:った|きました)(?:の|っけ)?(?:か)?？", content):
         return "__scan_all_movement__", False
+    # time-less bare cost queries (`いくら使った？`/`何円かかった？`): no object means every
+    # cost-bearing memory answers the question — the surfaces carry amount+date verbatim.
+    # the topic-requiring cost regex cannot represent this, and falling through emptied
+    # into a misleading denial while 円-amount memories existed. scan-all sentinel, same
+    # design as movement
+    if re.fullmatch(r"(?:いくら|何円)(?:で)?(?:使った|使いました|かかった|かかりました|払った|払いました)(?:の|っけ)?(?:か)?？", content):
+        return "__scan_all_cost__", False
     # future where/who movement queries (`明日どこ行く？`/`誰と行く？`): same interrogative-is-
     # the-answer structure as the past shapes — the plan surfaces carry destination/companion
     # verbatim, and the alternative was `その予定は覚えていません` for plans that exist (lying)
@@ -10498,6 +10505,18 @@ class Handler(BaseHTTPRequestHandler):
                                 scan_event for scan_event in experience_order()
                                 if re.search(r"(?:行った|行きました)(?:。|$)", scan_event)
                             ]))
+                        elif time_word == "__scan_all_cost__":
+                            # time-less cost recall: scan everything — cost surfaces carry
+                            # amount+date verbatim (`昨日3000円を使った`), so the enumeration
+                            # answers truthfully without inventing a time frame or object
+                            # past-only: the 円 regex alone also matches future plans
+                            # (500円課金する予定 etc) which never answer a past-tense spend
+                            # question — the movement scan is inherently tense-safe through
+                            # its 行った verb anchor, the cost scan needs the explicit filter
+                            time_events = without_duplicate_past_surfaces(without_duplicate_future_surfaces([
+                                scan_event for scan_event in experience_order()
+                                if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)円", scan_event) and not event_is_future(scan_event)
+                            ]))
                         else:
                             time_events = events_for_time(time_word, query_subject, future=future_query)
                         if not time_events and future_query and re.fullmatch(r"[月火水木金土日]曜日?(?:は)?", raw_tq_word.strip()):
@@ -10524,7 +10543,16 @@ class Handler(BaseHTTPRequestHandler):
                             DISCOURSE_LAST_EVENTS = []
                             DISCOURSE_LAST_TIME_WORD = time_word
                             DISCOURSE_FRAME_SOURCE = c
-                            unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
+                            # scan-all sentinels are internal markers, never a time word — denying
+                            # with the sentinel literal leaks  to
+                            # the user (pre-existing leak, exposed whenever the scan comes up
+                            # empty). the truthful empty-scan answer names the category instead
+                            if time_word == "__scan_all_cost__":
+                                unknown_reply = "お金を使った経験はまだ覚えていません。"
+                            elif time_word == "__scan_all_movement__":
+                                unknown_reply = "出かけた経験はまだ覚えていません。"
+                            else:
+                                unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         elif weekday_fallback_hit:
                             # the events live on a LATER same-weekday date — reconsolidation keyed to
                             # the canonical (empty) date generated garbage; answer the truthful surfaces

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#892時点)
 
-- #892: **single-message write-adjacency bridge**——history-less client で全 anaphora(cancel/eval/correction)が死んでいた systemic latent gap を根治。pronoun passive cancel+bare quantity correction 開通、object_replace corruption guard。event suite 1497 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #892/id未
+- #892: **single-message write-adjacency bridge**——history-less client で全 anaphora(cancel/eval/correction)が死んでいた systemic latent gap を根治。pronoun passive cancel+bare quantity correction 開通、object_replace corruption guard。event suite 1497 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #892/id810
 - #891: **completion supersede closure**——positive completion write が同 object+同 verb-family の obligation を履行済みに。verb-family root 抽出+exactly-one gate で overfire 防止。副次で listing mojibake(crowded 時のマルチバイト途中切断)根治。event suite 1496 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #891/id809
 - #890: 直接 obligation interrogative(何しなきゃ？)開通——denial-in-presence 修正。ai-chat #890/id809
 - #889: object-quantity correction(いや、卵は2パックだった)開通——conservative exactly-one gate、flip-flop chain 完動。event suite 1494 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #889/id808

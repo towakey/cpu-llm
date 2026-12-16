@@ -2685,6 +2685,48 @@ def drop_wo_negative_to_positive():
     return result
 
 
+_POLITE_PAST_TO_CASUAL = None
+
+
+def polite_past_to_casual():
+    # reverse map for polite past queries (`映画を見ましたか`): the action lexicons already pair
+    # polite and casual forms — derive candidates exactly like drop_wo_negative_to_positive and
+    # keep only unambiguous pairs, so a collapse can never invent a wrong-form verb. verbs with
+    # no lexicon-validated pair stay unmapped and the query remains honest-None (never a lie)
+    global _POLITE_PAST_TO_CASUAL
+    if _POLITE_PAST_TO_CASUAL is not None:
+        return _POLITE_PAST_TO_CASUAL
+    result = {}
+    lexicons = [EVENT_DROP_WO_ACTIONS, MOVEMENT_PAST_ACTIONS]
+    for extra in list(globals().values()):
+        if isinstance(extra, (tuple, list, set)) and extra and all(isinstance(item, str) for item in extra):
+            if any(item.endswith("ました") for item in extra):
+                lexicons.append(extra)
+    for lexicon in lexicons:
+        forms = set(lexicon)
+        for polite in forms:
+            if not polite.endswith("ました"):
+                continue
+            stem = polite[:-len("ました")]
+            candidates = []
+            direct = stem + "た"
+            if direct in forms:
+                candidates.append(direct)
+            godan = polite_godan_past_forms(stem)
+            if stem.endswith("り"):
+                godan = godan + (stem[:-1] + "った",)
+            candidates.extend(form for form in godan if form != polite and form in forms and form not in candidates)
+            casual = None
+            if len(candidates) == 1:
+                casual = candidates[0]
+            elif direct in forms:
+                casual = direct
+            if casual and polite not in result:
+                result[polite] = casual
+    _POLITE_PAST_TO_CASUAL = result
+    return result
+
+
 def _resplit_tsuke_compound(topic_raw, action):
     # continuative-stem+つける compounds (`財布見つけた`/`見つけなかった`) split at the wrong
     # boundary in the drop-wo frames — topic `財布見`+action `つけた` is nonsense Japanese;
@@ -9130,6 +9172,17 @@ def parse_positive_casual_event_query(content):
     # memories that exist. same normalization as the negative path
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
+    # polite past queries (`映画を見ましたか`): reverse-map the polite verb to its casual sibling
+    # through the lexicon-validated pairs — the write side accepts polite register, so the query
+    # side must meet it. unmapped verbs stay honest-None rather than risk a wrong-form query
+    # terminal か or ？ is required: a bare polite statement (`昨日映画を見ました`) is a write
+    # shape and must pass through untouched — the write frames own it
+    if re.search(r"ました(?:(?:の)?(?:か)?[?？]|(?:の)?か)$", content):
+        for polite, casual in sorted(polite_past_to_casual().items(), key=lambda item: -len(item[0])):
+            tail = re.escape(polite) + r"(?:(?:の)?(?:か)?[?？]|(?:の)?か)$"
+            if re.search(tail, content):
+                content = re.sub(tail, casual + "？", content)
+                break
     # embedded-か yes/no recall (`読書してたか覚えてる？`): the か-nominalized form of the plain
     # yes/no query — without stripping, the whole `してたか` contaminates the query surface
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)

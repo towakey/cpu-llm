@@ -7880,6 +7880,25 @@ game992_ok = (
 )
 print("game992_polite_existence_query_ok:", game992_ok)
 
+
+# #993: polite past queries — `映画を見ましたか` dead-ended while the write side accepts
+# polite register (count suite writes 見ました). reverse map derives casual siblings from
+# the action lexicons' own pairing (447 pairs, exactly-one-candidate rule, godan irregulars
+# like 行きました→行った included) — collapse happens only with terminal か/？ so bare
+# polite statements stay write shapes. unmapped verbs stay honest-None
+post("昨日革細工を作った")
+game993_polite = post("革細工を作りましたか")
+game993_polite_noq = post("革細工作りましたか")
+game993_casual = post("革細工作った？")
+game993_ok = (
+    "革細工" in game993_polite and "作った" in game993_polite
+    and "革細工" in game993_polite_noq
+    and "革細工" in game993_casual
+    and srv.parse_positive_casual_event_query("革細工を作りましたか") is not None
+    and srv.parse_event_write("昨日革細工を作りました") is not None
+)
+print("game993_polite_past_query_ok:", game993_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10559,6 +10578,7 @@ result = {
     "game990_quantity_suffix_batch_ok": game990_ok,
     "game991_casual_plan_query_ok": game991_ok,
     "game992_polite_existence_query_ok": game992_ok,
+    "game993_polite_past_query_ok": game993_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

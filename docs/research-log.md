@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #993: polite past queries(見ましたか)
+
+- 問い: `映画を見ましたか` の polite past query を開通できるか——#992 で feasibility を確認した design 級の safe slice
+- 設計: reverse map は stemming ではなく action lexicon 自身の pairing から導出(447 pairs)——exactly-one-candidate rule で wrong-form 生成を構造的に排除し、godan irregular(行きました→行った)も lexicon に pair があれば拾う。unmapped verb(編みました/彫りました等 lexicon に pair のないもの)は honest-None 維持——wrong-form query の risk を取らない
+- gate: terminal か/？ 必須——bare polite statement(`昨日映画を見ました`)は write shape であり write frames が所有するので一切触らない
+- 適用点: parse_positive_casual_event_query の normalization chain(っけ strip 直後)——query 終端 fuzz と同じく既存 strip 群と同 layer
+- 検証: game993 fixture(革細工/作った——盆栽は既使用で干渉 risk のため差替)、e2e で `盆栽を植えましたか`→echo 完通、write shape 無変更。suite/battery 無退行
+- 残件: negative polite(`見ませんでしたか`)は negative query path 未対応——別 slice。habitual/future polite(行きますか)は stem→dictionary form の別問題で未着手
+
 ## 2026-12-16 #992: polite existence queries(ありますか)
 
 - 問い: formal register(ですか/ますか)が query 側でどの程度 dead-end か

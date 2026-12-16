@@ -1327,7 +1327,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -3539,6 +3539,19 @@ def _parse_event_write_impl(content):
         existence_topic = existence.group("topic")
         if existence_topic.endswith("の予約") and len(existence_topic) > 3:
             existence_topic = existence_topic[:-3]
+        # leading adjunct fusion — same class the が-drop frame already extracts
+        # (`授業で漢字のテストがあった` fused `授業で` into the index key, unreachable
+        # by `テストあった？` while the write acked). mirror the drop-frame extraction
+        existence_adjunct = ""
+        full_adjunct_lead = re.match(r"^(?P<adj>[^を、。が]{1,10}(?:上がり|終わり|帰り)に|[^を、。が]{1,10}で)(?P<rest>[^を、。が]{2,})$", existence_topic)
+        if full_adjunct_lead:
+            existence_adjunct = full_adjunct_lead.group("adj")
+            existence_topic = full_adjunct_lead.group("rest")
+        if existence_adjunct:
+            existence_surface = existence_adjunct + existence_topic + "が" + existence.group("aru")
+            if existence.group("time"):
+                existence_surface = canonical_time_word(existence.group("time"), future=future) + existence_surface
+            return existence_topic, existence_surface
         return existence_topic, canonicalize_surface_time(normalized, existence.group("time"), future)
     # positive existence が-drop (`昨日会議あった`/`ミーティングあった`): casual drops が the same
     # way as the contraction frames. canonicalize to the identical が-full surface — the
@@ -6345,6 +6358,19 @@ def parse_postponement(content):
         p_date = sorted(p_dates)[0] if p_dates else None
         if not p_date:
             return None
+        # bare-weekday redate past-collapse (`来週火曜の予定` → `やっぱり水曜に変わった`):
+        # forward weekday resolution is this-week inclusive, so on wednesday `水曜` resolves
+        # to TODAY and the corrected plan silently moves into the past — the echo then
+        # reports a nonsense date and both the old and new day listings go empty
+        # (write-ack lying + wrong-date corruption). a redate of a future plan is only
+        # coherent as a future date, and `今日に変わった` is how users say today — bump
+        # bare weekdays weekly until future. explicit dates are deliberate, untouched
+        if re.fullmatch(r"[月火水木金土日]曜(?:日)?(?:に)?", postpone.group("newtime")) and p_date <= current_date().isoformat():
+            bumped_date = date.fromisoformat(p_date)
+            while p_date <= current_date().isoformat():
+                bumped_date += timedelta(days=7)
+                p_date = bumped_date.isoformat()
+            p_newtime = str(bumped_date.month) + "月" + str(bumped_date.day) + "日"
     def postponable(event):
         # past-tense surfaces are occurrences, not plans — `今朝ジョギングした` happening today
         # otherwise passes the date test (today >= today) and pollutes the candidate set,

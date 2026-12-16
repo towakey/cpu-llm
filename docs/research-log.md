@@ -5682,6 +5682,36 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #909: が-full existence leading-adjunct extraction
+
+chaos probe で発見: `昨日授業で漢字のテストがあった` が topic `授業で漢字のテスト` に
+place adjunct を融合させる write-ack corruption——`テストあった？` で到達不能。
+が-drop frame には既に extraction があったのに が-full frame にはなかった不整合。
+同じ extraction を mirror——index key は bare noun、adjunct は surface に保持。
+副次発見: bare が-drop query(`Xあった？`)が adjunct-bearing surface にマッチしない
+matcher-level leniency gap——means-adjunct leniency と同族の design-level として
+backlog に記載(fixture は supported shape で検証)。
+
+## 2026-12-16 #908: 急に/突然 lead-adverb fusion 修正
+
+chaos probe で発見: `昨日急に雨が降った` が topic `急に雨` に adverb を融合させる
+write-ack corruption。lead-adverb strip(EVENT_LEAD_ADVERB_RE)に 急に/突然 を追加——
+いきなり/とりあえず等と同じ確立 contract(nuance 喪失、inversion なし、surface からは
+落ちる)。attributive `突然の` は既存の (?!の|した) guard で保護。game843 pin は
+pre-strip 時代の surface 期待を更新(strip 後の動作が正しい)。tradeoff メモ:
+`突然変異` のような noun-compound は rare で、頻度は `突然雨` 系が圧倒的。
+
+## 2026-12-16 #907: bare-weekday redate past-collapse 修正
+
+chaos probe で発見した重大 corruption: `来週火曜に歯医者の予約` → `やっぱり水曜に
+変わった` で、forward weekday 解決が this-week inclusive なため水曜当日では
+**今日(12/16)に plan が移動**——echo は nonsense date を報告、新旧両方の日の
+listing が空になる write-ack lying+wrong-date corruption だった。future plan の
+redate は future date でのみ coherent——bare weekday は future になるまで週単位で
+bump(`今日に変わった` が today の正しい形)。explicit date は deliberate なので
+対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
+(`金曜→木曜` = 明日)は従来通り。
+
 ## 2026-12-16 #906: object-quantity count correction 開通
 
 chaos probe で発見: `牛乳を買った` → `いや、2本買った`/`いや、2本だった` が全て

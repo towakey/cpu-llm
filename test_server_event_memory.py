@@ -5670,7 +5670,7 @@ game843_ok = (
     and srv.parse_event_write("動き出した") == ("動き", "動き出した")
     and srv.parse_event_write("子供が泣き出した") == ("泣き", "子供が泣き出した")
     and srv.parse_event_write("赤ちゃんが泣き出した") == ("泣き", "赤ちゃんが泣き出した")
-    and srv.parse_event_write("急に泣き出した") == ("泣き", "急に泣き出した")
+    and srv.parse_event_write("急に泣き出した") == ("泣き", "泣き出した")  # #908: 急に joined the lead-adverb strip — same surface-loss contract as いきなり
     and srv.parse_event_write("雨降り出した") is None
     and srv.parse_event_write("子供泣き出した") is None
     and srv.parse_event_write("桜咲き始めた") is None
@@ -6705,6 +6705,60 @@ game906_ok = (
     and "2杯" not in game906_mismatch_echo
 )
 print("game906_object_count_correction_ok:", game906_ok)
+
+# game907: bare-weekday redate past-collapse — `来週火曜の予約` → `やっぱり水曜に変わった`
+# resolved the weekday this-week-inclusive, and on/after wednesday the corrected plan
+# moved into the past or today: the echo reported a nonsense date and both day listings
+# went empty (write-ack lying + wrong-date corruption). a future-plan redate is only
+# coherent as a future date — bare weekdays now bump weekly until future. the wednesday
+# expectation is dynamic: first wednesday strictly after today
+import datetime as _dt907
+_game907_today = _dt907.date.today()
+_game907_wed = _game907_today + _dt907.timedelta(days=(2 - _game907_today.weekday()) % 7 or 7)
+if _game907_wed <= _game907_today:
+    _game907_wed += _dt907.timedelta(days=7)
+game907_wed_surface = str(_game907_wed.month) + "月" + str(_game907_wed.day) + "日"
+post("来週火曜に整骨院の予約")
+post("やっぱり水曜に変わった")
+game907_echo = post("整骨院いつ？")
+game907_ok = game907_wed_surface in game907_echo and "12月16日" not in game907_echo
+print("game907_redate_past_collapse_ok:", game907_ok)
+
+# game908: 急に/突然 lead-adverb fusion — `昨日急に霙が降った` fused the adverb into the
+# occurrence topic (`急に霙`) and the memory was unreachable by `霙降った？` (write-ack
+# lying). both adverbs join the lead strip — the same truthfulness contract as the other
+# emphasis adverbs (nuance lost, no inversion); attributive 突然の stays protected
+post("昨日急に霙が降った")
+game908_echo = post("昨日霙降った？")
+game908_parse = srv.parse_event_write("昨日突然霙が降った")
+game908_ok = (
+    "霙が降った" in game908_echo
+    and "急に霙" not in game908_echo
+    and game908_parse is not None
+    and game908_parse[0] == "霙"
+)
+print("game908_sudden_adverb_ok:", game908_ok)
+
+# game909: が-full existence leading-adjunct extraction — `昨日授業で計算ドリルのテストが
+# あった` fused the place adjunct into the index key (`授業で計算ドリルのテスト`) and the
+# memory was unreachable by `テストあった？` (write-ack lying). the が-drop frame already
+# extracted this class; the が-full frame now mirrors it — index key the bare noun,
+# adjunct preserved in the surface
+post("昨日授業で計算ドリルのテストがあった")
+game909_echo = post("計算ドリルのテストがあった？")
+game909_bare_echo = post("昨日計算ドリルのテストがあった？")
+game909_parse = srv.parse_event_write("昨日授業で計算ドリルのテストがあった")
+# bare が-drop query leniency (`計算ドリルのテストあった？` with an adjunct-bearing surface)
+# is a pre-existing matcher-level gap — same family as the documented means-adjunct leniency
+# backlog item, not part of this write-side fix
+game909_ok = (
+    "計算ドリルのテストがあった" in game909_echo
+    and "計算ドリルのテストがあった" in game909_bare_echo
+    and game909_parse is not None
+    and game909_parse[0] == "計算ドリルのテスト"
+    and "授業で" in game909_parse[1]
+)
+print("game909_existence_adjunct_ok:", game909_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9301,6 +9355,9 @@ result = {
     "game904_bare_weekday_write_ok": game904_ok,
     "game905_companion_count_correction_ok": game905_ok,
     "game906_object_count_correction_ok": game906_ok,
+    "game907_redate_past_collapse_ok": game907_ok,
+    "game908_sudden_adverb_ok": game908_ok,
+    "game909_existence_adjunct_ok": game909_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

@@ -3015,7 +3015,10 @@ def parse_event_write(content):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
-        for adv in ("ほんと", "マジ", "めちゃ", "すごく"):
+        # trailing suffix-particles fuse the same way: `沖縄なんか行きたい`/`牛乳ばっかり
+        #買わなきゃ` indexed under `沖縄なんか`/`牛乳ばっかり` — diminisher/limitative
+        # particles are never part of the topic noun. longest first so ばっかり wins over ばっか
+        for adv in ("ばっかり", "ばっか", "なんか", "なんて", "など", "ほんと", "マジ", "めちゃ", "すごく"):
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])
                 break

@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #875: trailing suffix-particle fusion 修正
+
+`沖縄なんか行きたい`/`牛乳ばっかり買わなきゃ`/`Xなんて`/`Xなど` —— diminisher/limitative
+接尾 particle が topic に融合(`沖縄なんか`/`牛乳ばっかり`)し desire/obligation/negative
+全 frame で write-ack lying。#874 の wrapper trailing strip に拡張追加(ばっかり>ばっか
+の longest-first)、surface verbatim、index key のみ净化。
+
+event suite 1480 bool keys false 0(game875 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号 batch): focus particle(くらい/ぐらい/こそ/すら/さえ/しか)も同じ fusion、
+temporal adverb `あとでX`/`今度X` も leading fusion(`あとで牛乳` topic)。
+`なんか食べたい` は objectless で stem fragment topic `食べ` に corruption——guard 要検討。
+`沖縄へ行きたい`(へ particle)は honest-None coverage gap。
+
 ## 2026-12-16 #874: emphasis-intensifier corruption 根治(index-strip 方式)
 
 `めちゃ沖縄行きたい`/`ぜひ`/`すっごい`/leading `絶対`/mid-position `沖縄マジ行きたい`/

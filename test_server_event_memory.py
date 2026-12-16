@@ -6177,6 +6177,20 @@ game874_ok = (
     and game874_echo == "めちゃ熊手買わなきゃ。"
 )
 print("game874_intensifier_strip_ok:", game874_ok)
+
+# game875: trailing suffix-particle fusion — `Xなんか/なんて/など/ばっかり` are
+# diminisher/limitative particles, never part of the topic noun, but they fused into
+# index keys (`沖縄なんか`/`牛乳ばっかり`) across desire/obligation/negative frames —
+# write-ack lying. same index-strip treatment as the intensifiers, surfaces verbatim
+post("薬缶なんか買わなきゃ")
+game875_echo = post("薬缶買わなきゃ？")
+game875_ok = (
+    srv.parse_event_write("薬缶なんか買わなきゃ") == ("薬缶", "薬缶なんか買わなきゃ")
+    and srv.parse_event_write("沖縄なんて行きたい") == ("沖縄", "沖縄なんて行きたい")
+    and srv.parse_event_write("沖縄ばっかり行きたい") == ("沖縄", "沖縄ばっかり行きたい")
+    and game875_echo == "薬缶なんか買わなきゃ。"
+)
+print("game875_suffix_particle_ok:", game875_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8733,6 +8747,7 @@ result = {
     "game872_iranai_loss_cancel_ok": game872_ok,
     "game873_nakucha_nacchatta_ok": game873_ok,
     "game874_intensifier_strip_ok": game874_ok,
+    "game875_suffix_particle_ok": game875_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

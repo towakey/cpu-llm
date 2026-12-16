@@ -5,11 +5,11 @@
 
 ## 最新状態(2026-12-16、#945時点)
 
-- #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/idXXX
-- #944: existence が-drop clock fusion(`9時にミーティングあった`→fused key `9時にミーティング` で到達不能+correction 後 stale key 残存)。ai-chat #944/idXXX
-- #943: bare clock correction(`いや、4時だった`——#901 bare amount parallel)。ai-chat #943/idXXX
-- #942: んー filler correction block(`んー、いや、X` 認識失敗——correction noise 残件)。ai-chat #942/idXXX
-- #941: timed cost query misleading denial(cost filter 空時に全経験 denial——cost 特化 denial 化)。ai-chat #941/idXXX
+- #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/id863
+- #944: existence が-drop clock fusion(`9時にミーティングあった`→fused key `9時にミーティング` で到達不能+correction 後 stale key 残存)。ai-chat #944/id862
+- #943: bare clock correction(`いや、4時だった`——#901 bare amount parallel)。ai-chat #943/id861
+- #942: んー filler correction block(`んー、いや、X` 認識失敗——correction noise 残件)。ai-chat #942/id860
+- #941: timed cost query misleading denial(cost filter 空時に全経験 denial——cost 特化 denial 化)。ai-chat #941/id859
 - #940: 呑/飲 orthographic unification(`呑んだ` write→`飲んだ？` query miss——観/見と同じ lying-class)。ai-chat #940/id858
 - #939: implicit clock correction lying-class(`いや、10時に退社した`→phantom write 二重 corruption——token_rewrite で根治)。ai-chat #939/id857
 - #938: 出かける steal corruption(`渋谷出かけた`→`渋谷出をかけた` nonsense——object frame steal)。ai-chat #938/id856

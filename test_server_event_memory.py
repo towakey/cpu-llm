@@ -6827,6 +6827,21 @@ game914_ok = (
     and srv.parse_event_write("昨日映画を見た") == ("映画", "昨日映画を見た")
 )
 print("game914_interval_adjunct_reorder_ok:", game914_ok)
+
+# game915: season/first-time attributive (`今年初めての雪が降った`) — the occurrence frame
+# indexed under the whole attributive and bare-noun queries denied existing memory
+# (write-ack lying). index-side strips the attributive (surface verbatim), and the matcher
+# strips the same pattern from both rests (echo verbatim, truthful). frost used for
+# collision-freedom
+post("昨日今年初めての霜が降った")
+game915_q = post("昨日霜降った？")
+game915_ok = (
+    "霜" in game915_q and "降った" in game915_q
+    and srv.parse_event_write("昨日今年初めての霜が降った") == ("霜", "昨日今年初めての霜が降った")
+    and srv.parse_event_write("昨日初めての霜が降った") == ("霜", "昨日初めての霜が降った")
+    and srv.parse_event_write("昨日霜が降った") == ("霜", "昨日霜が降った")
+)
+print("game915_attributive_strip_ok:", game915_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9431,6 +9446,7 @@ result = {
     "game912_wait_activity_ok": game912_ok,
     "game913_muri_cancel_adjacency_ok": game913_ok,
     "game914_interval_adjunct_reorder_ok": game914_ok,
+    "game915_attributive_strip_ok": game915_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

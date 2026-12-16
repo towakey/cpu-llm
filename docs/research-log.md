@@ -5712,6 +5712,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #915: season/first-time attributive strip + matcher leniency
+- chaos probe 発見: `今年初めての雪が降った` が write-ack lying——occurrence(symptom)frame が attributive 全体 `今年初めての雪` で index し bare-noun query `雪降った？` が denial。2点修正: (1)write-side——symptom frame は canonical_event_topic を bypass していたため frame 内で attributive strip を local 適用(surface は verbatim 保持)、(2)query-side——matcher に attributive strip 比較経路を追加(place-adjunct leniency と同設計、echo は verbatim で truthful)
+- 副次修正: fixture 作成時の blanket sed が game844 pin(`霜が降りた` 正規形)を誤って書き換えていたのを検出・revert——pin は元来 verbatim 期待で正しかった
+- 検証: event suite 1519 keys false 0(game915 追加)。ai-chat #915/idXXX
+- 設計メモ: symptom frame の canonical_event_topic bypass は他の guard も効かない構造問題——full routing は regression risk あり設計級。attributive/quantifier leniency の一般化は means-adjunct leniency redesign と統合すべき backlog
+
 ## 2026-12-16 #914: interval-adjunct reorder corruption 修正
 - chaos probe 発見: `昨日10年ぶりに映画を見た` が canonical `ぶりに映画を10年見た` の完全 nonsense——object frame が duration `10年` を quantity として動詞に隣接させ `ぶりに` を object に融合。write-ack lying(query 不到達+garbage echo)の corruption class。pre-object の interval adjunct を object 後ろに並べ替える normalization で修正——日本語 adjunct は動詞前で自由に並べ替わるため意味保存で、object-first の実績 path に収束。副次改善: `久しぶりに` が surface 全喪失(strip)だったのが保持されるように
 - 検証: event suite 1518 keys false 0(game914 追加: surface 保持+object query echo)。`10年ぶりに実家に帰った`(intransitive)は元々正しく無影響。ai-chat #914/id832

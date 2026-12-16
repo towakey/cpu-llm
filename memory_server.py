@@ -1524,6 +1524,14 @@ def canonical_event_topic(topic):
     # canonicalizing nonsense `10分早くに着いた`): a duration expression is never a place
     if re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十]{1,2})(?:分|時間)(?:半)?(?:早く|はやく|遅く|おそく)?", topic):
         return None
+    # season/first-time attributive fusion (`今年初めての雪が降った`): the occurrence frame
+    # indexes under the whole attributive `今年初めての雪` and bare-noun queries (`雪降った？`)
+    # deny existing memory — write-ack lying. the attributive is indexing noise: strip it
+    # from the topic only; the surface stays verbatim, so the memory remains truthful.
+    # mirrors the #869 leading-の strip (index-only, never surface)
+    attributive_strip = re.sub(r"^(?:今年|今シーズン|今月|今週)?(?:初めて|最初)の(?=\S)", "", topic)
+    if attributive_strip:
+        topic = attributive_strip
     # te/de-final topics are te-compound fusion (`猫病院連れて行った` swallowing 連れて into
     # the topic), which canonicalizes to nonsense (`連れてに行った`). japanese nouns do not
     # end in bare て/で, and drop_wo already rejected this shape without any regression —
@@ -4004,20 +4012,24 @@ def _parse_event_write_impl(content):
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
             return None
+        # season/first-time attributive strip — this frame bypasses canonical_event_topic,
+        # so the index-key normalization happens locally (`今年初めての雪が降った` indexed
+        # under the whole attributive and bare-noun queries denied existing memory)
+        symptom_topic = re.sub(r"^(?:今年|今シーズン|今月|今週)?(?:初めて|最初)の(?=\S)", "", symptom.group("topic"))
         present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")
         if present_verb:
             if symptom.group("time"):
                 # present tense is consistent only with today-ish times (`今日頭が痛い`);
                 # past times contradict it, future already rejected above
                 if symptom.group("time").rstrip("は") in ("今日", "今朝", "今晩", "今夜", "きょう"):
-                    return symptom.group("topic"), normalized
+                    return symptom_topic, normalized
                 return None
             # topic corruption guard: unrecognized time-ish prefixes (`今`/`さっきから`) fuse
             # into the topic (`今頭が痛い` -> topic `今頭`) — reject rather than write garbage
-            if re.match(r"^(?:今|さっき|あとで|もう)", symptom.group("topic")):
+            if re.match(r"^(?:今|さっき|あとで|もう)", symptom_topic):
                 return None
-            return symptom.group("topic"), "今日" + normalized
-        return symptom.group("topic"), canonicalize_surface_time(normalized, symptom.group("time"), False) if symptom.group("time") else normalized
+            return symptom_topic, "今日" + normalized
+        return symptom_topic, canonicalize_surface_time(normalized, symptom.group("time"), False) if symptom.group("time") else normalized
     passive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<agent>[^を、。が]{1,15}?)に(?P<verb>怒られた|怒られました|褒められた|褒められました|叱られた|叱られました|呼ばれた|呼ばれました|誘われた|誘われました|頼まれた|頼まれました|濡れた|濡れました|乗り遅れた|乗り遅れました|謝られた|謝られました|感謝された|感謝されました|怒鳴られた|怒鳴られました|癒された|癒されました)(?:の)?。?", normalized)
     if passive:
         if passive.group("time") and is_strictly_future_write_time(passive.group("time")):
@@ -8799,6 +8811,15 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # segment following another particle is always a place/method adjunct
         strip_de = lambda surface: transitivity_normalized_flat(re.sub(r"(?<=[がをにへは])[^をにへがはでと、。]{1,10}で", "", surface))
         if strip_de(event_rest) == strip_de(query_rest) and explicit_time_date_ok():
+            return True
+        # season/first-time attributive leniency (`今年初めての雪が降った` stored, `雪降った？`
+        # queried): the write-side index strips the attributive (#915), but the surface keeps
+        # it verbatim and surface equality never matches. stripping the same pattern from both
+        # rests mirrors the index contract — the echo answers with the verbatim surface, so
+        # the response stays truthful (the first-time-ness is extra information, never a
+        # contradiction). same design as the place-adjunct leniency above
+        strip_attributive = lambda surface: re.sub(r"(?:今年|今シーズン|今月|今週)?(?:初めて|最初)の(?=\S)", "", surface)
+        if strip_attributive(event_rest) == strip_attributive(query_rest) and explicit_time_date_ok():
             return True
         # habitual memory (`毎日ジョギングしてる`): the frequency frame is not a date — a bare
         # progressive query (`ジョギングしてる？`) is exactly the habitual surface minus that

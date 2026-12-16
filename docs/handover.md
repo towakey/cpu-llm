@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#914時点)
+## 最新状態(2026-12-16、#915時点)
 
+- #915: season attributive strip(今年初めての雪が降った の write-ack lying——index strip+matcher leniency 2点)。event suite 1519 keys。ai-chat #915/idXXX
 - #914: interval-adjunct reorder corruption 修正(10年ぶりに映画を見た→nonsense canonical)。久しぶりに surface 保持の副次改善。event suite 1518 keys。ai-chat #914/id832
 - #913: bare-muri cancel write-adjacency(複数 plan 下で やっぱり行けなくなった が全落ち——直前 write の plan を cancel)。event suite 1517 keys。ai-chat #913/id831
 - #912: objectless wait activity 開通(病院で2時間待った——待つが activity lexicon 未登録だった lexical blind spot)。event suite 1516 keys。ai-chat #912/id830

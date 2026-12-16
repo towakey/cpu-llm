@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#946時点)
 
-- #946: verb-suffixed clock query misleading denial 根治(`明日何時に起きる？`——plan 存在下で denial)。ai-chat #946/idXXX
+- #946: verb-suffixed clock query misleading denial 根治(`明日何時に起きる？`——plan 存在下で denial)。ai-chat #946/id864
 - #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/id863
 - #944: existence が-drop clock fusion(`9時にミーティングあった`→fused key `9時にミーティング` で到達不能+correction 後 stale key 残存)。ai-chat #944/id862
 - #943: bare clock correction(`いや、4時だった`——#901 bare amount parallel)。ai-chat #943/id861

@@ -4122,7 +4122,15 @@ def _parse_event_write_impl(content):
     if copula_state:
         if is_strictly_future_write_time(copula_state.group("time")):
             return None
-        return copula_state.group("topic"), canonicalize_surface_time(normalized, copula_state.group("time"), False)
+        copula_topic = copula_state.group("topic")
+        # left-on continuative (`テレビつけっぱなしだった`): the state noun is the appliance/
+        # thing, but the verb stem+っぱなし fuses into the copula topic making a non-word
+        # index key. strip the continuative suffix so the memory indexes under the real noun;
+        # canonical stays verbatim (the surface is grammatical as-is)
+        ppanashi = re.match(r"^(?P<noun>.+?)(?:つけ|開け|あけ|出し|消し|置き|入れ|挿し|繋ぎ|つなぎ|放し|かけ|閉め|しめ|開け)っぱなし$", copula_topic)
+        if ppanashi:
+            copula_topic = ppanashi.group("noun")
+        return copula_topic, canonicalize_surface_time(normalized, copula_state.group("time"), False)
     # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)
     # positive forms only: negative forms collide with the negative-scope reject specs

@@ -3,10 +3,11 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#933時点)
+## 最新状態(2026-12-16、#934時点)
 
+- #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/idXXX
 - #933: left-on continuative index corruption(`テレビつけっぱなしだった`→non-word index key)。ai-chat #933/idXXX
-- #932: missed-transport corruption(`電車乗り遅れた`→`電車乗りが遅れた` nonsense——occurrence 遅れた との compound 競合)。ai-chat #932/idXXX
+- #932: missed-transport corruption(`電車乗り遅れた`→`電車乗りが遅れた` nonsense——occurrence 遅れた との compound 競合)。ai-chat #932/id850
 - #931: te-shimau completive collapse(`食べてしまった`→`食べた`)。quantity guard 拡張は game828 退行で revert(設計境界確認)。ai-chat #931/id849
 - #930: X-忘れる stem gap corruption(`宿題やり忘れた`→`宿題やりを忘れた` nonsense——stem-fusion class)。ai-chat #930/id848
 - #929: completion compounds X-きった(`ケーキ食べきった`/`本読みきった`——完食/読了の最高頻度 auxiliary)。ai-chat #929/id847

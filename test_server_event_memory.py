@@ -7073,6 +7073,17 @@ game933_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game933_ppanashi_ok:", game933_ok)
+
+# game934: work-shift suru-noun corruption — `早出した` corrupted to `早を出した` nonsense
+# because 出した is a transitive object verb stealing before the suru-noun frame
+# (early/late shift start are standard work-log shapes like 残業)
+game934_ok = (
+    srv.parse_event_write("昨日早出した") == ("早出", "昨日早出した")
+    and srv.parse_event_write("昨日遅出した") == ("遅出", "昨日遅出した")
+    and srv.parse_event_write("昨日残業した") == ("残業", "昨日残業した")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game934_shift_suru_ok:", game934_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9696,6 +9707,7 @@ result = {
     "game931_teshimau_zenbu_ok": game931_ok,
     "game932_noriokure_ok": game932_ok,
     "game933_ppanashi_ok": game933_ok,
+    "game934_shift_suru_ok": game934_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

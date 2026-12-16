@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #860: obligation emphasis-adverb fusion 修正
+
+nakya frame に desire frame(#853/#855/#856)の adverb strip 相当が無く、`絶対牛乳買わなきゃ`
+が topic `絶対牛乳` に fusion する write-ack lying class(自分の verbatim query `牛乳買わなきゃ？`
+から到達不能なのに write は ack)。emphasis/manner adverb strip を追加(絶対に/絶対/本当に/必ず
++ desire と同じ manner/opening 群)。副次効果: `早く寝なきゃ` は従来 起き/寝 guard で honest-None
+だったが、strip で object が消えるため guard を通り topic 寝+verbatim surface で正しく保存
+されるように。`絶対にX` の に-attach 形は object charset が に を含められない構造制約で
+honest-None 維持(安全側)。surface は常に verbatim で truthfulness 保持。
+
+event suite 1465 bool keys false 0(game860 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #859: deadline obligation(`明日までにXなきゃ`)開通 + までfusion corruption 修正
 
 `明日までにレポート出さなきゃ` は honest fallback、`明日まで数珠返さなきゃ` は worse——

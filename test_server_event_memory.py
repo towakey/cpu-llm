@@ -5942,6 +5942,19 @@ game859_ok = (
     and game859_echo == "明日までに万力買わなきゃ。"
 )
 print("game859_deadline_obligation_ok:", game859_ok)
+
+# game860: obligation emphasis-adverb fusion — `絶対X買わなきゃ` bound `絶対X` as the topic,
+# a non-word key unreachable by the obligation query while the write acked (same write-ack
+# lying class as the desire frame's manner adverbs). the strip also unblocks `早く寝なきゃ`
+# which was honest-None only because `早く` would have become the topic
+post("絶対石灯籠買わなきゃ")
+game860_echo = post("石灯籠買わなきゃ？")
+game860_ok = (
+    srv.parse_event_write("絶対石灯籠買わなきゃ") == ("石灯籠", "絶対石灯籠買わなきゃ")
+    and srv.parse_event_write("早く寝なきゃ") == ("寝", "早く寝なきゃ")
+    and game860_echo == "絶対石灯籠買わなきゃ。"
+)
+print("game860_obligation_adverb_ok:", game860_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8483,6 +8496,7 @@ result = {
     "game857_obligation_query_ok": game857_ok,
     "game858_obligation_release_ok": game858_ok,
     "game859_deadline_obligation_ok": game859_ok,
+    "game860_obligation_adverb_ok": game860_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

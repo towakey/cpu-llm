@@ -3939,6 +3939,15 @@ def _parse_event_write_impl(content):
             event = normalized
             return stem_topic[nakya.group("stem")], event
         obj = nakya.group("object")
+        # emphasis/manner adverb fusion — same class as the desire frame: `絶対牛乳買わなきゃ`
+        # binds `絶対牛乳` as the object, an unreachable non-word key while the write acks.
+        # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
+        # because `早く` would have become the topic; stripped, the verbatim surface is fine)
+        if obj is not None:
+            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり"):
+                if obj.startswith(adverb):
+                    obj = obj[len(adverb):] or None
+                    break
         # intransitive stems (起き/寝) never take a に/を object: `明日早朝に起きなきゃ` binds
         # the daypart `早朝` as a garbage topic otherwise — a corruption, not an obligation.
         # honest unsupported beats a wrong memory; daypart+obligation coverage is deferred

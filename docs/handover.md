@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#925時点)
 
-- #925: bare cost query scan-all 開通(`いくら使った？`——scan_all sentinel mirror)+**scan-all sentinel leak の pre-existing latent bug 修正**。timed bare variant は backlog。ai-chat #925/idXXX
+- #925: bare cost query scan-all 開通(`いくら使った？`——scan_all sentinel mirror)+**scan-all sentinel leak の pre-existing latent bug 修正**。timed bare variant は backlog。ai-chat #925/id843
 - probe採集(#919-#924期): 新規 backlog——(a)bare cost query 「いくら使った?」(topic必須の cost regex が objectless spend を拾えず misleading denial——円-amount indexed scan の設計級)、(b)multi-event te-chain 「映画を見てカレーを食べた」 echo 到達性(surface の te-form が query verb と aspect mismatch——multi-event split か matcher leniency の設計級)、(c)place-noun bare-copula plan(「日曜は美容院」——noun discrimination 設計級)、(d)copula-past event の existence-query cross-frame echo(「忘年会だった」→「忘年会あった?」)。probe の新規 corruption 発見は停止——coverage 飽和を確認
 - #923: **time-subject fact corruption 根治**——`日曜は美容院` が nonsense fact `日曜=美容院` に store され confabulated confirmation を返していた severe lying class。place-noun plan coverage は design-level backlog。ai-chat #923/id841
 - #924: すごい/凄い/ひどい attributive strip(#866/#920 class 拡張)。ai-chat #924/id842

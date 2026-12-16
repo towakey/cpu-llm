@@ -5716,7 +5716,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 - `いくら使った？`/`何円かかった？`(objectless cost query)は topic 必須の cost regex で表現できず misleading denial に落ちていた——objectless は全 cost memory が回答になる scan-all 意味論で、surface が amount+date を verbatim 保持するので enumeration が truthful。scan_all_movement sentinel を mirror して開通(`昨日3000円使った`+`一昨日コーヒーに500円使った`→両方正しく列挙)
 - 副次修正: **scan-all sentinel leak(pre-existing)**——空 scan 時の denial が `__scan_all_movement__の経験はまだ覚えていません` と internal literal を user に leak していた latent bug。両 sentinel で category-named honest denial に
 - timed bare variant(`昨日いくら使った？`)は date-filtered cost scan が必要で backlog 継続
-- ai-chat #925/idXXX
+- ai-chat #925/id843
 
 ## 2026-12-16 #923: time-subject fact corruption guard
 - chaos probe で severe lying class を発見: `日曜は美容院` が event/plan path で honest-None なのに **fact path が nonsense fact `日曜=美容院` として store**し、`日曜は美容院ある？` に corrupted fact 経由で `はい。美容院です。` の confabulated confirmation——memory が存在しないのに肯定する最悪クラス。time word/weekday subject は attribute fact を持ちえないので fact path で reject(`明日は休み` 等の valid time-state write は event path upstream で claim されるため無影響)。place-noun plan coverage 自体は design-level backlog(`日曜は病院` は parse されるのに `美容院` は拒否の inconsistent coverage——noun discrimination 要設計)

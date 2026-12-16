@@ -5712,6 +5712,14 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #929: completion compounds X-きった batch
+- `ケーキ食べきった`/`本読みきった`/`映画見きった` が全落ち——食べ残した/食べかけた は登録済みなのに completion(食べきる系は self-log 最高頻度の auxiliary compound: 読了/完食/視聴完了)が未登録だった。食べ/飲み/読み/見/書き/やり/使い +きった/きりました/切った/切りました を composite alternation に追加
+- ai-chat #929/idXXX
+
+## 2026-12-16 #928: object excess variants batch
+- `スマホ見すぎた`/`本読みすぎた`/`音楽聞きすぎた` が全落ち——composite verb alternation に やりすぎた はあるのに 見/読み/聞き/書き の excess forms が未登録(screen-time/reading は最高頻度 self-log shape)。+masu/過ぎ kanji variants も。objectless 側は #927 で開通済み
+- ai-chat #928/idXXX
+
 ## 2026-12-16 #927: composite frame time-as-topic skip-not-reject + quantity-object guard
 - probe(すぎる compound family)で `昨日食べすぎた` が全落ちする coverage hole を発見し、rejection instrumentation(return None 全 tagging)で原因特定: composite frame regex の optional time group が time=None/topic=`昨日`/verb=`食べすぎた` に lazy backtrack し、time-as-topic guard が **hard return None**——downstream の intransitive frame(excess verb 登録済み)に届く前に殺していた。occurrence frame は同じ状況で `occurrence = None` skip に `#598 regression ent582` の documented pattern があり、composite 側が未整合だった。skip 化で objectless compound+time が開通(食べ/飲み+買い/使い/残業し stem 拡張)
 - 併せて **quantity-word object corruption** を修正: `昨日すこし食べすぎた` が degree adverb を object 分割し `すこしを食べすぎた` nonsense canonical で ack していた(write-ack lying)——quantity word は object noun になりえないので canonical_event_topic central guard

@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #878: recall-opener fusion 修正
+
+`そうだ牛乳買わなきゃ`/`そういやX`/`思い出したX` —— 想起 opener(話し手が今思い出した
+ことを示す discourse opener、義務報告の最高頻度 casual path)が topic に融合し
+write-ack lying。wrapper leading strip 拡張、surface verbatim。end-to-end で fusion
+修正後の write が natural query・listing query 双方から到達可能なことを確認。
+
+event suite 1483 bool keys false 0(game878 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+backlog 追加: `買うんだった` recall-realization form(honest-None、意味は recall であり
+新規義務ではない——design 判断要)、cancel form 内の adjunct(`牛乳なんかいらなくなった`
+は substring match 不発で cancel miss——honest-None だが user は cancel したつもりに
+なる risk あり)、`危ないX` opener、並列 object の multi-index(設計級)。
+
 ## 2026-12-16 #877: he-particle desire/nakya + ヤバい intensifier
 
 `沖縄へ行きたい`/`歯医者へ行かなきゃ` —— particle alternation に へ が無く honest-None

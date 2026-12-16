@@ -6219,6 +6219,20 @@ game877_ok = (
     and game877_echo == "ヤバい行灯買わなきゃ。"
 )
 print("game877_he_particle_ok:", game877_ok)
+
+# game878: recall-opener fusion — `そうだX`/`そういやX`/`思い出したX` are discourse
+# openers (the speaker just remembered), never part of the topic noun, but they fused
+# into index keys (`そうだ牛乳`) — write-ack lying on the highest-frequency casual path
+# for reporting remembered obligations. wrapper leading strip, surfaces verbatim
+post("そうだ幟買わなきゃ")
+game878_echo = post("幟買わなきゃ？")
+game878_ok = (
+    srv.parse_event_write("そうだ幟買わなきゃ") == ("幟", "そうだ幟買わなきゃ")
+    and srv.parse_event_write("そういや幟買わなきゃ") == ("幟", "そういや幟買わなきゃ")
+    and srv.parse_event_write("思い出した幟買わなきゃ") == ("幟", "思い出した幟買わなきゃ")
+    and game878_echo == "そうだ幟買わなきゃ。"
+)
+print("game878_recall_opener_ok:", game878_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8778,6 +8792,7 @@ result = {
     "game875_suffix_particle_ok": game875_ok,
     "game876_focus_temporal_ok": game876_ok,
     "game877_he_particle_ok": game877_ok,
+    "game878_recall_opener_ok": game878_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

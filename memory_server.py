@@ -3011,7 +3011,7 @@ def parse_event_write(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break

@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #855: desire opener fusion corruption 修正(`やっぱり温泉行きたい`→topic `やっぱり温泉`)
+
+chaos probe 発見。cancel path は upstream で reconsideration opener(やっぱり/やっぱ/やはり)を
+strip するが positive desire write frame は strip せず、reconsideration 後の restated wish が
+non-word key `やっぱり温泉` に index され verbatim query からも到達不能だった。#853 の
+adverb strip と同じ構造で opener strip を追加。surface verbatim 保持で echo truthful
+(`簪買いたい？`→`やっぱり簪買いたい。`)。なお probe で `温泉行きたくない` が memory を
+消す挙動を疑ったが、あれは desire retraction cancel frame の意図的設計(negative wish は
+pending wish 自体の取消)と確認——ack/delete ともに正しい。
+
+残件backlog: contrastive correction `やっぱり沖縄じゃなくて北海道に行きたい` で旧 desire が
+残り両方 echo される——inline contrastive strip の comment 明記通り全 event 共通の設計級
+supersede gap(desire 固有ではない)。`寿司が食べたい` が-marked desire と走り/書き等の
+stem lexicon 不足は #856 で対応。
+
+event suite 1460 bool keys false 0(game855 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #854: casual-query manner adjunct strip(`映画一人で見た？` garbage topic+misleading denial 二重 broken)
 
 user-listed backlog の大物。`映画一人で見た？` が objectless write reparse で adjunct を

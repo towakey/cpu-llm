@@ -5876,6 +5876,18 @@ game854_ok = (
     and game854_negative == "羽子板を買ってない。"
 )
 print("game854_manner_adjunct_ok:", game854_ok)
+
+# game855: desire opener fusion — `やっぱり簪買いたい` bound `やっぱり簪` as the topic (the
+# cancel path strips reconsideration openers upstream but the positive write frame did not),
+# a non-word key unreachable by its own verbatim query. same strip class as #853's adverbs
+post("やっぱり簪買いたい")
+game855_echo = post("簪買いたい？")
+game855_ok = (
+    srv.parse_event_write("やっぱり簪買いたい") == ("簪", "やっぱり簪買いたい")
+    and game855_echo == "やっぱり簪買いたい。"
+    and "やっぱり簪" not in srv.experience_index
+)
+print("game855_desire_opener_ok:", game855_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8402,6 +8414,7 @@ result = {
     "game852_desire_query_ok": game852_ok,
     "game853_desire_adverb_ok": game853_ok,
     "game854_manner_adjunct_ok": game854_ok,
+    "game855_desire_opener_ok": game855_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

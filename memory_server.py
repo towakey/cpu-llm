@@ -3902,6 +3902,15 @@ def _parse_event_write_impl(content):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
+        # correction/reconsideration openers fuse the same way (`やっぱり温泉行きたい` → topic
+        # `やっぱり温泉`): the cancel path strips these upstream but the positive write frame
+        # does not, so the restated wish lands under a non-word key — unreachable by its own
+        # verbatim query. the surface stays verbatim; only the topic derivation strips
+        if obj is not None:
+            for opener in ("やっぱり", "やっぱ", "やはり"):
+                if obj.startswith(opener):
+                    obj = obj[len(opener):] or None
+                    break
         if obj is None:
             obj = desire.group("stem")
         return obj, normalized

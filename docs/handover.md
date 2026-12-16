@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#874時点)
 
-- #874: emphasis-intensifier corruption 根治——normalization strip は degree-adverb 設計違反と battery 検出で方針転換、wrapper index-strip(surface verbatim)で全 frame 一貫修正。backlog: trailing なんか fusion、bare future wo-drop(`明日牛乳買う`、設計級)。event suite 1479 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #874/id未
+- #874: emphasis-intensifier corruption 根治——normalization strip は degree-adverb 設計違反と battery 検出で方針転換、wrapper index-strip(surface verbatim)で全 frame 一貫修正。backlog: trailing なんか fusion、bare future wo-drop(`明日牛乳買う`、設計級)。event suite 1479 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #874/id793
 - #873: nakucha collapse(`行かなくちゃ`→なきゃ正規化、propagation 不要)+なっちゃった loss 拡張。次号: 強調副詞 corruption クラス(めちゃ/すっごい/ぜひ/ほんと/絶対 leading)を normalization strip で根治。event suite 1478 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #873/id792
 - #872: iranai loss cancel——`もうXいらなくなった` corruption 根治、desire/obligation 両 surface を exactly-one gate で cancel。次号: なくちゃ contraction collapse+なっちゃった loss 拡張。event suite 1477 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #872/id791
 - #871: global final-particle strip——`まだXてないよ` corruption 修正+desire/obligation inconsistent coverage 解消。よね/んだよね は tag-question epistemic guard で write 不可維持(退行は battery が検出)。次号: いらなくなった cancel。event suite 1476 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #871/id790

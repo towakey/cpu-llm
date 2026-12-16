@@ -6786,6 +6786,22 @@ game911_old = post("明日何かある？")
 game911_new = post("明後日何かある？")
 game911_ok = "御歳暮" not in game911_old and "御歳暮" in game911_new
 print("game911_relative_day_redate_ok:", game911_ok)
+
+# game912: objectless wait activity (`30分待った`/`病院で待った`) — 待つ is objectless in the
+# dominant self-log usage and was missing from the activity lexicon entirely while 歩く/走る
+# parsed. past/progressive/te/negative forms mirror the 歩き entries. object-transitive
+# `バスを待った` goes through object frames and is unaffected
+post("昨日公民館で2時間待った")
+game912_q = post("昨日待った？")
+game912_list = post("昨日何した？")
+game912_ok = (
+    "公民館で2時間待った" in game912_q
+    and "公民館で2時間待った" in game912_list
+    and srv.parse_event_write("昨日待たなかった") is not None
+    and srv.parse_event_write("昨日ずっと待っていた") is not None
+    and srv.parse_event_write("昨日バスを待った") is not None
+)
+print("game912_wait_activity_ok:", game912_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9387,6 +9403,7 @@ result = {
     "game909_existence_adjunct_ok": game909_ok,
     "game910_measure_fusion_guard_ok": game910_ok,
     "game911_relative_day_redate_ok": game911_ok,
+    "game912_wait_activity_ok": game912_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#978時点)
 
-- #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/idPENDING
+- #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/id894
 - #977: postponement without new date 開通——`明日飲み会は延期になった`/`延期した` の stale-plan lying。dated occurrence 削除が truthful approximation(新日付不明の延期はこの日付はもう偽)。新日付付き topic-explicit redate は residual。ai-chat #977/id893
 - #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/id892
 - #974: direct plan-cancellation 開通——`明日会議なくなった`/`明日美容院キャンセルした` の stale-plan lying class。両義 guard は構造的(future plan 存在時のみ発火、time 不一致は honest)。ai-chat #974/id892

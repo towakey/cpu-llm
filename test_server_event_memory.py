@@ -5992,6 +5992,23 @@ game862_ok = (
     and all(("なきゃ" in line or "ないと" in line) for line in game862_obligation.rstrip("。").split(chr(10)))
 )
 print("game862_listing_query_ok:", game862_ok)
+
+# game863: obligation loss — `X買わなくなった` was the same triple-broken class as desire
+# loss: disappearance-frame corruption (`X買わがなくなった`), no cancel, stale obligation
+# echoing. obligation-loss cancel (nakya stems, exactly-one gate) plus a negative-stem
+# fragment guard for the forms cancellation cannot reach. net-zero on cumulative memory
+post("鞠返さなきゃ")
+game863_pre = post("鞠返さなきゃ？")
+post("やっぱり鞠返さなくなった")
+game863_post = post("鞠返さなきゃ？")
+game863_ok = (
+    game863_pre == "鞠返さなきゃ。"
+    and not srv.experience_index.get("鞠")
+    and "鞠返さなきゃ。" not in game863_post
+    and srv.parse_event_write("牛乳買わなくなった") is None
+    and srv.parse_event_write("メモがなくなった") == ("メモ", "メモがなくなった")
+)
+print("game863_obligation_loss_ok:", game863_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8536,6 +8553,7 @@ result = {
     "game860_obligation_adverb_ok": game860_ok,
     "game861_desire_loss_ok": game861_ok,
     "game862_listing_query_ok": game862_ok,
+    "game863_obligation_loss_ok": game863_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

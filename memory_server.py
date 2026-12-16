@@ -2954,6 +2954,12 @@ def parse_event_write(content):
     # with a matching memory; this covers the rest (no candidate, bare objectless input)
     if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"たく$", parsed[0]):
         return None
+    # obligation-loss fragment corruption guard: `買わなくなった` forms misparse in the
+    # disappearance frame as nonsense noun `…買わ`+が+なくなった — a topic ending in a nakya
+    # negative stem is a verb fragment, never a noun that disappears. same coverage role
+    # as the たく guard above: cancellation handles forms with a matching memory
+    if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"(?:買わ|行か|書か|読ま|飲ま|帰ら|出さ|泳が|走ら|話さ|作ら|洗わ|送ら|やら|返さ|払わ|取ら)$", parsed[0]):
+        return None
     # particle-fusion corruption guard: `もに`/`もを`/`もへ` never occur in valid Japanese
     # canonicals — they arise when additive-も fuses into a movement/object topic
     # (`明日母も来る` → nonsense `母もに来る予定`). もも-ending nouns keep their doubled も
@@ -5704,6 +5710,23 @@ def parse_event_cancellation(content):
         if len(candidates) != 1:
             return None
         return topic_for_event(candidates[0]) or loss_obj, candidates, None
+    # obligation loss (`牛乳買わなくなった`) — same triple-broken class as desire loss: the
+    # disappearance frame misparses it as nonsense `牛乳買わがなくなった`, the cancel never
+    # fired, and the stale obligation kept echoing. negative stems mirror the nakya write
+    # frame; candidates are obligation surfaces only
+    obloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくなった(?:。|$)", normalized)
+    if obloss_cancel:
+        obloss_obj = obloss_cancel.group("object")
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if obloss_obj in event and re.search(r"(?:なきゃ|ないといけない|ないと)$", event):
+                    candidates.append(event)
+        if len(candidates) != 1:
+            return None
+        return topic_for_event(candidates[0]) or obloss_obj, candidates, None
     desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくない(?:。|$)", normalized)
     iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
     if desire_cancel or iranai_cancel:

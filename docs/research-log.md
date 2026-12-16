@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #863: obligation loss(`X買わなくなった`)根治
+
+desire loss(#861)と parallel の三重 broken: (1)disappearance frame が `牛乳買わがなくなった`
+nonsense canonical+topic `牛乳買わ` に corrupt、(2)cancel 不発、(3)stale obligation echo 継続。
+obloss cancel(nakya negative stems、opener 対応、obligation surface のみ exactly-one gate)+
+negative-stem fragment guard(食べ/寝/起き/し family は noun-final 可能性で guard 対象外——
+no-memory 時の residual corruption あり得るが rare pathological input、documented)。
+interaction 検証: 同 verb 2件の obligation 存在下でも object match は exactly-one を保ち
+他方を温存(卵/牛乳、寿司/パスタ)、legit disappearance(`メモがなくなった`)無影響。
+
+chaos probe 並行発見(次号): **`超沖縄行きたい`/`めっちゃ沖縄行きたい`→topic `超沖縄`/
+`めっちゃ沖縄` fusion corruption**——colloquial intensifier が strip 無し。`マジで`/`マジ`
+は upstream strip 済み、`ほんとに` は に で honest-None(安全側)。
+
+event suite 1468 bool keys false 0(game863 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #862: desire stem-specific/obligation listing query 開通
 
 `食べたいものある？`/`行きたいところある？` は generic inventory(`やりたいことある？`)が

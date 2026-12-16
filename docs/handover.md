@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#862時点)
+## 最新状態(2026-12-16、#863時点)
 
+- #863: obligation loss `X買わなくなった` 根治——desire loss parallel の三重 broken を obloss cancel+negative-stem fragment guard で修正。interaction 検証済み(同 verb 複数 obligation での object exactly-one 保持)。次号: **`超`/`めっちゃ` intensifier fusion corruption**。event suite 1468 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #863/id未
 - #862: desire stem-specific listing(`食べたいものある？` misleading denial 修正)+obligation listing(`やることある？`)開通。次号候補: **obligation loss `牛乳買わなくなった` 三重 broken**(desire loss と parallel class、corruption 確認済み)。event suite 1467 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #862/id781
 - #861: desire loss 三重 broken 根治——`X行きたくなくなった` が disappearance frame corruption+cancel 無+stale echo だったのを loss cancel+write-side たく-fragment guard で修正。backlog: desire stem-specific/obligation listing query 到達性(次号)。event suite 1466 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #861/id780
 - #860: obligation emphasis-adverb fusion 修正——`絶対X買わなきゃ`→topic `絶対X` の write-ack lying class。副次で `早く寝なきゃ` 開通。次号候補: **`X行きたくなくなった` 三重 broken**、**desire listing query misleading denial**。event suite 1465 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #860/id779

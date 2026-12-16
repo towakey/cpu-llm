@@ -6561,10 +6561,29 @@ game898_ok = (
     and "9時" not in game898_echo
 )
 post("明後日ライブ")
+# pre-#899 this pinned the ambiguity denial; recency disambiguation now correctly targets
+# the write-adjacent ライブ instead — the pin verifies the new contract both ways:
+# ack succeeds AND the non-adjacent 商談 keeps its own 10時 untouched
 game898_amb = post("3時に変わった")
 game898_echo2 = post("商談ある？")
-game898_ok = game898_ok and "10時" in game898_echo2 and game898_amb.startswith("すみません")
+game898_echo3 = post("ライブある？")
+game898_ok = game898_ok and "10時" in game898_echo2 and game898_amb.startswith("はい") and "3時" in game898_echo3
 print("game898_clockchange_ok:", game898_ok)
+
+# game899: recency disambiguation — a bare correction with multiple future plans targets
+# the write-adjacent plan (the one the user just wrote). crowding-robust by nature: the
+# cumulative suite is exactly the multi-plan environment this fixes
+post("明後日は食事会")
+post("明後日9時に面談")
+game899_ack = post("10時に変わった")
+game899_echo = post("面談ある？")
+game899_echo2 = post("食事会ある？")
+game899_ok = (
+    game899_ack.startswith("はい")
+    and "10時" in game899_echo
+    and game899_echo2.startswith("はい")
+)
+print("game899_recency_disambiguation_ok:", game899_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9145,6 +9164,7 @@ result = {
     "game896_bare_weekday_existence_ok": game896_parse,
     "game897_copula_yesno_ok": game897_ok,
     "game898_clockchange_ok": game898_ok,
+    "game899_recency_disambiguation_ok": game899_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

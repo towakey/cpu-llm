@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #899: bare clock/redate correction の recency disambiguation
+
+chaos probe で発見: 複数 future plan 存在下の bare correction(`やっぱ10時に変わった`)は
+exactly-one ambiguity gate で全て honest-None になっていたが、自然会話では直前に書いた
+plan を指す。write-adjacent event が candidates に含まれるとき優先する bridging を追加
+(#892 の anaphora bridge と同じ構造)。past event が adjacent の場合は postponable filter で
+自動的に除外され ambiguity gate が維持される。game898 pin は旧 ambiguity 契約を
+検証していたため新契約(adjacent 対象化+非 adjacent 無変更)に更新——pin の前提が
+設計変更で obsolete になる例。
+
+event suite 1504 bool keys false 0(game899 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #898: clock-change correction(`それ10時に変わった`)
 
 postpone/change regex に clock alternative を追加し新 kind `clockchange` 導入——

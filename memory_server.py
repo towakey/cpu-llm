@@ -6340,6 +6340,12 @@ def parse_postponement(content):
             for event in candidate_events:
                 if postponable(event):
                     p_candidates.append(event)
+    # recency disambiguation: a bare correction in conversation almost always targets the
+    # plan the user just wrote. when several future plans compete and the write-adjacent
+    # event is among the candidates, it wins — the alternative is an ambiguity denial for
+    # an anaphora the user can see plain as day (the same bridge #892 built for cancel/eval)
+    if not p_topic and len({future_surface_key(e) or ("unique", e) for e in p_candidates}) > 1 and DISCOURSE_WRITE_ADJACENT_EVENT in p_candidates:
+        p_candidates = [DISCOURSE_WRITE_ADJACENT_EVENT]
     p_groups = {}
     for event in p_candidates:
         p_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#900時点)
 
-- #900: subject/clock contrastive correction(`XじゃなくてYだった`の subject/clock 位置)+rekey lying 根治(key token 消失時の denial)。event suite 1505 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #900/id未
+- #900: subject/clock contrastive correction(`XじゃなくてYだった`の subject/clock 位置)+rekey lying 根治(key token 消失時の denial)。event suite 1505 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #900/id818
 - #899: bare clock/redate correction の recency disambiguation——複数 plan 下で write-adjacent plan を優先。chaos probe 発見の interaction bug。event suite 1504 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #899/id817
 - #898: clock-change correction(`それ10時に変わった`/`Xは10時に変わった`)——date 保持で clock slot のみ書き換え、exactly-one gate 共有。event suite 1503 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #898/id816
 - #897: copula-plan yes/no reachability——`Xある？` が copula-plan を denial する write-ack lying 根治(fused-verb ある strip+clock copula event_is_future 不可視修正+weekday timed query 開通)。event suite 1502 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #897/id815

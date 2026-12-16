@@ -53,7 +53,7 @@
 - #937: variant-kanji verb batch(`ビール呑んだ`/`タバコ吸った`/`プレゼント贈った`——lexicon 未登録)。ai-chat #937/id855
 - #936: daypart-compound guard(`昼前に出かけた`→`今日前に出かけた` nonsense——strip guard 追加で honest-None 化)。ai-chat #936/id854
 - #935: person-arrival inversion(`母来た`→`母に来た` direction inversion nonsense)。ai-chat #935/id853
-- backlog追加(#965 調査で設計級と判断): negative-eval adjective write(`昨日映画楽しくなかった`/`昨日寒くなかった`)は全て honest-None。実装は lexicon 機械派生(かった→くなかった)で容易だが `頭が痛くかった` 系 symptom-negative との frame 競合が発生し、eval-negative と symptom-negative の ambiguity が particle/ep 両形で残る。polarity も evaluative assertion で event_is_negative exempt 必須(#963 派生の一般化)。設計解決までは positive antonym(つまらなかった等)で表現可能な coverage gap として維持
+- stale backlog closure 確認(#978 時点検証): negative-eval adjective write(#965 記載)は #973 で closure 済み——write lexicon 拡張+sensation guard 対称拡張+flip-flop chain まで開通。handover から除去
 - backlog追加(#935 副作用): bare person+来た query の empty-memory が movement denial から generic fallback に degrade(honest は維持・object query と同挙動)。query-side person-arrival canonical 認識の復元は design-level
 - backlog追加(chaos952 発見): bare contrastive の objectless companion fragment write は marginal documented。copula cost fusion は #957、recipient correction は #950 で closure。
 - #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/id852

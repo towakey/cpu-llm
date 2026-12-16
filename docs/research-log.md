@@ -5714,12 +5714,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #914: interval-adjunct reorder corruption 修正
 - chaos probe 発見: `昨日10年ぶりに映画を見た` が canonical `ぶりに映画を10年見た` の完全 nonsense——object frame が duration `10年` を quantity として動詞に隣接させ `ぶりに` を object に融合。write-ack lying(query 不到達+garbage echo)の corruption class。pre-object の interval adjunct を object 後ろに並べ替える normalization で修正——日本語 adjunct は動詞前で自由に並べ替わるため意味保存で、object-first の実績 path に収束。副次改善: `久しぶりに` が surface 全喪失(strip)だったのが保持されるように
-- 検証: event suite 1518 keys false 0(game914 追加: surface 保持+object query echo)。`10年ぶりに実家に帰った`(intransitive)は元々正しく無影響。ai-chat #914/idXXX
+- 検証: event suite 1518 keys false 0(game914 追加: surface 保持+object query echo)。`10年ぶりに実家に帰った`(intransitive)は元々正しく無影響。ai-chat #914/id832
 - probe 所見メモ: `3時に病院に着いた` は memory 正確だが `病院行った？` で不到達(arrival≠going の variant mismatch——honest 側)、`何時に着いた？` clock-query は coverage。`BBQを家族でした` の adjunct 並びは意味回復可能だが非文法的——canonical 生成の adjunct ordering 改善は設計級
 
 ## 2026-12-16 #913: bare-muri cancel write-adjacency disambiguation
 - chaos probe 発見: `明日歯医者の予約` 直後の `やっぱり行けなくなった` が、memory に複数 future plan があると exactly-one gate で全落ち——bare scan は会話の最も顕著な referent(直前 write)を無視していた。write-adjacency 優先を追加(#899 bare correction の recency 原則と同型)し、直前に書いた plan のみ cancel、無関係 plan は生存。single-plan path は無退行
-- 検証: event suite 1517 keys false 0(game913 追加: 玉ねぎ plan 生存+車検 plan 消去)。ai-chat #913/idXXX
+- 検証: event suite 1517 keys false 0(game913 追加: 玉ねぎ plan 生存+車検 plan 消去)。ai-chat #913/id831
 - probe 所見メモ: `10年ぶりに会った` frequency adjunct は honest-None(coverage)、to-並列 object の前半要素(`玉ねぎと豚肉を買う` の玉ねぎ query)は plan-denial misleading——design-level として backlog 継続
 
 ## 2026-12-16 #912: objectless wait activity 開通

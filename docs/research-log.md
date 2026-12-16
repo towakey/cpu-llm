@@ -5714,6 +5714,21 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #977: postponement without new date 開通(stale-plan lying class)
+
+chaos probe で発見: bare time-only redate `明後日に延期になった` は既存 coverage で
+動くのに、topic-explicit passive `明日飲み会は延期になった` と active voice
+`明日歯医者延期した` は honest 全落ちで stale plan が echo され続けていた。
+
+実装: parse_event_cancellation に postpone pattern。新日付不明の延期は「この日付は
+もう真ではない」ため dated occurrence の削除が truthful approximation——known-new-date
+case は upstream の redate が cover。構造 gate は direct cancel(#974)と同じで、
+topic 配下に future plan が無ければ honest fallthrough。純粋 time word のみの入力
+(`明日延期になった` topic 無し)は event identity が無いため honest 維持。
+
+residual: 新日付付き topic-explicit redate(`明日飲み会は明後日に延期になった`)は
+未対応——time-only 形との coverage 非対称として documented。
+
 ## 2026-12-16 #975: bare negative-decision cancel write-adjacency disambiguation
 
 #974 検証中の chaos 再現で発見: multi-plan crowded context(複数の stem-sharing 行く plan

@@ -7653,6 +7653,21 @@ game975_ok = (
     and "覚えていません" not in game975_echo2
 )
 print("game975_negative_decision_cancel_ok:", game975_ok)
+
+# #977: postponement without a new date (`明日飲み会は延期になった`/`明日歯医者延期した`) —
+# fell honest while the stale dated plan kept echoing. the bare time-only redate
+# (`明後日に延期になった`) already worked; the missing forms were topic-explicit passive and
+# active voice. deleting the dated occurrence is the truthful approximation — the event is
+# postponed to an unknown day, but THIS date is no longer true and keeping it lies
+post("明日梨狩りに行く")
+post("明日梨狩りは延期になった")
+game977_echo = post("明日梨狩り行く？")
+game977_idx = srv.experience_index
+game977_ok = (
+    not any("梨狩り" in e for e in game977_idx.get("梨狩り", []))
+    and "覚えていません" in game977_echo
+)
+print("game977_postpone_cancel_ok:", game977_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10318,6 +10333,7 @@ result = {
     "game973_negative_eval_write_ok": game973_ok,
     "game974_direct_cancel_ok": game974_ok,
     "game975_negative_decision_cancel_ok": game975_ok,
+    "game977_postpone_cancel_ok": game977_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -6274,6 +6274,30 @@ def parse_event_cancellation(content):
                 dc_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
             if len(dc_groups) == 1:
                 return dc_topic, next(iter(dc_groups.values())), None
+    # postponement without a new date (`明日飲み会は延期になった`/`明日飲み会延期した`):
+    # the dated plan is void the moment it is uttered — the event will happen some other
+    # day, but THIS date is no longer true, and keeping it echoes a stale plan (lying).
+    # deleting the dated occurrence is the truthful approximation: a bare time-only redate
+    # (`明後日に延期になった`) already covers the known-new-date case upstream. same
+    # structural gate as direct cancel — no future plan under the topic means honest
+    postpone_cancel = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を)?(?:延期になった|延期しました|延期した|延期された)(?:よ|ね|の)?。?", normalized)
+    if postpone_cancel and postpone_cancel.group("topic") not in ("それ", "あれ", "これ"):
+        pc_topic = postpone_cancel.group("topic")
+        pc_time = postpone_cancel.group("time")
+        # pure time words (`明日延期になった` with no real topic) fall through honest —
+        # there is no event identity to cancel against
+        if not re.fullmatch(EVENT_TIME_PATTERN, pc_topic):
+            pc_events = experience_index.get(pc_topic) or []
+            pc_future = [e for e in pc_events if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+            if pc_time:
+                pc_canon_time = canonical_time_word(pc_time)
+                pc_future = [e for e in pc_future if event_time_prefix(e).startswith(pc_canon_time) or event_time_prefix(e).startswith(pc_time)]
+            if pc_future:
+                pc_groups = {}
+                for event in pc_future:
+                    pc_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+                if len(pc_groups) == 1:
+                    return pc_topic, next(iter(pc_groups.values())), None
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):

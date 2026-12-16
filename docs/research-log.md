@@ -5712,6 +5712,22 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #945: suru_future leading-も fusion corruption
+- `明日も掃除する`/`明日も在宅勤務する` が fused key `も掃除`/`も在宅勤務` に index され plain query 到達不能(write-ack lying)。time-additive も の drift——suru noun は も始まりが存在しないので strip 安全(past frame の place-adjacent と同構造)。`明日もジム行く` 等 movement 系は honest-None(coverage gap、lying なし)
+- ai-chat #945/idXXX
+
+## 2026-12-16 #944: existence が-drop clock fusion corruption
+- chaos probe で発見: `昨日9時にミーティングあった` が fused key `9時にミーティング` に index され topic query 到達不能(write-ack lying)——さらに clock correction 後も stale fused key が残存し memory が事実上消失。clock を surface prefix に抽出し index key は bare noun に(surface 文字列は同一で truthful)。`9時から`/`頃` variant も同時修正
+- ai-chat #944/idXXX
+
+## 2026-12-16 #942: `んー` hesitation filler correction block
+- `んー、いや、3杯だった` が filler 未登録で correction 認識自体に失敗——`えっと、いや` は動くのに inconsistent(user-listed correction noise 残件)。correction-input strip 2箇所 + uso gate に んー 追加
+- ai-chat #942/idXXX
+
+## 2026-12-16 #943: bare clock correction
+- `いや、4時だった`——#901 bare amount と同形状なのに未実装で correction 全落ち(stale clock memory 残存)。write-adjacent event の exactly-one clock rewrite で #901 と同構造に実装。chaos probe で `あ、いや、4時だった` filler 複合形も開通確認
+- ai-chat #943/idXXX
+
 ## 2026-12-16 #941: timed cost query misleading denial
 - chaos probe で発見: `昨日いくら使った？`——当日 cost 以外の memory がある状況で cost filter が空になると `昨日の経験はまだ覚えていません`(全経験なしの誤読——misleading denial)。filter 適用時は cost 特化 denial `X日に使ったお金はまだ覚えていません` に。#926 comment が意図を記述していたが実装が未完だった latent gap。stateless(query shape 再判定)で実装
 - ai-chat #941/idXXX

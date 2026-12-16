@@ -3,8 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#941時点)
+## 最新状態(2026-12-16、#945時点)
 
+- #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/idXXX
+- #944: existence が-drop clock fusion(`9時にミーティングあった`→fused key `9時にミーティング` で到達不能+correction 後 stale key 残存)。ai-chat #944/idXXX
+- #943: bare clock correction(`いや、4時だった`——#901 bare amount parallel)。ai-chat #943/idXXX
+- #942: んー filler correction block(`んー、いや、X` 認識失敗——correction noise 残件)。ai-chat #942/idXXX
 - #941: timed cost query misleading denial(cost filter 空時に全経験 denial——cost 特化 denial 化)。ai-chat #941/idXXX
 - #940: 呑/飲 orthographic unification(`呑んだ` write→`飲んだ？` query miss——観/見と同じ lying-class)。ai-chat #940/id858
 - #939: implicit clock correction lying-class(`いや、10時に退社した`→phantom write 二重 corruption——token_rewrite で根治)。ai-chat #939/id857
@@ -14,6 +18,7 @@
 - #935: person-arrival inversion(`母来た`→`母に来た` direction inversion nonsense)。ai-chat #935/id853
 - backlog追加(#935 副作用): bare person+来た query の empty-memory が movement denial から generic fallback に degrade(honest は維持・object query と同挙動)。query-side person-arrival canonical 認識の復元は design-level
 - backlog追加(chaos941 発見): polarity correction の compound-negative echo が非標準縮約(`食べきった`→`食べきっなかった`、正しくは`食べきらなかった`)。polarity は正しく意味も通じるが echo 品質の corruption。godan 連用形+tail compound 全般。
+- backlog追加(chaos947 発見): future wh-clock query misleading denial——`明日7時に起きる` 記録下で `明日何時に起きる？`/`何時に起きる？` が `その予定は覚えていません`(plan は存在し yes/no query `明日7時に起きる？` は正しく echo——misleading denial lying class)。past `昨日何時に起きた？` は完動。原因: clock query は 何時 strip 後に parse_event_write で canonicalize するが `明日起きる`(clockless intransitive future)が parse 不能で全経路 fallback。修正は clockless future intransitive の扱いを含む design-level
 - #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/id852
 - #933: left-on continuative index corruption(`テレビつけっぱなしだった`→non-word index key)。ai-chat #933/id851
 - #932: missed-transport corruption(`電車乗り遅れた`→`電車乗りが遅れた` nonsense——occurrence 遅れた との compound 競合)。ai-chat #932/id850

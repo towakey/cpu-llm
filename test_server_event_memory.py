@@ -7161,6 +7161,60 @@ game940_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game940_nomi_unification_ok:", game940_ok)
+
+# game941: timed cost query misleading denial — `昨日いくら使った？` with non-cost memories
+# on that day produced `昨日の経験はまだ覚えていません` (misleading denial of memories that
+# exist). cost-specific denial names the category instead
+post("一昨日傘を買った")
+game941_cost_q = post("一昨日いくら使った？")
+game941_ok = "使ったお金" in game941_cost_q
+print("game941_timed_cost_denial_ok:", game941_ok)
+
+# game942: `んー` hesitation filler must not block correction recognition
+post("昨日ほうじ茶2杯飲んだ")
+game942_corr = post("んー、いや、3杯だった")
+game942_echo = post("昨日ほうじ茶何杯飲んだ？")
+game942_ok = (
+    game942_corr.startswith("はい")
+    and "3杯" in game942_echo
+    and "2杯" not in game942_echo
+)
+print("game942_nn_filler_correction_ok:", game942_ok)
+
+# game943: bare clock correction (`いや、4時だった`) rewrites the single clock in the
+# write-adjacent event — parallel to the #901 bare amount correction
+post("昨日3時に出社した")
+game943_corr = post("いや、4時だった")
+game943_echo = post("昨日何時に出社した？")
+game943_ok = (
+    game943_corr.startswith("はい")
+    and "4時" in game943_echo
+    and "3時" not in game943_echo
+)
+print("game943_bare_clock_correction_ok:", game943_ok)
+
+# game944: existence が-drop clock fusion — `昨日9時にミーティングあった` indexed under the
+# fused key `9時にミーティング` (unreachable, write-ack lying) and corrections stranded it
+post("昨日9時に研修あった")
+game944_corr = post("いや、10時だった")
+game944_write_ok = srv.parse_event_write("昨日9時に研修あった") == ("研修", "昨日9時に研修があった")
+game944_echo2 = post("昨日何時に研修あった？")
+game944_ok = (
+    game944_write_ok
+    and game944_corr.startswith("はい")
+    and "10時" in game944_echo2
+    and "9時" not in game944_echo2
+)
+print("game944_existence_clock_fusion_ok:", game944_ok)
+
+# game945: suru_future leading-も fusion — `明日もXする` indexed under fused key `もX`
+game945_parse = srv.parse_event_write("明日も確定申告する")
+game945_ok = (
+    game945_parse is not None
+    and game945_parse[0] == "確定申告"
+    and srv.parse_event_write("明日確定申告する") is not None
+)
+print("game945_suru_future_mo_fusion_ok:", game945_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9791,6 +9845,11 @@ result = {
     "game938_dekakeru_steal_ok": game938_ok,
     "game939_implicit_clock_correction_ok": game939_ok,
     "game940_nomi_unification_ok": game940_ok,
+    "game941_timed_cost_denial_ok": game941_ok,
+    "game942_nn_filler_correction_ok": game942_ok,
+    "game943_bare_clock_correction_ok": game943_ok,
+    "game944_existence_clock_fusion_ok": game944_ok,
+    "game945_suru_future_mo_fusion_ok": game945_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

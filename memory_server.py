@@ -703,7 +703,7 @@ def is_correction(content):
     # hesitation fillers (`えっと、違う`/`あのー、嘘`) precede the correction marker in real
     # speech; the comma makes them unambiguous. strip before both correction tests or the
     # retraction never reaches the pipeline and the retracted memory keeps being reported
-    uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ|え|ええ)[、，])+", "", content.strip())
+    uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|んー|やっぱり|やっぱ|あ|ああ|え|ええ)[、，])+", "", content.strip())
     if re.match(r"^(?:嘘|うっそー|うっそ|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
         return True
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
@@ -3665,6 +3665,13 @@ def _parse_event_write_impl(content):
         if adjunct_lead:
             existence_drop_adjunct = adjunct_lead.group("adj")
             existence_drop_topic = adjunct_lead.group("rest")
+        # leading clock fusion (`昨日9時にミーティングあった` indexed under `9時にミーティング`
+        # — unreachable by topic query, and clock corrections stranded the stale fused key).
+        # the clock is a time adjunct, never part of the noun: move it into the surface prefix
+        clock_lead = re.match(r"^(?P<clock>(?:午前|午後)?[0-9０-９]+時(?:半)?(?:頃|ごろ)?(?:に|から|まで)?)(?P<rest>[^を、。が]{2,})$", existence_drop_topic)
+        if clock_lead:
+            existence_drop_adjunct = clock_lead.group("clock") + existence_drop_adjunct
+            existence_drop_topic = clock_lead.group("rest")
         existence_drop_surface = existence_drop_adjunct + existence_drop_topic + "が" + existence_drop.group("aru")
         if drop_time:
             existence_drop_surface = canonical_time_word(drop_time, future=drop_future) + existence_drop_surface
@@ -4827,6 +4834,11 @@ def _parse_event_write_impl(content):
                 quantity = ""
             if topic.endswith("も") and len(topic) > 2:
                 topic = topic[:-1]
+            # leading も is the time-additive clitic drifted into the topic (`明日も掃除する`
+            # indexed under `も掃除` — unreachable write-ack lying). suru nouns never start
+            # with も — strip like the past frame's place-adjacent case
+            if topic.startswith("も") and len(topic) > 2:
+                topic = topic[1:]
             action = suru_future.group("action")
             if action in ("やります", "やる", "する"):
                 action = "する予定"
@@ -6432,7 +6444,7 @@ def parse_bare_favorite_correction(content):
     # bare aspect replacement keyed by discourse (`いや、緑だった` after `好きな色は青`)
     if not DISCOURSE_LAST_FAVORITE_KEY:
         return None
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|んー|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -6608,7 +6620,7 @@ def parse_event_correction(content):
                     return "adjunct_add", topic, old_event, insertion, target_date
     # `いや、嘘、おとといだった`/`あ、違う、やっぱり昨日だった` — 嘘/あ/ああ are filler inside
     # the correction prefix; comma-required so content-initial uses stay untouched
-    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
+    correction_input = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|んー|やっぱり|やっぱ|あ|ああ)[、])+", "", strip_trailing_noise(content.strip()))
     correction_input = re.sub(r"([、。])(?:あれ|あら|あ|ああ|嘘|うそ)[、]", lambda m: m.group(1), correction_input)
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
@@ -6897,6 +6909,22 @@ def parse_event_correction(content):
                 if ba_topic:
                     ba_dates = sorted(event_date_counts(ba_event))
                     return "event_rewrite", ba_topic, ba_event, ba_new, ba_dates[-1] if ba_dates else None
+    # bare clock correction (`いや、4時だった` after `昨日3時に退社した`): same shape as the
+    # bare amount correction — exactly one clock in the write-adjacent event gets rewritten
+    bare_clock = re.fullmatch(r"(?P<clock>[0-9０-９]+時(?:半)?)(?:だった|だ|です)(?:。|$)", raw_rest)
+    if bare_clock and DISCOURSE_WRITE_ADJACENT_EVENT:
+        bc_event = DISCOURSE_WRITE_ADJACENT_EVENT
+        if not event_is_negative(bc_event):
+            bc_clock = bare_clock.group("clock")
+            bc_clock_re = r"[0-9０-９]+時(?:半)?"
+            bc_existing = re.findall(bc_clock_re, bc_event)
+            if len(bc_existing) == 1:
+                bc_new = re.sub(bc_clock_re, bc_clock, bc_event, count=1)
+                if bc_new != bc_event:
+                    bc_topic = topic_for_event(bc_event)
+                    if bc_topic:
+                        bc_dates = sorted(event_date_counts(bc_event))
+                        return "event_rewrite", bc_topic, bc_event, bc_new, bc_dates[-1] if bc_dates else None
     postpone_result = parse_postponement(raw_rest)
     if postpone_result:
         return postpone_result
@@ -10659,6 +10687,11 @@ class Handler(BaseHTTPRequestHandler):
                             # empty). the truthful empty-scan answer names the category instead
                             if time_word == "__scan_all_cost__":
                                 unknown_reply = "お金を使った経験はまだ覚えていません。"
+                            elif re.fullmatch(r"(?:" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:いくら|何円)(?:で)?(?:使った|使いました|かかった|かかりました|払った|払いました)(?:の|っけ)?(?:か)?？", c.strip()):
+                                # timed cost query empty after filtering: the day may HAVE
+                                # memories (just no cost ones) — `X日の経験はまだ覚えていません`
+                                # would mislead. name the category instead
+                                unknown_reply = time_word + "使ったお金はまだ覚えていません。"
                             elif time_word == "__scan_all_movement__":
                                 unknown_reply = "出かけた経験はまだ覚えていません。"
                             else:

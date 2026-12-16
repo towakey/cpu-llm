@@ -5714,6 +5714,35 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #985: intensifier-prefixed eval + 最悪だった stem
+
+#984 probe で2件発見: (1)`超美味しかった` が intensifier を garbage pseudo-topic `超`
+として capture し write-ack lying——intensifier は degree noise で referent ではない。
+standalone は honest-None に戻し compound の attach が strip して処理、(2)`最悪だった`
+が na-eval stem re-split list(最高/微妙/静か…)に未登録で copula frame に横取りされ
+topic `映画は最悪` corruption——最高だった の自然な negative pair。
+
+運用メモ: guard を既存 if/elif chain に独立した if として挿入し chain を破壊——
+person-experiencer guard 発火時に topic_eval=None のまま後続 elif が crash し suite
+500 で検出。chain 内挿入は構造を必ず確認する。
+
+## 2026-12-16 #984: multi-sentence eval attachment(#982 completion)
+
+#982 の multi-split は ship されたが flagship case `昨日映画見た！面白かった！` は
+dead のままだった——objectless eval(面白かった/美味しかった/最高だった)は単体では
+referent 不明で意図的に honest-None(楽しかった/寒かった等の self-state 系のみ単体
+受理)で、all-or-nothing split が valid な event clause まで巻き添え discard していた。
+#982 fixture は single-sentence trailing bang のみ test していてこの gap を見逃した
+(fixture 設計の教訓: 開通対象の flagship 形を必ず e2e pin する)。
+
+修正: multi-split 内で bare eval clause(EVAL_ADJ_WRITE_LEXICON fullmatch)の parse
+失敗時、前 clause の topic への は-eval として attach——compound 内では referent が
+自明なので objectless eval の ambiguity 根拠が消える。`昨日松茸取った！美味しかった！`
+が event+eval の2件として index され query/echo に到達。
+
+副次発見(backlog 追加済み): arrangement write semantics(`明日美容院予約入れた` の
+composite topic 融合+plan inversion)は design-level。
+
 ## 2026-12-16 #983: leading reason-clause strip(causal corruption 根治)
 
 chaos probe で二重 corruption 発見: `昨日疲れてたから昼寝した` が garbage fused key

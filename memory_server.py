@@ -740,7 +740,7 @@ EVENT_COMPANION_CORE = r"(?:(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:の�
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
-EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
+EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
 EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
 EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
@@ -4228,7 +4228,7 @@ def _parse_event_write_impl(content):
         # na-eval stem re-split: `温泉最高だった` is the eval "the onsen was great", not a
         # copula about the non-word `温泉最高`. stems derive from だった-entries in the eval
         # lexicon; the leftover noun must validate (and a trailing は ep drops with it)
-        naeval_split = re.match(r"^(?P<noun>[^を、。が]{1,12}?)(?P<stem>最高|微妙|静か|綺麗|きれい|無事)$", copula_topic)
+        naeval_split = re.match(r"^(?P<noun>[^を、。が]{1,12}?)(?P<stem>最高|最悪|微妙|静か|綺麗|きれい|無事)$", copula_topic)
         if naeval_split:
             naeval_noun = naeval_split.group("noun")
             if naeval_noun.endswith("は"):
@@ -4297,6 +4297,12 @@ def _parse_event_write_impl(content):
         # (`疲れた？`) access to the memory. things being exhausting (`映画は疲れた` =
         # the movie was tiring) stay evaluative — their topics are never companion words
         if re.fullmatch(EVENT_COMPANION_CORE, topic_eval.group("topic")):
+            topic_eval = None
+        # intensifier-only pseudo-topic (`超美味しかった` captures `超` as the topic): the
+        # intensifier is degree noise, never a referent — without a real topic the eval is
+        # the ambiguous objectless form and must stay honest-None. multi-sentence compound
+        # writes re-attach these to the previous clause's topic instead
+        elif re.fullmatch(r"(?:めっちゃ|超|すっごく|すごく|とても|めちゃ)", topic_eval.group("topic")):
             topic_eval = None
         # degree-adverb collision: `とても疲れた` would split as topic=`とて` ep=`も` —
         # とても is a degree adverb, not additive-も on a `とて` topic; fall through
@@ -5023,6 +5029,17 @@ def parse_event_write_multi(content):
         if connective:
             part = part[connective.end():]
         parsed = parse_event_write(part)
+        bare_eval = re.fullmatch(r"(?P<intens>めっちゃ|超|すっごく|すごく|とても|めちゃ)?(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?", part)
+        if not parsed and results and bare_eval:
+            part = bare_eval.group("adj")
+            # sentence-split evaluation (`映画見た！面白かった！`): the bare eval clause is the
+            # impression of the event just written — objectless eval is honestly unparseable
+            # alone (ambiguous referent), but in the compound the referent is the previous
+            # clause's topic. attach as the は-eval canonical so query/correction reach it
+            prev_topic = results[-1][0]
+            prev_time = event_time_prefix(results[-1][1])
+            eval_composed = (prev_time or "") + prev_topic + "は" + part
+            parsed = parse_event_write(eval_composed)
         if not parsed and connective:
             # timeless future forms need a temporal frame before the directional future parser
             # accepts them. later clauses use the clause frame; only a connective at turn start

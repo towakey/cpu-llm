@@ -7736,6 +7736,42 @@ game983_ok = (
     and "駅から" in game983_echo2
 )
 print("game983_causal_strip_ok:", game983_ok)
+
+# #984: multi-sentence eval attachment — `昨日筍取った！美味しかった！` lost BOTH events
+# because objectless eval (`美味しかった`) is honestly unparseable alone and the all-or-
+# nothing multi split discarded the valid event clause too. bare eval clauses in compound
+# writes now attach as the は-eval of the previous clause's topic (the referent is
+# unambiguous in context). #982 shipped the split but this flagship case stayed dead —
+# the fixture gap was only testing single-sentence trailing bang
+post("昨日筍取った！美味しかった！")
+game984_echo = post("昨日筍取った？")
+game984_idx = srv.experience_index
+game984_ok = (
+    any("筍" in e for e in game984_idx.get("筍", []))
+    and any("美味しかった" in e for e in game984_idx.get("筍", []))
+    and "筍" in game984_echo
+    and srv.parse_event_write_multi("昨日蕨取った！美味しかった！") is not None
+    and len(srv.parse_event_write_multi("昨日蕨取った！美味しかった！") or []) == 2
+)
+print("game984_multisentence_eval_ok:", game984_ok)
+
+# #985: intensifier-prefixed eval — `超美味しかった` captured the intensifier as a garbage
+# pseudo-topic (write-ack lying: indexed under `超`, unreachable) and blocked the multi-
+# sentence attach since the standalone parse "succeeded". intensifiers are degree noise,
+# never referents — standalone stays honest-None, compound re-attaches stripped. plus
+# 最悪だった na-eval stem (missing from re-split list) as the negative pair of 最高だった
+post("昨日弓道した！めっちゃ難しかった！")
+game985_echo = post("昨日弓道した？")
+game985_idx = srv.experience_index
+game985_ok = (
+    any("難しかった" in e for e in game985_idx.get("弓道", []))
+    and "弓道" in game985_echo
+    and srv.parse_event_write("超美味しかった") is None
+    and srv.parse_event_write("昨日映画は最悪だった") == ("映画", "昨日映画は最悪だった")
+    and srv.parse_event_write_multi("昨日木工した！最悪だった！") is not None
+    and not any(k in ("超", "めっちゃ") for k in game985_idx if not k.startswith("__"))
+)
+print("game985_intensifier_eval_ok:", game985_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10406,6 +10442,8 @@ result = {
     "game981_occurrence_batch_ok": game981_ok,
     "game982_bang_multisplit_ok": game982_ok,
     "game983_causal_strip_ok": game983_ok,
+    "game984_multisentence_eval_ok": game984_ok,
+    "game985_intensifier_eval_ok": game985_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

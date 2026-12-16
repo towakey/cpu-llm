@@ -5,6 +5,7 @@
 
 ## 最新状態(2026-12-16、#924時点)
 
+- probe採集(#919-#924期): 新規 backlog——(a)bare cost query (topic必須の cost regex が objectless spend を拾えず misleading denial——円-amount indexed scan の設計級)、(b)multi-event te-chain  echo 到達性(surface の te-form が query verb と aspect mismatch——multi-event split か matcher leniency の設計級)、(c)place-noun bare-copula plan(——noun discrimination 設計級)、(d)copula-past event の existence-query cross-frame echo(→)。probe の新規 corruption 発見は停止——coverage 飽和を確認
 - #923: **time-subject fact corruption 根治**——`日曜は美容院` が nonsense fact `日曜=美容院` に store され confabulated confirmation を返していた severe lying class。place-noun plan coverage は design-level backlog。ai-chat #923/id841
 - #924: すごい/凄い/ひどい attributive strip(#866/#920 class 拡張)。ai-chat #924/id842
 - #921: uncertain/frequency guard wo-drop 補完(`たぶん風邪ひいた` fusion corruption を honest-None 化——pinned design intent に整合)。ai-chat #921/id839

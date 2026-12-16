@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#893時点)
 
-- #893: casual wo-drop object future(明日牛乳買う/明日は仕事休む)開通——plan の支配的 register。bare weekday 双方向(金曜映画見る/見た)tense-directed 解決+garbage topic corruption 根治。truncation mojibake(BPE 境界のマルチバイト分割)根治。event suite 1498 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #893/id未
+- #893: casual wo-drop object future(明日牛乳買う/明日は仕事休む)開通——plan の支配的 register。bare weekday 双方向(金曜映画見る/見た)tense-directed 解決+garbage topic corruption 根治。truncation mojibake(BPE 境界のマルチバイト分割)根治。event suite 1498 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #893/id811
 - #892: **single-message write-adjacency bridge**——history-less client で全 anaphora(cancel/eval/correction)が死んでいた systemic latent gap を根治。pronoun passive cancel+bare quantity correction 開通、object_replace corruption guard。event suite 1497 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #892/id810
 - #891: **completion supersede closure**——positive completion write が同 object+同 verb-family の obligation を履行済みに。verb-family root 抽出+exactly-one gate で overfire 防止。副次で listing mojibake(crowded 時のマルチバイト途中切断)根治。event suite 1496 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #891/id809
 - #890: 直接 obligation interrogative(何しなきゃ？)開通——denial-in-presence 修正。ai-chat #890/id809

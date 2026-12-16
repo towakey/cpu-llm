@@ -7084,6 +7084,30 @@ game934_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game934_shift_suru_ok:", game934_ok)
+
+# game935: person-subject arrival inversion — bare `母来た`/`友達来た` canonicalized to the
+# inverted nonsense `母に来た` (one does not arrive AT a person; the subject reading is the
+# only viable one). place topics keep the に-destination reading (`東京に来た` correct as-is)
+game935_ok = (
+    srv.parse_event_write("昨日母来た") == ("母", "昨日母が来た")
+    and srv.parse_event_write("昨日友達来た") == ("友達", "昨日友達が来た")
+    and srv.parse_event_write("昨日母帰った") == ("母", "昨日母が帰った")
+    and srv.parse_event_write("昨日東京来た") == ("東京", "昨日東京に来た")
+    and srv.parse_event_write("昨日実家帰った") == ("実家", "昨日実家に帰った")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game935_person_arrival_ok:", game935_ok)
+
+# game936: daypart-compound time nouns — `昼前に出かけた` corrupted to topic `前`+canonical
+# `今日前に出かけた` nonsense (strip ate 昼); `明け方目が覚めた` fused topic `明け方目`.
+# guard membership converts corruption to honest-None per the truthfulness contract
+game936_ok = (
+    srv.parse_event_write("昨日昼前に出かけた") != ("前", "今日前に出かけた")
+    and srv.parse_event_write("明け方目が覚めた") != ("明け方目", "明け方目が覚めた")
+    and srv.parse_event_write("昨日映画を見た") is not None
+    and srv.parse_event_write("昨日昼寝した") is not None
+)
+print("game936_daypart_compound_ok:", game936_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9708,6 +9732,8 @@ result = {
     "game932_noriokure_ok": game932_ok,
     "game933_ppanashi_ok": game933_ok,
     "game934_shift_suru_ok": game934_ok,
+    "game935_person_arrival_ok": game935_ok,
+    "game936_daypart_compound_ok": game936_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

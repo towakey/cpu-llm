@@ -4113,6 +4113,15 @@ def _parse_event_write_impl(content):
         # agentful passive memory was denied despite existing (lying-by-omission)
         passive_topic = re.sub(r"(?:ました|た)$", "", passive.group("verb"))
         return passive_topic, canonicalize_surface_time(normalized, passive.group("time"), False) if passive.group("time") else normalized
+    # work-shift suru nouns (`早出した`/`遅出した`): 出した is a transitive object verb, so
+    # without this frame the object frame backtracks into topic `早`+verb `出した` nonsense
+    # `早を出した`. 早出/遅出 are single suru-nouns (early/late shift start) like 残業
+    shift_suru = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>早出|遅出)(?P<verb>した|しました)(?:の)?。?", normalized)
+    if shift_suru:
+        if shift_suru.group("time") and is_strictly_future_write_time(shift_suru.group("time")):
+            return None
+        return shift_suru.group("topic"), normalized
+
     suru_progressive = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<place>[^をはが？\s、。]{1,15}?で)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<topic>[^をはが？\s、。]{1,15}?)して(?:いた|いました|た)(?:の)?。?", normalized)
     if suru_progressive:
         if suru_progressive.group("time") and is_strictly_future_write_time(suru_progressive.group("time")):

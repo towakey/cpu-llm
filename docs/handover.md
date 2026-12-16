@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#982時点)
 
-- #982: casual multi-sentence robustness——`映画見た！楽しかった！` の boundary fusion garbage key corruption(write-ack lying)を bang-split+single-parse reject で根治、trailing elongation `見たー` 開通。ai-chat #982/idPENDING
+- #982: casual multi-sentence robustness——`映画見た！楽しかった！` の boundary fusion garbage key corruption(write-ack lying)を bang-split+single-parse reject で根治、trailing elongation `見たー` 開通。ai-chat #982/id896
 - #981: occurrence verb batch——`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`こぼれた` 等動物 incident/spill 動詞(#979/#980 は probe-only label で ship 無し)。`Xを変えた` transitive は residual。ai-chat #981/id895
 - #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/id894
 - #977: postponement without new date 開通——`明日飲み会は延期になった`/`延期した` の stale-plan lying。dated occurrence 削除が truthful approximation(新日付不明の延期はこの日付はもう偽)。新日付付き topic-explicit redate は residual。ai-chat #977/id893

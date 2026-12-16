@@ -15,6 +15,7 @@
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/id887
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#980 調査): adjunct-query over-echo——複数の同日 memory 存在下で `昨日どこで筋トレした？` が無関係 memory(ジョギング/走り)まで echo する noise lying。`昨日どこで映画見た？` は正しく単一 echo するため scan は条件依存——mainline strip(9087/9093)と adjunct scan の相互作用、deep matcher 級。`1万歩歩いた`/`腕立て50回やった` の counter-infix write は honest-None(coverage、#887 系統)
 - backlog追加(#978/#979 調査): plan where-query(`明日どこで飲み会行く？`)は memory 存在下で全落ち——adjunct query strip が past 語尾(た/てる/ました)のみ要求し future plan に発火しない+scan の future surface leniency も必要な design-level(past where-query は開通済み)。place change(`新宿に変わった`)は slot rewrite 別構造で design-level
 - backlog追加(#976 調査): forgetful-completion query gap——`昨日洗濯物を干し忘れた` は write/index されるが `昨日洗濯物干した？` query は honest fallback。truthful 応答は negative inference(忘れた=していない)が必要で polarity 推論の design-level。`溜まってる`/`効かない` の状態継続形は coverage 外(honest)
 - backlog追加(#971 調査): extent-until movement(`飲み会2次会まで行った`)は index key `行き` に落ち topic query に false denial——`Xまで行った` の until-extent は destination extraction を破壊する。構造的曖昧性(飲み会の2次会 reading)もあり design-level。canonical verbatim は残るため generic movement query からは到達可能な半開き

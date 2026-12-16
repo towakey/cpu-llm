@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #866: companion/attributive fusion 修正(desire/nakya)
+
+desire/nakya object capture が全 pre-object adjunct の fusion bucket だった systematic
+write-ack lying class: `友達と沖縄行きたい`→topic `友達と沖縄`、`新しい靴買いたい`→topic
+`新しい靴`、`一人で映画見たい`→topic `一人で映画` —— 全て自然 query から到達不能なのに
+write は ack。companion enum(友達/家族/みんな/一人/親族/同僚…)+i-adjective enum(新しい/
+古い/小さい/大きい/美味しい…)strip を両 frame に追加。連鎖 adjunct(`友達と新しい靴`)
+も正しく剥がれる。objectless+companion(`友達と行きたい`)は stem fallback。
+
+**同一 corruption が past-event object frame にも確認**(次号候補): `昨日新しい靴買った`
+は ack するのに `靴買った？` が honest fallback——ただし past 側は retrieval layer に
+modifier suffix-matching 設計が既存(recall path は開通)で、yes/no casual path との
+不整合という構造。write-side key derivation を剥がすか retrieval を広げるかは設計判断
+が必要で大きめ。`みんなでカラオケ行った`→topic `みんなでカラオケ` は oracle head
+matching で開通している不整合も観測。
+
+event suite 1471 bool keys false 0(game866 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #865: trailing-particle fusion 修正 + `まず` strip
 
 `牛乳とか買わなきゃ`/`牛乳だけ買いたい`/`牛乳も買いたい` —— object charset が とか/だけ/も

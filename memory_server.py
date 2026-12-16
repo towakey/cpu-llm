@@ -3931,6 +3931,20 @@ def _parse_event_write_impl(content):
                 if obj.startswith(freq):
                     obj = obj[len(freq):] or None
                     break
+        # companion/attributive fusion — the object capture binds EVERY pre-object adjunct:
+        # `友達と沖縄行きたい` → topic `友達と沖縄`, `新しい靴買いたい` → topic `新しい靴`,
+        # all unreachable by the natural query while the write acks (write-ack lying class).
+        # companions and i-adjective attributives are enumerated (open classes — the highest
+        # frequency members cover nearly all self-logging use); nuance stays in the surface
+        if obj is not None:
+            companion = re.match(r"^(?:友達|家族|みんな|一人|彼氏|彼女|母|父|兄|姉|弟|妹|同僚|先輩|後輩|親友|恋人|夫|妻|子供)(?:と|で)", obj)
+            if companion:
+                obj = obj[len(companion.group(0)):] or None
+        if obj is not None:
+            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい"):
+                if obj.startswith(adj) and len(obj) > len(adj):
+                    obj = obj[len(adj):] or None
+                    break
         # trailing particle fusion (`牛乳とか買いたい`/`牛乳だけ買いたい`/`牛乳も買いたい`):
         # the object charset does not exclude these suffixes, so they fuse into the topic —
         # `牛乳とか` is unreachable by `牛乳買いたい？` while the write acks. nuance lives in
@@ -3968,6 +3982,20 @@ def _parse_event_write_impl(content):
             for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
+                    break
+        # companion/attributive fusion — the object capture binds EVERY pre-object adjunct:
+        # `友達と沖縄行きたい` → topic `友達と沖縄`, `新しい靴買いたい` → topic `新しい靴`,
+        # all unreachable by the natural query while the write acks (write-ack lying class).
+        # companions and i-adjective attributives are enumerated (open classes — the highest
+        # frequency members cover nearly all self-logging use); nuance stays in the surface
+        if obj is not None:
+            companion = re.match(r"^(?:友達|家族|みんな|一人|彼氏|彼女|母|父|兄|姉|弟|妹|同僚|先輩|後輩|親友|恋人|夫|妻|子供)(?:と|で)", obj)
+            if companion:
+                obj = obj[len(companion.group(0)):] or None
+        if obj is not None:
+            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい"):
+                if obj.startswith(adj) and len(obj) > len(adj):
+                    obj = obj[len(adj):] or None
                     break
         # trailing particle fusion — same class as the desire frame (`牛乳とか買わなきゃ` →
         # topic `牛乳とか`); past-event frames already strip these, the gap was desire/nakya

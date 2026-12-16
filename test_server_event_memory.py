@@ -6037,6 +6037,23 @@ game865_ok = (
     and game865_echo == "櫛とか買いたい。"
 )
 print("game865_trailing_particle_ok:", game865_ok)
+
+# game866: companion/attributive fusion — the desire/nakya object capture bound EVERY
+# pre-object adjunct: `友達とX行きたい` → topic `友達とX`, `新しいX買いたい` → topic
+# `新しいX` — a systematic write-ack lying class (unreachable by the natural query while
+# the write acks). enumerated companion + i-adjective strips in both frames
+post("新しい煙管買いたい")
+game866_adj = post("煙管買いたい？")
+post("友達と杵買わなきゃ")
+game866_companion = post("杵買わなきゃ？")
+game866_ok = (
+    srv.parse_event_write("友達と沖縄行きたい") == ("沖縄", "友達と沖縄行きたい")
+    and srv.parse_event_write("美味しいパン食べたい") == ("パン", "美味しいパン食べたい")
+    and srv.parse_event_write("一人で映画見たい") == ("映画", "一人で映画見たい")
+    and game866_adj == "新しい煙管買いたい。"
+    and game866_companion == "友達と杵買わなきゃ。"
+)
+print("game866_companion_attributive_ok:", game866_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8584,6 +8601,7 @@ result = {
     "game863_obligation_loss_ok": game863_ok,
     "game864_intensifier_strip_ok": game864_ok,
     "game865_trailing_particle_ok": game865_ok,
+    "game866_companion_attributive_ok": game866_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

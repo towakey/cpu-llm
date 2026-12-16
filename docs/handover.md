@@ -3,10 +3,13 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#936時点)
+## 最新状態(2026-12-16、#938時点)
 
+- #938: 出かける steal corruption(`渋谷出かけた`→`渋谷出をかけた` nonsense——object frame steal)。ai-chat #938/idXXX
+- #937: variant-kanji verb batch(`ビール呑んだ`/`タバコ吸った`/`プレゼント贈った`——lexicon 未登録)。ai-chat #937/idXXX
 - #936: daypart-compound guard(`昼前に出かけた`→`今日前に出かけた` nonsense——strip guard 追加で honest-None 化)。ai-chat #936/idXXX
 - #935: person-arrival inversion(`母来た`→`母に来た` direction inversion nonsense)。ai-chat #935/idXXX
+- backlog追加(#935 副作用): bare person+来た query の empty-memory が movement denial から generic fallback に degrade(honest は維持・object query と同挙動)。query-side person-arrival canonical 認識の復元は design-level
 - #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/idXXX
 - #933: left-on continuative index corruption(`テレビつけっぱなしだった`→non-word index key)。ai-chat #933/id851
 - #932: missed-transport corruption(`電車乗り遅れた`→`電車乗りが遅れた` nonsense——occurrence 遅れた との compound 競合)。ai-chat #932/id850

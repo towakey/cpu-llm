@@ -821,7 +821,7 @@ EVENT_SURU_FUTURE_RE = re.compile(
     + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>やります|やる|する|します)。?$"
 )
 EVENT_DROP_WO_ACTIONS = (
-    "見ました", "見た", "観ました", "観た", "食べました", "食べた", "食いました", "食った", "飲みました", "飲んだ",
+    "見ました", "見た", "観ました", "観た", "食べました", "食べた", "食いました", "食った", "飲みました", "飲んだ", "呑みました", "呑んだ", "吸いました", "吸った", "贈りました", "贈った",
     "読みました", "読んだ", "呼びました", "呼んだ", "書きました", "書いた", "作りました", "作った", "買いました", "買った",
     "聞きました", "聞いた", "使いました", "使った", "洗いました", "洗った", "送りました", "送った",
     "渡しました", "渡した", "開きました", "開いた", "閉めました", "閉めた", "始めました", "始めた",
@@ -898,7 +898,7 @@ EVENT_DROP_WO_ACTIONS = (
 # te-stems are euphony-dependent and cannot be derived from the past form (`書いた` godan vs
 # `見た` ichidan), so enumerated per verb like the intransitive tables
 EVENT_DROP_WO_TENEG_TE = {
-    "見て", "観て", "食べて", "飲んで", "読んで", "呼んで", "書いて", "作って", "買って",
+    "見て", "観て", "食べて", "飲んで", "呑んで", "吸って", "贈って", "読んで", "呼んで", "書いて", "作って", "買って",
     "聞いて", "使って", "洗って", "送って", "渡して", "開いて", "閉めて", "始めて",
     "片付けて", "もらって", "やって", "打って", "干して", "返して", "提出して", "浴びて",
     "なくして", "逃して", "抜いて", "頼んで", "取って", "忘れて", "済ませて",
@@ -1061,6 +1061,9 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
 OBJECTLESS_ACTIVITY_VERBS = {
     "見": ("見た", "見ました", "見る", "見ます", "見ない", "見なかった"),
     "観": ("観た", "観ました", "観る", "観ます", "観ない", "観なかった"),
+    "呑": ("呑んだ", "呑みました", "呑む", "呑みます", "呑まない", "呑まなかった"),
+    "吸": ("吸った", "吸いました", "吸う", "吸います", "吸わない", "吸わなかった"),
+    "贈": ("贈った", "贈りました", "贈る", "贈ります", "贈らない", "贈らなかった"),
     "読み": ("読んだ", "読みました", "読む", "読みます", "読まない", "読まなかった"),
     "呼び": ("呼んだ", "呼びました", "呼ぶ", "呼びます", "呼ばない", "呼ばなかった"),
     "書き": ("書いた", "書きました", "書く", "書きます", "書かない", "書かなかった"),
@@ -1321,7 +1324,7 @@ EVENT_FUTURE_WRITE_RE = re.compile(
 # scope is deliberately the high-frequency core verb families only: dictionary/masu forms
 # of the drop-wo past lexicon, so write/read morphology stays symmetric
 EVENT_DROP_WO_FUTURE_ACTIONS = (
-    "見ます", "見る", "観ます", "観る", "食べます", "食べる", "飲みます", "飲む",
+    "見ます", "見る", "観ます", "観る", "食べます", "食べる", "飲みます", "飲む", "呑みます", "呑む", "吸います", "吸う", "贈ります", "贈る",
     "読みます", "読む", "書きます", "書く", "作ります", "作る", "買います", "買う",
     "聞きます", "聞く", "使います", "使う", "洗います", "洗う", "送ります", "送る",
     "休みます", "休む", "出します", "出す",
@@ -1435,7 +1438,7 @@ DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 def lexical_daypart_compound(surface):
     # time-noun compounds starting with a daypart morpheme (`昼下がりに`/`夜明け前に`/`朝イチで`) —
     # the leading 朝/昼/夜/夕 is part of the time noun itself, never a strippable daypart prefix
-    if surface.startswith(("朝方", "朝イチ", "昼下がり", "夜明け", "夜更け")):
+    if surface.startswith(("朝方", "朝イチ", "昼下がり", "夜明け", "夜更け", "昼前", "昼過ぎ", "昼すぎ", "明け方", "夕暮れ", "日暮れ")):
         return True
     for topic in DAYPART_COMPOUND_OBJECTS:
         # any particle after the compound proves noun function (`夜行列車に乗った`) — the strip
@@ -2387,7 +2390,7 @@ def parse_movement_intransitive_chain_write(normalized):
 
 ACTIVITY_TE_ACTIONS = {
     "食べて": ("食べ", "食べた"), "飲んで": ("飲み", "飲んだ"),
-    "見て": ("見", "見た"), "観て": ("観", "観た"),
+    "見て": ("見", "見た"), "観て": ("観", "観た"), "呑んで": ("呑", "呑んだ"), "吸って": ("吸", "吸った"), "贈って": ("贈", "贈った"),
     "読んで": ("読み", "読んだ"), "書いて": ("書き", "書いた"),
     "作って": ("作り", "作った"), "買って": ("買い", "買った"),
     "聞いて": ("聞き", "聞いた"), "使って": ("使い", "使った"),
@@ -4726,6 +4729,12 @@ def _parse_event_write_impl(content):
                     action = ni_drop.group("action")
                     if future and not action.endswith("ます"):
                         action += "予定"
+                    if action in ("来た", "来ました", "帰った", "帰りました") and re.fullmatch(EVENT_COMPANION_CORE, topic):
+                        # person-subject arrival (`母来た` = mom came over): に-insertion would
+                        # canonicalize the inverted nonsense `母に来た` — one does not arrive AT
+                        # a person. the subject reading is the only viable one for person topics
+                        event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + ni_quantity_prefix + topic + "が" + action
+                        return topic, event
                     event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + ni_quantity_prefix + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic

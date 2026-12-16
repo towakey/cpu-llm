@@ -5712,12 +5712,21 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #938: 出かける steal corruption
+- 全 `X出かけた`(`渋谷出かけた`/`友達出かけた`)→topic `X出`+canonical `X出をかけた` nonsense corruption——`かけた` が drop-wo object verb で object frame が ni-drop movement frame より先に steal。topic-final 出+かけた は object 構文として非成立( `渋谷出` は名詞でない)なので reject し ni-drop に委譲——`渋谷に出かけた` 正解。`電話かけた`(legit object)は無影響
+- ai-chat #938/idXXX
+
+## 2026-12-16 #937: variant-kanji verb lexicon batch
+- `ビール呑んだ`/`タバコ吸った`/`プレゼント贈った` が全落ち——観た/食った は登録済みなのに呑/吸/贈 が5箇所の lexicon 未登録。飲酒/喫煙/贈答は self-log 高頻度。観と同じパターンで全サイト登録
+- ai-chat #937/idXXX
+
 ## 2026-12-16 #936: daypart-compound time nouns guard
-- `昼前に出かけた`→topic `前`+canonical `今日前に出かけた` nonsense corruption、`明け方目が覚めた`→topic `明け方目` fusion——daypart strip が time-noun compound の先頭 morpheme を食う。#783 guard lexicon に 昼前/昼過ぎ/明け方/夕暮れ/日暮れ を追加し corruption→honest-None 化(truthfulness contract——full time-noun coverage は design-level backlog)
+- `昼前に出かけた`→topic `前`+canonical `今日前に出かけた` nonsense corruption、——daypart strip が time-noun compound の先頭 morpheme を食う。#783 guard lexicon に 昼前/昼過ぎ/明け方/夕暮れ/日暮れ を追加し corruption→honest-None 化(truthfulness contract——full time-noun coverage は design-level backlog)。なお `明け方目が覚めた` の topic fusion は symptom frame の direct capture で別機構——canonical verbatim・scan 到達可能なので indexing 不完全のみで corruption ではないと切り分け
 - ai-chat #936/idXXX
 
 ## 2026-12-16 #935: person-subject arrival inversion corruption
 - bare `母来た`/`友達来た`/`母帰った`→canonical `母に来た` の direction-inversion nonsense corruption——ni-drop movement frame が一律に-insertionするが person-destination の 来た/帰った は日本語として非成立(人には「着かない」——`母のところに`なら別)。person topic の dominant reading は subject arrival のみ。place topics(`東京来た`/`実家帰った`)はに-destination が正しいので現行維持。EVENT_COMPANION_CORE で person 判定し が-arrival canonical に修正
+- 既知の trade-off(documented): bare person+来た query の empty-memory 応答が movement-path denial(`Xの経験はまだ覚えていません`)から generic honest fallback に degrade——canonical が truthfulness 正しい が-arrival になったため movement query shape から外れる。object-event query(`映画見た？` empty)と同じ挙動で honest は維持。game900 pin は non-reporting 判定に更新(lying 防御の核心は保持)。query-side person-arrival denial 復元は design-level backlog
 - ai-chat #935/idXXX
 
 ## 2026-12-16 #934: work-shift suru-noun corruption

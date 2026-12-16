@@ -3011,7 +3011,7 @@ def parse_event_write(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
@@ -3961,7 +3961,7 @@ def _parse_event_write_impl(content):
     # dedicated desire query. timeless is fine: a wish is not date-bound
     desire = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
-        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?)?"
+        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が|へ)?)?"
         r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
@@ -4029,7 +4029,7 @@ def _parse_event_write_impl(content):
     # surface verbatim: the obligation reading stays truthful (we do not claim a settled plan)
     nakya = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
-        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
+        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|へ)?)?"
         r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
     )

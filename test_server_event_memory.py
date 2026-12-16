@@ -6206,6 +6206,19 @@ game876_ok = (
     and game876_echo == "蝶番こそ買わなきゃ。"
 )
 print("game876_focus_temporal_ok:", game876_ok)
+
+# game877: he-particle desire/nakya + yabai intensifier — `沖縄へ行きたい`/`歯医者へ
+#行かなきゃ` fell honest-None because the particle alternation lacked へ (に works, へ is
+# the same destination marker), and `ヤバいX買わなきゃ` fused into topic `ヤバいX`
+post("ヤバい行灯買わなきゃ")
+game877_echo = post("行灯買わなきゃ？")
+game877_ok = (
+    srv.parse_event_write("沖縄へ行きたい") == ("沖縄", "沖縄へ行きたい")
+    and srv.parse_event_write("歯医者へ行かなきゃ") == ("歯医者", "歯医者へ行かなきゃ")
+    and srv.parse_event_write("ヤバい行灯買わなきゃ") == ("行灯", "ヤバい行灯買わなきゃ")
+    and game877_echo == "ヤバい行灯買わなきゃ。"
+)
+print("game877_he_particle_ok:", game877_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8764,6 +8777,7 @@ result = {
     "game874_intensifier_strip_ok": game874_ok,
     "game875_suffix_particle_ok": game875_ok,
     "game876_focus_temporal_ok": game876_ok,
+    "game877_he_particle_ok": game877_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

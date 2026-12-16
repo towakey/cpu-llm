@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #877: he-particle desire/nakya + ヤバい intensifier
+
+`沖縄へ行きたい`/`歯医者へ行かなきゃ` —— particle alternation に へ が無く honest-None
+(に は通るのに同じ目的地 marker の へ が落ちる asymmetric coverage)。alternation 拡張、
+surface verbatim。`ヤバいX買わなきゃ`/`やばX行きたい` は intensifier fusion corruption
+—— leading strip 拡張。
+
+event suite 1482 bool keys false 0(game877 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): recall-opener fusion——`そうだX`/`そういやX`/`思い出したX` が全て
+topic fusion corruption(高頻度 opener)。purpose-compound `牛乳買いに行った` は `花見に
+行った` と同型で noun/stem boundary が人間でも ambiguous——truthfulness-first で
+strip せず honest limitation として documented。
+
 ## 2026-12-16 #876: focus-particle + temporal-adverb fusion 修正
 
 `牛乳ぐらい買わなきゃ`/`Xこそ`/`Xすら`/`Xさえ`/`Xしか`/`あとでX`/`今度X` —— focus

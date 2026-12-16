@@ -5714,6 +5714,25 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #971: 朝方 composite time fusion 修正(write-ack lying corruption)
+
+`今朝方目が覚めた` → time regex が `今朝` を greedy 消費し residue の `方` が topic に
+融合——index key `方目` の garbage(write-ack lying corruption)。`昨日朝方起きた` も同型。
+`朝方`(あさがた=早朝)は日常語彙として頻出する複合時間語。
+
+**修正**: EVENT_TIME_WORDS に composite entries(`昨日朝方`/`今朝方`/`明日朝方`/`朝方`)を
+prefix より前に挿入——regex alternation は first-match order なので順序で解決。
+day_offset は daypart strip を追加し composite の日付を leading day word から解決
+(`昨日朝方`→昨日)。surface は composite 保持で echo も verbatim。
+
+`夕方` composite(`昨日夕方散歩した`)は既存 daypart 基盤(の-form daypart adjunct)と
+衝突し parse 全落ち——朝方のようには開通せず。scope から外し documented residual。
+standalone `夕方散歩した` は従来通り parse 可能。
+
+residual: `今日方` 等の nonsense input も day_offset で 0 を返すが、EVENT_TIME_WORDS に
+無い語なので write 経路には到達しない無害設計。`昼過ぎ` composite は day_offset のみ
+対応(time word 未登録——頻度低)。
+
 ## 2026-12-16 #970: colloquial family companion fusion corruption 修正
 - chaos probe で発見: `嫁と買い物行った` が fused key `嫁と買い物` に、`旦那と出かけた` が canonical `旦那とに出かけた`(と+に particle collision nonsense)に write-ack lying。companion lexicon は 夫/妻 登録済みだが dominant colloquial register(嫁/旦那/親父/義母/義父/奥さん/主人等)が欠落——家族 companion は日常最高頻度域。positional extraction なので追加は安全
 - ai-chat #970/id888

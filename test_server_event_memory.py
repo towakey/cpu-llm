@@ -7567,6 +7567,23 @@ game970_ok = (
     and srv.parse_event_write("昨日旦那と出かけた") == ("出かけ", "昨日旦那と出かけた")
 )
 print("game970_colloquial_companion_ok:", game970_ok)
+
+# #971: 朝方 composite time fusion — `昨日朝方X` greedily consumed 昨日/今朝 as the time
+# word and fused the 方 residue into garbage topics (write-ack lying: 今朝方目が覚めた
+# indexed under 方目). composite entries precede their prefixes in EVENT_TIME_WORDS
+# (regex alternation is first-match ordered) and day_offset strips the daypart for the
+# date while the surface keeps the full composite
+post("昨日朝方岩風呂入った")
+game971_echo = post("昨日岩風呂入った？")
+game971_idx = srv.experience_index
+game971_ok = (
+    any("昨日朝方岩風呂に入った" in e for e in game971_idx.get("岩風呂", []))
+    and "岩風呂" in game971_echo
+    and not any(k.startswith("方") for k in game971_idx if not k.startswith("__"))
+    and srv.event_write_date("昨日朝方岩風呂入った") is not None
+    and srv.parse_event_write("昨日朝方起きた") == ("起き", "昨日朝方起きた")
+)
+print("game971_asagata_composite_ok:", game971_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10227,6 +10244,7 @@ result = {
     "game968_smprev_question_transparency_ok": game968_ok,
     "game969_excess_eval_ok": game969_ok,
     "game970_colloquial_companion_ok": game970_ok,
+    "game971_asagata_composite_ok": game971_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

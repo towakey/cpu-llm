@@ -709,7 +709,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
 
-EVENT_TIME_WORDS = ("昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
+EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -1929,6 +1929,19 @@ def absolute_date_for_time(time_word, future=False):
 
 def day_offset(time_word):
     time_word = canonical_time_word(time_word)
+    # composite daypart forms (`昨日夕方`/`今朝方`): the date lives in the leading day word —
+    # the daypart is a within-day modifier. standalone dayparts (`夕方散歩した`) anchor to
+    # today for past-tense writes, matching the frames' implicit-today contract
+    daypart_split = re.fullmatch(r"(?P<base>昨日|今日|今朝|明日|明後日|あした|あさって|きのう|きょう)?(?P<dp>朝方|夕方|昼過ぎ|昼すぎ|方)", time_word)
+    if daypart_split and daypart_split.group("dp"):
+        base = daypart_split.group("base")
+        if base in ("昨日", "きのう"):
+            return 1
+        if base in ("明日", "あした"):
+            return -1
+        if base in ("明後日", "あさって"):
+            return -2
+        return 0
     if time_word in ("今日", "今朝", "さっき"):
         return 0
     if time_word == "昨日":

@@ -3910,7 +3910,7 @@ def _parse_event_write_impl(content):
         # was the whole object the stem is the topic. keeping it would be strictly worse:
         # a slightly-wrong topic beats an unreachable memory
         if obj is not None:
-            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "めっちゃ", "超"):
+            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
@@ -3930,6 +3930,15 @@ def _parse_event_write_impl(content):
             for freq in ("毎朝", "毎晩", "毎日", "毎週", "毎月"):
                 if obj.startswith(freq):
                     obj = obj[len(freq):] or None
+                    break
+        # trailing particle fusion (`牛乳とか買いたい`/`牛乳だけ買いたい`/`牛乳も買いたい`):
+        # the object charset does not exclude these suffixes, so they fuse into the topic —
+        # `牛乳とか` is unreachable by `牛乳買いたい？` while the write acks. nuance lives in
+        # the verbatim surface; the topic needs the bare noun
+        if obj is not None:
+            for suffix in ("とか", "だけ", "も"):
+                if len(obj) > len(suffix) and obj.endswith(suffix):
+                    obj = obj[:-len(suffix)] or None
                     break
         if obj is None:
             obj = desire.group("stem")
@@ -3956,9 +3965,16 @@ def _parse_event_write_impl(content):
         # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
         # because `早く` would have become the topic; stripped, the verbatim surface is fine)
         if obj is not None:
-            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "めっちゃ", "超"):
+            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
+                    break
+        # trailing particle fusion — same class as the desire frame (`牛乳とか買わなきゃ` →
+        # topic `牛乳とか`); past-event frames already strip these, the gap was desire/nakya
+        if obj is not None:
+            for suffix in ("とか", "だけ", "も"):
+                if len(obj) > len(suffix) and obj.endswith(suffix):
+                    obj = obj[:-len(suffix)] or None
                     break
         # intransitive stems (起き/寝) never take a に/を object: `明日早朝に起きなきゃ` binds
         # the daypart `早朝` as a garbage topic otherwise — a corruption, not an obligation.

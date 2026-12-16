@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #865: trailing-particle fusion 修正 + `まず` strip
+
+`牛乳とか買わなきゃ`/`牛乳だけ買いたい`/`牛乳も買いたい` —— object charset が とか/だけ/も
+を除外しないため suffix が topic に fusion(past-event frame は既に正しく strip 済みで
+desire/nakya 固有の穴)。両 frame に trailing strip を追加し、sequencing adverb `まず`
+も leading strip に。surface verbatim で nuance 保持。
+
+chaos probe 並行発見(次号の大物): **desire/nakya object capture が全 pre-object adjunct
+の fusion bucket**——companion(`友達とX`/`みんなでX`/`一人でX`/`家族とX`)と i-adjective
+attributive(`新しいX`/`小さいX`/`美味しいX`)が全て topic fusion する systematic write-ack
+lying class。 enumeration ベースの strip を次号で。他: `XてからYなきゃ` adjunct fusion、
+`先週の洗濯まだしてない`→topic `の洗濯` corruption、畳ま lexicon gap、と-並列 object
+(design-level 既知)。
+
+event suite 1470 bool keys false 0(game865 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #864: colloquial intensifier fusion 修正
 
 `超沖縄行きたい`/`めっちゃ牛乳買わなきゃ` —— 口語 intensifier が strip 無しで topic `超沖縄`/

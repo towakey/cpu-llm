@@ -6022,6 +6022,21 @@ game864_ok = (
     and game864_echo == "超錫杖買いたい。"
 )
 print("game864_intensifier_strip_ok:", game864_ok)
+
+# game865: trailing-particle fusion — `Xとか/だけ/も買わなきゃ` fused the suffix into the
+# topic (`牛乳とか`), unreachable by the verbatim query while the write acked. past-event
+# frames already stripped these; the gap was desire/nakya specific. `まず` sequencing
+# adverb joins the leading strip in the same batch. surfaces stay verbatim
+post("櫛とか買いたい")
+game865_echo = post("櫛買いたい？")
+game865_ok = (
+    srv.parse_event_write("櫛とか買わなきゃ") == ("櫛", "櫛とか買わなきゃ")
+    and srv.parse_event_write("櫛だけ買いたい") == ("櫛", "櫛だけ買いたい")
+    and srv.parse_event_write("櫛も買いたい") == ("櫛", "櫛も買いたい")
+    and srv.parse_event_write("まず櫛買わなきゃ") == ("櫛", "まず櫛買わなきゃ")
+    and game865_echo == "櫛とか買いたい。"
+)
+print("game865_trailing_particle_ok:", game865_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8568,6 +8583,7 @@ result = {
     "game862_listing_query_ok": game862_ok,
     "game863_obligation_loss_ok": game863_ok,
     "game864_intensifier_strip_ok": game864_ok,
+    "game865_trailing_particle_ok": game865_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

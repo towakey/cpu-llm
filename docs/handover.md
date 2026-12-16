@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#864時点)
+## 最新状態(2026-12-16、#865時点)
 
+- #865: trailing-particle fusion 修正(`Xとか/だけ/も` suffix)+`まず` strip。次号の大物: **companion/形容詞 attributive fusion**(`友達とX`/`新しいX` 全 fusion の systematic write-ack lying class)。event suite 1470 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #865/id未
 - #864: colloquial intensifier fusion 修正——`超`/`めっちゃ` を desire/nakya strip に追加。次号: **trailing-particle fusion**(`牛乳とか/だけ/も買わなきゃ`→suffix fusion)、`まず` adverb。event suite 1469 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #864/id783
 - #863: obligation loss `X買わなくなった` 根治——desire loss parallel の三重 broken を obloss cancel+negative-stem fragment guard で修正。interaction 検証済み(同 verb 複数 obligation での object exactly-one 保持)。次号: **`超`/`めっちゃ` intensifier fusion corruption**。event suite 1468 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #863/id782
 - #862: desire stem-specific listing(`食べたいものある？` misleading denial 修正)+obligation listing(`やることある？`)開通。次号候補: **obligation loss `牛乳買わなくなった` 三重 broken**(desire loss と parallel class、corruption 確認済み)。event suite 1467 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #862/id781

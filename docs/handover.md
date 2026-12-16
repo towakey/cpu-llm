@@ -5,9 +5,9 @@
 
 ## 最新状態(2026-12-16、#953時点)
 
-- #953: verb-suffixed companion contrastive correction(`いや、母じゃなくて父と見た` phantom write+stale memory double corruption 根治)。ai-chat #953/idXXX
-- #952: manner query `どうやって` fusion+misleading(interrogative-lead strip 一行——user-listed backlog closure)。ai-chat #952/idXXX
-- #950: bare recipient correction inversion(`いや、佐藤さんだった`→`佐藤さんを田中さんに送った` nonsense——transfer verb recipient slot rewrite)。ai-chat #950/idXXX
+- #953: verb-suffixed companion contrastive correction(`いや、母じゃなくて父と見た` phantom write+stale memory double corruption 根治)。ai-chat #953/id871
+- #952: manner query `どうやって` fusion+misleading(interrogative-lead strip 一行——user-listed backlog closure)。ai-chat #952/id870
+- #950: bare recipient correction inversion(`いや、佐藤さんだった`→`佐藤さんを田中さんに送った` nonsense——transfer verb recipient slot rewrite)。ai-chat #950/id869
 - #951: ni-drop means+destination fusion(`電車で実家行った`→fused key `電車で実家` の write-ack lying——transport means を manner slot に拡張、index key は destination)。ai-chat #951/id868
 - #949: bare correction slot routing——companion(`父を母と見た` inversion)/means/destination(phantom write)3 class を adjunct slot rewrite に。ai-chat #949/id867
 - #948: bare place correction meaning-inversion(`いや、新宿だった`→`新宿を渋谷で見た` nonsense——place-like noun は で-adjunct rewrite に)。ai-chat #948/id866

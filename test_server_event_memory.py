@@ -6161,6 +6161,22 @@ game873_ok = (
     and "瓢箪買わなきゃ。" not in game873_post
 )
 print("game873_nakucha_nacchatta_ok:", game873_ok)
+
+# game874: emphasis-intensifier strip — `めちゃX行きたい`/`ぜひ`/`すっごい`/`ほんと`/
+# leading `絶対`/mid-position `Xマジ行きたい` all indexed under fused garbage topics
+# (`めちゃ沖縄`/`ほんと牛乳`) — write-ack lying at every position the frame-internal
+# strips missed. pure emphasis: global normalization strip, bare すごい excluded
+game874_wack = post("めちゃ熊手買わなきゃ")
+game874_echo = post("熊手買わなきゃ？")
+game874_ok = (
+    srv.parse_event_write("めちゃ沖縄行きたい") == ("沖縄", "めちゃ沖縄行きたい")
+    and srv.parse_event_write("ぜひ沖縄行きたい") == ("沖縄", "ぜひ沖縄行きたい")
+    and srv.parse_event_write("ほんと熊手買わなきゃ") == ("熊手", "ほんと熊手買わなきゃ")
+    and srv.parse_event_write("昨日ほんと映画見た") == ("映画", "昨日ほんと映画を見た")
+    and srv.parse_event_write("沖縄マジ行きたい") == ("沖縄", "沖縄マジ行きたい")
+    and game874_echo == "めちゃ熊手買わなきゃ。"
+)
+print("game874_intensifier_strip_ok:", game874_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8716,6 +8732,7 @@ result = {
     "game871_final_particle_strip_ok": game871_ok,
     "game872_iranai_loss_cancel_ok": game872_ok,
     "game873_nakucha_nacchatta_ok": game873_ok,
+    "game874_intensifier_strip_ok": game874_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #874: emphasis-intensifier corruption 根治(index-strip 方式)
+
+`めちゃ沖縄行きたい`/`ぜひ`/`すっごい`/leading `絶対`/mid-position `沖縄マジ行きたい`/
+`昨日ほんと映画見た` —— 強調・程度副詞が frame-internal strip の届かない全 position で
+topic に融合し write-ack lying corruption(`めちゃ沖縄`/`ほんと牛乳`/`ほんと映画`)。
+**初回実装は normalization global strip で degree-adverb pin 2件を退行**——`すごく疲れた`
+等の degree adverb は canonical surface に preserve するのが意図的設計(程度は event の
+semantic content)であり、echo pin `絶対石灯籠買わなきゃ。` も surface verbatim を期待。
+battery が検出し方針転換: wrapper post-process で index key のみ strip、surface は
+verbatim 保持——#867 i-adjective strip と同じ pattern で全 frame に一度に効く。
+mid-position 末尾融合(`沖縄マジ`/`沖縄ほんと`)も trailing strip で対応。bare すごい は
+evaluative adjective なので対象外。
+
+event suite 1479 bool keys false 0(game874 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): trailing なんか fusion(`沖縄なんか行きたい`→topic `沖縄なんか`)。
+bare future wo-drop/ni-drop(`明日牛乳買う`/`週末実家帰る`)は movement/wo-marked だけが
+開通している asymmetric gap——設計級として backlog。
+
 ## 2026-12-16 #873: nakucha collapse + nacchatta loss 拡張
 
 `歯医者行かなくちゃ`/`行かなくっちゃ` —— なきゃと同じ義務 morpheme(双方 なくてはならない

@@ -3004,6 +3004,21 @@ def parse_event_write(content):
     # natural query reaches. valid の-leading nouns (のり/のど/のれん) are excepted
     if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり"):
         parsed = (parsed[0][1:], parsed[1])
+    # emphasis/degree intensifiers fused into topics — `めちゃ沖縄行きたい` indexed under
+    # `めちゃ沖縄`, mid-position `沖縄マジ行きたい` under `沖縄マジ` (write-ack lying) at
+    # every position the frame-internal object strips miss. the established contract is
+    # index-strip with verbatim surfaces (degree pins keep `すごく` in canonicals), so this
+    # wrapper strip touches only the key, never the surface — same pattern as the
+    # i-adjective strip above, effective across all frames at once
+    if parsed:
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど"):
+            if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
+                parsed = (parsed[0][len(adv):], parsed[1])
+                break
+        for adv in ("ほんと", "マジ", "めちゃ", "すごく"):
+            if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
+                parsed = (parsed[0][:-len(adv)], parsed[1])
+                break
     return parsed
 
 

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#906時点)
 
-- #906: object-quantity count correction(`いや、2本買った/だった`)——shopping log 数訂正 lifecycle 開通。duration frame の volume-counter hijack 構造問題も根治。event suite 1510 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #906/id未
+- #906: object-quantity count correction(`いや、2本買った/だった`)——shopping log 数訂正 lifecycle 開通。duration frame の volume-counter hijack 構造問題も根治。event suite 1510 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #906/id824
 - #905: person-count companion correction(`いや、一人だった`の object meaning-inversion corruption 根治——user-listed backlog closure)+kanji 親族 companion lexicon(従兄と fusion 根治)。event suite 1509 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #905/id823
 - #904: bare weekday write 開通——normalization 層の に 挿入で全 frame を実証済み tense-directed 経路に収束(`土曜実家に帰る` の write-ack corruption 根治)。weekday-compound 設計転換(documented supersession——time-reading 誤りは近真、compound-reading 誤りは corruption の非対称性)。が-drop weekday+に override latent bug+query rewrite corruption 修正。event suite 1508 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #904/id822
 - #903: negative result——bare 週末 write widening は意図的設計 pin(compound object 曖昧性で conservative reject)と衝突し revert。design-level backlog: 週末-compound lexicon による両立。ai-chat #903/id821

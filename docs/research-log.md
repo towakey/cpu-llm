@@ -5715,7 +5715,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 ## 2026-12-16 #915: season/first-time attributive strip + matcher leniency
 - chaos probe 発見: `今年初めての雪が降った` が write-ack lying——occurrence(symptom)frame が attributive 全体 `今年初めての雪` で index し bare-noun query `雪降った？` が denial。2点修正: (1)write-side——symptom frame は canonical_event_topic を bypass していたため frame 内で attributive strip を local 適用(surface は verbatim 保持)、(2)query-side——matcher に attributive strip 比較経路を追加(place-adjunct leniency と同設計、echo は verbatim で truthful)
 - 副次修正: fixture 作成時の blanket sed が game844 pin(`霜が降りた` 正規形)を誤って書き換えていたのを検出・revert——pin は元来 verbatim 期待で正しかった
-- 検証: event suite 1519 keys false 0(game915 追加)。ai-chat #915/idXXX
+- 検証: event suite 1519 keys false 0(game915 追加)。ai-chat #915/id833
 - 設計メモ: symptom frame の canonical_event_topic bypass は他の guard も効かない構造問題——full routing は regression risk あり設計級。attributive/quantifier leniency の一般化は means-adjunct leniency redesign と統合すべき backlog
 
 ## 2026-12-16 #914: interval-adjunct reorder corruption 修正

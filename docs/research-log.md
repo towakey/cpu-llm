@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #853: desire manner-adverb fusion corruption 修正(`早く寝たい`→topic `早く`)
+
+desire frame の object capture が leading manner adverb を呑み込み、`早く寝たい`→topic `早く`、
+`ゆっくり食べたい`→topic `ゆっくり` の non-word index key になっていた corruption——どの自然な
+query(`寝たい？`)からも到達不能な死んだ記憶。adverb strip(ちゃんと/しっかり/ゆっくり/たくさん/
+いっぱい/早く/速く/もっと/ずっと/よく)で object から除去し、空になれば stem を topic に。
+verbatim surface は保持されるので echo は truthful(`泳ぎたい？`→`早く泳ぎたい。`)。
+adverb 残留 vs strip の非対称性: adverb 入り topic は非単語で必ず到達不能、strip は正しいか
+わずかにずれるだけなので strip が strictly better。
+
+event suite 1458 bool keys false 0(game853 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #852: desire yes/no query reachability(`沖縄行きたい？`)+ date-dependent fixture 2件修正
 
 desire write(`沖縄行きたい`)は object/stem topic で verbatim index されるが、その verbatim

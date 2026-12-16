@@ -5848,6 +5848,18 @@ game852_ok = (
 )
 print("game852_desire_query_ok:", game852_ok)
 print("game852_echo_actual:", game852_echo)
+
+# game853: desire manner-adverb fusion — `早く泳ぎたい` bound `早く` as the object/topic, a
+# non-word index key no natural query can reach (`泳ぎたい？` denies). the write strips the
+# leading adverb; the verbatim surface (`早く泳ぎたい`) is kept so the echo stays truthful
+post("早く泳ぎたい")
+game853_echo = post("泳ぎたい？")
+game853_ok = (
+    srv.parse_event_write("早く泳ぎたい") == ("泳ぎ", "早く泳ぎたい")
+    and game853_echo == "早く泳ぎたい。"
+    and "早く" not in srv.experience_index
+)
+print("game853_desire_adverb_ok:", game853_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8372,6 +8384,7 @@ result = {
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
     "game852_desire_query_ok": game852_ok,
+    "game853_desire_adverb_ok": game853_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

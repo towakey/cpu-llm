@@ -3893,6 +3893,15 @@ def _parse_event_write_impl(content):
     )
     if desire:
         obj = desire.group("object")
+        # leading manner adverb fusion: `早く寝たい` binds `早く` as the object — a non-word
+        # index key unreachable by any natural query (`寝たい？`). strip the adverb; when it
+        # was the whole object the stem is the topic. keeping it would be strictly worse:
+        # a slightly-wrong topic beats an unreachable memory
+        if obj is not None:
+            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく"):
+                if obj.startswith(adverb):
+                    obj = obj[len(adverb):] or None
+                    break
         if obj is None:
             obj = desire.group("stem")
         return obj, normalized

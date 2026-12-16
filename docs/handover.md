@@ -8,7 +8,7 @@
 - backlog: duplicate-write count inflation——同一 canonical の再 write は write_experience_event で count increment される設計(repetition counting、count suite が依存)だが、casual variant 再報告(`見たわ`/`見たの`/`見たんだ` で4回 inflate 実証)は re-report であり repetition ではない——discourse-aware re-report detection(近接再言及は強調)が必要な design-level。`3時間2回` duration+count fusion surface の nonsense 化も同根
 - backlog: arrangement write semantics——`明日美容院予約入れた` は composite topic `美容院予約` 融合+canonical `を入れる予定` plan-inversion(past completion の arrangement が plan-to-book 化)。真の意味は「明日美容院の予定がある」だが arrangement frame の設計限界。`明日映画見た` 等の一般 future+past mismatch は guard 済みで本件は arrangement 動詞のみ——design-level
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
-- #987: uncertainty-marker fact pollution——`カレーかな` が value 融合 store+append される truthfulness violation を terminal かな/かしら reject で修正。ai-chat #987/idPENDING
+- #987: uncertainty-marker fact pollution——`カレーかな` が value 融合 store+append される truthfulness violation を terminal かな/かしら reject で修正。ai-chat #987/id900
 - #986: casual indefinite pronoun plan query——`明日なんかある？` が yes/no parser intercept で misleading denial(lying-class)だったのを interrogative exclusion 追加で修正。ai-chat #986/id899
 - #985: intensifier-prefixed eval——`超美味しかった` の intensifier pseudo-topic corruption write-ack lying を honest-None+compound attach strip で根治、最悪だった na-eval stem 追加(最高 pair)。ai-chat #985/id898
 - #984: multi-sentence eval attachment——`映画見た！面白かった！` flagship case が objectless eval の all-or-nothing discard で dead だった #982 completion。bare eval clause を前 topic の は-eval に attach。ai-chat #984/id898

@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#902時点)
 
-- #903: negative result——bare 週末 write widening は意図的設計 pin(compound object 曖昧性で conservative reject)と衝突し revert。design-level backlog: 週末-compound lexicon による両立。ai-chat #903/id未
+- #903: negative result——bare 週末 write widening は意図的設計 pin(compound object 曖昧性で conservative reject)と衝突し revert。design-level backlog: 週末-compound lexicon による両立。ai-chat #903/id821
 - #902: honorific recipient corruption 根治——`Xさん/くん/ちゃんにY送った` が nonsense canonical `さんにYをX送った` になる二重 corruption(place peel が敬称を fragment 誤認)。日常会話の支配的 register。event suite 1507 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #902/id820
 - #901: bare amount correction(`いや、3000円だった`)——insert/rewrite 開通+yen object-replace corruption(支払い memory が消える meaning-inversion)根治。event suite 1506 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #901/id819
 - #900: subject/clock contrastive correction(`XじゃなくてYだった`の subject/clock 位置)+rekey lying 根治(key token 消失時の denial)。event suite 1505 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #900/id818

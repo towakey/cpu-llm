@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#862時点)
 
-- #862: desire stem-specific listing(`食べたいものある？` misleading denial 修正)+obligation listing(`やることある？`)開通。次号候補: **obligation loss `牛乳買わなくなった` 三重 broken**(desire loss と parallel class、corruption 確認済み)。event suite 1467 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #862/id未
+- #862: desire stem-specific listing(`食べたいものある？` misleading denial 修正)+obligation listing(`やることある？`)開通。次号候補: **obligation loss `牛乳買わなくなった` 三重 broken**(desire loss と parallel class、corruption 確認済み)。event suite 1467 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #862/id781
 - #861: desire loss 三重 broken 根治——`X行きたくなくなった` が disappearance frame corruption+cancel 無+stale echo だったのを loss cancel+write-side たく-fragment guard で修正。backlog: desire stem-specific/obligation listing query 到達性(次号)。event suite 1466 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #861/id780
 - #860: obligation emphasis-adverb fusion 修正——`絶対X買わなきゃ`→topic `絶対X` の write-ack lying class。副次で `早く寝なきゃ` 開通。次号候補: **`X行きたくなくなった` 三重 broken**、**desire listing query misleading denial**。event suite 1465 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #860/id779
 - #859: deadline obligation——`明日までにXなきゃ` 開通+`明日までXなきゃ`→topic `までX` fusion corruption 修正(nakya/desire time group が deadline marker consume)。chaos probe 発見backlog: nakya adverb strip 無し(`絶対牛乳買わなきゃ` fusion)、**`X行きたくなくなった` 三重 broken**(corruption+cancel無+stale echo)、**desire listing query misleading denial**(`食べたいものある？`)、desire cancel variants 未到達。event suite 1464 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #859/id778

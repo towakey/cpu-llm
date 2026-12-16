@@ -3887,8 +3887,8 @@ def _parse_event_write_impl(content):
     # dedicated desire query. timeless is fine: a wish is not date-bound
     desire = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
-        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
+        r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?)?"
+        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
     if desire:
@@ -3910,6 +3910,14 @@ def _parse_event_write_impl(content):
             for opener in ("やっぱり", "やっぱ", "やはり"):
                 if obj.startswith(opener):
                     obj = obj[len(opener):] or None
+                    break
+        # frequency words (`毎朝走りたい` → topic `毎朝`): EVENT_TIME_PATTERN does not cover
+        # the frequency lexicon, so the object capture binds it — a time expression can never
+        # be the wish's topic and no natural query reaches it
+        if obj is not None:
+            for freq in ("毎朝", "毎晩", "毎日", "毎週", "毎月"):
+                if obj.startswith(freq):
+                    obj = obj[len(freq):] or None
                     break
         if obj is None:
             obj = desire.group("stem")
@@ -5664,7 +5672,7 @@ def parse_event_cancellation(content):
     # desire/obligation retraction (`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`) — the negative
     # wish cancels the pending wish itself. conservative exactly-one-candidate rule, same as the
     # other cancels; stem matching is loose because the negative form reuses the masu-stem
-    desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|し)たくない(?:。|$)", normalized)
+    desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくない(?:。|$)", normalized)
     iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
     if desire_cancel or iranai_cancel:
         cancel_obj = (desire_cancel or iranai_cancel).group("object")

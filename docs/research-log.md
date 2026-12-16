@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #856: desire coverage batch(が-marked object+godan stem lexicon+frequency fusion)
+
+chaos probe 発見3件の一括修正:
+
+1. **が-marked desire `寿司が食べたい`** — desire の object marker として が はむしろ正規形で
+   超高頻度なのに particle alternation が を/に のみで全落ちだった。write/cancel 両 frame に が
+   追加。agent-が(`母が行きたい`)は verbatim surface が truthful を保つので受容(第一人称
+   self-log では object-が が支配的)。
+2. **godan stem lexicon 拡張** — 走り/書き/作り/乗り/泊まり/撮り/歌い。suru-noun は bare し
+   stem 経由で既に開通済みと確認(`練習したい`→topic 練習)。
+3. **frequency-word fusion corruption** — `毎朝走りたい` が EVENT_TIME_PATTERN 非対象の
+   frequency 語を object capture で食い topic `毎朝` に。時間表現は wish の topic 足り得ず
+   自然 query 到達不能——adverb/opener と同じ strip 構造で修正。
+
+event suite 1461 bool keys false 0(game856 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #855: desire opener fusion corruption 修正(`やっぱり温泉行きたい`→topic `やっぱり温泉`)
 
 chaos probe 発見。cancel path は upstream で reconsideration opener(やっぱり/やっぱ/やはり)を

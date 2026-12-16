@@ -5888,6 +5888,22 @@ game855_ok = (
     and "やっぱり簪" not in srv.experience_index
 )
 print("game855_desire_opener_ok:", game855_ok)
+
+# game856: desire coverage batch — が-marked object (`印籠が見たい` — arguably the more correct
+# desire particle), godan stem lexicon (走り/書き/作り/乗り/泊まり/撮り/歌い), frequency-word
+# fusion (`毎朝走りたい` → topic `毎朝` corruption — a time expression is never the wish topic)
+post("印籠が見たい")
+game856_ga_echo = post("印籠見たい？")
+post("毎朝走りたい")
+game856_freq_echo = post("走りたい？")
+game856_ok = (
+    srv.parse_event_write("印籠が見たい") == ("印籠", "印籠が見たい")
+    and game856_ga_echo == "印籠が見たい。"
+    and srv.parse_event_write("毎朝走りたい") == ("走り", "毎朝走りたい")
+    and game856_freq_echo == "毎朝走りたい。"
+    and "毎朝" not in srv.experience_index
+)
+print("game856_desire_coverage_ok:", game856_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8415,6 +8431,7 @@ result = {
     "game853_desire_adverb_ok": game853_ok,
     "game854_manner_adjunct_ok": game854_ok,
     "game855_desire_opener_ok": game855_ok,
+    "game856_desire_coverage_ok": game856_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

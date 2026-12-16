@@ -6463,6 +6463,30 @@ def parse_event_correction(content):
                 dates = sorted(event_date_counts(old_event))
                 if dates:
                     return "redate", topic, old_event, new_time, dates[-1]
+    # object-quantity correction (`いや、卵は2パックだった`): the topic plus the counter
+    # identifies the event — distinct from repetition-count correction (`のは2回`) which
+    # re-quantifies occurrences. conservative exactly-one gate: fires only when precisely
+    # one indexed event carries that counter, so counter-less or ambiguous memory falls
+    # through honestly. counter ordering longest-first so グラム/リットル/ml win suffixes
+    topic_quantity = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?P<count>[0-9]+|[一二三四五六七八九十])(?P<counter>グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)(?:だけ|のみ)?(?:だった|だ|です)(?:。|$)", raw_rest)
+    if topic_quantity:
+        q_topic = topic_quantity.group("topic")
+        q_counter = topic_quantity.group("counter")
+        q_candidates = [
+            candidate for candidate in (experience_index.get(q_topic) or [])
+            if re.search(r"(?:[0-9]+|[一二三四五六七八九十])" + re.escape(q_counter), candidate)
+        ]
+        if len(q_candidates) == 1:
+            q_event = q_candidates[0]
+            new_event = re.sub(
+                r"(?:[0-9]+|[一二三四五六七八九十])" + re.escape(q_counter),
+                topic_quantity.group("count") + q_counter,
+                q_event,
+                count=1,
+            )
+            if new_event != q_event:
+                q_dates = sorted(event_date_counts(q_event))
+                return "event_rewrite", q_topic, q_event, new_event, q_dates[-1] if q_dates else None
     postpone_result = parse_postponement(raw_rest)
     if postpone_result:
         return postpone_result

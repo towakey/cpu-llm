@@ -6406,6 +6406,19 @@ game888_ok = (
     and "会費" in game888_echo and "覚えていません" not in game888_echo
 )
 print("game888_cost_amount_fusion_ok:", game888_ok)
+
+# game889: object-quantity correction (`いや、卵は2パックだった`) — distinct from
+# repetition-count correction (`のは2回`): the counter identifies which quantity in the
+# stored surface to rewrite. conservative exactly-one gate: wrong counter, missing
+# memory, or counter-less events all fall through honestly without touching memory
+post("墨汁1本買った")
+post("いや、墨汁は2本だった")
+game889_echo = post("墨汁買った？")
+game889_ok = (
+    srv.parse_event_write("墨汁1本買った") == ("墨汁", "墨汁を1本買った")
+    and "2本" in game889_echo and "1本" not in game889_echo
+)
+print("game889_quantity_correction_ok:", game889_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8976,6 +8989,7 @@ result = {
     "game886_temporal_noun_guard_ok": game886_ok,
     "game887_counter_unit_fusion_ok": game887_ok,
     "game888_cost_amount_fusion_ok": game888_ok,
+    "game889_quantity_correction_ok": game889_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

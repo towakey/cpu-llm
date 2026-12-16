@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #889: object-quantity correction 開通
+
+`いや、卵は2パックだった` —— repetition-count correction(`のは2回`)とは別系統の
+object-quantity correction。counter が stored surface 内の書換対象 quantity を
+特定する。chaos probe で `卵1パック買った` 後の自然な訂正が fallback だったのを
+発見。conservative exactly-one gate: counter 不一致・memory 不存在・counter-less
+event は全て honest fall-through(memory を触らない)。flip-flop chain(2パック→
+3パック)と cross-counter(リットル系)も完動確認。event_rewrite kind 既存機構に
+乗るため application 層の新規コード不要。
+
+event suite 1494 bool keys false 0(game889 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #888: cost-amount fusion corruption 修正
 
 `交通費1000円かかった` → topic `交通費1000円` 融合(write-ack lying)。amount は

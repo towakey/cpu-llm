@@ -2958,7 +2958,7 @@ def parse_event_write(content):
     # disappearance frame as nonsense noun `…買わ`+が+なくなった — a topic ending in a nakya
     # negative stem is a verb fragment, never a noun that disappears. same coverage role
     # as the たく guard above: cancellation handles forms with a matching memory
-    if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"(?:買わ|行か|書か|読ま|飲ま|帰ら|出さ|泳が|走ら|話さ|作ら|洗わ|送ら|やら|返さ|払わ|取ら)$", parsed[0]):
+    if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"(?:買わ|行か|書か|読ま|飲ま|帰ら|出さ|泳が|走ら|話さ|作ら|洗わ|送ら|やら|返さ|払わ|取ら|いら)$", parsed[0]):
         return None
     # particle-fusion corruption guard: `もに`/`もを`/`もへ` never occur in valid Japanese
     # canonicals — they arise when additive-も fuses into a movement/object topic
@@ -5824,6 +5824,23 @@ def parse_event_cancellation(content):
         if len(candidates) != 1:
             return None
         return topic_for_event(candidates[0]) or obloss_obj, candidates, None
+    # iranai loss (`牛乳いらなくなった`) — "no longer need X" cancels a pending desire or
+    # obligation on X. without this the disappearance frame corrupts it into nonsense
+    # topic `牛乳いら`+がなくなった (write-ack lying) and the stale wish keeps echoing.
+    # いらない is agnostic between wish types, so candidates span both surfaces
+    iraloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)いらなくなった(?:。|$)", normalized)
+    if iraloss_cancel:
+        iraloss_obj = iraloss_cancel.group("object")
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if iraloss_obj in event and re.search(r"(?:たい(?:なあ|な)?|なきゃ|ないといけない|ないと)$", event):
+                    candidates.append(event)
+        if len(candidates) != 1:
+            return None
+        return topic_for_event(candidates[0]) or iraloss_obj, candidates, None
     desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくない(?:。|$)", normalized)
     iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
     if desire_cancel or iranai_cancel:

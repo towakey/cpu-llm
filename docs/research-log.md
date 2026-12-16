@@ -5682,6 +5682,17 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #872: iranai loss cancel(`Xいらなくなった`)
+
+`もう牛乳いらなくなった` —— "no longer need X" が disappearance frame に喰われ nonsense
+topic `牛乳いら`+canonical `牛乳いらがなくなった` に corruption(write-ack lying)。cancel
+は desire/obligation 両 surface をまたぐ(いらない は wish type agnostic)、exactly-one
+gate。memory 無き write path は fragment guard(いら stem 追加)で honest-None 化。
+net-zero fixture(game872)。
+
+event suite 1477 bool keys false 0(game872 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #871: global final-particle strip(よね epistemic guard 付き)
 
 `まだ映画見てないよ` が topic `まだ映画` に corruption(write-ack lying)——trailing よ

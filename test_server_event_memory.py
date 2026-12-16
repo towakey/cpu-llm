@@ -6127,6 +6127,22 @@ game871_ok = (
     and "屏風" in game871_echo and "覚えていません" not in game871_echo
 )
 print("game871_final_particle_strip_ok:", game871_ok)
+
+# game872: iranai loss cancel — `もうXいらなくなった` ("no longer need X") corrupted into
+# nonsense topic `Xいら`+がなくなった (write-ack lying) because the disappearance frame
+# ate it and no cancel existed. cancel spans desire and obligation surfaces (いらない is
+# agnostic), exactly-one gate; fragment guard covers the no-memory write path. net-zero
+post("火鉢買わなきゃ")
+game872_pre = post("火鉢買わなきゃ？")
+post("もう火鉢いらなくなった")
+game872_post = post("火鉢買わなきゃ？")
+game872_ok = (
+    game872_pre == "火鉢買わなきゃ。"
+    and not srv.experience_index.get("火鉢")
+    and "火鉢買わなきゃ。" not in game872_post
+    and srv.parse_event_write("牛乳いらなくなった") is None
+)
+print("game872_iranai_loss_cancel_ok:", game872_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8680,6 +8696,7 @@ result = {
     "game869_leading_no_strip_ok": game869_ok,
     "game870_ending_normalization_ok": game870_ok,
     "game871_final_particle_strip_ok": game871_ok,
+    "game872_iranai_loss_cancel_ok": game872_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

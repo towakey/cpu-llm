@@ -5712,6 +5712,14 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #919: 呼ぶ verb family lexicon
+- `昨日タクシー呼んだ`/`タクシー呼んだ？` が全落ち——呼ぶ が lexicon 未登録(taxi/doctor/cleaning の high-frequency self-log verb)。読む mirror で5テーブル登録、write/query/negative completion(`まだクリーニング呼んでない`→echo)全開通
+- ai-chat #919/idXXX
+
+## 2026-12-16 #920: na-adjective attributive strip
+- `便利なアプリ見つけた` が topic `便利なアプリ` に index され `アプリ見つけた？` から到達不能の write-ack lying——#866 i-adj fix の na-adj 版残件。便利な/綺麗な/大切な 等 high-frequency na-adj 19個を strip(canonical は full object 保持で nuance 温存、containment check で真の attributive のみ)
+- ai-chat #920/idXXX
+
 ## 2026-12-16 #918: continuing-state write — negative result(revert)
 - handover frontier 2.5 の継続 state(`一昨日から風邪をひいている`/`昨日から熱がある`)に着手。write frame 自体は開通した( closed shape set: illness-catch/symptom continuation、surface verbatim+start date 保持)が、**query 側で active lying を検出し原則通り revert**: `熱が出た？` が memory `昨日から熱がある` に対し `昨日「から熱がある」という予定でした` の完全 garbage echo——recall path が time-prefix 構造を前提としており、mid-surface の から を含む surface を fragment 化する。`熱ある？` では正しく echo されるため memory 自体は到達可能だが、garbage echo は denial より悪い
 - 診断メモ: (1)existence/symptom frame は past-time+present-state の組合せを `return None` で hard-reject するため継続 frame は impl preamble 配置が必要、(2)symptom frame は `昨日から熱があった` を topic `から熱` に corrupt する **pre-existing corruption**(revert した main でも再現—— honest-None 化か frame 統合が必要)、(3)から-containing surface に対する recall path の fragment echo は他の から-surface(`Xから来た` 系)でも理論上起きうる——要検証 backlog

@@ -6886,6 +6886,27 @@ game918_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game918_kara_fusion_guard_ok:", game918_ok)
+
+# game919: 呼ぶ verb family — `タクシー呼んだ` was unregistered entirely (wo-drop write
+# fell to honest-None and queries dead-ended). taxi/doctor/dry-cleaning hailing is a
+# high-frequency self-log verb; registered across the five lexicon tables mirroring 読む
+game919_ok = (
+    srv.parse_event_write("昨日タクシー呼んだ") == ("タクシー", "昨日タクシーを呼んだ")
+    and srv.parse_event_write("昨日タクシーを呼んだ") == ("タクシー", "昨日タクシーを呼んだ")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game919_yobu_lexicon_ok:", game919_ok)
+
+# game920: na-adjective attributive strip — `便利なアプリ見つけた` indexed under
+# `便利なアプリ`, unreachable from `アプリ見つけた？` (write-ack lying, same class as
+# the #866 i-adjective fix). strip covers high-frequency na-adjectives; the canonical
+# keeps the full object so nuance survives the echo
+game920_ok = (
+    srv.parse_event_write("昨日便利なアプリ見つけた") == ("アプリ", "昨日便利なアプリを見つけた")
+    and srv.parse_event_write("昨日綺麗な花買った") == ("花", "昨日綺麗な花を買った")
+    and srv.parse_event_write("昨日新しい靴買った") == ("靴", "昨日新しい靴を買った")
+)
+print("game920_na_adjective_strip_ok:", game920_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9494,6 +9515,8 @@ result = {
     "game916_eval_adjective_batch_ok": game916_ok,
     "game917_eval_round2_place_ok": game917_ok,
     "game918_kara_fusion_guard_ok": game918_ok,
+    "game919_yobu_lexicon_ok": game919_ok,
+    "game920_na_adjective_strip_ok": game920_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

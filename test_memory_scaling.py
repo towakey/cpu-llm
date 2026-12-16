@@ -112,6 +112,11 @@ def main():
     global QUERY_UPDATE
     if QUERY_UPDATE_ENV is None:
         QUERY_UPDATE = checkpoint.get("query_update", True)
+    # width auto-detect mirrors memory_server: scaled checkpoints otherwise crash the
+    # constructor with shape mismatches (width256 stores no explicit hyperparameter)
+    _tok_weight = checkpoint.get("model_state", {}).get("tok_emb.weight")
+    if _tok_weight is not None and "N_EMBD" not in os.environ and _tok_weight.shape[1] != ac.N_EMBD:
+        ac.N_EMBD = int(_tok_weight.shape[1])
     meta = checkpoint["meta"]
     stoi = meta["stoi"]
     itos = meta["itos"]

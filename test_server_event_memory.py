@@ -7241,6 +7241,53 @@ game947_ok = (
     and game947_legit is not None
 )
 print("game947_quantity_copula_guard_ok:", game947_ok)
+
+# game948: bare place correction — `渋谷で映画見た` + `いや、新宿だった` hit object-replace
+# and rewrote the memory into nonsense `新宿を渋谷で見た` (semantic inversion). place-like
+# correction nouns rewrite the で-adjunct instead
+post("昨日渋谷で絵画展見た")
+game948_corr = post("いや、新宿だった")
+game948_echo = post("昨日どこで絵画展見た？")
+game948_ok = (
+    game948_corr.startswith("はい")
+    and "絵画展を新宿で見た" in game948_echo
+    and "渋谷" not in game948_echo
+)
+print("game948_bare_place_correction_ok:", game948_ok)
+
+# game949: bare correction slot routing — companion/means/destination nouns hit object-replace
+# or phantom-write; route to their true adjunct slots
+post("昨日叔母と草野球見た")
+game949_comp = post("いや、叔父だった")
+post("昨日電車で実家行った")
+game949_means = post("いや、バスだった")
+post("昨日町田行った")
+game949_dest = post("いや、川崎だった")
+game949_idx = srv.experience_index
+game949_ok = (
+    game949_comp.startswith("はい")
+    and any("叔父と" in e for e in game949_idx.get("草野球", []))
+    and game949_means.startswith("はい")
+    and any("バスで" in e for e in game949_idx.get("実家", []))
+    and game949_dest.startswith("はい")
+    and any("川崎に行った" in e for e in game949_idx.get("川崎", []))
+    and not any("バスだった" in e or "川崎だった" in e for v in game949_idx.values() if isinstance(v, list) for e in v)
+)
+print("game949_correction_slot_routing_ok:", game949_ok)
+
+# #951: means+destination ni-drop fusion — `電車で実家行った` indexed under fused key
+# `電車で実家` (write-ack lying: unreachable by destination queries). the manner slot now
+# carries transport means; the index key is the bare destination
+post("昨日バスで吉祥寺行った")
+game951_idx = srv.experience_index
+game951_echo = post("吉祥寺行った？")
+game951_ok = (
+    "吉祥寺" in game951_idx
+    and any("バスで" in e and "吉祥寺に行った" in e for e in game951_idx.get("吉祥寺", []))
+    and "バスで吉祥寺" not in game951_idx
+    and "吉祥寺に行った" in game951_echo
+)
+print("game951_means_destination_fusion_ok:", game951_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9878,6 +9925,9 @@ result = {
     "game945_suru_future_mo_fusion_ok": game945_ok,
     "game946_future_clock_query_ok": game946_ok,
     "game947_quantity_copula_guard_ok": game947_ok,
+    "game948_bare_place_correction_ok": game948_ok,
+    "game949_correction_slot_routing_ok": game949_ok,
+    "game951_means_destination_fusion_ok": game951_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -4712,7 +4712,7 @@ def _parse_event_write_impl(content):
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
             r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
             r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
-            r"(?P<manner>歩いて|走って|泳いで|自転車で)?"
+            r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
             r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
@@ -7074,6 +7074,65 @@ def parse_event_correction(content):
         if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object:
             old_event = bare_object_event
             topic = topic_for_event(old_event)
+            # bare place correction (`いや、新宿だった` after `渋谷で映画を見た`): when the target
+            # carries a で-place adjunct and the correction noun is place-like, the dominant
+            # reading is the place — object-replace would produce nonsense (`新宿を渋谷で見た`,
+            # semantic-inversion corruption). suffix heuristic + major-place lexicon; unknown
+            # place nouns fall through to object-replace (documented residual)
+            if old_event:
+                # companion correction (`いや、父だった` after `母と映画を見た`): object-replace
+                # produced nonsense `父を母と見た` — the companion slot (`Xと`) is the dominant
+                # reading for person nouns. honorific-suffixed names match EVENT_COMPANION_CORE
+                comp_words = EVENT_COMPANION_WORDS
+                comp_like = new_object in comp_words or re.fullmatch(r"[^をはがにへと、。\s]{1,10}(?:さん|くん|君|ちゃん)", new_object)
+                if comp_like:
+                    comp_rest = old_event[len(event_time_prefix(old_event)):]
+                    comp_match = re.search(EVENT_COMPANION_CORE + r"と", comp_rest)
+                    if comp_match:
+                        comp_dates = sorted(event_date_counts(old_event))
+                        comp_new = old_event[:len(event_time_prefix(old_event))] + re.sub(EVENT_COMPANION_CORE + r"と", new_object + "と", comp_rest, count=1)
+                        return "event_rewrite", topic_for_event(old_event) or "", old_event, comp_new, comp_dates[-1] if comp_dates else None
+                # means correction (`いや、バスだった` after `電車で行った`): transport nouns in
+                # a で-adjunct slot — object-replace never applies (no object) and the bare
+                # write fallthrough stored phantom `バスだった` fragments instead
+                means_like = new_object in ("電車", "バス", "タクシー", "自転車", "徒歩", "車", "新幹線", "飛行機", "地下鉄", "バイク", "徒歩で", "電車で")
+                if means_like:
+                    means_rest = old_event[len(event_time_prefix(old_event)):]
+                    means_match = re.search(r"(?:電車|バス|タクシー|自転車|徒歩|車|新幹線|飛行機|地下鉄|バイク)で", means_rest)
+                    if means_match:
+                        means_dates = sorted(event_date_counts(old_event))
+                        means_new = old_event[:len(event_time_prefix(old_event))] + re.sub(r"(?:電車|バス|タクシー|自転車|徒歩|車|新幹線|飛行機|地下鉄|バイク)で", new_object.rstrip("で") + "で", means_rest, count=1)
+                        return "event_rewrite", topic_for_event(old_event) or "", old_event, means_new, means_dates[-1] if means_dates else None
+                # destination correction (`いや、新宿だった` after `渋谷行った`): movement events
+                # lack objects entirely — the same phantom-write fallthrough stored `新宿だった`
+                dest_like = new_object.endswith(("駅", "区", "市", "町", "村", "県", "島", "港", "空港", "海岸", "公園")) or new_object in (
+                    "新宿", "渋谷", "池袋", "品川", "東京", "大阪", "京都", "横浜", "名古屋", "神戸", "札幌", "仙台", "福岡", "広島",
+                    "千葉", "さいたま", "秋葉原", "上野", "銀座", "六本木", "恵比寿", "中野", "高田馬場", "吉祥寺", "立川", "町田",
+                    "川崎", "千代田", "新橋", "有楽町", "原宿", "表参道", "青山", "赤坂", "日本橋", "浅草", "両国", "錦糸町",
+                )
+                if dest_like:
+                    dest_rest = old_event[len(event_time_prefix(old_event)):]
+                    dest_match = re.search(r"[^をはがにへ、。]{1,10}(?:に|へ)(?=行った|行きました|来た|来ました|帰った|帰りました|向かった|向かいました)", dest_rest)
+                    if dest_match:
+                        dest_dates = sorted(event_date_counts(old_event))
+                        dest_new = old_event[:len(event_time_prefix(old_event))] + re.sub(r"[^をはがにへ、。]{1,10}(?:に|へ)(?=行った|行きました|来た|来ました|帰った|帰りました|向かった|向かいました)", new_object + "に", dest_rest, count=1)
+                        # movement topics ARE the destination — the rewrite vacates the index
+                        # key, so route through token_rewrite's rekeying with the explicit
+                        # new key (the correction noun), mirroring subject corrections
+                        return "token_rewrite", topic_for_event(old_event) or "", old_event, dest_new, dest_dates[-1] if dest_dates else None, new_object
+            if old_event:
+                pl_like = new_object.endswith(("駅", "区", "市", "町", "村", "県", "島", "港", "空港", "海岸", "公園")) or new_object in (
+                    "新宿", "渋谷", "池袋", "品川", "東京", "大阪", "京都", "横浜", "名古屋", "神戸", "札幌", "仙台", "福岡", "広島",
+                    "千葉", "さいたま", "秋葉原", "上野", "銀座", "六本木", "恵比寿", "中野", "高田馬場", "吉祥寺", "立川", "町田",
+                    "川崎", "千代田", "新橋", "有楽町", "原宿", "表参道", "青山", "赤坂", "日本橋", "浅草", "両国", "錦糸町",
+                )
+                if pl_like:
+                    pl_rest = old_event[len(event_time_prefix(old_event)):]
+                    pl_match = re.search(r"[^をはがにへ、。]{1,10}で", pl_rest)
+                    if pl_match:
+                        pl_dates = sorted(event_date_counts(old_event))
+                        pl_new = old_event[:len(event_time_prefix(old_event))] + re.sub(r"[^をはがにへ、。]{1,10}で", new_object + "で", pl_rest, count=1)
+                        return "event_rewrite", topic_for_event(old_event) or "", old_event, pl_new, pl_dates[-1] if pl_dates else None
             if topic and "を" in old_event and new_object != topic:
                 dates = sorted(event_date_counts(old_event))
                 target_date = dates[-1] if dates else None

@@ -7599,6 +7599,25 @@ game972_ok = (
     and not any("美味しかった" in e and "美味しくなかった" not in e for e in game972_idx.get("練り切り", []))
 )
 print("game972_negative_eval_correction_ok:", game972_ok)
+
+# #973: write-side negative eval — was nonsense object-frame corruption `映画を面白くなかった`
+# (the を-insertion read the negative adjective as a verb). correction path already produced
+# verbatim negative-eval memories and queries echoed them fine, so write support is
+# consistent — negative forms join the write lexicon, sensation guard extended symmetrically.
+# the bare-adj correction negativity guard also exempted the eval adjective itself —
+# negative-form evals end in なかった but are polarity attributes, not negative events —
+# fixing the flip-flop chain (`面白くなかった`→`いや、面白かった`)
+post("昨日ホタル鑑賞は面白くなかった")
+post("いや、面白かった")
+game973_echo = post("昨日ホタル鑑賞はどうだった？")
+game973_idx = srv.experience_index
+game973_ok = (
+    any("ホタル鑑賞は面白かった" in e for e in game973_idx.get("ホタル鑑賞", []))
+    and not any("面白くなかった" in e for e in game973_idx.get("ホタル鑑賞", []))
+    and srv.parse_event_write("昨日映画は面白くなかった") == ("映画", "昨日映画は面白くなかった")
+    and srv.parse_event_write("頭痛くなかった") is None
+)
+print("game973_negative_eval_write_ok:", game973_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10261,6 +10280,7 @@ result = {
     "game970_colloquial_companion_ok": game970_ok,
     "game971_asagata_composite_ok": game971_ok,
     "game972_negative_eval_correction_ok": game972_ok,
+    "game973_negative_eval_write_ok": game973_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

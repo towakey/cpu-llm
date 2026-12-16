@@ -746,7 +746,10 @@ EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_AD
 EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
 EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_ADJS + tuple(a[:-3] + "すぎた" for a in EVAL_SENSATION_ADJS if a.endswith("かった"))
 EVAL_ADJ_NEGATIVE_LEXICON = "|".join(sorted({a[:-3] + "くなかった" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
-EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON + ("|" + EVAL_ADJ_NEGATIVE_LEXICON if EVAL_ADJ_NEGATIVE_LEXICON else "")
+EVAL_SENSATION_NEGATIVE_ADJS = tuple(a[:-3] + "くなかった" for a in EVAL_SENSATION_WRITE_ADJS if a.endswith("かった"))
+EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_WRITE_LEXICON + ("|" + EVAL_ADJ_NEGATIVE_LEXICON if EVAL_ADJ_NEGATIVE_LEXICON else "")
+EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_WRITE_ADJS + EVAL_SENSATION_NEGATIVE_ADJS
+EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
@@ -7024,10 +7027,15 @@ def parse_event_correction(content):
     bare_adj = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_CORRECTION_LEXICON + r")(?:。|$)", raw_rest)
     if bare_adj and DISCOURSE_WRITE_ADJACENT_EVENT:
         bj_event = DISCOURSE_WRITE_ADJACENT_EVENT
-        if not event_is_negative(bj_event):
-            bj_new_adj = bare_adj.group("adj")
-            bj_existing = re.findall(EVAL_ADJ_WRITE_LEXICON, bj_event)
-            if len(bj_existing) == 1 and bj_existing[0] != bj_new_adj:
+        bj_new_adj = bare_adj.group("adj")
+        bj_existing = re.findall(EVAL_ADJ_WRITE_LEXICON, bj_event)
+        if len(bj_existing) == 1 and bj_existing[0] != bj_new_adj:
+            # the negativity guard must not count the eval adjective itself: negative-form
+            # evals (`面白くなかった`/`つまらなかった`) end in なかった but are polarity
+            # attributes of the eval, not negative events — correcting them back to positive
+            # is the flip-flop chain. strip the adjective before the negativity test
+            bj_stripped = bj_event.replace(bj_existing[0], "", 1)
+            if not event_is_negative(bj_stripped):
                 bj_new = bj_event.replace(bj_existing[0], bj_new_adj, 1)
                 if bj_new != bj_event:
                     bj_topic = topic_for_event(bj_event)

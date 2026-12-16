@@ -5714,6 +5714,23 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #973: write-side negative eval corruption 根治 + flip-flop chain
+
+#972 で発見した pre-existing corruption の根治: `昨日映画は面白くなかった` → object frame
+の を-insertion で canonical `映画を面白くなかった` nonsense(negative adjective を動詞と
+誤認)。correction path(#972)が verbatim negative-eval memory を生成し query 側は問題なく
+echo していたため write 対応は consistency 上も正しい——negative form を write lexicon に
+含め sensation guard も対称拡張(particle-less `頭痛くなかった` は従来通り reject)。
+
+**flip-flop chain 修正**: bare-adj correction の negativity guard が eval adjective 自体の
+否定形を event negative と誤認し、`面白くなかった` 記録後の `いや、面白かった` 逆方向
+correction を阻挡していた——negative-form eval は polarity attribute であって negative
+event ではない。negativity test 前に eval adjective を strip して判定。
+
+残件の検証訂正: `いや、やっぱりつまらなかった` の infix 形は CORRECTION_PREFIX_RE の
+repeated opener で正常に strip され動作する——初回検証での失敗は write→query→correction
+の write-adjacency 断絶(#968 documented design-level)が原因で infix ではなかった。
+
 ## 2026-12-16 #972: negative eval correction 開通(#959 documented residual closure)
 
 `昨日映画は面白かった` + `いや、面白くなかった` が honest 全落ちで stale positive eval が

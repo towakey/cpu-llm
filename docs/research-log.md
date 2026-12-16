@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #862: desire stem-specific/obligation listing query 開通
+
+`食べたいものある？`/`行きたいところある？` は generic inventory(`やりたいことある？`)が
+開通済みでも stem-specific 形——会話ではより自然——は plan-listing denial `その予定は
+覚えていません` に落ち、matching wish が memory にあっても misleading denial だった。
+`やることある？`/`やらなきゃいけないことある？` 等の obligation inventory も nakya
+surface を scan する経路が皆無で dead-end。両方を unknown_reply fallback chain に追加
+(all_desire_items 既存 infrastructure 再利用、obligation は同形 scan を新設)。
+empty case は noun 一致の honest 形(`行きたいところはまだ覚えていません`)。
+over-answer 許容: `買わなきゃいけないものある？` は loose な総称用法が普通なので
+全 obligation を返す(narrow 解釈は稀)。
+
+fixture 事故の記録: python heredoc triple-quote 経由の編集で `.split("
+")` の escape が
+実 newline に崩壊し test file が構文破壊——suite json は stale で気付きにくい。fixture
+code では chr(10) pattern を使う(memory_server.py と同じ)。compile() check を編集後に追加。
+
+event suite 1467 bool keys false 0(game862 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #861: desire loss(`X行きたくなくなった`)三重 broken 根治
 
 「行きたくなくなった」は desire 喪失の最も自然な形だが三重に broken だった:

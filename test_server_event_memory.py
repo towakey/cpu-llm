@@ -5973,6 +5973,25 @@ game861_ok = (
     and srv.parse_event_write("メモがなくなった") == ("メモ", "メモがなくなった")
 )
 print("game861_desire_loss_ok:", game861_ok)
+
+# game862: stem-specific desire listing + obligation listing — `食べたいものある？` fell to
+# the plan-listing denial with a matching wish in memory (misleading denial), and obligation
+# inventory questions (`やることある？`) never scanned the nakya surfaces at all
+post("扇子買いたい")
+post("算盘買わなきゃ")
+game862_stem_hit = post("買いたいものある？")
+game862_stem_miss = post("行きたいところある？")
+game862_obligation = post("やることある？")
+# cumulative suite: earlier fixtures contribute their own 買いたい desires and obligations,
+# so the pins assert membership and shape rather than exact echoes
+game862_ok = (
+    "扇子買いたい" in game862_stem_hit
+    and all(line.endswith("たい") for line in game862_stem_hit.rstrip("。").split(chr(10)))
+    and game862_stem_miss == "行きたいところはまだ覚えていません。"
+    and "算盘買わなきゃ" in game862_obligation
+    and all(("なきゃ" in line or "ないと" in line) for line in game862_obligation.rstrip("。").split(chr(10)))
+)
+print("game862_listing_query_ok:", game862_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8516,6 +8535,7 @@ result = {
     "game859_deadline_obligation_ok": game859_ok,
     "game860_obligation_adverb_ok": game860_ok,
     "game861_desire_loss_ok": game861_ok,
+    "game862_listing_query_ok": game862_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

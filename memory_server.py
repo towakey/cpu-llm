@@ -9501,6 +9501,36 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = "\n".join(compressed_time_event_phrases(counted, hoka_time)) + "。"
                     elif weekday_reply:
                         unknown_reply = weekday_reply
+                    elif re.fullmatch(r"(?:何か|なにか)?(?P<dstem>食べ|行き|見|飲み|読み|買い|聞き|会い|泊まり|遊び|泳ぎ|走り|書き|作り|乗り|撮り|歌い|話し|入り)たい(?P<dnoun>もの|ところ|こと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$", c.strip()):
+                        # stem-specific desire listing (`食べたいものある？`/`行きたいところある？`):
+                        # the generic inventory query (`やりたいことある？`) reached desires but
+                        # the stem-specific form — the more natural conversational shape — fell
+                        # to the plan-listing denial `その予定は覚えていません` even when a
+                        # matching wish existed: a misleading denial with memory present
+                        dstem_match = re.fullmatch(r"(?:何か|なにか)?(?P<dstem>食べ|行き|見|飲み|読み|買い|聞き|会い|泊まり|遊び|泳ぎ|走り|書き|作り|乗り|撮り|歌い|話し|入り)たい(?P<dnoun>もの|ところ|こと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$", c.strip())
+                        dstem = dstem_match.group("dstem")
+                        dnoun = dstem_match.group("dnoun")
+                        stem_rows = [row for row in all_desire_items() if re.search(dstem + r"たい(?:なあ|な)?$", row[2])]
+                        if stem_rows:
+                            unknown_reply = chr(10).join(row[2] for row in stem_rows) + "。"
+                        else:
+                            unknown_reply = dstem + "たい" + dnoun + "はまだ覚えていません。"
+                    elif re.fullmatch(r"(?:(?:何か|なにか)[、]?)??(?:やること|やらなきゃいけないこと|やらなきゃいけないもの|買わなきゃいけないもの|しなきゃいけないこと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$", c.strip()):
+                        # obligation listing (`やることある？`): the nakya frame stores pending
+                        # tasks verbatim but no listing query ever scanned them — obligations
+                        # existed yet every natural inventory question dead-ended. scan the
+                        # obligation surfaces across topics, same shape as all_desire_items
+                        obligation_rows = []
+                        for ob_topic, ob_events in experience_index.items():
+                            if ob_topic.startswith("__"):
+                                continue
+                            for ob_event in ob_events:
+                                if re.search(r"(?:なきゃ|ないといけない|ないと)$", ob_event):
+                                    obligation_rows.append(ob_event)
+                        if obligation_rows:
+                            unknown_reply = chr(10).join(obligation_rows) + "。"
+                        else:
+                            unknown_reply = "やることはまだ覚えていません。"
                     elif DESIRE_QUERY_RE.fullmatch(c):
                         desire_rows = all_desire_items()
                         if desire_rows:

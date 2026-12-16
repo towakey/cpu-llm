@@ -5714,7 +5714,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #912: objectless wait activity 開通
 - `昨日病院で2時間待った` が全落ち——待つは self-log で objectless 用法が支配的(30分待った/病院で待った)なのに activity lexicon に未登録で、歩く/走るだけが parse していた lexical blind spot。past/progressive/te/negative 各 dict に歩きと同列で登録。object-transitive `バスを待った` は object frame 済みで無影響
-- 検証: write→`昨日待った？`/`昨日何した？` truthful echo、duration/place/progressive/past-negative 全形 parse。先週+negative は week-range の既存制約で honest-None(設計通り)。event suite 1516 keys false 0(game912 追加)。ai-chat #912/idXXX
+- 検証: write→`昨日待った？`/`昨日何した？` truthful echo、duration/place/progressive/past-negative 全形 parse。先週+negative は week-range の既存制約で honest-None(設計通り)。event suite 1516 keys false 0(game912 追加)。ai-chat #912/id830
 - probe 所見: `待たなかった？` query が positive memory を echo する wrong-polarity echo は歩く等でも同じ挙動の pre-existing systemic パターン——cross-frame polarity echo 再設計として backlog 行き(今回の regression ではない)
 
 ## 2026-12-16 #910/#911: measure-fusion guard、te-fragment guard、relative-day redate

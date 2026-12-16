@@ -6584,6 +6584,30 @@ game899_ok = (
     and game899_echo2.startswith("はい")
 )
 print("game899_recency_disambiguation_ok:", game899_ok)
+
+# game900: subject/clock contrastive correction (`いや、従姉じゃなくて叔母だった`/
+# `7時じゃなくて8時だった`) — surface-token rewrite with rekeying. the old subject's bucket
+# must be empty afterward: reporting the corrected-away subject is the lying class this fixes
+post("昨日従姉が来た")
+game900_ack = post("いや、従姉じゃなくて叔母だった")
+game900_echo = post("昨日誰か来た？")
+game900_old = post("従姉来た？")
+# clock target uses 出発 not 起き: 起き is the topic key of long-standing negative pins
+# (intrans_negative_polite/negative_cross_intrans exact echo) — writing a positive 起き
+# event pollutes their listing. fixture verbs must be collision-free like fixture nouns
+game900_clockw = post("今朝6時に出発した")
+game900_clockc = post("いや、6時じゃなくて7時だった")
+game900_clocke = post("今朝何時に出発した？")
+game900_ok = (
+    game900_ack.startswith("はい")
+    and "叔母" in game900_echo
+    and "従姉" not in game900_echo
+    and "従姉の経験はまだ覚えていません" in game900_old
+    and game900_clockc.startswith("はい")
+    and "7時" in game900_clocke
+    and "6時" not in game900_clocke
+)
+print("game900_subject_clock_correction_ok:", game900_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9165,6 +9189,7 @@ result = {
     "game897_copula_yesno_ok": game897_ok,
     "game898_clockchange_ok": game898_ok,
     "game899_recency_disambiguation_ok": game899_ok,
+    "game900_subject_clock_correction_ok": game900_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

@@ -6397,6 +6397,40 @@ def parse_event_correction(content):
     # stripping exposes the bare correction (`パスタだった`) — otherwise the replacement shape
     # consumes `そう` as an object and acks without effect
     raw_rest = re.sub(r"^そう(?:なん|ん)?じゃなくて[、]?", "", raw_rest)
+    # subject/clock contrastive correction (`母じゃなくて父だった`/`7時じゃなくて8時だった`):
+    # the object machinery below owns object-position replacements — this fires only for
+    # subject-position (negated+が in the event) or clock-shaped tokens, everything else
+    # falls through unchanged. exactly-one candidate across the whole index, write-adjacent
+    # event preferred (the correction almost always targets the just-written memory).
+    # date-shaped negated tokens (`15日`) are excluded: surface replacement would carry
+    # stale date metadata — that redate is the documented gap
+    subject_clock_correction = re.fullmatch(r"(?P<negated>[^をはがにへ？\s、。]{1,15}?)(?:じゃなくて|ではなくて)(?P<repl>[^をはがにへ？\s、。]{1,15}?)(?:だった|だ|です)(?:よ|ね)?。?", raw_rest)
+    if subject_clock_correction:
+        sc_negated = subject_clock_correction.group("negated")
+        sc_repl = subject_clock_correction.group("repl")
+        sc_is_clock = bool(re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半)?", sc_negated))
+        sc_is_date = bool(re.search(r"(?:日|曜日?)$", sc_negated))
+        if sc_negated != sc_repl and not sc_is_date:
+            sc_candidates = []
+            def sc_matches(event):
+                if sc_is_clock:
+                    return sc_negated in event
+                return sc_negated + "が" in event
+            if DISCOURSE_WRITE_ADJACENT_EVENT and sc_matches(DISCOURSE_WRITE_ADJACENT_EVENT):
+                sc_candidates = [DISCOURSE_WRITE_ADJACENT_EVENT]
+            else:
+                for sc_topic_key, sc_events in experience_index.items():
+                    if sc_topic_key.startswith("__"):
+                        continue
+                    for sc_event in sc_events:
+                        if sc_matches(sc_event) and sc_event not in sc_candidates:
+                            sc_candidates.append(sc_event)
+            if len(sc_candidates) == 1:
+                sc_old = sc_candidates[0]
+                sc_new = sc_old.replace(sc_negated, sc_repl, 1)
+                if sc_new != sc_old:
+                    sc_dates = sorted(event_date_counts(sc_old))
+                    return "token_rewrite", topic_for_event(sc_old) or "", sc_old, sc_new, sc_dates[-1] if sc_dates else None, sc_repl if not sc_is_clock else None
     # contrastive correction clause (`焼き肉じゃなくてしゃぶしゃぶだった`): the negated object
     # is the user's discarded claim — same strip as the inline-write path (#622), exposing
     # the replacement `しゃぶしゃぶだった` for the bare-object machinery. without it the whole
@@ -9558,6 +9592,25 @@ def latest_user_memory_text(messages):
                 elif kind == "event_rewrite":
                     _, topic, event, new_event, _target_date = event_correction
                     replace_experience_event_surface(topic, event, new_event)
+                elif kind == "token_rewrite":
+                    # subject/clock corrections can remove the very token the event is indexed
+                    # under (`母じゃなくて父だった` leaves `昨日父が来た` filed under 母) — without
+                    # rekeying every subject-scoped query denies a memory that exists (lying)
+                    _tr_extra = event_correction[5] if len(event_correction) > 5 else None
+                    _, topic, event, new_event, _target_date = event_correction[:5]
+                    if replace_experience_event_surface(topic, event, new_event) and topic and topic not in new_event:
+                        # the repl token is the correct new key — topic_for_event would scan
+                        # the index AFTER replacement and find the event still sitting in the
+                        # old bucket, rekeying it to the very key being vacated
+                        rekeyed_topic = _tr_extra or topic_for_event(new_event)
+                        if rekeyed_topic and rekeyed_topic != topic:
+                            old_bucket = experience_index.get(topic, [])
+                            if new_event in old_bucket:
+                                old_bucket.remove(new_event)
+                                if not old_bucket:
+                                    experience_index.pop(topic, None)
+                                experience_index.setdefault(rekeyed_topic, []).append(new_event)
+                                save_experience_index(experience_index)
                 elif kind == "adjunct_add":
                     _, topic, event, insertion, _target_date = event_correction
                     prefix = event_time_prefix(event)

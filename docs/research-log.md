@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #900: subject/clock contrastive correction + rekey lying 根治
+
+`いや、母じゃなくて父だった`/`いや、7時じゃなくて8時だった` —— object 以外の位置の
+`XじゃなくてYだった` correction は全て honest-None で stale memory が残っていた。
+surface-token rewrite を実装: subject-position(negated+が)と clock-shaped token のみ
+発火し、object は既存 machinery に譲る gate 設計。exactly-one candidate scan+
+write-adjacency 優先。date-shaped token(`15日`)は stale metadata になるため除外。
+
+実装で2つの構造的問題を根治:
+1. **rekey lying** —— correction で key token 自体が消えると(`母`→`父`)、event は旧 key に
+   残り `父来た？` が `父の経験はまだ覚えていません` と denial する write-ack lying。
+   token_rewrite kind で replace 後に rekey。落とし穴: topic_for_event(new_event) は
+   replacement 後の index scan で旧 bucket を返すため repl token を直接渡す必要があった
+2. **fixture verb collision** —— fixture の clock target に `起き` を使い既存 pin の
+   negative topic bucket を汚染(#894 教訓の再確認、出発に変更)
+
+event suite 1505 bool keys false 0(game900 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #899: bare clock/redate correction の recency disambiguation
 
 chaos probe で発見: 複数 future plan 存在下の bare correction(`やっぱ10時に変わった`)は

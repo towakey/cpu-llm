@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#929時点)
+## 最新状態(2026-12-16、#930時点)
 
+- #930: X-忘れる stem gap corruption(`宿題やり忘れた`→`宿題やりを忘れた` nonsense——stem-fusion class)。ai-chat #930/idXXX
 - #929: completion compounds X-きった(`ケーキ食べきった`/`本読みきった`——完食/読了の最高頻度 auxiliary)。ai-chat #929/idXXX
 - #928: object excess variants(`スマホ見すぎた`/`本読みすぎた`——composite alternation 未登録)。ai-chat #928/id846
 - #927: composite frame time-as-topic skip-not-reject(occurrence #598 pattern との不整合で objectless excess+time が死んでいた構造 bug——instrumentation 調教で特定)+quantity-word object corruption guard(`すこしを食べすぎた` nonsense)。ai-chat #927/id845

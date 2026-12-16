@@ -6999,6 +6999,39 @@ game927_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game927_composite_skip_objectless_excess_ok:", game927_ok)
+
+# game928: object excess variants — 見すぎた/読みすぎた/聞きすぎた/書きすぎた(+masu/kanji)
+# were missing from the composite verb alternation while やりすぎた was registered, so
+# `スマホ見すぎた` fell honest-None (highest-frequency screen-time self-log shape)
+game928_ok = (
+    srv.parse_event_write("昨日スマホ見すぎた") == ("スマホ", "昨日スマホを見すぎた")
+    and srv.parse_event_write("昨日本読みすぎた") == ("本", "昨日本を読みすぎた")
+    and srv.parse_event_write("昨日音楽聞きすぎた") == ("音楽", "昨日音楽を聞きすぎた")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game928_object_excess_variants_ok:", game928_ok)
+
+# game929: completion compounds X-きった — `ケーキ食べきった`/`本読みきった` fell honest-None
+# while 食べ残した/食べかけた were registered (completion is the highest-frequency
+# auxiliary compound in self-log: finished eating/reading/watching)
+game929_ok = (
+    srv.parse_event_write("昨日ケーキ食べきった") == ("ケーキ", "昨日ケーキを食べきった")
+    and srv.parse_event_write("昨日本読みきった") == ("本", "昨日本を読みきった")
+    and srv.parse_event_write("昨日映画見きった") == ("映画", "昨日映画を見きった")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game929_completion_kitta_ok:", game929_ok)
+
+# game930: X-忘れる stem gap — `宿題やり忘れた` corrupted to topic `宿題やり`+verb `忘れた`
+# (stem-fusion nonsense: the standalone object frame greedily fused the compound stem
+# because やり忘れた was missing from the composite alternation). 見/聞き/読み/持ち/取り too.
+game930_ok = (
+    srv.parse_event_write("昨日宿題やり忘れた") == ("宿題", "昨日宿題をやり忘れた")
+    and srv.parse_event_write("昨日映画見忘れた") == ("映画", "昨日映画を見忘れた")
+    and srv.parse_event_write("昨日鍵忘れた") == ("鍵", "昨日鍵を忘れた")
+    and srv.parse_event_write("昨日傘忘れた") is not None
+)
+print("game930_wasureru_stems_ok:", game930_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9616,6 +9649,9 @@ result = {
     "game925_bare_cost_scanall_ok": game925_ok,
     "game926_timed_bare_cost_ok": game926_ok,
     "game927_composite_skip_objectless_excess_ok": game927_ok,
+    "game928_object_excess_variants_ok": game928_ok,
+    "game929_completion_kitta_ok": game929_ok,
+    "game930_wasureru_stems_ok": game930_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

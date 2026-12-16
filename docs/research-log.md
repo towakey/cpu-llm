@@ -5712,6 +5712,10 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #930: X-忘れる stem gap corruption
+- `宿題やり忘れた`→topic `宿題やり`+verb `忘れた` の stem-fusion nonsense corruption(#3767 comment documented class——composite alternation に やり忘れた が無いので standalone object frame が stem を topic に融合)。やり/見/聞き/読み/持ち/取り を補完。canonical は `昨日宿題をやり忘れた`——既存登録形と同じ妙味: `鍵忘れた` は object(忘物)、`宿題やり忘れた` は compound(実行忘れ)で semantics が違うが両方正しく parse。生産的クラスのため未登録 stem は残るが高頻度形は制圧
+- ai-chat #930/idXXX
+
 ## 2026-12-16 #929: completion compounds X-きった batch
 - `ケーキ食べきった`/`本読みきった`/`映画見きった` が全落ち——食べ残した/食べかけた は登録済みなのに completion(食べきる系は self-log 最高頻度の auxiliary compound: 読了/完食/視聴完了)が未登録だった。食べ/飲み/読み/見/書き/やり/使い +きった/きりました/切った/切りました を composite alternation に追加
 - ai-chat #929/idXXX

@@ -6054,6 +6054,21 @@ game866_ok = (
     and game866_companion == "友達と杵買わなきゃ。"
 )
 print("game866_companion_attributive_ok:", game866_ok)
+
+# game867: i-adjective attributive key strip in past-object frames — `昨日新しい靴買った`
+# indexed under `新しい靴`, but the yes/no oracle segments queries by index keys and the
+# query `靴買った？` never contains the adjective: acked write, unreachable memory. the
+# topic strips the leading adjective (canonical keeps the full object — same shape as
+# の-phrase head indexing)
+post("昨日新しい臼買った")
+game867_plain = post("臼買った？")
+game867_full = post("新しい臼買った？")
+game867_ok = (
+    srv.parse_event_write("昨日新しい臼買った") == ("臼", "昨日新しい臼を買った")
+    and game867_plain == "昨日新しい臼を買った。"
+    and game867_full == "昨日新しい臼を買った。"
+)
+print("game867_adjective_key_strip_ok:", game867_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8602,6 +8617,7 @@ result = {
     "game864_intensifier_strip_ok": game864_ok,
     "game865_trailing_particle_ok": game865_ok,
     "game866_companion_attributive_ok": game866_ok,
+    "game867_adjective_key_strip_ok": game867_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

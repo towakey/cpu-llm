@@ -2986,6 +2986,19 @@ def parse_event_write(content):
                 resolved = re.sub(re.escape(parsed[0]) + r"を", referent + "を", parsed[1], count=1)
                 return referent, resolved
         return None
+    # i-adjective attributive key strip: `新しい靴買った` indexed under `新しい靴` is a
+    # write-ack lying class — the yes/no oracle segments queries by index keys and the
+    # query (`靴買った？`) never contains the adjective, so the memory was invisible to
+    # its own natural query. strip the leading adjective from the topic only; the
+    # canonical keeps the full object, same shape as の-phrase head indexing. the
+    # canonical-containment check confines this to true attributive use
+    if parsed and parsed is not None:
+        for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい"):
+            if parsed[0].startswith(adj) and len(parsed[0]) > len(adj):
+                stripped_topic = parsed[0][len(adj):]
+                if adj + stripped_topic in parsed[1]:
+                    parsed = (stripped_topic, parsed[1])
+                break
     return parsed
 
 

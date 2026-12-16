@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #867: i-adjective attributive key strip(past-object frame 根治)
+
+#866 で発見した構造問題の根治: `昨日新しい靴買った` は ack するのに `靴買った？` が
+honest fallback——yes/no oracle が index key で query を segment するため、query に
+adjective を含まない限り memory は不可視だった(write-ack lying class)。retrieval 側には
+recall path 限定の suffix-matching が既存だったが、全 query path に効く write-side key
+strip を選択: parse wrapper の post-process で topic から leading i-adjective を剥がす
+(canonical は full object 保持——の-phrase head indexing と同じ設計 shape)。
+canonical-containment check で真の attributive use に限定。query 側も同じ wrapper を
+通るため対称性は自動的。`新しい靴買った？`/`靴買った？` 両方で full surface echo。
+
+movement に-frame 等の他 object 系 frame にも wrapper 経由で自動適用。suite+battery
+無退行は central post-process の安全性を裏付け。残 fusion 観測(次号): `XてからYなきゃ`
+adjunct(topic `スーパー寄ってから`)、past frame の てから は一部正しく処理済み
+(`薬飲んでから寝た`→topic 寝)で desire/nakya 固有の穴。
+
+event suite 1472 bool keys false 0(game867 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #866: companion/attributive fusion 修正(desire/nakya)
 
 desire/nakya object capture が全 pre-object adjunct の fusion bucket だった systematic

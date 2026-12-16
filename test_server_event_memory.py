@@ -5930,6 +5930,18 @@ game858_ok = (
     and "香炉買わなきゃ。" not in game858_post
 )
 print("game858_obligation_release_ok:", game858_ok)
+
+# game859: deadline obligation — `明日までにXなきゃ`/`明日までXなきゃ` fell to honest-None
+# (までに form) or fused `まで` into the topic (`明日まで数珠返さなきゃ` → topic `まで数珠`
+# corruption). the time group now consumes the deadline marker; surface stays verbatim
+post("明日までに万力買わなきゃ")
+game859_echo = post("万力買わなきゃ？")
+game859_ok = (
+    srv.parse_event_write("明日までに万力買わなきゃ") == ("万力", "明日までに万力買わなきゃ")
+    and srv.parse_event_write("明日まで数珠返さなきゃ") == ("数珠", "明日まで数珠返さなきゃ")
+    and game859_echo == "明日までに万力買わなきゃ。"
+)
+print("game859_deadline_obligation_ok:", game859_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8470,6 +8482,7 @@ result = {
     "game856_desire_coverage_ok": game856_ok,
     "game857_obligation_query_ok": game857_ok,
     "game858_obligation_release_ok": game858_ok,
+    "game859_deadline_obligation_ok": game859_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

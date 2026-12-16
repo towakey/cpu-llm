@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #859: deadline obligation(`明日までにXなきゃ`)開通 + までfusion corruption 修正
+
+`明日までにレポート出さなきゃ` は honest fallback、`明日まで数珠返さなきゃ` は worse——
+deadline marker `まで` が object capture に呑まれ topic `まで数珠` の non-word fusion
+corruption(write-ack lying class: 自分の verbatim query から到達不能)。nakya/desire 両
+frame の time group が `(?:までに|まで)?` を consume するように修正。surface verbatim
+保持、deadline は時間推論には未使用(9999 sort のまま——deadline-aware sort は設計級)。
+1回目の battery は evalenv.sh 未 source で CHECKPOINT が width96 fallback し scaling
+失敗——手順ミスで再実行、正環境では全 green。
+
+chaos probe の並行発見(backlog 記録、次号対応):
+- nakya frame に adverb strip 無し——`絶対牛乳買わなきゃ`→topic `絶対牛乳` fusion(#853 desire と同型)
+- **`X行きたくなくなった` 三重 broken**——なくなった frame が `沖縄行きたくがなくなった`
+  garbage canonical+topic `沖縄行きたく` に corrupt、cancel 効かず stale desire echo 継続
+- **`食べたいものある？`→`その予定は覚えていません`**——desire 存在下で misleading denial
+- `温泉行くのはやめた`/bare `やっぱり行きたくない` desire cancel 未到達(coverage)
+- past desire `行きたかった`(honest-None=安全側)
+
+event suite 1464 bool keys false 0(game859 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #858: obligation release cancel(`やっぱりXなくていい`)
 
 obligation lifecycle gap の1つを閉鎖。`やっぱり牛乳買わなくていい`/`もう歯医者行かなくていい`

@@ -3886,7 +3886,7 @@ def _parse_event_write_impl(content):
     # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the
     # dedicated desire query. timeless is fine: a wish is not date-bound
     desire = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?)?"
         r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
@@ -3926,7 +3926,7 @@ def _parse_event_write_impl(content):
     # common everyday pending-task form. negative stems are lexicon-dependent, so enumerated.
     # surface verbatim: the obligation reading stays truthful (we do not claim a settled plan)
     nakya = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に)?)?"
         r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,

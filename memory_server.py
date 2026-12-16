@@ -8358,6 +8358,17 @@ def event_compound_topics(event):
     action = event[boundary + 1:]
     main_topic = event[:boundary]
     main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
+    # noun-list coordination (`卵と牛乳とパンを買った`): the event is one shopping surface but
+    # every element is a truthful retrieval key — without this the list fuses into a single
+    # index key and `卵買った？` dead-ends (write-ack lying). 2+と chains only: a single と is
+    # companion-ambiguous (`友達と映画` must never split), and a chain led by a companion noun
+    # (`友達と家族と映画`) is companion-first coordination, not an object list
+    list_elements = []
+    if main_topic.count("と") >= 2:
+        elements = [element for element in main_topic.split("と") if element]
+        if len(elements) >= 2 and all(not re.search(r"[でにへをがは、。]", element) for element in elements):
+            if not re.match(r"^(?:" + EVENT_COMPANION_CORE + r")$", elements[0]):
+                list_elements = elements
     raw_topics = re.findall(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?([^を、。]{1,15})を", action)
     topics = []
     for topic in raw_topics:
@@ -8374,6 +8385,9 @@ def event_compound_topics(event):
             continue
         if topic != main_topic and topic not in topics:
             topics.append(topic)
+    for element in list_elements:
+        if element != main_topic and element not in topics:
+            topics.append(element)
     chain_parts = chained_intransitive_action_parts(action)
     if chain_parts and chain_parts[3]:
         chain_topic = chain_parts[0]
@@ -9358,6 +9372,16 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         early_query_rest = query_event[len(event_time_prefix(query_event)):]
         if transitivity_normalized_flat(early_event_rest) == transitivity_normalized_flat(early_query_rest):
             return True
+        # noun-list object leniency (`卵と牛乳とパンを買った` stored, `卵買った？` queried):
+        # the list event IS the purchase of each element and the echo answers with the
+        # verbatim list surface either way — reducing the stored object to the queried
+        # element is truthful, same design as the place-adjunct leniency. the compound
+        # index already keys the event under each element; this is the matcher half
+        list_object = re.fullmatch(r"(?P<object>[^を]{2,30})を(?P<action>.+)", early_event_rest)
+        if list_object and "と" in list_object.group("object") and topic in list_object.group("object").split("と"):
+            reduced = topic + "を" + list_object.group("action")
+            if transitivity_normalized_flat(reduced) == transitivity_normalized_flat(early_query_rest):
+                return True
     query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or suru_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
     chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event) or suru_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)

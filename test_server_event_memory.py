@@ -7936,6 +7936,27 @@ game995_ok = (
 )
 print("game995_medial_kedo_chain_ok:", game995_ok)
 
+
+# #996: noun-list object retrieval — `卵と牛乳とパン買った` fused into a single index key
+# and `卵買った？` dead-ended (write-ack lying). two halves: compound indexing keys the one
+# shopping surface under each と-element (2+と chains only — single と is companion-ambiguous,
+# companion-led chains never split), and the matcher reduces the stored object to the queried
+# element (the echo answers with the verbatim list surface either way — truthful)
+post("昨日蒟蒻と豆苗と柿を買った")
+game996_kon = post("蒟蒻買った？")
+game996_nae = post("豆苗買った？")
+game996_kaki = post("柿買った？")
+game996_absent = post("大根買った？")
+game996_ok = (
+    "蒟蒻と豆苗と柿を買った" in game996_kon
+    and "蒟蒻と豆苗と柿を買った" in game996_nae
+    and "蒟蒻と豆苗と柿を買った" in game996_kaki
+    and "蒟蒻" not in game996_absent
+    and srv.event_compound_topics("蒟蒻と豆苗と柿を買った") == ["蒟蒻", "豆苗", "柿"]
+    and srv.event_compound_topics("友達と映画を見た") == []
+)
+print("game996_noun_list_retrieval_ok:", game996_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10621,6 +10642,7 @@ result = {
     "game993_polite_past_query_ok": game993_ok,
     "game994_ack_kedo_strip_ok": game994_ok,
     "game995_medial_kedo_chain_ok": game995_ok,
+    "game996_noun_list_retrieval_ok": game996_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

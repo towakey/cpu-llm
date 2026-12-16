@@ -11,6 +11,7 @@
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - backlog: excess-form plain query leniency——`昨日ビール飲みすぎた` の memory が `昨日ビール飲んだ？` plain query に到達しない(excess-form query は到達)。excess は plain action を含意するが godan stem→past 復元が曖昧で design 級。三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption
 - backlog: wo-drop purpose-form object fusion——`明日映画見に行く` は topic `映画見` に融合し query 到達不能(write-ack lying)。`を` 版は開通済みで object boundary 検出(verb stem lexicon との longest match)が必要な design 級。`映画ばかり見た` の topic 融合も同種 marginal。potential past(`見れた`/`泳げた`)は honest-None coverage
+- #996: noun-list retrieval——`卵と牛乳とパン買った` の write-ack lying を compound indexing(2+と chain のみ)+matcher list-reduction で開通。`いや、来なくなった` stale plan(design-level 既知)と fragmentary `あとXも` は backlog ai-chat #996/idPENDING
 - #995: medial けど chain——`映画見たんだけどめっちゃ良かった` を boundary split で開通。eval attachment(#984)との composition で新規ロジックほぼゼロ。suru-activity eval compose は既存 frame 制約で scope 外 ai-chat #995/id907
 - #994: chaos write-loss batch——`うんさっき買った` ack prefix fusion corruption(write-ack lying)修正+trailing けど/なんだけど strip で plan write loss 開通。medial けど chain/clock-spec copula/companion copula/greeting multi は backlog ai-chat #994/id906
 - #993: polite past query——`映画を見ましたか` を lexicon-pair reverse map(447 pairs)で開通。gate は terminal か/？ で write shape 保護、unmapped verb は honest-None。negative/future polite は残件 ai-chat #993/id905

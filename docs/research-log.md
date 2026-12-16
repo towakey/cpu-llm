@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #996: noun-list object retrieval(卵と牛乳とパン買った)
+
+- 問い: shopping list write `卵と牛乳とパン買った` が fused topic `卵と牛乳とパン` に index され `卵買った？` が dead-end する write-ack lying(chaos round2 発見)を開通できるか
+- 設計: 2 halves の composition——(1)compound indexing は te-chain と同じ design で1 surface を各 と-element に key(2+と chains のみ——single と は companion-ambiguous、companion-led chain は split しない conservative gate)、(2)matcher は stored object を queried element に reduce して比較——echo は verbatim list surface を返すので truthful(place-adjunct leniency と同じ design)
+- chaos round2 の残り発見(backlog): (1)`いや、来なくなった` cancel ack するのに旧 plan echo 残存——contradictory-plan supersede の design-level 既知件の実害確認、(2)`あとトイレットペーパーも` fragmentary shopping addition は discourse 依存で深い、(3)`午後は買い物行ってくる` 行ってくる future 未対応
+- 検証: game996 fixture(蒟蒻/豆苗/柿——exact-string pin で collision 回避)、`卵買った？`→`卵と牛乳とパンを買った。` truthful echo、非要素は honest dead-end。suite/battery 無退行
+
 ## 2026-12-16 #995: medial contrastive connective chain(んだけど)
 
 - 問い: `昨日映画見たんだけどめっちゃ良かった` の medial けど chain が両 clause 喪失する問題を開通できるか(#994 chaos 副次発見の closure)

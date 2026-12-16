@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#909時点)
+## 最新状態(2026-12-16、#911時点)
 
+- #910: measure-fusion guard(ベンチプレス60kg fusion 遮断)+te-fragment guard(転んで-chain fragment canonical 遮断)。event suite 1514 keys。ai-chat #910/idXXX
+- #911: relative-day redate 開通(やっぱり明後日に変わった——time_target_date の relative-day+に latent gap)。event suite 1515 keys false 0。ai-chat #911/idXXX
 - #909: が-full existence leading-adjunct extraction(`授業で漢字のテストがあった`の write-ack corruption 根治)。bare query matcher leniency gap は design-level backlog。event suite 1513 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #909/id827
 - #908: 急に/突然 lead-adverb fusion 修正(write-ack corruption)。event suite 1513 keys、同上。ai-chat #908/id826
 - #907: **bare-weekday redate past-collapse 修正(重大 corruption)**——`やっぱり水曜に変わった`が plan を今日/過去に移動させ write-ack lying+wrong-date。future invariant で週 bump。event suite 1513 keys、同上。ai-chat #907/id825

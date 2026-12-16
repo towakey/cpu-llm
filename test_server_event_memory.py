@@ -6759,6 +6759,33 @@ game909_ok = (
     and "授業で" in game909_parse[1]
 )
 print("game909_existence_adjunct_ok:", game909_ok)
+
+# game910: measure-complement fusion guard — `ベンチプレス60kg上がった` fused the weight
+# into the occurrence subject (`ベンチプレス60kgが上がった` nonsense canonical + unreachable
+# index key — write-ack corruption). measure complements have no truthful occurrence-frame
+# representation, so honest-None. real noun topics must stay unaffected
+game910_ok = (
+    srv.parse_event_write("昨日ベンチプレス60kg上がった") is None
+    and srv.parse_event_write("ベンチプレス60kg上がった") is None
+    and srv.parse_event_write("昨日血圧が上がった") is not None
+    and srv.parse_event_write("昨日テストがあった") is not None
+    # te-fragment corruption guard: unregistered chain-lead verbs fragmented into the object
+    # capture (`昨日転んで膝を怪我した` -> topic `んで膝`, canonical nonsense). honest-None now
+    and srv.parse_event_write("昨日転んで膝を怪我した") is None
+    and srv.parse_event_write("昨日膝を怪我した") is not None
+)
+print("game910_measure_fusion_guard_ok:", game910_ok)
+
+# game911: relative-day redate (`やっぱり明後日に変わった`) — the time pattern captures the
+# particle (`明後日に`) and time_target_date returned None for relative-day+に, so the whole
+# redate fell honest-None even though the candidate scan was fine. trailing に now strips
+# before resolution. the moved plan must vanish from the old day and appear on the new one
+post("明日御歳暮が届く予定")
+post("やっぱり明後日に変わった")
+game911_old = post("明日何かある？")
+game911_new = post("明後日何かある？")
+game911_ok = "御歳暮" not in game911_old and "御歳暮" in game911_new
+print("game911_relative_day_redate_ok:", game911_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9358,6 +9385,8 @@ result = {
     "game907_redate_past_collapse_ok": game907_ok,
     "game908_sudden_adverb_ok": game908_ok,
     "game909_existence_adjunct_ok": game909_ok,
+    "game910_measure_fusion_guard_ok": game910_ok,
+    "game911_relative_day_redate_ok": game911_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

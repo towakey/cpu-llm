@@ -5712,6 +5712,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #910/#911: measure-fusion guard、te-fragment guard、relative-day redate
+- #910 measure-fusion guard: `ベンチプレス60kg上がった` が occurrence frame に topic=`ベンチプレス60kg` で入り write-ack lying。measure(kg/g/点/cm/m/歳/倍)終わりの topic を honest-None 化。併せて te-fragment guard——`昨日転んで膝を怪我した` が topic=`んで膝` の fragment canonical になる corruption を `んで` 始まり topic の拒否で遮断(連鎖 te-chain の設計級 coverage は残る)
+- #911 relative-day redate: `明日荷物が届く予定`+`やっぱり明後日に変わった` が全落ち。原因は time pattern が particle 込みで `明後日に` を捕捉し、time_target_date が weekday+には対応するが relative-day+に は None を返す不整合。parse_postponement で trailing に strip。曜日 redate は元々動いていた latent gap
+- 検証: event suite 1515 bool keys false 0(game910 measure/te guard・game911 redate 追加)、correction 202/count 115/weekmonth 22 false 0、realworld 82/82、crowding 20/20+7/7、reliability ALL PASSED、scaling 49/49。ai-chat #910/911/idXXX
+- probe backlog 追加: 全然寝れなかった(potential-negative sleep)、X時間待った(duration object)、朝見つかった(subjectless occurrence の意味論的限界——honest だが standalone 無意味)
+
 ## 2026-12-16 #906: object-quantity count correction 開通
 
 chaos probe で発見: `牛乳を買った` → `いや、2本買った`/`いや、2本だった` が全て

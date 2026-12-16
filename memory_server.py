@@ -1494,6 +1494,12 @@ def canonical_event_topic(topic):
         for adverb in ("も", "また"):
             if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
                 return None
+    # te-form fragments are never topic material: unregistered chain-lead verbs fragment
+    # mid-conjugation and the remainder fuses into the object capture (`昨日転んで膝を怪我した`
+    # -> topic `んで膝` + canonical `昨日んで膝を転怪我した` — total nonsense). no japanese noun
+    # starts with んで; rejecting converts the write to honest-None instead of corruption
+    if topic.startswith("んで"):
+        return None
     # quantity/manner words as bare topic are always frame-mismatch corruption (`ゆっくり走らなかった`
     # putting ゆっくり in topic position) — the positive frames capture these in the quantity
     # group, so a bare-topic hit never happens on a correct parse
@@ -3794,6 +3800,13 @@ def _parse_event_write_impl(content):
         # ending in 売り means bare 切れた matched and invented a 売り subject (`売りが切れた`
         # is nonsense). no real noun ending in 売り combines with 切れる
         if occurrence and occurrence.group("verb") in ("切れた", "切れました") and (occurrence_topic.endswith("売り") or occurrence_topic.endswith("品")):
+            occurrence = None
+        # measure-complement fusion (`ベンチプレス60kg上がった`): the weight/score is a measure
+        # complement, never part of the subject — fused into the topic it produces the nonsense
+        # canonical `ベンチプレス60kgが上がった` and an index key no query can reach (write-ack
+        # corruption). measure complements have no truthful representation in the occurrence
+        # frame, so honest-None beats corruption. narrow unit set keeps real noun topics safe
+        if occurrence and re.search(r"[0-9０-９]+(?:kg|キロ|キログラム|g|グラム|点|cm|センチ|m|メートル|歳|倍)$", occurrence_topic):
             occurrence = None
     if occurrence:
         # leading place adjunct (`コンビニで荷物が届いた`): で is not in the topic charset's
@@ -6350,7 +6363,11 @@ def parse_postponement(content):
         p_newtime = None
         p_date = None
     else:
-        p_newtime = canonical_time_word(postpone.group("newtime"), future=True)
+        # trailing に strip: the time pattern captures the particle (`明後日に`), and while
+        # weekday forms resolve through it, relative-day words do not — time_target_date
+        # (`明後日に`) is None and the whole redate falls honest-None even though the candidate
+        # scan is fine. the particle is never part of the canonical surface anyway
+        p_newtime = canonical_time_word(re.sub(r"に$", "", postpone.group("newtime")), future=True)
         p_dates = weekend_range_dates(p_newtime)
         if not p_dates:
             singular = time_target_date(p_newtime, future=True)

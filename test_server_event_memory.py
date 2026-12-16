@@ -7537,6 +7537,36 @@ game968_ok = (
     and not any("砂浴微妙だった" in e for e in game968_idx.get("砂浴", []))
 )
 print("game968_smprev_question_transparency_ok:", game968_ok)
+
+# #969: excess-eval write coverage — `昨日ケーキ甘すぎた`/`昨日会議長すぎた` fell honest-None
+# while being everyday self-log content. excess forms derive mechanically from the i-adj
+# lemmas (かった→すぎた); sensation overlaps stay guarded particle-less
+post("昨日水ようかん甘すぎた")
+game969_corr = post("いや、甘かった")
+game969_echo = post("昨日水ようかんどうだった？")
+game969_idx = srv.experience_index
+game969_ok = (
+    game969_corr.startswith("はい")
+    and any("水ようかん甘かった" in e for e in game969_idx.get("水ようかん", []))
+    and "水ようかん甘かった" in game969_echo
+    and not any("甘すぎた" in e for e in game969_idx.get("水ようかん", []))
+    and srv.parse_event_write("昨日水ようかん甘すぎた") == ("水ようかん", "昨日水ようかん甘すぎた")
+)
+print("game969_excess_eval_ok:", game969_ok)
+
+# #970: colloquial family companion fusion — `嫁と買い物行った` indexed under fused key
+# `嫁と買い物`, `旦那と出かけた` canonicalized the nonsense `旦那とに出かけた` (write-ack
+# lying). companion lexicon carries 夫/妻 but not the dominant colloquial registers
+post("昨日嫁と潮干狩り行った")
+game970_echo = post("昨日潮干狩り行った？")
+game970_idx = srv.experience_index
+game970_ok = (
+    any("嫁と潮干狩りに行った" in e for e in game970_idx.get("潮干狩り", []))
+    and "潮干狩り" in game970_echo
+    and "嫁と潮干狩り" not in game970_idx
+    and srv.parse_event_write("昨日旦那と出かけた") == ("出かけ", "昨日旦那と出かけた")
+)
+print("game970_colloquial_companion_ok:", game970_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10195,6 +10225,8 @@ result = {
     "game966_manner_adverb_ni_drop_ok": game966_ok,
     "game967_naeval_copula_ok": game967_ok,
     "game968_smprev_question_transparency_ok": game968_ok,
+    "game969_excess_eval_ok": game969_ok,
+    "game970_colloquial_companion_ok": game970_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

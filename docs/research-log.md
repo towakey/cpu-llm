@@ -5714,6 +5714,10 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #970: colloquial family companion fusion corruption 修正
+- chaos probe で発見: `嫁と買い物行った` が fused key `嫁と買い物` に、`旦那と出かけた` が canonical `旦那とに出かけた`(と+に particle collision nonsense)に write-ack lying。companion lexicon は 夫/妻 登録済みだが dominant colloquial register(嫁/旦那/親父/義母/義父/奥さん/主人等)が欠落——家族 companion は日常最高頻度域。positional extraction なので追加は安全
+- ai-chat #970/idXXX
+
 ## 2026-12-16 #969: excess-eval write coverage 開通
 - `昨日ケーキ甘すぎた`/`昨日会議長すぎた`/`昨日人多すぎた` が全て honest-None——日常 self-log の高頻度形。excess form は i-adj lemma から機械派生(かった→すぎた)し EVAL_ADJ_WRITE_LEXICON として write/correction 両経路で共用(drift 防止)。sensation overlap(痛すぎた/重すぎた等)は particle-less で guard 維持——ep-form(`荷物は重すぎた`)は開通。correction `いや、甘かった` も完通。residual: na-adj excess(微妙すぎた)は未派生、`ちょうどよかった` は lexicon 外
 - ai-chat #969/idXXX

@@ -3,10 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#969時点)
+## 最新状態(2026-12-16、#970時点)
 
+- #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/idXXX
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/idXXX
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(chaos970 発見): correction mis-targeting interaction——counter-first write rejection(`3個卵買った` honest-None、#887 設計)と組み合わさると、user の count correction `いや、5個だった` が failed write ではなく直前の無関係 write(牛乳)に insertion 適用され semantic corruption(`牛乳を5個買った`)。root fix は counter-first coverage か insertion-requires-existing-slot の制約だが、後者は add-info correction を潰す trade-off——design-level
 - backlog追加(#968 調査): single-message client で write→query→correction が honest 全落ち——SM bridge が question を透過しない構造。修正は bare-correction block と specialized correction path の発火順序を含む correction routing 再設計が必要な design-level
 - #967: na-eval copula steal corruption(`温泉最高だった`→fused key `温泉最高`+correction 後 false denial lying——copula 内 re-split)。ai-chat #967/id885
 - #966: manner-adverb ni-drop corruption root fix(`ぴったり間に合った`→adverb key——canonical_event_topic exact-reject、strip は copula drift リスクで不採用)。ai-chat #966/id884

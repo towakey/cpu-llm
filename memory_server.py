@@ -724,7 +724,7 @@ EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|
 EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
-    "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート",
+    "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート", "嫁", "旦那", "親父", "義母", "義父", "義姉", "義兄", "義弟", "義妹", "奥さん", "主人", "嫁さん", "うちの人", "カミさん",
     "部長", "課長", "社長", "取引先", "担当者",
     # kanji variants (`幼馴染` — the list already had ひらがな 幼なじみ) and collective
     # relations (`両親`/`兄弟`/`姉妹`/`同期`/`親戚`) — high-frequency in real speech
@@ -741,6 +741,10 @@ EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
+EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
+EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
+EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
+EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_ADJS + tuple(a[:-3] + "すぎた" for a in EVAL_SENSATION_ADJS if a.endswith("かった"))
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
@@ -4247,7 +4251,7 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
     # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)?(?P<adj>" + EVAL_ADJ_LEXICON + r")(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)?(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -4268,7 +4272,7 @@ def _parse_event_write_impl(content):
         elif not topic_eval.group("ep"):
             if canonical_event_topic(topic_eval.group("topic")) is None:
                 topic_eval = None
-            elif topic_eval.group("adj") in ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった"):
+            elif topic_eval.group("adj") in EVAL_SENSATION_WRITE_ADJS:
                 topic_eval = None
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
@@ -7002,12 +7006,12 @@ def parse_event_correction(content):
     # eval kept echoing. exactly one eval adjective in the write-adjacent event gets rewritten
     # — same slot-rewrite shape as the bare clock/amount corrections. identical adjective is
     # a no-op, non-eval events fall through
-    bare_adj = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_LEXICON + r")(?:。|$)", raw_rest)
+    bare_adj = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:。|$)", raw_rest)
     if bare_adj and DISCOURSE_WRITE_ADJACENT_EVENT:
         bj_event = DISCOURSE_WRITE_ADJACENT_EVENT
         if not event_is_negative(bj_event):
             bj_new_adj = bare_adj.group("adj")
-            bj_existing = re.findall(EVAL_ADJ_LEXICON, bj_event)
+            bj_existing = re.findall(EVAL_ADJ_WRITE_LEXICON, bj_event)
             if len(bj_existing) == 1 and bj_existing[0] != bj_new_adj:
                 bj_new = bj_event.replace(bj_existing[0], bj_new_adj, 1)
                 if bj_new != bj_event:

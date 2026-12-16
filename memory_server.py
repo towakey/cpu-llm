@@ -3070,6 +3070,11 @@ def _parse_event_write_impl(content):
             content = re.sub(r"(?:よ|ね|わ|ぞ|ぜ|の)(。?)$", r"\g<1>", content)
     content = re.sub(r"なきゃいけない", "なきゃ", content)
     content = re.sub(r"^いつかは?[、]?", "", content)
+    # 中-deadline collapse: `今週中に`/`今日中` are deadline markers — `Xまでに` is the
+    # same meaning the frames already handle, so collapsing is meaning-preserving (not
+    # mere nuance-loss). without it bare `今週中X` corrupts (topic `中X`) and the に-forms
+    # fall honest-None
+    content = re.sub(r"(今日|今週|今月|今年|明日)中(?:に)?", r"\g<1>までに", content)
     content = re.sub(r"なくっ?ちゃ(。?)$", r"なきゃ\g<1>", content)
     content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)

@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #882: 中-deadline collapse
+
+`今週中にX`/`今日中X` は deadline marker で `Xまでに` と同義——frame が扱える
+形への collapse は意味保存(nuance-loss ではない)。collapse 無しでは bare `今週中X`
+が corruption(topic `中X` —— write-ack lying)し に-forms は honest-None 落ちだった。
+(今日|今週|今月|今年|明日)中(に)? → までに の normalization collapse で修正。
+
+event suite 1487 bool keys false 0(game882 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #881: occasion/conditional adjunct fusion 修正
 
 `有給で沖縄行きたい`/`暇なときX`/`給料出たらX` —— occasion/conditional adjunct が

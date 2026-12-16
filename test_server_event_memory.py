@@ -6279,6 +6279,20 @@ game881_ok = (
     and game881_echo == "給料出たら印鑑買わなきゃ。"
 )
 print("game881_occasion_adjunct_ok:", game881_ok)
+
+# game882: 中-deadline collapse — `今週中にX`/`今日中X` are deadline markers meaning "by
+# end of X", identical in effect to `Xまでに` which the frames already handle. without the
+# collapse bare `今週中X` corrupted (topic `中X` — write-ack lying) and the に-forms fell
+# honest-None
+post("今週中に朱肉買わなきゃ")
+game882_echo = post("朱肉買わなきゃ？")
+game882_ok = (
+    srv.parse_event_write("今週中に朱肉買わなきゃ") == ("朱肉", "今週までに朱肉買わなきゃ")
+    and srv.parse_event_write("今日中レポート出さなきゃ") == ("レポート", "今日までにレポート出さなきゃ")
+    and srv.parse_event_write("今月中に牛乳買わなきゃ") == ("牛乳", "今月までに牛乳買わなきゃ")
+    and "朱肉" in game882_echo and "覚えていません" not in game882_echo
+)
+print("game882_chu_deadline_ok:", game882_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8842,6 +8856,7 @@ result = {
     "game879_cancel_adjunct_ok": game879_ok,
     "game880_trailing_no_stem_ok": game880_ok,
     "game881_occasion_adjunct_ok": game881_ok,
+    "game882_chu_deadline_ok": game882_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

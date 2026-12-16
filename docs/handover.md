@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#881時点)
+## 最新状態(2026-12-16、#882時点)
 
+- #882: 中-deadline collapse(今週中に/今日中→Xまでに)——bare形corruption根治+に-form開通。event suite 1487 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #882/id未
 - #881: occasion/conditional adjunct fusion(有給で/暇なとき/たら-conditional/いつか)根治——たら系列はguarded regex+ noun 保護pin。event suite 1486 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #881/id800
 - #880: trailing-の fragment(#869 mirror)+キャンセルし stem。次号: conditional/occasion adjunct fusion(有給で/暇なとき/たら-conditional)。event suite 1485 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #880/id799
 - #879: cancel-form adjunct strip——`Xなんかいらなくなった` silent cancel miss 修正、5 cancel handler に strip_cancel_obj 適用。completion supersede は verb-family 必要な設計級と live 確認(deferred 妥当)。event suite 1484 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #879/id798

@@ -4151,6 +4151,12 @@ def _parse_event_write_impl(content):
         ppanashi = re.match(r"^(?P<noun>.+?)(?:つけ|開け|あけ|出し|消し|置き|入れ|挿し|繋ぎ|つなぎ|放し|かけ|閉め|しめ|開け)っぱなし$", copula_topic)
         if ppanashi:
             copula_topic = ppanashi.group("noun")
+        # pure quantity topics (`3杯だった`/`3000円だった`/`2時間だった` without a subject) are
+        # never standalone events — they surface when a bare count/amount correction misses
+        # its target in crowded discourse and falls through to a write, creating a phantom
+        # nonsense memory while the user believes the correction landed (false-ack lying)
+        if re.fullmatch(r"[0-9０-９一二三四五六七八九十百千万]+(?:杯|個|円|万円|時間|分間|分|回|人|本|枚|匹|頭|羽|曲|食|台|件|歳|才|キロ|グラム|kg|km|m|L|ml|g)(?:だけ|のみ)?", copula_topic):
+            return None
         return copula_topic, canonicalize_surface_time(normalized, copula_state.group("time"), False)
     # bare adjective state `昨日は忙しかった` — first-person experiential state, no topic noun.
     # lexicon enumerated; surface verbatim. past forms only (present is a current state)

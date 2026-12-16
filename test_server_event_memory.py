@@ -7228,6 +7228,19 @@ game946_ok = (
     and "覚えていません" in game946_absent
 )
 print("game946_future_clock_query_ok:", game946_ok)
+
+# game947: copula_state quantity-topic phantom memory — a bare count correction missing its
+# target in crowded discourse fell through to a standalone write (`昨日3杯だった` indexed
+# under `3杯`), acking while the stale original persisted — false-ack lying + phantom memory
+game947_write = srv.parse_event_write("昨日3杯だった")
+game947_write2 = srv.parse_event_write("昨日3000円だった")
+game947_legit = srv.parse_event_write("昨日満員電車だった")
+game947_ok = (
+    game947_write is None
+    and game947_write2 is None
+    and game947_legit is not None
+)
+print("game947_quantity_copula_guard_ok:", game947_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9864,6 +9877,7 @@ result = {
     "game944_existence_clock_fusion_ok": game944_ok,
     "game945_suru_future_mo_fusion_ok": game945_ok,
     "game946_future_clock_query_ok": game946_ok,
+    "game947_quantity_copula_guard_ok": game947_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

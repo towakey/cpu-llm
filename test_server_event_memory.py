@@ -5860,6 +5860,22 @@ game853_ok = (
     and "早く" not in srv.experience_index
 )
 print("game853_desire_adverb_ok:", game853_ok)
+
+# game854: casual-query manner adjunct strip — `映画一人で見た？` fabricated verb-fragment
+# topic `見` and denied `見の経験はまだ覚えていません` (garbage+misleading double broken)
+# while memory existed. the strip converges the query to the known-good plain form; the
+# echo carries the truthful companion surface either way (same design as question-word strips)
+post("昨日独楽を友達と渋谷で見た")
+game854_mid = post("独楽一人で見た？")
+game854_lead = post("一人で独楽見た？")
+post("まだ羽子板買ってない")
+game854_negative = post("羽子板一人で買ってない？")
+game854_ok = (
+    game854_mid == "昨日独楽を友達と渋谷で見た。"
+    and game854_lead == "昨日独楽を友達と渋谷で見た。"
+    and game854_negative == "羽子板を買ってない。"
+)
+print("game854_manner_adjunct_ok:", game854_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8385,6 +8401,7 @@ result = {
     "game831_teneg_table_ok": game831_ok,
     "game852_desire_query_ok": game852_ok,
     "game853_desire_adverb_ok": game853_ok,
+    "game854_manner_adjunct_ok": game854_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

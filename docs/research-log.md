@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #854: casual-query manner adjunct strip(`映画一人で見た？` garbage topic+misleading denial 二重 broken)
+
+user-listed backlog の大物。`映画一人で見た？` が objectless write reparse で adjunct を
+segment できず verb-fragment topic `見` を抽出し `見の経験はまだ覚えていません` の
+garbage denial+misleading を返していた——memory `映画を友達と渋谷で見た` 存在下で。
+positive/negative 両 casual query preprocessing に manner adjunct strip
+([数]人で/みんなで/みんなと/家族で/一人っきりで/独りで)を追加し、query を既知 good の
+plain form に収束させる。echo は companion surface を保持するので strip で情報は失れない
+(question-word/hedge strip と同じ documented design)。mid(`映画一人で見た？`)・
+leading(`一人で映画見た？`)・を-form(`映画を一人で見た？`——adjunct mismatch で
+honest fallback だったのも strip で matcher 通過)・negative(`掃除一人でしてない？`)
+全形で truthful echo に。残りの bare-verb objectless(`一人で見た？`——topic 無し query)は
+stem-query 設計級 backlog のまま。
+
+event suite 1459 bool keys false 0(game854 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #853: desire manner-adverb fusion corruption 修正(`早く寝たい`→topic `早く`)
 
 desire frame の object capture が leading manner adverb を呑み込み、`早く寝たい`→topic `早く`、

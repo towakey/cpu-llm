@@ -7463,6 +7463,9 @@ def parse_negative_casual_event_query(content):
     # hedge particles (`納豆なんか食べなかった？`) — same class as the positive path: the hedge
     # broadens the question, the plain negative memory is a truthful answer
     probe = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて|だって|ぐらい|くらい|でも)(?=[^？]{0,15}(?:なかった|ませんでした|てない|ていない)$)", "", probe)
+    # manner adjuncts (`映画一人で見てない？`) — same strip as the positive path: unstripped
+    # the reparse fabricates a verb-fragment topic and denies memories that exist
+    probe = re.sub(r"(?:[一二三四五六七八九十]人で|みんなで|みんなと|家族で|一人っきりで|独りで)(?=[^？]{0,15}(?:なかった|ませんでした|てない|ていない)$)", "", probe)
     # aspect adverbs (`まだ宿題やってない？`/`宿題まだやってない？`): the write side strips these
     # only at sentence start, but the negative-query path prepends a frame (`昨日まだ…`) which
     # defeats that anchor and fuses the adverb into the topic — retrieval then denies a memory
@@ -7876,6 +7879,12 @@ def parse_positive_casual_event_query(content):
     # broadens the question but the plain event is a truthful answer — without stripping the
     # particle fabricates into the query surface and denies memories that exist (lying-class)
     content = re.sub(r"(?<=[^をはがにへ？\s、。])(?:なんか|とか|なんて|だって|ぐらい|くらい|でも)(?=[^？]{1,15}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
+    # manner adjuncts (`映画一人で見た？`/`みんなで行った？`): unstripped, the objectless write
+    # reparse cannot segment the adjunct and the query either fabricates a verb-fragment topic
+    # (`見`) — garbage denial for memories that exist — or falls to honest fallback. the echo
+    # carries the truthful companion surface either way, so stripping loses nothing: same
+    # design as the question-word/hedge strips above
+    content = re.sub(r"(?:[一二三四五六七八九十]人で|みんなで|みんなと|家族で|一人っきりで|独りで)(?=[^？]{0,12}(?:た|てる|ている|ました)(?:の)?(?:か)?？$)", "", content)
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point

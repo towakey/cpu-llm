@@ -5715,7 +5715,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 ## 2026-12-16 #916: evaluative-adjective batch(感覚・味覚・温度)
 - eval lexicon が感情・品質形容詞のみで、self-log の evaluative report を支配する感覚系が全落ち——`部屋が寒かった`/`湯がぬるかった`/`靴がきつかった`/`料理が辛かった` 等。温度(寒い/暑い/熱い/ぬるい/暖かい/涼しい)・触感(重い/軽い/きつい/緩い)・味覚(痛い/かゆい/苦い/辛い/甘い/酸っぱい/塩辛い)・環境(うるさい/静か/暗い/明るい)を一括追加。`痛かった` は symptom frame と重複するが topic 抽出が同形で一貫
 - corruption fuzz 12 ケースで **11/12 が truthful surface**——object/occurrence frame の corruption はほぼ枯渇。残りは compound-noun head retrieval(`風呂の湯`→`湯` query 不到達)等の design-level
-- 検証: event suite 1520 keys false 0(game916 追加: 加湿器がうるさかった eval wh-query echo)。ai-chat #916/idXXX
+- 検証: event suite 1520 keys false 0(game916 追加: 加湿器がうるさかった eval wh-query echo)。ai-chat #916/id834
 
 ## 2026-12-16 #915: season/first-time attributive strip + matcher leniency
 - chaos probe 発見: `今年初めての雪が降った` が write-ack lying——occurrence(symptom)frame が attributive 全体 `今年初めての雪` で index し bare-noun query `雪降った？` が denial。2点修正: (1)write-side——symptom frame は canonical_event_topic を bypass していたため frame 内で attributive strip を local 適用(surface は verbatim 保持)、(2)query-side——matcher に attributive strip 比較経路を追加(place-adjunct leniency と同設計、echo は verbatim で truthful)

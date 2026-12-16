@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#916時点)
 
-- #916: eval adjective batch(感覚・味覚・温度——寒かった/ぬるかった/きつかった/辛かった 等)。corruption fuzz 11/12 truthful で corruption 枯渇を確認。event suite 1520 keys。ai-chat #916/idXXX
+- #916: eval adjective batch(感覚・味覚・温度——寒かった/ぬるかった/きつかった/辛かった 等)。corruption fuzz 11/12 truthful で corruption 枯渇を確認。event suite 1520 keys。ai-chat #916/id834
 - #915: season attributive strip(今年初めての雪が降った の write-ack lying——index strip+matcher leniency 2点)。event suite 1519 keys。ai-chat #915/id833
 - #914: interval-adjunct reorder corruption 修正(10年ぶりに映画を見た→nonsense canonical)。久しぶりに surface 保持の副次改善。event suite 1518 keys。ai-chat #914/id832
 - #913: bare-muri cancel write-adjacency(複数 plan 下で やっぱり行けなくなった が全落ち——直前 write の plan を cancel)。event suite 1517 keys。ai-chat #913/id831

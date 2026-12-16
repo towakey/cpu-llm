@@ -3112,6 +3112,18 @@ def _parse_event_write_impl(content):
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
     # to 見 — compounds (観戦/観客/観光) never end in these conjugation endings so they pass
     content = re.sub(r"観(?=た|ました|る|ます|ない|なかった|て)", "見", content)
+    # interval-adjunct reorder (`10年ぶりに映画を見た` → `映画を10年ぶりに見た`): pre-object
+    # position corrupts — the object frame pulls the duration as a quantity adjacent to the
+    # verb and leaves `ぶりに` fused to the object (nonsense canonical `ぶりに映画を10年見た`,
+    # write-ack lying). japanese adjuncts reorder freely before the verb, so moving the whole
+    # adjunct after the object is meaning-preserving and converges onto the proven
+    # object-first path. 久しぶりに previously stripped from the surface entirely (nuance
+    # loss) — reordering preserves it
+    content = re.sub(
+        r"(?P<dur>(?:[0-9０-９一二三四五六七八九十]+(?:年|ヶ月|か月|週間|日|時間)|久し)ぶりに)(?P<obj>[^をはがにへ、。]{1,15}を)",
+        r"\g<obj>\g<dur>",
+        content,
+    )
     # mid-position completion adverbs (`レポートついに書いた`/`カレーやっと食べた`): the lead
     # strip covers string-start only, so mid-string the adverb fused into frame topics —
     # `レポートついに書いた` indexed under the garbage stem-topic `書き` (unreachable memory,
@@ -5988,6 +6000,17 @@ def parse_event_cancellation(content):
             for event in bm_events:
                 if event_is_future(event) or (stored_event_dates(event) and all(d >= current_date().isoformat() for d in stored_event_dates(event))):
                     bare_muri_candidates.append(event)
+        # write-adjacency disambiguation: when the immediately preceding message wrote a future
+        # plan, `やっぱり行けなくなった` as the very next utterance refers to it — the multi-plan
+        # exactly-one gate is for ambiguity across disconnected memories, not for ignoring the
+        # most salient referent in the conversation. same recency principle as #899 bare correction
+        if DISCOURSE_WRITE_ADJACENT_EVENT and DISCOURSE_WRITE_ADJACENT_EVENT in bare_muri_candidates:
+            adj_events = [e for e in bare_muri_candidates if future_surface_key(e) and future_surface_key(e) == future_surface_key(DISCOURSE_WRITE_ADJACENT_EVENT)]
+            if not adj_events:
+                adj_events = [DISCOURSE_WRITE_ADJACENT_EVENT]
+            adj_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+            if adj_topic:
+                return adj_topic, adj_events, None
         bare_muri_groups = {}
         for event in bare_muri_candidates:
             bare_muri_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)

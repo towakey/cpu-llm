@@ -6802,6 +6802,31 @@ game912_ok = (
     and srv.parse_event_write("昨日バスを待った") is not None
 )
 print("game912_wait_activity_ok:", game912_ok)
+
+# game913: bare-muri cancel write-adjacency (`やっぱり行けなくなった` right after writing a
+# plan) — with two future plans in memory the exactly-one gate fired and the cancel fell
+# honest-None even though the immediately preceding write is the salient referent. adjacency
+# preference now cancels the just-written plan; the unrelated plan must survive
+post("明日玉ねぎを買う")
+post("明日車検の予約")
+post("やっぱり行けなくなった")
+game913_after = post("明日何かある？")
+game913_ok = "車検" not in game913_after and "玉ねぎ" in game913_after
+print("game913_muri_cancel_adjacency_ok:", game913_ok)
+
+# game914: interval-adjunct reorder (`10年ぶりに映画を見た`) — pre-object position corrupted
+# into nonsense canonical `ぶりに映画を10年見た` (write-ack lying). reordering after the
+# object is meaning-preserving and also preserves 久しぶりに (previously stripped). the
+# reordered canonical must keep the adjunct before the verb and echo under object queries
+post("昨日10年ぶりに煎茶を飲んだ")
+game914_q = post("昨日煎茶飲んだ？")
+game914_ok = (
+    "煎茶を10年ぶりに飲んだ" in game914_q
+    and srv.parse_event_write("昨日久しぶりに映画を見た") == ("映画", "昨日映画を久しぶりに見た")
+    and srv.parse_event_write("昨日10年ぶりに映画を見た") == ("映画", "昨日映画を10年ぶりに見た")
+    and srv.parse_event_write("昨日映画を見た") == ("映画", "昨日映画を見た")
+)
+print("game914_interval_adjunct_reorder_ok:", game914_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9404,6 +9429,8 @@ result = {
     "game910_measure_fusion_guard_ok": game910_ok,
     "game911_relative_day_redate_ok": game911_ok,
     "game912_wait_activity_ok": game912_ok,
+    "game913_muri_cancel_adjacency_ok": game913_ok,
+    "game914_interval_adjunct_reorder_ok": game914_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

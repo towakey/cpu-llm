@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #897: copula-plan yes/no reachability 3点修正
+
+`明日9時にミーティング` write 後 `ミーティングある？` が denial だった write-ack lying class の根治:
+1. **fused-verb ある strip** —— future yes/no の verb `Xある` は copula-plan surface(ある を含まない)に
+   決して match しない。len>=4 の fused 形のみ ある を剥がして noun match(分かる/かかる 等の
+   真の -aru 動詞は温存)
+2. **clock-bearing copula event_is_future** —— `9時にミーティング` は clock adjunct が enum
+   fullmatch を妨げ future scan 全般から不可視だった。clock strip で開通
+3. **bare weekday timed query** —— `金曜飲み会ある？`/`がある？` が time pattern 不在で
+   parse 不能。existence/future yes/no 両 parser に weekday alternative 追加(write 側 #896 と対称)
+
+event suite 1502 bool keys false 0(game897 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #896: bare weekday existence 双方向 + が-drop frame の latent 方向 bug 根治
 
 `金曜飲み会ある`/`金曜飲み会あった` —— tense-directed 解決(ある→forward/あった→backward)。

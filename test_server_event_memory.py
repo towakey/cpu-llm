@@ -6527,6 +6527,23 @@ game896_parse = (
     and game896_fwd != game896_bwd
 )
 print("game896_bare_weekday_existence_ok:", game896_parse)
+
+# game897: copula-plan yes/no reachability — `合コンある？` must echo a written copula plan
+# (fused-verb ある strip + clock-bearing copula events visible to future scans), and bare
+# weekday timed queries (`土曜合コンある？`) resolve forward. negatives stay honest
+game897a = post("明日9時に合コン")
+game897b = post("合コンある？")
+game897c = post("明日合コンある？")
+game897d = post("土曜合コンある？")
+game897e = post("食事会ある？")
+game897_ok = (
+    game897b.startswith("はい")
+    and "合コン" in game897b
+    and game897c.startswith("はい")
+    and "覚えていません" in game897d
+    and "覚えていません" in game897e
+)
+print("game897_copula_yesno_ok:", game897_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9105,6 +9122,7 @@ result = {
     "game894_cross_topic_completion_ok": game894_ok,
     "game895_copula_plan_extension_ok": game895_parse and game895_echo_ok,
     "game896_bare_weekday_existence_ok": game896_parse,
+    "game897_copula_yesno_ok": game897_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

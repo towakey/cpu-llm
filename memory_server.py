@@ -1989,7 +1989,10 @@ def event_is_future(event):
     availability_rest = re.sub(r"(?:だ|です)$", "", rest.rstrip("。"))
     if availability_rest.endswith(("忙しい", "暇", "疲れている", "疲れています", "空いてる", "空いている", "空いています", "空いてます", "あいてる", "あいている", "あいています", "あいてます", "空いてない", "空いていない", "あいてない", "あいていない")):
         return True
-    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会|ミーティング|セミナー|イベント|ライブ|コンサート|試合|パーティー|パーティ|デート|食事会|合コン)(?:だ|です)?。?", rest):
+    # clock-bearing copula plans (`明日9時にミーティング`): the clock adjunct sits between the
+    # date prefix and the noun, hiding the whole event from every future-scan retrieval
+    copula_rest = re.sub(r"^(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?(?:に|から)?", "", rest)
+    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会|ミーティング|セミナー|イベント|ライブ|コンサート|試合|パーティー|パーティ|デート|食事会|合コン)(?:だ|です)?。?", copula_rest):
         return True
     return False
 
@@ -9012,7 +9015,9 @@ def availability_query_answer(time_word, target_date, negative=False):
 
 
 def parse_existence_yesno_query(content):
-    match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)がある(?:の)?[?？]", content.strip())
+    # bare weekday times mirror the write-side extension: `金曜飲み会ある？` resolves forward
+    # like any future existence question
+    match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)がある(?:の)?[?？]", content.strip())
     if not match:
         return None
     topic = match.group("topic")
@@ -9023,7 +9028,7 @@ def parse_existence_yesno_query(content):
 
 def parse_future_yesno_plan_query(content):
     match = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
+        r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",
         content.strip(),
     )
@@ -10110,7 +10115,15 @@ class Handler(BaseHTTPRequestHandler):
                             yn_flat = re.sub(r"[をにへがは]", "", event)
                             if yn_object and yn_object not in yn_flat:
                                 continue
-                            if yn_verb[:-1] not in yn_flat:
+                            # fused existence verbs (`ミーティングある？`): the real question is
+                            # whether a plan for the noun exists — copula-plan surfaces carry no
+                            # ある, so the full fused stem never matches and every copula plan is
+                            # denied in its own yes/no query. strip the trailing ある for fused
+                            # shapes (len>=4 keeps genuine -aru verbs like 分かる/かかる intact)
+                            yn_stem = yn_verb[:-1]
+                            if yn_verb.endswith("ある") and len(yn_verb) >= 4:
+                                yn_stem = yn_verb[:-2]
+                            if yn_stem not in yn_flat:
                                 continue
                             yn_matches.append(event)
                         if yn_matches:

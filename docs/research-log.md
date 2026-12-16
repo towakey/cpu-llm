@@ -5682,6 +5682,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #887: item-counter/measure-unit fusion corruption class 根治
+
+`卵1パック買った` → topic `卵1パック`、`水2L買った` → `水2L`、
+`ガソリン20リットル入れた` → `ガソリン20リットル` —— shopping log 最高頻度域の
+write-ack lying class。numeric quantity core が duration/distance counter のみ
+だったのを item counter(個/本/冊/枚/パック/丁/袋/曲/つ/種類/人前)+measure unit
+(グラム/リットル/単位記号)に拡張——extraction は pre-action 移動
+(`卵を1パック買った`)で文法的・意味保存。
+
+**guard 設計の精緻化**: counter compound 曖昧性(`二つ星`/`3本勝負`)は counter-first
+order にのみ存在する——object-first(`リンゴ3個`)は counter が object に後置する
+場合常にその object の quantity で曖昧性が構造的に存在しない。従来の blanket
+rejection を counter-first(時間詞 prefix 含む)限定に絞り、object-first は
+extraction へ。game787 pin は extraction 未実装時代の conservative rejection を
+固定していたため正当更新(extraction は厳密な上位互換)——pin コメントに理由記録。
+
+**scan-side 整合**: split_event_action_quantity の hardcoded counter list が
+リットル/グラム等を知らず、`牛乳を2リットル買った` が plain yes/no query から
+到達不能だった(write-ack lying の scan 半分)——shared core 参照に一元化。
+write/read 両側で同じ counter 集合を使う構造に。
+
+event suite 1492 bool keys false 0(game887 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #886: temporal-period noun object corruption 修正 + きっちり
 
 bare `月末払った`/`月初払った`/`年度末払った`/`月末使った` → canonical `月末を払った`

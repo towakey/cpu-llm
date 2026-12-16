@@ -708,7 +708,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km)"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:人前|時間半|時間|分間|分半|回|杯|分|キロメートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|km|kg|g|ml|cc|L)"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -2034,7 +2034,7 @@ def split_event_action_quantity(action):
             quantity = candidate
             action = action[len(candidate):]
             break
-    count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|杯|冊|個|枚|本|曲)", action)
+    count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, action)
     if not quantity and count_match:
         quantity = count_match.group(0)
         action = action[count_match.end():]
@@ -2045,7 +2045,7 @@ def split_event_action_quantity(action):
                 quantity = candidate
                 bare = bare[len(candidate):]
                 break
-        count_match = re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分|杯|冊|個|枚|本|曲)", bare)
+        count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, bare)
         if not quantity and count_match:
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
@@ -3246,8 +3246,19 @@ def _parse_event_write_impl(content):
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None
     # pre-object counters (`2杯コーヒーを`) otherwise fuse into the topic. they are ambiguous
-    # with counter compounds (`3本勝負を`), so reject rather than inventing a wrong object
-    if EVENT_OBJECT_COUNTER_RE.search(stripped_content.split("を", 1)[0]):
+    # with counter compounds (`3本勝負を`), so reject rather than inventing a wrong object.
+    # object-first order (`リンゴ3個買った`/`資料2つ作った`) is NOT ambiguous — a counter
+    # after the object is always that object's quantity — so the guard fires only when the
+    # counter leads the object segment; object-first forms flow into quantity extraction
+    # (the same parse the を-marked forms already get) instead of honest-None
+    # the ambiguity exists whenever the counter PRECEDES the object — at segment start or
+    # right after a leading time word (`昨日3冊本を読んだ`) — so the guard skips an optional
+    # time prefix before testing. object-first order (`リンゴ3個`) still extracts
+    counter_ambiguous = re.match(
+        r"(?:" + EVENT_TIME_PATTERN + r"[、は]?)?" + r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)",
+        stripped_content.split("を", 1)[0],
+    )
+    if counter_ambiguous:
         return None
     # bare daypart+に (`昼に散歩した`) implies today: without a canonical date the write is
     # accepted but no day query can ever retrieve it — a worse inconsistency than either

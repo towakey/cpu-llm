@@ -4385,10 +4385,14 @@ game786_ok = (
     and srv.parse_event_write("財布がなくなった") == ("財布", "財布がなくなった")
 )
 
-# game787: 種類 counter rejection——`薬3種類もらった` の wo-drop fusion(topic `薬3種類`——
-# retrieval 不能)を honest-None 化。を-present は quantity 正しく抽出済み
+# game787: 種類 counter——pin 更新(#887): 元pin は extraction 未実装時代の conservative
+# rejection(`薬3種類もらった` honest-None)を固定していた。object-first order は counter
+# compound 曖昧性が構造的に存在しない(counter が object に後置する場合は常にその object
+# の quantity——`二つ星` 型は counter-first のみ)ため、extraction は rejection の厳密な
+# 上位互換: 同じ意味・到達可能 memory で honest-None を返さない。counter-first
+# (`昨日3冊本を読んだ`)の rejection は object_counter_preobject_rejected pin が死守
 game787_ok = (
-    srv.parse_event_write("薬3種類もらった") is None
+    srv.parse_event_write("薬3種類もらった") == ("薬", "薬を3種類もらった")
     and srv.parse_event_write("薬を3種類もらった") == ("薬", "薬を3種類もらった")
     and srv.parse_event_write("コーヒー3杯飲んだ") == ("コーヒー", "コーヒーを3杯飲んだ")
 )
@@ -6360,6 +6364,29 @@ game886_ok = (
     and srv.parse_event_write("家賃払った") == ("家賃", "家賃を払った")
 )
 print("game886_temporal_noun_guard_ok:", game886_ok)
+
+# game887: item-counter/measure-unit fusion corruption — `卵1パック買った` indexed under
+# `卵1パック`, `水2L買った` under `水2L`, `ガソリン20リットル入れた` under
+# `ガソリン20リットル` — write-ack lying across the highest-frequency shopping domain.
+# the numeric quantity core only knew duration/distance counters. extended with item
+# counters (個/本/冊/枚/パック/丁/袋/曲/つ/種類/人前) and measure units
+# (グラム/リットル/単位記号) — extraction moves them pre-action (`卵を1パック買った`),
+# grammatical and meaning-preserving. the object-first guard refinement: a counter after
+# the object is unambiguously that object's quantity (compounding ambiguity like 二つ星
+# is counter-FIRST only), so object-first forms extract instead of honest-None while
+# counter-first forms stay conservatively rejected
+post("乳鉢2個買った")
+game887_echo = post("乳鉢買った？")
+game887_ok = (
+    srv.parse_event_write("乳鉢2個買った") == ("乳鉢", "乳鉢を2個買った")
+    and srv.parse_event_write("卵1パック買った") == ("卵", "卵を1パック買った")
+    and srv.parse_event_write("水2リットル買った") == ("水", "水を2リットル買った")
+    and srv.parse_event_write("資料2つ作った") == ("資料", "資料を2つ作った")
+    and srv.parse_event_write("豚肉200g買った") == ("豚肉", "豚肉を200g買った")
+    and srv.parse_event_write("2つ星見た") is None
+    and "乳鉢" in game887_echo and "覚えていません" not in game887_echo
+)
+print("game887_counter_unit_fusion_ok:", game887_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8928,6 +8955,7 @@ result = {
     "game884_toka_dake_strip_ok": game884_ok,
     "game885_manner_adverb_ok": game885_ok,
     "game886_temporal_noun_guard_ok": game886_ok,
+    "game887_counter_unit_fusion_ok": game887_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

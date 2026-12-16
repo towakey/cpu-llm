@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #861: desire loss(`X行きたくなくなった`)三重 broken 根治
+
+「行きたくなくなった」は desire 喪失の最も自然な形だが三重に broken だった:
+(1)occurrence disappearance frame が `沖縄行きたくがなくなった` nonsense canonical+topic
+`沖縄行きたく` に corrupt、(2)cancel が効かず、(3)stale desire が echo し続ける。
+parse_event_cancellation に loss_cancel を追加(opener 対応、desire surface のみ
+exactly-one gate——obligation は `たい` で終わらないので混ざらない)し、cancel が届かない
+形(no candidate/bare objectless `行きたくなくなった`)は write-side の たく-fragment
+guard で honest-None 化。`メモがなくなった` 等の legit disappearance は無影響を pin で固定。
+
+chaos probe 並行発見(backlog): obligation listing query(`やることある？`/`買わなきゃ
+いけないものある？`)が obligation 存在下で到達不能、desire stem-specific listing
+(`食べたいものある？`)——`やりたいことある？` generic は既存開通済みで infrastructure
+(all_desire_items)はある。次号で両方対応予定。
+
+event suite 1466 bool keys false 0(game861 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #860: obligation emphasis-adverb fusion 修正
 
 nakya frame に desire frame(#853/#855/#856)の adverb strip 相当が無く、`絶対牛乳買わなきゃ`

@@ -2948,6 +2948,12 @@ def parse_event_write(content):
     # in an え-dan sound is a potential-stem fragment, never a noun that can disappear
     if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"[けげせぜてねべめれ]$", parsed[0]):
         return None
+    # desire-loss fragment corruption guard: `行きたくなくなった` forms misparse in the
+    # disappearance frame as nonsense noun `…たく`+が+なくなった — a topic ending in たく is
+    # a desire-stem fragment, never a noun that disappears. cancellation handles the forms
+    # with a matching memory; this covers the rest (no candidate, bare objectless input)
+    if parsed and re.search(r"がなくなった(?:の)?。?$", parsed[1]) and re.search(r"たく$", parsed[0]):
+        return None
     # particle-fusion corruption guard: `もに`/`もを`/`もへ` never occur in valid Japanese
     # canonicals — they arise when additive-も fuses into a movement/object topic
     # (`明日母も来る` → nonsense `母もに来る予定`). もも-ending nouns keep their doubled も
@@ -5681,6 +5687,23 @@ def parse_event_cancellation(content):
     # desire/obligation retraction (`やっぱり沖縄行きたくない`/`やっぱり牛乳いらない`) — the negative
     # wish cancels the pending wish itself. conservative exactly-one-candidate rule, same as the
     # other cancels; stem matching is loose because the negative form reuses the masu-stem
+    # desire loss (`沖縄行きたくなくなった`) — explicit loss-of-desire vocabulary: the wish is
+    # void the moment it is uttered, so the desire memory is stale. without this the occurrence
+    # disappearance frame misparses it as nonsense `沖縄行きたくがなくなった` AND the stale desire
+    # keeps echoing — a triple broken path. candidates are desire surfaces only
+    loss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくなくなった(?:。|$)", normalized)
+    if loss_cancel:
+        loss_obj = loss_cancel.group("object")
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if loss_obj in event and re.search(r"たい(?:なあ|な)?$", event):
+                    candidates.append(event)
+        if len(candidates) != 1:
+            return None
+        return topic_for_event(candidates[0]) or loss_obj, candidates, None
     desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくない(?:。|$)", normalized)
     iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
     if desire_cancel or iranai_cancel:

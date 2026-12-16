@@ -5955,6 +5955,24 @@ game860_ok = (
     and game860_echo == "絶対石灯籠買わなきゃ。"
 )
 print("game860_obligation_adverb_ok:", game860_ok)
+
+# game861: desire loss — `X行きたくなくなった` was triple broken: the disappearance frame
+# misparsed it as nonsense `X行きたくがなくなった`+topic `X行きたく`, the cancel never fired,
+# and the stale desire kept echoing. now an explicit loss cancel (desire surfaces only,
+# exactly-one gate) plus a write-side たく-fragment guard for the forms cancellation cannot
+# reach. fixture is net-zero on cumulative memory (the loss removes the desire)
+post("団扇買いたい")
+game861_pre = post("団扇買いたい？")
+post("やっぱり団扇買いたくなくなった")
+game861_post = post("団扇買いたい？")
+game861_ok = (
+    game861_pre == "団扇買いたい。"
+    and not srv.experience_index.get("団扇")
+    and "団扇買いたい。" not in game861_post
+    and srv.parse_event_write("行きたくなくなった") is None
+    and srv.parse_event_write("メモがなくなった") == ("メモ", "メモがなくなった")
+)
+print("game861_desire_loss_ok:", game861_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8497,6 +8515,7 @@ result = {
     "game858_obligation_release_ok": game858_ok,
     "game859_deadline_obligation_ok": game859_ok,
     "game860_obligation_adverb_ok": game860_ok,
+    "game861_desire_loss_ok": game861_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#860時点)
+## 最新状態(2026-12-16、#861時点)
 
+- #861: desire loss 三重 broken 根治——`X行きたくなくなった` が disappearance frame corruption+cancel 無+stale echo だったのを loss cancel+write-side たく-fragment guard で修正。backlog: desire stem-specific/obligation listing query 到達性(次号)。event suite 1466 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #861/id未
 - #860: obligation emphasis-adverb fusion 修正——`絶対X買わなきゃ`→topic `絶対X` の write-ack lying class。副次で `早く寝なきゃ` 開通。次号候補: **`X行きたくなくなった` 三重 broken**、**desire listing query misleading denial**。event suite 1465 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #860/id779
 - #859: deadline obligation——`明日までにXなきゃ` 開通+`明日までXなきゃ`→topic `までX` fusion corruption 修正(nakya/desire time group が deadline marker consume)。chaos probe 発見backlog: nakya adverb strip 無し(`絶対牛乳買わなきゃ` fusion)、**`X行きたくなくなった` 三重 broken**(corruption+cancel無+stale echo)、**desire listing query misleading denial**(`食べたいものある？`)、desire cancel variants 未到達。event suite 1464 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #859/id778
 - #858: obligation release cancel——`やっぱりXなくていい`/`もうXなくていい` の明示 release 語彙で obligation 削除(exactly-one gate、desire は非対象で conservative)。残件: completion supersede(設計級)、**`明日までレポート出さなきゃ`→topic `までレポート` fusion corruption**(次号対応)、`Xっとかなきゃ` contraction。event suite 1463 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #858/id777

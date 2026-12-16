@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #903: bare 週末 write widening——negative result(意図的設計との衝突で revert)
+
+chaos probe で `週末実家に帰る`/`週末映画見る` の honest-None を発見し、
+resolve_bare_weekend の lookahead を拡張して開通させたが、suite が意図的設計 pin
+2件(`bare_weekend_rejected`/`holiday_weekend_still_rejected`)を検出。調査すると
+明示的 rationale 付きの設計判断だった: bare `週末映画を見た` は time frame と
+compound object(`週末旅行`等)の区別がつかないため conservative reject(#183 時代に
+確立、#559 でも再確認)。tense-directed 解決は技術的には正しく動いたが、曖昧性の
+トレードオフは設計の根幹に関わるため revert。覆すには compound-object 曖昧性を
+解く設計(週末-compound lexicon や object frame 優先順位)が必要——design-level
+backlog として記録。教訓: `_rejected`/`still_rejected` 命名の pin は設計契約書であり、
+rationale を research-log で確認してから触る。
+
+validation: revert 後 event suite 1507 bool keys false 0(変更なし確認)。
+
 ## 2026-12-16 #902: honorific recipient corruption 根治
 
 chaos probe で発見: `田中さんにメール送った` が nonsense canonical `さんにメールを田中送った`

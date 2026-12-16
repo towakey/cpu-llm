@@ -1705,6 +1705,11 @@ def normalize_event_text(content):
     # class as たんだ; the negative morphology stays behind so polarity is preserved
     text = re.sub(r"(?<=ない)ん(?:だ|です)$", "", text)
     text = re.sub(r"(?<=だ)わ$", "", text)
+    # te-shimau completive (`食べてしまった`/`飲んでしまった`) — collapse to the contraction
+    # form first so the ちゃった rule below handles it uniformly (same nuance-loss contract)
+    text = re.sub(r"てしまった(?=よ?[。]?$)", "ちゃった", text)
+    text = re.sub(r"でしまった(?=よ?[。]?$)", "じゃった", text)
+    text = re.sub(r"てしまいました(?=よ?[。]?$)", "ちゃいました", text)
     # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=よ?[。]?$)", "た", text)

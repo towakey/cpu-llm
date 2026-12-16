@@ -7039,10 +7039,22 @@ print("game930_wasureru_stems_ok:", game930_ok)
 game931_ok = (
     srv.parse_event_write("昨日ケーキ食べてしまった") == ("ケーキ", "昨日ケーキを食べた")
     and srv.parse_event_write("昨日傘なくしてしまった") is not None
-    and srv.parse_event_write("昨日全部使っちゃった") != ("全部", "昨日全部を使った")
+    and srv.parse_event_write("昨日全部使っちゃった") == ("全部", "昨日全部を使った")
+    and srv.parse_event_write("まだ半分残ってない") == ("半分", "半分が残ってない")
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game931_teshimau_zenbu_ok:", game931_ok)
+
+# game932: missed-transport compound corruption — `電車乗り遅れた` corrupted to topic
+# `電車乗り`+canonical `電車乗りが遅れた` nonsense because 遅れた is in the occurrence verb
+# lexicon and 乗り遅れる was unregistered (highest-frequency commute-failure shape)
+game932_ok = (
+    srv.parse_event_write("昨日電車乗り遅れた") == ("電車", "昨日電車に乗り遅れた")
+    and srv.parse_event_write("昨日終電乗り遅れた") == ("終電", "昨日終電に乗り遅れた")
+    and srv.parse_event_write("昨日バス遅れた") == ("バス", "昨日バスが遅れた")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game932_noriokure_ok:", game932_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9664,6 +9676,7 @@ result = {
     "game929_completion_kitta_ok": game929_ok,
     "game930_wasureru_stems_ok": game930_ok,
     "game931_teshimau_zenbu_ok": game931_ok,
+    "game932_noriokure_ok": game932_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

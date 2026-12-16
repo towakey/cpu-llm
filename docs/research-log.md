@@ -5712,13 +5712,17 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
-## 2026-12-16 #931: te-shimau completive collapse + 全部 quantity guard
-- `食べてしまった`/`なくしてしまった`/`寝坊してしまった` が全落ち——completive(後悔/完了 register)は self-log 最高頻度なのに未扱い。`てしまった`→`ちゃった`/`でしまった`→`じゃった` の段階的 collapse で既存 contraction rule に乗せる設計(nuance loss は ちゃった と同じ documented contract——event fact は保持)。`でしまいました` は godan 縮約が形態的に不透明なので非対応(honest-None 維持)。併せて `全部使っちゃった`→topic `全部` の quantity fusion corruption を guard(#927 list に 全部/半分 追加)
+## 2026-12-16 #932: missed-transport compound corruption
+- `電車乗り遅れた`/`バス乗り遅れた`/`終電乗り遅れた` が全て topic `電車乗り`+canonical `電車乗りが遅れた` nonsense corruption——`遅れた` が occurrence verb lexicon にあり(バス遅れた=遅延は legit)、乗り遅れる compound が未登録だったため occurrence regex が backtrack。通勤通学の失敗ログ最高頻度形。dedicated frame で topic=vehicle、canonical `Xに乗り遅れた` に修正。bare `乗り遅れた` は verb-stem topic で既存 bare intransitive 設計に整合
+- ai-chat #932/idXXX
+
+## 2026-12-16 #931: te-shimau completive collapse
+- `食べてしまった`/`なくしてしまった`/`寝坊してしまった` が全落ち——completive(後悔/完了 register)は self-log 最高頻度なのに未扱い。`てしまった`→`ちゃった`/`でしまった`→`じゃった` の段階的 collapse で既存 contraction rule に乗せる設計(nuance loss は ちゃった と同じ documented contract——event fact は保持)。`でしまいました` は godan 縮約が形態的に不透明なので非対応(honest-None 維持)。なお `全部`/`半分` を #927 guard に足す実験は game828 退行(`半分が残ってない` は legit subject)で検出され revert——noun-capable quantity は guard 対象外という設計境界を確認
 - ai-chat #931/idXXX
 
 ## 2026-12-16 #930: X-忘れる stem gap corruption
 - `宿題やり忘れた`→topic `宿題やり`+verb `忘れた` の stem-fusion nonsense corruption(#3767 comment documented class——composite alternation に やり忘れた が無いので standalone object frame が stem を topic に融合)。やり/見/聞き/読み/持ち/取り を補完。canonical は `昨日宿題をやり忘れた`——既存登録形と同じ妙味: `鍵忘れた` は object(忘物)、`宿題やり忘れた` は compound(実行忘れ)で semantics が違うが両方正しく parse。生産的クラスのため未登録 stem は残るが高頻度形は制圧
-- ai-chat #930/idXXX
+- ai-chat #930/id848
 
 ## 2026-12-16 #929: completion compounds X-きった batch
 - `ケーキ食べきった`/`本読みきった`/`映画見きった` が全落ち——食べ残した/食べかけた は登録済みなのに completion(食べきる系は self-log 最高頻度の auxiliary compound: 読了/完食/視聴完了)が未登録だった。食べ/飲み/読み/見/書き/やり/使い +きった/きりました/切った/切りました を composite alternation に追加

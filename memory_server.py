@@ -6656,6 +6656,20 @@ def parse_postponement(content):
     # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
     text = content.strip()
     text = re.sub(r"^(?:じゃあ|それじゃ|なら|だったら|やっぱり|それは?)[、]?", "", text)
+    # leading scoped-time prefix (`明日の会議は4時に変わった`): the day is a scope filter,
+    # not part of the topic — without the strip the topic group cannot match across の and
+    # the dominant explicit form of clock/place changes falls honest with the stale plan
+    # echoing. resolved dates narrow the candidate scan when the plan exists on multiple days
+    scope_dates = set()
+    scope_match = re.match(r"^(?P<stime>" + EVENT_TIME_PATTERN + r")の", text)
+    if scope_match:
+        scope_time = canonical_time_word(scope_match.group("stime"), future=True)
+        scope_singular = time_target_date(scope_time, future=True)
+        if scope_singular:
+            scope_dates = {scope_singular}
+        else:
+            scope_dates = weekend_range_dates(scope_time) or set()
+        text = text[scope_match.end():]
     postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を|(?=やっぱ)))?(?:やっぱり?|結局)?[、]?(?:(?P<newtime>" + EVENT_TIME_PATTERN + r")|(?P<newclock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?))(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|変わった|変わりました|ずらした|ずらしました|した|しました)(?:よ|ね|の)?。?", text)
     if not postpone:
         return None
@@ -6715,6 +6729,11 @@ def parse_postponement(content):
             for event in candidate_events:
                 if postponable(event):
                     p_candidates.append(event)
+    if scope_dates:
+        # scoped-time prefix (`明日の会議は…`): the user named the day — candidates on other
+        # days are a different occasion. no match on the named day means the input referred
+        # to a plan that does not exist — honest empty, never a wrong-day rewrite
+        p_candidates = [e for e in p_candidates if scope_dates.intersection(stored_event_dates(e) or set()) or any(event_time_prefix(e).startswith(d[5:].lstrip("0") + "月") for d in scope_dates)]
     # recency disambiguation: a bare correction in conversation almost always targets the
     # plan the user just wrote. when several future plans compete and the write-adjacent
     # event is among the candidates, it wins — the alternative is an ambiguity denial for

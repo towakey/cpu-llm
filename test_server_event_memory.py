@@ -7668,6 +7668,21 @@ game977_ok = (
     and "覚えていません" in game977_echo
 )
 print("game977_postpone_cancel_ok:", game977_ok)
+
+# #978: scoped-time clock change — `明日の会議は4時に変わった` fell honest while the stale
+# clock echoed (the bare `会議は4時に変わった` form already worked). the leading
+# time+の prefix is a scope filter, not part of the topic — mismatched scope (the named day
+# has no such plan) stays honest rather than rewriting a wrong-day plan
+post("明日3時に柿狩りに行く")
+post("明日の柿狩りは4時に変わった")
+game978_echo = post("明日何時に柿狩り行く？")
+game978_idx = srv.experience_index
+game978_ok = (
+    any("4時" in e for e in game978_idx.get("柿狩り", []))
+    and not any("3時" in e for e in game978_idx.get("柿狩り", []))
+    and "4時" in game978_echo
+)
+print("game978_scoped_clockchange_ok:", game978_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10334,6 +10349,7 @@ result = {
     "game974_direct_cancel_ok": game974_ok,
     "game975_negative_decision_cancel_ok": game975_ok,
     "game977_postpone_cancel_ok": game977_ok,
+    "game978_scoped_clockchange_ok": game978_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

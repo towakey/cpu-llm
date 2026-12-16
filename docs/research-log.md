@@ -5714,6 +5714,19 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #978: scoped-time clock change 開通
+
+`明日3時に会議がある` 記録後の `明日の会議は4時に変わった` が honest 全落ちで stale
+clock が echo され続けていた——bare `会議は4時に変わった`/#898 `それ10時に変わった`
+は動くのに dominant explicit form の leading time+の prefix が topic group のマッチを
+破壊していた。prefix は scope filter として strip し、候補 scan を named day に narrow
+——mismatch(その日に plan 無し)は wrong-day rewrite ではなく honest 維持。
+
+residual: place change(`明日の飲み会は新宿に変わった`)は rewrite 対象 slot が clock
+ではなく place adjunct で別構造——design-level。`早まった` 系の方向のみ表現は
+意味論的に新時刻不明で coverage 対象外。plan where-query(`明日どこで飲み会行く？`)
+も honest gap として別件 documented。
+
 ## 2026-12-16 #977: postponement without new date 開通(stale-plan lying class)
 
 chaos probe で発見: bare time-only redate `明後日に延期になった` は既存 coverage で

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#977時点)
+## 最新状態(2026-12-16、#978時点)
 
+- #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/idPENDING
 - #977: postponement without new date 開通——`明日飲み会は延期になった`/`延期した` の stale-plan lying。dated occurrence 削除が truthful approximation(新日付不明の延期はこの日付はもう偽)。新日付付き topic-explicit redate は residual。ai-chat #977/id893
 - #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/id892
 - #974: direct plan-cancellation 開通——`明日会議なくなった`/`明日美容院キャンセルした` の stale-plan lying class。両義 guard は構造的(future plan 存在時のみ発火、time 不一致は honest)。ai-chat #974/id892
@@ -14,6 +15,7 @@
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/id887
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#978/#979 調査): plan where-query(`明日どこで飲み会行く？`)は memory 存在下で全落ち——adjunct query strip が past 語尾(た/てる/ました)のみ要求し future plan に発火しない+scan の future surface leniency も必要な design-level(past where-query は開通済み)。place change(`新宿に変わった`)は slot rewrite 別構造で design-level
 - backlog追加(#976 調査): forgetful-completion query gap——`昨日洗濯物を干し忘れた` は write/index されるが `昨日洗濯物干した？` query は honest fallback。truthful 応答は negative inference(忘れた=していない)が必要で polarity 推論の design-level。`溜まってる`/`効かない` の状態継続形は coverage 外(honest)
 - backlog追加(#971 調査): extent-until movement(`飲み会2次会まで行った`)は index key `行き` に落ち topic query に false denial——`Xまで行った` の until-extent は destination extraction を破壊する。構造的曖昧性(飲み会の2次会 reading)もあり design-level。canonical verbatim は残るため generic movement query からは到達可能な半開き
 - backlog追加(chaos970 発見): correction mis-targeting interaction——counter-first write rejection(`3個卵買った` honest-None、#887 設計)と組み合わさると、user の count correction `いや、5個だった` が failed write ではなく直前の無関係 write(牛乳)に insertion 適用され semantic corruption(`牛乳を5個買った`)。root fix は counter-first coverage か insertion-requires-existing-slot の制約だが、後者は add-info correction を潰す trade-off——design-level

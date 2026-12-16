@@ -7075,6 +7075,33 @@ def parse_event_correction(content):
                 target_date = dates[-1] if dates else None
                 new_event = _me[:measure_in_event.start("value")] + bare_measure.group("value") + _me[measure_in_event.end("value"):]
                 return "event_rewrite", topic_for_event(_me), _me, new_event, target_date
+    # implicit clock correction (`いや、10時に退社した`): correction opener + write-shaped rest
+    # carrying an explicit clock. unrecognized it fell through to a phantom NEW write with
+    # implicit-today binding — the old memory stayed AND a wrong-date duplicate appeared
+    # (double corruption, write-ack lying). when exactly one same-topic same-verb different-
+    # clock event exists the intent is unambiguous: rewrite the clock token in place
+    clock_correction_write = parse_event_write(raw_rest)
+    if clock_correction_write and not event_is_negative(clock_correction_write[1]):
+        cw_topic, cw_event = clock_correction_write
+        clock_token_re = r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?に"
+        cw_clock = re.match(clock_token_re, cw_event[len(event_time_prefix(cw_event)):])
+        if cw_clock:
+            def strip_clock_compare(ev):
+                rest_part = ev[len(event_time_prefix(ev)):]
+                return re.sub(r"^(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?に?", "", rest_part)
+            cw_compare = strip_clock_compare(cw_event)
+            cw_matches = []
+            for existing in list(experience_index.get(cw_topic, [])):
+                ex_rest = existing[len(event_time_prefix(existing)):]
+                if re.match(clock_token_re, ex_rest) and strip_clock_compare(existing) == cw_compare and not existing.startswith(cw_clock.group(0), len(event_time_prefix(existing))):
+                    cw_matches.append(existing)
+            if len(cw_matches) == 1:
+                cw_target = cw_matches[0]
+                dates = sorted(event_date_counts(cw_target))
+                target_date = dates[-1] if dates else None
+                ex_prefix = event_time_prefix(cw_target)
+                new_event = ex_prefix + cw_clock.group(0) + cw_target[len(ex_prefix) + len(re.match(clock_token_re, cw_target[len(ex_prefix):]).group(0)):]
+                return "token_rewrite", topic_for_event(cw_target) or cw_topic, cw_target, new_event, target_date
     replacement = EVENT_REPLACEMENT_RE.fullmatch(rest)
     if replacement:
         return replacement_correction(replacement, replacement.group("positive"))

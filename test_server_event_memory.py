@@ -7150,6 +7150,17 @@ game939_ok = (
     and "退社" not in game939_today
 )
 print("game939_implicit_clock_correction_ok:", game939_ok)
+
+# game940: 呑/飲 orthographic unification — memory written `呑んだ` and queried `飲んだ`
+# mismatched the surface exactly and denied existing memory (same lying-class as 観/見)
+post("昨日焼酎呑んだ")
+game940_echo = post("焼酎飲んだ？")
+game940_ok = (
+    srv.parse_event_write("昨日焼酎呑んだ") == ("焼酎", "昨日焼酎を飲んだ")
+    and "焼酎を飲んだ" in game940_echo
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game940_nomi_unification_ok:", game940_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9779,6 +9790,7 @@ result = {
     "game937_variant_kanji_ok": game937_ok,
     "game938_dekakeru_steal_ok": game938_ok,
     "game939_implicit_clock_correction_ok": game939_ok,
+    "game940_nomi_unification_ok": game940_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

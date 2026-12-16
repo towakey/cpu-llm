@@ -5682,6 +5682,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #890/#891: obligation interrogative + completion supersede + listing mojibake 根治
+
+#890: `何しなきゃ？`/`なにかしなきゃ？` の直接 interrogative listing——obligation 存在下で
+「知りません」を返していた denial-in-presence。`やることある？` 系と同じ scan を開通。
+
+#891: **completion supersede**——設計級 backlog の大物を closure。`報告書書かなきゃ` の後に
+`報告書を書いた` と書くと pending obligation が履行済みになり listing/echo から消える。
+安全 core は verb-family check: object 一致だけでは overfire する(`卵を見た` は `卵買わなきゃ`
+を clear してはいけない)ため、godan a-row stem の root 抽出(書か→書)+動詞先頭一致で
+同族動詞のみマッチ。conservative exactly-one gate。negative/future/desire/obligation 自身の
+write では発火しない。初回 battery で全 regression 無退行——hook は全 positive write に
+乗るが gate が強く副作用ゼロ。
+
+副次修正: **listing mojibake 根治**——crowded memory で obligation listing が max_tokens
+hard-truncate されマルチバイト文字の途中で切断(`確�`)する実 defect を発見。件数+最新5件の
+圧縮形(既存 listing と同じ shape)に。desire listing も同じ欠陥を持っていたので一併修正。
+game862 pin は header 行寛容に正当更新。
+
+event suite 1496 bool keys false 0(game890/891 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #889: object-quantity correction 開通
 
 `いや、卵は2パックだった` —— repetition-count correction(`のは2回`)とは別系統の

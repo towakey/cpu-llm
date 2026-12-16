@@ -6897,6 +6897,16 @@ def occurrence_past_reference(event, time_word):
     return True
 
 
+
+def compressed_listing_text(rows):
+    order = experience_order()
+    ordered = sorted(rows, key=lambda row: order.index(row) if row in order else -1)
+    full = chr(10).join(ordered) + "。"
+    if len(ordered) <= MAX_EVENTS_PER_RESPONSE or len(encode(full)) <= MAX_EVENT_ANSWER_TOKENS:
+        return full
+    return str(len(ordered)) + "件の記録があります。" + chr(10) + chr(10).join(ordered[-MAX_EVENTS_PER_RESPONSE:]) + "。"
+
+
 def compressed_event_phrases(topic, events):
     groups = {}
     for event in events:
@@ -7621,7 +7631,64 @@ def write_experience_event(topic, event):
         event_range = time_range(event_time_prefix(event))
         if event_range:
             experience_index.setdefault(EVENT_RANGE_KEY, {})[event] = list(event_range)
+    supersede_completed_obligations(topic, event)
     save_experience_index(experience_index)
+
+
+def obligation_completion_stem(obligation, topic):
+    # canonical obligation surfaces are `(time)?(topic)(stem)(なきゃ|ないと…)` — the stem
+    # sits between the topic prefix and the ender. godan negative stems end in an a-row
+    # kana that is NOT part of the verb root (書か→書), ichidan/suru stems are the root
+    stemmed = re.search(r"(?:なきゃ|ないといけない|ないと)$", obligation)
+    if not stemmed:
+        return None
+    prefix = event_time_prefix(obligation)
+    body = obligation[len(prefix):] if prefix else obligation
+    ender = stemmed.group(0)
+    if not body.startswith(topic):
+        return None
+    stem = body[len(topic):-len(ender)] if ender else body[len(topic):]
+    if not stem:
+        return None
+    if stem[-1] in "わかがさざたなばまら":
+        return stem[:-1]
+    return stem
+
+
+def supersede_completed_obligations(topic, event):
+    # completion supersede: a positive past write on the same object with the same verb
+    # family fulfills the pending obligation (`報告書書かなきゃ` then `報告書を書いた`).
+    # without this the obligation echoed forever — a stale-obligation lying class made
+    # visible by the `何しなきゃ？` listing. verb-family check is the safety core: same
+    # object alone overfires (`卵を見た` must never clear `卵買わなきゃ`). conservative
+    # exactly-one gate: ambiguous or multi-matching obligations stay untouched
+    if topic.startswith("__"):
+        return
+    if event_is_negative(event) or event_is_future(event):
+        return
+    if re.search(r"(?:なきゃ|ないといけない|ないと|たい|たいなあ?|たくない)$", event):
+        return
+    if not re.search(r"(?:た|だ|ました)$", event):
+        return
+    prefix = event_time_prefix(event)
+    body = event[len(prefix):] if prefix else event
+    if body.startswith(topic + "を"):
+        verb = body[len(topic) + 1:]
+    elif body.startswith(topic):
+        verb = body[len(topic):]
+    else:
+        return
+    if not verb:
+        return
+    matched = []
+    for candidate in list(experience_index.get(topic) or []):
+        if candidate == event or not re.search(r"(?:なきゃ|ないといけない|ないと)$", candidate):
+            continue
+        root = obligation_completion_stem(candidate, topic)
+        if root and verb.startswith(root):
+            matched.append(candidate)
+    if len(matched) == 1:
+        delete_experience_event(topic, matched[0])
 
 
 def time_target_date(time_word, future=False):
@@ -9799,6 +9866,22 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = chr(10).join(row[2] for row in stem_rows) + "。"
                         else:
                             unknown_reply = dstem + "たい" + dnoun + "はまだ覚えていません。"
+                    elif re.fullmatch(r"(?:何|なに)(?:か|を)?(?:し|やら)なきゃ(?:いけない)?(?:の)?[?？]$", c.strip()):
+                        # direct obligation interrogative (`何しなきゃ？`): the casual-native
+                        # inventory shape. without it the memory answered "知りません" while
+                        # obligations were stored — the same denial-in-presence class as the
+                        # nominal `やることある？` listing below
+                        obligation_rows = []
+                        for ob_topic, ob_events in experience_index.items():
+                            if ob_topic.startswith("__"):
+                                continue
+                            for ob_event in ob_events:
+                                if re.search(r"(?:なきゃ|ないといけない|ないと)$", ob_event):
+                                    obligation_rows.append(ob_event)
+                        if obligation_rows:
+                            unknown_reply = compressed_listing_text(obligation_rows)
+                        else:
+                            unknown_reply = "やることはまだ覚えていません。"
                     elif re.fullmatch(r"(?:(?:何か|なにか)[、]?)??(?:やること|やらなきゃいけないこと|やらなきゃいけないもの|買わなきゃいけないもの|しなきゃいけないこと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$", c.strip()):
                         # obligation listing (`やることある？`): the nakya frame stores pending
                         # tasks verbatim but no listing query ever scanned them — obligations
@@ -9812,13 +9895,13 @@ class Handler(BaseHTTPRequestHandler):
                                 if re.search(r"(?:なきゃ|ないといけない|ないと)$", ob_event):
                                     obligation_rows.append(ob_event)
                         if obligation_rows:
-                            unknown_reply = chr(10).join(obligation_rows) + "。"
+                            unknown_reply = compressed_listing_text(obligation_rows)
                         else:
                             unknown_reply = "やることはまだ覚えていません。"
                     elif DESIRE_QUERY_RE.fullmatch(c):
                         desire_rows = all_desire_items()
                         if desire_rows:
-                            unknown_reply = chr(10).join(event for _order, _topic, event in desire_rows) + "。"
+                            unknown_reply = compressed_listing_text([event for _order, _topic, event in desire_rows])
                         else:
                             unknown_reply = "やりたいことはまだ覚えていません。"
                     elif re.search(r"たい(?:なあ|な)?(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):

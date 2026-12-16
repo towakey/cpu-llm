@@ -5990,10 +5990,10 @@ game862_obligation = post("やることある？")
 # so the pins assert membership and shape rather than exact echoes
 game862_ok = (
     "扇子買いたい" in game862_stem_hit
-    and all(line.endswith("たい") for line in game862_stem_hit.rstrip("。").split(chr(10)))
+    and all(line.endswith("たい") for line in game862_stem_hit.rstrip("。").split(chr(10)) if "件の記録" not in line)
     and game862_stem_miss == "行きたいところはまだ覚えていません。"
     and "算盘買わなきゃ" in game862_obligation
-    and all(("なきゃ" in line or "ないと" in line) for line in game862_obligation.rstrip("。").split(chr(10)))
+    and all(("なきゃ" in line or "ないと" in line) for line in game862_obligation.rstrip("。").split(chr(10)) if "件の記録" not in line)
 )
 print("game862_listing_query_ok:", game862_ok)
 
@@ -6419,6 +6419,25 @@ game889_ok = (
     and "2本" in game889_echo and "1本" not in game889_echo
 )
 print("game889_quantity_correction_ok:", game889_ok)
+
+# game890: direct obligation interrogative (`何しなきゃ？`) — the casual-native inventory
+# shape dead-ended in "知りません" even while obligations were stored (denial-in-presence)
+post("検印書かなきゃ")
+game890_listing = post("何しなきゃ？")
+game890_ok = "検印書かなきゃ" in game890_listing
+print("game890_obligation_interrogative_ok:", game890_ok)
+
+# game891: completion supersede — a positive past write on the same object with the same
+# verb family fulfills the pending obligation; different verb or different object must
+# never clear it (the overfire guard is the safety core of the design)
+game891_done = post("検印書いた")
+game891_listing = post("何しなきゃ？")
+game891a_ok = "検印" not in game891_listing
+post("画鋲買わなきゃ")
+post("画鋲見た")  # different verb — must not clear
+game891b_listing = post("何しなきゃ？")
+game891b_ok = "画鋲買わなきゃ" in game891b_listing
+print("game891_completion_supersede_ok:", game891a_ok and game891b_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8990,6 +9009,8 @@ result = {
     "game887_counter_unit_fusion_ok": game887_ok,
     "game888_cost_amount_fusion_ok": game888_ok,
     "game889_quantity_correction_ok": game889_ok,
+    "game890_obligation_interrogative_ok": game890_ok,
+    "game891_completion_supersede_ok": game891a_ok and game891b_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

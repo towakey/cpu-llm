@@ -5990,6 +5990,12 @@ def parse_event_cancellation(content):
     wa_cancel = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?:中止になった|中止になりました|キャンセルになった|キャンセルされた|中止だ|中止です)(?:よね|よ|ね|の)?。?", normalized)
     if wa_cancel:
         wa_topic = wa_cancel.group("topic")
+        # pronoun-topic passive cancellation (`それはキャンセルになった` right after a plan
+        # write): same resolution reasoning as active-cancel — the write-adjacent referent
+        # is scan-verified, so resolving it restates what the user just told us. without it
+        # the lookup under `それ` finds nothing and the plan survives — stale-plan lying
+        if wa_topic in ("それ", "あれ", "これ", "そいつ") and DISCOURSE_WRITE_ADJACENT_EVENT:
+            wa_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT) or wa_topic
         wa_candidates = [e for e in (experience_index.get(wa_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
         wa_groups = {}
         for event in wa_candidates:
@@ -6487,6 +6493,27 @@ def parse_event_correction(content):
             if new_event != q_event:
                 q_dates = sorted(event_date_counts(q_event))
                 return "event_rewrite", q_topic, q_event, new_event, q_dates[-1] if q_dates else None
+    # bare quantity correction (`いや、3パックだった` right after `卵1パック買った`): the
+    # counter in the write-adjacent event is the verification — exactly one occurrence of
+    # that counter must exist before any rewrite. without this the shape fell through to
+    # object-replace and rewrote the event object into the quantity phrase itself
+    # (`3パックを1パック買った` — a corruption), which is strictly worse than falling back
+    bare_quantity = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])(?P<counter>グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)(?:だけ|のみ)?(?:だった|だ|です)(?:。|$)", raw_rest)
+    if bare_quantity and DISCOURSE_WRITE_ADJACENT_EVENT:
+        bq_event = DISCOURSE_WRITE_ADJACENT_EVENT
+        bq_counter = bare_quantity.group("counter")
+        if len(re.findall(r"(?:[0-9]+|[一二三四五六七八九十])" + re.escape(bq_counter), bq_event)) == 1:
+            bq_new = re.sub(
+                r"(?:[0-9]+|[一二三四五六七八九十])" + re.escape(bq_counter),
+                bare_quantity.group("count") + bq_counter,
+                bq_event,
+                count=1,
+            )
+            if bq_new != bq_event:
+                bq_topic = topic_for_event(bq_event)
+                if bq_topic:
+                    bq_dates = sorted(event_date_counts(bq_event))
+                    return "event_rewrite", bq_topic, bq_event, bq_new, bq_dates[-1] if bq_dates else None
     postpone_result = parse_postponement(raw_rest)
     if postpone_result:
         return postpone_result
@@ -6569,6 +6596,12 @@ def parse_event_correction(content):
         # (negated object must match the target's object) makes the bare noun unambiguous
         bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:の)?。?", rest)
     bare_object_event = DISCOURSE_WRITE_ADJACENT_EVENT
+    if bare_object_event and event_is_negative(bare_object_event):
+        # negative targets flip the dominant reading of bare `Xだ` corrections to
+        # positive-inverse (`いや、飲んだ` = "no, I DID drink it"), never object replacement —
+        # the recency path below always enforced this; the adjacency path must too, or
+        # `いや、飲んだ` after `まだ飲んでない` rewrites the object into the verb stem
+        bare_object_event = None
     if bare_object and not bare_object_event:
         # single-message clients have no write adjacency — fall back to recency resolution.
         # corrections are inherently intentional (`いや、野球だった` targets what the user just
@@ -6593,7 +6626,8 @@ def parse_event_correction(content):
             _target_object = bare_object_event[len(event_time_prefix(bare_object_event)):].rsplit("を", 1)[0]
             if _target_object != negated_object:
                 bare_object_event = None
-        if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object):
+        quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)", new_object)
+        if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object:
             old_event = bare_object_event
             topic = topic_for_event(old_event)
             if topic and "を" in old_event and new_object != topic:
@@ -9661,6 +9695,19 @@ class Handler(BaseHTTPRequestHandler):
                         break
                     if not prev_content.endswith(("？", "?")):
                         break
+            if not DISCOURSE_WRITE_ADJACENT_EVENT and len(frame_user_indices) == 1 and DISCOURSE_SM_PREV:
+                # single-message bridge: history-less clients never satisfy the scan above, so
+                # every anaphora keyed on write-adjacency (eval/cancel/adjunct correction) was
+                # dead in real single-turn usage — `それはやめた` fell back and the plan survived.
+                # reproduce the scan semantics across requests exactly like the frame-adjacency
+                # bridge: only the immediately previous turn, only when it was itself a write
+                sm_parsed = parse_event_write(DISCOURSE_SM_PREV)
+                if not sm_parsed:
+                    sm_multi = parse_event_write_multi(DISCOURSE_SM_PREV)
+                    if sm_multi and len(sm_multi) == 1:
+                        sm_parsed = sm_multi[0]
+                if sm_parsed and sm_parsed[1] in experience_index.get(sm_parsed[0], []):
+                    DISCOURSE_WRITE_ADJACENT_EVENT = sm_parsed[1]
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
             # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
             # ungrounded garbage at real cost, the same reason fact unknowns are deterministic

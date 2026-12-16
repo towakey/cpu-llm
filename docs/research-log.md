@@ -5682,6 +5682,31 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #892: single-message write-adjacency bridge + pronoun passive cancel + bare quantity correction
+
+**systemic 修正**: write-adjacency は frame scan(同一 request 内の history)でのみ設定されて
+いたため、history-less client(実運用の main 形態)では write-adjacent に依存する全
+anaphora が死んでいた——`それはやめた`/`それはキャンセルになった`/`それは美味しかった`/
+companion correction 全て fallback し plan は生存し eval は記録されなかった。#776/#769 は
+parse-level pin で green だったが実 flow では不動だった latent な検出困難型。frame-adjacency
+bridge と同じ設計(DISCOURSE_SM_PREV による直前 turn のみ・write だった時のみ)で橋渡し。
+介入 query で adjacency が正しく切れることを負例 pin で確認。
+
+副次修正2件:
+- pronoun passive cancellation(`それはキャンセルになった`/`あれは中止だ`)——wa_cancel frame
+  に active-cancel と同じ pronoun resolution を追加
+- bare quantity correction(`いや、3パックだった`)——object_replace に横取りされ
+  `3パックを1パック買った` の nonsense corruption になっていた。counter verification で
+  event_rewrite 化+object_replace に quantity guard
+
+初回 suite で game769/819 退行を検出——adjacency path に recency path 既存の negative
+guard が無く `いや、飲んだ` が object replacement 化する設計逸脱を修正(設計文書通り
+negative target は positive-inverse reading のみ)。game769 pin は adjacency cleared で
+negative pin を評価する正当更新。
+
+event suite 1497 bool keys false 0、correction false 0、count false 0、realworld FAIL 0、
+crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #890/#891: obligation interrogative + completion supersede + listing mojibake 根治
 
 #890: `何しなきゃ？`/`なにかしなきゃ？` の直接 interrogative listing——obligation 存在下で

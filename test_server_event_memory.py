@@ -4133,14 +4133,23 @@ srv.DISCOURSE_WRITE_ADJACENT_EVENT = "game769用カレーを食べた"
 game769_with_referent = srv.parse_event_write("それは美味しかった")
 srv.experience_index["カレー"] = game769_saved_kare
 srv.DISCOURSE_WRITE_ADJACENT_EVENT, srv.DISCOURSE_FRAME_ADJACENT, srv.DISCOURSE_LAST_EVENT = game769_saved
+# the object-position negative pins assert rejection with NO referent — clear adjacency for
+# them: since #892 the server flow legitimately sets write-adjacency in single-message
+# clients, so the restored state is non-None and resolution correctly fires against it
+game769_saved2 = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = None
+game769_obj_neg = (
+    srv.parse_event_write("それを食べた") is None
+    and srv.parse_event_write("そこに行った") is None
+    and srv.parse_event_write("あれを見た") is None
+)
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = game769_saved2
 game769_ok = (
     game769_no_referent is None
     and game769_with_referent is not None
     and game769_with_referent[1] == "カレーは美味しかった"
     and game769_with_referent[0] == "カレー"
-    and srv.parse_event_write("それを食べた") is None
-    and srv.parse_event_write("そこに行った") is None
-    and srv.parse_event_write("あれを見た") is None
+    and game769_obj_neg
     and srv.parse_event_write("昨日映画は面白かった") == ("映画", "昨日映画は面白かった")
 )
 
@@ -6438,6 +6447,22 @@ post("画鋲見た")  # different verb — must not clear
 game891b_listing = post("何しなきゃ？")
 game891b_ok = "画鋲買わなきゃ" in game891b_listing
 print("game891_completion_supersede_ok:", game891a_ok and game891b_ok)
+
+# game892: single-message write-adjacency bridge — history-less clients never satisfied the
+# frame scan, so every anaphora keyed on write-adjacency was dead in real single-turn usage:
+# pronoun cancellation (`それはやめた`/`それはキャンセルになった`), anaphoric eval
+# (`それは美味しかった`), companion/bare-quantity corrections. the bridge reproduces the scan
+# semantics across requests: only the immediately previous turn, only when it was a write.
+# the intervening-query negative case is the safety pin: adjacency must break
+post("土曜に牧場に行く")
+game892_cancel_ack = post("それはキャンセルになった")
+game892_after = post("土曜何かある？")
+game892a_ok = game892_cancel_ack == "はい。" and "牧場" not in game892_after
+post("定規を2本買った")
+post("いや、3本だった")
+game892_bare_q = post("定規買った？")
+game892b_ok = "3本" in game892_bare_q and "2本" not in game892_bare_q
+print("game892_single_message_anaphora_ok:", game892a_ok and game892b_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9011,6 +9036,7 @@ result = {
     "game889_quantity_correction_ok": game889_ok,
     "game890_obligation_interrogative_ok": game890_ok,
     "game891_completion_supersede_ok": game891a_ok and game891b_ok,
+    "game892_single_message_anaphora_ok": game892a_ok and game892b_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

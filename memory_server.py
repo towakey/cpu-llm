@@ -1516,6 +1516,12 @@ def canonical_event_topic(topic):
     # an ack (write-ack lying). the adverbial reading is the only natural one
     if topic in ("すこし", "少し", "たくさん", "いっぱい", "ちょっと", "かなり"):
         return None
+    # pure manner adverbs are never object/place nouns either: `ぴったり間に合った` made the
+    # ni-drop frame canonicalize `ぴったりに間に合った` indexed under the adverb itself
+    # (write-ack lying). honest rejection beats the wrong memory; manner-preserving frames
+    # are a design-level coverage item
+    if topic in ("ぴったり", "ばっちり", "ギリギリ", "ぎりぎり", "なんとか", "どうにか", "すぐ"):
+        return None
     # から-initial topics are never nouns: `昨日から熱があった` fuses the source particle
     # into the symptom topic (`から熱`) — an unreachable non-word index key behind an ack
     # (write-ack lying). genuine continuing-state semantics need a dedicated frame (#918
@@ -1691,7 +1697,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -3247,6 +3253,13 @@ def _parse_event_write_impl(content):
     # mid-position `ずっと` (`レポートずっと書いてた`): same fusion corruption class —
     # duration nuance is lost but never inverted, the documented lead-strip contract
     content = re.sub(r"(.)ずっと(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
+    # mid-position `すぐ` (`昨日すぐ帰った`): same fusion corruption class — the bare adverb
+    # parses as a ni-drop place noun (canonical `すぐに帰った` indexed under `すぐ` itself).
+    # grammatical `すぐに` survives: に is in the lookahead's excluded particle class
+    # `すぐ(?!り)` — すぐり (gooseberry) is the one common noun starting with すぐ; the
+    # leading variant covers string-start (`すぐ帰った`) where no preceding char exists
+    content = re.sub(r"(.)すぐ(?!り)に?(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
+    content = re.sub(r"^すぐ(?!り)に?(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", "", content)
     # mid-position やっぱり (`昨日やっぱり映画見た`): same fusion corruption class — topic
     # `やっぱり映画` unreachable from `映画見た？` (write-ack lying). the correction/cancel
     # opener use is string-start and untouched here (preceding-char requirement); the
@@ -4170,6 +4183,16 @@ def _parse_event_write_impl(content):
         clockrange_split = re.match(r"^(?:(?:午前|午後)?[0-9０-９]+時(?:半)?(?:から(?:(?:午前|午後)?[0-9０-９]+時(?:半)?まで)?))(?P<noun>[^を、。が0-9０-９]{1,12}?)$", copula_topic)
         if clockrange_split:
             copula_topic = clockrange_split.group("noun")
+        # na-eval stem re-split: `温泉最高だった` is the eval "the onsen was great", not a
+        # copula about the non-word `温泉最高`. stems derive from だった-entries in the eval
+        # lexicon; the leftover noun must validate (and a trailing は ep drops with it)
+        naeval_split = re.match(r"^(?P<noun>[^を、。が]{1,12}?)(?P<stem>最高|微妙|静か|綺麗|きれい|無事)$", copula_topic)
+        if naeval_split:
+            naeval_noun = naeval_split.group("noun")
+            if naeval_noun.endswith("は"):
+                naeval_noun = naeval_noun[:-1]
+            if naeval_noun and canonical_event_topic(naeval_noun) is not None:
+                copula_topic = naeval_noun
         # pure quantity topics (`3杯だった`/`3000円だった`/`2時間だった` without a subject) are
         # never standalone events — they surface when a bare count/amount correction misses
         # its target in crowded discourse and falls through to a write, creating a phantom

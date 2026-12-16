@@ -3,8 +3,15 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#963時点)
+## 最新状態(2026-12-16、#968時点)
 
+- #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#968 調査): single-message client で write→query→correction が honest 全落ち——SM bridge が question を透過しない構造。修正は bare-correction block と specialized correction path の発火順序を含む correction routing 再設計が必要な design-level
+- #967: na-eval copula steal corruption(`温泉最高だった`→fused key `温泉最高`+correction 後 false denial lying——copula 内 re-split)。ai-chat #967/idXXX
+- #966: manner-adverb ni-drop corruption root fix(`ぴったり間に合った`→adverb key——canonical_event_topic exact-reject、strip は copula drift リスクで不採用)。ai-chat #966/idXXX
+- #965: mid-position/leading すぐ corruption 修正(`昨日すぐ帰った`→ni-drop noun 誤認で write-ack lying——もう/ずっと型 strip、すぐり guard)。ai-chat #965/idXXX
+- stale backlog 検証で2件 closure 確認(#964 時点検証): chaos947(future wh-clock `明日何時に起きる？`——clockless future intransitive が後続 batch で開通し全形 echo 完動)と chaos941(compound-negative echo——`食べきれなかった` 正規 godan negative で echo)は既解決。handover から除去
+- #964: causal-connective infix corruption 修正(`だから牛乳買った`→`牛乳をだから買った` 非文法——接続詞 strip)。ai-chat #964/idXXX
 - #963: polarity-adjective false negative 修正(`つまらなかった` が negative event 誤判定で correction 不能——eval lemma exempt)。ai-chat #963/id881
 - #962: ほど approximation fusion 修正(`2時間ほど勉強した`→topic `ほど勉強`——approximation strip に ほど 追加)。ai-chat #962/id880
 - #961: み-noun negative corruption 修正(`休みなかった`→`休をみなかった` nonsense——lexical み-noun guard+existence lexicon 拡張)。ai-chat #961/id879
@@ -33,10 +40,9 @@
 - #937: variant-kanji verb batch(`ビール呑んだ`/`タバコ吸った`/`プレゼント贈った`——lexicon 未登録)。ai-chat #937/id855
 - #936: daypart-compound guard(`昼前に出かけた`→`今日前に出かけた` nonsense——strip guard 追加で honest-None 化)。ai-chat #936/id854
 - #935: person-arrival inversion(`母来た`→`母に来た` direction inversion nonsense)。ai-chat #935/id853
+- backlog追加(#965 調査で設計級と判断): negative-eval adjective write(`昨日映画楽しくなかった`/`昨日寒くなかった`)は全て honest-None。実装は lexicon 機械派生(かった→くなかった)で容易だが `頭が痛くかった` 系 symptom-negative との frame 競合が発生し、eval-negative と symptom-negative の ambiguity が particle/ep 両形で残る。polarity も evaluative assertion で event_is_negative exempt 必須(#963 派生の一般化)。設計解決までは positive antonym(つまらなかった等)で表現可能な coverage gap として維持
 - backlog追加(#935 副作用): bare person+来た query の empty-memory が movement denial から generic fallback に degrade(honest は維持・object query と同挙動)。query-side person-arrival canonical 認識の復元は design-level
 - backlog追加(chaos952 発見): bare contrastive の objectless companion fragment write は marginal documented。copula cost fusion は #957、recipient correction は #950 で closure。
-- backlog追加(chaos941 発見): polarity correction の compound-negative echo が非標準縮約(`食べきった`→`食べきっなかった`、正しくは`食べきらなかった`)。polarity は正しく意味も通じるが echo 品質の corruption。godan 連用形+tail compound 全般。
-- backlog追加(chaos947 発見): future wh-clock query misleading denial——`明日7時に起きる` 記録下で `明日何時に起きる？`/`何時に起きる？` が `その予定は覚えていません`(plan は存在し yes/no query `明日7時に起きる？` は正しく echo——misleading denial lying class)。past `昨日何時に起きた？` は完動。原因: clock query は 何時 strip 後に parse_event_write で canonicalize するが `明日起きる`(clockless intransitive future)が parse 不能で全経路 fallback。修正は clockless future intransitive の扱いを含む design-level
 - #934: work-shift suru-noun corruption(`早出した`→`早を出した` nonsense——object frame steal)。ai-chat #934/id852
 - #933: left-on continuative index corruption(`テレビつけっぱなしだった`→non-word index key)。ai-chat #933/id851
 - #932: missed-transport corruption(`電車乗り遅れた`→`電車乗りが遅れた` nonsense——occurrence 遅れた との compound 競合)。ai-chat #932/id850

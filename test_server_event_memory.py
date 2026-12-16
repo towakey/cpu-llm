@@ -7469,6 +7469,74 @@ game963_ok = (
     and not any("盆栽展つまらなかった" in e for e in game963_idx.get("盆栽展", []))
 )
 print("game963_polarity_eval_correction_ok:", game963_ok)
+
+# #964: causal-connective infix corruption — `だから牛乳買った` canonicalized as
+# `牛乳をだから買った` (connective treated as manner infix — broken Japanese); だから is a
+# discourse connective like それで/そして and is stripped before the write frames
+post("だから粕汁作った")
+game964_echo = post("粕汁作った？")
+game964_idx = srv.experience_index
+game964_ok = (
+    any("粕汁を作った" in e for e in game964_idx.get("粕汁", []))
+    and not any("だから" in e for es in game964_idx.values() for e in es)
+    and "粕汁" in game964_echo
+)
+print("game964_connective_strip_ok:", game964_ok)
+
+# #965: mid-position/leading `すぐ` corruption — `昨日すぐ帰った` parsed as ni-drop place
+# noun `すぐ` (canonical `すぐに帰った` indexed under the adverb — write-ack lying).
+# stripped like もう/ずっと; grammatical `すぐに` forms too; すぐり (gooseberry) guarded
+post("昨日すぐ資料館行った")
+game965_echo = post("昨日資料館行った？")
+game965_idx = srv.experience_index
+game965_ok = (
+    any("資料館に行った" in e for e in game965_idx.get("資料館", []))
+    and "資料館" in game965_echo
+    and not any("すぐに行った" in e or "すぐ" == k for k, es in game965_idx.items() for e in es)
+)
+print("game965_sugu_strip_ok:", game965_ok)
+
+# #966: manner-adverb ni-drop corruption — `ぴったり間に合った` canonicalized as
+# `ぴったりに間に合った` indexed under the adverb itself (write-ack lying). pure manner
+# adverbs exact-rejected at canonical_event_topic: honest-None beats the wrong memory
+game966_write = post("昨日ぴったり間に合った")
+game966_idx = srv.experience_index
+game966_ok = (
+    not game966_write.startswith("はい")
+    and "ぴったり" not in game966_idx
+    and not any("ぴったりに" in e for es in game966_idx.values() for e in es)
+    and srv.parse_event_write("昨日終電に間に合った") is not None
+)
+print("game966_manner_adverb_ni_drop_ok:", game966_ok)
+
+# #967: na-eval copula steal — `昨日温泉最高だった` indexed under fused key `温泉最高`
+# (write-ack lying; worse, corrections rewrote content but the fused key stayed, producing
+# false denials). the copula frame matches だった-eval surfaces before topic_eval runs —
+# re-split the na-eval stem inside the copula frame like cost/clockrange
+post("昨日菖蒲湯最高だった")
+game967_echo = post("昨日菖蒲湯どうだった？")
+game967_idx = srv.experience_index
+game967_ok = (
+    any("菖蒲湯最高だった" in e for e in game967_idx.get("菖蒲湯", []))
+    and "菖蒲湯最高だった" in game967_echo
+    and "菖蒲湯最高" not in game967_idx
+)
+print("game967_naeval_copula_ok:", game967_ok)
+
+# #968: negative result — SM bridge write tracking reverted (correction routing hijack).
+# pin the surviving correct behavior instead: eval corrections work write-direct (no
+# intervening question), which is the shape multi-message clients always produce
+post("昨日砂浴微妙だった")
+game968_corr = post("いや、最高だった")
+game968_echo = post("昨日砂浴どうだった？")
+game968_idx = srv.experience_index
+game968_ok = (
+    game968_corr.startswith("はい")
+    and any("砂浴最高だった" in e for e in game968_idx.get("砂浴", []))
+    and "砂浴最高だった" in game968_echo
+    and not any("砂浴微妙だった" in e for e in game968_idx.get("砂浴", []))
+)
+print("game968_smprev_question_transparency_ok:", game968_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10122,6 +10190,11 @@ result = {
     "game961_minoun_negative_ok": game961_ok,
     "game962_hodo_approximation_ok": game962_ok,
     "game963_polarity_eval_correction_ok": game963_ok,
+    "game964_connective_strip_ok": game964_ok,
+    "game965_sugu_strip_ok": game965_ok,
+    "game966_manner_adverb_ni_drop_ok": game966_ok,
+    "game967_naeval_copula_ok": game967_ok,
+    "game968_smprev_question_transparency_ok": game968_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

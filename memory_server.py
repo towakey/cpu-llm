@@ -740,6 +740,7 @@ EVENT_COMPANION_CORE = r"(?:(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:の�
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
+EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
@@ -4210,7 +4211,7 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
     # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった)(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)?(?P<adj>" + EVAL_ADJ_LEXICON + r")(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -4223,6 +4224,16 @@ def _parse_event_write_impl(content):
         # とても is a degree adverb, not additive-も on a `とて` topic; fall through
         elif topic_eval.group("ep") == "も" and topic_eval.group("topic").endswith(("とて", "いと", "えら")):
             topic_eval = None
+        # particle-less guards: without an explicit particle the boundary is only mechanical,
+        # so the topic must validate as a canonical noun (`ちょっと疲れた` adverb fragments do
+        # not), and sensation adjectives are excluded — body-part+sensation contractions
+        # (`頭痛かった`) and degree-adverb self-states (`昨日ちょっと疲れた`) belong to the
+        # intransitive/symptom frames whose readings dominate particle-less surfaces
+        elif not topic_eval.group("ep"):
+            if canonical_event_topic(topic_eval.group("topic")) is None:
+                topic_eval = None
+            elif topic_eval.group("adj") in ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった"):
+                topic_eval = None
     if topic_eval:
         if topic_eval.group("time") and is_strictly_future_write_time(topic_eval.group("time")):
             return None
@@ -4245,7 +4256,7 @@ def _parse_event_write_impl(content):
             if not referent_topic:
                 return None
             eval_time = topic_eval.group("time")
-            resolved_surface = (canonical_time_word(eval_time) if eval_time else "") + referent_topic + topic_eval.group("ep") + topic_eval.group("adj")
+            resolved_surface = (canonical_time_word(eval_time) if eval_time else "") + referent_topic + (topic_eval.group("ep") or "") + topic_eval.group("adj")
             return referent_topic, resolved_surface
         if eval_topic.startswith("の"):
             eval_topic = eval_topic[1:]
@@ -6950,6 +6961,24 @@ def parse_event_correction(content):
                 if ba_topic:
                     ba_dates = sorted(event_date_counts(ba_event))
                     return "event_rewrite", ba_topic, ba_event, ba_new, ba_dates[-1] if ba_dates else None
+    # bare adjective correction (`いや、つまらなかった` after `昨日映画面白かった`): eval
+    # memories are everyday self-log content but correcting them fell honest while the stale
+    # eval kept echoing. exactly one eval adjective in the write-adjacent event gets rewritten
+    # — same slot-rewrite shape as the bare clock/amount corrections. identical adjective is
+    # a no-op, non-eval events fall through
+    bare_adj = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_LEXICON + r")(?:。|$)", raw_rest)
+    if bare_adj and DISCOURSE_WRITE_ADJACENT_EVENT:
+        bj_event = DISCOURSE_WRITE_ADJACENT_EVENT
+        if not event_is_negative(bj_event):
+            bj_new_adj = bare_adj.group("adj")
+            bj_existing = re.findall(EVAL_ADJ_LEXICON, bj_event)
+            if len(bj_existing) == 1 and bj_existing[0] != bj_new_adj:
+                bj_new = bj_event.replace(bj_existing[0], bj_new_adj, 1)
+                if bj_new != bj_event:
+                    bj_topic = topic_for_event(bj_event)
+                    if bj_topic:
+                        bj_dates = sorted(event_date_counts(bj_event))
+                        return "event_rewrite", bj_topic, bj_event, bj_new, bj_dates[-1] if bj_dates else None
     # bare clock correction (`いや、4時だった` after `昨日3時に退社した`): same shape as the
     # bare amount correction — exactly one clock in the write-adjacent event gets rewritten
     bare_clock = re.fullmatch(r"(?P<clock>[0-9０-９]+時(?:半)?)(?:だった|だ|です)(?:。|$)", raw_rest)
@@ -8570,10 +8599,10 @@ def parse_experience_casual_query(content):
     # bare form: the bare topic charset includes 昨日の so it would otherwise swallow the
     # time prefix into the topic (denial for memories that exist). the echo surfaces carry
     # their own dates, so dropping the time prefix is the same unfiltered-enumeration design
-    timed_eval = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:の)?(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
+    timed_eval = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:の)?(?P<topic>[^をはが？\s、。]{1,15}?)(?:は)?どう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
     if timed_eval:
         return timed_eval.group("topic")
-    eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
+    eval_query = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)(?:は)?どう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?", content.strip())
     if eval_query:
         return eval_query.group("topic")
     # bare-adj state confirmation (`昨日忙しかった？`/`だるかった？`): the write side indexes
@@ -8889,7 +8918,7 @@ def parse_positive_casual_event_query(content):
     # matcher filters out the eval memory that exists — a lying denial. the eval branch in
     # parse_experience_casual_query already extracted the topic; retrieval must enumerate
     # the topic's events unfiltered so the canonical echo answers with the eval surface
-    if re.search(r"はどう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?$", content):
+    if re.search(r"(?:は)?どう(?:だった|でしたか|でした|ですか|かな)(?:の)?[?？]?$", content):
         return None
     # ごはん→ご飯: same script normalization as the write side — the write canonicalizes to
     # ご飯, so a hiragana query must meet it there. without this the は inside ごはん broke

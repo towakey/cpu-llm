@@ -7383,6 +7383,38 @@ game957_ok = (
     and "3500円" in game957_echo
 )
 print("game957_copula_cost_fusion_ok:", game957_ok)
+
+# #958: particle-less topic eval (`昨日映画面白かった`) — the most natural casual self-log
+# shape was honest-None while は/が/も forms all wrote. the adj lexicon is closed so the
+# boundary is mechanically determined; companion/degree guards unchanged. includes the bare
+# wh-eval query extension (`映画どうだった？` without は — pre-existing query-side gap)
+post("昨日凧揚げ楽しかった")
+game958_direct = post("昨日凧揚げ楽しかった？")
+game958_barewh = post("昨日凧揚げどうだった？")
+game958_hawh = post("昨日凧揚げはどうだった？")
+game958_idx = srv.experience_index
+game958_ok = (
+    any("凧揚げ楽しかった" in e for e in game958_idx.get("凧揚げ", []))
+    and "凧揚げ楽しかった" in game958_direct
+    and "凧揚げ楽しかった" in game958_barewh
+    and "凧揚げ楽しかった" in game958_hawh
+)
+print("game958_particleless_eval_ok:", game958_ok)
+
+# #959: bare adjective correction (`いや、つまらなかった` after `昨日映画面白かった`) —
+# eval memories corrected honest while the stale eval kept echoing. exactly one eval
+# adjective in the write-adjacent event gets rewritten
+post("昨日餅つき楽しかった")
+game959_corr = post("いや、疲れた")
+game959_echo = post("昨日餅つきどうだった？")
+game959_idx = srv.experience_index
+game959_ok = (
+    game959_corr.startswith("はい")
+    and any("餅つき疲れた" in e for e in game959_idx.get("餅つき", []))
+    and "餅つき疲れた" in game959_echo
+    and not any("餅つき楽しかった" in e for e in game959_idx.get("餅つき", []))
+)
+print("game959_eval_adjective_correction_ok:", game959_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10030,6 +10062,8 @@ result = {
     "game955_nanimo_te_negative_ok": game955_ok,
     "game956_consecutive_correction_ok": game956_ok,
     "game957_copula_cost_fusion_ok": game957_ok,
+    "game958_particleless_eval_ok": game958_ok,
+    "game959_eval_adjective_correction_ok": game959_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

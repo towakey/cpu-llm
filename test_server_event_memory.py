@@ -6907,6 +6907,28 @@ game920_ok = (
     and srv.parse_event_write("昨日新しい靴買った") == ("靴", "昨日新しい靴を買った")
 )
 print("game920_na_adjective_strip_ok:", game920_ok)
+
+# game921: uncertain/frequency lead guards fire without を — wo-drop writes slipped past
+# the original を-scoped guard into fusion corruption (`昨日たぶん風邪ひいた` → topic
+# `たぶん風邪`, a confidently wrong memory — exactly the class the guard exists to block).
+# rejection is the pinned design intent (uncertain_event_rejected/frequency_leads_rejected)
+game921_ok = (
+    srv.parse_event_write("昨日たぶん風邪ひいた") is None
+    and srv.parse_event_write("昨日おそらく風邪ひいた") is None
+    and srv.parse_event_write("昨日よく映画見た") is None
+    and srv.parse_event_write("昨日たまに映画見た") is None
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game921_uncertain_wodrop_guard_ok:", game921_ok)
+
+# game922: mid-position やっぱり strip — `昨日やっぱり映画見た` indexed under `やっぱり映画`
+# (write-ack lying), same fusion class as ついに/もう/ずっと. string-start correction/cancel
+# openers untouched (preceding-char requirement); nuance loss never inversion
+game922_ok = (
+    srv.parse_event_write("昨日やっぱり映画見た") == ("映画", "昨日映画を見た")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game922_mid_yappari_strip_ok:", game922_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9517,6 +9539,8 @@ result = {
     "game918_kara_fusion_guard_ok": game918_ok,
     "game919_yobu_lexicon_ok": game919_ok,
     "game920_na_adjective_strip_ok": game920_ok,
+    "game921_uncertain_wodrop_guard_ok": game921_ok,
+    "game922_mid_yappari_strip_ok": game922_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#920時点)
+## 最新状態(2026-12-16、#922時点)
 
+- #921: uncertain/frequency guard wo-drop 補完(`たぶん風邪ひいた` fusion corruption を honest-None 化——pinned design intent に整合)。ai-chat #921/idXXX
+- #922: mid-position やっぱり strip(write-ack lying 修正、correction opener は無傷)。ai-chat #922/idXXX
 - #919: 呼ぶ verb family lexicon 登録(`タクシー呼んだ` 全落ち修正)。ai-chat #919/id837
 - #920: na-adjective attributive strip(`便利なアプリ見つけた` write-ack lying——#866 i-adj の na-adj 残件)。ai-chat #920/id838
 - #918: continuing-state(XからYている)は **negative result**(recall path の から-surface fragment echo——active lying で revert、再挑戦指針あり)。salvage: pre-existing の から-fusion corruption(`から熱` topic)を guard 修正。event suite 1522 keys。ai-chat #918/id836

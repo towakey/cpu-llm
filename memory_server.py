@@ -3213,6 +3213,11 @@ def _parse_event_write_impl(content):
     # mid-position `ずっと` (`レポートずっと書いてた`): same fusion corruption class —
     # duration nuance is lost but never inverted, the documented lead-strip contract
     content = re.sub(r"(.)ずっと(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
+    # mid-position やっぱり (`昨日やっぱり映画見た`): same fusion corruption class — topic
+    # `やっぱり映画` unreachable from `映画見た？` (write-ack lying). the correction/cancel
+    # opener use is string-start and untouched here (preceding-char requirement); the
+    # desire/obligation frames already strip their own copies. emphasis nuance only
+    content = re.sub(r"(.)(?:やっぱり|やっぱ|やはり)(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
     # ごはん→ご飯 script normalization: the は inside the hiragana form is a topic-charset
     # particle in every frame, so ALL ごはん writes either failed honest-None (`ごはんを食べた`)
     # or corrupted (`昼ごはん食べなかった` → topic `ご` + garbage canonical `今日ごをん…`).
@@ -3494,10 +3499,16 @@ def _parse_event_write_impl(content):
         return None
     # uncertain recollection is not an exact episodic write; otherwise `たぶん`/`たしか`
     # fuses into the object and creates a confidently wrong memory
-    if re.search(EVENT_UNCERTAIN_LEAD + r"[、]?(?=[^。]*を)", normalized):
+    # wo-drop writes carry no を (`昨日たぶん風邪ひいた`) and slipped past the original
+    # guard into fusion corruption (topic `たぶん風邪` — a confidently wrong memory, worse
+    # than honest-None and exactly what this guard exists to prevent). uncertain/frequency
+    # leads are never exact episodic writes in any frame, so fire regardless of を
+    if re.search(EVENT_UNCERTAIN_LEAD, normalized):
         return None
     # frequency adverbs describe a habit/distribution rather than one exact occurrence
-    if re.search(EVENT_FREQUENCY_LEAD + r"[、]?(?=[^。]*を)", normalized):
+    # よく inside the evaluative よかった/よくなかった is not the frequency adverb — the
+    # bare shared lead would swallow the highest-frequency eval shape (game775 regression)
+    if re.search(r"(?:よく(?!なか?った)(?![かも]?っ[たて])|たまに|時々|いつも|たいてい)" + r"[、]?(?=[^。]*(?:を|た|ました))", normalized):
         return None
     # bare `週末` is ambiguous between a time frame and compound objects like `週末旅行`;
     # reject the delimiter-less form rather than fusing it into `週末映画`

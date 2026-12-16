@@ -9370,12 +9370,27 @@ def casual_structured_query_body(content):
 
 def parse_clock_query(content):
     match = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")の)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は)?何時(?:から|まで|ごろ|頃)?(?:だっけ|かな|なの)?(?:か)?[?？]", content.strip())
-    if not match:
-        return None
-    topic = match.group("topic")
-    if topic in ("何", "なに", "いつ", "どこ", "誰"):
-        return None
-    return topic
+    if match:
+        topic = match.group("topic")
+        if topic in ("何", "なに", "いつ", "どこ", "誰"):
+            return None
+        return topic
+    # verb-suffixed clock query (`明日何時に起きる？`/`何時に起きた？`): the topic-form regex
+    # above cannot match (the verb trails 何時) — without this the query fell through every
+    # path to `その予定は覚えていません` while the plan exists (misleading denial). resolve
+    # the body through the write frame for the exact same topic derivation; unparseable
+    # bodies return None and fall through unchanged
+    verb_clock = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    if verb_clock:
+        body = (verb_clock.group("time") or "") + verb_clock.group("body")
+        parsed = parse_event_write(body)
+        if not parsed and not verb_clock.group("time"):
+            # timeless verb-only bodies (`何時に起きる？`) often parse only with a time
+            # prefix — the topic derivation is direction-agnostic, so retry with a dummy
+            parsed = parse_event_write("明日" + verb_clock.group("body"))
+        if parsed:
+            return parsed[0]
+    return None
 
 
 AVAILABILITY_QUERY_RE = re.compile(

@@ -7215,6 +7215,19 @@ game945_ok = (
     and srv.parse_event_write("明日確定申告する") is not None
 )
 print("game945_suru_future_mo_fusion_ok:", game945_ok)
+
+# game946: verb-suffixed clock query (`明日何時に起きる？`) misleading denial — the plan
+# exists but every path fell through to `その予定は覚えていません`
+post("明日7時に瞑想する")
+game946_timed = post("明日何時に瞑想する？")
+game946_timeless = post("何時に瞑想する？")
+game946_absent = post("何時に耳鼻咽喉科行く？")
+game946_ok = (
+    "7時に瞑想する予定" in game946_timed
+    and "7時に瞑想する予定" in game946_timeless
+    and "覚えていません" in game946_absent
+)
+print("game946_future_clock_query_ok:", game946_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9850,6 +9863,7 @@ result = {
     "game943_bare_clock_correction_ok": game943_ok,
     "game944_existence_clock_fusion_ok": game944_ok,
     "game945_suru_future_mo_fusion_ok": game945_ok,
+    "game946_future_clock_query_ok": game946_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

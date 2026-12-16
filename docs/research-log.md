@@ -5712,6 +5712,11 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #946: verb-suffixed clock query misleading denial 根治
+- chaos probe で発見: `明日7時に起きる` 記録下で `明日何時に起きる？`/`何時に起きる？` が `その予定は覚えていません`——plan は存在し yes/no query は正しく echo する misleading denial lying class。parse_clock_query が topic-form(`Xは何時？`)のみ理解し verb-form は全経路 fallback していた。verb body を write frame で topic 導出し既存 scan/clock 抽出 consumer に接続——timeless は dummy-time retry で方向非依存に。backlog 記載の design-level 項目が実は query 側1点修正で閉じた
+- 副次 closure: occurrence wh-clock(`昨日何時にミーティングあった？`)の chaos946 不整合も同じ経路で開通——`昨日何時に映画見た？` 等 object verb 形も完動
+- ai-chat #946/idXXX
+
 ## 2026-12-16 #945: suru_future leading-も fusion corruption
 - `明日も掃除する`/`明日も在宅勤務する` が fused key `も掃除`/`も在宅勤務` に index され plain query 到達不能(write-ack lying)。time-additive も の drift——suru noun は も始まりが存在しないので strip 安全(past frame の place-adjacent と同構造)。`明日もジム行く` 等 movement 系は honest-None(coverage gap、lying なし)
 - ai-chat #945/id863

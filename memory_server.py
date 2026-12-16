@@ -3910,7 +3910,7 @@ def _parse_event_write_impl(content):
         # was the whole object the stem is the topic. keeping it would be strictly worse:
         # a slightly-wrong topic beats an unreachable memory
         if obj is not None:
-            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく"):
+            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "めっちゃ", "超"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
@@ -3956,7 +3956,7 @@ def _parse_event_write_impl(content):
         # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
         # because `早く` would have become the topic; stripped, the verbatim surface is fine)
         if obj is not None:
-            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり"):
+            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "めっちゃ", "超"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break

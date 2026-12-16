@@ -6009,6 +6009,19 @@ game863_ok = (
     and srv.parse_event_write("メモがなくなった") == ("メモ", "メモがなくなった")
 )
 print("game863_obligation_loss_ok:", game863_ok)
+
+# game864: colloquial intensifier fusion — `超X行きたい`/`めっちゃX買わなきゃ` bound the
+# intensifier into the topic (`超X`), a non-word key unreachable by the verbatim query
+# while the write acked. マジで/マジ are already stripped upstream; ほんとに stays
+# honest-None (the に blocks object capture — safe side)
+post("超錫杖買いたい")
+game864_echo = post("錫杖買いたい？")
+game864_ok = (
+    srv.parse_event_write("超錫杖買いたい") == ("錫杖", "超錫杖買いたい")
+    and srv.parse_event_write("めっちゃ錫杖買わなきゃ") == ("錫杖", "めっちゃ錫杖買わなきゃ")
+    and game864_echo == "超錫杖買いたい。"
+)
+print("game864_intensifier_strip_ok:", game864_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8554,6 +8567,7 @@ result = {
     "game861_desire_loss_ok": game861_ok,
     "game862_listing_query_ok": game862_ok,
     "game863_obligation_loss_ok": game863_ok,
+    "game864_intensifier_strip_ok": game864_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

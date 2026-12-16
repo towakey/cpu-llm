@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #864: colloquial intensifier fusion 修正
+
+`超沖縄行きたい`/`めっちゃ牛乳買わなきゃ` —— 口語 intensifier が strip 無しで topic `超沖縄`/
+`めっちゃ牛乳` に fusion する write-ack lying class。desire/nakya 両 frame の adverb strip
+に追加。`マジで`/`マジ` は upstream strip 済み(surface 自体が rewrite される——nuance
+loss の documented contract 内)、`ほんとに` は に で object capture が止まり honest-None
+(安全側)。surface verbatim で truthfulness 保持。
+
+chaos probe 並行発見(次号): **trailing-particle fusion**——`牛乳とか買わなきゃ`/`牛乳だけ
+買いたい`/`牛乳も買いたい` が topic `牛乳とか`/`牛乳だけ`/`牛乳も` に fusion(past event
+frame は正しく strip 済みで desire/nakya 固有の穴)。`まず` sequencing adverb も同型。
+`今日中に`/`今週中に` deadline は honest-None(coverage 残件)。
+
+event suite 1469 bool keys false 0(game864 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #863: obligation loss(`X買わなくなった`)根治
 
 desire loss(#861)と parallel の三重 broken: (1)disappearance frame が `牛乳買わがなくなった`

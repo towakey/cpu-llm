@@ -3020,6 +3020,15 @@ def _parse_event_write_impl(content):
     # emphasis, never noun suffixes; dropping them matches the lead strip's truthfulness
     # contract (nuance lost, no semantic inversion). the preceding-char requirement keeps
     # start position for the lead strip
+    # obligation/desire sentence-ending normalization: `買わなきゃいけない` is the same
+    # obligation morpheme plus the いけない reinforcement — collapsing it keeps every
+    # downstream scan (which keys off the surface ending) consistent without propagation.
+    # trailing explanatory のだ after desire/obligation endings (`行きたいんだ`/`行きたいんだけど`)
+    # and final な after nakya (`買わなきゃな`) are discourse particles, never memory content
+    # — nuance loss, never inversion, the documented strip contract
+    content = re.sub(r"なきゃいけない", "なきゃ", content)
+    content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んだよね|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
+    content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"(.)(?:やっと|ようやく|ついに|遂に|結局)", r"\g<1>", content)
     # mid-position `もう` (`プレゼントもう買った`): same fusion corruption class — topic
     # `プレゼントもう` + nonsense canonical. already-completion aspect; the lead strip covers

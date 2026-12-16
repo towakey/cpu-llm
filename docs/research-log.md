@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #870: explanatory/final particle normalization
+
+`沖縄行きたいんだ`/`牛乳買わなきゃいけない`/`牛乳買わなきゃな` —— casual majority register
+が全て honest-None。normalization 層で collapse: `なきゃいけない`→`なきゃ`(同一義務
+morpheme+強調、scan は surface ending に key するので collapse が propagation 不要の
+一貫性を保つ)、trailing んだ/んです/んだけど/んだよね と なきゃ/ないと後の final な
+を strip(いずれも discourse particle、nuance loss no inversion の documented contract)。
+surface は正規形に統一され listing/cancel scan との整合が構造的に保たれる。
+
+event suite 1475 bool keys false 0(game870 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): `まだ映画見てないよ` は trailing よ が frame match を阻害し topic
+`まだ映画` に corruption(write-ack lying)——final particle strip の global 化で修正へ。
+
 ## 2026-12-16 #869: leading-の topic corruption 修正
 
 `先週の洗濯まだしてない`/`昨日の宿題まだやってない` —— time word 消費後の attributive

@@ -6095,6 +6095,21 @@ game869_ok = (
     and "蝋燭" in game869_echo and "覚えていません" not in game869_echo
 )
 print("game869_leading_no_strip_ok:", game869_ok)
+
+# game870: explanatory/final-particle normalization — `Xたいんだ`/`Xなきゃいけない`/
+# `Xなきゃな` are the casual majority register but all fell honest-None. collapsing the
+# いけない reinforcement and stripping trailing discourse particles keeps every downstream
+# scan (keyed on surface endings) consistent without propagation
+post("錺買わなきゃいけない")
+game870_echo = post("錺買わなきゃ？")
+game870_ok = (
+    srv.parse_event_write("錺買わなきゃいけない") == ("錺", "錺買わなきゃ")
+    and srv.parse_event_write("錺買わなきゃいけないんだ") == ("錺", "錺買わなきゃ")
+    and srv.parse_event_write("錺買わなきゃな") == ("錺", "錺買わなきゃ")
+    and srv.parse_event_write("沖縄行きたいんだ") == ("沖縄", "沖縄行きたい")
+    and game870_echo == "錺買わなきゃ。"
+)
+print("game870_ending_normalization_ok:", game870_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8646,6 +8661,7 @@ result = {
     "game867_adjective_key_strip_ok": game867_ok,
     "game868_tekara_adjunct_ok": game868_ok,
     "game869_leading_no_strip_ok": game869_ok,
+    "game870_ending_normalization_ok": game870_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

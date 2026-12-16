@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #894: cross-topic suru completion supersede
+
+`会議室予約しなきゃ` の後に `予約した` と書くと obligation が残り続けた —— same-topic
+supersede(#891)は object 一致を要求するが、compound object+suru obligation では suru noun
+自体が verb family で object は qualifier に過ぎない。objectless suru completion は全
+topic を scan し stem==completion_topic+し に一致する obligation を exactly-one gate で
+履行済みに。複数の同 stem obligation(会議室+レストラン予約)は曖昧なので両方残る
+conservative 設計。fixture 衝突(確認 vs negative_objectless_suru pin)は suite が検出、
+提出に変更。coverage limitation: stem list 未登録の compound(毛糸注文等)は topic 融合で
+cross supersede 対象外。
+
+event suite 1499 bool keys false 0(game894 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #893: casual wo-drop object future + bare weekday 双方向 + truncation mojibake 根治
 
 `明日牛乳買う`/`明日は仕事休む` —— written register(`明日牛乳を買う`)は開通していたのに

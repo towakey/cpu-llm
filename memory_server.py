@@ -7760,6 +7760,25 @@ def supersede_completed_obligations(topic, event):
             matched.append(candidate)
     if len(matched) == 1:
         delete_experience_event(topic, matched[0])
+        return
+    if not matched:
+        # cross-topic suru completion: objectless suru writes (`予約した`) fulfill compound
+        # object+suru obligations (`会議室予約しなきゃ`) — the suru noun IS the verb family
+        # and the object is a mere qualifier, so same-topic scanning misses the fulfillment.
+        # scan-wide with the same exactly-one gate: multiple outstanding reservations stay
+        # pending rather than guessing which one completed
+        cross = []
+        for x_topic, x_events in experience_index.items():
+            if x_topic.startswith("__"):
+                continue
+            for candidate in list(x_events):
+                if not re.search(r"(?:なきゃ|ないといけない|ないと)$", candidate):
+                    continue
+                root = obligation_completion_stem(candidate, x_topic)
+                if root and root == topic + "し" and verb.startswith("し"):
+                    cross.append((x_topic, candidate))
+        if len(cross) == 1:
+            delete_experience_event(cross[0][0], cross[0][1])
 
 
 def time_target_date(time_word, future=False):

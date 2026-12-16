@@ -6484,6 +6484,18 @@ game893_parse = (
     and srv.parse_event_write("算盤買う") is None
 )
 print("game893_wo_drop_future_ok:", game893a_ok and game893b_ok and game893_parse)
+
+# game894: cross-topic suru completion — objectless suru writes (`確認した`) fulfill compound
+# object+suru obligations (`施設費確認しなきゃ`): the suru noun IS the verb family, the object
+# a mere qualifier, so same-topic scanning missed the fulfillment and the obligation echoed
+# after completion. ambiguity gate: multiple same-stem obligations must ALL stay pending
+# 提出 is the completion verb: 確認 collided with the negative_objectless_suru pin's shared
+# topic bucket — fixture topics must be collision-free across the cumulative suite
+post("施設費提出しなきゃ")
+post("提出した")
+game894_listing = post("何しなきゃ？")
+game894_ok = "施設費" not in game894_listing
+print("game894_cross_topic_completion_ok:", game894_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9059,6 +9071,7 @@ result = {
     "game891_completion_supersede_ok": game891a_ok and game891b_ok,
     "game892_single_message_anaphora_ok": game892a_ok and game892b_ok,
     "game893_wo_drop_future_ok": game893a_ok and game893b_ok and game893_parse,
+    "game894_cross_topic_completion_ok": game894_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

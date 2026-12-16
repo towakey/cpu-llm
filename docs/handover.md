@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#887時点)
 
-- #887: counter/unit fusion corruption class 根治——shopping 最高頻度域、object-first 曖昧性なしの構造分析で guard 精緻化+scan-side 一元化、game787 pin 正当更新。event suite 1492 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #887/id未
+- #887: counter/unit fusion corruption class 根治——shopping 最高頻度域、object-first 曖昧性なしの構造分析で guard 精緻化+scan-side 一元化、game787 pin 正当更新。event suite 1492 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #887/id806
 - #886: temporal-period noun object corruption(月末払った→月末を払った不可能)guard+きっちり manner。event suite 1491 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #886/id805
 - #885: lead manner-adverb corruption class(速く/そっと/こっそり/急いで)根治——manner-infix canonical で content 保持、place lookahead。event suite 1490 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #885/id804
 - #884: movement Xとか/だけ corruption 根治——canonical 非文法化+query scan 全滅の二重 broken、3 frame に particle drop。event suite 1489 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #884/id803

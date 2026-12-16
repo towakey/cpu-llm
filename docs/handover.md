@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#904時点)
 
-- #904: bare weekday write 開通——normalization 層の に 挿入で全 frame を実証済み tense-directed 経路に収束(`土曜実家に帰る` の write-ack corruption 根治)。weekday-compound 設計転換(documented supersession——time-reading 誤りは近真、compound-reading 誤りは corruption の非対称性)。が-drop weekday+に override latent bug+query rewrite corruption 修正。event suite 1508 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #904/id未
+- #904: bare weekday write 開通——normalization 層の に 挿入で全 frame を実証済み tense-directed 経路に収束(`土曜実家に帰る` の write-ack corruption 根治)。weekday-compound 設計転換(documented supersession——time-reading 誤りは近真、compound-reading 誤りは corruption の非対称性)。が-drop weekday+に override latent bug+query rewrite corruption 修正。event suite 1508 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #904/id822
 - #903: negative result——bare 週末 write widening は意図的設計 pin(compound object 曖昧性で conservative reject)と衝突し revert。design-level backlog: 週末-compound lexicon による両立。ai-chat #903/id821
 - #902: honorific recipient corruption 根治——`Xさん/くん/ちゃんにY送った` が nonsense canonical `さんにYをX送った` になる二重 corruption(place peel が敬称を fragment 誤認)。日常会話の支配的 register。event suite 1507 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #902/id820
 - #901: bare amount correction(`いや、3000円だった`)——insert/rewrite 開通+yen object-replace corruption(支払い memory が消える meaning-inversion)根治。event suite 1506 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #901/id819

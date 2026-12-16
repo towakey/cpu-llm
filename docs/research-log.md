@@ -5714,20 +5714,20 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #957: copula cost fusion 根治
 - `昨日ランチ1000円だった`/`映画2000円だった` が fused key `ランチ1000円` に index される write-ack lying——円 amount は surface content で topic identity ではない。っぱなし continuative と同じ strip 構造で index key は裸 noun、canonical verbatim。#901 bare amount correction との composition で write→correct→echo が完動(`ランチ1000円`→`いや、1200円だった`→`ランチ1200円だった` echo)。pure amount guard(`3000円だった` 単体)と ppanashi strip は無退行
-- ai-chat #957/idXXX
+- ai-chat #957/id875
 
 ## 2026-12-16 #956: consecutive-correction adjacency 開通
 - correction flip-flop chain(`いや、4時だった`→`いや、やっぱり3時だった`)の2件目が silent 全落ちしていた——successful correction は memory を replace するため元 write text が index に残らず翌 turn の adjacency scan が全滅。corrected event はユーザーの live correction target なので1 turn 限定で bridge(chained correction は毎回 re-arm、write/query は通常 scan が支配)。documented design「consecutive second corrections fail honest」を supersede——flip-flop は実運用の自然形で silent failure は user confusion 源。object/clock 両 flip-flop chain 完動確認
-- ai-chat #956/idXXX
+- ai-chat #956/id874
 
 ## 2026-12-16 #955: 何も te-negative corruption 根治
 - `昨日何も食べてない` が drop-wo frame に流れ canonical `何を食べてない`(も脱落+を挿入の question-like nonsense memory)に corruption——negative-indefinite frame は なかった/ませんでした のみで te-negative completion 未対応だった。verbatim storage に completion endings 拡張——no-inference contract はそのまま(negative polarity indefinite 同 class)
 - residual: `何か飲んだ？` query は未カバー(meal 特別扱いの 食べた query のみ開通——verb generic な indefinite negative recall は design-level)
-- ai-chat #955/idXXX
+- ai-chat #955/id873
 
 ## 2026-12-16 #954: correction-through-noise 開通(user-listed gap closure)
 - user-listed `correction中noise` closure: write と correction の間に noise interjection(`へー`/`なるほど`)が1つ挟まるだけで全 bare correction が silent 全落ちしていた——multi-message scan は non-write non-question で break、single-message bridge は noise turn で SM_PREV 上書きの二重構造。pure noise interjection 確定リスト(へー/ふーん/なるほど/そうなんだ/そっか/うん/はい等 exact-match)は memory operation を持たないので skip 扱いに統一——companion/count correction とも noise 越しで完動確認。unparseable statement は従来通り break(暧昧性回避)
-- ai-chat #954/idXXX
+- ai-chat #954/id872
 
 ## 2026-12-16 #953: verb-suffixed companion contrastive correction
 - chaos probe で severe double corruption 発見: `いや、母じゃなくて父と見た` が #900 copula contrastive(だった/だ/です 必須)に乗らず write path に堕落——phantom fragment event `父と見た` が stem key `見` に index され stale `母と` memory も残存。negated noun+と companion slot rewrite で根治(exactly-one candidate、write-adjacent 優先)。`映画を父と見た` echo まで完動。residual: いや 無し bare contrastive(`母じゃなくて父と見た`)は legitimate statement との両義で意図的に write 扱い——fragment write の objectless companion+verb は marginal input として documented

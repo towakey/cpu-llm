@@ -5,9 +5,9 @@
 
 ## 最新状態(2026-12-16、#957時点)
 
-- #957: copula cost fusion(`ランチ1000円だった`→fused key write-ack lying——amount は surface content、index key は裸 noun)。ai-chat #957/idXXX
-- #956: consecutive-correction adjacency(flip-flop chain 2件目 silent failure——corrected event を1 turn bridge、documented design supersede)。ai-chat #956/idXXX
-- #954: correction-through-noise 開通(user-listed gap closure——noise interjection が write-adjacency を殺していた二重構造を skip 扱いに統一)。ai-chat #954/idXXX
+- #957: copula cost fusion(`ランチ1000円だった`→fused key write-ack lying——amount は surface content、index key は裸 noun)。ai-chat #957/id875
+- #956: consecutive-correction adjacency(flip-flop chain 2件目 silent failure——corrected event を1 turn bridge、documented design supersede)。ai-chat #956/id874
+- #954: correction-through-noise 開通(user-listed gap closure——noise interjection が write-adjacency を殺していた二重構造を skip 扱いに統一)。ai-chat #954/id872
 - #953: verb-suffixed companion contrastive correction(`いや、母じゃなくて父と見た` phantom write+stale memory double corruption 根治)。ai-chat #953/id871
 - #952: manner query `どうやって` fusion+misleading(interrogative-lead strip 一行——user-listed backlog closure)。ai-chat #952/id870
 - #950: bare recipient correction inversion(`いや、佐藤さんだった`→`佐藤さんを田中さんに送った` nonsense——transfer verb recipient slot rewrite)。ai-chat #950/id869

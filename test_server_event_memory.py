@@ -7801,6 +7801,21 @@ game987_ok = (
     and srv.favorite_fact_parts("好きな汁物は豚汁です") == ("汁物", "豚汁")
 )
 print("game987_uncertainty_fact_ok:", game987_ok)
+
+# #988: bare monthless date — `25日に歯医者行く` was honest-None despite the month being
+# inferable (same direction-dependent contract as bare weekdays: future = next occurrence,
+# past = most recent). the に is required — unmarked `3日` is duration-ambiguous and stays
+# out. resolution canonicalizes to `M月N日` so いつ/recall stay consistent
+post("28日に茶道行く")
+game988_echo = post("茶道いつ？")
+game988_ok = (
+    "28日" in game988_echo
+    and srv.parse_event_write("28日に茶道行く") is not None
+    and srv.parse_event_write("28日に茶道行く")[1].endswith("予定")
+    and srv.parse_event_write("15日に染物した") is not None
+    and bool(re.search(r"[0-9]+月15日", srv.parse_event_write("15日に染物した")[1]))
+)
+print("game988_bare_monthday_ok:", game988_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10475,6 +10490,7 @@ result = {
     "game985_intensifier_eval_ok": game985_ok,
     "game986_nanka_plan_query_ok": game986_ok,
     "game987_uncertainty_fact_ok": game987_ok,
+    "game988_bare_monthday_ok": game988_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -5726,6 +5726,19 @@ topic `映画は最悪` corruption——最高だった の自然な negative pa
 person-experiencer guard 発火時に topic_eval=None のまま後続 elif が crash し suite
 500 で検出。chain 内挿入は構造を必ず確認する。
 
+## 2026-12-16 #988: bare monthless date resolution
+
+`25日に歯医者行く` が honest 全落ち——月なし bare N日 は EVENT_TIME_PATTERN 未対応
+だった。bare weekday と同じ direction-dependent contract で月を推論: future は
+next occurrence(当日以降なら今月、過ぎていれば来月)、past は most recent。
+canonical は `M月N日` に resolve するため いつ/recall query は既存機構のまま到達。
+に-marked のみ対象——unmarked `3日` は duration 曖昧で除外。年末/年始 rollover 処理あり。
+
+probe 飽和の確認: household/food/health/work/seasonal/fact/query/multi-sentence/casual
+register 全領域で write→echo がほぼ pass し、corruption 級の新規発見は #987 で一段落。
+narrative comma-chain(`映画見て、カレー食べて、カラオケ行った`)と hiragana-mixed
+(`えいが見た`)は honest-None の coverage 残件——design 級として backlog 維持。
+
 ## 2026-12-16 #987: uncertainty-marker fact pollution
 
 fact path probe で発見: `好きな食べ物はカレーかな` が value `カレーかな` として store

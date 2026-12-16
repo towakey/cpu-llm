@@ -716,7 +716,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "ついさっき", "今さっき", "さっき", "先ほど", "今から", "大晦日", "この間", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -1899,6 +1899,23 @@ def canonical_time_word(time_word, future=False):
         return "今日"
     if time_word in ("昨晩", "昨夜"):
         return "昨日"
+    # bare monthless date (`25日に歯医者行く`): direction-dependent month inference, same
+    # contract as bare weekdays — future means the next occurrence (this month when the
+    # day is still ahead, next month past it), past the most recent. only に-marked forms
+    # reach here in practice: unmarked `3日` is duration-ambiguous and stays out
+    bare_monthday = re.fullmatch(r"(?P<day>[0-9]{1,2})日(?:に)?", time_word)
+    if bare_monthday and 1 <= int(bare_monthday.group("day")) <= 31:
+        today = current_date()
+        day = int(bare_monthday.group("day"))
+        if future:
+            year, month = (today.year, today.month) if day >= today.day else ((today.year + 1, 1) if today.month == 12 else (today.year, today.month + 1))
+        else:
+            year, month = (today.year, today.month) if day <= today.day else ((today.year - 1, 12) if today.month == 1 else (today.year, today.month - 1))
+        try:
+            resolved = date(year, month, day)
+            return str(resolved.month) + "月" + str(resolved.day) + "日"
+        except ValueError:
+            return time_word
     relative_day = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])日前", time_word)
     if relative_day:
         return str(parse_count_text(relative_day.group("count"))) + "日前"

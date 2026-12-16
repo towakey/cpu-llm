@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #992: polite existence queries(ありますか)
+
+- 問い: formal register(ですか/ますか)が query 側でどの程度 dead-end か
+- probe 発見: `明日出張がありますか`/`映画を見ましたか` 全落ち——write 側は polite 対応済み(count suite が 見ました で書いている)のに query 側は casual のみという systematic な register 不整合。polite register は assistant 相手の自然形で最大級の coverage gap
+- 修正(safe slice): ありますか は verb-free copula morphology で godan ambiguity がない——`(?:は)?ありますか` を `ある？` に collapse し existence/plan yes/no を開通。topic-final は も同じ strip で処理
+- design-level backlog: 一般 polite verb collapse(`見ましたか`→`見た？`)——feasibility 調査済み: polite_godan_past_forms が逆行変換を生成(行き→行った、読み→読んだ)し、候補を action lexicon membership で validate すれば central collapse は可能。ただし central query normalization への介入は regression risk が高く専用 experiment 級。unpaired 182/254 は lexicon pairing の粗さを示す
+- negative 記録: count inflation 疑い(`1 write で 2回 応答`)は probe artifact——EXPERIENCE_INDEX_PATH 未設定で default index が複数 probe run 間で共有され repetition counting(documented design)が作動していただけ。実 bug ではない
+- 検証: game992 fixture(防災訓練)、interrogative guard(`明日何かありますか`→listing path)両立。suite/battery 無退行
+
 ## 2026-12-16 #991: casual plan-existence query endings(っけ/よね)
 
 - 問い: `明日出張あるっけ`/`明日出張あるよね` の casual majority register が plan 存在 query で dead-end になるか

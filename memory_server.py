@@ -9802,6 +9802,12 @@ def parse_existence_yesno_query(content):
     # shape — っけ/よね are unambiguous interrogative markers, never write content
     if re.search(r"(?:っけ|よね)(?:か)?[?？]?$", content.strip()):
         content = re.sub(r"(?:っけ|よね)(?:か)?[?？]?$", "？", content.strip())
+    # polite register (`明日出張がありますか`/`明日出張はありますか`): collapse ありますか to the
+    # plain existence shape — verb-free copula morphology, no godan ambiguity. general polite
+    # verb collapse (`見ましたか`) is the design-level backlog item: stems need the
+    # polite_godan_past_forms reverse mapping validated against the action lexicons
+    if re.search(r"ありますか[?？]?$", content.strip()):
+        content = re.sub(r"(?:は)?ありますか[?？]?$", "ある？", content.strip())
     # bare weekday times mirror the write-side extension: `金曜飲み会ある？` resolves forward
     # like any future existence question
     match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:が)?ある(?:の)?[?？]", content.strip())

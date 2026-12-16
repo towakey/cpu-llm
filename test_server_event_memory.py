@@ -7862,6 +7862,24 @@ game991_ok = (
 )
 print("game991_casual_plan_query_ok:", game991_ok)
 
+
+# #992: polite existence queries — `明日出張がありますか` dead-ended in the fallback while
+# the write side has handled polite register all along (the count suite itself writes
+# 見ました). ありますか is verb-free copula morphology — collapse to the plain shape with no
+# godan ambiguity; topic-final は rides along in the same strip. general polite verb
+# collapse (`見ましたか`) stays design-level backlog (stem reversal needs lexicon-validated
+# candidates from polite_godan_past_forms)
+post("明日防災訓練がある")
+game992_polite = post("明日防災訓練がありますか")
+game992_polite_ha = post("明日防災訓練はありますか")
+game992_ok = (
+    "防災訓練" in game992_polite and "はい" in game992_polite
+    and "防災訓練" in game992_polite_ha
+    and srv.parse_existence_yesno_query("明日防災訓練がありますか") is not None
+    and srv.parse_existence_yesno_query("明日何かありますか") is None
+)
+print("game992_polite_existence_query_ok:", game992_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10540,6 +10558,7 @@ result = {
     "game989_quantity_modifier_ok": game989_ok,
     "game990_quantity_suffix_batch_ok": game990_ok,
     "game991_casual_plan_query_ok": game991_ok,
+    "game992_polite_existence_query_ok": game992_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -3151,6 +3151,8 @@ def _parse_event_write_impl(content):
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
     # to 見 — compounds (観戦/観客/観光) never end in these conjugation endings so they pass
     content = re.sub(r"観(?=た|ました|る|ます|ない|なかった|て)", "見", content)
+    # 呑/飲 same unification — godan-mu conjugation endings (`呑んだ`/`呑みました`/`呑んで`)
+    content = re.sub(r"呑(?=んだ|みました|んで|む|みます|まない|まなかった|み)", "飲", content)
     # interval-adjunct reorder (`10年ぶりに映画を見た` → `映画を10年ぶりに見た`): pre-object
     # position corrupts — the object frame pulls the duration as a quantity adjacent to the
     # verb and leaves `ぶりに` fused to the object (nonsense canonical `ぶりに映画を10年見た`,

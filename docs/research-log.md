@@ -5712,34 +5712,38 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #941: timed cost query misleading denial
+- chaos probe で発見: `昨日いくら使った？`——当日 cost 以外の memory がある状況で cost filter が空になると `昨日の経験はまだ覚えていません`(全経験なしの誤読——misleading denial)。filter 適用時は cost 特化 denial `X日に使ったお金はまだ覚えていません` に。#926 comment が意図を記述していたが実装が未完だった latent gap。stateless(query shape 再判定)で実装
+- ai-chat #941/idXXX
+
 ## 2026-12-16 #940: 呑/飲 orthographic variant unification
 - `ビール呑んだ` write→`ビール飲んだ？` query が surface exact mismatch で fallback——#937 で lexicon 開通したが script 統一が無く cross-script recall miss(観/見 と同じ lying-class)。godan-mu 語尾の lookahead で 呑→飲 統一(呑気等の compound は語尾に該当しないので無影響)
 - ai-chat #940/idXXX
 
 ## 2026-12-16 #939: implicit clock correction lying-class
 - chaos probe で write-ack lying 確定: `昨日9時に退社した` 記録後の `いや、10時に退社した` が correction pipeline 未認識で phantom NEW write(implicit-today binding)に堕落——元 memory 残存+wrong-date 重複の二重 corruption。index 実体検証で `{退社: [昨日9時に退社した, 今日10時に退社した]}` を確認。exactly-one same-topic same-verb different-clock match で token_rewrite する修正——対象不在時は従来通り(documented residual)。`それX時に変わった`(#898)/`X時じゃなくてY時`(#900)に続く clock correction 3 shape 目の closure
-- ai-chat #939/idXXX
+- ai-chat #939/id857
 
 ## 2026-12-16 #938: 出かける steal corruption
 - 全 `X出かけた`(`渋谷出かけた`/`友達出かけた`)→topic `X出`+canonical `X出をかけた` nonsense corruption——`かけた` が drop-wo object verb で object frame が ni-drop movement frame より先に steal。topic-final 出+かけた は object 構文として非成立( `渋谷出` は名詞でない)なので reject し ni-drop に委譲——`渋谷に出かけた` 正解。`電話かけた`(legit object)は無影響
-- ai-chat #938/idXXX
+- ai-chat #938/id856
 
 ## 2026-12-16 #937: variant-kanji verb lexicon batch
 - `ビール呑んだ`/`タバコ吸った`/`プレゼント贈った` が全落ち——観た/食った は登録済みなのに呑/吸/贈 が5箇所の lexicon 未登録。飲酒/喫煙/贈答は self-log 高頻度。観と同じパターンで全サイト登録
-- ai-chat #937/idXXX
+- ai-chat #937/id855
 
 ## 2026-12-16 #936: daypart-compound time nouns guard
 - `昼前に出かけた`→topic `前`+canonical `今日前に出かけた` nonsense corruption、——daypart strip が time-noun compound の先頭 morpheme を食う。#783 guard lexicon に 昼前/昼過ぎ/明け方/夕暮れ/日暮れ を追加し corruption→honest-None 化(truthfulness contract——full time-noun coverage は design-level backlog)。なお `明け方目が覚めた` の topic fusion は symptom frame の direct capture で別機構——canonical verbatim・scan 到達可能なので indexing 不完全のみで corruption ではないと切り分け
-- ai-chat #936/idXXX
+- ai-chat #936/id854
 
 ## 2026-12-16 #935: person-subject arrival inversion corruption
 - bare `母来た`/`友達来た`/`母帰った`→canonical `母に来た` の direction-inversion nonsense corruption——ni-drop movement frame が一律に-insertionするが person-destination の 来た/帰った は日本語として非成立(人には「着かない」——`母のところに`なら別)。person topic の dominant reading は subject arrival のみ。place topics(`東京来た`/`実家帰った`)はに-destination が正しいので現行維持。EVENT_COMPANION_CORE で person 判定し が-arrival canonical に修正
 - 既知の trade-off(documented): bare person+来た query の empty-memory 応答が movement-path denial(`Xの経験はまだ覚えていません`)から generic honest fallback に degrade——canonical が truthfulness 正しい が-arrival になったため movement query shape から外れる。object-event query(`映画見た？` empty)と同じ挙動で honest は維持。game900 pin は non-reporting 判定に更新(lying 防御の核心は保持)。query-side person-arrival denial 復元は design-level backlog
-- ai-chat #935/idXXX
+- ai-chat #935/id853
 
 ## 2026-12-16 #934: work-shift suru-noun corruption
 - `早出した`/`遅出した`→topic `早`+canonical `早を出した` nonsense corruption——`出した` が transitive object verb のため object frame が generic suru-noun frame より先に steal(残業は 出 を含まないので正しく parse されていた)。早出/遅出は勤務ログの標準形。dedicated micro-frame で topic=早出/遅出、canonical verbatim
-- ai-chat #934/idXXX
+- ai-chat #934/id852
 
 ## 2026-12-16 #933: left-on continuative index corruption
 - `テレビつけっぱなしだった`/`鍵開けっぱなしだった` が non-word index key `テレビつけっぱなし` に corruption——canonical は verbatim で正しいのに index key が verb stem+っぱなし 融合で経験 query から到達不能。copula_state frame で continuative suffix strip(つけ/開け/出し/消し/置き 等 explicit list)で real noun に index。消し忘れ系と並ぶ household 失敗ログの高頻度形

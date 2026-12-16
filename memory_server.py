@@ -6114,6 +6114,17 @@ def bare_stem_cancel_events(action):
         for event in candidate_events:
             if event_is_future(event) and stem in event[len(event_time_prefix(event)):]:
                 bare_candidates.append(event)
+    # write-adjacency disambiguation: when the immediately preceding message wrote one of
+    # the matching future plans, the bare cancel refers to it — same recency principle as
+    # the bare-muri path (#913) and bare corrections (#899); the exactly-one-group gate is
+    # for ambiguity across disconnected memories, not for ignoring the most salient referent
+    if DISCOURSE_WRITE_ADJACENT_EVENT and DISCOURSE_WRITE_ADJACENT_EVENT in bare_candidates:
+        adj_events = [e for e in bare_candidates if future_surface_key(e) and future_surface_key(e) == future_surface_key(DISCOURSE_WRITE_ADJACENT_EVENT)]
+        if not adj_events:
+            adj_events = [DISCOURSE_WRITE_ADJACENT_EVENT]
+        adj_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+        if adj_topic:
+            return adj_topic, adj_events, None
     bare_groups = {}
     for event in bare_candidates:
         bare_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
@@ -6240,6 +6251,29 @@ def parse_event_cancellation(content):
             if bm_topic:
                 return bm_topic, bm_events, None
         return None
+    # direct plan-cancellation forms (`明日会議なくなった`/`明日美容院キャンセルした`) —
+    # everyday cancellation vocabulary that fell honest while the stale plan kept echoing
+    # (write-ack lying class). なくなった is ambiguous (`お金なくなった` = ran out) so the
+    # gate is structural: only fire when future plans exist under the topic — no matching
+    # plan means the input was never a cancellation, honest fallthrough. time word is an
+    # additional filter when present
+    direct_cancel = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|の)?(?:なくなった|無くなった|キャンセルした|キャンセルになった)(?:よ|ね|の)?。?", normalized)
+    if direct_cancel and direct_cancel.group("topic") not in ("それ", "あれ", "これ"):
+        dc_topic = direct_cancel.group("topic")
+        dc_time = direct_cancel.group("time")
+        dc_events = experience_index.get(dc_topic) or []
+        dc_future = [e for e in dc_events if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+        if dc_time:
+            # a mismatched time word means the user is cancelling a different occasion —
+            # falling back to the unscoped future list would mis-cancel the wrong plan
+            dc_canon_time = canonical_time_word(dc_time)
+            dc_future = [e for e in dc_future if event_time_prefix(e).startswith(dc_canon_time) or event_time_prefix(e).startswith(dc_time)]
+        if dc_future:
+            dc_groups = {}
+            for event in dc_future:
+                dc_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+            if len(dc_groups) == 1:
+                return dc_topic, next(iter(dc_groups.values())), None
     nominal_negative_cancel = False
     nominal_negative = re.fullmatch(r"(?P<body>.+?)(?:ことになった|ことになりました|ことにした|ことにしました)(?:よね|よ|ね|の)?。?", normalized)
     if nominal_negative and re.search(r"(?:ない|ません)$", nominal_negative.group("body")):

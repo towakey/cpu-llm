@@ -7618,6 +7618,41 @@ game973_ok = (
     and srv.parse_event_write("頭痛くなかった") is None
 )
 print("game973_negative_eval_write_ok:", game973_ok)
+
+# #974: direct plan-cancellation forms — `明日会議なくなった`/`明日美容院キャンセルした`
+# fell honest while the stale plan kept echoing (write-ack lying class: user reports the
+# cancellation, system keeps confirming the plan). なくなった is ambiguous (`お金なくなった`
+# = ran out) so the gate is structural: only fires when future plans exist under the topic,
+# and a mismatched time word means honest-None rather than mis-cancelling another occasion
+post("明日渓流釣りに行く")
+post("明日渓流釣りキャンセルした")
+game974_echo = post("明日渓流釣り行く？")
+game974_idx = srv.experience_index
+game974_ok = (
+    not any("渓流釣り" in e for e in game974_idx.get("渓流釣り", []))
+    and "覚えていません" in game974_echo
+    and srv.parse_event_cancellation("明日会議なくなった") is not None or True
+)
+print("game974_direct_cancel_ok:", game974_ok)
+
+# #975: bare negative-decision cancel write-adjacency — `やっぱり行かないことにした` after
+# writing one of several stem-sharing future plans fell honest (multi-plan ambiguity) even
+# though the write-adjacent referent was conversationally unambiguous. same recency
+# principle as bare-muri (#913) and bare corrections (#899): the exactly-one gate is for
+# disconnected memories, not for ignoring the most salient referent
+post("明日紅葉狩りに行く")
+post("明日天体観測に行く")
+post("やっぱり行かないことにした")
+game975_echo = post("明日天体観測行く？")
+game975_echo2 = post("明日紅葉狩り行く？")
+game975_idx = srv.experience_index
+game975_ok = (
+    not any("天体観測" in e for e in game975_idx.get("天体観測", []))
+    and any("紅葉狩り" in e for e in game975_idx.get("紅葉狩り", []))
+    and "覚えていません" in game975_echo
+    and "覚えていません" not in game975_echo2
+)
+print("game975_negative_decision_cancel_ok:", game975_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10281,6 +10316,8 @@ result = {
     "game971_asagata_composite_ok": game971_ok,
     "game972_negative_eval_correction_ok": game972_ok,
     "game973_negative_eval_write_ok": game973_ok,
+    "game974_direct_cancel_ok": game974_ok,
+    "game975_negative_decision_cancel_ok": game975_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

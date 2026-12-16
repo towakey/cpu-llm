@@ -3,14 +3,17 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#973時点)
+## 最新状態(2026-12-16、#975時点)
 
+- #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/idPENDING
+- #974: direct plan-cancellation 開通——`明日会議なくなった`/`明日美容院キャンセルした` の stale-plan lying class。両義 guard は構造的(future plan 存在時のみ発火、time 不一致は honest)。ai-chat #974/idPENDING
 - #973: write-side negative eval corruption 根治——`映画を面白くなかった` nonsense canonical を write 対応で解消+flip-flop chain 修正(negativity guard が eval adjective 自体の否定形を誤認し逆方向 correction を阻挡)。ai-chat #973/id891
 - #972: negative eval correction 開通——`いや、面白くなかった` が honest 全落ちで stale positive eval echo(#959 residual closure)。機械派生 negative lexicon は correction-path 限定(write-side は design-level 維持)。pre-existing 発見: write-side negative eval は honest ですらなく object frame corruption `映画を面白くなかった`——backlog 記載。ai-chat #972/id890
 - #971: 朝方 composite time fusion 修正——`今朝方目が覚めた`→garbage key `方目`(write-ack lying)。EVENT_TIME_WORDS composite-first ordering+day_offset daypart strip。`夕方` composite は既存 daypart 基盤と衝突し documented residual。ai-chat #971/id889
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/id887
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#976 調査): forgetful-completion query gap——`昨日洗濯物を干し忘れた` は write/index されるが `昨日洗濯物干した？` query は honest fallback。truthful 応答は negative inference(忘れた=していない)が必要で polarity 推論の design-level。`溜まってる`/`効かない` の状態継続形は coverage 外(honest)
 - backlog追加(#971 調査): extent-until movement(`飲み会2次会まで行った`)は index key `行き` に落ち topic query に false denial——`Xまで行った` の until-extent は destination extraction を破壊する。構造的曖昧性(飲み会の2次会 reading)もあり design-level。canonical verbatim は残るため generic movement query からは到達可能な半開き
 - backlog追加(chaos970 発見): correction mis-targeting interaction——counter-first write rejection(`3個卵買った` honest-None、#887 設計)と組み合わさると、user の count correction `いや、5個だった` が failed write ではなく直前の無関係 write(牛乳)に insertion 適用され semantic corruption(`牛乳を5個買った`)。root fix は counter-first coverage か insertion-requires-existing-slot の制約だが、後者は add-info correction を潰す trade-off——design-level
 - backlog追加(#968 調査): single-message client で write→query→correction が honest 全落ち——SM bridge が question を透過しない構造。修正は bare-correction block と specialized correction path の発火順序を含む correction routing 再設計が必要な design-level

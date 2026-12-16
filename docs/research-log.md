@@ -5714,6 +5714,37 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #975: bare negative-decision cancel write-adjacency disambiguation
+
+#974 検証中の chaos 再現で発見: multi-plan crowded context(複数の stem-sharing 行く plan
+存在下)で `やっぱり行かないことにした` が honest 全落ち——bare_stem_cancel_events の
+exactly-one gate が ambiguity を検出するが、直前に書いた plan は会話的に唯一の
+referent。bare-muri(#913)/bare correction(#899)と同じ write-adjacency recency
+principle を bare_stem_cancel_events にも適用——exactly-one gate は disconnected
+memory 間の ambiguity のためであり、会話の最も顕著な referent を無視するものではない。
+
+驚きの副次発見: bare negative-decision の machinery 自体は既存だった(nominal_negative
++ EVENT_NEGATIVE_CANCEL_RE + bare_stem path)——単plan context では動作していた。
+gap は multi-plan disambiguation のみだった。#974 residual 記述は不正確だったため訂正。
+
+## 2026-12-16 #974: direct plan-cancellation 開通(stale-plan lying class)
+
+chaos probe で severe 発見: `明日会議がある` 記録後の `明日会議なくなった`、
+`明日美容院に行く` 記録後の `明日美容院キャンセルした` が共に honest 全落ちで
+stale plan が echo され続けていた——ユーザーがキャンセルを報告しているのに
+システムが予定を確認し続ける write-ack lying class。日常 cancellation 語彙の
+最直接形で、既存 coverage は `行くのをやめた` nominalized 形のみだった。
+
+実装: parse_event_cancellation に direct cancel pattern。`なくなった` は両義
+(`お金なくなった` = 使い果たし)なので gate は構造的——topic 配下に future plan が
+存在するときのみ発火し、該当 plan が無ければ cancellation ではなかったとして
+honest fallthrough(corruption リスクなし)。time word 不一致時は unscoped への
+fallback で wrong-plan mis-cancel するリスクがあったため不一致なら honest に tighten。
+
+residual 訂正(#975 で判明): `やっぱり行かないことにした` の machinery は既存で
+単plan context では動作していた——gap は multi-plan write-adjacency disambiguation
+のみで #975 で closure。topic-explicit 形も同じ経路で動作。
+
 ## 2026-12-16 #973: write-side negative eval corruption 根治 + flip-flop chain
 
 #972 で発見した pre-existing corruption の根治: `昨日映画は面白くなかった` → object frame

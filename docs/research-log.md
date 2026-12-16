@@ -5682,6 +5682,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #906: object-quantity count correction 開通
+
+chaos probe で発見: `牛乳を買った` → `いや、2本買った`/`いや、2本だった` が全て
+honest-None——counter は object でない(quantity guard)という否定設計だけがあり、
+shopping log の数訂正 lifecycle が死んでいた。write 側は既に counted canonical
+(`牛乳を2本買った`)を store するので、correction を同じ surface に収束させる設計:
+を の後に count を insert、既存 infix count があれば replace。
+
+調査で判明した構造問題: BARE_DURATION_CORRECTION_RE が意図的に volume counter
+(杯/個)を含むため copula 形は duration frame が先に掴み、target gate 失敗で None を
+返して後続を全て殺していた。duration replacement は既存 count の置換しかできない
+ため、object counter 形(copula/verb-form)を duration frame より前に配置——
+を-event は新 path が insert/replace 両対応で処理し、非 を-event は decline して
+duration path に落ちる既存動作を維持。verb-form は動詞が event の action suffix と
+一致する時のみ受理(不一致は別 event——corruption 防止のため honest-None)。
+
+event suite 1510 bool keys false 0(game906 追加)、correction false 0、count false 0、
+realworld 82/82、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #905: person-count companion correction+kanji 親族 lexicon
 
 chaos probe で発見2件:

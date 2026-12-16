@@ -6684,6 +6684,27 @@ game905_ok = (
     and "一人" not in game905_nocomp_echo
 )
 print("game905_companion_count_correction_ok:", game905_ok)
+
+# game906: object-quantity count correction (`いや、4本だった`/`いや、4本買った` after
+# `乾電池を買った`) — counters were never objects (quantity guard) so these corrections
+# fell honest-None and the shopping-log lifecycle stayed dead. now the correction
+# converges onto the write-side counted canonical: insert after を or replace the infix
+# count. verb-form corrections verify the verb is the event's own action suffix —
+# a mismatched verb is a different event and must stay honest-None
+post("昨日乾電池を買った")
+post("いや、4本買った")
+game906_verb_echo = post("昨日乾電池を買った？")
+game906_count_echo = post("乾電池何本買った？")
+post("昨日葛湯を飲んだ")
+game906_mismatch_ack = post("いや、2杯買った")
+game906_mismatch_echo = post("昨日葛湯を飲んだ？")
+game906_ok = (
+    "乾電池を4本買った" in game906_verb_echo
+    and "乾電池を4本買った" in game906_count_echo
+    and "葛湯を飲んだ" in game906_mismatch_echo
+    and "2杯" not in game906_mismatch_echo
+)
+print("game906_object_count_correction_ok:", game906_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9279,6 +9300,7 @@ result = {
     "game902_honorific_recipient_ok": game902_ok,
     "game904_bare_weekday_write_ok": game904_ok,
     "game905_companion_count_correction_ok": game905_ok,
+    "game906_object_count_correction_ok": game906_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

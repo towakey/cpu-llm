@@ -6508,6 +6508,47 @@ def parse_event_correction(content):
         base_count = semantic_past_event_group_count(count_reduction.group("topic"), old_event, target_date)
         reduced_count = max(base_count - parse_count_text(count_reduction.group("count")), 0)
         return "count", count_reduction.group("topic"), old_event, reduced_count, target_date
+    # object-quantity count correction (`いや、2本だった`/`いや、2本買った` after
+    # `牛乳を買った`): counters are never objects (the quantity_object guard below), but
+    # rejecting them outright left the shopping-log lifecycle dead — the write side already
+    # stores counted canonicals (`牛乳を2本買った`), so the correction converges onto the
+    # identical surface: insert the count after を, or replace the infix count already
+    # there. verb-form corrections are accepted only when the verb is the event's own
+    # action suffix — a mismatched verb is a different event, honest-None
+    def object_count_rewrite(event, count_token):
+        oc_prefix = event_time_prefix(event)
+        oc_rest = event[len(oc_prefix):]
+        if "を" not in oc_rest:
+            return None
+        oc_object, oc_action = oc_rest.rsplit("を", 1)
+        oc_count_re = r"^[0-9一二三四五六七八九十]+(?:グラム|ミリリットル|リットル|パック|種類|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)"
+        oc_existing = re.match(oc_count_re, oc_action)
+        if oc_existing:
+            oc_action = count_token + oc_action[len(oc_existing.group(0)):]
+        else:
+            oc_action = count_token + oc_action
+        return oc_prefix + oc_object + "を" + oc_action
+    oc_units = r"(?:グラム|ミリリットル|リットル|パック|種類|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)"
+    if DISCOURSE_WRITE_ADJACENT_EVENT:
+        copula_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?:だった|だ|です)。?", raw_rest)
+        if copula_count:
+            cc_event = DISCOURSE_WRITE_ADJACENT_EVENT
+            if "を" in cc_event and not event_is_negative(cc_event):
+                cc_token = copula_count.group("count") + copula_count.group("unit")
+                cc_new = object_count_rewrite(cc_event, cc_token)
+                if cc_new and cc_new != cc_event:
+                    cc_dates = sorted(event_date_counts(cc_event))
+                    return "event_rewrite", topic_for_event(cc_event) or "", cc_event, cc_new, cc_dates[-1] if cc_dates else None
+        verb_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?P<verb>[^をはがにへ、。]{1,8}(?:た|ました))。?", raw_rest)
+        if verb_count:
+            vc_event = DISCOURSE_WRITE_ADJACENT_EVENT
+            vc_verb = verb_count.group("verb")
+            if "を" in vc_event and vc_event.endswith(vc_verb) and not event_is_negative(vc_event):
+                vc_token = verb_count.group("count") + verb_count.group("unit")
+                vc_new = object_count_rewrite(vc_event, vc_token)
+                if vc_new and vc_new != vc_event:
+                    vc_dates = sorted(event_date_counts(vc_event))
+                    return "event_rewrite", topic_for_event(vc_event) or "", vc_event, vc_new, vc_dates[-1] if vc_dates else None
     bare_duration = BARE_DURATION_CORRECTION_RE.fullmatch(raw_rest)
     if bare_duration:
         # like bare counts, a duration-only correction needs one unambiguous live target
@@ -6761,6 +6802,13 @@ def parse_event_correction(content):
                 bare_object_event = _be
     if bare_object and bare_object_event:
         new_object = bare_object.group("object")
+        ocop = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?", new_object)
+        if ocop and "を" in bare_object_event and not event_is_negative(bare_object_event):
+            ocop_token = ocop.group("count") + ocop.group("unit")
+            ocop_new = object_count_rewrite(bare_object_event, ocop_token)
+            if ocop_new and ocop_new != bare_object_event:
+                ocop_dates = sorted(event_date_counts(bare_object_event))
+                return "event_rewrite", topic_for_event(bare_object_event) or "", bare_object_event, ocop_new, ocop_dates[-1] if ocop_dates else None
         # negated-object verification applies to the adjacency path too: `いや、ドーナツじゃなくて
         # スコーン` correcting a マフィン memory is not an object correction — the user is talking
         # about a different event; blindly swapping corrupts memory (the fallback path already

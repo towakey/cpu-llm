@@ -5714,16 +5714,16 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #951: ni-drop means+destination fusion 根治
 - chaos probe で write-ack lying class 発見: `電車で実家行った`/`バスで渋谷行った` の means+destination ni-drop が fused key `電車で実家`/`バスで渋谷` に index され destination query から全く到達不能——ni-drop frame の manner lexicon が `歩いて/走って/泳いで/自転車で` の4語のみで transport means が topic に融合していた。transport means(電車/バス/タクシー/車/徒歩/新幹線/飛行機/地下鉄/バイク)を manner slot に拡張——canonical `電車で実家に行った` は文法的で index key は destination 本体。#949 の means correction と組で write→correct→echo が完動。`車で` clipping 回避のため長い alternative を先に配置
-- ai-chat #951/idXXX
+- ai-chat #951/id868
 
 ## 2026-12-16 #949: bare correction slot routing(companion/means/destination)
 - adversarial chaos probe で severe 3件発見——bare correction noun が true slot に届かず: (1)companion `母と映画見た`+`いや、父だった`→nonsense `父を母と見た`(object inversion、#948 と同クラス)、(2)means `電車で行った`+`いや、バスだった`→phantom write `バスだった`、(3)destination `渋谷行った`+`いや、新宿だった`→phantom write `新宿だった`。companion/transport/place noun を と/で/に adjunct slot に route(#948 の verified-swap と同構造)。destination は topic 自体が vacate するため token_rewrite rekeying を explicit key 付きで適用——`新宿行った？` echo/`渋谷行った？` correct denial まで完動確認
 - residual(次候補): recipient correction `田中さんにメール送った`+`いや、佐藤さんだった`→object inversion nonsense `佐藤さんを田中さんに送った`——transfer verb の recipient に-slot rewrite が必要(probe 済み、patch 用意あり)。copula cost fusion `ランチ1000円だった`→fused key `ランチ1000円` は correction rewrite は動くが stale key で query 不能——write-side fusion として別件
-- ai-chat #949/idXXX
+- ai-chat #949/id867
 
 ## 2026-12-16 #948: bare place correction meaning-inversion 根治
 - adversarial chaos probe で severe 発見: `渋谷で映画見た`+`いや、新宿だった` が object-replace path に載り memory を `新宿を渋谷で見た`(映画が都市になる nonsense inversion)に rewrite——negated form(`じゃなくて`)には verified place-swap が既存だが bare form は未対応だった。target event が で-place adjunct を持ち correction noun が place-like(place suffix/主要地名 lexicon)なら支配的読みの place rewrite に。object correction(カレー→ラーメン)は無退行確認。residual: lexicon 外の地名は object-replace 継続(documented)
-- ai-chat #948/idXXX
+- ai-chat #948/id866
 
 ## 2026-12-16 #947: copula_state quantity-topic phantom memory 根治
 - adversarial chaos probe で severe 発見: crowded memory(複数 discourse event)下で bare count correction `いや、3杯だった` が target 不定(documented design backlog)なのに standalone write に堕落——`昨日3杯だった` が topic `3杯` の phantom nonsense memory として store され ack `はい`——false-ack lying+phantom memory の二重 corruption(uncrowded では正しく correction するため潜伏)。pure quantity topic を copula_state で reject——correction は honest fallback に(user に失敗が見える)、phantom memory は消滅。adjacent correction の正動作は無退行を probe 確認。crowded correction targeting 自体は design-level backlog 継続

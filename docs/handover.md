@@ -5,9 +5,9 @@
 
 ## 最新状態(2026-12-16、#951時点)
 
-- #951: ni-drop means+destination fusion(`電車で実家行った`→fused key `電車で実家` の write-ack lying——transport means を manner slot に拡張、index key は destination)。ai-chat #951/idXXX
-- #949: bare correction slot routing——companion(`父を母と見た` inversion)/means/destination(phantom write)3 class を adjunct slot rewrite に。ai-chat #949/idXXX
-- #948: bare place correction meaning-inversion(`いや、新宿だった`→`新宿を渋谷で見た` nonsense——place-like noun は で-adjunct rewrite に)。ai-chat #948/idXXX
+- #951: ni-drop means+destination fusion(`電車で実家行った`→fused key `電車で実家` の write-ack lying——transport means を manner slot に拡張、index key は destination)。ai-chat #951/id868
+- #949: bare correction slot routing——companion(`父を母と見た` inversion)/means/destination(phantom write)3 class を adjunct slot rewrite に。ai-chat #949/id867
+- #948: bare place correction meaning-inversion(`いや、新宿だった`→`新宿を渋谷で見た` nonsense——place-like noun は で-adjunct rewrite に)。ai-chat #948/id866
 - #947: copula_state quantity phantom memory(crowded 下の bare count correction が standalone write に堕落し `昨日3杯だった` phantom+false-ack——quantity topic reject で honest 化)。ai-chat #947/id865
 - #946: verb-suffixed clock query misleading denial 根治(`明日何時に起きる？`——plan 存在下で denial)。ai-chat #946/id864
 - #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/id863

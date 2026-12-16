@@ -6297,21 +6297,28 @@ def parse_postponement(content):
     # (`来週に` alone is a range, not a date — rejected rather than guessed)
     # raw text, not normalized: normalize_event_text strips the time-word に the pattern needs
     text = content.strip()
-    text = re.sub(r"^(?:じゃあ|それじゃ|なら|だったら|やっぱり)[、]?", "", text)
-    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を|(?=やっぱ)))?(?:やっぱり?|結局)?[、]?(?P<newtime>" + EVENT_TIME_PATTERN + r")(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|変わった|変わりました|ずらした|ずらしました|した|しました)(?:よ|ね|の)?。?", text)
+    text = re.sub(r"^(?:じゃあ|それじゃ|なら|だったら|やっぱり|それは?)[、]?", "", text)
+    postpone = re.fullmatch(r"(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が|を|(?=やっぱ)))?(?:やっぱり?|結局)?[、]?(?:(?P<newtime>" + EVENT_TIME_PATTERN + r")|(?P<newclock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?))(?:に)?(?:延期になった|延期になりました|延期にした|延期にしました|延期した|延期します|延期する|変更になった|変更になりました|変更にした|変更にしました|変更した|変更します|変更する|変えた|変えました|変える|変えます|変わった|変わりました|ずらした|ずらしました|した|しました)(?:よ|ね|の)?。?", text)
     if not postpone:
         return None
     p_topic = postpone.group("topic")
     if p_topic in ("それ", "それは"):
         p_topic = None
-    p_newtime = canonical_time_word(postpone.group("newtime"), future=True)
-    p_dates = weekend_range_dates(p_newtime)
-    if not p_dates:
-        singular = time_target_date(p_newtime, future=True)
-        p_dates = {singular} if singular else set()
-    p_date = sorted(p_dates)[0] if p_dates else None
-    if not p_date:
-        return None
+    p_newclock = postpone.group("newclock")
+    if p_newclock:
+        # clock-only change (`それ10時に変わった`): the date is untouched — skip date
+        # resolution entirely; the candidate scan below is identical to redate's
+        p_newtime = None
+        p_date = None
+    else:
+        p_newtime = canonical_time_word(postpone.group("newtime"), future=True)
+        p_dates = weekend_range_dates(p_newtime)
+        if not p_dates:
+            singular = time_target_date(p_newtime, future=True)
+            p_dates = {singular} if singular else set()
+        p_date = sorted(p_dates)[0] if p_dates else None
+        if not p_date:
+            return None
     def postponable(event):
         # past-tense surfaces are occurrences, not plans — `今朝ジョギングした` happening today
         # otherwise passes the date test (today >= today) and pollutes the candidate set,
@@ -6342,6 +6349,8 @@ def parse_postponement(content):
     p_event_dates = stored_event_dates(p_events[0])
     if len(p_events) != 1 or (p_event_dates and len(p_event_dates) != 1):
         return None
+    if p_newclock:
+        return "clockchange", topic_for_event(p_events[0]) or p_topic or "", p_events[0], p_newclock, None
     if event_time_prefix(p_events[0]).rstrip("に") == p_newtime.rstrip("に"):
         return None
     return "redate", topic_for_event(p_events[0]) or p_topic or "", p_events[0], p_newtime, p_date
@@ -9550,6 +9559,22 @@ def latest_user_memory_text(messages):
                     object_part, action_part = rest_surface.rsplit("を", 1)
                     new_event = prefix + object_part + "を" + insertion + action_part
                     replace_experience_event_surface(topic, event, new_event)
+                elif kind == "clockchange":
+                    _, topic, event, new_clock, _unused = event_correction
+                    prefix = event_time_prefix(event)
+                    rest_surface = event[len(prefix):] if prefix else event
+                    clock_re = r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?"
+                    if re.search(clock_re, rest_surface):
+                        new_rest, subs = re.subn(clock_re, new_clock, rest_surface, count=1)
+                        new_event = prefix + new_rest
+                    else:
+                        new_event = prefix + new_clock + "に" + rest_surface
+                    # same date, new surface: copy the date metadata verbatim
+                    total_dates = dict(event_date_counts(event))
+                    if replace_experience_event_surface(topic, event, new_event):
+                        if total_dates:
+                            experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = total_dates
+                            save_experience_index(experience_index)
                 elif kind == "redate":
                     _, topic, event, new_time, _target_date = event_correction
                     prefix = event_time_prefix(event)

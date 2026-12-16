@@ -6544,6 +6544,27 @@ game897_ok = (
     and "覚えていません" in game897e
 )
 print("game897_copula_yesno_ok:", game897_ok)
+
+# game898: clock-change correction (`それ10時に変わった`) — rewrites the clock slot of a
+# future plan in place, preserving the date. ambiguity (two future plans) and no-plan
+# cases must stay honest-None, never a guess
+post("明後日9時に商談")
+# topic-explicit form: the bare `それX時に変わった` relies on exactly-one future plan, which
+# never holds in the cumulative crowded memory — the ambiguity gate fires by design. the
+# topic-scoped form keeps its own exactly-one gate inside the topic bucket
+game898_ack = post("商談は10時に変わった")
+game898_echo = post("商談ある？")
+game898_ok = (
+    game898_ack.startswith("はい")
+    and game898_echo.startswith("はい")
+    and "10時" in game898_echo
+    and "9時" not in game898_echo
+)
+post("明後日ライブ")
+game898_amb = post("3時に変わった")
+game898_echo2 = post("商談ある？")
+game898_ok = game898_ok and "10時" in game898_echo2 and game898_amb.startswith("すみません")
+print("game898_clockchange_ok:", game898_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9123,6 +9144,7 @@ result = {
     "game895_copula_plan_extension_ok": game895_parse and game895_echo_ok,
     "game896_bare_weekday_existence_ok": game896_parse,
     "game897_copula_yesno_ok": game897_ok,
+    "game898_clockchange_ok": game898_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

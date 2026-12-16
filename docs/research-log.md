@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #898: clock-change correction(`それ10時に変わった`)
+
+postpone/change regex に clock alternative を追加し新 kind `clockchange` 導入——
+date prefix は保持したまま clock slot のみ書き換え(clock 非含有なら挿入)、
+date metadata は verbatim 継承。`それ` 裸形は particle 不在で topic capture が
+外れていたため strip prefix に追加。exactly-one ambiguity gate は redate と共有——
+cumulative suite で bare form が gate 発動したのは設計通りの crowding 挙動で、
+fixture は topic-explicit form(`商談は10時に変わった`)を pin(crowding-robust lesson 再確認)。
+
+event suite 1503 bool keys false 0(game898 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #897: copula-plan yes/no reachability 3点修正
 
 `明日9時にミーティング` write 後 `ミーティングある？` が denial だった write-ack lying class の根治:

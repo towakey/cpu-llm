@@ -5714,11 +5714,11 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #921: uncertain/frequency lead guard wo-drop completion
 - `昨日たぶん風邪ひいた`/`昨日よく映画見た` が を-scoped guard をすり抜けて fusion corruption(topic `たぶん風邪`/`よく映画`——confidently wrong memory は guard の存在理由そのもの)。rejection は pinned design intent(uncertain_event_rejected/frequency_leads_rejected)なので guard を を非依存に拡張し honest-None 化。`昨日よく寝た` は既に None で無影響
-- ai-chat #921/idXXX
+- ai-chat #921/id839
 
 ## 2026-12-16 #922: mid-position やっぱり strip
 - `昨日やっぱり映画見た` が topic `やっぱり映画` に fusion(write-ack lying)——ついに/もう/ずっと と同じ mid-position adverb corruption class。string-start の correction/cancel opener(`やっぱり水曜に変えた`)は preceding-char requirement で untouched。emphasis nuance loss のみ inversion なしの documented contract
-- ai-chat #922/idXXX
+- ai-chat #922/id840
 
 ## 2026-12-16 #919: 呼ぶ verb family lexicon
 - `昨日タクシー呼んだ`/`タクシー呼んだ？` が全落ち——呼ぶ が lexicon 未登録(taxi/doctor/cleaning の high-frequency self-log verb)。読む mirror で5テーブル登録、write/query/negative completion(`まだクリーニング呼んでない`→echo)全開通

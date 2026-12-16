@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#882時点)
+## 最新状態(2026-12-16、#883時点)
 
+- #883: te-oku obligation contraction(買っとかなきゃ/しとかなきゃ)collapse——backlog の大物 closure、godan explicit table+suru generic。event suite 1488 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #883/id未
 - #882: 中-deadline collapse(今週中に/今日中→Xまでに)——bare形corruption根治+に-form開通。event suite 1487 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #882/id801
 - #881: occasion/conditional adjunct fusion(有給で/暇なとき/たら-conditional/いつか)根治——たら系列はguarded regex+ noun 保護pin。event suite 1486 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #881/id800
 - #880: trailing-の fragment(#869 mirror)+キャンセルし stem。次号: conditional/occasion adjunct fusion(有給で/暇なとき/たら-conditional)。event suite 1485 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #880/id799

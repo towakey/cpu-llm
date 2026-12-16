@@ -3075,6 +3075,27 @@ def _parse_event_write_impl(content):
     # mere nuance-loss). without it bare `今週中X` corrupts (topic `中X`) and the に-forms
     # fall honest-None
     content = re.sub(r"(今日|今週|今月|今年|明日)中(?:に)?", r"\g<1>までに", content)
+    # te-oku obligation contraction collapse: `買っとかなきゃ`/`掃除しとかなきゃ` are the
+    # contracted ておか forms — the core obligation is identical to plain nakya, so
+    # collapsing to the plain negative stem is meaning-preserving (the preparatory
+    # nuance of ておく is noise for memory purposes). godan contractions are
+    # morphologically opaque (no mechanical stem recovery), hence an explicit table;
+    # suru compounds collapse generically via しとか→し after the godan table so
+    # 話しとか/出しとか resolve to 話さ/出さ rather than the non-stem 話し/出し. scoped
+    # to obligation endings to avoid touching nouns like コンビニとか
+    for contracted, plain in (
+        ("洗濯しとか", "洗濯し"), ("キャンセルしとか", "キャンセルし"), ("勉強しとか", "勉強し"),
+        ("予約しとか", "予約し"), ("確認しとか", "確認し"), ("掃除しとか", "掃除し"),
+        ("準備しとか", "準備し"), ("連絡しとか", "連絡し"), ("返事しとか", "返事し"),
+        ("電話しとか", "電話し"), ("提出しとか", "提出し"),
+        ("買っとか", "買わ"), ("行っとか", "行か"), ("書いとか", "書か"), ("読んどか", "読ま"),
+        ("飲んどか", "飲ま"), ("帰っとか", "帰ら"), ("出しとか", "出さ"), ("泳いどか", "泳が"),
+        ("走っとか", "走ら"), ("話しとか", "話さ"), ("作っとか", "作ら"), ("洗っとか", "洗わ"),
+        ("送っとか", "送ら"), ("やっとか", "やら"), ("返しとか", "返さ"), ("払っとか", "払わ"),
+        ("取っとか", "取ら"), ("食べとか", "食べ"), ("寝とか", "寝"), ("起きとか", "起き"),
+    ):
+        content = re.sub(contracted + r"(?=なきゃ|ないと)", plain, content)
+    content = re.sub(r"しとか(?=なきゃ|ないと)", "し", content)
     content = re.sub(r"なくっ?ちゃ(。?)$", r"なきゃ\g<1>", content)
     content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)

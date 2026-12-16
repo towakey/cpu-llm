@@ -6293,6 +6293,22 @@ game882_ok = (
     and "朱肉" in game882_echo and "覚えていません" not in game882_echo
 )
 print("game882_chu_deadline_ok:", game882_ok)
+
+# game883: te-oku obligation contraction collapse — `買っとかなきゃ`/`掃除しとかなきゃ` are
+# the contracted ておか forms, the most common casual obligation register, and were all
+# honest-None. the core obligation is identical to plain nakya so collapsing to the plain
+# negative stem is meaning-preserving. godan contractions are morphologically opaque so
+# the table is explicit; suru compounds collapse generically after the table
+post("洗濯しとかなきゃ")
+game883_echo = post("洗濯しなきゃ？")
+game883_ok = (
+    srv.parse_event_write("牛乳買っとかなきゃ") == ("牛乳", "牛乳買わなきゃ")
+    and srv.parse_event_write("洗濯しとかなきゃ") == ("洗濯", "洗濯しなきゃ")
+    and srv.parse_event_write("歯医者行っとかなきゃ") == ("歯医者", "歯医者行かなきゃ")
+    and srv.parse_event_write("本読んどかなきゃ") == ("本", "本読まなきゃ")
+    and game883_echo == "洗濯しなきゃ。"
+)
+print("game883_teoku_obligation_ok:", game883_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8857,6 +8873,7 @@ result = {
     "game880_trailing_no_stem_ok": game880_ok,
     "game881_occasion_adjunct_ok": game881_ok,
     "game882_chu_deadline_ok": game882_ok,
+    "game883_teoku_obligation_ok": game883_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

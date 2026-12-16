@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #883: te-oku obligation contraction collapse
+
+`買っとかなきゃ`/`掃除しとかなきゃ`/`連絡しとかなきゃ` —— ておか の縮約形は casual
+obligation の最頻出 register なのに全て honest-None だった(backlog 記載済み)。
+core obligation は plain nakya と同一なので plain negative stem への collapse は
+意味保存。godan 縮約は形態的に不透明(機械的 stem 復元不可)のため explicit table、
+suru 複合は table 後に しとか→し の generic collapse(話しとか→話さの正しい解決)。
+obligation ending への lookahead で scope 限定し名詞保護。volitional `Xっとこ` は
+意味が異なり scope 外。
+
+event suite 1488 bool keys false 0(game883 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #882: 中-deadline collapse
 
 `今週中にX`/`今日中X` は deadline marker で `Xまでに` と同義——frame が扱える

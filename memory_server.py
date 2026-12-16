@@ -1219,7 +1219,7 @@ for _teneg_topic, _teneg_te in EVENT_INTRANSITIVE_TENEGATIVE_TE.items():
     EVENT_INTRANSITIVE_ACTION_TOPICS[_teneg_te + "いない"] = _teneg_topic
 
 # excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
-for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み")):
+for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み"), ("買い", "買い"), ("使い", "使い"), ("残業し", "残業し")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "過ぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎました"] = excess_topic
@@ -1507,6 +1507,11 @@ def canonical_event_topic(topic):
         for adverb in ("も", "また"):
             if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
                 return None
+    # pure quantity/degree words are never object nouns: `昨日すこし食べすぎた` split the
+    # adverb off as the object and canonicalized the nonsense `すこしを食べすぎた` behind
+    # an ack (write-ack lying). the adverbial reading is the only natural one
+    if topic in ("すこし", "少し", "たくさん", "いっぱい", "ちょっと", "かなり"):
+        return None
     # から-initial topics are never nouns: `昨日から熱があった` fuses the source particle
     # into the symptom topic (`から熱`) — an unreachable non-word index key behind an ack
     # (write-ack lying). genuine continuing-state semantics need a dedicated frame (#918
@@ -3773,26 +3778,31 @@ def _parse_event_write_impl(content):
         composite_time = composite.group("time")
         if composite_time and is_strictly_future_write_time(composite_time):
             return None
+        # time-as-topic (`昨日食べすぎた` backtracks into time=None/topic=`昨日`): skip the
+        # frame rather than hard-rejecting — the objectless compound IS registered in the
+        # intransitive frame downstream, and a hard None here killed those legit parses.
+        # genuine mismatches end honest-None anyway since no later frame claims them.
+        # same pattern as the occurrence frame below (#598 regression ent582)
         if re.fullmatch(EVENT_TIME_PATTERN, composite.group("topic")):
-            return None
+            composite = None
         # bare objectless compound (`見間違えた`/`聞き間違えた`): the lazy topic backtracks into
         # stem+間違えた because the composite alternation also carries the bare tail verb —
         # same exact concatenation test as the drop-wo guard: a real object input never
         # concatenates to a registered verb
-        if (composite.group("topic") + composite.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
+        if composite and (composite.group("topic") + composite.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
             return None
         # leading place adjunct (`ATMでお金引き出した`/`コンビニでお金引き出した`): で is not
         # in the topic charset's exclusion set, so the place fuses into the topic — canonical
         # `ATMでお金を引き出した` is nonsense (ATM-money) indexed under an unreachable key.
         # same extraction as the occurrence frame: canonical keeps the adjunct verbatim
         composite_place = ""
-        composite_raw_topic = composite.group("topic")
+        composite_raw_topic = composite.group("topic") if composite else ""
         composite_place_lead = re.match(r"^(?P<place>[^をはがにへで？\s、。]{1,10}?)で(?P<rest>[^で].*)$", composite_raw_topic)
         if composite_place_lead:
             composite_place = composite_place_lead.group("place") + "で"
             composite_raw_topic = composite_place_lead.group("rest")
-        composite_topic = canonical_event_topic(composite_raw_topic)
-        if composite_topic is not None:
+        composite_topic = canonical_event_topic(composite_raw_topic) if composite else None
+        if composite and composite_topic is not None:
             composite_surface = composite_topic + "を" + composite_place + composite.group("verb")
             if composite_time:
                 composite_surface = canonical_time_word(composite_time) + composite_surface

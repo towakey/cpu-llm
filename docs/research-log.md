@@ -5712,6 +5712,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #927: composite frame time-as-topic skip-not-reject + quantity-object guard
+- probe(すぎる compound family)で `昨日食べすぎた` が全落ちする coverage hole を発見し、rejection instrumentation(return None 全 tagging)で原因特定: composite frame regex の optional time group が time=None/topic=`昨日`/verb=`食べすぎた` に lazy backtrack し、time-as-topic guard が **hard return None**——downstream の intransitive frame(excess verb 登録済み)に届く前に殺していた。occurrence frame は同じ状況で `occurrence = None` skip に `#598 regression ent582` の documented pattern があり、composite 側が未整合だった。skip 化で objectless compound+time が開通(食べ/飲み+買い/使い/残業し stem 拡張)
+- 併せて **quantity-word object corruption** を修正: `昨日すこし食べすぎた` が degree adverb を object 分割し `すこしを食べすぎた` nonsense canonical で ack していた(write-ack lying)——quantity word は object noun になりえないので canonical_event_topic central guard
+- 調査過程で確認: time+subject(`昨日妻が食べすぎた`)・bare(`食べすぎた`)・object(`昨日ケーキ食べすぎた`)は従来通り正しく、subjectless+time のみが死んでいた
+- ai-chat #927/idXXX
+
 ## 2026-12-16 #926: timed bare cost query closure
 - #925 の timed variant backlog を即 closure: `昨日いくら使った？` は time word を通常解決し consumer で cost-bearing surface に post-filter(unfiltered listing は over-answer、empty filtering は existing memory denial——どちらも避ける)。`昨日3000円使った`+`昨日映画見た` 下で `昨日いくら使った？`→cost のみ、`昨日何した？`→全件の使い分けを確認。bare/timed 両形で cost query coverage 完結
 - ai-chat #926/id844

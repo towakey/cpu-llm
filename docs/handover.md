@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#926時点)
+## 最新状態(2026-12-16、#927時点)
 
+- #927: composite frame time-as-topic skip-not-reject(occurrence #598 pattern との不整合で objectless excess+time が死んでいた構造 bug——instrumentation 調教で特定)+quantity-word object corruption guard(`すこしを食べすぎた` nonsense)。ai-chat #927/idXXX
 - #926: timed bare cost query closure(`昨日いくら使った？`——consumer post-filter)。cost query coverage 完結。ai-chat #926/id844
 - #925: bare cost query scan-all 開通(`いくら使った？`——scan_all sentinel mirror)+**scan-all sentinel leak の pre-existing latent bug 修正**。timed bare variant は backlog。ai-chat #925/id843
 - probe採集(#919-#924期): 新規 backlog——(a)bare cost query 「いくら使った?」(topic必須の cost regex が objectless spend を拾えず misleading denial——円-amount indexed scan の設計級)、(b)multi-event te-chain 「映画を見てカレーを食べた」 echo 到達性(surface の te-form が query verb と aspect mismatch——multi-event split か matcher leniency の設計級)、(c)place-noun bare-copula plan(「日曜は美容院」——noun discrimination 設計級)、(d)copula-past event の existence-query cross-frame echo(「忘年会だった」→「忘年会あった?」)。probe の新規 corruption 発見は停止——coverage 飽和を確認

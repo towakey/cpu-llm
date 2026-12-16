@@ -6982,6 +6982,23 @@ game926_ok = (
     and srv.parse_time_query("昨日何した？") is not None
 )
 print("game926_timed_bare_cost_ok:", game926_ok)
+
+# game927: composite frame time-as-topic skip-not-reject + quantity-word object guard.
+# `昨日食べすぎた` backtracked the composite regex into time=None/topic=`昨日` and the hard
+# return None killed the downstream intransitive frame where the objectless excess verb IS
+# registered — a coverage hole for every objectless compound+time combination. occurrence
+# frame already documented the correct pattern (#598 ent582). `昨日すこし食べすぎた` split
+# the degree adverb as object (`すこしを食べすぎた` nonsense behind ack — write-ack lying);
+# quantity words are never object nouns. excess stem lexicon extended (買い/使い/残業し)
+game927_ok = (
+    srv.parse_event_write("昨日食べすぎた") == ("食べ", "昨日食べすぎた")
+    and srv.parse_event_write("昨日飲みすぎた") == ("飲み", "昨日飲みすぎた")
+    and srv.parse_event_write("昨日買いすぎた") == ("買い", "昨日買いすぎた")
+    and srv.parse_event_write("昨日すこし食べすぎた") is None
+    and srv.parse_event_write("昨日ケーキ食べすぎた") == ("ケーキ", "昨日ケーキを食べすぎた")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game927_composite_skip_objectless_excess_ok:", game927_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9598,6 +9615,7 @@ result = {
     "game924_sugoi_attributive_strip_ok": game924_ok,
     "game925_bare_cost_scanall_ok": game925_ok,
     "game926_timed_bare_cost_ok": game926_ok,
+    "game927_composite_skip_objectless_excess_ok": game927_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

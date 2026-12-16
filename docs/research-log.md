@@ -5712,6 +5712,14 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #923: time-subject fact corruption guard
+- chaos probe で severe lying class を発見: `日曜は美容院` が event/plan path で honest-None なのに **fact path が nonsense fact `日曜=美容院` として store**し、`日曜は美容院ある？` に corrupted fact 経由で `はい。美容院です。` の confabulated confirmation——memory が存在しないのに肯定する最悪クラス。time word/weekday subject は attribute fact を持ちえないので fact path で reject(`明日は休み` 等の valid time-state write は event path upstream で claim されるため無影響)。place-noun plan coverage 自体は design-level backlog(`日曜は病院` は parse されるのに `美容院` は拒否の inconsistent coverage——noun discrimination 要設計)
+- ai-chat #923/idXXX
+
+## 2026-12-16 #924: すごい/凄い/ひどい attributive strip
+- `昨日すごい雨が降った`/`昨日すごい人だった` が topic `すごい雨`/`すごい人` に fusion(write-ack lying)——#866/#920 class を最高頻度 intensifier adjective に拡張
+- ai-chat #924/idXXX
+
 ## 2026-12-16 #921: uncertain/frequency lead guard wo-drop completion
 - `昨日たぶん風邪ひいた`/`昨日よく映画見た` が を-scoped guard をすり抜けて fusion corruption(topic `たぶん風邪`/`よく映画`——confidently wrong memory は guard の存在理由そのもの)。rejection は pinned design intent(uncertain_event_rejected/frequency_leads_rejected)なので guard を を非依存に拡張し honest-None 化。`昨日よく寝た` は既に None で無影響
 - ai-chat #921/id839

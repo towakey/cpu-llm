@@ -682,6 +682,14 @@ def is_fact_write(content):
         return False
     if re.search(r"はず(?:です|だ)?。?$", stripped):
         return False
+    # time-word/weekday subjects cannot bear attribute facts — `日曜は美容院` is a plan
+    # report, not the nonsense fact "Sunday is a beauty salon". when the event/plan path
+    # rejects the noun (place-noun discrimination is design-level), storing it as a fact
+    # pollutes knowledge AND echoes a confabulated confirmation — strictly worse than
+    # honest-None. valid time-state writes (`明日は休み`) are claimed by the event path
+    # upstream and never reach here
+    if re.match(r"^(?:[月火水木金土日]曜(?:日)?|" + "|".join(EVENT_TIME_WORDS) + r")は", stripped):
+        return False
     favorite_probe = CORRECTION_PREFIX_RE.match(stripped)
     favorite_probe_text = favorite_probe.group("rest") if favorite_probe else stripped
     if favorite_probe_text.strip().startswith("好きな"):
@@ -3084,7 +3092,7 @@ def parse_event_write(content):
     # canonical keeps the full object, same shape as の-phrase head indexing. the
     # canonical-containment check confines this to true attributive use
     if parsed and parsed is not None:
-        for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な"):
+        for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
             if parsed[0].startswith(adj) and len(parsed[0]) > len(adj):
                 stripped_topic = parsed[0][len(adj):]
                 if adj + stripped_topic in parsed[1]:
@@ -4219,7 +4227,7 @@ def _parse_event_write_impl(content):
             if companion:
                 obj = obj[len(companion.group(0)):] or None
         if obj is not None:
-            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な"):
+            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
                 if obj.startswith(adj) and len(obj) > len(adj):
                     obj = obj[len(adj):] or None
                     break
@@ -4276,7 +4284,7 @@ def _parse_event_write_impl(content):
             if companion:
                 obj = obj[len(companion.group(0)):] or None
         if obj is not None:
-            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な"):
+            for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
                 if obj.startswith(adj) and len(obj) > len(adj):
                     obj = obj[len(adj):] or None
                     break

@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#922時点)
+## 最新状態(2026-12-16、#924時点)
 
+- #923: **time-subject fact corruption 根治**——`日曜は美容院` が nonsense fact `日曜=美容院` に store され confabulated confirmation を返していた severe lying class。place-noun plan coverage は design-level backlog。ai-chat #923/idXXX
+- #924: すごい/凄い/ひどい attributive strip(#866/#920 class 拡張)。ai-chat #924/idXXX
 - #921: uncertain/frequency guard wo-drop 補完(`たぶん風邪ひいた` fusion corruption を honest-None 化——pinned design intent に整合)。ai-chat #921/id839
 - #922: mid-position やっぱり strip(write-ack lying 修正、correction opener は無傷)。ai-chat #922/id840
 - #919: 呼ぶ verb family lexicon 登録(`タクシー呼んだ` 全落ち修正)。ai-chat #919/id837

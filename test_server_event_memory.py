@@ -6929,6 +6929,28 @@ game922_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game922_mid_yappari_strip_ok:", game922_ok)
+
+# game923: time-subject fact corruption — `日曜は美容院` stored the nonsense fact
+# 日曜=美容院 when the event/plan path honestly rejected the place-noun, and the
+# corrupted fact then confabulated confirmation of a memory never stored (worst lying
+# class). time words cannot bear attribute facts; valid time-state writes go through
+# the event path upstream
+game923_ok = (
+    not srv.is_fact_write("日曜は美容院")
+    and not srv.is_fact_write("明日は美容院")
+    and srv.is_fact_write("猫は動物")
+    and srv.parse_event_write("明日は休み") is not None
+)
+print("game923_time_subject_fact_guard_ok:", game923_ok)
+
+# game924: すごい/凄い/ひどい attributive strip — `昨日すごい雨が降った` indexed under
+# `すごい雨` (write-ack lying), the #866/#920 class extended to the highest-frequency
+# intensifier adjectives
+game924_ok = (
+    srv.parse_event_write("昨日すごい雨が降った") == ("雨", "昨日すごい雨が降った")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game924_sugoi_attributive_strip_ok:", game924_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9541,6 +9563,8 @@ result = {
     "game920_na_adjective_strip_ok": game920_ok,
     "game921_uncertain_wodrop_guard_ok": game921_ok,
     "game922_mid_yappari_strip_ok": game922_ok,
+    "game923_time_subject_fact_guard_ok": game923_ok,
+    "game924_sugoi_attributive_strip_ok": game924_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

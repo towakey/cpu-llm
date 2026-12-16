@@ -3812,6 +3812,29 @@ def _parse_event_write_impl(content):
             if composite_time:
                 composite_surface = canonical_time_word(composite_time) + composite_surface
             return composite_topic, composite_surface
+    # missed-transport compound (`電車乗り遅れた`/`終電乗り遅れた`): 遅れた is in the occurrence
+    # verb lexicon, so without this frame the occurrence regex backtracks into topic `電車乗り`
+    # and canonicalizes the nonsense `電車乗りが遅れた`. 乗り遅れる is a single compound verb;
+    # the vehicle noun is the object of 乗り, canonical particle に. bare `乗り遅れた` indexes
+    # under the verb stem like other bare intransitives (`負けた`)
+    noriokure = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{0,15}?)(?:に)?(?P<verb>乗り遅れた|乗り遅れました|乗り遅れてない|乗り遅れていない)(?:の)?。?",
+        normalized,
+    )
+    if noriokure:
+        if noriokure.group("time") and is_strictly_future_write_time(noriokure.group("time")):
+            return None
+        noriokure_topic = noriokure.group("topic")
+        if re.fullmatch(EVENT_TIME_PATTERN, noriokure_topic):
+            noriokure_topic = ""
+        noriokure_negative = noriokure.group("verb") in ("乗り遅れてない", "乗り遅れていない")
+        noriokure_time = noriokure.group("time") or ""
+        if not noriokure_topic:
+            noriokure_topic = "乗り遅れ"
+            return (noriokure_topic, noriokure_time + noriokure.group("verb"))
+        canonical_verb = "乗り遅れてない" if noriokure_negative else "乗り遅れた"
+        return (noriokure_topic, noriokure_time + noriokure_topic + "に" + canonical_verb)
+
     # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
     # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
     # optional in casual speech. canonical particle is verb-class dependent: が for

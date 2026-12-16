@@ -5712,13 +5712,17 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #933: left-on continuative index corruption
+- `テレビつけっぱなしだった`/`鍵開けっぱなしだった` が non-word index key `テレビつけっぱなし` に corruption——canonical は verbatim で正しいのに index key が verb stem+っぱなし 融合で経験 query から到達不能。copula_state frame で continuative suffix strip(つけ/開け/出し/消し/置き 等 explicit list)で real noun に index。消し忘れ系と並ぶ household 失敗ログの高頻度形
+- ai-chat #933/idXXX
+
 ## 2026-12-16 #932: missed-transport compound corruption
 - `電車乗り遅れた`/`バス乗り遅れた`/`終電乗り遅れた` が全て topic `電車乗り`+canonical `電車乗りが遅れた` nonsense corruption——`遅れた` が occurrence verb lexicon にあり(バス遅れた=遅延は legit)、乗り遅れる compound が未登録だったため occurrence regex が backtrack。通勤通学の失敗ログ最高頻度形。dedicated frame で topic=vehicle、canonical `Xに乗り遅れた` に修正。bare `乗り遅れた` は verb-stem topic で既存 bare intransitive 設計に整合
 - ai-chat #932/idXXX
 
 ## 2026-12-16 #931: te-shimau completive collapse
 - `食べてしまった`/`なくしてしまった`/`寝坊してしまった` が全落ち——completive(後悔/完了 register)は self-log 最高頻度なのに未扱い。`てしまった`→`ちゃった`/`でしまった`→`じゃった` の段階的 collapse で既存 contraction rule に乗せる設計(nuance loss は ちゃった と同じ documented contract——event fact は保持)。`でしまいました` は godan 縮約が形態的に不透明なので非対応(honest-None 維持)。なお `全部`/`半分` を #927 guard に足す実験は game828 退行(`半分が残ってない` は legit subject)で検出され revert——noun-capable quantity は guard 対象外という設計境界を確認
-- ai-chat #931/idXXX
+- ai-chat #931/id849
 
 ## 2026-12-16 #930: X-忘れる stem gap corruption
 - `宿題やり忘れた`→topic `宿題やり`+verb `忘れた` の stem-fusion nonsense corruption(#3767 comment documented class——composite alternation に やり忘れた が無いので standalone object frame が stem を topic に融合)。やり/見/聞き/読み/持ち/取り を補完。canonical は `昨日宿題をやり忘れた`——既存登録形と同じ妙味: `鍵忘れた` は object(忘物)、`宿題やり忘れた` は compound(実行忘れ)で semantics が違うが両方正しく parse。生産的クラスのため未登録 stem は残るが高頻度形は制圧

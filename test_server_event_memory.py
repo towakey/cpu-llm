@@ -7048,13 +7048,31 @@ print("game931_teshimau_zenbu_ok:", game931_ok)
 # game932: missed-transport compound corruption — `電車乗り遅れた` corrupted to topic
 # `電車乗り`+canonical `電車乗りが遅れた` nonsense because 遅れた is in the occurrence verb
 # lexicon and 乗り遅れる was unregistered (highest-frequency commute-failure shape)
+post("昨日電車乗り遅れた")
+game932_echo = post("電車乗り遅れた？")
+post("昨日終電乗り遅れた")
+game932_echo2 = post("終電乗り遅れた？")
 game932_ok = (
     srv.parse_event_write("昨日電車乗り遅れた") == ("電車", "昨日電車に乗り遅れた")
     and srv.parse_event_write("昨日終電乗り遅れた") == ("終電", "昨日終電に乗り遅れた")
     and srv.parse_event_write("昨日バス遅れた") == ("バス", "昨日バスが遅れた")
     and srv.parse_event_write("昨日映画を見た") is not None
+    and "電車に乗り遅れた" in game932_echo
+    and "覚えていません" not in game932_echo
+    and "終電に乗り遅れた" in game932_echo2
 )
 print("game932_noriokure_ok:", game932_ok)
+
+# game933: left-on continuative index corruption — `テレビつけっぱなしだった` indexed under
+# non-word `テレビつけっぱなし` (stem+っぱなし fused into copula topic). canonical was already
+# verbatim-correct; only the index key was garbage. strip continuative suffix to real noun
+game933_ok = (
+    srv.parse_event_write("昨日テレビつけっぱなしだった") is not None
+    and srv.parse_event_write("昨日テレビつけっぱなしだった")[0] == "テレビ"
+    and srv.parse_event_write("昨日鍵開けっぱなしだった")[0] == "鍵"
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game933_ppanashi_ok:", game933_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9677,6 +9695,7 @@ result = {
     "game930_wasureru_stems_ok": game930_ok,
     "game931_teshimau_zenbu_ok": game931_ok,
     "game932_noriokure_ok": game932_ok,
+    "game933_ppanashi_ok": game933_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

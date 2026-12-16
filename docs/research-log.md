@@ -5714,6 +5714,22 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #983: leading reason-clause strip(causal corruption 根治)
+
+chaos probe で二重 corruption 発見: `昨日疲れてたから昼寝した` が garbage fused key
+`たから昼寝` に index(write-ack lying)、`昨日暇だったから映画見た` が canonical
+`映画を暇だったから見た` に inversion。line 3597 comment は causal chain を
+supported としていたが実態は corrupt だった。
+
+修正: parse_event_write wrapper で leading reason clause strip——`から` が
+copula/adjective/past 語尾(だった/でした/かった/てた/た/し)に続く場合のみ reason
+用法と判定し core event のみ残す。source-movement から(友達から/駅から)と extent
+からは語尾条件で無傷。reason の喪失は degree adverb と同じ nuance-loss contract。
+
+副次確認: `9時ごろ` approximate clock、`全然寝れなかった` negative potential、
+`XてからY` chain、`Xことに気づいた` discovery は全て honest-None(coverage gap、
+corruption ではない)——urgency 低く backlog 行き不要と判断。
+
 ## 2026-12-16 #982: casual multi-sentence/noise robustness(bang-split + elongation)
 
 chaos probe で corruption 発見: `昨日映画見た！楽しかった！` が sentence boundary を

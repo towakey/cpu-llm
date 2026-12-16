@@ -3080,6 +3080,21 @@ def parse_event_write(content):
     # unreachable by any natural query (write-ack lying). the multi path owns these
     if re.search(r"[！！?？][^。！!？?\s]", content.strip()) or re.search(r"![^\s]", content.strip()):
         return None
+    # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
+    # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
+    # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;
+    # dropping it keeps the core event truthful (same nuance-loss contract as degree adverbs).
+    # the から must follow a copula/adjective/past ending so source-movement から
+    # (`友達からもらった`/`駅から歩いた`) and extent から are untouched
+    causal_strip = re.match(
+        r"^(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<reason>[^をがはに、。]{1,25}?(?:だった|でした|かった|てた|た|し))から(?P<rest>[^をがはに、。]{1,20}(?:た|した|てる|ている|ました))$",
+        content.strip(),
+    )
+    if causal_strip and not re.search(r"(?:駅|家|学校|会社|空港|店|町|東京|大阪|日本|ここ|そこ|あそこ)$", causal_strip.group("reason") or ""):
+        stripped = (causal_strip.group("time") or "") + causal_strip.group("rest")
+        causal_parsed = _parse_event_write_impl(stripped)
+        if causal_parsed:
+            return causal_parsed
     parsed = _parse_event_write_impl(content)
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None

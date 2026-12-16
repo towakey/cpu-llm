@@ -3,8 +3,10 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#982時点)
+## 最新状態(2026-12-16、#983時点)
 
+- backlog: duplicate-write count inflation——同一 canonical を2回 write すると scan merge が `3時間2回` の duration+count nonsense fusion surface を生成(同一 event の再報告は repetition ではない)。dedupe/merge 層の設計級。
+- #983: leading reason-clause strip——`疲れてたから昼寝した` garbage key `たから昼寝`+`映画を暇だったから見た` inversion の causal corruption 二重 write-ack lying を根治。source-movement から無傷。ai-chat #983/idPENDING
 - #982: casual multi-sentence robustness——`映画見た！楽しかった！` の boundary fusion garbage key corruption(write-ack lying)を bang-split+single-parse reject で根治、trailing elongation `見たー` 開通。ai-chat #982/id896
 - #981: occurrence verb batch——`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`こぼれた` 等動物 incident/spill 動詞(#979/#980 は probe-only label で ship 無し)。`Xを変えた` transitive は residual。ai-chat #981/id895
 - #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/id894

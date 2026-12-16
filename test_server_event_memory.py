@@ -7716,6 +7716,26 @@ game982_ok = (
     and srv.parse_event_write_multi("昨日松茸取った！楽しかった！") is not None
 )
 print("game982_bang_multisplit_ok:", game982_ok)
+
+# #983: leading reason-clause strip — `疲れてたから昼寝した` fused the causal clause into
+# garbage topic `たから昼寝` and `暇だったから映画見た` inverted the clause inside the
+# canonical (`映画を暇だったから見た`) — both write-ack lying. strip drops the adjunct
+# reason and keeps the core event; source-movement から must stay untouched
+post("昨日疲れてたから仮眠した")
+game983_echo = post("昨日仮眠した？")
+post("昨日駅から歩いた")
+game983_echo2 = post("昨日駅から歩いた？")
+game983_idx = srv.experience_index
+game983_ok = (
+    any("仮眠" in e for e in game983_idx.get("仮眠", []))
+    and "仮眠" in game983_echo
+    and not any("から仮眠" in k or "てたから" in k for k in game983_idx if not k.startswith("__"))
+    and srv.parse_event_write("昨日疲れてたから仮眠した") == ("仮眠", "昨日仮眠した")
+    and srv.parse_event_write("昨日駅から歩いた") is not None
+    and "から" in (srv.parse_event_write("昨日駅から歩いた") or ("", ""))[1]
+    and "駅から" in game983_echo2
+)
+print("game983_causal_strip_ok:", game983_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10385,6 +10405,7 @@ result = {
     "game978_scoped_clockchange_ok": game978_ok,
     "game981_occurrence_batch_ok": game981_ok,
     "game982_bang_multisplit_ok": game982_ok,
+    "game983_causal_strip_ok": game983_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

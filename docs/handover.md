@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#867時点)
 
-- #867: i-adjective attributive key strip 根治——past-object frame の write-ack lying class(`新しい靴買った`ack→`靴買った？`不可視)を parse wrapper post-process で修正、central 変更も無退行。次号: `XてからYなきゃ` adjunct fusion。event suite 1472 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #867/id未
+- #867: i-adjective attributive key strip 根治——past-object frame の write-ack lying class(`新しい靴買った`ack→`靴買った？`不可視)を parse wrapper post-process で修正、central 変更も無退行。次号: `XてからYなきゃ` adjunct fusion。event suite 1472 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #867/id786
 - #866: companion/attributive fusion 修正——`友達とX`/`新しいX`/`一人でX` の systematic write-ack lying class を enum strip で修正(desire/nakya)。**同一 corruption が past-object frame にも存在**(yes/no casual path のみ到達不能、recall path は suffix-matching で開通——次号、設計判断必要)。event suite 1471 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #866/id785
 - #865: trailing-particle fusion 修正(`Xとか/だけ/も` suffix)+`まず` strip。次号の大物: **companion/形容詞 attributive fusion**(`友達とX`/`新しいX` 全 fusion の systematic write-ack lying class)。event suite 1470 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #865/id784
 - #864: colloquial intensifier fusion 修正——`超`/`めっちゃ` を desire/nakya strip に追加。次号: **trailing-particle fusion**(`牛乳とか/だけ/も買わなきゃ`→suffix fusion)、`まず` adverb。event suite 1469 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #864/id783

@@ -5,8 +5,8 @@
 
 ## 最新状態(2026-12-16、#920時点)
 
-- #919: 呼ぶ verb family lexicon 登録(`タクシー呼んだ` 全落ち修正)。ai-chat #919/idXXX
-- #920: na-adjective attributive strip(`便利なアプリ見つけた` write-ack lying——#866 i-adj の na-adj 残件)。ai-chat #920/idXXX
+- #919: 呼ぶ verb family lexicon 登録(`タクシー呼んだ` 全落ち修正)。ai-chat #919/id837
+- #920: na-adjective attributive strip(`便利なアプリ見つけた` write-ack lying——#866 i-adj の na-adj 残件)。ai-chat #920/id838
 - #918: continuing-state(XからYている)は **negative result**(recall path の から-surface fragment echo——active lying で revert、再挑戦指針あり)。salvage: pre-existing の から-fusion corruption(`から熱` topic)を guard 修正。event suite 1522 keys。ai-chat #918/id836
 - #917: eval round 2(長かった/安かった等)+eval-frame place extraction(スーパーで卵が安かった の fusion)。coverage census 12/18 echo。event suite 1521 keys。ai-chat #917/id835
 - #916: eval adjective batch(感覚・味覚・温度——寒かった/ぬるかった/きつかった/辛かった 等)。corruption fuzz 11/12 truthful で corruption 枯渇を確認。event suite 1520 keys。ai-chat #916/id834

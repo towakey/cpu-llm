@@ -5714,11 +5714,11 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #919: 呼ぶ verb family lexicon
 - `昨日タクシー呼んだ`/`タクシー呼んだ？` が全落ち——呼ぶ が lexicon 未登録(taxi/doctor/cleaning の high-frequency self-log verb)。読む mirror で5テーブル登録、write/query/negative completion(`まだクリーニング呼んでない`→echo)全開通
-- ai-chat #919/idXXX
+- ai-chat #919/id837
 
 ## 2026-12-16 #920: na-adjective attributive strip
 - `便利なアプリ見つけた` が topic `便利なアプリ` に index され `アプリ見つけた？` から到達不能の write-ack lying——#866 i-adj fix の na-adj 版残件。便利な/綺麗な/大切な 等 high-frequency na-adj 19個を strip(canonical は full object 保持で nuance 温存、containment check で真の attributive のみ)
-- ai-chat #920/idXXX
+- ai-chat #920/id838
 
 ## 2026-12-16 #918: continuing-state write — negative result(revert)
 - handover frontier 2.5 の継続 state(`一昨日から風邪をひいている`/`昨日から熱がある`)に着手。write frame 自体は開通した( closed shape set: illness-catch/symptom continuation、surface verbatim+start date 保持)が、**query 側で active lying を検出し原則通り revert**: `熱が出た？` が memory `昨日から熱がある` に対し `昨日「から熱がある」という予定でした` の完全 garbage echo——recall path が time-prefix 構造を前提としており、mid-surface の から を含む surface を fragment 化する。`熱ある？` では正しく echo されるため memory 自体は到達可能だが、garbage echo は denial より悪い

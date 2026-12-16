@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#885時点)
 
-- #885: lead manner-adverb corruption class(速く/そっと/こっそり/急いで)根治——manner-infix canonical で content 保持、place lookahead。event suite 1490 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #885/id未
+- #885: lead manner-adverb corruption class(速く/そっと/こっそり/急いで)根治——manner-infix canonical で content 保持、place lookahead。event suite 1490 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #885/id804
 - #884: movement Xとか/だけ corruption 根治——canonical 非文法化+query scan 全滅の二重 broken、3 frame に particle drop。event suite 1489 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #884/id803
 - #883: te-oku obligation contraction(買っとかなきゃ/しとかなきゃ)collapse——backlog の大物 closure、godan explicit table+suru generic。event suite 1488 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #883/id802
 - #882: 中-deadline collapse(今週中に/今日中→Xまでに)——bare形corruption根治+に-form開通。event suite 1487 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #882/id801

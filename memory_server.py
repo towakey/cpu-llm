@@ -1498,6 +1498,15 @@ def canonical_event_topic(topic):
         for adverb in ("も", "また"):
             if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
                 return None
+    # から-initial topics are never nouns: `昨日から熱があった` fuses the source particle
+    # into the symptom topic (`から熱`) — an unreachable non-word index key behind an ack
+    # (write-ack lying). genuine continuing-state semantics need a dedicated frame (#918
+    # negative result); until then honest-None beats the corrupted memory
+    # exception: からあげ/からし/からすみ are real nouns starting with から (fried chicken
+    # is a high-frequency food topic — the suite pins it). all other から-initial topics are
+    # source-particle fusion
+    if topic.startswith("から") and not topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
+        return None
     # te-form fragments are never topic material: unregistered chain-lead verbs fragment
     # mid-conjugation and the remainder fuses into the object capture (`昨日転んで膝を怪我した`
     # -> topic `んで膝` + canonical `昨日んで膝を転怪我した` — total nonsense). no japanese noun
@@ -3568,6 +3577,11 @@ def _parse_event_write_impl(content):
         if existence.group("aru") in ("あった", "ありました") and future:
             return None
         existence_topic = existence.group("topic")
+        # から-initial topics are source-particle fusion ( -> ),
+        # never a noun — same guard as canonical_event_topic, applied locally because this
+        # frame does not route through it
+        if existence_topic.startswith("から") and not existence_topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
+            return None
         if existence_topic.endswith("の予約") and len(existence_topic) > 3:
             existence_topic = existence_topic[:-3]
         # leading adjunct fusion — same class the が-drop frame already extracts
@@ -4016,6 +4030,8 @@ def _parse_event_write_impl(content):
         # so the index-key normalization happens locally (`今年初めての雪が降った` indexed
         # under the whole attributive and bare-noun queries denied existing memory)
         symptom_topic = re.sub(r"^(?:今年|今シーズン|今月|今週)?(?:初めて|最初)の(?=\S)", "", symptom.group("topic"))
+        if symptom_topic.startswith("から") and not symptom_topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
+            return None
         present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")
         if present_verb:
             if symptom.group("time"):

@@ -5712,6 +5712,13 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #918: continuing-state write — negative result(revert)
+- handover frontier 2.5 の継続 state(`一昨日から風邪をひいている`/`昨日から熱がある`)に着手。write frame 自体は開通した( closed shape set: illness-catch/symptom continuation、surface verbatim+start date 保持)が、**query 側で active lying を検出し原則通り revert**: `熱が出た？` が memory `昨日から熱がある` に対し `昨日「から熱がある」という予定でした` の完全 garbage echo——recall path が time-prefix 構造を前提としており、mid-surface の から を含む surface を fragment 化する。`熱ある？` では正しく echo されるため memory 自体は到達可能だが、garbage echo は denial より悪い
+- 診断メモ: (1)existence/symptom frame は past-time+present-state の組合せを `return None` で hard-reject するため継続 frame は impl preamble 配置が必要、(2)symptom frame は `昨日から熱があった` を topic `から熱` に corrupt する **pre-existing corruption**(revert した main でも再現—— honest-None 化か frame 統合が必要)、(3)から-containing surface に対する recall path の fragment echo は他の から-surface(`Xから来た` 系)でも理論上起きうる——要検証 backlog
+- 再挑戦の指針: write frame+surface reorder(`熱が昨日からある` 型に canonical し time-strip 前提を壊さない)か recall path の から-tolerance 修正とセットで。単独 write 開通は lying-class 原則で不可
+- **salvage 修正 shipped**: pre-existing の から-fusion corruption(`昨日から熱があった`→topic `から熱`/`から腰` の write-ack lying)を guard で honest-None 化——canonical_event_topic central+symptom/existence frame local の3箇所(bypass 構造のため central だけでは効かない)。event suite 1522 keys false 0(game918 追加)
+- ai-chat #918/idXXX
+
 ## 2026-12-16 #917: eval adjective round 2 + eval-frame leading-place extraction
 - coverage census(18 scenario)で 12/18 echo——残りの内 write-side ギャップは eval lexicon のみ: 長かった/安かった/高かった/多かった/少なかった/近かった/遠かった/早かった/遅かった/広かった/狭かった/汚かった/綺麗だった を追加(duration/price/distance/size——self-log eval の第二群)
 - **eval-frame leading-place extraction**: `スーパーで卵が安かった` が place を topic に融合(`スーパーで卵`)し bare-noun query が denial する write-ack lying——#909 existence-frame と同じ adjunct extraction を eval frame にも適用。single-char head(卵)でも strip されるよう rest は 1+——medial-で topic は eval context では place reading が支配的なため許容

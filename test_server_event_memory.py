@@ -6872,6 +6872,20 @@ game917_ok = (
     and srv.parse_event_write("昨日部屋が狭かった") == ("部屋", "昨日部屋が狭かった")
 )
 print("game917_eval_round2_place_ok:", game917_ok)
+
+# game918: から-fusion corruption guard — `昨日から熱があった` fused the source particle
+# into the topic (`から熱`/`から腰`), an unreachable non-word index key behind an ack
+# (pre-existing corruption found during the reverted continuing-state experiment). no
+# japanese noun starts with から; guarded centrally + locally in the bypassing frames
+# (symptom/existence do not route through canonical_event_topic — #915 structural finding)
+game918_ok = (
+    srv.parse_event_write("昨日から熱があった") is None
+    and srv.parse_event_write("昨日から腰が痛かった!".replace("!", "")) is None
+    and srv.parse_event_write("昨日熱があった") == ("熱", "昨日熱があった")
+    and srv.parse_event_write("昨日検診があった") is not None
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game918_kara_fusion_guard_ok:", game918_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9479,6 +9493,7 @@ result = {
     "game915_attributive_strip_ok": game915_ok,
     "game916_eval_adjective_batch_ok": game916_ok,
     "game917_eval_round2_place_ok": game917_ok,
+    "game918_kara_fusion_guard_ok": game918_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

@@ -3958,6 +3958,11 @@ def _parse_event_write_impl(content):
                 if obj.startswith(adj) and len(obj) > len(adj):
                     obj = obj[len(adj):] or None
                     break
+        # te-kara sequencing adjunct fusion (`スーパー寄ってから帰らなきゃ` → topic
+        # `スーパー寄ってから`): the entire captured object is the adjunct clause, never the
+        # task's object — dropping it falls back to the stem topic, truthful via the surface
+        if obj is not None and re.search(r"(?:て|で)から$", obj):
+            obj = None
         # trailing particle fusion (`牛乳とか買いたい`/`牛乳だけ買いたい`/`牛乳も買いたい`):
         # the object charset does not exclude these suffixes, so they fuse into the topic —
         # `牛乳とか` is unreachable by `牛乳買いたい？` while the write acks. nuance lives in
@@ -4010,6 +4015,11 @@ def _parse_event_write_impl(content):
                 if obj.startswith(adj) and len(obj) > len(adj):
                     obj = obj[len(adj):] or None
                     break
+        # te-kara sequencing adjunct fusion (`スーパー寄ってから帰らなきゃ` → topic
+        # `スーパー寄ってから`): the entire captured object is the adjunct clause, never the
+        # task's object — dropping it falls back to the stem topic, truthful via the surface
+        if obj is not None and re.search(r"(?:て|で)から$", obj):
+            obj = None
         # trailing particle fusion — same class as the desire frame (`牛乳とか買わなきゃ` →
         # topic `牛乳とか`); past-event frames already strip these, the gap was desire/nakya
         if obj is not None:

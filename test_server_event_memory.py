@@ -6069,6 +6069,19 @@ game867_ok = (
     and game867_full == "昨日新しい臼を買った。"
 )
 print("game867_adjective_key_strip_ok:", game867_ok)
+
+# game868: te-kara sequencing adjunct fusion — `スーパー寄ってから帰らなきゃ` captured the
+# whole adjunct clause as the topic (`スーパー寄ってから`), unreachable by any natural
+# query while the write acked. the adjunct is never the task's object, so it drops to the
+# stem topic; the surface stays verbatim
+post("提灯見てから帰らなきゃ")
+game868_echo = post("帰らなきゃ？")
+game868_ok = (
+    srv.parse_event_write("提灯見てから帰らなきゃ") == ("帰ら", "提灯見てから帰らなきゃ")
+    and srv.parse_event_write("提灯見てから帰りたい") == ("帰り", "提灯見てから帰りたい")
+    and game868_echo == "提灯見てから帰らなきゃ。"
+)
+print("game868_tekara_adjunct_ok:", game868_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8618,6 +8631,7 @@ result = {
     "game865_trailing_particle_ok": game865_ok,
     "game866_companion_attributive_ok": game866_ok,
     "game867_adjective_key_strip_ok": game867_ok,
+    "game868_tekara_adjunct_ok": game868_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

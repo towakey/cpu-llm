@@ -7032,6 +7032,17 @@ game930_ok = (
     and srv.parse_event_write("昨日傘忘れた") is not None
 )
 print("game930_wasureru_stems_ok:", game930_ok)
+
+# game931: te-shimau completive collapse + 全部 quantity guard —
+# `食べてしまった`/`なくしてしまった` fell honest-None (completive is the highest-frequency
+# regret register) while `全部使っちゃった` corrupted to topic `全部`
+game931_ok = (
+    srv.parse_event_write("昨日ケーキ食べてしまった") == ("ケーキ", "昨日ケーキを食べた")
+    and srv.parse_event_write("昨日傘なくしてしまった") is not None
+    and srv.parse_event_write("昨日全部使っちゃった") != ("全部", "昨日全部を使った")
+    and srv.parse_event_write("昨日映画を見た") is not None
+)
+print("game931_teshimau_zenbu_ok:", game931_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9652,6 +9663,7 @@ result = {
     "game928_object_excess_variants_ok": game928_ok,
     "game929_completion_kitta_ok": game929_ok,
     "game930_wasureru_stems_ok": game930_ok,
+    "game931_teshimau_zenbu_ok": game931_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

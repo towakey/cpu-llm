@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #895: copula-plan lexicon 拡張 + clock copula plan
+
+`明日はミーティング`/`明日9時にミーティング` が honest-None —— schedule-noun enum が
+カタカナ/複合イベント語彙を欠いていたのと frame に clock slot が無かったのが原因。
+enum 3 site(write/parse/query)を同期拡張(ミーティング/セミナー/イベント/ライブ/コンサート/
+試合/パーティー/デート/食事会/合コン)+clock optional group 追加。clock は copula_rest の
+自然な包含で canonical に入る追加手術不要の設計。`明日は在宅` 等の既存形状は無退行。
+backlog: contradictory-plan supersede(在宅 plan 後の出社することになった)、bare weekday
+existence plan(金曜飲み会ある)。
+
+event suite 1500 bool keys false 0(game895 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #894: cross-topic suru completion supersede
 
 `会議室予約しなきゃ` の後に `予約した` と書くと obligation が残り続けた —— same-topic

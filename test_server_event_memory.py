@@ -6496,6 +6496,20 @@ post("提出した")
 game894_listing = post("何しなきゃ？")
 game894_ok = "施設費" not in game894_listing
 print("game894_cross_topic_completion_ok:", game894_ok)
+
+# game895: copula-plan lexicon extension + clock copula plan — `明日はミーティング` and
+# `明日9時にミーティング` were honest-None while 病院/会議 worked: the schedule-noun enum
+# predated katakana/compound event vocabulary, and the frame had no clock slot. both are
+# high-frequency schedule-announcement shapes
+game895_parse = (
+    srv.parse_event_write("明日はミーティング") == ("ミーティング", "明日ミーティング")
+    and srv.parse_event_write("明日9時にミーティング") == ("ミーティング", "明日9時にミーティング")
+    and srv.parse_event_write("土曜はライブ") is not None
+)
+post("明後日午後3時にセミナー")
+game895_echo = post("明後日何かある？")
+game895_echo_ok = "セミナー" in game895_echo and "3時" in game895_echo
+print("game895_copula_plan_extension_ok:", game895_parse and game895_echo_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9072,6 +9086,7 @@ result = {
     "game892_single_message_anaphora_ok": game892a_ok and game892b_ok,
     "game893_wo_drop_future_ok": game893a_ok and game893b_ok and game893_parse,
     "game894_cross_topic_completion_ok": game894_ok,
+    "game895_copula_plan_extension_ok": game895_parse and game895_echo_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

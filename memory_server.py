@@ -1989,7 +1989,7 @@ def event_is_future(event):
     availability_rest = re.sub(r"(?:だ|です)$", "", rest.rstrip("。"))
     if availability_rest.endswith(("忙しい", "暇", "疲れている", "疲れています", "空いてる", "空いている", "空いています", "空いてます", "あいてる", "あいている", "あいています", "あいてます", "空いてない", "空いていない", "あいてない", "あいていない")):
         return True
-    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:だ|です)?。?", rest):
+    if re.fullmatch(r"(?:休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会|ミーティング|セミナー|イベント|ライブ|コンサート|試合|パーティー|パーティ|デート|食事会|合コン)(?:だ|です)?。?", rest):
         return True
     return False
 
@@ -4179,7 +4179,7 @@ def _parse_event_write_impl(content):
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general
     # statements that are facts, not episodes
-    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:です|だ)?。?", normalized)
+    future_copula = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?(?:に|から)?)?は?(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会|ミーティング|セミナー|イベント|ライブ|コンサート|試合|パーティー|パーティ|デート|食事会|合コン)(?:です|だ)?。?", normalized)
     if future_copula:
         # future times are scheduled states; 今日 is the current day-state. both are episodic
         canonical_copula_time = canonical_time_word(future_copula.group("time"), future=True)
@@ -8046,7 +8046,7 @@ def parse_experience_casual_query(content):
         return adj_confirm.group("adj")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by
     # topic returns the stored state surface which carries its own date
-    copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会)(?:ですか|か)?[?？]", content.strip())
+    copula_query = re.fullmatch(r"(?P<topic>休み|仕事|授業|会議|試験|面接|出張|旅行|検診|歯医者|病院|在宅勤務|在宅|出勤|祝日|祭日|振替休日|休日|打ち合わせ|研修|飲み会|会食|商談|面談|説明会|発表会|ミーティング|セミナー|イベント|ライブ|コンサート|試合|パーティー|パーティ|デート|食事会|合コン)(?:ですか|か)?[?？]", content.strip())
     if copula_query:
         return copula_query.group("topic")
     # alternative questions (`映画とドラマどっち見た？`): the question presupposes exactly one

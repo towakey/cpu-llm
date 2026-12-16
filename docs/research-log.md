@@ -5682,6 +5682,16 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #991: casual plan-existence query endings(っけ/よね)
+
+- 問い: `明日出張あるっけ`/`明日出張あるよね` の casual majority register が plan 存在 query で dead-end になるか
+- probe 発見: `明日出張ある？` は正しく echo するのに っけ/よね 付きは fallback dead-end。past-experience query 側は っけ対応済みで plan-existence 側だけ未対応だった register 不整合
+- 原因: parse_existence_yesno_query の strict regex が `がある...？` 直終端のみ受理。っけ/よね は interrogative marker であり write content になりえないため正規化が安全
+- 修正: query 先頭で `(?:っけ|よね)(?:か)?[?？]?$` を `？` に collapse + bare-copula shape の が optional 化。timeless `出張あるっけ` は過去/未来 ambiguity で honest-None 維持(timed のみ開通——existing behavior parity)
+- 検証: game991 fixture(避難訓練/送別会)、e2e で `明日出張あるっけ`→`はい。明日出張がある。`、nonexistent plan は honest denial。suite/battery 無退行
+- 教訓: casual register coverage は write 側と query 側で別々に閉じる必要がある——past path に っけ対応があっても plan-existence path は独立。suffix fuzz を query 終端 particle にも適用すると同種 gap が見つかる
+- regression 記録: 初回実装で が を optional 化した際 `明日何か予定ある？` 系の day-listing query を shadow(8 pins 退行、suite が検出)——topic guard に interrogative 含有拒否を追加し両立。query parser の緩和は interrogative shadow が常套退行なので guard 同時適用が必須
+
 ## 2026-12-16 #909: が-full existence leading-adjunct extraction
 
 chaos probe で発見: `昨日授業で漢字のテストがあった` が topic `授業で漢字のテスト` に

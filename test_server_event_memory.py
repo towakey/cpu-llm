@@ -7845,6 +7845,23 @@ game990_ok = (
     and not any(x in k for k in srv.experience_index if not k.startswith("__") for x in ("程度", "近く", "きっかり", "余り", "あまり", "ぴったり"))
 )
 print("game990_quantity_suffix_batch_ok:", game990_ok)
+
+# #991: casual plan-existence query endings — `明日出張あるっけ`/`よね` dead-ended in the
+# fallback despite `明日出張ある？` answering correctly. っけ/よね are unambiguous recall
+# markers, never write content — normalize to the plain yes/no shape in
+# parse_existence_yesno_query, plus optional が in the bare-copula shape
+post("明日避難訓練がある")
+game991_kke = post("明日避難訓練あるっけ")
+game991_yone = post("明日避難訓練あるよね")
+game991_absent = post("明日送別会あるっけ")
+game991_ok = (
+    "避難訓練" in game991_kke and "はい" in game991_kke
+    and "避難訓練" in game991_yone and "はい" in game991_yone
+    and "送別会" not in game991_absent
+    and srv.parse_existence_yesno_query("明日避難訓練あるっけ") is not None
+)
+print("game991_casual_plan_query_ok:", game991_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10522,6 +10539,7 @@ result = {
     "game988_bare_monthday_ok": game988_ok,
     "game989_quantity_modifier_ok": game989_ok,
     "game990_quantity_suffix_batch_ok": game990_ok,
+    "game991_casual_plan_query_ok": game991_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

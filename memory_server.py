@@ -9798,13 +9798,22 @@ def availability_query_answer(time_word, target_date, negative=False):
 
 
 def parse_existence_yesno_query(content):
+    # casual recall endings (`出張あるっけ`/`明日出張あるよね`) normalize to the plain yes/no
+    # shape — っけ/よね are unambiguous interrogative markers, never write content
+    if re.search(r"(?:っけ|よね)(?:か)?[?？]?$", content.strip()):
+        content = re.sub(r"(?:っけ|よね)(?:か)?[?？]?$", "？", content.strip())
     # bare weekday times mirror the write-side extension: `金曜飲み会ある？` resolves forward
     # like any future existence question
-    match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)がある(?:の)?[?？]", content.strip())
+    match = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:が)?ある(?:の)?[?？]", content.strip())
     if not match:
         return None
     topic = match.group("topic")
     if topic in ("何", "なに", "予定"):
+        return None
+    # interrogative-containing topics (`明日何か予定ある？`/`何かある？`) are day-listing
+    # queries owned by parse_time_query — the optional-が shape would otherwise shadow them
+    # with a yes/no answer about the garbage topic `何か予定`
+    if re.search(r"何|なに|なん", topic):
         return None
     return match.group("time"), topic
 

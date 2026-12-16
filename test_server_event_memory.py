@@ -6857,6 +6857,21 @@ game916_ok = (
     and srv.parse_event_write("昨日映画が面白かった") is not None
 )
 print("game916_eval_adjective_batch_ok:", game916_ok)
+
+# game917: eval adjective round 2 (duration/price/distance/size — 長かった/安かった/高かった/
+# 遠かった/狭かった) + eval-frame leading-place extraction (`スーパーで卵が安かった` fused the
+# place into the topic `スーパーで卵` and bare-noun queries denied existing memory). surface
+# stays verbatim; only the index key strips the adjunct (mirrors #909 existence-frame)
+post("昨日市場で卵が安かった")
+game917_q = post("昨日の卵はどうだった？")
+game917_ok = (
+    "卵が安かった" in game917_q
+    and srv.parse_event_write("昨日の会議は長かった") == ("会議", "昨日の会議は長かった")
+    and srv.parse_event_write("昨日スーパーで卵が安かった") == ("卵", "昨日スーパーで卵が安かった")
+    and srv.parse_event_write("昨日家賃が高かった") == ("家賃", "昨日家賃が高かった")
+    and srv.parse_event_write("昨日部屋が狭かった") == ("部屋", "昨日部屋が狭かった")
+)
+print("game917_eval_round2_place_ok:", game917_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9463,6 +9478,7 @@ result = {
     "game914_interval_adjunct_reorder_ok": game914_ok,
     "game915_attributive_strip_ok": game915_ok,
     "game916_eval_adjective_batch_ok": game916_ok,
+    "game917_eval_round2_place_ok": game917_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

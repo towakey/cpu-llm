@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#916時点)
+## 最新状態(2026-12-16、#917時点)
 
+- #917: eval round 2(長かった/安かった等)+eval-frame place extraction(スーパーで卵が安かった の fusion)。coverage census 12/18 echo。event suite 1521 keys。ai-chat #917/idXXX
 - #916: eval adjective batch(感覚・味覚・温度——寒かった/ぬるかった/きつかった/辛かった 等)。corruption fuzz 11/12 truthful で corruption 枯渇を確認。event suite 1520 keys。ai-chat #916/id834
 - #915: season attributive strip(今年初めての雪が降った の write-ack lying——index strip+matcher leniency 2点)。event suite 1519 keys。ai-chat #915/id833
 - #914: interval-adjunct reorder corruption 修正(10年ぶりに映画を見た→nonsense canonical)。久しぶりに surface 保持の副次改善。event suite 1518 keys。ai-chat #914/id832

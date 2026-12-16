@@ -5712,6 +5712,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #917: eval adjective round 2 + eval-frame leading-place extraction
+- coverage census(18 scenario)で 12/18 echo——残りの内 write-side ギャップは eval lexicon のみ: 長かった/安かった/高かった/多かった/少なかった/近かった/遠かった/早かった/遅かった/広かった/狭かった/汚かった/綺麗だった を追加(duration/price/distance/size——self-log eval の第二群)
+- **eval-frame leading-place extraction**: `スーパーで卵が安かった` が place を topic に融合(`スーパーで卵`)し bare-noun query が denial する write-ack lying——#909 existence-frame と同じ adjunct extraction を eval frame にも適用。single-char head(卵)でも strip されるよう rest は 1+——medial-で topic は eval context では place reading が支配的なため許容
+- census 残件(honest/design-level): `頭痛どうだった？` eval reachability(symptom noun 干渉)、`いくら引き出した？` cost-query variant、`実家電話した？` ni-drop query reachability、te-clause 複文(痛くて我慢できなかった)
+- 検証: event suite 1521 keys false 0(game917 追加)。ai-chat #917/idXXX
+
 ## 2026-12-16 #916: evaluative-adjective batch(感覚・味覚・温度)
 - eval lexicon が感情・品質形容詞のみで、self-log の evaluative report を支配する感覚系が全落ち——`部屋が寒かった`/`湯がぬるかった`/`靴がきつかった`/`料理が辛かった` 等。温度(寒い/暑い/熱い/ぬるい/暖かい/涼しい)・触感(重い/軽い/きつい/緩い)・味覚(痛い/かゆい/苦い/辛い/甘い/酸っぱい/塩辛い)・環境(うるさい/静か/暗い/明るい)を一括追加。`痛かった` は symptom frame と重複するが topic 抽出が同形で一貫
 - corruption fuzz 12 ケースで **11/12 が truthful surface**——object/occurrence frame の corruption はほぼ枯渇。残りは compound-noun head retrieval(`風呂の湯`→`湯` query 不到達)等の design-level

@@ -4096,7 +4096,7 @@ def _parse_event_write_impl(content):
     # ambiguity the は-requirement guards against only exists particle-less
     # も-marked evaluation (`映画も面白かった`/`それも美味しかった`): the additive particle is
     # the same explicit boundary — chains of impressions naturally use it (`それも` after `それは`)
-    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった)(?:の)?。?", adj_stripped)
+    topic_eval = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはが？\s、。]{1,15}?)(?P<ep>は|が|も)(?P<adj>面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった)(?:の)?。?", adj_stripped)
     if topic_eval:
         # person experiencers (`母は疲れた`): for a companion-word topic the experiencer
         # reading dominates the evaluation reading — the intransitive frame indexes these
@@ -4135,6 +4135,14 @@ def _parse_event_write_impl(content):
             return referent_topic, resolved_surface
         if eval_topic.startswith("の"):
             eval_topic = eval_topic[1:]
+        # leading-place extraction (`スーパーで卵が安かった`): the lazy topic charset admits で,
+        # so a leading place adjunct fuses into the eval topic (`スーパーで卵`) and bare-noun
+        # queries deny existing memory (write-ack lying). the surface stays verbatim either
+        # way, so stripping the adjunct from the index key only widens truthful reachability
+        # — mirrors the existence-frame adjunct extraction (#909)
+        eval_place_lead = re.match(r"^[^を、。がで]{1,10}で(?P<rest>[^を、。がで]{1,})$", eval_topic)
+        if eval_place_lead:
+            eval_topic = eval_place_lead.group("rest")
         return eval_topic, normalized
     # desire `沖縄行きたい`/`寿司食べたい` — a stated wish, NOT a plan: surface verbatim keeps the
     # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the

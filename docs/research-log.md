@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #869: leading-の topic corruption 修正
+
+`先週の洗濯まだしてない`/`昨日の宿題まだやってない` —— time word 消費後の attributive
+linker の が object に糊付きし topic `の洗濯`/`の宿題` に corruption(natural query
+から到達不能、write-ack lying class)。wrapper post-process で leading の を strip
+(canonical-containment check 付き)。**初回実装は `のり` を破壊し suite が検出**——
+「の で始まる有効な名詞は無い」は誤りで のり/のど/のれん は実在(特に のり は suite
+pin 済みの高頻度語)。valid noun exception list で両立。全 query variant(`洗濯してない？`/
+`まだ洗濯してない？`/`洗濯まだしてない？`)で echo 確認。
+
+event suite 1474 bool keys false 0(game869 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #868: te-kara sequencing adjunct fusion 修正
 
 `スーパー寄ってから帰らなきゃ`/`提灯見てから帰りたい` —— capture された object 全体が

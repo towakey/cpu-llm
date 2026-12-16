@@ -2999,6 +2999,11 @@ def parse_event_write(content):
                 if adj + stripped_topic in parsed[1]:
                     parsed = (stripped_topic, parsed[1])
                 break
+    # leading-の topic corruption: `先週の洗濯まだしてない` indexes under `の洗濯` — the
+    # attributive linker glued to the object after the time word was consumed, a key no
+    # natural query reaches. valid の-leading nouns (のり/のど/のれん) are excepted
+    if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり"):
+        parsed = (parsed[0][1:], parsed[1])
     return parsed
 
 

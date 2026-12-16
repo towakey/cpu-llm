@@ -6082,6 +6082,19 @@ game868_ok = (
     and game868_echo == "提灯見てから帰らなきゃ。"
 )
 print("game868_tekara_adjunct_ok:", game868_ok)
+
+# game869: leading-の topic corruption — `先週の洗濯まだしてない` indexed under `の洗濯`:
+# the attributive linker glued to the object after the time word was consumed. no valid
+# Japanese noun topic starts with の, so the memory was unreachable by any natural query
+post("先週の蝋燭まだ買ってない")
+game869_echo = post("蝋燭買ってない？")
+game869_ok = (
+    srv.parse_event_write("先週の蝋燭まだ買ってない") is not None
+    and srv.parse_event_write("先週の蝋燭まだ買ってない")[0] == "蝋燭"
+    and srv.parse_event_write("昨日の宿題まだやってない") == ("宿題", "昨日の宿題をやってない")
+    and "蝋燭" in game869_echo and "覚えていません" not in game869_echo
+)
+print("game869_leading_no_strip_ok:", game869_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8632,6 +8645,7 @@ result = {
     "game866_companion_attributive_ok": game866_ok,
     "game867_adjective_key_strip_ok": game867_ok,
     "game868_tekara_adjunct_ok": game868_ok,
+    "game869_leading_no_strip_ok": game869_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

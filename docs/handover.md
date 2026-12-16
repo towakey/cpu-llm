@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#868時点)
+## 最新状態(2026-12-16、#869時点)
 
+- #869: leading-の topic corruption 修正(`先週のXまだしてない`→topic `のX`)——valid noun exception(のり/のど)で両立、初回実装の退行は suite が検出。次号: explanatory-のだ/final particle normalization。event suite 1474 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #869/id未
 - #868: te-kara adjunct fusion 修正(`XてからYなきゃ`→stem fallback)。backlog: の-leading topic corruption(`先週の洗濯まだしてない`——次号)、explanatory-のだ/final particle coverage(`たいんだ`/`なきゃいけない`/final な)。event suite 1473 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #868/id787
 - #867: i-adjective attributive key strip 根治——past-object frame の write-ack lying class(`新しい靴買った`ack→`靴買った？`不可視)を parse wrapper post-process で修正、central 変更も無退行。次号: `XてからYなきゃ` adjunct fusion。event suite 1472 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #867/id786
 - #866: companion/attributive fusion 修正——`友達とX`/`新しいX`/`一人でX` の systematic write-ack lying class を enum strip で修正(desire/nakya)。**同一 corruption が past-object frame にも存在**(yes/no casual path のみ到達不能、recall path は suffix-matching で開通——次号、設計判断必要)。event suite 1471 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #866/id785

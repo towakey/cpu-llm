@@ -6463,6 +6463,27 @@ post("いや、3本だった")
 game892_bare_q = post("定規買った？")
 game892b_ok = "3本" in game892_bare_q and "2本" not in game892_bare_q
 print("game892_single_message_anaphora_ok:", game892a_ok and game892b_ok)
+
+# game893: casual wo-drop object future (`明日牛乳買う`/`明日は仕事休む`) — the dominant
+# real-world register for shopping/chore plans was honest-None while the written register
+# (`明日牛乳を買う`) worked. bare weekday support in both directions: `金曜映画見る` resolves
+# forward and `金曜映画見た` backward (weekdays are tense-directed) — the latter was a
+# garbage-topic corruption (`金曜映画`) before the frame accepted the shape
+post("明日算盤買う")
+game893_plan = post("明日何する？")
+# crowded suites truncate the listing — the yes/no query echoes the plan directly and is
+# the robust reachability pin; the listing pin only requires non-denial
+game893_yesno = post("算盤買う？")
+game893a_ok = "算盤" in game893_yesno and "買う" in game893_yesno and "覚えていません" not in game893_plan
+post("月曜硯滴買った")
+game893_past = post("硯滴買った？")
+# relative surfaces are correct echoes — membership/shape-tolerant per the echo-pin rule
+game893b_ok = "硯滴" in game893_past and "買った" in game893_past and "覚えていません" not in game893_past
+game893_parse = (
+    srv.parse_event_write("明日算盤買う") == ("算盤", "明日算盤を買う予定")
+    and srv.parse_event_write("算盤買う") is None
+)
+print("game893_wo_drop_future_ok:", game893a_ok and game893b_ok and game893_parse)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9037,6 +9058,8 @@ result = {
     "game890_obligation_interrogative_ok": game890_ok,
     "game891_completion_supersede_ok": game891a_ok and game891b_ok,
     "game892_single_message_anaphora_ok": game892a_ok and game892b_ok,
+    "game893_wo_drop_future_ok": game893a_ok and game893b_ok and game893_parse,
+
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

@@ -1036,7 +1036,7 @@ EVENT_MO_WRITE_RE = re.compile(
     + r"(?P<topic>[^をはが？\s、。]{1,15})も(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_DROP_WO_WRITE_RE = re.compile(
-    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
     r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に?))?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
@@ -1295,6 +1295,27 @@ EVENT_FUTURE_WRITE_RE = re.compile(
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をは？\s、。]{1,15})(?P<objp>[をも])(?P<action>[^。？]{1,30}(?:予定|する|る|う|く|ぐ|す|つ|ぬ|ぶ|む))。?$"
+)
+
+
+# casual wo-drop object futures (`明日牛乳買う`/`明日は仕事休む`): the を-marked frame above
+# covers the written register, but casual speech drops を freely and every such plan fell
+# to honest-None — the dominant real-world register for shopping/chore plans was invisible.
+# scope is deliberately the high-frequency core verb families only: dictionary/masu forms
+# of the drop-wo past lexicon, so write/read morphology stays symmetric
+EVENT_DROP_WO_FUTURE_ACTIONS = (
+    "見ます", "見る", "観ます", "観る", "食べます", "食べる", "飲みます", "飲む",
+    "読みます", "読む", "書きます", "書く", "作ります", "作る", "買います", "買う",
+    "聞きます", "聞く", "使います", "使う", "洗います", "洗う", "送ります", "送る",
+    "休みます", "休む", "出します", "出す",
+)
+EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 
 
@@ -4431,7 +4452,8 @@ def _parse_event_write_impl(content):
         # reject instead of storing garbage topics no query can reach truthfully
         if drop_wo and re.search(r"[^てで][てで].", drop_wo.group("topic")):
             drop_wo = None
-        if drop_wo and not is_future_time_word(drop_wo.group("time") or ""):
+        drop_wo_bare_weekday = drop_wo and re.fullmatch(r"[月火水木金土日]曜(?:日)?", drop_wo.group("time") or "")
+        if drop_wo and (drop_wo_bare_weekday or not is_future_time_word(drop_wo.group("time") or "")):
             drop_wo = _refuse_trailing_hiragana_place(drop_wo)
             # time-word swallow (`昨日にんじん買った` -> place `昨日に`): the place chain backtracks
             # over the leading time word when the object starts with a particle char. the time word
@@ -4610,6 +4632,21 @@ def _parse_event_write_impl(content):
             event = canonical_time_word(suru_future.group("time") or "", future=True) + event_adjunct_from_match(suru_future) + quantity + topic + action
             return index_topic, event
     future_text = future_plan_write_text(normalized)
+    drop_future = EVENT_DROP_WO_FUTURE_WRITE_RE.fullmatch(future_text)
+    # も-ending topics stay with the を/も-marked frame below: additive-も object futures
+    # (`明日映画も見る`) are owned there, and `明日もも食べる` is documented-rejected noun/additive
+    # ambiguity — this frame must not swallow either
+    if drop_future and drop_future.group("topic") and len(drop_future.group("topic")) >= 2 and not drop_future.group("topic").endswith("も") and not re.match(EVENT_TIME_PATTERN, drop_future.group("topic")):
+        if is_future_write_time(drop_future.group("time") or ""):
+            df_topic = canonical_event_topic(drop_future.group("topic"))
+            if df_topic is not None:
+                df_action = drop_future.group("action")
+                # mirror the を-marked frame exactly: dictionary forms take 予定, masu forms
+                # stay as surface (polite morphology conversion is deliberately avoided there)
+                if not df_action.endswith("ます"):
+                    df_action += "予定"
+                df_event = canonical_time_word(drop_future.group("time") or "", future=True) + clock_only_place(drop_future) + df_topic + "を" + event_adjunct_from_match(drop_future, skip_clock_place=True) + df_action
+                return attributive_quantity_index_topic(df_topic), df_event
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
     if not future_match or not is_future_write_time(future_match.group("time") or ""):
         return parse_movement_future_write(future_text)
@@ -10306,7 +10343,18 @@ class Handler(BaseHTTPRequestHandler):
                 # copied generation was (#586 reliability regression)
                 reply_ids = encode(unknown_reply)
                 if len(reply_ids) > max_tokens:
-                    text, prompt_tokens, completion_tokens, finish_reason = decode(reply_ids[:max_tokens]), 0, max_tokens, "length"
+                    truncated_ids = reply_ids[:max_tokens]
+                    text = decode(truncated_ids)
+                    # token boundaries split multi-byte characters — a truncated reply ended in
+                    # mojibake (`算盤を�`) before this backoff. replacement chars never appear in
+                    # legitimate memory surfaces, so dropping trailing tokens until the decode is
+                    # clean is safe; a mid-line cut at a newline boundary is the next-best tail
+                    while "�" in text and truncated_ids:
+                        truncated_ids = truncated_ids[:-1]
+                        text = decode(truncated_ids)
+                    if chr(10) in text and not text.endswith(("。", chr(10))):
+                        text = text[:text.rfind(chr(10))] + "。"
+                    text, prompt_tokens, completion_tokens, finish_reason = text, 0, max_tokens, "length"
                 else:
                     text, prompt_tokens, completion_tokens, finish_reason = unknown_reply, 0, len(reply_ids), "stop"
             elif write_ack:

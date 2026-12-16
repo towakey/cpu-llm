@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #893: casual wo-drop object future + bare weekday 双方向 + truncation mojibake 根治
+
+`明日牛乳買う`/`明日は仕事休む` —— written register(`明日牛乳を買う`)は開通していたのに
+casual wo-drop は全落ちだった。shopping/chore plan の支配的 register で coverage gap の
+大物。core verb 12 family の辞書形/ます形のみ scope を絞り、を-marked frame と同じ
+canonical 構築(辞書形+予定、ます形保持)で mirror。bare weekday も双方向で開通——
+`金曜映画見る` は forward、`金曜映画見た` は backward に tense-directed 解決。後者は
+garbage topic `金曜映画` に corrupt していたのも根治。も-ending guard で additive-も
+(`明日映画も見る`)と noun 保護(`明日もも食べる` documented rejection)を両立——初回
+suite が mofuture 退行を検出し修正。
+
+副次修正: **truncation mojibake 根治**——deterministic reply の token cap が BPE 境界で
+マルチバイト文字を分割し `算盤を�` を返していた。crowded plan listing で実発生を確認。
+backoff decode + newline 境界 cut で修正。
+
+event suite 1498 bool keys false 0(game893 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #892: single-message write-adjacency bridge + pronoun passive cancel + bare quantity correction
 
 **systemic 修正**: write-adjacency は frame scan(同一 request 内の history)でのみ設定されて

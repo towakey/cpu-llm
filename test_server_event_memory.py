@@ -6608,6 +6608,31 @@ game900_ok = (
     and "6時" not in game900_clocke
 )
 print("game900_subject_clock_correction_ok:", game900_ok)
+
+# game901: bare amount correction (`いや、3000円だった`) — yen amounts are never objects:
+# rewrite an existing amount or insert into cost-bearing events; on non-cost events the
+# correction must fall through honestly without corrupting the object (pre-fix it rewrote
+# `映画を見た` into `3000円を見た` — meaning-inversion corruption)
+post("昨日管理費払った")
+game901_ack = post("いや、8000円だった")
+game901_echo = post("管理費いくら払った？")
+# 買った IS cost-bearing: insertion is the truthful outcome there. the anti-corruption
+# negative uses a movement event (no を, never cost-bearing) — pre-fix the object-replace
+# path rewrote the object into the yen amount itself
+post("昨日編笠買った")
+post("いや、3000円だった")
+game901_buy = post("編笠買った？")
+post("昨日神社行った")
+game901_neg = post("いや、3000円だった")
+game901_keep = post("神社行った？")
+game901_ok = (
+    game901_ack.startswith("はい")
+    and "8000円" in game901_echo
+    and "3000円" in game901_buy
+    and "神社" in game901_keep
+    and "3000円" not in game901_keep
+)
+print("game901_amount_correction_ok:", game901_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9190,6 +9215,7 @@ result = {
     "game898_clockchange_ok": game898_ok,
     "game899_recency_disambiguation_ok": game899_ok,
     "game900_subject_clock_correction_ok": game900_ok,
+    "game901_amount_correction_ok": game901_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

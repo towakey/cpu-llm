@@ -6609,6 +6609,28 @@ def parse_event_correction(content):
                 if bq_topic:
                     bq_dates = sorted(event_date_counts(bq_event))
                     return "event_rewrite", bq_topic, bq_event, bq_new, bq_dates[-1] if bq_dates else None
+    # bare amount correction (`いや、3000円だった` after `ガス代払った`): a yen amount is
+    # never the object of the event — letting it fall through to object-replace rewrites
+    # `ガス代を払った` into `3000円を払った` (meaning-inversion corruption, the payment memory
+    # itself vanishes). the truthful semantics: rewrite an existing amount in place, or
+    # insert the amount into cost-bearing events (`Xを3000円払った`, the write canonical)
+    bare_amount = re.fullmatch(r"(?P<count>[0-9]+)(?P<unit>万円|円)(?:だけ|のみ)?(?:だった|だ|です)(?:。|$)", raw_rest)
+    if bare_amount and DISCOURSE_WRITE_ADJACENT_EVENT:
+        ba_event = DISCOURSE_WRITE_ADJACENT_EVENT
+        if not event_is_negative(ba_event):
+            ba_amount = bare_amount.group("count") + bare_amount.group("unit")
+            ba_amount_re = r"[0-9]+(?:万)?円"
+            ba_existing = re.findall(ba_amount_re, ba_event)
+            ba_new = None
+            if len(ba_existing) == 1:
+                ba_new = re.sub(ba_amount_re, ba_amount, ba_event, count=1)
+            elif not ba_existing and "を" in ba_event and re.search(r"(?:払った|払いました|買った|買いました|かかった|かかりました)$", ba_event):
+                ba_new = ba_event.replace("を", "を" + ba_amount, 1)
+            if ba_new and ba_new != ba_event:
+                ba_topic = topic_for_event(ba_event)
+                if ba_topic:
+                    ba_dates = sorted(event_date_counts(ba_event))
+                    return "event_rewrite", ba_topic, ba_event, ba_new, ba_dates[-1] if ba_dates else None
     postpone_result = parse_postponement(raw_rest)
     if postpone_result:
         return postpone_result
@@ -6721,7 +6743,11 @@ def parse_event_correction(content):
             _target_object = bare_object_event[len(event_time_prefix(bare_object_event)):].rsplit("を", 1)[0]
             if _target_object != negated_object:
                 bare_object_event = None
-        quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)", new_object)
+        # yen amounts join the counter guard: `いや、3000円だった` states a cost, never an
+        # object — without this the object-replace path rewrote `映画を見た` into
+        # `3000円を見た` (meaning-inversion corruption) whenever the cost-insert gate above
+        # declined. honest fallback beats corruption
+        quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L|万?円)", new_object)
         if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object:
             old_event = bare_object_event
             topic = topic_for_event(old_event)

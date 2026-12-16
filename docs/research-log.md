@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #901: bare amount correction + yen object-replace corruption 根治
+
+chaos probe で corruption class 発見: `昨日ガス代払った`→`いや、3000円だった` が
+object-replace で `昨日3000円を払った` に書き換え——支払い memory 自体が消える
+meaning-inversion corruption。円-amount は object になりえないという構造的事実。
+
+2点修正:
+1. bare amount correction branch——cost-bearing event(払った/買った/かかった)には
+   amount insert(`ガス代を3000円払った`)、既存 amount あれば rewrite。exactly-one+
+   adjacency gate
+2. object-replace guard に円-amount 追加——non-cost event では insert 不可でも
+   object-replace に落ちて corruption する経路を根本遮断(honest-None へ)
+
+event suite 1506 bool keys false 0(game901 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #900: subject/clock contrastive correction + rekey lying 根治
 
 `いや、母じゃなくて父だった`/`いや、7時じゃなくて8時だった` —— object 以外の位置の

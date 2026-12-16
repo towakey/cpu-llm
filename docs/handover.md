@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#900時点)
+## 最新状態(2026-12-16、#901時点)
 
+- #901: bare amount correction(`いや、3000円だった`)——insert/rewrite 開通+yen object-replace corruption(支払い memory が消える meaning-inversion)根治。event suite 1506 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #901/id未
 - #900: subject/clock contrastive correction(`XじゃなくてYだった`の subject/clock 位置)+rekey lying 根治(key token 消失時の denial)。event suite 1505 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #900/id818
 - #899: bare clock/redate correction の recency disambiguation——複数 plan 下で write-adjacent plan を優先。chaos probe 発見の interaction bug。event suite 1504 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #899/id817
 - #898: clock-change correction(`それ10時に変わった`/`Xは10時に変わった`)——date 保持で clock slot のみ書き換え、exactly-one gate 共有。event suite 1503 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #898/id816

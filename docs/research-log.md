@@ -5682,6 +5682,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #876: focus-particle + temporal-adverb fusion 修正
+
+`牛乳ぐらい買わなきゃ`/`Xこそ`/`Xすら`/`Xさえ`/`Xしか`/`あとでX`/`今度X` —— focus
+particle と temporal adjunct が topic に融合し write-ack lying。wrapper strip 拡張
+( trailing: くらい/ぐらい/こそ/すら/さえ/しか、leading: あとで/今度)、surface verbatim。
+ぐらい quantity-approximation pin 群は無退行( trailing strip は canonical-containment
+check 付きで noun-topic にのみ発火)。
+
+event suite 1481 bool keys false 0(game876 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+backlog 追加: purpose-compound(`牛乳買いに行った`→topic `牛乳買い`)は compound noun
+boundary の設計級、`なんか食べたい` objectless stem fragment、`すっかり忘れた` nonsense
+canonical、`ヤバい` intensifier、へ-particle desire/nakya gap、`買うんだった` recall form。
+
 ## 2026-12-16 #875: trailing suffix-particle fusion 修正
 
 `沖縄なんか行きたい`/`牛乳ばっかり買わなきゃ`/`Xなんて`/`Xなど` —— diminisher/limitative

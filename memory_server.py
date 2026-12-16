@@ -3011,14 +3011,14 @@ def parse_event_write(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
         # trailing suffix-particles fuse the same way: `沖縄なんか行きたい`/`牛乳ばっかり
         #買わなきゃ` indexed under `沖縄なんか`/`牛乳ばっかり` — diminisher/limitative
         # particles are never part of the topic noun. longest first so ばっかり wins over ばっか
-        for adv in ("ばっかり", "ばっか", "なんか", "なんて", "など", "ほんと", "マジ", "めちゃ", "すごく"):
+        for adv in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など", "ほんと", "マジ", "めちゃ", "すごく"):
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])
                 break

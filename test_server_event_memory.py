@@ -6191,6 +6191,21 @@ game875_ok = (
     and game875_echo == "薬缶なんか買わなきゃ。"
 )
 print("game875_suffix_particle_ok:", game875_ok)
+
+# game876: focus-particle + temporal-adverb fusion — Xくらい/ぐらい/こそ/すら/さえ/しか
+# are focus particles and あとで/今度 are temporal adjuncts, never part of the topic noun,
+# but both fused into index keys (`牛乳ぐらい`/`あとで牛乳`) — write-ack lying. same
+# wrapper index-strip treatment, surfaces verbatim
+post("蝶番こそ買わなきゃ")
+game876_echo = post("蝶番買わなきゃ？")
+game876_ok = (
+    srv.parse_event_write("蝶番ぐらい買わなきゃ") == ("蝶番", "蝶番ぐらい買わなきゃ")
+    and srv.parse_event_write("蝶番さえ買わなきゃ") == ("蝶番", "蝶番さえ買わなきゃ")
+    and srv.parse_event_write("あとで蝶番買わなきゃ") == ("蝶番", "あとで蝶番買わなきゃ")
+    and srv.parse_event_write("今度蝶番買わなきゃ") == ("蝶番", "今度蝶番買わなきゃ")
+    and game876_echo == "蝶番こそ買わなきゃ。"
+)
+print("game876_focus_temporal_ok:", game876_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8748,6 +8763,7 @@ result = {
     "game873_nakucha_nacchatta_ok": game873_ok,
     "game874_intensifier_strip_ok": game874_ok,
     "game875_suffix_particle_ok": game875_ok,
+    "game876_focus_temporal_ok": game876_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

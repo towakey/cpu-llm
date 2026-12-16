@@ -6842,6 +6842,21 @@ game915_ok = (
     and srv.parse_event_write("昨日霜が降った") == ("霜", "昨日霜が降った")
 )
 print("game915_attributive_strip_ok:", game915_ok)
+
+# game916: evaluative-adjective batch — temperature/tactile/taste evals (`部屋が寒かった`/
+# `湯がぬるかった`/`靴がきつかった`/`料理が辛かった`) were honest-None because the eval
+# lexicon carried only emotion/quality adjectives. self-log evaluative reports are dominated
+# by exactly these sensory adjectives. compound topics (`風呂の湯`) index whole as before
+post("昨日加湿器がうるさかった")
+game916_q = post("昨日の加湿器はどうだった？")
+game916_ok = (
+    "加湿器がうるさかった" in game916_q
+    and srv.parse_event_write("昨日部屋が寒かった") == ("部屋", "昨日部屋が寒かった")
+    and srv.parse_event_write("昨日布団が重かった") == ("布団", "昨日布団が重かった")
+    and srv.parse_event_write("昨日料理が辛かった") == ("料理", "昨日料理が辛かった")
+    and srv.parse_event_write("昨日映画が面白かった") is not None
+)
+print("game916_eval_adjective_batch_ok:", game916_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9447,6 +9462,7 @@ result = {
     "game913_muri_cancel_adjacency_ok": game913_ok,
     "game914_interval_adjunct_reorder_ok": game914_ok,
     "game915_attributive_strip_ok": game915_ok,
+    "game916_eval_adjective_batch_ok": game916_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

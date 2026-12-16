@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #880: trailing-の fragment + キャンセルし stem
+
+`歯医者の予約しなきゃ` —— stem matching で object tail に possessive の が残留し topic
+`歯医者の` に corruption(leading-の #869 の mirror class、有効な名詞は bare の で終わら
+ない)。trailing strip で根治。`予約キャンセルしなきゃ` は未登録 stem で object 融合
+——キャンセルし を nakya stems に追加(alternation は し より前で longer-first)。
+
+event suite 1485 bool keys false 0(game880 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): conditional/occasion adjunct fusion——`有給でX`/`暇なときX`/`お金貯ま
+ったらX`/`給料出たらX` が全て topic fusion corruption。たら-conditional は open-ended
+なので enum 側(有給/暇なとき等)を先行、regex 拡張は risk 検証後。
+
 ## 2026-12-16 #879: cancel-form adjunct strip
 
 `もう牛乳なんかいらなくなった` —— cancel obj が `牛乳なんか` に capture され memory

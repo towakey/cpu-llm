@@ -3004,6 +3004,11 @@ def parse_event_write(content):
     # natural query reaches. valid の-leading nouns (のり/のど/のれん) are excepted
     if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり"):
         parsed = (parsed[0][1:], parsed[1])
+    # trailing-の possessive fragment: `歯医者の予約しなきゃ` indexes under `歯医者の` —
+    # the possessive linker stranded at the object tail after stem matching, a key no
+    # natural query reaches. no valid topic noun ends in bare の
+    if parsed and parsed[0].endswith("の") and len(parsed[0]) > 1 and parsed[0][:-1] in parsed[1]:
+        parsed = (parsed[0][:-1], parsed[1])
     # emphasis/degree intensifiers fused into topics — `めちゃ沖縄行きたい` indexed under
     # `めちゃ沖縄`, mid-position `沖縄マジ行きたい` under `沖縄マジ` (write-ack lying) at
     # every position the frame-internal object strips miss. the established contract is
@@ -4030,11 +4035,11 @@ def _parse_event_write_impl(content):
     nakya = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|へ)?)?"
-        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)(?:なきゃ|ないと|ないといけない)(?:。|$)",
+        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
     )
     if nakya:
-        stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "洗濯し": "洗濯", "準備し": "準備", "食べ": None, "寝": None, "起き": None, "連絡し": "連絡", "返事し": "返事", "電話し": "電話", "提出し": "提出"}
+        stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "洗濯し": "洗濯", "準備し": "準備", "食べ": None, "寝": None, "起き": None, "連絡し": "連絡", "返事し": "返事", "電話し": "電話", "提出し": "提出", "キャンセルし": "キャンセル"}
         # communication stems: the object is the target person, not the topic — the past frame
         # indexes `連絡した` under 連絡, so the obligation must too or retrieval splits in two
         if nakya.group("stem") in ("連絡し", "返事し", "電話し"):

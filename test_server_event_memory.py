@@ -6248,6 +6248,20 @@ game879_ok = (
     and "碁盤買わなきゃ。" not in game879_post
 )
 print("game879_cancel_adjunct_ok:", game879_ok)
+
+# game880: trailing-の fragment + kyanseru stem — `歯医者の予約しなきゃ` indexed under
+# `歯医者の` (possessive linker stranded at the object tail, unreachable key) and
+# `予約キャンセルしなきゃ` fused the object with the unlisted stem. trailing-の strip
+# mirrors the leading-の class; キャンセルし joins the nakya stems
+post("砥石の予約しなきゃ")
+game880_echo = post("砥石の予約しなきゃ？")
+game880_ok = (
+    srv.parse_event_write("砥石の予約しなきゃ") == ("砥石", "砥石の予約しなきゃ")
+    and srv.parse_event_write("砥石キャンセルしなきゃ") == ("砥石", "砥石キャンセルしなきゃ")
+    and srv.parse_event_write("キャンセルしなきゃ") == ("キャンセル", "キャンセルしなきゃ")
+    and "砥石" in game880_echo and "覚えていません" not in game880_echo
+)
+print("game880_trailing_no_stem_ok:", game880_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8809,6 +8823,7 @@ result = {
     "game877_he_particle_ok": game877_ok,
     "game878_recall_opener_ok": game878_ok,
     "game879_cancel_adjunct_ok": game879_ok,
+    "game880_trailing_no_stem_ok": game880_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

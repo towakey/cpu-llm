@@ -2817,6 +2817,22 @@ def resolve_bare_weekend(content):
         compound = "今週末"
     return compound + content.strip()[len("週末"):]
 
+def resolve_bare_weekday(content):
+    # sentence-initial bare weekday without a particle (`土曜実家に帰る`/`土曜映画を見た`):
+    # every frame already resolves weekday+に tense-directed, but bare-adjacent forms either
+    # fell honest-None (future frames) or fused the weekday into the topic (`土曜実家` — a
+    # write-ack corruption no query can reach). inserting に at the normalization layer
+    # converges all frames onto the proven path. particle followers (に/は/が/を/も/の) are
+    # already-handled shapes and stay untouched; interrogatives are safe because the query
+    # frames accept weekday+に identically (`土曜何した？` == `土曜に何した？` verified)
+    if re.match(r"^[月火水木金土日]曜(?:日)?[にへはがをも、。の？?]", content.strip()):
+        return content
+    match = re.match(r"^([月火水木金土日]曜(?:日)?)(?=\S)", content.strip())
+    if not match:
+        return content
+    return match.group(1) + "に" + content.strip()[len(match.group(1)):]
+
+
 def canonicalize_surface_time(normalized, time_word, future):
     canonical = canonical_time_word(time_word, future=future)
     if canonical == time_word:
@@ -3236,6 +3252,7 @@ def _parse_event_write_impl(content):
         # `年賀状まだを書いてない`. same corruption class; nouns never end in these adverbs
         content = re.sub(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく)(?=[^をはがにへ？\s、。]{1,6}(?:てない|ていない|でない|でいない))", "", content.strip())
     content = resolve_bare_weekend(content)
+    content = resolve_bare_weekday(content)
     # meal-purpose spending (`昼食に1000円使った`) is not the meal-time frame
     # (`昼食にカレーを食べた`): stripping the meal noun would erase the spending purpose
     meal_spend = re.fullmatch(
@@ -3509,7 +3526,7 @@ def _parse_event_write_impl(content):
         future = is_future_write_time(existence.group("time"))
         # bare weekdays are tense-directed: the verb form carries the direction
         # (`金曜飲み会ある` = coming friday, `金曜飲み会あった` = last friday)
-        if re.fullmatch(r"[月火水木金土日]曜(?:日)?", existence.group("time")):
+        if re.fullmatch(r"[月火水木金土日]曜(?:日)?(?:に)?", existence.group("time")):
             future = existence.group("aru") in ("ある", "あります")
         if existence.group("aru") in ("ある", "あります") and not future:
             return None
@@ -3532,7 +3549,7 @@ def _parse_event_write_impl(content):
     if existence_drop:
         drop_time = existence_drop.group("time")
         drop_future = bool(drop_time) and is_future_write_time(drop_time)
-        if drop_time and re.fullmatch(r"[月火水木金土日]曜(?:日)?", drop_time):
+        if drop_time and re.fullmatch(r"[月火水木金土日]曜(?:日)?(?:に)?", drop_time):
             drop_future = existence_drop.group("aru") in ("ある", "あります")
         if existence_drop.group("aru") in ("あった", "ありました") and drop_future:
             return None
@@ -9172,11 +9189,12 @@ def parse_time_query(content):
                         year -= 1
             content = str(month) + "月" + str(day_number) + "日" + content[bare_day_query.end():]
     content = resolve_bare_weekend(content)
+    content = resolve_bare_weekday(content)
     content = re.sub(r"^([月火水木金土日]曜日?)(?=の(?:予定|用事|出来事))", lambda m: m.group(1) + "は", content)
     # bare weekday + interrogative (`土曜何する？`/`金曜何した？`): the time pattern requires
     # a particle after a bare weekday and the query never has one — without this the whole
     # listing query is unparseable even though weekday resolution is already direction-aware
-    content = re.sub(r"^([月火水木金土日]曜日?)(?=何|なに|誰|だれ|どこ|.{1,15}の(?:予定|予約|日)(?:がある|ある|あります|だ|です|か|？|$))", lambda m: m.group(1) + "は", content)
+    content = re.sub(r"^([月火水木金土日]曜日?)(?![にへはがをも、。の？?])(?=何|なに|誰|だれ|どこ|.{1,15}の(?:予定|予約|日)(?:がある|ある|あります|だ|です|か|？|$))", lambda m: m.group(1) + "は", content)
     # casual recall questions often drop the question mark after っけ/か
     if re.fullmatch(r".+(?:っけ|っけか|か)", content):
         content = content + "？"

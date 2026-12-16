@@ -5682,6 +5682,36 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #904: bare weekday write 開通(normalization 層の に 挿入)+weekday-compound 設計転換
+
+chaos probe で `土曜実家に帰る`/`土曜映画を見た` の bare weekday write が
+corruption/honest-None だと発見。全 frame(object/movement/intransitive/existence)は
+weekday+に を既に tense-directed に解決するのに、bare 形だけが topic 融合
+(`土曜実家`——write-ack corruption、どの query からも到達不能)か全落ちだった。
+piecemeal に各 frame を拡張する代わりに normalization 層で に を挿入し、
+全 frame を実証済みの経路に収束させる設計を採用。particle followers
+(に/は/が/を/も/の)は既処理 shape なので untouched。
+
+副次修正2件:
+1. が-drop existence frame の tense-directed override が bare weekday のみで
+   weekday+に を認識しなかった latent bug(#896 導入時の見落とし、normalization で
+   surface 化)——fullmatch を `(?:に)?` 拡張
+2. parse_time_query の bare-weekday interrogative rewrite の lookahead が
+   particle 非含有を検査せず、に 挿入後の `金曜にディナーの予定ある？` を
+   `金曜はにディナー…` に corrupt していた——negative lookahead で tightening
+
+**weekday-compound 設計転換(documented supersession)**: `金曜日限定ランチを食べた` の
+compound topic 保存は #332 時代の明示的設計契約だったが、 inversion を採用。
+根拠は誤読の非対称性: time-reading の誤りは意味的に真に近い(金曜日限定ランチは
+実際に金曜に食べる——object label が多少ずれるだけ)のに対し、compound-reading の
+誤りは write-ack corruption(`土曜実家` への融合で memory 全体が到達不能)。
+頻度も error-asymmetry も time-reading を支持。`土曜市に行った` すら
+`12月12日市に行った` と近真 canonical になることを確認。fixture pin を
+`compound_weekday_time_reading` に rename し新 contract を明文化。
+
+event suite 1508 bool keys false 0(game904+pin 更新)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #903: bare 週末 write widening——negative result(意図的設計との衝突で revert)
 
 chaos probe で `週末実家に帰る`/`週末映画見る` の honest-None を発見し、

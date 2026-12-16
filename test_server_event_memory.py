@@ -6645,6 +6645,25 @@ post("昨日高橋さんに年賀状送った")
 game902_echo = post("年賀状送った？")
 game902_ok = game902_parse and "高橋さんに" in game902_echo
 print("game902_honorific_recipient_ok:", game902_ok)
+
+# game904: bare weekday writes (`土曜実家に帰る`/`土曜映画を見た`) — normalization inserts に,
+# converging every frame onto the proven tense-directed weekday+に path. pre-fix the past
+# forms fused the weekday into the topic (`土曜実家` — write-ack corruption), the future
+# forms fell honest-None. dynamic direction pins (game729b lesson)
+game904_bwd = srv.canonical_time_word("土曜", future=False)
+game904_fwd = srv.canonical_time_word("土曜", future=True)
+game904_parse = (
+    srv.parse_event_write("土曜実家に帰った") is not None
+    and srv.parse_event_write("土曜実家に帰った")[1].startswith(game904_bwd)
+    and srv.parse_event_write("土曜実家に帰る")[1].startswith(game904_fwd)
+    and srv.parse_event_write("土曜映画を見た")[1].startswith(game904_bwd)
+    and srv.parse_event_write("日曜洗濯する")[1].startswith(srv.canonical_time_word("日曜", future=True))
+    and game904_fwd != game904_bwd
+)
+post("土曜耳掻買った")
+game904_echo = post("耳掻買った？")
+game904_ok = game904_parse and "耳掻" in game904_echo and "土曜耳掻" not in game904_echo
+print("game904_bare_weekday_write_ok:", game904_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -7085,7 +7104,16 @@ bare_wkday_write = post("金曜日に能楽を見た")
 bare_wkday_query = post(bare_wkday_expected + "は何をした？")
 bare_wkday_date_ok = "能楽" in bare_wkday_query
 bare_wkday_future_resolved = srv.parse_event_write("金曜日に映画を見る") is not None
-compound_topic_preserved = srv.parse_event_write("金曜日限定ランチを食べた") == ("金曜日限定ランチ", "金曜日限定ランチを食べた")
+# #904 supersession: bare weekday now resolves as a time expression universally (normalization
+# inserts に). the old compound-preservation contract is inverted deliberately: time-reading
+# errors stay semantically near-truth (`金曜日限定ランチ` IS eaten on friday — object slightly
+# mislabeled) while compound-reading errors are write-ack corruption (`土曜実家` unreachable
+# timeless fusion). frequency and error-asymmetry both favor time-reading
+compound_weekday_time_reading = (
+    srv.parse_event_write("金曜日限定ランチを食べた") is not None
+    and srv.parse_event_write("金曜日限定ランチを食べた")[1].startswith(srv.canonical_time_word("金曜", future=False))
+    and srv.parse_event_write("金曜日限定ランチを食べた")[0] != "金曜日限定ランチ"
+)
 wkday_expected = srv.week_compound_date("先週の金曜日")
 compound_write = post("先週の金曜日陶磁器展を見た")
 compound_query = post(wkday_expected + "は何をした？")
@@ -8610,7 +8638,7 @@ result = {
     "symp_azu_ga_ok": symp_azu_ga_ok,
     "bare_wkday_date_ok": bare_wkday_date_ok,
     "bare_wkday_future_resolved": bare_wkday_future_resolved,
-    "compound_topic_preserved": compound_topic_preserved,
+    "compound_weekday_time_reading": compound_weekday_time_reading,
     "compound_date_ok": compound_date_ok,
     "compound_surface_ok": compound_surface_ok,
     "compound_ni_ok": compound_ni_ok,
@@ -9229,6 +9257,7 @@ result = {
     "game900_subject_clock_correction_ok": game900_ok,
     "game901_amount_correction_ok": game901_ok,
     "game902_honorific_recipient_ok": game902_ok,
+    "game904_bare_weekday_write_ok": game904_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

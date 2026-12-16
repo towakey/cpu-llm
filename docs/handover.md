@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#857時点)
+## 最新状態(2026-12-16、#858時点)
 
+- #858: obligation release cancel——`やっぱりXなくていい`/`もうXなくていい` の明示 release 語彙で obligation 削除(exactly-one gate、desire は非対象で conservative)。残件: completion supersede(設計級)、**`明日までレポート出さなきゃ`→topic `までレポート` fusion corruption**(次号対応)、`Xっとかなきゃ` contraction。event suite 1463 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #858/id未
 - #857: obligation yes/no query reachability——`牛乳買わなきゃ` が自分自身の verbatim query で denial していた write-ack lying class(#852 desire と同構造)修正。副次: all_plan_order pin を cap-robust rows 検証に恒久修正(cumulative memory の cap 発動で無退行に壊れる脆弱性)。残件: obligation lifecycle(completion supersede/release cancel `なくていい`)設計級。event suite 1462 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #857/id776
 - #856: desire coverage batch——が-marked desire `寿司が食べたい`(正規形なのに全落ち)、godan stem 拡張(走り/書き/作り/乗り/泊まり/撮り/歌い)、frequency fusion `毎朝走りたい`→topic `毎朝` corruption 修正。残件probe発見: **obligation `牛乳買わなきゃ` も同じ write-ack lying class**(verbatim query `牛乳買わなきゃ？` が denial)、obligation completion supersede 無し(買った後も pending 残存)、`行かなくていい` cancel 未対応。event suite 1461 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #856/id775
 - #855: desire opener fusion corruption 修正——`やっぱり温泉行きたい`→topic `やっぱり温泉` non-word key(cancel path は upstream strip するのに positive write は未 strip)。#853 と同構造で opener strip。chaos probe が desire interaction の収穫源として機能。残件: contrastive supersede(全 event 共通設計級)、が-marked desire(#856)。event suite 1460 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #855/id774

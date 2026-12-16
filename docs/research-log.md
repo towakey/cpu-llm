@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #858: obligation release cancel(`やっぱりXなくていい`)
+
+obligation lifecycle gap の1つを閉鎖。`やっぱり牛乳買わなくていい`/`もう歯医者行かなくていい`
+は明示的な release 語彙で、発話された時点で obligation memory は stale——しかし従来は
+honest fallback で memory が残り `牛乳買わなきゃ？` に echo し続けた。negative stem を
+nakya write frame に揃えた cancel frame を追加し、候補は obligation surface(なきゃ/ないと
+終わり)のみの exactly-one-candidate gate で削除。desire は release されない(確認済み:
+`沖縄行かなくていい` は honest fallback で `沖縄行きたい` 温存——conservative 正しい)。
+fixture は release で memory が net-zero になる self-cleaning 設計。
+
+残件backlog: completion supersede(`卵買った` で `卵買わなきゃ` が閉じない——ambiguity
+ある inference で設計級)、`Xっとかなきゃ` contraction(casual 高頻度、godan te-oku 縮約の
+形態素解析が必要)、**`明日までレポート出さなきゃ`→topic `までレポート` fusion corruption**
+(deadline まで/までに が time group に無い——#859で対応)。
+
+event suite 1463 bool keys false 0(game858 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #857: obligation yes/no query reachability(`牛乳買わなきゃ？`)+cap-robust pin 修正
 
 chaos probe 発見。#852 desire と同じ write-ack lying class が obligation にも存在:nakya frame は

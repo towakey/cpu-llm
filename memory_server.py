@@ -5686,6 +5686,23 @@ def parse_event_cancellation(content):
         if len(candidates) != 1:
             return None
         return topic_for_event(candidates[0]) or cancel_obj, candidates, None
+    # obligation release (`やっぱり牛乳買わなくていい`/`もう歯医者行かなくていい`): explicit
+    # release vocabulary — the speaker states the pending task is void, so the obligation
+    # memory is stale the moment it is uttered. negative stems mirror the nakya write frame;
+    # candidates are obligation surfaces only (a desire is never released this way)
+    release_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくていい(?:よね|よ|ね)?(?:。|$)", normalized)
+    if release_cancel:
+        release_obj = release_cancel.group("object")
+        candidates = []
+        for candidate_topic, events in experience_index.items():
+            if candidate_topic.startswith("__"):
+                continue
+            for event in events:
+                if release_obj in event and re.search(r"(?:なきゃ|ないといけない|ないと)$", event):
+                    candidates.append(event)
+        if len(candidates) != 1:
+            return None
+        return topic_for_event(candidates[0]) or release_obj, candidates, None
     wa_cancel = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、]?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)は(?:中止になった|中止になりました|キャンセルになった|キャンセルされた|中止だ|中止です)(?:よね|よ|ね|の)?。?", normalized)
     if wa_cancel:
         wa_topic = wa_cancel.group("topic")

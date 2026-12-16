@@ -5916,6 +5916,20 @@ game857_ok = (
     and "筆筒" not in game857_absent
 )
 print("game857_obligation_query_ok:", game857_ok)
+
+# game858: obligation release cancel — `やっぱりXなくていい` is explicit release vocabulary:
+# the obligation memory is stale the moment it is uttered. the release also leaves the plan
+# listing clean, so the fixture is net-zero on cumulative memory
+post("香炉買わなきゃ")
+game858_pre = post("香炉買わなきゃ？")
+post("やっぱり香炉買わなくていい")
+game858_post = post("香炉買わなきゃ？")
+game858_ok = (
+    game858_pre == "香炉買わなきゃ。"
+    and not srv.experience_index.get("香炉")
+    and "香炉買わなきゃ。" not in game858_post
+)
+print("game858_obligation_release_ok:", game858_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8455,6 +8469,7 @@ result = {
     "game855_desire_opener_ok": game855_ok,
     "game856_desire_coverage_ok": game856_ok,
     "game857_obligation_query_ok": game857_ok,
+    "game858_obligation_release_ok": game858_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

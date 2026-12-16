@@ -7696,6 +7696,26 @@ game981_ok = (
     and srv.parse_event_write("昨日亀が吐いた") == ("亀", "昨日亀が吐いた")
 )
 print("game981_occurrence_batch_ok:", game981_ok)
+
+# #982: casual multi-sentence/noise robustness — `昨日映画見た！楽しかった！` fused the
+# sentence boundary into garbage topic `映画見た！` (write-ack lying) because the splitter
+# only knew 。 while single-parse accepted the fused form; trailing elongation `見たー`
+# fell honest entirely. bang-extended split + mid-string bang rejection in single parse +
+# trailing ー strip after た/だ only (legitimate カレー/コーヒー terminal untouched)
+post("昨日栗拾い行った！")
+post("昨日月見行ったー")
+game982_echo = post("昨日栗拾い行った？")
+game982_echo2 = post("昨日月見行った？")
+game982_idx = srv.experience_index
+game982_ok = (
+    any("栗拾い" in e for e in game982_idx.get("栗拾い", []))
+    and any("月見" in e for e in game982_idx.get("月見", []))
+    and "栗拾い" in game982_echo
+    and "月見" in game982_echo2
+    and not any("！" in k for k in game982_idx if not k.startswith("__"))
+    and srv.parse_event_write_multi("昨日松茸取った！楽しかった！") is not None
+)
+print("game982_bang_multisplit_ok:", game982_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10364,6 +10384,7 @@ result = {
     "game977_postpone_cancel_ok": game977_ok,
     "game978_scoped_clockchange_ok": game978_ok,
     "game981_occurrence_batch_ok": game981_ok,
+    "game982_bang_multisplit_ok": game982_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

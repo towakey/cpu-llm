@@ -5714,6 +5714,22 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #982: casual multi-sentence/noise robustness(bang-split + elongation)
+
+chaos probe で corruption 発見: `昨日映画見た！楽しかった！` が sentence boundary を
+融合し garbage topic `映画見た！` に index(write-ack lying)——splitter は `。` のみ
+認識し single-parse は融合形を受理していた。`昨日映画見たー` の trailing elongation
+も honest 全落ち。
+
+修正: (1)split を `[。！]` に拡張、(2)single-parse は mid-string bang を reject
+(multi-sentence は常に multi path の管轄——融合 garbage への堕落を構造的に遮断)、
+(3)TRAILING_NOISE に `(?<=[ただ])ー+` 追加——casual vowel stretch は past 語尾後のみ
+strip し legit terminal ー noun(カレー/コーヒー)は無傷。
+
+運用メモ: fixture pin 設計ミス(`ー` を key に含む legit topic カレー等で false 確定)
+を suite 前に検出修正——pin の negative assertion は既存 fixture 資産との衝突を
+必ず確認する必要がある。
+
 ## 2026-12-16 #981: occurrence verb batch(動物 incident/spill)
 
 (#979/#980 は probe 発見の label として backlog にのみ登場し ship 無し——plan

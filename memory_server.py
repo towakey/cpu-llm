@@ -1662,7 +1662,7 @@ def normalize_incoming_communication_surface(text):
     )
 
 
-TRAILING_NOISE_RE = re.compile(r"(?:[!！…~〜]+|w{1,4}|ｗ{1,4}|\^{1,2}|[(（]笑[)）]|笑|なあ|なぁ|[\U0001F000-\U0001FAFF☀-➿️‍♀-♂〰〽㊗㊙])+$")
+TRAILING_NOISE_RE = re.compile(r"(?:[!！…~〜]+|(?<=[ただ])ー+|w{1,4}|ｗ{1,4}|\^{1,2}|[(（]笑[)）]|笑|なあ|なぁ|[\U0001F000-\U0001FAFF☀-➿️‍♀-♂〰〽㊗㊙])+$")
 
 
 def strip_trailing_noise(text):
@@ -3074,6 +3074,11 @@ def parse_event_write(content):
     # (truthfulness violation), and the parse corrupts the index key anyway (`映画見た気`).
     # かも/はず/っぽい already fall through to honest-None; align 気がする with them
     if re.search(r"(?:気がする|きがする)(?:んだけど|んだ|の)?。?$", content.strip()):
+        return None
+    # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
+    # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory
+    # unreachable by any natural query (write-ack lying). the multi path owns these
+    if re.search(r"[！！?？][^。！!？?\s]", content.strip()) or re.search(r"![^\s]", content.strip()):
         return None
     parsed = _parse_event_write_impl(content)
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
@@ -4993,7 +4998,7 @@ DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで
 def parse_event_write_multi(content):
     # sentence-split compound writes: `昨日映画を見た。そして本を読んだ`.
     # conservative: every clause must parse as an event write; time inheritance requires a connective
-    parts = [part.strip() for part in re.split(r"[。]", content) if part.strip()]
+    parts = [part.strip() for part in re.split(r"[。！]", content) if part.strip()]
     if len(parts) < 2:
         return None
     results = []

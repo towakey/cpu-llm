@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#880時点)
 
-- #880: trailing-の fragment(#869 mirror)+キャンセルし stem。次号: conditional/occasion adjunct fusion(有給で/暇なとき/たら-conditional)。event suite 1485 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #880/id未
+- #880: trailing-の fragment(#869 mirror)+キャンセルし stem。次号: conditional/occasion adjunct fusion(有給で/暇なとき/たら-conditional)。event suite 1485 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #880/id799
 - #879: cancel-form adjunct strip——`Xなんかいらなくなった` silent cancel miss 修正、5 cancel handler に strip_cancel_obj 適用。completion supersede は verb-family 必要な設計級と live 確認(deferred 妥当)。event suite 1484 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #879/id798
 - #878: recall-opener fusion(そうだ/そういや/思い出した)根治。次号: cancel form 内 adjunct(`Xなんかいらなくなった` cancel miss)か次の chaos probe。event suite 1483 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #878/id797
 - #877: へ-particle desire/nakya 開通+ヤバい intensifier strip。次号: recall-opener fusion(そうだ/そういや/思い出した)。purpose-compound は ambiguous と確定し documented。event suite 1482 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #877/id796

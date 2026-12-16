@@ -710,7 +710,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km)"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|遅くまで|遅く|おそく|ゆっくり|ぐっすり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -729,7 +729,7 @@ EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
-EVENT_PLACE_PATTERN = r"(?:(?P<place>" + EVENT_CAUSAL_TE_SURFACE + r"|(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
+EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
@@ -1472,7 +1472,7 @@ def canonical_event_topic(topic):
     # quantity/manner words as bare topic are always frame-mismatch corruption (`ゆっくり走らなかった`
     # putting ゆっくり in topic position) — the positive frames capture these in the quantity
     # group, so a bare-topic hit never happens on a correct parse
-    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "遅く", "おそく", "ゆっくり", "ぐっすり", "また"):
+    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "速く", "遅く", "おそく", "ゆっくり", "ぐっすり", "そっと", "こっそり", "急いで", "また"):
         return None
     # comma-less correction openers fuse into the object (`いや映画見た` -> topic `いや映画`):
     # no noun legitimately starts with these interjections, so the topic is always opener fusion.

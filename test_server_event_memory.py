@@ -6325,6 +6325,25 @@ game884_ok = (
     and "灯台" in game884_echo and "覚えていません" not in game884_echo
 )
 print("game884_toka_dake_strip_ok:", game884_ok)
+
+# game885: lead manner-adverb corruption — `速く牛乳買った` indexed under the fused
+# `速く牛乳`, `速く泳いだ` canonicalized to the impossible `速くを泳いだ`, and
+# `急いで牛乳買った` was mangled into `いで牛乳を急買った` (the place pattern steals
+# で-ending manner adverbs as locations). all write-ack lying. fix: 速く/そっと/こっそり/
+# 急いで join the movable lead-adverb core (manner-infix canonical `牛乳を速く買った`
+# preserves the manner as content — same treatment as 早く/ゆっくり) plus a place-pattern
+# lookahead for 急いで
+post("急いで竹籠買った")
+game885_echo = post("竹籠買った？")
+game885_ok = (
+    srv.parse_event_write("速く牛乳買った") == ("牛乳", "牛乳を速く買った")
+    and srv.parse_event_write("速く泳いだ") == ("泳ぎ", "速く泳いだ")
+    and srv.parse_event_write("そっとドア閉めた") == ("ドア", "ドアをそっと閉めた")
+    and srv.parse_event_write("急いで竹籠買った") == ("竹籠", "竹籠を急いで買った")
+    and srv.parse_event_write("こっそり牛乳買った") == ("牛乳", "牛乳をこっそり買った")
+    and "竹籠" in game885_echo and "覚えていません" not in game885_echo
+)
+print("game885_manner_adverb_ok:", game885_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8891,6 +8910,7 @@ result = {
     "game882_chu_deadline_ok": game882_ok,
     "game883_teoku_obligation_ok": game883_ok,
     "game884_toka_dake_strip_ok": game884_ok,
+    "game885_manner_adverb_ok": game885_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

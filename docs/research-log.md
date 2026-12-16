@@ -5682,6 +5682,23 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #885: lead manner-adverb corruption class 修正
+
+`速く牛乳買った` → topic `速く牛乳` 融合、`速く泳いだ` → canonical `速くを泳いだ`
+不可能日本語、`急いで牛乳買った` → `いで牛乳を急買った` 完全 nonsense(place
+pattern が で終わりの manner adverb を場所として横取り)——全て write-ack lying。
+修正は2点: (1)速く/そっと/こっそり/急いで を movable lead-adverb core に追加——
+manner-infix canonical(`牛乳を速く買った`)は manner を content として保持する
+早く/ゆっくり と同じ treatment、(2)place pattern に 急いで の lookahead——
+legitimate place が 急いで で始まることはない構造的前提。
+
+調査で判明した構造: に終わりの manner adverb(真剣に/丁寧に/慎重に/適当に)は既存
+機構で正しく manner-infix 化されていた。り終わり残件(きっちり等)と te-form
+manner(慌てて)は coverage gap(honest-None)で backlog。
+
+event suite 1490 bool keys false 0(game885 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #884: movement trailing とか/だけ corruption 修正
 
 `コンビニとか行った`/`コンビニだけ行った` —— index fusion(`コンビニとか`)に留まらず

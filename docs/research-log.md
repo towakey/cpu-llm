@@ -5682,6 +5682,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #902: honorific recipient corruption 根治
+
+chaos probe で発見: `田中さんにメール送った` が nonsense canonical `さんにメールを田中送った`
+に corrupt——write-ack された上に echo 自体が garbage でどの query からも到達不能な
+二重 corruption。root cause は `_refuse_trailing_hiragana_place` の peel heuristic:
+おにぎり型 fragment 検出のための trailing hiragana+particle peel が、敬称を人名の
+一部ではなく fragment と誤認していた(`さんに`/`くんに`/`ちゃんに` が全て該当)。
+敬称+particle は peel しない guard を追加——`田中に` は従来通り動いていたため
+敬称付き人名のみが壊れていた、まさに日常会話の支配的 register。
+
+event suite 1507 bool keys false 0(game902 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #901: bare amount correction + yen object-replace corruption 根治
 
 chaos probe で corruption class 発見: `昨日ガス代払った`→`いや、3000円だった` が

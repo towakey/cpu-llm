@@ -6633,6 +6633,18 @@ game901_ok = (
     and "3000円" not in game901_keep
 )
 print("game901_amount_correction_ok:", game901_ok)
+
+# game902: honorific recipient corruption — `田中さんにメール送った` was peeled into the
+# nonsense canonical `さんにメールを田中送った` (write-ack corruption: the echo itself is
+# garbage and no query reaches it). honorific+particle segments are never object fragments
+game902_parse = (
+    srv.parse_event_write("昨日佐藤さんに年賀状送った") == ("年賀状", "昨日年賀状を佐藤さんに送った")
+    and srv.parse_event_write("昨日鈴木くんに年賀状送った")[1] == "昨日年賀状を鈴木くんに送った"
+)
+post("昨日高橋さんに年賀状送った")
+game902_echo = post("年賀状送った？")
+game902_ok = game902_parse and "高橋さんに" in game902_echo
+print("game902_honorific_recipient_ok:", game902_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9216,6 +9228,7 @@ result = {
     "game899_recency_disambiguation_ok": game899_ok,
     "game900_subject_clock_correction_ok": game900_ok,
     "game901_amount_correction_ok": game901_ok,
+    "game902_honorific_recipient_ok": game902_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

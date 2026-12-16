@@ -2885,6 +2885,11 @@ def _refuse_trailing_hiragana_place(match):
     # (`おに`/`ぎり`) always contain a true hiragana
     if not re.search(r"[ぁ-ん]", seg[:-1]):
         return match
+    # honorifics are hiragana suffixes of the person name itself (`田中さんに`/`花子ちゃんに`) —
+    # peeling them inverts the whole event into nonsense (`さんにメールを田中送った`). the
+    # おにぎり-type fragments this peel exists for are never honorific-shaped
+    if re.fullmatch(r"(?:さん|くん|君|ちゃん|様|さま|先生|氏)(?:で|に|へ)", seg):
+        return match
     kept = match.group("place")[:-len(seg)] or None
     return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
 

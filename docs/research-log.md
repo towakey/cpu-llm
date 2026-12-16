@@ -5714,7 +5714,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #947: copula_state quantity-topic phantom memory 根治
 - adversarial chaos probe で severe 発見: crowded memory(複数 discourse event)下で bare count correction `いや、3杯だった` が target 不定(documented design backlog)なのに standalone write に堕落——`昨日3杯だった` が topic `3杯` の phantom nonsense memory として store され ack `はい`——false-ack lying+phantom memory の二重 corruption(uncrowded では正しく correction するため潜伏)。pure quantity topic を copula_state で reject——correction は honest fallback に(user に失敗が見える)、phantom memory は消滅。adjacent correction の正動作は無退行を probe 確認。crowded correction targeting 自体は design-level backlog 継続
-- ai-chat #947/idXXX
+- ai-chat #947/id865
 
 ## 2026-12-16 #946: verb-suffixed clock query misleading denial 根治
 - chaos probe で発見: `明日7時に起きる` 記録下で `明日何時に起きる？`/`何時に起きる？` が `その予定は覚えていません`——plan は存在し yes/no query は正しく echo する misleading denial lying class。parse_clock_query が topic-form(`Xは何時？`)のみ理解し verb-form は全経路 fallback していた。verb body を write frame で topic 導出し既存 scan/clock 抽出 consumer に接続——timeless は dummy-time retry で方向非依存に。backlog 記載の design-level 項目が実は query 側1点修正で閉じた

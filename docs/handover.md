@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#947時点)
 
-- #947: copula_state quantity phantom memory(crowded 下の bare count correction が standalone write に堕落し `昨日3杯だった` phantom+false-ack——quantity topic reject で honest 化)。ai-chat #947/idXXX
+- #947: copula_state quantity phantom memory(crowded 下の bare count correction が standalone write に堕落し `昨日3杯だった` phantom+false-ack——quantity topic reject で honest 化)。ai-chat #947/id865
 - #946: verb-suffixed clock query misleading denial 根治(`明日何時に起きる？`——plan 存在下で denial)。ai-chat #946/id864
 - #945: suru_future leading-も fusion(`明日も掃除する`→fused key `も掃除` で到達不能)。ai-chat #945/id863
 - #944: existence が-drop clock fusion(`9時にミーティングあった`→fused key `9時にミーティング` で到達不能+correction 後 stale key 残存)。ai-chat #944/id862

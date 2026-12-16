@@ -5,8 +5,8 @@
 
 ## 最新状態(2026-12-16、#959時点)
 
-- #959: bare adjective correction(`いや、つまらなかった`——eval lexicon EVAL_ADJ_LEXICON に共通化+slot rewrite)。ai-chat #959/idXXX
-- #958: particle-less topic eval(`昨日映画面白かった`——closed adj lexicon で boundary 機械的確定+bare wh-eval query `映画どうだった？` 拡張)。ai-chat #958/idXXX
+- #959: bare adjective correction(`いや、つまらなかった`——eval lexicon EVAL_ADJ_LEXICON に共通化+slot rewrite)。ai-chat #959/id877
+- #958: particle-less topic eval(`昨日映画面白かった`——closed adj lexicon で boundary 機械的確定+bare wh-eval query `映画どうだった？` 拡張)。ai-chat #958/id876
 - #957: copula cost fusion(`ランチ1000円だった`→fused key write-ack lying——amount は surface content、index key は裸 noun)。ai-chat #957/id875
 - #956: consecutive-correction adjacency(flip-flop chain 2件目 silent failure——corrected event を1 turn bridge、documented design supersede)。ai-chat #956/id874
 - #954: correction-through-noise 開通(user-listed gap closure——noise interjection が write-adjacency を殺していた二重構造を skip 扱いに統一)。ai-chat #954/id872

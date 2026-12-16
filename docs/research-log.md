@@ -5714,12 +5714,12 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #959: bare adjective correction 開通
 - `昨日映画面白かった`+`いや、つまらなかった` が honest 全落ちで stale eval が echo され続けていた——#958 で eval write が日常化したため correction は必須 pair。bare clock/amount(#943/#901)と同じ slot-rewrite 構造: write-adjacent event の eval adjective を exactly-one rewrite。lexicon は EVAL_ADJ_LEXICON として共通化し topic_eval frame との drift を構造的に防止。同一 adjective は no-op、non-eval event は untouched(honest)。residual: eval の negative-form correction(`いや、面白くなかった`)は lexicon 外——honest 維持
-- ai-chat #959/idXXX
+- ai-chat #959/id877
 
 ## 2026-12-16 #958: particle-less topic eval 開通
 - `昨日映画面白かった`/`昨日ランチ高かった`——最も自然な casual self-log 形が全落ち honest-None だった(は/が/も 付きは既存)。元の は必須は bare self-state との boundary 曖昧性 guard だったが、adj lexicon は closed で boundary は機械的に確定する——topic の1文字最低保障で bare self-state(`昨日疲れた`)は従来通り別 frame に落ちる。companion-experiencer/degree-adverb guard はそのまま適用。併せて bare wh-eval query(`映画どうだった？` の は 無し形——pre-existing の query-side gap、が-write ですら到達不能だった)も optional particle に拡張——write coverage は direct yes/no+は-form+bare-form wh-query の3経路で到達可能。absent memory は honest denial 維持
 - 初回実装の退行9件を battery が検出し根治: particle-less のままでは symptom intransitive(`頭痛かった`——body-part+sensation contraction)と degree-adverb self-state(`昨日ちょっと疲れた`——adverb fragment が garbage topic 化)を steal。particle-less では canonical noun validation+sensation adjective 除外の二重 guard——ep-form は explicit boundary で不要。food eval 形容詞(辛い/苦い/甘い等)は維持
-- ai-chat #958/idXXX
+- ai-chat #958/id876
 
 ## 2026-12-16 #957: copula cost fusion 根治
 - `昨日ランチ1000円だった`/`映画2000円だった` が fused key `ランチ1000円` に index される write-ack lying——円 amount は surface content で topic identity ではない。っぱなし continuative と同じ strip 構造で index key は裸 noun、canonical verbatim。#901 bare amount correction との composition で write→correct→echo が完動(`ランチ1000円`→`いや、1200円だった`→`ランチ1200円だった` echo)。pure amount guard(`3000円だった` 単体)と ppanashi strip は無退行

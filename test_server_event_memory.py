@@ -6143,6 +6143,24 @@ game872_ok = (
     and srv.parse_event_write("牛乳いらなくなった") is None
 )
 print("game872_iranai_loss_cancel_ok:", game872_ok)
+
+# game873: nakucha collapse + nacchatta loss — `歯医者行かなくちゃ`/`行かなくっちゃ` are
+# the same obligation morpheme as なきゃ (both contract なくてはならない) but fell honest-None;
+# collapsing at sentence end keeps every downstream scan consistent without propagation.
+# `なくなっちゃった` is the てしまった contraction of the loss form — same cancel semantics.
+# net-zero on cumulative memory
+post("瓢箪買わなくちゃ")
+game873_pre = post("瓢箪買わなきゃ？")
+post("もう瓢箪いらなくなっちゃった")
+game873_post = post("瓢箪買わなきゃ？")
+game873_ok = (
+    srv.parse_event_write("歯医者行かなくちゃ") == ("歯医者", "歯医者行かなきゃ")
+    and srv.parse_event_write("歯医者行かなくっちゃ") == ("歯医者", "歯医者行かなきゃ")
+    and game873_pre == "瓢箪買わなきゃ。"
+    and not srv.experience_index.get("瓢箪")
+    and "瓢箪買わなきゃ。" not in game873_post
+)
+print("game873_nakucha_nacchatta_ok:", game873_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8697,6 +8715,7 @@ result = {
     "game870_ending_normalization_ok": game870_ok,
     "game871_final_particle_strip_ok": game871_ok,
     "game872_iranai_loss_cancel_ok": game872_ok,
+    "game873_nakucha_nacchatta_ok": game873_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

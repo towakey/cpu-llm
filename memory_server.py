@@ -3043,6 +3043,7 @@ def _parse_event_write_impl(content):
             prev_content = content
             content = re.sub(r"(?:よ|ね|わ|ぞ|ぜ|の)(。?)$", r"\g<1>", content)
     content = re.sub(r"なきゃいけない", "なきゃ", content)
+    content = re.sub(r"なくっ?ちゃ(。?)$", r"なきゃ\g<1>", content)
     content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"(.)(?:やっと|ようやく|ついに|遂に|結局)", r"\g<1>", content)
@@ -5794,7 +5795,7 @@ def parse_event_cancellation(content):
     # void the moment it is uttered, so the desire memory is stale. without this the occurrence
     # disappearance frame misparses it as nonsense `沖縄行きたくがなくなった` AND the stale desire
     # keeps echoing — a triple broken path. candidates are desire surfaces only
-    loss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくなくなった(?:。|$)", normalized)
+    loss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくなくな(?:った|っちゃった)(?:。|$)", normalized)
     if loss_cancel:
         loss_obj = loss_cancel.group("object")
         candidates = []
@@ -5811,7 +5812,7 @@ def parse_event_cancellation(content):
     # disappearance frame misparses it as nonsense `牛乳買わがなくなった`, the cancel never
     # fired, and the stale obligation kept echoing. negative stems mirror the nakya write
     # frame; candidates are obligation surfaces only
-    obloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくなった(?:。|$)", normalized)
+    obloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくな(?:った|っちゃった)(?:。|$)", normalized)
     if obloss_cancel:
         obloss_obj = obloss_cancel.group("object")
         candidates = []
@@ -5828,7 +5829,7 @@ def parse_event_cancellation(content):
     # obligation on X. without this the disappearance frame corrupts it into nonsense
     # topic `牛乳いら`+がなくなった (write-ack lying) and the stale wish keeps echoing.
     # いらない is agnostic between wish types, so candidates span both surfaces
-    iraloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)いらなくなった(?:。|$)", normalized)
+    iraloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)いらなくな(?:った|っちゃった)(?:。|$)", normalized)
     if iraloss_cancel:
         iraloss_obj = iraloss_cancel.group("object")
         candidates = []

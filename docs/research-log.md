@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #873: nakucha collapse + nacchatta loss 拡張
+
+`歯医者行かなくちゃ`/`行かなくっちゃ` —— なきゃと同じ義務 morpheme(双方 なくてはならない
+の contraction)だが全て honest-None。#870 と同じ collapse 方式で sentence-final
+`なくっ?ちゃ`→`なきゃ` に正規化——scan 一貫性を propagation なしで確保、surface は
+正規形に統一。`なくなっちゃった` は loss form の てしまった contraction( regret nuance、
+nuance-loss no inversion)——3つの loss cancel(desire/obligation/iranai)を拡張。
+corruption guard は影響なし(`なっちゃった` は がなくなった にマッチしない構造)。
+
+event suite 1478 bool keys false 0(game873 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): 強調副詞の大規模 corruption クラス——`めちゃX行きたい`/`すっごい`/
+`ぜひ`/`ほんと`/`絶対`(leading)/mid-position `Xほんと行きたい` が全て write-ack lying
+corruption。normalization global strip で修正へ。
+
 ## 2026-12-16 #872: iranai loss cancel(`Xいらなくなった`)
 
 `もう牛乳いらなくなった` —— "no longer need X" が disappearance frame に喰われ nonsense

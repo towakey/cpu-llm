@@ -7899,6 +7899,27 @@ game993_ok = (
 )
 print("game993_polite_past_query_ok:", game993_ok)
 
+
+# #994: chaos-probe write loss batch — realistic trailing connective `明日歯医者なんだけどさ`
+# silently lost the plan, and the acknowledgment prefix `うんさっき買った` fused into garbage
+# topic `うんさっき` (nonsense canonical, write-ack lying). strip rules: acknowledgment only
+# before a time word (bare `うん買った` is ambiguous and now honest-None, never topic うん),
+# trailing けど/んだけど/なんだけど is pure discourse softening — the statement before it is
+# complete
+post("明日歯医者なんだけどさ")
+game994_plan = post("明日歯医者あるっけ")
+post("うんさっき雀荘行った")
+game994_echo = post("雀荘行った？")
+game994_ok = (
+    "歯医者" in game994_plan
+    and "雀荘" in game994_echo
+    and srv.parse_event_write("明日歯医者なんだけどさ") == ("歯医者", "明日歯医者")
+    and srv.parse_event_write("うんさっき雀荘行った") is not None
+    and srv.parse_event_write("うん買った") is None
+    and not any(k.startswith("うん") for k in srv.experience_index if not k.startswith("__"))
+)
+print("game994_ack_kedo_strip_ok:", game994_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10579,6 +10600,7 @@ result = {
     "game991_casual_plan_query_ok": game991_ok,
     "game992_polite_existence_query_ok": game992_ok,
     "game993_polite_past_query_ok": game993_ok,
+    "game994_ack_kedo_strip_ok": game994_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

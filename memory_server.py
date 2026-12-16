@@ -3150,6 +3150,31 @@ def parse_event_write(content):
     # dropping it keeps the core event truthful (same nuance-loss contract as degree adverbs).
     # the から must follow a copula/adjective/past ending so source-movement から
     # (`友達からもらった`/`駅から歩いた`) and extent から are untouched
+    # acknowledgment prefix (`うんさっき買った`/`はい昨日見た`): the うん/はい answering a prior
+    # question fuses into the topic (`うんさっき`) with a nonsense canonical (`うんさっきを買った`)
+    # — write-ack lying. strip only when a time word directly follows: bare `うん買った` stays
+    # ambiguous (the purchase confirmation itself) and honest-None. ううん is negative and never
+    # stripped
+    ack_strip = re.match(r"^(?:うん|ええ|はい|そう)(?=" + EVENT_TIME_PATTERN + r")", content.strip())
+    if ack_strip:
+        stripped_ack = content.strip()[len(ack_strip.group(0)):]
+        ack_parsed = _parse_event_write_impl(stripped_ack) if "_parse_event_write_impl" in globals() else None
+        if ack_parsed:
+            return ack_parsed
+    # bare acknowledgment as object (`うん買った` with no time anchor) fabricates topic うん —
+    # nonsense canonical, write-ack lying. the acknowledgment is never a purchasable noun
+    if re.match(r"^(?:うん|ええ|はい)(?=を?[か買見食読聞使])", content.strip()):
+        return None
+    # trailing connective noise (`明日歯医者なんだけどさ`/`歯医者3時だったけど`): trailing
+    # けど/んだけど is pure discourse softening — the statement before it is complete. strip
+    # and reparse; without this the whole write dead-ends and the plan/event is silently lost
+    trailing_kedo = re.search(r"(?:なんだけど|なんですけど|んだけど|んですけど|んだけれど|だけど|けれども|けれど|けど)(?:さ|ね|なあ?|よ)?[。]?$", content.strip())
+    if trailing_kedo:
+        stripped_kedo = content.strip()[:trailing_kedo.start()]
+        if stripped_kedo:
+            kedo_parsed = parse_event_write(stripped_kedo)
+            if kedo_parsed:
+                return kedo_parsed
     causal_strip = re.match(
         r"^(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<reason>[^をがはに、。]{1,25}?(?:だった|でした|かった|てた|た|し))から(?P<rest>[^をがはに、。]{1,20}(?:た|した|てる|ている|ました))$",
         content.strip(),

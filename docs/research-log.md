@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #994: chaos write-loss batch(ack prefix + trailing けど)
+
+- 問い: realistic multi-turn chaos probe(greeting/correction/casual plan 混合)で何が壊れるか
+- 発見(corruption): `うんさっき買った` → topic `うんさっき` 融合 + nonsense canonical `うんさっきを買った` の write-ack lying。acknowledgment prefix の融合クラス
+- 発見(coverage loss): `明日歯医者なんだけどさ` の trailing connective で plan write が silent 全落ち——実運用の casual plan 報告は trailing けど が常套で発見頻度高
+- 修正: ack strip は time word 直前のみ(bare `うん買った` は ambiguous で honest-None 化、topic うん corruption も同時遮断)、trailing けど/んだけど/なんだけど/けれど は discourse softening で前置 statement は完結しているので strip+reparse。`なんだけど` は `んだけど` の前に置かないと な が残る ordering 注意
+- chaos 副次発見(backlog): (1)`AんだけどB` medial chain(`昨日映画見たんだけどめっちゃ良かった`)は両 clause とも content で全落ち——split 設計級、(2)`歯医者3時だった` clock-spec copula plan 未対応、(3)companion infix copula plan(`明日友人とランチ`)全落ち、(4)greeting+write multi-sentence(`おはよう。今日は洗濯した`)は unparseable fragment が multi を殺す
+- 検証: game994 fixture(接骨院/雀荘)、e2e echo 完通。suite/battery 無退行
+
 ## 2026-12-16 #993: polite past queries(見ましたか)
 
 - 問い: `映画を見ましたか` の polite past query を開通できるか——#992 で feasibility を確認した design 級の safe slice

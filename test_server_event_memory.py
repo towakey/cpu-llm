@@ -7132,6 +7132,24 @@ game938_ok = (
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game938_dekakeru_steal_ok:", game938_ok)
+
+# game939: implicit clock correction — `いや、10時に退社した` was unrecognized by the
+# correction pipeline and fell through to a phantom write with implicit-today binding
+# (double corruption: original unchanged + wrong-date duplicate). rewrite the clock token
+# when exactly one same-topic same-verb different-clock event exists
+post("昨日9時に退社した")
+game939_cack = post("いや、10時に退社した")
+game939_echo = post("昨日何時に退社した？")
+game939_old = post("昨日9時に退社した？")
+game939_today = post("今日何した？")
+game939_ok = (
+    game939_cack.startswith("はい")
+    and "10時" in game939_echo
+    and "9時" not in game939_echo
+    and "9時に退社した。" not in game939_old
+    and "退社" not in game939_today
+)
+print("game939_implicit_clock_correction_ok:", game939_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9760,6 +9778,7 @@ result = {
     "game936_daypart_compound_ok": game936_ok,
     "game937_variant_kanji_ok": game937_ok,
     "game938_dekakeru_steal_ok": game938_ok,
+    "game939_implicit_clock_correction_ok": game939_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

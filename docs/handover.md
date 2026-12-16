@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#938時点)
+## 最新状態(2026-12-16、#939時点)
 
+- #939: implicit clock correction lying-class(`いや、10時に退社した`→phantom write 二重 corruption——token_rewrite で根治)。ai-chat #939/idXXX
 - #938: 出かける steal corruption(`渋谷出かけた`→`渋谷出をかけた` nonsense——object frame steal)。ai-chat #938/idXXX
 - #937: variant-kanji verb batch(`ビール呑んだ`/`タバコ吸った`/`プレゼント贈った`——lexicon 未登録)。ai-chat #937/idXXX
 - #936: daypart-compound guard(`昼前に出かけた`→`今日前に出かけた` nonsense——strip guard 追加で honest-None 化)。ai-chat #936/idXXX

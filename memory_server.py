@@ -4617,6 +4617,12 @@ def _parse_event_write_impl(content):
         # bare compound-verb steal (`思い出した` -> topic `思い`+`出した` — nonsense `思いを出した`):
         # the whole surface is one compound verb, so there is no object; honest-None beats the
         # corrupted memory. object inputs (`宿題やり直した`) never concatenate to a bare verb
+        # 出かける steal (`渋谷出かけた` -> `渋谷出をかけた` nonsense): かけた is a drop-wo object
+        # verb, but topic-final 出+かけた is never a real object construction — it is the
+        # movement compound 出かける with a destination. reject so the ni-drop movement frame
+        # (which runs later) owns the input; `電話かけた` stays — 電話 does not end in 出
+        if drop_wo and drop_wo.group("action") in ("かけた", "かけました", "かけてない", "かけていない") and drop_wo.group("topic").endswith("出"):
+            drop_wo = None
         if drop_wo and (drop_wo.group("topic") + drop_wo.group("action")) in DROP_WO_COMPOUND_GUARD_SET:
             drop_wo = None
         # subject+intransitive-compound steal (`雨降り始めた`/`子供泣き始めた` particle-less): the

@@ -5712,6 +5712,10 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #939: implicit clock correction lying-class
+- chaos probe で write-ack lying 確定: `昨日9時に退社した` 記録後の `いや、10時に退社した` が correction pipeline 未認識で phantom NEW write(implicit-today binding)に堕落——元 memory 残存+wrong-date 重複の二重 corruption。index 実体検証で `{退社: [昨日9時に退社した, 今日10時に退社した]}` を確認。exactly-one same-topic same-verb different-clock match で token_rewrite する修正——対象不在時は従来通り(documented residual)。`それX時に変わった`(#898)/`X時じゃなくてY時`(#900)に続く clock correction 3 shape 目の closure
+- ai-chat #939/idXXX
+
 ## 2026-12-16 #938: 出かける steal corruption
 - 全 `X出かけた`(`渋谷出かけた`/`友達出かけた`)→topic `X出`+canonical `X出をかけた` nonsense corruption——`かけた` が drop-wo object verb で object frame が ni-drop movement frame より先に steal。topic-final 出+かけた は object 構文として非成立( `渋谷出` は名詞でない)なので reject し ni-drop に委譲——`渋谷に出かけた` 正解。`電話かけた`(legit object)は無影響
 - ai-chat #938/idXXX

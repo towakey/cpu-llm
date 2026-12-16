@@ -3026,8 +3026,24 @@ def _parse_event_write_impl(content):
     # trailing explanatory のだ after desire/obligation endings (`行きたいんだ`/`行きたいんだけど`)
     # and final な after nakya (`買わなきゃな`) are discourse particles, never memory content
     # — nuance loss, never inversion, the documented strip contract
+    # sentence-final particles よ/ね/わ/ぞ/ぜ/の are pure discourse. past frames drop them
+    # internally, but negative/desire frames keyed on surface endings either missed or
+    # corrupted: `まだ映画見てないよ` indexed under topic `まだ映画` (write-ack lying) and
+    # `沖縄行きたいね` fell honest-None while `沖縄行きたいよ` worked — inconsistent coverage
+    # of one register. stripping globally in normalization makes every downstream frame
+    # consistent. repeated so `見たのね` collapses fully. な is NOT stripped globally —
+    # `行くな` is a prohibition, not a particle. this must run before the scoped んだ strip
+    # so `行きたいんだよ` reduces (`よ` first, then `んだ`)
+    prev_content = None
+    # `よね` is a confirmation-seeking tag question (`行ったよね` = "you went, right?"),
+    # never a declarative write — stripping it would manufacture memories out of questions,
+    # the exact inversion class the write-block pins guard. skip stripping entirely for it
+    if not re.search(r"よね。?$", content):
+        while prev_content != content:
+            prev_content = content
+            content = re.sub(r"(?:よ|ね|わ|ぞ|ぜ|の)(。?)$", r"\g<1>", content)
     content = re.sub(r"なきゃいけない", "なきゃ", content)
-    content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んだよね|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
+    content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"(.)(?:やっと|ようやく|ついに|遂に|結局)", r"\g<1>", content)
     # mid-position `もう` (`プレゼントもう買った`): same fusion corruption class — topic

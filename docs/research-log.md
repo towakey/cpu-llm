@@ -5682,6 +5682,24 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #871: global final-particle strip(よね epistemic guard 付き)
+
+`まだ映画見てないよ` が topic `まだ映画` に corruption(write-ack lying)——trailing よ
+が negative frame の surface-match を阻害し、lesser frame が まだ を残したまま capture。
+また desire/obligation は `たいよ` は通り `たいね` が落ちる inconsistent coverage だった。
+よ/ね/わ/ぞ/ぜ/の を normalization で global strip(past frame は元々内部で落としていた
+ので behavior 不変、negative/desire/obligation が修正される)。繰り返し適用で `見たのね`
+も完全 collapse。**初回実装は `昨日パリに行ったよね` write-block pin を破壊**——よね は
+確認質問(tag question)で declarative ではなく、strip すると質問から memory を捏造する
+inversion class。よね guard で両立。`んだよね` も同意要求の気配があるため strip 対象から
+除外(保守側 honest-None)。`行くな` prohibition 保護のため な は global strip しない。
+
+event suite 1476 bool keys false 0(game871 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
+副次発見(次号): `牛乳いらなくなった` が topic `牛乳いら`+canonical `牛乳いらがなくなった`
+nonsense に corruption——いらない loss form の cancel 未実装+fragment guard 漏れ。
+
 ## 2026-12-16 #870: explanatory/final particle normalization
 
 `沖縄行きたいんだ`/`牛乳買わなきゃいけない`/`牛乳買わなきゃな` —— casual majority register

@@ -6110,6 +6110,23 @@ game870_ok = (
     and game870_echo == "錺買わなきゃ。"
 )
 print("game870_ending_normalization_ok:", game870_ok)
+
+# game871: global final-particle strip — `まだ屏風見てないよ` indexed under topic `まだ屏風`
+# (write-ack lying) because the trailing よ blocked the negative frame and a lesser frame
+# kept the まだ. desire/obligation had inconsistent particle coverage (`たいよ` worked,
+# `たいね` fell honest-None). stripping よ/ね/わ/ぞ/ぜ/の globally in normalization makes
+# every downstream frame consistent; な is excluded (`行くな` is a prohibition)
+post("まだ屏風見てないよ")
+game871_echo = post("屏風見てない？")
+game871_ok = (
+    srv.parse_event_write("まだ屏風見てないよ") == ("屏風", "屏風を見てない")
+    and srv.parse_event_write("沖縄行きたいね") == ("沖縄", "沖縄行きたい")
+    and srv.parse_event_write("屏風買わなきゃよ") == ("屏風", "屏風買わなきゃ")
+    and srv.parse_event_write("沖縄行きたいんだよ") == ("沖縄", "沖縄行きたい")
+    and srv.parse_event_write("行くな") is None
+    and "屏風" in game871_echo and "覚えていません" not in game871_echo
+)
+print("game871_final_particle_strip_ok:", game871_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8662,6 +8679,7 @@ result = {
     "game868_tekara_adjunct_ok": game868_ok,
     "game869_leading_no_strip_ok": game869_ok,
     "game870_ending_normalization_ok": game870_ok,
+    "game871_final_particle_strip_ok": game871_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

@@ -7323,6 +7323,66 @@ game953_ok = (
     and not any(e == "父と見た" or e == "叔父と見た" for v in game953_idx.values() if isinstance(v, list) for e in v if isinstance(e, str))
 )
 print("game953_companion_contrastive_correction_ok:", game953_ok)
+
+# #954: correction-through-noise (user-listed gap) — a single interjection (`へー`/`なるほど`)
+# between write and correction killed write-adjacency in both the multi-message scan and the
+# single-message SM_PREV bridge. pure noise carries no memory operation: skipped, not fatal
+post("昨日叔母と羽根突きした")
+post("へー")
+game954_corr = post("いや、叔父だった")
+game954_echo = post("昨日誰と羽根突きした？")
+game954_idx = srv.experience_index
+game954_ok = (
+    game954_corr.startswith("はい")
+    and any("叔父と" in e for e in game954_idx.get("羽根突き", []))
+    and "叔父と" in game954_echo
+)
+print("game954_correction_through_noise_ok:", game954_ok)
+
+# #955: 何も te-negative corruption — `昨日何も食べてない` fell into the drop-wo frame and
+# canonicalized to the question-like nonsense `何を食べてない` (も dropped, を inserted).
+# the negative-indefinite frame now owns the completion endings with verbatim storage
+post("昨日何も食べてない")
+game955_echo = post("昨日何か食べた？")
+game955_idx = srv.experience_index
+game955_ok = (
+    any(e == "昨日何も食べてない" for e in game955_idx.get("何", []))
+    and "何も食べてない" in game955_echo
+    and not any("何を食べてない" in e for v in game955_idx.values() if isinstance(v, list) for e in v if isinstance(e, str))
+)
+print("game955_nanimo_te_negative_ok:", game955_ok)
+
+# #956: consecutive-correction adjacency — a successful correction replaces the memory, so the
+# original write text no longer resolves in the index and every second consecutive bare
+# correction silently failed honest (the natural flip-flop shape `いや、4時` then
+# `いや、やっぱり3時`). the corrected event is the live target: bridged exactly one turn
+post("明日3時に鍼灸行く")
+game956_c1 = post("いや、4時だった")
+game956_c2 = post("いや、やっぱり3時だった")
+game956_echo = post("明日何時に鍼灸行く？")
+game956_ok = (
+    game956_c1.startswith("はい")
+    and game956_c2.startswith("はい")
+    and "明日3時に鍼灸に行く予定" in game956_echo
+)
+print("game956_consecutive_correction_ok:", game956_ok)
+
+# #957: copula cost fusion — `昨日うな重3000円だった` indexed under the fused key
+# `うな重3000円` (write-ack lying). the yen amount is surface content, not topic identity:
+# index under the bare noun, canonical verbatim
+post("昨日うな重3000円だった")
+game957_idx1 = dict(srv.experience_index)
+game957_corr = post("いや、3500円だった")
+game957_echo = post("昨日うな重いくらだった？")
+game957_idx2 = srv.experience_index
+game957_ok = (
+    "うな重" in game957_idx1
+    and "うな重3000円" not in game957_idx1
+    and game957_corr.startswith("はい")
+    and any("3500円" in e for e in game957_idx2.get("うな重", []))
+    and "3500円" in game957_echo
+)
+print("game957_copula_cost_fusion_ok:", game957_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9966,6 +10026,10 @@ result = {
     "game950_recipient_correction_ok": game950_ok,
     "game952_manner_query_ok": game952_ok,
     "game953_companion_contrastive_correction_ok": game953_ok,
+    "game954_correction_through_noise_ok": game954_ok,
+    "game955_nanimo_te_negative_ok": game955_ok,
+    "game956_consecutive_correction_ok": game956_ok,
+    "game957_copula_cost_fusion_ok": game957_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -4017,7 +4017,7 @@ def _parse_event_write_impl(content):
     # string 何も/なにも, so the action boundary is unambiguous and open capture is safe.
     # stored verbatim — no particle insertion, no semantic rewriting
     nanimo = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>何も|なにも)(?P<action>[^をはがにへ？\s、。]{1,12}(?:なかった|ませんでした))(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>何も|なにも)(?P<action>[^をはがにへ？\s、。]{1,12}(?:なかった|ませんでした|ていない|てない|でいない|でない))(?:の)?。?",
         normalized,
     )
     if nanimo:
@@ -4151,6 +4151,11 @@ def _parse_event_write_impl(content):
         ppanashi = re.match(r"^(?P<noun>.+?)(?:つけ|開け|あけ|出し|消し|置き|入れ|挿し|繋ぎ|つなぎ|放し|かけ|閉め|しめ|開け)っぱなし$", copula_topic)
         if ppanashi:
             copula_topic = ppanashi.group("noun")
+        # cost-amount suffix (`ランチ1000円だった`): the yen amount is surface content, not
+        # topic identity — the fused key is unreachable from any cost or topic query
+        cost_split = re.match(r"^(?P<noun>[^を、。が0-9０-９]{1,12}?)(?:[0-9０-９]+万?円)$", copula_topic)
+        if cost_split:
+            copula_topic = cost_split.group("noun")
         # pure quantity topics (`3杯だった`/`3000円だった`/`2時間だった` without a subject) are
         # never standalone events — they surface when a bare count/amount correction misses
         # its target in crowded discourse and falls through to a write, creating a phantom
@@ -7341,6 +7346,7 @@ DISCOURSE_SM_PREV = None
 DISCOURSE_SM_CHAIN = False
 DISCOURSE_SM_DEPTH = 0
 DISCOURSE_WRITE_ADJACENT_EVENT = None
+DISCOURSE_LAST_CORRECTED_EVENT = None
 DISCOURSE_LAST_FAVORITE_KEY = None
 
 
@@ -10016,6 +10022,7 @@ def unwrap_remember_command(content):
 
 
 def latest_user_memory_text(messages):
+    global DISCOURSE_LAST_CORRECTED_EVENT
     for message in reversed(messages):
         if message.get("role", "user") == "user":
             content = message_content(message)
@@ -10170,6 +10177,11 @@ def latest_user_memory_text(messages):
                 else:
                     _, topic, event, target_date = event_correction
                     delete_experience_event(topic, event, target_date)
+                try:
+                    if new_event:
+                        DISCOURSE_LAST_CORRECTED_EVENT = new_event
+                except NameError:
+                    pass
                 return ""
             event_write = parse_event_write_discourse(content)
             if not event_write:
@@ -10290,7 +10302,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @serialized_request
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT, DISCOURSE_SM_PREV, DISCOURSE_SM_CHAIN, DISCOURSE_SM_DEPTH
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT, DISCOURSE_SM_PREV, DISCOURSE_SM_CHAIN, DISCOURSE_SM_DEPTH, DISCOURSE_LAST_CORRECTED_EVENT
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -10341,6 +10353,8 @@ class Handler(BaseHTTPRequestHandler):
                     DISCOURSE_SM_DEPTH += 1
                 DISCOURSE_FRAME_ADJACENT = DISCOURSE_SM_CHAIN and DISCOURSE_FRAME_SOURCE is not None
             DISCOURSE_WRITE_ADJACENT_EVENT = None
+            pending_corrected_event = DISCOURSE_LAST_CORRECTED_EVENT
+            DISCOURSE_LAST_CORRECTED_EVENT = None
             if len(frame_user_indices) >= 2:
                 scan_back = 0
                 for index in reversed(frame_user_indices[:-1]):
@@ -10358,6 +10372,8 @@ class Handler(BaseHTTPRequestHandler):
                         if pevent in experience_index.get(ptopic, []):
                             DISCOURSE_WRITE_ADJACENT_EVENT = pevent
                         break
+                    if prev_content.rstrip("。！!") in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
+                        continue
                     if not prev_content.endswith(("？", "?")):
                         break
             if not DISCOURSE_WRITE_ADJACENT_EVENT and len(frame_user_indices) == 1 and DISCOURSE_SM_PREV:
@@ -10373,6 +10389,12 @@ class Handler(BaseHTTPRequestHandler):
                         sm_parsed = sm_multi[0]
                 if sm_parsed and sm_parsed[1] in experience_index.get(sm_parsed[0], []):
                     DISCOURSE_WRITE_ADJACENT_EVENT = sm_parsed[1]
+            if not DISCOURSE_WRITE_ADJACENT_EVENT and pending_corrected_event:
+                # correction-output bridge: the rewritten memory is the live correction target
+                # even though the original write text no longer resolves in the index. bounded
+                # to the immediately following turn — chained corrections re-arm it each time
+                if any(pending_corrected_event in events for events in experience_index.values() if isinstance(events, list)):
+                    DISCOURSE_WRITE_ADJACENT_EVENT = pending_corrected_event
             KNOWN_NOISE = ("こんにちは", "おはよう", "ありがとう", "さようなら", "名前", "元気", "はい", "うん")
             # exact noise/greeting inputs get fixed honest replies: free-form generation for them is
             # ungrounded garbage at real cost, the same reason fact unknowns are deterministic
@@ -10477,7 +10499,8 @@ class Handler(BaseHTTPRequestHandler):
                     if re.search(r"(?:[?？]|っけ|かな|だっけ)\s*$", c):
                         c = strip_trailing_noise(c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
-                    DISCOURSE_SM_PREV = c
+                    if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
+                        DISCOURSE_SM_PREV = c
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)

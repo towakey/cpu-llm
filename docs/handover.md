@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#895時点)
+## 最新状態(2026-12-16、#896時点)
 
+- #896: bare weekday existence 双方向(金曜飲み会ある/あった)tense-directed 開通+が-drop frame の latent 方向 bug(future existence が backward 解決される wrong-memory)根治。event suite 1501 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #896/id未
 - #895: copula-plan lexicon 拡張(ミーティング/ライブ/デート等11語)+clock copula plan(明日9時にミーティング)開通。event suite 1500 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #895/id813
 - #894: cross-topic suru completion(会議室予約しなきゃ+予約した)——objectless suru completion が全 topic scan で compound obligation を履行済みに。ambiguity gate conservative。event suite 1499 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #894/id812
 - #893: casual wo-drop object future(明日牛乳買う/明日は仕事休む)開通——plan の支配的 register。bare weekday 双方向(金曜映画見る/見た)tense-directed 解決+garbage topic corruption 根治。truncation mojibake(BPE 境界のマルチバイト分割)根治。event suite 1498 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #893/id811

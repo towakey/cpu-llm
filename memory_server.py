@@ -3478,7 +3478,7 @@ def _parse_event_write_impl(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if not existence:
         # bare day-of-month existence (`28日は発表がある`): the ある/あった anchor makes the
         # date reading unambiguous here — a duration never takes が+ある. future-directed
@@ -3499,6 +3499,10 @@ def _parse_event_write_impl(content):
             return existence_topic_bare, inferred + existence_bare.group("topic") + "が" + existence_bare.group("aru")
     if existence:
         future = is_future_write_time(existence.group("time"))
+        # bare weekdays are tense-directed: the verb form carries the direction
+        # (`金曜飲み会ある` = coming friday, `金曜飲み会あった` = last friday)
+        if re.fullmatch(r"[月火水木金土日]曜(?:日)?", existence.group("time")):
+            future = existence.group("aru") in ("ある", "あります")
         if existence.group("aru") in ("ある", "あります") and not future:
             return None
         if existence.group("aru") in ("あった", "ありました") and future:
@@ -3514,12 +3518,14 @@ def _parse_event_write_impl(content):
     # negative frame: casual past-tense あった is episodic — the habitual reading carries
     # adverbs or ん-form. guards: len>=2 topics only (noise), 合/当-ending topics rejected —
     # `巡り合った`/`思い当たった` are compound verbs (met/realized), not existence
-    existence_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。が]{2,15}?)(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?P<topic>[^を、。が]{2,15}?)(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if existence_drop and existence_drop.group("topic").endswith(("合", "当", "出")):
         existence_drop = None
     if existence_drop:
         drop_time = existence_drop.group("time")
         drop_future = bool(drop_time) and is_future_write_time(drop_time)
+        if drop_time and re.fullmatch(r"[月火水木金土日]曜(?:日)?", drop_time):
+            drop_future = existence_drop.group("aru") in ("ある", "あります")
         if existence_drop.group("aru") in ("あった", "ありました") and drop_future:
             return None
         # present-form が-drop (`来週の金曜に飲み会ある`): only meaningful as a future plan —
@@ -3539,7 +3545,7 @@ def _parse_event_write_impl(content):
             existence_drop_topic = adjunct_lead.group("rest")
         existence_drop_surface = existence_drop_adjunct + existence_drop_topic + "が" + existence_drop.group("aru")
         if drop_time:
-            existence_drop_surface = canonical_time_word(drop_time) + existence_drop_surface
+            existence_drop_surface = canonical_time_word(drop_time, future=drop_future) + existence_drop_surface
         return existence_drop_topic, existence_drop_surface
     # negative existence (`昨日卵がなかった`/`卵もなかった`): unlike positive あった the negative
     # past is unambiguously episodic even timeless (no habitual reading), so the time word is

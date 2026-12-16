@@ -6510,6 +6510,23 @@ post("明後日午後3時にセミナー")
 game895_echo = post("明後日何かある？")
 game895_echo_ok = "セミナー" in game895_echo and "3時" in game895_echo
 print("game895_copula_plan_extension_ok:", game895_parse and game895_echo_ok)
+
+# game896: bare weekday existence plans (`金曜飲み会ある`) — tense-directed resolution:
+# ある forms forward, あった forms backward. the fix also corrected a latent misdirection
+# in the が-drop frame: canonical_time_word ignored the future flag, so even particle
+# weekday future existence (`金曜に飲み会ある`) resolved backward
+# dynamic direction pins: fixed dates break when the suite runs across a week boundary —
+# assert the canonical dates match the tense-directed weekday resolution instead
+game896_fwd = srv.canonical_time_word("金曜", future=True)
+game896_bwd = srv.canonical_time_word("金曜", future=False)
+game896_parse = (
+    srv.parse_event_write("金曜飲み会ある") is not None
+    and srv.parse_event_write("金曜飲み会ある")[1].startswith(game896_fwd)
+    and srv.parse_event_write("金曜飲み会あった")[1].startswith(game896_bwd)
+    and srv.parse_event_write("金曜に飲み会ある")[1].startswith(game896_fwd)
+    and game896_fwd != game896_bwd
+)
+print("game896_bare_weekday_existence_ok:", game896_parse)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9087,6 +9104,7 @@ result = {
     "game893_wo_drop_future_ok": game893a_ok and game893b_ok and game893_parse,
     "game894_cross_topic_completion_ok": game894_ok,
     "game895_copula_plan_extension_ok": game895_parse and game895_echo_ok,
+    "game896_bare_weekday_existence_ok": game896_parse,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

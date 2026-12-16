@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #896: bare weekday existence 双方向 + が-drop frame の latent 方向 bug 根治
+
+`金曜飲み会ある`/`金曜飲み会あった` —— tense-directed 解決(ある→forward/あった→backward)。
+が-full/が-drop 両 frame に bare weekday alternative を追加し direction を verb form 駆動に。
+副次で **latent 方向 bug 根治**: が-drop frame の canonical_time_word が future flag を
+無視していたため、particle 付き weekday でも future existence(`金曜に飲み会ある`)が
+backward に解決されていた——未来の予定が先週の日付で記録される wrong-memory。
+fixture pin は動的解決(game729b lesson——固定日付 pin は週跨ぎで壊れる)。
+途中で suite 並行実行 race で 307 false の偽退行——clean 再実行で false 0 を確認、
+race rule は suite 同士にも適用される教訓。
+
+event suite 1501 bool keys false 0(game896 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #895: copula-plan lexicon 拡張 + clock copula plan
 
 `明日はミーティング`/`明日9時にミーティング` が honest-None —— schedule-noun enum が

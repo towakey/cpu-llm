@@ -5714,6 +5714,19 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #981: occurrence verb batch(動物 incident/spill)
+
+(#979/#980 は probe 発見の label として backlog にのみ登場し ship 無し——plan
+where-query/over-echo は共に design-level。次 ship 番号は #981)
+
+`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`味噌汁こぼれた`/`お風呂溢れた` が honest 全落ち
+——吠えた/鳴ったは登録済みだが動物 incident(吐いた/鳴いた——鳴くは鳴ると別動詞)と
+spill/leak 動詞が未登録だった。strictly intransitive change-of-state として既存 entry と
+同 class。transitive こぼした は object frame が別途処理で無影響を確認。
+
+residual: `Xを変えた`(猫砂/電球/予約)は transitive change verb で object frame の
+verb lexicon 拡張が必要な別件。`猫にワクチン打ってもらった` benefactive は design-level。
+
 ## 2026-12-16 #978: scoped-time clock change 開通
 
 `明日3時に会議がある` 記録後の `明日の会議は4時に変わった` が honest 全落ちで stale

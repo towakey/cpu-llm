@@ -7683,6 +7683,19 @@ game978_ok = (
     and "4時" in game978_echo
 )
 print("game978_scoped_clockchange_ok:", game978_ok)
+
+# #981: occurrence verb batch — 吠えた/鳴った are registered but animal incidents
+# (吐いた/鳴いた) and spill/leak verbs (漏れた/溢れた/こぼれた) are everyday logs that fell
+# honest. same strictly-intransitive change-of-state class as the existing entries
+post("昨日文鳥が鳴いた")
+game981_echo = post("昨日文鳥鳴いた？")
+game981_idx = srv.experience_index
+game981_ok = (
+    any("文鳥が鳴いた" in e for e in game981_idx.get("文鳥", []))
+    and "鳴いた" in game981_echo
+    and srv.parse_event_write("昨日亀が吐いた") == ("亀", "昨日亀が吐いた")
+)
+print("game981_occurrence_batch_ok:", game981_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10350,6 +10363,7 @@ result = {
     "game975_negative_decision_cancel_ok": game975_ok,
     "game977_postpone_cancel_ok": game977_ok,
     "game978_scoped_clockchange_ok": game978_ok,
+    "game981_occurrence_batch_ok": game981_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

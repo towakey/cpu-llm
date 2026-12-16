@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#978時点)
+## 最新状態(2026-12-16、#981時点)
 
+- #981: occurrence verb batch——`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`こぼれた` 等動物 incident/spill 動詞(#979/#980 は probe-only label で ship 無し)。`Xを変えた` transitive は residual。ai-chat #981/idPENDING
 - #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/id894
 - #977: postponement without new date 開通——`明日飲み会は延期になった`/`延期した` の stale-plan lying。dated occurrence 削除が truthful approximation(新日付不明の延期はこの日付はもう偽)。新日付付き topic-explicit redate は residual。ai-chat #977/id893
 - #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/id892
@@ -15,6 +16,7 @@
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888
 - #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/id887
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
+- backlog追加(#981 調査): `Xを変えた`(猫砂/電球)は blanket guard(line 3617)で意図的 reject——change-semantics correction との ambiguity 回避の保守設計。physical object discrimination(猫砂/電球は変える、予定は変えない)による selective 開通は design-level。`交換した`/`替えた` は開通済みで表現代替は存在
 - backlog追加(#980 調査): adjunct-query over-echo——複数の同日 memory 存在下で `昨日どこで筋トレした？` が無関係 memory(ジョギング/走り)まで echo する noise lying。`昨日どこで映画見た？` は正しく単一 echo するため scan は条件依存——mainline strip(9087/9093)と adjunct scan の相互作用、deep matcher 級。`1万歩歩いた`/`腕立て50回やった` の counter-infix write は honest-None(coverage、#887 系統)
 - backlog追加(#978/#979 調査): plan where-query(`明日どこで飲み会行く？`)は memory 存在下で全落ち——adjunct query strip が past 語尾(た/てる/ました)のみ要求し future plan に発火しない+scan の future surface leniency も必要な design-level(past where-query は開通済み)。place change(`新宿に変わった`)は slot rewrite 別構造で design-level
 - backlog追加(#976 調査): forgetful-completion query gap——`昨日洗濯物を干し忘れた` は write/index されるが `昨日洗濯物干した？` query は honest fallback。truthful 応答は negative inference(忘れた=していない)が必要で polarity 推論の design-level。`溜まってる`/`効かない` の状態継続形は coverage 外(honest)

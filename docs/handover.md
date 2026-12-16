@@ -3,15 +3,16 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#968時点)
+## 最新状態(2026-12-16、#969時点)
 
+- #969: excess-eval write coverage(`甘すぎた`/`長すぎた`——i-adj 機械派生 EVAL_ADJ_WRITE_LEXICON、sensation guard は excess にも拡張)。ai-chat #969/idXXX
 - #968: SM bridge write tracking —— negative result(revert)。write→query→correction の single-message gap は correction routing hijack と引き換えになる design-level。multi-message client では完動
 - backlog追加(#968 調査): single-message client で write→query→correction が honest 全落ち——SM bridge が question を透過しない構造。修正は bare-correction block と specialized correction path の発火順序を含む correction routing 再設計が必要な design-level
-- #967: na-eval copula steal corruption(`温泉最高だった`→fused key `温泉最高`+correction 後 false denial lying——copula 内 re-split)。ai-chat #967/idXXX
-- #966: manner-adverb ni-drop corruption root fix(`ぴったり間に合った`→adverb key——canonical_event_topic exact-reject、strip は copula drift リスクで不採用)。ai-chat #966/idXXX
-- #965: mid-position/leading すぐ corruption 修正(`昨日すぐ帰った`→ni-drop noun 誤認で write-ack lying——もう/ずっと型 strip、すぐり guard)。ai-chat #965/idXXX
+- #967: na-eval copula steal corruption(`温泉最高だった`→fused key `温泉最高`+correction 後 false denial lying——copula 内 re-split)。ai-chat #967/id885
+- #966: manner-adverb ni-drop corruption root fix(`ぴったり間に合った`→adverb key——canonical_event_topic exact-reject、strip は copula drift リスクで不採用)。ai-chat #966/id884
+- #965: mid-position/leading すぐ corruption 修正(`昨日すぐ帰った`→ni-drop noun 誤認で write-ack lying——もう/ずっと型 strip、すぐり guard)。ai-chat #965/id883
 - stale backlog 検証で2件 closure 確認(#964 時点検証): chaos947(future wh-clock `明日何時に起きる？`——clockless future intransitive が後続 batch で開通し全形 echo 完動)と chaos941(compound-negative echo——`食べきれなかった` 正規 godan negative で echo)は既解決。handover から除去
-- #964: causal-connective infix corruption 修正(`だから牛乳買った`→`牛乳をだから買った` 非文法——接続詞 strip)。ai-chat #964/idXXX
+- #964: causal-connective infix corruption 修正(`だから牛乳買った`→`牛乳をだから買った` 非文法——接続詞 strip)。ai-chat #964/id882
 - #963: polarity-adjective false negative 修正(`つまらなかった` が negative event 誤判定で correction 不能——eval lemma exempt)。ai-chat #963/id881
 - #962: ほど approximation fusion 修正(`2時間ほど勉強した`→topic `ほど勉強`——approximation strip に ほど 追加)。ai-chat #962/id880
 - #961: み-noun negative corruption 修正(`休みなかった`→`休をみなかった` nonsense——lexical み-noun guard+existence lexicon 拡張)。ai-chat #961/id879

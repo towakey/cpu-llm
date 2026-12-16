@@ -5714,22 +5714,26 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #967: na-eval copula steal corruption 修正
 - chaos probe で severe lying-class 発見: `昨日温泉最高だった` が fused key `温泉最高` に index され write-ack lying——さらに correction `いや、ぬるかった` が content rewrite しても key が `温泉最高` のまま残り `温泉どうだった？` に **memory 存在下で「経験はまだ覚えていません」の false denial**。copula frame(だった fullmatch)が topic_eval より先に match し non-greedy backtracking が adjective stem を topic に飲み込む構造。cost/clockrange と同じ re-split を copula 内に——na-eval stem(最高/微妙/静か/綺麗/きれい/無事)で noun 側を canonical validation して分離。canonical verbatim で wh-eval scan も開通
+## 2026-12-16 #969: excess-eval write coverage 開通
+- `昨日ケーキ甘すぎた`/`昨日会議長すぎた`/`昨日人多すぎた` が全て honest-None——日常 self-log の高頻度形。excess form は i-adj lemma から機械派生(かった→すぎた)し EVAL_ADJ_WRITE_LEXICON として write/correction 両経路で共用(drift 防止)。sensation overlap(痛すぎた/重すぎた等)は particle-less で guard 維持——ep-form(`荷物は重すぎた`)は開通。correction `いや、甘かった` も完通。residual: na-adj excess(微妙すぎた)は未派生、`ちょうどよかった` は lexicon 外
+- ai-chat #969/idXXX
+
 ## 2026-12-16 #968: SM bridge write tracking —— negative result(revert)
 - real-flow write→query→correction が honest 全落ちする問題を調査——intervening question が DISCOURSE_SM_PREV を上書きし single-message bridge が死ぬ構造不整合を特定。2案を実装し両方 battery が退行検出: (1)naive skip は SM_PREV が bare-answer binding chain に必須で7件退行、(2)write 専用 tracking 分離は bare-correction block が specialized correction path(negative-completion positive correction 等)より先に fire するようになり correction routing を hijack(intj_iya/game823 残存)。routing 全体の再設計なしには安全に入らない design-level と判断し全 revert——negative result として記録。write→query→correction chain は multi-message scan 経由では完動するため実害は single-message client 限定。eval write/correction 自体(#958/#959/#967)は standalone で完動
-- ai-chat #968/idXXX
-- ai-chat #967/idXXX #968/idXXX
+- ai-chat #968/id886
+- ai-chat #967/id885 #968/id886
 
 ## 2026-12-16 #966: manner-adverb ni-drop corruption 修正(root fix)
 - `ぴったり間に合った`/`ギリギリ間に合った`/`なんとか間に合った` が leading adverb を ni-drop place noun と誤認し canonical `ぴったりに間に合った` が adverb 自身の key に index される write-ack lying——#965 すぐと同じ systematic class。pure manner adverb(ぴったり/ばっちり/ギリギリ/ぎりぎり/なんとか/どうにか/すぐ)を canonical_event_topic で exact-reject——全 frame に効く root fix。strip 方式は copula 文脈(`サイズぴったりだった`)で semantic drift を起こし得るため不採用——honest-None beats corrupted memory の原則。legit `電車に間に合った` は不変。manner 保存の write coverage は design-level backlog
-- ai-chat #966/idXXX
+- ai-chat #966/id884
 
 ## 2026-12-16 #965: mid-position/leading すぐ corruption 修正
 - `昨日すぐ帰った` が ni-drop place noun `すぐ` と誤認され canonical `昨日すぐに帰った` が adverb 自身の key に index される write-ack lying(grammatical `すぐに` form も同じ corruption)。もう/ずっとと同じ documented strip contract——immediacy nuance は失われるが inversion はしない。string-start(`すぐ行った`)も leading variant で cover。初回実装で すぐり(gooseberry)の語中 strip corruption を検出し `(?!り)` guard で両立。副次: chaos947(future wh-clock)と chaos941(compound-negative echo)の documented backlog が後続 batch で既解決と検証——handover から除去
-- ai-chat #965/idXXX
+- ai-chat #965/id883
 
 ## 2026-12-16 #964: causal-connective infix corruption 修正
 - chaos probe で発見: `だから牛乳買った` が canonical `牛乳をだから買った`(接続詞が manner adjunct infix 化した非文法)に corrupt、`だからこそ勉強した` は fused key `こそ勉強` で write-ack lying。だから/だからこそ/それなら は それで/そして と同じ discourse connective で event content ではない——leading strip に追加。canonical は文法的な `牛乳を買った` に
-- ai-chat #964/idXXX
+- ai-chat #964/id882
 
 ## 2026-12-16 #963: polarity-adjective false negative 修正
 - chaos probe flip-flop chain で発見: eval lemma `つまらなかった`/`よくなかった`/`無事ではなかった` は positive-polarity の評価状態なのに negative-suffix heuristic で negative event 判定され、correction(`いや、面白かった`)が全て honest fallback になっていた(write は済むのに correction 不能の半開き)。lexicalized eval ending を event_is_negative で exempt——verb negative(見なかった等)の判定は不変。`いや、やっぱりX` flip-flop chain 完通確認

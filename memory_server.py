@@ -5749,6 +5749,24 @@ def time_scoped_plan_cancel(raw_time_word):
     return "", candidates, target_date
 
 
+def strip_cancel_obj(obj):
+    # adjunct particles fused into cancel objects break the substring match against memory
+    # surfaces: `牛乳なんかいらなくなった` captures obj `牛乳なんか`, never found inside
+    # `牛乳買わなきゃ` — the cancel silently misses and the stale obligation keeps echoing.
+    # stripping mirrors the write-side index treatment (the particles are never noun content)
+    if obj is None:
+        return obj
+    for suffix in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など"):
+        if obj.endswith(suffix) and len(obj) > len(suffix):
+            obj = obj[:-len(suffix)]
+            break
+    for lead in ("めちゃくちゃ", "めちゃ", "すっごい", "すごく", "ほんとに", "ほんと", "マジで", "マジ"):
+        if obj.startswith(lead) and len(obj) > len(lead):
+            obj = obj[len(lead):]
+            break
+    return obj
+
+
 def parse_event_cancellation(content):
     text = normalize_te_negative(content.strip())
     decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
@@ -5815,7 +5833,7 @@ def parse_event_cancellation(content):
     # keeps echoing — a triple broken path. candidates are desire surfaces only
     loss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくなくな(?:った|っちゃった)(?:。|$)", normalized)
     if loss_cancel:
-        loss_obj = loss_cancel.group("object")
+        loss_obj = strip_cancel_obj(loss_cancel.group("object"))
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):
@@ -5832,7 +5850,7 @@ def parse_event_cancellation(content):
     # frame; candidates are obligation surfaces only
     obloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくな(?:った|っちゃった)(?:。|$)", normalized)
     if obloss_cancel:
-        obloss_obj = obloss_cancel.group("object")
+        obloss_obj = strip_cancel_obj(obloss_cancel.group("object"))
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):
@@ -5849,7 +5867,7 @@ def parse_event_cancellation(content):
     # いらない is agnostic between wish types, so candidates span both surfaces
     iraloss_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)いらなくな(?:った|っちゃった)(?:。|$)", normalized)
     if iraloss_cancel:
-        iraloss_obj = iraloss_cancel.group("object")
+        iraloss_obj = strip_cancel_obj(iraloss_cancel.group("object"))
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):
@@ -5863,7 +5881,7 @@ def parse_event_cancellation(content):
     desire_cancel = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|し)たくない(?:。|$)", normalized)
     iranai_cancel = None if desire_cancel else re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15}?)いらない(?:。|$)", normalized)
     if desire_cancel or iranai_cancel:
-        cancel_obj = (desire_cancel or iranai_cancel).group("object")
+        cancel_obj = strip_cancel_obj((desire_cancel or iranai_cancel).group("object"))
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):
@@ -5880,7 +5898,7 @@ def parse_event_cancellation(content):
     # candidates are obligation surfaces only (a desire is never released this way)
     release_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくていい(?:よね|よ|ね)?(?:。|$)", normalized)
     if release_cancel:
-        release_obj = release_cancel.group("object")
+        release_obj = strip_cancel_obj(release_cancel.group("object"))
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):

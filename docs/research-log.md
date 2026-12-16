@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #879: cancel-form adjunct strip
+
+`もう牛乳なんかいらなくなった` —— cancel obj が `牛乳なんか` に capture され memory
+surface `牛乳買わなきゃ` の substring に非一致——cancel silent miss で stale obligation
+が echo し続ける(user は cancel したつもりになる lying-adjacent)。strip_cancel_obj
+helper で 5つの cancel handler(loss/obloss/iraloss/desire-iranai/release)に trailing
+suffix+leading intensifier strip を適用——write-side と同じ particle 処理。
+
+chaos multi-turn probe で additive-も write/listing/adjunct-cancel が全て正しく動くこと、
+及び documented design-level の completion supersede(`卵はもう買った` 後も obligation
+echo が残る)が実運用で user-visible であることを live 確認——verb-family matching が
+必要な設計級で deferred 判断は妥当(object-only だと `卵見た` で overfire する)。
+
+event suite 1484 bool keys false 0(game879 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #878: recall-opener fusion 修正
 
 `そうだ牛乳買わなきゃ`/`そういやX`/`思い出したX` —— 想起 opener(話し手が今思い出した

@@ -6233,6 +6233,21 @@ game878_ok = (
     and game878_echo == "そうだ幟買わなきゃ。"
 )
 print("game878_recall_opener_ok:", game878_ok)
+
+# game879: cancel-form adjunct strip — `もうXなんかいらなくなった` captured obj `Xなんか`,
+# never a substring of the memory surface `X買わなきゃ`, so the cancel silently missed and
+# the stale obligation kept echoing. strip_cancel_obj mirrors the write-side treatment.
+# net-zero on cumulative memory
+post("碁盤買わなきゃ")
+game879_pre = post("碁盤買わなきゃ？")
+post("もう碁盤なんかいらなくなった")
+game879_post = post("碁盤買わなきゃ？")
+game879_ok = (
+    game879_pre == "碁盤買わなきゃ。"
+    and not srv.experience_index.get("碁盤")
+    and "碁盤買わなきゃ。" not in game879_post
+)
+print("game879_cancel_adjunct_ok:", game879_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8793,6 +8808,7 @@ result = {
     "game876_focus_temporal_ok": game876_ok,
     "game877_he_particle_ok": game877_ok,
     "game878_recall_opener_ok": game878_ok,
+    "game879_cancel_adjunct_ok": game879_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

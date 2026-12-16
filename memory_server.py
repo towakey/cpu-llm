@@ -9471,6 +9471,16 @@ class Handler(BaseHTTPRequestHandler):
                         desire_matches = [event for event in desire_topic_events if re.search(r"たい(?:なあ|な)?$", event)]
                         if desire_matches:
                             unknown_reply = chr(10).join(desire_matches) + "。"
+                    elif re.search(r"(?:なきゃ|ないといけない|ないと)(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):
+                        # obligation yes/no query (`牛乳買わなきゃ？`): same write-ack lying class
+                        # as the desire shape above — the nakya frame stores the pending task
+                        # verbatim but no query shape reached it. same reparse+echo design;
+                        # non-obligation events of the topic stay out
+                        obligation_parse = parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip()))
+                        obligation_topic_events = experience_index.get(obligation_parse[0], [])
+                        obligation_matches = [event for event in obligation_topic_events if re.search(r"(?:なきゃ|ないといけない|ないと)$", event)]
+                        if obligation_matches:
+                            unknown_reply = chr(10).join(obligation_matches) + "。"
                     elif all_plans_match:
                         plan_rows = all_future_plan_items()
                         unknown_reply = all_future_plan_answer(plan_rows)

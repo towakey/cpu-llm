@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #857: obligation yes/no query reachability(`牛乳買わなきゃ？`)+cap-robust pin 修正
+
+chaos probe 発見。#852 desire と同じ write-ack lying class が obligation にも存在:nakya frame は
+pending task を verbatim index するがその verbatim query `牛乳買わなきゃ？` を受ける query shape
+が無く `牛乳買わなきゃについてはまだ知りません` の denial を返していた。同じ reparse+echo 設計
+(query body を write frame に reparse し topic の obligation surface のみ echo)で開通。
+
+副次修正: game857 fixture 追加で `all_plan_order_ok` が無退行に false 化——原因は fixture の
+cumulative memory 増加が MAX_EVENTS_PER_RESPONSE cap を発動し answer が tail-slice 化して
+40/41日後 entry が本文から落ちることで、ordering 自体は正しかった(timeless obligation は
+9999 sort で tail を埋める——test fixture line 1399 の警告 comment 通りの既知制約)。pin を
+answer 文字列から `all_future_plan_items()` rows 直接検証に変更——cap 非依存で ordering
+semantics を直接検証するより本質的な pin に恒久修正。
+
+残件backlog(obligation lifecycle、全て probe 確認済み): completion supersede 無し
+(`卵買った` 後も `卵買わなきゃ` が残り stale echo)、release cancel `Xなくていい` 未対応、
+`宿題やめた` が obligation cancel として効かず event 化。multi-clause correction
+`いや、逃してない、ギリギリ間に合った` は compound で設計級。
+
+event suite 1462 bool keys false 0(game857 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #856: desire coverage batch(が-marked object+godan stem lexicon+frequency fusion)
 
 chaos probe 発見3件の一括修正:

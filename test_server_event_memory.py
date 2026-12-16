@@ -5904,6 +5904,18 @@ game856_ok = (
     and "毎朝" not in srv.experience_index
 )
 print("game856_desire_coverage_ok:", game856_ok)
+
+# game857: obligation yes/no query reachability — same write-ack lying class as #852's
+# desire shape: `硯買わなきゃ` stores fine but its own verbatim query hit nothing. same
+# reparse+echo design; non-obligation events of the topic stay out
+post("硯買わなきゃ")
+game857_echo = post("硯買わなきゃ？")
+game857_absent = post("筆筒買わなきゃ？")
+game857_ok = (
+    game857_echo == "硯買わなきゃ。"
+    and "筆筒" not in game857_absent
+)
+print("game857_obligation_query_ok:", game857_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -6724,7 +6736,17 @@ objectless_transitive_negative_query = post("166日前見なかった？")
 objectless_transitive_future_write = post("明日読む")
 objectless_transitive_cancel_ack = post("やっぱり明日読まない")
 objectless_transitive_cancel_empty = not any(event.startswith("明日") for event in srv.experience_index.get("読み", []))
-all_plan_order_ok = "40日後市役所に行く予定" in all_plan_answer and "41日後美術館に行く予定" in all_plan_answer and all_plan_answer.index("40日後市役所に行く予定") < all_plan_answer.index("41日後美術館に行く予定")
+# ordering is verified on the rows, not the capped answer string: once cumulative memory
+# grows past MAX_EVENTS_PER_RESPONSE the answer tail-slices by design and far-future entries
+# leave the text even though the ordering logic is correct — the string pin broke on fixture
+# additions without any ordering regression (cap-robust same-semantics check)
+_game857_plan_rows = srv.all_future_plan_items()
+_game857_row_events = [row[3] for row in _game857_plan_rows]
+all_plan_order_ok = (
+    "40日後市役所に行く予定" in _game857_row_events
+    and "41日後美術館に行く予定" in _game857_row_events
+    and _game857_row_events.index("40日後市役所に行く予定") < _game857_row_events.index("41日後美術館に行く予定")
+)
 particle_mismatch_plan_write = post("明日分院に行く")
 movement_cessation_particle_mismatch = srv.parse_event_cancellation("分院へ行くのをやめた") is None
 particle_mismatch_plan_kept = len(srv.experience_index.get("分院", [])) != 0
@@ -8432,6 +8454,7 @@ result = {
     "game854_manner_adjunct_ok": game854_ok,
     "game855_desire_opener_ok": game855_ok,
     "game856_desire_coverage_ok": game856_ok,
+    "game857_obligation_query_ok": game857_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

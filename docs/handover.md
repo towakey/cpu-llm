@@ -5,8 +5,8 @@
 
 ## 最新状態(2026-12-16、#975時点)
 
-- #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/idPENDING
-- #974: direct plan-cancellation 開通——`明日会議なくなった`/`明日美容院キャンセルした` の stale-plan lying class。両義 guard は構造的(future plan 存在時のみ発火、time 不一致は honest)。ai-chat #974/idPENDING
+- #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/id892
+- #974: direct plan-cancellation 開通——`明日会議なくなった`/`明日美容院キャンセルした` の stale-plan lying class。両義 guard は構造的(future plan 存在時のみ発火、time 不一致は honest)。ai-chat #974/id892
 - #973: write-side negative eval corruption 根治——`映画を面白くなかった` nonsense canonical を write 対応で解消+flip-flop chain 修正(negativity guard が eval adjective 自体の否定形を誤認し逆方向 correction を阻挡)。ai-chat #973/id891
 - #972: negative eval correction 開通——`いや、面白くなかった` が honest 全落ちで stale positive eval echo(#959 residual closure)。機械派生 negative lexicon は correction-path 限定(write-side は design-level 維持)。pre-existing 発見: write-side negative eval は honest ですらなく object frame corruption `映画を面白くなかった`——backlog 記載。ai-chat #972/id890
 - #971: 朝方 composite time fusion 修正——`今朝方目が覚めた`→garbage key `方目`(write-ack lying)。EVENT_TIME_WORDS composite-first ordering+day_offset daypart strip。`夕方` composite は既存 daypart 基盤と衝突し documented residual。ai-chat #971/id889

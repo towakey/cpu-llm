@@ -5718,7 +5718,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #928: object excess variants batch
 - `スマホ見すぎた`/`本読みすぎた`/`音楽聞きすぎた` が全落ち——composite verb alternation に やりすぎた はあるのに 見/読み/聞き/書き の excess forms が未登録(screen-time/reading は最高頻度 self-log shape)。+masu/過ぎ kanji variants も。objectless 側は #927 で開通済み
-- ai-chat #928/idXXX
+- ai-chat #928/id846
 
 ## 2026-12-16 #927: composite frame time-as-topic skip-not-reject + quantity-object guard
 - probe(すぎる compound family)で `昨日食べすぎた` が全落ちする coverage hole を発見し、rejection instrumentation(return None 全 tagging)で原因特定: composite frame regex の optional time group が time=None/topic=`昨日`/verb=`食べすぎた` に lazy backtrack し、time-as-topic guard が **hard return None**——downstream の intransitive frame(excess verb 登録済み)に届く前に殺していた。occurrence frame は同じ状況で `occurrence = None` skip に `#598 regression ent582` の documented pattern があり、composite 側が未整合だった。skip 化で objectless compound+time が開通(食べ/飲み+買い/使い/残業し stem 拡張)

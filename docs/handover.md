@@ -6,7 +6,7 @@
 ## 最新状態(2026-12-16、#929時点)
 
 - #929: completion compounds X-きった(`ケーキ食べきった`/`本読みきった`——完食/読了の最高頻度 auxiliary)。ai-chat #929/idXXX
-- #928: object excess variants(`スマホ見すぎた`/`本読みすぎた`——composite alternation 未登録)。ai-chat #928/idXXX
+- #928: object excess variants(`スマホ見すぎた`/`本読みすぎた`——composite alternation 未登録)。ai-chat #928/id846
 - #927: composite frame time-as-topic skip-not-reject(occurrence #598 pattern との不整合で objectless excess+time が死んでいた構造 bug——instrumentation 調教で特定)+quantity-word object corruption guard(`すこしを食べすぎた` nonsense)。ai-chat #927/id845
 - #926: timed bare cost query closure(`昨日いくら使った？`——consumer post-filter)。cost query coverage 完結。ai-chat #926/id844
 - #925: bare cost query scan-all 開通(`いくら使った？`——scan_all sentinel mirror)+**scan-all sentinel leak の pre-existing latent bug 修正**。timed bare variant は backlog。ai-chat #925/id843

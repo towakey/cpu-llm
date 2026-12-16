@@ -10,6 +10,7 @@
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - backlog: excess-form plain query leniency——`昨日ビール飲みすぎた` の memory が `昨日ビール飲んだ？` plain query に到達しない(excess-form query は到達)。excess は plain action を含意するが godan stem→past 復元が曖昧で design 級。三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption
+- backlog: wo-drop purpose-form object fusion——`明日映画見に行く` は topic `映画見` に融合し query 到達不能(write-ack lying)。`を` 版は開通済みで object boundary 検出(verb stem lexicon との longest match)が必要な design 級。`映画ばかり見た` の topic 融合も同種 marginal。potential past(`見れた`/`泳げた`)は honest-None coverage
 - #990: quantity-suffix fusion systematic batch——`30分程度`/`余り` inversion nonsense+近く/も/きっかり/あまり/ぴったり/弱 fusion を strip 一括拡張で根治。ai-chat #990/id902
 - #989: quantity-modifier fusion——`1時間以上勉強`/`5分だけ昼寝` の garbage topic `以上勉強`/`だけ昼寝` write-ack lying を strip 拡張で根治。ai-chat #989/id902
 - #988: bare monthless date——`25日に歯医者行く` を direction-dependent 月推論で開通(bare weekday と同 contract、に-marked のみ)。ai-chat #988/id901

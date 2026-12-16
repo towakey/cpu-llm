@@ -7772,6 +7772,21 @@ game985_ok = (
     and not any(k in ("超", "めっちゃ") for k in game985_idx if not k.startswith("__"))
 )
 print("game985_intensifier_eval_ok:", game985_ok)
+
+# #986: casual indefinite pronoun plan query — `明日なんかある？` was intercepted by the
+# yes/no plan parser with fake verb `なんかある` and answered a schedule denial while the
+# plan existed (misleading denial lying-class); the 何/なに exclusion predates the casual
+# hiragana blend なんか. なにか is the same blend in standard script
+post("明日染物行く")
+game986_echo = post("明日なんかある？")
+game986_echo2 = post("明日なにかある？")
+game986_ok = (
+    "染物" in game986_echo
+    and "染物" in game986_echo2
+    and srv.parse_future_yesno_plan_query("明日なんかある？") is None
+    and srv.parse_time_query("明日なんかある？") is not None
+)
+print("game986_nanka_plan_query_ok:", game986_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10444,6 +10459,7 @@ result = {
     "game983_causal_strip_ok": game983_ok,
     "game984_multisentence_eval_ok": game984_ok,
     "game985_intensifier_eval_ok": game985_ok,
+    "game986_nanka_plan_query_ok": game986_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

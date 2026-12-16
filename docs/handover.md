@@ -3,10 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#985時点)
+## 最新状態(2026-12-16、#986時点)
 
 - backlog: duplicate-write count inflation——同一 canonical を2回 write すると scan merge が `3時間2回` の duration+count nonsense fusion surface を生成(同一 event の再報告は repetition ではない)。dedupe/merge 層の設計級。
 - backlog: arrangement write semantics——`明日美容院予約入れた` は composite topic `美容院予約` 融合+canonical `を入れる予定` plan-inversion(past completion の arrangement が plan-to-book 化)。真の意味は「明日美容院の予定がある」だが arrangement frame の設計限界。`明日映画見た` 等の一般 future+past mismatch は guard 済みで本件は arrangement 動詞のみ——design-level
+- backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
+- #986: casual indefinite pronoun plan query——`明日なんかある？` が yes/no parser intercept で misleading denial(lying-class)だったのを interrogative exclusion 追加で修正。ai-chat #986/idPENDING
 - #985: intensifier-prefixed eval——`超美味しかった` の intensifier pseudo-topic corruption write-ack lying を honest-None+compound attach strip で根治、最悪だった na-eval stem 追加(最高 pair)。ai-chat #985/id898
 - #984: multi-sentence eval attachment——`映画見た！面白かった！` flagship case が objectless eval の all-or-nothing discard で dead だった #982 completion。bare eval clause を前 topic の は-eval に attach。ai-chat #984/id898
 - #983: leading reason-clause strip——`疲れてたから昼寝した` garbage key `たから昼寝`+`映画を暇だったから見た` inversion の causal corruption 二重 write-ack lying を根治。source-movement から無傷。ai-chat #983/id897

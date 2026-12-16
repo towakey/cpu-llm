@@ -9798,6 +9798,12 @@ def parse_future_yesno_plan_query(content):
     obj = match.group("object") or ""
     if obj in ("何", "なに", "誰", "どこ", "いつ") or match.group("verb") in ("する", "やる", "ある", "いる"):
         return None
+    # indefinite-existence queries (`明日なにかある？`/`なんかある？`): the pronoun splits
+    # across the object/verb boundary (`な`+`かある`) so neither group alone shows the
+    # interrogative — these are plan-listing queries owned by parse_time_query, and a
+    # yes/no capture here answers a schedule denial for plans that exist
+    if re.search(r"(?:何|なに|なん)か(?:が)?(?:ある|あります)(?:の)?(?:か)?[?？]$", content.strip()):
+        return None
     # interrogative verbs (`明日何する？`/`何をする？`) are time-listing queries handled by
     # parse_time_query — the yes/no branch runs earlier and must not shadow them. the 何 can
     # sit inside the verb when an unsupported time word fuses into it (`24日何する？` with bare
@@ -9805,7 +9811,7 @@ def parse_future_yesno_plan_query(content):
     # どこ/誰/いつ lead the same listing-owned interrogatives as 何: `明日どこ行く？` is a
     # where-listing question owned by parse_time_query, and captured here the interrogative
     # fuses into the fake verb `どこ行く` — answering a schedule denial for plans that exist
-    if re.search(r"(?:何|なに|どこ|誰|だれ|いつ)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
+    if re.search(r"(?:何|なに|なんか|どこ|誰|だれ|いつ)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
         return None
     # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
     # plan — parse_time_query owns it and must not be shadowed

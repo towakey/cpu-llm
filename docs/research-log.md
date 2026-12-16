@@ -5726,6 +5726,18 @@ topic `映画は最悪` corruption——最高だった の自然な negative pa
 person-experiencer guard 発火時に topic_eval=None のまま後続 elif が crash し suite
 500 で検出。chain 内挿入は構造を必ず確認する。
 
+## 2026-12-16 #986: casual indefinite pronoun plan query(misleading denial)
+
+query-side probe で発見: `明日なんかある？` が yes/no plan parser に intercept され
+fake verb `なんかある` で scan——plan 存在下で schedule denial を返す misleading
+denial lying-class。`明日何かある？` は interrogative exclusion で正しく listing に
+流れるが casual hiragana blend `なんか`/`なにか` は exclusion 未登録だった。
+exclusion に追加し listing path へ。
+
+query-side は総じて強い: `おととい`/`の予定ある？`/`最近`/`この前`/`誰と` 全 pass。
+`今週予定ある？` が past event まで echo するのは week-scope listing の半開き、
+`X以外に何した？` exception query は coverage 外(honest)——いずれも marginal。
+
 ## 2026-12-16 #984: multi-sentence eval attachment(#982 completion)
 
 #982 の multi-split は ship されたが flagship case `昨日映画見た！面白かった！` は

@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-15、#851時点)
+## 最新状態(2026-12-16、#852時点)
 
+- #852: desire yes/no query reachability——`沖縄行きたい` の記憶が自分自身の verbatim query `沖縄行きたい？` からすら到達不能だった write-ack lying class 修正(query body を write frame reparse で同一 topic 導出、desire surface のみ echo)。副次: 日付跨ぎで発現した pre-existing fixture 問題2件修正(game729b の month-inference 固定 pin 動的化、weekmonth certificate month pins の #847 後 truthfulness 整合——どちらも clean main で再現確認済み、システムではなく fixture の問題)。event suite 1457 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #852/id未
 - #851: connection negative completion——`まだWi-Fi繋がってない`/`ネット繋がってない` 開通(occurrence alternation に te-negative 追加のみ、write/query/cross-polarity 完通)。残件backlog: `いや、繋がった` bare correction が target scan で fire しない(dynamic 級)、**`映画一人で見た？` mid-adjunct casual query が topic `見`(動詞 fragment)抽出で garbage denial+misleading 二重 broken**(query parser 設計級)。event suite 1456 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #851/id770
 - #850: composite frame place extraction——`ATMでお金引き出した`→topic `ATMでお金` nonsense canonical corruption 修正。composite verb frame にだけ place group が無かった構造的欠落(wo-drop/occurrence は extraction 済み)。occurrence と同じ post-extraction で canonical `お金をATMで引き出した` truthful 化。event suite 1455 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #850/id769
 - #849: comma-less opener fusion 修正——`いや映画見た`(comma 無し)が topic `いや映画`・canonical `いや映画を見た` nonsense memory になっていた corruption。canonical guard で opener 始まり topic reject→fallback path が strip parse。`違う` は実形容詞で意図的除外、`嘘をついた` content use は完全一致除外で保護(game830 pin が検出)。残件backlog: crowded memory での discourse-adjacent correction scan dynamic capture(comma ありと同クラス)、`楽しかった？` bare eval query の malformed denial(topic に predicate 捕捉)、approximation canonicalization(`3時間ぐらい`→`3時間` の精度喪失)。event suite 1454 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #849/id768

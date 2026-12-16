@@ -9423,6 +9423,19 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = chr(10).join(event for _order, _topic, event in desire_rows) + "。"
                         else:
                             unknown_reply = "やりたいことはまだ覚えていません。"
+                    elif re.search(r"たい(?:なあ|な)?(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):
+                        # desire yes/no query (`沖縄行きたい？`): the write frame stores the wish
+                        # verbatim indexed under its object/stem topic, but no query shape ever
+                        # reached it — the memory was invisible even to its own verbatim query,
+                        # a write-ack lying class. reparse the query body through the write frame
+                        # to reuse the exact same topic derivation, then echo the topic's desire
+                        # surfaces verbatim. non-desire events of the topic stay out: a wish query
+                        # answered by an unrelated past event would mislead
+                        desire_parse = parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip()))
+                        desire_topic_events = experience_index.get(desire_parse[0], [])
+                        desire_matches = [event for event in desire_topic_events if re.search(r"たい(?:なあ|な)?$", event)]
+                        if desire_matches:
+                            unknown_reply = chr(10).join(desire_matches) + "。"
                     elif all_plans_match:
                         plan_rows = all_future_plan_items()
                         unknown_reply = all_future_plan_answer(plan_rows)

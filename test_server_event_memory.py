@@ -1,4 +1,5 @@
 # end-to-end event memory test: natural event writes persist in experience_index and reconsolidate into copy cache
+import datetime as dt
 import json
 import re
 import os
@@ -3675,10 +3676,18 @@ print("game729_ok:", game729_ok, repr(game729_echo2), repr(game729_echo4))
 # date reading unambiguous (a duration never takes が+ある); same month inference
 post("29日は吹奏楽の発表会がある")
 game729b_echo = post("29日は何かある？")
+# month inference is future-directed (`day >= today` → this month, else next), so the
+# expected surfaces must be computed — hard-coding `12月` makes the pin date-dependent
+# and silently breaks when the calendar rolls past the fixture day
+def _game729b_expected(day, rest):
+    _today = dt.date.today()
+    _month = _today.month if day >= _today.day else (_today.month % 12) + 1
+    return str(_month) + "月" + str(day) + "日" + rest
+
 game729b_ok = (
-    srv.parse_event_write("29日は吹奏楽の発表会がある") == ("吹奏楽の発表会", "12月29日吹奏楽の発表会がある")
+    srv.parse_event_write("29日は吹奏楽の発表会がある") == ("吹奏楽の発表会", _game729b_expected(29, "吹奏楽の発表会がある"))
     and "発表会がある" in game729b_echo
-    and srv.parse_event_write("15日は検診の予定") == ("検診", "12月15日検診の予定")
+    and srv.parse_event_write("15日は検診の予定") == ("検診", _game729b_expected(15, "検診の予定"))
 )
 print("game729b_ok:", game729b_ok, repr(game729b_echo))
 
@@ -5821,6 +5830,24 @@ game851_ok = (
 )
 print("game851_connection_negative_ok:", game851_ok)
 print("game851_echos:", game851_negative_echo, "|", game851_positive_echo)
+# game852: desire yes/no query reachability — `沖縄行きたい` stored fine (indexed under 沖縄)
+# but `沖縄行きたい？` — the memory's own verbatim surface as a query — fell through every
+# query parser to honest fallback: the write acked success yet nothing could ever recall it
+# (write-ack lying class). the query body reparses through the write frame (same topic
+# derivation) and echoes the topic's desire surfaces verbatim; non-desire events of the same
+# topic stay out. the dedicated listing query (`やりたいことある？`) already worked — only the
+# topic-specific yes/no shape was missing
+# fixture nouns must be grep-count-0 (memory rule): 万華鏡/竹細工 are already taken by
+# earlier fixtures and their enumeration echo collisions regress unrelated pins
+post("茶筅買いたい")
+game852_echo = post("茶筅買いたい？")
+game852_absent = post("金平糖買いたい？")
+game852_ok = (
+    game852_echo == "茶筅買いたい。"
+    and "金平糖" not in game852_absent
+)
+print("game852_desire_query_ok:", game852_ok)
+print("game852_echo_actual:", game852_echo)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8344,6 +8371,7 @@ result = {
     "game828_negative_actual": game828_negative_echo,
     "game828_corrected_negative_actual": game828_negative_after,
     "game831_teneg_table_ok": game831_ok,
+    "game852_desire_query_ok": game852_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

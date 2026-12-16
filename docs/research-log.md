@@ -5682,6 +5682,32 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #852: desire yes/no query reachability(`沖縄行きたい？`)+ date-dependent fixture 2件修正
+
+desire write(`沖縄行きたい`)は object/stem topic で verbatim index されるが、その verbatim
+query 形であるはずの `沖縄行きたい？` を受け付ける query shape が存在せず、記憶が自分自身の
+verbatim query からすら到達不能だった——write は ack するのに読めない write-ack lying class。
+unknown_reply fallback chain に desire yes/no query 分岐を追加: query body(`?`除去)を
+write frame に reparse して同一 topic 導出を再利用し、topic の desire surface(たい終わり)のみ
+verbatim echo。非 desire event は混ぜない(無関係な過去 event で wish query に答えると misleading)。
+echo は `沖縄行きたい。` truthful、未記憶の `金平糖買いたい？` は honest fallback。
+
+副次修正2件(どちらも #852 の regression ではなく日付跨ぎで発現した pre-existing fixture 問題、
+clean main で再現確認済み):
+
+1. game729b date-dependent pin——bare-N日 month inference は future 方向(`day >= today`→今月、
+   否则来月)なのに pin が `12月15日`/`12月29日` 固定で、12/16 に日付が跨いだ瞬間に false 化。
+   システム動作は正しい(fixture が日付依存で壊れた)ので期待値を動的計算に修正。
+2. weekmonth certificate month pins——`先月証明書を書いた？` は範囲外 memory のみ存在時に
+   #847 以降 honest generic fallback を返すのが truthful なのに、pin が #847 が意図的に除去した
+   misleading denial(`証明書の経験はまだ覚えていません`——memory は存在する)を期待していた。
+   pin 正当更新: honest 形(覚えていません系 or generic fallback)を受け入れ write echo は拒否。
+   将来の scoped denial 実装とも両立する形。なお weekmonth fixture は他にも曜日依存の
+   `3日前` pin を含み date-fragile——抜本的な動的化は backlog。
+
+event suite 1457 bool keys false 0(game852 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-15 #851: connection negative completion(`まだWi-Fi繋がってない`/`ネット繋がってない`)
 
 接続トラブルは家庭 self-log の最高頻度カテゴリだが、positive `繋がった` と negative-positive

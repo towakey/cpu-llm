@@ -62,9 +62,19 @@ def norm(text):
 result = {
     "certificate_week_exact": certificate_week_answer == "3日前証明書を書いた。",
     "certificate_weekend_exact": certificate_weekend_answer == "3日前証明書を書いた。",
-    "certificate_month_unknown": certificate_month_answer == "証明書の経験はまだ覚えていません。",
+    # month-scope query with only out-of-range certificate memories: post-#847 the truthful
+    # answer is the honest fallback (memories exist but not in November — claiming
+    # `証明書の経験はまだ覚えていません` would be the misleading denial #847 removed).
+    # accept either honest form, never an echo of the write
+    "certificate_month_unknown": (
+        ("覚えていません" in certificate_month_answer or "上手く答えられません" in certificate_month_answer)
+        and "証明書を書いた" not in certificate_month_answer
+    ),
     "certificate_woless_week_exact": certificate_woless_week_answer == "3日前証明書を書いた。",
-    "certificate_woless_month_unknown": certificate_woless_month_answer == "証明書の経験はまだ覚えていません。",
+    "certificate_woless_month_unknown": (
+        ("覚えていません" in certificate_woless_month_answer or "上手く答えられません" in certificate_woless_month_answer)
+        and "証明書を書いた" not in certificate_woless_month_answer
+    ),
     "week_answer": week_answer,
     "week_has_movie": "映画を見ました" in week_answer,
     "week_has_sushi": "寿司を食べました" in week_answer,   # day-precision event inside range

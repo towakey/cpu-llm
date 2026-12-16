@@ -5108,7 +5108,13 @@ DISCOURSE_TIME_CONNECTIVE_RE = re.compile(r"^(?:そして|それから|それで
 def parse_event_write_multi(content):
     # sentence-split compound writes: `昨日映画を見た。そして本を読んだ`.
     # conservative: every clause must parse as an event write; time inheritance requires a connective
-    parts = [part.strip() for part in re.split(r"[。！]", content) if part.strip()]
+    # medial contrastive connective (`映画見たんだけど面白かった`): the けど chain joins complete
+    # clauses — split at the boundary like 。！ so the eval-attachment below can compose the
+    # impression clause with the event clause. trailing-only forms produce a single part and
+    # fall through to the single-write trailing strip; sentence-initial だけど is a conjunction
+    # and its empty leading part is filtered
+    split_text = re.sub(r"(?:なんだけど|なんですけど|んだけど|んですけど|だけれども|だけれど|だけど|けれども|けれど|けど)(?=.)", "。", content)
+    parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
     if len(parts) < 2:
         return None
     results = []

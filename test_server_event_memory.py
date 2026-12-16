@@ -7920,6 +7920,22 @@ game994_ok = (
 )
 print("game994_ack_kedo_strip_ok:", game994_ok)
 
+
+# #995: medial contrastive connective chain — `昨日映画見たんだけどめっちゃ良かった` dead-ended
+# with BOTH clauses lost. the けど chain joins complete clauses: split at the boundary like 。！
+# and the existing sentence-split eval attachment composes the impression clause with the event
+# clause automatically. sentence-initial だけど is a conjunction (empty part filtered) and
+# trailing-only forms fall through to the single-write strip
+post("昨日組紐見たんだけどめっちゃ良かった")
+game995_eval = post("組紐どうだった？")
+game995_echo = post("組紐見た？")
+game995_ok = (
+    srv.parse_event_write_multi("昨日組紐見たんだけどめっちゃ良かった") == [("組紐", "昨日組紐を見た"), ("組紐", "昨日組紐は良かった")]
+    and "組紐" in game995_echo
+    and "良かった" in game995_eval
+)
+print("game995_medial_kedo_chain_ok:", game995_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8396,8 +8412,11 @@ tte_canonical = srv.parse_event_write("昨日映画を見たって") == ("映画
 yonda_preserved = srv.parse_event_write("昨日本を読んだ") == ("本", "昨日本を読んだ")
 comma_fused_rejected = srv.parse_event_write("昨日映画を見た、面白かった") is None
 comma_time_prefix_ok = srv.parse_event_write("昨日、映画を見た") == ("映画", "昨日映画を見た")
-kedo_event_write = post("昨日映画を見たけどつまらなかった")
-kedo_event_rejected = srv.parse_event_write("昨日映画を見たけどつまらなかった") is None
+# #995 update: the medial けど chain is now SUPPORTED (boundary split + eval compose) —
+# the pins below asserted the old honest-None dead-end and are updated to the intended
+# behavior. 彫金 keeps the 映画 index unpolluted (index_ok compares exact event lists)
+kedo_event_write = post("昨日彫金を見たけど面白かった")
+kedo_event_rejected = srv.parse_event_write_multi("昨日彫金を見たけど面白かった") == [("彫金", "昨日彫金を見た"), ("彫金", "昨日彫金は面白かった")]
 kedo_fact_rejected = srv.generic_fact_parts("猫はかわいいけど犬もかわいい") == []
 node_event_rejected = srv.parse_event_write("昨日映画を見たので今日は疲れた") is None
 kara_chain_still_ok = srv.parse_event_write("疲れたから早めに寝た") is not None
@@ -9419,7 +9438,7 @@ result = {
     "ittekita_cancel_actual": ittekita_after,
     "ittekita_parse_ok": ittekita_parse_ok,
     "kedo_event_rejected": kedo_event_rejected,
-    "kedo_event_write_honest": "答えられません" in kedo_event_write,
+    "kedo_event_write_honest": "答えられません" not in kedo_event_write,
     "kedo_fact_rejected": kedo_fact_rejected,
     "node_event_rejected": node_event_rejected,
     "kara_chain_still_ok": kara_chain_still_ok,
@@ -10601,6 +10620,7 @@ result = {
     "game992_polite_existence_query_ok": game992_ok,
     "game993_polite_past_query_ok": game993_ok,
     "game994_ack_kedo_strip_ok": game994_ok,
+    "game995_medial_kedo_chain_ok": game995_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

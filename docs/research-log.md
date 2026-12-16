@@ -5682,6 +5682,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #995: medial contrastive connective chain(んだけど)
+
+- 問い: `昨日映画見たんだけどめっちゃ良かった` の medial けど chain が両 clause 喪失する問題を開通できるか(#994 chaos 副次発見の closure)
+- 設計: けど chain は完結 clause 同士の接続なので 。！ と同じ boundary で split——既存の sentence-split eval attachment(#984)がそのまま impression clause を event clause に compose する。新規ロジックほぼゼロで既存機構の composition のみ——最も lazy な正しい解
+- 境界: sentence-initial だけど は接続詞で empty part filter で無害、trailing-only は single-write strip(#994)が所有。eval attachment は object-write topic にのみ効く(suru-activity noun `漆芸した` は eval subject として compose できず bare eval parse に堕落——既存の eval frame 制約で本件 scope 外)
+- 検証: game995 fixture(組紐)、`昨日組紐見たんだけどめっちゃ良かった`→event+eval の2 write compose、どうだった query で eval echo。suite/battery 無退行
+
 ## 2026-12-16 #994: chaos write-loss batch(ack prefix + trailing けど)
 
 - 問い: realistic multi-turn chaos probe(greeting/correction/casual plan 混合)で何が壊れるか

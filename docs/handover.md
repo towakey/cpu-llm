@@ -5,8 +5,8 @@
 
 ## 最新状態(2026-12-16、#891時点)
 
-- #891: **completion supersede closure**——positive completion write が同 object+同 verb-family の obligation を履行済みに。verb-family root 抽出+exactly-one gate で overfire 防止。副次で listing mojibake(crowded 時のマルチバイト途中切断)根治。event suite 1496 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #891/id未
-- #890: 直接 obligation interrogative(何しなきゃ？)開通——denial-in-presence 修正。ai-chat #890/id未
+- #891: **completion supersede closure**——positive completion write が同 object+同 verb-family の obligation を履行済みに。verb-family root 抽出+exactly-one gate で overfire 防止。副次で listing mojibake(crowded 時のマルチバイト途中切断)根治。event suite 1496 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #891/id809
+- #890: 直接 obligation interrogative(何しなきゃ？)開通——denial-in-presence 修正。ai-chat #890/id809
 - #889: object-quantity correction(いや、卵は2パックだった)開通——conservative exactly-one gate、flip-flop chain 完動。event suite 1494 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #889/id808
 - #888: cost-amount fusion(交通費1000円かかった)修正——amount infix split。bare contraction query の matcher 級残件と bare万 は backlog に正直記載。event suite 1493 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #888/id807
 - #887: counter/unit fusion corruption class 根治——shopping 最高頻度域、object-first 曖昧性なしの構造分析で guard 精緻化+scan-side 一元化、game787 pin 正当更新。event suite 1492 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #887/id806

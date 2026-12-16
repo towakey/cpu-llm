@@ -6387,6 +6387,25 @@ game887_ok = (
     and "乳鉢" in game887_echo and "覚えていません" not in game887_echo
 )
 print("game887_counter_unit_fusion_ok:", game887_ok)
+
+# game888: cost-amount fusion — `交通費1000円かかった` indexed under `交通費1000円`
+# (write-ack lying). the amount is never part of the purpose noun; splitting it into a
+# pre-verb quantity infix (`交通費が1000円かかった`) is grammatical and meaning-preserving.
+# bare `1000円かかった` keeps the legacy amount-as-topic shape (purpose must start
+# non-numeric or digits split into nonsense purposes)
+post("会費3000円かかった")
+# the bare contraction query (`会費かかった？`) is a documented residual gap — its scan
+# path lacks amount-infix leniency (matcher-level, backlog). amount/experience/が-marked
+# queries all reach, so the echo pin uses the amount query
+game888_echo = post("会費いくらかかった？")
+game888_ok = (
+    srv.parse_event_write("交通費1000円かかった") == ("交通費", "交通費が1000円かかった")
+    and srv.parse_event_write("会費3000円かかった") == ("会費", "会費が3000円かかった")
+    and srv.parse_event_write("1000円かかった") == ("1000円", "1000円がかかった")
+    and srv.parse_event_write("ガス代かかった") == ("ガス代", "ガス代がかかった")
+    and "会費" in game888_echo and "覚えていません" not in game888_echo
+)
+print("game888_cost_amount_fusion_ok:", game888_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8956,6 +8975,7 @@ result = {
     "game885_manner_adverb_ok": game885_ok,
     "game886_temporal_noun_guard_ok": game886_ok,
     "game887_counter_unit_fusion_ok": game887_ok,
+    "game888_cost_amount_fusion_ok": game888_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

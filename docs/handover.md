@@ -3,8 +3,9 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#887時点)
+## 最新状態(2026-12-16、#888時点)
 
+- #888: cost-amount fusion(交通費1000円かかった)修正——amount infix split。bare contraction query の matcher 級残件と bare万 は backlog に正直記載。event suite 1493 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #888/id未
 - #887: counter/unit fusion corruption class 根治——shopping 最高頻度域、object-first 曖昧性なしの構造分析で guard 精緻化+scan-side 一元化、game787 pin 正当更新。event suite 1492 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #887/id806
 - #886: temporal-period noun object corruption(月末払った→月末を払った不可能)guard+きっちり manner。event suite 1491 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #886/id805
 - #885: lead manner-adverb corruption class(速く/そっと/こっそり/急いで)根治——manner-infix canonical で content 保持、place lookahead。event suite 1490 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #885/id804

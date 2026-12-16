@@ -2034,7 +2034,11 @@ def split_event_action_quantity(action):
             quantity = candidate
             action = action[len(candidate):]
             break
-    count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, action)
+    # scan-side leniency is broader than the write-side core: money amounts (`3000円`)
+    # appear as cost-infix quantities (`会費が3000円かかった`) but are deliberately not
+    # write-side extraction targets (spend events have dedicated frames). stripping for
+    # the scan is semantic-free matching leniency, not a parse commitment
+    count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, action) or re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", action)
     if not quantity and count_match:
         quantity = count_match.group(0)
         action = action[count_match.end():]
@@ -2045,7 +2049,7 @@ def split_event_action_quantity(action):
                 quantity = candidate
                 bare = bare[len(candidate):]
                 break
-        count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, bare)
+        count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, bare) or re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", bare)
         if not quantity and count_match:
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
@@ -3760,7 +3764,17 @@ def _parse_event_write_impl(content):
         # contraction default が inverts the meaning (`ホテルが泊まった` — the hotel stayed??)
         ni_complement = occurrence.group("verb") in ("泊まった", "泊まりました", "はまった", "はまりました")
         occurrence_particle = occurrence.group("particle") or ("に" if (attainment or ni_complement) else "が")
-        occurrence_surface = occurrence_topic + occurrence_particle + occurrence_place + occurrence.group("verb")
+        # cost-amount fusion (`交通費1000円かかった` -> topic `交通費1000円` — unreachable
+        # memory, write-ack lying): the amount is never part of the purpose noun. split it
+        # into a pre-verb quantity infix — `交通費が1000円かかった` is grammatical and
+        # meaning-preserving. bare `1000円かかった` keeps the legacy amount-as-topic shape
+        occurrence_amount = ""
+        if occurrence.group("verb") in ("かかった", "かかりました"):
+            amount_split = re.match(r"^(?P<purpose>[^0-9一二三四五六七八九十][^をはがにへ？\s、。]{1,}?)(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)$", occurrence_topic)
+            if amount_split:
+                occurrence_topic = amount_split.group("purpose")
+                occurrence_amount = amount_split.group("amount")
+        occurrence_surface = occurrence_topic + occurrence_particle + occurrence_place + occurrence_amount + occurrence.group("verb")
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
         return occurrence_topic, occurrence_surface
@@ -7267,8 +7281,16 @@ def intransitive_event_action_parts(topic, event):
             # topic+が (or +に for attainment). accepting exactly that form extends the verb-stem
             # topics without letting arbitrary wo-events ending in lookalike suffixes match
             positive_form = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(action, action)
+            # quantity/amount infix leniency (`会費が3000円かかった`): cost extraction inserts
+            # the amount pre-verb, so the stem is topic+が+amount rather than topic+が exactly
+            occurrence_infix = re.fullmatch(
+                re.escape(topic) + r"(?P<particle>が|に)(?:" + EVENT_NUMERIC_QUANTITY_CORE[3:-1] + r"|(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)",
+                stem,
+            ) if stem.startswith(topic) else None
             occurrence_validated = positive_form in OCCURRENCE_SURFACE_ACTIONS and (
                 stem == topic + "が" or (positive_form in OCCURRENCE_ATTAINMENT_ACTIONS and stem == topic + "に")
+                or (occurrence_infix and occurrence_infix.group("particle") == "が")
+                or (positive_form in OCCURRENCE_ATTAINMENT_ACTIONS and occurrence_infix and occurrence_infix.group("particle") == "に")
             )
             if stem_topic_validated or occurrence_validated:
                 return stem, action

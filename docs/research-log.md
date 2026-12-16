@@ -5682,6 +5682,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #888: cost-amount fusion corruption 修正
+
+`交通費1000円かかった` → topic `交通費1000円` 融合(write-ack lying)。amount は
+purpose noun の一部になり得ない構造的前提——pre-verb quantity infix への split
+(`交通費が1000円かかった`)は文法的・意味保存。bare `1000円かかった` は legacy
+amount-as-topic を維持(purpose は非数字開始必須——数字 split で `10`+`00円` の
+nonsense regression が出たのを fixture 前 probe で検出し修正)。
+
+**正直な残件(backlog)**: bare contraction query(`会費かかった？`)は amount 含有
+cost memory に到達しない——scan 経路が amount-infix 寛容性を持たない matcher 級の
+問題。`会費いくらかかった？`/`会費の経験は？`/`会費がかかった？` は全て到達する
+ため user-visible 影響は限定的だが、bare contraction が最も自然な casual query で
+あることは認識している。matcher 層の調査は深く(query parser が複数経路に分岐し
+intransitive parts 検証を通らない)、timebox で backlog 送り。
+
+negative result/限定: bare 万(`家賃8万払った` の円なし金額)は融合のまま——money
+machinery 全体が円-terminated 前提で、広範な変更リスクに対し register 限定の収穫が
+見合わず backlog。`月8万円払った`→`月を8万円払った` nonsense は rate 表現の設計級。
+
+event suite 1493 bool keys false 0(game888 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #887: item-counter/measure-unit fusion corruption class 根治
 
 `卵1パック買った` → topic `卵1パック`、`水2L買った` → `水2L`、

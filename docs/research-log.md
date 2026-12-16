@@ -5712,6 +5712,22 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 対象外。検証: `来週火曜→水曜` が正しく翌週水曜(12/23)に、no-bump ケース
 (`金曜→木曜` = 明日)は従来通り。
 
+## 2026-12-16 #963: polarity-adjective false negative 修正
+- chaos probe flip-flop chain で発見: eval lemma `つまらなかった`/`よくなかった`/`無事ではなかった` は positive-polarity の評価状態なのに negative-suffix heuristic で negative event 判定され、correction(`いや、面白かった`)が全て honest fallback になっていた(write は済むのに correction 不能の半開き)。lexicalized eval ending を event_is_negative で exempt——verb negative(見なかった等)の判定は不変。`いや、やっぱりX` flip-flop chain 完通確認
+- ai-chat #963/idXXX
+
+## 2026-12-16 #962: ほど approximation fusion corruption 修正
+- `昨日2時間ほど勉強した` が fused key `ほど勉強` に index され write-ack lying。ほどは ぐらい/くらい/ばかり と同じ quantity-approximation class で strip 済み箇所の alternation に追加のみ(#785-era と同じ documented semantics: approximation marker は canonical から落ち duration は surface に残る)
+- ai-chat #962/idXXX
+
+## 2026-12-16 #961: み-noun negative corruption 修正
+- `昨日休みなかった` が object `休`+verb `見なかった`("didn't see the rest"!!)と misparse され nonsense canonical `昨日休をみなかった` で write-ack lying。lexical み-noun(休み/痛み/望み/頼み/恵み/悩み/営み等)では object+見る reading が成立し得ないため negative-drop parse を reject し、existence-negative drop lexicon に 休み/お休み を追加して dominant reading `休みがなかった` を開通。legit `映画みなかった` は維持。痛み/楽しみ等 existence lexicon 外は honest-None(correct over corruption)
+- ai-chat #961/idXXX
+
+## 2026-12-16 #960: clock-range copula fusion corruption 修正
+- `昨日3時から5時まで会議だった` が fused key `3時から5時まで会議` に index され write-ack lying(topic query 全落ち)。cost-split(#957)と同構造で copula topic 先頭の clock range を strip——canonical は verbatim で range は echo に残る。exact echo/wh-query/day listing から到達確認。residual: bare contraction query(`昨日予算審議だった？`——time-range infix 無し形)は scan leniency の matcher 級 backlog(#888 と同 class)。`朝方`複合時間語(`今朝方目が覚めた`→topic `方目` fusion)は design 級 residual——朝方は lexical compound 保護済みだが `X朝+方` の greedy 消費が残る
+- ai-chat #960/idXXX
+
 ## 2026-12-16 #959: bare adjective correction 開通
 - `昨日映画面白かった`+`いや、つまらなかった` が honest 全落ちで stale eval が echo され続けていた——#958 で eval write が日常化したため correction は必須 pair。bare clock/amount(#943/#901)と同じ slot-rewrite 構造: write-adjacent event の eval adjective を exactly-one rewrite。lexicon は EVAL_ADJ_LEXICON として共通化し topic_eval frame との drift を構造的に防止。同一 adjective は no-op、non-eval event は untouched(honest)。residual: eval の negative-form correction(`いや、面白くなかった`)は lexicon 外——honest 維持
 - ai-chat #959/id877

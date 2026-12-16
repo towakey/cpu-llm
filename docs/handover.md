@@ -3,8 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#959時点)
+## 最新状態(2026-12-16、#963時点)
 
+- #963: polarity-adjective false negative 修正(`つまらなかった` が negative event 誤判定で correction 不能——eval lemma exempt)。ai-chat #963/idXXX
+- #962: ほど approximation fusion 修正(`2時間ほど勉強した`→topic `ほど勉強`——approximation strip に ほど 追加)。ai-chat #962/idXXX
+- #961: み-noun negative corruption 修正(`休みなかった`→`休をみなかった` nonsense——lexical み-noun guard+existence lexicon 拡張)。ai-chat #961/idXXX
+- #960: clock-range copula fusion 修正(`3時から5時まで会議だった`——copula topic strip、residual は bare contraction scan leniency matcher 級)。ai-chat #960/idXXX
 - #959: bare adjective correction(`いや、つまらなかった`——eval lexicon EVAL_ADJ_LEXICON に共通化+slot rewrite)。ai-chat #959/id877
 - #958: particle-less topic eval(`昨日映画面白かった`——closed adj lexicon で boundary 機械的確定+bare wh-eval query `映画どうだった？` 拡張)。ai-chat #958/id876
 - #957: copula cost fusion(`ランチ1000円だった`→fused key write-ack lying——amount は surface content、index key は裸 noun)。ai-chat #957/id875

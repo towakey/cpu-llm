@@ -7415,6 +7415,60 @@ game959_ok = (
     and not any("餅つき楽しかった" in e for e in game959_idx.get("餅つき", []))
 )
 print("game959_eval_adjective_correction_ok:", game959_ok)
+
+# #960: clock-range copula fusion (`昨日3時から5時まで会議だった` indexed under fused key
+# `3時から5時まで会議` — write-ack lying). leading clock range stripped from the copula
+# topic; canonical stays verbatim so the range survives echoes
+post("昨日3時から5時まで線香花火大会だった")
+game960_exact = post("昨日3時から5時まで線香花火大会だった？")
+game960_wh = post("昨日線香花火大会は何だった？")
+game960_idx = srv.experience_index
+game960_ok = (
+    any("線香花火大会だった" in e for e in game960_idx.get("線香花火大会", []))
+    and "線香花火大会だった" in game960_exact
+    and "線香花火大会だった" in game960_wh
+)
+print("game960_clockrange_copula_ok:", game960_ok)
+
+# #961: み-noun negative corruption — `昨日休みなかった` misparsed as object `休` + verb
+# 見なかった producing nonsense canonical `昨日休をみなかった` (write-ack lying). lexical
+# み-nouns reject the negative-drop parse; existence-negative lexicon extended for 休み
+post("昨日休みなかった")
+game961_echo = post("昨日休みなかった？")
+game961_idx = srv.experience_index
+game961_ok = (
+    any("休みがなかった" in e for e in game961_idx.get("休み", []))
+    and not any("をみなかった" in e or "を見なかった" in e for es in game961_idx.values() for e in es if "休" in e)
+)
+print("game961_minoun_negative_ok:", game961_ok)
+
+# #962: ほど approximation fusion — `昨日2時間ほど勉強した` indexed under fused key
+# `ほど勉強` (write-ack lying). ほど is the same quantity-approximation class as
+# ぐらい/くらい/ばかり and joins the same strip
+post("昨日2時間ほど編み物した")
+game962_echo = post("昨日編み物した？")
+game962_idx = srv.experience_index
+game962_ok = (
+    any("編み物" in e and "ほど" not in k for k, es in game962_idx.items() for e in es if "編み物" in e)
+    and any("編み物した" in e for e in game962_idx.get("編み物", []))
+    and "編み物" in game962_echo
+)
+print("game962_hodo_approximation_ok:", game962_ok)
+
+# #963: polarity-adjective false negative — eval lemmas ending in なかった
+# (`つまらなかった`) are positive-polarity evaluative states, not negated events; the
+# negative-suffix heuristic blocked their corrections entirely
+post("昨日盆栽展つまらなかった")
+game963_corr = post("いや、面白かった")
+game963_echo = post("昨日盆栽展どうだった？")
+game963_idx = srv.experience_index
+game963_ok = (
+    game963_corr.startswith("はい")
+    and any("盆栽展面白かった" in e for e in game963_idx.get("盆栽展", []))
+    and "盆栽展面白かった" in game963_echo
+    and not any("盆栽展つまらなかった" in e for e in game963_idx.get("盆栽展", []))
+)
+print("game963_polarity_eval_correction_ok:", game963_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10064,6 +10118,10 @@ result = {
     "game957_copula_cost_fusion_ok": game957_ok,
     "game958_particleless_eval_ok": game958_ok,
     "game959_eval_adjective_correction_ok": game959_ok,
+    "game960_clockrange_copula_ok": game960_ok,
+    "game961_minoun_negative_ok": game961_ok,
+    "game962_hodo_approximation_ok": game962_ok,
+    "game963_polarity_eval_correction_ok": game963_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

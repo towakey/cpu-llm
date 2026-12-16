@@ -2056,6 +2056,11 @@ def event_is_negative(event):
     # `てない`/`ていない` are the casual negative-completion forms of the same non-occurrence
     # assertion (`宿題をやってないんだ`) — correction and positive-answer logic must treat them
     # as negative exactly like `やらなかった`, or positive queries deny memories that exist
+    # eval-lexicon lemmas ending in なかった are positive-polarity evaluative states, not
+    # negated events (`映画つまらなかった` asserts the movie WAS boring) — without the
+    # exemption every correction of a negative-content eval is blocked as "already negative"
+    if re.search(r"(?:つまらなかった|よくなかった|良くなかった|無事ではなかった)(?:んだ|の)?$", rest):
+        return False
     return bool(re.search(r"(?:ませんでした|ません|なかった|てない|ていない|でない|でいない)(?:んだ|の)?$", rest))
 
 
@@ -2665,6 +2670,11 @@ def parse_negative_drop_wo_write(normalized):
         if time_word is None or drop_wo.groupdict().get("quantity") or (drop_marker and drop_marker != "は"):
             return None
         raw_topic = drop_wo.group("topic")
+        # lexical み-noun guard: `休みなかった` is the existence negative `休み+なかった`, not
+        # object `休` + verb 見なかった — the noun reading dominates whenever topic+み is an
+        # established み-noun, and the object parse would echo nonsense canonicals
+        if negative_action in ("みなかった", "見なかった", "みませんでした", "見ませんでした") and (raw_topic + "み") in ("休み", "痛み", "望み", "頼み", "恵み", "悩み", "営み", "慈しみ", "憎しみ", "楽しみ", "悲しみ", "苦しみ"):
+            return None
         tsuke_resplit = _resplit_tsuke_compound(raw_topic, positive_action)
         if tsuke_resplit is None:
             continue
@@ -3395,7 +3405,7 @@ def _parse_event_write_impl(content):
     # frame grammars and the write corrupts (`昨日ぐらいを30分走った` with topic `ぐらい`).
     # stripping after a quantity noun is lossless for episodic memory: the duration stays
     # in the surface, the approximation is pragmatic hedging, not event content
-    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十]{1,3})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル))(?:ぐらい|くらい|ばかり)", lambda m: m.group(1), content)
+    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十]{1,3})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル))(?:ぐらい|くらい|ばかり|ほど)", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
@@ -3684,7 +3694,7 @@ def _parse_event_write_impl(content):
     # casual negative existence often drops が for concrete availability/resource nouns
     # (`在庫なかった`/`時間なかった`). unlike open morphology, this closed noun list cannot
     # collide with godan negative verbs (`行かなかった`)
-    existence_negative_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>商品|在庫|材料|卵|牛乳|パン|水|お金|時間|人手|席)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
+    existence_negative_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>商品|在庫|材料|卵|牛乳|パン|水|お金|時間|人手|席|休み|お休み)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
     if existence_negative_drop and not is_future_time_word(existence_negative_drop.group("time") or ""):
         topic = existence_negative_drop.group("topic")
         event = canonical_time_word(existence_negative_drop.group("time") or "") + topic + "が" + existence_negative_drop.group("negative")
@@ -4157,6 +4167,9 @@ def _parse_event_write_impl(content):
         cost_split = re.match(r"^(?P<noun>[^を、。が0-9０-９]{1,12}?)(?:[0-9０-９]+万?円)$", copula_topic)
         if cost_split:
             copula_topic = cost_split.group("noun")
+        clockrange_split = re.match(r"^(?:(?:午前|午後)?[0-9０-９]+時(?:半)?(?:から(?:(?:午前|午後)?[0-9０-９]+時(?:半)?まで)?))(?P<noun>[^を、。が0-9０-９]{1,12}?)$", copula_topic)
+        if clockrange_split:
+            copula_topic = clockrange_split.group("noun")
         # pure quantity topics (`3杯だった`/`3000円だった`/`2時間だった` without a subject) are
         # never standalone events — they surface when a bare count/amount correction misses
         # its target in crowded discourse and falls through to a write, creating a phantom

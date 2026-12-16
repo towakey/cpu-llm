@@ -6344,6 +6344,22 @@ game885_ok = (
     and "竹籠" in game885_echo and "覚えていません" not in game885_echo
 )
 print("game885_manner_adverb_ok:", game885_ok)
+
+# game886: temporal-period noun object corruption — bare `月末払った` canonicalized to
+# the impossible `月末を払った` (paying the month-end — write-ack lying). temporal-period
+# nouns are never objects of transitive verbs; the bare forms are casual time usage the
+# frames cannot yet resolve, so honest-None is the truthful floor. に-forms and compounds
+# (`月末の支払い`) unaffected. plus きっちり joining the movable manner-adverb core
+game886_ok = (
+    srv.parse_event_write("月末払った") is None
+    and srv.parse_event_write("月初払った") is None
+    and srv.parse_event_write("月末使った") is None
+    and srv.parse_event_write("月末に払った") is not None
+    and srv.parse_event_write("月末の支払いした") is not None
+    and srv.parse_event_write("きっちり牛乳買った") == ("牛乳", "牛乳をきっちり買った")
+    and srv.parse_event_write("家賃払った") == ("家賃", "家賃を払った")
+)
+print("game886_temporal_noun_guard_ok:", game886_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8911,6 +8927,7 @@ result = {
     "game883_teoku_obligation_ok": game883_ok,
     "game884_toka_dake_strip_ok": game884_ok,
     "game885_manner_adverb_ok": game885_ok,
+    "game886_temporal_noun_guard_ok": game886_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

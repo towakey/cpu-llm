@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #886: temporal-period noun object corruption 修正 + きっちり
+
+bare `月末払った`/`月初払った`/`年度末払った`/`月末使った` → canonical `月末を払った`
+(月末を支払う不可能日本語)—— write-ack lying。temporal-period noun は transitive
+verb の object になり得ない構造的前提で guard、に-form(`月末に払った`)と compound
+(`月末の支払い`)は影響なし。bare 形は casual time usage で frame が未 resolve なので
+honest-None が truthful floor(full coverage は time resolution 拡張の設計級)。
+きっちり を movable manner-adverb core に追加(速くと同じ class)。
+
+event suite 1491 bool keys false 0(game886 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #885: lead manner-adverb corruption class 修正
 
 `速く牛乳買った` → topic `速く牛乳` 融合、`速く泳いだ` → canonical `速くを泳いだ`

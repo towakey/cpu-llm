@@ -710,7 +710,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:[0-9]+|[一二三四五六七八九十])(?:回|杯|時間半|時間|分間|分半|分|キロメートル|キロ|km)"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -1472,7 +1472,11 @@ def canonical_event_topic(topic):
     # quantity/manner words as bare topic are always frame-mismatch corruption (`ゆっくり走らなかった`
     # putting ゆっくり in topic position) — the positive frames capture these in the quantity
     # group, so a bare-topic hit never happens on a correct parse
-    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "速く", "遅く", "おそく", "ゆっくり", "ぐっすり", "そっと", "こっそり", "急いで", "また"):
+    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "速く", "遅く", "おそく", "ゆっくり", "ぐっすり", "そっと", "こっそり", "急いで", "きっちり", "また"):
+        return None
+    # temporal-period nouns as bare object are always time-adjunct frame-mismatch
+    # corruption (`月末払った` -> `月末を払った` impossible object)
+    if topic in ("月末", "月初", "年度末", "週明け", "年明け", "年末", "週末"):
         return None
     # comma-less correction openers fuse into the object (`いや映画見た` -> topic `いや映画`):
     # no noun legitimately starts with these interjections, so the topic is always opener fusion.

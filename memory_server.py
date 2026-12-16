@@ -3009,6 +3009,9 @@ def parse_event_write(content):
     # natural query reaches. no valid topic noun ends in bare の
     if parsed and parsed[0].endswith("の") and len(parsed[0]) > 1 and parsed[0][:-1] in parsed[1]:
         parsed = (parsed[0][:-1], parsed[1])
+    tara_prefix = parsed and re.match(r"^[^をはがにへ？\s、。]{2,12}?(?:ったら|たら)(?P<rest>.+)$", parsed[0])
+    if tara_prefix and tara_prefix.group("rest") in parsed[1]:
+        parsed = (tara_prefix.group("rest"), parsed[1])
     # emphasis/degree intensifiers fused into topics — `めちゃ沖縄行きたい` indexed under
     # `めちゃ沖縄`, mid-position `沖縄マジ行きたい` under `沖縄マジ` (write-ack lying) at
     # every position the frame-internal object strips miss. the established contract is
@@ -3016,7 +3019,7 @@ def parse_event_write(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
@@ -3066,6 +3069,7 @@ def _parse_event_write_impl(content):
             prev_content = content
             content = re.sub(r"(?:よ|ね|わ|ぞ|ぜ|の)(。?)$", r"\g<1>", content)
     content = re.sub(r"なきゃいけない", "なきゃ", content)
+    content = re.sub(r"^いつかは?[、]?", "", content)
     content = re.sub(r"なくっ?ちゃ(。?)$", r"なきゃ\g<1>", content)
     content = re.sub(r"((?:たい|なきゃ|ないと))(?:んだけど|んです|んだ)(。?)$", r"\g<1>\g<2>", content)
     content = re.sub(r"((?:なきゃ|ないと))な(。?)$", r"\g<1>\g<2>", content)

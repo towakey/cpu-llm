@@ -6262,6 +6262,23 @@ game880_ok = (
     and "砥石" in game880_echo and "覚えていません" not in game880_echo
 )
 print("game880_trailing_no_stem_ok:", game880_ok)
+
+# game881: occasion/conditional adjunct fusion — `有給でX`/`暇なときX`/`給料出たらX` are
+# occasion/conditional adjuncts, never part of the topic noun, but they fused into index
+# keys (`有給で沖縄`/`お金貯まったら沖縄`) — write-ack lying. enum strips for the fixed
+# forms, a guarded regex for the open-ended たら-conditional series (no valid topic noun
+# contains a conditional clause; たらい-style nouns are protected by the prefix minimum),
+# and a normalization strip for leading いつか
+post("給料出たら印鑑買わなきゃ")
+game881_echo = post("印鑑買わなきゃ？")
+game881_ok = (
+    srv.parse_event_write("給料出たら印鑑買わなきゃ") == ("印鑑", "給料出たら印鑑買わなきゃ")
+    and srv.parse_event_write("有給で沖縄行きたい") == ("沖縄", "有給で沖縄行きたい")
+    and srv.parse_event_write("いつか沖縄行きたい") == ("沖縄", "沖縄行きたい")
+    and srv.parse_event_write("たらい買わなきゃ") == ("たらい", "たらい買わなきゃ")
+    and game881_echo == "給料出たら印鑑買わなきゃ。"
+)
+print("game881_occasion_adjunct_ok:", game881_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -8824,6 +8841,7 @@ result = {
     "game878_recall_opener_ok": game878_ok,
     "game879_cancel_adjunct_ok": game879_ok,
     "game880_trailing_no_stem_ok": game880_ok,
+    "game881_occasion_adjunct_ok": game881_ok,
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,
     "game849_commaless_opener_ok": game849_ok,

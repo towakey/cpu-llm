@@ -5682,6 +5682,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #881: occasion/conditional adjunct fusion 修正
+
+`有給で沖縄行きたい`/`暇なときX`/`給料出たらX` —— occasion/conditional adjunct が
+topic に融合し write-ack lying。固定形は enum strip、open-ended な たら-conditional
+系列は guarded regex(`^[^...]{2,12}?(?:ったら|たら)` + canonical-containment、prefix
+最小長で たらい 等の noun を保護——fixture pin で検証)。leading いつか は normalization
+strip(vague-future noise)。topic noun は conditional clause を含まない構造的前提が
+安全根拠。
+
+event suite 1486 bool keys false 0(game881 追加)、correction false 0、count false 0、
+realworld FAIL 0、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #880: trailing-の fragment + キャンセルし stem
 
 `歯医者の予約しなきゃ` —— stem matching で object tail に possessive の が残留し topic

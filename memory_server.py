@@ -721,6 +721,10 @@ EVENT_COMPANION_WORDS = (
     # kanji variants (`幼馴染` — the list already had ひらがな 幼なじみ) and collective
     # relations (`両親`/`兄弟`/`姉妹`/`同期`/`親戚`) — high-frequency in real speech
     "幼馴染", "同期", "両親", "兄弟", "姉妹", "親戚",
+    # kanji-form relatives — いとこ was present but the kanji series was not, and
+    # leading-companion strips key off this list: `従兄と映画を見た` fused the whole
+    # companion into the topic (write-ack corruption)
+    "従兄", "従弟", "従姉", "従妹", "義兄", "義弟", "義姉", "義妹", "義父", "義母", "義理の兄", "義理の弟", "義理の姉", "義理の妹",
     # parent-community relations — constant in child-rearing households
     "ママ友", "パパ友", "近所の人", "ご近所さん",
 )
@@ -6769,7 +6773,23 @@ def parse_event_correction(content):
         # object — without this the object-replace path rewrote `映画を見た` into
         # `3000円を見た` (meaning-inversion corruption) whenever the cost-insert gate above
         # declined. honest fallback beats corruption
-        quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L|万?円)", new_object)
+        # person-count correction (`いや、一人だった` after `友達と映画を見た`): the count is a
+        # companion claim, never an object — rewrite the companion adjunct `Xと` to `X人で`.
+        # without this the object-replace path below rewrote `映画` into `一人` — total
+        # meaning-inversion corruption that left the memory unreachable by every query.
+        # conservative: only when a companion adjunct exists to rewrite; otherwise the
+        # counter guard below rejects the replacement and the correction falls honest-None
+        person_count = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十]{1,2})人(?:だけ|のみ)?", new_object)
+        if person_count and bare_object_event:
+            pc_companion = re.search(r"[^をはがにへ、。]{1,10}と", bare_object_event[len(event_time_prefix(bare_object_event)):])
+            if pc_companion:
+                pc_prefix = event_time_prefix(bare_object_event)
+                pc_rest = bare_object_event[len(pc_prefix):]
+                pc_new_rest, pc_subs = re.subn(r"[^をはがにへ、。]{1,10}と", new_object.replace("だけ", "").replace("のみ", "") + "で", pc_rest, count=1)
+                if pc_subs:
+                    pc_dates = sorted(event_date_counts(bare_object_event))
+                    return "event_rewrite", topic_for_event(bare_object_event) or "", bare_object_event, pc_prefix + pc_new_rest, pc_dates[-1] if pc_dates else None
+        quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L|万?円)", new_object)
         if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object:
             old_event = bare_object_event
             topic = topic_for_event(old_event)

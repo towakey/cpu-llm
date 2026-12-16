@@ -5682,6 +5682,26 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-16 #905: person-count companion correction+kanji 親族 lexicon
+
+chaos probe で発見2件:
+
+1. **`いや、一人だった` companion-count correction corruption**(user-listed backlog 残件):
+   `昨日友達と映画を見た` に対する人数訂正が object_replace path に横取りされ、
+   object `映画` を `一人` に書き換える完全な meaning-inversion corruption——
+   全 query から到達不能になっていた。人数は object ではなく companion 主張なので
+   companion adjunct(`Xと`)を `X人で` に書き換える専用 path を追加。companion adjunct
+   がない event では conservative に honest-None(挿入は解釈を invent するため)。
+   quantity_object guard にも `人` を追加し二重防御。
+
+2. **leading companion fusion の lexicon 不整合**: EVENT_COMPANION_WORDS に いとこ は
+   あったが漢字 series(従兄/従弟/従姉/従妹/義兄等)がなく、`昨日従兄と毛糸を編んだ` が
+   topic `従兄と毛糸` に融合する write-ack corruption。lexicon 拡張で根治——
+   canonical reorder(`昨日毛糸を従兄と編んだ`)が正しく発動。
+
+event suite 1509 bool keys false 0(game905 追加)、correction false 0、count false 0、
+realworld 82/82、crowding 20/20+7/7、weekmonth false 0、reliability ALL PASSED、scaling 49/49。
+
 ## 2026-12-16 #904: bare weekday write 開通(normalization 層の に 挿入)+weekday-compound 設計転換
 
 chaos probe で `土曜実家に帰る`/`土曜映画を見た` の bare weekday write が

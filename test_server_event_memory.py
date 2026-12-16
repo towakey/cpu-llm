@@ -6664,6 +6664,26 @@ post("土曜耳掻買った")
 game904_echo = post("耳掻買った？")
 game904_ok = game904_parse and "耳掻" in game904_echo and "土曜耳掻" not in game904_echo
 print("game904_bare_weekday_write_ok:", game904_ok)
+
+# game905: person-count companion correction (`いや、一人だった` after `XとYを編んだ`) —
+# the count is a companion claim, never an object. before the fix the object-replace path
+# rewrote `毛糸` into `一人` — meaning-inversion corruption that made the memory unreachable
+# by every query. now the companion adjunct is rewritten (`従兄と` → `一人で`) and the memory
+# echoes truthfully; no-companion events must stay honest-None rather than corrupt
+post("昨日従兄と毛糸を編んだ")
+post("いや、一人だった")
+game905_echo = post("昨日毛糸を編んだ？")
+post("昨日領収書を整理した")
+game905_nocomp_ack = post("いや、一人だった")
+game905_nocomp_echo = post("昨日領収書を整理した？")
+game905_ok = (
+    "一人で" in game905_echo
+    and "毛糸" in game905_echo
+    and "従兄と" not in game905_echo
+    and "領収書" in game905_nocomp_echo
+    and "一人" not in game905_nocomp_echo
+)
+print("game905_companion_count_correction_ok:", game905_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -9258,6 +9278,7 @@ result = {
     "game901_amount_correction_ok": game901_ok,
     "game902_honorific_recipient_ok": game902_ok,
     "game904_bare_weekday_write_ok": game904_ok,
+    "game905_companion_count_correction_ok": game905_ok,
 
     "game851_connection_negative_ok": game851_ok,
     "game850_composite_place_ok": game850_ok,

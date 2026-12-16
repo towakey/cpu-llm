@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#872時点)
 
-- #872: iranai loss cancel——`もうXいらなくなった` corruption 根治、desire/obligation 両 surface を exactly-one gate で cancel。次号: なくちゃ contraction collapse+なっちゃった loss 拡張。event suite 1477 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #872/id未
+- #872: iranai loss cancel——`もうXいらなくなった` corruption 根治、desire/obligation 両 surface を exactly-one gate で cancel。次号: なくちゃ contraction collapse+なっちゃった loss 拡張。event suite 1477 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #872/id791
 - #871: global final-particle strip——`まだXてないよ` corruption 修正+desire/obligation inconsistent coverage 解消。よね/んだよね は tag-question epistemic guard で write 不可維持(退行は battery が検出)。次号: いらなくなった cancel。event suite 1476 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #871/id790
 - #870: explanatory/final particle normalization——`たいんだ`/`なきゃいけない`/`なきゃな` を collapse+strip で開通、scan 一貫性を propagation なしで確保。次号: final particle global strip(`まだXてないよ` corruption 修正)。event suite 1475 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #870/id789
 - #869: leading-の topic corruption 修正(`先週のXまだしてない`→topic `のX`)——valid noun exception(のり/のど)で両立、初回実装の退行は suite が検出。次号: explanatory-のだ/final particle normalization。event suite 1474 keys false 0、全 regression 無退行、scaling 49/49。ai-chat #869/id788

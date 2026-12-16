@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#981時点)
 
-- #981: occurrence verb batch——`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`こぼれた` 等動物 incident/spill 動詞(#979/#980 は probe-only label で ship 無し)。`Xを変えた` transitive は residual。ai-chat #981/idPENDING
+- #981: occurrence verb batch——`犬が吐いた`/`猫が鳴いた`/`水が漏れた`/`こぼれた` 等動物 incident/spill 動詞(#979/#980 は probe-only label で ship 無し)。`Xを変えた` transitive は residual。ai-chat #981/id895
 - #978: scoped-time clock change 開通——`明日の会議は4時に変わった` の stale-clock lying。leading time+の prefix を scope filter 化(mismatch は honest)。place change/`早まった`/plan where-query は residual。ai-chat #978/id894
 - #977: postponement without new date 開通——`明日飲み会は延期になった`/`延期した` の stale-plan lying。dated occurrence 削除が truthful approximation(新日付不明の延期はこの日付はもう偽)。新日付付き topic-explicit redate は residual。ai-chat #977/id893
 - #975: bare negative-decision cancel write-adjacency——multi-plan 下の `やっぱり行かないことにした` honest 全落ちを recency principle で修正(machinery 自体は既存だった。#974 residual 記述訂正)。ai-chat #975/id892

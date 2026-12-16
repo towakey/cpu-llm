@@ -5718,7 +5718,7 @@ bump(`今日に変わった` が today の正しい形)。explicit date は deli
 
 ## 2026-12-16 #940: 呑/飲 orthographic variant unification
 - `ビール呑んだ` write→`ビール飲んだ？` query が surface exact mismatch で fallback——#937 で lexicon 開通したが script 統一が無く cross-script recall miss(観/見 と同じ lying-class)。godan-mu 語尾の lookahead で 呑→飲 統一(呑気等の compound は語尾に該当しないので無影響)
-- ai-chat #940/idXXX
+- ai-chat #940/id858
 
 ## 2026-12-16 #939: implicit clock correction lying-class
 - chaos probe で write-ack lying 確定: `昨日9時に退社した` 記録後の `いや、10時に退社した` が correction pipeline 未認識で phantom NEW write(implicit-today binding)に堕落——元 memory 残存+wrong-date 重複の二重 corruption。index 実体検証で `{退社: [昨日9時に退社した, 今日10時に退社した]}` を確認。exactly-one same-topic same-verb different-clock match で token_rewrite する修正——対象不在時は従来通り(documented residual)。`それX時に変わった`(#898)/`X時じゃなくてY時`(#900)に続く clock correction 3 shape 目の closure

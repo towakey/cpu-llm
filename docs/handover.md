@@ -6,7 +6,7 @@
 ## 最新状態(2026-12-16、#941時点)
 
 - #941: timed cost query misleading denial(cost filter 空時に全経験 denial——cost 特化 denial 化)。ai-chat #941/idXXX
-- #940: 呑/飲 orthographic unification(`呑んだ` write→`飲んだ？` query miss——観/見と同じ lying-class)。ai-chat #940/idXXX
+- #940: 呑/飲 orthographic unification(`呑んだ` write→`飲んだ？` query miss——観/見と同じ lying-class)。ai-chat #940/id858
 - #939: implicit clock correction lying-class(`いや、10時に退社した`→phantom write 二重 corruption——token_rewrite で根治)。ai-chat #939/id857
 - #938: 出かける steal corruption(`渋谷出かけた`→`渋谷出をかけた` nonsense——object frame steal)。ai-chat #938/id856
 - #937: variant-kanji verb batch(`ビール呑んだ`/`タバコ吸った`/`プレゼント贈った`——lexicon 未登録)。ai-chat #937/id855

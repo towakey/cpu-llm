@@ -7816,6 +7816,35 @@ game988_ok = (
     and bool(re.search(r"[0-9]+月15日", srv.parse_event_write("15日に染物した")[1]))
 )
 print("game988_bare_monthday_ok:", game988_ok)
+
+# #989: quantity-modifier fusion — `1時間以上勉強した`/`5分だけ昼寝した` fused the
+# modifier into garbage topics `以上勉強`/`だけ昼寝` (write-ack lying) because the
+# approximative strip only knew ぐらい/くらい/ばかり/ほど. 以上/だけ/未満 join the strip,
+# same nuance-loss contract
+post("昨日1時間以上弓道した")
+game989_echo = post("昨日弓道した？")
+game989_ok = (
+    any("弓道" in e for e in srv.experience_index.get("弓道", []))
+    and "弓道" in game989_echo
+    and srv.parse_event_write("昨日5分だけ仮眠した") == ("仮眠", "昨日5分仮眠した")
+    and not any("以上" in k or "だけ" in k for k in srv.experience_index if not k.startswith("__"))
+)
+print("game989_quantity_modifier_ok:", game989_ok)
+
+# #990: quantity-suffix fusion systematic batch — suffix fuzz found `30分程度走った` inverted
+# to nonsense `程度を30分走った` and 近く/も/きっかり/余り/あまり/ぴったり/弱 fusing into
+# garbage topics — one strip-list extension covers the whole modifier class (the quantity
+# prefix requirement keeps sentence-adverb あまり/も safe)
+post("昨日3時間も木工した")
+game990_echo = post("昨日木工した？")
+game990_ok = (
+    any("木工" in e for e in srv.experience_index.get("木工", []))
+    and "木工" in game990_echo
+    and srv.parse_event_write("昨日30分程度走った") == ("走り", "昨日30分走った")
+    and srv.parse_event_write("昨日1時間きっかり仮眠した") is not None
+    and not any(x in k for k in srv.experience_index if not k.startswith("__") for x in ("程度", "近く", "きっかり", "余り", "あまり", "ぴったり"))
+)
+print("game990_quantity_suffix_batch_ok:", game990_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10491,6 +10520,8 @@ result = {
     "game986_nanka_plan_query_ok": game986_ok,
     "game987_uncertainty_fact_ok": game987_ok,
     "game988_bare_monthday_ok": game988_ok,
+    "game989_quantity_modifier_ok": game989_ok,
+    "game990_quantity_suffix_batch_ok": game990_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

@@ -3482,7 +3482,7 @@ def _parse_event_write_impl(content):
     # frame grammars and the write corrupts (`昨日ぐらいを30分走った` with topic `ぐらい`).
     # stripping after a quantity noun is lossless for episodic memory: the duration stays
     # in the surface, the approximation is pragmatic hedging, not event content
-    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十]{1,3})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル))(?:ぐらい|くらい|ばかり|ほど)", lambda m: m.group(1), content)
+    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb

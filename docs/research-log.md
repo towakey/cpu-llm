@@ -5726,6 +5726,30 @@ topic `映画は最悪` corruption——最高だった の自然な negative pa
 person-experiencer guard 発火時に topic_eval=None のまま後続 elif が crash し suite
 500 で検出。chain 内挿入は構造を必ず確認する。
 
+## 2026-12-16 #990: quantity-suffix fusion systematic batch
+
+#989 の suffix fuzz を系統化し modifier class を一括開拓: `30分程度走った` は inversion
+nonsense `程度を30分走った`、`30分余り` も同型 inversion。近く/も/きっかり/あまり/
+ぴったり/弱 は garbage topic 融合。いずれも write-ack lying——quantity prefix 必須の
+strip なので sentence-adverb あまり/も は無傷。`5分ぐらいしか寝てない` negative は
+honest-None(coverage marginal)。
+
+教訓: modifier strip は class として fuzz すると inversion/fusion が一括で見つかる——
+単発 probe より suffix 列×quantity prefix の systematic 列挙が効率的。
+
+unit 側の fuzz でも 円/リットル/グラム 欠落と漢数字 百千万 欠落を検出し同じ strip に追加——
+`千円以上使った` の money fusion も解消。
+
+## 2026-12-16 #989: quantity-modifier fusion strip
+
+`昨日1時間以上勉強した`/`昨日5分だけ昼寝した` が modifier を融合し garbage topic
+`以上勉強`/`だけ昼寝` に index(write-ack lying)——approximative strip は
+ぐらい/くらい/ばかり/ほど のみ認識していた。以上/だけ/未満 を同じ nuance-loss
+contract で strip に追加。
+
+時刻表現 probe は総じて強い: range(`9時から5時まで`)/午後 clock/半/approximate は
+pass——quantity modifier のみ発見。
+
 ## 2026-12-16 #988: bare monthless date resolution
 
 `25日に歯医者行く` が honest 全落ち——月なし bare N日 は EVENT_TIME_PATTERN 未対応

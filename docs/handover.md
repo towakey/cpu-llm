@@ -3,13 +3,15 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#988時点)
+## 最新状態(2026-12-16、#990時点)
 
 - backlog: duplicate-write count inflation——同一 canonical の再 write は write_experience_event で count increment される設計(repetition counting、count suite が依存)だが、casual variant 再報告(`見たわ`/`見たの`/`見たんだ` で4回 inflate 実証)は re-report であり repetition ではない——discourse-aware re-report detection(近接再言及は強調)が必要な design-level。`3時間2回` duration+count fusion surface の nonsense 化も同根
 - backlog: arrangement write semantics——`明日美容院予約入れた` は composite topic `美容院予約` 融合+canonical `を入れる予定` plan-inversion(past completion の arrangement が plan-to-book 化)。真の意味は「明日美容院の予定がある」だが arrangement frame の設計限界。`明日映画見た` 等の一般 future+past mismatch は guard 済みで本件は arrangement 動詞のみ——design-level
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - backlog: excess-form plain query leniency——`昨日ビール飲みすぎた` の memory が `昨日ビール飲んだ？` plain query に到達しない(excess-form query は到達)。excess は plain action を含意するが godan stem→past 復元が曖昧で design 級。三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption
+- #990: quantity-suffix fusion systematic batch——`30分程度`/`余り` inversion nonsense+近く/も/きっかり/あまり/ぴったり/弱 fusion を strip 一括拡張で根治。ai-chat #990/idPENDING
+- #989: quantity-modifier fusion——`1時間以上勉強`/`5分だけ昼寝` の garbage topic `以上勉強`/`だけ昼寝` write-ack lying を strip 拡張で根治。ai-chat #989/idPENDING
 - #988: bare monthless date——`25日に歯医者行く` を direction-dependent 月推論で開通(bare weekday と同 contract、に-marked のみ)。ai-chat #988/id901
 - #987: uncertainty-marker fact pollution——`カレーかな` が value 融合 store+append される truthfulness violation を terminal かな/かしら reject で修正。ai-chat #987/id900
 - #986: casual indefinite pronoun plan query——`明日なんかある？` が yes/no parser intercept で misleading denial(lying-class)だったのを interrogative exclusion 追加で修正。ai-chat #986/id899

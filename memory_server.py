@@ -567,6 +567,11 @@ def favorite_fact_parts(content):
         return None
     if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい)", value):
         return None
+    # terminal かな/かしら is self-directed uncertainty (`好きな食べ物はカレーかな`) — storing
+    # the value asserts as fact what was offered as a guess, and the marker fuses into the
+    # stored surface (`カレーかなです`). end-anchored so かなしい/かなり mid-word are safe
+    if re.search(r"(?:かな|かしら)[。!！]?$", value):
+        return None
     for copula in ("ですよ", "である", "です", "だよ", "だ"):
         if value.endswith(copula):
             value = value[:-len(copula)]

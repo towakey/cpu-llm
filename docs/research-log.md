@@ -5726,6 +5726,22 @@ topic `映画は最悪` corruption——最高だった の自然な negative pa
 person-experiencer guard 発火時に topic_eval=None のまま後続 elif が crash し suite
 500 で検出。chain 内挿入は構造を必ず確認する。
 
+## 2026-12-16 #987: uncertainty-marker fact pollution
+
+fact path probe で発見: `好きな食べ物はカレーかな` が value `カレーかな` として store
+され(marker が surface に融合し `カレーかなです` と echo)+既存 value に append——
+uncertainty を fact として主張する truthfulness violation。かも/と思う/はず/らしいは
+既に reject 済みで terminal かな/かしら だけ漏れていた。end-anchor で かなしい/かなり
+mid-word を保護。
+
+運用メモ: fixture の fact topic は event noun と異なり値が accumulate するため既存
+fixture との衝突が致命的——`好きな飲み物` はほうじ茶→緑茶 correction chain で既使用。
+topic 衝突は echo pin で false 確定するため count 0 topic を使う(今回は汁物)。
+
+副次確認: casual sentence-enders(わ/の/んだ)は全て開通済み、関西 `見とった`/`見たで`・
+volitional 裸形 `見よ` は honest-None(coverage marginal)。fact correction `いや、やっぱりX`
+は honest-None(coverage)。
+
 ## 2026-12-16 #986: casual indefinite pronoun plan query(misleading denial)
 
 query-side probe で発見: `明日なんかある？` が yes/no plan parser に intercept され

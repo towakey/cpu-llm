@@ -7787,6 +7787,20 @@ game986_ok = (
     and srv.parse_time_query("明日なんかある？") is not None
 )
 print("game986_nanka_plan_query_ok:", game986_ok)
+
+# #987: uncertainty-marker fact pollution — `好きな食べ物はカレーかな` stored `カレーかな`
+# as a fact value (marker fused into the surface, echoed as `カレーかなです`) and appended
+# it beside the existing value — guessing is not knowing. terminal かな/かしら is now
+# rejected like かも/と思う; end-anchored so かなしい/かなり mid-word values are safe
+post("好きな汁物は豚汁です")
+post("好きな汁物は豚汁かな")
+game987_echo = post("好きな汁物は？")
+game987_ok = (
+    game987_echo.strip() == "豚汁です。"
+    and srv.favorite_fact_parts("好きな汁物は豚汁かな") is None
+    and srv.favorite_fact_parts("好きな汁物は豚汁です") == ("汁物", "豚汁")
+)
+print("game987_uncertainty_fact_ok:", game987_ok)
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10460,6 +10474,7 @@ result = {
     "game984_multisentence_eval_ok": game984_ok,
     "game985_intensifier_eval_ok": game985_ok,
     "game986_nanka_plan_query_ok": game986_ok,
+    "game987_uncertainty_fact_ok": game987_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

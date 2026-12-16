@@ -5,7 +5,7 @@
 
 ## 最新状態(2026-12-16、#973時点)
 
-- #973: write-side negative eval corruption 根治——`映画を面白くなかった` nonsense canonical を write 対応で解消+flip-flop chain 修正(negativity guard が eval adjective 自体の否定形を誤認し逆方向 correction を阻挡)。ai-chat #973/idPENDING
+- #973: write-side negative eval corruption 根治——`映画を面白くなかった` nonsense canonical を write 対応で解消+flip-flop chain 修正(negativity guard が eval adjective 自体の否定形を誤認し逆方向 correction を阻挡)。ai-chat #973/id891
 - #972: negative eval correction 開通——`いや、面白くなかった` が honest 全落ちで stale positive eval echo(#959 residual closure)。機械派生 negative lexicon は correction-path 限定(write-side は design-level 維持)。pre-existing 発見: write-side negative eval は honest ですらなく object frame corruption `映画を面白くなかった`——backlog 記載。ai-chat #972/id890
 - #971: 朝方 composite time fusion 修正——`今朝方目が覚めた`→garbage key `方目`(write-ack lying)。EVENT_TIME_WORDS composite-first ordering+day_offset daypart strip。`夕方` composite は既存 daypart 基盤と衝突し documented residual。ai-chat #971/id889
 - #970: colloquial family companion fusion 修正(`嫁と買い物行った`/`旦那と出かけた`→`旦那とに` nonsense——companion lexicon に colloquial register 追加)。ai-chat #970/id888

@@ -1361,6 +1361,40 @@ EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 
+PURPOSE_MASU_STEMS = tuple(sorted({action[:-2] for action in EVENT_DROP_WO_FUTURE_ACTIONS if action.endswith("ます")}, key=len, reverse=True))
+PURPOSE_LEXICAL_ACTIVITY_NOUNS = {"花見", "お花見", "月見", "お月見", "雪見", "お使い", "見送り", "お見送り", "落書き", "立ち飲み", "立ち食べ", "見聞き"}
+
+
+def valid_purpose_object_stem(object_topic, stem):
+    # time/place-activity compounds (`昼飲み`/`夏休み`) are not object+purpose splits:
+    # canonicalizing them as `昼を飲みに行く` asserts nonsense. the bare honorific お is
+    # likewise never an object (`お使い`)
+    if stem == "休み" or object_topic == "お":
+        return False
+    if re.fullmatch(r"(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|春|夏|秋|冬)", object_topic):
+        return False
+    if stem in ("飲み", "呑み") and object_topic in ("家", "宅", "外"):
+        return False
+    return True
+
+
+def split_purpose_movement_topic(topic):
+    if topic in PURPOSE_LEXICAL_ACTIVITY_NOUNS:
+        return None
+    for stem in PURPOSE_MASU_STEMS:
+        if not topic.endswith(stem):
+            continue
+        object_topic = topic[:-len(stem)]
+        if not object_topic:
+            continue
+        # one-kanji object+one-mora stem activities (`花見`) are lexical nouns, not object splits
+        if len(object_topic) == 1 and len(stem) == 1:
+            continue
+        if not valid_purpose_object_stem(object_topic, stem):
+            continue
+        return object_topic, stem
+    return None
+
 
 EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
@@ -2197,12 +2231,20 @@ def split_event_action_quantity(action):
     return quantity, adjunct, bare
 
 
+def purpose_movement_action_surface(adjunct, bare):
+    purpose = re.search(r"(?:" + "|".join(PURPOSE_MASU_STEMS) + r")に$", adjunct or "")
+    if purpose and re.fullmatch(MOVEMENT_VERB_FUTURE + r"(?:予定)?", bare or ""):
+        return purpose.group(0) + bare
+    return None
+
+
 def future_object_event_action(topic, event):
     rest = event[len(event_time_prefix(event)):]
     for particle in ("を", "に", "へ"):
         marker = topic + particle
         if marker in rest:
-            return split_event_action_quantity(rest.rsplit(marker, 1)[1])[2]
+            _quantity, adjunct, bare = split_event_action_quantity(rest.rsplit(marker, 1)[1])
+            return purpose_movement_action_surface(adjunct, bare) or bare
     return None
 
 
@@ -2743,10 +2785,13 @@ def polite_future_casual_forms(action):
         forms.append(mapped)
     if action.endswith("ます") and action not in ("します", "あります", "います", "やります"):
         stem = action[:-len("ます")]
-        if not stem.endswith("し"):
+        teki_roundtrip = stem.endswith("てき")
+        if teki_roundtrip:
+            forms.append(stem[:-len("てき")] + "てくる")
+        if not stem.endswith("し") and not teki_roundtrip:
             forms.append(stem + "る")
         godan_ending = MASU_GODAN_DICTIONARY_ENDINGS.get(stem[-1:] or "")
-        if godan_ending:
+        if godan_ending and not teki_roundtrip:
             forms.append(stem[:-1] + godan_ending)
         if action.endswith("します"):
             noun = action[:-len("します")]
@@ -4866,6 +4911,13 @@ def _parse_event_write_impl(content):
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
+        purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
+        if purpose_split:
+            object_topic, purpose_stem = purpose_split
+            object_topic = canonical_event_topic(object_topic)
+            if object_topic is not None:
+                event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + object_topic + "を" + purpose_stem + "に" + movement.group("action")
+                return object_topic, event
         event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + movement.group("action")
         return topic, event
     if "を" not in normalized and "へ" not in normalized:
@@ -5197,6 +5249,13 @@ def parse_movement_future_write(normalized):
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     quantity = match.groupdict().get("quantity") or ""
+    purpose_split = split_purpose_movement_topic(topic) if match.group("particle") == "に" else None
+    if purpose_split:
+        object_topic, purpose_stem = purpose_split
+        object_topic = canonical_event_topic(object_topic)
+        if object_topic is not None:
+            event = canonical_time_word(match.group("time") or "", future=True) + event_adjunct_from_match(match) + quantity + object_topic + "を" + purpose_stem + "に" + action
+            return object_topic, event
     event = canonical_time_word(match.group("time") or "", future=True) + event_adjunct_from_match(match) + quantity + topic + match.group("particle") + action
     return topic, event
 
@@ -10093,6 +10152,22 @@ def parse_future_yesno_plan_query(content):
     polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
     if polite_terminal:
         content = re.sub(r"か[?？]?$", "？", content)
+    purpose_query = re.fullmatch(
+        r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?"
+        r"(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<objp>を)?(?P<stem>" + "|".join(PURPOSE_MASU_STEMS) + r")に"
+        r"(?P<movement>" + MOVEMENT_VERB_FUTURE + r")(?:予定)?(?:の)?[?？]",
+        content,
+    )
+    if purpose_query:
+        purpose_object = purpose_query.group("object")
+        purpose_stem = purpose_query.group("stem")
+        if purpose_object in ("何", "なに", "誰", "どこ", "いつ"):
+            return None
+        # lexical activity nouns (`お花見に行く`) stay movement events; object-purpose
+        # writes canonicalize with を, so the fused query needs the same boundary
+        lexical_activity = purpose_object + purpose_stem in PURPOSE_LEXICAL_ACTIVITY_NOUNS or (len(purpose_object) == 1 and len(purpose_stem) == 1) or not valid_purpose_object_stem(purpose_object, purpose_stem)
+        if purpose_query.group("objp") or not lexical_activity:
+            return purpose_query.group("time"), purpose_object, purpose_stem + "に" + purpose_query.group("movement")
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",

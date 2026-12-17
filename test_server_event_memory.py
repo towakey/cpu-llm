@@ -3558,7 +3558,7 @@ game721_ok = (
     srv.parse_event_write("うっかり映画見ちゃった") == ("映画", "映画を見た")
     and srv.parse_event_write("なんとなく映画見た") == ("映画", "映画を見た")
     and srv.parse_event_write("せっかく映画見た") == ("映画", "映画を見た")
-    and srv.parse_event_write("わざわざ映画見に行った") == ("映画見", "映画見に行った")
+    and srv.parse_event_write("わざわざ映画見に行った") == ("映画", "映画を見に行った")
     and "SF映画を見た" in game721_echo
 )
 print("game721_ok:", game721_ok, repr(game721_echo))
@@ -8306,6 +8306,69 @@ game1006_ok = (
 )
 print("game1006_excess_plain_entailment_ok:", game1006_ok)
 
+
+# #1007: wo-drop purpose movement — `映画見に行く` is object+masu-stem purpose, not a
+# destination named `映画見`. split with the same stem lexicon as casual object futures,
+# while lexical activity nouns (`お花見`/`お使い`) stay movement destinations
+fallback1007 = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+planless1007 = "その予定は覚えていません。"
+post("明日白磁皿見に行く")
+game1007_future_full = post("明日白磁皿を見に行く？")
+game1007_future_fused = post("明日白磁皿見に行く？")
+game1007_future_timeless = post("白磁皿を見に行く？")
+game1007_future_polite = post("明日白磁皿を見に行きますか？")
+game1007_future_plain_guard = post("明日白磁皿を見る？")
+post("明日黒釉皿を見に行ってきます")
+game1007_roundtrip_casual = post("明日黒釉皿を見に行ってくる？")
+game1007_roundtrip_polite = post("明日黒釉皿を見に行ってきますか？")
+game1007_roundtrip_fused = post("黒釉皿見に行ってくる？")
+game1007_roundtrip_base_guard = post("明日黒釉皿を見に行く？")
+post("明日硯箱見に行ってくる")
+game1007_cross_polite = post("明日硯箱を見に行ってきますか？")
+game1007_cross_fused_polite = post("明日硯箱見に行ってきますか？")
+game1007_cross_base_guard = post("明日硯箱を見に行く？")
+post("明日家飲みに行く")
+game1007_lexical_drink = post("明日家飲みに行く？")
+post("明日夏休みに帰る")
+game1007_lexical_vacation = post("明日夏休みに帰る？")
+post("昨日藍染反物見に行った")
+game1007_past_full = post("昨日藍染反物を見に行った？")
+game1007_past_fused = post("藍染反物見に行った？")
+game1007_past_plain_guard = post("昨日藍染反物を見た？")
+game1007_parse_ok = all((
+    srv.parse_event_write("明日白磁皿見に行く") == ("白磁皿", "明日白磁皿を見に行く予定"),
+    srv.parse_event_write("昨日藍染反物見に行った") == ("藍染反物", "昨日藍染反物を見に行った"),
+    srv.parse_event_write("明日お花見に行く") == ("お花見", "明日お花見に行く予定"),
+    srv.parse_event_write("明日お使いに行く") == ("お使い", "明日お使いに行く予定"),
+    srv.parse_event_write("明日家飲みに行く") == ("家飲み", "明日家飲みに行く予定"),
+    srv.parse_event_write("明日夏休みに帰る") == ("夏休み", "明日夏休みに帰る予定"),
+    srv.parse_future_yesno_plan_query("明日白磁皿を見に行く？") == ("明日", "白磁皿", "見に行く"),
+    srv.parse_future_yesno_plan_query("白磁皿見に行く？") == (None, "白磁皿", "見に行く"),
+    srv.parse_future_yesno_plan_query("明日星見に行く？") == ("明日", "星見", "行く"),
+    srv.parse_future_yesno_plan_query("明日何を見に行く？") is None,
+))
+game1007_ok = (
+    game1007_parse_ok
+    and game1007_future_full == "はい。明日白磁皿を見に行く予定。"
+    and game1007_future_fused == "はい。明日白磁皿を見に行く予定。"
+    and game1007_future_timeless == "はい。明日白磁皿を見に行く予定。"
+    and game1007_future_polite == "はい。明日白磁皿を見に行く予定。"
+    and game1007_future_plain_guard == planless1007
+    and game1007_roundtrip_casual == "はい。明日黒釉皿を見に行ってきます。"
+    and game1007_roundtrip_polite == "はい。明日黒釉皿を見に行ってきます。"
+    and game1007_roundtrip_fused == "はい。明日黒釉皿を見に行ってきます。"
+    and game1007_roundtrip_base_guard == planless1007
+    and game1007_cross_polite == "はい。明日硯箱を見に行ってくる予定。"
+    and game1007_cross_fused_polite == "はい。明日硯箱を見に行ってくる予定。"
+    and game1007_cross_base_guard == planless1007
+    and game1007_lexical_drink == "はい。明日家飲みに行く予定。"
+    and game1007_lexical_vacation == "はい。明日夏休みに帰る予定。"
+    and game1007_past_full == "昨日藍染反物を見に行った。"
+    and game1007_past_fused == "昨日藍染反物を見に行った。"
+    and game1007_past_plain_guard == fallback1007
+)
+print("game1007_wodrop_purpose_movement_ok:", game1007_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -11002,6 +11065,7 @@ result = {
     "game1004_copula_existence_query_ok": game1004_ok,
     "game1005_future_past_mismatch_guard_ok": game1005_ok,
     "game1006_excess_plain_entailment_ok": game1006_ok,
+    "game1007_wodrop_purpose_movement_ok": game1007_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

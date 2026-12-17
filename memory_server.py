@@ -877,6 +877,8 @@ EVENT_DROP_WO_ACTIONS = (
     "焦がしました", "焦がした", "炊きました", "炊いた",
     "倒しました", "倒した", "集めました", "集めた",
     "受け取りました", "受け取った", "祝いました", "祝った", "あげました", "あげた",
+    "連れました", "連れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた",
+    "連れて行ってきました", "連れて行ってきた",
     "見逃しました", "見逃した", "揃えました", "揃えた",
     "聞き逃しました", "聞き逃した", "言い逃しました", "言い逃した",
     "干し直しました", "干し直した", "洗い直しました", "洗い直した", "買い直しました", "買い直した",
@@ -2784,7 +2786,9 @@ def drop_wo_negative_to_positive():
         if len(candidates) != 1:
             continue
         positive_casual = candidates[0]
-        if stem in DROP_WO_SURU_STYLE_STEMS or (positive_casual == direct and not stem.endswith("し")):
+        if stem.endswith("てき") and positive_casual == direct:
+            casual_negative = stem[:-1] + "こなかった"
+        elif stem in DROP_WO_SURU_STYLE_STEMS or (positive_casual == direct and not stem.endswith("し")):
             casual_negative = stem + "なかった"
         else:
             negative_ending = POLITE_NEGATIVE_GODAN_ENDINGS.get(stem[-1:] or "")
@@ -2943,6 +2947,12 @@ def _resplit_tsuke_compound(topic_raw, action):
     return topic_raw, action
 
 
+def invalid_transport_drop_wo_topic(topic, action):
+    # `猫病院連れて行った` compresses 猫を病院に, not transport of a hospital object.
+    # keep the explicit を-marked assertion path untouched; this guard is only for wo-drop fusion
+    return bool(action.startswith("連れ") and topic.endswith("病院"))
+
+
 def parse_negative_drop_wo_write(normalized):
     for negative_action, positive_action in sorted(drop_wo_negative_to_positive().items(), key=lambda item: len(item[0]), reverse=True):
         surrogate = negative_surrogate(normalized, negative_action, positive_action)
@@ -2984,7 +2994,7 @@ def parse_negative_drop_wo_write(normalized):
         if raw_topic.endswith("も") and raw_topic != "もも" and not raw_topic.endswith("いも"):
             return None
         topic = canonical_event_topic(raw_topic)
-        if topic is None:
+        if topic is None or invalid_transport_drop_wo_topic(topic, positive_action):
             return None
         event = time_word + clock_only_place(drop_wo) + topic + "を" + event_adjunct_from_match(drop_wo, skip_clock_place=True) + negative_action
         return topic, event
@@ -5064,6 +5074,8 @@ def _parse_event_write_impl(content):
         # first verb's te-form fused into the "topic" — the real schema is multi-event, so
         # reject instead of storing garbage topics no query can reach truthfully
         if drop_wo and re.search(r"[^てで][てで].", drop_wo.group("topic")):
+            drop_wo = None
+        if drop_wo and invalid_transport_drop_wo_topic(drop_wo.group("topic"), drop_wo.group("action")):
             drop_wo = None
         drop_wo_bare_weekday = drop_wo and re.fullmatch(r"[月火水木金土日]曜(?:日)?", drop_wo.group("time") or "")
         if drop_wo and (drop_wo_bare_weekday or not is_future_time_word(drop_wo.group("time") or "")):

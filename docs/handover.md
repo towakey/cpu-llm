@@ -10,7 +10,8 @@
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
-- backlog: wo-drop/fused transport negative(`子供連れて行かなかった`/`子供連れて行ってこなかった`)と `持って` transport variants は残る。`映画ばかり見た` の topic 融合も同種 marginal。activity noun/object-purpose ambiguity の closed guard 外 residual と potential past(`見れた`/`泳げた`)honest-None coverage は残る
+- backlog: `持って` transport variants と未来 wo-drop transport plan(`明日双子連れて行ってくる`)、`連れて来た` 表記揺れは残る。`映画ばかり見た` の topic 融合も同種 marginal。activity noun/object-purpose ambiguity の closed guard 外 residual と potential past(`見れた`/`泳げた`)honest-None coverage は残る
+- #1013: wo-drop/fused transport——`子供連れて行った/行かなかった/行ってきた/行ってこなかった` 開通。irregular te-come negative derivation と `猫病院` fusion guard も closure
 - #1012: compound round-trip transport coverage pin——explicit `連れて行ってきた/こなかった` は既存開通を fixture 化。particleless nominal cancellation(`XをVるのやめた`)の stale plan/write-ack lying を closure ai-chat #1012/id924
 - #1011: transport negative——`連れて行かなかった` 開通。`連れて行く` compound の `行き` stem 二重 index corruption と correction lifecycle も closure ai-chat #1011/id923
 - #1010: directional te-come negative——`入って/帰って/出てこなかった` 開通。godan polite te-ki normalization(`入ってきました`→`入りました`)も修正 ai-chat #1010/id922

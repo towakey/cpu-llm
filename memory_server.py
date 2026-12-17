@@ -2238,6 +2238,40 @@ def purpose_movement_action_surface(adjunct, bare):
     return None
 
 
+def purpose_movement_correction_prefix(adjunct, action):
+    purpose = re.search(r"(?:" + "|".join(PURPOSE_MASU_STEMS) + r")に$", adjunct or "")
+    if purpose and action in MOVEMENT_PAST_ACTIONS + tuple(MOVEMENT_NEGATIVE_TO_POSITIVE):
+        return purpose.group(0)
+    return ""
+
+
+def correction_action_with_purpose_prefix(rest, adjunct, event_action):
+    purpose = purpose_movement_correction_prefix(adjunct, event_action)
+    if not purpose:
+        return rest
+    _quantity, input_adjunct, _bare = split_event_action_quantity(rest)
+    return rest if input_adjunct.endswith(purpose) else purpose + rest
+
+
+def correction_action_matches_purpose_input(input_action, adjunct, event_action):
+    if correction_action_matches(input_action, event_action):
+        return True
+    purpose = purpose_movement_correction_prefix(adjunct, event_action)
+    if not purpose:
+        return False
+    quantity, input_adjunct, bare = split_event_action_quantity(input_action)
+    return bool(input_adjunct.endswith(purpose) and bare and correction_action_matches(quantity + bare, event_action))
+
+
+def purpose_movement_positive_input(text):
+    return bool(re.fullmatch(r"(?:" + "|".join(PURPOSE_MASU_STEMS) + r")に" + MOVEMENT_VERB_PAST, text or ""))
+
+
+def purpose_movement_negative_input(text):
+    negative_actions = "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
+    return bool(re.fullmatch(r"(?:" + "|".join(PURPOSE_MASU_STEMS) + r")に(?:" + negative_actions + r")", text or ""))
+
+
 def future_object_event_action(topic, event):
     rest = event[len(event_time_prefix(event)):]
     for particle in ("を", "に", "へ"):
@@ -2401,6 +2435,13 @@ def parse_negative_movement_write(normalized):
         topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
+        purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
+        if purpose_split:
+            object_topic, purpose_stem = purpose_split
+            object_topic = canonical_event_topic(object_topic)
+            if object_topic is not None:
+                event = time_word + event_adjunct_from_match(movement) + object_topic + "を" + purpose_stem + "に" + negative_action
+                return object_topic, event
         event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
         return topic, event
     return None
@@ -6162,7 +6203,7 @@ def timeless_negative_correction(rest):
 def bare_negative_correction(rest, correction_target=None):
     bare_suru = rest in ("しなかった", "しませんでした")
     bare_existence = rest in ("なかった", "ありませんでした")
-    if not bare_suru and not bare_existence and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
+    if not bare_suru and not bare_existence and not purpose_movement_negative_input(rest) and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
         return None
     topic, positive_event, target_date = correction_target or bare_correction_target()
     if positive_event and not target_date and rest in ("なかった", "ありませんでした") and not event_is_future(positive_event):
@@ -6183,8 +6224,9 @@ def bare_negative_correction(rest, correction_target=None):
 
     candidates = []
     object_parts = object_event_action_parts(topic, positive_event)
-    if object_parts and not bare_suru and correction_action_matches(rest, object_parts[1]):
-        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + rest)
+    if object_parts and not bare_suru and correction_action_matches_purpose_input(rest, object_parts[0], object_parts[1]):
+        inverse_action = correction_action_with_purpose_prefix(rest, object_parts[0], object_parts[1])
+        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + inverse_action)
     movement_parts = movement_event_action_parts(topic, positive_event)
     if movement_parts:
         particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")
@@ -6244,7 +6286,7 @@ def bare_positive_correction(rest, correction_target=None):
         "這い上がった", "這い上がりました", "積み上がった", "積み上がりました", "組み上がった", "組み上がりました",
         "出来上がった", "出来上がりました", "間に合った", "間に合いました",
     )
-    if not bare_suru and not particle_internal_verb and rest not in ("できた", "できました") and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
+    if not bare_suru and not particle_internal_verb and not purpose_movement_positive_input(rest) and rest not in ("できた", "できました") and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:た|んだ|いだ|ました)", rest):
         return None
     topic, negative_event, target_date = correction_target or bare_correction_target()
     if negative_event and not target_date and rest in ("あった", "ありました") and not event_is_future(negative_event):
@@ -6266,8 +6308,9 @@ def bare_positive_correction(rest, correction_target=None):
 
     candidates = []
     object_parts = object_event_action_parts(topic, negative_event)
-    if object_parts and not bare_suru and correction_action_matches(rest, object_parts[1]):
-        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + rest)
+    if object_parts and not bare_suru and correction_action_matches_purpose_input(rest, object_parts[0], object_parts[1]):
+        inverse_action = correction_action_with_purpose_prefix(rest, object_parts[0], object_parts[1])
+        candidates.append(frame + topic + "を" + inherited_subject(object_parts[0]) + inverse_action)
     movement_parts = movement_event_action_parts(topic, negative_event)
     if movement_parts:
         particle = next((particle for particle in ("から", "に", "へ") if movement_parts[1].startswith(particle)), "")

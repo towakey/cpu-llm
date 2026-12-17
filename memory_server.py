@@ -1355,6 +1355,8 @@ EVENT_DROP_WO_FUTURE_ACTIONS = (
     "読みます", "読む", "書きます", "書く", "作ります", "作る", "買います", "買う",
     "聞きます", "聞く", "使います", "使う", "洗います", "洗う", "送ります", "送る",
     "休みます", "休む", "出します", "出す",
+    "連れて行きます", "連れて行く", "連れてきます", "連れてくる", "連れて行ってきます", "連れて行ってくる",
+    "持って行きます", "持って行く", "持ってきます", "持ってくる", "持って行ってきます", "持って行ってくる",
 )
 EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
@@ -1364,8 +1366,12 @@ EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
+EVENT_DROP_WO_FUTURE_QUERY_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:の)?[?？]$"
+)
 
-PURPOSE_MASU_STEMS = tuple(sorted({action[:-2] for action in EVENT_DROP_WO_FUTURE_ACTIONS if action.endswith("ます")}, key=len, reverse=True))
+PURPOSE_MASU_STEMS = tuple(sorted({action[:-2] for action in EVENT_DROP_WO_FUTURE_ACTIONS if action.endswith("ます") and "て" not in action}, key=len, reverse=True))
 PURPOSE_LEXICAL_ACTIVITY_NOUNS = {"花見", "お花見", "月見", "お月見", "雪見", "お使い", "見送り", "お見送り", "落書き", "立ち飲み", "立ち食べ", "見聞き"}
 
 
@@ -5513,6 +5519,10 @@ EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
+EVENT_DROP_WO_NOMINAL_CANCEL_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:のは|のを|の)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_SURU_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
@@ -6802,7 +6812,7 @@ def parse_event_cancellation(content):
         if len(ac_groups) == 1:
             return ac_topic, next(iter(ac_groups.values())), None
         return None
-    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
+    action_match = EVENT_MOVEMENT_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_SURU_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_DROP_WO_NOMINAL_CANCEL_RE.fullmatch(normalized) or EVENT_PLAN_CANCEL_RE.fullmatch(normalized)
     nominal_match = None if action_match else EVENT_NOMINAL_CANCEL_RE.fullmatch(normalized)
     match = action_match or nominal_match
     negative_match = None if match else EVENT_NEGATIVE_CANCEL_RE.fullmatch(normalized)
@@ -10243,6 +10253,13 @@ def parse_future_yesno_plan_query(content):
         lexical_activity = purpose_object + purpose_stem in PURPOSE_LEXICAL_ACTIVITY_NOUNS or (len(purpose_object) == 1 and len(purpose_stem) == 1) or not valid_purpose_object_stem(purpose_object, purpose_stem)
         if purpose_query.group("objp") or not lexical_activity:
             return purpose_query.group("time"), purpose_object, purpose_stem + "に" + purpose_query.group("movement")
+    drop_future_query = EVENT_DROP_WO_FUTURE_QUERY_RE.fullmatch(content)
+    if drop_future_query and drop_future_query.group("topic") not in ("何", "なに", "誰", "どこ", "いつ") and not re.fullmatch(EVENT_TIME_PATTERN, drop_future_query.group("topic")):
+        action = drop_future_query.group("action")
+        if invalid_transport_drop_wo_topic(drop_future_query.group("topic"), action):
+            drop_future_query = None
+        elif not polite_terminal or polite_future_casual_forms(action):
+            return drop_future_query.group("time"), drop_future_query.group("topic"), action
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",

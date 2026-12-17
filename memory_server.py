@@ -8818,6 +8818,9 @@ def retimed_event_text(event, time_word, count=None):
 
 def parse_negative_casual_event_query(content):
     content = content.replace("ごはん", "ご飯")
+    # polite negative か is an explicit question marker like ましたか/ありますか — the negative
+    # gate below otherwise requires a literal ？ and drops the documented 見ませんでしたか shape
+    content = re.sub(r"ませんでしたか$", "ませんでした？", content)
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
@@ -8931,6 +8934,10 @@ def parse_experience_casual_query(content):
     content = re.sub(r"かどうか[？?]?$", "？", content)
     # っけ/かな/かしら are interrogative-only markers; users often drop the question mark after them
     if re.search(r"(?:っけ|っけか|かな|かしら)$", content):
+        content = content + "？"
+    # polite negative か is equally interrogative-only (`見ませんでしたか`) — the negative branch
+    # below keys on literal ？, so supply it before the branch gate
+    if re.search(r"ませんでしたか$", content):
         content = content + "？"
     # explanatory interrogative `見たんですか？` is the same question with the のだ-frame
     if re.search(r"んですか[?？]?$", content):

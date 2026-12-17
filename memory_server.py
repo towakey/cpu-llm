@@ -1787,6 +1787,10 @@ def normalize_event_text(content):
     # て immediately before きた belongs to the main verb's te-form, so てきた→た lands right
     # for godan and ichidan alike. `行ってきた` is excluded: the ni-drop movement frame owns it
     text = re.sub(r"(?<!行っ)てきた(?=。|$)", "た", text)
+    # godan っ-te movement stems do not polite-inflect by simple suffix replacement
+    # (`入ってきました` -> `入りました`, not impossible `入っました`)
+    text = re.sub(r"入ってきました(?=。|$)", "入りました", text)
+    text = re.sub(r"帰ってきました(?=。|$)", "帰りました", text)
     text = re.sub(r"(?<!行っ)てきました(?=。|$)", "ました", text)
     text = re.sub(r"んできた(?=。|$)", "んだ", text)
     # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,
@@ -2403,6 +2407,9 @@ def parse_negative_object_event_write(normalized):
 
 MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "行ってこなかった": "行ってきた", "行ってきませんでした": "行ってきました",
+    "入ってこなかった": "入った", "入ってきませんでした": "入りました",
+    "帰ってこなかった": "帰った", "帰ってきませんでした": "帰りました",
+    "出てこなかった": "出た", "出てきませんでした": "出ました",
     "行かなかった": "行った", "行きませんでした": "行きました",
     "来なかった": "来た", "来ませんでした": "来ました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",

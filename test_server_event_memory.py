@@ -9355,6 +9355,101 @@ game1018_ok = (
 )
 print("game1018_godan_teki_polite_ok:", game1018_ok)
 
+#1023 positive-to-positive intransitive quantity correction。同じ action/時間/ adjunct の
+# live target だけ quantity slot を replace する。mismatch action/time は既存 correction-write
+# fallback contract のまま本 fixture では扱わない。
+import copy as _copy1023
+game1023_saved_index = _copy1023.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日25メートル泳いだ")
+game1023_full_ack = post("いや、50メートル泳いだ")
+game1023_full_new = post("昨日50メートル泳いだ？")
+game1023_full_old = post("昨日25メートル泳いだ？")
+game1023_full_timeless = post("50メートル泳いだ？")
+game1023_full_state = srv.experience_index.get("泳ぎ") == ["昨日50メートル泳いだ"]
+srv.experience_index.clear()
+post("昨日25メートル泳いだ")
+game1023_bare_ack = post("いや、50メートルだけ")
+game1023_bare_new = post("昨日50メートル泳いだ？")
+game1023_bare_state = srv.experience_index.get("泳ぎ") == ["昨日50メートル泳いだ"]
+srv.experience_index.clear()
+post("昨日25m泳いだ")
+game1023_m_ack = post("いや、50mだった")
+game1023_m_new = post("昨日50m泳いだ？")
+game1023_m_state = srv.experience_index.get("泳ぎ") == ["昨日50m泳いだ"]
+srv.experience_index.clear()
+post("昨日身長170cmだった")
+game1023_measure_ack = post("いや、171cmだった")
+game1023_measure_new = post("昨日身長171cmだった？")
+game1023_measure_state = srv.experience_index.get("身長") == ["昨日身長171cmだった"]
+srv.experience_index.clear()
+post("昨日25メートル泳いだ")
+game1023_time_ack = post("いや、昨日50メートル泳いだ")
+game1023_time_new = post("昨日50メートル泳いだ？")
+game1023_time_state = srv.experience_index.get("泳ぎ") == ["昨日50メートル泳いだ"]
+srv.experience_index.clear()
+post("昨日母と25メートル泳いだ")
+game1023_adjunct_ack = post("いや、50メートル泳いだ")
+game1023_adjunct_new = post("昨日母と50メートル泳いだ？")
+game1023_adjunct_bare = post("昨日50メートル泳いだ？")
+game1023_adjunct_state = srv.experience_index.get("泳ぎ") == ["昨日母と50メートル泳いだ"]
+srv.experience_index.clear()
+post("昨日25メートル泳げた")
+game1023_potential_ack = post("いや、50メートル泳げた")
+game1023_potential_new = post("昨日50メートル泳げた？")
+game1023_potential_plain = post("昨日50メートル泳いだ？")
+game1023_potential_state = srv.experience_index.get("泳ぎ") == ["昨日50メートル泳げた"]
+srv.experience_index.clear()
+post("昨日補修紐を2メートル買った")
+game1023_object_ack = post("いや、3メートルだけ")
+game1023_object_new = post("昨日補修紐を3メートル買った？")
+game1023_object_plain = post("昨日補修紐買った？")
+game1023_object_state = srv.experience_index.get("補修紐") == ["昨日補修紐を3メートル買った"]
+srv.experience_index.clear()
+post("昨日3分間泳いだ")
+game1023_duration_ack = post("いや、1時間泳いだ")
+game1023_duration_new = post("昨日1時間泳いだ？")
+game1023_duration_old = post("昨日3分間泳いだ？")
+game1023_duration_state = srv.experience_index.get("泳ぎ") == ["昨日1時間泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1023_saved_index)
+game1023_ok = (
+    game1023_full_state
+    and game1023_bare_state
+    and game1023_m_state
+    and game1023_measure_state
+    and game1023_time_state
+    and game1023_adjunct_state
+    and game1023_potential_state
+    and game1023_object_state
+    and game1023_duration_state
+    and game1023_full_ack == "はい。"
+    and game1023_full_new == "昨日50メートル泳いだ。"
+    and game1023_full_old == "昨日50メートル泳いだ。"
+    and game1023_full_timeless == "昨日50メートル泳いだ。"
+    and game1023_bare_ack == "はい。"
+    and game1023_bare_new == "昨日50メートル泳いだ。"
+    and game1023_m_ack == "はい。"
+    and game1023_m_new == "昨日50m泳いだ。"
+    and game1023_measure_ack == "はい。"
+    and game1023_measure_new == "昨日身長171cmだった。"
+    and game1023_time_ack == "はい。"
+    and game1023_time_new == "昨日50メートル泳いだ。"
+    and game1023_adjunct_ack == "はい。"
+    and game1023_adjunct_new == "昨日母と50メートル泳いだ。"
+    and game1023_adjunct_bare == "昨日母と50メートル泳いだ。"
+    and game1023_potential_ack == "はい。"
+    and game1023_potential_new == "昨日50メートル泳げた。"
+    and game1023_potential_plain == "昨日50メートル泳げた。"
+    and game1023_object_ack == "はい。"
+    and game1023_object_new == "昨日補修紐を3メートル買った。"
+    and game1023_object_plain == "昨日補修紐を3メートル買った。"
+    and game1023_duration_ack == "はい。"
+    and game1023_duration_new == "昨日1時間泳いだ。"
+    and game1023_duration_old == "昨日1時間泳いだ。"
+)
+print("game1023_quantity_correction_ok:", game1023_ok)
+
 #1022 length quantity unit coverage。`25メートル泳いだ` は unit gap で
 # object `25メートルを泳いだ` corruption になっていた。length units を quantity として扱う。
 import copy as _copy1022
@@ -12396,6 +12491,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1023_quantity_correction_ok": game1023_ok,
     "game1022_length_quantity_ok": game1022_ok,
     "game1021_short_potential_ok": game1021_ok,
     "game1020_manner_teki_scope_ok": game1020_ok,

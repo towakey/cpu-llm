@@ -1358,6 +1358,16 @@ EVENT_DROP_WO_FUTURE_ACTIONS = (
     "連れて行きます", "連れて行く", "連れてきます", "連れてくる", "連れて行ってきます", "連れて行ってくる",
     "持って行きます", "持って行く", "持ってきます", "持ってくる", "持って行ってきます", "持って行ってくる",
 )
+# exact directional te-ki plans for the core object verbs (`明日パン買ってくる`). unlike
+# positive past these stay exact: the plan is the compound errand, while plain `買う` remains
+# a separate weaker query. closed to te-stems whose core future pair is registered above
+EVENT_DROP_WO_FUTURE_TEKI_TE = (
+    "見て", "食べて", "飲んで", "呑んで", "吸って", "贈って", "読んで", "書いて", "作って", "買って",
+    "聞いて", "使って", "洗って", "送って", "出して",
+)
+EVENT_DROP_WO_FUTURE_ACTIONS = EVENT_DROP_WO_FUTURE_ACTIONS + tuple(
+    te + suffix for te in EVENT_DROP_WO_FUTURE_TEKI_TE for suffix in ("きます", "くる")
+)
 EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -2237,10 +2247,17 @@ def split_event_adjunct(action):
     # te-negative completion endings (`遊んでない`) are auxiliary morphology too: without this
     # the で of んで is misread as a place adjunct and the bare action collapses to `ない`,
     # which breaks correction/echo matching for every voiced-godan negative
-    for negative_ending in ("ませんでした", "なかった", "ていない", "でいない", "てない", "でない"):
+    for negative_ending in ("こなかった", "きませんでした", "ませんでした", "なかった", "ていない", "でいない", "てない", "でない"):
         if action.endswith(negative_ending):
+            stem = action[:-len(negative_ending)]
+            # `読んでこなかった`/`読んできませんでした`: the compound negative auxiliary
+            # must strip together with こ/き, or the te-form itself is misread as a place
+            # adjunct. plain godan negatives (`書きませんでした`) do not end in te/で after
+            # the strip, so they stay on the ordinary path
+            if negative_ending in ("こなかった", "きませんでした") and not stem.endswith(("て", "で")):
+                continue
             negative_auxiliary = negative_ending
-            action = action[:-len(negative_auxiliary)]
+            action = stem
             break
     match = re.match(r"(?P<adjunct>(?:" + EVENT_CAUSAL_TE_SURFACE + r"|[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から|と|が))+)(?P<rest>.+)", action)
     if match:
@@ -2325,6 +2342,11 @@ def future_object_event_action(topic, event):
         marker = topic + particle
         if marker in rest:
             _quantity, adjunct, bare = split_event_action_quantity(rest.rsplit(marker, 1)[1])
+            # voiced te-ki compounds (`読んでくる予定`) split at the で boundary into a fake
+            # adjunct + bare くる. the compound auxiliary is one action surface here — rejoin
+            # only the closed sound-change endings, never ordinary place/method adjuncts
+            if adjunct.endswith(("んで", "いで")) and bare.startswith(("くる", "きます")):
+                adjunct, bare = "", adjunct + bare
             return purpose_movement_action_surface(adjunct, bare) or bare
     return None
 
@@ -2335,6 +2357,19 @@ def correction_input_action(match):
 
 # matcher-local existence polarity supplement — see correction_action_matches comment
 EXISTENCE_NEGATIVE_TO_POSITIVE = {"なかった": "あった", "ありませんでした": "ありました"}
+
+
+def teki_negative_core_positive_forms(action):
+    # general object te-ki negatives (`買ってこなかった`) are exact compound claims, not
+    # plain core negation: the positive collapse (`買ってきた`→`買った`) must not make the
+    # negative look like a contradiction of `買った`. transport te-come is excluded because
+    # it is lexicalized separately and keeps its own exact correction contract
+    for negative_suffix, positive_suffix in (("こなかった", "きた"), ("きませんでした", "きました")):
+        if action.endswith(negative_suffix):
+            te = action[:-len(negative_suffix)]
+            if te in EVENT_DROP_WO_TENEG_TE:
+                return (te + "きた", te + "きました")
+    return ()
 
 
 def correction_action_matches(input_action, event_action):
@@ -2838,6 +2873,18 @@ def drop_wo_negative_to_positive():
             casual_negative = stem[:-1] + negative_ending + "なかった"
         result[casual_negative] = positive_casual
         result[stem + "ませんでした"] = polite
+        # directional te-ki negatives (`買ってこなかった`/`買ってきませんでした`) keep the
+        # negative compound surface exactly: unlike the positive collapse, the negative does
+        # NOT entail the plain negative (`買わなかった`). the positive side here is only the
+        # structural surrogate for the write-frame reparse, so the core validated pair is enough
+        if positive_casual == direct:
+            teki_te = stem + "て"
+        else:
+            teki_ending = {"い": "って", "き": "いて", "ぎ": "いで", "し": "して", "ち": "って", "び": "んで", "み": "んで", "に": "んで", "り": "って"}.get(stem[-1:] or "")
+            teki_te = stem[:-1] + teki_ending if teki_ending else ""
+        if teki_te in EVENT_DROP_WO_TENEG_TE:
+            result[teki_te + "こなかった"] = positive_casual
+            result[teki_te + "きませんでした"] = polite
     _DROP_WO_NEGATIVE_TO_POSITIVE = result
     return result
 
@@ -2883,9 +2930,9 @@ def polite_future_casual_forms(action):
         forms.append(mapped)
     if action.endswith("ます") and action not in ("します", "あります", "います", "やります"):
         stem = action[:-len("ます")]
-        teki_roundtrip = stem.endswith("てき")
+        teki_roundtrip = stem.endswith("き") and stem[:-1].endswith(("て", "で"))
         if teki_roundtrip:
-            forms.append(stem[:-len("てき")] + "てくる")
+            forms.append(stem[:-1] + "くる")
         if not stem.endswith("し") and not teki_roundtrip:
             forms.append(stem + "る")
         godan_ending = MASU_GODAN_DICTIONARY_ENDINGS.get(stem[-1:] or "")
@@ -6476,6 +6523,12 @@ def exact_polarity_conflicts(topic, event):
             continue
         negative_event = event if new_negative else existing
         positive_event = existing if new_negative else event
+        negative_parts = object_event_action_parts(topic, negative_event)
+        positive_parts = object_event_action_parts(topic, positive_event)
+        if negative_parts and positive_parts:
+            teki_positive_forms = teki_negative_core_positive_forms(negative_parts[1])
+            if teki_positive_forms and positive_parts[1] not in teki_positive_forms:
+                continue
         if negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=True):
             conflicts.append(existing)
     return conflicts
@@ -8361,7 +8414,7 @@ def negative_past_action_surface_match(action_a, action_b):
         stem = polite[:-len("ませんでした")]
         if casual == stem + "なかった":
             return True
-        if stem.endswith("てき") and casual == stem[:-1] + "こなかった":
+        if stem.endswith("き") and stem[:-1].endswith(("て", "で")) and casual == stem[:-1] + "こなかった":
             return True
         negative_ending = POLITE_NEGATIVE_GODAN_ENDINGS.get(stem[-1:] or "")
         return bool(negative_ending and casual == stem[:-1] + negative_ending + "なかった")
@@ -9897,6 +9950,12 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         else:
             return False
     if event_is_negative(event):
+        # general object te-ki negatives are exact compound claims, not plain core negation.
+        # unlike corrections (where the user's `いや` retracts the prior claim), a positive
+        # query must not treat `買ってきませんでした` as evidence about bare `買った`
+        event_teki_positive_forms = teki_negative_core_positive_forms(event_parts[1])
+        if event_teki_positive_forms and query_bare not in event_teki_positive_forms:
+            return False
         # pass the full actions, not the pre-split bares: the splitter absorbs verb-internal
         # particles (`繋がる`) into the adjunct, leaving fragments (`らなかった`) that the
         # negative→positive normalization inside correction_action_matches cannot key on

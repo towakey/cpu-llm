@@ -1081,7 +1081,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>だけは|だけ|のみ|こそ|すら|さえ|は)?(?:(?P<quantity_late>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?:(?P<companion_late>" + EVENT_COMPANION_CORE + r")と)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>ばっかり|ばかり|ばっか|だけは|だけ|のみ|こそ|すら|さえ|は)?(?:(?P<quantity_late>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?:(?P<companion_late>" + EVENT_COMPANION_CORE + r")と)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 # topic -> (casual past, polite past, casual future, polite future, casual negative, casual negative past)
 # objectless transitive activity verbs; the omitted object is left unknown rather than invented
@@ -1364,11 +1364,11 @@ EVENT_DROP_WO_FUTURE_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>ばっかり|ばかり|ばっか)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_DROP_WO_FUTURE_QUERY_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:の)?[?？]$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>ばっかり|ばかり|ばっか)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:の)?[?？]$"
 )
 
 PURPOSE_MASU_STEMS = tuple(sorted({action[:-2] for action in EVENT_DROP_WO_FUTURE_ACTIONS if action.endswith("ます") and "て" not in action}, key=len, reverse=True))
@@ -5541,7 +5541,7 @@ EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
 )
 EVENT_DROP_WO_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:のは|のを|の)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<drop_marker>ばっかり|ばかり|ばっか)?(?P<action>" + "|".join(sorted(EVENT_DROP_WO_FUTURE_ACTIONS, key=len, reverse=True)) + r")(?:のは|のを|の)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"

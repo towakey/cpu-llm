@@ -6167,9 +6167,19 @@ def replace_experience_event_surface(topic, event, new_event):
 def occurrence_count_event_parts(topic, event):
     if not topic or not event or event_is_negative(event) or event_is_future(event):
         return None
+
+    def occurrence_split(action):
+        quantity, adjunct, bare = split_event_action_quantity(action)
+        # action stems in this helper can consist solely of an adjunct (`母と` after the
+        # verb/topic is removed). split_event_adjunct requires a trailing verb, so recover
+        # that terminal adjunct shape here instead of dropping the count-less target
+        if not quantity and not adjunct and re.search(r"(?:と一緒に|にて|から|と|で|に|へ|が)$", bare):
+            return quantity, bare, ""
+        return quantity, adjunct, bare
+
     object_parts = object_event_action_parts(topic, event)
     if object_parts:
-        quantity, action_adjunct, action = split_event_action_quantity(object_parts[1])
+        quantity, action_adjunct, action = occurrence_split(object_parts[1])
         if action_adjunct or not action or (quantity and count_quantity_value(quantity) is None):
             return None
         count_value = count_quantity_value(quantity) if quantity else None
@@ -6178,7 +6188,7 @@ def occurrence_count_event_parts(topic, event):
         return "object", count_value or 1, bool(quantity), object_parts[0], action, ""
     intransitive_parts = intransitive_event_action_parts(topic, event)
     if intransitive_parts:
-        quantity, adjunct, bare_prefix = split_event_action_quantity(intransitive_parts[0])
+        quantity, adjunct, bare_prefix = occurrence_split(intransitive_parts[0])
         if bare_prefix or (quantity and count_quantity_value(quantity) is None):
             return None
         count_value = count_quantity_value(quantity) if quantity else None
@@ -6187,7 +6197,7 @@ def occurrence_count_event_parts(topic, event):
         return "intransitive", count_value or 1, bool(quantity), adjunct, intransitive_parts[1], ""
     suru_parts = suru_event_action_parts(topic, event)
     if suru_parts:
-        quantity, adjunct, bare_prefix = split_event_action_quantity(suru_parts[0])
+        quantity, adjunct, bare_prefix = occurrence_split(suru_parts[0])
         if bare_prefix or (quantity and count_quantity_value(quantity) is None):
             return None
         count_value = count_quantity_value(quantity) if quantity else None
@@ -6196,7 +6206,7 @@ def occurrence_count_event_parts(topic, event):
         return "suru", count_value or 1, bool(quantity), adjunct, suru_parts[1], ""
     movement_parts = movement_event_action_parts(topic, event)
     if movement_parts:
-        quantity, adjunct, bare_prefix = split_event_action_quantity(movement_parts[0])
+        quantity, adjunct, bare_prefix = occurrence_split(movement_parts[0])
         particle_action = movement_parts[1]
         particle = "から" if particle_action.startswith("から") else particle_action[:1]
         action = particle_action[len(particle):]
@@ -7654,6 +7664,24 @@ def parse_event_correction(content):
         if not duration_replaced_event_text(topic, old_event, duration):
             return None
         return "duration", topic, old_event, duration, target_date
+    objectless_count_time = event_time_prefix(rest)
+    objectless_count_quantity, objectless_count_adjunct, objectless_count_action = split_event_action_quantity(rest[len(objectless_count_time):])
+    if objectless_count_quantity and count_quantity_value(objectless_count_quantity) is not None and objectless_count_action in ("した", "しました", "やった", "やりました"):
+        # time/adjunct-bearing objectless count correction (`いや、昨日5回した` /
+        # `いや、母と5回やった`): the light verb itself still carries no topic, so the
+        # extra evidence may only confirm the one live target, never select a new event
+        if not DISCOURSE_LAST_EVENT or not topic_for_event(DISCOURSE_LAST_EVENT) or len(DISCOURSE_LAST_EVENTS) != 1 or DISCOURSE_LAST_EVENTS[0] != DISCOURSE_LAST_EVENT:
+            return None
+        topic, old_event, target_date = bare_correction_target()
+        if not old_event or event_is_negative(old_event) or event_is_future(old_event) or len(event_date_counts(old_event)) > 1:
+            return None
+        if objectless_count_time and objectless_count_time != event_time_prefix(old_event):
+            return None
+        if objectless_count_adjunct:
+            target_count_parts = occurrence_count_event_parts(topic, old_event)
+            if not target_count_parts or objectless_count_adjunct != target_count_parts[3]:
+                return None
+        return "count", topic, old_event, count_quantity_value(objectless_count_quantity), target_date
     bare_count = BARE_COUNT_CORRECTION_RE.fullmatch(raw_rest)
     if bare_count:
         # a bare count has no topic/action evidence, so unlike `そのうち...` it needs the

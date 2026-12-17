@@ -8000,7 +8000,7 @@ print("game997_roundtrip_future_movement_ok:", game997_ok)
 polite_future_movement_parse_ok = all((
     srv.parse_future_yesno_plan_query("明日陶芸房に行きますか") == ("明日", "陶芸房", "行きます"),
     srv.parse_future_yesno_plan_query("明日蕎麦打ち場に行ってきますか") == ("明日", "蕎麦打ち場", "行ってきます"),
-    srv.parse_future_yesno_plan_query("明日映画を編みますか") is None,
+    srv.parse_future_yesno_plan_query("明日映画を編みますか") == ("明日", "映画", "編みます"),
 ))
 post("明日陶芸房に行く")
 game998_cross_register = post("明日陶芸房に行きますか")
@@ -8055,7 +8055,7 @@ print("game999_negative_polite_query_ok:", game999_ok)
 nonmovement_future_parse_ok = all((
     srv.parse_future_yesno_plan_query("9月14日羊毛布を作りますか") == ("9月14日", "羊毛布", "作ります"),
     srv.parse_future_yesno_plan_query("9月14日働きますか") == ("9月14日", "", "働きます"),
-    srv.parse_future_yesno_plan_query("9月14日羊毛布を編みますか") is None,
+    srv.parse_future_yesno_plan_query("9月14日羊毛布を編みますか") == ("9月14日", "羊毛布", "編みます"),
     srv.parse_future_yesno_plan_query("9月14日確認しますか") == ("9月14日", "", "確認します"),
     srv.parse_future_yesno_plan_query("9月14日形見を思い出しますか") == ("9月14日", "形見", "思い出します"),
 ))
@@ -8094,7 +8094,7 @@ suru_future_parse_ok = all((
     srv.parse_future_yesno_plan_query("9月15日同人誌を印刷しますか") == ("9月15日", "同人誌", "印刷します"),
     srv.parse_future_yesno_plan_query("9月15日型紙を見直しますか") == ("9月15日", "型紙", "見直します"),
     srv.parse_future_yesno_plan_query("9月15日製図しますか") == ("9月15日", "", "製図します"),
-    srv.parse_future_yesno_plan_query("9月15日羊毛布を編みますか") is None,
+    srv.parse_future_yesno_plan_query("9月15日羊毛布を編みますか") == ("9月15日", "羊毛布", "編みます"),
 ))
 post("9月15日装丁する")
 game1001_objectless_cross = post("9月15日装丁しますか")
@@ -8128,6 +8128,39 @@ game1001_ok = (
     and game1001_split_casual == "はい。9月15日製図をする予定。"
 )
 print("game1001_suru_polite_future_ok:", game1001_ok)
+
+
+# #1002: unlexiconed non-shi polite future — the same exact candidate-surface rule
+# covers regular godan/ichidan verbs (`編みます`→`編む`, `比べます`→`比べる`)
+# without stem collapse into compounds (`編み直す`)
+general_future_parse_ok = all((
+    srv.parse_future_yesno_plan_query("9月16日葛布を編みますか") == ("9月16日", "葛布", "編みます"),
+    srv.parse_future_yesno_plan_query("9月16日柘植板を彫りますか") == ("9月16日", "柘植板", "彫ります"),
+    srv.parse_future_yesno_plan_query("9月16日野草茶を比べますか") == ("9月16日", "野草茶", "比べます"),
+    srv.parse_future_yesno_plan_query("9月16日しますか") is None,
+))
+post("9月16日葛布を編む")
+game1002_godan_cross = post("9月16日葛布を編みますか")
+game1002_compound_guard = post("9月16日葛布を編み直しますか")
+post("9月16日葛布を編み直す")
+game1002_compound_exact = post("9月16日葛布を編み直しますか")
+post("9月16日柘植板を彫ります")
+game1002_exact_polite = post("9月16日柘植板を彫りますか")
+game1002_inverse_casual = post("9月16日柘植板を彫る？")
+post("9月16日野草茶を比べる")
+game1002_ichidan_cross = post("9月16日野草茶を比べますか")
+game1002_wrong_action = post("9月16日野草茶を織りますか")
+game1002_ok = (
+    general_future_parse_ok
+    and game1002_godan_cross == "はい。9月16日葛布を編む予定。"
+    and game1002_compound_guard == "その予定は覚えていません。"
+    and game1002_compound_exact == "はい。9月16日葛布を編み直す予定。"
+    and game1002_exact_polite == "はい。9月16日柘植板を彫ります。"
+    and game1002_inverse_casual == "はい。9月16日柘植板を彫ります。"
+    and game1002_ichidan_cross == "はい。9月16日野草茶を比べる予定。"
+    and game1002_wrong_action == "その予定は覚えていません。"
+)
+print("game1002_general_polite_future_ok:", game1002_ok)
 
 print("game761_ok:", game761_ok)
 
@@ -10820,6 +10853,7 @@ result = {
     "game999_negative_polite_query_ok": game999_ok,
     "game1000_nonmovement_polite_future_ok": game1000_ok,
     "game1001_suru_polite_future_ok": game1001_ok,
+    "game1002_general_polite_future_ok": game1002_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

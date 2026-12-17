@@ -2740,13 +2740,17 @@ def polite_future_casual_forms(action):
     mapped = polite_future_to_casual().get(action)
     if mapped:
         forms.append(mapped)
-    if action.endswith("します"):
+    if action.endswith("ます") and action not in ("します", "あります", "います", "やります"):
         stem = action[:-len("ます")]
-        noun = action[:-len("します")]
-        if len(noun) >= 2:
-            forms.append(noun + "する")
-        if len(stem) >= 2:
-            forms.append(stem[:-1] + "す")
+        if not stem.endswith("し"):
+            forms.append(stem + "る")
+        godan_ending = MASU_GODAN_DICTIONARY_ENDINGS.get(stem[-1:] or "")
+        if godan_ending:
+            forms.append(stem[:-1] + godan_ending)
+        if action.endswith("します"):
+            noun = action[:-len("します")]
+            if len(noun) >= 2:
+                forms.append(noun + "する")
     return tuple(dict.fromkeys(forms))
 
 

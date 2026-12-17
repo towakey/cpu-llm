@@ -879,6 +879,8 @@ EVENT_DROP_WO_ACTIONS = (
     "受け取りました", "受け取った", "祝いました", "祝った", "あげました", "あげた",
     "連れました", "連れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた",
     "連れて行ってきました", "連れて行ってきた",
+    "持ちました", "持った", "持って行きました", "持って行った", "持ってきました", "持ってきた",
+    "持って行ってきました", "持って行ってきた",
     "見逃しました", "見逃した", "揃えました", "揃えた",
     "聞き逃しました", "聞き逃した", "言い逃しました", "言い逃した",
     "干し直しました", "干し直した", "洗い直しました", "洗い直した", "買い直しました", "買い直した",
@@ -1793,6 +1795,7 @@ def normalize_event_text(content):
     # (`入ってきました` -> `入りました`, not impossible `入っました`)
     text = re.sub(r"入ってきました(?=。|$)", "入りました", text)
     text = re.sub(r"帰ってきました(?=。|$)", "帰りました", text)
+    text = re.sub(r"持ってきました(?=。|$)", "持ちました", text)
     text = re.sub(r"(?<!行っ)てきました(?=。|$)", "ました", text)
     text = re.sub(r"んできた(?=。|$)", "んだ", text)
     # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,
@@ -2522,7 +2525,7 @@ def chained_intransitive_action_parts(action):
 
 
 def transport_compound_chain_parts(parts):
-    return bool(parts and parts[2] == "連れて" and parts[1] in ("行った", "行きました", "行かなかった", "行きませんでした"))
+    return bool(parts and parts[2] in ("連れて", "持って") and parts[1] in ("行った", "行きました", "行かなかった", "行きませんでした"))
 
 
 MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て", "入って")
@@ -2950,7 +2953,7 @@ def _resplit_tsuke_compound(topic_raw, action):
 def invalid_transport_drop_wo_topic(topic, action):
     # `猫病院連れて行った` compresses 猫を病院に, not transport of a hospital object.
     # keep the explicit を-marked assertion path untouched; this guard is only for wo-drop fusion
-    return bool(action.startswith("連れ") and topic.endswith("病院"))
+    return bool((action.startswith("連れ") or action.startswith("持って")) and topic.endswith("病院"))
 
 
 def parse_negative_drop_wo_write(normalized):

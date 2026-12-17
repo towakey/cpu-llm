@@ -2402,6 +2402,7 @@ def parse_negative_object_event_write(normalized):
 
 
 MOVEMENT_NEGATIVE_TO_POSITIVE = {
+    "行ってこなかった": "行ってきた", "行ってきませんでした": "行ってきました",
     "行かなかった": "行った", "行きませんでした": "行きました",
     "来なかった": "来た", "来ませんでした": "来ました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
@@ -8288,6 +8289,8 @@ def negative_past_action_surface_match(action_a, action_b):
             return False
         stem = polite[:-len("ませんでした")]
         if casual == stem + "なかった":
+            return True
+        if stem.endswith("てき") and casual == stem[:-1] + "こなかった":
             return True
         negative_ending = POLITE_NEGATIVE_GODAN_ENDINGS.get(stem[-1:] or "")
         return bool(negative_ending and casual == stem[:-1] + negative_ending + "なかった")

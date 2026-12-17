@@ -2319,6 +2319,47 @@ def split_event_action_quantity(action):
     return quantity, adjunct, bare
 
 
+def length_quantity_scope_key(quantity):
+    match = re.fullmatch(r"((?:[0-9]+|[一二三四五六七八九十]))(キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", quantity or "")
+    if not match:
+        return quantity
+    unit = {
+        "キロメートル": "km", "キロ": "km", "km": "km",
+        "センチメートル": "cm", "センチ": "cm", "cm": "cm",
+        "ミリメートル": "mm", "mm": "mm",
+        "メートル": "m", "m": "m",
+    }[match.group(2)]
+    return match.group(1) + unit
+
+
+LENGTH_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)")
+
+
+def quantity_notation_prefix_match(query_prefix, event_prefix):
+    if query_prefix == event_prefix:
+        return True
+    query_quantity, query_adjunct, query_bare = split_event_action_quantity(query_prefix or "")
+    event_quantity, event_adjunct, event_bare = split_event_action_quantity(event_prefix or "")
+    return bool(
+        query_quantity and event_quantity
+        and LENGTH_QUANTITY_FULL_RE.fullmatch(query_quantity)
+        and LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity)
+        and query_adjunct == event_adjunct and query_bare == event_bare
+        and length_quantity_scope_key(query_quantity) == length_quantity_scope_key(event_quantity)
+    )
+
+
+def negative_prefix_quantity_scope_match(query_parts, event_parts):
+    # a length-quantity negative is narrow: `25メートル泳がなかった` does not deny bare/50m
+    # swimming. degree/frequency words are not quantity scope here — they keep the existing
+    # adjunct-echo leniency (`とても疲れて見なかった` answers the bare negative query)
+    event_quantity = split_event_action_quantity(event_parts[0])[0]
+    if not event_quantity or not LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity):
+        return True
+    query_quantity = split_event_action_quantity(query_parts[0])[0]
+    return bool(query_quantity) and length_quantity_scope_key(query_quantity) == length_quantity_scope_key(event_quantity)
+
+
 def purpose_movement_action_surface(adjunct, bare):
     purpose = re.search(r"(?:" + "|".join(PURPOSE_MASU_STEMS) + r")に$", adjunct or "")
     if purpose and re.fullmatch(MOVEMENT_VERB_FUTURE + r"(?:予定)?", bare or ""):
@@ -2829,10 +2870,11 @@ def parse_negative_intransitive_write(normalized):
             ni_surface_place = "どこにも" if ni_topic == "どこも" else ni_topic + "に"
             return EVENT_INTRANSITIVE_ACTION_TOPICS["行った"], time_word + ni_surface_place + negative_action
         time_word = negative_write_time(intransitive)
-        if time_word is None or intransitive.groupdict().get("quantity"):
+        quantity = intransitive.groupdict().get("quantity") or ""
+        if time_word is None or (quantity and not LENGTH_QUANTITY_FULL_RE.fullmatch(quantity)):
             return None
         topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
-        event = time_word + event_adjunct_from_match(intransitive) + negative_action
+        event = time_word + event_adjunct_from_match(intransitive) + quantity + negative_action
         return topic, event
     return None
 
@@ -4185,9 +4227,13 @@ def _parse_event_write_impl(content):
         return topic, event
     existence_negative = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^を、。がは]{1,15}?)(?:が|も|は)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
     # ぐ-godan negative stems (`泳がなかった` = did not swim) collide with the が-particle
-    # reading exactly — negative-action semantics are unsupported, so these must stay honest
-    # unknown rather than misfile as existence of a nonsense topic
-    if existence_negative and existence_negative.group("topic") in ("泳", "騒", "脱", "注", "磨", "嗅"):
+    # reading exactly. they are verb fragments, never existence topics — reject here so the
+    # negative-event parser can claim supported forms and unsupported ones fall honestly
+    if existence_negative and (
+        existence_negative.group("topic") in ("泳", "騒", "脱", "注", "磨", "嗅")
+        or re.search(EVENT_QUANTITY_CORE + r"(?:泳|騒|脱|注|磨|嗅)$", existence_negative.group("topic"))
+        or (existence_negative.group("topic").endswith(("泳", "騒", "脱", "注", "磨", "嗅")) and re.search(r"[とで]", existence_negative.group("topic")))
+    ):
         existence_negative = None
     if existence_negative:
         negative_time = existence_negative.group("time")
@@ -9757,7 +9803,7 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
         if query_negative_completion and not negative_event and include_positive and negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive):
             return True
         return False
-    if query_parts[0] and event_parts[0] != query_parts[0]:
+    if query_parts[0] and not quantity_notation_prefix_match(query_parts[0], event_parts[0]):
         return False
     if explicit_time:
         query_time = event_time_prefix(query_event)
@@ -9769,6 +9815,8 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
             if not stored_dates and event_time_prefix(event) != query_time:
                 return False
     if negative_event:
+        if not negative_prefix_quantity_scope_match(query_parts, event_parts):
+            return False
         return past_action_surface_match(event_parts[1], query_parts[1])
     return negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive)
 
@@ -10025,6 +10073,8 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         else:
             return False
     if event_is_negative(event):
+        if not negative_prefix_quantity_scope_match(query_parts, event_parts):
+            return False
         # general object te-ki negatives are exact compound claims, not plain core negation.
         # unlike corrections (where the user's `いや` retracts the prior claim), a positive
         # query must not treat `買ってきませんでした` as evidence about bare `買った`

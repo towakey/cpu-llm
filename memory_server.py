@@ -5384,7 +5384,7 @@ def _parse_event_write_impl(content):
             # surface into nonsense doubling (`3回ジムに3回行った`). extract the quantity into
             # the canonical prefix; the index key is the bare destination
             ni_quantity_prefix = ""
-            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
+            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
             if quantity_lead:
                 ni_quantity_prefix = quantity_lead.group("q")
                 ni_topic_raw = quantity_lead.group("rest")
@@ -8392,8 +8392,8 @@ def parse_event_correction(content):
                     same_time and same_action and adjunct_ok
                     and input_quantity and old_quantity and input_quantity != old_quantity
                     and not input_bare and not old_bare
-                    and LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity)
-                    and LENGTH_QUANTITY_FULL_RE.fullmatch(old_quantity)
+                    and ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch(input_quantity)
+                    and ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch(old_quantity)
                 ):
                     new_event = duration_replaced_event_text(topic, old_event, input_quantity)
                     if new_event and new_event != old_event:

@@ -5238,12 +5238,12 @@ def _parse_event_write_impl(content):
         # object insertion would invert the claim
         if drop_wo and drop_wo.group("topic") == "予約" and drop_wo.group("action").startswith("注文"):
             drop_wo = None
-        # count-first dual suru (`5回確認した`): the greedy object frame steals the count as
-        # an object (`5回を確認した`), but occurrences are never confirmable/reservable objects.
-        # reject so the later suru frame keeps the count as a quantity adjunct
+        # count-first dual suru/light-verb forms (`5回確認した`/`5回やった`): the greedy
+        # object frame steals occurrences as an object. dual suru reparse is useful coverage;
+        # objectless やった has no retrievable activity topic, so it falls honest-None
         if drop_wo:
             drop_count = drop_wo.group("topic") + (drop_wo.groupdict().get("quantity_late") or "")
-            if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十])回", drop_count) and drop_wo.group("action") in ("確認した", "確認しました", "予約した", "予約しました"):
+            if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十])回", drop_count) and drop_wo.group("action") in ("確認した", "確認しました", "予約した", "予約しました", "やった", "やりました"):
                 drop_wo = None
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic
@@ -5781,7 +5781,7 @@ BARE_DURATION_CORRECTION_RE = re.compile(
 DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|杯|個|枚|本|冊|匹|口)$")
 ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)$")
 BARE_COUNT_CORRECTION_RE = re.compile(
-    r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ|した|しました)(?:です|だ)?。?$"
+    r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"

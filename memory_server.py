@@ -881,6 +881,12 @@ EVENT_DROP_WO_ACTIONS = (
     "連れて行ってきました", "連れて行ってきた",
     "持ちました", "持った", "持って行きました", "持って行った", "持ってきました", "持ってきた",
     "持って行ってきました", "持って行ってきた",
+    # short potential positives (`映画見れた` class): ら抜き/godan-e forms are
+    # unambiguously potential, unlike full られる forms which also encode passive. 取れた/入れた
+    # stay excluded: they collide with spontaneous/intransitive and plain transitive readings
+    "見れました", "見れた", "買えました", "買えた", "食べれました", "食べれた", "飲めました", "飲めた",
+    "読めました", "読めた", "書けました", "書けた", "作れました", "作れた",
+    "聞けました", "聞けた", "聴けました", "聴けた", "送れました", "送れた",
     "見逃しました", "見逃した", "揃えました", "揃えた",
     "聞き逃しました", "聞き逃した", "言い逃しました", "言い逃した",
     "干し直しました", "干し直した", "洗い直しました", "洗い直した", "買い直しました", "買い直した",
@@ -1165,17 +1171,29 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "寝た": "寝", "寝ました": "寝",
     "起きた": "起き", "起きました": "起き",
     "走った": "走り", "走りました": "走り",
+    "走れた": "走り", "走れました": "走り",
     "つまずいた": "つまずき", "つまずきました": "つまずき", "見つかった": "見つかり", "見つかりました": "見つかり", "転んだ": "転び", "転びました": "転び", "滑った": "滑り", "滑りました": "滑り",
     "歩いた": "歩き", "歩きました": "歩き",
     # 待つ is objectless in the dominant self-log usage (`30分待った`/`病院で待った`);
     # the object-transitive `バスを待った` goes through object frames and is unaffected here
     "待った": "待ち", "待ちました": "待ち",
     "泳いだ": "泳ぎ", "泳ぎました": "泳ぎ",
+    # short potential positives are episodic achievement readings (`昨日泳げた` = managed to
+    # swim), matching #533's existing potential-query normalization. full られる forms stay
+    # out here because they are passive-ambiguous
+    "見れた": "見", "見れました": "見", "買えた": "買い", "買えました": "買い",
+    "食べれた": "食べ", "食べれました": "食べ", "飲めた": "飲み", "飲めました": "飲み",
+    "読めた": "読み", "読めました": "読み", "書けた": "書き", "書けました": "書き",
+    "作れた": "作り", "作れました": "作り", "聞けた": "聞き", "聞けました": "聞き", "聴けた": "聞き", "聴けました": "聞き",
+    "送れた": "送り", "送れました": "送り", "寝れた": "寝", "寝れました": "寝",
+    "泳げた": "泳ぎ", "泳げました": "泳ぎ",
     "遊んだ": "遊び", "遊びました": "遊び",
+    "遊べた": "遊び", "遊べました": "遊び",
     "泣いた": "泣き", "泣きました": "泣き",
     "笑った": "笑い", "笑いました": "笑い",
     "休んだ": "休み", "休みました": "休み",
     "話した": "話", "話しました": "話",
+    "話せた": "話", "話せました": "話",
     "歌った": "歌", "歌いました": "歌",
     "踊った": "踊り", "踊りました": "踊り",
     "困った": "困り", "困りました": "困り",
@@ -2874,6 +2892,11 @@ def drop_wo_negative_to_positive():
         if len(candidates) != 1:
             continue
         positive_casual = candidates[0]
+        # positive short-potential coverage does not settle negative-potential scope: without
+        # this gate the polite entries would silently derive `見れなかった` write support as a
+        # side effect of the positive lexicon. negative potential has separate polarity semantics
+        if positive_casual in POTENTIAL_TO_PLAIN_PAST:
+            continue
         if stem.endswith("てき") and positive_casual == direct:
             casual_negative = stem[:-1] + "こなかった"
         elif stem in DROP_WO_SURU_STYLE_STEMS or (positive_casual == direct and not stem.endswith("し")):

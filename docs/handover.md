@@ -10,7 +10,8 @@
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
-- backlog: te-ki positive exact は `買ってきた`→`買った` collapse により plain positive と区別できない。objectless non-motion te-ki(`読んできませんでした` 等)は honest fallback、activity noun/object-purpose ambiguity の closed guard 外 residual、potential past(`見れた`/`泳げた`)honest-None coverage は残る
+- backlog: te-ki positive exact は `買ってきた`→`買った` collapse により plain positive と区別できない。objectless non-motion te-ki(`読んできませんでした` 等)は honest fallback、activity noun/object-purpose ambiguity の closed guard 外 residual。potential は short positive achievement forms のみ closure で、negative potential/full `られる`/取れた・入れた lexical ambiguity/`m・メートル` quantity unit は残る
+- #1021: short potential positive write coverage——`映画見れた`/`泳げた` を exact potential surface のまま write/query開通。negative potential/full られる ambiguity は honest fallback 維持
 - #1020: intransitive manner te-ki scope——`泳いでこなかった`/`明日泳いでくる` を exact compound として closure。bare compound negative の `きませんで`/`読を読んで…` corruption も honest fallback 化 ai-chat #1020/id932
 - #1019: te-ki negative/future scope——`買ってきませんでした`/`読んでくる` を exact compound として closure。plain positive/negative への scope overreach を止め、correction/cancellation は開通 ai-chat #1019/id931
 - #1018: godan te-ki polite normalization——`買って/読んで/書いて/泳いで+きました` を casual core past へ closure。wo-drop/cross-register/correction と casual `泳いできた` も pin ai-chat #1018/id930

@@ -8162,6 +8162,45 @@ game1002_ok = (
 )
 print("game1002_general_polite_future_ok:", game1002_ok)
 
+
+# #1003: exact casual inverse future — dictionary-form queries derive candidate polite
+# surfaces and compare exact actions, so `彫る？` no longer stem-matches `彫り直します`.
+# fused casual queries (`白樺皮編む？`) stay reachable through exact topic+action composite
+inverse_future_form_ok = all((
+    "彫ります" in srv.casual_future_polite_forms("彫る"),
+    "編みます" in srv.casual_future_polite_forms("編む"),
+    srv.casual_future_polite_forms("行ってくる") == ("行ってきます",),
+    srv.casual_future_polite_forms("くる") == ("きます",),
+    srv.casual_future_polite_forms("なさる") == ("なさいます",),
+))
+post("9月17日琥珀板を彫り直します")
+game1003_compound_guard = post("9月17日琥珀板を彫る？")
+game1003_compound_exact = post("9月17日琥珀板を彫り直す？")
+post("9月17日藍染布を編みます")
+game1003_polite_inverse = post("9月17日藍染布を編む？")
+game1003_wrong_compound = post("9月17日藍染布を編み直す？")
+post("9月17日紫草根を比べる")
+game1003_casual_exact = post("9月17日紫草根を比べる？")
+post("9月17日金継工房に行ってきます")
+game1003_roundtrip_inverse = post("9月17日金継工房に行ってくる？")
+game1003_movement_base_guard = post("9月17日金継工房に行く？")
+game1003_fused_roundtrip = post("9月17日金継工房行ってくる？")
+post("9月17日白樺皮を編む")
+game1003_fused_wodrop = post("9月17日白樺皮編む？")
+game1003_ok = (
+    inverse_future_form_ok
+    and game1003_compound_guard == "その予定は覚えていません。"
+    and game1003_compound_exact == "はい。9月17日琥珀板を彫り直します。"
+    and game1003_polite_inverse == "はい。9月17日藍染布を編みます。"
+    and game1003_wrong_compound == "その予定は覚えていません。"
+    and game1003_casual_exact == "はい。9月17日紫草根を比べる予定。"
+    and game1003_roundtrip_inverse == "はい。9月17日金継工房に行ってきます。"
+    and game1003_movement_base_guard == "その予定は覚えていません。"
+    and game1003_fused_roundtrip == "はい。9月17日金継工房に行ってきます。"
+    and game1003_fused_wodrop == "はい。9月17日白樺皮を編む予定。"
+)
+print("game1003_exact_casual_inverse_future_ok:", game1003_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10854,6 +10893,7 @@ result = {
     "game1000_nonmovement_polite_future_ok": game1000_ok,
     "game1001_suru_polite_future_ok": game1001_ok,
     "game1002_general_polite_future_ok": game1002_ok,
+    "game1003_exact_casual_inverse_future_ok": game1003_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

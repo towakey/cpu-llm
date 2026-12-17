@@ -2199,10 +2199,11 @@ def split_event_action_quantity(action):
 
 def future_object_event_action(topic, event):
     rest = event[len(event_time_prefix(event)):]
-    marker = topic + "を"
-    if marker not in rest:
-        return None
-    return split_event_action_quantity(rest.rsplit(marker, 1)[1])[2]
+    for particle in ("を", "に", "へ"):
+        marker = topic + particle
+        if marker in rest:
+            return split_event_action_quantity(rest.rsplit(marker, 1)[1])[2]
+    return None
 
 
 def correction_input_action(match):
@@ -2758,6 +2759,33 @@ def casual_suru_future_polite_form(action):
     if action.endswith("する") and len(action) > 2:
         return action[:-len("する")] + "します"
     return None
+
+
+GODAN_MASU_ENDINGS = {"う": "います", "く": "きます", "ぐ": "ぎます", "す": "します", "つ": "ちます", "ぬ": "にます", "ぶ": "びます", "む": "みます", "る": "ります"}
+HONORIFIC_POLITE_FUTURE_FORMS = {"おっしゃる": "おっしゃいます", "いらっしゃる": "いらっしゃいます", "なさる": "なさいます", "くださる": "くださいます", "ござる": "ございます"}
+
+
+def casual_future_polite_forms(action):
+    forms = []
+    suru = casual_suru_future_polite_form(action)
+    if suru:
+        return (suru,)
+    honorific = HONORIFIC_POLITE_FUTURE_FORMS.get(action)
+    if honorific:
+        forms.append(honorific)
+    elif action.endswith("来る"):
+        forms.append(action[:-len("来る")] + "来ます")
+    elif action.endswith("くる"):
+        forms.append(action[:-len("くる")] + "きます")
+    elif action.endswith("る"):
+        stem = action[:-len("る")]
+        forms.append(stem + "ます")
+        forms.append(stem + "ります")
+    else:
+        ending = GODAN_MASU_ENDINGS.get(action[-1:] or "")
+        if ending:
+            forms.append(action[:-1] + ending)
+    return tuple(dict.fromkeys(forms))
 
 
 _POLITE_PAST_TO_CASUAL = None
@@ -11193,25 +11221,27 @@ class Handler(BaseHTTPRequestHandler):
                                 yn_stem = yn_verb[:-2]
                             polite_casual = MOVEMENT_FUTURE_POLITE_TO_CASUAL.get(yn_verb)
                             future_casuals = polite_future_casual_forms(yn_verb)
-                            suru_polite = casual_suru_future_polite_form(yn_verb)
+                            future_polites = casual_future_polite_forms(yn_verb)
+                            fused_existence = yn_verb.endswith("ある") and len(yn_verb) >= 4
                             if polite_casual:
                                 if not event.endswith((yn_verb, polite_casual + "予定")):
                                     continue
-                            elif future_casuals or suru_polite:
+                            elif fused_existence:
+                                if yn_stem not in yn_flat:
+                                    continue
+                            elif future_casuals or future_polites:
                                 if future_casuals:
                                     polite_surfaces = (yn_verb,)
                                     casual_forms = future_casuals
                                 else:
-                                    polite_surfaces = (suru_polite,)
+                                    polite_surfaces = future_polites
                                     casual_forms = (yn_verb,)
                                 accepted_surfaces = polite_surfaces + tuple(form + "予定" for form in casual_forms)
                                 if yn_object:
                                     object_action = future_object_event_action(yn_object, event)
                                     if object_action not in accepted_surfaces:
                                         continue
-                                elif "を" in event:
-                                    if not event.endswith(accepted_surfaces) and not event.endswith(("する予定", "します")):
-                                        continue
+                                elif "を" in event or "に" in event or "へ" in event:
                                     if yn_event_topics is None:
                                         yn_event_topics = {
                                             indexed_event: indexed_topic

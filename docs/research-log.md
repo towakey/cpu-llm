@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-17 #1016: transport 来 orthographic variants(連れて来た/持って来る)
+
+- 問い: `連れて来た`/`持って来た` の漢字表記が、既存ひらがな auxiliary surface(`連れてきた`/`持ってくる`)と別 memory として分かれ、wo-drop では write 自体が落ちる表記揺れを閉じられるか
+- 発見: explicit `を` 付き past は generic object parser が漢字 surface のまま保存するため write-ack はあるが、ひらがな query と canonical が一致しない分断 memory だった。wo-drop positive/negative/future は lexicon 未登録で honest-None。漢字 `来` は negative/future で stem が変わる(`来なかった→こなかった`、`来る→くる`)ため単純文字置換では不正。さらに future yes/no parser は normalize_event_text を通らないので、write が正規化されていても orthographic query 側だけ generic fused parse へ落ちる gap があった
+- 設計: transport compound 限定の orthography normalizer を追加し、`連れて/持って(+行って)+来` の ending ごとに正しいくる系 surface へ写す(`来た→きた`、`来ました→きました`、`来なかった→こなかった`、`来ませんでした→きませんでした`、`来る→くる`、`来ます→きます`)。normalize は positive te-ki collapse より前に置くため、simple te-come positive は既存 contract 通り core `連れた/持った` へ畳み、round-trip `行って来た` は exact round-trip を保つ。future yes/no parser でも同じ narrow normalizer だけを適用し、full normalization の副作用は入れない
+- 検証: game1016 fixture(幼鳥/雛鳥/子鹿/若犬/仔鹿/子羊/子馬/保温袋/救急袋/防寒帽/非常灯/乾燥食/仔山羊——insertion 前 grep 0)。simple/round-trip positive、negative、polite negative、future、cross-orthographic exact/timeless/polite query が canonical echo。`持って来ました` は core `持ちました`、round-trip correction `いや、連れて行って来なかった` は standard negative canonical、future orthographic cancellation `行って来るのやめた` は exact plan delete を pin
+- 検証: event suite 1617 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write avg 6ms/query avg 11ms
+- 境界: standalone movement `行って来た` と一般 object verb の `買って来た` 系は対象外。simple positive te-come が core event へ畳まれるのは既存 contract で、directional nuance は残さない。`連れて来たい` 等の desire/complex form は orthography normalize されても parser coverage は従来通り
+
 ## 2026-12-17 #1015: future wo-drop transport plan(明日双子連れて行ってくる)
 
 - 問い: #1013/#1014 で past/negative transport は開いたが、未来 plan の wo-drop transport(`明日双子連れて行ってくる`/`明日傘持って行ってきます`)が honest-None のまま残る問題を閉じられるか

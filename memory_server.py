@@ -1752,6 +1752,22 @@ def normalize_payment_money_amount(text):
     return text
 
 
+def normalize_transport_kuru_orthography(text):
+    return re.sub(
+        r"((?:連れ|持っ)て(?:行って)?)来(ませんでした|なかった|ない|ました|ます|た|る)",
+        lambda m: m.group(1) + {
+            "ませんでした": "きませんでした",
+            "なかった": "こなかった",
+            "ない": "こない",
+            "ました": "きました",
+            "ます": "きます",
+            "た": "きた",
+            "る": "くる",
+        }[m.group(2)],
+        text,
+    )
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -1792,6 +1808,10 @@ def normalize_event_text(content):
     text = re.sub(r"んじゃった(?=よ?[。]?$)", "んだ", text)
     # polite contraction `食べちゃいました` — same class as ちゃった
     text = re.sub(r"ちゃいました(?=。|$)", "ました", text)
+    # transport orthographic variants (`連れて来た`/`持って来る`): 来 is the same くる auxiliary
+    # as the hiragana surfaces, but negative/future stems differ (こなかった/くる) — normalize
+    # before the positive te-ki collapse so simple te-come keeps the same core-event contract
+    text = normalize_transport_kuru_orthography(text)
     # directional te-iku completion (`パン買ってきた`/`食べてきた`): the come-back nuance is an
     # adjunct; the core event is the purchase/meal itself. same stem trick as ておいた — the
     # て immediately before きた belongs to the main verb's te-form, so てきた→た lands right
@@ -10233,7 +10253,8 @@ def parse_existence_yesno_query(content):
 
 
 def parse_future_yesno_plan_query(content):
-    content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content.strip())
+    content = normalize_transport_kuru_orthography(content.strip())
+    content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content)
     polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
     if polite_terminal:
         content = re.sub(r"か[?？]?$", "？", content)

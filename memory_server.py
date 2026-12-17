@@ -5364,7 +5364,7 @@ def _parse_event_write_impl(content):
             # surface into nonsense doubling (`3回ジムに3回行った`). extract the quantity into
             # the canonical prefix; the index key is the bare destination
             ni_quantity_prefix = ""
-            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
+            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
             if quantity_lead:
                 ni_quantity_prefix = quantity_lead.group("q")
                 ni_topic_raw = quantity_lead.group("rest")

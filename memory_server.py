@@ -8171,10 +8171,14 @@ def parse_event_correction(content):
                 new_event = ex_prefix + cw_clock.group(0) + cw_target[len(ex_prefix) + len(re.match(clock_token_re, cw_target[len(ex_prefix):]).group(0)):]
                 return "token_rewrite", topic_for_event(cw_target) or cw_topic, cw_target, new_event, target_date
     negative_quantity_write = parse_event_write(raw_rest)
+    if negative_quantity_write and not valid_quantity_write(negative_quantity_write[1]):
+        negative_quantity_write = None
     negative_input_has_time = bool(re.match(EVENT_TIME_PATTERN, raw_rest))
     if not negative_quantity_write and not negative_input_has_time:
         # correction context inherits the target date; timeless negative writes themselves stay closed
         negative_quantity_write = parse_event_write("昨日" + raw_rest)
+        if negative_quantity_write and not valid_quantity_write(negative_quantity_write[1]):
+            negative_quantity_write = None
     if negative_quantity_write and event_is_negative(negative_quantity_write[1]) and not event_is_future(negative_quantity_write[1]):
         qc_topic, qc_event = negative_quantity_write
         qc_parts = intransitive_event_action_parts(qc_topic, qc_event)
@@ -8214,6 +8218,8 @@ def parse_event_correction(content):
                     if new_event and new_event != old_event:
                         return "event_rewrite", topic, old_event, new_event, target_date
     quantity_correction_write = parse_event_write(raw_rest)
+    if quantity_correction_write and not valid_quantity_write(quantity_correction_write[1]):
+        quantity_correction_write = None
     qc_suru_time = event_time_prefix(raw_rest)
     qc_suru_quantity, qc_suru_adjunct, qc_suru_action = split_event_action_quantity(raw_rest[len(qc_suru_time):])
     if not qc_suru_quantity or qc_suru_action not in ("した", "しました"):
@@ -8225,10 +8231,11 @@ def parse_event_correction(content):
             qc_parts = intransitive_event_action_parts(qc_topic, qc_event)
             qc_object_parts = object_event_action_parts(qc_topic, qc_event)
             qc_suru_parts = suru_event_action_parts(qc_topic, qc_event)
+            qc_movement_parts = movement_event_action_parts(qc_topic, qc_event)
         else:
             qc_topic, qc_event = None, raw_rest
-            qc_parts = qc_object_parts = qc_suru_parts = None
-        if (qc_parts or qc_object_parts or qc_suru_parts or qc_suru_quantity) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
+            qc_parts = qc_object_parts = qc_suru_parts = qc_movement_parts = None
+        if (qc_parts or qc_object_parts or qc_suru_parts or qc_movement_parts or qc_suru_quantity) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
             topic, old_event, target_date = bare_correction_target()
             old_object_parts = object_event_action_parts(topic, old_event) if topic and old_event and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1 else None
             if old_object_parts:
@@ -8306,6 +8313,24 @@ def parse_event_correction(content):
                 input_time = event_time_prefix(qc_event)
                 same_time = not input_time or input_time == event_time_prefix(old_event)
                 same_action = past_action_surface_match(qc_suru_parts[1], old_suru_parts[1])
+                adjunct_ok = not input_adjunct or input_adjunct == old_adjunct
+                if (
+                    same_time and same_action and adjunct_ok
+                    and input_quantity and old_quantity and input_quantity != old_quantity
+                    and not input_bare and not old_bare
+                    and LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity)
+                    and LENGTH_QUANTITY_FULL_RE.fullmatch(old_quantity)
+                ):
+                    new_event = duration_replaced_event_text(topic, old_event, input_quantity)
+                    if new_event and new_event != old_event:
+                        return "event_rewrite", topic, old_event, new_event, target_date
+            old_movement_parts = movement_event_action_parts(topic, old_event) if topic and old_event and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1 else None
+            if old_movement_parts and qc_movement_parts and topic == qc_topic:
+                input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_movement_parts[0])
+                old_quantity, old_adjunct, old_bare = split_event_action_quantity(old_movement_parts[0])
+                input_time = event_time_prefix(qc_event)
+                same_time = not input_time or input_time == event_time_prefix(old_event)
+                same_action = past_action_surface_match(qc_movement_parts[1], old_movement_parts[1])
                 adjunct_ok = not input_adjunct or input_adjunct == old_adjunct
                 if (
                     same_time and same_action and adjunct_ok

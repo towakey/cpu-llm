@@ -3595,6 +3595,10 @@ def parse_event_write(content):
     parsed = _parse_event_write_impl(content)
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None
+    # objectless duration+する (`3時間した`) has no retrievable activity topic; the duration
+    # itself is not the thing done. correction parsing handles it as contextual input instead
+    if parsed and DURATION_QUANTITY_FULL_RE.fullmatch(parsed[0]) and "を" not in parsed[1] and re.search(r"(?:した|しました)(?:の)?。?$", parsed[1]):
+        return None
     # intransitive-object corruption guard: 寝る/来る/行く/帰る/起きる never take を — a canonical
     # asserting `Xを寝る` is impossible Japanese and only arises when the future frame misframes
     # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
@@ -8049,11 +8053,20 @@ def parse_event_correction(content):
                     if new_event and new_event != old_event:
                         return "event_rewrite", topic, old_event, new_event, target_date
     quantity_correction_write = parse_event_write(raw_rest)
-    if quantity_correction_write and not event_is_negative(quantity_correction_write[1]) and not event_is_future(quantity_correction_write[1]):
-        qc_topic, qc_event = quantity_correction_write
-        qc_parts = intransitive_event_action_parts(qc_topic, qc_event)
-        qc_object_parts = object_event_action_parts(qc_topic, qc_event)
-        if (qc_parts or qc_object_parts) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
+    qc_suru_time = event_time_prefix(raw_rest)
+    qc_suru_quantity, qc_suru_adjunct, qc_suru_action = split_event_action_quantity(raw_rest[len(qc_suru_time):])
+    if not qc_suru_quantity or qc_suru_action not in ("した", "しました"):
+        qc_suru_quantity = ""
+    quantity_correction_positive = quantity_correction_write and not event_is_negative(quantity_correction_write[1]) and not event_is_future(quantity_correction_write[1])
+    if quantity_correction_positive or qc_suru_quantity:
+        if quantity_correction_positive:
+            qc_topic, qc_event = quantity_correction_write
+            qc_parts = intransitive_event_action_parts(qc_topic, qc_event)
+            qc_object_parts = object_event_action_parts(qc_topic, qc_event)
+        else:
+            qc_topic, qc_event = None, raw_rest
+            qc_parts = qc_object_parts = None
+        if (qc_parts or qc_object_parts or qc_suru_quantity) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
             topic, old_event, target_date = bare_correction_target()
             old_object_parts = object_event_action_parts(topic, old_event) if topic and old_event and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1 else None
             if old_object_parts:
@@ -8068,6 +8081,10 @@ def parse_event_correction(content):
                     input_quantity, input_adjunct, input_prefix_bare = split_event_action_quantity(qc_parts[0])
                     input_action = qc_parts[1]
                     input_action_adjunct = ""
+                    topic_ok = True
+                elif qc_suru_quantity:
+                    input_quantity, input_adjunct, input_action = qc_suru_quantity, qc_suru_adjunct, qc_suru_action
+                    input_action_adjunct = input_prefix_bare = ""
                     topic_ok = True
                 else:
                     input_quantity = input_adjunct = input_action = input_action_adjunct = input_prefix_bare = ""

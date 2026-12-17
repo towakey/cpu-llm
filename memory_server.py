@@ -3907,9 +3907,9 @@ def _parse_event_write_impl(content):
     # clauses otherwise corrupt the stored surface
     if "、" in normalized or "，" in normalized:
         return None
-    # nominalized cessation/cancellation (`行くのをやめた`) is not an occurrence of topic `の`;
-    # status semantics are still unsupported, so reject rather than indexing the inverse as an event
-    if re.search(r"(?:のを|ことを)(?:やめ|取りやめ|取り止め|中止|キャンセル)", normalized):
+    # nominalized cessation/cancellation (`行くのをやめた`/`行くのやめた`) is not an occurrence
+    # of topic `の`; status semantics are still unsupported, so reject rather than indexing the inverse as an event
+    if re.search(r"(?:のを|の|ことを)(?:やめ|取りやめ|取り止め|中止|キャンセル)", normalized):
         return None
     # intention/decision nominals are plan state, not occurrences. future-time forms are handled
     # by the future parser below; past/timeless forms must not fall through to the broad past regex
@@ -5488,7 +5488,7 @@ EVENT_TIME_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_PLAN_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})を(?:(?P<action>[^。？]{1,30}?)(?:のは|のを|の))?(?:やめた|やめる|取りやめた|取りやめる|中止した|中止する|中止になった|キャンセルした|キャンセルする|キャンセルになった)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"

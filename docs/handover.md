@@ -11,7 +11,7 @@
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
 - backlog: wo-drop/fused transport negative(`子供連れて行かなかった`/`子供連れて行ってこなかった`)と `持って` transport variants は残る。`映画ばかり見た` の topic 融合も同種 marginal。activity noun/object-purpose ambiguity の closed guard 外 residual と potential past(`見れた`/`泳げた`)honest-None coverage は残る
-- #1012: compound round-trip transport coverage pin——explicit `連れて行ってきた/こなかった` は既存開通を fixture 化。particleless nominal cancellation(`XをVるのやめた`)の stale plan/write-ack lying を closure
+- #1012: compound round-trip transport coverage pin——explicit `連れて行ってきた/こなかった` は既存開通を fixture 化。particleless nominal cancellation(`XをVるのやめた`)の stale plan/write-ack lying を closure ai-chat #1012/id924
 - #1011: transport negative——`連れて行かなかった` 開通。`連れて行く` compound の `行き` stem 二重 index corruption と correction lifecycle も closure ai-chat #1011/id923
 - #1010: directional te-come negative——`入って/帰って/出てこなかった` 開通。godan polite te-ki normalization(`入ってきました`→`入りました`)も修正 ai-chat #1010/id922
 - #1009: fused negative round-trip——`映画見に行ってこなかった` 開通。te-くる negative cross-register equivalence も補強 ai-chat #1009/id921

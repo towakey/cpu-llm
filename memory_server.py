@@ -1288,6 +1288,12 @@ EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "走る": "走り", "走ります": "走り",
     "歩く": "歩き", "歩きます": "歩き",
     "泳ぐ": "泳ぎ", "泳ぎます": "泳ぎ",
+    # manner/directional te-ki plans (`明日泳いでくる`): exact compound surfaces. plain
+    # activity queries stay separate in the yes/no matcher; cancellation can target the
+    # compound surface itself
+    "走ってくる": "走り", "走ってきます": "走り",
+    "歩いてくる": "歩き", "歩いてきます": "歩き",
+    "泳いでくる": "泳ぎ", "泳いできます": "泳ぎ",
     "遊ぶ": "遊び", "遊びます": "遊び",
     "泣く": "泣き", "泣きます": "泣き",
     "笑う": "笑い", "笑います": "笑い",
@@ -2545,6 +2551,12 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "歩かなかった": "歩いた", "歩きませんでした": "歩きました",
     "待たなかった": "待った", "待ちませんでした": "待ちました",
     "泳がなかった": "泳いだ", "泳ぎませんでした": "泳ぎました",
+    # manner/directional te-ki negatives (`泳いでこなかった`): exact compound negative claims.
+    # like object te-ki negatives they do NOT entail the plain negative (`泳がなかった`) —
+    # the positive side is only the structural surrogate for the write-frame reparse
+    "走ってこなかった": "走った", "走ってきませんでした": "走りました",
+    "歩いてこなかった": "歩いた", "歩いてきませんでした": "歩きました",
+    "泳いでこなかった": "泳いだ", "泳いできませんでした": "泳ぎました",
     "遊ばなかった": "遊んだ", "遊びませんでした": "遊びました",
     "泣かなかった": "泣いた", "泣きませんでした": "泣きました",
     "笑わなかった": "笑った", "笑いませんでした": "笑いました",
@@ -3065,6 +3077,12 @@ def parse_negative_drop_wo_write(normalized):
         # object `休` + verb 見なかった — the noun reading dominates whenever topic+み is an
         # established み-noun, and the object parse would echo nonsense canonicals
         if negative_action in ("みなかった", "見なかった", "みませんでした", "見ませんでした") and (raw_topic + "み") in ("休み", "痛み", "望み", "頼み", "恵み", "悩み", "営み", "慈しみ", "憎しみ", "楽しみ", "悲しみ", "苦しみ"):
+            return None
+        # bare compound-verb steal, negative edition (`読んできませんでした`): surrogate reparsing
+        # can steal the first stem char as an object (`読`+`みました`) even though the whole input
+        # is objectless te-ki compound morphology. exact concatenation is the established guard —
+        # a real object input never makes topic+positive exactly one registered verb surface
+        if raw_topic + drop_wo.group("action") in EVENT_DROP_WO_ACTIONS:
             return None
         tsuke_resplit = _resplit_tsuke_compound(raw_topic, positive_action)
         if tsuke_resplit is None:
@@ -5268,6 +5286,12 @@ def _parse_event_write_impl(content):
         # unconsumed time word fuses into the topic. legit topics never start with time words
         if suru and re.match(EVENT_TIME_PATTERN, suru.group("topic")):
             suru = None
+        # negative te-ki fragments (`泳いできませんでした`): the place pattern consumes the
+        # te-form (`泳いで`) and the leftover negative auxiliary splits as topic `きませんで`
+        # + action `した` — a pure verb fragment, never a suru noun. unsupported compound
+        # negatives must fall honest-None instead of writing garbage behind an ack
+        if suru and suru.group("action") == "した" and suru.group("topic").endswith("ませんで"):
+            suru = None
         # bare masu-form transitives (`読みました`) otherwise split as topic `読みま` + `した`;
         # a real suru noun ending in bare ま is vanishingly rare compared with that corruption
         if suru and suru.group("action") == "した" and suru.group("topic").endswith("ま"):
@@ -5596,7 +5620,7 @@ EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_DROP_WO_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -6529,6 +6553,9 @@ def exact_polarity_conflicts(topic, event):
             teki_positive_forms = teki_negative_core_positive_forms(negative_parts[1])
             if teki_positive_forms and positive_parts[1] not in teki_positive_forms:
                 continue
+        negative_intransitive_parts = intransitive_event_action_parts(topic, negative_event)
+        if negative_intransitive_parts and negative_intransitive_parts[1] in ("走ってこなかった", "走ってきませんでした", "歩いてこなかった", "歩いてきませんでした", "泳いでこなかった", "泳いできませんでした"):
+            continue
         if negative_positive_correction_match(topic, negative_event, positive_event, strict_adjunct=True):
             conflicts.append(existing)
     return conflicts
@@ -9955,6 +9982,10 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # query must not treat `買ってきませんでした` as evidence about bare `買った`
         event_teki_positive_forms = teki_negative_core_positive_forms(event_parts[1])
         if event_teki_positive_forms and query_bare not in event_teki_positive_forms:
+            return False
+        # intransitive manner te-ki negatives (`泳いでこなかった`) are likewise exact:
+        # they deny coming-by-that-manner, not the bare activity itself
+        if event_parts[1] in ("走ってこなかった", "走ってきませんでした", "歩いてこなかった", "歩いてきませんでした", "泳いでこなかった", "泳いできませんでした"):
             return False
         # pass the full actions, not the pre-split bares: the splitter absorbs verb-internal
         # particles (`繋がる`) into the adjunct, leaving fragments (`らなかった`) that the

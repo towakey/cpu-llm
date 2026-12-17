@@ -3599,6 +3599,10 @@ def parse_event_write(content):
     # itself is not the thing done. correction parsing handles it as contextual input instead
     if parsed and DURATION_QUANTITY_FULL_RE.fullmatch(parsed[0]) and "を" not in parsed[1] and re.search(r"(?:した|しました)(?:の)?。?$", parsed[1]):
         return None
+    # objectless count+する (`5回した`) has no retrievable activity topic either; the
+    # drop-wo frame otherwise splits it into the nonsense object write `5を回した`
+    if parsed and re.fullmatch(r"[0-9０-９一二三四五六七八九十百千万]+", parsed[0]) and re.search(r"を.*回(?:した|しました)(?:の)?。?$", parsed[1]):
+        return None
     # intransitive-object corruption guard: 寝る/来る/行く/帰る/起きる never take を — a canonical
     # asserting `Xを寝る` is impossible Japanese and only arises when the future frame misframes
     # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
@@ -5777,7 +5781,7 @@ BARE_DURATION_CORRECTION_RE = re.compile(
 DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|杯|個|枚|本|冊|匹|口)$")
 ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)$")
 BARE_COUNT_CORRECTION_RE = re.compile(
-    r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+    r"^(?P<count>[0-9]+|[一二三四五六七八九十])回(?:だけ|のみ|だった|でした|です|だ|した|しました)(?:です|だ)?。?$"
 )
 BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十])回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"

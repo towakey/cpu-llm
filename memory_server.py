@@ -2519,6 +2519,10 @@ def chained_intransitive_action_parts(action):
     return None
 
 
+def transport_compound_chain_parts(parts):
+    return bool(parts and parts[2] == "連れて" and parts[1] in ("行った", "行きました", "行かなかった", "行きませんでした"))
+
+
 MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て", "入って")
 EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -4871,8 +4875,11 @@ def _parse_event_write_impl(content):
             chain_parts = chained_intransitive_action_parts(chain_probe.group("action"))
             if chain_parts and ((chain_parts[3] and chain_parts[1] in INTRANSITIVE_NEGATIVE_TO_POSITIVE) or CHAIN_INTRANSITIVE_NEGATIVE_LEAD_RE.search(chain_parts[2])):
                 # `映画を見て寝なかった` is not a negative movie event, and `見ないで寝た`
-                # is not a positive one; mixed-polarity chains need a real multi-event schema
-                return None
+                # is not a positive one; mixed-polarity chains need a real multi-event schema.
+                # `連れて行かなかった` is the single transport compound 連れて行く instead
+                transport_compound_negative = transport_compound_chain_parts(chain_parts)
+                if not transport_compound_negative:
+                    return None
     activity_intransitive_chain = parse_activity_intransitive_chain_write(normalized)
     if activity_intransitive_chain:
         return activity_intransitive_chain
@@ -8620,7 +8627,7 @@ def event_compound_topics(event):
         if element != main_topic and element not in topics:
             topics.append(element)
     chain_parts = chained_intransitive_action_parts(action)
-    if chain_parts and chain_parts[3]:
+    if chain_parts and chain_parts[3] and not transport_compound_chain_parts(chain_parts):
         chain_topic = chain_parts[0]
         if chain_topic != main_topic and chain_topic not in topics:
             topics.append(chain_topic)

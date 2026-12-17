@@ -610,6 +610,9 @@ def copulaless_noun_fact_parts(content):
     value = match.group("value")
     if re.search(r"(?:と思う|と思います|かもしれない|かも|けど|けれど|がいい|らしい|はず)", value):
         return None
+    # count clefts (`泳いだのは5回だけ`) are occurrence claims/corrections, never noun aspects
+    if match.group("name").endswith("の") and re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?", value):
+        return None
     # without morphology a copula-less noun and a verb/adjective sentence are ambiguous;
     # accept only values that do not end in common verb/adjective forms. precision beats recall here
     if value.endswith(COPULALESS_NOUN_VERB_ENDINGS) or value.endswith(("ね", "よ", "な", "わ", "ぞ", "ぜ", "の")) or value in ("何", "なに", "誰", "どこ", "どれ", "いつ") or "を" in value:
@@ -3559,6 +3562,9 @@ def parse_event_write(content):
     # かも/はず/っぽい already fall through to honest-None; align 気がする with them
     if re.search(r"(?:気がする|きがする)(?:んだけど|んだ|の)?。?$", content.strip()):
         return None
+    # malformed kanji numerals must reject before object/quantity splitting hides the invalid sequence
+    if any(not wellformed_count_text(match.group(1)) for match in EVENT_QUANTITY_NUMERAL_RE.finditer(content)):
+        return None
     # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
     # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory
     # unreachable by any natural query (write-ack lying). the multi path owns these
@@ -5863,6 +5869,24 @@ def parse_count_text(count_text):
     return total + section + digit
 
 
+def wellformed_count_text(count_text):
+    return bool(count_text) and (count_text.isdigit() or parse_count_text(count_text) > 0)
+
+
+EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
+EVENT_QUANTITY_NUMERAL_RE = re.compile(r"(" + EVENT_COUNT_NUMBER_CORE + r")" + EVENT_QUANTITY_UNITS_CORE)
+
+
+def malformed_quantity_numeral(quantity):
+    number = re.match(EVENT_COUNT_NUMBER_CORE, quantity or "")
+    return bool(number and not wellformed_count_text(number.group(0)))
+
+
+def malformed_leading_quantity_numeral(text):
+    match = EVENT_QUANTITY_NUMERAL_RE.match(text or "")
+    return bool(match and not wellformed_count_text(match.group(1)))
+
+
 def topic_for_event(event):
     return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
 
@@ -6268,6 +6292,8 @@ def occurrence_count_event_parts(topic, event):
 
 
 def objectless_count_parse_result(match, reduction=False, intransitive=False):
+    if not wellformed_count_text(match.group("count")):
+        return None
     if intransitive:
         topic = EVENT_INTRANSITIVE_ACTION_TOPICS[match.group("action")]
         input_action = (match.groupdict().get("quantity") or "") + match.group("action")
@@ -6289,6 +6315,8 @@ def objectless_count_parse_result(match, reduction=False, intransitive=False):
 
 
 def movement_count_parse_result(match, reduction=False):
+    if not wellformed_count_text(match.group("count")):
+        return None
     adjunct = event_adjunct_from_match(match)
     action = match.group("particle") + match.group("action")
     old_event = movement_count_candidate(match.group("topic"), match.group("time") or "", action, adjunct)
@@ -7595,6 +7623,8 @@ def parse_event_correction(content):
             return objectless_count_parse_result(objectless_count_match, objectless_count_reduction, objectless_intransitive)
     count_correction = EVENT_COUNT_CORRECTION_RE.fullmatch(rest)
     if count_correction:
+        if not wellformed_count_text(count_correction.group("count")):
+            return None
         old_event = correction_candidates(
             count_correction.group("topic"), count_correction.group("time") or "", correction_input_action(count_correction), event_adjunct_from_match(count_correction), group_semantic=True
         )
@@ -7604,6 +7634,8 @@ def parse_event_correction(content):
         return "count", count_correction.group("topic"), old_event, parse_count_text(count_correction.group("count")), target_date
     count_reduction = EVENT_COUNT_REDUCTION_RE.fullmatch(rest)
     if count_reduction:
+        if not wellformed_count_text(count_reduction.group("count")):
+            return None
         old_event = correction_candidates(
             count_reduction.group("topic"), count_reduction.group("time") or "", correction_input_action(count_reduction), event_adjunct_from_match(count_reduction), group_semantic=True
         )
@@ -7662,6 +7694,8 @@ def parse_event_correction(content):
     if DISCOURSE_WRITE_ADJACENT_EVENT:
         copula_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?:だった|だ|です)。?", raw_rest)
         if copula_count:
+            if not wellformed_count_text(copula_count.group("count")):
+                return None
             cc_event = DISCOURSE_WRITE_ADJACENT_EVENT
             if "を" in cc_event and not event_is_negative(cc_event):
                 cc_token = copula_count.group("count") + copula_count.group("unit")
@@ -7671,6 +7705,8 @@ def parse_event_correction(content):
                     return "event_rewrite", topic_for_event(cc_event) or "", cc_event, cc_new, cc_dates[-1] if cc_dates else None
         verb_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?P<verb>[^をはがにへ、。]{1,8}(?:た|ました))。?", raw_rest)
         if verb_count:
+            if not wellformed_count_text(verb_count.group("count")):
+                return None
             vc_event = DISCOURSE_WRITE_ADJACENT_EVENT
             vc_verb = verb_count.group("verb")
             if "を" in vc_event and vc_event.endswith(vc_verb) and not event_is_negative(vc_event):
@@ -7701,6 +7737,8 @@ def parse_event_correction(content):
         if not old_event or len(event_date_counts(old_event)) > 1:
             return None
         duration = bare_duration.group("duration")
+        if malformed_quantity_numeral(duration):
+            return None
         if event_is_negative(old_event):
             negative_parts = negative_length_quantity_event_parts(topic, old_event)
             if not negative_parts or not LENGTH_QUANTITY_FULL_RE.fullmatch(duration):
@@ -7714,7 +7752,7 @@ def parse_event_correction(content):
         return "duration", topic, old_event, duration, target_date
     objectless_count_time = event_time_prefix(rest)
     objectless_count_quantity, objectless_count_adjunct, objectless_count_action = split_event_action_quantity(rest[len(objectless_count_time):])
-    if objectless_count_quantity and count_quantity_value(objectless_count_quantity) is not None and objectless_count_action in ("した", "しました", "やった", "やりました"):
+    if objectless_count_quantity and not malformed_quantity_numeral(objectless_count_quantity) and count_quantity_value(objectless_count_quantity) is not None and objectless_count_action in ("した", "しました", "やった", "やりました"):
         # time/adjunct-bearing objectless count correction (`いや、昨日5回した` /
         # `いや、母と5回やった`): the light verb itself still carries no topic, so the
         # extra evidence may only confirm the one live target, never select a new event
@@ -7732,6 +7770,8 @@ def parse_event_correction(content):
         return "count", topic, old_event, count_quantity_value(objectless_count_quantity), target_date
     bare_count = BARE_COUNT_CORRECTION_RE.fullmatch(raw_rest)
     if bare_count:
+        if not wellformed_count_text(bare_count.group("count")):
+            return None
         # a bare count has no topic/action evidence, so unlike `そのうち...` it needs the
         # live discourse target rather than the latest-index fallback
         if not DISCOURSE_LAST_EVENT or not topic_for_event(DISCOURSE_LAST_EVENT) or len(DISCOURSE_LAST_EVENTS) != 1 or DISCOURSE_LAST_EVENTS[0] != DISCOURSE_LAST_EVENT:
@@ -7742,6 +7782,8 @@ def parse_event_correction(content):
         return "count", topic, old_event, parse_count_text(bare_count.group("count")), target_date
     bare_reduction = BARE_COUNT_REDUCTION_RE.fullmatch(rest)
     if bare_reduction:
+        if not wellformed_count_text(bare_reduction.group("count")):
+            return None
         topic, old_event, target_date = bare_correction_target()
         if not old_event:
             return None
@@ -8222,7 +8264,7 @@ def parse_event_correction(content):
         quantity_correction_write = None
     qc_suru_time = event_time_prefix(raw_rest)
     qc_suru_quantity, qc_suru_adjunct, qc_suru_action = split_event_action_quantity(raw_rest[len(qc_suru_time):])
-    if not qc_suru_quantity or qc_suru_action not in ("した", "しました"):
+    if not qc_suru_quantity or qc_suru_action not in ("した", "しました") or malformed_quantity_numeral(qc_suru_quantity):
         qc_suru_quantity = ""
     quantity_correction_positive = quantity_correction_write and not event_is_negative(quantity_correction_write[1]) and not event_is_future(quantity_correction_write[1])
     if quantity_correction_positive or qc_suru_quantity:
@@ -9259,7 +9301,7 @@ def timeless_meal_simple_negative(event):
 
 
 def valid_quantity_write(event):
-    for match in re.finditer(r"([0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", event):
+    for match in EVENT_QUANTITY_NUMERAL_RE.finditer(event):
         number_text = match.group(1)
         if not number_text.isdigit() and parse_count_text(number_text) <= 0:
             return False
@@ -9322,6 +9364,8 @@ def positive_correction_fallback_write(content):
         return None
     correction_rest = re.sub(r"^(?:(?:あの|あのー|えっと|えー|ええと|その|うーん|うん)[、。\s]*)+", "", correction_prefixed.group("rest"))
     if re.search(r"(?:なかった|てない|ていない|でない|でいない|ないんだ)(?:の)?。?$", correction_rest.strip()):
+        return None
+    if malformed_leading_quantity_numeral(correction_rest.strip()):
         return None
     return parse_event_write_discourse(correction_rest)
 

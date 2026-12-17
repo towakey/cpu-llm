@@ -11,7 +11,7 @@
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
 - backlog: te-ki positive exact は `買ってきた`→`買った` collapse により plain positive と区別できない。`泳いで` 系 te-ki negative/future、activity noun/object-purpose ambiguity の closed guard 外 residual、potential past(`見れた`/`泳げた`)honest-None coverage は残る
-- #1019: te-ki negative/future scope——`買ってきませんでした`/`読んでくる` を exact compound として closure。plain positive/negative への scope overreach を止め、correction/cancellation は開通 ai-chat #1019/idXXX
+- #1019: te-ki negative/future scope——`買ってきませんでした`/`読んでくる` を exact compound として closure。plain positive/negative への scope overreach を止め、correction/cancellation は開通 ai-chat #1019/id931
 - #1018: godan te-ki polite normalization——`買って/読んで/書いて/泳いで+きました` を casual core past へ closure。wo-drop/cross-register/correction と casual `泳いできた` も pin ai-chat #1018/id930
 - #1017: object ばかり fusion——`映画ばかり見た`/`ばっかり` を弱い event canonical へ closure。negative は意味転換を避け honest reject、future cancellation と quantity approximation collision も pin ai-chat #1017/id929
 - #1016: transport 来 orthography——`連れて来た`/`持って来る` 系を standard くる surface へ canonicalize。negative/future/correction/cancellation も cross-orthography 到達 ai-chat #1016/id928

@@ -725,7 +725,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9]+|[一二三四五六七八九十])(?:人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -2325,6 +2325,20 @@ def split_event_action_quantity(action):
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
     return quantity, adjunct, bare
+
+
+def quantity_notation_scope_key(quantity):
+    length_key = length_quantity_scope_key(quantity)
+    if length_key != quantity:
+        return length_key
+    match = EVENT_QUANTITY_NUMERAL_RE.fullmatch(quantity or "")
+    if not match:
+        return quantity
+    number_text = match.group(1)
+    number = parse_count_text(number_text)
+    if number or number_text.isdigit():
+        return str(number) + quantity[len(number_text):]
+    return quantity
 
 
 def length_quantity_scope_key(quantity):
@@ -3967,7 +3981,7 @@ def _parse_event_write_impl(content):
     # right after a leading time word (`昨日3冊本を読んだ`) — so the guard skips an optional
     # time prefix before testing. object-first order (`リンゴ3個`) still extracts
     counter_ambiguous = re.match(
-        r"(?:" + EVENT_TIME_PATTERN + r"[、は]?)?" + r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)",
+        r"(?:" + EVENT_TIME_PATTERN + r"[、は]?)?" + r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:冊|個|枚|本|曲|つ|種類)",
         stripped_content.split("を", 1)[0],
     )
     if counter_ambiguous:
@@ -5796,10 +5810,10 @@ BARE_DURATION_CORRECTION_RE = re.compile(
     # surface-quantity replacement semantics as durations — without them the correction fell
     # through to object-replace or an independent timeless write. 回 stays excluded: occurrence
     # counts use the separate count machinery
-    r"^(?P<duration>(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口)))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+    r"^(?P<duration>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
-DURATION_QUANTITY_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))$")
-ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分))$")
+DURATION_QUANTITY_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))$")
+ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分))$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )
@@ -7683,7 +7697,7 @@ def parse_event_correction(content):
         if "を" not in oc_rest:
             return None
         oc_object, oc_action = oc_rest.rsplit("を", 1)
-        oc_count_re = r"^[0-9一二三四五六七八九十]+(?:グラム|ミリリットル|リットル|パック|種類|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)"
+        oc_count_re = r"^[0-9０-９一二三四五六七八九十百千万]+(?:グラム|ミリリットル|リットル|パック|種類|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)"
         oc_existing = re.match(oc_count_re, oc_action)
         if oc_existing:
             oc_action = count_token + oc_action[len(oc_existing.group(0)):]
@@ -7692,7 +7706,7 @@ def parse_event_correction(content):
         return oc_prefix + oc_object + "を" + oc_action
     oc_units = r"(?:グラム|ミリリットル|リットル|パック|種類|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L)"
     if DISCOURSE_WRITE_ADJACENT_EVENT:
-        copula_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?:だった|だ|です)。?", raw_rest)
+        copula_count = re.fullmatch(r"(?P<count>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+))(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?:だった|だ|です)。?", raw_rest)
         if copula_count:
             if not wellformed_count_text(copula_count.group("count")):
                 return None
@@ -7703,7 +7717,7 @@ def parse_event_correction(content):
                 if cc_new and cc_new != cc_event:
                     cc_dates = sorted(event_date_counts(cc_event))
                     return "event_rewrite", topic_for_event(cc_event) or "", cc_event, cc_new, cc_dates[-1] if cc_dates else None
-        verb_count = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?P<verb>[^をはがにへ、。]{1,8}(?:た|ました))。?", raw_rest)
+        verb_count = re.fullmatch(r"(?P<count>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+))(?P<unit>" + oc_units + r")(?:だけ|のみ)?(?P<verb>[^をはがにへ、。]{1,8}(?:た|ました))。?", raw_rest)
         if verb_count:
             if not wellformed_count_text(verb_count.group("count")):
                 return None
@@ -8052,7 +8066,7 @@ def parse_event_correction(content):
                 bare_object_event = _be
     if bare_object and bare_object_event:
         new_object = bare_object.group("object")
-        ocop = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十]{1,2})(?P<unit>" + oc_units + r")(?:だけ|のみ)?", new_object)
+        ocop = re.fullmatch(r"(?P<count>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+))(?P<unit>" + oc_units + r")(?:だけ|のみ)?", new_object)
         if ocop and "を" in bare_object_event and not event_is_negative(bare_object_event):
             ocop_token = ocop.group("count") + ocop.group("unit")
             ocop_new = object_count_rewrite(bare_object_event, ocop_token)
@@ -10475,6 +10489,8 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         query_is_count = query_quantity.endswith("回")
         event_is_count = (event_quantity or "").endswith("回")
         if query_is_count and not event_is_count:
+            pass
+        elif quantity_notation_scope_key(query_quantity) == quantity_notation_scope_key(event_quantity):
             pass
         else:
             return False

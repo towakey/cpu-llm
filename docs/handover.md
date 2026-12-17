@@ -11,7 +11,7 @@
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - backlog: excess-form plain query leniency——`昨日ビール飲みすぎた` の memory が `昨日ビール飲んだ？` plain query に到達しない(excess-form query は到達)。excess は plain action を含意するが godan stem→past 復元が曖昧で design 級。三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption
 - backlog: wo-drop purpose-form object fusion——`明日映画見に行く` は topic `映画見` に融合し query 到達不能(write-ack lying)。`を` 版は開通済みで object boundary 検出(verb stem lexicon との longest match)が必要な design 級。`映画ばかり見た` の topic 融合も同種 marginal。potential past(`見れた`/`泳げた`)は honest-None coverage
-- #1005: strict-future/past query routing——`明日飲んだ？` 系の reject が time-strip/generic topic fallback で bypass され past memory を echo していた構造を closure。`来年` classification と逆方向 tense mismatch は backlog
+- #1005: strict-future/past query routing——`明日飲んだ？` 系の reject が time-strip/generic topic fallback で bypass され past memory を echo していた構造を closure。`来年` classification と逆方向 tense mismatch は backlog ai-chat #1005/id917
 - #1004: copula-event existence recall——`昨日収穫祭だった` が `収穫祭あった？` timed/timeless から exact semantic bridge で開通。existence query central routing は backlog ai-chat #1004/id916
 - #1003: exact casual inverse future——`彫る？` の compound overreach を止め、`行ってくる？`/fused `算盤買う？` を deterministic inverse+exact topic-action composite で開通。base/compound entailment は exact-action contract 外 ai-chat #1003/id915
 - #1002: generalized polite future——`編みますか`/`比べますか` 等の regular godan/ichidan terminal-か形を exact candidate surfaces で開通 ai-chat #1002/id914

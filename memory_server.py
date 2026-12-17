@@ -759,7 +759,7 @@ EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃ
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
-MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
+MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -3190,7 +3190,7 @@ def parse_event_write(content):
     # intransitive-object corruption guard: 寝る/来る/行く/帰る/起きる never take を — a canonical
     # asserting `Xを寝る` is impossible Japanese and only arises when the future frame misframes
     # an additive-も/person subject as object (`明日私も寝る` → nonsense `明日私を寝る予定`)
-    if parsed and re.search(r"を(?:う)?(?:寝る|寝ます|来る|来ます|行く|行きます|帰る|帰ります|起きる|起きます)(?:予定)?。?$", parsed[1]):
+    if parsed and re.search(r"を(?:う)?(?:寝る|寝ます|来る|来ます|行ってくる|行ってきます|行く|行きます|帰る|帰ります|起きる|起きます)(?:予定)?。?$", parsed[1]):
         return None
     # no-phrase fusion corruption guard: `歯医者の予約した` splits at 予約 into topic `歯医者の`
     # + nonsense canonical `歯医者のを予約した` — `のを` never occurs in valid canonical Japanese
@@ -4903,7 +4903,7 @@ def _parse_event_write_impl(content):
             r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
             r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
             r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
-            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
+            r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行ってくる|行ってきます|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
@@ -4923,7 +4923,7 @@ def _parse_event_write_impl(content):
             ni_topic_raw = re.sub(r"(?:とか|だけ)$", "", ni_topic_raw)
             topic = canonical_event_topic(ni_topic_raw)
             if topic is not None:
-                future = ni_drop.group("action") in ("行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
+                future = ni_drop.group("action") in ("行ってくる", "行ってきます", "行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
                     pass
                 elif not future and is_strictly_future_write_time(ni_drop.group("time") or "") and not (
@@ -7983,6 +7983,7 @@ def future_action_compare_key(action):
 
 
 MOVEMENT_FUTURE_ACTION_KEYS = {
+    "行ってくる予定": "行ってき", "行ってきます": "行ってき",
     "行く予定": "行き", "行きます": "行き",
     "来る予定": "来", "来ます": "来",
     "帰る予定": "帰り", "帰ります": "帰り",

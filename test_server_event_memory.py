@@ -3637,12 +3637,14 @@ print("game726_ok:", game726_ok, repr(game726_echo))
 # game728: copula-plan frame — `金曜は彼女とディナーの予定` fell through to the generic fact
 # path, invisible to every event/plan retrieval (write ack'd while listing/availability
 # denied — the unreachable-memory lying class). the `の予定` suffix is the plan discriminator
-post("土曜は彼氏とドライブの予定")
-game728_echo = post("土曜は何をする？")
-game728_echo2 = post("土曜の予定は？")
-game728_echo3 = post("土曜は空いてる？")
+# explicit rare date — bare 土曜 resolves onto the suite's crowded movement-test saturday,
+# where the availability answer compresses to a count and this fixture becomes date-dependent
+post("7月23日は彼氏とドライブの予定")
+game728_echo = post("7月23日は何をする？")
+game728_echo2 = post("7月23日の予定は？")
+game728_echo3 = post("7月23日は空いてる？")
 game728_ok = (
-    srv.parse_event_write("土曜は彼氏とドライブの予定") is not None
+    srv.parse_event_write("7月23日は彼氏とドライブの予定") is not None
     and "ドライブの予定" in game728_echo
     and "ドライブの予定" in game728_echo2
     and "ドライブの予定" in game728_echo3
@@ -7957,6 +7959,40 @@ game996_ok = (
 )
 print("game996_noun_list_retrieval_ok:", game996_ok)
 
+
+# #997: round-trip future movement — `明日乾物屋に行ってくる` / `行ってきます`
+# were unwritten while the plain 行く frame already had write/query/cancel reachability
+roundtrip_future_parse_ok = all((
+    srv.parse_event_write("明日乾物屋に行ってくる") == ("乾物屋", "明日乾物屋に行ってくる予定"),
+    srv.parse_event_write("明日乾物屋に行ってきます") == ("乾物屋", "明日乾物屋に行ってきます"),
+    srv.parse_event_write("明日木工房行ってくる") == ("木工房", "明日木工房に行ってくる予定"),
+    srv.parse_event_write("昨日乾物屋に行ってくる") is None,
+))
+post("明日乾物屋に行ってくる")
+game997_yesno = post("明日乾物屋に行ってくる？")
+srv.memory_state = None
+game997_experience = post("乾物屋の経験は？")
+post("明日乾物屋に行ってきます")
+srv.memory_state = None
+game997_polite_dedup = post("乾物屋の経験は？")
+game997_cancel = post("やっぱり明日乾物屋に行かない")
+game997_cancel_empty = srv.experience_index.get("乾物屋", []) == []
+post("明日木工房行ってくる")
+srv.memory_state = None
+game997_nidrop_yesno = post("木工房に行ってくる？")
+game997_absent = post("明日染物屋に行ってくる？")
+game997_ok = (
+    roundtrip_future_parse_ok
+    and game997_yesno == "はい。明日乾物屋に行ってくる予定。"
+    and game997_experience == "明日乾物屋に行ってくる予定。"
+    and game997_polite_dedup == "明日乾物屋に行ってきます。"
+    and game997_cancel == "はい。"
+    and game997_cancel_empty
+    and game997_nidrop_yesno == "はい。明日木工房に行ってくる予定。"
+    and "染物屋" not in game997_absent
+)
+print("game997_roundtrip_future_movement_ok:", game997_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10643,6 +10679,7 @@ result = {
     "game994_ack_kedo_strip_ok": game994_ok,
     "game995_medial_kedo_chain_ok": game995_ok,
     "game996_noun_list_retrieval_ok": game996_ok,
+    "game997_roundtrip_future_movement_ok": game997_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

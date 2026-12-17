@@ -8968,6 +8968,21 @@ def parse_negative_casual_event_query(content):
     return parsed[0], parsed[1], bool(re.match(EVENT_TIME_PATTERN, probe))
 
 
+def future_time_past_tense_query(content):
+    time_lead = re.match(EVENT_TIME_PATTERN, content.strip())
+    if not time_lead or not is_strictly_future_write_time(time_lead.group(0)):
+        return False
+    # `明日用の/明日の` makes 明日 adnominal ("for tomorrow"), not the event time
+    if content.strip()[time_lead.end():].startswith(("用", "の")):
+        return False
+    probe = content.strip()
+    probe = re.sub(r"(?:か覚えて(?:る|いる|います)(?:か)?|かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?|かどうか)[?？]?$", "", probe)
+    probe = re.sub(r"(?:んですか|よね(?:か)?|でしょ(?:う)?|じゃん|っけ(?:か)?|かな|かしら|の)(?:か)?[?？]?$", "", probe)
+    probe = probe.rstrip("?？")
+    probe = re.sub(r"(?:ことある|か)$", "", probe)
+    return bool(re.search(r"(?:ました|た|んだ|いだ)$", probe))
+
+
 def parse_experience_casual_query(content):
     # noise/interjections carry no query content but fuse into probe bodies (`そういえばカレー…`
     # builds the probe `昨日そういえばカレーを食べた`) — the memory exists but never matches,
@@ -8984,6 +8999,11 @@ def parse_experience_casual_query(content):
     # unstripped it fuses into the topic (`焦がしたの`) and denies memories that exist.
     # anchored on た/だ so noun-の (`父の`) is untouched
     content = re.sub(r"(?<=[ただ])の覚えて", "覚えて", content)
+    # strict-future time + past tense is incoherent as an episodic query (`明日飲んだ？`).
+    # parse rejection must not fall through to generic topic extraction: that would enumerate
+    # a same-topic past memory whose date contradicts the asked time
+    if future_time_past_tense_query(content):
+        return None
     # bare interrogatives are never real topics: without this guard `何を見たっけ？` fabricates
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):
@@ -9765,6 +9785,8 @@ WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)
 
 
 def parse_temporal_experience_query(content):
+    if future_time_past_tense_query(content):
+        return None
     # `いつ映画を見た？` asks when; the answer is the topic's events, which already carry
     # their time surfaces, so strip the いつ lead and treat it as an experience query.
     # いつも/いつか are different words, not the when-question lead

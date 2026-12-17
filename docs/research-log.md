@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-17 #1005: strict-future/past query routing(明日飲んだ？)
+
+- 問い: #1004 で可視化された tense-mismatch routing——`明日収穫祭あった？` が past copula memory を echo するのを止められるか
+- 発見: structured positive parser 自体は write parser の future/past reject を通じて正しく `None` を返していた。しかし routing が2段で reject を無効化していた——(1) `parse_temporal_experience_query` が先頭時間を strip してから casual query parser へ委譲、(2) casual parser の generic fallback が indexed topic を抽出して unfiltered enumeration に落ちる。結果として「parse不能な未対応形」の救済路が「意味的に reject された形」まで救済し、stored date が query time と矛盾する memory を echo していた
+- 設計: strict-future lead + past terminal を検出する shared predicate を追加し、時間 strip の前と generic casual parse の前の両方で即時 `None` にする。reject を sticky にするだけで retrieval matcher や write coverage は変更しない。`今日` と bare weekday は past-tense direction を持ち得るため対象外。`明日用の/明日の` は adnominal use なので guard しない
+- 検証: game1005 fixture(焙じ茶/干し柿——exact-string pin で collision 回避)。wo/full、wo-drop、polite、っけ、negative mismatch が all honest fallback、valid past positive/negative query は verbatim echo、helper は かな/読んだ/泳いだ terminal と nonpast/今日/weekday/past guard-negative を pin。event suite 1606 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write avg 6ms/query avg 10ms
+- 境界: leading strict-future + explicit past terminal のみ。`来年` は existing future-time classifier が日付化できず strict-future 扱いしない residual。逆方向(`昨日Xを見る？`)は future-plan query routing 側の別問題。`明日用のX` を purpose semantics として書く coverage は依然未対応で、guard を外してもその意味の exact retrieval はできない
+
 ## 2026-12-17 #1004: copula-event existence recall(収穫祭あった？)
 
 - 問い: probe backlog だった copula-past event の existence-query cross-frame echo——`昨日忘年会だった` memory が `忘年会あった？` から到達しない問題を小さく開通できるか

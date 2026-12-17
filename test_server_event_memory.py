@@ -8226,6 +8226,46 @@ game1004_ok = (
 )
 print("game1004_copula_existence_query_ok:", game1004_ok)
 
+
+# #1005: strict-future/past-tense mismatch guard — `明日飲んだ？` is incoherent as an
+# episodic query; generic topic extraction must not bypass the structured parse rejection
+# and enumerate a same-topic memory whose stored date contradicts the asked time
+fallback1005 = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+post("昨日焙じ茶を飲んだ")
+post("昨日干し柿を食べなかった")
+game1005_mismatch_positive = post("明日焙じ茶を飲んだ？")
+game1005_mismatch_wodrop = post("明日焙じ茶飲んだ？")
+game1005_mismatch_polite = post("明日焙じ茶を飲みましたか？")
+game1005_mismatch_recall = post("明日焙じ茶を飲んだっけ？")
+game1005_mismatch_negative = post("明日干し柿を食べなかった？")
+game1005_valid_positive = post("昨日焙じ茶を飲んだ？")
+game1005_valid_negative = post("昨日干し柿を食べなかった？")
+game1005_helper_ok = all((
+    srv.future_time_past_tense_query("明日焙じ茶を飲んだ？"),
+    srv.future_time_past_tense_query("明日焙じ茶を飲みましたか？"),
+    srv.future_time_past_tense_query("明日焙じ茶を飲んだっけ？"),
+    srv.future_time_past_tense_query("明日焙じ茶を飲んだかな？"),
+    srv.future_time_past_tense_query("明日焙じ茶を読んだ？"),
+    srv.future_time_past_tense_query("明日焙じ茶を泳いだ？"),
+    not srv.future_time_past_tense_query("明日焙じ茶を飲む？"),
+    not srv.future_time_past_tense_query("今日焙じ茶を飲んだ？"),
+    not srv.future_time_past_tense_query("金曜日に焙じ茶を飲んだ？"),
+    not srv.future_time_past_tense_query("昨日焙じ茶を飲んだ？"),
+    not srv.future_time_past_tense_query("明日用の焙じ茶を買った？"),
+    not srv.future_time_past_tense_query("明日の焙じ茶を飲んだ？"),
+))
+game1005_ok = (
+    game1005_helper_ok
+    and game1005_mismatch_positive == fallback1005
+    and game1005_mismatch_wodrop == fallback1005
+    and game1005_mismatch_polite == fallback1005
+    and game1005_mismatch_recall == fallback1005
+    and game1005_mismatch_negative == fallback1005
+    and game1005_valid_positive == "昨日焙じ茶を飲んだ。"
+    and game1005_valid_negative == "昨日干し柿を食べなかった。"
+)
+print("game1005_future_past_mismatch_guard_ok:", game1005_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10920,6 +10960,7 @@ result = {
     "game1002_general_polite_future_ok": game1002_ok,
     "game1003_exact_casual_inverse_future_ok": game1003_ok,
     "game1004_copula_existence_query_ok": game1004_ok,
+    "game1005_future_past_mismatch_guard_ok": game1005_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

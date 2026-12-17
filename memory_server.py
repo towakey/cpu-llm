@@ -2341,6 +2341,38 @@ def quantity_notation_scope_key(quantity):
     return quantity
 
 
+
+def normalize_quantity_notation_text(text):
+    def replace(match):
+        number_text = match.group(1)
+        if not wellformed_count_text(number_text):
+            return match.group(0)
+        return str(parse_count_text(number_text)) + match.group(0)[len(number_text):]
+    return EVENT_QUANTITY_NUMERAL_RE.sub(replace, text or "")
+
+
+def quantity_movement_query_verb(verb):
+    quantity = EVENT_QUANTITY_NUMERAL_RE.match(verb or "")
+    if not quantity or not wellformed_count_text(quantity.group(1)):
+        return False
+    rest = (verb or "")[len(quantity.group(0)):]
+    return bool(re.fullmatch(r"[^をはがにへ？\s、。]{2,}" + MOVEMENT_VERB_FUTURE, rest))
+
+
+
+def movement_quantity_before_topic(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    for particle in ("に", "へ"):
+        marker = topic + particle
+        if marker not in rest:
+            continue
+        prefix = rest.split(marker, 1)[0]
+        for quantity in EVENT_QUANTITY_NUMERAL_RE.finditer(prefix):
+            if quantity.end() == len(prefix) and wellformed_count_text(quantity.group(1)):
+                return quantity.group(0)
+    return ""
+
+
 def length_quantity_scope_key(quantity):
     match = re.fullmatch(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]+))(キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", quantity or "")
     if not match:
@@ -10929,7 +10961,8 @@ def parse_future_yesno_plan_query(content):
     # where-listing question owned by parse_time_query, and captured here the interrogative
     # fuses into the fake verb `どこ行く` — answering a schedule denial for plans that exist
     if re.search(r"(?:何|なに|なんか|どこ|誰|だれ|いつ)|[0-9０-９]|[一二三四五六七八九十]日", match.group("verb")):
-        return None
+        if re.search(r"(?:何|なに|なんか|どこ|誰|だれ|いつ)|[一二三四五六七八九十]日", match.group("verb")) or not quantity_movement_query_verb(match.group("verb")):
+            return None
     # `明日予定ある？` is the bare plan-existence listing query, not a yes/no about a specific
     # plan — parse_time_query owns it and must not be shadowed
     if "予定" in match.group("verb") or match.group("verb").startswith("ある"):
@@ -12063,15 +12096,15 @@ class Handler(BaseHTTPRequestHandler):
                             # particles vary freely between write and query (`明日病院行く` stored as
                             # `明日病院に行く予定`, queried as `病院行く？`) — compare on the particle-less
                             # surface or every ni/を-drop variant denies a plan that exists (lying)
-                            yn_flat = re.sub(r"[をにへがは]", "", event)
-                            if yn_object and yn_object not in yn_flat:
+                            yn_flat = normalize_quantity_notation_text(re.sub(r"[をにへがは]", "", event))
+                            if yn_object and normalize_quantity_notation_text(yn_object) not in yn_flat:
                                 continue
                             # fused existence verbs (`ミーティングある？`): the real question is
                             # whether a plan for the noun exists — copula-plan surfaces carry no
                             # ある, so the full fused stem never matches and every copula plan is
                             # denied in its own yes/no query. strip the trailing ある for fused
                             # shapes (len>=4 keeps genuine -aru verbs like 分かる/かかる intact)
-                            yn_stem = yn_verb[:-1]
+                            yn_stem = normalize_quantity_notation_text(yn_verb[:-1])
                             if yn_verb.endswith("ある") and len(yn_verb) >= 4:
                                 yn_stem = yn_verb[:-2]
                             polite_casual = MOVEMENT_FUTURE_POLITE_TO_CASUAL.get(yn_verb)
@@ -12093,7 +12126,11 @@ class Handler(BaseHTTPRequestHandler):
                                     casual_forms = (yn_verb,)
                                 accepted_surfaces = polite_surfaces + tuple(form + "予定" for form in casual_forms)
                                 if yn_object:
-                                    object_action = future_object_event_action(yn_object, event)
+                                    action_topic = yn_object
+                                    object_quantity = EVENT_QUANTITY_NUMERAL_RE.match(yn_object)
+                                    if object_quantity and wellformed_count_text(object_quantity.group(1)) and yn_object[len(object_quantity.group(0)):]:
+                                        action_topic = yn_object[len(object_quantity.group(0)):]
+                                    object_action = future_object_event_action(action_topic, event)
                                     if object_action not in accepted_surfaces:
                                         continue
                                 elif "を" in event or "に" in event or "へ" in event:
@@ -12107,7 +12144,17 @@ class Handler(BaseHTTPRequestHandler):
                                     event_topic = yn_event_topics.get(event)
                                     object_action = future_object_event_action(event_topic, event) if event_topic else None
                                     composite_action = event_topic + object_action if event_topic and object_action else None
-                                    if object_action not in accepted_surfaces and composite_action not in accepted_surfaces:
+                                    quantity_composite_action = None
+                                    if event_topic and object_action:
+                                        topic_quantity = movement_quantity_before_topic(event_topic, event)
+                                        if topic_quantity:
+                                            quantity_composite_action = topic_quantity + composite_action
+                                    accepted_keys = tuple(normalize_quantity_notation_text(surface) for surface in accepted_surfaces)
+                                    if (
+                                        normalize_quantity_notation_text(object_action) not in accepted_keys
+                                        and normalize_quantity_notation_text(composite_action) not in accepted_keys
+                                        and normalize_quantity_notation_text(quantity_composite_action) not in accepted_keys
+                                    ):
                                         continue
                                 elif not event.endswith(accepted_surfaces):
                                     continue

@@ -9355,6 +9355,87 @@ game1018_ok = (
 )
 print("game1018_godan_teki_polite_ok:", game1018_ok)
 
+#1034 fullwidth count。`２回`/`２０回` は fake object/topic fusion corruption だった。
+# count metadata に揃え、negative count は unsupported scope のまま honest fallback。検収票/検査暗記/測量館は insertion 前 grep 0。
+import copy as _copy1034
+game1034_saved_index = _copy1034.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1034_intrans_write = post("昨日２回走った")
+game1034_intrans_exact = post("昨日２回走った？")
+game1034_intrans_ascii_exact = post("昨日2回走った？")
+game1034_intrans_recall = post("走りの経験は？")
+game1034_intrans_state = srv.experience_index.get("走り") == ["昨日２回走った"] and srv.experience_index.get("__counts__", {}).get("昨日２回走った") == 2 and "２回" not in srv.experience_index
+srv.experience_index.clear()
+post("昨日２回検査暗記した")
+game1034_full_correction_ack = post("いや、３回検査暗記した")
+game1034_full_correction_recall = post("検査暗記の経験は？")
+game1034_full_correction_state = srv.experience_index.get("検査暗記") == ["昨日２回検査暗記した"] and srv.experience_index.get("__counts__", {}).get("昨日２回検査暗記した") == 3 and "２回" not in srv.experience_index
+srv.experience_index.clear()
+post("昨日2回走った")
+game1034_mixed_ack = post("いや、３回した")
+game1034_mixed_recall = post("走りの経験は？")
+game1034_mixed_state = srv.experience_index.get("__counts__", {}).get("昨日2回走った") == 3 and len(srv.experience_index.get("走り", [])) == 1
+srv.experience_index.clear()
+post("昨日２回走った")
+game1034_bare_ack = post("いや、３回だけ")
+game1034_bare_recall = post("走りの経験は？")
+game1034_bare_state = srv.experience_index.get("__counts__", {}).get("昨日２回走った") == 3 and len(srv.experience_index.get("走り", [])) == 1
+srv.experience_index.clear()
+game1034_object_write = post("昨日２０回検収票を割った")
+game1034_object_recall = post("検収票の経験は？")
+game1034_object_state = srv.experience_index.get("検収票") == ["昨日検収票を２０回割った"] and srv.experience_index.get("__counts__", {}).get("昨日検収票を２０回割った") == 20 and "２０回検収票" not in srv.experience_index
+srv.experience_index.clear()
+game1034_movement_write = post("昨日２回測量館に行った")
+game1034_movement_recall = post("測量館の経験は？")
+game1034_movement_state = srv.experience_index.get("測量館") == ["昨日２回測量館に行った"] and srv.experience_index.get("__counts__", {}).get("昨日２回測量館に行った") == 2 and "２回測量館" not in srv.experience_index
+srv.experience_index.clear()
+game1034_drop_write = post("２回測量館行った")
+game1034_drop_recall = post("測量館の経験は？")
+game1034_drop_state = srv.experience_index.get("測量館") == ["２回測量館に行った"] and srv.experience_index.get("__counts__", {}).get("２回測量館に行った") == 2 and "２回測量館" not in srv.experience_index
+srv.experience_index.clear()
+game1034_modifier_write = post("２回ぐらい走った")
+game1034_modifier_recall = post("走りの経験は？")
+game1034_modifier_state = srv.experience_index.get("走り") == ["２回走った"] and srv.experience_index.get("__counts__", {}).get("２回走った") == 2 and "ぐらい" not in srv.experience_index
+srv.experience_index.clear()
+game1034_standalone_ack = post("２回やった")
+game1034_standalone_state = not srv.experience_index
+srv.experience_index.clear()
+game1034_negative_ack = post("昨日２回確認しなかった")
+game1034_negative_state = not srv.experience_index
+srv.experience_index.clear()
+game1034_zero_ack = post("０回走った")
+game1034_zero_state = not srv.experience_index
+game1034_parse_ok = all((
+    srv.parse_event_write("２回走った") == ("走り", "２回走った"),
+    srv.parse_event_write("２０回確認した") == ("確認", "２０回確認した"),
+    srv.parse_event_write("２回やった") is None,
+    srv.parse_event_write("昨日２回確認しなかった") is None,
+    srv.count_quantity_value("２０回") == 20,
+    srv.count_quantity_value("２５回") == 25,
+    bool(srv.BARE_COUNT_CORRECTION_RE.fullmatch("２回だけ")),
+    srv.parse_event_write("２回目確認した") is None,
+    srv.parse_event_write("二十回目の確認をした") is None,
+    srv.parse_event_write("２回かかった") is None,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1034_saved_index)
+game1034_ok = (
+    game1034_parse_ok
+    and game1034_intrans_state and game1034_full_correction_state and game1034_mixed_state and game1034_bare_state
+    and game1034_modifier_state and game1034_object_state and game1034_movement_state and game1034_drop_state
+    and game1034_standalone_state and game1034_negative_state and game1034_zero_state
+    and game1034_intrans_write == "はい。" and game1034_intrans_exact == "昨日2回走った。" and game1034_intrans_ascii_exact == "昨日2回走った。" and game1034_intrans_recall == "昨日2回走った。"
+    and game1034_full_correction_ack == "はい。" and game1034_full_correction_recall == "昨日3回検査暗記した。"
+    and game1034_mixed_ack == "はい。" and game1034_mixed_recall == "昨日3回走った。"
+    and game1034_bare_ack == "はい。" and game1034_bare_recall == "昨日3回走った。"
+    and game1034_modifier_write == "はい。" and game1034_modifier_recall == "2回走った。"
+    and game1034_object_write == "はい。" and game1034_object_recall == "昨日検収票を20回割った。"
+    and game1034_movement_write == "はい。" and game1034_movement_recall == "昨日測量館に2回行った。"
+    and game1034_drop_write == "はい。" and game1034_drop_recall == "測量館に2回行った。"
+    and game1034_standalone_ack.startswith("すみません") and game1034_negative_ack.startswith("すみません") and game1034_zero_ack.startswith("すみません")
+)
+print("game1034_fullwidth_count_ok:", game1034_ok)
+
 #1033 multi-kanji count。`二十回`/`百回` は single-kanji regex の外で object corruption していた。
 # count metadata/count correction にも同じ数値 parser を使う。査収票/測量暗記/測距館は insertion 前 grep 0。
 import copy as _copy1033
@@ -9513,7 +9594,7 @@ game1031_parse_ok = all((
     srv.parse_event_write("5回確認した") == ("確認", "5回確認した"),
     bool(srv.BARE_COUNT_CORRECTION_RE.fullmatch("5回やった")),
     bool(srv.BARE_COUNT_CORRECTION_RE.fullmatch("5回やりました")),
-    not srv.BARE_COUNT_CORRECTION_RE.fullmatch("５回やった"),
+    bool(srv.BARE_COUNT_CORRECTION_RE.fullmatch("５回やった")),
 ))
 srv.experience_index.clear()
 srv.experience_index.update(game1031_saved_index)
@@ -9596,7 +9677,7 @@ game1029_parse_ok = all((
     srv.parse_event_write("母と7回確認した") == ("確認", "母と7回確認した"),
     srv.parse_event_write("昨日8回予約しました") == ("予約", "昨日8回予約しました"),
     srv.parse_event_write("昨日10回確認した") == ("確認", "昨日10回確認した"),
-    srv.parse_event_write("２回確認した") is None,
+    srv.parse_event_write("２回確認した") == ("確認", "２回確認した"),
     srv.parse_event_write("点検票確認した") == ("点検票", "点検票を確認した"),
     srv.parse_event_write("確認した") == ("確認", "確認した"),
 ))
@@ -13208,6 +13289,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1034_fullwidth_count_ok": game1034_ok,
     "game1033_multikanji_count_ok": game1033_ok,
     "game1032_time_adjunct_count_correction_ok": game1032_ok,
     "game1031_objectless_count_yaru_ok": game1031_ok,

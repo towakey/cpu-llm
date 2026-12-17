@@ -721,7 +721,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
-EVENT_COUNT_NUMBER_CORE = r"(?:[0-9]+|[一二三四五六七八九十百千万]+)"
+EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9]+|[一二三四五六七八九十])(?:人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
@@ -1447,7 +1447,7 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
-EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:回(?:戦|目|生)|時間目)")
+EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
 # correctly — the compound-ambiguity rejection stays for the noun-compounding counters
 # つ is the generic counter: `資料2つ作った` otherwise fuses the counter into the topic
@@ -3254,7 +3254,7 @@ NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"|全然|特に|あまり|全く|ほとんど|全部|半分|一部"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
-    r"|(?:[0-9]+|[一二三四五六七八九十])(?:回|時間半|時間|分間|分半|分)"
+    r"|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間半|時間|分間|分半|分)"
 )
 
 
@@ -3970,7 +3970,7 @@ def _parse_event_write_impl(content):
     # frame grammars and the write corrupts (`昨日ぐらいを30分走った` with topic `ぐらい`).
     # stripping after a quantity noun is lossless for episodic memory: the duration stays
     # in the surface, the approximation is pragmatic hedging, not event content
-    content = re.sub(r"((?:[0-9]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
+    content = re.sub(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
@@ -4523,7 +4523,7 @@ def _parse_event_write_impl(content):
     # not an event whose subject is `1時間`; indexing under the quantity is an unreachable
     # garbage topic behind a false ack. must run AFTER the place extraction: pre-extraction
     # the topic still carries the place prefix and the fullmatch never fires
-    if occurrence and re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十]{1,2})(?:時間半|時間|分間|分半|分|日間|日|週間|か月|ヶ月|年|キロメートル|キロ|メートル|回)", occurrence_topic):
+    if occurrence and re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|日間|日|週間|か月|ヶ月|年|キロメートル|キロ|メートル|回)", occurrence_topic):
         occurrence = None
     if occurrence:
         attainment = occurrence.group("verb") in ("受かった", "受かりました", "間に合った", "間に合いました", "勝った", "勝ちました", "負けた", "負けました")
@@ -5053,7 +5053,7 @@ def _parse_event_write_impl(content):
     bare_day_suru = bare_day_suru_future or bare_day_suru_inverted
     if bare_day_suru:
         topic = bare_day_suru.group("topic")
-        if re.match(EVENT_TIME_PATTERN, topic) or "と" in topic or "や" in topic or "で" in topic or invalid_ni_initial_topic(topic) or re.match(r"^(?:[0-9]+|[一二三四五六七八九十])(?:回|時間|分間|分|日|週間)", topic):
+        if re.match(EVENT_TIME_PATTERN, topic) or "と" in topic or "や" in topic or "で" in topic or invalid_ni_initial_topic(topic) or re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間|分間|分|日|週間)", topic):
             return None
         inferred_time = infer_future_bare_day_time(bare_day_suru.group("day"))
         if not inferred_time:
@@ -5357,7 +5357,7 @@ def _parse_event_write_impl(content):
             # surface into nonsense doubling (`3回ジムに3回行った`). extract the quantity into
             # the canonical prefix; the index key is the bare destination
             ni_quantity_prefix = ""
-            quantity_lead = re.match(r"^(?P<q>(?:[0-9]+|[一二三四五六七八九十百千万]+)(?:回|度))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
+            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
             if quantity_lead:
                 ni_quantity_prefix = quantity_lead.group("q")
                 ni_topic_raw = quantity_lead.group("rest")
@@ -5658,7 +5658,7 @@ EVENT_COUNT_CORRECTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -5666,7 +5666,7 @@ EVENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}?)のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_SURU_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -5674,7 +5674,7 @@ EVENT_SURU_COUNT_CORRECTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_SURU_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -5682,21 +5682,21 @@ EVENT_SURU_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>しました|した)のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_INTRANSITIVE_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_INTRANSITIVE_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_MOVEMENT_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -5704,7 +5704,7 @@ EVENT_MOVEMENT_COUNT_CORRECTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_MOVEMENT_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -5712,21 +5712,21 @@ EVENT_MOVEMENT_COUNT_REDUCTION_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_MOVEMENT_LATE_COUNT_CORRECTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_PLACE_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)"
-    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
+    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ)?(?:です|だ)?。?$"
 )
 EVENT_MOVEMENT_LATE_COUNT_REDUCTION_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_PLACE_PATTERN
     + r"(?P<topic>[^をはがにへ？\s、。]{1,15})(?P<particle>から|に|へ)"
-    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    + r"(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?P<action>" + MOVEMENT_VERB_PAST + r")のは(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回分(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 EVENT_TIME_PLAN_CANCEL_RE = re.compile(
     r"^(?P<time>" + EVENT_TIME_PATTERN + r")の予定を(?:キャンセルした|キャンセルする|キャンセルして|キャンセル|中止した|中止する|中止|取りやめた|取りやめる)(?:よね|よ|ね|の)?。?$"
@@ -5788,10 +5788,10 @@ BARE_DURATION_CORRECTION_RE = re.compile(
 DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|杯|個|枚|本|冊|匹|口)$")
 ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)$")
 BARE_COUNT_CORRECTION_RE = re.compile(
-    r"^(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
+    r"^(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )
 BARE_COUNT_REDUCTION_RE = re.compile(
-    r"^そのうち(?P<count>[0-9]+|[一二三四五六七八九十百千万]+)回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
+    r"^そのうち(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 BARE_DELETE_RE = re.compile(
     r"^(?:最後|さっき|直前)の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"

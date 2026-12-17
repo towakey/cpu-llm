@@ -8266,6 +8266,46 @@ game1005_ok = (
 )
 print("game1005_future_past_mismatch_guard_ok:", game1005_ok)
 
+
+# #1006: excess-form plain entailment — `飲みすぎた`/`焼きすぎた` did perform the plain
+# action, so plain queries must reach the verbatim excess memory. the implication is
+# directional: a plain memory never proves the excess query
+fallback1006 = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+post("昨日柚子茶を飲みすぎた")
+game1006_plain_query = post("昨日柚子茶を飲んだ？")
+game1006_polite_query = post("昨日柚子茶を飲みましたか？")
+game1006_wodrop_query = post("柚子茶飲んだ？")
+game1006_wrong_action = post("昨日柚子茶を食べた？")
+post("昨日焼き芋を焼いた")
+game1006_excess_query_plain_memory = post("昨日焼き芋を焼きすぎた？")
+game1006_plain_memory_still_exact = post("昨日焼き芋を焼いた？")
+game1006_objectless_query = post("昨日寝た？")
+game1006_helper_ok = all((
+    "飲んだ" in srv.excess_base_past_forms("飲みすぎた"),
+    "飲みました" in srv.excess_base_past_forms("飲みすぎた"),
+    "食べた" in srv.excess_base_past_forms("食べすぎた"),
+    "寝た" in srv.excess_base_past_forms("寝すぎた"),
+    "働いた" in srv.excess_base_past_forms("働きすぎた"),
+    "走った" in srv.excess_base_past_forms("走りすぎた"),
+    "やった" in srv.excess_base_past_forms("やりすぎた"),
+    "話した" in srv.excess_base_past_forms("話しすぎた"),
+    "残業した" in srv.excess_base_past_forms("残業しすぎた"),
+    "使った" in srv.excess_base_past_forms("使い過ぎました"),
+    "見た" in srv.excess_base_past_forms("見すぎた"),
+    not srv.excess_base_past_forms("飲んだ"),
+))
+game1006_ok = (
+    game1006_helper_ok
+    and game1006_plain_query == "昨日柚子茶を飲みすぎた。"
+    and game1006_polite_query == "昨日柚子茶を飲みすぎた。"
+    and game1006_wodrop_query == "昨日柚子茶を飲みすぎた。"
+    and game1006_wrong_action == fallback1006
+    and game1006_excess_query_plain_memory == fallback1006
+    and game1006_plain_memory_still_exact == "昨日焼き芋を焼いた。"
+    and game1006_objectless_query == "昨日寝すぎた。"
+)
+print("game1006_excess_plain_entailment_ok:", game1006_ok)
+
 print("game761_ok:", game761_ok)
 
 #659 seasonal lexicon batch——乾いた occurrence(洗濯物乾いた)と断った wo-drop(飲み会断った)。
@@ -10961,6 +11001,7 @@ result = {
     "game1003_exact_casual_inverse_future_ok": game1003_ok,
     "game1004_copula_existence_query_ok": game1004_ok,
     "game1005_future_past_mismatch_guard_ok": game1005_ok,
+    "game1006_excess_plain_entailment_ok": game1006_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

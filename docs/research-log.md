@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-17 #1006: excess-form plain entailment(飲みすぎた→飲んだ？)
+
+- 問い: backlog だった excess-form plain query leniency——`昨日ビール飲みすぎた` memory が `昨日ビール飲んだ？` に到達しない問題を、compound overreach なしに開通できるか
+- 発見: write/composite frame は既に excess event を正しく canonicalize し、exact excess query も到達していた。欠けていたのは retrieval の entailment だけ。一方 plain memory は excess を含意しないため、既存の symmetric surface normalization に excess reduction を入れると逆方向 overreach(`飲んだ` memory が `飲みすぎた？` に答える)になる
+- 設計: stored action のみを reduce する directional matcher。excess suffix(`すぎた/過ぎた/すぎました/過ぎました`)を剥がした masu stem から plain/polite past candidates を形態的に生成する——ichidan/suru系は `stem+た`、godan は既存 euphony mapping、ra-row godan は `り`→`った`。候補集合なので曖昧な stem を1つに決め打ちしない。invalid candidate は write-validated query surfaceと一致しないため harmless。object/date/quantity filter は通常通り先に適用
+- 検証: game1006 fixture(柚子茶/焼き芋——exact-string pin で collision 回避)。full/wo-drop/polite plain query が verbatim excess memory を echo、wrong action は honest fallback、plain memory は excess queryに答えない direction guard、objectless `寝すぎた`→`寝た？` も開通。helper は 飲み/食べ/寝/働き/走り/やり/話し/残業し/使い/見 を pin。event suite 1607 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write avg 7ms/query avg 14ms
+- 境界: simple past/polite past query に対する stored excess のみ。progressive/potential query から excess memory への aspect entailment、te-chain 内部の excess、excess query に対する plain memoryの逆方向は対象外(逆方向は意味的に不正)
+
 ## 2026-12-17 #1005: strict-future/past query routing(明日飲んだ？)
 
 - 問い: #1004 で可視化された tense-mismatch routing——`明日収穫祭あった？` が past copula memory を echo するのを止められるか

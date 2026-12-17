@@ -8264,6 +8264,21 @@ def shimau_base_action(action):
     return action
 
 
+def excess_base_past_forms(action):
+    stem = None
+    for aux in ("すぎました", "過ぎました", "すぎた", "過ぎた"):
+        if action.endswith(aux):
+            stem = action[:-len(aux)]
+            break
+    if not stem:
+        return ()
+    forms = [stem + "た", stem + "ました"]
+    forms.extend(polite_godan_past_forms(stem))
+    if stem.endswith("り"):
+        forms.append(stem[:-1] + "った")
+    return tuple(dict.fromkeys(forms))
+
+
 def past_action_surface_match(action_a, action_b):
     for particle in ("から", "に", "へ"):
         if action_a.startswith(particle) or action_b.startswith(particle):
@@ -9711,6 +9726,10 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # negative→positive normalization inside correction_action_matches cannot key on
         return correction_action_matches(query_parts[1], event_parts[1])
     if past_action_surface_match(query_bare, event_bare):
+        return True
+    # excess memory entails the plain action (`飲みすぎた` -> `飲んだ`), but not vice versa:
+    # only reduce the STORED action, never infer excess from a plain memory
+    if query_bare in excess_base_past_forms(event_bare):
         return True
     chain_parts = chained_intransitive_action_parts(event_bare)
     if chain_parts and chain_parts[3]:

@@ -8000,7 +8000,7 @@ print("game997_roundtrip_future_movement_ok:", game997_ok)
 polite_future_movement_parse_ok = all((
     srv.parse_future_yesno_plan_query("明日陶芸房に行きますか") == ("明日", "陶芸房", "行きます"),
     srv.parse_future_yesno_plan_query("明日蕎麦打ち場に行ってきますか") == ("明日", "蕎麦打ち場", "行ってきます"),
-    srv.parse_future_yesno_plan_query("明日映画を見ますか") is None,
+    srv.parse_future_yesno_plan_query("明日映画を編みますか") is None,
 ))
 post("明日陶芸房に行く")
 game998_cross_register = post("明日陶芸房に行きますか")
@@ -8047,6 +8047,43 @@ game999_ok = (
     and game999_exact_polite == "昨日木彫人形を作りませんでした。"
 )
 print("game999_negative_polite_query_ok:", game999_ok)
+
+
+# #1000: non-movement polite future — lexicon-validated masu/dictionary pairs cover
+# object plans (`羊毛布を作りますか`) and objectless intransitives (`働きますか`) without
+# suffix collisions (`思い出す` must not answer `出しますか`)
+nonmovement_future_parse_ok = all((
+    srv.parse_future_yesno_plan_query("9月14日羊毛布を作りますか") == ("9月14日", "羊毛布", "作ります"),
+    srv.parse_future_yesno_plan_query("9月14日働きますか") == ("9月14日", "", "働きます"),
+    srv.parse_future_yesno_plan_query("9月14日羊毛布を編みますか") is None,
+    srv.parse_future_yesno_plan_query("9月14日確認しますか") is None,
+    srv.parse_future_yesno_plan_query("9月14日形見を思い出しますか") is None,
+))
+post("9月14日羊毛布を作る")
+game1000_cross_object = post("9月14日羊毛布を作りますか")
+game1000_wrong_object_action = post("9月14日羊毛布を買いますか")
+post("9月14日岩塩を買います")
+game1000_exact_object = post("9月14日岩塩を買いますか")
+game1000_inverse_casual = post("9月14日岩塩を買う？")
+post("9月14日働く")
+game1000_intrans_cross = post("9月14日働きますか")
+game1000_wrong_intrans = post("9月14日泳ぎますか")
+post("9月14日形見を思い出す")
+game1000_compound_guard = post("9月14日出しますか")
+post("9月14日版画紙を出す")
+game1000_objectless_exact = post("9月14日出しますか")
+game1000_ok = (
+    nonmovement_future_parse_ok
+    and game1000_cross_object == "はい。9月14日羊毛布を作る予定。"
+    and game1000_wrong_object_action == "その予定は覚えていません。"
+    and game1000_exact_object == "はい。9月14日岩塩を買います。"
+    and game1000_inverse_casual == "はい。9月14日岩塩を買います。"
+    and game1000_intrans_cross == "はい。9月14日働く予定。"
+    and game1000_wrong_intrans == "その予定は覚えていません。"
+    and game1000_compound_guard == "その予定は覚えていません。"
+    and game1000_objectless_exact == "はい。9月14日版画紙を出す予定。"
+)
+print("game1000_nonmovement_polite_future_ok:", game1000_ok)
 
 print("game761_ok:", game761_ok)
 
@@ -10737,6 +10774,7 @@ result = {
     "game997_roundtrip_future_movement_ok": game997_ok,
     "game998_polite_future_movement_query_ok": game998_ok,
     "game999_negative_polite_query_ok": game999_ok,
+    "game1000_nonmovement_polite_future_ok": game1000_ok,
     "game925_cost_q_actual": game925_cost_q,
 
     "game851_connection_negative_ok": game851_ok,

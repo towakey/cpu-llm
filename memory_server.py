@@ -2197,6 +2197,14 @@ def split_event_action_quantity(action):
     return quantity, adjunct, bare
 
 
+def future_object_event_action(topic, event):
+    rest = event[len(event_time_prefix(event)):]
+    marker = topic + "を"
+    if marker not in rest:
+        return None
+    return split_event_action_quantity(rest.rsplit(marker, 1)[1])[2]
+
+
 def correction_input_action(match):
     return (match.groupdict().get("quantity") or "") + match.group("action")
 
@@ -2690,6 +2698,40 @@ def drop_wo_negative_to_positive():
         result[casual_negative] = positive_casual
         result[stem + "ませんでした"] = polite
     _DROP_WO_NEGATIVE_TO_POSITIVE = result
+    return result
+
+
+MASU_GODAN_DICTIONARY_ENDINGS = {"い": "う", "き": "く", "ぎ": "ぐ", "し": "す", "ち": "つ", "に": "ぬ", "び": "ぶ", "み": "む", "り": "る"}
+_POLITE_FUTURE_TO_CASUAL = None
+
+
+def polite_future_to_casual():
+    # like polite_past_to_casual, but for dictionary-form plans: derive only pairs the
+    # future/activity lexicons already contain, so unsupported masu-verbs stay honest-None
+    global _POLITE_FUTURE_TO_CASUAL
+    if _POLITE_FUTURE_TO_CASUAL is not None:
+        return _POLITE_FUTURE_TO_CASUAL
+    forms = set(EVENT_DROP_WO_FUTURE_ACTIONS)
+    forms.update(EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS)
+    for activity_forms in OBJECTLESS_ACTIVITY_VERBS.values():
+        forms.update(activity_forms[2:4])
+    result = dict(MOVEMENT_FUTURE_POLITE_TO_CASUAL)
+    for polite in forms:
+        if not polite.endswith("ます") or polite in result:
+            continue
+        stem = polite[:-len("ます")]
+        candidates = []
+        direct = stem + "る"
+        if direct in forms:
+            candidates.append(direct)
+        godan_ending = MASU_GODAN_DICTIONARY_ENDINGS.get(stem[-1:] or "")
+        if godan_ending:
+            godan = stem[:-1] + godan_ending
+            if godan in forms and godan not in candidates:
+                candidates.append(godan)
+        if len(candidates) == 1:
+            result[polite] = candidates[0]
+    _POLITE_FUTURE_TO_CASUAL = result
     return result
 
 
@@ -9950,12 +9992,17 @@ def parse_existence_yesno_query(content):
 
 def parse_future_yesno_plan_query(content):
     content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content.strip())
+    polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
+    if polite_terminal:
+        content = re.sub(r"か[?？]?$", "？", content)
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",
         content,
     )
     if not match:
+        return None
+    if polite_terminal and match.group("verb") not in polite_future_to_casual():
         return None
     obj = match.group("object") or ""
     if obj in ("何", "なに", "誰", "どこ", "いつ") or match.group("verb") in ("する", "やる", "ある", "いる"):
@@ -11119,8 +11166,23 @@ class Handler(BaseHTTPRequestHandler):
                             if yn_verb.endswith("ある") and len(yn_verb) >= 4:
                                 yn_stem = yn_verb[:-2]
                             polite_casual = MOVEMENT_FUTURE_POLITE_TO_CASUAL.get(yn_verb)
+                            future_casual = polite_future_to_casual().get(yn_verb)
                             if polite_casual:
                                 if not event.endswith((yn_verb, polite_casual + "予定")):
+                                    continue
+                            elif future_casual:
+                                if yn_object:
+                                    object_action = future_object_event_action(yn_object, event)
+                                    if object_action not in (yn_verb, future_casual + "予定"):
+                                        continue
+                                elif "を" in event:
+                                    if not event.endswith((yn_verb, future_casual + "予定")):
+                                        continue
+                                    event_topic = topic_for_event(event)
+                                    object_action = future_object_event_action(event_topic, event) if event_topic else None
+                                    if object_action not in (yn_verb, future_casual + "予定"):
+                                        continue
+                                elif not event.endswith((yn_verb, future_casual + "予定")):
                                     continue
                             elif yn_stem not in yn_flat:
                                 continue

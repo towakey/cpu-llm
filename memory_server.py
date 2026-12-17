@@ -1817,11 +1817,23 @@ def normalize_event_text(content):
     # て immediately before きた belongs to the main verb's te-form, so てきた→た lands right
     # for godan and ichidan alike. `行ってきた` is excluded: the ni-drop movement frame owns it
     text = re.sub(r"(?<!行っ)てきた(?=。|$)", "た", text)
+    # voiced ぐ-te variant (`泳いできた`) is the one casual te-ki sound change the generic
+    # てきた rule cannot see (`で`, not `て`) — collapse like んできた
+    text = re.sub(r"いできた(?=。|$)", "いだ", text)
     # godan っ-te movement stems do not polite-inflect by simple suffix replacement
     # (`入ってきました` -> `入りました`, not impossible `入っました`)
     text = re.sub(r"入ってきました(?=。|$)", "入りました", text)
     text = re.sub(r"帰ってきました(?=。|$)", "帰りました", text)
     text = re.sub(r"持ってきました(?=。|$)", "持ちました", text)
+    # godan sound-change te-ki polite (`買って/読んで/書いて/泳いで/話してきました`) cannot
+    # polite-inflect mechanically: the te-form loses the dictionary-final consonant. collapse
+    # to the unambiguous casual past instead (`買った/読んだ/書いた/泳いだ/話した`) — same
+    # nuance-loss contract as casual てきた. `行ってきました` stays movement-owned round-trip
+    text = re.sub(r"(?<!行)ってきました(?=。|$)", "った", text)
+    text = re.sub(r"んできました(?=。|$)", "んだ", text)
+    text = re.sub(r"いてきました(?=。|$)", "いた", text)
+    text = re.sub(r"いできました(?=。|$)", "いだ", text)
+    text = re.sub(r"してきました(?=。|$)", "した", text)
     text = re.sub(r"(?<!行っ)てきました(?=。|$)", "ました", text)
     text = re.sub(r"んできた(?=。|$)", "んだ", text)
     # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,

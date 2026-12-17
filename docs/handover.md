@@ -10,7 +10,8 @@
 - backlog: multi-write eval correction gap——`昨日映画見た！面白かった！` の multi-write 後 `いや、つまらなかった` bare adjective correction が honest 全落ち。write-adjacency tracking が multi-write path を通らない設計級(#968 routing と同根)
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
-- backlog: 他 godan te-ki polite normalization(`買ってきました` 等)は残る。activity noun/object-purpose ambiguity の closed guard 外 residual と potential past(`見れた`/`泳げた`)honest-None coverage は残る
+- backlog: te-ki negative/future(`買ってきませんでした`/`買ってきます`)の scope/normalization は残る。activity noun/object-purpose ambiguity の closed guard 外 residual と potential past(`見れた`/`泳げた`)honest-None coverage は残る
+- #1018: godan te-ki polite normalization——`買って/読んで/書いて/泳いで+きました` を casual core past へ closure。wo-drop/cross-register/correction と casual `泳いできた` も pin ai-chat #1018/idXXX
 - #1017: object ばかり fusion——`映画ばかり見た`/`ばっかり` を弱い event canonical へ closure。negative は意味転換を避け honest reject、future cancellation と quantity approximation collision も pin ai-chat #1017/id929
 - #1016: transport 来 orthography——`連れて来た`/`持って来る` 系を standard くる surface へ canonicalize。negative/future/correction/cancellation も cross-orthography 到達 ai-chat #1016/id928
 - #1015: future wo-drop transport plan——`明日双子連れて行ってくる`/`防寒着持って行ってきます` 開通。長 object polite query の fused-length gap と wo-drop nominal cancellation(`Vるのやめた`)も closure ai-chat #1015/id927

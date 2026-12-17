@@ -2735,6 +2735,27 @@ def polite_future_to_casual():
     return result
 
 
+def polite_future_casual_forms(action):
+    forms = []
+    mapped = polite_future_to_casual().get(action)
+    if mapped:
+        forms.append(mapped)
+    if action.endswith("します"):
+        stem = action[:-len("ます")]
+        noun = action[:-len("します")]
+        if len(noun) >= 2:
+            forms.append(noun + "する")
+        if len(stem) >= 2:
+            forms.append(stem[:-1] + "す")
+    return tuple(dict.fromkeys(forms))
+
+
+def casual_suru_future_polite_form(action):
+    if action.endswith("する") and len(action) > 2:
+        return action[:-len("する")] + "します"
+    return None
+
+
 _POLITE_PAST_TO_CASUAL = None
 
 
@@ -10002,7 +10023,7 @@ def parse_future_yesno_plan_query(content):
     )
     if not match:
         return None
-    if polite_terminal and match.group("verb") not in polite_future_to_casual():
+    if polite_terminal and not polite_future_casual_forms(match.group("verb")):
         return None
     obj = match.group("object") or ""
     if obj in ("何", "なに", "誰", "どこ", "いつ") or match.group("verb") in ("する", "やる", "ある", "いる"):
@@ -11150,6 +11171,7 @@ class Handler(BaseHTTPRequestHandler):
                             # event for future plans; the object/verb filter below still applies
                             yn_events = [event for topic_events in experience_index.values() for event in topic_events if event_is_future(event)]
                         yn_matches = []
+                        yn_event_topics = None
                         for event in yn_events:
                             # particles vary freely between write and query (`明日病院行く` stored as
                             # `明日病院に行く予定`, queried as `病院行く？`) — compare on the particle-less
@@ -11166,23 +11188,39 @@ class Handler(BaseHTTPRequestHandler):
                             if yn_verb.endswith("ある") and len(yn_verb) >= 4:
                                 yn_stem = yn_verb[:-2]
                             polite_casual = MOVEMENT_FUTURE_POLITE_TO_CASUAL.get(yn_verb)
-                            future_casual = polite_future_to_casual().get(yn_verb)
+                            future_casuals = polite_future_casual_forms(yn_verb)
+                            suru_polite = casual_suru_future_polite_form(yn_verb)
                             if polite_casual:
                                 if not event.endswith((yn_verb, polite_casual + "予定")):
                                     continue
-                            elif future_casual:
+                            elif future_casuals or suru_polite:
+                                if future_casuals:
+                                    polite_surfaces = (yn_verb,)
+                                    casual_forms = future_casuals
+                                else:
+                                    polite_surfaces = (suru_polite,)
+                                    casual_forms = (yn_verb,)
+                                accepted_surfaces = polite_surfaces + tuple(form + "予定" for form in casual_forms)
                                 if yn_object:
                                     object_action = future_object_event_action(yn_object, event)
-                                    if object_action not in (yn_verb, future_casual + "予定"):
+                                    if object_action not in accepted_surfaces:
                                         continue
                                 elif "を" in event:
-                                    if not event.endswith((yn_verb, future_casual + "予定")):
+                                    if not event.endswith(accepted_surfaces) and not event.endswith(("する予定", "します")):
                                         continue
-                                    event_topic = topic_for_event(event)
+                                    if yn_event_topics is None:
+                                        yn_event_topics = {
+                                            indexed_event: indexed_topic
+                                            for indexed_topic, indexed_events in experience_index.items()
+                                            if not indexed_topic.startswith("__")
+                                            for indexed_event in indexed_events
+                                        }
+                                    event_topic = yn_event_topics.get(event)
                                     object_action = future_object_event_action(event_topic, event) if event_topic else None
-                                    if object_action not in (yn_verb, future_casual + "予定"):
+                                    composite_action = event_topic + object_action if event_topic and object_action else None
+                                    if object_action not in accepted_surfaces and composite_action not in accepted_surfaces:
                                         continue
-                                elif not event.endswith((yn_verb, future_casual + "予定")):
+                                elif not event.endswith(accepted_surfaces):
                                     continue
                             elif yn_stem not in yn_flat:
                                 continue

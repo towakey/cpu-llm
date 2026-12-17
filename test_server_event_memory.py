@@ -9355,6 +9355,49 @@ game1018_ok = (
 )
 print("game1018_godan_teki_polite_ok:", game1018_ok)
 
+#1029 count-first dual suru corruption。`7回確認した` の回数は object ではなく quantity。
+# drop-wo frame が先に盗むと `7回を確認した` corruption になる。suru frame へ落とす。
+# 確認/予約は stem lexicon 固定なので static grep 0 にできないが、母と7回/点検票/7回確認/8回予約は insertion 前 grep 0。
+import copy as _copy1029
+game1029_saved_index = _copy1029.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1029_parse_ok = all((
+    srv.parse_event_write("昨日7回確認した") == ("確認", "昨日7回確認した"),
+    srv.parse_event_write("母と7回確認した") == ("確認", "母と7回確認した"),
+    srv.parse_event_write("昨日8回予約しました") == ("予約", "昨日8回予約しました"),
+    srv.parse_event_write("昨日10回確認した") == ("確認", "昨日10回確認した"),
+    srv.parse_event_write("２回確認した") is None,
+    srv.parse_event_write("点検票確認した") == ("点検票", "点検票を確認した"),
+    srv.parse_event_write("確認した") == ("確認", "確認した"),
+))
+game1029_ack = post("昨日7回確認した")
+game1029_exact = post("昨日7回確認した？")
+game1029_bare = post("昨日確認した？")
+game1029_count_only = post("7回確認した？")
+game1029_recall = post("確認の経験は？")
+game1029_state = srv.experience_index.get("確認") == ["昨日7回確認した"] and "7回" not in srv.experience_index and all("7回を" not in event for events in srv.experience_index.values() if isinstance(events, list) for event in events)
+srv.experience_index.clear()
+game1029_companion_ack = post("母と7回確認した")
+game1029_companion_recall = post("確認の経験は？")
+game1029_companion_state = srv.experience_index.get("確認") == ["母と7回確認した"] and "7回" not in srv.experience_index
+srv.experience_index.clear()
+game1029_reserve_ack = post("昨日8回予約しました")
+game1029_reserve_exact = post("昨日8回予約しました？")
+game1029_reserve_recall = post("予約の経験は？")
+game1029_reserve_state = srv.experience_index.get("予約") == ["昨日8回予約しました"] and "8回" not in srv.experience_index
+srv.experience_index.clear()
+srv.experience_index.update(game1029_saved_index)
+game1029_ok = (
+    game1029_parse_ok
+    and game1029_state and game1029_companion_state and game1029_reserve_state
+    and game1029_ack == "はい。" and game1029_exact == "昨日7回確認した。"
+    and game1029_bare == "昨日7回確認した。" and game1029_count_only == "昨日7回確認した。"
+    and game1029_recall == "昨日7回確認した。"
+    and game1029_companion_ack == "はい。" and game1029_companion_recall == "母と7回確認した。"
+    and game1029_reserve_ack == "はい。" and game1029_reserve_exact == "昨日8回予約しました。" and game1029_reserve_recall == "昨日8回予約しました。"
+)
+print("game1029_count_first_dual_suru_ok:", game1029_ok)
+
 #1028 full-action occurrence-count correction。`いや、5回走った` は independent write ではなく
 # 既存 count semantics への retune。surface は元のまま、count metadata が query rendering を正す。
 # 計量暗記/絵皿/計測館は insertion 前 grep 0。
@@ -12935,6 +12978,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1029_count_first_dual_suru_ok": game1029_ok,
     "game1028_count_full_correction_ok": game1028_ok,
     "game1027_suru_quantity_correction_ok": game1027_ok,
     "game1026_object_quantity_correction_ok": game1026_ok,

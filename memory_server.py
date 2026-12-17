@@ -5234,6 +5234,13 @@ def _parse_event_write_impl(content):
         # object insertion would invert the claim
         if drop_wo and drop_wo.group("topic") == "予約" and drop_wo.group("action").startswith("注文"):
             drop_wo = None
+        # count-first dual suru (`5回確認した`): the greedy object frame steals the count as
+        # an object (`5回を確認した`), but occurrences are never confirmable/reservable objects.
+        # reject so the later suru frame keeps the count as a quantity adjunct
+        if drop_wo:
+            drop_count = drop_wo.group("topic") + (drop_wo.groupdict().get("quantity_late") or "")
+            if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十])回", drop_count) and drop_wo.group("action") in ("確認した", "確認しました", "予約した", "予約しました"):
+                drop_wo = None
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic
         if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
@@ -5427,6 +5434,10 @@ def _parse_event_write_impl(content):
             suru = None
         if suru and not is_future_time_word(suru.group("time") or ""):
             topic = suru.group("topic")
+            # fullwidth count-first forms (`２回確認した`) are outside the quantity lexicon;
+            # without support the count fuses into the activity topic behind a false ack
+            if re.match(r"^[０-９]+回", topic):
+                return None
             quantity = suru.groupdict().get("quantity") or ""
             if quantity and suru.groupdict().get("quantity_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
                 topic = quantity + "の" + topic

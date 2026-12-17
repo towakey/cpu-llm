@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-17 #1004: copula-event existence recall(収穫祭あった？)
+
+- 問い: probe backlog だった copula-past event の existence-query cross-frame echo——`昨日忘年会だった` memory が `忘年会あった？` から到達しない問題を小さく開通できるか
+- 発見: routing が逆転していた。が付き `収穫祭があった？` は parse に失敗して topic unfiltered enumeration に落ちるため accidental に copula memory を echo できた。一方 casual な が-drop `収穫祭あった？` は正しく `Xがあった` query へ canonicalize されるため、strict matcher が copula memory を除去し honest fallback になっていた。parse が上手くいく方が false denial になる構造
+- 設計: write/index を増やさず parts-less matcher に semantic bridge を追加——query canonical が exact `Xがあった/ありました`、stored surface が bare episodic copula `Xだった/でした` のときだけ同一 occurrence/presence と見なす。echo は stored copula surface verbatim、date verification は通常通り stored metadata を使う。negative existence や一般 copula query routing には触れない
+- 検証: game1004 fixture(収穫祭/餅つき会——exact-string pin で collision 回避)、timed が-drop/が-full/timeless query が `昨日収穫祭だった。` を echo、wrong-time は honest fallback、同 topic の object action memory(`餅つき会を確認した`)が existence query に overfire しない。direct parse assertion は drop query の canonical `昨日収穫祭があった` と timed/timeless flag を pin
+- 検証: event suite 1605 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、CPU write avg 6ms/query avg 13ms
+- 境界: exact bare copula のみ——cost/clock/adj/eval を含む copula surface は対象外。`明日Xあった？` のような tense mismatch は parse reject 後に topic unfiltered enumeration へ落ちる pre-existing routing gap で、past copula を echo し得る(今回非悪化、backlog)。が付き existence query が parse されず unfiltered echo になる構造自体、および positive query に対する negative existence contradiction echo の非対称も central routing backlog
+
 ## 2026-12-17 #1003: exact casual inverse future(彫る？/行ってくる？)
 
 - 問い: #1002 residual の inverse casual(`彫る？`)が stem substring で polite compound memory(`彫り直します`)へ overreach する問題を、ni-drop/wo-drop query を壊さずに exact 化できるか

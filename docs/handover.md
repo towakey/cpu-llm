@@ -11,6 +11,7 @@
 - backlog: bare N日 date(`25日に歯医者行く`)は EVENT_TIME_PATTERN 未対応で honest 全落ち——月 inference(今月/来月の direction)と duration `3日` との ambiguity 解消が必要な設計級。`12月25日`/`来月5日` は開通済み
 - backlog: excess-form plain query leniency——`昨日ビール飲みすぎた` の memory が `昨日ビール飲んだ？` plain query に到達しない(excess-form query は到達)。excess は plain action を含意するが godan stem→past 復元が曖昧で design 級。三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption
 - backlog: wo-drop purpose-form object fusion——`明日映画見に行く` は topic `映画見` に融合し query 到達不能(write-ack lying)。`を` 版は開通済みで object boundary 検出(verb stem lexicon との longest match)が必要な design 級。`映画ばかり見た` の topic 融合も同種 marginal。potential past(`見れた`/`泳げた`)は honest-None coverage
+- #1004: copula-event existence recall——`昨日収穫祭だった` が `収穫祭あった？` timed/timeless から exact semantic bridge で開通。tense-mismatch unfiltered routing と existence query central routing は backlog
 - #1003: exact casual inverse future——`彫る？` の compound overreach を止め、`行ってくる？`/fused `算盤買う？` を deterministic inverse+exact topic-action composite で開通。base/compound entailment は exact-action contract 外 ai-chat #1003/id915
 - #1002: generalized polite future——`編みますか`/`比べますか` 等の regular godan/ichidan terminal-か形を exact candidate surfaces で開通 ai-chat #1002/id914
 - #1001: suru/godan-shi polite future——`確認しますか`/`製図しますか`/`見直しますか` と inverse `確認する？` を exact candidate surfaces で開通 ai-chat #1001/id913
@@ -97,7 +98,7 @@
 - #927: composite frame time-as-topic skip-not-reject(occurrence #598 pattern との不整合で objectless excess+time が死んでいた構造 bug——instrumentation 調教で特定)+quantity-word object corruption guard(`すこしを食べすぎた` nonsense)。ai-chat #927/id845
 - #926: timed bare cost query closure(`昨日いくら使った？`——consumer post-filter)。cost query coverage 完結。ai-chat #926/id844
 - #925: bare cost query scan-all 開通(`いくら使った？`——scan_all sentinel mirror)+**scan-all sentinel leak の pre-existing latent bug 修正**。timed bare variant は backlog。ai-chat #925/id843
-- probe採集(#919-#924期): 新規 backlog——(a)bare cost query 「いくら使った?」(topic必須の cost regex が objectless spend を拾えず misleading denial——円-amount indexed scan の設計級)、(b)multi-event te-chain 「映画を見てカレーを食べた」 echo 到達性(surface の te-form が query verb と aspect mismatch——multi-event split か matcher leniency の設計級)、(c)place-noun bare-copula plan(「日曜は美容院」——noun discrimination 設計級)、(d)copula-past event の existence-query cross-frame echo(「忘年会だった」→「忘年会あった?」)。probe の新規 corruption 発見は停止——coverage 飽和を確認
+- probe採集(#919-#924期): 新規 backlog——(a)bare cost query 「いくら使った?」(topic必須の cost regex が objectless spend を拾えず misleading denial——円-amount indexed scan の設計級)、(b)multi-event te-chain 「映画を見てカレーを食べた」 echo 到達性(surface の te-form が query verb と aspect mismatch——multi-event split か matcher leniency の設計級)、(c)place-noun bare-copula plan(「日曜は美容院」——noun discrimination 設計級)。copula-past event existence echo は #1004 で closure。probe の新規 corruption 発見は停止——coverage 飽和を確認
 - #923: **time-subject fact corruption 根治**——`日曜は美容院` が nonsense fact `日曜=美容院` に store され confabulated confirmation を返していた severe lying class。place-noun plan coverage は design-level backlog。ai-chat #923/id841
 - #924: すごい/凄い/ひどい attributive strip(#866/#920 class 拡張)。ai-chat #924/id842
 - #921: uncertain/frequency guard wo-drop 補完(`たぶん風邪ひいた` fusion corruption を honest-None 化——pinned design intent に整合)。ai-chat #921/id839

@@ -9579,6 +9579,10 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             query_compare = strip_habitual_chain(query_rest)
             if habitual_compare and habitual_compare == query_compare:
                 return True
+        existence_copula_query = re.fullmatch(re.escape(topic) + r"が(?:あった|ありました)", query_rest)
+        copula_occurrence = re.fullmatch(re.escape(topic) + r"(?:だった|でした)", event_rest)
+        if existence_copula_query and copula_occurrence and explicit_time_date_ok():
+            return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
         if state_surface and event_rest == query_rest:
             return True

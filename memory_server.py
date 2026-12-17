@@ -722,7 +722,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9]+|[一二三四五六七八九十])(?:人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9]+|[一二三四五六七八九十])(?:人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|本|冊|枚|丁|袋|曲|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -2325,7 +2325,7 @@ def split_event_action_quantity(action):
 
 
 def length_quantity_scope_key(quantity):
-    match = re.fullmatch(r"((?:[0-9]+|[一二三四五六七八九十]))(キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", quantity or "")
+    match = re.fullmatch(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]+))(キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", quantity or "")
     if not match:
         return quantity
     unit = {
@@ -2334,10 +2334,14 @@ def length_quantity_scope_key(quantity):
         "ミリメートル": "mm", "mm": "mm",
         "メートル": "m", "m": "m",
     }[match.group(2)]
-    return match.group(1) + unit
+    number_text = match.group(1)
+    number = parse_count_text(number_text)
+    if number or number_text.isdigit():
+        number_text = str(number)
+    return number_text + unit
 
 
-LENGTH_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)")
+LENGTH_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)")
 
 
 def quantity_notation_prefix_match(query_prefix, event_prefix):
@@ -5585,7 +5589,7 @@ def parse_event_write_multi(content):
         if connective:
             part = part[connective.end():]
         parsed = parse_event_write(part)
-        if parsed and not valid_positive_count_write(parsed[1]):
+        if parsed and not valid_quantity_write(parsed[1]):
             parsed = None
         bare_eval = re.fullmatch(r"(?P<intens>めっちゃ|超|すっごく|すごく|とても|めちゃ)?(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?", part)
         if not parsed and results and bare_eval:
@@ -5783,10 +5787,10 @@ BARE_DURATION_CORRECTION_RE = re.compile(
     # surface-quantity replacement semantics as durations — without them the correction fell
     # through to object-replace or an independent timeless write. 回 stays excluded: occurrence
     # counts use the separate count machinery
-    r"^(?P<duration>(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|杯|個|枚|本|冊|匹|口))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
+    r"^(?P<duration>(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口)))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
-DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|杯|個|枚|本|冊|匹|口)$")
-ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)$")
+DURATION_QUANTITY_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))$")
+ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)|(?:[0-9]+|[一二三四五六七八九十])(?:時間半|時間|分間|分半|分))$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )
@@ -9207,7 +9211,11 @@ def timeless_meal_simple_negative(event):
     return bool(re.match(r"^(?:朝食|朝ご飯|朝飯|昼食|昼ご飯|昼飯|夕食|夕飯|夜食|夜ご飯|夜飯|晩ご飯|晩飯)を", event) and event.endswith(("なかった", "ませんでした")))
 
 
-def valid_positive_count_write(event):
+def valid_quantity_write(event):
+    for match in re.finditer(r"([0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", event):
+        number_text = match.group(1)
+        if not number_text.isdigit() and parse_count_text(number_text) <= 0:
+            return False
     if event_is_negative(event) or event_is_future(event):
         return True
     return all(
@@ -9218,7 +9226,7 @@ def valid_positive_count_write(event):
 
 def parse_event_write_discourse(content):
     parsed = parse_event_write(content)
-    if parsed and not valid_positive_count_write(parsed[1]):
+    if parsed and not valid_quantity_write(parsed[1]):
         return None
     if parsed:
         topic, event = parsed

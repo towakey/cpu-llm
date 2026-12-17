@@ -760,6 +760,14 @@ EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + 
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
+MOVEMENT_FUTURE_POLITE_TO_CASUAL = {
+    "連れて行きます": "連れて行く", "連れてきます": "連れてくる",
+    "行ってきます": "行ってくる", "行きます": "行く",
+    "来ます": "来る", "帰ります": "帰る", "向かいます": "向かう",
+    "寄ります": "寄る", "着きます": "着く", "乗ります": "乗る",
+    "会います": "会う", "入ります": "入る", "出ます": "出る", "出かけます": "出かける",
+}
+MOVEMENT_FUTURE_POLITE_QUERY_RE = re.compile("(" + "|".join(sorted(MOVEMENT_FUTURE_POLITE_TO_CASUAL, key=len, reverse=True)) + r")か[?？]?$")
 EVENT_MOVEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -9934,10 +9942,11 @@ def parse_existence_yesno_query(content):
 
 
 def parse_future_yesno_plan_query(content):
+    content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content.strip())
     match = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?:は)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?:を|に|へ))?"
         r"(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]",
-        content.strip(),
+        content,
     )
     if not match:
         return None
@@ -11102,7 +11111,11 @@ class Handler(BaseHTTPRequestHandler):
                             yn_stem = yn_verb[:-1]
                             if yn_verb.endswith("ある") and len(yn_verb) >= 4:
                                 yn_stem = yn_verb[:-2]
-                            if yn_stem not in yn_flat:
+                            polite_casual = MOVEMENT_FUTURE_POLITE_TO_CASUAL.get(yn_verb)
+                            if polite_casual:
+                                if not event.endswith((yn_verb, polite_casual + "予定")):
+                                    continue
+                            elif yn_stem not in yn_flat:
                                 continue
                             yn_matches.append(event)
                         if yn_matches:

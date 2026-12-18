@@ -675,6 +675,12 @@ def generic_fact_parts(text):
         # carry the object particle を — its presence proves the value is a verb clause
         if value and "を" in value:
             continue
+        # godan te-form steal without objects (`昨日歩いて走って泳いだ` → garbage fact
+        # `昨日歩いて走=泳い`): the intransitive chain carries no を so the object-particle
+        # guard passes, but `走`+`って` is the te-form of 走る — a real fact topic never ends
+        # in a verb stem whose って continues into a clause chain
+        if value and any((name + "って").endswith(te) for te in ACTIVITY_TE_ACTIONS if te.endswith("って")):
+            continue
         if (
             not personal_fact_key_name(name).startswith("好きな")
             and value not in PREFERENCE_PREDICATES
@@ -11464,6 +11470,23 @@ def _event_compound_topics_core(event):
         return mv_topics
     boundary = event.find("を")
     if boundary < 0:
+        # 3+-clause intransitive chains (`泳いで走って寝た`): the fullmatch regexes below capture
+        # only two-clause shapes — the tail pair wins while earlier clauses (泳ぎ) stay
+        # unindexed behind the write ack (write-ack lying). scan every te-form clause first:
+        # each asserts its activity, and a single hit is not a chain (progressives etc.)
+        multi_chain_rest = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", event)
+        multi_chain_topics = []
+        for multi_te, (multi_te_topic, _multi_te_past) in ACTIVITY_TE_ACTIONS.items():
+            te_at = multi_chain_rest.find(multi_te)
+            if 0 <= te_at < len(multi_chain_rest) - len(multi_te):
+                if multi_te_topic not in multi_chain_topics:
+                    multi_chain_topics.append(multi_te_topic)
+        if len(multi_chain_topics) >= 2:
+            for final_action, final_topic in EVENT_INTRANSITIVE_ACTION_TOPICS.items():
+                if multi_chain_rest.endswith(final_action) and final_topic not in multi_chain_topics:
+                    multi_chain_topics.append(final_topic)
+                    break
+            return multi_chain_topics
         movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)
         if movement_chain:
             chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(movement_chain.group("action"))

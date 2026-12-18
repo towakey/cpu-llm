@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1170: multi-clause intransitive chain extraction+te-form steal guard
+
+- 問い: intransitive 3-clause chain(`泳いで走って寝た`)の第一clause無索引write-ack lyingをclosureできるか。
+- 発見: scan 100——fullmatch regexが2-clause形状限定で、tail pairのみ索引され第一clause(泳ぎ)がackの裏で無索引。初版insertionはmovement fullmatch branchが先にreturnし不発——hoistで解決。並行probeで`歩いて走って泳いだ`がintransitive variantのgarbage fact化(`昨日歩いて走=泳い`)を発見——#1169のを-guardはobject不在で不通、同class第二variantだった。
+- 設計: (a)boundary<0経路の先頭でte-form scan——2つ以上のte-form clauseがあれば全topic+final action抽出(single hitはprogressive等でchainではない構造判別)。(b)fact guardに`name+って`が既知te-formで終わる場合のreject追加——quotative読みが不可能な構造条件。
+- 検証: 1770 bools false 0、全battery green。2-clause/progressive/plain fact write無退行。
+- 境界: 3-clause object chain(`映画を見て本を読んでパンを食べた`系)のevent索引は未対応(honest-None)——multi-clause parse design backlog。`歩いて走って泳いだ`自体もhonest-None——最終動詞lexiconの設計境界。
+
 ## 2026-12-18 #1169: verb-clause fact guard
 
 - 問い: 3-clause chain(`昨日計測館に行って映画を見て本を読んだ`)のcorruptionをclosureできるか。

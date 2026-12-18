@@ -9447,6 +9447,43 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1170 multi-clause intransitive chain extraction+te-form steal guard。`泳いで走って寝た`の第一clause
+# 無索引write-ack lyingと、`歩いて走って泳いだ`のintransitive garbage fact化を同時closure。
+import copy as _copy1170
+game1170_saved_index = _copy1170.deepcopy(dict(srv.experience_index))
+game1170_saved_knowledge = _copy1170.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いで走って寝た")
+game1170_a_oyo = post("泳ぎの経験は？")
+game1170_a_hashi = post("走りの経験は？")
+game1170_a_ne = post("寝の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1170_b_resp = post("昨日歩いて走って泳いだ")
+game1170_b_know = dict(srv.knowledge_index)
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いで寝た")
+game1170_c_oyo = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("猫ってかわいい")
+game1170_d_know = dict(srv.knowledge_index)
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1170_saved_index)
+srv.knowledge_index.update(game1170_saved_knowledge)
+game1170_ok = all((
+    game1170_a_oyo == "昨日泳いで走って寝た。",
+    game1170_a_hashi == "昨日泳いで走って寝た。",
+    game1170_a_ne == "昨日泳いで走って寝た。",
+    game1170_b_know == {} and game1170_b_resp.startswith("すみません"),
+    game1170_c_oyo == "昨日泳いで寝た。",
+    game1170_d_know == {"猫": ["かわいい"]},
+))
+print("game1170_multi_clause_chain_ok:", game1170_ok)
+
 #1169 verb-clause fact guard。3-clause chainがgeneric fact pathへ漏れ`昨日計測館に行=映画を見て
 # 本を読ん`garbage fact化+event全損+false ackの三重corruption——value内をparticleでreject。
 # 猫/犬/かわいい/忠実はfixture未使用の新規fact語だが知識write testのため許容(fact体系は語彙非依存)。
@@ -19439,6 +19476,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1170_multi_clause_chain_ok": game1170_ok,
     "game1169_verb_clause_fact_guard_ok": game1169_ok,
     "game1168_chained_movement_destination_ok": game1168_ok,
     "game1167_nakya_place_quantity_strip_ok": game1167_ok,

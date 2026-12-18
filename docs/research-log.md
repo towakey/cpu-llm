@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1148: multi-write eval訂正adjacency
+
+- 問い: multi-write後のbare adjective訂正(`昨日映画を見た！面白かった！`→`いや、つまらなかった`)をcoverage化できるか。
+- 発見: handover backlog line 10——write-adjacency scanが`len(multi)==1`制限でgenuine multi-writeを全て除外し、eval memoryの訂正がhonest全落ちでstale evalが生存するcorrection gap。
+- 設計: adjacencyはLAST assertionに従う——multi-writeの末尾がfreshest memoryで、次turnのbare訂正は自然にそれを指す。len==1は退化caseでreversed走査に無償包含。single-message bridge(history-less client path)も同形修正。
+- 検証: 1748 bools false 0、全battery green。multi-write eval訂正開通、single-write control無退行。
+- 境界: 同一adjectiveのrestatement(`いや、面白かった`)はhonest-None(no-op path、嘘なし)。multi-write event partへの訂正は末尾evalがあるとeval側を指す——event part訂正はexplicit restatement経由。
+
 ## 2026-12-18 #1147: movement/suru past habitual
 
 - 問い: movement/suru past habitual(`毎日計測館に行った`/`毎日確認した`)をcoverage化できるか。

@@ -9444,6 +9444,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1148 multi-write eval訂正adjacency。`昨日映画を見た！面白かった！`後の`いや、つまらなかった`が
+# adjacency len==1制限でhonest全落ち——multi-writeのLAST assertionをadjacentに。映画は確立済み。
+import copy as _copy1148
+game1148_saved_index = _copy1148.deepcopy(dict(srv.experience_index))
+game1148_saved_knowledge = _copy1148.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た！面白かった！")
+game1148_corr = post("いや、つまらなかった")
+game1148_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+post("映画は楽しかった")
+game1148_ctrl = post("いや、つまらなかった")
+game1148_ctrl_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1148_saved_index)
+srv.knowledge_index.update(game1148_saved_knowledge)
+game1148_ok = all((
+    game1148_corr == "はい。",
+    game1148_keys == {"映画": ["昨日映画を見た", "昨日映画はつまらなかった"]},
+    game1148_ctrl == "はい。",
+    game1148_ctrl_keys == {"映画": ["昨日映画を見た", "映画はつまらなかった"]},
+))
+print("game1148_multiwrite_eval_correction_ok:", game1148_ok)
+
 #1147 movement/suru past habitual。`毎日計測館に行った`/`毎日確認した`はself-log核心語彙で
 # frame形状非曖昧——verbatim designで拡張。計測館/確認/走り/映画は確立済み。
 import copy as _copy1147
@@ -18761,6 +18789,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1148_multiwrite_eval_correction_ok": game1148_ok,
     "game1147_movement_suru_habitual_ok": game1147_ok,
     "game1146_habitual_chain_indexing_ok": game1146_ok,
     "game1145_habitual_adjunct_indexing_ok": game1145_ok,

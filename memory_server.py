@@ -1297,6 +1297,15 @@ for hajime_topic, hajime_stem in (("泣き", "泣き"), ("走り", "走り"), ("
 for dasu_topic, dasu_stem in (("泣き", "泣き"), ("笑い", "笑い"), ("降り", "降り"), ("怒り", "怒り"), ("吠え", "吠え"), ("動き", "動き"), ("走り", "走り")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[dasu_stem + "出した"] = dasu_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[dasu_stem + "出しました"] = dasu_topic
+
+# たり-listing forms (`泳いだりした`): registered so the query-side segmentation oracle keys
+# them onto the activity topic — the write branch resolves the stem through this same lexicon.
+# snapshot the plain-past keys only (progressive/excess/compound forms never たり-list)
+for tari_form, tari_topic in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS.items()):
+    if tari_form.endswith("た") or tari_form.endswith("だ"):
+        EVENT_INTRANSITIVE_ACTION_TOPICS[tari_form + "りした"] = tari_topic
+    elif tari_form.endswith("ました"):
+        EVENT_INTRANSITIVE_ACTION_TOPICS[tari_form + "りしました"] = tari_topic
 # bloom/wither inchoatives (`桜が咲き始めた`/`桜咲き始めた` particle-less stole into `桜咲きを始めた`)
 for hajime2_topic, hajime2_stem in (("咲き", "咲き"), ("散り", "散り")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[hajime2_stem + "始めた"] = hajime2_topic
@@ -4032,6 +4041,26 @@ def parse_event_write(content):
 
 
 def _parse_event_write_impl(content):
+    # intransitive/suru たり-listing writes (`泳いだりした`/`確認したりした`): the generic parse
+    # fuses verb+たり into a fake topic (`泳いだり`/`確認したり`) unreachable by any query —
+    # write-ack lying. the たり form asserts the activity occurred (non-exhaustive listing),
+    # so indexing the verbatim surface under the true activity topic is truthful and matches
+    # the object frame's existing たり design (`映画を見たりした` echoes verbatim; plain queries
+    # stay honest-None in both frames). chained listings (`泳いだり走ったりした`) are multi-event
+    # input and stay honest-None, as do verb stems outside the activity lexicon
+    if "を" not in content:
+        # the stem must end in た/だ (the verb-past the たり auxiliary attaches to) — without
+        # this anchor a plain り-ending suru noun (`荷造りした`) collides with the shape and
+        # legitimate writes rejected. non-た/だ stems fall through to the generic parse
+        tari = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<stem>[^をはがにへ？\s、。]{2,15}?[ただ])り(?P<aux>した|しました)(?:よね|よ|ね|の)?。?", content)
+        if tari:
+            stem = tari.group("stem")
+            topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(stem)
+            if not topic and stem.endswith("した") and len(stem) > 2:
+                topic = stem[:-2]
+            if topic and "たり" not in stem:
+                return topic, (tari.group("time") or "") + stem + "り" + tari.group("aux")
+            return None
     # 見/観 orthographic variant unification: the variants are semantically identical for
     # viewing events, but memory written in one script and queried in the other mismatches
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1057: suru quantity correction lifecycle(いや、2時間確認した / いや、確認した / いや、3時間確認した)
+
+- 問い: #1056のwrite修正を土台に、suru quantity correction lifecycle(duration replacement、addition/removal)を開けられるか。#1036はlength both-quantity replacementだけで、duration replacementと addition/removalは independent writeのduplicateだった。
+- 発見: suru correction branchは length-only both-quantity gateで、suru event shapeは movementと同じ `time+adjunct+quantity+topic+action` だったため、#1055と同じ constructorがそのまま再利用できた。objectless inputは suruでは topic自体が activity nounなので objectのような cross-topic inheritance問題がなく、設計が最も単純だった。
+- 設計: object/movementと同じく、correction contextの positive suruに限り bare positiveへの quantity追加を target refinement、quantity positiveからの quantity省略を target broadening、both-quantityを replacementとして扱う。same topic/time/action/adjunctの single-date positive targetだけを replacementし、target time/adjunct/clockを保つ。quantity familyは duration/length(`ACTION_QUANTITY_CORRECTION_FULL_RE`)に限定し、count、malformed numeral、wrong time/action/adjunct、future targetは開けない。#1036のlength both-quantity replacementはこの一般形に absorbされる。
+- 検証: game1057 fixture(deepcopy isolation。確認/練習は fixed stem lexicon nounで static grep 0にできない既存例外)。addition/removal/replacement、polite input、explicit same-time、kanji/fullwidth/30分、adjunct drop/same/wrong、clock preservation、length addition/removal/replacement、replacement後の bare/exact/cross-notation query/recallを pin。wrong time/action/adjunct、future target、count、malformedは non-mutation/fallbackを pin。event suite 1658 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49。CPU bench(warm)は addition avg 35.8msで noncontrol avg 38.0msと同程度、removal avg 123.1ms・replacement avg 123.6msは movement/objectと同じ positive correction target-scanの既存コスト帯、ai-chat #1057/id970
+- 境界: これで positive quantity correction lifecycleは intransitive/object/movement/suru全frameで closure。count quantity addition/removal、negative duration suru write/correction、unit conversion、negative count、object negative length/count、objectless やった/編んだ quantity write、object negative adjunct entailment scopeは残る。wrong time/action/adjunctの independent positive writeは意味上共存し得る既存contract。
+
 ## 2026-12-18 #1056: objectless suru/drop-wo duration quantity write corruption fix(昨日2時間確認した)
 
 - 問い: suru correction調査の前提として、`昨日2時間確認した` の objectless suru duration writeが truthfully開通しているか。

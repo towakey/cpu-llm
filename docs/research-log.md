@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1105: object multi-tari second-listing indexing
+
+- 問い: `映画を見たり本を読んだりした`の第二listing objectは索引されるか。
+- 発見: write-ack lying——本が無索引で`本の経験は？`denial。たり/だり auxiliaryはte/でと同じclause connectiveだがcompound extraction regexが未対応だった。intransitive multi-tari(`泳いだり走ったりした`)はmulti-event inputとして意図的honest-None(#1074設計)と確認しclosure。
+- 設計: connective regexに`[ただ]り`追加のみ——single-listing(`見たりした`)は第二をを持たずmatchしないため影響ゼロ、既存のte-form fragment strip/adjunct extractionが無償compose。
+- 検証: 1705 bools false 0、全battery green。本/映画双方向索引、junk key無し、te-chain/list extraction無退行。
+- 境界: たり plain query entailmentは設計上honest-None維持(non-exhaustive listing semantics)。3連listing(`見たり読んだり買ったりした`)は第二を以降も同regexで逐次抽出されるはずだが未検証。
+
 ## 2026-12-18 #1104: chain surface correction first-を split
 
 - 問い: chain書き込みへのadjunct/object/insert訂正は正しい位置にrewriteされるか。

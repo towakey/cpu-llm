@@ -10396,7 +10396,11 @@ def _event_compound_topics_core(event):
         if len(elements) >= 2 and all(not re.search(r"[でにへをがは、。]", element) for element in elements):
             if not re.match(r"^(?:" + EVENT_COMPANION_CORE + r")$", elements[0]):
                 list_elements = elements
-    raw_topics = re.findall(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?([^を、。]{1,15})を", action)
+    # たり-listing chains (`映画を見たり本を読んだりした`): the たり/だり auxiliary is the same
+    # clause connective as て/で — without it the second-listing object is never indexed and
+    # `本の経験は？` denies a memory the surface states (write-ack lying). single-listing
+    # surfaces (`映画を見たりした`) carry no second を so they never match
+    raw_topics = re.findall(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?|[ただ]り)、?([^を、。]{1,15})を", action)
     topics = []
     for topic in raw_topics:
         topic = re.sub(r"^(?:そのあと|その後|それから|そして)[、]?", "", topic)

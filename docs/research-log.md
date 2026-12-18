@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1136: quantity correction candidate scan
+
+- 問い: cancellation後remainderへのquantity訂正(`いや、2時間映画を見た`)はtruthfulか。
+- 発見: scan 33-C——quantity訂正も同adjacency gapでpositive訂正系最後の残件。これでtime/object/adjunct/quantityの全positive訂正系がadjacency非依存化される。
+- 設計: same object+same bare action+different embedded quantity exactly-oneでaction segment内rewrite。count(回)はEVENT_COUNT_KEY metadataで除外しcount機械へ。時間/長さはsurface埋め込みでsurface rewriteがtruthful。
+- 検証: 1736 bools false 0、全battery green。remainderへのquantity置換+truthful recall、adjacent quantity/object/adjunct scan全無退行。
+- 境界: count quantityのnon-adjacentは別機械(count機械は元々candidate scan型)。quantity addition/removalのnon-adjacentは対象外——追加はbare evidence不足、削除は訂正意図曖昧。
+
 ## 2026-12-18 #1135: adjunct correction candidate scan
 
 - 問い: cancellation後remainderへのadjunct訂正(`いや、父と映画を見た`)はtruthfulか。

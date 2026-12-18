@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1129: adjunct-clause cancellation recomposition
+
+- 問い: adjunct付きclauseを含むchainのcancellation(`映画を見て母と本を読んだ`+`いや、映画を見なかった`)はtruthfulか。
+- 発見: scan 27-E——2層の独立bug。(1)recomposition側: adjunct-final particle(と/に/へ)preceded objectはclause startとして検出されずspanが組めない。(2)pairing側(より根深い): multi-を chain surfaceがobject_event_action_partsにmisparseされる——adjunct`見て母と`+action`本を読んだ`という完全な誤解析がnon-Noneで返り、single-event比較がfragment fallback到達前にrejectする。plain chainは偶然にもmisparse経由でmatchしていた(leniency accident)。
+- 設計: (1)connective/文字開始が先行する場合のみadjunct nounをwalkbackしclause startを真のpiece境界へ。(2)2つ以上の`を`を持つsurfaceは構造的にsingle eventでない——misparse比較をbypassしclause-fragment machineryへ。fragment汚染(`見て母と本`、charsetはと/に/へを除外不能)には#1116b precedentのfirst-char fallback。
+- 検証: 1729 bools false 0、全battery green。first/mid両位置でadjunct clause再構成、残surfaceは母/本両keyからtruthful recall、plain全型無退行。
+- 境界: multi-adjunct clause(`家で母と本を読んだ`)はwalkbackが1 adjunctのみで保守的honest-None。mixed-polarity chain cancel(scan 26-F)も残件。
+
 ## 2026-12-18 #1128: quantity-chain cancellation recomposition
 
 - 問い: quantity-led clauseを含むchainのcancellation(`映画を見て3時間本を読んだ`+`いや、映画を見なかった`)はtruthfulか。

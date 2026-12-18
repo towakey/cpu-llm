@@ -7051,7 +7051,14 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             if inverse_fragment and correction_action_matches(positive_input_parts[1], inverse_fragment.group(1)):
                 return True
     if negative_object:
-        positive_object = object_event_action_parts(topic, positive_event)
+        # multi-object chain surfaces (`映画を見て母と本を読んだ`) DO parse into an object/event
+        # pair — a total misparse (adjunct `見て母と`, action `本を読んだ`) — and the single-event
+        # comparison then rejects the match before the chain-fragment fallback is ever reached.
+        # plain chains accidentally matched through their own misparse; adjunct chains cannot.
+        # two or more を make the surface structurally not a single event — bypass the misparsed
+        # comparison entirely and let the clause-fragment machinery below do the pairing
+        positive_chain_rest = positive_event[len(event_time_prefix(positive_event)):]
+        positive_object = None if positive_chain_rest.count("を") >= 2 else object_event_action_parts(topic, positive_event)
         if positive_object:
             if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive, ignore_subject):
                 return False
@@ -7079,6 +7086,16 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             clause_fragment = re.search(re.escape(topic) + r"を(?:" + r"[^をはがにへでとて、。]{1,10}(?:に|で|と|へ)" + r")*([^を、。]{1,15})", positive_rest)
             if clause_fragment and correction_action_matches(negative_object[1], clause_fragment.group(1)):
                 return True
+            if clause_fragment:
+                # adjunct-carrying chain surfaces (`映画を見て母と本を読んだ`): the fragment
+                # charset cannot exclude と/に/へ (valid noun characters), so the capture
+                # spills across the clause boundary (`見て母と本`) and the lenient matcher —
+                # which expects something close to one verb form — rejects it. the matcher's
+                # core is a first-char verb-identity comparison anyway (#1116b), so fall back
+                # to it directly on the raw fragment, same leniency envelope
+                _cfq, _cfa, cf_neg_bare = split_event_action_quantity(negative_object[1])
+                if cf_neg_bare and clause_fragment.group(1) and clause_fragment.group(1)[0] == cf_neg_bare[0]:
+                    return True
             # the greedy adjunct skip eats te-form clause actions (`読んで` matches the
             # noun+で slot shape), so a middle-clause cancellation mismatched the fragment
             # tail (`手紙`) instead of the action. test the raw fragment too: genuine adjuncts
@@ -7407,21 +7424,34 @@ def chain_cancel_remaining_surface(topic, event):
         return prefix + "".join(tari_pieces) + "した"
     if "ずに" in rest or "ないで" in rest:
         return None
+    # starts carry (clause_start, object_start, object_end): a clause opening with an
+    # adjunct (`母と本を読んだ`) scans its object after the adjunct-final particle, so the
+    # bare object position is neither detected as a clause start (preceded by と/に/へ, not
+    # て/で) nor the true piece boundary — the piece would drop the adjunct with the
+    # cancelled clause or strand it in the wrong piece. walking back over the adjunct noun
+    # is safe only when what precedes it is a connective or the string start: anything else
+    # means the particle belongs to a more complex structure the machinery cannot recompose
     starts = []
     for m in re.finditer(r"[^をはがにへでとて、。]{1,15}を", rest):
         pos = m.start()
         if pos == 0 or rest[pos - 1] in "てで":
-            starts.append((pos, m.end()))
+            starts.append((pos, pos, m.end()))
+        elif rest[pos - 1] in "とにへ" and pos >= 2:
+            walk = pos - 2
+            while walk > 0 and rest[walk - 1] not in "をはがにへでとて、。り":
+                walk -= 1
+            if walk == 0 or rest[walk - 1] in "てでり":
+                starts.append((walk, pos, m.end()))
     if len(starts) < 2:
         return None
     spans = []
-    for i, (start, obj_end) in enumerate(starts):
+    for i, (start, obj_start, obj_end) in enumerate(starts):
         # the span reaches up to the next clause's object start, so the te/de connective
         # (one char before it) stays inside the piece — dropping it fuses the neighbours
         # (`映画を見`+`手紙を書いた`) and strips the very connective the final-clause
         # conversion needs
         end = starts[i + 1][0] if i + 1 < len(starts) else len(rest)
-        obj = rest[start:obj_end - 1]
+        obj = rest[obj_start:obj_end - 1]
         spans.append((start, end, obj))
     hit = [i for i, (_st, _en, obj) in enumerate(spans) if chain_piece_strip_quantity(obj) == topic]
     if len(hit) != 1:

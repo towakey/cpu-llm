@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1117: subordinate negative inverse correction
+
+- 問い: negative nagara surface(`走りながら音楽を聞かなかった`)へのpositive inverse訂正は撤回されるか。
+- 発見: scan第18ラウンドでcorrection-ack without effect——nagara prefixがobject-frame parseを壊しnegative_object=Noneでinverse pathに届かず、negative memoryとpositive writeが矛盾併存。object clause自体はsurface内でcontiguous(`音楽を聞かなかった`)。
+- 設計: inverse_positive時のfragment fallback——object+を anchor+lenient matcher(#1114 cancellation pairingと同envelope)。negative surface方向のfragment照合はcancellationの逆方向で設計対称。
+- 検証: 1717 bools false 0、全battery green。inverse訂正でnegative retract+positive write、unrelated inverseは無影響、plain inverse無退行。
+- 境界: negative te-chainへのinverse訂正も同armで開通するはずだが未検証。zuni negative surfaceはmain clause intransitiveで別構造。
+
 ## 2026-12-18 #1116: mid-chain cancellation fragment
 
 - 問い: 3clause chainのmiddle clause cancellation(`映画を見て本を読んで手紙を書いた`→`いや、本を読まなかった`)は届くか。

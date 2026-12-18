@@ -9444,6 +9444,30 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1117 subordinate negative inverse correction。`昨日走りながら音楽を聞かなかった`へのpositive
+# inverse訂正(`いや、音楽を聞いた`)がnagara prefixでobject-frame parse不通——negative memoryと
+# positive writeが矛盾併存するcorrection-ack without effect。object clauseはsurface内で contiguous
+# なのでfragment match(#1114と同leniency envelope)。音楽/走り/本は確立済み。
+import copy as _copy1117
+game1117_saved_index = _copy1117.deepcopy(dict(srv.experience_index))
+game1117_saved_knowledge = _copy1117.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞かなかった")
+game1117_corr = post("いや、音楽を聞いた")
+game1117_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1117_surface = srv.experience_index.get("音楽")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1117_saved_index)
+srv.knowledge_index.update(game1117_saved_knowledge)
+game1117_ok = all((
+    game1117_corr == "はい。",
+    game1117_keys == ["音楽"],
+    game1117_surface == ["昨日音楽を聞いた"],
+))
+print("game1117_subordinate_inverse_correction_ok:", game1117_ok)
+
 #1116 mid-chain cancellation fragment。3clause chainのmiddle clause cancellationが不通——
 # greedy adjunct skipがte-form action`読んで`をnoun+で slot形状で誤食しfragment tail`手紙`を
 # 照合、更にsplit_event_action_quantity自体もte-formをadjunct化する二重の構造。raw fragmentの
@@ -17818,6 +17842,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1117_subordinate_inverse_correction_ok": game1117_ok,
     "game1116_midchain_cancellation_ok": game1116_ok,
     "game1115_nagara_correction_ok": game1115_ok,
     "game1114_chain_cancellation_pairing_ok": game1114_ok,

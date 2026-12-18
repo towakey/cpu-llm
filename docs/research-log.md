@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1099: intransitive te-chain first-clause indexing
+
+- 問い: `昨日泳いで寝た`の第一clause activityは索引されるか。
+- 発見: primary`寝`のみの索引で`泳ぎの経験は？`がdenialになるwrite-ack lying。te-form/pastはstem+euphonic prefixを共有するため(泳いで/泳いだ)逆引きは閉世界deterministic——既存のACTIVITY_TE_ACTIONSはactivity verb中心でintransitive te-formが未登録だった。
+- 設計: 泳いで/走って/歩いての3 entryをACTIVITY_TE_ACTIONSに追加し既存chain architecture(EVENT_ACTIVITY_INTRANSITIVE_CHAIN_RE)に乗せる。primaryはactivity topic、compound extractorがfinal action topic(寝/帰り)を無償索引——新規ロジックなしで双方向索引。
+- 検証: 1699 bools false 0、全battery green。両方向recall echo、standalone writes無傷、既存chain(食べて寝た)無傷。
+- 境界: 他のintransitive activity(遊んで/働いて等)は同パターンで追加可能だが使用頻度見て判断。query`昨日泳いだ？`のaction mismatch entailmentはclause-substring familyの残件。object chain第一clause(`泳いで本を読んだ`系)は別構造。
+
 ## 2026-12-18 #1098: subordinate-marker chain correction guard
 
 - 問い: #1097のchain substitutionは`ながら`/`ずに`surfaceでも安全か。

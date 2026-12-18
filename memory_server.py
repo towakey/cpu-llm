@@ -3155,6 +3155,11 @@ def parse_movement_intransitive_chain_write(normalized):
 
 
 ACTIVITY_TE_ACTIONS = {
+    # intransitive activity te-forms chain into intransitive finals (`泳いで寝た`): without
+    # these the first-clause activity is silently unindexed — `泳ぎの経験は？` denying the
+    # memory is write-ack lying. the chain regex already composes with the intransitive
+    # final-action lexicon and the compound extractor keys the final action topic
+    "泳いで": ("泳ぎ", "泳いだ"), "走って": ("走り", "走った"), "歩いて": ("歩き", "歩いた"),
     "食べて": ("食べ", "食べた"), "飲んで": ("飲み", "飲んだ"),
     "見て": ("見", "見た"), "観て": ("観", "観た"), "呑んで": ("呑", "呑んだ"), "吸って": ("吸", "吸った"), "贈って": ("贈", "贈った"),
     "読んで": ("読み", "読んだ"), "書いて": ("書き", "書いた"),

@@ -3009,6 +3009,49 @@ EVENT_MOVEMENT_OBJECT_CHAIN_RE = re.compile(
 )
 
 
+EVENT_NAGARA_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<bg>[^をはがにへ？\s、。]{1,10})ながら(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+)
+
+
+def parse_nagara_chain_write(normalized):
+    # simultaneous-activity chains (`昨日走りながら音楽を聞いた`): both activities are asserted,
+    # so the write must not fall into honest-None while a plain memory write would have been
+    # accepted — an ack-less silence for a truthful surface is the coverage-side of write-ack
+    # lying. primary key is the main-clause object (`音楽`), the background stem (`走り`) is a
+    # compound retrieval key via _event_compound_topics_core
+    match = EVENT_NAGARA_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    bg = match.group("bg")
+    # reject a quantity-led background stem (`3回走りながら` — chain-internal quantity semantics
+    # is unsupported) and te/de-form fusion inside the stem (never a masu-stem noun)
+    if re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間|分間|分)", bg):
+        return None
+    if "て" in bg or "で" in bg:
+        return None
+    if re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間|分間|分|個|本|枚|冊|杯)", match.group("object")):
+        return None
+    event = (
+        time_word
+        + event_adjunct_from_match(match)
+        + bg
+        + "ながら"
+        + match.group("object")
+        + "を"
+        + match.group("action")
+    )
+    return match.group("object"), event
+
+
 def parse_movement_object_chain_write(normalized):
     # movement-first object chains (`計測館に行って映画を見た`): two events in one surface —
     # the visit is asserted as strongly as the object action. mirror the movement-intransitive
@@ -4102,6 +4145,13 @@ def _parse_event_write_impl(content):
             if topic and "たり" not in stem:
                 return topic, (tari.group("time") or "") + stem + "り" + tari.group("aux")
             return None
+    # nagara simultaneous-activity chains are self-contained: parse them here or reject into
+    # honest-None. leaving a chain-parse-rejected nagara surface (quantity-led stems/objects)
+    # to the later frames corrupts — the quantity reorder moves the count onto the main verb
+    # (meaning change) or the surface fuses into a fake topic, both behind a false ack
+    nagara_prefix = content.split("を", 1)[0] if "を" in content else content
+    if "ながら" in nagara_prefix:
+        return parse_nagara_chain_write(content)
     # 見/観 orthographic variant unification: the variants are semantically identical for
     # viewing events, but memory written in one script and queried in the other mismatches
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
@@ -5469,7 +5519,7 @@ def _parse_event_write_impl(content):
     clock_match = EVENT_CLOCK_TIME_RE.search(normalized)
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
     # chained objects still start with a simple first object (`ご飯を食べてから映画を...`) and stay supported
-    if re.search(r"(?:てから|次第|ので|ながら|のに|けど|けれど)", first_object_prefix):
+    if re.search(r"(?:てから|次第|ので|のに|けど|けれど)", first_object_prefix):
         return None
     # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
     # concrete sources like `東京から` remain supported as surface adjuncts
@@ -10097,6 +10147,15 @@ def _event_compound_topics_core(event):
     # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
     # index the full surface under each chained topic so no event is silently lost;
     # counts/dates stay single because the surface is one utterance
+    # nagara background stems (`昨日走りながら音楽を聞いた`): simultaneous activities are both
+    # asserted — without the stem key `走りの経験は？` denies a memory the surface states. the
+    # stem belongs in the core because the surface is multi-event for correction guards
+    nagara = re.search(r"([^をはがにへでと、。]{1,10})ながら[^を、。]{1,15}を", event)
+    if nagara:
+        stem = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", nagara.group(1))
+        stem = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", stem)
+        if stem and "て" not in stem and "で" not in stem:
+            return [stem]
     movement_object = re.search(r"(?:に|へ)(?:" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへでと、。]{1,15})を", event)
     if movement_object:
         return [movement_object.group("object")]

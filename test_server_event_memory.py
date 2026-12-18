@@ -9444,6 +9444,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1082 ながら simultaneous-activity chain write。`昨日走りながら音楽を聞いた` はsubordinate-clause
+# guardでhonest-None rejectだった。coverage側のwrite-ack lying——真値surfaceがack無しに落ちる。
+# primary=main-clause object(音楽)、background stem(走り)はcore compound key(multi-event semanticsで
+# correction guardも保護)。quantity-led stem/objectはchain parse reject+early returnでgeneral frameへの
+# leakage(meaning-changing reorder/fake topic)を防止。plain query照合はte-chainと同じgapで残件。
+# 音楽はline59のmulti-event testで使用済みの確立fixture noun、走り/泳ぎ/母も確立済み。
+import copy as _copy1082
+game1082_saved_index = _copy1082.deepcopy(dict(srv.experience_index))
+game1082_saved_knowledge = _copy1082.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1082_write = post("昨日走りながら音楽を聞いた")
+game1082_keys = srv.experience_index.get("音楽") == ["昨日走りながら音楽を聞いた"] and srv.experience_index.get("走り") == ["昨日走りながら音楽を聞いた"]
+game1082_recall_obj = post("音楽の経験は？")
+game1082_recall_stem = post("走りの経験は？")
+game1082_exact = post("昨日走りながら音楽を聞いた？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1082_quantity_bg_rejected = post("昨日3回走りながら音楽を聞いた") != "はい。"
+game1082_quantity_obj_rejected = post("昨日走りながら3回音楽を聞いた") != "はい。"
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1082_saved_index)
+srv.knowledge_index.update(game1082_saved_knowledge)
+game1082_ok = all((
+    game1082_keys, game1082_quantity_bg_rejected, game1082_quantity_obj_rejected,
+    game1082_recall_obj == "昨日走りながら音楽を聞いた。",
+    game1082_recall_stem == "昨日走りながら音楽を聞いた。",
+    game1082_exact == "昨日走りながら音楽を聞いた。",
+    game1082_write == "はい。",
+))
+print("game1082_nagara_chain_write_ok:", game1082_ok)
+
 #1081 transfer recipient compound-index。`昨日母に手紙を送った` はcanonical `手紙を母に送った` で
 # object keyのみ、recipient `母` から辿れずwrite-ack lying否定していた。surfaceはrecipientの関与を
 # assertするためtruthful key。`母からもらった` は#1079のから抽出で既に開通済み。lookaheadを
@@ -16675,6 +16708,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1082_nagara_chain_write_ok": game1082_ok,
     "game1081_transfer_recipient_compound_index_ok": game1081_ok,
     "game1080_transport_destination_compound_index_ok": game1080_ok,
     "game1079_goal_source_compound_index_ok": game1079_ok,

@@ -10041,6 +10041,36 @@ def event_purpose_location_topics(event):
             continue
         if loc and loc not in topics:
             topics.append(loc)
+    # generalized movement destination (`子供を連れて計測館に行った`/`傘を持って計測館に行った`):
+    # the surface asserts the arrival at the destination regardless of what was transported —
+    # indexing only the transported object denies `計測館の経験は？` a memory that exists.
+    # recipient に (`母に送った`) never collides: transfer verbs are not movement verbs
+    movement_terminal = "|".join(sorted(set((MOVEMENT_VERB_PAST + "|" + MOVEMENT_VERB_FUTURE).split("|")) | set(MOVEMENT_NEGATIVE_TO_POSITIVE), key=len, reverse=True))
+    # require an object-を before the destination: without one the event IS a plain movement
+    # whose primary key already is the destination — extracting it as a compound inverts the
+    # primary/compound classification and topic_for_event can no longer tell which key owns
+    # the event (the duration correction then targets the companion bucket and fails)
+    dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)(?:" + movement_terminal + r")(?:予定)?$", event)
+    if dest_match and "を" not in event[:dest_match.start()]:
+        dest_match = None
+    if dest_match:
+        # strip the transport te-form prefix — `連れて計測館`/`持って計測館` fuse into the capture
+        # because the charset cannot tell verb boundary from noun
+        dest = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", dest_match.group(1))
+        dest = re.sub(r"^(?:連れて|つれて|持って|もって|乗って|押して|引いて)", "", dest)
+        # strip the movement's own quantity adjunct (`3回計測館に行った` — the count belongs to
+        # the going, not the place name) and reject captures spanning a chain boundary
+        # (`映画を見て計測館に行った` — 見て is the first clause's verb, not part of the noun)
+        dest = re.sub(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間半|時間|分間|分半|分|メートル|キロメートル|キロ|センチ|cm|mm|m)", "", dest)
+        # purpose stems (`砕氷船を見に行かなかった` — the に is the purpose marker, not a
+        # destination particle): the purpose branch owns those surfaces; a stem capture here
+        # is the verb fragment `見`, never a place
+        if dest in PURPOSE_MASU_STEMS:
+            dest = ""
+        if "て" in dest or "で" in dest or not dest:
+            dest = ""
+        if dest and dest not in topics:
+            topics.append(dest)
     # goal/source movement adjuncts (`計測館まで歩いた`/`計測館から歩いた`): the surface asserts
     # the place as the walk's goal or origin — a truthful retrieval key either way. clocks and
     # chain markers (`見てから`/`これから`) are filtered; the てから marker is already excluded

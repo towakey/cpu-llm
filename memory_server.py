@@ -10125,7 +10125,28 @@ def event_purpose_location_topics(event):
     # chained surfaces (`映画を見てから家で本を読んだ`) mix clauses: the loc regex cannot tell
     # clause boundaries and captures cross-boundary garbage (`見てから家`). chained events are
     # already reachable through their chained object topics — skip location extraction there
-    if re.search(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?[^を、。]{1,15}を", event):
+    # transfer recipients (`手紙を母に送った`/`土産を友達にあげた`): the surface asserts the
+    # recipient's involvement, so the recipient is a truthful retrieval key — `母の経験は？`
+    # denying the memory is write-ack lying. the lookahead restricts to transfer verb stems
+    # (送/あげ/渡/伝え/届け/貸/売/教え/見せ), so movement destinations (`計測館に行った`) and
+    # meeting targets (`母に会った`) never fire here. extraction is verb-anchored and precise,
+    # so it runs BEFORE the chain skip — chained transfer surfaces (`手紙を母に送って映画を
+    # 見た`) assert the recipient in their first clause as strongly as standalone ones.
+    # captures still reject te/de fragments (`見て母`) since the charset cannot tell a chain
+    # verb boundary from the noun
+    for recipient in re.findall(r"([^をはがにへでと、。]{1,15})に(?=送|あげ|渡|伝え|届け|貸|売っ|教え|見せ)", event):
+        recipient = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", recipient)
+        if "て" in recipient or "で" in recipient:
+            continue
+        if recipient and recipient not in topics:
+            topics.append(recipient)
+    # nagara/zuni chains (`計測館で走りながら音楽を聞いた`) carry their place adjunct in the
+    # same pre-stem slot as standalone events — the chain skip false-matches them because
+    # `で+stem+ながら+object+を` fits the skip's loose shape, and the place is then never
+    # extracted (write-ack lying). these surfaces are single-occurrence with one adjunct
+    # zone, so location extraction is safe for them
+    chain_parseable = EVENT_NAGARA_CHAIN_RE.fullmatch(event) or EVENT_ZUNI_CHAIN_RE.fullmatch(event)
+    if not chain_parseable and re.search(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?[^を、。]{1,15}を", event):
         return topics
     # companion adjuncts (`映画を母と見た`/`母と計測館に行った`): the surface asserts the shared
     # activity, so the companion is a truthful retrieval key — `母の経験は？` denying the memory
@@ -10174,15 +10195,6 @@ def event_purpose_location_topics(event):
             dest = ""
         if dest and dest not in topics:
             topics.append(dest)
-    # transfer recipients (`手紙を母に送った`/`土産を友達にあげた`): the surface asserts the
-    # recipient's involvement, so the recipient is a truthful retrieval key — `母の経験は？`
-    # denying the memory is write-ack lying. the lookahead restricts to transfer verb stems
-    # (送/あげ/渡/伝え/届け/貸/売/教え/見せ), so movement destinations (`計測館に行った`) and
-    # meeting targets (`母に会った`) never fire here
-    for recipient in re.findall(r"([^をはがにへでと、。]{1,15})に(?=送|あげ|渡|伝え|届け|貸|売っ|教え|見せ)", event):
-        recipient = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", recipient)
-        if recipient and recipient not in topics:
-            topics.append(recipient)
     # goal/source movement adjuncts (`計測館まで歩いた`/`計測館から歩いた`): the surface asserts
     # the place as the walk's goal or origin — a truthful retrieval key either way. clocks and
     # chain markers (`見てから`/`これから`) are filtered; the てから marker is already excluded

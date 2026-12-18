@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1159 wo-drop chain rewrite companion guard。`母と泳いで寝た`の`母とを泳いで寝た`nonsense
+# を insertion+fake key corruption——wo-drop chain rewriteがcompanion particleをobject誤認。
+# 泳ぎ/寝/母/ケーキ/帰り/資料は確立済み。
+import copy as _copy1159
+game1159_saved_index = _copy1159.deepcopy(dict(srv.experience_index))
+game1159_saved_knowledge = _copy1159.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と泳いで寝た")
+game1159_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1159_a_q = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日ケーキ買って帰った")
+game1159_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1159_saved_index)
+srv.knowledge_index.update(game1159_saved_knowledge)
+game1159_ok = all((
+    game1159_a_keys == {"泳ぎ": ["昨日母と泳いで寝た"], "母": ["昨日母と泳いで寝た"], "寝": ["昨日母と泳いで寝た"]},
+    game1159_a_q == "昨日母と泳いで寝た。",
+    game1159_b_keys == {"ケーキ": ["昨日ケーキを買って帰った"], "帰り": ["昨日ケーキを買って帰った"]},
+))
+print("game1159_wodrop_chain_companion_guard_ok:", game1159_ok)
+
 #1158 frequency/modal lead guard hole補修。`よく泳いだ`のnonsense `を`挿入surface corruption
 # (`昨日よくを泳いだ`)+fake key write-ack lying——guard lookaheadがた-onlyでgodan だ語尾漏れ。
 # `必ず`/`きっと`modalも同class。frequency leads rejected pinはobject frameで既存(line 585)。
@@ -19090,6 +19116,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1159_wodrop_chain_companion_guard_ok": game1159_ok,
     "game1158_frequency_modal_guard_ok": game1158_ok,
     "game1157_negative_aspect_adverb_strip_ok": game1157_ok,
     "game1156_connector_time_inheritance_ok": game1156_ok,

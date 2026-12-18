@@ -4433,7 +4433,11 @@ def _parse_event_write_impl(content):
         r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<agent>[^をはがにへ？\s、。]{1,10}が)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<tail>" + "|".join(sorted(list(EVENT_INTRANSITIVE_ACTION_TOPICS) + ["くれました", "くれた", "もらいました", "もらった", "あげました", "あげた"], key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?",
         chain_content,
     )
-    if wodrop_chain and "を" not in content:
+    # companion-fusion guard (`母と泳いで寝た`): a topic ending in と is the companion
+    # particle, never a noun — inserting を after it (`母とを泳いで寝た`) is nonsense AND
+    # shadowed the intransitive-chain frame that parses the companion shape correctly.
+    # falling through here is coverage, not a gap: the chain frames own the input
+    if wodrop_chain and "を" not in content and not wodrop_chain.group("topic").endswith("と"):
         rewritten = (wodrop_chain.group("time") or "") + wodrop_chain.group("topic") + "を" + (wodrop_chain.group("agent") or "") + wodrop_chain.group("te") + wodrop_chain.group("tail")
         reparsed = parse_event_write(rewritten)
         if reparsed:
@@ -4449,7 +4453,7 @@ def _parse_event_write_impl(content):
             r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<te>" + "|".join(sorted((re.escape(a) for a in ACTIVITY_TE_ACTIONS), key=len, reverse=True)) + r")(?P<aux>いました|いる|います|ます|た|る)(?:よね|よ|ね|の)?。?",
             content.strip(),
         )
-        if wodrop_prog and "を" not in content:
+        if wodrop_prog and "を" not in content and not wodrop_prog.group("topic").endswith("と"):
             rewritten = (wodrop_prog.group("time") or "") + wodrop_prog.group("topic") + "を" + wodrop_prog.group("te") + wodrop_prog.group("aux")
             reparsed = parse_event_write(rewritten)
             if reparsed:

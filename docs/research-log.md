@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1159: wo-drop chain rewrite companion guard
+
+- 問い: companion付きintransitive te-chain(`母と泳いで寝た`)のwrite corruptionを除去できるか。
+- 発見: scan 78——`昨日母と泳いで寝た`が`昨日母とを泳いで寝た`のnonsense `を`挿入surface(verbatim corruption最重class)+fake key`母と`化し、泳ぎquery全denial。原因はwo-drop chain rewrite(line 4432)——casual wo-drop chain(`ケーキ買って帰った`)をcoverage化するrewriteだが、topic charsetが`と`を除外せずcompanion `母と`をobject誤認していた。intransitive chain frame自体はcompanion slot済みで正しくparseできるため、rewriteが先に発火して正規frameをshadowしていた。全companion×全activity te-chainでsystematic。progressive rewriteも同構造。
+- 設計: drop-wo frame既存のcompanion-fusion guard(line 5930「nouns never end in bare と」)と同じ判別をrewrite 2箇所へ適用——rewrite skipでfallthroughすると正規chain frameがcompanion indexing込みで正しくownership。coverage向上とcorruption除去の両立。
+- 検証: 1759 bools false 0、全battery green。verbatim surface+3方向索引(泳ぎ/母/寝)+legit wo-drop chain/progressive無退行。
+- 境界: とで終わる真のnoun objectは日本語に存在しないため安全側のみ。`パンとケーキ買って帰った`のlisting topicはケーキ終わりで非影響。
+
 ## 2026-12-18 #1158: frequency/modal lead guard hole補修
 
 - 問い: frequency/modal lead(`よく泳いだ`/`時々泳いだ`/`必ず泳いだ`)のwrite corruptionを除去できるか。

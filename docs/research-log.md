@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1188: clock-until guard
+
+- 問い: clock-until complement(`昨日3時まで映画を見た`)のjunk key corruptionをclosureできるか。
+- 発見: scan 135——code commentが「clock complements(`3時まで`)do parse, but the write frames have no daypart-complement group——honest rejection until they grow one」と設計意図を明示しているのに、実際はobject frameが`まで映画`をtopic captureしてjunk key write-ack lying化していた。意図と挙動の不一致——guard未到達が原因。
+- 設計: 初版の一律guardはgame840/960 2件pin regression——pin rationale確認で`3時まで起きてた`(intransitive)/`3時から5時まで会議だった`(clock-range copula)は**正当開通のcodify**と判明。corruptionはobject frameのみなのでguardをを-object跟随に精緻化——intransitive/copula complements無退行。pin教訓再び: 一律guardはbatteryが即座に正当coverageとの衝突を教える。
+- 検証: 1787 bools false 0、全battery green。object形honest-None、intransitive/copula complementsとcanonical write無退行。
+- 境界: clock-まで complement自体のwrite frame group追加は意味論設計件としてbacklog——`朝まで`daypart variantは既存guardでhonest-None済み。`9時から`from-variantはcanonical reorder開通済みとprobe確認。
+
 ## 2026-12-18 #1187: time word variant canonicalization
 
 - 問い: 未認識time word variantのtopic fusion corruptionをclosureできるか。

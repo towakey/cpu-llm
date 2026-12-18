@@ -9447,6 +9447,42 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1188 clock-until guard。`昨日3時まで映画を見た`のjunk key`まで映画`corruption——
+# 設計意図honest-Noneが object frame captureで破られていた。canonical write無退行必須。
+import copy as _copy1188
+game1188_saved_index = _copy1188.deepcopy(dict(srv.experience_index))
+game1188_saved_knowledge = _copy1188.deepcopy(dict(srv.knowledge_index))
+for game1188_input in ("昨日3時まで映画を見た", "3時まで映画を見た", "昨日5時までパンを食べた"):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    game1188_resp = post(game1188_input)
+    game1188_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+    if not (game1188_resp.startswith("すみません") and game1188_keys == []):
+        game1188_bad = game1188_input
+        break
+else:
+    game1188_bad = None
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3時に映画を見た")
+game1188_b_echo = post("映画の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3時半に泳いだ")
+game1188_c_echo = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1188_saved_index)
+srv.knowledge_index.update(game1188_saved_knowledge)
+game1188_intransitive = srv.parse_event_write("昨日3時まで泳いだ")
+game1188_ok = all((
+    game1188_bad is None,
+    game1188_b_echo == "昨日3時に映画を見た。",
+    game1188_c_echo == "昨日3時半に泳いだ。",
+    game1188_intransitive == ("泳ぎ", "昨日3時まで泳いだ"),
+))
+print("game1188_clock_until_guard_ok:", game1188_ok)
+
 #1187 time word variant canonicalization。`夕べ`/`さきほど`/`このあいだ`のtopic fusion corruption——
 # 未認識time wordがtopic化するwrite-ack lying。canonical variants無退行必須。
 import copy as _copy1187
@@ -20017,6 +20053,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1188_clock_until_guard_ok": game1188_ok,
     "game1187_time_variant_canonical_ok": game1187_ok,
     "game1185_single_kanji_adjective_restore_ok": game1185_ok,
     "game1184_modal_imperative_fragment_ok": game1184_ok,

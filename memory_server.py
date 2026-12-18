@@ -4137,6 +4137,13 @@ def parse_event_write(content):
     # a hiragana char before ところ is a verb ending; kanji place names pass untouched
     if re.search(r"[ぁ-ん]ところを", content.strip()):
         return None
+    # clock-until object fusion (`昨日3時まで映画を見た` → junk key `まで映画`): the object
+    # frame has no clock-まで group and fuses the complement into the topic behind a false
+    # ack. intransitive/copula complements (`3時まで起きてた`/`3時から5時まで会議だった`) DO
+    # parse correctly (game840/960 pins) — the corruption is object-only, so the guard
+    # requires a following を-object. deadline までに is a different construction
+    if re.search(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半)?まで(?!に)[^を]{1,12}を", content.strip()):
+        return None
     # disjunctive suru compounds (`泳ぐか走るかした`): the memory cannot know which alternative
     # occurred — storing the disjunction as an event asserts what was never asserted, and the
     # suru frame keys the non-word clause `泳ぐか走るか` besides (write-ack lying). single-か

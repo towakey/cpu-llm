@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1139: count+adjunct/time同時訂正
+
+- 問い: count訂正がadjunct追加やtime変更を伴う場合(`いや、5回母と走った`/`いや、おととい5回走った`)はtruthfulか。
+- 発見: 全て独立write化——plain count armはadjunct+time equalityを要求するため、新adjunct/別timeを運ぶ訂正は落下し、撤回対象がstale countで生存——count query矛盾echo。count系最後のdesign-level残件。
+- 設計: 訂正入力は完全なreplacement statement——retract+write(delete_experience_event+write_experience_event、既存`replace` kind)でcanonical adjunct位置/count metadata/time canonicalizationが無償compose。timeless入力はtarget time prefix継承。発火条件はadjunct相違またはtime相違のみ——equality時は従来のmetadata update arm。
+- 検証: 1739 bools false 0、全battery green。intransitive/object両frameで開通、plain count訂正/count removal/無関係action非retract全無退行。game1028/game1096の2pinは開通coverageを境界としてpinしていたもので意図的flip(count+time訂正のreject pin、count+adjunct非発火pin)。初版はduration+adjunct入力を誤routingし得たため回 gate追加。
+- 境界: movement frame入力は未対応(movement count訂正は別経路)。chain targetへのcount+adjunct同時は未対応(chain count armはcount単独のみ)。count+polarity同時はinverse意味論で別設計。
+
 ## 2026-12-18 #1138: chain count訂正routing
 
 - 問い: chain内countへの訂正(`映画を3回見て本を読んだ`+`いや、映画を5回見た`)はtruthfulか。

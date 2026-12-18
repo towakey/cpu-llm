@@ -9444,6 +9444,44 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1139 count+adjunct/time同時訂正。`昨日3回走った`+`いや、5回母と走った`でplain count armの
+# adjunct/time equality要求により訂正が独立write化——撤回対象がstale countで生存しcount queryが
+# 矛盾echo。訂正入力は完全なreplacement statement——retract+write経路(delete+write)でcanonical
+# adjunct位置/count metadata/time継承が無償compose。走り/映画/母/泳ぎは確立済み。
+import copy as _copy1139
+game1139_saved_index = _copy1139.deepcopy(dict(srv.experience_index))
+game1139_saved_knowledge = _copy1139.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回走った")
+game1139_adjunct = post("いや、5回母と走った")
+game1139_adjunct_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1139_adjunct_counts = dict(srv.experience_index.get("__counts__", {}))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回映画を見た")
+game1139_obj = post("いや、5回母と映画を見た")
+game1139_obj_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回走った")
+game1139_time = post("いや、おととい5回走った")
+game1139_time_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1139_saved_index)
+srv.knowledge_index.update(game1139_saved_knowledge)
+game1139_ok = all((
+    game1139_adjunct == "はい。",
+    game1139_adjunct_keys == {"走り": ["昨日母と5回走った"], "母": ["昨日母と5回走った"]},
+    game1139_adjunct_counts == {"昨日母と5回走った": 5},
+    game1139_obj == "はい。",
+    game1139_obj_keys == {"映画": ["昨日映画を母と5回見た"], "母": ["昨日映画を母と5回見た"]},
+    game1139_time == "はい。",
+    game1139_time_keys == {"走り": ["2日前5回走った"]},
+))
+print("game1139_count_adjunct_time_correction_ok:", game1139_ok)
+
 #1138 chain count訂正routing。`映画を3回見て本を読んだ`+`いや、映画を5回見た`で
 # occurrence_count_event_partsがchainを`見て本を読んだ`にmisparse(#1129と同根leniency)し訂正が
 # 独立write化——count queryが両surfaceを矛盾echo(scan 30-A)。chain writeはEVENT_COUNT_KEY metadataを
@@ -10733,7 +10771,10 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日2回計測館で映画を見た")
 post("いや、3回家で映画を見た")
-game1096_countguard = srv.experience_index.get("映画") == ["昨日映画を計測館で2回見た", "映画を家で3回見た"]
+# count+adjunct simultaneous correction opened in #1139 — the input is a complete
+# replacement statement: the target retracts and the canonical replacement carries the
+# count metadata. the pre-#1139 pin asserted the independent-write split as a boundary
+game1096_countguard = srv.experience_index.get("映画") == ["昨日映画を家で3回見た"] and srv.experience_index.get("家") == ["昨日映画を家で3回見た"]
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1096_saved_index)
@@ -14932,7 +14973,10 @@ game1028_movement_explicit_state = srv.experience_index.get("__counts__", {}).ge
 srv.experience_index.clear()
 post("昨日3回走った")
 game1028_wrong_action_rejected = srv.parse_event_correction("いや、5回泳いだ") is None
-game1028_wrong_time_rejected = srv.parse_event_correction("いや、一昨日5回走った") is None
+# count+time simultaneous correction opened in #1139 — the correction input carries its own
+# date and retracts the target as a complete replacement statement (same justification as
+# the #1092 time honoring). the pre-#1139 pin asserted rejection as a boundary
+game1028_wrong_time_rejected = srv.parse_event_correction("いや、一昨日5回走った") is not None
 game1028_parse_state = srv.experience_index.get("走り") == ["昨日3回走った"]
 srv.experience_index.clear()
 post("昨日3分間走った")
@@ -18466,6 +18510,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1139_count_adjunct_time_correction_ok": game1139_ok,
     "game1138_chain_count_correction_routing_ok": game1138_ok,
     "game1137_mixed_polarity_chain_inverse_guard_ok": game1137_ok,
     "game1136_quantity_correction_candidate_scan_ok": game1136_ok,

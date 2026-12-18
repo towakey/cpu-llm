@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1104: chain surface correction first-を split
+
+- 問い: chain書き込みへのadjunct/object/insert訂正は正しい位置にrewriteされるか。
+- 発見: scan第14ラウンドでsemantic corruption発見——`昨日母と映画を見て本を読んだ`→`いや、父と映画を見て本を読んだ`が`昨日映画を母と見て本を父と読んだ`に。adjunct_replace/object_replace/adjunct_addのapplicationが`rsplit("を",1)`で最終clause位置にsplitし、訂正adjunctを第二clauseへ注入していた。compound index開通(#1102)でchain surfaceへの訂正経路が実際に到達するようになり露出。
+- 設計: 3箇所全て第一をsplitに統一。actionsはをを含まないためsingle-clause surfaceでは同一結果、chainでは第一clause位置が正しいrewrite位置(object_replace detectionも第一clause objectにのみ発火するためconsistent)。
+- 検証: 1704 bools false 0、全battery green。chain adjunct訂正が第一clause rewrite+正しいreindex(母key除去/父key追加)、plain/place/quantity訂正無退行。
+- 境界: chain中途clauseへの訂正inputがsingle-clause形の場合(`いや、家で映画を見た`でchain target)はaction mismatchでfall-through——ack-without-effectになりうる設計gap残件。quantity訂正のchain targetも同様(backlog記録)。
+
 ## 2026-12-18 #1103: adjunct-tolerant clause entailment+chain wh-query開通
 
 - 問い: `昨日母と映画を見て本を読んだ`にplain query`昨日映画を見た？`/wh-query`誰と映画を見た？`は届くか。

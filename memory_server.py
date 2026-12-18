@@ -12722,7 +12722,7 @@ def latest_user_memory_text(messages):
                     _, topic, event, new_object, _target_date = event_correction
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
-                    _object_part, action_part = rest_surface.rsplit("を", 1)
+                    _object_part, action_part = rest_surface.split("を", 1)
                     new_event = prefix + new_object + "を" + action_part
                     old_dates = dict(event_date_counts(event))
                     delete_experience_event(topic, event)
@@ -12756,7 +12756,7 @@ def latest_user_memory_text(messages):
                     _, topic, event, insertion, _target_date = event_correction
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
-                    object_part, action_part = rest_surface.rsplit("を", 1)
+                    object_part, action_part = rest_surface.split("を", 1)
                     new_event = prefix + object_part + "を" + insertion + action_part
                     replace_experience_event_surface(topic, event, new_event)
                 elif kind == "adjunct_replace":
@@ -12764,7 +12764,12 @@ def latest_user_memory_text(messages):
                     _, topic, event, new_adjunct, _target_date = event_correction[:5]
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
-                    object_part, action_part = rest_surface.rsplit("を", 1)
+                    # split at the FIRST を: chains carry multiple object clauses
+                    # (`映画を母と見て本を読んだ`) and rsplit split at the last clause — injecting
+                    # the replacement adjunct into the second clause (`本を父と読んだ`) — a
+                    # semantic corruption of the correction. actions never contain を, so
+                    # single-clause surfaces split identically either way
+                    object_part, action_part = rest_surface.split("を", 1)
                     old_parts = object_event_action_parts(topic, event)
                     # the canonical surface carries the old adjunct as a prefix of the action
                     # segment; it must be stripped or the rewrite concatenates both adjuncts

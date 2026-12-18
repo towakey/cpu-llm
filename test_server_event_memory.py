@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1104 chain surface correction first-を split。adjunct/object/add correction applicationは
+# rsplit("を",1)でsplit——chain surfaceでは最終clauseでsplitし`本を父と読んだ`のsemantic corruption。
+# 第一をsplitに統一——actionsはをを含まないためsingle-clauseでは同一結果、chainでは正しく
+# 第一clause位置へrewrite。母/父/手紙/映画/本/家/計測館は確立済み。
+import copy as _copy1104
+game1104_saved_index = _copy1104.deepcopy(dict(srv.experience_index))
+game1104_saved_knowledge = _copy1104.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と映画を見て本を読んだ")
+game1104_corr = post("いや、父と映画を見て本を読んだ")
+game1104_mother = post("母の経験は？")
+game1104_father = post("父の経験は？")
+game1104_surface = srv.experience_index.get("映画")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1104_saved_index)
+srv.knowledge_index.update(game1104_saved_knowledge)
+game1104_ok = all((
+    game1104_corr == "はい。",
+    game1104_surface == ["昨日映画を父と見て本を読んだ"],
+    game1104_mother == "母の経験はまだ覚えていません。",
+    game1104_father == "昨日映画を父と見て本を読んだ。",
+))
+print("game1104_chain_correction_firstwo_ok:", game1104_ok)
+
 #1103 adjunct-tolerant clause entailment。canonical reorderingがcompanion/placeをclause内に移す
 # (`映画を母と見て`)ため、#1088のcontiguous substring照合はadjunct付きchainで全滅していた——
 # `昨日母と映画を見て本を読んだ`に`昨日映画を見た？`もwh-query`誰と映画を見た？`もdenial。
@@ -17420,6 +17446,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1104_chain_correction_firstwo_ok": game1104_ok,
     "game1103_adjunct_clause_entailment_ok": game1103_ok,
     "game1102_chain_firstclause_adjunct_ok": game1102_ok,
     "game1101_chain_companion_indexing_ok": game1101_ok,

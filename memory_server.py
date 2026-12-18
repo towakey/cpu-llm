@@ -1836,6 +1836,12 @@ def normalize_payment_money_amount(text):
         # digits inside the amount itself must not become a fake purpose (`5000円` → `5を000円`)
         if re.search(r"[0-9一二三四五六七八九十百千万]$", match.group("purpose")):
             return match.group(0)
+        # te-form endings are the chain connective, not a payment purpose — `パンを買って100円
+        # 払った` inserting を after `買って` produced the garbage surface `買ってを100円払った`
+        # (write-ack lying). chained payment semantics is unsupported; leaving the surface
+        # untouched falls through to the honest path instead of corrupting it
+        if match.group("purpose").endswith(("て", "で")):
+            return match.group(0)
         return match.group("purpose") + "を" + match.group("amount") + match.group("action")
 
     text = re.sub(r"(?P<purpose>[^をはがにへ？\s、。]{1,15}?)(?P<amount>" + money + r")(?P<action>払った|払いました)(?=(?:の)?。?$)", trailing_payment_repl, text)

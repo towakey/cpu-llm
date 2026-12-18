@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1180: chained payment te-form guard
+
+- 問い: chained payment(`パンを買って100円払った`)のgarbage surface corruptionをclosureできるか。
+- 発見: scan 117——payment reorder正規化のpurpose captureがte-form connective`買って`を誤認し、`買ってを100円払った`の非日本語garbage surface化(write-ack lying)。`使った`variantは別actionで無傷、金額canonicalization全般は健全と確認。digits guardは既存だったがte-form guardがなかった構造的hole。
+- 設計: trailing_payment_replにpurpose te/で末尾guard追加——rewriteせず素通しでhonest経路へ。chain payment意味論はunsupportedと明示。
+- 検証: 1780 bools false 0、全battery green。canonical payment reorder(電気代5000円→を5000円)無退行、chain surfaceはverbatim正索引化に改善。
+- 境界: chain paymentの第二clause意味論(支払い行為自体の索引)はunsupported残件——surface verbatimで主要topicからは辿れるが`100円の経験は？`系は未対応(backlog)。
+
 ## 2026-12-18 #1179: disjunctive suru guard
 
 - 問い: disjunctive suru compound(`泳ぐか走るかした`)のcorruptionをclosureできるか。

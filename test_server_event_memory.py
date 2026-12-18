@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1180 chained payment te-form guard。`パンを買って100円払った`の`買ってを100円払った`garbage surface
+# corruption——payment reorderがte-form connectiveをpurpose誤認。電気代/パン/映画は確立済みor新規noun。
+import copy as _copy1180
+game1180_saved_index = _copy1180.deepcopy(dict(srv.experience_index))
+game1180_saved_knowledge = _copy1180.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日パンを買って100円払った")
+game1180_a_surface = srv.experience_index.get("パン")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て100円払った")
+game1180_b_surface = srv.experience_index.get("映画")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日電気代5000円払った")
+game1180_c_surface = srv.experience_index.get("電気代")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日パンに100円払った")
+game1180_d_surface = srv.experience_index.get("パン")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1180_saved_index)
+srv.knowledge_index.update(game1180_saved_knowledge)
+game1180_ok = all((
+    game1180_a_surface == ["昨日パンを買って100円払った"],
+    game1180_b_surface == ["昨日映画を見て100円払った"],
+    game1180_c_surface == ["昨日電気代を5000円払った"],
+    game1180_d_surface == ["昨日100円をパンに払った"],
+))
+print("game1180_chained_payment_guard_ok:", game1180_ok)
+
 #1179 disjunctive suru guard。`泳ぐか走るかした`のnon-word key`泳ぐか走るか`corruption——
 # どちらが発生したか不明なのにevent化はtruthfulness violation。参加した等の単一か suru名詞は構造除外。
 import copy as _copy1179
@@ -19771,6 +19804,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1180_chained_payment_guard_ok": game1180_ok,
     "game1179_disjunctive_suru_guard_ok": game1179_ok,
     "game1178_nonaspectual_compound_guard_ok": game1178_ok,
     "game1177_unrealized_clause_guard_ok": game1177_ok,

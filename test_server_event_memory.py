@@ -9444,6 +9444,43 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1093 objectless adjunct correction(input inheritance)。`昨日計測館で映画を見た`後の`いや、家で見た`は
+# object不在のfragmentで、standalone write化するとfake stem topic`見`のmangled eventになり訂正対象も
+# 生存するcorruptionだった。`を`を持たない訂正inputをadjunct+action fragmentとしてparseし、actionが
+# 隣接eventと一致すればobject/timeをinheritしてadjunct_replace。time付きfragmentは対象外。
+# 副次発見: action-mismatch fragment(`いや、家で読んだ`)はpre-existingのobject_replace corruption
+# (`昨日家で読んを計測館で見た`)でmainでも再現——backlog記録。
+# 計測館/家/母/父/手紙/友達/映画は確立済み。
+import copy as _copy1093
+game1093_saved_index = _copy1093.deepcopy(dict(srv.experience_index))
+game1093_saved_knowledge = _copy1093.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館で映画を見た")
+game1093_corr = post("いや、家で見た")
+game1093_place = srv.experience_index.get("映画") == ["昨日映画を家で見た"] and srv.experience_index.get("家") == ["昨日映画を家で見た"] and "見" not in srv.experience_index
+game1093_exact = post("昨日家で映画を見た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母に手紙を送った")
+post("いや、父に送った")
+game1093_recip = srv.experience_index.get("手紙") == ["昨日手紙を父に送った"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と映画を見た")
+post("いや、友達と見た")
+game1093_companion = srv.experience_index.get("映画") == ["昨日映画を友達と見た"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1093_saved_index)
+srv.knowledge_index.update(game1093_saved_knowledge)
+game1093_ok = all((
+    game1093_place, game1093_recip, game1093_companion,
+    game1093_exact == "昨日映画を家で見た。",
+    game1093_corr == "はい。",
+))
+print("game1093_objectless_adjunct_correction_ok:", game1093_ok)
+
 #1092 time+adjunct simultaneous correction。`昨日母に手紙を送った`後の`いや、おととい父に手紙を送った`は
 # 訂正inputが自前のtime prefixを持ち、#1091のrewriteは隣接eventのtimeを保持するためtime訂正を
 # 黙ってdropするcorruptionだった。adjunct_replace tupleにcorrection input timeを載せ、surfaceは
@@ -17064,6 +17101,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1093_objectless_adjunct_correction_ok": game1093_ok,
     "game1092_time_adjunct_correction_ok": game1092_ok,
     "game1091_adjunct_substitution_correction_ok": game1091_ok,
     "game1090_negative_nagara_write_ok": game1090_ok,

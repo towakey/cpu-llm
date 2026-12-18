@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1093: objectless adjunct correction(input inheritance)
+
+- 問い: `昨日計測館で映画を見た`後の`いや、家で見た`(objectless fragment訂正)は正しく適用されるか。
+- 発見: fragmentはobjectを持たず、standalone write化するとfake stem topic(`見`/`送り`)のmangled eventになり訂正対象も生存するcorruption(scan 8/9でplace/recipient/companion全般と確認)。訂正input自体は`parse_event_write`がobjectless writeとして成功するため、discriminatorはwrite成否でなくinputの`を`不在。
+- 設計: `を`を持たない訂正inputをadjunct+action fragment regexでparseし、actionが隣接eventのcanonical actionと一致すればobject/timeをinheritしてadjunct_replaceに載せる。time付きfragment・quantity含有・negative targetは対象外。
+- 検証: 1693 bools false 0、全battery green。place/recipient/companionのobjectless訂正がrewrite+reindexされ、fake stem keyも生存しない。
+- 境界: 副次発見——action-mismatch fragment(`いや、家で読んだ`)はpre-existingのobject_replace corruption(`昨日家で読んを計測館で見た`、mainでも再現)でbacklog。time付きobjectless fragment(`いや、おととい家で見た`)は対象外。
+
 ## 2026-12-18 #1092: time+adjunct simultaneous correction
 
 - 問い: `昨日母に手紙を送った`後の`いや、おととい父に手紙を送った`(time+adjunct同時訂正)は正しく適用されるか。

@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1199: manner/degree adverb steal
+
+- 問い: manner/degree adverb steal corruption classをcoverage化できるか。
+- 発見: scan 178-179——`昨日超泳いだ`→`超を泳いだ`、`昨日精一杯泳いだ`→`精を一杯泳いだ`、`昨日目一杯泳いだ`→`目を一杯泳いだ`等のnonsense surface cluster。intransitive frameのmanner slot未登録adverbがdrop-wo object frameにstealされる構造。対象: 超/ガチ/ばり/死ぬほど/半端なく/一生懸命/精一杯/目一杯/ガンガン。既存正解組(すごく/めちゃくちゃ/マジ/ガチで/全力で等)はEVENT_LEAD_ADVERB_RE処理と判明。
+- 設計: 2層——(1)真のmanner/degree adverb(死ぬほど/半端なく/一生懸命/精一杯/目一杯/ガンガン)はEVENT_LEAD_ADVERB_RE拡張でcoverage化、(2)超/ガチ/ばりはdrop-wo whole-topic guardでhonest-None化。初版はlead stripに超/ガチ/ばりを入れて4 pin regression(ent582ガチャ noun corruption/game864 desire verbatim/game985 eval guard/intensifier_strip)を検出——#618 pin rationaleにより超/バカ/鬼/クソはcompound-productive(`超人`/`ガチャ`衝突)で意図的除外の既存設計と判明し、lead stripはrevert・guard側のみ採用。pin rationale再発の教訓を再確認。
+- 検証: 1798 bools false 0、全battery green。dropはdegree/manner nuanceのみでevent assertion不変の既存哲学と整合。
+- 境界: `大変泳いだ`は名詞衝突riskで除外。open classの残り(未知adverb)は構造guard不能で今後もscan依存。
+
 ## 2026-12-18 #1198: focus particle fusion
 
 - 問い: focus particle fusion corruption clusterをclosureできるか。

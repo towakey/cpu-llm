@@ -1524,7 +1524,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -6141,7 +6141,7 @@ def _parse_event_write_impl(content):
         # こそ/だけ/さえ/すら/のみ as a whole topic are time/predicate-focus particles and
         # 再び is a repetition adverb — never object nouns. object-focus (`パンこそ食べた`)
         # already lands in the drop_marker group and stays unaffected
-        if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび"):
+        if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび", "超", "ガチ", "ばり"):
             drop_wo = None
         # companion-fusion guard (`友達と練習した`): when the companion pattern misses,
         # a topic ending in と is the companion particle fused into the object — inserting

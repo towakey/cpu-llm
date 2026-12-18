@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1199 manner/degree adverb steal。`昨日超泳いだ`のnonsense surface`超を泳いだ`class——
+# manner adverbはlead strip拡張でcoverage化、超/ガチ/ばりはcompound-productiveで
+# whole-topic guard honest-None(#618 pin哲学と整合)。fixture先頭2件はhonest-None検証。
+import copy as _copy1199
+game1199_saved_index = _copy1199.deepcopy(dict(srv.experience_index))
+game1199_saved_knowledge = _copy1199.deepcopy(dict(srv.knowledge_index))
+game1199_results = []
+for game1199_w in (
+    "昨日超泳いだ",
+    "昨日ガチ泳いだ",
+    "昨日死ぬほど泳いだ",
+    "昨日一生懸命泳いだ",
+    "昨日精一杯泳いだ",
+    "昨日ガンガン泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1199_w)
+    game1199_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1199_saved_index)
+srv.knowledge_index.update(game1199_saved_knowledge)
+game1199_ok = all((
+    game1199_results[0] == {},
+    game1199_results[1] == {},
+    game1199_results[2] == {"泳ぎ": ["昨日泳いだ"]},
+    game1199_results[3] == {"泳ぎ": ["昨日泳いだ"]},
+    game1199_results[4] == {"泳ぎ": ["昨日泳いだ"]},
+    game1199_results[5] == {"泳ぎ": ["昨日泳いだ"]},
+))
+print("game1199_manner_adverb_ok:", game1199_ok)
+
 #1198 focus particle fusion。`昨日こそ泳いだ`のnonsense surface`こそを泳いだ`+
 # `昨日こそ映画を見た`のjunk key`こそ映画`——write-ack lying cluster。
 import copy as _copy1198
@@ -20380,6 +20413,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1199_manner_adverb_ok": game1199_ok,
     "game1198_focus_particle_ok": game1198_ok,
     "game1197_counterfactual_regret_ok": game1197_ok,
     "game1196_opener_batch_ok": game1196_ok,

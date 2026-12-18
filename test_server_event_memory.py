@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1102 chain first-clause adjunct extraction+place-で fusion修正。`昨日母と映画を見て本を読んだ`の第一clause
+# companion/`昨日計測館で映画を見て本を読んだ`のplaceはcompanion/place extractionのchain-skipで無索引
+# (write-ack lying)。canonical surfaceはadjunctを第一を後に移すため、第二を前のsegmentが正確に第一clause
+# adjunctを持つ。副次発見: place-でがraw_topics regexのconnective誤matchとなりcandidate`見て本` fusionで
+# object`本`自体が無索引だったpre-existing corruption——objectsは`て`を含まないためte-form fragment stripで
+# object回収。母/計測館/映画/本は確立済み。
+import copy as _copy1102
+game1102_saved_index = _copy1102.deepcopy(dict(srv.experience_index))
+game1102_saved_knowledge = _copy1102.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1102_write = post("昨日母と映画を見て本を読んだ")
+game1102_comp = srv.experience_index.get("母") == ["昨日映画を母と見て本を読んだ"]
+game1102_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館で映画を見て本を読んだ")
+game1102_place = srv.experience_index.get("計測館") == ["昨日映画を計測館で見て本を読んだ"] and srv.experience_index.get("本") == ["昨日映画を計測館で見て本を読んだ"] and "見て本" not in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1102_saved_index)
+srv.knowledge_index.update(game1102_saved_knowledge)
+game1102_ok = all((
+    game1102_comp, game1102_place,
+    game1102_recall == "昨日映画を母と見て本を読んだ。",
+    game1102_write == "はい。",
+))
+print("game1102_chain_firstclause_adjunct_ok:", game1102_ok)
+
 #1101 chain second-clause companion indexing。`昨日映画を見て母と本を読んだ`の第二clause companion`母`は
 # companion stripがindexせずdropしていたため`母の経験は？`denialのwrite-ack lying(scan 13)。
 # recipient/place headと同様にcompanion headもtopicsに追加。第一clause companion(`母と映画を見て…`)は
@@ -17355,6 +17384,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1102_chain_firstclause_adjunct_ok": game1102_ok,
     "game1101_chain_companion_indexing_ok": game1101_ok,
     "game1100_intransitive_teform_coverage_ok": game1100_ok,
     "game1099_intransitive_techain_indexing_ok": game1099_ok,

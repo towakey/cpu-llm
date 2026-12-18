@@ -10410,6 +10410,15 @@ def _event_compound_topics_core(event):
             if companion.group(0)[:-1] not in topics:
                 topics.append(companion.group(0)[:-1])
             topic = topic[companion.end():]
+        # place-で fusion (`計測館で見て本を読んだ`): the extraction regex matches at the place
+        # particle too, so the candidate starts with the first clause's te-form verb (`見て本`)
+        # and the true object is never indexed. objects never contain て — strip the leading
+        # te-form fragment so the object behind it is recovered
+        while True:
+            te_prefix = re.match(r"^[^をはがにへでと、。]{1,10}て(?=[^をはがにへでと、。])", topic)
+            if not te_prefix:
+                break
+            topic = topic[te_prefix.end():]
         # second-clause adjunct prefixes (`母に手紙`/`計測館で本`): the particle-marked prefix is
         # the clause's recipient/place adjunct, not part of the object noun. skipping the whole
         # candidate loses the true object (`手紙`/`本`) behind a write ack — write-ack lying.
@@ -10438,6 +10447,26 @@ def _event_compound_topics_core(event):
     for element in list_elements:
         if element != main_topic and element not in topics:
             topics.append(element)
+    # first-clause adjunct extraction (`映画を母と見て本を読んだ`/`映画を計測館で見て本を読んだ`):
+    # companion/place extraction is chain-skipped wholesale, so first-clause adjuncts were
+    # never indexed — `母の経験は？` denying the memory is write-ack lying. the canonical
+    # surface moves adjuncts after the first を, so the segment before the second を carries
+    # exactly the first clause's adjuncts. objects never contain the particles, so a head
+    # match is always an adjunct
+    if raw_topics or topics:
+        second_wo = action.find("を")
+        first_segment = action[:second_wo] if second_wo >= 0 else action
+        for first_companion in re.findall(r"(" + EVENT_COMPANION_CORE + r")と", first_segment):
+            if first_companion != main_topic and first_companion not in topics:
+                topics.append(first_companion)
+        for first_place in re.findall(r"([^をはがにへでとて、。]{1,10})で", first_segment):
+            first_place = re.sub(r"^から", "", first_place)
+            # the clause-final connective で/て is a verb form, not a place particle — heads
+            # forming a known activity te-form (`飲んで`/`見て`) are the chain connective itself
+            if not first_place or first_place + "で" in ACTIVITY_TE_ACTIONS or first_place + "て" in ACTIVITY_TE_ACTIONS:
+                continue
+            if first_place != main_topic and first_place not in topics:
+                topics.append(first_place)
     chain_parts = chained_intransitive_action_parts(action)
     if chain_parts and chain_parts[3] and not transport_compound_chain_parts(chain_parts):
         chain_topic = chain_parts[0]

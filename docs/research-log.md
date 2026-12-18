@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1102: chain first-clause adjunct extraction+place-で fusion修正
+
+- 問い: `昨日母と映画を見て本を読んだ`/`昨日計測館で映画を見て本を読んだ`の第一clause adjunctは索引されるか。
+- 発見: companion/place extractionはchain-skipで第一clause adjunct無索引(write-ack lying)。canonical surfaceはadjunctを第一を後に移すため、第二を前のsegmentが正確に第一clause adjunctを持つ。副次発見2件: (1)place-でがraw_topics regexのconnective誤matchとなりcandidate`見て本` fusionでobject`本`自体が無索引だったpre-existing corruption、(2)実装過程でclause-final connective`飲んで`をplace誤検出し`飲ん`junk key、`てから` compoundが`から家` fusion。
+- 設計: pre-second-を segment走査でcompanion/place headをtopics追加。te-form fragment strip(objectsは`て`を含まない)でfusion object回収。place headは`から`prefix strip+ACTIVITY_TE_ACTIONS te-form exclusionでconnective誤検出防止。
+- 検証: 1702 bools false 0(pin flipなし)、全battery green。母/計測館/本の三方向索引、junk key全滅、既存pin全維持。
+- 境界: 未登録動詞のte-formはplace誤検出のresidual risk(junk keyだがfalsehoodなし)。means で(電車で)もtruthful involvement keyとして索引される(compound philosophy順当)。
+
 ## 2026-12-18 #1101: chain second-clause companion indexing
 
 - 問い: `昨日映画を見て母と本を読んだ`の第二clause companion`母`は索引されるか。

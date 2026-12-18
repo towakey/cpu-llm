@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1177: unrealized/clause-nominalized guard
+
+- 問い: unrealized form(`泳ぎそうになった`/`泳ぐところだった`)とclause-nominalized object(`泳ぐところを見た`)のcorruptionをclosureできるか。
+- 発見: scan 113——(a)「もう少しで泳ぐ/泳ぐ直前」は未発生事象なのにevent memory化+non-word key`泳ぎそう`/`泳ぐところ`の二重corruption(#1176と同根)。(b)clause nominalized objectは`泳ぐところ`/`泳ぐ`/`ころ`の三重non-word key——object writeのcharsetがひらがな連続を分解できない構造的限界の露出。hearsay/evidential(そうだ/らしい/って)は全て既存honest-Noneで健全と確認。
+- 設計: (a)末尾`そうになった/ところだった`guard——#1176 counterfactual guardに連ねた意味論famliy。(b)ひらがな+`ところを`guard——ひらがな前置はverb末尾の構造判別、漢字place名詞は通過。
+- 検証: 1777 bools false 0、全battery green。正常object/past event無退行。
+- 境界: `泳ぎかけた`/`泳ぎ終わった`のrewrite(`をかけた`/`が終わった`)は部分発生でtruthful entailmentと判断し現状維持——厳密にはnuance差異のbacklog観察点。`ところで`の副詞的用法は未検証。
+
 ## 2026-12-18 #1176: counterfactual/past-plan guard
 
 - 問い: counterfactual/past-plan form(`泳ぐべきだった`/`泳ぐ予定だった`/`映画を見るべきだった`)のcorruptionをclosureできるか。

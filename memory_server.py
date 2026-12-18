@@ -4074,6 +4074,17 @@ def parse_event_write(content):
     # non-word fragments (`泳ぐべき`/`泳ぐ予定`/`走るはず`) no natural query can reach
     if re.search(r"(?:べき|はず|よてい|予定|つもり)だった(?:の)?。?$", content.strip()):
         return None
+    # unrealized forms (`泳ぎそうになった`/`泳ぐところだった`): the event never occurred —
+    # "almost"/"about to" is the same truthfulness violation as the counterfactuals above,
+    # and the intransitive parse keys non-word fragments (`泳ぎそう`/`泳ぐところ`) besides
+    if re.search(r"(?:そうになった|そうになりました|ところだった|ところでした)(?:の)?。?$", content.strip()):
+        return None
+    # clause-nominalized objects (`泳ぐところを見た`): the object is a verb clause nominalized
+    # with ところ — the parse keys non-word fragments (`泳ぐところ`/`泳ぐ`/`ころ`) no natural
+    # query can reach, and the observation-of-a-clause semantics is beyond the event schema.
+    # a hiragana char before ところ is a verb ending; kanji place names pass untouched
+    if re.search(r"[ぁ-ん]ところを", content.strip()):
+        return None
     # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
     # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory
     # unreachable by any natural query (write-ack lying). the multi path owns these

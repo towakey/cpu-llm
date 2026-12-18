@@ -3005,7 +3005,8 @@ def parse_negative_intransitive_write(normalized):
             return ni_topic, event
         time_word = negative_write_time(intransitive)
         quantity = intransitive.groupdict().get("quantity") or ""
-        if time_word is None or (quantity and not LENGTH_QUANTITY_FULL_RE.fullmatch(quantity)):
+        quantity_ok = wellformed_full_quantity(quantity, LENGTH_QUANTITY_FULL_RE) or wellformed_full_quantity(quantity, TIME_DURATION_QUANTITY_FULL_RE)
+        if time_word is None or (quantity and not quantity_ok):
             return None
         topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
         event = time_word + event_adjunct_from_match(intransitive) + quantity + negative_action
@@ -3405,12 +3406,12 @@ def parse_negative_event_write(content, raw_content=None):
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
-        movement_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized)
-        if movement_negative:
-            movement_parts = movement_event_action_parts(movement_negative[0], movement_negative[1])
-            movement_quantity = split_event_action_quantity(movement_parts[0] if movement_parts else "")[0]
-            if movement_quantity and wellformed_full_quantity(movement_quantity, TIME_DURATION_QUANTITY_FULL_RE):
-                return movement_negative
+        quantity_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized)
+        if quantity_negative:
+            quantity_parts = movement_event_action_parts(quantity_negative[0], quantity_negative[1]) or intransitive_event_action_parts(quantity_negative[0], quantity_negative[1])
+            negative_quantity = split_event_action_quantity(quantity_parts[0] if quantity_parts else "")[0]
+            if negative_quantity and wellformed_full_quantity(negative_quantity, TIME_DURATION_QUANTITY_FULL_RE):
+                return quantity_negative
         return None
     present_arrival = parse_present_negative_occurrence_completion_write(normalized)
     if present_arrival:

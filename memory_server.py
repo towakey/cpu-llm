@@ -1814,6 +1814,24 @@ def normalize_transport_kuru_orthography(text):
     )
 
 
+def reorder_after_particle_movement_quantity(text):
+    # after-particle movement quantity (`測時台に2時間行った`): without reordering the write
+    # corrupts — positive/negative forms index under the verb stem `行き` where no canonical
+    # query or recall can reach them (write-ack lying; `測時台の経験は？` actively denies).
+    # duration/length quantities float freely in japanese, so hoisting the quantity before
+    # the topic is meaning-preserving and converges onto the proven pre-particle path.
+    # the topic charset excludes companion/particle characters, so the match can never eat
+    # adjuncts — `母と測時台に2時間行った` correctly yields `母と2時間測時台に行った`.
+    # count (`3回`) is excluded: occurrence count has separate metadata semantics.
+    # must run after the time word is stripped — otherwise the greedy topic eats `昨日`
+    movement_negative_actions = "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
+    return re.sub(
+        r"(?P<topic>[^をはがにへでと、。]{1,15})(?P<particle>に|へ)(?P<quantity>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?=(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r"|" + movement_negative_actions + r"))",
+        r"\g<quantity>\g<topic>\g<particle>",
+        text,
+    )
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -1933,7 +1951,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return normalize_meeting_surface(normalize_incoming_communication_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(rest)))
+        return normalize_meeting_surface(normalize_incoming_communication_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_after_particle_movement_quantity(rest))))
     rest = text[time_match.end():]
     # `来週末に、` is an explicit temporal particle. without a comma, orthography is the
     # only signal: hiragana `に` directly before kanji/katakana is normally a particle
@@ -1957,7 +1975,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(rest)))
+    return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_after_particle_movement_quantity(rest))))
 
 
 WEEKDAY_INDEX = {"月": 0, "火": 1, "水": 2, "木": 3, "金": 4, "土": 5, "日": 6}

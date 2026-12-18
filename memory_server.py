@@ -6228,6 +6228,15 @@ def malformed_leading_quantity_numeral(text):
 
 
 def topic_for_event(event):
+    # with compound indexing an event sits under several keys; the FIRST scan hit is not the
+    # primary topic — an older unrelated write may have created the compound key earlier in
+    # dict order (`68日前電車で会社に行った` creates 電車; a later `電車で実家行った` then scans
+    # as 電車-primary and means-corrections rewrite the wrong key). compound topics are
+    # derived from the surface itself, so the primary key is the one NOT derived
+    compounds = set(event_compound_topics(event)) if event else set()
+    primary = next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events and topic not in compounds), None)
+    if primary:
+        return primary
     return next((topic for topic, events in experience_index.items() if not topic.startswith("__") and event in events), None)
 
 
@@ -6556,6 +6565,25 @@ def replace_experience_event_surface(topic, event, new_event):
     events = experience_index.get(topic, [])
     if event not in events or not new_event or event == new_event or new_event in events:
         return False
+    # the old surface may be indexed under compound keys (chains, purpose destinations,
+    # location adjuncts): drop it everywhere, then index the rewritten surface under ITS
+    # compound topics. without both halves a correction either leaks the stale surface under
+    # the extra key (`電車の経験は？` echoing the pre-correction means) or the new adjunct
+    # becomes unreachable
+    for extra_topic in list(experience_index):
+        if extra_topic.startswith("__") or extra_topic == topic:
+            continue
+        extra_events = experience_index[extra_topic]
+        if isinstance(extra_events, list) and event in extra_events:
+            extra_events.remove(event)
+            if not extra_events:
+                experience_index.pop(extra_topic, None)
+    for extra in event_compound_topics(new_event):
+        if extra == topic:
+            continue
+        extra_events = experience_index.setdefault(extra, [])
+        if new_event not in extra_events:
+            extra_events.append(new_event)
     events[events.index(event)] = new_event
     counts = experience_index.get(EVENT_COUNT_KEY, {})
     if event in counts:
@@ -6962,7 +6990,7 @@ def bare_negative_correction(rest, correction_target=None):
             parsed_negative = parse_event_write(negative_event)
             if parsed_negative and parsed_negative[0] == topic and event_is_negative(parsed_negative[1]):
                 return "delete_negative", topic, positive_event, parsed_negative[1], None
-    if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or event_compound_topics(positive_event):
+    if not positive_event or not target_date or event_is_negative(positive_event) or event_is_future(positive_event) or _event_compound_topics_core(positive_event):
         return None
     frame = relative_time_for_date(positive_event, target_date)
     if not frame:
@@ -7046,7 +7074,7 @@ def bare_positive_correction(rest, correction_target=None):
             if parsed_positive and parsed_positive[0] == topic and not event_is_negative(parsed_positive[1]):
                 return replace_negative_correction(topic, negative_event, parsed_positive[1], None)
     timeless_te_negative = bool(negative_event and not target_date and re.search(r"(?:てない|ていない|でない|でいない)$", negative_event))
-    if not negative_event or (not target_date and not timeless_te_negative) or not event_is_negative(negative_event) or event_is_future(negative_event) or event_compound_topics(negative_event):
+    if not negative_event or (not target_date and not timeless_te_negative) or not event_is_negative(negative_event) or event_is_future(negative_event) or _event_compound_topics_core(negative_event):
         return None
     frame = relative_time_for_date(negative_event, target_date) if target_date else ""
     if target_date and not frame:
@@ -7138,8 +7166,10 @@ def positive_inverse_correction(rest):
 
 def exact_polarity_conflicts(topic, event):
     # only same-date/action-frame contradictions whose adjunct constraints conflict
-    # are auto-resolved. quantity/scope/range/compound semantics stay conservative
-    if event_is_future(event) or event_compound_topics(event):
+    # are auto-resolved. quantity/scope/range/compound semantics stay conservative.
+    # compound-INDEX topics (purpose destinations, location adjuncts) are retrieval keys,
+    # not multi-event markers — a single event keeps its conflict resolution coverage
+    if event_is_future(event) or _event_compound_topics_core(event):
         return []
     write_date = event_write_date(event)
     if not write_date:
@@ -9161,6 +9191,14 @@ def _delete_experience_event_record(topic, event, target_date=None):
     events.remove(event)
     if not events:
         experience_index.pop(topic, None)
+    for extra_topic in list(experience_index):
+        if extra_topic.startswith("__") or extra_topic == topic:
+            continue
+        extra_events = experience_index[extra_topic]
+        if isinstance(extra_events, list) and event in extra_events:
+            extra_events.remove(event)
+            if not extra_events:
+                experience_index.pop(extra_topic, None)
     experience_index.get(EVENT_COUNT_KEY, {}).pop(event, None)
     experience_index.get(EVENT_DATE_KEY, {}).pop(event, None)
     experience_index.get(EVENT_RANGE_KEY, {}).pop(event, None)
@@ -9913,22 +9951,52 @@ def without_duplicate_past_surfaces(events, topic=None):
 
 
 def event_compound_topics(event):
-    # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
-    # index the full surface under each chained topic so no event is silently lost;
-    # counts/dates stay single because the surface is one utterance
+    topics = event_purpose_location_topics(event)
+    for topic in _event_compound_topics_core(event):
+        if topic not in topics:
+            topics.append(topic)
+    return topics
+
+
+def event_purpose_location_topics(event):
     # purpose-form movement (`映画を見に計測館に行った`) is indexed under the object (`映画`),
     # but the surface ASSERTS the destination visit — the purpose is uncertain, the going is
     # not. without the destination key `計測館の経験は？` denied a memory that exists
     # (write-ack lying). the echo carries the verbatim purpose surface either way
+    topics = []
     movement_negative = "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
-    purpose_movement = re.fullmatch(
-        r"(?:" + EVENT_TIME_PATTERN + r")?[^をはがにへ、。]{1,15}?を(?:"
-        + "|".join(PURPOSE_MASU_STEMS)
-        + r")に(?P<dest>[^をはがにへでと、。]{1,15})(?:に|へ)(?:" + MOVEMENT_VERB_PAST + r"|" + movement_negative + r"|" + MOVEMENT_VERB_FUTURE + r"(?:予定)?)",
+    purpose_movement = re.search(
+        r"を(?:" + "|".join(PURPOSE_MASU_STEMS) + r")(?:に|るため(?:に)?)(?P<dest>[^をはがにへでと、。]{1,15})(?:に|へ)(?:" + MOVEMENT_VERB_PAST + r"|" + movement_negative + r"|" + MOVEMENT_VERB_FUTURE + r"(?:予定)?)",
         event,
     )
     if purpose_movement:
-        return [purpose_movement.group("dest")]
+        topics.append(purpose_movement.group("dest"))
+    # location adjuncts (`計測館で映画を見た`/`計測館で泳いだ`): the event happened AT the place,
+    # so the place is a truthful retrieval key — denying `計測館の経験は？` while the surface
+    # asserts the location is write-ack lying. verb te-forms (`泳いで`/`遊んで`) end in い/ん
+    # before で and are excluded; chain markers 後で/あとで likewise. instrumental で
+    # (`ナイフで切った`) is indexed too — using the instrument is a truthful event about it
+    # chained surfaces (`映画を見てから家で本を読んだ`) mix clauses: the loc regex cannot tell
+    # clause boundaries and captures cross-boundary garbage (`見てから家`). chained events are
+    # already reachable through their chained object topics — skip location extraction there
+    if re.search(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?[^を、。]{1,15}を", event):
+        return topics
+    for loc in re.findall(r"([^をはがにへでと、。]{1,15})で", event):
+        # strip the fused time prefix (`昨日計測館で泳いだ` — no boundary separates them on the
+        # canonical surface) and reject false positives: verb te-forms end in い/ん before で
+        # (`泳いで`/`遊んで`), chain markers in 後/あと (`見た後で`)
+        loc = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", loc)
+        if loc.endswith(("後", "あと")) or loc[-1:] in ("い", "ん"):
+            continue
+        if loc and loc not in topics:
+            topics.append(loc)
+    return topics
+
+
+def _event_compound_topics_core(event):
+    # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
+    # index the full surface under each chained topic so no event is silently lost;
+    # counts/dates stay single because the surface is one utterance
     boundary = event.find("を")
     if boundary < 0:
         movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)
@@ -10850,6 +10918,11 @@ def parse_positive_casual_event_query(content):
     # every query-frame charset before the write-reparse fallback could run: memory existed
     # but the hiragana query fell to honest-None (a query-side coverage hole of the #706 fix)
     content = content.replace("ごはん", "ご飯")
+    # event-topic は before a destination (`2次会はカラオケに行った？`): mirror the write-side
+    # occasion conversion. without it the query parses the occasion noun as a fake object —
+    # pre-compound-index that miss fell through to the movement fallback, but once the
+    # occasion noun is itself an index key the object-frame mismatch shadows the memory
+    content = re.sub(r"^(" + EVENT_TIME_PATTERN + r"の?)?(2次会|二次会|3次会|三次会|飲み会|忘年会|新年会|同窓会|打ち上げ|歓迎会|送別会)は(?=[^をはがにへ？\s、。]{1,15}に)", lambda match: (match.group(1) or "") + match.group(2) + "で", content, count=1)
     # っけ recall ending must go first: the infix/leading question-word strips below anchor
     # on た directly before ？, so a surviving っけ (`ドライブ誰と行ったっけ？`) defeats the
     # lookahead and the adjunct fabricates into the query surface — a lying denial for

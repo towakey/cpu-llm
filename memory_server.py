@@ -3420,6 +3420,13 @@ def parse_negative_drop_wo_write(normalized):
         # other trailing も is conservatively treated as additive scope rather than an object
         if re.fullmatch(EVENT_TIME_PATTERN, raw_topic) or raw_topic in ("も", "で", "と") or raw_topic.endswith(("でも", "とか", "なんか", "しか")):
             return None
+        # companion-fragment steal: `母と確認しなかった` is companion `母と` + objectless suru
+        # negative, never object `母と` — a bare drop-wo object is a noun and no object noun
+        # ends in the companion particle と (hiragana-と endings like こと are not drop-wo
+        # objects in grammatical input). deferring lets the suru negative parse absorb the
+        # companion as adjunct
+        if raw_topic.endswith("と"):
+            return None
         if raw_topic.endswith("も") and raw_topic != "もも" and not raw_topic.endswith("いも"):
             return None
         topic = canonical_event_topic(raw_topic)

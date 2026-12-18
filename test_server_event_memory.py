@@ -9440,6 +9440,77 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1064 positive-target polarity+quantity addition。bare positive targetへの quantity付き
+# negative correctionを rewriteへ。確認/練習は fixed stem lexicon noun例外、困り/泳ぎ/映画/測時台は確立済み fixture noun。
+import copy as _copy1064
+game1064_saved_index = _copy1064.deepcopy(dict(srv.experience_index))
+game1064_saved_knowledge = _copy1064.deepcopy(dict(srv.knowledge_index))
+
+def game1064_reset():
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+
+def game1064_correct(base, correction):
+    game1064_reset()
+    post(base)
+    return post(correction)
+
+game1064_reset()
+post("昨日確認した")
+game1064_full_ack = post("いや、3時間確認しなかった")
+game1064_new_query = post("昨日3時間確認しなかった？")
+game1064_bare_query = post("昨日確認した？")
+game1064_positive_query = post("昨日3時間確認した？")
+game1064_recall = post("確認の経験は？")
+game1064_full_state = srv.experience_index.get("確認") == ["昨日3時間確認しなかった"]
+game1064_polite_target_ack = game1064_correct("昨日確認しました", "いや、3時間確認しなかった")
+game1064_polite_target_state = srv.experience_index.get("確認") == ["昨日3時間確認しなかった"]
+game1064_polite_in_ack = game1064_correct("昨日確認した", "いや、3時間確認しませんでした")
+game1064_polite_in_state = srv.experience_index.get("確認") == ["昨日3時間確認しませんでした"]
+game1064_intransitive_ack = game1064_correct("昨日困った", "いや、3時間困らなかった")
+game1064_intransitive_state = srv.experience_index.get("困り") == ["昨日3時間困らなかった"]
+game1064_length_ack = game1064_correct("昨日泳いだ", "いや、25メートル泳がなかった")
+game1064_length_state = srv.experience_index.get("泳ぎ") == ["昨日25メートル泳がなかった"]
+game1064_object_ack = game1064_correct("昨日映画を見た", "いや、3時間映画を見なかった")
+game1064_object_state = srv.experience_index.get("映画") == ["昨日映画を3時間見なかった"]
+game1064_movement_ack = game1064_correct("昨日測時台行った", "いや、3時間測時台行かなかった")
+game1064_movement_state = srv.experience_index.get("測時台") == ["昨日3時間測時台に行かなかった"]
+game1064_movement_length_ack = game1064_correct("昨日測時台行った", "いや、25メートル測時台行かなかった")
+game1064_movement_length_state = srv.experience_index.get("測時台") == ["昨日25メートル測時台に行かなかった"]
+game1064_time_ack = game1064_correct("昨日確認した", "いや、昨日3時間確認しなかった")
+game1064_time_state = srv.experience_index.get("確認") == ["昨日3時間確認しなかった"]
+game1064_minutes_ack = game1064_correct("昨日確認した", "いや、30分確認しなかった")
+game1064_minutes_state = srv.experience_index.get("確認") == ["昨日30分確認しなかった"]
+game1064_clock_ack = game1064_correct("昨日10時に確認した", "いや、3時間確認しなかった")
+game1064_clock_state = srv.experience_index.get("確認") == ["昨日10時に3時間確認しなかった"]
+game1064_adjunct_drop_ack = game1064_correct("昨日母と泳いだ", "いや、3時間泳がなかった")
+game1064_adjunct_drop_state = srv.experience_index.get("泳ぎ") == ["昨日母と3時間泳がなかった"]
+game1064_adjunct_same_ack = game1064_correct("昨日母と泳いだ", "いや、母と3時間泳がなかった")
+game1064_adjunct_same_state = srv.experience_index.get("泳ぎ") == ["昨日母と3時間泳がなかった"]
+game1064_adjunct_wrong_ack = game1064_correct("昨日母と泳いだ", "いや、父と3時間泳がなかった")
+game1064_adjunct_wrong_state = srv.experience_index.get("泳ぎ") == ["昨日母と泳いだ"]
+game1064_wrong_time_ack = game1064_correct("昨日確認した", "いや、おととい3時間確認しなかった")
+game1064_wrong_time_state = srv.experience_index.get("確認") == ["昨日確認した"]
+game1064_wrong_action_ack = game1064_correct("昨日確認した", "いや、3時間練習しなかった")
+game1064_wrong_action_state = srv.experience_index.get("確認") == ["昨日確認した"]
+game1064_count_ack = game1064_correct("昨日確認した", "いや、3回確認しなかった")
+game1064_count_state = srv.experience_index.get("確認") == ["昨日確認した"]
+game1064_length_suru_ack = game1064_correct("昨日確認した", "いや、20メートル確認しなかった")
+game1064_length_suru_state = srv.experience_index.get("確認") == ["昨日確認した"]
+game1064_malformed_ack = game1064_correct("昨日確認した", "いや、十十時間確認しなかった")
+game1064_malformed_state = srv.experience_index.get("確認") == ["昨日確認した"]
+game1064_reset()
+srv.experience_index.update(game1064_saved_index)
+srv.knowledge_index.update(game1064_saved_knowledge)
+game1064_ok = (
+    game1064_full_state and game1064_polite_target_state and game1064_polite_in_state and game1064_intransitive_state and game1064_length_state and game1064_object_state and game1064_movement_state and game1064_movement_length_state and game1064_time_state and game1064_minutes_state and game1064_clock_state and game1064_adjunct_drop_state and game1064_adjunct_same_state and game1064_adjunct_wrong_state and game1064_wrong_time_state and game1064_wrong_action_state and game1064_count_state and game1064_length_suru_state and game1064_malformed_state
+    and game1064_new_query == "昨日3時間確認しなかった。" and game1064_positive_query == "昨日3時間確認しなかった。" and game1064_recall == "昨日3時間確認しなかった。"
+    and game1064_bare_query.startswith("すみません")
+    and game1064_full_ack == "はい。" and game1064_polite_target_ack == "はい。" and game1064_polite_in_ack == "はい。" and game1064_intransitive_ack == "はい。" and game1064_length_ack == "はい。" and game1064_object_ack == "はい。" and game1064_movement_ack == "はい。" and game1064_movement_length_ack == "はい。" and game1064_time_ack == "はい。" and game1064_minutes_ack == "はい。" and game1064_clock_ack == "はい。" and game1064_adjunct_drop_ack == "はい。" and game1064_adjunct_same_ack == "はい。"
+    and game1064_adjunct_wrong_ack.startswith("すみません") and game1064_wrong_time_ack.startswith("すみません") and game1064_wrong_action_ack.startswith("すみません") and game1064_count_ack.startswith("すみません") and game1064_length_suru_ack.startswith("すみません") and game1064_malformed_ack.startswith("すみません")
+)
+print("game1064_positive_polarity_quantity_addition_ok:", game1064_ok)
+
 #1063 negative drop-wo companion steal修正。`昨日母と確認しなかった` が object `母と` に
 # corruptionしていたのを suru negative parseへ。確認/予約/練習/注文は fixed stem lexicon noun例外。
 import copy as _copy1063
@@ -9613,7 +9684,9 @@ game1061_malformed_state = srv.experience_index.get("確認") == ["昨日2時間
 game1061_renshu_ack = game1061_correct("昨日2時間練習した", "いや、3時間練習しなかった")
 game1061_renshu_state = srv.experience_index.get("練習") == ["昨日3時間練習しなかった"]
 game1061_bare_target_ack = game1061_correct("昨日確認した", "いや、3時間確認しなかった")
-game1061_bare_target_state = srv.experience_index.get("確認") == ["昨日確認した"]
+# positive bare target + negative quantity input is #1064 polarity+quantity addition coverage —
+# intentionally flipped from the fallback pin documented in #1061 (#1043 precedent)
+game1061_bare_target_state = srv.experience_index.get("確認") == ["昨日3時間確認しなかった"]
 game1061_reset()
 srv.experience_index.update(game1061_saved_index)
 srv.knowledge_index.update(game1061_saved_knowledge)
@@ -9627,7 +9700,7 @@ game1061_ok = (
     and game1061_new_query == "昨日3時間確認しなかった。" and game1061_positive_query == "昨日3時間確認しなかった。" and game1061_recall == "昨日3時間確認しなかった。"
     and game1061_old_query.startswith("すみません")
     and game1061_full_ack == "はい。" and game1061_polite_in_ack == "はい。" and game1061_polite_target_ack == "はい。" and game1061_time_ack == "はい。" and game1061_minutes_ack == "はい。" and game1061_fullwidth_ack == "はい。" and game1061_adjunct_drop_ack == "はい。" and game1061_adjunct_same_ack == "はい。" and game1061_clock_ack == "はい。" and game1061_renshu_ack == "はい。"
-    and game1061_adjunct_wrong_ack.startswith("すみません") and game1061_wrong_time_ack.startswith("すみません") and game1061_wrong_action_ack.startswith("すみません") and game1061_count_ack.startswith("すみません") and game1061_length_ack.startswith("すみません") and game1061_malformed_ack.startswith("すみません") and game1061_bare_target_ack.startswith("すみません")
+    and game1061_adjunct_wrong_ack.startswith("すみません") and game1061_wrong_time_ack.startswith("すみません") and game1061_wrong_action_ack.startswith("すみません") and game1061_count_ack.startswith("すみません") and game1061_length_ack.startswith("すみません") and game1061_malformed_ack.startswith("すみません") and game1061_bare_target_ack == "はい。"
 )
 print("game1061_positive_suru_polarity_correction_ok:", game1061_ok)
 
@@ -10983,7 +11056,9 @@ game1045_cross_type_state = srv.experience_index.get("否極台") == ["昨日2�
 game1045_reset()
 post("昨日否極台行った")
 game1045_add_quantity_ack = post("いや、3時間否極台行かなかった")
-game1045_add_quantity_state = srv.experience_index.get("否極台") == ["昨日否極台に行った"]
+# positive bare target + negative quantity input is #1064 polarity+quantity addition coverage —
+# intentionally flipped from the original fallback pin (#1043 precedent)
+game1045_add_quantity_state = srv.experience_index.get("否極台") == ["昨日3時間否極台に行かなかった"]
 game1045_reset()
 post("昨日2時間否極台行った")
 game1045_time_mismatch_ack = post("いや、おととい3時間否極台行かなかった")
@@ -11012,7 +11087,7 @@ game1045_ok = (
     and game1045_he_state and game1045_particle_mismatch_state and game1045_cross_type_state and game1045_add_quantity_state and game1045_time_mismatch_state and game1045_count_state and game1045_malformed_state and game1045_same_quantity_state and game1045_future_state
     and game1045_duration_ack == "はい。" and game1045_duration_exact == "昨日3時間否極台に行かなかった。" and game1045_duration_old_positive.startswith("すみません") and game1045_duration_recall == "昨日3時間否極台に行かなかった。"
     and game1045_explicit_ack == "はい。" and game1045_length_ack == "はい。" and game1045_notation_ack == "はい。" and game1045_polite_old_ack == "はい。" and game1045_polite_input_ack == "はい。" and game1045_adjunct_same_ack == "はい。" and game1045_adjunct_drop_ack == "はい。" and game1045_he_ack == "はい。" and game1045_same_quantity_ack == "はい。"
-    and game1045_adjunct_wrong_ack.startswith("すみません") and game1045_particle_mismatch_ack.startswith("すみません") and game1045_cross_type_ack.startswith("すみません") and game1045_add_quantity_ack.startswith("すみません") and game1045_time_mismatch_ack.startswith("すみません") and game1045_count_ack.startswith("すみません") and game1045_malformed_ack.startswith("すみません") and game1045_future_ack.startswith("すみません")
+    and game1045_adjunct_wrong_ack.startswith("すみません") and game1045_particle_mismatch_ack.startswith("すみません") and game1045_cross_type_ack.startswith("すみません") and game1045_add_quantity_ack == "はい。" and game1045_time_mismatch_ack.startswith("すみません") and game1045_count_ack.startswith("すみません") and game1045_malformed_ack.startswith("すみません") and game1045_future_ack.startswith("すみません")
 )
 print("game1045_movement_polarity_quantity_correction_ok:", game1045_ok)
 
@@ -15829,6 +15904,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1064_positive_polarity_quantity_addition_ok": game1064_ok,
     "game1063_negative_dropwo_companion_ok": game1063_ok,
     "game1062_negative_quantity_addition_ok": game1062_ok,
     "game1061_positive_suru_polarity_correction_ok": game1061_ok,

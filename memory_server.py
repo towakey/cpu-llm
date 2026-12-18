@@ -8646,6 +8646,85 @@ def parse_event_correction(content):
                             addition_new = quantity_corrected_object_event(topic, old_event, target_object_parts[0], input_quantity, input_bare)
                 if addition_new and addition_new != old_event:
                     return "event_rewrite", topic, old_event, addition_new, target_date
+            # positive-target polarity+quantity addition (`昨日確認した`→`いや、3時間確認しなかった`):
+            # bare positive target retracted by a quantity-carrying negative correction. the negative
+            # quantity scopes the negation itself — the retraction alone already flips polarity
+            # (`いや、確認しなかった` is established), so the quantity is refinement of the same claim
+            if topic and old_event and topic == qc_topic and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1:
+                polarity_addition_new = None
+                if not polarity_addition_new and qc_parts:
+                    target_parts = intransitive_event_action_parts(topic, old_event)
+                    if target_parts:
+                        target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
+                        input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_parts[0])
+                        input_time = event_time_prefix(qc_event)
+                        same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
+                        combined_adjunct = target_adjunct + target_bare
+                        if (
+                            same_time and correction_action_matches(qc_parts[1], target_parts[1])
+                            and not target_quantity
+                            and input_quantity and not input_bare
+                            and (TIME_DURATION_QUANTITY_FULL_RE.fullmatch(input_quantity) or LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity))
+                            and (not input_adjunct or input_adjunct == combined_adjunct)
+                        ):
+                            polarity_addition_new = quantity_corrected_intransitive_event(old_event, combined_adjunct, input_quantity, qc_parts[1])
+                if not polarity_addition_new and qc_movement_parts:
+                    target_parts = movement_event_action_parts(topic, old_event)
+                    if target_parts:
+                        target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
+                        input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_movement_parts[0])
+                        input_time = event_time_prefix(qc_event)
+                        same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
+                        combined_adjunct = target_adjunct + target_bare
+                        if (
+                            same_time and correction_action_matches(qc_movement_parts[1], target_parts[1])
+                            and not target_quantity
+                            and input_quantity and not input_bare
+                            and (TIME_DURATION_QUANTITY_FULL_RE.fullmatch(input_quantity) or LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity))
+                            and (not input_adjunct or input_adjunct == combined_adjunct)
+                        ):
+                            polarity_addition_new = quantity_corrected_movement_event(old_event, combined_adjunct, input_quantity, topic, qc_movement_parts[1])
+                if not polarity_addition_new and qc_suru_parts:
+                    target_parts = suru_event_action_parts(topic, old_event)
+                    if target_parts:
+                        target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
+                        input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_suru_parts[0])
+                        input_time = event_time_prefix(qc_event)
+                        same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
+                        combined_adjunct = target_adjunct + target_bare
+                        if (
+                            same_time and correction_action_matches(qc_suru_parts[1], target_parts[1])
+                            and not target_quantity
+                            and input_quantity and not input_bare
+                            and TIME_DURATION_QUANTITY_FULL_RE.fullmatch(input_quantity)
+                            and (not input_adjunct or input_adjunct == combined_adjunct)
+                        ):
+                            polarity_addition_new = quantity_corrected_movement_event(old_event, combined_adjunct, input_quantity, topic, qc_suru_parts[1])
+                if not polarity_addition_new:
+                    target_object_parts = object_event_action_parts(topic, old_event)
+                    if target_object_parts:
+                        target_quantity, target_action_adjunct, target_bare = split_event_action_quantity(target_object_parts[1])
+                        input_quantity = input_adjunct = input_bare = input_prefix_bare = ""
+                        input_topic_ok = False
+                        if qc_object_duration_parts:
+                            _qc_object_parts, input_quantity, input_adjunct, input_bare = qc_object_duration_parts
+                            input_topic_ok = True
+                        elif qc_parts:
+                            input_quantity, input_adjunct, input_prefix_bare = split_event_action_quantity(qc_parts[0])
+                            input_bare = qc_parts[1]
+                            input_topic_ok = not input_prefix_bare
+                        input_time = event_time_prefix(qc_event)
+                        same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
+                        if (
+                            input_topic_ok and same_time and correction_action_matches(input_bare, target_bare)
+                            and not target_quantity and not target_action_adjunct
+                            and input_quantity
+                            and (TIME_DURATION_QUANTITY_FULL_RE.fullmatch(input_quantity) or LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity))
+                            and (not input_adjunct or input_adjunct == target_object_parts[0])
+                        ):
+                            polarity_addition_new = quantity_corrected_object_event(topic, old_event, target_object_parts[0], input_quantity, input_bare)
+                if polarity_addition_new and polarity_addition_new != old_event:
+                    return "event_rewrite", topic, old_event, polarity_addition_new, target_date
             old_positive_movement_parts = positive_movement_quantity_event_parts(topic, old_event) if topic and old_event and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1 else None
             if old_positive_movement_parts and qc_movement_parts and topic == qc_topic:
                 old_parts, old_quantity, old_adjunct = old_positive_movement_parts

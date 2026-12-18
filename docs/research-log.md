@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1156: connector-linked time inheritance
+
+- 問い: connector-linked句の第二句time inheritanceを開通できるか。
+- 発見: scan 68-70——`昨日疲れたのに泳いだ`の泳いだがtimeless保存で`昨日泳いだ？`がhonest-Noneになる系統的precision gap。sentence-boundary splitのambiguous scope原則がconnector-linked句にも一律適用されていたが、causal/temporal/concessive/sequential接続は文法的に1文1時間枠を明示する。
+- 設計: split substitutionがconnector evidenceを消去する前にflagを捕捉し、connector-linked partにもそして-connectiveと同じinheritanceを適用。sentence-boundary(。！)splitは従来通りtimeless維持——`昨日映画を見た。本を読んだ`の本は依然ambiguous scope。explicit time第二句はinheritance非上書き。
+- 検証: 1756 bools false 0、全battery green。#1152-1155 fixture 4件はintended改善でpin更新(timeless→昨日継承)。
+- 境界: `昨日疲れたから明後日寝た`のような時間跨ぎcausalは第二句explicit timeがあれば正しく扱う。第一句がtimelessならinheritanceなし従来通り。
+
 ## 2026-12-18 #1155: past-sequential たら split
 
 - 問い: past-sequential たら(`映画を見たら寝た`)のcorruptionを除去できるか。

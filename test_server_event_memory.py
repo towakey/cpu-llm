@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1156 connector-linked time inheritance。causal/temporal/concessive/sequential句は1文1時間枠——
+# 第二句も`昨日`を継承しdated query開通。sentence-boundary splitは従来通りtimeless(ambiguous scope)。
+# 疲れ/泳ぎ/映画/パン/寝/本は確立済み。
+import copy as _copy1156
+game1156_saved_index = _copy1156.deepcopy(dict(srv.experience_index))
+game1156_saved_knowledge = _copy1156.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日疲れたのに泳いだ")
+game1156_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1156_q = post("昨日泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た。本を読んだ")
+game1156_r_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1156_saved_index)
+srv.knowledge_index.update(game1156_saved_knowledge)
+game1156_ok = all((
+    game1156_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["昨日泳いだ"]},
+    game1156_q == "昨日泳いだ。",
+    game1156_r_keys == {"映画": ["昨日映画を見た"], "本": ["本を読んだ"]},
+))
+print("game1156_connector_time_inheritance_ok:", game1156_ok)
+
 #1155 past-sequential たら split。`映画を見たら寝た`はpast-sequentialで両句true——
 # remainder past-tense限定でhypothetical conditional(`見たら連絡する`)を構造除外。映画/寝は確立済み。
 import copy as _copy1155
@@ -9458,7 +9484,7 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1155_saved_index)
 srv.knowledge_index.update(game1155_saved_knowledge)
 game1155_ok = all((
-    game1155_keys == {"映画": ["昨日映画を見た"], "寝": ["寝た"]},
+    game1155_keys == {"映画": ["昨日映画を見た"], "寝": ["昨日寝た"]},
 ))
 print("game1155_tara_sequential_split_ok:", game1155_ok)
 
@@ -9484,8 +9510,8 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1154_saved_index)
 srv.knowledge_index.update(game1154_saved_knowledge)
 game1154_ok = all((
-    game1154_noni_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["泳いだ"]},
-    game1154_ga_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["泳いだ"]},
+    game1154_noni_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["昨日泳いだ"]},
+    game1154_ga_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["昨日泳いだ"]},
     game1154_r_keys == {"映画": ["昨日映画を母が見た"]},
 ))
 print("game1154_concessive_listing_split_ok:", game1154_ok)
@@ -9513,9 +9539,9 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1153_saved_index)
 srv.knowledge_index.update(game1153_saved_knowledge)
 game1153_ok = all((
-    game1153_a_keys == {"映画": ["昨日映画を見た"], "パン": ["パンを食べた"]},
-    game1153_b_keys == {"映画": ["昨日映画を見た"], "寝": ["寝た"]},
-    game1153_c_keys == {"泳ぎ": ["昨日泳いだ"], "疲れ": ["疲れた"]},
+    game1153_a_keys == {"映画": ["昨日映画を見た"], "パン": ["昨日パンを食べた"]},
+    game1153_b_keys == {"映画": ["昨日映画を見た"], "寝": ["昨日寝た"]},
+    game1153_c_keys == {"泳ぎ": ["昨日泳いだ"], "疲れ": ["昨日疲れた"]},
 ))
 print("game1153_temporal_subordinate_split_ok:", game1153_ok)
 
@@ -9546,9 +9572,9 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1152_saved_index)
 srv.knowledge_index.update(game1152_saved_knowledge)
 game1152_ok = all((
-    game1152_a_keys == {"疲れ": ["昨日疲れた"], "寝": ["寝た"]},
-    game1152_b_keys == {"本": ["昨日本を読んだ"], "寝": ["寝た"]},
-    game1152_c_keys == {"泳ぎ": ["昨日泳いだ"], "疲れ": ["疲れた"]},
+    game1152_a_keys == {"疲れ": ["昨日疲れた"], "寝": ["昨日寝た"]},
+    game1152_b_keys == {"本": ["昨日本を読んだ"], "寝": ["昨日寝た"]},
+    game1152_c_keys == {"泳ぎ": ["昨日泳いだ"], "疲れ": ["昨日疲れた"]},
     game1152_r_keys == {"歩き": ["昨日計測館から歩いた"], "計測館": ["昨日計測館から歩いた"]},
 ))
 print("game1152_causal_clause_split_ok:", game1152_ok)
@@ -19001,6 +19027,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1156_connector_time_inheritance_ok": game1156_ok,
     "game1155_tara_sequential_split_ok": game1155_ok,
     "game1154_concessive_listing_split_ok": game1154_ok,
     "game1153_temporal_subordinate_split_ok": game1153_ok,

@@ -6251,6 +6251,17 @@ def parse_event_write_multi(content):
         return None
     results = []
     inherited_time = ""
+    # clause-connector splits (causal/temporal/concessive/sequential) link their clauses into
+    # one sentence about one time frame — `昨日疲れたから寝た` asserts the sleep on the same
+    # day, unlike sentence-boundary `。` splits where the scope is genuinely ambiguous. the
+    # connector evidence is erased by the substitution above, so capture it here and let
+    # those parts inherit time exactly like そして-connective parts
+    connector_linked = bool(
+        re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので|のに|が)(?=.)", content)
+        or re.search(r"(?<=[ただ])(?:時|とき)に(?=.)", content)
+        or re.search(r"[てで]いる間に(?=.)", content)
+        or re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", content)
+    )
     for part in parts:
         connective = DISCOURSE_TIME_CONNECTIVE_RE.match(part)
         if connective:
@@ -6286,7 +6297,7 @@ def parse_event_write_multi(content):
         # `そして本を読んだ` continues the temporal context of the previous clause or, at the
         # start of a turn, the previous utterance; without a connective the scope is ambiguous
         event_time = event_time_prefix(event)
-        if connective and not event_time:
+        if (connective or connector_linked) and not event_time:
             if inherited_time:
                 event = inherited_time + event
             elif not results:

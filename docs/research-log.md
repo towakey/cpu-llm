@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1149: 日間/週間 duration unit+bare N日 fake object guard
+
+- 問い: `3日間走った`/`2週間走った`の長期durationをcoverage化し、bare`3日走った`のcorruptionを除去できるか。
+- 発見: scan 55-C——両方fake object corruption(`3日間を走った`topic `3日間`)でwrite-ack lying。`3時間`は開通済みでduration machineryは存在するが日/週unitがquantity core未収録。bare`3日`はduration/date(ni-drop)の真ambiguity。
+- 設計: EVENT_NUMERIC_QUANTITY_COREへ週間/日間/ヶ月間/か月間追加——明示的duration marker`間`付きのみでdate ambiguityを構造回避。bare N日はcanonical_event_topic guardでhonest-None化——object topicとして`N日`は妥当な可算objectになり得ないため誤rejectなし。併せてbacklog line 14のbare N日は既に月 inference開通済み(過去→前月/未来→今月のdirection正解)と確認しstale entry更新。
+- 検証: 1749 bools false 0、全battery green。`3個買った` honest-Noneはpre-existing(objectless buy)と確認。
+- 境界: bare`3日走った`のduration readingはhonest-None維持——disambiguationにはdiscourse contextが必要。`1日`/`2日`のobject日付reading(`3日に`はdate開通済み)との interactionsは未探索。
+
 ## 2026-12-18 #1148: multi-write eval訂正adjacency
 
 - 問い: multi-write後のbare adjective訂正(`昨日映画を見た！面白かった！`→`いや、つまらなかった`)をcoverage化できるか。

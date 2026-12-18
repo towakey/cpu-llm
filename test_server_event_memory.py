@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1149 日間/週間 duration unit+bare N日 fake object guard。`3日間走った`/`2週間走った`が
+# fake object corruption(`3日間を走った`)だったwrite-ack lyingをduration quantity化で修正、
+# bare`3日走った`はduration/date ambiguityでhonest-None化。走り/映画は確立済み。
+import copy as _copy1149
+game1149_saved_index = _copy1149.deepcopy(dict(srv.experience_index))
+game1149_saved_knowledge = _copy1149.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1149_day = post("3日間走った")
+game1149_day_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1149_day_q = post("走りの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1149_week = post("2週間走った")
+game1149_week_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1149_bare = post("3日走った")
+game1149_bare_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1149_saved_index)
+srv.knowledge_index.update(game1149_saved_knowledge)
+game1149_ok = all((
+    game1149_day == "はい。",
+    game1149_day_keys == {"走り": ["3日間走った"]},
+    game1149_day_q == "3日間走った。",
+    game1149_week == "はい。",
+    game1149_week_keys == {"走り": ["2週間走った"]},
+    game1149_bare != "はい。",
+    game1149_bare_keys == {},
+))
+print("game1149_dayweek_duration_ok:", game1149_ok)
+
 #1148 multi-write eval訂正adjacency。`昨日映画を見た！面白かった！`後の`いや、つまらなかった`が
 # adjacency len==1制限でhonest全落ち——multi-writeのLAST assertionをadjacentに。映画は確立済み。
 import copy as _copy1148
@@ -18789,6 +18823,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1149_dayweek_duration_ok": game1149_ok,
     "game1148_multiwrite_eval_correction_ok": game1148_ok,
     "game1147_movement_suru_habitual_ok": game1147_ok,
     "game1146_habitual_chain_indexing_ok": game1146_ok,

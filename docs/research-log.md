@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1141: chain count removal
+
+- 問い: counted chainへのbare restatement(`映画を3回見て本を読んだ`+`いや、映画を見た`)はtruthfulか。
+- 発見: scan 38-B——plain removal armはmisparse融合action(`見て本を読んだ`、#1129/#1138と同根)と比較するため不通で、bare restatementがtimeless duplicate write化——count queryがcounted chainと重複surfaceを両方echo。
+- 設計: chain-first照合——plain armと同じjustified broadeningで、restatementはclause countを1にretract(#1070をchain awareに拡張)。metadata updateのみでre-renderがcount無しsurfaceを渲染。
+- 検証: 1741 bools false 0、全battery green。訂正後count queryは`昨日映画を見て本を読んだ`(count無し)、plain removal/mismatch object訂正/count-less chain noop全無退行。
+- 境界: chain内の複数clauseに同object countがある場合はexactly-one制約でhonest-None。count+adjunct同時のchain targetは#1140記載の通り未対応。
+
 ## 2026-12-18 #1140: movement count+adjunct同時訂正+write-time count抽出
 
 - 問い: movement frameのcount+adjunct同時訂正(`いや、5回母と計測館に行った`)はtruthfulか。

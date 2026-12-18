@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1141 chain count removal。`映画を3回見て本を読んだ`+`いや、映画を見た`でplain removal armが
+# misparse融合action(`見て本を読んだ`)と比較して不通——bare restatementがtimeless duplicate write化。
+# plain armと同じjustified broadening——restatementはclause countを1にretract(#1070をchain awareに)。
+# 映画/本は確立済み。
+import copy as _copy1141
+game1141_saved_index = _copy1141.deepcopy(dict(srv.experience_index))
+game1141_saved_knowledge = _copy1141.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を3回見て本を読んだ")
+game1141_corr = post("いや、映画を見た")
+game1141_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1141_counts = dict(srv.experience_index.get("__counts__", {}))
+game1141_countq = post("何回映画を見た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1141_saved_index)
+srv.knowledge_index.update(game1141_saved_knowledge)
+game1141_ok = all((
+    game1141_corr == "はい。",
+    game1141_keys == {"映画": ["昨日映画を3回見て本を読んだ"], "本": ["昨日映画を3回見て本を読んだ"]},
+    game1141_counts == {"昨日映画を3回見て本を読んだ": 1},
+    "3回" not in game1141_countq and "映画を見て本を読んだ" in game1141_countq,
+))
+print("game1141_chain_count_removal_ok:", game1141_ok)
+
 #1140 movement count+adjunct同時訂正+write-time count抽出。`昨日母と計測館に5回行った`のwriteで
 # explicit_event_occurrence_countがleading-countのみ対応しadjunct-first surfaceのcount metadataが
 # 1にdrop——count queryがcount無しre-renderを返すwrite-ack lying。movement prefix分解で抽出し、
@@ -18548,6 +18574,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1141_chain_count_removal_ok": game1141_ok,
     "game1140_movement_count_adjunct_correction_ok": game1140_ok,
     "game1139_count_adjunct_time_correction_ok": game1139_ok,
     "game1138_chain_count_correction_routing_ok": game1138_ok,

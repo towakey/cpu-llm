@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1143 past habitual frame。#1142でguardした`毎日走った`/`毎日映画を見た`は自然な日本語で
+# self-log核心語彙——progressive framesと同設計(verbatim保存+occurrence inference無し)でframe化。
+# negative除外(habit-interruptionは別意味論)。query側object freq stripでexact query開通。
+# 走り/映画/雑誌は確立済み。
+import copy as _copy1143
+game1143_saved_index = _copy1143.deepcopy(dict(srv.experience_index))
+game1143_saved_knowledge = _copy1143.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1143_intra = post("毎日走った")
+game1143_intra_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1143_intra_q = post("毎日走った？")
+game1143_obj = post("毎日映画を見た")
+game1143_obj_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1143_obj_q = post("毎日映画を見た？")
+game1143_obj_recall = post("映画の経験は？")
+game1143_neg = post("毎日映画を見なかった")
+game1143_neg_keys = dict(game1143_obj_keys) if not game1143_neg.startswith("すみません") else "rejected"
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1143_saved_index)
+srv.knowledge_index.update(game1143_saved_knowledge)
+game1143_ok = all((
+    game1143_intra == "はい。",
+    game1143_intra_keys == {"走り": ["毎日走った"]},
+    game1143_intra_q == "毎日走った。",
+    game1143_obj == "はい。",
+    game1143_obj_keys == {"走り": ["毎日走った"], "映画": ["毎日映画を見た"]},
+    game1143_obj_q == "毎日映画を見た。",
+    game1143_obj_recall.startswith("毎日"),
+    game1143_neg.startswith("すみません"),
+))
+print("game1143_past_habitual_frame_ok:", game1143_ok)
+
 #1142 freq episodic write guard。`毎日走った`がfake object`毎日`で`毎日を走った`を書く
 # write-ack lying corruption、chain入力は`毎日映画` fusion。habitual対応はprogressive forms
 # (てる/している)のみの設計——past habitual frameは未存在でhonest-Noneがtruthful。
@@ -9453,9 +9487,12 @@ game1142_saved_index = _copy1142.deepcopy(dict(srv.experience_index))
 game1142_saved_knowledge = _copy1142.deepcopy(dict(srv.knowledge_index))
 srv.experience_index.clear()
 srv.knowledge_index.clear()
-game1142_past_habit = post("毎日走った")
+# the plain past-habitual forms opened in #1143 — the guard now covers the shapes OUTSIDE
+# the past-habitual frame: chain fusion (`毎日映画` topic) and intransitive verbs outside
+# the closed lexicon. the pre-#1143 pins asserted the plain forms as rejected
+game1142_past_habit = post("毎日映画を見て本を読んだ")
 game1142_past_habit_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
-game1142_obj_habit = post("毎日映画を見た")
+game1142_obj_habit = post("毎日困った")
 game1142_obj_habit_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
 game1142_prog1 = post("毎朝走ってる")
 game1142_prog2 = post("毎日野菜食べてる")
@@ -18605,6 +18642,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1143_past_habitual_frame_ok": game1143_ok,
     "game1142_freq_episodic_write_guard_ok": game1142_ok,
     "game1141_chain_count_removal_ok": game1141_ok,
     "game1140_movement_count_adjunct_correction_ok": game1140_ok,

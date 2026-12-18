@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1143: past habitual frame
+
+- 問い: past habitual(`毎日走った`/`毎日映画を見た`)をcoverage化できるか——#1142はguardでhonest-None化したが自然な日本語でself-log核心語彙。
+- 発見: progressive habitual framesと同じ設計が適用可能——verbatim保存+occurrence inference無し+activity stem/object索引。query側はobject extractionがfreq込みtopic`毎日映画`を返しbucket lookupが外れるwrite-ack lying residualがあった。
+- 設計: intransitive closed lexicon(走った/泳いだ/働いた/遊んだ/歩いた/寝た)+object frame(canonical topic validation)でverbatim保存。negative除外(habit-interruptionは別意味論)。query側はfreq stripでbucket lookupを正す——verificationのhabitual-object pair logicがmodulo freq照合を無償提供。
+- 検証: 1743 bools false 0、全battery green。exact query/recall/plain query(lenient echo)全開通、episodic query無退行、negative freq honest-None維持。game1142 pinは開通coverageをpinしていたため意図的flip——guardはchain fusion/lexicon外intransitiveのreject pinに更新。
+- 境界: past habitualのchain/companion変種は未検証。plain queryへのlenient echoは意図的設計(habitはoccurrenceの証拠ではないがechoは真値surfaceを運ぶ)。訂正/cancellationのhabitual適用は未対応。
+
 ## 2026-12-18 #1142: freq episodic write guard
 
 - 問い: past habitual write(`毎日走った`/`毎日映画を見た`)はtruthfulか。

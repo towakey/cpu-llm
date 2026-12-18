@@ -7024,6 +7024,19 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             return not positive_subject or ignore_subject
     negative_object = object_event_action_parts(topic, negative_event)
     if inverse_positive:
+        # mixed-polarity chain guard (`映画を見て本を読まなかった` + `いや、映画を見た`):
+        # the surface asserts the input's event POSITIVELY in its first clause — nothing is
+        # being contradicted. but the fragment arms below match the positive clause's fragment
+        # (`映画を見て…` — first-char leniency) and the inverse "correction" then deleted the
+        # whole chain: the negative clause's assertion (`本を読まなかった`) vanished with it —
+        # data loss behind a restatement (scan 35-C). the negative clause of a chain is its
+        # final one, so the inverse can only be truthful when the input object IS the final
+        # clause's object — anything else is a restatement or a mismatch
+        inverse_negative_rest = negative_event[len(event_time_prefix(negative_event)):]
+        if inverse_negative_rest.count("を") >= 2:
+            inverse_final_clause = re.search(r"([^をはがにへでとて、。]{1,15})を[^を、。]{1,15}(?:なかった|ませんでした)$", inverse_negative_rest)
+            if inverse_final_clause and inverse_final_clause.group(1) != topic:
+                return False
         # zuni negative clause (`映画を見ずに寝た`): the surface parses with the zuni clause as
         # an adjunct of the main action, so neither the object comparison nor the fallback
         # fragment arm ever sees the negated verb — a positive inverse correction on the zuni
@@ -9011,6 +9024,29 @@ def parse_event_correction(content):
                             scan_obj_hits.append((scan_candidate, cand_obj))
                 if not scan_obj_input_ok:
                     scan_obj_hits = []
+                # bare inputs only: a quantified or adjuncted input is never a pure restatement —
+                # the quantity/adjunct correction machinery owns those, and the stem-prefix match
+                # otherwise noop-steals their corrections (game1132/1133/1113/1054 regression)
+                if not scan_obj_hits and scan_bare and not scan_input_parts[0] and not split_event_action_quantity(scan_input_parts[1])[0]:
+                    # positive clause restatement (`いや、映画を見た` when memory already asserts
+                    # the event — bare or embedded in a chain): the independent-write fallthrough
+                    # stores a timeless duplicate of something memory already knows (scan 35-C
+                    # after the pairing guard). the input restates, it does not correct — noop.
+                    # negative-ended fragments (`見なかった`) and zuni clauses are not positive
+                    # assertions, so they can never count as restatement evidence
+                    restate_stem = re.sub(r"(?:ました|た|だ)$", "", scan_bare)
+                    for scan_bucket_topic, scan_bucket in experience_index.items():
+                        if scan_bucket_topic.startswith("__") or not isinstance(scan_bucket, list):
+                            continue
+                        for scan_candidate in scan_bucket:
+                            if event_is_negative(scan_candidate) and "を" not in scan_candidate:
+                                continue
+                            cand_rest = scan_candidate[len(event_time_prefix(scan_candidate)):]
+                            restate_fragment = re.search(re.escape(scan_topic) + r"を([^を、。]{1,15})", cand_rest)
+                            if restate_fragment:
+                                frag = restate_fragment.group(1)
+                                if restate_stem and frag.startswith(restate_stem) and not re.search(r"(なかった|ませんでした|ずに|ないで)", frag):
+                                    return "noop", None, None, None, None
                 if len(scan_obj_hits) == 1:
                     scan_obj_event, scan_obj_topic = scan_obj_hits[0]
                     scan_obj_dates = sorted(event_date_counts(scan_obj_event))

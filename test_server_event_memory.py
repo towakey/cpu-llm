@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1137 mixed-polarity chain inverse guard。`映画を見て本を読まなかった`+`いや、映画を見た`でfragment
+# leniencyがpositive clauseにmatchしinverse "訂正"がchain全体削除——negative clause assertion消失の
+# data loss(scan 35-C)。inverseはfinal clause object==input objectの時のみtruthful。併せてpositive
+# clause restatementのnoop化(negative-ended fragment/zuniは除外)。映画/本は確立済み。
+import copy as _copy1137
+game1137_saved_index = _copy1137.deepcopy(dict(srv.experience_index))
+game1137_saved_knowledge = _copy1137.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読まなかった")
+game1137_restate = post("いや、映画を見た")
+game1137_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読まなかった")
+game1137_inv = post("いや、本を読んだ")
+game1137_inv_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1137_saved_index)
+srv.knowledge_index.update(game1137_saved_knowledge)
+game1137_ok = all((
+    game1137_restate == "はい。",
+    game1137_keys == {"映画": ["昨日映画を見て本を読まなかった"], "本": ["昨日映画を見て本を読まなかった"]},
+    game1137_inv == "はい。",
+    game1137_inv_keys == {"映画": ["昨日映画を見て本を読んだ"], "本": ["昨日映画を見て本を読んだ"]},
+))
+print("game1137_mixed_polarity_chain_inverse_guard_ok:", game1137_ok)
+
 #1136 quantity correction candidate scan。quantity訂正も同adjacency gap(scan 33-C)でpositive訂正系
 # 最後の残件——cancellation後remainderへの`いや、2時間映画を見た`がack+timeless独立write化。same
 # object+same bare action+different embedded quantity exactly-oneでaction segment内rewrite。count
@@ -18404,6 +18433,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1137_mixed_polarity_chain_inverse_guard_ok": game1137_ok,
     "game1136_quantity_correction_candidate_scan_ok": game1136_ok,
     "game1135_adjunct_correction_candidate_scan_ok": game1135_ok,
     "game1134_object_correction_candidate_scan_ok": game1134_ok,

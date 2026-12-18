@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1137: mixed-polarity chain inverse guard
+
+- 問い: mixed-polarity chainへのpositive restatement(`映画を見て本を読まなかった`+`いや、映画を見た`)はtruthfulか。
+- 発見: scan 35-C——inverse fragment leniencyがchainのpositive clauseにmatchし、inverse "訂正"がchain全体を削除——negative clause assertion(`本を読まなかった`)消失のdata loss。inverseは矛盾の撤回なのに矛盾が存在しない方向へ発火していた。併せてCPU実用性を測定——scan補正~6ms/write~5ms/query~4msでflat scanのcostは実用範囲。
+- 設計: inverse pairingはfinal clause object==input objectの時のみtruthful(chainのnegative clauseはfinal)。併せてpositive clause restatementをnoop化——chain embeddedでもmemory既知なら独立writeしない(#1095をchain awareに拡張、negative-ended fragment/zuni除外)。
+- 検証: 1737 bools false 0、全battery green。restatementsはnoopでchain生存、legitimate inverse(object一致)は正しくflip、plain inverse/restatement無退行。noop scan初版はquantity/adjunct入力を窃取し4件pin regression——battery検出でbare input限定に修正。scan 34-35ではlist-object chain cancel/nagara full polarity lifecycle/逐次chain object訂正/tari quantity訂正が全て無償composeと確認。
+- 境界: nagara quantity write(`走りながら3時間音楽を聞いた`)はwrite自体honest-Noneで未対応。future chain訂正はhonest-None。
+
 ## 2026-12-18 #1136: quantity correction candidate scan
 
 - 問い: cancellation後remainderへのquantity訂正(`いや、2時間映画を見た`)はtruthfulか。

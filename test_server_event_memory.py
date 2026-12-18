@@ -9440,6 +9440,58 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1066 objectless negative input inheritance。`いや、3時間見なかった` が bare object targetの
+# topicを引き継いで rewriteへ。映画は fixed stem lexicon noun例外。
+import copy as _copy1066
+game1066_saved_index = _copy1066.deepcopy(dict(srv.experience_index))
+game1066_saved_knowledge = _copy1066.deepcopy(dict(srv.knowledge_index))
+
+def game1066_reset():
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+
+def game1066_correct(base, correction):
+    game1066_reset()
+    post(base)
+    return post(correction)
+
+game1066_reset()
+post("昨日映画を見なかった")
+game1066_neg_ack = post("いや、3時間見なかった")
+game1066_neg_query = post("昨日映画を3時間見なかった？")
+game1066_neg_recall = post("映画の経験は？")
+game1066_neg_state = srv.experience_index.get("映画") == ["昨日映画を3時間見なかった"]
+game1066_pos_ack = game1066_correct("昨日映画を見た", "いや、3時間見なかった")
+game1066_pos_state = srv.experience_index.get("映画") == ["昨日映画を3時間見なかった"]
+game1066_adjunct_ack = game1066_correct("昨日母と映画を見なかった", "いや、3時間見なかった")
+game1066_adjunct_state = srv.experience_index.get("映画") == ["昨日映画を母と3時間見なかった"]
+game1066_clock_ack = game1066_correct("昨日10時に映画を見なかった", "いや、3時間見なかった")
+game1066_clock_state = srv.experience_index.get("映画") == ["昨日10時に映画を3時間見なかった"]
+game1066_minutes_ack = game1066_correct("昨日映画を見なかった", "いや、30分見なかった")
+game1066_minutes_state = srv.experience_index.get("映画") == ["昨日映画を30分見なかった"]
+game1066_time_ack = game1066_correct("昨日映画を見なかった", "いや、昨日3時間見なかった")
+game1066_time_state = srv.experience_index.get("映画") == ["昨日映画を3時間見なかった"]
+game1066_wrong_time_ack = game1066_correct("昨日映画を見なかった", "いや、おととい3時間見なかった")
+game1066_wrong_time_state = srv.experience_index.get("映画") == ["昨日映画を見なかった"]
+game1066_wrong_action_ack = game1066_correct("昨日映画を見なかった", "いや、3時間読まなかった")
+game1066_wrong_action_state = srv.experience_index.get("映画") == ["昨日映画を見なかった"]
+game1066_intransitive_action_ack = game1066_correct("昨日映画を見なかった", "いや、3時間困らなかった")
+game1066_intransitive_action_state = srv.experience_index.get("映画") == ["昨日映画を見なかった"]
+game1066_count_ack = game1066_correct("昨日映画を見なかった", "いや、3回見なかった")
+game1066_count_state = srv.experience_index.get("映画") == ["昨日映画を見なかった"]
+game1066_malformed_ack = game1066_correct("昨日映画を見なかった", "いや、十十時間見なかった")
+game1066_malformed_state = srv.experience_index.get("映画") == ["昨日映画を見なかった"]
+game1066_reset()
+srv.experience_index.update(game1066_saved_index)
+srv.knowledge_index.update(game1066_saved_knowledge)
+game1066_ok = (
+    game1066_neg_state and game1066_pos_state and game1066_adjunct_state and game1066_clock_state and game1066_minutes_state and game1066_time_state and game1066_wrong_time_state and game1066_wrong_action_state and game1066_intransitive_action_state and game1066_count_state and game1066_malformed_state
+    and game1066_neg_query == "昨日映画を3時間見なかった。" and game1066_neg_recall == "昨日映画を3時間見なかった。"
+    and game1066_neg_ack == "はい。" and game1066_pos_ack == "はい。" and game1066_adjunct_ack == "はい。" and game1066_clock_ack == "はい。" and game1066_minutes_ack == "はい。" and game1066_time_ack == "はい。"
+    and game1066_wrong_time_ack.startswith("すみません") and game1066_wrong_action_ack.startswith("すみません") and game1066_intransitive_action_ack.startswith("すみません") and game1066_count_ack.startswith("すみません") and game1066_malformed_ack.startswith("すみません")
+)
+print("game1066_objectless_negative_inheritance_ok:", game1066_ok)
+
 #1064 positive-target polarity+quantity addition。bare positive targetへの quantity付き
 # negative correctionを rewriteへ。確認/練習は fixed stem lexicon noun例外、困り/泳ぎ/映画/測時台は確立済み fixture noun。
 import copy as _copy1064
@@ -10425,7 +10477,9 @@ game1051_malformed_state = srv.experience_index.get("短篇映画") == ["昨日�
 game1051_future_ack = game1051_correct("明日2時間短篇映画を見る予定", "いや、3時間見なかった")
 game1051_future_state = srv.experience_index.get("短篇映画") == ["明日短篇映画を2時間見る予定"]
 game1051_addition_ack = game1051_correct("昨日短篇映画を見た", "いや、3時間見なかった")
-game1051_addition_state = srv.experience_index.get("短篇映画") == ["昨日短篇映画を見た"]
+# objectless negative input + positive bare object target is #1066 inheritance coverage —
+# intentionally flipped from the original fallback pin (#1043 precedent)
+game1051_addition_state = srv.experience_index.get("短篇映画") == ["昨日短篇映画を3時間見なかった"]
 game1051_ha_ack = game1051_correct("昨日短篇映画は2時間見た", "いや、3時間見なかった")
 game1051_ha_state = srv.experience_index.get("短篇映画") == ["昨日短篇映画を3時間見なかった"]
 game1051_reset()
@@ -10442,7 +10496,7 @@ game1051_ok = (
     and game1051_adjunct_same_state and game1051_adjunct_explicit_state and game1051_adjunct_drop_state and game1051_adjunct_wrong_state and game1051_clock_state and game1051_wrong_object_state and game1051_wrong_action_state and game1051_length_state and game1051_count_state and game1051_malformed_state and game1051_future_state and game1051_addition_state and game1051_ha_state and game1051_parse_ok
     and game1051_full_ack == "はい。" and game1051_full_negative == "昨日短篇映画を3時間見なかった。" and game1051_full_positive == "昨日短篇映画を3時間見なかった。" and game1051_full_old.startswith("すみません") and game1051_full_recall == "昨日短篇映画を3時間見なかった。"
     and game1051_explicit_ack == "はい。" and game1051_canonical_ack == "はい。" and game1051_explicit_time_ack == "はい。" and game1051_same_quantity_ack == "はい。" and game1051_bare_quantity_ack == "はい。" and game1051_minutes_ack == "はい。" and game1051_notation_ack == "はい。" and game1051_polite_input_ack == "はい。" and game1051_polite_target_ack == "はい。"
-    and game1051_wrong_time_ack.startswith("すみません") and game1051_adjunct_wrong_ack.startswith("すみません") and game1051_wrong_object_ack.startswith("すみません") and game1051_wrong_action_ack.startswith("すみません") and game1051_length_ack.startswith("すみません") and game1051_count_ack.startswith("すみません") and game1051_malformed_ack.startswith("すみません") and game1051_future_ack.startswith("すみません") and game1051_addition_ack.startswith("すみません") and game1051_clock_ack == "はい。" and game1051_adjunct_same_ack == "はい。" and game1051_adjunct_explicit_ack == "はい。" and game1051_adjunct_drop_ack == "はい。" and game1051_ha_ack == "はい。"
+    and game1051_wrong_time_ack.startswith("すみません") and game1051_adjunct_wrong_ack.startswith("すみません") and game1051_wrong_object_ack.startswith("すみません") and game1051_wrong_action_ack.startswith("すみません") and game1051_length_ack.startswith("すみません") and game1051_count_ack.startswith("すみません") and game1051_malformed_ack.startswith("すみません") and game1051_future_ack.startswith("すみません") and game1051_addition_ack == "はい。" and game1051_clock_ack == "はい。" and game1051_adjunct_same_ack == "はい。" and game1051_adjunct_explicit_ack == "はい。" and game1051_adjunct_drop_ack == "はい。" and game1051_ha_ack == "はい。"
 )
 print("game1051_positive_object_polarity_quantity_correction_ok:", game1051_ok)
 
@@ -15904,6 +15958,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1066_objectless_negative_inheritance_ok": game1066_ok,
     "game1064_positive_polarity_quantity_addition_ok": game1064_ok,
     "game1063_negative_dropwo_companion_ok": game1063_ok,
     "game1062_negative_quantity_addition_ok": game1062_ok,

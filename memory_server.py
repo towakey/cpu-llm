@@ -8577,9 +8577,11 @@ def parse_event_correction(content):
             # bare negative target refined by a quantity-carrying negative correction, mirroring
             # positive addition (#1053-#1055). object quantity sits inside the action frame,
             # intransitive/movement/suru in the prefix — constructors differ per frame
-            if topic and old_event and topic == qc_topic and event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1:
+            # object input may be objectless (`いや、3時間見なかった`): the object target supplies
+            # the topic, so equality is required only for prefix frames that carry their own topic
+            if topic and old_event and event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1:
                 addition_new = None
-                if not addition_new and qc_parts:
+                if not addition_new and qc_parts and topic == qc_topic:
                     target_parts = intransitive_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
@@ -8595,7 +8597,7 @@ def parse_event_correction(content):
                             and (not input_adjunct or input_adjunct == combined_adjunct)
                         ):
                             addition_new = quantity_corrected_intransitive_event(old_event, combined_adjunct, input_quantity, qc_parts[1])
-                if not addition_new and qc_movement_parts:
+                if not addition_new and qc_movement_parts and topic == qc_topic:
                     target_parts = movement_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
@@ -8611,7 +8613,7 @@ def parse_event_correction(content):
                             and (not input_adjunct or input_adjunct == combined_adjunct)
                         ):
                             addition_new = quantity_corrected_movement_event(old_event, combined_adjunct, input_quantity, topic, qc_movement_parts[1])
-                if not addition_new and qc_suru_parts:
+                if not addition_new and qc_suru_parts and topic == qc_topic:
                     target_parts = suru_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
@@ -8656,9 +8658,9 @@ def parse_event_correction(content):
             # bare positive target retracted by a quantity-carrying negative correction. the negative
             # quantity scopes the negation itself — the retraction alone already flips polarity
             # (`いや、確認しなかった` is established), so the quantity is refinement of the same claim
-            if topic and old_event and topic == qc_topic and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1:
+            if topic and old_event and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1:
                 polarity_addition_new = None
-                if not polarity_addition_new and qc_parts:
+                if not polarity_addition_new and qc_parts and topic == qc_topic:
                     target_parts = intransitive_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
@@ -8674,7 +8676,7 @@ def parse_event_correction(content):
                             and (not input_adjunct or input_adjunct == combined_adjunct)
                         ):
                             polarity_addition_new = quantity_corrected_intransitive_event(old_event, combined_adjunct, input_quantity, qc_parts[1])
-                if not polarity_addition_new and qc_movement_parts:
+                if not polarity_addition_new and qc_movement_parts and topic == qc_topic:
                     target_parts = movement_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])
@@ -8690,7 +8692,7 @@ def parse_event_correction(content):
                             and (not input_adjunct or input_adjunct == combined_adjunct)
                         ):
                             polarity_addition_new = quantity_corrected_movement_event(old_event, combined_adjunct, input_quantity, topic, qc_movement_parts[1])
-                if not polarity_addition_new and qc_suru_parts:
+                if not polarity_addition_new and qc_suru_parts and topic == qc_topic:
                     target_parts = suru_event_action_parts(topic, old_event)
                     if target_parts:
                         target_quantity, target_adjunct, target_bare = split_event_action_quantity(target_parts[0])

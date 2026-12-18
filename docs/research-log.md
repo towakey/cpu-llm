@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1120: zuni object correction
+
+- 問い: zuni surfaceへのobject訂正(`昨日映画を見ずに寝た`→`いや、雑誌を見ずに寝た`)はtruthfulか。
+- 発見: scan第20ラウンドでcorrection-ack without effect——zuni surfaceはmain-clause topic(寝)でparseされzuni clauseはadjunct化するため、訂正inputはrestatement扱いでnegated-object memoryが生存し独立write併存。同scanで`見ないで`chainのwrite自体がhonest-None rejectであることも確認(coverage gap、corruptionではない——backlog)。
+- 設計: 同zuni verb+同main-clause tail+異objectは一意substitution——in-place rewrite。zuni objectはcompound keyなのでextraction reindexでkey交換は自動(#1118のextraction拡張に無償乗せ)。exact zuni restatementも同armでnoop化(timeless duplicate防止、#1095と同設計)。
+- 検証: 1720 bools false 0、全battery green。substitutionで映画key消失+雑誌key化+recall honest、verb/tail mismatchは無影響、restateでduplicate非生成。副次確認: nagara adjunct inverse(#1118)はcompanion保存で無償compose、inverse-then-cancel round-tripとmid-chain3 cancellationは既存開通。
+- 境界: zuni surfaceへのadjunct訂正(`いや、母と映画を見ずに寝た`系)は未検証。`見ないで`chain write coverageは別設計(negated first clauseの索引意味論)。
+
 ## 2026-12-18 #1119: zuni inverse recomposition
 
 - 問い: zuni negative surface(`映画を見ずに寝た`)へのpositive inverse訂正(`いや、映画を見た`)はtruthfulか。

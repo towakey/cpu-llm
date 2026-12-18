@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1140: movement count+adjunct同時訂正+write-time count抽出
+
+- 問い: movement frameのcount+adjunct同時訂正(`いや、5回母と計測館に行った`)はtruthfulか。
+- 発見: 2層——(1)#1139のreplace armがmovement入力を除外していて独立write化、(2)より深刻なpre-existing write-ack lying——`昨日母と計測館に5回行った`のwrite自体でexplicit_event_occurrence_countがleading-countのみ対応し、adjunct-first surfaceのcount metadataが1にdrop——count queryがcount無しre-renderを返しユーザーのcount assertionが黙って消失。
+- 設計: write-time count抽出をmovement prefix分解(split_event_quantity_prefix)で対応——correction pathsと同じ分解関数。replace armはmovement入力を許可するだけで既存機械に無償compose。
+- 検証: 1740 bools false 0、全battery green。direct write/訂正両経路でcount metadata正しく記録されcount queryは`昨日母と計測館に5回行った`をre-render。plain movement/object/chain count writeとduration非count write無退行。
+- 境界: canonical post-particle位置(`計測館に5回行った`)のmovement parse自体は未対応(pre-existing、re-render表示では生成される)。chain targetへのcount+adjunct同時は未対応。
+
 ## 2026-12-18 #1139: count+adjunct/time同時訂正
 
 - 問い: count訂正がadjunct追加やtime変更を伴う場合(`いや、5回母と走った`/`いや、おととい5回走った`)はtruthfulか。

@@ -8650,7 +8650,7 @@ def parse_event_correction(content):
             input_time2 = event_time_prefix(fc_event)
             target_time2 = event_time_prefix(old_event)
             same_action2 = past_action_surface_match(input_action2, target_action2)
-            if input_kind == "object":
+            if input_kind in ("object", "movement"):
                 topic_ok2 = fc_topic == topic
             elif target_kind2 in ("intransitive", "suru") and input_kind == target_kind2:
                 topic_ok2 = fc_topic == topic
@@ -11413,8 +11413,16 @@ def explicit_event_occurrence_count(topic, event):
     object_prefix = topic + "を"
     if rest.startswith(object_prefix):
         quantity, _adjunct, _bare = split_event_action_quantity(rest[len(object_prefix):])
-    else:
-        quantity, _adjunct, _bare = split_event_action_quantity(rest)
+        return count_quantity_value(quantity)
+    movement = movement_event_action_parts(topic, event)
+    if movement:
+        # movement events carry the count inside the pre-destination prefix (`母と5回計測館に…`)
+        # — the plain leading-quantity split only fires when the count leads the whole rest,
+        # so an adjunct-first surface silently recorded count 1 and the count query re-rendered
+        # the event with its count claim dropped (write-ack lying)
+        quantity, _adjunct, _bare = split_event_quantity_prefix(movement[0])
+        return count_quantity_value(quantity)
+    quantity, _adjunct, _bare = split_event_action_quantity(rest)
     return count_quantity_value(quantity)
 
 

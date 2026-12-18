@@ -3,6 +3,12 @@ import json
 import os
 import re
 import time
+
+# the parse/match pipeline embeds topics and action surfaces into regex patterns, so a single
+# negative write path alone compiles ~1200 distinct patterns — python's default 512-entry cache
+# thrashes on every write and recompilation dominates cost (bare negative suru write 542ms).
+# 4096 covers the write+query working set with headroom; eviction stays LRU so hot patterns survive
+re._MAXCACHE = 4096
 import uuid
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

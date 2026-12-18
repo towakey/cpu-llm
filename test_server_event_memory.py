@@ -6100,7 +6100,10 @@ print("game867_adjective_key_strip_ok:", game867_ok)
 post("提灯見てから帰らなきゃ")
 game868_echo = post("帰らなきゃ？")
 game868_ok = (
-    srv.parse_event_write("提灯見てから帰らなきゃ") == ("帰ら", "提灯見てから帰らなきゃ")
+    # `帰ら` → `帰り` flip (#1165): the pin codified the non-word negative-stem fallback,
+    # but the desire frame in this very pin already used the ren'yō — the unified topic is
+    # strictly more retrievable and the surface/echo are unchanged
+    srv.parse_event_write("提灯見てから帰らなきゃ") == ("帰り", "提灯見てから帰らなきゃ")
     and srv.parse_event_write("提灯見てから帰りたい") == ("帰り", "提灯見てから帰りたい")
     and game868_echo == "提灯見てから帰らなきゃ。"
 )
@@ -9443,6 +9446,36 @@ game1052_ok = (
     and game1052_polite_ack == "はい。" and game1052_explicit_time_ack == "はい。" and game1052_kanji_target_ack == "はい。" and game1052_fullwidth_target_ack == "はい。" and game1052_minutes_target_ack == "はい。" and game1052_polite_target_ack == "はい。" and game1052_wrong_time_ack == "はい。" and game1052_adjunct_drop_ack == "はい。" and game1052_adjunct_same_ack == "はい。" and game1052_adjunct_canonical_ack == "はい。" and game1052_adjunct_wrong_ack == "はい。" and game1052_clock_ack == "はい。" and game1052_wrong_object_ack == "はい。" and game1052_wrong_action_ack == "はい。" and game1052_future_ack == "はい。" and game1052_quantity_ack == "はい。" and game1052_quantity_canonical_ack == "はい。" and game1052_objectless_ack == "はい。" and game1052_bare_negative_ack == "はい。"
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
+
+#1165 bare godan nakya stem topic化。`明日泳がなきゃ`の`泳が`non-word fake key write-ack
+# lying——連用形topicでintransitive frameとretrieval統一。泳ぎ/牛乳/確認は確立済み。
+import copy as _copy1165
+game1165_saved_index = _copy1165.deepcopy(dict(srv.experience_index))
+game1165_saved_knowledge = _copy1165.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日泳がなきゃ")
+game1165_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1165_a_q = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日泳がないと")
+game1165_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日牛乳買わなきゃ")
+game1165_c_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1165_saved_index)
+srv.knowledge_index.update(game1165_saved_knowledge)
+game1165_ok = all((
+    game1165_a_keys == {"泳ぎ": ["明日泳がなきゃ"]},
+    game1165_a_q == "明日泳がなきゃ。",
+    game1165_b_keys == {"泳ぎ": ["明日泳がないと"]},
+    game1165_c_keys == {"牛乳": ["明日牛乳買わなきゃ"]},
+))
+print("game1165_nakya_stem_topic_ok:", game1165_ok)
 
 #1164 object frame clock-suffix fusion修正。`昨日9時すぎに映画を見た`の`すぎに映画`fake
 # object corruption(pre-existing、#1163で露出拡大)——hiragana peelがclock suffixを誤認。
@@ -19267,6 +19300,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1165_nakya_stem_topic_ok": game1165_ok,
     "game1164_clock_suffix_object_fusion_ok": game1164_ok,
     "game1163_clock_ni_restoration_ok": game1163_ok,
     "game1162_zuni_verb_change_correction_ok": game1162_ok,

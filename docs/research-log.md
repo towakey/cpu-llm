@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1165: bare godan nakya stem topic化
+
+- 問い: bare godan obligation(`明日泳がなきゃ`)のfake key corruptionを除去できるか。
+- 発見: scan 91——`泳が`/`走ら`のnegative stem non-word key write-ack lying。stem_topic mapはsuru系(確認/勉強等)のみでgodan negative stem未mapping、fallback`obj=stem`がnon-wordをindex化していた。object付き(`牛乳買わなきゃ`)とsuruは正常でbare godan intransitiveのみのclass。
+- 設計: godan negative stem→連用形noun mapping(泳が→泳ぎ/走ら→走り等17件)——intransitive frameと同一canonical topicでobligation/completion retrieval統一。fallback自体は残置(未知stem用)。
+- 検証: 1765 bools false 0、全battery green。experience query開通、object/suru無退行。game868 pin flip——pinはnon-word fallback`帰ら`をcodifyしていたが同pinのdesire frameは連用形`帰り`を使用しており内部不一致、統一は意図的改善(echo/surface不変)。
+- 境界: `明日映画を見なきゃ`のobject nakyaはhonest-None coverage gap(なきゃ frameのobject parseはobj slotに入るが見なきゃは別構造)。`なければ`/`ねば`はhonest-None。clock付きmemoryのcancel fragment gap(scan 90発見、`いや、見ていない`object frame不通、intransitiveは開通済み)はbacklog記録。
+
 ## 2026-12-18 #1164: object frame clock-suffix fusion修正
 
 - 問い: pre-object clock suffix(`9時すぎに`/`9時半ごろに`)のobject frame fusion corruptionを除去できるか。

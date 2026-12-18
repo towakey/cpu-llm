@@ -5678,7 +5678,18 @@ def _parse_event_write_impl(content):
         if obj is None and stem_topic.get(nakya.group("stem")):
             obj = stem_topic[nakya.group("stem")]
         if obj is None:
-            obj = nakya.group("stem")
+            # bare godan obligations (`明日泳がなきゃ`): the negative stem is a non-word —
+            # indexing it (`泳が`) leaves the memory unreachable by any natural query while
+            # the write acks (write-ack lying). the ren'yō noun is this system's canonical
+            # activity topic, identical to what the intransitive frames index the same
+            # activity under — retrieval of obligation and completion stays unified
+            nakya_stem_topics = {
+                "泳が": "泳ぎ", "走ら": "走り", "書か": "書き", "読ま": "読み", "飲ま": "飲み",
+                "帰ら": "帰り", "出さ": "出し", "話さ": "話し", "作ら": "作り", "洗わ": "洗い",
+                "送ら": "送り", "やら": "やり", "返さ": "返し", "払わ": "払い", "取ら": "取り",
+                "買わ": "買い", "行か": "行き",
+            }
+            obj = nakya_stem_topics.get(nakya.group("stem"), nakya.group("stem"))
         return obj, normalized
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general

@@ -1846,6 +1846,22 @@ def reorder_after_particle_movement_quantity(text):
     )
 
 
+def reorder_postposed_suru_quantity(text):
+    # postposed-quantity wo-drop suru (`確認3回した`): without reordering the write corrupts —
+    # digit-splitting objectifies the count (`確認3を回した`) or fuses the quantity into a fake
+    # topic (`確認2時間`/`確認25メートル`), neither reachable by any query (write-ack lying).
+    # hoisting the quantity before the suru noun converges onto the proven canonical path
+    # (`3回確認した`/`2時間確認した`/`25メートル確認した`). the topic must not end in a numeral —
+    # same digit-split guard as the ni-drop movement reorder. negatives/futures converge onto
+    # the canonical path's own handling (negative count is an honest reject there)
+    suru_quantity_core = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|回|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)"
+    return re.sub(
+        r"(?P<topic>[^をはがにへでと、。]{1,15})(?<![0-9０-９一二三四五六七八九十百千万])(?P<quantity>" + suru_quantity_core + r")(?=(?:した|しました|やった|やりました|しなかった|しませんでした|する|します)(?:。|$))",
+        r"\g<quantity>\g<topic>",
+        text,
+    )
+
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -1965,7 +1981,7 @@ def normalize_event_text(content):
             if subject_match:
                 subject = subject_match.group("subject")
                 rest = rest[subject_match.end():]
-        return normalize_meeting_surface(normalize_incoming_communication_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_after_particle_movement_quantity(rest))))
+        return normalize_meeting_surface(normalize_incoming_communication_surface((subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_postposed_suru_quantity(reorder_after_particle_movement_quantity(rest)))))
     rest = text[time_match.end():]
     # `来週末に、` is an explicit temporal particle. without a comma, orthography is the
     # only signal: hiragana `に` directly before kanji/katakana is normally a particle
@@ -1989,7 +2005,7 @@ def normalize_event_text(content):
         if subject_match:
             subject = subject_match.group("subject")
             rest = rest[subject_match.end():]
-    return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_after_particle_movement_quantity(rest))))
+    return normalize_meeting_surface(normalize_incoming_communication_surface(time_match.group(1) + (subject + "が" if subject else "") + normalize_event_lead_adverb(reorder_postposed_suru_quantity(reorder_after_particle_movement_quantity(rest)))))
 
 
 WEEKDAY_INDEX = {"月": 0, "火": 1, "水": 2, "木": 3, "金": 4, "土": 5, "日": 6}

@@ -2415,10 +2415,10 @@ def negative_prefix_quantity_scope_match(query_parts, event_parts):
     # a length/duration-quantity negative is narrow: `25メートル泳がなかった` does not deny
     # bare/50m swimming. degree/frequency words are not quantity scope here — they keep the existing
     # adjunct-echo leniency (`とても疲れて見なかった` answers the bare negative query)
-    event_quantity = split_event_action_quantity(event_parts[0])[0]
+    event_quantity = split_event_action_quantity(event_parts[0])[0] or split_event_action_quantity(event_parts[1])[0]
     if not event_quantity or not (LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity) or TIME_DURATION_QUANTITY_FULL_RE.fullmatch(event_quantity)):
         return True
-    query_quantity = split_event_action_quantity(query_parts[0])[0]
+    query_quantity = split_event_action_quantity(query_parts[0])[0] or split_event_action_quantity(query_parts[1])[0]
     return bool(query_quantity) and quantity_notation_scope_key(query_quantity) == quantity_notation_scope_key(event_quantity)
 
 
@@ -2680,12 +2680,19 @@ def parse_negative_object_event_write(normalized):
     # `なかった`/`ませんでした` are exact episodic past negatives
     if action.endswith("ません") and not action.endswith("ませんでした"):
         return None
-    if match.groupdict().get("quantity") or split_event_action_quantity(action)[0]:
+    lead_quantity = match.groupdict().get("quantity") or ""
+    action_quantity = split_event_action_quantity(action)[0]
+    if match.groupdict().get("quantity_no") or (lead_quantity and action_quantity):
+        return None
+    quantity = lead_quantity or action_quantity
+    if quantity and not wellformed_full_quantity(quantity, TIME_DURATION_QUANTITY_FULL_RE):
+        return None
+    if action_quantity and split_event_action_quantity(split_event_action_quantity(action)[2])[0]:
         return None
     topic = canonical_event_topic(match.group("topic"))
     if topic is None:
         return None
-    event = time_word + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + action
+    event = time_word + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + lead_quantity + action
     return topic, event
 
 
@@ -3435,10 +3442,10 @@ def parse_negative_event_write(content, raw_content=None):
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
-        quantity_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized)
+        quantity_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized) or parse_negative_object_event_write(normalized)
         if quantity_negative:
-            quantity_parts = movement_event_action_parts(quantity_negative[0], quantity_negative[1]) or intransitive_event_action_parts(quantity_negative[0], quantity_negative[1])
-            negative_quantity = split_event_action_quantity(quantity_parts[0] if quantity_parts else "")[0]
+            quantity_parts = movement_event_action_parts(quantity_negative[0], quantity_negative[1]) or intransitive_event_action_parts(quantity_negative[0], quantity_negative[1]) or object_event_action_parts(quantity_negative[0], quantity_negative[1])
+            negative_quantity = split_event_action_quantity(quantity_parts[0] if quantity_parts else "")[0] or split_event_action_quantity(quantity_parts[1] if quantity_parts else "")[0]
             if negative_quantity and wellformed_full_quantity(negative_quantity, TIME_DURATION_QUANTITY_FULL_RE):
                 return quantity_negative
         return None
@@ -5786,7 +5793,7 @@ EVENT_NEGATIVE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     # negative frames topicalize the object with は as often as を: `カレーは作らなかった`.
     # the negative ending keeps this unambiguous with positive fact shapes
-    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?:の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ませんでした|ません|なかった))(?:よね|よ|ね|の)?。?$"
+    + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をは？\s、。]{1,15})(?:を|は)(?P<action>[^。？]{1,30}(?:ませんでした|ません|なかった))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_REPLACEMENT_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -10394,7 +10401,7 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
     if negative_event:
         if not negative_prefix_quantity_scope_match(query_parts, event_parts):
             return False
-        return past_action_surface_match(event_parts[1], query_parts[1])
+        return past_action_surface_match(normalize_quantity_notation_text(event_parts[1]), normalize_quantity_notation_text(query_parts[1]))
     return negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive)
 
 
@@ -10667,7 +10674,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # pass the full actions, not the pre-split bares: the splitter absorbs verb-internal
         # particles (`繋がる`) into the adjunct, leaving fragments (`らなかった`) that the
         # negative→positive normalization inside correction_action_matches cannot key on
-        return correction_action_matches(query_parts[1], event_parts[1])
+        return correction_action_matches(normalize_quantity_notation_text(query_parts[1]), normalize_quantity_notation_text(event_parts[1]))
     if past_action_surface_match(query_bare, event_bare):
         return True
     # excess memory entails the plain action (`飲みすぎた` -> `飲んだ`), but not vice versa:

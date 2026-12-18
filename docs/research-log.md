@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1082: ながら simultaneous-activity chain write(走りながら音楽を聞いた)
+
+- 問い: ながら並行activity chainのwrite coverageを開けるか。
+- 設計: primary=main-clause object、background stemをcore compound keyへ(multi-event semanticsでcorrection guard自動保護)。impl先頭でearly routing——parse失敗時は即honest-Noneでgeneral frame leakageを防止。
+- 発見: quantity-led variantがchain reject後にquantity reorder frameへ漏れmeaning-changing corruption化するleak。frame interactionはcoverage開放時に必ず露出する。
+- 検証: game1082 fixture。event suite 1682 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、bench差なし、ai-chat #1082/id996
+- 境界: ずに-negative chain、plain query照合(chain共通gap)、intransitive主句variantは残る。
+
 ## 2026-12-18 #1081: transfer recipient compound-index(母に手紙を送った)
 
 - 問い: transfer eventがrecipientから辿れないwrite-ack lyingを解消できるか。

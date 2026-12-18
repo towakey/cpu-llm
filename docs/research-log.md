@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1047: negative duration intransitive correction(いや、3時間困らなかった)
+
+- 問い: #1046残件だった negative duration intransitive correction (`昨日2時間困らなかった`→`いや、3時間困らなかった`) を、independent write/fallbackではなく既存 negative memory の quantity replacement として開通できるか。bare correction (`いや、3時間だけ`) も同じ scopeに載るか。
+- 発見: correction inputは #1046 で parse可能だったが、target側の quantity helperが negative length intransitive専用だった。full-action correction branchと bare duration correction branchの両方が duration targetを認識せず、memoryを残したまま fallbackしていた。quantity replacement自体は `duration_replaced_event_text` が既に duration surfaceを正しく書き換えた。
+- 設計: negative duration intransitive targetを leading quantity付き action partsとして認識し、length/durationの unit class一致を共有helperで要求する。same topic/time/action pair(register cross-match)/adjunct制約は length correctionと同じで、input adjunct省略は target adjunctを保存する。bare quantity correctionも negative duration targetへ限り同じ replacementを許す。cross-type、count、malformed numeral、time mismatch、same-quantity noop、positive targetへの polarity+quantity simultaneous correctionは開けない。
+- 検証: game1047 fixture(deepcopy isolation。困りは fixed-stem exception、#1046と同じ stemを isolation付きで再利用)。full-action/bare `だけ`/`だった` replacement、corrected exact query/recallと old-query non-echo、30分、kanji/fullwidth notation、polite old/input cross-register、adjunct same/dropを pin。adjunct mismatch、time mismatch、same quantity、count、malformed、duration↔length cross-type両方向、positive targetへの polarity+quantity simultaneous correctionは non-mutationを pin。positive target same-quantity negative correctionと length negative controlは既存closure維持。#1046の negative correction fallback pinは今回の意図的coverageとして replacement期待へ更新。event suite 1648 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49。CPU latency benchmarkはrepeated warm runでwrite avg 6-8ms/query avg 12-15ms。target negative duration intransitive correctionは3×30 request avg 16.2-20.5ms (min 14.3/max 63.0)、ai-chat #1047/id959
+- 境界: positive intransitive targetへの polarity+quantity simultaneous correction (`昨日2時間困った`→`いや、3時間困らなかった`)、object/suru negative duration write/correction、negative count write/correction、unit conversion、quantity addition/removal、timeless negative writeは残る。`30分`/`0.5時間` の単位換算はしない。adjunct省略は削除ではなく target adjunct保存のまま。
+
 ## 2026-12-18 #1046: negative duration intransitive exact scope(昨日2時間困らなかった)
 
 - 問い: positive duration intransitive (`昨日2時間泳いだ`) が既に開通しているのに、negative counterpart (`昨日2時間泳がなかった`) が write fallbackのままなのは何故か。length negative exact scope (#1024) と movement duration scope (#1043) の設計で、intransitive duration negativeも narrow exact scopeとして開通できるか。

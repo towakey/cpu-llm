@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1154: concessive connector split
+
+- 問い: concessive複文(`疲れたのに泳いだ`/`疲れたが泳いだ`)をcoverage化できるか。
+- 発見: scan 66——全てhonest-Noneだったが、concessionはdiscourse構造で両句trueなのでcausal/temporal splitと同じ構造で扱える。
+- 設計: guard+splitへ`のに`/`が`追加——past-tense anchoring(`[ただ]`後+stem char必須+てた exclusion)でsubject particle が(`母が映画を見た`)は非衝突。concessive semanticsは逆接の意外性を落とすが両event assertionは完全意味保存。listing`し`は初版に含めたが`まだしてない`/`またしても`の副詞衝突で構造的に区別不能と判明し除外(game792 regression検出——precision beats recall)。
+- 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
+- 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
+
+## 2026-12-18 #1155: past-sequential たら split
+
+- 問い: past-sequential たら(`映画を見たら寝た`)のcorruptionを除去できるか。
+- 発見: scan 67-D——main clause吞み込みwrite-ack lying。全面が従属topicのみにkeyされ寝が無索引。
+- 設計: 同じguard+split pattern——だが仮定条件との衝突が本質的:`明日映画を見たら連絡する`はhypotheticalで、splitすれば存在しないpast eventを捏造するtruthfulness violation。remainderがpast-tense終止であることをlookahead必須条件化し、両句pastのsequential readingのみsplit。
+- 検証: 1755 bools false 0、全battery green。sequential開通、causal無退行。
+- 境界: hypothetical conditionalは別系統の意味shift(`…寝る予定`化——pre-existing、conditionalが無条件plan化するtruthfulness注意件)で残る。`れば`/`と`条件は未対応。第二句timeless保存。
+
 ## 2026-12-18 #1153: temporal-subordinate clause split
 
 - 問い: temporal-subordinate複文(`映画を見た時にパンを食べた`/`見ている間に寝た`)のcorruptionを除去できるか。

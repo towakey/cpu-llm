@@ -8657,6 +8657,17 @@ def parse_event_correction(content):
                             target_date = dates[-1] if dates else None
                             return "adjunct_replace", topic_for_event(adjacent), adjacent, fragment.group("adjunct"), target_date, ""
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
+    if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):
+        # bare `Xだ` is ambiguous with godan verb plain-past (`読んだ`/`泳いだ`/`遊んだ` end in
+        # だ): the "object" of `いや、家で読んだ` is the phantom `家で読ん`, and object-replace
+        # then rewrites the target into `家で読んを…` garbage. verb-euphonic endings (ん/い/び/ぎ)
+        # on the bare-だ shape are verbs, not copula nouns — `だった`/`です` are unambiguous
+        # and keep full noun coverage (casual `パンだ` is the documented casualty)
+        if re.search(r"(?:ん|い|び|ぎ)だ(?:の)?。?$", rest) and not re.search(r"(?:さん|くん|君|ちゃん)だ(?:の)?。?$", rest):
+            # person-honorific nouns also end in ん (`伊藤さんだ`): the pipeline normalizes
+            # だった→だ before this point, so without the exclusion every bare recipient/
+            # companion correction by name is rejected as a phantom verb
+            bare_object = None
     if not bare_object and negated_object:
         # verb-less correction (`いや、マフィンじゃなくてスコーン`): casual drops even the copula —
         # the negated clause carries the correction intent, and the downstream verification

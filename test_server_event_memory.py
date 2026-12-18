@@ -9444,6 +9444,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1094 bare-da verb-past ambiguity guard。`昨日計測館で映画を見た`後の`いや、家で読んだ`がbare_object
+# regex(`Xだ`)に誤matchし、phantom object`家で読ん`でobject_replaceが発火して`昨日家で読んを計測館で見た`
+# 化するpre-existing corruption(scan 9/#1093で発見)。bare `Xだ`はgodan verb plain-past(読んだ/泳いだは
+# だ終端)とambiguous——verb-euphonic終端(ん/い/び/ぎ)のbare-だをreject。`だった`/`です`はunambiguousで
+# full noun coverage維持、さん/くん/君/ちゃん終端はperson honorific exclusionで維持(pipelineがだった→だ正規化するため必須)、casual`パンだ`はdocumented casualty。マフィン/スコーン/パン/本は確立済み。
+import copy as _copy1094
+game1094_saved_index = _copy1094.deepcopy(dict(srv.experience_index))
+game1094_saved_knowledge = _copy1094.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館で映画を見た")
+game1094_corr = post("いや、家で読んだ")
+game1094_nocorrupt = srv.experience_index.get("映画") == ["昨日映画を計測館で見た"] and "家で読ん" not in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日マフィンを食べた")
+post("いや、パンだった")
+game1094_copula_ta = srv.experience_index.get("パン") == ["昨日パンを食べた"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日マフィンを食べた")
+post("いや、スコーンだ")
+game1094_copula_da = srv.experience_index.get("スコーン") == ["昨日スコーンを食べた"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1094_saved_index)
+srv.knowledge_index.update(game1094_saved_knowledge)
+game1094_ok = all((
+    game1094_nocorrupt, game1094_copula_ta, game1094_copula_da,
+    game1094_corr == "はい。",
+))
+print("game1094_bare_da_verb_past_guard_ok:", game1094_ok)
+
 #1093 objectless adjunct correction(input inheritance)。`昨日計測館で映画を見た`後の`いや、家で見た`は
 # object不在のfragmentで、standalone write化するとfake stem topic`見`のmangled eventになり訂正対象も
 # 生存するcorruptionだった。`を`を持たない訂正inputをadjunct+action fragmentとしてparseし、actionが
@@ -17101,6 +17134,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1094_bare_da_verb_past_guard_ok": game1094_ok,
     "game1093_objectless_adjunct_correction_ok": game1093_ok,
     "game1092_time_adjunct_correction_ok": game1092_ok,
     "game1091_adjunct_substitution_correction_ok": game1091_ok,

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1094: bare-da verb-past ambiguity guard
+
+- 問い: `昨日計測館で映画を見た`後の`いや、家で読んだ`はなぜ`昨日家で読んを計測館で見た`にcorruption化するか。
+- 発見: bare_object regex(`Xだ`)がgodan verb plain-past(読んだ/泳いだはだ終端)に誤matchし、phantom object`家で読ん`でobject_replaceが発火するpre-existing corruption(#1093 scanで発見、mainでも再現)。
+- 設計: verb-euphonic終端(ん/い/び/ぎ)のbare-だをreject。`だった`/`です`はunambiguousでfull noun coverage維持。2つのpin conflict経て修正: (1)pipelineがだった→だに正規化するため`伊藤さんだ`も`ん+だ`にmatchしperson honorific(さん/くん/君/ちゃん)exclusionが必須、(2)katakana`ン`はhiragana`ん`と別字で偶然非該当。casual`パンだ`はdocumented casualty。
+- 検証: 1694 bools false 0(game950 recipient correction含む)、全battery green。corruption inputはliteral objectless writeに落ち、訂正対象memoryは無傷で生存。
+- 境界: `読み` stem keyのobjectless write自体はpre-existing挙動(literal inputのhonest write)で残存。fragment action一致時は#1093のadjunct_replaceが先に発火するため本guardはmismatch時のみ到達。
+
 ## 2026-12-18 #1093: objectless adjunct correction(input inheritance)
 
 - 問い: `昨日計測館で映画を見た`後の`いや、家で見た`(objectless fragment訂正)は正しく適用されるか。

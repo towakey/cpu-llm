@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1150: negative長期duration fake object guard
+
+- 問い: negative長期duration(`昨日3日間走らなかった`)のfake object corruptionを除去できるか。
+- 発見: scan 56-C——negative intransitive frameはquantity slotを持たずobject frameへfallthroughし、`昨日3日間を走らなかった`topic `3日間`のwrite-ack lying。positive frameは#1149でquantity化済みのため非対称。
+- 設計: canonical_event_topic guardを日間/週間/ヶ月間/か月間に拡張しhonest-None化——duration unitはobject topicとして妥当でないため誤rejectなし。full coverageにはunit list統一(6箇所以上に重複する inline unit list)が必要でdesign級backlogへ。
+- 検証: 1750 bools false 0、全battery green。positive/時間 negative無退行。
+- 境界: 長期durationの訂正(`いや、5日間走った`)はfallback write化で原本生存——unit-aware quantity照合が時間/分系のみのため。fallback writeは訂正parse失敗時の一貫design patternだがretractionを伴わない点はlying-adjacentとして記録。negative/future長期duration coverageはunit list統一後。
+
 ## 2026-12-18 #1149: 日間/週間 duration unit+bare N日 fake object guard
 
 - 問い: `3日間走った`/`2週間走った`の長期durationをcoverage化し、bare`3日走った`のcorruptionを除去できるか。

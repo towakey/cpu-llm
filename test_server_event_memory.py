@@ -9444,6 +9444,33 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1150 negative長期duration fake object guard。negative intransitive frameはquantity slot無しで
+# `昨日3日間走らなかった`が`3日間を` fake object corrupt——honest-None化。走り/映画は確立済み。
+import copy as _copy1150
+game1150_saved_index = _copy1150.deepcopy(dict(srv.experience_index))
+game1150_saved_knowledge = _copy1150.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1150_neg = post("昨日3日間走らなかった")
+game1150_neg_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1150_pos = post("3日間走った")
+game1150_pos_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1150_hneg = post("昨日3時間走らなかった")
+game1150_hneg_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1150_saved_index)
+srv.knowledge_index.update(game1150_saved_knowledge)
+game1150_ok = all((
+    game1150_neg != "はい。",
+    game1150_neg_keys == {},
+    game1150_pos == "はい。",
+    game1150_pos_keys == {"走り": ["3日間走った", "昨日3時間走らなかった"]} or game1150_pos_keys == {"走り": ["3日間走った"]},
+    game1150_hneg == "はい。",
+    "昨日3時間走らなかった" in game1150_hneg_keys.get("走り", []),
+))
+print("game1150_negative_longduration_guard_ok:", game1150_ok)
+
 #1149 日間/週間 duration unit+bare N日 fake object guard。`3日間走った`/`2週間走った`が
 # fake object corruption(`3日間を走った`)だったwrite-ack lyingをduration quantity化で修正、
 # bare`3日走った`はduration/date ambiguityでhonest-None化。走り/映画は確立済み。
@@ -18823,6 +18850,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1150_negative_longduration_guard_ok": game1150_ok,
     "game1149_dayweek_duration_ok": game1149_ok,
     "game1148_multiwrite_eval_correction_ok": game1148_ok,
     "game1147_movement_suru_habitual_ok": game1147_ok,

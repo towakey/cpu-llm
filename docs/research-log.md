@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1124: chain cancellation recomposition
+
+- 問い: chain clauseのcancellation(`映画を見て本を読んだ`+`いや、本を読まなかった`)はtruthfulか。
+- 発見: scan 22-23で全cancellation連鎖が同一classのdata loss——chain surface全体削除で非取消clause(`映画を見`)のassertionごと消失。長年のbacklog「chain再構成 cancellation」で、#1118 inverse recompositionと対をなす最大残件だった。
+- 設計: application層で集中intercept——cancelled clauseのみ除去し残りを再構成。clause分割はte/de connective boundaryでspan計算(connectiveはpiece内に残す)、final取消時はte→past機械変換(て→た/で→だ、#1099 stem共有)。cancelled objectが残surfaceに出ない場合はrekey(#1112 precedent)——replace_experience_event_surfaceはcompound keyのみ維持するため旧bucketに無関係surfaceが残りmisleading echoになる。nagara/ずに/たりは構造が異なり保守的にdelete維持。
+- 検証: 1724 bools false 0、全battery green。final/mid/first全位置で再構成+truthful recall、plain cancellation無退行。副次確認: scan 23のcorr-then-inverse/double correction/nagara連鎖は全てcompose。
+- 境界: nagara main-clause cancellation(`走りながら音楽を聞いた`+`いや、音楽を聞かなかった`)は残surfaceがstem activityのみで再構成意味論が別設計。zuni main-clause cancellationも同様。intransitive chain(泳いで寝た)はobject-based clause分割の対象外。
+
 ## 2026-12-18 #1123: redated subordinate extraction
 
 - 問い: zuni/nagara surfaceへのtime訂正(`いや、おととい映画を見ずに寝た`)はtruthfulか。

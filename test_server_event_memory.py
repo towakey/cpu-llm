@@ -9444,6 +9444,38 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1083 ずに negative-circumstance chain write。`昨日映画を見ずに寝た` はhonest-None rejectだった。
+# main clause intransitive(寝)をprimary、negated object(映画)をcore compound keyへ。surfaceは
+# non-occurrenceをassertしecho verbatimでnegativeが見えるためtruthful。`ずに`はsubordinate negative
+# marker専用なのでchain parse reject variant(future/quantity/non-intransitive main)は無条件honest-None——
+# general frameへ漏れると`明日映画を見ずに寝る`がplan化するcorruptionを確認済み。
+# 映画/母は確立済みfixture noun、寝はEVENT_INTRANSITIVE_ACTION_TOPICS lexicon既出。
+import copy as _copy1083
+game1083_saved_index = _copy1083.deepcopy(dict(srv.experience_index))
+game1083_saved_knowledge = _copy1083.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1083_write = post("昨日映画を見ずに寝た")
+game1083_keys = srv.experience_index.get("寝") == ["昨日映画を見ずに寝た"] and srv.experience_index.get("映画") == ["昨日映画を見ずに寝た"]
+game1083_recall_obj = post("映画の経験は？")
+game1083_exact = post("昨日映画を見ずに寝た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1083_future_rejected = post("明日映画を見ずに寝る") != "はい。"
+game1083_quantity_rejected = post("昨日3回映画を見ずに寝た") != "はい。"
+game1083_nonintrans_rejected = post("昨日映画を見ずに音楽を聞いた") != "はい。"
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1083_saved_index)
+srv.knowledge_index.update(game1083_saved_knowledge)
+game1083_ok = all((
+    game1083_keys, game1083_future_rejected, game1083_quantity_rejected, game1083_nonintrans_rejected,
+    game1083_recall_obj == "昨日映画を見ずに寝た。",
+    game1083_exact == "昨日映画を見ずに寝た。",
+    game1083_write == "はい。",
+))
+print("game1083_zuni_chain_write_ok:", game1083_ok)
+
 #1082 ながら simultaneous-activity chain write。`昨日走りながら音楽を聞いた` はsubordinate-clause
 # guardでhonest-None rejectだった。coverage側のwrite-ack lying——真値surfaceがack無しに落ちる。
 # primary=main-clause object(音楽)、background stem(走り)はcore compound key(multi-event semanticsで
@@ -14750,7 +14782,8 @@ te_chain_parse_ok = all(
 )
 te_chain_negative_rejected = all(
     srv.parse_event_write(text) is None
-    for text in ("昨日映画を見て寝なかった", "昨日映画を見ないで寝た", "昨日映画を見ずに寝た")
+    # flip in #1083: `見ずに寝た` is now a supported zuni negative-circumstance chain write
+    for text in ("昨日映画を見て寝なかった", "昨日映画を見ないで寝た")
 )
 te_chain_transitive_negative_preserved = srv.parse_event_write("昨日彼を笑わなかった") == ("彼", "昨日彼を笑わなかった")
 te_chain_extra_topics_ok = all(
@@ -16708,6 +16741,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1083_zuni_chain_write_ok": game1083_ok,
     "game1082_nagara_chain_write_ok": game1082_ok,
     "game1081_transfer_recipient_compound_index_ok": game1081_ok,
     "game1080_transport_destination_compound_index_ok": game1080_ok,

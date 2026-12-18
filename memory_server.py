@@ -586,6 +586,10 @@ def favorite_fact_parts(content):
 
 
 COPULALESS_NOUN_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})")
+# trailing ん covers the nasal-stem verb fragment (`母は読んだ`/`母は読んだって` → garbage fact
+# `母=読ん`): godan む/ぶ/ぬ past splits into stem+ん+だ. katakana ン (パン/マフィン) is a
+# different character and stays a valid value. `なん` is the explanatory copula fragment
+# (`XはYなんだ`) — the write flow normalizes it away before extraction, so it must pass here
 COPULALESS_NOUN_VERB_ENDINGS = ("ました", "でした", "ません", "ない", "ている", "ていた", "てる", "ます", "た", "だ", "い", "る", "う", "く", "ぐ", "す", "つ", "ぬ", "ぶ", "む")
 
 
@@ -622,6 +626,10 @@ def copulaless_noun_fact_parts(content):
     # without morphology a copula-less noun and a verb/adjective sentence are ambiguous;
     # accept only values that do not end in common verb/adjective forms. precision beats recall here
     if value.endswith(COPULALESS_NOUN_VERB_ENDINGS) or value.endswith(("ね", "よ", "な", "わ", "ぞ", "ぜ", "の")) or value in ("何", "なに", "誰", "どこ", "どれ", "いつ") or "を" in value:
+        return None
+    # nasal-stem verb fragment (`読ん`/`飲ん`/`遊ん`): a hiragana ん-final value that is not the
+    # explanatory `なん` copula fragment is never a real noun aspect
+    if value.endswith("ん") and not value.endswith("なん") and re.fullmatch(r"[ぁ-ん一-龯]{1,10}ん", value):
         return None
     if volatile_time_fact_topic(match.group("name")):
         return None
@@ -681,16 +689,17 @@ def generic_fact_parts(text):
         # in a verb stem whose って continues into a clause chain
         if value and any((name + "って").endswith(te) for te in ACTIVITY_TE_ACTIONS if te.endswith("って")):
             continue
-        # godan ぐ-verb past copula steal (`母は泳いだ` → garbage fact `母=泳い`): the bare copula
-        # だ reading splits the past tense `いだ` into value+だ. i-adjectives never take bare だ
-        # and い-ending nouns are practically nonexistent, so a hiragana い-final value before a
-        # trailing だ is always the verb past, not a fact
-        if value and re.fullmatch(r"[ぁ-ん一-龯]{1,8}い", value) and text.rstrip("。").endswith(value + "だ"):
+        # godan ぐ/む/ぶ/ぬ-verb past copula steal (`母は泳いだ`/`母は読んだ` → garbage fact
+        # `母=泳い`/`母=読ん`): the bare copula だ reading splits the past tense `いだ`/`んだ` into
+        # value+だ. i-adjectives never take bare だ and い/ん-ending nouns are practically
+        # nonexistent, so such a value before a trailing だ is always the verb past, not a fact
+        if value and re.fullmatch(r"[ぁ-ん一-龯]{1,8}[いん]", value) and not value.endswith("なん") and text.rstrip("。").endswith(value + "だ"):
             continue
-        # hearsay-strip fragment (`母は泳いだって` → strip だって → `母は泳い` → garbage fact
-        # `母=泳い`): the ぐ-verb stem is kanji + a single trailing い — i-adjectives carry longer
-        # hiragana tails (かわいい/優しい) and kanji+い nouns are practically nonexistent
-        if value and re.fullmatch(r"[一-龯]{1,6}い", value) and (name + "は" + value) in text:
+        # hearsay-strip fragment (`母は泳いだって`/`母は読んだって` → strip だって → garbage fact
+        # `母=泳い`/`母=読ん`): the verb stem is kanji + a single trailing い/ん — i-adjectives
+        # carry longer hiragana tails (かわいい/優しい) and kanji+い/ん nouns are practically
+        # nonexistent
+        if value and re.fullmatch(r"[一-龯]{1,6}[いん]", value) and (name + "は" + value) in text:
             continue
         if (
             not personal_fact_key_name(name).startswith("好きな")

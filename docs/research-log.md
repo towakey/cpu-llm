@@ -5690,6 +5690,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1182: nasal-stem copula steal
+
+- 問い: む/ぶ/ぬ動詞過去のcopula steal systematic classをclosureできるか。
+- 発見: scan 126——#1181のぐ-verb修正をsystematic検証したところ、`母は読んだ/飲んだ/死んだ/遊んだ`でも同class corruption: 過去形`んだ`がvalue`読ん`+copula`だ`に分裂しgarbage fact`母=読ん`化。copulaless pathのverb endings listにhiragana`ん`が欠けていた構造的hole(いだ系は別経路で既にguard)。
+- 設計: COPULALESS_NOUN_VERB_ENDINGSに`ん`追加——katakana`ン`(パン/マフィン)は別文字なので正当fact無影響。
+- regression教訓: 初版はrealworld writeform 1件落ち——`兎は小型の哺乳類なんだ`のexplanatoryなんだがwrite flowのnormalize(`なんだ`→`だ`)**前**のis_fact_write gateでgarbage capture`哺乳類なん`をgate通過手段にしていたlatent依存。guardがそのcaptureを遮断するとgate自体が落ちる。`なん`末尾valueを除外(normalize経路は無傷)+copulaless内でnasal stemを個別判定する構造に精緻化——gate/normalizeの二段設計を壊さない。
+- 検証: 1782 bools false 0、全battery green(realworld 82/82復帰)。読んだ/飲んだ/死んだ/遊んだ(って付き両形)全honest-None、パン/先生/兎なんだ fact無退行。
+- 境界: った/いた動詞はcopulaた/だ不一致で構造的安全(probe確認済み)。犬は走った→`犬を走った`のsubject inversion anomalyは既存marginal件としてbacklog。
+
 ## 2026-12-18 #1181: hearsay quotative subject guard
 
 - 問い: hearsay quotative(`母は映画を見たって`)のflatten corruptionをclosureできるか。副次発見としてgodan ぐ-verb copula steal 2件。

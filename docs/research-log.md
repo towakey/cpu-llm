@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1122: zuni adjunct correction
+
+- 問い: zuni surfaceへのadjunct訂正(`昨日映画を見ずに寝た`→`いや、母と映画を見ずに寝た`)はtruthfulか。
+- 発見: scan第21ラウンドでcorrection-ack without effect——companion前置inputはzmainadjへreorderされずverbatim canonical化される(canonical shapeが2つ存在)ため#1120のobject-anchored regexが落空し独立write併存。同scanでnaide経由のobject correction/inverse、tari cancellation、nagara inverse+adjunct入力は全て無償開通と確認(#1118-#1121のcompose)。
+- 設計: zuni frame直接fullmatchで両surfaceをparse——negobj/stem/action一致+adjunct slot(companion/place/companion_after/zmainadj)差異でsubstitution。input canonical surface自体がtruthful再構成なのでrewriteはtime prefix+inputで完了。
+- 検証: 1722 bools false 0、全battery green。companion前置/zmainadj両shapeでsubstitution+key reindex、object訂正/noop/inverse無退行。
+- 境界: zuni time訂正(`いや、おととい映画を見ずに寝た`)は#1110のredate armで開通するはずだが未検証。zuni quantityはnegated semanticsと相まって別設計。
+
 ## 2026-12-18 #1121: ないで zuni variant
 
 - 問い: `映画を見ないで寝た`はwriteできるか。

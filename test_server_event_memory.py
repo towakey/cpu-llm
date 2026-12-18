@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1122 zuni adjunct correction。`いや、母と映画を見ずに寝た`がcompanion前置のままcanonical化
+# されるため#1120のobject-anchored regexが落空し独立write化——correction-ack without effect。
+# zuni frame直接fullmatchで両surfaceをparseしnegobj/stem/action一致+adjunct差異でsubstitution、
+# input canonical surface自体がtruthful再構成。映画/寝/母/父/雑誌は確立済み。
+import copy as _copy1122
+game1122_saved_index = _copy1122.deepcopy(dict(srv.experience_index))
+game1122_saved_knowledge = _copy1122.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見ずに寝た")
+game1122_corr = post("いや、母と映画を見ずに寝た")
+game1122_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1122_surface = list(srv.experience_index.get("寝", []))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見ずに母と寝た")
+game1122_zm = post("いや、父と映画を見ずに寝た")
+game1122_zm_surface = list(srv.experience_index.get("寝", []))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1122_saved_index)
+srv.knowledge_index.update(game1122_saved_knowledge)
+game1122_ok = all((
+    game1122_corr == "はい。",
+    game1122_keys == ["寝", "映画", "母"],
+    game1122_surface == ["昨日母と映画を見ずに寝た"],
+    game1122_zm == "はい。",
+    game1122_zm_surface == ["昨日父と映画を見ずに寝た"],
+))
+print("game1122_zuni_adjunct_correction_ok:", game1122_ok)
+
 #1121 ないで zuni variant。`映画を見ないで寝た`はずにと同じnegated non-action connectiveで
 # stem形状も同一(見+ないで/見+ずに)だがwrite honest-Noneだったcoverage gap。polite normalization
 # precedent(`見ました`→`見た`)でcanonical`ずに`へ再構成——indexing/inverse/object correctionは
@@ -17969,6 +18000,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1122_zuni_adjunct_correction_ok": game1122_ok,
     "game1121_naide_zuni_variant_ok": game1121_ok,
     "game1120_zuni_object_correction_ok": game1120_ok,
     "game1119_zuni_inverse_recomposition_ok": game1119_ok,

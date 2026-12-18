@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1173: passive agent extraction
+
+- 問い: passive agent(`昨日母に褒められた`)の無索引write-ack lyingをclosureできるか。
+- 発見: scan 107——write acks+surface verbatimが母のinvolvementをassertするのに`母の経験は？`否定。受身はEVENT_INTRANSITIVE lexiconで既にprimary化されていたがagent抽出がなかった。初版regexは`られた/された`のみでgodan passive`噛まれた/呼ばれた`(語尾`れた`)を逃しprobe検出——日本語受身の活用差。
+- 設計: boundary<0経路で`Xに...られた/された/れた`末尾のagent head抽出——movement destinationはこれらで終わらず、object clauseはboundary到達で構造防御。recipient/companionと同じtruthful involvement keyの設計原則横展開。
+- 検証: 1773 bools false 0、全battery green。movement/非passive無退行。
+- 境界: `れた`末尾の非受身intransitive(溢れた/崩れた等)にに-phrase前置すると誤agent抽出の理論可能性——稀だがscan観察点。passive agentの訂正composeは未検証。
+
 ## 2026-12-18 #1172: quantity-led chain early parse
 
 - 問い: quantity-led intransitive chain(`昨日2時間泳いで寝た`)のcorruptionをclosureできるか。

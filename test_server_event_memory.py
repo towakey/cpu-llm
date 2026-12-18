@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1173 passive agent extraction。`母に褒められた`のagent無索引write-ack lying——に-marked agentは
+# recipient/companionと同じtruthful involvement key。godan passive`れた`末尾(噛まれた/呼ばれた)もcover。
+import copy as _copy1173
+game1173_saved_index = _copy1173.deepcopy(dict(srv.experience_index))
+game1173_saved_knowledge = _copy1173.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母に褒められた")
+game1173_a_echo = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日犬に噛まれた")
+game1173_b_echo = post("犬の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日友達に誘われた")
+game1173_c_echo = post("友達の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行った")
+game1173_d_echo = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1173_saved_index)
+srv.knowledge_index.update(game1173_saved_knowledge)
+game1173_ok = all((
+    game1173_a_echo == "昨日母に褒められた。",
+    game1173_b_echo == "昨日犬に噛まれた。",
+    game1173_c_echo == "昨日友達に誘われた。",
+    game1173_d_echo == "昨日計測館に行った。",
+))
+print("game1173_passive_agent_ok:", game1173_ok)
+
 #1172 quantity-led chain early parse。`昨日2時間泳いで寝た`のquantity relocation意味変更corruption
 # (`泳いで2時間寝た`=2時間睡眠の虚偽assert)と`3回泳いで寝た`の`3回を`fake object garbage化を
 # verbatim early parseでclosure。泳ぎ/寝/走りは確立済み。
@@ -19537,6 +19570,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1173_passive_agent_ok": game1173_ok,
     "game1172_quantity_led_chain_ok": game1172_ok,
     "game1171_midchain_movement_dest_ok": game1171_ok,
     "game1170_multi_clause_chain_ok": game1170_ok,

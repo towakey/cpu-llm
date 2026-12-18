@@ -11507,6 +11507,16 @@ def _event_compound_topics_core(event):
                     multi_chain_topics.append(final_topic)
                     break
             return multi_chain_topics
+        # passive agent (`昨日母に褒められた`): the に-marked agent is a truthful involvement
+        # key like recipients/companions — the surface asserts the mother did the praising, so
+        # `母の経験は？` denying the memory is write-ack lying. movement destinations never end
+        # in られた/された and object clauses never reach this branch (boundary<0)
+        passive_agent = re.search(r"([^をはがにへでとて、。]{1,10})に[^を、。]{0,8}(?:られた|された|れた)(?:よね|よ|ね|の)?。?$", multi_chain_rest)
+        if passive_agent:
+            agent_head = passive_agent.group(1)
+            agent_head = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", agent_head)
+            if agent_head:
+                return [agent_head]
         movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)
         if movement_chain:
             chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(movement_chain.group("action"))

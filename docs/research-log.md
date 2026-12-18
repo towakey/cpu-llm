@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1191: counter batch registration
+
+- 問い: 残counter(羽/頭/台/軒/隻/足/話)のfusion junk key corruptionをclosureできるか。
+- 発見: scan 141のcounter matrix検証——#1190と同classで未登録counterの`2羽の鳥`等がfusion junk key化。digit必要なのでcounter追加の衝突riskは実質ゼロと判断。
+- 設計: counter list一括追加(羽/頭/台/軒/隻/足/話)——#1190と同じ無償乗せ。
+- 検証: 1790 bools false 0、全battery green。
+- 境界: bare pre-object variant(`2枚紙`/`2個卵`)のverb-dependent inconsistencyはmarginal残件(honest-Noneで嘘なし)。`2人の友達`はhonest-None——人はcounter list意図的除外(companion ambiguity)と推測し維持。
+
 ## 2026-12-18 #1190: counter 匹 registration
 
 - 問い: counter 匹のfusion junk key corruptionをclosureできるか。

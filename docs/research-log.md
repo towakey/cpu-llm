@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1079: goal/source movement compound-index+`まで` fusion corruption修正
+
+- 問い: `計測館まで歩いた`の`計測館ま` fake key corruptionと、goal/sourceの場所key欠落を修正できるか。
+- 発見: `計測館ま`は#1076のloc抽出が`まで`を`で`と誤認した自前のbug。ま-ending rejectで修正(埼玉型は稀なcasualty)。
+- 設計: までgoal/からsourceは場所との関与をassertするのでtruthful key。clock/chain markerはfilter。
+- 検証: game1079 fixture。event suite 1679 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1079/id993
+- 境界: recipient、transport destination generalization、ながら/ずに chain、design-level各件は残る。
+
 ## 2026-12-18 #1078: companion compound-index+single-と list split(母と映画を見た)
 
 - 問い: companionがsurfaceにassertされるのに`母の経験は？`否定するwrite-ack lyingと、2-element noun-listのfusionを解消できるか。

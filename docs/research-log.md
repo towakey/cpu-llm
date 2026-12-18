@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1179: disjunctive suru guard
+
+- 問い: disjunctive suru compound(`泳ぐか走るかした`)のcorruptionをclosureできるか。
+- 発見: scan 115——non-word key`泳ぐか走るか`のwrite-ack lyingに加え、どちらが発生したか不明なのにevent memory化はtruthfulness violation(未assert事象のassert)。suru frameのtopic charsetがかを通す構造的hole。
+- 設計: `かXか+する/した`の二重かパターンguard——単一かのsuru名詞(参加した/確認した)は構造除外で無退行。
+- 検証: 1779 bools false 0、全battery green。
+- 境界: benefactive`泳いでもらった`の`もらい`junk keyとfavor方向意味論(他人が泳いだのに泳ぎ索引)はmarginal残件——surface verbatimでechoはtruthfulだが、topic意味論の設計検討backlog。授受くれた/あげた/やったは既存honest-Noneで健全。
+
 ## 2026-12-18 #1178: non-aspectual compound guard
 
 - 問い: non-aspectual compound verb(`泳ぎ忘れた`/`泳ぎ直した`/`走り抜いた`/`泳ぎ切った`)のcorruptionをclosureできるか。

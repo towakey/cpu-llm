@@ -4085,6 +4085,12 @@ def parse_event_write(content):
     # a hiragana char before ところ is a verb ending; kanji place names pass untouched
     if re.search(r"[ぁ-ん]ところを", content.strip()):
         return None
+    # disjunctive suru compounds (`泳ぐか走るかした`): the memory cannot know which alternative
+    # occurred — storing the disjunction as an event asserts what was never asserted, and the
+    # suru frame keys the non-word clause `泳ぐか走るか` besides (write-ack lying). single-か
+    # suru nouns (参加した) carry only one か and never match
+    if re.search(r"か.{1,10}か(?:する|した|します)(?:の)?。?$", content.strip()):
+        return None
     # activity-noun compound rewrites (`泳ぎ忘れた`/`泳ぎ直した`/`走り抜いた`/`泳ぎ切った`):
     # the ren'yō frame inserts を (`泳ぎを忘れた`) — but 泳ぎ is the activity noun, never a
     # true object: forgetting-to-swim is not swimming (truthfulness violation) and `を直し

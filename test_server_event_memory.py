@@ -9447,6 +9447,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1179 disjunctive suru guard。`泳ぐか走るかした`のnon-word key`泳ぐか走るか`corruption——
+# どちらが発生したか不明なのにevent化はtruthfulness violation。参加した等の単一か suru名詞は構造除外。
+import copy as _copy1179
+game1179_saved_index = _copy1179.deepcopy(dict(srv.experience_index))
+game1179_saved_knowledge = _copy1179.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1179_a_resp = post("昨日泳ぐか走るかした")
+game1179_a_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日会議に参加した")
+game1179_b_echo = post("参加の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日確認した")
+game1179_c_echo = post("確認の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1179_saved_index)
+srv.knowledge_index.update(game1179_saved_knowledge)
+game1179_ok = all((
+    game1179_a_resp.startswith("すみません") and game1179_a_keys == [],
+    game1179_b_echo == "昨日会議に参加した。",
+    game1179_c_echo == "昨日確認した。",
+))
+print("game1179_disjunctive_suru_guard_ok:", game1179_ok)
+
 #1178 non-aspectual compound guard。`泳ぎ忘れた`(forgetting=未発生)のtruthfuleness violationと
 # `泳ぎ直した`/`走り抜いた`/`泳ぎ切った`のを挿入意味変更rewrite(`を直した`=fixed等)をhonest-None化。
 # aspectual始めた/終わったとobject writeは無退行維持。
@@ -19743,6 +19771,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1179_disjunctive_suru_guard_ok": game1179_ok,
     "game1178_nonaspectual_compound_guard_ok": game1178_ok,
     "game1177_unrealized_clause_guard_ok": game1177_ok,
     "game1176_counterfactual_guard_ok": game1176_ok,

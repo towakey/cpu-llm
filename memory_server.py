@@ -8625,7 +8625,14 @@ def parse_event_correction(content):
                 if vo_parts and vo_parts[1] and not event_is_negative(adjacent) and not event_is_negative(vo_event) and not event_time_prefix(vo_event):
                     chain_rest = adjacent[len(event_time_prefix(adjacent)):]
                     action_esc = re.escape(vo_parts[1])
-                    clause_matches = list(re.finditer(r"([^をはがにへでとて、。]{1,15})を" + action_esc, chain_rest))
+                    # subordinate-marker surfaces (`ながら`/`ずに`) are not te-chains: the marker
+                    # contains particles the clause charset excludes (`ながら`→`が`), so the object
+                    # match starts inside the marker and the substitution eats it
+                    # (`走りながら音楽を` → object `ら音楽` → `ながラジオを`). out of scope by design
+                    if "ながら" in chain_rest or "ずに" in chain_rest:
+                        clause_matches = []
+                    else:
+                        clause_matches = list(re.finditer(r"([^をはがにへでとて、。]{1,15})を" + action_esc, chain_rest))
                     if len(clause_matches) == 1 and clause_matches[0].group(1) != vo_topic:
                         cm = clause_matches[0]
                         chain_new_rest = chain_rest[:cm.start(1)] + vo_topic + chain_rest[cm.end(1):]

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1098: subordinate-marker chain correction guard
+
+- 問い: #1097のchain substitutionは`ながら`/`ずに`surfaceでも安全か。
+- 発見: scan第11ラウンドで自前bug検出——`走りながら音楽を聞いた`後の`いや、ラジオを聞いた`で`ながら`の`が`がclause charset境界となりobject matchが`ら音楽`にmarker内開始、substitutionが`なが`を残して`ながラジオを聞いた`にcorruption化。zuni/tari訂正はindependent write化で別件残件。
+- 設計: subordinate-marker surface(ながら/ずに含有)はte-chainでなくdesign scope外——guardでskipしindependent-write fallthrough(従来挙動)に戻す。ついでにaction_esc定義順bug(else内で定義前参照)も修正。
+- 検証: 1698 bools false 0、全battery green。nagara/zuni surfaceは無傷生存、te-chain substitutionは従来通り発火。
+- 境界: nagara/zuni/tari eventへのobject訂正はindependent write化のlying-adjacent残件(subordinate構造のclause訂正設計必要)。corr-then-cancel連鎖とdouble correction reversionは既存開通と確認。
+
 ## 2026-12-18 #1097: chain object correction
 
 - 問い: `昨日映画を見て本を読んだ`後の`いや、雑誌を読んだ`はchain内clauseを訂正できるか(#1090 scanで検出したdesign-level残件)。

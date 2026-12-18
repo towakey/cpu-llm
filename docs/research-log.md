@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1138: chain count訂正routing
+
+- 問い: chain内countへの訂正(`映画を3回見て本を読んだ`+`いや、映画を5回見た`)はtruthfulか。
+- 発見: scan 30-A——occurrence_count_event_partsがchain surfaceを`見て本を読んだ`の融合actionにmisparse(#1129と同根のleniency事故)し、訂正が独立write化——count queryが両surfaceを矛盾echoするcorruption。chain writeはEVENT_COUNT_KEY metadataをsurface keyで記録済みで、count queryのre-renderも正しく機能——routingのみのgapだった。
+- 設計: full_count write経路にchain-first照合——target surfaceがchain(を2つ以上)なら入力object+action stemでembedded count clauseを照合し、metadata更新に正しくrouting。surface rewrite不要(re-renderが真値を渲染)。`のはN回`形状の非隣接scanも追加。
+- 検証: 1738 bools false 0、全battery green。訂正後count queryは`昨日映画を5回見て本を読んだ`を正しくecho、mismatch object訂正は独立write化(正しい)、plain single-event count訂正無退行。
+- 境界: exact count query(`昨日映画を5回見た？`)のchain候補retrievalはhonest-None(嘘ではないcoverage gap)。fossil count queryへのlenient echoは#1072と同じ意図的設計(echoが真値surfaceを運ぶ)。count-less chain clauseへのcount additionは未対応。
+
 ## 2026-12-18 #1137: mixed-polarity chain inverse guard
 
 - 問い: mixed-polarity chainへのpositive restatement(`映画を見て本を読まなかった`+`いや、映画を見た`)はtruthfulか。

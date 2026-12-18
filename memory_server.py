@@ -8540,6 +8540,37 @@ def parse_event_correction(content):
         old_event = correction_candidates(
             count_correction.group("topic"), count_correction.group("time") or "", correction_input_action(count_correction), event_adjunct_from_match(count_correction), group_semantic=True
         )
+        if not old_event and not event_adjunct_from_match(count_correction):
+            # chain count correction scan (`いや、5回映画を見た` when the count lives inside a
+            # chain clause `昨日映画を3回見て本を読んだ`): plain correction_candidates never
+            # matches a chain surface, so the input fell through to an independent write and
+            # the count query echoed both surfaces contradictorily (scan 30-A). the chain
+            # write already records EVENT_COUNT_KEY metadata keyed by the whole surface and
+            # count queries re-render it — routing is the only gap. exactly one chain surface
+            # carrying the object's count clause with a matching action stem is unambiguous.
+            chain_count_topic = count_correction.group("topic")
+            chain_count_input = correction_input_action(count_correction) or ""
+            chain_count_stem = re.sub(r"(?:ました|た|だ)$", "", chain_count_input)
+            chain_count_time = count_correction.group("time") or ""
+            chain_count_hits = []
+            seen_chain_count = set()
+            if chain_count_stem:
+                for chain_count_bucket_topic, chain_count_bucket in experience_index.items():
+                    if chain_count_bucket_topic.startswith("__") or not isinstance(chain_count_bucket, list):
+                        continue
+                    for chain_count_candidate in chain_count_bucket:
+                        if chain_count_candidate in seen_chain_count or event_is_negative(chain_count_candidate) or event_is_future(chain_count_candidate):
+                            continue
+                        seen_chain_count.add(chain_count_candidate)
+                        chain_count_cand_rest = chain_count_candidate[len(event_time_prefix(chain_count_candidate)):]
+                        if chain_count_cand_rest.count("を") < 2:
+                            continue
+                        if chain_count_time and event_time_prefix(chain_count_candidate) != canonical_time_word(chain_count_time):
+                            continue
+                        if re.search(re.escape(chain_count_topic) + r"を[0-9０-９一二三四五六七八九十]+回" + re.escape(chain_count_stem), chain_count_cand_rest):
+                            chain_count_hits.append(chain_count_candidate)
+            if len(chain_count_hits) == 1:
+                old_event = chain_count_hits[0]
         if not old_event:
             return None
         target_date = time_target_date(count_correction.group("time") or "") if count_correction.group("time") else None
@@ -8563,6 +8594,24 @@ def parse_event_correction(content):
         input_count_parts = occurrence_count_event_parts(fc_topic, fc_event)
         topic, old_event, target_date = bare_correction_target()
         target_count_parts = occurrence_count_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
+        if input_count_parts and input_count_parts[2] and old_event:
+            # chain count correction (`いや、映画を5回見た` when the target is a chain surface
+            # `昨日映画を3回見て本を読んだ`): occurrence_count_event_parts misparses the chain
+            # into a garbage fused action (`見て本を読んだ` — the same leniency class as #1129),
+            # so the plain comparison never matches and the input fell through to an
+            # independent write — the count query then echoed both surfaces contradictorily
+            # (scan 30-A). the chain write already records EVENT_COUNT_KEY metadata keyed by
+            # the whole surface and count queries re-render it — routing is the only gap. an
+            # embedded count clause matching the input object+action stem is the target.
+            input_kind, input_count, _input_had_c, input_adjunct, input_action, _input_p = input_count_parts
+            chain_cand_rest = old_event[len(event_time_prefix(old_event)):]
+            chain_input_stem = re.sub(r"(?:ました|た|だ)$", "", input_action)
+            input_time = event_time_prefix(fc_event)
+            chain_same_time = not input_time or input_time == event_time_prefix(old_event)
+            if (input_kind == "object" and not input_adjunct and chain_same_time and chain_input_stem
+                    and chain_cand_rest.count("を") >= 2
+                    and re.search(re.escape(fc_topic) + r"を[0-9０-９一二三四五六七八九十]+回" + re.escape(chain_input_stem), chain_cand_rest)):
+                return "count", fc_topic, old_event, input_count, target_date
         if input_count_parts and input_count_parts[2] and target_count_parts:
             input_kind, input_count, _input_had_count, input_adjunct, input_action, _input_particle = input_count_parts
             target_kind, _target_count, _target_had_count, target_adjunct, target_action, target_particle = target_count_parts

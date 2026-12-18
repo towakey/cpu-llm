@@ -1086,7 +1086,9 @@ EVENT_MO_WRITE_RE = re.compile(
 )
 EVENT_DROP_WO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
-    r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に?))?"
+    # clock never eats a duration prefix: `2時間確認した` is duration quantity + objectless
+    # suru, not clock `2時` + topic `間` — same (?!間) lookahead as EVENT_CLOCK_TIME_RE
+    r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ)?に?))?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -5459,6 +5461,13 @@ def _parse_event_write_impl(content):
         if drop_wo:
             drop_count = drop_wo.group("topic") + (drop_wo.groupdict().get("quantity_late") or "")
             if (re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)回", drop_count) or LENGTH_QUANTITY_FULL_RE.fullmatch(drop_count)) and drop_wo.group("action") in ("確認した", "確認しました", "予約した", "予約しました", "やった", "やりました"):
+                drop_wo = None
+            # duration-first objectless steals (`2時間確認した`/`30分練習した`/`3時間半予約した`):
+            # the duration either fuses into the topic whole, digit-splits across topic+quantity_late,
+            # or splits across quantity+topic (`3時間`+`半`). no real object consists solely of
+            # quantity fragments, so discard regardless of action — suru reparse owns dual stems,
+            # other verbs fall honest-None instead of writing `間を確認した`-class corruption
+            if drop_wo and DURATION_QUANTITY_FULL_RE.fullmatch((drop_wo.groupdict().get("quantity") or "") + drop_count):
                 drop_wo = None
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic

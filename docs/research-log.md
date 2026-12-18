@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1115: nagara correction boundary
+
+- 問い: nagara surfaceへのobject/adjunct訂正(`いや、ラジオを聞いた`/`いや、父と音楽を聞いた`)は届くか。
+- 発見: 両方ともack-without-effect。#1098で除外したnagaraだが、あのcorruption(`ながラジオ`)はcharset unanchored matchが原因——#1107のboundary anchorで構造的に解消済み。ながらをclause境界として追加すればobject captureはmarkerを食わない。副次発見2件: (1)nagara main-clause objectは位置に関わらずsurface primaryのため`cm.start(1)==0`のrekey条件では不通、(2)nagara surfaceはchain-shapedだが単一をでmulti-を guardに除外されadjunct検出が届かない。
+- 設計: ながらboundary追加(object/adjunct両方)+rekey条件に`"ながら" in chain_rest`+guardに同条件。zuniはnegated object semantics(撤回対象がnon-occurrenceのassert)で設計上除外維持。
+- 検証: 1715 bools false 0、全battery green。object訂正は音楽→ラジオ rekey正確、adjunct訂正はin-surface rewrite、plain single-clause path無退行、negative nagaraはguard通り非対象。
+- 境界: zuni訂正は残件(semantics要設計)。negative nagaraへのpolarity-inverse訂正は全frame共通のinverse pathの範囲。
+
 ## 2026-12-18 #1114: chain-clause cancellation pairing
 
 - 問い: `いや、本を読まなかった`/`いや、音楽を聞かなかった`はchain/nagara surfaceのnon-initial/main clauseを撤回できるか。

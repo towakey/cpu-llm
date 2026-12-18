@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1115 nagara correction boundary。`いや、ラジオを聞いた`/`いや、父と音楽を聞いた`がnagara surfaceで
+# ack-without-effect。#1098のcharset corruptionはboundary anchor(#1107)で構造的に解消済み——
+# ながらをclause境界として追加すればobject captureはmarkerを食わない。nagara main-clause objectは
+# 位置に関わらずsurface primaryのためrekey条件拡張、multi-を guardもnagara単一を対応。
+# zuniはnegated object semanticsで設計上除外維持。走り/音楽/ラジオ/母/父/映画は確立済み。
+import copy as _copy1115
+game1115_saved_index = _copy1115.deepcopy(dict(srv.experience_index))
+game1115_saved_knowledge = _copy1115.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1115_obj = post("いや、ラジオを聞いた")
+game1115_obj_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1115_obj_recall = post("ラジオの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら母と音楽を聞いた")
+game1115_adj = post("いや、父と音楽を聞いた")
+game1115_adj_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1115_adj_surface = srv.experience_index.get("音楽")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1115_saved_index)
+srv.knowledge_index.update(game1115_saved_knowledge)
+game1115_ok = all((
+    game1115_obj == "はい。",
+    game1115_obj_keys == ["ラジオ", "走り"],
+    game1115_obj_recall == "昨日走りながらラジオを聞いた。",
+    game1115_adj == "はい。",
+    game1115_adj_keys == ["父", "走り", "音楽"],
+    game1115_adj_surface == ["昨日走りながら音楽を父と聞いた"],
+))
+print("game1115_nagara_correction_ok:", game1115_ok)
+
 #1114 chain-clause cancellation pairing。`いや、本を読まなかった`がchain/nagara surfaceの
 # non-initial clauseに届かずhonest-None——撤回したはずのpositive memoryが生存し続ける状態。
 # object+を anchor+lenient matcher照合でretraction開通、初期clause pathと同じセマンティクス
@@ -9945,7 +9979,10 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日走りながら音楽を聞いた")
 post("いや、ラジオを聞いた")
-game1098_nagara_safe = srv.experience_index.get("音楽") == ["昨日走りながら音楽を聞いた"] and all("ながラジオ" not in e for v in srv.experience_index.values() if isinstance(v, list) for e in v if isinstance(e, str))
+# flip in #1115: the boundary anchor (#1107) structurally prevents the charset corruption the
+# guard excluded, so nagara object correction is now intentional truthful substitution — the
+# rekeyed surface lives under ラジオ and the marker is never eaten
+game1098_nagara_safe = srv.experience_index.get("ラジオ") == ["昨日走りながらラジオを聞いた"] and all("ながラジオ" not in e for v in srv.experience_index.values() if isinstance(v, list) for e in v if isinstance(e, str))
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日映画を見ずに寝た")
@@ -17752,6 +17789,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1115_nagara_correction_ok": game1115_ok,
     "game1114_chain_cancellation_pairing_ok": game1114_ok,
     "game1113_chain_adjunct_correction_ok": game1113_ok,
     "game1112_chain_stem_bridging_ok": game1112_ok,

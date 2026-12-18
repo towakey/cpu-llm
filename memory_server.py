@@ -8645,15 +8645,15 @@ def parse_event_correction(content):
             # chain adjunct correction must run BEFORE the topic split: the input object can
             # be any clause's object, and second-clause objects never equal the chain primary
             chain_pre_rest = adjacent[len(event_time_prefix(adjacent)):] if "を" in adjacent else ""
-            if chain_pre_rest.count("を") >= 2:
+            if chain_pre_rest.count("を") >= 2 or "ながら" in chain_pre_rest:
                 vo_parts_pre = object_event_action_parts(vo_topic, vo_event)
-                if vo_parts_pre and vo_parts_pre[0] and vo_parts_pre[1] and not event_time_prefix(vo_event) and not event_is_negative(adjacent) and not event_is_negative(vo_event) and "ながら" not in chain_pre_rest and "ずに" not in chain_pre_rest:
+                if vo_parts_pre and vo_parts_pre[0] and vo_parts_pre[1] and not event_time_prefix(vo_event) and not event_is_negative(adjacent) and not event_is_negative(vo_event) and "ずに" not in chain_pre_rest:
                     qty_check = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
                     cstem_adj = re.sub(r"(?:ました|た|だ)$", "", vo_parts_pre[1])
                     adjslot_re = r"(?:[^をはがにへでとて、。]{1,10}(?:に|で|と|へ))"
-                    cl_adj_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)(" + re.escape(vo_topic) + r")を((?:" + adjslot_re + r")+)" + re.escape(cstem_adj) + r"(?=[てでただ])", chain_pre_rest))
+                    cl_adj_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り|ながら)(" + re.escape(vo_topic) + r")を((?:" + adjslot_re + r")+)" + re.escape(cstem_adj) + r"(?=[てでただ])", chain_pre_rest))
                     cl_adj_matches = [m for m in cl_adj_matches if m.group(2) != vo_parts_pre[0]]
-                    pre_adj_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)((?:" + adjslot_re + r")+)(" + re.escape(vo_topic) + r")を" + re.escape(cstem_adj) + r"(?=[てでただ])", chain_pre_rest))
+                    pre_adj_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り|ながら)((?:" + adjslot_re + r")+)(" + re.escape(vo_topic) + r")を" + re.escape(cstem_adj) + r"(?=[てでただ])", chain_pre_rest))
                     pre_adj_matches = [m for m in pre_adj_matches if m.group(1) != vo_parts_pre[0]]
                     if not re.search(qty_check, vo_parts_pre[0]):
                         if len(cl_adj_matches) == 1 and not re.search(qty_check, cl_adj_matches[0].group(2)):
@@ -8691,7 +8691,10 @@ def parse_event_correction(content):
                     # contains particles the clause charset excludes (`ながら`→`が`), so the object
                     # match starts inside the marker and the substitution eats it
                     # (`走りながら音楽を` → object `ら音楽` → `ながラジオを`). out of scope by design
-                    if "ながら" in chain_rest or "ずに" in chain_rest:
+                    # ながら is a clause boundary for the main-clause object: the anchored
+                    # capture can no longer eat the marker the way the unanchored charset
+                    # match did (#1098), so nagara object correction is truthful substitution
+                    if "ずに" in chain_rest:
                         clause_matches = []
                     else:
                         # the object capture must start at a clause boundary (string start or
@@ -8710,7 +8713,7 @@ def parse_event_correction(content):
                         # still guards homophone stems across clauses
                         clause_stem = re.sub(r"(?:ました|た|だ)$", "", vo_parts[1])
                         stem_esc = re.escape(clause_stem) if clause_stem else action_esc
-                        clause_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)([^をはがにへでとて、。]{1,15})を" + stem_esc + r"(?=[てでただ])", chain_rest))
+                        clause_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り|ながら)([^をはがにへでとて、。]{1,15})を" + stem_esc + r"(?=[てでただ])", chain_rest))
                     if len(clause_matches) == 1 and clause_matches[0].group(1) != vo_topic:
                         cm = clause_matches[0]
                         chain_new_rest = chain_rest[:cm.start(1)] + vo_topic + chain_rest[cm.end(1):]
@@ -8722,7 +8725,7 @@ def parse_event_correction(content):
                         # without a rekey the corrected memory stays filed under the retracted
                         # object and every query on the new object denies it (write-ack lying
                         # from a correction). same extra-element pattern as token_rewrite
-                        rekey = vo_topic if cm.start(1) == 0 else None
+                        rekey = vo_topic if cm.start(1) == 0 or "ながら" in chain_rest else None
                         return "event_rewrite", topic_for_event(adjacent) or "", adjacent, chain_new, target_date, rekey
             elif "を" in adjacent and vo_topic == topic_for_event(adjacent):
                 # adjunct substitution correction (`昨日母に手紙を送った` → `いや、父に手紙を送った`):

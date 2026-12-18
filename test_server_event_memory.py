@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1192 counter list unification。`3匹の猫`がcanonical reorderせずcorrection machinery不達だった
+# corruption 3形(attributive target生存+count drop write/count drop replacement/double-count nonsense)——
+# counter list inconsistencyが根因。canonical統一で全compose。
+import copy as _copy1192
+game1192_saved_index = _copy1192.deepcopy(dict(srv.experience_index))
+game1192_saved_knowledge = _copy1192.deepcopy(dict(srv.knowledge_index))
+game1192_results = []
+for game1192_w, game1192_c in (
+    ("昨日2匹の猫を見た", "いや、3匹の猫を見た"),
+    ("昨日猫を2匹見た", "いや、3匹の猫を見た"),
+    ("昨日2匹の猫を見た", "いや、3匹見た"),
+    ("昨日2冊の本を読んだ", "いや、3冊の本を読んだ"),
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1192_w)
+    post(game1192_c)
+    if "本" in game1192_w:
+        game1192_results.append(list(srv.experience_index.get("本", [])))
+    else:
+        game1192_results.append(list(srv.experience_index.get("猫", [])))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1192_saved_index)
+srv.knowledge_index.update(game1192_saved_knowledge)
+game1192_ok = all((
+    game1192_results[0] == ["昨日猫を3匹見た"],
+    game1192_results[1] == ["昨日猫を3匹見た"],
+    game1192_results[2] == ["昨日猫を3匹見た"],
+    game1192_results[3] == ["昨日本を3冊読んだ"],
+))
+print("game1192_counter_unification_ok:", game1192_ok)
+
 #1191 counter batch registration。`2羽の鳥`/`2頭の犬`/`2台の車`/`2軒の店`/`2隻の船`のfusion junk key——
 # 匹と同class。head extraction無退行必須。
 import copy as _copy1191
@@ -9462,12 +9495,14 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1191_saved_index)
 srv.knowledge_index.update(game1191_saved_knowledge)
+# #1192 pin flip: attributive counters canonicalize to postposed form (same as 冊/個)、
+# 軒の店に行ったはmovement frameでreorder対象外のためverbatim維持——意図的flip。
 game1191_ok = all((
-    game1191_surfaces["昨日2羽の鳥を見た"] == (["鳥"], ["昨日2羽の鳥を見た"]),
-    game1191_surfaces["昨日2頭の犬を見た"] == (["犬"], ["昨日2頭の犬を見た"]),
-    game1191_surfaces["昨日2台の車を見た"] == (["車"], ["昨日2台の車を見た"]),
+    game1191_surfaces["昨日2羽の鳥を見た"] == (["鳥"], ["昨日鳥を2羽見た"]),
+    game1191_surfaces["昨日2頭の犬を見た"] == (["犬"], ["昨日犬を2頭見た"]),
+    game1191_surfaces["昨日2台の車を見た"] == (["車"], ["昨日車を2台見た"]),
     game1191_surfaces["昨日2軒の店に行った"] == (["店"], ["昨日2軒の店に行った"]),
-    game1191_surfaces["昨日2隻の船を見た"] == (["船"], ["昨日2隻の船を見た"]),
+    game1191_surfaces["昨日2隻の船を見た"] == (["船"], ["昨日船を2隻見た"]),
 ))
 print("game1191_counter_batch_ok:", game1191_ok)
 
@@ -9498,7 +9533,7 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1190_saved_index)
 srv.knowledge_index.update(game1190_saved_knowledge)
 game1190_ok = all((
-    game1190_a_keys == ["猫"] and game1190_a_echo == "昨日2匹の猫を見た。",
+    game1190_a_keys == ["猫"] and game1190_a_echo == "昨日猫を2匹見た。",
     game1190_b_keys == ["猫"],
     game1190_c_echo == "昨日本を2冊読んだ。",
     game1190_d_echo == "昨日パンを2個食べた。",
@@ -20149,6 +20184,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1192_counter_unification_ok": game1192_ok,
     "game1191_counter_batch_ok": game1191_ok,
     "game1190_hiki_counter_ok": game1190_ok,
     "game1189_recipient_stranding_ok": game1189_ok,

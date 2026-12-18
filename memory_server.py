@@ -1532,8 +1532,8 @@ EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七
 # つ is the generic counter: `資料2つ作った` otherwise fuses the counter into the topic
 # (`資料2つ`) — unreachable by either object or count query, the exact lying class the
 # rejection exists to prevent. compound ambiguity (`二つ星`) argued for rejection already
-EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)")
-EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE = re.compile(r"(?P<count>(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類|杯))の(?P<object>[^をはがにへ？\s、。の]{1,15})を")
+EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類|匹|羽|頭|台|軒|隻|足|話)")
+EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE = re.compile(r"(?P<count>(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類|杯|匹|羽|頭|台|軒|隻|足|話))の(?P<object>[^をはがにへ？\s、。の]{1,15})を")
 # half-stack suffixes (`9時半ごろ`) are one clock expression — the single-suffix
 # alternation missed them and the object frame fused `ごろに` into the topic
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に?")

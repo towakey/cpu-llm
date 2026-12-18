@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1192: counter list unification
+
+- 問い: counter attributive correctionのcorruption 3形をclosureできるか。
+- 発見: scan 152——`いや、3匹の猫を見た`が(1)target生存+count drop独立write併存、(2)count drop replacement、(3)`2匹の猫を3匹見た`double-count nonsenseの3形 corruptionを起こす。根因はcounter list inconsistency——`3冊の本`はcanonical reorder(`本を3冊読んだ`)するのに`3匹の猫`は verbatim attributiveのままreorderせず、correction machineryのcount認識が届かない。EVENT_OBJECT_COUNTER_RE/EVENT_ATTRIBUTIVE_OBJECT_COUNTER_REが#1190-91追加のcounterを欠いていたdocumented unit list統一backlogの実害面。
+- 設計: 2 regexに同counter追加——canonical統一でcorrection/count machineryに無償compose(冊の既存正解経路に収束)。
+- 検証: 1791 bools false 0、全battery green。4 case全canonical正解、objectless count inheritanceも正常化。
+- 境界: unit list統一は本件で主要面closure——残るは行3134/3185/3216/4669のcounter列挙だが、これらはcount-as-object guardで用途が異なり現状無害。`いや、3回の映画を見た`の回 attributive correctionは意味曖昧(回のattributiveは非自然)でmarginal残件。
+
 ## 2026-12-18 #1191: counter batch registration
 
 - 問い: 残counter(羽/頭/台/軒/隻/足/話)のfusion junk key corruptionをclosureできるか。

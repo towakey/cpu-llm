@@ -4053,6 +4053,15 @@ def parse_event_write(content):
     # unreachable by any natural query (write-ack lying). the multi path owns these
     if re.search(r"[！！?？][^。！!？?\s]", content.strip()) or re.search(r"![^\s]", content.strip()):
         return None
+    # medial past-causal connectors (`疲れたから寝た`/`本を読んだので寝た`): multi-clause input —
+    # the single-write frames silently drop the cause clause and ack the rest, denying the
+    # cause from its own topic (write-ack lying). the multi path splits and owns these.
+    # `[ただ]から`/`[ただ]ので` only follow past-tense endings — noun-source から and temporal
+    # てから cannot collide. explanatory `行くんだから` (present+ん+copula) formally collides
+    # with godan past (`読んだから`) but is an imperative/register form virtually absent from
+    # self-log narration — coverage of the dominant reading wins
+    if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので)(?=.)", content.strip()):
+        return None
     # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
     # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
     # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;
@@ -6200,6 +6209,13 @@ def parse_event_write_multi(content):
     # fall through to the single-write trailing strip; sentence-initial だけど is a conjunction
     # and its empty leading part is filtered
     split_text = re.sub(r"(?:なんだけど|なんですけど|んだけど|んですけど|だけれども|だけれど|だけど|けれども|けれど|けど)(?=.)", "。", content)
+    # past-causal clause split (`昨日疲れたから寝た`/`本を読んだので寝た`): both clauses are
+    # true events but the single-write path either dropped the cause clause entirely
+    # (`疲れた` unindexed — write-ack lying) or fused the whole surface under junk keys
+    # (`読んだ` as a fake topic). `たから`/`たので` match only past-tense causal endings:
+    # てから (temporal sequence) follows て, んだから (explanatory) follows だ, and
+    # source-movement から follows a noun — none collide
+    split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので)(?=.)", "。", split_text)
     parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
     if len(parts) < 2:
         return None

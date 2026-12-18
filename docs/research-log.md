@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1152: past-causal clause split
+
+- 問い: past-causal複文(`疲れたから寝た`/`本を読んだので寝た`)のcorruptionを除去できるか。
+- 発見: scan 62——2 classのwrite-ack lying。intransitive cause(`疲れたから寝た`)はcause句が完全dropし`昨日疲れた？`denial、object cause(`本を読んだから寝た`)はjunk key `読んだ`でfake索引+寝無索引。single-write frameがcausal句をnoise dropしていた。
+- 設計: 2点構成——(1)single-write pathにmedial causal reject guardを追加しmulti pathへ譲渡(punctuation guardと同pattern)、(2)multi-write splitを`[ただ]から`/`[ただ]ので`に拡張。衝突分析: noun-source からは名詞後、temporal てからはて後で構造的に非衝突。explanatory`行くんだから`は形式衝突するがimperative registerでself-log narrationに皆無——dominant reading coverageを優先。
+- 検証: 1752 bools false 0、全battery green。両句正索引、movement source/te-kara temporal無退行。
+- 境界: 第二句はconnective設計でtime inheritance無し(timeless truthful——`寝た`はdate無しで保存)。causal temporal proximityからのinheritanceは精度向上余地だがambiguous scope原則で非継承。present causal(`疲れるから寝る`)は未対応。
+
 ## 2026-12-18 #1151: bare eval adjective adjacent帰属
 
 - 問い: bare eval adjective write(`面白かった`/`つまらなかった` standalone)をcorrectにroutingできるか。

@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1152 past-causal clause split。`疲れたから寝た`がcausal句dropのwrite-ack lying、
+# `本を読んだから寝た`がjunk key `読んだ` corruption——multi-write splitで両句正索引。
+# 第二句のtime inheritanceはconnective設計で無し(timeless truthful)。本/泳ぎ/疲れ/寝/計測館は確立済み。
+import copy as _copy1152
+game1152_saved_index = _copy1152.deepcopy(dict(srv.experience_index))
+game1152_saved_knowledge = _copy1152.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日疲れたから寝た")
+game1152_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日本を読んだから寝た")
+game1152_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだので疲れた")
+game1152_c_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館から歩いた")
+game1152_r_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1152_saved_index)
+srv.knowledge_index.update(game1152_saved_knowledge)
+game1152_ok = all((
+    game1152_a_keys == {"疲れ": ["昨日疲れた"], "寝": ["寝た"]},
+    game1152_b_keys == {"本": ["昨日本を読んだ"], "寝": ["寝た"]},
+    game1152_c_keys == {"泳ぎ": ["昨日泳いだ"], "疲れ": ["疲れた"]},
+    game1152_r_keys == {"歩き": ["昨日計測館から歩いた"], "計測館": ["昨日計測館から歩いた"]},
+))
+print("game1152_causal_clause_split_ok:", game1152_ok)
+
 #1151 bare eval adjective adjacent帰属。bare`つまらなかった`がnegative frame経由で自己key
 # fake event化(write-ack lying)、positiveはhonest-Noneだった非対称を、write-adjacent topicへの
 # eval帰属で両極開通。疲れたはintransitive所有でexclude。映画/疲れは確立済み。
@@ -16662,7 +16696,10 @@ kedo_event_write = post("昨日彫金を見たけど面白かった")
 kedo_event_rejected = srv.parse_event_write_multi("昨日彫金を見たけど面白かった") == [("彫金", "昨日彫金を見た"), ("彫金", "昨日彫金は面白かった")]
 kedo_fact_rejected = srv.generic_fact_parts("猫はかわいいけど犬もかわいい") == []
 node_event_rejected = srv.parse_event_write("昨日映画を見たので今日は疲れた") is None
-kara_chain_still_ok = srv.parse_event_write("疲れたから早めに寝た") is not None
+# #1152 update: past-causal surfaces are now owned by the multi-write split — the single-write
+# strip design (which silently dropped the cause clause — write-ack lying) is intentionally
+# superseded: single parse rejects and the end-to-end write indexes BOTH clauses truthfully
+kara_chain_still_ok = srv.parse_event_write("疲れたから早めに寝た") is None
 ittekita_write = post("26日前美術館に行ってきた")
 srv.memory_state = None
 ittekita_query = post("美術館の経験は？")
@@ -18889,6 +18926,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1152_causal_clause_split_ok": game1152_ok,
     "game1151_bare_eval_attachment_ok": game1151_ok,
     "game1150_negative_longduration_guard_ok": game1150_ok,
     "game1149_dayweek_duration_ok": game1149_ok,

@@ -668,6 +668,13 @@ def generic_fact_parts(text):
         # the split would corrupt knowledge with a non-word key and a fragment value (lying-class)
         if value and value[:1] in ("て", "で") and (name + "って" + value) in text:
             continue
+        # verb-clause value corruption (`昨日計測館に行って映画を見て本を読んだ`): the quotative
+        # って split inside a te-form chain stores the garbage fact `昨日計測館に行=映画を見て本を
+        # 読ん` — mid-verb key, fragment value, and the event itself never indexed (write-ack
+        # lying + knowledge pollution). fact values are noun/adjective predicates and never
+        # carry the object particle を — its presence proves the value is a verb clause
+        if value and "を" in value:
+            continue
         if (
             not personal_fact_key_name(name).startswith("好きな")
             and value not in PREFERENCE_PREDICATES

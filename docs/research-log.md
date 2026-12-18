@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1169: verb-clause fact guard
+
+- 問い: 3-clause chain(`昨日計測館に行って映画を見て本を読んだ`)のcorruptionをclosureできるか。
+- 発見: scan 99の重大件——event parseは全path Noneだがgeneric fact pathのquotative`って`splitがte-form`行って`に誤matchし、garbage fact`昨日計測館に行=映画を見て本を読ん`(mid-verb key+fragment value)を保存しつつ`はい。`ack——knowledge pollution+event全損+false ackの三重corruption。既存のte-form continuity guardはvalue先頭て/で限定で、連鎖のvalueが名詞始まりだと不通だった。response usage 0確認でdeterministic fact ack pathと特定したのがbreakthrough。
+- 設計: fact valueはnoun/adjective predicateでobject particle`を`を絶対に含まない——value内`を`でreject。precision beats recallの構造判別。
+- 検証: 1769 bools false 0、全battery green。plain fact write(`猫ってかわいい`/`犬って忠実`)無退行、corruption inputはhonest unsupportedへ。`猫ってかわいいよ`のhonest-Noneはbaseline同一のpre-existing boundaryと検証済み。
+- 境界: 3-clause chain自体のevent索引は未対応(honest-None化しただけ、coverage gapは残存)——multi-clause parseの設計級backlog。`が`を含むfact valueの類例は未検証。
+
 ## 2026-12-18 #1168: chained movement destination extraction
 
 - 問い: chain第二clauseがmovementの場合(`映画を見て計測館に行った`)のdestination無索引write-ack lyingをclosureできるか。

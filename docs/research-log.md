@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1096: quantity+adjunct simultaneous correction
+
+- 問い: `昨日2時間計測館で映画を見た`後の`いや、3時間家で映画を見た`(quantity+adjunct同時訂正)は正しく適用されるか。
+- 発見: canonical surfaceはquantityをaction segment内に持つ(`家で3時間見た`のadjunct=`家で`/action=`3時間見た`)ため、#1091のaction一致比較が不通でindependent write化していた(scan 10のlying-adjacent)。
+- 設計: base actionをleading duration/length quantity moduloで比較し、adjunct+quantity+baseを一体rewrite(new_adjunctにvo quantityを連結)。count(回)はEVENT_COUNT_KEY metadataがsurface rewriteでstale化するため対象外。application armはnew_adjunctがquantity終端のときold quantityをstrip必須(初版は`3時間2時間見た`重複bug)。quantity非言及のpure adjunct訂正はold quantityをkeep——訂正はplaceのみでdurationは非撤回。
+- 検証: 1696 bools false 0、全battery green。exact queryが新surface echo、旧quantity queryはhonest-None、count guard/pure quantity path両無傷。
+- 境界: count+adjunct同時訂正はmetadata設計必要で残件。quantity dropの明示訂正(`いや、時間は関係なく家で見た`系)は未対応。
+
 ## 2026-12-18 #1095: exact restatement correction noop
 
 - 問い: `昨日母に手紙を送った`後の`いや、母に手紙を送った`(同adjunct+同actionのrestatement)はどう扱われるべきか。

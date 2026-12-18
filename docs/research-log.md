@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1108: quantity-led chained object strip
+
+- 問い: `映画を見て3時間本を読んだ`の第二clause objectは索引されるか。
+- 発見: scan第16ラウンドでwrite-ack corruption——quantity`3時間`がobject candidateに融合しfake topic key`3時間本`生成+真object`本`無索引。quantityはclause action adjunctでobject nounの一部ではない(nounはquantityで始まらない)。movement chainはquantity-led objectをrejectする設計だがte-chainは未対応だった。
+- 設計: second-clause extractionでquantity prefix strip——adjunct prefix stripの直前に追加。movement chainのrejectではなくstripでobject回収する方がcoverage的に優れる(surfaceはreadingをassertするため本索引はtruthful)。
+- 検証: 1708 bools false 0、全battery green。fake key消滅、本索引、plain/recipient chain無退行。
+- 境界: quantityの意味(3時間のreading)はecho verbatim surfaceに残るためtruthful。stripはindexing keyのみでsurface自体は不変。
+
 ## 2026-12-18 #1107: tari chain object correction boundary
 
 - 問い: tari surfaceへのchain object訂正(#1097経路)は正しくrewriteされるか。

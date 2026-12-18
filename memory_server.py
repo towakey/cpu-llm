@@ -10440,6 +10440,12 @@ def _event_compound_topics_core(event):
         # strip the prefix so the object is extracted, and keep a で-place as its own truthful
         # key: location extraction is chain-skipped, so without this the second-clause place is
         # never indexed either
+        # quantity-led chained objects (`見て3時間本を読んだ`): the quantity is the clause's
+        # action adjunct, never part of the object noun — nouns don't start with quantities.
+        # without stripping, the candidate fuses into a fake topic key (`3時間本`) behind a
+        # write ack while the true object stays unindexed — write-ack corruption. same design
+        # as the movement chain's quantity-led rejection, but stripping recovers the object
+        topic = re.sub(r"^(?:[0-9０-９]+|[一二三四五六七八九十]+)(?:時間|分|回|メートル|センチ|m|cm|個|本|枚|人|杯|冊|度)", "", topic)
         while True:
             prefix = re.match(r"^([^をはがにへでと、。]{1,10})(に|で|へ)", topic)
             if not prefix or len(prefix.group(1)) + 1 >= len(topic):

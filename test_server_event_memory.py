@@ -9444,6 +9444,27 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1108 quantity-led chained object strip。`見て3時間本を読んだ`でquantityがclause action adjunct
+# にもかかわらずobject candidateに融合しfake topic key`3時間本`生成+真object無索引のwrite-ack
+# corruption。nounはquantityで始まらないためstripはunambiguous。映画/本/母/手紙は確立済み。
+import copy as _copy1108
+game1108_saved_index = _copy1108.deepcopy(dict(srv.experience_index))
+game1108_saved_knowledge = _copy1108.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て3時間本を読んだ")
+game1108_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1108_book = post("本の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1108_saved_index)
+srv.knowledge_index.update(game1108_saved_knowledge)
+game1108_ok = all((
+    game1108_keys == ["映画", "本"],
+    game1108_book == "昨日映画を見て3時間本を読んだ。",
+))
+print("game1108_quantity_chained_object_ok:", game1108_ok)
+
 #1107 tari chain object correction boundary。clause object regexがconnective境界を要求せず
 # greedy captureがたり connectiveを跨ぎ`見たり本`をobject誤認——置換で第一clause消失+二重を
 # (`映画を雑誌を読んだりした`)のsemantic corruption。^/て/で/たり境界anchor追加。
@@ -17536,6 +17557,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1108_quantity_chained_object_ok": game1108_ok,
     "game1107_tari_correction_boundary_ok": game1107_ok,
     "game1106_nagara_mainadjunct_ok": game1106_ok,
     "game1105_multitari_indexing_ok": game1105_ok,

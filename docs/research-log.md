@@ -5682,6 +5682,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1135: adjunct correction candidate scan
+
+- 問い: cancellation後remainderへのadjunct訂正(`いや、父と映画を見た`)はtruthfulか。
+- 発見: scan 33-A——adjunct訂正も同adjacency gap。scan 33で逆訂正(inverse)は既にadjacency非依存と確認——adjacency依存はtime/object/adjunct/quantityのpositive訂正系に集中していた。実装上の罠も判明: object scan用のno-adjunct input guardがblock全体を覆っていたためadjunct入力が機械に到達しない構造bug——分岐を独立化。
+- 設計: inputはobject+action+adjunctを完全指定——same object+same bare action+different adjunct exactly-oneで一意。object scanと独立分岐、同一guard構成。
+- 検証: 1735 bools false 0、全battery green。remainderへのadjunct置換で正しいrekey(母key除去+父key追加)、adjacent/object scan無退行。
+- 境界: quantity訂正のnon-adjacent(scan 33-C)は残件——quantity機械はcanonical position/metadata連携が複雑でscan拡張は別設計。multi-adjunct差分は対象外。
+
+## 2026-12-18 #1134: object correction candidate scan
+
+- 問い: cancellation後remainderへのobject訂正(`いや、雑誌を見た`)はtruthfulか。
+- 発見: scan 32-D——object訂正もadjacency-gatedで#1130と同根のsystematic穴。scan 30-32の分析でcount系アーキテクチャも正確に判明: EVENT_COUNT_KEYはoccurrence-count metadataで、surface count verbatimは意図的設計——recall/count query共にrendering時に正しいcountへre-renderされる(scan 30-Bの`5回母と`は実は完全正常動作だった)。真の残件はcount+adjunct同時訂正のみで、intransitive経路がobjectと別系統のため設計級と確定。
+- 設計: inputがactionを完全指定——exactly-one positive event with same bare action+different objectは一意な証拠で#1130と同構造。cross-topic flat scan(訂正頻度低くbucket小でcost正当、negative/future除外)。
+- 検証: 1734 bools false 0、全battery green。remainderへのobject置換+truthful recall、adjacent object訂正/chain object訂正無退行。初版は6件のpin regressionをbatteryが検出——scan過剰発火でchain/quantity/communicationの既存訂正機械をpreemptしていた。guard tighten(no-adjunct/no-quantity入力、single-を+clean-noun候補、movement chain/communication frame除外)で全回復。
+- 境界: actionが複数candidateに存在する場合は曖昧で不発(従来通りfallthrough)。quantity付きinputは対象外(別機械)。count+adjunct同時訂正は設計級残件としてbacklog精緻化済み。
+
 ## 2026-12-18 #1133: chain quantity addition
 
 - 問い: chain bare clauseへのquantity追加(`映画を見て本を読んだ`+`いや、3時間本を読んだ`)はtruthfulか。

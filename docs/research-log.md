@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1071: ni-drop topic-quantity fusion(昨日測時台2時間行った)
+
+- 問い: `測時台2時間行った`(particle無し+quantity)のfake destination noun corruptionを解消できるか。
+- 設計: #1067/#1069と同じmeaning-preserving reorder系。quantityをtopic前hoist+particle `に` restoreでcanonicalへ収束。
+- 実装注意: greedy topicのdigit-splitting(`測時台25メートル`→topic `測時台2`+`5メートル`)を検出、topic末尾数字/漢数字を拒否するlookbehind guardで防止。
+- 並行確認: negative count correction(polarity訂正)、negative target+positive count inverse、object negative adjunct entailmentは全frame既存開通——backlog項目のclosure確認。
+- 検証: game1071 fixture(deepcopy isolation)。event suite 1671 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1071/id985
+- 境界: pre-object counter(counter compound `3本勝負`との真のambiguity)、negative count movement write(意味曖昧)、movement count correction lifecycle(surface再渲染)、intransitive/suru positive query quantity leniency再評価、design-level各件は残る。
+
 ## 2026-12-18 #1070: count removal correction(昨日3回走った→いや、走った)
 
 - 問い: count removal(`いや、走った`)がtimeless junk duplicateを書くcorruptionを解消できるか。

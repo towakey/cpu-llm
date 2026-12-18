@@ -4194,6 +4194,14 @@ def parse_event_write(content):
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])
                 break
+    if parsed and re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", parsed[0]):
+        # freq-prefixed episodic writes (`毎日走った`/`毎日映画を見た`) are past-habitual
+        # statements outside the supported habitual frames (progressive てる/している forms
+        # only) — the object/intransitive frames fused the frequency word into the topic
+        # (`毎日走った` wrote `毎日を走った` keyed under the fake object `毎日`, chain input
+        # fused `毎日映画`), a write-ack lying corruption. honest-None until a past-habitual
+        # frame exists
+        return None
     return parsed
 
 

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1142: freq episodic write guard
+
+- 問い: past habitual write(`毎日走った`/`毎日映画を見た`)はtruthfulか。
+- 発見: scan 42——write-ack lying corruption。`毎日走った`がfrequency語をfake object化し`毎日を走った`を`毎日` keyで保存(意味不明surface)、chain入力は`毎日映画` topic fusion。habitual対応はprogressive forms(てる/している)のみの意図的設計で、past habitual frameは存在しない——honest-Noneがtruthfulなのにcorrupt writeしていた。
+- 設計: parse_event_writeのpost-filter——topicがfreq prefix(毎日/毎朝/毎晩/毎週/毎月)始まりならreject。adverb stripと同じchokepointで全frame一括。progressive habitual framesは別経路で無影響。
+- 検証: 1742 bools false 0、全battery green。corrupt write 3形態全てhonest-None化、progressive habitual( bare verb/object/suru)は全て無退行で保存。
+- 境界: past habitual frame自体は未対応——`毎日走った`は自然な日本語だがframe設計(verbatim保存+occurrence inference無し)が必要で別件。
+
 ## 2026-12-18 #1141: chain count removal
 
 - 問い: counted chainへのbare restatement(`映画を3回見て本を読んだ`+`いや、映画を見た`)はtruthfulか。

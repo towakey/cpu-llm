@@ -4570,6 +4570,17 @@ def _parse_event_write_impl(content):
     if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # particle-less suffixed clock (`昨日9時半ごろ泳いだ`/`昨日9時すぎ泳いだ`): casual speech
+    # drops the に — without restoring it the object frame reads the clock suffix as a noun
+    # (`ごろ`/`半`) and inserts nonsense を (`昨日9時半ごろを泳いだ`), a verbatim-corrupting
+    # write-ack lying class. the suffixes make the clock reading unambiguous (bare `9時`
+    # stays honest-None), and に restoration is meaning-preserving — the に-forms already
+    # parse through the standard clock frames. duration particles (から/まで) and the
+    # attributive の are real particles and must not gain a に
+    # the suffix cluster must be atomic: backtracking into a shorter match (`半ごろ` → `半`)
+    # inserts the に mid-cluster (`9時半にごろに` nonsense) when the full cluster is already
+    # particle-terminated
+    normalized = re.sub(r"((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?>(?:半|ごろ|頃|すぎ|過ぎ|前)+))(?!に|から|まで|の)(?=[^をはがにへ？\s、。])", r"\1に", normalized)
     # bare eval adjective write (`面白かった`/`つまらなかった` standalone): the user is
     # evaluating the write-adjacent event — negative forms otherwise corrupt into self-keyed
     # fake events through the negative frames (`つまらなかった` keyed under itself, reachable

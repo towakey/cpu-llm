@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1163: particle-less suffixed clockのに復元
+
+- 問い: casual ni-drop clock(`昨日9時半ごろ泳いだ`)のwrite corruptionを除去できるか。
+- 発見: scan 88——`ごろ`/`半`/`すぎ`のfake key+nonsense `を` insertion(`昨日9時半ごろを泳いだ`——verbatim corruption+write-ack lying)。に付きformは全て正常で、casual ni-dropだけがobject frameに誤認されるsystematic class。`9時から`/`まで`はduration frameで正常。bare `9時`は既存honest-None。
+- 設計: suffix付きclock(半/ごろ/頃/すぎ/過ぎ)で後続particle無しの場合に`に`復元——suffixがclock readingを一意にし、にformは既存frameで正規parseされるためcoverage化が truthful。から/まで/のは実particleで非適用。suffix clusterはatomic group必須——backtrackで短matchに縮退し`半にごろに`manglingをprobe検出し修正。
+- 検証: 1763 bools false 0、全battery green。にformと同一canonical化、exact query開通。
+- 境界: bare `9時泳いだ`はsuffix無しでclock一意性が弱くhonest-None維持。`昨日の朝`/`3日前の午後`のdaypart複合timeはcoverage gap(honest)。
+
 ## 2026-12-18 #1162: zuni verb-change訂正
 
 - 問い: zuni verb-change訂正(`昨日映画を見ずに寝た`→`いや、雑誌を読まずに寝た`)のcorrection-ack without effectを修正できるか。

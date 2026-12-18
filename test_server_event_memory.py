@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1163 particle-less suffixed clockのに復元。`昨日9時半ごろ泳いだ`の`ごろ`fake key+
+# nonsense `を` insertion write-ack lying——casual ni-dropがobject frame誤認。atomic group
+# 必須(backtrackで`半にごろに`mangling)。泳ぎは確立済み。
+import copy as _copy1163
+game1163_saved_index = _copy1163.deepcopy(dict(srv.experience_index))
+game1163_saved_knowledge = _copy1163.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日9時半ごろ泳いだ")
+game1163_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1163_a_q = post("昨日泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日9時すぎ泳いだ")
+game1163_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日9時半ごろに泳いだ")
+game1163_c_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1163_saved_index)
+srv.knowledge_index.update(game1163_saved_knowledge)
+game1163_ok = all((
+    game1163_a_keys == {"泳ぎ": ["昨日9時半ごろに泳いだ"]},
+    game1163_a_q == "昨日9時半ごろに泳いだ。",
+    game1163_b_keys == {"泳ぎ": ["昨日9時すぎに泳いだ"]},
+    game1163_c_keys == {"泳ぎ": ["昨日9時半ごろに泳いだ"]},
+))
+print("game1163_clock_ni_restoration_ok:", game1163_ok)
+
 #1162 zuni verb-change訂正。`昨日映画を見ずに寝た`→`いや、雑誌を読まずに寝た`の
 # correction-ack without effect(backlog最後の同class残件)——same action+stem差分で全rewrite。
 # 映画/雑誌/寝/遊びは確立済み。
@@ -19210,6 +19241,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1163_clock_ni_restoration_ok": game1163_ok,
     "game1162_zuni_verb_change_correction_ok": game1162_ok,
     "game1161_intransitive_time_adjunct_correction_ok": game1161_ok,
     "game1160_intransitive_adjunct_substitution_ok": game1160_ok,

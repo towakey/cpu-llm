@@ -10404,6 +10404,11 @@ def _event_compound_topics_core(event):
             companion = re.match(r"^(?:" + EVENT_COMPANION_CORE + r")と", topic)
             if not companion:
                 break
+            # the second-clause companion is a truthful involvement key like the recipient/
+            # place heads below — `映画を見て母と本を読んだ` denying `母の経験は？` is write-ack
+            # lying; stripping without indexing silently drops the companion
+            if companion.group(0)[:-1] not in topics:
+                topics.append(companion.group(0)[:-1])
             topic = topic[companion.end():]
         # second-clause adjunct prefixes (`母に手紙`/`計測館で本`): the particle-marked prefix is
         # the clause's recipient/place adjunct, not part of the object noun. skipping the whole

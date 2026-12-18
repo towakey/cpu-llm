@@ -961,7 +961,7 @@ multi_object_chain_indexed = (
     and srv.event_compound_topics(chain_after_parse[1]) == ["本"]
     and chain_ato_parse == ("映画", "昨日映画を見たあと本を読んだ")
     and srv.event_compound_topics(chain_ato_parse[1]) == ["本"]
-    and srv.event_compound_topics(chain_companion_parse[1]) == ["本"]
+    and srv.event_compound_topics(chain_companion_parse[1]) == ["友達", "本"]  # flip in #1101: second-clause companion is a truthful involvement key like the place head
     and srv.event_compound_topics(chain_place_parse[1]) == ["家", "本"]  # flip in #1086: second-clause strip extracts the place+object precisely
 )
 chain_write = post("49日前ほうじ茶を飲んで友達と軽食を食べた")
@@ -9444,6 +9444,29 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1101 chain second-clause companion indexing。`昨日映画を見て母と本を読んだ`の第二clause companion`母`は
+# companion stripがindexせずdropしていたため`母の経験は？`denialのwrite-ack lying(scan 13)。
+# recipient/place headと同様にcompanion headもtopicsに追加。第一clause companion(`母と映画を見て…`)は
+# companion extractionのchain-skipと同根で別件backlog。映画/母/本は確立済み。
+import copy as _copy1101
+game1101_saved_index = _copy1101.deepcopy(dict(srv.experience_index))
+game1101_saved_knowledge = _copy1101.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1101_write = post("昨日映画を見て母と本を読んだ")
+game1101_keys = srv.experience_index.get("母") == ["昨日映画を見て母と本を読んだ"] and srv.experience_index.get("本") == ["昨日映画を見て母と本を読んだ"]
+game1101_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1101_saved_index)
+srv.knowledge_index.update(game1101_saved_knowledge)
+game1101_ok = all((
+    game1101_keys,
+    game1101_recall == "昨日映画を見て母と本を読んだ。",
+    game1101_write == "はい。",
+))
+print("game1101_chain_companion_indexing_ok:", game1101_ok)
+
 #1100 intransitive te-form coverage拡張。#1099のパターンで遊んで/働いて/踊って/歌って/笑って/泣いて/起きてを
 # ACTIVITY_TE_ACTIONSに追加——いずれもEVENT_INTRANSITIVE_ACTION_TOPICSにpast form登録済みで
 # stem共有が閉世界deterministic。遊び/働き/踊り/歌/寝/帰りは確立済み。
@@ -17332,6 +17355,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1101_chain_companion_indexing_ok": game1101_ok,
     "game1100_intransitive_teform_coverage_ok": game1100_ok,
     "game1099_intransitive_techain_indexing_ok": game1099_ok,
     "game1098_subordinate_chain_guard_ok": game1098_ok,

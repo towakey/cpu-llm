@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1101: chain second-clause companion indexing
+
+- 問い: `昨日映画を見て母と本を読んだ`の第二clause companion`母`は索引されるか。
+- 発見: scan第13ラウンドで発見——companion strip(#1086)はprefix除去のみでindexせず、`母の経験は？`がdenialになるwrite-ack lying。3chain full indexing/movement-intransitive/nagara+companionは既存開通と確認。
+- 設計: companion strip loopでheadをtopicsに追加——recipient/place headと同じtruthful involvement key設計。
+- 検証: bools false 0、全battery green。母/本両keyでrecall echo。
+- 境界: 第一clause companion(`母と映画を見て本を読んだ`)はcompanion extractionのchain-skipと同根で別件(chain surface内adjunct抽出backlog、要clause分割)。multi-tari(`泳いだり走ったりした`)はhonest-None coverage gap。
+
 ## 2026-12-18 #1100: intransitive te-form coverage拡張
 
 - 問い: #1099のパターンは他のintransitive activityに拡張できるか。

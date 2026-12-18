@@ -9444,6 +9444,24 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1155 past-sequential たら split。`映画を見たら寝た`はpast-sequentialで両句true——
+# remainder past-tense限定でhypothetical conditional(`見たら連絡する`)を構造除外。映画/寝は確立済み。
+import copy as _copy1155
+game1155_saved_index = _copy1155.deepcopy(dict(srv.experience_index))
+game1155_saved_knowledge = _copy1155.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見たら寝た")
+game1155_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1155_saved_index)
+srv.knowledge_index.update(game1155_saved_knowledge)
+game1155_ok = all((
+    game1155_keys == {"映画": ["昨日映画を見た"], "寝": ["寝た"]},
+))
+print("game1155_tara_sequential_split_ok:", game1155_ok)
+
 #1154 concessive connector split。`疲れたのに/が`——concessionはdiscourse構造で両句true。
 # listing`し`は`まだしてない`等の副詞衝突で構造的にunsafeで除外(game792)。疲れ/泳ぎ/映画/母は確立済み。
 import copy as _copy1154
@@ -18983,6 +19001,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1155_tara_sequential_split_ok": game1155_ok,
     "game1154_concessive_listing_split_ok": game1154_ok,
     "game1153_temporal_subordinate_split_ok": game1153_ok,
     "game1152_causal_clause_split_ok": game1152_ok,

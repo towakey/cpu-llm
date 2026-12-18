@@ -4076,6 +4076,11 @@ def parse_event_write(content):
     # with it indistinguishably by surface regex
     if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:のに|が)(?=.)", content.strip()):
         return None
+    # past-sequential たら (`映画を見たら寝た` = after watching, slept — both events true).
+    # the remainder must end in past tense: `明日映画を見たら連絡する` is a hypothetical
+    # condition and splitting it would fabricate a past watching that never happened
+    if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", content.strip()):
+        return None
     # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
     # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
     # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;
@@ -6240,6 +6245,7 @@ def parse_event_write_multi(content):
     split_text = re.sub(r"ている間に(?=.)", "た。", split_text)
     split_text = re.sub(r"でいる間に(?=.)", "だ。", split_text)
     split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:のに|が)(?=.)", "。", split_text)
+    split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", "。", split_text)
     parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
     if len(parts) < 2:
         return None

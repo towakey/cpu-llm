@@ -652,7 +652,8 @@ noun_prefix_parse_ok = all(
         ("昨日またたびを使った", ("またたび", "昨日またたびを使った")),
     )
 )
-movement_chain_rejected = all(srv.parse_event_write(text) is None for text in ("昨日カフェに行ってコーヒーを飲んだ", "昨日駅に行って切符を買った"))
+# #1077でmovement-first object chainの真のmulti-event parse開通: reject pinは意図的flip(#1043 precedent)
+movement_chain_parsed = all(srv.parse_event_write(text) is not None for text in ("昨日カフェに行ってコーヒーを飲んだ", "昨日駅に行って切符を買った"))
 subordinate_topic_rejected = all(srv.parse_event_write(text) is None for text in ("仕事が終わってから映画を見た", "昨日仕事が終わってから映画を見た", "仕事が終わり次第映画を見た"))
 subordinate_chain_kept = srv.parse_event_write("昨日ご飯を食べてから映画を見た") == ("ご飯", "昨日ご飯を食べてから映画を見た") and srv.event_compound_topics("昨日ご飯を食べてから映画を見た") == ["映画"]
 emphasis_parse_ok = all(
@@ -9440,6 +9441,42 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1077 movement-first object chain。`計測館に行って映画を見た` は multi-event parse未対応で
+# explicit reject guardがありhonest-Noneだった。訪問とobject行為の両方がassertされるため
+# destination primary+object compound-indexはtruthful。計測館/映画は確立済みfixture noun。
+import copy as _copy1077
+game1077_saved_index = _copy1077.deepcopy(dict(srv.experience_index))
+game1077_saved_knowledge = _copy1077.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1077_write = post("昨日計測館に行って映画を見た")
+game1077_keys = srv.experience_index.get("計測館") == ["昨日計測館に行って映画を見た"] and "映画" in srv.experience_index
+game1077_dest_recall = post("計測館の経験は？")
+game1077_obj_recall = post("映画の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て計測館に行った")
+game1077_reverse = srv.experience_index.get("映画") == ["昨日映画を見て計測館に行った"] and len([k for k in srv.experience_index if not k.startswith("__")]) == 1
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って泳いだ")
+game1077_intrans = "計測館" in srv.experience_index and "泳ぎ" in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日コーヒーを飲んで映画を見た")
+game1077_objchain = "計測館" not in srv.experience_index and "映画" in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1077_saved_index)
+srv.knowledge_index.update(game1077_saved_knowledge)
+game1077_ok = all((
+    game1077_keys, game1077_reverse, game1077_intrans, game1077_objchain,
+    game1077_dest_recall == "昨日計測館に行って映画を見た。",
+    game1077_obj_recall == "昨日計測館に行って映画を見た。",
+    game1077_write == "はい。",
+))
+print("game1077_movement_object_chain_ok:", game1077_ok)
+
 #1076 location adjunct compound-index+ため-purpose destination。`計測館で映画を見た`/`計測館で泳いだ` は
 # 場所がsurfaceにassertされるのに場所keyから辿れずwrite-ack lying否定していた。`見るため` variantは
 # #1075と同根。計測館/映画は確立済みfixture noun、泳ぎも確立済み。te-form `泳いで` の false positiveは
@@ -15904,7 +15941,7 @@ result = {
     "preference_subject_fact_ok": preference_subject_fact_ok,
     "copulaless_generic_event_rejected": copulaless_generic_event_rejected,
     "noun_prefix_parse_ok": noun_prefix_parse_ok,
-    "movement_chain_rejected": movement_chain_rejected,
+    "movement_chain_parsed": movement_chain_parsed,
     "subordinate_topic_rejected": subordinate_topic_rejected,
     "subordinate_chain_kept": subordinate_chain_kept,
     "emphasis_parse_ok": emphasis_parse_ok,
@@ -16486,6 +16523,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1077_movement_object_chain_ok": game1077_ok,
     "game1076_location_compound_index_ok": game1076_ok,
     "game1075_purpose_destination_compound_index_ok": game1075_ok,
     "game1074_intransitive_tari_write_ok": game1074_ok,

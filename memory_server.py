@@ -2999,6 +2999,47 @@ EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE = re.compile(
 )
 
 
+EVENT_MOVEMENT_OBJECT_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+)
+
+
+def parse_movement_object_chain_write(normalized):
+    # movement-first object chains (`計測館に行って映画を見た`): two events in one surface —
+    # the visit is asserted as strongly as the object action. mirror the movement-intransitive
+    # chain: primary key is the destination, the object becomes a compound retrieval key
+    match = EVENT_MOVEMENT_OBJECT_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    topic = match.group("topic")
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
+        return None
+    # a quantity leading the second-clause object (`行って3回切符を買った`) is the action's
+    # count adjunct, not part of the noun — chain-internal quantity semantics is unsupported,
+    # so reject rather than indexing the fused `3回切符` non-word behind a false ack
+    if re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間|分間|分|個|本|枚|冊|杯)", match.group("object")):
+        return None
+    event = (
+        time_word
+        + event_adjunct_from_match(match)
+        + topic
+        + match.group("particle")
+        + match.group("movement_action")
+        + match.group("object")
+        + "を"
+        + match.group("action")
+    )
+    return topic, event
+
+
 def parse_movement_intransitive_chain_write(normalized):
     match = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(normalized)
     if not match:
@@ -4459,10 +4500,9 @@ def _parse_event_write_impl(content):
     # reject the delimiter-less form rather than fusing it into `週末映画`
     if re.match(r"^週末(?![に、は])", normalized):
         return None
-    # movement + object chains (`カフェに行ってコーヒーを飲んだ`) need true multi-event parsing;
-    # reject them instead of letting the place regex swallow the movement clause into the topic
-    if re.search(r"(?:に|へ)(?:行って|来て|帰って|向かって)[^。]*を", normalized):
-        return None
+    # movement + object chains (`カフェに行ってコーヒーを飲んだ`) now parse as true multi-event
+    # writes in parse_movement_object_chain_write — the destination keys primary and the object
+    # compound-indexes, so the old reject guard would only shadow coverage
     # contrastive/causal trailing clauses (`見たけどつまらなかった`/`見たので疲れた`) fuse the
     # trailing clause into the stored event surface. clause semantics is unsupported, so reject.
     # `から`/`し` are intentionally not here: causal `疲れたから寝た` chains are supported memory
@@ -5459,6 +5499,9 @@ def _parse_event_write_impl(content):
     movement_intransitive_chain = parse_movement_intransitive_chain_write(normalized)
     if movement_intransitive_chain:
         return movement_intransitive_chain
+    movement_object_chain = parse_movement_object_chain_write(normalized)
+    if movement_object_chain:
+        return movement_object_chain
     negative = parse_negative_event_write(normalized, content)
     if negative:
         return negative
@@ -9997,6 +10040,9 @@ def _event_compound_topics_core(event):
     # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
     # index the full surface under each chained topic so no event is silently lost;
     # counts/dates stay single because the surface is one utterance
+    movement_object = re.search(r"(?:に|へ)(?:" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへでと、。]{1,15})を", event)
+    if movement_object:
+        return [movement_object.group("object")]
     boundary = event.find("を")
     if boundary < 0:
         movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)

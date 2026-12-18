@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1091: adjunct substitution correction
+
+- 問い: `昨日母に手紙を送った`後の`いや、父に手紙を送った`は訂正として機能するか。
+- 発見: scan第8ラウンドでsystematicなcorrection-integrity failure class——recipient/place/companion訂正全般がindependent write化し、ack(`はい。`)を返しながら訂正対象memoryが生存するcorrection-ack without effect。object_replace pathは`vo_topic != topic_for_event(adjacent)`を要求し、same-objectのadjunct訂正はどのpathにも乗らない。
+- 設計: 同object+同actionでadjunctのみ異なる訂正inputを新kind`adjunct_replace`としてsurface rewrite(prefix+object+を+new_adjunct+action)。両adjunct非空かつquantity不含に限定——empty側は意味変更、quantity側は専用correction pathの管轄。canonical surfaceのaction segment先頭にold adjunctが残るためstrip必須(初版は連結bug`父に母に`)。reindexはreplace_experience_event_surfaceのcompound reindexに乗る。
+- 検証: 1691 bools false 0、全battery green。recipient/place/companion訂正が正しくrewrite+reindexされ、旧recipient queryはhonest-None、新recipient exact/recall開通。quantity guard/action mismatch guard両通過。
+- 境界: objectless adjunct訂正(`いや、家で見た`)はobject不在でsubstitution判定できず残件(input inheritance設計と絡む)。same-adjunct繰り返し訂正はtimeless duplicate writeになるpre-existing挙動。chain/複合eventへの adjunct訂正は対象外(単一clause canonicalのみ)。
+
 ## 2026-12-18 #1090: negative nagara chain write
 
 - 問い: `昨日走りながら音楽を聞かなかった`/`聞いていない`がhonest-None rejectだった(write coverage gap)。

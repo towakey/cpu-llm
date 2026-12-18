@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1168: chained movement destination extraction
+
+- 問い: chain第二clauseがmovementの場合(`映画を見て計測館に行った`)のdestination無索引write-ack lyingをclosureできるか。
+- 発見: scan 98——write acksするのに`計測館の経験は？`/`計測館に行った？`全不通。raw_topics抽出が第二`を`前提でmovement clause(に/へ destination)には構造的に不通。movement-first chain(`計測館に行って映画を見た`)は既存開通で非対称だった。
+- 設計: chain segment内の`て/で/たり`connective後続の`Xに/へ+movement verb`からhead抽出——companion strip(#1101流用)とmain_topic重複除外。charsetがと/でを除外するのでfalse positive構造防御。
+- 検証: 1768 bools false 0、全battery green。plain chain/standalone movement/2件目object無退行。game1077 pin意図的flip——1key期待がまさに本修正対象のwrite-ack lyingをcodifyしていた。
+- 境界: 3clause chainの途中movement、zuni/nagara内movementは未検証——scan観察点。
+
 ## 2026-12-18 #1167: nakya place/quantity fusion strip
 
 - 問い: nakya frameのplace/quantity fusion(`計測館で泳がなきゃ`/`3時間泳がなきゃ`)のfake key corruptionを除去できるか。

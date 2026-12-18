@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1168 chained movement destination extraction。`映画を見て計測館に行った`のdestination無索引
+# write-ack lying——raw_topicsが第二を前提でmovement clauseには不通。映画/計測館/駅/本/母は確立済み。
+import copy as _copy1168
+game1168_saved_index = _copy1168.deepcopy(dict(srv.experience_index))
+game1168_saved_knowledge = _copy1168.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と映画を見て計測館に行った")
+game1168_a_echo = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て駅に行った")
+game1168_b_echo = post("駅の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1168_c_echo = post("本の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行った")
+game1168_d_echo = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1168_saved_index)
+srv.knowledge_index.update(game1168_saved_knowledge)
+game1168_ok = all((
+    "映画" in game1168_a_echo and "計測館に行った" in game1168_a_echo,
+    "駅に行った" in game1168_b_echo,
+    "本を読んだ" in game1168_c_echo,
+    "昨日計測館に行った" in game1168_d_echo,
+))
+print("game1168_chained_movement_destination_ok:", game1168_ok)
+
 #1167 nakya place/quantity fusion strip。desire(#1166)と同class——`計測館で泳がなきゃ`の
 # `計測館で`/`3時間`/`駅で本`fake key write-ack lying。strip順序で`家で寝なきゃ`coverage gain。
 # 泳ぎ/寝/本/計測館/家/駅/牛乳は確立済み。
@@ -12297,7 +12330,9 @@ game1077_obj_recall = post("映画の経験は？")
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日映画を見て計測館に行った")
-game1077_reverse = srv.experience_index.get("映画") == ["昨日映画を見て計測館に行った"] and len([k for k in srv.experience_index if not k.startswith("__")]) == 1
+# pin flip: the 1-key expectation codified the very write-ack lying #1168 closes — the surface
+# asserts `計測館に行った`, so the destination must index. now 2 keys (映画 primary + 計測館)
+game1077_reverse = srv.experience_index.get("映画") == ["昨日映画を見て計測館に行った"] and srv.experience_index.get("計測館") == ["昨日映画を見て計測館に行った"]
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日計測館に行って泳いだ")
@@ -19372,6 +19407,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1168_chained_movement_destination_ok": game1168_ok,
     "game1167_nakya_place_quantity_strip_ok": game1167_ok,
     "game1166_desire_place_quantity_strip_ok": game1166_ok,
     "game1165_nakya_stem_topic_ok": game1165_ok,

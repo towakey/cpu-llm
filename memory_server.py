@@ -11572,6 +11572,14 @@ def _event_compound_topics_core(event):
                 continue
             if first_place != main_topic and first_place not in topics:
                 topics.append(first_place)
+    # chained movement destination (`映画を見て計測館に行った`): the raw_topics extraction keys
+    # on a second を, which movement clauses never carry — the destination was completely
+    # unindexed and `計測館の経験は？` denied a memory the surface asserts (write-ack lying).
+    # the に/へ head before a movement verb inside a chain segment is always the destination
+    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|帰っ|帰り|出かけ|向かっ|来)", action):
+        chain_dest = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", chain_dest)
+        if chain_dest and chain_dest != main_topic and chain_dest not in topics:
+            topics.append(chain_dest)
     chain_parts = chained_intransitive_action_parts(action)
     if chain_parts and chain_parts[3] and not transport_compound_chain_parts(chain_parts):
         chain_topic = chain_parts[0]

@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1097 chain object correction。`昨日映画を見て本を読んだ`後の`いや、雑誌を読んだ`はchain surfaceが単一
+# object/action pairにparseできずobject_replace不通でindependent write化し、撤回されたclauseが生存する
+# correction-ack without effectだった(#1090 scan検出のdesign-level残件)。chain内で訂正actionを持つ
+# clauseが一意のとき、そのclause内objectをsubstitution——non-final clauseはte-formで終端actionと
+# 一致しないため一意性は自然に担保される。rewriteはevent_rewriteでcompound reindexに乗る。
+# 映画/本/雑誌/計測館/短篇映画は確立済み。
+import copy as _copy1097
+game1097_saved_index = _copy1097.deepcopy(dict(srv.experience_index))
+game1097_saved_knowledge = _copy1097.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1097_corr = post("いや、雑誌を読んだ")
+game1097_keys = srv.experience_index.get("雑誌") == ["昨日映画を見て雑誌を読んだ"] and "本" not in srv.experience_index
+game1097_echo = post("昨日雑誌を読んだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+post("いや、短篇映画を見た")
+game1097_movement = srv.experience_index.get("短篇映画") == ["昨日計測館に行って短篇映画を見た"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1097_saved_index)
+srv.knowledge_index.update(game1097_saved_knowledge)
+game1097_ok = all((
+    game1097_keys, game1097_movement,
+    game1097_echo == "昨日映画を見て雑誌を読んだ。",
+    game1097_corr == "はい。",
+))
+print("game1097_chain_object_correction_ok:", game1097_ok)
+
 #1096 quantity+adjunct simultaneous correction。`昨日2時間計測館で映画を見た`後の`いや、3時間家で映画を見た`は
 # canonical surfaceがquantityをaction segment内に持つためaction比較が不一致でskipされindependent write化
 # していた(scan 10、lying-adjacent)。base actionをleading duration/length quantity moduloで比較し、
@@ -17202,6 +17233,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1097_chain_object_correction_ok": game1097_ok,
     "game1096_qty_adjunct_correction_ok": game1096_ok,
     "game1095_restatement_correction_noop_ok": game1095_ok,
     "game1094_bare_da_verb_past_guard_ok": game1094_ok,

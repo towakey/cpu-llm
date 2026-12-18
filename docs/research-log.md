@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1097: chain object correction
+
+- 問い: `昨日映画を見て本を読んだ`後の`いや、雑誌を読んだ`はchain内clauseを訂正できるか(#1090 scanで検出したdesign-level残件)。
+- 発見: chain surfaceは単一object/action pairにparseできずobject_replace不通でindependent write化、撤回されたclauseが生存するcorrection-ack without effect。clause分割はte/で接続境界で可能——object charsetから`て`を除けば`([^をはがにへでとて、。]{1,15})をACTION`でclause objectが取れる。
+- 設計: 訂正actionを持つclauseがchain内で一意のとき、そのclause内objectをsubstitutionしてevent_rewrite(compound reindexに乗り旧object keyも除去)。non-final clauseはte-formで終端actionと一致しないため一意性は自然に担保される。negative chain/time付き訂正inputは対象外。
+- 検証: 1697 bools false 0、全battery green。object chain/movement-first chain両開通、echoは訂正済みsurface verbatim、単一clause object_replaceは無傷。
+- 境界: 3+ chainの中間clause訂正(te-form action同士の一致)は未対応。chain adjunct/recipient訂正は別設計。zuni/nagara chainはnegative/subordinate構造で対象外。
+
 ## 2026-12-18 #1096: quantity+adjunct simultaneous correction
 
 - 問い: `昨日2時間計測館で映画を見た`後の`いや、3時間家で映画を見た`(quantity+adjunct同時訂正)は正しく適用されるか。

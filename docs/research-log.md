@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1151: bare eval adjective adjacent帰属
+
+- 問い: bare eval adjective write(`面白かった`/`つまらなかった` standalone)をcorrectにroutingできるか。
+- 発見: scan 61-A——polarity非対称corruption。negative`つまらなかった`はnegative frameの`なかった`形状に誤matchし自己key fake event化(`{'つまらなかった': ['つまらなかった']}`、如何なるqueryからも到達不能——write-ack lying)、positive`面白かった`はhonest-None。`昨日映画を見たけどつまらなかった`の複文でも同corruption。
+- 設計: write-adjacent event topicへのeval帰属——bare evalは隣接eventの評価という会話構造を利用しexplicit-topic eval memory path(`映画は面白かった`)へconverge。疲れたはfirst-person experiential stateでintransitive frame所有のためexclude。adjacency無しはreferent不備でhonest-None維持。
+- 検証: 1751 bools false 0、全battery green。両極開通、standalone honest-None、疲れた/eval訂正/けど複文(自動で時間prefix付きeval化)全て正解。
+- 境界: adjacency is write-adjacent設計のため非隣接eventへのbare evalは届かない。複数adjacent candidate時の選択は最後write固定。
+
 ## 2026-12-18 #1150: negative長期duration fake object guard
 
 - 問い: negative長期duration(`昨日3日間走らなかった`)のfake object corruptionを除去できるか。

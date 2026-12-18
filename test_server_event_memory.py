@@ -9444,6 +9444,45 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1151 bare eval adjective adjacent帰属。bare`つまらなかった`がnegative frame経由で自己key
+# fake event化(write-ack lying)、positiveはhonest-Noneだった非対称を、write-adjacent topicへの
+# eval帰属で両極開通。疲れたはintransitive所有でexclude。映画/疲れは確立済み。
+import copy as _copy1151
+game1151_saved_index = _copy1151.deepcopy(dict(srv.experience_index))
+game1151_saved_knowledge = _copy1151.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+game1151_neg = post("つまらなかった")
+game1151_neg_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+game1151_pos = post("面白かった")
+game1151_pos_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1151_bare = post("つまらなかった")
+game1151_bare_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日疲れた")
+game1151_tsukare_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1151_saved_index)
+srv.knowledge_index.update(game1151_saved_knowledge)
+game1151_ok = all((
+    game1151_neg == "はい。",
+    game1151_neg_keys == {"映画": ["昨日映画を見た", "映画はつまらなかった"]},
+    game1151_pos == "はい。",
+    game1151_pos_keys == {"映画": ["昨日映画を見た", "映画は面白かった"]},
+    game1151_bare != "はい。",
+    game1151_bare_keys == {},
+    game1151_tsukare_keys == {"疲れ": ["昨日疲れた"]},
+))
+print("game1151_bare_eval_attachment_ok:", game1151_ok)
+
 #1150 negative長期duration fake object guard。negative intransitive frameはquantity slot無しで
 # `昨日3日間走らなかった`が`3日間を` fake object corrupt——honest-None化。走り/映画は確立済み。
 import copy as _copy1150
@@ -18850,6 +18889,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1151_bare_eval_attachment_ok": game1151_ok,
     "game1150_negative_longduration_guard_ok": game1150_ok,
     "game1149_dayweek_duration_ok": game1149_ok,
     "game1148_multiwrite_eval_correction_ok": game1148_ok,

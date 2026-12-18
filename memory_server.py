@@ -4527,6 +4527,30 @@ def _parse_event_write_impl(content):
     if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    # bare eval adjective write (`面白かった`/`つまらなかった` standalone): the user is
+    # evaluating the write-adjacent event — negative forms otherwise corrupt into self-keyed
+    # fake events through the negative frames (`つまらなかった` keyed under itself, reachable
+    # by nothing — write-ack lying) while positive forms fell honest-None. attaching the eval
+    # to the adjacent event's topic converges both polarities onto the explicit-topic eval
+    # memory path (`映画は面白かった`). 疲れた is excluded — it is a first-person experiential
+    # state owned by the intransitive frame, not an evaluation of the adjacent event. without
+    # adjacency the eval has no referent and stays honest-None
+    bare_eval_write = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:。)?", normalized)
+    # exclamation-class evals stay honest-None even with adjacency: bare `よかった` is the
+    # relief exclamation, `微妙だった`/`最高だった`/`やばかった` are general outcome reactions —
+    # none reliably predicates the adjacent event's content quality (game775/793 pins). the
+    # attachment set is the content-eval adjectives only, where object-evaluation is the
+    # dominant reading
+    bare_eval_exclamations = (
+        "よかった", "良かった", "よくなかった", "良くなかった", "微妙だった", "最高だった",
+        "最悪だった", "やばかった", "ひどかった", "無事だった", "無事ではなかった",
+    )
+    if bare_eval_write and bare_eval_write.group("adj") != "疲れた" and bare_eval_write.group("adj") not in bare_eval_exclamations:
+        if DISCOURSE_WRITE_ADJACENT_EVENT:
+            be_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+            if be_topic:
+                return be_topic, be_topic + "は" + bare_eval_write.group("adj")
+        return None
     # event-topic は before a destination (`2次会はカラオケに行った`): the は is contrastive
     # topic marking, but semantically the event noun is the occasion (`2次会で`). closed party/
     # gathering nouns only — open conversion would rewrite real subjects. without this the write

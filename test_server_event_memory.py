@@ -962,7 +962,7 @@ multi_object_chain_indexed = (
     and chain_ato_parse == ("映画", "昨日映画を見たあと本を読んだ")
     and srv.event_compound_topics(chain_ato_parse[1]) == ["本"]
     and srv.event_compound_topics(chain_companion_parse[1]) == ["本"]
-    and srv.event_compound_topics(chain_place_parse[1]) == []  # chain surfaceはclause混在のためloc抽出対象外(#1076)
+    and srv.event_compound_topics(chain_place_parse[1]) == ["家", "本"]  # flip in #1086: second-clause strip extracts the place+object precisely
 )
 chain_write = post("49日前ほうじ茶を飲んで友達と軽食を食べた")
 srv.memory_state = None
@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1086 chain第二clause adjunct-prefix strip。`昨日映画を見て母に手紙を送った`の第二clause object
+# candidate `母に手紙`がparticle含有でskipされ、真のobject `手紙`がwrite ackの裏で無索引だった
+# (write-ack lying)。prefix stripで真のobjectを抽出し、で-place prefix(`計測館で本`)はplace自体も
+# truthful keyへ(chain surfaceはloc抽出がskipされるため第二clause placeはここでしか索引されない)。
+# `駅で切符`は従来fragment全体rejectだったがstripで`駅`+`切符`両方正しく索引される。映画/手紙/本/母/
+# 計測館は確立済み。本は新規だがobject fixtureとして既出の可能性——grep確認済み(使用済みなら確立noun)。
+import copy as _copy1086
+game1086_saved_index = _copy1086.deepcopy(dict(srv.experience_index))
+game1086_saved_knowledge = _copy1086.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1086_write = post("昨日映画を見て母に手紙を送った")
+game1086_recipient_object = srv.experience_index.get("手紙") == ["昨日映画を見て母に手紙を送った"]
+game1086_recipient_kept = srv.experience_index.get("母") == ["昨日映画を見て母に手紙を送った"]
+game1086_recall = post("手紙の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て計測館で本を読んだ")
+game1086_place_object = srv.experience_index.get("本") == ["昨日映画を見て計測館で本を読んだ"] and srv.experience_index.get("計測館") == ["昨日映画を見て計測館で本を読んだ"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1086_simple_kept = srv.experience_index.get("本") == ["昨日映画を見て本を読んだ"] and "計測館" not in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1086_saved_index)
+srv.knowledge_index.update(game1086_saved_knowledge)
+game1086_ok = all((
+    game1086_recipient_object, game1086_recipient_kept, game1086_place_object, game1086_simple_kept,
+    game1086_recall == "昨日映画を見て母に手紙を送った。",
+    game1086_write == "はい。",
+))
+print("game1086_chain_second_clause_adjunct_strip_ok:", game1086_ok)
+
 #1085 scan第4ラウンドのwrite-ack lying 2件修正。(1)nagara/zuni chain surfaceのplace adjunct——
 # chain-skip regexが`で+stem+ながら+object+を`をlooseに誤matchしloc抽出がskipされていた。
 # nagara/zuniはsingle-occurrence+one adjunct zoneなのでchain-skipをexempt。(2)chained transfer
@@ -9469,7 +9503,7 @@ game1085_te_fragment_nofalse = "見て母" not in srv.experience_index
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日映画を見てから家で本を読んだ")
-game1085_real_chain_skip_kept = "家" not in srv.experience_index
+game1085_real_chain_skip_kept = srv.experience_index.get("家") == ["昨日映画を見てから家で本を読んだ"]  # flip in #1086: precise second-clause strip supersedes the whole-surface loc skip
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1085_saved_index)
@@ -16807,6 +16841,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1086_chain_second_clause_adjunct_strip_ok": game1086_ok,
     "game1085_chain_compound_extraction_ok": game1085_ok,
     "game1084_adjunct_tari_write_ok": game1084_ok,
     "game1083_zuni_chain_write_ok": game1083_ok,

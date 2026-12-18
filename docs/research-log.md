@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1078: companion compound-index+single-と list split(母と映画を見た)
+
+- 問い: companionがsurfaceにassertされるのに`母の経験は？`否定するwrite-ack lyingと、2-element noun-listのfusionを解消できるか。
+- 設計: companion adjunctをcompound key化(person keyは`母が来た`で既存design)。single-と splitはcompanion-first guardが既にdisambiguationを担うため>=1へ緩和。
+- root発見: yes/no plan queryのreverse mapがlast-write-winsでcompound key存在時にprimary誤認。topic_for_eventで修正。
+- pin更新3件: game996意図的flip、movement_extendedはrecall truncationでexact query検証へ。truncationはmemory存在するのでlyingではない。
+- 検証: game1078 fixture。event suite 1678 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1078/id992
+- 境界: recipient/source、transport destination generalization、`計測館ま` fusion corruption、ながら/ずに chain、person recall truncation設計、design-level各件は残る。
+
 ## 2026-12-18 #1077: movement-first object chain(計測館に行って映画を見た)
 
 - 問い: explicit reject guardでhonest-None化されていたmovement-first object chainを真のmulti-event parseで開通できるか。

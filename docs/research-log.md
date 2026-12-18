@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1073: postposed wo-drop suru quantity reorder(昨日確認3回した)
+
+- 問い: `確認3回した`(wo-drop suru+postposed quantity)のwrite corruptionを解消できるか。
+- 発見: write-ack lying scanで3件のcorruption候補を発見。本件はdigit-split object化(`確認3を回した`)または fake topic fusion(`確認2時間`)でrecall全否定。
+- 設計: meaning-preserving reorder系第4弾。quantityをsuru noun前hoistでcanonical `3回確認した`へ。#1071と同じdigit-split guard。negative countはcanonical honest rejectへ収束。
+- scan残り2件はbacklog: purpose-form movementのdestination compound-index欠落(`映画を見に計測館に行った`が`計測館の経験は？`否定)、intransitive たり-form fake topic(`泳いだり`)。
+- 検証: game1073 fixture(deepcopy isolation)。event suite 1673 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1073/id987
+- 境界: scan残り2件、count lifecycle根本、pre-object counter ambiguity、negative count movement write、leniency再評価、design-level各件は残る。
+
 ## 2026-12-18 #1072: count query metadata truth照合(inverted truthfulness修正)
 
 - 問い: count correction後に真のcountを名指しするobject exact queryがdenialされる逆転を解消できるか。

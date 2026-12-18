@@ -3425,7 +3425,10 @@ def parse_negative_suru_write(normalized):
         if not suru:
             continue
         time_word = negative_write_time(suru)
-        if suru.groupdict().get("quantity"):
+        quantity = suru.groupdict().get("quantity") or ""
+        # strict duration only: length/counter/count negative suru scope is undefined —
+        # honest fallback rather than a quantity memory no query can scope correctly
+        if quantity and (not TIME_DURATION_QUANTITY_FULL_RE.fullmatch(quantity) or malformed_quantity_numeral(quantity)):
             return None
         # invalid/vague time rejects, but timeless is fine — object-negative writes accept
         # timeless (`宿題をやってない`) and suru negatives are the same negative-completion shape
@@ -3447,7 +3450,7 @@ def parse_negative_suru_write(normalized):
             return None
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
-        event = time_word + event_adjunct_from_match(suru) + topic + negative_action
+        event = time_word + event_adjunct_from_match(suru) + quantity + topic + negative_action
         return topic, event
     return None
 
@@ -3502,9 +3505,9 @@ def parse_negative_event_write(content, raw_content=None):
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
-        quantity_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized) or parse_negative_object_event_write(normalized)
+        quantity_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized) or parse_negative_object_event_write(normalized) or parse_negative_suru_write(normalized)
         if quantity_negative:
-            quantity_parts = movement_event_action_parts(quantity_negative[0], quantity_negative[1]) or intransitive_event_action_parts(quantity_negative[0], quantity_negative[1]) or object_event_action_parts(quantity_negative[0], quantity_negative[1])
+            quantity_parts = movement_event_action_parts(quantity_negative[0], quantity_negative[1]) or intransitive_event_action_parts(quantity_negative[0], quantity_negative[1]) or object_event_action_parts(quantity_negative[0], quantity_negative[1]) or suru_event_action_parts(quantity_negative[0], quantity_negative[1])
             negative_quantity = split_event_action_quantity(quantity_parts[0] if quantity_parts else "")[0] or split_event_action_quantity(quantity_parts[1] if quantity_parts else "")[0]
             if negative_quantity and wellformed_full_quantity(negative_quantity, TIME_DURATION_QUANTITY_FULL_RE):
                 return quantity_negative

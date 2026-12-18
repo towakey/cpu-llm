@@ -8656,14 +8656,31 @@ def parse_event_correction(content):
                         # capture crosses the connective in tari chains (`見たり本` captured as
                         # the object) and the substitution deletes the first clause while
                         # doubling the を (`映画を雑誌を読んだりした`) — semantic corruption
-                        clause_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)([^をはがにへでとて、。]{1,15})を" + action_esc, chain_rest))
+                        # te/past stem sharing: the correction input is past-form (`読んだ`) but
+                        # non-final chain clauses are te-form (`読んで`) — the full-action match
+                        # only ever reached the final clause, so corrections targeting first/
+                        # middle clauses fell to independent writes with the retracted clause
+                        # alive (correction-ack without effect). te-form and past share the
+                        # euphonic stem exactly (`読ん+で`/`読ん+だ`), so matching the stem with
+                        # an inflection-boundary lookahead covers every clause position. the
+                        # object substitution itself is position-independent, and uniqueness
+                        # still guards homophone stems across clauses
+                        clause_stem = re.sub(r"(?:ました|た|だ)$", "", vo_parts[1])
+                        stem_esc = re.escape(clause_stem) if clause_stem else action_esc
+                        clause_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)([^をはがにへでとて、。]{1,15})を" + stem_esc + r"(?=[てでただ])", chain_rest))
                     if len(clause_matches) == 1 and clause_matches[0].group(1) != vo_topic:
                         cm = clause_matches[0]
                         chain_new_rest = chain_rest[:cm.start(1)] + vo_topic + chain_rest[cm.end(1):]
                         chain_new = event_time_prefix(adjacent) + chain_new_rest
                         dates = sorted(event_date_counts(adjacent))
                         target_date = dates[-1] if dates else None
-                        return "event_rewrite", topic_for_event(adjacent) or "", adjacent, chain_new, target_date
+                        # first-clause substitution changes the surface's PRIMARY object —
+                        # replace_experience_event_surface only maintains compound keys, so
+                        # without a rekey the corrected memory stays filed under the retracted
+                        # object and every query on the new object denies it (write-ack lying
+                        # from a correction). same extra-element pattern as token_rewrite
+                        rekey = vo_topic if cm.start(1) == 0 else None
+                        return "event_rewrite", topic_for_event(adjacent) or "", adjacent, chain_new, target_date, rekey
             elif "を" in adjacent and vo_topic == topic_for_event(adjacent):
                 # adjunct substitution correction (`昨日母に手紙を送った` → `いや、父に手紙を送った`):
                 # same object+action but a different adjunct restates the event with the adjunct
@@ -12784,8 +12801,16 @@ def latest_user_memory_text(messages):
                         experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = old_dates
                         save_experience_index(experience_index)
                 elif kind == "event_rewrite":
-                    _, topic, event, new_event, _target_date = event_correction
-                    replace_experience_event_surface(topic, event, new_event)
+                    rekey_target = event_correction[5] if len(event_correction) > 5 else None
+                    _, topic, event, new_event, _target_date = event_correction[:5]
+                    if replace_experience_event_surface(topic, event, new_event) and rekey_target and rekey_target != topic:
+                        old_bucket = experience_index.get(topic, [])
+                        if new_event in old_bucket:
+                            old_bucket.remove(new_event)
+                            if not old_bucket:
+                                experience_index.pop(topic, None)
+                            experience_index.setdefault(rekey_target, []).append(new_event)
+                            save_experience_index(experience_index)
                 elif kind == "token_rewrite":
                     # subject/clock corrections can remove the very token the event is indexed
                     # under (`母じゃなくて父だった` leaves `昨日父が来た` filed under 母) — without

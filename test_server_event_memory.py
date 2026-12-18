@@ -9444,6 +9444,46 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1112 chain correction te/past stem bridging+first-clause rekey。訂正inputはpast-formだが
+# chain non-final clauseはte-form——full-action matchは終端clauseにしか届かずfirst/middle clause
+# 訂正はindependent write化+撤回clause生存のcorrection-ack without effectだった。te/pastは
+# euphonic stemを共有(読ん+で/読ん+だ)するためstem+inflection境界lookaheadで全clause位置開通。
+# 第一clause置換はprimary object変更のためrekey(token_rewrite precedent)——旧object bucketに
+# 残るとquery denialのwrite-ack lying。映画/本/雑誌/手紙は確立済み。
+import copy as _copy1112
+game1112_saved_index = _copy1112.deepcopy(dict(srv.experience_index))
+game1112_saved_knowledge = _copy1112.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1112_cl1 = post("いや、雑誌を見た")
+game1112_cl1_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1112_cl1_recall = post("雑誌の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んで手紙を書いた")
+game1112_mid = post("いや、雑誌を読んだ")
+game1112_mid_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1112_final = post("いや、雑誌を読んだ")
+game1112_final_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1112_saved_index)
+srv.knowledge_index.update(game1112_saved_knowledge)
+game1112_ok = all((
+    game1112_cl1 == "はい。",
+    game1112_cl1_keys == ["本", "雑誌"],
+    game1112_cl1_recall == "昨日雑誌を見て本を読んだ。",
+    game1112_mid == "はい。",
+    game1112_mid_keys == ["手紙", "映画", "雑誌"],
+    game1112_final == "はい。",
+    game1112_final_keys == ["映画", "雑誌"],
+))
+print("game1112_chain_stem_bridging_ok:", game1112_ok)
+
 #1111 zuni main-clause adjunct slot。`映画を見ずに母と寝た`でcompanionが主clause所属なのに
 # ずに後にslotがなくwrite honest-None化していたcoverage gap。#1106 nagaraと同型のcanonical位置
 # verbatim挿入。映画/母/寝は確立済み。
@@ -17639,6 +17679,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1112_chain_stem_bridging_ok": game1112_ok,
     "game1111_zuni_mainadjunct_ok": game1111_ok,
     "game1110_time_correction_restatement_ok": game1110_ok,
     "game1109_movement_chain_adjunct_ok": game1109_ok,

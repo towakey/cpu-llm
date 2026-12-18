@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1112: chain correction te/past stem bridging+first-clause rekey
+
+- 問い: chain surfaceの非終端clauseへのobject訂正(`いや、雑誌を見た`/`いや、雑誌を読んだ` on first/middle clause)は届くか。
+- 発見: systematic gap——訂正inputはpast-form、chain non-final clauseはte-formでfull-action matchが終端clauseにしか届かず、first/middle clause訂正はindependent write化+撤回clause生存のcorrection-ack without effect(scan 16/17で再発確認)。te-form/pastはeuphonic stemを共有する(読ん+で/読ん+だ)ためstem+inflection境界lookaheadで全clause位置が開通。副次発見: 第一clause置換はprimary object変更だがreplace_experience_event_surfaceはcompound keyのみでrekeyしないため、旧object bucketに残りquery denialのwrite-ack lying化。
+- 設計: stem bridgingは`読んだ`→stem`読ん`+lookahead`(?=[てでただ])`——object substitution自体は位置独立でuniqueness guardは既存。rekeyはtoken_rewrite precedentの6要素目——substitutionがchain先頭(cm.start(1)==0)の時のみvo_topicへ。
+- 検証: 1712 bools false 0、全battery green。first/middle/final/tari全clause位置で正しいrewrite+reindex、雑誌bucket移動確認。
+- 境界: chain targetへのadjunct訂正(`いや、父と映画を見た`——object同じでadjunctのみ異なる)は別机制必要で残件。homophone stem跨ぎはuniqueness guardでhonest fallthrough。
+
 ## 2026-12-18 #1111: zuni main-clause adjunct slot
 
 - 問い: `映画を見ずに母と寝た`(main-clause adjunct付きzuni chain)はwriteされるか。

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1072: count query metadata truth照合(inverted truthfulness修正)
+
+- 問い: count correction後に真のcountを名指しするobject exact queryがdenialされる逆転を解消できるか。
+- 発見: count correctionはmetadata countをretuneするがsurfaceのinfix化石countは残る。object frameのstrict count照合が化石のみを見ていたため、真のcount queryがdenial、化石count queryがechoする inverted truthfulness。
+- 設計: count×count照合でmetadata truth count一致でもpass。uncorrectedはmetadata==化石で不変、wrong countはstrict維持、化石queryは真値render echo(leniency整合)。
+- 検証: game1072 fixture(deepcopy isolation)。event suite 1672 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1072/id986
+- 境界: count lifecycle根本(surface化石countのrewrite設計——実害は解消)、pre-object counter ambiguity、negative count movement write、intransitive/suru positive query quantity leniency再評価、design-level各件は残る。
+
 ## 2026-12-18 #1071: ni-drop topic-quantity fusion(昨日測時台2時間行った)
 
 - 問い: `測時台2時間行った`(particle無し+quantity)のfake destination noun corruptionを解消できるか。

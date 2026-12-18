@@ -9440,6 +9440,61 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1070 count removal correction。`昨日3回走った`→`いや、走った` がtimeless junk duplicateを
+# 書いていたcorruptionを、count=1 reset(bare occurrenceへのjustified broadening)へ。
+# count additionは全frame既存開通を確認済み。走り/映画/計測館/確認は確立済みfixture/lexicon noun。
+import copy as _copy1070
+game1070_saved_index = _copy1070.deepcopy(dict(srv.experience_index))
+game1070_saved_knowledge = _copy1070.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回走った")
+game1070_intrans_ack = post("いや、走った")
+game1070_intrans_state = srv.experience_index.get("走り") == ["昨日3回走った"] and srv.experience_index.get("__counts__", {}).get("昨日3回走った") == 1
+game1070_intrans_recall = post("走りの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回映画を見た")
+game1070_object_ack = post("いや、映画を見た")
+game1070_object_state = srv.experience_index.get("映画") == ["昨日映画を3回見た"] and srv.experience_index.get("__counts__", {}).get("昨日映画を3回見た") == 1
+game1070_object_recall = post("映画の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回計測館に行った")
+game1070_movement_ack = post("いや、計測館に行った")
+game1070_movement_state = srv.experience_index.get("計測館") == ["昨日3回計測館に行った"] and srv.experience_index.get("__counts__", {}).get("昨日3回計測館に行った") == 1
+game1070_movement_recall = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回確認した")
+game1070_suru_ack = post("いや、確認した")
+game1070_suru_state = srv.experience_index.get("確認") == ["昨日3回確認した"] and srv.experience_index.get("__counts__", {}).get("昨日3回確認した") == 1
+game1070_suru_recall = post("確認の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回走った")
+game1070_corr5 = post("いや、5回走った")
+game1070_corr5_state = srv.experience_index.get("__counts__", {}).get("昨日3回走った") == 5
+game1070_corr5_recall = post("走りの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走った")
+game1070_addition_state = post("いや、3回走った") == "はい。" and srv.experience_index.get("__counts__", {}).get("昨日走った") == 3
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1070_saved_index)
+srv.knowledge_index.update(game1070_saved_knowledge)
+game1070_ok = all((
+    game1070_intrans_state, game1070_object_state, game1070_movement_state, game1070_suru_state,
+    game1070_corr5_state, game1070_addition_state,
+    game1070_intrans_recall == "昨日走った。", game1070_object_recall == "昨日映画を見た。",
+    game1070_movement_recall == "昨日計測館に行った。", game1070_suru_recall == "昨日確認した。",
+    game1070_corr5_recall == "昨日5回走った。",
+    game1070_intrans_ack == "はい。", game1070_object_ack == "はい。",
+    game1070_movement_ack == "はい。", game1070_suru_ack == "はい。", game1070_corr5 == "はい。",
+))
+print("game1070_count_removal_correction_ok:", game1070_ok)
+
 #1069 count after-particle movement reorder。`測時台に3回行った` も `行き` stem下の corruptionへ
 # 落ちていたため #1067 と同じ reorderでcanonical pre-positionへ。negative count writeはcanonical
 # path自体がhonest rejectのため coverage外(lyingはしない)。測時台は確立済みfixture noun。
@@ -10204,7 +10259,8 @@ game1057_future_state = srv.experience_index.get("確認") == ["明日確認す�
 game1057_count_ack = game1057_correct("昨日確認した", "いや、3回確認した")
 game1057_count_state = srv.experience_index.get("確認") == ["昨日確認した"]
 game1057_count_remove_ack = game1057_correct("昨日3回確認した", "いや、確認した")
-game1057_count_remove_state = srv.experience_index.get("確認") == ["昨日3回確認した", "確認した"]
+#1070 count removal開通済み: junk duplicate `確認した` は書かれず count=1 reset(#1043 precedentの意図的flip)
+game1057_count_remove_state = srv.experience_index.get("確認") == ["昨日3回確認した"] and srv.experience_index.get("__counts__", {}).get("昨日3回確認した") == 1
 game1057_malformed_ack = game1057_correct("昨日確認した", "いや、十十時間確認した")
 game1057_malformed_state = srv.experience_index.get("確認") == ["昨日確認した"]
 game1057_length_add_ack = game1057_correct("昨日練習した", "いや、20メートル練習した")
@@ -10360,7 +10416,8 @@ game1055_future_state = srv.experience_index.get("測光所") == ["明日測光�
 game1055_count_ack = game1055_correct("昨日測光所に行った", "いや、3回測光所に行った")
 game1055_count_state = srv.experience_index.get("測光所") == ["昨日測光所に行った"]
 game1055_count_remove_ack = game1055_correct("昨日3回測光所に行った", "いや、測光所に行った")
-game1055_count_remove_state = srv.experience_index.get("測光所") == ["昨日3回測光所に行った", "測光所に行った"]
+#1070 count removal開通済み: junk duplicate `測光所に行った` は書かれず count=1 reset(#1043 precedentの意図的flip)
+game1055_count_remove_state = srv.experience_index.get("測光所") == ["昨日3回測光所に行った"] and srv.experience_index.get("__counts__", {}).get("昨日3回測光所に行った") == 1
 game1055_malformed_ack = game1055_correct("昨日測光所に行った", "いや、十十時間測光所に行った")
 game1055_malformed_state = srv.experience_index.get("測光所") == ["昨日測光所に行った"]
 game1055_length_add_ack = game1055_correct("昨日灯台岬に行った", "いや、20メートル灯台岬に行った")
@@ -10462,7 +10519,8 @@ game1054_future_state = srv.experience_index.get("長編映画") == ["明日長�
 game1054_count_ack = game1054_correct("昨日長編映画を見た", "いや、3回見た")
 game1054_count_state = srv.experience_index.get("長編映画") == ["昨日長編映画を見た"]
 game1054_count_remove_ack = game1054_correct("昨日長編映画を3回見た", "いや、見た")
-game1054_count_remove_state = srv.experience_index.get("長編映画") == ["昨日長編映画を3回見た"] and srv.experience_index.get("見") == ["見た"]
+#1070 count removal開通済み: junk `見` topic event は書かれず count=1 reset(#1043 precedentの意図的flip)
+game1054_count_remove_state = srv.experience_index.get("長編映画") == ["昨日長編映画を3回見た"] and srv.experience_index.get("__counts__", {}).get("昨日長編映画を3回見た") == 1 and not srv.experience_index.get("見")
 game1054_malformed_ack = game1054_correct("昨日長編映画を見た", "いや、十十時間見た")
 game1054_malformed_state = srv.experience_index.get("長編映画") == ["昨日長編映画を見た"]
 game1054_length_add_ack = game1054_correct("昨日梱包紐を買った", "いや、2メートル買った")
@@ -10556,7 +10614,8 @@ game1053_future_state = srv.experience_index.get("笑い") == ["明日笑う予�
 game1053_count_ack = game1053_correct("昨日笑った", "いや、3回笑った")
 game1053_count_state = srv.experience_index.get("笑い") == ["昨日笑った"]
 game1053_count_remove_ack = game1053_correct("昨日3回笑った", "いや、笑った")
-game1053_count_remove_state = srv.experience_index.get("笑い") == ["昨日3回笑った", "笑った"]
+#1070 count removal開通済み: junk duplicate `笑った` は書かれず count=1 reset(#1043 precedentの意図的flip)
+game1053_count_remove_state = srv.experience_index.get("笑い") == ["昨日3回笑った"] and srv.experience_index.get("__counts__", {}).get("昨日3回笑った") == 1
 game1053_malformed_ack = game1053_correct("昨日笑った", "いや、十十時間笑った")
 game1053_malformed_state = srv.experience_index.get("笑い") == ["昨日笑った"]
 game1053_length_add_ack = game1053_correct("昨日泳いだ", "いや、25メートル泳いだ")
@@ -16132,6 +16191,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1070_count_removal_correction_ok": game1070_ok,
     "game1069_count_after_particle_reorder_ok": game1069_ok,
     "game1068_unit_equivalent_quantity_scope_ok": game1068_ok,
     "game1067_after_particle_quantity_ok": game1067_ok,

@@ -1967,7 +1967,7 @@ def normalize_event_text(content):
         # memory-irrelevant — but desire/nakya pins keep them verbatim in the surface (game855),
         # so strip only for non-desire shapes
         if not re.search(r"たい(?:なあ|な)?[。！]?$|なきゃ|なくちゃ", stripped):
-            stripped = re.sub(r"^(?:やっぱり|やっぱ|やはり|もちろん|確かに)[、]?", "", stripped)
+            stripped = re.sub(r"^(?:やっぱり|やっぱ|やはり|もちろん|確かに|さすがに|さすが|とにかく|なんとか|案外|意外と|結局のところ|まずは|まず)[、]?", "", stripped)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -4131,6 +4131,11 @@ def parse_event_write(content):
     # non-word fragments (`泳ぐべき`/`泳ぐ予定`/`走るはず`) no natural query can reach
     if re.search(r"(?:べき|はず|よてい|予定|つもり)だった(?:の)?。?$", content.strip()):
         return None
+    # counterfactual regret (`映画を見ればよかった`/`泳げばよかった`): the conditional-past
+    # asserts the event did NOT happen — "I should have" is the same truthfulness violation
+    # as the べきだった/はずだった class above
+    if re.search(r"[ぁ-ん一-龯]ばよかった(?:の)?。?$", content.strip()):
+        return None
     # unrealized forms (`泳ぎそうになった`/`泳ぐところだった`): the event never occurred —
     # "almost"/"about to" is the same truthfulness violation as the counterfactuals above,
     # and the intransitive parse keys non-word fragments (`泳ぎそう`/`泳ぐところ`) besides
@@ -5994,7 +5999,7 @@ def _parse_event_write_impl(content):
         # `やっぱり映画`): the sentence-initial strip cannot reach past the time word, so the
         # object capture binds the opener. these are discourse-level markers — memory-irrelevant,
         # same drop philosophy as the desire/nakya frames
-        for opener in ("やっぱり", "やっぱ", "やはり", "もちろん", "確かに"):
+        for opener in ("やっぱり", "やっぱ", "やはり", "もちろん", "確かに", "さすがに", "さすが", "とにかく", "なんとか", "案外", "意外と", "結局のところ", "まず"):
             if object_topic_text.startswith(opener) and len(object_topic_text) > len(opener):
                 object_topic_text = object_topic_text[len(opener):]
                 break

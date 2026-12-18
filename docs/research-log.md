@@ -5698,6 +5698,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1197: counterfactual regret guard
+
+- 問い: counterfactual regret(ばよかった)のtruthfulness violationをclosureできるか。
+- 発見: scan 174——`昨日映画を見ればよかった`がobject frame通過でevent化。conditional-pastは「見なかった」断言の後悔形で、#1176のべきだった/はずだったと同じnon-occurrence classの残件だった。inventory/recallにoccurrenceとして混入。`見ようとした`(attempt)はquery honest-Noneで既に無害と確認し対象外。
+- 設計: #1176guardの直下に`ばよかった`終端guard追加のみ。
+- 検証: 1796 bools false 0、全battery green。
+- 境界: `なきゃよかった`/`ばよかったです`variantはmarginal残件。
+
+## 2026-12-18 #1196: opener batch extension
+
+- 問い: scan 173で検出したopener fusion残件をbatch closureできるか。
+- 発見: scan 173——#1195対象外の`さすがに`/`さすが`/`まず`/`とにかく`/`なんとか`/`案外`/`意外と`/`結局のところ`が同class junk key化。`とりあえず`/`一応`/`結局`/`無事`/`せっかく`/`わざわざ`/`思わず`/`つい`/`うっかり`は既存stripで処理済みと判明。
+- 設計: #1195の2層strip listへ同class追加のみ。`まずは`も同時closure(alternation順序まずは>まず)。
+- 検証: 1795 bools false 0、全battery green。
+- 境界: post-time positionのintransitive frame(`昨日まずは泳いだ`→junk`まずを泳いだ`)はframe regex level manglingのpre-existing残件——post-parse wrapperはsurface破壊後では修復不能。sentence-initial優位入力はclosure。`勇気を出して映画を見た`のpurpose-clause adjunctは別class残件。
+
 ## 2026-12-18 #1195: opener fusion strip
 
 - 問い: reconsideration/assertion openerのobject fusion corruptionをclosureできるか。

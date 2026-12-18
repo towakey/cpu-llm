@@ -9447,6 +9447,67 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1197 counterfactual regret guard。`映画を見ればよかった`のnon-occurrence event化——
+# truthfulness violation、#1176同class残件。
+import copy as _copy1197
+game1197_saved_index = _copy1197.deepcopy(dict(srv.experience_index))
+game1197_saved_knowledge = _copy1197.deepcopy(dict(srv.knowledge_index))
+game1197_results = []
+for game1197_w in (
+    "昨日映画を見ればよかった",
+    "昨日泳げばよかった",
+    "昨日パンを食べればよかった",
+    "昨日映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    game1197_results.append((game1197_w, post(game1197_w), sorted(k for k in srv.experience_index if not k.startswith("__"))))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1197_saved_index)
+srv.knowledge_index.update(game1197_saved_knowledge)
+game1197_ok = all((
+    game1197_results[0][1].startswith("すみません") and game1197_results[0][2] == [],
+    game1197_results[1][1].startswith("すみません") and game1197_results[1][2] == [],
+    game1197_results[2][1].startswith("すみません") and game1197_results[2][2] == [],
+    game1197_results[3][1] == "はい。" and game1197_results[3][2] == ["映画"],
+))
+print("game1197_counterfactual_regret_ok:", game1197_ok)
+
+#1196 opener batch extension。scan 173の残件(さすがに/まず/とにかく/なんとか/案外/意外と/さすが/結局のところ)——
+# #1195と同class、batch closure。
+import copy as _copy1196
+game1196_saved_index = _copy1196.deepcopy(dict(srv.experience_index))
+game1196_saved_knowledge = _copy1196.deepcopy(dict(srv.knowledge_index))
+game1196_results = []
+for game1196_w in (
+    "さすがに映画を見た",
+    "まず映画を見た",
+    "とにかく映画を見た",
+    "なんとか映画を見た",
+    "案外映画を見た",
+    "意外と映画を見た",
+    "まずは映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1196_w)
+    game1196_results.append((sorted(k for k in srv.experience_index if not k.startswith("__")), list(srv.experience_index.get("映画", []))))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1196_saved_index)
+srv.knowledge_index.update(game1196_saved_knowledge)
+game1196_ok = all((
+    game1196_results[0] == (["映画"], ["映画を見た"]),
+    game1196_results[1] == (["映画"], ["映画を見た"]),
+    game1196_results[2] == (["映画"], ["映画を見た"]),
+    game1196_results[3] == (["映画"], ["映画を見た"]),
+    game1196_results[4] == (["映画"], ["映画を見た"]),
+    game1196_results[5] == (["映画"], ["映画を見た"]),
+    game1196_results[6] == (["映画"], ["映画を見た"]),
+))
+print("game1196_opener_batch_ok:", game1196_ok)
+
 #1195 opener fusion strip。`やっぱり映画を見た`のjunk key`やっぱり映画`+`確かに`の
 # reorder mangling`かに映画を確見た`——write-ack lying class。2層stripでclosure。
 import copy as _copy1195
@@ -20286,6 +20347,8 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1197_counterfactual_regret_ok": game1197_ok,
+    "game1196_opener_batch_ok": game1196_ok,
     "game1195_opener_fusion_ok": game1195_ok,
     "game1194_purpose_subordinate_ok": game1194_ok,
     "game1193_temporal_subordinate_ok": game1193_ok,

@@ -8646,7 +8646,12 @@ def parse_event_correction(content):
                     if "ながら" in chain_rest or "ずに" in chain_rest:
                         clause_matches = []
                     else:
-                        clause_matches = list(re.finditer(r"([^をはがにへでとて、。]{1,15})を" + action_esc, chain_rest))
+                        # the object capture must start at a clause boundary (string start or
+                        # right after a te/de/たり connective): without the anchor the greedy
+                        # capture crosses the connective in tari chains (`見たり本` captured as
+                        # the object) and the substitution deletes the first clause while
+                        # doubling the を (`映画を雑誌を読んだりした`) — semantic corruption
+                        clause_matches = list(re.finditer(r"(?:^|[てで]|[ただ]り)([^をはがにへでとて、。]{1,15})を" + action_esc, chain_rest))
                     if len(clause_matches) == 1 and clause_matches[0].group(1) != vo_topic:
                         cm = clause_matches[0]
                         chain_new_rest = chain_rest[:cm.start(1)] + vo_topic + chain_rest[cm.end(1):]

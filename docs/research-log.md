@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1107: tari chain object correction boundary
+
+- 問い: tari surfaceへのchain object訂正(#1097経路)は正しくrewriteされるか。
+- 発見: scan第15ラウンドでsemantic corruption——`映画を見たり本を読んだりした`→`いや、雑誌を読んだ`が`映画を雑誌を読んだりした`(二重を+第一clause`見たり`消失)に。#1105でmulti-tari indexingが開通したため訂正経路が実際に届くようになり露出したlatent bug: clause object regex charsetがりを除外しない(除外すると`折り`等のvalid nounを壊す)ためgreedy captureがconnectiveを跨ぎ`見たり本`をobject誤認。
+- 設計: charset変更ではなくclause境界anchor——object captureは文字列先頭またはte/で/たり connective直後のみ。connectiveはsubstitution spanに含まれないためrewrite位置は正確。
+- 検証: 1707 bools false 0、全battery green。tari訂正`映画を見たり雑誌を読んだりした`へ正しくrewrite+雑誌reindex、te-chain訂正無退行。
+- 境界: 第一clause object訂正(input past-form vs chain te-form不一致)はchain-target single-clause訂正backlogの一部として残件。
+
 ## 2026-12-18 #1106: nagara main-clause adjunct slot
 
 - 問い: `走りながら家で音楽を聞いた`/`…母と音楽を聞いた`のmain-clause adjunctは正しくwrite/索引されるか。

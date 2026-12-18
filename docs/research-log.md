@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1130: pure time correction candidate scan
+
+- 問い: cancellation直後のpositive remainderへのtime訂正はtruthfulか。
+- 発見: scan 28-F——cancellation後はdiscourse targetがnegative write側にあり、adjacent-gated redate(#1110/#1126)がpositive remainderに届かない。fallthroughでack+独立write化しretracted日付assertionが生存するcorrection-ack without effect。連鎖訂正のsystematicな穴で、object/intransitive両frame共通。
+- 設計: input自体がobject+actionを完全指定している——topic bucket内でrest-string equality modulo timeの候補走査は既に一意な証拠で、adjacencyに依存する意味がない。exactly-one-candidate gate+単一日付event限定で保守性維持。両frameを1 pathでカバーし、adjacent armを条件一致時に事実上subsumption。
+- 検証: 1730 bools false 0、全battery green。cancellation後のobject/intransitive redate開通、plain/quantity/multi-candidate無退行。scan 28では他にzuni inverse recompose/place-adjunct chain cancel(書換canonical化込み)が無償composeと確認。
+- 境界: 同一eventの複数日付assertionが既存の場合のtime訂正は意味的曖昧で保守的no-op。quantity correction(`いや、3時間…`)はrest equalityが外れるため影響なし(別機械)。reassert-after-cancellation(訂正marker無しの再肯定)はnegative併存だが訂正意図不能で設計通り。
+
 ## 2026-12-18 #1129: adjunct-clause cancellation recomposition
 
 - 問い: adjunct付きclauseを含むchainのcancellation(`映画を見て母と本を読んだ`+`いや、映画を見なかった`)はtruthfulか。

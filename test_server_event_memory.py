@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1089 movement clause entailment。`計測館に行って映画を見た`のmemoryに`昨日計測館に行った？`が
+# denialされるmovement frameのchain gapをobject frame(#1088)と同型のclause-substring照合で解消。
+# roundtrip positive `行ってきました`のechoはtruthful(訪問は発生している)で意図的、negativeは
+# polarity leniencyと同じくverbatim negative surfaceが見える。計測館/映画/測時台は確立済み。
+import copy as _copy1089
+game1089_saved_index = _copy1089.deepcopy(dict(srv.experience_index))
+game1089_saved_knowledge = _copy1089.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+game1089_dest_query = post("昨日計測館に行った？")
+game1089_date_mismatch = post("おととい計測館に行った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行った")
+game1089_control_exact = post("昨日計測館に行った？")
+game1089_control_wrong_dest = post("昨日測時台に行った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1089_saved_index)
+srv.knowledge_index.update(game1089_saved_knowledge)
+game1089_ok = all((
+    game1089_dest_query == "昨日計測館に行って映画を見た。",
+    game1089_control_exact == "昨日計測館に行った。",
+    "まだ" in game1089_date_mismatch or "答えられません" in game1089_date_mismatch,
+    "まだ" in game1089_control_wrong_dest or "覚えていません" in game1089_control_wrong_dest,
+))
+print("game1089_movement_clause_entailment_ok:", game1089_ok)
+
 #1088 chain plain query entailment。`映画を見て本を読んだ`等のchain memoryにplain query
 # `映画を見た？`/`本を読んだ？`が届かないchain-wide write-ack lying gapを解消。stored surfaceが
 # queried object+stem clauseをverbatim含有すればecho——chainはstandalone writeと同じ強さで
@@ -16923,6 +16952,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1089_movement_clause_entailment_ok": game1089_ok,
     "game1088_chain_plain_query_entailment_ok": game1088_ok,
     "game1087_bare_delete_shape_routing_ok": game1087_ok,
     "game1086_chain_second_clause_adjunct_strip_ok": game1086_ok,

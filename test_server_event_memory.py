@@ -9444,6 +9444,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1081 transfer recipient compound-index。`昨日母に手紙を送った` はcanonical `手紙を母に送った` で
+# object keyのみ、recipient `母` から辿れずwrite-ack lying否定していた。surfaceはrecipientの関与を
+# assertするためtruthful key。`母からもらった` は#1079のから抽出で既に開通済み。lookaheadを
+# transfer verb stemに限定し、movement destination `計測館に行った` やmeeting `母に会った` は発火しない。
+# 手紙は既存fixture noun(line70 recipient test)、母/計測館は確立済み。
+import copy as _copy1081
+game1081_saved_index = _copy1081.deepcopy(dict(srv.experience_index))
+game1081_saved_knowledge = _copy1081.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1081_write = post("昨日母に手紙を送った")
+game1081_recipient = srv.experience_index.get("母") == ["昨日手紙を母に送った"]
+game1081_object_kept = srv.experience_index.get("手紙") == ["昨日手紙を母に送った"]
+game1081_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母に手紙を送らなかった")
+game1081_negative = srv.experience_index.get("母") == ["昨日手紙を母に送らなかった"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行った")
+game1081_movement_unaffected = len([k for k in srv.experience_index if not k.startswith("__")]) == 1
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1081_saved_index)
+srv.knowledge_index.update(game1081_saved_knowledge)
+game1081_ok = all((
+    game1081_recipient, game1081_object_kept, game1081_negative, game1081_movement_unaffected,
+    game1081_recall == "昨日手紙を母に送った。",
+    game1081_write == "はい。",
+))
+print("game1081_transfer_recipient_compound_index_ok:", game1081_ok)
+
 #1080 generalized movement destination compound-index。`子供を連れて計測館に行った`/`傘を持って
 # 計測館に行った` はtransport object keyのみでdestinationから辿れずwrite-ack lying否定していた。
 # surfaceは到着をassertするためtruthful key。recipient `母に送った` はtransfer verbなので衝突しない。
@@ -9463,7 +9496,7 @@ game1080_motte = srv.experience_index.get("計測館") == ["昨日傘を持っ�
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日母にメールを送った")
-game1080_recipient_nofalse = "母" not in srv.experience_index or srv.experience_index.get("母") == []
+game1080_recipient_nofalse = srv.experience_index.get("母") == ["昨日メールを母に送った"]  # flip in #1081: recipient compound-index now keys 母 truthfully
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("昨日計測館に行った")
@@ -16642,6 +16675,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1081_transfer_recipient_compound_index_ok": game1081_ok,
     "game1080_transport_destination_compound_index_ok": game1080_ok,
     "game1079_goal_source_compound_index_ok": game1079_ok,
     "game1078_companion_compound_index_ok": game1078_ok,

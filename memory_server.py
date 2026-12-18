@@ -10071,6 +10071,15 @@ def event_purpose_location_topics(event):
             dest = ""
         if dest and dest not in topics:
             topics.append(dest)
+    # transfer recipients (`手紙を母に送った`/`土産を友達にあげた`): the surface asserts the
+    # recipient's involvement, so the recipient is a truthful retrieval key — `母の経験は？`
+    # denying the memory is write-ack lying. the lookahead restricts to transfer verb stems
+    # (送/あげ/渡/伝え/届け/貸/売/教え/見せ), so movement destinations (`計測館に行った`) and
+    # meeting targets (`母に会った`) never fire here
+    for recipient in re.findall(r"([^をはがにへでと、。]{1,15})に(?=送|あげ|渡|伝え|届け|貸|売っ|教え|見せ)", event):
+        recipient = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", recipient)
+        if recipient and recipient not in topics:
+            topics.append(recipient)
     # goal/source movement adjuncts (`計測館まで歩いた`/`計測館から歩いた`): the surface asserts
     # the place as the walk's goal or origin — a truthful retrieval key either way. clocks and
     # chain markers (`見てから`/`これから`) are filtered; the てから marker is already excluded

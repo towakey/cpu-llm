@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1090: negative nagara chain write
+
+- 問い: `昨日走りながら音楽を聞かなかった`/`聞いていない`がhonest-None rejectだった(write coverage gap)。
+- 発見: nagara regexのaction alternationがpast/positive ending(`た|だ|ました`)のみで、negative endingを受理しない。cancel input `いや、走りながら音楽を聞いていない`のnegative write parseも同根。
+- 設計: action alternationに`いない|なかった|ませんでした`を追加。surfaceはnon-occurrenceをassertしecho verbatimでnegativeが見えるためtruthful。primaryはmain clause object、stem compound keyはpositiveと同一構造。
+- 検証: 1690 bools false 0、全battery green。`聞かなかった`/`聞いていない`両writeが両keyに索引され、recall/exact query開通。bench 2.8ms(positive 2.6ms対比)でcost差なし。
+- 境界: cancellation pairing(`いや、走りながら音楽を聞いていない`がpositive memoryをreplaceする)は`negative_positive_correction_match`がnagara surfaceをobject parts parseできない深い設計問題で残件(te-chainはobject parseが通る経路で動作)。chain object訂正の独立write化(#1090 scanで発見)はbacklog記録済み。
+
 ## 2026-12-18 #1089: movement clause entailment(計測館に行って映画を見た)
 
 - 問い: movement frameのchain entailmentをobject frameと同型で開けるか。

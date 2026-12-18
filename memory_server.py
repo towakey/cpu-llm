@@ -3023,7 +3023,7 @@ EVENT_NAGARA_CHAIN_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<bg>[^をはがにへ？\s、。]{1,10})ながら(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+    + r"(?P<bg>[^をはがにへ？\s、。]{1,10})ながら(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました|いない|なかった|ませんでした))(?:よね|よ|ね|の)?。?$"
 )
 
 

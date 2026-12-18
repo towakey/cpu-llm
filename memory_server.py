@@ -4068,6 +4068,12 @@ def parse_event_write(content):
     # malformed kanji numerals must reject before object/quantity splitting hides the invalid sequence
     if any(not wellformed_count_text(match.group(1)) for match in EVENT_QUANTITY_NUMERAL_RE.finditer(content)):
         return None
+    # counterfactual/past-plan forms (`泳ぐべきだった`/`泳ぐ予定だった`/`映画を見るべきだった`):
+    # these assert the event did NOT happen as stated (regret/unrealized plan) — storing them
+    # as event occurrences is a truthfulness violation, and the intransitive parse also keys
+    # non-word fragments (`泳ぐべき`/`泳ぐ予定`/`走るはず`) no natural query can reach
+    if re.search(r"(?:べき|はず|よてい|予定|つもり)だった(?:の)?。?$", content.strip()):
+        return None
     # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
     # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory
     # unreachable by any natural query (write-ack lying). the multi path owns these

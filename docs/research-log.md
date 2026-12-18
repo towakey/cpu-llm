@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1176: counterfactual/past-plan guard
+
+- 問い: counterfactual/past-plan form(`泳ぐべきだった`/`泳ぐ予定だった`/`映画を見るべきだった`)のcorruptionをclosureできるか。
+- 発見: scan 112——二重問題。(a)intransitive parseがnon-word topic key`泳ぐべき`/`泳ぐ予定`/`走るはず`を生成しwrite-ack lying(natural query不通)。(b)更深的にこれらは反実仮想/未実現計画——事象は発生していないのにevent memory化はtruthfulness violation(後悔形式を発生として記憶)。object variant(`映画を見るべきだった`)は正keyながら同じ意味論問題。
+- 設計: 末尾`べき/はず/予定/つもり+だった`のguardでhonest-None化——`つもりだった`は既にhonest-Noneで一貫。present形`べきだ`も既存honest-Noneで整合。
+- 検証: 1776 bools false 0、全battery green。正常past event/未来予定無退行。
+- 境界: `予定だった`が実際に発生した場合(予定通り実行)の読みも理論上あるがdominant readingは未実現確認——precision beats recall。`はずだった`の確信読み(泳いだはずだった)も同guard内——epistemic uncertainでいずれにせよ記憶不可。
+
 ## 2026-12-18 #1175: adverb-morphology drop-wo guard
 
 - 問い: 未収録adverbのdrop-wo corruption classを構造的にclosureできるか。

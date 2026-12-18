@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1195: opener fusion strip
+
+- 問い: reconsideration/assertion openerのobject fusion corruptionをclosureできるか。
+- 発見: scan 172——`やっぱり映画を見た`がjunk key`やっぱり映画`化(write-ack lying)、`確かに映画を見た`はさらに悪質でreorder mangling`かに映画を確見た`のbroken surface生成。desire/nakya frameでは同class対策済みだがevent object frameに未適用だった。`もちろん`/`やっぱ`/`やはり`も同class。
+- 設計: 2層strip——(1)normalize_event_textでconditional strip(sentence-initial、`確かに`manglingを源流で防止)、(2)object topic extractionでopener prefix strip(`昨日やっぱり〜`のtime後方位置)。discourse-level markerでmemory-irrelevant。初版はunconditional stripでgame855 pin regression——desire surfaceはverbatim設計(pin rationale)のためdesire/nakya shapeではstripしないconditional化で両立。
+- 検証: 1794 bools false 0、全battery green。副次効果: `やっぱり寝た`/`やっぱり計測館に行った`がhonest-Noneから開通(normalize stripが全frameに効く)。
+- 境界: `いや、やっぱり見た`のre-assertion chain(correction prefixがやっぱりをconsumeする別経路、junk key`見`)はcorrection semantics深件で残件。timeless negative`やっぱり見なかった`は既存timeless negative coverageと同じNone。
+
 ## 2026-12-18 #1194: purpose subordinate inversion
 
 - 問い: purpose subordinate(ために)のmain clause inversionをclosureできるか。

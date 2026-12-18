@@ -1963,6 +1963,11 @@ def normalize_event_text(content):
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
         stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
+        # reconsideration/assertion openers (`やっぱり映画を見た`/`確かに映画を見た`): discourse-level,
+        # memory-irrelevant — but desire/nakya pins keep them verbatim in the surface (game855),
+        # so strip only for non-desire shapes
+        if not re.search(r"たい(?:なあ|な)?[。！]?$|なきゃ|なくちゃ", stripped):
+            stripped = re.sub(r"^(?:やっぱり|やっぱ|やはり|もちろん|確かに)[、]?", "", stripped)
         # あと strips with optional comma (time reading always carries で/から/は); the others
         # are sentence-initial only with an explicit comma so content uses like `そうだね` survive
         stripped = re.sub(r"^(?:あと(?!で|から|は)|そうそう(?=[、，])|(?:あ)?そうだ(?=[、，])|そういえば(?=[、，])|そういや(?=[、，])|それと(?=[、，]))[、，]?", "", stripped)
@@ -5985,6 +5990,14 @@ def _parse_event_write_impl(content):
     if match and not is_future_time_word(match.group("time") or ""):
         quantity = match.groupdict().get("quantity") or ""
         object_topic_text = match.group("topic")
+        # reconsideration/assertion opener fusion (`昨日やっぱり映画を見た` → junk key
+        # `やっぱり映画`): the sentence-initial strip cannot reach past the time word, so the
+        # object capture binds the opener. these are discourse-level markers — memory-irrelevant,
+        # same drop philosophy as the desire/nakya frames
+        for opener in ("やっぱり", "やっぱ", "やはり", "もちろん", "確かに"):
+            if object_topic_text.startswith(opener) and len(object_topic_text) > len(opener):
+                object_topic_text = object_topic_text[len(opener):]
+                break
         # recipient-attributive stranding (`昨日母への手紙を書いた`): the place slot captures
         # `母へ` and strands the connector の on the topic — `の手紙を母へ書いた` is broken
         # Japanese. the の belongs to the recipient phrase, so dropping it yields the natural

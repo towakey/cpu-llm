@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1166 desire place/quantity fusion strip。`計測館で泳ぎたい`の`計測館で`/`3時間泳ぎたい`の
+# `3時間`fake key write-ack lying——companion/adjective stripと同class。泳ぎ/寝/本/計測館/家/駅は確立済み。
+import copy as _copy1166
+game1166_saved_index = _copy1166.deepcopy(dict(srv.experience_index))
+game1166_saved_knowledge = _copy1166.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日計測館で泳ぎたい")
+game1166_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日3時間泳ぎたい")
+game1166_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日家で寝たい")
+game1166_c_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日計測館に行きたい")
+game1166_d_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1166_saved_index)
+srv.knowledge_index.update(game1166_saved_knowledge)
+game1166_ok = all((
+    game1166_a_keys == {"泳ぎ": ["明日計測館で泳ぎたい"], "計測館": ["明日計測館で泳ぎたい"]},
+    game1166_b_keys == {"泳ぎ": ["明日3時間泳ぎたい"]},
+    game1166_c_keys == {"寝": ["明日家で寝たい"], "家": ["明日家で寝たい"]},
+    game1166_d_keys == {"計測館": ["明日計測館に行きたい"]},
+))
+print("game1166_desire_place_quantity_strip_ok:", game1166_ok)
+
 #1165 bare godan nakya stem topic化。`明日泳がなきゃ`の`泳が`non-word fake key write-ack
 # lying——連用形topicでintransitive frameとretrieval統一。泳ぎ/牛乳/確認は確立済み。
 import copy as _copy1165
@@ -19300,6 +19333,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1166_desire_place_quantity_strip_ok": game1166_ok,
     "game1165_nakya_stem_topic_ok": game1165_ok,
     "game1164_clock_suffix_object_fusion_ok": game1164_ok,
     "game1163_clock_ni_restoration_ok": game1163_ok,

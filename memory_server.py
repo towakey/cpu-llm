@@ -5615,6 +5615,20 @@ def _parse_event_write_impl(content):
                 if len(obj) > len(suffix) and obj.endswith(suffix):
                     obj = obj[:-len(suffix)] or None
                     break
+        # place-adjunct fusion (`計測館で泳ぎたい` → topic `計測館で`): a で-ending leading
+        # segment is the place particle fused into the capture — same write-ack lying class
+        # as the companion fusion above. に is excluded: for movement desires it is the
+        # destination particle, part of the wish content itself
+        if obj is not None:
+            place_strip = re.match(r"^[^をはがにへ？\s、。]{1,10}で(?=.|$)", obj)
+            if place_strip:
+                obj = obj[place_strip.end():] or None
+        # leading quantity fusion (`3時間泳ぎたい` → topic `3時間`): the quantity is the
+        # wish's extent, never its topic — the stem noun is the retrievable identity
+        if obj is not None:
+            qty_strip = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間|分間|分|回|日間|週間)", obj)
+            if qty_strip:
+                obj = obj[qty_strip.end():] or None
         if obj is None:
             obj = desire.group("stem")
         return obj, normalized

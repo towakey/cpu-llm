@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1166: desire place/quantity fusion strip
+
+- 問い: desire frameのplace/quantity fusion(`計測館で泳ぎたい`/`3時間泳ぎたい`)のfake key corruptionを除去できるか。
+- 発見: scan 92——`計測館で`/`家で`/`3時間`のfake key write-ack lying。companion/adjective/frequency stripは既存だったがplace-particle/quantityが未対応。初版はlookahead`(?=.)`がplace-only capture(末尾で)に不発でprobe検出、`家`1字charsetも同様にprobe検出し修正——段階probeの価値。
+- 設計: で-ending leading segment strip(には非適用——movement desireのdestination particleはwish contentそのもの)+leading numeric quantity strip。stem fallbackは連用形でclean(desire frameは元々non-word問題無し)。
+- 検証: 1766 bools false 0、全battery green。place compound-index無償compose、destination/object/companion無退行。
+- 境界: nakya frameのplace variantは未検証——同構造なら同classの可能性(backlog観察点)。
+
 ## 2026-12-18 #1165: bare godan nakya stem topic化
 
 - 問い: bare godan obligation(`明日泳がなきゃ`)のfake key corruptionを除去できるか。

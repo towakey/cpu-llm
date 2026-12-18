@@ -4062,6 +4062,12 @@ def parse_event_write(content):
     # self-log narration — coverage of the dominant reading wins
     if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので)(?=.)", content.strip()):
         return None
+    # temporal-subordinate clauses (`映画を見た時にパンを食べた`/`見ている間に寝た`): both
+    # clauses are true events but the single-write frames swallow the main clause into a
+    # surface keyed only under the subordinate topic — the meal/sleep is unreachable from
+    # its own topic (write-ack lying). the multi path owns these like the causal split
+    if re.search(r"(?<=[ただ])(?:時|とき)に(?=.)", content.strip()) or re.search(r"[てで]いる間に(?=.)", content.strip()):
+        return None
     # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
     # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
     # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;
@@ -6216,6 +6222,15 @@ def parse_event_write_multi(content):
     # てから (temporal sequence) follows て, んだから (explanatory) follows だ, and
     # source-movement から follows a noun — none collide
     split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので)(?=.)", "。", split_text)
+    # temporal-subordinate split: `見た時に`/`見たときに` end the subordinate clause; the
+    # progressive 間に form keeps its ている inside the first clause (`見ている` parses as
+    # the progressive event, same assertion)
+    split_text = re.sub(r"(?<=[ただ])(?:時|とき)に(?=.)", "。", split_text)
+    # the progressive subordinate converts to the plain past: `映画を見ている間に寝た` asserts
+    # the movie was watched — the progressive nuance is noise for memory (same contract as
+    # the completive collapse), and `昨日映画を見ている` is a tense conflict the frames reject
+    split_text = re.sub(r"ている間に(?=.)", "た。", split_text)
+    split_text = re.sub(r"でいる間に(?=.)", "だ。", split_text)
     parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
     if len(parts) < 2:
         return None

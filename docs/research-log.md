@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1153: temporal-subordinate clause split
+
+- 問い: temporal-subordinate複文(`映画を見た時にパンを食べた`/`見ている間に寝た`)のcorruptionを除去できるか。
+- 発見: scan 65——main clause吞み込みwrite-ack lying。全面が従属topicのみにkeyされ、食事/睡眠がself topicから到達不能。
+- 設計: causal splitと同patternでguard+split拡張。`[ただ]時に`/`[ただ]ときに`は従属句末尾。progressive`ている間に`/`でいる間に`はte-to-past変換(`た。`/`だ。`)——`昨日映画を見ている`はtense conflictでframes rejectのため、plain pastはcompletive collapseと同nuance-loss contractで意味保存。
+- 検証: 1753 bools false 0、全battery green。両句正索引、godan/ichidan両対応、causal/単純write無退行。
+- 境界: 第二句はtimeless保存(causal splitと同じconnective inheritance設計)。`時は`/`際に`変種、negative subordinate(`見ない時に`)は未対応honest-None。
+
 ## 2026-12-18 #1152: past-causal clause split
 
 - 問い: past-causal複文(`疲れたから寝た`/`本を読んだので寝た`)のcorruptionを除去できるか。

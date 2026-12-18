@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1127: tari cancellation recomposition
+
+- 問い: tari chain cancellation(`映画を見たり本を読んだりした`+`いや、本を読まなかった`)はtruthfulか。
+- 発見: scan 25-A——te-chainと同一data loss class。加えてcharset scanの潜伏罠を発見: object charsetはた/だ/りを除外できない(正当な名詞文字)ため`見たり本`を貪欲に1objectへfusionする。te-chainではconnective(て/で)がcharset除外済みで無問題だったがtariは構造的に不可能。
+- 設計: connective-based split——[ただ]りはclause boundaryとして一意なので貪欲charsetを使わずconnective位置で機械分割。cancelled clauseのみ除去、残1clauseはたり→た/だり→だの機械変換でplain pastへ、2clause以上はたり listing+した tail維持。rekeyは#1125の汎用機構が無償compose。
+- 検証: 1727 bools false 0、全battery green。2clause単一化+truthful recall/3clause tari維持/first-clause取消、te-chain無退行。scan 25では他の連鎖(逐次cancellation/corr-then-cancel/wh on remainder)が全て無償composeと確認。
+- 境界: nagara stem cancellation(`いや、走らなかった`、objectless input)はhonest-None維持——correction intent不能。intransitive tari(泳いだりした)は#1074でwrite自体honest-None。zuni cancellationは#1125で設計判断済み。
+
 ## 2026-12-18 #1126: intransitive pure time correction
 
 - 問い: intransitive eventへのpure time訂正(`昨日走った`→`いや、おととい走った`)はtruthfulか。

@@ -7344,7 +7344,48 @@ def chain_cancel_remaining_surface(topic, event):
         if not stem_past:
             return None
         return prefix + stem_past
-    if "ずに" in rest or "ないで" in rest or "たり" in rest or "だり" in rest:
+    if "たり" in rest or "だり" in rest:
+        # tari chain cancellation (`映画を見たり本を読んだりした` + `いや、本を読まなかった`):
+        # same data-loss class as te-chains — the whole surface is deleted and the other
+        # listings' assertions vanish. drop the cancelled clause; one remaining clause
+        # becomes the plain past (`たり`→`た` — mechanically exact), two or more keep the
+        # tari listing with its した tail
+        tari_tail = re.search(r"(?:した|しました)$", rest)
+        if not tari_tail:
+            return None
+        tari_body = rest[:tari_tail.start()]
+        # tari clauses split mechanically at the connective: the object charset cannot
+        # exclude た/だ/り (they are valid noun characters), so a charset scan greedily
+        # fuses `見たり本` into one object. the connectives are unambiguous instead
+        tari_bounds = [tm.end() for tm in re.finditer(r"[ただ]り", tari_body)]
+        if len(tari_bounds) < 2 or (tari_bounds and tari_bounds[-1] != len(tari_body)):
+            return None
+        tari_clauses = []
+        prev_end = 0
+        for tb in tari_bounds:
+            tari_clauses.append(tari_body[prev_end:tb])
+            prev_end = tb
+        tari_objs = []
+        for clause in tari_clauses:
+            om = re.match(r"([^をはがにへでとて、。]{1,15})を", clause)
+            tari_objs.append(om.group(1) if om else None)
+        tari_hit = [i for i, tobj in enumerate(tari_objs) if tobj == topic]
+        if len(tari_hit) != 1:
+            return None
+        tari_pieces = [clause for i, clause in enumerate(tari_clauses) if i != tari_hit[0] and tari_objs[i]]
+        if not tari_pieces:
+            return None
+        if len(tari_pieces) == 1:
+            single = tari_pieces[0]
+            if single.endswith("たり"):
+                single = single[:-2] + "た"
+            elif single.endswith("だり"):
+                single = single[:-2] + "だ"
+            else:
+                return None
+            return prefix + single
+        return prefix + "".join(tari_pieces) + "した"
+    if "ずに" in rest or "ないで" in rest:
         return None
     starts = []
     for m in re.finditer(r"[^をはがにへでとて、。]{1,15}を", rest):

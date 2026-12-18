@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1127 tari cancellation recomposition。`映画を見たり本を読んだりした`+`いや、本を読まなかった`で
+# te-chainと同data loss(scan 25-A)——全surface削除で他listing assertion消失。connective-based split
+# (object charsetはた/だ/りを除外できず貪欲fusion)でcancelled clauseのみ除去、残1clauseはたり→た
+# 機械変換、2clause以上はたり listing維持。映画/本/手紙は確立済み。
+import copy as _copy1127
+game1127_saved_index = _copy1127.deepcopy(dict(srv.experience_index))
+game1127_saved_knowledge = _copy1127.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見たり本を読んだりした")
+game1127_cancel = post("いや、本を読まなかった")
+game1127_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見たり本を読んだり手紙を書いたりした")
+game1127_mid = post("いや、本を読まなかった")
+game1127_mid_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1127_saved_index)
+srv.knowledge_index.update(game1127_saved_knowledge)
+game1127_ok = all((
+    game1127_cancel == "はい。",
+    game1127_keys == {"映画": ["昨日映画を見た"], "本": ["昨日本を読まなかった"]},
+    game1127_mid == "はい。",
+    game1127_mid_keys == {"映画": ["昨日映画を見たり手紙を書いたりした"], "手紙": ["昨日映画を見たり手紙を書いたりした"], "本": ["昨日本を読まなかった"]},
+))
+print("game1127_tari_cancellation_recomposition_ok:", game1127_ok)
+
 #1126 intransitive pure time correction。`昨日走った`+`いや、おととい走った`でobject frameは
 # #1110 redate済みだがintransitiveは`を`gateで機械に到達せず、retracted日付assertionが修正版と
 # 併存するcorrection-ack without effect(scan 24-C)。rest-string equality modulo timeはframe
@@ -18128,6 +18157,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1127_tari_cancellation_recomposition_ok": game1127_ok,
     "game1126_intransitive_pure_time_correction_ok": game1126_ok,
     "game1125_nagara_cancellation_recomposition_ok": game1125_ok,
     "game1124_chain_cancellation_recomposition_ok": game1124_ok,

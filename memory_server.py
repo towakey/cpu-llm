@@ -4187,10 +4187,13 @@ def parse_event_write(content):
         return None
     # うちに/後で share the multi-path split ownership: both clauses are true events there,
     # so single-write frames must not swallow them — same routing as 時に/間に above. the
-    # strip below owns only the residual forms the split cannot convert
+    # strip below owns only the residual forms the split cannot convert. purpose clauses
+    # (`映画を見るために測時台に行った`) invert the same way — the trip is the asserted main
+    # event but the purpose object steals the key — strip them with 前に; the purpose itself
+    # is intention, not occurrence
     if re.search(r"[てで]いるうちに(?=.)", content.strip()) or re.search(r"(?<=[ただ])(?:後|あと)で(?=.)", content.strip()):
         return None
-    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで)(?=[ぁ-ん一-龯ァ-ヶ])", r"\1", content)
+    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", r"\1", content)
     # concessive connectors (`疲れたのに泳いだ`/`疲れたが泳いだ`): both clauses are true
     # events (the concession is discourse structure, not negation), so the multi path splits
     # them like the causal/temporal cases. past-tense anchoring keeps the subject particle

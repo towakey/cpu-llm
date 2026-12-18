@@ -9447,6 +9447,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1194 purpose subordinate inversion。`映画を見るために測時台に行った`のdestination無索引
+# write-ack lying——purpose objectがkeyを盗む。#1193と同class、strip拡張でclosure。
+import copy as _copy1194
+game1194_saved_index = _copy1194.deepcopy(dict(srv.experience_index))
+game1194_saved_knowledge = _copy1194.deepcopy(dict(srv.knowledge_index))
+game1194_results = []
+for game1194_w, game1194_key in (
+    ("昨日映画を見るために測時台に行った", "測時台"),
+    ("昨日本を読むために図書館に行った", "図書館"),
+    ("昨日泳ぐために海に行った", "海"),
+    ("昨日母のために働いた", "働き"),
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1194_w)
+    game1194_results.append((sorted(k for k in srv.experience_index if not k.startswith("__")), list(srv.experience_index.get(game1194_key, []))))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1194_saved_index)
+srv.knowledge_index.update(game1194_saved_knowledge)
+game1194_ok = all((
+    game1194_results[0] == (["測時台"], ["昨日測時台に行った"]),
+    game1194_results[1] == (["図書館"], ["昨日図書館に行った"]),
+    game1194_results[2] == (["海"], ["昨日泳ぐために海に行った"]),
+    game1194_results[3] == (["働き"], ["昨日母のために働いた"]),
+))
+print("game1194_purpose_subordinate_ok:", game1194_ok)
+
 #1193 temporal subordinate inversion。`映画を見る前にパンを食べた`のmain clause無索引
 # write-ack lying——subordinate object keying inversion。stripでmain clause event化。
 import copy as _copy1193
@@ -20228,6 +20256,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1194_purpose_subordinate_ok": game1194_ok,
     "game1193_temporal_subordinate_ok": game1193_ok,
     "game1192_counter_unification_ok": game1192_ok,
     "game1191_counter_batch_ok": game1191_ok,

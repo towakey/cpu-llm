@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1194: purpose subordinate inversion
+
+- 問い: purpose subordinate(ために)のmain clause inversionをclosureできるか。
+- 発見: scan 154——`映画を見るために測時台に行った`がpurpose object`映画`にkeyされdestination`測時台`無索引——#1193と同じ inversion class。を無しpurpose(`泳ぐために海に行った`)はdestination正解で、inversionはを-purpose objectのみ。に-marked purpose(`母に会うために`)は既存正解。名詞目的`母のために働いた`は別構文で無傷。
+- 設計: #1193のstrip regexに`ために`追加のみ——trip/行為がasserted main eventで、purposeはintention(occurrenceではない)ためstripはtruthful。
+- 検証: 1793 bools false 0、全battery green。
+- 境界: purpose coverageは記録されない(intention semanticsは設計級)。`のに`purpose formはhonest-None既存。
+
 ## 2026-12-18 #1193: temporal subordinate inversion
 
 - 問い: temporal subordinate(前に/うちに/間に/後で)のmain clause無索引write-ack lyingをclosureできるか。

@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1132 chain quantity correction。`映画を見て3時間本を読んだ`+`いや、2時間本を読んだ`でobject不変のため
+# object訂正arm不発、ack+独立write化でchain生存のcorrection-ack without effect(scan 29-A)——
+# chain space最後のcorrection-integrity gap。same-object+same-stem+exactly-one-clause+quantity差で
+# clause内rewrite(canonical post-object位置へ統一)。同量restatementはnoop。映画/本/手紙は確立済み。
+import copy as _copy1132
+game1132_saved_index = _copy1132.deepcopy(dict(srv.experience_index))
+game1132_saved_knowledge = _copy1132.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て3時間本を読んだ")
+game1132_corr = post("いや、2時間本を読んだ")
+game1132_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て3時間本を読んで手紙を書いた")
+game1132_mid = post("いや、2時間本を読んだ")
+game1132_mid_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1132_saved_index)
+srv.knowledge_index.update(game1132_saved_knowledge)
+game1132_ok = all((
+    game1132_corr == "はい。",
+    game1132_keys == {"映画": ["昨日映画を見て本を2時間読んだ"], "本": ["昨日映画を見て本を2時間読んだ"]},
+    game1132_mid == "はい。",
+    game1132_mid_keys == {"映画": ["昨日映画を見て本を2時間読んで手紙を書いた"], "本": ["昨日映画を見て本を2時間読んで手紙を書いた"], "手紙": ["昨日映画を見て本を2時間読んで手紙を書いた"]},
+))
+print("game1132_chain_quantity_correction_ok:", game1132_ok)
+
 #1131 movement-chain cancellation recomposition。`計測館に行って映画を見た`+`いや、映画を見なかった`で
 # movement clauseは`を`を持たずobject scanがclauseとして数えず(len<2)、全削除でmovement assertion
 # 消失の同一data loss class(scan 29-C)。残りはmovement clause単独でte→past機械変換。計測館/映画/本は
@@ -18281,6 +18310,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1132_chain_quantity_correction_ok": game1132_ok,
     "game1131_movement_chain_cancellation_recomposition_ok": game1131_ok,
     "game1130_pure_time_correction_candidate_scan_ok": game1130_ok,
     "game1129_adjunct_clause_cancellation_recomposition_ok": game1129_ok,

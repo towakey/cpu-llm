@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1132: chain quantity correction
+
+- 問い: chain clauseへのquantity訂正(`映画を見て3時間本を読んだ`+`いや、2時間本を読んだ`)はtruthfulか。
+- 発見: scan 29-A——object不変のためobject訂正arm不発、ack+独立write化でchain生存のcorrection-ack without effect。長年のbacklog「count+adjunct同時訂正」と並ぶchain space最後のcorrection-integrity gapで、metadata設計必要と見積もっていたがsurface rewriteで十分なことを発見(countは別途metadata連携必要だが時間/長さquantityはsurface埋め込み)。
+- 設計: same-object+same-stem+exactly-one-clause+quantity差でunambiguous substitution——clause内rewrite、canonical post-object位置へ統一(leading/post-object両入力位置を吸収)。同量restatementはnoop(#1095 precedent)。
+- 検証: 1732 bools false 0、全battery green。final/mid両位置でrewrite+truthful recall、object訂正/plain qty/restatement全無退行。count(回)はqty_reに含めず除外——EVENT_COUNT_KEY metadata連携は別設計で残件。
+- 境界: count quantity訂正(`いや、5回本を読んだ`、metadata必要)は残件——ただしchain外の単独eventでは#1028-29で開通済み。quantity-less入力からの追加訂正(chainのbare clauseへ量追加)は未対応。
+
 ## 2026-12-18 #1131: movement-chain cancellation recomposition
 
 - 問い: movement-first chainのcancellation(`計測館に行って映画を見た`+`いや、映画を見なかった`)はtruthfulか。

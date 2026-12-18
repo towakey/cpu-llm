@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1123: redated subordinate extraction
+
+- 問い: zuni/nagara surfaceへのtime訂正(`いや、おととい映画を見ずに寝た`)はtruthfulか。
+- 発見: phantom key corruption——redate自体は#1110 armで表面正しく再構成されるが、索引が`い映画`/`い走り`に化ける。nagara/zuni extractionのcapture charsetはとを除外するためと含有時間語(`おととい`)を跨げず、matchが単語途中(`い`から)始まりpost-capture time stripはcaptureにprefix文字が含まれないため無力だった。#1110導入時からの潜伏でchain surface全般のredateが影響。
+- 設計: extraction検索をtime-stripped rest上で実行——stripしてからcaptureすればcharset制約は無関係。
+- 検証: 1723 bools false 0、全battery green。zuni/nagara両方でredate後のkey正常、おととい/昨日/companion付きextraction全正解。
+- 境界: 他のと含有時間語(一昨日以外——`と`を含む時間語は稀)でも同じ修正でカバー。chain te-form surfaceのredateは別経路(main_topicのpre-を segment strip)で既に正しかった。
+
 ## 2026-12-18 #1122: zuni adjunct correction
 
 - 問い: zuni surfaceへのadjunct訂正(`昨日映画を見ずに寝た`→`いや、母と映画を見ずに寝た`)はtruthfulか。

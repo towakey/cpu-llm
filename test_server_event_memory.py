@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1123 redated subordinate extraction。`いや、おととい映画を見ずに寝た`のredateで表面は正しく
+# 再構成されるのにphantom key`い映画`で索引されるcorruption——nagara/zuni extractionのcapture
+# charsetはとを除外するためと含有時間語を跨げず、matchが単語途中から始まりpost-capture stripが
+# 無力。time-stripped restで検索するよう修正。映画/寝/走り/音楽は確立済み。
+import copy as _copy1123
+game1123_saved_index = _copy1123.deepcopy(dict(srv.experience_index))
+game1123_saved_knowledge = _copy1123.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見ずに寝た")
+game1123_corr = post("いや、おととい映画を見ずに寝た")
+game1123_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1123_surface = list(srv.experience_index.get("寝", []))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1123_nagara = post("いや、おととい走りながら音楽を聞いた")
+game1123_nagara_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1123_saved_index)
+srv.knowledge_index.update(game1123_saved_knowledge)
+game1123_ok = all((
+    game1123_corr == "はい。",
+    game1123_keys == ["寝", "映画"],
+    game1123_surface == ["おととい映画を見ずに寝た"],
+    game1123_nagara == "はい。",
+    game1123_nagara_keys == ["走り", "音楽"],
+))
+print("game1123_redated_subordinate_extraction_ok:", game1123_ok)
+
 #1122 zuni adjunct correction。`いや、母と映画を見ずに寝た`がcompanion前置のままcanonical化
 # されるため#1120のobject-anchored regexが落空し独立write化——correction-ack without effect。
 # zuni frame直接fullmatchで両surfaceをparseしnegobj/stem/action一致+adjunct差異でsubstitution、
@@ -18000,6 +18031,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1123_redated_subordinate_extraction_ok": game1123_ok,
     "game1122_zuni_adjunct_correction_ok": game1122_ok,
     "game1121_naide_zuni_variant_ok": game1121_ok,
     "game1120_zuni_object_correction_ok": game1120_ok,

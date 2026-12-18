@@ -10588,19 +10588,24 @@ def _event_compound_topics_core(event):
     # nagara background stems (`昨日走りながら音楽を聞いた`): simultaneous activities are both
     # asserted — without the stem key `走りの経験は？` denies a memory the surface states. the
     # stem belongs in the core because the surface is multi-event for correction guards
-    nagara = re.search(r"([^をはがにへでと、。]{1,10})ながら[^を、。]{1,15}を", event)
+    # the nagara/zuni searches must run on the time-stripped rest: the capture charset
+    # excludes と, so a time word containing it (`おととい`) can never be captured whole —
+    # the match starts mid-word (`い映画`/`い走り`) and the post-capture time strip is
+    # powerless because the prefix characters never made it into the capture. redated
+    # surfaces hit this exactly: the redate rewrote the surface correctly but indexed it
+    # under the phantom key
+    compound_rest = event[len(event_time_prefix(event)):]
+    nagara = re.search(r"([^をはがにへでと、。]{1,10})ながら[^を、。]{1,15}を", compound_rest)
     if nagara:
-        stem = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", nagara.group(1))
-        stem = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", stem)
+        stem = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", nagara.group(1))
         if stem and "て" not in stem and "で" not in stem:
             return [stem]
     # zuni negated objects (`昨日映画を見ずに寝た`): the surface asserts the non-occurrence of
     # the object action — `映画の経験は？` denying the memory is write-ack lying because the
     # echo carries the negative visibly on the verbatim surface
-    zuni = re.search(r"([^をはがにへでと、。]{1,15})を[^を、。]{1,10}ずに", event)
+    zuni = re.search(r"([^をはがにへでと、。]{1,15})を[^を、。]{1,10}ずに", compound_rest)
     if zuni:
-        negobj = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", zuni.group(1))
-        negobj = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", negobj)
+        negobj = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", zuni.group(1))
         if negobj:
             return [negobj]
     movement_object = re.search(r"(?:に|へ)(?:" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへでと、。]{1,15})を", event)

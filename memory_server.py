@@ -2391,6 +2391,12 @@ def length_quantity_scope_key(quantity):
 
 
 LENGTH_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)")
+TIME_DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分)")
+
+
+def wellformed_full_quantity(quantity, pattern):
+    number = EVENT_QUANTITY_NUMERAL_RE.fullmatch(quantity or "")
+    return bool(pattern.fullmatch(quantity or "") and number and wellformed_count_text(number.group(1)))
 
 
 def quantity_notation_prefix_match(query_prefix, event_prefix):
@@ -2400,22 +2406,20 @@ def quantity_notation_prefix_match(query_prefix, event_prefix):
     event_quantity, event_adjunct, event_bare = split_event_action_quantity(event_prefix or "")
     return bool(
         query_quantity and event_quantity
-        and LENGTH_QUANTITY_FULL_RE.fullmatch(query_quantity)
-        and LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity)
         and query_adjunct == event_adjunct and query_bare == event_bare
-        and length_quantity_scope_key(query_quantity) == length_quantity_scope_key(event_quantity)
+        and quantity_notation_scope_key(query_quantity) == quantity_notation_scope_key(event_quantity)
     )
 
 
 def negative_prefix_quantity_scope_match(query_parts, event_parts):
-    # a length-quantity negative is narrow: `25メートル泳がなかった` does not deny bare/50m
-    # swimming. degree/frequency words are not quantity scope here — they keep the existing
+    # a length/duration-quantity negative is narrow: `25メートル泳がなかった` does not deny
+    # bare/50m swimming. degree/frequency words are not quantity scope here — they keep the existing
     # adjunct-echo leniency (`とても疲れて見なかった` answers the bare negative query)
     event_quantity = split_event_action_quantity(event_parts[0])[0]
-    if not event_quantity or not LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity):
+    if not event_quantity or not (LENGTH_QUANTITY_FULL_RE.fullmatch(event_quantity) or TIME_DURATION_QUANTITY_FULL_RE.fullmatch(event_quantity)):
         return True
     query_quantity = split_event_action_quantity(query_parts[0])[0]
-    return bool(query_quantity) and length_quantity_scope_key(query_quantity) == length_quantity_scope_key(event_quantity)
+    return bool(query_quantity) and quantity_notation_scope_key(query_quantity) == quantity_notation_scope_key(event_quantity)
 
 
 def length_quantity_intransitive_event_parts(topic, event):
@@ -2660,7 +2664,9 @@ def parse_negative_movement_write(normalized):
         if not movement:
             continue
         time_word = negative_write_time(movement)
-        if time_word is None or movement.groupdict().get("quantity"):
+        quantity = movement.groupdict().get("quantity") or ""
+        quantity_ok = wellformed_full_quantity(quantity, TIME_DURATION_QUANTITY_FULL_RE) or wellformed_full_quantity(quantity, LENGTH_QUANTITY_FULL_RE)
+        if time_word is None or (quantity and not quantity_ok):
             return None
         # trailing focus particles on the destination (`コンビニとか行った`): keeping them
         # yields the ungrammatical canonical `コンビニとかに行った` and breaks query substring
@@ -2671,13 +2677,15 @@ def parse_negative_movement_write(normalized):
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
+        if purpose_split and quantity:
+            return None
         if purpose_split:
             object_topic, purpose_stem = purpose_split
             object_topic = canonical_event_topic(object_topic)
             if object_topic is not None:
                 event = time_word + event_adjunct_from_match(movement) + object_topic + "を" + purpose_stem + "に" + negative_action
                 return object_topic, event
-        event = time_word + event_adjunct_from_match(movement) + topic + movement.group("particle") + negative_action
+        event = time_word + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + negative_action
         return topic, event
     return None
 
@@ -2938,6 +2946,10 @@ def parse_negative_intransitive_write(normalized):
             # canonicalization with に so retrieval stays uniform
             ni_drop = re.fullmatch(
                 r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+                r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
+                r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
+                r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
+                r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
                 r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った)(?:の)?。?",
                 surrogate,
             )
@@ -2946,13 +2958,27 @@ def parse_negative_intransitive_write(normalized):
             time_word = negative_write_time(ni_drop)
             if time_word is None:
                 return None
-            ni_topic = canonical_event_topic(ni_drop.group("topic"))
+            ni_topic_raw = ni_drop.group("topic")
+            ni_quantity_prefix = ""
+            quantity_lead = re.match(r"^(?P<q>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?P<rest>[^をはがにへ？\s、。]{2,})$", ni_topic_raw)
+            if quantity_lead:
+                quantity_number = EVENT_QUANTITY_NUMERAL_RE.fullmatch(quantity_lead.group("q"))
+                if quantity_number and wellformed_count_text(quantity_number.group(1)):
+                    ni_quantity_prefix = quantity_lead.group("q")
+                    ni_topic_raw = quantity_lead.group("rest")
+                else:
+                    continue
+            elif re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)", ni_topic_raw):
+                continue
+            ni_topic_raw = re.sub(r"(?:とか|だけ)$", "", ni_topic_raw)
+            ni_topic = canonical_event_topic(ni_topic_raw)
             if ni_topic is None:
                 continue
             # `どこも行かなかった`: negative-polarity indefinites take に BEFORE も —
             # `どこもに` is nonsense, `どこにも` preserves the meaning exactly
             ni_surface_place = "どこにも" if ni_topic == "どこも" else ni_topic + "に"
-            return EVENT_INTRANSITIVE_ACTION_TOPICS["行った"], time_word + ni_surface_place + negative_action
+            event = time_word + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + ni_quantity_prefix + ni_surface_place + negative_action
+            return ni_topic, event
         time_word = negative_write_time(intransitive)
         quantity = intransitive.groupdict().get("quantity") or ""
         if time_word is None or (quantity and not LENGTH_QUANTITY_FULL_RE.fullmatch(quantity)):
@@ -3355,6 +3381,12 @@ def parse_negative_event_write(content, raw_content=None):
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
+        movement_negative = parse_negative_movement_write(normalized) or parse_negative_intransitive_write(normalized)
+        if movement_negative:
+            movement_parts = movement_event_action_parts(movement_negative[0], movement_negative[1])
+            movement_quantity = split_event_action_quantity(movement_parts[0] if movement_parts else "")[0]
+            if movement_quantity and wellformed_full_quantity(movement_quantity, TIME_DURATION_QUANTITY_FULL_RE):
+                return movement_negative
         return None
     present_arrival = parse_present_negative_occurrence_completion_write(normalized)
     if present_arrival:
@@ -12285,6 +12317,18 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             event_topic = casual_eq
                         topic_events = experience_index.get(event_topic, [])
+                        if not topic_events and event_topic == EVENT_INTRANSITIVE_ACTION_TOPICS.get("行った"):
+                            # bare `行った？` is an action-stem query, while negative movement memory
+                            # truthfully indexes under its destination. scan only negative movement
+                            # events so the positive confirmation can echo the contradictory surface
+                            # without resurrecting the old fake `行き` write key
+                            topic_events = [
+                                event
+                                for candidate_topic, candidate_events in experience_index.items()
+                                if not candidate_topic.startswith("__")
+                                for event in candidate_events
+                                if event_is_negative(event) and movement_event_action_parts(candidate_topic, event)
+                            ]
                         if not topic_events:
                             # possessor-modified keys: `ミケのご飯をあげた` indexes under `ミケのご飯`,
                             # while the natural recall query is `ご飯あげたっけ` — the head noun is a

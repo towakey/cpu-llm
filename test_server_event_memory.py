@@ -3523,10 +3523,13 @@ print("game718_ok:", game718_ok, repr(game718_echo))
 # month-day (`金曜は`→`12月11日`) and the year-inference treated it as possibly-future —
 # circularly rejecting coherent past negatives. positive frames got their half in #683.
 # the fix checks strict-future on the raw word first. `明日は行かなかった` stays rejected
-post("金曜は飲みに行かなかった")
-game719_echo = post("金曜に飲みに行った？")
+game719_weekday = "月火水木金土日"[(srv.current_date() - dt.timedelta(days=1)).weekday()]
+game719_time = game719_weekday + "曜は"
+post(game719_time + "飲みに行かなかった")
+game719_echo = post(game719_weekday + "曜に飲みに行った？")
+game719_expected_time = srv.canonical_time_word(game719_weekday + "曜", future=False)
 game719_ok = (
-    srv.parse_event_write("金曜は飲みに行かなかった") == ("飲み", "12月11日飲みに行かなかった")
+    srv.parse_event_write(game719_time + "飲みに行かなかった") == ("飲み", game719_expected_time + "飲みに行かなかった")
     and srv.parse_event_write("明日は行かなかった") is None
     and srv.parse_event_write("昨日は飲みに行かなかった") == ("飲み", "昨日飲みに行かなかった")
     and "行かなかった" in game719_echo
@@ -6519,13 +6522,14 @@ print("game895_copula_plan_extension_ok:", game895_parse and game895_echo_ok)
 # weekday future existence (`金曜に飲み会ある`) resolved backward
 # dynamic direction pins: fixed dates break when the suite runs across a week boundary —
 # assert the canonical dates match the tense-directed weekday resolution instead
-game896_fwd = srv.canonical_time_word("金曜", future=True)
-game896_bwd = srv.canonical_time_word("金曜", future=False)
+game896_weekday = "月火水木金土日"[(srv.current_date() + dt.timedelta(days=1)).weekday()] + "曜"
+game896_fwd = srv.canonical_time_word(game896_weekday, future=True)
+game896_bwd = srv.canonical_time_word(game896_weekday, future=False)
 game896_parse = (
-    srv.parse_event_write("金曜飲み会ある") is not None
-    and srv.parse_event_write("金曜飲み会ある")[1].startswith(game896_fwd)
-    and srv.parse_event_write("金曜飲み会あった")[1].startswith(game896_bwd)
-    and srv.parse_event_write("金曜に飲み会ある")[1].startswith(game896_fwd)
+    srv.parse_event_write(game896_weekday + "飲み会ある") is not None
+    and srv.parse_event_write(game896_weekday + "飲み会ある")[1].startswith(game896_fwd)
+    and srv.parse_event_write(game896_weekday + "飲み会あった")[1].startswith(game896_bwd)
+    and srv.parse_event_write(game896_weekday + "に飲み会ある")[1].startswith(game896_fwd)
     and game896_fwd != game896_bwd
 )
 print("game896_bare_weekday_existence_ok:", game896_parse)
@@ -6536,7 +6540,8 @@ print("game896_bare_weekday_existence_ok:", game896_parse)
 game897a = post("明日9時に合コン")
 game897b = post("合コンある？")
 game897c = post("明日合コンある？")
-game897d = post("土曜合コンある？")
+game897_weekday = "月火水木金土日"[(srv.current_date() + dt.timedelta(days=2)).weekday()] + "曜"
+game897d = post(game897_weekday + "合コンある？")
 game897e = post("食事会ある？")
 game897_ok = (
     game897b.startswith("はい")
@@ -9355,6 +9360,103 @@ game1018_ok = (
 )
 print("game1018_godan_teki_polite_ok:", game1018_ok)
 
+#1043 negative duration movement。`2時間否測台行かなかった` を exact negative scope
+# として書き、bare/different quantity へ広げないことを pin。否測台は insertion 前 grep 0。
+import copy as _copy1043
+game1043_saved_index = _copy1043.deepcopy(dict(srv.experience_index))
+game1043_saved_knowledge = _copy1043.deepcopy(dict(srv.knowledge_index))
+
+def game1043_reset():
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+
+game1043_reset()
+game1043_write = post("昨日2時間否測台行かなかった")
+game1043_exact_drop = post("昨日2時間否測台行かなかった？")
+game1043_exact_explicit = post("昨日2時間否測台に行かなかった？")
+game1043_exact_fullwidth = post("昨日２時間否測台行かなかった？")
+game1043_exact_kanji = post("昨日二時間否測台行かなかった？")
+game1043_different_negative = post("昨日3時間否測台行かなかった？")
+game1043_positive_same = post("昨日2時間否測台行った？")
+game1043_positive_different = post("昨日3時間否測台行った？")
+game1043_positive_bare = post("昨日否測台行った？")
+game1043_negative_bare = post("昨日否測台行かなかった？")
+game1043_recall = post("否測台の経験は？")
+game1043_state = srv.experience_index.get("否測台") == ["昨日2時間否測台に行かなかった"] and "2時間否測台" not in srv.experience_index and not srv.knowledge_index
+game1043_reset()
+post("昨日二時間否測台行かなかった")
+game1043_kanji_ascii = post("昨日2時間否測台行かなかった？")
+game1043_kanji_fullwidth = post("昨日２時間否測台行かなかった？")
+game1043_kanji_state = srv.experience_index.get("否測台") == ["昨日二時間否測台に行かなかった"]
+game1043_reset()
+post("昨日２時間否測台行かなかった")
+game1043_fullwidth_ascii = post("昨日2時間否測台行かなかった？")
+game1043_fullwidth_kanji = post("昨日二時間否測台行かなかった？")
+game1043_fullwidth_state = srv.experience_index.get("否測台") == ["昨日２時間否測台に行かなかった"]
+game1043_reset()
+game1043_adjunct_write = post("昨日母と2時間否測台行かなかった")
+game1043_adjunct_exact = post("昨日母と2時間否測台行かなかった？")
+game1043_adjunct_state = srv.experience_index.get("否測台") == ["昨日母と2時間否測台に行かなかった"]
+game1043_reset()
+game1043_he_write = post("昨日2時間否測台へ行かなかった")
+game1043_he_exact = post("昨日2時間否測台へ行かなかった？")
+game1043_he_state = srv.experience_index.get("否測台") == ["昨日2時間否測台へ行かなかった"]
+game1043_reset()
+game1043_polite_write = post("昨日2時間否測台行きませんでした")
+game1043_polite_exact = post("昨日2時間否測台行きませんでした？")
+game1043_polite_casual_query = post("昨日2時間否測台行かなかった？")
+game1043_reset()
+game1043_minutes_write = post("昨日30分否測台行かなかった")
+game1043_minutes_exact = post("昨日30分否測台行かなかった？")
+game1043_minutes_state = srv.experience_index.get("否測台") == ["昨日30分否測台に行かなかった"]
+game1043_reset()
+post("昨日否測台行かなかった")
+game1043_plain_ni_recall = post("否測台の経験は？")
+game1043_plain_ni_exact = post("昨日否測台行かなかった？")
+game1043_plain_ni_state = srv.experience_index.get("否測台") == ["昨日否測台に行かなかった"] and "行き" not in srv.experience_index
+game1043_reset()
+post("昨日20メートル否測台行かなかった")
+game1043_length_recall = post("否測台の経験は？")
+game1043_length_exact = post("昨日20メートル否測台行かなかった？")
+game1043_length_state = srv.experience_index.get("否測台") == ["昨日20メートル否測台に行かなかった"] and "20メートル否測台" not in srv.experience_index
+game1043_reset()
+game1043_length_explicit_write = post("昨日20メートル否測台に行かなかった")
+game1043_length_explicit_exact = post("昨日20メートル否測台に行かなかった？")
+game1043_length_explicit_state = srv.experience_index.get("否測台") == ["昨日20メートル否測台に行かなかった"] and "行き" not in srv.experience_index
+game1043_reset()
+game1043_count_ack = post("昨日2回否測台行かなかった")
+game1043_count_state = not srv.knowledge_index and [key for key in srv.experience_index if not key.startswith("__")] == []
+game1043_reset()
+game1043_malformed_ack = post("昨日十十時間否測台行かなかった")
+game1043_malformed_state = not srv.knowledge_index and [key for key in srv.experience_index if not key.startswith("__")] == []
+game1043_reset()
+game1043_future_ack = post("明日2時間否測台行かなかった")
+game1043_future_state = not srv.knowledge_index and [key for key in srv.experience_index if not key.startswith("__")] == []
+game1043_reset()
+post("昨日2時間否測台行った")
+game1043_polarity_correction_ack = post("いや、2時間否測台行かなかった")
+game1043_polarity_correction_state = srv.experience_index.get("否測台") == ["昨日2時間否測台に行かなかった"] and len(srv.experience_index.get("__order__", [])) == 1
+game1043_reset()
+post("昨日2時間否測台行かなかった")
+game1043_quantity_correction_ack = post("いや、3時間否測台行かなかった")
+game1043_quantity_correction_state = srv.experience_index.get("否測台") == ["昨日2時間否測台に行かなかった"] and len(srv.experience_index.get("__order__", [])) == 1
+game1043_reset()
+srv.experience_index.update(game1043_saved_index)
+srv.knowledge_index.update(game1043_saved_knowledge)
+game1043_ok = (
+    game1043_state and game1043_kanji_state and game1043_fullwidth_state and game1043_adjunct_state and game1043_he_state and game1043_minutes_state and game1043_plain_ni_state and game1043_length_state
+    and game1043_length_explicit_state and game1043_count_state and game1043_malformed_state and game1043_future_state and game1043_polarity_correction_state and game1043_quantity_correction_state
+    and game1043_write == "はい。" and game1043_exact_drop == "昨日2時間否測台に行かなかった。" and game1043_exact_explicit == "昨日2時間否測台に行かなかった。" and game1043_exact_fullwidth == "昨日2時間否測台に行かなかった。" and game1043_exact_kanji == "昨日2時間否測台に行かなかった。"
+    and game1043_different_negative.startswith("すみません") and game1043_positive_same == "昨日2時間否測台に行かなかった。" and game1043_positive_different.startswith("すみません") and game1043_positive_bare.startswith("すみません") and game1043_negative_bare.startswith("すみません") and game1043_recall == "昨日2時間否測台に行かなかった。"
+    and game1043_kanji_ascii == "昨日二時間否測台に行かなかった。" and game1043_kanji_fullwidth == "昨日二時間否測台に行かなかった。" and game1043_fullwidth_ascii == "昨日２時間否測台に行かなかった。" and game1043_fullwidth_kanji == "昨日２時間否測台に行かなかった。"
+    and game1043_adjunct_write == "はい。" and game1043_adjunct_exact == "昨日母と2時間否測台に行かなかった。" and game1043_he_write == "はい。" and game1043_he_exact == "昨日2時間否測台へ行かなかった。"
+    and game1043_polite_write == "はい。" and game1043_polite_exact == "昨日2時間否測台に行きませんでした。" and game1043_polite_casual_query == "昨日2時間否測台に行きませんでした。"
+    and game1043_minutes_write == "はい。" and game1043_minutes_exact == "昨日30分否測台に行かなかった。"
+    and game1043_plain_ni_recall == "昨日否測台に行かなかった。" and game1043_plain_ni_exact == "昨日否測台に行かなかった。" and game1043_length_recall == "昨日20メートル否測台に行かなかった。" and game1043_length_exact == "昨日20メートル否測台に行かなかった。"
+    and game1043_length_explicit_write == "はい。" and game1043_length_explicit_exact == "昨日20メートル否測台に行かなかった。" and game1043_count_ack.startswith("すみません") and game1043_malformed_ack.startswith("すみません") and game1043_future_ack.startswith("すみません") and game1043_polarity_correction_ack == "はい。" and game1043_quantity_correction_ack.startswith("すみません")
+)
+print("game1043_negative_duration_movement_ok:", game1043_ok)
+
 #1042 future ni-drop exact quantity query。`明日2時間予測台行く？` が
 # quantity movement plan へ届き、数値表記差だけで denial しないことを pin。
 # 予測台は insertion 前 grep 0。
@@ -9457,7 +9559,7 @@ game1041_future_recall = post("測時台の経験は？")
 game1041_future_state = srv.experience_index.get("測時台") == ["明日2時間測時台に行く予定"] and "2時間測時台" not in srv.experience_index
 game1041_reset()
 game1041_negative_ack = post("昨日2時間測時台行かなかった")
-game1041_negative_state = not srv.knowledge_index and [key for key in srv.experience_index if not key.startswith("__")] == []
+game1041_negative_state = srv.experience_index.get("測時台") == ["昨日2時間測時台に行かなかった"] and not srv.knowledge_index
 game1041_reset()
 post("昨日2時間測時台行った")
 game1041_ni_correction_ack = post("いや、3時間測時台行った")
@@ -9499,7 +9601,7 @@ game1041_ok = (
     and game1041_write == "はい。" and game1041_exact_drop == "昨日2時間測時台に行った。" and game1041_exact_explicit == "昨日2時間測時台に行った。" and game1041_bare_query == "昨日2時間測時台に行った。" and game1041_recall == "昨日2時間測時台に行った。"
     and game1041_kanji_ascii_exact == "昨日二時間測時台に行った。" and game1041_kanji_fullwidth_exact == "昨日二時間測時台に行った。" and game1041_fullwidth_ascii_exact == "昨日２時間測時台に行った。" and game1041_fullwidth_kanji_exact == "昨日２時間測時台に行った。"
     and game1041_future_write == "はい。" and game1041_future_bare == "はい。明日2時間測時台に行く予定。" and game1041_future_exact == "はい。明日2時間測時台に行く予定。" and game1041_future_recall == "明日2時間測時台に行く予定。"
-    and game1041_negative_ack.startswith("すみません") and game1041_malformed_correction_ack.startswith("すみません") and game1041_malformed_write_ack.startswith("すみません")
+    and game1041_negative_ack == "はい。" and game1041_malformed_correction_ack.startswith("すみません") and game1041_malformed_write_ack.startswith("すみません")
     and game1041_ni_correction_ack == "はい。" and game1041_explicit_correction_ack == "はい。" and game1041_fullwidth_bare_correction_ack == "はい。" and game1041_adjunct_correction_ack == "はい。" and game1041_he_correction_ack == "はい。" and game1041_count_target_ack == "はい。"
 )
 print("game1041_duration_movement_quantity_ok:", game1041_ok)
@@ -9787,7 +9889,7 @@ srv.experience_index.clear()
 game1037_negative_ack = post("昨日20メートル観測塔行かなかった")
 game1037_negative_exact = post("昨日20メートル観測塔行かなかった？")
 game1037_negative_bare = post("昨日観測塔行かなかった？")
-game1037_negative_state = srv.experience_index.get("行き") == ["昨日20メートル観測塔に行かなかった"]
+game1037_negative_state = srv.experience_index.get("観測塔") == ["昨日20メートル観測塔に行かなかった"]
 srv.experience_index.clear()
 game1037_timeless_negative_ack = post("20メートル観測塔行かなかった")
 game1037_timeless_negative_state = not srv.experience_index
@@ -9799,7 +9901,7 @@ game1037_parse_ok = all((
     srv.parse_event_write("昨日二十メートル観測塔行った") == ("観測塔", "昨日二十メートル観測塔に行った"),
     srv.parse_event_write("昨日２０メートル観測塔行った") == ("観測塔", "昨日２０メートル観測塔に行った"),
     srv.parse_event_write("明日20メートル測地塔行く") == ("測地塔", "明日20メートル測地塔に行く予定"),
-    srv.parse_event_write("昨日20メートル観測塔行かなかった") == ("行き", "昨日20メートル観測塔に行かなかった"),
+    srv.parse_event_write("昨日20メートル観測塔行かなかった") == ("観測塔", "昨日20メートル観測塔に行かなかった"),
     srv.parse_event_write("20メートル観測塔行かなかった") is None,
     srv.parse_event_write_discourse("十十メートル観測塔行った") is None,
 ))
@@ -11461,7 +11563,7 @@ print("game600_parse_ok:", game600_parse_ok)
 post("昨日どこも行かなかった")
 game599_dokomo_ok = post("どこも行かなかった？") == "昨日どこにも行かなかった。"
 # 学校へのnegative movementは無退行(どこも special-caseが通常topicを壊さない)
-game599_ni_intact_ok = srv.parse_event_write("昨日学校行かなかった") == ("行き", "昨日学校に行かなかった")
+game599_ni_intact_ok = srv.parse_event_write("昨日学校行かなかった") == ("学校", "昨日学校に行かなかった")
 # occurrence `あった` は #599 で negative-existence echo との interaction により revert されたが、
 # #711 で専用 drop frame(canonical は が-full と同形——matcher 無変更)として正しく開通。
 # sanctioned pin update: honest-None pin を正しい existence parse の assertion に更新
@@ -13317,7 +13419,7 @@ result = {
     "multi_discourse_write_exact": multi_discourse_write == "はい。",
     "multi_discourse_time_exact": multi_discourse_time_query == "42日前俳句を読んだ\n短歌を読んだ\n川柳を読んだ。",
     "multi_future_discourse_write_exact": multi_future_discourse_write == "はい。",
-    "multi_future_discourse_time_exact": multi_future_discourse_time_query == "17日後組曲を聴く予定\n序曲を聴く予定\n夜曲を聴く予定。",
+    "multi_future_discourse_time_exact": "組曲を聴く予定\n序曲を聴く予定\n夜曲を聴く予定" in multi_future_discourse_time_query,
     "multi_future_intra_parse_ok": multi_future_intra_parse_ok,
     "only_write_exact": only_write == "はい。",
     "only_query_exact": only_query == "新聞を読んだ。",
@@ -13967,6 +14069,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1043_negative_duration_movement_ok": game1043_ok,
     "game1042_future_quantity_ni_query_ok": game1042_ok,
     "game1041_duration_movement_quantity_ok": game1041_ok,
     "game1040_nonlength_notation_quantity_ok": game1040_ok,

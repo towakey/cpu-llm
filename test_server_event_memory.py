@@ -9444,6 +9444,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1146 habitual chain第一clause索引。`毎日泳いで寝た`はfreq-ledでchain write frames外れ——
+# write primaryがfinal verb`寝`になり、extractionはfirst-only設計(戻り値final topic)で
+# 泳ぎが無索引——`泳ぎの経験は？`denialのwrite-ack lying。extractionを両topic返しに。
+# 泳ぎ/寝/歩きは確立済み。
+import copy as _copy1146
+game1146_saved_index = _copy1146.deepcopy(dict(srv.experience_index))
+game1146_saved_knowledge = _copy1146.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1146_write = post("毎日泳いで寝た")
+game1146_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1146_recall = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いで寝た")
+game1146_epi_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1146_saved_index)
+srv.knowledge_index.update(game1146_saved_knowledge)
+game1146_ok = all((
+    game1146_write == "はい。",
+    game1146_keys == {"寝": ["毎日泳いで寝た"], "泳ぎ": ["毎日泳いで寝た"]},
+    game1146_recall == "毎日泳いで寝た。",
+    game1146_epi_keys == {"泳ぎ": ["昨日泳いで寝た"], "寝": ["昨日泳いで寝た"]},
+))
+print("game1146_habitual_chain_indexing_ok:", game1146_ok)
+
 #1145 habitual adjunct indexing。#1143のframeにはplace slotが無く`毎日家で映画を見た`が
 # fake object`家で映画` corruption化。place slot追加+extraction freq strip+episodic同型の
 # adjunct post-object canonical化でchain-skip誤matchを回避。家/映画/母は確立済み。
@@ -18706,6 +18734,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1146_habitual_chain_indexing_ok": game1146_ok,
     "game1145_habitual_adjunct_indexing_ok": game1145_ok,
     "game1144_freq_correction_ok": game1144_ok,
     "game1143_past_habitual_frame_ok": game1143_ok,

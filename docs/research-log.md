@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1146: habitual chain第一clause索引
+
+- 問い: habitual intransitive chain(`毎日泳いで寝た`)の第一clauseは索引されるか。
+- 発見: scan 46-C——write-ack lying。freq-led surfaceはchain write framesのtime slotに合わずgeneral machineryに落ちてprimary keyがfinal verb`寝`になり、compound extractionはfirst-only設計(episodicではprimary=firstでcompound=finalを返す)で泳ぎが無索引——`泳ぎの経験は？`がsurfaceのassertionをdenial。
+- 設計: extractionを両clause topic返しに——write pathのdedupeで重複は構造的に不可能で、primaryがどちらでももう一方が索引される。extractionがwrite primary選択を知る必要がない分岐消去。
+- 検証: 1746 bools false 0、全battery green。habitual chain両方向索引開通、episodic/movement chain無退行。
+- 境界: plain action query(`泳いだ？`)のhabitual chain lenient echoはhonest-None(coverage gap、嘘ではない)。habitual chain訂正/cancellationは未対応。
+
 ## 2026-12-18 #1145: habitual adjunct indexing
 
 - 問い: adjunct付きpast habitual(`毎日家で映画を見た`/`毎日母と映画を見た`)はtruthfulか。

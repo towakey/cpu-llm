@@ -11223,7 +11223,16 @@ def _event_compound_topics_core(event):
         if activity_chain:
             chain_topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(activity_chain.group("action"))
             first_topic = ACTIVITY_TE_ACTIONS[activity_chain.group("activity")][0]
-            return [chain_topic] if chain_topic and chain_topic != first_topic else []
+            # return BOTH clause topics: the extraction cannot know which one the write picked
+            # as primary — freq-led surfaces (`毎日泳いで寝た`) fall outside the chain write
+            # frames and key on the FINAL verb, so the first-clause-only return left the
+            # swimming unindexed and `泳ぎの経験は？` denied a memory the surface asserts
+            # (write-ack lying). duplicates are impossible: the write path dedupes extras
+            chain_both = []
+            for chain_piece in (first_topic, chain_topic):
+                if chain_piece and chain_piece not in chain_both:
+                    chain_both.append(chain_piece)
+            return chain_both
         return []
     action = event[boundary + 1:]
     main_topic = event[:boundary]

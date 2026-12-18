@@ -2456,6 +2456,43 @@ def negative_duration_quantity_event_parts(topic, event):
     return parts if parts and event_is_negative(event) else None
 
 
+def quantity_object_event_parts(topic, event):
+    if not event or event_is_future(event):
+        return None
+    parts = object_event_action_parts(topic, event)
+    if not parts:
+        return None
+    quantity, adjunct, bare = split_event_action_quantity(parts[0] + parts[1])
+    if not quantity or not bare:
+        return None
+    return parts, quantity, adjunct, bare
+
+
+def duration_quantity_object_event_parts(topic, event):
+    parts = quantity_object_event_parts(topic, event)
+    if not parts or not TIME_DURATION_QUANTITY_FULL_RE.fullmatch(parts[1]):
+        return None
+    return parts
+
+
+def quantity_correction_input_parts(topic, event):
+    object_parts = quantity_object_event_parts(topic, event)
+    if object_parts:
+        return object_parts[1], object_parts[2], object_parts[3]
+    parts = intransitive_event_action_parts(topic, event)
+    if not parts:
+        return None
+    quantity, adjunct, prefix_bare = split_event_action_quantity(parts[0])
+    if not quantity or prefix_bare:
+        return None
+    return quantity, adjunct, parts[1]
+
+
+def negative_duration_quantity_object_event_parts(topic, event):
+    parts = duration_quantity_object_event_parts(topic, event)
+    return parts if parts and event_is_negative(event) else None
+
+
 def same_quantity_unit_class(left, right):
     return bool(
         (TIME_DURATION_QUANTITY_FULL_RE.fullmatch(left) and TIME_DURATION_QUANTITY_FULL_RE.fullmatch(right))
@@ -2499,6 +2536,15 @@ def positive_duration_quantity_event_parts(topic, event):
 
 def quantity_corrected_intransitive_event(old_event, old_adjunct, input_quantity, input_action):
     return event_time_prefix(old_event) + old_adjunct + input_quantity + input_action
+
+
+def quantity_corrected_object_event(topic, old_event, old_adjunct, input_quantity, input_action):
+    time_word = event_time_prefix(old_event)
+    rest = old_event[len(time_word):]
+    object_prefix, marker, _old_action = rest.rpartition(topic + "を")
+    if not marker:
+        return None
+    return time_word + object_prefix + topic + "を" + old_adjunct + input_quantity + input_action
 
 
 def purpose_movement_action_surface(adjunct, bare):
@@ -7879,7 +7925,7 @@ def parse_event_correction(content):
         if malformed_quantity_numeral(duration):
             return None
         if event_is_negative(old_event):
-            negative_parts = negative_length_quantity_event_parts(topic, old_event) or negative_duration_quantity_event_parts(topic, old_event)
+            negative_parts = negative_length_quantity_event_parts(topic, old_event) or negative_duration_quantity_event_parts(topic, old_event) or negative_duration_quantity_object_event_parts(topic, old_event)
             if not negative_parts or not same_quantity_unit_class(duration, negative_parts[1]):
                 return None
             new_event = duration_replaced_event_text(topic, old_event, duration)
@@ -8364,7 +8410,8 @@ def parse_event_correction(content):
         qc_topic, qc_event = negative_quantity_write
         qc_parts = intransitive_event_action_parts(qc_topic, qc_event)
         qc_movement_parts = movement_event_action_parts(qc_topic, qc_event)
-        if (qc_parts or qc_movement_parts) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
+        qc_object_duration_parts = negative_duration_quantity_object_event_parts(qc_topic, qc_event)
+        if (qc_parts or qc_movement_parts or qc_object_duration_parts) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
             topic, old_event, target_date = bare_correction_target()
             old_negative_parts = (negative_length_quantity_event_parts(topic, old_event) or negative_duration_quantity_event_parts(topic, old_event)) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
             if old_negative_parts and topic == qc_topic:
@@ -8378,6 +8425,31 @@ def parse_event_correction(content):
                     same_time and same_action and adjunct_ok
                     and input_quantity and input_quantity != old_quantity
                     and not input_bare
+                    and same_quantity_unit_class(input_quantity, old_quantity)
+                ):
+                    new_event = duration_replaced_event_text(topic, old_event, input_quantity)
+                    if new_event and new_event != old_event:
+                        return "event_rewrite", topic, old_event, new_event, target_date
+            old_negative_object_parts = negative_duration_quantity_object_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
+            if old_negative_object_parts:
+                _old_object_parts, old_quantity, old_adjunct, old_bare = old_negative_object_parts
+                input_quantity = input_adjunct = input_bare = input_prefix_bare = ""
+                topic_ok = False
+                if qc_object_duration_parts:
+                    _qc_object_parts, input_quantity, input_adjunct, input_bare = qc_object_duration_parts
+                    topic_ok = topic == qc_topic
+                elif qc_parts:
+                    input_quantity, input_adjunct, input_prefix_bare = split_event_action_quantity(qc_parts[0])
+                    input_bare = qc_parts[1]
+                    topic_ok = True
+                input_time = event_time_prefix(qc_event)
+                same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
+                same_action = past_action_surface_match(input_bare, old_bare)
+                adjunct_ok = not input_adjunct or input_adjunct == old_adjunct
+                if (
+                    topic_ok and same_time and same_action and adjunct_ok
+                    and input_quantity and input_quantity != old_quantity
+                    and not input_prefix_bare
                     and same_quantity_unit_class(input_quantity, old_quantity)
                 ):
                     new_event = duration_replaced_event_text(topic, old_event, input_quantity)
@@ -8493,6 +8565,31 @@ def parse_event_correction(content):
                     if new_event and new_event != old_event:
                         return "event_rewrite", topic, old_event, new_event, target_date
             old_parts = intransitive_event_action_parts(topic, old_event) if topic and old_event and not event_is_negative(old_event) and not event_is_future(old_event) and len(event_date_counts(old_event)) <= 1 else None
+            old_negative_object_parts = negative_duration_quantity_object_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
+            if old_negative_object_parts:
+                _old_object_parts, old_quantity, old_adjunct, old_bare = old_negative_object_parts
+                qc_input_object_parts = duration_quantity_object_event_parts(qc_topic, qc_event) if qc_object_parts else None
+                input_quantity = input_adjunct = input_action = input_prefix_bare = ""
+                topic_ok = False
+                if qc_input_object_parts:
+                    _qc_input_parts, input_quantity, input_adjunct, input_action = qc_input_object_parts
+                    topic_ok = topic == qc_topic
+                elif qc_parts:
+                    input_quantity, input_adjunct, input_prefix_bare = split_event_action_quantity(qc_parts[0])
+                    input_action = qc_parts[1]
+                    topic_ok = True
+                input_time = event_time_prefix(qc_event)
+                same_time = not input_time or input_time == event_time_prefix(old_event)
+                same_action = correction_action_matches(input_action, old_bare)
+                adjunct_ok = not input_adjunct or input_adjunct == old_adjunct
+                if (
+                    topic_ok and same_time and same_action and adjunct_ok
+                    and input_quantity and not input_prefix_bare
+                    and same_quantity_unit_class(input_quantity, old_quantity)
+                ):
+                    new_event = quantity_corrected_object_event(topic, old_event, old_adjunct, input_quantity, input_action)
+                    if new_event and new_event != old_event:
+                        return "event_rewrite", topic, old_event, new_event, target_date
             old_negative_parts = negative_length_quantity_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
             if old_negative_parts and topic == qc_topic:
                 old_parts, _old_quantity, old_adjunct = old_negative_parts
@@ -9545,7 +9642,16 @@ def positive_correction_fallback_write(content):
         return None
     if malformed_leading_quantity_numeral(correction_rest.strip()):
         return None
-    return parse_event_write_discourse(correction_rest)
+    fallback_write = parse_event_write_discourse(correction_rest)
+    # quantity corrections to this scoped negative target must rewrite it or fail honestly;
+    # an independent write would leave contradictory duration claims side by side
+    if fallback_write and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
+        target_topic = topic_for_event(DISCOURSE_LAST_EVENT)
+        target_parts = negative_duration_quantity_object_event_parts(target_topic, DISCOURSE_LAST_EVENT) if target_topic else None
+        input_parts = quantity_correction_input_parts(fallback_write[0], fallback_write[1])
+        if target_parts and input_parts:
+            return None
+    return fallback_write
 
 
 COUNT_QUANTITY_RE = re.compile(EVENT_COUNT_NUMBER_CORE + r"回")

@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1167: nakya place/quantity fusion strip
+
+- 問い: nakya frameのplace/quantity fusion(`計測館で泳がなきゃ`/`3時間泳がなきゃ`)のfake key corruptionを除去できるか。
+- 発見: scan 93——desire(#1166)と全く同classがnakya frameに存在(`計測館で`/`3時間`/`駅で本`fake key write-ack lying)。frame毎にobj captureが同構造のためstrip設計が横展開できる典型例。#1166の観察点通り。
+- 設計: desireと同一strip(placeで-ending/leading quantity)を起き/寝guardより前へ適用——strip順序で`家で寝なきゃ`がcoverage gain(place nuanceはverbatim surfaceへ、stem topic索引)。daypart guard(`早朝に起きなきゃ`)は無退行維持。
+- 検証: 1767 bools false 0、全battery green。place compound-index無償compose、destination/object/adverb無退行。
+- 境界: desire/nakya以外のobj capture frame(volitional等)に同classが残る可能性——横展開scan観察点。
+
 ## 2026-12-18 #1166: desire place/quantity fusion strip
 
 - 問い: desire frameのplace/quantity fusion(`計測館で泳ぎたい`/`3時間泳ぎたい`)のfake key corruptionを除去できるか。

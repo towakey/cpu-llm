@@ -5684,6 +5684,19 @@ def _parse_event_write_impl(content):
                 if len(obj) > len(suffix) and obj.endswith(suffix):
                     obj = obj[:-len(suffix)] or None
                     break
+        # place/quantity fusion — same write-ack lying class as the desire frame (#1166):
+        # `計測館で泳がなきゃ` keys `計測館で`, `3時間泳がなきゃ` keys `3時間`, `駅で本買わなきゃ`
+        # keys `駅で本` — all unreachable by the natural query while the write acks. stripping
+        # before the 起き/寝 guard also frees place-led sleep obligations (`家で寝なきゃ`) —
+        # the place nuance stays in the verbatim surface while the stem topic indexes it
+        if obj is not None:
+            place_strip = re.match(r"^[^をはがにへ？\s、。]{1,10}で(?=.|$)", obj)
+            if place_strip:
+                obj = obj[place_strip.end():] or None
+        if obj is not None:
+            qty_strip = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間|分間|分|回|日間|週間)", obj)
+            if qty_strip:
+                obj = obj[qty_strip.end():] or None
         # intransitive stems (起き/寝) never take a に/を object: `明日早朝に起きなきゃ` binds
         # the daypart `早朝` as a garbage topic otherwise — a corruption, not an obligation.
         # honest unsupported beats a wrong memory; daypart+obligation coverage is deferred

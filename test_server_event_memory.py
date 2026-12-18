@@ -9447,6 +9447,44 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1187 time word variant canonicalization。`夕べ`/`さきほど`/`このあいだ`のtopic fusion corruption——
+# 未認識time wordがtopic化するwrite-ack lying。canonical variants無退行必須。
+import copy as _copy1187
+game1187_saved_index = _copy1187.deepcopy(dict(srv.experience_index))
+game1187_saved_knowledge = _copy1187.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("夕べ映画を見た")
+game1187_a_echo = post("映画の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("さきほどパンを食べた")
+game1187_b_echo = post("パンの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("このあいだ泳いだ")
+game1187_c_echo = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("先ほど本を読んだ")
+game1187_d_echo = post("本の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("この間雑誌を読んだ")
+game1187_e_echo = post("雑誌の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1187_saved_index)
+srv.knowledge_index.update(game1187_saved_knowledge)
+game1187_ok = all((
+    game1187_a_echo == "昨日映画を見た。",
+    game1187_b_echo == "さっきパンを食べた。",
+    game1187_c_echo == "この間泳いだ。",
+    game1187_d_echo == "さっき本を読んだ。",
+    game1187_e_echo == "この間雑誌を読んだ。",
+))
+print("game1187_time_variant_canonical_ok:", game1187_ok)
+
 #1185 single-kanji adjective restore。#1181 fragment guardの誤爆で`母は強い`等の正当i-adjectiveが
 # 遮断されていたself-regression——pre-strip evidenceで判別し両立。verb fragment guardは無退行必須。
 import copy as _copy1185
@@ -19979,6 +20017,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1187_time_variant_canonical_ok": game1187_ok,
     "game1185_single_kanji_adjective_restore_ok": game1185_ok,
     "game1184_modal_imperative_fragment_ok": game1184_ok,
     "game1183_desire_conditional_fragment_ok": game1183_ok,

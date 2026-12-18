@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1187: time word variant canonicalization
+
+- 問い: 未認識time word variantのtopic fusion corruptionをclosureできるか。
+- 発見: scan 134——`夕べ映画を見た`→junk key`夕べ映画`、`さきほど映画を見た`→`さきほど映画`、`このあいだ映画を見た`→`このあいだ映画`のwrite-ack lying。kanji variants(先ほど/この間/昨晩)は正規化済みだが、夕べとhiragana variantsがEVENT_TIME_WORDS未登録の構造的hole。
+- 設計: tuple 3語追加+canonical mapping(夕べ→昨日、さきほど→さっき、このあいだ→この間)——既存正規化経路に無償乗せ。
+- 検証: 1786 bools false 0、全battery green。echo canonical一致、kanji variants無退行。
+- 境界: `昨日の朝`/`昨日の夜`等のdate-word daypart compoundsはweekday compoundのみの意図的設計でhonest-None boundary維持。`昨日の昨日`重複time malformed inputはmarginal残件(junk keyだが入力自体malformed)。
+
 ## 2026-12-18 #1186(negative result): leading-particle fusion guard不採用
 
 - 問い: stray leading-particle fusion(`昨日へ映画を見た`→junk key`へ映画`)をguardできるか。

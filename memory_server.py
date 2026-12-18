@@ -8960,6 +8960,58 @@ def parse_event_correction(content):
             if len(scan_hits) == 1 and len(stored_event_dates(scan_hits[0])) == 1:
                 scan_dates = sorted(event_date_counts(scan_hits[0]))
                 return "redate", scan_topic, scan_hits[0], scan_time, scan_dates[-1] if scan_dates else None
+        if not scan_time and "を" in scan_input_event:
+            # object correction candidate scan (`いや、雑誌を見た` after a cancellation sequence):
+            # object substitution is adjacency-gated like the redate was, so corrections on a
+            # surviving remainder fell to independent writes — the retracted event alive beside
+            # a timeless duplicate (scan 32-D). the input specifies the action completely, and
+            # exactly-one positive object event carrying the same bare action with a DIFFERENT
+            # object is the same unambiguous evidence as the object-correction arm's adjacency.
+            # memory is scanned across topics — correction frequency is low and the buckets are
+            # small, so the flat scan costs less than the write it prevents
+            if re.fullmatch(INCOMING_COMMUNICATION_CORE, scan_topic):
+                scan_input_parts = None
+            else:
+                scan_input_parts = object_event_action_parts(scan_topic, scan_input_event)
+            # tight input shape: no adjunct and no quantity — quantified/adjuncted inputs belong
+            # to the quantity/adjunct correction machinery, and letting the scan fire on them
+            # steals their corrections (game1054 regression). candidates likewise exclude
+            # multi-を chains — the chain correction arms own those (game1097/1098/1115) — and
+            # communication-shaped events whose correction semantics are frame-specific
+            if scan_input_parts and scan_input_parts[1] and not scan_input_parts[0] and not split_event_action_quantity(scan_input_parts[1])[0]:
+                _sq, _sa, scan_bare = split_event_action_quantity(scan_input_parts[1])
+                scan_obj_hits = []
+                seen_events = set()
+                for scan_bucket_topic, scan_bucket in experience_index.items():
+                    if scan_bucket_topic.startswith("__") or not isinstance(scan_bucket, list):
+                        continue
+                    for scan_candidate in scan_bucket:
+                        if scan_candidate in seen_events or scan_candidate == scan_input_event or event_is_negative(scan_candidate) or event_is_future(scan_candidate) or scan_candidate in scan_obj_hits:
+                            continue
+                        seen_events.add(scan_candidate)
+                        cand_rest = scan_candidate[len(event_time_prefix(scan_candidate)):]
+                        if "を" not in cand_rest or cand_rest.count("を") >= 2 or "ながら" in cand_rest or "ずに" in cand_rest or "ないで" in cand_rest:
+                            continue
+                        cand_obj = cand_rest.split("を", 1)[0]
+                        # movement/transfer chain surfaces (`計測館に行って映画を見た`) carry a
+                        # single を, so the chain-count guard misses them — but their object
+                        # segment fuses the first clause (`計測館に行って映画`), and replacing the
+                        # "object" would destroy the chain. a clean object is a bare noun: any
+                        # particle or connective inside the segment means the surface belongs to
+                        # the chain correction arms (game1097). communication events likewise
+                        # have frame-specific correction semantics (game823/824)
+                        if re.search(r"[でにへをがは、。とて]", cand_obj) or re.fullmatch(INCOMING_COMMUNICATION_CORE, cand_obj):
+                            continue
+                        cand_parts = object_event_action_parts(cand_obj, scan_candidate)
+                        if not cand_parts or not cand_parts[1] or cand_obj == scan_topic:
+                            continue
+                        _cq, _ca, cand_bare = split_event_action_quantity(cand_parts[1])
+                        if cand_bare and scan_bare and cand_bare == scan_bare:
+                            scan_obj_hits.append((scan_candidate, cand_obj))
+                if len(scan_obj_hits) == 1:
+                    scan_obj_event, scan_obj_topic = scan_obj_hits[0]
+                    scan_obj_dates = sorted(event_date_counts(scan_obj_event))
+                    return "object_replace", scan_obj_topic, scan_obj_event, scan_topic, scan_obj_dates[-1] if scan_obj_dates else None
     if DISCOURSE_WRITE_ADJACENT_EVENT:
         verb_object_write = parse_event_write(raw_rest)
         if verb_object_write and "を" not in verb_object_write[1] and not event_is_negative(verb_object_write[1]):

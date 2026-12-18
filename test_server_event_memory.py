@@ -9444,6 +9444,36 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1161 intransitive time+adjunct同時訂正。`いや、おととい父と泳いだ`のcorrection-ack
+# without effect+date metadata stale——time prefixがfragment charsetと衝突(`おととい`のと)。
+# event_rewrite armのdate rebuildはreplace後順序必須。泳ぎ/母/父は確立済み。
+import copy as _copy1161
+game1161_saved_index = _copy1161.deepcopy(dict(srv.experience_index))
+game1161_saved_knowledge = _copy1161.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と泳いだ")
+post("いや、おととい父と泳いだ")
+game1161_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1161_mother = post("母の経験は？")
+game1161_father = post("父の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と泳いだ")
+post("いや、父と泳いだ")
+game1161_timeless_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1161_saved_index)
+srv.knowledge_index.update(game1161_saved_knowledge)
+game1161_ok = all((
+    game1161_keys == {"泳ぎ": ["おととい父と泳いだ"], "父": ["おととい父と泳いだ"]},
+    game1161_mother == "母の経験はまだ覚えていません。",
+    game1161_father == "おととい父と泳いだ。",
+    game1161_timeless_keys == {"泳ぎ": ["昨日父と泳いだ"], "父": ["昨日父と泳いだ"]},
+))
+print("game1161_intransitive_time_adjunct_correction_ok:", game1161_ok)
+
 #1160 intransitive adjunct substitution訂正。`昨日母と泳いだ`→`いや、父と泳いだ`の
 # correction-ack without effect(object-shaped armは全てを必須でintransitive target不通)。
 # 泳ぎ/母/父/計測館は確立済み。
@@ -19146,6 +19176,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1161_intransitive_time_adjunct_correction_ok": game1161_ok,
     "game1160_intransitive_adjunct_substitution_ok": game1160_ok,
     "game1159_wodrop_chain_companion_guard_ok": game1159_ok,
     "game1158_frequency_modal_guard_ok": game1158_ok,

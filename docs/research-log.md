@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1161: intransitive time+adjunct同時訂正
+
+- 問い: intransitive time+adjunct同時訂正(`いや、おととい父と泳いだ`)のcorrection-ack without effectを修正できるか。
+- 発見: scan 81——movement/suru/objectless fragmentは#1160で無償開通したが、time付きinputだけ残存。原因2件: (1)`おととい`自体が`と`を含みfragment adjunct charsetと構造衝突、(2)event_rewriteはdate metadataをreplace経由で旧dateのままcopyするためredateしてもstale——exact-date queryがwrong dayにmatchしechoが`昨日`を主張し続けるlatent lying。object frame#1092相当がintransitiveに無かった。
+- 設計: input time prefixを先にstripしfragment再match(object armと同judgment)、rewriteはinput time honoring。event_rewrite armにtime prefix変更時のdate rebuildを追加——replace_experience_event_surfaceがstale copyで上書きするためreplace後順序必須(初版順序bugをprobe検出し修正)。rebuildはadjunct_replace armと同じweekend/future対応。
+- 検証: 1761 bools false 0、全battery green。redate正確(母denial/父echo正date/recall再渲染一致)、timeless path無退行。
+- 境界: `おととい泳いだ？`/`2日前泳いだ？`のexact-date query parseはpre-existing coverage gap(すみません fallback、lying無し)。event_rewriteの他caller(zuni/chain recomposition)はtime prefix不変でrebuild非発火——無影響確認済み。
+
 ## 2026-12-18 #1160: intransitive adjunct substitution訂正
 
 - 問い: intransitive targetへのadjunct substitution訂正(`昨日母と泳いだ`→`いや、父と泳いだ`)のcorrection-ack without effectを修正できるか。

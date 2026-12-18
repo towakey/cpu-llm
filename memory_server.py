@@ -9663,7 +9663,19 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             return "adjunct_replace", topic_for_event(adjacent), adjacent, fragment.group("adjunct"), target_date, ""
-            if fragment and "を" not in adjacent and not event_is_negative(adjacent):
+            intr_fragment = fragment
+            intr_frag_time = ""
+            if "を" not in adjacent:
+                # time+adjunct simultaneous input (`いや、おととい父と泳いだ`): the time prefix
+                # breaks the fragment shape (`おととい` itself contains と, which the adjunct
+                # charset excludes) — strip it first exactly like the object arm honors input
+                # time (#1092), then match adjunct+action on the remainder
+                intr_frag_time = event_time_prefix(raw_rest)
+                intr_body = raw_rest[len(intr_frag_time):] if intr_frag_time else raw_rest
+                intr_fragment = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)(?P<action>[^をはがにへでと、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?", intr_body)
+                if intr_fragment and re.search(r"(?:ません|ない)で$|ず$", intr_fragment.group("adjunct")):
+                    intr_fragment = None
+            if intr_fragment and "を" not in adjacent and not event_is_negative(adjacent):
                 # intransitive adjunct substitution (`昨日母と泳いだ` → `いや、父と泳いだ`):
                 # the object-shaped arms never fire — no を anywhere — and the input fell to
                 # an independent write with the retracted companion memory alive beside it
@@ -9671,8 +9683,10 @@ def parse_event_correction(content):
                 # is exactly adjunct+same-action is unambiguous substitution evidence; the
                 # strict adjunct-shape gate keeps bare stem corrections (`いや、泳いだ`) and
                 # chain surfaces (action is never the surface-final verb) out
-                frag_time = event_time_prefix(fragment.group("adjunct") + fragment.group("action"))
-                if not frag_time:
+                frag_time = intr_frag_time
+                frag_adjunct = intr_fragment.group("adjunct")
+                fragment = intr_fragment
+                if frag_adjunct:
                     intr_prefix = event_time_prefix(adjacent)
                     intr_rest = adjacent[len(intr_prefix):]
                     intr_action = fragment.group("action")
@@ -9681,14 +9695,15 @@ def parse_event_correction(content):
                         adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
                         quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
                         if (
-                            intr_old_adjunct != fragment.group("adjunct")
+                            intr_old_adjunct != frag_adjunct
                             and re.fullmatch(adjunct_shape, intr_old_adjunct)
+                            and re.fullmatch(adjunct_shape, frag_adjunct)
                             and not re.search(quantity_re, intr_old_adjunct)
-                            and not re.search(quantity_re, fragment.group("adjunct"))
+                            and not re.search(quantity_re, frag_adjunct)
                         ):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
-                            intr_new = intr_prefix + fragment.group("adjunct") + intr_action
+                            intr_new = (frag_time or intr_prefix) + frag_adjunct + intr_action
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, None
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):
@@ -13809,7 +13824,25 @@ def latest_user_memory_text(messages):
                 elif kind == "event_rewrite":
                     rekey_target = event_correction[5] if len(event_correction) > 5 else None
                     _, topic, event, new_event, _target_date = event_correction[:5]
-                    if replace_experience_event_surface(topic, event, new_event) and rekey_target and rekey_target != topic:
+                    rewrite_replaced = replace_experience_event_surface(topic, event, new_event)
+                    # a rewrite whose time prefix changed (time+adjunct simultaneous correction)
+                    # moves the occurrence itself — the surface replace copies the OLD resolved
+                    # date verbatim, so exact-date queries keep matching the wrong day. rebuild
+                    # the metadata exactly like the adjunct_replace arm does — AFTER the replace,
+                    # which would otherwise overwrite the rebuild with the stale copied dates
+                    old_time_prefix = event_time_prefix(event)
+                    new_time_prefix = event_time_prefix(new_event)
+                    if rewrite_replaced and new_time_prefix and new_time_prefix != old_time_prefix:
+                        total = sum(event_date_counts(new_event).values()) or 1
+                        was_future = bool(stored_event_dates(new_event)) and all(d >= current_date().isoformat() for d in stored_event_dates(new_event))
+                        rebuild_dates = weekend_range_dates(new_time_prefix)
+                        if not rebuild_dates:
+                            fallback_date = time_target_date(new_time_prefix, future=True) if was_future else time_target_date(new_time_prefix)
+                            rebuild_dates = {fallback_date} if fallback_date else set()
+                        if rebuild_dates:
+                            experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = {d: total for d in rebuild_dates}
+                            save_experience_index(experience_index)
+                    if rewrite_replaced and rekey_target and rekey_target != topic:
                         old_bucket = experience_index.get(topic, [])
                         if new_event in old_bucket:
                             old_bucket.remove(new_event)

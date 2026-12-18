@@ -9447,6 +9447,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1184 modal/imperative auxiliary fragment guard。`母は読んでほしい`/`母は読んでください`/`母は読むべき`/
+# `母は読むつもり`のgarbage fact corruption。正当fact無退行必須。
+import copy as _copy1184
+game1184_saved_index = _copy1184.deepcopy(dict(srv.experience_index))
+game1184_saved_knowledge = _copy1184.deepcopy(dict(srv.knowledge_index))
+for game1184_input in ("母は読んでほしい", "母は読んでください", "母は読むべき", "母は読むつもり", "母は泳ぐべき"):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1184_input)
+    game1184_facts = dict(srv.knowledge_index)
+    if game1184_facts:
+        game1184_bad = game1184_input
+        break
+else:
+    game1184_bad = None
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("母はかわいい")
+game1184_b_fact = srv.knowledge_index.get("母")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("母は先生")
+game1184_c_fact = srv.knowledge_index.get("母")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1184_saved_index)
+srv.knowledge_index.update(game1184_saved_knowledge)
+game1184_ok = all((
+    game1184_bad is None,
+    game1184_b_fact == ["かわいい"],
+    game1184_c_fact == ["先生"],
+))
+print("game1184_modal_imperative_fragment_ok:", game1184_ok)
+
 #1183 desire/conditional fragment guard。`母は読みたい`/`母は読めば`のgarbage fact corruption——
 # desire/conditional auxiliary fragmentのsystematic残件。かわいい/優しい/先生の正当fact無退行必須。
 import copy as _copy1183
@@ -19912,6 +19946,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1184_modal_imperative_fragment_ok": game1184_ok,
     "game1183_desire_conditional_fragment_ok": game1183_ok,
     "game1182_nasal_copula_steal_ok": game1182_ok,
     "game1181_hearsay_quotative_guard_ok": game1181_ok,

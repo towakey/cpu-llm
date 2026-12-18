@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1184: modal/imperative auxiliary fragment guard
+
+- 問い: modal/imperative auxiliary fragmentのgarbage fact残件をclosureできるか。
+- 発見: scan 128のauxiliary matrix検証で4 hole——`母は読んでほしい`/`母は読んでください`(てほしい/てください auxiliaryがい末尾でgeneric adjective alternative通過)、`母は読むべき`/`母は読むつもり`(copulalessがmodal auxiliaryを通す)。
+- 設計: generic pathに`ほしい|ください$`guard、copulaless pathにverb dictionary consonant+`べき|つもり$`guard。初版はverb-final前の文字をひらがな要求してkanji stem(読む)で不発——charset不要とprobe検出し修正。
+- 検証: 1784 bools false 0、全battery green。正当fact無退行。
+- 境界: fact write pathのverb-fragment steal classは過去形/desire/conditional/modal/imperativeまでsystematic closure。残る理論的holeはauxiliary enumeration依存——ただしstructural signal(hiragana末尾+dictionary consonant)で主要classは網羅。読ませた/読まれた/読める等の他auxiliaryは既存endings guardで安全(probe matrix確認済み)。
+
 ## 2026-12-18 #1183: desire/conditional fragment guard
 
 - 問い: desire/conditional auxiliary fragmentのgarbage fact systematic残件をclosureできるか。

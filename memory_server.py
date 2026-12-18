@@ -635,6 +635,10 @@ def copulaless_noun_fact_parts(content):
     # is the ba-conditional, never a noun aspect
     if value.endswith("ば") and re.fullmatch(r"[ぁ-ん一-龯]{1,10}ば", value):
         return None
+    # modal auxiliary fragments (`母は読むべき`/`母は読むつもり` → garbage facts): a verb clause
+    # carrying べき/つもり is never a noun aspect
+    if re.search(r"[うくぐすつぬぶむる](?:べき|つもり)$", value):
+        return None
     if volatile_time_fact_topic(match.group("name")):
         return None
     return (personal_fact_key_name(match.group("name")), value) if value else None
@@ -708,6 +712,10 @@ def generic_fact_parts(text):
         # desire-form steal (`母は読みたい` → garbage fact `母=読みたい`): a hiragana たい-final
         # value is the verb desire auxiliary, never an aspect noun — i-adjectives never end in たい
         if value and re.search(r"[ぁ-ん]たい$", value):
+            continue
+        # desire/imperative auxiliary fragments (`母は読んでほしい`/`母は読んでください` → garbage
+        # facts): the てほしい/てください auxiliaries end in い and pass the adjective alternative
+        if value and re.search(r"(?:ほしい|ください)$", value):
             continue
         if (
             not personal_fact_key_name(name).startswith("好きな")

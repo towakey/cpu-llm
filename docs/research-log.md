@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1067: after-particle movement quantity reorder(昨日測時台に2時間行った)
+
+- 問い: `昨日測時台に2時間行った` が verb stem `行き`の下にverbatim indexされ canonical query/recall全てがmemoryを否定する write-ack lying corruptionを解消できるか。
+- 設計: rejectではなく meaning-preserving reorderによるcoverage化。duration/length quantityは自由にfloatするためtopic前hoistは意味保存。`reorder_after_particle_movement_quantity`を `normalize_event_text`の時間strip後に適用(write/query/correction/negative surrogate全てが通る)。topic charsetはcompanion/particle文字を除外し `母と`/clock `10時に`をeatしない。count(`3回`)は別subsystem意味論で除外。副次効果: `車に2時間乗った`もwrite可能に。negative/futureも同時開通。
+- 実装注意: 最初impl先頭でreorderしたらgreedy topicが時間語`昨日`をeatするcorruptionが発生、時間strip後に移して解消。
+- 検証: game1067 fixture(deepcopy isolation。測時台は確立済みfixture noun)。event suite 1667 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49。CPU bench(warm): after-particle write avg 5.1ms vs pre-particle control 5.0ms、cost差なし、ai-chat #1067/id981
+- 境界: count after-particle、count quantity addition/removal、negative count quantity/correction、unit conversion、object negative adjunct entailment scopeは残る。
+
 ## 2026-12-18 #1066: objectless negative input inheritance(昨日映画を見なかった→いや、3時間見なかった)
 
 - 問い: bare object targetへの objectless negative quantity input(`いや、3時間見なかった`)がhonest fallbackなのを inheritanceによるrewriteへ開通できるか。

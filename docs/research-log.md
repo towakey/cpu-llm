@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1190: counter 匹 registration
+
+- 問い: counter 匹のfusion junk key corruptionをclosureできるか。
+- 発見: scan 140——`2匹の猫を見た`→junk key`2匹の猫`、`1匹猫を見た`→`1匹猫`のwrite-ack lying。2冊/2個はcanonical化済みなのに匹だけEVENT_NUMERIC_QUANTITY_CORE未登録のhole——counter登録の完全性問題。
+- 設計: counter listに匹追加の1語修正——attributive head extraction(2匹の猫→猫 index verbatim surface)とbare pre-object quantity slot(1匹猫→canonical reorder)の両機械に無償乗せ。
+- 検証: 1789 bools false 0、全battery green。2冊/2個/時間/回の既存counter無退行。
+- 境界: 母や父と/母か父とのlist-companion compoundはjunk noise key残存だが正key(映画)も辿れるためmarginal。他未登録counter(羽/頭/棹等)は使用頻度低く発見時追加方針。
+
 ## 2026-12-18 #1189: recipient-attributive stranding
 
 - 問い: recipient-attributive(`昨日母への手紙を書いた`)のbroken surface corruptionをclosureできるか。

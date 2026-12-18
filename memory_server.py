@@ -2439,6 +2439,30 @@ def negative_length_quantity_event_parts(topic, event):
     return parts if parts and event_is_negative(event) else None
 
 
+def duration_quantity_intransitive_event_parts(topic, event):
+    if not event or event_is_future(event):
+        return None
+    parts = intransitive_event_action_parts(topic, event)
+    if not parts:
+        return None
+    quantity, adjunct, bare = split_event_action_quantity(parts[0])
+    if not quantity or not TIME_DURATION_QUANTITY_FULL_RE.fullmatch(quantity) or bare:
+        return None
+    return parts, quantity, adjunct
+
+
+def negative_duration_quantity_event_parts(topic, event):
+    parts = duration_quantity_intransitive_event_parts(topic, event)
+    return parts if parts and event_is_negative(event) else None
+
+
+def same_quantity_unit_class(left, right):
+    return bool(
+        (TIME_DURATION_QUANTITY_FULL_RE.fullmatch(left) and TIME_DURATION_QUANTITY_FULL_RE.fullmatch(right))
+        or (LENGTH_QUANTITY_FULL_RE.fullmatch(left) and LENGTH_QUANTITY_FULL_RE.fullmatch(right))
+    )
+
+
 def negative_movement_quantity_event_parts(topic, event):
     parts = movement_event_action_parts(topic, event)
     if not parts or not event_is_negative(event):
@@ -7843,8 +7867,8 @@ def parse_event_correction(content):
         if malformed_quantity_numeral(duration):
             return None
         if event_is_negative(old_event):
-            negative_parts = negative_length_quantity_event_parts(topic, old_event)
-            if not negative_parts or not LENGTH_QUANTITY_FULL_RE.fullmatch(duration):
+            negative_parts = negative_length_quantity_event_parts(topic, old_event) or negative_duration_quantity_event_parts(topic, old_event)
+            if not negative_parts or not same_quantity_unit_class(duration, negative_parts[1]):
                 return None
             new_event = duration_replaced_event_text(topic, old_event, duration)
             if not new_event or new_event == old_event:
@@ -8330,7 +8354,7 @@ def parse_event_correction(content):
         qc_movement_parts = movement_event_action_parts(qc_topic, qc_event)
         if (qc_parts or qc_movement_parts) and DISCOURSE_LAST_EVENT and len(DISCOURSE_LAST_EVENTS) == 1 and DISCOURSE_LAST_EVENTS[0] == DISCOURSE_LAST_EVENT:
             topic, old_event, target_date = bare_correction_target()
-            old_negative_parts = negative_length_quantity_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
+            old_negative_parts = (negative_length_quantity_event_parts(topic, old_event) or negative_duration_quantity_event_parts(topic, old_event)) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
             if old_negative_parts and topic == qc_topic:
                 old_parts, old_quantity, old_adjunct = old_negative_parts
                 input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_parts[0])
@@ -8342,7 +8366,7 @@ def parse_event_correction(content):
                     same_time and same_action and adjunct_ok
                     and input_quantity and input_quantity != old_quantity
                     and not input_bare
-                    and LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity)
+                    and same_quantity_unit_class(input_quantity, old_quantity)
                 ):
                     new_event = duration_replaced_event_text(topic, old_event, input_quantity)
                     if new_event and new_event != old_event:

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1113: chain adjunct correction
+
+- 問い: `いや、父と映画を見た`(object同一でadjunctのみ異なる訂正)はchain surface targetに届くか。
+- 発見: correction-ack without effect——plain action比較がte-form chainに不通でindependent write+原本生存。#1112のobject置換と対になるadjunct側の残件。副次発見2件: (1)第二clause adjunctはwrite時にcanonical化されずpre-object位置(`見て母と本を読んだ`)——post-を検出だけでは不通、(2)第二clause objectはprimaryと不一致でtopic分岐の別branchに入るためsame-topic branch内の検出では届かない。
+- 設計: stem bridging+post-を/pre-object両shape検出をtopic分岐前に統合。multi-を guardでplain single-clause surfaceは専用adjunct_replace path(time honoring等)を維持。両adjunct explicit+quantity-free要求はadjunct_replaceと同じ。第一clause置換時のrekeyは#1112の機構をreuse。
+- 検証: 1713 bools false 0、全battery green。第一/第二clause両方でin-chain rewrite+reindex(母key除去/父key追加)、plain adjunct/object置換/restatement noop無退行。
+- 境界: これでchain target訂正(object/adjunct/time全て)はclosure。input time付きadjunct訂正(`いや、おととい父と映画を見た`)はredate arm優先で残件。quantity embedded adjunctは設計通り除外。
+
 ## 2026-12-18 #1112: chain correction te/past stem bridging+first-clause rekey
 
 - 問い: chain surfaceの非終端clauseへのobject訂正(`いや、雑誌を見た`/`いや、雑誌を読んだ` on first/middle clause)は届くか。

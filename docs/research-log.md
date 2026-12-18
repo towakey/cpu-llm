@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1133: chain quantity addition
+
+- 問い: chain bare clauseへのquantity追加(`映画を見て本を読んだ`+`いや、3時間本を読んだ`)はtruthfulか。
+- 発見: scan 30-D——#1132と同classのaddition方向。substitution armはexisting quantityを要求するためbare clauseに届かずack+独立write化。同scanでcount+adjunct同時訂正のsplit brain(surface`3回`のままcount queryは`5回`を答える)も確認——EVENT_COUNT_KEYはoccurrence-count metadataで、adjunct付きsurface rewriteが漏れる設計級の残件。
+- 設計: #1132 machineryの自然拡張——bare clause(quantity不在)を検出しcanonical post-object位置へ挿入。substitution/addition/noopの3分岐が同一regexで完結。
+- 検証: 1733 bools false 0、全battery green。addition+truthful recall、substitution/object訂正無退行。
+- 境界: count(回)chain訂正とcount+adjunct同時訂正は両方ともEVENT_COUNT_KEY metadata連携の設計級残件(scan 30-A/Bでsplit brain確認済み)。chain clauseのquantity removal(`いや、本を読んだ`で量削除)はbare inputが訂正意図を持つか曖昧で未対応。
+
 ## 2026-12-18 #1132: chain quantity correction
 
 - 問い: chain clauseへのquantity訂正(`映画を見て3時間本を読んだ`+`いや、2時間本を読んだ`)はtruthfulか。

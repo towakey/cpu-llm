@@ -9444,6 +9444,27 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1133 chain quantity addition。`映画を見て本を読んだ`+`いや、3時間本を読んだ`でbare clauseへの量追加が
+# ack+独立write化(scan 30-D)——#1132と同classのaddition方向。同machineryでbare clause検出しcanonical
+# post-object位置へ挿入。映画/本は確立済み。
+import copy as _copy1133
+game1133_saved_index = _copy1133.deepcopy(dict(srv.experience_index))
+game1133_saved_knowledge = _copy1133.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1133_corr = post("いや、3時間本を読んだ")
+game1133_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1133_saved_index)
+srv.knowledge_index.update(game1133_saved_knowledge)
+game1133_ok = all((
+    game1133_corr == "はい。",
+    game1133_keys == {"映画": ["昨日映画を見て本を3時間読んだ"], "本": ["昨日映画を見て本を3時間読んだ"]},
+))
+print("game1133_chain_quantity_addition_ok:", game1133_ok)
+
 #1132 chain quantity correction。`映画を見て3時間本を読んだ`+`いや、2時間本を読んだ`でobject不変のため
 # object訂正arm不発、ack+独立write化でchain生存のcorrection-ack without effect(scan 29-A)——
 # chain space最後のcorrection-integrity gap。same-object+same-stem+exactly-one-clause+quantity差で
@@ -18310,6 +18331,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1133_chain_quantity_addition_ok": game1133_ok,
     "game1132_chain_quantity_correction_ok": game1132_ok,
     "game1131_movement_chain_cancellation_recomposition_ok": game1131_ok,
     "game1130_pure_time_correction_candidate_scan_ok": game1130_ok,

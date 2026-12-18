@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1189: recipient-attributive stranding
+
+- 問い: recipient-attributive(`昨日母への手紙を書いた`)のbroken surface corruptionをclosureできるか。
+- 発見: scan 139——place slotが`母へ`をcaptureし、connector のがtopicにstrandingして`の手紙を母へ書いた`の非日本語broken surface化(write-ack lying)。systematic classで送った/買った等でも同 corruption。母の手紙(possessive、place captureなし)は無傷だったため、strandingは recipient particle跟随の のに限定できる構造判別が可能。
+- 設計: object frame topic processingでplace末尾へ/に時のtopic先頭のをstrip——`手紙を母へ書いた`の自然canonical化(に-recipient reorderと同形)。possessive の非跟随で無影響。
+- 検証: 1788 bools false 0、全battery green。書いた/送った/買った全canonical、計測館でplace write/母の手紙possessive無退行。
+- 境界: `どの本を読んだ`のinterrogative writeは意味不明inputでhonest-None相当だが現状store——marginal残件。全部のパン等のquantifier attributiveはverbatim marginal。
+
 ## 2026-12-18 #1188: clock-until guard
 
 - 問い: clock-until complement(`昨日3時まで映画を見た`)のjunk key corruptionをclosureできるか。

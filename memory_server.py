@@ -5970,6 +5970,12 @@ def _parse_event_write_impl(content):
     if match and not is_future_time_word(match.group("time") or ""):
         quantity = match.groupdict().get("quantity") or ""
         object_topic_text = match.group("topic")
+        # recipient-attributive stranding (`昨日母への手紙を書いた`): the place slot captures
+        # `母へ` and strands the connector の on the topic — `の手紙を母へ書いた` is broken
+        # Japanese. the の belongs to the recipient phrase, so dropping it yields the natural
+        # canonical (`手紙を母へ書いた`), same shape as the に-recipient reorder
+        if object_topic_text.startswith("の") and (match.groupdict().get("place") or "").endswith(("へ", "に")):
+            object_topic_text = object_topic_text[1:]
         if quantity and match.groupdict().get("quantity_no") and re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, quantity):
             object_topic_text = quantity + "の" + object_topic_text
             quantity = ""

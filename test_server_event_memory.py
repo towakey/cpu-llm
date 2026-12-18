@@ -9447,6 +9447,44 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1189 recipient-attributive stranding。`昨日母への手紙を書いた`のbroken surface`の手紙を母へ書いた`
+# corruption——place captureでconnector のがtopicにstranding。place/event write無退行必須。
+import copy as _copy1189
+game1189_saved_index = _copy1189.deepcopy(dict(srv.experience_index))
+game1189_saved_knowledge = _copy1189.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母への手紙を書いた")
+game1189_a_surface = srv.experience_index.get("手紙")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母への手紙を送った")
+game1189_b_surface = srv.experience_index.get("手紙")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日東京への切符を買った")
+game1189_c_surface = srv.experience_index.get("切符")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館で映画を見た")
+game1189_d_surface = srv.experience_index.get("映画")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母の手紙を読んだ")
+game1189_e_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1189_saved_index)
+srv.knowledge_index.update(game1189_saved_knowledge)
+game1189_ok = all((
+    game1189_a_surface == ["昨日手紙を母へ書いた"],
+    game1189_b_surface == ["昨日手紙を母へ送った"],
+    game1189_c_surface == ["昨日切符を東京へ買った"],
+    game1189_d_surface == ["昨日映画を計測館で見た"],
+    game1189_e_keys == ["母の手紙"],
+))
+print("game1189_recipient_stranding_ok:", game1189_ok)
+
 #1188 clock-until guard。`昨日3時まで映画を見た`のjunk key`まで映画`corruption——
 # 設計意図honest-Noneが object frame captureで破られていた。canonical write無退行必須。
 import copy as _copy1188
@@ -20053,6 +20091,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1189_recipient_stranding_ok": game1189_ok,
     "game1188_clock_until_guard_ok": game1188_ok,
     "game1187_time_variant_canonical_ok": game1187_ok,
     "game1185_single_kanji_adjective_restore_ok": game1185_ok,

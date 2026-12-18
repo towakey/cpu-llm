@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1160: intransitive adjunct substitution訂正
+
+- 問い: intransitive targetへのadjunct substitution訂正(`昨日母と泳いだ`→`いや、父と泳いだ`)のcorrection-ack without effectを修正できるか。
+- 発見: scan 80——訂正がackを返しながら撤回対象を書き換えず独立write化し、母memory生存+父memory併存の矛盾状態。object frameは#1091のadjunct_replaceでclosure済みだが、全armが`を`必須でintransitive targetには不通だった。chainでなく単純intransitiveでも発生するsystematic gap。
+- 設計: objectless adjunct fragment armの拡張——`を`無しadjacentに対し、rest形状が厳密にadjunct+same-actionのpositive intransitive targetをsubstitution証拠としてevent_rewrite。strict adjunct-shape gateによりbare stem訂正(`いや、泳いだ`)とchain surface(action末尾不一致)は構造除外。place substitution(`家で`→`計測館で`)も同armで無償開通。
+- 検証: 1760 bools false 0、全battery green。companion/place両開通、撤回側query denial、bare target無退行。
+- 境界: bare targetへのadjunct addition(`昨日泳いだ`→`いや、父と泳いだ`)は意味的に曖昧(訂正か新規か)で独立write維持——documented boundary。chain surfaceへのadjunct訂正は#1113のchain arm所有。
+
 ## 2026-12-18 #1159: wo-drop chain rewrite companion guard
 
 - 問い: companion付きintransitive te-chain(`母と泳いで寝た`)のwrite corruptionを除去できるか。

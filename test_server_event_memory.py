@@ -9444,6 +9444,36 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1160 intransitive adjunct substitution訂正。`昨日母と泳いだ`→`いや、父と泳いだ`の
+# correction-ack without effect(object-shaped armは全てを必須でintransitive target不通)。
+# 泳ぎ/母/父/計測館は確立済み。
+import copy as _copy1160
+game1160_saved_index = _copy1160.deepcopy(dict(srv.experience_index))
+game1160_saved_knowledge = _copy1160.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と泳いだ")
+post("いや、父と泳いだ")
+game1160_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1160_a_mother = post("母の経験は？")
+game1160_a_father = post("父の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日家で泳いだ")
+post("いや、計測館で泳いだ")
+game1160_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1160_saved_index)
+srv.knowledge_index.update(game1160_saved_knowledge)
+game1160_ok = all((
+    game1160_a_keys == {"泳ぎ": ["昨日父と泳いだ"], "父": ["昨日父と泳いだ"]},
+    game1160_a_mother == "母の経験はまだ覚えていません。",
+    game1160_a_father == "昨日父と泳いだ。",
+    game1160_b_keys == {"泳ぎ": ["昨日計測館で泳いだ"], "計測館": ["昨日計測館で泳いだ"]},
+))
+print("game1160_intransitive_adjunct_substitution_ok:", game1160_ok)
+
 #1159 wo-drop chain rewrite companion guard。`母と泳いで寝た`の`母とを泳いで寝た`nonsense
 # を insertion+fake key corruption——wo-drop chain rewriteがcompanion particleをobject誤認。
 # 泳ぎ/寝/母/ケーキ/帰り/資料は確立済み。
@@ -19116,6 +19146,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1160_intransitive_adjunct_substitution_ok": game1160_ok,
     "game1159_wodrop_chain_companion_guard_ok": game1159_ok,
     "game1158_frequency_modal_guard_ok": game1158_ok,
     "game1157_negative_aspect_adverb_strip_ok": game1157_ok,

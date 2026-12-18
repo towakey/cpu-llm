@@ -9663,6 +9663,33 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             return "adjunct_replace", topic_for_event(adjacent), adjacent, fragment.group("adjunct"), target_date, ""
+            if fragment and "を" not in adjacent and not event_is_negative(adjacent):
+                # intransitive adjunct substitution (`昨日母と泳いだ` → `いや、父と泳いだ`):
+                # the object-shaped arms never fire — no を anywhere — and the input fell to
+                # an independent write with the retracted companion memory alive beside it
+                # (correction-ack without effect). a positive intransitive target whose rest
+                # is exactly adjunct+same-action is unambiguous substitution evidence; the
+                # strict adjunct-shape gate keeps bare stem corrections (`いや、泳いだ`) and
+                # chain surfaces (action is never the surface-final verb) out
+                frag_time = event_time_prefix(fragment.group("adjunct") + fragment.group("action"))
+                if not frag_time:
+                    intr_prefix = event_time_prefix(adjacent)
+                    intr_rest = adjacent[len(intr_prefix):]
+                    intr_action = fragment.group("action")
+                    if intr_rest.endswith(intr_action) and intr_rest != intr_action:
+                        intr_old_adjunct = intr_rest[:-len(intr_action)]
+                        adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
+                        quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
+                        if (
+                            intr_old_adjunct != fragment.group("adjunct")
+                            and re.fullmatch(adjunct_shape, intr_old_adjunct)
+                            and not re.search(quantity_re, intr_old_adjunct)
+                            and not re.search(quantity_re, fragment.group("adjunct"))
+                        ):
+                            dates = sorted(event_date_counts(adjacent))
+                            target_date = dates[-1] if dates else None
+                            intr_new = intr_prefix + fragment.group("adjunct") + intr_action
+                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, None
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):
         # bare `Xだ` is ambiguous with godan verb plain-past (`読んだ`/`泳いだ`/`遊んだ` end in

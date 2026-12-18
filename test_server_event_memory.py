@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1116 mid-chain cancellation fragment。3clause chainのmiddle clause cancellationが不通——
+# greedy adjunct skipがte-form action`読んで`をnoun+で slot形状で誤食しfragment tail`手紙`を
+# 照合、更にsplit_event_action_quantity自体もte-formをadjunct化する二重の構造。raw fragmentの
+# direct first-char比較(matcher core leniencyと同一)で開通。映画/本/手紙/母は確立済み。
+import copy as _copy1116
+game1116_saved_index = _copy1116.deepcopy(dict(srv.experience_index))
+game1116_saved_knowledge = _copy1116.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んで手紙を書いた")
+game1116_mid = post("いや、本を読まなかった")
+game1116_mid_surface = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を母と読んだ")
+game1116_adj = post("いや、本を読まなかった")
+game1116_adj_surface = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1116_saved_index)
+srv.knowledge_index.update(game1116_saved_knowledge)
+game1116_ok = all((
+    game1116_mid == "はい。",
+    game1116_mid_surface == ["昨日本を読まなかった"],
+    game1116_adj == "はい。",
+    game1116_adj_surface == ["昨日本を読まなかった"],
+))
+print("game1116_midchain_cancellation_ok:", game1116_ok)
+
 #1115 nagara correction boundary。`いや、ラジオを聞いた`/`いや、父と音楽を聞いた`がnagara surfaceで
 # ack-without-effect。#1098のcharset corruptionはboundary anchor(#1107)で構造的に解消済み——
 # ながらをclause境界として追加すればobject captureはmarkerを食わない。nagara main-clause objectは
@@ -17789,6 +17818,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1116_midchain_cancellation_ok": game1116_ok,
     "game1115_nagara_correction_ok": game1115_ok,
     "game1114_chain_cancellation_pairing_ok": game1114_ok,
     "game1113_chain_adjunct_correction_ok": game1113_ok,

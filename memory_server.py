@@ -7041,6 +7041,20 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             clause_fragment = re.search(re.escape(topic) + r"を(?:" + r"[^をはがにへでとて、。]{1,10}(?:に|で|と|へ)" + r")*([^を、。]{1,15})", positive_rest)
             if clause_fragment and correction_action_matches(negative_object[1], clause_fragment.group(1)):
                 return True
+            # the greedy adjunct skip eats te-form clause actions (`読んで` matches the
+            # noun+で slot shape), so a middle-clause cancellation mismatched the fragment
+            # tail (`手紙`) instead of the action. test the raw fragment too: genuine adjuncts
+            # match through the skip variant above, te-form actions through this one, and the
+            # first-char leniency already bounds the over-match risk to the pre-existing design
+            raw_fragment = re.search(re.escape(topic) + r"を([^を、。]{1,15})", positive_rest)
+            if raw_fragment:
+                # correction_action_matches can't chew chain fragments: split_event_action_quantity
+                # treats the leading te-form action as an adjunct (`読んで手紙` → bare `手紙`). the
+                # matcher's core is a first-char verb-identity comparison anyway — run it on the
+                # raw fragment directly, same leniency envelope as the single-event path
+                _nq, _na, neg_bare = split_event_action_quantity(negative_object[1])
+                if neg_bare and raw_fragment.group(1) and raw_fragment.group(1)[0] == neg_bare[0]:
+                    return True
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)

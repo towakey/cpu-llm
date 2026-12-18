@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1116: mid-chain cancellation fragment
+
+- 問い: 3clause chainのmiddle clause cancellation(`映画を見て本を読んで手紙を書いた`→`いや、本を読まなかった`)は届くか。
+- 発見: scan第18ラウンドで不通。#1114のfragment抽出に二重の構造問題: (1)greedy adjunct skipがte-form action`読んで`をnoun+で slot形状で誤食しfragment tail`手紙`を照合、(2)split_event_action_quantity自体もleading te-formをadjunct化するためcorrection_action_matchesにfragmentを渡せない。
+- 設計: raw fragmentのdirect first-char比較——matcher coreのverb-identity leniencyと同一envelopeでsplitterをbypass。genuine adjunct-led clauseはskip variantが先に処理するため両variant併用。
+- 検証: 1716 bools false 0、全battery green。mid/final/adj-led全パターンでretraction、unrelated cancellationはhonest-None維持。
+- 境界: first-char leniencyは既存single-event pathと同じover-match risk(homophone verbはtopic bucket+object anchorで制約)。chain再構成設計は#1114記載通り残件。
+
 ## 2026-12-18 #1115: nagara correction boundary
 
 - 問い: nagara surfaceへのobject/adjunct訂正(`いや、ラジオを聞いた`/`いや、父と音楽を聞いた`)は届くか。

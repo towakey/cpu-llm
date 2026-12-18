@@ -9608,6 +9608,20 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, zz_new, target_date, None
+                        # zuni verb-change correction (`昨日映画を見ずに寝た` → `いや、雑誌を
+                        # 読まずに寝た`): the whole negated subordinate clause is substituted —
+                        # same main-clause action with a different negated stem is unambiguous
+                        # in correction context, and the object/substitution arms above can
+                        # never fire (their stem equality is exactly what changed). the input's
+                        # canonical surface replaces the arrangement wholesale — partial rewrite
+                        # would leave a stem/object hybrid the user never said
+                        zz_same_action = zz_adj_full.group("action") == zz_in_full.group("action")
+                        zz_stem_differs = zz_adj_full.group("stem") != zz_in_full.group("stem")
+                        if zz_same_action and zz_stem_differs:
+                            zz_new = event_time_prefix(adjacent) + vo_event
+                            dates = sorted(event_date_counts(adjacent))
+                            target_date = dates[-1] if dates else None
+                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, zz_new, target_date, None
                 if adj_parts and vo_parts and adj_parts[1] and adj_parts[1] == vo_parts[1] and adj_parts[0] == vo_parts[0] and not event_time_prefix(vo_event):
                     # exact restatement correction (`いや、母に手紙を送った` after the same event):
                     # nothing is being corrected — the independent-write fallthrough stores a

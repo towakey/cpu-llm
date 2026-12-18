@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1162: zuni verb-change訂正
+
+- 問い: zuni verb-change訂正(`昨日映画を見ずに寝た`→`いや、雑誌を読まずに寝た`)のcorrection-ack without effectを修正できるか。
+- 発見: backlog最後の同class残件——訂正がackを返しながら原本生存+独立write併存。#1120のobject substitutionはsame stem必須、#1122のadjunct substitutionもsame core必須で、stem自体の変更は全arm構造不通だった。
+- 設計: zuni frame両surface reparseでsame main-clause action+異なるnegated stemをsubstitution証拠とし、input canonical surfaceで全rewrite。partial rewriteはuserが言っていないstem/object hybridを生成するため全置換が唯一のtruthful形。different action(`遊んだ`)はaction-mismatch documented boundary通り非発火。
+- 検証: 1762 bools false 0、全battery green。verb+obj同時/verb-only/object-only control全開通、撤回側query denial、diff action非発火。
+- 境界: これでcorrection-ack without effectの既知classは全frame closure。残backlogはre-report count inflation(意味論的曖昧)/arrangement semantics/te-ki collapse等の設計級のみ。
+
 ## 2026-12-18 #1161: intransitive time+adjunct同時訂正
 
 - 問い: intransitive time+adjunct同時訂正(`いや、おととい父と泳いだ`)のcorrection-ack without effectを修正できるか。

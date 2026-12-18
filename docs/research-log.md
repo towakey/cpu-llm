@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1147: movement/suru past habitual
+
+- 問い: movement/suru past habitual(`毎日計測館に行った`/`毎日確認した`)をcoverage化できるか。
+- 発見: scan 49——両方honest-Noneのcoverage gapだったがself-log核心語彙でframe形状は非曖昧。nagara habitualは#1146のextraction freq stripで無償compose済みと確認。
+- 設計: 同じverbatim設計でframe追加——movementはdestination key、suruはcanonical topic validation。object frameより前に配置(movementのに/へ形状がobject charsetに干渉しないよう)。
+- 検証: 1747 bools false 0、全battery green。write/recall/exact query全開通、intransitive/object/episodic無退行。
+- 境界: movement habitualのcompanion variantは未検証。object chain habitual(`毎日映画を見て本を読んだ`)は#1142 guard維持——chain書き換え設計が必要。
+
 ## 2026-12-18 #1146: habitual chain第一clause索引
 
 - 問い: habitual intransitive chain(`毎日泳いで寝た`)の第一clauseは索引されるか。

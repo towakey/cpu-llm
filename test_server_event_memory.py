@@ -9444,6 +9444,33 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1147 movement/suru past habitual。`毎日計測館に行った`/`毎日確認した`はself-log核心語彙で
+# frame形状非曖昧——verbatim designで拡張。計測館/確認/走り/映画は確立済み。
+import copy as _copy1147
+game1147_saved_index = _copy1147.deepcopy(dict(srv.experience_index))
+game1147_saved_knowledge = _copy1147.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1147_mv = post("毎日計測館に行った")
+game1147_mv_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1147_mv_q = post("毎日計測館に行った？")
+game1147_suru = post("毎日確認した")
+game1147_suru_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1147_suru_recall = post("確認の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1147_saved_index)
+srv.knowledge_index.update(game1147_saved_knowledge)
+game1147_ok = all((
+    game1147_mv == "はい。",
+    game1147_mv_keys == {"計測館": ["毎日計測館に行った"]},
+    game1147_mv_q == "毎日計測館に行った。",
+    game1147_suru == "はい。",
+    game1147_suru_keys == {"計測館": ["毎日計測館に行った"], "確認": ["毎日確認した"]},
+    game1147_suru_recall == "毎日確認した。",
+))
+print("game1147_movement_suru_habitual_ok:", game1147_ok)
+
 #1146 habitual chain第一clause索引。`毎日泳いで寝た`はfreq-ledでchain write frames外れ——
 # write primaryがfinal verb`寝`になり、extractionはfirst-only設計(戻り値final topic)で
 # 泳ぎが無索引——`泳ぎの経験は？`denialのwrite-ack lying。extractionを両topic返しに。
@@ -18734,6 +18761,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1147_movement_suru_habitual_ok": game1147_ok,
     "game1146_habitual_chain_indexing_ok": game1146_ok,
     "game1145_habitual_adjunct_indexing_ok": game1145_ok,
     "game1144_freq_correction_ok": game1144_ok,

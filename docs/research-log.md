@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1185: single-kanji adjective restore
+
+- 問い: #1181 fragment guardが遮断した正当i-adjectiveを復旧できるか。
+- 発見: scan 129のadjective matrix検証で**self-regression**検出——`母は強い/弱い/速い/厚い/薄い/暑い/寒い/醜い/若い/古い/怖い/辛い/眠い/広い/遅い/面白い`等のsingle-kanji+い/長い tail i-adjectiveが#1181のkanji+単一い/ん fragment guardに誤爆されfact化しなくなっていた(batteryは該当fixture不在で検出できず——scan matrixが捕捉)。verb stem fragment(泳い/読ん)とi-adjective(強い)はkanji+い shapeが同一でpost-strip textでは判別不可能。
+- 設計: 判別evidenceはstripが破壊する前のpre-strip input——verb fragmentは`だって`末尾(past tenseの証跡)、bare adjective inputは持たない。generic_fact_partsでpre_strip捕捉しguard条件に追加。`母は強いって`(casual quotative adjective)はいって末尾で無傷。
+- 検証: 1785 bools false 0、全battery green。強い/弱い/速い/怖いfact復旧、泳いだって/読んだって/泳いだ/読んだのgarbage fact遮断無退行。
+- 境界: strip系正規化は判別evidenceを破壊しうる——guardはpre-strip inputを見るべきという一般教訓(#1169-70のte-form guard群と同根)。多文字tailのi-adjective(かわいい/厳しい等)はそもそもguard非該当で無傷だった。
+
 ## 2026-12-18 #1184: modal/imperative auxiliary fragment guard
 
 - 問い: modal/imperative auxiliary fragmentのgarbage fact残件をclosureできるか。

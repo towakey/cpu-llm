@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1185 single-kanji adjective restore。#1181 fragment guardの誤爆で`母は強い`等の正当i-adjectiveが
+# 遮断されていたself-regression——pre-strip evidenceで判別し両立。verb fragment guardは無退行必須。
+import copy as _copy1185
+game1185_saved_index = _copy1185.deepcopy(dict(srv.experience_index))
+game1185_saved_knowledge = _copy1185.deepcopy(dict(srv.knowledge_index))
+for game1185_input, game1185_expected in (("母は強い", "強い"), ("母は弱い", "弱い"), ("母は速い", "速い"), ("母は怖い", "怖い")):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1185_input)
+    if srv.knowledge_index.get("母") != [game1185_expected]:
+        game1185_bad = game1185_input
+        break
+else:
+    game1185_bad = None
+for game1185_input in ("母は泳いだって", "母は読んだって", "母は泳いだ", "母は読んだ"):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1185_input)
+    if srv.knowledge_index.get("母") in (["泳い"], ["読ん"]):
+        game1185_bad2 = game1185_input
+        break
+else:
+    game1185_bad2 = None
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1185_saved_index)
+srv.knowledge_index.update(game1185_saved_knowledge)
+game1185_ok = all((
+    game1185_bad is None,
+    game1185_bad2 is None,
+))
+print("game1185_single_kanji_adjective_restore_ok:", game1185_ok)
+
 #1184 modal/imperative auxiliary fragment guard。`母は読んでほしい`/`母は読んでください`/`母は読むべき`/
 # `母は読むつもり`のgarbage fact corruption。正当fact無退行必須。
 import copy as _copy1184
@@ -19946,6 +19979,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1185_single_kanji_adjective_restore_ok": game1185_ok,
     "game1184_modal_imperative_fragment_ok": game1184_ok,
     "game1183_desire_conditional_fragment_ok": game1183_ok,
     "game1182_nasal_copula_steal_ok": game1182_ok,

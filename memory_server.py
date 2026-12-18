@@ -667,7 +667,8 @@ def strip_hearsay_particle(text):
 
 
 def generic_fact_parts(text):
-    text = strip_hearsay_particle(strip_trailing_noise(text))
+    pre_strip = strip_trailing_noise(text)
+    text = strip_hearsay_particle(pre_strip)
     # same interjection corruption as the copulaless path: `実は猫はかわいい` otherwise keys as `実`
     text = re.sub(r"^(?:実は|正直|ところで|ちなみに|そういえば)[、]?", "", text)
     # contrastive/causal trailing clauses (`けど/のに/ので`) need clause-level semantics;
@@ -704,10 +705,11 @@ def generic_fact_parts(text):
         if value and re.fullmatch(r"[ぁ-ん一-龯]{1,8}[いん]", value) and not value.endswith("なん") and text.rstrip("。").endswith(value + "だ"):
             continue
         # hearsay-strip fragment (`母は泳いだって`/`母は読んだって` → strip だって → garbage fact
-        # `母=泳い`/`母=読ん`): the verb stem is kanji + a single trailing い/ん — i-adjectives
-        # carry longer hiragana tails (かわいい/優しい) and kanji+い/ん nouns are practically
-        # nonexistent
-        if value and re.fullmatch(r"[一-龯]{1,6}[いん]", value) and (name + "は" + value) in text:
+        # `母=泳い`/`母=読ん`): the verb stem is kanji + a single trailing い/ん. the guard must
+        # NOT fire on bare adjectives (`母は強い`/`母は弱い` — same kanji+い shape but legitimate
+        # aspects): the fragment arises only when the PRE-STRIP input carried the past-tense
+        # だって the strip removed — bare adjective inputs never do
+        if value and re.fullmatch(r"[一-龯]{1,6}[いん]", value) and (name + "は" + value) in text and pre_strip.rstrip("。").endswith("だって"):
             continue
         # desire-form steal (`母は読みたい` → garbage fact `母=読みたい`): a hiragana たい-final
         # value is the verb desire auxiliary, never an aspect noun — i-adjectives never end in たい

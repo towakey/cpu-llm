@@ -9447,6 +9447,50 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1193 temporal subordinate inversion。`映画を見る前にパンを食べた`のmain clause無索引
+# write-ack lying——subordinate object keying inversion。stripでmain clause event化。
+import copy as _copy1193
+game1193_saved_index = _copy1193.deepcopy(dict(srv.experience_index))
+game1193_saved_knowledge = _copy1193.deepcopy(dict(srv.knowledge_index))
+game1193_results = []
+for game1193_w, game1193_key in (
+    ("昨日映画を見る前にパンを食べた", "パン"),
+    ("映画を見る前にパンを食べた", "パン"),
+    ("映画を見る前に本を読んだ", "本"),
+    ("ご飯を食べる前に手を洗った", "手"),
+    ("寝る前に本を読んだ", "本"),
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1193_w)
+    game1193_results.append(list(srv.experience_index.get(game1193_key, [])))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1193_saved_index)
+srv.knowledge_index.update(game1193_saved_knowledge)
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見ているうちに寝た")
+game1193_split_a = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た後でパンを食べた")
+game1193_split_b = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1193_saved_index)
+srv.knowledge_index.update(game1193_saved_knowledge)
+game1193_ok = all((
+    game1193_results[0] == ["昨日パンを食べた"],
+    game1193_split_a == {"映画": ["昨日映画を見た"], "寝": ["昨日寝た"]},
+    game1193_split_b == {"映画": ["昨日映画を見た"], "パン": ["昨日パンを食べた"]},
+    game1193_results[1] == ["パンを食べた"],
+    game1193_results[2] == ["本を読んだ"],
+    game1193_results[3] == ["手を洗った"],
+    game1193_results[4] == ["本を寝る前に読んだ"],
+))
+print("game1193_temporal_subordinate_ok:", game1193_ok)
+
 #1192 counter list unification。`3匹の猫`がcanonical reorderせずcorrection machinery不達だった
 # corruption 3形(attributive target生存+count drop write/count drop replacement/double-count nonsense)——
 # counter list inconsistencyが根因。canonical統一で全compose。
@@ -20184,6 +20228,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1193_temporal_subordinate_ok": game1193_ok,
     "game1192_counter_unification_ok": game1192_ok,
     "game1191_counter_batch_ok": game1191_ok,
     "game1190_hiki_counter_ok": game1190_ok,

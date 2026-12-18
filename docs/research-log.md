@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1193: temporal subordinate inversion
+
+- 問い: temporal subordinate(前に/うちに/間に/後で)のmain clause無索引write-ack lyingをclosureできるか。
+- 発見: scan 153——`映画を見る前にパンを食べた`がsubordinate object`映画`にkeyされ、asserted main clause event`パンを食べた`が無索引——`パンを食べた？`に届かないwrite-ack lying。前に形ではsubordinate eventは未発生なのでkeyingは特に悪質。`寝る前に本を読んだ`(subordinateにを無し)は既存正解で、をを持つsubordinateのみがinvert。
+- 設計: 2層構造——(1)うちに/後では両clause真のeventのためupstream multi-path splitを拡張(時に/間にの既存機械に`ているうちに`/`た後で`変換追加、parse routing guardでmulti-pathへ)、(2)前にのみを-subordinate clause stripでmain clause event化(subordinate未発生のためsplit不適)。time prefixはcaptureで保護(初版は昨日を食い尽くすbugを検出し修正)、strip順序bug(routing guardより前にfireしmulti-path不達)も検出し修正。
+- 検証: 1792 bools false 0、全battery green。`昨日`/`先週`prefix保持、非をsubordinate・通常入力無退行。
+- 境界: 前にのsubordinate event(未発生の計画)は記録されない——これはtruthful設計。`母に手紙を書く前に映画を見た`のdangling adjunct残留、`パンを前に出した`型の稀な誤stripはmarginal既知限界。非進行うちに(`見るうちに`)はresidual strip fallback。
+
 ## 2026-12-18 #1192: counter list unification
 
 - 問い: counter attributive correctionのcorruption 3形をclosureできるか。

@@ -4144,6 +4144,12 @@ def parse_event_write(content):
     # requires a following を-object. deadline までに is a different construction
     if re.search(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半)?まで(?!に)[^を]{1,12}を", content.strip()):
         return None
+    # temporal subordinate inversion (`映画を見る前にパンを食べた`/`映画を見ているうちに寝た`):
+    # the object frame keys the subordinate clause's object (映画) while the asserted main
+    # clause event (パンを食べた/寝た) is left unindexed — write-ack lying, worst for 前に
+    # where the subordinate event explicitly has not happened yet. strip the を-subordinate
+    # clause so the main clause parses as the event. subordinate-event coverage(`間に`はupstream split管轄で両event記録済み)and dangling
+    # adjuncts (`母に手紙を書く前に映画を見た` → `母に`残留) are documented boundaries
     # disjunctive suru compounds (`泳ぐか走るかした`): the memory cannot know which alternative
     # occurred — storing the disjunction as an event asserts what was never asserted, and the
     # suru frame keys the non-word clause `泳ぐか走るか` besides (write-ack lying). single-か
@@ -4179,6 +4185,12 @@ def parse_event_write(content):
     # its own topic (write-ack lying). the multi path owns these like the causal split
     if re.search(r"(?<=[ただ])(?:時|とき)に(?=.)", content.strip()) or re.search(r"[てで]いる間に(?=.)", content.strip()):
         return None
+    # うちに/後で share the multi-path split ownership: both clauses are true events there,
+    # so single-write frames must not swallow them — same routing as 時に/間に above. the
+    # strip below owns only the residual forms the split cannot convert
+    if re.search(r"[てで]いるうちに(?=.)", content.strip()) or re.search(r"(?<=[ただ])(?:後|あと)で(?=.)", content.strip()):
+        return None
+    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで)(?=[ぁ-ん一-龯ァ-ヶ])", r"\1", content)
     # concessive connectors (`疲れたのに泳いだ`/`疲れたが泳いだ`): both clauses are true
     # events (the concession is discourse structure, not negation), so the multi path splits
     # them like the causal/temporal cases. past-tense anchoring keeps the subject particle
@@ -6448,6 +6460,13 @@ def parse_event_write_multi(content):
     # the completive collapse), and `昨日映画を見ている` is a tense conflict the frames reject
     split_text = re.sub(r"ている間に(?=.)", "た。", split_text)
     split_text = re.sub(r"でいる間に(?=.)", "だ。", split_text)
+    # うちに/後で share the both-events-true semantics: `見ているうちに寝た` asserts the
+    # watching like 間に, and `見た後で食べた` asserts the watching (it already happened) —
+    # both split into two true events. 前に is excluded here: the subordinate event has
+    # explicitly NOT happened yet, so the single-write strip owns it instead
+    split_text = re.sub(r"ているうちに(?=.)", "た。", split_text)
+    split_text = re.sub(r"でいるうちに(?=.)", "だ。", split_text)
+    split_text = re.sub(r"(?<=[ただ])(?:後|あと)で(?=.)", "。", split_text)
     split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:のに|が)(?=.)", "。", split_text)
     split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", "。", split_text)
     parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
@@ -6464,6 +6483,8 @@ def parse_event_write_multi(content):
         re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:から|ので|のに|が)(?=.)", content)
         or re.search(r"(?<=[ただ])(?:時|とき)に(?=.)", content)
         or re.search(r"[てで]いる間に(?=.)", content)
+        or re.search(r"[てで]いるうちに(?=.)", content)
+        or re.search(r"(?<=[ただ])(?:後|あと)で(?=.)", content)
         or re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", content)
     )
     for part in parts:

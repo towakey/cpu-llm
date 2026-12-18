@@ -1826,9 +1826,22 @@ def reorder_after_particle_movement_quantity(text):
     # the canonical pre-position path re-renders it post-position verbatim either way.
     # must run after the time word is stripped — otherwise the greedy topic eats `昨日`
     movement_negative_actions = "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
-    return re.sub(
-        r"(?P<topic>[^をはがにへでと、。]{1,15})(?P<particle>に|へ)(?P<quantity>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|回|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?=(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r"|" + movement_negative_actions + r"))",
+    quantity_core = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|回|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m)"
+    verb_lookahead = r"(?=(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r"|" + movement_negative_actions + r"))"
+    text = re.sub(
+        r"(?P<topic>[^をはがにへでと、。]{1,15})(?P<particle>に|へ)(?P<quantity>" + quantity_core + r")" + verb_lookahead,
         r"\g<quantity>\g<topic>\g<particle>",
+        text,
+    )
+    # ni-drop topic-quantity fusion (`測時台2時間行った`): without the particle the write
+    # fuses topic+quantity into a fake destination noun (`測時台2時間に行った` under key
+    # `測時台2時間`) that no canonical query or recall can reach — write-ack lying.
+    # hoisting the quantity and restoring the particle converges onto the canonical path
+    # the topic must not end in a numeral: greedy matching otherwise splits the quantity's
+    # own leading digits into the topic (`測時台25メートル` -> topic `測時台2` + `5メートル`)
+    return re.sub(
+        r"(?P<topic>[^をはがにへでと、。]{1,15})(?<![0-9０-９一二三四五六七八九十百千万])(?P<quantity>" + quantity_core + r")" + verb_lookahead,
+        r"\g<quantity>\g<topic>に",
         text,
     )
 

@@ -11380,6 +11380,39 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             reduced = topic + "を" + list_object.group("action")
             if transitivity_normalized_flat(reduced) == transitivity_normalized_flat(early_query_rest):
                 return True
+    # chain-surface clause entailment (`昨日走りながら音楽を聞いた` stored, `昨日音楽を
+    # 聞いた？` queried): the stored surface verbatim-contains the queried object+stem clause
+    # — chain surfaces assert the object action as strongly as a standalone write, and the
+    # echo answers with the full verbatim surface so the chain context stays visible. without
+    # this every chain type (te/nagara/zuni/movement) denied plain queries for memories that
+    # exist — the chain-wide write-ack lying gap. polarity/quantity mismatches stay visible on
+    # the echoed surface, same design as the existing leniency family
+    clause_query = re.fullmatch(r"(?P<object>[^を]{1,30})を(?P<action>[^を、。]{1,15}(?:た|だ|ました))", query_event[len(event_time_prefix(query_event)):])
+    if clause_query:
+        clause_stem = re.sub(r"(?:ました|た|だ)$", "", clause_query.group("action"))
+        # the stem must participate in an ASSERTIVE ending, not a compound auxiliary:
+        # `見に行った` (purpose — going to see never asserts seeing, #1007 guard), `見る`
+        # (intention), and `買ってこなかった` (te-ki roundtrip — an exact compound claim by
+        # #1019 design that must not broaden into the plain action) all carry the same
+        # object+stem substring while asserting something weaker/different. reject when the
+        # stem continues into に/る/よう or a te-form roundtrip/movement auxiliary
+        clause_pos = event.find(clause_query.group("object") + "を" + clause_stem) if clause_stem else -1
+        clause_tail = event[clause_pos + len(clause_query.group("object") + "を" + clause_stem):] if clause_pos >= 0 else ""
+        clause_compound = bool(re.match(r"(?:に|る|よう|て(?:こ|き|く|行|い)|で(?:こ|き|行|い))", clause_tail))
+        if clause_stem and clause_pos >= 0 and not clause_compound:
+            if not explicit_time:
+                return True
+            # explicit-time queries verify the date like the parts path: a chain surface
+            # carries one time prefix for the whole utterance, so prefix equality or stored
+            # date intersection is the same contract
+            clause_time = event_time_prefix(query_event)
+            clause_dates = time_target_dates(clause_time)
+            if clause_dates:
+                clause_stored = stored_event_dates(event)
+                if clause_stored and clause_dates.intersection(clause_stored):
+                    return True
+            if event_time_prefix(event) == clause_time:
+                return True
     query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or suru_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)
     chain_event_parts = movement_intransitive_chain_parts(topic, event) or activity_intransitive_chain_parts(topic, event) or suru_intransitive_chain_parts(topic, event)
     event_parts = chain_event_parts or semantic_event_action_parts(topic, event)

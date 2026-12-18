@@ -9444,6 +9444,49 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1088 chain plain query entailment。`映画を見て本を読んだ`等のchain memoryにplain query
+# `映画を見た？`/`本を読んだ？`が届かないchain-wide write-ack lying gapを解消。stored surfaceが
+# queried object+stem clauseをverbatim含有すればecho——chainはstandalone writeと同じ強さで
+# object actionをassertする。compound claim guard: stem後続がに/る/よう/te-ki roundtrip auxiliaryの
+# 場合はreject——`見に行った`(purpose #1007)と`買ってこなかった`(exact compound #1019)はassertion
+# ではない。映画/本/音楽/計測館/藍染反物/保存瓶は確立済み。
+import copy as _copy1088
+game1088_saved_index = _copy1088.deepcopy(dict(srv.experience_index))
+game1088_saved_knowledge = _copy1088.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1088_te_first = post("昨日映画を見た？")
+game1088_te_second = post("昨日本を読んだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1088_nagara = post("昨日音楽を聞いた？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+game1088_movement_chain = post("昨日映画を見た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日藍染反物見に行った")
+game1088_purpose_guard = post("昨日藍染反物を見た？") != "昨日藍染反物を見に行った。"
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日保存瓶買ってきませんでした")
+game1088_teki_guard = post("昨日保存瓶買った？") != "昨日保存瓶を買ってこなかった。"
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1088_saved_index)
+srv.knowledge_index.update(game1088_saved_knowledge)
+game1088_ok = all((
+    game1088_te_first == "昨日映画を見て本を読んだ。",
+    game1088_te_second == "昨日映画を見て本を読んだ。",
+    game1088_nagara == "昨日走りながら音楽を聞いた。",
+    game1088_movement_chain == "昨日計測館に行って映画を見た。",
+    game1088_purpose_guard, game1088_teki_guard,
+))
+print("game1088_chain_plain_query_entailment_ok:", game1088_ok)
+
 #1087 bare delete-shape routing修正。bare `最後のは嘘` がcorrection pipelineに入らずfact-write
 # pathでgarbage fact `最後の=嘘` を保存し、撤回対象memoryは生存し続けるpre-existing lying-class
 # corruptionだった(ackは返るのに削除されない)。is_correctionにdelete shape群を追加しcorruption
@@ -16880,6 +16923,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1088_chain_plain_query_entailment_ok": game1088_ok,
     "game1087_bare_delete_shape_routing_ok": game1087_ok,
     "game1086_chain_second_clause_adjunct_strip_ok": game1086_ok,
     "game1085_chain_compound_extraction_ok": game1085_ok,

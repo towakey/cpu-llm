@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1110: pure time correction restatement
+
+- 問い: `いや、おととい映画を見た`(full restatement time訂正)は撤回+redateされるか。
+- 発見: systematic gap——全frameでcontradicted originalが生存しduplicateが併存していたcorrection-ack without effect。`redate` kindはdate-only input(`いや、一昨日だった`)でのみ発火し、full restatementはnoop(guard: input time無し)にもadjunct_replace(adjunct差無し)にもfallせずindependent write化。scan第16ラウンドのchain time訂正と同根と判明。
+- 設計: rest-string equality——surfaceがtime prefix以外同一ならredate。parts parse不要のためchain surface(`おととい映画を見て本を読んだ`)も同armで開通。guardはdate-onlyと同じ(single-date event+resolvable time)。applicationは既存redate(date metadata再構築済み)。
+- 検証: 1710 bools false 0、全battery green。redate後は旧date denial/新date echo、chainも同様。restatement noop/adjunct訂正無退行。
+- 境界: object frameを持つsurfaceのみ(intransitive/movementはvo branchに入らない——別経路要検討)。range timeword(週末等)はdate-onlyと同じguardで除外。
+
 ## 2026-12-18 #1109: movement-object chain pre-movement adjunct indexing
 
 - 問い: `母と計測館に行って映画を見た`のpre-movement companionは索引されるか。

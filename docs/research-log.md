@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1125: nagara cancellation recomposition
+
+- 問い: nagara main-clause cancellation(`走りながら音楽を聞いた`+`いや、音楽を聞かなかった`)はtruthfulか。
+- 発見: #1124残件——simultaneous stem activityは#1082で独立assertionと設計済みなのにchain surfaceごと消失するdata loss。reverse lexicon lookupはtari/compound形式のkey(`走り出しましたりした`)で汚染されているが、short plain-past filter(len<=5+た/だ終端)でclean化できることを発見。
+- 設計: continuative stemのcasual past reverse mapで`昨日走った`へ再構成——companion/place/subject/mainadj付きsurfaceは保守的にdelete維持。rekeyはparse_event_writeで残surfaceの正しいprimaryへ汎用化——te-chain scanはobject clauseのみでintransitive remainderを扱えない(#1124cのparticular解を一般解へ)。
+- 検証: 1725 bools false 0、全battery green。走り/泳ぎ両stemで再構成+truthful recall、adjunct付きは保守的fallback、te-chain cancellation無退行。
+- 境界: zuni main-clause cancellationは残surfaceがnegated circumstanceのみで独立assertion不能——full-deleteが意味的に正当と判断しclosure見送り。nagara adjunct付きsurfaceの再構成(adjunct引き継ぎ)は可能だが頻度低く保守維持。
+
 ## 2026-12-18 #1124: chain cancellation recomposition
 
 - 問い: chain clauseのcancellation(`映画を見て本を読んだ`+`いや、本を読まなかった`)はtruthfulか。

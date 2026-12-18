@@ -7323,7 +7323,28 @@ def chain_cancel_remaining_surface(topic, event):
     # stem exactly (#1099), so て→た/で→だ is mechanical
     prefix = event_time_prefix(event)
     rest = event[len(prefix):] if prefix else event
-    if "ながら" in rest or "ずに" in rest or "ないで" in rest or "たり" in rest or "だり" in rest:
+    if "ながら" in rest:
+        # nagara main-clause cancellation (`走りながら音楽を聞いた` + `いや、音楽を聞かなかった`):
+        # the simultaneous stem activity is asserted independently (#1082 design), so deleting
+        # the whole surface loses it — data loss. the truthful remainder is the stem activity
+        # as a plain intransitive event (`昨日走った`): the continuative stem reverse-maps to
+        # the casual past through the intransitive lexicon, filtered to short plain-past keys
+        # because the map also carries tari/compound forms that pollute naive reversal
+        nagara_cancel = EVENT_NAGARA_CHAIN_RE.fullmatch(rest)
+        if not nagara_cancel or nagara_cancel.group("object") != topic:
+            return None
+        if nagara_cancel.group("companion") or nagara_cancel.group("place") or nagara_cancel.group("subject") or nagara_cancel.group("mainadj"):
+            return None
+        stem_reverse = {}
+        for action_key, stem_value in EVENT_INTRANSITIVE_ACTION_TOPICS.items():
+            if action_key.endswith(("た", "だ")) and len(action_key) <= 5:
+                if stem_value not in stem_reverse or len(action_key) < len(stem_reverse[stem_value]):
+                    stem_reverse[stem_value] = action_key
+        stem_past = stem_reverse.get(nagara_cancel.group("bg"))
+        if not stem_past:
+            return None
+        return prefix + stem_past
+    if "ずに" in rest or "ないで" in rest or "たり" in rest or "だり" in rest:
         return None
     starts = []
     for m in re.finditer(r"[^をはがにへでとて、。]{1,15}を", rest):
@@ -13046,17 +13067,29 @@ def latest_user_memory_text(messages):
                     remaining_surface = chain_cancel_remaining_surface(topic, event)
                     if remaining_surface:
                         if replace_experience_event_surface(topic, event, remaining_surface):
-                            cancel_leftovers = chain_cancel_remaining_objects(topic, event)
-                            if topic not in remaining_surface and cancel_leftovers:
-                                cancel_bucket = experience_index.get(topic, [])
-                                if remaining_surface in cancel_bucket:
-                                    cancel_bucket.remove(remaining_surface)
-                                    if not cancel_bucket:
-                                        experience_index.pop(topic, None)
-                                    rekey_bucket = experience_index.setdefault(cancel_leftovers[0], [])
-                                    if remaining_surface not in rekey_bucket:
-                                        rekey_bucket.append(remaining_surface)
-                                    save_experience_index(experience_index)
+                            if topic not in remaining_surface:
+                                # the rewritten remainder no longer involves the cancelled topic —
+                                # rekey to the remainder's own primary, parsed properly: te-chain
+                                # scanning only covers object clauses, so nagara remainders
+                                # (`昨日走った` — stem-activity intransitive) stranded the surface
+                                # in the cancelled bucket with every stem query denying it
+                                cancel_rekey = None
+                                parsed_remainder = parse_event_write(remaining_surface)
+                                if parsed_remainder and parsed_remainder[1] == remaining_surface:
+                                    cancel_rekey = parsed_remainder[0]
+                                if not cancel_rekey:
+                                    cancel_leftovers = chain_cancel_remaining_objects(topic, event)
+                                    cancel_rekey = cancel_leftovers[0] if cancel_leftovers else None
+                                if cancel_rekey:
+                                    cancel_bucket = experience_index.get(topic, [])
+                                    if remaining_surface in cancel_bucket:
+                                        cancel_bucket.remove(remaining_surface)
+                                        if not cancel_bucket:
+                                            experience_index.pop(topic, None)
+                                        rekey_bucket = experience_index.setdefault(cancel_rekey, [])
+                                        if remaining_surface not in rekey_bucket:
+                                            rekey_bucket.append(remaining_surface)
+                                        save_experience_index(experience_index)
                     else:
                         delete_experience_event(topic, event, target_date)
                     write_experience_event(topic, negative_event)

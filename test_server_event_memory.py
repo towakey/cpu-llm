@@ -9444,6 +9444,36 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1125 nagara cancellation recomposition。`走りながら音楽を聞いた`+`いや、音楽を聞かなかった`で
+# simultaneous stem activity(#1082で独立assertionと設計済み)がchain surfaceごと消失するdata loss。
+# continuative stemのcasual past reverse map(lexiconのtari/compound汚染をshort plain-past filterで
+# 除去)で`昨日走った`へ再構成。rekeyはparse_event_writeで残surfaceの正しいprimaryへ——te-chain
+# scanはintransitive remainderを扱えない。走り/泳ぎ/音楽/映画/本は確立済み。
+import copy as _copy1125
+game1125_saved_index = _copy1125.deepcopy(dict(srv.experience_index))
+game1125_saved_knowledge = _copy1125.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1125_cancel = post("いや、音楽を聞かなかった")
+game1125_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳ぎながら音楽を聞いた")
+game1125_oyogi = post("いや、音楽を聞かなかった")
+game1125_oyogi_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1125_saved_index)
+srv.knowledge_index.update(game1125_saved_knowledge)
+game1125_ok = all((
+    game1125_cancel == "はい。",
+    game1125_keys == {"走り": ["昨日走った"], "音楽": ["昨日音楽を聞かなかった"]},
+    game1125_oyogi == "はい。",
+    game1125_oyogi_keys == {"泳ぎ": ["昨日泳いだ"], "音楽": ["昨日音楽を聞かなかった"]},
+))
+print("game1125_nagara_cancellation_recomposition_ok:", game1125_ok)
+
 #1124 chain cancellation recomposition。`映画を見て本を読んだ`+`いや、本を読まなかった`で
 # chain surface全体削除で他clause assertion(`映画を見`)が消失するdata loss corruption——
 # scan 23で全cancellation連鎖が同classと確認。cancelled clauseのみ除去し残りを再構成
@@ -18067,6 +18097,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1125_nagara_cancellation_recomposition_ok": game1125_ok,
     "game1124_chain_cancellation_recomposition_ok": game1124_ok,
     "game1123_redated_subordinate_extraction_ok": game1123_ok,
     "game1122_zuni_adjunct_correction_ok": game1122_ok,

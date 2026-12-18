@@ -9444,6 +9444,29 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1135 adjunct correction candidate scan。adjunct訂正も同adjacency gap(scan 33-A)——cancellation後
+# remainderへの`いや、父と映画を見た`がack+timeless独立write化。inputはobject+action+adjunctを完全
+# 指定——same object+same bare action+different adjunct exactly-oneで一意。object scanと独立分岐に
+# 再配置(no-adjunct guardはobject scanのみに)。映画/本/母/父は確立済み。
+import copy as _copy1135
+game1135_saved_index = _copy1135.deepcopy(dict(srv.experience_index))
+game1135_saved_knowledge = _copy1135.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と映画を見て本を読んだ")
+post("いや、本を読まなかった")
+game1135_corr = post("いや、父と映画を見た")
+game1135_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1135_saved_index)
+srv.knowledge_index.update(game1135_saved_knowledge)
+game1135_ok = all((
+    game1135_corr == "はい。",
+    game1135_keys == {"映画": ["昨日映画を父と見た"], "父": ["昨日映画を父と見た"], "本": ["昨日本を読まなかった"]},
+))
+print("game1135_adjunct_correction_candidate_scan_ok:", game1135_ok)
+
 #1134 object correction candidate scan。object訂正もadjacency-gatedでcancellation後remainderへの
 # 訂正がack+独立write化(scan 32-D)——#1130と同根のsystematic穴。inputがactionを完全指定、exactly-one
 # positive event with same bare action+different objectは一意な証拠。cross-topic flat scan(訂正頻度低
@@ -18356,6 +18379,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1135_adjunct_correction_candidate_scan_ok": game1135_ok,
     "game1134_object_correction_candidate_scan_ok": game1134_ok,
     "game1133_chain_quantity_addition_ok": game1133_ok,
     "game1132_chain_quantity_correction_ok": game1132_ok,

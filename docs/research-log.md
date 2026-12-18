@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1126: intransitive pure time correction
+
+- 問い: intransitive eventへのpure time訂正(`昨日走った`→`いや、おととい走った`)はtruthfulか。
+- 発見: scan 24-C——object frameは#1110でredate済みだがintransitiveは訂正機械全体が`を`gateでguardされており機械に到達しない。fallthroughで独立write化しretracted日付assertion(`昨日`)が修正版(`2日前`)と同一bucketに併存するcorrection-ack without effect。しかも今回はduplicateが同topicなのでrecallで両方echoされる顕在corruption。
+- 設計: rest-string equality modulo timeはframe independent(#1110コメント自体が明言)——objectless input専用の並行pathで同armを正確にmirror。既存object pathには無侵襲。
+- 検証: 1726 bools false 0、全battery green。走り/泳ぎでredate+truthful recall、object/quantity訂正無退行。
+- 境界: adjacent依存は#1110と同設計——recomposed nagara remainder直後の訂正はdiscourse targetがnegative write側にありfallthroughする(scan 24-Cの元観察)が、これはobject frameと同じ制限で意図的。scan 24で判明した他件: chain clauseへのquantity訂正(`いや、3時間本を読んだ`、ack-without-effect、metadata設計必要)はbacklog、double cancellation honest-Noneはminor。
+
 ## 2026-12-18 #1125: nagara cancellation recomposition
 
 - 問い: nagara main-clause cancellation(`走りながら音楽を聞いた`+`いや、音楽を聞かなかった`)はtruthfulか。

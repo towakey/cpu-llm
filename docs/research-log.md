@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1092: time+adjunct simultaneous correction
+
+- 問い: `昨日母に手紙を送った`後の`いや、おととい父に手紙を送った`(time+adjunct同時訂正)は正しく適用されるか。
+- 発見: scan第9ラウンドで発見——#1091のadjunct_replaceは隣接eventのtime prefixを保持するため、訂正inputの`おととい`を黙ってdropし、ユーザが撤回した`昨日`をassertし続けるcorruption。
+- 設計: adjunct_replace tupleにcorrection input timeをindex 5で同梱(token_rewriteのextra field precedent)。surfaceはcorrection timeで再構築し、date metadataはredate armのdirection-aware再解決(weekend_range_dates/time_target_date)を複製。time無し訂正は従来通り隣接event timeを保持。
+- 検証: 1692 bools false 0、全battery green。`おととい父に手紙を送った？`がecho、`昨日父に手紙を送った？`はhonest-None、time無しadjunct訂正は従来挙動。
+- 境界: objectless adjunct訂正(`いや、家で見た`)は#1091残件のまま。multi-adjunct eventへの訂正はadjunct segment全体置換で、訂正で言及されなかったcompanion等はdropされる(意味損失だがfalsehoodなし、verbatim echo)。
+
 ## 2026-12-18 #1091: adjunct substitution correction
 
 - 問い: `昨日母に手紙を送った`後の`いや、父に手紙を送った`は訂正として機能するか。

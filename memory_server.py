@@ -1822,11 +1822,12 @@ def reorder_after_particle_movement_quantity(text):
     # the topic is meaning-preserving and converges onto the proven pre-particle path.
     # the topic charset excludes companion/particle characters, so the match can never eat
     # adjuncts — `母と測時台に2時間行った` correctly yields `母と2時間測時台に行った`.
-    # count (`3回`) is excluded: occurrence count has separate metadata semantics.
+    # count (`3回`) is included too: `測時台に3回行った` is unambiguous occurrence count and
+    # the canonical pre-position path re-renders it post-position verbatim either way.
     # must run after the time word is stripped — otherwise the greedy topic eats `昨日`
     movement_negative_actions = "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
     return re.sub(
-        r"(?P<topic>[^をはがにへでと、。]{1,15})(?P<particle>に|へ)(?P<quantity>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?=(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r"|" + movement_negative_actions + r"))",
+        r"(?P<topic>[^をはがにへでと、。]{1,15})(?P<particle>に|へ)(?P<quantity>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分|回|キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))(?=(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r"|" + movement_negative_actions + r"))",
         r"\g<quantity>\g<topic>\g<particle>",
         text,
     )
@@ -7959,6 +7960,10 @@ def parse_event_correction(content):
             same_time = not input_time or input_time == event_time_prefix(old_event)
             same_action = past_action_surface_match(input_action, target_action)
             if input_kind == "object":
+                topic_ok = fc_topic == topic
+            elif input_kind == "movement":
+                # a movement input names its destination explicitly — without this check
+                # `いや、5回観察小屋に行った` retuned the count of the 計測館 memory
                 topic_ok = fc_topic == topic
             elif target_kind in ("intransitive", "suru") and input_kind == target_kind:
                 topic_ok = fc_topic == topic

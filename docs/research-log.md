@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1171: mid-chain movement destination extraction
+
+- 問い: mid-chain movement(`映画を見て計測館に行って本を読んだ`)のdestination無索引write-ack lyingをclosureできるか。
+- 発見: scan 101——#1168のchained destination抽出はraw_topics経路に入れたが、movement_object regexのearly-returnが先にfireしてbypassされる構造だった。probeでcompound`['本']`のみと特定。
+- 設計: movement_object early-return内でpre_segment末尾のに/へ直前headをdestinationとして抽出——first-position destinationは既にprimaryでdedupe无害、companion/time prefix strip reuse。te-form直前(て excluded charset)は構造的にno-matchでfalse positive防御。
+- 検証: 1771 bools false 0、全battery green。movement-first/companion/second-position全無退行。
+- 境界: 4+clause chain、zuni/nagara内mid-chain movementは未検証——scan観察点。
+
 ## 2026-12-18 #1170: multi-clause intransitive chain extraction+te-form steal guard
 
 - 問い: intransitive 3-clause chain(`泳いで走って寝た`)の第一clause無索引write-ack lyingをclosureできるか。

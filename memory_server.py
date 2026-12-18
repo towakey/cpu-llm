@@ -11467,6 +11467,17 @@ def _event_compound_topics_core(event):
         for mv_place in re.findall(r"([^をはがにへでとて、。]{1,10})で", pre_segment):
             if mv_place and mv_place + "で" not in ACTIVITY_TE_ACTIONS and mv_place not in mv_topics:
                 mv_topics.append(mv_place)
+        # mid-chain movement destination (`映画を見て計測館に行って本を読んだ`): the に/へ head
+        # immediately before the movement verb is the destination — when the movement sits in
+        # a non-first clause it never becomes the primary, so without this `計測館の経験は？`
+        # denies a memory the surface asserts (write-ack lying). first-position destinations
+        # are already the primary and dedupe harmlessly
+        mv_dest = re.search(r"([^をはがにへでとて、。]{1,10})$", pre_segment)
+        if mv_dest:
+            mv_dest_head = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", mv_dest.group(1))
+            mv_dest_head = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", mv_dest_head)
+            if mv_dest_head and mv_dest_head not in mv_topics:
+                mv_topics.append(mv_dest_head)
         return mv_topics
     boundary = event.find("を")
     if boundary < 0:

@@ -9447,6 +9447,36 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1171 mid-chain movement destination extraction。`映画を見て計測館に行って本を読んだ`のdestination
+# 無索引write-ack lying——movement_object early-returnが#1168抽出をbypass。映画/本/計測館/母は確立済み。
+import copy as _copy1171
+game1171_saved_index = _copy1171.deepcopy(dict(srv.experience_index))
+game1171_saved_knowledge = _copy1171.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て計測館に行って本を読んだ")
+game1171_a_dest = post("計測館の経験は？")
+game1171_a_eiga = post("映画の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+game1171_b_dest = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館に行って映画を見た")
+game1171_c_dest = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1171_saved_index)
+srv.knowledge_index.update(game1171_saved_knowledge)
+game1171_ok = all((
+    game1171_a_dest == "昨日映画を見て計測館に行って本を読んだ。",
+    game1171_a_eiga == "昨日映画を見て計測館に行って本を読んだ。",
+    game1171_b_dest == "昨日計測館に行って映画を見た。",
+    game1171_c_dest == "昨日母と計測館に行って映画を見た。",
+))
+print("game1171_midchain_movement_dest_ok:", game1171_ok)
+
 #1170 multi-clause intransitive chain extraction+te-form steal guard。`泳いで走って寝た`の第一clause
 # 無索引write-ack lyingと、`歩いて走って泳いだ`のintransitive garbage fact化を同時closure。
 import copy as _copy1170
@@ -19476,6 +19506,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1171_midchain_movement_dest_ok": game1171_ok,
     "game1170_multi_clause_chain_ok": game1170_ok,
     "game1169_verb_clause_fact_guard_ok": game1169_ok,
     "game1168_chained_movement_destination_ok": game1168_ok,

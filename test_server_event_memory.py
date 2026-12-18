@@ -655,7 +655,7 @@ noun_prefix_parse_ok = all(
 # #1077でmovement-first object chainの真のmulti-event parse開通: reject pinは意図的flip(#1043 precedent)
 movement_chain_parsed = all(srv.parse_event_write(text) is not None for text in ("昨日カフェに行ってコーヒーを飲んだ", "昨日駅に行って切符を買った"))
 subordinate_topic_rejected = all(srv.parse_event_write(text) is None for text in ("仕事が終わってから映画を見た", "昨日仕事が終わってから映画を見た", "仕事が終わり次第映画を見た"))
-subordinate_chain_kept = srv.parse_event_write("昨日ご飯を食べてから映画を見た") == ("ご飯", "昨日ご飯を食べてから映画を見た") and srv.event_compound_topics("昨日ご飯を食べてから映画を見た") == ["映画"]
+subordinate_chain_kept = srv.parse_event_write("昨日ご飯を食べてから映画を見た") == ("ご飯", "昨日ご飯を食べてから映画を見た") and srv.event_compound_topics("昨日ご飯を食べてから映画を見た") == ["映画", "ご飯"]  # flip in #1118: first-clause object is a truthful extraction topic (write path already indexed it)
 emphasis_parse_ok = all(
     srv.parse_event_write(text) == ("映画", "昨日映画を見た")
     for text in ("昨日映画だけを見た", "昨日映画だけは見た", "昨日映画すら見た", "昨日映画こそ見た", "昨日映画さえ見た", "昨日映画のみ見た")
@@ -956,13 +956,13 @@ chain_companion_parse = srv.parse_event_write("昨日映画を見てから友達
 chain_place_parse = srv.parse_event_write("昨日映画を見てから家で本を読んだ")
 multi_object_chain_indexed = (
     chain_parse == ("コーヒー", "昨日コーヒーを飲んで映画を見た")
-    and srv.event_compound_topics(chain_parse[1]) == ["映画"]
+    and srv.event_compound_topics(chain_parse[1]) == ["映画", "コーヒー"]  # flip in #1118: first-clause object included
     and chain_after_parse == ("映画", "昨日映画を見てから本を読んだ")
-    and srv.event_compound_topics(chain_after_parse[1]) == ["本"]
+    and srv.event_compound_topics(chain_after_parse[1]) == ["本", "映画"]  # flip in #1118
     and chain_ato_parse == ("映画", "昨日映画を見たあと本を読んだ")
-    and srv.event_compound_topics(chain_ato_parse[1]) == ["本"]
-    and srv.event_compound_topics(chain_companion_parse[1]) == ["友達", "本"]  # flip in #1101: second-clause companion is a truthful involvement key like the place head
-    and srv.event_compound_topics(chain_place_parse[1]) == ["家", "本"]  # flip in #1086: second-clause strip extracts the place+object precisely
+    and srv.event_compound_topics(chain_ato_parse[1]) == ["本", "映画"]  # flip in #1118
+    and srv.event_compound_topics(chain_companion_parse[1]) == ["友達", "本", "映画"]  # flip in #1101: second-clause companion is a truthful involvement key like the place head; #1118 appends first-clause object
+    and srv.event_compound_topics(chain_place_parse[1]) == ["家", "本", "映画"]  # flip in #1086: second-clause strip extracts the place+object precisely; #1118 appends first-clause object
 )
 chain_write = post("49日前ほうじ茶を飲んで友達と軽食を食べた")
 srv.memory_state = None
@@ -9444,6 +9444,38 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1118 chain inverse recomposition。chain最終clause否定へのinverse訂正(`映画を見て本を読ま
+# なかった`+`いや、本を読んだ`)がdelete+writeでpositive clause`映画を見`ごと消失するdata loss
+# corruption。否定clauseのみin-placeでpolarity flip(`映画を見て本を読んだ`へ)。更にreindexが
+# chain第一clause objectをcompound extractionに含めず映画key消失——extraction拡張で修正。
+# 映画/本/音楽は確立済み。
+import copy as _copy1118
+game1118_saved_index = _copy1118.deepcopy(dict(srv.experience_index))
+game1118_saved_knowledge = _copy1118.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読まなかった")
+game1118_corr = post("いや、本を読んだ")
+game1118_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1118_surface = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞かなかった")
+game1118_nagara = post("いや、音楽を聞いた")
+game1118_nagara_surface = srv.experience_index.get("音楽")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1118_saved_index)
+srv.knowledge_index.update(game1118_saved_knowledge)
+game1118_ok = all((
+    game1118_corr == "はい。",
+    game1118_keys == ["映画", "本"],
+    game1118_surface == ["昨日映画を見て本を読んだ"],
+    game1118_nagara == "はい。",
+    game1118_nagara_surface == ["昨日走りながら音楽を聞いた"],
+))
+print("game1118_chain_inverse_recomposition_ok:", game1118_ok)
+
 #1117 subordinate negative inverse correction。`昨日走りながら音楽を聞かなかった`へのpositive
 # inverse訂正(`いや、音楽を聞いた`)がnagara prefixでobject-frame parse不通——negative memoryと
 # positive writeが矛盾併存するcorrection-ack without effect。object clauseはsurface内で contiguous
@@ -9463,8 +9495,8 @@ srv.experience_index.update(game1117_saved_index)
 srv.knowledge_index.update(game1117_saved_knowledge)
 game1117_ok = all((
     game1117_corr == "はい。",
-    game1117_keys == ["音楽"],
-    game1117_surface == ["昨日音楽を聞いた"],
+    game1117_keys == ["走り", "音楽"],  # flip in #1118: recomposition preserves the nagara clause instead of delete+write dropping it
+    game1117_surface == ["昨日走りながら音楽を聞いた"],  # flip in #1118
 ))
 print("game1117_subordinate_inverse_correction_ok:", game1117_ok)
 
@@ -17842,6 +17874,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1118_chain_inverse_recomposition_ok": game1118_ok,
     "game1117_subordinate_inverse_correction_ok": game1117_ok,
     "game1116_midchain_cancellation_ok": game1116_ok,
     "game1115_nagara_correction_ok": game1115_ok,

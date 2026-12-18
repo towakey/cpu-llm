@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1118: chain inverse recomposition
+
+- 問い: chain最終clause否定へのinverse訂正(`映画を見て本を読まなかった`+`いや、本を読んだ`)はtruthfulか。
+- 発見: scan第19ラウンドで2件のcorruption。(1)te-chain inverseはマッチするがreplace_negativeのdelete+writeでpositive clause`映画を見`ごと消失——data loss。(2)zuni inverseは`見ずに` fragmentがcorrection_action_matches不通でcontradiction併存。修正過程で更に3件の潜伏bug: (3)replace_experience_event_surfaceのreindexがchain第一clause objectを再索引しない(compound extractionがmain_topicをimplicit primary扱い)、(4)extraction条件のchain_partsはtupleで常にtruthy——既存コードは`chain_parts[3]`を見ていた(初版で全object eventがself-compound化し否定cancellation全滅、battery検出)、(5)rekey appendがextraction重複で表面二重化(`昨日・昨日に` echo)。
+- 設計: chain_inverse_recomposition——否定最終clauseのみin-placeでpolarity flipし他clauseのassertionを全保存(event_rewrite arm適用)。chain判別は構造的に: 真のte-chainは第二をを持ちnagaraは字面marker——place adjunct`家で`単clauseとの誤認を防止。extraction側はmulti-clause chainで第一clause objectも返す(transport compoundは除外)。rekeyはdedupe guard。
+- 検証: 1718 bools false 0、全battery green。pin flip 3件は全て意図的: subordinate/multi_object extraction pinは第一clause object含有のcontract更新、game1117はdelete+write→recompositionへの行動改善。te-chain/nagara両方で再構成+全key保持、#1112 object訂正rekey無退行。
+- 境界: zuni inverse(`見ずに`否定のpositive flip)はte-form conjugation要で未開通——positive writeとnegated compoundの矛盾併存が残るcorruption、backlog。leading negative clause(`見ないで…`)未対応。objectless inverse inputのcompound guardは維持(intransitive chainのobjectless inverseはcoverage外)。
+
 ## 2026-12-18 #1117: subordinate negative inverse correction
 
 - 問い: negative nagara surface(`走りながら音楽を聞かなかった`)へのpositive inverse訂正は撤回されるか。

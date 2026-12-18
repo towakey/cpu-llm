@@ -7244,6 +7244,37 @@ def bare_negative_correction(rest, correction_target=None):
     return "delete_negative", topic, positive_event, negative_event, target_date
 
 
+def chain_inverse_recomposition(negative_event, positive_event):
+    # inverse correction on a chain negative (`昨日映画を見て本を読まなかった` + `いや、本を読んだ`):
+    # replace_negative's delete+write drops the chain's positive clauses with the negative
+    # surface — data loss — while keeping the surface contradicts the correction. the truthful
+    # effect is polarity-flipping ONLY the negative final clause in place, preserving every
+    # other clause assertion. scope: the negative clause is final (te-chain/nagara main-clause
+    # negatives); a leading negative clause (`見ないで…`) is unhandled
+    negative_rest = negative_event[len(event_time_prefix(negative_event)):]
+    positive_rest = positive_event[len(event_time_prefix(positive_event)):]
+    positive_parts = object_event_action_parts(positive_rest.split("を", 1)[0], positive_rest) if "を" in positive_rest else None
+    if not positive_parts or not positive_parts[1]:
+        return None
+    topic = positive_rest.split("を", 1)[0]
+    negative_clause = re.search(re.escape(topic) + r"を([^を、。]{1,15})(なかった|ませんでした)$", negative_rest)
+    if not negative_clause:
+        return None
+    head = negative_rest[:negative_clause.start()]
+    # chain discrimination by structure, not by the head's trailing character: a place
+    # adjunct ends in で too (`家で音楽を聞かなかった` is ONE clause), so a connective
+    # test false-positives single-clause adjunct negatives into recomposition. true
+    # te-chains carry a second を (the earlier clause's object); nagara surfaces carry
+    # the literal marker. everything else is a plain negative for replace_negative
+    if "ながら" not in head and negative_rest.count("を") < 2:
+        return None
+    if not re.search(r"(?:[てで]|ながら)$", head):
+        return None
+    if not correction_action_matches(positive_parts[1], negative_clause.group(1) + negative_clause.group(2)):
+        return None
+    return event_time_prefix(negative_event) + head + topic + "を" + positive_parts[0] + positive_parts[1]
+
+
 def positive_correction_negative_candidate(topic, positive_event, use_dates=True):
     positive_dates = stored_event_dates(positive_event) if use_dates else set()
     candidates = []
@@ -7354,6 +7385,9 @@ def positive_inverse_correction(rest):
         explicit_time = bool(event_time_prefix(probe_event))
         negative_event = positive_correction_negative_candidate(topic, probe_event, use_dates=explicit_time)
         if negative_event:
+            recomposed = chain_inverse_recomposition(negative_event, probe_event)
+            if recomposed:
+                return "event_rewrite", topic, negative_event, recomposed, None
             if explicit_time:
                 target_date = time_target_date(event_time_prefix(probe_event))
                 if target_date:
@@ -10615,6 +10649,17 @@ def _event_compound_topics_core(event):
         chain_topic = chain_parts[0]
         if chain_topic != main_topic and chain_topic not in topics:
             topics.append(chain_topic)
+    # chain first-clause object: the extraction treats main_topic as the implicit primary and
+    # never returns it, but rewrite-reindex (replace_experience_event_surface) re-derives every
+    # extra key from here — a correction triggered from a later-clause bucket (`いや、本を読んだ`
+    # on `映画を見て本を読まなかった`) dropped the surface from 映画 entirely, losing the chain's
+    # other clause memory. the first-clause object is a truthful involvement key (the write
+    # path indexes it), so include it whenever the surface is a multi-clause chain. と-bearing
+    # mains are coordination/companion shapes already covered by the element/companion logic
+    transport_compound = bool(chain_parts) and bool(transport_compound_chain_parts(chain_parts))
+    if (raw_topics or (chain_parts and chain_parts[3] and not transport_compound)) and main_topic and main_topic not in topics:
+        if not re.search(r"[でにへをがは、。と]", main_topic):
+            topics.append(main_topic)
     return topics
 
 
@@ -12882,7 +12927,13 @@ def latest_user_memory_text(messages):
                             old_bucket.remove(new_event)
                             if not old_bucket:
                                 experience_index.pop(topic, None)
-                            experience_index.setdefault(rekey_target, []).append(new_event)
+                            rekey_bucket = experience_index.setdefault(rekey_target, [])
+                            # the compound reindex may already have filed the surface under the
+                            # rekey target (first-clause objects are extraction topics since
+                            # #1118) — a blind append duplicates the surface in the bucket and
+                            # the recall echo renders it twice (`昨日・昨日に…`)
+                            if new_event not in rekey_bucket:
+                                rekey_bucket.append(new_event)
                             save_experience_index(experience_index)
                 elif kind == "token_rewrite":
                     # subject/clock corrections can remove the very token the event is indexed

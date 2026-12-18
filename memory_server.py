@@ -4719,7 +4719,14 @@ def _parse_event_write_impl(content):
     # frequency adverbs describe a habit/distribution rather than one exact occurrence
     # よく inside the evaluative よかった/よくなかった is not the frequency adverb — the
     # bare shared lead would swallow the highest-frequency eval shape (game775 regression)
-    if re.search(r"(?:よく(?!なか?った)(?![かも]?っ[たて])|たまに|時々|いつも|たいてい)" + r"[、]?(?=[^。]*(?:を|た|ました))", normalized):
+    # the lookahead must admit だ as well as た — godan past endings (`泳いだ`/`遊んだ`/
+    # `読んだ`) slip past a た-only gate and fall into frames that insert nonsense `を`
+    # (`昨日よくを泳いだ` — verbatim surface corruption) keyed under the adverb itself
+    # (`よく`/`時々`), a write-ack lying corruption the guard exists to prevent
+    # certainty modals (`必ず`/`きっと`) ride the same guard: a modal past write is an
+    # inference report rather than a plain episodic assertion, and the frames corrupt it
+    # identically (`必ず` fused topic + nonsense `を`)
+    if re.search(r"(?:よく(?!なか?った)(?![かも]?っ[たて])|たまに|時々|いつも|たいてい|必ず|きっと)" + r"[、]?(?=[^。]*(?:を|た|だ|ました))", normalized):
         return None
     # bare `週末` is ambiguous between a time frame and compound objects like `週末旅行`;
     # reject the delimiter-less form rather than fusing it into `週末映画`

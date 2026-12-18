@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1158: frequency/modal lead guard hole補修
+
+- 問い: frequency/modal lead(`よく泳いだ`/`時々泳いだ`/`必ず泳いだ`)のwrite corruptionを除去できるか。
+- 発見: scan 76——`昨日よく泳いだ`がnonsense `を`挿入surface(`昨日よくを泳いだ`)でfake key`よく`化する二重corruption(verbatim surfaceすら壊れる最重class)。意図的reject guard(line 4722)は存在したがlookaheadが`た`/`ました`のみでgodan だ語尾(泳いだ/遊んだ/読んだ)を全て漏らしていた。`たまに泳いだ`だけ偶然clean parseしていた設計穴。`必ず`/`きっと`のcertainty modalも同corruption class。
+- 設計: guard lookaheadへ`だ`追加でgodan全past語尾を捕捉、modal 2件を同guardへ。frequency/modal episodic writeのhonest-None化はobject frame既存pin(frequency_leads_rejected line 585)と整合する従来設計。`たまに泳いだ`のclean parseは設計意図と矛盾するaccidentだったためreject統一。
+- 検証: 1758 bools false 0、全battery green。eval`よかった`/habitual/clean write無退行。
+- 境界: `よくできた`(manner用法)もrejectされるがfrequencyとの表面区別不可能でprecision優先。future habitual設計とは独立。
+
 ## 2026-12-18 #1157: plain-negative aspect adverb strip
 
 - 問い: plain-negative aspect adverb(`あまり泳がなかった`/`全然泳がなかった`)のfake topic corruptionを除去できるか。

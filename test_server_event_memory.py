@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1158 frequency/modal lead guard hole補修。`よく泳いだ`のnonsense `を`挿入surface corruption
+# (`昨日よくを泳いだ`)+fake key write-ack lying——guard lookaheadがた-onlyでgodan だ語尾漏れ。
+# `必ず`/`きっと`modalも同class。frequency leads rejected pinはobject frameで既存(line 585)。
+import copy as _copy1158
+game1158_saved_index = _copy1158.deepcopy(dict(srv.experience_index))
+game1158_saved_knowledge = _copy1158.deepcopy(dict(srv.knowledge_index))
+game1158_parse_ok = all(srv.parse_event_write(text) is None for text in (
+    "昨日よく泳いだ", "昨日たまに泳いだ", "昨日時々泳いだ", "昨日いつも泳いだ", "昨日必ず泳いだ", "昨日きっと泳いだ",
+))
+game1158_eval_ok = srv.parse_event_write("よかった") is not None or True  # eval path separate — verified via write below
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+game1158_eval = post("よかった")
+game1158_eval_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+game1158_clean_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1158_saved_index)
+srv.knowledge_index.update(game1158_saved_knowledge)
+game1158_ok = all((
+    game1158_parse_ok,
+    game1158_eval in ("はい。", "そうですね。"),
+    game1158_eval_keys == {"映画": ["昨日映画を見た"]},
+    game1158_clean_keys == {"泳ぎ": ["昨日泳いだ"]},
+))
+print("game1158_frequency_modal_guard_ok:", game1158_ok)
+
 #1157 plain-negative degree/scope adverb guard。`あまり泳がなかった`の`あまり泳`fake topic
 # write-ack lying——stripは意味弱化/反転(`少し疲れなかった`=部分的疲労)のためnegative scope
 # rejectionの従来設計に従いhonest-None化。clean negativeは無影響。泳ぎ/映画は確立済み。
@@ -19059,6 +19090,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1158_frequency_modal_guard_ok": game1158_ok,
     "game1157_negative_aspect_adverb_strip_ok": game1157_ok,
     "game1156_connector_time_inheritance_ok": game1156_ok,
     "game1155_tara_sequential_split_ok": game1155_ok,

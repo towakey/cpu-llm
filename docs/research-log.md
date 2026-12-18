@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1183: desire/conditional fragment guard
+
+- 問い: desire/conditional auxiliary fragmentのgarbage fact systematic残件をclosureできるか。
+- 発見: scan 127——#1182のendings list精緻化を受けたsystematic検証で、`母は読みたい`→garbage fact`母=読みたい`(generic value3 i-adjective alternativeがdesire auxiliaryを通す)、`母は読めば`→garbage fact`母=読めば`(copulaless endings listに`ば`欠落)の2 hole。verb auxiliary fragmentがfact value化するclassの残存分。
+- 設計: generic pathに`[ぁ-ん]たい$`guard、copulaless pathにhiragana`ば`末尾guard——i-adjectiveはたいで終わらず、hiraganaば末尾名詞は実質不存在。かわいい/優しい/先生の正当fact無退行確認。
+- 検証: 1783 bools false 0、全battery green。
+- 境界: 読もう(volitional)/読む(dictionary)/読まない(negative)/読んでいる(progressive)は既存endings guardで既に安全(probe確認済み)。verb auxiliary enumerationの完全性はhiragana末尾構造に依存——`そば`等の稀有なば末尾名詞はrecall犠牲(documented precision beats recall)。
+
 ## 2026-12-18 #1182: nasal-stem copula steal
 
 - 問い: む/ぶ/ぬ動詞過去のcopula steal systematic classをclosureできるか。

@@ -631,6 +631,10 @@ def copulaless_noun_fact_parts(content):
     # explanatory `なん` copula fragment is never a real noun aspect
     if value.endswith("ん") and not value.endswith("なん") and re.fullmatch(r"[ぁ-ん一-龯]{1,10}ん", value):
         return None
+    # conditional fragment (`母は読めば` → garbage fact `母=読めば`): a hiragana ば-final value
+    # is the ba-conditional, never a noun aspect
+    if value.endswith("ば") and re.fullmatch(r"[ぁ-ん一-龯]{1,10}ば", value):
+        return None
     if volatile_time_fact_topic(match.group("name")):
         return None
     return (personal_fact_key_name(match.group("name")), value) if value else None
@@ -700,6 +704,10 @@ def generic_fact_parts(text):
         # carry longer hiragana tails (かわいい/優しい) and kanji+い/ん nouns are practically
         # nonexistent
         if value and re.fullmatch(r"[一-龯]{1,6}[いん]", value) and (name + "は" + value) in text:
+            continue
+        # desire-form steal (`母は読みたい` → garbage fact `母=読みたい`): a hiragana たい-final
+        # value is the verb desire auxiliary, never an aspect noun — i-adjectives never end in たい
+        if value and re.search(r"[ぁ-ん]たい$", value):
             continue
         if (
             not personal_fact_key_name(name).startswith("好きな")

@@ -9444,6 +9444,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1095 exact restatement correction noop。`昨日母に手紙を送った`後の`いや、母に手紙を送った`(同adjunct+
+# 同action+同objectのrestatement)は訂正対象がなく、independent-write fallthroughがtimeless duplicateを
+# 同じclaimの隣に保存していた(scan 10)。`noop` kindを新設しackのみでmemory不変——unknown kindは
+# dispatch最終elseのdelete armに落ちるため明示的noop arm必須。母/手紙は確立済み。
+import copy as _copy1095
+game1095_saved_index = _copy1095.deepcopy(dict(srv.experience_index))
+game1095_saved_knowledge = _copy1095.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母に手紙を送った")
+game1095_corr = post("いや、母に手紙を送った")
+game1095_nodup = srv.experience_index.get("手紙") == ["昨日手紙を母に送った"] and srv.experience_index.get("母") == ["昨日手紙を母に送った"]
+game1095_exact = post("昨日母に手紙を送った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母に手紙を送った")
+post("いや、父に手紙を送った")
+game1095_real = srv.experience_index.get("手紙") == ["昨日手紙を父に送った"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1095_saved_index)
+srv.knowledge_index.update(game1095_saved_knowledge)
+game1095_ok = all((
+    game1095_nodup, game1095_real,
+    game1095_exact == "昨日手紙を母に送った。",
+    game1095_corr == "はい。",
+))
+print("game1095_restatement_correction_noop_ok:", game1095_ok)
+
 #1094 bare-da verb-past ambiguity guard。`昨日計測館で映画を見た`後の`いや、家で読んだ`がbare_object
 # regex(`Xだ`)に誤matchし、phantom object`家で読ん`でobject_replaceが発火して`昨日家で読んを計測館で見た`
 # 化するpre-existing corruption(scan 9/#1093で発見)。bare `Xだ`はgodan verb plain-past(読んだ/泳いだは
@@ -17134,6 +17163,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1095_restatement_correction_noop_ok": game1095_ok,
     "game1094_bare_da_verb_past_guard_ok": game1094_ok,
     "game1093_objectless_adjunct_correction_ok": game1093_ok,
     "game1092_time_adjunct_correction_ok": game1092_ok,

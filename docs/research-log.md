@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1095: exact restatement correction noop
+
+- 問い: `昨日母に手紙を送った`後の`いや、母に手紙を送った`(同adjunct+同actionのrestatement)はどう扱われるべきか。
+- 発見: scan第10ラウンドで発見——restatementは訂正対象がないのにindependent-write fallthroughがtimeless duplicate(`手紙を母に送った`、time prefixなし)をdated originalの隣に保存していた。
+- 設計: 同object+同action+同adjunctの訂正inputを新kind`noop`としてackのみでmemory不変。dispatch最終elseはunknown kindをdelete armに落とすため明示的noop arm必須。time付きrestatementは対象外(time訂正の可能性があるため)。
+- 検証: event suite bools false 0、全battery green。restatement後もmemoryは1件のまま、real correctionは従来通り発火。
+- 境界: scan 10の残件——qty+adjunct同時訂正(`いや、3時間家で映画を見た`)はquantity guardがskipしindependent write化(lying-adjacent、複合訂正の設計必要)。chain recipient訂正はchain object訂正backlogと同根。
+
 ## 2026-12-18 #1094: bare-da verb-past ambiguity guard
 
 - 問い: `昨日計測館で映画を見た`後の`いや、家で読んだ`はなぜ`昨日家で読んを計測館で見た`にcorruption化するか。

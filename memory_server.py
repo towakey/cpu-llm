@@ -5179,13 +5179,23 @@ def _parse_event_write_impl(content):
         past_habitual_stem = {"走った": "走り", "泳いだ": "泳ぎ", "働いた": "働き", "遊んだ": "遊び", "歩いた": "歩き", "寝た": "寝"}[past_habitual.group("action")]
         return past_habitual_stem, normalized
     past_habitual_object = re.fullmatch(
-        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<object>[^をはがにへ？\s、。]{1,10}?)を(?P<action>[^をはがにへ、。]{1,15}(?:た|だ|ました))(?:の)?。?",
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<place>[^をはがにへ？\s、。]{1,10}?で)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<object>[^をはがにへ？\s、。]{1,10}?)を(?P<action>[^をはがにへ、。]{1,15}(?:た|だ|ました))(?:の)?。?",
         normalized,
     )
     if (past_habitual_object and len(past_habitual_object.group("object")) >= 2
             and canonical_event_topic(past_habitual_object.group("object")) is not None
             and not re.search(r"(なかった|ませんでした|ずに|ないで)", past_habitual_object.group("action"))):
-        return past_habitual_object.group("object"), normalized
+        # canonicalize adjuncts post-object like the episodic frames (`毎日家で映画を見た` →
+        # `毎日映画を家で見た`): meaning-preserving, and the pre-object place false-matches the
+        # compound extraction's chain-skip (`でXを` reads as a chain connective), which would
+        # silently drop the place index — write-ack lying
+        ph_surface = normalized
+        ph_place = past_habitual_object.group("place") or ""
+        ph_companion = past_habitual_object.group("companion") or ""
+        if ph_place or ph_companion:
+            ph_surface = (past_habitual_object.group("freq") + past_habitual_object.group("object") + "を"
+                          + ph_companion + ph_place + past_habitual_object.group("action"))
+        return past_habitual_object.group("object"), ph_surface
     habitual_verb = re.fullmatch(
         r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<te>走って|泳いで|働いて|通って|遊んで|歩いて|飲んで|食べて|読んで|書いて|聞いて|見て)る(?:の)?。?",
         normalized,
@@ -11052,6 +11062,7 @@ def event_compound_topics(event):
 
 
 def event_purpose_location_topics(event):
+    event = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:毎日|毎朝|毎晩|毎週|毎月)", lambda m: m.group(1) or "", event)
     # purpose-form movement (`映画を見に計測館に行った`) is indexed under the object (`映画`),
     # but the surface ASSERTS the destination visit — the purpose is uncertain, the going is
     # not. without the destination key `計測館の経験は？` denied a memory that exists
@@ -11156,6 +11167,10 @@ def event_purpose_location_topics(event):
 
 
 def _event_compound_topics_core(event):
+    # habitual surfaces lead with a freq word (`毎日母と映画を見た`) — like the time prefix it
+    # is frame metadata, never part of any companion/place/topic noun. strip it for extraction
+    # or the capture charsets fuse it into junk keys (`毎日母`)
+    event = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:毎日|毎朝|毎晩|毎週|毎月)", lambda m: m.group(1) or "", event)
     # te-form chains like `昨日映画を見て本を読んだ` are one surface but multiple events.
     # index the full surface under each chained topic so no event is silently lost;
     # counts/dates stay single because the surface is one utterance

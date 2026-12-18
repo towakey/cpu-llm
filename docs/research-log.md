@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1145: habitual adjunct indexing
+
+- 問い: adjunct付きpast habitual(`毎日家で映画を見た`/`毎日母と映画を見た`)はtruthfulか。
+- 発見: scan 45-A——2層corruption。#1143 frameにplace slotが無くobject charset(で許容)が`家で映画`をfake object化するwrite-ack lying。companion変種はextractionがfreq非対応でjunk key`毎日母`生成。さらにpre-object placeはcompound extractionのchain-skip(`でXを`をchain connectiveと誤読)に引っかかりplace索引が落ちる構造問題。
+- 設計: 3点——(1)frameにplace slot追加、(2)extraction関数先頭でfreq strip(time prefixと同じframe metadata)、(3)episodic同型のadjunct post-object canonical化でchain-skip誤match回避。意味保存reorderでverbatim設計と整合。
+- 検証: 1745 bools false 0、全battery green。place/companion両索引開通、recall truthful、episodic extraction無退行。
+- 境界: habitual chain/quantity変種は未対応。intransitive habitualのplace(`毎日家で走った`)はframe未対応(object frameのみ)。
+
 ## 2026-12-18 #1144: freq訂正
 
 - 問い: habitual freq訂正(`毎日走った`+`いや、毎朝走った`)はtruthfulか。

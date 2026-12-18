@@ -9444,6 +9444,36 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1145 habitual adjunct indexing。#1143のframeにはplace slotが無く`毎日家で映画を見た`が
+# fake object`家で映画` corruption化。place slot追加+extraction freq strip+episodic同型の
+# adjunct post-object canonical化でchain-skip誤matchを回避。家/映画/母は確立済み。
+import copy as _copy1145
+game1145_saved_index = _copy1145.deepcopy(dict(srv.experience_index))
+game1145_saved_knowledge = _copy1145.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1145_place = post("毎日家で映画を見た")
+game1145_place_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1145_place_recall = post("家の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1145_comp = post("毎日母と映画を見た")
+game1145_comp_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1145_comp_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1145_saved_index)
+srv.knowledge_index.update(game1145_saved_knowledge)
+game1145_ok = all((
+    game1145_place == "はい。",
+    game1145_place_keys == {"映画": ["毎日映画を家で見た"], "家": ["毎日映画を家で見た"]},
+    game1145_place_recall == "毎日映画を家で見た。",
+    game1145_comp == "はい。",
+    game1145_comp_keys == {"映画": ["毎日映画を母と見た"], "母": ["毎日映画を母と見た"]},
+    game1145_comp_recall == "毎日映画を母と見た。",
+))
+print("game1145_habitual_adjunct_indexing_ok:", game1145_ok)
+
 #1144 freq訂正。`毎日走った`+`いや、毎朝走った`でfreq語がtime-like leading slotにあるため
 # body同一のfreq相違訂正はfreq substitution——従来は独立write化し撤回freq claimが生存する
 # correction-ack without effect。adjacency-gatedのsurface rewrite。走り/映画/泳ぎは確立済み。
@@ -18676,6 +18706,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1145_habitual_adjunct_indexing_ok": game1145_ok,
     "game1144_freq_correction_ok": game1144_ok,
     "game1143_past_habitual_frame_ok": game1143_ok,
     "game1142_freq_episodic_write_guard_ok": game1142_ok,

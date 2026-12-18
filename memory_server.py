@@ -7012,6 +7012,20 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             positive_subject = adjunct_subject(split_adjunct_components(communication_positive[0]))
             return not positive_subject or ignore_subject
     negative_object = object_event_action_parts(topic, negative_event)
+    if inverse_positive:
+        # zuni negative clause (`映画を見ずに寝た`): the surface parses with the zuni clause as
+        # an adjunct of the main action, so neither the object comparison nor the fallback
+        # fragment arm ever sees the negated verb — a positive inverse correction on the zuni
+        # object then fell through to an independent write and both the negated compound and
+        # the new positive survived in contradiction. compare the zuni verb head directly —
+        # first-char verb identity, the same leniency envelope as the cancellation pairing
+        zuni_inverse_rest = negative_event[len(event_time_prefix(negative_event)):]
+        zuni_inverse = re.search(re.escape(topic) + r"を([^を、。]{1,10})ずに", zuni_inverse_rest)
+        positive_zuni_parts = object_event_action_parts(topic, positive_event)
+        if zuni_inverse and positive_zuni_parts and positive_zuni_parts[1]:
+            _zq, _za, zuni_pos_bare = split_event_action_quantity(positive_zuni_parts[1])
+            if zuni_pos_bare and zuni_inverse.group(1) and zuni_inverse.group(1)[0] == zuni_pos_bare[0]:
+                return True
     if not negative_object and inverse_positive:
         # chain/subordinate negative surfaces (`走りながら音楽を聞かなかった`): the nagara
         # prefix breaks the object-frame parse, so a positive inverse correction never
@@ -7257,6 +7271,20 @@ def chain_inverse_recomposition(negative_event, positive_event):
     if not positive_parts or not positive_parts[1]:
         return None
     topic = positive_rest.split("を", 1)[0]
+    zuni_clause = re.search(re.escape(topic) + r"を[^を、。]{1,10}ずに", negative_rest)
+    if zuni_clause:
+        # zuni inverse (`映画を見ずに寝た` + `いや、映画を見た`): the user asserts the negated
+        # non-action DID happen — recompose the zuni clause as a positive te-chain clause.
+        # te-form and past share stem+euphonic exactly (#1099), so the positive input action
+        # converts mechanically: た→て, だ→で
+        zuni_action = positive_parts[1]
+        if zuni_action.endswith("た"):
+            zuni_te = zuni_action[:-1] + "て"
+        elif zuni_action.endswith("だ"):
+            zuni_te = zuni_action[:-1] + "で"
+        else:
+            return None
+        return event_time_prefix(negative_event) + negative_rest[:zuni_clause.start()] + topic + "を" + positive_parts[0] + zuni_te + negative_rest[zuni_clause.end():]
     negative_clause = re.search(re.escape(topic) + r"を([^を、。]{1,15})(なかった|ませんでした)$", negative_rest)
     if not negative_clause:
         return None
@@ -7279,7 +7307,12 @@ def positive_correction_negative_candidate(topic, positive_event, use_dates=True
     positive_dates = stored_event_dates(positive_event) if use_dates else set()
     candidates = []
     for event in experience_index.get(topic, []):
-        if not event_is_negative(event) or event_is_future(event):
+        # zuni surfaces end in the positive main action (`映画を見ずに寝た` asserts 寝た), so
+        # the negative-only filter never enumerates them — yet the zuni clause IS a negated
+        # event a positive inverse can correct. the inverse matcher decides; it only matches
+        # when the positive input targets the zuni verb itself
+        zuni_target = bool(re.search(re.escape(topic) + r"を[^を、。]{1,10}ずに", event[len(event_time_prefix(event)):]))
+        if (not event_is_negative(event) and not zuni_target) or event_is_future(event):
             continue
         if positive_dates and not positive_dates.intersection(stored_event_dates(event)):
             continue

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1119: zuni inverse recomposition
+
+- 問い: zuni negative surface(`映画を見ずに寝た`)へのpositive inverse訂正(`いや、映画を見た`)はtruthfulか。
+- 発見: #1118残件——3段階の不通。(1)zuni surfaceはobject parseで`見ずに`がadjunct化しmain action`寝た`と比較されるためfallback arm未到达、(2)surfaceがpositive endingでcandidate enumerationのnegative-only filterがskip、(3)`ずに`はnegative endingでなくcorrection_action_matches不通。結果としてpositive writeとnegated compoundが矛盾併存するcorrection-ack without effect。
+- 設計: inverse時にzuni verb head直接照合(first-char leniency、cancellation pairingと同envelope)+enumerationにzuni target例外+in-place再構成。positive inverseは否定されたnon-actionのassertなのでte/past stem共有(#1099)で`見た`→`見て`/`読んだ`→`読んで`のmechanical conversion——`映画を見て寝た`は全assertion保存のtruthful surface。
+- 検証: 1719 bools false 0、全battery green。ichidan/godan両方で再構成、unrelated inverse無影響、zuni negative query retract後honest-None、plain positive非影響。
+- 境界: leading negative clause(`見ないで…`)inverseは未対応。zuni surfaceへのobject訂正(`いや、雑誌を見ずに`系)はnegated semanticsで別設計。first-char leniencyは既存envelopeと同じover-match risk。
+
 ## 2026-12-18 #1118: chain inverse recomposition
 
 - 問い: chain最終clause否定へのinverse訂正(`映画を見て本を読まなかった`+`いや、本を読んだ`)はtruthfulか。

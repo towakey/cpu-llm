@@ -9444,6 +9444,29 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1111 zuni main-clause adjunct slot。`映画を見ずに母と寝た`でcompanionが主clause所属なのに
+# ずに後にslotがなくwrite honest-None化していたcoverage gap。#1106 nagaraと同型のcanonical位置
+# verbatim挿入。映画/母/寝は確立済み。
+import copy as _copy1111
+game1111_saved_index = _copy1111.deepcopy(dict(srv.experience_index))
+game1111_saved_knowledge = _copy1111.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見ずに母と寝た")
+game1111_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1111_mother = post("母の経験は？")
+game1111_sleep = post("寝の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1111_saved_index)
+srv.knowledge_index.update(game1111_saved_knowledge)
+game1111_ok = all((
+    game1111_keys == ["寝", "映画", "母"],
+    game1111_mother == "昨日映画を見ずに母と寝た。",
+    game1111_sleep == "昨日映画を見ずに母と寝た。",
+))
+print("game1111_zuni_mainadjunct_ok:", game1111_ok)
+
 #1110 pure time correction restatement。`いや、おととい映画を見た`はsurfaceがtime prefix以外
 # 同一——fallthroughでcontradicted originalの隣にduplicateを保存していたsystematic gap(全frame)。
 # rest-string equalityはparts parse不要でchain surfaceも同armで開通。redate applicationは既存。
@@ -17616,6 +17639,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1111_zuni_mainadjunct_ok": game1111_ok,
     "game1110_time_correction_restatement_ok": game1110_ok,
     "game1109_movement_chain_adjunct_ok": game1109_ok,
     "game1108_quantity_chained_object_ok": game1108_ok,

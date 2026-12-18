@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1111: zuni main-clause adjunct slot
+
+- 問い: `映画を見ずに母と寝た`(main-clause adjunct付きzuni chain)はwriteされるか。
+- 発見: scan第17ラウンドでcoverage gap——companionは主clause所属だがずに後にslotがなくwrite honest-None化。#1106 nagara main-clause adjunctと同型の構造gap。
+- 設計: ずに後にparticle終端adjunct sequence slot追加、canonical位置(main clause内action前)へverbatim挿入。#1106と同じパターンで既存companion extractionが無償compose。
+- 検証: 1711 bools false 0、全battery green。母/寝/映画の3方向索引、plain zuni無退行。
+- 境界: zuni time+adjunct組合せやquantity adjunctは未検証。scan 17で他に確認済み: movement-intransitive chain adjunct(#1109で開通済み)、nagara pre-companion、chain count両位置は全て既存開通。
+
 ## 2026-12-18 #1110: pure time correction restatement
 
 - 問い: `いや、おととい映画を見た`(full restatement time訂正)は撤回+redateされるか。

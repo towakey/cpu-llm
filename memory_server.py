@@ -3072,7 +3072,11 @@ EVENT_ZUNI_CHAIN_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<negobj>[^をはがにへ？\s、。]{1,15})を(?P<stem>[^をはがにへ？\s、。]{1,10})ずに(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+    # main-clause adjunct slot: `映画を見ずに母と寝た` — the companion belongs to the main
+    # clause but sits after ずに, where the regex had no slot — the write fell to honest-None
+    # even though the surface is a truthful statement (coverage-side of write-ack lying).
+    # the canonical surface keeps the adjunct inside the main clause before the action
+    + r"(?P<negobj>[^をはがにへ？\s、。]{1,15})を(?P<stem>[^をはがにへ？\s、。]{1,10})ずに(?P<zmainadj>(?:[^をはがにへ？\s、。]{1,10}(?:に|で|と|へ))+)?(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
 )
 
 
@@ -3102,6 +3106,7 @@ def parse_zuni_chain_write(normalized):
         + "を"
         + stem
         + "ずに"
+        + (match.group("zmainadj") or "")
         + match.group("action")
     )
     return topic, event

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1103: adjunct-tolerant clause entailment+chain wh-query開通
+
+- 問い: `昨日母と映画を見て本を読んだ`にplain query`昨日映画を見た？`/wh-query`誰と映画を見た？`は届くか。
+- 発見: #1088のclause entailmentはcontiguous substring照合——canonical reorderingがadjunctをclause内に移す(`映画を母と見て`)ためadjunct付きchainで全滅。wh-query stripの後も同根でdenial。plain chain entailmentのsystematicな穴だった。
+- 設計: adjunctをparticle終端noun chunkまたはquantityとしてregexでskip可能に——objectsはその形状にmatchしないためunambiguous。assertive-ending guard(#1007/#1019)はstem位置以降のtail評価で無傷。wh-queryは既存のwh-word strip+echo設計で無償開通——surfaceがcompanion/placeを答えとして運ぶ。
+- 検証: 1703 bools false 0、全battery green。companion/place chain両方でplain/wh query開通、purpose-form guard無傷確認。
+- 境界: movement clause entailmentは今回対象外(dest+particle+stem連続なので影響なし)。#1088のnagara/zuni/ずに clause含め全chain typeに適用される。
+
 ## 2026-12-18 #1102: chain first-clause adjunct extraction+place-で fusion修正
 
 - 問い: `昨日母と映画を見て本を読んだ`/`昨日計測館で映画を見て本を読んだ`の第一clause adjunctは索引されるか。

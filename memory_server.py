@@ -4177,14 +4177,17 @@ def _parse_event_write_impl(content):
         # the stem must end in た/だ (the verb-past the たり auxiliary attaches to) — without
         # this anchor a plain り-ending suru noun (`荷造りした`) collides with the shape and
         # legitimate writes rejected. non-た/だ stems fall through to the generic parse
-        tari = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<stem>[^をはがにへ？\s、。]{2,15}?[ただ])り(?P<aux>した|しました)(?:よね|よ|ね|の)?。?", content)
+        # adjuncts (`母と泳いだりした`/`計測館で泳いだりした`) ride the same slots as the chain
+        # frames — the surface asserts the shared activity and the place, both truthful on the
+        # verbatim echo; the companion/place compound extraction picks them up for free
+        tari = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?" + EVENT_SUBJECT_PATTERN + EVENT_COMPANION_PATTERN + EVENT_PLACE_PATTERN + EVENT_COMPANION_AFTER_PATTERN + r"(?P<stem>[^をはがにへ？\s、。]{2,15}?[ただ])り(?P<aux>した|しました)(?:よね|よ|ね|の)?。?", content)
         if tari:
             stem = tari.group("stem")
             topic = EVENT_INTRANSITIVE_ACTION_TOPICS.get(stem)
             if not topic and stem.endswith("した") and len(stem) > 2:
                 topic = stem[:-2]
             if topic and "たり" not in stem:
-                return topic, (tari.group("time") or "") + stem + "り" + tari.group("aux")
+                return topic, (tari.group("time") or "") + event_adjunct_from_match(tari) + stem + "り" + tari.group("aux")
             return None
     # nagara simultaneous-activity chains are self-contained: parse them here or reject into
     # honest-None. leaving a chain-parse-rejected nagara surface (quantity-led stems/objects)

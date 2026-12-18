@@ -9444,6 +9444,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1106 nagara main-clause adjunct slot。`走りながら家で音楽を聞いた`でobject charset(で/とを除外
+# できない——list objectとvalid nounに必要)がadjunctをfake topic`家で音楽`に融合させwrite-ack
+# corruption。particle終端adjunct sequence slot追加+canonical位置(第一を後)へverbatim移動。
+# 走り/音楽/家/母は確立済み。
+import copy as _copy1106
+game1106_saved_index = _copy1106.deepcopy(dict(srv.experience_index))
+game1106_saved_knowledge = _copy1106.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら家で音楽を聞いた")
+game1106_place_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1106_place_recall = post("家の経験は？")
+game1106_music_recall = post("音楽の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら母と音楽を聞いた")
+game1106_comp_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1106_mother_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1106_saved_index)
+srv.knowledge_index.update(game1106_saved_knowledge)
+game1106_ok = all((
+    game1106_place_keys == ["家", "走り", "音楽"],
+    game1106_place_recall == "昨日走りながら音楽を家で聞いた。",
+    game1106_music_recall == "昨日走りながら音楽を家で聞いた。",
+    game1106_comp_keys == ["母", "走り", "音楽"],
+    game1106_mother_recall == "昨日走りながら音楽を母と聞いた。",
+))
+print("game1106_nagara_mainadjunct_ok:", game1106_ok)
+
 #1105 object multi-tari second-listing indexing。たり/だり auxiliaryはte/でと同じclause connective
 # ——connective regex未対応で`映画を見たり本を読んだりした`の本が無索引だったwrite-ack lying。
 # single-listing(`見たりした`)は第二をを持たないため影響なし。映画/本/卵/牛乳は確立済み。
@@ -17474,6 +17505,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1106_nagara_mainadjunct_ok": game1106_ok,
     "game1105_multitari_indexing_ok": game1105_ok,
     "game1104_chain_correction_firstwo_ok": game1104_ok,
     "game1103_adjunct_clause_entailment_ok": game1103_ok,

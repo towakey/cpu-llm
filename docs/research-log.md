@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1106: nagara main-clause adjunct slot
+
+- 問い: `走りながら家で音楽を聞いた`/`…母と音楽を聞いた`のmain-clause adjunctは正しくwrite/索引されるか。
+- 発見: scan第15ラウンドで多重corruption——object charset(で/とを除外できない:list objectとvalid nounに必要)がadjunctをfake topic`家で音楽`/`母と音楽`に融合、compound extractionが`ら家`junk keyまで生成するwrite-ack corruption。nagara regexはpre-ながら adjunct slotのみでmain-clause adjunct未対応だった。
+- 設計: particle終端adjunct sequence slot`(に|で|と|へ)終端chunk+`をながら後に追加し、canonical位置(第一を後)へverbatim移動——`音楽を家で聞いた`形。既存のcompanion/place extractionが無償composeし家/母がtruthful keyに。list object(`卵と牛乳`)とのambiguityは日本語固有のcompanion/list ambiguityで許容。
+- 検証: 1706 bools false 0、全battery green。fake key消滅、plain nagara無退行、家/母/音楽/走りの4方向索引。
+- 境界: zuni chainのmain-clause adjunctは未対応(intransitive主clause構造で異なる設計要)。tari surfaceへのchain object訂正corruption(二重を)は別件#1107候補。
+
 ## 2026-12-18 #1105: object multi-tari second-listing indexing
 
 - 問い: `映画を見たり本を読んだりした`の第二listing objectは索引されるか。

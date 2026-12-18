@@ -6669,6 +6669,12 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
             negative_action, positive_action = negative_object[1], positive_object[1]
             if allow_progressive:
                 negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
+            negative_duration_parts = negative_duration_quantity_object_event_parts(topic, negative_event) if inverse_positive else None
+            # correction retraction may omit the duration even though exact query scope cannot
+            if negative_duration_parts:
+                positive_quantity, positive_action_adjunct, positive_bare = split_event_action_quantity(positive_action)
+                if not positive_quantity and not positive_action_adjunct:
+                    return correction_action_matches(negative_duration_parts[3], positive_bare)
             return correction_action_matches(negative_action, positive_action)
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:

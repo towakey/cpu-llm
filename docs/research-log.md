@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1172: quantity-led chain early parse
+
+- 問い: quantity-led intransitive chain(`昨日2時間泳いで寝た`)のcorruptionをclosureできるか。
+- 発見: scan 103——quantity preprocessingがleading quantityを第一te-formの後ろへrelocationし`surface=昨日泳いで2時間寝た`——userがassertしたのは2時間の**泳ぎ**なのに2時間の**睡眠**を記憶が主張する意味変更corruption(lying class)。さらにcount-led`3回泳いで寝た`は`3回を泳いで寝た`のfake objectを挿入したgarbage surface+fake topic`3回`化。probeでchain parseが変換済みinput`昨日2時間を泳いで寝た`/`昨日泳いで2時間寝た`で呼ばれる証拠を掴みpreprocessing順序と特定。で-ending te-formのみrelocationする非対称も観測。
+- 設計: chain frame自体はverbatimを正しくparseできる——quantity preprocessingより前にearly chain parseを挿入するだけの最小修正。chain fullmatchはstrictなので他frameの正当inputを奪わない構造。
+- 検証: 1772 bools false 0、全battery green。object quantity canonical reorder(同clause内は意味保存)や非chain quantity event無退行。
+- 境界: quantity preprocessing本体の深いframe考古学は未解消(早期捕捉でcorruptionは防いだがrelocation経路自体は残存——非chain inputでは意味保存なので低優先)。
+
 ## 2026-12-18 #1171: mid-chain movement destination extraction
 
 - 問い: mid-chain movement(`映画を見て計測館に行って本を読んだ`)のdestination無索引write-ack lyingをclosureできるか。

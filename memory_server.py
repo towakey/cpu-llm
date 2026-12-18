@@ -4101,6 +4101,15 @@ def parse_event_write(content):
     # condition and splitting it would fabricate a past watching that never happened
     if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", content.strip()):
         return None
+    # quantity-led intransitive chains (`昨日2時間泳いで寝た`): the quantity preprocessing
+    # below relocates the leading quantity after the first te-form (`泳いで2時間寝た`) — the
+    # surface then asserts a 2-hour SLEEP the user never stated (meaning-changing corruption),
+    # and the count-led variant mangles into `3回を泳いで寝た` garbage under a fake `3回`
+    # topic. the chain frame parses the verbatim shape correctly — claim these before any
+    # quantity rewriting
+    early_chain = parse_activity_intransitive_chain_write(content.strip())
+    if early_chain:
+        return early_chain
     # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
     # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
     # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;

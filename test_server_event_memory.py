@@ -9447,6 +9447,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1172 quantity-led chain early parse。`昨日2時間泳いで寝た`のquantity relocation意味変更corruption
+# (`泳いで2時間寝た`=2時間睡眠の虚偽assert)と`3回泳いで寝た`の`3回を`fake object garbage化を
+# verbatim early parseでclosure。泳ぎ/寝/走りは確立済み。
+import copy as _copy1172
+game1172_saved_index = _copy1172.deepcopy(dict(srv.experience_index))
+game1172_saved_knowledge = _copy1172.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日2時間泳いで寝た")
+game1172_a_surface = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日3回泳いで寝た")
+game1172_b_surface = srv.experience_index.get("泳ぎ")
+game1172_b_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いで寝た")
+game1172_c_echo = post("泳ぎの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1172_saved_index)
+srv.knowledge_index.update(game1172_saved_knowledge)
+game1172_ok = all((
+    game1172_a_surface == ["昨日2時間泳いで寝た"],
+    game1172_b_surface == ["昨日3回泳いで寝た"],
+    "3回" not in game1172_b_keys,
+    game1172_c_echo == "昨日泳いで寝た。",
+))
+print("game1172_quantity_led_chain_ok:", game1172_ok)
+
 #1171 mid-chain movement destination extraction。`映画を見て計測館に行って本を読んだ`のdestination
 # 無索引write-ack lying——movement_object early-returnが#1168抽出をbypass。映画/本/計測館/母は確立済み。
 import copy as _copy1171
@@ -19506,6 +19537,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1172_quantity_led_chain_ok": game1172_ok,
     "game1171_midchain_movement_dest_ok": game1171_ok,
     "game1170_multi_clause_chain_ok": game1170_ok,
     "game1169_verb_clause_fact_guard_ok": game1169_ok,

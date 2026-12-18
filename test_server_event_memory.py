@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1100 intransitive te-form coverage拡張。#1099のパターンで遊んで/働いて/踊って/歌って/笑って/泣いて/起きてを
+# ACTIVITY_TE_ACTIONSに追加——いずれもEVENT_INTRANSITIVE_ACTION_TOPICSにpast form登録済みで
+# stem共有が閉世界deterministic。遊び/働き/踊り/歌/寝/帰りは確立済み。
+import copy as _copy1100
+game1100_saved_index = _copy1100.deepcopy(dict(srv.experience_index))
+game1100_saved_knowledge = _copy1100.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1100_write = post("昨日遊んで寝た")
+game1100_keys = srv.experience_index.get("遊び") == ["昨日遊んで寝た"] and srv.experience_index.get("寝") == ["昨日遊んで寝た"]
+game1100_recall = post("遊びの経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日働いて帰った")
+game1100_work = srv.experience_index.get("働き") == ["昨日働いて帰った"] and srv.experience_index.get("帰り") == ["昨日働いて帰った"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日歌って踊った")
+game1100_song = srv.experience_index.get("歌") == ["昨日歌って踊った"] and srv.experience_index.get("踊り") == ["昨日歌って踊った"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日遊んだ")
+game1100_plain = srv.experience_index.get("遊び") == ["昨日遊んだ"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1100_saved_index)
+srv.knowledge_index.update(game1100_saved_knowledge)
+game1100_ok = all((
+    game1100_keys, game1100_work, game1100_song, game1100_plain,
+    game1100_recall == "昨日遊んで寝た。",
+    game1100_write == "はい。",
+))
+print("game1100_intransitive_teform_coverage_ok:", game1100_ok)
+
 #1099 intransitive te-chain first-clause indexing。`昨日泳いで寝た`は第一clause activity`泳いで`が
 # ACTIVITY_TE_ACTIONSになくchain regex不通で、primary`寝`のみの索引——`泳ぎの経験は？`がdenialになる
 # write-ack lyingだった(scan/probeで発見)。te-form/pastはstem+euphonic prefixを共有しlexicon逆引きは
@@ -17298,6 +17332,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1100_intransitive_teform_coverage_ok": game1100_ok,
     "game1099_intransitive_techain_indexing_ok": game1099_ok,
     "game1098_subordinate_chain_guard_ok": game1098_ok,
     "game1097_chain_object_correction_ok": game1097_ok,

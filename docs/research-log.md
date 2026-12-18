@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1100: intransitive te-form coverage拡張
+
+- 問い: #1099のパターンは他のintransitive activityに拡張できるか。
+- 発見: 遊んだ/働いた/踊った/歌った/笑った/泣いた/起きたは全てEVENT_INTRANSITIVE_ACTION_TOPICSに登録済みで、te-form stem共有が同様に閉世界deterministic。座った/立ったはlexicon未登録で対象外。
+- 設計: 遊んで/働いて/踊って/歌って/笑って/泣いて/起きての7 entryをACTIVITY_TE_ACTIONSに追加。#1099と同じく既存chain architectureに無償乗せ。
+- 検証: 1700 bools false 0、全battery green。遊んで寝た/働いて帰った/歌って踊ったが双方向索引、standalone無傷。
+- 境界: scan 12でchain surfaceのwh-query(`誰と映画を見た？`/`どこで`)がhonest-Noneのcoverage gapと確認(wh extractionがchain surfaceをparseできない深めの設計、falsehoodなし)。chain dup countの`2回`mid-chain injection renderは意味的にtruthfulだがverbatimでない点は留意。
+
 ## 2026-12-18 #1099: intransitive te-chain first-clause indexing
 
 - 問い: `昨日泳いで寝た`の第一clause activityは索引されるか。

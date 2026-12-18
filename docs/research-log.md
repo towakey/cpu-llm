@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1074: intransitive/suru たり-listing write(昨日泳いだりした)
+
+- 問い: `泳いだりした`/`確認したりした`のfake topic corruption(`泳いだり`/`確認したり`)を解消できるか。
+- 設計: たり-formは非網羅列挙だがactivity発生はassertするため、verbatim surfaceを正しいactivity topic下へindex(object frame既存たり設計と整合)。write専用branch+query側lexicon登録。plain queryは両frameでhonest fallbackの一貫設計。chained/未知verbはhonest-None。
+- 実装注意: 初版は`りした`形状のみでmatchし`荷造りした`等り-ending suru nounを破壊(game819 pin conflictで検出)。stem末尾た/だ限定で解消。
+- 検証: game1074 fixture(deepcopy isolation)。event suite 1674 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1074/id988
+- 境界: たり memoryへのplain query entailment(object frame共通)、adjunct付きたり、purpose-form movement destination compound-index欠落、count lifecycle根本、design-level各件は残る。
+
 ## 2026-12-18 #1073: postposed wo-drop suru quantity reorder(昨日確認3回した)
 
 - 問い: `確認3回した`(wo-drop suru+postposed quantity)のwrite corruptionを解消できるか。

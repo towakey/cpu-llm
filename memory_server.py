@@ -2492,6 +2492,11 @@ def positive_length_quantity_event_parts(topic, event):
     return parts if parts and not event_is_negative(event) else None
 
 
+def positive_duration_quantity_event_parts(topic, event):
+    parts = duration_quantity_intransitive_event_parts(topic, event)
+    return parts if parts and not event_is_negative(event) else None
+
+
 def quantity_corrected_intransitive_event(old_event, old_adjunct, input_quantity, input_action):
     return event_time_prefix(old_event) + old_adjunct + input_quantity + input_action
 
@@ -8409,9 +8414,9 @@ def parse_event_correction(content):
                     new_event = quantity_corrected_movement_event(old_event, old_adjunct, input_quantity, topic, qc_movement_parts[1])
                     if new_event and new_event != old_event:
                         return "event_rewrite", topic, old_event, new_event, target_date
-            old_positive_parts = positive_length_quantity_event_parts(topic, old_event) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
+            old_positive_parts = (positive_length_quantity_event_parts(topic, old_event) or positive_duration_quantity_event_parts(topic, old_event)) if topic and old_event and len(event_date_counts(old_event)) <= 1 else None
             if old_positive_parts and topic == qc_topic:
-                old_parts, _old_quantity, old_adjunct = old_positive_parts
+                old_parts, old_quantity, old_adjunct = old_positive_parts
                 input_quantity, input_adjunct, input_bare = split_event_action_quantity(qc_parts[0])
                 input_time = event_time_prefix(qc_event)
                 same_time = not negative_input_has_time or input_time == event_time_prefix(old_event)
@@ -8420,7 +8425,7 @@ def parse_event_correction(content):
                 if (
                     same_time and same_action and adjunct_ok
                     and input_quantity and not input_bare
-                    and LENGTH_QUANTITY_FULL_RE.fullmatch(input_quantity)
+                    and same_quantity_unit_class(input_quantity, old_quantity)
                 ):
                     new_event = quantity_corrected_intransitive_event(old_event, old_adjunct, input_quantity, qc_parts[1])
                     if new_event and new_event != old_event:

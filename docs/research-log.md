@@ -5690,6 +5690,21 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1186: leading-particle fusion guard
+
+- 問い: stray leading-particle fusion(`昨日へ映画を見た`→junk key`へ映画`)のwrite-ack lyingをclosureできるか。
+- 発見: scan 133——malformed inputのstray particleがobject frameのtopic captureにfusionし、自然queryで辿れないjunk key化。topic charset`[^をは？]`がが/に/へ/でを除外していなかった構造的hole——ただしsuru frameは除外済みで不整合。
+- 設計: charset厳格化はおにぎり(mid-wordに)等を破壊するため、topic先頭particleのみpost-match guard——先頭particleは常にmalformed fusionで正当名詞に存在しない。
+- 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
+- 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
+
+## 2026-12-18 #1186(negative result): leading-particle fusion guard不採用
+
+- 問い: stray leading-particle fusion(`昨日へ映画を見た`→junk key`へ映画`)をguardできるか。
+- 発見: scan 133でjunk key corruption候補を発見し先頭particle guardを実装したが、battery 3件pin regression(mochi_safe/noun_prefix_parse_ok/game785)が教えたのは**particle始まり名詞は正当coverage**だという設計意図——もも/もち/またたびはpin化済みで、にんじん/でんき/とうふまで含めると全particle文字が正当名詞の先頭になりうる。「名詞はparticleで始まらない」という前提自体が誤りで、構造判別は不可能。
+- 結論: 不採用——guard完全revert、codebase無変更。malformed inputのjunk keyはecho自体はtruthfulであり、retrieval不能は入力自体のmalformationに起因する許容境界と判断。charset厳格化もmid-word particle(おにぎり)を破壊するため同様に不可能。
+- 教訓: pin regression 3件は全て正当coverageのcodifyだった——particle-position判別は日本語名詞の構造的信号を持たない。negative resultとして記録。
+
 ## 2026-12-18 #1185: single-kanji adjective restore
 
 - 問い: #1181 fragment guardが遮断した正当i-adjectiveを復旧できるか。

@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1198 focus particle fusion。`昨日こそ泳いだ`のnonsense surface`こそを泳いだ`+
+# `昨日こそ映画を見た`のjunk key`こそ映画`——write-ack lying cluster。
+import copy as _copy1198
+game1198_saved_index = _copy1198.deepcopy(dict(srv.experience_index))
+game1198_saved_knowledge = _copy1198.deepcopy(dict(srv.knowledge_index))
+game1198_results = []
+for game1198_w in (
+    "昨日こそ映画を見た",
+    "昨日だけ映画を見た",
+    "再び映画を見た",
+    "昨日こそ泳いだ",
+    "昨日だけ泳いだ",
+    "パンだけ食べた",
+    "パンこそ食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    game1198_results.append((game1198_w, post(game1198_w), {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1198_saved_index)
+srv.knowledge_index.update(game1198_saved_knowledge)
+game1198_ok = all((
+    game1198_results[0][2] == {"映画": ["昨日映画を見た"]},
+    game1198_results[1][2] == {"映画": ["昨日映画を見た"]},
+    game1198_results[2][2] == {"映画": ["映画を見た"]},
+    game1198_results[3][2] == {},
+    game1198_results[4][2] == {},
+    game1198_results[5][2] == {"パン": ["パンを食べた"]},
+    game1198_results[6][2] == {"パン": ["パンを食べた"]},
+))
+print("game1198_focus_particle_ok:", game1198_ok)
+
 #1197 counterfactual regret guard。`映画を見ればよかった`のnon-occurrence event化——
 # truthfulness violation、#1176同class残件。
 import copy as _copy1197
@@ -20347,6 +20380,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1198_focus_particle_ok": game1198_ok,
     "game1197_counterfactual_regret_ok": game1197_ok,
     "game1196_opener_batch_ok": game1196_ok,
     "game1195_opener_fusion_ok": game1195_ok,

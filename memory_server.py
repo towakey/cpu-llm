@@ -5999,7 +5999,7 @@ def _parse_event_write_impl(content):
         # `やっぱり映画`): the sentence-initial strip cannot reach past the time word, so the
         # object capture binds the opener. these are discourse-level markers — memory-irrelevant,
         # same drop philosophy as the desire/nakya frames
-        for opener in ("やっぱり", "やっぱ", "やはり", "もちろん", "確かに", "さすがに", "さすが", "とにかく", "なんとか", "案外", "意外と", "結局のところ", "まず"):
+        for opener in ("やっぱり", "やっぱ", "やはり", "もちろん", "確かに", "さすがに", "さすが", "とにかく", "なんとか", "案外", "意外と", "結局のところ", "まず", "こそ", "だけ", "さえ", "すら", "再び", "ふたたび"):
             if object_topic_text.startswith(opener) and len(object_topic_text) > len(opener):
                 object_topic_text = object_topic_text[len(opener):]
                 break
@@ -6136,6 +6136,12 @@ def _parse_event_write_impl(content):
         # uncertain/exemplifying markers (`でも/とか`) do not establish the exact object;
         # reject them instead of storing the marker as part of the topic
         if drop_wo and drop_wo.group("topic").endswith(("でも", "とか", "なんか")):
+            drop_wo = None
+        # focus-particle/repetition-adverb steal (`昨日こそ泳いだ` → nonsense `こそを泳いだ`):
+        # こそ/だけ/さえ/すら/のみ as a whole topic are time/predicate-focus particles and
+        # 再び is a repetition adverb — never object nouns. object-focus (`パンこそ食べた`)
+        # already lands in the drop_marker group and stays unaffected
+        if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび"):
             drop_wo = None
         # companion-fusion guard (`友達と練習した`): when the companion pattern misses,
         # a topic ending in と is the companion particle fused into the object — inserting

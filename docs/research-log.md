@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1198: focus particle fusion
+
+- 問い: focus particle fusion corruption clusterをclosureできるか。
+- 発見: scan 176-177——2 frameで同class。(1)drop-wo positive: `昨日こそ泳いだ`がtopic`こそ`+nonsense surface`こそを泳いだ`——こそ/だけ/さえ/すら/のみはfocus particle、再びはrepetition adverbでobject名詞足り得ない。(2)object frame: `昨日こそ映画を見た`がjunk key`こそ映画`——time-focusのこそがobjectにfusion。object-focus(`パンこそ食べた`)はdrop_marker groupで既存正解。
+- 設計: (1)drop-wo positive pathにwhole-topic focus particle guard(honest-None化)、(2)object topic strip listへ同class追加(canonical strip)。object-focus forms無退行必須。
+- 検証: 1797 bools false 0、全battery green。`パンだけ食べた`/`パンこそ食べた`/`水ばっかり飲んだ`無傷。
+- 境界: drop-wo reject後のintransitive fallback(`昨日こそ泳いだ`→`昨日泳いだ`coverage化)はintransitive frameのmid-position particle未対応でhonest-None残件——mid-position stripは`パンだけ食べた`のdrop_marker処理を壊すriskで非採用。`昨日も泳いだ`honest-Noneは既存残件。
+
 ## 2026-12-18 #1197: counterfactual regret guard
 
 - 問い: counterfactual regret(ばよかった)のtruthfulness violationをclosureできるか。

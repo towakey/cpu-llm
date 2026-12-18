@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1114: chain-clause cancellation pairing
+
+- 問い: `いや、本を読まなかった`/`いや、音楽を聞かなかった`はchain/nagara surfaceのnon-initial/main clauseを撤回できるか。
+- 発見: coverage gap以上の問題——honest-Noneでfallし、ユーザーが撤回したはずのpositive memoryが生存し続ける。non-initial chain clauseとnagara main clauseはobject/action pair parse不通でnegative_positive_correction_matchに届かなかった。長年のbacklog件(nagara cancellation pairing)で、chain系訂正closure(#1112/#1113)の最終ピース。
+- 設計: object+を anchor+clause action fragment抽出——topic bucket+object anchorで既存single-event pathと同程度に制約され、lenient matcherのfirst-char比較も同じ。retraction semanticsは初期clause pathと同じ(surface全体をnegative writeでsupersede——他clauseのunder-reportingは許容、positive生存より善)。
+- 検証: 1714 bools false 0、全battery green。chain final/nagara/ていない形全てでretraction、unrelated cancellationはhonest-None維持、plain cancellation無退行。
+- 境界: zuni surfaceのmain clause cancellationは#1111で開通済み。chain再構成(撤回clauseのみ除去し他clause残す)はmulti-write設計で残件——現状はunder-reporting許容の一貫semantics。
+
 ## 2026-12-18 #1113: chain adjunct correction
 
 - 問い: `いや、父と映画を見た`(object同一でadjunctのみ異なる訂正)はchain surface targetに届くか。

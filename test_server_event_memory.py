@@ -9444,6 +9444,43 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1114 chain-clause cancellation pairing。`いや、本を読まなかった`がchain/nagara surfaceの
+# non-initial clauseに届かずhonest-None——撤回したはずのpositive memoryが生存し続ける状態。
+# object+を anchor+lenient matcher照合でretraction開通、初期clause pathと同じセマンティクス
+# (surface全体をnegative writeでsupersede)。映画/本/音楽/走り/手紙は確立済み。
+import copy as _copy1114
+game1114_saved_index = _copy1114.deepcopy(dict(srv.experience_index))
+game1114_saved_knowledge = _copy1114.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1114_chain = post("いや、本を読まなかった")
+game1114_chain_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1114_chain_surface = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1114_nagara = post("いや、音楽を聞かなかった")
+game1114_nagara_surface = srv.experience_index.get("音楽")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て本を読んだ")
+game1114_unrelated = post("いや、手紙を書かなかった")
+game1114_unrelated_surface = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1114_saved_index)
+srv.knowledge_index.update(game1114_saved_knowledge)
+game1114_ok = all((
+    game1114_chain == "はい。",
+    game1114_chain_surface == ["昨日本を読まなかった"],
+    game1114_nagara == "はい。",
+    game1114_nagara_surface == ["昨日音楽を聞かなかった"],
+    game1114_unrelated != "はい。" or game1114_unrelated_surface == ["昨日映画を見て本を読んだ"],
+    game1114_unrelated_surface == ["昨日映画を見て本を読んだ"],
+))
+print("game1114_chain_cancellation_pairing_ok:", game1114_ok)
+
 #1113 chain adjunct correction。`いや、父と映画を見た`(object同一adjunctのみ異なる)がchain
 # targetでaction mismatch fall-throughしindependent write+原本生存のcorrection-ack without effect。
 # stem bridging+post-を/pre-object両shape検出——第二clause adjunctはwrite時にcanonical化されず
@@ -17715,6 +17752,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1114_chain_cancellation_pairing_ok": game1114_ok,
     "game1113_chain_adjunct_correction_ok": game1113_ok,
     "game1112_chain_stem_bridging_ok": game1112_ok,
     "game1111_zuni_mainadjunct_ok": game1111_ok,

@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1178: non-aspectual compound guard
+
+- 問い: non-aspectual compound verb(`泳ぎ忘れた`/`泳ぎ直した`/`走り抜いた`/`泳ぎ切った`)のcorruptionをclosureできるか。
+- 発見: scan 114——ren'yō frameがを挿入rewriteする際、(a)`泳ぎ忘れた`→`泳ぎを忘れた`はforgetting=泳がなかったのtruthfuleness violation、(b)`を直した`(=fixed)/`を抜いた`(=extracted)は日本語として意味変更されたsurfaceのlying class。aspectual`始めた/終わった`は事象発生で設計通りだが、auxiliaryが非aspectualに拡張されると破綻する構造だった。frame考古学は深いためguardでclosure選択(LOW effort判断)。
+- 設計: 初版はren'yō末尾ひらがな+auxiliary直接連結の一律guardで9件pin regression——game597/838/929/930/841はobject compound(`鍵忘れた`/`映画見忘れた`/`布団干し直した`)の**正当coverage**をcodifyしており、object上のcompound verbは意味保存で正しい設計だった(pin rationale確認の教訓再び)。corruptionはactivity noun(泳ぎ/走り——真のobjectでない)へのを挿入のみなので、guardを入力先頭のactivity stem anchoredに精緻化——object compoundは全て通過。
+- 検証: 1778 bools false 0、全battery green。aspectual/object write無退行。
+- 境界: ren'yō frame本体のauxiliary制限(root fix)は未実施——guardは入力側の逐語遮断で、frame内部で他の非aspectual auxiliary(間違えた/出した等)が同classを起こす可能性はbacklog観察点。`泳いでもらった`の`もらい`junk key+favor意味論も残件。
+
 ## 2026-12-18 #1177: unrealized/clause-nominalized guard
 
 - 問い: unrealized form(`泳ぎそうになった`/`泳ぐところだった`)とclause-nominalized object(`泳ぐところを見た`)のcorruptionをclosureできるか。

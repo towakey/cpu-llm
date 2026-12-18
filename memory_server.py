@@ -4085,6 +4085,15 @@ def parse_event_write(content):
     # a hiragana char before ところ is a verb ending; kanji place names pass untouched
     if re.search(r"[ぁ-ん]ところを", content.strip()):
         return None
+    # activity-noun compound rewrites (`泳ぎ忘れた`/`泳ぎ直した`/`走り抜いた`/`泳ぎ切った`):
+    # the ren'yō frame inserts を (`泳ぎを忘れた`) — but 泳ぎ is the activity noun, never a
+    # true object: forgetting-to-swim is not swimming (truthfulness violation) and `を直し
+    # た`/"fixed" / `を抜いた`/"extracted" are meaning-changed surfaces (lying class). object
+    # compounds (`鍵忘れた`/`映画見忘れた`/`布団干し直した`) keep the compound verb whole on a
+    # true object and are correct coverage (game597/838/929/930/841 pins) — the guard anchor
+    # restricts the rejection to inputs opening directly with the activity stem
+    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?[、は]?(?:泳ぎ|走り|歩き|遊び|働き|書き|読み|飲み|歌い|踊り|話し|聞き)(?:忘れた|忘れました|直した|直しました|抜いた|抜きました|切った|切りました|きった|きりました)(?:よね|よ|ね|の)?。?$", content.strip()):
+        return None
     # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
     # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory
     # unreachable by any natural query (write-ack lying). the multi path owns these

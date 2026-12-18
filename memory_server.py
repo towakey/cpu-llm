@@ -4068,6 +4068,14 @@ def parse_event_write(content):
     # its own topic (write-ack lying). the multi path owns these like the causal split
     if re.search(r"(?<=[ただ])(?:時|とき)に(?=.)", content.strip()) or re.search(r"[てで]いる間に(?=.)", content.strip()):
         return None
+    # concessive connectors (`疲れたのに泳いだ`/`疲れたが泳いだ`): both clauses are true
+    # events (the concession is discourse structure, not negation), so the multi path splits
+    # them like the causal/temporal cases. past-tense anchoring keeps the subject particle
+    # が (`母が映画を見た`) untouched — it never follows た/だ. the listing し connector is
+    # deliberately excluded: adverbs ending in た/だ (`まだしてない`/`またしても`) collide
+    # with it indistinguishably by surface regex
+    if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:のに|が)(?=.)", content.strip()):
+        return None
     # leading reason clause (`疲れてたから昼寝した`/`暇だったから映画見た`): without a strip the
     # clause fuses into garbage topics (`たから昼寝`) or inverts inside the canonical
     # (`映画を暇だったから見た`) — both write-ack lying. the reason is adjunct explanation;
@@ -6231,6 +6239,7 @@ def parse_event_write_multi(content):
     # the completive collapse), and `昨日映画を見ている` is a tense conflict the frames reject
     split_text = re.sub(r"ている間に(?=.)", "た。", split_text)
     split_text = re.sub(r"でいる間に(?=.)", "だ。", split_text)
+    split_text = re.sub(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)(?:のに|が)(?=.)", "。", split_text)
     parts = [part.strip() for part in re.split(r"[。！]", split_text) if part.strip()]
     if len(parts) < 2:
         return None

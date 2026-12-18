@@ -9444,6 +9444,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1154 concessive connector split。`疲れたのに/が`——concessionはdiscourse構造で両句true。
+# listing`し`は`まだしてない`等の副詞衝突で構造的にunsafeで除外(game792)。疲れ/泳ぎ/映画/母は確立済み。
+import copy as _copy1154
+game1154_saved_index = _copy1154.deepcopy(dict(srv.experience_index))
+game1154_saved_knowledge = _copy1154.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日疲れたのに泳いだ")
+game1154_noni_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日疲れたが泳いだ")
+game1154_ga_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母が映画を見た")
+game1154_r_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1154_saved_index)
+srv.knowledge_index.update(game1154_saved_knowledge)
+game1154_ok = all((
+    game1154_noni_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["泳いだ"]},
+    game1154_ga_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["泳いだ"]},
+    game1154_r_keys == {"映画": ["昨日映画を母が見た"]},
+))
+print("game1154_concessive_listing_split_ok:", game1154_ok)
+
 #1153 temporal-subordinate clause split。`見た時に`/`見ている間に`のmain clause吞み込み
 # write-ack lying——multi-write splitで両句正索引、progressive subordinateはplain past変換
 # (completive collapseと同nuance-loss contract)。映画/パン/寝/泳ぎ/疲れは確立済み。
@@ -18955,6 +18983,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1154_concessive_listing_split_ok": game1154_ok,
     "game1153_temporal_subordinate_split_ok": game1153_ok,
     "game1152_causal_clause_split_ok": game1152_ok,
     "game1151_bare_eval_attachment_ok": game1151_ok,

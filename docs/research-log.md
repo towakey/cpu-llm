@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1128: quantity-chain cancellation recomposition
+
+- 問い: quantity-led clauseを含むchainのcancellation(`映画を見て3時間本を読んだ`+`いや、映画を見なかった`)はtruthfulか。
+- 発見: scan 27-A——2層corruption。(1)piece非canonical化: quantity-leading clause piece(`3時間本を読んだ`)がそのまま残surfaceになり、canonical position(post-object)を仮定する全downstream機械が外れ、rekeyは偽topic`3時間本`へ。(2)cancelled clause自体がquantity-ledだとobject captureにquantity混入(digits/counter文字は正当な名詞文字)でhit検出miss、全削除data lossへ逆行。
+- 設計: piece内canonical reorder(leading quantityをpost-object位置へ)+hit比較時のquantity strip。tari/te-chain両pathとleftover objects走査に同一適用。rekey parse条件もcanonical化後surfaceを受け入れるよう緩和。
+- 検証: 1728 bools false 0、全battery green。quantity-clause取消/quantity-clause残存/mid位置/tari variant全開通、plain全型無退行。
+- 境界: scan 27で判明した他件——adjunct付きclause残存のrecomposition(`映画を見て母と本を読んだ`のfirst取消、と-preceded objectがclause start検出を外す)はhonest-None維持でbacklog、mixed-polarity chain cancel(scan 26-F)も同様。zuni main-clause cancelのfull-deleteは#1125設計判断通り意味的正当と再確認(scan 27-B)。
+
 ## 2026-12-18 #1127: tari cancellation recomposition
 
 - 問い: tari chain cancellation(`映画を見たり本を読んだりした`+`いや、本を読まなかった`)はtruthfulか。

@@ -7314,6 +7314,26 @@ def chain_inverse_recomposition(negative_event, positive_event):
     return event_time_prefix(negative_event) + head + topic + "を" + positive_parts[0] + positive_parts[1]
 
 
+def chain_piece_strip_quantity(obj):
+    # the clause scan's object capture includes a leading quantity (`3時間本` for the clause
+    # `3時間本を読んで`) because digits and counter characters are valid noun characters —
+    # comparing it raw against the cancellation topic misses the hit and the recomposition
+    # falls back to deleting the whole chain (the data loss the machinery exists to prevent)
+    return re.sub(r"^[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|枚|人)", "", obj)
+
+
+def chain_piece_canonical_quantity(piece):
+    # a quantity-leading clause piece (`3時間本を読ん…`) recombines into a non-canonical
+    # surface: canonical quantity position is post-object (`本を3時間読ん…`), and everything
+    # downstream — write-parse canonicalization, rekey, extraction — assumes it. without the
+    # reorder the recomposed remainder keys under the fake topic `3時間本` (write-ack lying
+    # produced by the recomposition itself)
+    qm = re.match(r"^([0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|枚|人))([^を]{1,15}を)", piece)
+    if qm:
+        return qm.group(2) + qm.group(1) + piece[qm.end():]
+    return piece
+
+
 def chain_cancel_remaining_surface(topic, event):
     # cancelling one clause of a te-chain (`昨日映画を見て本を読んだ` + `いや、本を読まなかった`):
     # deleting the whole chain surface loses the OTHER clauses' assertions with it — data loss
@@ -7369,10 +7389,10 @@ def chain_cancel_remaining_surface(topic, event):
         for clause in tari_clauses:
             om = re.match(r"([^をはがにへでとて、。]{1,15})を", clause)
             tari_objs.append(om.group(1) if om else None)
-        tari_hit = [i for i, tobj in enumerate(tari_objs) if tobj == topic]
+        tari_hit = [i for i, tobj in enumerate(tari_objs) if chain_piece_strip_quantity(tobj or "") == topic]
         if len(tari_hit) != 1:
             return None
-        tari_pieces = [clause for i, clause in enumerate(tari_clauses) if i != tari_hit[0] and tari_objs[i]]
+        tari_pieces = [chain_piece_canonical_quantity(clause) for i, clause in enumerate(tari_clauses) if i != tari_hit[0] and tari_objs[i]]
         if not tari_pieces:
             return None
         if len(tari_pieces) == 1:
@@ -7403,14 +7423,14 @@ def chain_cancel_remaining_surface(topic, event):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(rest)
         obj = rest[start:obj_end - 1]
         spans.append((start, end, obj))
-    hit = [i for i, (_st, _en, obj) in enumerate(spans) if obj == topic]
+    hit = [i for i, (_st, _en, obj) in enumerate(spans) if chain_piece_strip_quantity(obj) == topic]
     if len(hit) != 1:
         return None
     idx = hit[0]
     pieces = []
     for i, (start, end, obj) in enumerate(spans):
         if i != idx:
-            pieces.append(rest[start:end])
+            pieces.append(chain_piece_canonical_quantity(rest[start:end]))
     if not pieces:
         return None
     remaining = "".join(pieces)
@@ -7437,7 +7457,7 @@ def chain_cancel_remaining_objects(topic, event):
             starts.append((pos, m.end()))
     objects = []
     for start, obj_end in starts:
-        obj = rest[start:obj_end - 1]
+        obj = chain_piece_strip_quantity(rest[start:obj_end - 1])
         if obj != topic:
             objects.append(obj)
     return objects
@@ -13131,7 +13151,7 @@ def latest_user_memory_text(messages):
                                 # in the cancelled bucket with every stem query denying it
                                 cancel_rekey = None
                                 parsed_remainder = parse_event_write(remaining_surface)
-                                if parsed_remainder and parsed_remainder[1] == remaining_surface:
+                                if parsed_remainder:
                                     cancel_rekey = parsed_remainder[0]
                                 if not cancel_rekey:
                                     cancel_leftovers = chain_cancel_remaining_objects(topic, event)

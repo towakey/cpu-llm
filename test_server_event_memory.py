@@ -9444,6 +9444,42 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1128 quantity-chain cancellation recomposition。quantity-led clause(`3時間本を読ん…`)のrecomposeで
+# 2層corruption(scan 27-A): piece非canonical化で偽topic `3時間本` key、cancelled clause自体が
+# quantity-ledだとobject captureにquantityが混入しhit検出missで全削除data loss。piece内canonical
+# reorder(post-object位置)+hit比較時strip。映画/本/手紙は確立済み。
+import copy as _copy1128
+game1128_saved_index = _copy1128.deepcopy(dict(srv.experience_index))
+game1128_saved_knowledge = _copy1128.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て3時間本を読んだ")
+game1128_cancel = post("いや、映画を見なかった")
+game1128_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て3時間本を読んで手紙を書いた")
+game1128_mid = post("いや、本を読まなかった")
+game1128_mid_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見たり3時間本を読んだりした")
+game1128_tari = post("いや、本を読まなかった")
+game1128_tari_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1128_saved_index)
+srv.knowledge_index.update(game1128_saved_knowledge)
+game1128_ok = all((
+    game1128_cancel == "はい。",
+    game1128_keys == {"本": ["昨日本を3時間読んだ"], "映画": ["昨日映画を見なかった"]},
+    game1128_mid == "はい。",
+    game1128_mid_keys == {"映画": ["昨日映画を見て手紙を書いた"], "手紙": ["昨日映画を見て手紙を書いた"], "本": ["昨日本を読まなかった"]},
+    game1128_tari == "はい。",
+    game1128_tari_keys == {"映画": ["昨日映画を見た"], "本": ["昨日本を読まなかった"]},
+))
+print("game1128_quantity_chain_cancellation_recomposition_ok:", game1128_ok)
+
 #1127 tari cancellation recomposition。`映画を見たり本を読んだりした`+`いや、本を読まなかった`で
 # te-chainと同data loss(scan 25-A)——全surface削除で他listing assertion消失。connective-based split
 # (object charsetはた/だ/りを除外できず貪欲fusion)でcancelled clauseのみ除去、残1clauseはたり→た
@@ -18157,6 +18193,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1128_quantity_chain_cancellation_recomposition_ok": game1128_ok,
     "game1127_tari_cancellation_recomposition_ok": game1127_ok,
     "game1126_intransitive_pure_time_correction_ok": game1126_ok,
     "game1125_nagara_cancellation_recomposition_ok": game1125_ok,

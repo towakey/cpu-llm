@@ -5682,6 +5682,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1089: movement clause entailment(計測館に行って映画を見た)
+
+- 問い: movement frameのchain entailmentをobject frameと同型で開けるか。
+- 設計: clause-substring照合。roundtrip positiveのechoはtruthful(訪問は発生)で意図的。
+- 検証: game1089 fixture。event suite 1689 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1089/id1003
+- 境界: っ-contracted te-formはguard対象外だがmovement roundtripはassertiveなので実害なし。
+
+## 2026-12-18 #1089: movement clause entailment(計測館に行って映画を見た)
+
+- 問い: movement frameのchain entailmentをobject frameと同型で開けるか。
+- 設計: clause-substring照合。roundtrip positiveのechoはtruthful(訪問は発生)で意図的。
+- 検証: game1089 fixture。event suite 1689 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1089/id1003
+- 境界: っ-contracted te-formはguard対象外だがmovement roundtripはassertiveなので実害なし。
+
 ## 2026-12-18 #1088: chain plain query entailment——design-level大物のclosure
 
 - 問い: chain memoryにplain queryが届かないchain-wide write-ack lying gapを解消できるか。

@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1157: plain-negative aspect adverb strip
+
+- 問い: plain-negative aspect adverb(`あまり泳がなかった`/`全然泳がなかった`)のfake topic corruptionを除去できるか。
+- 発見: scan 75——`あまり泳`/`全然泳`のfake topic write-ack lying。既存stripはte-negative(てない/ていない)限定で、plain past negative(なかった)には届かなかった。positive側(`たくさん泳いだ`/`少し走った`)はquantity lead stripで正常。
+- 設計: 初版はstrip実装したがbattery既存pin(negative_scope_rejected/amari/zenzen_negative_rejected)で意図確認——degree/scope adverbはnegative文でscopeを変える(`少し疲れなかった`=部分的疲労でstripは意味反転、`全然`totality弱化)ためrejectが従来の意図的設計と判明。stripをrevertしguardでhonest-None化——corruption除去とscope設計を両立。negative-ending gateは`なかった`/`ませんでした`。
+- 検証: 1757 bools false 0、全battery green。fake topic corruption消失+honest-None、clean negative/object negative/te-negative/なかなかpotential無退行。初版strip方向の誤りをpin分析で修正した経緯を正直に記録。
+- 境界: `あまり`のpositive用法(稀なcolloquial)はnegative-gatedで非影響。程度副詞のsemantic内容は保存しない従来設計。
+
 ## 2026-12-18 #1156: connector-linked time inheritance
 
 - 問い: connector-linked句の第二句time inheritanceを開通できるか。

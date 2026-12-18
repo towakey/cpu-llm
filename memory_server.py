@@ -4477,6 +4477,17 @@ def _parse_event_write_impl(content):
         # fuses INTO the topic (`年賀状まだ`) and the canonical inserts nonsense `を` —
         # `年賀状まだを書いてない`. same corruption class; nouns never end in these adverbs
         content = re.sub(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく)(?=[^をはがにへ？\s、。]{1,6}(?:てない|ていない|でない|でいない))", "", content.strip())
+    # plain-negative degree/scope adverbs (`昨日あまり泳がなかった`/`昨日少し疲れなかった`):
+    # stripping them is NOT meaning-preserving on negatives — `少し疲れなかった` asserts
+    # partial tiredness and stripping inverts it, while `全然` totality weakens. the frames
+    # fused the adverb into the topic (`あまり泳` — write-ack lying) where they did not
+    # already reject. honest rejection beats both corruption and scope-inversion — the
+    # negative scope rejection is longstanding deliberate design (negative_scope_rejected)
+    if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
+        if re.search(r"(?<=[はを])(?:まだ|全然|ぜんぜん|全く|まったく|あまり|あんまり|少し|すこし|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)", content.strip()):
+            return None
+        if re.search(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく|あまり|あんまり|少し|すこし|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)(?=[^をはにへ？\s、。]{1,8}(?:なかった|ませんでした))", content.strip()):
+            return None
     content = resolve_bare_weekend(content)
     content = resolve_bare_weekday(content)
     # meal-purpose spending (`昼食に1000円使った`) is not the meal-time frame

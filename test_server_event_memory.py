@@ -9444,6 +9444,38 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1157 plain-negative degree/scope adverb guard。`あまり泳がなかった`の`あまり泳`fake topic
+# write-ack lying——stripは意味弱化/反転(`少し疲れなかった`=部分的疲労)のためnegative scope
+# rejectionの従来設計に従いhonest-None化。clean negativeは無影響。泳ぎ/映画は確立済み。
+import copy as _copy1157
+game1157_saved_index = _copy1157.deepcopy(dict(srv.experience_index))
+game1157_saved_knowledge = _copy1157.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1157_a = post("昨日あまり泳がなかった")
+game1157_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1157_b = post("昨日映画を全然見なかった")
+game1157_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1157_c = post("昨日泳がなかった")
+game1157_c_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1157_saved_index)
+srv.knowledge_index.update(game1157_saved_knowledge)
+game1157_ok = all((
+    game1157_a != "はい。",
+    game1157_a_keys == {},
+    game1157_b != "はい。",
+    game1157_b_keys == {},
+    game1157_c == "はい。",
+    game1157_c_keys == {"泳ぎ": ["昨日泳がなかった"]},
+))
+print("game1157_negative_aspect_adverb_strip_ok:", game1157_ok)
+
 #1156 connector-linked time inheritance。causal/temporal/concessive/sequential句は1文1時間枠——
 # 第二句も`昨日`を継承しdated query開通。sentence-boundary splitは従来通りtimeless(ambiguous scope)。
 # 疲れ/泳ぎ/映画/パン/寝/本は確立済み。
@@ -19027,6 +19059,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1157_negative_aspect_adverb_strip_ok": game1157_ok,
     "game1156_connector_time_inheritance_ok": game1156_ok,
     "game1155_tara_sequential_split_ok": game1155_ok,
     "game1154_concessive_listing_split_ok": game1154_ok,

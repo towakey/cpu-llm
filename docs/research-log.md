@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1175: adverb-morphology drop-wo guard
+
+- 問い: 未収録adverbのdrop-wo corruption classを構造的にclosureできるか。
+- 発見: scan 110——#1174で列挙追加しても`きっぱり泳いだ`が即座に同corruption(`きっぱりを泳いだ`)でopen class問題を実証。列挙whack-a-moleではなく構造guardが必要と判断。
+- 設計: 初版はall-hiraganaり/く末尾を一律rejectしたが、batteryが`連休ひまわり見た`のholiday_renkyu pin regressionを検出——ひまわり等の実在り末尾名詞が存在し裸りは構造判別不可能。精緻化してっXり mimetic phonology(きっぱり/すっぱり)+形容詞派生く末尾のみに限定——battery駆動の境界発見。未収録adverbはcorruption→honest-None化、きっぱり/きちんとはmanner slot列挙でcoverage確保。
+- 検証: 1775 bools false 0、全battery green。正常drop-wo(映画/パン)とrenkyu pin無退行。
+- 境界: 裸り末尾の未収録adverb(のらり/ひらり等)はひまわり衝突で判別不可能——corruption化しうる残件(稀)。`と`末尾mimeticは`こと`衝突、カタカナ副詞も未対応。
+
 ## 2026-12-18 #1174: mimetic/adverb manner slot拡張
 
 - 問い: 擬態語/副詞+verb(`ばたばた走った`/`のんびり泳いだ`/`軽く泳いだ`)のfusion corruptionをclosureできるか。

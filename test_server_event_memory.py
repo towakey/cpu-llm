@@ -9447,6 +9447,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1175 adverb-morphology drop-wo guard。open class問題の構造closure——未収録adverbが
+# `Xを泳いだ`fake object corruption化するclassをall-hiraganaり/く末尾の構造判別でhonest-None化。
+# きっぱり/きちんとはmanner slot収録でcoverage。
+import copy as _copy1175
+game1175_saved_index = _copy1175.deepcopy(dict(srv.experience_index))
+game1175_saved_knowledge = _copy1175.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日きっぱり泳いだ")
+game1175_a = dict((k, list(v)) for k, v in srv.experience_index.items() if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1175_b_resp = post("昨日すっぱり泳いだ")
+game1175_b_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画見た")
+game1175_c = dict((k, list(v)) for k, v in srv.experience_index.items() if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日パン食べた")
+game1175_d = dict((k, list(v)) for k, v in srv.experience_index.items() if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1175_saved_index)
+srv.knowledge_index.update(game1175_saved_knowledge)
+game1175_ok = all((
+    game1175_a == {"泳ぎ": ["昨日きっぱり泳いだ"]},
+    game1175_b_resp.startswith("すみません") and game1175_b_keys == [],
+    game1175_c == {"映画": ["昨日映画を見た"]},
+    game1175_d == {"パン": ["昨日パンを食べた"]},
+))
+print("game1175_adverb_morphology_guard_ok:", game1175_ok)
+
 #1174 mimetic/adverb manner slot拡張。`ばたばた走った`の`ばたばたを`fake object corruption、
 # `のんびり泳いだ`の`んびり`non-word key corruption、`軽く泳いだ`の同corruption——EVENT_QUANTITY_COREの
 # manner slot未収録語がdrop-wo frameへ漏れるclass。泳ぎ/走り/読みは確立済み。
@@ -19604,6 +19638,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1175_adverb_morphology_guard_ok": game1175_ok,
     "game1174_mimetic_manner_slot_ok": game1174_ok,
     "game1173_passive_agent_ok": game1173_ok,
     "game1172_quantity_led_chain_ok": game1172_ok,

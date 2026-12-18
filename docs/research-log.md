@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1080: generalized movement destination compound-index(子供を連れて計測館に行った)
+
+- 問い: transport movementがdestinationから辿れないwrite-ack lyingを解消できるか。
+- 設計: surface終端`に|へ+movement`からdestination抽出。`を`存在時のみ——plain movementではdestination=primaryであり、compound分類のinversionを防ぐ構造的判別。
+- root発見: 無条件抽出だとprimary/compound classificationがinvertし`topic_for_event`がcompanion bucketをprimary誤認——duration correction失敗としてcount suiteで検出。primary同定は構造的判別が必須。
+- 誤抽出修正: transport te-form/quantity/chain boundary/purpose stemの4 guard。
+- 検証: game1080 fixture。event suite 1680 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1080/id994
+- 境界: recipient、ながら/ずに chain、design-level各件は残る。
+
 ## 2026-12-18 #1079: goal/source movement compound-index+`まで` fusion corruption修正
 
 - 問い: `計測館まで歩いた`の`計測館ま` fake key corruptionと、goal/sourceの場所key欠落を修正できるか。

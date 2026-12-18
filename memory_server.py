@@ -681,6 +681,12 @@ def generic_fact_parts(text):
 def is_fact_write(content):
     # interrogatives are not writes: `犬は何ですか？` matches the write shape as a substring
     # and would otherwise corrupt the knowledge with the question word as an aspect
+    # delete-intent shapes (`最後のは嘘`/`昨日のは嘘`) are never facts either: when the
+    # correction pipeline cannot resolve them (empty memory, ambiguous target) the input
+    # falls through here and would store the garbage fact `最後の=嘘` — acking a retraction
+    # that never happened while polluting the knowledge index
+    if BARE_DELETE_RE.fullmatch(content.strip()) or DATE_TOPIC_DELETE_RE.fullmatch(content.strip()) or DATE_DELETE_RE.fullmatch(content.strip()) or BARE_MULTI_DELETE_RE.fullmatch(content.strip()) or BARE_DELETE_ALL_RE.fullmatch(content.strip()):
+        return False
     stripped = content.strip()
     if stripped.endswith(("？", "?", "か")):
         return False
@@ -719,6 +725,8 @@ def is_correction(content):
     # retraction never reaches the pipeline and the retracted memory keeps being reported
     uso_gate = re.sub(r"^(?:(?:あれ|あら|あのー?|えーっと|えっと|えーと|うーん|んー|やっぱり|やっぱ|あ|ああ|え|ええ)[、，])+", "", content.strip())
     if re.match(r"^(?:嘘|うっそー|うっそ|うそ)(?![ぁ-んァ-ン一-龥々])", uso_gate):
+        return True
+    if BARE_DELETE_RE.fullmatch(uso_gate) or DATE_TOPIC_DELETE_RE.fullmatch(uso_gate) or DATE_DELETE_RE.fullmatch(uso_gate) or BARE_MULTI_DELETE_RE.fullmatch(uso_gate) or BARE_DELETE_ALL_RE.fullmatch(uso_gate):
         return True
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
@@ -8056,6 +8064,27 @@ def parse_event_correction(content):
             uso_delete = bare_uso_delete_target()
             if uso_delete:
                 return uso_delete
+        # prefix-less delete shapes (`最後のは嘘`/`昨日のは嘘`): the same delete semantics as
+        # their prefixed forms — without this they returned None here and fell through to the
+        # fact-write path, storing `最後の=嘘` garbage while the retracted memory survived
+        if BARE_DELETE_RE.fullmatch(correction_input):
+            topic, old_event, target_date = bare_correction_target()
+            if old_event:
+                return "delete", topic, old_event, target_date
+            return None
+        date_topic_delete_direct = DATE_TOPIC_DELETE_RE.fullmatch(correction_input)
+        if date_topic_delete_direct:
+            old_event, target_date = dated_correction_candidate(date_topic_delete_direct.group("topic"), date_topic_delete_direct.group("time"))
+            if old_event:
+                return "delete", date_topic_delete_direct.group("topic"), old_event, target_date
+            return None
+        date_delete_direct = DATE_DELETE_RE.fullmatch(correction_input)
+        if date_delete_direct:
+            topic, _reference_event, _reference_date = bare_correction_target()
+            old_event, target_date = dated_correction_candidate(topic, date_delete_direct.group("time"))
+            if old_event:
+                return "delete", topic, old_event, target_date
+            return None
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
     # `そうじゃなくてX` — the そう points at the prior statement; it is not the negative object.

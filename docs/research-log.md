@@ -5690,6 +5690,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1181: hearsay quotative subject guard
+
+- 問い: hearsay quotative(`母は映画を見たって`)のflatten corruptionをclosureできるか。副次発見としてgodan ぐ-verb copula steal 2件。
+- 発見: scan 125——trailing particle stripはhearsay ってを「no event content」設計で除去するが、explicit は/が subjectがあると**他人の行為の伝聞**であり、stripが報告内容を直接memory assertion化するtruthfulness violation(見ていないのに見た記憶になる)。first-person emphatic`映画を見たって`は正当strip。strip位置はparse前preprocessing(normalize_event_text)——parse_event_write内guardでは手遅れという配置教訓。
+- 設計: strip自体を条件化——は/が subject検出時はって残存→全frame不通でhonest-None。subject無しは従来通りstrip。初版charsetがをを除外しsubject-object間で不発——charset精緻化のbattery前probe検出。
+- 発見(追加): fixture初回失敗で2件のpre-existing corruptionを検出し同時closure——(a)`母は泳いだ`のcopula steal: bare copula だ解釈で過去形`いだ`がvalue+だに分裂しgarbage fact`母=泳い`化、(b)strip lookbehindがた-endingのみで`泳いだって`emphaticが未strip coverage hole。ぐ-verb過去はkanji+単一いの構造パターンで識別可能(i-adjectiveは長いhiragana尾、kanji+い名詞は実質不存在)。
+- 検証: 1781 bools false 0、全battery green。hearsay(intransitive/object両形)honest-None、emphatic strip無退行、copula steal遮断(先生だ/かわいい/優しいの正当fact無退行)。
+- 境界: `映画を見たって言ってた`等の動詞付きquotativeはsurface verbatim保持で健全(って残存)。伝聞内容の参照(memoryに「母が見たと聞いた」を情報として保持)は意味論設計件としてbacklog——現状は聞いたことを記録しないhonest-None。
+
 ## 2026-12-18 #1180: chained payment te-form guard
 
 - 問い: chained payment(`パンを買って100円払った`)のgarbage surface corruptionをclosureできるか。

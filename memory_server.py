@@ -681,6 +681,17 @@ def generic_fact_parts(text):
         # in a verb stem whose って continues into a clause chain
         if value and any((name + "って").endswith(te) for te in ACTIVITY_TE_ACTIONS if te.endswith("って")):
             continue
+        # godan ぐ-verb past copula steal (`母は泳いだ` → garbage fact `母=泳い`): the bare copula
+        # だ reading splits the past tense `いだ` into value+だ. i-adjectives never take bare だ
+        # and い-ending nouns are practically nonexistent, so a hiragana い-final value before a
+        # trailing だ is always the verb past, not a fact
+        if value and re.fullmatch(r"[ぁ-ん一-龯]{1,8}い", value) and text.rstrip("。").endswith(value + "だ"):
+            continue
+        # hearsay-strip fragment (`母は泳いだって` → strip だって → `母は泳い` → garbage fact
+        # `母=泳い`): the ぐ-verb stem is kanji + a single trailing い — i-adjectives carry longer
+        # hiragana tails (かわいい/優しい) and kanji+い nouns are practically nonexistent
+        if value and re.fullmatch(r"[一-龯]{1,6}い", value) and (name + "は" + value) in text:
+            continue
         if (
             not personal_fact_key_name(name).startswith("好きな")
             and value not in PREFERENCE_PREDICATES
@@ -1935,9 +1946,15 @@ def normalize_event_text(content):
         if stripped == text:
             break
         text = stripped
-    # sentence-final emphasis (`見たわ/ぞ/さ`), hearsay って, and explanatory `たんだ/たんです`
-    # carry no event content. anchored after た so past verbs like `読んだ` stay untouched
-    text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ|って)$", "", text)
+    # sentence-final emphasis (`見たわ/ぞ/さ`) and explanatory `たんだ/たんです`
+    # carry no event content. anchored after た so past verbs like `読んだ` stay untouched.
+    # trailing って strips too — but ONLY without an explicit は/が subject: `母は映画を見たって`
+    # is hearsay (someone else did it), and stripping flattened the report into a direct memory
+    # assertion of the content (truthfulness violation). first-person `映画を見たって` is the
+    # emphatic particle and still strips fine
+    text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ)$", "", text)
+    if not re.search(r"(?:は|が)[^はが？\s、。]{0,20}[ただ]って$", text):
+        text = re.sub(r"(?<=[ただ])って$", "", text)
     # negative-completion explanatory `やってないんだ`/`寝ていないんです` — same のだ emphasis
     # class as たんだ; the negative morphology stays behind so polarity is preserved
     text = re.sub(r"(?<=ない)ん(?:だ|です)$", "", text)

@@ -9444,6 +9444,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1144 freq訂正。`毎日走った`+`いや、毎朝走った`でfreq語がtime-like leading slotにあるため
+# body同一のfreq相違訂正はfreq substitution——従来は独立write化し撤回freq claimが生存する
+# correction-ack without effect。adjacency-gatedのsurface rewrite。走り/映画/泳ぎは確立済み。
+import copy as _copy1144
+game1144_saved_index = _copy1144.deepcopy(dict(srv.experience_index))
+game1144_saved_knowledge = _copy1144.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("毎日走った")
+game1144_corr = post("いや、毎朝走った")
+game1144_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("毎日映画を見た")
+game1144_obj = post("いや、毎週映画を見た")
+game1144_obj_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("毎日走った")
+game1144_mismatch = post("いや、毎朝泳いだ")
+game1144_mismatch_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1144_saved_index)
+srv.knowledge_index.update(game1144_saved_knowledge)
+game1144_ok = all((
+    game1144_corr == "はい。",
+    game1144_keys == {"走り": ["毎朝走った"]},
+    game1144_obj == "はい。",
+    game1144_obj_keys == {"映画": ["毎週映画を見た"]},
+    game1144_mismatch_keys == {"走り": ["毎日走った"], "泳ぎ": ["毎朝泳いだ"]},
+))
+print("game1144_freq_correction_ok:", game1144_ok)
+
 #1143 past habitual frame。#1142でguardした`毎日走った`/`毎日映画を見た`は自然な日本語で
 # self-log核心語彙——progressive framesと同設計(verbatim保存+occurrence inference無し)でframe化。
 # negative除外(habit-interruptionは別意味論)。query側object freq stripでexact query開通。
@@ -18642,6 +18676,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1144_freq_correction_ok": game1144_ok,
     "game1143_past_habitual_frame_ok": game1143_ok,
     "game1142_freq_episodic_write_guard_ok": game1142_ok,
     "game1141_chain_count_removal_ok": game1141_ok,

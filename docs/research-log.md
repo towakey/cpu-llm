@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1144: freq訂正
+
+- 問い: habitual freq訂正(`毎日走った`+`いや、毎朝走った`)はtruthfulか。
+- 発見: scan 43-B——correction-ack without effect。freq語はhabitual surfaceのtime-like leading slotにあり、body同一でfreqのみ異なる入力はfreq substitutionの訂正意図なのに独立write化——撤回されたfreq claimが生存し両方列挙される。
+- 設計: adjacency-gatedの表面rewrite——target bodyと入力bodyがfreq moduloで一致する時のみfreq入替。event_rewriteでcompound reindexも無償compose。
+- 検証: 1744 bools false 0、全battery green。intransitive/object両frame開通、body相違は独立write(正しい)、same-freq restatement重複無し、episodic訂正無退行。
+- 境界: 非隣接targetへのfreq訂正は未対応(adjacency依存——#1130系scanパターンの適用は別件)。`毎日走った？`へのlenient echo(freq modulo)は意図的設計。habitual cancellationはhonest-None。
+
 ## 2026-12-18 #1143: past habitual frame
 
 - 問い: past habitual(`毎日走った`/`毎日映画を見た`)をcoverage化できるか——#1142はguardでhonest-None化したが自然な日本語でself-log核心語彙。

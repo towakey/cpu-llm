@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1164: object frame clock-suffix fusion修正
+
+- 問い: pre-object clock suffix(`9時すぎに`/`9時半ごろに`)のobject frame fusion corruptionを除去できるか。
+- 発見: scan 89——`昨日9時すぎに映画を見た`が`すぎに映画`のfake object fusion(pre-existing corruption、#1163のに復元で露出拡大)。rootは2件: (1)`_refuse_trailing_hiragana_place`のpeelがclock suffix`すぎ`/`ごろ`をobject fragment誤認——`おでん`guard設計とhiragana suffixが構造衝突、(2)EVENT_CLOCK_TIME_REが`半ごろ`stack suffix非対応で`9時半ごろに`がclock非認定。`9時に`/`9時半に`は既存正常でsuffix系のみ。
+- 設計: clock fullmatchをpeel除外へ追加(clockはobject fragmentになりえない)+clock regexへ`半(?:ごろ|頃)?`stack対応。修正は両側必要——regex拡張だけではpeelが発火し、peel guardだけでは`半ごろ`が非clock扱いのまま。
+- 検証: 1764 bools false 0、全battery green。pre-object canonical位置維持、exact query開通、movement/suru/intransitiveのclock系は#1163とcompose。
+- 境界: post-object clock(`会議を9時にした`)はrescheduling読みで従来reject維持。clock query entailment設計は既存。
+
 ## 2026-12-18 #1163: particle-less suffixed clockのに復元
 
 - 問い: casual ni-drop clock(`昨日9時半ごろ泳いだ`)のwrite corruptionを除去できるか。

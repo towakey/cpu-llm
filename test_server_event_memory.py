@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1164 object frame clock-suffix fusion修正。`昨日9時すぎに映画を見た`の`すぎに映画`fake
+# object corruption(pre-existing、#1163で露出拡大)——hiragana peelがclock suffixを誤認。
+# 半ごろstack suffixもclock regex未対応だった。映画は確立済み。
+import copy as _copy1164
+game1164_saved_index = _copy1164.deepcopy(dict(srv.experience_index))
+game1164_saved_knowledge = _copy1164.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日9時すぎに映画を見た")
+game1164_a_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1164_a_q = post("昨日映画を見た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日9時半ごろ映画を見た")
+game1164_b_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1164_saved_index)
+srv.knowledge_index.update(game1164_saved_knowledge)
+game1164_ok = all((
+    game1164_a_keys == {"映画": ["昨日9時すぎに映画を見た"]},
+    game1164_a_q == "昨日9時すぎに映画を見た。",
+    game1164_b_keys == {"映画": ["昨日9時半ごろに映画を見た"]},
+))
+print("game1164_clock_suffix_object_fusion_ok:", game1164_ok)
+
 #1163 particle-less suffixed clockのに復元。`昨日9時半ごろ泳いだ`の`ごろ`fake key+
 # nonsense `を` insertion write-ack lying——casual ni-dropがobject frame誤認。atomic group
 # 必須(backtrackで`半にごろに`mangling)。泳ぎは確立済み。
@@ -19241,6 +19267,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1164_clock_suffix_object_fusion_ok": game1164_ok,
     "game1163_clock_ni_restoration_ok": game1163_ok,
     "game1162_zuni_verb_change_correction_ok": game1162_ok,
     "game1161_intransitive_time_adjunct_correction_ok": game1161_ok,

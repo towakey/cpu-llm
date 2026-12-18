@@ -1483,7 +1483,9 @@ EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七
 # rejection exists to prevent. compound ambiguity (`二つ星`) argued for rejection already
 EVENT_OBJECT_COUNTER_RE = re.compile(r"(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類)")
 EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE = re.compile(r"(?P<count>(?:[0-9]+|[一二三四五六七八九十])(?:冊|個|枚|本|曲|つ|種類|杯))の(?P<object>[^をはがにへ？\s、。の]{1,15})を")
-EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ|前)?に?")
+# half-stack suffixes (`9時半ごろ`) are one clock expression — the single-suffix
+# alternation missed them and the object frame fused `ごろに` into the topic
+EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に?")
 EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
 
 
@@ -3947,6 +3949,11 @@ class _RefusedPlaceMatch:
 
 def _refuse_trailing_hiragana_place(match):
     if not match or not match.groupdict().get("place") or match.groupdict().get("subject"):
+        return match
+    # clock expressions (`9時すぎに`/`9時半ごろに`) end in hiragana suffixes the peel was
+    # built to fragment — peeling them fuses the suffix into the topic (`すぎに映画`,
+    # a corruption-class garbage key). a full clock match is never an object fragment
+    if EVENT_CLOCK_TIME_RE.fullmatch(match.group("place")):
         return match
     # temporal-nominal adjuncts (`風呂上がりに`/`仕事終わりに`/`学校の帰りに`): the trailing
     # hiragana segment IS part of the time noun, not a fragmented object noun — peeling it

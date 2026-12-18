@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1131: movement-chain cancellation recomposition
+
+- 問い: movement-first chainのcancellation(`計測館に行って映画を見た`+`いや、映画を見なかった`)はtruthfulか。
+- 発見: scan 29-C——movement clauseは`を`を持たずobject scanがclauseとして数えず(len<2)、全削除でmovement assertion消失の同一data loss class。movement chainは#1077/#1089でwrite/query/entailment開通済みだがcancellation recompositionだけが未対応だった。
+- 設計: object scanに先立ちmovement-first shapeを構造判別——`に`+te-form+object clause、countを==1で一意。残りはmovement clause単独でte→past機械変換(全chain型共通)。逆方向(movement clause自体の取消)はhonest-None維持——残りがobject clauseのみで再構成意味論は可能だが稀。
+- 検証: 1731 bools false 0、全battery green。destination keyからのtruthful recall、transfer-first chain(write側adjunct canonicalizeで既存compose)とobject chain無退行。
+- 境界: movement自体の取消+object clause残存は未対応honest-None。chain quantity訂正(scan 29-A、ack+独立write化のcorrection-ack without effect)は残る唯一の大物でmetadata連携が設計級。
+
 ## 2026-12-18 #1130: pure time correction candidate scan
 
 - 問い: cancellation直後のpositive remainderへのtime訂正はtruthfulか。

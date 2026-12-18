@@ -9444,6 +9444,30 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1131 movement-chain cancellation recomposition。`計測館に行って映画を見た`+`いや、映画を見なかった`で
+# movement clauseは`を`を持たずobject scanがclauseとして数えず(len<2)、全削除でmovement assertion
+# 消失の同一data loss class(scan 29-C)。残りはmovement clause単独でte→past機械変換。計測館/映画/本は
+# 確立済み。transfer-first chainはwrite側adjunct canonicalizeで既存composeと確認(fixtureには含めない)。
+import copy as _copy1131
+game1131_saved_index = _copy1131.deepcopy(dict(srv.experience_index))
+game1131_saved_knowledge = _copy1131.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+game1131_cancel = post("いや、映画を見なかった")
+game1131_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+game1131_recall = post("計測館の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1131_saved_index)
+srv.knowledge_index.update(game1131_saved_knowledge)
+game1131_ok = all((
+    game1131_cancel == "はい。",
+    game1131_keys == {"計測館": ["昨日計測館に行った"], "映画": ["昨日映画を見なかった"]},
+    "昨日計測館に行った" in game1131_recall,
+))
+print("game1131_movement_chain_cancellation_recomposition_ok:", game1131_ok)
+
 #1130 pure time correction candidate scan。cancellation直後はdiscourse targetがnegative write側で
 # adjacent-gated redateが届かず、positive remainderへのtime訂正がack+独立write化するcorrection-ack
 # without effect(scan 28-F)。input自体がobject+actionを完全指定——topic bucket内rest-string equality
@@ -18257,6 +18281,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1131_movement_chain_cancellation_recomposition_ok": game1131_ok,
     "game1130_pure_time_correction_candidate_scan_ok": game1130_ok,
     "game1129_adjunct_clause_cancellation_recomposition_ok": game1129_ok,
     "game1128_quantity_chain_cancellation_recomposition_ok": game1128_ok,

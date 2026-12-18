@@ -7431,6 +7431,23 @@ def chain_cancel_remaining_surface(topic, event):
     # cancelled clause or strand it in the wrong piece. walking back over the adjunct noun
     # is safe only when what precedes it is a connective or the string start: anything else
     # means the particle belongs to a more complex structure the machinery cannot recompose
+    # movement-first chain cancellation (`計測館に行って映画を見た` + `いや、映画を見なかった`):
+    # the movement clause carries no を, so the object scan below never counts it as a clause —
+    # len(starts) < 2 and the whole surface is deleted, losing the movement assertion (same
+    # data-loss class). the truthful remainder is the movement clause alone with its te-form
+    # closed to past — the same mechanical conversion as the object-chain final clause
+    movement_chain = re.match(r"^([^を]{1,20}に[^を]{1,8}?[てで])([^を]{1,15}を.+)$", rest)
+    if movement_chain and rest.count("を") == 1:
+        tail_object = re.match(r"([^をはがにへでとて、。]{1,15})を", movement_chain.group(2))
+        if tail_object and chain_piece_strip_quantity(tail_object.group(1)) == topic:
+            movement_head = movement_chain.group(1)
+            if movement_head.endswith("て"):
+                movement_head = movement_head[:-1] + "た"
+            elif movement_head.endswith("で"):
+                movement_head = movement_head[:-1] + "だ"
+            if re.search(r"(?:た|だ)$", movement_head):
+                return prefix + movement_head
+        return None
     starts = []
     for m in re.finditer(r"[^をはがにへでとて、。]{1,15}を", rest):
         pos = m.start()

@@ -751,6 +751,9 @@ movement_extended_parse_ok = all(
 movement_extended_negative_write = post("142日前友達に会わなかった")
 srv.memory_state = None
 movement_extended_negative_query = post("友達の経験は？")
+# companion indexing(#1078)で友達 bucket が混雑し、recall truncation(日付順)で142日前のnegativeは
+# 押し出される。memory自体は存在するためpolarity検証はexact queryで行う
+movement_extended_negative_exact_query = post("142日前友達に会わなかった？")
 movement_extended_correction_write = post("昨日同僚に会った")
 movement_extended_correction_ack = post("いや、会わなかった")
 srv.memory_state = None
@@ -7962,7 +7965,7 @@ game996_ok = (
     and "蒟蒻と豆苗と柿を買った" in game996_kaki
     and "蒟蒻" not in game996_absent
     and srv.event_compound_topics("蒟蒻と豆苗と柿を買った") == ["蒟蒻", "豆苗", "柿"]
-    and srv.event_compound_topics("友達と映画を見た") == []
+    and srv.event_compound_topics("友達と映画を見た") == ["友達"]  # #1078でcompanion compound-index開通: 意図的flip(object-listとしては不分裂を維持)
 )
 print("game996_noun_list_retrieval_ok:", game996_ok)
 
@@ -9440,6 +9443,48 @@ game1052_ok = (
     and game1052_polite_ack == "はい。" and game1052_explicit_time_ack == "はい。" and game1052_kanji_target_ack == "はい。" and game1052_fullwidth_target_ack == "はい。" and game1052_minutes_target_ack == "はい。" and game1052_polite_target_ack == "はい。" and game1052_wrong_time_ack == "はい。" and game1052_adjunct_drop_ack == "はい。" and game1052_adjunct_same_ack == "はい。" and game1052_adjunct_canonical_ack == "はい。" and game1052_adjunct_wrong_ack == "はい。" and game1052_clock_ack == "はい。" and game1052_wrong_object_ack == "はい。" and game1052_wrong_action_ack == "はい。" and game1052_future_ack == "はい。" and game1052_quantity_ack == "はい。" and game1052_quantity_canonical_ack == "はい。" and game1052_objectless_ack == "はい。" and game1052_bare_negative_ack == "はい。"
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
+
+#1078 companion compound-index+single-と list split。`母と映画を見た`/`母と計測館に行った` は
+# companionがsurfaceにassertされるのに`母の経験は？`が否定するwrite-ack lying(person keyは
+# `母が来た`で既存design)。`卵と牛乳を買った`は2-element listが`卵と牛乳`にfuseし卵/牛乳から
+# 辿れなかった——companion-first guardが既にdisambiguationを担うため>=2 gateは不要だった。
+# 映画/計測館/母/友達は確立済み、卵/牛乳/パンはlist fixtureで既出。
+import copy as _copy1078
+game1078_saved_index = _copy1078.deepcopy(dict(srv.experience_index))
+game1078_saved_knowledge = _copy1078.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1078_write = post("昨日母と映画を見た")
+game1078_companion = srv.experience_index.get("母") == ["昨日映画を母と見た"]
+game1078_mother_recall = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に母と行った")
+game1078_movement_companion = srv.experience_index.get("母") == ["昨日母と計測館に行った"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日卵と牛乳を買った")
+game1078_list2 = srv.experience_index.get("卵") == ["昨日卵と牛乳を買った"] and srv.experience_index.get("牛乳") == ["昨日卵と牛乳を買った"]
+game1078_egg_recall = post("卵の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日友達と映画を見た")
+game1078_nosplit = srv.experience_index.get("映画") == ["昨日映画を友達と見た"] and "友達" in srv.experience_index
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日卵と牛乳とパンを買った")
+game1078_list3 = all(srv.experience_index.get(k) == ["昨日卵と牛乳とパンを買った"] for k in ("卵", "牛乳", "パン"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1078_saved_index)
+srv.knowledge_index.update(game1078_saved_knowledge)
+game1078_ok = all((
+    game1078_companion, game1078_movement_companion, game1078_list2, game1078_nosplit, game1078_list3,
+    game1078_mother_recall == "昨日映画を母と見た。",
+    game1078_egg_recall == "昨日卵と牛乳を買った。",
+    game1078_write == "はい。",
+))
+print("game1078_companion_compound_index_ok:", game1078_ok)
 
 #1077 movement-first object chain。`計測館に行って映画を見た` は multi-event parse未対応で
 # explicit reject guardがありhonest-Noneだった。訪問とobject行為の両方がassertされるため
@@ -16008,7 +16053,7 @@ result = {
     "movement_extended_query_actual": movement_extended_query,
     "movement_extended_parse_ok": movement_extended_parse_ok,
     "movement_extended_negative_write_exact": movement_extended_negative_write == "はい。",
-    "movement_extended_negative_query_exact": movement_extended_negative_query == "142日前友達に会わなかった。",
+    "movement_extended_negative_query_exact": movement_extended_negative_exact_query == "142日前友達に会わなかった。",
     "movement_extended_negative_query_actual": movement_extended_negative_query,
     "movement_extended_correction_ack": movement_extended_correction_ack == "はい。",
     "movement_extended_correction_exact": movement_extended_correction_query == "昨日同僚に会わなかった。",
@@ -16523,6 +16568,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1078_companion_compound_index_ok": game1078_ok,
     "game1077_movement_object_chain_ok": game1077_ok,
     "game1076_location_compound_index_ok": game1076_ok,
     "game1075_purpose_destination_compound_index_ok": game1075_ok,

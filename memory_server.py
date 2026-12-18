@@ -10024,6 +10024,12 @@ def event_purpose_location_topics(event):
     # already reachable through their chained object topics — skip location extraction there
     if re.search(r"(?:[てで](?:から)?|後(?:で)?|あと(?:で)?)、?[^を、。]{1,15}を", event):
         return topics
+    # companion adjuncts (`映画を母と見た`/`母と計測館に行った`): the surface asserts the shared
+    # activity, so the companion is a truthful retrieval key — `母の経験は？` denying the memory
+    # is write-ack lying (person keys already exist in the design: `母が来た` keys 母)
+    for comp in re.findall(r"(" + EVENT_COMPANION_CORE + r")と", event):
+        if comp not in topics:
+            topics.append(comp)
     for loc in re.findall(r"([^をはがにへでと、。]{1,15})で", event):
         # strip the fused time prefix (`昨日計測館で泳いだ` — no boundary separates them on the
         # canonical surface) and reject false positives: verb te-forms end in い/ん before で
@@ -10060,11 +10066,12 @@ def _event_compound_topics_core(event):
     main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
     # noun-list coordination (`卵と牛乳とパンを買った`): the event is one shopping surface but
     # every element is a truthful retrieval key — without this the list fuses into a single
-    # index key and `卵買った？` dead-ends (write-ack lying). 2+と chains only: a single と is
-    # companion-ambiguous (`友達と映画` must never split), and a chain led by a companion noun
-    # (`友達と家族と映画`) is companion-first coordination, not an object list
+    # index key and `卵買った？` dead-ends (write-ack lying). a single と splits too: the
+    # companion-first guard below is the disambiguation — `友達と映画` never splits because
+    # 友達 is companion-like, while `卵と牛乳` has no companion reading and both elements are
+    # objects of the same verb
     list_elements = []
-    if main_topic.count("と") >= 2:
+    if main_topic.count("と") >= 1:
         elements = [element for element in main_topic.split("と") if element]
         if len(elements) >= 2 and all(not re.search(r"[でにへをがは、。]", element) for element in elements):
             if not re.match(r"^(?:" + EVENT_COMPANION_CORE + r")$", elements[0]):
@@ -12951,8 +12958,14 @@ class Handler(BaseHTTPRequestHandler):
                                         continue
                                 elif "を" in event or "に" in event or "へ" in event:
                                     if yn_event_topics is None:
+                                        # the reverse map must resolve the PRIMARY topic: with
+                                        # compound indexing an event sits under several keys and
+                                        # a last-write-wins comprehension keys it under whichever
+                                        # adjunct/location/companion bucket iterates last — the
+                                        # action extraction then fails and the yes/no query denies
+                                        # a plan that exists
                                         yn_event_topics = {
-                                            indexed_event: indexed_topic
+                                            indexed_event: topic_for_event(indexed_event) or indexed_topic
                                             for indexed_topic, indexed_events in experience_index.items()
                                             if not indexed_topic.startswith("__")
                                             for indexed_event in indexed_events

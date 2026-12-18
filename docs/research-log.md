@@ -5682,6 +5682,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1083: ずに negative-circumstance chain write(映画を見ずに寝た)
+
+- 問い: ずに negative chainのwrite coverageを開けるか。
+- 設計: main clause intransitiveをprimary、negated objectをcore compound keyへ。`ずに`含有surfaceは無条件でchain parseかhonest-None——general frameはずにを正しく扱えない。
+- 発見: future variantがplan frameへ漏れるcorruption。subordinate marker含有surfaceの無条件routingが必要。
+- 副次確認: polarity-inverse echoは全frame双方向対称でecho verbatim真値の意図的設計(quantity leniencyと同根)。偽りのassertはなくlyingではない。
+- 検証: game1083 fixture、te_chain_negative_rejected pin意図的flip。event suite 1683 bool false 0、correction 202 false 0、count 115 false 0、realworld 82/82、crowding 20/20+7/7、weekmonth 22 false 0、reliability ALL PASSED、memory scaling 49/49、ai-chat #1083/id997
+- 境界: chain plain query照合(共通gap)、ながらintransitive variantは残る。
+
 ## 2026-12-18 #1082: ながら simultaneous-activity chain write(走りながら音楽を聞いた)
 
 - 問い: ながら並行activity chainのwrite coverageを開けるか。

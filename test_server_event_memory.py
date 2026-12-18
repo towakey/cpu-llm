@@ -9444,6 +9444,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1109 movement-object chain pre-movement adjunct indexing。compound extractionのmovement_object
+# branchはearly returnで全抽出をbypass——`母と計測館に行って映画を見た`の母が無索引のwrite-ack lying。
+# pre-movement segmentのcompanion/place head抽出を追加。母/計測館/映画/家は確立済み。
+import copy as _copy1109
+game1109_saved_index = _copy1109.deepcopy(dict(srv.experience_index))
+game1109_saved_knowledge = _copy1109.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館に行って映画を見た")
+game1109_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1109_mother = post("母の経験は？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日計測館に行って映画を見た")
+game1109_control_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1109_saved_index)
+srv.knowledge_index.update(game1109_saved_knowledge)
+game1109_ok = all((
+    game1109_keys == ["映画", "母", "計測館"],
+    game1109_mother == "昨日母と計測館に行って映画を見た。",
+    game1109_control_keys == ["映画", "計測館"],
+))
+print("game1109_movement_chain_adjunct_ok:", game1109_ok)
+
 #1108 quantity-led chained object strip。`見て3時間本を読んだ`でquantityがclause action adjunct
 # にもかかわらずobject candidateに融合しfake topic key`3時間本`生成+真object無索引のwrite-ack
 # corruption。nounはquantityで始まらないためstripはunambiguous。映画/本/母/手紙は確立済み。
@@ -17557,6 +17583,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1109_movement_chain_adjunct_ok": game1109_ok,
     "game1108_quantity_chained_object_ok": game1108_ok,
     "game1107_tari_correction_boundary_ok": game1107_ok,
     "game1106_nagara_mainadjunct_ok": game1106_ok,

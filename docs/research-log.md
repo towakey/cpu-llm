@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1109: movement-object chain pre-movement adjunct indexing
+
+- 問い: `母と計測館に行って映画を見た`のpre-movement companionは索引されるか。
+- 発見: scan第16ラウンドでwrite-ack lying——母無索引。compound extractionのmovement_object branchは`return [object]`のearly returnで以降の全抽出(companion/place/list)をbypassしていた。chain-skip design(#1102で第一clause extraction追加済み)と同根だがmovement chainは独立branchで未対応。
+- 設計: pre-movement segment(time strip後)のcompanion/place head抽出をbranch内に追加。destination自体はに/へ終端なのでpatternにmatchせずunambiguous。ACTIVITY_TE_ACTIONS te-form exclusionは#1102と同じconnective誤検出防止。
+- 検証: 1709 bools false 0、全battery green。母/計測館/映画の3方向索引、control(adjunct無し)無退行。
+- 境界: movement-intransitive chain(`計測館に行って泳いだ`)のpre-movement adjunctは別branchで未対応——同patternで開通可能だが未検証。zuni/nagara branchも同様のearly return構造。
+
 ## 2026-12-18 #1108: quantity-led chained object strip
 
 - 問い: `映画を見て3時間本を読んだ`の第二clause objectは索引されるか。

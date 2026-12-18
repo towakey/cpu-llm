@@ -5690,6 +5690,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1754 bools false 0、全battery green。2 connector全開通、subject-が/causal無退行。
 - 境界: 逆接の意外性nuanceはdrop(構造downsample)。listing`し`は副詞衝突でhonest-None維持。present concessive(`疲れるのに`)は未対応。
 
+## 2026-12-18 #1174: mimetic/adverb manner slot拡張
+
+- 問い: 擬態語/副詞+verb(`ばたばた走った`/`のんびり泳いだ`/`軽く泳いだ`)のfusion corruptionをclosureできるか。
+- 発見: scan 109——未収録のmanner語がdrop-wo frameへ漏れ`ばたばたを走った`/`のんびりを泳いだ`のfake object挿入garbage surface化——さらに`のんびり`はkey`んびり`のnon-word化(先頭1字食い違い)で二重corruption。`ゆっくり/ぐっすり`はEVENT_QUANTITY_CORE収録でverbatim正解なのに未収録語だけ落ちる構造的holeだった。`がっつり/ちゃんと`はlead adverb stripでtruthful entailment(bare化)と設計差異も確認。
+- 設計: EVENT_QUANTITY_CORE manner slotへ`のんびり/ばたばた/じっくり/ぐったり/ざっと/さくっと/ちらっと/軽く/激しく/強く`追加——既存の verbatim adjunct slot機構に無償乗せ。
+- 検証: 1774 bools false 0、全battery green。既存manner語無退行。
+- 境界: 擬態語はopen classで全網羅不可能——未収録語は依然corruption化しうる。構造的guard(ひらがな副詞語尾パターン)はprecision trade-off要検討のbacklog。
+
 ## 2026-12-18 #1173: passive agent extraction
 
 - 問い: passive agent(`昨日母に褒められた`)の無索引write-ack lyingをclosureできるか。

@@ -3076,7 +3076,12 @@ EVENT_ZUNI_CHAIN_RE = re.compile(
     # clause but sits after ずに, where the regex had no slot — the write fell to honest-None
     # even though the surface is a truthful statement (coverage-side of write-ack lying).
     # the canonical surface keeps the adjunct inside the main clause before the action
-    + r"(?P<negobj>[^をはがにへ？\s、。]{1,15})を(?P<stem>[^をはがにへ？\s、。]{1,10})ずに(?P<zmainadj>(?:[^をはがにへ？\s、。]{1,10}(?:に|で|と|へ))+)?(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+    # ないで is the same negated-non-action connective as ずに with the same stem shape
+    # (`見ないで`=`見+ないで`/`見ずに`=`見+ずに`) — accepting both and reconstructing with
+    # canonical ずに is the polite-normalization precedent (`見ました`→`見た`): the stored
+    # surface is a truthful restatement and every downstream frame (indexing, inverse
+    # recomposition, object correction) composes for free
+    + r"(?P<negobj>[^をはがにへ？\s、。]{1,15})を(?P<stem>[^をはがにへ？\s、。]{1,10})(?:ずに|ないで)(?P<zmainadj>(?:[^をはがにへ？\s、。]{1,10}(?:に|で|と|へ))+)?(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
 )
 
 
@@ -4227,11 +4232,17 @@ def _parse_event_write_impl(content):
     # parser rejects (future time, quantity-led object, non-intransitive main clause) would
     # only corrupt in the general frames (`明日映画を見ずに寝る` parsed as a plan with the
     # subordinate fused into the topic). route all of them to honest-None instead
-    if "ずに" in content:
+    # the ないで variant gates on the chain SHAPE (object+を+stem+ないで) rather than the
+    # literal: bare `ないで` also appears in non-chain positions (progressive negatives,
+    # request fragments) that must keep their existing routing, while the chain shape is
+    # unambiguous subordinate syntax — and if the parser rejects it (future time,
+    # quantity-led object), honest-None is the corruption-preventing design either way
+    if "ずに" in content or re.search(r"を[^を、。]{1,10}ないで", content):
         zuni_chain = parse_zuni_chain_write(content)
         if zuni_chain:
             return zuni_chain
-        return None
+        if "ずに" in content or re.search(r"を[^を、。]{1,10}ないで[^を、。]{1,15}(?:た|だ|ました)", content):
+            return None
     # 見/観 orthographic variant unification: the variants are semantically identical for
     # viewing events, but memory written in one script and queried in the other mismatches
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations

@@ -5682,6 +5682,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 
 - `昨日のことだけど、昼にラーメン食べた`がhonest fallback——frameは時間語の再提示で情報量ゼロなのでstrip。``制御文字trap3度目の再発——heredoc python stringの``がoctal解釈される連鎖。chr()連結fixerで修正。今後backreferenceを含むpatchはwrite toolでscriptを書く運用とする。
 
+## 2026-12-18 #1121: ないで zuni variant
+
+- 問い: `映画を見ないで寝た`はwriteできるか。
+- 発見: scan第20ラウンド残件——honest-None reject。coverage gapでありcorruptionではないが、ずにと意味・stem形状が完全に同じ(`見+ないで`/`見+ずに`)。
+- 設計: polite normalization precedent(`見ました`→`見た`のcanonical restatement)——EVENT_ZUNI_CHAIN_REを`(?:ずに|ないで)`に拡張しreconstructはcanonical`ずに`のまま。storageが正規形なのでindexing/inverse recomposition/object correctionは全て無償compose。routing gateはchain形状regex(`を+stem+ないで`)——bare`ないで`は非chain位置(progressive negative/request fragment)にも現れるため字面gateは既存routingを壊す。
+- 検証: 1721 bools false 0、全battery green。write/recall/inverse再構成まで通しで開通、transitive main clause object chainは従来通りhonest-None(zuni frame設計)、progressive negativeのrouting無退行。
+- 境界: `ことなく`変種(`見ることなく寝た`)はconnective形状が異なり未対応。transitive mainのobject chain zuni/ないで(`映画を見ないで本を読んだ`)はwrite coverage自体がzuni frameの設計限界——拡張は別設計。
+
 ## 2026-12-18 #1120: zuni object correction
 
 - 問い: zuni surfaceへのobject訂正(`昨日映画を見ずに寝た`→`いや、雑誌を見ずに寝た`)はtruthfulか。

@@ -6507,6 +6507,14 @@ scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を�
 
 scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——companion lexiconがperson限定でanimal companion未対応。pet-owner self-loggingはprimary use caseで、`と`positionはanimacy非依存のaccompaniment marker。pin-check済み(animal companion pin無し)。実装: EVENT_COMPANION_WORDSに犬/猫/愛犬/愛猫/ペット/わんこ追加——canonical reorder(`昨日犬と公園で遊んだ`)も正しくcompose。scan 622のobject-led授受form(`餌を猫にあげた`)や`連れて行った` triple indexingは既に正解だった。
 
+## 2026-12-17 scan 622-626
+
+- scan 622 pets/animals: animal companion gap発見→#1339。object-led授受(`餌を猫にあげた`)と`連れて行った`triple indexing正解
+- scan 623 travel/transport deep: 新幹線/飛行機/バス/タクシー/自転車で/徒歩で/通勤/ドライブ全てcorrect——means-of-transport adjunct dual indexing正解
+- scan 624 multi-sentence input: `昨日映画を見た。面白かった。`の分割+eval attribution+date inheritance正解——`疲れた`first-person stateはdate無しkeyになるminor inconsistency(documented design: 疲れはevent-eval除外)
+- scan 625 week-scope partial recall再現確認——design級defer(week-scope date-range集約機構が必要)
+- scan 626 digital/online life: 全てcorrect——**15vein連続write corruptionゼロ**
+
 ## 2026-12-17 scan 621
 
 correction misc forms: `違う、`prefix/`じゃなくて`inference/`嘘、見てない`negative-write/`やっぱり見てない`全て正しくfire——**correction space飽和確認**。negative-write設計(`見てない`→negative event記録はtruthful non-event)の検証。

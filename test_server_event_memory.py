@@ -12883,6 +12883,12 @@ game1351_bound_ok = srv.FACT_VERIFICATION_RE.fullmatch("誕生日は3月15日だ
 print("game1351_verification_particle_ok:", game1351_ok)
 print("game1351_verification_particle_bound_ok:", game1351_bound_ok)
 
+#1352 day-recall imperative——`昨日のこと教えて`のfalse denial closure。
+game1352_dayteach_ok = srv.parse_time_query("昨日のこと教えて") == srv.parse_time_query("昨日何した？") and srv.parse_time_query("昨日のこと教えて") is not None and srv.parse_time_query("昨日何したか教えて") is not None
+game1352_dayteach_bound_ok = srv.parse_time_query("犬のこと教えて") is None
+print("game1352_dayteach_ok:", game1352_dayteach_ok)
+print("game1352_dayteach_bound_ok:", game1352_dayteach_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24529,6 +24535,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1352_dayteach_ok": game1352_dayteach_ok,
+    "game1352_dayteach_bound_ok": game1352_dayteach_bound_ok,
     "game1351_verification_particle_ok": game1351_ok,
     "game1351_verification_particle_bound_ok": game1351_bound_ok,
     "game1350_favteach_ok": game1350_favteach_ok,

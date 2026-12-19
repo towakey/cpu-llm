@@ -14917,6 +14917,12 @@ def parse_future_yesno_plan_query(content):
 
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
+    # day-recall imperative (`昨日のこと教えて`): the fact-query path owns `Xのこと教えて`
+    # and answers teach-me denial for the time word while the day's events exist — a
+    # false denial. rewrite into the day-recall query shape this parser owns
+    day_teach = re.fullmatch(r"(?P<dt>" + EVENT_TIME_PATTERN + r")(?:のこと(?:を)?|何したか)(?:詳しく)?教えて(?:ください|ほしい|くれる)?[?？]?", content)
+    if day_teach:
+        content = day_teach.group("dt") + "何した？"
     # bare day-of-month lead (`24日は何をする？`): events are stored under absolute canonicals
     # (`12月24日`) — infer the month the same way the copula-plan write does. direction comes
     # from the verb suffix: future forms look forward (later this month else next), past forms

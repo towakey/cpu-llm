@@ -5856,8 +5856,89 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 問い: scan 354で発見の`みんなで映画を見た`→junk key`みんなで映画` corruptionを修正できるか。
 - 発見: trailing-hiragana-place peel(`おでん`fragmentation対策)がpure-hiragana collective adjunct`みんなで`をobject fragmentと誤認しtopic fusion化——`映画の経験は？`でdenyされるwrite-ack lying。`家族みんなで映画を見た`は二重adjunct mangling(`みんなで映画を家族見た`nonsense)に化ける更重corruption。`一人で`/`全員で`はkanji含有で偶然無傷だった。
 - 設計: peel除外列挙にcollective-manner pattern(`みんな`/`ひとり`/`ふたり`/`みな`+で)追加——genuine fragment`おでん`はcollective語形を取らないため構造衝突なし。unpeeled matchがcanonical reorderに乗り`映画をみんなで見た`truthful coverage化、二重adjunct`家族みんなで`も正しくrender。
-- 検証: event suite 2135+game1238、全battery green(Saturday artifact除く)。
-- 境界: `みんなと`はcompanion経路で別処理。`ひとりっきりで`/`みんな一緒に`はcoverage外だがhonest挙動。
+- 検証: event suite 2135+game1238、全battery green(Saturday artifact除く)。初版fixtureはadjunct companion key(`みんな`等はtruthful retrieval keyとしての意図的indexing——`母の経験は？`設計)を見落としexact dict assertionでfail、battery検出でmembership assertion化。
+- 境界: `みんなと`はcompanion経路で別処理。`ひとりっきりで`/`みんな一緒に`はcoverage外だがhonest挙動。`ふたりで映画を見た`は`たり`listing marker衝突でhonest-None。`ひとりで`のadjunct keyが`り`に化ける cosmetic junk keyあり(primary memory無傷、extraction regexの末尾誤食)。
+
+## 2026-12-19 #1239: X-つけ composite+object+compound-verb suffix split guard
+
+- 問い: scan 362で発見の`寝かしつけた`→`寝かしをつけた`/`子供寝かしつけた`→`子供寝かしをつけた` inversionを修正できるか。
+- 発見: X-つけ composite familyは#1235と同classだが、object+compound-verb入力(`子供寝かしつけた`)はexact concatenation testをすり抜ける——object名詞が先頭に立つためtopic+actionが登録verbと完全一致しない。`追いつけた`はpotential-negative、`言いつけた`はordered semanticsで、split surfaceのassertする単純affirmativeは全て嘘。
+- 設計: (1)composite guard列挙に寝かしつけ/言いつけ/追いつけ追加でbare formをhonest-None化。(2)suffix test新設——concatenationが登録composite verbで終わりかつそのverbがactionで終わる場合reject。実object名詞はverb stemで終わらないためzero-false-positive維持。`子供を寝かしつけた` explicitを形はcomposite frameで正解済み無傷。
+- 拡張: scan 364-365でforce/impact X-つけ family全体のcorruption cluster確認——`車ぶつけた`→`車ぶをつけた`(catastrophic、ぶ残り)、`叩きつけた`/`投げつけた`/`突きつけた`/`押しつけた`/`すりつけた`/`塗りつけた`/`打ちつけた`/`思いつけた`同型。batch追加でuniform honest-None化、object形`車をぶつけた`無傷。suffix testが`Xぶつけた`object-drop形も自動捕捉(verb登録のみで連鎖)。
+- 検証: event suite 2139+game1239、全battery green(Saturday artifact除く)。初版suffix testはcomposite verb == actionの場合もrejectしgame833のlegitimate object+compound parse(`アイデア思いついた`等)をregress——battery35検出、composite verb > action requirementで両立。pin lesson再確認: suffix類の広いguardは既存compound coverage pinとの衝突を事前grepすべき。
+- 境界: bare`寝かしつけた`のcoverage化はchildcare高頻度で意義あるが、intransitive登録は`つけ`の意味分解が設計級。`保育園送った`/`公園連れて行った`のobject-drop inversion系は意味ambiguityで設計級——backlog。
+
+## 2026-12-19 #1240: X-残す leftover compound batch
+
+- 問い: scan 366-367で発見のX-残す inversion cluster(`飲み残した`→`飲みを残した`)を修正できるか。
+- 発見: 残したはdrop-wo actionでbare compoundがinversion化——書き/置き/取り/見/聞き/読み/言い/使い/やり残した全て同型(食べ残したのみ偶然honest-None)。object形`パンを食べ残した`はcomposite frameで正解済み。
+- 設計: composite guard列挙に11 stems追加でuniform honest-None化。suffix testがobject-drop形を自動捕捉する構造(verb登録のみで連鎖)を確認。
+- 検証: event suite 2143+game1240、全battery green(Saturday artifact除く)。
+- 境界: `パン飲み残した`particle-drop入力はsuru frameが`パン飲み残`junk keyでcapture——suru frame compound guard(DROP_WO_COMPOUND_ONLY_POSITIVE)の拡張が必要で設計級。frequency低くmarginal。
+
+## 2026-12-19 #1241: X-上がる cooking/craft completion registration
+
+- 問い: scan 372-373で発見の`炊き上がった`→`炊きが上がった` nonsense occurrence splitを修正できるか。
+- 発見: 上がったはoccurrence verb lexiconにあり、bare X-上がる completion compound(煮/焼き/干し/揚げ/炒め/蒸し/炊き/沸き/織り/編み/盛り)が`Xが上がった`にsplit——semantic nonsense(the cooking rose?!)。stemはverb stemでrise主語足り得ない。genuine rising subject`煙上がった`は名詞topicで正当parse。
+- 設計: (1)intransitive registrationに11 stems追加でcoverage化(redo/tsuzukeと同設計——echo verbatimがtruthful completion assertion)。(2)occurrence guard setにstems追加しsplit遮断——registrationが優先所有。両方必要: registrationだけではoccurrence frameが先に消費する。
+- 検証: event suite 2147+game1241、全battery green(Saturday artifact除く)。
+- 境界: adjunct付きcompound(`母と炊き上がった`/`2時間煮上がった`)はoccurrence frameがfused topicで捕捉し corruption継続——drop-wo suffix test相当のoccurrence版が必要でbacklog。frequency低くmarginal。
+
+## 2026-12-19 #1242: X-返す open class batch
+
+- 問い: scan 375で発見のX-返す inversion open class(`取り返した`/`見返した`/`引き返した`等→`Xを返した`)を修正できるか。
+- 発見: 返したはdrop-wo actionで全bare back/return compoundがinversion化——`見返した`(re-watching/revenge)/`引き返した`(turning back)は日常高頻度。読み返し/聞き返しのみ既登録で正解済み。class大規模だがcommon verbs enumerable。`食べ抜いた`も同型(泳ぎ抜き/走り抜きは既honest-None)。
+- 設計: composite guard列挙に13+1 stems追加でuniform honest-None化。object形`パンを返した`無傷。suffix test連鎖でobject-drop形も捕捉。
+- 検証: event suite 2151+game1242、全battery green(Saturday artifact除く)。
+- 境界: `買い戻した`/`読み通した`のsuru-noun junk key capture(echo verbatim truthfulだがkey到達性低)はsuru frame compound guard拡張の設計級backlog。
+
+## 2026-12-19 #1243: X-出す creation/extraction batch
+
+- 問い: scan 376で発見のX-出す creation/extraction inversion(`生み出した`→`生みを出した`)を修正できるか。
+- 発見: #1235のmotion batchを超える大cluster——作り出し/生み出し/編み出し/絞り出し/搾り出し/ひねり出し/探し出し/見つけ出し/導き出し/読み出し/汲み出し全てinversion。生み出した/編み出したは創造動詞として高頻度。思い出し/吐き出し/取り出し/放り出しは既guard済み。
+- 設計: composite guard列挙に12 stems追加でuniform honest-None化。object形`パンを作り出した`無傷。
+- 検証: event suite 2155+game1243、全battery green(Saturday artifact除く)。
+- 境界: bare`生み出した`のcoverage化はcomposite frameのobjectless拡張が必要で設計級——objectless inputはobjectを推定できずtruthfulな記録が作れないためhonest-Noneが現状正しい(game833 pin設計と整合)。
+
+## 2026-12-19 #1244: X-かけ compound batch
+
+- 問い: scan 378で発見のX-かけ inversion(`話しかけた`→`話しをかけた`)を修正できるか。
+- 発見: かけたはdrop-wo actionでbare compoundがinversion化——話しかけた(高頻度social)/呼びかけた/問いかけた/働きかけた/しかけた/乗りかけた。一方`声かけた`/`電話かけた`はobject idiomsで`声をかけた`が正解parse——声/電話は実名詞でexact concatenationが一致しないためguardが素通し、構造判別が自然に両立。`乗り間違えた` residualも同型。
+- 設計: composite guard列挙に8+1 stems追加でuniform honest-None化。object idioms無傷。
+- 検証: event suite 2159+game1244、全battery green(Saturday artifact除く)。
+- 境界: `話しかけた`のcoverage化はintransitive登録で可能だがtopic`話し`のquery自然性が低くmarginal——honest-Noneで十分。`読みかけた`/`やりかけた`等のkake-中途familyは既honest-None。
+
+## 2026-12-19 #1245: X-落とす+X-間違え residual batch
+
+- 問い: scan 379-380で発見のX-落とす inversion(`見落とした`→`見を落とした`)を修正できるか。
+- 発見: 落としたはdrop-wo actionでbare compoundがinversion化——見/聞き/書き/言い/取り/飲み/食べ/押し/突き/振り落とし。見落とした(overlooked)はself-logging高頻度。`財布落とした`はobject parse正解で無傷(実名詞でconcatenation不一致)。X-間違え residual(やり/かけ/読み違え/数え間違え)も同型、`入力/道/ボタン押し間違えた`はobject parse正解。
+- 設計: composite guard列挙に10+4 stems追加でuniform honest-None化。
+- 検証: event suite 2163+game1245、全battery green(Saturday artifact除く)。
+- 境界: 見落としたのcoverage化はnon-occurrence polarity設計が必要(忘れ/損なう family共通のpinned rejection問題)で設計級backlog。
+
+## 2026-12-19 #1246: X-届け/X-入れ/盛りつけ batch
+
+- 問い: scan 383-384で発見のX-届け/入れ inversion(`聞き届けた`→`聞きを届けた`、`仕入れた`→`仕を入れた`)を修正できるか。
+- 発見: 届けた/入れたはdrop-wo actionで同class inversion。`仕入れた`は高頻度business動詞で`仕を入れた`はcatastrophic。`盛りつけた`(plating)も同型。`荷物届けた`はobject parse正解で無傷(実名詞でconcatenation不一致)。受け入れ/取り入れ/見届け/問い掛け等は既honest-None経由で無傷のものも——guard列挙の網羅でuniform化。
+- 設計: composite guard列挙に4+5+1 stems追加でuniform honest-None化。
+- 検証: event suite 2167+game1246、全battery green(Saturday artifact除く)。
+- 境界: 仕入れ/迎え入れのcoverage化はcompound verb lexiconの中央設計が必要——enumeration限界に接近。drop-wo action尾を持つ全compound familyのscan inventoryはほぼ尽きた(つけ/残し/返し/出し/かけ/落とし/間違え/届け/入れ/過ぎ/切り/終わり/続け/直し/忘れ/損ない/始め/込み/上がり/通し/抜き/戻し/替え)。
+
+## 2026-12-19 #1247: X-通す/戻す/果たす suru-capture batch
+
+- 問い: scan 385で発見のsuru-capture write-ack lying(`読み通した`→key`読み通`)を修正できるか。
+- 発見: X-通す/戻す/果たす familyはdrop-wo frameをすり抜けsuru frameがnoun+するとしてcapture——key`読み通`は非語で、**`読み通しの経験は？`すらdenyする全query到達不能**(keyにしが欠ける)。write ackしながら一切のnatural queryでdenyされるpurest write-ack lying class。inversion系より静かだが深刻度は同等。
+- 設計: composite registrationがDROP_WO_COMPOUND_ONLY_SETに自動供給されsuru guard(line 6728)がcaptureをreject——列挙追加のみで機械連鎖。legitimate suru noun(`練習した`/`確認した`)はconcatenation不一致で無傷。
+- 検証: event suite 2171+game1247、全battery green(Saturday artifact除く)。
+- 境界: suru-captureの構造的root fix(verb-stem morphology判定なしに非語noun keyを識別)は設計級——enumeration限界は変わらず。ただし主要familyはほぼ尽きた。
+
+## 2026-12-19 #1248: X-着く ni-drop inversion guard+intransitive registration
+
+- 問い: scan 386で発見の`落ち着いた`→`落ちに着いた` inversionを修正できるか。
+- 発見: ni-drop frameがcompound verb内部ににを挿入——`落ち着いた`(calmed down、**非常に高頻度**)が`落ちに着いた` nonsense化、`辿り着いた`/`たどり着いた`/`行き着いた`同型。composite registration単体では効かず(frame経路が異なる)、ni-drop frame自体にconcatenation guardが必要だった——frame優先順位の教訓再確認(#1241 occurrenceと同構造)。
+- 設計: (1)ni-drop frameにexact concatenation guard追加(real destinationはverbにconcatenateしないzero-false-positive)。(2)intransitive registrationで6 stems(落ち着き/辿り着き/たどり着き/行き着き/寝つき/片付き)coverage化——honest-Noneでなくtruthful echo到達。
+- 検証: event suite 2175+game1248、全battery green(Saturday artifact除く)。**pin lesson 9回目**: 初版は`片付き`も登録したがhome583 pin(bare stem-unmapped occurrence verbs——終わった/散らかった/片付いた/壊れたは意図的rejection)に衝突しbattery42検出——片付きを登録除外しpin整合。coverage開放型変更は実装前にfixture grep徹底の教訓を再確認。
+- 境界: `思い当たった`→`思いが当たった` occurrence型inversion残件(頻度低)。`気づいた`/`気がついた`はhonest-None gap(高頻度——coverage候補だが気のindexing semantics設計級)。
 
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 

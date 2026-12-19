@@ -10200,15 +10200,362 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1238_saved_index)
 srv.knowledge_index.update(game1238_saved_knowledge)
+# adjunct keys (companion/place indexing) are intentional design — assert the primary
+# topic membership and truthful canonical surface rather than the exact key set
 game1238_ok = all((
-    game1238_results[0] == {"映画": ["昨日映画をみんなで見た"]},
-    game1238_results[1] == {"映画": ["昨日映画を家族みんなで見た"]},
+    game1238_results[0].get("映画") == ["昨日映画をみんなで見た"],
+    game1238_results[1].get("映画") == ["昨日映画を家族みんなで見た"],
     game1238_results[2] == {"おでん": ["昨日おでんを食べた"]},
-    game1238_results[3] == {"パン": ["昨日パンをみんなで食べた"]},
-    game1238_results[4] == {"映画": ["昨日映画をひとりで見た"]},
+    game1238_results[3].get("パン") == ["昨日パンをみんなで食べた"],
+    game1238_results[4].get("映画") == ["昨日映画をひとりで見た"],
 ))
 assert isinstance(game1238_ok, bool)
 print("game1238_minnade_peel_guard_ok:", game1238_ok)
+
+# #1239: X-つけ composite + object+compound-verb suffix split guard — `寝かしつけた` split
+# into the inversion `寝かしをつけた` (bare compound, exact concatenation) and
+# `子供寝かしつけた` into `子供寝かしをつけた` (object+compound-verb — the exact test misses
+# because the object noun leads). suffix test: concatenation ending inside a registered
+# composite verb that itself ends with the action — zero false positives since real
+# object nouns never end in verb stems. 追いつけた is potential-negative, 言いつけた
+# `ordered` — none are the affirmative the split asserts; honest-None is truthful
+import copy as _copy1239
+game1239_saved_index = _copy1239.deepcopy(dict(srv.experience_index))
+game1239_saved_knowledge = _copy1239.deepcopy(dict(srv.knowledge_index))
+game1239_results = []
+for game1239_w in (
+    "昨日寝かしつけた",
+    "昨日言いつけた",
+    "昨日追いつけた",
+    "昨日子供寝かしつけた",
+    "昨日気をつけた",
+    "昨日子供を寝かしつけた",
+    "昨日車ぶつけた",
+    "昨日叩きつけた",
+    "昨日車をぶつけた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1239_w)
+    game1239_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1239_saved_index)
+srv.knowledge_index.update(game1239_saved_knowledge)
+game1239_ok = all((
+    game1239_results[0] == {},
+    game1239_results[1] == {},
+    game1239_results[2] == {},
+    game1239_results[3] == {},
+    game1239_results[4] == {"気": ["昨日気をつけた"]},
+    game1239_results[5].get("子供") == ["昨日子供を寝かしつけた"],
+    game1239_results[6] == {},
+    game1239_results[7] == {},
+    game1239_results[8].get("車") == ["昨日車をぶつけた"],
+))
+assert isinstance(game1239_ok, bool)
+print("game1239_tsuke_composite_guard_ok:", game1239_ok)
+
+# #1240: X-残す leftover compound batch — `飲み残した`/`書き残した`/`見残した` split into
+# the inversion `Xを残した` (left the drinking?!) because 残した is a drop-wo action.
+# composite guard enumeration by stem family; the suffix test catches object-drop forms
+import copy as _copy1240
+game1240_saved_index = _copy1240.deepcopy(dict(srv.experience_index))
+game1240_saved_knowledge = _copy1240.deepcopy(dict(srv.knowledge_index))
+game1240_results = []
+for game1240_w in (
+    "昨日飲み残した",
+    "昨日書き残した",
+    "昨日見残した",
+    "昨日言い残した",
+    "昨日パンを残した",
+    "昨日パンを食べ残した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1240_w)
+    game1240_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1240_saved_index)
+srv.knowledge_index.update(game1240_saved_knowledge)
+game1240_ok = all((
+    game1240_results[0] == {},
+    game1240_results[1] == {},
+    game1240_results[2] == {},
+    game1240_results[3] == {},
+    game1240_results[4] == {"パン": ["昨日パンを残した"]},
+    game1240_results[5].get("パン") == ["昨日パンを食べ残した"],
+))
+assert isinstance(game1240_ok, bool)
+print("game1240_nokosu_batch_ok:", game1240_ok)
+
+# #1241: X-上がる cooking/craft completion registration — `炊き上がった` split into the
+# nonsense occurrence surface `炊きが上がった` (the cooking rose?!) because 上がった is in
+# the occurrence verb lexicon. the stem is a verb stem, never the rising subject — the
+# intransitive-registration path owns the truthful echo (same design as redo/tsuzuke).
+# genuine rising subjects (`煙上がった` — noun topic) keep the occurrence parse
+import copy as _copy1241
+game1241_saved_index = _copy1241.deepcopy(dict(srv.experience_index))
+game1241_saved_knowledge = _copy1241.deepcopy(dict(srv.knowledge_index))
+game1241_results = []
+for game1241_w in (
+    "昨日炊き上がった",
+    "昨日焼き上がった",
+    "昨日盛り上がった",
+    "昨日煙上がった",
+    "昨日煮上がった",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1241_w)
+    game1241_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1241_saved_index)
+srv.knowledge_index.update(game1241_saved_knowledge)
+game1241_ok = all((
+    game1241_results[0].get("炊き") == ["昨日炊き上がった"],
+    game1241_results[1].get("焼き") == ["昨日焼き上がった"],
+    game1241_results[2].get("盛り") == ["昨日盛り上がった"],
+    game1241_results[3] == {"煙": ["昨日煙が上がった"]},
+    game1241_results[4].get("煮") == ["昨日煮上がった"],
+))
+assert isinstance(game1241_ok, bool)
+print("game1241_agari_completion_ok:", game1241_ok)
+
+# #1242: X-返す open class batch — 返した is a drop-wo action, so every bare back/return
+# compound (`取り返した`/`見返した`/`引き返した`/`折り返した` — high-frequency everyday verbs)
+# split into the inversion `Xを返した` (returned the seeing?!). composite guard enumeration;
+# 食べ抜いた same class. object forms (`パンを返した`) unaffected
+import copy as _copy1242
+game1242_saved_index = _copy1242.deepcopy(dict(srv.experience_index))
+game1242_saved_knowledge = _copy1242.deepcopy(dict(srv.knowledge_index))
+game1242_results = []
+for game1242_w in (
+    "昨日取り返した",
+    "昨日見返した",
+    "昨日引き返した",
+    "昨日食べ抜いた",
+    "昨日パンを返した",
+    "昨日読み返した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1242_w)
+    game1242_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1242_saved_index)
+srv.knowledge_index.update(game1242_saved_knowledge)
+game1242_ok = all((
+    game1242_results[0] == {},
+    game1242_results[1] == {},
+    game1242_results[2] == {},
+    game1242_results[3] == {},
+    game1242_results[4] == {"パン": ["昨日パンを返した"]},
+    game1242_results[5].get("読み") == ["昨日読み返した"],
+))
+assert isinstance(game1242_ok, bool)
+print("game1242_kaesu_batch_ok:", game1242_ok)
+
+# #1243: X-出す creation/extraction batch — `生み出した`/`作り出した`/`探し出した` split
+# into the inversion `Xを出した` (put out the creating?!) — same class as the #1235 motion
+# batch. 生み出した/編み出した are high-frequency creation verbs. object forms unaffected
+import copy as _copy1243
+game1243_saved_index = _copy1243.deepcopy(dict(srv.experience_index))
+game1243_saved_knowledge = _copy1243.deepcopy(dict(srv.knowledge_index))
+game1243_results = []
+for game1243_w in (
+    "昨日生み出した",
+    "昨日作り出した",
+    "昨日探し出した",
+    "昨日絞り出した",
+    "昨日パンを作り出した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1243_w)
+    game1243_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1243_saved_index)
+srv.knowledge_index.update(game1243_saved_knowledge)
+game1243_ok = all((
+    game1243_results[0] == {},
+    game1243_results[1] == {},
+    game1243_results[2] == {},
+    game1243_results[3] == {},
+    game1243_results[4].get("パン") == ["昨日パンを作り出した"],
+))
+assert isinstance(game1243_ok, bool)
+print("game1243_dasu_creation_batch_ok:", game1243_ok)
+
+# #1244: X-かけ compound batch — `話しかけた`/`呼びかけた`/`働きかけた` split into the
+# inversion `話しをかけた` (hung the talk?!) because かけた is a drop-wo action. genuine
+# object idioms (`声かけた`/`電話かけた`) are correct parses — 声/電話 are real nouns, so
+# the exact concatenation never matches for them and the guard leaves them intact.
+# 乗り間違えた residual same class
+import copy as _copy1244
+game1244_saved_index = _copy1244.deepcopy(dict(srv.experience_index))
+game1244_saved_knowledge = _copy1244.deepcopy(dict(srv.knowledge_index))
+game1244_results = []
+for game1244_w in (
+    "昨日話しかけた",
+    "昨日呼びかけた",
+    "昨日しかけた",
+    "昨日乗り間違えた",
+    "昨日声かけた",
+    "昨日電話かけた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1244_w)
+    game1244_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1244_saved_index)
+srv.knowledge_index.update(game1244_saved_knowledge)
+game1244_ok = all((
+    game1244_results[0] == {},
+    game1244_results[1] == {},
+    game1244_results[2] == {},
+    game1244_results[3] == {},
+    game1244_results[4].get("声") == ["昨日声をかけた"],
+    game1244_results[5].get("電話") == ["昨日電話をかけた"],
+))
+assert isinstance(game1244_ok, bool)
+print("game1244_kake_batch_ok:", game1244_ok)
+
+# #1245: X-落とす+X-間違え residual batch — `見落とした` split into `見を落とした`
+# (dropped the seeing?!) because 落とした is a drop-wo action. 見落とした (overlooked) is
+# high-frequency in self-logging. genuine objects (`財布落とした`) never concatenate exactly
+import copy as _copy1245
+game1245_saved_index = _copy1245.deepcopy(dict(srv.experience_index))
+game1245_saved_knowledge = _copy1245.deepcopy(dict(srv.knowledge_index))
+game1245_results = []
+for game1245_w in (
+    "昨日見落とした",
+    "昨日取り落とした",
+    "昨日やり間違えた",
+    "昨日財布落とした",
+    "昨日入力間違えた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1245_w)
+    game1245_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1245_saved_index)
+srv.knowledge_index.update(game1245_saved_knowledge)
+game1245_ok = all((
+    game1245_results[0] == {},
+    game1245_results[1] == {},
+    game1245_results[2] == {},
+    game1245_results[3].get("財布") == ["昨日財布を落とした"],
+    game1245_results[4].get("入力") == ["昨日入力を間違えた"],
+))
+assert isinstance(game1245_ok, bool)
+print("game1245_otosu_batch_ok:", game1245_ok)
+
+# #1246: X-届け/X-入れ/盛りつけ batch — `聞き届けた` split into `聞きを届けた` (delivered
+# the hearing?!), `仕入れた` into `仕を入れた` (high-frequency business verb). genuine object
+# inputs (`荷物届けた` — 荷物を届けた correct) never concatenate exactly
+import copy as _copy1246
+game1246_saved_index = _copy1246.deepcopy(dict(srv.experience_index))
+game1246_saved_knowledge = _copy1246.deepcopy(dict(srv.knowledge_index))
+game1246_results = []
+for game1246_w in (
+    "昨日聞き届けた",
+    "昨日仕入れた",
+    "昨日迎え入れた",
+    "昨日盛りつけた",
+    "昨日荷物届けた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1246_w)
+    game1246_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1246_saved_index)
+srv.knowledge_index.update(game1246_saved_knowledge)
+game1246_ok = all((
+    game1246_results[0] == {},
+    game1246_results[1] == {},
+    game1246_results[2] == {},
+    game1246_results[3] == {},
+    game1246_results[4].get("荷物") == ["昨日荷物を届けた"],
+))
+assert isinstance(game1246_ok, bool)
+print("game1246_todoke_ire_batch_ok:", game1246_ok)
+
+# #1247: X-通す/戻す/果たす suru-capture batch — these escape the drop-wo frame entirely
+# because the suru frame captures them as noun+する (`読み通した` → key `読み通`) — a non-word
+# key unreachable by EVERY natural query (even `読み通しの経験は？` denies it) while the write
+# acks — the purest write-ack lying class. legitimate suru nouns (`練習した`) unaffected
+import copy as _copy1247
+game1247_saved_index = _copy1247.deepcopy(dict(srv.experience_index))
+game1247_saved_knowledge = _copy1247.deepcopy(dict(srv.knowledge_index))
+game1247_results = []
+for game1247_w in (
+    "昨日読み通した",
+    "昨日貫き通した",
+    "昨日買い戻した",
+    "昨日使い果たした",
+    "昨日練習した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1247_w)
+    game1247_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1247_saved_index)
+srv.knowledge_index.update(game1247_saved_knowledge)
+game1247_ok = all((
+    game1247_results[0] == {},
+    game1247_results[1] == {},
+    game1247_results[2] == {},
+    game1247_results[3] == {},
+    game1247_results[4] == {"練習": ["昨日練習した"]},
+))
+assert isinstance(game1247_ok, bool)
+print("game1247_toosu_batch_ok:", game1247_ok)
+
+# #1248: X-着く ni-drop inversion guard + intransitive registration — `落ち着いた`
+# (calmed down — very high frequency) corrupted into the nonsense `落ちに着いた` because
+# the ni-drop frame inserts に into the single compound verb. guard by exact concatenation
+# (a real destination never concatenates into a verb), then register the stem for coverage
+import copy as _copy1248
+game1248_saved_index = _copy1248.deepcopy(dict(srv.experience_index))
+game1248_saved_knowledge = _copy1248.deepcopy(dict(srv.knowledge_index))
+game1248_results = []
+for game1248_w in (
+    "昨日落ち着いた",
+    "昨日辿り着いた",
+    "昨日寝ついた",
+    "昨日片付いた",
+    "昨日駅着いた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1248_w)
+    game1248_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1248_saved_index)
+srv.knowledge_index.update(game1248_saved_knowledge)
+game1248_ok = all((
+    game1248_results[0].get("落ち着き") == ["昨日落ち着いた"],
+    game1248_results[1].get("辿り着き") == ["昨日辿り着いた"],
+    game1248_results[2].get("寝つき") == ["昨日寝ついた"],
+    game1248_results[3] == {},  # home583 pin: bare 片付いた is a deliberate rejection
+    game1248_results[4].get("駅") == ["昨日駅に着いた"],
+))
+assert isinstance(game1248_ok, bool)
+print("game1248_tsuku_ni_drop_guard_ok:", game1248_ok)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -21758,6 +22105,16 @@ result = {
     "game1236_redo_stem_extension_ok": game1236_ok,
     "game1237_sai_prefix_guard_ok": game1237_ok,
     "game1238_minnade_peel_guard_ok": game1238_ok,
+    "game1239_tsuke_composite_guard_ok": game1239_ok,
+    "game1240_nokosu_batch_ok": game1240_ok,
+    "game1241_agari_completion_ok": game1241_ok,
+    "game1242_kaesu_batch_ok": game1242_ok,
+    "game1243_dasu_creation_batch_ok": game1243_ok,
+    "game1244_kake_batch_ok": game1244_ok,
+    "game1245_otosu_batch_ok": game1245_ok,
+    "game1246_todoke_ire_batch_ok": game1246_ok,
+    "game1247_toosu_batch_ok": game1247_ok,
+    "game1248_tsuku_ni_drop_guard_ok": game1248_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

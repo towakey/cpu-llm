@@ -1072,6 +1072,67 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     "差し出しました", "差し出した", "申し出ました", "申し出た", "出迎えました", "出迎えた",
     "思いつきました", "思いついた",
     "焼きつけました", "焼きつけた", "焼き付けました", "焼き付けた", "引き下ろしました", "引き下ろした", "引き降ろしました", "引き降ろした",
+    # X-つけ composite family (`寝かしつけた`/`言いつけた`/`追いつけた`) — つけた is a drop-wo
+    # action, so the bare compound splits into the inversion `Xをつけた` (same #1235 class).
+    # 追いつけた is potential-negative (`couldn't catch up`) and 言いつけた `ordered` — none are
+    # the simple affirmative the split surface asserts; honest-None is the truthful target
+    "寝かしつけました", "寝かしつけた", "寝かし付けました", "寝かし付けた", "言いつけました", "言いつけた", "追いつけました", "追いつけた",
+    # force/impact X-つけ family — same split-inversion class (`車ぶつけた` → `車ぶをつけた`
+    # catastrophic nonsense, `叩きつけた` → `叩きをつけた`). hiragana-つけ variants corrupt;
+    # the kanji-付け forms are already honest-None through the exact test
+    "ぶつけました", "ぶつけた", "押しつけました", "押しつけた", "叩きつけました", "叩きつけた", "投げつけました", "投げつけた", "突きつけました", "突きつけた", "すりつけました", "すりつけた", "擦りつけました", "擦りつけた", "塗りつけました", "塗りつけた", "打ちつけました", "打ちつけた", "思いつけました", "思いつけた",
+    # X-残す leftover family (`飲み残した`/`書き残した`) — 残した is a drop-wo action, so the
+    # bare compound splits into the inversion `Xを残した` (left the drinking?!) — same class.
+    # the suffix test catches object-drop forms (`パン飲み残した`) automatically
+    "食べ残しました", "食べ残した", "飲み残しました", "飲み残した", "使い残しました", "使い残した", "やり残しました", "やり残した", "書き残しました", "書き残した", "置き残しました", "置き残した", "取り残しました", "取り残した", "見残しました", "見残した", "聞き残しました", "聞き残した", "読み残しました", "読み残した", "言い残しました", "言い残した",
+    # X-返す open class (`取り返した`/`見返した`/`引き返した`) — 返した is a drop-wo action,
+    # so every bare back/return compound splits into the inversion `Xを返した` (returned the
+    # seeing?!). 読み返し/聞き返し were already registered; the class is large but enumerable
+    # for the common verbs — high-frequency everyday entries first
+    "取り返しました", "取り返した", "奪い返しました", "奪い返した", "追い返しました", "追い返した", "送り返しました", "送り返した", "突き返しました", "突き返した", "跳ね返しました", "跳ね返した", "言い返しました", "言い返した", "やり返しました", "やり返した", "借り返しました", "借り返した", "見返しました", "見返した", "買い返しました", "買い返した", "引き返しました", "引き返した", "折り返しました", "折り返した",
+    # X-抜く completion — 食べ抜いた split into `食べを抜いた` (ate the pulling-out?!);
+    # 泳ぎ抜く/走り抜く are already honest-None through other guards
+    "食べ抜きました", "食べ抜いた",
+    # X-出す creation/extraction family (`生み出した`/`作り出した`/`探し出した`) — same split
+    # inversion as the #1235 motion batch; 生み出した/編み出した are high-frequency creation
+    # verbs. the extraction senses (絞り出し/汲み出し) corrupt identically
+    "作り出しました", "作り出した", "生み出しました", "生み出した", "編み出しました", "編み出した", "絞り出しました", "絞り出した", "搾り出しました", "搾り出した", "ひねり出しました", "ひねり出した", "探し出しました", "探し出した", "見つけ出しました", "見つけ出した", "導き出しました", "導き出した", "読み出しました", "読み出した", "汲み出しました", "汲み出した", "くみ出しました", "くみ出した",
+    # X-かけ compound verbs (`話しかけた`/`呼びかけた`/`働きかけた`) — かけた is a drop-wo
+    # action, so the bare compound splits into the inversion `話しをかけた` (hung the talk?!).
+    # genuine object idioms (`声かけた`/`電話かけた` — 声をかける/電話をかける is the canonical
+    # reading) stay correct because 声/電話 are real nouns: the exact concatenation never
+    # matches for them. 話しかけた is high-frequency social speech
+    "話しかけました", "話しかけた", "呼びかけました", "呼びかけた", "問いかけました", "問いかけた", "問い掛けました", "問い掛けた", "働きかけました", "働きかけた", "しかけました", "しかけた", "乗りかけました", "乗りかけた",
+    # residual single compounds — `乗り間違えた` (took the wrong train) split into
+    # `乗りを間違えた` (mistook the riding?!) — same inversion class
+    "乗り間違えました", "乗り間違えた",
+    # X-落とす family (`見落とした`/`取り落とした`) — 落とした is a drop-wo action, so the
+    # bare compound splits into `見を落とした` (dropped the seeing?!). 見落とした (overlooked)
+    # is high-frequency in self-logging. genuine object inputs (`財布落とした` — 財布を落とした
+    # correct) never concatenate exactly, so the guard leaves them intact
+    "見落としました", "見落とした", "聞き落としました", "聞き落とした", "書き落としました", "書き落とした", "言い落としました", "言い落とした", "取り落としました", "取り落とした", "飲み落としました", "飲み落とした", "食べ落としました", "食べ落とした", "押し落としました", "押し落とした", "突き落としました", "突き落とした", "振り落としました", "振り落とした",
+    # residual X-間違え stems not yet covered
+    "やり間違えました", "やり間違えた", "かけ間違えました", "かけ間違えた", "読み違えました", "読み違えた", "数え間違えました", "数え間違えた",
+    # X-届け/X-入れ/盛りつけ families — `聞き届けた` → `聞きを届けた` (delivered the hearing?!),
+    # `仕入れた` → `仕を入れた` (catastrophic — high-frequency business verb), `盛りつけた` →
+    # `盛りをつけた` (attached the serving?!). genuine object inputs (`荷物届けた` — 荷物を
+    # 届けた correct) never concatenate exactly, so the guard leaves them intact
+    "聞き届けました", "聞き届けた", "やり届けました", "やり届けた", "読み届けました", "読み届けた", "見届けました", "見届けた",
+    "書き入れました", "書き入れた", "買い入れました", "買い入れた", "仕入れました", "仕入れた", "迎え入れました", "迎え入れた", "採り入れました", "採り入れた",
+    "盛りつけました", "盛りつけた",
+    # X-通す/X-戻す/X-果たす families — these escape the drop-wo frame entirely because the
+    # suru frame captures them as noun+する (`読み通した` → topic `読み通`) — a non-word key
+    # unreachable by EVERY natural query (even `読み通しの経験は？` denies: the key lacks the
+    # し) while the write acks — the purest write-ack lying class. composite registration
+    # feeds DROP_WO_COMPOUND_ONLY_SET and the suru guard rejects the capture
+    "読み通しました", "読み通した", "食べ通しました", "食べ通した", "飲み通しました", "飲み通した", "使い通しました", "使い通した", "貫き通しました", "貫き通した",
+    "見戻しました", "見戻した", "読み戻しました", "読み戻した", "買い戻しました", "買い戻した", "引き戻しました", "引き戻した", "呼び戻しました", "呼び戻した",
+    "使い果たしました", "使い果たした", "食べ果たしました", "食べ果たした",
+    # X-着く arrival/state compounds (`落ち着いた`/`辿り着いた`) — the ni-drop/movement machinery
+    # inserts に into the compound: `落ち着いた` (calmed down — very high frequency) corrupted
+    # into the nonsense `落ちに着いた`, `辿り着いた` into `辿りに着いた`. the stem is a verb
+    # stem, never a destination
+    "落ち着きました", "落ち着いた", "行き着きました", "行き着いた", "たどり着きました", "たどり着いた", "辿り着きました", "辿り着いた", "寝つきました", "寝ついた", "片付きました", "片付いた", "区切りつきました", "区切りついた",
 )
 DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
 # compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set
@@ -1122,6 +1183,10 @@ OCCURRENCE_COMPOUND_GUARD_SET = frozenset(
     for stem in (
         "立ち上が", "浮き上が", "舞い上が", "持ち上が", "駆け上が", "這い上が", "積み上が", "組み上が",
         "出来上が", "仕上が", "立ち直", "やり終わ", "読み終わ", "食べ終わ", "飲み終わ", "見終わ",
+        # X-上がる cooking/craft completion family (`炊き上がった`/`焼き上がった`): the stem is
+        # a verb stem, never the rising subject — the occurrence split `炊きが上がった` is
+        # semantic nonsense. the intransitive-registration path owns the truthful echo
+        "煮上が", "焼き上が", "干し上が", "揚げ上が", "炒め上が", "蒸し上が", "炊き上が", "沸き上が", "織り上が", "編み上が", "盛り上が",
     )
     for surface in (stem + "った", stem + "りました", stem + "ってない", stem + "っていない")
 )
@@ -1371,6 +1436,25 @@ for kiru_topic, kiru_stem in (("食べ", "食べ"), ("飲み", "飲み"), ("読�
 for redo_topic, redo_stem in (("読み", "読み"), ("見", "見"), ("やり", "やり"), ("書き", "書き"), ("聞き", "聞き"), ("言い", "言い"), ("かけ", "かけ"), ("作り", "作り"), ("張り", "張り"), ("結び", "結び"), ("寝", "寝"), ("編み", "編み"), ("織り", "織り"), ("縫い", "縫い"), ("磨き", "磨き"), ("貼り", "貼り"), ("巻き", "巻き"), ("詰め", "詰め"), ("積み", "積み"), ("並べ", "並べ"), ("打ち", "打ち"), ("削り", "削り"), ("折り", "折り"), ("曲げ", "曲げ"), ("伸ばし", "伸ばし"), ("染め", "染め"), ("煮", "煮"), ("焼き", "焼き"), ("育て", "育て"), ("洗い", "洗い"), ("塗り", "塗り"), ("炊き", "炊き")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直した"] = redo_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直しました"] = redo_topic
+# X-上がる completion compounds (`炊き上がった`/`焼き上がった`): the occurrence frame splits
+# the bare compound into `Xが上がった` — semantic nonsense (the cooking rose?!) behind an ack.
+# the stem is a verb stem, never the rising subject — same register-the-stem design as the
+# redo family: echo verbatim is the truthful completion assertion, composition with duration/
+# companion/time is free. genuine rising subjects (`煙上がった`) are noun topics and untouched
+for agari_topic, agari_stem in (("煮", "煮"), ("焼き", "焼き"), ("干し", "干し"), ("揚げ", "揚げ"), ("炒め", "炒め"), ("蒸し", "蒸し"), ("炊き", "炊き"), ("沸き", "沸き"), ("織り", "織り"), ("編み", "編み"), ("盛り", "盛り")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[agari_stem + "上がった"] = agari_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[agari_stem + "上がりました"] = agari_topic
+# X-着く state/arrival compounds (`落ち着いた`/`辿り着いた`): the ni-drop inversion is guarded
+# honest-None, but these are high-frequency state changes — the stem topic carries the
+# truthful echo (same register-the-stem design as redo/agari). `落ち着き`/`辿り着き` are
+# retrieval-natural enough (`落ち着きの経験は？` reads as a state query)
+# 片付いた is EXCLUDED: home583 pins bare stem-unmapped occurrence verbs (終わった/散らかった/
+# 片付いた/壊れた) as deliberate rejections — subject-unknown state completions whose bare
+# storage the suite contracts against. pin lesson: registration-opening changes must grep
+# the fixture for the surface first
+for tsuku_topic, tsuku_stem in (("落ち着き", "落ち着"), ("辿り着き", "辿り着"), ("たどり着き", "たどり着"), ("行き着き", "行き着"), ("寝つき", "寝つ")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuku_stem + "いた"] = tsuku_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuku_stem + "きました"] = tsuku_topic
 for redo_topic, redo_stem in (("読み", "読み"), ("聞き", "聞き")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返した"] = redo_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返しました"] = redo_topic
@@ -6477,6 +6561,23 @@ def _parse_event_write_impl(content):
             return None
         if drop_wo and (drop_wo.group("topic") + drop_wo.group("action")) in DROP_WO_COMPOUND_GUARD_SET:
             drop_wo = None
+        # object+compound-verb suffix split (`子供寝かしつけた` → topic `子供寝かし`+`つけた`):
+        # the exact test misses because the object noun leads the concatenation, but the tail
+        # still ends inside a registered composite verb — the split surface `子供寝かしをつけた`
+        # inverts putting-the-child-to-bed into attaching something. a real `Xをつけた` object
+        # input never ends in a compound stem (`寝かし`/`言い` are verb stems, not object-noun
+        # tails), so the suffix test keeps the zero-false-positive property. the frame cannot
+        # represent compound-verb events, so honest-None is the truthful target.
+        # the composite verb must be LONGER than the action: when they are equal the frame
+        # captured the whole compound as its action (`アイデア`+`思いついた`) and the parse is
+        # legitimate object+compound — game833 pins those (first-version regression, battery-detected)
+        if drop_wo:
+            drop_wo_concat = drop_wo.group("topic") + drop_wo.group("action")
+            if drop_wo_concat not in DROP_WO_COMPOUND_GUARD_SET and any(
+                len(verb) < len(drop_wo_concat) and len(verb) > len(drop_wo.group("action")) and drop_wo_concat.endswith(verb) and verb.endswith(drop_wo.group("action"))
+                for verb in DROP_WO_COMPOSITE_FRAME_VERBS
+            ):
+                drop_wo = None
         # manner-led compound steal (`たくさん食べ切った` → topic `たくさん食べ`+`切った` —
         # canonical reorder mangles to nonsense `食べをたくさん切った`, inverting the completion
         # compound into a cutting event): the exact concatenation test above misses because the
@@ -6582,6 +6683,13 @@ def _parse_event_write_impl(content):
             # destination 出 + 来た canonicalizes the meaningless `出に来た` behind a false ack.
             # the kanji form has no supported frame (hiragana できた is occurrence-owned), so
             # honest-None beats the inversion
+            ni_drop = None
+        # X-着く/X-行く compound inversion (`落ち着いた` → `落ちに着いた`): the stem is a verb
+        # stem, never a destination — splitting inserts に into a single compound verb and
+        # canonicalizes nonsense (calmed-down becomes arrived-at-the-falling). same exact
+        # concatenation test as the drop-wo guard: a real destination never concatenates
+        # with the movement action into a registered verb
+        if ni_drop and (ni_drop.group("topic") + ni_drop.group("action")) in DROP_WO_COMPOUND_GUARD_SET:
             ni_drop = None
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
             ni_topic_raw = ni_drop.group("topic")

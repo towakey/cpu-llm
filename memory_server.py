@@ -2318,6 +2318,14 @@ def normalize_event_text(content):
     text = re.sub(r"てしまった(?=よ?[。]?$)", "ちゃった", text)
     text = re.sub(r"でしまった(?=よ?[。]?$)", "じゃった", text)
     text = re.sub(r"てしまいました(?=よ?[。]?$)", "ちゃいました", text)
+    # voiced polite completion (`泳いでしまいました`/`読んでしまいました`/`泳いじゃいました`/
+    # `読んじゃいました`) — scan 707: only the unvoiced て-form was covered, so every voiced
+    # polite completion fell honest-None despite being the natural careful-speech shape.
+    # collapse straight to casual past: the ん/い sound-change stems cannot polite-inflect
+    # mechanically, same nuance-loss contract as the casual contractions below
+    text = re.sub(r"でしまいました(?=よ?[。]?$)", "だ", text)
+    text = re.sub(r"んじゃいました(?=よ?[。]?$)", "んだ", text)
+    text = re.sub(r"いじゃいました(?=よ?[。]?$)", "いだ", text)
     # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=よ?[。]?$)", "た", text)
@@ -16081,6 +16089,21 @@ class Handler(BaseHTTPRequestHandler):
                     # are statement openers, not query openers, so they are never in this list
                     if re.search(r"(?:[?？]|っけ|かな|だっけ)\s*$", c):
                         c = strip_trailing_noise(c)
+                        # shimau-completion contractions in queries (`泳いじゃった？`/`泳いでしまった？`/
+                        # `読んじゃいました？`) — scan 708: write-side normalization never runs on the
+                        # query path, so every completion query fell to the fallback while the plain
+                        # event sat in memory. collapse to plain past exactly like normalize_event_text;
+                        # query-shaped gate keeps correction-path ちゃった patterns (loss cancel) intact
+                        c = re.sub(r"てしまった(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"でしまった(?=よ?[?？]$)", "だ", c)
+                        c = re.sub(r"んじゃった(?=よ?[?？]$)", "んだ", c)
+                        c = re.sub(r"いじゃった(?=よ?[?？]$)", "いだ", c)
+                        c = re.sub(r"ちゃった(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"てしまいました(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"でしまいました(?=よ?[?？]$)", "だ", c)
+                        c = re.sub(r"んじゃいました(?=よ?[?？]$)", "んだ", c)
+                        c = re.sub(r"いじゃいました(?=よ?[?？]$)", "いだ", c)
+                        c = re.sub(r"ちゃいました(?=よ?[?？]$)", "た", c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

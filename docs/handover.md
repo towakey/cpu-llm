@@ -23,6 +23,7 @@
 - backlog: ASCII二重感嘆符`見た!!`honest-None——fullwidth`！！`はparseするがASCII double/mixedはwrapper何処かでreject。impl単体はparseするのでwrapper guard依存。honest-Noneでcorruptionではない(scan 576)
 - backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
+- #1358: shimau voiced/polite contraction closure(write `でしまいました`系+query `泳いじゃった？`系)。ai-chat idXXX
 - #1357: query noise normalization(`っけ〜？`/double punctuation等4形closure)。ai-chat id1213
 - #1356: wo-drop object interrogative(`何見た？`高頻度casual shape closure)。ai-chat id1212
 - #1355: 何度 count interrogative normalization(`何度泳いだ？`closure)。ai-chat id1212

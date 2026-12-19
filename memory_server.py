@@ -1773,7 +1773,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|確か|まさか|無理やり|無理矢理|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|たった|わずか|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|確か|まさか|無理やり|無理矢理|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|たった|わずか|また(?!たび|ぎ)|何度も)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -5202,7 +5202,9 @@ def _parse_event_write_impl(content):
     # followed by a verb stem is a question, not an object — without this the progressive/suru
     # frames write it as an event with garbage topic `何` (the #419 contamination class).
     # `何か`/`何を`/`何が` are excluded: indefinite or already covered above
-    if re.search(r"(?<![之])(?:何|なに)(?![かをがにへもん])", stripped_content):
+    # 何度も (repeatedly) is adverbial, not interrogative — the lead-adverb strip canonicalizes
+    # it away like また/ちょっと. the lookahead exemption is scoped to exactly that shape
+    if re.search(r"(?<![之])(?:何|なに)(?![かをがにへもん]|度も)", stripped_content):
         return None
     if EVENT_COUNTER_COMPOUND_RE.search(stripped_content):
         return None

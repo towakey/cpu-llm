@@ -12763,6 +12763,12 @@ print("game1332_prog_q_ok:", game1332_prog_q_ok)
 game1333_planq_ok = srv.parse_experience_casual_query("歯医者の予定ある？") == "歯医者" and srv.parse_experience_casual_query("歯医者の予定ありますか？") == "歯医者"
 print("game1333_planq_ok:", game1333_planq_ok)
 
+#1334 何度も lead adverb strip——interrogative guard collateral修正。
+game1334_nandomo_ok = srv.parse_event_write("昨日何度も泳いだ") == ("泳ぎ", "昨日泳いだ")
+game1334_nandomo_bound_ok = srv.parse_event_write("何食べたの") is None
+print("game1334_nandomo_ok:", game1334_nandomo_ok)
+print("game1334_nandomo_bound_ok:", game1334_nandomo_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24404,6 +24410,8 @@ result = {
     "game1331_adj_ok": game1331_adj_ok,
     "game1332_prog_q_ok": game1332_prog_q_ok,
     "game1333_planq_ok": game1333_planq_ok,
+    "game1334_nandomo_ok": game1334_nandomo_ok,
+    "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,
     "game1330_evalq_bound_ok": game1330_evalq_bound_ok,

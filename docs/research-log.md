@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1393 wh-query CPU-practicality violation修正(100x性能改善)
+
+scaling probeで**本日最重要の実用性defect**発見: `昨日何した？`wh-listing queryが120 eventsで**8057ms**(90 eventsで628ms、super-linear)——CPU実用性違反。profile原因: `chained_intransitive_action_parts`が1queryで22391回呼ばれ、各callが2023 surface linear scan(44M endswith)——`_event_compound_topics_core`/`event_purpose_location_topics`経由の重复呼出し。
+
+修正: 3関数は全てimmutable event文字列のpure関数なのでlru_cache memoize(bounded 16k/32k entries、list返却はcopy化でmutation回避)。結果: wh-query **8057ms→68ms warm/110ms cold(100x+改善)**、topic query 9ms無変化。残costは`topic_for_event`のO(index)scan×22391 callsが主だが、index依存global状態を参照するためmemoize不可(stale結果=correctness violation)——構造的O(n²)listing assemblyは残存するが68msはpersonal memory serverとして実用圏。wh-queryは最自然なquery typeなので本修正は実用性上の意義大。
+
 ## 2026-12-19 matrix closure記録+chain訂正boundary
 
 matrix最終probe: 始め/出し tailのsplit(`泳ぎ始めた`→`泳ぎを始めた`)は**game1178 pinned deliberate design**(inchoativeはdoingをimplyするためecho truthful——pin lesson再確認で触らず)。忘れ/間違え/逃し/かけ/残し tailは#1391/#1392でclosureしmatrix vein完結。新boundary発見: **chain訂正**(`昨日映画を見て寝た`+`いや、走って寝た`)は原本生存+undated replacementの#1276型triple-corruptionだが、chain形状はverb-change machinery対象外——design級backlogとして記録(rush実装せず)。

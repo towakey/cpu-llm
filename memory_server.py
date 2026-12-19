@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
+from functools import lru_cache
 
 import torch
 import torch.nn.functional as F
@@ -3522,6 +3523,12 @@ def chained_intransitive_action_parts(action):
         connected = bool(CHAIN_INTRANSITIVE_CONNECTOR_RE.search(prefix))
         return CHAIN_INTRANSITIVE_ACTION_TOPICS[surface], surface, prefix, connected
     return None
+
+
+# memoized: the suffix scan is a pure function over immutable surfaces, but the wh-listing
+# path invokes it tens of thousands of times per query on the same small event set
+# (8s/query at 120 events — CPU-practicality violation). cache the pure parse results
+chained_intransitive_action_parts = lru_cache(maxsize=32768)(chained_intransitive_action_parts)
 
 
 def transport_compound_chain_parts(parts):
@@ -12870,6 +12877,20 @@ def event_purpose_location_topics(event):
     return topics
 
 
+# memoized like chained_intransitive_action_parts — pure extraction over immutable event
+# strings. list copy on return: callers must not share (and mutate) the cached list
+_event_purpose_location_topics_impl = event_purpose_location_topics
+
+
+@lru_cache(maxsize=16384)
+def _event_purpose_location_topics_cached(event):
+    return tuple(_event_purpose_location_topics_impl(event))
+
+
+def event_purpose_location_topics(event):
+    return list(_event_purpose_location_topics_cached(event))
+
+
 def _event_compound_topics_core(event):
     # habitual surfaces lead with a freq word (`毎日母と映画を見た`) — like the time prefix it
     # is frame metadata, never part of any companion/place/topic noun. strip it for extraction
@@ -13097,6 +13118,18 @@ def _event_compound_topics_core(event):
         if not re.search(r"[でにへをがは、。と]", main_topic):
             topics.append(main_topic)
     return topics
+
+
+_event_compound_topics_core_impl = _event_compound_topics_core
+
+
+@lru_cache(maxsize=16384)
+def _event_compound_topics_core_cached(event):
+    return tuple(_event_compound_topics_core_impl(event))
+
+
+def _event_compound_topics_core(event):
+    return list(_event_compound_topics_core_cached(event))
 
 
 def discourse_time_candidates():

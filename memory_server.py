@@ -3460,6 +3460,24 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "生まれなかった": "生まれた", "生まれませんでした": "生まれました",
 }
 
+# generative negative/positive pairs for every registered intransitive action (scan 804 root
+# cause: scan-fallback verbs' negative surfaces never parsed — intransitive_event_action_parts
+# only recognizes actions in this map, the fourth closed-lexicon gap after #1370/#1372/#1373).
+# forward derivation is deterministic: godan stem-final kana maps to its あ-row negative,
+# vowel-final (ichidan/compound) stems take なかった unchanged; polite is stem+ませんでした.
+# setdefault never overrides the curated entries above (special mappings like 寝れなかった)
+_GODAN_NEGATIVE_TAILS = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}
+for _positive_action, _action_stem in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS.items()):
+    if not _action_stem:
+        continue
+    _negative_tail = _GODAN_NEGATIVE_TAILS.get(_action_stem[-1])
+    _negative_stem = (_action_stem[:-1] + _negative_tail) if _negative_tail else _action_stem
+    if _positive_action.endswith("ました"):
+        INTRANSITIVE_NEGATIVE_TO_POSITIVE.setdefault(_action_stem + "ませんでした", _positive_action)
+    elif _positive_action.endswith(("た", "だ")) and not _positive_action.endswith(("い", "え")):
+        INTRANSITIVE_NEGATIVE_TO_POSITIVE.setdefault(_negative_stem + "なかった", _positive_action)
+del _positive_action, _action_stem, _negative_tail, _negative_stem
+
 
 for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
     INTRANSITIVE_NEGATIVE_TO_POSITIVE[activity_forms[5]] = activity_forms[0]

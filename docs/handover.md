@@ -43,7 +43,7 @@
 - #1363-#1364: explanatory/emphasis strip だ-ending pasts拡張+inverted 何時/何時ごろ+past-attributive experience query lying denial closure(`泳いだの経験は？`——canonical mirror false denial最悪形)。battery131 green。memory: input normalizationはquery-dispatch専用(write pathsは別変数)lesson記録。
 - #1306: daypart connector形——`昨日の夜映画を見た`coverage化(day-scope canonical化設計に整合)。ai-chat #1306/id1191
 - backlog: ASCII二重感嘆符`見た!!`honest-None——fullwidth`！！`はparseするがASCII double/mixedはwrapper何処かでreject。impl単体はparseするのでwrapper guard依存。honest-Noneでcorruptionではない(scan 576)
-- backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
+- (resolved scan 878): week-scope plan query partial recall——scan 571-w1のbacklogだが現行codeで再現せず(4件/chain混合共に全件正解)——plan path一連の修正で無償治癒。検証済みのため除去
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
 - #1362: って-いつ strip+hiragana eval variants。#1361修正(battery127/128 regression経てlookbehind確定)。ai-chat id1214
 - #1361: input-level confirmation strip(plan query `泳ぐよね/かな/っけ/でしょ？` closure)。ai-chat id1214

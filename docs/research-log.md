@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 876-878 記録
+
+scan 876: enumeration(`昨日何した？`/経験は？)全件正解、chain混合compose。scan 877: malformed input——`昨日を見た`等はhonest-None正解だが`昨日泳いだ泳いだ`→`昨日泳いだを泳いだ`junk write/`あああ泳いだ`→`あああを泳いだ`garbage object insertion 2件——garbage-inで低優先backlog。scan 878: **week-scope plan partial recall(scan 571-w1 backlog)が現行codeで再現せず**——4件/chain混合共に全件正解、plan path修正群で無償治癒と確認しhandover解決済み化。
+
 ## 2026-12-19 scan 870-875 記録
 
 scan 870: たり-form plain query honest fallbackは**pinned deliberate design**(line 17955 game1084 chain listing rejection、line 18322 object frame整合)——実装せず。pin lesson確認。`泳ぐつもりだ`future plan開通、`泳ぐつもりだった`past intention write honest-None正解。

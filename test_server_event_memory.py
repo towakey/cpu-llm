@@ -9447,6 +9447,40 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1207 concessive/cause adjunct fusion guard。`かかわらずを雨に泳いだ` nonsense/
+# `雨のためを泳いだ` object insertion/`泳ぐよりを走った` comparative insertionのwrite-ack
+# lying clusterをinput guardでhonest-None化——+`疲れて泳がなかった`の`疲れて泳` stem fusion
+# corruptionはexistence guardのadjunct charset拡張([とで]→[とでて])でroot fixし正索引化。
+import copy as _copy1207
+game1207_saved_index = _copy1207.deepcopy(dict(srv.experience_index))
+game1207_saved_knowledge = _copy1207.deepcopy(dict(srv.knowledge_index))
+game1207_results = []
+for game1207_w in (
+    "昨日雨にもかかわらず泳いだ",
+    "昨日風にも関わらず泳いだ",
+    "昨日雨のため泳いだ",
+    "昨日疲れて泳がなかった",
+    "昨日忙しくて泳がなかった",
+    "昨日泳ぐより走った",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1207_w)
+    game1207_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1207_saved_index)
+srv.knowledge_index.update(game1207_saved_knowledge)
+game1207_ok = all((
+    game1207_results[0] == {},
+    game1207_results[1] == {},
+    game1207_results[2] == {},
+    game1207_results[3] == {"泳ぎ": ["昨日疲れて泳がなかった"]},
+    game1207_results[4] == {"泳ぎ": ["昨日忙しくて泳がなかった"]},
+    game1207_results[5] == {},
+))
+print("game1207_concessive_cause_fusion_ok:", game1207_ok)
+
 #1206 かけて duration conversion。`2時間かけて泳いだ`のhonest-None+
 # `1時間かけて計測館に行った`のjunk key`かけて計測館`fusion corruption——
 # duration-useかけるは時間量詞の後にのみ現れ、verb-use(眼鏡を)と構造判別可能。
@@ -20584,6 +20618,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1207_concessive_cause_fusion_ok": game1207_ok,
     "game1206_kakete_duration_ok": game1206_ok,
     "game1205_mimetic_adverb_ok": game1205_ok,
     "game1204_count_do_fusion_ok": game1204_ok,

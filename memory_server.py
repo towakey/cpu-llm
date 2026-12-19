@@ -14822,16 +14822,6 @@ def parse_future_yesno_plan_query(content):
     adj_strip = re.match(r"^(?:誰と|だれと|どこで|どこに|どこへ)[、]?(?P<rest>.+)$", content)
     if adj_strip and re.search(r"(?:を|に|へ)", adj_strip.group("rest")):
         content = adj_strip.group("rest")
-    # infix when-query (`歯医者はいつ行く？`): the は-marked topic + いつ + future verb
-    # shape never matches the particle-requiring matchers below and falls to the evasive
-    # fallback implying ignorance while the plan exists. the plan echo carries its time,
-    # so rewriting to the particle-marked yes/no body answers the when truthfully —
-    # movement destinations take に, object verbs take を; the verb's own frame decides
-    infix_when = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)はいつ(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:する)?(?:予定)?(?:の)?[?？]", content)
-    if infix_when and infix_when.group("topic") not in ("何", "なに", "誰", "どこ", "いつ"):
-        verb = infix_when.group("verb")
-        particle = "に" if verb in ("行く", "来る", "帰る", "着く", "向かう", "出る", "行きます", "来ます", "帰ります") else "を"
-        content = infix_when.group("topic") + particle + verb + "？"
     content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content)
     # こと-nominalized experience questions (`泳いだことありますか？`): the generic yes/no verb
     # matcher below treats `泳いだことあります` as a verb and owns the input, denying memories

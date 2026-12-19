@@ -12889,12 +12889,6 @@ game1352_dayteach_bound_ok = srv.parse_time_query("犬のこと教えて") is No
 print("game1352_dayteach_ok:", game1352_dayteach_ok)
 print("game1352_dayteach_bound_ok:", game1352_dayteach_bound_ok)
 
-#1353 infix when-query——`歯医者はいつ行く？`のevasive fallback closure。
-game1353_infix_when_ok = srv.parse_future_yesno_plan_query("歯医者はいつ行く？") == (None, "歯医者", "行く") and srv.parse_future_yesno_plan_query("映画はいつ見る？") == (None, "映画", "見る")
-game1353_infix_when_bound_ok = srv.parse_future_yesno_plan_query("歯医者に行く？") == (None, "歯医者", "行く")
-print("game1353_infix_when_ok:", game1353_infix_when_ok)
-print("game1353_infix_when_bound_ok:", game1353_infix_when_bound_ok)
-
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24541,8 +24535,6 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
-    "game1353_infix_when_ok": game1353_infix_when_ok,
-    "game1353_infix_when_bound_ok": game1353_infix_when_bound_ok,
     "game1352_dayteach_ok": game1352_dayteach_ok,
     "game1352_dayteach_bound_ok": game1352_dayteach_bound_ok,
     "game1351_verification_particle_ok": game1351_ok,

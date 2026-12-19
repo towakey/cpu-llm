@@ -6083,7 +6083,7 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 発見: scan 435で全形honest-None gap。episodic memoryは本質的に過去なのでscope語はfilterを追加せず、echo surfaceはdateを担う(いつstripと同じtruthful設計)。
 - 設計: casual query入口で`今までに?|これまでに?|昔は?|前に|過去に`strip——しかし**`昔`形のみ開通**。`前に`/`過去に`/`今まで`形はparse正解(泳ぎ)ながらcasual path上流のroutingで遮断——dispatcher表面分類の問題でwrite contaminationはないことを検証済み(index空維持)。部分開通を正直記録。
 - 検証: event suite 2198+game1266、battery58で合同検証(Saturday artifact除く)。negative control(昔走った→truthful denial)。
-- 境界: `前に`/`過去に`/`今まで`形のrouting解明はdispatcher解析が必要なminor backlog。`昔々`はstrip対象外で正しく非開通。
+- 境界(事後修正): dispatcher仮説は不正確だった——#1268で真のroot(positive parse corruption)解明し完全closure。`昔々`はstrip対象外で正しく非開通。
 
 ## 2026-12-19 #1267: verb-less bare followup query coverage
 
@@ -6092,6 +6092,54 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: verb-lessはstem disambiguationが効かないため、primed event exactly-one要件でresolve——echo surfaceが全adjunctを担うためwh-kind問わずtruthful answer。複数primeは真にambiguousでhonest fallback。何時間/どのくらいもkind追加。
 - 検証: event suite 2199+game1267、battery61で合同検証(Saturday artifact除く)。
 - 境界: multi-event priming時(`昨日何した？`列挙後)はambiguous fallback——kind別filteringは設計級。`その後は？`/`何の映画？`は別shape。
+
+## 2026-12-19 #1268: temporal-scope positive-parse strip(#1266 residual完全closure)
+
+- 問い: #1266でpartialだった`前に`/`過去に`/`今まで` query——dispatcher routing問題と記録したが真のrootは何か。
+- 発見: **記録していた仮説は不正確**——dispatcher遮断ではなくpositive parse corruption: unstripped scope語がfabricated query event(`昨日前に泳いだ`)に埋め込まれverb-matchが全real eventをfilter out。`昔`が開通したのはstrip正しさゆえではなくpositive parseが完全にfailしunfiltered enumerationに落ちた偶然——二つのfailure modeの非対称が謎の正体。#1265の教訓(query ownership preemption)の直後に発見された別種のcomposition-layer failure——extraction正解でもretrieval fabricationでfailする。
+- 設計: temporal-scope stripをpositive query parserにもmirror——#1265のことある strip追加と同じ二層修正pattern。query pipelineの正規化はextraction/retrieval両層で必要という一般構造。
+- 検証: event suite 2200+game1268、battery62 green(Saturday artifact除く)。negative control(前に走った→truthful denial)。
+- 境界: なし——scope-query familyは全形closure。
+
+## 2026-12-19 #1269: adjunct-subset query leniency
+
+- 問い: `昨日母と計測館で泳いだ` memoryに対し`母と泳いだっけ？`(partial adjunct query)は届くか——natural partial-recall shape。
+- 発見: scan 440で**高頻度query面lying class**——adjunct slot strict比較が`母と`≠`母と計測館で`でreject。full adjunct queryやplace-only queryは開通していたため、companion-only partialのみfailする非対称。userは全adjunctを覚えて聞かないのが自然なので影響大。
+- 設計: adjunctをparticle-terminated chunkに分割しquery chunksがevent chunksの順序保持subsetならmatch——`母と計測館で泳いだ`はまさに母と泳ぐことなのでtruthful。逆方向(queryがeventに無いadjunctを名指し)は正しくreject維持——検証: 父と→honest fallback、bare/exact無傷。
+- 検証: event suite 2201+game1269、battery63 green(Saturday artifact除く)。
+- 境界: quantity chunkはslot比較の既存quantity armと併存。object eventsのadjunct subsetは別経路(object slot semantics)で未検証——intransitive中心の検証。
+
+## 2026-12-19 #1270: progressive-query plan preemption guard
+
+- 問い: `毎日泳いでる` memoryに対し`泳いでる？`は届くか——最自然なhabitual確認形。
+- 発見: scan 442で**plan preemption class第三弾**——`泳いでる`は`る`で終わるためgeneric yes/no plan matcherが辞書形未来動詞として捕捉し`その予定は覚えていません`でownership——habitual/progressive memory全否定のlying class。#1265(ことある)と全く同じownership-preemption構造。加えてfull form`泳いでいる`はprogressive tableに未登録でextraction自体がNone。
+- 設計: progressive endings(`てる/ている/でる/でいる`等)で終わるqueryをplan matcherがrefuse——progressiveは現在進行で未来planと両立しない構造判別、zero false positive。extraction側はtableにfull-form追加。
+- 検証: event suite 2202+game1270、battery63 green(Saturday artifact除く)。plan query(`映画を見る？`)無退行、negative control(走ってる→truthful denial)。
+- 境界: full-form`泳いでいる`はextraction開通したがretrieval(positive parse fabrication)が未対応でhonest-None——lyingなし、minor backlog。`泳いでますか`polite progressiveも同じくhonest-None。`泳いでない？`negative queryは既存経路で正解。
+
+## 2026-12-19 #1271: duration-interrogative count ownership
+
+- 問い: `何時間泳いだ？`/`合計何時間泳いだ？`は正しくenumerationに届くか。
+- 発見: scan 445で**二層misrouting**——(1)verb-clock frame(`何時に起きる？`用)が`何時間走った`の`間走った`をbodyとして捕捉し無関係memoryをfalse echo——query面最悪のlying形、(2)`合計`leadがtemporal parserで`合計間`fake topic denial化。plain `何時間`は別経路で偶然正解していたため潜伏。
+- 設計: duration interrogatives(何時間/何分/何日間)をcount parser object_counterに追加しtruthful enumeration所有化+clock regex 3箇所に`何時(?!間|分)`lookahead+`合計`lead stripをcount/temporal両parserに。ownership明確化の#1265/#1270と同じpreemption修正pattern——query ownershipの境界は常に構造判別で。
+- 検証: event suite 2203+game1271、battery63 green(Saturday artifact除く)。clock query(`何時に起きる？`)無退行、absent topic truthful denial。
+- 境界: `泳いだ回数は？`/`何日泳いだ？`変種はhonest-None残件。exact numeric aggregation(合計30分+1時間=1.5時間等)は設計外のまま——truthful enumeration delegation維持。
+
+## 2026-12-19 #1272: desire/obligation yes/no denial ownership
+
+- 問い: `映画を見たい？`(desire memory無し)はtruthfulにdenialされるか。
+- 発見: scan 446で**query面最悪のlying形**——desire/obligation yes/no branchはinputをownershipするがmemory無しの場合replyを設定せず、in-coverage shapeがneural fallbackに落下しgarbage生成(`レに��伝好鳥��です`)していた。parser architectureの前提(parserがownershipした入力は必ずparserが答える)の violation。
+- 設計: 両branchにtruthful denial追加(`その希望はまだ覚えていません`/`そのやることはまだ覚えていません`)+`たいの？`variantをownership regexに。教訓: ownershipを取るconditional branchは全経路でreplyを設定するかdenialで閉じる義務がある——branch auditの対象。
+- 検証: event suite 2204+game1272、battery64 green(Saturday artifact除く)。echo経路無退行。
+- 境界: `何かしたい？`等のopen inventory変種はDESIRE_QUERY_RE側のcoverage。他のownership branchに同型holeが無いかはaudit backlog。
+
+## 2026-12-19 #1273: experience-existence plan preemption guard
+
+- 問い: #1262残件`泳いだ経験ある？`はなぜ`その予定`denialになるか。
+- 発見: **ownership-preemption class第四弾**——`ある`が`る`で終わるためgeneric yes/no plan matcherが未来動詞として捕捉。#1265(ことある)/#1270(progressive)と同じ構造だが、こちらは`明日会議ある？`がlegitimate plan-existence queryという罠——blanket guardは正しいqueryを壊す。`経験`markingのある形のみrefuseする構造判別で両立。
+- 設計: `経験(?:は)?(?:が)?(?:ある|あります|ない)`で終わるqueryをplan matcherがrefuse。preemption解消後はextraction(泳ぎ)が正しくtopic enumerationに届き無償開通——query pipelineの正規化はownershipさえ正しければ後段が動く例。
+- 検証: event suite 2205+game1273、battery64 green(Saturday artifact除く)。plan existence query無退行、absent topic truthful denial。
+- 境界: noun-possessive`泳ぎの経験ある？`はextraction未対応でhonest-None。`経験したことある？`等の複合変種未検証。preemption classの監査: plan matcherの`る`捕捉は今後も新種が出うる——構造判別guardを都度追加する設計。
 
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 

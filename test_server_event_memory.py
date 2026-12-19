@@ -11160,6 +11160,182 @@ game1267_ok = all((
 assert isinstance(game1267_ok, bool)
 print("game1267_verbless_followup_ok:", game1267_ok)
 
+# #1268: temporal-scope positive-parse strip — the #1266 residual root: unstripped scope
+# words embedded in the fabricated query event (`昨日前に泳いだ`) and the verb-match filtered
+# out every real event. `昔` escaped only because its positive parse failed entirely. same
+# strip mirrored into the positive query parser — full closure of the scope-query family
+import copy as _copy1268
+game1268_saved_index = _copy1268.deepcopy(dict(srv.experience_index))
+game1268_saved_knowledge = _copy1268.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+game1268_a = post("前に泳いだ？")
+game1268_b = post("過去に泳いだ？")
+game1268_c = post("今まで泳いだことある？")
+game1268_d = post("今までに泳いだ？")
+game1268_e = post("前に走った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1268_saved_index)
+srv.knowledge_index.update(game1268_saved_knowledge)
+game1268_ok = all((
+    game1268_a == "昨日泳いだ。",
+    game1268_b == "昨日泳いだ。",
+    game1268_c == "昨日泳いだ。",
+    game1268_d == "昨日泳いだ。",
+    game1268_e == "走りの経験はまだ覚えていません。",
+))
+assert isinstance(game1268_ok, bool)
+print("game1268_temporal_scope_full_ok:", game1268_ok)
+
+# #1269: adjunct-subset query leniency — `昨日母と計測館で泳いだ` stored, `母と泳いだっけ？`
+# queried: the adjunct-slot strict comparison rejected because the event chain carries MORE
+# adjuncts than the query names — the natural partial-recall shape denied memories that
+# exist (query-side lying class, high frequency). query adjuncts verify a subset of the
+# stored chain; the reverse direction correctly stays rejected (unverified companion)
+import copy as _copy1269
+game1269_saved_index = _copy1269.deepcopy(dict(srv.experience_index))
+game1269_saved_knowledge = _copy1269.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館で泳いだ")
+game1269_a = post("昨日母と泳いだ？")
+game1269_b = post("母と泳いだっけ？")
+game1269_c = post("計測館で泳いだ？")
+game1269_d = post("父と泳いだ？")
+game1269_e = post("母と計測館で泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1269_saved_index)
+srv.knowledge_index.update(game1269_saved_knowledge)
+game1269_ok = all((
+    game1269_a == "昨日母と計測館で泳いだ。",
+    game1269_b == "昨日母と計測館で泳いだ。",
+    game1269_c == "昨日母と計測館で泳いだ。",
+    game1269_d.startswith("すみません"),
+    game1269_e == "昨日母と計測館で泳いだ。",
+))
+assert isinstance(game1269_ok, bool)
+print("game1269_adjunct_subset_query_ok:", game1269_ok)
+
+# #1270: progressive-query plan preemption guard — `泳いでる？` ends in る, so the generic
+# yes/no plan matcher captured it as a dictionary-form future verb and owned the input with
+# plan vocabulary (`その予定は覚えていません`) — denying habitual/progressive memories that
+# exist (same ownership-preemption class as #1265). progressive aspect is never a future
+# plan. full-form ている extraction added; its retrieval stays honest-None (boundary)
+import copy as _copy1270
+game1270_saved_index = _copy1270.deepcopy(dict(srv.experience_index))
+game1270_saved_knowledge = _copy1270.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("毎日泳いでる")
+post("明日映画を見る")
+game1270_a = post("泳いでる？")
+game1270_b = post("毎日泳いでる？")
+game1270_c = post("映画を見る？")
+game1270_d = post("走ってる？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1270_saved_index)
+srv.knowledge_index.update(game1270_saved_knowledge)
+game1270_ok = all((
+    game1270_a == "毎日泳いでる。",
+    game1270_b == "毎日泳いでる。",
+    game1270_c == "はい。明日映画を見る予定。",
+    game1270_d == "走りの経験はまだ覚えていません。",
+))
+assert isinstance(game1270_ok, bool)
+print("game1270_progressive_preemption_guard_ok:", game1270_ok)
+
+# #1271: duration-interrogative count ownership — `何時間泳いだ？`/`合計何時間泳いだ？` ask
+# how LONG, but the verb-clock frame (`何時に起きる？`) captured `間泳いだ` as a garbage body
+# (false echo of unrelated memories!) and `合計` leads fused into garbage topic denials.
+# duration interrogatives join the count parser's truthful enumeration; clock unaffected
+import copy as _copy1271
+game1271_saved_index = _copy1271.deepcopy(dict(srv.experience_index))
+game1271_saved_knowledge = _copy1271.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日1時間泳いだ")
+post("明日10時に起きる")
+game1271_a = post("何時間泳いだ？")
+game1271_b = post("合計何時間泳いだ？")
+game1271_c = post("何分泳いだ？")
+game1271_d = post("何時間走った？")
+game1271_e = post("何時に起きる？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1271_saved_index)
+srv.knowledge_index.update(game1271_saved_knowledge)
+game1271_ok = all((
+    game1271_a == "昨日1時間泳いだ。",
+    game1271_b == "昨日1時間泳いだ。",
+    game1271_c == "昨日1時間泳いだ。",
+    game1271_d == "走りの経験はまだ覚えていません。",
+    game1271_e == "明日10時に起きる予定。",
+))
+assert isinstance(game1271_ok, bool)
+print("game1271_duration_interrogative_ok:", game1271_ok)
+
+# #1272: desire/obligation yes/no denial ownership — `映画を見たい？` matched the desire
+# branch and was OWNED, but with no matching memory the branch set no reply at all and the
+# input fell through to the neural fallback, which generated garbage text (`レに��伝好鳥��`)
+# for an in-coverage shape — the worst query-side lying form. truthful denials close both
+# the desire and obligation branches; `たいの？` variant joins the ownership regex
+import copy as _copy1272
+game1272_saved_index = _copy1272.deepcopy(dict(srv.experience_index))
+game1272_saved_knowledge = _copy1272.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("泳ぎたい")
+post("牛乳を買わなきゃ")
+game1272_a = post("泳ぎたいの？")
+game1272_b = post("映画を見たい？")
+game1272_c = post("牛乳買わなきゃ？")
+game1272_d = post("パンを買わなきゃ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1272_saved_index)
+srv.knowledge_index.update(game1272_saved_knowledge)
+game1272_ok = all((
+    game1272_a == "泳ぎたい。",
+    game1272_b == "その希望はまだ覚えていません。",
+    game1272_c == "牛乳を買わなきゃ。",
+    game1272_d == "そのやることはまだ覚えていません。",
+))
+assert isinstance(game1272_ok, bool)
+print("game1272_desire_obligation_denial_ok:", game1272_ok)
+
+# #1273: experience-existence plan preemption guard — `泳いだ経験ある？` (#1262 residual):
+# ある ends in る, so the generic yes/no plan matcher captured it as a future verb and owned
+# the input with plan vocabulary — the fourth instance of the ownership-preemption class.
+# `明日会議ある？` IS a legitimate plan-existence query and must not be guarded: only the
+# 経験-marked shape refuses. noun-possessive `泳ぎの経験ある？` stays honest-None (boundary)
+import copy as _copy1273
+game1273_saved_index = _copy1273.deepcopy(dict(srv.experience_index))
+game1273_saved_knowledge = _copy1273.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+post("明日会議がある")
+game1273_a = post("泳いだ経験ある？")
+game1273_b = post("泳いだ経験はある？")
+game1273_c = post("走った経験ある？")
+game1273_d = post("明日会議ある？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1273_saved_index)
+srv.knowledge_index.update(game1273_saved_knowledge)
+game1273_ok = all((
+    game1273_a == "昨日泳いだ。",
+    game1273_b == "昨日泳いだ。",
+    game1273_c == "走りの経験はまだ覚えていません。",
+    game1273_d == "はい。明日会議がある。",
+))
+assert isinstance(game1273_ok, bool)
+print("game1273_experience_existence_guard_ok:", game1273_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22740,6 +22916,12 @@ result = {
     "game1265_kotoaru_variants_ok": game1265_ok,
     "game1266_temporal_scope_query_ok": game1266_ok,
     "game1267_verbless_followup_ok": game1267_ok,
+    "game1268_temporal_scope_full_ok": game1268_ok,
+    "game1269_adjunct_subset_query_ok": game1269_ok,
+    "game1270_progressive_preemption_guard_ok": game1270_ok,
+    "game1271_duration_interrogative_ok": game1271_ok,
+    "game1272_desire_obligation_denial_ok": game1272_ok,
+    "game1273_experience_existence_guard_ok": game1273_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

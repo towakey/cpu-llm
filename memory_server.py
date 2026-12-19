@@ -1476,6 +1476,10 @@ for _prog_form, _prog_stem in list(EVENT_INTRANSITIVE_PROGRESSIVE.items()):
         # map, no segmentation oracle involved
         _present = _prog_form.replace("ていた", "てる").replace("でいた", "でる")
         EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_present, _prog_stem)
+        # full-form present progressive (`泳いでいる`/`走っている`): same aspect, uncontracted —
+        # without these the full-form query extracted no topic while the contraction answered
+        _present_full = _prog_form.replace("ていた", "ている").replace("でいた", "でいる")
+        EVENT_INTRANSITIVE_PROGRESSIVE.setdefault(_present_full, _prog_stem)
 EVENT_INTRANSITIVE_ACTION_TOPICS.update(EVENT_INTRANSITIVE_PROGRESSIVE)
 
 # negative completion (`まだ寝てない`/`まだ食べていない`): the event did not happen yet.
@@ -13338,6 +13342,11 @@ def parse_positive_casual_event_query(content):
     # the raw surface and the ありますか tail defeats it, filtering out events that exist (the
     # plan-denial mystery of #1265: parse correct, retrieval empty). same normalization here
     content = re.sub(r"こと(?:あります|あるの|ない)(?:か)?[?？]?$", "ことある？", content)
+    # temporal-scope leads (`前に`/`過去に`/`今まで`): unstripped, the scope word embeds in the
+    # fabricated query event (`昨日前に泳いだ`) and the verb-match filters out every real event
+    # — the denial mechanism behind the #1266 residual. `昔` escaped only because its positive
+    # parse failed entirely (unfiltered enumeration). same strip as the topic-extraction path
+    content = re.sub(r"^(?:今までに?|これまでに?|昔は?|前に|過去に)[、]?", "", content)
     # polite past queries (`映画を見ましたか`): reverse-map the polite verb to its casual sibling
     # through the lexicon-validated pairs — the write side accepts polite register, so the query
     # side must meet it. unmapped verbs stay honest-None rather than risk a wrong-form query
@@ -13730,7 +13739,31 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         and strip_habitual_object(query_parts[0])
         and strip_habitual_object(query_parts[0]) == strip_habitual_object(event_parts[0])
     )
-    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match and not freq_object_pair and not habitual_object_match:
+    # adjunct-subset leniency: query adjuncts verify a SUBSET of the stored adjunct chain —
+    # `母と計測館で泳いだ` IS swimming with mom, so `母と泳いだ？` must not be denied (the
+    # natural partial-recall shape: users rarely remember every adjunct). chunks are particle-
+    # terminated adjunct units, so subset matching never crosses an object boundary. the
+    # reverse direction (query names an adjunct the event lacks) correctly stays rejected —
+    # the event does not verify that companion/place
+    def adjunct_chunk_list(adjunct_text):
+        return re.findall(r"[^をはがにへでとて、。]{1,10}(?:に|で|と|へ)|[0-9０-９一二三四五六七八九十]+(?:時間|分|回)", adjunct_text or "")
+    query_adjunct_chunks = adjunct_chunk_list(query_parts[0])
+    event_adjunct_chunks = adjunct_chunk_list(event_parts[0])
+    adjunct_subset_match = bool(query_adjunct_chunks) and len(query_adjunct_chunks) < len(event_adjunct_chunks) or (bool(query_adjunct_chunks) and query_adjunct_chunks != event_adjunct_chunks)
+    if adjunct_subset_match:
+        scan_pos = 0
+        for chunk in query_adjunct_chunks:
+            found = False
+            while scan_pos < len(event_adjunct_chunks):
+                if event_adjunct_chunks[scan_pos] == chunk:
+                    found = True
+                    scan_pos += 1
+                    break
+                scan_pos += 1
+            if not found:
+                adjunct_subset_match = False
+                break
+    if query_parts[0] and event_parts[0] != query_parts[0] and not object_suffix_match and not freq_object_pair and not habitual_object_match and not adjunct_subset_match:
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
         # contradict the stored quantity — the surface answer shows the truth either way, while
         # a hard rejection denies experiences that exist (lying class)
@@ -13811,6 +13844,11 @@ ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこ�
 
 
 def parse_count_experience_query(content):
+    # aggregate lead `合計何時間泳いだ？`: the user asks the same amount question with an
+    # aggregation framing — unstripped, the temporal parser fuses `合計`+`間` into a garbage
+    # topic denial while the counted memory exists. exact aggregation is unsupported by
+    # design; strip and delegate to the same truthful enumeration
+    content = re.sub(r"^合計(?=何|どの|どれ|いくつ)", "", content.strip())
     # `何回XをVた？` asks about past counts; the memory answer is the topic's canonical
     # counted surfaces, identical to the topic-experience answer, so strip and delegate
     match = COUNT_EXPERIENCE_QUERY_LEAD_RE.match(content)
@@ -13839,7 +13877,7 @@ def parse_count_experience_query(content):
     # canonical surfaces themselves carry the answer (`リンゴを3個食べた`), so rewrite to the
     # plain experience query rather than fabricating a `何個リンゴ` topic denial
     # どのくらい/どれくらい + duration units are amount interrogatives — same truthful delegation: the canonical surface carries its quantity
-    object_counter = r"(?:いくつ|何個|何杯|何冊|何枚|何本|何曲|何種類|何グラム|何キログラム|何リットル|何ミリリットル|何ページ|何カロリー|何キロカロリー|何メートル|何キロメートル|何キロ|どのくらい|どれくらい|どのぐらい|どれぐらい)"
+    object_counter = r"(?:いくつ|何個|何杯|何冊|何枚|何本|何曲|何種類|何グラム|何キログラム|何リットル|何ミリリットル|何ページ|何カロリー|何キロカロリー|何メートル|何キロメートル|何キロ|何時間|何分|何日間|どのくらい|どれくらい|どのぐらい|どれぐらい)"
     lead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?P<count>" + object_counter + r")(?:の)?(?P<rest>[^？]{1,15}?)[?？]", content.strip())
     if lead and lead.group("rest"):
         return parse_experience_casual_query((lead.group("time") or "") + lead.group("rest") + "？")
@@ -13867,6 +13905,10 @@ WHEN_QUERY_INVERTED_RE = re.compile(r"^(?!いつ)(?P<body>.+?)(?:のは|は|の)
 def parse_temporal_experience_query(content):
     if future_time_past_tense_query(content):
         return None
+    # aggregate lead `合計何時間泳いだ？`: unstripped, the 何 time arm consumes 何時 and fuses
+    # `合計`+`間` into a garbage topic denial while the counted memory exists. same strip as
+    # the count parser — the composition passes the original content to every parser
+    content = re.sub(r"^合計(?=何|どの|どれ|いくつ)", "", content.strip())
     # `いつ映画を見た？` asks when; the answer is the topic's events, which already carry
     # their time surfaces, so strip the いつ lead and treat it as an experience query.
     # いつも/いつか are different words, not the when-question lead
@@ -13955,7 +13997,7 @@ def parse_temporal_experience_query(content):
             content = content + "？"
         if re.search(r"(?:っけ(?:か)?|かな|かしら)？$", content):
             content = re.sub(r"(?:っけ(?:か)?|かな|かしら)？$", "？", content)
-    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?!間|分)(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
     if clock and clock.group("body"):
         head = (clock.group("head") or "").strip()
         body = head + clock.group("body")
@@ -14012,7 +14054,7 @@ def casual_structured_query_body(content):
     verbless = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)いつ(?:だっけ|っけ|ですか|かな)?[?？]", content.strip())
     if verbless:
         return verbless.group("topic") + "？"
-    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    clock = re.fullmatch(r"(?P<head>^[^をはが？\s、。]{0,15}?)?何時(?!間|分)(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
     if clock and clock.group("body"):
         head = (clock.group("head") or "").strip()
         parsed_clock = parse_event_write(head + clock.group("body"))
@@ -14045,7 +14087,10 @@ def parse_clock_query(content):
     # path to `その予定は覚えていません` while the plan exists (misleading denial). resolve
     # the body through the write frame for the exact same topic derivation; unparseable
     # bodies return None and fall through unchanged
-    verb_clock = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?何時(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
+    # 何時間/何分 are duration interrogatives (`何時間泳いだ？` asks how LONG, not at what
+    # o'clock) — the count parser owns them with truthful enumeration. without the lookahead
+    # the verb-clock frame captured `間泳いだ` as a garbage body and misrouted the query
+    verb_clock = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?:は)?何時(?!間|分)(?:に)?(?P<body>[^？\s]{2,20}?)(?:の)?[?？]", content.strip())
     if verb_clock:
         body = (verb_clock.group("time") or "") + verb_clock.group("body")
         parsed = parse_event_write(body)
@@ -14162,6 +14207,19 @@ def parse_future_yesno_plan_query(content):
     # that exist with plan vocabulary (the #1265 root cause). experience queries belong to
     # the casual-event path — refuse them here
     if re.search(r"(?:た|だ|ました)こと(?:は|が)?(?:ある|あります|ない)", content):
+        return None
+    # experience-existence queries (`泳いだ経験ある？`/`泳ぎの経験はある？`): ある ends in る,
+    # so the generic matcher captures it as a future verb and owns the input with plan
+    # vocabulary — denying experience memories that exist. an experience question is never
+    # a future plan — same ownership-preemption design as the ことある guard
+    if re.search(r"経験(?:は)?(?:が)?(?:ある|あります|ない)(?:か)?[?？]?$", content):
+        return None
+    # progressive queries (`泳いでる？`/`映画見てる？`): the generic yes/no matcher below ends
+    # verbs at dictionary-form る, so a progressive surface (`泳いでる` ends in る!) is captured
+    # as a future plan and owned with plan vocabulary — denying habitual/progressive memories
+    # that exist. progressive aspect is present/ongoing, never a future plan — refuse here,
+    # same ownership-preemption design as the ことある guard above
+    if re.search(r"(?:てる|ている|てます|ています|でる|でいる|でます|でいます|してる|している)(?:か)?[?？]?$", content):
         return None
     polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
     if polite_terminal:
@@ -15364,19 +15422,23 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = compressed_listing_text([event for _order, _topic, event in desire_rows])
                         else:
                             unknown_reply = "やりたいことはまだ覚えていません。"
-                    elif re.search(r"たい(?:なあ|な)?(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):
+                    elif re.search(r"たい(?:なあ|な)?(?:の)?(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:の)?(?:か)?[?？]$", "", c.strip())):
                         # desire yes/no query (`沖縄行きたい？`): the write frame stores the wish
                         # verbatim indexed under its object/stem topic, but no query shape ever
                         # reached it — the memory was invisible even to its own verbatim query,
                         # a write-ack lying class. reparse the query body through the write frame
                         # to reuse the exact same topic derivation, then echo the topic's desire
                         # surfaces verbatim. non-desire events of the topic stay out: a wish query
-                        # answered by an unrelated past event would mislead
-                        desire_parse = parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip()))
+                        # answered by an unrelated past event would mislead. without a denial the
+                        # owned-but-unanswered input fell through to the neural fallback, which
+                        # generated garbage text for in-coverage shapes — truthfully deny instead
+                        desire_parse = parse_event_write(re.sub(r"(?:の)?(?:か)?[?？]$", "", c.strip()))
                         desire_topic_events = experience_index.get(desire_parse[0], [])
                         desire_matches = [event for event in desire_topic_events if re.search(r"たい(?:なあ|な)?$", event)]
                         if desire_matches:
                             unknown_reply = chr(10).join(desire_matches) + "。"
+                        else:
+                            unknown_reply = "その希望はまだ覚えていません。"
                     elif re.search(r"(?:なきゃ|ないといけない|ないと)(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):
                         # obligation yes/no query (`牛乳買わなきゃ？`): same write-ack lying class
                         # as the desire shape above — the nakya frame stores the pending task
@@ -15387,6 +15449,10 @@ class Handler(BaseHTTPRequestHandler):
                         obligation_matches = [event for event in obligation_topic_events if re.search(r"(?:なきゃ|ないといけない|ないと)$", event)]
                         if obligation_matches:
                             unknown_reply = chr(10).join(obligation_matches) + "。"
+                        else:
+                            # same neural-garbage hole as the desire branch above: owned but
+                            # unanswered inputs fell through to garbage generation
+                            unknown_reply = "そのやることはまだ覚えていません。"
                     elif all_plans_match:
                         plan_rows = all_future_plan_items()
                         unknown_reply = all_future_plan_answer(plan_rows)

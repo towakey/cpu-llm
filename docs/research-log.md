@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 matrix closure記録+chain訂正boundary
+
+matrix最終probe: 始め/出し tailのsplit(`泳ぎ始めた`→`泳ぎを始めた`)は**game1178 pinned deliberate design**(inchoativeはdoingをimplyするためecho truthful——pin lesson再確認で触らず)。忘れ/間違え/逃し/かけ/残し tailは#1391/#1392でclosureしmatrix vein完結。新boundary発見: **chain訂正**(`昨日映画を見て寝た`+`いや、走って寝た`)は原本生存+undated replacementの#1276型triple-corruptionだが、chain形状はverb-change machinery対象外——design級backlogとして記録(rush実装せず)。
+
 ## 2026-12-19 #1392 compound tail guard extension(逃し/かけ/残し)
 
 #1391のmatrix拡張probeで発見: 逃した/かけた/残した tailでも同型systematic corruption 26件(stem×tail)——`やり逃した`→`やりを逃した`、`寝かけた`→`寝をかけた`。pin確認: `食べかけた`/`言いかけた`/`話しかけた`は既にpinned None(game1244は{} assertion——登録はintransitive listにあるがwrite path rejectionが意図的設計)なのでguard tail拡張はpin整合。object idiom(`声かけた`/`電話かけた`)無傷。battery167で#1391 GREEN検証済み(bools 2305、false 6はdocumented環境artifact同一セット)。

@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 893-898 収束確認
+
+scan 893: discourse anaphora——`いつだっけ？`開通、`それはいつ？`/`どうだった？`/`他には？`はdiscourse machinery design級。scan 894: fuzz 120 random inputs zero errors/crash。scan 895: persistence across restart正解。scan 896: honorific(decision/expectation/benefactive)全て正解かhonest境界——`ご覧`三人称保守的正解、`見てもらった`echo正解。scan 897: numeric/time edge全正解(1時間半/composite 165分conversion/15時半/10回)。scan 898: eval×aspectual compose、chain verb-change訂正はdocumented semantic ambiguity、dated chain query reconsolidation正解。**全vein収束——新規corruption/lying class発見ゼロ、残件は全てdocumented design級boundary**。
+
 ## 2026-12-19 scan 891-892記録
 
 scan 891: multi-sentence input(`。`/`！`split)開通——複数event正索引echo正解。`食べた。美味かった`のeval連結はhonest-None境界。scan 892: **300 events realistic diverse dataで5-7ms/query**——prefilter有効でscan cost線形緩和、CPU実用性確実に維持(#1388効果の実測確認)。

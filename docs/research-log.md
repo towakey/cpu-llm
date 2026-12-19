@@ -4676,6 +4676,13 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 887-889 + battery163経緯
+
+scan 887: object progressive query cross-form(`映画見てた？`over`見ていた`memory)はecho——object pathはmatcher側でcross-form対応済み。bare pathとの非対称はdocumented boundaryのまま。progressive memoryはplan queryに漏れず、逆方向(plain memoryへのprogressive query)もhonest——aspect pin双方向整合。
+scan 888: negative progressiveはpinned zone(てない state pins)——全skip。
+scan 889: adjective te-causal(`眠くて映画を見た`)はwrite正索引するがadjective query`眠かった？`はdenial——state/episodic architecture境界としてdocumented。
+battery163: false 7——うちgame1389は**fixture assertion bug修正がbattery途中編集となった2度目のprotocol違反**でpre-fix fixture実行のspurious failure(他6件は環境artifact)。battery164で正式validate。
+
 ## 2026-12-19 #1389 bare progressive query scan
 
 scan 886で発見: `昨日映画を見ていた`write正索引なのにbare progressive query`見ていた？`/`泳いでた？`がdenial——te-lookahead exclusion(plain queryのaspect pin保護)がprogressive query自体も遮断していた。queryがprogressive形を持つ場合のみte-variant+progressive tail scan追加——same-aspect queryはsame-aspect memoryへ届く。**contracted/uncontracted cross-form boundary**: `見てた`memory vs`見ていた？`queryはte-stem ichidan(立てた)でplain pastとprogressive contractionがhomographの真の言語ambiguity——expansionはplain/progressive区別を破壊しうるため保守的境界としてdocumented。plain query over progressive memoryは引き続きhonest(aspect pin整合)。

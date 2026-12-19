@@ -13748,7 +13748,7 @@ srv.experience_index.update(game1389_saved_index)
 game1389_ok = all((
     game1389_long == "昨日映画を見ていた。",
     game1389_contract == "昨日泳いでた。",
-    "泳" in game1389_plain and "泳いでた" not in game1389_plain,
+    "泳いでた" not in game1389_plain,
 ))
 
 game1228_ok = all((

@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 724-729
+
+scan 724 fact queries: `誕生日っていつ？`がgarbage-denial lying class(quotative-って未strip)——#1362候補。`なに/なんだっけ`familyは基盤未対応でdesign backlog。scan 725 eval queries: `おもしろかった`hiragana variant不通(kanjiのみ登録の非対称)——#1363候補、`どうだった`bare anaphoraはdesign級。scan 726 desire queries: `泳ぎたいんだよね`系んだ-familyは動詞lexicon必須の複雑性でdesign backlog。scan 727 daypart writesはpinned territory確認(touch不可)。scan 728 polite writes全correct、bare-verb object query(`食べた？`/`見た？`)はeuphony非推导で**最大のdesign-level残件**と確定——ichidan partial coverage可能だがgodan逆写像不可、backlog最上位に記載。scan 729 frequency queries(`週何回泳ぐ？`)はfrequency-semantics design級。
+
 ## 2026-12-17 #1361 input-level confirmation strip
 
 **battery127 regression記録**: 初版は2バグで4件regression——(1)っけ input-stripはinverted when-query/fact verificationがdownstreamで要求する構造(14633 comment明記)を破壊、pin lesson 17として即revert、(2)だよね/だよな alternationが過去形のだを食う形態素誤り(`泳いだよね`→`泳い`mangling——だろ-stripと同じ罠)。修正: っけは一切stripしない、よね/よなはだを食わない形に。っけ付きplan queryはparser-local stripで個別対応(parse_future_yesno_plan_query内——input-levelは不可能のため局所化、distributed-strip lessonの例外として正当化コメント)。

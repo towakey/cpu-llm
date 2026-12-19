@@ -6503,6 +6503,10 @@ scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を�
 
 scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
 
+## 2026-12-17 scan 618
+
+when/clock queries: `何時に起きた？`/`いつ映画を見た？`/`映画を見たのいつ？`全て正解。`起きたの何時？`(inverted interrogative)はplan-frame denial——misleading framingだがcontent lie ではない、稀形のためbacklog。
+
 ## 2026-12-17 scan 614-617
 
 - scan 614 progressive-polite matrix: #1338修正後の全variant(ています/てます/でいます/でます)×全stable verb開通——verbatim echo確認

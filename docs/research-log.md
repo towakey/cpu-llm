@@ -6507,6 +6507,12 @@ scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を�
 
 scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——companion lexiconがperson限定でanimal companion未対応。pet-owner self-loggingはprimary use caseで、`と`positionはanimacy非依存のaccompaniment marker。pin-check済み(animal companion pin無し)。実装: EVENT_COMPANION_WORDSに犬/猫/愛犬/愛猫/ペット/わんこ追加——canonical reorder(`昨日犬と公園で遊んだ`)も正しくcompose。scan 622のobject-led授受form(`餌を猫にあげた`)や`連れて行った` triple indexingは既に正解だった。
 
+## 2026-12-17 scan 627-629
+
+- scan 627 inventory/meta queries: structured summary(`N件の経験: topic list`)とhonest empty正解
+- scan 628 negative progressive/cessation edge: stative end-state訂正(既知backlog)・negative state query(marginal)はhonest-None——habitual verification`毎日泳いでる？`正解
+- scan 629 sensory/food eval compose: `辛かった`味觉evalのwrite/verify/hedged reversal correction(`いや、実は甘かった`)が全て正しくecho更新——**#1330/#1331/#1332 compose検証**
+
 ## 2026-12-17 scan 622-626
 
 - scan 622 pets/animals: animal companion gap発見→#1339。object-led授受(`餌を猫にあげた`)と`連れて行った`triple indexing正解

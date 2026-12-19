@@ -5974,6 +5974,12 @@ def _parse_event_write_impl(content):
         # with なった/なりました into a registered verb
         if becoming and (becoming.group("topic") + becoming.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
             becoming = None
+        # habitual-inception fragment (`泳ぐようになった` → non-word key `泳ぐよう`): the
+        # change-of-state is the inception of a habit, not an episode of the activity —
+        # keying it under the activity would overclaim episodes, and the fused fragment
+        # key is unreachable from any natural query (write-ack lying either way)
+        if becoming and becoming.group("topic").endswith("よう"):
+            becoming = None
     if becoming and canonical_event_topic(becoming.group("topic")) is not None:
         # く-final topics already carry the adverbial complement form (`寒くなった` is
         # complete as-is) — inserting に would corrupt to nonsense `寒くになった`
@@ -6163,6 +6169,15 @@ def _parse_event_write_impl(content):
         ppanashi = re.match(r"^(?P<noun>.+?)(?:つけ|開け|あけ|出し|消し|置き|入れ|挿し|繋ぎ|つなぎ|放し|かけ|閉め|しめ|開け)っぱなし$", copula_topic)
         if ppanashi:
             copula_topic = ppanashi.group("noun")
+        else:
+            # activity-stem continuative (`走りっぱなしだった`): no object noun — the whole
+            # topic is stem+っぱなし and indexes under the non-word fusion. the stem is the
+            # real activity identity (same canonicalization as the registered aspect
+            # compounds 続け/始め); bounded to registered intransitive stems so appliance
+            # forms keep their own path
+            stem_ppanashi = re.match(r"^(?P<stem>[^を、。が]{1,8}?)っぱなし$", copula_topic)
+            if stem_ppanashi and len(stem_ppanashi.group("stem")) >= 2 and canonical_event_topic(stem_ppanashi.group("stem")) is not None:
+                copula_topic = stem_ppanashi.group("stem")
         # cost-amount suffix (`ランチ1000円だった`): the yen amount is surface content, not
         # topic identity — the fused key is unreachable from any cost or topic query
         cost_split = re.match(r"^(?P<noun>[^を、。が0-9０-９]{1,12}?)(?:[0-9０-９]+万?円)$", copula_topic)

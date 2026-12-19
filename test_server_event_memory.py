@@ -12812,6 +12812,14 @@ print("game1340_evalq_ok:", game1340_evalq_ok)
 print("game1340_subjectcore_ok:", game1340_subjectcore_ok)
 print("game1340_subjectcore_bound_ok:", game1340_subjectcore_bound_ok)
 
+#1341 aspect continuative+inception fragment——`走りっぱなしだった`のnon-word key write-ack lying closure+`泳ぐようになった`fragment key honest-None化。
+game1341_ppanashi_ok = srv.parse_event_write("昨日走りっぱなしだった") == ("走り", "昨日走りっぱなしだった")
+game1341_you_ok = srv.parse_event_write("昨日泳ぐようになった") is None
+game1341_ppanashi_bound_ok = srv.parse_event_write("昨日テレビつけっぱなしだった") is not None and srv.parse_event_write("昨日テレビつけっぱなしだった")[0] == "テレビ" and srv.parse_event_write("昨日インフルなった") is not None
+print("game1341_ppanashi_ok:", game1341_ppanashi_ok)
+print("game1341_you_ok:", game1341_you_ok)
+print("game1341_ppanashi_bound_ok:", game1341_ppanashi_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24458,6 +24466,9 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1341_ppanashi_ok": game1341_ppanashi_ok,
+    "game1341_you_ok": game1341_you_ok,
+    "game1341_ppanashi_bound_ok": game1341_ppanashi_bound_ok,
     "game1340_evalq_ok": game1340_evalq_ok,
     "game1340_subjectcore_ok": game1340_subjectcore_ok,
     "game1340_subjectcore_bound_ok": game1340_subjectcore_bound_ok,

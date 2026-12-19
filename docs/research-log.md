@@ -6395,6 +6395,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: `いじゃった`→`いだ`正規化1行追加——regret nuance collapseの既存classと同一contract。pin確認: rejection pin無し、既存machineryの意図的coverageと整合。
 - 検証: parse probe(泳いじゃった/泳いじゃったよ開通、読んじゃったよ/食べちゃった/疲れちゃった無退行)、event suite+game1309、battery80で検証予定。
 
+## 2026-12-19 #1310: obligation register variants
+
+- 発見: scan 515で`泳がないとダメ`/`泳がねば`/`泳がねばならない`がhonest-None——nakya frameのendingsがダメ force particleと古典ねば obligationをcoverせず。casual registerで中頻度。
+- 設計: 意味同一collapse——`ないとダメ`/`なきゃダメ`→ダメ strip、`ねば(ならない|ならん|なりません)?`→`なきゃ`。end-anchoredで`ねばり抜く`compound非衝突、conditional衝突分析済み(godan あ-row+ねばはunambiguously obligation、ichidan ね-stem hiragana形は negligible)。
+- 検証: parse probe(全variant開通、既存なきゃ/買わなきゃ無退行、ねばり抜いた pre-existing None不変——git stash对照確認)、event suite+game1310、battery81で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -4949,6 +4949,13 @@ def _parse_event_write_impl(content):
             prev_content = content
             content = re.sub(r"(?:よ|ね|わ|ぞ|ぜ|の)(。?)$", r"\g<1>", content)
     content = re.sub(r"なきゃいけない", "なきゃ", content)
+    # obligation register variants (scan 515): `ないとダメ`/`なきゃダメ` carry the same
+    # obligation as bare ないと/なきゃ — ダメ is a force particle here, never negation of the
+    # obligation itself. `泳がねば`/`ねばならない` are the classical negative-stem obligation
+    # with the identical stem shape as なきゃ — direct collapse. end-anchored so compound
+    # stems like ねばり抜く are never touched
+    content = re.sub(r"((?:なきゃ|ないと))ダメ(?=よ?[。]?$)", r"\g<1>", content)
+    content = re.sub(r"ねば(?:ならない|ならん|なりません)?(?=よ?[。]?$)", "なきゃ", content)
     content = re.sub(r"^いつかは?[、]?", "", content)
     # 中-deadline collapse: `今週中に`/`今日中` are deadline markers — `Xまでに` is the
     # same meaning the frames already handle, so collapsing is meaning-preserving (not

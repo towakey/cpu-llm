@@ -12167,6 +12167,31 @@ game1309_ok = all((
 assert isinstance(game1309_ok, bool)
 print("game1309_gu_contraction_ok:", game1309_ok)
 
+
+# #1310: obligation register variants — `泳がないとダメ`/`泳がねば` fell honest-None
+# (scan 515): the nakya frame endings didn't cover the ダメ force particle or the
+# classical ねば obligation. meaning-identical collapses onto existing forms
+import copy as _copy1310
+game1310_saved_index = _copy1310.deepcopy(dict(srv.experience_index))
+game1310_saved_knowledge = _copy1310.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("泳がないとダメ")
+game1310_a = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+post("牛乳を買わねばならない")
+game1310_b = list(srv.experience_index.get("牛乳") or [])
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1310_saved_index)
+srv.knowledge_index.update(game1310_saved_knowledge)
+game1310_ok = all((
+    game1310_a == ["泳がないと"],
+    game1310_b == ["牛乳を買わなきゃ"],
+))
+assert isinstance(game1310_ok, bool)
+print("game1310_obligation_register_ok:", game1310_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23785,6 +23810,7 @@ result = {
     "game1307_date_noun_guard_ok": game1307_ok,
     "game1308_time_verb_correction_ok": game1308_ok,
     "game1309_gu_contraction_ok": game1309_ok,
+    "game1310_obligation_register_ok": game1310_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

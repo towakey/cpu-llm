@@ -12278,6 +12278,40 @@ game1313_ok = all((
 assert isinstance(game1313_ok, bool)
 print("game1313_generic_fact_correction_ok:", game1313_ok)
 
+
+# #1314: scalar-fact-key restatement — `名前はタロウ` then `名前はジロウ` echoed
+# `タロウとジロウ` (scan 536): truthful per the additive design but semantically wrong for
+# inherently-scalar attributes (name/birthday/address...). scalar keys replace on plain
+# restatement; favorites/hobbies stay plural-compatible by design
+import copy as _copy1314
+game1314_saved_knowledge = _copy1314.deepcopy(dict(srv.knowledge_index))
+srv.knowledge_index.clear()
+post("名前はタロウ")
+post("名前はジロウ")
+game1314_a = list(srv.knowledge_index.get("名前") or [])
+srv.knowledge_index.clear()
+post("誕生日は5月3日")
+post("誕生日は6月1日")
+game1314_b = list(srv.knowledge_index.get("誕生日") or [])
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+post("好きな食べ物はラーメン")
+game1314_c = list(srv.knowledge_index.get("user:食べ物") or [])
+srv.knowledge_index.clear()
+post("趣味は読書")
+post("趣味は映画")
+game1314_d = list(srv.knowledge_index.get("趣味") or [])
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1314_saved_knowledge)
+game1314_ok = all((
+    game1314_a == ["ジロウ"],
+    game1314_b == ["6月1日"],
+    game1314_c == ["寿司", "ラーメン"],
+    game1314_d == ["読書", "映画"],
+))
+assert isinstance(game1314_ok, bool)
+print("game1314_scalar_fact_key_ok:", game1314_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23900,6 +23934,7 @@ result = {
     "game1311_scalar_measurement_ok": game1311_ok,
     "game1312_superlative_favorite_ok": game1312_ok,
     "game1313_generic_fact_correction_ok": game1313_ok,
+    "game1314_scalar_fact_key_ok": game1314_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -537,6 +537,16 @@ def message_content(message):
 
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
+
+# measurement-unit-shaped values are inherently scalar (scan 524): a second measurement of
+# the same attribute updates, never adds. money units excluded — the cost subsystem pins
+# treat amounts as event quantities, not scalar state
+MEASURE_VALUE_RE = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|センチ|度|点|歳)(?:だけ|のみ)?"
+# attributes that hold exactly one value at a time: a plain restatement is an update even
+# without an explicit correction prefix (scan 536 — `名前はタロウ` then `名前はジロウ` echoed
+# `タロウとジロウ`, truthful per the additive design but semantically wrong for scalar keys).
+# favorites stay plural-compatible; 職業/趣味 excluded — genuinely plural (兼業, multiple hobbies)
+SCALAR_FACT_KEYS = frozenset(("名前", "誕生日", "住所", "出身", "出身地", "血液型", "星座", "性別", "年齢", "学年"))
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
 CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや(?!ー)|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
@@ -15332,8 +15342,7 @@ def latest_user_memory_text(messages):
                     # attribute is an update, never an addition. favorites stay plural-compatible;
                     # the measurement-unit shape on BOTH sides is the discriminator (money excluded:
                     # the cost subsystem pins treat amounts as event quantities, not scalar state)
-                    measure_re = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|センチ|度|点|歳)(?:だけ|のみ)?"
-                    if aspects and re.fullmatch(measure_re, value) and all(re.fullmatch(measure_re, a) for a in aspects):
+                    if aspects and re.fullmatch(MEASURE_VALUE_RE, value) and all(re.fullmatch(MEASURE_VALUE_RE, a) for a in aspects):
                         aspects[:] = [value]
                     else:
                         aspects.append(value)
@@ -15382,8 +15391,8 @@ def latest_user_memory_text(messages):
                         # scalar measurement restatement (scan 524): same discriminator as the
                         # favorite path — measurement-unit-shaped values on both sides mean the
                         # restatement updates the scalar, never adds a second simultaneous value
-                        measure_re = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|センチ|度|点|歳)(?:だけ|のみ)?"
-                        if aspects and re.fullmatch(measure_re, value) and all(re.fullmatch(measure_re, a) for a in aspects):
+                        scalar_key = name in SCALAR_FACT_KEYS
+                        if aspects and ((re.fullmatch(MEASURE_VALUE_RE, value) and all(re.fullmatch(MEASURE_VALUE_RE, a) for a in aspects)) or scalar_key):
                             aspects[:] = [value]
                         else:
                             for piece in split_compound_aspect(value):

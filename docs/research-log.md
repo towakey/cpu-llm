@@ -6420,6 +6420,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: (1)generic pathでもtracking mirror。(2)shape判別——tracked keyの既存aspectがdate形状ならdate値訂正を受理(event redateはfact-key evidence不整合で敗れる)、非date factは従来通りrejectしevent redateへ落とす。混合probeでprecedence確認:`好きな食べ物は寿司`+`昨日映画を見た`+`いや、5月4日だった`は正しくevent redate(`5月4日映画を見た`)、fact無傷。
 - 検証: probe(誕生日/体重/favorite regression/混合precedence全正解)、event suite+game1313、battery83で検証予定。
 
+## 2026-12-19 #1314: scalar-fact-key restatement
+
+- 発見: scan 536で`名前はタロウ`→`名前はジロウ`が`タロウとジロウ` echo——additive designに対しtruthfulだがinherently-scalar属性(名前/誕生日/住所等)では意味論的に誤り。#1311のmeasurement scalar semanticsをkey-classへ一般化。
+- 設計: SCALAR_FACT_KEYS(名前/誕生日/住所/出身/出身地/血液型/星座/性別/年齢/学年)はplain restatementでreplace。職業/趣味は兼業・複数趣味があり得るため除外しplural維持。favoriteはdefinition上plural。measure_re二箇所重複をMEASURE_VALUE_RE module constantへ中央化。
+- 検証: probe(名前replace/誕生日replace/favorite additive維持/趣味plural維持)、event suite+game1314、battery84で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -838,7 +838,7 @@ EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|�
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
-EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
+EVAL_ADJ_LEXICON = r"面白かった|おもしろかった|楽しかった|たのしかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
 EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
 EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
@@ -16126,10 +16126,19 @@ class Handler(BaseHTTPRequestHandler):
                         # so every confirmation-suffixed plan query fell into the fact path claiming
                         # ignorance for plans it holds. input-level converges all parsers on the
                         # forms they already handle. っけ strips only before an explicit question
+                        # the (?<!だ) lookbehind keeps だ-preceded shapes (`寿司だよね？` copula
+                        # verification, `泳いだよね？` verb-past) on their pre-existing downstream
+                        # paths — input-stripping there either mangles the verb or strands the copula
+                        # だ into the verification value (game1351 regression, battery128)
                         # っけ itself is NEVER stripped: downstream rewrites (inverted when-queries,
                         # fact verification) require it intact, and bare `泳いだっけ` owes its query
                         # shape to it — stripping inverts recall into a write (pinned class, battery127)
-                        c = re.sub(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        c = re.sub(r"(?<!だ)(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        # quotative-って topic marker before いつ (`誕生日っていつ？`) — scan 724:
+                        # the fact path fused って into the topic and claimed ignorance for facts
+                        # it holds. narrowed to いつ: 何-queries already handle って downstream,
+                        # and stripping hearsay-final って (`母が見たって？`) would invert meaning
+                        c = re.sub(r"^([^はがを？\s]{1,15})って(?=いつ)", lambda m: m.group(1), c)
                         # inverted wh-queries (`泳いだのどこ？`/`泳いだの誰と？`/`泳いだの何回？`) —
                         # scan 716-717: only inverted いつ was covered (parse_time_query), every other
                         # inverted wh fell into the fact path claiming ignorance for events it holds.

@@ -13044,6 +13044,34 @@ game1361_ok = all((
 ))
 print("game1361_plan_confirmation_ok:", game1361_ok)
 
+#1362 って-いつ strip + hiragana eval variants。
+import copy as _copy1362
+game1362_saved_index = _copy1362.deepcopy(dict(srv.experience_index))
+game1362_saved_knowledge = _copy1362.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("誕生日は12月10日")
+game1362_a = post("誕生日っていつ？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("おもしろかった")
+game1362_b = post("映画どうだった？")
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("面白かった")
+game1362_c = post("おもしろかった？")
+srv.experience_index.clear()
+srv.experience_index.update(game1362_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1362_saved_knowledge)
+game1362_ok = all((
+    game1362_a.startswith("12月10日"),
+    "おもしろかった" in game1362_b,
+    "面白かった" in game1362_c or "おもしろかった" in game1362_c,
+))
+print("game1362_tte_itsu_hiragana_eval_ok:", game1362_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24690,6 +24718,7 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1362_tte_itsu_hiragana_eval_ok": game1362_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

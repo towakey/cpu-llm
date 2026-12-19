@@ -4204,6 +4204,16 @@ def parse_event_write(content):
     # the corruption shape is decisive: る-form directly before the connective, を after it
     if re.search(r"[るぐむぶうつくすぬ](?:かわりに|代わりに)[^を。]*を", content.strip()):
         return None
+    # clause-connective inversion family (`泳いだ上に映画を見た`/`泳いだせいで…`/`泳ぐべく…`):
+    # two-clause surfaces with an unsupported connective and an object second clause mangle
+    # catastrophically — the reorder splits inside both verbs (`いだせいで映画を泳見た`) or
+    # scrambles the clause order into broken japanese (`映画を泳いだ上に見た`). connectives
+    # with split support (から/のに/時に/たら) are owned upstream and never reach here; the
+    # rest share one decisive shape: past/dictionary-form clause end + connective + を later
+    if re.search(r"(?:た|だ)(?:上に|うえで|上で|末に|結果|せいで|おかげで)[^を。]*を", content.strip()):
+        return None
+    if re.search(r"[るぐむぶうつくすぬ](?:べく|なり|上で|上に|うえで|うえに|末に)[^を。]*を", content.strip()) or re.search(r"んばかりに[^を。]*を", content.strip()):
+        return None
     # malformed kanji numerals must reject before object/quantity splitting hides the invalid sequence
     if any(not wellformed_count_text(match.group(1)) for match in EVENT_QUANTITY_NUMERAL_RE.finditer(content)):
         return None

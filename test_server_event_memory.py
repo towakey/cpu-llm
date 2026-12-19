@@ -9823,6 +9823,59 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1226_saved_index)
 srv.knowledge_index.update(game1226_saved_knowledge)
+# #1227: clause-connective inversion guard family — `泳いだ上に映画を見た` scrambled into
+# broken japanese (`映画を泳いだ上に見た`), `泳いだせいで/おかげで/うえで` split catastrophically
+# (`いだせいで映画を泳見た`), `泳ぐべく/なり`/`泳がんばかりに` indexed under junk keys. connectives
+# with split support (から/のに/時に/たら) are owned upstream by the multi-write machinery and
+# never reach the guard; the unsupported rest shares one decisive shape: past/dictionary-form
+# clause end + connective + を in the second clause
+import copy as _copy1227
+game1227_saved_index = _copy1227.deepcopy(dict(srv.experience_index))
+game1227_saved_knowledge = _copy1227.deepcopy(dict(srv.knowledge_index))
+game1227_results = []
+for game1227_w in (
+    "昨日泳いだ上に映画を見た",
+    "昨日泳いだせいで映画を見た",
+    "昨日泳いだうえで映画を見た",
+    "昨日泳いだ末に映画を見た",
+    "昨日泳いだ結果映画を見た",
+    "昨日泳いだおかげで映画を見た",
+    "昨日泳ぐべく映画を見た",
+    "昨日泳ぐなり映画を見た",
+    "昨日泳がんばかりに映画を見た",
+    "昨日泳ぐ上で映画を見た",
+    "昨日泳ぐ上に映画を見た",
+    "昨日泳ぐ末に映画を見た",
+    "昨日疲れたから寝た",
+    "昨日泳ぎながら映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1227_w)
+    game1227_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1227_saved_index)
+srv.knowledge_index.update(game1227_saved_knowledge)
+game1227_ok = all((
+    game1227_results[0] == {},
+    game1227_results[1] == {},
+    game1227_results[2] == {},
+    game1227_results[3] == {},
+    game1227_results[4] == {},
+    game1227_results[5] == {},
+    game1227_results[6] == {},
+    game1227_results[7] == {},
+    game1227_results[8] == {},
+    game1227_results[9] == {},
+    game1227_results[10] == {},
+    game1227_results[11] == {},
+    game1227_results[12] == {"疲れ": ["昨日疲れた"], "寝": ["昨日寝た"]},
+    game1227_results[13] == {"映画": ["昨日泳ぎながら映画を見た"], "泳ぎ": ["昨日泳ぎながら映画を見た"]},
+))
+assert isinstance(game1227_ok, bool)
+print("game1227_connective_inversion_family_ok:", game1227_ok)
+
 game1226_ok = all((
     game1226_results[0] == {},
     game1226_results[1] == {},
@@ -21332,6 +21385,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,
     "game1225_hazu_negative_guard_ok": game1225_ok,
     "game1224_epistemic_lead_adverb_ok": game1224_ok,

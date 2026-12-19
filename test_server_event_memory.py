@@ -13593,6 +13593,36 @@ game1382_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1382_saved_index)
 
+# game1383: negative-chain verification entailment — `昨日映画を見なくて寝た` asserts the
+# negative of its first clause; `見なかった？` must echo the chain verbatim (scan 845 gap).
+# ichidan/godan both reach; wrong time and positive chains stay honest; the positive main
+# clause query (`寝なかった？`) echoes as the pinned contradiction design
+import copy as _copy1383
+game1383_saved_index = _copy1383.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見なくて寝た")
+game1383_ichidan = post("見なかった？")
+game1383_timed = post("昨日見なかった？")
+game1383_wrongtime = post("一昨日見なかった？")
+game1383_wrongverb = post("泳がなかった？")
+srv.experience_index.clear()
+post("昨日泳がなくて走った")
+game1383_godan = post("泳がなかった？")
+srv.experience_index.clear()
+post("昨日映画を見て寝た")
+game1383_positive_chain = post("見なかった？")
+srv.experience_index.clear()
+game1383_ok = all((
+    game1383_ichidan == "昨日映画を見なくて寝た。",
+    game1383_timed == "昨日映画を見なくて寝た。",
+    game1383_wrongtime.startswith("すみません"),
+    "泳がなくて走った" not in game1383_wrongverb,
+    game1383_godan == "昨日泳がなくて走った。",
+    game1383_positive_chain.startswith("すみません"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1383_saved_index)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25260,6 +25290,7 @@ result = {
     "game1380_negative_chain_echo_parity_ok": game1380_ok,
     "game1381_future_chain_entailment_ok": game1381_ok,
     "game1382_absolute_date_query_ok": game1382_ok,
+    "game1383_negative_chain_verification_ok": game1383_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

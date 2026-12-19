@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1383 negative-chain verification entailment
+
+scan 845残件: `昨日映画を見なくて寝た`→`見なかった？`がhonest fallback——negative verificationのchain版gap closure。#1380の逆方向(positive query over negative chain)に対しこちらはnegative query。初版negative_event gateで不発——chain末尾はpositive(寝た)でevent_is_negative Falseという構造洞察: gateではなくnegative marker自体がunambiguous polarity証拠。positive chainとのpolarity混在無し、wrong-time/verb正しくhonest、standalone pinned echo無傷。
+
+## 2026-12-19 battery155並行污染事故
+
+battery155初回launchをpkillした際bashのみkillしpython子プロセスが生存——relaunchした第2instanceと同一test2415 prefix/log/memory jsonに並行書込みし、count inflation(2回)とcross-test pollutionで293 falseの無効結果に。教訓: battery killは子pythonまで確認、そもそもkillより完了を待つかprefix変更で再launch。battery156で再検証。
+
 ## 2026-12-19 #1382 year-less absolute-date yes/no queries
 
 scan 846の最重要件: `12月15日に映画を見た`write後、**verbatim repeat**`12月15日に見た？`すらhonest fallback——exact-date yes/no query構造gap。decisive test(write=4日前/query=absolute)でquery側確定し、dispatch archaeologyでroot特定: parse/matcher/date arithmetic全て正常だが`future_time_past_tense_query`guardが`is_strictly_future_write_time`のwrite向け分類(全absolute dateをstrictly-future扱い)をqueryに適用し早期reject。year-less dateはpast-or-future ambiguous——pinned weekday arm(game1005金曜日)と同じbenefit-of-doubt設計で整合。year-specifiedはstrict維持。chain/object/wrong-date/guard全compose確認。time-frame listingは以前から開通していたためyes/noのみのgapだった。

@@ -14157,6 +14157,33 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
     negative_event = event_is_negative(event)
     if not negative_event and not include_positive:
         return False
+    # negative-chain entailment (scan 845): `昨日映画を見なくて寝た` asserts the negative of
+    # its first clause — なくて/ないで/ずに are unambiguous negative-only surfaces, so echoing
+    # the chain verbatim truthfully answers the negative verification (`見なかった？`). the
+    # a-stem derives forward from the topic masu-stem; ichidan overgeneration is harmless.
+    # positive chains never carry these markers, so polarity cannot mix. NOT gated on
+    # negative_event: the chain's main clause may be positive (`見なくて寝た` ends in 寝た)
+    # while the first clause carries the negation being asked about — the echo shows both
+    negq_a_base = topic
+    if len(topic) >= 2:
+        negq_tail = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}.get(topic[-1])
+        if negq_tail:
+            negq_a_base = topic[:-1] + negq_tail
+    negq_forms = {negq_a_base + suffix for suffix in ("なくて", "ないで", "ずに")}
+    if negq_a_base != topic:
+        negq_forms |= {topic + suffix for suffix in ("なくて", "ないで", "ずに")}
+    negq_event_rest = event[len(event_time_prefix(event)):]
+    if any(form in negq_event_rest for form in negq_forms):
+        if not explicit_time:
+            return True
+        negq_time = event_time_prefix(query_event)
+        negq_dates = time_target_dates(negq_time)
+        if negq_dates:
+            negq_stored = stored_event_dates(event)
+            if negq_stored:
+                return bool(negq_dates.intersection(negq_stored))
+            return event_time_prefix(event) == negq_time
+        return event_time_prefix(event) == negq_time
     query_parts = semantic_event_action_parts(topic, query_event)
     event_parts = semantic_event_action_parts(topic, event)
     if not query_parts or not event_parts:

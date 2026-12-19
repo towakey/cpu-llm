@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 693 desire query面
+
+exact-shape query(`映画を見たい？`)正解、negative desire write honest-None boundary。`何を見たい？`wh-object desire query fallback——moderate frequency、desire machinery拡張必要でbacklog。bare-stem query(`見たい？`)のobject-desire非参照はambiguous input設計として正しい。
+
 ## 2026-12-17 battery118 mixed-state注記
 
 #1356実装がbattery118(#1355検証)走行中のworking tree editとなった——edit freeze違反。#1356はBARE_FOLLOWUP_QUERY_RE alternation追加のみでcount path非交差のため#1355検証scopeへの影響はないと判断するが、厳密にはmixed-state——battery119で#1355+#1356を累積codeで再検証し両方のgreenを確認する運用とする(battery104/105と同じ honest handling)。

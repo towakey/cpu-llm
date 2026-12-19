@@ -12724,13 +12724,13 @@ print("game1329_transfer_bound_ok:", game1329_transfer_bound_ok)
 import copy as _copy1330
 game1330_saved_index = _copy1330.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
+# topic_for_event scans the index — the adjacent event must actually be written first
+srv.experience_index.setdefault("映画", []).append("昨日映画を見た")
 _srv1330_prev_adj = srv.DISCOURSE_WRITE_ADJACENT_EVENT
 srv.DISCOURSE_WRITE_ADJACENT_EVENT = "昨日映画を見た"
 game1330_evalq_ok = srv.parse_experience_casual_query("面白かった？") == "映画"
 game1330_evalq_variants_ok = srv.parse_experience_casual_query("面白かったの？") == "映画" and srv.parse_experience_casual_query("面白かったか？") == "映画"
-srv.DISCOURSE_WRITE_ADJACENT_EVENT = _srv1330_prev_adj
 # boundary: 疲れた (first-person state) 不発
-srv.DISCOURSE_WRITE_ADJACENT_EVENT = "昨日映画を見た"
 game1330_evalq_bound_ok = srv.parse_experience_casual_query("疲れた？") != "映画"
 srv.DISCOURSE_WRITE_ADJACENT_EVENT = _srv1330_prev_adj
 srv.experience_index.clear()
@@ -12740,8 +12740,18 @@ print("game1330_evalq_variants_ok:", game1330_evalq_variants_ok)
 print("game1330_evalq_bound_ok:", game1330_evalq_bound_ok)
 
 #1331 eval reversal softening adverb——`いや、実はつまらなかった`coverage化。
+import copy as _copy1331
+game1331_saved_index = _copy1331.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+# the correction requires a written write-adjacent event carrying exactly one eval adjective
+srv.experience_index.setdefault("映画", []).append("昨日映画を見た映画は面白かった")
+_srv1331_prev_adj = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "昨日映画を見た映画は面白かった"
 game1331_adj_ok = srv.parse_event_correction("いや、実はつまらなかった") is not None
 game1331_adj_variants_ok = srv.parse_event_correction("いや、正直つまらなかった") is not None and srv.parse_event_correction("いや、本当はつまらなかった") is not None
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = _srv1331_prev_adj
+srv.experience_index.clear()
+srv.experience_index.update(game1331_saved_index)
 print("game1331_adj_ok:", game1331_adj_ok)
 print("game1331_adj_variants_ok:", game1331_adj_variants_ok)
 

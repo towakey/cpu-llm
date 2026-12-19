@@ -6503,6 +6503,11 @@ scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を�
 
 scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
 
+## 2026-12-17 scan 619-620
+
+- scan 619 modern casual/slang: わ終助詞/マジで/ガチでcanonicalize正解——sentence-final`し`/`んよ`は稀slangでhonest-None許容(変更不要と判断)
+- scan 620 persistence roundtrip: write-through persistence正常——stable-state progressive form含めてindex file正しく永続化、startup reload path確認
+
 ## 2026-12-17 scan 618
 
 when/clock queries: `何時に起きた？`/`いつ映画を見た？`/`映画を見たのいつ？`全て正解。`起きたの何時？`(inverted interrogative)はplan-frame denial——misleading framingだがcontent lie ではない、稀形のためbacklog。

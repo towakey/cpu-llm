@@ -6489,6 +6489,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 595-599(飽和確認+発見バッチ)
+
+- scan 595 plan query forms——`予定ある？`denial発見→#1333。他4形正解
+- scan 596 quantity variants——たくさん/少し/いっぱい/30分/2回全てcorrect、`何度も`→#1334。`ちょっと`/`また`はcanonical strip設計通り
+- scan 597 sky state queries——`晴れの経験は？`/`晴れた？`開通(#1328 compose確認)。`昨日の天気は？`category aggregationはdesign backlog
+- scan 598 negative experience——positive/negative question両方向でverbatim echo正解
+- scan 599 time-period——`先週の日曜`のdate compute(`12月13日`)や`昨夜`→`昨日`canonicalize正解。`今日の朝`/`昨日の夜`はpinned bare daypart rejection(意図的設計、触らない)
+
 ## 2026-12-17 #1332 regression修正(battery96検出)
 
 battery96 realworld stressが2件regression検出: `犬を知っている？`がfact knowledge queryなのに#1332のprogressive rewriteがevent parserにroutingしknowledge pathをpreempt——`知っている`はepistemic fact-recallでownership-state verificationではない。除外修正で両立(state query `猫を飼ってる？`無傷)。**battery価値の実証例——e2e probeでは捕まらないcross-domain interaction**。

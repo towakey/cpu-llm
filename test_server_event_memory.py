@@ -12136,6 +12136,11 @@ post("昨日映画を見た")
 post("いや、先週読んだ")
 game1308_d = list(srv.experience_index.get("映画") or [])
 srv.experience_index.clear()
+post("昨日母と泳いだ")
+post("いや、父と泳いだ")
+post("いや、先週泳いだ")
+game1308_e = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1308_saved_index)
 srv.knowledge_index.update(game1308_saved_knowledge)
@@ -12144,6 +12149,7 @@ game1308_ok = all((
     game1308_b is None,
     game1308_c == ["12月11日雑誌を読んだ"],
     game1308_d == ["昨日映画を見た"],
+    game1308_e == ["先週父と泳いだ"],
 ))
 assert isinstance(game1308_ok, bool)
 print("game1308_time_verb_correction_ok:", game1308_ok)

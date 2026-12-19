@@ -10174,11 +10174,10 @@ def parse_event_correction(content):
                         if not tv_prefix or tv_prefix == scan_time:
                             continue
                         tv_cand_rest = tv_cand[len(tv_prefix):]
-                        if "を" in tv_cand_rest:
-                            tv_parts = object_event_action_parts(tv_cand_rest.split("を", 1)[0], tv_cand)
-                            tv_bare = tv_parts[1] if tv_parts else None
-                        else:
-                            tv_bare = tv_cand_rest
+                        # adjunct-invariant bare action (`いや、先週泳いだ` after `昨日父と泳いだ`
+                        # must still pair — adjunct carry-over is mandatory, scan 502): the
+                        # object frame helper misses companion/place adjuncts on intransitives
+                        tv_bare = bare_action_for_event(tv_bucket_topic, tv_cand)
                         if tv_bare and tv_bare == tv_rest:
                             tv_hits.append(tv_cand)
                 if len(tv_hits) == 1 and len(stored_event_dates(tv_hits[0])) == 1:

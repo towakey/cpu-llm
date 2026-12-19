@@ -6387,6 +6387,7 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 発見: scan 489/500で2度観測——`昨日映画を見た`+`いや、先週見た`で原本生存+junk topic`見`への独立write併存。object暗黒省略のtime+verb訂正はrest-equality scanが構造的にpairing不能。`いや、12月11日に見た`も同class。
 - 設計: verb-only入力のbare actionがpositive candidateのbare actionとexactly-one一致すればredate evidence——そのeventの移動であって新eventのassertionではない。exactly-one+single-date targetの保守性は既存scanと同一。quantity/adjunct付きはexact match失敗でno-fire、verb不一致もno-fireで安全側。
 - 検証: probe(object/intransitive/numeric date variant開通、verb不一致no-fire、新規write無退行)、event suite+game1308、battery79で検証予定。
+- 追補(scan 502): 初版はadjunct付きintransitive(`昨日父と泳いだ`)でpairing不発——candidate側bare action抽出がobject frame helper依存でadjunct剥がせず。既存helper`bare_action_for_event`へ乗せ換えでchain訂正(`母と`→`父と`→`先週`)全開通、adjunct carry-over維持(`先週父と泳いだ`)。初版実装時にhelper存在確認を怠った——既存helper grepは実装前の必須手順。
 
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 

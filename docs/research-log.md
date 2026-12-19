@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 696-697+backlog判断
+
+scan 696 reason queries——なんで/どうして/何でcorrect(なぜ/どうやってはformal marginal)。scan 697 multi-sentence——period/connective split correct、comma独立句chain marginal。eval echo `XはY？`topic-led gap(scan 680)は複数retrieval path絡みでtrace cost高く、shape frequency low-moderateのため**permanent backlog**判断——`が`形/時間prefix形/bare形で代替アクセス可能なため実害限定的。wh-desire query(`何を見たい？`)はlisting query(`やりたいことある？`)で代替可能でskip。
+
 ## 2026-12-17 scan 694-695 saturation+minor backlog
 
 scan 694 place wh——`どこで/どこに/どこへ/どこか`+movement wo-drop(`どこ行った？`)全correct。activity wo-drop place(`どこ泳いだ？`)は非自然形でfalse lead判定。scan 695 contraction forms——`見ちゃった`/`食べちゃった`/`行っちゃった`/`泳いじゃった`correct canonicalization。`泳いちゃった`は非標準形(正規は泳いじゃった、godanぐ動詞のvoiced contraction)でmoderate frequency backlog、`しちゃった`honest-None backlog。

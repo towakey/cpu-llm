@@ -13488,6 +13488,22 @@ def parse_experience_casual_query(content):
         experience_parsed = parse_event_write(experience_recall.group("body"))
         if experience_parsed:
             return experience_parsed[0]
+    # bare eval verification query (`面白かった？`/`楽しかった？`): mirrors the write-side
+    # adjacency design exactly — content-eval adjectives only, excluding 疲れた (first-person
+    # state) and the exclamation class (よかった/微妙/最高/やば — general outcome reactions,
+    # not content predicates). resolves to the write-adjacent topic so the echo answers the
+    # evaluation truthfully. without adjacency it falls through (honest-None)
+    bare_eval_q = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:か|の|かな)?[?？]", content)
+    if bare_eval_q and DISCOURSE_WRITE_ADJACENT_EVENT:
+        beq_adj = bare_eval_q.group("adj")
+        beq_exclamations = (
+            "よかった", "良かった", "よくなかった", "良くなかった", "微妙だった", "最高だった",
+            "最悪だった", "やばかった", "ひどかった", "無事だった", "無事ではなかった",
+        )
+        if beq_adj != "疲れた" and beq_adj not in beq_exclamations:
+            beq_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+            if beq_topic:
+                return beq_topic
     # strict-future time + past tense is incoherent as an episodic query (`明日飲んだ？`).
     # parse rejection must not fall through to generic topic extraction: that would enumerate
     # a same-topic past memory whose date contradicts the asked time

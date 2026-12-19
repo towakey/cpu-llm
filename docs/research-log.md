@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1347 katakana time word canonicalization
+
+scan 665で検出——`キノウ泳いだ`→nonsense surface`キノウを泳いだ`(を-insertion corruption)、`キノウ映画を見た`→fused key`キノウ映画`、future forms全落ちのwrite-ack lying class。EVENT_TIME_WORDSにキノウ/キョウ/アシタ/アサッテ/オトトイ追加+canonical mappingで昨日/今日/明日/明後日/2日前へ正規化——強調カタカナ表記はcasual writingでreal frequency。scan 664 communication/social全correct(23vein連続——`会いの経験は？`は非自然query shapeのtest artifact)。battery109 green(#1346 validate)。
+
 ## 2026-12-17 scan 663+queue整理
 
 scan 663 count query matrixほぼ全開通(`何回/どのくらい/何時間`+verification全正解)——`泳いだ回数は？`抽象名詞形のみfalse denial minor。future when-query(`いつ歯医者に行く？`がplan存在時に`その予定は覚えていません`false denial)は**lying class確定**だが修正はdispatch-level——TEMPORAL_EXPERIENCE_QUERY_LEAD_RE stripはexperience path内でplan pathに波及しない構造。moderate frequencyのためdesign backlog上位に位置付け。

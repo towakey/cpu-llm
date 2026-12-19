@@ -12844,6 +12844,12 @@ print("game1345_clockpre_bound_ok:", game1345_clockpre_bound_ok)
 game1346_teachq_ok = srv.FACT_QUERY_RE.fullmatch(__import__("re").sub(r"(?<=教えて)[?？]$", "", "犬を教えて？")) is not None
 print("game1346_teachq_ok:", game1346_teachq_ok)
 
+#1347 katakana time word canonicalization——`キノウ泳いだ`のgarbage key/nonsense surface corruption closure。
+game1347_katakana_ok = srv.parse_event_write("キノウ泳いだ") == ("泳ぎ", "昨日泳いだ") and srv.parse_event_write("キノウ映画を見た") == ("映画", "昨日映画を見た") and srv.parse_event_write("アシタ泳ぐ予定") is not None
+game1347_katakana_bound_ok = srv.parse_event_write("きのう泳いだ") == ("泳ぎ", "昨日泳いだ") and srv.parse_event_write("昨日泳いだ") == ("泳ぎ", "昨日泳いだ")
+print("game1347_katakana_ok:", game1347_katakana_ok)
+print("game1347_katakana_bound_ok:", game1347_katakana_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24490,6 +24496,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1347_katakana_ok": game1347_katakana_ok,
+    "game1347_katakana_bound_ok": game1347_katakana_bound_ok,
     "game1346_teachq_ok": game1346_teachq_ok,
     "game1345_clockpre_ok": game1345_clockpre_ok,
     "game1345_clockpre_bound_ok": game1345_clockpre_bound_ok,

@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1353 infix when-query rewrite
+
+`歯医者はいつ行く？`——infix`はいつ`shapeがevasive fallbackでplan存在時にignorance示唆するlying-ish class closure。`XはいつV？`を`Xに/をV？`yes/no bodyにrewrite(verb frame判定: movement verbs→に、その他→を)——plan echoはtime情報を含むためtruthful対応。#1348/#1349と合わせてwhen-query 3 shape全開通。e2e: plan存在時正答/empty honest denial維持。
+
 ## 2026-12-17 scan 683+perf再測定
 
 scan 683 unusual time expressions——`昨日の昼過ぎに`/`一昨日の夜`はpinned daypart composite rejection(#1201のbare daypart pin設計領域、touch不可)。クリスマス/正月/absolute date/先週の金曜は全correct。perf: write parse mean 0.836ms/plan query mean 0.020ms——CPU実用性維持(#1347-#1352のnormalization追加後も退化なし)。

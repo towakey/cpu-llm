@@ -39,7 +39,7 @@
 - backlog: synonym fragmentation——objectless`買った`はkey`買い`で`買い物の経験は？`にdeny(scan 540)。surface-stem keyingの構造的制限(泳ぎ/水泳等同義語全般)。synonym normalizationはpiecemeal修正不可でdesign級
 - backlog: uncertainty-qualified memory——`明日雨かもしれない`/`らしい`/`と思う`/`みたい`が全てhonest-None(scan 537/538)。epistemic qualifier付き保存+query surface設計が必要。天気/予定は高頻度で最大級のcoverage gap。truthfulだが無力
 - backlog: stative ongoing facts——`猫を飼ってる`/`車を持ってる`/`東京に住んでる`がhonest-None(scan 535)。durable stateはepisodic frameに乗らずfact systemにもkey設計が無い。高頻度classでdesign級
-- backlog: `一番泳いだ`degree adverb insertion corruption——`一番を取った`legit object useと衝突、rare inputでdefer。scan 530
+- (resolved #1324) `一番泳いだ`degree adverb——lexicon拡張でclosure。tradeoff: `一番を取った`legit object useはhonest-None化(元defer判断通りrareで許容、corruptionではない)
 - #1311: scalar measurement restatement——`体重は60kg`+`58kg`併存をreplacement化(measurementはscalar、favorites additive無傷)。ai-chat #1311/id1194
 - #1310: obligation register variants——`ないとダメ`/`ねば(ならない)`のhonest-None coverage gapを意味同一collapseでclosure。ai-chat #1310/id1194
 - #1309: godan ぐ-verb contraction——`泳いじゃった`のhonest-None coverage gap(intransitive側のみinconsistency)を正規化1行でclosure。ai-chat #1309/id1193

@@ -12082,28 +12082,6 @@ game1305_ok = all((
 assert isinstance(game1305_ok, bool)
 print("game1305_eval_correction_canonical_tracking_ok:", game1305_ok)
 
-# #1306: daypart-connector forms — `昨日の夜映画を見た` fell honest-None (scan 486) though
-# the system canonicalizes dayparts to day-scope by design (`昨夜`→`昨日`). connector forms
-# (`昨日の夜/朝/昼`) normalize onto the same path
-import copy as _copy1306
-game1306_saved_index = _copy1306.deepcopy(dict(srv.experience_index))
-game1306_saved_knowledge = _copy1306.deepcopy(dict(srv.knowledge_index))
-srv.experience_index.clear()
-srv.knowledge_index.clear()
-post("昨日の夜映画を見た")
-game1306_a = srv.experience_index.get("映画")
-post("昨日の朝パンを食べた")
-game1306_b = srv.experience_index.get("パン")
-srv.experience_index.clear()
-srv.knowledge_index.clear()
-srv.experience_index.update(game1306_saved_index)
-srv.knowledge_index.update(game1306_saved_knowledge)
-game1306_ok = all((
-    game1306_a == ["昨日映画を見た"],
-    game1306_b == ["昨日パンを食べた"],
-))
-assert isinstance(game1306_ok, bool)
-print("game1306_daypart_connector_ok:", game1306_ok)
 
 
 # #1307: date-noun object-replace guard — `いや、11日だった` after `12月10日に映画を見た`
@@ -23785,7 +23763,6 @@ result = {
     "game1303_bare_plan_object_correction_ok": game1303_ok,
     "game1304_correction_chain_tracking_ok": game1304_ok,
     "game1305_eval_correction_canonical_tracking_ok": game1305_ok,
-    "game1306_daypart_connector_ok": game1306_ok,
     "game1307_date_noun_guard_ok": game1307_ok,
     "game1308_time_verb_correction_ok": game1308_ok,
     "game1228_hearsay_souda_ok": game1228_ok,

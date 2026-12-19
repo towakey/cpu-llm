@@ -4418,14 +4418,6 @@ def infer_future_bare_day_time(day_text):
 
 
 def parse_event_write(content):
-    # daypart-connector forms (`昨日の夜`/`昨日の朝`/`昨日の昼`): everyday speech for the
-    # same day-scope the single words cover — the system canonicalizes dayparts to the day
-    # (`昨夜`→`昨日`) by design, so these connectors normalize onto the same path rather
-    # than falling honest-None on the most natural phrasing
-    content = re.sub(r"^昨日の(?:夜|晩)", "昨夜", content)
-    content = re.sub(r"^昨日の(?:朝|昼|夕方)", "昨日", content)
-    content = re.sub(r"^今日の(?:夜|晩)", "今夜", content)
-    content = re.sub(r"^明日の(?:夜|晩)", "明日", content)
     # te/de-comma chain punctuation (`映画を見て、本を読んだ`): the comma after a te-form is
     # pure punctuation — the chain semantics are identical with or without it, but the comma
     # broke every frame charset and the whole surface fell to honest-None. strip it at the

@@ -23,7 +23,7 @@
 - #1308: time+verb-only訂正——`いや、先週見た`/`いや、12月11日に見た`のobject暗黒省略形が原本生存+junk write化していたcorrection-ack without effect closure(scan 489/500で2度観測の高頻度形)。ai-chat #1308/idXXX
 - backlog: mixed-time te-chain——`昨日泳いで今日走った`のper-clause time chainはhonest-None non-storage。clause分割+個別time付与のmulti-write設計が必要。scan 497で発見
 - #1307: date-noun object-replace guard——`いや、11日だった`でmemory全corruption(`12月10日11日を見た` junk)をhonest-None化。同時にgame1302長期失敗がfixture aliasing artifactと判明し解決(サーバーは正しかった)。ai-chat #1307/id1191
-- #1306: daypart-connector形——`昨日の夜映画を見た`coverage化(write normalization)。ai-chat #1306/id1191
+- #1306: daypart-connector形——**negative result全revert**。pinned bare daypart rejectionの直接違反だった(夜空/夜ご飯 compound衝突、battery78がpin flip+meal regression検出)。pin lesson 11回目。ai-chat #1306/id1191(訂正投稿予定)
 - #1305: write-turn canonical tracking——eval polarity inversion(`いや、つまらなかった`)開通。raw input再parse依存のcross-request trackingは全て腐る構造教訓。ai-chat #1305/id1190
 - #1304: correction chain write-turn tracking——query介在verb-change chainの原本生存closure(rewritten surfaceをwrite-turn pointer化)。ai-chat #1304/id1190
 - #1303: bare plan object訂正——`いや、ドラマを見る予定`(time無し)が原本生存するcorrection-ack without effect closure。ai-chat #1303/id1190

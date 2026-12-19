@@ -6368,11 +6368,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe(eval inversion+normal flows+multi-write chain無退行)、event suite 2196+game1305、battery75で検証予定。
 - 教訓: **raw inputの再parseに依存するcross-request trackingは全て腐る**——canonical surface trackingが正しい普遍形。#1304/#1305で2連続。
 
-## 2026-12-19 #1306: daypart-connector forms
+## 2026-12-19 #1306: daypart-connector forms — negative result（全revert）
 
-- 発見: scan 486で`昨日の夜映画を見た`がhonest-None——daypart connector形は日常的だがframe charsetが`の`を阻害。システムはdaypartをday-scopeにcanonical化する設計(`昨夜`→`昨日`)なのでconnector形も同じ道に乗せるのが整合。
-- 設計: parse_event_write entry normalization(昨夜/昨日/今夜/明日への写像)。nuance lossは既存設計と同一contract。
-- 検証: probe(write+when-query+listing開通)、event suite 2197+game1306、battery77で検証予定。
+- 発見: scan 486で`昨日の夜映画を見た`がhonest-None——coverage拡張に見えたが**pinned deliberate designの直接違反**だった。bare daypart rejectionは`夜空`/`夜ご飯`等のcompound衝突を避ける意図的設計(#1201で確立、forbidden領域)。
+- 経緯: parse_event_write entry normalizationを実装しe2e開通を確認してcommitしたが、battery78が`daypart_write_rejected`/`daypart_bare_rejected` pin flip 2件と`game644_meal_copula`/`mealframe_day_query` regression 2件を検出——`昨日の夜ご飯に親子丼を食べた`(夜ご飯compound)が`昨夜ご飯に…`へcorruptされる実害まで確認。全revert。
+- 教訓: **pin lesson 11回目にして最大の自爆**——forbidden領域リストに明記されたrejectionをcoverage拡張と誤認して実装した。coverageに見える修正は実装前に既存pin grep確認が必須(memory記録済みのはずが遵守漏れ)。batteryのpin検出機構が正しく機能した事例でもある。
+- 結論: `昨日の夜X`形はhonest-None維持が正しい設計。compound衝突と引き換えのcoverageはtruthfulnessを害する。
 
 ## 2026-12-19 #1307: date-noun object-replace guard + game1302 fixture artifact resolution
 

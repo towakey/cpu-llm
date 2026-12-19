@@ -13490,6 +13490,9 @@ print("game1379_chain_date_verification_ok:", game1379_ok)
 # (truthful denial-by-echo, same design as #1374-1376 standalone negatives). ないで/ずに
 # canonical forms and godan a-stem chains all reach. `読まずに寝た`-style objectless
 # intransitive negative chains are write-side honest-None (documented boundary, no lie)
+import copy as _copy1380
+game1380_saved_index = _copy1380.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
 post("昨日映画を見なくて寝た")
 game1380_ichidan_nakute = post("見た？")
 srv.experience_index.clear()
@@ -13514,11 +13517,15 @@ game1380_ok = all((
     game1380_wrongtime != "昨日映画を見なくて寝た。",
 ))
 srv.experience_index.clear()
+srv.experience_index.update(game1380_saved_index)
 
 # game1381: future te-chain plan entailment — `明日映画を見て寝る` stores the chain plan
 # verbatim; bare queries for ANY clause must echo it (the chain surface asserts every
 # clause). first-clause via te-variant scan, final-clause via dictionary-form endswith.
 # wrong-verb queries stay denied; standalone plans unaffected
+import copy as _copy1381
+game1381_saved_index = _copy1381.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
 post("明日映画を見て寝る")
 game1381_first = post("見る？")
 game1381_final = post("寝る？")
@@ -13557,6 +13564,7 @@ game1381_ok = all((
     game1381_polite_godan == "はい。明日泳いで走る予定。",
 ))
 srv.experience_index.clear()
+srv.experience_index.update(game1381_saved_index)
 
 game1228_ok = all((
     game1228_results[0] == {},

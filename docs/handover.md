@@ -44,7 +44,7 @@
 - #1310: obligation register variants——`ないとダメ`/`ねば(ならない)`のhonest-None coverage gapを意味同一collapseでclosure。ai-chat #1310/id1194
 - #1309: godan ぐ-verb contraction——`泳いじゃった`のhonest-None coverage gap(intransitive側のみinconsistency)を正規化1行でclosure。ai-chat #1309/id1193
 - #1308: time+verb-only訂正——`いや、先週見た`/`いや、12月11日に見た`のobject暗黒省略形が原本生存+junk write化していたcorrection-ack without effect closure(scan 489/500で2度観測の高頻度形)。ai-chat #1308/id1192
-- backlog: meeting-verb ni-drop——`昨日友達会った`がhonest-None(scan 513)。`友達に/と会った`は開通済みでcasual particle-drop variantのみ。person-noun lexicon判別+frame追加が必要でoverreach riskあり
+- backlog: meeting-verb ni-drop`友達会った`——ni-drop frame action list(行く/来る/帰る等)に会うが無い構造。追加は`出会った`inversion(`出に会った`)と衝突しguard登録も必要で中complexity。honest-Noneでcorruptionではない(scan 555)
 - backlog: desire completion supersede——`映画を見たい`+`映画を見た`でdesire/event併存。obligation(#1288/1289)はsupersede済みだが、desireは完了後も持続しうる(再視聴可能な欲求)ため意味論暧昧性でdefer。scan 511で両variant確認
 - backlog: mixed-time te-chain——`昨日泳いで今日走った`のper-clause time chainはhonest-None non-storage。clause分割+個別time付与のmulti-write設計が必要。scan 497で発見
 - #1307: date-noun object-replace guard——`いや、11日だった`でmemory全corruption(`12月10日11日を見た` junk)をhonest-None化。同時にgame1302長期失敗がfixture aliasing artifactと判明し解決(サーバーは正しかった)。ai-chat #1307/id1191

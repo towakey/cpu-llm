@@ -4452,6 +4452,13 @@ def parse_event_write(content):
     # object frame fabricates the approximator into a fake object (`昨日ぐらいを泳いだ` —
     # catastrophic inversion, write-ack lying). unnatural input, but the corruption is
     # systematic — uniform honest-None
+    # bare cancellation verbs (`キャンセルした` standalone) are inherently anaphoric — cancel
+    # WHAT is never stated — so they can never be standalone event writes. without this the
+    # suru frame stored a junk `キャンセル` event behind a false ack whenever cancellation
+    # resolution found no future adjacency (write-ack lying, scan 566b). the cancellation
+    # parser owns these shapes whenever a plan referent exists
+    if re.fullmatch(r"(?:やっぱり|やっぱ|結局)?[、]?キャンセル(?:しました|した|する|します)(?:よね|よ|ね|の)?。?", content.strip()):
+        return None
     if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?:ぐらい|くらい|ほど|ばかり)", content.strip()):
         return None
     # count+しか negative frequency (`昨日3回しか泳がなかった`): しか is the minimizer
@@ -4865,6 +4872,22 @@ def parse_event_write(content):
         # fused `毎日映画`), a write-ack lying corruption. honest-None until a past-habitual
         # frame exists
         return None
+    if not parsed:
+        # stable-state progressive (`猫を飼ってる`/`東京に住んでる`/`会社で働いてる`): these states
+        # persist indefinitely, so the verbatim echo stays truthful whenever it is read back —
+        # unlike transient activity progressive (`映画を見てる` = watching NOW) whose echo goes
+        # stale, which is why the object frames close present-progressive generally. curated
+        # state verbs only, explicit particle required. the topic charset excludes で/と:
+        # the wo-drop rewrite reparse (`会社で働いてる` → junk `会社でを働いてる`) otherwise
+        # matches with topic `会社で` and the rewrite-corruption path starts succeeding
+        # through this frame. correction machinery has no state
+        # support — downstream corrections fall through honest-None (write coverage only)
+        stable_state = re.fullmatch(
+            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへでと？\s、。]{1,15})(?P<particle>を|に|で)(?P<verb>飼ってる|飼っている|飼っています|住んでる|住んでいる|住んでいます|働いてる|働いている|働いています|通ってる|通っている|通っています|持ってる|持っている|持っています|知ってる|知っている|知っています|飼ってます|住んでます|働いてます|通ってます|持ってます|知ってます)(?:よね|よ|ね|の)?。?",
+            content.strip(),
+        )
+        if stable_state and not re.fullmatch(EVENT_TIME_PATTERN, stable_state.group("topic")):
+            parsed = (stable_state.group("topic"), (stable_state.group("time") or "") + stable_state.group("topic") + stable_state.group("particle") + stable_state.group("verb"))
     return parsed
 
 
@@ -9124,6 +9147,22 @@ def parse_event_cancellation(content):
             wa_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
         if len(wa_groups) == 1:
             return wa_topic, next(iter(wa_groups.values())), None
+        return None
+    # bare topicless cancellation (`キャンセルした`/`やっぱりやめた` right after a plan write):
+    # without resolution these fell through to the suru write path — `キャンセルした` stored a
+    # junk `キャンセル` event behind a false ack while the plan survived (write-ack lying).
+    # adjacency-gated like the pronoun resolution: the write-adjacent referent is scan-verified,
+    # exactly-one-future-group still required. bare `やめた` is habit-quitting-ambiguous in
+    # isolation, so it fires only against a future-plan adjacency where the plan reading dominates
+    bare_cancel = re.fullmatch(r"(?:(?:やっぱり|やっぱ|結局)[、]?)?(?P<verb>キャンセルした|キャンセルしました|キャンセル|やめた|やめました)(?:よね|よ|ね|の)?。?", normalized)
+    if bare_cancel and DISCOURSE_WRITE_ADJACENT_EVENT and event_is_future(DISCOURSE_WRITE_ADJACENT_EVENT):
+        bc_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
+        bc_candidates = [e for e in (experience_index.get(bc_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+        bc_groups = {}
+        for event in bc_candidates:
+            bc_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
+        if len(bc_groups) == 1:
+            return bc_topic, next(iter(bc_groups.values())), None
         return None
     # active cessation (`歯医者をキャンセルした`/`やっぱり歯医者をやめた`) — cancellation vocabulary
     # is unambiguous; やめた alone is ambiguous with habit-quitting (`タバコをやめた`) so it needs

@@ -6489,6 +6489,27 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1326: bare cancellation write-ack lying closure
+
+scan 566bで発見した重大corruption: `明日映画を見る予定`の後の`キャンセルした`がjunk event`キャンセル`をfalse ackでwriteしplanが生存するwrite-ack lying。`やめた`/`やっぱりやめた`はhonest-None coverage gap。
+
+- 原因: bare topicless cancellationはactive_cancel regexのtopic必須(1-15 chars)でmatchせずwrite pathに落下、suru frameが`キャンセル`eventとして受理
+- 実装1: parse_event_cancellation冒頭にbare cancellation branch——write-adjacent eventがfuture planの時のみresolution(pronoun resolutionと同じadjacency-gate+exactly-one-future-group gate)。bare`やめた`はhabit-quitting ambiguityがあるためfuture-plan adjacency限定で安全
+- 実装2: write path entryにbare cancellation verb guard——`キャンセルした`standaloneは本質的にanaphoric(cancel対象が言えない)でstandalone event writeは意味を持たないためuniform reject。cancellation parserがplan参照時にownership
+- 検証: game1326 fixture 2 keys。c1/c2/c4でplan retract+正ack、c3 no-planでhonest-None+junk write無し。`歯医者をキャンセルした`(explicit topic)無傷
+- scan 563-566: negative evidence quality全てtruthful(否定memoryの正直echo含む)、time expression variantsはpinned daypart designと整合、plan lifecycleはredate/dup正解
+
+## 2026-12-17 #1325: stable-state progressive write coverage(猫を飼ってる)
+
+scan 561で特定したcoverage gap closure。intransitive progressive(`泳いでる`)とpast object progressive(`本を読んでいた`)は既開通だが、timeless present object progressiveは全てhonest-Noneだった。
+
+- 設計判断: stable-state verb(飼ってる/住んでる/働いてる/通ってる/持ってる/知ってる+ています/てます変種)のみにcurated限定。transient activity progressive(`映画を見てる`=今見ている)はechoが時間経過でstale化しtruthfulness violationになるため意図的に閉じたまま——stateは永続するのでverbatim echoがいつ読み返してもtruthful
+- 実装: parse_event_write wrapperの最終fallback(`parsed`がNone時のみ発火)にframe追加、verbatim surface storage
+- プロセス失敗正直記録: 初版はtopic charsetにで/とを除外しておらず、wo-drop rewrite reparse(`会社で働いてる`→junk`会社でを働いてる`)が新frameを経由して成功化するcross-regressionを即座にprobe検出——pre-existingの正解intransitive parse(`働き`topic)を侵食していた。charsetにで/と除外を追加して両立(junkはverb位置にをが来て不整合、legitimate`会社で`はtopic`会社`+particle`で`で正解)
+- 検証: game1325 fixture 2 keys——stable coverage 6形開通+transient closed/`会社で働いてる`既存parse維持のboundary確認。e2e write/query echo完璧
+- プロセス失敗正直記録2: fixture初版は`knowledge_index.clear()`をrestore無しで実行しcumulative suiteの`favorite_da_namespace_ok`を破壊(1 run目は`order_ok`の`__order__`喪失でValueError crash——experience_indexもdeepcopy/restore pattern違反)。suite固有のdeepcopy-save/clear/restore契約を両indexに適用して修正。battery検出前にsuite単独runで捕捉できたのは幸運
+- 残件: state終了の訂正(`いや、もう飼ってない`)はcorrection machineryにstate支持がなくhonest-None——design-level
+
 ## 2026-12-17 scan 555-560(探究scanバッチ、新規corruption検出ゼロ)
 
 battery90 GREEN(#1323/#1324検証)確認後のscanバッチ。全veinでcorruption新規検出ゼロ——write/correction空間の飽和を再確認:

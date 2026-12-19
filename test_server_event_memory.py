@@ -12605,6 +12605,64 @@ game1324_ok = all((
 assert isinstance(game1324_ok, bool)
 print("game1324_degree_ichiban_ok:", game1324_ok)
 
+#1325 stable-state progressive(猫を飼ってる)——curated state verbのみwrite coverage化。
+import copy as _copy1325
+game1325_saved_index = _copy1325.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("猫を飼ってる")
+game1325_echo = post("猫の経験は？")
+post("東京に住んでる")
+game1325_tokyo_echo = post("東京の経験は？")
+game1325_stable_ok = (
+    game1325_echo == "猫を飼ってる。"
+    and game1325_tokyo_echo == "東京に住んでる。"
+    and srv.parse_event_write("学校に通ってる") is not None
+    and srv.parse_event_write("携帯を持ってる") is not None
+    and srv.parse_event_write("答えを知っている") is not None
+    and srv.parse_event_write("猫を飼ってます") is not None
+)
+# transient activity progressive stays closed(stale echo truthfulness design)、
+# wo-drop rewrite junk path(会社でを働いてる)はintransitive既存parseを侵食しない
+game1325_bound_ok = (
+    srv.parse_event_write("映画を見てる") is None
+    and srv.parse_event_write("本を読んでいる") is None
+    and srv.parse_event_write("会社で働いてる") == ("働き", "会社で働いてる")
+    and srv.parse_event_write("母と働いてる") == ("働き", "母と働いてる")
+)
+srv.experience_index.clear()
+srv.experience_index.update(game1325_saved_index)
+print("game1325_stable_ok:", game1325_stable_ok, repr(game1325_echo), repr(game1325_tokyo_echo))
+print("game1325_bound_ok:", game1325_bound_ok)
+
+#1326 bare cancellation(キャンセルした/やめた)——write-ack lying corruption closure。
+import copy as _copy1326
+game1326_saved_index = _copy1326.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日映画を見る予定")
+game1326_c1_ack = post("キャンセルした")
+game1326_c1_mem = srv.experience_index.get("映画")
+srv.experience_index.clear()
+post("明日映画を見る予定")
+game1326_c2_ack = post("やっぱりやめた")
+game1326_c2_mem = srv.experience_index.get("映画")
+srv.experience_index.clear()
+game1326_c3_resp = post("キャンセルした")
+game1326_c3_junk = [k for k in srv.experience_index if not k.startswith("__")]
+srv.experience_index.clear()
+srv.experience_index.update(game1326_saved_index)
+game1326_bare_cancel_ok = (
+    game1326_c1_ack == "はい。" and game1326_c1_mem is None
+    and game1326_c2_ack == "はい。" and game1326_c2_mem is None
+)
+# write-path guard: no-adjacencyのbare cancellationはjunk writeせずhonest-None
+game1326_guard_ok = (
+    game1326_c3_junk == []
+    and srv.parse_event_write("キャンセルした") is None
+    and srv.parse_event_write("歯医者をキャンセルした") is not None
+)
+print("game1326_bare_cancel_ok:", game1326_bare_cancel_ok, repr(game1326_c1_ack), repr(game1326_c2_ack))
+print("game1326_guard_ok:", game1326_guard_ok, repr(game1326_c3_resp))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24237,6 +24295,10 @@ result = {
     "game1322_obligation_verbchange_ok": game1322_ok,
     "game1323_demonstrative_delete_ok": game1323_ok,
     "game1324_degree_ichiban_ok": game1324_ok,
+    "game1325_stable_ok": game1325_stable_ok,
+    "game1326_bare_cancel_ok": game1326_bare_cancel_ok,
+    "game1326_guard_ok": game1326_guard_ok,
+    "game1325_bound_ok": game1325_bound_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

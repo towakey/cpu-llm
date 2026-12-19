@@ -17064,10 +17064,18 @@ class Handler(BaseHTTPRequestHandler):
                             for _asp_te in ("始めて", "終わって", "続けて"):
                                 bare_te_variants.add(event_topic + _asp_te)
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
+                            # scan prefilter: every generated variant (te/negative/aspectual/nagara)
+                            # shares the topic stem prefix — godan euphony and a-stem mapping only
+                            # alter the LAST kana. an event lacking the prefix can never match any
+                            # variant, so skip both regex scans with one cheap substring check
+                            # (scan-variant growth #1377-#1387 tripled per-event regex cost)
+                            bare_scan_prefix = event_topic[:-1] if len(event_topic) > 1 else event_topic
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):
                                     continue
                                 for candidate_event in candidate_events:
+                                    if bare_scan_prefix not in candidate_event:
+                                        continue
                                     if re.search(r"(?:" + bare_verb_re + r")(?:た|だ|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                                     elif bare_te_variants and re.search(r"(?:" + "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True)) + r")(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", candidate_event) and candidate_event not in topic_events:

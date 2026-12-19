@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1388 scan prefilter(性能)
+
+scan variant拡大(#1377-#1387)でscan fallbackのper-event regex cost約3倍化——adversarial uniform dataで33ms/query(120 events、以前5.6-7.4ms)。variantは全てtopic stem prefix共有(godan euphony/a-stem mappingは末尾kanaのみ変更)のため、prefix非含有eventをsubstring check 1回でskipするprefilter追加。mixed realistic data 120 eventsで12.6ms/query、CPU実用性維持。**protocol違反正直記録**: battery161実行中にmemory_server.py編集——prefilterはsemantic neutralだがbattery161はmixed-code検証となったため、battery162でcombined state最終検証。
+
 ## 2026-12-19 scan 865 boundary記録
 
 future movement-first chain(`明日計測館に行って泳ぐ`)write honest-None——object future chain(`明日映画を見て寝る`→`...寝る予定`)はwrite+#1381 entailment開通済みだが、movement-destination first clauseのfuture chainはwrite-side未対応。downstreamのfuture where-query denialは全てhonestでlying無し。companion chain `誰と行った？`/3-clauseは#1387 fixに無償compose確認。

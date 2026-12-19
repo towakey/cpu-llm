@@ -5314,6 +5314,30 @@ def _parse_event_write_impl(content):
         # same extraction as the occurrence frame: canonical keeps the adjunct verbatim
         composite_place = ""
         composite_raw_topic = composite.group("topic") if composite else ""
+        # leading extent/manner fusion: `3ページ読み終わった`/`全部読み終わった`/`ゆっくり読み終わった`
+        # bind the extent or adverb as the object — junk keys unreachable by any natural
+        # query, and the を-insertion surface (`全部を読み終わった`) is nonsense. an extent
+        # can never be the object of a completion verb. strip the leading segment: when a
+        # real object noun remains it owns the topic; when nothing remains the object is
+        # unstated and the write is honest-None rather than a lying ack
+        if composite is not None and composite_raw_topic:
+            composite_qty_lead = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ)|^(?:全部|半分|少し|ちょっと)", composite_raw_topic)
+            if composite_qty_lead:
+                composite_raw_topic = composite_raw_topic[len(composite_qty_lead.group(0)):]
+        if composite is not None and composite_raw_topic:
+            for composite_adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく"):
+                if composite_raw_topic.startswith(composite_adverb) and len(composite_raw_topic) > len(composite_adverb):
+                    composite_raw_topic = composite_raw_topic[len(composite_adverb):]
+                    break
+        # trailing count fusion (`漫画3冊読み終わった` → topic `漫画3冊`): the count is real
+        # semantic content but the composite frame has no count metadata path — stripping
+        # it would drop meaning, keeping it leaves a junk key. honest-None until the count
+        # architecture reaches composite frames
+        if composite is not None and composite_raw_topic and re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:匹|本|冊|枚|個|杯|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|丁|袋|つ)$", composite_raw_topic):
+            return None
+        # extent-only topic: stripping left nothing — the object is unstated, honest-None
+        if composite is not None and not composite_raw_topic and composite.group("topic"):
+            return None
         composite_place_lead = re.match(r"^(?P<place>[^をはがにへで？\s、。]{1,10}?)で(?P<rest>[^で].*)$", composite_raw_topic)
         if composite_place_lead:
             composite_place = composite_place_lead.group("place") + "で"
@@ -5417,7 +5441,17 @@ def _parse_event_write_impl(content):
         # frame, so honest-None beats corruption. narrow unit set keeps real noun topics safe
         if occurrence and re.search(r"[0-9０-９]+(?:kg|キロ|キログラム|g|グラム|点|cm|センチ|m|メートル|歳|倍)$", occurrence_topic):
             occurrence = None
-
+        # leading manner-adverb fusion (`強く泳ぎ終わった`/`ゆっくり読み終わった` → topic
+        # `強く泳ぎ`/`ゆっくり読み`): the adverb-led completion compound has no object —
+        # the stem is the completion's subject — but the fused key is unreachable by any
+        # natural query while the write acks. occurrence subjects are nouns and never
+        # begin with a ku-form manner adverb, so the lead is decisive; the manner nuance
+        # has no representation in this frame — honest-None beats the lying key
+        if occurrence:
+            for occurrence_adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "めっちゃ", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く"):
+                if occurrence_topic.startswith(occurrence_adverb) and len(occurrence_topic) > len(occurrence_adverb):
+                    occurrence = None
+                    break
     if occurrence:
         # leading place adjunct (`コンビニで荷物が届いた`): で is not in the topic charset's
         # exclusion set, so the place fuses into the topic and the memory indexes under a key

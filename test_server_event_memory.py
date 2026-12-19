@@ -9654,6 +9654,52 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1220_saved_index)
 srv.knowledge_index.update(game1220_saved_knowledge)
+# #1221: composite/occurrence completion-compound extent+manner guards — `昨日3ページ読み終わった`
+# indexed under junk key `3ページ` with nonsense surface `3ページを読み終わった`, `漫画3冊読み終わった`
+# under `漫画3冊`, `全部読み終わった` nonsense-inserting `全部を`, `強く泳ぎ終わった` under `強く泳ぎ`
+# (all write-ack lying: unreachable by natural queries). the composite frame's lazy topic capture
+# has no extent/manner awareness; the occurrence frame inherits manner-led completion compounds
+# the composite frame cannot segment. extents are never completion objects and occurrence subjects
+# are never ku-form adverbs — honest-None beats the lying key
+import copy as _copy1221
+game1221_saved_index = _copy1221.deepcopy(dict(srv.experience_index))
+game1221_saved_knowledge = _copy1221.deepcopy(dict(srv.knowledge_index))
+game1221_results = []
+for game1221_w in (
+    "昨日3ページ読み終わった",
+    "昨日漫画3冊読み終わった",
+    "昨日全部読み終わった",
+    "昨日半分読み終わった",
+    "強く泳ぎ終わった",
+    "ゆっくり読み終わった",
+    "昨日本読み終わった",
+    "昨日ご飯食べ終わった",
+    "昨日桜が咲いた",
+    "昨日宿題終わった",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1221_w)
+    game1221_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1221_saved_index)
+srv.knowledge_index.update(game1221_saved_knowledge)
+game1221_ok = all((
+    game1221_results[0] == {},
+    game1221_results[1] == {},
+    game1221_results[2] == {},
+    game1221_results[3] == {},
+    game1221_results[4] == {},
+    game1221_results[5] == {},
+    game1221_results[6] == {"本": ["昨日本を読み終わった"]},
+    game1221_results[7] == {"ご飯": ["昨日ご飯を食べ終わった"]},
+    game1221_results[8] == {"桜": ["昨日桜が咲いた"]},
+    game1221_results[9] == {"宿題": ["昨日宿題が終わった"]},
+))
+assert isinstance(game1221_ok, bool)
+print("game1221_completion_extent_manner_ok:", game1221_ok)
+
 game1220_ok = all((
     game1220_results[0] == {"泳ぎ": ["明日強く泳ぎたい"]},
     game1220_results[1] == {"泳ぎ": ["明日楽しく泳ぎたい"]},
@@ -21088,6 +21134,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1221_completion_extent_manner_ok": game1221_ok,
     "game1220_desire_topic_strip_ok": game1220_ok,
     "game1219_sakujitsu_honjitsu_ok": game1219_ok,
     "game1217_ordering_guard_ok": game1217_ok,

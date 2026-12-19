@@ -5714,6 +5714,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2115+game1220、全battery green(Saturday artifact 6件除く)。
 - 境界: 開放class ku-adverbはlist限界あり(非登録adverbは従来通りfusion)。object desire(`楽しく映画を見たい`)はhonest-None維持。
 
+## 2026-12-19 #1221: completion-compound extent+manner guards
+
+- 問い: scan 273-274で見つかったcomposite/occurrence frameのcompletion compound corruptionは修正できるか。
+- 発見: `昨日3ページ読み終わった`→junk key`3ページ`+nonsense surface`3ページを読み終わった`、`漫画3冊読み終わった`→`漫画3冊`、`全部読み終わった`→`全部を`nonsense insertion、`強く泳ぎ終わった`/`ゆっくり読み終わった`→junk key`強く泳ぎ`/`ゆっくり読み`——全てwrite-ack lying。composite frameのlazy topic captureにextent/manner認識がなく、occurrence frameがcompositeが拾えないintransitive型completion(`泳ぎ終わった`)のmanner fusionを引き継ぐ二層構造。
+- 設計: (1)composite frame topic derivationにleading quantity extent(`全部`/`半分`/`少し`+numeric+unit)とku-adverb strip追加——残りが空ならhonest-None(object未言及のため)、(2)trailing count(`漫画3冊`)はcount metadata非対応のためhonest-None化(stripは意味drop、保持はjunk key——どちらも不可)、(3)occurrence frameにleading manner-adverb guard——occurrence subjectは名詞でku-form adverb始まりはあり得ない構造判別。#1216 numeric guardと同じくhonest-None優位の設計。
+- 検証: event suite 2116+game1221、全battery green(Saturday artifact除く)。
+- 境界: trailing countのcoverageはcount architectureがcomposite frameに届くまでhonest-None。`ゆっくり本を読み終わった`(明示object)は既存正解維持。
+
+## 2026-12-19 #1221: completion-compound extent+manner guards
+
+- 問い: scan 273-274で見つかったcomposite/occurrence frameのcompletion compound corruptionは修正できるか。
+- 発見: `昨日3ページ読み終わった`→junk key`3ページ`+nonsense surface`3ページを読み終わった`、`漫画3冊読み終わった`→`漫画3冊`、`全部読み終わった`→`全部を`nonsense insertion、`強く泳ぎ終わった`/`ゆっくり読み終わった`→junk key`強く泳ぎ`/`ゆっくり読み`——全てwrite-ack lying。composite frameのlazy topic captureにextent/manner認識がなく、occurrence frameがcompositeが拾えないintransitive型completion(`泳ぎ終わった`)のmanner fusionを引き継ぐ二層構造。
+- 設計: (1)composite frame topic derivationにleading quantity extent(`全部`/`半分`/`少し`+numeric+unit)とku-adverb strip追加——残りが空ならhonest-None(object未言及のため)、(2)trailing count(`漫画3冊`)はcount metadata非対応のためhonest-None化(stripは意味drop、保持はjunk key——どちらも不可)、(3)occurrence frameにleading manner-adverb guard——occurrence subjectは名詞でku-form adverb始まりはあり得ない構造判別。#1216 numeric guardと同じくhonest-None優位の設計。
+- 検証: event suite 2116+game1221、全battery green(Saturday artifact除く)。
+- 境界: trailing countのcoverageはcount architectureがcomposite frameに届くまでhonest-None。`ゆっくり本を読み終わった`(明示object)は既存正解維持。
+
+## 2026-12-19 #1222: kiru-compound stem registration
+
+- 問い: scan 275で見つかったkiru-compound inverted-event corruptionは修正できるか。
+- 発見: `食べ切った`→`食べを切った`(食べ物を切ったという意味inversion)、`使い切った`→`使いを切った`、`見切った`/`やり切った`同型。manner-ledはさらにcanonical reorder mangling(`たくさん食べ切った`→`食べをたくさん切った`nonsense)。原因: 切ったはstandalone transitive登録で、object frameがcompound stem境界で誤segmentする。すぎ/過ごcompoundは`EVENT_INTRANSITIVE_ACTION_TOPICS`登録でstem-keyed verbatim正解——切っただけstandalone動詞と衝突する構造。`飲み切った`/`読み切った`/`書き切った`は既にhonest-Noneだった。
+- 設計: excess formと同型——bare completion compoundはobject未言及でstemがtruthful topic。7 stem(食べ/飲み/読み/見/書き/やり/使い)×切った/切りました/きった/きりましたをintransitive stem-topic tableに登録。intransitive frameのmanner prefix対応でmanner-led corruptionも無償closure(`たくさん食べ切った`→stem key verbatim)。drop-wo frameのconcatenation guardをfallthrough→hard rejectに変更——exact concatenationは常にbare compound artifactで、downstream object frameがstem+tailを再captureしてinverted eventを再生することが判明したため(composite-owned入力は上流で処理されるので無影響)。
+- 検証: event suite 2117+game1222、全battery green(Saturday artifact除く)。
+- 境界: quantity-led(`3枚食べ切った`)とnegative(`食べ切らなかった`)はhonest-None維持。明示object(`パンを食べ切った`)はcomposite frameの既存正解。`飲み切った`/`読み切った`/`書き切った`bareは引き続きhonest-None(upstream guard経由、corruptionではない)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

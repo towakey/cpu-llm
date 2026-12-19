@@ -6503,6 +6503,10 @@ scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を�
 
 scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
 
+## 2026-12-17 scan 621
+
+correction misc forms: `違う、`prefix/`じゃなくて`inference/`嘘、見てない`negative-write/`やっぱり見てない`全て正しくfire——**correction space飽和確認**。negative-write設計(`見てない`→negative event記録はtruthful non-event)の検証。
+
 ## 2026-12-17 scan 619-620
 
 - scan 619 modern casual/slang: わ終助詞/マジで/ガチでcanonicalize正解——sentence-final`し`/`んよ`は稀slangでhonest-None許容(変更不要と判断)

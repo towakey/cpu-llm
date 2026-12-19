@@ -6497,6 +6497,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - scan 603 desire queries——`何したい？`/`泳ぎたいの？`/timed desire/no-memory honest denial全て正解
 - scan 604 food/drink specifics——canonical reorder(`弁当をコンビニで買った`)+dual indexing正解。**11vein連続でcorruption発見は全てquery-side/lexicon-level**——write core完全飽和
 
+## 2026-12-17 scan 610-611
+
+- scan 610 contractions/casual speech: `見ちゃった`/`行っちゃった`/`寝ちゃった`/`遅刻しちゃった`等のcontraction canonicalize(`昨日映画を見た`への正規化)正解——`忘れちゃった`のみhonest-Noneだが**bare忘れは意味incomplete(何を忘れたか不明)でhonest-None正当**と判断、object form(`財布を忘れちゃった`)は正解を確認し変更不要
+- scan 611 work/study: 残業/会議/締切/プレゼン/面接/バイト/シフト/在宅勤務全てcorrect——**12vein連続corruptionゼロ**(発見は全てquery-side/lexicon-level)
+
 ## 2026-12-17 scan 606-609(統合+最終飽和確認)
 
 - scan 606 final integration: 16 turn full-day simulation——唯一failure`面白かったよな？`→#1337。残り全turn正解

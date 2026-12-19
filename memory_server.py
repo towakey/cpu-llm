@@ -16191,7 +16191,10 @@ class Handler(BaseHTTPRequestHandler):
                         # event-shape inputs (`何日に泳いだ？`) are anchored at the start so they
                         # never reach this rewrite — the topic slot here cannot hold 何日 itself
                         naninichi = re.fullmatch(r"(?P<topic>[^は?？]{1,15})(?:は)?何日(?:ですか)?[?？]$", c)
-                        if naninichi:
+                        # weekday-date queries (`今週の月曜日は何日？`) have their own computing
+                        # handler (WEEKDAY_DATE_QUERY_RE) — rewriting them to いつ-queries strands
+                        # them into fact denials (battery135 regression)
+                        if naninichi and "曜日" not in naninichi.group("topic"):
                             c = naninichi.group("topic") + "はいつ？"
                         # past-attributive experience queries (`泳いだの経験は？`/`泳いだ経験は？`) —
                         # the retrieval machinery keys on stem+の+経験, so the natural past-attributive

@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1367 regression fix + scan 757-761 saturation
+
+**#1367 regression(battery135検出→即修正)**: input-level `Xは何日？`rewriteがWEEKDAY_DATE_QUERY_RE専用computing handler(`今週の月曜日は何日？`→実日付計算)をshort-circuitしfact denial化——topic曜日除外で両立。**教訓**: input-level rewriteはsurface shapeを共有するdownstream specialized handlerのgrep確認が必要——pin-check(19回目)のquery handler版。scan 760b roundtrip lying fuzz(write ack→query echo 30形状)は**ゼロ**、scan 761 query noise fuzzのfailは`泳いだですか？`等ungrammatical shapesが大半でnaturalは`よ？`finalのみ(moderate value backlog)。
+
 ## 2026-12-17 #1367 what-day fact query
 
 scan 751で発見——`誕生日は何日？`/`誕生日何日？`がfact存在下でgarbage fallback/fact-shaped denial。topic+は+何日をいつ-queryへrewriteでclosure。event shape`何日に泳いだ？`は先頭anchor済みで非干渉確認、absent時truthful denial保持。battery134 green(#1366 validated——kana time variant compose全確認: query/date-canonicalized/object event/future plan)。

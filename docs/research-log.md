@@ -6497,6 +6497,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - scan 603 desire queries——`何したい？`/`泳ぎたいの？`/timed desire/no-memory honest denial全て正解
 - scan 604 food/drink specifics——canonical reorder(`弁当をコンビニで買った`)+dual indexing正解。**11vein連続でcorruption発見は全てquery-side/lexicon-level**——write core完全飽和
 
+## 2026-12-17 #1337: eval query confirmation endings
+
+scan 606 final integration simulation(16 turn full day)で15/16開通——唯一のfailure`面白かったよな？`はeval query regexがconfirmation ending未対応で、confirmation stripが後続のためadjacency解決前にマッチしない構造。実装: eval query regexに`よね|よな|でしょ`追加。simulation残り15 turn(write/eval write/eval訂正/progressive write+query/plan/cancellation/何度も/sky state/emotion/transfer compound+query)は全て正しくcompose——**本セッションarc全体の統合検証**。
+
 ## 2026-12-17 #1336: よな confirmation particle
 
 scan 602で発見: `映画見たよな？`がmemory存在時にdenial——よね/でしょ/じゃんは開通するのにcasual masculine variant `よな`が全strip siteから欠落。実装: query probe strip/query confirmation detect+strip/existence yesno/write-side guardの4 siteを一貫拡張——**strip site分散の教訓: detection更新してstrip pairを忘れるとpartial fixになる(初回編集で発生し即検出)**。scan 602の他confirmation形(っけ/んだっけ/よね/でしょ/ましたか)は全て正解。

@@ -12779,6 +12779,19 @@ print("game1335_emoadj_ok:", game1335_emoadj_ok)
 game1336_yona_ok = srv.parse_event_write("昨日映画を見たよな") is None
 print("game1336_yona_ok:", game1336_yona_ok)
 
+#1337 eval query confirmation endings——`面白かったよね？`coverage化。
+import copy as _copy1337
+game1337_saved_index = _copy1337.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+srv.experience_index.setdefault("映画", []).append("昨日映画を見た")
+_srv1337_prev_adj = srv.DISCOURSE_WRITE_ADJACENT_EVENT
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = "昨日映画を見た"
+game1337_evalconf_ok = srv.parse_experience_casual_query("面白かったよね？") == "映画" and srv.parse_experience_casual_query("面白かったよな？") == "映画"
+srv.DISCOURSE_WRITE_ADJACENT_EVENT = _srv1337_prev_adj
+srv.experience_index.clear()
+srv.experience_index.update(game1337_saved_index)
+print("game1337_evalconf_ok:", game1337_evalconf_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24423,6 +24436,7 @@ result = {
     "game1334_nandomo_ok": game1334_nandomo_ok,
     "game1335_emoadj_ok": game1335_emoadj_ok,
     "game1336_yona_ok": game1336_yona_ok,
+    "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,

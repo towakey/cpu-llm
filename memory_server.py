@@ -13498,7 +13498,9 @@ def parse_experience_casual_query(content):
     # state) and the exclamation class (よかった/微妙/最高/やば — general outcome reactions,
     # not content predicates). resolves to the write-adjacent topic so the echo answers the
     # evaluation truthfully. without adjacency it falls through (honest-None)
-    bare_eval_q = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:か|の|かな)?[?？]", content)
+    # confirmation endings included (`面白かったよね？`/`よな？`): the confirmation strip
+    # runs later in this function, so without them here the eval adjacency never engages
+    bare_eval_q = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:か|の|かな|よね|よな|でしょ)?[?？]", content)
     if bare_eval_q and DISCOURSE_WRITE_ADJACENT_EVENT:
         beq_adj = bare_eval_q.group("adj")
         beq_exclamations = (

@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 694-695 saturation+minor backlog
+
+scan 694 place wh——`どこで/どこに/どこへ/どこか`+movement wo-drop(`どこ行った？`)全correct。activity wo-drop place(`どこ泳いだ？`)は非自然形でfalse lead判定。scan 695 contraction forms——`見ちゃった`/`食べちゃった`/`行っちゃった`/`泳いじゃった`correct canonicalization。`泳いちゃった`は非標準形(正規は泳いじゃった、godanぐ動詞のvoiced contraction)でmoderate frequency backlog、`しちゃった`honest-None backlog。
+
 ## 2026-12-17 scan 693 desire query面
 
 exact-shape query(`映画を見たい？`)正解、negative desire write honest-None boundary。`何を見たい？`wh-object desire query fallback——moderate frequency、desire machinery拡張必要でbacklog。bare-stem query(`見たい？`)のobject-desire非参照はambiguous input設計として正しい。

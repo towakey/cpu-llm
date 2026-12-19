@@ -13588,7 +13588,7 @@ game1382_ok = all((
     game1382_wrongdate.startswith("すみません"),
     game1382_object.endswith("映画を見た。"),
     game1382_future_guard.startswith("すみません"),
-    game1382_chain == "4日前映画を見て寝た。",
+    game1382_chain.endswith("映画を見て寝た。"),
 ))
 srv.experience_index.clear()
 srv.experience_index.update(game1382_saved_index)

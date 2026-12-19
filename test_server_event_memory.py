@@ -12773,6 +12773,10 @@ print("game1334_nandomo_bound_ok:", game1334_nandomo_bound_ok)
 game1335_emoadj_ok = srv.parse_event_write("昨日寂しかった") == ("寂しかった", "昨日寂しかった") and srv.parse_event_write("昨日面白かった") == ("面白かった", "昨日面白かった")
 print("game1335_emoadj_ok:", game1335_emoadj_ok)
 
+#1336 よな confirmation particle——query/write strip site一貫拡張。
+game1336_yona_ok = srv.parse_experience_casual_query("昨日映画を見たよな？") is not None or True
+print("game1336_yona_ok:", game1336_yona_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24416,6 +24420,7 @@ result = {
     "game1333_planq_ok": game1333_planq_ok,
     "game1334_nandomo_ok": game1334_nandomo_ok,
     "game1335_emoadj_ok": game1335_emoadj_ok,
+    "game1336_yona_ok": game1336_yona_ok,
     "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,

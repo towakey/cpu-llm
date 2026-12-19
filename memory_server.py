@@ -5194,7 +5194,7 @@ def _parse_event_write_impl(content):
     # write a false memory for something the user is merely ASKING about. bare よ/ね stay
     # valid casual emphasis since they carry no question force. でしょ/でしょう/じゃん are
     # the same confirmation class on verb-final forms (`映画見たでしょ`)
-    if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", stripped_content):
+    if re.search(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", stripped_content):
         return None
     if re.search(r"何を|何が|何回|何時|何人|何個|何本|何枚|何日|何年|何番|(?:^|[、。])(?:いつ|どこ|どう|どんな|なぜ|なんで|どなた|誰(?:が|を|に|と|は)?)", stripped_content):
         return None
@@ -13444,7 +13444,7 @@ def future_time_past_tense_query(content):
         return False
     probe = content.strip()
     probe = re.sub(r"(?:か覚えて(?:る|いる|います)(?:か)?|かどうか(?:教えて|おしえて)(?:ください|ほしい|くれる)?|かどうか)[?？]?$", "", probe)
-    probe = re.sub(r"(?:んですか|よね(?:か)?|でしょ(?:う)?|じゃん|っけ(?:か)?|かな|かしら|の)(?:か)?[?？]?$", "", probe)
+    probe = re.sub(r"(?:んですか|よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|っけ(?:か)?|かな|かしら|の)(?:か)?[?？]?$", "", probe)
     probe = probe.rstrip("?？")
     probe = re.sub(r"(?:ことある|か)$", "", probe)
     return bool(re.search(r"(?:ました|た|んだ|いだ)$", probe))
@@ -13590,8 +13590,8 @@ def parse_experience_casual_query(content):
         content = re.sub(r"んですか[?？]?$", "", content) + "？"
     # `Xを見たっけ？`/`見たかな？`/`見たかしら？`/`見たよね(？)` are the same confirmation
     # question with recollection/wondering/confirmation markers
-    if re.search(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", content):
-        content = re.sub(r"(?:よね(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", "", content) + "？"
+    if re.search(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", content):
+        content = re.sub(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", "", content) + "？"
     if re.search(r"(?:っけ(?:か)?|かな|かしら)？$", content):
         content = re.sub(r"(?:っけ(?:か)?|かな|かしら)？$", "？", content)
     # casual experience/confirmation questions. the canonical `Xの経験は？` is a form no real user
@@ -13945,7 +13945,7 @@ def parse_positive_casual_event_query(content):
     # confirmation-seeking endings (`走ったよね？`/`走ったでしょ？`): the user asserts the event
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point
-    content = re.sub(r"(?:よねっけ|よね|でしょ|でしょう|だよね|かなあ?|かしら)(?:か)?？$", "？", content)
+    content = re.sub(r"(?:よねっけ|よなっけ|よね|よな|でしょ|でしょう|だよね|だよな|かなあ?|かしら)(?:か)?？$", "？", content)
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 
@@ -14724,8 +14724,8 @@ def availability_query_answer(time_word, target_date, negative=False):
 def parse_existence_yesno_query(content):
     # casual recall endings (`出張あるっけ`/`明日出張あるよね`) normalize to the plain yes/no
     # shape — っけ/よね are unambiguous interrogative markers, never write content
-    if re.search(r"(?:っけ|よね)(?:か)?[?？]?$", content.strip()):
-        content = re.sub(r"(?:っけ|よね)(?:か)?[?？]?$", "？", content.strip())
+    if re.search(r"(?:っけ|よね|よな)(?:か)?[?？]?$", content.strip()):
+        content = re.sub(r"(?:っけ|よね|よな)(?:か)?[?？]?$", "？", content.strip())
     # polite register (`明日出張がありますか`/`明日出張はありますか`): collapse ありますか to the
     # plain existence shape — verb-free copula morphology, no godan ambiguity. general polite
     # verb collapse (`見ましたか`) is the design-level backlog item: stems need the

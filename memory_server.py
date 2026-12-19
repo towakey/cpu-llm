@@ -1174,6 +1174,17 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     # composite registration hard-rejects the bare compound; object forms
     # (`大事な場面見逃した` → correct object coverage) never concatenate, unaffected
     "見逃しました", "見逃した", "寝過ごしました", "寝過ごした",
+    # unregistered X-終わる completion stems — bare forms corrupted into occurrence
+    # nonsense (`泳ぎ終わった` → `泳ぎが終わった` — the swimming ended?!) because 終わった
+    # is in the occurrence verb lexicon. composite registration owns the compound parse
+    "泳ぎ終わりました", "泳ぎ終わった",
+    "走り終わりました", "走り終わった",
+    "書き終わりました", "書き終わった",
+    "聞き終わりました", "聞き終わった",
+    "歌い終わりました", "歌い終わった",
+    "遊び終わりました", "遊び終わった",
+    "働き終わりました", "働き終わった",
+    "話し終わりました", "話し終わった",
 )
 # む/ぐ-verb masu-stem collision guard (`昨日楽しみました` → nonsense `楽しを見ました`):
 # the hiragana 見-actions みた/みました split ANY masu-stem ending in み — the み belongs to
@@ -1247,6 +1258,9 @@ OCCURRENCE_COMPOUND_GUARD_SET = frozenset(
         # X-当たる realization compounds (`思い当たった`/`心当たった`): the stem is a verb
         # stem, never the hitting subject — the occurrence split `思いが当たった` is nonsense
         "思い当た", "心当た",
+        # unregistered X-終わる stems — adjunct-led forms fuse even when bare composite
+        # registration owns the bare parse; the occurrence split is always nonsense
+        "泳ぎ終わ", "走り終わ", "書き終わ", "聞き終わ", "歌い終わ", "遊び終わ", "働き終わ", "話し終わ",
     )
     for surface in (stem + "った", stem + "りました", stem + "ってない", stem + "っていない")
 ) | frozenset((
@@ -5749,6 +5763,14 @@ def _parse_event_write_impl(content):
         # the で of a legitimate place-infix (`amazonで包みが届いた`) is medial too, and
         # extraction removes it before this check
         if occurrence and re.search(r"[^てで][てで].", occurrence_topic):
+            occurrence = None
+        # adjunct-led compound fusion, post-extraction edition (`家で読み終わった` /
+        # `一人で食べ終わった` → scrambled nonsense surface `読みが家で終わった`): the bare
+        # exact-concat guard runs on the RAW topic (`家で読み`) and misses; place extraction
+        # strips the adjunct only afterwards. re-apply the concatenation guard on the peeled
+        # topic — the stem+verb compound is visible only now. genuine place+occurrence
+        # (`コンビニで荷物が届いた`) never concatenates into a registered compound stem
+        if occurrence and not occurrence.groupdict().get("particle") and (occurrence_topic + occurrence.group("verb")) in OCCURRENCE_COMPOUND_GUARD_SET:
             occurrence = None
     # quantities are never occurrence subjects — `通勤で1時間かかった` is a duration statement,
     # not an event whose subject is `1時間`; indexing under the quantity is an unreachable

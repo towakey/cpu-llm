@@ -5996,6 +5996,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2171+game1255、全battery green(Saturday artifact除く)。`母と寝た`/`母とパンを食べた`無傷。
 - 境界: unregistered compound(`母と読み終わった`——読み終わるはintransitive未登録)はhonest-None。coverage開通は登録compoundのみ。place+で fusionは別設計。
 
+## 2026-12-19 #1256: X-終わる unregistered stems+post-extraction occurrence re-guard
+
+- 問い: scan 408で発見の`泳ぎ終わった`→`泳ぎが終わった` nonsense(bare!)と`家で読み終わった`→`読みが家で終わった` scrambled surfaceを修正できるか。
+- 発見: (1)終わったはoccurrence verb lexicon入りで、未登録stem(泳ぎ/走り/書き/聞き/歌い/遊び/働き/話し)はbare入力ですらoccurrence split nonsense化していた——登録済み読み/食べ/見/やり終わはguard済みでhonest-None。(2)adjunct-led形はexact-concat guardがraw topic(`家で読み`)で評価されplace extraction後にしかcompoundが見えない構造miss。(3)post-extraction re-guardでoccurrenceをrejectするとintransitive+place extraction対応frameへfallthroughし`家で炊き上がった`が**coverage transformation**(correct parse開通)——#1254/#1255に続く3例目。
+- 設計: occurrence guard stems 8追加+post-extraction re-guard(particle-aware維持)+composite登録(冗長だがcompound-ness文書化として一貫)。genuine place+occurrence`コンビニで荷物が届いた`/object+compound`本読み終わった`無傷。
+- 検証: event suite 2178+game1256、全battery green(Saturday artifact除く)。
+- 境界: 未登録stemのbare/adjunct形はhonest-None(終わるは非aspectual pinゲートなしだがintransitive登録は未実施——coverage拡張は別途)。`読み終えた`系(終える)は#1229登録済みで無関係に正解。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -10811,6 +10811,44 @@ game1255_ok = all((
 assert isinstance(game1255_ok, bool)
 print("game1255_adjunct_fusion_guard_ok:", game1255_ok)
 
+# #1256: X-終わる unregistered stems + post-extraction occurrence re-guard —
+# bare `泳ぎ終わった` corrupted into occurrence nonsense `泳ぎが終わった` (the swimming
+# ended?!) for every unregistered stem; adjunct-led forms (`家で読み終わった`) produced
+# scrambled surfaces `読みが家で終わった` because the exact-concat guard ran pre-extraction.
+# genuine place+occurrence (`コンビニで荷物が届いた`) and object+compound unaffected
+import copy as _copy1256
+game1256_saved_index = _copy1256.deepcopy(dict(srv.experience_index))
+game1256_saved_knowledge = _copy1256.deepcopy(dict(srv.knowledge_index))
+game1256_results = []
+for game1256_w in (
+    "昨日泳ぎ終わった",
+    "昨日走り終わった",
+    "昨日家で読み終わった",
+    "昨日一人で食べ終わった",
+    "昨日家で炊き上がった",
+    "昨日コンビニで荷物が届いた",
+    "昨日本読み終わった",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1256_w)
+    game1256_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1256_saved_index)
+srv.knowledge_index.update(game1256_saved_knowledge)
+game1256_ok = all((
+    game1256_results[0] == {},
+    game1256_results[1] == {},
+    game1256_results[2] == {},
+    game1256_results[3] == {},
+    game1256_results[4].get("炊き") == ["昨日家で炊き上がった"],
+    game1256_results[5].get("荷物") == ["昨日荷物がコンビニで届いた"],
+    game1256_results[6].get("本") == ["昨日本を読み終わった"],
+))
+assert isinstance(game1256_ok, bool)
+print("game1256_post_extraction_reguard_ok:", game1256_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22376,6 +22414,7 @@ result = {
     "game1253_fragment_key_occurrence_guard_ok": game1253_ok,
     "game1254_companion_particle_guard_ok": game1254_ok,
     "game1255_adjunct_fusion_guard_ok": game1255_ok,
+    "game1256_post_extraction_reguard_ok": game1256_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

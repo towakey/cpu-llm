@@ -12834,6 +12834,12 @@ print("game1343_solo_ok:", game1343_solo_ok)
 print("game1344_clock_ok:", game1344_clock_ok)
 print("game1344_clock_bound_ok:", game1344_clock_bound_ok)
 
+#1345 clock suffix整合——`5時前に帰った`のgarbage key`5時前` corruption closure(game698 guard suffix不完全)。
+game1345_clockpre_ok = srv.parse_event_write("昨日5時前に帰った") == ("帰り", "昨日5時前に帰った") and srv.parse_event_write("昨日5時半ごろ帰った") == ("帰り", "昨日5時半ごろに帰った")
+game1345_clockpre_bound_ok = srv.parse_event_write("昨日3時に着いた") is None and srv.parse_event_write("昨日3時に大阪着いた") == ("大阪", "昨日3時に大阪に着いた") and srv.parse_event_write("昨日5時前に泳いだ") == ("泳ぎ", "昨日5時前に泳いだ")
+print("game1345_clockpre_ok:", game1345_clockpre_ok)
+print("game1345_clockpre_bound_ok:", game1345_clockpre_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24480,6 +24486,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1345_clockpre_ok": game1345_clockpre_ok,
+    "game1345_clockpre_bound_ok": game1345_clockpre_bound_ok,
     "game1343_solo_ok": game1343_solo_ok,
     "game1344_clock_ok": game1344_clock_ok,
     "game1344_clock_bound_ok": game1344_clock_bound_ok,

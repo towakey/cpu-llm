@@ -1330,7 +1330,7 @@ EVENT_DROP_WO_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)[、は]?)?"
     # clock never eats a duration prefix: `2時間確認した` is duration quantity + objectless
     # suru, not clock `2時` + topic `間` — same (?!間) lookahead as EVENT_CLOCK_TIME_RE
-    r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半|ごろ|頃|すぎ|過ぎ)?に?))?"
+    r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に?))?"
     + EVENT_SUBJECT_PATTERN
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
@@ -1980,7 +1980,7 @@ def canonical_event_topic(topic):
     # named clock-times are equally never topics: `正午に着いた` captured topic `正午` the
     # same way digit clocks did — unreachable, semantically wrong memory. 未明/真夜中/夜更け
     # are the remaining common late-night/early-morning clock nouns
-    if re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    if re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     # bare `も`/`また` usually mean also/again before an object, but the same surface can be
     # a real noun prefix (`もも`/`またたび`). without morphology we cannot separate the two,
@@ -3321,7 +3321,7 @@ def parse_negative_movement_write(normalized):
         # (に insertion, time canonicalization), so dropping them matches the emphasis-adverb
         # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
         topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
         if purpose_split and quantity:
@@ -3571,7 +3571,7 @@ def parse_movement_intransitive_chain_write(normalized):
     if time_word and is_future_time_word(time_word):
         return None
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     event = (
         time_word
@@ -3743,7 +3743,7 @@ def parse_negative_intransitive_write(normalized):
             ni_drop = re.fullmatch(
                 r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
                 r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
-                r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
+                r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に))?"
                 r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
                 r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
                 r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った)(?:の)?。?",
@@ -4138,7 +4138,7 @@ def parse_negative_suru_write(normalized):
             topic = topic[:-1]
         if topic in ("何も", "どこも", "誰も"):
             return None
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         event = time_word + event_adjunct_from_match(suru) + quantity + topic + negative_action
         return topic, event
@@ -5254,9 +5254,9 @@ def _parse_event_write_impl(content):
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
     content = re.sub(r"(ちょっと|少し|すこし)だけ", lambda m: m.group(1), content)
-    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", content.strip()):
+    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)", content.strip()):
         content = "今日の" + content.strip()
-    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
+    normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # particle-less suffixed clock (`昨日9時半ごろ泳いだ`/`昨日9時すぎ泳いだ`): casual speech
     # drops the に — without restoring it the object frame reads the clock suffix as a noun
     # (`ごろ`/`半`) and inserts nonsense を (`昨日9時半ごろを泳いだ`), a verbatim-corrupting
@@ -5467,7 +5467,7 @@ def _parse_event_write_impl(content):
     if re.search(r"(?:を|に)(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", normalized):
         return None
     booking = re.fullmatch(
-        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に)?(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
+        r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)?(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",
         normalized,
     )
     if booking:
@@ -5478,7 +5478,7 @@ def _parse_event_write_impl(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
     if not existence:
         # bare day-of-month existence (`28日は発表がある`): the ある/あった anchor makes the
         # date reading unambiguous here — a duration never takes が+ある. future-directed
@@ -6720,7 +6720,7 @@ def _parse_event_write_impl(content):
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(normalized)
-    if movement and re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?", re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))) and movement.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS:
+    if movement and re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?", re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))) and movement.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS:
         # clock + destination-less movement (`昨日5時に帰った`): the movement frame captures
         # the clock as a fake destination and its guard hard-rejects — preempting the
         # intransitive frame below, which parses these verbs truthfully with the clock in
@@ -6737,7 +6737,7 @@ def _parse_event_write_impl(content):
         # (に insertion, time canonicalization), so dropping them matches the emphasis-adverb
         # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
         topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
@@ -6957,7 +6957,7 @@ def _parse_event_write_impl(content):
         ni_drop = re.fullmatch(
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
             r"(?P<companion>" + EVENT_COMPANION_CORE + r"と)?"
-            r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に))?"
+            r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に))?"
             r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
             r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行ってくる|行ってきます|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
@@ -7171,7 +7171,7 @@ def parse_movement_future_write(normalized):
     if not action.endswith("ます"):
         action += "予定"
     topic = match.group("topic")
-    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     quantity = match.groupdict().get("quantity") or ""
     purpose_split = split_purpose_movement_topic(topic) if match.group("particle") == "に" else None
@@ -8016,7 +8016,7 @@ def objectless_count_parse_result(match, reduction=False, intransitive=False):
         input_action = (match.groupdict().get("quantity") or "") + match.group("action")
     else:
         topic = match.group("topic")
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         input_action = (match.groupdict().get("quantity") or "") + topic + match.group("action")
     old_event = correction_candidates(
@@ -12453,7 +12453,7 @@ def object_event_action_parts(topic, event):
     # clock adjunct between time and object (`昨日10時に手袋を買った`): the clock is extra
     # precision on the same event — stripping it here lets plain queries reach clocked
     # memories instead of denying them, while 何時-queries still read the verbatim surface
-    rest = re.sub(r"^(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?に", "", rest)
+    rest = re.sub(r"^(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に", "", rest)
     prefix = topic + "を"
     if not topic:
         return None

@@ -22,6 +22,7 @@
 - #1306: daypart connector形——`昨日の夜映画を見た`coverage化(day-scope canonical化設計に整合)。ai-chat #1306/id1191
 - #1309: godan ぐ-verb contraction——`泳いじゃった`のhonest-None coverage gap(intransitive側のみinconsistency)を正規化1行でclosure。ai-chat #1309/id1193
 - #1308: time+verb-only訂正——`いや、先週見た`/`いや、12月11日に見た`のobject暗黒省略形が原本生存+junk write化していたcorrection-ack without effect closure(scan 489/500で2度観測の高頻度形)。ai-chat #1308/id1192
+- backlog: desire completion supersede——`映画を見たい`+`映画を見た`でdesire/event併存。obligation(#1288/1289)はsupersede済みだが、desireは完了後も持続しうる(再視聴可能な欲求)ため意味論暧昧性でdefer。scan 511で両variant確認
 - backlog: mixed-time te-chain——`昨日泳いで今日走った`のper-clause time chainはhonest-None non-storage。clause分割+個別time付与のmulti-write設計が必要。scan 497で発見
 - #1307: date-noun object-replace guard——`いや、11日だった`でmemory全corruption(`12月10日11日を見た` junk)をhonest-None化。同時にgame1302長期失敗がfixture aliasing artifactと判明し解決(サーバーは正しかった)。ai-chat #1307/id1191
 - #1306: daypart-connector形——**negative result全revert**。pinned bare daypart rejectionの直接違反だった(夜空/夜ご飯 compound衝突、battery78がpin flip+meal regression検出)。pin lesson 11回目。ai-chat #1306/id1191+訂正id1192

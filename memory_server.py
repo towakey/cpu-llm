@@ -14446,6 +14446,15 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         for neg_chain in neg_chain_variants:
             if bare_time_ok and neg_chain in bare_event_rest:
                 return True
+        # aspectual compound entailment (scan 858): 見始めた/見終わった/見続けた perform the
+        # action — the echo surfaces the aspectual marker verbatim, so the answer stays
+        # truthful even for the partial 始め case. auxiliaries concatenate on the masu-stem
+        for asp_te in (topic + "始めて", topic + "終わって", topic + "続けて"):
+            if bare_time_ok and asp_te in bare_event_rest:
+                return True
+        for asp_base in (topic + "始め", topic + "終わっ", topic + "終わり", topic + "続け"):
+            if bare_time_ok and re.search(re.escape(asp_base) + r"(?:た|だ|ました)", bare_event_rest):
+                return True
     # movement-clause entailment, same design as the object clause above: `昨日計測館に
     # 行って映画を見た` stores the destination visit in its first clause, so `昨日計測館に
     # 行った？` must not be denied — the surface verbatim-contains `計測館に行` and the echo
@@ -17037,6 +17046,17 @@ class Handler(BaseHTTPRequestHandler):
                                 bare_te_variants.add(_neg_a_stem + _neg_suffix)
                                 if _neg_a_stem != event_topic:
                                     bare_te_variants.add(event_topic + _neg_suffix)
+                            # aspectual compound entailment (scan 858): `映画を見始めた`/
+                            # `見終わって寝た` perform the action — plain queries denied the
+                            # memory (misleading denial). auxiliaries concatenate on the
+                            # masu-stem directly; echo is verbatim-truthful, same deliberate
+                            # cross-aspect echo design as the matcher comments
+                            # 終わる is godan: the assertive surface is 終わった — both bases
+                            # overgenerate (nonexistent forms never match a real surface)
+                            for _asp_base in ("始め", "終わっ", "終わり", "続け"):
+                                bare_verb_variants.add(event_topic + _asp_base)
+                            for _asp_te in ("始めて", "終わって", "続けて"):
+                                bare_te_variants.add(event_topic + _asp_te)
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):

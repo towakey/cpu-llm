@@ -13670,6 +13670,42 @@ game1385_ok = all((
     game1385_finalpin == "昨日パンを食べた。",
 ))
 
+# game1386: aspectual compound entailment — `映画を見始めた`/`見終わった`/`泳ぎ続けた`
+# perform the action; plain queries denied the memory (scan 858 misleading denial).
+# auxiliaries concatenate on the masu-stem; 終わる is godan (終わった). bare intransitive
+# aspectual writes (`読み終わった`) are write-side honest-None (documented boundary).
+# echoes carry the aspectual marker verbatim — truthful even for the partial 始め case
+import copy as _copy1386
+game1386_saved_index = _copy1386.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見始めた")
+game1386_hajime = post("見た？")
+srv.experience_index.clear()
+post("昨日映画を見終わった")
+game1386_owari = post("見た？")
+srv.experience_index.clear()
+post("昨日泳ぎ続けた")
+game1386_tsuzuke = post("泳いだ？")
+srv.experience_index.clear()
+post("昨日映画を見始めて寝た")
+game1386_chain = post("見た？")
+srv.experience_index.clear()
+post("昨日映画を見終わって寝た")
+game1386_chain_final = post("寝た？")
+srv.experience_index.clear()
+post("昨日映画を見た")
+game1386_unrelated = post("泳いだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1386_saved_index)
+game1386_ok = all((
+    game1386_hajime == "昨日映画を見始めた。",
+    game1386_owari == "昨日映画を見終わった。",
+    game1386_tsuzuke == "昨日泳ぎ続けた。",
+    game1386_chain == "昨日映画を見始めて寝た。",
+    game1386_chain_final == "昨日映画を見終わって寝た。",
+    "泳" not in game1386_unrelated,
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25340,6 +25376,7 @@ result = {
     "game1383_negative_chain_verification_ok": game1383_ok,
     "game1384_absolute_negative_write_ok": game1384_ok,
     "game1385_midchain_contraction_ok": game1385_ok,
+    "game1386_aspectual_entailment_ok": game1386_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

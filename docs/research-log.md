@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1386 aspectual compound entailment
+
+scan 858で発見: `映画を見始めた`/`見終わった`/`泳ぎ続けた`write正索引なのにplain query `見た？`でno-memory lying。aspectual auxiliary(始め/終わり/続け)はmasu-stem直結で規則的——scan/matcher両側にvariant追加。終わるはgodan(終わった)で両base overgenerate。echoはaspectual marker verbatimで、partial 始めでもtruthful——matcher commentのdeliberate cross-aspect echo designと整合。chain mid-forms(見始めて寝た)も無償compose。**write側境界**: bare intransitive aspectual(`読み終わった`)はwrite honest-None(documented)。
+
 ## 2026-12-19 #1384 year-less absolute-date negative writes / #1385 mid-chain contraction collapse
 
 #1384: scan 849残件——`12月15日に映画を見なかった`write honest-None。negative_write_timeのstrict-future gateがwrite-plan向け分類(全calendar date future扱い)でabs dateを reject——year-lessはpast-directed resolutionがauthoritativeでday-precision validationと整合。positive write側は旧来対応済みの非対称gapだった。exact-date query(#1382)と無償compose。

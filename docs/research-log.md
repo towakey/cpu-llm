@@ -5980,6 +5980,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2160+game1253、全battery green(Saturday artifact除く)。`大事な場面見逃した`object coverage/`道に迷った`/`昨日遅れた`無傷。
 - 境界: `電車寝過ごした`(object+寝過ごす)はren'yo object frame経路で inversion残存——意味はsemi-correctでmarginal。X-上がる等の既存guardもparticle-marked入力は通過するよう緩和された(`炊きが上がった`等のweird入力は正直parse——設計的に正しい)。
 
+## 2026-12-19 #1254: companion-particle fusion guard
+
+- 問い: scan 404で発見の`昨日母とやり直した`→nonsense`母とをやり直した` corruptionを修正できるか。
+- 発見: **companion×registered-compound-actionの全cross productでsystematic**——drop-wo frameがcompanion+とをobject topicとしてcaptureし、`母と`/`父と`/`彼と`/`友達と`×直し/切り/忘れtailの全組合せでwrite-ack lying。忘れtailはpolarity pinで既honest-Noneのものもある。`いいこと`/`もの`等のlegitimateと-ending nounはcompanion lexicon非含有で判別可能(EVENT_COMPANION_WORDS網羅性が効く)。
+- 設計: canonical_event_topicにcompanion-particle guard——topicがlexicon人名詞+と/に/で/へ/が形またはさんと終了ならreject。fake object topicのrejectでcompanion adjunct抽出対応frameへfallthroughし、**honest-None化でなくtruthful coverage開通**(`母とやり直した`→companion surface正解)——guardがcoverage transformationになった稀有case。
+- 検証: event suite 2166+game1254、全battery green(Saturday artifact除く)。`母と泳いだ`/`母とパンを食べた`等既存companion parse無傷、さん-honorificも開通。
+- 境界: `母と泳ぎ直した`はren'yo reorder frameで別corruption(`泳ぎを母と直した`)——activity-stem dead zoneと同根でbacklog。adjunct-led occurrence fusion(`母と炊き上がった`junk key)はsuffix-guard設計で引き続きbacklog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

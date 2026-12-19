@@ -1872,6 +1872,16 @@ def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
     if not topic or invalid_ni_initial_topic(topic):
         return None
+    # companion-particle fusion (`昨日母とやり直した` → topic `母と` + nonsense surface
+    # `母とをやり直した` — write-ack lying): the drop-wo frame captures companion+と as
+    # the object topic when a registered compound action follows. a person noun plus a
+    # case particle is never an object noun — the companion adjunct extraction owns the
+    # truthful parse for frames that support it. plain nouns ending in と/に (こと/もの)
+    # are not in the companion lexicon, so they pass untouched
+    if len(topic) >= 2 and topic[-1] in "とにでへが" and topic[:-1] in EVENT_COMPANION_WORDS:
+        return None
+    if len(topic) >= 4 and topic.endswith("さんと"):
+        return None
     # bare day-count `3日`/`五日` as object topic: `3日走った` is duration/date ambiguous
     # (ni-drop), never a countable object — the object frame otherwise stores `3日を走った`
     # under fake topic `3日` and `走りの経験は？` denies the run (write-ack lying).

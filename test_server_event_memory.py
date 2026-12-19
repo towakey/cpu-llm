@@ -12986,11 +12986,36 @@ game1359_d = post("泳いだよねえ？")
 game1359_e = post("泳いだよなあ？")
 game1359_f = post("本当に泳いだ？")
 game1359_g = post("ほんとに泳いだ？")
-game1359_h = post("泳いだりした？")
 srv.experience_index.clear()
 srv.experience_index.update(game1359_saved_index)
-game1359_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1359_a, game1359_b, game1359_c, game1359_d, game1359_e, game1359_f, game1359_g, game1359_h))
+game1359_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1359_a, game1359_b, game1359_c, game1359_d, game1359_e, game1359_f, game1359_g))
 print("game1359_query_confirmation_ok:", game1359_ok)
+
+#1360 movement verb batch + inverted-wh + 何日に when-query closure。
+import copy as _copy1360
+game1360_saved_index = _copy1360.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1360_w1 = post("昨日計測館に戻った")
+game1360_w1k = "計測館" in srv.experience_index
+srv.experience_index.clear()
+game1360_w2 = post("昨日山に登った")
+game1360_w2k = "山" in srv.experience_index
+srv.experience_index.clear()
+post("昨日母と計測館で泳いだ")
+game1360_q1 = post("泳いだのどこ？")
+game1360_q2 = post("泳いだの誰と？")
+game1360_q3 = post("泳いだの何回？")
+game1360_q4 = post("何日に泳いだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1360_saved_index)
+game1360_ok = all((
+    game1360_w1 == "はい。" and game1360_w1k and game1360_w2 == "はい。" and game1360_w2k,
+    "泳いだ" in game1360_q1 and "知りません" not in game1360_q1,
+    "泳いだ" in game1360_q2 and "知りません" not in game1360_q2,
+    "泳いだ" in game1360_q3 and "知りません" not in game1360_q3,
+    "泳いだ" in game1360_q4 and "知りません" not in game1360_q4,
+))
+print("game1360_movement_inverted_wh_ok:", game1360_ok)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -24638,6 +24663,7 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,
     "game1358_shimau_contraction_ok": game1358_ok,
     "game1357_query_noise_ok": game1357_ok,

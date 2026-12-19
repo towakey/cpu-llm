@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1360 movement verb batch + inverted-wh + 何日に closure
+
+scan 719-720で**movement verb coverage gap**特定——`計測館に戻った`(高頻度)/`通った`/`山に登った`/`出掛けた`(orthographic variant)がhonest-None。MOVEMENT_PAST/FUTURE/POLITE_TO_CASUAL 3箇所同期でpure movement 4動詞追加(consumer audit実施——に/へ particle requirementで`山登った` wo-drop pinと非衝突)。scan 716-717の**inverted-wh asymmetry**closure——`泳いだのどこ？`/`の誰と？`/`の何回？`をinput-level rewriteでleading formへ(bodyは過去形終端限定で`映画のどこ`部分質問readingを構造回避)。`何日に泳いだ？`はに-marked date-reading確定でいつ-form rewrite。#1359 fixture修正含む(tari shape削除——pin lesson 16でrevert済み機能)。
+
 ## 2026-12-17 scan 710-718
 
 scan 710 negative-past query —— negative semantic queries(`泳がなかった？`)はpositive memory echoするがtruthful contentとして境界維持(negative scope pins)。scan 711-712は#1359としてclosure。scan 713 write leading-emphasis全correct(write側非対称確認)。scan 714 recency queries correct、`何かした？`はvagueでhonest-None容認。scan 715 `何日に泳いだ？`が自然date-reading形でfallback——candidate。scan 716-717 **inverted-wh asymmetry発見**: `泳いだのいつ？`は開通済みだが`のどこ`/`の誰と`/`の何回`はfact-shaped denial——input-level rewrite候補(body過去形終端限定で`映画のどこ`部分質問とのambiguity回避)。scan 718 plan-query noise variants(`泳ぐんだっけ？`/`泳ぐ予定だっけ？`/`泳ぐんだよね？`)も同lying class——んだ-collapse要検証。

@@ -850,15 +850,16 @@ EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_WRITE_ADJS + EVAL_SENSATION_NEGATIVE_
 EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
-MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた")
+MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた", "戻りました", "戻った", "通いました", "通った", "登りました", "登った", "出掛けました", "出掛けた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
-MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます)"
+MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます|戻る|戻ります|通う|通います|登る|登ります|出掛ける|出掛けます)"
 MOVEMENT_FUTURE_POLITE_TO_CASUAL = {
     "連れて行きます": "連れて行く", "連れてきます": "連れてくる",
     "行ってきます": "行ってくる", "行きます": "行く",
     "来ます": "来る", "帰ります": "帰る", "向かいます": "向かう",
     "寄ります": "寄る", "着きます": "着く", "乗ります": "乗る",
     "会います": "会う", "入ります": "入る", "出ます": "出る", "出かけます": "出かける",
+    "戻ります": "戻る", "通います": "通う", "登ります": "登る", "出掛けます": "出掛ける",
 }
 MOVEMENT_FUTURE_POLITE_QUERY_RE = re.compile("(" + "|".join(sorted(MOVEMENT_FUTURE_POLITE_TO_CASUAL, key=len, reverse=True)) + r")か[?？]?$")
 EVENT_MOVEMENT_RE = re.compile(
@@ -16116,6 +16117,21 @@ class Handler(BaseHTTPRequestHandler):
                         # already strips these adverbs; the query path never did, so the emphatic
                         # confirmation of an existing memory fell to the fallback
                         c = re.sub(r"^(?:本当に|ほんとに|ホントに)[、]?", "", c)
+                        # inverted wh-queries (`泳いだのどこ？`/`泳いだの誰と？`/`泳いだの何回？`) —
+                        # scan 716-717: only inverted いつ was covered (parse_time_query), every other
+                        # inverted wh fell into the fact path claiming ignorance for events it holds.
+                        # rewrite to the leading form all downstream parsers already handle. the body
+                        # must end in past tense: `映画のどこ？` (which-part-of reading) is not a
+                        # where-query and stays untouched
+                        inv_wh = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の(?P<wh>どこ|誰と|だれと|何回|なんかい)[?？]$", c)
+                        if inv_wh:
+                            wh = inv_wh.group("wh")
+                            c = wh + ("で" if wh == "どこ" else "") + inv_wh.group("body") + "？"
+                        # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
+                        # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
+                        nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)
+                        if nday:
+                            c = "いつ" + nday.group("body") + "？"
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

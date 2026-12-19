@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 591-594(compose検証バッチ)
+
+- scan 591 accident/mishap vein(財布忘れ/鍵紛失/電車間違い/遅刻等)全てcorrect——9vein連続corruptionゼロ
+- scan 592 progressive query——`飼ってる？`/`住んでる？`denial発見→#1332、`働いてる？`family residual(構造調査級)
+- scan 593 stable-state interaction: object replacement訂正`いや、犬を飼ってる`が正しくfire(猫memory置換)、stative end-state`もう住んでない`はhonest-None(既知backlog、failed correction後memory無傷を確認)
+- scan 594 eval correction chain: `面白かった`→`いや、実はつまらなかった`→`いや、やっぱり面白かった`のflip-flop連鎖が全て正しく反映され、#1330のeval verification queryも連鎖後の状態と整合——#1330/#1331のcompose検証
+
 ## 2026-12-17 #1332: stable-state progressive verification query(partial)
 
 scan 592で発見: `猫を飼ってる？`/`東京に住んでる？`がmemory存在時にdenial——write-ack/query lying class。exact declarative形のverification queryは自然形なのに未到達だった。実装: progressive ending(てる/でる系)のqueryをwrite parserにrouting——transient progressiveはwrite側deliberate closeなのでstable-stateのみresolveし設計整合。

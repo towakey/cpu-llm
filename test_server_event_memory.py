@@ -10664,6 +10664,46 @@ game1251_ok = all((
 assert isinstance(game1251_ok, bool)
 print("game1251_mu_verb_collision_guard_ok:", game1251_ok)
 
+# #1252: X-回る/X-抜く/X-止める/追いかけ/X-逃す bare-compound inversion batch —
+# `歩き回った` → nonsense `歩きを回った` (turned the walking), `考え抜いた` →
+# `考えを抜いた`, `呼び止めた` → `呼びを止めた`, `追いかけた` → `追いをかけた`:
+# write-ack lying meaning inversion. genuine object uses stem-disjoint
+# (`昼飯抜いた` skipped-lunch pin) and object+compound coverage unaffected
+import copy as _copy1252
+game1252_saved_index = _copy1252.deepcopy(dict(srv.experience_index))
+game1252_saved_knowledge = _copy1252.deepcopy(dict(srv.knowledge_index))
+game1252_results = []
+for game1252_w in (
+    "昨日歩き回った",
+    "昨日考え抜いた",
+    "昨日生き抜いた",
+    "昨日呼び止めた",
+    "昨日追いかけた",
+    "昨日読み逃した",
+    "昨日昼飯抜いた",
+    "昨日大事な場面見逃した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1252_w)
+    game1252_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1252_saved_index)
+srv.knowledge_index.update(game1252_saved_knowledge)
+game1252_ok = all((
+    game1252_results[0] == {},
+    game1252_results[1] == {},
+    game1252_results[2] == {},
+    game1252_results[3] == {},
+    game1252_results[4] == {},
+    game1252_results[5] == {},
+    game1252_results[6].get("昼飯") == ["昨日昼飯を抜いた"],
+    game1252_results[7].get("場面") == ["昨日大事な場面を見逃した"],
+))
+assert isinstance(game1252_ok, bool)
+print("game1252_mawari_nuki_inversion_guard_ok:", game1252_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22225,6 +22265,7 @@ result = {
     "game1249_ataru_guard_ok": game1249_ok,
     "game1250_daypart_fusion_guard_ok": game1250_ok,
     "game1251_mu_verb_collision_guard_ok": game1251_ok,
+    "game1252_mawari_nuki_inversion_guard_ok": game1252_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

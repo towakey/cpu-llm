@@ -5964,6 +5964,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2192+game1251、全battery green(Saturday artifact除く)。genuine`映画みた`/`見ました`/`落ち込みました`無傷。
 - 境界: 列挙外の低頻度む-verb(滅びこむ/憩む等)はcorruption残存。`それみた`/`あれみました`はhonest-None gap(demonstrative+hiragana見は未サポート)でcorruptionなし。coverage化はintransitive登録だがpin-flip設計級。
 
+## 2026-12-19 #1252: X-回る/X-抜く/X-止める/追いかけ/X-逃す bare-compound inversion batch
+
+- 問い: scan 397-398で発見の`歩き回った`→`歩きを回った`/`考え抜いた`→`考えを抜いた`/`呼び止めた`→`呼びを止めた`/`追いかけた`→`追いをかけた` inversion familyを修正できるか。
+- 発見: drop-wo inversion tail scan法で残familyを系統発見——回る/抜く/止める/かける(追いかけ高頻度)/逃す尾のbare compoundが全てを-insertion nonsense+write-ack lying化。pinned activity-noun guard(12 stem×4 tail)が偶然保護するのは一部のみ(`走り抜いた`等)で、尾(回った)やstem(言い/考え/戦い)が外れると無防備——guard保護の非対称性が可視化された。`見回った`→`見を回った`は最悪case(見自体が見action stem)。
+- 設計: exact-concatenation composite登録(回る8+抜く14+止める3+追いかけ1+逃す2 stem×2 form)。pin確認先行(pin lesson遵守)——`昼飯抜いた`/`朝食抜いた`のskipped-object pin(game1650/1757/19647)はstem disjointで衝突なし、object+compound`大事な場面見逃した`は正解coverageで無傷。
+- 検証: event suite 2153+game1252、全battery green(Saturday artifact除く)。
+- 境界: object idiomsのうちstem衝突するものは理論上存在しうる(`出し抜いた`の出し=dashi stock読み等)も頻度無視級。`見逃した`のkey`見逃` non-word capture(単独)は別classでbacklog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -1136,6 +1136,39 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     # 思い直す (reconsider — high frequency) is a single compound verb, not the redo family
     # (`読み直す` re-reads): the split `思いを直した` claims fixing the thought — meaning inversion
     "思い直しました", "思い直した",
+    # X-回る/X-抜く/X-止める/追いかけ/X-逃す bare-compound inversion batch: every bare
+    # compound with these tails rewrites into wo-insertion nonsense — `歩き回った` →
+    # `歩きを回った` (turned the walking), `考え抜いた` → `考えを抜いた`, `呼び止めた` →
+    # `呼びを止めた`, `追いかけた` → `追いをかけた` — write-ack lying meaning inversion.
+    # genuine object uses are stem-disjoint (`昼飯抜いた` skipped-lunch pin never
+    # concatenates to a registered stem); object+compound forms unaffected
+    "歩き回りました", "歩き回った",
+    "走り回りました", "走り回った",
+    "飛び回りました", "飛び回った",
+    "駆け回りました", "駆け回った",
+    "泳ぎ回りました", "泳ぎ回った",
+    "動き回りました", "動き回った",
+    "探し回りました", "探し回った",
+    "見回りました", "見回った",
+    "言い抜きました", "言い抜いた",
+    "考え抜きました", "考え抜いた",
+    "戦い抜きました", "戦い抜いた",
+    "生き抜きました", "生き抜いた",
+    "知り抜きました", "知り抜いた",
+    "攻め抜きました", "攻め抜いた",
+    "貫き抜きました", "貫き抜いた",
+    "打ち抜きました", "打ち抜いた",
+    "射抜きました", "射抜いた",
+    "掘り抜きました", "掘り抜いた",
+    "吐き抜きました", "吐き抜いた",
+    "ねばり抜きました", "ねばり抜いた",
+    "粘り抜きました", "粘り抜いた",
+    "出し抜きました", "出し抜いた",
+    "呼び止めました", "呼び止めた",
+    "引き止めました", "引き止めた",
+    "聞き止めました", "聞き止めた",
+    "追いかけました", "追いかけた",
+    "乗り逃しました", "乗り逃した", "読み逃しました", "読み逃した",
 )
 # む/ぐ-verb masu-stem collision guard (`昨日楽しみました` → nonsense `楽しを見ました`):
 # the hiragana 見-actions みた/みました split ANY masu-stem ending in み — the み belongs to

@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 900-904記録
+
+scan 900: future×chain-type系統audit——nagara/てから/companion future chain全正解、zuni/conditionalはhonest、`見る前に寝る`のclause dropは#1193 past設計と整合。scan 901: desire/obligation/plan variants(`つもり`/`予定です`/`ことになった`)全canonical正解。scan 902: fallthrough audit追加corruption無し——`泳いで映画を見る`(intransitive-first object-final future)はhonest-None。scan 903: **plan cancellationがmovement chain全体に無償compose**(`やっぱ行かない`でchain plan取消)——verb-change訂正はdocumented semantic ambiguity。scan 904: **24-turn full-feature統合simulation全正解**——movement chain/aspectual/progressive same-aspect/negative chain双方向parity(`見た？`がpositive-aspectualとnegative-chain両方正しくtruthful enumeration)/future chain plan/cancellation/multi-companion/3-clause/quantity訂正/day enumeration全compose。
+
 ## 2026-12-19 #1390 future movement-object chain corruption closure
 
 scan 899探索中に発見: `明日計測館に行って映画を見る`がchain parserのfuture guardで意図的rejectされた後、generic object-future frameへfallthroughし**junk key`行って映画`+reorder nonsense surface`明日行って映画を計測館に見る予定`でwrite ack**——write-ack corruption(past chainは正しくparse、intransitive finalはhonest-Noneでobject finalのみcorruption)。修正2層: (1)chain regex action endingをfuture forms(る/ます)拡張+future canonical `予定`suffix追加でcoverage化——write key両topic正索引、`明日の予定は？`/`明日どこ行く？`echo開通。(2)final-clause plan entailment——movement-object chainはaction がsurface ENDにあり#1381のmid-chain te machinery非対応だったため`を`boundary付きendswith追加(pin lesson 21: 思い出すcollision回避でcompoundはを直接前置しない)。`見る？`echo開通、unrelated denial/standalone movement/regular future全無退行。

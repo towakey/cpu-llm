@@ -7752,9 +7752,15 @@ def event_adjunct_from_match(match, skip_clock_place=False):
     subject = match.groupdict().get("subject")
     if subject:
         adjunct += subject + "が"
-    companion = match.groupdict().get("companion") or match.groupdict().get("companion_after") or match.groupdict().get("companion_late")
-    if companion:
-        adjunct += companion + "と"
+    # multi-companion surfaces (`母と犬と遊んだ`/`母と公園で父と泳いだ`): the slots are
+    # positional alternatives, not mutually exclusive captures — an `or` chain keeps only
+    # the first and the canonical silently drops the rest (write-ack lying by omission:
+    # the echo claims they played with mom alone). every captured companion belongs in
+    # the adjunct — concatenation in slot order is the verbatim surface order for the
+    # frames that fill these slots
+    companions = [c for c in (match.groupdict().get("companion"), match.groupdict().get("companion_after"), match.groupdict().get("companion_late")) if c]
+    if companions:
+        adjunct += "".join(c + "と" for c in companions)
     place = match.groupdict().get("place")
     if place and not (skip_clock_place and clock_only_place(match)):
         adjunct += place

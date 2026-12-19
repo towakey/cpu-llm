@@ -12820,6 +12820,12 @@ print("game1341_ppanashi_ok:", game1341_ppanashi_ok)
 print("game1341_you_ok:", game1341_you_ok)
 print("game1341_ppanashi_bound_ok:", game1341_ppanashi_bound_ok)
 
+#1342 multi-companion emission——`母と犬と遊んだ`の第二companion silent drop(write-ack lying by omission)closure。
+game1342_multicomp_ok = srv.parse_event_write("昨日母と犬と遊んだ") == ("遊び", "昨日母と犬と遊んだ") and srv.parse_event_write("昨日母と父と映画を見た") == ("映画", "昨日映画を母と父と見た")
+game1342_multicomp_bound_ok = srv.parse_event_write("昨日母と遊んだ") == ("遊び", "昨日母と遊んだ") and srv.parse_event_write("昨日母と公園で遊んだ") == ("遊び", "昨日母と公園で遊んだ")
+print("game1342_multicomp_ok:", game1342_multicomp_ok)
+print("game1342_multicomp_bound_ok:", game1342_multicomp_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24466,6 +24472,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1342_multicomp_ok": game1342_multicomp_ok,
+    "game1342_multicomp_bound_ok": game1342_multicomp_bound_ok,
     "game1341_ppanashi_ok": game1341_ppanashi_ok,
     "game1341_you_ok": game1341_you_ok,
     "game1341_ppanashi_bound_ok": game1341_ppanashi_bound_ok,

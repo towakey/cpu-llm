@@ -6181,6 +6181,61 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2210+game1278、battery66 green(Saturday artifact除く)。direct/query-interrupted両flow正解。
 - 境界: fact write等のnon-event statementはwrite pointerを更新しない——訂正target semanticsの幅はcontract依存。multi-turn client(履歴送信)は既存scan経路で元から正しかった。
 
+## 2026-12-19 #1279: verb-change adjunct carry-over
+
+- 問い: #1276のbare-scope拡張——`昨日母と泳いだ`+`いや、走った`でcompanionはどうあるべきか。
+- 発見: verb-change訂正の意味論は「eventの残りを保持してverbのみ置換」——companion/quantityをdropするとuserが撤回していない事実を書き換えるsilent corruptionになる。#1276のbare scopeは安全側だがreal usageではadjunct付きが大半。
+- 設計: intransitive parts decompositionのadjunct prefixをverbatim carry-over——canonical order保持でrekey後のindexも両側正しい。quantityも同様にcarry(`2時間泳いだ`→`2時間走った`は正しい意味論)。
+- 検証: event suite 2211+game1279、battery66 green(Saturday artifact除く)。inverse-polarity arm非干渉確認——same-verb polarity flipは専用machineryが優先。
+- 境界: input側にadjunctがある場合(`いや、父と走った`)は既存adjunct correction semanticsと競合——未検証backlog。object verb-changeは引き続きdefer。same-verb restatementのtimeless duplicateはdocumented backlog通り。
+
+## 2026-12-19 #1280: desire correction pairing
+
+- 問い: scan 453で発見のdesire訂正不達(`泳ぎたい`+`いや、走りたい`で両方併存)は#1276と同手法でclosureできるか。
+- 発見: できる——wish frameは自身のstem topicにindexされるためcorrection pairingが不発し両方併存する構造はverb-changeと完全同型。#1278のbridge修正が前提でquery-then-correct flowにも届く。
+- 設計: bare desire同士(両側`Xたい`exactly)はunambiguous replacement——#1276と同じscope discipline。desireはdate無しなのでplain surface swap+rekey。unrelated adjacent安全確認済み。
+- 検証: event suite 2212+game1280、battery66 green(Saturday artifact除く)。
+- 境界: object desire(`映画を見たい`)のcross-object variant未検証。obligation(`買わなきゃ`)訂正は別frameで次段。desire cancellation(`やっぱり行かない`系)はpolarity設計。
+
+## 2026-12-19 #1281: obligation completion supersede revival
+
+- 問い: scan 453残件——`牛乳を買わなきゃ`+`やっぱり買った`でpending obligationが残存するのはなぜか。
+- 発見: **supersede machinery全体がdead**——canonical obligation surfaceは`を`を含む(`牛乳を買わなきゃ`)ためcompletion stemが`を買`に抽出され、`を`で始まるcompletion verbは存在せずverb.startswith(root)が恒偽。設計時のcanonical想定(を無し)と実装のcanonical化の不整合。fixtureが存在したのに検出されなかったのはbare/を無しinputでのみtestされていたためと推測——canonical経路のend-to-end検証の重要性。
+- 設計: stem抽出でleading`を`をstrip——1行修正で全machinery復活。verb-family checkの安全性は既存設計通り(`牛乳を見た`はclearしない)。
+- 検証: event suite 2213+game1281、battery66 green(Saturday artifact除く)。
+- 境界: `やっぱり買った`(object-drop)はbare writeになりobject情報なし——supersedeはobject一致必須の設計で正しく不発。discourse primed object補完はdesign級backlog。
+
+## 2026-12-19 #1282: desire cancellation
+
+- 問い: `泳ぎたい`後の`やっぱり泳ぎたくない`はwish retractとして処理されるか。
+- 発見: scan 467でcoverage gap——honest-Noneでwish残存。plan cancellation(`やっぱり見ない`)は既存開通していたためdesire spaceのみのgap。negative desireは新memoryではなくpositive wishのcancel——event cancellation semanticsそのまま。
+- 設計: exactly-one matching desire(`Xたい`exact surface)でunambiguous retract——plan-cancel armと同じgate discipline。cross-topic mismatch/no-desireはhonest-Noneで他wish生存。
+- 検証: event suite 2214+game1282、battery66 green(Saturday artifact除く)。
+- 境界: `たくなくなった`等のvariant未対応。object desire cancellation(`映画を見たくない`)はstem一致すれば同機構で動くはずだが未検証。
+
+## 2026-12-19 #1283: movement desire destination correction
+
+- 問い: `沖縄に行きたい`+`いや、京都に行きたい`(same-verb destination変更)はreplacementとして処理されるか。
+- 発見: scan 468で#1280と同型のcorrection-ack-without-effect——wish frameはdestinationにindexされるため両方併存。
+- 設計: 両側`DESTに/へ行きたい|来たい|帰りたい`でsame verbならunambiguous replacement。different-verb inputは独立write維持のconservative設計。
+- 検証: event suite 2215+game1283、battery67 green(Saturday artifact除く)。
+- 境界: object desire cross-object(`映画を見たい`+`いや、本を読みたい`)はobject+verb同時変更で暧昧性高くdefer。same-verb object変更(`いや、雑誌を読みたい`)は明快なので次段候補。
+
+## 2026-12-19 #1284: object desire object correction
+
+- 問い: `映画を見たい`+`いや、雑誌を見たい`(same-verb object変更)はreplacementか。
+- 発見/設計: same-verb object変更はepisodic object_replaceと同じunambiguous replacement——cross-verb同時変更は暧昧性で独立write維持。#1280/#1283と合わせてdesire correction lifecycle closure。
+- 検証: event suite 2216+game1284、battery67 green(Saturday artifact除く)。
+- 境界: なし——desire correction spaceはwrite/query/correction/cancellation全方向closure。
+
+## 2026-12-19 #1285: correction-ecosystem preemption repairs after the query bridge
+
+- 問い: #1278のwrite-adjacency query bridge導入後、batteryが4件のpin regression(kedo/intj_iya/game823/game984)を検出した——bridge自体は正しいのか、生態系のどこが壊れたのか。
+- 発見: bridgeは全訂正typeに利益をもたらす正しい修正だが、adjacency永続化が訂正ecosystemのlatent問題4件を暴露した。(1)bare eval clauseがmulti-clause write内でwrite-adjacentへ誤帰属——stale adjacencyがあるとsingle-write bare-eval pathがsame-message attachをpreempt(game984/kedo)。(2)`いやー` elongate間投詞がcorrection prefix`いや`に誤認され、adjacency存在時にwriteが訂正消費される(intj_iya)。(3)contraction正規化入力(`返信来た`)がobject_replace armに捕捉されwrite-pathのnegative-completion supersedeをbypass(game823)。(4)verb-change arm(#1276)がquantity-led入力・register variant・same-verb入力をpreemptしquantity machineryに届かない(game1053polite removalは`笑い`≠`笑っ`のgodan stem問題で素のstrip比較では検出不能——past_action_surface_match必須)。
+- 設計: (1)multi-split内でbare eval clauseはsame-message clause優先(疲れた/感嘆class除外——causal/temporal split保護)、(2)correction prefix`いや(?!ー)`、(3)object correction系はinput surfaceに`を`を要求、(4)verb-change armにquantity除外+past_action_surface_match同一verb除外。
+- 検証: event suite 2178 bools false 6(Saturday環境artifactのみ)、全regression回復、battery67 green。
+- 境界: object verb-change訂正は意味論暧昧性でdefer継続。duplicate-write count inflation意味論は残件。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

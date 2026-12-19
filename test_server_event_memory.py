@@ -11441,6 +11441,151 @@ game1278_ok = all((
 assert isinstance(game1278_ok, bool)
 print("game1278_query_bridge_correction_ok:", game1278_ok)
 
+# #1279: verb-change adjunct carry-over — correcting the VERB preserves the rest of the
+# event: `昨日母と泳いだ` + `いや、走った` corrects swimming-with-mom to running-with-mom;
+# dropping the companion would silently rewrite what the user never retracted. quantity
+# carries the same way. inverse-polarity arms unaffected (same-verb polarity flips route
+# to the dedicated machinery)
+import copy as _copy1279
+game1279_saved_index = _copy1279.deepcopy(dict(srv.experience_index))
+game1279_saved_knowledge = _copy1279.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と泳いだ")
+post("いや、走った")
+game1279_a = post("昨日走った？")
+game1279_b = post("誰と走った？")
+game1279_c = post("昨日泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1279_saved_index)
+srv.knowledge_index.update(game1279_saved_knowledge)
+game1279_ok = all((
+    game1279_a == "昨日母と走った。",
+    game1279_b == "昨日母と走った。",
+    game1279_c == "泳ぎの経験はまだ覚えていません。",
+))
+assert isinstance(game1279_ok, bool)
+print("game1279_verb_change_adjunct_carryover_ok:", game1279_ok)
+
+# #1280: desire correction pairing — `泳ぎたい` + `いや、走りたい` left BOTH wishes in the
+# index (the wish frame indexes under its own stem, so the correction never paired — the
+# desire-space correction-ack-without-effect class from scan 453). bare desire on both
+# sides is unambiguous replacement, same scope discipline as the #1276 verb-change arm
+import copy as _copy1280
+game1280_saved_index = _copy1280.deepcopy(dict(srv.experience_index))
+game1280_saved_knowledge = _copy1280.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("泳ぎたい")
+post("いや、走りたい")
+game1280_a = post("泳ぎたい？")
+game1280_b = post("走りたい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1280_saved_index)
+srv.knowledge_index.update(game1280_saved_knowledge)
+game1280_ok = all((
+    game1280_a == "その希望はまだ覚えていません。",
+    game1280_b == "走りたい。",
+))
+assert isinstance(game1280_ok, bool)
+print("game1280_desire_correction_ok:", game1280_ok)
+
+# #1281: obligation completion supersede revival — the canonical obligation surface carries
+# the object particle (`牛乳を買わなきゃ`), so the completion stem extracted `を買` and no
+# completion verb ever starts with を: the ENTIRE supersede machinery was dead for canonical
+# writes. `牛乳を買った` now clears the pending obligation; different-verb same-object
+# writes correctly do not
+import copy as _copy1281
+game1281_saved_index = _copy1281.deepcopy(dict(srv.experience_index))
+game1281_saved_knowledge = _copy1281.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("牛乳を買わなきゃ")
+post("牛乳を買った")
+game1281_a = post("牛乳買わなきゃ？")
+game1281_b = post("牛乳を買った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1281_saved_index)
+srv.knowledge_index.update(game1281_saved_knowledge)
+game1281_ok = all((
+    game1281_a == "そのやることはまだ覚えていません。",
+    game1281_b == "牛乳を買った。",
+))
+assert isinstance(game1281_ok, bool)
+print("game1281_obligation_completion_ok:", game1281_ok)
+
+# #1282: desire cancellation — `やっぱり泳ぎたくない` retracts the wish: the negative
+# desire is not a new memory, it is the positive wish cancelled. exactly-one matching
+# desire is unambiguous; mismatched stems stay honest-None and the other wish survives
+import copy as _copy1282
+game1282_saved_index = _copy1282.deepcopy(dict(srv.experience_index))
+game1282_saved_knowledge = _copy1282.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("泳ぎたい")
+game1282_cancel = post("やっぱり泳ぎたくない")
+game1282_a = post("泳ぎたい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1282_saved_index)
+srv.knowledge_index.update(game1282_saved_knowledge)
+game1282_ok = all((
+    game1282_cancel.startswith("はい"),
+    game1282_a == "その希望はまだ覚えていません。",
+))
+assert isinstance(game1282_ok, bool)
+print("game1282_desire_cancellation_ok:", game1282_ok)
+
+# #1283: movement desire destination correction — `沖縄に行きたい` + `いや、京都に行きたい`:
+# same verb, different destination, both wishes coexisted (the wish frame indexes under the
+# destination, same correction-ack-without-effect class as #1280). different-verb inputs
+# stay independent writes
+import copy as _copy1283
+game1283_saved_index = _copy1283.deepcopy(dict(srv.experience_index))
+game1283_saved_knowledge = _copy1283.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("沖縄に行きたい")
+post("いや、京都に行きたい")
+game1283_a = post("沖縄に行きたい？")
+game1283_b = post("京都に行きたい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1283_saved_index)
+srv.knowledge_index.update(game1283_saved_knowledge)
+game1283_ok = all((
+    game1283_a == "その希望はまだ覚えていません。",
+    game1283_b == "京都に行きたい。",
+))
+assert isinstance(game1283_ok, bool)
+print("game1283_movement_desire_correction_ok:", game1283_ok)
+
+# #1284: object desire object correction — `映画を見たい` + `いや、雑誌を見たい`: same
+# verb, different object — unambiguous replacement mirroring the episodic object_replace
+# arm. cross-verb inputs stay ambiguous and independent by design
+import copy as _copy1284
+game1284_saved_index = _copy1284.deepcopy(dict(srv.experience_index))
+game1284_saved_knowledge = _copy1284.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("映画を見たい")
+post("いや、雑誌を見たい")
+game1284_a = post("映画を見たい？")
+game1284_b = post("雑誌を見たい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1284_saved_index)
+srv.knowledge_index.update(game1284_saved_knowledge)
+game1284_ok = all((
+    game1284_a == "その希望はまだ覚えていません。",
+    game1284_b == "雑誌を見たい。",
+))
+assert isinstance(game1284_ok, bool)
+print("game1284_object_desire_correction_ok:", game1284_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23032,6 +23177,12 @@ result = {
     "game1276_verb_change_correction_ok": game1276_ok,
     "game1277_approximator_guard_ok": game1277_ok,
     "game1278_query_bridge_correction_ok": game1278_ok,
+    "game1279_verb_change_adjunct_carryover_ok": game1279_ok,
+    "game1280_desire_correction_ok": game1280_ok,
+    "game1281_obligation_completion_ok": game1281_ok,
+    "game1282_desire_cancellation_ok": game1282_ok,
+    "game1283_movement_desire_correction_ok": game1283_ok,
+    "game1284_object_desire_correction_ok": game1284_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

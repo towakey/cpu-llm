@@ -538,7 +538,7 @@ def message_content(message):
 EVENT_UNCERTAIN_LEAD = r"(?:たぶん|多分|たしか(?!な|に)|もしかして|もしかしたら|おそらく)"
 UNCERTAIN_FACT_RE = re.compile(r"^(?:" + EVENT_UNCERTAIN_LEAD + r")[、]?|(?:は|って)" + EVENT_UNCERTAIN_LEAD)
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや(?!ー)|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 
@@ -7128,10 +7128,26 @@ def parse_event_write_multi(content):
         connective = DISCOURSE_TIME_CONNECTIVE_RE.match(part)
         if connective:
             part = part[connective.end():]
-        parsed = parse_event_write(part)
+        bare_eval = re.fullmatch(r"(?P<intens>めっちゃ|超|すっごく|すごく|とても|めちゃ)?(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?", part)
+        # a bare eval clause inside a multi-clause write must attach to the same-message
+        # clause, not the write-adjacent event: with query-transparent adjacency the
+        # single-write bare-eval path otherwise consumes it first and predicates a stale
+        # topic (game984/kedo regression class). same exclusions as the single-write path —
+        # 疲れた is an experiential event and the exclamation class never attaches, so
+        # those clauses must keep their ordinary parse (game1152/1153 causal/temporal splits)
+        bare_eval_attachable = (
+            bare_eval and bare_eval.group("adj") != "疲れた"
+            and bare_eval.group("adj") not in (
+                "よかった", "良かった", "よくなかった", "良くなかった", "微妙だった", "最高だった",
+                "最悪だった", "やばかった", "ひどかった", "無事だった", "無事ではなかった",
+            )
+        )
+        if bare_eval_attachable and results:
+            parsed = None
+        else:
+            parsed = parse_event_write(part)
         if parsed and not valid_quantity_write(parsed[1]):
             parsed = None
-        bare_eval = re.fullmatch(r"(?P<intens>めっちゃ|超|すっごく|すごく|とても|めちゃ)?(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?", part)
         if not parsed and results and bare_eval:
             part = bare_eval.group("adj")
             # sentence-split evaluation (`映画見た！面白かった！`): the bare eval clause is the
@@ -8847,6 +8863,21 @@ def parse_event_cancellation(content):
         if decision_prefix:
             text = decision_prefix.group("rest")
     normalized = normalize_event_text(text)
+    # desire cancellation (`やっぱり泳ぎたくない`/`いや、泳ぎたくない`): the speaker retracts
+    # the wish entirely — the negative desire is not a new memory, it is the positive wish
+    # cancelled. exactly-one matching desire is unambiguous; multi-topic or missing desires
+    # stay honest-None, same gate discipline as the plan-cancel arms
+    desire_cancel = re.fullmatch(r"(?P<dstem>[^をはがにへでとて、。]{1,10})たくない(?:よ|ね|の)?", normalized)
+    if desire_cancel:
+        dc_matches = []
+        for dc_topic, dc_events in experience_index.items():
+            if dc_topic.startswith("__"):
+                continue
+            for dc_event in dc_events:
+                if re.fullmatch(re.escape(desire_cancel.group("dstem")) + r"たい(?:なあ?)?", dc_event):
+                    dc_matches.append((dc_topic, dc_event))
+        if len(dc_matches) == 1:
+            return dc_matches[0][0], [dc_matches[0][1]], None
     # the topic particle is optional: normalize strips the は after leading time words
     # (`来週の水曜日は無理になった` -> `来週の水曜日無理になった`) before this regex sees it
     muri = re.fullmatch(r"(?:やっぱり|でも|いや[、]?|ごめん[、]?)*+(?:(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|が)?)?(?:無理になった|ダメになった|だめになった|行けなくなった|行けなくなりました|できなくなった|できなくなりました)(?:よ|ね|の)?。?", normalized)
@@ -10263,6 +10294,44 @@ def parse_event_correction(content):
                 if it_event[len(it_vo_time):] == it_adjacent[len(it_adj_time):] and it_vo_time != it_adj_time and len(stored_event_dates(it_adjacent)) == 1 and time_target_date(it_vo_time):
                     it_dates = sorted(event_date_counts(it_adjacent))
                     return "redate", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vo_time, it_dates[-1] if it_dates else None
+            # desire correction (`泳ぎたい` → `いや、走りたい`): the wish frame indexes under
+            # its own stem, so the correction never paired and BOTH wishes coexisted after a
+            # replacement-intent input — the desire-space correction-ack-without-effect class
+            # (scan 453). bare desire on both sides is unambiguous replacement, same scope
+            # discipline as the verb-change arm. desires carry no dates — plain surface swap
+            desire_input = re.fullmatch(r"(?P<dstem>[^をはがにへでとて、。]{1,10})たい(?:なあ?)?", verb_object_write[1])
+            if desire_input:
+                desire_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+                desire_adj_topic = topic_for_event(desire_adj) or ""
+                desire_adj_time = event_time_prefix(desire_adj)
+                desire_adj_rest = desire_adj[len(desire_adj_time):] if desire_adj_time else desire_adj
+                if re.fullmatch(r"[^をはがにへでとて、。]{1,10}たい(?:なあ?)?", desire_adj_rest or "") and desire_adj_rest != verb_object_write[1] and desire_adj_topic != verb_object_write[0]:
+                    return "event_rewrite", desire_adj_topic, desire_adj, desire_adj_time + verb_object_write[1], None, verb_object_write[0]
+            # movement desire destination correction (`沖縄に行きたい` → `いや、京都に行きたい`):
+            # same verb, different destination — the wish frame indexes under the destination,
+            # so both wishes coexisted (same correction-ack-without-effect class as the bare
+            # desire arm). exactly the same replacement semantics
+            movement_desire_input = re.fullmatch(r"(?P<dest>[^をはがにへでとて、。]{1,10})(?P<particle>に|へ)(?P<verb>行きたい|来たい|帰りたい)(?:なあ?)?", verb_object_write[1])
+            if movement_desire_input:
+                md_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+                md_adj_topic = topic_for_event(md_adj) or ""
+                md_adj_time = event_time_prefix(md_adj)
+                md_adj_rest = md_adj[len(md_adj_time):] if md_adj_time else md_adj
+                md_adj_match = re.fullmatch(r"(?P<dest>[^をはがにへでとて、。]{1,10})(?P<particle>に|へ)(?P<verb>行きたい|来たい|帰りたい)(?:なあ?)?", md_adj_rest or "")
+                if md_adj_match and md_adj_match.group("verb") == movement_desire_input.group("verb") and md_adj_rest != verb_object_write[1] and md_adj_topic != verb_object_write[0]:
+                    return "event_rewrite", md_adj_topic, md_adj, md_adj_time + verb_object_write[1], None, verb_object_write[0]
+            # object desire object correction (`映画を見たい` → `いや、雑誌を見たい`): same
+            # verb, different object — unambiguous replacement, mirroring the episodic
+            # object_replace arm. cross-verb inputs stay ambiguous and independent
+            object_desire_input = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", verb_object_write[1])
+            if object_desire_input:
+                od_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+                od_adj_topic = topic_for_event(od_adj) or ""
+                od_adj_time = event_time_prefix(od_adj)
+                od_adj_rest = od_adj[len(od_adj_time):] if od_adj_time else od_adj
+                od_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", od_adj_rest or "")
+                if od_adj_match and od_adj_match.group("verb") == object_desire_input.group("verb") and od_adj_rest != verb_object_write[1] and od_adj_topic != verb_object_write[0]:
+                    return "event_rewrite", od_adj_topic, od_adj, od_adj_time + verb_object_write[1], None, verb_object_write[0]
             # intransitive verb-change correction (`昨日泳いだ` → `いや、走った`): the input
             # indexes under its own stem topic (走り) where no candidate exists, while the
             # retracted assertion lives under the original stem (泳ぎ) — correction-ack
@@ -10274,17 +10343,32 @@ def parse_event_correction(content):
             if not it_vo_time:
                 it_input_parts = intransitive_event_action_parts(it_topic, it_event)
                 it_adj_parts = intransitive_event_action_parts(topic_for_event(it_adjacent) or "", it_adjacent)
-                if it_input_parts and it_adj_parts and not it_input_parts[0] and not it_adj_parts[0]:
+                if it_input_parts and it_adj_parts and not it_input_parts[0] and it_adj_parts[1]:
                     it_input_rest = it_event[len(event_time_prefix(it_event)):]
                     it_adj_time2 = event_time_prefix(it_adjacent)
                     it_adj_rest = it_adjacent[len(it_adj_time2):]
                     it_bare_input = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", it_input_rest)
-                    it_bare_adj = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", it_adj_rest)
-                    if it_bare_input and it_bare_adj and it_input_rest != it_adj_rest and len(stored_event_dates(it_adjacent)) == 1:
+                    # adjunct carry-over: correcting the VERB preserves the rest of the event —
+                    # `昨日母と泳いだ` + `いや、走った` corrects swimming-with-mom to
+                    # running-with-mom; dropping the companion would silently rewrite what the
+                    # user never retracted. the adjunct prefix (everything before the stem
+                    # ending) reattaches verbatim, canonical order preserved by construction
+                    it_adj_stem_action = it_adj_parts[1]
+                    it_adjunct_prefix = it_adj_rest[:-len(it_adj_stem_action)] if it_adj_stem_action and it_adj_rest.endswith(it_adj_stem_action) else ""
+                    it_bare_adj = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", it_adj_stem_action or "")
+                    # quantity-led inputs are quantity corrections, not verb changes —
+                    # `いや、2時間笑った` inserts/replaces the duration through the quantity
+                    # machinery (count metadata included); treating it as a verb change
+                    # rewrites the surface without the metadata lifecycle
+                    it_input_quantity = re.match(r"^[0-9０-９一二三四五六七八九十]+(?:時間|分間|分|回|日間|日|個|本|枚|杯|冊)", it_input_rest or "")
+                    # register variants of the same verb are the same verb: `いや、笑いました`
+                    # after `2時間笑った` is a quantity/register correction owned by the
+                    # quantity machinery, not a verb change — compare stems, not surfaces
+                    if it_bare_input and it_bare_adj and not it_input_quantity and it_input_rest != it_adj_rest and not past_action_surface_match(it_input_rest, it_adj_stem_action) and len(stored_event_dates(it_adjacent)) == 1:
                         it_vc_dates = sorted(event_date_counts(it_adjacent))
-                        it_vc_new = it_adj_time2 + it_input_rest
+                        it_vc_new = it_adj_time2 + it_adjunct_prefix + it_input_rest
                         return "event_rewrite", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vc_new, it_vc_dates[-1] if it_vc_dates else None, it_topic
-        if verb_object_write and "を" in verb_object_write[1] and not event_is_negative(verb_object_write[1]):
+        if verb_object_write and "を" in verb_object_write[1] and "を" in raw_rest and not event_is_negative(verb_object_write[1]):
             vo_topic, vo_event = verb_object_write
             adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
             # chain adjunct correction must run BEFORE the topic split: the input object can
@@ -12665,6 +12749,13 @@ def obligation_completion_stem(obligation, topic):
     if not body.startswith(topic):
         return None
     stem = body[len(topic):-len(ender)] if ender else body[len(topic):]
+    if not stem:
+        return None
+    # canonical obligation surfaces carry the object particle (`牛乳を買わなきゃ`), so the
+    # raw stem is `を買わ` — and no completion verb ever starts with を, making the whole
+    # supersede machinery dead for canonical writes (`牛乳を買った` never matched). strip it
+    if stem.startswith("を"):
+        stem = stem[1:]
     if not stem:
         return None
     if stem[-1] in "わかがさざたなばまら":

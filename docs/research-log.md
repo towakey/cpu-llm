@@ -4678,6 +4678,8 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 ## 2026-12-19 #1381 future te-chain plan entailment
 
+追記: polite-masu query(`見ます？`)のstem派生gapをprobe検出——masu strip追加で開通。battery151はpkill自己kill事故(shell自身のcommand lineがpatternにmatch)で中断しbattery152として再launch——pkill -fはself-match注意。
+
 scan 838で発見: `明日映画を見て寝る`が`明日映画を見て寝る予定`で正索引されるのにplan query `見る？`/`寝る？`が**全て**`その予定は覚えていません`——存在するplanのfalse denial(misleading denial lying class、未来register版#1377)。原因: plan matcherのaction extractionが最終clauseのみ解決し、object event branchはendswith fallbackも無かった。修正: (1)query verbのmasu stem逆生成(ichidan る-drop+godan inverse endings overgenerate)からte-variant scanで第一clause開通、(2)object branchにendswith acceptance追加で最終clause開通。roundtrip lookahead guard整合確認(行ってくる予定はchain-hitせず既存pinned path維持)。bare`行く？`over roundtrip planのdenialはpre-existing(pin非対象、roundtrip pin queryはdestination指定形)。scan 832-837は全compose/honest境界: 3-clause negative-first writeはhonest-None、object wh-query chain版はdiscourse machinery設計級、chain verb-change訂正は意味論曖昧性でdocumented backlog。
 
 ## 2026-12-19 #1380 negative-chain first-clause echo parity

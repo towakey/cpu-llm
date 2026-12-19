@@ -16670,8 +16670,11 @@ class Handler(BaseHTTPRequestHandler):
                             yn_masu_stems = set()
                             if yn_verb.endswith("る") and len(yn_verb) >= 2:
                                 yn_masu_stems.add(yn_verb[:-1])
+                            if yn_verb.endswith("ます") and len(yn_verb) >= 3:
+                                # polite queries (`見ます？`) — the masu stem is a direct strip
+                                yn_masu_stems.add(yn_verb[:-2])
                             yn_dict_tail = {"う": "い", "く": "き", "ぐ": "ぎ", "す": "し", "つ": "ち", "ぬ": "に", "ぶ": "び", "む": "み", "る": "り"}.get(yn_verb[-1:] or "")
-                            if yn_dict_tail:
+                            if yn_dict_tail and not yn_verb.endswith("ます"):
                                 yn_masu_stems.add(yn_verb[:-1] + yn_dict_tail)
                             for yn_masu in yn_masu_stems:
                                 if yn_chain_hit:

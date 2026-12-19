@@ -13536,6 +13536,12 @@ srv.experience_index.clear()
 post("明日映画を見る")
 game1381_standalone = post("見る？")
 game1381_standalone_denial = post("寝る？")
+srv.experience_index.clear()
+post("明日映画を見て寝る")
+game1381_polite_first = post("見ます？")
+srv.experience_index.clear()
+post("明日泳いで走る")
+game1381_polite_godan = post("泳ぎます？")
 game1381_ok = all((
     game1381_first == "はい。明日映画を見て寝る予定。",
     game1381_final == "はい。明日映画を見て寝る予定。",
@@ -13547,6 +13553,8 @@ game1381_ok = all((
     game1381_bare_final == "はい。明日泳いで走る予定。",
     game1381_standalone == "はい。明日映画を見る予定。",
     "寝" not in game1381_standalone_denial,
+    game1381_polite_first == "はい。明日映画を見て寝る予定。",
+    game1381_polite_godan == "はい。明日泳いで走る予定。",
 ))
 srv.experience_index.clear()
 

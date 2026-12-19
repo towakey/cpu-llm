@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 870-875 記録
+
+scan 870: たり-form plain query honest fallbackは**pinned deliberate design**(line 17955 game1084 chain listing rejection、line 18322 object frame整合)——実装せず。pin lesson確認。`泳ぐつもりだ`future plan開通、`泳ぐつもりだった`past intention write honest-None正解。
+scan 871: fact memory全正常(誕生日/名前storage/retrieval/correction)。
+scan 872-873: もう/さっき/この前 time shapes、quantity×chain(duration/count両方)全compose。
+scan 874: chain first-clause cancellation/verb-changeはdocumented semantic ambiguity boundary——corruption無しhonest確認。
+scan 875: **progressive chain retrieval-dead発見**——`映画を見ていて寝た`write正索引なのにprogressive query`見てた？`でもdenial。`見ていて`mid-formはte-scan lookaheadでaspect pin的にexcludeされ、progressive matcherはていた/ていました終端のみ対応。low-frequency×修正複雑でdocumented boundary。future movement-first chain writeも設計級frame追加でdefer。
+
 ## 2026-12-19 scan 866-869 compose確認
 
 scan 866: when-query(`いつ見た？`)はaspectual/nagara両方でecho——compose。scan 867: exact-date query×chain——`12月10日に見た？`がchain memoryを正しくdate verificationしてreconsolidated echo、wrong-date honest。scan 868: recall query(`見たっけ`/`帰ったっけ`)chain/aspectual compose。裸eval query(`どうだった？`)はdiscourse依存でhonest-None境界。scan 869: 3-clause chain(`食べて見て寝た`)全3topic索引+全query echo。chain entailment空間は飽和。

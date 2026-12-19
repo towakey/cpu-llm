@@ -9857,6 +9857,80 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1227_saved_index)
 srv.knowledge_index.update(game1227_saved_knowledge)
+# #1228: hearsay souda guard — `映画を見たそうだ` accepted as a speaker event memory while
+# sentence-final verb+そうだ is unambiguously hearsay ("I heard they saw it") — the event is
+# not the speaker's (truthfulness violation class, same as the #1181 quotative family).
+# intransitive forms already fell through honest-None; the object frame accepted verbatim —
+# aligned both directions. 様態そうだ (`見そうだ`) never carries た/る before it
+import copy as _copy1228
+game1228_saved_index = _copy1228.deepcopy(dict(srv.experience_index))
+game1228_saved_knowledge = _copy1228.deepcopy(dict(srv.knowledge_index))
+game1228_results = []
+for game1228_w in (
+    "昨日映画を見たそうだ",
+    "昨日パンを食べたそうだ",
+    "映画を見たそうだ",
+    "明日映画を見るそうだ",
+    "昨日映画を見た",
+    "映画を見そうだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1228_w)
+    game1228_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1228_saved_index)
+srv.knowledge_index.update(game1228_saved_knowledge)
+# #1229: continuation/completion compound stem registration — `読み続けた`/`泳ぎ続けた`/
+# `読み終えた` bare forms were a uniform honest-None dead zone despite positive-occurrence
+# aspect semantics (unlike 忘れ non-occurrence, polarity-safe). same registration shape as
+# kiru/redo: object unstated, stem is the truthful topic, echo verbatim. 抜き/通し stay
+# rejected — pinned non-aspectual (game1178); quantity/duration variants compose free
+import copy as _copy1229
+game1229_saved_index = _copy1229.deepcopy(dict(srv.experience_index))
+game1229_saved_knowledge = _copy1229.deepcopy(dict(srv.knowledge_index))
+game1229_results = []
+for game1229_w in (
+    "読み続けた",
+    "昨日読み続けた",
+    "泳ぎ続けた",
+    "昨日2時間泳ぎ続けた",
+    "昨日読み終えた",
+    "泳ぎ終えた",
+    "昨日本を読み続けた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1229_w)
+    game1229_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1229_saved_index)
+srv.knowledge_index.update(game1229_saved_knowledge)
+game1229_ok = all((
+    game1229_results[0] == {"読み": ["読み続けた"]},
+    game1229_results[1] == {"読み": ["昨日読み続けた"]},
+    game1229_results[2] == {"泳ぎ": ["泳ぎ続けた"]},
+    game1229_results[3] == {"泳ぎ": ["昨日2時間泳ぎ続けた"]},
+    game1229_results[4] == {"読み": ["昨日読み終えた"]},
+    game1229_results[5] == {"泳ぎ": ["泳ぎ終えた"]},
+    game1229_results[6] == {"本": ["昨日本を読み続けた"]},
+))
+assert isinstance(game1229_ok, bool)
+print("game1229_continuation_compound_ok:", game1229_ok)
+
+game1228_ok = all((
+    game1228_results[0] == {},
+    game1228_results[1] == {},
+    game1228_results[2] == {},
+    game1228_results[3] == {},
+    game1228_results[4] == {"映画": ["昨日映画を見た"]},
+    game1228_results[5] == {"映画": ["映画を見そうだ"]},
+))
+assert isinstance(game1228_ok, bool)
+print("game1228_hearsay_souda_ok:", game1228_ok)
+
 game1227_ok = all((
     game1227_results[0] == {},
     game1227_results[1] == {},
@@ -21385,6 +21459,8 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1229_continuation_compound_ok": game1229_ok,
+    "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,
     "game1225_hazu_negative_guard_ok": game1225_ok,

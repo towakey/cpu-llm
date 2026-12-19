@@ -1364,6 +1364,15 @@ for redo_topic, redo_stem in (("読み", "読み"), ("聞き", "聞き")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返した"] = redo_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返しました"] = redo_topic
 
+# continuation/completion compounds (`読み続けた`/`泳ぎ終えた`): positive-occurrence aspect —
+# same bare-compound stem-topic shape, echo verbatim. 忘れ/抜き/通し are excluded: forgetting
+# is non-occurrence (polarity design, game838) and 抜き/通し are pinned non-aspectual (game1178)
+for tsuzuke_topic, tsuzuke_stem in (("読み", "読み"), ("泳ぎ", "泳ぎ"), ("走り", "走り"), ("食べ", "食べ"), ("飲み", "飲み"), ("書き", "書き"), ("働き", "働き"), ("練習し", "練習し"), ("勉強し", "勉強し")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuzuke_stem + "続けた"] = tsuzuke_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuzuke_stem + "続けました"] = tsuzuke_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuzuke_stem + "終えた"] = tsuzuke_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[tsuzuke_stem + "終えました"] = tsuzuke_topic
+
 # inchoative compounds of objectless intransitives (`泣き始めた`/`走り始めた`/`雨が降り始めた`):
 # registering them in the wo-drop frame would canonicalize the subject as an impossible
 # object (`雨を降り始めた`) — same topic-as-stem shape as the excess forms above
@@ -4189,6 +4198,14 @@ def parse_event_write(content):
     # (truthfulness violation), and the parse corrupts the index key anyway (`映画見た気`).
     # かも/はず/っぽい already fall through to honest-None; align 気がする with them
     if re.search(r"(?:気がする|きがする)(?:んだけど|んだ|の)?。?$", content.strip()):
+        return None
+    # sentence-final そうだ after a verb is unambiguously hearsay (`映画を見たそうだ` = "I
+    # heard they saw it") — the event is not the speaker's, and storing it as a speaker
+    # event memory violates truthfulness the same way the #1181 quotative guard family
+    # does. intransitive forms already fall through honest-None; the object frame accepts
+    # them verbatim — align. 様態そうだ (`見そうだ`) never carries た/る before it, and the
+    # sentence-initial recall opener is stripped upstream before this runs
+    if re.search(r"(?:た|だ|る|ない)そう(?:だ|です)[。]?$", content.strip()):
         return None
     # negative-expectation はずがなかった: the はず/かも honest-None design (inference, not
     # event) already covers positive forms, but the negative-expectation variant reaches the

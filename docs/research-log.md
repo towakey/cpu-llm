@@ -5778,6 +5778,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2123+game1228、全battery green(Saturday artifact除く)。
 - 境界: 様態`見そうだ`のevent-memory受理はpre-existing design(対象外)。hearsay content自体のattributed memory設計はdesign級backlog。
 
+## 2026-12-19 #1229: continuation/completion compound stem registration
+
+- 問い: scan 301の継続/完了compound dead zoneはpolarity-safeにcoverage化できるか。
+- 発見: `読み続けた`/`泳ぎ続けた`/`読み終えた`bare formはuniform honest-Noneだがpositive-occurrence aspect semanticsのためpolarity-safe——忘れ(non-occurrence、game838 design)や抜き/通し(pinned non-aspectual、game1178)とは設計的位置づけが異なる。#1178のpin rationale分析で、rejectionはを-insertion rewrite corruptionへの対応でありcoverage自体の否定ではないと確認——verbatim echoを実現するintransitive登録はpin intentと整合する。
+- 設計: 続けた/続けました/終えた/終えました×9 stem(読み/泳ぎ/走り/食べ/飲み/書き/働き/練習し/勉強し)をintransitive stem-topic tableに登録。duration(`2時間泳ぎ続けた`)とmanner-ledも無償compose。忘れ/抜き/通し/間違えはpolarity/pin設計維持で除外。
+- 検証: event suite 2124+game1229、全battery green(Saturday artifact除く)。
+- 境界: 遂げた/通した/抜いたはpinned non-aspectual維持。objectless wo-drop object form(`本読み続けた`)はhonest-None継続(明示を formは正解)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

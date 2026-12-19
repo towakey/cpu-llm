@@ -10409,6 +10409,18 @@ def parse_event_correction(content):
                     # no topic-difference guard may apply)
                     if od_adj_match.group("object") != od_in_obj or (od_input_adjuncted and od_input_plain is None):
                         return "event_rewrite", topic_for_event(adjacent) or vo_topic, adjacent, od_adj_time + verb_object_write[1], None, vo_topic
+            # object nakya verb-change correction (`レポートを書かなきゃ` → `いや、レポートを
+            # 読まなきゃ`): same object, different obligation verb — the episodic object arms
+            # pair past surfaces only, so the obligation correction never fired and both
+            # duties coexisted (scan 481). same-object same-ender is unambiguous replacement;
+            # the bucket is shared (same object) so no topic guard applies
+            onk_input = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<stem>[^をは、。]{1,10}(?:なきゃ|ないと|ないといけない))(?:。|$)", verb_object_write[1])
+            if onk_input:
+                onk_adj_time = event_time_prefix(adjacent)
+                onk_adj_rest = adjacent[len(onk_adj_time):] if onk_adj_time else adjacent
+                onk_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<stem>[^をは、。]{1,10}(?:なきゃ|ないと|ないといけない))(?:。|$)", onk_adj_rest or "")
+                if onk_adj_match and onk_adj_match.group("object") == onk_input.group("object") and onk_adj_rest != verb_object_write[1]:
+                    return "event_rewrite", topic_for_event(adjacent) or vo_topic, adjacent, onk_adj_time + verb_object_write[1], None, vo_topic
 
             # chain adjunct correction must run BEFORE the topic split: the input object can
             # be any clause's object, and second-clause objects never equal the chain primary
@@ -14788,7 +14800,9 @@ FACT_QUERY_RE = re.compile(
 )
 
 
-FACT_FORGET_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:のこと|について)(?:は)?忘れて(?:ください)?[。]?$")
+# non-greedy name: greedy capture swallows the `のこと` connector itself (`誕生日のことを`
+# parsed as name `誕生日のこと` + bare を), so the deletion missed the real key entirely
+FACT_FORGET_RE = re.compile(r"^(?P<name>[^をは？\s、。]{1,15}?)(?:(?:のこと|について)(?:は)?|のことを|を)忘れて(?:ください)?[。]?$")
 
 
 FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:だっけ|だったっけ)?(?:です)?(?:か|の)?[?？]$")
@@ -15195,6 +15209,12 @@ def latest_user_memory_text(messages):
             # match value `何`+`です` mid-sentence and corrupted the fact with the question word
             match = re.search(r"好きな([^は？]{1,20})は([^。？]{1,30})です[。]?$", content)
             copula_less_fact = favorite_fact_parts(content)
+            # forget requests (`好きな食べ物を忘れて`/`のことは忘れて`) are fact DELETIONS —
+            # the copula-less write path otherwise stored `忘れて` as a junk aspect value on
+            # a garbage `食べ物のこと` key while the deletion itself failed (double corruption)
+            if FACT_FORGET_RE.fullmatch(content.strip()):
+                copula_less_fact = None
+                match = None
             if match or copula_less_fact:
                 kind, value = match.groups() if match else copula_less_fact
                 key = user_fact_key(kind)
@@ -15513,12 +15533,20 @@ class Handler(BaseHTTPRequestHandler):
                     forget_match = FACT_FORGET_RE.fullmatch(c)
                     if forget_match:
                         forget_key = forget_match.group("name")
+                        # favorite facts live under user_fact_key(bare) — same resolution as
+                        # the verification machinery (#1295); without it the forget answered
+                        # `もともと覚えていません` while the fact survived — a direct lie
+                        if forget_key.startswith("好きな"):
+                            forget_key = user_fact_key(forget_key[len("好きな"):])
+                        elif forget_key not in knowledge_index and user_fact_key(forget_key) in knowledge_index:
+                            forget_key = user_fact_key(forget_key)
+                        forget_display = ("好きな" + forget_key[len("user:"):]) if forget_key.startswith("user:") else forget_key
                         if forget_key in knowledge_index:
                             del knowledge_index[forget_key]
                             save_knowledge(knowledge_index)
-                            forget_answer = forget_key + "のことは忘れました。"
+                            forget_answer = forget_display + "のことは忘れました。"
                         else:
-                            forget_answer = forget_key + "のことはもともと覚えていません。"
+                            forget_answer = forget_display + "のことはもともと覚えていません。"
                     fv_answer = None
                     if True:
                         fv = FACT_VERIFICATION_RE.fullmatch(c)

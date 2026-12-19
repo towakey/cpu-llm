@@ -6328,6 +6328,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe 3方向(adjunct訂正/object-change/episodic無侵蝕)、event suite 2190+game1299、battery73で検証予定。
 - 教訓: correction arm配置時は**gate条件と入力のcharset/粒子を照合**——`を`必須のregexを`を`除外gate内に置くと永久不発。dead armはテストが偶然他経路で通ると検出不能(タコテスト注意)。
 
+## 2026-12-19 #1300: object nakya verb-change correction
+
+- 発見: scan 481で`レポートを書かなきゃ`+`いや、レポートを読まなきゃ`が両方生存——episodic object armsはpast surfaceのみpairするためobligation訂正は不発。
+- 設計: same-object same-enderのobligation inputはunambiguous replacement——episodic verb-changeがdeferなのは過去eventが両立し得るからだが、pending obligationの併存読みは不自然。bucket sharedなのでtopic guard不適用。
+- 検証: probe 3方向(verb-change/object-change無退行/episodic deferred挙動維持)、event suite 2191+game1300、battery73で検証予定。
+- 境界: `直さ`等の未登録stemはclosed lexicon設計によりparse自体がhonest-None——訂正以前のcoverage tail(逓減対象)。
+
+## 2026-12-19 #1301: fact forgetting repair
+
+- 発見: scan 482でfact forgettingの三重corruption——(1)key resolutionがuser_fact_keyを経ないため削除は`もともと覚えていません`と**嘘を答え**fact生存、(2)forget request自体がcopula-less write pathで`食べ物のこと`junk keyを生成、(3)greedy captureが`のこと`connector自体を吞み`誕生日のことを忘れて`がname=`誕生日のこと`化。
+- 設計: #1295と同じkey resolution mirror+write path guard+non-greedy化。shape拡張(`を忘れて`/`のことを忘れて`)。episodic 忘れcompound(`鍵を忘れた`)はpinned non-occurrence設計で無侵蝕。
+- 検証: probe 4 shape+episodic共存、event suite 2192+game1301、battery73で検証予定。
+- 教訓: fact系machinery(verification/forget/replacement)は全てkey resolution問題を共有——**user_fact_key経由が必須**という構造知識はmemory記録価値あり。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

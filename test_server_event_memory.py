@@ -11923,6 +11923,62 @@ game1299_ok = all((
 assert isinstance(game1299_ok, bool)
 print("game1299_object_desire_correction_ok:", game1299_ok)
 
+# #1300: object nakya verb-change correction — `レポートを書かなきゃ` + `いや、レポートを
+# 読まなきゃ` left both obligations alive (scan 481): episodic object arms pair past surfaces
+# only. same-object same-ender obligation input is unambiguous replacement (unlike episodic
+# verb-change which stays deferred — both past events can genuinely coexist, but only one
+# pending obligation reading is natural)
+import copy as _copy1300
+game1300_saved_index = _copy1300.deepcopy(dict(srv.experience_index))
+game1300_saved_knowledge = _copy1300.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("レポートを書かなきゃ")
+post("いや、レポートを読まなきゃ")
+game1300_a = srv.experience_index.get("レポート")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1300_saved_index)
+srv.knowledge_index.update(game1300_saved_knowledge)
+game1300_ok = all((
+    game1300_a == ["レポートを読まなきゃ"],
+))
+assert isinstance(game1300_ok, bool)
+print("game1300_object_nakya_verbchange_ok:", game1300_ok)
+
+# #1301: fact forgetting repair — `好きな食べ物を忘れて` had THREE compounding bugs
+# (scan 482): (1) key resolution missed user_fact_key so deletion answered "never knew it"
+# while the fact survived — a direct lie; (2) the forget request itself wrote a junk
+# `食べ物のこと` fact key; (3) greedy name capture swallowed the のこと connector. shapes
+# extended (`を忘れて`/`のことを忘れて`), episodic 忘れ compounds unaffected (pinned)
+import copy as _copy1301
+game1301_saved_index = _copy1301.deepcopy(dict(srv.experience_index))
+game1301_saved_knowledge = _copy1301.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+game1301_a = post("好きな食べ物を忘れて")
+game1301_b = list(k for k in srv.knowledge_index.keys() if not k.startswith("__"))
+srv.knowledge_index.clear()
+post("誕生日は3月15日")
+post("誕生日のことを忘れて")
+game1301_c = list(k for k in srv.knowledge_index.keys() if not k.startswith("__"))
+srv.experience_index.clear()
+post("昨日鍵を忘れた")
+game1301_d = srv.experience_index.get("鍵")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1301_saved_index)
+srv.knowledge_index.update(game1301_saved_knowledge)
+game1301_ok = all((
+    "忘れました" in game1301_a and "user:" not in game1301_a,
+    game1301_b == [],
+    game1301_c == [],
+    game1301_d == ["昨日鍵を忘れた"],
+))
+assert isinstance(game1301_ok, bool)
+print("game1301_fact_forget_ok:", game1301_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23532,6 +23588,8 @@ result = {
     "game1297_fact_replacement_preemption_ok": game1297_ok,
     "game1298_deadline_obligation_supersede_ok": game1298_ok,
     "game1299_object_desire_correction_ok": game1299_ok,
+    "game1300_object_nakya_verbchange_ok": game1300_ok,
+    "game1301_fact_forget_ok": game1301_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

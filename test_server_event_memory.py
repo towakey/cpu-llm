@@ -10778,6 +10778,39 @@ game1254_ok = all((
 assert isinstance(game1254_ok, bool)
 print("game1254_companion_particle_guard_ok:", game1254_ok)
 
+# #1255: adjunct-led compound fusion guard — `昨日母と読み終わった` fused person+と+stem
+# into junk key `母と読み` with nonsense surface `母と読みが終わった` (write-ack lying).
+# rejecting the fake topic opened truthful coverage for frames with companion extraction:
+# `母と炊き上がった` now parses correctly. unregistered compounds honest-None
+import copy as _copy1255
+game1255_saved_index = _copy1255.deepcopy(dict(srv.experience_index))
+game1255_saved_knowledge = _copy1255.deepcopy(dict(srv.knowledge_index))
+game1255_results = []
+for game1255_w in (
+    "昨日母と読み終わった",
+    "昨日友達と見終わった",
+    "昨日母と炊き上がった",
+    "昨日母と寝た",
+    "昨日母とパンを食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1255_w)
+    game1255_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1255_saved_index)
+srv.knowledge_index.update(game1255_saved_knowledge)
+game1255_ok = all((
+    game1255_results[0] == {},
+    game1255_results[1] == {},
+    game1255_results[2].get("炊き") == ["昨日母と炊き上がった"],
+    game1255_results[3].get("寝") == ["昨日母と寝た"],
+    game1255_results[4].get("パン") == ["昨日パンを母と食べた"],
+))
+assert isinstance(game1255_ok, bool)
+print("game1255_adjunct_fusion_guard_ok:", game1255_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22342,6 +22375,7 @@ result = {
     "game1252_mawari_nuki_inversion_guard_ok": game1252_ok,
     "game1253_fragment_key_occurrence_guard_ok": game1253_ok,
     "game1254_companion_particle_guard_ok": game1254_ok,
+    "game1255_adjunct_fusion_guard_ok": game1255_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -1882,6 +1882,15 @@ def canonical_event_topic(topic):
         return None
     if len(topic) >= 4 and topic.endswith("さんと"):
         return None
+    # adjunct-led compound fusion (`昨日母と読み終わった` → junk key `母と読み` + nonsense
+    # surface `母と読みが終わった` — write-ack lying): the occurrence/completion frames split
+    # the compound at the adjunct boundary when a companion leads, fusing person+と+stem into
+    # one fake object noun. no real object noun opens with person+と — the truthful parse
+    # (companion adjunct + compound completion) is beyond the current frames, so honest-None
+    # is the strict improvement. simple intransitives (`母と寝た`) never produce this shape
+    for companion_word in EVENT_COMPANION_WORDS:
+        if topic.startswith(companion_word + "と") and len(topic) > len(companion_word) + 1:
+            return None
     # bare day-count `3日`/`五日` as object topic: `3日走った` is duration/date ambiguous
     # (ni-drop), never a countable object — the object frame otherwise stores `3日を走った`
     # under fake topic `3日` and `走りの経験は？` denies the run (write-ack lying).

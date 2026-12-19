@@ -5988,6 +5988,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2166+game1254、全battery green(Saturday artifact除く)。`母と泳いだ`/`母とパンを食べた`等既存companion parse無傷、さん-honorificも開通。
 - 境界: `母と泳ぎ直した`はren'yo reorder frameで別corruption(`泳ぎを母と直した`)——activity-stem dead zoneと同根でbacklog。adjunct-led occurrence fusion(`母と炊き上がった`junk key)はsuffix-guard設計で引き続きbacklog。
 
+## 2026-12-19 #1255: adjunct-led compound fusion guard
+
+- 問い: scan 405-406で発見の`母と読み終わった`→junk key`母と読み`+nonsense surface corruption(write-space最後のsystematic class)を修正できるか。
+- 発見: occurrence/completion frameがcompanion-led入力でcompoundをadjunct境界でsplit——person+と+stemがfake object noun化。simple intransitive(`母と寝た`)は正しく処理されるため、corruptionはcompound completion/occurrence(終わる/上がる tail)限定。**予想外の収穫**: fake topic rejectがcompanion extraction対応frameのfallthroughを開き、`母と炊き上がった`(登録compound)が**truthful coverageに変換**された——#1254と同じcoverage transformation現象。
+- 設計: canonical_event_topicにcompanion-prefix guard——topicが`companion+と`で始まる場合reject。真のobject nounでperson+と始まりは存在しない。place+で-led(`家で読み終わった`→`読みが家で終わった` scrambled surface)はplace lexicon不在で未対応——boundaryとして正直記録。
+- 検証: event suite 2171+game1255、全battery green(Saturday artifact除く)。`母と寝た`/`母とパンを食べた`無傷。
+- 境界: unregistered compound(`母と読み終わった`——読み終わるはintransitive未登録)はhonest-None。coverage開通は登録compoundのみ。place+で fusionは別設計。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -6489,6 +6489,18 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 563-572(探究scanバッチ2、#1326/#1327の発見を含む)
+
+- scan 563: negative evidence quality全てtruthful——否定memoryの正直echo、never-mention正 denial
+- scan 564: stative boundary——`あれは嘘`deletionはcompose、end-state訂正(`いや、もう飼ってない`)はhonest-Noneでdesign-level、progressive query(`猫を飼ってる？`)はhonest-None gap
+- scan 565: time expression variants——pinned daypart designと整合、`さっきの方`のjunk keyは非自然入力でmarginal
+- scan 566/566b: **plan cancellation variants調査で`キャンセルした`write-ack lying corruption発見→#1326**。`それはやめた`は既開通、`やっぱりやめた`等はhonest-None gapだった
+- scan 567: plan write後のcross-domain anaphora——redate/嘘/delete正解、`いや、行かない`(verb stem不一致negative)はconservative honest-Noneで正当
+- scan 568: **cross-domain bleeding調査で`明日パンを買う予定`+`いや、本を読んだ`のincoherent rewrite corruption発見→#1327**。query bridge後のverb-change訂正は正しくcompose
+- scan 569-570: tense matrix post-guard検証——全てtruthful境界。`いや、明日見る`/`いや、見たい`等mixed-tense/frame訂正はretraction intent未達だがmemory contentはtruthful——defer。multi-memory recall正解、`昨日の記録を全部教えて`meta-recallはhonest-None coverage gap
+- scan 571: plan query——`映画いつ見るの？`false denial発見(design-level backlog化構造解析済み)、`今週の予定は？`partial recall(1/2件のみ)発見——listing cap設計領域でbacklog
+- scan 572: fact correction lifecycle全開通——bare訂正/date訂正/explicit変わった全compose
+
 ## 2026-12-17 #1327: tense-coherence guard(future plan+past訂正のincoherent rewrite遮断)
 
 scan 568-b1で発見: `明日パンを買う予定`の後の`いや、本を読んだ`でverb-change rewrite armがfuture time prefixとpast verbを合成し`明日本を読んだ`という非整合memoryをwrite——write frameが`past_future_time_rejected` invariantで絶対に受理しないsurfaceを訂正経路が生成していた。

@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 703-705 fuzz cross-products
+
+scan 703 loanword activities全correct(ジョギング/ヨガ/カラオケ等)。scan 703-fuzz write adjunct cross-product 40combo(time×companion×place×verb)failures 0。scan 704 query roundtrip fuzz 15形failures 0(っけ/よね/かな/じゃん/ことある/教えて全開通)。scan 705 correction-interaction fuzz(write→query→訂正): verb-change訂正後の原本denialは**correct動作**(retraction意図通り)、`いや、本を読んだ`object verb-changeは既知design backlog、`いや、一人で`solo訂正と`いや、3回`count訂正は**query介在なしでも不発の既知minor gap**(bare adjunct訂正形未対応——memoryは無傷、honest-None的だがfact solicitation応答は不格好)。write/query/correction空間のfuzz級cross-product検証でもcorruptionゼロ——3空間とも飽和確認。
+
 ## 2026-12-17 scan 700-702
 
 scan 700 query noise variants——#1357としてclosure。scan 701 write noise forms全correct(〜/w/www/！/笑)、combo noise(`〜！`)marginal。scan 702 daily-life event nouns全correct(洗濯/掃除/料理/買い物/勉強/仕事/ゲーム)——suru-event coverage完全。

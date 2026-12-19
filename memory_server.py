@@ -1959,6 +1959,20 @@ def normalize_event_text(content):
     text = re.sub(r"[ 　]+", "", text)
     text = normalize_attributive_object_counter(text)
     text = normalize_payment_money_amount(text)
+    # composite duration (`1時間45分泳いだ`): the quantity machinery digit-splits the
+    # composite into garbage (`45分1時間見た`/`3を2時間泳いだ`) — minute conversion is
+    # meaning-preserving arithmetic and composes with correction/count machinery for free.
+    # 時間半 is natively handled; minutes are digit-only (kanji-minute composites are rare)
+    def _composite_duration_repl(match):
+        hours = parse_count_text(match.group(1))
+        minutes = parse_count_text(match.group(2))
+        if hours is None or minutes is None or minutes >= 60:
+            return match.group(0)
+        return str(hours * 60 + minutes) + "分"
+    text = re.sub(r"([0-9０-９一二三四五六七八九十]{1,3})時間([0-9０-９]{1,2})分", _composite_duration_repl, text)
+    # decimal .5 duration (`2.5時間`) is exactly 時間半 — meaning-preserving conversion;
+    # other decimals digit-split into garbage the same way, so reject them honestly
+    text = re.sub(r"([0-9０-９]+)\.5時間", r"\1時間半", text)
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
@@ -4130,6 +4144,9 @@ def parse_event_write(content):
     # as event occurrences is a truthfulness violation, and the intransitive parse also keys
     # non-word fragments (`泳ぐべき`/`泳ぐ予定`/`走るはず`) no natural query can reach
     if re.search(r"(?:べき|はず|よてい|予定|つもり)だった(?:の)?。?$", content.strip()):
+        return None
+    # non-.5 decimal quantities digit-split into garbage keys/surfaces (`2.3時間` → key `2.`)
+    if re.search(r"[0-9０-９]\.(?!5時間)[0-9]+(?:時間|分|キロ|メートル|キロメートル|センチメートル|ミリメートル|リットル|ミリリットル|グラム|キログラム|km|cm|mm|kg|ml|cc|L|m)(?:の)?", content.strip()):
         return None
     # counterfactual regret (`映画を見ればよかった`/`泳げばよかった`): the conditional-past
     # asserts the event did NOT happen — "I should have" is the same truthfulness violation

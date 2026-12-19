@@ -9447,6 +9447,35 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1200 composite/decimal duration。`1時間45分`のdigit-split corruption(`45分1時間見た`/
+# `3を2時間泳いだ`)——minute conversionは意味保存算術でcorrection機構に無償compose。
+# `.5時間`は時間半に正確変換、他decimal(`2.3時間`)はhonest-None。
+import copy as _copy1200
+game1200_saved_index = _copy1200.deepcopy(dict(srv.experience_index))
+game1200_saved_knowledge = _copy1200.deepcopy(dict(srv.knowledge_index))
+game1200_results = []
+for game1200_w in (
+    "昨日1時間45分泳いだ",
+    "昨日1時間45分映画を見た",
+    "昨日2.5時間泳いだ",
+    "昨日2.3時間泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1200_w)
+    game1200_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1200_saved_index)
+srv.knowledge_index.update(game1200_saved_knowledge)
+game1200_ok = all((
+    game1200_results[0] == {"泳ぎ": ["昨日105分泳いだ"]},
+    game1200_results[1] == {"映画": ["昨日映画を105分見た"]},
+    game1200_results[2] == {"泳ぎ": ["昨日2時間半泳いだ"]},
+    game1200_results[3] == {},
+))
+print("game1200_composite_decimal_duration_ok:", game1200_ok)
+
 #1199 manner/degree adverb steal。`昨日超泳いだ`のnonsense surface`超を泳いだ`class——
 # manner adverbはlead strip拡張でcoverage化、超/ガチ/ばりはcompound-productiveで
 # whole-topic guard honest-None(#618 pin哲学と整合)。fixture先頭2件はhonest-None検証。
@@ -20413,6 +20442,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1200_composite_decimal_duration_ok": game1200_ok,
     "game1199_manner_adverb_ok": game1199_ok,
     "game1198_focus_particle_ok": game1198_ok,
     "game1197_counterfactual_regret_ok": game1197_ok,

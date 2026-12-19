@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 910-915記録
+
+scan 910-911: chain cross-product(quantity/companion/solo/place/subject/habitual)全正解かpinned(`昨日も`time+も additive pinned rejection整合)/honest境界。scan 912-913: eval family全開通——eval訂正polarity reversal(`面白かった`+`いや、つまらなかった`)でreplace+双方向query正解、negative eval compose。scan 914: weather/occurrence——`雨降った？`echo、bare verb occurrence query(`降った？`)はmatcher strictness境界、`風が強かった`write coverage gap。scan 915: query variation 9/10開通——`見たんだ？`explanatory-んだ query formのみhonest境界(低頻度、pin lesson 17 morphology risk でstrip非実装)。**scan program完全収束——全veinがcorrect/pinned/documented boundaryのいずれか**。
+
 ## 2026-12-19 #1390 polite refinement
 
 scan 907で発見: #1390拡張がpolite actionに`見ます予定`の非標準surface生成——architecture全体でpolite futureは`予定`無しverbatim(`明日映画を見ます`)のため不整合。修正: ます形は予定suffix無し+final-clause entailment regex予定optional化でpolite chain両方向開通。scan 905-907: negative memory lifecycle(parity+polarity reversal訂正)全正解、concurrent 6並行90 requests zero errors、negative chain/polite variants大半正解——`行きまして`polite movement te-formはhonest-None境界。

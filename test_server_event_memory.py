@@ -13468,6 +13468,23 @@ game1378_ok = all((
 ))
 print("game1378_nagara_entailment_ok:", game1378_ok)
 
+#1379 explicit-time chain query date verification。
+import copy as _copy1379
+game1379_saved_index = _copy1379.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("一昨日映画を見て寝た")
+game1379_a = post("一昨日見た？")
+game1379_b = post("昨日見た？")
+game1379_c = post("見た？")
+srv.experience_index.clear()
+srv.experience_index.update(game1379_saved_index)
+game1379_ok = all((
+    game1379_a.startswith("2日前映画を見て寝た"),
+    not game1379_b.startswith("2日前"),
+    game1379_c.startswith("2日前映画を見て寝た"),
+))
+print("game1379_chain_date_verification_ok:", game1379_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25131,6 +25148,7 @@ result = {
     "game1376_ichidan_negative_overgen_ok": game1376_ok,
     "game1377_te_chain_entailment_ok": game1377_ok,
     "game1378_nagara_entailment_ok": game1378_ok,
+    "game1379_chain_date_verification_ok": game1379_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

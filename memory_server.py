@@ -14337,7 +14337,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
     # cross-aspect leniency is the aspect path's own deliberate design, not this one's
     bare_query_rest = query_event[len(event_time_prefix(query_event)):]
     bare_query_verb = re.fullmatch(r"([^をはがにへでとて、。]{1,12})(?:た|だ|ました)", bare_query_rest)
-    if bare_query_verb and not explicit_time:
+    if bare_query_verb:
         bare_event_rest = event[len(event_time_prefix(event)):]
         # the capture is the た-form stem, which SHARES the euphonic base with the te-form:
         # 読ん+だ↔読ん+で, 見+た↔見+て. voicing disambiguation: ん-final voices (で), っ-final
@@ -14354,8 +14354,17 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             bare_te_forms.add(bare_base + "で")
         else:
             bare_te_forms.add(bare_base + "て")
+        bare_time_ok = True
+        if explicit_time:
+            bare_query_time = event_time_prefix(query_event)
+            bare_query_dates = time_target_dates(bare_query_time)
+            bare_stored_dates = stored_event_dates(event)
+            if bare_query_dates and bare_stored_dates:
+                bare_time_ok = bool(bare_query_dates.intersection(bare_stored_dates))
+            elif bare_query_time:
+                bare_time_ok = event_time_prefix(event) == bare_query_time
         for bare_te in bare_te_forms:
-            if re.search(re.escape(bare_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", bare_event_rest):
+            if bare_time_ok and re.search(re.escape(bare_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", bare_event_rest):
                 return True
         # nagara subordinate clause (`走りながら音楽を聞いた` stored, `走った？` queried) — the
         # nagara clause asserts its action as strongly as the main clause. the surface uses the
@@ -14368,7 +14377,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 nagara_stems.add(bare_base[:-1] + reverse_tail)
         nagara_stems.add(bare_base)
         for nagara_stem in nagara_stems:
-            if nagara_stem + "ながら" in bare_event_rest:
+            if bare_time_ok and nagara_stem + "ながら" in bare_event_rest:
                 return True
     # movement-clause entailment, same design as the object clause above: `昨日計測館に
     # 行って映画を見た` stores the destination visit in its first clause, so `昨日計測館に

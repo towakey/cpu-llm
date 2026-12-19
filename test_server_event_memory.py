@@ -11989,20 +11989,20 @@ game1302_saved_index = _copy1302.deepcopy(dict(srv.experience_index))
 game1302_saved_knowledge = _copy1302.deepcopy(dict(srv.knowledge_index))
 srv.experience_index.clear()
 srv.knowledge_index.clear()
-post("金曜までにレポートを出さなきゃ")
-game1302_a = srv.experience_index.get("レポート")
-post("レポートを出した")
-game1302_b = srv.experience_index.get("レポート")
+post("金曜までに企画書を出さなきゃ")
+game1302_a = srv.experience_index.get("企画書")
+post("企画書を出した")
+game1302_b = srv.experience_index.get("企画書")
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1302_saved_index)
 srv.knowledge_index.update(game1302_saved_knowledge)
 game1302_ok = all((
-    game1302_a == ["金曜までにレポートを出さなきゃ"],
-    game1302_b == ["レポートを出した"],
+    game1302_a == ["金曜までに企画書を出さなきゃ"],
+    game1302_b == ["企画書を出した"],
 ))
 assert isinstance(game1302_ok, bool)
-print("game1302_weekday_deadline_ok:", game1302_ok)
+print("game1302_weekday_deadline_ok:", game1302_ok, "a:", game1302_a, "b:", game1302_b)
 
 # #1303: bare plan object correction — `明日映画を見る予定` + `いや、ドラマを見る予定` left
 # the original plan alive (scan 483): bare plan surfaces carry no time word so parse_event_write

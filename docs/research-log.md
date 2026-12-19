@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 675 fact verification confirmation-particle corruption
+
+**重大lying class発見**——`好きな食べ物は寿司かな？`/`食べ物は寿司が好き？`→`いいえ。好きな食べ物は寿司です。`の自己矛盾(false denial+正しい値の同時提示)。root cause: FACT_VERIFICATION_REがconfirmation particles(かな/かしら/だよね/よね/でしょ/じゃん/っけ)をvalue captureに残すためexact membership失敗。#1295のだっけ修正と同classの未対応variant。#1351でstrip拡張実装予定——pin check済み(game1295両極設計と整合、書き込み側かな=self-directed musingは別経路で無関係)。memory記録のboth-polarities検証教訓が的中した形。
+
 ## 2026-12-17 #1350 favorite を教えて query variant
 
 scan 674で検出——`好きな食べ物を教えて`がfact存在時にevasive fallback。FACT_QUERY_REの`(?!好きな)`lookaheadは意図的設計(user fact key解決が必要なためgeneric path除外)で、FAVORITE_QUERY_RE側にを教えて/のこと教えて variant欠落が真因。alternation追加でcanonical`好きなXは？`rewrite開通。scan 670-673は全正解(aggregate/recency 6形、empty honest denial、multi-event day列挙、companion wh)——`父と泳いだ？`(adjunct mismatch)はevasive fallbackで嘘でなくminor queue、`昨日のこと教えて`day-recall教えて形はminor queue。battery112 green(#1349 validate)。

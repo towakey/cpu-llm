@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 587-590(realistic conversation+飽和確認)
+
+- scan 587 realistic day-in-life会話シミュレーション: write/eval write/eval query/eval訂正/stative progressive/bare cancellation/transfer compoundが**12 turn連続で全て正しくcompose**——#1325-#1331の新機械が現実flowで機能
+- scan 588: eval reversal訂正はplain形動作、hedged形がgap→#1331
+- scan 589: write側softening adverb(`実は面白かった`)は既対応——canonical eval write確認
+- scan 590 seasonal/event語彙(花見/紅葉/祭り/花火/初詣/忘年会/海水浴/スキー)全てcorrect——`見に行った`purpose movementも正解。**8vein連続で新規corruptionゼロ**
+
 ## 2026-12-17 #1329 pin-flip記録(battery94検出)
 
 battery94がgame833/game1253の2件regressionを検出——両方#1329の意図的pin flip:

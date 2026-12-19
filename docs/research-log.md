@@ -6489,6 +6489,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1329: transfer/oversleep compound intransitive登録
+
+scan 582で発見: `昨日乗り過ごした`が非語fragment key`乗り過ご`でwrite-ack lying(#1247`読み通`と同class——自然queryで到達不能)。`乗り遅れた`も同様。原因はsuru frameのstem抽出がmasu-stem noun末尾(し/ごし)を欠いたkeyを生成。`乗り換えた`/`着替えた`/`寝過ごした`はdrop-wo action登録済みだがbare intransitive useはhonest-Noneだった。
+
+- 実装: EVENT_INTRANSITIVE_ACTION_TOPICSに6 entry(乗り換え/着替え/寝過ごし/乗り過ごし/乗り遅れ/乗り間違え)——object form(`電車を乗り換えた`)無傷、自然query(`乗り換えの経験は？`)到達をe2e確認
+- 残件: `乗り間違えた`はinversion guardが優先しhonest-Noneのまま——guard登録とintransitive登録の優先順位問題で稀shapeのためdefer
+- scan 579-581: money/shopping・health/body・tech/modern-life vein全てcorrect——coverage飽和を3vein連続で確認
+
 ## 2026-12-17 #1328: verb-only sky states(昨日晴れた)
 
 scan 578で発見: `昨日晴れた`/`昨日曇った`がhonest-None(copula variant`晴れだった`は開通済みの非対称)。weather verb frameの隣にverb-only branch追加——copulaと同じkey(晴れ/曇り)でretrieval converge、future-time rejectionはweather frameと同一設計。

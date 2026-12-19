@@ -12701,6 +12701,21 @@ game1328_sky_bound_ok = (
 print("game1328_sky_ok:", game1328_sky_ok)
 print("game1328_sky_bound_ok:", game1328_sky_bound_ok)
 
+#1329 transfer/oversleep compound intransitive登録——fragment key corruption closure。
+game1329_transfer_ok = (
+    srv.parse_event_write("昨日乗り換えた") == ("乗り換え", "昨日乗り換えた")
+    and srv.parse_event_write("昨日着替えた") == ("着替え", "昨日着替えた")
+    and srv.parse_event_write("昨日寝過ごした") == ("寝過ごし", "昨日寝過ごした")
+    and srv.parse_event_write("昨日乗り過ごした") == ("乗り過ごし", "昨日乗り過ごした")
+    and srv.parse_event_write("昨日乗り遅れた") == ("乗り遅れ", "昨日乗り遅れた")
+)
+# boundary: object form無傷、fragment key非生成
+game1329_transfer_bound_ok = (
+    srv.parse_event_write("昨日電車を乗り換えた") == ("電車", "昨日電車を乗り換えた")
+)
+print("game1329_transfer_ok:", game1329_transfer_ok)
+print("game1329_transfer_bound_ok:", game1329_transfer_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24337,6 +24352,8 @@ result = {
     "game1326_bare_cancel_ok": game1326_bare_cancel_ok,
     "game1327_guard_ok": game1327_guard_ok,
     "game1328_sky_ok": game1328_sky_ok,
+    "game1329_transfer_ok": game1329_transfer_ok,
+    "game1329_transfer_bound_ok": game1329_transfer_bound_ok,
     "game1328_sky_bound_ok": game1328_sky_bound_ok,
     "game1327_normal_ok": game1327_normal_ok,
     "game1326_guard_ok": game1326_guard_ok,

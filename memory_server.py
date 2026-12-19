@@ -1354,6 +1354,17 @@ OBJECTLESS_ACTIVITY_VERBS = {
 
 
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
+    # transfer/oversleep compounds (`乗り換えた`/`寝過ごした`): bare intransitive uses of the
+    # registered drop-wo actions — without entries the suru frame keyed non-word fragments
+    # (`乗り過ご`/`乗り遅れ` — write-ack lying, unreachable by any natural query) or the
+    # inversion guard hard-rejected into honest-None. topics are the masu-stem nouns, echo
+    # stays verbatim-truthful
+    "乗り換えた": "乗り換え", "乗り換えました": "乗り換え",
+    "着替えた": "着替え", "着替えました": "着替え",
+    "寝過ごした": "寝過ごし", "寝過ごしました": "寝過ごし",
+    "乗り過ごした": "乗り過ごし", "乗り過ごしました": "乗り過ごし",
+    "乗り遅れた": "乗り遅れ", "乗り遅れました": "乗り遅れ",
+    "乗り間違えた": "乗り間違え", "乗り間違えました": "乗り間違え",
     "疲れた": "疲れ", "疲れました": "疲れ",
     "眠った": "眠り", "眠りました": "眠り", "喜んだ": "喜び", "喜びました": "喜び",
     "二度寝した": "二度寝", "二度寝しました": "二度寝",

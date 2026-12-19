@@ -10298,6 +10298,19 @@ def parse_event_correction(content):
                         return "adjunct_replace", scan_topic, scan_adj_event, scan_input_parts[0], scan_adj_dates[-1] if scan_adj_dates else None, event_time_prefix(scan_input_event)
     if DISCOURSE_WRITE_ADJACENT_EVENT:
         verb_object_write = parse_event_write(raw_rest)
+        # bare plan object correction (`明日映画を見る予定` → `いや、ドラマを見る予定`): bare
+        # plan surfaces carry no time word so parse_event_write rejects them and no arm can
+        # pair — the correction acked while the original plan survived (scan 483). same
+        # plan-verb on both sides is unambiguous replacement; the retracted plan's time
+        # carries over (the user corrected the object, not the schedule)
+        bp_input = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}?)る(?:の)?予定(?:です|だ)?", raw_rest)
+        if bp_input and not verb_object_write:
+            bp_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+            bp_adj_time = event_time_prefix(bp_adj)
+            bp_adj_rest = bp_adj[len(bp_adj_time):] if bp_adj_time else bp_adj
+            bp_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}?)る(?:の)?予定(?:です|だ)?", bp_adj_rest or "")
+            if bp_adj_match and bp_adj_match.group("verb") == bp_input.group("verb") and bp_adj_match.group("object") != bp_input.group("object"):
+                return "event_rewrite", topic_for_event(bp_adj) or "", bp_adj, (bp_adj_time or "") + raw_rest, None, bp_input.group("object")
         if verb_object_write and "を" not in verb_object_write[1] and not event_is_negative(verb_object_write[1]):
             # intransitive pure time correction (`昨日走った` → `いや、おととい走った`): the
             # object-frame redate arm below is gated on `を` in both surfaces, so intransitive
@@ -15173,6 +15186,13 @@ def latest_user_memory_text(messages):
                 try:
                     if new_event:
                         DISCOURSE_LAST_CORRECTED_EVENT = new_event
+                        # the rewritten surface is the live correction target — tracking it as
+                        # the last write-turn means a query-then-correct chain (`昨日泳いだ` →
+                        # `いや、走った` → query → `いや、歩いた`) keeps its adjacency: the raw
+                        # correction input never parses as a write, so the original pointer
+                        # stayed at the RETRACTED first write and the whole chain broke (scan 484)
+                        global DISCOURSE_SM_PREV_WRITE
+                        DISCOURSE_SM_PREV_WRITE = new_event
                 except NameError:
                     pass
                 return ""
@@ -15189,6 +15209,11 @@ def latest_user_memory_text(messages):
             if event_write:
                 topic, event = event_write
                 write_experience_event(topic, event)
+                # track the CANONICAL surface as the write-turn: context-dependent writes
+                # (bare evals like `面白かった` → canonical `映画は面白かった`) never reparse
+                # from the raw input in a later fresh state, so the adjacency bridge died
+                # and eval corrections could never fire in real single-turn usage (scan 484)
+                DISCOURSE_SM_PREV_WRITE = event
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return canonical_event_text(topic, experience_index.get(topic, []))
@@ -15196,6 +15221,8 @@ def latest_user_memory_text(messages):
             if multi_writes:
                 for topic, event in multi_writes:
                     write_experience_event(topic, event)
+                if multi_writes[-1][1]:
+                    DISCOURSE_SM_PREV_WRITE = multi_writes[-1][1]
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return "".join(canonical_event_text(topic, experience_index.get(topic, [])) for topic, _ in multi_writes)

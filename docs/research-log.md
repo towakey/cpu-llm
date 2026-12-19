@@ -6349,6 +6349,25 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe(echo truthful+supersede開通+weekday episodic無退行)、event suite 2193+game1302、battery74で検証予定。
 - 教訓: canonical化層の変換が**parse可能性の前提**になると腐敗したcanonicalが固定化される——frame側で正直なsurfaceを受理するのがroot fix。
 
+## 2026-12-19 #1303: bare plan object correction
+
+- 発見: scan 483で`明日映画を見る予定`+`いや、ドラマを見る予定`が原本生存——bare plan surfaceはtime wordを持たずparse_event_writeがrejectするため全correction armがpair不能。write側はtime inheritanceで偶然別経路開通していたため、ackは出るがretractionだけ不発という最悪形。
+- 設計: dedicated arm——same plan-verb+different objectはunambiguous replacement、adjacent timeはcarry over(scheduleは訂正されていない)。
+- 検証: probe(bare plan訂正+episodic object訂正無侵蝕)、event suite 2194+game1303、battery75で検証予定。
+
+## 2026-12-19 #1304: correction chain write-turn tracking
+
+- 発見: scan 484でverb-change chain with query介在(`昨日泳いだ`→`いや、走った`→query→`いや、歩いた`)が走った生存+歩いた独立write——correction inputはwrite parse不能なのでDISCOURSE_SM_PREV_WRITEが**撤回済みの原本write**を指し続け、query-bridgeがindex不整合で不発。#1278のbridgeはwrite生存を暗黙前提にしていた。
+- 設計: rewrite適用時にrewritten surface自体をwrite-turn pointerに——canonical write-shapedなのでbridgeがreparse/resolve可能。query介在chain全型に無償composeするはず。
+- 検証: probe(query介在chain+simple chain両開通)、event suite 2195+game1304、battery75で検証予定。
+
+## 2026-12-19 #1305: write-turn canonical tracking
+
+- 発見: scan 484でeval polarity inversion(`面白かった`+`いや、つまらなかった`)が不発——bare eval writeはlive discourse依存parseなので、raw input write-turn pointerは次requestのfresh stateでreparse不能になりadjacency bridgeが死亡。#1304のcorrection fixと同根で、全context-dependent writeに共通する構造問題。
+- 設計: write適用時にcanonical surface自体をwrite-turn pointerに(single+multi両方)。canonical surfaceはwrite-shapedでreparse可能という既存設計の上に乗る。
+- 検証: probe(eval inversion+normal flows+multi-write chain無退行)、event suite 2196+game1305、battery75で検証予定。
+- 教訓: **raw inputの再parseに依存するcross-request trackingは全て腐る**——canonical surface trackingが正しい普遍形。#1304/#1305で2連続。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

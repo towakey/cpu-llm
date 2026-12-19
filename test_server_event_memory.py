@@ -12004,6 +12004,81 @@ game1302_ok = all((
 assert isinstance(game1302_ok, bool)
 print("game1302_weekday_deadline_ok:", game1302_ok)
 
+# #1303: bare plan object correction — `明日映画を見る予定` + `いや、ドラマを見る予定` left
+# the original plan alive (scan 483): bare plan surfaces carry no time word so parse_event_write
+# rejects them and no correction arm could pair. dedicated arm: same plan-verb, different
+# object, adjacent time carries over
+import copy as _copy1303
+game1303_saved_index = _copy1303.deepcopy(dict(srv.experience_index))
+game1303_saved_knowledge = _copy1303.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日映画を見る予定")
+post("いや、ドラマを見る予定")
+game1303_a = srv.experience_index.get("映画")
+game1303_b = srv.experience_index.get("ドラマ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1303_saved_index)
+srv.knowledge_index.update(game1303_saved_knowledge)
+game1303_ok = all((
+    game1303_a in (None, []),
+    game1303_b == ["明日ドラマを見る予定"],
+))
+assert isinstance(game1303_ok, bool)
+print("game1303_bare_plan_object_correction_ok:", game1303_ok)
+
+# #1304: correction chain write-turn tracking — `昨日泳いだ` → `いや、走った` → query →
+# `いや、歩いた` left 走った alive beside 歩いた (scan 484): correction inputs never parse as
+# writes, so DISCOURSE_SM_PREV_WRITE stayed at the RETRACTED original write and the
+# query-bridge adjacency resolved nothing. the rewritten surface now becomes the write-turn
+# pointer — it is a canonical write-shaped surface the bridge can reparse and resolve
+import copy as _copy1304
+game1304_saved_index = _copy1304.deepcopy(dict(srv.experience_index))
+game1304_saved_knowledge = _copy1304.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+post("いや、走った")
+post("昨日何した？")
+post("いや、歩いた")
+game1304_a = srv.experience_index.get("走り")
+game1304_b = srv.experience_index.get("歩き")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1304_saved_index)
+srv.knowledge_index.update(game1304_saved_knowledge)
+game1304_ok = all((
+    game1304_a in (None, []),
+    game1304_b == ["昨日歩いた"],
+))
+assert isinstance(game1304_ok, bool)
+print("game1304_correction_chain_tracking_ok:", game1304_ok)
+
+# #1305: write-turn canonical tracking — `昨日映画を見た` + `面白かった` + `いや、
+# つまらなかった` never corrected (scan 484): bare eval writes only parse WITH live
+# discourse, so the raw-input write-turn pointer was unreparseable in the next request's
+# fresh state and the adjacency bridge died. canonical surfaces are write-shaped and
+# reparse cleanly — track them instead (eval correction + all anaphora compose)
+import copy as _copy1305
+game1305_saved_index = _copy1305.deepcopy(dict(srv.experience_index))
+game1305_saved_knowledge = _copy1305.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+post("面白かった")
+post("いや、つまらなかった")
+game1305_a = srv.experience_index.get("映画")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1305_saved_index)
+srv.knowledge_index.update(game1305_saved_knowledge)
+game1305_ok = all((
+    game1305_a == ["昨日映画を見た", "映画はつまらなかった"],
+))
+assert isinstance(game1305_ok, bool)
+print("game1305_eval_correction_canonical_tracking_ok:", game1305_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23616,6 +23691,9 @@ result = {
     "game1300_object_nakya_verbchange_ok": game1300_ok,
     "game1301_fact_forget_ok": game1301_ok,
     "game1302_weekday_deadline_ok": game1302_ok,
+    "game1303_bare_plan_object_correction_ok": game1303_ok,
+    "game1304_correction_chain_tracking_ok": game1304_ok,
+    "game1305_eval_correction_canonical_tracking_ok": game1305_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

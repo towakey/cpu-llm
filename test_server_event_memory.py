@@ -12850,6 +12850,12 @@ game1347_katakana_bound_ok = srv.parse_event_write("きのう泳いだ") == ("�
 print("game1347_katakana_ok:", game1347_katakana_ok)
 print("game1347_katakana_bound_ok:", game1347_katakana_bound_ok)
 
+#1348 leading-いつ future when-query——`いつ歯医者に行く？`のfalse denial closure。
+game1348_itsu_future_ok = srv.parse_future_yesno_plan_query("いつ歯医者に行く？") == srv.parse_future_yesno_plan_query("歯医者に行く？") and srv.parse_future_yesno_plan_query("いつ歯医者に行く？") is not None
+game1348_itsu_guard_ok = srv.parse_future_yesno_plan_query("いつも泳ぐ？") is None
+print("game1348_itsu_future_ok:", game1348_itsu_future_ok)
+print("game1348_itsu_guard_ok:", game1348_itsu_guard_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24496,6 +24502,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1348_itsu_future_ok": game1348_itsu_future_ok,
+    "game1348_itsu_guard_ok": game1348_itsu_guard_ok,
     "game1347_katakana_ok": game1347_katakana_ok,
     "game1347_katakana_bound_ok": game1347_katakana_bound_ok,
     "game1346_teachq_ok": game1346_teachq_ok,

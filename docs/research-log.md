@@ -6389,6 +6389,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe(object/intransitive/numeric date variant開通、verb不一致no-fire、新規write無退行)、event suite+game1308、battery79で検証予定。
 - 追補(scan 502): 初版はadjunct付きintransitive(`昨日父と泳いだ`)でpairing不発——candidate側bare action抽出がobject frame helper依存でadjunct剥がせず。既存helper`bare_action_for_event`へ乗せ換えでchain訂正(`母と`→`父と`→`先週`)全開通、adjunct carry-over維持(`先週父と泳いだ`)。初版実装時にhelper存在確認を怠った——既存helper grepは実装前の必須手順。
 
+## 2026-12-19 #1309: godan ぐ-verb contraction coverage
+
+- 発見: scan 505で`昨日泳いじゃった`がhonest-None——contraction正規化はちゃった/んじゃったをcoverするが、ぐ-verbのいで→いじゃ te-contractionが欠落。object frame側(`映画見ちゃった`)は開通済みでintransitive側のみのinconsistency。
+- 設計: `いじゃった`→`いだ`正規化1行追加——regret nuance collapseの既存classと同一contract。pin確認: rejection pin無し、既存machineryの意図的coverageと整合。
+- 検証: parse probe(泳いじゃった/泳いじゃったよ開通、読んじゃったよ/食べちゃった/疲れちゃった無退行)、event suite+game1309、battery80で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -12154,6 +12154,19 @@ game1308_ok = all((
 assert isinstance(game1308_ok, bool)
 print("game1308_time_verb_correction_ok:", game1308_ok)
 
+
+# #1309: godan ぐ-verb contraction — `泳いじゃった` fell honest-None (scan 505): the
+# contraction normalization covered ちゃった/んじゃった but the いで→いじゃ te-contraction
+# of ぐ-verbs was missing. same regret-nuance collapse class
+game1309_ok = all((
+    srv.parse_event_write("昨日泳いじゃった") == ("泳ぎ", "昨日泳いだ"),
+    srv.parse_event_write("泳いじゃったよ") == ("泳ぎ", "泳いだ"),
+    srv.parse_event_write("読んじゃったよ") == ("読み", "読んだ"),
+    srv.parse_event_write("昨日ケーキ食べちゃった") == ("ケーキ", "昨日ケーキを食べた"),
+))
+assert isinstance(game1309_ok, bool)
+print("game1309_gu_contraction_ok:", game1309_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23771,6 +23784,7 @@ result = {
     "game1305_eval_correction_canonical_tracking_ok": game1305_ok,
     "game1307_date_noun_guard_ok": game1307_ok,
     "game1308_time_verb_correction_ok": game1308_ok,
+    "game1309_gu_contraction_ok": game1309_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -2287,6 +2287,9 @@ def normalize_event_text(content):
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=よ?[。]?$)", "た", text)
     text = re.sub(r"んじゃった(?=よ?[。]?$)", "んだ", text)
+    # godan ぐ-verb contraction (`泳いじゃった`/`脱いじゃった`): te-form いで contracts to
+    # いじゃ — same regret-nuance collapse class as んじゃった (scan 505)
+    text = re.sub(r"いじゃった(?=よ?[。]?$)", "いだ", text)
     # polite contraction `食べちゃいました` — same class as ちゃった
     text = re.sub(r"ちゃいました(?=。|$)", "ました", text)
     # transport orthographic variants (`連れて来た`/`持って来る`): 来 is the same くる auxiliary

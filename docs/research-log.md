@@ -6521,6 +6521,8 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 ## 2026-12-17 #1361 input-level confirmation strip
 
+**battery127 regression記録**: 初版は2バグで4件regression——(1)っけ input-stripはinverted when-query/fact verificationがdownstreamで要求する構造(14633 comment明記)を破壊、pin lesson 17として即revert、(2)だよね/だよな alternationが過去形のだを食う形態素誤り(`泳いだよね`→`泳い`mangling——だろ-stripと同じ罠)。修正: っけは一切stripしない、よね/よなはだを食わない形に。っけ付きplan queryはparser-local stripで個別対応(parse_future_yesno_plan_query内——input-levelは不可能のため局所化、distributed-strip lessonの例外として正当化コメント)。
+
 scan 723の**plan-confirmation systematic lying class**closure——`泳ぐよね？`/`泳ぐかな？`/`泳ぐっけ？`/`泳ぐでしょ？`がfact-shaped denial。plan parserはconfirmation endingを内部stripせずexperience parsersはする非対称——input-level stripで全parser収束(distributed strip-site lesson適用)。**critical guard**: っけは?-followed時のみstrip——bare`泳いだっけ`(no?)はっけ自体がquery markerでありstripするとwrite inversion(pinned 97-class)——fixtureで検証。past confirmations無退行確認。
 
 ## 2026-12-17 scan 719-723

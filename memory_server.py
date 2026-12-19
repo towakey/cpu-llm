@@ -14850,6 +14850,10 @@ def parse_existence_yesno_query(content):
 
 def parse_future_yesno_plan_query(content):
     content = normalize_transport_kuru_orthography(content.strip())
+    # recall-suffix plan queries (`泳ぐっけ？`) — input-level stripping is impossible (inverted
+    # when-queries and fact verification require っけ intact downstream, battery127 regression),
+    # so the strip stays parser-local: only this parser's own matching sees the stripped form
+    content = re.sub(r"っけ(?=[?？]$)", "", content)
     # leading-いつ future when-queries (`いつ歯医者に行く？`): without the strip the generic
     # matcher fails to own the input and the query falls to the plan-listing denial
     # `その予定は覚えていません` while the plan exists — a false denial. the plan answer
@@ -16122,10 +16126,10 @@ class Handler(BaseHTTPRequestHandler):
                         # so every confirmation-suffixed plan query fell into the fact path claiming
                         # ignorance for plans it holds. input-level converges all parsers on the
                         # forms they already handle. っけ strips only before an explicit question
-                        # mark — bare `泳いだっけ` (no ？ ) owes its query shape to っけ itself, and
-                        # stripping there would invert the recall query into a write (pinned class)
-                        c = re.sub(r"(?:だよね|だよな|よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
-                        c = re.sub(r"っけ(?=[?？]$)", "", c)
+                        # っけ itself is NEVER stripped: downstream rewrites (inverted when-queries,
+                        # fact verification) require it intact, and bare `泳いだっけ` owes its query
+                        # shape to it — stripping inverts recall into a write (pinned class, battery127)
+                        c = re.sub(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
                         # inverted wh-queries (`泳いだのどこ？`/`泳いだの誰と？`/`泳いだの何回？`) —
                         # scan 716-717: only inverted いつ was covered (parse_time_query), every other
                         # inverted wh fell into the fact path claiming ignorance for events it holds.

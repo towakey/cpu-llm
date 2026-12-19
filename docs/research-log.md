@@ -6489,6 +6489,20 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 555-560(探究scanバッチ、新規corruption検出ゼロ)
+
+battery90 GREEN(#1323/#1324検証)確認後のscanバッチ。全veinでcorruption新規検出ゼロ——write/correction空間の飽和を再確認:
+
+- scan 555: meeting-verb ni-drop`友達会った`honest-None——ni-drop frame action list(行く/来る/帰る/寄る/着く/出かける/向かう/乗る/入る)に会う系が無い構造と特定。追加は`出会った`inversion(`出に会った`)と衝突するためguard登録込みの設計が必要でdesign-level deferを構造記録
+- scan 556: fact query surface variants——`好きな食べ物は？`/`何？`/`誕生日いつ？`/`はいつ？`全正解。`食べ物何が好き？`(語順転置)と`寿司好き？`(reverse verification)はhonest-None——reverse verificationはnegative evidence semantics(存在しない場合の正直否定)設計が絡みdesign-level。`何日生まれ？`はsynonym fragmentation既知件
+- scan 557: 訂正full lifecycle e2e——`昨日映画を見た`+`いや、本を読んだ`+`いや、父と`+`いや、おとといだった`の4連鎖が`2日前本を父と読んだ`に正しくcomposeし全query正解・原本完全撤回。verb-change→adjunct→redateの連鎖composeを実証。deletion後再writeも正常
+- scan 558: sentence-end casual variants——`見たんだ`/`見ちゃった`/`見たって`/`見ちゃったんだ`全開通。`見たんだよね`(explanatory+particle複合)はhonest-None minor gap
+- scan 559: 訂正prefix variants——comma-less`いや見てない`/`あ、嘘`/`ごめん`/`間違えた`prefix全開通。`いやー、見てない`は不発だが#1285で間投詞`いやー美味しかった`保護のため`いや(?!ー)`lookaheadで意図的除外——`いやー、行けなかった`は間投詞+報告としても読める真のambiguous入力でhonest-Noneは正当設計と判定
+- scan 560: multi-event additive connective——`あと`/`それと`で両event記録+time inheritance正解。`あとは`は両drop honest-None、`あとで本を読んだ`はtemporal扱いでverbatim保存(概ねtruthful)
+- CPU parse速度: write 0.6-1.0ms、訂正0.5-2.0ms——全訂正arm増加後もCPU実用性維持を確認
+
+結論: 残存gapは全てhonest-Noneのcoverage/design-level件でcorruption(嘘)は検出されず。次の大物はstative ongoing facts(`猫を飼ってる`)とuncertainty-qualified memoryの2件で、両方ともmemory representation設計を要する。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

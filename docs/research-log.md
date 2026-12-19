@@ -4676,6 +4676,15 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 879-884 記録
+
+scan 879(20-turn統合simulation): movement chain/aspectual/correction/companion/因果split全compose。発見: (a)range query tense混在——`今週の予定は？`にpast event混入/逆方向も同様——casual日本語では週のschedule問いに既完了を含める読みもありdesign semantics級、truthfulness問い合わせ記録のみで未実装。(b)`見始めたっけ`aspectual recall queryはfact-noise fallback——marginal。
+scan 880: passive(`母に怒られた`)write/echo正解、causative-passive(`見せられた`)は保守的、passive coverage gap(`吠えられた`)はhonest-None。
+scan 881: time arithmetic全整合(3日前/absolute date/wrong-date honest)。
+scan 882: `母とか泳いだ`companion-fusion corruption(handover backlog)再現確認——ただしとか領域はpin高密度(uncertainty hedging line 579/desire trailing line 6056/movement line 6346)で修正risk高・稀shape優先度低でskip判断。
+scan 883: time expression coverage確認——先週の水曜日/おとといの夜/午後3時/夜中全開通。`昨日の午後`は#1201 pinned rejection整合。
+scan 884: correction variety——cancel/verb-change/companion/verb付きquantity全正解。bare quantity訂正(`いや、3時間`)はhonest-None(verb必須)——anaphora設計級backlog。
+
 ## 2026-12-19 scan 876-878 記録
 
 scan 876: enumeration(`昨日何した？`/経験は？)全件正解、chain混合compose。scan 877: malformed input——`昨日を見た`等はhonest-None正解だが`昨日泳いだ泳いだ`→`昨日泳いだを泳いだ`junk write/`あああ泳いだ`→`あああを泳いだ`garbage object insertion 2件——garbage-inで低優先backlog。scan 878: **week-scope plan partial recall(scan 571-w1 backlog)が現行codeで再現せず**——4件/chain混合共に全件正解、plan path修正群で無償治癒と確認しhandover解決済み化。

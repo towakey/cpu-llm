@@ -7387,7 +7387,9 @@ BARE_COUNT_REDUCTION_RE = re.compile(
     r"^そのうち(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:分)?(?:は)?(?:違う|違います)(?:です|だ)?。?$"
 )
 BARE_DELETE_RE = re.compile(
-    r"^(?:最後|さっき|直前)の(?:は)?(?:嘘|違う|違います)(?:です|だ)?。?$"
+    # demonstrative anaphora (`あれは嘘`/`それ違う`) — in a single-write context the
+    # demonstrative IS the last write, same adjacency discipline as 最後のは嘘
+    r"^(?:(?:最後|さっき|直前)の(?:は)?|あれ(?:は)?|それ(?:は)?)(?:嘘|違う|違います)(?:です|だ)?。?$"
 )
 DATE_TOPIC_DELETE_RE = re.compile(
     r"^(?P<time>" + EVENT_TIME_PATTERN + r")の(?P<topic>[^をはがにへ？\s、。]{1,15})は(?:嘘|違う|違います)(?:です|だ)?。?$"

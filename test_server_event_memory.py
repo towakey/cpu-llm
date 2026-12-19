@@ -12557,6 +12557,30 @@ game1322_ok = all((
 assert isinstance(game1322_ok, bool)
 print("game1322_obligation_verbchange_ok:", game1322_ok)
 
+
+# #1323: demonstrative deletion — `あれは嘘`/`それ違う` were honest-None while
+# `最後のは嘘`/`嘘嘘` deleted (scan 551-552): in a single-write context the demonstrative
+# IS the last write, same adjacency discipline. multi-write context resolves to the
+# most recent write per the bare-correction-target contract
+import copy as _copy1323
+game1323_saved_index = _copy1323.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("あれは嘘")
+game1323_a = dict((k, list(v)) for k, v in srv.experience_index.items() if not k.startswith("__"))
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("それ違う")
+game1323_b = dict((k, list(v)) for k, v in srv.experience_index.items() if not k.startswith("__"))
+srv.experience_index.clear()
+srv.experience_index.update(game1323_saved_index)
+game1323_ok = all((
+    game1323_a == {},
+    game1323_b == {},
+))
+assert isinstance(game1323_ok, bool)
+print("game1323_demonstrative_delete_ok:", game1323_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24187,6 +24211,7 @@ result = {
     "game1320_cross_frame_verbchange_ok": game1320_ok,
     "game1321_desire_verbchange_ok": game1321_ok,
     "game1322_obligation_verbchange_ok": game1322_ok,
+    "game1323_demonstrative_delete_ok": game1323_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

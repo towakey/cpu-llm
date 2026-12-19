@@ -6477,6 +6477,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: #1321と同じgeneric arm。charsetにが/に等を許容(godan negative stemはそれらのkana自体——#1274/1291と同じ教訓)。
 - 検証: probe全形+nk4無退行、event suite既知artifact 4件のみ、game1322。battery89で検証予定。
 
+## 2026-12-19 #1323: demonstrative deletion
+
+- 発見: scan 551-552——`あれは嘘`/`あれ嘘`/`それは嘘`/`それ違う`がhonest-None、`やっぱ嘘`/`嘘嘘`/`昨日のは違う`は削除動作の非対称。demonstrative anaphoraは自然な撤回形で高頻度。
+- 設計: single-write contextでdemonstrativeはlast writeを指す——`最後のは嘘`と同じadjacency discipline。multi-writeはbare-correction-target contractのrecency解決。`全部嘘`はplural deletion未対応で除外維持。
+- 検証: probe全形削除+multi-event recency、event suite既知artifact 4件のみ、game1323。battery89で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -16748,8 +16748,17 @@ class Handler(BaseHTTPRequestHandler):
                                         # chain plans store the final clause in dictionary form —
                                         # endswith acceptance mirrors the particle-less branch so
                                         # `寝る？` reaches `明日映画を見て寝る予定` (the final clause
-                                        # is the asserted action regardless of object structure)
-                                        and not event.endswith(accepted_surfaces)
+                                        # is the asserted action regardless of object structure).
+                                        # the match must sit at a clause boundary (て/で/に) —
+                                        # a bare suffix hit is a compound collision (`思い出す`
+                                        # ends with 出す — game1000 compound guard, pin lesson 21)
+                                        and not any(
+                                            event.endswith(surface) and (
+                                                len(event) == len(surface)
+                                                or event[-len(surface) - 1] in "てでに"
+                                            )
+                                            for surface in accepted_surfaces
+                                        )
                                     ):
                                         continue
                                 elif not event.endswith(accepted_surfaces) and not yn_chain_hit:

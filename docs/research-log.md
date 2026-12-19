@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1381-fix compound-collision boundary guard (pin lesson 21)
+
+battery153がgame1000 regression検出——#1381のendswith acceptanceがbare suffix matchでcompound collision(`思い出す`は出すで終わる——pinned compound guard違反)。日本語にword boundaryは無いためclause boundary(て/で/に)前置要件で両立——chain最終clauseは必ずchain marker後に来る。pin lesson 21: endswithのsurface matchはcompound動詞衝突が既知リスク——extraction系が素のendswithを避けてきた理由。思い出す/思い当たる/乗り出す等suffix-sharing compoundはopen class。
+
 ## 2026-12-19 scan 845-846 boundary記録: exact-date yes/no query等
 
 scan 845: negative verification(`見なかった？`)over negative chain——honest fallback。standalone negativeはpinned exact echoするがchain版はnegative query machinery未対応。coverage gap、honest。

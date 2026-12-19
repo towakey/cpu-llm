@@ -6004,6 +6004,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2178+game1256、全battery green(Saturday artifact除く)。
 - 境界: 未登録stemのbare/adjunct形はhonest-None(終わるは非aspectual pinゲートなしだがintransitive登録は未実施——coverage拡張は別途)。`読み終えた`系(終える)は#1229登録済みで無関係に正解。
 
+## 2026-12-19 #1257: す-verb fragment-key coverage(過ごし/引っ越し)
+
+- 問い: scan 410-411で発見の`昨日過ごした`→non-word key`過ご`/`昨日引っ越した`→`引っ越` write-ack lyingを修正できるか。
+- 発見: objectless使用が完全に自然なす-verb(過ごす最高頻度——`家で過ごした`/`母と過ごした`/`のんびり過ごした`)がsuru-captureでcontinuativeし欠落のfragment key化——`過ごしの経験は？`すらdenyする#1247/#1253 class。引っ越すも同根(引っ越ししたは正解keyだったが動詞形がfragment)。起こした/無くしたはobject-required動詞でbare使用自体が marginal——skip判断。
+- 設計: intransitive登録(過ごした/過ごしました→過ごし、引っ越した/引っ越しました→引っ越し)——落ち込み/寝つきと同じcontinuative key形状、adjunct variants無償compose。consuming frame(drop-wo/composite)非登録を事前確認しfallthrough安全性担保。
+- 検証: event suite 2183+game1257、全battery green(Saturday artifact除く)。`引っ越しした`無傷。
+- 境界: `一日中寝て過ごした`等のte-chain複合は別frame。起こす/無くす等のobject-required bare fragmentは頻度無視級でbacklog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

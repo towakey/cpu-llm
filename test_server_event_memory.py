@@ -10849,6 +10849,39 @@ game1256_ok = all((
 assert isinstance(game1256_ok, bool)
 print("game1256_post_extraction_reguard_ok:", game1256_ok)
 
+# #1257: す-verb fragment-key coverage — `昨日過ごした`/`昨日引っ越した` keyed non-word
+# fragments `過ご`/`引っ越` (missing the continuative し, unreachable even by
+# `過ごしの経験は？` — write-ack lying, #1247/#1253 class). intransitive registration keys
+# the continuative stem; adjunct variants (place/companion/manner) compose free
+import copy as _copy1257
+game1257_saved_index = _copy1257.deepcopy(dict(srv.experience_index))
+game1257_saved_knowledge = _copy1257.deepcopy(dict(srv.knowledge_index))
+game1257_results = []
+for game1257_w in (
+    "昨日過ごした",
+    "昨日家で過ごした",
+    "昨日母と過ごした",
+    "昨日引っ越した",
+    "昨日引っ越しした",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1257_w)
+    game1257_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1257_saved_index)
+srv.knowledge_index.update(game1257_saved_knowledge)
+game1257_ok = all((
+    game1257_results[0].get("過ごし") == ["昨日過ごした"],
+    game1257_results[1].get("過ごし") == ["昨日家で過ごした"],
+    game1257_results[2].get("過ごし") == ["昨日母と過ごした"],
+    game1257_results[3].get("引っ越し") == ["昨日引っ越した"],
+    game1257_results[4].get("引っ越し") == ["昨日引っ越しした"],
+))
+assert isinstance(game1257_ok, bool)
+print("game1257_su_verb_fragment_key_ok:", game1257_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22415,6 +22448,7 @@ result = {
     "game1254_companion_particle_guard_ok": game1254_ok,
     "game1255_adjunct_fusion_guard_ok": game1255_ok,
     "game1256_post_extraction_reguard_ok": game1256_ok,
+    "game1257_su_verb_fragment_key_ok": game1257_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

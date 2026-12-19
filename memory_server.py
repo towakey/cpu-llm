@@ -806,7 +806,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:一番|いちばん|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -1980,7 +1980,7 @@ def canonical_event_topic(topic):
     # pure quantity/degree words are never object nouns: `昨日すこし食べすぎた` split the
     # adverb off as the object and canonicalized the nonsense `すこしを食べすぎた` behind
     # an ack (write-ack lying). the adverbial reading is the only natural one
-    if topic in ("すこし", "少し", "たくさん", "いっぱい", "ちょっと", "かなり"):
+    if topic in ("すこし", "少し", "たくさん", "いっぱい", "ちょっと", "かなり", "一番", "いちばん"):
         return None
     # pure manner adverbs are never object/place nouns either: `ぴったり間に合った` made the
     # ni-drop frame canonicalize `ぴったりに間に合った` indexed under the adverb itself
@@ -2011,7 +2011,7 @@ def canonical_event_topic(topic):
     # quantity/manner words as bare topic are always frame-mismatch corruption (`ゆっくり走らなかった`
     # putting ゆっくり in topic position) — the positive frames capture these in the quantity
     # group, so a bare-topic hit never happens on a correct parse
-    if topic in ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "速く", "遅く", "おそく", "ゆっくり", "ぐっすり", "そっと", "こっそり", "急いで", "きっちり", "また"):
+    if topic in ("一番", "いちばん", "たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "はやく", "速く", "遅く", "おそく", "ゆっくり", "ぐっすり", "そっと", "こっそり", "急いで", "きっちり", "また"):
         return None
     # temporal-period nouns as bare object are always time-adjunct frame-mismatch
     # corruption (`月末払った` -> `月末を払った` impossible object)
@@ -2757,7 +2757,7 @@ def split_event_adjunct(action):
 
 def split_event_action_quantity(action):
     quantity = ""
-    quantity_candidates = ("たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "遅く", "ゆっくり", "ぐっすり")
+    quantity_candidates = ("一番", "いちばん", "たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "遅く", "ゆっくり", "ぐっすり")
     for candidate in quantity_candidates:
         if action.startswith(candidate):
             quantity = candidate

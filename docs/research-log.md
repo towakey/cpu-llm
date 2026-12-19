@@ -6483,6 +6483,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: single-write contextでdemonstrativeはlast writeを指す——`最後のは嘘`と同じadjacency discipline。multi-writeはbare-correction-target contractのrecency解決。`全部嘘`はplural deletion未対応で除外維持。
 - 検証: probe全形削除+multi-event recency、event suite既知artifact 4件のみ、game1323。battery89で検証予定。
 
+## 2026-12-19 #1324: degree-adverb 一番
+
+- 発見: scan 553——`昨日一番泳いだ`がjunk surface`昨日一番を泳いだ`+fake topic(write-ack lying)。handover backlogのdegree adverb件。たくさん/少し/かなりは正しくlexicon処理されるが一番/いちばんが欠落。
+- 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
+- 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

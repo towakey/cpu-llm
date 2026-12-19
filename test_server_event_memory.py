@@ -12581,6 +12581,30 @@ game1323_ok = all((
 assert isinstance(game1323_ok, bool)
 print("game1323_demonstrative_delete_ok:", game1323_ok)
 
+
+# #1324: degree-adverb 一番 — `昨日一番泳いだ` wrote the junk surface `昨日一番を泳いだ`
+# under the fake topic 一番 (scan 553, write-ack lying): the quantity lexicon families
+# lacked the highest-frequency degree adverb. extended to the same contract as
+# たくさん — stripped from the topic, kept verbatim in the surface
+import copy as _copy1324
+game1324_saved_index = _copy1324.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日一番泳いだ")
+game1324_a = list(srv.experience_index.get("泳ぎ") or [])
+game1324_a_junk = srv.experience_index.get("一番") or []
+srv.experience_index.clear()
+post("昨日いちばん泳いだ")
+game1324_b = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1324_saved_index)
+game1324_ok = all((
+    game1324_a == ["昨日一番泳いだ"],
+    game1324_a_junk == [],
+    game1324_b == ["昨日いちばん泳いだ"],
+))
+assert isinstance(game1324_ok, bool)
+print("game1324_degree_ichiban_ok:", game1324_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24212,6 +24236,7 @@ result = {
     "game1321_desire_verbchange_ok": game1321_ok,
     "game1322_obligation_verbchange_ok": game1322_ok,
     "game1323_demonstrative_delete_ok": game1323_ok,
+    "game1324_degree_ichiban_ok": game1324_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

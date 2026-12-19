@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 battery118 mixed-state注記
+
+#1356実装がbattery118(#1355検証)走行中のworking tree editとなった——edit freeze違反。#1356はBARE_FOLLOWUP_QUERY_RE alternation追加のみでcount path非交差のため#1355検証scopeへの影響はないと判断するが、厳密にはmixed-state——battery119で#1355+#1356を累積codeで再検証し両方のgreenを確認する運用とする(battery104/105と同じ honest handling)。
+
 ## 2026-12-17 #1356 wo-drop object interrogative
 
 scan 692で**高頻度fallback発見**——`何見た？`/`なに見た？`/`何か見た？`(casual支配形)がmemory存在時にevasive fallback。BARE_FOLLOWUP_QUERY_RE(discourse followup machinery)のkind alternation拡張——longest-first ordering設計: `何を`>bare`何`、`何か`>bare`何`(verbのspurious か開始防止)。memory無しshape(`何食べた？`)はhonest fallback維持。scan 691 duration variantsほぼ全correct(`どの位`漢字variantのみmarginal)。

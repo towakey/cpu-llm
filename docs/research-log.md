@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1387 chain-initial movement where-query
+
+scan 864で発見: `計測館に行って泳いだ`のmovement memory正索引なのに`どこに行った？`scan-all queryがdenial——scan regexがsurface終端`行った`anchorのみでchain mid-form非捕捉。`に/へ行って`拡張+future exclude(終端anchorはtense-safeだったがmid-formは違う——`明日計測館に行って泳ぐ`も含むため明示除外)。when-query(`いつ泳いだ？`)はchainでもecho済み、object-wh chainは引き続きdocumented boundary(discourse machinery)。
+
 ## 2026-12-19 scan 859-862 boundary記録
 
 scan 859: future suru chain(`明日勉強して寝る`)write honest-None——past suru chainは両方向開通。write-side boundary。

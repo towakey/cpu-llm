@@ -16854,9 +16854,15 @@ class Handler(BaseHTTPRequestHandler):
                             # time-less movement recall: scan everything — the movement
                             # surfaces carry their own dates, so the enumeration answers
                             # the question truthfully without inventing a time frame
+                            # chain-initial movement (`計測館に行って泳いだ`): the terminal-anchor
+                            # regex misses the movement when another clause follows — に/へ行って
+                            # inside a surface is still that destination's movement event. the
+                            # mid-form is not tense-safe on its own (`明日計測館に行って泳ぐ`), so
+                            # future surfaces are excluded explicitly (#1387)
                             time_events = without_duplicate_past_surfaces(without_duplicate_future_surfaces([
                                 scan_event for scan_event in experience_order()
                                 if re.search(r"(?:行った|行きました)(?:。|$)", scan_event)
+                                or (re.search(r"[にへ]行(?:って|きまして)", scan_event) and not event_is_future(scan_event))
                             ]))
                         elif time_word == "__scan_all_cost__":
                             # time-less cost recall: scan everything — cost surfaces carry

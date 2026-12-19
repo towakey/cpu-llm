@@ -13706,6 +13706,28 @@ game1386_ok = all((
     "昨日映画を見た" not in game1386_unrelated,
 ))
 
+# game1387: chain-initial movement where-query — `計測館に行って泳いだ` stores the movement
+# as the chain first clause, but scan-all movement regex required 行った at the surface END.
+# the mid-form に/へ行って is not tense-safe, so futures are excluded explicitly
+import copy as _copy1387
+game1387_saved_index = _copy1387.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日計測館に行って泳いだ")
+game1387_chain = post("どこに行った？")
+srv.experience_index.clear()
+post("明日計測館に行って泳ぐ")
+game1387_future = post("どこに行った？")
+srv.experience_index.clear()
+post("昨日計測館に行った")
+game1387_standalone = post("どこ行った？")
+srv.experience_index.clear()
+srv.experience_index.update(game1387_saved_index)
+game1387_ok = all((
+    game1387_chain == "昨日計測館に行って泳いだ。",
+    "出かけた経験はまだ覚えていません" in game1387_future,
+    game1387_standalone == "昨日計測館に行った。",
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25377,6 +25399,7 @@ result = {
     "game1384_absolute_negative_write_ok": game1384_ok,
     "game1385_midchain_contraction_ok": game1385_ok,
     "game1386_aspectual_entailment_ok": game1386_ok,
+    "game1387_movement_chain_where_ok": game1387_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

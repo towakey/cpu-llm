@@ -5795,6 +5795,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: scan証拠はserver-level probeで取得。event suite 2124 bools false 0変わらず。
 - 境界: verb-change訂正のreplacement実装はpairing design+曖昧性解決が必要なdesign級。companion-led intransitive-compound corruptionも同じくdesign級で残る。
 
+## 2026-12-19 #1231: te/de-comma chain punctuation strip
+
+- 問い: scan 311で発見のcomma te-chain coverage gap(`映画を見て、本を読んだ`→uniform honest-None)はcoverage化できるか。
+- 発見: commaはte-form後の純粋な句読点でsemantics不変だが全frame charsetを破壊していた。`泳いで、寝た`/3-clause chain/companion variantも全て同じ穴。
+- 設計: parse_event_write entryで`て、`/`で、`→`て`/`で`にstrip——chain machinery全体が無償compose(dual indexing/query entailment/multi-chain/companion/time)。echoはcommaを落とすが句読点のみのnuanceでtruthful(lead-adverb stripと同contract)。past-comma(`見た、`)やtime-word commaは非対象で無傷。
+- 検証: event suite 2125+game1231、全battery green(Saturday artifact除く)。
+- 境界: comma接続の独立文(`見た、読んだ`)はmulti-sentence shapeで引き続きhonest-None(。splitの設計範囲)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

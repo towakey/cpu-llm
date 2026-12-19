@@ -9920,6 +9920,37 @@ game1229_ok = all((
 assert isinstance(game1229_ok, bool)
 print("game1229_continuation_compound_ok:", game1229_ok)
 
+# #1231: te/de-comma chain punctuation — `映画を見て、本を読んだ` fell to uniform honest-None:
+# the comma after a te-form is pure punctuation but broke every frame charset. entry-strip
+# composes the whole chain machinery free: dual indexing, query entailment, multi-chains,
+# companion/time variants. echo loses the comma (punctuation-only nuance, truthful)
+import copy as _copy1231
+game1231_saved_index = _copy1231.deepcopy(dict(srv.experience_index))
+game1231_saved_knowledge = _copy1231.deepcopy(dict(srv.knowledge_index))
+game1231_results = []
+for game1231_w in (
+    "昨日映画を見て、本を読んだ",
+    "泳いで、寝た",
+    "パンを食べて、映画を見て、寝た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1231_w)
+    game1231_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1231_saved_index)
+srv.knowledge_index.update(game1231_saved_knowledge)
+game1231_ok = all((
+    sorted(game1231_results[0]) == ["映画", "本"],
+    game1231_results[0]["映画"] == ["昨日映画を見て本を読んだ"],
+    sorted(game1231_results[1]) == ["寝", "泳ぎ"],
+    game1231_results[1]["泳ぎ"] == ["泳いで寝た"],
+    sorted(game1231_results[2]) == ["パン", "寝", "映画"],
+))
+assert isinstance(game1231_ok, bool)
+print("game1231_te_comma_chain_ok:", game1231_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -21460,6 +21491,7 @@ result = {
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
     "game1229_continuation_compound_ok": game1229_ok,
+    "game1231_te_comma_chain_ok": game1231_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

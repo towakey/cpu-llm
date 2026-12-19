@@ -4188,6 +4188,12 @@ def infer_future_bare_day_time(day_text):
 
 
 def parse_event_write(content):
+    # te/de-comma chain punctuation (`映画を見て、本を読んだ`): the comma after a te-form is
+    # pure punctuation — the chain semantics are identical with or without it, but the comma
+    # broke every frame charset and the whole surface fell to honest-None. strip it at the
+    # entry so the chain machinery applies; echo loses the comma (punctuation-only nuance,
+    # same contract as the lead-adverb strips)
+    content = re.sub(r"([てで])、", r"\1", content)
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
     # a non-word the memory indexes under, unreachable by any natural query (lying-class).

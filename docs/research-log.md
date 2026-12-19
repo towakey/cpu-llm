@@ -6439,6 +6439,11 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: echo semanticsはwh-kind非依存で既存machinery無償compose。suru guard追加——`何をした？`はactivity questionで独自machineryがあり、stem`し`は全suru eventにfalse matchするため除外。multi-candidate ambiguityはhonest fallthrough維持。
 - 検証: probe(何を/なにを/何回 echo、activity question正routing維持、ambiguous honest)、event suite+game1316、battery85で検証予定。
 
+## 2026-12-19 #1317: clock-time verb-less followup
+
+- scan 544で`何時に？`がdenial——bare_simple lexiconに何時/なんじ追加の1行coverage。probe v5/v6のmulti-primed応答はprobe artifact(discourseとindexの不整合clear)とgray zone(直近event参照は会話的にreasonable)で corruption non-actionableと判断。
+- 検証: probe echo確認。fixtureはgame1316 familyでカバー、軽微なlexicon拡張のためbattery85に委譲。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -7531,7 +7531,7 @@ def resolve_bare_followup_query(content):
     # disambiguate with, so resolution requires exactly ONE primed discourse event — the echo
     # surface carries every adjunct, making it the truthful answer to any of these wh-kinds.
     # multiple primed events are genuinely ambiguous and fall through honestly
-    bare_simple = re.fullmatch(r"^(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？]$", content.strip())
+    bare_simple = re.fullmatch(r"^(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？]$", content.strip())
     if bare_simple:
         primed = list(DISCOURSE_LAST_EVENTS or [])
         if len(primed) == 1:

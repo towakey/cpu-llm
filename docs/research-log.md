@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1216: reading-counter coverage + negative numeric-quantity steal guard
+
+- 問い: scan 248で見つかったcounter corruption 2件は修正できるか。
+- 発見: (a)`3ページ読んだ`→junk key`3ページ`+nonsense surface`3ページを読んだ`——ページ/章/巻/行は未登録counterでfake object化。(b)negative側は全counter共通のpre-existing corruption——`3杯を飲まなかった`nonsense insertionが杯(登録済み)すら食う。drop-wo negative pathがbare numeric+unit topicをobject nounとして受理していた。
+- 設計: (a)ページ/章/巻/行は読書量=行為のextentを測るcounterでobjectを数える冊とは別種——`杯`precedent(コーヒー3杯飲んだのpositions segment正)に倣いquantity core両方(EVENT_NUMERIC_QUANTITY_CORE/EVENT_QUANTITY_UNITS_CORE)へ追加。positive/future/postposed object(`本を3ページ読んだ`)がverbatim truthfulで開通、attributive measure(`100ページの本`、game802 pin)とは無干渉を確認。(b)drop-wo negative pathにnumeric+unit topic guard——negative counter/measure scopeは設計上未定義(strict durationのみ、suru-negative rejectionと同根)のためuniform honest-None化。duration intransitive negative(`2時間読まなかった`)はintransitive path所有で無退行。
+- 検証: event suite 2111+game1216、全battery green(Saturday artifact 6件除く)。
+- 境界: 読書量counterのcorrection lifecycleは**未開通とprobe確認**(negative result)——`3ページ読んだ`+`いや、10ページ読んだ`はackを返しつつ原本生存+timeless独立write併存のack-without-effect。原因はcorrection comparatorのhardcoded unit list(line 9994/10001/10044/10080/7889/7898/11884等10箇所強に分散重複)がページ/章/巻/行/杯を知らないこと。包括修正はunit list中央化のrefactoring級で、個別拡張は回count metadata(#1139)との整合確認要のため今回scope外。duration(`時間/分`)はcomparator登録済みでcorrection全開通。negative counter scopeの意味論設計は将来件。
+
 ## 2026-12-19 #1215: punctuation-less connective chain guard
 
 - 問い: scan 241で見つかったconnective chain corruptionはguardできるか。

@@ -9540,6 +9540,53 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1215_saved_index)
 srv.knowledge_index.update(game1215_saved_knowledge)
+# #1216: reading-counter coverage + negative numeric-quantity steal guard — `3ページ読んだ`
+# corrupted to junk key + nonsense を-insertion (`3ページを読んだ`); ページ/章/巻/行 measure
+# the action extent (not the object), so they join the quantity core by the 杯 precedent —
+# positive/future segment correctly with truthful verbatim surfaces and the postposed object
+# form (`本を3ページ読んだ`) composes free. the negative side corrupted for ALL counters
+# (`3杯を飲まなかった`, pre-existing) because the drop-wo negative path accepted bare
+# numeric+unit topics as object nouns — negative counter/measure scope is design-level
+# undefined (strict duration only, per the suru-negative rejection), so reject uniformly.
+import copy as _copy1216
+game1216_saved_index = _copy1216.deepcopy(dict(srv.experience_index))
+game1216_saved_knowledge = _copy1216.deepcopy(dict(srv.knowledge_index))
+game1216_results = []
+for game1216_w in (
+    "昨日3ページ読んだ",
+    "昨日10ページ読んだ",
+    "昨日1章読んだ",
+    "昨日2巻読んだ",
+    "昨日3行読んだ",
+    "昨日本を3ページ読んだ",
+    "明日3ページ読む",
+    "昨日3杯飲まなかった",
+    "昨日3ページ読まなかった",
+    "昨日5個食べなかった",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1216_w)
+    game1216_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1216_saved_index)
+srv.knowledge_index.update(game1216_saved_knowledge)
+game1216_ok = all((
+    game1216_results[0] == {"読み": ["昨日3ページ読んだ"]},
+    game1216_results[1] == {"読み": ["昨日10ページ読んだ"]},
+    game1216_results[2] == {"読み": ["昨日1章読んだ"]},
+    game1216_results[3] == {"読み": ["昨日2巻読んだ"]},
+    game1216_results[4] == {"読み": ["昨日3行読んだ"]},
+    game1216_results[5] == {"本": ["昨日本を3ページ読んだ"]},
+    game1216_results[6] == {"読み": ["明日3ページ読む予定"]},
+    game1216_results[7] == {},
+    game1216_results[8] == {},
+    game1216_results[9] == {},
+))
+assert isinstance(game1216_ok, bool)
+print("game1216_reading_counter_negative_guard_ok:", game1216_ok)
+
 game1215_ok = all((
     game1215_results[0] == {},
     game1215_results[1] == {},
@@ -20919,6 +20966,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1216_reading_counter_negative_guard_ok": game1216_ok,
     "game1215_connective_chain_guard_ok": game1215_ok,
     "game1214_temporal_tari_inversion_guard_ok": game1214_ok,
     "game1213_ku_adverb_steal_ok": game1213_ok,

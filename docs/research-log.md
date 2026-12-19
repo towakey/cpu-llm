@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 686-687 #1354 composition検証
+
+scan 686 correction chain composition正解——eval-intervened後の連鎖訂正(`いや、歩いた`)も正しくpairing、day-recall正解。scan 687 eval correction(`いや、つまらなかった`)無退化——parallel pointer設計がeval pairingを破壊していないことを確認。#1353の教訓を受けbattery117でpin regression監視中。
+
 ## 2026-12-17 #1354 eval-intervened verb-change correction
 
 scan 685の三重corruption closure——parallel pointer DISCOURSE_SM_PREV_VERB_WRITE(verb-carrying writesのみ追跡、eval surfaceは`XはYかった`copula patternで除外)導入。verb-change armはadjacent verb-less時fallback。eval correction両立設計(evalはDISCOURSE_SM_PREV_WRITEで従来通りpairing)。結果: 原本撤回+`昨日母と走った`(date/companion保持)+偽write無し。残存minor: eval surface`泳ぎは面白かった`は撤回eventへの言及なのに生存——意味論的refinement余地として正直記録。baseline(non-eval)訂正無退化確認。

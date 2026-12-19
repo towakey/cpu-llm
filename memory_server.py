@@ -3829,7 +3829,7 @@ def parse_negative_suru_write(normalized):
 
 NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ"
-    r"|全然|特に|あまり|全く|ほとんど|全部|半分|一部"
+    r"|全然|ぜんぜん|特に|あまり|全く|ほとんど|全部|半分|一部|一度も|二度と|少しも|すこしも"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
     r"|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間半|時間|分間|分半|分)"
@@ -4149,6 +4149,19 @@ def parse_event_write(content):
     # as event occurrences is a truthfulness violation, and the intransitive parse also keys
     # non-word fragments (`泳ぐべき`/`泳ぐ予定`/`走るはず`) no natural query can reach
     if re.search(r"(?:べき|はず|よてい|予定|つもり)だった(?:の)?。?$", content.strip()):
+        return None
+    # count-quantity negative fusion (`一度泳がなかった`/`1度も`): the count+negative frame
+    # path fuses quantity+stem into the junk key `一度泳` behind an ack — write-ack lying.
+    # 回-count negatives already reject honestly; 一度 is the leak. negative scope design
+    # (NEGATIVE_UNSUPPORTED_MODIFIER_RE) rejects rather than stripping
+    if re.search(r"(?:一|1)度も?[ぁ-ん一-龯ァ-ヶ]{0,12}(?:なかった|ませんでした)", content.strip()):
+        return None
+    # positive count-度 fusion (`3度泳いだ` → `3度を泳いだ` nonsense object insertion /
+    # `2度映画` junk key — write-ack lying): 度 is unregistered as a count counter
+    # (temperature ambiguity) while 回 is supported. honest-None beats corruption;
+    # だった/でした are copula (weather `30度だった` legitimate) and 度目 ordinals
+    # end in 目 so neither matches this shape
+    if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十]+)度(?:だけ|も)?(?!だった|でした|目)[ぁ-ん一-龯ァ-ヶ]{1,10}[ただ](?:よね|よ|ね|の)?。?$", content.strip()):
         return None
     # non-.5 decimal quantities digit-split into garbage keys/surfaces (`2.3時間` → key `2.`)
     if re.search(r"[0-9０-９]\.(?!5時間)[0-9]+(?:時間|分|キロ|メートル|キロメートル|センチメートル|ミリメートル|リットル|ミリリットル|グラム|キログラム|km|cm|mm|kg|ml|cc|L|m)(?:の)?", content.strip()):

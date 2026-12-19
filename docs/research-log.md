@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1204: count-度 fusion guard
+
+- 問い: count-度 fusion corruption(`一度泳`junk key/`3度を泳いだ`nonsense insertion)をclosureできるか。
+- 発見: scan 198——`一度も泳がなかった`→junk key`一度泳`+canonical`一度泳がなかった`(write-ack lying)、`3度泳いだ`→`3度を泳いだ`nonsense object insertion、`2度映画を見た`→junk key`2度映画`。回-countは対応済みだが度はtemperature ambiguityで未登録。
+- 設計: 2 guard——negative側は`(一|1)度も?...+なかった`をhonest-None、positive側は`N度(だけ|も)?+verb-past`をhonest-None(だった/でした/度目除外)。初版はnormalize stripで`二度と`等をopeningしようとしたが、NEGATIVE_UNSUPPORTED_MODIFIER_REのpin設計(negative scopeは意味変更——`少し疲れなかった`≠`疲れなかった`)に矛盾すると発見しrevert——modifier reject listに一度も/二度と/少しも/ぜんぜんを追加する設計整合の方向へ。pin rationale再発の教訓3度目。
+- 検証: bools false 0、全battery green。
+- 境界: 度のcount counter登録(意味保存で`回`変換)はcoverage backlog——temperature/degree ambiguityの解消が設計級。`30度上がった`/`30度を記録した`はguardに拾われるmarginal lossあり。
+
 ## 2026-12-18 #1203: object-first topicalization guard
 
 - 問い: object-first topicalization(`映画昨日見た`)のcorruptionをclosureできるか。

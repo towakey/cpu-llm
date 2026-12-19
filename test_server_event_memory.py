@@ -9447,6 +9447,39 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1204 count-度 fusion guard。`一度泳がなかった`のjunk key`一度泳`+`3度泳いだ`の
+# nonsense object insertion`3度を泳いだ`——write-ack lying cluster。度はtemperature ambiguityで
+# count counter未登録(回は対応済み)のためhonest-None化。negative intensifier拡張はpin設計
+# (NEGATIVE_UNSUPPORTED_MODIFIER_RE negative scope哲学)に従いstripでなくreject——
+# 初版strip実装はpin rationale矛盾でrevertした教訓。
+import copy as _copy1204
+game1204_saved_index = _copy1204.deepcopy(dict(srv.experience_index))
+game1204_saved_knowledge = _copy1204.deepcopy(dict(srv.knowledge_index))
+game1204_results = []
+for game1204_w in (
+    "昨日一度も泳がなかった",
+    "昨日1度も泳がなかった",
+    "昨日一度泳いだ",
+    "昨日3度泳いだ",
+    "昨日2度映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1204_w)
+    game1204_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1204_saved_index)
+srv.knowledge_index.update(game1204_saved_knowledge)
+game1204_ok = all((
+    game1204_results[0] == {},
+    game1204_results[1] == {},
+    game1204_results[2] == {},
+    game1204_results[3] == {},
+    game1204_results[4] == {},
+))
+print("game1204_count_do_fusion_ok:", game1204_ok)
+
 #1203 object-first topicalization guard。`映画昨日見た`のfusion corruption——
 # topic`映画昨日`+nonsense surface`映画昨日を見た`のwrite-ack lying。date word含有topicは
 # 日本語名詞として存在しないためhonest-None化。
@@ -20493,6 +20526,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1204_count_do_fusion_ok": game1204_ok,
     "game1203_object_first_topicalization_ok": game1203_ok,
     "game1202_frequency_adverb_ok": game1202_ok,
     "game1200_composite_decimal_duration_ok": game1200_ok,

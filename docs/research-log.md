@@ -6426,6 +6426,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: SCALAR_FACT_KEYS(名前/誕生日/住所/出身/出身地/血液型/星座/性別/年齢/学年)はplain restatementでreplace。職業/趣味は兼業・複数趣味があり得るため除外しplural維持。favoriteはdefinition上plural。measure_re二箇所重複をMEASURE_VALUE_RE module constantへ中央化。
 - 検証: probe(名前replace/誕生日replace/favorite additive維持/趣味plural維持)、event suite+game1314、battery84で検証予定。
 
+## 2026-12-19 #1315: bare adjunct-only correction
+
+- 発見: scan 541で`昨日母と泳いだ`+`いや、父と`が無効——既存machineryはadjunct+action入力(`いや、家で見た`)までカバーするがadjunct-only入力(`いや、父と`)は未対応。prefix-less bare armも addition-only+object-event限定+no-existing-adjunct限定の3重保守。
+- 設計: correction prefixはreplacement readingをlicenseする(prefix-less bareはambiguityのためaddition-only保守を維持)。composite chain(`母と家で`)はsegment charsetにとで両方を除外してparticle境界で分割し、同type segmentのみreplace(`いや、父と`→`父と家で`でplace保持)。chain event/quantity adjunctはhonest skip。1-char place(`家で`)はprefix licenseで緩和。
+- 実装: 新kind`adjunct_fix`——object eventはを-split+head chain処理、intransitiveはbare_action_for_eventでaction tailを特定しhead chain処理。
+- 検証: probe 6形(intr/obj replace、intr add、composite place保持、place add/replace全正解)+noise guard(`いや、そうで`無効維持)、suite全game既知artifact 4件以外pass、event suite+game1315、battery85で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

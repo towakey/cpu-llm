@@ -12312,6 +12312,46 @@ game1314_ok = all((
 assert isinstance(game1314_ok, bool)
 print("game1314_scalar_fact_key_ok:", game1314_ok)
 
+
+# #1315: bare adjunct-only correction — `いや、父と` after `昨日母と泳いだ` had no effect
+# (scan 541): the user corrects just the companion/place, dropping even the action. the
+# correction prefix licenses the replacement reading (unlike the prefix-less bare form,
+# which stays addition-only and conservative). covers intransitive targets, composite
+# chains keep their other segments, chains/quantities skip honestly
+import copy as _copy1315
+game1315_saved_index = _copy1315.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+post("いや、父と")
+game1315_a = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+post("いや、父と")
+game1315_b = list(srv.experience_index.get("映画") or [])
+srv.experience_index.clear()
+post("昨日泳いだ")
+post("いや、父と")
+game1315_c = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+post("昨日母と家で映画を見た")
+post("いや、父と")
+game1315_d = list(srv.experience_index.get("映画") or [])
+srv.experience_index.clear()
+post("昨日計測館で泳いだ")
+post("いや、家で")
+game1315_e = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1315_saved_index)
+game1315_ok = all((
+    game1315_a == ["昨日父と泳いだ"],
+    game1315_b == ["昨日映画を父と見た"],
+    game1315_c == ["昨日父と泳いだ"],
+    game1315_d == ["昨日映画を父と家で見た"],
+    game1315_e == ["昨日家で泳いだ"],
+))
+assert isinstance(game1315_ok, bool)
+print("game1315_bare_adjunct_fix_ok:", game1315_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23935,6 +23975,7 @@ result = {
     "game1312_superlative_favorite_ok": game1312_ok,
     "game1313_generic_fact_correction_ok": game1313_ok,
     "game1314_scalar_fact_key_ok": game1314_ok,
+    "game1315_bare_adjunct_fix_ok": game1315_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

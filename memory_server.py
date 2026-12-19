@@ -9960,6 +9960,22 @@ def parse_event_correction(content):
                 insertion = (topic_adjunct.group("companion") + "と" if topic_adjunct.group("companion") else "") + (topic_adjunct.group("place") + "で" if topic_adjunct.group("place") else "")
                 if insertion:
                     return "adjunct_add", topic, old_event, insertion, target_date
+    # bare adjunct-only correction (`いや、父と` after `昨日母と泳いだ` — scan 541): the user
+    # corrects just the companion/place, dropping even the action. the correction prefix
+    # licenses the replacement reading — unlike the prefix-less bare form, which stays
+    # addition-only and conservative. covers intransitive targets; chains skip honestly
+    # 1-char places (`家で`/`駅で`) are as frequent as 1-char companions — the correction
+    # prefix licenses the looser minimum the prefix-less form can't afford
+    bare_fix = re.fullmatch(r"(?:(?P<companion>[^をはがにへ、。?？]{1,10}?)と|(?P<place>[^をはがにへ、。?？]{1,10}?)で)[。]?", raw_rest)
+    if bare_fix and bare_fix.group(0).rstrip("。") in ("まじで", "マジで", "なんで", "そうで", "いやで", "ほんとで", "ほんまにで"):
+        bare_fix = None
+    if bare_fix:
+        fix_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        fix_insertion = (bare_fix.group("companion") + "と" if bare_fix.group("companion") else "") + (bare_fix.group("place") + "で" if bare_fix.group("place") else "")
+        fix_quantity = re.search(r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|センチ|個|本|枚|人)", fix_insertion)
+        if fix_target and fix_insertion and not fix_quantity and "て" not in fix_target:
+            fix_dates = sorted(event_date_counts(fix_target))
+            return "adjunct_fix", topic_for_event(fix_target) or "", fix_target, fix_insertion, fix_dates[-1] if fix_dates else None
     adjunct_add = ADJUNCT_ADD_CORRECTION_RE.fullmatch(raw_rest)
     if adjunct_add and (adjunct_add.group("companion") or adjunct_add.group("place")):
         # adjunct-adding correction (`いや、母と見た`): the action must stem-match the target
@@ -15180,6 +15196,43 @@ def latest_user_memory_text(messages):
                     object_part, action_part = rest_surface.split("を", 1)
                     new_event = prefix + object_part + "を" + insertion + action_part
                     replace_experience_event_surface(topic, event, new_event)
+                elif kind == "adjunct_fix":
+                    # bare adjunct-only correction: replace the same-type segment of the
+                    # adjunct chain when present, insert otherwise. composite chains keep
+                    # their other segments (`母と家で` + `いや、父と` → `父と家で`)
+                    _, topic, event, insertion, _target_date = event_correction
+                    prefix = event_time_prefix(event)
+                    rest_surface = event[len(prefix):] if prefix else event
+                    particle = insertion[-1]
+                    # segment charset excludes BOTH particles: composite chains (`母と家で`)
+                    # must split at particle boundaries or a place-match would swallow the
+                    # companion segment (`母と家で` matched as one で-segment, dropping 母と)
+                    seg_full_re = r"[^をはがにへ、。とで]{1,10}?[とで]"
+                    def fix_chain(chain_text):
+                        segs = re.findall(seg_full_re, chain_text)
+                        if not segs or "".join(segs) != chain_text:
+                            return insertion + chain_text
+                        for i, seg in enumerate(segs):
+                            if seg.endswith(particle):
+                                segs[i] = insertion
+                                return "".join(segs)
+                        return insertion + chain_text
+                    if "を" in rest_surface:
+                        object_part, action_part = rest_surface.split("を", 1)
+                        head = re.match(r"^((?:[^をはがにへ、。とで]{1,10}?[とで])+)", action_part)
+                        if head:
+                            action_part = fix_chain(head.group(1)) + action_part[len(head.group(1)):]
+                        else:
+                            action_part = insertion + action_part
+                        new_event = prefix + object_part + "を" + action_part
+                    else:
+                        bare = bare_action_for_event(topic, event)
+                        if bare and rest_surface.endswith(bare):
+                            new_event = prefix + fix_chain(rest_surface[:-len(bare)]) + bare
+                        else:
+                            new_event = ""
+                    if new_event:
+                        replace_experience_event_surface(topic, event, new_event)
                 elif kind == "adjunct_replace":
                     new_time = event_correction[5] if len(event_correction) > 5 else ""
                     _, topic, event, new_adjunct, _target_date = event_correction[:5]

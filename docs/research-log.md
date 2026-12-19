@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 845-846 boundary記録: exact-date yes/no query等
+
+scan 845: negative verification(`見なかった？`)over negative chain——honest fallback。standalone negativeはpinned exact echoするがchain版はnegative query machinery未対応。coverage gap、honest。
+scan 846: **exact-date yes/no query(`12月15日に見た？`)がverbatim repeatすらhonest fallback**——chain非依存の構造gap。診断: parse_positive_casual_event_query正常(`('映画','12月15日映画を見た',True)`)、casual_positive_query_event_match直接呼出True、time_target_dates intersection正常——**dispatch layerで介入されmatcherに未到達**と特定。time-frame listing(`12月15日は何をした？`)は開通済みでyes/no queryのみのgap。dispatch archaeology cost高のためdocumented boundary化——honest-Noneでlyingなし。
+scan 842: subject query(`母は見た？`)over chain——standalone subject queryは開通するがchain版はsubject machineryがscan fallback非経由。honest-None。
+scan 844: `見の経験はある？`shape——chain非依存のhonest-None(`見たことある？`は開通)。
+scan 840: adjunct correction(`いや、母と`)over chain——honest-None、chain訂正はdocumented design backlog通り。
+
 ## 2026-12-19 fixture事故記録: save/restore pattern違反
 
 battery150/152のevent suiteがline 25762 `order_ok`でcrash——`昨日本を読みました`が`__order__`に無い。原因: game1380/1381 fixtureがsuite規約のsave/restore pattern(`_copyXXXX.deepcopy`+末尾`update`復元)を踏まずbare clear()のみでsuite累積stateを破壊。test2310/2325(battery148/149)はcleanでcrashは#1380 fixture導入時から——**battery150/152の2294 boolsはstale jsonの無効結果**。#1380/#1381の本体code正しさはe2e probeで検証済みだがsuite検証はbattery153でやり直し。教訓: fixture insertは既存game patternのsave/restore含めて複写すること——anchor周辺の構造だけでなく状態管理規約も。

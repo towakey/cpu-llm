@@ -9774,6 +9774,39 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1224_saved_index)
 srv.knowledge_index.update(game1224_saved_knowledge)
+# #1225: negative-expectation hazu guard — `昨日泳ぐはずがなかった` mangled catastrophically
+# (`泳ぐをずがなかった` — stem-split nonsense surface + junk key `泳ぐ`), and object inputs
+# (`映画を見るはずがなかった`) violated the established はず/かも honest-None design
+# (inference/expectation is not an event). uniform honest-None aligns both directions
+import copy as _copy1225
+game1225_saved_index = _copy1225.deepcopy(dict(srv.experience_index))
+game1225_saved_knowledge = _copy1225.deepcopy(dict(srv.knowledge_index))
+game1225_results = []
+for game1225_w in (
+    "昨日泳ぐはずがなかった",
+    "昨日映画を見るはずがなかった",
+    "行くはずがなかった",
+    "昨日映画を見た",
+    "昨日泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1225_w)
+    game1225_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1225_saved_index)
+srv.knowledge_index.update(game1225_saved_knowledge)
+game1225_ok = all((
+    game1225_results[0] == {},
+    game1225_results[1] == {},
+    game1225_results[2] == {},
+    game1225_results[3] == {"映画": ["昨日映画を見た"]},
+    game1225_results[4] == {"泳ぎ": ["昨日泳いだ"]},
+))
+assert isinstance(game1225_ok, bool)
+print("game1225_hazu_negative_guard_ok:", game1225_ok)
+
 game1224_ok = all((
     game1224_results[0] == {"泳ぎ": ["昨日泳いだ"]},
     game1224_results[1] == {"泳ぎ": ["泳いだ"]},
@@ -21262,6 +21295,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1225_hazu_negative_guard_ok": game1225_ok,
     "game1224_epistemic_lead_adverb_ok": game1224_ok,
     "game1223_redo_compound_stem_ok": game1223_ok,
     "game1222_kiru_compound_stem_ok": game1222_ok,

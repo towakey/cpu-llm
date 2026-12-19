@@ -5746,6 +5746,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2119+game1224、全battery green(Saturday artifact除く)。
 - 境界: adverb nuanceはsurface drop(偶然等と同じ既存設計、truthfulだがlossy)。`まさか`のcounterexpectation nuanceも同様にdrop。hiragana variant(`たしか`)はhonest-None維持。
 
+## 2026-12-19 #1225: negative-expectation hazu guard
+
+- 問い: scan 287で見つかった`はずがなかった` corruptionは修正できるか。
+- 発見: `昨日泳ぐはずがなかった`→catastrophic mangle`泳ぐをずがなかった`(stem-split nonsense+junk key`泳ぐ`)、object input`映画を見るはずがなかった`はverbatim parseするがはず/かもhonest-None設計(inference/expectationはeventではない、line 3548の設計)に違反する不整合。positive`はずだった`は両方向honest-Noneで正しい。
+- 設計: `はずがな`早期guard——negative expectationも推論表現でeventではないため、design alignmentでuniform honest-None化。気がするguard(#1177)と同じ早期位置。
+- 検証: event suite 2120+game1225、全battery green(Saturday artifact除く)。
+- 境界: positive`はずだった`は既存honest-None維持。expectation/inference系のcoverage自体はdesign級のbacklog。
+
+## 2026-12-19 #1226: substitution-clause inversion guard
+
+- 問い: scan 291で見つかったsubstitution clause catastrophic mangleは修正できるか。
+- 発見: `泳ぐかわりに映画を見た`→`ぐかわりに映画を泳見た`(両動詞splitで有意なfragmentすら残らない最悪class)、`泳ぐ代わりに`同型。非対称: object-first substitution(`映画を見るかわりに泳いだ`)はをがconnective先行でcorrect parse、人物代行(`母の代わりに`)はの保護でcorrect——corruption形状は「辞書形動詞直後のconnective+後続を」でdecisive。初版guardはる限定でgodan語尾(ぐ/む/ぶ等)を取りこぼし——日本語辞書形語尾charset必要。
+- 設計: `[るぐむぶうつくすぬ](かわりに|代わりに)[^を。]*を`早期guard——substitution意味論(第一event非 occurrence)は現frame設計対象外のためuniform honest-None。
+- 検証: event suite 2121+game1226、全battery green(Saturday artifact除く)。
+- 境界: 両clause object持ち(`パンを食べるかわりにご飯を食べた`)もguard対象(元々corruption)——coverage自体はmulti-write設計級。`走るかわりに車に乗った`は正解維持(を非含有)。
+
+## 2026-12-19 #1227: clause-connective inversion guard family
+
+- 問い: scan 293で見つかったclause-connective mangle家族はsystematicにclosureできるか。
+- 発見: 未対応connective+第二clause objectのtwo-clause surfaceが全系統corruption: `泳いだ上に`→clause order scrambling(`映画を泳いだ上に見た`broken japanese)、`せいで/おかげで/うえで/上で`→catastrophic split、`末に/結果`同型、`泳ぐべく/なり`/`泳がんばかりに`→junk key。split support所有connective(から/のに/時に/たら)はupstream multi-writeが処理するためguard非到達——検証で`疲れたから寝た`/`時に`のsplit無傷をserver確認した上で、ながらdouble-indexも無傷。probe上の単一parse Noneはmulti-write経路のため錯覚だった(server検証で解消——pin lesson: multi-clause入力のparse probeはserver levelで行う)。
+- 設計: 2つのdecisive shapeでuniform honest-None——`(た|だ)(上に|うえで|上で|末に|結果|せいで|おかげで)[^を。]*を`と`[辞書形語尾](べく|なり)[^を。]*を`+`んばかりに[^を。]*を`。
+- 検証: event suite 2122+game1227、全battery green(Saturday artifact除く)。
+- 境界: 各connectiveのmulti-write split coverage化はdesign級(意味論が異なる——せいで/おかげでは因果、上には累加)。dictionary-form variants(`泳ぐ上で/上に/末に`)も同guardに追加しclosure済み。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

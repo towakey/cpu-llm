@@ -1188,6 +1188,9 @@ OBJECTLESS_ACTIVITY_VERBS = {
 
 EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "疲れた": "疲れ", "疲れました": "疲れ",
+    "眠った": "眠り", "眠りました": "眠り", "喜んだ": "喜び", "喜びました": "喜び",
+    "二度寝した": "二度寝", "二度寝しました": "二度寝",
+    "遅れた": "遅れ", "遅れました": "遅れ", "間に合った": "間に合い", "間に合いました": "間に合い",
     "痩せた": "痩せ", "痩せました": "痩せ", "太った": "太り", "太りました": "太り", "咲いた": "咲き", "咲きました": "咲き",
     "振られた": "振られ", "振られました": "振られ", "怒られた": "怒られ", "怒られました": "怒られ", "褒められた": "褒められ", "褒められました": "褒められ", "叱られた": "叱られ", "叱られました": "叱られ",
     "怒鳴られた": "怒鳴られ", "怒鳴られました": "怒鳴られ", "癒された": "癒され", "癒されました": "癒され", "無視された": "無視され", "無視されました": "無視され",
@@ -5460,6 +5463,12 @@ def _parse_event_write_impl(content):
         # would kill those pre-existing paths (#598 regression ent582)
         if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
             occurrence = None
+        # companion-fusion capture (`母と混んだ` → `母とが混んだ`): a topic ending in a bare
+        # case particle is the companion/marked adjunct fused into the subject slot — the
+        # canonical が-insertion is ungrammatical (`母とが`). nouns never end in bare と/で/も,
+        # so skip the occurrence frame and let the intransitive/adjunct paths own the input
+        if occurrence and occurrence.group("topic").endswith(("と", "で", "も", "や")):
+            occurrence = None
         # i-adjective false split (`昨日暖かかった` -> topic `暖` + verb `かかった`): the
         # adjective lexicon owns these surface forms (adj_state lists 暖かかった/温かかった),
         # but occurrence runs first and かかった IS in its verb lexicon — the memory indexed
@@ -6307,6 +6316,24 @@ def _parse_event_write_impl(content):
             mo = None
         if mo and re.search(r"(?:ませんでした|ません|なかった)$", mo.group("action")):
             mo = None
+        # intransitive-action object inversion (`母も泳いだ` → `母を泳いだ`): the additive
+        # object canonicalization inserts を, but an intransitive action cannot take the
+        # topic as its object — the canonical surface is nonsense (or worse, an inverted
+        # claim). speaker-additive `私も泳いだ` is the speaker's own event: strip the
+        # additive marker and let the intransitive frame own the truthful activity write;
+        # other nouns fall honest-None rather than corrupting
+        if mo and mo.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS and re.fullmatch(EVENT_COMPANION_CORE + r"|私|僕|俺|自分|わたし|ぼく|おれ", mo.group("topic")):
+            # a person topic can only be the subject-additive reading: `私も泳いだ` is the
+            # speaker's own swim (も is nuance, drop it like emphasis adverbs) and `母も泳いだ`
+            # is mom's — the subject-が path already canonicalizes third-person subjects
+            # truthfully. object nouns (`パンも食べた`) keep the additive-object design
+            reparse_mo = (mo.group("time") or "") + ("" if mo.group("topic") in ("私", "僕", "俺", "自分", "わたし", "ぼく", "おれ") else mo.group("topic") + "が") + mo.group("action")
+            mo = None
+            intransitive_mo = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(reparse_mo)
+            if intransitive_mo and intransitive_mo.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS:
+                topic_mo = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive_mo.group("action")]
+                event_mo = canonical_time_word(intransitive_mo.group("time") or "") + event_adjunct_from_match(intransitive_mo) + (intransitive_mo.groupdict().get("quantity") or "") + intransitive_mo.group("action")
+                return topic_mo, event_mo
         if mo and not is_future_time_word(mo.group("time") or ""):
             topic = canonical_event_topic(mo.group("topic"))
             if topic is None:

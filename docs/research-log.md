@@ -5803,6 +5803,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2125+game1231、全battery green(Saturday artifact除く)。
 - 境界: comma接続の独立文(`見た、読んだ`)はmulti-sentence shapeで引き続きhonest-None(。splitの設計範囲)。
 
+## 2026-12-19 #1232: personal intransitive registration + occurrence companion-fusion guard
+
+- 問い: scan 320-321の未登録personal intransitive(`眠った`/`喜んだ`/`遅れた`/`間に合った`)はcoverage化できるか。
+- 発見: bare formはuniform honest-Noneだが全てcleanなpersonal-activity semanticsでpolarity-safe。登録でcompanion form(`母と遅れた`)まで無償開通。さらにscanでpre-existing systematic corruptionを発見: occurrence frameのtopic charsetははがにへをを除外するがと/で/もを除外しておらず、companion-led impersonal入力(`母と混んだ`→`母とが混んだ`)がungrammatical nonsenseにcanonicalizeされjunk topic化していた(混んだ/詰まった/売り切れた等全occurrence動詞で横断)。
+- 設計: (1)眠った/喜んだ/遅れた/間に合ったをintransitive tableに登録(二度寝したは数値lead guardの領域でscope外)。(2)occurrence frameにparticle-ending topic guard——bare case particle終わりの名詞は存在しないためhonest-None化し、companion+personal入力はintransitive frameへfallthrough(`母と間に合った`正解化)。
+- 検証: event suite 2126+game1232、全battery green(Saturday artifact除く)。既存pin無傷(電車/バス/桜/りんごとみかん)。
+- 境界: `母と混んだ`はhonest-None(impersonal occurrenceにcompanionは意味的にcomposeしない)。二度寝したは数値lead guard領域で登録到達せず——scope外。落ちた/迷ったは意味曖昧(fall/hesitate)で未登録維持。
+
+## 2026-12-19 #1233: additive-も person-subject corruption fix
+
+- 問い: scan 323で発見の`母も泳いだ`→`母を泳いだ`意味inversion corruptionを修正できるか。
+- 発見: mo-frameは全topicをadditive objectとして扱いを-insertionでcanonicalizeするが、intransitive actionのobjectにpersonはなり得ない——self-loggingではsubject-additive readingが一意。`私も泳いだ`(最高頻度speaker-additive)すら`私を泳いだ`に化けていた重大class。初版はaction membershipのみでguardし`パンも食べた`のlegitimate additive-objectを巻き込みregression——transitivityはactionだけでは判別不能(泳いだすらDROP_WO_ACTIONS入り)と判明し、person lexicon(EVENT_COMPANION_CORE+代名詞)topicに限定する構造判別に精緻化。
+- 設計: person topicの場合subject-が pathへreparse——`母も泳いだ`→`母が泳いだ`(truthful entailment、もはadditive nuanceでemphasis adverbと同contract)、`私も泳いだ`→`泳いだ`(speaker自身のevent)。object topic(`パンも食べた`)はadditive-object設計無傷。途中でevent_adjunct_from_matchがsubjectを含むため二重subject化する自前bugを検出し修正。
+- 検証: event suite 2127+game1233、全battery green(Saturday artifact除く)。
+- 境界: 非lexicon動物(`犬も`)はopen class境界で残存。`母も疲れた`は疲れたがDROP_WO actionでないためmo-frame不発でhonest-None(coverage gap、嘘なし)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

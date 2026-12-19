@@ -9951,6 +9951,86 @@ game1231_ok = all((
 assert isinstance(game1231_ok, bool)
 print("game1231_te_comma_chain_ok:", game1231_ok)
 
+# #1232: personal intransitive registration + occurrence companion-fusion guard —
+# `眠った`/`喜んだ`/`遅れた`/`間に合った` bare forms were honest-None dead zones despite
+# clean personal-activity semantics; registering them keyed correctly also opened
+# companion forms free (`母と遅れた` dual-indexed). scan then exposed a pre-existing
+# systematic corruption: the occurrence frame charset excludes はがにへを but not と/で/も,
+# so companion-led impersonal inputs (`母と混んだ` → `母とが混んだ`) canonicalized
+# ungrammatical nonsense under junk topics. the particle-ending topic guard converts the
+# class to honest-None — and lets companion+personal inputs fall through to the truthful
+# intransitive frame (`母と間に合った` correct). 二度寝した stays honest-None: numeric-lead
+# guards own the surface (design boundary)
+import copy as _copy1232
+game1232_saved_index = _copy1232.deepcopy(dict(srv.experience_index))
+game1232_saved_knowledge = _copy1232.deepcopy(dict(srv.knowledge_index))
+game1232_results = []
+for game1232_w in (
+    "昨日眠った",
+    "喜んだ",
+    "遅れた",
+    "昨日母と遅れた",
+    "間に合った",
+    "母と混んだ",
+    "昨日電車遅れた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1232_w)
+    game1232_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1232_saved_index)
+srv.knowledge_index.update(game1232_saved_knowledge)
+game1232_ok = all((
+    game1232_results[0] == {"眠り": ["昨日眠った"]},
+    game1232_results[1] == {"喜び": ["喜んだ"]},
+    game1232_results[2] == {"遅れ": ["遅れた"]},
+    game1232_results[3] == {"遅れ": ["昨日母と遅れた"], "母": ["昨日母と遅れた"]},
+    game1232_results[4] == {"間に合い": ["間に合った"]},
+    game1232_results[5] == {},
+    game1232_results[6] == {"電車": ["昨日電車が遅れた"]},
+))
+assert isinstance(game1232_ok, bool)
+print("game1232_personal_intransitive_ok:", game1232_ok)
+
+# #1233: additive-も person-subject corruption fix — `母も泳いだ` canonicalized to the
+# nonsense object inversion `母を泳いだ` (the mo-frame treats every topic as an additive
+# object, but a person cannot be the object of an intransitive action — in self-logging
+# the reading is unambiguously subject-additive). person topics (companion-lexicon nouns,
+# honorific names, pronouns) reparse through the subject-が path: `母も泳いだ` → `母が泳いだ`
+# (truthful entailment, も is additive nuance dropped like emphasis adverbs), `私も泳いだ`
+# → `泳いだ` (speaker's own event). object topics (`パンも食べた`) keep the additive-object
+# design untouched. non-lexicon animals (`犬も`) are an open-class boundary
+import copy as _copy1233
+game1233_saved_index = _copy1233.deepcopy(dict(srv.experience_index))
+game1233_saved_knowledge = _copy1233.deepcopy(dict(srv.knowledge_index))
+game1233_results = []
+for game1233_w in (
+    "母も泳いだ",
+    "私も泳いだ",
+    "昨日私も走った",
+    "田中さんも泳いだ",
+    "パンも食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1233_w)
+    game1233_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1233_saved_index)
+srv.knowledge_index.update(game1233_saved_knowledge)
+game1233_ok = all((
+    game1233_results[0] == {"泳ぎ": ["母が泳いだ"]},
+    game1233_results[1] == {"泳ぎ": ["泳いだ"]},
+    game1233_results[2] == {"走り": ["昨日走った"]},
+    game1233_results[3] == {"泳ぎ": ["田中さんが泳いだ"]},
+    game1233_results[4] == {"パン": ["パンを食べた"]},
+))
+assert isinstance(game1233_ok, bool)
+print("game1233_mo_person_subject_ok:", game1233_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -21492,6 +21572,8 @@ result = {
     "game1018_godan_teki_polite_ok": game1018_ok,
     "game1229_continuation_compound_ok": game1229_ok,
     "game1231_te_comma_chain_ok": game1231_ok,
+    "game1232_personal_intransitive_ok": game1232_ok,
+    "game1233_mo_person_subject_ok": game1233_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

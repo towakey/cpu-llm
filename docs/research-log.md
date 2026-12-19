@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 object-restated verb-change現状精密記録
+
+scan 778の精密probe——object-restated verb-change(`牛乳を買った`+`いや、牛乳を飲んだ`)は「完全喪失」ではなく「dateless独立write+原本生存」と判明:correction入力はprefix strip後にplain object writeとして落ち、verb-pairing不発のためdate inheritanceもretractionも起きない。結果としてecho aggregation(`昨日何した`)は原本のみ表示し、user intentはmangleされるが**stored statement自体はfalseではない**(両utteranceを記録)。bare verb-change(`パンを食べた`+`いや、飲んだ`)は#1276 machineryで正常retraction+replacement動作、object-change(`いや、卵を食べた`)も正常。replacement semanticsの暧昧性(いや=訂正か追加か)はdeferred design判断を維持——date inheritanceのみのpartial improvementは「訂正のつもりが両方残る」状態を明示化するだけでlying改善にならないため見送り。
+
 ## 2026-12-19 #1369 desire wh-query variants
 
 scan 765の残件closure——`何かしたい？`が`その希望はまだ覚えていません`false denial、`明日何したい？`がgarbage fallbackだった。DESIRE_QUERY_RE第3alternativeに`(?:が|か)`particle許容とtime-led prefix(明日/来週等)追加——self-contained fullmatch regexで他経路非干渉。absent時truthful denial保持。

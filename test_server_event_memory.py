@@ -9597,6 +9597,41 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1217_saved_index)
 srv.knowledge_index.update(game1217_saved_knowledge)
+# #1219: さくじつ/ほんじつ time-word variant canonicalization — `さくじつ泳いだ` corrupted
+# to junk key + nonsense `さくじつを泳いだ` (unregistered formal date word treated as object
+# noun). same class as #1187 (夕べ/さきほど/このあいだ): join EVENT_TIME_WORDS and canonicalize
+# to the base date — object/intransitive/quantity/topic-marked variants compose free
+import copy as _copy1219
+game1219_saved_index = _copy1219.deepcopy(dict(srv.experience_index))
+game1219_saved_knowledge = _copy1219.deepcopy(dict(srv.knowledge_index))
+game1219_results = []
+for game1219_w in (
+    "さくじつ泳いだ",
+    "さくじつ映画を見た",
+    "ほんじつ泳いだ",
+    "ほんじつパンを食べた",
+    "さくじつは泳いだ",
+    "さくじつ2時間泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1219_w)
+    game1219_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1219_saved_index)
+srv.knowledge_index.update(game1219_saved_knowledge)
+game1219_ok = all((
+    game1219_results[0] == {"泳ぎ": ["昨日泳いだ"]},
+    game1219_results[1] == {"映画": ["昨日映画を見た"]},
+    game1219_results[2] == {"泳ぎ": ["今日泳いだ"]},
+    game1219_results[3] == {"パン": ["今日パンを食べた"]},
+    game1219_results[4] == {"泳ぎ": ["昨日泳いだ"]},
+    game1219_results[5] == {"泳ぎ": ["昨日2時間泳いだ"]},
+))
+assert isinstance(game1219_ok, bool)
+print("game1219_sakujitsu_honjitsu_ok:", game1219_ok)
+
 game1217_ok = all((
     game1217_results[0] == {},
     game1217_results[1] == {},
@@ -21002,6 +21037,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1219_sakujitsu_honjitsu_ok": game1219_ok,
     "game1217_ordering_guard_ok": game1217_ok,
     "game1216_reading_counter_negative_guard_ok": game1216_ok,
     "game1215_connective_chain_guard_ok": game1215_ok,

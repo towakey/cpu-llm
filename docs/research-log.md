@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1329 pin-flip記録(battery94検出)
+
+battery94がgame833/game1253の2件regressionを検出——両方#1329の意図的pin flip:
+- game833: `乗り換えた is None`——bare intransitive compoundのhonest-None設計。登録がfragment-key問題をtruthful解決するため覆す根拠成立(#1223 game832と同precedent)——fixture更新
+- game1253: `寝過ごした`の空write pin——同じく登録で`寝過ごし`keyのtruthful writeへ。`見逃した`/`出遅れた`/`道迷った`のguardは維持(未登録のまま)
+- 他のpin member(仕上げた/取り出した/仕切り直した)は全て無傷を確認
+
 ## 2026-12-17 #1331: eval reversal softening adverb
 
 scan 587-588で発見: eval訂正は`いや、つまらなかった`で正しくfireするが、hedged形`いや、実はつまらなかった`はhonest-None——softening adverb付きがeval reversalの自然形。実装: bare adjective correction regexにoptional lead adverb(実は/実際/本当は/正直)——replacementはcanonical adjectiveのみ使用。e2eでecho更新確認。

@@ -5441,7 +5441,9 @@ game833_ok = (
     and srv.parse_event_write("仕切り直した") is None
     and srv.parse_event_write("取り出した") is None
     and srv.parse_event_write("仕上げた") is None
-    and srv.parse_event_write("乗り換えた") is None
+    # #1329 intentional flip: bare intransitive compounds now parse with masu-stem
+    # noun topics (truthful verbatim echo) — registration supersedes the honest-None design
+    and srv.parse_event_write("乗り換えた") == ("乗り換え", "乗り換えた")
     and srv.parse_event_write("まだ仕切り直してない") is None
     and game833_negative_echo == "書類を仕上げてない。"
     and game833_bare_correction_ack == "はい。"
@@ -10732,7 +10734,9 @@ srv.experience_index.update(game1253_saved_index)
 srv.knowledge_index.update(game1253_saved_knowledge)
 game1253_ok = all((
     game1253_results[0] == {},
-    game1253_results[1] == {},
+    # #1329 intentional flip: 寝過ごした keyed 寝過ごし — reachable by `寝過ごしの経験は？`
+    # (the original guard prevented fragment-key lying; registration resolves it truthfully)
+    game1253_results[1].get("寝過ごし") == ["昨日寝過ごした"],
     game1253_results[2] == {},
     game1253_results[3] == {},
     game1253_results[4].get("道") == ["昨日道に迷った"],

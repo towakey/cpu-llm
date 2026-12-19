@@ -12804,6 +12804,14 @@ game1339_petcomp_bound_ok = srv.parse_event_write("昨日母と散歩した") ==
 print("game1339_petcomp_ok:", game1339_petcomp_ok)
 print("game1339_petcomp_bound_ok:", game1339_petcomp_bound_ok)
 
+#1340 explicit-topic eval verification query——`泳ぎは楽しかった？`がparse-Noneでneural fallback落下していたgap closure。
+game1340_evalq_ok = srv.parse_experience_casual_query("泳ぎは楽しかった？") == "泳ぎ" and srv.parse_experience_casual_query("映画は面白くなかった？") == "映画"
+game1340_subjectcore_ok = srv.parse_event_write("犬は走った") is None and srv.parse_event_write("犬が走った") is None
+game1340_subjectcore_bound_ok = srv.parse_event_write("42日前彼は疲れた") is not None and srv.parse_event_write("昨日犬と散歩した") == ("散歩", "昨日犬と散歩した")
+print("game1340_evalq_ok:", game1340_evalq_ok)
+print("game1340_subjectcore_ok:", game1340_subjectcore_ok)
+print("game1340_subjectcore_bound_ok:", game1340_subjectcore_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24450,6 +24458,9 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1340_evalq_ok": game1340_evalq_ok,
+    "game1340_subjectcore_ok": game1340_subjectcore_ok,
+    "game1340_subjectcore_bound_ok": game1340_subjectcore_bound_ok,
     "game1339_petcomp_ok": game1339_petcomp_ok,
     "game1339_petcomp_bound_ok": game1339_petcomp_bound_ok,
     "game1338_progpolite_bound_ok": game1338_progpolite_bound_ok,

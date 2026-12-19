@@ -6511,6 +6511,14 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1340 explicit-topic eval verification query+scan 634-637
+
+#1340: `泳ぎは楽しかった？`/`映画は面白くなかった？`——は-eval memoryの自然なconfirmationがparse-Noneでneural fallback落下していたgap closure。positive/negative両polarityのmatchで正しくecho。加えて#1339 regression修正(person-only subject core)のpin化——`犬は走った`/`犬が走った`はhonest-None維持、`彼は疲れた`/pet companion両立。
+
+**known limitation(正直記録)**: polarity mismatch(`泳ぎは楽しかった？`に負eval memory)はevasive fallback継続——matcher surface verificationが正反対memoryをreject。event側は正極性echo設計だが、eval側の同設計化はmatcher深部surgery必要でrisk高。嘘ではなくevasiveなためdesign backlog化。
+
+scan 634 emotion-state roundtrip: 寂しかった/怖かった/面白かった/嬉しかった/悲しかった/不安だった/退屈だった全開通(#1335 lexicon有効)。scan 635 negative eval adjacency: `楽しくなかった`/`面白くなかった`のattach+echo正解——write-side設計完全動作。scan 636-637で#1340 gap特定。
+
 ## 2026-12-17 scan 632-633
 
 - scan 632 internet/online life: ネット買い物/オンライン会議/動画アップ/配信/ネットサーフィン/SNS投稿/ダウンロード/アップデート全てcorrect——17vein連続write corruptionゼロ

@@ -13556,6 +13556,14 @@ def parse_experience_casual_query(content):
     # a 何-topic query whose empty answer is a lie
     if re.match(r"^(?:(?:何|なに|なん)(?:を|が|か)|(?:何|なに|なん)[?？])", content.strip()):
         return None
+    # explicit-topic eval verification (`泳ぎは楽しかった？`/`映画は面白くなかった？`): the
+    # natural confirmation of an は-eval memory — positive forms fell parse-None into the
+    # neural fallback while negative forms reached the topic only by accident of generic
+    # extraction. returning the topic lets the retrieval matcher verify the stored eval
+    # surface — same unfiltered-enumeration design as the wh-form
+    topic_eval_q = re.fullmatch(r"(?P<topic>[^をはが？\s、。]{1,15}?)は(?P<adj>" + EVAL_ADJ_WRITE_LEXICON + r")(?:か|の)?[?？]", content.strip())
+    if topic_eval_q:
+        return topic_eval_q.group("topic")
     # time-prefixed eval wh-queries (`昨日のコンサートはどうだった？`) must run BEFORE the
     # bare form: the bare topic charset includes 昨日の so it would otherwise swallow the
     # time prefix into the topic (denial for memories that exist). the echo surfaces carry

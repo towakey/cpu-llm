@@ -23,6 +23,7 @@
 - backlog: ASCII二重感嘆符`見た!!`honest-None——fullwidth`！！`はparseするがASCII double/mixedはwrapper何処かでreject。impl単体はparseするのでwrapper guard依存。honest-Noneでcorruptionではない(scan 576)
 - backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
+- #1340: explicit-topic eval verification query(`泳ぎは楽しかった？`fallback落下gap closure)+subject core pin化。polarity mismatch evasive fallbackはdesign backlog。ai-chat idXXX
 - #1339: pet companion(`犬と散歩した`coverage化)+subject core person-only分離(battery102 regression修正——animal companion≠animal subject)。ai-chat id1205
 - #1338: progressive-polite future misclassification(`飼っています`plan echo化——event_is_futureのblanket ますtest修正)。ai-chat id1204
 - #1337: eval query confirmation endings(`面白かったよね？`——scan 606統合simulation 16/16化)。ai-chat id1204

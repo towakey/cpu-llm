@@ -4418,6 +4418,14 @@ def infer_future_bare_day_time(day_text):
 
 
 def parse_event_write(content):
+    # daypart-connector forms (`昨日の夜`/`昨日の朝`/`昨日の昼`): everyday speech for the
+    # same day-scope the single words cover — the system canonicalizes dayparts to the day
+    # (`昨夜`→`昨日`) by design, so these connectors normalize onto the same path rather
+    # than falling honest-None on the most natural phrasing
+    content = re.sub(r"^昨日の(?:夜|晩)", "昨夜", content)
+    content = re.sub(r"^昨日の(?:朝|昼|夕方)", "昨日", content)
+    content = re.sub(r"^今日の(?:夜|晩)", "今夜", content)
+    content = re.sub(r"^明日の(?:夜|晩)", "明日", content)
     # te/de-comma chain punctuation (`映画を見て、本を読んだ`): the comma after a te-form is
     # pure punctuation — the chain semantics are identical with or without it, but the comma
     # broke every frame charset and the whole surface fell to honest-None. strip it at the
@@ -10822,7 +10830,13 @@ def parse_event_correction(content):
                     pc_dates = sorted(event_date_counts(bare_object_event))
                     return "event_rewrite", topic_for_event(bare_object_event) or "", bare_object_event, pc_prefix + pc_new_rest, pc_dates[-1] if pc_dates else None
         quantity_object = re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:グラム|ミリリットル|リットル|パック|種類|人|人前|個|本|冊|枚|丁|袋|曲|つ|杯|キロ|kg|ml|g|L|万?円)", new_object)
-        if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object:
+        # bare day-of-month / weekday nouns (`いや、11日だった` / `いや、月曜だった`) state a
+        # date, never an object — they sit outside EVENT_TIME_PATTERN (which needs the month),
+        # so the time-word guard above misses them and object-replace rewrote `映画` into `11日`
+        # (`12月10日11日を見た` junk — scan 489). honest fallback beats corruption; redate
+        # coverage for the copula shape is a separate design step
+        bare_date_noun = re.fullmatch(r"(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})日|[月火水木金土日]曜(?:日)?(?:だけ|のみ)?", new_object)
+        if new_object not in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") and not re.match(EVENT_TIME_PATTERN, new_object) and not quantity_object and not bare_date_noun:
             old_event = bare_object_event
             topic = topic_for_event(old_event)
             # bare place correction (`いや、新宿だった` after `渋谷で映画を見た`): when the target

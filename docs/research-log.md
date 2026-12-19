@@ -6368,6 +6368,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe(eval inversion+normal flows+multi-write chain無退行)、event suite 2196+game1305、battery75で検証予定。
 - 教訓: **raw inputの再parseに依存するcross-request trackingは全て腐る**——canonical surface trackingが正しい普遍形。#1304/#1305で2連続。
 
+## 2026-12-19 #1306: daypart-connector forms
+
+- 発見: scan 486で`昨日の夜映画を見た`がhonest-None——daypart connector形は日常的だがframe charsetが`の`を阻害。システムはdaypartをday-scopeにcanonical化する設計(`昨夜`→`昨日`)なのでconnector形も同じ道に乗せるのが整合。
+- 設計: parse_event_write entry normalization(昨夜/昨日/今夜/明日への写像)。nuance lossは既存設計と同一contract。
+- 検証: probe(write+when-query+listing開通)、event suite 2197+game1306、battery77で検証予定。
+
+## 2026-12-19 #1307: date-noun object-replace guard + game1302 fixture artifact resolution
+
+- 発見: scan 489で`12月10日に映画を見た`+`いや、11日だった`が**memory全corruption**——原本消失+`11日`junk key+`12月10日11日を見た` mangled surface。bare_object correction armがcopula入力の`11日`をobject replacementとして受理——EVENT_TIME_PATTERNには月必須でbare日付はguard穴。
+- 設計: bare day-of-month/weekday名詞をobject-replace guardに追加しhonest-None化。weekday copula(`いや、月曜だった`)はDATE_ONLY arm経由で既に正しくredateするため無傷。bare日付のredate coverage拡張はmonth inference設計級で別途。
+- 同時解決: game1302の長期"suite-context failure"は**fixture aliasing artifact**と判明——`experience_index.get()`はlist参照を返し、obligation supersedeがin-place mutateするためcapture済み変数も最終状態化。サーバーは#1302時点から正しかった。list() copyでfixture修正。教訓: mutation跨ぎcaptureは全てcopy必須。
+- 検証: probe(memory無傷+legitimate object correction無傷+weekday redate開通)、event suite 2197+game1307、battery78で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

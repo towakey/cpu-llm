@@ -11990,9 +11990,12 @@ game1302_saved_knowledge = _copy1302.deepcopy(dict(srv.knowledge_index))
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 post("金曜までに企画書を出さなきゃ")
-game1302_a = srv.experience_index.get("企画書")
+# list() copies are mandatory: obligation supersede mutates the bucket in place, so a
+# bare reference capture aliases both observations to the final state (the game1302
+# "suite-context failure" was this fixture artifact all along — the server was correct)
+game1302_a = list(srv.experience_index.get("企画書") or [])
 post("企画書を出した")
-game1302_b = srv.experience_index.get("企画書")
+game1302_b = list(srv.experience_index.get("企画書") or [])
 srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1302_saved_index)
@@ -12078,6 +12081,59 @@ game1305_ok = all((
 ))
 assert isinstance(game1305_ok, bool)
 print("game1305_eval_correction_canonical_tracking_ok:", game1305_ok)
+
+# #1306: daypart-connector forms — `昨日の夜映画を見た` fell honest-None (scan 486) though
+# the system canonicalizes dayparts to day-scope by design (`昨夜`→`昨日`). connector forms
+# (`昨日の夜/朝/昼`) normalize onto the same path
+import copy as _copy1306
+game1306_saved_index = _copy1306.deepcopy(dict(srv.experience_index))
+game1306_saved_knowledge = _copy1306.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日の夜映画を見た")
+game1306_a = srv.experience_index.get("映画")
+post("昨日の朝パンを食べた")
+game1306_b = srv.experience_index.get("パン")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1306_saved_index)
+srv.knowledge_index.update(game1306_saved_knowledge)
+game1306_ok = all((
+    game1306_a == ["昨日映画を見た"],
+    game1306_b == ["昨日パンを食べた"],
+))
+assert isinstance(game1306_ok, bool)
+print("game1306_daypart_connector_ok:", game1306_ok)
+
+
+# #1307: date-noun object-replace guard — `いや、11日だった` after `12月10日に映画を見た`
+# rewrote the object into `11日` (`12月10日11日を見た` junk — scan 489): bare day-of-month
+# sits outside EVENT_TIME_PATTERN so the time-word guard missed it. guarded to honest-None;
+# weekday copula corrections (`いや、月曜だった`) still redate correctly via the date-only arm
+import copy as _copy1307
+game1307_saved_index = _copy1307.deepcopy(dict(srv.experience_index))
+game1307_saved_knowledge = _copy1307.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("12月10日に映画を見た")
+post("いや、11日だった")
+game1307_a = list(srv.experience_index.get("映画") or [])
+game1307_b = srv.experience_index.get("11日")
+srv.experience_index.clear()
+post("昨日雑誌を読んだ")
+post("いや、新聞だった")
+game1307_c = list(srv.experience_index.get("新聞") or [])
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1307_saved_index)
+srv.knowledge_index.update(game1307_saved_knowledge)
+game1307_ok = all((
+    game1307_a == ["12月10日映画を見た"],
+    game1307_b is None,
+    game1307_c == ["昨日新聞を読んだ"],
+))
+assert isinstance(game1307_ok, bool)
+print("game1307_date_noun_guard_ok:", game1307_ok)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -23694,6 +23750,8 @@ result = {
     "game1303_bare_plan_object_correction_ok": game1303_ok,
     "game1304_correction_chain_tracking_ok": game1304_ok,
     "game1305_eval_correction_canonical_tracking_ok": game1305_ok,
+    "game1306_daypart_connector_ok": game1306_ok,
+    "game1307_date_noun_guard_ok": game1307_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

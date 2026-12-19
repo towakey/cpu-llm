@@ -12769,6 +12769,10 @@ game1334_nandomo_bound_ok = srv.parse_event_write("何食べたの") is None
 print("game1334_nandomo_ok:", game1334_nandomo_ok)
 print("game1334_nandomo_bound_ok:", game1334_nandomo_bound_ok)
 
+#1335 emotion adjective lexicon拡張——寂/苦/悔/怖/面白coverage化。
+game1335_emoadj_ok = srv.parse_event_write("昨日寂しかった") == ("寂しかった", "昨日寂しかった") and srv.parse_event_write("昨日面白かった") == ("面白かった", "昨日面白かった")
+print("game1335_emoadj_ok:", game1335_emoadj_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24411,6 +24415,7 @@ result = {
     "game1332_prog_q_ok": game1332_prog_q_ok,
     "game1333_planq_ok": game1333_planq_ok,
     "game1334_nandomo_ok": game1334_nandomo_ok,
+    "game1335_emoadj_ok": game1335_emoadj_ok,
     "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,

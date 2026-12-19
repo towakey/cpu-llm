@@ -6489,6 +6489,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1335: emotion adjective lexicon拡張
+
+scan 600で発見: adj_state lexiconのinconsistency——`嬉しかった`/`悲しかった`は開通するのに`寂しかった`/`苦しかった`/`悔しかった`/`怖かった`/`面白かった`がhonest-None。同一semantic classのcoverage gapで設計意図なし。実装: write frame+query mirror(13557)の両lexiconに5語追加——mirrorの同期必須。scan 600の他形(退屈/イライラ/疲れた)は既存frameで正解。
+
 ## 2026-12-17 scan 595-599(飽和確認+発見バッチ)
 
 - scan 595 plan query forms——`予定ある？`denial発見→#1333。他4形正解

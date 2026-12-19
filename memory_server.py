@@ -6188,7 +6188,7 @@ def _parse_event_write_impl(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -13554,7 +13554,7 @@ def parse_experience_casual_query(content):
     # direct confirmation denied memories that exist (latent frame-wide lying class).
     # mirrors the write-side adj_state lexicon; the retrieval matcher still verifies the
     # stored surface, so a mismatched adjective answers unknown truthfully
-    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
+    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
     if adj_confirm:
         return adj_confirm.group("adj")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by

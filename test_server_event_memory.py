@@ -11873,6 +11873,56 @@ game1297_ok = all((
 assert isinstance(game1297_ok, bool)
 print("game1297_fact_replacement_preemption_ok:", game1297_ok)
 
+# #1298: deadline obligation supersede — `明日までにレポートを書かなきゃ` + `レポートを書いた`
+# left the obligation alive (scan 480 stale-obligation lying): the time prefix strip removed
+# `明日` but the deadline particle `までに` residue produced a junk stem that never matched
+import copy as _copy1298
+game1298_saved_index = _copy1298.deepcopy(dict(srv.experience_index))
+game1298_saved_knowledge = _copy1298.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日までにレポートを書かなきゃ")
+post("レポートを書いた")
+game1298_a = srv.experience_index.get("レポート")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1298_saved_index)
+srv.knowledge_index.update(game1298_saved_knowledge)
+game1298_ok = all((
+    game1298_a == ["レポートを書いた"],
+))
+assert isinstance(game1298_ok, bool)
+print("game1298_deadline_obligation_supersede_ok:", game1298_ok)
+
+# #1299: object desire correction revival — the #1284 arm lived inside the intransitive-only
+# gate (`"を" not in rest`) where a を-bearing desire input could never reach it — DEAD
+# machinery since introduction (scan 480: adjunct desires coexisted after correction).
+# moved to the object-frame path: object change + adjunct-led variants both rewrite
+import copy as _copy1299
+game1299_saved_index = _copy1297.deepcopy(dict(srv.experience_index))
+game1299_saved_knowledge = _copy1297.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("家で映画を見たい")
+post("いや、映画館で映画を見たい")
+game1299_a = srv.experience_index.get("映画")
+srv.experience_index.clear()
+post("映画を見たい")
+post("いや、ドラマを見たい")
+game1299_b = srv.experience_index.get("映画")
+game1299_c = srv.experience_index.get("ドラマ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1299_saved_index)
+srv.knowledge_index.update(game1299_saved_knowledge)
+game1299_ok = all((
+    game1299_a == ["映画館で映画を見たい"],
+    game1299_b in (None, []),
+    game1299_c == ["ドラマを見たい"],
+))
+assert isinstance(game1299_ok, bool)
+print("game1299_object_desire_correction_ok:", game1299_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23480,6 +23530,8 @@ result = {
     "game1295_fact_verification_ok": game1295_ok,
     "game1296_bare_fact_correction_ok": game1296_ok,
     "game1297_fact_replacement_preemption_ok": game1297_ok,
+    "game1298_deadline_obligation_supersede_ok": game1298_ok,
+    "game1299_object_desire_correction_ok": game1299_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

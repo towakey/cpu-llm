@@ -10331,18 +10331,6 @@ def parse_event_correction(content):
                 md_adj_match = re.fullmatch(r"(?P<dest>[^をはがにへでとて、。]{1,10})(?P<particle>に|へ)(?P<verb>行きたい|来たい|帰りたい)(?:なあ?)?", md_adj_rest or "")
                 if md_adj_match and md_adj_match.group("verb") == movement_desire_input.group("verb") and md_adj_rest != verb_object_write[1] and md_adj_topic != verb_object_write[0]:
                     return "event_rewrite", md_adj_topic, md_adj, md_adj_time + verb_object_write[1], None, verb_object_write[0]
-            # object desire object correction (`映画を見たい` → `いや、雑誌を見たい`): same
-            # verb, different object — unambiguous replacement, mirroring the episodic
-            # object_replace arm. cross-verb inputs stay ambiguous and independent
-            object_desire_input = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", verb_object_write[1])
-            if object_desire_input:
-                od_adj = DISCOURSE_WRITE_ADJACENT_EVENT
-                od_adj_topic = topic_for_event(od_adj) or ""
-                od_adj_time = event_time_prefix(od_adj)
-                od_adj_rest = od_adj[len(od_adj_time):] if od_adj_time else od_adj
-                od_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", od_adj_rest or "")
-                if od_adj_match and od_adj_match.group("verb") == object_desire_input.group("verb") and od_adj_rest != verb_object_write[1] and od_adj_topic != verb_object_write[0]:
-                    return "event_rewrite", od_adj_topic, od_adj, od_adj_time + verb_object_write[1], None, verb_object_write[0]
             # obligation stem correction (`泳がなきゃ` → `いや、走らなきゃ`): same replacement
             # semantics as the desire arm — the obligation frame indexes under the ren'yō
             # topic of its own stem, so both duties coexisted (scan 474). bare nakya on
@@ -10400,6 +10388,28 @@ def parse_event_correction(content):
         if verb_object_write and "を" in verb_object_write[1] and "を" in raw_rest and not event_is_negative(verb_object_write[1]):
             vo_topic, vo_event = verb_object_write
             adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+            # object desire corrections (`映画を見たい` → `いや、雑誌を見たい` / adjunct-led
+            # `いや、映画館で映画を見たい`): the wish frame stores surfaces verbatim under the
+            # object topic, so uncorrected desires coexist — correction-ack without effect.
+            # same verb pairing is unambiguous replacement. this arm lived inside the
+            # intransitive-only gate where a を-bearing input could never reach it — dead
+            # machinery until the move here (the #1284 object-change cases only worked
+            # through the generic episodic object_replace arm downstream)
+            od_input_plain = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", verb_object_write[1])
+            od_input_adjuncted = None if od_input_plain else re.fullmatch(r"(?P<adjunct>[^をはがにへ、。]{1,10}(?:で|に|へ))(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", verb_object_write[1])
+            if od_input_plain or od_input_adjuncted:
+                od_adj_time = event_time_prefix(adjacent)
+                od_adj_rest = adjacent[len(od_adj_time):] if od_adj_time else adjacent
+                od_adj_match = re.fullmatch(r"(?P<adjunct>[^をはがにへ、。]{1,10}(?:で|に|へ))?(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", od_adj_rest or "")
+                od_in_obj = (od_input_plain or od_input_adjuncted).group("object")
+                od_in_verb = (od_input_plain or od_input_adjuncted).group("verb")
+                if od_adj_match and od_adj_match.group("verb") == od_in_verb and od_adj_rest != verb_object_write[1]:
+                    # same verb: object change (different object, cross-topic) or adjunct
+                    # change (same object — the topics are necessarily identical then, so
+                    # no topic-difference guard may apply)
+                    if od_adj_match.group("object") != od_in_obj or (od_input_adjuncted and od_input_plain is None):
+                        return "event_rewrite", topic_for_event(adjacent) or vo_topic, adjacent, od_adj_time + verb_object_write[1], None, vo_topic
+
             # chain adjunct correction must run BEFORE the topic split: the input object can
             # be any clause's object, and second-clause objects never equal the chain primary
             chain_pre_rest = adjacent[len(event_time_prefix(adjacent)):] if "を" in adjacent else ""
@@ -12774,6 +12784,12 @@ def obligation_completion_stem(obligation, topic):
         return None
     prefix = event_time_prefix(obligation)
     body = obligation[len(prefix):] if prefix else obligation
+    # deadline residue: `明日までにレポートを書かなきゃ` strips the time word `明日` but
+    # leaves the deadline particle `までに` glued to the body — the junk stem
+    # (`までにレポートを書`) never matched any completion verb, killing supersede for
+    # every deadline obligation. the residue only exists immediately after the time prefix
+    if prefix:
+        body = re.sub(r"^までに?(?:は)?", "", body)
     ender = stemmed.group(0)
     if body.startswith(topic):
         stem = body[len(topic):-len(ender)] if ender else body[len(topic):]

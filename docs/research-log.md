@@ -6315,6 +6315,19 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2188+game1297(partial replacement+bare共存)、battery72で検証予定。
 - 教訓(memory既記録に追加): correction arm追加時は**既存armとのmatch priority順序**を必ず確認——特にbare/anaphora系は広くmatchするため後方配置が原則。
 
+## 2026-12-19 #1298: deadline obligation supersede
+
+- 発見: scan 480で`明日までにレポートを書かなきゃ`+`レポートを書いた`でobligation生存——stale-obligation lying。time prefix stripは`明日`のみでdeadline particle`までに`residueがjunk stem(`までにレポートを書`)を生成しcompletion verbと永久不match。
+- 設計: time prefix直後の`までに?は?`residueをstrip(time prefix存在時のみ——裸の`までに`始まりは別構造)。
+- 検証: event suite 2189+game1298、battery72で検証予定。plain object/bare supersede無退行(probe確認)。
+
+## 2026-12-19 #1299: object desire correction revival
+
+- 発見: scan 480でadjunct desire訂正(`家で映画を見たい`+`いや、映画館で映画を見たい`)が両方生存——調査すると**#1284のobject desire訂正arm自体がintransitive-only gate内に配置され、を-bearing inputは構造的に到達不能なdead machineryだった**。object-change例が動いていたのはgeneric episodic object_replace arm経由の偶然。
+- 設計: object-frame pathへ移設+adjunct-led variant追加。same verb+objectのadjunct changeはtopicが必然的に同一なのでcross-topic guardは適用しない(guard自体がadjunct訂正を殺す第二の罠だった)。
+- 検証: probe 3方向(adjunct訂正/object-change/episodic無侵蝕)、event suite 2190+game1299、battery73で検証予定。
+- 教訓: correction arm配置時は**gate条件と入力のcharset/粒子を照合**——`を`必須のregexを`を`除外gate内に置くと永久不発。dead armはテストが偶然他経路で通ると検出不能(タコテスト注意)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

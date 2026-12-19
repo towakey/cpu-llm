@@ -1133,6 +1133,9 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     # into the nonsense `落ちに着いた`, `辿り着いた` into `辿りに着いた`. the stem is a verb
     # stem, never a destination
     "落ち着きました", "落ち着いた", "行き着きました", "行き着いた", "たどり着きました", "たどり着いた", "辿り着きました", "辿り着いた", "寝つきました", "寝ついた", "片付きました", "片付いた", "区切りつきました", "区切りついた",
+    # 思い直す (reconsider — high frequency) is a single compound verb, not the redo family
+    # (`読み直す` re-reads): the split `思いを直した` claims fixing the thought — meaning inversion
+    "思い直しました", "思い直した",
 )
 DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
 # compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set
@@ -1187,6 +1190,9 @@ OCCURRENCE_COMPOUND_GUARD_SET = frozenset(
         # a verb stem, never the rising subject — the occurrence split `炊きが上がった` is
         # semantic nonsense. the intransitive-registration path owns the truthful echo
         "煮上が", "焼き上が", "干し上が", "揚げ上が", "炒め上が", "蒸し上が", "炊き上が", "沸き上が", "織り上が", "編み上が", "盛り上が",
+        # X-当たる realization compounds (`思い当たった`/`心当たった`): the stem is a verb
+        # stem, never the hitting subject — the occurrence split `思いが当たった` is nonsense
+        "思い当た", "心当た",
     )
     for surface in (stem + "った", stem + "りました", stem + "ってない", stem + "っていない")
 )
@@ -1836,6 +1842,15 @@ def canonical_event_topic(topic):
         for adverb in ("も", "また"):
             if topic.startswith(adverb) and len(topic) - len(adverb) >= 2:
                 return None
+    # daypart-fusion topics (`昨日未明パンを食べた` → junk key `未明パン`): the composite
+    # date+daypart is not in the time pattern, so the daypart fuses into the object noun —
+    # unreachable by any natural query while the write acks (write-ack lying). these dayparts
+    # are never noun prefixes in everyday object vocabulary (早朝便/深夜番組 are marginal
+    # compounds, the fusion corruption is systematic). the bare forms are already rejected
+    # by the clock regex above; this catches the fused remainder
+    for daypart in ("未明", "真夜中", "夜更け", "早朝", "明け方"):
+        if topic.startswith(daypart) and len(topic) - len(daypart) >= 2:
+            return None
     # pure quantity/degree words are never object nouns: `昨日すこし食べすぎた` split the
     # adverb off as the object and canonicalized the nonsense `すこしを食べすぎた` behind
     # an ack (write-ack lying). the adverbial reading is the only natural one

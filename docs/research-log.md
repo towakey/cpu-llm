@@ -5940,6 +5940,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2175+game1248、全battery green(Saturday artifact除く)。**pin lesson 9回目**: 初版は`片付き`も登録したがhome583 pin(bare stem-unmapped occurrence verbs——終わった/散らかった/片付いた/壊れたは意図的rejection)に衝突しbattery42検出——片付きを登録除外しpin整合。coverage開放型変更は実装前にfixture grep徹底の教訓を再確認。
 - 境界: `思い当たった`→`思いが当たった` occurrence型inversion残件(頻度低)。`気づいた`/`気がついた`はhonest-None gap(高頻度——coverage候補だが気のindexing semantics設計級)。
 
+## 2026-12-19 #1249: X-当たる occurrence guard+思い直し composite guard
+
+- 問い: scan 389で発見の`思い当たった`→`思いが当たった`/`思い直した`→`思いを直した` inversionを修正できるか。
+- 発見: (1)X-当たる realization compound(思い当た/心当た)はoccurrence split nonsense化。(2)思い直すはredo familyでなくsingle compound verb(reconsider)でsplitはmeaning inversion——高頻度。(3)**重要な発覚**: redo登録(#1223/#1236)のactivity-noun stem 12件(泳ぎ/走り/書き/読み/飲み/話し/聞き等)はpinned activity-noun compound guard(line ~4493、game597/838/929/930/841)が上流hard rejectするためparse deadだった——fixtureが非対象stemのみ通過していた検出漏れ。#1236 log事後修正で正直記録。
+- 設計: occurrence guard set列挙(思い当た/心当た)+composite列挙(思い直し)でuniform honest-None化。genuine occurrence`矢が当たった`/redo非対象stem`やり直した`無傷。
+- 検証: event suite 2179+game1249、全battery green(Saturday artifact除く)。
+- 境界: activity-noun stemのredo開通はpin-flip設計判断——登録がtruthful parseを提供する現在guardの前提は一部失效しているが、忘れ/抜き/切りはnon-occurrence polarity pinで別問題。中央設計級backlog。
+
+## 2026-12-19 #1250: daypart-fusion topic guard
+
+- 問い: scan 390で発見の`昨日未明パンを食べた`→junk key`未明パン` write-ack lyingを修正できるか。
+- 発見: 複合date+daypart(`昨日未明`/`昨日真夜中`/`昨日の早朝`)はtime pattern未登録で、daypartがobject nounにfusion——`パンの経験は？`でdenyされるunreachable memory。に-marked形`昨日未明にパンを食べた`は既正解parse。`昨日の夜/朝/昼`系はhonest-None gap(bare daypart rejection pin——夜空/夜ご飯 collision、#1201 negative resultと同根)。
+- 設計: canonical_event_topicにdaypart-先頭fusion guard追加(未明/真夜中/夜更け/早朝/明け方+2字以上)——bare formsは既clock regexでreject済み、fusion remainderを捕捉。早朝便/深夜番組等のlegitimate prefix nounはmarginalで、systematic corruptionを優先。
+- 検証: event suite 2183+game1250、全battery green(Saturday artifact除く)。
+- 境界: `昨日の早朝`のの-compositeは別frame経路で残留。複合date+daypartの正式coverage化はEVENT_TIME_PATTERN拡張+date metadata設計でbacklog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

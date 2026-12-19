@@ -10557,6 +10557,72 @@ game1248_ok = all((
 assert isinstance(game1248_ok, bool)
 print("game1248_tsuku_ni_drop_guard_ok:", game1248_ok)
 
+# #1249: X-当たる occurrence guard + 思い直し composite guard — `思い当たった` split into
+# the nonsense `思いが当たった` (the thought hit?!) and `思い直した` (reconsider — high
+# frequency) into `思いを直した` (fixed the thought — meaning inversion). genuine occurrence
+# (`矢が当たった`) and redo family (`やり直した`) unaffected
+import copy as _copy1249
+game1249_saved_index = _copy1249.deepcopy(dict(srv.experience_index))
+game1249_saved_knowledge = _copy1249.deepcopy(dict(srv.knowledge_index))
+game1249_results = []
+for game1249_w in (
+    "昨日思い当たった",
+    "昨日心当たった",
+    "昨日思い直した",
+    "昨日矢が当たった",
+    "昨日やり直した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1249_w)
+    game1249_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1249_saved_index)
+srv.knowledge_index.update(game1249_saved_knowledge)
+game1249_ok = all((
+    game1249_results[0] == {},
+    game1249_results[1] == {},
+    game1249_results[2] == {},
+    game1249_results[3] == {"矢": ["昨日矢が当たった"]},
+    game1249_results[4].get("やり") == ["昨日やり直した"],
+))
+assert isinstance(game1249_ok, bool)
+print("game1249_ataru_guard_ok:", game1249_ok)
+
+# #1250: daypart-fusion topic guard — `昨日未明パンを食べた` indexed under junk key
+# `未明パン` (write-ack lying: unreachable by `パンの経験は？`) because the composite
+# date+daypart is not in the time pattern and the daypart fuses into the object noun.
+# に-marked forms (`昨日未明にパンを食べた`) already parse correctly
+import copy as _copy1250
+game1250_saved_index = _copy1250.deepcopy(dict(srv.experience_index))
+game1250_saved_knowledge = _copy1250.deepcopy(dict(srv.knowledge_index))
+game1250_results = []
+for game1250_w in (
+    "昨日未明パンを食べた",
+    "昨日真夜中パンを食べた",
+    "昨日深夜パンを食べた",
+    "昨日パンを食べた",
+    "昨日未明にパンを食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1250_w)
+    game1250_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1250_saved_index)
+srv.knowledge_index.update(game1250_saved_knowledge)
+game1250_ok = all((
+    game1250_results[0] == {},
+    game1250_results[1] == {},
+    game1250_results[2] == {},
+    game1250_results[3].get("パン") == ["昨日パンを食べた"],
+    game1250_results[4].get("パン") == ["昨日パンを未明に食べた"],
+))
+assert isinstance(game1250_ok, bool)
+print("game1250_daypart_fusion_guard_ok:", game1250_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22115,6 +22181,8 @@ result = {
     "game1246_todoke_ire_batch_ok": game1246_ok,
     "game1247_toosu_batch_ok": game1247_ok,
     "game1248_tsuku_ni_drop_guard_ok": game1248_ok,
+    "game1249_ataru_guard_ok": game1249_ok,
+    "game1250_daypart_fusion_guard_ok": game1250_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

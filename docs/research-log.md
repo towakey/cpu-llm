@@ -6521,7 +6521,7 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 ## 2026-12-17 #1362 って-いつ strip + hiragana eval variants + #1361修正確定
 
-scan 724の`誕生日っていつ？`closure——quotative-ってをいつ-followed限定でstrip(何-queriesはdownstream対応済み、hearsay-final`母が見たって？`とは位置で非衝突)。scan 725のhiragana eval variant closure——EVAL_ADJ_LEXICONに`おもしろかった`/`たのしかった`追加(EXCESS/NEGATIVE派生は自動伝播、cross-orthography query matching確認)。#1361はlookbehind`(?<!だ)`修正でpin全回復——copula/verb-pastのだ-preceded shapesはpre-existing downstream経路に残しplan coverageのみ獲得するsurgical設計に確定。
+scan 724の`誕生日っていつ？`closure——quotative-ってをいつ-followed限定でstrip(何-queriesはdownstream対応済み、hearsay-final`母が見たって？`とは位置で非衝突)。scan 725のhiragana eval variant——**negative result全revert**: 2経路とも失敗。(1)EVAL_ADJ_LEXICON拡張はbattery129がgame596/mo_adjective/index_ok 3件regression検出——shared lexiconはcorruption-guarded write shapes(`昨日の映画おもしろかった`のpinned rejection)に直撃、pin lesson 18。(2)input-level orthography normalization(#1347型)はeval write pathがc非参照変数を読むmulti-variable architectureで不発——bare eval writeがneural fallbackに落ちgarbage生成。c-normalizationはquery dispatch専用でeval writeを含むwrite pathsは別変数を読む構造と確定。hiragana eval coverageはdesign backlogへ。って-いつ stripのみ採用。#1361はlookbehind`(?<!だ)`修正でpin全回復——copula/verb-pastのだ-preceded shapesはpre-existing downstream経路に残しplan coverageのみ獲得するsurgical設計に確定。
 
 ## 2026-12-17 scan 724-729
 

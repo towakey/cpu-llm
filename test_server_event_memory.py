@@ -12919,7 +12919,7 @@ game1355_a = post("何度泳いだ？")
 srv.experience_index.clear()
 srv.experience_index.update(game1355_saved_index)
 game1355_ok = "泳いだ" in game1355_a and "覚えていません" not in game1355_a and "答えられません" not in game1355_a
-game1355_bound_ok = "何度も" in srv.parse_count_experience_query("何度も泳いだ？") or srv.parse_count_experience_query("何度も泳いだ？") is None
+game1355_bound_ok = srv.parse_count_experience_query("何度も泳いだ？") is None
 print("game1355_nando_ok:", game1355_ok)
 print("game1355_nando_bound_ok:", game1355_bound_ok)
 

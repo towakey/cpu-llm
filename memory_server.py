@@ -1537,7 +1537,7 @@ EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE = re.compile(r"(?P<count>(?:[0-9]+|[一二�
 # half-stack suffixes (`9時半ごろ`) are one clock expression — the single-suffix
 # alternation missed them and the object frame fused `ごろに` into the topic
 EVENT_CLOCK_TIME_RE = re.compile(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に?")
-EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|いつも|たいてい)"
+EVENT_FREQUENCY_LEAD = r"(?:よく|たまに|時々|ときどき|いつも|たいてい)"
 
 
 def strip_event_lead_adverb(text):
@@ -4903,7 +4903,7 @@ def _parse_event_write_impl(content):
     # certainty modals (`必ず`/`きっと`) ride the same guard: a modal past write is an
     # inference report rather than a plain episodic assertion, and the frames corrupt it
     # identically (`必ず` fused topic + nonsense `を`)
-    if re.search(r"(?:よく(?!なか?った)(?![かも]?っ[たて])|たまに|時々|いつも|たいてい|必ず|きっと)" + r"[、]?(?=[^。]*(?:を|た|だ|ました))", normalized):
+    if re.search(r"(?:よく(?!なか?った)(?![かも]?っ[たて])|たまに|時々|ときどき|いつも|たいてい|必ず|きっと)" + r"[、]?(?=[^。]*(?:を|た|だ|ました))", normalized):
         return None
     # bare `週末` is ambiguous between a time frame and compound objects like `週末旅行`;
     # reject the delimiter-less form rather than fusing it into `週末映画`

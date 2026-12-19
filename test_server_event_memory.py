@@ -9447,6 +9447,32 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1202 frequency adverb steal。`昨日ときどき泳いだ`のnonsense surface`ときどきを泳いだ`+
+# `ときどき映画`junk key corruption——初版strip化はfrequency_leads_rejected pin(game921/1158)の
+# deliberate rejection設計に矛盾しrevert。ときどきをfrequency rejection familyに追加し
+# sibling(よく/たまに/時々)と同じhonest-Noneへ整合。
+import copy as _copy1202
+game1202_saved_index = _copy1202.deepcopy(dict(srv.experience_index))
+game1202_saved_knowledge = _copy1202.deepcopy(dict(srv.knowledge_index))
+game1202_results = []
+for game1202_w in (
+    "昨日ときどき泳いだ",
+    "昨日ときどき映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1202_w)
+    game1202_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1202_saved_index)
+srv.knowledge_index.update(game1202_saved_knowledge)
+game1202_ok = all((
+    game1202_results[0] == {},
+    game1202_results[1] == {},
+))
+print("game1202_frequency_adverb_ok:", game1202_ok)
+
 #1200 composite/decimal duration。`1時間45分`のdigit-split corruption(`45分1時間見た`/
 # `3を2時間泳いだ`)——minute conversionは意味保存算術でcorrection機構に無償compose。
 # `.5時間`は時間半に正確変換、他decimal(`2.3時間`)はhonest-None。
@@ -20442,6 +20468,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1202_frequency_adverb_ok": game1202_ok,
     "game1200_composite_decimal_duration_ok": game1200_ok,
     "game1199_manner_adverb_ok": game1199_ok,
     "game1198_focus_particle_ok": game1198_ok,

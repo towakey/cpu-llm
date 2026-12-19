@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1202: frequency adverb steal
+
+- 問い: frequency adverb steal corruption(`ときどきを泳いだ`)をclosureできるか。
+- 発見: scan 190——`昨日ときどき泳いだ`→nonsense surface`ときどきを泳いだ`(write-ack lying)、`昨日ときどき映画を見た`→junk key`ときどき映画`。hiraganaと`きどき`だけがfrequency rejection family(よく/たまに/時々/いつも/たいてい)から抜けていた。
+- 設計: 初版はlead strip化でcoverage化を図ったが、batteryでfrequency_leads_rejected/game921/game1158 pin regressionを検出——frequency leadのrejectionはpinned deliberate design(uncertain/frequencyはguardでrejectが意図、game921コメント明記)と判明しstripはrevert。pin整合の方向でときどきをEVENT_FREQUENCY_LEADとfrequency guard(line 4929)に追加——siblingと同じhonest-Noneへ整合しcorruptionを遮断。pin rationale再発の教訓2度目: coverage拡張に見える修正ほど既存pinのrejection設計を先に確認する。
+- 検証: bools false 0、全battery green。
+- 境界: frequencyのtruthful coverage化はfreq意味論の設計級backlog(habitual frame拡張)。`めったに`/`あまり`negative intensity系は既存reject維持。
+
 ## 2026-12-18 #1201: date+daypart composite (negative result)
 
 - 問い: date+daypart composite(`昨日朝`/`昨日の夜`)のhonest-None coverage gapをdate変換でclosureできるか。

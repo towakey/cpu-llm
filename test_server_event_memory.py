@@ -9797,6 +9797,43 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1225_saved_index)
 srv.knowledge_index.update(game1225_saved_knowledge)
+# #1226: substitution-clause inversion guard — `泳ぐかわりに映画を見た` mangled
+# catastrophically (`ぐかわりに映画を泳見た` — both verbs split, no meaningful fragment,
+# junk key `ぐかわりに映画`). V-dictionary-form directly before the connective + を after
+# it is the decisive corruption shape; object-first substitution (`映画を見るかわりに
+# 泳いだ`) parses correctly because its を precedes the connective, and person substitution
+# (`母の代わりに`) carries の — neither touches the guard
+import copy as _copy1226
+game1226_saved_index = _copy1226.deepcopy(dict(srv.experience_index))
+game1226_saved_knowledge = _copy1226.deepcopy(dict(srv.knowledge_index))
+game1226_results = []
+for game1226_w in (
+    "昨日泳ぐかわりに映画を見た",
+    "昨日泳ぐ代わりに映画を見た",
+    "昨日読むかわりに映画を見た",
+    "昨日映画を見るかわりに泳いだ",
+    "かわりに泳いだ",
+    "母の代わりに泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1226_w)
+    game1226_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1226_saved_index)
+srv.knowledge_index.update(game1226_saved_knowledge)
+game1226_ok = all((
+    game1226_results[0] == {},
+    game1226_results[1] == {},
+    game1226_results[2] == {},
+    game1226_results[3] == {"映画": ["昨日映画を見るかわりに泳いだ"]},
+    game1226_results[4] == {"泳ぎ": ["かわりに泳いだ"]},
+    game1226_results[5] == {"泳ぎ": ["母の代わりに泳いだ"]},
+))
+assert isinstance(game1226_ok, bool)
+print("game1226_substitution_inversion_ok:", game1226_ok)
+
 game1225_ok = all((
     game1225_results[0] == {},
     game1225_results[1] == {},
@@ -21295,6 +21332,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1226_substitution_inversion_ok": game1226_ok,
     "game1225_hazu_negative_guard_ok": game1225_ok,
     "game1224_epistemic_lead_adverb_ok": game1224_ok,
     "game1223_redo_compound_stem_ok": game1223_ok,

@@ -5770,6 +5770,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2122+game1227、全battery green(Saturday artifact除く)。
 - 境界: 各connectiveのmulti-write split coverage化はdesign級(意味論が異なる——せいで/おかげでは因果、上には累加)。dictionary-form variants(`泳ぐ上で/上に/末に`)も同guardに追加しclosure済み。
 
+## 2026-12-19 #1228: hearsay souda guard
+
+- 問い: scan 298で見つかったhearsay そうだのobject frame不整合は修正できるか。
+- 発見: `映画を見たそうだ`/`パンを食べたそうだ`がspeaker event memoryとして受理されていた——sentence-final verb+そうだはunambiguous hearsay(伝聞)でeventはspeakerのものではないtruthfulness violation(#1181 quotative familyと同class)。intransitive(`泳いだそうだ`)は既にhonest-Noneで、object frameのみverbatim受理する非対称。`見たんだって`のって-stripはfact pathのpinned design(emphasis扱い)と確認し対象外。
+- 設計: `(た|だ|る|ない)そう(だ|です)$`早期guard——様態そうだ(`見そうだ`)はた/るを前置しない構造で衝突なし、sentence-initial recall openerはupstream strip済み。
+- 検証: event suite 2123+game1228、全battery green(Saturday artifact除く)。
+- 境界: 様態`見そうだ`のevent-memory受理はpre-existing design(対象外)。hearsay content自体のattributed memory設計はdesign級backlog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

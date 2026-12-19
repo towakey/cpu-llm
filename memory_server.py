@@ -4197,6 +4197,13 @@ def parse_event_write(content):
     # なかった` — stem-split nonsense). uniform honest-None aligns both with the design
     if re.search(r"はずがな", content.strip()):
         return None
+    # substitution-clause inversion (`泳ぐかわりに映画を見た`): V-るかわりに + object clause
+    # mangles catastrophically — the reorder splits inside both verbs into utter nonsense
+    # (`ぐかわりに映画を泳見た` — no meaningful fragment survives). object-first substitution
+    # (`映画を見るかわりに泳いだ`) parses correctly because its を precedes the connective;
+    # the corruption shape is decisive: る-form directly before the connective, を after it
+    if re.search(r"[るぐむぶうつくすぬ](?:かわりに|代わりに)[^を。]*を", content.strip()):
+        return None
     # malformed kanji numerals must reject before object/quantity splitting hides the invalid sequence
     if any(not wellformed_count_text(match.group(1)) for match in EVENT_QUANTITY_NUMERAL_RE.finditer(content)):
         return None

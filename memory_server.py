@@ -1726,6 +1726,11 @@ def canonical_event_topic(topic):
     # source-particle fusion
     if topic.startswith("から") and not topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
         return None
+    # object-first topicalization (`映画昨日見た`) fuses the time word into the topic
+    # (`映画昨日` + nonsense `映画昨日を見た` behind an ack — write-ack lying). no japanese
+    # noun embeds a core date word; honest rejection beats the corrupted memory
+    if any(w in topic for w in ("昨日", "今日", "明日", "おととい", "あさって")):
+        return None
     # te-form fragments are never topic material: unregistered chain-lead verbs fragment
     # mid-conjugation and the remainder fuses into the object capture (`昨日転んで膝を怪我した`
     # -> topic `んで膝` + canonical `昨日んで膝を転怪我した` — total nonsense). no japanese noun

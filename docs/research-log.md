@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-18 #1203: object-first topicalization guard
+
+- 問い: object-first topicalization(`映画昨日見た`)のcorruptionをclosureできるか。
+- 発見: scan 193——`映画昨日見た`→topic`映画昨日`+nonsense surface`映画昨日を見た`のwrite-ack lying。object前置 topicalizationはtime wordがobjectに融合する構造。
+- 設計: topic guard——core date word(昨日/今日/明日/おととい/あさって)を含有するtopicは日本語名詞として存在しないためhonest-None化。reorder変換も検討したがmid-string time wordの誤変換riskに対しguardは5倍cheapなためguard選択(LOW effort判断、coverage expansionはbacklog)。
+- 検証: bools false 0、全battery green。
+- 境界: object-first coverage自体は意味保存reorderで開通可能だが未実施——backlog。`泳いじゃった`系contraction gapも引き続きbacklog。
+
 ## 2026-12-18 #1202: frequency adverb steal
 
 - 問い: frequency adverb steal corruption(`ときどきを泳いだ`)をclosureできるか。

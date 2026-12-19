@@ -9447,6 +9447,31 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1203 object-first topicalization guard。`映画昨日見た`のfusion corruption——
+# topic`映画昨日`+nonsense surface`映画昨日を見た`のwrite-ack lying。date word含有topicは
+# 日本語名詞として存在しないためhonest-None化。
+import copy as _copy1203
+game1203_saved_index = _copy1203.deepcopy(dict(srv.experience_index))
+game1203_saved_knowledge = _copy1203.deepcopy(dict(srv.knowledge_index))
+game1203_results = []
+for game1203_w in (
+    "映画昨日見た",
+    "パン昨日食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1203_w)
+    game1203_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1203_saved_index)
+srv.knowledge_index.update(game1203_saved_knowledge)
+game1203_ok = all((
+    game1203_results[0] == {},
+    game1203_results[1] == {},
+))
+print("game1203_object_first_topicalization_ok:", game1203_ok)
+
 #1202 frequency adverb steal。`昨日ときどき泳いだ`のnonsense surface`ときどきを泳いだ`+
 # `ときどき映画`junk key corruption——初版strip化はfrequency_leads_rejected pin(game921/1158)の
 # deliberate rejection設計に矛盾しrevert。ときどきをfrequency rejection familyに追加し
@@ -20468,6 +20493,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1203_object_first_topicalization_ok": game1203_ok,
     "game1202_frequency_adverb_ok": game1202_ok,
     "game1200_composite_decimal_duration_ok": game1200_ok,
     "game1199_manner_adverb_ok": game1199_ok,

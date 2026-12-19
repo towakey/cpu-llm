@@ -5391,10 +5391,7 @@ game832_bare_correction_ack = post("いや、申し込んだ")
 game832_negative_after = post("試合申し込んでない？")
 game832_ok = (
     srv.parse_event_write("思い出した") is None
-    and srv.parse_event_write("やり直した") is None
-    and srv.parse_event_write("見直した") is None
     and srv.parse_event_write("食べ残した") is None
-    and srv.parse_event_write("読み返した") is None
     and srv.parse_event_write("差し出した") is None
     and srv.parse_event_write("まだ思い出してない") is None
     and srv.parse_event_write("宿題やり直した") == ("宿題", "宿題をやり直した")
@@ -5404,6 +5401,14 @@ game832_ok = (
     and srv.parse_event_write("髪乾かした") == ("髪", "髪を乾かした")
     and srv.parse_event_write("メモ残した") == ("メモ", "メモを残した")
     and srv.parse_event_write("靴履いた") == ("靴", "靴を履いた")
+    # intentional flips (#1223): やり直した/見直した/読み返した were rejection pins under the
+    # segmentation-artifact design — the intransitive stem registration now keys the bare
+    # compounds under their stem with verbatim echo (same shape as the long-standing
+    # 食べ過ぎた precedent), converting the dead zone into truthful coverage. the
+    # anti-corruption goal the pins served is preserved — no stem-split nonsense surfaces
+    and srv.parse_event_write("やり直した") == ("やり", "やり直した")
+    and srv.parse_event_write("見直した") == ("見", "見直した")
+    and srv.parse_event_write("読み返した") == ("読み", "読み返した")
     and srv.parse_event_write("服着た") == ("服", "服を着た")
     and srv.parse_event_write("荷物届けた") == ("荷物", "荷物を届けた")
     and srv.parse_event_write("掃除した") == ("掃除", "掃除した")
@@ -9715,6 +9720,50 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1222_saved_index)
 srv.knowledge_index.update(game1222_saved_knowledge)
+# #1223: redo/reread-compound stem registration — `読み返した`/`やり直した`/`見直した` bare
+# forms were a uniform honest-None dead zone (guarded against stem-split corruption but
+# uncovered). same bare-compound shape as the kiru forms: object unstated, stem is the
+# truthful topic, echo verbatim. registration converts the dead zone into coverage;
+# manner-led variants (`たくさんやり直した`) compose free through the intransitive frame
+import copy as _copy1223
+game1223_saved_index = _copy1223.deepcopy(dict(srv.experience_index))
+game1223_saved_knowledge = _copy1223.deepcopy(dict(srv.knowledge_index))
+game1223_results = []
+for game1223_w in (
+    "読み返した",
+    "昨日読み返した",
+    "やり直した",
+    "昨日たくさんやり直した",
+    "見直した",
+    "聞き返した",
+    "言い直した",
+    "かけ直した",
+    "作り直した",
+    "昨日宿題やり直した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1223_w)
+    game1223_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1223_saved_index)
+srv.knowledge_index.update(game1223_saved_knowledge)
+game1223_ok = all((
+    game1223_results[0] == {"読み": ["読み返した"]},
+    game1223_results[1] == {"読み": ["昨日読み返した"]},
+    game1223_results[2] == {"やり": ["やり直した"]},
+    game1223_results[3] == {"やり": ["昨日たくさんやり直した"]},
+    game1223_results[4] == {"見": ["見直した"]},
+    game1223_results[5] == {"聞き": ["聞き返した"]},
+    game1223_results[6] == {"言い": ["言い直した"]},
+    game1223_results[7] == {"かけ": ["かけ直した"]},
+    game1223_results[8] == {"作り": ["作り直した"]},
+    game1223_results[9] == {"宿題": ["昨日宿題をやり直した"]},
+))
+assert isinstance(game1223_ok, bool)
+print("game1223_redo_compound_stem_ok:", game1223_ok)
+
 game1222_ok = all((
     game1222_results[0] == {"食べ": ["食べ切った"]},
     game1222_results[1] == {"食べ": ["昨日食べ切った"]},
@@ -21178,6 +21227,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1223_redo_compound_stem_ok": game1223_ok,
     "game1222_kiru_compound_stem_ok": game1222_ok,
     "game1221_completion_extent_manner_ok": game1221_ok,
     "game1220_desire_topic_strip_ok": game1220_ok,

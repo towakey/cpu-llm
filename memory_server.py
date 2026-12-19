@@ -1353,6 +1353,17 @@ for kiru_topic, kiru_stem in (("食べ", "食べ"), ("飲み", "飲み"), ("読�
     EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "きった"] = kiru_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "きりました"] = kiru_topic
 
+# redo/reread compounds (`読み返した`/`やり直した`): same bare-compound shape as the kiru
+# forms — the object is unstated, the stem is the truthful topic, echo stays verbatim.
+# these were uniform honest-None (guarded, no corruption); registration converts the
+# dead zone into coverage
+for redo_topic, redo_stem in (("読み", "読み"), ("見", "見"), ("やり", "やり"), ("書き", "書き"), ("聞き", "聞き"), ("言い", "言い"), ("かけ", "かけ"), ("作り", "作り")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直した"] = redo_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直しました"] = redo_topic
+for redo_topic, redo_stem in (("読み", "読み"), ("聞き", "聞き")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返した"] = redo_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "返しました"] = redo_topic
+
 # inchoative compounds of objectless intransitives (`泣き始めた`/`走り始めた`/`雨が降り始めた`):
 # registering them in the wo-drop frame would canonicalize the subject as an impossible
 # object (`雨を降り始めた`) — same topic-as-stem shape as the excess forms above

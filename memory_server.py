@@ -1343,6 +1343,16 @@ for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "過ぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎました"] = excess_topic
 
+# completion compounds (`食べ切った`/`飲み切った`): 切った is a registered standalone transitive,
+# so unregistered forms stem-split into inverted-event nonsense (`食べ切った` → `食べを切った` —
+# claims cutting food). the object of the completion is unstated in these bare uses; the stem
+# topic shape is the same design as the excess forms above — echo stays verbatim-truthful
+for kiru_topic, kiru_stem in (("食べ", "食べ"), ("飲み", "飲み"), ("読み", "読み"), ("見", "見"), ("書き", "書き"), ("やり", "やり"), ("使い", "使い")):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "切った"] = kiru_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "切りました"] = kiru_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "きった"] = kiru_topic
+    EVENT_INTRANSITIVE_ACTION_TOPICS[kiru_stem + "きりました"] = kiru_topic
+
 # inchoative compounds of objectless intransitives (`泣き始めた`/`走り始めた`/`雨が降り始めた`):
 # registering them in the wo-drop frame would canonicalize the subject as an impossible
 # object (`雨を降り始めた`) — same topic-as-stem shape as the excess forms above
@@ -6354,8 +6364,30 @@ def _parse_event_write_impl(content):
         # (which runs later) owns the input; `電話かけた` stays — 電話 does not end in 出
         if drop_wo and drop_wo.group("action") in ("かけた", "かけました", "かけてない", "かけていない") and drop_wo.group("topic").endswith("出"):
             drop_wo = None
+        if drop_wo and (drop_wo.group("topic") + drop_wo.group("action")) in DROP_WO_COMPOSITE_FRAME_VERBS:
+            # composite-compound concatenation is a hard reject: the input IS the bare
+            # compound and downstream object frames re-capture stem+tail into meaning-
+            # changing nonsense (`食べ切った` → `食べを切った` claims cutting food). plain
+            # drop-wo-action concatenation (`提出`+`した` → `提出した`) must NOT reject:
+            # objectless suru writes concatenate by design and rely on falling through
+            # to the suru frame — game894's cross-topic completion depends on it
+            return None
         if drop_wo and (drop_wo.group("topic") + drop_wo.group("action")) in DROP_WO_COMPOUND_GUARD_SET:
             drop_wo = None
+        # manner-led compound steal (`たくさん食べ切った` → topic `たくさん食べ`+`切った` —
+        # canonical reorder mangles to nonsense `食べをたくさん切った`, inverting the completion
+        # compound into a cutting event): the exact concatenation test above misses because the
+        # manner adverb fuses into the topic capture. strip the leading manner/quantity lead
+        # from a probe copy — a real object input never concatenates to a registered verb even
+        # after the strip, so the test keeps its zero-false-positive property
+        if drop_wo:
+            drop_wo_probe = drop_wo.group("topic")
+            for drop_wo_lead in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "全部", "半分"):
+                if drop_wo_probe.startswith(drop_wo_lead) and len(drop_wo_probe) > len(drop_wo_lead):
+                    drop_wo_probe = drop_wo_probe[len(drop_wo_lead):]
+                    break
+            if drop_wo_probe != drop_wo.group("topic") and (drop_wo_probe + drop_wo.group("action")) in DROP_WO_COMPOSITE_FRAME_VERBS:
+                return None
         # subject+intransitive-compound steal (`雨降り始めた`/`子供泣き始めた` particle-less): the
         # surface really is subject+始める/すぎ compound, but the drop-wo frame splits inside the
         # compound (topic `雨降り`+`始めた`) and canonicalizes nonsense (`雨降りを始めた`). the

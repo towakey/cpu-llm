@@ -9685,6 +9685,50 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1221_saved_index)
 srv.knowledge_index.update(game1221_saved_knowledge)
+# #1222: kiru-compound stem registration — `食べ切った`/`使い切った`/`見切った`/`やり切った`
+# stem-split into inverted-event nonsense (`食べ切った` → `食べを切った` claims cutting food)
+# because 切った is a registered standalone transitive and the object frame segmente the
+# compound at the stem boundary; manner-led variants mangled worse (`たくさん食べ切った` →
+# `食べをたくさん切った`). registering the bare compounds in the intransitive stem-topic table
+# (same shape as the excess forms `食べ過ぎた`) keys them under the stem with verbatim echo —
+# the object of a completion is unstated in bare use, so the stem is the truthful topic
+import copy as _copy1222
+game1222_saved_index = _copy1222.deepcopy(dict(srv.experience_index))
+game1222_saved_knowledge = _copy1222.deepcopy(dict(srv.knowledge_index))
+game1222_results = []
+for game1222_w in (
+    "食べ切った",
+    "昨日食べ切った",
+    "使い切った",
+    "見切った",
+    "やり切った",
+    "昨日たくさん食べ切った",
+    "昨日ゆっくり使い切った",
+    "昨日パン切った",
+    "昨日食べきった",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1222_w)
+    game1222_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1222_saved_index)
+srv.knowledge_index.update(game1222_saved_knowledge)
+game1222_ok = all((
+    game1222_results[0] == {"食べ": ["食べ切った"]},
+    game1222_results[1] == {"食べ": ["昨日食べ切った"]},
+    game1222_results[2] == {"使い": ["使い切った"]},
+    game1222_results[3] == {"見": ["見切った"]},
+    game1222_results[4] == {"やり": ["やり切った"]},
+    game1222_results[5] == {"食べ": ["昨日たくさん食べ切った"]},
+    game1222_results[6] == {"使い": ["昨日ゆっくり使い切った"]},
+    game1222_results[7] == {"パン": ["昨日パンを切った"]},
+    game1222_results[8] == {"食べ": ["昨日食べきった"]},
+))
+assert isinstance(game1222_ok, bool)
+print("game1222_kiru_compound_stem_ok:", game1222_ok)
+
 game1221_ok = all((
     game1221_results[0] == {},
     game1221_results[1] == {},
@@ -21134,6 +21178,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1222_kiru_compound_stem_ok": game1222_ok,
     "game1221_completion_extent_manner_ok": game1221_ok,
     "game1220_desire_topic_strip_ok": game1220_ok,
     "game1219_sakujitsu_honjitsu_ok": game1219_ok,

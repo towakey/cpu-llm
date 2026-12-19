@@ -5722,21 +5722,29 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2116+game1221、全battery green(Saturday artifact除く)。
 - 境界: trailing countのcoverageはcount architectureがcomposite frameに届くまでhonest-None。`ゆっくり本を読み終わった`(明示object)は既存正解維持。
 
-## 2026-12-19 #1221: completion-compound extent+manner guards
-
-- 問い: scan 273-274で見つかったcomposite/occurrence frameのcompletion compound corruptionは修正できるか。
-- 発見: `昨日3ページ読み終わった`→junk key`3ページ`+nonsense surface`3ページを読み終わった`、`漫画3冊読み終わった`→`漫画3冊`、`全部読み終わった`→`全部を`nonsense insertion、`強く泳ぎ終わった`/`ゆっくり読み終わった`→junk key`強く泳ぎ`/`ゆっくり読み`——全てwrite-ack lying。composite frameのlazy topic captureにextent/manner認識がなく、occurrence frameがcompositeが拾えないintransitive型completion(`泳ぎ終わった`)のmanner fusionを引き継ぐ二層構造。
-- 設計: (1)composite frame topic derivationにleading quantity extent(`全部`/`半分`/`少し`+numeric+unit)とku-adverb strip追加——残りが空ならhonest-None(object未言及のため)、(2)trailing count(`漫画3冊`)はcount metadata非対応のためhonest-None化(stripは意味drop、保持はjunk key——どちらも不可)、(3)occurrence frameにleading manner-adverb guard——occurrence subjectは名詞でku-form adverb始まりはあり得ない構造判別。#1216 numeric guardと同じくhonest-None優位の設計。
-- 検証: event suite 2116+game1221、全battery green(Saturday artifact除く)。
-- 境界: trailing countのcoverageはcount architectureがcomposite frameに届くまでhonest-None。`ゆっくり本を読み終わった`(明示object)は既存正解維持。
-
 ## 2026-12-19 #1222: kiru-compound stem registration
 
 - 問い: scan 275で見つかったkiru-compound inverted-event corruptionは修正できるか。
 - 発見: `食べ切った`→`食べを切った`(食べ物を切ったという意味inversion)、`使い切った`→`使いを切った`、`見切った`/`やり切った`同型。manner-ledはさらにcanonical reorder mangling(`たくさん食べ切った`→`食べをたくさん切った`nonsense)。原因: 切ったはstandalone transitive登録で、object frameがcompound stem境界で誤segmentする。すぎ/過ごcompoundは`EVENT_INTRANSITIVE_ACTION_TOPICS`登録でstem-keyed verbatim正解——切っただけstandalone動詞と衝突する構造。`飲み切った`/`読み切った`/`書き切った`は既にhonest-Noneだった。
-- 設計: excess formと同型——bare completion compoundはobject未言及でstemがtruthful topic。7 stem(食べ/飲み/読み/見/書き/やり/使い)×切った/切りました/きった/きりましたをintransitive stem-topic tableに登録。intransitive frameのmanner prefix対応でmanner-led corruptionも無償closure(`たくさん食べ切った`→stem key verbatim)。drop-wo frameのconcatenation guardをfallthrough→hard rejectに変更——exact concatenationは常にbare compound artifactで、downstream object frameがstem+tailを再captureしてinverted eventを再生することが判明したため(composite-owned入力は上流で処理されるので無影響)。
+- 設計: excess formと同型——bare completion compoundはobject未言及でstemがtruthful topic。7 stem(食べ/飲み/読み/見/書き/やり/使い)×切った/切りました/きった/きりましたをintransitive stem-topic tableに登録。intransitive frameのmanner prefix対応でmanner-led corruptionも無償closure(`たくさん食べ切った`→stem key verbatim)。drop-wo frameのconcatenation guardをcomposite verb限定でhard reject化——初版は全guard setにhard rejectを適用したがbattery20がgame894 regressionを検出: objectless suru write(`提出した`)はconcatenationがstripされずdesign上fallthrough依存で、hard rejectがsuru frame到達を殺していた(pin lesson 8回目——fallthroughはload-bearing)。composite verbのみhard reject、plain drop-wo actionはfallthrough維持に精緻化。
 - 検証: event suite 2117+game1222、全battery green(Saturday artifact除く)。
-- 境界: quantity-led(`3枚食べ切った`)とnegative(`食べ切らなかった`)はhonest-None維持。明示object(`パンを食べ切った`)はcomposite frameの既存正解。`飲み切った`/`読み切った`/`書き切った`bareは引き続きhonest-None(upstream guard経由、corruptionではない)。
+- 境界: quantity-led(`3枚食べ切った`)とnegative(`食べ切らなかった`)はhonest-None維持。companion-led(`母と食べ切った`)は`母とを食べ切った`junk key+nonsense surfaceのpre-existing corruption(過ぎ/過ご家族共通——intransitive登録のexact-matchがcompanion prefixで外れobject frameがcapture)でbacklog。明示object(`パンを食べ切った`)はcomposite frameの既存正解。`飲み切った`/`読み切った`/`書き切った`bareは引き続きhonest-None(upstream guard経由、corruptionではない)。
+
+## 2026-12-19 #1223: redo/reread-compound stem registration
+
+- 問い: scan 276の直し/返しcompound dead zoneはcoverage化できるか。
+- 発見: `読み返した`/`やり直した`/`見直した`等のbare formは全てhonest-None(stem-split corruptionに対するguardは効いていたがcoverageなし)。kiru登録(#1222)と同じbare-compound shapeで、object未言及ならstemがtruthful topic——登録でdead zoneをcoverageに転換できる。忘れ/間違えfamilyは別の設計判断あり(backlog記載)。
+- 設計: 直し8 stem(読み/見/やり/書き/聞き/言い/かけ/作り)+返し2 stem(読み/聞き)をintransitive stem-topic tableに登録。明示object(`宿題やり直した`)はcomposite frameの既存正解と無衝突(exact-match registrationはbare formのみ)。manner-led(`たくさんやり直した`)もintransitive frame経由で無償開通。`書き直した`はupstream guardで引き続きhonest-None。
+- 検証: event suite 2118+game1223、全battery green(Saturday artifact除く)。
+- 境界: quantity-led(`2回やり直した`)はhonest-None維持。忘れ/間違えfamily(`やり忘れた`→`やりを忘れた`broken surface、`乗り間違えた`同型)は未修正のcorruptionだが、bare attitudinal compoundのpin設計(`聞き間違えた is None`pin)と整合させる設計判断が必要——backlog: object frameにexact-concatenation guardがなく composite hard-None前にcaptureする構造問題。
+
+## 2026-12-19 #1224: epistemic/manner lead-adverb strip extension
+
+- 問い: scan 280で見つかったepistemic/manner adverb fusion corruptionは修正できるか。
+- 発見: `昨日確か泳いだ`→junk key`確か`+nonsense surface`確かを泳いだ`、`まさか`/`無理やり`同型——write-ack lying。中央lead-adverb strip lexicon(EVENT_LEAD_ADVERB_RE)は偶然/つい/思わず/わざわざ等40+を所有するが漢字epistemic/manner adverb未登録だった。`たしか`/`きっと`/`わざと`はhonest-None、`確かに`/`さすがに`はに-formでstrip外れ正解——非対称は登録coverageのみ。
+- 設計: 確か/まさか/無理やり/無理矢理をlexicon追加——stripしてtruthful core(event発生、adverbはepistemic/manner nuance——既存40+件と同じnuance-drop設計)。central lexiconへの追加なので全frame無償compose。
+- 検証: event suite 2119+game1224、全battery green(Saturday artifact除く)。
+- 境界: adverb nuanceはsurface drop(偶然等と同じ既存設計、truthfulだがlossy)。`まさか`のcounterexpectation nuanceも同様にdrop。hiragana variant(`たしか`)はhonest-None維持。
 
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 

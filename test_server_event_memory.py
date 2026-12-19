@@ -10920,6 +10920,36 @@ game1258_ok = all((
 assert isinstance(game1258_ok, bool)
 print("game1258_redo_activity_pinflip_ok:", game1258_ok)
 
+# #1259: positive negative-polarity adverb strip — `昨日全然泳いだ`/`昨日あまりパンを食べた`
+# corrupted into junk keys (`全然`/`あまりパン`) with nonsense insertion (`全然を泳いだ`).
+# these words carry no positive-polarity meaning (emphatic-casual use), so stripping never
+# inverts truth. negative-ending inputs keep pinned scoped rejection (zenzen/amari pins)
+game1259_ok = all((
+    srv.parse_event_write("昨日全然泳いだ") == ("泳ぎ", "昨日泳いだ"),
+    srv.parse_event_write("昨日あまりパンを食べた") == ("パン", "昨日パンを食べた"),
+    srv.parse_event_write("昨日全く泳いだ") == ("泳ぎ", "昨日泳いだ"),
+    srv.parse_event_write("昨日ぜんぜん映画を見た") == ("映画", "昨日映画を見た"),
+    srv.parse_event_write("昨日全然泳がなかった") is None,
+    srv.parse_event_write("昨日あまり寝られなかった") is None,
+    srv.parse_event_write("昨日全然眠れなかった") is None,
+    srv.parse_event_write("昨日泳いだ") == ("泳ぎ", "昨日泳いだ"),
+))
+assert isinstance(game1259_ok, bool)
+print("game1259_positive_zenzen_strip_ok:", game1259_ok)
+
+# #1260: minimizer lead-adverb strip — `昨日たった10分泳いだ`/`昨日わずか10分泳いだ`
+# corrupted into junk keys (`たった`/`わずか`) with nonsense insertion (`たったを10分泳いだ`).
+# same class as ちょっと/ちゃんと: the minimizer scopes the quantity, never the topic —
+# stripping keeps event+duration truthful
+game1260_ok = all((
+    srv.parse_event_write("昨日たった10分泳いだ") == ("泳ぎ", "昨日10分泳いだ"),
+    srv.parse_event_write("昨日わずか10分泳いだ") == ("泳ぎ", "昨日10分泳いだ"),
+    srv.parse_event_write("昨日たった3回パンを食べた") == ("パン", "昨日パンを3回食べた"),
+    srv.parse_event_write("昨日ちょっと泳いだ") == ("泳ぎ", "昨日泳いだ"),
+))
+assert isinstance(game1260_ok, bool)
+print("game1260_minimizer_strip_ok:", game1260_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22491,6 +22521,8 @@ result = {
     "game1256_post_extraction_reguard_ok": game1256_ok,
     "game1257_su_verb_fragment_key_ok": game1257_ok,
     "game1258_redo_activity_pinflip_ok": game1258_ok,
+    "game1259_positive_zenzen_strip_ok": game1259_ok,
+    "game1260_minimizer_strip_ok": game1260_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -6020,6 +6020,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2190+game1258、全battery green(Saturday artifact除く)。
 - 境界: composite hard-reject/ren'yō frameは裸入力では発火しない構造(topic empty invalid)でexemption不要と判明。`母と泳ぎ直した`のren'yo reorder corruption(`泳ぎを母と直した`)は別frame経路で残存——adjunct+activity compoundの根修正はbacklog。
 
+## 2026-12-19 #1259: positive negative-polarity adverb strip
+
+- 問い: `昨日全然泳いだ`/`昨日あまりパンを食べた`のpositive入力はどう処理されるか。
+- 発見: junk key `全然`/`あまりパン`+nonsense insertion`全然を泳いだ`のwrite-ack lying corruption——object/bare両形でsystematic。negative scoped rejection(`全然泳がなかった`honest-None)はpinned deliberate design(zenzen_negative/amari_negative pins、scope inversion回避)で無関係。
+- 設計: negative-polarity adverb(全然/ぜんぜん/全く/まったく/あまり/あんまり)はpositive意味を持たない——positive使用はemphatic-casualで、stripしてもtruth inversionしない(既存てない-stripと同じ論理)。negative-ending inputはskipしpinned rejectionを保護。time prefix captureで`昨日`を保持。
+- 検証: event suite 2191+game1259、battery53 green(Saturday artifact除く)。pinned negative rejection 3件全維持。
+- 境界: infix positive strip(`パンを全然食べた`)は未対応——稀でobject frameが`パン`正索引するか未検証。positive`あまり`は非標準だがcorruptionよりtruthful coverageを選択。
+
+## 2026-12-19 #1260: minimizer lead-adverb strip
+
+- 問い: `昨日たった10分泳いだ`/`昨日わずか10分泳いだ`のminimizer数量修飾はどう処理されるか。
+- 発見: junk key `たった`/`わずか`+nonsense insertion`たったを10分泳いだ`のwrite-ack lying corruption——scan 419で発見。`ちょっと`/`ちゃんと`はlead-adverb strip machineryで正処理済みだったがminimizerが未登録。
+- 設計: EVENT_LEAD_ADVERB_REに`たった`/`わずか`追加のみ——minimizerはquantityをscopeしtopicを修飾しないため、stripでevent+duration truthful保持(`昨日10分泳いだ`)。existing machineryに無償乗せ。
+- 検証: event suite 2192+game1260、battery54 green(Saturday artifact除く)——battery53走行中の編集だったため両experimentをbattery54で合同検証。
+- 境界: `あと10分`等の残余時間表現はhonest-None継続。leading-counter object forms(`3枚パンを`)はcounter依存の不統一coverage gap——postposed形は全correct、canonical orderingsは概ね網羅。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

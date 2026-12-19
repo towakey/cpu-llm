@@ -12868,6 +12868,21 @@ game1350_favteach_bound_ok = srv.canonical_user_text("好きな食べ物は寿�
 print("game1350_favteach_ok:", game1350_favteach_ok)
 print("game1350_favteach_bound_ok:", game1350_favteach_bound_ok)
 
+#1351 verification confirmation-particle strip——`好きな食べ物は寿司かな？`のfalse denial closure。
+import copy as _copy1351
+game1351_saved_knowledge = _copy1351.deepcopy(dict(srv.knowledge_index))
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+game1351_a = post("好きな食べ物は寿司かな？")
+game1351_b = post("好きな食べ物はラーメンよね？")
+game1351_c = post("好きな食べ物は寿司だよね？")
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1351_saved_knowledge)
+game1351_ok = game1351_a.startswith("はい") and game1351_b.startswith("いいえ") and "寿司" in game1351_b and game1351_c.startswith("はい")
+game1351_bound_ok = srv.FACT_VERIFICATION_RE.fullmatch("誕生日は3月15日だっけ？").group("value") == "3月15日"
+print("game1351_verification_particle_ok:", game1351_ok)
+print("game1351_verification_particle_bound_ok:", game1351_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24514,6 +24529,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1351_verification_particle_ok": game1351_ok,
+    "game1351_verification_particle_bound_ok": game1351_bound_ok,
     "game1350_favteach_ok": game1350_favteach_ok,
     "game1350_favteach_bound_ok": game1350_favteach_bound_ok,
     "game1349_adjwh_ok": game1349_adjwh_ok,

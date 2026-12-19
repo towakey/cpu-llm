@@ -23,6 +23,7 @@
 - backlog: ASCII二重感嘆符`見た!!`honest-None——fullwidth`！！`はparseするがASCII double/mixedはwrapper何処かでreject。impl単体はparseするのでwrapper guard依存。honest-Noneでcorruptionではない(scan 576)
 - backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
+- #1351: verification confirmation-particle strip(`Xかな？`false denial closure、両極正解)。ai-chat idXXX
 - #1350: favorite を教えて query variant(FAVORITE_QUERY_RE拡張)。ai-chat idXXX
 - #1349: leading adjunct-wh future query strip(particle条件付き、game741 pin両立)。ai-chat id1209
 - #1348: leading-いつ future when-query strip(false denial closure)。ai-chat id1209

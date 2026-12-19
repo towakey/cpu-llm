@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1351 verification confirmation-particle strip
+
+scan 675の重大lying class closure——FACT_VERIFICATION_RE trailing stripにかな/かしら/だよね/よね/でしょ/でしょう/じゃん/っけ追加。e2e両極正解: `寿司かな？`→`はい、そうです。`、`ラーメンよね？`→`いいえ。好きな食べ物は寿司です。`。lazy value captureが最短優先のためstrip優先で正しく分割。#1295のだっけ修正(#1295)の系統的completion——confirmation particle family全体でverification両極正確に。battery113 green(#1350 validate)。
+
 ## 2026-12-17 scan 675 fact verification confirmation-particle corruption
 
 **重大lying class発見**——`好きな食べ物は寿司かな？`/`食べ物は寿司が好き？`→`いいえ。好きな食べ物は寿司です。`の自己矛盾(false denial+正しい値の同時提示)。root cause: FACT_VERIFICATION_REがconfirmation particles(かな/かしら/だよね/よね/でしょ/じゃん/っけ)をvalue captureに残すためexact membership失敗。#1295のだっけ修正と同classの未対応variant。#1351でstrip拡張実装予定——pin check済み(game1295両極設計と整合、書き込み側かな=self-directed musingは別経路で無関係)。memory記録のboth-polarities検証教訓が的中した形。

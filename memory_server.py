@@ -15225,7 +15225,7 @@ FACT_QUERY_RE = re.compile(
 FACT_FORGET_RE = re.compile(r"^(?P<name>[^をは？\s、。]{1,15}?)(?:(?:のこと|について)(?:は)?|のことを|を)忘れて(?:ください)?[。]?$")
 
 
-FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:だっけ|だったっけ)?(?:です)?(?:か|の)?[?？]$")
+FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:だったっけ|だっけ|かな|かしら|だよね|よね|でしょう|でしょ|じゃん|っけ)?(?:です)?(?:か|の)?[?？]$")
 VERIFICATION_INTERROGATIVE_RE = re.compile(r"何|なに|なん|どこ|いつ|どう|どんな|誰")
 
 

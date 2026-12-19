@@ -9447,6 +9447,42 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1210 relative-clause subject inversion guard。`母が作ったパンを食べた`→canonical
+# `作ったパンを母が食べた`(母が食べた=意味inversion)、`友達に借りた本を読んだ`→`友達に読んだ`
+# inversion、`駅で買ったパン`→adjunct再帰属——explicit-subject reorderが連体節のが/に/でを
+# main clauseと誤認するwrite-ack lying最悪class。が-segment内に過去verb+名詞+をの構造判別で
+# honest-None化——main clause subject(`母がパンを食べた`)はsegment内過去verbなしで保護、
+# 私/僕/俺は既存drop機構が正処理のためlookbehind除外。
+import copy as _copy1210
+game1210_saved_index = _copy1210.deepcopy(dict(srv.experience_index))
+game1210_saved_knowledge = _copy1210.deepcopy(dict(srv.knowledge_index))
+game1210_results = []
+for game1210_w in (
+    "昨日母が作ったパンを食べた",
+    "昨日友達に借りた本を読んだ",
+    "昨日自分で作ったパンを食べた",
+    "昨日駅で買ったパンを食べた",
+    "昨日私が作ったパンを食べた",
+    "昨日母がパンを食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1210_w)
+    game1210_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1210_saved_index)
+srv.knowledge_index.update(game1210_saved_knowledge)
+game1210_ok = all((
+    game1210_results[0] == {},
+    game1210_results[1] == {},
+    game1210_results[2] == {},
+    game1210_results[3] == {},
+    game1210_results[4] == {"作ったパン": ["昨日作ったパンを食べた"]},
+    game1210_results[5] == {"パン": ["昨日パンを母が食べた"]},
+))
+print("game1210_relative_inversion_guard_ok:", game1210_ok)
+
 #1209 duration+count double quantity guard。`2時間3回泳いだ`→fake count key`3回`+
 # nonsense insertion`3回を2時間泳いだ`、`2時間3回確認した`→junk key`3回確認`のwrite-ack
 # lying corruption——両量詞を保持するframe不在のためuniform honest-None化(count-first orderは
@@ -20680,6 +20716,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1210_relative_inversion_guard_ok": game1210_ok,
     "game1209_duration_count_double_ok": game1209_ok,
     "game1208_listetc_until_tsutsu_ok": game1208_ok,
     "game1207_concessive_cause_fusion_ok": game1207_ok,

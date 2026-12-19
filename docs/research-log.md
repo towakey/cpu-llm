@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1212: activity+ついで fusion guard
+
+- 問い: activity+ついで fusion(`散歩ついでにパンを買った`)をclosureできるか。
+- 発見: scan 224——`散歩ついでにパンを買った`→canonical`パンを散歩買った`(ついでに drop+activity動詞融合のnonsense surface——意味変更write-ack lying)、`買い物ついでに寄った`/`通勤ついでに寄った`→junk key`買い物ついで`/`通勤ついで`、`出張ついでに観光した`→suru frameでnon-corruption(不整合)。bare`ついでにパンを買った`はついでに clean dropでtruthful。
+- 設計: input guardでhonest-None化——purpose/errand adjunctを表現するframe不在。time strip probe(`^EVENT_TIME_PATTERN`除去後に`[noun]{2,10}(の)?ついでに`match)でbare`ついでに`を保護——time word末尾の日/朝/夜がnoun誤認されるfalse positiveを構造回避。
+- 検証: bools false 0(環境artifact除く)、全battery green。
+- 境界: ついでtruthful coverage化(main activity+errand両索引)は複文split設計級。`がてら`は元来honest-None。
+
 ## 2026-12-19 #1211: te-manner movement particle strip
 
 - 問い: te-manner movement fusion(`歩いて学校に行った`)をcoverage化できるか。

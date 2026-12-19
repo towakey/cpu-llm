@@ -4163,6 +4163,14 @@ def parse_event_write(content):
     # already drops safely — only third-person inversions corrupt
     if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()):
         return None
+    # activity+ついで fusion (`買い物ついでに寄った`/`散歩ついでにパンを買った`): the errand
+    # noun fuses into junk compound keys (`買い物ついで`) or worse — the object frame drops
+    # ついでに and fuses the activity into the verb surface (`パンを散歩買った` nonsense).
+    # no frame represents purpose/errand adjuncts — honest-None. bare ついでに (no leading
+    # noun) drops cleanly already; time words lead the input so the probe strips them first
+    tsuide_probe = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")[、は]?", "", content.strip())
+    if re.match(r"[ぁ-ん一-龯ァ-ヶ]{2,10}(?:の)?ついでに", tsuide_probe):
+        return None
     # duration+count double quantity (`2時間3回泳いだ`): no frame can host both quantities —
     # intransitive corrupts into a fake count topic key with nonsense を-insertion
     # (`3回を2時間泳いだ`), suru fuses count+stem into junk keys (`3回勉強`), and the object

@@ -9749,6 +9749,41 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1223_saved_index)
 srv.knowledge_index.update(game1223_saved_knowledge)
+# #1224: epistemic/manner lead-adverb strip extension — `昨日確か泳いだ`/`昨日まさか泳いだ`/
+# `昨日無理やり泳いだ` indexed under junk keys `確か`/`まさか`/`無理やり` with nonsense surfaces
+# (`確かを泳いだ` — write-ack lying, unreachable by `泳いだ？`). the central lead-adverb strip
+# lexicon (EVENT_LEAD_ADVERB_RE) already owned 偶然/つい/思わず/わざわざ but missed the kanji
+# epistemic/manner adverbs; adding them strips to the truthful core (event occurred — the
+# adverb is epistemic/manner nuance, same design as the existing 40+ members)
+import copy as _copy1224
+game1224_saved_index = _copy1224.deepcopy(dict(srv.experience_index))
+game1224_saved_knowledge = _copy1224.deepcopy(dict(srv.knowledge_index))
+game1224_results = []
+for game1224_w in (
+    "昨日確か泳いだ",
+    "確か泳いだ",
+    "昨日まさか泳いだ",
+    "昨日無理やり泳いだ",
+    "昨日偶然泳いだ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1224_w)
+    game1224_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1224_saved_index)
+srv.knowledge_index.update(game1224_saved_knowledge)
+game1224_ok = all((
+    game1224_results[0] == {"泳ぎ": ["昨日泳いだ"]},
+    game1224_results[1] == {"泳ぎ": ["泳いだ"]},
+    game1224_results[2] == {"泳ぎ": ["昨日泳いだ"]},
+    game1224_results[3] == {"泳ぎ": ["昨日泳いだ"]},
+    game1224_results[4] == {"泳ぎ": ["昨日泳いだ"]},
+))
+assert isinstance(game1224_ok, bool)
+print("game1224_epistemic_lead_adverb_ok:", game1224_ok)
+
 game1223_ok = all((
     game1223_results[0] == {"読み": ["読み返した"]},
     game1223_results[1] == {"読み": ["昨日読み返した"]},
@@ -21227,6 +21262,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1224_epistemic_lead_adverb_ok": game1224_ok,
     "game1223_redo_compound_stem_ok": game1223_ok,
     "game1222_kiru_compound_stem_ok": game1222_ok,
     "game1221_completion_extent_manner_ok": game1221_ok,

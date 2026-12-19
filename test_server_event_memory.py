@@ -12862,6 +12862,12 @@ game1349_adjwh_bare_ok = srv.parse_future_yesno_plan_query("誰と行く？") is
 print("game1349_adjwh_ok:", game1349_adjwh_ok)
 print("game1349_adjwh_bare_ok:", game1349_adjwh_bare_ok)
 
+#1350 favorite を教えて query——`好きな食べ物を教えて`のfallback closure。
+game1350_favteach_ok = srv.canonical_user_text("好きな食べ物を教えて") == "好きな食べ物は？" and srv.canonical_user_text("好きな食べ物のこと教えて") == "好きな食べ物は？"
+game1350_favteach_bound_ok = srv.canonical_user_text("好きな食べ物は寿司です") == "好きな食べ物は寿司です。"
+print("game1350_favteach_ok:", game1350_favteach_ok)
+print("game1350_favteach_bound_ok:", game1350_favteach_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24508,6 +24514,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1350_favteach_ok": game1350_favteach_ok,
+    "game1350_favteach_bound_ok": game1350_favteach_bound_ok,
     "game1349_adjwh_ok": game1349_adjwh_ok,
     "game1349_adjwh_bare_ok": game1349_adjwh_bare_ok,
     "game1348_itsu_future_ok": game1348_itsu_future_ok,

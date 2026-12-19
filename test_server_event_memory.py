@@ -9621,6 +9621,57 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1219_saved_index)
 srv.knowledge_index.update(game1219_saved_knowledge)
+# #1220: desire/nakya-frame topic strip extension — `明日強く泳ぎたい`/`明日楽しく泳ぎたい`/`明日強く泳がなきゃ` indexed
+# under junk keys `強く`/`楽しく`, `明日3ページ読みたい`/`明日2杯飲みたい` under `3ページ`/`2杯`
+# (write-ack lying: unreachable by `泳ぎたい？`). the desire topic derivation strips leading
+# manner adverbs from a closed list that predated the #1213 ku-adverb lexicon and had no
+# numeric-quantity strip at all — extents/manners can never be the wish's topic; surface
+# stays verbatim, only topic derivation strips
+import copy as _copy1220
+game1220_saved_index = _copy1220.deepcopy(dict(srv.experience_index))
+game1220_saved_knowledge = _copy1220.deepcopy(dict(srv.knowledge_index))
+game1220_results = []
+for game1220_w in (
+    "明日強く泳ぎたい",
+    "明日楽しく泳ぎたい",
+    "明日3ページ読みたい",
+    "明日2杯飲みたい",
+    "明日激しく走りたい",
+    "明日泳ぎたい",
+    "明日映画を見たい",
+    "明日早く寝たい",
+    "明日優しく話したい",
+    "明日強く泳がなきゃ",
+    "明日楽しく泳がなきゃ",
+    "明日3ページ読まなきゃ",
+    "明日2杯飲まなきゃ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1220_w)
+    game1220_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1220_saved_index)
+srv.knowledge_index.update(game1220_saved_knowledge)
+game1220_ok = all((
+    game1220_results[0] == {"泳ぎ": ["明日強く泳ぎたい"]},
+    game1220_results[1] == {"泳ぎ": ["明日楽しく泳ぎたい"]},
+    game1220_results[2] == {"読み": ["明日3ページ読みたい"]},
+    game1220_results[3] == {"飲み": ["明日2杯飲みたい"]},
+    game1220_results[4] == {"走り": ["明日激しく走りたい"]},
+    game1220_results[5] == {"泳ぎ": ["明日泳ぎたい"]},
+    game1220_results[6] == {"映画": ["明日映画を見たい"]},
+    game1220_results[7] == {"寝": ["明日早く寝たい"]},
+    game1220_results[8] == {"話し": ["明日優しく話したい"]},
+    game1220_results[9] == {"泳ぎ": ["明日強く泳がなきゃ"]},
+    game1220_results[10] == {"泳ぎ": ["明日楽しく泳がなきゃ"]},
+    game1220_results[11] == {"読み": ["明日3ページ読まなきゃ"]},
+    game1220_results[12] == {"飲み": ["明日2杯飲まなきゃ"]},
+))
+assert isinstance(game1220_ok, bool)
+print("game1220_desire_topic_strip_ok:", game1220_ok)
+
 game1219_ok = all((
     game1219_results[0] == {"泳ぎ": ["昨日泳いだ"]},
     game1219_results[1] == {"映画": ["昨日映画を見た"]},
@@ -21037,6 +21088,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1220_desire_topic_strip_ok": game1220_ok,
     "game1219_sakujitsu_honjitsu_ok": game1219_ok,
     "game1217_ordering_guard_ok": game1217_ok,
     "game1216_reading_counter_negative_guard_ok": game1216_ok,

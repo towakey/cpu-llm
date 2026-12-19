@@ -5417,6 +5417,7 @@ def _parse_event_write_impl(content):
         # frame, so honest-None beats corruption. narrow unit set keeps real noun topics safe
         if occurrence and re.search(r"[0-9０-９]+(?:kg|キロ|キログラム|g|グラム|点|cm|センチ|m|メートル|歳|倍)$", occurrence_topic):
             occurrence = None
+
     if occurrence:
         # leading place adjunct (`コンビニで荷物が届いた`): で is not in the topic charset's
         # exclusion set, so the place fuses into the topic and the memory indexes under a key
@@ -5846,10 +5847,17 @@ def _parse_event_write_impl(content):
         # was the whole object the stem is the topic. keeping it would be strictly worse:
         # a slightly-wrong topic beats an unreachable memory
         if obj is not None:
-            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超"):
+            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく", "寒く", "暑く", "暖かく", "温かく", "涼しく", "一瞬"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
+        # numeric-quantity fusion (`3ページ読みたい`/`2杯飲みたい` → topic `3ページ`): the
+        # extent can never be the wish's topic — strip the leading quantity so the stem
+        # or remaining object noun derivations own it
+        if obj is not None:
+            qty_m = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ)", obj)
+            if qty_m:
+                obj = obj[len(qty_m.group(0)):] or None
         # correction/reconsideration openers fuse the same way (`やっぱり温泉行きたい` → topic
         # `やっぱり温泉`): the cancel path strips these upstream but the positive write frame
         # does not, so the restated wish lands under a non-word key — unreachable by its own
@@ -5934,10 +5942,17 @@ def _parse_event_write_impl(content):
         # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
         # because `早く` would have become the topic; stripped, the verbatim surface is fine)
         if obj is not None:
-            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超"):
+            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく", "寒く", "暑く", "暖かく", "温かく", "涼しく", "一瞬"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
+
+        # numeric-quantity fusion (`3ページ読まなきゃ`/`2杯飲まなきゃ` → topic `3ページ`):
+        # the extent can never be the obligation's topic — strip so the stem owns it
+        if obj is not None:
+            qty_m = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ)", obj)
+            if qty_m:
+                obj = obj[len(qty_m.group(0)):] or None
         # companion/attributive fusion — the object capture binds EVERY pre-object adjunct:
         # `友達と沖縄行きたい` → topic `友達と沖縄`, `新しい靴買いたい` → topic `新しい靴`,
         # all unreachable by the natural query while the write acks (write-ack lying class).

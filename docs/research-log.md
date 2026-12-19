@@ -5706,6 +5706,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2114+game1219、全battery green(Saturday artifact 6件除く)。
 - 境界: 他のformal variant(みょうにち/一昨昨日/先々日)は低頻度で未対応——同パターンで容易に追加可能。
 
+## 2026-12-19 #1220: desire-frame topic strip extension
+
+- 問い: scan 271-272で見つかったdesire/nakya frame junk-key classは修正できるか。
+- 発見: `明日強く泳ぎたい`→junk key`強く`、`明日楽しく泳ぎたい`→`楽しく`、`明日3ページ読みたい`→`3ページ`、`明日2杯飲みたい`→`2杯`——全てwrite-ack lying(ackするが`泳ぎたい？`等の自然queryから到達不能)。desire frameのtopic derivationはleading manner adverbを閉listでstripする設計だが、list作成が#1213 ku-adverb lexicon拡張より前で、`早く`/`たくさん`はstripされるのに`強く`/`楽しく`は素通しの非対称。numeric quantityのstripは不存在だった。
+- 設計: strip listに#1213 ku-adverb 22件+一瞬+遅くを追加し、numeric+unit prefixのstrip regexを新設——desire/nakya両frameに同構造で適用(nakya側もscan 272で同corruption確認:`強く泳がなきゃ`→junk key`強く`)。volitional/plan frame(`泳ごう`/`泳ぐつもり`/`泳ぐ予定`)はshared normalizationで既に正解——frame間のstrip list重複設計そのものが波及を生む構造。extent/mannerはwishのtopicになり得ないためtopic derivationのみstrip——surfaceはverbatim維持。#1213/#1216のlexicon拡張が下流frameに波及する典型例で、lexicon拡張時は派生strip listの連鎖確認が必要。
+- 検証: event suite 2115+game1220、全battery green(Saturday artifact 6件除く)。
+- 境界: 開放class ku-adverbはlist限界あり(非登録adverbは従来通りfusion)。object desire(`楽しく映画を見たい`)はhonest-None維持。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

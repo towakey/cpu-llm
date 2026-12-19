@@ -9572,6 +9572,42 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1216_saved_index)
 srv.knowledge_index.update(game1216_saved_knowledge)
+# #1217: place+quantity+companion ordering guard — `計測館で2時間母とパンを食べた` fused junk
+# key `母とパン` with every adjunct misplaced (write-ack lying). the object frame segments
+# companion only before the quantity, so this one ordering of the seven possible permutations
+# corrupts; the other six canonicalize correctly and japanese adjunct order is free, so
+# honest fallback beats marginal single-permutation coverage
+import copy as _copy1217
+game1217_saved_index = _copy1217.deepcopy(dict(srv.experience_index))
+game1217_saved_knowledge = _copy1217.deepcopy(dict(srv.knowledge_index))
+game1217_results = []
+for game1217_w in (
+    "昨日計測館で2時間母とパンを食べた",
+    "昨日計測館で2時間母と映画を見た",
+    "昨日計測館で3ページ母と本を読んだ",
+    "昨日計測館で母と2時間パンを食べた",
+    "昨日2時間計測館で母とパンを食べた",
+    "昨日母と計測館で2時間パンを食べた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1217_w)
+    game1217_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1217_saved_index)
+srv.knowledge_index.update(game1217_saved_knowledge)
+game1217_ok = all((
+    game1217_results[0] == {},
+    game1217_results[1] == {},
+    game1217_results[2] == {},
+    game1217_results[3] == {"パン": ["昨日パンを母と計測館で2時間食べた"], "母": ["昨日パンを母と計測館で2時間食べた"], "計測館": ["昨日パンを母と計測館で2時間食べた"]},
+    game1217_results[4] == {"パン": ["昨日パンを母と計測館で2時間食べた"], "母": ["昨日パンを母と計測館で2時間食べた"], "計測館": ["昨日パンを母と計測館で2時間食べた"]},
+    game1217_results[5] == {"パン": ["昨日パンを母と計測館で2時間食べた"], "母": ["昨日パンを母と計測館で2時間食べた"], "計測館": ["昨日パンを母と計測館で2時間食べた"]},
+))
+assert isinstance(game1217_ok, bool)
+print("game1217_ordering_guard_ok:", game1217_ok)
+
 game1216_ok = all((
     game1216_results[0] == {"読み": ["昨日3ページ読んだ"]},
     game1216_results[1] == {"読み": ["昨日10ページ読んだ"]},
@@ -20966,6 +21002,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1217_ordering_guard_ok": game1217_ok,
     "game1216_reading_counter_negative_guard_ok": game1216_ok,
     "game1215_connective_chain_guard_ok": game1215_ok,
     "game1214_temporal_tari_inversion_guard_ok": game1214_ok,

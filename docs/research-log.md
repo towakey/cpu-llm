@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1217: place+quantity+companion ordering guard
+
+- 問い: scan 254-256で見つかったadjunct ordering corruptionはguardできるか。
+- 発見: `計測館で2時間母とパンを食べた`→junk key`母とパン`+adjunct全misplacement(`昨日母とパンを計測館で2時間食べた`)のwrite-ack lying。object frameのadjunct slotはcompanionをquantityの前でのみsegmentするため、place+で quantity companion+と object+をの語順のみがcorruption化——7通りのpermutationのうち他6通りは全てcanonical正解(`母と2時間`/`2時間母と`/`母と計測館で2時間`等全て`パンを母と計測館で2時間食べた`へ正規化)。
+- 設計: input guardでhonest-None化——`[place]で[quantity][companion]と[noun]を`のadjacencyをreject。日本語adjunct語順は自由で残り6通りが全て開通しているため、単一permutationのmarginal coverageよりuniform honest-Noneを優先(consistent design判断)。
+- 検証: event suite 2112+game1217、全battery green(Saturday artifact 6件除く)。
+- 境界: 真の対応はcompanion slotをquantity後にも許すregex拡張だが、object frame regexのblast radiusが広く(reorder normalize全体)、low frequency orderingのため見送り。
+
 ## 2026-12-19 #1216: reading-counter coverage + negative numeric-quantity steal guard
 
 - 問い: scan 248で見つかったcounter corruption 2件は修正できるか。

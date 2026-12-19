@@ -4180,6 +4180,13 @@ def parse_event_write(content):
     # already drops safely — only third-person inversions corrupt
     if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()):
         return None
+    # place+quantity+companion ordering steal (`計測館で2時間母とパンを食べた`): the object
+    # frame adjunct slots segment companion only before the quantity, so this one ordering
+    # fuses junk keys (`母とパン`) and misplaces every adjunct — the other six orderings of
+    # the same adjuncts canonicalize correctly, and japanese adjunct order is free enough
+    # that honest fallback beats marginal coverage of a single permutation
+    if re.search(r"[^をはがにへ、。]{1,10}で(?:" + EVENT_QUANTITY_CORE + r")" + EVENT_COMPANION_CORE + r"と[^をはがにへ、。]{1,15}を", content.strip()):
+        return None
     # punctuation-less connective chain (`泳いだでも映画を見た`/`泳いだそして映画を見た`):
     # the object frame fuses across the clause boundary into catastrophic mangles
     # (`いだでも映画` key + broken `泳見た` surface) or adjunct-swallowing reorder

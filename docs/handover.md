@@ -22,6 +22,7 @@
 - #1306: daypart connector形——`昨日の夜映画を見た`coverage化(day-scope canonical化設計に整合)。ai-chat #1306/id1191
 - #1313: generic-fact bare-value訂正——`いや、58kg`/`いや、5月4日`が無効だった2層bug(tracking rot第3instance+date guard blanket reject)をclosure。ai-chat #1313/idXXX
 - #1312: superlative-lead favorite key——`一番好きな食べ物は寿司`のjunk key write-ack lying closure。ai-chat #1312/idXXX
+- backlog: stative ongoing facts——`猫を飼ってる`/`車を持ってる`/`東京に住んでる`がhonest-None(scan 535)。durable stateはepisodic frameに乗らずfact systemにもkey設計が無い。高頻度classでdesign級
 - backlog: `一番泳いだ`degree adverb insertion corruption——`一番を取った`legit object useと衝突、rare inputでdefer。scan 530
 - #1311: scalar measurement restatement——`体重は60kg`+`58kg`併存をreplacement化(measurementはscalar、favorites additive無傷)。ai-chat #1311/id1194
 - #1310: obligation register variants——`ないとダメ`/`ねば(ならない)`のhonest-None coverage gapを意味同一collapseでclosure。ai-chat #1310/id1194

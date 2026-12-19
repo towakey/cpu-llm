@@ -13751,6 +13751,29 @@ game1389_ok = all((
     "泳いでた" not in game1389_plain,
 ))
 
+# game1390: future movement-object chain — `明日計測館に行って映画を見る` was rejected by the
+# chain parser's future guard, then fell through to the generic object-future frame which
+# mangled it into junk key `行って映画` + reordered nonsense surface (corruption). future chains
+# now canonicalize with 予定; final-clause plan entailment uses the を boundary (pin lesson 21)
+import copy as _copy1390
+game1390_saved_index = _copy1390.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1390_write = srv.parse_event_write("明日計測館に行って映画を見る")
+game1390_past = srv.parse_event_write("昨日計測館に行って映画を見た")
+post("明日計測館に行って映画を見る")
+game1390_query = post("見る？")
+game1390_where = post("明日どこ行く？")
+game1390_unrelated = post("泳ぐ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1390_saved_index)
+game1390_ok = all((
+    game1390_write == ("計測館", "明日計測館に行って映画を見る予定"),
+    game1390_past == ("計測館", "昨日計測館に行って映画を見た"),
+    game1390_query == "はい。明日計測館に行って映画を見る予定。",
+    game1390_where == "明日計測館に行って映画を見る予定。",
+    "予定は覚えていません" in game1390_unrelated,
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25424,6 +25447,7 @@ result = {
     "game1386_aspectual_entailment_ok": game1386_ok,
     "game1387_movement_chain_where_ok": game1387_ok,
     "game1389_bare_progressive_query_ok": game1389_ok,
+    "game1390_future_movement_chain_ok": game1390_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1390 future movement-object chain corruption closure
+
+scan 899探索中に発見: `明日計測館に行って映画を見る`がchain parserのfuture guardで意図的rejectされた後、generic object-future frameへfallthroughし**junk key`行って映画`+reorder nonsense surface`明日行って映画を計測館に見る予定`でwrite ack**——write-ack corruption(past chainは正しくparse、intransitive finalはhonest-Noneでobject finalのみcorruption)。修正2層: (1)chain regex action endingをfuture forms(る/ます)拡張+future canonical `予定`suffix追加でcoverage化——write key両topic正索引、`明日の予定は？`/`明日どこ行く？`echo開通。(2)final-clause plan entailment——movement-object chainはaction がsurface ENDにあり#1381のmid-chain te machinery非対応だったため`を`boundary付きendswith追加(pin lesson 21: 思い出すcollision回避でcompoundはを直接前置しない)。`見る？`echo開通、unrelated denial/standalone movement/regular future全無退行。
+
 ## 2026-12-19 scan 893-898 収束確認
 
 scan 893: discourse anaphora——`いつだっけ？`開通、`それはいつ？`/`どうだった？`/`他には？`はdiscourse machinery design級。scan 894: fuzz 120 random inputs zero errors/crash。scan 895: persistence across restart正解。scan 896: honorific(decision/expectation/benefactive)全て正解かhonest境界——`ご覧`三人称保守的正解、`見てもらった`echo正解。scan 897: numeric/time edge全正解(1時間半/composite 165分conversion/15時半/10回)。scan 898: eval×aspectual compose、chain verb-change訂正はdocumented semantic ambiguity、dated chain query reconsolidation正解。**全vein収束——新規corruption/lying class発見ゼロ、残件は全てdocumented design級boundary**。

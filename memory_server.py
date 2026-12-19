@@ -3545,7 +3545,7 @@ EVENT_MOVEMENT_OBJECT_CHAIN_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました|る|ます))(?:よね|よ|ね|の)?。?$"
 )
 
 
@@ -3657,8 +3657,12 @@ def parse_movement_object_chain_write(normalized):
     if not match:
         return None
     time_word = match.group("time") or ""
-    if time_word and is_future_time_word(time_word):
-        return None
+    # future movement-object chains (`明日計測館に行って映画を見る`) were rejected here, but the
+    # input then fell through to the generic object-future frame which mangled it into a junk
+    # `行って映画` key + reordered nonsense surface — corruption, not honest rejection. future
+    # chains canonicalize with the 予定 suffix exactly like object future chains (#1381); the
+    # visit half of the plan is keyed under the destination either way (#1390)
+    future_chain = bool(time_word and is_future_time_word(time_word))
     topic = match.group("topic")
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
         return None
@@ -3676,6 +3680,7 @@ def parse_movement_object_chain_write(normalized):
         + match.group("object")
         + "を"
         + match.group("action")
+        + ("予定" if future_chain else "")
     )
     return topic, event
 
@@ -16740,6 +16745,14 @@ class Handler(BaseHTTPRequestHandler):
                                     if re.search(re.escape(yn_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", yn_event_rest):
                                         yn_chain_hit = True
                                         break
+                            # movement-object chain final clause (#1390): `明日計測館に行って映画を
+                            # 見る予定` carries the object action at the surface END, not as a mid-chain
+                            # te-form — the extraction path expects simpler surfaces and misses it.
+                            # the を immediately before the verb is the clause boundary (pin lesson
+                            # 21: bare endswith collides with compound verbs sharing the suffix —
+                            # 思い出す never takes を directly before 出す in a real object chain)
+                            if not yn_chain_hit and re.search(r"を" + re.escape(yn_verb) + r"(?:ます)?予定$", yn_event_rest):
+                                yn_chain_hit = True
                             # fused existence verbs (`ミーティングある？`): the real question is
                             # whether a plan for the noun exists — copula-plan surfaces carry no
                             # ある, so the full fused stem never matches and every copula plan is

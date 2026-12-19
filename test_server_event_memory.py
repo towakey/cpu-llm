@@ -12947,9 +12947,12 @@ game1357_a = post("泳いだっけ〜？")
 game1357_b = post("泳いだ？？")
 game1357_c = post("泳いだのかなぁ？")
 game1357_d = post("泳いだよね〜？")
+game1357_e = post("泳いだの？！")
+game1357_f = post("泳いだ？！")
+game1357_g = post("泳いだの！？")
 srv.experience_index.clear()
 srv.experience_index.update(game1357_saved_index)
-game1357_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1357_a, game1357_b, game1357_c, game1357_d))
+game1357_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1357_a, game1357_b, game1357_c, game1357_d, game1357_e, game1357_f, game1357_g))
 print("game1357_query_noise_ok:", game1357_ok)
 
 game1228_ok = all((

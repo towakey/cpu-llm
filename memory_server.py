@@ -16070,6 +16070,10 @@ class Handler(BaseHTTPRequestHandler):
                     c = re.sub(r"[?？][!！]+$", "？", c)
                     c = re.sub(r"[!！][?？]+$", "？", c)
                     c = re.sub(r"(?:[~〜ぁ]{1,2})(?=[?？]$)", "", c)
+                    # upstream sentence-end conversion maps ！→。 before this point, so mixed
+                    # punctuation (`泳いだの？！`) arrives as `泳いだの？。` — the exclamation
+                    # class above can never fire. collapse the post-conversion artifact here
+                    c = re.sub(r"([?？])[。]+$", "\\1", c)
                     # query-shaped input (ends with ？or recall suffixes — writes never do) gets
                     # noise/interjection stripping at entry: every downstream query parser keys off
                     # c, and unstripped noise either blocks the match or fuses into the topic —

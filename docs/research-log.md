@@ -6529,7 +6529,7 @@ scan 700 query noise variants——#1357としてclosure。scan 701 write noise 
 
 ## 2026-12-17 #1357 query noise normalization
 
-scan 700で**moderate frequency casual input class発見**——`泳いだっけ〜？`/`泳いだ？？`/`泳いだのかなぁ？`/`泳いだよね〜？`がfact-shaped denial(`Xについてはまだ知りません`)——noise charsがquery particleとquestion markの間に入ると全query patternをblockしfact pathがgarbage topic化するlying-ish class。初版casual_structured実装はdispatch順で不発(fact pathが先取)——**input-level normalization層(`c`代入直後)が正しい実装場所**と判明。double/mixed punctuation collapse+pre-question noise stripで4形開通。残件: `泳いだの？！`mixed punctuationはwrite/query shape分類がraw content依存でdeep層——低頻度のためpartial受入で正直記録。final question markは絶対stripしない(query→write inversion pin class)。
+scan 700で**moderate frequency casual input class発見**——`泳いだっけ〜？`/`泳いだ？？`/`泳いだのかなぁ？`/`泳いだよね〜？`がfact-shaped denial(`Xについてはまだ知りません`)——noise charsがquery particleとquestion markの間に入ると全query patternをblockしfact pathがgarbage topic化するlying-ish class。初版casual_structured実装はdispatch順で不発(fact pathが先取)——**input-level normalization層(`c`代入直後)が正しい実装場所**と判明。double/mixed punctuation collapse+pre-question noise stripで4形開通。mixed punctuation残件は**上流の文終端変換(！→。)が正規化より先に走る**ことが真因と特定し`？。`collapse追加でclosure(`泳いだの？！`/`泳いだ？！`/`泳いだの！？`全開通)。patch scriptの`\1`backreference escape事故(制御文字化)も検出修正——heredoc patchは2層escapeに注意。final question markは絶対stripしない(query→write inversion pin class)。
 
 ## 2026-12-17 scan 698-699 passive/health saturation
 

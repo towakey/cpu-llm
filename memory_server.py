@@ -1370,6 +1370,9 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     # (`乗り過ご`/`乗り遅れ` — write-ack lying, unreachable by any natural query) or the
     # inversion guard hard-rejected into honest-None. topics are the masu-stem nouns, echo
     # stays verbatim-truthful
+    "会った": "会い", "会いました": "会い",
+    "撮った": "撮り", "撮りました": "撮り",
+    "開けた": "開け", "開けました": "開け",
     "乗り換えた": "乗り換え", "乗り換えました": "乗り換え",
     "着替えた": "着替え", "着替えました": "着替え",
     "寝過ごした": "寝過ごし", "寝過ごしました": "寝過ごし",

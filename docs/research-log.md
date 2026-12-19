@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1371 bare-query reverse extraction entries
+
+#1370の残件——`会った？`/`撮った？`/`開けた？`はscan候補生成以前にquery-side reverse extractionが失敗していた。原因特定: EVENT_INTRANSITIVE_ACTION_TOPICS(1414 entriesのcurated catch-all、nameはintransitiveだが実際はquery reverse extraction汎用table)に該当動詞のentry無し——`読んだ`/`書いた`/`買った`/`閉めた`は登録済みで開通していた構造。3動詞6 forms追加で開通、absent denial保持。battery139 green(#1370 validated)。
+
 ## 2026-12-19 #1370 godan bare-verb query coverage — forward euphony scan
 
 #1368のichidan/す-godan coverageをgodan全般へ拡張——documented「godan euphony reverse-mapping不可能」はindex key逆引きの話で、**forward生成はdeterministic**と判明: stem尾かなからた-form alterationを生成(い/ち/り→っ、き/ぎ→い、み/び/に→ん、行く不規則は行っspecial case)しscan候補に追加——nonexistent formはsurfaceに出現しないためovergeneration安全。`読んだ？`/`書いた？`/`帰った？`/`買った？`/`行った？`/`洗った？`開通(最高頻度日常動詞)。pin audit: negative memory(`読んでない`/`行かなかった`)surfaceはpositive scan formを含まずpre-existing negative path非干渉、exact-string pinsは`in` checkかnegative応答で両立。`会った`/`撮った`はupstream verb lexicon層の別gap(documented)。

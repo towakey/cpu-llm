@@ -14357,6 +14357,19 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         for bare_te in bare_te_forms:
             if re.search(re.escape(bare_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", bare_event_rest):
                 return True
+        # nagara subordinate clause (`走りながら音楽を聞いた` stored, `走った？` queried) — the
+        # nagara clause asserts its action as strongly as the main clause. the surface uses the
+        # MASU stem, so reverse-generate from the た-form capture with safe overgeneration
+        # (っ←り/ち/い, ん←み/び/に, い←き/ぎ — nonexistent stems never match a surface)
+        nagara_stems = set()
+        if bare_base.endswith(("っ", "ん", "い")):
+            reverse_tails = {"っ": "りちい", "ん": "みびに", "い": "きぎ"}[bare_base[-1]]
+            for reverse_tail in reverse_tails:
+                nagara_stems.add(bare_base[:-1] + reverse_tail)
+        nagara_stems.add(bare_base)
+        for nagara_stem in nagara_stems:
+            if nagara_stem + "ながら" in bare_event_rest:
+                return True
     # movement-clause entailment, same design as the object clause above: `昨日計測館に
     # 行って映画を見た` stores the destination visit in its first clause, so `昨日計測館に
     # 行った？` must not be denied — the surface verbatim-contains `計測館に行` and the echo
@@ -16889,6 +16902,10 @@ class Handler(BaseHTTPRequestHandler):
                             # alteration; the lookahead excludes progressive/state tails
                             # (てる/ている/てない/てた — pinned aspect distinction, lesson 16)
                             bare_te_variants = bare_verb_te_variants(event_topic)
+                            # nagara subordinate-clause entailment (scan 817): 走りながら聞いた
+                            # asserts running — scan variants are masu-stem based, so the
+                            # subordinate form is a direct concatenation
+                            bare_te_variants.add(event_topic + "ながら")
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):

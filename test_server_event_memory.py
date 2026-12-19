@@ -13450,6 +13450,24 @@ game1377_ok = all((
 ))
 print("game1377_te_chain_entailment_ok:", game1377_ok)
 
+#1378 nagara subordinate-clause entailment。
+import copy as _copy1378
+game1378_saved_index = _copy1378.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日走りながら音楽を聞いた")
+game1378_a = post("走った？")
+game1378_b = post("聞いた？")
+srv.experience_index.clear()
+game1378_c = post("走った？")
+srv.experience_index.clear()
+srv.experience_index.update(game1378_saved_index)
+game1378_ok = all((
+    game1378_a.startswith("昨日走りながら音楽を聞いた"),
+    game1378_b.startswith("昨日走りながら音楽を聞いた"),
+    "覚えていません" in game1378_c,
+))
+print("game1378_nagara_entailment_ok:", game1378_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25112,6 +25130,7 @@ result = {
     "game1375_generative_negative_pairs_ok": game1375_ok,
     "game1376_ichidan_negative_overgen_ok": game1376_ok,
     "game1377_te_chain_entailment_ok": game1377_ok,
+    "game1378_nagara_entailment_ok": game1378_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

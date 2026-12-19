@@ -7519,7 +7519,7 @@ def bare_multi_delete(count):
     return "delete_events", selected
 
 
-BARE_FOLLOWUP_QUERY_RE = re.compile(r"^(?P<kind>いつ|誰と|だれと|どこで|どこに|どこへ)(?P<verb>[^？?\s]{1,12}?)(?:の|ん)?(?:っけ)?[?？]?$")
+BARE_FOLLOWUP_QUERY_RE = re.compile(r"^(?P<kind>いつ|誰と|だれと|どこで|どこに|どこへ|何を|なにを|何回|なんかい|何時)(?P<verb>[^？?\s]{1,12}?)(?:の|ん)?(?:っけ)?[?？]?$")
 
 
 def resolve_bare_followup_query(content):
@@ -7543,6 +7543,10 @@ def resolve_bare_followup_query(content):
     verb = match.group("verb")
     stem = re.sub(r"(?:ました|ませんでした|ます|んだ|なかった|ない|た|る)$", "", verb)
     if not stem or len(stem) > 6:
+        return None
+    # `何をした？`/`なにをする？` are activity questions routed by their own machinery —
+    # the suru stem would also false-match every suru-event here
+    if match.group("kind") in ("何を", "なにを") and stem in ("し", "さ"):
         return None
     endings = ("なかった", "ませんでした", "ました", "る予定", "た", "る", "ます", "した")
     candidates = []

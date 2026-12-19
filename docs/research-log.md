@@ -6433,6 +6433,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 実装: 新kind`adjunct_fix`——object eventはを-split+head chain処理、intransitiveはbare_action_for_eventでaction tailを特定しhead chain処理。
 - 検証: probe 6形(intr/obj replace、intr add、composite place保持、place add/replace全正解)+noise guard(`いや、そうで`無効維持)、suite全game既知artifact 4件以外pass、event suite+game1315、battery85で検証予定。
 
+## 2026-12-19 #1316: wh-object followup
+
+- 発見: scan 543で`何を見たの？`のみneural fallback——`いつ/誰と/どこで` followupはechoするのにkind lexiconが何を/なにを/何回/何時を欠く非対称coverage。
+- 設計: echo semanticsはwh-kind非依存で既存machinery無償compose。suru guard追加——`何をした？`はactivity questionで独自machineryがあり、stem`し`は全suru eventにfalse matchするため除外。multi-candidate ambiguityはhonest fallthrough維持。
+- 検証: probe(何を/なにを/何回 echo、activity question正routing維持、ambiguous honest)、event suite+game1316、battery85で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

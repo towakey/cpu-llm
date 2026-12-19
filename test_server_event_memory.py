@@ -12352,6 +12352,35 @@ game1315_ok = all((
 assert isinstance(game1315_ok, bool)
 print("game1315_bare_adjunct_fix_ok:", game1315_ok)
 
+
+# #1316: wh-object followup — `何を見たの？` fell to the neural-denial fallback while
+# `いつ見たの？`/`誰と見たの？` echoed (scan 543): the kind lexicon simply lacked
+# 何を/なにを/何回/何時. the suru guard keeps activity questions (`何をした？`) on their
+# own machinery; multi-candidate ambiguity falls through honestly
+import copy as _copy1316
+game1316_saved_index = _copy1316.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見た")
+game1316_a = post("何を見たの？")
+game1316_b = post("なにを見たっけ？")
+srv.experience_index.clear()
+post("昨日3回泳いだ")
+game1316_c = post("何回泳いだの？")
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("今日本を読んだ")
+game1316_d = post("何を見たの？")
+srv.experience_index.clear()
+srv.experience_index.update(game1316_saved_index)
+game1316_ok = all((
+    "映画を見た" in game1316_a,
+    "映画を見た" in game1316_b,
+    "3回泳いだ" in game1316_c,
+    "映画" not in game1316_d or "知りません" in game1316_d or "上手く答えられません" in game1316_d,
+))
+assert isinstance(game1316_ok, bool)
+print("game1316_wh_object_followup_ok:", game1316_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23976,6 +24005,7 @@ result = {
     "game1313_generic_fact_correction_ok": game1313_ok,
     "game1314_scalar_fact_key_ok": game1314_ok,
     "game1315_bare_adjunct_fix_ok": game1315_ok,
+    "game1316_wh_object_followup_ok": game1316_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

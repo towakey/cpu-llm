@@ -13060,6 +13060,38 @@ srv.knowledge_index.update(game1362_saved_knowledge)
 game1362_ok = game1362_a.startswith("12月10日")
 print("game1362_tte_itsu_hiragana_eval_ok:", game1362_ok)
 
+#1363 explanatory/emphasis strip after だ-ending pasts + inverted 何時 + 何時ごろ。
+import copy as _copy1363
+game1363_saved_index = _copy1363.deepcopy(dict(srv.experience_index))
+game1363_saved_knowledge = _copy1363.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1363_w1 = post("昨日泳いだんだ")
+game1363_keys1 = [k for k in srv.experience_index if not k.startswith("__")]
+srv.experience_index.clear()
+game1363_w2 = post("昨日読んだんだ")
+game1363_keys2 = [k for k in srv.experience_index if not k.startswith("__")]
+srv.experience_index.clear()
+game1363_w3 = post("昨日読んだ")
+game1363_keys3 = [k for k in srv.experience_index if not k.startswith("__")]
+srv.experience_index.clear()
+post("昨日5時に泳いだ")
+game1363_a = post("泳いだの何時？")
+game1363_b = post("何時ごろに泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1363_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1363_saved_knowledge)
+game1363_ok = all((
+    game1363_w1.startswith("はい") and game1363_keys1 == ["泳ぎ"],
+    game1363_w2.startswith("はい") and game1363_keys2 == ["読み"],
+    game1363_w3.startswith("はい") and game1363_keys3 == ["読み"],
+    game1363_a.startswith("昨日5時"),
+    game1363_b.startswith("昨日5時"),
+))
+print("game1363_explanatory_da_invwhen_ok:", game1363_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24707,6 +24739,7 @@ result = {
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
     "game1362_tte_itsu_hiragana_eval_ok": game1362_ok,
+    "game1363_explanatory_da_invwhen_ok": game1363_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

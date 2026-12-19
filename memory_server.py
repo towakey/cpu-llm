@@ -2307,7 +2307,10 @@ def normalize_event_text(content):
     # is hearsay (someone else did it), and stripping flattened the report into a direct memory
     # assertion of the content (truthfulness violation). first-person `映画を見たって` is the
     # emphatic particle and still strips fine
-    text = re.sub(r"(?<=た)(?:ん(?:だ|です)|わ|ぞ|さ)$", "", text)
+    # だ-ending pasts share the class (`泳いだんだ`/`泳いださ`): the ん of a genuine ん-verb
+    # past (`読んだ`) follows the stem directly, never た/だ — extending the lookbehind cannot
+    # mangle a real conjugation. verified against 読んだんだ → 読んだ (single strip)
+    text = re.sub(r"(?<=[ただ])(?:ん(?:だ|です)|わ|ぞ|さ)$", "", text)
     if not re.search(r"(?:は|が)[^はが？\s、。]{0,20}[ただ]って$", text):
         text = re.sub(r"(?<=[ただ])って$", "", text)
     # negative-completion explanatory `やってないんだ`/`寝ていないんです` — same のだ emphasis
@@ -16145,15 +16148,18 @@ class Handler(BaseHTTPRequestHandler):
                         # rewrite to the leading form all downstream parsers already handle. the body
                         # must end in past tense: `映画のどこ？` (which-part-of reading) is not a
                         # where-query and stays untouched
-                        inv_wh = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の(?P<wh>どこ|誰と|だれと|何回|なんかい)[?？]$", c)
+                        inv_wh = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の(?P<wh>どこ|誰と|だれと|何回|なんかい|何時)[?？]$", c)
                         if inv_wh:
                             wh = inv_wh.group("wh")
-                            c = wh + ("で" if wh == "どこ" else "") + inv_wh.group("body") + "？"
+                            c = wh + ("で" if wh == "どこ" else "に" if wh == "何時" else "") + inv_wh.group("body") + "？"
                         # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
                         # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
                         nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)
                         if nday:
                             c = "いつ" + nday.group("body") + "？"
+                        # approximate-clock query (`何時ごろ泳いだ？`) — ごろ adds no constraint the
+                        # day-level memory can fail; the clock query body answers truthfully
+                        c = re.sub(r"^何時(?:ごろ|頃)(?=に)", "何時", c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

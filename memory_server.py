@@ -16116,11 +16116,6 @@ class Handler(BaseHTTPRequestHandler):
                         # already strips these adverbs; the query path never did, so the emphatic
                         # confirmation of an existing memory fell to the fallback
                         c = re.sub(r"^(?:本当に|ほんとに|ホントに)[、]?", "", c)
-                        # tari-listing query (`泳いだりした？`) — the listing nuance adds no
-                        # constraint at day granularity; the core event is the content. no plain-past
-                        # collision exists: no verb's past ends in たりした outside the listing form
-                        c = re.sub(r"たりした(?=よ?[?？]$)", "た", c)
-                        c = re.sub(r"だりした(?=よ?[?？]$)", "だ", c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

@@ -13252,6 +13252,35 @@ game1369_ok = all((
 ))
 print("game1369_desire_wh_variants_ok:", game1369_ok)
 
+#1370 godan bare-verb object/movement query coverage (forward euphony scan)。
+import copy as _copy1370
+game1370_saved_index = _copy1370.deepcopy(dict(srv.experience_index))
+game1370_saved_knowledge = _copy1370.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日本を読んだ")
+game1370_a = post("読んだ？")
+srv.experience_index.clear()
+post("昨日字を書いた")
+game1370_b = post("書いた？")
+srv.experience_index.clear()
+post("昨日家に帰った")
+game1370_c = post("帰った？")
+srv.experience_index.clear()
+game1370_d = post("読んだ？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1370_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1370_saved_knowledge)
+game1370_ok = all((
+    game1370_a.startswith("昨日本を読んだ"),
+    game1370_b.startswith("昨日字を書いた"),
+    "帰った" in game1370_c,
+    game1370_d == "読みの経験はまだ覚えていません。",
+))
+print("game1370_godan_bare_verb_query_ok:", game1370_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24906,6 +24935,7 @@ result = {
     "game1367_nannichi_fact_query_ok": game1367_ok,
     "game1368_bare_verb_object_query_ok": game1368_ok,
     "game1369_desire_wh_variants_ok": game1369_ok,
+    "game1370_godan_bare_verb_query_ok": game1370_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

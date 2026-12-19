@@ -16721,11 +16721,27 @@ class Handler(BaseHTTPRequestHandler):
                             # intransitive positive-query-on-negative-memory design. known edge:
                             # `食べたかった` (desire-past) contains the positive substring — rare,
                             # documented
+                            bare_verb_variants = {event_topic}
+                            if len(event_topic) >= 2:
+                                # godan euphony forward-generation: the stem-final kana determines
+                                # the た-form alteration (い/ち/り→っ, き/ぎ→い, み/び/に→ん) —
+                                # nonexistent forms simply never match a surface, so overgenerating
+                                # is safe. 行く is the one irregular (行った not 行いた)
+                                stem_tail = event_topic[-1]
+                                if stem_tail in "いちり":
+                                    bare_verb_variants.add(event_topic[:-1] + "っ")
+                                elif stem_tail in "きぎ":
+                                    bare_verb_variants.add(event_topic[:-1] + "い")
+                                elif stem_tail in "みびに":
+                                    bare_verb_variants.add(event_topic[:-1] + "ん")
+                            if event_topic == "行き":
+                                bare_verb_variants.add("行っ")
+                            bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):
                                     continue
                                 for candidate_event in candidate_events:
-                                    if re.search(re.escape(event_topic) + r"(?:た|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
+                                    if re.search(r"(?:" + bare_verb_re + r")(?:た|だ|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                         topic_had_index_entries = bool(topic_events)
                         if casual_eq:

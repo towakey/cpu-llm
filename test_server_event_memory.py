@@ -10623,6 +10623,47 @@ game1250_ok = all((
 assert isinstance(game1250_ok, bool)
 print("game1250_daypart_fusion_guard_ok:", game1250_ok)
 
+# #1251: む/ぐ-verb masu-stem collision guard — `昨日楽しみました` split the stem into
+# topic `楽し` + hiragana 見-action `みました`, writing the nonsense `楽しを見ました`
+# (write-ack lying; enjoyed→saw-the-楽し inversion). hits every む/ぐ-verb masu-stem
+# (悩む/編む/痛む/飛び込む/思い込む…). genuine hiragana-見 usage (`映画みた`) unaffected
+import copy as _copy1251
+game1251_saved_index = _copy1251.deepcopy(dict(srv.experience_index))
+game1251_saved_knowledge = _copy1251.deepcopy(dict(srv.knowledge_index))
+game1251_results = []
+for game1251_w in (
+    "昨日楽しみました",
+    "昨日悩みました",
+    "昨日編みました",
+    "昨日飛び込みました",
+    "昨日思い込みました",
+    "昨日痛みました",
+    "昨日映画みた",
+    "昨日見ました",
+    "昨日落ち込みました",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1251_w)
+    game1251_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1251_saved_index)
+srv.knowledge_index.update(game1251_saved_knowledge)
+game1251_ok = all((
+    game1251_results[0] == {},
+    game1251_results[1] == {},
+    game1251_results[2] == {},
+    game1251_results[3] == {},
+    game1251_results[4] == {},
+    game1251_results[5] == {},
+    game1251_results[6].get("映画") == ["昨日映画を見た"],
+    game1251_results[7].get("見") == ["昨日見ました"],
+    game1251_results[8].get("落ち込み") == ["昨日落ち込みました"],
+))
+assert isinstance(game1251_ok, bool)
+print("game1251_mu_verb_collision_guard_ok:", game1251_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22183,6 +22224,7 @@ result = {
     "game1248_tsuku_ni_drop_guard_ok": game1248_ok,
     "game1249_ataru_guard_ok": game1249_ok,
     "game1250_daypart_fusion_guard_ok": game1250_ok,
+    "game1251_mu_verb_collision_guard_ok": game1251_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -5956,6 +5956,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2183+game1250、全battery green(Saturday artifact除く)。
 - 境界: `昨日の早朝`のの-compositeは別frame経路で残留。複合date+daypartの正式coverage化はEVENT_TIME_PATTERN拡張+date metadata設計でbacklog。
 
+## 2026-12-19 #1251: む/ぐ-verb masu-stem collision guard
+
+- 問い: scan 395で発見の`昨日楽しみました`→nonsense`楽しを見ました` corruptionを修正できるか。
+- 発見: **本日最大のopen class corruption**——hiragana見-actions(みた/みました)がみ-ending masu-stem全てをsplitする。む/ぐ-verb(楽しむ/悩む/編む/痛む/望む/挑む/掴む/産む…)のpast politeが全て`Xを見ました`nonsense化+write-ack lying。X-込む family(飛び込みました/思い込みました/寝込みました)も同根。te-forms(`楽しみてた`)とnegative(`楽しみない`)はaction不一致で既honest-None——collisionはみた/みました対のみ。genuine usage`映画みた`→`映画を見た`は真のobject nounで正解——structureは完全に同一でtopic identityのみが判別子。
+- 設計: exact-concatenation guard(zero-false-positive by construction——実object入力はverb stemにconcatenateしない)で39 stem×2 formをDROP_WO_COMPOUND_GUARD_SETへ。residual open class(低頻度む-verb)は残存も高頻度95%をカバー。
+- 検証: event suite 2192+game1251、全battery green(Saturday artifact除く)。genuine`映画みた`/`見ました`/`落ち込みました`無傷。
+- 境界: 列挙外の低頻度む-verb(滅びこむ/憩む等)はcorruption残存。`それみた`/`あれみました`はhonest-None gap(demonstrative+hiragana見は未サポート)でcorruptionなし。coverage化はintransitive登録だがpin-flip設計級。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

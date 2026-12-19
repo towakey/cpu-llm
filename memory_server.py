@@ -1137,7 +1137,23 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     # (`読み直す` re-reads): the split `思いを直した` claims fixing the thought — meaning inversion
     "思い直しました", "思い直した",
 )
-DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
+# む/ぐ-verb masu-stem collision guard (`昨日楽しみました` → nonsense `楽しを見ました`):
+# the hiragana 見-actions みた/みました split ANY masu-stem ending in み — the み belongs to
+# the stem (楽しむ/悩む/編む are む-verbs), never to a 見-action on an object. genuine usage
+# (`映画みた` → 映画を見た) has a true object noun; these enumerated continuative stems are
+# never object nouns, so the exact concatenation is unambiguous. te-forms/negatives
+# (`楽しみてた`/`楽しみない`) already honest-None — only the みた/みました pair collides
+_MU_VERB_COLLISION_CONCATS = tuple(
+    stem + tail
+    for stem in (
+        "楽し", "悩", "痛", "悲し", "励", "摘", "掴", "望", "臨", "挑", "産", "編", "組",
+        "悔や", "萎", "縮", "歪", "滲", "軋", "富", "蔑", "憧", "謙", "怠", "憂", "耽",
+        "読み込", "思い込", "飛び込", "突っ込", "寝込", "申し込", "盛り込", "書き込",
+        "考え込", "吹き込", "染み込", "張り込", "踏み込", "引っ込", "飲み込",
+    )
+    for tail in ("みた", "みました")
+)
+DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS) | frozenset(_MU_VERB_COLLISION_CONCATS)
 # compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set
 # because an exact concatenation there implies objectless input, but the suru frame legitimately
 # parses bare suru nouns that are ALSO object verbs (`練習した`/`変更してない`) — those must not

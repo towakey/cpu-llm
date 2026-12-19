@@ -24,6 +24,7 @@
 - #1314: scalar-fact-key restatement——`名前はタロウ`→`名前はジロウ`がadditive echo化していた意味論誤りをscalar key classで修正。ai-chat idXXX
 - #1313: generic-fact bare-value訂正——`いや、58kg`/`いや、5月4日`が無効だった2層bug(tracking rot第3instance+date guard blanket reject)をclosure。ai-chat #1312/#1313/id1195
 - #1312: superlative-lead favorite key——`一番好きな食べ物は寿司`のjunk key write-ack lying closure。ai-chat #1312/#1313/id1195
+- backlog: solo訂正`いや、一人で`——companion削除意味論でquantity guard(一人=数量)と衝突しhonest-None(scan 542 i2)。companion deletion型の新correction kind設計が必要でminor
 - backlog: synonym fragmentation——objectless`買った`はkey`買い`で`買い物の経験は？`にdeny(scan 540)。surface-stem keyingの構造的制限(泳ぎ/水泳等同義語全般)。synonym normalizationはpiecemeal修正不可でdesign級
 - backlog: uncertainty-qualified memory——`明日雨かもしれない`/`らしい`/`と思う`/`みたい`が全てhonest-None(scan 537/538)。epistemic qualifier付き保存+query surface設計が必要。天気/予定は高頻度で最大級のcoverage gap。truthfulだが無力
 - backlog: stative ongoing facts——`猫を飼ってる`/`車を持ってる`/`東京に住んでる`がhonest-None(scan 535)。durable stateはepisodic frameに乗らずfact systemにもkey設計が無い。高頻度classでdesign級

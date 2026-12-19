@@ -13121,6 +13121,33 @@ game1364_ok = all((
 ))
 print("game1364_past_attributive_experience_ok:", game1364_ok)
 
+#1365 ゆうべ time word registration + query emphasis endings + formal のですか。
+import copy as _copy1365
+game1365_saved_index = _copy1365.deepcopy(dict(srv.experience_index))
+game1365_saved_knowledge = _copy1365.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("ゆうべ泳いだ")
+game1365_keys = [k for k in srv.experience_index if not k.startswith("__")]
+game1365_a = post("泳いだ？")
+game1365_b = post("泳いだわよね？")
+game1365_c = post("泳いだのですか？")
+srv.experience_index.clear()
+game1365_d = post("泳いだわ？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1365_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1365_saved_knowledge)
+game1365_ok = all((
+    game1365_keys == ["泳ぎ"],
+    game1365_a.startswith("昨日泳いだ"),
+    game1365_b.startswith("昨日泳いだ"),
+    game1365_c.startswith("昨日泳いだ"),
+    "覚えていません" in game1365_d,
+))
+print("game1365_yuube_emphasis_nodesuka_ok:", game1365_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24770,6 +24797,7 @@ result = {
     "game1362_tte_itsu_hiragana_eval_ok": game1362_ok,
     "game1363_explanatory_da_invwhen_ok": game1363_ok,
     "game1364_past_attributive_experience_ok": game1364_ok,
+    "game1365_yuube_emphasis_nodesuka_ok": game1365_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

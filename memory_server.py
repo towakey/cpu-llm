@@ -796,7 +796,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
 
-EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "今から", "大晦日", "この間", "このあいだ", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
+EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "今から", "大晦日", "この間", "このあいだ", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -2517,7 +2517,7 @@ def canonical_time_word(time_word, future=False):
         return "12月31日"
     if time_word in ("今晩", "今夜", "今から"):
         return "今日"
-    if time_word in ("昨晩", "昨夜", "夕べ"):
+    if time_word in ("昨晩", "昨夜", "夕べ", "ゆうべ"):
         return "昨日"
     if time_word == "このあいだ":
         return "この間"
@@ -13673,6 +13673,10 @@ def parse_experience_casual_query(content):
     # explanatory interrogative `見たんですか？` is the same question with the のだ-frame
     if re.search(r"んですか[?？]?$", content):
         content = re.sub(r"んですか[?？]?$", "", content) + "？"
+    # formal variant `見たのですか？` — same explanatory interrogative with the uncontracted
+    # のだ-frame; moderate frequency in polite speech
+    if re.search(r"のですか[?？]?$", content):
+        content = re.sub(r"のですか[?？]?$", "", content) + "？"
     # `Xを見たっけ？`/`見たかな？`/`見たかしら？`/`見たよね(？)` are the same confirmation
     # question with recollection/wondering/confirmation markers
     if re.search(r"(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん)[?？]?$", content):
@@ -16166,6 +16170,12 @@ class Handler(BaseHTTPRequestHandler):
                         # event memory exists. the plain past query answers them truthfully either way
                         # (echo when present, canonical denial when absent). nouns never end in
                         # た/だ/ました, so the body capture cannot mangle a noun-led 経験は query
+                        # sentence-final emphasis/feminine endings in queries (`泳いだわ？`/
+                        # `泳いだぞ？`) — the write side strips the same class in
+                        # normalize_event_text; query canonicalization reuses those frames, so
+                        # the unstripped ending stranded the input into fact-shaped denials.
+                        # same lookbehind safety argument as #1363
+                        c = re.sub(r"(?<=[ただ])(?:わ|ぞ|さ)(?=[?？]$)", "", c)
                         keiken = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の?経験は[?？]$", c)
                         if keiken:
                             c = keiken.group("body") + "？"

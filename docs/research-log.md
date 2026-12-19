@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1365 ゆうべ registration + query emphasis endings + formal のですか
+
+scan 743-744でwrite-ack lying corruption発見——`ゆうべ泳いだ`がackしながらjunk key`ゆうべ`に索引され`泳いだ？`がdeny+garbage surface`ゆうべを泳いだ`。#1189は漢字`夕べ`のみ登録で平仮名variant漏れ——EVENT_TIME_WORDS+日付mapping両登録でclosure(orthography variant対称性の確認漏れ、#1347カタカナbatchと同型)。併せてscan 741/742の2件——query側emphasis/feminine endings(`泳いだわよね？`——write側stripクラスのquery非対称)とformal explanatory`泳いだのですか？`(んですかの非縮約variant)をclosure。absent時truthful denial保持確認。
+
 ## 2026-12-17 #1363-#1364 explanatory-だ/inverted-何時 + past-attributive experience queries
 
 #1363: (1)explanatory/emphasis strip拡張——`(?<=た)`lookbehindはだ-ending past(`泳いだんだ`/`泳いだんです`/`泳いださ`)を逃していた。`(?<=[ただ])`拡張は安全——真のん-verb過去(`読んだ`)のんはstem直後であってた/だ後ではなく、`読んだんだ`は1段stripで`読んだ`に正しく正規化。(2)inverted-wh `何時`補完——#1360でどこ/誰と/何回を覆ったが何時を漏らしていた——particle mapping`に`で`泳いだの何時？`開通。(3)`何時ごろに`approximate strip。battery131 green(falseは土曜環境artifact 6件のみ)。

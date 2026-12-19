@@ -19,17 +19,17 @@
 - backlog: zuni訂正のverb変更変種(`いや、雑誌を読まずに寝た`で原本生存+独立write併存のcorrection-ack without effect)——same-verb object substitutionは#1120 closure、verb変更は全撤去+再write設計が必要
 - note: 三人称 subject object-write(`母がカレー作った`→`カレーを母が作った`)は文法的に valid で truthfulness 維持と判定し非 corruption。excess-form plain entailment は #1006 で closure
 - backlog: te-ki positive exact は `買ってきた`→`買った` collapse により plain positive と区別できない。objectless non-motion te-ki(`読んできませんでした` 等)は honest fallback、activity noun/object-purpose ambiguity の closed guard 外 residual。potential は short positive achievement forms のみ closure で、negative potential/full `られる`/取れた・入れた lexical ambiguity は残る。length quantity unit は #1022 closure、positive-to-positive quantity correction は intransitive full-action+bare replacement closure、negative length quantity exact/correction は intransitive closure。object full-action quantity correction は #1026 closure、movement quantity は intransitive frame 経由で既存 closure、objectless suru full-action quantity correction は #1027 closure、full-action occurrence-count correction は #1028 closure、count-first dual-suru corruption は #1029 closure、objectless count+する/やった correction/standalone corruption は #1030-#1031 closure、time/adjunct付き objectless count correction は #1032 closure、multi-kanji count は #1033 closure、fullwidth occurrence count は #1034 closure、multi-kanji/fullwidth length quantity は #1035 closure、objectless suru length quantity/full-action correction は #1036 closure。person recall truncation設計、chain surface内のloc抽出(要clause分割)、chain second-clause volitional/negativeのcount/date semantics、夕方/夜時間語reject、たり memoryへのplain query entailment(object frame共通)、count lifecycle根本(surface化石count rewrite設計——#1072で実害解消済み)、intransitive/suru positive query quantity leniency再評価、pre-object counter ambiguity は残る。negative count correction/count inverse/object negative adjunct entailmentは#1071でclosure確認済み
-- #1248: X-着く ni-drop inversion guard+登録——`落ち着いた`→`落ちに着いた`(高頻度)をni-drop concatenation guard+intransitive登録でcoverage化。ai-chat #1248/idXXX
-- #1247: X-通す/戻す/果たす suru-capture batch——`読み通した`→key`読み通`のpurest write-ack lying(全query到達不能)をcomposite registration連鎖でhonest-None化。ai-chat #1247/idXXX
-- #1246: X-届け/入れ/盛りつけ batch——`聞き届けた`/`仕入れた` inversionをhonest-None化(`荷物届けた`object parse無傷)。ai-chat #1246/idXXX
-- #1245: X-落とす+間違え residual batch——`見落とした`→`見を落とした` inversion 10+4 stemをhonest-None化(`財布落とした`object parse無傷)。ai-chat #1245/idXXX
-- #1244: X-かけ compound batch——`話しかけた`→`話しをかけた` inversionをhonest-None化(object idioms`声をかけた`無傷)+乗り間違え。ai-chat #1244/idXXX
-- #1243: X-出す creation/extraction batch——`生み出した`→`生みを出した`等12 stemのinversionをuniform honest-None化。ai-chat #1243/idXXX
-- #1242: X-返す open class batch——`取り返した`/`見返した`/`引き返した`等13 stemのinversionをuniform honest-None化+食べ抜き。ai-chat #1242/idXXX
-- #1241: X-上がる completion registration——`炊き上がった`→`炊きが上がった` nonsense splitをintransitive登録+occurrence guardでcoverage化(11 stems、煙無傷)。ai-chat #1241/idXXX
-- #1240: X-残す leftover compound batch——`飲み残した`→`飲みを残した`等11 stemのinversion clusterをuniform honest-None化。ai-chat #1240/idXXX
-- #1239: X-つけ composite+suffix split guard——`寝かしつけた`→`寝かしをつけた`inversion+`子供寝かしつけた`object+compound-verb split(exact testすり抜け)をsuffix testでhonest-None化。ai-chat #1239/idXXX
-- #1238: collective-manner adjunct peel guard——`みんなで映画を見た`junk key corruption(write-ack lying)+`家族みんなで`二重adjunct manglingをpeel除外で修正。ai-chat #1238/idXXX
+- #1248: X-着く ni-drop inversion guard+登録——`落ち着いた`→`落ちに着いた`(高頻度)をni-drop concatenation guard+intransitive登録でcoverage化。ai-chat #1248/id1163
+- #1247: X-通す/戻す/果たす suru-capture batch——`読み通した`→key`読み通`のpurest write-ack lying(全query到達不能)をcomposite registration連鎖でhonest-None化。ai-chat #1247/id1162
+- #1246: X-届け/入れ/盛りつけ batch——`聞き届けた`/`仕入れた` inversionをhonest-None化(`荷物届けた`object parse無傷)。ai-chat #1246/id1161
+- #1245: X-落とす+間違え residual batch——`見落とした`→`見を落とした` inversion 10+4 stemをhonest-None化(`財布落とした`object parse無傷)。ai-chat #1245/id1160
+- #1244: X-かけ compound batch——`話しかけた`→`話しをかけた` inversionをhonest-None化(object idioms`声をかけた`無傷)+乗り間違え。ai-chat #1244/id1159
+- #1243: X-出す creation/extraction batch——`生み出した`→`生みを出した`等12 stemのinversionをuniform honest-None化。ai-chat #1243/id1158
+- #1242: X-返す open class batch——`取り返した`/`見返した`/`引き返した`等13 stemのinversionをuniform honest-None化+食べ抜き。ai-chat #1242/id1157
+- #1241: X-上がる completion registration——`炊き上がった`→`炊きが上がった` nonsense splitをintransitive登録+occurrence guardでcoverage化(11 stems、煙無傷)。ai-chat #1241/id1156
+- #1240: X-残す leftover compound batch——`飲み残した`→`飲みを残した`等11 stemのinversion clusterをuniform honest-None化。ai-chat #1240/id1155
+- #1239: X-つけ composite+suffix split guard——`寝かしつけた`→`寝かしをつけた`inversion+`子供寝かしつけた`object+compound-verb split(exact testすり抜け)をsuffix testでhonest-None化。ai-chat #1239/id1154
+- #1238: collective-manner adjunct peel guard——`みんなで映画を見た`junk key corruption(write-ack lying)+`家族みんなで`二重adjunct manglingをpeel除外で修正。ai-chat #1238/id1153
 - #1237: 再/再度 drop-wo steal guard——`再確認した`→`再を確認した`inversionをwhole-topic exclusionで修正、suru fallthroughでcoverage転換。ai-chat #1237/id1152
 - #1236: redo stem拡張(張り/結び/寝/編み/織り/縫い直し——#1223と同semanticsでcoverage化)+焼きつけ/引き下ろしsplit guard。ai-chat #1236/id1151
 - 未登録X-直す/X-compound stem残件: open classのため未登録stem(例:育て直し/磨き直し)はsplit corruptionが残存——scan検出次第の列挙追加運用か、stem切り出し中央構造化のdesign級

@@ -4427,6 +4427,14 @@ def parse_event_write(content):
     # a non-word the memory indexes under, unreachable by any natural query (lying-class).
     # a topic starting with hiragana て/で followed by kanji is never a real noun — genuine
     # hiragana topics (てがみ) are all-hiragana
+    # time-adjacent approximator misuse (`昨日ぐらい泳いだ`): ぐらい/くらい/ほど/ばかり
+    # legitimate uses attach to a QUANTITY (`2時間ぐらい`) and the quantity frame strips
+    # them; directly after a time word they are not quantity modifiers at all, and the
+    # object frame fabricates the approximator into a fake object (`昨日ぐらいを泳いだ` —
+    # catastrophic inversion, write-ack lying). unnatural input, but the corruption is
+    # systematic — uniform honest-None
+    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")(?:ぐらい|くらい|ほど|ばかり)", content.strip()):
+        return None
     # count+しか negative frequency (`昨日3回しか泳がなかった`): しか is the minimizer
     # polarity item and the count frame has no negative support (`3回泳がなかった` is
     # honest-None by design) — but the しか variant bypasses the frames and fabricates a
@@ -10255,6 +10263,27 @@ def parse_event_correction(content):
                 if it_event[len(it_vo_time):] == it_adjacent[len(it_adj_time):] and it_vo_time != it_adj_time and len(stored_event_dates(it_adjacent)) == 1 and time_target_date(it_vo_time):
                     it_dates = sorted(event_date_counts(it_adjacent))
                     return "redate", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vo_time, it_dates[-1] if it_dates else None
+            # intransitive verb-change correction (`昨日泳いだ` → `いや、走った`): the input
+            # indexes under its own stem topic (走り) where no candidate exists, while the
+            # retracted assertion lives under the original stem (泳ぎ) — correction-ack
+            # without effect AND the input even loses the date (double corruption, the
+            # largest documented correction backlog). the いや prefix is replacement intent
+            # by definition; narrowest safe scope: bare intransitive past on both sides
+            # (rest is exactly stem+ending — no adjunct/quantity to re-attach), timeless
+            # input, single-dated adjacent. rekey moves the index to the new stem topic
+            if not it_vo_time:
+                it_input_parts = intransitive_event_action_parts(it_topic, it_event)
+                it_adj_parts = intransitive_event_action_parts(topic_for_event(it_adjacent) or "", it_adjacent)
+                if it_input_parts and it_adj_parts and not it_input_parts[0] and not it_adj_parts[0]:
+                    it_input_rest = it_event[len(event_time_prefix(it_event)):]
+                    it_adj_time2 = event_time_prefix(it_adjacent)
+                    it_adj_rest = it_adjacent[len(it_adj_time2):]
+                    it_bare_input = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", it_input_rest)
+                    it_bare_adj = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", it_adj_rest)
+                    if it_bare_input and it_bare_adj and it_input_rest != it_adj_rest and len(stored_event_dates(it_adjacent)) == 1:
+                        it_vc_dates = sorted(event_date_counts(it_adjacent))
+                        it_vc_new = it_adj_time2 + it_input_rest
+                        return "event_rewrite", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vc_new, it_vc_dates[-1] if it_vc_dates else None, it_topic
         if verb_object_write and "を" in verb_object_write[1] and not event_is_negative(verb_object_write[1]):
             vo_topic, vo_event = verb_object_write
             adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
@@ -11368,6 +11397,7 @@ DISCOURSE_FRAME_ADJACENT = False
 # single-message client chain state: history-less requests cannot scan back, so continuity is
 # tracked across requests in module state (single-user server — see handler comment)
 DISCOURSE_SM_PREV = None
+DISCOURSE_SM_PREV_WRITE = None
 DISCOURSE_SM_CHAIN = False
 DISCOURSE_SM_DEPTH = 0
 DISCOURSE_WRITE_ADJACENT_EVENT = None
@@ -15093,7 +15123,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @serialized_request
     def do_POST(self):
-        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT, DISCOURSE_SM_PREV, DISCOURSE_SM_CHAIN, DISCOURSE_SM_DEPTH, DISCOURSE_LAST_CORRECTED_EVENT
+        global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_FRAME_ADJACENT, DISCOURSE_FRAME_SOURCE, DISCOURSE_WRITE_ADJACENT_EVENT, DISCOURSE_SM_PREV, DISCOURSE_SM_PREV_WRITE, DISCOURSE_SM_CHAIN, DISCOURSE_SM_DEPTH, DISCOURSE_LAST_CORRECTED_EVENT
         if self.path != "/v1/chat/completions":
             self.send_json({"error": "not found"}, 404)
             return
@@ -15175,13 +15205,17 @@ class Handler(BaseHTTPRequestHandler):
                         continue
                     if not prev_content.endswith(("？", "?")):
                         break
-            if not DISCOURSE_WRITE_ADJACENT_EVENT and len(frame_user_indices) == 1 and DISCOURSE_SM_PREV:
+            if not DISCOURSE_WRITE_ADJACENT_EVENT and len(frame_user_indices) == 1 and (DISCOURSE_SM_PREV_WRITE or DISCOURSE_SM_PREV):
                 # single-message bridge: history-less clients never satisfy the scan above, so
                 # every anaphora keyed on write-adjacency (eval/cancel/adjunct correction) was
                 # dead in real single-turn usage — `それはやめた` fell back and the plan survived.
                 # reproduce the scan semantics across requests exactly like the frame-adjacency
-                # bridge: only the immediately previous turn, only when it was itself a write
-                sm_parsed = parse_event_write(DISCOURSE_SM_PREV)
+                # bridge: only the immediately previous turn, only when it was itself a write.
+                # the write-tracked variant skips intervening QUERIES exactly like the multi-turn
+                # scan does — without it a query-then-correct flow (`昨日何した？` then `いや、
+                # 走った`) lost adjacency entirely and the correction fell to an independent
+                # write beside the surviving original (the #1276 arm dead in real usage)
+                sm_parsed = parse_event_write(DISCOURSE_SM_PREV_WRITE or DISCOURSE_SM_PREV)
                 if not sm_parsed:
                     sm_multi = parse_event_write_multi(DISCOURSE_SM_PREV)
                     if sm_multi:
@@ -15303,6 +15337,10 @@ class Handler(BaseHTTPRequestHandler):
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c
+                        # write-turn tracking for the adjacency bridge: queries never overwrite
+                        # the last-write pointer, so a query-then-correct flow keeps its target
+                        if parse_event_write(c) or parse_event_write_multi(c):
+                            DISCOURSE_SM_PREV_WRITE = c
                     qm = FACT_QUERY_RE.fullmatch(c)
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)

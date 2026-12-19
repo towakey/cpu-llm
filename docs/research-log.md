@@ -6157,6 +6157,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2207+game1275、battery65 green(Saturday artifact除く)。
 - 境界: `XがYになった`等の他change verb変種未検証。fact verification query(`誕生日3月5日だっけ？`)はhonest-None coverage gapとしてscan 458で記録——moderate value backlog。
 
+## 2026-12-19 #1276: intransitive verb-change correction
+
+- 問い: design級最大残件——`昨日泳いだ`+`いや、走った`のverb-change訂正は実現可能か。
+- 発見: corruption精密構造——(1)input`走った`は自身のstem topic`走り`にindexされcandidate不在でpairing不発、(2)撤回対象は`泳ぎ`bucketで生存、(3)inputはtimeless独立write化しdateすら失う三重corruption。`いや`prefixはdefinition上replacement intent——object/adjunct/time訂正と同じadjacency semanticsが適用できる。
+- 設計: narrowest safe scope——両側bare intransitive past(rest=stem+endingのみ、adjunct/quantity無し)、timeless input、single-dated adjacent。event_rewrite tuple+rekey機構が既存で、new surface=adjacent time+input rest(`昨日走った`)、rekey=新stem topic。adjacency ambiguityは既存correction armsと同一contractで受容。
+- 検証: event suite 2208+game1276、battery66 green(Saturday artifact除く)。原本撤回/訂正後date保持/rekey/双方向query全正解。
+- 境界: adjunct/quantity付きverb-change(`母と泳いだ`+`いや、走った`等)は未対応——adjunct carry-over semanticsは次段。object verb-change(`映画を見た`+`いや、本を読んだ` cross-object)は別class。multi-event scenarioのadjacency解決は既存contract依存。
+
+## 2026-12-19 #1277: time-adjacent approximator guard
+
+- 問い: `昨日ぐらい泳いだ`系のapproximator misuseはtruthfulに扱われるか。
+- 発見: scan 463でcatastrophic inversion——`昨日ぐらいを泳いだ`fake object surface+`ぐらい`topic key化。正当quantity用法(`2時間ぐらい`)はquantity frameでstrip済み無傷だが、time直後の用法はquantity modifierですらなくobject frameがinversion生成。input自体は非自然だがcorruptionはsystematic。
+- 設計: time prefix直後のぐらい/くらい/ほど/ばかりをuniform honest-None。pin lessonの確認: quantity-approximator strip無退行をprobeで両立確認。
+- 検証: event suite 2209+game1277、battery66 green(Saturday artifact除く)。
+- 境界: `昨日も/こそ/だけ/さえ/ばかり/のみ泳いだ`のfocus-particle変種はhonest-None——coverage化はfocus semantics設計級。`昨日泳ぎもした`→`昨日泳ぎした`のも-dropはnuance strip許容範囲。quantity-approximator exact化(`2時間ぐらい`→`2時間`保存)のtruthfulness deviationは既存nuance strip契約と同クラスとして許容——documented。
+
+## 2026-12-19 #1278: write-adjacency query bridge
+
+- 問い: #1276検証中に発見——query-then-correct flow(`昨日何した？`→echo→`いや、走った`)でverb-change訂正が不発するのはなぜか。
+- 発見: **write-adjacency全般のlatent bug**——single-message bridgeは直前turnのみから再構築し、parseはwriteのみ通すため、間にquery 1件挟まるだけでadjacency消失。multi-turn scanはqueryをskipする設計なのにsingle-turn bridgeが非対称だった。影響は#1276に限らずeval/cancel/adjunct訂正の全anaphora——最も自然なreal usage(聞く→echo聞く→訂正)で軒並みdead。probeで`WRITE 走り`が発火しreplace無しを直接観測し特定。
+- 設計: DISCOURSE_SM_PREV_WRITEでwrite turnのみtracking——queryはpointerを上書きしない。fallbackで旧behavior維持。
+- 検証: event suite 2210+game1278、battery66 green(Saturday artifact除く)。direct/query-interrupted両flow正解。
+- 境界: fact write等のnon-event statementはwrite pointerを更新しない——訂正target semanticsの幅はcontract依存。multi-turn client(履歴送信)は既存scan経路で元から正しかった。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

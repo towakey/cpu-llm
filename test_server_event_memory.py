@@ -11369,6 +11369,78 @@ game1275_ok = game1275_a == "寿司です。"
 assert isinstance(game1275_ok, bool)
 print("game1275_change_fact_update_ok:", game1275_ok)
 
+# #1276: intransitive verb-change correction — the largest documented correction backlog.
+# `昨日泳いだ` + `いや、走った`: the input indexed under its own stem (走り, no candidate)
+# while the retracted assertion survived under 泳ぎ AND the input lost its date — double
+# corruption. the いや prefix is replacement intent; narrowest safe scope is bare
+# intransitive past on both sides with a single-dated adjacent. rekey moves the index
+import copy as _copy1276
+game1276_saved_index = _copy1276.deepcopy(dict(srv.experience_index))
+game1276_saved_knowledge = _copy1276.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+post("いや、走った")
+game1276_a = post("昨日泳いだ？")
+game1276_b = post("昨日走った？")
+game1276_c = post("走った？")
+game1276_index_keys = sorted(k for k in srv.experience_index if not k.startswith("__"))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1276_saved_index)
+srv.knowledge_index.update(game1276_saved_knowledge)
+game1276_ok = all((
+    game1276_a == "泳ぎの経験はまだ覚えていません。",
+    game1276_b == "昨日走った。",
+    game1276_c == "昨日走った。",
+    game1276_index_keys == ["走り"] or game1276_index_keys == ["__counts__", "走り"] or "泳ぎ" not in game1276_index_keys,
+))
+assert isinstance(game1276_ok, bool)
+print("game1276_verb_change_correction_ok:", game1276_ok)
+
+# #1277: time-adjacent approximator guard — `昨日ぐらい泳いだ` fabricated the fake object
+# surface `昨日ぐらいを泳いだ` (catastrophic inversion). legitimate quantity-approximator
+# uses (`2時間ぐらい`) strip through the quantity frame and stay unaffected
+game1277_a = srv.parse_event_write("昨日ぐらい泳いだ")
+game1277_b = srv.parse_event_write("昨日くらい泳いだ")
+game1277_c = srv.parse_event_write("昨日2時間ぐらい泳いだ")
+game1277_ok = all((
+    game1277_a is None,
+    game1277_b is None,
+    game1277_c is not None and game1277_c[0] == "泳ぎ",
+))
+assert isinstance(game1277_ok, bool)
+print("game1277_approximator_guard_ok:", game1277_ok)
+
+# #1278: write-adjacency query bridge — the single-message adjacency bridge rebuilt from
+# the immediately previous turn only, so ANY intervening query (`昨日何した？`) killed
+# write-adjacency: every anaphora keyed on it (the #1276 verb-change arm, eval/cancel/
+# adjunct corrections) fell to independent writes beside surviving originals in the most
+# natural real usage (ask, hear the echo, correct). write-turn tracking skips queries
+# exactly like the multi-turn scan already did
+import copy as _copy1278
+game1278_saved_index = _copy1278.deepcopy(dict(srv.experience_index))
+game1278_saved_knowledge = _copy1278.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+post("昨日何した？")
+post("いや、走った")
+game1278_a = sorted(k for k in srv.experience_index if not k.startswith("__"))
+game1278_b = post("昨日走った？")
+game1278_c = post("昨日泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1278_saved_index)
+srv.knowledge_index.update(game1278_saved_knowledge)
+game1278_ok = all((
+    "泳ぎ" not in game1278_a,
+    game1278_b == "昨日走った。",
+    game1278_c == "泳ぎの経験はまだ覚えていません。",
+))
+assert isinstance(game1278_ok, bool)
+print("game1278_query_bridge_correction_ok:", game1278_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22957,6 +23029,9 @@ result = {
     "game1273_experience_existence_guard_ok": game1273_ok,
     "game1274_shika_negative_guard_ok": game1274_ok,
     "game1275_change_fact_update_ok": game1275_ok,
+    "game1276_verb_change_correction_ok": game1276_ok,
+    "game1277_approximator_guard_ok": game1277_ok,
+    "game1278_query_bridge_correction_ok": game1278_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

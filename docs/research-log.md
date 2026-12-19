@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 719-723
+
+scan 719 season/event vocabulary全correct(`山に登った`除く——#1360でclosure)。scan 720 movement verb gap特定(#1360)。scan 721 inverted rewrite targets検証。scan 722 `何曜日に`queryはdate→weekday計算必要でdefer。scan 723 **plan-confirmation systematic gap**: `泳ぐっけ？`/`泳ぐよね？`/`泳ぐかな？`/`泳ぐんでしょ？`が全てfact-shaped denialかfallback——plan parserがconfirmation endingを一切stripしない構造。`泳ぐ予定？`は開通。input-level confirmation strip検討——っけは?-followed限定でwrite inversion pin class回避、battery validation必須。
+
 ## 2026-12-17 #1360 movement verb batch + inverted-wh + 何日に closure
 
 scan 719-720で**movement verb coverage gap**特定——`計測館に戻った`(高頻度)/`通った`/`山に登った`/`出掛けた`(orthographic variant)がhonest-None。MOVEMENT_PAST/FUTURE/POLITE_TO_CASUAL 3箇所同期でpure movement 4動詞追加(consumer audit実施——に/へ particle requirementで`山登った` wo-drop pinと非衝突)。scan 716-717の**inverted-wh asymmetry**closure——`泳いだのどこ？`/`の誰と？`/`の何回？`をinput-level rewriteでleading formへ(bodyは過去形終端限定で`映画のどこ`部分質問readingを構造回避)。`何日に泳いだ？`はに-marked date-reading確定でいつ-form rewrite。#1359 fixture修正含む(tari shape削除——pin lesson 16でrevert済み機能)。

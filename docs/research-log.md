@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1379-fix roundtrip-compound guard (pin lesson 20 candidate)
+
+battery148がgame1020 regression検出——#1377-#1379のte-chain entailmentがte-ki roundtrip compound(`泳いでこなかった`)をchain誤matchしpinned #1019 design(exact compound claimはplain actionにbroadenしない)違反。matcher commentに警告があった箇所(てこ/てき continuationはroundtrip)——lookahead exclusionにroundtrip開始子(こ/き/く/行)追加で両立。き/く始まりchain第二動詞のfalse negativeはaccepted collateral(roundtripの方が遥かに高頻度)。scan側inline literalをconstant参照に同期。pin lesson候補: compound auxiliaryとの衝突はchain entailment設計時の既知リスク——matcher内の既存guard comment(目的compound見に行く等)を実装前に読むべきだった。
+
 ## 2026-12-19 #1379 explicit-time chain query date verification
 
 scan 822で発見——date-scoped bare query(`一昨日見た？`)がchain memory上でhonest-unknownに落ちる(te-chain matcher pathが`not explicit_time`でgateされていた)。chain clause entailment既存designに倣いdate verification追加(time_target_dates intersection/prefix equality)。nagara pathにも同一適用。e2e: correct date echo/wrong date honest/bare非干渉。scan 822のchain cancellation data loss(全体supersede semanticsで第一clause喪失)はpinned deliberate designと確認しbacklog記録。scan 821/823: chain query register breadth(っけ/覚えてる/いつ)+eval compose+multi-line echo全正解。battery147 green(#1378 validated)。

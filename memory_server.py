@@ -14253,7 +14253,11 @@ def bare_verb_te_variants(stem):
     return variants
 
 
-TE_CHAIN_PROGRESSIVE_TAILS = "るいなたれよ"
+# progressive/state tails plus roundtrip-compound starters: てこ/てき/てく/て行 continuations
+# are exact roundtrip claims by pinned #1019 design (`泳いでこなかった` must not broaden into
+# the plain action — game1020), not chain assertions. き/く-starting chain second verbs are
+# the accepted collateral (roundtrips are far more frequent)
+TE_CHAIN_PROGRESSIVE_TAILS = "るいなたれよこきく行"
 
 
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
@@ -16922,7 +16926,7 @@ class Handler(BaseHTTPRequestHandler):
                                 for candidate_event in candidate_events:
                                     if re.search(r"(?:" + bare_verb_re + r")(?:た|だ|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
-                                    elif bare_te_variants and re.search(r"(?:" + "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True)) + r")(?![るいなたれよ])", candidate_event) and candidate_event not in topic_events:
+                                    elif bare_te_variants and re.search(r"(?:" + "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True)) + r")(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                         topic_had_index_entries = bool(topic_events)
                         if casual_eq:

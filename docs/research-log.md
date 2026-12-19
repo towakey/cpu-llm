@@ -6489,6 +6489,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1327: tense-coherence guard(future plan+past訂正のincoherent rewrite遮断)
+
+scan 568-b1で発見: `明日パンを買う予定`の後の`いや、本を読んだ`でverb-change rewrite armがfuture time prefixとpast verbを合成し`明日本を読んだ`という非整合memoryをwrite——write frameが`past_future_time_rejected` invariantで絶対に受理しないsurfaceを訂正経路が生成していた。
+
+- 実装: event_rewrite application call siteにcentral coherence guard——rewrite surfaceがstrictly-future time prefix+past tense ending(`ました|た|んだ|いだ`、query machineryと同じheuristic)なら訂正をdrop。初版regex`(?:た|ました)$`はgodan`読んだ`の`だ`終わりを miss しprobe即検出——正直記録
+- drop後の挙動: plan生存+positive_correction_fallback_write設計通り`本を読んだ`がtimeless独立write——truthful(ユーザーが読んだと言った事実は真)。incoherent corruptionより遥かに良いboundary
+- 検証: game1327 fixture 2 keys——plan生存+`明日`を含まないwrite、通常past-past verb-change訂正無傷
+
 ## 2026-12-17 #1326: bare cancellation write-ack lying closure
 
 scan 566bで発見した重大corruption: `明日映画を見る予定`の後の`キャンセルした`がjunk event`キャンセル`をfalse ackでwriteしplanが生存するwrite-ack lying。`やめた`/`やっぱりやめた`はhonest-None coverage gap。

@@ -12663,6 +12663,29 @@ game1326_guard_ok = (
 print("game1326_bare_cancel_ok:", game1326_bare_cancel_ok, repr(game1326_c1_ack), repr(game1326_c2_ack))
 print("game1326_guard_ok:", game1326_guard_ok, repr(game1326_c3_resp))
 
+#1327 tense-coherence guard——future plan+past-tense訂正のincoherent rewrite遮断。
+import copy as _copy1327
+game1327_saved_index = _copy1327.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日パンを買う予定")
+game1327_b1_resp = post("いや、本を読んだ")
+game1327_b1_plan = srv.experience_index.get("パン")
+game1327_b1_hon = srv.experience_index.get("本")
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、本を読んだ")
+game1327_normal = srv.experience_index.get("本")
+srv.experience_index.clear()
+srv.experience_index.update(game1327_saved_index)
+game1327_guard_ok = (
+    game1327_b1_plan == ["明日パンを買う予定"]
+    and all("明日" not in e for e in (game1327_b1_hon or []))
+)
+# 通常のverb-change訂正(past-past)は無傷
+game1327_normal_ok = game1327_normal == ["昨日本を読んだ"]
+print("game1327_guard_ok:", game1327_guard_ok, repr(game1327_b1_plan), repr(game1327_b1_hon))
+print("game1327_normal_ok:", game1327_normal_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24297,6 +24320,8 @@ result = {
     "game1324_degree_ichiban_ok": game1324_ok,
     "game1325_stable_ok": game1325_stable_ok,
     "game1326_bare_cancel_ok": game1326_bare_cancel_ok,
+    "game1327_guard_ok": game1327_guard_ok,
+    "game1327_normal_ok": game1327_normal_ok,
     "game1326_guard_ok": game1326_guard_ok,
     "game1325_bound_ok": game1325_bound_ok,
     "game1228_hearsay_souda_ok": game1228_ok,

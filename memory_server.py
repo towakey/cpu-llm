@@ -15225,6 +15225,17 @@ def latest_user_memory_text(messages):
                 save_knowledge(knowledge_index)
                 return ""
             event_correction = parse_event_correction(content) or parse_postponement(content)
+            if event_correction and event_correction[0] == "event_rewrite" and len(event_correction) > 3:
+                # tense-coherence guard (scan 568-b1): verb-change rewrites compose the adjacent
+                # surface's time prefix with the input verb — correcting a future PLAN with a
+                # past-tense input produced incoherent memory (`明日パンを買う予定` + `いや、本を
+                # 読んだ` → stored `明日本を読んだ`), which no write frame would ever accept
+                # (past_future_time_rejected invariant). plan changes belong to postponement/
+                # cancellation machinery — honest-None beats incoherent memory
+                rewrite_surface = (event_correction[3] or "").rstrip("。")
+                rewrite_time = event_time_prefix(rewrite_surface)
+                if rewrite_time and is_strictly_future_write_time(rewrite_time) and re.search(r"(?:ました|た|んだ|いだ)$", rewrite_surface):
+                    event_correction = None
             if event_correction:
                 kind = event_correction[0]
                 if kind == "replace":

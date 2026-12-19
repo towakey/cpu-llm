@@ -828,7 +828,14 @@ EVENT_COMPANION_WORDS = (
     "ママ友", "パパ友", "近所の人", "ご近所さん",
 )
 EVENT_COMPANION_CORE = r"(?:(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:の人|の方)?|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
-EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_COMPANION_CORE + r")が)?"
+# subjects stay person-only: animal companions (`犬と散歩した` — accompaniment is
+# animacy-neutral) must not license animal-subject event writes (`犬は走った` is the pinned
+# generic-statement rejection — battery102 intrans_place regression). the animal set is the
+# tail slice added in #1339
+EVENT_ANIMAL_WORDS = ("犬", "猫", "愛犬", "愛猫", "ペット", "わんこ")
+EVENT_SUBJECT_WORDS = tuple(w for w in EVENT_COMPANION_WORDS if w not in EVENT_ANIMAL_WORDS)
+EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|の方)?|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
+EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
 EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"

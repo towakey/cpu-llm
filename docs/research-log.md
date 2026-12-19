@@ -5786,6 +5786,15 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2124+game1229、全battery green(Saturday artifact除く)。
 - 境界: 遂げた/通した/抜いたはpinned non-aspectual維持。objectless wo-drop object form(`本読み続けた`)はhonest-None継続(明示を formは正解)。
 
+## 2026-12-19 #1230: correction-space final scan — verb-change correction corruption documented
+
+- 問い: write/query面が飽和した現在、correction空間に残るsystematic corruptionはあるか。
+- 発見: verb-change訂正が最後のsystematic corruption class——`昨日泳いだ`+`いや、走った`で原本`昨日泳いだ`が生存し独立`走った`が併存するack-without-effect。object frame(`パンを食べた`+`いや、飲んだ`)とmovement frame(`計測館に行った`+`いや、泳いだ`)でも同型——全frameで横断的。polarity-inverse訂正(`いや、泳がなかった`)は正しくretract+replaceされるため、gapはsame-polarity verb変更に限定される。原因構造: correction pairingはtopic/object類似性keyedのため、verb自体が変わるとpairing自体が発火せず訂正入力が独立write化する。
+- 設計判断: verb変更のreplacement semanticsは日本語でも曖昧(追加の可能性)で、false pairingはtruthful memoryを破壊するリスクがある—— LOW effort sessionでのrush実装は危険と判断しdesign-level backlogへ。object/adjunct/time/quantity/polarity訂正は全closure済みで、残るのはこのverb変更のみ。
+- scan 309-310の補足確認: quantity-inverse query leniency(`3km走った？`→`5km`echo)はdocumented intentional設計、query-sideのcanonical ordering miss(`母とパンを食べた？`)とobject-less wh query(`何個食べた？`)はhonest failure coverage gapで嘘なし。registered compound訂正lifecycle(`いや、見直した`)は#1223登録で無償開通済みと判明しbacklog修正。
+- 検証: scan証拠はserver-level probeで取得。event suite 2124 bools false 0変わらず。
+- 境界: verb-change訂正のreplacement実装はpairing design+曖昧性解決が必要なdesign級。companion-led intransitive-compound corruptionも同じくdesign級で残る。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

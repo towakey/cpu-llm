@@ -6215,7 +6215,7 @@ def _parse_event_write_impl(content):
     desire = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が|へ)?)?"
-        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
+        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
     if desire:
@@ -6304,7 +6304,7 @@ def _parse_event_write_impl(content):
     nakya = re.fullmatch(
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|へ)?)?"
-        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)(?:なきゃ|ないと|ないといけない)(?:。|$)",
+        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら|歩か|休ま|笑わ|泣か|働か|座ら|立た|遊ば)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
     )
     if nakya:
@@ -6387,7 +6387,8 @@ def _parse_event_write_impl(content):
                 "泳が": "泳ぎ", "走ら": "走り", "書か": "書き", "読ま": "読み", "飲ま": "飲み",
                 "帰ら": "帰り", "出さ": "出し", "話さ": "話し", "作ら": "作り", "洗わ": "洗い",
                 "送ら": "送り", "やら": "やり", "返さ": "返し", "払わ": "払い", "取ら": "取り",
-                "買わ": "買い", "行か": "行き",
+                "買わ": "買い", "行か": "行き", "歩か": "歩き", "休ま": "休み", "笑わ": "笑い",
+                "泣か": "泣き", "働か": "働き", "座ら": "座り", "立た": "立ち", "遊ば": "遊び",
             }
             obj = nakya_stem_topics.get(nakya.group("stem"), nakya.group("stem"))
         return obj, normalized
@@ -12746,9 +12747,14 @@ def obligation_completion_stem(obligation, topic):
     prefix = event_time_prefix(obligation)
     body = obligation[len(prefix):] if prefix else obligation
     ender = stemmed.group(0)
-    if not body.startswith(topic):
-        return None
-    stem = body[len(topic):-len(ender)] if ender else body[len(topic):]
+    if body.startswith(topic):
+        stem = body[len(topic):-len(ender)] if ender else body[len(topic):]
+    else:
+        # bare intransitive obligations are negative-stem-led (`泳がなきゃ` under topic 泳ぎ)
+        # — the body never starts with the ren'yō topic. candidates come from the topic
+        # bucket itself, so the stem is simply the body minus the ender; the a-row root
+        # reduction below matches it against the completion surface (泳が→泳←泳いだ)
+        stem = body[:-len(ender)] if ender else body
     if not stem:
         return None
     # canonical obligation surfaces carry the object particle (`牛乳を買わなきゃ`), so the
@@ -12784,6 +12790,14 @@ def supersede_completed_obligations(topic, event):
         verb = body[len(topic) + 1:]
     elif body.startswith(topic):
         verb = body[len(topic):]
+    elif intransitive_event_action_parts(topic, event):
+        # bare intransitive completions (`泳いだ` fulfilling `泳がなきゃ`): the canonical
+        # surfaces never share the topic prefix — the obligation surface is negative-stem-led
+        # (`泳がなきゃ`) and the completion is past-led (`泳いだ`), so the prefix extraction
+        # above returned early and the machinery was dead for every bare intransitive
+        # obligation. the topic IS the verb family here — godan negative stems reduce to
+        # the same root the past surface starts with (泳が→泳←泳いだ)
+        verb = body
     else:
         return
     if not verb:

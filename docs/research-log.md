@@ -6236,6 +6236,28 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2178 bools false 6(Saturday環境artifactのみ)、全regression回復、battery67 green。
 - 境界: object verb-change訂正は意味論暧昧性でdefer継続。duplicate-write count inflation意味論は残件。
 
+## 2026-12-19 #1286: desire stem lexicon extension
+
+- 問い: `歩きたい`/`休みたい`はtruthfulにwrite/queryされるか。
+- 発見: scan 471でdesire write frame stem lexiconがclosed list(行き/食べ/見/泳ぎ等24件)で高頻度の歩き/休み/笑い/泣き/働き/起き/座り/立ち/洗いがhonest-None。coverage gap(lyingではないが日常語彙)。ついでにchain訂正(`泳ぎたい`→`いや、走りたい`→`いや、歩きたい`)が2段目で不発するのはこのgapが原因と判明——訂正input側がparse不能だとarm自体に届かない。
+- 設計: stem lexicon拡張のみ。fullmatch+たい endingでgarbage riskは限定的、suru系は`し`で既カバー。
+- 検証: event suite 2179+game1286、battery68 green(Saturday artifact除く)。chain訂正e2e開通確認。
+- 境界: 残るopen class(転がり/這い等低頻度stem)は追加容易だが逓減。desire query listing compose確認済み。
+
+## 2026-12-19 #1287: nakya stem lexicon extension
+
+- 問い/発見: obligation frameも同型closed-list gap——`歩かなきゃ`/`休まなきゃ`/`笑わなきゃ`/`泣かなきゃ`/`働かなきゃ`/`座らなきゃ`/`立たなきゃ`/`遊ばなきゃ`がhonest-None。
+- 設計: stem regex+ren'yō topic mapping両方を拡張(#1286と同構造——frame毎にlexicon重複する構造的問題だが統一は別途)。
+- 検証: event suite 2180+game1287、battery69 green(Saturday artifact除く)。
+
+## 2026-12-19 #1288: bare intransitive obligation completion supersede
+
+- 問い: `泳がなきゃ`+`泳いだ`でobligationはfulfillされるか。
+- 発見: scan 472で両方併存——stale-obligation lying class。二段の抽出gap: completion verb抽出がtopic prefix必須(intransitive surfaceは保持しない)、obligation stem抽出も同じく。godan negative stemと過去surfaceはrootのみ共有(泳が→泳←泳いだ)。
+- 設計: intransitive completionはtopic自体がverb family——body全体をverbとしてroot prefix照合。obligation側はtopic bucket由来なのでbody-enderをstem化。
+- 検証: event suite 2180+game1287、battery69 green。reverse order( completion先)は新規obligationとして正しく併存。
+- 境界: object obligation supersede(#1281)は既存。ichidan(`起きなきゃ`)はprefix一致で元々開通していたはずだが未検証——次scan。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

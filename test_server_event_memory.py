@@ -11586,6 +11586,74 @@ game1284_ok = all((
 assert isinstance(game1284_ok, bool)
 print("game1284_object_desire_correction_ok:", game1284_ok)
 
+# #1286: desire stem lexicon extension — `歩きたい`/`休みたい`/`笑いたい`/`泣きたい`/`働きたい`
+# were honest-None while 泳ぎたい/走りたい parsed (closed-list coverage gap in high-frequency
+# vocabulary). the chain correction (`泳ぎたい`→`いや、走りたい`→`いや、歩きたい`) verifies the
+# rewrite adjacency composes across consecutive corrections
+import copy as _copy1286
+game1286_saved_index = _copy1286.deepcopy(dict(srv.experience_index))
+game1286_saved_knowledge = _copy1286.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1286_w1 = post("歩きたい")
+game1286_q1 = post("歩きたい？")
+srv.experience_index.clear()
+post("泳ぎたい")
+post("いや、走りたい")
+post("いや、歩きたい")
+game1286_a = post("歩きたい？")
+game1286_b = post("走りたい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1286_saved_index)
+srv.knowledge_index.update(game1286_saved_knowledge)
+game1286_ok = all((
+    game1286_w1 == "はい。",
+    game1286_q1 == "歩きたい。",
+    game1286_a == "歩きたい。",
+    game1286_b == "その希望はまだ覚えていません。",
+))
+assert isinstance(game1286_ok, bool)
+print("game1286_desire_stem_lexicon_ok:", game1286_ok)
+
+# #1287: nakya stem lexicon extension — same closed-list coverage gap as #1286 in the
+# obligation frame: `歩かなきゃ`/`休まなきゃ`/`笑わなきゃ`/`泣かなきゃ`/`働かなきゃ` honest-None
+# while 泳がなきゃ parsed. negative stems map to ren'yō topics like the existing entries
+# #1288: bare intransitive obligation completion supersede — `泳がなきゃ` then `泳いだ` kept
+# BOTH (stale-obligation lying: the fulfilled duty echoed forever). two stacked extraction
+# gaps: the completion verb extraction required the topic prefix no intransitive surface
+# carries, and the obligation stem extraction required it too. the godan negative stem and
+# the past surface share only the root (泳が→泳←泳いだ)
+import copy as _copy1287
+game1287_saved_index = _copy1287.deepcopy(dict(srv.experience_index))
+game1287_saved_knowledge = _copy1287.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+game1287_w = post("歩かなきゃ")
+game1287_q = post("歩かなきゃ？")
+srv.experience_index.clear()
+post("泳がなきゃ")
+post("泳いだ")
+game1288_a = post("泳がなきゃ？")
+game1288_b = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+post("泳いだ")
+post("泳がなきゃ")
+game1288_reverse = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1287_saved_index)
+srv.knowledge_index.update(game1287_saved_knowledge)
+game1287_ok = all((
+    game1287_w == "はい。",
+    game1287_q == "歩かなきゃ。",
+    game1288_a == "そのやることはまだ覚えていません。",
+    game1288_b == ["泳いだ"],
+    game1288_reverse == ["泳いだ", "泳がなきゃ"],
+))
+assert isinstance(game1287_ok, bool)
+print("game1287_nakya_stem_supersede_ok:", game1287_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23183,6 +23251,8 @@ result = {
     "game1282_desire_cancellation_ok": game1282_ok,
     "game1283_movement_desire_correction_ok": game1283_ok,
     "game1284_object_desire_correction_ok": game1284_ok,
+    "game1286_desire_stem_lexicon_ok": game1286_ok,
+    "game1287_nakya_stem_supersede_ok": game1287_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

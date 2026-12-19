@@ -10950,6 +10950,216 @@ game1260_ok = all((
 assert isinstance(game1260_ok, bool)
 print("game1260_minimizer_strip_ok:", game1260_ok)
 
+# #1261: どのくらい/どれくらい duration+amount interrogative queries — the common amount
+# question forms hit the garbage-topic false-denial path (`どのパンの経験は…`) or honest-None
+# despite existing memory. same truthful delegation as count/counter queries: the canonical
+# surface carries its quantity, so the plain experience answer answers the question
+import copy as _copy1261
+game1261_saved_index = _copy1261.deepcopy(dict(srv.experience_index))
+game1261_saved_knowledge = _copy1261.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館で2時間泳いだ")
+game1261_a = post("どのくらい泳いだ？")
+game1261_b = post("どれくらい泳いだ？")
+game1261_c = post("昨日どのくらい泳いだ？")
+game1261_d = post("どのぐらい泳いだ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日パンを3個食べた")
+game1261_e = post("どのくらいパンを食べた？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1261_saved_index)
+srv.knowledge_index.update(game1261_saved_knowledge)
+game1261_ok = all((
+    game1261_a == "昨日母と計測館で2時間泳いだ。",
+    game1261_b == "昨日母と計測館で2時間泳いだ。",
+    game1261_c == "昨日母と計測館で2時間泳いだ。",
+    game1261_d == "昨日母と計測館で2時間泳いだ。",
+    game1261_e == "昨日パンを3個食べた。",
+))
+assert isinstance(game1261_ok, bool)
+print("game1261_donokurai_query_ok:", game1261_ok)
+
+# #1262: verb-た recall confirmation queries — `泳いだの覚えてる？`/`映画を見た覚えてる？`
+# extracted the surface form as topic (`泳いだ`) but retrieval keys on stems (`泳ぎ`) — every
+# verb-た recall query denied memories that exist (query-side lying class). route the verb
+# body through the write parser: its topic IS the retrieval key (wodrop infix precedent).
+# 経験ある forms share the fix for object bodies
+import copy as _copy1262
+game1262_saved_index = _copy1262.deepcopy(dict(srv.experience_index))
+game1262_saved_knowledge = _copy1262.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館で泳いだ")
+post("おととい映画を見た")
+game1262_a = post("泳いだの覚えてる？")
+game1262_b = post("泳いだ覚えてる？")
+game1262_c = post("映画を見た覚えてる？")
+game1262_d = post("映画を見た経験がある？")
+game1262_e = post("映画を見たの覚えてる？")
+game1262_f = post("走ったの覚えてる？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1262_saved_index)
+srv.knowledge_index.update(game1262_saved_knowledge)
+game1262_ok = all((
+    game1262_a == "昨日母と計測館で泳いだ。",
+    game1262_b == "昨日母と計測館で泳いだ。",
+    game1262_c.endswith("映画を見た。"),
+    game1262_d.endswith("映画を見た。"),
+    game1262_e.endswith("映画を見た。"),
+    game1262_f == "走りの経験はまだ覚えていません。",
+))
+assert isinstance(game1262_ok, bool)
+print("game1262_verbta_recall_query_ok:", game1262_ok)
+
+# #1263: fact recall-confirmation fallback — `誕生日覚えてる？`/`母の名前覚えてる？` asked
+# whether memory holds anything about the topic, but the event path denied with
+# `Xの経験はまだ覚えていません` while the FACT was in memory (query-side lying class —
+# high-frequency natural form). scoped fallback: recall-form queries answer with the topic's
+# fact aspects; plain event queries keep episodic semantics
+import copy as _copy1263
+game1263_saved_index = _copy1263.deepcopy(dict(srv.experience_index))
+game1263_saved_knowledge = _copy1263.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("私の誕生日は4月5日")
+post("母の名前は花子")
+game1263_a = post("誕生日覚えてる？")
+game1263_b = post("母の名前覚えてる？")
+game1263_c = post("誕生日を覚えてる？")
+game1263_d = post("誕生日は？")
+game1263_e = post("走ったの覚えてる？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1263_saved_index)
+srv.knowledge_index.update(game1263_saved_knowledge)
+game1263_ok = all((
+    game1263_a == "4月5日です。",
+    game1263_b == "花子です。",
+    game1263_c == "4月5日です。",
+    game1263_d == "4月5日です。",
+    game1263_e == "走りの経験はまだ覚えていません。",
+))
+assert isinstance(game1263_ok, bool)
+print("game1263_fact_recall_fallback_ok:", game1263_ok)
+
+# #1264: when-query fact fallback — `誕生日いつ？`(bare は-less form) routed through the
+# temporal event path and denied `誕生日の経験はまだ覚えていません` while the date fact was
+# in memory (same query-side lying class as #1263). date facts directly answer when-queries —
+# same scoped fallback extended to inverted/bare いつ forms
+import copy as _copy1264
+game1264_saved_index = _copy1264.deepcopy(dict(srv.experience_index))
+game1264_saved_knowledge = _copy1264.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("私の誕生日は4月5日")
+post("昨日泳いだ")
+game1264_a = post("誕生日いつ？")
+game1264_b = post("誕生日はいつ？")
+game1264_c = post("泳いだのはいつ？")
+game1264_d = post("走ったのはいつ？")
+game1264_e = post("映画いつ見た？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1264_saved_index)
+srv.knowledge_index.update(game1264_saved_knowledge)
+game1264_ok = all((
+    game1264_a == "4月5日です。",
+    game1264_b == "4月5日です。",
+    game1264_c == "昨日泳いだ。",
+    game1264_d == "走りの経験はまだ覚えていません。",
+    game1264_e == "映画の経験はまだ覚えていません。",
+))
+assert isinstance(game1264_ok, bool)
+print("game1264_whenquery_fact_fallback_ok:", game1264_ok)
+
+# #1265: ことある variant normalization — `泳いだことありますか？`(polite)/`ことあるの？`/
+# `ことない？` fell through to garbage plan-shaped denial for memories that exist (query-side
+# lying class — the matchers only recognized the bare ことある tail). normalizing variants to
+# the bare form is truthful: echoing the positive event answers the negative question (yes)
+import copy as _copy1265
+game1265_saved_index = _copy1265.deepcopy(dict(srv.experience_index))
+game1265_saved_knowledge = _copy1265.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+post("おととい映画を見た")
+game1265_a = post("泳いだことありますか？")
+game1265_b = post("泳いだことあるの？")
+game1265_c = post("泳いだことない？")
+game1265_d = post("映画を見たことありますか？")
+game1265_e = post("走ったことありますか？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1265_saved_index)
+srv.knowledge_index.update(game1265_saved_knowledge)
+game1265_ok = all((
+    game1265_a == "昨日泳いだ。",
+    game1265_b == "昨日泳いだ。",
+    game1265_c == "昨日泳いだ。",
+    game1265_d.endswith("映画を見た。"),
+    game1265_e.startswith("すみません") or "覚えていません" in game1265_e,
+))
+assert isinstance(game1265_ok, bool)
+print("game1265_kotoaru_variants_ok:", game1265_ok)
+
+# #1266: temporal-scope query lead strip — `昔泳いだ？`/`昔は泳いだ？` hit honest-None despite
+# memory (coverage gap). episodic memory is inherently past so the scope word adds no filter,
+# and echo surfaces carry their own dates (same design as いつ strip). 前に/過去に/今まで are
+# included in the strip but blocked upstream of the casual path — honest-None residual,
+# no write contamination (verified: interrogatives never store)
+import copy as _copy1266
+game1266_saved_index = _copy1266.deepcopy(dict(srv.experience_index))
+game1266_saved_knowledge = _copy1266.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+game1266_a = post("昔泳いだ？")
+game1266_b = post("昔は泳いだ？")
+game1266_c = post("昔走った？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1266_saved_index)
+srv.knowledge_index.update(game1266_saved_knowledge)
+game1266_ok = all((
+    game1266_a == "昨日泳いだ。",
+    game1266_b == "昨日泳いだ。",
+    game1266_c == "走りの経験はまだ覚えていません。",
+))
+assert isinstance(game1266_ok, bool)
+print("game1266_temporal_scope_query_ok:", game1266_ok)
+
+# #1267: verb-less bare followup queries — `誰と？`/`どこで？`/`いつ？`/`どのくらい？` are the
+# natural conversational followups but hit false denial despite freshly primed discourse
+# (query-side lying class — highest-frequency dialogue shape). the verb-bearing followup
+# machinery existed (BARE_FOLLOWUP_QUERY_RE) but required a verb. verb-less resolution
+# requires exactly ONE primed discourse event — multiple are genuinely ambiguous
+import copy as _copy1267
+game1267_saved_index = _copy1267.deepcopy(dict(srv.experience_index))
+game1267_saved_knowledge = _copy1267.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日母と計測館で泳いだ")
+game1267_a = post("誰と？")
+game1267_b = post("どこで？")
+game1267_c = post("いつ？")
+game1267_d = post("どのくらい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1267_saved_index)
+srv.knowledge_index.update(game1267_saved_knowledge)
+game1267_ok = all((
+    game1267_a == "昨日母と計測館で泳いだ。",
+    game1267_b == "昨日母と計測館で泳いだ。",
+    game1267_c == "昨日母と計測館で泳いだ。",
+    game1267_d == "昨日母と計測館で泳いだ。",
+))
+assert isinstance(game1267_ok, bool)
+print("game1267_verbless_followup_ok:", game1267_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22523,6 +22733,13 @@ result = {
     "game1258_redo_activity_pinflip_ok": game1258_ok,
     "game1259_positive_zenzen_strip_ok": game1259_ok,
     "game1260_minimizer_strip_ok": game1260_ok,
+    "game1261_donokurai_query_ok": game1261_ok,
+    "game1262_verbta_recall_query_ok": game1262_ok,
+    "game1263_fact_recall_fallback_ok": game1263_ok,
+    "game1264_whenquery_fact_fallback_ok": game1264_ok,
+    "game1265_kotoaru_variants_ok": game1265_ok,
+    "game1266_temporal_scope_query_ok": game1266_ok,
+    "game1267_verbless_followup_ok": game1267_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

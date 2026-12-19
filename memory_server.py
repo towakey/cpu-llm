@@ -7459,6 +7459,16 @@ def resolve_bare_followup_query(content):
     # conversation, not the text. resolve against the primed discourse events, requiring the
     # surface-final action to share the query verb stem and exactly one candidate — anything
     # less certain falls through to the honest fallback. 何で/なんで is excluded (why-vs-how)
+    # completely verb-less followup (`誰と？`/`どこで？`/`いつ？`/`何時間？`): no verb stem to
+    # disambiguate with, so resolution requires exactly ONE primed discourse event — the echo
+    # surface carries every adjunct, making it the truthful answer to any of these wh-kinds.
+    # multiple primed events are genuinely ambiguous and fall through honestly
+    bare_simple = re.fullmatch(r"^(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？]$", content.strip())
+    if bare_simple:
+        primed = list(DISCOURSE_LAST_EVENTS or [])
+        if len(primed) == 1:
+            return primed[0]
+        return None
     match = BARE_FOLLOWUP_QUERY_RE.fullmatch(content.strip())
     if not match or not DISCOURSE_LAST_EVENTS:
         return None
@@ -12931,10 +12941,37 @@ def parse_experience_casual_query(content):
     # negative-ending gate below — unstripped, the form fails the negative gate and falls
     # through to the generic head regex, which fabricates the whole body into the topic
     content = re.sub(r"か覚えて(?:る|いる|います)(?:か)?？$", "？", content)
+    # ことある variants (`泳いだことありますか？`/`ことあるの？`/`ことない？`): the matchers only
+    # recognize the bare ことある tail — the polite/explanatory/negative variants fell through
+    # to garbage plan-shaped denial for memories that exist. normalizing to the bare form is
+    # truthful: echoing the positive event answers the negative question correctly (yes, I have)
+    content = re.sub(r"こと(?:あります|あるの|ない)(?:か)?[?？]?$", "ことある？", content)
+    # temporal-scope leads (`今まで泳いだことある？`/`昔泳いだ？`/`前に`/`過去に`): episodic memory
+    # is inherently past, so the scope word adds no filter — and the echo surfaces carry their
+    # own dates, making the answer truthful regardless of recency (same design as いつ strip)
+    content = re.sub(r"^(?:今までに?|これまでに?|昔は?|前に|過去に)[、]?", "", content)
     # nominalizer-の confirmation (`焦がしたの覚えてる？`): the の nominalizes the verb phrase —
     # unstripped it fuses into the topic (`焦がしたの`) and denies memories that exist.
     # anchored on た/だ so noun-の (`父の`) is untouched
     content = re.sub(r"(?<=[ただ])の覚えて", "覚えて", content)
+    # verb-た recall confirmation (`泳いだの覚えてる？`/`映画を見た覚えてる？`): the strip above
+    # leaves the surface form as the topic (`泳いだ`) but retrieval keys on stems (`泳ぎ`) —
+    # the mismatch denies memories that exist. route the verb body through the write parser:
+    # its topic IS the retrieval key (same canonicalization design as wodrop query infix).
+    # non-event bodies (noun recall `誕生日覚えてる？`) parse to None and fall through unchanged
+    verb_recall = re.fullmatch(r"(?P<body>[^？]{1,20}?)覚えて(?:る|いる|います)(?:か)?？", content)
+    if verb_recall:
+        recall_body = re.sub(r"^(?:そういえば|ところで|ちなみに)[、，]?", "", verb_recall.group("body"))
+        recall_parsed = parse_event_write(recall_body)
+        if recall_parsed:
+            return recall_parsed[0]
+    # 経験ある recall (`泳いだ経験ある？`/`映画を見た経験がある？`): same retrieval mismatch —
+    # the ことある form normalizes to the stem but 経験ある fell to garbage plan-shaped denial
+    experience_recall = re.fullmatch(r"(?P<body>[^？]{1,20}?)(?:の)?経験(?:は)?(?:が)?ある(?:か)?？", content)
+    if experience_recall:
+        experience_parsed = parse_event_write(experience_recall.group("body"))
+        if experience_parsed:
+            return experience_parsed[0]
     # strict-future time + past tense is incoherent as an episodic query (`明日飲んだ？`).
     # parse rejection must not fall through to generic topic extraction: that would enumerate
     # a same-topic past memory whose date contradicts the asked time
@@ -13296,6 +13333,11 @@ def parse_positive_casual_event_query(content):
     # memories that exist. same normalization as the negative path
     if re.search(r"っけ(?:か)?？$", content):
         content = re.sub(r"っけ(?:か)?？$", "？", content)
+    # ことある variants (`泳いだことありますか？`/`ことあるの？`/`ことない？`): the topic extraction
+    # strip (parse_experience_casual_query) is not enough — the retrieval verb-match below reads
+    # the raw surface and the ありますか tail defeats it, filtering out events that exist (the
+    # plan-denial mystery of #1265: parse correct, retrieval empty). same normalization here
+    content = re.sub(r"こと(?:あります|あるの|ない)(?:か)?[?？]?$", "ことある？", content)
     # polite past queries (`映画を見ましたか`): reverse-map the polite verb to its casual sibling
     # through the lexicon-validated pairs — the write side accepts polite register, so the query
     # side must meet it. unmapped verbs stay honest-None rather than risk a wrong-form query
@@ -13796,7 +13838,8 @@ def parse_count_experience_query(content):
     # 何回 but about object amount. exact numeric aggregation is unsupported; the counted
     # canonical surfaces themselves carry the answer (`リンゴを3個食べた`), so rewrite to the
     # plain experience query rather than fabricating a `何個リンゴ` topic denial
-    object_counter = r"(?:いくつ|何個|何杯|何冊|何枚|何本|何曲|何種類|何グラム|何キログラム|何リットル|何ミリリットル|何ページ|何カロリー|何キロカロリー|何メートル|何キロメートル|何キロ)"
+    # どのくらい/どれくらい + duration units are amount interrogatives — same truthful delegation: the canonical surface carries its quantity
+    object_counter = r"(?:いくつ|何個|何杯|何冊|何枚|何本|何曲|何種類|何グラム|何キログラム|何リットル|何ミリリットル|何ページ|何カロリー|何キロカロリー|何メートル|何キロメートル|何キロ|どのくらい|どれくらい|どのぐらい|どれぐらい)"
     lead = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?:は)?(?P<count>" + object_counter + r")(?:の)?(?P<rest>[^？]{1,15}?)[?？]", content.strip())
     if lead and lead.group("rest"):
         return parse_experience_casual_query((lead.group("time") or "") + lead.group("rest") + "？")
@@ -14096,6 +14139,11 @@ def parse_existence_yesno_query(content):
     if not match:
         return None
     topic = match.group("topic")
+    # こと-nominalized verb topics (`泳いだことある？` — also produced by the ありますか collapse
+    # above) are experience queries, not plan-existence questions — owning them here denies
+    # memories that exist with plan vocabulary (lying class). the experience path owns them
+    if re.search(r"(?:た|だ|ました)こと$", topic):
+        return None
     if topic in ("何", "なに", "予定"):
         return None
     # interrogative-containing topics (`明日何か予定ある？`/`何かある？`) are day-listing
@@ -14109,6 +14157,12 @@ def parse_existence_yesno_query(content):
 def parse_future_yesno_plan_query(content):
     content = normalize_transport_kuru_orthography(content.strip())
     content = MOVEMENT_FUTURE_POLITE_QUERY_RE.sub(lambda match: match.group(1) + "？", content)
+    # こと-nominalized experience questions (`泳いだことありますか？`): the generic yes/no verb
+    # matcher below treats `泳いだことあります` as a verb and owns the input, denying memories
+    # that exist with plan vocabulary (the #1265 root cause). experience queries belong to
+    # the casual-event path — refuse them here
+    if re.search(r"(?:た|だ|ました)こと(?:は|が)?(?:ある|あります|ない)", content):
+        return None
     polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
     if polite_terminal:
         content = re.sub(r"か[?？]?$", "？", content)
@@ -15672,6 +15726,14 @@ class Handler(BaseHTTPRequestHandler):
                                 # claiming "no experience with X at all" overstates what memory holds
                                 # (misleading denial), so fall back to honest unknown instead
                                 unknown_reply = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+                            elif (re.search(r"覚えて(?:る|いる|います)(?:か)?[?？]$", c.strip()) or re.search(r"(?:のは|は|の)?いつ(?:ですか？|だっけ？?|かな？?|っけ？?|？)$", c.strip())) and event_topic in knowledge_index:
+                                # recall-confirmation/when-query on a fact topic (`誕生日覚えてる？`/
+                                # `誕生日いつ？`/`母の名前覚えてる？`): the user asks whether memory holds
+                                # anything about the topic — the fact IS the memory, so answering with it
+                                # is grounded truth (date facts directly answer when-queries). scoped to
+                                # these forms only: plain event queries (`パン食べた？`) must not pull
+                                # unrelated facts into an episodic answer
+                                unknown_reply = "と".join(str(aspect) for aspect in knowledge_index[event_topic]) + "です。"
                             else:
                                 unknown_reply = event_topic + "の経験はまだ覚えていません。"
                         else:

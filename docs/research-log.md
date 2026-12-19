@@ -6036,6 +6036,63 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2192+game1260、battery54 green(Saturday artifact除く)——battery53走行中の編集だったため両experimentをbattery54で合同検証。
 - 境界: `あと10分`等の残余時間表現はhonest-None継続。leading-counter object forms(`3枚パンを`)はcounter依存の不統一coverage gap——postposed形は全correct、canonical orderingsは概ね網羅。
 
+## 2026-12-19 #1261: どのくらい/どれくらい amount-interrogative query coverage
+
+- 問い: query面scan(scan 429)で`どのくらい泳いだ？`/`どれくらい泳いだ？`——最頻繁の量疑問形——はmemory存在時に届くか。
+- 発見: 届かない——garbage-topic false-denial `どのパンの経験はまだ覚えていません`(object query)またはhonest-None(intransitive)。`何時間`はinterrogative gate prefix偶然で開通していたが主要variant未対応。
+- 設計: object_counter regex(count query pipeline)に`どのくらい`/`どれくらい`/`どのぐらい`/`どれぐらい`追加のみ——count queryと同じtruthful delegation設計(canonical surfaceが量を担うのでplain experience answerがそのまま答え)。数値集約不要でquery面coverage化。
+- 検証: event suite 2193+game1261、battery55 green(Saturday artifact除く)。lead/time-prefixed/object-amount全echo。
+- 境界: infix形`パンをどのくらい食べた？`はhonest-None残存(generic failureでfalse denialではない)。`泳ぎはした？` contrastive-wa queryは別設計。
+
+## 2026-12-19 #1262: verb-た recall confirmation query coverage
+
+- 問い: `泳いだの覚えてる？`——高頻度のrecall確認形——はmemory存在時に届くか。
+- 発見: **query面lying class**——nominalizer-の strip後のsurface form(`泳いだ`)がそのままtopic化するがretrievalはstem key(`泳ぎ`)で索引——全verb-た recall queryがmemory存在時にdeny。`泳ぎ覚えてる？`(stem direct)は開通していたためvariant依存の潜伏class。`X経験ある？`もgarbage`予定`denial化。
+- 設計: verb bodyをwrite parser経路でcanonicalize——parse結果のtopicはretrieval keyそのもの(wodrop infix queryと同じ設計pattern)。non-event body(`誕生日覚えてる？`)はparse Noneでfallthrough保持。経験ある形も同機構でobject body開通。
+- 検証: event suite 2194+game1262、battery56 green(Saturday artifact除く)。negative case(走ったの覚えてる→truthful denial)整合。
+- 境界: bare-intransitive`泳いだ経験ある？`はparse正解ながらresponse routingで`予定`denial残存(object versionは開通)——routing解明はminor backlog。`泳いだよな？`確認形は未対応。
+
+## 2026-12-19 #1263: fact recall-confirmation fallback
+
+- 問い: `誕生日覚えてる？`——fact recall確認の最頻出自然形——はfact存在時に正しく答えるか。
+- 発見: **query面lying class**——event pathが`誕生日の経験はまだ覚えていません`とdeny(factはmemoryに存在)。scan 434で発見。episodic/fact memoryの二分がquery routingで露出——recall確認は「memoryに何かあるか」を聞く形なのでfact応答がgrounded truth。
+- 設計: event denial分岐でrecall-form(`覚えてる/いる/いますか?？`終端)かつtopicがknowledge_indexにある場合fact aspects応答にfallback。scopeをrecall形に限定——plain event query(`パン食べた？`)が無関係factを引くのを防止。
+- 検証: event suite 2195+game1263、battery57 green(Saturday artifact除く)。negative control(走ったの覚えてる→truthful denial維持)。
+- 境界: polite contraction`覚えてますか`は未対応(い-drop variant)。`誕生日いつ？`(は-less interrogative)もfalse denial残存——bare interrogative routingの別gap。
+
+## 2026-12-19 #1264: when-query fact fallback
+
+- 問い: `誕生日いつ？`——は-less bare when-query——はdate fact存在時に正しく答えるか。
+- 発見: #1263と同じquery面lying class——temporal infix_inverted pathがtopic`誕生日`を抽出しevent検索→空→`誕生日の経験はまだ覚えていません`deny(date factはmemoryに存在)。`誕生日はいつ？`はfact path開通済みでvariant依存の潜伏class。
+- 設計: #1263のscoped fallbackをinverted/bare`いつ`終端形に拡張——date factはwhen-queryの直接の答え。episodic when-query(`泳いだのはいつ？`)はfact key非一致で無傷、negative control(走った/映画)truthful denial維持。
+- 検証: event suite 2196+game1264、battery57で#1263と合同検証(Saturday artifact除く)。
+- 境界: `誕生日覚えてますか`(polite contraction)は未対応。fact key exact match design——bare名詞fact(`映画`)がある場合のcross-pullは理論上残るが自然keyingでは稀。
+
+## 2026-12-19 #1265: ことある variant normalization
+
+- 問い: `泳いだことありますか？`——polite experience query——はmemory存在時に届くか。
+- 発見: query面lying class——matcher群はbare`ことある`tailのみ認識し、polite`ありますか`/explanatory`あるの`/negative`ない`variantはfallthroughしてgarbage`予定`denial化(memory存在時)。bare form開通済みでvariant潜伏class——scan 435で発見。
+- 設計: matcher群(4+ regex)個別拡張ではなく入口の正規化strip 1行——`こと(?:あります|あるの|ない)(か)??$`→`ことある？`。negative queryへのpositive echoはtruthful(yes, I have)——`走らなかった？`queryの既存designと同じ。
+- 検証: event suite 2197+game1265、battery58で#1263/#1264と合同検証(Saturday artifact除く)。
+- 検証完結: battery58がgame1265 regressionを検出——`ありますか` variantはparse単体正解ながらlive denial化。**root完全解明**: 二層の問題——(1)parse_positive_casual_event_queryがraw surfaceの`ありますか` tailでverb matchに失敗、(2)`parse_future_yesno_plan_query`のgeneric yes/no matcherが`泳いだことあります`全体をverbとして捕捉しplan branchがownershipを取り`その予定` denial。両層修正——positive parserに同strip追加+yes/no plan queryにこと-nominalized guard。monkeypatch traceでparse chain正解を確認しcomposition層を逆追いした debug過程も記録。fixture全variant復元、battery60 green。教訓: query pipelineはextraction正解でもownership precedenceでfailしうる——frame preemptionはwrite側だけでなくquery側にも存在する
+- 境界: 時間scope query(`今まで`/`昔`/`前に`/`過去に`泳いだ？)はhonest-None coverage gap残存——temporal-scope strippingの別設計。`泳ぐの好き？`等preference queryはfact memory設計。
+
+## 2026-12-19 #1266: temporal-scope query lead strip(partial)
+
+- 問い: `昔泳いだ？`/`今まで泳いだことある？`等のtemporal-scope queryはmemory存在時に届くか。
+- 発見: scan 435で全形honest-None gap。episodic memoryは本質的に過去なのでscope語はfilterを追加せず、echo surfaceはdateを担う(いつstripと同じtruthful設計)。
+- 設計: casual query入口で`今までに?|これまでに?|昔は?|前に|過去に`strip——しかし**`昔`形のみ開通**。`前に`/`過去に`/`今まで`形はparse正解(泳ぎ)ながらcasual path上流のroutingで遮断——dispatcher表面分類の問題でwrite contaminationはないことを検証済み(index空維持)。部分開通を正直記録。
+- 検証: event suite 2198+game1266、battery58で合同検証(Saturday artifact除く)。negative control(昔走った→truthful denial)。
+- 境界: `前に`/`過去に`/`今まで`形のrouting解明はdispatcher解析が必要なminor backlog。`昔々`はstrip対象外で正しく非開通。
+
+## 2026-12-19 #1267: verb-less bare followup query coverage
+
+- 問い: `誰と？`/`どこで？`——会話で最高頻度のbare followup——はdiscourse priming直後に答えられるか。
+- 発見: scan 439で全形false denial——BARE_FOLLOWUP machineryは存在したがverb必須(`誰と見たの？`形)で、verb-lessの最自然形は未対応。query面lying class(discourse直後のdenialは特に違和)。
+- 設計: verb-lessはstem disambiguationが効かないため、primed event exactly-one要件でresolve——echo surfaceが全adjunctを担うためwh-kind問わずtruthful answer。複数primeは真にambiguousでhonest fallback。何時間/どのくらいもkind追加。
+- 検証: event suite 2199+game1267、battery61で合同検証(Saturday artifact除く)。
+- 境界: multi-event priming時(`昨日何した？`列挙後)はambiguous fallback——kind別filteringは設計級。`その後は？`/`何の映画？`は別shape。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1381 future te-chain plan entailment
+
+scan 838で発見: `明日映画を見て寝る`が`明日映画を見て寝る予定`で正索引されるのにplan query `見る？`/`寝る？`が**全て**`その予定は覚えていません`——存在するplanのfalse denial(misleading denial lying class、未来register版#1377)。原因: plan matcherのaction extractionが最終clauseのみ解決し、object event branchはendswith fallbackも無かった。修正: (1)query verbのmasu stem逆生成(ichidan る-drop+godan inverse endings overgenerate)からte-variant scanで第一clause開通、(2)object branchにendswith acceptance追加で最終clause開通。roundtrip lookahead guard整合確認(行ってくる予定はchain-hitせず既存pinned path維持)。bare`行く？`over roundtrip planのdenialはpre-existing(pin非対象、roundtrip pin queryはdestination指定形)。scan 832-837は全compose/honest境界: 3-clause negative-first writeはhonest-None、object wh-query chain版はdiscourse machinery設計級、chain verb-change訂正は意味論曖昧性でdocumented backlog。
+
 ## 2026-12-19 #1380 negative-chain first-clause echo parity
 
 scan 831で発見: `昨日映画を見なくて寝た`/`見ないで寝た`(negative te-chain)がwrite正索引されるのにbare positive query `見た？`で`見の経験はまだ覚えていません`denial——memory存在するのにno-memory称するlying class。#1374-1376 standalone negative echo parityのchain版。negative te-formはa-stem(未然形)直結で規則的——godanあ行mapping+ichidan overgenerate(#1370 principle 6連鎖応用)。scan側negative variants追加+matcher側topic-derived生成で両gate開通。`ないで`は`ずに`にcanonical正規化されるwrite pathも両対応。

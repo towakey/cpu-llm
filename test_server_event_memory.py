@@ -13515,6 +13515,41 @@ game1380_ok = all((
 ))
 srv.experience_index.clear()
 
+# game1381: future te-chain plan entailment — `明日映画を見て寝る` stores the chain plan
+# verbatim; bare queries for ANY clause must echo it (the chain surface asserts every
+# clause). first-clause via te-variant scan, final-clause via dictionary-form endswith.
+# wrong-verb queries stay denied; standalone plans unaffected
+post("明日映画を見て寝る")
+game1381_first = post("見る？")
+game1381_final = post("寝る？")
+game1381_timed = post("明日見る？")
+game1381_absent = post("泳ぐ？")
+srv.experience_index.clear()
+post("明日パンを食べて出かける")
+game1381_object_first = post("食べる？")
+game1381_object_final = post("出かける？")
+srv.experience_index.clear()
+post("明日泳いで走る")
+game1381_bare_godan = post("泳ぐ？")
+game1381_bare_final = post("走る？")
+srv.experience_index.clear()
+post("明日映画を見る")
+game1381_standalone = post("見る？")
+game1381_standalone_denial = post("寝る？")
+game1381_ok = all((
+    game1381_first == "はい。明日映画を見て寝る予定。",
+    game1381_final == "はい。明日映画を見て寝る予定。",
+    game1381_timed == "はい。明日映画を見て寝る予定。",
+    "泳" not in game1381_absent,
+    game1381_object_first == "はい。明日パンを食べて出かける予定。",
+    game1381_object_final == "はい。明日パンを食べて出かける予定。",
+    game1381_bare_godan == "はい。明日泳いで走る予定。",
+    game1381_bare_final == "はい。明日泳いで走る予定。",
+    game1381_standalone == "はい。明日映画を見る予定。",
+    "寝" not in game1381_standalone_denial,
+))
+srv.experience_index.clear()
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25180,6 +25215,7 @@ result = {
     "game1378_nagara_entailment_ok": game1378_ok,
     "game1379_chain_date_verification_ok": game1379_ok,
     "game1380_negative_chain_echo_parity_ok": game1380_ok,
+    "game1381_future_chain_entailment_ok": game1381_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

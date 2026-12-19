@@ -16657,6 +16657,29 @@ class Handler(BaseHTTPRequestHandler):
                             yn_flat = normalize_quantity_notation_text(re.sub(r"[をにへがは]", "", event))
                             if yn_object and normalize_quantity_notation_text(yn_object) not in yn_flat:
                                 continue
+                            # future te-chain entailment (#1381): `明日映画を見て寝る` stores the
+                            # chain plan verbatim, but action extraction resolves only the FINAL
+                            # clause — bare queries for the first clause (`見る？`) denied a plan
+                            # that exists (misleading denial, scan 838). the chain surface asserts
+                            # every clause; generate te-variants from the query verb's possible
+                            # masu stems (ichidan る-drop + godan inverse endings — overgeneration
+                            # is harmless) and accept on a verbatim hit with the roundtrip/
+                            # progressive lookahead guard. echo is verbatim-truthful by construction
+                            yn_chain_hit = False
+                            yn_event_rest = event[len(event_time_prefix(event)):]
+                            yn_masu_stems = set()
+                            if yn_verb.endswith("る") and len(yn_verb) >= 2:
+                                yn_masu_stems.add(yn_verb[:-1])
+                            yn_dict_tail = {"う": "い", "く": "き", "ぐ": "ぎ", "す": "し", "つ": "ち", "ぬ": "に", "ぶ": "び", "む": "み", "る": "り"}.get(yn_verb[-1:] or "")
+                            if yn_dict_tail:
+                                yn_masu_stems.add(yn_verb[:-1] + yn_dict_tail)
+                            for yn_masu in yn_masu_stems:
+                                if yn_chain_hit:
+                                    break
+                                for yn_te in bare_verb_te_variants(yn_masu):
+                                    if re.search(re.escape(yn_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", yn_event_rest):
+                                        yn_chain_hit = True
+                                        break
                             # fused existence verbs (`ミーティングある？`): the real question is
                             # whether a plan for the noun exists — copula-plan surfaces carry no
                             # ある, so the full fused stem never matches and every copula plan is
@@ -16718,9 +16741,15 @@ class Handler(BaseHTTPRequestHandler):
                                         normalize_quantity_notation_text(object_action) not in accepted_keys
                                         and normalize_quantity_notation_text(composite_action) not in accepted_keys
                                         and normalize_quantity_notation_text(quantity_composite_action) not in accepted_keys
+                                        and not yn_chain_hit
+                                        # chain plans store the final clause in dictionary form —
+                                        # endswith acceptance mirrors the particle-less branch so
+                                        # `寝る？` reaches `明日映画を見て寝る予定` (the final clause
+                                        # is the asserted action regardless of object structure)
+                                        and not event.endswith(accepted_surfaces)
                                     ):
                                         continue
-                                elif not event.endswith(accepted_surfaces):
+                                elif not event.endswith(accepted_surfaces) and not yn_chain_hit:
                                     continue
                             elif yn_stem not in yn_flat:
                                 continue

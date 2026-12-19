@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1372 bulk reverse-extraction entries (38 verbs)
+
+scan 783でextraction gapの規模判明——日常object/personal verb 20中16がbare query extraction失敗(garbage fallback honest-None)。EVENT_INTRANSITIVE_ACTION_TOPICSに38動詞76 forms bulk追加(作る/聞く/借りる/出す/履く/着る/片付ける/釣る/投げる/閉じる/運ぶ/割る/折る/引く/結ぶ/磨く/焼く/煮る/蒸す/炒める/拭く/干す/畳む/縫う/切る/貼る/塗る/巻く/包む/詰める/並べる/積む/選ぶ/比べる/調べる/確かめる/試す/かける)。write-side smoke確認: object writes非干渉、声をかけた/線を引いたidiom正常、`着いた`/`切り替えた`honest-Noneと`見直した`fragment keyはpre-existing(git stash分岐確認)——後者2件はscan backlog。battery140 green(#1371 validated)。
+
 ## 2026-12-19 #1371 bare-query reverse extraction entries
 
 #1370の残件——`会った？`/`撮った？`/`開けた？`はscan候補生成以前にquery-side reverse extractionが失敗していた。原因特定: EVENT_INTRANSITIVE_ACTION_TOPICS(1414 entriesのcurated catch-all、nameはintransitiveだが実際はquery reverse extraction汎用table)に該当動詞のentry無し——`読んだ`/`書いた`/`買った`/`閉めた`は登録済みで開通していた構造。3動詞6 forms追加で開通、absent denial保持。battery139 green(#1370 validated)。

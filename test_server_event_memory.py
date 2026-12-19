@@ -13310,6 +13310,35 @@ game1371_ok = all((
 ))
 print("game1371_reverse_extraction_entries_ok:", game1371_ok)
 
+#1372 bulk reverse-extraction entries (38 everyday verbs)。
+import copy as _copy1372
+game1372_saved_index = _copy1372.deepcopy(dict(srv.experience_index))
+game1372_saved_knowledge = _copy1372.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日本を借りた")
+game1372_a = post("借りた？")
+srv.experience_index.clear()
+post("昨日魚を釣った")
+game1372_b = post("釣った？")
+srv.experience_index.clear()
+post("昨日部屋を片付けた")
+game1372_c = post("片付けた？")
+srv.experience_index.clear()
+game1372_d = post("借りた？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1372_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1372_saved_knowledge)
+game1372_ok = all((
+    game1372_a.startswith("昨日本を読んだ") or game1372_a.startswith("昨日本を借りた"),
+    game1372_b.startswith("昨日魚を釣った"),
+    game1372_c.startswith("昨日部屋を片付けた"),
+    "覚えていません" in game1372_d,
+))
+print("game1372_bulk_extraction_entries_ok:", game1372_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24966,6 +24995,7 @@ result = {
     "game1369_desire_wh_variants_ok": game1369_ok,
     "game1370_godan_bare_verb_query_ok": game1370_ok,
     "game1371_reverse_extraction_entries_ok": game1371_ok,
+    "game1372_bulk_extraction_entries_ok": game1372_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

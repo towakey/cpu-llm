@@ -13523,7 +13523,10 @@ def parse_experience_casual_query(content):
     # parser like the recall forms — transient progressive writes are deliberately closed
     # so only stable-state queries resolve, consistent with the write-side design
     progressive_q = re.fullmatch(r"(?P<body>[^？]{1,25}(?:てる|ている|ています|てます|でる|でいる|でいます|でます))(?:か|の)?？", content)
-    if progressive_q:
+    # 知っている queries are fact-knowledge recall (`犬を知っている？` asks what a dog IS),
+    # not ownership-state verification — routing them to the event parser preempts the
+    # knowledge path and denies facts that exist (battery96 realworld stress regression)
+    if progressive_q and not re.search(r"知っ(?:てる|ている|ています|てます)$", progressive_q.group("body")):
         progressive_parsed = parse_event_write(progressive_q.group("body"))
         if progressive_parsed:
             return progressive_parsed[0]

@@ -6489,6 +6489,10 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1332 regression修正(battery96検出)
+
+battery96 realworld stressが2件regression検出: `犬を知っている？`がfact knowledge queryなのに#1332のprogressive rewriteがevent parserにroutingしknowledge pathをpreempt——`知っている`はepistemic fact-recallでownership-state verificationではない。除外修正で両立(state query `猫を飼ってる？`無傷)。**battery価値の実証例——e2e probeでは捕まらないcross-domain interaction**。
+
 ## 2026-12-17 #1334: 何度も lead adverb strip
 
 scan 596で発見: `昨日何度も泳いだ`がhonest-None——interrogative guard(`何食べた？`question防止)のcollateralで、adverbial `何度も`も`何`字でrejectされていた。実装: guard lookaheadに`度も`exemption追加+lead adverb strip登録——canonical surface化はまた/ちょっとと同じunder-informative-truthful設計(repetition情報は失われるがsurface自体は真)。interrogative guard無傷をfixture確認。scan 596の他形(たくさん/少し/いっぱい/30分/2回)は全てcorrect——quantity vein飽和。

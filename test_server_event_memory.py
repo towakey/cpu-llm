@@ -13177,6 +13177,29 @@ game1366_ok = all((
 ))
 print("game1366_kana_time_janakute_ok:", game1366_ok)
 
+#1367 what-day fact query (`誕生日は何日？`)。
+import copy as _copy1367
+game1367_saved_index = _copy1367.deepcopy(dict(srv.experience_index))
+game1367_saved_knowledge = _copy1367.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("誕生日は12月10日")
+game1367_a = post("誕生日は何日？")
+game1367_b = post("誕生日何日？")
+srv.knowledge_index.clear()
+game1367_c = post("命日は何日？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1367_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1367_saved_knowledge)
+game1367_ok = all((
+    game1367_a == "12月10日です。",
+    game1367_b == "12月10日です。",
+    "知りません" in game1367_c,
+))
+print("game1367_nannichi_fact_query_ok:", game1367_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24828,6 +24851,7 @@ result = {
     "game1364_past_attributive_experience_ok": game1364_ok,
     "game1365_yuube_emphasis_nodesuka_ok": game1365_ok,
     "game1366_kana_time_janakute_ok": game1366_ok,
+    "game1367_nannichi_fact_query_ok": game1367_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

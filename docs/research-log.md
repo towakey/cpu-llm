@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1367 what-day fact query
+
+scan 751で発見——`誕生日は何日？`/`誕生日何日？`がfact存在下でgarbage fallback/fact-shaped denial。topic+は+何日をいつ-queryへrewriteでclosure。event shape`何日に泳いだ？`は先頭anchor済みで非干渉確認、absent時truthful denial保持。battery134 green(#1366 validated——kana time variant compose全確認: query/date-canonicalized/object event/future plan)。
+
+scan 752-756はほぼ全clean——count query(何回/inverted/っけ/何度)、wh-query(どこ/誰と/inverted/っけ/かな)8/8、state/emotion writes、weekday inferenceはpinned artifact zoneのためtouch不可を再確認。query interface深く飽和。
+
 ## 2026-12-17 #1366 hiragana time-word variants + じゃなくて correction prefix
 
 scan 745でsystematic write-ack lying class発見——平仮名time variant(`こんや`/`せんげつ`/`せんしゅう`/`きょねん`/`ことし`)が全てjunk key索引されquery deny+garbage surface化(`ことし`は`こ`/`し`断片keyすら生成)。漢字baseは全て正常動作するためextraction登録+canonical_time_word mapping追加でclosure——canonicalization後は漢字inputと同一経路保証。scan 749では`じゃなくて走った`が訂正prefix未認識でjunk surface併存write-ack lying——CORRECTION_PREFIX_RE 1 token追加でretraction正常化。高頻度口語訂正marker。

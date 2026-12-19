@@ -16186,6 +16186,13 @@ class Handler(BaseHTTPRequestHandler):
                         # approximate-clock query (`何時ごろ泳いだ？`) — ごろ adds no constraint the
                         # day-level memory can fail; the clock query body answers truthfully
                         c = re.sub(r"^何時(?:ごろ|頃)(?=に)", "何時", c)
+                        # what-day fact query (`誕生日は何日？`/`誕生日何日？`) — asking the date of a
+                        # fact topic; the いつ-query machinery already answers these truthfully.
+                        # event-shape inputs (`何日に泳いだ？`) are anchored at the start so they
+                        # never reach this rewrite — the topic slot here cannot hold 何日 itself
+                        naninichi = re.fullmatch(r"(?P<topic>[^は?？]{1,15})(?:は)?何日(?:ですか)?[?？]$", c)
+                        if naninichi:
+                            c = naninichi.group("topic") + "はいつ？"
                         # past-attributive experience queries (`泳いだの経験は？`/`泳いだ経験は？`) —
                         # the retrieval machinery keys on stem+の+経験, so the natural past-attributive
                         # shapes fell to fact-shaped/canonically-mirrored lying denials even when the

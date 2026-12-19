@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 fixture事故記録: save/restore pattern違反
+
+battery150/152のevent suiteがline 25762 `order_ok`でcrash——`昨日本を読みました`が`__order__`に無い。原因: game1380/1381 fixtureがsuite規約のsave/restore pattern(`_copyXXXX.deepcopy`+末尾`update`復元)を踏まずbare clear()のみでsuite累積stateを破壊。test2310/2325(battery148/149)はcleanでcrashは#1380 fixture導入時から——**battery150/152の2294 boolsはstale jsonの無効結果**。#1380/#1381の本体code正しさはe2e probeで検証済みだがsuite検証はbattery153でやり直し。教訓: fixture insertは既存game patternのsave/restore含めて複写すること——anchor周辺の構造だけでなく状態管理規約も。
+
 ## 2026-12-19 #1381 future te-chain plan entailment
 
 追記: polite-masu query(`見ます？`)のstem派生gapをprobe検出——masu strip追加で開通。battery151はpkill自己kill事故(shell自身のcommand lineがpatternにmatch)で中断しbattery152として再launch——pkill -fはself-match注意。

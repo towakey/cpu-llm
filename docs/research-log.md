@@ -6489,6 +6489,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 600-604(飽和確認バッチ)
+
+- scan 600 emotion——inconsistency発見→#1335。他形正解
+- scan 601 body/health state——頭痛/風邪/熱/咳/腹減り/喉渇き/目疲れ/肩こり全てcorrect(body-part subject構文の適切なkeying)
+- scan 602 casual confirmation forms——`よな`gap発見→#1336。っけ/んだっけ/よね/でしょ/ましたか全て正解
+- scan 603 desire queries——`何したい？`/`泳ぎたいの？`/timed desire/no-memory honest denial全て正解
+- scan 604 food/drink specifics——canonical reorder(`弁当をコンビニで買った`)+dual indexing正解。**11vein連続でcorruption発見は全てquery-side/lexicon-level**——write core完全飽和
+
 ## 2026-12-17 #1336: よな confirmation particle
 
 scan 602で発見: `映画見たよな？`がmemory存在時にdenial——よね/でしょ/じゃんは開通するのにcasual masculine variant `よな`が全strip siteから欠落。実装: query probe strip/query confirmation detect+strip/existence yesno/write-side guardの4 siteを一貫拡張——**strip site分散の教訓: detection更新してstrip pairを忘れるとpartial fixになる(初回編集で発生し即検出)**。scan 602の他confirmation形(っけ/んだっけ/よね/でしょ/ましたか)は全て正解。

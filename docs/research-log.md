@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1205: mimetic adverb steal batch
+
+- 問い: reduplication mimetic steal corruption(`ふらふらを泳いだ`)をclosureできるか。
+- 発見: scan 205——`ふらふら泳いだ`→`ふらふらを泳いだ`、`うろうろ泳いだ`→`うろうろを泳いだ`、`のそのそ泳いだ`→`そのそを泳いだ`(部分fusion)のnonsense surface cluster。line 6223のっXり構造guardはreduplication classを覆わない。
+- 設計: manner drop哲学(#1199)でlead strip化——ふらふら/うろうろ/のそのそ/まったり/てくてく/ふらっと/ふらりをEVENT_LEAD_ADVERB_REに追加。coverage化も兼ねる(まったり/てくてくはhonest-Noneからの開通)。
+- 検証: bools false 0(環境artifact除く)、全battery green。
+- 境界: reduplication open classの残り(のらくら/ぶらぶら等)はscan依存。っXり構造guardとの使い分けは未整理——known common mimeticsはstrip、unknownはguard honest-Noneの2層。
+
 ## 2026-12-18 #1204: count-度 fusion guard
 
 - 問い: count-度 fusion corruption(`一度泳`junk key/`3度を泳いだ`nonsense insertion)をclosureできるか。

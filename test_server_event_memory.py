@@ -9447,6 +9447,37 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1205 mimetic adverb steal batch。`ふらふらを泳いだ`/`うろうろを泳いだ`/`そのそを泳いだ`の
+# nonsense surface cluster——っXり構造guard(line 6223)がreduplication classを覆わず。
+# manner drop哲学(#1199)でlead strip化、coverage化も兼ねる。
+import copy as _copy1205
+game1205_saved_index = _copy1205.deepcopy(dict(srv.experience_index))
+game1205_saved_knowledge = _copy1205.deepcopy(dict(srv.knowledge_index))
+game1205_results = []
+for game1205_w in (
+    "昨日ふらふら泳いだ",
+    "昨日うろうろ泳いだ",
+    "昨日のそのそ泳いだ",
+    "昨日まったり泳いだ",
+    "昨日てくてく歩いた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1205_w)
+    game1205_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1205_saved_index)
+srv.knowledge_index.update(game1205_saved_knowledge)
+game1205_ok = all((
+    game1205_results[0] == {"泳ぎ": ["昨日泳いだ"]},
+    game1205_results[1] == {"泳ぎ": ["昨日泳いだ"]},
+    game1205_results[2] == {"泳ぎ": ["昨日泳いだ"]},
+    game1205_results[3] == {"泳ぎ": ["昨日泳いだ"]},
+    game1205_results[4] == {"歩き": ["昨日歩いた"]},
+))
+print("game1205_mimetic_adverb_ok:", game1205_ok)
+
 #1204 count-度 fusion guard。`一度泳がなかった`のjunk key`一度泳`+`3度泳いだ`の
 # nonsense object insertion`3度を泳いだ`——write-ack lying cluster。度はtemperature ambiguityで
 # count counter未登録(回は対応済み)のためhonest-None化。negative intensifier拡張はpin設計
@@ -20526,6 +20557,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1205_mimetic_adverb_ok": game1205_ok,
     "game1204_count_do_fusion_ok": game1204_ok,
     "game1203_object_first_topicalization_ok": game1203_ok,
     "game1202_frequency_adverb_ok": game1202_ok,

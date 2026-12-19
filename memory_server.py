@@ -5463,6 +5463,10 @@ def _parse_event_write_impl(content):
         # would kill those pre-existing paths (#598 regression ent582)
         if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
             occurrence = None
+        # `出来てない` kanji negative — same single-word split as the ni-drop guard: topic
+        # 出+が+来てない concatenates the negative of できる, never "out-comes"
+        if occurrence and occurrence.group("topic") == "出" and occurrence.group("verb").startswith("来"):
+            occurrence = None
         # companion-fusion capture (`母と混んだ` → `母とが混んだ`): a topic ending in a bare
         # case particle is the companion/marked adjunct fused into the subject slot — the
         # canonical が-insertion is ungrammatical (`母とが`). nouns never end in bare と/で/も,
@@ -6559,6 +6563,12 @@ def _parse_event_write_impl(content):
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行ってくる|行ってきます|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
+        if ni_drop and ni_drop.group("topic") == "出" and ni_drop.group("action").startswith(("来た", "来ました", "来て", "き")):
+            # `出来た`/`出来てない` is the single word "completed/came out" — splitting it as
+            # destination 出 + 来た canonicalizes the meaningless `出に来た` behind a false ack.
+            # the kanji form has no supported frame (hiragana できた is occurrence-owned), so
+            # honest-None beats the inversion
+            ni_drop = None
         if ni_drop and not re.fullmatch(EVENT_TIME_PATTERN, ni_drop.group("topic")):
             ni_topic_raw = ni_drop.group("topic")
             # leading quantity fusion (`3回ジム行った`): the count adjunct fuses into the index

@@ -10031,6 +10031,43 @@ game1233_ok = all((
 assert isinstance(game1233_ok, bool)
 print("game1233_mo_person_subject_ok:", game1233_ok)
 
+# #1234: kanji 出来 split corruption — `出来た`/`出来てない` (the kanji forms of できる)
+# split as destination 出+来た into the meaningless inversions `出に来た`/`出が来てない`
+# behind a false ack, on a common daily word. two frames own the two shapes: ni-drop
+# movement (positive) and occurrence (negative) — both get the exact-concatenation guard.
+# hiragana できた subject forms (`料理ができた`) are occurrence-owned and unaffected; the
+# bare kanji forms have no supported frame, so honest-None beats the inversion
+import copy as _copy1234
+game1234_saved_index = _copy1234.deepcopy(dict(srv.experience_index))
+game1234_saved_knowledge = _copy1234.deepcopy(dict(srv.knowledge_index))
+game1234_results = []
+for game1234_w in (
+    "昨日出来た",
+    "出来た",
+    "出来てない",
+    "昨日出来てない",
+    "昨日料理ができた",
+    "昨日パンができてない",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1234_w)
+    game1234_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1234_saved_index)
+srv.knowledge_index.update(game1234_saved_knowledge)
+game1234_ok = all((
+    game1234_results[0] == {},
+    game1234_results[1] == {},
+    game1234_results[2] == {},
+    game1234_results[3] == {},
+    game1234_results[4] == {"料理": ["昨日料理ができた"]},
+    game1234_results[5] == {"パン": ["昨日パンができてない"]},
+))
+assert isinstance(game1234_ok, bool)
+print("game1234_dekiru_kanji_split_ok:", game1234_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -21574,6 +21611,7 @@ result = {
     "game1231_te_comma_chain_ok": game1231_ok,
     "game1232_personal_intransitive_ok": game1232_ok,
     "game1233_mo_person_subject_ok": game1233_ok,
+    "game1234_dekiru_kanji_split_ok": game1234_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

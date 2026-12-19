@@ -5819,6 +5819,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2127+game1233、全battery green(Saturday artifact除く)。
 - 境界: 非lexicon動物(`犬も`)はopen class境界で残存。`母も疲れた`は疲れたがDROP_WO actionでないためmo-frame不発でhonest-None(coverage gap、嘘なし)。
 
+## 2026-12-19 #1234: kanji 出来 split corruption guard
+
+- 問い: scan 333で発見の`出来た`→`出に来た`意味inversion corruptionを修正できるか。
+- 発見: kanji`出来た`/`出来ました`/`出来てない`がdestination 出+verb splitで`出に来た`/`出が来てない`の意味inversionに化ける——日常語として高頻度の単語で重大。2 frameが形状分担: ni-drop movement(positive)とoccurrence(negative、来てないはoccurrence動詞lexicon入り)。hiragana`できた`はoccurrence lexicon入りでsubject form正解済み——kanji variantのみの穴。
+- 設計: 両frameにexact-concatenation guard——topic`出`+verb先頭`来`の結合は単語`できる`であってdestination+movementではない。bare kanji formは対応frameがないためhonest-None化(inversionよりまし)。hiragana subject forms(`料理ができた`/`パンができてない`)無傷。
+- 検証: event suite 2128+game1234、全battery green(Saturday artifact除く)。
+- 境界: bare`出来た`の意味は主語なしでは曖昧(完成/到着/潜在)でcoverage化は設計判断要——honest-None維持。`できた`bare hiraganaも同じくhonest-None(occurrence設計)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

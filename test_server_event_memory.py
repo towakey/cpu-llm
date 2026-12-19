@@ -12910,6 +12910,19 @@ game1354_bound_ok = game1354_base_keys.get("走り") == ["昨日母と走った"
 print("game1354_eval_intervened_ok:", game1354_ok)
 print("game1354_eval_intervened_bound_ok:", game1354_bound_ok)
 
+#1355 何度 count interrogative normalization——`何度泳いだ？`fallback closure。
+import copy as _copy1355
+game1355_saved_index = _copy1355.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日泳いだ")
+game1355_a = post("何度泳いだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1355_saved_index)
+game1355_ok = "泳いだ" in game1355_a and "覚えていません" not in game1355_a and "答えられません" not in game1355_a
+game1355_bound_ok = "何度も" in srv.parse_count_experience_query("何度も泳いだ？") or srv.parse_count_experience_query("何度も泳いだ？") is None
+print("game1355_nando_ok:", game1355_ok)
+print("game1355_nando_bound_ok:", game1355_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24556,6 +24569,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1355_nando_ok": game1355_ok,
+    "game1355_nando_bound_ok": game1355_bound_ok,
     "game1354_eval_intervened_ok": game1354_ok,
     "game1354_eval_intervened_bound_ok": game1354_bound_ok,
     "game1352_dayteach_ok": game1352_dayteach_ok,

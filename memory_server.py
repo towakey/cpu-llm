@@ -14467,6 +14467,10 @@ ADJUNCT_EXPERIENCE_QUERY_LEAD_RE = re.compile(r"^(?:どこで|どこに|どこ�
 
 
 def parse_count_experience_query(content):
+    # 何度/何回 are interchangeable count interrogatives (`何度泳いだ？` ≡ `何回泳いだ？`) —
+    # the count machinery below is keyed on 何回 at several distributed sites, so input-level
+    # normalization here is the unified coverage (何度も = "many times" adverb — excluded)
+    content = re.sub(r"何度(?!も)", "何回", content.strip())
     # aggregate lead `合計何時間泳いだ？`: the user asks the same amount question with an
     # aggregation framing — unstripped, the temporal parser fuses `合計`+`間` into a garbage
     # topic denial while the counted memory exists. exact aggregation is unsupported by

@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1355 何度 count interrogative normalization
+
+`何度泳いだ？`——何回の自然な同義語がfallbackしていたcount coverage gap closure。count machineryは何回keyed複数distributed sitesのため、parse_count_experience_query入口で`何度(?!も)`→`何回`input-level正規化(#1345 distributed-site lesson適用——一箇所の正規化で全下流開通)。初版casual_structured実装はdispatch順序で不発——count parser is consulted first、正しい層への移動で開通。timelead scoping挙動は何回と完全parity(pre-existing design)。何度も adverb保護。
+
 ## 2026-12-17 scan 686-687 #1354 composition検証
 
 scan 686 correction chain composition正解——eval-intervened後の連鎖訂正(`いや、歩いた`)も正しくpairing、day-recall正解。scan 687 eval correction(`いや、つまらなかった`)無退化——parallel pointer設計がeval pairingを破壊していないことを確認。#1353の教訓を受けbattery117でpin regression監視中。

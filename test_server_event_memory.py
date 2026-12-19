@@ -12792,6 +12792,12 @@ srv.experience_index.clear()
 srv.experience_index.update(game1337_saved_index)
 print("game1337_evalconf_ok:", game1337_evalconf_ok)
 
+#1338 progressive-polite future misclassification——`飼っています`がplan echo化していたのを修正。
+game1338_progpolite_ok = not srv.event_is_future("猫を飼っています") and not srv.event_is_future("猫を飼ってます")
+game1338_progpolite_bound_ok = srv.event_is_future("明日本を読みます")
+print("game1338_progpolite_ok:", game1338_progpolite_ok)
+print("game1338_progpolite_bound_ok:", game1338_progpolite_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24437,6 +24443,8 @@ result = {
     "game1335_emoadj_ok": game1335_emoadj_ok,
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
+    "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1338_progpolite_bound_ok": game1338_progpolite_bound_ok,
     "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,

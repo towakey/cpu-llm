@@ -2678,7 +2678,12 @@ def event_is_future(event):
     if not match:
         return False
     action = match.group("action")
-    if action.endswith(("予定", "ます", "なきゃ", "なきゃ。")):
+    # progressive-polite endings (`猫を飼っています`/`飼ってます` stable states) are NOT
+    # future plans — the blanket ます test misclassified them, echoing the memory as a
+    # quotative plan (`「猫を飼っています」という予定でした`) — a shape lie (scan 613)
+    if action.endswith(("予定", "なきゃ", "なきゃ。")):
+        return True
+    if action.endswith("ます") and not re.search(r"(?:て|で)(?:い)?ます$", action):
         return True
     # existence/copula/adj future frames only store future-directed events (the write consumer
     # rejects non-future times), so their endings are certain future markers. without these the

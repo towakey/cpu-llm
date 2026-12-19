@@ -6497,6 +6497,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - scan 603 desire queries——`何したい？`/`泳ぎたいの？`/timed desire/no-memory honest denial全て正解
 - scan 604 food/drink specifics——canonical reorder(`弁当をコンビニで買った`)+dual indexing正解。**11vein連続でcorruption発見は全てquery-side/lexicon-level**——write core完全飽和
 
+## 2026-12-17 #1338: progressive-polite future misclassification
+
+scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を飼っています」という予定でした`のplan形状化——memoryは正しく保存されるのにechoが嘘形状(shape lie)。原因: event_is_futureのblanket`ます`endswith testがstable-state progressive-politeを誤食。#1325で開通した`ています`/`てます`variant全体に影響するcross-domain interaction。実装: progressive ending(?:て|で)(?:い)?ます$を`ます`testから除外——genuine ます plan(`明日泳ぎます`)無傷をfixture確認。
+
+scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
+
 ## 2026-12-17 scan 610-611
 
 - scan 610 contractions/casual speech: `見ちゃった`/`行っちゃった`/`寝ちゃった`/`遅刻しちゃった`等のcontraction canonicalize(`昨日映画を見た`への正規化)正解——`忘れちゃった`のみhonest-Noneだが**bare忘れは意味incomplete(何を忘れたか不明)でhonest-None正当**と判断、object form(`財布を忘れちゃった`)は正解を確認し変更不要

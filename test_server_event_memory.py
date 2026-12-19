@@ -13364,6 +13364,29 @@ srv.experience_index.update(game1373_saved_index)
 game1373_ok = all((game1373_a, game1373_b, game1373_c, game1373_d))
 print("game1373_te_negative_cancellation_ok:", game1373_ok)
 
+#1374 scan fallback negative-stem variants。
+import copy as _copy1374
+game1374_saved_index = _copy1374.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日魚を釣った")
+game1374_pos = post("釣った？")
+srv.experience_index.clear()
+post("昨日魚を釣った")
+post("いや、釣ってない")
+game1374_neg = post("釣った？")
+srv.experience_index.clear()
+game1374_absent = post("釣った？")
+srv.experience_index.clear()
+srv.experience_index.update(game1374_saved_index)
+game1374_ok = all((
+    game1374_pos.startswith("昨日魚を釣った"),
+    # negative-only memory must NOT produce the misleading `経験はまだ覚えていません` denial —
+    # negative echo or honest unknown are both truthful (echo ideal is design backlog)
+    "覚えていません" not in game1374_neg,
+    "覚えていません" in game1374_absent,
+))
+print("game1374_negative_stem_variants_ok:", game1374_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25022,6 +25045,7 @@ result = {
     "game1371_reverse_extraction_entries_ok": game1371_ok,
     "game1372_bulk_extraction_entries_ok": game1372_ok,
     "game1373_te_negative_cancellation_ok": game1373_ok,
+    "game1374_negative_stem_variants_ok": game1374_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

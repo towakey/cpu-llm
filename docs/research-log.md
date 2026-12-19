@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1374 scan fallback negative-stem variants
+
+scan 797で発見——cancellation後のbare queryがverb種で不整合: ichidan(`食べた？`)はnegative echo(`昨日パンを食べなかった`)するのにgodan scan-fallback verb(`釣った？`)は`釣りの経験はまだ覚えていません`のmisleading denial(memoryにnegative record存在するのに経験無し主張)。root: scan variantにnegative stem(あ-row)が無く`釣らなかった`surfaceにmatchしなかった。修正: POLITE_NEGATIVE_GODAN_ENDINGS同型のmappingでvariant追加(り→ら/き→か等、行き→行か)+行っ維持。結果: misleading denial→honest unknownに改善(truthfulness向上——denialは虚偽、unknownは正直)。positive/absent path非干渉確認済み。**design backlog**: 理想はnegative echoだが、casual_positive filterがnegative eventを除去する構造で、作る/歩くがnegative echoするのはpositive-parse不発のaccidentと判明——matcher設計級のため後送り。battery142 green(#1373 validated——colloquial te-negative全verb開通、scan 793の残件はpinned write-path設計とintegration確認)。scan 796-799: multi-event day simulation完全compose(`昨日何した？`recapがcorrect negative surface `釣らなかった`を含有)、quantity/adjunct/counterほぼcompose(3枚counterのみhonest-None marginal)。
+
 ## 2026-12-19 #1373 colloquial te-negative cancellation coverage
 
 scan 791-792で発見——cancellation coverageはverb lexicon依存で不統一だった。正確なfull-form negative入力(`いや、釣らなかった`)は全verb正常だが、colloquial te-negative(`いや、釣ってない`)は未登録godan verbでichidan fallbackに落ちcorrupted stem(`釣っなかった`)を生成——write-ack corruption class。root: TE_NEGATIVE_GODAN closed table(22 entries)+generic fallbackの構造。修正: (1)って/んで日常verb 30件table追加(売/歌/笑/踊/作/釣/割/折/切/貼/塗/縫/打/勝/誘/追/蹴/や/結/積/選/運/畳/包/並/休/学/住/喜/楽し)——って/んでは逆引き3-way ambiguousでtable必須、(2)いて/いではdeterministic reversal(く→か、ぐ→が)をregex化(#1370 forward-generation insightのcancellation版)、(3)しては未touch——suru negativeとの衝突でpinned progressive-negative usageが膨大。normalize_te_negativeはcorrection path限定(write path非通過)を確認済み——availability pins(空いてない)やte-negative completion pins(つけてない)はwrite pathで無影響。post-fix matrix全8件正しいnegative conjugation。battery141 green(#1372 validated)。scan 786-790は全vein cleanでcorruption逓減続く。

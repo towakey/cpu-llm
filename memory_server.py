@@ -16793,8 +16793,17 @@ class Handler(BaseHTTPRequestHandler):
                                     bare_verb_variants.add(event_topic[:-1] + "い")
                                 elif stem_tail in "みびに":
                                     bare_verb_variants.add(event_topic[:-1] + "ん")
+                            # negative-stem variants: bare queries after cancellation must reach
+                            # the negative surface (`釣らなかった`) — otherwise godan verbs deny
+                            # while ichidan echo (scan 797 inconsistency). same あ-row mapping as
+                            # POLITE_NEGATIVE_GODAN_ENDINGS; overgeneration is harmless
+                            if len(event_topic) >= 2:
+                                neg_tail = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}.get(event_topic[-1])
+                                if neg_tail:
+                                    bare_verb_variants.add(event_topic[:-1] + neg_tail)
                             if event_topic == "行き":
                                 bare_verb_variants.add("行っ")
+                                bare_verb_variants.add("行か")
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):

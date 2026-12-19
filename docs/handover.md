@@ -26,8 +26,8 @@
 - #1332: progressive verification query(partial——`飼ってる？`/`住んでる？`開通、`働いてる？`はdispatcher interception残件)。ai-chat idXXX
 - #1331: eval reversal softening adverb(`いや、実はつまらなかった`coverage化)。ai-chat idXXX
 - #1330: bare eval verification query——write-side adjacencyのquery対称化(`面白かった？`→event+eval echo)。ai-chat idXXX
-- #1329: transfer/oversleep compound intransitive登録——`乗り過ご`fragment key corruption closure+5 shape coverage化。ai-chat idXXX
-- #1328: verb-only sky states(`昨日晴れた`/`曇った`)weather coverage。ai-chat idXXX
+- #1329: transfer/oversleep compound intransitive登録——`乗り過ご`fragment key corruption closure+5 shape coverage化。ai-chat id1201
+- #1328: verb-only sky states(`昨日晴れた`/`曇った`)weather coverage。ai-chat id1201
 - #1327: tense-coherence guard——future plan+past-tense訂正のincoherent rewrite遮断。ai-chat id1200
 - #1326: bare cancellation write-ack lying closure。ai-chat id1200
 - #1325: stable-state progressive write coverage化(curated state verb)。transient activity progressiveはstale echo truthfulness設計で意図的closed。ai-chat id1200

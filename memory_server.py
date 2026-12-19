@@ -3680,7 +3680,9 @@ def parse_movement_object_chain_write(normalized):
         + match.group("object")
         + "を"
         + match.group("action")
-        + ("予定" if future_chain else "")
+        # polite futures canonicalize without 予定 everywhere in the architecture
+        # (`明日映画を見ます` stays verbatim) — appending it only to the casual forms
+        + ("予定" if future_chain and not match.group("action").endswith("ます") else "")
     )
     return topic, event
 
@@ -16751,7 +16753,7 @@ class Handler(BaseHTTPRequestHandler):
                             # the を immediately before the verb is the clause boundary (pin lesson
                             # 21: bare endswith collides with compound verbs sharing the suffix —
                             # 思い出す never takes を directly before 出す in a real object chain)
-                            if not yn_chain_hit and re.search(r"を" + re.escape(yn_verb) + r"(?:ます)?予定$", yn_event_rest):
+                            if not yn_chain_hit and re.search(r"を" + re.escape(yn_verb) + r"(?:ます)?(?:予定)?$", yn_event_rest):
                                 yn_chain_hit = True
                             # fused existence verbs (`ミーティングある？`): the real question is
                             # whether a plan for the noun exists — copula-plan surfaces carry no

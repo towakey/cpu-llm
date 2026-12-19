@@ -13765,6 +13765,9 @@ game1390_query = post("見る？")
 game1390_where = post("明日どこ行く？")
 game1390_unrelated = post("泳ぐ？")
 srv.experience_index.clear()
+post("明日計測館に行って映画を見ます")
+game1390_polite = post("見ます？")
+srv.experience_index.clear()
 srv.experience_index.update(game1390_saved_index)
 game1390_ok = all((
     game1390_write == ("計測館", "明日計測館に行って映画を見る予定"),
@@ -13772,6 +13775,7 @@ game1390_ok = all((
     game1390_query == "はい。明日計測館に行って映画を見る予定。",
     game1390_where == "明日計測館に行って映画を見る予定。",
     "予定は覚えていません" in game1390_unrelated,
+    game1390_polite == "はい。明日計測館に行って映画を見ます。",
 ))
 
 game1228_ok = all((

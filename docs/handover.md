@@ -30,6 +30,7 @@
 - #1334: 何度も lead adverb strip(interrogative guard collateral修正)。ai-chat id1202
 - #1333: timeless plan verification query(`歯医者の予定ある？`coverage化)。ai-chat id1202
 - #1332: progressive verification query(partial——`飼ってる？`/`住んでる？`開通、`働いてる？`はdispatcher interception残件)。ai-chat id1202
+- habitual-past progressive(`昔は泳いでいた`/`子供のころ`/`以前は`)はtime word未対応+habitual-past設計級でhonest-None(scan 615)
 - #1331: eval reversal softening adverb(`いや、実はつまらなかった`coverage化)。ai-chat id1202
 - #1330: bare eval verification query——write-side adjacencyのquery対称化(`面白かった？`→event+eval echo)。ai-chat id1202
 - #1329: transfer/oversleep compound intransitive登録——`乗り過ご`fragment key corruption closure+5 shape coverage化。ai-chat id1201

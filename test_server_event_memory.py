@@ -13426,6 +13426,30 @@ game1376_ok = all((
 ))
 print("game1376_ichidan_negative_overgen_ok:", game1376_ok)
 
+#1377 te-chain first-clause bare-query entailment。
+import copy as _copy1377
+game1377_saved_index = _copy1377.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見て寝た")
+game1377_a = post("見た？")
+srv.experience_index.clear()
+post("昨日魚を釣って食べた")
+game1377_b = post("釣った？")
+srv.experience_index.clear()
+post("昨日本を読んで寝た")
+game1377_c = post("読んだ？")
+srv.experience_index.clear()
+game1377_d = post("見た？")
+srv.experience_index.clear()
+srv.experience_index.update(game1377_saved_index)
+game1377_ok = all((
+    game1377_a.startswith("昨日映画を見て寝た"),
+    game1377_b.startswith("昨日魚を釣って食べた"),
+    game1377_c.startswith("昨日本を読んで寝た"),
+    "覚えていません" in game1377_d,
+))
+print("game1377_te_chain_entailment_ok:", game1377_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25087,6 +25111,7 @@ result = {
     "game1374_negative_stem_variants_ok": game1374_ok,
     "game1375_generative_negative_pairs_ok": game1375_ok,
     "game1376_ichidan_negative_overgen_ok": game1376_ok,
+    "game1377_te_chain_entailment_ok": game1377_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

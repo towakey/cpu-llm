@@ -14231,6 +14231,31 @@ def transitivity_normalized_flat(surface):
     return flat
 
 
+def bare_verb_te_variants(stem):
+    # te-form forward generation, same euphony as the た-form (scan 817): the te-clause of a
+    # chain asserts its action, so a bare query must find stem+te mid-surface. shared by the
+    # scan fallback and the positive matcher — two consumers, one derivation
+    variants = set()
+    if len(stem) >= 1:
+        stem_tail = stem[-1]
+        if stem_tail in "いちり":
+            variants.add(stem[:-1] + "って")
+        elif stem_tail == "き":
+            variants.add(stem[:-1] + "いて")
+        elif stem_tail == "ぎ":
+            variants.add(stem[:-1] + "いで")
+        elif stem_tail in "みびに":
+            variants.add(stem[:-1] + "んで")
+        else:
+            variants.add(stem + "て")
+    if stem == "行き":
+        variants.add("行って")
+    return variants
+
+
+TE_CHAIN_PROGRESSIVE_TAILS = "るいなたれよ"
+
+
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
     # amount-first payment/spend recall scans events across purpose keys. the stored surface
     # may postpose the amount (`電気代を5000円払った`) while the query canonicalizes it as the
@@ -14303,6 +14328,34 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 if clause_stored and clause_dates.intersection(clause_stored):
                     return True
             if event_time_prefix(event) == clause_time:
+                return True
+    # bare-verb te-chain entailment (scan 816 systematic misleading denial): a bare query
+    # (`見た？`) over a chain surface (`映画を見て寝た`) — the te-clause asserts its action and
+    # the verbatim echo keeps the chain context. the object-clause path above never fires for
+    # objectless queries, so without this every te-chain first clause denied bare recalls for
+    # memories that exist. progressive/state continuations (てる/ていた/てない) stay excluded —
+    # cross-aspect leniency is the aspect path's own deliberate design, not this one's
+    bare_query_rest = query_event[len(event_time_prefix(query_event)):]
+    bare_query_verb = re.fullmatch(r"([^をはがにへでとて、。]{1,12})(?:た|だ|ました)", bare_query_rest)
+    if bare_query_verb and not explicit_time:
+        bare_event_rest = event[len(event_time_prefix(event)):]
+        # the capture is the た-form stem, which SHARES the euphonic base with the te-form:
+        # 読ん+だ↔読ん+で, 見+た↔見+て. voicing disambiguation: ん-final voices (で), っ-final
+        # contracts (って), い-final is く/ぐ ambiguous — overgenerate both (safe: nonexistent
+        # forms never match a surface), anything else takes て unchanged
+        bare_base = bare_query_verb.group(1)
+        bare_te_forms = set()
+        if bare_base.endswith("ん"):
+            bare_te_forms.add(bare_base + "で")
+        elif bare_base.endswith("っ"):
+            bare_te_forms.add(bare_base + "て")
+        elif bare_base.endswith("い"):
+            bare_te_forms.add(bare_base + "て")
+            bare_te_forms.add(bare_base + "で")
+        else:
+            bare_te_forms.add(bare_base + "て")
+        for bare_te in bare_te_forms:
+            if re.search(re.escape(bare_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", bare_event_rest):
                 return True
     # movement-clause entailment, same design as the object clause above: `昨日計測館に
     # 行って映画を見た` stores the destination visit in its first clause, so `昨日計測館に
@@ -16830,12 +16883,20 @@ class Handler(BaseHTTPRequestHandler):
                             if event_topic == "行き":
                                 bare_verb_variants.add("行っ")
                                 bare_verb_variants.add("行か")
+                            # te-chain first-clause entailment (scan 816 systematic misleading
+                            # denial — `映画を見て寝た` asserts 見た but contiguous variant+ending
+                            # never matches mid-chain te-forms). te-euphony mirrors た-form
+                            # alteration; the lookahead excludes progressive/state tails
+                            # (てる/ている/てない/てた — pinned aspect distinction, lesson 16)
+                            bare_te_variants = bare_verb_te_variants(event_topic)
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):
                                     continue
                                 for candidate_event in candidate_events:
                                     if re.search(r"(?:" + bare_verb_re + r")(?:た|だ|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
+                                        topic_events.append(candidate_event)
+                                    elif bare_te_variants and re.search(r"(?:" + "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True)) + r")(?![るいなたれよ])", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                         topic_had_index_entries = bool(topic_events)
                         if casual_eq:

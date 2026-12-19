@@ -5629,6 +5629,19 @@ def _parse_event_write_impl(content):
         if weather_time:
             weather_surface = canonical_time_word(weather_time) + weather_surface
         return weather_drop.group("topic"), weather_surface
+    # verb-only sky states (`晴れた`/`曇った`): the sky verbs carry no explicit topic noun —
+    # keyed under the same noun as the copula form (`昨日晴れだった` → 晴れ) so retrieval
+    # converges across surface variants. future-time rejection mirrors the weather frame
+    sky_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<verb>晴れた|晴れました|曇った|曇りました)(?:の)?。?", normalized)
+    if sky_state:
+        sky_time = sky_state.group("time")
+        if sky_time and is_strictly_future_write_time(sky_time):
+            return None
+        sky_topic = "晴れ" if sky_state.group("verb").startswith("晴れ") else "曇り"
+        sky_surface = sky_state.group("verb")
+        if sky_time:
+            sky_surface = canonical_time_word(sky_time) + sky_surface
+        return sky_topic, sky_surface
     # symptom-emergence が-drop (`熱出た`/`鼻水出た`/`咳出た`): same casual が-drop as weather,
     # but 出た is also a movement verb (`家を出た`) so the noun lexicon does the safety work —
     # emergence nouns are never places or objects of movement, keeping the frame unambiguous

@@ -12686,6 +12686,21 @@ game1327_normal_ok = game1327_normal == ["昨日本を読んだ"]
 print("game1327_guard_ok:", game1327_guard_ok, repr(game1327_b1_plan), repr(game1327_b1_hon))
 print("game1327_normal_ok:", game1327_normal_ok)
 
+#1328 verb-only sky states(晴れた/曇った)——weather verb coverage。
+game1328_sky_ok = (
+    srv.parse_event_write("昨日晴れた") == ("晴れ", "昨日晴れた")
+    and srv.parse_event_write("晴れた") == ("晴れ", "晴れた")
+    and srv.parse_event_write("昨日曇った") == ("曇り", "昨日曇った")
+    and srv.parse_event_write("昨日曇りました") == ("曇り", "昨日曇りました")
+)
+# boundary: future+past incoherentはweather frameと同じくreject、copula variant無傷
+game1328_sky_bound_ok = (
+    srv.parse_event_write("明日晴れた") is None
+    and srv.parse_event_write("昨日晴れだった") == ("晴れ", "昨日晴れだった")
+)
+print("game1328_sky_ok:", game1328_sky_ok)
+print("game1328_sky_bound_ok:", game1328_sky_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24321,6 +24336,8 @@ result = {
     "game1325_stable_ok": game1325_stable_ok,
     "game1326_bare_cancel_ok": game1326_bare_cancel_ok,
     "game1327_guard_ok": game1327_guard_ok,
+    "game1328_sky_ok": game1328_sky_ok,
+    "game1328_sky_bound_ok": game1328_sky_bound_ok,
     "game1327_normal_ok": game1327_normal_ok,
     "game1326_guard_ok": game1326_guard_ok,
     "game1325_bound_ok": game1325_bound_ok,

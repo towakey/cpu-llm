@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1328: verb-only sky states(昨日晴れた)
+
+scan 578で発見: `昨日晴れた`/`昨日曇った`がhonest-None(copula variant`晴れだった`は開通済みの非対称)。weather verb frameの隣にverb-only branch追加——copulaと同じkey(晴れ/曇り)でretrieval converge、future-time rejectionはweather frameと同一設計。
+
+- scan 576: noise robustness——w/笑/！/〜/…正解。ASCII二重感嘆符`見た!!`のみhonest-None(fullwidth`！！`は開通)でbacklog。`?`付きwriteはquery inversion防止の意図的設計で正しい
+- scan 577: eval query forms——`映画どうだった？`/`映画は面白かった？`正解。bare`面白かった？`/`どうだった？`のadjacency verification queryはhonest-None——write側にはbare eval adjacency attributionが存在するがquery側に無い非対称。eval pin dense領域(game775/793 exclamation pins)でdesign-level defer
+
 ## 2026-12-17 scan 573-575(realworld simulation検証)
 
 - scan 573: casual contraction——ちゃった variants canonicalize正解、とった dialect progressive verbatim保存(truthful)、`ゲームしとった`suru dialectはhonest-None minor gap

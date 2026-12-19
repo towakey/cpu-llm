@@ -9510,6 +9510,49 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1214_saved_index)
 srv.knowledge_index.update(game1214_saved_knowledge)
+# #1215: punctuation-less connective chain guard — `泳いだでも映画を見た` fuses catastrophic
+# mangle (key `いだでも映画` + broken surface `泳見た`), `泳いだそれから映画を見た` swallows
+# the first clause into the reorder (`映画を泳いだそれから見た` meaning corruption),
+# `泳いだしかし/そして` fuse junk keys. medial chaining is supported only for んだけど
+# (#995 split) and sentence-initial connectives — uniform honest-None otherwise.
+# `映画を見たそして泳いだ` flips from marginal verbatim to None for consistency.
+# `寒かったけど泳いだ` is NOT guarded: the server-level けど split (#995-era machinery) owns
+# it before write-frame parsing — both clauses write (second timeless, pre-existing design).
+import copy as _copy1215
+game1215_saved_index = _copy1215.deepcopy(dict(srv.experience_index))
+game1215_saved_knowledge = _copy1215.deepcopy(dict(srv.knowledge_index))
+game1215_results = []
+for game1215_w in (
+    "昨日泳いだそれから映画を見た",
+    "昨日泳いだそして映画を見た",
+    "昨日泳いだでも映画を見た",
+    "昨日泳いだしかし映画を見た",
+    "昨日寒かったけど泳いだ",
+    "昨日映画を見たそして泳いだ",
+    "そして詩集を読んだ",
+    "明日歯医者なんだけどさ",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1215_w)
+    game1215_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1215_saved_index)
+srv.knowledge_index.update(game1215_saved_knowledge)
+game1215_ok = all((
+    game1215_results[0] == {},
+    game1215_results[1] == {},
+    game1215_results[2] == {},
+    game1215_results[3] == {},
+    game1215_results[4] == {"寒かった": ["昨日寒かった"], "泳ぎ": ["泳いだ"]},
+    game1215_results[5] == {},
+    game1215_results[6] == {"詩集": ["詩集を読んだ"]},
+    game1215_results[7] == {"歯医者": ["明日歯医者"]},
+))
+assert isinstance(game1215_ok, bool)
+print("game1215_connective_chain_guard_ok:", game1215_ok)
+
 game1214_ok = all((
     game1214_results[0] == {},
     game1214_results[1] == {},
@@ -20876,6 +20919,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1215_connective_chain_guard_ok": game1215_ok,
     "game1214_temporal_tari_inversion_guard_ok": game1214_ok,
     "game1213_ku_adverb_steal_ok": game1213_ok,
     "game1212_tsuide_fusion_guard_ok": game1212_ok,

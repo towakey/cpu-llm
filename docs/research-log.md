@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1215: punctuation-less connective chain guard
+
+- 問い: scan 241で見つかったconnective chain corruptionはguardできるか。
+- 発見: 句読点なし接続chain `泳いだでも映画を見た`→key`いだでも映画`+broken surface`昨日いだでも映画を泳見た`(catastrophic mangle、動詞自体が破壊)、`泳いだそれから映画を見た`→`映画を泳いだそれから見た`(canonical reorderが第一clauseをadjunctとして吞み込む意味corruption)、`泳いだしかし/そして映画を見た`→fused junk key——いずれもwrite-ack lying。object-ledでも`映画を見たそして泳いだ`は第一clauseのみ索引のmarginal verbatimで第二clauseは無索引。
+- 設計: input guardでuniform honest-None化。`(?:た|だ)(?:それから|そして|でも|しかし)`またはplain`た/だ+けど`を含む入力をreject。medial chain supportは#995の`んだけど/なんだけど`split設計のみで、guardはこれを`んだけど`不含条件で保護(pin rationale教訓の適用——実装前にgrepで#995 pinned supportを確認)。sentence-initial connective(`そして詩集を読んだ`)はlead strip設計で無傷。`映画を見たそして泳いだ`はmarginal verbatimからhonest-Noneへ意図的flip(uniform性優先)。
+- 検証: event suite 2110+game1215、correction/count/weekmonth/realworld/crowding/scaling/reliability全battery green(Saturday artifact 6件除く)。
+- 境界: 逆接/接続の真のmulti-clause対応は#1152-56系のsplit設計拡張で将来可能(けど/のに concessiveは#1154で副詞衝突により除外済み——precision優先の一貫判断)。
+
 ## 2026-12-19 #1214: 後/あと/のち・たり inversion guard
 
 - 問い: scan 235-236で見つかったtemporal/tari inversion corruption familyはguardできるか。

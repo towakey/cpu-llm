@@ -4173,6 +4173,14 @@ def parse_event_write(content):
     # already drops safely — only third-person inversions corrupt
     if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()):
         return None
+    # punctuation-less connective chain (`泳いだでも映画を見た`/`泳いだそして映画を見た`):
+    # the object frame fuses across the clause boundary into catastrophic mangles
+    # (`いだでも映画` key + broken `泳見た` surface) or adjunct-swallowing reorder
+    # (`映画を泳いだそれから見た`) — medial chaining is supported only for んだけど/なんだけど
+    # (#995 split design) and sentence-initial connectives; guard everything else honest-None
+    chain_probe = content.strip()
+    if re.search(r"(?:た|だ)(?:それから|そして|でも|しかし)", chain_probe) or (re.search(r"(?:た|だ)けど", chain_probe) and "んだけど" not in chain_probe and "なんだけど" not in chain_probe):
+        return None
     # intransitive-first temporal/tari inversion (`走った後泳いだ`/`泳いだり映画を見た`):
     # the clause-final marker fuses into nonsense surfaces (`走った後を泳いだ`) or junk
     # compound keys (`泳いだり映画`) — multi-clause temporal ordering is unsupported

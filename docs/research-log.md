@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1332: stable-state progressive verification query(partial)
+
+scan 592で発見: `猫を飼ってる？`/`東京に住んでる？`がmemory存在時にdenial——write-ack/query lying class。exact declarative形のverification queryは自然形なのに未到達だった。実装: progressive ending(てる/でる系)のqueryをwrite parserにrouting——transient progressiveはwrite側deliberate closeなのでstable-stateのみresolveし設計整合。
+
+- 検証: `猫を飼ってる？`/`東京に住んでる？`/`会社で働いてますか？`e2e開通
+- **residual(正直記録)**: `会社で働いてる？`/`働いてる？`はcasual query parse自体は正しく`働き`にresolveするのにend-to-endでdenial——dispatcherの上流に動詞依存のinterception経路がある構造。count/temporal/plan query matcherは全てNoneを確認済みで原因未特定、backlog化
+
 ## 2026-12-17 scan 587-590(realistic conversation+飽和確認)
 
 - scan 587 realistic day-in-life会話シミュレーション: write/eval write/eval query/eval訂正/stative progressive/bare cancellation/transfer compoundが**12 turn連続で全て正しくcompose**——#1325-#1331の新機械が現実flowで機能

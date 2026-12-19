@@ -13507,6 +13507,16 @@ def parse_experience_casual_query(content):
             beq_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
             if beq_topic:
                 return beq_topic
+    # stable-state progressive verification (`猫を飼ってる？`/`東京に住んでる？`): the exact
+    # declarative form as a question is the natural ownership verification — unstripped it
+    # fell to garbage denial while the memory existed (scan 592). route through the write
+    # parser like the recall forms — transient progressive writes are deliberately closed
+    # so only stable-state queries resolve, consistent with the write-side design
+    progressive_q = re.fullmatch(r"(?P<body>[^？]{1,25}(?:てる|ている|ています|てます|でる|でいる|でいます|でます))(?:か|の)?？", content)
+    if progressive_q:
+        progressive_parsed = parse_event_write(progressive_q.group("body"))
+        if progressive_parsed:
+            return progressive_parsed[0]
     # strict-future time + past tense is incoherent as an episodic query (`明日飲んだ？`).
     # parse rejection must not fall through to generic topic extraction: that would enumerate
     # a same-topic past memory whose date contradicts the asked time

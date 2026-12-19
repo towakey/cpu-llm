@@ -12745,6 +12745,10 @@ game1331_adj_variants_ok = srv.parse_event_correction("いや、正直つまら�
 print("game1331_adj_ok:", game1331_adj_ok)
 print("game1331_adj_variants_ok:", game1331_adj_variants_ok)
 
+#1332 stable-state progressive verification query——`猫を飼ってる？`coverage化(partial: 働いてる family residual)。
+game1332_prog_q_ok = srv.parse_experience_casual_query("猫を飼ってる？") == "猫" and srv.parse_experience_casual_query("東京に住んでる？") == "東京"
+print("game1332_prog_q_ok:", game1332_prog_q_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24384,6 +24388,7 @@ result = {
     "game1329_transfer_ok": game1329_transfer_ok,
     "game1330_evalq_ok": game1330_evalq_ok,
     "game1331_adj_ok": game1331_adj_ok,
+    "game1332_prog_q_ok": game1332_prog_q_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,
     "game1330_evalq_bound_ok": game1330_evalq_bound_ok,

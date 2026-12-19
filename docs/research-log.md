@@ -6451,6 +6451,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 構造的発見: correction pairingは全branchがsame-topic gate(`vo_topic == topic_for_event`)かcross-topic same-action object_replaceで、object+verb両方が変わる入力は**構造的にどのbranchにも到達不能**だった——#1230の"pairing自体が不発"の正確な机制。
 - 検証: probe全形(t1 replacement+date保持/retract、carry-over、input adjunct優先、same-verb object_replace無傷、chain honest skip、desire/negative/timeless正しく保守)、初版2 regression(game1054/1107)をguard強化で両立、event suite全game既知artifact 4件以外pass、game1318 pin両side。battery86で検証予定。
 
+## 2026-12-19 #1319: object→intransitive verb-change correction
+
+- 発見: scan 546 x4——`昨日映画を見た`+`いや、泳いだ`で原本生存+timeless独立write。#1318の逆方向で同じreplacement licenseが適用できる対称設計。
+- 過程の失敗2件を正直に記録: (1)初版は元return文を内側に吸収するindent bugで#1276 intr-intr arm自体を破壊——probe regressionで即検出。(2)配置をintransitive-target gate内に入れてしまい構造的に到達不能——object targetではit_adj_partsがNoneでgate全体がskipされる。さらにcounter unit list不足で`いや、3匹見た`count訂正がbare-action shapeにmatchしgame1192/game1054をregress——unit family拡張で両立。**教訓: correction ecosystemではunit listの部分一致が常に横断regression源——centralized constant化が本当は必要(backlog)**。
+- 設計: sibling armとして配置(intransitive gateの外)。narrowest scope: input bare action/timeless/quantity無し、target positive非chain object event single-dated、verb相違。adjunct carry-over(#1279 contract)。
+- 検証: probe全形(x4 replacement+date保持、carry-over、intr-intr/cross-object無退行、count訂正無傷)、event suite既知artifact 4件のみ、game1319(count interaction pin込み)。battery87で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

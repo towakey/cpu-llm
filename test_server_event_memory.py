@@ -12422,6 +12422,39 @@ game1318_ok = all((
 assert isinstance(game1318_ok, bool)
 print("game1318_cross_object_verb_change_ok:", game1318_ok)
 
+
+# #1319: object→intransitive verb-change correction — `昨日映画を見た` + `いや、泳いだ` left
+# the original alive and wrote the correction timeless beside it (scan 546 x4) — the same
+# replacement license as #1318 in the other direction. adjunct carries over per the #1279
+# contract. counter-unit guards were initially too narrow: `いや、3匹見た` count corrections
+# matched the bare-action shape and regressed game1192/game1054 until the unit families
+# were broadened (the count/quantity machinery owns those)
+import copy as _copy1319
+game1319_saved_index = _copy1319.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、泳いだ")
+game1319_a = list(srv.experience_index.get("泳ぎ") or [])
+game1319_a_gone = srv.experience_index.get("映画") or []
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+post("いや、泳いだ")
+game1319_b = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+post("昨日2匹の猫を見た")
+post("いや、3匹見た")
+game1319_c = list(srv.experience_index.get("猫") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1319_saved_index)
+game1319_ok = all((
+    game1319_a == ["昨日泳いだ"],
+    game1319_a_gone == [],
+    game1319_b == ["昨日母と泳いだ"],
+    game1319_c == ["昨日猫を3匹見た"],
+))
+assert isinstance(game1319_ok, bool)
+print("game1319_object_to_intransitive_verbchange_ok:", game1319_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24048,6 +24081,7 @@ result = {
     "game1315_bare_adjunct_fix_ok": game1315_ok,
     "game1316_wh_object_followup_ok": game1316_ok,
     "game1318_cross_object_verb_change_ok": game1318_ok,
+    "game1319_object_to_intransitive_verbchange_ok": game1319_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

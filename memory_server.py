@@ -10455,6 +10455,26 @@ def parse_event_correction(content):
                 nk_adj_rest = nk_adj[len(nk_adj_time):] if nk_adj_time else nk_adj
                 if re.fullmatch(r"[^をは、。]{1,12}(?:なきゃ|ないと|ないといけない)", nk_adj_rest or "") and nk_adj_rest != verb_object_write[1] and nk_adj_topic != verb_object_write[0]:
                     return "event_rewrite", nk_adj_topic, nk_adj, nk_adj_time + verb_object_write[1], None, verb_object_write[0]
+            # object→intransitive verb-change (`昨日映画を見た` → `いや、泳いだ` — scan
+            # 546 x4): the bare-action correction of an object event is the same
+            # replacement license as #1318 in the other direction — the original
+            # survived and the input wrote timeless beside it. same narrow scope;
+            # the object event's adjunct carries over (`昨日母と映画を見た` →
+            # `昨日母と泳いだ`) — the correction fixes the activity, not the company.
+            # sibling of the intransitive arm, not nested: that gate requires an
+            # intransitive TARGET, which is exactly what differs here
+            xi_input_rest = it_event[len(event_time_prefix(it_event)):]
+            xi_bare_input = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", xi_input_rest or "")
+            xi_input_qty = re.match(r"^[0-9０-９一二三四五六七八九十]+(?:時間|分間|分|回|日間|日|個|本|枚|杯|冊|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック|グラム|キロ|メートル|センチ|ページ)", xi_input_rest or "")
+            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" in it_adjacent and it_adjacent.count("を") == 1 and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1:
+                xi_obj = topic_for_event(it_adjacent) or ""
+                xi_parts = object_event_action_parts(xi_obj, it_adjacent)
+                xi_quantity = re.search(r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)", it_adjacent)
+                if xi_parts and xi_parts[1] and not past_action_surface_match(xi_input_rest, xi_parts[1]) and not xi_quantity:
+                    xi_adj_time = event_time_prefix(it_adjacent)
+                    xi_dates = sorted(event_date_counts(it_adjacent))
+                    xi_new = xi_adj_time + (xi_parts[0] or "") + xi_input_rest
+                    return "event_rewrite", xi_obj, it_adjacent, xi_new, xi_dates[-1] if xi_dates else None, it_topic
             # intransitive verb-change correction (`昨日泳いだ` → `いや、走った`): the input
             # indexes under its own stem topic (走り) where no candidate exists, while the
             # retracted assertion lives under the original stem (泳ぎ) — correction-ack
@@ -10575,7 +10595,7 @@ def parse_event_correction(content):
                 # machinery's territory). time+adjunct carry over per the #1279 contract;
                 # an input carrying its own adjunct keeps it instead
                 if adj_parts and vo_parts and adj_parts[1] and vo_parts[1]:
-                    xo_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
+                    xo_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
                     # quantity anywhere on either side (not just the adjunct slot — pre-object
                     # inputs like `いや、2時間短篇映画を見た` misparse the quantity out of the
                     # adjunct position) belongs to the quantity machinery: the wrong-object/

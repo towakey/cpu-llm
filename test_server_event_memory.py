@@ -13485,6 +13485,36 @@ game1379_ok = all((
 ))
 print("game1379_chain_date_verification_ok:", game1379_ok)
 
+# game1380: negative-chain first-clause echo parity — `映画を見なくて寝た` stores the
+# negative chain verbatim, and bare positive query `見た？` must echo the negative surface
+# (truthful denial-by-echo, same design as #1374-1376 standalone negatives). ないで/ずに
+# canonical forms and godan a-stem chains all reach. `読まずに寝た`-style objectless
+# intransitive negative chains are write-side honest-None (documented boundary, no lie)
+post("昨日映画を見なくて寝た")
+game1380_ichidan_nakute = post("見た？")
+srv.experience_index.clear()
+post("昨日映画を見ないで寝た")
+game1380_zuni_canonical = post("見た？")
+srv.experience_index.clear()
+post("昨日パンを食べないで出かけた")
+game1380_objectless_main = post("食べた？")
+srv.experience_index.clear()
+post("昨日泳がなくて走った")
+game1380_godan = post("泳いだ？")
+game1380_wrongverb = post("見た？")
+srv.experience_index.clear()
+post("昨日映画を見なくて寝た")
+game1380_wrongtime = post("一昨日見た？")
+game1380_ok = all((
+    game1380_ichidan_nakute == "昨日映画を見なくて寝た。",
+    game1380_zuni_canonical == "昨日映画を見ずに寝た。",
+    game1380_objectless_main == "昨日パンを食べずに出かけた。",
+    game1380_godan == "昨日泳がなくて走った。",
+    game1380_wrongverb != "昨日泳がなくて走った。",
+    game1380_wrongtime != "昨日映画を見なくて寝た。",
+))
+srv.experience_index.clear()
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25149,6 +25179,7 @@ result = {
     "game1377_te_chain_entailment_ok": game1377_ok,
     "game1378_nagara_entailment_ok": game1378_ok,
     "game1379_chain_date_verification_ok": game1379_ok,
+    "game1380_negative_chain_echo_parity_ok": game1380_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1380 negative-chain first-clause echo parity
+
+scan 831で発見: `昨日映画を見なくて寝た`/`見ないで寝た`(negative te-chain)がwrite正索引されるのにbare positive query `見た？`で`見の経験はまだ覚えていません`denial——memory存在するのにno-memory称するlying class。#1374-1376 standalone negative echo parityのchain版。negative te-formはa-stem(未然形)直結で規則的——godanあ行mapping+ichidan overgenerate(#1370 principle 6連鎖応用)。scan側negative variants追加+matcher側topic-derived生成で両gate開通。`ないで`は`ずに`にcanonical正規化されるwrite pathも両対応。
+
+**write側境界(honest-None)**: `読まずに寝た`等objectless intransitive negative chainはwrite自体がhonest-None——retrieval lieではない。documented boundary。
+
+e2e: 見なくて/見ないで/食べないで/泳がなくて全てnegative surface echo、wrong-verb/wrong-time正しくhonest、positive chain/standalone無退行。初回実装でmatcher parameter名誤り(event_topic→topic)をprobe検出し修正——関数signature直読み不足、500 errorで即顕在化。
+
 ## 2026-12-19 #1379-fix roundtrip-compound guard (pin lesson 20 candidate)
 
 battery148がgame1020 regression検出——#1377-#1379のte-chain entailmentがte-ki roundtrip compound(`泳いでこなかった`)をchain誤matchしpinned #1019 design(exact compound claimはplain actionにbroadenしない)違反。matcher commentに警告があった箇所(てこ/てき continuationはroundtrip)——lookahead exclusionにroundtrip開始子(こ/き/く/行)追加で両立。き/く始まりchain第二動詞のfalse negativeはaccepted collateral(roundtripの方が遥かに高頻度)。scan側inline literalをconstant参照に同期。pin lesson候補: compound auxiliaryとの衝突はchain entailment設計時の既知リスク——matcher内の既存guard comment(目的compound見に行く等)を実装前に読むべきだった。

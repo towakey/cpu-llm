@@ -14383,6 +14383,21 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         for nagara_stem in nagara_stems:
             if bare_time_ok and nagara_stem + "ながら" in bare_event_rest:
                 return True
+        # negative-chain echo parity (scan 831): the memory's first clause is a negative
+        # te-chain (見なくて/見ないで/見ずに寝た) — echoing it verbatim truthfully answers
+        # the positive bare query with the negation visible. a-stem derives forward from
+        # event_topic (masu-stem); ichidan overgeneration is harmless
+        neg_a_base = topic
+        if len(topic) >= 2:
+            neg_a_tail = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}.get(topic[-1])
+            if neg_a_tail:
+                neg_a_base = topic[:-1] + neg_a_tail
+        neg_chain_variants = {neg_a_base + suffix for suffix in ("なくて", "ないで", "ずに")}
+        if neg_a_base != topic:
+            neg_chain_variants |= {topic + suffix for suffix in ("なくて", "ないで", "ずに")}
+        for neg_chain in neg_chain_variants:
+            if bare_time_ok and neg_chain in bare_event_rest:
+                return True
     # movement-clause entailment, same design as the object clause above: `昨日計測館に
     # 行って映画を見た` stores the destination visit in its first clause, so `昨日計測館に
     # 行った？` must not be denied — the surface verbatim-contains `計測館に行` and the echo
@@ -16919,6 +16934,20 @@ class Handler(BaseHTTPRequestHandler):
                             # asserts running — scan variants are masu-stem based, so the
                             # subordinate form is a direct concatenation
                             bare_te_variants.add(event_topic + "ながら")
+                            # negative-chain first-clause echo parity (scan 831): `映画を見なくて
+                            # 寝た` truthfully answers `見た？` by echoing the negative surface —
+                            # same parity design as #1374-1376 standalone negatives. negative
+                            # te-forms concatenate on the a-stem (未然形) — godan derives via the
+                            # tail mapping, ichidan is unchanged; overgenerate both
+                            _neg_a_stem = event_topic
+                            if len(event_topic) >= 2:
+                                _neg_tail2 = {"い": "わ", "き": "か", "ぎ": "が", "ち": "た", "し": "さ", "に": "な", "び": "ば", "み": "ま", "り": "ら"}.get(event_topic[-1])
+                                if _neg_tail2:
+                                    _neg_a_stem = event_topic[:-1] + _neg_tail2
+                            for _neg_suffix in ("なくて", "ないで", "ずに"):
+                                bare_te_variants.add(_neg_a_stem + _neg_suffix)
+                                if _neg_a_stem != event_topic:
+                                    bare_te_variants.add(event_topic + _neg_suffix)
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             for candidate_topic, candidate_events in experience_index.items():
                                 if candidate_topic.startswith("__"):

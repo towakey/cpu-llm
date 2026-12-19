@@ -11336,6 +11336,39 @@ game1273_ok = all((
 assert isinstance(game1273_ok, bool)
 print("game1273_experience_existence_guard_ok:", game1273_ok)
 
+# #1274: count+しか negative guard — `昨日3回しか泳がなかった` fabricated the fake topic
+# `3回しか泳` (unreachable by any natural query while acked — write-ack lying). the count
+# frame has no negative support (`3回泳がなかった` is honest-None by design); the minimizer
+# variant bypassed the frames entirely. uniform honest-None aligns both
+game1274_a = srv.parse_event_write("昨日3回しか泳がなかった")
+game1274_b = srv.parse_event_write("昨日2時間しか寝なかった")
+game1274_c = srv.parse_event_write("昨日3回泳いだ")
+game1274_d = srv.parse_event_write("昨日泳がなかった")
+game1274_ok = all((
+    game1274_a is None,
+    game1274_b is None,
+    game1274_c is not None and game1274_c[0] == "泳ぎ",
+    game1274_d is not None and game1274_d[0] == "泳ぎ",
+))
+assert isinstance(game1274_ok, bool)
+print("game1274_shika_negative_guard_ok:", game1274_ok)
+
+# #1275: change-announcement fact update — `好きな食べ物は寿司に変わった` stored the whole
+# surface verbatim as an aspect, corrupting the fact into `カレーと寿司に変わったです`
+# (garbage value lying class). the change verb makes replacement intent explicit — the new
+# value replaces existing aspects
+import copy as _copy1275
+game1275_saved_knowledge = _copy1275.deepcopy(dict(srv.knowledge_index))
+srv.knowledge_index.clear()
+post("好きな食べ物はカレー")
+post("好きな食べ物は寿司に変わった")
+game1275_a = post("好きな食べ物は？")
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1275_saved_knowledge)
+game1275_ok = game1275_a == "寿司です。"
+assert isinstance(game1275_ok, bool)
+print("game1275_change_fact_update_ok:", game1275_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -22922,6 +22955,8 @@ result = {
     "game1271_duration_interrogative_ok": game1271_ok,
     "game1272_desire_obligation_denial_ok": game1272_ok,
     "game1273_experience_existence_guard_ok": game1273_ok,
+    "game1274_shika_negative_guard_ok": game1274_ok,
+    "game1275_change_fact_update_ok": game1275_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

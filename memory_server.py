@@ -4427,6 +4427,13 @@ def parse_event_write(content):
     # a non-word the memory indexes under, unreachable by any natural query (lying-class).
     # a topic starting with hiragana て/で followed by kanji is never a real noun — genuine
     # hiragana topics (てがみ) are all-hiragana
+    # count+しか negative frequency (`昨日3回しか泳がなかった`): しか is the minimizer
+    # polarity item and the count frame has no negative support (`3回泳がなかった` is
+    # honest-None by design) — but the しか variant bypasses the frames and fabricates a
+    # fake topic (`3回しか泳`) unreachable by any natural query while acking (write-ack
+    # lying). uniform honest-None aligns with the count-negative design
+    if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十]+)(?:回|度|時間|分|日|個|本|枚|杯|冊)しか[^をは、。]{1,12}(?:なかった|ませんでした)(?:の)?。?$", content.strip()):
+        return None
     # epistemic uncertainty markers (`映画見た気がする`): the speaker is unsure the event
     # happened — storing it as an event memory asserts as fact what was offered as a guess
     # (truthfulness violation), and the parse corrupts the index key anyway (`映画見た気`).
@@ -14978,6 +14985,18 @@ def latest_user_memory_text(messages):
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return "".join(canonical_event_text(topic, experience_index.get(topic, [])) for topic, _ in multi_writes)
+            # change-announcement fact update (`好きな食べ物は寿司に変わった`): the speaker
+            # states the new value with the change verb — without this shape the whole
+            # surface (`寿司に変わった`) was stored verbatim as an aspect, corrupting the
+            # fact value into garbage (`カレーと寿司に変わったです`). the change verb makes
+            # replacement intent explicit, so the new value replaces existing aspects
+            change_update = re.fullmatch(r"([^は？\s、。]{1,15})は([^。？、]{1,30}?)に(?:変わった|変わりました|かわった|かわりました)[。]?", content.strip())
+            if change_update:
+                ch_name, ch_value = change_update.group(1), change_update.group(2)
+                ch_key = user_fact_key(ch_name[len("好きな"):]) if ch_name.startswith("好きな") else ch_name
+                knowledge_index.setdefault(ch_key, [])[:] = [ch_value]
+                save_knowledge(knowledge_index)
+                return canonical_fact_text(ch_key, knowledge_index[ch_key])
             # negative-compound correction: "XはYではなくZです" replaces X's value with Z
             # rather than storing the whole compound as one broken value (found by realworld stress bench)
             neg = re.fullmatch(r"(?:いや|違う|違います|訂正|本当は)?[、。:：\s]*([^は？\s、。]{1,15})は[^。？、]{1,30}ではなく([^。？、]{1,30})(?:です|だ)[。]?", content.strip())

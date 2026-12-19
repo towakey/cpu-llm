@@ -6141,6 +6141,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2205+game1273、battery64 green(Saturday artifact除く)。plan existence query無退行、absent topic truthful denial。
 - 境界: noun-possessive`泳ぎの経験ある？`はextraction未対応でhonest-None。`経験したことある？`等の複合変種未検証。preemption classの監査: plan matcherの`る`捕捉は今後も新種が出うる——構造判別guardを都度追加する設計。
 
+## 2026-12-19 #1274: count+しか negative guard
+
+- 問い: `昨日3回しか泳がなかった`(minimizer negative frequency)はtruthfulに記録されるか。
+- 発見: scan 456でwrite-ack lying——fake topic`3回しか泳`生成、自然queryで到達不能。count frameはnegative未対応(`3回泳がなかった`自体honest-Noneの設計)だがしか variantがframeをbypass。初版guard charsetが`が`を除外しgodan negative stem(`泳が`)を素通り——probe検出で修正、guard regex検証の教訓再確認。
+- 設計: count+しか+negative uniform honest-None——count-negative設計に整合。
+- 検証: event suite 2206+game1274、battery65 green(Saturday artifact除く)。positive/plain-negative無退行。
+- 境界: object+しか(`リンゴを2個しか食べなかった`)も同じくhonest-None——truthful coverage化はnegative quantity設計級。scan 456で再確認したduplicate-write count inflation(`2回2個食べた`awkward surface)は意味論設計のdocumented backlog通り——surfaceはawkwardだがstrictly falseではない。
+
+## 2026-12-19 #1275: change-announcement fact update
+
+- 問い: `好きな食べ物は寿司に変わった`(change-announcement)はfact updateとして処理されるか。
+- 発見: scan 458でfact corruption——surface全体がaspectにverbatim保存され`カレーと寿司に変わったです`garbage value化。fact replacement machineryはcorrection prefix(`いや`)必須で、自然なchange-announcementは素通りしていた。
+- 設計: `(key)は(value)に変わった/変わりました`をreplacement semanticsで処理——change verbがreplacement intentをexplicitにするので既存aspectsを置換。correction prefix不要の自然形。
+- 検証: event suite 2207+game1275、battery65 green(Saturday artifact除く)。
+- 境界: `XがYになった`等の他change verb変種未検証。fact verification query(`誕生日3月5日だっけ？`)はhonest-None coverage gapとしてscan 458で記録——moderate value backlog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

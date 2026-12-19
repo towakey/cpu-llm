@@ -1547,6 +1547,12 @@ for redo_topic, redo_stem in (("読み", "読み"), ("聞き", "聞き")):
 for su_topic, su_stem in (("過ごし", "過ご"), ("引っ越し", "引っ越")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[su_stem + "した"] = su_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[su_stem + "しました"] = su_topic
+# redo 直し activity stems — the activity-noun guard exemption keys off this registration:
+# `泳ぎ直した`/`走り直した` are re-doing compounds (redoing implies doing — truthful echo
+# under the activity stem), not activity-noun objects of a fixing verb
+for redo_act_stem in ("泳ぎ", "走り", "歩き", "遊び", "働き", "飲み", "歌い", "踊り", "話し"):
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_act_stem + "直した"] = redo_act_stem
+    EVENT_INTRANSITIVE_ACTION_TOPICS[redo_act_stem + "直しました"] = redo_act_stem
 
 # continuation/completion compounds (`読み続けた`/`泳ぎ終えた`): positive-occurrence aspect —
 # same bare-compound stem-topic shape, echo verbatim. 忘れ/抜き/通し are excluded: forgetting
@@ -4601,7 +4607,12 @@ def parse_event_write(content):
     # compounds (`鍵忘れた`/`映画見忘れた`/`布団干し直した`) keep the compound verb whole on a
     # true object and are correct coverage (game597/838/929/930/841 pins) — the guard anchor
     # restricts the rejection to inputs opening directly with the activity stem
-    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?[、は]?(?:泳ぎ|走り|歩き|遊び|働き|書き|読み|飲み|歌い|踊り|話し|聞き)(?:忘れた|忘れました|直した|直しました|抜いた|抜きました|切った|切りました|きった|きりました)(?:よね|よ|ね|の)?。?$", content.strip()):
+    activity_compound_guard = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?[、は]?(?P<act_stem>泳ぎ|走り|歩き|遊び|働き|書き|読み|飲み|歌い|踊り|話し|聞き)(?P<act_tail>忘れた|忘れました|直した|直しました|抜いた|抜きました|切った|切りました|きった|きりました)(?:よね|よ|ね|の)?。?$", content.strip())
+    # 直し exemption: the pin predates the intransitive registration — redoing implies doing,
+    # so the stem-keyed echo is truthful (same as やり直し/見直し precedent). 忘れ/抜き/切り
+    # stay rejected: forgetting is non-occurrence (polarity pin) and 抜き/切り are meaning-
+    # changing splits. unregistered 直し stems keep the rejection
+    if activity_compound_guard and (activity_compound_guard.group("act_stem") + activity_compound_guard.group("act_tail")) not in EVENT_INTRANSITIVE_ACTION_TOPICS:
         return None
     # mid-string sentence punctuation (`映画見た！楽しかった`): this is multi-sentence input —
     # accepting it here fuses the boundary into garbage topics (`映画見た！`) with the memory

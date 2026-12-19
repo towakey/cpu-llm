@@ -6012,6 +6012,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2183+game1257、全battery green(Saturday artifact除く)。`引っ越しした`無傷。
 - 境界: `一日中寝て過ごした`等のte-chain複合は別frame。起こす/無くす等のobject-required bare fragmentは頻度無視級でbacklog。
 
+## 2026-12-19 #1258: redo activity-stem pin-flip(design級backlog closure)
+
+- 問い: design backlogのredo activity-stem dead問題——#1223/#1236登録がpinned activity-noun guardにkillされていた12 stemを開通できるか。
+- 発見: game1178 pinは「ren'yō frameのを-insertion inversionしかparseがない」時代のcorruption対策だった——intransitive登録がtruthful parseを提供する現在、guardの前提は直しtailについて失效。redoing implies doingでstem-keyed echoはtruthful(やり直し/見直しの登録precedentと同一構造)。忘れ(non-occurrence polarity)と抜き/切り(meaning-changing split)は別classでpin維持が正しい。
+- 設計: guardをcapture化し登録conditional exemption——stem+tailがEVENT_INTRANSITIVE_ACTION_TOPICS登録ならfallthrough、未登録は従来通りreject。未登録9 stem(泳ぎ/走り/歩き/遊び/働き/飲み/歌い/踊り/話し)を追加登録し全activity stem開通。game1178_c pinは意図的flip(根拠コメント付き、忘れ/抜きpin無傷)。
+- 検証: event suite 2190+game1258、全battery green(Saturday artifact除く)。
+- 境界: composite hard-reject/ren'yō frameは裸入力では発火しない構造(topic empty invalid)でexemption不要と判明。`母と泳ぎ直した`のren'yo reorder corruption(`泳ぎを母と直した`)は別frame経路で残存——adjunct+activity compoundの根修正はbacklog。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

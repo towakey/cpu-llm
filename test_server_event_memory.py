@@ -10882,6 +10882,44 @@ game1257_ok = all((
 assert isinstance(game1257_ok, bool)
 print("game1257_su_verb_fragment_key_ok:", game1257_ok)
 
+# #1258: redo activity-stem pin-flip — the activity-noun guard (game1178) rejected every
+# activity-stem 直し input because the ren'yō frame's only parse was the を-insertion
+# inversion. intransitive registration provides the truthful parse (redoing implies doing),
+# so the guard now exempts registered 直し forms: coverage opens with verbatim echo while
+# 忘れ/抜き/切り keep their polarity/aspect rejections. unregistered stems stay rejected
+import copy as _copy1258
+game1258_saved_index = _copy1258.deepcopy(dict(srv.experience_index))
+game1258_saved_knowledge = _copy1258.deepcopy(dict(srv.knowledge_index))
+game1258_results = []
+for game1258_w in (
+    "昨日泳ぎ直した",
+    "昨日走り直した",
+    "昨日読み直した",
+    "昨日書き直した",
+    "昨日歌い直した",
+    "昨日泳ぎ忘れた",
+    "昨日走り抜いた",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1258_w)
+    game1258_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1258_saved_index)
+srv.knowledge_index.update(game1258_saved_knowledge)
+game1258_ok = all((
+    game1258_results[0].get("泳ぎ") == ["昨日泳ぎ直した"],
+    game1258_results[1].get("走り") == ["昨日走り直した"],
+    game1258_results[2].get("読み") == ["昨日読み直した"],
+    game1258_results[3].get("書き") == ["昨日書き直した"],
+    game1258_results[4].get("歌い") == ["昨日歌い直した"],
+    game1258_results[5] == {},
+    game1258_results[6] == {},
+))
+assert isinstance(game1258_ok, bool)
+print("game1258_redo_activity_pinflip_ok:", game1258_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -12158,7 +12196,10 @@ srv.knowledge_index.update(game1178_saved_knowledge)
 game1178_ok = all((
     game1178_a_resp.startswith("すみません") and game1178_a_keys == [],
     game1178_b_resp.startswith("すみません") and game1178_b_keys == [],
-    game1178_c_resp.startswith("すみません") and game1178_c_keys == [],
+    # intentional flip (#1258): the rejection predated intransitive registration — redoing
+    # implies doing, so the stem-keyed echo is truthful coverage (やり直し/見直し precedent).
+    # 忘れ/抜き pins above are untouched: non-occurrence/aspect polarity is a different class
+    game1178_c_keys == ["泳ぎ"],
     game1178_d_echo == "昨日泳ぎを始めた。",
     game1178_e_echo == "昨日パンを切った。",
 ))
@@ -22449,6 +22490,7 @@ result = {
     "game1255_adjunct_fusion_guard_ok": game1255_ok,
     "game1256_post_extraction_reguard_ok": game1256_ok,
     "game1257_su_verb_fragment_key_ok": game1257_ok,
+    "game1258_redo_activity_pinflip_ok": game1258_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

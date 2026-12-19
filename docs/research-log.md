@@ -6258,6 +6258,35 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2180+game1287、battery69 green。reverse order( completion先)は新規obligationとして正しく併存。
 - 境界: object obligation supersede(#1281)は既存。ichidan(`起きなきゃ`)はprefix一致で元々開通していたはずだが未検証——次scan。
 
+## 2026-12-19 #1289: ichidan obligation completion supersede
+
+- 発見: scan 473で`起きなきゃ`+`起きた`併存——ichidan negativeは連用形+なきゃでtopic-ender間が空。stem抽出empty bailout。連用形topic自体がmatch root(`起きた`は`起き`始まり)。
+- 検証: event suite 2181+game1289、battery69 green(Saturday artifact除く)。godan/object/diff-verb safety無退行。
+
+## 2026-12-19 #1290: たくなくなった desire cancellation variant
+
+- 発見: scan 473で`泳ぎたくなくなった`(自然な気持ち変化surface)がhonest-None——direct`たくない`は開通済み。documented backlog件のclosure。
+- 設計: cancellation regexに`なくなった` variant追加のみ。
+- 検証: event suite 2181+game1289、battery69 green。
+
+## 2026-12-19 #1291: obligation stem correction
+
+- 発見: scan 474で`泳がなきゃ`+`いや、走らなきゃ`両方併存——#1280 desire armと同class。二つの構造罠: (1)godan negative stemはparticle kana自体(泳が/歩か)——通常のparticle除外charsetでは永遠にmatchしない(#1274と同教訓)、(2)negative-stem-led surfaceはtopic_for_eventをresolveしない——bucket scanで解決。
+- 検証: event suite 2182+game1291、battery70 green(Saturday artifact除く)。
+- 境界: object obligation訂正(`いや、卵を買わなきゃ`)はobject armで既開通。desire/obligation correction lifecycleはstem/object/destination/cancellation/supersede全方向closure。
+
+## 2026-12-19 #1292: desire listing query variant
+
+- 発見: scan 475で`何したい？`がneural fallbackに落下しmemory存在時にgarbage生成——最悪lying shape。`やりたいことある？`は開通済みだがbare interrogativeは未cover。
+- 設計: DESIRE_QUERY_REに`(何|なに)(が)?したい` variant追加のみ。yes/no queryより前に評価されるため衝突なし。
+- 検証: event suite 2183+game1292、battery70 green(Saturday artifact除く)。
+
+## 2026-12-19 #1293: timed desire cancellation
+
+- 発見: scan 476で`明日泳ぎたい`+`泳ぎたくない`がhonest-None——cancellationがexact surface要求でtime prefix付きに届かない。time prefixはmemoryの属性でcancellation scopeではない。
+- 検証: event suite 2184+game1293、battery70 green(Saturday artifact除く)。ambiguous multi-wishはexactly-one gateで安全側。
+- 境界: obligation release(`歩かなくてよくなった`)はack-without-effectで残件——次scan候補。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

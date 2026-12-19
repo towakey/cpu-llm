@@ -8868,14 +8868,17 @@ def parse_event_cancellation(content):
     # the wish entirely — the negative desire is not a new memory, it is the positive wish
     # cancelled. exactly-one matching desire is unambiguous; multi-topic or missing desires
     # stay honest-None, same gate discipline as the plan-cancel arms
-    desire_cancel = re.fullmatch(r"(?P<dstem>[^をはがにへでとて、。]{1,10})たくない(?:よ|ね|の)?", normalized)
+    desire_cancel = re.fullmatch(r"(?P<dstem>[^をはがにへでとて、。]{1,10})たく(?:ない|なくなった)(?:よ|ね|の)?", normalized)
     if desire_cancel:
         dc_matches = []
         for dc_topic, dc_events in experience_index.items():
             if dc_topic.startswith("__"):
                 continue
             for dc_event in dc_events:
-                if re.fullmatch(re.escape(desire_cancel.group("dstem")) + r"たい(?:なあ?)?", dc_event):
+                # timed wishes (`明日泳ぎたい`) cancel through the same bare input — the
+                # time prefix is part of the memory, not of the cancellation's scope:
+                # `泳ぎたくない` retracts the wish regardless of when it was for
+                if re.fullmatch(r"(?:" + EVENT_TIME_PATTERN + r")?" + re.escape(desire_cancel.group("dstem")) + r"たい(?:なあ?)?", dc_event):
                     dc_matches.append((dc_topic, dc_event))
         if len(dc_matches) == 1:
             return dc_matches[0][0], [dc_matches[0][1]], None
@@ -10333,6 +10336,24 @@ def parse_event_correction(content):
                 od_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}たい)(?:なあ?)?", od_adj_rest or "")
                 if od_adj_match and od_adj_match.group("verb") == object_desire_input.group("verb") and od_adj_rest != verb_object_write[1] and od_adj_topic != verb_object_write[0]:
                     return "event_rewrite", od_adj_topic, od_adj, od_adj_time + verb_object_write[1], None, verb_object_write[0]
+            # obligation stem correction (`泳がなきゃ` → `いや、走らなきゃ`): same replacement
+            # semantics as the desire arm — the obligation frame indexes under the ren'yō
+            # topic of its own stem, so both duties coexisted (scan 474). bare nakya on
+            # both sides is unambiguous; object obligations go through the object arms
+            # the charset must allow が/に/etc — godan negative stems ARE those kana
+            # (`泳が`/`歩か`): the usual particle-exclusion charset can never match a nakya
+            # surface (same lesson as the #1274 しか-guard)
+            nakya_input = re.fullmatch(r"[^をは、。]{1,12}(?:なきゃ|ないと|ないといけない)", verb_object_write[1])
+            if nakya_input:
+                nk_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+                # negative-stem-led surfaces never resolve through topic_for_event — the
+                # topic is the bucket the memory actually lives in (same derivation the
+                # desire arms get free because ren'yō-led surfaces resolve)
+                nk_adj_topic = topic_for_event(nk_adj) or next((bt for bt, bev in experience_index.items() if not bt.startswith("__") and isinstance(bev, list) and nk_adj in bev), "")
+                nk_adj_time = event_time_prefix(nk_adj)
+                nk_adj_rest = nk_adj[len(nk_adj_time):] if nk_adj_time else nk_adj
+                if re.fullmatch(r"[^をは、。]{1,12}(?:なきゃ|ないと|ないといけない)", nk_adj_rest or "") and nk_adj_rest != verb_object_write[1] and nk_adj_topic != verb_object_write[0]:
+                    return "event_rewrite", nk_adj_topic, nk_adj, nk_adj_time + verb_object_write[1], None, verb_object_write[0]
             # intransitive verb-change correction (`昨日泳いだ` → `いや、走った`): the input
             # indexes under its own stem topic (走り) where no candidate exists, while the
             # retracted assertion lives under the original stem (泳ぎ) — correction-ack
@@ -12756,7 +12777,10 @@ def obligation_completion_stem(obligation, topic):
         # reduction below matches it against the completion surface (泳が→泳←泳いだ)
         stem = body[:-len(ender)] if ender else body
     if not stem:
-        return None
+        # ichidan obligations (`起きなきゃ`): the negative form is ren'yō+なきゃ, so nothing
+        # sits between the topic and the ender — the ren'yō topic itself is the verb root
+        # the completion surface starts with (`起きた`). godan/object stems are never empty
+        stem = topic
     # canonical obligation surfaces carry the object particle (`牛乳を買わなきゃ`), so the
     # raw stem is `を買わ` — and no completion verb ever starts with を, making the whole
     # supersede machinery dead for canonical writes (`牛乳を買った` never matched). strip it
@@ -12788,8 +12812,6 @@ def supersede_completed_obligations(topic, event):
     body = event[len(prefix):] if prefix else event
     if body.startswith(topic + "を"):
         verb = body[len(topic) + 1:]
-    elif body.startswith(topic):
-        verb = body[len(topic):]
     elif intransitive_event_action_parts(topic, event):
         # bare intransitive completions (`泳いだ` fulfilling `泳がなきゃ`): the canonical
         # surfaces never share the topic prefix — the obligation surface is negative-stem-led
@@ -12798,6 +12820,8 @@ def supersede_completed_obligations(topic, event):
         # obligation. the topic IS the verb family here — godan negative stems reduce to
         # the same root the past surface starts with (泳が→泳←泳いだ)
         verb = body
+    elif body.startswith(topic):
+        verb = body[len(topic):]
     else:
         return
     if not verb:
@@ -14708,7 +14732,7 @@ def all_future_plan_items():
     return rows
 
 
-DESIRE_QUERY_RE = re.compile(r"^(?:何か|なにか)?(?:やりたいこと|したいこと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$|^(?:やりたいこと|したいこと)(?:は?|を?)(?:教えて|は？)[。?？]?$")
+DESIRE_QUERY_RE = re.compile(r"^(?:何か|なにか)?(?:やりたいこと|したいこと)(?:は|が)?(?:ある|あります)(?:か)?[?？]?$|^(?:やりたいこと|したいこと)(?:は?|を?)(?:教えて|は？)[。?？]?$|^(?:何|なに)(?:が)?したい(?:の)?(?:か)?[?？]$")
 
 
 def all_desire_items():

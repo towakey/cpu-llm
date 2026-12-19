@@ -11654,6 +11654,108 @@ game1287_ok = all((
 assert isinstance(game1287_ok, bool)
 print("game1287_nakya_stem_supersede_ok:", game1287_ok)
 
+# #1289: ichidan obligation completion supersede — `起きなきゃ` + `起きた` kept both. the
+# negative form is ren'yō+なきゃ so nothing sits between topic and ender — the stem
+# extraction returned empty and bailed; the ren'yō topic itself is the match root
+# #1290: たくなくなった desire cancellation variant — `泳ぎたくなくなった` (the natural
+# change-of-heart surface) was honest-None while direct `たくない` cancelled
+import copy as _copy1289
+game1289_saved_index = _copy1289.deepcopy(dict(srv.experience_index))
+game1289_saved_knowledge = _copy1289.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("起きなきゃ")
+post("起きた")
+game1289_a = srv.experience_index.get("起き")
+srv.experience_index.clear()
+post("泳ぎたい")
+post("泳ぎたくなくなった")
+game1290_a = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1289_saved_index)
+srv.knowledge_index.update(game1289_saved_knowledge)
+game1289_ok = all((
+    game1289_a == ["起きた"],
+    not game1290_a,
+))
+assert isinstance(game1289_ok, bool)
+print("game1289_ichidan_supersede_takunakunatta_ok:", game1289_ok)
+
+# #1291: obligation stem correction — `泳がなきゃ` + `いや、走らなきゃ` left both duties
+# (scan 474 correction-ack-without-effect, same class as the #1280 desire arm). two structural
+# traps: godan negative stems ARE the particle kana (charset must allow が/か — same lesson as
+# #1274), and negative-stem-led surfaces never resolve through topic_for_event (bucket scan)
+import copy as _copy1291
+game1291_saved_index = _copy1291.deepcopy(dict(srv.experience_index))
+game1291_saved_knowledge = _copy1291.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("泳がなきゃ")
+post("いや、走らなきゃ")
+game1291_a = post("泳がなきゃ？")
+game1291_b = post("走らなきゃ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1291_saved_index)
+srv.knowledge_index.update(game1291_saved_knowledge)
+game1291_ok = all((
+    game1291_a == "そのやることはまだ覚えていません。",
+    game1291_b == "走らなきゃ。",
+))
+assert isinstance(game1291_ok, bool)
+print("game1291_nakya_stem_correction_ok:", game1291_ok)
+
+# #1292: desire listing query variant — `何したい？` (the most natural casual listing shape)
+# fell to the neural fallback and generated GARBAGE while the memories existed — the worst
+# lying shape. `やりたいことある？` was covered but the bare interrogative was not
+import copy as _copy1292
+game1292_saved_index = _copy1292.deepcopy(dict(srv.experience_index))
+game1292_saved_knowledge = _copy1292.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("歩きたい")
+game1292_a = post("何したい？")
+srv.experience_index.clear()
+game1292_b = post("何したい？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1292_saved_index)
+srv.knowledge_index.update(game1292_saved_knowledge)
+game1292_ok = all((
+    "歩きたい" in game1292_a,
+    game1292_b == "やりたいことはまだ覚えていません。",
+))
+assert isinstance(game1292_ok, bool)
+print("game1292_desire_listing_query_ok:", game1292_ok)
+
+# #1293: timed desire cancellation — `明日泳ぎたい` + `泳ぎたくない` was honest-None: the
+# cancellation matched exact surfaces only, but the time prefix is part of the memory, not
+# of the cancellation's scope. ambiguous multi-wish cases stay untouched (exactly-one gate)
+import copy as _copy1293
+game1293_saved_index = _copy1293.deepcopy(dict(srv.experience_index))
+game1293_saved_knowledge = _copy1293.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日泳ぎたい")
+post("泳ぎたくない")
+game1293_a = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+post("明日泳ぎたい")
+post("明後日泳ぎたい")
+post("泳ぎたくない")
+game1293_b = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1293_saved_index)
+srv.knowledge_index.update(game1293_saved_knowledge)
+game1293_ok = all((
+    not game1293_a,
+    game1293_b == ["明日泳ぎたい", "明後日泳ぎたい"],
+))
+assert isinstance(game1293_ok, bool)
+print("game1293_timed_desire_cancellation_ok:", game1293_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23253,6 +23355,10 @@ result = {
     "game1284_object_desire_correction_ok": game1284_ok,
     "game1286_desire_stem_lexicon_ok": game1286_ok,
     "game1287_nakya_stem_supersede_ok": game1287_ok,
+    "game1289_ichidan_supersede_takunakunatta_ok": game1289_ok,
+    "game1291_nakya_stem_correction_ok": game1291_ok,
+    "game1292_desire_listing_query_ok": game1292_ok,
+    "game1293_timed_desire_cancellation_ok": game1293_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

@@ -6489,6 +6489,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 579-586(coverage飽和確認バッチ)
+
+- scan 579 money/shopping、580 health/body、581 tech/modern-life、583 hobby/entertainment、584 household/chores、586 social/relationship——**6vein連続で全てcorrect**、coverage飽和を包括確認。`誰にも会わなかった`のnegative social canonicalizeや`読み終わった`/`一気見した`compound object formも正解
+- scan 582 transport veinで`乗り過ご`fragment key corruption発見→#1329
+- scan 585: count/frequency query——`何回泳いだ？`/`どのくらい`/`何時間`正解。`何回目`/`何日ぶり`はhonest-None(count semantics設計領域)
+- 性能測定: 200-event memoryでwrite 2.5ms/correction 7.4ms/write新規shape 0.5ms——correctionはmemory scan設計で線形だがCPU実用範囲(documented ceiling 10ms未満維持)
+
 ## 2026-12-17 #1329: transfer/oversleep compound intransitive登録
 
 scan 582で発見: `昨日乗り過ごした`が非語fragment key`乗り過ご`でwrite-ack lying(#1247`読み通`と同class——自然queryで到達不能)。`乗り遅れた`も同様。原因はsuru frameのstem抽出がmasu-stem noun末尾(し/ごし)を欠いたkeyを生成。`乗り換えた`/`着替えた`/`寝過ごした`はdrop-wo action登録済みだがbare intransitive useはhonest-Noneだった。

@@ -6511,6 +6511,14 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 642-646
+
+- scan 642 wh-query matrix: 誰と/どこで/いつ/昨日何した/覚えてる全開通。**重大発見: 二重companion(`母と犬と遊んだ`)でcanonical surfaceが第二companionをsilent drop——write-ack lying by omission**
+- scan 643 double-companion variants: object/movement/intransitive/suru全frameでsystematicに再現——root原因はevent_adjunct_from_match line 7755の`or`連鎖がcompanion/companion_after両capture時に前者のみemit。helper universal(48箇所使用)のため1修正で全frame開通見込み——#1342として対応予定
+- scan 644 eval correction chain: pos→neg/pos→pos両方向正解——#972/#973/#1340の compose確認
+- scan 645 multi-event crowding: 複数同日event+複数日同topic全て正確recall——`昨日・2日前に`aggregate echo正解
+- scan 646 future plan lifecycle: plan recall正解。plan correction(`いや、泳ぐ予定`)/plan cancellation(`やっぱり行かない`)/future when-query(`いつ行く？`)は全てhonest fallback——design backlog(嘘なし)
+
 ## 2026-12-17 scan 641 nagara object-led boundary
 
 `音楽を聞きながら走った`——object-led nagara+intransitive mainの組合せでmain stem(走り)無索引。memory自体はtruthful(verbatim surface、音楽key到達可)でunder-indexing recall gapに留まる——stem-led nagara(泳ぎながら映画を見た)はdual-index正解(pin game1227)。修正はnagara regexの新branch+dual-key拡張でmoderate complexity——頻度考慮しdesign backlog化。object-led てみた/てばかり/かけたは全て正解roundtrip確認。

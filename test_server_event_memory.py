@@ -13728,6 +13728,29 @@ game1387_ok = all((
     game1387_standalone == "昨日計測館に行った。",
 ))
 
+# game1389: bare progressive query scan — `見てた？`/`泳いでいた？` are same-aspect queries over
+# progressive memories; the te-lookahead exclusion exists for PLAIN queries (pinned aspect
+# distinction) but progressive queries must reach progressive surfaces. exact-form matching only:
+# contracted/uncontracted cross-form (`見てた` memory vs `見ていた？`) is genuine linguistic
+# ambiguity for te-stem ichidan (立てた plain past vs progressive contraction) — conservative
+# boundary, documented
+import copy as _copy1389
+game1389_saved_index = _copy1389.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見ていた")
+game1389_long = post("見ていた？")
+srv.experience_index.clear()
+post("昨日泳いでた")
+game1389_contract = post("泳いでた？")
+game1389_plain = post("泳いだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1389_saved_index)
+game1389_ok = all((
+    game1389_long == "昨日映画を見ていた。",
+    game1389_contract == "昨日泳いでた。",
+    "泳" in game1389_plain and "泳いでた" not in game1389_plain,
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25400,6 +25423,7 @@ result = {
     "game1385_midchain_contraction_ok": game1385_ok,
     "game1386_aspectual_entailment_ok": game1386_ok,
     "game1387_movement_chain_where_ok": game1387_ok,
+    "game1389_bare_progressive_query_ok": game1389_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

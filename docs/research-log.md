@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1389 bare progressive query scan
+
+scan 886で発見: `昨日映画を見ていた`write正索引なのにbare progressive query`見ていた？`/`泳いでた？`がdenial——te-lookahead exclusion(plain queryのaspect pin保護)がprogressive query自体も遮断していた。queryがprogressive形を持つ場合のみte-variant+progressive tail scan追加——same-aspect queryはsame-aspect memoryへ届く。**contracted/uncontracted cross-form boundary**: `見てた`memory vs`見ていた？`queryはte-stem ichidan(立てた)でplain pastとprogressive contractionがhomographの真の言語ambiguity——expansionはplain/progressive区別を破壊しうるため保守的境界としてdocumented。plain query over progressive memoryは引き続きhonest(aspect pin整合)。
+
 ## 2026-12-19 scan 879-884 記録
 
 scan 879(20-turn統合simulation): movement chain/aspectual/correction/companion/因果split全compose。発見: (a)range query tense混在——`今週の予定は？`にpast event混入/逆方向も同様——casual日本語では週のschedule問いに既完了を含める読みもありdesign semantics級、truthfulness問い合わせ記録のみで未実装。(b)`見始めたっけ`aspectual recall queryはfact-noise fallback——marginal。

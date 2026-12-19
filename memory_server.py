@@ -17063,6 +17063,16 @@ class Handler(BaseHTTPRequestHandler):
                                 bare_verb_variants.add(event_topic + _asp_base)
                             for _asp_te in ("始めて", "終わって", "続けて"):
                                 bare_te_variants.add(event_topic + _asp_te)
+                            # bare progressive query scan (#1389): `見てた？`/`泳いでいた？` carry the
+                            # progressive aspect IN THE QUERY — the te-lookahead exclusion above
+                            # exists to keep PLAIN queries off progressive surfaces (pinned aspect
+                            # distinction), but a progressive query asking about a progressive memory
+                            # is same-aspect. scan te-variants followed by progressive tails; the
+                            # positive matcher does the precise filtering afterward
+                            bare_progressive_query = bool(re.search(r"(?:て|で)(?:た|いた|いました)[?？]$", c.strip()))
+                            bare_progressive_re = ""
+                            if bare_progressive_query and bare_te_variants:
+                                bare_progressive_re = "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True) if v.endswith(("て", "で")))
                             bare_verb_re = "|".join(re.escape(variant) for variant in sorted(bare_verb_variants, key=len, reverse=True))
                             # scan prefilter: every generated variant (te/negative/aspectual/nagara)
                             # shares the topic stem prefix — godan euphony and a-stem mapping only
@@ -17079,6 +17089,8 @@ class Handler(BaseHTTPRequestHandler):
                                     if re.search(r"(?:" + bare_verb_re + r")(?:た|だ|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                                     elif bare_te_variants and re.search(r"(?:" + "|".join(re.escape(v) for v in sorted(bare_te_variants, key=len, reverse=True)) + r")(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", candidate_event) and candidate_event not in topic_events:
+                                        topic_events.append(candidate_event)
+                                    elif bare_progressive_re and re.search(r"(?:" + bare_progressive_re + r")(?:い)?(?:た|ました)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
                         topic_had_index_entries = bool(topic_events)
                         if casual_eq:

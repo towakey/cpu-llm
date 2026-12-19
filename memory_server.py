@@ -2374,6 +2374,14 @@ def normalize_event_text(content):
     text = re.sub(r"でしまいました(?=よ?[。]?$)", "だ", text)
     text = re.sub(r"んじゃいました(?=よ?[。]?$)", "んだ", text)
     text = re.sub(r"いじゃいました(?=よ?[。]?$)", "いだ", text)
+    # mid-chain contractions (`映画を見ちゃって寝た`): the completive auxiliary mid-chain
+    # asserts the clause action exactly like the bare te-form — collapse so the chain
+    # machinery sees the canonical te-surface (scan 856 misleading denial). same nuance-loss
+    # contract as the final-position rules; the forms below never appear sentence-finally
+    # in assertive writes, so no final-position interaction
+    text = re.sub(r"んじゃって", "んで", text)
+    text = re.sub(r"いじゃって", "いで", text)
+    text = re.sub(r"ちゃって", "て", text)
     # ちゃった/じゃった contractions (`疲れちゃった`/`食べちゃった`/`飲んじゃった`) — the regret nuance
     # does not matter to day-level memory; collapse to the plain past form
     text = re.sub(r"ちゃった(?=よ?[。]?$)", "た", text)
@@ -3315,7 +3323,12 @@ def negative_write_time(match):
     # then treats as possibly-future and circularly rejects the coherent past negative.
     # (positive frames check the raw word the same way — #683 fixed their half of this)
     raw_time = (match.group("time") or "").strip()
-    if is_strictly_future_write_time(raw_time):
+    # year-less absolute dates bypass the strict-future gate: the classification is
+    # write-plan-oriented and marks every calendar date future, but a negative past write
+    # about `12月15日` is coherent — time_target_date resolves year-less dates past-directed,
+    # so the day-precision validation below stays authoritative. year-specified future
+    # dates keep the strict rejection (scan 849 gap)
+    if is_strictly_future_write_time(raw_time) and not re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日(?:に|は)?", raw_time):
         return None
     time_word = canonical_time_word(raw_time)
     # standalone negative memory is exact only for day-precision past references.

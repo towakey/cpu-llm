@@ -13623,6 +13623,53 @@ game1383_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1383_saved_index)
 
+# game1384: year-less absolute-date negative writes — `12月15日に映画を見なかった` was
+# honest-None because the strict-future write gate classified every calendar date as future
+# (scan 849). year-less dates resolve past-directed; day-precision validation stays
+# authoritative. relative negatives and wrong-verb exclusion unaffected
+# game1385: mid-chain contraction collapse — `映画を見ちゃって寝た` stored verbatim but the
+# chain machinery keys on canonical te-forms, denying `見た？` (scan 856 misleading denial).
+# the completive auxiliary mid-chain collapses to the plain te-form — same nuance-loss
+# contract as the final-position ちゃった rules
+import copy as _copy1384
+game1384_saved_index = _copy1384.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("12月15日に映画を見なかった")
+game1384_write = srv.experience_index.get("映画") == ["12月15日映画を見なかった"]
+game1384_query = post("見なかった？")
+game1384_exact = post("12月15日に見なかった？")
+game1384_wrongverb = post("泳がなかった？")
+srv.experience_index.clear()
+srv.experience_index.update(game1384_saved_index)
+game1384_ok = all((
+    game1384_write,
+    game1384_query.endswith("映画を見なかった。"),
+    game1384_exact.endswith("映画を見なかった。"),
+    "泳" not in game1384_wrongverb or "まだ覚えていません" in game1384_wrongverb or game1384_wrongverb.startswith("すみません"),
+))
+import copy as _copy1385
+game1385_saved_index = _copy1385.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見ちゃって寝た")
+game1385_canonical = srv.experience_index.get("映画") == ["昨日映画を見て寝た"]
+game1385_first = post("見た？")
+game1385_final = post("寝た？")
+srv.experience_index.clear()
+post("昨日泳いじゃって走った")
+game1385_godan = post("泳いだ？")
+srv.experience_index.clear()
+post("昨日パンを食べちゃった")
+game1385_finalpin = post("食べた？")
+srv.experience_index.clear()
+srv.experience_index.update(game1385_saved_index)
+game1385_ok = all((
+    game1385_canonical,
+    game1385_first == "昨日映画を見て寝た。",
+    game1385_final == "昨日映画を見て寝た。",
+    game1385_godan == "昨日泳いで走った。",
+    game1385_finalpin == "昨日パンを食べた。",
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25291,6 +25338,8 @@ result = {
     "game1381_future_chain_entailment_ok": game1381_ok,
     "game1382_absolute_date_query_ok": game1382_ok,
     "game1383_negative_chain_verification_ok": game1383_ok,
+    "game1384_absolute_negative_write_ok": game1384_ok,
+    "game1385_midchain_contraction_ok": game1385_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

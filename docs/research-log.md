@@ -4676,6 +4676,11 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1384 year-less absolute-date negative writes / #1385 mid-chain contraction collapse
+
+#1384: scan 849残件——`12月15日に映画を見なかった`write honest-None。negative_write_timeのstrict-future gateがwrite-plan向け分類(全calendar date future扱い)でabs dateを reject——year-lessはpast-directed resolutionがauthoritativeでday-precision validationと整合。positive write側は旧来対応済みの非対称gapだった。exact-date query(#1382)と無償compose。
+#1385: scan 856で発見——`映画を見ちゃって寝た`verbatim storageでchain machinery未到達のmisleading denial。mid-chain completive contraction(ちゃって/んじゃって/いじゃって)をnormalize_event_textでplain te-formにcollapse——final-positionちゃったrulesと同じnuance-loss contractの一貫拡張。write-side正規化なのでscan/matcher/future chain全pathに無償compose。っ-contraction(買っちゃって→買って)もgeneric ruleで正解。
+
 ## 2026-12-19 #1383 negative-chain verification entailment
 
 scan 845残件: `昨日映画を見なくて寝た`→`見なかった？`がhonest fallback——negative verificationのchain版gap closure。#1380の逆方向(positive query over negative chain)に対しこちらはnegative query。初版negative_event gateで不発——chain末尾はpositive(寝た)でevent_is_negative Falseという構造洞察: gateではなくnegative marker自体がunambiguous polarity証拠。positive chainとのpolarity混在無し、wrong-time/verb正しくhonest、standalone pinned echo無傷。

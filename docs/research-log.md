@@ -5698,6 +5698,22 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1219: さくじつ/ほんじつ time-word variant canonicalization
+
+- 問い: scan 263で見つかった`さくじつ`corruptionは#1187の経路で直せるか。
+- 発見: `さくじつ泳いだ`→junk key`さくじつ`+nonsense surface`さくじつを泳いだ`——formal date wordがEVENT_TIME_WORDS未登録でfake object化。#1187(夕べ/さきほど/このあいだ)と同じtime word variant class。
+- 設計: EVENT_TIME_WORDSへ登録しcanonical time wordへ写像(さくじつ→昨日、ほんじつ→今日)。既存のcanonicalization機構に乗るだけでobject/intransitive/quantity/topic-marked(`さくじつは`)全variantが無償compose——time word正規化の中央設計が効いた最小diff。
+- 検証: event suite 2114+game1219、全battery green(Saturday artifact 6件除く)。
+- 境界: 他のformal variant(みょうにち/一昨昨日/先々日)は低頻度で未対応——同パターンで容易に追加可能。
+
+## 2026-12-19 #1218: money-amount guard — negative result（全revert）
+
+- 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。
+- 発見: **初期判断が誤り**——money bare-positionのを-insertion canonicalはpinned deliberate designだった(game925 bare cost scan-all pin、game807 spend-purpose indexing`雑貨に2000円使った`→canonical`2000円を雑貨に使った`、game800課金/810金融composite/888会費/846 objectless paymentのcost subsystem全体)。battery16がpin regression 6件(game800/807/810/888/925/846)を検出し発覚。digit-split`1を00円拾った`は円quantity core追加の副作用で原本には存在しなかった。cost query(`いくら使った？`)/amount-first queryまで設計された subsystemで、を-insertionは意味保存round trip。
+- 設計: 全revert。guard実装自体も2度の精緻化(suru判別をkanji-runで、instrumental`千円で`保護)を要し、それでもpinned architectureに矛盾していた。**pin rationale教訓7回目にして最大**——memory記録済みの「coverage-looking fixは危険、実装前にpinned support範囲をgrep確認」を`円`で怠った。対象frameの関連query/訂正subsystem存在はgrepだけでは見えにくいため、今後はdigit/金額/count系はfixture直読みも確認する。
+- 検証: revert後battery17でpin全回復を確認(全battery green)。
+- 境界: なし(変更なし)。
+
 ## 2026-12-19 #1217: place+quantity+companion ordering guard
 
 - 問い: scan 254-256で見つかったadjunct ordering corruptionはguardできるか。

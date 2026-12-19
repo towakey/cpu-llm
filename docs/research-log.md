@@ -6519,9 +6519,9 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
-## 2026-12-17 #1353 infix when-query rewrite
+## 2026-12-17 #1353 infix when-query rewrite——negative result全revert
 
-`歯医者はいつ行く？`——infix`はいつ`shapeがevasive fallbackでplan存在時にignorance示唆するlying-ish class closure。`XはいつV？`を`Xに/をV？`yes/no bodyにrewrite(verb frame判定: movement verbs→に、その他→を)——plan echoはtime情報を含むためtruthful対応。#1348/#1349と合わせてwhen-query 3 shape全開通。e2e: plan存在時正答/empty honest denial維持。
+battery116がpin regression検出: `noise_substring_unknown_exact`——`猫はいつ来る？`はpinned evasive fallback。調査でpinが**意図的保護**と判明: infix `XはいつV？`はsubject読み(猫が来る)とdestination/topic読み(歯医者に行く)のambiguityがあり、rewriteは主語inputに対し意味inversionの嘘を生成する。意味知識なしに判別不可能——pin lesson 15回目。coverage拡張に見えた修正がpinned designの直接違反だった典型例。全revert、infix when-queryはambiguity設計級としてbacklog継続(正直記録)。
 
 ## 2026-12-17 scan 683+perf再測定
 

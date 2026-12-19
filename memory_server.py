@@ -7608,7 +7608,11 @@ def bare_multi_delete(count):
     return "delete_events", selected
 
 
-BARE_FOLLOWUP_QUERY_RE = re.compile(r"^(?P<kind>いつ|誰と|だれと|どこで|どこに|どこへ|何を|なにを|何回|なんかい|何時)(?P<verb>[^？?\s]{1,12}?)(?:の|ん)?(?:っけ)?[?？]?$")
+# wo-drop object interrogatives (`何見た？`/`何か見た？`) are the dominant casual shape —
+# longer particle-marked kinds must precede the bare 何/なに alternatives so `何を` never
+# degrades into kind=何 verb=を見た, and 何か/なんか precede bare 何 so the verb never
+# starts with a spurious か
+BARE_FOLLOWUP_QUERY_RE = re.compile(r"^(?P<kind>いつ|誰と|だれと|どこで|どこに|どこへ|何を|なにを|何回|なんかい|何時|何か|なんか|何|なに)(?P<verb>[^？?\s]{1,12}?)(?:の|ん)?(?:っけ)?[?？]?$")
 
 
 def resolve_bare_followup_query(content):

@@ -12923,6 +12923,21 @@ game1355_bound_ok = "何度も" in srv.parse_count_experience_query("何度も�
 print("game1355_nando_ok:", game1355_ok)
 print("game1355_nando_bound_ok:", game1355_bound_ok)
 
+#1356 wo-drop object interrogative——`何見た？`fallback closure。
+import copy as _copy1356
+game1356_saved_index = _copy1356.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見た")
+game1356_a = post("何見た？")
+game1356_b = post("何か見た？")
+game1356_c = post("何を見た？")
+srv.experience_index.clear()
+srv.experience_index.update(game1356_saved_index)
+game1356_ok = all("映画" in a for a in (game1356_a, game1356_b, game1356_c))
+game1356_bound_ok = srv.BARE_FOLLOWUP_QUERY_RE.fullmatch("何を見た？").group("kind") == "何を" and srv.BARE_FOLLOWUP_QUERY_RE.fullmatch("何か見た？").group("kind") == "何か"
+print("game1356_wodrop_wh_ok:", game1356_ok)
+print("game1356_wodrop_wh_bound_ok:", game1356_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24569,6 +24584,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1356_wodrop_wh_ok": game1356_ok,
+    "game1356_wodrop_wh_bound_ok": game1356_bound_ok,
     "game1355_nando_ok": game1355_ok,
     "game1355_nando_bound_ok": game1355_bound_ok,
     "game1354_eval_intervened_ok": game1354_ok,

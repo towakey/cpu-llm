@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1356 wo-drop object interrogative
+
+scan 692で**高頻度fallback発見**——`何見た？`/`なに見た？`/`何か見た？`(casual支配形)がmemory存在時にevasive fallback。BARE_FOLLOWUP_QUERY_RE(discourse followup machinery)のkind alternation拡張——longest-first ordering設計: `何を`>bare`何`、`何か`>bare`何`(verbのspurious か開始防止)。memory無しshape(`何食べた？`)はhonest fallback維持。scan 691 duration variantsほぼ全correct(`どの位`漢字variantのみmarginal)。
+
 ## 2026-12-17 #1355 何度 count interrogative normalization
 
 `何度泳いだ？`——何回の自然な同義語がfallbackしていたcount coverage gap closure。count machineryは何回keyed複数distributed sitesのため、parse_count_experience_query入口で`何度(?!も)`→`何回`input-level正規化(#1345 distributed-site lesson適用——一箇所の正規化で全下流開通)。初版casual_structured実装はdispatch順序で不発——count parser is consulted first、正しい層への移動で開通。timelead scoping挙動は何回と完全parity(pre-existing design)。何度も adverb保護。

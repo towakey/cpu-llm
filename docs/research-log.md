@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1376 ichidan-negative overgeneration + compound guard
+
+#1375の2つの精緻化。(1)ichidan-in-tails gap: 借り/降り/浴び等のichidan動詞はstem-finalがgodan tail(り/び等)に一致するためgodan-style negative(借らなかった)のみ生成されcorrect negative(借りなかった)が欠損——query/matcher方向のnegative echo不到達(write側は別経路で正しく生成済み)。両形式overgenerateで解決(非存在形式は実inputにmatchしない#1370 principleの第4応用、ambiguous stem問題の決定的解)。(2)compound stem collision: 降り始めた/降り出した等のcompound登録がplain stem(降り)を共有し、unguarded generationではplain negativeがcompound positiveに誤mapping(降りなかった→降り出した)——length guard(stem+2以内=plain た-form)で除外。浴びなかった等はtable coverage自体の欠損で本件範囲外。e2e: 借りた？post-cancel→negative echo開通、雨compound queryはpinned aspect distinctionでhonest-None整合。scan 807: negative echo breadth 5/5(作ら/開け/撮ら/会わ/片付け全compose)。battery144 green(#1375 validated)。
+
 ## 2026-12-19 #1375 generative negative/positive pairs — negative echo parity closure
 
 #1374のdesign backlog(negative echo matcher)を**完結**。root cause追究: intransitive_event_action_partsがINTRANSITIVE_NEGATIVE_TO_POSITIVEのcurated map(30件程度)にしかnegative actionを認識せず、scan-fallback動詞のnegative surfaceがframe parse不能だった——#1370/#1372/#1373に続く**第4のclosed-lexicon病**。修正: EVENT_INTRANSITIVE_ACTION_TOPICS全1570 keysからnegative/positive pairをgenerative導出(godan stem-final→あ-row、ichidan/compoundはstem不変、politeはstem+ませんでした——#1370 forward-generation insightの第3応用)。curated entries(寝れなかった等special mapping)はsetdefaultで保護。結果: `釣った？`post-cancel→`昨日魚を釣らなかった`negative echo達成——ichidan/godan/scan-fallback全動詞でparity。positive/absent非干渉、registered verb regression無し。scan 800-804: registered verb negative query breadth全正解(mixed polarity enumeration/date-specific polarity全compose)、polarity flip chain双方向開通、correction target disambiguation(`いや、昨日は釣ってない`scope正解)、interleaving event後cancellationはhonest refusal(corruption非該当)、register variantsはpinned境界。battery143 green(#1374 validated)。

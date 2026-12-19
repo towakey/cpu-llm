@@ -3474,8 +3474,16 @@ for _positive_action, _action_stem in sorted(EVENT_INTRANSITIVE_ACTION_TOPICS.it
     _negative_stem = (_action_stem[:-1] + _negative_tail) if _negative_tail else _action_stem
     if _positive_action.endswith("ました"):
         INTRANSITIVE_NEGATIVE_TO_POSITIVE.setdefault(_action_stem + "ませんでした", _positive_action)
-    elif _positive_action.endswith(("た", "だ")) and not _positive_action.endswith(("い", "え")):
+    elif _positive_action.endswith(("た", "だ")) and not _positive_action.endswith(("い", "え")) and len(_positive_action) - len(_action_stem) <= 2:
+        # plain positives only: compound registrations share the plain stem (降り始めた→降り),
+        # so an unguarded generation maps the plain negative to a compound positive
+        # (降りなかった→降り出した). plain た-forms stay within stem+2 (euphony contraction)
         INTRANSITIVE_NEGATIVE_TO_POSITIVE.setdefault(_negative_stem + "なかった", _positive_action)
+        if _negative_tail:
+            # ichidan-negative overgeneration: stems in godan tails are ambiguous (借りる/
+            # 降りる ichidan vs 割る/走る godan) — emit both negative forms for the same
+            # positive; the nonexistent one never matches a real surface (#1370 principle)
+            INTRANSITIVE_NEGATIVE_TO_POSITIVE.setdefault(_action_stem + "なかった", _positive_action)
 del _positive_action, _action_stem, _negative_tail, _negative_stem
 
 

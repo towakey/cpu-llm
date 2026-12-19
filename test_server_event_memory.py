@@ -13408,6 +13408,24 @@ game1375_ok = all((
 ))
 print("game1375_generative_negative_pairs_ok:", game1375_ok)
 
+#1376 ichidan-negative overgeneration + compound guard。
+import copy as _copy1376
+game1376_saved_index = _copy1376.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日本を借りた")
+post("いや、借りてない")
+game1376_a = post("借りた？")
+srv.experience_index.clear()
+post("昨日本を借りた")
+game1376_b = post("借りた？")
+srv.experience_index.clear()
+srv.experience_index.update(game1376_saved_index)
+game1376_ok = all((
+    game1376_a.startswith("昨日本を借りなかった"),
+    game1376_b.startswith("昨日本を借りた"),
+))
+print("game1376_ichidan_negative_overgen_ok:", game1376_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25068,6 +25086,7 @@ result = {
     "game1373_te_negative_cancellation_ok": game1373_ok,
     "game1374_negative_stem_variants_ok": game1374_ok,
     "game1375_generative_negative_pairs_ok": game1375_ok,
+    "game1376_ichidan_negative_overgen_ok": game1376_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

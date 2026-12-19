@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 662+design判断
+
+scan 662 entertainment detail全correct——**22vein連続write corruptionゼロ**。eval polarity mismatch(`泳ぎは楽しかった？`に負memory)のmatcher echo化は調査の結果permanent backlog確定——retrieval matcherは16k行handler内inlineでsurface verificationの単独修正risk高く、evasive fallbackは嘘でないためcost/benefit見合わず。
+
 ## 2026-12-17 #1346 imperative-request question mark
 
 scan 655-656で検出——`犬を教えて？`がfact存在時に`教えてもらえれば覚えます`のfalse denial(lying class)。FACT_QUERY_REの教えて/説明してalternativesがtrailing疑問符を許容しないためfullmatch失敗。2 call siteでrequest-ending後の疑問符をnormalization strip——imperativeの`？`はpunctuationのみでsemantic変化なし。battery108 green確認済み(#1345 validate)。

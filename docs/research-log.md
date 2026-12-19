@@ -6503,6 +6503,13 @@ scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を�
 
 scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
 
+## 2026-12-17 scan 614-617
+
+- scan 614 progressive-polite matrix: #1338修正後の全variant(ています/てます/でいます/でます)×全stable verb開通——verbatim echo確認
+- scan 615 habitual-past: `昔は/子供のころ/以前は`はdesign級honest-None——backlog記録
+- scan 616 giving/receiving: object form全てcorrect(`本を父が送ってくれた`canonical reorder+dual indexing)——bare`教えてくれた`はobject不在で意味incomplete、honest-None正当
+- scan 617 daily routine times: clock-time routine全てcorrect——**write core 13vein連続corruptionゼロ**
+
 ## 2026-12-17 scan 610-611
 
 - scan 610 contractions/casual speech: `見ちゃった`/`行っちゃった`/`寝ちゃった`/`遅刻しちゃった`等のcontraction canonicalize(`昨日映画を見た`への正規化)正解——`忘れちゃった`のみhonest-Noneだが**bare忘れは意味incomplete(何を忘れたか不明)でhonest-None正当**と判断、object form(`財布を忘れちゃった`)は正解を確認し変更不要

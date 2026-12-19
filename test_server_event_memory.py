@@ -9447,6 +9447,34 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1208 list-etc/until-clause/tsutsu fusion guard。`パンなどを食べた` insertion/
+# `ぐまでパン` total nonsense/`泳ぎつつを走った` insertionのwrite-ack lying cluster。
+import copy as _copy1208
+game1208_saved_index = _copy1208.deepcopy(dict(srv.experience_index))
+game1208_saved_knowledge = _copy1208.deepcopy(dict(srv.knowledge_index))
+game1208_results = []
+for game1208_w in (
+    "昨日パンなど食べた",
+    "昨日パン等食べた",
+    "昨日泳ぐまでパンを食べた",
+    "昨日泳ぎつつ走った",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1208_w)
+    game1208_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1208_saved_index)
+srv.knowledge_index.update(game1208_saved_knowledge)
+game1208_ok = all((
+    game1208_results[0] == {},
+    game1208_results[1] == {},
+    game1208_results[2] == {},
+    game1208_results[3] == {},
+))
+print("game1208_listetc_until_tsutsu_ok:", game1208_ok)
+
 #1207 concessive/cause adjunct fusion guard。`かかわらずを雨に泳いだ` nonsense/
 # `雨のためを泳いだ` object insertion/`泳ぐよりを走った` comparative insertionのwrite-ack
 # lying clusterをinput guardでhonest-None化——+`疲れて泳がなかった`の`疲れて泳` stem fusion
@@ -20618,6 +20646,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1208_listetc_until_tsutsu_ok": game1208_ok,
     "game1207_concessive_cause_fusion_ok": game1207_ok,
     "game1206_kakete_duration_ok": game1206_ok,
     "game1205_mimetic_adverb_ok": game1205_ok,

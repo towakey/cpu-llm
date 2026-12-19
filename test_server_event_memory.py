@@ -10104,6 +10104,112 @@ game1235_ok = all((
 assert isinstance(game1235_ok, bool)
 print("game1235_dasu_compound_split_ok:", game1235_ok)
 
+# #1236: redo-stem registration extension + residual split guards — scan 348 exposed
+# that the #1223 redo registration covered only 8 stems: 張り/結び/寝/編み/織り/縫い
+# 直し split into the same inversion class (`張り直した` → `張りを直した`). these are
+# genuine redo semantics identical to the registered set, so registration extends
+# (coverage, echo verbatim) rather than rejection. 焼きつけた/引き下ろした have no
+# truthful stem-topic reading — composite-guarded to honest-None
+import copy as _copy1236
+game1236_saved_index = _copy1236.deepcopy(dict(srv.experience_index))
+game1236_saved_knowledge = _copy1236.deepcopy(dict(srv.knowledge_index))
+game1236_results = []
+for game1236_w in (
+    "昨日張り直した",
+    "昨日寝直した",
+    "昨日編み直した",
+    "昨日磨き直した",
+    "昨日煮直した",
+    "昨日洗い直した",
+    "昨日焼きつけた",
+    "昨日引き下ろした",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1236_w)
+    game1236_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1236_saved_index)
+srv.knowledge_index.update(game1236_saved_knowledge)
+game1236_ok = all((
+    game1236_results[0] == {"張り": ["昨日張り直した"]},
+    game1236_results[1] == {"寝": ["昨日寝直した"]},
+    game1236_results[2] == {"編み": ["昨日編み直した"]},
+    game1236_results[3] == {"磨き": ["昨日磨き直した"]},
+    game1236_results[4] == {"煮": ["昨日煮直した"]},
+    game1236_results[5] == {"洗い": ["昨日洗い直した"]},
+    game1236_results[6] == {},
+    game1236_results[7] == {},
+))
+assert isinstance(game1236_ok, bool)
+print("game1236_redo_stem_extension_ok:", game1236_ok)
+
+# #1237: 再/再度 drop-wo steal guard — `再確認した` split into the inversion `再を確認した`
+# (再 is a prefix, never an object) and `再度確認した` captured the repetition adverb 再度 as
+# the object. whole-topic particle/adverb exclusions extend by enumeration; the suru frame
+# then owns the truthful parse — the guard converts corruption into coverage (`再確認`
+# activity noun), not mere honest-None
+import copy as _copy1237
+game1237_saved_index = _copy1237.deepcopy(dict(srv.experience_index))
+game1237_saved_knowledge = _copy1237.deepcopy(dict(srv.knowledge_index))
+game1237_results = []
+for game1237_w in (
+    "昨日再確認した",
+    "再確認した",
+    "昨日確認した",
+    "昨日再検討した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1237_w)
+    game1237_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1237_saved_index)
+srv.knowledge_index.update(game1237_saved_knowledge)
+game1237_ok = all((
+    game1237_results[0] == {"再確認": ["昨日再確認した"]},
+    game1237_results[1] == {"再確認": ["再確認した"]},
+    game1237_results[2] == {"確認": ["昨日確認した"]},
+    game1237_results[3] == {"再検討": ["昨日再検討した"]},
+))
+assert isinstance(game1237_ok, bool)
+print("game1237_sai_prefix_guard_ok:", game1237_ok)
+
+# #1238: collective-manner adjunct peel guard — `みんなで映画を見た` corrupted into junk key
+# `みんなで映画` (write-ack lying: `映画の経験は？` denies the memory) because the trailing-
+# hiragana-place peel treated the pure-hiragana collective adjunct as an object fragment.
+# genuine fragments (`おでん`) are never collective words; enumerated exclusion by pattern
+import copy as _copy1238
+game1238_saved_index = _copy1238.deepcopy(dict(srv.experience_index))
+game1238_saved_knowledge = _copy1238.deepcopy(dict(srv.knowledge_index))
+game1238_results = []
+for game1238_w in (
+    "昨日みんなで映画を見た",
+    "昨日家族みんなで映画を見た",
+    "昨日おでんを食べた",
+    "昨日みんなでパンを食べた",
+    "昨日ひとりで映画を見た",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1238_w)
+    game1238_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1238_saved_index)
+srv.knowledge_index.update(game1238_saved_knowledge)
+game1238_ok = all((
+    game1238_results[0] == {"映画": ["昨日映画をみんなで見た"]},
+    game1238_results[1] == {"映画": ["昨日映画を家族みんなで見た"]},
+    game1238_results[2] == {"おでん": ["昨日おでんを食べた"]},
+    game1238_results[3] == {"パン": ["昨日パンをみんなで食べた"]},
+    game1238_results[4] == {"映画": ["昨日映画をひとりで見た"]},
+))
+assert isinstance(game1238_ok, bool)
+print("game1238_minnade_peel_guard_ok:", game1238_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -21649,6 +21755,9 @@ result = {
     "game1233_mo_person_subject_ok": game1233_ok,
     "game1234_dekiru_kanji_split_ok": game1234_ok,
     "game1235_dasu_compound_split_ok": game1235_ok,
+    "game1236_redo_stem_extension_ok": game1236_ok,
+    "game1237_sai_prefix_guard_ok": game1237_ok,
+    "game1238_minnade_peel_guard_ok": game1238_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

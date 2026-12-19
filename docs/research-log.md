@@ -5835,6 +5835,30 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2129+game1235、全battery green(Saturday artifact除く)。
 - 境界: 出迎えた/追い出した等は元々honest-Noneでguardは確認的。bare compoundのcoverage化は polarity/semantics設計が必要でscope外。
 
+## 2026-12-19 #1236: redo-stem registration extension + residual split guards
+
+- 問い: scan 348のX-直す family残件はcoverage化できるか。
+- 発見: #1223のredo登録は8 stemのみで、張り/結び/寝/編み/織り/縫い直しは同じinversion classにsplit(`張り直した`→`張りを直した`)。これらは登録済みsetと同一のgenuine redo semanticsで設計整合——rejectionではなく登録拡張が正しい。一方`焼きつけた`/`引き下ろした`はtruthful stem-topic readingがなくcomposite guard行き。
+- 設計: redo登録を拡張(echo verbatim、#1223と同contract)。scan 349でopen classと確認し頻度stem一括追加——磨き/貼り/巻き/詰め/積み/並べ/打ち/削り/折り/曲げ/伸ばし/染め/煮/焼き/育て/洗い/塗り/炊き含む26 stem。object form(`車を直した`)無傷。+焼きつけ/引き下ろし(焼き付け/引き降ろしvariant含む)をcomposite guard列挙へ。
+- 検証: event suite 2130+game1236、全battery green(Saturday artifact除く)。
+- 境界: X-直す open classは無限——登録は頻度順追加のconservative運用。残る未登録stemはsplit corruptionのまま残存するため、scan継続で検出次第追加か中央構造対応を検討。
+
+## 2026-12-19 #1237: 再/再度 drop-wo steal guard
+
+- 問い: scan 350で発見の`再確認した`→`再を確認した` inversionを修正できるか。
+- 発見: 再はprefixでobject足り得ず、再度はrepetition adverb——両方drop-wo topicとしてcaptureされinversion化。`再検討した`等の他の再-compoundはsuru frameで正解済みで、確認系のみdrop-wo action登録の影響でsplitしていた。
+- 設計: whole-topic exclusion列挙に`再`/`再度`追加——suru frameがfallthroughで所有しcorruptionがcoverageに転換(`再確認`activity noun、echo verbatim)。honest-Noneでなくcoverageになるのはfallthrough設計の好例。
+- 検証: event suite 2131+game1237、全battery green(Saturday artifact除く)。
+- 境界: `再度確認した`のkey`再度確認`はadverb包含で理想は`確認`だが、echo verbatim truthfulでquery substring到達可能——marginal。`もう一度読んだ`はhonest-None gap(lead adverb lexicon入りだが未開通)。
+
+## 2026-12-19 #1238: collective-manner adjunct peel guard
+
+- 問い: scan 354で発見の`みんなで映画を見た`→junk key`みんなで映画` corruptionを修正できるか。
+- 発見: trailing-hiragana-place peel(`おでん`fragmentation対策)がpure-hiragana collective adjunct`みんなで`をobject fragmentと誤認しtopic fusion化——`映画の経験は？`でdenyされるwrite-ack lying。`家族みんなで映画を見た`は二重adjunct mangling(`みんなで映画を家族見た`nonsense)に化ける更重corruption。`一人で`/`全員で`はkanji含有で偶然無傷だった。
+- 設計: peel除外列挙にcollective-manner pattern(`みんな`/`ひとり`/`ふたり`/`みな`+で)追加——genuine fragment`おでん`はcollective語形を取らないため構造衝突なし。unpeeled matchがcanonical reorderに乗り`映画をみんなで見た`truthful coverage化、二重adjunct`家族みんなで`も正しくrender。
+- 検証: event suite 2135+game1238、全battery green(Saturday artifact除く)。
+- 境界: `みんなと`はcompanion経路で別処理。`ひとりっきりで`/`みんな一緒に`はcoverage外だがhonest挙動。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

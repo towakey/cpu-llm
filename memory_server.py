@@ -1071,6 +1071,7 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     "締め出しました", "締め出した", "放り出しました", "放り出した", "追い出しました", "追い出した",
     "差し出しました", "差し出した", "申し出ました", "申し出た", "出迎えました", "出迎えた",
     "思いつきました", "思いついた",
+    "焼きつけました", "焼きつけた", "焼き付けました", "焼き付けた", "引き下ろしました", "引き下ろした", "引き降ろしました", "引き降ろした",
 )
 DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
 # compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set
@@ -1367,7 +1368,7 @@ for kiru_topic, kiru_stem in (("食べ", "食べ"), ("飲み", "飲み"), ("読�
 # forms — the object is unstated, the stem is the truthful topic, echo stays verbatim.
 # these were uniform honest-None (guarded, no corruption); registration converts the
 # dead zone into coverage
-for redo_topic, redo_stem in (("読み", "読み"), ("見", "見"), ("やり", "やり"), ("書き", "書き"), ("聞き", "聞き"), ("言い", "言い"), ("かけ", "かけ"), ("作り", "作り")):
+for redo_topic, redo_stem in (("読み", "読み"), ("見", "見"), ("やり", "やり"), ("書き", "書き"), ("聞き", "聞き"), ("言い", "言い"), ("かけ", "かけ"), ("作り", "作り"), ("張り", "張り"), ("結び", "結び"), ("寝", "寝"), ("編み", "編み"), ("織り", "織り"), ("縫い", "縫い"), ("磨き", "磨き"), ("貼り", "貼り"), ("巻き", "巻き"), ("詰め", "詰め"), ("積み", "積み"), ("並べ", "並べ"), ("打ち", "打ち"), ("削り", "削り"), ("折り", "折り"), ("曲げ", "曲げ"), ("伸ばし", "伸ばし"), ("染め", "染め"), ("煮", "煮"), ("焼き", "焼き"), ("育て", "育て"), ("洗い", "洗い"), ("塗り", "塗り"), ("炊き", "炊き")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直した"] = redo_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[redo_stem + "直しました"] = redo_topic
 for redo_topic, redo_stem in (("読み", "読み"), ("聞き", "聞き")):
@@ -4133,6 +4134,12 @@ def _refuse_trailing_hiragana_place(match):
     # おにぎり-type fragments this peel exists for are never honorific-shaped
     if re.fullmatch(r"(?:さん|くん|君|ちゃん|様|さま|先生|氏)(?:で|に|へ)", seg):
         return match
+    # collective-manner adjuncts in pure hiragana (`みんなで`/`ひとりで`/`ふたりで`): these are
+    # genuine group-participation adjuncts, not fragmented object nouns — peeling them fused
+    # `みんなで` into the topic (`みんなで映画` junk key, write-ack lying: `映画の経験は？`
+    # denies the memory). the おでん-fragments this peel exists for are never collective words
+    if re.fullmatch(r"(?:みんな|ひとり|ふたり|みな)(?:で)", seg):
+        return match
     kept = match.group("place")[:-len(seg)] or None
     return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
 
@@ -6438,7 +6445,7 @@ def _parse_event_write_impl(content):
         # こそ/だけ/さえ/すら/のみ as a whole topic are time/predicate-focus particles and
         # 再び is a repetition adverb — never object nouns. object-focus (`パンこそ食べた`)
         # already lands in the drop_marker group and stays unaffected
-        if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび", "超", "ガチ", "ばり"):
+        if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび", "超", "ガチ", "ばり", "再", "再度", "再び"):
             drop_wo = None
         # manner-adverb steal (`強く確認した` → nonsense `強くを確認した`): quantity-core
         # lexicon adverbs as a bare whole topic are manner adjuncts, never object nouns —

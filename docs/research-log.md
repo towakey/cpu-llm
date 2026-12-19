@@ -6503,6 +6503,10 @@ scan 613で発見: `猫を飼っています`のwrite後query echoが`「猫を�
 
 scan 612 fact subsystem: `犬とは？`/誕生日fact recall/epistemic `犬を知ってる？`全て正解(#1332 regression修正のe2e確認)。scan 613 polite register cross-query正解。
 
+## 2026-12-17 #1339: pet companion
+
+scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——companion lexiconがperson限定でanimal companion未対応。pet-owner self-loggingはprimary use caseで、`と`positionはanimacy非依存のaccompaniment marker。pin-check済み(animal companion pin無し)。実装: EVENT_COMPANION_WORDSに犬/猫/愛犬/愛猫/ペット/わんこ追加——canonical reorder(`昨日犬と公園で遊んだ`)も正しくcompose。scan 622のobject-led授受form(`餌を猫にあげた`)や`連れて行った` triple indexingは既に正解だった。
+
 ## 2026-12-17 scan 621
 
 correction misc forms: `違う、`prefix/`じゃなくて`inference/`嘘、見てない`negative-write/`やっぱり見てない`全て正しくfire——**correction space飽和確認**。negative-write設計(`見てない`→negative event記録はtruthful non-event)の検証。

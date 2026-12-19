@@ -12798,6 +12798,12 @@ game1338_progpolite_bound_ok = srv.event_is_future("明日本を読みます")
 print("game1338_progpolite_ok:", game1338_progpolite_ok)
 print("game1338_progpolite_bound_ok:", game1338_progpolite_bound_ok)
 
+#1339 pet companion——`犬と散歩した`coverage化。
+game1339_petcomp_ok = srv.parse_event_write("昨日犬と散歩した") == ("散歩", "昨日犬と散歩した") and srv.parse_event_write("昨日公園で犬と遊んだ") == ("遊び", "昨日犬と公園で遊んだ")
+game1339_petcomp_bound_ok = srv.parse_event_write("昨日母と散歩した") == ("散歩", "昨日母と散歩した")
+print("game1339_petcomp_ok:", game1339_petcomp_ok)
+print("game1339_petcomp_bound_ok:", game1339_petcomp_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24444,6 +24450,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1339_petcomp_ok": game1339_petcomp_ok,
+    "game1339_petcomp_bound_ok": game1339_petcomp_bound_ok,
     "game1338_progpolite_bound_ok": game1338_progpolite_bound_ok,
     "game1334_nandomo_bound_ok": game1334_nandomo_bound_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,

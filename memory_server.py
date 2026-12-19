@@ -813,6 +813,9 @@ EVENT_COMPANION_WORDS = (
     "友達", "友人", "家族", "母", "父", "兄", "姉", "弟", "妹", "彼", "彼女", "先輩", "後輩", "同僚",
     "上司", "部下", "先生", "同級生", "幼なじみ", "親", "祖父", "祖母", "叔父", "叔母", "いとこ", "息子", "娘", "孫", "子供", "子ども", "恋人", "パートナー",
     "親友", "フレンド", "夫", "妻", "彼氏", "クラスメート", "嫁", "旦那", "親父", "義母", "義父", "義姉", "義兄", "義弟", "義妹", "奥さん", "主人", "嫁さん", "うちの人", "カミさん",
+    # pet companions (`犬と散歩した`/`猫と遊んだ`): と-position is unambiguous accompaniment
+    # regardless of animacy, and pet-owner self-logging is a primary use case (scan 622)
+    "犬", "猫", "愛犬", "愛猫", "ペット", "わんこ",
     "部長", "課長", "社長", "取引先", "担当者",
     # kanji variants (`幼馴染` — the list already had ひらがな 幼なじみ) and collective
     # relations (`両親`/`兄弟`/`姉妹`/`同期`/`親戚`) — high-frequency in real speech

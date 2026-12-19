@@ -4676,6 +4676,13 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 859-862 boundary記録
+
+scan 859: future suru chain(`明日勉強して寝る`)write honest-None——past suru chainは両方向開通。write-side boundary。
+scan 860: aspectual memoryへのverb-change訂正/cancellationは正しくpairing——compose確認。
+scan 861: aspectual collision check——`仕事を始めた`の`始めた？`echo正解、`仕事した？`は保守的honest、方向非対称(plain memoryはaspectual queryを証明しない)正解、negative query honest。false positive無し。
+scan 862: future aspectual plan(`明日映画を見始める`)のplan query denial——#1381 chain-hitがaspectual非対応、低頻度でdocumented。object desire query(`映画を見たい`→`見たい？`)はdenial——intransitive desire queryは開通済み、object desire retrieval設計級backlog。desire-past(`見たかった`)verificationも同family。
+
 ## 2026-12-19 #1386 fixture assertion修正
 
 battery159がgame1386失敗検出——`"泳" not in game1386_unrelated`はdenial文`泳ぎの経験はまだ覚えていません`自体が泳を含み恒False。assertion設計bug——echo surface非含有に修正。本体codeは正しかった(e2e全pass)——fixture品質の教訓: denial message含有charでの判定は避けsurface一致で判定。

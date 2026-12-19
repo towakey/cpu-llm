@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 685 eval-intervened correction corruption backlog
+
+**corruption class発見(isolated repro確認)**: `昨日母と泳いだ`→`面白かった`→`いや、走った`でeval writeがadjacencyを奪い、verb-change訂正がpairing失敗——原本生存+undated/companionなし偽write(`走った。`echo)の三重corruption。eval無しなら#1276 machinery正確(原本撤回・date/companion保持確認済み)。design-level: correction pairingがeval等の非event writeを透過すべきかの意味論設計が必要——直前発話への訂正と読む解釈もあり一概でない。frequency moderate、backlog上位。
+
 ## 2026-12-17 scan 684 additive/aspectual query particles
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。

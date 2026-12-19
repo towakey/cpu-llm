@@ -6511,6 +6511,15 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 653-660
+
+- scan 653-654 correction chain stress: verb/companion/count連鎖全正解。bare count訂正(`いや、5回`)はhonest fallback——full formは正解、design backlog
+- scan 655-656 teach-request matrix: 全形開通——`Xを教えて？`の疑問符付き形のみfalse denial(minor queue)
+- scan 657 health detail: 頭痛/風邪/熱/咳/腰痛/酔い/二日酔い/アレルギー全correct——20vein連続
+- scan 658 money detail: cost subsystem pin領域確認(#1218通りtouch不可)。`フリマで売れた`/`ポイント貯めた`honest-None minor gap
+- scan 659 transport detail: 電車遅延/バス/タクシー/新幹線/飛行機/自転車/徒歩/渋滞全roundtrip正解
+- scan 660 discourse continuity: eval+event echo正解。**pin lesson 13回避**: time+も additive(`昨日も泳いだ`/`明日も泳ぐ予定`)はshort_adverbs_rejected pinned deliberate design(586行)——coverage拡張に見えるが禁止領域。`最近泳いでる？`progressive+recentはhonest fallback
+
 ## 2026-12-17 #1345 clock suffix整合
 
 scan 652で検出——`5時前に帰った`がgarbage key `5時前`に索引化(write-ack lying)。原因: game698 guard等16箇所のclock suffix listが`(?:半|ごろ|頃|すぎ|過ぎ)?`で`前`と半ごろcombo欠落(EVENT_CLOCK_TIME_REは`(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?`と完全)——distributed strip-site consistency lesson再演。16箇所一括整合+#1344 fall-through regexも自動追随。`5時前/5時半ごろ`全movement verb開通、game698 pin無傷。scan 653-657: correction chain全正解(verb/companion/count連鎖)、count bare訂正はhonest fallback、health detail全correct(19vein連続)、`Xを教えて？`の疑問符付き形のみknowledge query false denialでminor queue。

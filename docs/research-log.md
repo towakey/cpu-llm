@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 architectural observation: scan fallback heals fragment-key lying class
+
+scan 788後のprobeで確認——`見直した`/`やり直した`のfragment key(`見`/`やり`)はpre-existingだが、#1368/#1370のsurface scan fallback導入後は**bare queryがkeyを介さずsurface直接到達するためwrite-ack lyingが解消**されている。`見直した？`/`見直しの経験は？`両方正しくecho。これはarchitectural意義が大きい——index key品質への依存が裸動詞query面では低下し、過去にfragment keyとして記録されたwrite-ack lying classの一部はscan経路で無償治癒されている可能性。key直接参照するnoun-form query(`Xの経験は`)はsuffix matchingと併せて到達確認。scan 786-788(sports/emotional writes)は全正索引で新規corruption無し。
+
 ## 2026-12-19 #1372 bulk reverse-extraction entries (38 verbs)
 
 scan 783でextraction gapの規模判明——日常object/personal verb 20中16がbare query extraction失敗(garbage fallback honest-None)。EVENT_INTRANSITIVE_ACTION_TOPICSに38動詞76 forms bulk追加(作る/聞く/借りる/出す/履く/着る/片付ける/釣る/投げる/閉じる/運ぶ/割る/折る/引く/結ぶ/磨く/焼く/煮る/蒸す/炒める/拭く/干す/畳む/縫う/切る/貼る/塗る/巻く/包む/詰める/並べる/積む/選ぶ/比べる/調べる/確かめる/試す/かける)。write-side smoke確認: object writes非干渉、声をかけた/線を引いたidiom正常、`着いた`/`切り替えた`honest-Noneと`見直した`fragment keyはpre-existing(git stash分岐確認)——後者2件はscan backlog。battery140 green(#1371 validated)。

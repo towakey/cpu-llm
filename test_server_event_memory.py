@@ -9447,6 +9447,33 @@ game1052_ok = (
 )
 print("game1052_noquantity_explicit_positive_inverse_ok:", game1052_ok)
 
+#1206 かけて duration conversion。`2時間かけて泳いだ`のhonest-None+
+# `1時間かけて計測館に行った`のjunk key`かけて計測館`fusion corruption——
+# duration-useかけるは時間量詞の後にのみ現れ、verb-use(眼鏡を)と構造判別可能。
+import copy as _copy1206
+game1206_saved_index = _copy1206.deepcopy(dict(srv.experience_index))
+game1206_saved_knowledge = _copy1206.deepcopy(dict(srv.knowledge_index))
+game1206_results = []
+for game1206_w in (
+    "昨日2時間かけて泳いだ",
+    "昨日30分かけて歩いた",
+    "昨日1時間かけて計測館に行った",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1206_w)
+    game1206_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1206_saved_index)
+srv.knowledge_index.update(game1206_saved_knowledge)
+game1206_ok = all((
+    game1206_results[0] == {"泳ぎ": ["昨日2時間泳いだ"]},
+    game1206_results[1] == {"歩き": ["昨日30分歩いた"]},
+    game1206_results[2] == {"計測館": ["昨日1時間計測館に行った"]},
+))
+print("game1206_kakete_duration_ok:", game1206_ok)
+
 #1205 mimetic adverb steal batch。`ふらふらを泳いだ`/`うろうろを泳いだ`/`そのそを泳いだ`の
 # nonsense surface cluster——っXり構造guard(line 6223)がreduplication classを覆わず。
 # manner drop哲学(#1199)でlead strip化、coverage化も兼ねる。
@@ -20557,6 +20584,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1206_kakete_duration_ok": game1206_ok,
     "game1205_mimetic_adverb_ok": game1205_ok,
     "game1204_count_do_fusion_ok": game1204_ok,
     "game1203_object_first_topicalization_ok": game1203_ok,

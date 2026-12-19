@@ -1975,6 +1975,9 @@ def normalize_event_text(content):
             return match.group(0)
         return str(hours * 60 + minutes) + "分"
     text = re.sub(r"([0-9０-９一二三四五六七八九十]{1,3})時間([0-9０-９]{1,2})分", _composite_duration_repl, text)
+    # かけて duration (`2時間かけて泳いだ`): duration-use of かける — the time spent is the
+    # same duration assertion, and verb-use かけて (眼鏡を) never follows a time quantity
+    text = re.sub(r"((?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:時間|分|時間半))かけて", r"\1", text)
     # decimal .5 duration (`2.5時間`) is exactly 時間半 — meaning-preserving conversion;
     # other decimals digit-split into garbage the same way, so reject them honestly
     text = re.sub(r"([0-9０-９]+)\.5時間", r"\1時間半", text)

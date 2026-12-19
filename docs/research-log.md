@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1206: かけて duration conversion
+
+- 問い: かけて duration(`2時間かけて泳いだ`)をcoverage化できるか。
+- 発見: scan 205——`2時間かけて泳いだ`→honest-None、`1時間かけて計測館に行った`→junk key`かけて計測館`のwrite-ack lying corruption(movement fusion)。
+- 設計: 構造判別——duration-useかけるは時間量詞(時間/分/時間半)の直後にのみ現れ、verb-use(眼鏡をかけて)は時間量詞に続かない。`N時間かけて`→`N時間`の意味保存変換でintransitive/movement両開通、correction機構に無償compose。
+- 検証: bools false 0(環境artifact除く)、全battery green。
+- 境界: `3時間かかった`(duration-as-subject)は別構文でhonest-None維持。`かけて`te-chain verb-useとの相互作用は量詞条件で構造回避済み。
+
 ## 2026-12-19 #1205: mimetic adverb steal batch
 
 - 問い: reduplication mimetic steal corruption(`ふらふらを泳いだ`)をclosureできるか。

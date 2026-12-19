@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 706-709
+
+scan 706 contraction write variants——食べちゃった/行っちゃった/泳いじゃったcorrect、泳いちゃった(非標準ぐ-variant)は書いちゃったとsurface同一でambiguity backlog。scan 707-708は#1358としてclosure。scan 709 query-side auxiliary normalization——te-ki/te-oku queries(`買ってきた？`/`買っといた？`)は全開通済み、progressive queries(`泳いでた？`/`泳いでる？`)はgame697 commentのpinned deliberate design(てた/でた collapseは捨てた/出た plain-pastとsurface同一で意味inversion corruptionになる)——touch不可を再確認。pin lesson回避。
+
 ## 2026-12-17 #1358 shimau voiced/polite contraction closure
 
 scan 707-708で**write/query両側のcontraction coverage gap**特定——write側は`でしまいました`(voiced)と`んじゃいました`/`いじゃいました`が未処理で`泳いでしまいました`/`読んじゃいました`等がhonest-None落ち(unvoiced て-formのみ対応だった非対称)。query側はcontraction normalization自体がwrite pipeline限定で`泳いじゃった？`等の自然なcompletion queryが全てfallback。write側はnormalize_event_textに直接casual collapse追加(ん/い音便stemはpolite機械変換不能、既存nuance-loss contract同様)、query側はquery-shaped gate内で同family collapse——gateによりcorrection経路のloss cancel(`たくなくなっちゃった`)は無影響。`泳いちゃった`(非標準ぐ-variant)は`書いちゃった→書いた`とのsurface同一性でambiguity design backlog維持。

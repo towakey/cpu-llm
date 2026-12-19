@@ -13092,6 +13092,35 @@ game1363_ok = all((
 ))
 print("game1363_explanatory_da_invwhen_ok:", game1363_ok)
 
+#1364 past-attributive experience queries (`泳いだの経験は？`) — retrieval keys on stem+の+経験,
+# so the natural past-attributive shapes produced lying denials with memory present.
+import copy as _copy1364
+game1364_saved_index = _copy1364.deepcopy(dict(srv.experience_index))
+game1364_saved_knowledge = _copy1364.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日泳いだ")
+game1364_a = post("泳いだの経験は？")
+game1364_b = post("泳いだ経験は？")
+post("昨日映画を見た")
+game1364_c = post("映画を見たの経験は？")
+srv.experience_index.clear()
+game1364_d = post("泳いだの経験は？")
+game1364_e = post("夜景の経験は？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1364_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1364_saved_knowledge)
+game1364_ok = all((
+    game1364_a.startswith("昨日泳いだ"),
+    game1364_b.startswith("昨日泳いだ"),
+    "映画を見た" in game1364_c,
+    "覚えていません" in game1364_d,
+    game1364_e == "夜景の経験はまだ覚えていません。",
+))
+print("game1364_past_attributive_experience_ok:", game1364_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24740,6 +24769,7 @@ result = {
     "game1338_progpolite_ok": game1338_progpolite_ok,
     "game1362_tte_itsu_hiragana_eval_ok": game1362_ok,
     "game1363_explanatory_da_invwhen_ok": game1363_ok,
+    "game1364_past_attributive_experience_ok": game1364_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

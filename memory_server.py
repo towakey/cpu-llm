@@ -16160,6 +16160,15 @@ class Handler(BaseHTTPRequestHandler):
                         # approximate-clock query (`何時ごろ泳いだ？`) — ごろ adds no constraint the
                         # day-level memory can fail; the clock query body answers truthfully
                         c = re.sub(r"^何時(?:ごろ|頃)(?=に)", "何時", c)
+                        # past-attributive experience queries (`泳いだの経験は？`/`泳いだ経験は？`) —
+                        # the retrieval machinery keys on stem+の+経験, so the natural past-attributive
+                        # shapes fell to fact-shaped/canonically-mirrored lying denials even when the
+                        # event memory exists. the plain past query answers them truthfully either way
+                        # (echo when present, canonical denial when absent). nouns never end in
+                        # た/だ/ました, so the body capture cannot mangle a noun-led 経験は query
+                        keiken = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の?経験は[?？]$", c)
+                        if keiken:
+                            c = keiken.group("body") + "？"
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

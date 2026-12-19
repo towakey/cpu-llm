@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1363-#1364 explanatory-だ/inverted-何時 + past-attributive experience queries
+
+#1363: (1)explanatory/emphasis strip拡張——`(?<=た)`lookbehindはだ-ending past(`泳いだんだ`/`泳いだんです`/`泳いださ`)を逃していた。`(?<=[ただ])`拡張は安全——真のん-verb過去(`読んだ`)のんはstem直後であってた/だ後ではなく、`読んだんだ`は1段stripで`読んだ`に正しく正規化。(2)inverted-wh `何時`補完——#1360でどこ/誰と/何回を覆ったが何時を漏らしていた——particle mapping`に`で`泳いだの何時？`開通。(3)`何時ごろに`approximate strip。battery131 green(falseは土曜環境artifact 6件のみ)。
+
+#1364: past-attributive experience query——`泳いだの経験は？`/`泳いだ経験は？`はretrievalがstem+の+経験形のみkeyするためmemory存在下で**canonical mirror形`Xの経験はまだ覚えていません`のfalse denial**(lying denial最悪形——正規denial surfaceを名乗る)。plain past queryへのrewriteで開通——absent時はtruthful canonical denial保持、noun-led経験query(夜景)は非該当確認済み。scan 738/736で`映画どう？`は提案読みとの真の曖昧性からhonest-None維持判断、`泳いだんだっけ`はparser-local っけ依存のdesign backlog、frequency leads(`いつも泳いだ`等)はpinned rejection(line 585)確認でtouch不可。
+
 ## 2026-12-10 #260: movement`予定です`とnominal cessation corruption防止(採用)
 
 #259後の自然会話probeで、`明日歯医者に行く予定です`がmovement futureとして受理されず、`歯医者に行くのをやめた`がfake topic `行くの`のpositive eventとして記憶される実bugを確認した。scope/aspect negativeはhonest unknownになっており、そちらは今回は触らない。

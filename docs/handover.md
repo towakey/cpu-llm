@@ -29,6 +29,7 @@
 - #1314: scalar-fact-key restatement——`名前はタロウ`→`名前はジロウ`がadditive echo化していた意味論誤りをscalar key classで修正。ai-chat #1314-1318/id1196
 - #1313: generic-fact bare-value訂正——`いや、58kg`/`いや、5月4日`が無効だった2層bug(tracking rot第3instance+date guard blanket reject)をclosure。ai-chat #1312/#1313/id1195
 - #1312: superlative-lead favorite key——`一番好きな食べ物は寿司`のjunk key write-ack lying closure。ai-chat #1312/#1313/id1195
+- backlog: topic-led訂正routing——`昨日の映画、本当は見てない`が無効(scan 549 y1)。bare形は開通済みだがtopic指定でmulti-event contextのdiscriminationができる高価値shape。設計級
 - backlog: quantity/counter unit list中央化——correction guard各所が個別listを持ち部分一致が横断regression源(#1319で実害)。constant化refactoring級
 - backlog: solo訂正`いや、一人で`——companion削除意味論でquantity guard(一人=数量)と衝突しhonest-None(scan 542 i2)。companion deletion型の新correction kind設計が必要でminor
 - backlog: synonym fragmentation——objectless`買った`はkey`買い`で`買い物の経験は？`にdeny(scan 540)。surface-stem keyingの構造的制限(泳ぎ/水泳等同義語全般)。synonym normalizationはpiecemeal修正不可でdesign級

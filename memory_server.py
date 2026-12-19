@@ -9562,6 +9562,21 @@ def parse_event_correction(content):
                 dv_in_topic = dv_in_parsed[0]
             if dv_adj_topic and dv_in_topic:
                 return "event_rewrite", dv_adj_topic, dv_adjacent, dv_adj_time + raw_rest, None, dv_in_topic
+    # generic obligation verb-change correction (scan 549 nk1-nk3): same shape as the desire
+    # arm — the stem-pairing arms cover only same-frame same-stem corrections, everything
+    # else coexisted. the charset must allow が/に etc — godan negative stems ARE those kana
+    # (`泳が`/`書か`): the particle-exclusion charset can never match a nakya surface
+    nk_input = re.fullmatch(r"(?:[^をは、。]{1,12}を)?[^をは、。]{1,12}(?:なきゃ|ないと|ないといけない)(?:よ?[。]?)?", raw_rest)
+    if nk_input and not event_time_prefix(raw_rest):
+        nkg_adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+        nkg_adj_time = event_time_prefix(nkg_adjacent) if nkg_adjacent else ""
+        nkg_adj_rest = nkg_adjacent[len(nkg_adj_time):] if nkg_adj_time and nkg_adjacent else (nkg_adjacent or "")
+        if nkg_adjacent and re.fullmatch(r"(?:[^をは、。]{1,12}を)?[^をは、。]{1,12}(?:なきゃ|ないと|ないといけない)(?:よ?[。]?)?", nkg_adj_rest or "") and nkg_adj_rest != raw_rest:
+            nkg_adj_topic = topic_for_event(nkg_adjacent) or next((bt for bt, bev in experience_index.items() if not bt.startswith("__") and isinstance(bev, list) and nkg_adjacent in bev), "")
+            nkg_in_parsed = parse_event_write(raw_rest)
+            nkg_in_topic = nkg_in_parsed[0] if nkg_in_parsed else None
+            if nkg_adj_topic and nkg_in_topic:
+                return "event_rewrite", nkg_adj_topic, nkg_adjacent, nkg_adj_time + raw_rest, None, nkg_in_topic
     # freq correction (`いや、毎朝走った` after `毎日走った`): the frequency word sits in the
     # time-like leading slot of a habitual surface, so a correction carrying a different
     # freq with an identical body is a freq substitution — without this the input fell

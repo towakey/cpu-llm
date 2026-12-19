@@ -12524,6 +12524,39 @@ game1321_ok = all((
 assert isinstance(game1321_ok, bool)
 print("game1321_desire_verbchange_ok:", game1321_ok)
 
+
+# #1322: generic obligation verb-change correction — same shape as the desire arm (#1321):
+# stem-pairing arms covered only same-frame same-stem corrections, verb changes and
+# frame crossings coexisted (scan 549 nk1-nk3). the charset must allow が/に — godan
+# negative stems ARE those kana (`泳が`/`書か`)
+import copy as _copy1322
+game1322_saved_index = _copy1322.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("レポートを書かなきゃ")
+post("いや、掃除しなきゃ")
+game1322_a = list(srv.experience_index.get("掃除") or [])
+game1322_a_gone = srv.experience_index.get("レポート") or []
+srv.experience_index.clear()
+post("泳がなきゃ")
+post("いや、レポートを書かなきゃ")
+game1322_b = list(srv.experience_index.get("レポート") or [])
+game1322_b_gone = srv.experience_index.get("泳ぎ") or []
+srv.experience_index.clear()
+post("レポートを書かなきゃ")
+post("いや、泳がなきゃ")
+game1322_c = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1322_saved_index)
+game1322_ok = all((
+    game1322_a == ["掃除しなきゃ"],
+    game1322_a_gone == [],
+    game1322_b == ["レポートを書かなきゃ"],
+    game1322_b_gone == [],
+    game1322_c == ["泳がなきゃ"],
+))
+assert isinstance(game1322_ok, bool)
+print("game1322_obligation_verbchange_ok:", game1322_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24153,6 +24186,7 @@ result = {
     "game1319_object_to_intransitive_verbchange_ok": game1319_ok,
     "game1320_cross_frame_verbchange_ok": game1320_ok,
     "game1321_desire_verbchange_ok": game1321_ok,
+    "game1322_obligation_verbchange_ok": game1322_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

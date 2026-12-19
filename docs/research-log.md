@@ -6471,6 +6471,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: desireはdate/polarity/quantity構造を持たないためdesire-to-desire replacementはprefix下で無暧昧——generic armをprefix直後に配置し全frame shapeを1箇所でcover。plain surface swap+rekey。既存specific armsと意味論同一で無退行(dv4/dv5確認)。
 - 検証: probe全形、event suite既知artifact 4件のみ、game1321。battery89で検証予定。
 
+## 2026-12-19 #1322: generic obligation verb-change correction
+
+- 発見: scan 549 nk1-nk3——obligation空間もdesireと同型のverb-change/frame-crossing併存corruption。
+- 設計: #1321と同じgeneric arm。charsetにが/に等を許容(godan negative stemはそれらのkana自体——#1274/1291と同じ教訓)。
+- 検証: probe全形+nk4無退行、event suite既知artifact 4件のみ、game1322。battery89で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

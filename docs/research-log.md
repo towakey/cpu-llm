@@ -6511,6 +6511,11 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 651-652
+
+- scan 651 #1344 e2e: `何時に帰った？`when-query・casual・companion+clock全開通
+- scan 652 clock variant matrix: ごろ/半/すぎ/午後/17時/negative全開通。**新corruption発見(#1345 queue): `5時前に帰った`がgarbage key `5時前`に索引化**——game698 guard patternのsuffix list(半|ごろ|頃|すぎ|過ぎ)に`前`欠落のpre-existing bug(EVENT_CLOCK_TIME_REには`前`あり)。#1344 fall-through regexも同じ狭さ——両方の整合修正必要
+
 ## 2026-12-17 #1343/#1344
 
 #1343 solo-marker correction strip: `一人で映画を見た`+`いや、母と`→`映画を母と一人で見た`の矛盾surface corruption(scan 647)——companion insertion時にsolo marker(一人で/独りで/一人っきりで/ひとりで/ぼっちで/単独で)を除去。numeric multi-person(`二人で`)は`母と二人で`がconsistent readingのため残存。adjunct_add/adjunct_fix両path適用。

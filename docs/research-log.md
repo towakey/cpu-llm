@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 680 eval recall gap backlog
+
+`昨日の散歩楽しかった`write→key`散歩`正索引、`散歩は楽しかった？`query→extraction正解`散歩`なのにfallback。`昨日の散歩は楽しかった？`/bare`楽しかった？`は正解——topic-led形のみ失敗。relative-clause eval(`昨日見た映画`)ではtopic-led正解のため、surface構造依存のretrieval/dispatch問題。dispatch-level tracing必要でbacklog。scan 680他3形は全correct。
+
 ## 2026-12-17 scan 679 event-topic fact-shaped query ambiguity
 
 `泳ぎのこと教えて`→teach-me denial(events存在時)——#1352と同構造だが**意味ambiguity判断でdefer**: `泳ぎを教えて`はinstruction request("泳ぎ方を教えて")の正当な読みがあり、denialは嘘と断定できない。`泳ぎの経験を教えて`は正しく開通済み——経験参照の意図が明確な形は機能している。design backlog: activity topicの`のこと教えて`に対し、events存在時はecho+instruction denial併記等の応答設計が必要。

@@ -13148,6 +13148,35 @@ game1365_ok = all((
 ))
 print("game1365_yuube_emphasis_nodesuka_ok:", game1365_ok)
 
+#1366 hiragana time-word variants + じゃなくて correction prefix。
+import copy as _copy1366
+game1366_saved_index = _copy1366.deepcopy(dict(srv.experience_index))
+game1366_saved_knowledge = _copy1366.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("せんしゅう泳いだ")
+game1366_keys1 = [k for k in srv.experience_index if not k.startswith("__")]
+game1366_a = post("泳いだ？")
+srv.experience_index.clear()
+post("きょねん泳いだ")
+game1366_b = post("泳いだ？")
+srv.experience_index.clear()
+post("昨日泳いだ")
+post("じゃなくて走った")
+game1366_c = post("昨日何した？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1366_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1366_saved_knowledge)
+game1366_ok = all((
+    game1366_keys1 == ["泳ぎ"],
+    game1366_a.startswith("先週泳いだ"),
+    game1366_b.startswith("去年泳いだ"),
+    game1366_c.startswith("昨日走った") and "泳いだ" not in game1366_c,
+))
+print("game1366_kana_time_janakute_ok:", game1366_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24798,6 +24827,7 @@ result = {
     "game1363_explanatory_da_invwhen_ok": game1363_ok,
     "game1364_past_attributive_experience_ok": game1364_ok,
     "game1365_yuube_emphasis_nodesuka_ok": game1365_ok,
+    "game1366_kana_time_janakute_ok": game1366_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

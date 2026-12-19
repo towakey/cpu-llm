@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1366 hiragana time-word variants + じゃなくて correction prefix
+
+scan 745でsystematic write-ack lying class発見——平仮名time variant(`こんや`/`せんげつ`/`せんしゅう`/`きょねん`/`ことし`)が全てjunk key索引されquery deny+garbage surface化(`ことし`は`こ`/`し`断片keyすら生成)。漢字baseは全て正常動作するためextraction登録+canonical_time_word mapping追加でclosure——canonicalization後は漢字inputと同一経路保証。scan 749では`じゃなくて走った`が訂正prefix未認識でjunk surface併存write-ack lying——CORRECTION_PREFIX_RE 1 token追加でretraction正常化。高頻度口語訂正marker。
+
+scan 746-748/750は健全確認のみ——negative-polarity query面はpositive query truthfully echoes negation、particle variants(は/も/だけ/ばかり/こそ/すら)全clean、eval adjectiveはlexicon拡張がpin lesson 18領域のためskip判断(良かった/ひどかった等honest-None維持)。season/holiday time words全開通確認。
+
 ## 2026-12-17 #1365 ゆうべ registration + query emphasis endings + formal のですか
 
 scan 743-744でwrite-ack lying corruption発見——`ゆうべ泳いだ`がackしながらjunk key`ゆうべ`に索引され`泳いだ？`がdeny+garbage surface`ゆうべを泳いだ`。#1189は漢字`夕べ`のみ登録で平仮名variant漏れ——EVENT_TIME_WORDS+日付mapping両登録でclosure(orthography variant対称性の確認漏れ、#1347カタカナbatchと同型)。併せてscan 741/742の2件——query側emphasis/feminine endings(`泳いだわよね？`——write側stripクラスのquery非対称)とformal explanatory`泳いだのですか？`(んですかの非縮約variant)をclosure。absent時truthful denial保持確認。

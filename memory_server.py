@@ -548,7 +548,7 @@ MEASURE_VALUE_RE = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|セ�
 # favorites stay plural-compatible; 職業/趣味 excluded — genuinely plural (兼業, multiple hobbies)
 SCALAR_FACT_KEYS = frozenset(("名前", "誕生日", "住所", "出身", "出身地", "血液型", "星座", "性別", "年齢", "学年"))
 GENERIC_FACT_RE = re.compile(r"(?P<name>(?!好きな)[^は？\s、。]{1,15}?)(?:とは|は|って)(?P<value>[^。？、]{1,30})(?:ですよ|です|だよ|だ|である)[。]?(?=[。、]|$)|(?P<name2>(?!好きな)[^は？\s、。]{1,15}?)は(?P<value2>[^。？、]{1,30})で[、。]|(?P<name3>(?!好きな)[^は？\s、。]{1,15}?)(?:は|って)(?P<value3>[^。？、]{1,30}?い)(?=[。、]|$)")
-CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや(?!ー)|違う|違います|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
+CORRECTION_PREFIX_RE = re.compile(r"^(?:(?:いや(?!ー)|違う|違います|じゃなくて|訂正|本当は|やっぱり|やっぱ|ごめん|すみません|間違えた|まちがえた|嘘|うっそー|うっそ|うそ)[、。:：\s]*)+(?P<rest>.+)$")
 DECISION_CANCEL_PREFIX_RE = re.compile(r"^(?:(?:やっぱり|やっぱ|結局)[、。:：\s]*)+(?P<rest>.+)$")
 FAVORITE_FACT_RE = re.compile(r"好きな([^は？]{1,20}?)(?:は|って)([^。？、]{1,30})")
 
@@ -796,7 +796,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
 
-EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "今から", "大晦日", "この間", "このあいだ", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
+EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "せんげつ", "せんしゅう", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "大晦日", "この間", "このあいだ", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -2515,8 +2515,30 @@ def canonical_time_word(time_word, future=False):
         return "2日前"
     if time_word == "大晦日":
         return "12月31日"
-    if time_word in ("今晩", "今夜", "今から"):
+    if time_word in ("今晩", "今夜", "こんや", "今から"):
         return "今日"
+    # hiragana orthographic variants of the week/month/year words — the same class as
+    # きのう/さくじつ above; canonicalizing to the kanji base keeps every downstream consumer
+    # identical to the kanji input path (scan 745: unregistered variants indexed under junk
+    # keys — write-ack lying)
+    if time_word == "せんしゅう":
+        return "先週"
+    if time_word == "せんげつ":
+        return "先月"
+    if time_word == "きょねん":
+        return "去年"
+    if time_word == "ことし":
+        return "今年"
+    if time_word == "らいねん":
+        return "来年"
+    if time_word == "らいしゅう":
+        return "来週"
+    if time_word == "らいげつ":
+        return "来月"
+    if time_word == "こんしゅう":
+        return "今週"
+    if time_word == "こんげつ":
+        return "今月"
     if time_word in ("昨晩", "昨夜", "夕べ", "ゆうべ"):
         return "昨日"
     if time_word == "このあいだ":

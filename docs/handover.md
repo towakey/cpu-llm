@@ -24,11 +24,11 @@
 - backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
 - #1335: emotion adjective lexicon拡張(寂/苦/悔/怖/面白——write+query mirror同期)。ai-chat idXXX
-- #1334: 何度も lead adverb strip(interrogative guard collateral修正)。ai-chat idXXX
-- #1333: timeless plan verification query(`歯医者の予定ある？`coverage化)。ai-chat idXXX
-- #1332: progressive verification query(partial——`飼ってる？`/`住んでる？`開通、`働いてる？`はdispatcher interception残件)。ai-chat idXXX
-- #1331: eval reversal softening adverb(`いや、実はつまらなかった`coverage化)。ai-chat idXXX
-- #1330: bare eval verification query——write-side adjacencyのquery対称化(`面白かった？`→event+eval echo)。ai-chat idXXX
+- #1334: 何度も lead adverb strip(interrogative guard collateral修正)。ai-chat id1202
+- #1333: timeless plan verification query(`歯医者の予定ある？`coverage化)。ai-chat id1202
+- #1332: progressive verification query(partial——`飼ってる？`/`住んでる？`開通、`働いてる？`はdispatcher interception残件)。ai-chat id1202
+- #1331: eval reversal softening adverb(`いや、実はつまらなかった`coverage化)。ai-chat id1202
+- #1330: bare eval verification query——write-side adjacencyのquery対称化(`面白かった？`→event+eval echo)。ai-chat id1202
 - #1329: transfer/oversleep compound intransitive登録——`乗り過ご`fragment key corruption closure+5 shape coverage化。ai-chat id1201
 - #1328: verb-only sky states(`昨日晴れた`/`曇った`)weather coverage。ai-chat id1201
 - #1327: tense-coherence guard——future plan+past-tense訂正のincoherent rewrite遮断。ai-chat id1200

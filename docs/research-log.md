@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1359 query confirmation/emphasis/tari closure
+
+scan 710-712で**query confirmation-ending familyのlying class**特定——`泳いだろ？`/`泳いだんか？`/`泳いだよねえ？`/`本当に泳いだ？`/`ほんとに泳いだ？`/`泳いだりした？`がmemory存在下でfact-shaped denialかfallback。distributed strip sites(13674/14029等)はよね/でしょ/かなをカバーするがだろ/んか/長母音variantとleading emphasisは欠落——distributed strip-site consistency lesson通りinput-level gateに集約実装。実装で3バグ検出修正: (1)`だろ`stripは形態素誤り——だは過去形の一部でconfirmation enderは`ろ/ろう`(`(?<=[ただ])ろ`lookbehindが正)、(2)patch scriptの`\1`backreference escape事故再発——**backreferenceは2行分離で回避**、(3)godan rendaku listing`だりした`の考慮漏れ。`食べた？`bare-verb object-event queryはpre-existing architectural gap(object indexing)でscope外backlog。`べ`方言はsurface collision costで除外、わけ/はず/っぽい/みたいはepistemicでhonest-None正しい。`たりしたっけ`等のsuffix compositionは低頻度でpartial受入。
+
 ## 2026-12-17 scan 706-709
 
 scan 706 contraction write variants——食べちゃった/行っちゃった/泳いじゃったcorrect、泳いちゃった(非標準ぐ-variant)は書いちゃったとsurface同一でambiguity backlog。scan 707-708は#1358としてclosure。scan 709 query-side auxiliary normalization——te-ki/te-oku queries(`買ってきた？`/`買っといた？`)は全開通済み、progressive queries(`泳いでた？`/`泳いでる？`)はgame697 commentのpinned deliberate design(てた/でた collapseは捨てた/出た plain-pastとsurface同一で意味inversion corruptionになる)——touch不可を再確認。pin lesson回避。

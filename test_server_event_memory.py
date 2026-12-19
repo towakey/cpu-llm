@@ -12974,6 +12974,24 @@ srv.experience_index.update(game1358_saved_index)
 game1358_ok = all("覚えていません" not in a and "答えられません" not in a for a in (game1358_w1, game1358_w2, game1358_q1, game1358_q2, game1358_q3))
 print("game1358_shimau_contraction_ok:", game1358_ok)
 
+#1359 query confirmation/emphasis/tari closure——`泳いだろ？`/`本当に泳いだ？`/`泳いだりした？`等。
+import copy as _copy1359
+game1359_saved_index = _copy1359.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日泳いだ")
+game1359_a = post("泳いだろ？")
+game1359_b = post("泳いだろう？")
+game1359_c = post("泳いだんか？")
+game1359_d = post("泳いだよねえ？")
+game1359_e = post("泳いだよなあ？")
+game1359_f = post("本当に泳いだ？")
+game1359_g = post("ほんとに泳いだ？")
+game1359_h = post("泳いだりした？")
+srv.experience_index.clear()
+srv.experience_index.update(game1359_saved_index)
+game1359_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1359_a, game1359_b, game1359_c, game1359_d, game1359_e, game1359_f, game1359_g, game1359_h))
+print("game1359_query_confirmation_ok:", game1359_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24620,6 +24638,7 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1359_query_confirmation_ok": game1359_ok,
     "game1358_shimau_contraction_ok": game1358_ok,
     "game1357_query_noise_ok": game1357_ok,
     "game1356_wodrop_wh_ok": game1356_ok,

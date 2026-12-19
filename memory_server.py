@@ -16104,6 +16104,23 @@ class Handler(BaseHTTPRequestHandler):
                         c = re.sub(r"んじゃいました(?=よ?[?？]$)", "んだ", c)
                         c = re.sub(r"いじゃいました(?=よ?[?？]$)", "いだ", c)
                         c = re.sub(r"ちゃいました(?=よ?[?？]$)", "た", c)
+                        # confirmation endings the distributed strips miss (`泳いだろ？`/`泳いだんか？`/
+                        # `泳いだよねえ？`) — without these the input fell through every experience
+                        # parser into the fact path, which claimed ignorance for events it holds
+                        # (same lying class as #1357). べ-dialect excluded: surface collision with
+                        # べ-ending verb fragments costs more than the dialectal frequency gains
+                        c = re.sub(r"(?:(?<=[ただ])ろ(?:う)?|んか)(?=[?？]$)", "", c)
+                        c = re.sub(r"よね[えぇ](?=[?？]$)", "よね", c)
+                        c = re.sub(r"よな[あぁ](?=[?？]$)", "よな", c)
+                        # leading truth-emphasis (`本当に泳いだ？`/`ほんとに泳いだ？`) — write side
+                        # already strips these adverbs; the query path never did, so the emphatic
+                        # confirmation of an existing memory fell to the fallback
+                        c = re.sub(r"^(?:本当に|ほんとに|ホントに)[、]?", "", c)
+                        # tari-listing query (`泳いだりした？`) — the listing nuance adds no
+                        # constraint at day granularity; the core event is the content. no plain-past
+                        # collision exists: no verb's past ends in たりした outside the listing form
+                        c = re.sub(r"たりした(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"だりした(?=よ?[?？]$)", "だ", c)
                         c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c

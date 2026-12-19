@@ -6511,6 +6511,11 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 scan 630-631
+
+- scan 630 pet companion corrections: full-form(`いや、猫と散歩した`)とbare-adjunct(`いや、犬と`)両方のcompanion訂正が無償compose——#1339の修正後検証
+- scan 631 crafts/hobbies detail: 編み物/プラモデル/パズル/DIY/ガーデニング/陶芸/書道/折り紙全てcorrect——**16vein連続write corruptionゼロ**
+
 ## 2026-12-17 scan 627-629
 
 - scan 627 inventory/meta queries: structured summary(`N件の経験: topic list`)とhonest empty正解

@@ -12856,6 +12856,12 @@ game1348_itsu_guard_ok = srv.parse_future_yesno_plan_query("いつも泳ぐ？")
 print("game1348_itsu_future_ok:", game1348_itsu_future_ok)
 print("game1348_itsu_guard_ok:", game1348_itsu_guard_ok)
 
+#1349 leading adjunct-wh future query——`誰と大阪に行く？`false denial closure。particle条件付きstrip。
+game1349_adjwh_ok = srv.parse_future_yesno_plan_query("誰と大阪に行く？") == srv.parse_future_yesno_plan_query("大阪に行く？") and srv.parse_future_yesno_plan_query("誰と大阪に行く？") is not None
+game1349_adjwh_bare_ok = srv.parse_future_yesno_plan_query("誰と行く？") is None and srv.parse_future_yesno_plan_query("どこに行く？") is None
+print("game1349_adjwh_ok:", game1349_adjwh_ok)
+print("game1349_adjwh_bare_ok:", game1349_adjwh_bare_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24502,6 +24508,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1349_adjwh_ok": game1349_adjwh_ok,
+    "game1349_adjwh_bare_ok": game1349_adjwh_bare_ok,
     "game1348_itsu_future_ok": game1348_itsu_future_ok,
     "game1348_itsu_guard_ok": game1348_itsu_guard_ok,
     "game1347_katakana_ok": game1347_katakana_ok,

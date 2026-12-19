@@ -6511,6 +6511,10 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1349 leading adjunct-wh future query strip
+
+scan 666の`誰と大阪に行く？`false denial closure。game741 interrogative-guard pin確認——bare shapes(`誰と行く？`)はparse_time_query enumeration設計の所有物のため**particle条件付きstrip**(remainderにを/に/へ含有時のみ)で両立。pin-check rule第14回目の適用——既存pin設計と統合する条件付き実装。battery111 green(#1348 validate)。
+
 ## 2026-12-17 scan 666-669 query面saturation確認
 
 scan 666 future wh-adjunct queries——`誰と大阪に行く？`false denial発見(#1349候補、game741 interrogative-guard pin設計と整合させるparticle条件付きstripで準備)。scan 667-668 polarity cross queries全正解——positive/negative memory×positive/negative query全組合せでcontradiction/agreement echo正確。scan 669 confirmation suffix variants(っけ/よね/んだよね/かな/よな/でしょ/じゃん)全正解——query面もwrite面同様に飽和状態。

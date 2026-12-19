@@ -6489,6 +6489,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 scan 573-575(realworld simulation検証)
+
+- scan 573: casual contraction——ちゃった variants canonicalize正解、とった dialect progressive verbatim保存(truthful)、`ゲームしとった`suru dialectはhonest-None minor gap
+- scan 574: emotion event writes——感動/嬉しいこと/びっくり/ほっと/イライラ開通。`悔しかった`/`寂しかった`はhonest-None。自己key形容詞family(嬉しかったkey等)はpre-existing designで踏み込まず
+- scan 575: **realistic conversation simulation全正解**——write→eval→write→correction→plan write→cancellation→stative writeの7turn series後、5 query全て正解: 訂正適用echo(パン→カレー)、stative echo、event+eval併記、cancellation後plan honest denial。新機構(#1325/#1326)が自然な会話flowでcomposeすることを実証
+
 ## 2026-12-17 scan 563-572(探究scanバッチ2、#1326/#1327の発見を含む)
 
 - scan 563: negative evidence quality全てtruthful——否定memoryの正直echo、never-mention正 denial

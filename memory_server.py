@@ -6720,6 +6720,14 @@ def _parse_event_write_impl(content):
             event = canonical_time_word(mo.group("time") or "") + topic + "を" + event_action_from_match(mo)
             return topic, event
     movement = EVENT_MOVEMENT_RE.fullmatch(normalized) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(normalized) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(normalized)
+    if movement and re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃|すぎ|過ぎ)?", re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))) and movement.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS:
+        # clock + destination-less movement (`昨日5時に帰った`): the movement frame captures
+        # the clock as a fake destination and its guard hard-rejects — preempting the
+        # intransitive frame below, which parses these verbs truthfully with the clock in
+        # the place slot. skip the movement frame so the intransitive parse can own it.
+        # daypart topics keep the hard reject (game698 pin), and verbs outside the
+        # intransitive lexicon (`着いた`) still fall honest-None inside the guard
+        movement = None
     if movement and not is_future_time_word(movement.group("time") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; count correction uses the same adjunct canonical order
@@ -15490,6 +15498,11 @@ def latest_user_memory_text(messages):
                     rest_surface = event[len(prefix):] if prefix else event
                     object_part, action_part = rest_surface.split("を", 1)
                     new_event = prefix + object_part + "を" + insertion + action_part
+                    # solo-marker contradiction (`一人で映画を見た` + `いや、母と` → `母と一人で`
+                    # is nonsense): a companion insertion retracts the solo claim. numeric
+                    # multi-person markers stay — `母と2人で` reads consistently
+                    if insertion.endswith("と"):
+                        new_event = re.sub(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", "", new_event)
                     replace_experience_event_surface(topic, event, new_event)
                 elif kind == "adjunct_fix":
                     # bare adjunct-only correction: replace the same-type segment of the
@@ -15526,6 +15539,8 @@ def latest_user_memory_text(messages):
                             new_event = prefix + fix_chain(rest_surface[:-len(bare)]) + bare
                         else:
                             new_event = ""
+                    if new_event and insertion.endswith("と"):
+                        new_event = re.sub(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", "", new_event)
                     if new_event:
                         replace_experience_event_surface(topic, event, new_event)
                 elif kind == "adjunct_replace":

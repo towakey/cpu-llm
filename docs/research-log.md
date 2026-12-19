@@ -6511,6 +6511,14 @@ scan 622で発見: `犬と散歩した`/`猫と遊んだ`がhonest-None——com
 
 battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が走った`のtimeless writeが走りkey echoを汚染。原因: EVENT_COMPANION_COREがsubject patternにも共用される構造で、#1339のanimal追加が`犬は走った`(pinned generic-statement rejection)をthird-person subject event化。**companion accompanimentはanimacy中立だがevent subjectはperson限定**というsemantic非対称の見落とし。実装: EVENT_SUBJECT_WORDSをperson-onlyに分離——pet companion無傷・generic rejection両立。pin lesson 12回目: lexicon拡張はconsumer pattern全確認(subject/companion/companion_after/place peel等)が必要。
 
+## 2026-12-17 #1343/#1344
+
+#1343 solo-marker correction strip: `一人で映画を見た`+`いや、母と`→`映画を母と一人で見た`の矛盾surface corruption(scan 647)——companion insertion時にsolo marker(一人で/独りで/一人っきりで/ひとりで/ぼっちで/単独で)を除去。numeric multi-person(`二人で`)は`母と二人で`がconsistent readingのため残存。adjunct_add/adjunct_fix両path適用。
+
+#1344 clock+destinationless movement: `昨日5時に帰った`がNone——movement frameが`5時`をfake destination captureしguard(game698)がhard returnしintransitive frameをpreempt。intransitive lexicon内verb(帰った/行った/出かけた)のclock topic時のみmovement frame skipでfall-through——**game698 pin全維持**(着いたはintransitive lexicon外で引き続きNone、昼過ぎdaypartはhard reject維持、3時に大阪/病院に着いた/夜散歩無傷)。`5時に帰った`は最高頻度形——coverage意義大。
+
+失敗正直記録: 初版patchがstr.replaceの全置換でnegative movement blockを破壞——git restoreで戻し、pre-assignment skip設計に変更(indentation surgery回避)。
+
 ## 2026-12-17 #1342 multi-companion emission(write-ack lying by omission closure)
 
 scan 642-643で検出したsystematic corruption修正——`母と犬と遊んだ`のcanonical surfaceが第二companionをsilent dropし、`昨日母と遊んだ`の偽memory化していた。object/movement/intransitive/suru全frame共通。root: event_adjunct_from_matchの`or`連鎖がcompanion/companion_after/companion_late両capture時に先頭のみemit。

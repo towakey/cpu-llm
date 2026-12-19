@@ -4147,6 +4147,13 @@ def parse_event_write(content):
     # malformed kanji numerals must reject before object/quantity splitting hides the invalid sequence
     if any(not wellformed_count_text(match.group(1)) for match in EVENT_QUANTITY_NUMERAL_RE.finditer(content)):
         return None
+    # duration+count double quantity (`2時間3回泳いだ`): no frame can host both quantities —
+    # intransitive corrupts into a fake count topic key with nonsense を-insertion
+    # (`3回を2時間泳いだ`), suru fuses count+stem into junk keys (`3回勉強`), and the object
+    # surface reorder loses count-correction machinery. count-first order already rejects
+    # honestly — uniform honest-None beats inconsistent marginal coverage
+    if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:時間半|時間|分間|分)(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:回|度)", content.strip()):
+        return None
     # counterfactual/past-plan forms (`泳ぐべきだった`/`泳ぐ予定だった`/`映画を見るべきだった`):
     # these assert the event did NOT happen as stated (regret/unrealized plan) — storing them
     # as event occurrences is a truthfulness violation, and the intransitive parse also keys

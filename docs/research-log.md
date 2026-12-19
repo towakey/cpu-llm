@@ -6381,6 +6381,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 同時解決: game1302の長期"suite-context failure"は**fixture aliasing artifact**と判明——`experience_index.get()`はlist参照を返し、obligation supersedeがin-place mutateするためcapture済み変数も最終状態化。サーバーは#1302時点から正しかった。list() copyでfixture修正。教訓: mutation跨ぎcaptureは全てcopy必須。
 - 検証: probe(memory無傷+legitimate object correction無傷+weekday redate開通)、event suite 2197+game1307、battery78で検証予定。
 
+## 2026-12-19 #1308: time+verb-only correction（object継承redate）
+
+- 発見: scan 489/500で2度観測——`昨日映画を見た`+`いや、先週見た`で原本生存+junk topic`見`への独立write併存。object暗黒省略のtime+verb訂正はrest-equality scanが構造的にpairing不能。`いや、12月11日に見た`も同class。
+- 設計: verb-only入力のbare actionがpositive candidateのbare actionとexactly-one一致すればredate evidence——そのeventの移動であって新eventのassertionではない。exactly-one+single-date targetの保守性は既存scanと同一。quantity/adjunct付きはexact match失敗でno-fire、verb不一致もno-fireで安全側。
+- 検証: probe(object/intransitive/numeric date variant開通、verb不一致no-fire、新規write無退行)、event suite+game1308、battery79で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

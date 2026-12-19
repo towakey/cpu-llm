@@ -12135,6 +12135,41 @@ game1307_ok = all((
 assert isinstance(game1307_ok, bool)
 print("game1307_date_noun_guard_ok:", game1307_ok)
 
+
+# #1308: time+verb-only correction — `いや、先週見た` after `昨日映画を見た` left the
+# original alive and stored a junk `見` topic write (scan 489/500): the object is implicit,
+# so no rest-equality scan could pair it. dedicated scan: verb-only input whose bare action
+# exactly matches exactly-one positive candidate's bare action redates that event
+import copy as _copy1308
+game1308_saved_index = _copy1308.deepcopy(dict(srv.experience_index))
+game1308_saved_knowledge = _copy1308.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見た")
+post("いや、先週見た")
+game1308_a = list(srv.experience_index.get("映画") or [])
+game1308_b = srv.experience_index.get("見")
+srv.experience_index.clear()
+post("12月10日に雑誌を読んだ")
+post("いや、12月11日に読んだ")
+game1308_c = list(srv.experience_index.get("雑誌") or [])
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、先週読んだ")
+game1308_d = list(srv.experience_index.get("映画") or [])
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1308_saved_index)
+srv.knowledge_index.update(game1308_saved_knowledge)
+game1308_ok = all((
+    game1308_a == ["先週映画を見た"],
+    game1308_b is None,
+    game1308_c == ["12月11日雑誌を読んだ"],
+    game1308_d == ["昨日映画を見た"],
+))
+assert isinstance(game1308_ok, bool)
+print("game1308_time_verb_correction_ok:", game1308_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23752,6 +23787,7 @@ result = {
     "game1305_eval_correction_canonical_tracking_ok": game1305_ok,
     "game1306_daypart_connector_ok": game1306_ok,
     "game1307_date_noun_guard_ok": game1307_ok,
+    "game1308_time_verb_correction_ok": game1308_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

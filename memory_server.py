@@ -10159,6 +10159,39 @@ def parse_event_correction(content):
             if len(scan_hits) == 1 and len(stored_event_dates(scan_hits[0])) == 1:
                 scan_dates = sorted(event_date_counts(scan_hits[0]))
                 return "redate", scan_topic, scan_hits[0], scan_time, scan_dates[-1] if scan_dates else None
+        if scan_time and "を" not in scan_input_event[len(scan_time):]:
+            # time+verb-only correction (`いや、先週見た` after `昨日映画を見た` — scan 489/500):
+            # the object is left implicit, so the rest-equality scan above can never pair it —
+            # the correction fell through to an independent junk-topic write (`見`) and the
+            # original survived. verb-only input whose bare action exactly matches a positive
+            # candidate's bare action is unambiguous redate evidence: the user is moving THAT
+            # event, not asserting a new one. exactly-one candidate + single-date target, same
+            # conservatism as the scan above; quantity/adjuncted inputs fail the exact match
+            tv_rest = scan_input_event[len(scan_time):]
+            if not re.search(r"(なかった|ませんでした|ずに|ないで)$", tv_rest):
+                tv_hits = []
+                seen_tv = set()
+                for tv_bucket_topic, tv_bucket in experience_index.items():
+                    if tv_bucket_topic.startswith("__") or not isinstance(tv_bucket, list):
+                        continue
+                    for tv_cand in tv_bucket:
+                        if tv_cand in seen_tv or event_is_negative(tv_cand) or event_is_future(tv_cand):
+                            continue
+                        seen_tv.add(tv_cand)
+                        tv_prefix = event_time_prefix(tv_cand)
+                        if not tv_prefix or tv_prefix == scan_time:
+                            continue
+                        tv_cand_rest = tv_cand[len(tv_prefix):]
+                        if "を" in tv_cand_rest:
+                            tv_parts = object_event_action_parts(tv_cand_rest.split("を", 1)[0], tv_cand)
+                            tv_bare = tv_parts[1] if tv_parts else None
+                        else:
+                            tv_bare = tv_cand_rest
+                        if tv_bare and tv_bare == tv_rest:
+                            tv_hits.append(tv_cand)
+                if len(tv_hits) == 1 and len(stored_event_dates(tv_hits[0])) == 1:
+                    tv_dates = sorted(event_date_counts(tv_hits[0]))
+                    return "redate", topic_for_event(tv_hits[0]) or "", tv_hits[0], scan_time, tv_dates[-1] if tv_dates else None
         if not scan_time and "を" in scan_input_event:
             # object correction candidate scan (`いや、雑誌を見た` after a cancellation sequence):
             # object substitution is adjacency-gated like the redate was, so corrections on a

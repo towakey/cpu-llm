@@ -12759,6 +12759,10 @@ print("game1331_adj_variants_ok:", game1331_adj_variants_ok)
 game1332_prog_q_ok = srv.parse_experience_casual_query("猫を飼ってる？") == "猫" and srv.parse_experience_casual_query("東京に住んでる？") == "東京"
 print("game1332_prog_q_ok:", game1332_prog_q_ok)
 
+#1333 timeless plan verification query——`歯医者の予定ある？`coverage化。
+game1333_planq_ok = srv.parse_experience_casual_query("歯医者の予定ある？") == "歯医者" and srv.parse_experience_casual_query("歯医者の予定ありますか？") == "歯医者"
+print("game1333_planq_ok:", game1333_planq_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24399,6 +24403,7 @@ result = {
     "game1330_evalq_ok": game1330_evalq_ok,
     "game1331_adj_ok": game1331_adj_ok,
     "game1332_prog_q_ok": game1332_prog_q_ok,
+    "game1333_planq_ok": game1333_planq_ok,
     "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,
     "game1330_evalq_bound_ok": game1330_evalq_bound_ok,

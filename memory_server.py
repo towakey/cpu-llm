@@ -13507,6 +13507,14 @@ def parse_experience_casual_query(content):
             beq_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
             if beq_topic:
                 return beq_topic
+    # timeless plan verification (`歯医者の予定ある？`): the copula-plan yes/no path requires
+    # a time lead, so the bare topic form denied existing plans (scan 595). plans live in the
+    # experience index under their topic — resolving to the topic query echoes the plan
+    # surface verbatim (truthful: the surface carries its own date). time-led forms are
+    # already handled by the plan path so only timeless shapes rewrite here
+    plan_verify = re.fullmatch(r"(?P<topic>[^をはがにへ、。？\s]{1,15}?)の予定(?:が)?(?:ある|あります)(?:の)?(?:か)?？", content)
+    if plan_verify and not re.fullmatch(EVENT_TIME_PATTERN, plan_verify.group("topic")):
+        return plan_verify.group("topic")
     # stable-state progressive verification (`猫を飼ってる？`/`東京に住んでる？`): the exact
     # declarative form as a question is the natural ownership verification — unstripped it
     # fell to garbage denial while the memory existed (scan 592). route through the write

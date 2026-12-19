@@ -1169,6 +1169,11 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     "聞き止めました", "聞き止めた",
     "追いかけました", "追いかけた",
     "乗り逃しました", "乗り逃した", "読み逃しました", "読み逃した",
+    # 見逃す/寝過ごす fragment-key capture: the suru frame keys non-word `見逃`/`寝過ご`
+    # (missing the し/ごし continuative) — unreachable by `見逃しの経験は？` while acking.
+    # composite registration hard-rejects the bare compound; object forms
+    # (`大事な場面見逃した` → correct object coverage) never concatenate, unaffected
+    "見逃しました", "見逃した", "寝過ごしました", "寝過ごした",
 )
 # む/ぐ-verb masu-stem collision guard (`昨日楽しみました` → nonsense `楽しを見ました`):
 # the hiragana 見-actions みた/みました split ANY masu-stem ending in み — the み belongs to
@@ -1244,7 +1249,13 @@ OCCURRENCE_COMPOUND_GUARD_SET = frozenset(
         "思い当た", "心当た",
     )
     for surface in (stem + "った", stem + "りました", stem + "ってない", stem + "っていない")
-)
+) | frozenset((
+    # 出遅れる (missed the departure timing — high frequency travel verb): the occurrence
+    # split `出が遅れた` is nonsense — 出 is the verb stem, never the late subject. ru-verb
+    # shape (`遅れた`) does not fit the godan stem+った pattern above — explicit surfaces
+    "出遅れた", "出遅れました", "出遅れてない", "出遅れていない",
+    "道迷った", "道迷いました", "道迷ってない", "道迷っていない",
+))
 
 DROP_WO_COMPOUND_ONLY_SET = (
     frozenset(DROP_WO_COMPOUND_ONLY_POSITIVE)
@@ -5665,7 +5676,10 @@ def _parse_event_write_impl(content):
         # bare compound-verb steal, occurrence edition (`出来上がった` -> topic `出来`+`上がった`
         # nonsense `出来が上がった`; `やり終わった` -> `やりが終わった`): the concatenation test is
         # exact — a real subject input (`仕事仕上がった`) never concatenates to a bare verb
-        if occurrence and (occurrence.group("topic") + occurrence.group("verb")) in OCCURRENCE_COMPOUND_GUARD_SET:
+        # particle-marked inputs are explicit user constructions, never the bare-compound
+        # split corruption: `道に迷った` (got lost — correct ni-marked) concatenates to the
+        # same guard surface as the corrupting bare `道迷った` but is legitimate
+        if occurrence and not occurrence.groupdict().get("particle") and (occurrence.group("topic") + occurrence.group("verb")) in OCCURRENCE_COMPOUND_GUARD_SET:
             occurrence = None
         # exam-noun + 落ちた is attainment-failure (`試験落ちた` = failed the exam), not an
         # occurrence — canonicalizing to `試験が落ちた` echoes nonsense japanese. fall through

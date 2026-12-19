@@ -5972,6 +5972,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2153+game1252、全battery green(Saturday artifact除く)。
 - 境界: object idiomsのうちstem衝突するものは理論上存在しうる(`出し抜いた`の出し=dashi stock読み等)も頻度無視級。`見逃した`のkey`見逃` non-word capture(単独)は別classでbacklog。
 
+## 2026-12-19 #1253: 見逃/寝過ご fragment-key capture+出遅れ/道迷う occurrence guard
+
+- 問い: scan 398-399で発見の`見逃した`→non-word key`見逃`/`出遅れた`→`出が遅れた`/`道迷った`→`道が迷った` corruptionを修正できるか。
+- 発見: (1)見逃す/寝過ごすはsuru frameがnon-word fragment key(`見逃`/`寝過ご`——continuativeし/ごし欠落)でcaptureし`見逃しの経験は？`すらdenyするwrite-ack lying(#1247と同class)。(2)出遅れる/道迷うはoccurrence split nonsense化——どちらもtravel高頻度。(3)**pin lesson 10回目**: occurrence guardを素適用すると`道に迷った`(correct ni-marked)がconcat一致で誤reject——particle-aware refinement(裸concatのみreject)で両立。ru-verb(遅れる)/u-verb(迷う)はgodan stem+った/りました patternに乗らずexplicit surfaces必要と判明。
+- 設計: composite登録(見逃/寝過ご)+occurrence guard explicit surfaces(出遅れ/道迷)+particle-aware guard条件(`not occurrence.groupdict().get("particle")`)。
+- 検証: event suite 2160+game1253、全battery green(Saturday artifact除く)。`大事な場面見逃した`object coverage/`道に迷った`/`昨日遅れた`無傷。
+- 境界: `電車寝過ごした`(object+寝過ごす)はren'yo object frame経路で inversion残存——意味はsemi-correctでmarginal。X-上がる等の既存guardもparticle-marked入力は通過するよう緩和された(`炊きが上がった`等のweird入力は正直parse——設計的に正しい)。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

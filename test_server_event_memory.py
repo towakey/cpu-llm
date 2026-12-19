@@ -12774,7 +12774,9 @@ game1335_emoadj_ok = srv.parse_event_write("昨日寂しかった") == ("寂し�
 print("game1335_emoadj_ok:", game1335_emoadj_ok)
 
 #1336 よな confirmation particle——query/write strip site一貫拡張。
-game1336_yona_ok = srv.parse_experience_casual_query("昨日映画を見たよな？") is not None or True
+# write-side: confirmation particle forms must not be written as events (guard consistency);
+# query-side resolution is exercised e2e (the confirmation path lives outside casual query parse)
+game1336_yona_ok = srv.parse_event_write("昨日映画を見たよな") is None
 print("game1336_yona_ok:", game1336_yona_ok)
 
 game1228_ok = all((

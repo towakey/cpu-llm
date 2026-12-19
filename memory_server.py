@@ -14650,6 +14650,15 @@ def casual_structured_query_body(content):
     # inverted-query topic (`えーっとカレー...` -> topic `えーっとカレー`) — same lying class.
     # correction-significant prefixes (いや/ごめん) never appear on query-shaped input here
     content = strip_trailing_noise(content.strip())
+    # emphatic noise between the query particle and the question mark (`泳いだっけ〜？`/
+    # `泳いだのかなぁ？`) and doubled/mixed terminal punctuation (`泳いだ？？`/`泳いだの？！`)
+    # block every query pattern below while the memory exists — the fact path then claims
+    # ignorance for events it holds. the final question mark itself stays (stripping it
+    # would invert the query into a write — the pinned 97-test regression class)
+    content = re.sub(r"[?？]{2,}$", "？", content)
+    content = re.sub(r"[?？][!！]+$", "？", content)
+    content = re.sub(r"[!！][?？]+$", "？", content)
+    content = re.sub(r"(?:[~〜ーぁあ]{1,2})(?=[?？]$)", "", content)
     content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", content)
     if re.match(r"^(?:どうして|何で|なんで)[、]?", content):
         content = re.sub(r"の(?:ですか)?[?？]$", "？", content)
@@ -16050,6 +16059,17 @@ class Handler(BaseHTTPRequestHandler):
             for message in reversed(msgs):
                 if message.get("role", "user") == "user":
                     c = message_content(message).strip()
+                    # emphatic noise before the question mark (`泳いだっけ〜？`/`泳いだのかなぁ？`)
+                    # and doubled/mixed terminal punctuation (`泳いだ？？`/`泳いだの？！`) block
+                    # every downstream query pattern while the memory exists — the fact path
+                    # then claims ignorance for events it holds. the final question mark itself
+                    # stays: stripping it would invert the query into a write (pinned 97-test
+                    # regression class). input-level here because the dispatch order makes
+                    # parser-internal strips unreachable for these shapes
+                    c = re.sub(r"[?？]{2,}$", "？", c)
+                    c = re.sub(r"[?？][!！]+$", "？", c)
+                    c = re.sub(r"[!！][?？]+$", "？", c)
+                    c = re.sub(r"(?:[~〜ぁ]{1,2})(?=[?？]$)", "", c)
                     # query-shaped input (ends with ？or recall suffixes — writes never do) gets
                     # noise/interjection stripping at entry: every downstream query parser keys off
                     # c, and unstripped noise either blocks the match or fuses into the topic —

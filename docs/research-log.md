@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1357 query noise normalization
+
+scan 700で**moderate frequency casual input class発見**——`泳いだっけ〜？`/`泳いだ？？`/`泳いだのかなぁ？`/`泳いだよね〜？`がfact-shaped denial(`Xについてはまだ知りません`)——noise charsがquery particleとquestion markの間に入ると全query patternをblockしfact pathがgarbage topic化するlying-ish class。初版casual_structured実装はdispatch順で不発(fact pathが先取)——**input-level normalization層(`c`代入直後)が正しい実装場所**と判明。double/mixed punctuation collapse+pre-question noise stripで4形開通。残件: `泳いだの？！`mixed punctuationはwrite/query shape分類がraw content依存でdeep層——低頻度のためpartial受入で正直記録。final question markは絶対stripしない(query→write inversion pin class)。
+
 ## 2026-12-17 scan 698-699 passive/health saturation
 
 scan 698 passive forms——怒られ/褒められ/誘われ correct indexing+wh-agent query(`誰に怒られた？`)開通、causative-passive(`泳がされた`)honest-None marginal。scan 699 body/health detail全correct(頭痛/風邪/病院/薬/歯痛/熱)。40+ veinsでwrite corruptionゼロ継続——完全飽和。

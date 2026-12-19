@@ -12938,6 +12938,20 @@ game1356_bound_ok = srv.BARE_FOLLOWUP_QUERY_RE.fullmatch("何を見た？").grou
 print("game1356_wodrop_wh_ok:", game1356_ok)
 print("game1356_wodrop_wh_bound_ok:", game1356_bound_ok)
 
+#1357 query noise normalization——`泳いだっけ〜？`等のnoise-punctuated query closure。
+import copy as _copy1357
+game1357_saved_index = _copy1357.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日泳いだ")
+game1357_a = post("泳いだっけ〜？")
+game1357_b = post("泳いだ？？")
+game1357_c = post("泳いだのかなぁ？")
+game1357_d = post("泳いだよね〜？")
+srv.experience_index.clear()
+srv.experience_index.update(game1357_saved_index)
+game1357_ok = all("泳いだ" in a and "覚えていません" not in a and "答えられません" not in a for a in (game1357_a, game1357_b, game1357_c, game1357_d))
+print("game1357_query_noise_ok:", game1357_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24584,6 +24598,7 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1357_query_noise_ok": game1357_ok,
     "game1356_wodrop_wh_ok": game1356_ok,
     "game1356_wodrop_wh_bound_ok": game1356_bound_ok,
     "game1355_nando_ok": game1355_ok,

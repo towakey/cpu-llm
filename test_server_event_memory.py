@@ -12889,6 +12889,27 @@ game1352_dayteach_bound_ok = srv.parse_time_query("犬のこと教えて") is No
 print("game1352_dayteach_ok:", game1352_dayteach_ok)
 print("game1352_dayteach_bound_ok:", game1352_dayteach_bound_ok)
 
+#1354 eval-intervened verb-change correction——`泳いだ`→`面白かった`→`いや、走った`の三重corruption closure。
+import copy as _copy1354
+game1354_saved_index = _copy1354.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+post("面白かった")
+post("いや、走った")
+game1354_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.experience_index.update(game1354_saved_index)
+game1354_ok = game1354_keys.get("走り") == ["昨日母と走った"] and game1354_keys.get("泳ぎ") == ["泳ぎは面白かった"]
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+post("いや、走った")
+game1354_base_keys = {k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")}
+srv.experience_index.clear()
+srv.experience_index.update(game1354_saved_index)
+game1354_bound_ok = game1354_base_keys.get("走り") == ["昨日母と走った"]
+print("game1354_eval_intervened_ok:", game1354_ok)
+print("game1354_eval_intervened_bound_ok:", game1354_bound_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24535,6 +24556,8 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1354_eval_intervened_ok": game1354_ok,
+    "game1354_eval_intervened_bound_ok": game1354_bound_ok,
     "game1352_dayteach_ok": game1352_dayteach_ok,
     "game1352_dayteach_bound_ok": game1352_dayteach_bound_ok,
     "game1351_verification_particle_ok": game1351_ok,

@@ -10658,6 +10658,15 @@ def parse_event_correction(content):
             if not it_vo_time:
                 it_input_parts = intransitive_event_action_parts(it_topic, it_event)
                 it_adj_parts = intransitive_event_action_parts(topic_for_event(it_adjacent) or "", it_adjacent)
+                if it_input_parts and (not it_adj_parts or not it_adj_parts[1]) and DISCOURSE_SM_PREV_VERB_WRITE and DISCOURSE_SM_PREV_VERB_WRITE != it_adjacent:
+                    # eval-intervened correction (`昨日母と泳いだ` → `面白かった` → `いや、走った`):
+                    # the eval write owns adjacency but carries no verb to pair against —
+                    # without the verb-write fallback the input writes as a fresh undated
+                    # event while the original survives (the scan 685 triple corruption)
+                    it_alt_parts = intransitive_event_action_parts(topic_for_event(DISCOURSE_SM_PREV_VERB_WRITE) or "", DISCOURSE_SM_PREV_VERB_WRITE)
+                    if it_alt_parts and it_alt_parts[1]:
+                        it_adjacent = DISCOURSE_SM_PREV_VERB_WRITE
+                        it_adj_parts = it_alt_parts
                 if it_input_parts and it_adj_parts and not it_input_parts[0] and it_adj_parts[1]:
                     it_input_rest = it_event[len(event_time_prefix(it_event)):]
                     it_adj_time2 = event_time_prefix(it_adjacent)
@@ -11886,6 +11895,12 @@ DISCOURSE_FRAME_ADJACENT = False
 # tracked across requests in module state (single-user server — see handler comment)
 DISCOURSE_SM_PREV = None
 DISCOURSE_SM_PREV_WRITE = None
+# parallel write-turn pointer tracking only VERB-carrying event writes: bare eval writes
+# (`泳ぎは面白かった`) update DISCOURSE_SM_PREV_WRITE for eval corrections, but a later
+# verb-change correction (`いや、走った`) cannot pair against a verb-less eval surface —
+# the input then writes as a fresh undated event while the original survives (scan 685
+# triple corruption). verb-change arms fall back to this pointer when adjacent is eval
+DISCOURSE_SM_PREV_VERB_WRITE = None
 DISCOURSE_SM_CHAIN = False
 DISCOURSE_SM_DEPTH = 0
 DISCOURSE_WRITE_ADJACENT_EVENT = None
@@ -15648,7 +15663,7 @@ def latest_user_memory_text(messages):
                         # `いや、走った` → query → `いや、歩いた`) keeps its adjacency: the raw
                         # correction input never parses as a write, so the original pointer
                         # stayed at the RETRACTED first write and the whole chain broke (scan 484)
-                        global DISCOURSE_SM_PREV_WRITE
+                        global DISCOURSE_SM_PREV_WRITE, DISCOURSE_SM_PREV_VERB_WRITE
                         DISCOURSE_SM_PREV_WRITE = new_event
                 except NameError:
                     pass
@@ -15671,6 +15686,8 @@ def latest_user_memory_text(messages):
                 # from the raw input in a later fresh state, so the adjacency bridge died
                 # and eval corrections could never fire in real single-turn usage (scan 484)
                 DISCOURSE_SM_PREV_WRITE = event
+                if not re.fullmatch(r"[^を]{1,15}は[^をは]{1,10}(?:かった|い|です|だ)", event[len(event_time_prefix(event)):]):
+                    DISCOURSE_SM_PREV_VERB_WRITE = event
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return canonical_event_text(topic, experience_index.get(topic, []))
@@ -15680,6 +15697,9 @@ def latest_user_memory_text(messages):
                     write_experience_event(topic, event)
                 if multi_writes[-1][1]:
                     DISCOURSE_SM_PREV_WRITE = multi_writes[-1][1]
+                    mw_last = multi_writes[-1][1]
+                    if not re.fullmatch(r"[^を]{1,15}は[^をは]{1,10}(?:かった|い|です|だ)", mw_last[len(event_time_prefix(mw_last)):]):
+                        DISCOURSE_SM_PREV_VERB_WRITE = mw_last
                 if RECONSOLIDATION_ENABLED:
                     return ""
                 return "".join(canonical_event_text(topic, experience_index.get(topic, [])) for topic, _ in multi_writes)

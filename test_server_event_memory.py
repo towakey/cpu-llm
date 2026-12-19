@@ -13200,6 +13200,35 @@ game1367_ok = all((
 ))
 print("game1367_nannichi_fact_query_ok:", game1367_ok)
 
+#1368 bare-verb object query scan fallback — the top documented backlog item。
+import copy as _copy1368
+game1368_saved_index = _copy1368.deepcopy(dict(srv.experience_index))
+game1368_saved_knowledge = _copy1368.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日パンを食べた")
+game1368_a = post("食べた？")
+srv.experience_index.clear()
+post("昨日映画を見た")
+game1368_b = post("見た？")
+srv.experience_index.clear()
+post("昨日パンを食べなかった")
+game1368_c = post("食べた？")
+srv.experience_index.clear()
+game1368_d = post("食べた？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1368_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1368_saved_knowledge)
+game1368_ok = all((
+    game1368_a.startswith("昨日パンを食べた"),
+    game1368_b.startswith("昨日映画を見た"),
+    game1368_c.startswith("昨日パンを食べなかった"),
+    game1368_d == "食べの経験はまだ覚えていません。",
+))
+print("game1368_bare_verb_object_query_ok:", game1368_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24852,6 +24881,7 @@ result = {
     "game1365_yuube_emphasis_nodesuka_ok": game1365_ok,
     "game1366_kana_time_janakute_ok": game1366_ok,
     "game1367_nannichi_fact_query_ok": game1367_ok,
+    "game1368_bare_verb_object_query_ok": game1368_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

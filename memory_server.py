@@ -16709,6 +16709,24 @@ class Handler(BaseHTTPRequestHandler):
                                 for candidate_event in candidate_events:
                                     if event_topic in candidate_event and re.search(r"(?:使|払)(?:った|いました)", candidate_event) and candidate_event not in topic_events:
                                         topic_events.append(candidate_event)
+                        if not topic_events:
+                            # bare-verb object queries (`食べた？`/`見た？`): object events index
+                            # under their object, not the verb, so the stem lookup misses and the
+                            # bare query false-denied despite memory (the top documented backlog
+                            # item). ichidan and す-godan stems surface verbatim inside past/negative
+                            # forms (`食べた`/`話した`/`食べなかった`), so scan surfaces for
+                            # stem+tense endings. godan euphony stems (泳ぎ/読み) never match —
+                            # behavior unchanged for them, and the echo is verbatim-truthful by
+                            # construction. negative memories echo the negation, matching the
+                            # intransitive positive-query-on-negative-memory design. known edge:
+                            # `食べたかった` (desire-past) contains the positive substring — rare,
+                            # documented
+                            for candidate_topic, candidate_events in experience_index.items():
+                                if candidate_topic.startswith("__"):
+                                    continue
+                                for candidate_event in candidate_events:
+                                    if re.search(re.escape(event_topic) + r"(?:た|ました|なかった|ませんでした)", candidate_event) and candidate_event not in topic_events:
+                                        topic_events.append(candidate_event)
                         topic_had_index_entries = bool(topic_events)
                         if casual_eq:
                             structured_query_body = casual_structured_query_body(c)

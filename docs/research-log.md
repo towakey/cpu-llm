@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-17 #1368 bare-verb object query scan fallback — TOP design backlog closure
+
+documented最大残件のclosure——`食べた？`/`見た？`がobject event memory存在下で`食べの経験はまだ覚えていません`false denialしていた。object eventはobject key(`パン`)に索引されverb stem lookupは常にmiss。index reverse-mapping(godan euphony不可能)を避け**surface substring scan**を採用——ichidan/す-godan stemは過去/否定形にverbatim出現(`食べた`/`話した`/`食べなかった`)し、godan euphony stem(泳ぎ/読み)はmatchせず現行denial維持でzero regression risk。negative memoryはintransitive設計同様negation echo。echo verbatimでtruthful by construction。known edge: `食べたかった`(desire-past)はpositive substring含むrare false positive(documented)。money-amount scanの既存precedent pattern踏襲。
+
+CPU実用性定期測定: parse 0.2-0.7ms/input変わらず維持。scan 764-765でmulti-day echo/duplicate count merge健全、desire query variantsにmoderate gaps 3件(`何かしたい`/`泳ぎたいっけ`/`明日何したい`)をbacklog記録。bare verification(`誕生日12月10日だっけ`——は無し形)はregex ambiguity罠のためdesign backlog送り。
+
 ## 2026-12-17 #1367 regression fix + scan 757-761 saturation
 
 **#1367 regression(battery135検出→即修正)**: input-level `Xは何日？`rewriteがWEEKDAY_DATE_QUERY_RE専用computing handler(`今週の月曜日は何日？`→実日付計算)をshort-circuitしfact denial化——topic曜日除外で両立。**教訓**: input-level rewriteはsurface shapeを共有するdownstream specialized handlerのgrep確認が必要——pin-check(19回目)のquery handler版。scan 760b roundtrip lying fuzz(write ack→query echo 30形状)は**ゼロ**、scan 761 query noise fuzzのfailは`泳いだですか？`等ungrammatical shapesが大半でnaturalは`よ？`finalのみ(moderate value backlog)。

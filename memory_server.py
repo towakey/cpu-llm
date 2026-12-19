@@ -4173,6 +4173,21 @@ def parse_event_write(content):
     # already drops safely — only third-person inversions corrupt
     if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()):
         return None
+    # intransitive-first temporal/tari inversion (`走った後泳いだ`/`泳いだり映画を見た`):
+    # the clause-final marker fuses into nonsense surfaces (`走った後を泳いだ`) or junk
+    # compound keys (`泳いだり映画`) — multi-clause temporal ordering is unsupported
+    # design. object-led chains (`映画を見た後泳いだ`) keep their truthful verbatim parse
+    # because the を-clause leads; guard only fires when no object clause precedes the marker
+    stripped_for_ato = content.strip()
+    if re.search(r"(?:た|だ)(?:後|あと|のち)", stripped_for_ato):
+        ato_pos = re.search(r"(?:た|だ)(?:後|あと|のち)", stripped_for_ato).start()
+        if "を" not in stripped_for_ato[:ato_pos]:
+            return None
+    # the tari inversion fusion only arises inside object-clause parsing — mimetic
+    # adverbs ending in ったり (`まったり泳いだ`, pinned #1205 lead-strip coverage) never
+    # carry を, so the を requirement keeps them out of the guard entirely
+    if "を" in stripped_for_ato and re.search(r"(?:たり|だり)", stripped_for_ato) and not re.search(r"した|しました", stripped_for_ato) and re.search(r"(?:た|だ)(?:よね|よ|ね)?。?$", stripped_for_ato):
+        return None
     # activity+ついで fusion (`買い物ついでに寄った`/`散歩ついでにパンを買った`): the errand
     # noun fuses into junk compound keys (`買い物ついで`) or worse — the object frame drops
     # ついでに and fuses the activity into the verb surface (`パンを散歩買った` nonsense).

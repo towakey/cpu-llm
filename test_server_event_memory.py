@@ -9479,6 +9479,52 @@ srv.experience_index.clear()
 srv.knowledge_index.clear()
 srv.experience_index.update(game1213_saved_index)
 srv.knowledge_index.update(game1213_saved_knowledge)
+# #1214: intransitive-first temporal/tari inversion guard — `走った後泳いだ` corrupts to
+# nonsense `走った後を泳いだ` (を-insertion), `泳いだあと/のち映画を見た` fuse junk compound
+# keys (`泳いだあと映画`), `泳いだり映画を見た` fuses `泳いだり映画` — multi-clause temporal
+# ordering is unsupported design; uniform honest-None. `映画を見たり泳いだ` flips from
+# marginal verbatim to None for consistency. object-led chains (`映画を見た後泳いだ`) keep
+# their truthful parse because を leads; mimetic adverbs (`まったり`, pinned #1205) never
+# carry を and stay covered.
+import copy as _copy1214
+game1214_saved_index = _copy1214.deepcopy(dict(srv.experience_index))
+game1214_saved_knowledge = _copy1214.deepcopy(dict(srv.knowledge_index))
+game1214_results = []
+for game1214_w in (
+    "昨日走った後泳いだ",
+    "昨日泳いだ後走った",
+    "昨日泳いだあと映画を見た",
+    "昨日泳いだのち映画を見た",
+    "昨日泳いだり映画を見た",
+    "昨日映画を見たり泳いだ",
+    "昨日映画を見た後泳いだ",
+    "昨日まったり泳いだ",
+    "昨日映画を見たりした",
+    "昨日泳いだりした",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1214_w)
+    game1214_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1214_saved_index)
+srv.knowledge_index.update(game1214_saved_knowledge)
+game1214_ok = all((
+    game1214_results[0] == {},
+    game1214_results[1] == {},
+    game1214_results[2] == {},
+    game1214_results[3] == {},
+    game1214_results[4] == {},
+    game1214_results[5] == {},
+    game1214_results[6] == {"映画": ["昨日映画を見た後泳いだ"], "泳ぎ": ["昨日映画を見た後泳いだ"]},
+    game1214_results[7] == {"泳ぎ": ["昨日泳いだ"]},
+    game1214_results[8] == {"映画": ["昨日映画を見たりした"]},
+    game1214_results[9] == {"泳ぎ": ["昨日泳いだりした"]},
+))
+assert isinstance(game1214_ok, bool)
+print("game1214_temporal_tari_inversion_guard_ok:", game1214_ok)
+
 game1213_ok = all((
     game1213_results[0] == {"泳ぎ": ["昨日楽しく泳いだ"]},
     game1213_results[1] == {"泳ぎ": ["昨日忙しく泳いだ"]},
@@ -20830,6 +20876,7 @@ result = {
     "game1016_transport_kanji_kuru_ok": game1016_ok,
     "game1017_bakari_object_ok": game1017_ok,
     "game1018_godan_teki_polite_ok": game1018_ok,
+    "game1214_temporal_tari_inversion_guard_ok": game1214_ok,
     "game1213_ku_adverb_steal_ok": game1213_ok,
     "game1212_tsuide_fusion_guard_ok": game1212_ok,
     "game1211_te_manner_movement_ok": game1211_ok,

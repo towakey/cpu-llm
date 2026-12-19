@@ -5698,6 +5698,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: 1786 bools false 0、全battery green。へ/で/が先頭fusion全honest-None、おにぎり/映画の正当write無退行。
 - 境界: `昨日に映画を見た`は別経路でcanonical化済み(probe確認——にdrop扱い)。mid-word particle含有名詞のcoverageは維持。
 
+## 2026-12-19 #1214: 後/あと/のち・たり inversion guard
+
+- 問い: scan 235-236で見つかったtemporal/tari inversion corruption familyはguardできるか。
+- 発見: `走った後泳いだ`→`('走った後','昨日走った後を泳いだ')`nonsense を-insertion、`泳いだあと映画を見た`→junk fused key`泳いだあと映画`、`泳いだり映画を見た`→fused key`泳いだり映画`——いずれもwrite-ack lying corruption。intransitive句が先行するmulti-clause temporal orderingは未対応設計。
+- 設計: input guardによるuniform honest-None化。(a)`(?:た|だ)(?:後|あと|のち)`を含み、かつmarker以前に`を`を持たない入力をreject——object-led chain(`映画を見た後泳いだ`)はobject frameのtruthful verbatim parseを維持。(b)`たり/だり`を含み`した`で終わらず過去形終止の入力で`を`を持つものをreject——`映画を見たり泳いだ`はmarginal verbatimからhonest-Noneへ意図的flip(uniform性優先)。`を`要件はmimetic adverb(`まったり泳いだ`、pinned #1205 lead-strip coverage)を構造的に除外する——初版guardは`たり`素朴matchでgame1205 pinをregressさせたため(pin rationale教訓6回目: 実装前のpinned support確認)。
+- 検証: event suite 2109+game1214、correction/count/weekmonth/realworld/crowding/scaling/reliability全battery green(Saturday artifact 6件除く)。
+- 境界: object-led chain`映画を見た後泳いだ`の`後泳いだ`部分はverbatim surface内に留まり`泳ぎ`からは辿れない(部分的truthful coverage、lyingではない)。intransitive-first temporal orderingの真の対応はmulti-write split設計(#1152-53系の拡張)で将来可能。
+
 ## 2026-12-19 #1213: ku-adverb steal batch
 
 - 問い: 未登録く-adverbのsteal corruption(`楽しく泳いだ`)をclosureできるか。

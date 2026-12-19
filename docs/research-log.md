@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 scan 710-718
+
+scan 710 negative-past query —— negative semantic queries(`泳がなかった？`)はpositive memory echoするがtruthful contentとして境界維持(negative scope pins)。scan 711-712は#1359としてclosure。scan 713 write leading-emphasis全correct(write側非対称確認)。scan 714 recency queries correct、`何かした？`はvagueでhonest-None容認。scan 715 `何日に泳いだ？`が自然date-reading形でfallback——candidate。scan 716-717 **inverted-wh asymmetry発見**: `泳いだのいつ？`は開通済みだが`のどこ`/`の誰と`/`の何回`はfact-shaped denial——input-level rewrite候補(body過去形終端限定で`映画のどこ`部分質問とのambiguity回避)。scan 718 plan-query noise variants(`泳ぐんだっけ？`/`泳ぐ予定だっけ？`/`泳ぐんだよね？`)も同lying class——んだ-collapse要検証。
+
 ## 2026-12-17 #1359 query confirmation/emphasis/tari closure
 
 scan 710-712で**query confirmation-ending familyのlying class**特定——`泳いだろ？`/`泳いだんか？`/`泳いだよねえ？`/`本当に泳いだ？`/`ほんとに泳いだ？`/`泳いだりした？`がmemory存在下でfact-shaped denialかfallback。distributed strip sites(13674/14029等)はよね/でしょ/かなをカバーするがだろ/んか/長母音variantとleading emphasisは欠落——distributed strip-site consistency lesson通りinput-level gateに集約実装。実装で3バグ検出修正: (1)`だろ`stripは形態素誤り——だは過去形の一部でconfirmation enderは`ろ/ろう`(`(?<=[ただ])ろ`lookbehindが正)、(2)patch scriptの`\1`backreference escape事故再発——**backreferenceは2行分離で回避**、(3)godan rendaku listing`だりした`の考慮漏れ。`食べた？`bare-verb object-event queryはpre-existing architectural gap(object indexing)でscope外backlog。`べ`方言はsurface collision costで除外、わけ/はず/っぽい/みたいはepistemicでhonest-None正しい。`たりしたっけ`等のsuffix compositionは低頻度でpartial受入。

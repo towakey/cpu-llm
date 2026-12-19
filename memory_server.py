@@ -551,6 +551,10 @@ def favorite_fact_parts(content):
     # without stripping here it fell through to the generic path and stored key `好きな色`
     # while queries look up `user:色` — a written memory that can never be retrieved (lying-class)
     stripped = re.sub(r"^(?:私|うち)の", "", stripped)
+    # superlative lead (`一番好きな食べ物は寿司` — scan 530): 一番 is emphasis on the same
+    # favorite fact, not part of the attribute — without stripping the generic path keyed it
+    # `一番好きな食べ物` and every natural query missed (write-ack lying)
+    stripped = re.sub(r"^一番(?=好きな)", "", stripped)
     correction_prefix = CORRECTION_PREFIX_RE.match(stripped)
     if correction_prefix:
         stripped = correction_prefix.group("rest")

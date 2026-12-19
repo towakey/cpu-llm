@@ -12218,6 +12218,28 @@ game1311_ok = all((
 assert isinstance(game1311_ok, bool)
 print("game1311_scalar_measurement_ok:", game1311_ok)
 
+
+# #1312: superlative-lead favorite key — `一番好きな食べ物は寿司` keyed the fact under
+# junk `一番好きな食べ物` so every natural query missed (scan 530 — write-ack lying).
+# 一番 is emphasis on the same favorite fact
+import copy as _copy1312
+game1312_saved_index = _copy1312.deepcopy(dict(srv.experience_index))
+game1312_saved_knowledge = _copy1312.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("一番好きな食べ物は寿司")
+game1312_a = list(srv.knowledge_index.get("user:食べ物") or [])
+game1312_b = srv.knowledge_index.get("一番好きな食べ物")
+srv.knowledge_index.clear()
+srv.experience_index.update(game1312_saved_index)
+srv.knowledge_index.update(game1312_saved_knowledge)
+game1312_ok = all((
+    game1312_a == ["寿司"],
+    game1312_b is None,
+))
+assert isinstance(game1312_ok, bool)
+print("game1312_superlative_favorite_ok:", game1312_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23838,6 +23860,7 @@ result = {
     "game1309_gu_contraction_ok": game1309_ok,
     "game1310_obligation_register_ok": game1310_ok,
     "game1311_scalar_measurement_ok": game1311_ok,
+    "game1312_superlative_favorite_ok": game1312_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

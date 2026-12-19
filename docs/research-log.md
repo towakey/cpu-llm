@@ -6407,6 +6407,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: measurement-unit形状(kg/cm/mmHg/キロ/センチ/度/点/歳)が新旧両sideで一致するときrestatementsをreplacement化——favorites additive設計は無傷(両side measurement shapeがdiscriminator)。金額はcost subsystem pinのため除外。favorite/generic両write pathにmirror。
 - 検証: probe(体重/身長replacement開通、favorites additive維持、mixed keys独立)、event suite+game1311、battery82で検証予定。
 
+## 2026-12-19 #1312: superlative-lead favorite key
+
+- 発見: scan 530で`一番好きな食べ物は寿司`がjunk key`一番好きな食べ物`に格納され全自然query不到達(write-ack lying)。一番はsame favorite factへの強調でattributeの一部ではない。高頻度自然形。
+- 設計: favorite_fact_partsで`^一番(?=好きな)`strip——私のstripと同class。
+- 検証: probe(`好きな食べ物は何？`→寿司開通、junk key無し)、event suite+game1312、battery82/83で検証予定。
+- 境界(scan 530同時発見): `昨日一番泳いだ`→`一番を泳いだ` nonsense insertion——degree adverbのbare adverbial使用だが、`一番を取った`のlegitimate object useと構造衝突するためstrip/guard共にcollision risk。rare inputのためbacklog化。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

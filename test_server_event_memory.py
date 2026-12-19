@@ -13339,6 +13339,31 @@ game1372_ok = all((
 ))
 print("game1372_bulk_extraction_entries_ok:", game1372_ok)
 
+#1373 colloquial te-negative cancellation coverage。
+import copy as _copy1373
+game1373_saved_index = _copy1373.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日魚を釣った")
+post("いや、釣ってない")
+game1373_a = "釣らなかった" in str([e for k in srv.experience_index for e in srv.experience_index[k] if not k.startswith("__")][0] if srv.experience_index else "")
+srv.experience_index.clear()
+post("昨日歩いた")
+post("いや、歩いてない")
+game1373_surfaces = [e for k in srv.experience_index if not k.startswith("__") for e in srv.experience_index[k]]
+game1373_b = game1373_surfaces == ["昨日歩かなかった"]
+srv.experience_index.clear()
+post("昨日パンを食べた")
+post("いや、食べてない")
+game1373_c = [e for k in srv.experience_index if not k.startswith("__") for e in srv.experience_index[k]] == ["昨日パンを食べなかった"]
+srv.experience_index.clear()
+post("昨日掃除した")
+post("いや、してない")
+game1373_d = [e for k in srv.experience_index if not k.startswith("__") for e in srv.experience_index[k]] == ["昨日掃除しなかった"]
+srv.experience_index.clear()
+srv.experience_index.update(game1373_saved_index)
+game1373_ok = all((game1373_a, game1373_b, game1373_c, game1373_d))
+print("game1373_te_negative_cancellation_ok:", game1373_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24996,6 +25021,7 @@ result = {
     "game1370_godan_bare_verb_query_ok": game1370_ok,
     "game1371_reverse_extraction_entries_ok": game1371_ok,
     "game1372_bulk_extraction_entries_ok": game1372_ok,
+    "game1373_te_negative_cancellation_ok": game1373_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

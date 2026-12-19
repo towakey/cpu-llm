@@ -8960,6 +8960,17 @@ TE_NEGATIVE_GODAN = {
     "送って": "送ら", "待って": "待た", "取って": "取ら", "撮って": "撮ら", "乗って": "乗ら",
     "走って": "走ら", "入って": "入ら", "聞いて": "聞か", "書いて": "書か", "泳いで": "泳が",
     "読んで": "読ま", "飲んで": "飲ま", "遊んで": "遊ば", "呼んで": "呼ば", "頼んで": "頼ま",
+    # scan 791-792: cancellation coverage was lexicon-dependent — unregistered godan verbs fell
+    # to the ichidan fallback and produced corrupted stems (`釣っなかった`). って/んで reverse
+    # ambiguously (う/つ/る, む/ぶ/ぬ) so everyday verbs stay tabled; いて/いで reverse
+    # deterministically (く→か, ぐ→が) and are regexed in normalize_te_negative instead
+    "売って": "売ら", "歌って": "歌わ", "笑って": "笑わ", "踊って": "踊ら", "作って": "作ら",
+    "釣って": "釣ら", "割って": "割ら", "折って": "折ら", "切って": "切ら", "貼って": "貼ら",
+    "塗って": "塗ら", "縫って": "縫わ", "打って": "打た", "勝って": "勝た", "誘って": "誘わ",
+    "追って": "追わ", "蹴って": "蹴ら", "やって": "やら",
+    "結んで": "結ば", "積んで": "積ま", "選んで": "選ば", "運んで": "運ば", "畳んで": "畳ま",
+    "包んで": "包ま", "並んで": "並ば", "休んで": "休ま", "学んで": "学ば", "住んで": "住ま",
+    "喜んで": "喜ば", "楽しんで": "楽しま",
 }
 
 
@@ -8970,6 +8981,10 @@ def normalize_te_negative(text):
     # ungrammatical `行かった` and the retraction of a real memory would fail silently
     for te_stem, neg_stem in sorted(TE_NEGATIVE_GODAN.items(), key=lambda kv: -len(kv[0])):
         text = text.replace(te_stem + "ない", neg_stem + "なかった")
+    # deterministic godan reversals: いて←く-verbs (か), いで←ぐ-verbs (が) — no table needed.
+    # して stays untouched: してない is overwhelmingly the suru negative, not す-godan
+    text = re.sub(r"いてない(?=$|。)", "かなかった", text)
+    text = re.sub(r"いでない(?=$|。)", "がなかった", text)
     return re.sub(r"てない(?=$|。)", "なかった", text)
 
 

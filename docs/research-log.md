@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1373 colloquial te-negative cancellation coverage
+
+scan 791-792で発見——cancellation coverageはverb lexicon依存で不統一だった。正確なfull-form negative入力(`いや、釣らなかった`)は全verb正常だが、colloquial te-negative(`いや、釣ってない`)は未登録godan verbでichidan fallbackに落ちcorrupted stem(`釣っなかった`)を生成——write-ack corruption class。root: TE_NEGATIVE_GODAN closed table(22 entries)+generic fallbackの構造。修正: (1)って/んで日常verb 30件table追加(売/歌/笑/踊/作/釣/割/折/切/貼/塗/縫/打/勝/誘/追/蹴/や/結/積/選/運/畳/包/並/休/学/住/喜/楽し)——って/んでは逆引き3-way ambiguousでtable必須、(2)いて/いではdeterministic reversal(く→か、ぐ→が)をregex化(#1370 forward-generation insightのcancellation版)、(3)しては未touch——suru negativeとの衝突でpinned progressive-negative usageが膨大。normalize_te_negativeはcorrection path限定(write path非通過)を確認済み——availability pins(空いてない)やte-negative completion pins(つけてない)はwrite pathで無影響。post-fix matrix全8件正しいnegative conjugation。battery141 green(#1372 validated)。scan 786-790は全vein cleanでcorruption逓減続く。
+
 ## 2026-12-19 architectural observation: scan fallback heals fragment-key lying class
 
 scan 788後のprobeで確認——`見直した`/`やり直した`のfragment key(`見`/`やり`)はpre-existingだが、#1368/#1370のsurface scan fallback導入後は**bare queryがkeyを介さずsurface直接到達するためwrite-ack lyingが解消**されている。`見直した？`/`見直しの経験は？`両方正しくecho。これはarchitectural意義が大きい——index key品質への依存が裸動詞query面では低下し、過去にfragment keyとして記録されたwrite-ack lying classの一部はscan経路で無償治癒されている可能性。key直接参照するnoun-form query(`Xの経験は`)はsuffix matchingと併せて到達確認。scan 786-788(sports/emotional writes)は全正索引で新規corruption無し。

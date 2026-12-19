@@ -792,7 +792,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -1524,7 +1524,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|また(?!たび|ぎ))(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -1558,6 +1558,11 @@ def normalize_event_lead_adverb(text):
     # `とても疲れて寝た` degrees the cause (`very tired`), not the sleeping;
     # moving `とても` onto the action would invert the claim
     if re.match(EVENT_CAUSAL_TE_SURFACE, rest):
+        return text
+    # the quantity itself can be the causal-te stem (`忙しくて映画を見た`): relocating the
+    # く-adverb splits it from て and mangles the surface (`て映画を忙しく見た`) — the
+    # quantity+cause is one constituent, never a free quantity
+    if quantity.endswith("く") and rest.startswith("て"):
         return text
     object_index = rest.find("を")
     # pre-object quantity is grammatical, but the trained event schema is object-first;
@@ -3843,6 +3848,11 @@ NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"|全然|ぜんぜん|特に|あまり|全く|ほとんど|全部|半分|一部|一度も|二度と|少しも|すこしも"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
+    # manner adverbs scope-limit the negative (`楽しく泳がなかった` ≠ `泳がなかった`) — same
+    # rejection design as degree modifiers, and unlisted ones corrupt via drop-wo steal
+    # (`強くを泳がなかった` nonsense) instead of falling honestly
+    r"|早く|はやく|速く|遅く|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬"
+    r"|のんびり|じっくり|ばたばた|ぐったり|きっちり|きっぱり"
     r"|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間半|時間|分間|分半|分)"
 )
 
@@ -6237,6 +6247,11 @@ def _parse_event_write_impl(content):
         # 再び is a repetition adverb — never object nouns. object-focus (`パンこそ食べた`)
         # already lands in the drop_marker group and stays unaffected
         if drop_wo and drop_wo.group("topic") in ("こそ", "だけ", "さえ", "すら", "のみ", "ばっか", "ばかり", "ばっかり", "再び", "ふたたび", "超", "ガチ", "ばり"):
+            drop_wo = None
+        # manner-adverb steal (`強く確認した` → nonsense `強くを確認した`): quantity-core
+        # lexicon adverbs as a bare whole topic are manner adjuncts, never object nouns —
+        # discard so the suru/intransitive reparse owns the input or it falls honest-None
+        if drop_wo and re.fullmatch(r"(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと)", drop_wo.group("topic")):
             drop_wo = None
         # companion-fusion guard (`友達と練習した`): when the companion pattern misses,
         # a topic ending in と is the companion particle fused into the object — inserting

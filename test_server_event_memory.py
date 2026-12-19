@@ -11979,6 +11979,31 @@ game1301_ok = all((
 assert isinstance(game1301_ok, bool)
 print("game1301_fact_forget_ok:", game1301_ok)
 
+# #1302: bare weekday deadline obligations — `金曜までにレポートを出さなきゃ` produced the
+# corrupted echo `金曜にまでに…` (scan 483): the sentence-initial に insertion fired before
+# まで because bare weekday isn't in EVENT_TIME_PATTERN at all. chain of fixes: insertion
+# guard for まで followers, frame-local bare weekday acceptance in desire/nakya frames,
+# and matching stem extraction in obligation_completion_stem for supersede
+import copy as _copy1302
+game1302_saved_index = _copy1302.deepcopy(dict(srv.experience_index))
+game1302_saved_knowledge = _copy1302.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("金曜までにレポートを出さなきゃ")
+game1302_a = srv.experience_index.get("レポート")
+post("レポートを出した")
+game1302_b = srv.experience_index.get("レポート")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1302_saved_index)
+srv.knowledge_index.update(game1302_saved_knowledge)
+game1302_ok = all((
+    game1302_a == ["金曜までにレポートを出さなきゃ"],
+    game1302_b == ["レポートを出した"],
+))
+assert isinstance(game1302_ok, bool)
+print("game1302_weekday_deadline_ok:", game1302_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23590,6 +23615,7 @@ result = {
     "game1299_object_desire_correction_ok": game1299_ok,
     "game1300_object_nakya_verbchange_ok": game1300_ok,
     "game1301_fact_forget_ok": game1301_ok,
+    "game1302_weekday_deadline_ok": game1302_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

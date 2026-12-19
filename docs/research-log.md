@@ -6342,6 +6342,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe 4 shape+episodic共存、event suite 2192+game1301、battery73で検証予定。
 - 教訓: fact系machinery(verification/forget/replacement)は全てkey resolution問題を共有——**user_fact_key経由が必須**という構造知識はmemory記録価値あり。
 
+## 2026-12-19 #1302: bare weekday deadline obligations
+
+- 発見: scan 483で`金曜までにレポートを出さなきゃ`のechoが`金曜にまでに…`にcorrupt——句頭weekdayに-insertionが`まで`followersを考慮せず二重particle化。根本原因はbare weekdayがEVENT_TIME_PATTERNに無いことで、corrupt形だけがparse可能という歪んだ依存だった。
+- 設計: 3層修正——(1)insertion guardに`まで`追加、(2)desire/nakya frameでbare weekdayをframe-localに受理(surfaceはverbatimでtruthful)、(3)obligation_completion_stemでもweekday stripをmirror(supersede生存のため)。
+- 検証: probe(echo truthful+supersede開通+weekday episodic無退行)、event suite 2193+game1302、battery74で検証予定。
+- 教訓: canonical化層の変換が**parse可能性の前提**になると腐敗したcanonicalが固定化される——frame側で正直なsurfaceを受理するのがroot fix。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

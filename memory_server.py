@@ -4259,7 +4259,9 @@ def resolve_bare_weekday(content):
     # converges all frames onto the proven path. particle followers (に/は/が/を/も/の) are
     # already-handled shapes and stay untouched; interrogatives are safe because the query
     # frames accept weekday+に identically (`土曜何した？` == `土曜に何した？` verified)
-    if re.match(r"^[月火水木金土日]曜(?:日)?[にへはがをも、。の？?]", content.strip()):
+    # まで/までに followers already carry the deadline particle structure — inserting に
+    # produced the doubled surface `金曜にまでに…` (a corrupted echo no user ever wrote)
+    if re.match(r"^[月火水木金土日]曜(?:日)?(?:[にへはがをも、。の？?]|まで)", content.strip()):
         return content
     match = re.match(r"^([月火水木金土日]曜(?:日)?)(?=\S)", content.strip())
     if not match:
@@ -6213,7 +6215,10 @@ def _parse_event_write_impl(content):
     # desire reading and it must not enter upcoming-plan listings. retrieval is by topic or the
     # dedicated desire query. timeless is fine: a wish is not date-bound
     desire = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
+        # bare weekday deadlines (`金曜までに…`): EVENT_TIME_PATTERN carries no bare weekday
+        # (the canonical form is weekday+に) — the sentence-initial に insertion must not
+        # fire before まで, and the frame itself accepts the bare weekday here
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が|へ)?)?"
         r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
@@ -6302,7 +6307,10 @@ def _parse_event_write_impl(content):
     # common everyday pending-task form. negative stems are lexicon-dependent, so enumerated.
     # surface verbatim: the obligation reading stays truthful (we do not claim a settled plan)
     nakya = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:までに|まで)?[、は]?)?"
+        # bare weekday deadlines (`金曜までに…`): EVENT_TIME_PATTERN carries no bare weekday
+        # (the canonical form is weekday+に) — the sentence-initial に insertion must not
+        # fire before まで, and the frame itself accepts the bare weekday here
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|へ)?)?"
         r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら|歩か|休ま|笑わ|泣か|働か|座ら|立た|遊ば)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
@@ -12796,6 +12804,13 @@ def obligation_completion_stem(obligation, topic):
         return None
     prefix = event_time_prefix(obligation)
     body = obligation[len(prefix):] if prefix else obligation
+    # bare weekday deadlines (`金曜までにレポートを出さなきゃ`): EVENT_TIME_PATTERN carries no
+    # bare weekday, so the time strip above misses them entirely — strip weekday plus its
+    # deadline/time particles here or supersede is dead for the whole shape
+    if not prefix:
+        wd = re.match(r"^[月火水木金土日]曜(?:日)?(?:までに|まで|に|は)?", body)
+        if wd:
+            body = body[wd.end():]
     # deadline residue: `明日までにレポートを書かなきゃ` strips the time word `明日` but
     # leaves the deadline particle `までに` glued to the body — the junk stem
     # (`までにレポートを書`) never matched any completion verb, killing supersede for

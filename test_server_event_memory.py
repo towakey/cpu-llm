@@ -13017,6 +13017,33 @@ game1360_ok = all((
 ))
 print("game1360_movement_inverted_wh_ok:", game1360_ok)
 
+#1361 input-level confirmation strip——plan query confirmation endings closure。
+import copy as _copy1361
+game1361_saved_index = _copy1361.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日泳ぐ")
+game1361_a = post("泳ぐよね？")
+game1361_b = post("泳ぐかな？")
+game1361_c = post("泳ぐっけ？")
+game1361_d = post("泳ぐでしょ？")
+srv.experience_index.clear()
+post("昨日走った")
+game1361_e = post("走ったっけ？")
+srv.experience_index.clear()
+game1361_nowrite = post("泳いだっけ")
+game1361_nowrite_ok = not [k for k in srv.experience_index if not k.startswith("__")]
+srv.experience_index.clear()
+srv.experience_index.update(game1361_saved_index)
+game1361_ok = all((
+    "予定" in game1361_a and "知りません" not in game1361_a,
+    "予定" in game1361_b and "答えられません" not in game1361_b,
+    "予定" in game1361_c and "知りません" not in game1361_c,
+    "予定" in game1361_d and "知りません" not in game1361_d,
+    "走った" in game1361_e and "覚えていません" not in game1361_e,
+    game1361_nowrite_ok,
+))
+print("game1361_plan_confirmation_ok:", game1361_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24663,6 +24690,7 @@ result = {
     "game1336_yona_ok": game1336_yona_ok,
     "game1337_evalconf_ok": game1337_evalconf_ok,
     "game1338_progpolite_ok": game1338_progpolite_ok,
+    "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,
     "game1358_shimau_contraction_ok": game1358_ok,

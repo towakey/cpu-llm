@@ -6519,6 +6519,10 @@ battery102がintrans_place_exact/casual_exact 2件regression検出——`犬が�
 
 `もう`/`また`/`まだ~ない`correct。tari query(`泳いだりした？`)fallback marginal。`昨日も泳いだ？`additive query fallback——write側time+もはpinned rejection(line 586)でquery側も同family、touch不可。`泳いだばかり？`fact-shaped denial——`ばかり`複合は低頻度marginal backlog。scan yield逓減継続——残りは全てnarrow shape。
 
+## 2026-12-17 #1361 input-level confirmation strip
+
+scan 723の**plan-confirmation systematic lying class**closure——`泳ぐよね？`/`泳ぐかな？`/`泳ぐっけ？`/`泳ぐでしょ？`がfact-shaped denial。plan parserはconfirmation endingを内部stripせずexperience parsersはする非対称——input-level stripで全parser収束(distributed strip-site lesson適用)。**critical guard**: っけは?-followed時のみstrip——bare`泳いだっけ`(no?)はっけ自体がquery markerでありstripするとwrite inversion(pinned 97-class)——fixtureで検証。past confirmations無退行確認。
+
 ## 2026-12-17 scan 719-723
 
 scan 719 season/event vocabulary全correct(`山に登った`除く——#1360でclosure)。scan 720 movement verb gap特定(#1360)。scan 721 inverted rewrite targets検証。scan 722 `何曜日に`queryはdate→weekday計算必要でdefer。scan 723 **plan-confirmation systematic gap**: `泳ぐっけ？`/`泳ぐよね？`/`泳ぐかな？`/`泳ぐんでしょ？`が全てfact-shaped denialかfallback——plan parserがconfirmation endingを一切stripしない構造。`泳ぐ予定？`は開通。input-level confirmation strip検討——っけは?-followed限定でwrite inversion pin class回避、battery validation必須。

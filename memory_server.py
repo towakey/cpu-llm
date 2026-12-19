@@ -16117,6 +16117,15 @@ class Handler(BaseHTTPRequestHandler):
                         # already strips these adverbs; the query path never did, so the emphatic
                         # confirmation of an existing memory fell to the fallback
                         c = re.sub(r"^(?:本当に|ほんとに|ホントに)[、]?", "", c)
+                        # confirmation endings (`泳ぐよね？`/`泳ぐかな？`/`泳ぐっけ？`) — scan 723:
+                        # experience parsers strip these internally but the plan parser does not,
+                        # so every confirmation-suffixed plan query fell into the fact path claiming
+                        # ignorance for plans it holds. input-level converges all parsers on the
+                        # forms they already handle. っけ strips only before an explicit question
+                        # mark — bare `泳いだっけ` (no ？ ) owes its query shape to っけ itself, and
+                        # stripping there would invert the recall query into a write (pinned class)
+                        c = re.sub(r"(?:だよね|だよな|よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        c = re.sub(r"っけ(?=[?？]$)", "", c)
                         # inverted wh-queries (`泳いだのどこ？`/`泳いだの誰と？`/`泳いだの何回？`) —
                         # scan 716-717: only inverted いつ was covered (parse_time_query), every other
                         # inverted wh fell into the fact path claiming ignorance for events it holds.

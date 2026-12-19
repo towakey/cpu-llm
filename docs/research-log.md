@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 scan 890記録
+
+ばかりform: object frame(`映画を見てばかりいた`)はte-scan lookahead通過でecho開通、bare intransitiveはwrite honest-None。`食べたまま寝た`/`つけっぱなしで寝た`はwrite正索引するがplain query matcher strictnessでhonest fallback——まま/っぱなし chain entailmentは低頻度でdocumented boundary。battery164 green: game1389 True、false 6環境artifact のみ——#1389正式validate。
+
 ## 2026-12-19 scan 887-889 + battery163経緯
 
 scan 887: object progressive query cross-form(`映画見てた？`over`見ていた`memory)はecho——object pathはmatcher側でcross-form対応済み。bare pathとの非対称はdocumented boundaryのまま。progressive memoryはplan queryに漏れず、逆方向(plain memoryへのprogressive query)もhonest——aspect pin双方向整合。

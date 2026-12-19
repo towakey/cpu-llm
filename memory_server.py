@@ -10564,6 +10564,40 @@ def parse_event_correction(content):
                     dates = sorted(event_date_counts(adjacent))
                     target_date = dates[-1] if dates else None
                     return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
+                # cross-object verb-change correction (`昨日映画を見た` → `いや、本を読んだ` —
+                # the last documented correction corruption class, deferred since #1230):
+                # object differs AND verb differs, so nothing paired anywhere — the original
+                # survived and the input wrote timeless beside it (write-ack lying + date
+                # loss + the retracted assertion still answering queries). the いや prefix is
+                # replacement intent by definition — same license as #1276/#1315. narrowest
+                # safe scope: both sides bare positive non-chain object events, input
+                # timeless, target single-dated, no quantities (theirs is the quantity
+                # machinery's territory). time+adjunct carry over per the #1279 contract;
+                # an input carrying its own adjunct keeps it instead
+                if adj_parts and vo_parts and adj_parts[1] and vo_parts[1]:
+                    xo_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
+                    # quantity anywhere on either side (not just the adjunct slot — pre-object
+                    # inputs like `いや、2時間短篇映画を見た` misparse the quantity out of the
+                    # adjunct position) belongs to the quantity machinery: the wrong-object/
+                    # wrong-action quantity pins of game1054 document coexistence there.
+                    # multi-clause targets (tari/te-chain carry several を) are the chain
+                    # correction arms' territory — a wholesale replacement would drop the
+                    # uncorrected clauses (the game1107 regression)
+                    xo_ok = all((
+                        not event_time_prefix(vo_event),
+                        not event_is_negative(adjacent),
+                        not event_is_negative(vo_event),
+                        "て" not in adjacent and "て" not in vo_event,
+                        adjacent.count("を") == 1,
+                        not re.search(xo_quantity, vo_event),
+                        not re.search(xo_quantity, adjacent),
+                        len(stored_event_dates(adjacent)) == 1,
+                    ))
+                    if xo_ok:
+                        xo_adjunct = vo_parts[0] if vo_parts[0] else (adj_parts[0] or "")
+                        xo_new = event_time_prefix(adjacent) + vo_topic + "を" + xo_adjunct + vo_parts[1]
+                        xo_dates = sorted(event_date_counts(adjacent))
+                        return "event_rewrite", topic_for_event(adjacent) or "", adjacent, xo_new, xo_dates[-1] if xo_dates else None, vo_topic
                 # chain object correction (`昨日映画を見て本を読んだ` → `いや、雑誌を読んだ`):
                 # the standard path never fires — the chain surface doesn't parse into one
                 # object/action pair, so the correction falls to an independent write while the

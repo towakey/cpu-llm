@@ -12381,6 +12381,47 @@ game1316_ok = all((
 assert isinstance(game1316_ok, bool)
 print("game1316_wh_object_followup_ok:", game1316_ok)
 
+
+# #1318: cross-object verb-change correction — the last documented correction corruption
+# class (deferred since #1230). `昨日映画を見た` + `いや、本を読んだ` left the original alive,
+# wrote the correction timeless beside it, and queries still answered the retracted event
+# (triple corruption). the いや prefix is replacement intent by definition (#1276/#1315
+# license); time+adjunct carry over per the #1279 contract. quantity inputs stay with the
+# quantity machinery (game1054 wrong-object contract) and multi-clause targets stay with
+# the chain arms (game1107) — both caught as regressions and pinned here
+import copy as _copy1318
+game1318_saved_index = _copy1318.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、本を読んだ")
+game1318_a = list(srv.experience_index.get("本") or [])
+game1318_a_gone = srv.experience_index.get("映画") or []
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+post("いや、カレーを食べた")
+game1318_b = list(srv.experience_index.get("カレー") or [])
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、母と本を読んだ")
+game1318_c = list(srv.experience_index.get("本") or [])
+srv.experience_index.clear()
+post("昨日長編映画を見た")
+post("いや、2時間短篇映画を見た")
+game1318_d_orig = list(srv.experience_index.get("長編映画") or [])
+game1318_d_new = list(srv.experience_index.get("短篇映画") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1318_saved_index)
+game1318_ok = all((
+    game1318_a == ["昨日本を読んだ"],
+    game1318_a_gone == [],
+    game1318_b == ["昨日カレーを母と食べた"],
+    game1318_c == ["昨日本を母と読んだ"],
+    game1318_d_orig == ["昨日長編映画を見た"],
+    game1318_d_new == ["短篇映画を2時間見た"],
+))
+assert isinstance(game1318_ok, bool)
+print("game1318_cross_object_verb_change_ok:", game1318_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24006,6 +24047,7 @@ result = {
     "game1314_scalar_fact_key_ok": game1314_ok,
     "game1315_bare_adjunct_fix_ok": game1315_ok,
     "game1316_wh_object_followup_ok": game1316_ok,
+    "game1318_cross_object_verb_change_ok": game1318_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

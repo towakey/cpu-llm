@@ -6444,6 +6444,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - scan 544で`何時に？`がdenial——bare_simple lexiconに何時/なんじ追加の1行coverage。probe v5/v6のmulti-primed応答はprobe artifact(discourseとindexの不整合clear)とgray zone(直近event参照は会話的にreasonable)で corruption non-actionableと判断。
 - 検証: probe echo確認。fixtureはgame1316 familyでカバー、軽微なlexicon拡張のためbattery85に委譲。
 
+## 2026-12-19 #1318: cross-object verb-change correction
+
+- 発見: scan 541で再確認——`昨日映画を見た`+`いや、本を読んだ`で原本生存+timeless独立write+retract済みeventがquery回答し続ける**三重corruption**。#1230でdeferされた最後のsystematic correction corruption class。#1054の"wrong object/actionは共存し得るcontract"と緊張関係にあるが、#1276がintransitiveで確立した「いやprefixはreplacement intent」licenseが本件の直接の先行判例——#1054 contractはquantity correction文脈の話で、quantity inputsは引き続きquantity machineryの領分。
+- 設計: narrowest safe scope——両side bare positive非chain object event、input timeless、target single-dated、quantity全位置exclude(pre-object quantityはadjunct slotにparseされないためsurface全体検査——game1054 wrong_object pin両立)、multi-clause target exclude(`を`count——tari chainは`て`を持たないため初版regress、game1107 pin両立)。time+adjunct carry-over(#1279 contract)、input独自adjunct優先。
+- 構造的発見: correction pairingは全branchがsame-topic gate(`vo_topic == topic_for_event`)かcross-topic same-action object_replaceで、object+verb両方が変わる入力は**構造的にどのbranchにも到達不能**だった——#1230の"pairing自体が不発"の正確な机制。
+- 検証: probe全形(t1 replacement+date保持/retract、carry-over、input adjunct優先、same-verb object_replace無傷、chain honest skip、desire/negative/timeless正しく保守)、初版2 regression(game1054/1107)をguard強化で両立、event suite全game既知artifact 4件以外pass、game1318 pin両side。battery86で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

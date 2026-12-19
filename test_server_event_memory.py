@@ -12735,6 +12735,12 @@ print("game1330_evalq_ok:", game1330_evalq_ok)
 print("game1330_evalq_variants_ok:", game1330_evalq_variants_ok)
 print("game1330_evalq_bound_ok:", game1330_evalq_bound_ok)
 
+#1331 eval reversal softening adverb——`いや、実はつまらなかった`coverage化。
+game1331_adj_ok = srv.parse_event_correction("いや、実はつまらなかった") is not None
+game1331_adj_variants_ok = srv.parse_event_correction("いや、正直つまらなかった") is not None and srv.parse_event_correction("いや、本当はつまらなかった") is not None
+print("game1331_adj_ok:", game1331_adj_ok)
+print("game1331_adj_variants_ok:", game1331_adj_variants_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24373,6 +24379,8 @@ result = {
     "game1328_sky_ok": game1328_sky_ok,
     "game1329_transfer_ok": game1329_transfer_ok,
     "game1330_evalq_ok": game1330_evalq_ok,
+    "game1331_adj_ok": game1331_adj_ok,
+    "game1331_adj_variants_ok": game1331_adj_variants_ok,
     "game1330_evalq_variants_ok": game1330_evalq_variants_ok,
     "game1330_evalq_bound_ok": game1330_evalq_bound_ok,
     "game1329_transfer_bound_ok": game1329_transfer_bound_ok,

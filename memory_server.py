@@ -10185,7 +10185,10 @@ def parse_event_correction(content):
     # eval kept echoing. exactly one eval adjective in the write-adjacent event gets rewritten
     # — same slot-rewrite shape as the bare clock/amount corrections. identical adjective is
     # a no-op, non-eval events fall through
-    bare_adj = re.fullmatch(r"(?P<adj>" + EVAL_ADJ_CORRECTION_LEXICON + r")(?:。|$)", raw_rest)
+    # softening adverbs (`いや、実はつまらなかった`/`いや、正直つまらなかった`): hedged
+    # reversals are the natural form of eval correction — unstripped the body misses the
+    # bare-adjective frame and the stale eval keeps echoing (scan 587-588)
+    bare_adj = re.fullmatch(r"(?:実は|実際は?|本当は|正直[は、]?)?(?P<adj>" + EVAL_ADJ_CORRECTION_LEXICON + r")(?:。|$)", raw_rest)
     if bare_adj and DISCOURSE_WRITE_ADJACENT_EVENT:
         bj_event = DISCOURSE_WRITE_ADJACENT_EVENT
         bj_new_adj = bare_adj.group("adj")

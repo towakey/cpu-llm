@@ -6489,6 +6489,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: quantity lexicon family 4箇所に追加(EVENT_QUANTITY_CORE/topic guard×2/quantity_candidates)——unit list分散問題の実例また1件(中央化backlog)。surface verbatim保持+topic stripはたくさんと同contract。favorite`一番好きな`は別pathで無退行(pin確認済み)。
 - 検証: probe両形正索引+query開通+favorite regression無し、event suite既知artifact 4件のみ、game1324。battery90で検証予定。
 
+## 2026-12-17 #1331: eval reversal softening adverb
+
+scan 587-588で発見: eval訂正は`いや、つまらなかった`で正しくfireするが、hedged形`いや、実はつまらなかった`はhonest-None——softening adverb付きがeval reversalの自然形。実装: bare adjective correction regexにoptional lead adverb(実は/実際/本当は/正直)——replacementはcanonical adjectiveのみ使用。e2eでecho更新確認。
+
+scan 587 realistic conversation: bare cancellation(#1326)/stative progressive(#1325)/transfer compound(#1329)/eval query(#1330)が全てe2e開通を確認。
+
 ## 2026-12-17 #1330: bare eval verification query
 
 `面白かった？`がmemory存在時もdenial——write側(#1151)はbare evalをwrite-adjacent topicに帰属するのにquery側は非対称だった。実装: parse_experience_casual_query先頭でcontent-eval adjective queryをwrite-adjacent topicに解決——exclusion設計はwrite側と完全mirror(疲れた/exclamation class除外)。echoはverbatim memoryなのでtruthful。`疲れた？`boundary fixture付き。

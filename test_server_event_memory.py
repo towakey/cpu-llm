@@ -13229,6 +13229,29 @@ game1368_ok = all((
 ))
 print("game1368_bare_verb_object_query_ok:", game1368_ok)
 
+#1369 desire wh-query variants (`何かしたい？`/`明日何したい？`)。
+import copy as _copy1369
+game1369_saved_index = _copy1369.deepcopy(dict(srv.experience_index))
+game1369_saved_knowledge = _copy1369.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("明日泳ぎたい")
+game1369_a = post("何かしたい？")
+game1369_b = post("明日何したい？")
+srv.experience_index.clear()
+game1369_c = post("何かしたい？")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1369_saved_index)
+srv.knowledge_index.clear()
+srv.knowledge_index.update(game1369_saved_knowledge)
+game1369_ok = all((
+    game1369_a.startswith("明日泳ぎたい"),
+    game1369_b.startswith("明日泳ぎたい"),
+    "覚えていません" in game1369_c,
+))
+print("game1369_desire_wh_variants_ok:", game1369_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24882,6 +24905,7 @@ result = {
     "game1366_kana_time_janakute_ok": game1366_ok,
     "game1367_nannichi_fact_query_ok": game1367_ok,
     "game1368_bare_verb_object_query_ok": game1368_ok,
+    "game1369_desire_wh_variants_ok": game1369_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

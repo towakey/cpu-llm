@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1369 desire wh-query variants
+
+scan 765の残件closure——`何かしたい？`が`その希望はまだ覚えていません`false denial、`明日何したい？`がgarbage fallbackだった。DESIRE_QUERY_RE第3alternativeに`(?:が|か)`particle許容とtime-led prefix(明日/来週等)追加——self-contained fullmatch regexで他経路非干渉。absent時truthful denial保持。
+
+scan 766-771健全確認: daypart composite(`昨日の午後`)はpinned rejection設計通り、fact write/query 7/7(好きな食べ物/住所/電話番号/趣味等)、fact訂正は#1366じゃなくてprefix無償composeでretraction正常、overwriteはmulti-value merge(複数嗜好truthful)、object query noise variantsほぼ全開通、movement bare-verb(`行った？`/`帰った？`)はgodan documented limitation、chain te-form query(`食べて寝た`の`食べた？`)はprogressive aspect pin衝突riskでdesign backlog——forward euphony生成設計pathは記録したがpin密度(読んだ/行ったpin 4件)からrisk>value判断。
+
 ## 2026-12-17 #1368 bare-verb object query scan fallback — TOP design backlog closure
 
 documented最大残件のclosure——`食べた？`/`見た？`がobject event memory存在下で`食べの経験はまだ覚えていません`false denialしていた。object eventはobject key(`パン`)に索引されverb stem lookupは常にmiss。index reverse-mapping(godan euphony不可能)を避け**surface substring scan**を採用——ichidan/す-godan stemは過去/否定形にverbatim出現(`食べた`/`話した`/`食べなかった`)し、godan euphony stem(泳ぎ/読み)はmatchせず現行denial維持でzero regression risk。negative memoryはintransitive設計同様negation echo。echo verbatimでtruthful by construction。known edge: `食べたかった`(desire-past)はpositive substring含むrare false positive(documented)。money-amount scanの既存precedent pattern踏襲。

@@ -13703,7 +13703,7 @@ game1386_ok = all((
     game1386_tsuzuke == "昨日泳ぎ続けた。",
     game1386_chain == "昨日映画を見始めて寝た。",
     game1386_chain_final == "昨日映画を見終わって寝た。",
-    "泳" not in game1386_unrelated,
+    "昨日映画を見た" not in game1386_unrelated,
 ))
 
 game1228_ok = all((

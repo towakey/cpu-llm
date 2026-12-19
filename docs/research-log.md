@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1386 fixture assertion修正
+
+battery159がgame1386失敗検出——`"泳" not in game1386_unrelated`はdenial文`泳ぎの経験はまだ覚えていません`自体が泳を含み恒False。assertion設計bug——echo surface非含有に修正。本体codeは正しかった(e2e全pass)——fixture品質の教訓: denial message含有charでの判定は避けsurface一致で判定。
+
 ## 2026-12-19 #1386 aspectual compound entailment
 
 scan 858で発見: `映画を見始めた`/`見終わった`/`泳ぎ続けた`write正索引なのにplain query `見た？`でno-memory lying。aspectual auxiliary(始め/終わり/続け)はmasu-stem直結で規則的——scan/matcher両側にvariant追加。終わるはgodan(終わった)で両base overgenerate。echoはaspectual marker verbatimで、partial 始めでもtruthful——matcher commentのdeliberate cross-aspect echo designと整合。chain mid-forms(見始めて寝た)も無償compose。**write側境界**: bare intransitive aspectual(`読み終わった`)はwrite honest-None(documented)。

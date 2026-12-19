@@ -15314,7 +15314,16 @@ def latest_user_memory_text(messages):
                 if is_correction(content):
                     aspects[:] = [value]
                 elif value not in aspects:
-                    aspects.append(value)
+                    # scalar measurement restatement (`体重は60kg` then `体重は58kg` — scan 524):
+                    # measurement values are inherently scalar — a second measurement of the same
+                    # attribute is an update, never an addition. favorites stay plural-compatible;
+                    # the measurement-unit shape on BOTH sides is the discriminator (money excluded:
+                    # the cost subsystem pins treat amounts as event quantities, not scalar state)
+                    measure_re = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|センチ|度|点|歳)(?:だけ|のみ)?"
+                    if aspects and re.fullmatch(measure_re, value) and all(re.fullmatch(measure_re, a) for a in aspects):
+                        aspects[:] = [value]
+                    else:
+                        aspects.append(value)
                 save_knowledge(knowledge_index)
                 return canonical_fact_text(key, aspects)
             # experiment: queries and noise are not worth memorizing; only fact-shaped content writes memory.
@@ -15351,9 +15360,16 @@ def latest_user_memory_text(messages):
                     if correction:
                         aspects[:] = [value]
                     else:
-                        for piece in split_compound_aspect(value):
-                            if piece not in aspects:
-                                aspects.append(piece)
+                        # scalar measurement restatement (scan 524): same discriminator as the
+                        # favorite path — measurement-unit-shaped values on both sides mean the
+                        # restatement updates the scalar, never adds a second simultaneous value
+                        measure_re = r"[0-9０-９]+(?:\.[0-9０-９]+)?(?:kg|cm|mmHg|キロ|センチ|度|点|歳)(?:だけ|のみ)?"
+                        if aspects and re.fullmatch(measure_re, value) and all(re.fullmatch(measure_re, a) for a in aspects):
+                            aspects[:] = [value]
+                        else:
+                            for piece in split_compound_aspect(value):
+                                if piece not in aspects:
+                                    aspects.append(piece)
                     compound = "と".join(aspects)
                     out.append(f"ユーザー: 好きな{name}は？" + chr(10) + f"応答: {compound}です。◆" + chr(10))
                 save_knowledge(knowledge_index)

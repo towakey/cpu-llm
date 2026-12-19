@@ -6401,6 +6401,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: 意味同一collapse——`ないとダメ`/`なきゃダメ`→ダメ strip、`ねば(ならない|ならん|なりません)?`→`なきゃ`。end-anchoredで`ねばり抜く`compound非衝突、conditional衝突分析済み(godan あ-row+ねばはunambiguously obligation、ichidan ね-stem hiragana形は negligible)。
 - 検証: parse probe(全variant開通、既存なきゃ/買わなきゃ無退行、ねばり抜いた pre-existing None不変——git stash对照確認)、event suite+game1310、battery81で検証予定。
 
+## 2026-12-19 #1311: scalar measurement restatement replacement
+
+- 発見: scan 524で`体重は60kg`+`体重は58kg`が**両方併存**しquery`60kgと58kgです`——additive-fact設計はfavoritesには正しいがmeasurementは本質的にscalarで、同時に2つの体重はありえない。#1023のmeasurement correctionがscalar update semanticsなのと不整合。
+- 設計: measurement-unit形状(kg/cm/mmHg/キロ/センチ/度/点/歳)が新旧両sideで一致するときrestatementsをreplacement化——favorites additive設計は無傷(両side measurement shapeがdiscriminator)。金額はcost subsystem pinのため除外。favorite/generic両write pathにmirror。
+- 検証: probe(体重/身長replacement開通、favorites additive維持、mixed keys独立)、event suite+game1311、battery82で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

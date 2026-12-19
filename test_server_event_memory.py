@@ -12192,6 +12192,32 @@ game1310_ok = all((
 assert isinstance(game1310_ok, bool)
 print("game1310_obligation_register_ok:", game1310_ok)
 
+
+# #1311: scalar measurement restatement — `体重は60kg` then `体重は58kg` stored BOTH
+# (`60kgと58kgです` — scan 524): the additive-fact design is right for favorites but
+# measurements are inherently scalar. measurement-unit shape on both sides discriminates
+import copy as _copy1311
+game1311_saved_index = _copy1311.deepcopy(dict(srv.experience_index))
+game1311_saved_knowledge = _copy1311.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("体重は60kg")
+post("体重は58kg")
+game1311_a = list(srv.knowledge_index.get("体重") or [])
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+post("好きな食べ物はラーメン")
+game1311_b = list(srv.knowledge_index.get("user:食べ物") or srv.knowledge_index.get("食べ物") or [])
+srv.knowledge_index.clear()
+srv.experience_index.update(game1311_saved_index)
+srv.knowledge_index.update(game1311_saved_knowledge)
+game1311_ok = all((
+    game1311_a == ["58kg"],
+    sorted(game1311_b) == ["ラーメン", "寿司"],
+))
+assert isinstance(game1311_ok, bool)
+print("game1311_scalar_measurement_ok:", game1311_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23811,6 +23837,7 @@ result = {
     "game1308_time_verb_correction_ok": game1308_ok,
     "game1309_gu_contraction_ok": game1309_ok,
     "game1310_obligation_register_ok": game1310_ok,
+    "game1311_scalar_measurement_ok": game1311_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

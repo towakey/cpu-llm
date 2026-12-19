@@ -11756,6 +11756,123 @@ game1293_ok = all((
 assert isinstance(game1293_ok, bool)
 print("game1293_timed_desire_cancellation_ok:", game1293_ok)
 
+# #1294: obligation release bare+variant — `歩かなくてよくなった` acked but the obligation
+# survived (scan 476 ack-without-effect). two gaps: the release regex required an object
+# capture (bare intransitive releases never matched at all — even `泳がなくていい` was dead),
+# and the stem lexicon/よくなった variant were missing
+import copy as _copy1294
+game1294_saved_index = _copy1294.deepcopy(dict(srv.experience_index))
+game1294_saved_knowledge = _copy1294.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("歩かなきゃ")
+post("歩かなくてよくなった")
+game1294_a = srv.experience_index.get("歩き")
+srv.experience_index.clear()
+post("牛乳を買わなきゃ")
+post("牛乳買わなくていい")
+game1294_b = srv.experience_index.get("牛乳")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1294_saved_index)
+srv.knowledge_index.update(game1294_saved_knowledge)
+game1294_ok = all((
+    not game1294_a,
+    not game1294_b,
+))
+assert isinstance(game1294_ok, bool)
+print("game1294_obligation_release_ok:", game1294_ok)
+
+# #1295: fact verification query repair — `XはYだっけ？` had TWO compounding bugs: the
+# regex left `だっけ` inside the value capture so even correct-value verification answered
+# いいえ (a lying inversion), and favorite keys never matched because facts live under
+# user_fact_key while verification looked up the bare name — every favorite verification
+# fell through unanswered (scan 477)
+import copy as _copy1295
+game1295_saved_index = _copy1295.deepcopy(dict(srv.experience_index))
+game1295_saved_knowledge = _copy1295.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+game1295_a = post("好きな食べ物は寿司だっけ？")
+game1295_b = post("好きな食べ物はラーメンだっけ？")
+srv.knowledge_index.clear()
+post("誕生日は3月15日")
+game1295_c = post("誕生日は3月15日だっけ？")
+game1295_d = post("誕生日は4月1日だっけ？")
+srv.experience_index.clear()
+post("昨日映画を見た")
+game1295_e = post("映画を見たっけ？")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1295_saved_index)
+srv.knowledge_index.update(game1295_saved_knowledge)
+game1295_ok = all((
+    game1295_a.startswith("はい"),
+    game1295_b.startswith("いいえ") and "寿司" in game1295_b and "user:" not in game1295_b,
+    game1295_c.startswith("はい"),
+    game1295_d.startswith("いいえ") and "3月15日" in game1295_d,
+    "映画" in game1295_e,
+))
+assert isinstance(game1295_ok, bool)
+print("game1295_fact_verification_ok:", game1295_ok)
+
+# #1296: copula-less bare fact correction — `いや、赤` after `好きな色は青` was ignored
+# (scan 478 correction-ack-without-effect): parse_bare_favorite_correction required a copula
+# (だった/だ/です). copula optional + verb-ending exclusion keeps event corrections safe
+import copy as _copy1296
+game1296_saved_index = _copy1296.deepcopy(dict(srv.experience_index))
+game1296_saved_knowledge = _copy1296.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("好きな色は青")
+post("いや、赤")
+game1296_a = srv.knowledge_index.get("user:色")
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+post("昨日泳いだ")
+post("いや、走った")
+game1296_b = srv.experience_index.get("走り")
+game1296_c = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1296_saved_index)
+srv.knowledge_index.update(game1296_saved_knowledge)
+game1296_ok = all((
+    game1296_a == ["赤"],
+    game1296_b == ["昨日走った"],
+    game1296_c in (None, []),
+))
+assert isinstance(game1296_ok, bool)
+print("game1296_bare_fact_correction_ok:", game1296_ok)
+
+# #1297: fact replacement preemption — `いや、寿司じゃなくてうどん` after multi-value fact
+# stored the whole surface `寿司じゃなくてうどん` as ONE garbage value (scan 479): the bare
+# favorite arm matched before the replacement arm. reordered: specific before general
+import copy as _copy1297
+game1297_saved_index = _copy1297.deepcopy(dict(srv.experience_index))
+game1297_saved_knowledge = _copy1297.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("好きな食べ物は寿司")
+post("好きな食べ物はラーメン")
+post("いや、寿司じゃなくてうどん")
+game1297_a = srv.knowledge_index.get("user:食べ物")
+srv.knowledge_index.clear()
+post("好きな色は青")
+post("いや、赤")
+game1297_b = srv.knowledge_index.get("user:色")
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1297_saved_index)
+srv.knowledge_index.update(game1297_saved_knowledge)
+game1297_ok = all((
+    sorted(game1297_a or []) == ["うどん", "ラーメン"],
+    game1297_b == ["赤"],
+))
+assert isinstance(game1297_ok, bool)
+print("game1297_fact_replacement_preemption_ok:", game1297_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23359,6 +23476,10 @@ result = {
     "game1291_nakya_stem_correction_ok": game1291_ok,
     "game1292_desire_listing_query_ok": game1292_ok,
     "game1293_timed_desire_cancellation_ok": game1293_ok,
+    "game1294_obligation_release_ok": game1294_ok,
+    "game1295_fact_verification_ok": game1295_ok,
+    "game1296_bare_fact_correction_ok": game1296_ok,
+    "game1297_fact_replacement_preemption_ok": game1297_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

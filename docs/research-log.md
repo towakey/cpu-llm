@@ -6287,6 +6287,34 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2184+game1293、battery70 green(Saturday artifact除く)。ambiguous multi-wishはexactly-one gateで安全側。
 - 境界: obligation release(`歩かなくてよくなった`)はack-without-effectで残件——次scan候補。
 
+## 2026-12-19 #1294: obligation release bare+variant
+
+- 発見: scan 476で`歩かなくてよくなった`がack-without-effect——release regexがobject capture必須でbare intransitive releaseは構造的に一切matchしない(`泳がなくていい`すらdeadだったpre-existing gap)。stem lexicon非同期+よくなった variant欠落も。
+- 設計: object optional化+bare時はnegative stem自体を照合keyに。exactly-one gateは既存。
+- 検証: event suite 2185+game1294、battery71 green(Saturday artifact除く)。
+- 境界: obligation lifecycleはwrite/query/correction/cancellation/completion supersede/release全方向closure。
+
+## 2026-12-19 #1295: fact verification query repair
+
+- 発見: scan 477でfact verification query(`XはYだっけ？`)の二重corruption——(1)regexが`だっけ`をvalue captureに残すため**正しい値の検証すらいいえと答えるlying inversion**、(2)favorite keyは`user:`prefixつきで保存されるのにbare名でlookupし全てunanswered。`user:`prefixがanswer surfaceに漏れる第三の問題も。
+- 設計: regexに`だっけ`ender追加、key resolutionでuser_fact_key経由、favorite keyは`好きな`render復元。episodic っけ(`映画を見たっけ`)は`は`を持たないので無衝突。
+- 検証: event suite 2186+game1295(肯定/否定/favorite/non-favorite/episodic共存)、battery71 green。
+- 教訓: verification machineryの正負両極をprobeする際は**正しい値での肯定応答**を必ず確認——否定だけ見るとvalue-capture corruptionを見逃す。
+
+## 2026-12-19 #1296: copula-less bare fact correction
+
+- 発見: scan 478で`好きな色は青`+`いや、赤`がcorruption——correction無視で青が残る(correction-ack-without-effect)。parse_bare_favorite_correctionはcopula(だった/だ/です)必須で、copula-less bare valueはmatchしなかった。
+- 設計: copula optional化+verb-ending(past/negative/desire等)除外——event correction armsのpreemptionを構造回避(bare favorite parseはevent correctionより上流)。
+- 検証: event suite 2187+game1296(fact置換+event correction非侵蝕)、battery72で検証予定。
+- 境界: DISCOURSE_LAST_FAVORITE_KEYはwrite時設定でrecency tracking無し——eventを挟んだ後のbare訂正はstale anaphoraの可能性(copula形と同じ既存限界)。
+
+## 2026-12-19 #1297: fact replacement preemption
+
+- 発見: scan 479でmulti-value fact partial correction(`好きな食べ物は寿司`+`ラーメン`追加後に`いや、寿司じゃなくてうどん`)が**surface全体`寿司じゃなくてうどん`を1つのgarbage fact valueとして保存**——bare favorite armがreplacement armより先にmatchするpreemption。replacement機構自体は正しく存在した。
+- 設計: reorder——strictly specific(replacement)をgeneral(bare)より先に。correction-ecosystem preemption classの第4例目。
+- 検証: event suite 2188+game1297(partial replacement+bare共存)、battery72で検証予定。
+- 教訓(memory既記録に追加): correction arm追加時は**既存armとのmatch priority順序**を必ず確認——特にbare/anaphora系は広くmatchするため後方配置が原則。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

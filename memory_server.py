@@ -9056,9 +9056,11 @@ def parse_event_cancellation(content):
     # release vocabulary — the speaker states the pending task is void, so the obligation
     # memory is stale the moment it is uttered. negative stems mirror the nakya write frame;
     # candidates are obligation surfaces only (a desire is never released this way)
-    release_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら)なくていい(?:よね|よ|ね)?(?:。|$)", normalized)
+    release_cancel = re.fullmatch(r"(?:(?:もう|やっぱり|やっぱ|やはり)[、]?)?(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が)?)?(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら|歩か|休ま|笑わ|泣か|働か|座ら|立た|遊ば)(?:なくていい|なくてよくなった|なくなった)(?:よね|よ|ね)?(?:。|$)", normalized)
     if release_cancel:
-        release_obj = strip_cancel_obj(release_cancel.group("object"))
+        # bare intransitive releases (`泳がなくていい`) have no object — the negative stem
+        # itself is the match key; object releases keep the object scope
+        release_obj = strip_cancel_obj(release_cancel.group("object")) or release_cancel.group("stem")
         candidates = []
         for candidate_topic, events in experience_index.items():
             if candidate_topic.startswith("__"):
@@ -9265,10 +9267,15 @@ def parse_bare_favorite_correction(content):
     prefix = CORRECTION_PREFIX_RE.match(correction_input)
     if not prefix:
         return None
-    bare = re.fullmatch(r"(?P<value>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です|だよ|なんだ|なの)[。]?", prefix.group("rest").strip())
+    bare = re.fullmatch(r"(?P<value>[^をはがにへ？\s、。]{1,10}?)(?P<copula>だった|だ|です|だよ|なんだ|なの)?[。]?", prefix.group("rest").strip())
     if not bare:
         return None
     value = bare.group("value")
+    # copula-less bare values (`いや、赤`) must not look like verb/event corrections —
+    # past/negative/desire enders belong to the event-correction arms downstream, and this
+    # parse runs BEFORE them in the memory-text flow
+    if not bare.group("copula") and re.search(r"(?:た|だ|ました|ない|ません|たい|なきゃ|ないと|てる|ている|よう|る)$", value):
+        return None
     if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") or re.search(EVENT_TIME_PATTERN, value):
         return None
     return DISCOURSE_LAST_FAVORITE_KEY, value
@@ -14768,7 +14775,7 @@ FACT_QUERY_RE = re.compile(
 FACT_FORGET_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:のこと|について)(?:は)?忘れて(?:ください)?[。]?$")
 
 
-FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:です)?(?:か|の)?[?？]$")
+FACT_VERIFICATION_RE = re.compile(r"^(?P<name>[^は？\s、。]{1,15})(?:は|って)(?P<value>[^は？。]{1,30}?)(?:だっけ|だったっけ)?(?:です)?(?:か|の)?[?？]$")
 VERIFICATION_INTERROGATIVE_RE = re.compile(r"何|なに|なん|どこ|いつ|どう|どんな|誰")
 
 
@@ -14873,18 +14880,21 @@ def latest_user_memory_text(messages):
                 for cancel_event in cancel_events:
                     delete_experience_event(topic_for_event(cancel_event) or cancel_topic, cancel_event, cancel_date)
                 return ""
-            bare_favorite = parse_bare_favorite_correction(content)
-            if bare_favorite:
-                bare_key, bare_value = bare_favorite
-                knowledge_index.setdefault(bare_key, [])[:] = [bare_value]
-                save_knowledge(knowledge_index)
-                return ""
+            # replacement BEFORE bare favorite correction: `いや、寿司じゃなくてうどん` matches
+            # the bare arm as one garbage value (`寿司じゃなくてうどん`) when the favorite key
+            # is live — the replacement arm is strictly more specific (partial aspect swap)
             fact_replacement = parse_fact_replacement(content)
             if fact_replacement:
                 replace_key, replace_old, replace_new = fact_replacement
                 aspects = knowledge_index.get(replace_key, [])
                 if replace_old in aspects:
                     aspects[aspects.index(replace_old)] = replace_new
+                save_knowledge(knowledge_index)
+                return ""
+            bare_favorite = parse_bare_favorite_correction(content)
+            if bare_favorite:
+                bare_key, bare_value = bare_favorite
+                knowledge_index.setdefault(bare_key, [])[:] = [bare_value]
                 save_knowledge(knowledge_index)
                 return ""
             fact_retraction = parse_fact_retraction(content)
@@ -15499,12 +15509,20 @@ class Handler(BaseHTTPRequestHandler):
                         if fv and not VERIFICATION_INTERROGATIVE_RE.search(fv.group("value")):
                             fv_key = fv.group("name")
                             fv_value = re.sub(r"です$", "", fv.group("value"))
+                            # favorite facts are stored under user_fact_key(bare) (`好きな食べ物` →
+                            # `user:食べ物`) — resolve the stored key before the membership test;
+                            # without this every favorite verification fell through unanswered
+                            if fv_key.startswith("好きな"):
+                                fv_key = user_fact_key(fv_key[len("好きな"):])
+                            elif fv_key not in knowledge_index and user_fact_key(fv_key) in knowledge_index:
+                                fv_key = user_fact_key(fv_key)
                             if fv_key in knowledge_index:
                                 fv_aspects = knowledge_index[fv_key]
                                 if fv_value in fv_aspects:
                                     fv_answer = "はい、そうです。"
                                 else:
-                                    fv_answer = "いいえ。" + fv_key + "は" + "と".join(fv_aspects) + "です。"
+                                    fv_display = ("好きな" + fv_key[len("user:"):]) if fv_key.startswith("user:") else fv_key
+                                    fv_answer = "いいえ。" + fv_display + "は" + "と".join(fv_aspects) + "です。"
                             elif fv_value in ("好き", "大好き", "嫌い", "苦手"):
                                 # inverse preference verification `パクチーは好き？`: the fact lives on the
                                 # preference key (`嫌いな食べ物`), not the food — scan aspect membership.

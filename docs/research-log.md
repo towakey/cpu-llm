@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1382 year-less absolute-date yes/no queries
+
+scan 846の最重要件: `12月15日に映画を見た`write後、**verbatim repeat**`12月15日に見た？`すらhonest fallback——exact-date yes/no query構造gap。decisive test(write=4日前/query=absolute)でquery側確定し、dispatch archaeologyでroot特定: parse/matcher/date arithmetic全て正常だが`future_time_past_tense_query`guardが`is_strictly_future_write_time`のwrite向け分類(全absolute dateをstrictly-future扱い)をqueryに適用し早期reject。year-less dateはpast-or-future ambiguous——pinned weekday arm(game1005金曜日)と同じbenefit-of-doubt設計で整合。year-specifiedはstrict維持。chain/object/wrong-date/guard全compose確認。time-frame listingは以前から開通していたためyes/noのみのgapだった。
+
+scan 847補足: `見ずにパンを食べた`object-main-clause subordinate chain writeはhonest-None——nagara object-mainと同じdocumented family。
+
 ## 2026-12-19 #1381-fix compound-collision boundary guard (pin lesson 21)
 
 battery153がgame1000 regression検出——#1381のendswith acceptanceがbare suffix matchでcompound collision(`思い出す`は出すで終わる——pinned compound guard違反)。日本語にword boundaryは無いためclause boundary(て/で/に)前置要件で両立——chain最終clauseは必ずchain marker後に来る。pin lesson 21: endswithのsurface matchはcompound動詞衝突が既知リスク——extraction系が素のendswithを避けてきた理由。思い出す/思い当たる/乗り出す等suffix-sharing compoundはopen class。

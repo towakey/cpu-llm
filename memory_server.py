@@ -13621,6 +13621,14 @@ def future_time_past_tense_query(content):
     time_lead = re.match(EVENT_TIME_PATTERN, content.strip())
     if not time_lead or not is_strictly_future_write_time(time_lead.group(0)):
         return False
+    # year-less absolute dates (`12月15日に見た？`) are past-or-future ambiguous — the write-side
+    # strict-future classification exists for plan writes, but a past-tense QUERY about a calendar
+    # date is a normal recall question (scan 846: even a verbatim repeat of the write denied —
+    # the guard ate the query before any matcher). same benefit-of-doubt as the pinned weekday
+    # arm (game1005 金曜日); date arithmetic downstream filters truthfully. year-specified dates
+    # stay strict — `2027年12月15日に見た？` is a genuine contradiction
+    if re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日(?:に)?", time_lead.group(0)):
+        return False
     # `明日用の/明日の` makes 明日 adnominal ("for tomorrow"), not the event time
     if content.strip()[time_lead.end():].startswith(("用", "の")):
         return False

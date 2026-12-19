@@ -13566,6 +13566,33 @@ game1381_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1381_saved_index)
 
+# game1382: year-less absolute-date yes/no queries — `12月15日に見た？` was eaten by the
+# future-past-tense guard (strict-future write classification applied to queries), denying
+# even a verbatim repeat of the write. year-less dates are past-or-future ambiguous — same
+# benefit-of-doubt as the pinned weekday arm (game1005). wrong dates stay honest, the
+# 明日-past-tense guard stays intact, chains compose
+import copy as _copy1382
+game1382_saved_index = _copy1382.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("12月15日に映画を見た")
+game1382_verbatim = post("12月15日に見た？")
+game1382_wrongdate = post("12月10日に見た？")
+game1382_object = post("12月15日に映画を見た？")
+game1382_future_guard = post("明日見た？")
+srv.experience_index.clear()
+post("12月15日に映画を見て寝た")
+game1382_chain = post("12月15日に見た？")
+srv.experience_index.clear()
+game1382_ok = all((
+    game1382_verbatim.endswith("映画を見た。"),
+    game1382_wrongdate.startswith("すみません"),
+    game1382_object.endswith("映画を見た。"),
+    game1382_future_guard.startswith("すみません"),
+    game1382_chain == "4日前映画を見て寝た。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1382_saved_index)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25232,6 +25259,7 @@ result = {
     "game1379_chain_date_verification_ok": game1379_ok,
     "game1380_negative_chain_echo_parity_ok": game1380_ok,
     "game1381_future_chain_entailment_ok": game1381_ok,
+    "game1382_absolute_date_query_ok": game1382_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -22,9 +22,9 @@
 - #1306: daypart connector形——`昨日の夜映画を見た`coverage化(day-scope canonical化設計に整合)。ai-chat #1306/id1191
 - backlog: week-scope plan query partial recall——`今週の予定は？`が範囲内plan 2件中1件のみ返す(scan 571-w1)。`予定を全部教えて`は全件正解で機構は存在、week-scope queryの集約が不足——incomplete recallは軽度のtruthfulness問題
 - backlog: future-plan when-query false denial——`映画いつ見るの？`(non-past infix when-query)はline 14464/14530で"episodic when-queries are past-oriented"と意図的shadowingされるが、受け皿の"other paths"が実在せずplan存在時にfalse denial(scan 571-pq3)。timeless future parse(`映画を見る`)自体もunsupportedで、解決はfuture-plan query machinery設計込みのdesign級。pin`noise_substring_unknown_answer`(猫はいつ来る？unknown時honest)と整合する拡張は可能
-- #1327: tense-coherence guard——future plan+past-tense訂正のincoherent rewrite(`明日本を読んだ`)を中央guardで遮断。ai-chat idXXX
-- #1326: bare cancellation write-ack lying closure——`キャンセルした`/`やめた`のadjacency resolution+write path guard。ai-chat idXXX
-- #1325: stable-state progressive(`猫を飼ってる`/`東京に住んでる`)——curated state verb(飼/住/働/通/持/知)write coverage化。transient activity progressive(`映画を見てる`)はstale echo truthfulness設計で意図的closed。wo-drop rewrite経由のcross-regression(で/とcharset)をprobe検出し修正済み。ai-chat idXXX
+- #1327: tense-coherence guard——future plan+past-tense訂正のincoherent rewrite遮断。ai-chat id1200
+- #1326: bare cancellation write-ack lying closure。ai-chat id1200
+- #1325: stable-state progressive write coverage化(curated state verb)。transient activity progressiveはstale echo truthfulness設計で意図的closed。ai-chat id1200
 - #1324: degree adverb`一番`——`昨日一番泳いだ`のjunk surface corruptionをlexicon拡張でclosure(backlog消化)。ai-chat id1199
 - #1323: demonstrative deletion——`あれは嘘`/`それ違う`の撤回形非対称をclosure。ai-chat id1199
 - #1322: generic obligation verb-change訂正——#1321と同型のobligation空間closure。ai-chat #1321/#1322/id1198

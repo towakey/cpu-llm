@@ -10475,6 +10475,29 @@ def parse_event_correction(content):
                     xi_dates = sorted(event_date_counts(it_adjacent))
                     xi_new = xi_adj_time + (xi_parts[0] or "") + xi_input_rest
                     return "event_rewrite", xi_obj, it_adjacent, xi_new, xi_dates[-1] if xi_dates else None, it_topic
+            # movement→intransitive (`昨日計測館に行った` → `いや、泳いだ` — scan 547 m1) and
+            # intransitive→movement (`昨日泳いだ` → `いや、計測館に行った` — m3): cross-frame
+            # verb-changes carry the same replacement license — the original survived and the
+            # input wrote timeless beside it in both directions. companion-only carry-over:
+            # places/destinations are frame-specific and don't transfer across activities
+            xm_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
+            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1 and not re.search(xm_quantity, it_adjacent):
+                xm_obj = topic_for_event(it_adjacent) or ""
+                xm_parts = movement_event_action_parts(xm_obj, it_adjacent)
+                if xm_parts and xm_parts[1] and len(xm_obj) >= 2:
+                    xm_adj_time = event_time_prefix(it_adjacent)
+                    xm_dates = sorted(event_date_counts(it_adjacent))
+                    xm_new = xm_adj_time + (xm_parts[0] or "") + xi_input_rest
+                    return "event_rewrite", xm_obj, it_adjacent, xm_new, xm_dates[-1] if xm_dates else None, it_topic
+            xm_in_parts = movement_event_action_parts(it_topic, it_event) if len(it_topic or "") >= 2 else None
+            if xm_in_parts and xm_in_parts[1] and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1 and not re.search(xm_quantity, it_adjacent):
+                xn_obj = topic_for_event(it_adjacent) or ""
+                xn_parts = intransitive_event_action_parts(xn_obj, it_adjacent)
+                if xn_parts and xn_parts[1]:
+                    xn_adj_time = event_time_prefix(it_adjacent)
+                    xn_dates = sorted(event_date_counts(it_adjacent))
+                    xn_new = xn_adj_time + (xn_parts[0] or "") + it_event
+                    return "event_rewrite", xn_obj, it_adjacent, xn_new, xn_dates[-1] if xn_dates else None, it_topic
             # intransitive verb-change correction (`昨日泳いだ` → `いや、走った`): the input
             # indexes under its own stem topic (走り) where no candidate exists, while the
             # retracted assertion lives under the original stem (泳ぎ) — correction-ack
@@ -10577,6 +10600,21 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, chain_adj_new, target_date, None
+            # object-input × movement-target verb-change (`昨日計測館に行った` → `いや、本を
+            # 読んだ` — scan 547 m2): the cross-topic branches all require を in the target,
+            # so movement targets structurally unreachable — same triple corruption, same
+            # replacement license. companion-only carry-over; destination stays retracted
+            if "を" not in adjacent and "て" not in adjacent and not event_is_negative(adjacent) and not event_is_negative(vo_event) and not event_time_prefix(vo_event) and len(stored_event_dates(adjacent)) == 1:
+                mv2_obj = topic_for_event(adjacent) or ""
+                mv2_parts = movement_event_action_parts(mv2_obj, adjacent) if len(mv2_obj) >= 2 else None
+                mv2_in_parts = object_event_action_parts(vo_topic, vo_event)
+                mv2_qty = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
+                if mv2_parts and mv2_parts[1] and mv2_in_parts and mv2_in_parts[1] and not re.search(mv2_qty, vo_event) and not re.search(mv2_qty, adjacent) and adjacent.count("に") == 1:
+                    mv2_adj_time = event_time_prefix(adjacent)
+                    mv2_adjunct = mv2_in_parts[0] if mv2_in_parts[0] else (mv2_parts[0] or "")
+                    mv2_new = mv2_adj_time + vo_topic + "を" + mv2_adjunct + mv2_in_parts[1]
+                    mv2_dates = sorted(event_date_counts(adjacent))
+                    return "event_rewrite", mv2_obj, adjacent, mv2_new, mv2_dates[-1] if mv2_dates else None, vo_topic
             if "を" in adjacent and vo_topic != topic_for_event(adjacent):
                 adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                 vo_parts = object_event_action_parts(vo_topic, vo_event)

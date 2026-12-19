@@ -6458,6 +6458,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 設計: sibling armとして配置(intransitive gateの外)。narrowest scope: input bare action/timeless/quantity無し、target positive非chain object event single-dated、verb相違。adjunct carry-over(#1279 contract)。
 - 検証: probe全形(x4 replacement+date保持、carry-over、intr-intr/cross-object無退行、count訂正無傷)、event suite既知artifact 4件のみ、game1319(count interaction pin込み)。battery87で検証予定。
 
+## 2026-12-19 #1320: cross-frame verb-change matrix completion
+
+- 発見: scan 547——movement frame絡みのverb-change全方向(m1 movement→intransitive/m2 movement→object/m3 intransitive→movement)が同じtriple corruption。cross-topic branchは全て`を`in targetを要求しmovement targetは構造的に到達不能、movement inputはintransitive blockに落ちるがtarget検出がobject-onlyだった。
+- 設計: replacement licenseはframe非依存で同一。carry-overはcompanionのみ——place/destinationはframe固有で活動を跨がない(設計判断を明記)。movement verb inventoryはMOVEMENT_VERB_PAST既存lexicon使用でdouble-countリスク無し。
+- これでverb-change correction matrixは全frame pair(object/intransitive/movement×同)でclosure——#1230 deferの最終残件。
+- 検証: probe m1/m2/m3全 replacement+date保持+retract正動作、event suite既知artifact 4件のみ、game1320。battery88で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

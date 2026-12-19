@@ -12455,6 +12455,40 @@ game1319_ok = all((
 assert isinstance(game1319_ok, bool)
 print("game1319_object_to_intransitive_verbchange_ok:", game1319_ok)
 
+
+# #1320: cross-frame verb-change matrix completion — movement targets/inputs were
+# structurally unreachable in both directions (scan 547): movement→intransitive,
+# movement→object, intransitive→movement all left the original alive and wrote the
+# correction timeless beside it. same replacement license; companion-only carry-over
+# (places/destinations are frame-specific and don't transfer across activities)
+import copy as _copy1320
+game1320_saved_index = _copy1320.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日計測館に行った")
+post("いや、泳いだ")
+game1320_a = list(srv.experience_index.get("泳ぎ") or [])
+game1320_a_gone = srv.experience_index.get("計測館") or []
+srv.experience_index.clear()
+post("昨日計測館に行った")
+post("いや、本を読んだ")
+game1320_b = list(srv.experience_index.get("本") or [])
+srv.experience_index.clear()
+post("昨日泳いだ")
+post("いや、計測館に行った")
+game1320_c = list(srv.experience_index.get("計測館") or [])
+game1320_c_gone = srv.experience_index.get("泳ぎ") or []
+srv.experience_index.clear()
+srv.experience_index.update(game1320_saved_index)
+game1320_ok = all((
+    game1320_a == ["昨日泳いだ"],
+    game1320_a_gone == [],
+    game1320_b == ["昨日本を読んだ"],
+    game1320_c == ["昨日計測館に行った"],
+    game1320_c_gone == [],
+))
+assert isinstance(game1320_ok, bool)
+print("game1320_cross_frame_verbchange_ok:", game1320_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24082,6 +24116,7 @@ result = {
     "game1316_wh_object_followup_ok": game1316_ok,
     "game1318_cross_object_verb_change_ok": game1318_ok,
     "game1319_object_to_intransitive_verbchange_ok": game1319_ok,
+    "game1320_cross_frame_verbchange_ok": game1320_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

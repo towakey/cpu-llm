@@ -6465,6 +6465,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - これでverb-change correction matrixは全frame pair(object/intransitive/movement×同)でclosure——#1230 deferの最終残件。
 - 検証: probe m1/m2/m3全 replacement+date保持+retract正動作、event suite既知artifact 4件のみ、game1320。battery88で検証予定。
 
+## 2026-12-19 #1321: generic desire verb-change correction
+
+- 発見: scan 548 dv1-dv3——desire訂正でverb変更またはobject/intransitive境界を跨ぐと両方のwishが併存(desire-spaceのverb-change class)。same-verb object arm/bare armは自frame shape内でのみpair。
+- 設計: desireはdate/polarity/quantity構造を持たないためdesire-to-desire replacementはprefix下で無暧昧——generic armをprefix直後に配置し全frame shapeを1箇所でcover。plain surface swap+rekey。既存specific armsと意味論同一で無退行(dv4/dv5確認)。
+- 検証: probe全形、event suite既知artifact 4件のみ、game1321。battery89で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

@@ -9542,6 +9542,26 @@ def parse_event_correction(content):
     # stripping exposes the bare correction (`パスタだった`) — otherwise the replacement shape
     # consumes `そう` as an object and acks without effect
     raw_rest = re.sub(r"^そう(?:なん|ん)?じゃなくて[、]?", "", raw_rest)
+    # generic desire verb-change correction (scan 548 dv1-dv3): the same-verb object-desire
+    # and bare-desire arms pair within their own frame shapes, but a desire correction whose
+    # VERB changes — or that crosses the object/intransitive boundary — never paired anywhere
+    # and both wishes coexisted (correction-ack without effect, the desire-space instance of
+    # the verb-change class). desires carry no dates and no polarity/quantity structure, so
+    # desire-to-desire replacement with a different surface is unambiguous under the prefix:
+    # plain surface swap + rekey, same discipline as the existing desire arms
+    dv_input = re.fullmatch(r"(?:[^をはがにへ、。]{1,12}を)?[^をはがにへでとて、。]{1,10}たい(?:なあ?)?", raw_rest)
+    if dv_input and not event_time_prefix(raw_rest):
+        dv_adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+        dv_adj_time = event_time_prefix(dv_adjacent) if dv_adjacent else ""
+        dv_adj_rest = dv_adjacent[len(dv_adj_time):] if dv_adj_time and dv_adjacent else (dv_adjacent or "")
+        if dv_adjacent and re.fullmatch(r"(?:[^をはがにへ、。]{1,12}を)?[^をはがにへでとて、。]{1,10}たい(?:なあ?)?", dv_adj_rest or "") and dv_adj_rest != raw_rest:
+            dv_adj_topic = topic_for_event(dv_adjacent) or next((bt for bt, bev in experience_index.items() if not bt.startswith("__") and isinstance(bev, list) and dv_adjacent in bev), "")
+            dv_in_topic = None
+            dv_in_parsed = parse_event_write(raw_rest)
+            if dv_in_parsed:
+                dv_in_topic = dv_in_parsed[0]
+            if dv_adj_topic and dv_in_topic:
+                return "event_rewrite", dv_adj_topic, dv_adjacent, dv_adj_time + raw_rest, None, dv_in_topic
     # freq correction (`いや、毎朝走った` after `毎日走った`): the frequency word sits in the
     # time-like leading slot of a habitual surface, so a correction carrying a different
     # freq with an identical body is a freq substitution — without this the input fell

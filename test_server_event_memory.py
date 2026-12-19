@@ -12489,6 +12489,41 @@ game1320_ok = all((
 assert isinstance(game1320_ok, bool)
 print("game1320_cross_frame_verbchange_ok:", game1320_ok)
 
+
+# #1321: generic desire verb-change correction — the same-verb object-desire and
+# bare-desire arms paired within their own frame shapes, but a desire correction whose
+# VERB changes or that crosses the object/intransitive boundary never paired anywhere
+# and both wishes coexisted (scan 548 dv1-dv3, the desire-space instance of the
+# verb-change class). desires carry no dates/polarity/quantity, so desire-to-desire
+# replacement under the prefix is unambiguous: plain surface swap + rekey
+import copy as _copy1321
+game1321_saved_index = _copy1321.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("映画を見たい")
+post("いや、本を読みたい")
+game1321_a = list(srv.experience_index.get("本") or [])
+game1321_a_gone = srv.experience_index.get("映画") or []
+srv.experience_index.clear()
+post("泳ぎたい")
+post("いや、映画を見たい")
+game1321_b = list(srv.experience_index.get("映画") or [])
+game1321_b_gone = srv.experience_index.get("泳ぎ") or []
+srv.experience_index.clear()
+post("映画を見たい")
+post("いや、泳ぎたい")
+game1321_c = list(srv.experience_index.get("泳ぎ") or [])
+srv.experience_index.clear()
+srv.experience_index.update(game1321_saved_index)
+game1321_ok = all((
+    game1321_a == ["本を読みたい"],
+    game1321_a_gone == [],
+    game1321_b == ["映画を見たい"],
+    game1321_b_gone == [],
+    game1321_c == ["泳ぎたい"],
+))
+assert isinstance(game1321_ok, bool)
+print("game1321_desire_verbchange_ok:", game1321_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -24117,6 +24152,7 @@ result = {
     "game1318_cross_object_verb_change_ok": game1318_ok,
     "game1319_object_to_intransitive_verbchange_ok": game1319_ok,
     "game1320_cross_frame_verbchange_ok": game1320_ok,
+    "game1321_desire_verbchange_ok": game1321_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

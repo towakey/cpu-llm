@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1391 bare stem-compound corruption closure
+
+scan matrix probeで発見: activity_compound_guard(line 4805)が12stem×忘れ/直し/抜き/切りtailのみで、**やり/食べ/見/寝/買い/作り/使い stemと間違えtail全体が未カバー**——`やり忘れた`→`昨日やりを忘れた`、`食べ間違えた`→`昨日食べを間違えた`のsystematic nonsense surface write-ack corruption(忘れ=non-occurrence/間違え=意味変更でpin rationale game838/841と同じクラス)。guard stem/tail拡張でhonest-None化。object-led compound(`映画見忘れた`)はguard anchorがinput先頭なので無傷、傘忘れた/電気消し忘れた等true-object coverage全維持。
+
 ## 2026-12-19 scan 910-915記録
 
 scan 910-911: chain cross-product(quantity/companion/solo/place/subject/habitual)全正解かpinned(`昨日も`time+も additive pinned rejection整合)/honest境界。scan 912-913: eval family全開通——eval訂正polarity reversal(`面白かった`+`いや、つまらなかった`)でreplace+双方向query正解、negative eval compose。scan 914: weather/occurrence——`雨降った？`echo、bare verb occurrence query(`降った？`)はmatcher strictness境界、`風が強かった`write coverage gap。scan 915: query variation 9/10開通——`見たんだ？`explanatory-んだ query formのみhonest境界(低頻度、pin lesson 17 morphology risk でstrip非実装)。**scan program完全収束——全veinがcorrect/pinned/documented boundaryのいずれか**。

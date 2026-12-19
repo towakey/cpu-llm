@@ -13778,6 +13778,23 @@ game1390_ok = all((
     game1390_polite == "はい。明日計測館に行って映画を見ます。",
 ))
 
+# game1391: bare stem-compound corruption guard extension — `やり忘れた`/`食べ間違えた` split
+# into nonsense `Xを忘れた/間違えた` surfaces behind a write ack (forgetting-to-do is
+# non-occurrence, mistake-compounds are meaning-changed — the pin rationale of game838/841).
+# true-object forms (`傘忘れた`/`電気消し忘れた`) are correct coverage and stay
+game1391_ok = all((
+    srv.parse_event_write("昨日やり忘れた") is None,
+    srv.parse_event_write("昨日食べ忘れた") is None,
+    srv.parse_event_write("昨日見間違えた") is None,
+    srv.parse_event_write("昨日泳ぎ間違えた") is None,
+    srv.parse_event_write("昨日買い忘れた") is None,
+    srv.parse_event_write("昨日作り間違えた") is None,
+    srv.parse_event_write("昨日寝忘れた") is None,
+    srv.parse_event_write("昨日傘忘れた") == ("傘", "昨日傘を忘れた"),
+    srv.parse_event_write("昨日電気消し忘れた") == ("電気", "昨日電気を消し忘れた"),
+    srv.parse_event_write("昨日映画見忘れた") == ("映画", "昨日映画を見忘れた"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25452,6 +25469,7 @@ result = {
     "game1387_movement_chain_where_ok": game1387_ok,
     "game1389_bare_progressive_query_ok": game1389_ok,
     "game1390_future_movement_chain_ok": game1390_ok,
+    "game1391_stem_compound_guard_ok": game1391_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

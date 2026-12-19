@@ -4802,7 +4802,7 @@ def parse_event_write(content):
     # compounds (`鍵忘れた`/`映画見忘れた`/`布団干し直した`) keep the compound verb whole on a
     # true object and are correct coverage (game597/838/929/930/841 pins) — the guard anchor
     # restricts the rejection to inputs opening directly with the activity stem
-    activity_compound_guard = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?[、は]?(?P<act_stem>泳ぎ|走り|歩き|遊び|働き|書き|読み|飲み|歌い|踊り|話し|聞き)(?P<act_tail>忘れた|忘れました|直した|直しました|抜いた|抜きました|切った|切りました|きった|きりました)(?:よね|よ|ね|の)?。?$", content.strip())
+    activity_compound_guard = re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?[、は]?(?P<act_stem>泳ぎ|走り|歩き|遊び|働き|書き|読み|飲み|歌い|踊り|話し|聞き|やり|食べ|見|寝|買い|作り|使い)(?P<act_tail>忘れた|忘れました|間違えた|間違えました|直した|直しました|抜いた|抜きました|切った|切りました|きった|きりました)(?:よね|よ|ね|の)?。?$", content.strip())
     # 直し exemption: the pin predates the intransitive registration — redoing implies doing,
     # so the stem-keyed echo is truthful (same as やり直し/見直し precedent). 忘れ/抜き/切り
     # stay rejected: forgetting is non-occurrence (polarity pin) and 抜き/切り are meaning-

@@ -5827,6 +5827,14 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: event suite 2128+game1234、全battery green(Saturday artifact除く)。
 - 境界: bare`出来た`の意味は主語なしでは曖昧(完成/到着/潜在)でcoverage化は設計判断要——honest-None維持。`できた`bare hiraganaも同じくhonest-None(occurrence設計)。
 
+## 2026-12-19 #1235: X-出す/見送る bare-compound split guard batch
+
+- 問い: scan 340-341で発見のX-出す compound split corruption classをbatch修正できるか。
+- 発見: `乗り出した`→`乗りを出した`、`踏み出した`/`飛び出した`/`抜き出した`/`呼び出した`/`締め出した`/`放り出した`同型、`見送った`→`見を送った`——8+ common verbでsystematic。全surfaceが1つのcompound verbなのにdrop-wo frameがstem+actionにsplitしnonsense object construction化。
+- 設計: exact-concatenation composite guardへ列挙追加(見送/乗り出/踏み出/飛び出/抜き出/呼び出/締め出/放り出/追い出/差し出/申し出/出迎え/思いつき)。bare compoundは意味的にobjectless transitiveでintransitive登録のsemanticsが合わないためhonest-None化が設計整合。object form(`母を見送った`/`部長を呼び出した`)は無傷。
+- 検証: event suite 2129+game1235、全battery green(Saturday artifact除く)。
+- 境界: 出迎えた/追い出した等は元々honest-Noneでguardは確認的。bare compoundのcoverage化は polarity/semantics設計が必要でscope外。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

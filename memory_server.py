@@ -1064,6 +1064,13 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     "読みかけました", "読みかけた", "書きかけました", "書きかけた", "飲みかけました", "飲みかけた",
     "作りかけました", "作りかけた",
     "数え間違えました", "数え間違えた", "間違えました", "間違えた",
+    # X-出す/見送る bare-compound splits (`乗り出した` → `乗りを出した` inversion, `見送った` →
+    # `見を送った`): the whole surface is one compound verb — the stem is never an object
+    "見送りました", "見送った", "乗り出しました", "乗り出した", "踏み出しました", "踏み出した",
+    "飛び出しました", "飛び出した", "抜き出しました", "抜き出した", "呼び出しました", "呼び出した",
+    "締め出しました", "締め出した", "放り出しました", "放り出した", "追い出しました", "追い出した",
+    "差し出しました", "差し出した", "申し出ました", "申し出た", "出迎えました", "出迎えた",
+    "思いつきました", "思いついた",
 )
 DROP_WO_COMPOUND_GUARD_SET = frozenset(EVENT_DROP_WO_ACTIONS) | frozenset(DROP_WO_COMPOSITE_FRAME_VERBS)
 # compound-only subset for the suru-frame guard: the drop-wo guard can use the full action set

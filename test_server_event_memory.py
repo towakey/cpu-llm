@@ -10068,6 +10068,42 @@ game1234_ok = all((
 assert isinstance(game1234_ok, bool)
 print("game1234_dekiru_kanji_split_ok:", game1234_ok)
 
+# #1235: X-出す/見送る bare-compound split guard batch — scan 341 exposed a systematic
+# split-inversion class: `乗り出した` → `乗りを出した`, `見送った` → `見を送った` — the
+# whole surface is one compound verb but the drop-wo frame inverted it into a nonsense
+# object construction behind a false ack. 8+ common verbs affected. the exact-concatenation
+# composite guard extends by enumeration; object forms (`母を見送った`) keep correct parses
+import copy as _copy1235
+game1235_saved_index = _copy1235.deepcopy(dict(srv.experience_index))
+game1235_saved_knowledge = _copy1235.deepcopy(dict(srv.knowledge_index))
+game1235_results = []
+for game1235_w in (
+    "昨日見送った",
+    "昨日乗り出した",
+    "昨日呼び出した",
+    "昨日締め出した",
+    "昨日母を見送った",
+    "昨日部長を呼び出した",
+):
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    post(game1235_w)
+    game1235_results.append({k: list(v) for k, v in srv.experience_index.items() if not k.startswith("__")})
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1235_saved_index)
+srv.knowledge_index.update(game1235_saved_knowledge)
+game1235_ok = all((
+    game1235_results[0] == {},
+    game1235_results[1] == {},
+    game1235_results[2] == {},
+    game1235_results[3] == {},
+    game1235_results[4] == {"母": ["昨日母を見送った"]},
+    game1235_results[5] == {"部長": ["昨日部長を呼び出した"]},
+))
+assert isinstance(game1235_ok, bool)
+print("game1235_dasu_compound_split_ok:", game1235_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -21612,6 +21648,7 @@ result = {
     "game1232_personal_intransitive_ok": game1232_ok,
     "game1233_mo_person_subject_ok": game1233_ok,
     "game1234_dekiru_kanji_split_ok": game1234_ok,
+    "game1235_dasu_compound_split_ok": game1235_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

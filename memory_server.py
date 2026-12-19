@@ -9298,8 +9298,17 @@ def parse_bare_favorite_correction(content):
     # parse runs BEFORE them in the memory-text flow
     if not bare.group("copula") and re.search(r"(?:た|だ|ました|ない|ません|たい|なきゃ|ないと|てる|ている|よう|る)$", value):
         return None
-    if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ") or re.search(EVENT_TIME_PATTERN, value):
+    if value in ("何", "なに", "なん", "誰", "どこ", "いつ", "どれ"):
         return None
+    if re.search(EVENT_TIME_PATTERN, value):
+        # date-shaped values are normally event-redate corrections, and this parse runs before
+        # the event arms — but a date-shaped fact (`誕生日は5月3日` + `いや、5月4日` — scan 534)
+        # is unambiguous when the tracked key's existing aspects carry the same date shape:
+        # the event-redate reading has no matching fact-key evidence, the fact reading does
+        existing = knowledge_index.get(DISCOURSE_LAST_FAVORITE_KEY, [])
+        date_shape = r"[0-9０-９]{1,2}月[0-9０-９]{1,2}日"
+        if not (re.fullmatch(date_shape, value) and any(re.fullmatch(date_shape, a) for a in existing)):
+            return None
     return DISCOURSE_LAST_FAVORITE_KEY, value
 
 
@@ -15360,6 +15369,12 @@ def latest_user_memory_text(messages):
                 out = []
                 correction = is_correction(content)
                 for name, value in parts:
+                    # discourse tracking must cover generic facts too — bare-value corrections
+                    # (`いや、58kg` after `体重は60kg` — scan 534) resolve through
+                    # DISCOURSE_LAST_FAVORITE_KEY, which only the favorite path set (the
+                    # cross-request tracking rot class: machinery exists, tracking starved).
+                    # the global is already declared in the favorite branch of this function
+                    DISCOURSE_LAST_FAVORITE_KEY = name
                     aspects = knowledge_index.setdefault(name, [])
                     if correction:
                         aspects[:] = [value]

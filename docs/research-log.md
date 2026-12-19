@@ -6414,6 +6414,12 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - 検証: probe(`好きな食べ物は何？`→寿司開通、junk key無し)、event suite+game1312、battery82/83で検証予定。
 - 境界(scan 530同時発見): `昨日一番泳いだ`→`一番を泳いだ` nonsense insertion——degree adverbのbare adverbial使用だが、`一番を取った`のlegitimate object useと構造衝突するためstrip/guard共にcollision risk。rare inputのためbacklog化。
 
+## 2026-12-19 #1313: generic-fact bare-value correction
+
+- 発見: scan 534で`誕生日は5月3日`+`いや、5月4日`と`体重は60kg`+`いや、58kg`が**無効**——2層bug: (1)generic-fact writeがDISCOURSE_LAST_FAVORITE_KEYを設定しない(favorite pathのみ——cross-request tracking rot classの第3instance:machinery exists, tracking starved)、(2)date-shaped valueはevent-redate guardでblanket reject。
+- 設計: (1)generic pathでもtracking mirror。(2)shape判別——tracked keyの既存aspectがdate形状ならdate値訂正を受理(event redateはfact-key evidence不整合で敗れる)、非date factは従来通りrejectしevent redateへ落とす。混合probeでprecedence確認:`好きな食べ物は寿司`+`昨日映画を見た`+`いや、5月4日だった`は正しくevent redate(`5月4日映画を見た`)、fact無傷。
+- 検証: probe(誕生日/体重/favorite regression/混合precedence全正解)、event suite+game1313、battery83で検証予定。
+
 ## 2026-12-19 #1218: money-amount guard — negative result（全revert）
 
 - 問い: scan 261で`千円使った`→`千円を使った`、`100円拾った`→`100円を拾った`をcorruptionと判断しguardできるか。

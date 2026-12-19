@@ -12240,6 +12240,44 @@ game1312_ok = all((
 assert isinstance(game1312_ok, bool)
 print("game1312_superlative_favorite_ok:", game1312_ok)
 
+
+# #1313: generic-fact bare-value correction — `誕生日は5月3日` + `いや、5月4日` and
+# `体重は60kg` + `いや、58kg` had no effect (scan 534): generic-fact writes never set
+# DISCOURSE_LAST_FAVORITE_KEY (tracking rot class — machinery existed, tracking starved),
+# and date-shaped values were blanket-rejected as event-redate guards. same-shape evidence
+# discriminates: date-valued facts accept date corrections, others fall to event redate
+import copy as _copy1313
+game1313_saved_index = _copy1313.deepcopy(dict(srv.experience_index))
+game1313_saved_knowledge = _copy1313.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("誕生日は5月3日")
+post("いや、5月4日")
+game1313_a = list(srv.knowledge_index.get("誕生日") or [])
+srv.knowledge_index.clear()
+post("体重は60kg")
+post("いや、58kg")
+game1313_b = list(srv.knowledge_index.get("体重") or [])
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+post("好きな食べ物は寿司")
+post("昨日映画を見た")
+post("いや、5月4日だった")
+game1313_c = list(srv.experience_index.get("映画") or [])
+game1313_d = list(srv.knowledge_index.get("user:食べ物") or [])
+srv.knowledge_index.clear()
+srv.experience_index.clear()
+srv.experience_index.update(game1313_saved_index)
+srv.knowledge_index.update(game1313_saved_knowledge)
+game1313_ok = all((
+    game1313_a == ["5月4日"],
+    game1313_b == ["58kg"],
+    game1313_c == ["5月4日映画を見た"],
+    game1313_d == ["寿司"],
+))
+assert isinstance(game1313_ok, bool)
+print("game1313_generic_fact_correction_ok:", game1313_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -23861,6 +23899,7 @@ result = {
     "game1310_obligation_register_ok": game1310_ok,
     "game1311_scalar_measurement_ok": game1311_ok,
     "game1312_superlative_favorite_ok": game1312_ok,
+    "game1313_generic_fact_correction_ok": game1313_ok,
     "game1228_hearsay_souda_ok": game1228_ok,
     "game1227_connective_inversion_family_ok": game1227_ok,
     "game1226_substitution_inversion_ok": game1226_ok,

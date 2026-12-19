@@ -15231,7 +15231,11 @@ def canonical_user_text(content):
     if favorite_query and content != "好きな" + favorite_query.group(1) + "は？":
         return "好きな" + favorite_query.group(1) + "は？"
     # shortcut: rewrite generic queries "Xとは？" / "Xは何ですか？" into the trained favorite-schema query
-    qm = FACT_QUERY_RE.fullmatch(content)
+    # imperative-request + question mark (`犬を教えて？`): the casual punctuation is the
+    # same request — without normalizing, the fullmatch misses and the fact that exists
+    # answers with a teach-me denial (false-denial lying class)
+    content_norm = re.sub(r"(?<=教えて)[?？]$|(?<=説明して)[?？]$|(?<=おしえて)[?？]$|(?<=せつめいして)[?？]$", "", content)
+    qm = FACT_QUERY_RE.fullmatch(content_norm)
     eq = re.fullmatch(r"([^は？\s]{1,15})の経験を教えて", content)
     if not eq:
         plan_eq = re.fullmatch(r"([^は？\s]{1,15})の予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?)", content)
@@ -16013,7 +16017,7 @@ class Handler(BaseHTTPRequestHandler):
                         # the last-write pointer, so a query-then-correct flow keeps its target
                         if parse_event_write(c) or parse_event_write_multi(c):
                             DISCOURSE_SM_PREV_WRITE = c
-                    qm = FACT_QUERY_RE.fullmatch(c)
+                    qm = FACT_QUERY_RE.fullmatch(re.sub(r"(?<=教えて)[?？]$|(?<=説明して)[?？]$|(?<=おしえて)[?？]$|(?<=せつめいして)[?？]$", "", c))
                     fq = FAVORITE_QUERY_RE.fullmatch(c)
                     eq = re.fullmatch(r"([^は？\s]{1,15})の経験(?:は？|を教えて)", c)
                     if not eq:

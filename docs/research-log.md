@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1392 compound tail guard extension(逃し/かけ/残し)
+
+#1391のmatrix拡張probeで発見: 逃した/かけた/残した tailでも同型systematic corruption 26件(stem×tail)——`やり逃した`→`やりを逃した`、`寝かけた`→`寝をかけた`。pin確認: `食べかけた`/`言いかけた`/`話しかけた`は既にpinned None(game1244は{} assertion——登録はintransitive listにあるがwrite path rejectionが意図的設計)なのでguard tail拡張はpin整合。object idiom(`声かけた`/`電話かけた`)無傷。battery167で#1391 GREEN検証済み(bools 2305、false 6はdocumented環境artifact同一セット)。
+
 ## 2026-12-19 #1391 bare stem-compound corruption closure
 
 scan matrix probeで発見: activity_compound_guard(line 4805)が12stem×忘れ/直し/抜き/切りtailのみで、**やり/食べ/見/寝/買い/作り/使い stemと間違えtail全体が未カバー**——`やり忘れた`→`昨日やりを忘れた`、`食べ間違えた`→`昨日食べを間違えた`のsystematic nonsense surface write-ack corruption(忘れ=non-occurrence/間違え=意味変更でpin rationale game838/841と同じクラス)。guard stem/tail拡張でhonest-None化。object-led compound(`映画見忘れた`)はguard anchorがinput先頭なので無傷、傘忘れた/電気消し忘れた等true-object coverage全維持。

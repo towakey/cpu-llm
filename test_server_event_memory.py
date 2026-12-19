@@ -13795,6 +13795,22 @@ game1391_ok = all((
     srv.parse_event_write("昨日映画見忘れた") == ("映画", "昨日映画を見忘れた"),
 ))
 
+# game1392: stem-compound corruption guard tails — 逃し/かけ/残し compounds split into the
+# same nonsense `Xを逃した/かけた/残した` surfaces (missing-the-doing is non-occurrence,
+# half-doing/leaving-undone are meaning-changed — game838/841/1244 pin rationale). genuine
+# object idioms (`声かけた`/`電話かけた`) stay correct coverage
+game1392_ok = all((
+    srv.parse_event_write("昨日やり逃した") is None,
+    srv.parse_event_write("昨日食べ逃した") is None,
+    srv.parse_event_write("昨日寝かけた") is None,
+    srv.parse_event_write("昨日買いかけた") is None,
+    srv.parse_event_write("昨日作り残した") is None,
+    srv.parse_event_write("昨日買い残した") is None,
+    srv.parse_event_write("昨日見かけた") is None,
+    srv.parse_event_write("昨日声かけた") == ("声", "昨日声をかけた"),
+    srv.parse_event_write("昨日電話かけた") == ("電話", "昨日電話をかけた"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25470,6 +25486,7 @@ result = {
     "game1389_bare_progressive_query_ok": game1389_ok,
     "game1390_future_movement_chain_ok": game1390_ok,
     "game1391_stem_compound_guard_ok": game1391_ok,
+    "game1392_compound_tail_guard_ok": game1392_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -6497,6 +6497,13 @@ probeで発見: `東京は日本の首都だって`が受理され、aspect `日
 - scan 603 desire queries——`何したい？`/`泳ぎたいの？`/timed desire/no-memory honest denial全て正解
 - scan 604 food/drink specifics——canonical reorder(`弁当をコンビニで買った`)+dual indexing正解。**11vein連続でcorruption発見は全てquery-side/lexicon-level**——write core完全飽和
 
+## 2026-12-17 scan 606-609(統合+最終飽和確認)
+
+- scan 606 final integration: 16 turn full-day simulation——唯一failure`面白かったよな？`→#1337。残り全turn正解
+- scan 607 emotion query mirror: #1335のquery側開通確認。`楽しかった？`→`面白かった`echoはday-eval類似scope leniency(設計内)
+- scan 608 obligation interaction: nakya completion(`泳がなきゃ`→`泳いだ`)で義務解消+honest inventory正解
+- scan 609 multi-event day listing: `昨日何した？`/verb-filtered question全てunfiltered truthful enumeration(documented design)——compact multi-echo(2件目以降のdate strip)確認
+
 ## 2026-12-17 #1337: eval query confirmation endings
 
 scan 606 final integration simulation(16 turn full day)で15/16開通——唯一のfailure`面白かったよな？`はeval query regexがconfirmation ending未対応で、confirmation stripが後続のためadjacency解決前にマッチしない構造。実装: eval query regexに`よね|よな|でしょ`追加。simulation残り15 turn(write/eval write/eval訂正/progressive write+query/plan/cancellation/何度も/sky state/emotion/transfer compound+query)は全て正しくcompose——**本セッションarc全体の統合検証**。

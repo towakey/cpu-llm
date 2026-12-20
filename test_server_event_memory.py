@@ -15165,6 +15165,34 @@ print("game1457_manner_deadzone_alignment_ok:", game1457_ok)
 
 
 
+# #1458: manner correction closure — split_event_adjunct peeled manner inconsistently
+# (と-ending words pseudo-parsed as particles, particle-less words stayed glued to the
+# verb), so manner substitution on object events concatenated (`ざっとじっくり見た`) or
+# never paired. unified leading-manner peel + same-object input strip + lexicon-exact
+# particle-guard exception. battery-context: exact-list assertions on fresh topics only
+import copy as _copy1458
+game1458_saved_index = _copy1458.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日映画をざっと見た")
+post("いや、映画をじっくり見た")
+game1458_objful = dict(srv.experience_index)
+srv.experience_index.clear()
+post("昨日映画を見た")
+post("いや、じっくり見た")
+game1458_addless = dict(srv.experience_index)
+srv.experience_index.clear()
+post("昨日映画を2時間見た")
+post("いや、じっくり見た")
+game1458_qtykeep = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1458_saved_index)
+game1458_ok = all((
+    game1458_objful.get("映画") == ["昨日映画をじっくり見た"],
+    game1458_addless.get("映画") == ["昨日映画をじっくり見た"],
+    game1458_qtykeep.get("映画") == ["昨日映画を2時間じっくり見た"],
+))
+assert isinstance(game1458_ok, bool)
+print("game1458_manner_correction_closure_ok:", game1458_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26902,6 +26930,7 @@ result = {
     "game1454_object_desire_correction_ok": game1454_ok,
     "game1455_weather_subject_correction_ok": game1455_ok,
     "game1457_manner_deadzone_alignment_ok": game1457_ok,
+    "game1458_manner_correction_closure_ok": game1458_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

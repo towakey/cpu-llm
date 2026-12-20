@@ -2907,10 +2907,21 @@ def split_event_adjunct(action):
             negative_auxiliary = negative_ending
             action = stem
             break
+    # #1458: lexicon manner words peel BEFORE the particle regex — without this,
+    # と-ending manner words (ざっと/そっと) pseudo-parse as と-particle adjuncts while
+    # particle-less manner words (じっくり/のんびり) stay glued to the bare action, so the
+    # same semantic class split two different ways and every downstream comparison
+    # (correction pairing, echo matching) saw inconsistent structure
+    manner_lead = ""
+    for manner_word in sorted(EVENT_MANNER_PREFIX_WORDS, key=len, reverse=True):
+        if action.startswith(manner_word):
+            manner_lead = manner_word
+            action = action[len(manner_word):]
+            break
     match = re.match(r"(?P<adjunct>(?:" + EVENT_CAUSAL_TE_SURFACE + r"|[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から|と|が))+)(?P<rest>.+)", action)
     if match:
-        return match.group("adjunct"), match.group("rest") + negative_auxiliary
-    return "", action + negative_auxiliary
+        return manner_lead + match.group("adjunct"), match.group("rest") + negative_auxiliary
+    return manner_lead, action + negative_auxiliary
 
 
 # manner/degree adverbs that head quantity-bearing surfaces (`楽しく2時間泳いだ`): not
@@ -11685,35 +11696,61 @@ def parse_event_correction(content):
         # the manner distinction stays load-bearing in correction_action_matches (the pin at
         # manner_adverb_intrans_match_ok protects mismatching, not intentional substitution).
         # numeral-carrying inputs are quantity corrections and never reach here
-        if DISCOURSE_WRITE_ADJACENT_EVENT and "を" not in raw_rest and not re.search(r"[とでにへがは]", raw_rest):
+        same_object_restate = False
+        if DISCOURSE_WRITE_ADJACENT_EVENT and "を" in raw_rest and "を" in DISCOURSE_WRITE_ADJACENT_EVENT:
+            _mtp = event_time_prefix(DISCOURSE_WRITE_ADJACENT_EVENT)
+            _mto = DISCOURSE_WRITE_ADJACENT_EVENT[len(_mtp):].split("を", 1)[0]
+            _itp = event_time_prefix(raw_rest)
+            _ib = raw_rest[len(_itp):] if _itp else raw_rest
+            # #1458: an input restating the same object (`いや、映画をじっくり見た`) is a
+            # manner correction in objectful clothing — the object adds no information and
+            # the manner arms apply as if objectless. without this the input bypassed the
+            # whole block and downstream arms merged manners into a `ざっとじっくり見た`
+            # double-manner surface
+            same_object_restate = _ib.startswith(_mto + "を")
+        if DISCOURSE_WRITE_ADJACENT_EVENT and ("を" not in raw_rest or same_object_restate) and not re.search(r"[とでにへがは]", raw_rest):
             manner_target = DISCOURSE_WRITE_ADJACENT_EVENT
             # object-event manner path (#1430): the action segment carries manner the same
             # way — adjunct-carrying object targets stay honest scope boundary
             if not event_is_negative(manner_target) and not event_is_future(manner_target) and "を" in manner_target and "て" not in manner_target:
                 manner_time = event_time_prefix(raw_rest)
                 manner_body = raw_rest[len(manner_time):] if manner_time else raw_rest
-                in_qty, in_manner, in_bare = split_event_action_quantity(manner_body)
+                mt_prefix = event_time_prefix(manner_target)
+                mt_rest = manner_target[len(mt_prefix):]
+                mt_object, mt_actionseg = mt_rest.split("を", 1)
+                # #1458: an input restating the SAME object (`いや、映画をじっくり見た`)
+                # is the same manner correction as the objectless form — strip the object
+                # before composition or the input never matches and falls through to the
+                # write-time merge, which concatenated manners (`ざっとじっくり見た`)
+                input_body = manner_body
+                if input_body.startswith(mt_object + "を"):
+                    input_body = input_body[len(mt_object) + 1:]
+                in_qty, in_manner, in_bare = split_event_action_quantity(input_body)
                 mannerish = in_qty or in_manner
                 if (
-                    in_bare and mannerish and manner_body == mannerish + in_bare
+                    in_bare and mannerish and input_body == mannerish + in_bare
                     and not re.search(r"[0-9０-９一二三四五六七八九十]", mannerish)
                     and not re.search(r"(?:回|個|本|枚|人|匹|羽|頭|台|軒|隻|足|話|ページ|杯|冊|セット|ラウンド|周回|ゲーム|メートル|センチ|時間|分)$", mannerish)
                 ):
-                    mt_prefix = event_time_prefix(manner_target)
-                    mt_rest = manner_target[len(mt_prefix):]
-                    mt_object, mt_actionseg = mt_rest.split("を", 1)
                     obj_topic = topic_for_event(manner_target) or ""
                     obj_parts = object_event_action_parts(obj_topic, manner_target)
-                    if obj_parts and not obj_parts[0] and obj_parts[1]:
-                        t_qty, t_manneradj, t_bare = split_event_action_quantity(obj_parts[1])
+                    if obj_parts and obj_parts[1]:
+                        # #1458: split the full action segment, not the bare verb — the
+                        # original gate `not obj_parts[0]` excluded every adjunct-carrying
+                        # target, so manner substitution on manner-carrying object events
+                        # could never fire (dead zone) and splitting obj_parts[1] (the bare
+                        # action alone) guaranteed empty manner slots even when it did.
+                        # particle-carrying adjuncts (companions/places) still reject via
+                        # the manneradj guard below — honest scope boundary unchanged
+                        t_qty, t_manneradj, t_bare = split_event_action_quantity(mt_actionseg)
                         t_qty_numeral = bool(t_qty and re.search(r"[0-9０-９一二三四五六七八九十]", t_qty))
                         t_qty_degree = bool(t_qty and not t_qty_numeral)
                         qty_preserve = t_qty if t_qty_numeral else ""
-                        composition_match = obj_parts[1] == (t_qty or "") + (t_manneradj or "") + t_bare
+                        composition_match = mt_actionseg == (t_qty or "") + (t_manneradj or "") + t_bare
                         manner_differs = (t_qty_degree and t_qty != mannerish) or (t_manneradj and t_manneradj != mannerish) or (not t_qty_degree and not t_manneradj)
                         if (
                             t_bare and in_bare == t_bare
-                            and not re.search(r"[とでにへがは]", t_manneradj)
+                            and (not re.search(r"[とでにへがは]", t_manneradj) or t_manneradj in EVENT_MANNER_PREFIX_WORDS)
                             and composition_match and manner_differs
                         ):
                             manner_dates = sorted(event_date_counts(manner_target))
@@ -11743,7 +11780,7 @@ def parse_event_correction(content):
                     manner_differs = (t_qty_degree and t_qty != mannerish) or (t_manneradj and t_manneradj != mannerish) or (not t_qty_degree and not t_manneradj)
                     if (
                         t_bare and in_bare == t_bare
-                        and not re.search(r"[とでにへがは]", t_manneradj)
+                        and (not re.search(r"[とでにへがは]", t_manneradj) or t_manneradj in EVENT_MANNER_PREFIX_WORDS)
                         and composition_match and manner_differs
                     ):
                         manner_dates = sorted(event_date_counts(manner_target))

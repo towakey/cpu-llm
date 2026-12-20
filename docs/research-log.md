@@ -15903,3 +15903,19 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **dead zone**: 速く/おそく/急いで/お腹いっぱいはwrite lexiconにのみ存在——writeはquantity受理するがcorrection splitterが認識せず、manner pathwayにも入らずcorrection lifecycleから完全脱落。manner-lexicon語(じっくり等)はmanner pathwayでsubstitution可能だが coverage非対称(じっくり after のんびりはfire、その逆や他組合せは不安定)
 
 正しい修正は3 lexiconの中央化refactorで、correction ecosystem全体(pin-dense)への影響面が大きい——dedicated session級の作業として defer維持。診断自体が次sessionの実装guide
+
+## 2026-12-17 #1456-#1458 manner correction closure + negative result
+
+**#1456(negative result, 全revert)**: adj-state date verification——`昨日疲れた`+`今日疲れてる？`のdate無視echoをextraction層でfilterしようとしたが、parse_temporal_experience_queryのtime-lead stripがextractionを素通りする構造で機能せず全revert。competing philosophy(game1089 movement verify vs time-strip unfiltered enumeration)の構造的対立として設計境界に記録
+
+**scan 1045 manner pathway symmetry probe**: #1457後のmanner経路対称性検証で**manner-to-manner substitution asymmetry**発見——quantity→manner crossとdeadzone→quantity crossは正しくsubstituteするのに、manner lexicon同士(そっと→のんびり)はcoexistence+date喪失。asymmetric pathway residualとして#1458の対象に
+
+**#1458(検証中)**: manner correction closure——root causeは3層の構造的bug:
+1. **particle-guard overinclusiveness**: correction armの`re.search(r"[とでにへがは]", t_manneradj)`がそっと/ざっと等のと-ending mimetic manner語を誤reject。manner slotはmanner_prefix+adjunct連結なのでguard自体はload-bearing(companion substitution corruption防止)——lexicon-exact例外(`t_manneradj in EVENT_MANNER_PREFIX_WORDS`)で両立。**初版でguardを丸ごと削除する分析誤りを犯しcompanion-drop regressionをprobe検出**——slot semantics確認不足の教訓
+2. **object manner branch dead-by-construction**: `not obj_parts[0]`gateが全adjunct-carrying targetを遮断+`split_event_action_quantity(obj_parts[1])`がbare actionのみをsplitしmanner slot恒常空——manner-carrying object targetのsubstitutionが構造的に不可能だった。full action segment direct splitにrestructure
+3. **split_event_adjunct manner peel不一致**(根本): と-ending manner語(ざっと)はparticle regexにpseudo-parseされadjunct入りするのに、particle-less manner語(じっくり)はbare actionに接着——同一semantic classが2wayに分裂し全下流比較がinconsistent。leading-manner lexicon peelをsplit_event_adjunct先頭に統一。**中央関数(48+ call sites)の変更だがevent suite full green(false 5=環境baseline完全一致)**
++ same-object restate input(`いや、映画をじっくり見た`)をobject stripでobjectless等価に正規化——従来は`ざっとじっくり見た`double-manner連結corruptionか全 swallow
+
+検証(probe+e2e): objectful/objectless manner substitution、mannerless addition、numeral quantity preservation(`2時間じっくり見た`)、companion substitution/companion-target protection(母と喪失なし)全開通。bools 2365 false 5=battery218検証中
+
+**残件**: manner-in-middle(`母とのんびり泳いだ`型のcentral manner)はleading peel不対応でhonest境界。object manner additive mergeのwrite-merge経路は引き続きdesign級

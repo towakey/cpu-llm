@@ -15335,6 +15335,18 @@ game1468_ok = all((
 ))
 assert isinstance(game1468_ok, bool)
 print("game1468_medication_food_counter_ok:", game1468_ok)
+game1469_ok = all((
+    srv.parse_event_write("まだ寝たい") == ("寝", "まだ寝たい"),
+    srv.parse_event_write("もう寝たい") == ("寝", "寝たい"),
+    srv.parse_event_write("また泳ぎたい") == ("泳ぎ", "泳ぎたい"),
+    srv.parse_event_write("とりあえず寝たい") == ("寝", "寝たい"),
+    srv.parse_event_write("まだ寝なきゃ") == ("寝", "まだ寝なきゃ"),
+    srv.parse_event_write("とりあえず寝なきゃ") == ("寝", "寝なきゃ"),
+    srv.parse_event_write("映画を見たい") == ("映画", "映画を見たい"),
+    srv.parse_event_write("泳ぎたい") == ("泳ぎ", "泳ぎたい"),
+))
+assert isinstance(game1469_ok, bool)
+print("game1469_desire_aspect_adverb_ok:", game1469_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27082,6 +27094,7 @@ result = {
     "game1466_hajimete_time_blackhole_ok": game1466_ok,
     "game1467_po_unit_ok": game1467_ok,
     "game1468_medication_food_counter_ok": game1468_ok,
+    "game1469_desire_aspect_adverb_ok": game1469_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

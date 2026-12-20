@@ -6619,6 +6619,14 @@ def _parse_event_write_impl(content):
                 if obj.startswith(freq):
                     obj = obj[len(freq):] or None
                     break
+        if obj is not None:
+            # aspect adverb fusion (`まだ寝たい`/`もう寝たい`/`また泳ぎたい` → topic `まだ`):
+            # these modify the wish's aspect, never its topic — same entailment-sound strip
+            # contract as the episodic lead-adverb strip (`まだ寝たい` ⊃ `寝たい` for indexing)
+            for aspect in ("とりあえず", "とっくに", "すでに", "まだ", "もう", "また"):
+                if obj.startswith(aspect):
+                    obj = obj[len(aspect):] or None
+                    break
         # companion/attributive fusion — the object capture binds EVERY pre-object adjunct:
         # `友達と沖縄行きたい` → topic `友達と沖縄`, `新しい靴買いたい` → topic `新しい靴`,
         # all unreachable by the natural query while the write acks (write-ack lying class).
@@ -6694,7 +6702,7 @@ def _parse_event_write_impl(content):
         # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
         # because `早く` would have become the topic; stripped, the verbatim surface is fine)
         if obj is not None:
-            for adverb in ("絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく", "寒く", "暑く", "暖かく", "温かく", "涼しく", "一瞬"):
+            for adverb in ("とりあえず", "とっくに", "すでに", "まだ", "また", "絶対に", "絶対", "本当に", "必ず", "ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "もう", "やっぱり", "やっぱ", "やはり", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく", "寒く", "暑く", "暖かく", "温かく", "涼しく", "一瞬"):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break

@@ -15066,6 +15066,49 @@ game1452_ok = all((
 ))
 assert isinstance(game1452_ok, bool)
 print("game1452_wh_progressive_preemption_ok:", game1452_ok)
+# #1453: habitual progressive correction pairing — companion substitution/verb change
+# were coexistence+independent write (scan 1022) because progressive surfaces pass no
+# episodic correction arm. freq carries from target; endings follow input verbatim;
+# verb change carries adjuncts mirroring the episodic #1279 semantics
+import copy as _copy1453
+game1453_saved_index = _copy1453.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("毎日母と泳いでる")
+post("いや、父と泳いでる")
+game1453_comp_state = dict(srv.experience_index)
+srv.experience_index.clear()
+post("毎日泳いでる")
+post("いや、走ってる")
+game1453_verb_state = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1453_saved_index)
+game1453_ok = all((
+    game1453_comp_state.get("泳ぎ") == ["毎日父と泳いでる"],
+    game1453_comp_state.get("父") == ["毎日父と泳いでる"],
+    "母" not in game1453_comp_state,
+    game1453_verb_state.get("走り") == ["毎日走ってる"],
+    "泳ぎ" not in game1453_verb_state,
+))
+assert isinstance(game1453_ok, bool)
+print("game1453_habitual_correction_pairing_ok:", game1453_ok)
+# #1454: object-desire object-change correction — coexistence+independent write before
+# (scan 1033); object substitution with rekey, same-stem narrow scope
+import copy as _copy1454
+game1454_saved_index = _copy1454.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("パンが食べたい")
+post("いや、寿司が食べたい")
+game1454_state = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1454_saved_index)
+game1454_ok = all((
+    game1454_state.get("寿司") == ["寿司が食べたい"],
+    "パン" not in game1454_state,
+))
+assert isinstance(game1454_ok, bool)
+print("game1454_object_desire_correction_ok:", game1454_ok)
+
+
 
 
 
@@ -26816,6 +26859,8 @@ result = {
     "game1449_habitual_write_coverage_ok": game1449_ok,
     "game1451_copula_date_verification_ok": game1451_ok,
     "game1452_wh_progressive_preemption_ok": game1452_ok,
+    "game1453_habitual_correction_pairing_ok": game1453_ok,
+    "game1454_object_desire_correction_ok": game1454_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

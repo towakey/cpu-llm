@@ -11496,6 +11496,48 @@ def parse_event_correction(content):
                     plan_new = (plan_in_time or plan_time) + plan_obj_frag.group("object") + "を" + pl_actionseg
                     plan_dates = sorted(event_date_counts(plan_target))
                     return "object_replace", topic_for_event(plan_target) or "", plan_target, plan_obj_frag.group("object"), plan_dates[-1] if plan_dates else None
+        # object-desire object-change correction (#1454): `パンが食べたい`+`いや、寿司が
+        #食べたい` was coexistence+independent write (scan 1033). object substitution with
+        # rekey — narrow: same desire-stem only so stem+object simultaneous change stays out
+        desire_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        if desire_target and "を" not in raw_rest:
+            desire_stems = "食べ|飲み|見|読み|買い|聞き|使い"
+            dt = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15})が(?P<stem>" + desire_stems + r")たい", desire_target)
+            di = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,15})が(?P<stem>" + desire_stems + r")たい[。]?", raw_rest)
+            if dt and di and dt.group("stem") == di.group("stem") and dt.group("object") != di.group("object"):
+                desire_new = di.group("object") + "が" + di.group("stem") + "たい"
+                desire_dates = sorted(event_date_counts(desire_target))
+                return "event_rewrite", dt.group("object"), desire_target, desire_new, desire_dates[-1] if desire_dates else None, di.group("object")
+        # habitual progressive correction (#1453): episodic arms never fire on progressive
+        # surfaces, so habitual corrections were coexistence+independent write (scan 1022).
+        # companion substitution when the te-form matches; verb change with adjunct carry
+        # when it differs — same replacement semantics as the episodic families. freq
+        # carries from the target when the input omits it; ending follows the input verbatim
+        habitual_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        if habitual_target and "を" not in raw_rest:
+            hab_te_stems = {
+                "走って": "走り", "泳いで": "泳ぎ", "働いて": "働き", "通って": "通い",
+                "遊んで": "遊び", "歩いて": "歩き", "飲んで": "飲み", "食べて": "食べ",
+                "読んで": "読み", "書いて": "書き", "聞いて": "聞き", "見て": "見",
+            }
+            hab_te_alt = "|".join(sorted(hab_te_stems, key=len, reverse=True))
+            ht = re.fullmatch(
+                r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<te>" + hab_te_alt + r")(?P<ending>る|いる|います)",
+                habitual_target,
+            )
+            hi = re.fullmatch(
+                r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)?(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<te>" + hab_te_alt + r")(?P<ending>る|いる|います)[。]?",
+                raw_rest,
+            )
+            if ht and hi:
+                hab_freq = hi.group("freq") or ht.group("freq")
+                hab_dates = sorted(event_date_counts(habitual_target))
+                if hi.group("te") == ht.group("te") and (hi.group("companion") or "") != (ht.group("companion") or ""):
+                    hab_new = hab_freq + (hi.group("companion") or "") + (ht.group("quantity") or "") + ht.group("te") + hi.group("ending")
+                    return "event_rewrite", hab_te_stems[ht.group("te")], habitual_target, hab_new, hab_dates[-1] if hab_dates else None, hab_te_stems[ht.group("te")]
+                if hi.group("te") != ht.group("te") and not hi.group("companion"):
+                    hab_new = hab_freq + (ht.group("companion") or "") + (ht.group("quantity") or "") + hi.group("te") + hi.group("ending")
+                    return "event_rewrite", hab_te_stems[ht.group("te")], habitual_target, hab_new, hab_dates[-1] if hab_dates else None, hab_te_stems[hi.group("te")]
         if "を" not in raw_rest:
             # objectless adjunct correction (`いや、家で見た` after `昨日計測館で映画を見た`):
             # the fragment drops the object entirely — as a standalone write it would be a

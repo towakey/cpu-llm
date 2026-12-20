@@ -1408,3 +1408,7 @@ copy vector→byte token写像問題は direct copy decode で大きく改善し
 ## 2026-12-17 evening batch (#1440-#1455)
 
 correction-pairing空間ほぼclosure: habitual(#1453)/object-desire(#1454)/weather(#1455)の3残件をnarrow substitution armsで開通。progressive register asymmetry(#1447/#1450——probe-coverage trap教訓: euphony-class両方でprobe必須)/ownership-preemption family(#1445/#1446/#1452)/copula date verification(#1451)/habitual write coverage(#1449)/object-desire wh(#1448)もclosure。bools 2363 false 5(環境baseline)維持。残design級: adj-state date verification(topic-only extraction構造)/manner-counter correction lifecycle(restructure)/obj-implicit verb-change(真の曖昧性fork)。scan 1009-1039全vein correct/honest-boundaryで飽和継続
+
+## 2026-12-17 night batch (#1456-#1458)
+
+manner correction lifecycle closure: split_event_adjunct leading-manner peel統一(中央関数変更・event suite full green)+object manner branch restructure+particle-guard lexicon例外+same-object restate正規化。`ざっとじっくり見た`double-manner連結corruption closure。battery218 FULL GREEN(bools 2365 false 5=baseline)。#1456 adj-state date verification全revert negative result正直記録。残design級: manner-in-middle/manner↔companion cross-class(曖昧性fork)/write-merge additive経路。ai-chat id1262

@@ -1775,6 +1775,8 @@
   "game1396_chain_correction_ok": true,
   "game1397_approx_ago_ok": true,
   "game1398_vague_era_time_ok": true,
+  "game1399_daytime_holiday_ok": true,
+  "game1400_vague_time_correction_ok": false,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

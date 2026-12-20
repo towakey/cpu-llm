@@ -4676,6 +4676,16 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1401-#1402 nostalgic anchors+年末年始 closure
+
+#1401: `去年の今ごろ`/`先月の今頃`/`去年のこの時期`系(memory storytelling自然形)が全shape inversion/fused-key corruption。pattern-shaped composite `(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)`をEVENT_TIME_PATTERNへ追加、resolution None(vague設計)でsurface-prefix retrievalがcarry。**alternation ordering教訓**: compositeはbare`去年`/`先月`より前に置く必要——python reは最初のalternativeを取るためbare wordが勝ち`の今頃` residualがcorruption化。さらにwrong-site edit事故: anchor`"|".join(EVENT_TIME_WORDS)`は複数箇所に出現しline 777のは-query patternへ誤挿入——一意な周辺contextでanchor必須の教訓。両方probe検出で修正。
+
+#1402: `年末年始に帰った`——bare-holiday stripが年末のみ消費し`年始に帰った`へsurface半分drop(write-ack lying by omission)。年末年始をlongest-first alternation entry化+`年末(?!年始)`でbacktrack防止——に-formはverbatim parse(`連休に泳いだ`と同型)、bareはwhole strip。
+
+#1400補足: battery175でgame1400 falseはfixture assertion bug(bucket exact equalityが先行write共有で崩壊——correction自体はretraction+carry-over共に正しく動作)。membership assertionに修正。
+
+検証: probe全shape正解+fixture game1401/game1402。battery176で全suite検証予定。
+
 ## 2026-12-20 #1399-#1400 daytime nouns/holiday-中に+vague-time correction closure
 
 #1399: `昼間泳いだ`→fake object `昼間を泳いだ`、`連休中に泳いだ`→headword dropで`中に泳いだ` mangle — write-ack lying 2 class。bare昼間/夜間はpinned daypart canonicalization(→今日、intra-day precision drop設計)に乗せ、holiday中に/中はfuzzy-span expressionの一部としてstrip。**初回patch誤りを正直記録**: lexical_daypart_compound protection listへ追加したが、あれは`夜明け`/`昼下がり`型のobject compound保護機構で、昼間/夜間はpure time noun——protectionがcanonical化をblockingし別shape corruption(`昼間を泳いだ`)を生んだ。機構選択の教訓: 保護listの意味論を確認してから使う。`昼間に`/`夜間に` delimited formsはpipeline未対応でhonest-None(coverage gap、corruptionより善)。

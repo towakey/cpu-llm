@@ -13930,13 +13930,13 @@ game1400_saved_index = _copy1400.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
 game1400_w1 = post("子供の頃泳いだ")
 game1400_c1 = post("いや、走った")
-game1400_state1 = srv.experience_index.get("泳ぎ") is None and srv.experience_index.get("走り") == ["子供の頃走った"]
+game1400_state1 = srv.experience_index.get("泳ぎ") is None and "子供の頃走った" in (srv.experience_index.get("走り") or [])
 game1400_w2 = post("学生時代映画を見た")
 game1400_c2 = post("いや、泳いだ")
-game1400_state2 = srv.experience_index.get("映画") is None and srv.experience_index.get("泳ぎ") == ["学生時代泳いだ"]
+game1400_state2 = srv.experience_index.get("映画") is None and "学生時代泳いだ" in (srv.experience_index.get("泳ぎ") or [])
 game1400_w3 = post("昔々計測館に行った")
 game1400_c3 = post("いや、走った")
-game1400_state3 = srv.experience_index.get("計測館") is None and srv.experience_index.get("走り") == ["昔々走った"]
+game1400_state3 = srv.experience_index.get("計測館") is None and "昔々走った" in (srv.experience_index.get("走り") or [])
 game1400_q = post("子供の頃何をした？")
 srv.experience_index.clear()
 srv.experience_index.update(game1400_saved_index)
@@ -13950,6 +13950,42 @@ assert isinstance(game1399_ok, bool)
 print("game1399_daytime_holiday_ok:", game1399_ok)
 assert isinstance(game1400_ok, bool)
 print("game1400_vague_time_correction_ok:", game1400_ok)
+
+# game1401: nostalgic composite anchors (`去年の今ごろ`/`先月の今頃`/`去年のこの時期`) —
+# natural in memory storytelling — inverted systematically (`去年の今ごろを泳いだ`) or fused
+# keys (`今頃パン`). pattern-shaped composite, not enumerable; resolution stays None like
+# the other vague words (surface-prefix retrieval carries them truthfully). alternation
+# ordering matters: the composite must precede bare 去年/先月 in EVENT_TIME_PATTERN —
+# python re takes the first alternative, so the bare word otherwise wins and the `の今頃`
+# residual corrupts (same lesson as #330 ordering)
+game1401_ok = all((
+    srv.parse_event_write("去年の今ごろ泳いだ") == ("泳ぎ", "去年の今ごろ泳いだ"),
+    srv.parse_event_write("去年の今頃パンを食べた") == ("パン", "去年の今頃パンを食べた"),
+    srv.parse_event_write("先月の今頃泳いだ") == ("泳ぎ", "先月の今頃泳いだ"),
+    srv.parse_event_write("先月の今ごろ泳いだ") == ("泳ぎ", "先月の今ごろ泳いだ"),
+    srv.parse_event_write("去年のこの時期泳いだ") == ("泳ぎ", "去年のこの時期泳いだ"),
+    srv.parse_event_write("去年の同じ頃泳いだ") == ("泳ぎ", "去年の同じ頃泳いだ"),
+    srv.parse_event_write("一昨年の今ごろ泳いだ") == ("泳ぎ", "一昨年の今ごろ泳いだ"),
+    srv.parse_event_write("先々月の今頃泳いだ") == ("泳ぎ", "先々月の今頃泳いだ"),
+    srv.parse_event_write("今年の今ごろ泳いだ") == ("泳ぎ", "今年の今ごろ泳いだ"),
+    srv.parse_event_write("去年泳いだ") == ("泳ぎ", "去年泳いだ"),
+))
+
+# game1402: `年末年始に帰った` — the bare-holiday strip consumed only 年末, the surface
+# silently losing half the frame (write-ack lying by omission). fixed compound as
+# longest-first alternation + `年末(?!年始)` guard against backtracking into the shorter
+# match — the に-form parses verbatim like `連休に泳いだ`, bare strips whole
+game1402_ok = all((
+    srv.parse_event_write("年末年始に帰った") == ("年末年始", "年末年始に帰った"),
+    srv.parse_event_write("年末年始泳いだ") == ("泳ぎ", "泳いだ"),
+    srv.parse_event_write("年末に帰った") == ("年末", "年末に帰った"),
+    srv.parse_event_write("年始に帰った") == ("年始", "年始に帰った"),
+    srv.parse_event_write("年末パンを食べた") == ("パン", "パンを食べた"),
+))
+assert isinstance(game1401_ok, bool)
+print("game1401_nostalgic_anchor_ok:", game1401_ok)
+assert isinstance(game1402_ok, bool)
+print("game1402_nenmatsu_nenshi_ok:", game1402_ok)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -25634,6 +25670,8 @@ result = {
     "game1398_vague_era_time_ok": game1398_ok,
     "game1399_daytime_holiday_ok": game1399_ok,
     "game1400_vague_time_correction_ok": game1400_ok,
+    "game1401_nostalgic_anchor_ok": game1401_ok,
+    "game1402_nenmatsu_nenshi_ok": game1402_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

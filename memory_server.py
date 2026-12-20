@@ -805,7 +805,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:一番|いちばん|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -839,7 +839,7 @@ EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|�
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
-EVAL_ADJ_LEXICON = r"面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
+EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|おもしろかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
 EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
 EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
@@ -4298,7 +4298,7 @@ def parse_negative_drop_wo_write(normalized):
         # noun — negative counter/measure scope is design-level undefined (strict duration
         # lives in the intransitive/suru paths), so reject rather than corrupt. duration
         # units included: a duration in the object slot is never legitimate either
-        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
+        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
             return None
         topic = canonical_event_topic(raw_topic)
         if topic is None or invalid_transport_drop_wo_topic(topic, positive_action):
@@ -5465,7 +5465,7 @@ def _parse_event_write_impl(content):
     # frame grammars and the write corrupts (`昨日ぐらいを30分走った` with topic `ぐらい`).
     # stripping after a quantity noun is lossless for episodic memory: the duration stays
     # in the surface, the approximation is pragmatic hedging, not event content
-    content = re.sub(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
+    content = re.sub(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|強|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
@@ -6411,7 +6411,7 @@ def _parse_event_write_impl(content):
         # na-eval stem re-split: `温泉最高だった` is the eval "the onsen was great", not a
         # copula about the non-word `温泉最高`. stems derive from だった-entries in the eval
         # lexicon; the leftover noun must validate (and a trailing は ep drops with it)
-        naeval_split = re.match(r"^(?P<noun>[^を、。が]{1,12}?)(?P<stem>最高|最悪|微妙|静か|綺麗|きれい|無事)$", copula_topic)
+        naeval_split = re.match(r"^(?P<noun>[^を、。が]{1,12}?)(?P<stem>最高|最悪|微妙|静か|綺麗|きれい|無事|大変)$", copula_topic)
         if naeval_split:
             naeval_noun = naeval_split.group("noun")
             if naeval_noun.endswith("は"):
@@ -7764,7 +7764,7 @@ def wellformed_count_text(count_text):
     return bool(count_text) and (count_text.isdigit() or parse_count_text(count_text) > 0)
 
 
-EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
+EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
 EVENT_QUANTITY_NUMERAL_RE = re.compile(r"(" + EVENT_COUNT_NUMBER_CORE + r")" + EVENT_QUANTITY_UNITS_CORE)
 
 

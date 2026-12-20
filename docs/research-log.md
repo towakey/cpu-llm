@@ -4676,6 +4676,25 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 実験#1416/#1417: counter registration batch + eval boundary fusion closure
+
+#1416: scan 909で発見——`2セット泳いだ`→`昨日2セットを泳いだ` nonsense inversion
+(unreachable key+garbled surface write-ack lying)。`2丁`が正解だった事実からcount-unit
+登録pathのcomposeを確認し、master quantity coreにスポーツ/活動unit(セット/ラウンド/
+周回/ゲーム)追加。`2時間強`のapproximant強も弱と同じquantity-anchored classでstrip追加。
+周 bare除外(週間backtrack risk)、レーン/ターン/ピースは人為的入力でmarginal residual。
+
+#1417: scan 910で発見——eval adjective boundary fusion 2系統:
+1. かった-family compound eval(気持ちよかった/すごかった等)がEVAL_ADJ_LEXICON未登録で
+   短いsuffix(よかった)にsplitし`散歩気持ち` junk key化——lexicon登録でclosure
+2. だった-family —— `大変だった`はcopula_state frameが先にcaptureし、`の仕事大変`を
+   topic化する経路だった。na-eval re-split機構(最高|最悪|微妙|静か|綺麗|きれい|無事)は
+   既存だが大変が欠落——1語追加でclosure。settraceでreturn line特定しframe ordering
+   (copula_state 6382 < topic_eval 6475)を解明
+
+調査教訓: 同形input(微妙vs大変)の片方のみ正解なら、正解側を通る特殊経路(re-split list)
+の存在を疑う——frame本体の問題ではなくlist membership問題と切り分けられる。
+
 ## 2026-12-20 実験#1414/#1415: movement-compound garbling guard + vocative opener strip
 
 #1414: scan 905で発見——`立ち寄った`→`立ちに寄った`、`立ち止まった`→`立ちが止まった`、

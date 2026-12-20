@@ -1591,7 +1591,7 @@ for _teneg_topic, _teneg_te in EVENT_INTRANSITIVE_TENEGATIVE_TE.items():
     EVENT_INTRANSITIVE_ACTION_TOPICS[_teneg_te + "いない"] = _teneg_topic
 
 # excess forms (`寝すぎた`/`食べすぎた`): episodic over-doing, same topic as the plain verb
-for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み"), ("買い", "買い"), ("使い", "使い"), ("残業し", "残業し")):
+for excess_topic, excess_stem in (("寝", "寝"), ("食べ", "食べ"), ("飲み", "飲み"), ("働き", "働き"), ("走り", "走り"), ("見", "見"), ("読み", "読み"), ("買い", "買い"), ("使い", "使い"), ("残業し", "残業し"), ("泳ぎ", "泳ぎ"), ("歩き", "歩き"), ("遊び", "遊び"), ("話し", "話し"), ("聞き", "聞き"), ("書き", "書き"), ("歌い", "歌い"), ("笑い", "笑い"), ("勉強し", "勉強し")):
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "過ぎた"] = excess_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[excess_stem + "すぎました"] = excess_topic
@@ -5487,6 +5487,12 @@ def _parse_event_write_impl(content):
     # stripping after a quantity noun is lossless for episodic memory: the duration stays
     # in the surface, the approximation is pragmatic hedging, not event content
     content = re.sub(r"((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))(?:ぐらい|くらい|ばかり|ほど|以上|だけ|未満|程度|弱|強|近く|も|きっかり|余り|あまり|ぴったり)", lambda m: m.group(1), content)
+    # leading quantity aggregators/approximators (`合計3時間泳いだ`/`およそ2時間走った`/
+    # `約1時間勉強した`): the prefix modifies the quantity, not the event — left in place
+    # the object frame fabricates it into a fake object (`昨日合計を3時間泳いだ` with topic
+    # `合計`), write-ack lying. same lossless-strip contract as the suffix approximators
+    # above: the quantity itself stays verbatim in the surface
+    content = re.sub(r"(?:合計|およそ|約|ほぼ|だいたい|大体)((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb

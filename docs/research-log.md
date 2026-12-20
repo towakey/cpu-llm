@@ -15937,3 +15937,17 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **#1462**: copula-state subject-change correction——`昨日雨だった`+`いや、晴れだった`のack-without-effect(scan 1070)。timeless copula inputはwriteすらhonest-Noneなので訂正が唯一経路——narrow だった/でした same-ending substitution+rekey+date carry。battery221 FULL GREEN(bools 2368 false 5=baseline)
 
 **scan 1072-1079饱和確認(新規corruptionゼロ)**: fact/count/duration correction・4-chain manner correction・object manner chains全compose。count correction echoはmetadata-derived canonical(`3回`surface verbatimだがquery echoは`5回`——#1418設計通り、scan false alarm)。bare`週末`plan write非対応はprobe artifact(今週末版はwrite/vc共に完全正解)。**pin confirm 2件**: 泳げなかった potential-negative reject(game1024 pin)、negative manner reject(#1460でrevert済み)——共にtouch不可。wrong-manner verification の`んびり朝食`fragmentationはdenial結果がsemantically正しいcosmetic issue。残coverage gap(honest-None): すぎた excess intransitive、passive-causative、synonym query
+
+**scan 1061 residual構造確認**: composite manner+quantity correction(`ゆっくり2時間泳いだ`+`いや、速く泳いだ`)はsplit層でnumeralがbare内に残留しin_bare不一致——再構成級。habitual manner correctionは`泳いで`がmanner slotに誤splitされる進行形構造で別問題。両方design級boundaryとして確定。manner↔companion cross-class訂正は真の曖昧性fork(「母と」のretractか manner additionか)——honest coexistence維持が正しい
+
+**scan 1082 contraction audit**: ちゃった collapse——く動詞(歩いちゃった→歩いた)は正解だがぐ動詞の非標準unvoiced variant(泳いちゃった/脱いちゃった)はblack hole。stripが`泳いた`broken形を生成するため。く/ぐ ambiguous shape(歩いちゃったは正規contraction)のためstem-aware lookbehindが必要で、非標準variantの頻度は低くhonest-None維持を判断。標準形`泳いじゃった`は正しく動作。dialect(toった/んかった)・te-oku contraction(泳いどいた)はhonest coverage gap
+
+**scan 1083 emphasis-adverb corruption(pin-blocked)**: `昨日絶対泳いだ`/`昨日間違いなく泳いだ`が`絶対を泳いだ`object-inversion化するwrite-ack lying。修正はEVENT_LEAD_ADVERB_RE追加が自然だがgame860 pin(`絶対石灯籠買わなきゃ`のsurfaceが絶対をkeepするpinned design)と直接衝突——context-free strip関数ではpast-positiveのみ条件stripが不可能でpin-dense restructure必要。頻度marginalでdefer。**pin lesson 25**: emphasis adverb家族はobligation surface pin域と交差
+
+## 2026-12-20 #1463-#1464 quantity/excess closure
+
+**#1463**: excess-form lexicon extension——`泳ぎすぎた`/`歩きすぎた`等がblack hole(`食べすぎた`は登録済みでwriteした非対称)。activity 9 stem追加でclosure、plain entailmentは#1006 leniencyで無償compose。battery222 FULL GREEN(bools 2369 false 5=baseline)
+
+**#1464**: leading quantity aggregator/approximator strip——`昨日合計3時間泳いだ`が`昨日合計を3時間泳いだ`topic `合計`にinversion化するwrite-ack lying(scan 1084)。suffix approximator(ぐらい/くらい)と同じlossless-strip contractでprefix側にmirror実装。約束 control無傷。battery223検証中
+
+**performance snapshot (120 events, scan測定)**: parse 0.68-1.45ms(訂正5.69ms)、write 0.29ms、e2e query 5.5-9.3ms、write-turn 13ms——CPU実用性維持確認

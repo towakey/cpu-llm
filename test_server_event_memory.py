@@ -15255,6 +15255,35 @@ game1462_ok = all((
 ))
 assert isinstance(game1462_ok, bool)
 print("game1462_copula_subject_correction_ok:", game1462_ok)
+# #1463: excess-form lexicon extension — 泳ぎすぎた/歩きすぎた black-holed while
+# 食べすぎた/寝すぎた wrote fine (closed lexicon gap). plain-verb entailment
+# composes free via #1006 leniency
+import copy as _copy1463
+game1463_saved_index = _copy1463.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日泳ぎすぎた")
+game1463_state = dict(srv.experience_index)
+game1463_entail = post("昨日泳いだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1463_saved_index)
+game1463_ok = all((
+    game1463_state.get("泳ぎ") == ["昨日泳ぎすぎた"],
+    "泳ぎすぎた" in game1463_entail,
+))
+assert isinstance(game1463_ok, bool)
+print("game1463_excess_lexicon_extension_ok:", game1463_ok)
+# #1464: leading quantity-aggregator strip — 合計/およそ/約/ほぼ fabricated into fake
+# objects (`昨日合計を3時間泳いだ` topic `合計` — write-ack lying). same lossless-strip
+# contract as suffix approximators (ぐらい/くらい)
+game1464_ok = all((
+    srv.parse_event_write("昨日合計3時間泳いだ") == ("泳ぎ", "昨日3時間泳いだ"),
+    srv.parse_event_write("昨日およそ2時間泳いだ") == ("泳ぎ", "昨日2時間泳いだ"),
+    srv.parse_event_write("昨日約1時間走った") == ("走り", "昨日1時間走った"),
+    srv.parse_event_write("昨日ほぼ5キロ歩いた") == ("歩き", "昨日5キロ歩いた"),
+    srv.parse_event_write("昨日約束した") == ("約束", "昨日約束した"),
+))
+assert isinstance(game1464_ok, bool)
+print("game1464_quantity_aggregator_strip_ok:", game1464_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26996,6 +27025,8 @@ result = {
     "game1459_desire_manner_deadzone_ok": game1459_ok,
     "game1461_movement_manner_correction_ok": game1461_ok,
     "game1462_copula_subject_correction_ok": game1462_ok,
+    "game1463_excess_lexicon_extension_ok": game1463_ok,
+    "game1464_quantity_aggregator_strip_ok": game1464_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

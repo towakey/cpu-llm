@@ -2551,7 +2551,7 @@ def canonical_time_word(time_word, future=False):
         return compound
     # date-word daypart compounds () canonicalize to the base date word — the
     # daypart is dropped, same as weekday compounds ( -> the date) already do
-    daypart_suffix = re.fullmatch(r"(?P<base>.+?)の(?:午前中|午前|午後|朝|昼|夜|夕方|晩)(?:に|は)?", time_word)
+    daypart_suffix = re.fullmatch(r"(?P<base>.+?)の(?:午前中|午前|午後|昼間|夜間|朝|昼|夜|夕方|晩)(?:に|は)?", time_word)
     if daypart_suffix:
         return canonical_time_word(daypart_suffix.group("base"), future=future)
     if time_word in ("ついさっき", "今さっき", "先ほど", "さきほど"):
@@ -5406,7 +5406,7 @@ def _parse_event_write_impl(content):
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
     content = re.sub(r"(ちょっと|少し|すこし)だけ", lambda m: m.group(1), content)
-    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)", content.strip()):
+    if re.match(r"^(?:(?:午前中|午前|午後|昼休み|昼間|夜間|朝|昼|夜中|夜|夕方|晩)(?:に|は)|(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)", content.strip()):
         content = "今日の" + content.strip()
     normalized = re.sub(r"^(" + EVENT_TIME_PATTERN + r")の?((?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)", lambda m: m.group(1) + m.group(2), normalize_event_text(content))
     # particle-less suffixed clock (`昨日9時半ごろ泳いだ`/`昨日9時すぎ泳いだ`): casual speech
@@ -5467,7 +5467,7 @@ def _parse_event_write_impl(content):
     # 午前/午後 included: `午後買い物に行った` fused the daypart into the destination
     # (topic `午後買い物`) — unreachable garbage, same class the strip was built for.
     # longer forms first (ordered alternation); clock lookahead guards `午後2時` forms
-    bare_daypart = re.match(r"^(?P<dp>午前中|午前|午後|朝|昼|夜中|夜(?!中)|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)(?!(?:[0-9]+|[一二三四五六七八九十]{1,2})時)", normalized)
+    bare_daypart = re.match(r"^(?P<dp>午前中|午前|午後|昼間|夜間|朝|昼|夜中|夜(?!中)|晩|夕方|深夜)(?![に、は]|過ぎ|すぎ|ごろ|頃)(?!(?:[0-9]+|[一二三四五六七八九十]{1,2})時)", normalized)
     if bare_daypart and normalized[bare_daypart.end():].startswith("から"):
         # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
         # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
@@ -5492,7 +5492,7 @@ def _parse_event_write_impl(content):
     # word is a fuzzy time frame, not part of the topic — left alone it fuses into a garbage
     # topic (`連休旅行`) or a fake place (`お盆に帰った`). no exact date is determinable, so the
     # only truthful canonical is a timeless event: strip and store without a time prefix
-    bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末|お盆|GW)(?![に、は])", normalized)
+    bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末|お盆|GW)(?P<hwmid>中に|中)?(?![に、は])", normalized)
     if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized):
         normalized = normalized[bare_holiday.end():]
     # measurement write (`昨日体重59kgだった`): the quantity must stay in the surface — it IS
@@ -10748,7 +10748,7 @@ def parse_event_correction(content):
                 and ci_in_split[0] != ci_adj_split[0]
                 and not event_is_negative(ci_adj)
                 and not event_is_future(ci_adj)
-                and len(stored_event_dates(ci_adj)) == 1
+                and len(stored_event_dates(ci_adj)) <= 1
             ):
                 ci_dates = sorted(event_date_counts(ci_adj))
                 return "event_rewrite", topic_for_event(ci_adj) or "", ci_adj, ci_adj_time + verb_object_write[1], ci_dates[-1] if ci_dates else None, verb_object_write[0]
@@ -10822,7 +10822,7 @@ def parse_event_correction(content):
             xi_input_rest = it_event[len(event_time_prefix(it_event)):]
             xi_bare_input = re.fullmatch(r"[^をはがにへでとて、。]{1,10}(?:た|だ|ました)", xi_input_rest or "")
             xi_input_qty = re.match(r"^[0-9０-９一二三四五六七八九十]+(?:時間|分間|分|回|日間|日|個|本|枚|杯|冊|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック|グラム|キロ|メートル|センチ|ページ)", xi_input_rest or "")
-            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" in it_adjacent and it_adjacent.count("を") == 1 and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1:
+            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" in it_adjacent and it_adjacent.count("を") == 1 and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) <= 1:
                 xi_obj = topic_for_event(it_adjacent) or ""
                 xi_parts = object_event_action_parts(xi_obj, it_adjacent)
                 xi_quantity = re.search(r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)", it_adjacent)
@@ -10837,7 +10837,7 @@ def parse_event_correction(content):
             # input wrote timeless beside it in both directions. companion-only carry-over:
             # places/destinations are frame-specific and don't transfer across activities
             xm_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
-            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1 and not re.search(xm_quantity, it_adjacent):
+            if xi_bare_input and not xi_input_qty and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) <= 1 and not re.search(xm_quantity, it_adjacent):
                 xm_obj = topic_for_event(it_adjacent) or ""
                 xm_parts = movement_event_action_parts(xm_obj, it_adjacent)
                 if xm_parts and xm_parts[1] and len(xm_obj) >= 2:
@@ -10846,7 +10846,7 @@ def parse_event_correction(content):
                     xm_new = xm_adj_time + (xm_parts[0] or "") + xi_input_rest
                     return "event_rewrite", xm_obj, it_adjacent, xm_new, xm_dates[-1] if xm_dates else None, it_topic
             xm_in_parts = movement_event_action_parts(it_topic, it_event) if len(it_topic or "") >= 2 else None
-            if xm_in_parts and xm_in_parts[1] and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) == 1 and not re.search(xm_quantity, it_adjacent):
+            if xm_in_parts and xm_in_parts[1] and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) <= 1 and not re.search(xm_quantity, it_adjacent):
                 xn_obj = topic_for_event(it_adjacent) or ""
                 xn_parts = intransitive_event_action_parts(xn_obj, it_adjacent)
                 if xn_parts and xn_parts[1]:
@@ -10895,7 +10895,7 @@ def parse_event_correction(content):
                     # register variants of the same verb are the same verb: `いや、笑いました`
                     # after `2時間笑った` is a quantity/register correction owned by the
                     # quantity machinery, not a verb change — compare stems, not surfaces
-                    if it_bare_input and it_bare_adj and not it_input_quantity and it_input_rest != it_adj_rest and not past_action_surface_match(it_input_rest, it_adj_stem_action) and len(stored_event_dates(it_adjacent)) == 1:
+                    if it_bare_input and it_bare_adj and not it_input_quantity and it_input_rest != it_adj_rest and not past_action_surface_match(it_input_rest, it_adj_stem_action) and len(stored_event_dates(it_adjacent)) <= 1:
                         it_vc_dates = sorted(event_date_counts(it_adjacent))
                         it_vc_new = it_adj_time2 + it_adjunct_prefix + it_input_rest
                         return "event_rewrite", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vc_new, it_vc_dates[-1] if it_vc_dates else None, it_topic

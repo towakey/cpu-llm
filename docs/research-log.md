@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1399-#1400 daytime nouns/holiday-中に+vague-time correction closure
+
+#1399: `昼間泳いだ`→fake object `昼間を泳いだ`、`連休中に泳いだ`→headword dropで`中に泳いだ` mangle — write-ack lying 2 class。bare昼間/夜間はpinned daypart canonicalization(→今日、intra-day precision drop設計)に乗せ、holiday中に/中はfuzzy-span expressionの一部としてstrip。**初回patch誤りを正直記録**: lexical_daypart_compound protection listへ追加したが、あれは`夜明け`/`昼下がり`型のobject compound保護機構で、昼間/夜間はpure time noun——protectionがcanonical化をblockingし別shape corruption(`昼間を泳いだ`)を生んだ。機構選択の教訓: 保護listの意味論を確認してから使う。`昼間に`/`夜間に` delimited formsはpipeline未対応でhonest-None(coverage gap、corruptionより善)。
+
+#1400: **vague-time verb-change correction closure**——`子供の頃泳いだ`+`いや、走った`で原本生存+timeless write併存(#1276 classのundated shape)。全correction pairing gateが`len(stored_event_dates)==1`を要求し、vague events(date無し)は構造的に除外されていた。zero datesはexactly one undated instance=本質的にunambiguousで、rewrite machineryはsurface-basedでNone date tolerant——verb-change family 5 gate(chain restatement/object→intransitive/movement双方向/bare intransitive)を`<=1`へ緩和。redate/time-correction armsは`==1`維持(redateは両側にresolvable dateが必要なため)。**bonus coverage**: bare timeless writes(`泳いだ`+`いや、走った`)も同じunambiguous性で開通。安全性検証: negative adjacent/quantity-led/same-verb全て無変更、timed correction無退行。
+
+検証: probe全shape正解+fixture game1399/game1400。battery175で全suite検証予定。
+
 ## 2026-12-20 #1398 vague/era time words closure
 
 ago-time scanの延長で発見: nostalgic高頻度語彙`昔々`/`大昔`/`子供の頃`/`若い頃`/`学生時代`/`少し前`/`ちょっと前`/`むかしむかし`/`幼い頃`が全てcorruption——inversion(`昔々を泳いだ`/`若い頃を走った`、#1394-1397と同型family)またはfused junk key(`昔パン`)でwrite-ack lying。個人memory chatでは古い記憶ほどprecise dateよりera表現が自然であり頻度は高い。

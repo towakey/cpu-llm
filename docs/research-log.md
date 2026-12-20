@@ -15825,3 +15825,13 @@ habitual/progressive空間の訂正probe(scan 996-998)で初見のcorruption様�
 3. habitual訂正pairing(`毎日泳いでる`+`いや、走ってる`): pairing不発でcoexistence——訂正入力の独立writeは正しい動作で、ack-without-effectではない
 
 **設計境界として記録**: habitual空間の訂正lifecycle(verb-change/companion-change/freq-change)は未開通。開通にはhabitual write coverageの拡張が前提。中断停止(`いや、やめた`)はhabit-specific semantics必要で別design級
+
+## 2026-12-17 #1445/#1446 progressive query register closure
+
+**#1445**: progressive query の-nominalizer variant(`泳いでるの？`)——ownership-preemption guard(progressive aspect is never a future plan)が`か`のみ許容で`の`非対応。plan matcherに落下し`でる`をfuture verb捕捉——habitual memory存在下でplan語彙denialのwrong-category misleading denial。guard regexの`(?:の)?`拡張でclosure
+
+**#1446**: progressive explanatory-shell queries(`泳いでるんだっけ？`)——#1434んだ stripはた/だ-endingのみで、てる/でる-endingはgeneric topic extractionに落下しgarbage topic fabrication(`泳いでるんだっけについては…`)。capture-and-restore subで拡張closure。collision確認: 転んだ/読んだ等のんだ-ending動詞は無傷(て/で+る+んの連続が必要)
+
+**scan 1003-1004発見の未修正残件**: progressive register asymmetry(`泳いでいる`write→`泳いでる？`query及び逆方向)——memory存在下でneutral fallback。false denialではない(真実性は保全)がretrieval failure。matcher深部のsurface正規化が必要でmoderate-complexity——設計境界として記録
+
+**fixture設計教訓(追記)**: battery contextでは過去fixtureの同topic memoryが残留するため、honest-denial assertionは検査不能——echo assertionはcontainmentで書く。game1445初版はこの罠でfalse failureした

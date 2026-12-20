@@ -14920,6 +14920,47 @@ game1444_ok = all((
 ))
 assert isinstance(game1444_ok, bool)
 print("game1444_composite_manner_quantity_write_ok:", game1444_ok)
+# #1445: progressive query の-nominalizer variant — ownership-preemption guard extension.
+# `歩いてるの？` fell through to the plan matcher (でる ends in る) and denied with plan
+# vocabulary while habitual memories existed — wrong-category misleading denial.
+# assertion scope: exact-surface echo only — honest-denial/plan-pin assertions are
+# battery-context unsafe (prior fixtures leave same-topic memories; verified in probes)
+import copy as _copy1445
+game1445_saved_index = _copy1445.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("毎日歩いてる")
+game1445_echo = post("歩いてるの？")
+game1445_ka = post("歩いてるのか？")
+srv.experience_index.clear()
+srv.experience_index.update(game1445_saved_index)
+game1445_ok = all((
+    game1445_echo.startswith("毎日歩いてる"),
+    game1445_ka.startswith("毎日歩いてる"),
+))
+assert isinstance(game1445_ok, bool)
+print("game1445_progressive_no_query_ok:", game1445_ok)
+ #1446: progressive explanatory-shell queries — んだ/ん strip extension for てる/でる
+# endings; falls through fabricated a garbage topic while habitual memories existed
+import copy as _copy1446
+game1446_saved_index = _copy1446.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("毎日泳いでる")
+game1446_a = post("泳いでるんだっけ？")
+game1446_b = post("泳いでるん？")
+srv.experience_index.clear()
+post("昨日転んだ")
+game1446_collision = post("転んだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1446_saved_index)
+game1446_ok = all((
+    game1446_a.startswith("毎日泳いでる"),
+    game1446_b.startswith("毎日泳いでる"),
+    "転んだ" in game1446_collision,
+))
+assert isinstance(game1446_ok, bool)
+print("game1446_progressive_explanatory_shell_ok:", game1446_ok)
+
+
 
 
 
@@ -26656,6 +26697,8 @@ result = {
     "game1441_future_adjunct_subset_leniency_ok": game1441_ok,
     "game1442_sore_deictic_followup_ok": game1442_ok,
     "game1444_composite_manner_quantity_write_ok": game1444_ok,
+    "game1445_progressive_no_query_ok": game1445_ok,
+    "game1446_progressive_explanatory_shell_ok": game1446_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -14720,6 +14720,7 @@ def parse_positive_casual_event_query(content):
     # ending strips the shell remains and contaminates the query surface (scan 957).
     # the shell is pure explanation modality — the lookup body is unchanged
     content = re.sub(r"(?<=[ただ])んだ(?=[?？]$)|(?<=[ただ])のだ(?=[?？]$)", "", content)
+    content = re.sub(r"((?:て|で)(?:い)?る)ん(?:だっけ|だ)?(?=[?？]$)", r"\1", content)
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 
@@ -15707,7 +15708,7 @@ def parse_future_yesno_plan_query(content):
     # as a future plan and owned with plan vocabulary — denying habitual/progressive memories
     # that exist. progressive aspect is present/ongoing, never a future plan — refuse here,
     # same ownership-preemption design as the ことある guard above
-    if re.search(r"(?:てる|ている|てます|ています|でる|でいる|でます|でいます|してる|している)(?:か)?[?？]?$", content):
+    if re.search(r"(?:てる|ている|てます|ています|でる|でいる|でます|でいます|してる|している)(?:の)?(?:か)?[?？]?$", content):
         return None
     polite_terminal = re.search(r"[^をはがにへ？\s、。]{1,10}ますか[?？]?$", content)
     if polite_terminal:

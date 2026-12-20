@@ -15137,7 +15137,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         if existence_copula_query and copula_occurrence and explicit_time_date_ok():
             return True
         state_surface = re.fullmatch(re.escape(topic) + r"(?:だった|だ|です|じゃなかった|ではなかった)", event_rest)
-        if state_surface and event_rest == query_rest:
+        if state_surface and event_rest == query_rest and explicit_time_date_ok():
             return True
         # aspect mismatch (`昼寝した？` completive query vs `昼寝してた` progressive memory):
         # the echo surfaces the verbatim memory, so cross-aspect matching is truthful — the

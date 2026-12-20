@@ -15026,6 +15026,27 @@ assert isinstance(game1450_ok, bool) and isinstance(game1448_ok, bool) and isins
 print("game1450_progressive_probe_freq_strip_ok:", game1450_ok)
 print("game1448_object_desire_wh_ok:", game1448_ok)
 print("game1449_habitual_write_coverage_ok:", game1449_ok)
+# #1451: copula/state event date-verification — `今日雨だった？` echoed `昨日雨だった`
+# because the state-surface comparison matched time-stripped rests with no date check,
+# violating the movement/object pinned contract (game1089). explicit_time_date_ok gate;
+# timeless bare queries still echo. mismatch denial is neutral-fallback honest
+import copy as _copy1451
+game1451_saved_index = _copy1451.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("一昨日雪だった")
+game1451_same = post("一昨日雪だった？")
+game1451_bare = post("雪だった？")
+game1451_mismatch = post("今日雪だった？")
+srv.experience_index.clear()
+srv.experience_index.update(game1451_saved_index)
+game1451_ok = all((
+    "雪だった" in game1451_same,
+    "雪だった" in game1451_bare,
+    "雪だった" not in game1451_mismatch,
+))
+assert isinstance(game1451_ok, bool)
+print("game1451_copula_date_verification_ok:", game1451_ok)
+
 
 
 
@@ -26772,6 +26793,7 @@ result = {
     "game1450_progressive_probe_freq_strip_ok": game1450_ok,
     "game1448_object_desire_wh_ok": game1448_ok,
     "game1449_habitual_write_coverage_ok": game1449_ok,
+    "game1451_copula_date_verification_ok": game1451_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

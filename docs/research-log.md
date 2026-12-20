@@ -15859,3 +15859,13 @@ scan 1014-1017は全てcorrectかhonest設計境界(desire verification family�
 ### habitual correction pairing——write coverage closure後の精緻な残件(scan 1022)
 
 #1449でhabitual write coverageが閉じたことで残件が明確化: habitual memoryへの訂正(`毎日母と泳いでる`+`いや、父と泳いでる`)はpairing不発でcoexistence+独立write。episodicとは違いprogressive surfaceは全pairing gateを通過しない構造。ack-without-effectに近い挙動だが、訂正入力自体はhonest writeとして記録されるため完全なlyingではない。実装にはcorrection machineryのprogressive対応が必要でdesign級
+
+## 2026-12-17 #1451 copula date-verification+game606 pin修正の経緯
+
+**#1451**: copula/state event date-verification gap——`今日雨だった？`が`昨日雨だった`をecho。state-surface比較がtime-stripped restのみでdate検査なく、movement/objectのpinned contract(game1089)違反だった。explicit_time_date_ok gateでclosure。timeless bare queryは従来通りecho
+
+**game606 pin修正の正直な記録**: battery210がgame606_habit_echo_ok regressionを検出——#1450の正しい修正(probe合成freq strip)がmatch範囲をtruthfulに広げ、battery noise(他fixtureのepisodic ジョギングmemory)がsuru cross-aspect deliberate design(#697)でco-enumerateされるようになった。multi-line echoは両memory verbatimでtruthful——pin intent(habitual reachability)をcontainment assertionに修正しbattery-context安全性を確保。pin weakeningではなくassertionの文脈耐性修正
+
+### adj-state date-verification残件(scan 1026)
+
+`今日楽しかった？`が`昨日楽しかった`をecho——#1451と同classだがpipeline shapeが異なる: adj_confirm extractionはtime groupを**破棄**してadj topicのみ返す構造で、下流にdate情報が届かない。修正にはextraction return contractの変更(または時間付きquery surface再構成)が必要でmoderate-deep。symptom frame(頭が痛かった)は正しくverifyする。境界として記録

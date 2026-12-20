@@ -11485,14 +11485,22 @@ def parse_event_correction(content):
                     mt_prefix = event_time_prefix(manner_target)
                     mt_rest = manner_target[len(mt_prefix):]
                     t_qty, t_manneradj, t_bare = split_event_action_quantity(mt_rest)
+                    # quantity/degree composition (#1426): numeral quantities are not what
+                    # a manner correction addresses — preserve them; numeral-less degree
+                    # words (ゆっくり etc, which land in the quantity slot) ARE manner —
+                    # the substitution replaces them and must never duplicate
+                    t_qty_numeral = bool(t_qty and re.search(r"[0-9０-９一二三四五六七八九十]", t_qty))
+                    t_qty_degree = bool(t_qty and not t_qty_numeral)
+                    qty_preserve = t_qty if t_qty_numeral else ""
+                    composition_match = mt_rest == (t_qty or "") + (t_manneradj or "") + t_bare
+                    manner_differs = (t_qty_degree and t_qty != mannerish) or (t_manneradj and t_manneradj != mannerish) or (not t_qty_degree and not t_manneradj)
                     if (
-                        t_bare and in_bare == t_bare and not t_qty
+                        t_bare and in_bare == t_bare
                         and not re.search(r"[とでにへがは]", t_manneradj)
-                        and t_manneradj != mannerish
-                        and mt_rest == (t_manneradj or "") + t_bare
+                        and composition_match and manner_differs
                     ):
                         manner_dates = sorted(event_date_counts(manner_target))
-                        manner_new = (manner_time or mt_prefix) + mannerish + t_bare
+                        manner_new = (manner_time or mt_prefix) + qty_preserve + mannerish + t_bare
                         return "event_rewrite", topic_for_event(manner_target) or "", manner_target, manner_new, manner_dates[-1] if manner_dates else None, None
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):

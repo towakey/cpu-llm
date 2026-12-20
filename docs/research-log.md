@@ -15662,3 +15662,13 @@ pin整合: manner_adverb_intrans_match_okはcorrection_action_matchesの誤match
 意図的substitutionとは無矛盾。numeral inputはquantity訂正が先にfire(preemption回避)、
 game1410 quantity-on-manner pin無傷。scope境界正直記録: quantity/adjunct-carrying target
 へのcomposite manner訂正はhonest fallthrough(独立write併存——design級残件)。
+
+## 2026-12-20 実験#1426: quantity-preserving + degree-substituting manner correction
+
+#1425のscope拡張2件——(1)`昨日2時間泳いだ`+`いや、ゆっくり泳いだ`のpure-quantity targetは
+numeral quantityをpreserve(`2時間ゆっくり泳いだ`——manner訂正はquantityをaddressしない)、
+(2)double manner chain(`ゆっくり泳いだ`→`いや、楽しく泳いだ`)のnumeral-less degree wordは
+mannerそのものなのでsubstitutionでreplace——duplication(`ゆっくり楽しく泳いだ`nonsense)回避。
+判別はnumeral presence——degree語(ゆっくり等)はquantity slotに落ちるが数字を持たない構造。
+adjunct-carrying targetはhonest scope境界維持、と-ending manner adverb(ちゃんと/ずっと)は
+companion particleとの構造判別不能でscope外(documented residual)。

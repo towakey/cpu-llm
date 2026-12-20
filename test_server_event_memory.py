@@ -14572,6 +14572,27 @@ game1425_ok = all((
 ))
 print("game1425_manner_correction_ok:", game1425_ok)
 
+#1426 quantity-preserving manner correction — `昨日2時間泳いだ` + `いや、ゆっくり泳いだ`
+# compose: pure-quantity targets keep their quantity (the manner correction doesn't
+# address it). adjunct-carrying targets stay honest scope boundary
+import copy as _copy1426
+game1426_saved_index = _copy1426.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日2時間泳いだ")
+game1426_qty_ack = post("いや、ゆっくり泳いだ")
+game1426_qty_state = srv.experience_index.get("泳ぎ") == ["昨日2時間ゆっくり泳いだ"]
+srv.experience_index.clear()
+post("昨日強く泳いだ")
+game1426_subst_ack = post("いや、ゆっくり泳いだ")
+game1426_subst_state = srv.experience_index.get("泳ぎ") == ["昨日ゆっくり泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1426_saved_index)
+game1426_ok = all((
+    game1426_qty_state and game1426_qty_ack == "はい。",
+    game1426_subst_state and game1426_subst_ack == "はい。",
+))
+print("game1426_quantity_preserving_manner_ok:", game1426_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26281,6 +26302,7 @@ result = {
     "game1422_objectless_composite_segment_substitution_ok": game1422_ok,
     "game1423_objincl_segment_time_passthrough_ok": game1423_ok,
     "game1425_manner_correction_ok": game1425_ok,
+    "game1426_quantity_preserving_manner_ok": game1426_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

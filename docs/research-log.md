@@ -15891,3 +15891,15 @@ scan 1036でobligation corrections(`牛乳買わなきゃ`+`いや、パン買�
 ### adj-state date verification——試行とrevert(scan 1040、negative result正直記録)
 
 #1456としてextraction-layer date filteringを実装したが**無効でrevert**: `今日楽しかった？`はparse_temporal_experience_queryのtime-lead stripが先にfireし、`楽しかった？`として再parseされるためadj_confirmのtime groupは常にNone——extractionではなくdispatcher構造が根因。正しい修正はtemporal stripでtimeを保存しverification経路へ渡す構造変更で、game1089(movement verify)とtime-strip(unfiltered enumeration)の competing design哲学の整理が必要。moderate-deep+pin-denseのためdefer維持、verbatim echoで真実性は保全される境界として記録
+
+## 2026-12-17 manner/quantity correction lifecycle——deferred majorの精密診断(scan 1042)
+
+manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)不発の根本原因を精緻化——**3つの分散lexicon**が asymmetric coverageを持つ構造問題:
+
+1. `EVENT_QUANTITY_CORE`(write-side): 速く/おそく/急いで/お腹いっぱい等を含む最広——write quantity slotとして受理
+2. `split_event_action_quantity`の`quantity_candidates`: 15語のみ(たくさん/早く/ゆっくり等)
+3. `EVENT_MANNER_PREFIX_WORDS`(peel): mimetic/ku-adverb群(のんびり/そっと/軽く等)
+
+**dead zone**: 速く/おそく/急いで/お腹いっぱいはwrite lexiconにのみ存在——writeはquantity受理するがcorrection splitterが認識せず、manner pathwayにも入らずcorrection lifecycleから完全脱落。manner-lexicon語(じっくり等)はmanner pathwayでsubstitution可能だが coverage非対称(じっくり after のんびりはfire、その逆や他組合せは不安定)
+
+正しい修正は3 lexiconの中央化refactorで、correction ecosystem全体(pin-dense)への影響面が大きい——dedicated session級の作業として defer維持。診断自体が次sessionの実装guide

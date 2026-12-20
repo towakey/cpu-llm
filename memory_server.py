@@ -10898,7 +10898,14 @@ def parse_event_correction(content):
                 xi_obj = topic_for_event(it_adjacent) or ""
                 xi_parts = object_event_action_parts(xi_obj, it_adjacent)
                 xi_quantity = re.search(r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)", it_adjacent)
-                if xi_parts and xi_parts[1] and not past_action_surface_match(xi_input_rest, xi_parts[1]) and not xi_quantity:
+                # same-root inputs are not verb-changes (#1430): a manner-carrying input
+                # (`いや、強く見た` on `映画をゆっくり見た`) fails the surface match only
+                # because the manner differs — the root action is unchanged, so it is
+                # manner-correction territory, not object→intransitive conversion
+                xi_in_peel = split_event_action_quantity(xi_input_rest)
+                xi_t_peel = split_event_action_quantity(xi_parts[1]) if xi_parts and xi_parts[1] else ("", "", "")
+                xi_same_root = bool(xi_in_peel[2] and xi_t_peel[2] and xi_in_peel[2] == xi_t_peel[2])
+                if xi_parts and xi_parts[1] and not past_action_surface_match(xi_input_rest, xi_parts[1]) and not xi_quantity and not xi_same_root:
                     xi_adj_time = event_time_prefix(it_adjacent)
                     xi_dates = sorted(event_date_counts(it_adjacent))
                     xi_new = xi_adj_time + (xi_parts[0] or "") + xi_input_rest
@@ -11368,13 +11375,7 @@ def parse_event_correction(content):
                 if frag_adjunct_core:
                     adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
-                    # quantity-modulo comparison (#1429): canonical object surfaces carry
-                    # quantities inside the action segment — compare base actions modulo a
-                    # leading duration/length quantity like the object-inclusive arm does
-                    objless_qty_re = r"^((?:[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|センチ|m|cm))+)"
-                    objless_qty_m = re.match(objless_qty_re, adj_parts[1]) if adj_parts and adj_parts[1] else None
-                    adj_action_base = adj_parts[1][len(objless_qty_m.group(1)):] if objless_qty_m else (adj_parts[1] if adj_parts else None)
-                    if adj_parts and adj_action_base and adj_action_base == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
+                    if adj_parts and adj_parts[1] and adj_parts[1] == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
                         sololess_old = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", adj_parts[0])
                         sololess_frag = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", frag_adjunct_core)
                         if not re.search(quantity_re, sololess_old) and not re.search(quantity_re, sololess_frag):
@@ -11431,15 +11432,6 @@ def parse_event_correction(content):
                         adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
                         quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
                         solo_strip = lambda s: re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", s)
-                        # quantity-preserving composition (#1428): canonical intransitive
-                        # surfaces are <adjunct><quantity><action> — a trailing duration/length
-                        # quantity strips off the adjunct comparison and reattaches to the
-                        # rewrite. count units stay excluded (EVENT_COUNT_KEY staleness)
-                        intr_qty_tail = ""
-                        qty_tail_match = re.search(r"((?:[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|m|cm|センチ))+)$", intr_old_adjunct)
-                        if qty_tail_match:
-                            intr_qty_tail = qty_tail_match.group(1)
-                            intr_old_adjunct = intr_old_adjunct[:-len(intr_qty_tail)]
                         if (
                             intr_old_adjunct != frag_adjunct
                             and re.fullmatch(adjunct_shape, intr_old_adjunct)
@@ -11467,7 +11459,7 @@ def parse_event_correction(content):
                                 same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
                                 if len(same_type) == 1:
                                     eff_adjunct = intr_old_adjunct.replace(same_type[0], frag_segs[0], 1)
-                            intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_qty_tail + intr_action
+                            intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action
                             # movement destinations ride this arm too (`いや、図書館に行った`) —
                             # but movement topics ARE the destination, so the substitution
                             # vacates the index key exactly like the copula arm documented:
@@ -11492,6 +11484,38 @@ def parse_event_correction(content):
         # numeral-carrying inputs are quantity corrections and never reach here
         if DISCOURSE_WRITE_ADJACENT_EVENT and "を" not in raw_rest and not re.search(r"[とでにへがは]", raw_rest):
             manner_target = DISCOURSE_WRITE_ADJACENT_EVENT
+            # object-event manner path (#1430): the action segment carries manner the same
+            # way — adjunct-carrying object targets stay honest scope boundary
+            if not event_is_negative(manner_target) and not event_is_future(manner_target) and "を" in manner_target and "て" not in manner_target:
+                manner_time = event_time_prefix(raw_rest)
+                manner_body = raw_rest[len(manner_time):] if manner_time else raw_rest
+                in_qty, in_manner, in_bare = split_event_action_quantity(manner_body)
+                mannerish = in_qty or in_manner
+                if (
+                    in_bare and mannerish and manner_body == mannerish + in_bare
+                    and not re.search(r"[0-9０-９一二三四五六七八九十]", mannerish)
+                    and not re.search(r"(?:回|個|本|枚|人|匹|羽|頭|台|軒|隻|足|話|ページ|杯|冊|セット|ラウンド|周回|ゲーム|メートル|センチ|時間|分)$", mannerish)
+                ):
+                    mt_prefix = event_time_prefix(manner_target)
+                    mt_rest = manner_target[len(mt_prefix):]
+                    mt_object, mt_actionseg = mt_rest.split("を", 1)
+                    obj_topic = topic_for_event(manner_target) or ""
+                    obj_parts = object_event_action_parts(obj_topic, manner_target)
+                    if obj_parts and not obj_parts[0] and obj_parts[1]:
+                        t_qty, t_manneradj, t_bare = split_event_action_quantity(obj_parts[1])
+                        t_qty_numeral = bool(t_qty and re.search(r"[0-9０-９一二三四五六七八九十]", t_qty))
+                        t_qty_degree = bool(t_qty and not t_qty_numeral)
+                        qty_preserve = t_qty if t_qty_numeral else ""
+                        composition_match = obj_parts[1] == (t_qty or "") + (t_manneradj or "") + t_bare
+                        manner_differs = (t_qty_degree and t_qty != mannerish) or (t_manneradj and t_manneradj != mannerish) or (not t_qty_degree and not t_manneradj)
+                        if (
+                            t_bare and in_bare == t_bare
+                            and not re.search(r"[とでにへがは]", t_manneradj)
+                            and composition_match and manner_differs
+                        ):
+                            manner_dates = sorted(event_date_counts(manner_target))
+                            manner_new = (manner_time or mt_prefix) + mt_object + "を" + qty_preserve + mannerish + t_bare
+                            return "event_rewrite", obj_topic, manner_target, manner_new, manner_dates[-1] if manner_dates else None, None
             if not event_is_negative(manner_target) and not event_is_future(manner_target) and "を" not in manner_target and "て" not in manner_target:
                 manner_time = event_time_prefix(raw_rest)
                 manner_body = raw_rest[len(manner_time):] if manner_time else raw_rest

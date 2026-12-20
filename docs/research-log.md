@@ -15692,3 +15692,31 @@ EVENT_COUNT_KEY staleness回避で除外維持
 移植。`映画を母と3時間見た`+`いや、父と見た`→`映画を父と3時間見た`
 
 全pin無傷(simple substitution/place/companion composite/game1410)。
+
+## 2026-12-20 実験#1428/#1429: negative result全revert——pin lesson 23
+
+battery196がregression 2件検出(game1053/1054 quantity addrem)——quantity-preserving
+adjunct substitution構想そのものがpinned coexistence違反だった。`母と2時間笑った`+
+`いや、父と笑った`でquantityをdropするinputはsubstitutionではなくnew event読みが
+意図的設計(game1091 verb+adjunct同時変化と同哲学——同時変化=真の曖昧性=併存)。
+両patch全revert、fixture除去。pinは正しく生存。
+
+**pin lesson 23**: correction家族横断grepの必要性——game1053/1054は量訂正fixture
+領域にあり、adjunct訂正視点のgrepではhitしない。実装前grepはinput shapeだけでなく
+correction家族全体(quantity/adjunct/verb/object/count)を横断する運用に強化。
+
+生存したもの: #1427 solo訂正(quantity非含有——pin無関係)、solo alignment semantics
+(anti-companionはcompanion slotにalign)。#1430 object manner訂正はquantity非含有
+target scopeなのでpin無関係のはず——battery197で検証。
+
+## 2026-12-20 実験#1430: object-event manner correction + xi preemption fix
+
+object eventのmanner訂正closure——`昨日映画をゆっくり見た`+`いや、強く見た`がfake stem
+`見` junk write化していた。canonical object surfaceはmannerをaction segment内に持つ構造で
+同じsubstitution logicが適用できる。実装で判明したpreemption: xi arm(object→intransitive
+verb-change)がsurface mismatchで先制——mannered inputはroot actionが同じなのにmanner差で
+mismatch判定されていた。same-root exclusion追加(root action一致はverb-changeではなく
+manner/quantity territory)。xi pin無傷(object→intransitive conversion `いや、泳いだ`正常)。
+
+残件(全てpinned/honest): quantity+adjunct同時変化(pin lesson 23でcoexistence確定)、
+adjunct-carrying object manner target、manner removal。

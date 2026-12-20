@@ -14157,6 +14157,42 @@ game1409_ok = all((
 assert isinstance(game1409_ok, bool)
 print("game1409_composite_destination_rekey_ok:", game1409_ok)
 
+# game1410: manner-adverb quantity correction lifecycle — `昨日楽しく泳いだ`+`いや、2時間泳いだ`
+# was ack-without-effect: manner adverbs aren't particle-marked, so split_event_adjunct left
+# them in bare residue and every quantity correction gate (`not old_bare`) blocked. the peel
+# in split_event_action_quantity classes them into the adjunct return — correction ctors
+# carry them verbatim, composite targets (`楽しく2時間`) extract their quantity, and
+# companion-led composites (`母と楽しく2時間`) peel after the particle split
+import copy as _copy1410
+game1410_saved_index = _copy1410.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1410_w1 = post("昨日楽しく泳いだ")
+game1410_c1 = post("いや、2時間泳いだ")
+game1410_add = srv.experience_index.get("泳ぎ") == ["昨日楽しく2時間泳いだ"]
+game1410_c2 = post("いや、3時間泳いだ")
+game1410_replace = srv.experience_index.get("泳ぎ") == ["昨日楽しく3時間泳いだ"]
+game1410_c3 = post("いや、泳いだ")
+game1410_removal = srv.experience_index.get("泳ぎ") == ["昨日楽しく泳いだ"]
+srv.experience_index.clear()
+game1410_w2 = post("昨日泳いだ")
+game1410_c4 = post("いや、2時間泳いだ")
+game1410_plain = srv.experience_index.get("泳ぎ") == ["昨日2時間泳いだ"]
+srv.experience_index.clear()
+game1410_w3 = post("昨日母と笑った")
+game1410_c5 = post("いや、2時間笑った")
+game1410_companion = srv.experience_index.get("笑い") == ["昨日母と2時間笑った"]
+srv.experience_index.clear()
+srv.experience_index.update(game1410_saved_index)
+game1410_ok = all((
+    game1410_add,
+    game1410_replace,
+    game1410_removal,
+    game1410_plain,
+    game1410_companion,
+))
+assert isinstance(game1410_ok, bool)
+print("game1410_manner_quantity_correction_ok:", game1410_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25849,6 +25885,7 @@ result = {
     "game1407_surface_memoize_correction_ok": game1407_ok,
     "game1408_movement_destination_rekey_ok": game1408_ok,
     "game1409_composite_destination_rekey_ok": game1409_ok,
+    "game1410_manner_quantity_correction_ok": game1410_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

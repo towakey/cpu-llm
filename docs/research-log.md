@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1410 manner-adverb quantity correction lifecycle closure——design級backlog半分closure
+
+#1406調査でdeferredしたmanner correction lifecycleに再着手しclosure: `split_event_action_quantity`にmanner peel追加——manner adverbはparticle非標記でsplit_event_adjunctが分類不能、bare residueに落ちて全quantity correction gate(`not old_bare`)をblockしていた。peelをadjunct returnに統合し、(1)quantityless manner target addition(`昨日楽しく泳いだ`+`いや、2時間泳いだ`→`昨日楽しく2時間泳いだ`)、(2)composite target replacement(`楽しく2時間`→`楽しく3時間`時間+manner保持)、(3)removal(`いや、泳いだ`→`昨日楽しく泳いだ`manner残存truthful)、(4)companion-led composite(`母と楽しく2時間`)全開通。plain/companion pin両立probe確認。
+
+正直記録の残件: write側のmanner+quantity composite(`昨日楽しく2時間泳いだ`直接write)はEVENT_INTRANSITIVE_WRITE_REの単一quantity slot構造で依然honest-None——central regex改造は最高blast radiusでcorrection lifecycle closureと独立したcoverage itemとして分離。counter correction(`3ページ`)は`ACTION_QUANTITY_CORRECTION_FULL_RE`がduration/lengthのみで未開通——別family。
+
 ## 2026-12-20 #1409 composite-adjunct movement destination rekey
 
 rekey系統audit(scan)で発見: `昨日弟と計測館に行った`+`いや、図書館に行った`は依然として計測館key残存——#1408のgateがwhole-adjunct一致を要求するためcomposite adjunct(companion+destination)を対象外にしていた。destinationはadjunct末尾のに/へ-marked nounと一般化(endswith gate+末尾noun抽出)。companion/place substitutionは無退行(と/で終端はrekey対象外の構造)。同auditでplace/recipient/object/means substitutionは全て正しくkey整合することを確認済み。

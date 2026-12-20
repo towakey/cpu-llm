@@ -2889,8 +2889,30 @@ def split_event_adjunct(action):
     return "", action + negative_auxiliary
 
 
+# manner/degree adverbs that head quantity-bearing surfaces (`楽しく2時間泳いだ`): not
+# particle-marked, so split_event_adjunct can't class them — without a peel they land in
+# bare residue and every quantity correction gate (`not old_bare`) blocks. peeled into
+# the adjunct return so correction constructors carry them verbatim. conservative scope:
+# pure manner ku-adverbs and mimetic adverbs only — degree words already scan as quantity,
+# 急いで/お腹いっぱい are adjunct-shaped or degree-shaped and stay on their own paths
+EVENT_MANNER_PREFIX_WORDS = (
+    "こっそり", "きっちり", "のんびり", "ばたばた", "じっくり", "ぐったり", "さくっと", "ちらっと", "ざっと", "そっと",
+    "きっぱり", "きちんと",
+    "激しく", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく",
+    "暖かく", "温かく", "涼しく", "寒く", "暑く", "軽く", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く",
+)
+
+
+def peel_event_manner_prefix(action):
+    for manner_word in sorted(EVENT_MANNER_PREFIX_WORDS, key=len, reverse=True):
+        if action.startswith(manner_word):
+            return manner_word, action[len(manner_word):]
+    return "", action
+
+
 def split_event_action_quantity(action):
     quantity = ""
+    manner_prefix, action = peel_event_manner_prefix(action)
     quantity_candidates = ("一番", "いちばん", "たくさん", "いっぱい", "少し", "かなり", "とても", "すごく", "めちゃくちゃ", "めっちゃ", "めちゃ", "早く", "遅く", "ゆっくり", "ぐっすり")
     for candidate in quantity_candidates:
         if action.startswith(candidate):
@@ -2909,6 +2931,11 @@ def split_event_action_quantity(action):
         action = action[count_match.end():]
     adjunct, bare = split_event_adjunct(action)
     if not quantity:
+        # companion-led manner composite (`母と楽しく2時間`): the particle adjunct split
+        # leaves the manner-headed residue in bare — peel there too
+        bare_manner, bare = peel_event_manner_prefix(bare)
+        if bare_manner:
+            adjunct = adjunct + bare_manner
         for candidate in quantity_candidates:
             if bare.startswith(candidate):
                 quantity = candidate
@@ -2920,7 +2947,7 @@ def split_event_action_quantity(action):
         if not quantity and count_match:
             quantity = count_match.group(0)
             bare = bare[count_match.end():]
-    return quantity, adjunct, bare
+    return quantity, manner_prefix + adjunct, bare
 
 
 def split_event_quantity_prefix(prefix):

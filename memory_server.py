@@ -1694,7 +1694,7 @@ EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
+    + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r"(?:" + EVENT_QUANTITY_CORE + r")?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "疲れる": "疲れ", "疲れます": "疲れ",
@@ -7848,7 +7848,7 @@ def resolve_bare_followup_query(content):
     # multiple primed events are genuinely ambiguous and fall through honestly
     # それ-deictic prefix (`それはいつ？`/`それ誰と？`): pure discourse deixis pointing at
     # the same primed event the followup resolves against — accepting it changes nothing
-    bare_sore = re.fullmatch(r"^それ(?:は)?(?P<rest>(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？])$", content.strip())
+    bare_sore = re.fullmatch(r"^(?:それ|あれ)(?:は)?(?P<rest>(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？])$", content.strip())
     if bare_sore:
         content = bare_sore.group("rest")
     bare_simple = re.fullmatch(r"^(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？]$", content.strip())

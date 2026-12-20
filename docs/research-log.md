@@ -15815,3 +15815,13 @@ empty-scanはcategory-named honest denial
 - copula-less activity noun plan(`明後日は友達とカラオケ`)——write-side gap、設計曖昧性あり
 - topic-infix future when-query(`実家にはいつ帰る？`)——design級(既記録)
 - する-proform time correction(`いや、夕方にする`)——anaphoric、marginal
+
+## 2026-12-17 scan 996-998 habitual correction/coverage audit——corruption不在、全honest-None
+
+habitual/progressive空間の訂正probe(scan 996-998)で初見のcorruption様挙動を精査した結果、**全てhonest-None coverage gapと判明**——新規corruption classなし:
+
+1. `毎日母と泳いでる`/`母と毎日泳いでる`/`毎日2時間泳いでる`: habitual write自体がhonest-None(companion/quantity composite非対応)——訂正入力は独立writeとして正しく処理されるのみ
+2. `毎日泳いでいる`(full progressive形): contraction(`でる`)はparseするがfull formはfreq-prefix経路でhonest-None——bareでは両者parse
+3. habitual訂正pairing(`毎日泳いでる`+`いや、走ってる`): pairing不発でcoexistence——訂正入力の独立writeは正しい動作で、ack-without-effectではない
+
+**設計境界として記録**: habitual空間の訂正lifecycle(verb-change/companion-change/freq-change)は未開通。開通にはhabitual write coverageの拡張が前提。中断停止(`いや、やめた`)はhabit-specific semantics必要で別design級

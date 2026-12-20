@@ -14893,6 +14893,34 @@ game1442_ok = all((
 ))
 assert isinstance(game1442_ok, bool)
 print("game1442_sore_deictic_followup_ok:", game1442_ok)
+# #1443: あれ-deictic bare followups — same family as #1442
+# #1444: manner+quantity composite intransitive writes (`昨日ゆっくり2時間泳いだ`) —
+# write-side honest-None coverage gap (scan 992-993). degree words live in the quantity
+# slot lexicon so composites need two adjacent units; the frame allowed one. verification
+# roundtrip was already correct for correction-built composites — this closes the
+# direct-write asymmetry. scan 992 analysis correction: the scan 988 "false denial" was
+# a probe artifact — direct composite writes never stored, so the denial was correct
+import copy as _copy1444
+game1444_saved_index = _copy1444.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日ゆっくり2時間泳いだ")
+game1444_a = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+post("昨日2時間ゆっくり泳いだ")
+game1444_b = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+game1443_a = post("あれはいつ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1444_saved_index)
+game1444_ok = all((
+    game1444_a == ["昨日ゆっくり2時間泳いだ"],
+    game1444_b == ["昨日2時間ゆっくり泳いだ"],
+    game1443_a == "昨日母と泳いだ。",
+))
+assert isinstance(game1444_ok, bool)
+print("game1444_composite_manner_quantity_write_ok:", game1444_ok)
+
 
 
 
@@ -26627,6 +26655,7 @@ result = {
     "game1440_weekend_cancellation_ok": game1440_ok,
     "game1441_future_adjunct_subset_leniency_ok": game1441_ok,
     "game1442_sore_deictic_followup_ok": game1442_ok,
+    "game1444_composite_manner_quantity_write_ok": game1444_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

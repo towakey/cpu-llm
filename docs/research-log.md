@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1411 count-class quantity correction closure——manner/counter backlog完全closure
+
+`3ページ読んだ`+`いや、10ページ読んだ`ack-without-effectをclosure。gate 3箇所(ACTION_QUANTITY_CORRECTION_FULL_RE/same_quantity_unit_class/duration_quantity_text)が全てduration/length-onlyだったcomparator分散をcount-class拡張——strict same-unit replacement(`3ページ`→`5冊`は不発)、回はoccurrence-count machinery所有で除外。full lifecycle(replace/addition/removal)開通、duration/object pin無退行。
+
+留意事項(正直記録): cross-class correction(`3ページ`+`いや、2時間読んだ`)はduration-replacement arm経由でrewrite発火——strict class分離からの逸脱だが、`いや`license下ではmeasurement変更のexplicit correctionとしてtruthfulと判断し受容(#1276 license一貫)。
+
+これでmanner/counter correction lifecycle backlogは完全closure——write空間のsystematic corruptionは全て既知boundaryか設計級のみ。
+
 ## 2026-12-20 #1410 manner-adverb quantity correction lifecycle closure——design級backlog半分closure
 
 #1406調査でdeferredしたmanner correction lifecycleに再着手しclosure: `split_event_action_quantity`にmanner peel追加——manner adverbはparticle非標記でsplit_event_adjunctが分類不能、bare residueに落ちて全quantity correction gate(`not old_bare`)をblockしていた。peelをadjunct returnに統合し、(1)quantityless manner target addition(`昨日楽しく泳いだ`+`いや、2時間泳いだ`→`昨日楽しく2時間泳いだ`)、(2)composite target replacement(`楽しく2時間`→`楽しく3時間`時間+manner保持)、(3)removal(`いや、泳いだ`→`昨日楽しく泳いだ`manner残存truthful)、(4)companion-led composite(`母と楽しく2時間`)全開通。plain/companion pin両立probe確認。

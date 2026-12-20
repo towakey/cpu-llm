@@ -14193,6 +14193,40 @@ game1410_ok = all((
 assert isinstance(game1410_ok, bool)
 print("game1410_manner_quantity_correction_ok:", game1410_ok)
 
+# game1411: count-class quantity correction lifecycle — `3ページ読んだ`+`いや、10ページ読んだ`
+# was ack-without-effect: ACTION_QUANTITY_CORRECTION_FULL_RE/same_quantity_unit_class/
+# duration_quantity_text were all duration/length-only (the comparator dispersion the
+# manner/counter backlog documented). count class joins with strict same-unit replacement
+# (`3ページ`→`5冊` does not correct); 回 excluded (occurrence-count machinery owns it)
+import copy as _copy1411
+game1411_saved_index = _copy1411.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1411_w1 = post("昨日3ページ読んだ")
+game1411_c1 = post("いや、10ページ読んだ")
+game1411_replace = srv.experience_index.get("読み") == ["昨日10ページ読んだ"]
+srv.experience_index.clear()
+game1411_w2 = post("昨日読んだ")
+game1411_c2 = post("いや、3ページ読んだ")
+game1411_addition = srv.experience_index.get("読み") == ["昨日3ページ読んだ"]
+srv.experience_index.clear()
+game1411_w3 = post("昨日3ページ読んだ")
+game1411_c3 = post("いや、読んだ")
+game1411_removal = srv.experience_index.get("読み") == ["昨日読んだ"]
+srv.experience_index.clear()
+game1411_w4 = post("昨日1時間泳いだ")
+game1411_c4 = post("いや、2時間泳いだ")
+game1411_duration = srv.experience_index.get("泳ぎ") == ["昨日2時間泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1411_saved_index)
+game1411_ok = all((
+    game1411_replace,
+    game1411_addition,
+    game1411_removal,
+    game1411_duration,
+))
+assert isinstance(game1411_ok, bool)
+print("game1411_count_quantity_correction_ok:", game1411_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25886,6 +25920,7 @@ result = {
     "game1408_movement_destination_rekey_ok": game1408_ok,
     "game1409_composite_destination_rekey_ok": game1409_ok,
     "game1410_manner_quantity_correction_ok": game1410_ok,
+    "game1411_count_quantity_correction_ok": game1411_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

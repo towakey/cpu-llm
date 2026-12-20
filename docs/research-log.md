@@ -15869,3 +15869,7 @@ scan 1014-1017は全てcorrectかhonest設計境界(desire verification family�
 ### adj-state date-verification残件(scan 1026)
 
 `今日楽しかった？`が`昨日楽しかった`をecho——#1451と同classだがpipeline shapeが異なる: adj_confirm extractionはtime groupを**破棄**してadj topicのみ返す構造で、下流にdate情報が届かない。修正にはextraction return contractの変更(または時間付きquery surface再構成)が必要でmoderate-deep。symptom frame(頭が痛かった)は正しくverifyする。境界として記録
+
+### object-desire object-change correction残件(scan 1033)
+
+`パンが食べたい`+`いや、寿司が食べたい`——coexistence+独立write。#1279-#1284はdesire verb-changeをclosureしたがobject-desireのobject-changeは残件。habitual correction(#1453)と同じpairing-absence family——次候補。`いや、泳がない`によるdesire取消しはhonest-None(設計境界)

@@ -16000,7 +16000,7 @@ def parse_time_query(content):
     if re.fullmatch(r"誰(?:か)?と行(?:く|きます)(?:の|っけ)?(?:か)?？", content):
         return "__scan_all_future_movement__", True
     whf = re.fullmatch(r"(?:誰と|だれと|どこで)(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:の|っけ)?(?:か)?？", content)
-    if whf and whf.group("verb") not in ("する", "やる", "ある", "いる", "行く"):
+    if whf and whf.group("verb") not in ("する", "やる", "ある", "いる", "行く") and not re.search(r"(?:てる|でる|ている|でいる|てます|でます|ています|でいます)$", whf.group("verb")):
         return "__scan_all_future_wh__" + whf.group("verb"), True
     return None
 

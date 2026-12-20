@@ -15046,6 +15046,27 @@ game1451_ok = all((
 ))
 assert isinstance(game1451_ok, bool)
 print("game1451_copula_date_verification_ok:", game1451_ok)
+# #1452: wh+progressive preemption — `どこで泳いでる？` routed to future-plan denial
+# vocabulary because the scan regex captures any る-ending verb including progressive
+# contractions. te/de+る endings are progressive shapes; ownership-preemption same as
+# #1445. future scan regressions pinned alongside
+import copy as _copy1452
+game1452_saved_index = _copy1452.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("毎日母と泳いでる")
+game1452_a = post("どこで泳いでる？")
+srv.experience_index.clear()
+post("明日母と泳ぐ予定")
+game1452_scan = post("誰と泳ぐ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1452_saved_index)
+game1452_ok = all((
+    "予定はまだ覚えていません" not in game1452_a and "予定は覚えていません" not in game1452_a,
+    game1452_scan.startswith("明日母と泳ぐ予定") or "泳ぐ予定" in game1452_scan,
+))
+assert isinstance(game1452_ok, bool)
+print("game1452_wh_progressive_preemption_ok:", game1452_ok)
+
 
 
 
@@ -26794,6 +26815,7 @@ result = {
     "game1448_object_desire_wh_ok": game1448_ok,
     "game1449_habitual_write_coverage_ok": game1449_ok,
     "game1451_copula_date_verification_ok": game1451_ok,
+    "game1452_wh_progressive_preemption_ok": game1452_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

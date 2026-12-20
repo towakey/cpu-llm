@@ -1823,6 +1823,7 @@
   "game1448_object_desire_wh_ok": true,
   "game1449_habitual_write_coverage_ok": true,
   "game1451_copula_date_verification_ok": true,
+  "game1452_wh_progressive_preemption_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

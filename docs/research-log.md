@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1405-fix adjunct-identity gate(battery179 regression検出)
+
+battery179がgame1091 action_guard regressionを検出——`昨日母に手紙を送った`+`いや、父に手紙を渡した`はverbとadjunctが同時に変化し、correctionかnew eventか真に曖昧(pinned coexistence)。same-object armにinput adjunct空or一致のgate追加で両立。pin lesson 22: 新規correction armは adjunct変化との交差を必ずprobe——verb単独変化とverb+adjunct同時変化は意味論が異なる。併せてgame1405 fixture assertionを実際のdenial形(generic fallback)に修正。
+
 ## 2026-12-20 #1405 same-object verb-change closure——episodic verb-change space完全closure
 
 **design級backlog closure**: `昨日映画を見た`+`いや、映画を借りた`——object armsは`vo_topic != topic`gateでsame-objectを構造排除し、原本生存+timeless writeがSAME bucketに併存(#1276 classの最終shape)。game1300のdeferral note("both past events can genuinely coexist")は#1276 license確立以前のもの——intransitive/movement/cross-object/chain全てのverb-change shapeが`いや`=replacement intentでclosure済みで、same-objectはobject固定の同一correctionに過ぎない。established designとの整合でclosure判断(object→intransitive arm等と同じlicense)。

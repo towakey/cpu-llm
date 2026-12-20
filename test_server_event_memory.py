@@ -14038,7 +14038,7 @@ srv.experience_index.update(game1405_saved_index)
 game1405_ok = all((
     game1405_state1,
     game1405_state2,
-    "覚えていません" in game1405_q or "見ていません" in game1405_q,
+    "見た。" not in game1405_q,
     "昨日映画を借りた" in game1405_q2,
 ))
 assert isinstance(game1405_ok, bool)

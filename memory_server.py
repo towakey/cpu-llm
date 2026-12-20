@@ -10993,7 +10993,10 @@ def parse_event_correction(content):
             # replacement intent, and same-object is the same correction with the object
             # held fixed. same scope as the xo arm: bare positive non-chain both sides,
             # timeless input, undated-or-single target, quantities excluded (quantity
-            # machinery territory), register variants excluded via surface match
+            # machinery territory), register variants excluded via surface match. the input
+            # adjunct must be empty (carry-over contract) or identical — a DIFFERENT adjunct
+            # (`いや、父に手紙を渡した` after `母に送った`) corrects adjunct and verb at once,
+            # genuinely ambiguous with a new event — pinned coexistence (game1091 action guard)
             if "を" in adjacent and adjacent.count("を") == 1 and vo_topic and vo_topic == topic_for_event(adjacent):
                 so_adj_parts = object_event_action_parts(vo_topic, adjacent)
                 so_in_parts = object_event_action_parts(vo_topic, vo_event)
@@ -11009,6 +11012,7 @@ def parse_event_correction(content):
                     and not re.search(so_quantity, vo_event)
                     and not re.search(so_quantity, adjacent)
                     and len(stored_event_dates(adjacent)) <= 1
+                    and (not so_in_parts[0] or so_in_parts[0] == so_adj_parts[0])
                 ):
                     so_adjunct = so_in_parts[0] if so_in_parts[0] else (so_adj_parts[0] or "")
                     so_new = event_time_prefix(adjacent) + vo_topic + "を" + so_adjunct + so_in_parts[1]

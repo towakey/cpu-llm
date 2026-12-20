@@ -4676,6 +4676,12 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1395 intra-day ago words+battery170環境artifact分析
+
+#1395: `3時間前`/`30分前`も同型inversion corruption(`前パンを3時間食べた`)——datetime-exact resolution(midnight crossするためday粒度はmisdate)。`3時間前`→昨日日付の正しいcrossing確認。
+
+**battery170 false 5の分析(重要)**: 通常のSaturday artifact 6件と異なるset(suruneg×2/game717/game1019/game1020)が出現——**全て日付依存環境artifactと確認**:(1)suruneg: 12/20+15日=1/4が`1月4日雪を見た`fixtureのfuture-resolutionと数学的衝突、(2)game1019/1020: 日曜は`明日`(月曜)がISO週で`来週`に属しpinのwrong-time前提が崩壊(probeで再現確認)、(3)game717: actual outputが`12月20日`依存。pre-#1394 codeでも同じく失敗する条件で#1394 regressionではない。#1393/#1394はbattery169/170で実質GREEN検証済み。
+
 ## 2026-12-19 #1394 ago-duration time words closure
 
 date variety probeで発見: EVENT_TIME_PATTERNが`N週間後`のみでago-forms無し——**`2週間前走った`→`前を2週間走った`のcatastrophic inversion**(write-ack lying、`2週間前に映画を見た`→`映画を前に2週間見た`も同型)。日常頻度の高いtime expression familyのsystematic corruption。pattern追加(週間前/ヶ月前/年前/半年前)+kanji numeral canonicalize+date resolutionでclosure: 週間前はexact 7N days、ヶ月前/年前はcalendar arithmetic with month-end clamp(Jan 31→Feb 28、day-count近似はtruthfulness違反なので不採用)。query側無償compose(`見た？`/`いつ見た？`両方正解)。

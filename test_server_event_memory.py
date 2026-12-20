@@ -13825,6 +13825,17 @@ game1394_ok = all((
     srv.parse_event_write("2週間前に映画を見た") == ("映画", "2週間前映画を見た"),
 ))
 
+# game1395: intra-day ago words (`3時間前`/`30分前`) — same inversion family as #1394
+# (`3時間前パンを食べた` -> `前パンを3時間食べた`). resolution is datetime-exact because
+# hours/minutes ago can cross midnight — day-granular arithmetic would misdate
+game1395_ok = all((
+    srv.parse_event_write("3時間前パンを食べた") == ("パン", "3時間前パンを食べた"),
+    srv.parse_event_write("30分前パンを食べた") == ("パン", "30分前パンを食べた"),
+    srv.parse_event_write("三時間前映画を見た") == ("映画", "3時間前映画を見た"),
+    srv.parse_event_write("3時間前に泳いだ") == ("泳ぎ", "3時間前泳いだ"),
+    srv.parse_event_write("2週間前映画を見た") == ("映画", "2週間前映画を見た"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25502,6 +25513,7 @@ result = {
     "game1391_stem_compound_guard_ok": game1391_ok,
     "game1392_compound_tail_guard_ok": game1392_ok,
     "game1394_ago_duration_time_ok": game1394_ok,
+    "game1395_intraday_ago_time_ok": game1395_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

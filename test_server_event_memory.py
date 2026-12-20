@@ -15321,6 +15321,20 @@ game1467_ok = all((
 ))
 assert isinstance(game1467_ok, bool)
 print("game1467_po_unit_ok:", game1467_ok)
+game1468_ok = all((
+    srv.parse_event_write("昨日1錠飲んだ") == ("飲み", "昨日1錠飲んだ"),
+    srv.parse_event_write("昨日5粒飲んだ") == ("飲み", "昨日5粒飲んだ"),
+    srv.parse_event_write("昨日3玉食べた") == ("食べ", "昨日3玉食べた"),
+    srv.parse_event_write("昨日2切れ食べた") == ("食べ", "昨日2切れ食べた"),
+    # quantity-first object fusion resolved by registration (was junk topic `1錠薬`)
+    srv.parse_event_write("昨日1錠薬を飲んだ") == ("薬", "昨日薬を1錠飲んだ"),
+    srv.parse_event_write("昨日薬を1錠飲んだ") == ("薬", "昨日薬を1錠飲んだ"),
+    # verb-form controls intact (切れる/切れない are occurrence verbs, never counters)
+    srv.parse_event_write("昨日パン切れた") is not None,
+    srv.parse_event_write("昨日卵を食べた") == ("卵", "昨日卵を食べた"),
+))
+assert isinstance(game1468_ok, bool)
+print("game1468_medication_food_counter_ok:", game1468_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27067,6 +27081,7 @@ result = {
     "game1465_desire_issho_junk_key_ok": game1465_ok,
     "game1466_hajimete_time_blackhole_ok": game1466_ok,
     "game1467_po_unit_ok": game1467_ok,
+    "game1468_medication_food_counter_ok": game1468_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -15977,3 +15977,10 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **教訓**: unit登録はwrite list群(NUMERIC_QUANTITY_CORE等)とcorrection list(ACTION_QUANTITY_CORRECTION_FULL_RE)で**別々のcopy**——新unit追加時は全copy grep必須(第5のlexicon copy実例)
 
 **scan 1099-1105 counter-unit audit(battery227稼働中probe)**: #1467のunit copy監査で構造確認——unit list copy 18箇所中、歩意味的に関係ある4箇所(write/correction gate/unit class)は全修正済み、残はobject-count文脈(冊/個/枚系——歩はobjectを数えないため意図的に非接触正解)。**新systematic corruption class発見**: 未登録counter+objectless quantityのinversion——`3玉食べた`→`3玉を食べた`、`5粒飲んだ`→`5粒を飲んだ`、`1錠飲んだ`→`1錠を飲んだ`(全write-ack lying——quantityがfake object化)。**錠/粒はmedication最高頻度**で優先度高。`1錠薬を飲んだ`→junk topic`1錠薬`も同根。objectless count(`5個食べた`)は個登録済みでもblack hole——理由未調査。post-battery実装queue: ①錠/粒/玉/切れ/軒/店/件counter登録 ②quantity-first object fusion guard ③objectless count調査
+
+**scan 1106-1112 habitual/adverb audit(battery228稼働中probe)**:
+- episodic lead-adverb strip(もう/また/とりあえず/ずっと)は**entailment-sound deliberate design**——`また泳いだ`→`泳いだ`はswam-again⊃swamで真のまま、非corruptionと確定
+- **desire frame corruption確定**: `まだ寝たい`→junk key`まだ`(write-ack lying——`寝たい？`でdeny)。desire regexにlead-adverb strip無し。`もう寝たい`/`また泳ぎたい`のsilent dropはepisodic同様entailment-soundだがjunk key化はlying——post-battery修正queue
+- nakya側: `まだ寝なきゃ`black hole、`とりあえず`/`ちゃんと`silent drop
+- habitual frequency adverb coverage gap(honest-None): `よく泳ぐ`/`たまに泳ぐ`/`毎日泳ぐ`(dictionary形)/object habitual全てblack hole——`毎日泳いでる`のみcoverage。**`よく泳ぐ`は日本語最自然habitual形**でfrequency high——coverage候補だがcorruptionではないため優先度は中
+- counter残件: 個/枚objectless black holeは杯/匹/錠/粒/玉/切れが動くのに不動——unit別不整合の原因未調査(設計境界か)

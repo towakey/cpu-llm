@@ -2920,6 +2920,7 @@ def split_event_adjunct(action):
 # pure manner ku-adverbs and mimetic adverbs only — degree words already scan as quantity,
 # 急いで/お腹いっぱい are adjunct-shaped or degree-shaped and stay on their own paths
 EVENT_MANNER_PREFIX_WORDS = (
+    "お腹いっぱい", "腹いっぱい", "速く", "おそく", "急いで",
     "こっそり", "きっちり", "のんびり", "ばたばた", "じっくり", "ぐったり", "さくっと", "ちらっと", "ざっと", "そっと",
     "きっぱり", "きちんと",
     "激しく", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく",

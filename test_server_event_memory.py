@@ -15124,6 +15124,27 @@ game1455_ok = all((
 ))
 assert isinstance(game1455_ok, bool)
 print("game1455_weather_subject_correction_ok:", game1455_ok)
+# #1457: manner lexicon dead-zone alignment — 速く/おそく/急いで/お腹いっぱい existed only
+# in the write-side quantity core (three-lexicon diagnosis scan 1042), so manner-swap
+# corrections fell to coexistence+date-losing writes. manner pathway now substitutes
+import copy as _copy1457
+game1457_saved_index = _copy1457.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日ゆっくり泳いだ")
+post("いや、速く泳いだ")
+game1457_state = dict(srv.experience_index)
+srv.experience_index.clear()
+post("昨日お腹いっぱい泳いだ")
+game1457_write = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1457_saved_index)
+game1457_ok = all((
+    game1457_state.get("泳ぎ") == ["昨日速く泳いだ"],
+    game1457_write.get("泳ぎ") == ["昨日お腹いっぱい泳いだ"],
+))
+assert isinstance(game1457_ok, bool)
+print("game1457_manner_deadzone_alignment_ok:", game1457_ok)
+
 
 
 
@@ -26880,6 +26901,7 @@ result = {
     "game1453_habitual_correction_pairing_ok": game1453_ok,
     "game1454_object_desire_correction_ok": game1454_ok,
     "game1455_weather_subject_correction_ok": game1455_ok,
+    "game1457_manner_deadzone_alignment_ok": game1457_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

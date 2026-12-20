@@ -11352,6 +11352,100 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             return "adjunct_replace", topic_for_event(adjacent), adjacent, vo_parts[0] + vo_qty, target_date, event_time_prefix(vo_event)
+        # plan corrections (`いや、父と泳ぐ` after `明日母と泳ぐ予定` — scan 939): future
+        # targets are excluded from every past-shaped arm (action forms differ), so plan
+        # revisions acked with the plan unrevised. plan surfaces canonicalize with 予定 —
+        # strip it for structure comparison and rebuild after substitution. scope: adjunct
+        # substitution (companion/place/destination) for intransitive and object plans,
+        # and object replacement — the same minimal-edit license as the past-tense arms.
+        # composite adjuncts substitute segment-wise (#1421 principle): a single-segment
+        # input replaces the aligned target segment, not the whole chain
+        plan_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        if plan_target and event_is_future(plan_target) and "て" not in plan_target:
+            plan_time = event_time_prefix(plan_target)
+            plan_rest = plan_target[len(plan_time):]
+            plan_in_time = event_time_prefix(raw_rest)
+            plan_in_body = raw_rest[len(plan_in_time):] if plan_in_time else raw_rest
+            plan_frag = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)?(?P<action>[^をはがにへでと、。]{1,15}(?:る|う|く|ぐ|す|つ|ぬ|ぶ|む|った))[。]?", plan_in_body)
+            plan_obj_frag = re.fullmatch(r"(?P<object>[^をはがにへ、。]{1,10})を(?P<action>[^をはがにへでと、。]{1,15}(?:る|う|く|ぐ|す|つ|ぬ|ぶ|む))[。]?", plan_in_body)
+
+            def plan_dest_key(surface):
+                rest = surface[len(event_time_prefix(surface)):]
+                dst = re.findall(r"[^をはがにへでと、。]{1,10}(?:に|へ)", rest)
+                return dst[-1][:-1] if dst else None
+
+            def plan_segment_substitute(old_chain, in_adjunct):
+                if not old_chain:
+                    return in_adjunct
+                new_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", in_adjunct)
+                old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", old_chain)
+                if (len(new_segs) == 1 and "".join(new_segs) == in_adjunct
+                        and len(old_segs) > 1 and "".join(old_segs) == old_chain):
+                    part = new_segs[0][-1]
+                    solo = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", new_segs[0])
+                    same = [s for s in old_segs if (solo and s[-1] == "と") or (not solo and (s[-1] == part or (part in "にへ" and s[-1] in "にへ")))]
+                    if len(same) == 1:
+                        return old_chain.replace(same[0], new_segs[0], 1)
+                return in_adjunct
+
+            if plan_frag and plan_frag.group("adjunct") and not plan_obj_frag:
+                in_adjunct = plan_frag.group("adjunct")
+                in_action = plan_frag.group("action")
+                if "を" not in plan_rest and plan_rest.endswith("予定"):
+                    plan_core = plan_rest[:-len("予定")]
+                    pq, pm, pb = split_event_action_quantity(plan_core)
+                    if (
+                        pb and pb == in_action and not pq
+                        and pm and pm != in_adjunct
+                        and re.fullmatch(r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+", pm)
+                        and plan_core == pm + pb
+                    ):
+                        eff = plan_segment_substitute(pm, in_adjunct)
+                        plan_new = (plan_in_time or plan_time) + eff + plan_core[len(pm):] + "予定"
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
+                elif "を" in plan_rest and plan_rest.endswith("予定"):
+                    pl_object, pl_actionseg = plan_rest.split("を", 1)
+                    pl_core = pl_actionseg[:-len("予定")]
+                    pq, pm, pb = split_event_action_quantity(pl_core)
+                    if (
+                        pb and pb == in_action and not pq
+                        and pl_core == (pm or "") + pb
+                        and (pm or "") != in_adjunct
+                        and (not pm or re.fullmatch(r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+", pm))
+                    ):
+                        eff = plan_segment_substitute(pm or "", in_adjunct)
+                        plan_new = (plan_in_time or plan_time) + pl_object + "を" + eff + pl_core[len(pm or ""):] + "予定"
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
+            # time substitution (`いや、明後日泳ぐ` after `明日母と泳ぐ予定`): a bare-action
+            # input carrying only a new time prefix redates the plan — without this the
+            # restatement wrote an independent plan and both coexisted
+            if plan_frag and not plan_frag.group("adjunct") and plan_in_time and plan_in_time != plan_time:
+                tin_action = plan_frag.group("action")
+                if "を" not in plan_rest and plan_rest.endswith("予定"):
+                    plan_core = plan_rest[:-len("予定")]
+                    pq, pm, pb = split_event_action_quantity(plan_core)
+                    if pb and pb == tin_action and not pq:
+                        plan_new = plan_in_time + plan_core + "予定"
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
+                elif "を" in plan_rest and plan_rest.endswith("予定"):
+                    pl_object, pl_actionseg = plan_rest.split("を", 1)
+                    pl_core = pl_actionseg[:-len("予定")]
+                    pq, pm, pb = split_event_action_quantity(pl_core)
+                    if pb and pb == tin_action and not pq:
+                        plan_new = plan_in_time + pl_object + "を" + pl_actionseg
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
+            if plan_obj_frag and "を" in plan_rest and plan_rest.endswith("予定"):
+                pl_object, pl_actionseg = plan_rest.split("を", 1)
+                pl_core = pl_actionseg[:-len("予定")]
+                pq, pm, pb = split_event_action_quantity(pl_core)
+                if pb and pb == plan_obj_frag.group("action") and pl_object != plan_obj_frag.group("object"):
+                    plan_new = (plan_in_time or plan_time) + plan_obj_frag.group("object") + "を" + pl_actionseg
+                    plan_dates = sorted(event_date_counts(plan_target))
+                    return "object_replace", topic_for_event(plan_target) or "", plan_target, plan_obj_frag.group("object"), plan_dates[-1] if plan_dates else None
         if "を" not in raw_rest:
             # objectless adjunct correction (`いや、家で見た` after `昨日計測館で映画を見た`):
             # the fragment drops the object entirely — as a standalone write it would be a

@@ -15731,3 +15731,40 @@ quantity-occupiedに見えるのにreplacement不能の両路径塞。numeral-le
 addressしない——preserve)。3 correction arm(intransitive/suru/movement)に適用。
 composition: `ゆっくり2時間泳いだ`正しい語順。exact-restatement duplicate(`いや、ゆっくり泳いだ`
 on same memory)はpre-existing minor residualとして記録。
+
+## 2026-12-20 scan 944-946残件整理: correction空間closure後のdesign級境界
+
+**pinned/honest境界(全て意図的またはdesign級)**:
+1. exact-composite verification(`昨日ゆっくり2時間泳いだ？`)——composite peelがqty/bareを
+   誤配列(`ゆっくり`をqty、`2時間泳いだ`をbare)——deep matcher design級。partial queryは正しくecho
+2. plan訂正(verb/object/companion change)——uniform honest-None、memory保全。plan surfaceは
+   る/予定形で機構が別系統——次のmajor design候補だが2h+級の実装
+3. quantity+adjunct同時変化——pinned coexistence(pin lesson 23)
+4. count-unit composite target訂正——EVENT_COUNT_KEY staleness回避で除外
+5. adversarial語順(`母と2時間計測館で`——quantityがadjunct chain分断)——非自然語順
+6. `Vてばかりだった`/`VたりVたり`——junk key(write-ack lying級だがfrequency低)
+7. exact-restatement duplicate(intransitive)——timeless duplicate minor
+
+## 2026-12-20 #1432: plan訂正arm——future target correction空間closure(scan 939-952)
+
+`明日母と泳ぐ予定`+`いや、父と泳ぐ`がuniform honest-Noneでplan unrevisedだった——
+future targetsは全past-shaped correction armから除外される構造(action formsが違う)。
+dedicated armを実装: 予定 strip構造比較でintransitive/object両planに対し:
+
+1. adjunct substitution(companion/place/destination)——composite segment-wise(#1421原則)
+2. object replacement(`いや、ドラマを見る`)——game1303(予定付き入力)と補完関係
+3. time redating(`いや、明後日泳ぐ`)——coexistence corruptionをreplacement化
+4. movement destination rekey——topic_for_eventがfuture movement surfaceでNoneを返すため
+   直接destination抽出fallback
+
+残boundary(全てhonest-None、memory保全): plan verb-change(`いや、走る`)、
+plan quantity change(`いや、3時間泳ぐ`)——family completion patch prepared(#1433)。
+negative cancellation(`いや、泳がない`)はplan削除で正しく動作確認。
+
+### future query-side残件(scan 956で特定、design級):
+- bare wh+verb future queries(`誰と泳ぐ？`/`どこで泳ぐ？`)——adjunct-wh stripはparticle-marked
+  topic条件でbare形はgame741 enumeration設計のownership(parse_time_query)だが、そちらが
+  future memoryをcoverしていないfalse denial。particle付き(`誰と大阪に行く？`)は正しく動作
+- composite future verification(`母と泳ぐ？`で`明日母と計測館で泳ぐ予定`)——adjunct-subset
+  leniency(#1269)がpast-onlyでfuture strict比較のまま false denial。place verificationは
+  正しく動作する非対称あり

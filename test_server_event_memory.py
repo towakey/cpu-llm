@@ -14655,6 +14655,49 @@ game1431_ok = all((
     game1431_pin_state and game1431_pin_ack == "はい。",
 ))
 print("game1431_degree_reclassification_ok:", game1431_ok)
+# #1432: plan corrections — future targets were excluded from every past-shaped correction
+# arm (scan 939): `明日母と泳ぐ予定` + `いや、父と泳ぐ` acked with the plan unrevised.
+# dedicated arm with 予定-strip structure comparison: adjunct substitution (composite
+# segment-wise, #1421 principle), object replacement, time redating — same minimal-edit
+# license as the past arms. bare plan object correction with 予定 input is game1303's arm
+import copy as _copy1432
+game1432_saved_index = _copy1432.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日母と泳ぐ")
+post("いや、父と泳ぐ")
+game1432_a = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+post("明日母と計測館に行く")
+post("いや、父と行く")
+game1432_b = srv.experience_index.get("計測館")
+srv.experience_index.clear()
+post("明日映画を見る")
+post("いや、ドラマを見る")
+game1432_c = srv.experience_index.get("ドラマ")
+game1432_d = srv.experience_index.get("映画")
+srv.experience_index.clear()
+post("明日計測館に行く")
+post("いや、図書館に行く")
+game1432_e = srv.experience_index.get("図書館")
+game1432_f = srv.experience_index.get("計測館")
+srv.experience_index.clear()
+post("明日母と泳ぐ")
+post("いや、明後日泳ぐ")
+game1432_g = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.experience_index.update(game1432_saved_index)
+game1432_ok = all((
+    game1432_a == ["明日父と泳ぐ予定"],
+    game1432_b == ["明日父と計測館に行く予定"],
+    game1432_c == ["明日ドラマを見る予定"],
+    game1432_d in (None, []),
+    game1432_e == ["明日図書館に行く予定"],
+    game1432_f in (None, []),
+    game1432_g == ["明後日母と泳ぐ予定"],
+))
+assert isinstance(game1432_ok, bool)
+print("game1432_plan_correction_ok:", game1432_ok)
+
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -26369,6 +26412,7 @@ result = {
     "game1427_solo_correction_ok": game1427_ok,
     "game1430_object_manner_correction_ok": game1430_ok,
     "game1431_degree_reclassification_ok": game1431_ok,
+    "game1432_plan_correction_ok": game1432_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

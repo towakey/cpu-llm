@@ -1,0 +1,2 @@
+results/run_battery9.sh: line 10: syntax error near unexpected token `('
+results/run_battery9.sh: line 10: `print('g1205:',d.get('game1205_mimetic_adverb_ok'),'g1206:',d.get('game1206_kakete_duration_ok'),'g1207:',d.get('game1207_concessive_cause_fusion_ok'),'g1208:",d.get("game1208_listetc_until_tsutsu_ok"),"g1209:",d.get("game1209_duration_count_double_ok"))'

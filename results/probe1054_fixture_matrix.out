@@ -1,0 +1,32 @@
+addexplicit ack はい。 state {'長編映画': ['昨日長編映画を2時間見た']}
+addcanonical ack はい。 state {'長編映画': ['昨日長編映画を2時間見た']}
+addobjectless ack はい。 state {'長編映画': ['昨日長編映画を2時間見た']}
+addpolite ack はい。 state {'長編映画': ['昨日長編映画を2時間見ました']}
+remexplicit ack はい。 state {'長編映画': ['昨日長編映画を見た']}
+remobjectless ack はい。 state {'長編映画': ['昨日長編映画を見た']}
+rempolite ack はい。 state {'長編映画': ['昨日長編映画を見ました']}
+addtime ack はい。 state {'長編映画': ['昨日長編映画を2時間見た']}
+addfull ack はい。 state {'長編映画': ['昨日長編映画を２時間見た']}
+addminutes ack はい。 state {'長編映画': ['昨日長編映画を30分見た']}
+remkanji ack はい。 state {'長編映画': ['昨日長編映画を見た']}
+remfull ack はい。 state {'長編映画': ['昨日長編映画を見た']}
+adjadddrop ack はい。 state {'長編映画': ['昨日長編映画を母と2時間見た']}
+adjaddsame ack はい。 state {'長編映画': ['昨日長編映画を母と2時間見た']}
+adjremdrop ack はい。 state {'長編映画': ['昨日長編映画を母と見た']}
+adjremsame ack はい。 state {'長編映画': ['昨日長編映画を母と見た']}
+adjcanonical ack はい。 state {'長編映画': ['昨日長編映画を母と2時間見た']}
+adjwrong ack はい。 state {'長編映画': ['昨日長編映画を母と2時間見た'], '見': ['父と見た']}
+clockadd ack はい。 state {'長編映画': ['昨日10時に長編映画を2時間見た']}
+clockrem ack はい。 state {'長編映画': ['昨日10時に長編映画を見た']}
+wrongtime ack はい。 state {'長編映画': ['昨日長編映画を見た'], '見': ['2日前2時間見た']}
+wrongobject ack はい。 state {'長編映画': ['昨日長編映画を見た'], '短篇映画': ['短篇映画を2時間見た']}
+wrongaction ack はい。 state {'長編映画': ['昨日長編映画を見た', '長編映画を2時間売った']}
+future ack はい。 state {'長編映画': ['明日長編映画を見る予定'], '見': ['2時間見た']}
+count ack はい。 state {'長編映画': ['昨日長編映画を見た']}
+countrem ack はい。 state {'長編映画': ['昨日長編映画を3回見た'], '見': ['見た']}
+malformed ack すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。 state {'長編映画': ['昨日長編映画を見た']}
+lengthadd ack はい。 state {'梱包紐': ['昨日梱包紐を2メートル買った']}
+lengthem ack はい。 state {'梱包紐': ['昨日梱包紐を買った']}
+lengthexplicit ack はい。 state {'梱包紐': ['昨日梱包紐を2メートル買った']}
+counteradd ack はい。 state {'梱包紐': ['昨日梱包紐を2個買った']}
+counterrem ack はい。 state {'梱包紐': ['昨日梱包紐を買った']}

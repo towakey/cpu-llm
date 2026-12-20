@@ -1,0 +1,11 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+def mem_q(mem,qs):
+ srv.experience_index.clear();srv.knowledge_index.clear()
+ ack=post(mem)
+ print(mem,'ack',ack[:6],'|',' / '.join(f'{q}={post(q)[:16]}' for q in qs))
+mem_q('昨日母と映画を見なかった',['昨日映画を見なかった？','昨日母と映画を見なかった？','映画の経験は？'])
+mem_q('昨日母と走らなかった',['昨日走らなかった？','昨日母と走らなかった？'])
+mem_q('昨日10時に確認しなかった',['昨日確認しなかった？','昨日10時に確認しなかった？'])
+mem_q('昨日母と計測館に行かなかった',['昨日計測館に行かなかった？','昨日母と計測館に行かなかった？'])
+mem_q('昨日母と映画を見た',['昨日映画を見た？'])
+server.shutdown()

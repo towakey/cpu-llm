@@ -1,0 +1,13 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+def scan(mem,topic):
+ srv.experience_index.clear();srv.knowledge_index.clear()
+ ack=post(mem)
+ print(mem,'ack:',ack[:10],'state:',{k:v for k,v in srv.experience_index.items() if not k.startswith('__')})
+scan('昨日2個映画を見た','映画')
+scan('昨日映画を2個見た','映画')
+scan('昨日2つ映画を見た','映画')
+scan('昨日卵を2個買った','卵')
+scan('昨日2個買った','?')
+scan('昨日りんごを3つ食べた','りんご')
+scan('昨日3つ食べた','?')
+server.shutdown()

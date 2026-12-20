@@ -1,0 +1,11 @@
+bools 2104 false 11 ['causal_te_object_parse_ok', 'te_causal_parse_ok', 'te_causal_degree_parse_ok', 'te_causal_degree_write_exact', 'te_causal_degree_query_exact', 'bare_wkday_date_ok', 'connective_future_time_exact', 'game734_bare_weekend_query_ok', 'game741_future_where_who_ok', 'game895_copula_plan_extension_ok']
+g1205: True g1206: True g1207: True g1208: True
+server_event_correction.json badbool 0 []
+server_event_count_correction.json badbool 0 []
+server_event_weekmonth.json badbool 0 []
+memory_scaling_tokenkey2.json badbool 0 []
+test_server_realworld_stress 82 of 82
+test_server_crowding_stress 27 of 27
+scaling 49 of 49
+reliability True
+BATTERY7_DONE

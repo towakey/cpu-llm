@@ -1,0 +1,25 @@
+add ack はい。 state {'笑い': ['昨日2時間笑った']}
+addpolite ack はい。 state {'笑い': ['昨日2時間笑いました']}
+addtime ack はい。 state {'笑い': ['昨日2時間笑った']}
+addfull ack はい。 state {'笑い': ['昨日２時間笑った']}
+addminutes ack はい。 state {'笑い': ['昨日30分笑った']}
+remove ack はい。 state {'笑い': ['昨日笑った']}
+removepolite ack はい。 state {'笑い': ['昨日笑いました']}
+removekanji ack はい。 state {'笑い': ['昨日笑った']}
+removefull ack はい。 state {'笑い': ['昨日笑った']}
+adjadddrop ack はい。 state {'笑い': ['昨日母と2時間笑った']}
+adjaddsame ack はい。 state {'笑い': ['昨日母と2時間笑った']}
+adjremdrop ack はい。 state {'笑い': ['昨日母と笑った']}
+adjremsame ack はい。 state {'笑い': ['昨日母と笑った']}
+adjwrong ack はい。 state {'笑い': ['昨日母と2時間笑った', '父と笑った']}
+clockadd ack はい。 state {'笑い': ['昨日10時に2時間笑った']}
+clockrem ack はい。 state {'笑い': ['昨日10時に笑った']}
+wrongtime ack はい。 state {'笑い': ['昨日笑った', '2日前2時間笑った']}
+wrongaction ack はい。 state {'笑い': ['昨日笑った'], '泣き': ['2時間泣いた']}
+future ack はい。 state {'笑い': ['明日笑う予定', '2時間笑った']}
+count ack はい。 state {'笑い': ['昨日笑った']}
+malformed ack すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。 state {'笑い': ['昨日笑った']}
+lengthadd ack はい。 state {'泳ぎ': ['昨日25メートル泳いだ']}
+lengthrem ack はい。 state {'泳ぎ': ['昨日泳いだ']}
+lengthkanji ack はい。 state {'泳ぎ': ['昨日二十メートル泳いだ']}
+lengthfull ack はい。 state {'泳ぎ': ['昨日２５メートル泳いだ']}

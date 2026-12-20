@@ -1,0 +1,11 @@
+bools 2276 false 7 ['bare_wkday_date_ok', 'connective_future_time_exact', 'game734_bare_weekend_query_ok', 'game741_future_where_who_ok', 'game895_copula_plan_extension_ok', 'game904_bare_weekday_write_ok', 'game1351_verification_particle_ok']
+g1213: True
+server_event_correction.json badbool 0 []
+server_event_count_correction.json badbool 0 []
+server_event_weekmonth.json badbool 0 []
+memory_scaling_tokenkey2.json badbool 0 []
+test_server_realworld_stress 82 of 82
+test_server_crowding_stress 27 of 27
+scaling 49 of 49
+reliability True
+BATTERY128_DONE

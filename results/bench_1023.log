@@ -1,0 +1,12 @@
+model load: 2.2s params: 3480884
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+write latency: ['18', '10', '8']ms avg 12ms
+query latency: ['60', '45', '30']ms avg 45ms
+"POST /v1/chat/completions HTTP/1.1" 200 -
+sample write check: 昨日映画を見た。

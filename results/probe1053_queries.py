@@ -1,0 +1,6 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+srv.experience_index.clear();srv.knowledge_index.clear();post('昨日笑った');post('いや、2時間笑った')
+for q in ['昨日笑った？','昨日2時間笑った？','昨日二時間笑った？','昨日２時間笑った？','笑いの経験は？']:print(q,post(q))
+srv.experience_index.clear();srv.knowledge_index.clear();post('昨日2時間笑った');post('いや、笑った')
+for q in ['昨日笑った？','笑いの経験は？']:print('rem',q,post(q))
+server.shutdown()

@@ -1,0 +1,9 @@
+write latency: [11, 4, 15] avg 10 ms
+query latency: [17, 10, 10] avg 12 ms
+sample write check: 昨日映画を見た。
+write latency: [11, 4, 4] avg 6 ms
+query latency: [41, 11, 12] avg 21 ms
+sample write check: 昨日映画を見た。
+write latency: [13, 4, 4] avg 7 ms
+query latency: [15, 11, 13] avg 13 ms
+sample write check: 昨日映画を見た。

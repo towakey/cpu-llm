@@ -1,0 +1,7 @@
+exec(open('results/probe1048_endpoint.py').read().split("scenario('duration'")[0])
+scenario('query-after','昨日2時間困った','いや、3時間困らなかった')
+print('query new',post('昨日3時間困らなかった？'),'oldpos',post('昨日2時間困った？'),'recall',post('困りの経験は？'))
+scenario('polite-old','昨日2時間困りました','いや、3時間困らなかった')
+scenario('polite-input','昨日2時間困った','いや、3時間困りませんでした')
+scenario('explicit-time','昨日2時間困った','いや、昨日3時間困らなかった')
+server.shutdown()

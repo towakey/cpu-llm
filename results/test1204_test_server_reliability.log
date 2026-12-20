@@ -1,0 +1,22 @@
+ONNX_INFERENCE requested but driver build failed: No module named 'onnxruntime'
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+test_server_reliability: ALL PASSED
+Exception ignored in atexit callback: <function flush_importance at 0x7cd17afccfe0>
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cpu-llm/memory_server.py", line 109, in flush_importance
+    save_importance(importance_index)
+  File "/home/ubuntu/repos/cpu-llm/memory_server.py", line 84, in save_importance
+    atomic_write_text(IMPORTANCE_PATH, json.dumps(index, ensure_ascii=False, indent=1))
+  File "/home/ubuntu/repos/cpu-llm/memory_server.py", line 38, in atomic_write_text
+    tmp.write_text(text, encoding="utf-8")
+  File "/usr/lib/python3.11/pathlib.py", line 1079, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/pathlib.py", line 1045, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmppwa7nlzw/.importance.json.145329.tmp'

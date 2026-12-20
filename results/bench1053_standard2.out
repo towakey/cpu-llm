@@ -1,0 +1,11 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+write latency: [12, 5, 6] avg 8 ms
+query latency: [36, 13, 23] avg 24 ms
+"POST /v1/chat/completions HTTP/1.1" 200 -
+sample write check: 昨日映画を見た。

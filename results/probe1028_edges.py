@@ -1,0 +1,16 @@
+exec(open('results/probe1017.py').read().split('for write,qs in')[0])
+def run(label,seq):
+ srv.experience_index.clear();srv.memory_state=None
+ print('---',label)
+ for x in seq: print(repr(x),'=>',repr(post(x)))
+ print('idx',dict(srv.experience_index))
+run('implicit-target',['昨日走った','いや、5回走った','走りの経験は？'])
+run('companion-inherit',['昨日友達と3回走った','いや、5回走った','走りの経験は？'])
+run('companion-input',['昨日友達と3回走った','いや、友達と5回走った','走りの経験は？'])
+run('companion-mismatch',['昨日友達と3回走った','いや、母と5回走った','走りの経験は？'])
+run('wrong-action',['昨日3回走った','いや、5回泳いだ','走りの経験は？'])
+run('duration-target',['昨日3分間走った','いや、5回走った','走りの経験は？'])
+run('movement-companion',['昨日友達と3回昆虫館に行った','いや、5回行った','昆虫館の経験は？'])
+run('movement-companion-input',['昨日友達と3回昆虫館に行った','いや、友達と5回行った','昆虫館の経験は？'])
+run('movement-wrong-destination',['昨日3回昆虫館に行った','いや、植物園に5回行った','昆虫館の経験は？'])
+server.shutdown()

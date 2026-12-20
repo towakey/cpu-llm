@@ -1,0 +1,6 @@
+exec(open('results/probe1017.py').read().split('for write,qs in')[0])
+print('write',repr(post('昨日晴雨傘を買ってきました')),srv.experience_index.get('晴雨傘'))
+print('corr',repr(post('いや、買わなかった')),srv.experience_index.get('晴雨傘'))
+print('neg q',repr(post('昨日晴雨傘買わなかった？')))
+print('pos q',repr(post('昨日晴雨傘買った？')))
+server.shutdown()

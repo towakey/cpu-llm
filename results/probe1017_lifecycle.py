@@ -1,0 +1,15 @@
+exec(open('results/probe1017.py').read().split('for write,qs in')[0])
+print('write past',repr(post('昨日映画ばかり見た')),srv.experience_index.get('映画'))
+print('corr',repr(post('いや、見なかった')),srv.experience_index.get('映画'))
+print('q neg',repr(post('昨日映画見なかった？')))
+print('q bakari neg',repr(post('昨日映画ばかり見なかった？')))
+srv.experience_index.clear();srv.memory_state=None
+print('write future',repr(post('明日映画ばかり見る')),srv.experience_index.get('映画'))
+print('cancel',repr(post('やっぱり明日映画ばかり見るのやめた')),srv.experience_index.get('映画'))
+print('q future',repr(post('明日映画見る？')))
+print('cancel repeat',repr(post('やっぱり明日映画ばかり見るのやめた')))
+srv.experience_index.clear();srv.memory_state=None
+print('write future bakkari',repr(post('明日寿司ばっかり食べる')),srv.experience_index.get('寿司'))
+print('cancel bakkari',repr(post('やっぱり明日寿司ばっかり食べるのやめた')),srv.experience_index.get('寿司'))
+print('q future sushi',repr(post('明日寿司食べる？')))
+server.shutdown()

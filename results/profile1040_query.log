@@ -1,0 +1,57 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+         10456 function calls in 0.320 seconds
+
+   Ordered by: cumulative time
+   List reduced from 178 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.000    0.000    0.320    0.016 /home/ubuntu/repos/cpu-llm/results/profile1040_query.py:7(post)
+       20    0.000    0.000    0.316    0.016 /usr/lib/python3.11/urllib/request.py:139(urlopen)
+       20    0.000    0.000    0.316    0.016 /usr/lib/python3.11/urllib/request.py:500(open)
+       20    0.000    0.000    0.316    0.016 /usr/lib/python3.11/urllib/request.py:529(_open)
+       40    0.000    0.000    0.316    0.008 /usr/lib/python3.11/urllib/request.py:489(_call_chain)
+       20    0.000    0.000    0.315    0.016 /usr/lib/python3.11/urllib/request.py:1376(http_open)
+       20    0.000    0.000    0.315    0.016 /usr/lib/python3.11/urllib/request.py:1307(do_open)
+       20    0.000    0.000    0.288    0.014 /usr/lib/python3.11/http/client.py:1330(getresponse)
+       20    0.000    0.000    0.287    0.014 /usr/lib/python3.11/http/client.py:311(begin)
+       20    0.000    0.000    0.284    0.014 /usr/lib/python3.11/http/client.py:278(_read_status)
+      120    0.000    0.000    0.284    0.002 {method 'readline' of '_io.BufferedReader' objects}
+       31    0.000    0.000    0.284    0.009 /usr/lib/python3.11/socket.py:691(readinto)
+       31    0.284    0.009    0.284    0.009 {method 'recv_into' of '_socket.socket' objects}
+       20    0.000    0.000    0.027    0.001 /usr/lib/python3.11/http/client.py:1279(request)
+       20    0.000    0.000    0.027    0.001 /usr/lib/python3.11/http/client.py:1284(_send_request)
+       20    0.000    0.000    0.026    0.001 /usr/lib/python3.11/http/client.py:1266(endheaders)
+       20    0.000    0.000    0.026    0.001 /usr/lib/python3.11/http/client.py:1028(_send_output)
+       40    0.000    0.000    0.026    0.001 /usr/lib/python3.11/http/client.py:967(send)
+       40    0.024    0.001    0.024    0.001 {method 'sendall' of '_socket.socket' objects}
+       20    0.000    0.000    0.003    0.000 /usr/lib/python3.11/http/client.py:224(parse_headers)
+       20    0.000    0.000    0.002    0.000 /usr/lib/python3.11/email/parser.py:59(parsestr)
+       20    0.000    0.000    0.002    0.000 /usr/lib/python3.11/email/parser.py:41(parse)
+       20    0.000    0.000    0.002    0.000 /usr/lib/python3.11/http/client.py:938(connect)
+       20    0.000    0.000    0.002    0.000 /usr/lib/python3.11/socket.py:808(create_connection)
+       20    0.000    0.000    0.002    0.000 /usr/lib/python3.11/email/feedparser.py:173(feed)
+
+

@@ -1,0 +1,8 @@
+exec(open('results/probe1016.py').read().split('for obj,kind in')[0])
+print('write',repr(post('明日子馬連れて行って来る')),srv.experience_index.get('子馬'))
+print('cancel',repr(post('やっぱり明日子馬連れて行って来るのやめた')),srv.experience_index.get('子馬'))
+print('q',repr(post('明日子馬連れて行ってくる？')))
+print('write simple',repr(post('明日子羊連れて来る')),srv.experience_index.get('子羊'))
+print('cancel simple',repr(post('やっぱり明日子羊連れて来るのやめた')),srv.experience_index.get('子羊'))
+print('q simple',repr(post('明日子羊連れてくる？')))
+server.shutdown()

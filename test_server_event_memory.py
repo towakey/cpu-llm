@@ -13884,6 +13884,24 @@ game1397_ok = all((
     srv.parse_event_write("3時間くらい前パンを食べた") == ("パン", "3時間前パンを食べた"),
 ))
 
+# game1398: vague/era time words (`昔々`/`大昔`/`子供の頃`/`少し前`) — unregistered they
+# inverted (`昔々を泳いだ` — same family as #1394-1397) or fused keys (`昔パン`) behind
+# write acks. registration-only fix: vague words resolve to None like この前/先日 (surface-
+# prefix retrieval carries them). bare 昔 excluded — pin lesson: `昔話を読んだ` compound
+# collision class (same design tension as bare dayparts)
+game1398_ok = all((
+    srv.parse_event_write("昔々泳いだ") == ("泳ぎ", "昔々泳いだ"),
+    srv.parse_event_write("大昔映画を見た") == ("映画", "大昔映画を見た"),
+    srv.parse_event_write("子供の頃泳いだ") == ("泳ぎ", "子供の頃泳いだ"),
+    srv.parse_event_write("子どもの頃走った") == ("走り", "子どもの頃走った"),
+    srv.parse_event_write("若い頃走った") == ("走り", "若い頃走った"),
+    srv.parse_event_write("学生時代泳いだ") == ("泳ぎ", "学生時代泳いだ"),
+    srv.parse_event_write("少し前泳いだ") == ("泳ぎ", "少し前泳いだ"),
+    srv.parse_event_write("ちょっと前パンを食べた") == ("パン", "ちょっと前パンを食べた"),
+    srv.parse_event_write("むかしむかし映画を見た") == ("映画", "むかしむかし映画を見た"),
+    srv.parse_event_write("幼い頃泳いだ") == ("泳ぎ", "幼い頃泳いだ"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25564,6 +25582,7 @@ result = {
     "game1395_intraday_ago_time_ok": game1395_ok,
     "game1396_chain_correction_ok": game1396_ok,
     "game1397_approx_ago_ok": game1397_ok,
+    "game1398_vague_era_time_ok": game1398_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

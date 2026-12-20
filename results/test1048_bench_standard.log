@@ -1,0 +1,3 @@
+write latency: [13, 9, 5] avg 9 ms query latency: [33, 20, 17] avg 23 ms 
+write latency: [14, 5, 7] avg 9 ms query latency: [47, 21, 19] avg 29 ms 
+write latency: [12, 6, 4] avg 7 ms query latency: [24, 16, 12] avg 17 ms 

@@ -4676,6 +4676,16 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1398 vague/era time words closure
+
+ago-time scanの延長で発見: nostalgic高頻度語彙`昔々`/`大昔`/`子供の頃`/`若い頃`/`学生時代`/`少し前`/`ちょっと前`/`むかしむかし`/`幼い頃`が全てcorruption——inversion(`昔々を泳いだ`/`若い頃を走った`、#1394-1397と同型family)またはfused junk key(`昔パン`)でwrite-ack lying。個人memory chatでは古い記憶ほどprecise dateよりera表現が自然であり頻度は高い。
+
+修正はregistration-only: EVENT_TIME_WORDSへ追加するだけで、vague wordは`この前`/`先日`と同じくresolution None designに乗りsurface-prefix retrievalがcarryする。collision検証: `少し泳いだ`/`ちょっと泳いだ`/`少し前に行った`全て無傷(lead adverb stripと競合せず)。
+
+**pin lesson適用**: bare `昔`は意図的に除外——`昔話を読んだ`等のcompound noun collision(bare daypart rejectionと同じ設計緊張、pin lesson 11の構造)。unambiguous multi-char formsのみでcoverageを構成。
+
+検証: parse probe全shape正解+fixture game1398(10 shapes)。battery174で全 suite検証予定。
+
 ## 2026-12-19 #1397 approximate ago-forms closure
 
 casual variation probeで発見: `2週間くらい前`/`ほど前`/`ぐらい前`(高頻度話し言葉)が同型inversion(`くらい前を2週間泳いだ`)。game753 pinned strip哲学(quantity approximation stripは"lossless for episodic memory")と同じ設計でclosure——approx particleはdrop、数値timeはsurface保持、resolutionは数値部使用。kanji numeral compose。

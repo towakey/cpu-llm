@@ -1,0 +1,31 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+scenarios=[
+('add','昨日笑った','いや、2時間笑った'),
+('addpolite','昨日笑った','いや、2時間笑いました'),
+('addtime','昨日笑った','いや、昨日2時間笑った'),
+('addfull','昨日笑った','いや、２時間笑った'),
+('addminutes','昨日笑った','いや、30分笑った'),
+('remove','昨日2時間笑った','いや、笑った'),
+('removepolite','昨日2時間笑った','いや、笑いました'),
+('removekanji','昨日二時間笑った','いや、笑った'),
+('removefull','昨日２時間笑った','いや、笑った'),
+('adjadddrop','昨日母と笑った','いや、2時間笑った'),
+('adjaddsame','昨日母と笑った','いや、母と2時間笑った'),
+('adjremdrop','昨日母と2時間笑った','いや、笑った'),
+('adjremsame','昨日母と2時間笑った','いや、母と笑った'),
+('adjwrong','昨日母と2時間笑った','いや、父と笑った'),
+('clockadd','昨日10時に笑った','いや、2時間笑った'),
+('clockrem','昨日10時に2時間笑った','いや、笑った'),
+('wrongtime','昨日笑った','いや、おととい2時間笑った'),
+('wrongaction','昨日笑った','いや、2時間泣いた'),
+('future','明日笑う予定','いや、2時間笑った'),
+('count','昨日笑った','いや、3回笑った'),
+('malformed','昨日笑った','いや、十十時間笑った'),
+('lengthadd','昨日泳いだ','いや、25メートル泳いだ'),
+('lengthrem','昨日25メートル泳いだ','いや、泳いだ'),
+('lengthkanji','昨日泳いだ','いや、二十メートル泳いだ'),
+('lengthfull','昨日泳いだ','いや、２５メートル泳いだ'),
+]
+for name,base,c in scenarios:
+ srv.experience_index.clear();srv.knowledge_index.clear();post(base);ack=post(c);print(name,'ack',ack,'state',{k:v for k,v in srv.experience_index.items() if not k.startswith('__')})
+server.shutdown()

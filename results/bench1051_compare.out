@@ -1,0 +1,12 @@
+object positive-to-negative ms avg/min/max (57.5, 40.7, 197.6) n 20
+object negative-negative control ms avg/min/max (45.3, 42.6, 55.2) n 20
+intransitive positive-to-negative control ms avg/min/max (47.0, 42.7, 81.7) n 20
+object positive-positive control ms avg/min/max (113.2, 36.8, 149.0) n 20
+object positive-to-negative ms avg/min/max (56.8, 40.6, 203.0) n 20
+object negative-negative control ms avg/min/max (47.3, 43.4, 70.3) n 20
+intransitive positive-to-negative control ms avg/min/max (46.7, 42.1, 79.9) n 20
+object positive-positive control ms avg/min/max (160.0, 54.4, 291.0) n 20
+object positive-to-negative ms avg/min/max (59.2, 41.4, 177.8) n 20
+object negative-negative control ms avg/min/max (47.3, 43.0, 62.7) n 20
+intransitive positive-to-negative control ms avg/min/max (44.9, 42.0, 67.7) n 20
+object positive-positive control ms avg/min/max (114.7, 33.0, 151.6) n 20

@@ -1,0 +1,12 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+srv.experience_index.clear();srv.knowledge_index.clear()
+print('write:',post('昨日測時台に3回行った'))
+print('memory:',{k:v for k,v in srv.experience_index.items() if not k.startswith('__')})
+for q in ['昨日3回測時台に行った？','昨日測時台に行った？','測時台の経験は？','昨日測時台に3回行った？']:
+ print(repr(q),post(q))
+srv.experience_index.clear();srv.knowledge_index.clear()
+post('昨日3回測時台に行った')
+print('canonical mem:',{k:v for k,v in srv.experience_index.items() if not k.startswith('__')})
+print('canonical exact:',post('昨日3回測時台に行った？'))
+print('canonical countq:',post('昨日何回測時台に行った？') if True else '')
+server.shutdown()

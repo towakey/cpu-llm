@@ -1,0 +1,11 @@
+exec(open('results/probe1049_edges.py').read().split("scenario('basic'")[0])
+def q_scan(mem,qs):
+ srv.experience_index.clear();srv.knowledge_index.clear()
+ post(mem)
+ print(mem,'|',' / '.join(f'{q}={post(q)[:14]}' for q in qs))
+q_scan('昨日2時間泳いだ',['昨日5時間泳いだ？','昨日2時間泳いだ？','昨日3時間泳いだ？'])
+q_scan('昨日2時間確認した',['昨日5時間確認した？','昨日2時間確認した？'])
+q_scan('昨日映画を2時間見た',['昨日映画を5時間見た？','昨日映画を2時間見た？'])
+q_scan('昨日2時間測時台に行った',['昨日5時間測時台に行った？','昨日2時間測時台に行った？'])
+q_scan('昨日25メートル泳いだ',['昨日50メートル泳いだ？','昨日25メートル泳いだ？'])
+server.shutdown()

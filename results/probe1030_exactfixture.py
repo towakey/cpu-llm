@@ -1,0 +1,38 @@
+exec(open('results/probe1017.py').read().split('for write,qs in')[0])
+import memory_server as srv
+srv.experience_index.clear()
+post("昨日3回走った")
+game1030_intrans_ack = post("いや、5回した")
+game1030_intrans_recall = post("走りの経験は？")
+game1030_intrans_exact = post("昨日5回走った？")
+game1030_intrans_state = srv.experience_index.get("走り") == ["昨日3回走った"] and srv.experience_index.get("__counts__", {}).get("昨日3回走った") == 5 and "5" not in srv.experience_index and "5を回した" not in srv.experience_index.get("__counts__", {})
+print('intrans',game1030_intrans_ack,game1030_intrans_recall,game1030_intrans_exact,game1030_intrans_state,dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日3回照合暗記した")
+game1030_suru_ack = post("いや、5回しました")
+game1030_suru_recall = post("照合暗記の経験は？")
+game1030_suru_state = srv.experience_index.get("照合暗記") == ["昨日3回照合暗記した"] and srv.experience_index.get("__counts__", {}).get("昨日3回照合暗記した") == 5 and "5" not in srv.experience_index
+print('suru',game1030_suru_ack,game1030_suru_recall,game1030_suru_state,dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日3回陶器皿を割った")
+game1030_object_ack = post("いや、5回した")
+game1030_object_recall = post("陶器皿の経験は？")
+game1030_object_state = srv.experience_index.get("陶器皿") == ["昨日3回陶器皿を割った"] and srv.experience_index.get("__counts__", {}).get("昨日3回陶器皿を割った") == 5 and "5" not in srv.experience_index
+print('object',game1030_object_ack,game1030_object_recall,game1030_object_state,dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日3回観測館に行った")
+game1030_movement_ack = post("いや、5回した")
+game1030_movement_recall = post("観測館の経験は？")
+game1030_movement_state = srv.experience_index.get("観測館") == ["昨日3回観測館に行った"] and srv.experience_index.get("__counts__", {}).get("昨日3回観測館に行った") == 5 and "5" not in srv.experience_index
+print('movement',game1030_movement_ack,game1030_movement_recall,game1030_movement_state,dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日3回走った")
+game1030_time_ack = post("いや、昨日5回した")
+game1030_time_recall = post("走りの経験は？")
+game1030_time_state = srv.experience_index.get("__counts__", {}).get("昨日3回走った") == 3 and "5" not in srv.experience_index
+print('time',game1030_time_ack,game1030_time_recall,game1030_time_state,dict(srv.experience_index))
+srv.experience_index.clear()
+game1030_standalone_ack = post("5回した")
+game1030_standalone_state = not srv.experience_index
+print('standalone',game1030_standalone_ack,game1030_standalone_state,dict(srv.experience_index))
+server.shutdown()

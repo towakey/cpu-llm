@@ -1,0 +1,15 @@
+exec(open('results/probe1017.py').read().split('for write,qs in')[0])
+def run(label,seq):
+ srv.experience_index.clear();srv.memory_state=None
+ print('---',label)
+ for x in seq: print(repr(x),'=>',repr(post(x)))
+ print('idx',dict(srv.experience_index))
+run('wrong-action',['昨日25メートル泳がなかった','いや、50メートル走らなかった','昨日25メートル泳がなかった？'])
+run('wrong-time',['昨日25メートル泳がなかった','いや、一昨日50メートル泳がなかった','昨日25メートル泳がなかった？'])
+run('adjunct',['昨日母と25メートル泳がなかった','いや、50メートル泳がなかった','昨日母と50メートル泳がなかった？','昨日50メートル泳がなかった？'])
+run('adjunct-mismatch',['昨日母と25メートル泳がなかった','いや、父と50メートル泳がなかった','昨日母と25メートル泳がなかった？'])
+run('same-quantity',['昨日25メートル泳がなかった','いや、25メートル泳がなかった','昨日25メートル泳がなかった？'])
+run('duration',['昨日25メートル泳がなかった','いや、3分間泳がなかった','昨日25メートル泳がなかった？'])
+run('positive-inverse-otherqty',['昨日25メートル泳がなかった','いや、50メートル泳いだ','昨日25メートル泳がなかった？','昨日50メートル泳いだ？'])
+run('positive-target',['昨日25メートル泳いだ','いや、50メートル泳がなかった','昨日25メートル泳いだ？'])
+server.shutdown()

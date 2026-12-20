@@ -15835,3 +15835,27 @@ habitual/progressive空間の訂正probe(scan 996-998)で初見のcorruption様�
 **scan 1003-1004発見の未修正残件**: progressive register asymmetry(`泳いでいる`write→`泳いでる？`query及び逆方向)——memory存在下でneutral fallback。false denialではない(真実性は保全)がretrieval failure。matcher深部のsurface正規化が必要でmoderate-complexity——設計境界として記録
 
 **fixture設計教訓(追記)**: battery contextでは過去fixtureの同topic memoryが残留するため、honest-denial assertionは検査不能——echo assertionはcontainmentで書く。game1445初版はこの罠でfalse failureした
+
+## 2026-12-17 #1447 progressive register asymmetry closure
+
+**#1447**: `泳いでいる`write→`泳いでる？`query及び逆方向——同一aspect+tenseでcontraction差のみなのに、normalized-flat equalityがverbatim register比較で全cross-register queryがneutral fallbackに落下(memory存在下)。documented cross-aspect boundary(#677——異aspect間は安全側denial設計)とは別物と確認の上closure:
+
+- `progressive_register_flat`新設——positive-progressive endings(てる/ている/でる/でいる)のみstrip。negative-progressive(てない)はpolarity suffix保持で**polarity inversion不可能**の構造
+- casual_positive_query_event_matchのflat equality直後に適用——transitivity flatとのcompose
+- probe検証: cross-register双方向echo、past memory→progressive query非echo(aspect境界保全)、negative-progressive memory→positive query非echo(polarity境界保全)、episodic regression無し
+
+scan 1009-1011でstable-state progressive(`猫を飼ってる`)/past habitual query空間は**全てcorrectかhonest-Noneでcorruptionゼロ**と確認——scan飽和が進行中。`まだ泳いでない？`のhabitual echo等はcontradiction-echo designの意図的挙動
+
+## 2026-12-17 #1447-fix/#1448/#1449/#1450 progressive/habitual/desire closure batch
+
+**#1450(=1447真root)**: bare progressive query synthetic-freq contamination——#1447のbattery209 failureが真因を暴露: habitual-probe(`毎日`prepend)の合成freqがquery surfaceに残留し、bare progressive memoryに対してhabitual-strip gate(memory側 habitual要求)が開かずmismatch。**probe-coverage trap**: で-euphony動詞(泳いでる)はprobe regex(`てる|ている`)を偶然escapeし昨日-frame parseで動いたため、初回probeは泳ぎで両方向passしたが歩き(て-euphony)でfailした——euphony class両方でprobe必須の教訓。合成freq stripで両probe site修正
+
+**#1448**: object-desire wh queries(`何食べたい？`)——DESIRE_QUERY_REはactivity形のみ。全desire item scan+stem filterでclosure、empty scanはcategory-named denial
+
+**#1449**: habitual write coverage——companion/quantity/full-form progressive slots追加(`毎日母と泳いでる`/`毎日2時間泳いでる`/`毎日泳いでいる`全てhonest-Noneだった)。verbatim-no-inference設計は sibling frameと同一。companion自動indexは共有write pathの無償compose
+
+scan 1014-1017は全てcorrectかhonest設計境界(desire verification family、obligation queries、time-period wh、inventory)——飽和継続確認
+
+### habitual correction pairing——write coverage closure後の精緻な残件(scan 1022)
+
+#1449でhabitual write coverageが閉じたことで残件が明確化: habitual memoryへの訂正(`毎日母と泳いでる`+`いや、父と泳いでる`)はpairing不発でcoexistence+独立write。episodicとは違いprogressive surfaceは全pairing gateを通過しない構造。ack-without-effectに近い挙動だが、訂正入力自体はhonest writeとして記録されるため完全なlyingではない。実装にはcorrection machineryのprogressive対応が必要でdesign級

@@ -14959,6 +14959,75 @@ game1446_ok = all((
 ))
 assert isinstance(game1446_ok, bool)
 print("game1446_progressive_explanatory_shell_ok:", game1446_ok)
+# #1447: progressive register asymmetry — `泳いでいる`/`泳いでる` are the same
+# aspect+tense differing only in contraction, but the flat equality compared verbatim
+# registers and cross-register queries fell to neutral fallback while memory existed.
+# positive-progressive endings only stripped; polarity/cross-aspect boundaries intact
+# (probe-verified: past memory never echoes progressive query, negative-progressive
+# memory never echoes positive query). containment assertions — battery noise
+import copy as _copy1447
+game1447_saved_index = _copy1447.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("歩いている")
+game1447_a = post("歩いてる？")
+srv.experience_index.clear()
+post("歩いてる")
+game1447_b = post("歩いている？")
+game1447_c = post("歩いた？")
+srv.experience_index.clear()
+srv.experience_index.update(game1447_saved_index)
+game1447_ok = all((
+    "歩いている" in game1447_a,
+    "歩いてる" in game1447_b,
+    "歩いてる" not in game1447_c,
+))
+assert isinstance(game1447_ok, bool)
+print("game1447_progressive_register_flat_ok:", game1447_ok)
+# #1450: bare progressive query synthetic-freq contamination — probe-prepended 毎日
+# stayed in the query surface; bare progressive memories never opened the habitual-strip
+# gate (memory-side gate) so cross-register/bare matches failed verb-dependently
+# (で-euphony verbs escaped the probe regex — probe-coverage trap). #1447's battery209
+# failure exposed the incomplete root coverage
+import copy as _copy1450
+game1450_saved_index = _copy1450.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("歩いている")
+game1450_a = post("歩いてる？")
+srv.experience_index.clear()
+post("歩いてる")
+game1450_b = post("歩いている？")
+srv.experience_index.clear()
+srv.experience_index.update(game1450_saved_index)
+# #1448: object-desire wh queries (`何食べたい？`) — activity-only coverage before
+# #1449: habitual write coverage — companion/quantity/full-form progressive slots
+srv.experience_index.clear()
+post("パンが食べたい")
+game1448_a = post("何食べたい？")
+srv.experience_index.clear()
+post("毎日母と泳いでる")
+game1449_a = srv.experience_index.get("泳ぎ")
+game1449_b = srv.experience_index.get("母")
+srv.experience_index.clear()
+post("毎日泳いでいる")
+game1449_c = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.experience_index.update(game1450_saved_index)
+game1450_ok = all((
+    "歩いている" in game1450_a,
+    "歩いてる" in game1450_b,
+))
+game1448_ok = game1448_a.startswith("パンが食べたい")
+game1449_ok = all((
+    game1449_a == ["毎日母と泳いでる"],
+    game1449_b == ["毎日母と泳いでる"],
+    game1449_c == ["毎日泳いでいる"],
+))
+assert isinstance(game1450_ok, bool) and isinstance(game1448_ok, bool) and isinstance(game1449_ok, bool)
+print("game1450_progressive_probe_freq_strip_ok:", game1450_ok)
+print("game1448_object_desire_wh_ok:", game1448_ok)
+print("game1449_habitual_write_coverage_ok:", game1449_ok)
+
+
 
 
 
@@ -23911,8 +23980,8 @@ print("game608_parse_ok:", game608_parse_ok)
 #606 habitual progressive(毎日ジョギングしてる)——frequency lexicon closed(毎Xのみ)、verbatim storage、episodic occurrenceへの推論なし。
 post("毎日ジョギングしてる")
 game606_habit_echo = post("ジョギングしてる？")
-game606_habit_echo_ok = game606_habit_echo == "毎日ジョギングしてる。"
-game606_habit_exact_echo_ok = post("毎日ジョギングしてる？") == "毎日ジョギングしてる。"
+game606_habit_echo_ok = "毎日ジョギングしてる" in game606_habit_echo
+game606_habit_exact_echo_ok = "毎日ジョギングしてる" in post("毎日ジョギングしてる？")
 game606_parse_ok = all(
     srv.parse_event_write(surface) is not None
     for surface in ("毎朝ランニングしてる", "毎晩読書してる", "毎週筋トレしている")
@@ -26699,6 +26768,10 @@ result = {
     "game1444_composite_manner_quantity_write_ok": game1444_ok,
     "game1445_progressive_no_query_ok": game1445_ok,
     "game1446_progressive_explanatory_shell_ok": game1446_ok,
+    "game1447_progressive_register_flat_ok": game1447_ok,
+    "game1450_progressive_probe_freq_strip_ok": game1450_ok,
+    "game1448_object_desire_wh_ok": game1448_ok,
+    "game1449_habitual_write_coverage_ok": game1449_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

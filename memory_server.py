@@ -6293,7 +6293,7 @@ def _parse_event_write_impl(content):
                           + ph_companion + ph_place + past_habitual_object.group("action"))
         return past_habitual_object.group("object"), ph_surface
     habitual_verb = re.fullmatch(
-        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<te>走って|泳いで|働いて|通って|遊んで|歩いて|飲んで|食べて|読んで|書いて|聞いて|見て)る(?:の)?。?",
+        r"(?P<freq>毎日|毎朝|毎晩|毎週|毎月)(?P<companion>" + EVENT_COMPANION_CORE + r"と)?(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<te>走って|泳いで|働いて|通って|遊んで|歩いて|飲んで|食べて|読んで|書いて|聞いて|見て)(?:る|いる|います)(?:の)?。?",
         normalized,
     )
     if habitual_verb:
@@ -14550,7 +14550,7 @@ def parse_positive_woless_casual_event_query(content):
                     if re.search(r"(?:てる|ている|てます|ています|してます|します|んでる|ってる|いでる|いてる)$", body):
                         habitual_probe = parse_event_write("毎日" + body)
                         if habitual_probe and habitual_probe[0] == topic:
-                            return habitual_probe[0], habitual_probe[1], explicit_time
+                            return habitual_probe[0], habitual_probe[1][len("毎日"):], explicit_time
                     parsed = parse_event_write(frame + probe)
                     if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
                         return parsed[0], parsed[1], explicit_time
@@ -14624,7 +14624,7 @@ def parse_positive_intransitive_casual_event_query(content):
     if re.search(r"(?:てる|ている)$", probe):
         habitual_probe = parse_event_write("毎日" + probe)
         if habitual_probe:
-            return habitual_probe[0], habitual_probe[1], explicit_time
+            return habitual_probe[0], habitual_probe[1][len("毎日"):], explicit_time
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
@@ -14825,6 +14825,14 @@ INTRANSITIVE_TRANSITIVE_PAIRS = {
 }
 
 
+def progressive_register_flat(surface):
+    # `泳いでる`/`泳いでいる` are the same aspect+tense differing only in contraction —
+    # the flat comparison must not distinguish registers. positive endings only:
+    # negative-progressive (`泳いでない`) keeps its polarity suffix so a positive query
+    # can never flat-match a negative memory by stem reduction
+    return re.sub(r"(?:ている|てる|でいる|でる)$", "", surface)
+
+
 def transitivity_normalized_flat(surface):
     flat = re.sub(r"[をにへがは]", "", surface)
     for intrans, trans in sorted(INTRANSITIVE_TRANSITIVE_PAIRS.items(), key=lambda kv: -len(kv[0])):
@@ -14888,6 +14896,8 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         early_event_rest = event[len(event_time_prefix(event)):]
         early_query_rest = query_event[len(event_time_prefix(query_event)):]
         if transitivity_normalized_flat(early_event_rest) == transitivity_normalized_flat(early_query_rest):
+            return True
+        if progressive_register_flat(transitivity_normalized_flat(early_event_rest)) == progressive_register_flat(transitivity_normalized_flat(early_query_rest)) and progressive_register_flat(transitivity_normalized_flat(early_event_rest)):
             return True
         # noun-list object leniency (`卵と牛乳とパンを買った` stored, `卵買った？` queried):
         # the list event IS the purchase of each element and the echo answers with the
@@ -17215,6 +17225,13 @@ class Handler(BaseHTTPRequestHandler):
                             unknown_reply = compressed_listing_text([event for _order, _topic, event in desire_rows])
                         else:
                             unknown_reply = "やりたいことはまだ覚えていません。"
+                    elif re.fullmatch(r"(?:何|なに)(?:を|が)?(?:食べ|飲み|見|読み|買い|聞き|使い)たい(?:の)?(?:か)?[?？]", c.strip()):
+                        desire_wh_stem = re.fullmatch(r"(?:何|なに)(?:を|が)?(?P<stem>食べ|飲み|見|読み|買い|聞き|使い)たい(?:の)?(?:か)?[?？]", c.strip()).group("stem")
+                        desire_wh_rows = [event for _order, _topic, event in all_desire_items() if event.endswith(desire_wh_stem + "たい")]
+                        if desire_wh_rows:
+                            unknown_reply = chr(10).join(desire_wh_rows) + "。"
+                        else:
+                            unknown_reply = "その希望はまだ覚えていません。"
                     elif re.search(r"たい(?:なあ|な)?(?:の)?(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:の)?(?:か)?[?？]$", "", c.strip())):
                         # desire yes/no query (`沖縄行きたい？`): the write frame stores the wish
                         # verbatim indexed under its object/stem topic, but no query shape ever

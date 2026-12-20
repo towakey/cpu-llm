@@ -15281,9 +15281,35 @@ game1464_ok = all((
     srv.parse_event_write("昨日約1時間走った") == ("走り", "昨日1時間走った"),
     srv.parse_event_write("昨日ほぼ5キロ歩いた") == ("歩き", "昨日5キロ歩いた"),
     srv.parse_event_write("昨日約束した") == ("約束", "昨日約束した"),
+    # game1073 regression guard: the strip must not fire inside 予約/契約 compounds
+    # (battery223 caught this — bare 約 lookbehind)
+    srv.parse_event_write("昨日予約3回した") == ("予約", "昨日3回予約した"),
 ))
 assert isinstance(game1464_ok, bool)
 print("game1464_quantity_aggregator_strip_ok:", game1464_ok)
+# #1465: desire+issho-ni junk key — 母と一緒に泳ぎたい indexed under non-word `一緒`
+# (write-ack lying: unreachable by 泳ぎたい？). togetherness adjunct is never the topic;
+# episodic frames already key correctly under the stem
+game1465_ok = all((
+    srv.parse_event_write("母と一緒に泳ぎたい") == ("泳ぎ", "母と一緒に泳ぎたい"),
+    srv.parse_event_write("一緒に泳ぎたい") == ("泳ぎ", "一緒に泳ぎたい"),
+    srv.parse_event_write("一緒に泳がなきゃ") == ("泳ぎ", "一緒に泳がなきゃ"),
+    # object desires with issho-adjunct (`一緒に映画を見たい`) black hole honestly —
+    # coverage gap, documented residual (the intransitive junk key was the corruption)
+    srv.parse_event_write("友達と一緒に映画を見たい") is None,
+))
+assert isinstance(game1465_ok, bool)
+print("game1465_desire_issho_junk_key_ok:", game1465_ok)
+# #1466: はじめて+time black hole — the topic-は strip after time words consumed the
+# は of はじめて (`昨日はじめて泳いだ` → rest `じめて泳いだ` → black hole) while kanji
+# 初めて never hit it (asymmetric coverage loss). lookahead extended
+game1466_ok = all((
+    srv.parse_event_write("昨日はじめて泳いだ") == ("泳ぎ", "昨日泳いだ"),
+    srv.parse_event_write("昨日はじめてパンを食べた") == ("パン", "昨日パンを食べた"),
+    srv.parse_event_write("昨日は泳いだ") == ("泳ぎ", "昨日泳いだ"),
+))
+assert isinstance(game1466_ok, bool)
+print("game1466_hajimete_time_blackhole_ok:", game1466_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27027,6 +27053,8 @@ result = {
     "game1462_copula_subject_correction_ok": game1462_ok,
     "game1463_excess_lexicon_extension_ok": game1463_ok,
     "game1464_quantity_aggregator_strip_ok": game1464_ok,
+    "game1465_desire_issho_junk_key_ok": game1465_ok,
+    "game1466_hajimete_time_blackhole_ok": game1466_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

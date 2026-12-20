@@ -15951,3 +15951,17 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **#1464**: leading quantity aggregator/approximator strip——`昨日合計3時間泳いだ`が`昨日合計を3時間泳いだ`topic `合計`にinversion化するwrite-ack lying(scan 1084)。suffix approximator(ぐらい/くらい)と同じlossless-strip contractでprefix側にmirror実装。約束 control無傷。battery223検証中
 
 **performance snapshot (120 events, scan測定)**: parse 0.68-1.45ms(訂正5.69ms)、write 0.29ms、e2e query 5.5-9.3ms、write-turn 13ms——CPU実用性維持確認
+
+**scan 1085-1086 progressive-past audit**: `泳いでいた`write/topic登録済み、prog query/wh query正解。cross-register entailment(plain query over prog memory及び逆)は両方向honest-None——object frameは`見た？`over`見ていた`をechoする非対称だが、denialではなくhonest black holeなので設計境界。`の夜`connector(`昨日の夜泳いだ`)はwrite black hole——`昨晩`は正解でcoverage gap
+
+**scan 1087 temporal-chain audit(pin confirm)**: `泳いだあと走った`intransitive-first temporal chain black holeはpinned deliberate design(`走った後を泳いだ`inversion防止guard、multi-clause temporal ordering非対応design)——object-led(`映画を見たあと寝た`)はmain-clause captureで正解、te-kara(`泳いでから走った`)も正解で非対称は設計通り。tari chain/nagara intransitiveも同family honest-None。**pin lesson 26**: temporal chain guardはanti-corruption設計——coverage化にはmulti-clause representation自体が必要でpin-flip級
+
+## 2026-12-20 #1465-#1466 desire adjunct closure + ordering bug
+
+**#1465**: desire/nakya+一緒に junk key——`母と一緒に泳ぎたい`が非語topic`一緒`化(episodic frameは正解なのにdesire frameだけ)。companion strip cascadeはdesire/nakya両frameにverbatim duplicate——両方に`一緒(に)`strip適用。object desire+adjunct(`一緒に映画を見たい`)はhonest black hole coverage gapとして残余記録。**失敗正直記録**: fixtureに未検証の`is not None`assertionを書きbattery225でfalse——実装ではなくassertion自体の誤り、修正済み
+
+**#1466**: `昨日はじめて泳いだ`black hole——topic-は strip(time後の`(?:は(?!やく|やい))?`)が`はじめて`の`は`を消費し`じめて泳いだ`残骸でwrite失敗。kanji`初めて`は`は`を持たないので無傷というorthography非対称ordering bug。lookahead拡張で修正
+
+**scan 1088-1093饱和確認**: interjection(へー/ふーん)・time-adjacent particle(昨日こそ/だけ/すら)・multi-day(昨日も今日も)・tari chain・ordinalの(3回目の)全てhonest coverage gap/corruption無し。`なんか`mid-strip・`バイトで`dual-index・`仕事帰りに`・`ついでに`・`さすがに`・neg desire polarity echo全正解。object+quantity desire(`本を2時間読みたい`)black holeはhonest gap
+
+**scan 1094-1097 saturation + false positive記録**: potential write(`泳げた`)verbatim truthful、`泳いだ？`query echoはcross-form entailmentで正解。crowding exact-date pickは5/5 deterministic正解、itsu enumeration正解——scan1095の`先週泳いだ`echo anomalyは日付跨ぎ(midnight JST)の環境artifactで再現せず(false positive記録)。retrieval quality軸もhealthly

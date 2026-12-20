@@ -2487,7 +2487,7 @@ def normalize_event_text(content):
         text = text[subject_match.end():]
     # `は` after a time word is a topic separator except in はやく/はやい where it is part
     # of the word (`明日はやく起きる`) — without the lookahead the strip eats the word-initial は
-    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい))?[、]?", text)
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて))?[、]?", text)
     if not time_match:
         rest = EVENT_SUBJECT_RE.sub("", text, count=1)
         if not subject:
@@ -5492,7 +5492,7 @@ def _parse_event_write_impl(content):
     # the object frame fabricates it into a fake object (`昨日合計を3時間泳いだ` with topic
     # `合計`), write-ack lying. same lossless-strip contract as the suffix approximators
     # above: the quantity itself stays verbatim in the surface
-    content = re.sub(r"(?:合計|およそ|約|ほぼ|だいたい|大体)((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))", lambda m: m.group(1), content)
+    content = re.sub(r"(?:合計|およそ|(?<![予契公条制簡和婚解])約|ほぼ|だいたい|大体)((?:[0-9０-９]+|[一二三四五六七八九十百千万]{1,4})(?:分|時間|キロ|km|杯|回|個|冊|枚|人|本|度|歩|m|メートル|円|リットル|L|グラム|g|kg))", lambda m: m.group(1), content)
     # degree-adverb focus (`ちょっとだけ飲んだ`/`少しだけ飲んだ`): the lead-adverb strip
     # consumes ちょっと and leaves だけ floating, which corrupts into a fake object
     # (`昨日だけを飲んだ`). だけ here is redundant emphasis on the degree adverb
@@ -6628,6 +6628,11 @@ def _parse_event_write_impl(content):
             companion = re.match(r"^(?:友達|家族|みんな|一人|彼氏|彼女|母|父|兄|姉|弟|妹|同僚|先輩|後輩|親友|恋人|夫|妻|子供)(?:と|で)", obj)
             if companion:
                 obj = obj[len(companion.group(0)):] or None
+        # togetherness adjunct fusion (`母と一緒に泳ぎたい`/`一緒に泳ぎたい` → topic `一緒`):
+        # 一緒(に) is a pure accompaniment adverb — never the wish's topic, unreachable by
+        # natural queries. episodic frames already key these under the verb stem (scan 1090)
+        if obj is not None and re.match(r"^一緒(?:に)?", obj):
+            obj = obj[len(re.match(r"^一緒(?:に)?", obj).group(0)):] or None
         if obj is not None:
             for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
                 if obj.startswith(adj) and len(obj) > len(adj):
@@ -6709,6 +6714,11 @@ def _parse_event_write_impl(content):
             companion = re.match(r"^(?:友達|家族|みんな|一人|彼氏|彼女|母|父|兄|姉|弟|妹|同僚|先輩|後輩|親友|恋人|夫|妻|子供)(?:と|で)", obj)
             if companion:
                 obj = obj[len(companion.group(0)):] or None
+        # togetherness adjunct fusion (`母と一緒に泳ぎたい`/`一緒に泳ぎたい` → topic `一緒`):
+        # 一緒(に) is a pure accompaniment adverb — never the wish's topic, unreachable by
+        # natural queries. episodic frames already key these under the verb stem (scan 1090)
+        if obj is not None and re.match(r"^一緒(?:に)?", obj):
+            obj = obj[len(re.match(r"^一緒(?:に)?", obj).group(0)):] or None
         if obj is not None:
             for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
                 if obj.startswith(adj) and len(obj) > len(adj):

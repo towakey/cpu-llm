@@ -15931,3 +15931,9 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **#1461(検証中)**: movement manner correction corruption closure——`昨日そっと家に帰った`+`いや、こっそり家に帰った`が`昨日そっとこっそり家に帰った`double-manner連結+junk rekey`こっそり家`(scan 1060)。root: composite-adjunct segment machineryのpseudo-particle問題——と-ending manner語が`そっ`+`と`segmentとして誤parseされsegment-wise substitutionがcompanion相当として扱う。leading-manner peelを両adjunctに適用しmannerはmannerと、particle segmentはparticle segmentとsubstitute——rekeyもmanner-free coreから抽出。battery220検証中
 
 **教訓(structural)**: と-ending manner語のpseudo-particle parseはcorrection空間全体に潜在——split_event_adjunct(#1458)に続きsegment-wise substitution regex(`[^をはがにへでと、。]{1,15}(?:に|で|と|へ)`)も同じ罠。manner lexicon-aware peelの中央化は部分的に進行したが、segment regex家族は個別対応中
+
+## 2026-12-17 #1462 copula correction + scan饱和確認
+
+**#1462**: copula-state subject-change correction——`昨日雨だった`+`いや、晴れだった`のack-without-effect(scan 1070)。timeless copula inputはwriteすらhonest-Noneなので訂正が唯一経路——narrow だった/でした same-ending substitution+rekey+date carry。battery221 FULL GREEN(bools 2368 false 5=baseline)
+
+**scan 1072-1079饱和確認(新規corruptionゼロ)**: fact/count/duration correction・4-chain manner correction・object manner chains全compose。count correction echoはmetadata-derived canonical(`3回`surface verbatimだがquery echoは`5回`——#1418設計通り、scan false alarm)。bare`週末`plan write非対応はprobe artifact(今週末版はwrite/vc共に完全正解)。**pin confirm 2件**: 泳げなかった potential-negative reject(game1024 pin)、negative manner reject(#1460でrevert済み)——共にtouch不可。wrong-manner verification の`んびり朝食`fragmentationはdenial結果がsemantically正しいcosmetic issue。残coverage gap(honest-None): すぎた excess intransitive、passive-causative、synonym query

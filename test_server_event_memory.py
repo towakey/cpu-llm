@@ -15238,6 +15238,23 @@ game1461_ok = all((
 ))
 assert isinstance(game1461_ok, bool)
 print("game1461_movement_manner_correction_ok:", game1461_ok)
+# #1462: copula-state subject-change correction — `昨日雨だった`+`いや、晴れだった`
+# was ack-without-effect (timeless copula inputs cannot even write independently,
+# so the correction is the only path). narrow だった/でした same-ending substitution
+import copy as _copy1462
+game1462_saved_index = _copy1462.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日雨だった")
+post("いや、晴れだった")
+game1462_state = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1462_saved_index)
+game1462_ok = all((
+    game1462_state.get("晴れ") == ["昨日晴れだった"],
+    "雨" not in game1462_state,
+))
+assert isinstance(game1462_ok, bool)
+print("game1462_copula_subject_correction_ok:", game1462_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26978,6 +26995,7 @@ result = {
     "game1458_manner_correction_closure_ok": game1458_ok,
     "game1459_desire_manner_deadzone_ok": game1459_ok,
     "game1461_movement_manner_correction_ok": game1461_ok,
+    "game1462_copula_subject_correction_ok": game1462_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

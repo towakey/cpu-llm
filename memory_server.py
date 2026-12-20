@@ -11526,6 +11526,23 @@ def parse_event_correction(content):
                     plan_new = (plan_in_time or plan_time) + plan_obj_frag.group("object") + "を" + pl_actionseg
                     plan_dates = sorted(event_date_counts(plan_target))
                     return "object_replace", topic_for_event(plan_target) or "", plan_target, plan_obj_frag.group("object"), plan_dates[-1] if plan_dates else None
+        # copula-state subject-change correction (#1462): `昨日雨だった`+`いや、晴れだった`
+        # was correction-ack without effect — the timeless input cannot even write
+        # independently (timeless copula writes are honest-None), so the correction is the
+        # ONLY path (scan 1070). narrow: だった/です endings only (bare だ is the godan-past
+        # ambiguity documented at the bare_object arm), different subject, same state frame
+        copula_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        if copula_target and "を" not in raw_rest:
+            ct_time = event_time_prefix(copula_target)
+            ct_rest = copula_target[len(ct_time):]
+            ct = re.fullmatch(r"(?P<subject>[^をはがにへ？\s、。]{1,10})(?P<ending>だった|でした)", ct_rest)
+            ci_time = event_time_prefix(raw_rest)
+            ci_body = raw_rest[len(ci_time):] if ci_time else raw_rest
+            ci = re.fullmatch(r"(?P<subject>[^をはがにへ？\s、。]{1,10})(?P<ending>だった|でした)[。]?", ci_body)
+            if ct and ci and ct.group("ending") == ci.group("ending") and ct.group("subject") != ci.group("subject"):
+                copula_new = (ci_time or ct_time) + ci.group("subject") + ci.group("ending")
+                copula_dates = sorted(event_date_counts(copula_target))
+                return "event_rewrite", ct.group("subject"), copula_target, copula_new, copula_dates[-1] if copula_dates else None, ci.group("subject")
         # weather/occurrence subject-change correction (#1455): `昨日雨が降った`+`いや、雪が
         #降った` was coexistence+date-losing independent write (scan 1037). narrow: same verb
         # only — different-verb inputs are domain shifts and stay honest-None

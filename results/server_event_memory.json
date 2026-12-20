@@ -1785,6 +1785,7 @@
   "game1406_vague_time_mv_xo_correction_ok": true,
   "game1407_surface_memoize_correction_ok": true,
   "game1408_movement_destination_rekey_ok": true,
+  "game1409_composite_destination_rekey_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

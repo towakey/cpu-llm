@@ -10,7 +10,7 @@
 以下backlogは#990時点のもの——その後のclosure状況は箇条書き(#1391以降)を参照
 
 
-- backlog: manner/counter correction lifecycle——`昨日楽しく泳いだ`+`いや、2時間泳いだ`と`3ページ読んだ`+`いや、10ページ読んだ`がack-without-effect。#1406調査で根本原因を精緻化: (1)mannerは`split_event_action_quantity`がadjunct分類できずcomposite bare(`楽しく2時間`)内のquantity抽出不能——companionは`と`終端でadjunct化するため開通、修正には共有関数のrestructureが必要、(2)counterは`ACTION_QUANTITY_CORRECTION_FULL_RE`がduration/length unitのみ。どちらもpin-dense central machineryのrestructure級
+- backlog: manner/counter correction lifecycle——`昨日楽しく泳いだ`+`いや、2時間泳いだ`と`3ページ読んだ`+`いや、10ページ読んだ`がack-without-effect。#1406調査で根本原因を精緻化: (1)mannerは`split_event_action_quantity`がadjunct分類できずcomposite bare(`楽しく2時間`)内のquantity抽出不能——companionは`と`終端でadjunct化するため開通、修正には共有関数のrestructureが必要、(2)counterは`ACTION_QUANTITY_CORRECTION_FULL_RE`がduration/length unitのみ。どちらもpin-dense central machineryのrestructure級。degree-quantity correction(`昨日たくさん泳いだ`+`いや、少し泳いだ`coexistence)も同comparator分散classに属する(scan確認)
 - 忘れ/間違え bare compound: `やり忘れた`→`やりを忘れた`broken surfaceは残存corruptionだが、bare registrationはnon-occurrence polarity設計(game838/839pin: plain queryはtruthfulに否定する必要——intransitive登録経路はpolarity非対応)と衝突するため単純flip不可。修正はpolarity-aware query設計込みのdesign級
 - third-person subject person-indexing gap: `母が泳いだ`/`彼が読んだ`は泳ぎ/漫画keyのみで`母の経験は？`が届かない(pre-existing systematic、object/intransitive両方)。first-person中心memoryの設計的境界の可能性もあるがwrite-ack lying判定は未整理(scan 330)
 - や/とか companion-fusion corruption: `母や父と泳いだ`→`母やを父と泳いだ`、`母とか泳いだ`→`かを母と泳いだ`nonsense(scan 324)。稀shapeで優先度低だがdrop-wo companion/topic分割のparticle終端guard未カバーが構造原因——`母とか行った`はkey`か`junkのwrite-ack lying

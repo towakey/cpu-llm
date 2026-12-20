@@ -2939,6 +2939,15 @@ EVENT_MANNER_PREFIX_WORDS = (
 )
 
 
+# manner + degree words accepted wherever manner nuance can appear — the degree
+# words (ゆっくり/たくさん…) scan as quantity-slot candidates but carry manner semantics;
+# negative-write validation and query strips need the union (#1459/#1460)
+EVENT_MANNER_DEGREE_WORDS = frozenset(EVENT_MANNER_PREFIX_WORDS) | {
+    "ゆっくり", "たくさん", "いっぱい", "ちゃんと", "しっかり", "もっと", "ずっと",
+    "よく", "まず", "めっちゃ", "超", "早く", "遅く", "一瞬",
+}
+
+
 def peel_event_manner_prefix(action):
     for manner_word in sorted(EVENT_MANNER_PREFIX_WORDS, key=len, reverse=True):
         if action.startswith(manner_word):
@@ -6561,7 +6570,7 @@ def _parse_event_write_impl(content):
         # (`強く本を読みたい` → `本を強く読みたい`), so the manner sits between particle and
         # stem — without a slot here the whole frame missed manner+object desires and the
         # write black-holed
-        r"(?:(?P<manner>" + "|".join(sorted((re.escape(w) for w in set(EVENT_MANNER_PREFIX_WORDS) | {"ゆっくり", "たくさん", "いっぱい", "ちゃんと", "しっかり", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "早く", "遅く", "一瞬"}), key=len, reverse=True)) + r"))?"
+        r"(?:(?P<manner>" + "|".join(sorted((re.escape(w) for w in EVENT_MANNER_DEGREE_WORDS), key=len, reverse=True)) + r"))?"
         r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
@@ -6576,7 +6585,7 @@ def _parse_event_write_impl(content):
             # the manner lexicon centralization, so mimetic manner desires (`のんびり泳ぎたい`)
             # fragmented into non-word keys (`んびり`) or black-holed entirely (`じっくり本を
             # 読みたい`). longest-first so composite entries win prefix ordering
-            for adverb in sorted(set(EVENT_MANNER_PREFIX_WORDS) | {"ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "一瞬"}, key=len, reverse=True):
+            for adverb in sorted(EVENT_MANNER_DEGREE_WORDS, key=len, reverse=True):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break
@@ -11670,18 +11679,35 @@ def parse_event_correction(content):
                             # silently drop segments the user never retracted (`母と計測館に`
                             # + `いや、父と` input must keep the destination). multi-segment
                             # inputs stay whole-replacement conservative
-                            frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adjunct)
-                            old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", intr_old_adjunct)
-                            eff_adjunct = frag_adjunct
+                            # #1461: peel leading lexicon manner from both adjuncts before
+                            # segmentation — と-ending manner words (そっと/こっそり) pseudo-parse
+                            # as と-particle segments, so a manner+destination input (`いや、
+                            # こっそり家に帰った`) concatenated into `そっとこっそり家に` and the
+                            # rekey fragmented (`こっそり家`). manner replaces manner, particle
+                            # segments replace particle segments
+                            frag_manner = ""
+                            frag_adj_core = frag_adjunct
+                            _fm = peel_event_manner_prefix(frag_adjunct)
+                            if _fm[0]:
+                                frag_manner, frag_adj_core = _fm[0], frag_adjunct[len(_fm[0]):]
+                            old_manner = ""
+                            old_adj_core = intr_old_adjunct
+                            _om = peel_event_manner_prefix(intr_old_adjunct)
+                            if _om[0]:
+                                old_manner, old_adj_core = _om[0], intr_old_adjunct[len(_om[0]):]
+                            eff_manner = frag_manner or old_manner
+                            frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adj_core)
+                            old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", old_adj_core)
+                            eff_adjunct = eff_manner + frag_adj_core
                             if (
-                                len(frag_segs) == 1 and "".join(frag_segs) == frag_adjunct
-                                and len(old_segs) > 1 and "".join(old_segs) == intr_old_adjunct
+                                len(frag_segs) == 1 and "".join(frag_segs) == frag_adj_core
+                                and len(old_segs) > 1 and "".join(old_segs) == old_adj_core
                             ):
                                 frag_particle = frag_segs[0][-1]
                                 solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
                                 same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
                                 if len(same_type) == 1:
-                                    eff_adjunct = intr_old_adjunct.replace(same_type[0], frag_segs[0], 1)
+                                    eff_adjunct = eff_manner + old_adj_core.replace(same_type[0], frag_segs[0], 1)
                             intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action
                             # movement destinations ride this arm too (`いや、図書館に行った`) —
                             # but movement topics ARE the destination, so the substitution
@@ -11693,7 +11719,10 @@ def parse_event_correction(content):
                             # composite adjuncts (`弟と計測館に`) vacate the key the same way —
                             # the destination is the adjunct's final に/へ-marked noun
                             if intr_topic_key and (intr_old_adjunct.endswith(intr_topic_key + "に") or intr_old_adjunct.endswith(intr_topic_key + "へ")):
-                                intr_dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adjunct)
+                                # #1461: match the destination in the manner-free core —
+                                # a leading manner word otherwise fuses into the key
+                                # (`こっそり家` non-word, unreachable by any query)
+                                intr_dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adj_core)
                                 if intr_dest_match:
                                     intr_rekey = intr_dest_match.group(1)
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey

@@ -15219,6 +15219,25 @@ game1459_ok = all((
 ))
 assert isinstance(game1459_ok, bool)
 print("game1459_desire_manner_deadzone_ok:", game1459_ok)
+# #1461: movement manner correction — と-ending manner words pseudo-parsed as
+# particle segments in composite-adjunct substitution, so `昨日そっと家に帰った` +
+# `いや、こっそり家に帰った` concatenated into `そっとこっそり家に帰った` and rekeyed
+# to non-word `こっそり家`. leading-manner peel before segmentation + manner-free
+# core rekey
+import copy as _copy1461
+game1461_saved_index = _copy1461.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日そっと家に帰った")
+post("いや、こっそり家に帰った")
+game1461_state = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1461_saved_index)
+game1461_ok = all((
+    game1461_state.get("家") == ["昨日こっそり家に帰った"],
+    "こっそり家" not in game1461_state,
+))
+assert isinstance(game1461_ok, bool)
+print("game1461_movement_manner_correction_ok:", game1461_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26958,6 +26977,7 @@ result = {
     "game1457_manner_deadzone_alignment_ok": game1457_ok,
     "game1458_manner_correction_closure_ok": game1458_ok,
     "game1459_desire_manner_deadzone_ok": game1459_ok,
+    "game1461_movement_manner_correction_ok": game1461_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

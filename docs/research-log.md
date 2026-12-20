@@ -15919,3 +15919,15 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 検証(probe+e2e): objectful/objectless manner substitution、mannerless addition、numeral quantity preservation(`2時間じっくり見た`)、companion substitution/companion-target protection(母と喪失なし)全開通。bools 2365 false 5=battery218検証中
 
 **残件**: manner-in-middle(`母とのんびり泳いだ`型のcentral manner)はleading peel不対応でhonest境界。object manner additive mergeのwrite-merge経路は引き続きdesign級
+
+## 2026-12-17 #1459-#1460 desire manner closure + pin revert
+
+**#1459**: desire manner dead zone closure——normalize_event_textがleading mannerをobject後ろにcanonical reorder(`強く本を読みたい`→`本を強く読みたい`)するのにdesire regexにmanner slot無く、manner+object desireは全black hole、bare manner desireは`んびり`fragmentation(write-ack lying)。manner slot追加+frame-local adverb stripをEVENT_MANNER_PREFIX_WORDSに統合(**4つ目のlexicon copy実例**——centralization disease再発)。EVENT_MANNER_DEGREE_WORDS中央定数新設。battery219 FULL GREEN(bools 2366 false 5=baseline)
+
+**#1460(negative result、pin違反全revert)**: scan 1056のnegative manner false denial(`昨日じっくり泳がなかった`+`昨日泳がなかった？`)をcorruptionと判断しwrite validation緩和+query stripを実装したが——**manner_adverb_negative_rejected pin(line 268)の直接違反**と判明。`楽しく泳がなかった`≠`泳がなかった`のscope-limit semanticsでnegative manner rejectは意図的設計(#1213期、docs 7441行)。query stripも同じscope lieを生むため両方revert。e2e検証で全manner negative uniform honest-None確認——pin設計はserver levelで一貫。**pin-check rule違反の教訓**: negative系の実装前grepを怠った——correction家族横断grep運用に加えてpolarity家族(negative/cancellation/completion)も横断必須。scan判断のfalse positive記録
+
+**scan 1060-1061残件(真正corruption)**: movement manner correction——`昨日そっと家に帰った`+`いや、こっそり家に帰った`→`昨日そっとこっそり家に帰った`double-manner連結+junk key`こっそり家`(#1461候補)。habitual manner correction coexistence、composite manner+quantity target correction coexistence
+
+**#1461(検証中)**: movement manner correction corruption closure——`昨日そっと家に帰った`+`いや、こっそり家に帰った`が`昨日そっとこっそり家に帰った`double-manner連結+junk rekey`こっそり家`(scan 1060)。root: composite-adjunct segment machineryのpseudo-particle問題——と-ending manner語が`そっ`+`と`segmentとして誤parseされsegment-wise substitutionがcompanion相当として扱う。leading-manner peelを両adjunctに適用しmannerはmannerと、particle segmentはparticle segmentとsubstitute——rekeyもmanner-free coreから抽出。battery220検証中
+
+**教訓(structural)**: と-ending manner語のpseudo-particle parseはcorrection空間全体に潜在——split_event_adjunct(#1458)に続きsegment-wise substitution regex(`[^をはがにへでと、。]{1,15}(?:に|で|と|へ)`)も同じ罠。manner lexicon-aware peelの中央化は部分的に進行したが、segment regex家族は個別対応中

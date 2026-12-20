@@ -14138,7 +14138,12 @@ game1409_saved_index = _copy1409.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
 game1409_w1 = post("昨日弟と計測館に行った")
 game1409_c1 = post("いや、図書館に行った")
-game1409_state = srv.experience_index.get("図書館") == ["昨日図書館に行った"] and not srv.experience_index.get("計測館")
+# deliberate flip (#1421): the original assertion expected the companion 弟と DROPPED
+# (`昨日図書館に行った`) — an artifact of the whole-adjunct atomic replacement, not a
+# deliberate semantic decision. segment-wise substitution (#1421) preserves the
+# never-retracted companion under the minimal-edit principle, consistent with companion
+# corrections — rekey still vacates 計測館 correctly
+game1409_state = srv.experience_index.get("図書館") == ["昨日弟と図書館に行った"] and srv.experience_index.get("弟") == ["昨日弟と図書館に行った"] and not srv.experience_index.get("計測館")
 srv.experience_index.clear()
 game1409_w2 = post("昨日計測館に行った")
 game1409_c2 = post("いや、図書館に行った")
@@ -14489,6 +14494,54 @@ game1421_ok = all((
     game1421_simple_state and game1421_simple_ack == "はい。",
 ))
 print("game1421_composite_adjunct_segment_substitution_ok:", game1421_ok)
+
+#1422 composite-adjunct segment-wise substitution (object events) — `昨日映画を母と計測館で見た`
+# + `いや、父と見た` dropped the never-retracted place 計測館で (whole-adjunct replacement,
+# the object-event twin of #1421). game1093 simple-adjunct pins unaffected
+import copy as _copy1422
+game1422_saved_index = _copy1422.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と計測館で映画を見た")
+game1422_comp_ack = post("いや、父と見た")
+game1422_comp_state = srv.experience_index.get("映画") == ["昨日映画を父と計測館で見た"] and srv.experience_index.get("計測館") == ["昨日映画を父と計測館で見た"] and srv.experience_index.get("母") is None
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+game1422_simple_ack = post("いや、友達と見た")
+game1422_simple_state = srv.experience_index.get("映画") == ["昨日映画を友達と見た"]
+srv.experience_index.clear()
+srv.experience_index.update(game1422_saved_index)
+game1422_ok = all((
+    game1422_comp_state and game1422_comp_ack == "はい。",
+    game1422_simple_state and game1422_simple_ack == "はい。",
+))
+print("game1422_objectless_composite_segment_substitution_ok:", game1422_ok)
+
+#1423 composite-adjunct segment-wise substitution (object-inclusive restatement) —
+# `昨日映画を母と計測館で見た` + `いや、父と映画を見た` dropped the place, the third arm
+# of the whole-replacement design flaw. #1424 time-carrying objectless fragment pass-through:
+# `いや、おととい父と見た` fell through to a fake-stem junk write with the original surviving
+import copy as _copy1423
+game1423_saved_index = _copy1423.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と計測館で映画を見た")
+game1423_ack = post("いや、父と映画を見た")
+game1423_state = srv.experience_index.get("映画") == ["昨日映画を父と計測館で見た"] and srv.experience_index.get("母") is None
+srv.experience_index.clear()
+post("昨日母と計測館で映画を見た")
+game1424_ack = post("いや、おととい父と見た")
+game1424_state = srv.experience_index.get("映画") == ["おととい映画を父と計測館で見た"] and srv.experience_index.get("見") is None and srv.experience_index.get("母") is None
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+game1424b_ack = post("いや、父と見た")
+game1424b_state = srv.experience_index.get("映画") == ["昨日映画を父と見た"]
+srv.experience_index.clear()
+srv.experience_index.update(game1423_saved_index)
+game1423_ok = all((
+    game1423_state and game1423_ack == "はい。",
+    game1424_state and game1424_ack == "はい。",
+    game1424b_state and game1424b_ack == "はい。",
+))
+print("game1423_objincl_segment_time_passthrough_ok:", game1423_ok)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -26196,6 +26249,8 @@ result = {
     "game1419_companion_fragment_guard_ok": game1419_ok,
     "game1420_partial_chain_companion_replace_ok": game1420_ok,
     "game1421_composite_adjunct_segment_substitution_ok": game1421_ok,
+    "game1422_objectless_composite_segment_substitution_ok": game1422_ok,
+    "game1423_objincl_segment_time_passthrough_ok": game1423_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

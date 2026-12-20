@@ -15619,3 +15619,22 @@ game1160 simple substitution pin無傷確認。
 残件(全てhonest-None): manner-only correction(`いや、ゆっくり泳いだ`——manner adverbは
 particle非標記でadjunct regex構造不通、design級)、copula-echo count correction
 (`いや、5セットだった`)、casual plan cancel(`やっぱり行かない`)。
+
+## 2026-12-20 実験#1422-#1424: composite-adjunct closure完成+time pass-through
+
+#1421 battery192検証でgame1409 regression検出——pin期待はcompanion drop(`昨日図書館に行った`)だが
+これはwhole-replacement implementation artifactで意図的設計判断ではなかった。minimal-edit
+原則の一貫性からcompanion保存(`昨日弟と図書館に行った`)を正としてdeliberate flip——rekeyは
+正しく維持(計測館vacate→図書館keyed)。
+
+#1422/#1423: objectless fragment+object-inclusive restatement両armの同型whole-replacement——
+調査でadjunct_replaceを返すarmが3系統(primary/scan-fallback/objectless)あると判明し、
+application-levelにsegment-wise substitutionを集約(root fix——全arm一括対応)。
+arm-level patchは冗長化したがsemantics同一でharmless。
+
+#1424: time-carrying objectless correction不発——`いや、おととい父と見た`がfake stem key
+`見`のjunk write化+原本生存の二重corruption。root causeは意外な構造: おととい等のtime wordは
+とを含み、fragment regex charset[^をはがにへと、。]を通過不能——regexはマッチしえない
+構造的問題で、intransitive armのtime strip前置きpatternをobject armに移植。
+
+全pin無傷(game1092/1093/1160/1409-core/intr substitution)。

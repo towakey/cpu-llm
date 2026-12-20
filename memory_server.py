@@ -11307,10 +11307,25 @@ def parse_event_correction(content):
                     if adj_parts[0] and vo_parts[0] and not re.search(quantity_re, adj_parts[0]) and not re.search(quantity_re, vo_parts[0]):
                         dates = sorted(event_date_counts(adjacent))
                         target_date = dates[-1] if dates else None
+                        # composite-adjunct segment-wise substitution (#1423, mirroring
+                        # #1421/#1422): single-segment input adjuncts replace only the
+                        # same-particle segment, preserving never-retracted segments
+                        vo_adjunct = vo_parts[0]
+                        vo_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", vo_adjunct)
+                        old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", adj_parts[0])
+                        eff_adjunct = vo_adjunct
+                        if (
+                            len(vo_segs) == 1 and "".join(vo_segs) == vo_adjunct
+                            and len(old_segs) > 1 and "".join(old_segs) == adj_parts[0]
+                        ):
+                            vo_particle = vo_segs[0][-1]
+                            same_type = [s for s in old_segs if s[-1] == vo_particle or (vo_particle in "にへ" and s[-1] in "にへ")]
+                            if len(same_type) == 1:
+                                eff_adjunct = adj_parts[0].replace(same_type[0], vo_segs[0], 1)
                         # a correction input carrying its own time prefix (`いや、おととい父に…`)
                         # restates the date too — the rewrite honors it and rebuilds the date
                         # metadata exactly like a redate correction
-                        return "adjunct_replace", topic_for_event(adjacent), adjacent, vo_parts[0], target_date, event_time_prefix(vo_event)
+                        return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, event_time_prefix(vo_event)
                 # quantity+adjunct simultaneous correction (`いや、3時間家で映画を見た`): the
                 # canonical surface carries the quantity inside the action segment, so the
                 # plain action comparison never matches. compare base actions modulo a leading
@@ -11337,21 +11352,44 @@ def parse_event_correction(content):
             # target would survive. the fragment is adjunct+action; when the action matches
             # the adjacent event's, the object (and time) is inherited from the target
             adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
-            fragment = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)(?P<action>[^をはがにへでと、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?", raw_rest)
+            # strip the time prefix BEFORE matching (#1424): time words like おととい contain
+            # と, which the adjunct charset excludes — unmatched time-carrying fragments fell
+            # through to fake-stem junk writes with the retracted original surviving
+            objfrag_time = event_time_prefix(raw_rest)
+            objfrag_body = raw_rest[len(objfrag_time):] if objfrag_time else raw_rest
+            fragment = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)(?P<action>[^をはがにへでと、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?", objfrag_body)
             # negative corrections (`いや、しませんでした`) fragment-match as `しませんで`+`した` —
             # they belong to the negative machinery, never to adjunct substitution
             if fragment and re.search(r"(?:ません|ない)で$|ず$", fragment.group("adjunct")):
                 fragment = None
             if fragment and "を" in adjacent and not event_is_negative(adjacent):
-                frag_time = event_time_prefix(fragment.group("adjunct") + fragment.group("action"))
-                if not frag_time:
+                frag_time = objfrag_time
+                frag_adjunct_core = fragment.group("adjunct")
+                if frag_adjunct_core:
                     adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
-                    if adj_parts and adj_parts[1] and adj_parts[1] == fragment.group("action") and adj_parts[0] != fragment.group("adjunct"):
-                        if not re.search(quantity_re, adj_parts[0]) and not re.search(quantity_re, fragment.group("adjunct")):
+                    if adj_parts and adj_parts[1] and adj_parts[1] == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
+                        if not re.search(quantity_re, adj_parts[0]) and not re.search(quantity_re, frag_adjunct_core):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
-                            return "adjunct_replace", topic_for_event(adjacent), adjacent, fragment.group("adjunct"), target_date, ""
+                            # composite-adjunct segment-wise substitution (#1422, mirroring
+                            # the intransitive #1421 fix): a single-segment input adjunct
+                            # replaces only the same-particle segment — whole replacement
+                            # drops segments the user never retracted (`母と計測館で` +
+                            # `いや、父と見た` must keep the place)
+                            frag_adjunct = frag_adjunct_core
+                            frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adjunct)
+                            old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", adj_parts[0])
+                            eff_adjunct = frag_adjunct
+                            if (
+                                len(frag_segs) == 1 and "".join(frag_segs) == frag_adjunct
+                                and len(old_segs) > 1 and "".join(old_segs) == adj_parts[0]
+                            ):
+                                frag_particle = frag_segs[0][-1]
+                                same_type = [s for s in old_segs if s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")]
+                                if len(same_type) == 1:
+                                    eff_adjunct = adj_parts[0].replace(same_type[0], frag_segs[0], 1)
+                            return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, frag_time or ""
             intr_fragment = fragment
             intr_frag_time = ""
             if "を" not in adjacent:
@@ -16163,6 +16201,24 @@ def latest_user_memory_text(messages):
                 elif kind == "adjunct_replace":
                     new_time = event_correction[5] if len(event_correction) > 5 else ""
                     _, topic, event, new_adjunct, _target_date = event_correction[:5]
+                    # application-level composite-adjunct segment-wise substitution: every
+                    # adjunct_replace arm (primary/scan-fallback/objectless fragment) passes
+                    # the input adjunct whole — a single-segment input must replace only the
+                    # same-particle segment of a composite old adjunct, preserving segments
+                    # the user never retracted (minimal-edit principle). quantity-carrying
+                    # combined corrections fail the segment parse and stay whole-replacement
+                    app_old_parts = object_event_action_parts(topic, event)
+                    if app_old_parts and app_old_parts[0]:
+                        app_new_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", new_adjunct)
+                        app_old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", app_old_parts[0])
+                        if (
+                            len(app_new_segs) == 1 and "".join(app_new_segs) == new_adjunct
+                            and len(app_old_segs) > 1 and "".join(app_old_segs) == app_old_parts[0]
+                        ):
+                            app_particle = app_new_segs[0][-1]
+                            app_same = [s for s in app_old_segs if s[-1] == app_particle or (app_particle in "にへ" and s[-1] in "にへ")]
+                            if len(app_same) == 1:
+                                new_adjunct = app_old_parts[0].replace(app_same[0], app_new_segs[0], 1)
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
                     # split at the FIRST を: chains carry multiple object clauses

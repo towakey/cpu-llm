@@ -14016,6 +14016,34 @@ game1404_ok = all((
 assert isinstance(game1404_ok, bool)
 print("game1404_soreto_additive_ok:", game1404_ok)
 
+# game1405: same-object verb-change correction (`昨日映画を見た` → `いや、映画を借りた`)
+# — the object arms were gated on differing topics, so a same-object input wrote timeless
+# beside the surviving original in the SAME bucket — the last episodic verb-change shape
+# of the #1276 class. the game1300 deferral note predates the #1276 license: every other
+# verb-change shape treats いや as replacement intent, and same-object is the same
+# correction with the object held fixed
+import copy as _copy1405
+game1405_saved_index = _copy1405.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1405_w1 = post("昨日映画を見た")
+game1405_c1 = post("いや、映画を借りた")
+game1405_state1 = srv.experience_index.get("映画") == ["昨日映画を借りた"]
+game1405_w2 = post("子供の頃パンを食べた")
+game1405_c2 = post("いや、パンを買った")
+game1405_state2 = srv.experience_index.get("パン") == ["子供の頃パンを買った"]
+game1405_q = post("昨日映画を見た？")
+game1405_q2 = post("映画を借りた？")
+srv.experience_index.clear()
+srv.experience_index.update(game1405_saved_index)
+game1405_ok = all((
+    game1405_state1,
+    game1405_state2,
+    "覚えていません" in game1405_q or "見ていません" in game1405_q,
+    "昨日映画を借りた" in game1405_q2,
+))
+assert isinstance(game1405_ok, bool)
+print("game1405_same_object_verb_change_ok:", game1405_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25703,6 +25731,7 @@ result = {
     "game1402_nenmatsu_nenshi_ok": game1402_ok,
     "game1403_dake_emphasis_ok": game1403_ok,
     "game1404_soreto_additive_ok": game1404_ok,
+    "game1405_same_object_verb_change_ok": game1405_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

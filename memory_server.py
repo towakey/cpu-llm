@@ -10984,6 +10984,36 @@ def parse_event_correction(content):
                     mv2_new = mv2_adj_time + vo_topic + "を" + mv2_adjunct + mv2_in_parts[1]
                     mv2_dates = sorted(event_date_counts(adjacent))
                     return "event_rewrite", mv2_obj, adjacent, mv2_new, mv2_dates[-1] if mv2_dates else None, vo_topic
+            # same-object verb-change correction (`昨日映画を見た` → `いや、映画を借りた`):
+            # the object arms below are gated on differing topics, so a same-object input
+            # wrote timeless beside the surviving original in the SAME bucket — the last
+            # episodic verb-change shape of the #1276 class. the deferral note at game1300
+            # (both readings coexist) predates the #1276 license — every other verb-change
+            # shape (intransitive/movement/cross-object/chain) now treats いや as
+            # replacement intent, and same-object is the same correction with the object
+            # held fixed. same scope as the xo arm: bare positive non-chain both sides,
+            # timeless input, undated-or-single target, quantities excluded (quantity
+            # machinery territory), register variants excluded via surface match
+            if "を" in adjacent and adjacent.count("を") == 1 and vo_topic and vo_topic == topic_for_event(adjacent):
+                so_adj_parts = object_event_action_parts(vo_topic, adjacent)
+                so_in_parts = object_event_action_parts(vo_topic, vo_event)
+                so_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
+                if (
+                    so_adj_parts and so_in_parts and so_adj_parts[1] and so_in_parts[1]
+                    and so_adj_parts[1] != so_in_parts[1]
+                    and not past_action_surface_match(so_in_parts[1], so_adj_parts[1])
+                    and not event_time_prefix(vo_event)
+                    and not event_is_negative(adjacent)
+                    and not event_is_negative(vo_event)
+                    and "て" not in adjacent and "て" not in vo_event
+                    and not re.search(so_quantity, vo_event)
+                    and not re.search(so_quantity, adjacent)
+                    and len(stored_event_dates(adjacent)) <= 1
+                ):
+                    so_adjunct = so_in_parts[0] if so_in_parts[0] else (so_adj_parts[0] or "")
+                    so_new = event_time_prefix(adjacent) + vo_topic + "を" + so_adjunct + so_in_parts[1]
+                    so_dates = sorted(event_date_counts(adjacent))
+                    return "event_rewrite", vo_topic, adjacent, so_new, so_dates[-1] if so_dates else None, None
             if "を" in adjacent and vo_topic != topic_for_event(adjacent):
                 adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                 vo_parts = object_event_action_parts(vo_topic, vo_event)

@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1405 same-object verb-change closure——episodic verb-change space完全closure
+
+**design級backlog closure**: `昨日映画を見た`+`いや、映画を借りた`——object armsは`vo_topic != topic`gateでsame-objectを構造排除し、原本生存+timeless writeがSAME bucketに併存(#1276 classの最終shape)。game1300のdeferral note("both past events can genuinely coexist")は#1276 license確立以前のもの——intransitive/movement/cross-object/chain全てのverb-change shapeが`いや`=replacement intentでclosure済みで、same-objectはobject固定の同一correctionに過ぎない。established designとの整合でclosure判断(object→intransitive arm等と同じlicense)。
+
+scope: xo armと同一(bare positive non-chain両側/timeless input/undated-or-single target/quantity除外/register variant除外)。adjunct carry-over contractも同一。検証: replacement+date carry-over+retraction正解、cross-object/same-verb restate無退行、vague-time(`子供の頃パンを食べた`)も#1400の`<=1`でcompose。
+
+これでepisodic verb-change correction空間は全shape closure——残correction design級はeval-intervened companion(structural)のみ。
+
 ## 2026-12-20 #1404 それと comma-less additive strip
 
 `それとパンも食べた`(casual multi-item listing)がfused key`それとパン`でwrite-ack lying。comma lookahead formは既stripだがcomma-lessはmodern usageで他読みなし——bare listへpromote。coverage向上として`それと昨日泳いだ`も開通(honest-None→正解parse)。

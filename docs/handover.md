@@ -1404,3 +1404,7 @@ copy vector→byte token写像問題は direct copy decode で大きく改善し
 
 - 小さく検証→スケール測定→採否の判断を速く回す。採用は全ベンチマーク無退行が条件
 - 「もし途中で全く新しいアイデア思いついたら迷わず試してみて」(ユーザー)
+
+## 2026-12-17 evening batch (#1440-#1455)
+
+correction-pairing空間ほぼclosure: habitual(#1453)/object-desire(#1454)/weather(#1455)の3残件をnarrow substitution armsで開通。progressive register asymmetry(#1447/#1450——probe-coverage trap教訓: euphony-class両方でprobe必須)/ownership-preemption family(#1445/#1446/#1452)/copula date verification(#1451)/habitual write coverage(#1449)/object-desire wh(#1448)もclosure。bools 2363 false 5(環境baseline)維持。残design級: adj-state date verification(topic-only extraction構造)/manner-counter correction lifecycle(restructure)/obj-implicit verb-change(真の曖昧性fork)。scan 1009-1039全vein correct/honest-boundaryで飽和継続

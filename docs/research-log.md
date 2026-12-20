@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 integration simulation記録
+
+20+turn realistic simulationで確認: ago-time/chain訂正/companion/listing/plan全compose。残boundary発見: **eval-intervened companion訂正**(`母と行った`+`面白かった`+`いや、父と行った`)はeval writeがadjacencyを断ちcompanion訂正不発——undated duplicate write。intransitive verb-change armにはDISCOURSE_SM_PREV_VERB_WRITE fallback機構があるがcompanion armsには未適用——arm個別拡張はpin-denseでstructural redesign級(write-adjacency一般化)としてbacklog。nagara訂正はbare nagara不parse(`泳ぎながら聞いた`honest-None)のcoverage gap起因でfrequency極低skip。
+
 ## 2026-12-19 #1396境界記録
 
 edge検証: different final clause(`いや、走って起きた`)/simple event+chain input/同一restatementは全てconservative non-actionで原本維持——scope discipline正しい。残boundary: future chain訂正(`いや、走って寝る`——inputすらwriteされずhonest)、negative chain input(`いや、見ないで寝た`——独立negative write+原本生存、semantic曖昧性でconservative)、timed chain訂正input(`いや、おととい走って寝た`——timeless要件で対象外)。全てdocumented conservative design。

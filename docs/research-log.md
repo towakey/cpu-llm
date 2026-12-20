@@ -15984,3 +15984,5 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 - nakya側: `まだ寝なきゃ`black hole、`とりあえず`/`ちゃんと`silent drop
 - habitual frequency adverb coverage gap(honest-None): `よく泳ぐ`/`たまに泳ぐ`/`毎日泳ぐ`(dictionary形)/object habitual全てblack hole——`毎日泳いでる`のみcoverage。**`よく泳ぐ`は日本語最自然habitual形**でfrequency high——coverage候補だがcorruptionではないため優先度は中
 - counter残件: 個/枚objectless black holeは杯/匹/錠/粒/玉/切れが動くのに不動——unit別不整合の原因未調査(設計境界か)
+
+**scan 1113-1121 saturation(battery230稼働中probe)**: wh query(誰と/誰が/どこで/何した)全compose、cancellation(te-nai/やっぱり/やめた/キャンセル語)全正解、te-chain first-clause entailment正解。object-bearing compound(`本を読み終わった`)は#1256 coverage確認、bare compound(`泳ぎ終わった`/`泳ぎ切った`/`食べ始めた`)はhonest-None境界——`終えた`/`続けた`のみbare coverage(設計非対称だがcorruptionではない)。objectless generic count(個/枚)はobject invention回避の意図的設計境界確定——杯/錠/粒/玉/切れが動くのはconsumption-category implying unitだからと推定(mechanism未完全解明だがbehavior一貫)。`泳ぐことある？`/`泳ぎやった？`/`泳ぎ知ってる？`はhonest can't-answer——misleading denialではない(答えられません≠覚えていません)

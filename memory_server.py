@@ -1129,6 +1129,18 @@ DROP_WO_COMPOSITE_FRAME_VERBS = (
     # reading) stay correct because 声/電話 are real nouns: the exact concatenation never
     # matches for them. 話しかけた is high-frequency social speech
     "話しかけました", "話しかけた", "呼びかけました", "呼びかけた", "問いかけました", "問いかけた", "問い掛けました", "問い掛けた", "働きかけました", "働きかけた", "しかけました", "しかけた", "乗りかけました", "乗りかけた",
+    # X-movement/occurrence bare compounds (`立ち寄った`/`駆け寄った`/`近寄った`/`飛び乗った`/
+    # `立ち止まった`) — 寄った/乗った are ni-drop movement actions and 止まった an occurrence
+    # action, so the bare compound captures into the frame and the surface reconstruction
+    # inserts a particle the user never wrote (`立ちに寄った`/`立ちが止まった`) — garbled
+    # write-ack lying. 思い返し is the missing high-frequency member of the X-返す family
+    # above (`思いを返した` inversion). exact-concat guard only: real ni-dropped places
+    # (`駅寄った`/`台所寄った`) never concatenate into these registered surfaces
+    "立ち寄りました", "立ち寄った", "近寄りました", "近寄った", "駆け寄りました", "駆け寄った",
+    "走り寄りました", "走り寄った", "歩き寄りました", "歩き寄った", "飛び寄りました", "飛び寄った",
+    "這い寄りました", "這い寄った", "飛び乗りました", "飛び乗った",
+    "立ち止まりました", "立ち止まった", "立ちどまりました", "立ちどまった",
+    "思い返しました", "思い返した",
     # residual single compounds — `乗り間違えた` (took the wrong train) split into
     # `乗りを間違えた` (mistook the riding?!) — same inversion class
     "乗り間違えました", "乗り間違えた",
@@ -6028,6 +6040,12 @@ def _parse_event_write_impl(content):
             "暖かかった", "温かかった", "柔らかかった", "滑らかかった", "平らかかった", "穏やかかった",
             "暖かかりました", "温かかりました", "柔らかかりました", "滑らかかりました", "平らかかりました", "穏やかかりました",
         ):
+            occurrence = None
+        # bare compound-verb capture (`立ち止まった` → `立ちが止まった`): 止まった/上がった are
+        # occurrence verbs, so the masu-stem+verb compound backtracks into subject+が-insertion
+        # with a particle the user never wrote — same exact concatenation test as the ni-drop
+        # and drop-wo guards: a real `Xが止まった` input never concatenates into a registered verb
+        if occurrence and (occurrence.group("topic") + occurrence.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
             occurrence = None
     if occurrence:
         # `昨日の試合勝った`: the の links the time word to the noun, it is not part of the
@@ -16690,7 +16708,11 @@ class Handler(BaseHTTPRequestHandler):
                         keiken = re.fullmatch(r"(?P<body>[^?？]{1,20}?(?:た|だ|ました))の?経験は[?？]$", c)
                         if keiken:
                             c = keiken.group("body") + "？"
-                        c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?", "", c)
+                        # vocative/attention openers (`ねえ`/`あのね`/`なあ`) — scan 906-907: the
+                        # comma-less shapes fused into the topic and denied existing memories.
+                        # longest-first so `ねえねえ`/`あのね` beat their prefixes; final ねえ
+                        # vocatives are not sentence-initial so the ^ anchor cannot mangle them
+                        c = re.sub(r"^(?:そういえば|ところで|ちなみに|えーっと|えっとね|えっと|えーと|ねえねえ|ねーねー|あのね|あのさ|あのー|ねえ|ねぇ|ねー|なあ|なぁ|あの|うーん|えー)[、，]?", "", c)
                     if c.rstrip("。！!") not in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
                         DISCOURSE_SM_PREV = c
                         # write-turn tracking for the adjacency bridge: queries never overwrite

@@ -4676,6 +4676,28 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 実験#1414/#1415: movement-compound garbling guard + vocative opener strip
+
+#1414: scan 905で発見——`立ち寄った`→`立ちに寄った`、`立ち止まった`→`立ちが止まった`、
+`思い返した`→`思いを返した`のgarbled surface write-ack lying class。ni-drop movement frame
+(寄った/乗った)とoccurrence frame(止まった)がmasu-stem+verb compoundをsubject captureし、
+ユーザーが書いていないparticleを挿入したnonsense surfaceを生成していた。
+
+ni-drop/drop-wo frameはexact-concat guardを既に持つが、**occurrence frameにはguard自体が
+欠落**していた——frame自体にguard追加+登録(立ち寄り/近寄り/駆け寄り/走り寄り/歩き寄り/
+飛び寄り/這い寄り/飛び乗り/立ち止まり/立ちどまり/思い返し)でuniform honest-None化。
+実place drop(駅/台所/コンビニ寄った)はexact-concat原則で無傷(masu-stem homographの
+place名は実在しない)。
+
+#1415: scan 906-907で発見——comma-less vocative opener(`ねえ映画見た？`/`あのね`/`なあ`)が
+topicにfusionしmemory存在下でdenial。comma版はgame723で対応済みだがcomma-less版は
+未対応だった。game723 pin(comma必須)はsingle-char え/あ family向けの設計で、multi-char
+vocativeは名詞衝突リスクが実質ゼロ(ねえ/なあ始まりの名詞非存在)——longest-first
+alternationで拡張。query-pathのみ、write非接触。
+
+coverage conversion(立ち寄りのintransitive登録)は低頻度のためskip——honest-None化で
+truthfulness closure優先のlazy判断。
+
 ## 2026-12-20 実験#1413: try-form てみた/でみた strip closure
 
 scan 901で発見した3つのlinked problemを1 normalizationでclosure:

@@ -1412,3 +1412,7 @@ correction-pairing空間ほぼclosure: habitual(#1453)/object-desire(#1454)/weat
 ## 2026-12-17 night batch (#1456-#1458)
 
 manner correction lifecycle closure: split_event_adjunct leading-manner peel統一(中央関数変更・event suite full green)+object manner branch restructure+particle-guard lexicon例外+same-object restate正規化。`ざっとじっくり見た`double-manner連結corruption closure。battery218 FULL GREEN(bools 2365 false 5=baseline)。#1456 adj-state date verification全revert negative result正直記録。残design級: manner-in-middle/manner↔companion cross-class(曖昧性fork)/write-merge additive経路。ai-chat id1262
+
+## 2026-12-17 late-night batch (#1459-#1461)
+
+desire manner dead zone closure(#1459——4つ目lexicon copy中央化)+movement manner correction corruption closure(#1461——pseudo-particle segment罠2箇所目)。#1460 negative manner write/query緩和はpinned scope-limit design違反で全revert——pin lesson 24(polarity家族横断grep必須)。battery219/220 FULL GREEN(bools 2367 false 5=baseline)。残design級: manner-in-middle composition、plan/habitual manner correction、how-query coverage。ai-chat id1263

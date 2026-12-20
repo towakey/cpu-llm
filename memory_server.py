@@ -9237,7 +9237,7 @@ def parse_event_cancellation(content):
         decision_prefix = DECISION_CANCEL_PREFIX_RE.match(text)
         if decision_prefix:
             text = decision_prefix.group("rest")
-    normalized = normalize_event_text(text)
+    normalized = normalize_event_text(resolve_bare_weekday(resolve_bare_weekend(text)))
     # desire cancellation (`やっぱり泳ぎたくない`/`いや、泳ぎたくない`): the speaker retracts
     # the wish entirely — the negative desire is not a new memory, it is the positive wish
     # cancelled. exactly-one matching desire is unambiguous; multi-topic or missing desires
@@ -9892,6 +9892,10 @@ def parse_event_correction(content):
             return None
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
+    # bare weekend/weekday resolution in correction inputs (#1440): `いや、週末は帰らない` —
+    # bare 週末/曜日 is outside EVENT_TIME_PATTERN, so every time-carrying correction shape
+    # fell through. the write/query paths resolve these direction-aware already
+    raw_rest = resolve_bare_weekday(resolve_bare_weekend(raw_rest))
     # 実は/本当は correction fillers (#1438): content-free modality openers — unstripped
     # they defeat every fragment regex and the input falls through to a junk-key
     # objectless write while the correction target survives (write-ack lying)

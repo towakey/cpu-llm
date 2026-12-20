@@ -14840,6 +14840,23 @@ game1439_ok = all((
 ))
 assert isinstance(game1439_ok, bool)
 print("game1439_timeless_future_wh_ok:", game1439_ok)
+# #1440: bare weekend/weekday resolution in cancellation inputs (`いや、週末は帰らない`) —
+# bare 週末/曜日 is outside EVENT_TIME_PATTERN, so time-carrying cancellations fell through
+# and the plan survived (scan 974/979). the write/query paths already resolve direction-aware
+import copy as _copy1440
+game1440_saved_index = _copy1440.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("週末に実家に帰る")
+post("いや、週末は帰らない")
+game1440_a = srv.experience_index.get("実家")
+srv.experience_index.clear()
+srv.experience_index.update(game1440_saved_index)
+game1440_ok = all((
+    game1440_a in (None, []),
+))
+assert isinstance(game1440_ok, bool)
+print("game1440_weekend_cancellation_ok:", game1440_ok)
+
 
 
 
@@ -26569,6 +26586,7 @@ result = {
     "game1438_jitsuha_correction_filler_ok": game1438_ok,
     "game1437_ha_topic_plan_correction_ok": game1437_ok,
     "game1439_timeless_future_wh_ok": game1439_ok,
+    "game1440_weekend_cancellation_ok": game1440_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

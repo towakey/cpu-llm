@@ -11392,7 +11392,24 @@ def parse_event_correction(content):
                         ):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
-                            intr_new = (frag_time or intr_prefix) + frag_adjunct + intr_action
+                            # composite-adjunct segment-wise substitution (#1421): a
+                            # single-segment input adjunct replaces only the same-particle
+                            # segment of a composite old adjunct — whole replacement would
+                            # silently drop segments the user never retracted (`母と計測館に`
+                            # + `いや、父と` input must keep the destination). multi-segment
+                            # inputs stay whole-replacement conservative
+                            frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adjunct)
+                            old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", intr_old_adjunct)
+                            eff_adjunct = frag_adjunct
+                            if (
+                                len(frag_segs) == 1 and "".join(frag_segs) == frag_adjunct
+                                and len(old_segs) > 1 and "".join(old_segs) == intr_old_adjunct
+                            ):
+                                frag_particle = frag_segs[0][-1]
+                                same_type = [s for s in old_segs if s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")]
+                                if len(same_type) == 1:
+                                    eff_adjunct = intr_old_adjunct.replace(same_type[0], frag_segs[0], 1)
+                            intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action
                             # movement destinations ride this arm too (`いや、図書館に行った`) —
                             # but movement topics ARE the destination, so the substitution
                             # vacates the index key exactly like the copula arm documented:
@@ -16111,6 +16128,14 @@ def latest_user_memory_text(messages):
                     def fix_chain(chain_text):
                         segs = re.findall(seg_full_re, chain_text)
                         if not segs or "".join(segs) != chain_text:
+                            # partial segmentation (movement destinations use に/へ, outside
+                            # the chain charset): a same-particle segment still identifies
+                            # the replacement target — prepending would fuse both companions
+                            # (`父と母と`) under the いや replacement license, a write-ack lie.
+                            # ambiguous multi-segment chains stay additive-conservative
+                            same = re.findall(r"[^をはがにへ、。とで]{1,10}?" + particle, chain_text)
+                            if len(same) == 1:
+                                return chain_text.replace(same[0], insertion, 1)
                             return insertion + chain_text
                         for i, seg in enumerate(segs):
                             if seg.endswith(particle):

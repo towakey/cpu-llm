@@ -1793,6 +1793,8 @@
   "game1415_vocative_opener_ok": true,
   "game1416_counter_registration_ok": true,
   "game1417_eval_boundary_ok": true,
+  "game1418_countunit_correction_ok": true,
+  "game1419_companion_fragment_guard_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

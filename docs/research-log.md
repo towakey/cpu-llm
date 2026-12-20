@@ -15596,3 +15596,26 @@ frameでuniform honest-Noneとなったためdesign backlog化。
 memory_server.py非編集」の再違反——scan probe(独立server instance)は安全だが
 本編集は不可。違反しやすいパターン: scan発見→即fix衝動。battery起動中はpatch script
 準備までに留める運用を強化。
+
+## 2026-12-20 実験#1420/#1421: composite-adjunct correction corruption closure
+
+統合simulation(scan 919-920)で発見したcorrection空間の残存corruption 2件——同一構造family
+(correction armがcomposite adjunctをatomicに扱う設計欠陥):
+
+**#1420**: bare companion correction(`いや、父と`)がmovement eventでadditive fusion——
+`母と計測館に行った`+訂正で`父と母と計測館に行った`——いや replacement license違反の
+write-ack lying。原因: adjunct_fix chain regexがに/へ segmentをcharset外とし、full
+segmentation失敗時fallbackがprepend。修正: 同particle segmentが一意ならin-place置換。
+
+**#1421**: restate correction(`いや、父と行った`)がcomposite adjunct全体置換で
+destination silent drop——`母と計測館に`→`父と`——cascadeで後続destination訂正
+(`いや、水族館に行った`)が対象を失う情報喪失corruption。修正: single-segment inputは
+同particle segmentのみ置換し残りを保存(user correctionはminimal editの原則)。
+multi-segment inputは従来のwhole-replacement保守維持。
+
+両fixでcompose chain開通: `母と計測館に`→`父と計測館に`→`父と水族館に`+正しいrekey。
+game1160 simple substitution pin無傷確認。
+
+残件(全てhonest-None): manner-only correction(`いや、ゆっくり泳いだ`——manner adverbは
+particle非標記でadjunct regex構造不通、design級)、copula-echo count correction
+(`いや、5セットだった`)、casual plan cancel(`やっぱり行かない`)。

@@ -10973,7 +10973,7 @@ def parse_event_correction(content):
             # 読んだ` — scan 547 m2): the cross-topic branches all require を in the target,
             # so movement targets structurally unreachable — same triple corruption, same
             # replacement license. companion-only carry-over; destination stays retracted
-            if "を" not in adjacent and "て" not in adjacent and not event_is_negative(adjacent) and not event_is_negative(vo_event) and not event_time_prefix(vo_event) and len(stored_event_dates(adjacent)) == 1:
+            if "を" not in adjacent and "て" not in adjacent and not event_is_negative(adjacent) and not event_is_negative(vo_event) and not event_time_prefix(vo_event) and len(stored_event_dates(adjacent)) <= 1:
                 mv2_obj = topic_for_event(adjacent) or ""
                 mv2_parts = movement_event_action_parts(mv2_obj, adjacent) if len(mv2_obj) >= 2 else None
                 mv2_in_parts = object_event_action_parts(vo_topic, vo_event)
@@ -11052,7 +11052,7 @@ def parse_event_correction(content):
                         adjacent.count("を") == 1,
                         not re.search(xo_quantity, vo_event),
                         not re.search(xo_quantity, adjacent),
-                        len(stored_event_dates(adjacent)) == 1,
+                        len(stored_event_dates(adjacent)) <= 1,
                     ))
                     if xo_ok:
                         xo_adjunct = vo_parts[0] if vo_parts[0] else (adj_parts[0] or "")

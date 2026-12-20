@@ -4676,6 +4676,22 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1406 vague-time movement/cross-object verb-change closure——#1400 class完結
+
+scan発見: `子供の頃計測館に行った`+`いや、本を読んだ`/`子供の頃映画を見た`+`いや、本を読んだ`がack-without-effect併存——mv2/xo armが`== 1`のまま#1400の緩和(5箇所)から漏れていた。#1400と同license(rewrite machineryはsurface-based、None-date tolerant)で`<= 1`に緩和。vague-time carry-over(`子供の頃本を読んだ`)正解、dated基線無退行。
+
+併せて検証した境界: vague-time memoryへのcancellation(`大昔泳いだ`+`いや、泳がなかった`)はhonest fallback——negative vague write自体が全面honest-Noneの構造的境界と一貫(lyingではない)。time-carrying verb-change input(`いや、昨日走った`)の併存は真の曖昧性ありとしてdefer judgementをbacklogへ。
+
+## 2026-12-20 manner/counter correction lifecycle再調査——deferred維持(根本原因の精緻化)
+
+backlog最後のmajor corruption classを再調査しnarrow fixを試行・検証したが**構造的根本原因が想定より深い**と判明しdeferred維持:
+
+1. manner case(`昨日楽しく泳いだ`+`いや、2時間泳いだ`ack-without-effect): `split_event_quantity_prefix`がmanner adverbをbare residueに分類しpositive armの`not old_bare`gateで不発。wrapperでmanner promotionするmonkeypatch検証ではquantityless manner target additionは開通(`昨日楽しく2時間泳いだ`正解)
+2. しかし**composite manner+quantity target(`昨日楽しく2時間泳いだ`)は更深的欠落**: `split_event_action_quantity`はquantity-first scan→adjunct split→bare rescanの構造で、mannerはparticle終端でないためadjunctに分類されず、bare=`楽しく2時間`compositeのままquantity抽出不能——companion(`母と2時間`)が開通するのは`と`終端でadjunct分類されbare=`2時間`が再scan抽出されるため。manner対応にはsplit_event_action_quantity本体のrestructure(manner先頭抽出+残部quantity scan)が必要で、dozens of armsが依存する共有関数の変更=pin-flip risk大
+3. counter case(`3ページ読んだ`+`いや、10ページ読んだ`): `ACTION_QUANTITY_CORRECTION_FULL_RE`がduration/length unitのみでcount系unit(ページ/冊/回)を含まない——count correctionsは別regex系(BARE_COUNT_CORRECTION_RE等)に分散
+
+どちらもpin-dense central machineryのrestructureが必要で、LOW-effort scan phaseの費用対効果を超える。deferred design級として維持、診断をbacklogに反映。
+
 ## 2026-12-20 #1405-fix adjunct-identity gate(battery179 regression検出)
 
 battery179がgame1091 action_guard regressionを検出——`昨日母に手紙を送った`+`いや、父に手紙を渡した`はverbとadjunctが同時に変化し、correctionかnew eventか真に曖昧(pinned coexistence)。same-object armにinput adjunct空or一致のgate追加で両立。pin lesson 22: 新規correction armは adjunct変化との交差を必ずprobe——verb単独変化とverb+adjunct同時変化は意味論が異なる。併せてgame1405 fixture assertionを実際のdenial形(generic fallback)に修正。

@@ -3,7 +3,12 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## 最新状態(2026-12-16、#990時点)
+## 最新状態(2026-12-20、#1404時点)
+
+**scan飽和状態**: write/query/correction空間のcorruption scanは事実上飽和——daily-routine/transportation/modern-work/social/household/emotion/health/seasonal/time-expressionの全veinでcorrectかhonest-None。時制表現arc(#1394-#1402)でago-time/vague-era/nostalgic anchor全family closure。残件は全てdesign級(下記backlog)かmarginal(`買い出しに行った`等の稀shape)。CPU性能: parse 0.5ms/input、wh-query 68ms/120 events維持。environmental test artifact: 日曜/年末はsuruneg×2/game717/game1019/game1020のfalse 5がbaseline(日付依存、regressionではない)
+
+以下backlogは#990時点のもの——その後のclosure状況は箇条書き(#1391以降)を参照
+
 
 - backlog: manner/counter correction lifecycle——manner-adverb memory(`昨日楽しく泳いだ`)への全correction(`いや、2時間泳いだ`time/quantity/adjunct問わず)とreading-counter intransitive correction(`3ページ読んだ`+`いや、10ページ読んだ`)がack-without-effect(原本生存+timeless独立write併存)。原因はcorrection comparatorのunit list分散hardcoded(line 7889/7898/9795/10001/10044/10080/11884/13036)とmanner adverb modulo-strip不存在——中央化refactoring+manner strip設計が必要。杯/冊のobject counter correctionは開通済み(#267 probe)、duration/lengthは全開通
 - 忘れ/間違え bare compound: `やり忘れた`→`やりを忘れた`broken surfaceは残存corruptionだが、bare registrationはnon-occurrence polarity設計(game838/839pin: plain queryはtruthfulに否定する必要——intransitive登録経路はpolarity非対応)と衝突するため単純flip不可。修正はpolarity-aware query設計込みのdesign級

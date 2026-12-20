@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1404 それと comma-less additive strip
+
+`それとパンも食べた`(casual multi-item listing)がfused key`それとパン`でwrite-ack lying。comma lookahead formは既stripだがcomma-lessはmodern usageで他読みなし——bare listへpromote。coverage向上として`それと昨日泳いだ`も開通(honest-None→正解parse)。
+
+**battery177 GREEN確認**: bools 2316 false 5(baseline完全一致)、game1403 True。
+
+scan飽和状態の記録: 今セグメントのprobe vein(daily-routine 16/16、transportation 8/8、modern-work 8/8、social、household、emotion、health、終助詞、てみた/てきた、seasonal)は全てcorrectかhonest-None——write空間のcorruption scanは事実上飽和。発見済みmarginal残件: `買い出しに行った`(X-出し compound+purpose movementの稀shape)、`夏休み最後の日に`長composite、negative+vague write未対応(structural——negative write path自体がvague time非対応。cancellation gapはこの派生でhonest-None維持)。全てhonest-Noneでlying無し。
+
 ## 2026-12-20 #1403 るだけ-emphasis guard+battery176全green確認
 
 **battery176 GREEN確認**: bools 2315 false 5(日曜baseline完全一致)、game1399/1400/1401/1402全てTrue。#1400のgate緩和によるpin regression無し。

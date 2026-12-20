@@ -14004,6 +14004,18 @@ game1403_ok = all((
 assert isinstance(game1403_ok, bool)
 print("game1403_dake_emphasis_ok:", game1403_ok)
 
+# game1404: `それと` additive comma-less (`それとパンも食べた` — casual multi-item
+# listing) fused into junk keys (`それとパン`) — write-ack lying. the comma lookahead form
+# was already stripped; the comma-less reading has no other modern use — promote to bare
+game1404_ok = all((
+    srv.parse_event_write("それと映画を見た") == ("映画", "映画を見た"),
+    srv.parse_event_write("それとパンも食べた") == ("パン", "パンを食べた"),
+    srv.parse_event_write("それと昨日泳いだ") == ("泳ぎ", "昨日泳いだ"),
+    srv.parse_event_write("それと、映画を見た") == ("映画", "映画を見た"),
+))
+assert isinstance(game1404_ok, bool)
+print("game1404_soreto_additive_ok:", game1404_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25690,6 +25702,7 @@ result = {
     "game1401_nostalgic_anchor_ok": game1401_ok,
     "game1402_nenmatsu_nenshi_ok": game1402_ok,
     "game1403_dake_emphasis_ok": game1403_ok,
+    "game1404_soreto_additive_ok": game1404_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

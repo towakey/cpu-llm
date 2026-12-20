@@ -2330,7 +2330,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|それと|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
         # reconsideration/assertion openers (`やっぱり映画を見た`/`確かに映画を見た`): discourse-level,
         # memory-irrelevant — but desire/nakya pins keep them verbatim in the surface (game855),
         # so strip only for non-desire shapes

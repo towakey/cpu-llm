@@ -1791,6 +1791,8 @@
   "game1413_tryform_strip_ok": true,
   "game1414_movement_compound_guard_ok": true,
   "game1415_vocative_opener_ok": true,
+  "game1416_counter_registration_ok": true,
+  "game1417_eval_boundary_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

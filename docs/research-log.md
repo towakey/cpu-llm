@@ -15530,3 +15530,33 @@ Q23系の懸念(経験蓄積でmemory劣化)に対し、現行architectureの定
 小規模時(20ms前後)とほぼ flat。mixed usage(60 entries、corrections/retractions/noise interleave)のretrieval正確性も9/9。
 
 結論: index-driven deterministic retrievalは長期運用scaleで劣化しない。残るscaling懸念はcopy cache側(entry混雑時の選択精度、Q23系)で、これはdeterministic化により実害が限定的。inventory応答のformat自体は全件列挙しないので大規模でも問題ないが、fact列挙が3件capなのは大規模運用では情報量不足になり得る。
+
+## 2026-12-20 scan backlog追加: eval verification time-exactness
+
+scan 916-917: timed eval memory(`昨日の映画面白かった`)の確認queryがtime prefixの
+完全一致を要求——`映画は面白かった？`/`映画面白かった？`/`昨日映画面白かった？`全て
+denial。episodic(`映画見た？`はtimelessでecho)とinconsistentなquery-side lying class。
+`映画どうだった？`は正しくechoするためuser-level workaroundは存在するが、自然な
+確認形(時間を落とす)が軒並みdenialになるのは構造的なlie。
+
+rootはretrieval matcherのeval surface compareがtime込みexactであること。修正は
+pin-dense retrieval深部(どうだった wh-form/time-reproduce形/negative polarity全ての
+compare path整合)でdesign-level——backlog化。timeless write+timeless queryは正しく
+動作するため、write側でtime落としを推奨する方向も検討余地あり。
+
+併せて記録: `どこ泳いだ？`(particle-less where query)denial——`どこで`が支配形でminor。
+`2時間昨日母と泳いだ`等のscrambled語順でのdate drop——scrambled入力自体がmarginal。
+
+## 2026-12-20 実験#1417-fix: おもしろかった registration revert (pin collision)
+
+battery190が検出——`おもしろかった`(hiragana variant)登録がpin 2件+integration assertion
+1件をregress: game596/mo_adjective_rejectedはmid-も split防御の意図的rejection設計
+(i-adjective内のもがadditive-も frameに誤splitするのを防ぐ)。さらにfixture内postが
+write化して最終映画event-list integration assertion(index_ok)も汚染。kanji 面白かった
+でcoverage済みのためhiragana variantはゼロ価値——即revertで全回復(false 5 baseline)。
+
+pin lesson 14回目: variant登録は「既coverage語の表記違い」でもpin衝突しうる——
+特にparticle含有語(も/は/がを含む形容詞)はguard pinの存在を先にgrep確認。
+battery190途中編集違犯も記録——revert適用時に残suite実行中だった。影響分析:
+残suite(correction/count/stress)はeval非依存で全green、event suiteのみ再跑で
+検証完結(bools 2329 false 5、game1416/1417 True、g596/mo/index_ok全回復)。

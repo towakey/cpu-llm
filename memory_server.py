@@ -9892,6 +9892,10 @@ def parse_event_correction(content):
             return None
         return None
     raw_rest = normalize_te_negative(prefix.group("rest").strip())
+    # 実は/本当は correction fillers (#1438): content-free modality openers — unstripped
+    # they defeat every fragment regex and the input falls through to a junk-key
+    # objectless write while the correction target survives (write-ack lying)
+    raw_rest = re.sub(r"^(?:実は|本当は|ほんとは)[、]?", "", raw_rest)
     # `そうじゃなくてX` — the そう points at the prior statement; it is not the negative object.
     # stripping exposes the bare correction (`パスタだった`) — otherwise the replacement shape
     # consumes `そう` as an object and acks without effect
@@ -11366,6 +11370,18 @@ def parse_event_correction(content):
             plan_rest = plan_target[len(plan_time):]
             plan_in_time = event_time_prefix(raw_rest)
             plan_in_body = raw_rest[len(plan_in_time):] if plan_in_time else raw_rest
+            # topic-は after the time word (#1437): the write path strips it but the
+            # fragment regex cannot match it — unstripped inputs fell through to an
+            # independent plan write and the correction target survived (coexistence)
+            if plan_in_body.startswith("は"):
+                plan_in_body = plan_in_body[1:]
+            # polite register normalization (#1436): 泳ぎます→泳ぐ — godan i-stem inversion.
+            # wrong inversions on ichidan stems (見ます→見む) fail the comparison and stay
+            # honest-None — no corruption risk, the godan majority is covered
+            _pmasu = _re_unused = None
+            _pmasu_m = re.fullmatch(r"(?P<head>[^をはがにへでと、。]{0,15}?(?:に|で|と|へ)?)(?P<stem>[^をはがにへでと、。]{1,12}?)(?P<irow>[いきぎしちにびみり])ます(?P<period>[。]?)", plan_in_body)
+            if _pmasu_m and _pmasu_m.group("irow") in MASU_GODAN_DICTIONARY_ENDINGS:
+                plan_in_body = _pmasu_m.group("head") + _pmasu_m.group("stem") + MASU_GODAN_DICTIONARY_ENDINGS[_pmasu_m.group("irow")] + _pmasu_m.group("period")
             plan_frag = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)?(?P<action>[^をはがにへでと、。]{1,15}(?:る|う|く|ぐ|す|つ|ぬ|ぶ|む|った))[。]?", plan_in_body)
             plan_obj_frag = re.fullmatch(r"(?P<object>[^をはがにへ、。]{1,10})を(?P<action>[^をはがにへでと、。]{1,15}(?:る|う|く|ぐ|す|つ|ぬ|ぶ|む))[。]?", plan_in_body)
 
@@ -15955,6 +15971,17 @@ def parse_time_query(content):
     match = re.fullmatch(r"((?:[月火水木金土日]曜日?)(?:に|は))[?？]", content)
     if match:
         return match.group(1), True
+    # timeless future where/who queries (`誰と行く？`/`どこ行く？`/`誰と泳ぐ？`/`どこで泳ぐ？`):
+    # scan-all over future plans — the surfaces carry companion/destination verbatim,
+    # same interrogative-is-the-answer design as the past scan-all movement shapes.
+    # the yes/no plan path must NOT own these (game1349 pin) — this parser is the owner
+    if re.fullmatch(r"どこ(?:に|へ|かに|かへ|か)?行(?:く|きます)(?:の|っけ)?(?:か)?？", content):
+        return "__scan_all_future_movement__", True
+    if re.fullmatch(r"誰(?:か)?と行(?:く|きます)(?:の|っけ)?(?:か)?？", content):
+        return "__scan_all_future_movement__", True
+    whf = re.fullmatch(r"(?:誰と|だれと|どこで)(?P<verb>[^をはがにへ？\s、。]{1,10}?(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))(?:の|っけ)?(?:か)?？", content)
+    if whf and whf.group("verb") not in ("する", "やる", "ある", "いる", "行く"):
+        return "__scan_all_future_wh__" + whf.group("verb"), True
     return None
 
 
@@ -17454,6 +17481,22 @@ class Handler(BaseHTTPRequestHandler):
                                 scan_event for scan_event in experience_order()
                                 if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)円", scan_event) and not event_is_future(scan_event)
                             ]))
+                        elif time_word == "__scan_all_future_movement__":
+                            # timeless future movement recall (`誰と行く？`/`どこ行く？`): scan
+                            # every future plan — surfaces carry destination/companion+date
+                            # verbatim, truthful enumeration without inventing a time frame
+                            time_events = without_duplicate_future_surfaces([
+                                scan_event for scan_event in experience_order()
+                                if event_is_future(scan_event) and re.search(r"行く予定", scan_event)
+                            ])
+                        elif time_word.startswith("__scan_all_future_wh__"):
+                            # timeless future wh+verb (`誰と泳ぐ？`/`どこで泳ぐ？`): the verb
+                            # rides the sentinel — surfaces end with the canonical verb+予定
+                            whf_verb = time_word[len("__scan_all_future_wh__"):]
+                            time_events = without_duplicate_future_surfaces([
+                                scan_event for scan_event in experience_order()
+                                if event_is_future(scan_event) and re.search(re.escape(whf_verb) + r"予定$", scan_event)
+                            ])
                         else:
                             time_events = events_for_time(time_word, query_subject, future=future_query)
                             # timed bare cost (`昨日いくら使った？`): the truthful answer is the
@@ -17498,6 +17541,10 @@ class Handler(BaseHTTPRequestHandler):
                                 unknown_reply = time_word + "使ったお金はまだ覚えていません。"
                             elif time_word == "__scan_all_movement__":
                                 unknown_reply = "出かけた経験はまだ覚えていません。"
+                            elif time_word == "__scan_all_future_movement__":
+                                unknown_reply = "出かける予定はまだ覚えていません。"
+                            elif time_word.startswith("__scan_all_future_wh__"):
+                                unknown_reply = "その予定はまだ覚えていません。"
                             else:
                                 unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         elif weekday_fallback_hit:

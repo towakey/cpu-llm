@@ -14741,6 +14741,110 @@ game1434_ok = all((
 ))
 assert isinstance(game1434_ok, bool)
 print("game1434_ndan_confirmation_query_ok:", game1434_ok)
+# #1435: timeless bare wh+verb future queries (`誰と泳ぐ？`) — false denial family
+# (scan 956/960). parse_time_query enumeration covers time-carrying shapes only
+# (game741 pins all carry explicit time); timeless bare wh+verb was unowned by both
+# paths. adjunct-wh strip extended when no time word — echo carries companion verbatim
+import copy as _copy1435
+game1435_saved_index = _copy1435.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日母と泳ぐ")
+game1435_a = post("誰と泳ぐ？")
+srv.experience_index.clear()
+post("明日母と計測館に行く")
+game1435_b = post("誰と行く？")
+game1435_c = post("来週の月曜誰と行く？")
+srv.experience_index.clear()
+srv.experience_index.update(game1435_saved_index)
+game1435_ok = all((
+    game1435_a == "明日母と泳ぐ予定。",
+    "母と計測館に行く" in game1435_b,
+    isinstance(game1435_c, str),
+))
+assert isinstance(game1435_ok, bool)
+print("game1435_bare_wh_future_query_ok:", game1435_ok)
+# #1436: polite masu-form plan correction inputs (`いや、父と泳ぎます`) — register gap
+# (scan 967). godan i-stem inversion normalizes to dictionary form before fragment
+# comparison; ichidan wrong-inversions fail the comparison and stay honest-None
+import copy as _copy1436
+game1436_saved_index = _copy1436.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日母と泳ぐ")
+post("いや、父と泳ぎます")
+game1436_a = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.experience_index.update(game1436_saved_index)
+game1436_ok = all((
+    game1436_a == ["明日父と泳ぐ予定"],
+))
+assert isinstance(game1436_ok, bool)
+print("game1436_polite_plan_correction_ok:", game1436_ok)
+# #1438: 実は/本当は correction fillers — `いや、実は一人で見た` fell through to a
+# junk-key objectless write (`見`) while the target survived (scan 972 write-ack lying)
+import copy as _copy1438
+game1438_saved_index = _copy1438.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と映画を見た")
+post("いや、実は一人で見た")
+game1438_a = srv.experience_index.get("映画")
+game1438_b = srv.experience_index.get("見")
+srv.experience_index.clear()
+srv.experience_index.update(game1438_saved_index)
+game1438_ok = all((
+    game1438_a == ["昨日映画を一人で見た"],
+    game1438_b in (None, []),
+))
+assert isinstance(game1438_ok, bool)
+print("game1438_jitsuha_correction_filler_ok:", game1438_ok)
+# #1437: は-topic particle after time word in plan corrections (`いや、来週は皮膚科に行く`)
+# — the write path strips topic-は but the correction fragment regex could not match it,
+# so the input fell through to an independent plan write and the target survived (scan 971)
+import copy as _copy1437
+game1437_saved_index = _copy1437.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来週歯医者に行く")
+post("いや、来週は皮膚科に行く")
+game1437_a = srv.experience_index.get("歯医者")
+game1437_b = srv.experience_index.get("皮膚科")
+srv.experience_index.clear()
+srv.experience_index.update(game1437_saved_index)
+game1437_ok = all((
+    game1437_a in (None, []),
+    game1437_b == ["来週皮膚科に行く予定"],
+))
+assert isinstance(game1437_ok, bool)
+print("game1437_ha_topic_plan_correction_ok:", game1437_ok)
+# #1439: timeless future wh queries (`誰と行く？`/`誰と泳ぐ？`/`どこで泳ぐ？`) — scan-all
+# sentinel design in parse_time_query. initial implementation stripped in the yes/no
+# plan path — battery202 pin detection: game1349 requires parse_future_yesno to refuse
+# bare wh shapes (pinned routing). reverted and implemented here, the pinned owner path
+import copy as _copy1439
+game1439_saved_index = _copy1439.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日母と泳ぐ")
+game1439_a = post("誰と泳ぐ？")
+game1439_b = post("どこで泳ぐ？")
+srv.experience_index.clear()
+post("明日母と計測館に行く")
+game1439_c = post("誰と行く？")
+game1439_d = post("どこ行く？")
+game1439_pin = srv.parse_future_yesno_plan_query("誰と行く？") is None
+srv.experience_index.clear()
+srv.experience_index.update(game1439_saved_index)
+game1439_ok = all((
+    game1439_a == "明日母と泳ぐ予定。",
+    game1439_b == "明日母と泳ぐ予定。",
+    game1439_c == "明日母と計測館に行く予定。",
+    game1439_d == "明日母と計測館に行く予定。",
+    game1439_pin,
+))
+assert isinstance(game1439_ok, bool)
+print("game1439_timeless_future_wh_ok:", game1439_ok)
+
+
+
+
+
 
 
 
@@ -26460,6 +26564,11 @@ result = {
     "game1432_plan_correction_ok": game1432_ok,
     "game1433_plan_verb_quantity_correction_ok": game1433_ok,
     "game1434_ndan_confirmation_query_ok": game1434_ok,
+    "game1435_bare_wh_future_query_ok": game1435_ok,
+    "game1436_polite_plan_correction_ok": game1436_ok,
+    "game1438_jitsuha_correction_filler_ok": game1438_ok,
+    "game1437_ha_topic_plan_correction_ok": game1437_ok,
+    "game1439_timeless_future_wh_ok": game1439_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

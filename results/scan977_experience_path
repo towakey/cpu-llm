@@ -1,0 +1,7 @@
+{"time": 1797745968.1441603, "prompt": "ユーザー: 明日母と泳ぐ\n応答: ", "response": "はい。"}
+{"time": 1797745968.155407, "prompt": "ユーザー: __scan_all_future_wh__泳ぐ何をする？\n応答: ", "response": "明日母と泳ぐ予定。"}
+{"time": 1797745968.167914, "prompt": "ユーザー: __scan_all_future_wh__泳ぐ何をする？\n応答: ", "response": "明日母と泳ぐ予定。"}
+{"time": 1797745968.1775696, "prompt": "ユーザー: 明日母と計測館に行く\n応答: ", "response": "はい。"}
+{"time": 1797745968.1887755, "prompt": "ユーザー: __scan_all_future_movement__何をする？\n応答: ", "response": "明日母と計測館に行く予定。"}
+{"time": 1797745968.1975493, "prompt": "ユーザー: __scan_all_future_movement__何をする？\n応答: ", "response": "明日母と計測館に行く予定。"}
+{"time": 1797745968.2094543, "prompt": "ユーザー: __scan_all_future_movement__何をする？\n応答: ", "response": "出かける予定はまだ覚えていません。"}

@@ -15780,3 +15780,34 @@ rekeyしないと走りkeyに届かない)。cancellationとの統合確認: 訂
 **#1434**: `泳いだんだよね？`——confirmation ending strip後もんだ explanatory shellが残り
 query surfaceを汚染してtopic-fabricating misleading denial(scan 957)。んだ/のだを
 modality strip——verb-end collision(転んだ/読んだ)はlookbehind[ただ]で安全
+
+## 2026-12-20 #1435-#1439: future query/correction拡張+pin lesson 24
+
+**#1435(revised)**: timeless bare wh+verb future queries(`誰と泳ぐ？`)——初版はyes/no plan
+pathでstrip実装しbattery202がgame1349 pin regression検出(parse_future_yesnoはbare wh
+shapeを拒否しなければならない——pinned routing設計)。revertしpinned owner pathである
+parse_time_queryにscan-all sentinelで再実装(#1439)。pin lesson 24: query routing変更は
+ownership pinを必ずgrep——`parse_*`がNoneを返すことをassertするpinはrouting設計そのもの
+
+**#1436**: polite masu-form plan訂正入力(`いや、父と泳ぎます`)——godan i-stem inversionで
+dictionary form正規化。ichidan誤変換はcomparison failでhonest-None留まり(corruption risk zero)
+
+**#1437**: は-topic particle after time word in plan訂正(`いや、来週は皮膚科に行く`)——
+write pathはは-stripするがcorrection fragment regexは不一致でfallthrough、独立plan
+write化+target生存のcoexistence corruption(scan 971)
+
+**#1438**: 実は/本当は correction filler(`いや、実は一人で見た`)——**write-ack lying
+corruption**(scan 972): fillerが全fragment regexを破壊しjunk stem key `見`の独立write+
+target生存。最高頻度correction fillerのため影響大
+
+**#1439**: timeless future wh scan-all——movement(`誰と行く？`)は`__scan_all_future_movement__`、
+general verb(`誰と泳ぐ？`)はverb-carrying sentinel`__scan_all_future_wh__`+consumer。
+empty-scanはcategory-named honest denial
+
+### scan 974-979残件(全てhonest-None、memory保全):
+- time-carrying negative cancellation(`いや、週末帰らない`)——cancellation armがtime prefix
+  非対応。`いや、帰らない`timeless形は正しく動作
+- object-led correction phrasing(`昨日の映画、実は一人で見た`)——の-marking+comma shape
+- copula-less activity noun plan(`明後日は友達とカラオケ`)——write-side gap、設計曖昧性あり
+- topic-infix future when-query(`実家にはいつ帰る？`)——design級(既記録)
+- する-proform time correction(`いや、夕方にする`)——anaphoric、marginal

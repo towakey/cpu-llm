@@ -11462,6 +11462,38 @@ def parse_event_correction(content):
                                 if intr_dest_match:
                                     intr_rekey = intr_dest_match.group(1)
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey
+        # manner-only correction (`いや、ゆっくり泳いだ` after `昨日強く泳いだ` — scan 924):
+        # manner adverbs carry no particle, so every adjunct-shaped arm skips them and the
+        # input fell to an independent write beside the retracted original. a positive
+        # intransitive target with the same root action, no quantity, no adjunct particles,
+        # and a differing (or absent) manner component is unambiguous substitution evidence —
+        # the manner distinction stays load-bearing in correction_action_matches (the pin at
+        # manner_adverb_intrans_match_ok protects mismatching, not intentional substitution).
+        # numeral-carrying inputs are quantity corrections and never reach here
+        if DISCOURSE_WRITE_ADJACENT_EVENT and "を" not in raw_rest and not re.search(r"[とでにへがは]", raw_rest):
+            manner_target = DISCOURSE_WRITE_ADJACENT_EVENT
+            if not event_is_negative(manner_target) and not event_is_future(manner_target) and "を" not in manner_target and "て" not in manner_target:
+                manner_time = event_time_prefix(raw_rest)
+                manner_body = raw_rest[len(manner_time):] if manner_time else raw_rest
+                in_qty, in_manner, in_bare = split_event_action_quantity(manner_body)
+                mannerish = in_qty or in_manner
+                if (
+                    in_bare and mannerish and manner_body == mannerish + in_bare
+                    and not re.search(r"[0-9０-９一二三四五六七八九十]", mannerish)
+                    and not re.search(r"(?:回|個|本|枚|人|匹|羽|頭|台|軒|隻|足|話|ページ|杯|冊|セット|ラウンド|周回|ゲーム|メートル|センチ|時間|分)$", mannerish)
+                ):
+                    mt_prefix = event_time_prefix(manner_target)
+                    mt_rest = manner_target[len(mt_prefix):]
+                    t_qty, t_manneradj, t_bare = split_event_action_quantity(mt_rest)
+                    if (
+                        t_bare and in_bare == t_bare and not t_qty
+                        and not re.search(r"[とでにへがは]", t_manneradj)
+                        and t_manneradj != mannerish
+                        and mt_rest == (t_manneradj or "") + t_bare
+                    ):
+                        manner_dates = sorted(event_date_counts(manner_target))
+                        manner_new = (manner_time or mt_prefix) + mannerish + t_bare
+                        return "event_rewrite", topic_for_event(manner_target) or "", manner_target, manner_new, manner_dates[-1] if manner_dates else None, None
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):
         # bare `Xだ` is ambiguous with godan verb plain-past (`読んだ`/`泳いだ`/`遊んだ` end in

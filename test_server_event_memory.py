@@ -14543,6 +14543,35 @@ game1423_ok = all((
 ))
 print("game1423_objincl_segment_time_passthrough_ok:", game1423_ok)
 
+#1425 manner-only correction — `昨日強く泳いだ` + `いや、ゆっくり泳いだ` was ack-without-effect
+# + junk write: manner adverbs carry no particle so every adjunct-shaped arm skipped them.
+# same-root-action + manner-carrying input is unambiguous substitution evidence. numeral
+# inputs stay quantity corrections; quantity/adjunct-carrying targets stay honest scope
+# boundary (composite manner substitution documented residual). game1410 quantity-on-manner
+# pin unaffected (ordering: quantity arms fire first)
+import copy as _copy1425
+game1425_saved_index = _copy1425.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日強く泳いだ")
+game1425_subst_ack = post("いや、ゆっくり泳いだ")
+game1425_subst_state = srv.experience_index.get("泳ぎ") == ["昨日ゆっくり泳いだ"]
+srv.experience_index.clear()
+post("昨日泳いだ")
+game1425_add_ack = post("いや、楽しく泳いだ")
+game1425_add_state = srv.experience_index.get("泳ぎ") == ["昨日楽しく泳いだ"]
+srv.experience_index.clear()
+post("昨日楽しく泳いだ")
+game1425_pin_ack = post("いや、2時間泳いだ")
+game1425_pin_state = srv.experience_index.get("泳ぎ") == ["昨日楽しく2時間泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1425_saved_index)
+game1425_ok = all((
+    game1425_subst_state and game1425_subst_ack == "はい。",
+    game1425_add_state and game1425_add_ack == "はい。",
+    game1425_pin_state and game1425_pin_ack == "はい。",
+))
+print("game1425_manner_correction_ok:", game1425_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26251,6 +26280,7 @@ result = {
     "game1421_composite_adjunct_segment_substitution_ok": game1421_ok,
     "game1422_objectless_composite_segment_substitution_ok": game1422_ok,
     "game1423_objincl_segment_time_passthrough_ok": game1423_ok,
+    "game1425_manner_correction_ok": game1425_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

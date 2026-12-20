@@ -15638,3 +15638,27 @@ arm-level patchは冗長化したがsemantics同一でharmless。
 構造的問題で、intransitive armのtime strip前置きpatternをobject armに移植。
 
 全pin無傷(game1092/1093/1160/1409-core/intr substitution)。
+
+## 2026-12-20 scan 928残件記録: correction空間design級境界
+
+composite-adjunct closure(#1420-#1424)後の残件——全てdesign級:
+
+1. companion+duration composite訂正(`母と2時間泳いだ`+`いや、父と泳いだ`)——quantityはparticle
+   非標記でsegment regex不通、quantity gateがsubstitution全遮断——correction-ack without
+   effect+junk write。coverage変換にはquantity-aware segment構造が必要(design級)
+2. solo訂正(`いや、一人で行った`)——`一人`がquantity regexの`人`に誤matchしgate遮断——
+   同じくack without effect+junk write。solo markerはquantityではない構造判別が必要
+3. means composite(`電車で母と計測館に`+`いや、バスで行った`)は#1422 application-level
+   fixで無償compose確認——segment-wise substitutionの波及効果
+
+## 2026-12-20 実験#1425: manner-only correction closure
+
+scan 924で発見のmanner訂正corruption closure——`昨日強く泳いだ`+`いや、ゆっくり泳いだ`が
+correction-ack without effect+junk write化。manner adverbはparticle非標記で全adjunct armが
+構造的に不通だった。same-root-action+manner-carrying inputをsubstitution evidenceとして
+event_rewrite——substitution/addition両開通。
+
+pin整合: manner_adverb_intrans_match_okはcorrection_action_matchesの誤match防止pinで
+意図的substitutionとは無矛盾。numeral inputはquantity訂正が先にfire(preemption回避)、
+game1410 quantity-on-manner pin無傷。scope境界正直記録: quantity/adjunct-carrying target
+へのcomposite manner訂正はhonest fallthrough(独立write併存——design級残件)。

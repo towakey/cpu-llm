@@ -14100,6 +14100,34 @@ game1407_ok = all((
 assert isinstance(game1407_ok, bool)
 print("game1407_surface_memoize_correction_ok:", game1407_ok)
 
+# game1408: movement destination restatement rekey — `昨日計測館に行った` + `いや、図書館に行った`
+# rewrote the surface but kept it filed under 計測館 (the intransitive adjunct substitution
+# arm was designed for companion/place adjuncts where the key stays valid; movement topics
+# ARE the destination, so the substitution vacates the key) — `図書館の経験は？` denied a
+# memory that exists (query-side lying) while `計測館の経験は？` echoed a 図書館 event
+import copy as _copy1408
+game1408_saved_index = _copy1408.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1408_w1 = post("昨日計測館に行った")
+game1408_c1 = post("いや、図書館に行った")
+game1408_state = srv.experience_index.get("図書館") == ["昨日図書館に行った"] and not srv.experience_index.get("計測館")
+game1408_q = post("図書館の経験は？")
+game1408_q2 = post("どこに行った？")
+srv.experience_index.clear()
+game1408_w2 = post("昨日母と泳いだ")
+game1408_c2 = post("いや、父と泳いだ")
+game1408_companion = srv.experience_index.get("泳ぎ") == ["昨日父と泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1408_saved_index)
+game1408_ok = all((
+    game1408_state,
+    "昨日図書館に行った" in game1408_q,
+    "図書館" in game1408_q2,
+    game1408_companion,
+))
+assert isinstance(game1408_ok, bool)
+print("game1408_movement_destination_rekey_ok:", game1408_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25790,6 +25818,7 @@ result = {
     "game1405_same_object_verb_change_ok": game1405_ok,
     "game1406_vague_time_mv_xo_correction_ok": game1406_ok,
     "game1407_surface_memoize_correction_ok": game1407_ok,
+    "game1408_movement_destination_rekey_ok": game1408_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

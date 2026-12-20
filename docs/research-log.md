@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1408 movement destination restatement rekey——統合simulation発見のquery-side lying closure
+
+correction-heavy統合simulationで発見: `昨日計測館に行った`+`いや、図書館に行った`はsurface書換え自体動作するが**memoryが計測館keyに残存**——`図書館の経験は？`がmemory存在下でdenial(query-side lying)、`計測館の経験は？`が図書館eventをecho(misleading)の二重corruption。原因: intransitive adjunct substitution arm(`母と`→`父と`用に設計)をmovement destinationが共有するが、companion/placeではkey不変なのに対し**movement topicはdestination自体**——copula arm(line 11454)でdocumented済みのkey vacate問題のrestatament版。pure destination adjunct(topic+に/へ一致)の場合にrekey適用——composite adjunctは保守的に対象外。
+
 ## 2026-12-20 #1407 pure-surface extraction memoization——correction parse 63%高速化
 
 性能standing constraintの定期計測で correction parse 16.6ms/parse(直近25experimentで約2x劣化)を検出。profile: `re._compile`が全体の45%——`intransitive_event_action_parts`等のparts extractionが1correction parseあたり5回×topic依存dynamic regex(`re.escape(topic)+...`——cache不可能)を再生成。純粋surface関数9個(intransitive/object/movement/suru parts、split×2、event_time_prefix、event_is_negative/future)にlru_cache(maxsize=16384)を既存pattern(#1393)に倣い適用——**16.6→6.2ms(63%削減)**。stateful関数(event_date_counts/stored_event_dates/topic_for_eventはmutable experience_index読み)は意図的除外。correction e2e全shape無退行probe確認。

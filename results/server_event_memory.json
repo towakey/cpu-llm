@@ -1783,6 +1783,7 @@
   "game1404_soreto_additive_ok": true,
   "game1405_same_object_verb_change_ok": true,
   "game1406_vague_time_mv_xo_correction_ok": true,
+  "game1407_surface_memoize_correction_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

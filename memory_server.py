@@ -11325,7 +11325,18 @@ def parse_event_correction(content):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             intr_new = (frag_time or intr_prefix) + frag_adjunct + intr_action
-                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, None
+                            # movement destinations ride this arm too (`いや、図書館に行った`) —
+                            # but movement topics ARE the destination, so the substitution
+                            # vacates the index key exactly like the copula arm documented:
+                            # without rekey the corrected memory stays filed under the retracted
+                            # destination and `図書館の経験は？` denies a memory that exists
+                            intr_topic_key = topic_for_event(adjacent) or ""
+                            intr_rekey = None
+                            if intr_topic_key and intr_old_adjunct in (intr_topic_key + "に", intr_topic_key + "へ"):
+                                intr_dest_match = re.fullmatch(r"([^をはがにへでと、。]{1,15})(?:に|へ)", frag_adjunct)
+                                if intr_dest_match:
+                                    intr_rekey = intr_dest_match.group(1)
+                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey
     bare_object = re.fullmatch(r"(?P<object>[^をはがにへ？\s、。]{1,10}?)(?:だった|だ|です)(?:の)?。?", rest)
     if bare_object and re.search(r"(?<!な)(?<!に)(?<!する)(?<!きた)(?<!くる)だ(?:の)?。?$", rest) and not re.search(r"(?:だった|です)(?:の)?。?$", rest):
         # bare `Xだ` is ambiguous with godan verb plain-past (`読んだ`/`泳いだ`/`遊んだ` end in

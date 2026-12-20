@@ -13987,6 +13987,23 @@ print("game1401_nostalgic_anchor_ok:", game1401_ok)
 assert isinstance(game1402_ok, bool)
 print("game1402_nenmatsu_nenshi_ok:", game1402_ok)
 
+# game1403: `XるだけXた` emphasis (`泳ぐだけ泳いだ` — "swam as much as one could") — the
+# open-class family inverted identically into nonsense object-insertion keyed under the
+# dictionary form (`泳ぐ` topic + `泳ぐを泳いだ` — write-ack lying). godan dictionary forms
+# end in う/く/ぐ/す/つ/ぬ/ぶ/む and godan pasts in だ — both charsets required. copula
+# coda (`映画を見るだけだった`) is legitimate and must parse untouched
+game1403_ok = all((
+    srv.parse_event_write("泳ぐだけ泳いだ") is None,
+    srv.parse_event_write("走るだけ走った") is None,
+    srv.parse_event_write("食べるだけ食べた") is None,
+    srv.parse_event_write("読むだけ読んだ") is None,
+    srv.parse_event_write("やるだけやった") is None,
+    srv.parse_event_write("映画を見るだけだった") == ("映画", "映画を見るだけだった"),
+    srv.parse_event_write("昨日映画を見た") == ("映画", "昨日映画を見た"),
+))
+assert isinstance(game1403_ok, bool)
+print("game1403_dake_emphasis_ok:", game1403_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25672,6 +25689,7 @@ result = {
     "game1400_vague_time_correction_ok": game1400_ok,
     "game1401_nostalgic_anchor_ok": game1401_ok,
     "game1402_nenmatsu_nenshi_ok": game1402_ok,
+    "game1403_dake_emphasis_ok": game1403_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

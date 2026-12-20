@@ -4676,6 +4676,14 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1403 るだけ-emphasis guard+battery176全green確認
+
+**battery176 GREEN確認**: bools 2315 false 5(日曜baseline完全一致)、game1399/1400/1401/1402全てTrue。#1400のgate緩和によるpin regression無し。
+
+#1403: `XるだけXた` emphasis(`泳ぐだけ泳いだ`/"as much as one could"強調形)がopen-class inversion(`泳ぐ`topic+`泳ぐを泳いだ`nonsense)。stripにはsame-verb morphology必要で正直None guard採用。実装の2罠: godan dictionary形はるで終わらない(う/く/ぐ/す/つ/ぬ/ぶ/む)、godan pastは`だ`——両charset必要。copula coda(`映画を見るだけだった`)はlegitimate parseで`だけ(?!だった|でした)` exclusion必須。probe検証: legit forms無傷。
+
+scan補足: interaction space検証——連鎖訂正(vague/timed両方)正常compose、ago-time lifecycle全compose、restate same-scope共存は意味的に正当(別eventとして両立可能)、複write後の古いmemoryへの訂正はadjacency semantics設計境界(dated eventsでも同じ挙動——corruptionではなくdocumented ambiguity)。
+
 ## 2026-12-20 #1401-#1402 nostalgic anchors+年末年始 closure
 
 #1401: `去年の今ごろ`/`先月の今頃`/`去年のこの時期`系(memory storytelling自然形)が全shape inversion/fused-key corruption。pattern-shaped composite `(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)`をEVENT_TIME_PATTERNへ追加、resolution None(vague設計)でsurface-prefix retrievalがcarry。**alternation ordering教訓**: compositeはbare`去年`/`先月`より前に置く必要——python reは最初のalternativeを取るためbare wordが勝ち`の今頃` residualがcorruption化。さらにwrong-site edit事故: anchor`"|".join(EVENT_TIME_WORDS)`は複数箇所に出現しline 777のは-query patternへ誤挿入——一意な周辺contextでanchor必須の教訓。両方probe検出で修正。

@@ -4793,6 +4793,10 @@ def parse_event_write(content):
     # as the べきだった/はずだった class above
     if re.search(r"[ぁ-ん一-龯]ばよかった(?:の)?。?$", content.strip()):
         return None
+    # るだけ-emphasis (`泳ぐだけ泳いだ`): open-class inversion into dictionary-form keys
+    # (`泳ぐ` topic + `泳ぐを泳いだ` nonsense) — the strip would need same-verb morphology
+    if re.search(r"[^をはがにへでとて、。]{1,8}(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る)だけ(?!だった|でした)[ぁ-ん一-龯ァ-ヶ]{1,12}(?:た|だ|ました)(?:よね|よ|ね|の)?。?$", content.strip()):
+        return None
     # unrealized forms (`泳ぎそうになった`/`泳ぐところだった`): the event never occurred —
     # "almost"/"about to" is the same truthfulness violation as the counterfactuals above,
     # and the intransitive parse keys non-word fragments (`泳ぎそう`/`泳ぐところ`) besides

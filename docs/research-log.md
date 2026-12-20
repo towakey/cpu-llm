@@ -15887,3 +15887,7 @@ scan 1014-1017は全てcorrectかhonest設計境界(desire verification family�
 **process violation正直記録**: battery214実行中にpatch1454をapply——event suiteは事前loadのため#1453のみ検証で無傷だが、後段suite(correction/count/weekmonth/stress)は#1454混入codeで検証された。全badbool 0で事実上co-validate。battery-edit prohibition違反——今後はapplyを厳密にbattery完了後に限定
 
 scan 1036でobligation corrections(`牛乳買わなきゃ`+`いや、パン買わなきゃ`)は#1291で既にpairing済みと確認——correction-pairing空間は本batchでほぼclosure
+
+### adj-state date verification——試行とrevert(scan 1040、negative result正直記録)
+
+#1456としてextraction-layer date filteringを実装したが**無効でrevert**: `今日楽しかった？`はparse_temporal_experience_queryのtime-lead stripが先にfireし、`楽しかった？`として再parseされるためadj_confirmのtime groupは常にNone——extractionではなくdispatcher構造が根因。正しい修正はtemporal stripでtimeを保存しverification経路へ渡す構造変更で、game1089(movement verify)とtime-strip(unfiltered enumeration)の competing design哲学の整理が必要。moderate-deep+pin-denseのためdefer維持、verbatim echoで真実性は保全される境界として記録

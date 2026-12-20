@@ -14856,6 +14856,44 @@ game1440_ok = all((
 ))
 assert isinstance(game1440_ok, bool)
 print("game1440_weekend_cancellation_ok:", game1440_ok)
+# #1441: adjunct-subset leniency in future yes/no verification — `母と泳ぐ？` with
+# `明日母と計測館で泳ぐ予定` in memory was a false denial (scan 985): the query verb
+# captures adjunct+verb wholesale and composite plans never endswith-match. leniency
+# accepts when base verb matches AND adjunct is verbatim in the surface (self-limiting)
+import copy as _copy1441
+game1441_saved_index = _copy1441.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日母と計測館で泳ぐ")
+game1441_a = post("母と泳ぐ？")
+game1441_b = post("父と泳ぐ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1441_saved_index)
+game1441_ok = all((
+    game1441_a == "はい。明日母と計測館で泳ぐ予定。",
+    "覚えていません" in game1441_b,
+))
+assert isinstance(game1441_ok, bool)
+print("game1441_future_adjunct_subset_leniency_ok:", game1441_ok)
+
+# #1442: それ-deictic bare followups (`それはいつ？`/`それ誰と？`) — false denial family
+# (scan 986). pure discourse deixis pointing at the same primed event
+import copy as _copy1442
+game1442_saved_index = _copy1442.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+game1442_a = post("それはいつ？")
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+game1442_b = post("それ誰と？")
+srv.experience_index.clear()
+srv.experience_index.update(game1442_saved_index)
+game1442_ok = all((
+    game1442_a == "昨日母と泳いだ。",
+    game1442_b == "昨日母と泳いだ。",
+))
+assert isinstance(game1442_ok, bool)
+print("game1442_sore_deictic_followup_ok:", game1442_ok)
+
 
 
 
@@ -26587,6 +26625,8 @@ result = {
     "game1437_ha_topic_plan_correction_ok": game1437_ok,
     "game1439_timeless_future_wh_ok": game1439_ok,
     "game1440_weekend_cancellation_ok": game1440_ok,
+    "game1441_future_adjunct_subset_leniency_ok": game1441_ok,
+    "game1442_sore_deictic_followup_ok": game1442_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

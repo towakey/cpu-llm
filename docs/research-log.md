@@ -15735,10 +15735,12 @@ on same memory)はpre-existing minor residualとして記録。
 ## 2026-12-20 scan 944-946残件整理: correction空間closure後のdesign級境界
 
 **pinned/honest境界(全て意図的またはdesign級)**:
-1. composite quantity+manner verification——`昨日ゆっくり2時間泳いだ`在memory時に
-   `2時間泳いだ？`すらfalse denial(scan 988——**subset denial lying class**)。simple memory
-   `昨日2時間泳いだ`は正しくverify。manner+quantity compositeのstrict比較が原因でdeep matcher
-   design級。bare/manner-only partial queryは正しくecho
+1. composite quantity+manner——**scan 992-993で分析訂正**: direct composite write
+   (`昨日ゆっくり2時間泳いだ`)はwrite-side honest-None boundaryでmemory非生成——scan 988の
+   "false denial"はmemory不存在の正しいdenialだった(probe artifact)。correction-built
+   composite(`昨日2時間泳いだ`+`いや、ゆっくり泳いだ`→`昨日2時間ゆっくり泳いだ`)は
+   `2時間泳いだ？`/`ゆっくり泳いだ？`/bare全て正しくecho——**verification側に問題なし**。
+   真の残件はwrite-side coverage boundary(direct composite writeがhonest-None)のみ
 2. plan訂正(verb/object/companion change)——uniform honest-None、memory保全。plan surfaceは
    る/予定形で機構が別系統——次のmajor design候補だが2h+級の実装
 3. quantity+adjunct同時変化——pinned coexistence(pin lesson 23)

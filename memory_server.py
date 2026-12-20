@@ -7846,6 +7846,11 @@ def resolve_bare_followup_query(content):
     # disambiguate with, so resolution requires exactly ONE primed discourse event — the echo
     # surface carries every adjunct, making it the truthful answer to any of these wh-kinds.
     # multiple primed events are genuinely ambiguous and fall through honestly
+    # それ-deictic prefix (`それはいつ？`/`それ誰と？`): pure discourse deixis pointing at
+    # the same primed event the followup resolves against — accepting it changes nothing
+    bare_sore = re.fullmatch(r"^それ(?:は)?(?P<rest>(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？])$", content.strip())
+    if bare_sore:
+        content = bare_sore.group("rest")
     bare_simple = re.fullmatch(r"^(?:いつ|誰と|だれと|どこで|どこに|どこへ|何時間|何分|何時に?|なんじに?|どのくらい|どれくらい|どのぐらい|どれぐらい)(?:だっけ|っけ)?[?？]$", content.strip())
     if bare_simple:
         primed = list(DISCOURSE_LAST_EVENTS or [])
@@ -17428,7 +17433,24 @@ class Handler(BaseHTTPRequestHandler):
                                     ):
                                         continue
                                 elif not event.endswith(accepted_surfaces) and not yn_chain_hit:
-                                    continue
+                                    # adjunct-subset leniency (#1441): `母と泳ぐ？` captures
+                                    # adjunct+verb wholesale as the query verb — a composite
+                                    # plan (`明日母と計測館で泳ぐ予定`) never endswith-matches
+                                    # and was denied while carrying exactly the asked adjunct.
+                                    # decompose and accept when the base verb form matches
+                                    # AND the adjunct string is verbatim in the surface —
+                                    # self-limiting, no fabrication possible
+                                    yn_adj = re.fullmatch(r"([^をはがにへでと、。]{1,6}(?:と|で))([^をはがにへでと、。]{1,10}(?:う|く|ぐ|す|つ|ぬ|ぶ|む|る))", yn_verb)
+                                    yn_lenient = False
+                                    if yn_adj:
+                                        adj_part, base_verb = yn_adj.group(1), yn_adj.group(2)
+                                        if adj_part in event:
+                                            base_casuals = polite_future_casual_forms(base_verb) or (base_verb,)
+                                            base_accepted = (base_verb,) + tuple(form + "予定" for form in base_casuals) + (base_verb + "予定",)
+                                            if event.endswith(base_accepted):
+                                                yn_lenient = True
+                                    if not yn_lenient:
+                                        continue
                             elif yn_stem not in yn_flat:
                                 continue
                             yn_matches.append(event)

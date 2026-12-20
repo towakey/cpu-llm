@@ -14635,6 +14635,27 @@ game1430_ok = all((
 ))
 print("game1430_object_manner_correction_ok:", game1430_ok)
 
+#1431 degree-word reclassification — `昨日ゆっくり泳いだ` + `いや、2時間泳いだ` dead-zoned:
+# degree words land in the quantity slot but fail the replacement regex. reclassified as
+# manner they compose exactly like game1410's manner-position adverbs
+import copy as _copy1431
+game1431_saved_index = _copy1431.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日ゆっくり泳いだ")
+game1431_add_ack = post("いや、2時間泳いだ")
+game1431_add_state = srv.experience_index.get("泳ぎ") == ["昨日ゆっくり2時間泳いだ"]
+srv.experience_index.clear()
+post("昨日楽しく泳いだ")
+game1431_pin_ack = post("いや、2時間泳いだ")
+game1431_pin_state = srv.experience_index.get("泳ぎ") == ["昨日楽しく2時間泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1431_saved_index)
+game1431_ok = all((
+    game1431_add_state and game1431_add_ack == "はい。",
+    game1431_pin_state and game1431_pin_ack == "はい。",
+))
+print("game1431_degree_reclassification_ok:", game1431_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26347,6 +26368,7 @@ result = {
     "game1426_quantity_preserving_manner_ok": game1426_ok,
     "game1427_solo_correction_ok": game1427_ok,
     "game1430_object_manner_correction_ok": game1430_ok,
+    "game1431_degree_reclassification_ok": game1431_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

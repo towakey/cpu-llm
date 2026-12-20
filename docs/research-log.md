@@ -15720,3 +15720,14 @@ manner/quantity territory)。xi pin無傷(object→intransitive conversion `い�
 
 残件(全てpinned/honest): quantity+adjunct同時変化(pin lesson 23でcoexistence確定)、
 adjunct-carrying object manner target、manner removal。
+
+## 2026-12-20 実験#1431: degree-word reclassification in quantity corrections
+
+quantity訂正のdead zone closure——`昨日ゆっくり泳いだ`+`いや、2時間泳いだ`がcorrection-ack
+without effect+junk write化。degree語(ゆっくり等)はsplit_event_quantity_prefixのquantity
+slotに落ちるがreplacement regex(numeral必須)をfullmatchしない構造——target is
+quantity-occupiedに見えるのにreplacement不能の両路径塞。numeral-less quantityはmannerと
+再分類しadjunct slotへ——game1410 manner-preservation哲学と整合(mannerはquantity訂正が
+addressしない——preserve)。3 correction arm(intransitive/suru/movement)に適用。
+composition: `ゆっくり2時間泳いだ`正しい語順。exact-restatement duplicate(`いや、ゆっくり泳いだ`
+on same memory)はpre-existing minor residualとして記録。

@@ -12194,6 +12194,11 @@ def parse_event_correction(content):
             if old_parts and topic == qc_topic:
                 input_quantity, input_adjunct, input_bare = split_event_quantity_prefix(qc_parts[0])
                 old_quantity, old_adjunct, old_bare = split_event_quantity_prefix(old_parts[0])
+                # numeral-less degree words in the quantity slot are manner, not quantity
+                # (#1431): reclassify or the replacement regex fullmatch dead-ends them
+                if old_quantity and not re.search(r"[0-9０-９一二三四五六七八九十]", old_quantity):
+                    old_adjunct = old_quantity + old_adjunct
+                    old_quantity = ""
                 input_time = event_time_prefix(qc_event)
                 same_time = not input_time or input_time == event_time_prefix(old_event)
                 same_action = past_action_surface_match(qc_parts[1], old_parts[1])
@@ -12216,6 +12221,9 @@ def parse_event_correction(content):
             if old_suru_parts and qc_suru_parts and topic == qc_topic:
                 input_quantity, input_adjunct, input_bare = split_event_quantity_prefix(qc_suru_parts[0])
                 old_quantity, old_adjunct, old_bare = split_event_quantity_prefix(old_suru_parts[0])
+                if old_quantity and not re.search(r"[0-9０-９一二三四五六七八九十]", old_quantity):
+                    old_adjunct = old_quantity + old_adjunct
+                    old_quantity = ""
                 input_time = event_time_prefix(qc_event)
                 same_time = not input_time or input_time == event_time_prefix(old_event)
                 same_action = past_action_surface_match(qc_suru_parts[1], old_suru_parts[1])
@@ -12238,6 +12246,9 @@ def parse_event_correction(content):
             if old_movement_parts and qc_movement_parts and topic == qc_topic:
                 input_quantity, input_adjunct, input_bare = split_event_quantity_prefix(qc_movement_parts[0])
                 old_quantity, old_adjunct, old_bare = split_event_quantity_prefix(old_movement_parts[0])
+                if old_quantity and not re.search(r"[0-9０-９一二三四五六七八九十]", old_quantity):
+                    old_adjunct = old_quantity + old_adjunct
+                    old_quantity = ""
                 input_time = event_time_prefix(qc_event)
                 same_time = not input_time or input_time == event_time_prefix(old_event)
                 same_action = past_action_surface_match(qc_movement_parts[1], old_movement_parts[1])

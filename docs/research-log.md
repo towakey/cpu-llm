@@ -15560,3 +15560,21 @@ pin lesson 14回目: variant登録は「既coverage語の表記違い」でもpi
 battery190途中編集違犯も記録——revert適用時に残suite実行中だった。影響分析:
 残suite(correction/count/stress)はeval非依存で全green、event suiteのみ再跑で
 検証完結(bools 2329 false 5、game1416/1417 True、g596/mo/index_ok全回復)。
+
+## 2026-12-20 実験#1418: count-unit correction dead zone closure + 回-guard narrowing
+
+#1416がwrite-sideのみ登録したためcorrection regex非対応で`いや、3セット泳いだ`が
+double-write corruption化(original生存+dateless write)。COUNT_QUANTITY_FULL_RE/
+ACTION_QUANTITY_CORRECTION_FULL_RE両方にunit追加——strict same-unit gatesはsuffix比較で
+自動compose。
+
+検証中に潜伏bug発見: 回-occurrence guard(`十十回`等のmalformed count防御)がendswith("回")
+で判定するため`3周回`のquantity extractionを殺していた——endswithはcompound unit衝突する
+構造(pin lesson 21と同型)。exact bare-回 fullmatchにnarrowingし、malformed guardと
+lap-count extractionを両立。
+
+結果: `いや、3セット泳いだ`/`いや、5周回走った`がreplacement semanticsで正しくfire
+(date保持)、cross-class(`いや、2時間`)は#1411 documented license通りfire、異unit
+(`いや、3個`)はno-fireでcoexistence維持。bare count correction(`いや、3ラウンドだけ`)は
+machinery未対応でhonest-None——memory完全性は保たれるdocumented residual。
+`三週回`(週/周誤字)inversionはnonsense入力のgarbage-inで非bugと判断。

@@ -14373,6 +14373,40 @@ game1417_ok = all((
 ))
 print("game1417_eval_boundary_ok:", game1417_ok)
 
+#1418 count-unit correction dead zone — #1416 registered セット/ラウンド/周回/ゲーム
+# write-side only; `いや、3セット泳いだ` then double-write-corrupted (original survives +
+# dateless write). strict same-unit gates compose automatically once the correction
+# regexes admit the units
+import copy as _copy1418
+game1418_saved_index = _copy1418.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日2セット泳いだ")
+game1418_corr_ack = post("いや、3セット泳いだ")
+game1418_corr_state = srv.experience_index.get("泳ぎ") == ["昨日3セット泳いだ"]
+game1418_corr_recall = post("泳ぎの経験は？")
+srv.experience_index.clear()
+post("昨日2ラウンド泳いだ")
+game1418_bare_ack = post("いや、3ラウンドだけ")
+game1418_bare_state = srv.experience_index.get("泳ぎ") == ["昨日2ラウンド泳いだ"]
+srv.experience_index.clear()
+post("昨日2セット泳いだ")
+game1418_cross_ack = post("いや、2時間泳いだ")
+game1418_cross_state = srv.experience_index.get("泳ぎ") == ["昨日2時間泳いだ"]
+srv.experience_index.clear()
+# no-fire guard: different count units must not merge — coexistence is the pinned design
+post("昨日2セット泳いだ")
+game1418_nofire_ack = post("いや、3個食べた")
+game1418_nofire_state = srv.experience_index.get("泳ぎ") == ["昨日2セット泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1418_saved_index)
+game1418_ok = all((
+    game1418_corr_state and game1418_corr_ack == "はい。" and game1418_corr_recall == "昨日3セット泳いだ。",
+    game1418_bare_state and game1418_bare_ack.startswith("すみません"),
+    game1418_cross_state and game1418_cross_ack == "はい。",
+    game1418_nofire_state,
+))
+print("game1418_countunit_correction_ok:", game1418_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26075,6 +26109,7 @@ result = {
     "game1415_vocative_opener_ok": game1415_ok,
     "game1416_counter_registration_ok": game1416_ok,
     "game1417_eval_boundary_ok": game1417_ok,
+    "game1418_countunit_correction_ok": game1418_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

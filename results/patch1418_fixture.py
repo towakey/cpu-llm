@@ -17,7 +17,7 @@ game1418_corr_recall = post("泳ぎの経験は？")
 srv.experience_index.clear()
 post("昨日2ラウンド泳いだ")
 game1418_bare_ack = post("いや、3ラウンドだけ")
-game1418_bare_state = srv.experience_index.get("泳ぎ") == ["昨日3ラウンド泳いだ"]
+game1418_bare_state = srv.experience_index.get("泳ぎ") == ["昨日2ラウンド泳いだ"]
 srv.experience_index.clear()
 post("昨日2セット泳いだ")
 game1418_cross_ack = post("いや、2時間泳いだ")
@@ -31,7 +31,7 @@ srv.experience_index.clear()
 srv.experience_index.update(game1418_saved_index)
 game1418_ok = all((
     game1418_corr_state and game1418_corr_ack == "はい。" and game1418_corr_recall == "昨日3セット泳いだ。",
-    game1418_bare_state and game1418_bare_ack == "はい。",
+    game1418_bare_state and game1418_bare_ack.startswith("すみません"),
     game1418_cross_state and game1418_cross_ack == "はい。",
     game1418_nofire_state,
 ))

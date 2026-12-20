@@ -2948,7 +2948,7 @@ def split_event_action_quantity(action):
     # write-side extraction targets (spend events have dedicated frames). stripping for
     # the scan is semantic-free matching leniency, not a parse commitment
     count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, action) or re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", action)
-    if count_match and count_match.group(0).endswith("回") and not (count_quantity_value(count_match.group(0)) or 0) > 0:
+    if count_match and re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)回", count_match.group(0)) and not (count_quantity_value(count_match.group(0)) or 0) > 0:
         count_match = None
     if not quantity and count_match:
         quantity = count_match.group(0)
@@ -2966,7 +2966,7 @@ def split_event_action_quantity(action):
                 bare = bare[len(candidate):]
                 break
         count_match = re.match(EVENT_NUMERIC_QUANTITY_CORE, bare) or re.match(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", bare)
-        if count_match and count_match.group(0).endswith("回") and not (count_quantity_value(count_match.group(0)) or 0) > 0:
+        if count_match and re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)回", count_match.group(0)) and not (count_quantity_value(count_match.group(0)) or 0) > 0:
             count_match = None
         if not quantity and count_match:
             quantity = count_match.group(0)
@@ -3067,7 +3067,7 @@ TIME_DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五�
 # same replacement semantics as duration/length but the gates below were duration/length-only
 # (the comparator dispersion the manner/counter backlog documented). 回 is deliberately
 # excluded — occurrence counts have their own correction machinery and pins
-COUNT_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック)$")
+COUNT_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック)$")
 
 
 def wellformed_full_quantity(quantity, pattern):
@@ -7688,7 +7688,7 @@ BARE_DURATION_CORRECTION_RE = re.compile(
     r"^(?P<duration>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
 DURATION_QUANTITY_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))$")
-ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック))$")
+ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック))$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )

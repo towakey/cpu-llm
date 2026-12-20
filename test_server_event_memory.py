@@ -14128,6 +14128,35 @@ game1408_ok = all((
 assert isinstance(game1408_ok, bool)
 print("game1408_movement_destination_rekey_ok:", game1408_ok)
 
+# game1409: composite-adjunct movement destination rekey — `昨日弟と計測館に行った` +
+# `いや、図書館に行った` still filed the rewritten surface under 計測館: the #1408 gate
+# required the whole adjunct to be exactly topic+particle, but composite adjuncts
+# (companion+destination) vacate the key the same way — the destination is the adjunct's
+# final に/へ-marked noun
+import copy as _copy1409
+game1409_saved_index = _copy1409.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1409_w1 = post("昨日弟と計測館に行った")
+game1409_c1 = post("いや、図書館に行った")
+game1409_state = srv.experience_index.get("図書館") == ["昨日図書館に行った"] and not srv.experience_index.get("計測館")
+srv.experience_index.clear()
+game1409_w2 = post("昨日計測館に行った")
+game1409_c2 = post("いや、図書館に行った")
+game1409_pure = srv.experience_index.get("図書館") == ["昨日図書館に行った"]
+srv.experience_index.clear()
+game1409_w3 = post("昨日母と泳いだ")
+game1409_c3 = post("いや、父と泳いだ")
+game1409_companion = srv.experience_index.get("泳ぎ") == ["昨日父と泳いだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1409_saved_index)
+game1409_ok = all((
+    game1409_state,
+    game1409_pure,
+    game1409_companion,
+))
+assert isinstance(game1409_ok, bool)
+print("game1409_composite_destination_rekey_ok:", game1409_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25819,6 +25848,7 @@ result = {
     "game1406_vague_time_mv_xo_correction_ok": game1406_ok,
     "game1407_surface_memoize_correction_ok": game1407_ok,
     "game1408_movement_destination_rekey_ok": game1408_ok,
+    "game1409_composite_destination_rekey_ok": game1409_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

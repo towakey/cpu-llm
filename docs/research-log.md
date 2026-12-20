@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 #1409 composite-adjunct movement destination rekey
+
+rekey系統audit(scan)で発見: `昨日弟と計測館に行った`+`いや、図書館に行った`は依然として計測館key残存——#1408のgateがwhole-adjunct一致を要求するためcomposite adjunct(companion+destination)を対象外にしていた。destinationはadjunct末尾のに/へ-marked nounと一般化(endswith gate+末尾noun抽出)。companion/place substitutionは無退行(と/で終端はrekey対象外の構造)。同auditでplace/recipient/object/means substitutionは全て正しくkey整合することを確認済み。
+
 ## 2026-12-20 #1408 movement destination restatement rekey——統合simulation発見のquery-side lying closure
 
 correction-heavy統合simulationで発見: `昨日計測館に行った`+`いや、図書館に行った`はsurface書換え自体動作するが**memoryが計測館keyに残存**——`図書館の経験は？`がmemory存在下でdenial(query-side lying)、`計測館の経験は？`が図書館eventをecho(misleading)の二重corruption。原因: intransitive adjunct substitution arm(`母と`→`父と`用に設計)をmovement destinationが共有するが、companion/placeではkey不変なのに対し**movement topicはdestination自体**——copula arm(line 11454)でdocumented済みのkey vacate問題のrestatament版。pure destination adjunct(topic+に/へ一致)の場合にrekey適用——composite adjunctは保守的に対象外。

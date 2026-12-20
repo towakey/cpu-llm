@@ -11332,8 +11332,10 @@ def parse_event_correction(content):
                             # destination and `図書館の経験は？` denies a memory that exists
                             intr_topic_key = topic_for_event(adjacent) or ""
                             intr_rekey = None
-                            if intr_topic_key and intr_old_adjunct in (intr_topic_key + "に", intr_topic_key + "へ"):
-                                intr_dest_match = re.fullmatch(r"([^をはがにへでと、。]{1,15})(?:に|へ)", frag_adjunct)
+                            # composite adjuncts (`弟と計測館に`) vacate the key the same way —
+                            # the destination is the adjunct's final に/へ-marked noun
+                            if intr_topic_key and (intr_old_adjunct.endswith(intr_topic_key + "に") or intr_old_adjunct.endswith(intr_topic_key + "へ")):
+                                intr_dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adjunct)
                                 if intr_dest_match:
                                     intr_rekey = intr_dest_match.group(1)
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey

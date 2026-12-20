@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1397 approximate ago-forms closure
+
+casual variation probeで発見: `2週間くらい前`/`ほど前`/`ぐらい前`(高頻度話し言葉)が同型inversion(`くらい前を2週間泳いだ`)。game753 pinned strip哲学(quantity approximation stripは"lossless for episodic memory")と同じ設計でclosure——approx particleはdrop、数値timeはsurface保持、resolutionは数値部使用。kanji numeral compose。
+
 ## 2026-12-19 integration simulation記録
 
 20+turn realistic simulationで確認: ago-time/chain訂正/companion/listing/plan全compose。残boundary発見: **eval-intervened companion訂正**(`母と行った`+`面白かった`+`いや、父と行った`)はeval writeがadjacencyを断ちcompanion訂正不発——undated duplicate write。intransitive verb-change armにはDISCOURSE_SM_PREV_VERB_WRITE fallback機構があるがcompanion armsには未適用——arm個別拡張はpin-denseでstructural redesign級(write-adjacency一般化)としてbacklog。nagara訂正はbare nagara不parse(`泳ぎながら聞いた`honest-None)のcoverage gap起因でfrequency極低skip。

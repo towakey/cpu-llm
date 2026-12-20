@@ -13870,6 +13870,20 @@ game1396_ok = all((
 ))
 print("game1396_chain_correction_ok:", game1396_ok)
 
+# game1397: approximate ago-forms (`2週間くらい前`/`3日ほど前`) — high-frequency casual
+# speech inverted catastrophically (`くらい前を2週間泳いだ`). the strip design is the
+# game753 pinned pattern: approximation particles drop losslessly, the surface keeps the
+# numeric time, resolution uses the numeric part
+game1397_ok = all((
+    srv.parse_event_write("2週間くらい前泳いだ") == ("泳ぎ", "2週間前泳いだ"),
+    srv.parse_event_write("2週間ほど前映画を見た") == ("映画", "2週間前映画を見た"),
+    srv.parse_event_write("2週間ぐらい前に走った") == ("走り", "2週間前走った"),
+    srv.parse_event_write("3ヶ月くらい前パンを食べた") == ("パン", "3ヶ月前パンを食べた"),
+    srv.parse_event_write("3日ほど前泳いだ") == ("泳ぎ", "3日前泳いだ"),
+    srv.parse_event_write("二週間くらい前走った") == ("走り", "2週間前走った"),
+    srv.parse_event_write("3時間くらい前パンを食べた") == ("パン", "3時間前パンを食べた"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25549,6 +25563,7 @@ result = {
     "game1394_ago_duration_time_ok": game1394_ok,
     "game1395_intraday_ago_time_ok": game1395_ok,
     "game1396_chain_correction_ok": game1396_ok,
+    "game1397_approx_ago_ok": game1397_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

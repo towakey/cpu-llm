@@ -13836,6 +13836,40 @@ game1395_ok = all((
     srv.parse_event_write("2週間前映画を見た") == ("映画", "2週間前映画を見た"),
 ))
 
+# game1396: chain restatement correction — `昨日映画を見て寝た` + `いや、走って寝た` left
+# the original surviving beside a timeless duplicate (the #1276 class in chain shape; the
+# simple verb-change arms all exclude chains by design). same-final-clause restatement is
+# unambiguous full-chain replacement: retract, carry the date, rekey
+import copy as _copy1396
+game1396_saved_index = _copy1396.deepcopy(dict(srv.experience_index))
+game1396_saved_knowledge = _copy1396.deepcopy(dict(srv.knowledge_index))
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て寝た")
+game1396_ack = post("いや、走って寝た")
+game1396_mi = post("見た？")
+game1396_hasiri = post("走った？")
+game1396_state = srv.experience_index.get("映画") is None and srv.experience_index.get("走り") == ["昨日走って寝た"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+post("昨日映画を見て寝た")
+post("いや、本を読んで寝た")
+game1396_obj_yomi = post("読んだ？")
+game1396_obj_state = srv.experience_index.get("本") == ["昨日本を読んで寝た"]
+srv.experience_index.clear()
+srv.knowledge_index.clear()
+srv.experience_index.update(game1396_saved_index)
+srv.knowledge_index.update(game1396_saved_knowledge)
+game1396_ok = all((
+    game1396_ack == "はい。",
+    "覚えていません" in game1396_mi,
+    game1396_hasiri == "昨日走って寝た。",
+    game1396_state,
+    game1396_obj_yomi == "昨日本を読んで寝た。",
+    game1396_obj_state,
+))
+print("game1396_chain_correction_ok:", game1396_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -25514,6 +25548,7 @@ result = {
     "game1392_compound_tail_guard_ok": game1392_ok,
     "game1394_ago_duration_time_ok": game1394_ok,
     "game1395_intraday_ago_time_ok": game1395_ok,
+    "game1396_chain_correction_ok": game1396_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

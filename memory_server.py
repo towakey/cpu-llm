@@ -10713,6 +10713,42 @@ def parse_event_correction(content):
             bp_adj_match = re.fullmatch(r"(?P<object>[^をはがにへでとて、。]{1,12})を(?P<verb>[^をはがにへでとて、。]{1,8}?)る(?:の)?予定(?:です|だ)?", bp_adj_rest or "")
             if bp_adj_match and bp_adj_match.group("verb") == bp_input.group("verb") and bp_adj_match.group("object") != bp_input.group("object"):
                 return "event_rewrite", topic_for_event(bp_adj) or "", bp_adj, (bp_adj_time or "") + raw_rest, None, bp_input.group("object")
+        # chain restatement correction (`昨日映画を見て寝た` → `いや、走って寝た`): the simple
+        # verb-change arms all exclude chains (`"て" not in it_adjacent` guards), so a
+        # restated chain wrote timeless beside the surviving original — the #1276 class in
+        # chain shape. a restatement is the full-chain replacement by construction (the user
+        # re-utters the corrected chain whole), so the license is exactly: both sides
+        # chain-shaped (te-form mid-clause + final past clause), SAME final clause (the
+        # correction fixes the earlier clause, not the ending), timeless input, single-
+        # dated adjacent. object-led chains (`いや、本を読んで寝た`) are the same semantics
+        if verb_object_write and not event_time_prefix(verb_object_write[1]) and not event_is_negative(verb_object_write[1]):
+            def chain_clause_split(surface):
+                last_end = -1
+                for te_key in ACTIVITY_TE_ACTIONS:
+                    at = surface.find(te_key)
+                    while at >= 0:
+                        if at + len(te_key) < len(surface):
+                            last_end = max(last_end, at + len(te_key))
+                        at = surface.find(te_key, at + 1)
+                if last_end < 0:
+                    return None
+                return surface[:last_end], surface[last_end:]
+            ci_adj = DISCOURSE_WRITE_ADJACENT_EVENT
+            ci_adj_time = event_time_prefix(ci_adj)
+            ci_adj_rest = ci_adj[len(ci_adj_time):] if ci_adj_time else ci_adj
+            ci_in_split = chain_clause_split(verb_object_write[1])
+            ci_adj_split = chain_clause_split(ci_adj_rest or "")
+            if (
+                ci_in_split and ci_adj_split
+                and ci_in_split[1] == ci_adj_split[1]
+                and ci_in_split[1].endswith(("た", "ました"))
+                and ci_in_split[0] != ci_adj_split[0]
+                and not event_is_negative(ci_adj)
+                and not event_is_future(ci_adj)
+                and len(stored_event_dates(ci_adj)) == 1
+            ):
+                ci_dates = sorted(event_date_counts(ci_adj))
+                return "event_rewrite", topic_for_event(ci_adj) or "", ci_adj, ci_adj_time + verb_object_write[1], ci_dates[-1] if ci_dates else None, verb_object_write[0]
         if verb_object_write and "を" not in verb_object_write[1] and not event_is_negative(verb_object_write[1]):
             # intransitive pure time correction (`昨日走った` → `いや、おととい走った`): the
             # object-frame redate arm below is gated on `を` in both surfaces, so intransitive

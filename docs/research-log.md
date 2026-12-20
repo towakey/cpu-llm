@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1396 chain restatement correction closure
+
+design級backlogのchain訂正をclosure: `昨日映画を見て寝た`+`いや、走って寝た`で原本生存+timeless duplicate併存(#1276型corruptionのchain形状)。simple verb-change armsは全て`"て" not in`guardでchainを意図的除外していたため専用arm追加——restaementはfull-chain replacement semantics(ユーザーが修正したchain全体を再述)で曖昧性なし。両側chain-shaped+同一final clause+timeless input+single-dated adjacentのnarrow scopeで原本撤回・date保持・dual-index rekey。object-led chain(`いや、本を読んで寝た`)も同一semanticsで開通。
+
 ## 2026-12-19 #1395 intra-day ago words+battery170環境artifact分析
 
 #1395: `3時間前`/`30分前`も同型inversion corruption(`前パンを3時間食べた`)——datetime-exact resolution(midnight crossするためday粒度はmisdate)。`3時間前`→昨日日付の正しいcrossing確認。

@@ -21798,7 +21798,10 @@ game1035_parse_ok = all((
     bool(srv.BARE_DURATION_CORRECTION_RE.fullmatch("二十時間だけ")),
     bool(srv.BARE_DURATION_CORRECTION_RE.fullmatch("２０分だけ")),
     bool(srv.ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch("二十時間")),
-    not srv.ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch("二十個"),
+    # #1411 deliberate pin flip: count units (個/冊/本等) are now inside the correction
+    # regex because strict same-unit count-class gates give them truthful correction
+    # machinery. the original exclusion predated count correction support.
+    bool(srv.ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch("二十個")),
     srv.length_quantity_scope_key("二十メートル") == srv.length_quantity_scope_key("20メートル") == srv.length_quantity_scope_key("２０メートル"),
     srv.length_quantity_scope_key("百センチ") == srv.length_quantity_scope_key("100センチメートル"),
     srv.length_quantity_scope_key("20メートル") != srv.length_quantity_scope_key("25メートル"),

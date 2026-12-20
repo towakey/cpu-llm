@@ -4676,6 +4676,29 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 実験#1412: game1035 pin deliberate flip (count correction support)
+
+battery186が検出した game1035_length_notation_quantity_ok regression の調査結果、
+#1411の機構拡張は全て正しく、失敗はfixture内の1 static assertion のみだった:
+
+`not srv.ACTION_QUANTITY_CORRECTION_FULL_RE.fullmatch("二十個")`
+
+このpinはcount correction machinery非対応時代の設計で、#1411の strict same-unit
+count-class gates導入により意図的に矛盾するようになった。probeで残り15 assertion
+全てpass、correction/rewrite/state/query系の実動作boolは全てTrueと確認し、
+pinを意図的flip(前例: game832 redo登録、game1308系)して設計根拠コメント付記。
+
+negative resultなし——本件はbattery regression検出→root特定→deliberate pin flip
+の正常な運用経路。memory記録のpin-check教訓の逆方向ケース: 機構拡張が旧pinを
+positiveに反転させた場合はflipしてdocsに記録する。
+
+## 2026-12-20 manner correction compose scan残件記録
+
+#1410後のcompose scanで判明した残件(全てdocumented boundary級):
+1. **object-event manner correction**: `昨日楽しく映画を見た`+`いや、2時間見た`——mannerはobject frame内(`映画を楽しく見た`canonical)に配置され、objectless inputのpairing logicが届かない。intransitiveとは別arm構造で残件
+2. **degree-quantity cross-class**: `ゆっくり`/`ぐっすり`はquantity_candidatesでquantity分類のため、duration inputとのcross-class correctionはstrict semanticsで不発——degree語はmanner/quantity双方に跨る分類上の曖昧性
+3. **manner replace manner**: `楽しく`→`悲しく`のmanner変更correction machinery不存在——marginal shape
+
 ## 2026-12-20 #1411 count-class quantity correction closure——manner/counter backlog完全closure
 
 `3ページ読んだ`+`いや、10ページ読んだ`ack-without-effectをclosure。gate 3箇所(ACTION_QUANTITY_CORRECTION_FULL_RE/same_quantity_unit_class/duration_quantity_text)が全てduration/length-onlyだったcomparator分散をcount-class拡張——strict same-unit replacement(`3ページ`→`5冊`は不発)、回はoccurrence-count machinery所有で除外。full lifecycle(replace/addition/removal)開通、duration/object pin無退行。

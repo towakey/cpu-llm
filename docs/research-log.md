@@ -4676,6 +4676,10 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-19 #1394 ago-duration time words closure
+
+date variety probeで発見: EVENT_TIME_PATTERNが`N週間後`のみでago-forms無し——**`2週間前走った`→`前を2週間走った`のcatastrophic inversion**(write-ack lying、`2週間前に映画を見た`→`映画を前に2週間見た`も同型)。日常頻度の高いtime expression familyのsystematic corruption。pattern追加(週間前/ヶ月前/年前/半年前)+kanji numeral canonicalize+date resolutionでclosure: 週間前はexact 7N days、ヶ月前/年前はcalendar arithmetic with month-end clamp(Jan 31→Feb 28、day-count近似はtruthfulness違反なので不採用)。query側無償compose(`見た？`/`いつ見た？`両方正解)。
+
 ## 2026-12-19 #1393 wh-query CPU-practicality violation修正(100x性能改善)
 
 scaling probeで**本日最重要の実用性defect**発見: `昨日何した？`wh-listing queryが120 eventsで**8057ms**(90 eventsで628ms、super-linear)——CPU実用性違反。profile原因: `chained_intransitive_action_parts`が1queryで22391回呼ばれ、各callが2023 surface linear scan(44M endswith)——`_event_compound_topics_core`/`event_purpose_location_topics`経由の重复呼出し。

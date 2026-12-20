@@ -799,7 +799,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "せんげつ", "せんしゅう", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "大晦日", "この間", "このあいだ", "この前", "先日", "先々週", "一昨年", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -2622,6 +2622,15 @@ def canonical_time_word(time_word, future=False):
     future_week = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])週間後", time_word)
     if future_week:
         return str(parse_count_text(future_week.group("count"))) + "週間後"
+    ago_week = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])週間前", time_word)
+    if ago_week:
+        return str(parse_count_text(ago_week.group("count"))) + "週間前"
+    ago_month = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])ヶ月前", time_word)
+    if ago_month:
+        return str(parse_count_text(ago_month.group("count"))) + "ヶ月前"
+    ago_year = re.fullmatch(r"(?P<count>[0-9]+|[一二三四五六七八九十])年前", time_word)
+    if ago_year:
+        return str(parse_count_text(ago_year.group("count"))) + "年前"
     if re.fullmatch(ABSOLUTE_EVENT_DATE_PATTERN, time_word) and time_word.endswith("に"):
         return time_word[:-1]
     return time_word
@@ -2683,6 +2692,9 @@ def day_offset(time_word):
     future_week = re.fullmatch(r"([0-9]+)週間後", time_word)
     if future_week:
         return -7 * int(future_week.group(1))
+    ago_week_off = re.fullmatch(r"([0-9]+)週間前", time_word)
+    if ago_week_off:
+        return 7 * int(ago_week_off.group(1))
     return None
 
 
@@ -13447,6 +13459,19 @@ def time_target_date(time_word, future=False):
     absolute = absolute_date_for_time(canonical_time, future=future)
     if absolute:
         return absolute
+    if not future:
+        ago_months = re.fullmatch(r"([0-9]+)ヶ月前", canonical_time)
+        ago_years = re.fullmatch(r"([0-9]+)年前", canonical_time)
+        month_count = int(ago_months.group(1)) if ago_months else (6 if canonical_time == "半年前" else 0)
+        if ago_years:
+            month_count = 12 * int(ago_years.group(1))
+        if month_count:
+            today = current_date()
+            month_index = today.year * 12 + (today.month - 1) - month_count
+            year, month = month_index // 12, month_index % 12 + 1
+            month_end = (date(year, month, 1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            day = min(today.day, month_end.day)
+            return date(year, month, day).isoformat()
     offset = day_offset(canonical_time)
     if offset is None:
         return None

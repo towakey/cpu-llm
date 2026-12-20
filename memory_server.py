@@ -11496,6 +11496,22 @@ def parse_event_correction(content):
                     plan_new = (plan_in_time or plan_time) + plan_obj_frag.group("object") + "を" + pl_actionseg
                     plan_dates = sorted(event_date_counts(plan_target))
                     return "object_replace", topic_for_event(plan_target) or "", plan_target, plan_obj_frag.group("object"), plan_dates[-1] if plan_dates else None
+        # weather/occurrence subject-change correction (#1455): `昨日雨が降った`+`いや、雪が
+        #降った` was coexistence+date-losing independent write (scan 1037). narrow: same verb
+        # only — different-verb inputs are domain shifts and stay honest-None
+        weather_target = DISCOURSE_WRITE_ADJACENT_EVENT
+        if weather_target and "を" not in raw_rest:
+            weather_verbs = "降った|降りました|やんだ|やみました|積もった|積もりました|吹いた|鳴った"
+            wt_time = event_time_prefix(weather_target)
+            wt_rest = weather_target[len(wt_time):]
+            wt = re.fullmatch(r"(?P<subject>[^をはがにへ？\s、。]{1,10})が(?P<verb>" + weather_verbs + r")", wt_rest)
+            wi_time = event_time_prefix(raw_rest)
+            wi_body = raw_rest[len(wi_time):] if wi_time else raw_rest
+            wi = re.fullmatch(r"(?P<subject>[^をはがにへ？\s、。]{1,10})が(?P<verb>" + weather_verbs + r")[。]?", wi_body)
+            if wt and wi and wt.group("verb") == wi.group("verb") and wt.group("subject") != wi.group("subject"):
+                weather_new = (wi_time or wt_time) + wi.group("subject") + "が" + wi.group("verb")
+                weather_dates = sorted(event_date_counts(weather_target))
+                return "event_rewrite", wt.group("subject"), weather_target, weather_new, weather_dates[-1] if weather_dates else None, wi.group("subject")
         # object-desire object-change correction (#1454): `パンが食べたい`+`いや、寿司が
         #食べたい` was coexistence+independent write (scan 1033). object substitution with
         # rekey — narrow: same desire-stem only so stem+object simultaneous change stays out

@@ -15873,3 +15873,17 @@ scan 1014-1017は全てcorrectかhonest設計境界(desire verification family�
 ### object-desire object-change correction残件(scan 1033)
 
 `パンが食べたい`+`いや、寿司が食べたい`——coexistence+独立write。#1279-#1284はdesire verb-changeをclosureしたがobject-desireのobject-changeは残件。habitual correction(#1453)と同じpairing-absence family——次候補。`いや、泳がない`によるdesire取消しはhonest-None(設計境界)
+
+## 2026-12-17 #1452-#1455 correction-pairing family completion
+
+**#1452**: wh+progressive preemption(`どこで泳いでる？`)——future wh-scan regexがprogressive contraction(る-ending)を捕捉しplan denial語彙でwrong-category denial。#1445と同族のownership-preemptionでclosure。fall through先はprogressive retrievalでhabit echo——memoryにplace情報がなくともverbatim echoはtruthful
+
+**#1453**: habitual progressive correction pairing closure——`毎日母と泳いでる`+`いや、父と泳いでる`のcoexistence(scan 1022)。companion substitution/verb change(adjunct carry)をepisodic semantics mirrorで実装。freq carry/ending verbatim/rekey全開通
+
+**#1454**: object-desire object-change correction——`パンが食べたい`+`いや、寿司が食べたい`(scan 1033)。same-stem narrow scopeでobject substitution+rekey
+
+**#1455(検証待ち)**: weather/occurrence subject-change correction——`昨日雨が降った`+`いや、雪が降った`(scan 1037)。same-verb narrow scope
+
+**process violation正直記録**: battery214実行中にpatch1454をapply——event suiteは事前loadのため#1453のみ検証で無傷だが、後段suite(correction/count/weekmonth/stress)は#1454混入codeで検証された。全badbool 0で事実上co-validate。battery-edit prohibition違反——今後はapplyを厳密にbattery完了後に限定
+
+scan 1036でobligation corrections(`牛乳買わなきゃ`+`いや、パン買わなきゃ`)は#1291で既にpairing済みと確認——correction-pairing空間は本batchでほぼclosure

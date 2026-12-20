@@ -15107,6 +15107,24 @@ game1454_ok = all((
 ))
 assert isinstance(game1454_ok, bool)
 print("game1454_object_desire_correction_ok:", game1454_ok)
+# #1455: weather/occurrence subject-change correction — was coexistence+date-losing
+# independent write (scan 1037); same-verb narrow substitution with date carry+rekey.
+# different-verb inputs stay honest-None boundary (domain shift ambiguity)
+import copy as _copy1455
+game1455_saved_index = _copy1455.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日霧が降った")
+post("いや、雪が降った")
+game1455_state = dict(srv.experience_index)
+srv.experience_index.clear()
+srv.experience_index.update(game1455_saved_index)
+game1455_ok = all((
+    game1455_state.get("雪") == ["昨日雪が降った"],
+    "霧" not in game1455_state,
+))
+assert isinstance(game1455_ok, bool)
+print("game1455_weather_subject_correction_ok:", game1455_ok)
+
 
 
 
@@ -26861,6 +26879,7 @@ result = {
     "game1452_wh_progressive_preemption_ok": game1452_ok,
     "game1453_habitual_correction_pairing_ok": game1453_ok,
     "game1454_object_desire_correction_ok": game1454_ok,
+    "game1455_weather_subject_correction_ok": game1455_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

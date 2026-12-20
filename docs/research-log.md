@@ -15768,3 +15768,15 @@ negative cancellation(`いや、泳がない`)はplan削除で正しく動作確
 - composite future verification(`母と泳ぐ？`で`明日母と計測館で泳ぐ予定`)——adjunct-subset
   leniency(#1269)がpast-onlyでfuture strict比較のまま false denial。place verificationは
   正しく動作する非対称あり
+
+## 2026-12-20 #1433/#1434: plan verb/quantity訂正+んだ explanatory query strip
+
+**#1433**: plan verb-change(`明日泳ぐ予定`+`いや、走る`)とquantity change
+(`明日2時間泳ぐ予定`+`いや、3時間泳ぐ`)——#1432 scope外だった残2shapeをfamily completion。
+verb-change rekeyはfuture intransitive surfaceでtopic_for_eventがNoneを返すため
+parse_event_write reparseでactivity stem抽出(battery200がfixture falseで検出——
+rekeyしないと走りkeyに届かない)。cancellationとの統合確認: 訂正後cancellationは正しくplan削除
+
+**#1434**: `泳いだんだよね？`——confirmation ending strip後もんだ explanatory shellが残り
+query surfaceを汚染してtopic-fabricating misleading denial(scan 957)。んだ/のだを
+modality strip——verb-end collision(転んだ/読んだ)はlookbehind[ただ]で安全

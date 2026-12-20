@@ -11418,6 +11418,31 @@ def parse_event_correction(content):
                         plan_new = (plan_in_time or plan_time) + pl_object + "を" + eff + pl_core[len(pm or ""):] + "予定"
                         plan_dates = sorted(event_date_counts(plan_target))
                         return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
+            # verb-change (`いや、走る` after `明日泳ぐ予定`) and quantity-change
+            # (`いや、3時間泳ぐ` after `明日2時間泳ぐ予定`) corrections: honest-None with
+            # the plan unrevised (scan 952). same replacement license as the past arms —
+            # a bare different verb substitutes the verb; a quantity-carrying input with
+            # the same verb substitutes the quantity
+            if plan_frag and not plan_frag.group("adjunct") and not plan_in_time:
+                pin_action = plan_frag.group("action")
+                if "を" not in plan_rest and plan_rest.endswith("予定"):
+                    plan_core = plan_rest[:-len("予定")]
+                    pq, pm, pb = split_event_action_quantity(plan_core)
+                    pin_qty_m = re.match(r"([0-9０-９一二三四五六七八九十]+(?:時間|分|回|個|本|枚|人|匹|羽|頭|台|軒|隻|足|話|ページ|杯|冊|セット|ラウンド|周回|ゲーム|メートル|センチ))?", pin_action)
+                    pin_qty = pin_qty_m.group(1) or "" if pin_qty_m else ""
+                    pin_bare = pin_action[len(pin_qty):] if pin_qty else pin_action
+                    if pb and pin_bare and pb != pin_bare and not pq and not pin_qty:
+                        plan_new = (plan_in_time or plan_time) + (pm or "") + pin_action + "予定"
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        # verb-change rekey: future intransitive surfaces have no topic_for_event
+                        # extraction (returns None) — reparse the surface as a write instead
+                        plan_reparse = parse_event_write(plan_new[:-len("予定")])
+                        plan_rekey = (plan_reparse[0] if plan_reparse else None) or topic_for_event(plan_new) or plan_dest_key(plan_new)
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, plan_rekey
+                    if pb and pin_bare and pb == pin_bare and pin_qty and pq != pin_qty:
+                        plan_new = (plan_in_time or plan_time) + (pm or "") + pin_qty + pb + "予定"
+                        plan_dates = sorted(event_date_counts(plan_target))
+                        return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
             # time substitution (`いや、明後日泳ぐ` after `明日母と泳ぐ予定`): a bare-action
             # input carrying only a new time prefix redates the plan — without this the
             # restatement wrote an independent plan and both coexisted
@@ -14666,6 +14691,10 @@ def parse_positive_casual_event_query(content):
     # and asks for verification — semantically the same lookup as the plain query. write-side
     # rejects よね as non-statement, but in a query the question force IS the point
     content = re.sub(r"(?:よねっけ|よなっけ|よね|よな|でしょ|でしょう|だよね|だよな|かなあ?|かしら)(?:か)?？$", "？", content)
+    # んだ/のだ explanatory shells (`泳いだんだよね？`/`映画見たの？`) — after the confirmation
+    # ending strips the shell remains and contaminates the query surface (scan 957).
+    # the shell is pure explanation modality — the lookup body is unchanged
+    content = re.sub(r"(?<=[ただ])んだ(?=[?？]$)|(?<=[ただ])のだ(?=[?？]$)", "", content)
     return parse_positive_intransitive_casual_event_query(content) or parse_positive_wo_casual_event_query(content) or parse_positive_incoming_casual_event_query(content) or parse_positive_woless_casual_event_query(content) or parse_positive_movement_casual_event_query(content)
 
 

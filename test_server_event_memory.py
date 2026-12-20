@@ -14697,6 +14697,51 @@ game1432_ok = all((
 ))
 assert isinstance(game1432_ok, bool)
 print("game1432_plan_correction_ok:", game1432_ok)
+# #1433: plan verb-change + quantity corrections — family completion. `明日泳ぐ予定`+
+# `いや、走る` and `明日2時間泳ぐ予定`+`いや、3時間泳ぐ` were honest-None with the plan
+# unrevised (scan 952) — same replacement license as the past arms (#1276 いや license)
+import copy as _copy1433
+game1433_saved_index = _copy1433.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("明日泳ぐ")
+post("いや、走る")
+game1433_a = srv.experience_index.get("泳ぎ")
+game1433_b = srv.experience_index.get("走り")
+srv.experience_index.clear()
+post("明日2時間泳ぐ")
+post("いや、3時間泳ぐ")
+game1433_c = srv.experience_index.get("泳ぎ")
+srv.experience_index.clear()
+srv.experience_index.update(game1433_saved_index)
+game1433_ok = all((
+    game1433_a in (None, []),
+    game1433_b == ["明日走る予定"],
+    game1433_c == ["明日3時間泳ぐ予定"],
+))
+assert isinstance(game1433_ok, bool)
+print("game1433_plan_verb_quantity_correction_ok:", game1433_ok)
+
+# #1434: んだ-explanatory confirmation queries (`泳いだんだよね？`) — after the confirmation
+# ending strips, the んだ shell remained and contaminated the query surface into a
+# topic-fabricating misleading denial (scan 957). stripped as pure explanation modality;
+# verb-end collisions (転んだ/読んだ) are safe — the lookbehind requires た/だ before んだ
+import copy as _copy1434
+game1434_saved_index = _copy1434.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と泳いだ")
+game1434_a = post("泳いだんだよね？")
+srv.experience_index.clear()
+post("昨日転んだ")
+game1434_b = post("転んだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1434_saved_index)
+game1434_ok = all((
+    game1434_a == "昨日母と泳いだ。",
+    game1434_b == "昨日転んだ。",
+))
+assert isinstance(game1434_ok, bool)
+print("game1434_ndan_confirmation_query_ok:", game1434_ok)
+
 
 
 game1228_ok = all((
@@ -26413,6 +26458,8 @@ result = {
     "game1430_object_manner_correction_ok": game1430_ok,
     "game1431_degree_reclassification_ok": game1431_ok,
     "game1432_plan_correction_ok": game1432_ok,
+    "game1433_plan_verb_quantity_correction_ok": game1433_ok,
+    "game1434_ndan_confirmation_query_ok": game1434_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -2420,6 +2420,18 @@ def normalize_event_text(content):
     text = re.sub(r"してきました(?=。|$)", "した", text)
     text = re.sub(r"(?<!行っ)てきました(?=。|$)", "ました", text)
     text = re.sub(r"んできた(?=。|$)", "んだ", text)
+    # try-form てみた/でみた (`読んでみた`/`泳いでみた`): the trial nuance does not matter
+    # to day-level memory — the action did occur (same entailment contract as てきた/
+    # ておいた). voiced で-variants need the same sound-change collapse as んできた;
+    # generic てみた→た lands right for っ/い/し-stems and ichidan alike because the
+    # te-stem remnant carries the consonant. negative/future/conditional forms stay
+    # untouched: `みなかった`/`みる`/`みたら` do not entail the plain event
+    text = re.sub(r"んでみました(?=。|？|$)", "んだ", text)
+    text = re.sub(r"いでみました(?=。|？|$)", "いだ", text)
+    text = re.sub(r"んでみた(?=。|？|$)", "んだ", text)
+    text = re.sub(r"いでみた(?=。|？|$)", "いだ", text)
+    text = re.sub(r"てみました(?=。|？|$)", "ました", text)
+    text = re.sub(r"てみた(?=。|？|$)", "た", text)
     # `行くんだった` — remembrance-marked plan recall; the plan itself is the content,
     # same normalization class as んじゃった
     text = re.sub(r"んだった(?=。|$)", "んだ", text)
@@ -16598,6 +16610,13 @@ class Handler(BaseHTTPRequestHandler):
                         c = re.sub(r"んじゃいました(?=よ?[?？]$)", "んだ", c)
                         c = re.sub(r"いじゃいました(?=よ?[?？]$)", "いだ", c)
                         c = re.sub(r"ちゃいました(?=よ?[?？]$)", "た", c)
+                        # try-form queries (`泳いでみた？`/`読んでみた？`) — same collapse class as
+                        # the てしまった family above: the memory holds the plain past, so the
+                        # try-nuanced confirmation of an existing memory fell to fallback denial
+                        c = re.sub(r"てみました(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"でみました(?=よ?[?？]$)", "だ", c)
+                        c = re.sub(r"てみた(?=よ?[?？]$)", "た", c)
+                        c = re.sub(r"でみた(?=よ?[?？]$)", "だ", c)
                         # confirmation endings the distributed strips miss (`泳いだろ？`/`泳いだんか？`/
                         # `泳いだよねえ？`) — without these the input fell through every experience
                         # parser into the fact path, which claimed ignorance for events it holds

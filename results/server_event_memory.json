@@ -2026,7 +2026,7 @@
   "game1038_movement_length_correction_ok": true,
   "game1037_nidrop_length_quantity_ok": true,
   "game1036_suru_length_quantity_ok": true,
-  "game1035_length_notation_quantity_ok": false,
+  "game1035_length_notation_quantity_ok": true,
   "game1034_fullwidth_count_ok": true,
   "game1033_multikanji_count_ok": true,
   "game1032_time_adjunct_count_correction_ok": true,

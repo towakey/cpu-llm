@@ -4676,6 +4676,20 @@ negative confirmationは#224でcross-register照合できるようになった�
 
 判断: **採用**。高頻度の夜間時間表現について、fused topicへのsilent corruptionと未来形rejectを解消できる。残る根本制約は、intra-day precision自体は保持しないこと、自由文全体がparser coverage依存なこと、比較/複合質問、range/habit/scope negative、truth-status resolution、真のmorphology解析なしのaction照合。query regex自体の保守性も将来課題。
 
+## 2026-12-20 実験#1413: try-form てみた/でみた strip closure
+
+scan 901で発見した3つのlinked problemを1 normalizationでclosure:
+
+1. write honest-None gap: `昨日泳いでみた`/`行ってみた`等のintransitive/movement try-formが未対応
+2. **correction pairing corruption**: object frameはverbatim writeするが、aspect surfaceがaction matchingを阻害し`いや、2時間読んだ`が原本生存+date喪失writeのdouble-key corruption化
+3. exact-form query denial: `読んでみた？`がmemory存在下でfallback denial
+
+trial nuanceはadjunctで中核actionは発生済み——てきた/ておいたと同じentailment contractでnormalize_event_textにstrip追加(んで/いで sound-changeはcasual collapse、polite込み)。query pathはwrite-side normalizationが走らないため(scan 708 comment通り)、てしまった familyと同じ位置にquery collapse追加。
+
+結果: write正規化、exact-form query echo、correction compose(date保持)全開通。
+negative(`泳いでみなかった`)/future/conditionalは entailment不成立で非strip維持(honest-None)。
+`てきた`系のquery anchor未対応(`泳いできた？`)は同型のminor residualとして記録——pin risk回避のため非接触。
+
 ## 2026-12-20 実験#1412: game1035 pin deliberate flip (count correction support)
 
 battery186が検出した game1035_length_notation_quantity_ok regression の調査結果、

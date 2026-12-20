@@ -15672,3 +15672,23 @@ mannerそのものなのでsubstitutionでreplace——duplication(`ゆっくり
 判別はnumeral presence——degree語(ゆっくり等)はquantity slotに落ちるが数字を持たない構造。
 adjunct-carrying targetはhonest scope境界維持、と-ending manner adverb(ちゃんと/ずっと)は
 companion particleとの構造判別不能でscope外(documented residual)。
+
+## 2026-12-20 実験#1427-#1429: correction quantity-gate family closure
+
+#1427 solo-marker訂正——`いや、一人で行った`がquantity regex`人`-counter誤matchでgate遮断。
+solo markerはanti-companion(quantityではない)——lexicon stripで判別。numeric multi-person
+(2人で)はtrue quantityとしてgate維持。さらにsolo alignmentのsemantic発見: solo inputは
+companion(と)slotに対応しsurface で typeではない——dual matchでambiguous fallback prepend
+(`母と一人で`fusion)になるのをcompanion-only matchで解決。composite内でdestination/place
+preserve——`母と計測館に`+`いや、一人で`→`一人で計測館に`
+
+#1428 quantity-preserving adjunct substitution——canonical intransitive surfaceは
+<adjunct><quantity><action>composite——trailing quantity stripでadjunct比較しrewriteに
+reattach。`母と2時間泳いだ`+`いや、父と泳いだ`→`父と2時間泳いだ`。回-unit targetは
+EVENT_COUNT_KEY staleness回避で除外維持
+
+#1429 object-side parallel——object eventのcanonical surfaceはquantityをaction segment内に
+持つ構造——object-inclusive armと同じquantity-modulo comparisonをobjectless fragment armに
+移植。`映画を母と3時間見た`+`いや、父と見た`→`映画を父と3時間見た`
+
+全pin無傷(simple substitution/place/companion composite/game1410)。

@@ -11368,8 +11368,16 @@ def parse_event_correction(content):
                 if frag_adjunct_core:
                     adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
-                    if adj_parts and adj_parts[1] and adj_parts[1] == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
-                        if not re.search(quantity_re, adj_parts[0]) and not re.search(quantity_re, frag_adjunct_core):
+                    # quantity-modulo comparison (#1429): canonical object surfaces carry
+                    # quantities inside the action segment — compare base actions modulo a
+                    # leading duration/length quantity like the object-inclusive arm does
+                    objless_qty_re = r"^((?:[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|センチ|m|cm))+)"
+                    objless_qty_m = re.match(objless_qty_re, adj_parts[1]) if adj_parts and adj_parts[1] else None
+                    adj_action_base = adj_parts[1][len(objless_qty_m.group(1)):] if objless_qty_m else (adj_parts[1] if adj_parts else None)
+                    if adj_parts and adj_action_base and adj_action_base == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
+                        sololess_old = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", adj_parts[0])
+                        sololess_frag = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", frag_adjunct_core)
+                        if not re.search(quantity_re, sololess_old) and not re.search(quantity_re, sololess_frag):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             # composite-adjunct segment-wise substitution (#1422, mirroring
@@ -11386,7 +11394,8 @@ def parse_event_correction(content):
                                 and len(old_segs) > 1 and "".join(old_segs) == adj_parts[0]
                             ):
                                 frag_particle = frag_segs[0][-1]
-                                same_type = [s for s in old_segs if s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")]
+                                solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
+                                same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
                                 if len(same_type) == 1:
                                     eff_adjunct = adj_parts[0].replace(same_type[0], frag_segs[0], 1)
                             return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, frag_time or ""
@@ -11421,12 +11430,22 @@ def parse_event_correction(content):
                         intr_old_adjunct = intr_rest[:-len(intr_action)]
                         adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
                         quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
+                        solo_strip = lambda s: re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", s)
+                        # quantity-preserving composition (#1428): canonical intransitive
+                        # surfaces are <adjunct><quantity><action> — a trailing duration/length
+                        # quantity strips off the adjunct comparison and reattaches to the
+                        # rewrite. count units stay excluded (EVENT_COUNT_KEY staleness)
+                        intr_qty_tail = ""
+                        qty_tail_match = re.search(r"((?:[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|m|cm|センチ))+)$", intr_old_adjunct)
+                        if qty_tail_match:
+                            intr_qty_tail = qty_tail_match.group(1)
+                            intr_old_adjunct = intr_old_adjunct[:-len(intr_qty_tail)]
                         if (
                             intr_old_adjunct != frag_adjunct
                             and re.fullmatch(adjunct_shape, intr_old_adjunct)
                             and re.fullmatch(adjunct_shape, frag_adjunct)
-                            and not re.search(quantity_re, intr_old_adjunct)
-                            and not re.search(quantity_re, frag_adjunct)
+                            and not re.search(quantity_re, solo_strip(intr_old_adjunct))
+                            and not re.search(quantity_re, solo_strip(frag_adjunct))
                         ):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
@@ -11444,10 +11463,11 @@ def parse_event_correction(content):
                                 and len(old_segs) > 1 and "".join(old_segs) == intr_old_adjunct
                             ):
                                 frag_particle = frag_segs[0][-1]
-                                same_type = [s for s in old_segs if s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")]
+                                solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
+                                same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
                                 if len(same_type) == 1:
                                     eff_adjunct = intr_old_adjunct.replace(same_type[0], frag_segs[0], 1)
-                            intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action
+                            intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_qty_tail + intr_action
                             # movement destinations ride this arm too (`いや、図書館に行った`) —
                             # but movement topics ARE the destination, so the substitution
                             # vacates the index key exactly like the copula arm documented:
@@ -16256,7 +16276,8 @@ def latest_user_memory_text(messages):
                             and len(app_old_segs) > 1 and "".join(app_old_segs) == app_old_parts[0]
                         ):
                             app_particle = app_new_segs[0][-1]
-                            app_same = [s for s in app_old_segs if s[-1] == app_particle or (app_particle in "にへ" and s[-1] in "にへ")]
+                            app_solo = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", app_new_segs[0])
+                            app_same = [s for s in app_old_segs if (app_solo and s[-1] == "と") or (not app_solo and (s[-1] == app_particle or (app_particle in "にへ" and s[-1] in "にへ")))]
                             if len(app_same) == 1:
                                 new_adjunct = app_old_parts[0].replace(app_same[0], app_new_segs[0], 1)
                     prefix = event_time_prefix(event)

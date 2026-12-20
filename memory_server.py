@@ -12986,6 +12986,25 @@ def event_purpose_location_topics(event):
     return list(_event_purpose_location_topics_cached(event))
 
 
+#1407 pure-surface extraction memoization — correction parses re-extract the same
+# (topic, event) parts dozens of times per input and each extraction rebuilds dynamic
+# regexes; 100 correction parses profiled at 16.6ms → 7.5ms. strictly surface-pure
+# functions ONLY: event_date_counts/stored_event_dates/topic_for_event read the mutable
+# experience_index and must never be cached
+for _memoized_surface_fn in (
+    intransitive_event_action_parts,
+    object_event_action_parts,
+    movement_event_action_parts,
+    suru_event_action_parts,
+    split_event_action_quantity,
+    split_event_quantity_prefix,
+    event_time_prefix,
+    event_is_negative,
+    event_is_future,
+):
+    globals()[_memoized_surface_fn.__name__] = lru_cache(maxsize=16384)(_memoized_surface_fn)
+
+
 def _event_compound_topics_core(event):
     # habitual surfaces lead with a freq word (`毎日母と映画を見た`) — like the time prefix it
     # is frame metadata, never part of any companion/place/topic noun. strip it for extraction

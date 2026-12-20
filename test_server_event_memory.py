@@ -14407,6 +14407,36 @@ game1418_ok = all((
 ))
 print("game1418_countunit_correction_ok:", game1418_ok)
 
+#1419 companion-fragment object-replace guard — `いや、父とだった` (copula-echo companion
+# correction) stripped to person+と and object-replaced it: `父とを母と書いた` nonsense
+# surface triple-keyed while the original was destroyed — integration-scan write-ack lying.
+# companion fragments are never object nouns; honest-None preserves the original memory.
+# bare companion correction (`いや、父と`) and normal object replace (`いや、雑誌だった`)
+# pinned unaffected. coverage conversion (copula-stripped companion rerouting) documented
+# residual — both frames uniformly honest-None for the だった form
+import copy as _copy1419
+game1419_saved_index = _copy1419.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と年賀状を書いた")
+game1419_copula_ack = post("いや、父とだった")
+game1419_copula_state = srv.experience_index.get("年賀状") == ["昨日年賀状を母と書いた"] and srv.experience_index.get("母") == ["昨日年賀状を母と書いた"]
+srv.experience_index.clear()
+post("昨日母と年賀状を書いた")
+game1419_bare_ack = post("いや、父と")
+game1419_bare_state = srv.experience_index.get("年賀状") == ["昨日年賀状を父と書いた"]
+srv.experience_index.clear()
+post("昨日本を読んだ")
+game1419_objrep_ack = post("いや、雑誌だった")
+game1419_objrep_state = srv.experience_index.get("雑誌") == ["昨日雑誌を読んだ"]
+srv.experience_index.clear()
+srv.experience_index.update(game1419_saved_index)
+game1419_ok = all((
+    game1419_copula_state and game1419_copula_ack.startswith("すみません"),
+    game1419_bare_state and game1419_bare_ack == "はい。",
+    game1419_objrep_state and game1419_objrep_ack == "はい。",
+))
+print("game1419_companion_fragment_guard_ok:", game1419_ok)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -26110,6 +26140,7 @@ result = {
     "game1416_counter_registration_ok": game1416_ok,
     "game1417_eval_boundary_ok": game1417_ok,
     "game1418_countunit_correction_ok": game1418_ok,
+    "game1419_companion_fragment_guard_ok": game1419_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

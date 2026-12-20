@@ -11562,7 +11562,12 @@ def parse_event_correction(content):
                         pl_dates = sorted(event_date_counts(old_event))
                         pl_new = old_event[:len(event_time_prefix(old_event))] + re.sub(r"[^をはがにへ、。]{1,10}で", new_object + "で", pl_rest, count=1)
                         return "event_rewrite", topic_for_event(old_event) or "", old_event, pl_new, pl_dates[-1] if pl_dates else None
-            if topic and "を" in old_event and new_object != topic:
+            # companion-fragment guard (`いや、父とだった`): the copula-echo correction of a
+            # companion strips to person+と, which is never an object noun — object-replacing
+            # with it fabricates the nonsense surface `父とを母と書いた` and destroys the
+            # original. と-ending object nouns (こと/もと) are vanishingly rare as correction
+            # targets compared to companion fragments — honest-None beats corruption
+            if topic and "を" in old_event and new_object != topic and not new_object.endswith("と"):
                 dates = sorted(event_date_counts(old_event))
                 target_date = dates[-1] if dates else None
                 return "object_replace", topic, old_event, new_object, target_date

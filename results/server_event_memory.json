@@ -1833,6 +1833,7 @@
   "game1461_movement_manner_correction_ok": true,
   "game1462_copula_subject_correction_ok": true,
   "game1463_excess_lexicon_extension_ok": true,
+  "game1464_quantity_aggregator_strip_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

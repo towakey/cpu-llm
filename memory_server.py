@@ -6557,6 +6557,11 @@ def _parse_event_write_impl(content):
         # fire before まで, and the frame itself accepts the bare weekday here
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|が|へ)?)?"
+        # #1459: canonical normalization moves leading manner behind the object
+        # (`強く本を読みたい` → `本を強く読みたい`), so the manner sits between particle and
+        # stem — without a slot here the whole frame missed manner+object desires and the
+        # write black-holed
+        r"(?:(?P<manner>" + "|".join(sorted((re.escape(w) for w in set(EVENT_MANNER_PREFIX_WORDS) | {"ゆっくり", "たくさん", "いっぱい", "ちゃんと", "しっかり", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "早く", "遅く", "一瞬"}), key=len, reverse=True)) + r"))?"
         r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
@@ -6567,7 +6572,11 @@ def _parse_event_write_impl(content):
         # was the whole object the stem is the topic. keeping it would be strictly worse:
         # a slightly-wrong topic beats an unreachable memory
         if obj is not None:
-            for adverb in ("ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "速く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "軽く", "激しく", "強く", "弱く", "長く", "短く", "深く", "浅く", "高く", "優しく", "厳しく", "楽しく", "嬉しく", "悲しく", "寂しく", "苦しく", "悔しく", "怖く", "忙しく", "寒く", "暑く", "暖かく", "温かく", "涼しく", "一瞬"):
+            # #1459: merged with EVENT_MANNER_PREFIX_WORDS — the frame-local list predated
+            # the manner lexicon centralization, so mimetic manner desires (`のんびり泳ぎたい`)
+            # fragmented into non-word keys (`んびり`) or black-holed entirely (`じっくり本を
+            # 読みたい`). longest-first so composite entries win prefix ordering
+            for adverb in sorted(set(EVENT_MANNER_PREFIX_WORDS) | {"ちゃんと", "しっかり", "ゆっくり", "たくさん", "いっぱい", "早く", "遅く", "もっと", "ずっと", "よく", "まず", "めっちゃ", "超", "一瞬"}, key=len, reverse=True):
                 if obj.startswith(adverb):
                     obj = obj[len(adverb):] or None
                     break

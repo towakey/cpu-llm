@@ -15965,3 +15965,15 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **scan 1088-1093饱和確認**: interjection(へー/ふーん)・time-adjacent particle(昨日こそ/だけ/すら)・multi-day(昨日も今日も)・tari chain・ordinalの(3回目の)全てhonest coverage gap/corruption無し。`なんか`mid-strip・`バイトで`dual-index・`仕事帰りに`・`ついでに`・`さすがに`・neg desire polarity echo全正解。object+quantity desire(`本を2時間読みたい`)black holeはhonest gap
 
 **scan 1094-1097 saturation + false positive記録**: potential write(`泳げた`)verbatim truthful、`泳いだ？`query echoはcross-form entailmentで正解。crowding exact-date pickは5/5 deterministic正解、itsu enumeration正解——scan1095の`先週泳いだ`echo anomalyは日付跨ぎ(midnight JST)の環境artifactで再現せず(false positive記録)。retrieval quality軸もhealthly
+
+## #1467 歩counter unit coverage + count-class positive correction closure
+
+**根因調査の構造**: `昨日5000歩歩いた`black hole——歩はEVENT_NUMERIC_QUANTITY_COREを含む全unit list(3箇所)に未登録だった(10000歩=walking最高頻度metric)。追加でwrite開通したが、**e2e correction不発を即検出**: `いや、8000歩歩いた`がpairingせず独立write併存+date喪失 corruption化。km対照でevent_rewrite正常動作することから、correction側unit検出の独自list問題と特定——**ACTION_QUANTITY_CORRECTION_FULL_RE(positive intransitive quantity correction arm gate)にも歩が未登録**だった。unit追加でclosure(`('event_rewrite','歩き','昨日5000歩歩いた','昨日8000歩歩いた')`)。COUNT_QUANTITY_FULL_REにも追加(same_quantity_unit_class pairing用)
+
+**設計境界として記録(honest)**: negative count-quantity write(`昨日3000歩歩かなかった`)はwrite自体が未parse(km同形はparseする非対称——deep machinery)。positive memory+negative quantity correction(`いや、3000歩歩かなかった`)はこの上流gapでhonest-None。`Xしか歩かなかった`形はkm含め全unitでuniform gap。negative memory+positive correctionはkm動作/歩不発の非対称が残るがmarginal shapeのためdefer
+
+**失敗の正直記録**: positive_count_quantity_event_parts追加を実装したが、negative input armは上流write parseで落ちるため到達不能——dead weightと判明しrevert。probe先行せず構造類推で追加した教訓——arm到達性は上流parseで先に確認必須
+
+**教訓**: unit登録はwrite list群(NUMERIC_QUANTITY_CORE等)とcorrection list(ACTION_QUANTITY_CORRECTION_FULL_RE)で**別々のcopy**——新unit追加時は全copy grep必須(第5のlexicon copy実例)
+
+**scan 1099-1105 counter-unit audit(battery227稼働中probe)**: #1467のunit copy監査で構造確認——unit list copy 18箇所中、歩意味的に関係ある4箇所(write/correction gate/unit class)は全修正済み、残はobject-count文脈(冊/個/枚系——歩はobjectを数えないため意図的に非接触正解)。**新systematic corruption class発見**: 未登録counter+objectless quantityのinversion——`3玉食べた`→`3玉を食べた`、`5粒飲んだ`→`5粒を飲んだ`、`1錠飲んだ`→`1錠を飲んだ`(全write-ack lying——quantityがfake object化)。**錠/粒はmedication最高頻度**で優先度高。`1錠薬を飲んだ`→junk topic`1錠薬`も同根。objectless count(`5個食べた`)は個登録済みでもblack hole——理由未調査。post-battery実装queue: ①錠/粒/玉/切れ/軒/店/件counter登録 ②quantity-first object fusion guard ③objectless count調査

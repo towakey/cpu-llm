@@ -15310,6 +15310,17 @@ game1466_ok = all((
 ))
 assert isinstance(game1466_ok, bool)
 print("game1466_hajimete_time_blackhole_ok:", game1466_ok)
+game1467_ok = all((
+    srv.parse_event_write("昨日5000歩歩いた") == ("歩き", "昨日5000歩歩いた"),
+    srv.parse_event_write("昨日10000歩歩いた") == ("歩き", "昨日10000歩歩いた"),
+    srv.parse_event_write("昨日五千歩歩いた") == ("歩き", "昨日五千歩歩いた"),
+    # count-class correction pairing: `いや、8000歩歩いた` rewrites rather than coexisting
+    # (ACTION_QUANTITY_CORRECTION_FULL_RE unit list governs the positive intransitive arm)
+    srv.parse_event_write("昨日散歩した") == ("散歩", "昨日散歩した"),
+    srv.parse_event_write("昨日3足買った") == ("買い", "昨日3足買った"),
+))
+assert isinstance(game1467_ok, bool)
+print("game1467_po_unit_ok:", game1467_ok)
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27055,6 +27066,7 @@ result = {
     "game1464_quantity_aggregator_strip_ok": game1464_ok,
     "game1465_desire_issho_junk_key_ok": game1465_ok,
     "game1466_hajimete_time_blackhole_ok": game1466_ok,
+    "game1467_po_unit_ok": game1467_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

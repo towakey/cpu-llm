@@ -805,7 +805,7 @@ EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:一番|いちばん|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -3088,7 +3088,7 @@ TIME_DURATION_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五�
 # same replacement semantics as duration/length but the gates below were duration/length-only
 # (the comparator dispersion the manner/counter backlog documented). 回 is deliberately
 # excluded — occurrence counts have their own correction machinery and pins
-COUNT_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック)$")
+COUNT_QUANTITY_FULL_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|歩|話|丁|袋|曲|つ|種類|パック)$")
 
 
 def wellformed_full_quantity(quantity, pattern):
@@ -4319,7 +4319,7 @@ def parse_negative_drop_wo_write(normalized):
         # noun — negative counter/measure scope is design-level undefined (strict duration
         # lives in the intransitive/suru paths), so reject rather than corrupt. duration
         # units included: a duration in the object slot is never legitimate either
-        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
+        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
             return None
         topic = canonical_event_topic(raw_topic)
         if topic is None or invalid_transport_drop_wo_topic(topic, positive_action):
@@ -7734,7 +7734,7 @@ BARE_DURATION_CORRECTION_RE = re.compile(
     r"^(?P<duration>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))(?:だけ|のみ|だった|でした|です|だ)(?:です|だ)?。?$"
 )
 DURATION_QUANTITY_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|杯|個|枚|本|冊|匹|口))$")
-ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|話|丁|袋|曲|つ|種類|パック))$")
+ACTION_QUANTITY_CORRECTION_FULL_RE = re.compile(r"(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m|時間半|時間|分間|分半|分|セット|ラウンド|周回|ゲーム|ページ|冊|個|本|枚|杯|匹|頭|羽|台|軒|隻|足|歩|話|丁|袋|曲|つ|種類|パック))$")
 BARE_COUNT_CORRECTION_RE = re.compile(
     r"^(?P<count>[0-9０-９]+|[一二三四五六七八九十百千万]+)回(?:だけ|のみ|だった|でした|です|だ|した|しました|やった|やりました)(?:です|だ)?。?$"
 )
@@ -7810,7 +7810,7 @@ def wellformed_count_text(count_text):
     return bool(count_text) and (count_text.isdigit() or parse_count_text(count_text) > 0)
 
 
-EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
+EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
 EVENT_QUANTITY_NUMERAL_RE = re.compile(r"(" + EVENT_COUNT_NUMBER_CORE + r")" + EVENT_QUANTITY_UNITS_CORE)
 
 

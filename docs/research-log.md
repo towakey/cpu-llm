@@ -15916,6 +15916,12 @@ verification/inventory/cancellation全compose。countdown(`実家まであと何
 
 実装: topic_days_until_query_answerのdates-empty pathでtime_range(event_time_prefix)解決——infrastructure(13489等のrange-aware machinery)既存で追加は15行。`来週末`planでも開通するuniform改善(週末precedentの完全generalize)。exact date countdown(`12月31日`→`あと10日`)は無変更で併存——単一日なら従来通り単一回答。
 
+## 実験 #1493: fuzzy-past range days-since——#1492 mirror closure
+
+`先週末泳いだ`+`泳いだのいつぶり？`がgarbage-topic denial——#1492 countdownの鏡像gap。同じrange-span設計で`1〜2日ぶりです`回答(range endから shortest、startから longest——vagueness保持)。exact date`昨日`→`1日ぶり`無変更。
+
+scope限定を正直記録: inherently-past fuzzy words(先週末/先週/先月/最近)のみ——directionally ambiguous`正月`のpast readingはbackward year inference必要でtime_range非対応、honest gap維持(deep item)。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

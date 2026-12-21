@@ -2852,6 +2852,22 @@ def topic_days_since_query_answer(content):
     events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and not event_is_future(event) and body in event]
     dates = sorted({d for event in events for d in stored_event_dates(event) if d <= current_date().isoformat()})
     if not dates:
+        # fuzzy-past ranges (`先週末泳いだ` — scan mirror of #1492): the elapsed time is itself
+        # a range — `2〜3日ぶり` preserves the vagueness exactly like the countdown span.
+        # inherently-past words only (先週末/先週/先月): directionally ambiguous ones (正月)
+        # need backward year inference that time_range does not carry — honest gap
+        spans = set()
+        for event in events:
+            prefix = event_time_prefix(event)
+            rng = time_range(prefix) if prefix else None
+            if rng and rng[1] <= current_date().isoformat():
+                spans.add(rng)
+        if spans:
+            longest = max((current_date() - date.fromisoformat(r[0])).days for r in spans)
+            shortest = min((current_date() - date.fromisoformat(r[1])).days for r in spans)
+            if shortest == longest:
+                return str(shortest) + "日ぶりです。"
+            return str(shortest) + "〜" + str(longest) + "日ぶりです。"
         return None
     days = (current_date() - date.fromisoformat(dates[-1])).days
     return str(days) + "日ぶりです。"

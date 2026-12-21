@@ -2466,6 +2466,8 @@ def normalize_event_text(content):
     # digit+がつ is always the month, digit+にち always the day-of-month or day-count
     text = re.sub(r"([0-9０-９]{1,2})がつ", r"\1月", text)
     text = re.sub(r"([0-9０-９]{1,2})にち", r"\1日", text)
+    # よてい is always 予定 — homophone-free plan-marker canonicalize
+    text = text.replace("よてい", "予定")
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)

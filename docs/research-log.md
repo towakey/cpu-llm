@@ -16835,3 +16835,7 @@ scan1667発見: casual入力のひらがなquantity unit(`2じかん`/`30ぷん`
 ### experiment #1605 (2026-12-21): hiragana date-unit pre-pass — inversion corruption closure
 
 scan1668発見の**severe corruption**: `12がつにけーきたべた`がtopic`がつにけーき`+surface`…を12食べた`にinversion化(write-ack lying最悪形——digitがverb位置に移動)——`Nがつ`/`Nにち`hiragana date unitがtime pattern未登録でfragmentがtopic/verbに散乱。closure: digit-anchored pre-pass(`Nがつ`→`N月`、`Nにち`→`N日`)——digit+がつは常にmonth reading、digit+にちはday-of-month/day-countで reading-preserving。`12がつ25にちに`→canonical`12月25日`、`25にちに`→digit-date resolution(11月25日)全開通。quantity-unit(#1604)と同じpre-pass family——**pattern教訓: digit-anchored hiragana unit canonicalizeはreading-preservingで安全だが、homophone-free unitに限る(かい=回/階は除外済み)**
+
+### experiment #1606 (2026-12-21): よてい plan-marker canonicalize
+
+hh plan入力`あしたえいがをみるよてい`がhonest-None(plan machinery kanji`予定`keyed)。よていはhomophone-free(予定一義)でglobal replace安全——full hh plan input(`あした`+`えいが`+`みる`+`よてい`全ひらがな)がcanonical plan memoryにcompose。battery367検証中

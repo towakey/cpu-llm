@@ -17003,6 +17003,20 @@ game1605_date_hiragana_ok = all((
 assert isinstance(game1605_date_hiragana_ok, bool)
 print("game1605_date_hiragana_ok:", game1605_date_hiragana_ok)
 
+# #1606: よてい→予定 homophone-free plan-marker canonicalize — hh plan input
+# (`あしたえいがをみるよてい`) died honest-None while kanji composes fully
+import copy as _copy1606
+game1606_yotei_hh = srv.parse_event_write("あしたえいがをみるよてい") == ("映画", "明日映画を見る予定")
+game1606_yotei_timeless = srv.parse_event_write("えいがをみるよてい") == ("映画", "映画を見る予定")
+game1606_kanji_ctrl = srv.parse_event_write("明日映画を見る予定") == ("映画", "明日映画を見る予定")
+game1606_yotei_canonicalize_ok = all((
+    game1606_yotei_hh,
+    game1606_yotei_timeless,
+    game1606_kanji_ctrl,
+))
+assert isinstance(game1606_yotei_canonicalize_ok, bool)
+print("game1606_yotei_canonicalize_ok:", game1606_yotei_canonicalize_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28889,6 +28903,7 @@ result = {
     "game1603_deixis_guard_ok": game1603_deixis_guard_ok,
     "game1604_hiragana_unit_ok": game1604_hiragana_unit_ok,
     "game1605_date_hiragana_ok": game1605_date_hiragana_ok,
+    "game1606_yotei_canonicalize_ok": game1606_yotei_canonicalize_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

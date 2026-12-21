@@ -12004,6 +12004,12 @@ def parse_event_correction(content):
             # independent plan write and the correction target survived (coexistence)
             if plan_in_body.startswith("は"):
                 plan_in_body = plan_in_body[1:]
+            # explicit 予定 marker in the correction input (`いや、来週映画を見る予定` — scan
+            # 1496): the fragment regexes key on bare action endings, so marker-carrying inputs
+            # fell through to an independent plan write and the original survived. strip for
+            # structure comparison, mirroring the canonical surface design
+            if plan_in_body.endswith("予定"):
+                plan_in_body = plan_in_body[:-len("予定")]
             # polite register normalization (#1436): 泳ぎます→泳ぐ — godan i-stem inversion.
             # wrong inversions on ichidan stems (見ます→見む) fail the comparison and stay
             # honest-None — no corruption risk, the godan majority is covered
@@ -12116,6 +12122,13 @@ def parse_event_correction(content):
                     plan_new = (plan_in_time or plan_time) + plan_obj_frag.group("object") + "を" + pl_actionseg
                     plan_dates = sorted(event_date_counts(plan_target))
                     return "object_replace", topic_for_event(plan_target) or "", plan_target, plan_obj_frag.group("object"), plan_dates[-1] if plan_dates else None
+                # same-object redating (`いや、来週映画を見る予定` after `明日映画を見る予定`):
+                # the object-explicit input carries a new time but the same object+action —
+                # single-attribute minimal edit, same license as the verb-only arm
+                elif pb and pb == plan_obj_frag.group("action") and pl_object == plan_obj_frag.group("object") and plan_in_time and plan_in_time != plan_time:
+                    plan_new = plan_in_time + pl_object + "を" + pl_actionseg
+                    plan_dates = sorted(event_date_counts(plan_target))
+                    return "event_rewrite", topic_for_event(plan_target) or "", plan_target, plan_new, plan_dates[-1] if plan_dates else None, topic_for_event(plan_new) or plan_dest_key(plan_new)
         # copula-state subject-change correction (#1462): `昨日雨だった`+`いや、晴れだった`
         # was correction-ack without effect — the timeless input cannot even write
         # independently (timeless copula writes are honest-None), so the correction is the

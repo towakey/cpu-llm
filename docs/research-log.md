@@ -16671,3 +16671,9 @@ scan1490: `2025年2月29日に泳いだ`/`今年の2月29日に泳いだ`がverb
 - root推定: ①explicit予定marker入力はplan write shapeなのでcorrection candidateとして認識されず独立write化 ②range語(正月)targetはredating machinery非対応でfallback
 - 被害: userはplan移動したと信じるが原本がinventory/verificationに残り続ける(stale plan lying)
 - **defer理由**: plan correction machinery(#1432/#1433 arc)はpin-denseで、correction candidate認識layerの改造はgame1091系coexistence pin群と直交。verb-only非range形は正しく動作するため実用被害は限定的だが、explicit予定形は自然入力で発生しうる。専arcとして実施すべき深さ
+
+### experiment #1571 (2026-12-21): explicit-予定 correction recognition closure
+
+scan1494-1497 deferの前半をclosure: `いや、来週映画を見る予定`(explicit予定marker)がcorrection candidateとして認識されず独立write化し原本残存していたのを、plan_in_body末尾`予定`strip(fragment regexはbare action ending前提——canonical surface設計同型)でclosure。連鎖開通: same-object redating(`明日映画`→`来週映画`で原本retire+移動)、object-change via explicit marker(`いや、来週ドラマを見る予定`→`明日ドラマ` object置換+time保持)、companion substitution(`いや、父と泳ぐ予定`)。**残defer**: range語target(`いや、正月に見る`)はtarget surface canonicalization(に-marked)が別問題で引き続きdefer
+
+**scan1506残件(#1571後のresidual boundary)**: correction inputがplan内容をfull restatementする形は引き続きcoexistence: ①quantity携行original(`明日2時間泳ぐ予定`+`いや、来週泳ぐ予定`——verb-only branchの`not pq` conservative除外) ②movement destination restatement(`来週旅行に行く予定`+`いや、再来週旅行に行く予定`——input adjunct=`旅行に`がtime-substitution branchの`not adjunct`条件でskip。destinationは変更対象ではなくrestated同一内容だが構造識別不能)。obj-only explicit/object-change/cancellationは全開通

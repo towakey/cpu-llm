@@ -57,10 +57,12 @@ for line in MEMORY_DOMAIN_CORPUS:
     if hit:
         fallback_hits.append(line)
 
-print(json.dumps({
+out = {
     "total": len(MEMORY_DOMAIN_CORPUS),
     "fallback_count": sum(r["fallback"] for r in results),
     "fallback_inputs": fallback_hits,
     "detail": results,
-}, ensure_ascii=False, indent=1))
+}
+(ROOT / "results" / "fallback_audit.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+print("fallback_audit_json_written")
 server.shutdown()

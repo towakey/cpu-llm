@@ -15716,6 +15716,63 @@ game1497_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1497_saved)
 
+import copy as _copy1500
+game1500_saved = _copy1500.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+_today1500 = dt.date.today()
+game1500_d4 = post("今日何日？")
+game1500_d2 = post("今日の曜日は？")
+game1500_d7 = post("今年何年？")
+game1500_d8 = post("今月何月？")
+game1500_r1 = post("明日何日？")
+game1500_r2 = post("昨日何曜日だった？")
+game1500_ok = all((
+    game1500_d4 == "今日は" + str(_today1500.month) + "月" + str(_today1500.day) + "日です。",
+    game1500_d2 == "今日は" + "月火水木金土日"[_today1500.weekday()] + "曜日です。",
+    game1500_d7 == "今年は" + str(_today1500.year) + "年です。",
+    game1500_d8 == "今月は" + str(_today1500.month) + "月です。",
+    game1500_r1 == "明日は" + str((_today1500 + dt.timedelta(days=1)).month) + "月" + str((_today1500 + dt.timedelta(days=1)).day) + "日です。",
+    game1500_r2.startswith("昨日は"),
+))
+game1501_k = post("今何時？")
+game1501_ok = bool(re.fullmatch(r"今は[0-9]{1,2}時[0-9]{1,2}分です。", game1501_k or ""))
+srv.experience_index.clear()
+srv.experience_index.update(game1500_saved)
+
+import copy as _copy1502
+game1502_saved = _copy1502.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+_today1502 = dt.date.today()
+_xmas1502 = dt.date(_today1502.year, 12, 25)
+if _xmas1502 < _today1502:
+    _xmas1502 = dt.date(_today1502.year + 1, 12, 25)
+_oomisoka1502 = dt.date(_today1502.year, 12, 31)
+if _oomisoka1502 < _today1502:
+    _oomisoka1502 = dt.date(_today1502.year + 1, 12, 31)
+game1502_c = post("クリスマスまであと何日？")
+game1502_o = post("大晦日まであと何日？")
+game1502_ok = all((
+    game1502_c == "クリスマスまであと" + str((_xmas1502 - _today1502).days) + "日です。",
+    game1502_o == "大晦日まであと" + str((_oomisoka1502 - _today1502).days) + "日です。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1502_saved)
+
+import copy as _copy1503
+game1503_saved = _copy1503.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("週末にそば食べた")
+game1503_scramble = len([v for vals in srv.experience_index.values() if isinstance(vals, list) for v in vals if "末に食べ" in str(v)])
+srv.experience_index.clear()
+post("週末にカレー食べた")
+game1503_good = post("カレー食べた？")
+game1503_ok = all((
+    game1503_scramble == 0,
+    game1503_good == "先週末カレーを食べた。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1503_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27490,6 +27547,10 @@ result = {
     "game1495_casual_n_query_ok": game1495_ok,
     "game1496_backward_shogatsu_buri_ok": game1496_ok,
     "game1497_confirmation_echo_ok": game1497_ok,
+    "game1500_calendar_self_knowledge_ok": game1500_ok,
+    "game1501_clock_self_knowledge_ok": game1501_ok,
+    "game1502_holiday_countdown_ok": game1502_ok,
+    "game1503_scramble_guard_ok": game1503_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

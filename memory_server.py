@@ -2690,6 +2690,18 @@ def canonical_time_word(time_word, future=False):
 
 
 def absolute_date_for_time(time_word, future=False):
+    # culturally fixed single-day holidays are pure calendar facts (`クリスマスまであと何日？`
+    # asks about the calendar itself, not a vague memory reference — resolution is the exact
+    # answer, no strengthening involved). ranges like 正月 are excluded: they have no one date
+    holiday = {"クリスマス": (12, 25), "クリスマスイブ": (12, 24), "ハロウィン": (10, 31), "バレンタイン": (2, 14), "バレンタインデー": (2, 14), "ホワイトデー": (3, 14), "大晦日": (12, 31)}.get(time_word.strip().rstrip("には"))
+    if holiday:
+        today = current_date()
+        target = date(today.year, holiday[0], holiday[1])
+        if future and target < today:
+            target = date(today.year + 1, holiday[0], holiday[1])
+        elif not future and target > today:
+            target = date(today.year - 1, holiday[0], holiday[1])
+        return target.isoformat()
     match = re.fullmatch(r"(?:(?P<year>[0-9]{4})年)?(?P<month>[0-9]{1,2})月(?P<day>[0-9]{1,2})日(?:に)?", time_word)
     if not match:
         return None
@@ -2781,7 +2793,7 @@ def weekend_date_query_answer(content):
     return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
-DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
+DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
 
 
 TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
@@ -2957,6 +2969,37 @@ def weekday_date_query_answer(content):
     monday = today - timedelta(days=today.weekday()) + timedelta(weeks=week_offset)
     target = monday + timedelta(days=JAPANESE_WEEKDAYS.index(match.group("weekday")))
     return match.group("week") + "の" + match.group("weekday") + "曜日は" + str(target.year) + "年" + str(target.month) + "月" + str(target.day) + "日です。"
+
+
+def calendar_self_query_answer(content):
+    # calendar self-knowledge: the system KNOWS today's date by construction, so denying
+    # `今日何日？`/`今年何年？`/`昨日何曜日だった？` is factual lying-by-denial (#1500) —
+    # pure calendar arithmetic, exact by construction like days_until_query_answer
+    c = content.strip()
+    today = current_date()
+    m = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")の曜日(?:は)?[?？]$", c)
+    if not m:
+        m = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?何曜日だった[?？]?$", c)
+    if m:
+        target = time_target_date(m.group("time"))
+        if target:
+            return m.group("time") + "は" + JAPANESE_WEEKDAYS[date.fromisoformat(target).weekday()] + "曜日です。"
+        return None
+    m = re.fullmatch(r"(?P<time>今日|明日|明後日|あさって|昨日|一昨日|おととい)(?:は)?何日(?:ですか|だった)?[?？]?$", c)
+    if m:
+        target = time_target_date(m.group("time"))
+        if target:
+            d = date.fromisoformat(target)
+            return m.group("time") + "は" + str(d.month) + "月" + str(d.day) + "日です。"
+        return None
+    if re.fullmatch(r"今(?:は)?何時(?:ですか)?[?？]?$", c):
+        now = datetime.now()
+        return "今は" + str(now.hour) + "時" + str(now.minute) + "分です。"
+    if re.fullmatch(r"今年(?:は)?何年(?:ですか)?[?？]?$", c):
+        return "今年は" + str(today.year) + "年です。"
+    if re.fullmatch(r"今月(?:は)?何月(?:ですか)?[?？]?$", c):
+        return "今月は" + str(today.month) + "月です。"
+    return None
 
 
 def weekday_query_answer(content):
@@ -4859,7 +4902,7 @@ def infer_future_bare_day_time(day_text):
     return str(month) + "月" + str(day_number) + "日"
 
 
-def parse_event_write(content):
+def parse_event_write_impl(content):
     # te/de-comma chain punctuation (`映画を見て、本を読んだ`): the comma after a te-form is
     # pure punctuation — the chain semantics are identical with or without it, but the comma
     # broke every frame charset and the whole surface fell to honest-None. strip it at the
@@ -5330,6 +5373,25 @@ def parse_event_write(content):
         if stable_state and not re.fullmatch(EVENT_TIME_PATTERN, stable_state.group("topic")):
             parsed = (stable_state.group("topic"), (stable_state.group("time") or "") + stable_state.group("topic") + stable_state.group("particle") + stable_state.group("verb"))
     return parsed
+
+
+def parse_event_write(content):
+    # scramble guard (#1503): `週末にそば食べた` mis-segmented hiragana-object frames fused the
+    # time word INTO the verb (`先週そばを末に食べた`) or stranded it after the object
+    # (`そばを月末に食べた`) — write-ack lying garbage. the invariant: a time word never
+    # follows を inside a well-formed surface (canonical order is time+object+を+verb), and
+    # a time-word fragment (`末に`) after を is the split-compound signature. honest-None is
+    # strictly better than storing nonsense that queries then echo as fact
+    result = parse_event_write_impl(content)
+    if result is not None:
+        surface = result[1] if isinstance(result, tuple) else str(result)
+        # narrowed after game1487: object+を+time+に+verb IS the legitimate canonical order for
+        # money-receive frames (`10万円のボーナスを年末にもらった`) — only the split-compound
+        # fragment (`を末に` — the 末 orphaned from 週末/月末 by mis-segmentation) is destruction
+        if re.search(r"を末に", surface):
+            return None
+    return result
+
 
 
 def _parse_event_write_impl(content):
@@ -17462,7 +17524,12 @@ class Handler(BaseHTTPRequestHandler):
                         # weekday-date queries (`今週の月曜日は何日？`) have their own computing
                         # handler (WEEKDAY_DATE_QUERY_RE) — rewriting them to いつ-queries strands
                         # them into fact denials (battery135 regression)
-                        if naninichi and "曜日" not in naninichi.group("topic") and "あと" not in naninichi.group("topic"):
+                        # calendar self-knowledge exclusion (#1500): `今日何日？` asks the DATE OF
+                        # TODAY — pure calendar arithmetic — but the rewrite turned it into the
+                        # nonsensical `今日はいつ？` and stranded it into a fact denial while the
+                        # system knows the date by construction. relative time words are not fact
+                        # topics, so the いつ-rewrite never applies to them
+                        if naninichi and "曜日" not in naninichi.group("topic") and "あと" not in naninichi.group("topic") and naninichi.group("topic") not in ("今日", "明日", "明後日", "あさって", "昨日", "一昨日", "おととい"):
                             c = naninichi.group("topic") + "はいつ？"
                         # past-attributive experience queries (`泳いだの経験は？`/`泳いだ経験は？`) —
                         # the retrieval machinery keys on stem+の+経験, so the natural past-attributive
@@ -17569,7 +17636,7 @@ class Handler(BaseHTTPRequestHandler):
                                     fv_answer = "いいえ。好きなものです。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c) or topic_days_since_query_answer(c) or confirmation_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or calendar_self_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c) or topic_days_since_query_answer(c) or confirmation_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

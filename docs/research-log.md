@@ -15956,6 +15956,46 @@ scan 1289発見——`本当？`/`マジ？`がgarbage topic`本当について�
 
 scan 1290——同型meta-conversation familyのclosure。`覚えてる？`はechoが「覚えていることの実演」でtruthful確認として成立。
 
+## 実験 #1500: calendar self-knowledge query closure(`今日何日？`/`今年何年？`/`昨日何曜日だった？`)
+
+scan 1291発見——systemは今日の日付を構造上知っているのに`今日何日？`でdenialするfactual lying-by-denial class。calendar_self_query_answerで4 shape(`Xの曜日は？`/`X何日？`/`今年何年？`/`今月何月？`+曜日だった variant)を純粋calendar arithmeticで回答(days_until同型exact-by-construction)。
+
+**根因の2層構造**: 実装しても`今日何日？`がdenialし続けた——#battery135 eraの`naninichi` rewrite(`誕生日は何日？`→`誕生日はいつ？`)が相対time wordをfact topicとして誤捕捉し`今日はいつ？`という nonsense query化。rewrite exclusion追加で修正。pin検証: `誕生日は何日？`fact date query/`今週の月曜日は何日？`weekday-date/`週末まであと何日？`countdown全無傷。
+
+## 実験 #1501: clock self-knowledge(`今何時？`)
+
+scan 1292——`今何時？`が`その予定は覚えていません`wrong-category denial。system clockは構造上正確——#1500同型self-knowledge class。`今は9時47分です。`形式で回答。
+
+**手順違反の正直記録**: battery258はkill/relaunch時の旧process生存により二重起動污染(false 270の全面崩壊——shared memory file競合)で無効。kill連鎖がpython子processを捕捉しなかったのが根因——pkillはtest3286パターンではなく`test_server_event_memory`プロセス個別kill必須(2度目の同型事故)。#1501実装もbattery稼働中編集(python load済みで無影響だが手順違反)。battery259で清浄検証。
+
+## 実験 #1502: fixed-holiday countdown(`クリスマスまであと何日？`)
+
+scan 1296——`クリスマスまであと何日？`がcan't-answer。culturally fixed single-day holidayはpure calendar fact——userのvague参照解決ではなくcalendarそのものの質問なのでstrengthening問題なし(正月rangeとは別類)。absolute_date_for_time中央resolverにholiday map追加(クリスマス/イブ/ハロウィン/バレンタイン/ホワイトデー/大晦日)+DAYS_UNTIL_QUERY_RE target拡張。週末pin無傷。
+
+残gap: `クリスマスは何曜日？`はEVENT_TIME_WORDS未登録でweekday query非対応——登録はwrite parsingに波及するためpin-dense、defer。`正月は何曜日？`はrangeなので単一曜日回答不能——range-span設計の自然な境界。
+
+## 実験 #1503: time+に+hiragana-object scramble guard(`週末にそば食べた`)
+
+scan 1297深挖りで**重大corruption class**発見——`週末にそば食べた`が`先週そばを末に食べた`にmis-segment化(compound time word分割+動詞frameへの`末に`融合)、`月末にそば食べた`は`そばを月末に食べた`のtime未抽出化。共にwrite-ack lying——server-level確認済み。hiragana objectのみ影響(katakana objectはscript境界で正しくsegment)。`Xに object verb`は日本語で最高頻度の自然形なので被害大。
+
+root fixはparser internalsの深いrestructure必要のため、guard採用: 不変条件「time wordはcanonical surfaceで`を`の後ろに来ない」(正規order=time+object+を+verb)でscramble検出しhonest-None化。`末に`fragmentは分割signature。parse_event_writeをwrapper化し全call site一括適用。corruption入力は全てhonest-None、正解parse(katakana object/movement/companions)は無傷確認。coverage lossはあるが嘘よりマシ——root fixはdesign級backlogに記録。
+
+**pin lesson 26**: battery261がgame1487 regression検出——初版invariant「time wordは`を`の後ろに来ない」は過剰で、money-receive frameのcanonical orderはobject+を+time+に+verb(`10万円のボーナスを年末にもらった`)が正規形だった。canonical orderはframe種別で非一様——guard設計は複数frame familyのsurface sample必須。`を末に`fragmentのみにnarrowingし両立。なお`月末にそば食べた`→`そばを月末に食べた`は完全truthful surfaceでecho/query両方正しいことを確認——canonical order非対称だが情報完全なので許容。
+
+## scan 1297-1299: seasonal write/giving/週末resolution vein
+
+- scan 1297: holiday-time write coverage gap発見→#1503のmajor corruption特定に繋がった(上記)
+- scan 1298: giving/direction vein(`母にプレゼントあげた`/`父から本もらった`/`友達に本貸した`)は全てclean——canonical reorderでrecipient保持、query echo正解
+- scan 1299: `週末に泳いだ`→surface`今週末泳いだ`は週境界で日付ずれの可能性(月曜writeで直近週末=先週だが今週末表記)——ただしverification queryは両方can't-answerでfalse echoなし。週末machineryはpin-dense(game717家族)なのでdefer、要慎重解析backlog
+
+## scan 1290-1295: meta-conversation/calendar/count/reason/capability vein
+
+- scan 1290: `ありがとう`/`お疲れ` greeting正解、`泳いだの覚えてる？`recall正解。`そうなの？`/`覚えてる？`は#1499でclosure。bare`教えて`/`話して`は内容指定なしvague command——honest can't-answerで正しい設計境界
+- scan 1291: 曜日クエリ正解群、`今日何日？`系は#1500でclosure。preference比較(`どっちが好き？`)はhonest can't-answer——主語なし比較は設計上引き受け不能
+- scan 1292: `今何時？`は#1501でclosure。`何歳？`/`泳いだ時間は？`はattribute category synonym問題——`25歳`aspectに`年齢`/`何歳`文字列が含まれない構造的gap、inverse lookup设计境界として記録(defer)
+- scan 1293: `何回泳いだ？`はcount semantics未実装でechoのみ(嘘ではないが回答でない)——documented boundary。canonical denial/はじめてwrite正解確認
+- scan 1294: reason query(`なんで`)はecho半truthful——因果記憶はdesign級。suggestion/capability(`泳げる？`)はhonest can't-answer正しい境界、capability write無害確認(junk store なし)
+
 ## scan 1288: 年末登録の試行とrevert——range恣意性の判断確認
 
 正月成功パターンの年末適用を試行したが全revert——**range恣意性のtruthful精度問題は本物**: 正月は三が日(Jan1-3)の文化的固定rangeがdefensibleだが、年末に同等の固定rangeは無い(12/25-31?28-31?——選択が恣意)。range無し登録はplan開通に無意味(classification machineryがrange依存)で、behavior churnのみ発生。defer判断の正しさを実証確認。過去形はgenericに-formで既coverage(`年末に実家に帰った`動作)——残gapはplanのみで、truthful精度を犠牲にする価値は無い。

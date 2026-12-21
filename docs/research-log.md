@@ -16018,7 +16018,7 @@ scan 1315の残件——write側はbare週末をtense-directed解決するがque
 
 scan 1316でmonth-time familyの複合問題発見:
 1. **`12月そば食べた`→junk topic`12月そば` corruption**——#1511でguard(month-digit先頭topic=抽出失敗signatureでhonest-None化)
-2. year/month-scope inventory(`今年何した？`)のfalse denial——月date eventが年scopeに集約されない。**coverage設計問題としてbacklog**(memory-led computation pattern適用候補だがmulti-hour arc)
+2. year/month-scope inventory(`今年何した？`)のfalse denial——**root cause完全特定**: month-precision eventはstore時にdate/range両方未登録。store machinery自体はrange対応済み(write_dateなしならtime_range(prefix)をEVENT_RANGE_KEY登録)だが、(a)`event_time_prefix('1月に泳いだ')`が空(bare monthはEVENT_TIME_PATTERN未登場)、(b)`time_range('1月')`None——の2層欠損。time_range('今年')/('今月')は存在するのでscope側はready。実装方針: bare monthのEVENT_TIME_PATTERN登録+directional year解決+time_range月span——blast radius大きくpin-denseのため専arc扱いでbacklog
 3. `12月にそば食べた`→`そばを12月に食べた`mid-surface——bare monthがEVENT_TIME_PATTERN未登録でretry不能。truthful surfaceなので許容、登録arc backlog
 4. wh-inventory by month(`1月に何した？`)はhonest coverage gap
 

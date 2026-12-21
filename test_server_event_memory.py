@@ -16057,6 +16057,22 @@ game1526_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1526_saved)
 
+import copy as _copy1527
+game1527_saved = _copy1527.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("12月にそば食べた")
+game1527_food = post("12月に何食べた？")
+srv.experience_index.clear()
+post("12月にそば食べた")
+post("12月に映画を見た")
+game1527_multi = post("12月に何した？")
+game1527_ok = all((
+    "そば" in game1527_food,
+    "そば" in game1527_multi and "映画" in game1527_multi,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1527_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27857,6 +27873,7 @@ result = {
     "game1524_span_containment_truthful_ok": game1524_ok,
     "game1525_span_paths_completion_ok": game1525_ok,
     "game1526_month_listing_inventory_ok": game1526_ok,
+    "game1527_month_food_multi_inventory_ok": game1527_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

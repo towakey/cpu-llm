@@ -16479,7 +16479,7 @@ def parse_time_query(content):
     # outside EVENT_TIME_PATTERN (write-side month-fusion pin), but the listing question is
     # unambiguous — the time word IS the literal month. range resolution is exact (the user
     # named the month), so the inventory machinery consumes it unchanged downstream
-    month_listing = re.fullmatch(r"([0-9]{1,2})月(?:に)?(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった)(?:の|っけ)?(?:か)?？", content)
+    month_listing = re.fullmatch(r"([0-9]{1,2})月(?:に)?(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった|食べた|食べました|食べてた|飲んだ|飲みました|買った|買いました)(?:の|っけ)?(?:か)?？", content)
     if month_listing:
         return month_listing.group(1) + "月", False
     daypart = r"(?:の(?:朝|昼|夜|夕方|晩))?"

@@ -16437,6 +16437,10 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 **効果**: `12月に何した？`でmonth memory+dated memory両方inventory到達、`11月に何した？`truthful denial、`N月の経験はまだ覚えていません`のnatural reply。time_range additive変更(従来None返却inputのみに効く)で既存caller無影響のはず——battery検証
 
+### experiment #1527 (2026-12-21): month food-inventory+multi-event確認
+
+month_listing regexにfood/purchase動詞(食べた/飲んだ/買った系)追加——`12月に何食べた？`開通。multi-event inventory確認(月/日両方で複数event列挙正常)。scan1345-1346の`12月に映画も見た`不storeは**honest rejection**(write-ack lying無し——も+月fusionはpin-dense additive設計境界)と確認しdocumented
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

@@ -16546,6 +16546,10 @@ scan1409で**write-ack lying corruption**発見: `正月の2日に箱根駅伝�
 
 `年末休みに掃除した`——`年末`silent dropで`休みに掃除した`partial-mangled surface(weakening方向だが不自然)——年末pin-dense領域でdefer。`お正月休みに帰った`はmovement misparse(topic`お正月休み`)でmarginal shape defer。`元日の夜に`等のdaypart genitiveはdrop(weakening truthful許容)
 
+### experiment #1548 (2026-12-21): 正月の間 composite closure
+
+#1547と同residue-scramble class: `正月の間に映画を見た`→`正月映画をの間に見た`corruption。`正月の間`は正月と同一span(exact meaning、strengthening無し)でcanonical rewrite closure
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

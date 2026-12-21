@@ -16264,6 +16264,9 @@ game1547_ok = all((
     game1547_mochi == ("餅", "1月3日餅を食べた"),
     game1547_plain is not None and game1547_plain[0] == "実家",
 ))
+
+game1548_aida = srv.parse_event_write("正月の間に映画を見た")
+game1548_ok = game1548_aida == ("映画", "正月映画を見た")
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28088,6 +28091,7 @@ result = {
     "game1545b_week_inception_ok": game1545b_ok,
     "game1546_ganjitsu_countdown_ok": game1546_ok,
     "game1547_shogatsu_day_composite_ok": game1547_ok,
+    "game1548_shogatsu_no_aida_ok": game1548_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

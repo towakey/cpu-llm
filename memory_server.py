@@ -2764,6 +2764,42 @@ def weekend_date_query_answer(content):
 DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
 
 
+TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと何日(?:ですか)?[?？]?$")
+def topic_days_until_query_answer(content):
+    # memory-led countdown (`旅行まであと何日？`): the explicit-date variant is pure calendar
+    # arithmetic; this variant resolves the target date from a future plan memory first —
+    # exact arithmetic over a truthfully stored memory, never inference. past events are
+    # excluded: a countdown only exists for the future
+    match = TOPIC_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    if re.search(r"週末|月|曜", topic) or topic in ("何", "なに"):
+        return None
+    future_events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and event_is_future(event) and topic in event]
+    dates = sorted({d for event in future_events for d in stored_event_dates(event) if d > current_date().isoformat()})
+    if not dates:
+        return None
+    days = (date.fromisoformat(dates[0]) - current_date()).days
+    return topic + "まであと" + str(days) + "日です。"
+
+TOPIC_WEEKDAY_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は|の)何曜日(?:ですか)?[?？]?$")
+def topic_weekday_query_answer(content):
+    # memory-led weekday (`旅行は何曜日？`): resolves the date from a stored memory then
+    # pure calendar arithmetic — truthful by construction like the countdown variant (#1474)
+    match = TOPIC_WEEKDAY_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    topic = match.group("topic")
+    if re.search(r"週末|月|曜", topic) or topic in ("何", "なに", "今日", "明日", "昨日", "明後日", "一昨日"):
+        return None
+    events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and topic in event]
+    dates = sorted({d for event in events for d in stored_event_dates(event)})
+    if not dates:
+        return None
+    weekday = JAPANESE_WEEKDAYS[date.fromisoformat(dates[-1]).weekday()]
+    return topic + "は" + weekday + "曜日です。"
+
 def days_until_query_answer(content):
     # pure calendar arithmetic: no memory access, so the answer is exact by construction
     match = DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
@@ -17229,6 +17265,10 @@ class Handler(BaseHTTPRequestHandler):
                         if inv_wh:
                             wh = inv_wh.group("wh")
                             c = wh + ("で" if wh == "どこ" else "に" if wh == "何時" else "") + inv_wh.group("body") + "？"
+                        # recency-superlative when-query (`最後に泳いだのいつ？`): 最後に only
+                        # emphasizes recency and retrieval already returns the latest matching
+                        # memory — strip it to the plain のいつ shape; truthful by construction
+                        c = re.sub(r"^最後に(?=[^?？]{1,15}の(?:は)?いつ)", "", c)
                         # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
                         # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
                         nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)
@@ -17245,7 +17285,7 @@ class Handler(BaseHTTPRequestHandler):
                         # weekday-date queries (`今週の月曜日は何日？`) have their own computing
                         # handler (WEEKDAY_DATE_QUERY_RE) — rewriting them to いつ-queries strands
                         # them into fact denials (battery135 regression)
-                        if naninichi and "曜日" not in naninichi.group("topic"):
+                        if naninichi and "曜日" not in naninichi.group("topic") and "あと" not in naninichi.group("topic"):
                             c = naninichi.group("topic") + "はいつ？"
                         # past-attributive experience queries (`泳いだの経験は？`/`泳いだ経験は？`) —
                         # the retrieval machinery keys on stem+の+経験, so the natural past-attributive
@@ -17352,7 +17392,7 @@ class Handler(BaseHTTPRequestHandler):
                                     fv_answer = "いいえ。好きなものです。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

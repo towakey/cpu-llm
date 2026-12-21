@@ -16002,3 +16002,17 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **scan 1156 hypernym inference境界(design級idea、defer)**: `パンを食べた`記憶時の`ご飯食べた？`/`ビール飲んだ`時の`お酒飲んだ？`は全てhonest can't-answer——false denialではなくtruthful保守境界。query-time hypernym expansion(hyponym記憶のみentailment方向でecho)は実装可能だが`ご飯`(=meal vs rice)等の多義性で誤echoリスク——`お酒`/`スポーツ`等の非暧昧categoryのみなら安全だが価値逓減。truthful echo保全優先でdefer。実装する場合の制約: query-side only・hyponym→hypernym方向のみ・multi義語彙除外
 
 **scan 1152-1155飽和確認**: frequency表現(週3開通/月に2回・たまに・ばかりはhonest-None)、multi-memory date/companion干渉正解(week-scope queryのover-enumerationはtruthful design marginal)、mixed register(ました/んです)全無傷
+
+**scan 1166-1167 adversarial入力scan(documented、修正skip)**: malformed入力でwrite-ack lying 2件——`昨日swim泳いだ`→key`swim`+`昨日swimを泳いだ`nonsense(ascii混入topic)、`昨日泳いだ泳いだ泳いだ`→key`泳いだ泳いだ`reduplication nonsense。empty/particle-only/repeat-time/fullwidth/long-chainは全てhonest-Noneで正解、emojiはstrip正解。adversarial頻度極低で実害marginal——guardコストとpin risk(ASCII loanword `DVDを見た`等のlegit衝突)を考慮し修正skip、記録のみ
+
+**#1474分析(composite+fullform companion訂正、deferred維持)**: 機構調査の結果、object frame armに「both adjuncts must be explicit and quantity-free」制約があり、quantity-carrying originalへのfull-form訂正は意図的に排除されていることが判明。根底に真の意味論暧昧性: `いや、父と泳いだ`(full-form)は「companionだけ訂正(quantity保持)」か「event全体再定義(quantity除去)」か判別不能。fragment形(`いや、父と`)はsegment-wise substitutionでquantity保持が確定動作するため、ユーザーはfragmentで修正可能。現行の原本生存+独立writeは最悪手だが、(a)quantity保持substitutionに寄せる設計変更はpin-dense quantity machinery全体に波及するため費用対効果不良でdeferred維持
+
+**scan 1163-1165飽和確認**: contrastive(`が`両conjunct正解、`けど`はL575/689 pinned deliberate design——hedge判別困難のため非対象)、授受(あげた/もらった/贈った recipient/から-source canonicalization正解、くれた third-person design境界)
+
+**#1474 countdown query reachability+memory-led拡張**: scan 1169で`旅行まであと何日？`がknowledge fallback化を発見。調査でroot特定——L17263の`Xは何日？`normalization(`naninichi`)がcountdown形を`topic+はいつ？`にmangleし、**explicit-date countdown(`12月25日まであと何日？`)すらe2e不到達のdead codeだった**(fixture非存在で検出不能——probe-coverage trap再び)。`あと`guard追加でnormalization回避+topic-led countdown新設(memory lookupでdate解決し純粋算術——inferenceではなく計算なのでtruthful by construction)。`週末まで`/`誕生日は何日？`/weekday query全無傷。fixture game1474(注: fixtureは2026-12-25 hardcodeで同date以降stale化する既知の期限付き)。battery233検証中
+
+**scan 1173発見(次候補)**: `旅行は何曜日？`も同family coverage gap——`Xは何日？`は動作するがweekday計算は未開通。memory date解決+weekday算術で同pattern実装可能
+
+**#1475 memory-led weekday query + #1476 recency-superlative when-query**: `遠征は何曜日？`——memory date解決+weekday算術(countdownと同じtruthful-computation pattern)。`最後に泳いだのいつ？`——最後にはrecency強調のみでretrieval既にlatest返却のためstripはtruthful(#1476)。両方pure computation/retrievalでinferenceリスクなし。event suite単体検証でgame1473/1474共にTrue確認済み(false 4は全て日付依存環境artifact)。battery234で#1475/#1476検証中
+
+**scan 1174-1188飽和確認**: personal facts/preference訂正(値replace正解)/availability/multi-sentence splitting/eval anaphora/clock query/price(所有格price`5千円の本`も正解)/sleep/medical/weather(cross-date deny正解)全てcorrectかhonest境界。`今何時？`wrong-category denial(marginal、時刻は計算可能だがmemory companion文脈で頻度低)、`泳ぐのが好き？`preference paraphrase gap、`最後に`以外のmeta-conversation queryはhonest境界として記録

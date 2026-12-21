@@ -15372,6 +15372,28 @@ game1473_ok = all((
     srv.parse_event_write("母とやっと泳いだ") is not None,
 ))
 
+post("12月25日に遠征する予定")
+game1474_topic_countdown = post("遠征まであと何日？")
+game1474_explicit = post("12月25日まであと何日？")
+game1474_weekend = post("週末まであと何日？")
+import datetime as _dt1474
+game1474_days = (_dt1474.date(2026, 12, 25) - _dt1474.date.today()).days
+game1474_ok = all((
+    game1474_topic_countdown == "遠征まであと" + str(game1474_days) + "日です。",
+    game1474_explicit == "12月25日まであと" + str(game1474_days) + "日です。",
+    game1474_weekend.startswith("週末まであと"),
+    "あと何日" not in game1474_topic_countdown,
+))
+
+post("12月25日に遠征する予定")
+game1475_weekday = post("遠征は何曜日？")
+import datetime as _dt1475
+game1475_wd = "月火水木金土日"[_dt1475.date(2026, 12, 25).weekday()]
+post("3日前に泳いだ")
+game1476_saigo = post("最後に泳いだのいつ？")
+game1475_ok = game1475_weekday == "遠征は" + game1475_wd + "曜日です。"
+game1476_ok = "泳いだ" in game1476_saigo and "知りません" not in game1476_saigo
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27122,6 +27144,9 @@ result = {
     "game1469_desire_aspect_adverb_ok": game1469_ok,
     "game1470_year_scope_range_ok": game1470_ok,
     "game1473_person_listing_particle_ok": game1473_ok,
+    "game1474_countdown_query_ok": game1474_ok,
+    "game1475_memory_weekday_ok": game1475_ok,
+    "game1476_saigo_when_query_ok": game1476_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

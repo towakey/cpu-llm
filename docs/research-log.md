@@ -15853,6 +15853,12 @@ scan 1243-1244で発見したsystematic corruption: composite time word+ごろ/�
 
 検証: game886 pin(`月末払った`→None)・年末片付けcompound両方維持、月末ごろ/先週末ごろ/年末ごろはtruthful verbatim surfaceでwrite/echo開通。`週末ごろ`はweekend machineryと衝突しhonest-None維持(記録)、`先週の末`のの-compound形は低頻度で非対応。
 
+## scan 1248-1253: cooking/transport/temporal-coherence/polite/misc — presence stative boundary再確認
+
+- cooking/transport/polite register/temporal coherence(countdown日付進行追従5日→3日、いつぶり3日ぶり正確)全correct
+- `昨日家にいた`/`昨日会社にいた` presence stative全形parse None——高頻度familyだが**pinned deliberate design境界と確認**: research-log #798でexistence-duration write-side reject明記、`あります/います`standalone vague/existence contract(#1001系)、existence-negative frame×negative stem pin-dense機構(L8962)——coverage化はexistence architecture全体の設計変更級でdefer確定。honest-Noneは設計通り
+- `明日の夕方ごろ帰る予定`等のcomposite approximate plan timeはcoverage gap(honest)
+
 ## scan 1230-1237: verb coverage batch + query ordering + commerce — 飽和最終確認
 
 - intransitive 10/10、object verb 8/10 roundtrip正解——残りはverb-reverse closed lexicon境界の低頻度語(むしった/編んだ)でhonest-None

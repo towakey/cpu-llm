@@ -15866,6 +15866,21 @@ game1509_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1509_saved)
 
+import copy as _copy1510
+game1510_saved = _copy1510.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("週末にそば食べた")
+game1510_w1 = post("週末にそば食べた？")
+game1510_w2 = post("週末何した？")
+game1510_pin = post("週末まであと何日？")
+game1510_ok = all((
+    game1510_w1 == "先週末そばを食べた。",
+    game1510_w2 == "先週末そばを食べた。",
+    "あと" in game1510_pin and "日です" in game1510_pin,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1510_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27650,6 +27665,7 @@ result = {
     "game1507_christmas_registration_ok": game1507_ok,
     "game1508_holiday_verification_ok": game1508_ok,
     "game1509_query_time_ni_strip_ok": game1509_ok,
+    "game1510_bare_weekend_query_ok": game1510_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

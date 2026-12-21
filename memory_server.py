@@ -17504,6 +17504,13 @@ class Handler(BaseHTTPRequestHandler):
                         # fact verification) require it intact, and bare `泳いだっけ` owes its query
                         # shape to it — stripping inverts recall into a write (pinned class, battery127)
                         c = re.sub(r"(?<!だ)(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        # bare-週末 query resolution (`週末にそば食べた？`/`週末何した？`): the write
+                        # side resolves bare 週末 tense-directed, but queries never did — the most
+                        # natural weekend question shape couldn't reach memories stored under
+                        # 先週末/今週末. query-only application is safe by construction: a wrong
+                        # resolution degrades to honest-None, never a false echo
+                        if c.startswith("週末"):
+                            c = resolve_bare_weekend(c)
                         # query-side time+に strip (`正月に実家帰る？`): write canonicalization drops
                         # the particle (`正月実家に帰る予定`), so a に-marked verification query
                         # false-denied the existing memory — same mismatch family as the holiday

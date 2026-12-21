@@ -16010,6 +16010,10 @@ probe1507cで**pre-existing uniform class**発見——write側がfixed holiday�
 
 scan 1315発見——#1508と同family: write canonicalizationはparticle dropするのにquery側がに-markedだとverification false denial。query chainでEVENT_TIME_WORDS+にをstrip(digit-dateはpinned workingで除外、relative-timeも除外)。`週末にそば食べた？`はbare週末未登録のpre-existing gapで別件(documented backlog整合)。
 
+## 実験 #1510: bare-週末 query resolution(`週末何した？`/`週末にそば食べた？`)
+
+scan 1315の残件——write側はbare週末をtense-directed解決するがquery側は未解決で、最も自然な週末question shapeがmemoryに到達不能だった。query-only適用は安全設計(誤解決でもhonest-Noneに留まりfalse echoなし)。countdown pin無傷。bare-adjacent(`週末そば食べた？`)はwrite-side backlog整合で残件。
+
 ## scan 1311-1314: composition/multi-sentence/recent-time vein
 
 - #1506新coverageのcomposition検証——object replacement訂正(`いや、うどん食べた`)が正しくrekey compose。cancellation dual echo(`そば食べてない`非訂正形)はnegative-parity設計整合のhonest表現

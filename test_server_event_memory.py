@@ -15600,6 +15600,24 @@ game1490_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1490_saved)
 
+import copy as _copy1491
+game1491_saved = _copy1491.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("正月に実家に帰る予定")
+game1491_verify = post("正月実家帰る？")
+game1491_inv = post("予定ある？")
+post("やっぱり帰れなくなった")
+game1491_cancel = post("正月実家帰る？")
+game1491_ok = all((
+    game1491_verify == "はい。正月実家に帰る予定。",
+    game1491_inv == "正月実家に帰る予定。",
+    "覚えていません" in game1491_cancel,
+    srv.parse_event_write("正月実家帰った") == ("実家", "正月実家に帰った"),
+    srv.parse_event_write("お正月に帰る予定") == ("帰り", "お正月帰る予定"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1491_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27367,6 +27385,7 @@ result = {
     "game1488_vague_time_redating_ok": game1488_ok,
     "game1489_countdown_variants_ok": game1489_ok,
     "game1490_day_when_query_ok": game1490_ok,
+    "game1491_shogatsu_plan_ok": game1491_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

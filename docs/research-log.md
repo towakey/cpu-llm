@@ -15901,6 +15901,15 @@ scan 1271(marginal queue処理)——`泳いだ日いつ？`が全文字列をga
 
 修正: query rewrite`Xた日いつ`→`Xたのいつ`——同じ質問の表層variant。probe-coverage trap再発を正直記録: 初版は`た`のみでgodan だ-ending(`泳いだ`/`読んだ`)を見落とし——probeがichidan 見ただけeuphony-class差で偽greenするところだった(pin lesson: euphony-class両方でprobe必須の再確認)。`た|だ`alternationでclosure。
 
+## 実験 #1491: 正月 plan coverage——verbatim fuzzy plan machinery generalize
+
+#1485でdeferした`正月に帰る予定`plan coverageをclosure。**truthful設計維持**: surfaceはverbatim`正月実家に帰る予定`——1月1日へのstrengthening resolution無し。実装3要素:
+1. time_range正月追加——三が日(Jan 1-3)range、tense-directed year inference(Jan 1-3期間中は当年、以降は来年)
+2. is_future_write_time classification tuple追加——range-end>=todayでfuture判定
+3. **directional-ambiguity exemption**——`正月実家帰った`past writeがstrict-future rejectionに突破されたpin regressionをprobe検出。bare weekdayと同型のdirectional ambiguity(`正月`はpast writeではLAST正月、planではcoming)——tense-directed exemption追加(bare weekday exemptionのcommentと同根拠)
+
+verification/inventory/cancellation全compose。countdown(`実家まであと何日？`)は週末planと完全同型のgarbage-topic denial——**pre-existing fuzzy-plan countdown境界で新規lying class非**(`来週末`planで同一挙動をparity確認)。fuzzy-plan countdown coverageは将来のuniform design item。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

@@ -3485,6 +3485,12 @@ def is_strictly_future_write_time(time_word):
     # circularly rejects coherent past writes (#678 ni_drop had the same bug pointwise)
     if re.fullmatch(r"[月火水木金土日]曜日?(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))?(?:に|は)?", (time_word or "").strip()):
         return False
+    # 正月 is directionally ambiguous exactly like a bare weekday: inside a past write it
+    # means LAST 正月 (`正月実家帰った`), inside a plan the coming one — tense-directed,
+    # so it is never STRICTLY future (#1491; the classification tuple entry owns the
+    # plan-side reading, this exemption owns the past side)
+    if canonical_time_word((time_word or "").strip().rstrip("には")) in ("正月", "お正月"):
+        return False
     return is_future_write_time(time_word)
 
 
@@ -3498,7 +3504,7 @@ def is_future_write_time(time_word):
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
         return True
-    if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月"):
+    if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月", "正月", "お正月"):
         target_range = time_range(canonical_time)
         return target_range is not None and target_range[1] >= current_date().isoformat()
     # explicit-past compounds canonicalize to absolutes whose year inference would otherwise
@@ -14299,6 +14305,13 @@ def time_range(time_word):
         # answers carry exact date surfaces, so the response content stays truthful even though
         # the selection window is a convention. upgrade: user-calibrated range from usage logs
         return ((today - timedelta(days=6)).isoformat(), today.isoformat())
+    if time_word in ("正月", "お正月"):
+        # 正月 = the first three days of January (三が日). during Jan 1-3 the reference is
+        # the current one; any later date in the year refers to the coming year
+        year = today.year + 1
+        if today.month == 1 and today.day <= 3:
+            year = today.year
+        return (date(year, 1, 1).isoformat(), date(year, 1, 3).isoformat())
     if time_word == "先週":
         week_start = today - timedelta(days=today.weekday() + 7)
         return (week_start.isoformat(), (week_start + timedelta(days=6)).isoformat())

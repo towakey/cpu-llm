@@ -16665,6 +16665,21 @@ game1591_ok = all((
     game1591_hon_ctrl == ("本", "本読みたい"),
     game1591_kaeri == ("帰り", "帰りたい"),
 ))
+game1592_hira_obj = srv.parse_event_write("ほんをよまなきゃ")
+game1592_kanji_ctrl = srv.parse_event_write("本を読まなきゃ")
+game1592_fused = srv.parse_event_write("べんきょうしなきゃ")
+game1592_fused_ctrl = srv.parse_event_write("勉強しなきゃ")
+game1592_double = srv.parse_event_write("けーきをたべなきゃ")
+game1592_dest = srv.parse_event_write("しごとにいかなきゃ")
+# fused-stem guard: べんきょうしなきゃ must not split object=べんきょう+stem=し
+game1592_ok = all((
+    game1592_hira_obj == ("本", "本を読まなきゃ"),
+    game1592_kanji_ctrl == ("本", "本を読まなきゃ"),
+    game1592_fused == ("勉強", "勉強しなきゃ"),
+    game1592_fused_ctrl == ("勉強", "勉強しなきゃ"),
+    game1592_double == ("ケーキ", "ケーキを食べなきゃ"),
+    game1592_dest == ("仕事", "仕事に行かなきゃ"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28537,6 +28552,7 @@ result = {
     "game1588_topic_lexicon_batch2_ok": game1588_ok,
     "game1590_companion_orthography_ok": game1590_ok,
     "game1591_desire_hiragana_ok": game1591_ok,
+    "game1592_nakya_hiragana_ok": game1592_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

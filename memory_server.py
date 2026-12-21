@@ -7342,17 +7342,50 @@ def _parse_event_write_impl(content):
         # fire before まで, and the frame itself accepts the bare weekday here
         r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?:までに|まで)?[、は]?)?"
         r"(?:(?P<object>[^をはがにへ？\s、。]{1,15}?)(?P<particle>を|に|へ)?)?"
-        r"(?P<stem>買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら|歩か|休ま|笑わ|泣か|働か|座ら|立た|遊ば)(?:なきゃ|ないと|ないといけない)(?:。|$)",
+        r"(?P<stem>かわ|いか|かか|よま|のま|かえら|ださ|たべ|ね|おき|およが|はしら|はなさ|つくら|あらわ|せんたくし|おくら|きゃんせるし|べんきょうし|よやくし|かくにんし|そうじし|じゅんびし|れんらくし|へんじし|でんわし|ていしゅつし|やら|かえさ|はらわ|とら|あるか|やすま|わらわ|なか|はたらか|すわら|たた|あそば|買わ|行か|書か|読ま|飲ま|帰ら|出さ|食べ|寝|起き|泳が|走ら|話さ|作ら|洗わ|洗濯し|送ら|キャンセルし|し|勉強し|予約し|確認し|掃除し|準備し|連絡し|返事し|電話し|提出し|やら|返さ|払わ|取ら|歩か|休ま|笑わ|泣か|働か|座ら|立た|遊ば)(?:なきゃ|ないと|ないといけない)(?:。|$)",
         normalized,
     )
     if nakya:
+        # hiragana negative-stem canonicalization — same meaning-preserving standardization
+        # as the desire frame: `ほんをよまなきゃ` stores/echoes `本を読まなきゃ`. canonicalize
+        # the stem BEFORE any lookup so the kanji-keyed maps below keep working unchanged
+        NAKYA_STEM_ORTHOGRAPHY = {
+            "かわ": "買わ", "いか": "行か", "かか": "書か", "よま": "読ま", "のま": "飲ま",
+            "かえら": "帰ら", "ださ": "出さ", "たべ": "食べ", "ね": "寝", "おき": "起き",
+            "およが": "泳が", "はしら": "走ら", "はなさ": "話さ", "つくら": "作ら", "あらわ": "洗わ",
+            "せんたくし": "洗濯し", "おくら": "送ら", "きゃんせるし": "キャンセルし",
+            "べんきょうし": "勉強し", "よやくし": "予約し", "かくにんし": "確認し", "そうじし": "掃除し",
+            "じゅんびし": "準備し", "れんらくし": "連絡し", "へんじし": "返事し", "でんわし": "電話し",
+            "ていしゅつし": "提出し", "かえさ": "返さ", "はらわ": "払わ", "とら": "取ら",
+            "あるか": "歩か", "やすま": "休ま", "わらわ": "笑わ", "なか": "泣か", "はたらか": "働か",
+            "すわら": "座ら", "たた": "立た", "あそば": "遊ば",
+        }
+        _nk_stem = nakya.group("stem")
+        # fused-stem reparse — same collision class as the desire frame: `べんきょうしなきゃ`
+        # non-greedily parses object=`べんきょう`+stem=`し`; object+stem concatenated back into
+        # a valid stem means the whole capture is the bare stem
+        _nk_obj_pre = nakya.group("object")
+        _nk_fused = None
+        if _nk_obj_pre is not None and nakya.group("particle") is None and _nk_obj_pre + _nk_stem in tuple(NAKYA_STEM_ORTHOGRAPHY.values()) + tuple(NAKYA_STEM_ORTHOGRAPHY.keys()) + ("し",):
+            _nk_fused = _nk_obj_pre + _nk_stem
+            _nk_stem = _nk_fused
+        if _nk_stem in NAKYA_STEM_ORTHOGRAPHY:
+            _nk_kanji = NAKYA_STEM_ORTHOGRAPHY[_nk_stem]
+            for _ending in ("なきゃ", "ないといけない", "ないと"):
+                _tail = _nk_stem + _ending
+                if _tail in normalized:
+                    normalized = normalized.replace(_tail, _nk_kanji + _ending, 1)
+                    break
+            _nk_stem = _nk_kanji
         stem_topic = {"し": None, "勉強し": "勉強", "予約し": "予約", "確認し": "確認", "掃除し": "掃除", "洗濯し": "洗濯", "準備し": "準備", "食べ": None, "寝": None, "起き": None, "連絡し": "連絡", "返事し": "返事", "電話し": "電話", "提出し": "提出", "キャンセルし": "キャンセル"}
         # communication stems: the object is the target person, not the topic — the past frame
         # indexes `連絡した` under 連絡, so the obligation must too or retrieval splits in two
-        if nakya.group("stem") in ("連絡し", "返事し", "電話し"):
+        if _nk_stem in ("連絡し", "返事し", "電話し"):
             event = normalized
-            return stem_topic[nakya.group("stem")], event
+            return stem_topic[_nk_stem], event
         obj = nakya.group("object")
+        if _nk_fused is not None and obj is not None and obj + nakya.group("stem") == _nk_fused:
+            obj = None
         # emphasis/manner adverb fusion — same class as the desire frame: `絶対牛乳買わなきゃ`
         # binds `絶対牛乳` as the object, an unreachable non-word key while the write acks.
         # stripping first also unblocks the 起き/寝 guard (`早く寝なきゃ` was honest-None only
@@ -7416,10 +7449,10 @@ def _parse_event_write_impl(content):
         # intransitive stems (起き/寝) never take a に/を object: `明日早朝に起きなきゃ` binds
         # the daypart `早朝` as a garbage topic otherwise — a corruption, not an obligation.
         # honest unsupported beats a wrong memory; daypart+obligation coverage is deferred
-        if obj is not None and nakya.group("stem") in ("起き", "寝"):
+        if obj is not None and _nk_stem in ("起き", "寝"):
             return None
-        if obj is None and stem_topic.get(nakya.group("stem")):
-            obj = stem_topic[nakya.group("stem")]
+        if obj is None and stem_topic.get(_nk_stem):
+            obj = stem_topic[_nk_stem]
         if obj is None:
             # bare godan obligations (`明日泳がなきゃ`): the negative stem is a non-word —
             # indexing it (`泳が`) leaves the memory unreachable by any natural query while
@@ -7433,7 +7466,15 @@ def _parse_event_write_impl(content):
                 "買わ": "買い", "行か": "行き", "歩か": "歩き", "休ま": "休み", "笑わ": "笑い",
                 "泣か": "泣き", "働か": "働き", "座ら": "座り", "立た": "立ち", "遊ば": "遊び",
             }
-            obj = nakya_stem_topics.get(nakya.group("stem"), nakya.group("stem"))
+            obj = nakya_stem_topics.get(_nk_stem, _nk_stem)
+        # object topic orthography — same standardization as the desire frame; surface
+        # replacement fires only for a pure orthography difference (strip-derived differences
+        # are verbatim nuance — the x1/x2/x3 probe class)
+        _nk_raw_obj = nakya.group("object")
+        if obj is not None and obj != _nk_stem:
+            obj = EVENT_TOPIC_ORTHOGRAPHY.get(obj, obj)
+        if _nk_raw_obj is not None and obj == EVENT_TOPIC_ORTHOGRAPHY.get(_nk_raw_obj, _nk_raw_obj) and obj != _nk_raw_obj:
+            normalized = normalized.replace(_nk_raw_obj, obj, 1)
         return obj, normalized
     # future copula state `明日は休み(だ)` — a scheduled day-state, like the existence frame.
     # the topic lexicon is enumerated: unrestricted `XはY` matching would swallow general

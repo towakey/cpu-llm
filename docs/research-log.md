@@ -16775,3 +16775,7 @@ scan1641-1642発見: desire frame stem alternationがclosed kanji-lexiconで`ほ
 ### scan1645 backlog: desire object/stem index split (pre-existing, kanji同様)
 
 `本を読みたい`write後のbare stem query`読みたい？`はdenial——object-indexed desireはstem queryから到達不能。kanjiでも同じで#1591起因ではない構造gap。desire indexingの再設計要(stem+object dual-index化候補)。query側hhも同じdenialだがinversionなし(zero-sum分析: pre-patchで動作していた状態なし)
+
+### experiment #1592 (2026-12-21): nakya frame hiragana coverage closure
+
+desireと同型のclosed kanji-lexicon stem alternationをnakya frameでもclosure——`ほんをよまなきゃ`/`べんきょうしなきゃ`/`しごとにいかなきゃ`がhonest-Noneだった。negative a-stem hiragana 36個追加+NAKYA_STEM_ORTHOGRAPHY suffix-replace canonicalize(stem lookup前に適用しkanji-keyed既存map無変更)+object topic orthography(desire同型の純粋orthography差異限定surface replace)。fused-stem collisionガードも同型(`べんきょうしなきゃ`がobject=`べんきょう`+stem=`し`に分裂する問題——連結がvalid stemならbare stem扱い)。e2e compose確認: hh write→kk/hh query echo canonical、inventory`何かやることある？`到達。**残留**: `はやくねなきゃ`(manner+ひらがな裸stem)None——aspect strip listに早く系なし(marginal)。`ぎゅうにゅうかわなきゃ`はに-containing charset問題(えいが-classと同じ構造課題)

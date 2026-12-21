@@ -3744,9 +3744,13 @@ def negative_write_time(match):
     # about `12月15日` is coherent — time_target_date resolves year-less dates past-directed,
     # so the day-precision validation below stays authoritative. year-specified future
     # dates keep the strict rejection (scan 849 gap)
-    if is_strictly_future_write_time(raw_time) and not re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日(?:に|は)?", raw_time):
+    # fixed-holiday words (元日/クリスマス) canonicalize to year-less digit dates — the same
+    # day-precision class the exemption below covers. checking only the raw form rejected
+    # coherent past negatives (`元日に初詣に行かなかった`) while the digit twin parsed
+    canonical_check = canonical_time_word(raw_time)
+    if is_strictly_future_write_time(raw_time) and not re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日(?:に|は)?", raw_time) and not re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日に?", canonical_check):
         return None
-    time_word = canonical_time_word(raw_time)
+    time_word = canonical_check
     # standalone negative memory is exact only for day-precision past references.
     # vague ranges and future/habitual negatives need status semantics, not a simple event surface
     if time_target_date(time_word) is None:

@@ -16558,6 +16558,14 @@ scan1412: `正月に何した？`がlast-正月 memory(`正月に初詣に行っ
 
 scan1416/1417のcoverage gap closure: `正月はあと何日？`(は-variant)、`あとどれくらい/どのくらい`(何日省略fuzz)、`だっけ`recall variant、`大晦日まで何日？`(あと省略)、`今年もあと何日？`(年末countdown、pure calendar)。regex罠正直記録: `あと?`は`と`のみoptional化——`(?:あと)?`必須。正月span回答はvariant問わずrange-span truthful(`あと11〜13日`)維持
 
+### scan1420 defer記録 (2026-12-21): chain-write holiday digit rewrite未適用
+
+`元日に家族と初詣に行って餅を食べた`chain writeはtime word`元日`がverbatim保持(digit rewrite未通過)でdate resolution無し——month inventory gap。echoはtruthful、chain+holiday組合せはmoderate-low頻度でdefer
+
+### experiment #1551 (2026-12-21): holiday negative write closure——strict-future gate canonical-aware化
+
+scan1422: `元日に初詣に行かなかった`がhonest-None——negative writeのstrict-future gateがraw wordで判定し、fixed-holidayをforward inferenceでrejectしていた。digit twin(`1月1日に…行かなかった`)はparseする非対称。canonical digit同等扱いでexempt——fixed-holidayはbare weekday同型のdirectional ambiguityでpast-negative writeはmost-recent occurrence意味論。`正月に…なかった`はrange語でday-precision原則通りcorrect reject維持、incoherent future-negativeもreject維持
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

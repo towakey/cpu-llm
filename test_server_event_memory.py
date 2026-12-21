@@ -16278,6 +16278,17 @@ game1550_ok = all((
     game1550_fuzz is not None and "〜" in game1550_fuzz,
     game1550_year is not None and game1550_year.startswith("今年もあと"),
 ))
+
+game1551_neg = srv.parse_event_write("元日に初詣に行かなかった")
+game1551_xmas = srv.parse_event_write("クリスマスにケーキを食べなかった")
+game1551_range = srv.parse_event_write("正月に実家に帰らなかった")
+game1551_incoherent = srv.parse_event_write("明日泳がなかった")
+game1551_ok = all((
+    game1551_neg == ("初詣", "1月1日初詣に行かなかった"),
+    game1551_xmas == ("ケーキ", "12月25日ケーキを食べなかった"),
+    game1551_range is None,
+    game1551_incoherent is None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28105,6 +28116,7 @@ result = {
     "game1548_shogatsu_no_aida_ok": game1548_ok,
     "game1549_past_query_backward_shift_ok": game1549_ok,
     "game1550_countdown_variants_ok": game1550_ok,
+    "game1551_holiday_negative_write_ok": game1551_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

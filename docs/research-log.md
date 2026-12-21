@@ -16422,6 +16422,15 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 **正直な残件**: span外memoryへのdenial(いいえ)生成はpin-dense negative machinery——can't-answer維持でhonest。movement/clause/bare pathのspan挿入は未実施(main 2 path優先、natural queryの大半カバー)
 
+### experiment #1525 (2026-12-21): span-query family completion——clause/movement/bare path
+
+#1524のmain 2 path(parts-less/parts)に続き、clause entailment/movement clause/bare intransitive pathへのpositive-only insertionでfamily completion。`今週計測館に行った？`/`今週泳いだ？`のnatural query全開通。positive-only設計(leniency pathなのでspan cover時のみTrue返却、非coverはfallthrough)で既存contract無傷
+
+### scan 1341-1343 (2026-12-21): seasonal/winter vein——ほぼclean、truthful境界確認
+
+**correct確認**: christmas compound verification(#1521 closure実働)、大晦日plan echo canonicalization、年賀状/おせち/大掃除/風邪/ストーブ write+query全compose
+**truthful境界(documented、fix対象外)**: (1)`クリスマスイブにケーキを食べた`→`362日前`——backward inference正動作(12/21時点でeve未到来のためlast year解釈はtruthful、rendering awkwardだが嘘ではない)。(2)bare undated write(`雪が降った`)に`今日雪降った？`can't-answer——date非保存はstrengthening回避のprincipled design(userが時を言っていないのに今日と推定するのはstrengthening)。**honest can't-answerはtruthful**。(3)`雪が積もってた`/`冬休み`coverage gap——honest、(4)plan object訂正`うどんにする`——design級documented
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

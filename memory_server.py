@@ -15557,6 +15557,8 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 clause_stored = stored_event_dates(event)
                 if clause_stored and clause_dates.intersection(clause_stored):
                     return True
+            if query_time_span_covers(clause_time, event):
+                return True
             if event_time_prefix(event) == clause_time:
                 return True
     # bare-verb te-chain entailment (scan 816 systematic misleading denial): a bare query
@@ -15592,7 +15594,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
             if bare_query_dates and bare_stored_dates:
                 bare_time_ok = bool(bare_query_dates.intersection(bare_stored_dates))
             elif bare_query_time:
-                bare_time_ok = event_time_prefix(event) == bare_query_time
+                bare_time_ok = event_time_prefix(event) == bare_query_time or bool(query_time_span_covers(bare_query_time, event))
         for bare_te in bare_te_forms:
             if bare_time_ok and re.search(re.escape(bare_te) + r"(?![" + TE_CHAIN_PROGRESSIVE_TAILS + r"])", bare_event_rest):
                 return True
@@ -15654,6 +15656,8 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 movement_stored = stored_event_dates(event)
                 if movement_stored and movement_dates.intersection(movement_stored):
                     return True
+            if query_time_span_covers(movement_time, event):
+                return True
             if event_time_prefix(event) == movement_time:
                 return True
     query_parts = movement_intransitive_chain_parts(topic, query_event) or activity_intransitive_chain_parts(topic, query_event) or suru_intransitive_chain_parts(topic, query_event) or semantic_event_action_parts(topic, query_event)

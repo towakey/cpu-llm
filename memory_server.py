@@ -5394,6 +5394,11 @@ def parse_event_write(content):
         # fragment (`を末に` — the 末 orphaned from 週末/月末 by mis-segmentation) is destruction
         if re.search(r"を末に", surface):
             result = None
+        # month-fusion guard: bare months are unregistered, so `12月そば食べた` fuses the month
+        # into the topic (`12月そば` — write-ack lying no query can reach). a leading digit-month
+        # topic is the signature; legitimate topics never start with one
+        if result is not None and re.match(r"^[0-9０-９]{1,2}月", str(result[0])):
+            result = None
     if result is not None:
         return result
     # time+に retry (#1503 root fix): hiragana objects after a time word's に mis-segmented

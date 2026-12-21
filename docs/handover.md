@@ -3,6 +3,23 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## arc: meta-conversation/calendar/seasonal closure(#1497-#1511、2026-12-21)
+
+scan 1289-1316に基づく4系統のclosure:
+
+**meta-conversation(#1497-#1499, #1504)**: discourse confirmation(`本当？`/`マジ？`/`そうなの？`/`覚えてる？`)とrepeat request(`もう一回`)をwrite-adjacent memory re-echoで truthful応答化。quotative confirmation(`泳いだって本当？`/`んだって？`)もrewriteでverification routing。hearsay writeはpin整合で正しくno-store。
+
+**calendar/clock self-knowledge(#1500-#1502)**: `今日何日？`/`今年何年？`/`今何時？`等systemが構造上知っている情報のfactual lying-by-denialをpure calendar arithmeticでclosure。fixed-holiday countdown(`クリスマスまであと何日？`)はabsolute_date_for_time中央resolverのholiday map。naninichi rewrite誤捕捉の2層root発見。
+
+**time+に scramble root fix(#1503/#1506)**: `週末にそば食べた`→`先週そばを末に食べた`garbage corruption(日本語最頻度形)をguardからroot fixへ。機構: digit-dateはtime pattern内でtrailingに消費、EVENT_TIME_WORDSは非消費——hiragana objectのstrandedに mis-segment。wrapper retry(original優先)でsurface churn皆無coverage化。pin lesson 26(canonical orderはframe非一様)/27(retryはpinned rejectionをresurrectしうる)。
+
+**seasonal closure(#1507-#1510)**: クリスマス/イブ registration(大晦日pattern——backward year inference`361日前`正解)+canonicalized-holiday verification(pre-existing uniform class)+query-side time+に strip+bare-週末 query resolution(`週末何した？`開通)。
+
+**month arc backlog**: year/month-scope inventory集約(`今年何した？`)、bare month登録、wh-inventory by month——coverage級。#1511でmonth-fusion junk topic(`12月そば`)はguard済み。
+
+bools 2411+、全battery FULL GREEN(環境baseline false 4のみ)、parse速度0.4-4.8ms CPU実用性維持。
+
+
 ## 2026-12-21 arc2 (#1491-#1495): fuzzy-range computation query完結
 
 - #1491 正月 verbatim fuzzy plan——time_range三が日+future classification+directional ambiguity exemption(bare weekday同型)。surfaceはverbatim、strengthening無し

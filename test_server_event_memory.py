@@ -15881,6 +15881,13 @@ game1510_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1510_saved)
 
+game1511_guard = srv.parse_event_write("12月そば食べた")
+game1511_keep = srv.parse_event_write("12月にそば食べた")
+game1511_ok = all((
+    game1511_guard is None,
+    game1511_keep == ("そば", "そばを12月に食べた"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27666,6 +27673,7 @@ result = {
     "game1508_holiday_verification_ok": game1508_ok,
     "game1509_query_time_ni_strip_ok": game1509_ok,
     "game1510_bare_weekend_query_ok": game1510_ok,
+    "game1511_month_fusion_guard_ok": game1511_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

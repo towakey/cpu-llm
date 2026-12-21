@@ -16014,6 +16014,16 @@ scan 1315発見——#1508と同family: write canonicalizationはparticle drop�
 
 scan 1315の残件——write側はbare週末をtense-directed解決するがquery側は未解決で、最も自然な週末question shapeがmemoryに到達不能だった。query-only適用は安全設計(誤解決でもhonest-Noneに留まりfalse echoなし)。countdown pin無傷。bare-adjacent(`週末そば食べた？`)はwrite-side backlog整合で残件。
 
+## scan 1316/probe1511+実験 #1511: month-time family——junk topic guard+arc backlog
+
+scan 1316でmonth-time familyの複合問題発見:
+1. **`12月そば食べた`→junk topic`12月そば` corruption**——#1511でguard(month-digit先頭topic=抽出失敗signatureでhonest-None化)
+2. year/month-scope inventory(`今年何した？`)のfalse denial——月date eventが年scopeに集約されない。**coverage設計問題としてbacklog**(memory-led computation pattern適用候補だがmulti-hour arc)
+3. `12月にそば食べた`→`そばを12月に食べた`mid-surface——bare monthがEVENT_TIME_PATTERN未登録でretry不能。truthful surfaceなので許容、登録arc backlog
+4. wh-inventory by month(`1月に何した？`)はhonest coverage gap
+
+直接verification(`1月に泳いだ？`/`12月にそば食べた？`)はecho正解——roundtrip自体は機能。
+
 ## scan 1311-1314: composition/multi-sentence/recent-time vein
 
 - #1506新coverageのcomposition検証——object replacement訂正(`いや、うどん食べた`)が正しくrekey compose。cancellation dual echo(`そば食べてない`非訂正形)はnegative-parity設計整合のhonest表現

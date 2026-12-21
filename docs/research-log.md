@@ -15845,6 +15845,16 @@ scan 1228で発見——computation query family最大のcoverage gap。birthday
 
 scan 1229で`泳いだの何日ぶり？`がhonest-None——`いつぶり`より自然度が高い変種。regex alternation wideningのみで開通(いつ/何日/なんにち/どれくらい/どのくらい/どのぐらい)——同ownership familyの1行拡張、machinery変更不要。`遠征まであと何日ぐらい？`のぐらい-variantはmarginalで非対応記録。
 
+## scan 1230-1237: verb coverage batch + query ordering + commerce — 飽和最終確認
+
+- intransitive 10/10、object verb 8/10 roundtrip正解——残りはverb-reverse closed lexicon境界の低頻度語(むしった/編んだ)でhonest-None
+- `もうXした？`既に全正解、`まだ泳いでない？`もecho philosophyでtruthful
+- `返品した`bare suruはlexicon未登録でhonest-None——`返品をした`はparse。単発vocab追加はgeneralizeしないためdefer、bare-suru lexicon機構の構造的理解が先(記録)
+- date-verify mismatch(`おととい泳いだっけ？`でmemory昨日)はcan't-answer——deny-with-correct-infoが理想だがdeep matcher級。honest baseline維持でdefer
+- `泳いだ日いつ？`のgarbage-topic denial、`明日何時に行く？`underspecified denialはmarginal記録
+
+**scan program総括**: 1237 scan時点でwrite/query/correction/cancellation/computation全空間が飽和——新規corruption発見率は長期間実質ゼロ、残件は全て(1)pinned deliberate design、(2)honest-None coverage gap、(3)deep matcher級の3分類。今後は低頻度maintenance scan+新規入力家族の監視体制へ移行。
+
 ## scan 1228: fact×event interaction
 
 - fact/event共存は正しく分離動作(`寿司食べた？`→event echo、`好きな食べ物は？`→fact応答)

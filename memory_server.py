@@ -2220,6 +2220,25 @@ def normalize_attributive_object_counter(text):
     return EVENT_ATTRIBUTIVE_OBJECT_COUNTER_RE.sub(lambda m: m.group("object") + "を" + m.group("count"), text)
 
 
+def normalize_amount_object_genitive(text):
+    # `3000円ケーキ買った`/`10万円ボーナスもらった` — the no-の casual shorthand fuses the
+    # amount into the object topic (`10万円ボーナス`), and yes/no queries about the head
+    # noun falsely deny the memory (write-ack lying, #1487). inserting the genitive の is a
+    # meaning-preserving standardization — the の-forms already parse correctly. restricted
+    # to digit amounts directly followed by katakana/kanji: hiragana followers are verbs
+    # (`5000円払った`), and undigit `円安`/`円高` compounds carry no amount
+    # katakana-only followers: kanji followers collide with kanji-leading payment verbs
+    # (`5000円払った` — inserting の before 払 corrupts the payment normalization input)
+    # object+を followers (`4200円ガス代を払った`) belong to the payment normalization's
+    # leading-amount structure — inserting の first breaks its regex and leaks a junk の
+    # into the canonical surface (game809 regression, battery245)
+    return re.sub(
+        r"((?:[0-9０-９]+(?:万|千)?|[0-9０-９]+)円)(?![ァ-ヿ一-龯]{1,10}を)(?=[ァ-ヿ])",
+        lambda m: m.group(1) + "の",
+        text,
+    )
+
+
 def normalize_payment_money_amount(text):
     # `電気代5000円払った`/`5000円電気代を払った` fuse the amount into the object.
     # payment verbs make the boundary unambiguous; canonicalize to the already-supported
@@ -2321,6 +2340,7 @@ def normalize_event_text(content):
     movement_te_actions = MOVEMENT_VERB_PAST + "|" + MOVEMENT_VERB_FUTURE[3:-1] + "|" + "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
     text = re.sub(r"(歩いて|走って)([^をはがにへ？\s、。]{1,15}?)(?:に|へ)(?=" + movement_te_actions + r")", r"\1\2", text)
     text = normalize_attributive_object_counter(text)
+    text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)
     # composite duration (`1時間45分泳いだ`): the quantity machinery digit-splits the
     # composite into garbage (`45分1時間見た`/`3を2時間泳いだ`) — minute conversion is
@@ -5524,6 +5544,7 @@ def _parse_event_write_impl(content):
         return m.group(1) or ""
     content = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:は|に)", meal_frame_strip, content)
     content = normalize_attributive_object_counter(content)
+    content = normalize_amount_object_genitive(content)
     content = normalize_payment_money_amount(content)
     # quantity normalization happens inside normalize_event_text, so counter-compound
     # ambiguity must be rejected before that surface movement erases the evidence

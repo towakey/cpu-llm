@@ -15871,6 +15871,16 @@ scan 1262発見——`来年の抱負決めた`が`('抱負', '来年の抱負�
 
 残gap: `来月の予定決めた`はhonest-None(object`予定`のself-reference形状、marginal)。
 
+## 実験 #1487: amount+object no-の fusion write-ack lying closure
+
+scan 1265発見——`年末に10万円ボーナスもらった`/`3000円ケーキ買った`のno-の casual shorthandがamount+objectをtopic融合(`10万円ボーナス`)し、natural yes/no query`ボーナスもらった？`がfalse denial——write ack `はい`なのにmemory到達不能のwrite-ack lying。の-form(`10万円のボーナス`)はquery leniencyで到達するため非対称はの有無のみ。
+
+修正: normalization層でdigit amount直後のkatakana followerにの挿入——meaning-preserving standardizationで既存正解機構に収束。**pin自爆1件を正直記録**: 初版はkanji followerにも適用し`5000円払った`の`払`(kanji-leading verb)に誤挿入——payment normalization入力破壊をprobe検出、katakana限定にnarrowing。漢字object(`円年賀状`)は残gapだが動詞衝突回避を優先。
+
+`円安`等のundigit compound無傷(digit必須)、payment pin(`電気代5000円払った`)無傷。
+
+**pin自爆2件目を正直記録**: katakana narrowing後もbattery245がgame809 regression検出——leading payment `4200円ガス代を払った`で挿入がpayment normalizationを破壊しjunk`のガス代`化。object+を followerをnegative lookaheadで除外し修正したが、初回は`ガス代`の`代`が漢字でkatakana-only lookaheadをすり抜ける混合script罠に再度引っかかった——charsetを漢字込みに拡張してclosure。教訓: 和文compoundは混scriptが普通で、katakana testだけでは境界判定できない。`昨日5000円払った`のNoneはpre-existing honest gapと確認済み。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

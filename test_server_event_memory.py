@@ -15963,6 +15963,20 @@ game1520_ok = all((
     game1520_kaimono == ("買い物", "買い物に行った"),
 ))
 
+import copy as _copy1521
+game1521_saved = _copy1521.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("クリスマスケーキを食べた")
+game1521_x = post("クリスマスケーキ食べた？")
+srv.experience_index.clear()
+game1521_incoherent = srv.future_time_past_tense_query("明日ケーキ食べた？")
+game1521_ok = all((
+    game1521_x == "クリスマスケーキを食べた。",
+    game1521_incoherent is True,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1521_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27757,6 +27771,7 @@ result = {
     "game1517_koso_emphasis_strip_ok": game1517_ok,
     "game1518_compound_explicit_time_ok": game1518_ok,
     "game1520_dashi_split_guard_ok": game1520_ok,
+    "game1521_xmas_verification_parity_ok": game1521_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

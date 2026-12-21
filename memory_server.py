@@ -14732,6 +14732,13 @@ def parse_negative_casual_event_query(content):
 
 def future_time_past_tense_query(content):
     time_lead = re.match(EVENT_TIME_PATTERN, content.strip())
+    # compound-guard (#1521): a leading seasonal-compound morpheme is not a time lead —
+    # `クリスマスケーキ食べた？` is a past-tense recall question about the compound object,
+    # not an incoherent future-time query. the raw regex bypassed event_time_prefix's
+    # seasonal guard and ate the query before any matcher (wrongful denial for memories
+    # that exist); route through the guarded extraction instead
+    if time_lead and not event_time_prefix(content.strip()):
+        time_lead = None
     if not time_lead or not is_strictly_future_write_time(time_lead.group(0)):
         return False
     # year-less absolute dates (`12月15日に見た？`) are past-or-future ambiguous — the write-side

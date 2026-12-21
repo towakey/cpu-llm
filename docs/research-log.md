@@ -16391,6 +16391,10 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 **scan 1331/query-parity追加証拠**: `クリスマスケーキ食べた？`はconfirmation endings(よね/っけ/ことある)全variantでuniform不到達——dispatcher interception確度向上。plainケーキmemory存在時も到達せず——time-strip routingでもない。extraction chainがleading time-wordをunresolvableに処理している
 
+### experiment #1521 (2026-12-21): query-parity closure——dispatcher root完全特定+修正
+
+**closure達成**: scan 1331で始まったquery-parity arcが完結。systematic instrumentation(monkeypatch trace)で`parse_positive_casual_event_query`が**そもそも呼ばれていない**ことを確認しdispatcher interceptionを実証、parse/match/indexing全層無罪の切り分け後、**真犯人を特定**: `future_time_past_tense_query`——`クリスマスケーキ食べた？`のleading クリスマスをraw regexでfuture time(12/25は4日後)と誤認し「future time+past tenseのincoherent query」としてdeliberate None返却していた。compound nounのfirst morphemeはtimeではないのに#1513の中央guardを迂回していた。**event_time_prefix経由に切替の2行修正で全closure**: `クリスマスケーキ食べた？`/`クリスマスプレゼントもらった？`全て正しくecho、control`明日ケーキ食べた？`のincoherent rejection無傷。arc全体の構造: write-guard(#1512)+read-guard(#1513)+explicit_time(#1518)+dispatcher(#1521)の4層defenseが必要だった——time word登録の副作用が各層で別々に現れるdesign lesson。memory記録候補: raw regex direct useは全てguard迂回経路——新規time word登録時は`re.match(EVENT_TIME_PATTERN`の全使用箇所audit必須
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

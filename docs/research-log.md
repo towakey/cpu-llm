@@ -16691,3 +16691,11 @@ scan1504: `金曜日まであと何日？`can't-answer——bare weekday target�
 scan1506 residualの主件closure: `いや、再来週旅行に行く予定`(destination restatement)/`いや、来週母と泳ぐ予定`(companion restatement)——input adjunct chainがplan自体のadjunctと同一なら変更ではなくrestatementと判定しpure redating許可(new time+plan rest verbatim再構成)。`いや、再来週出張に行く予定`(destination実変更+time)はpre-existing adjunct substitution armが処理。**残residual**: quantity携行original(`明日2時間泳ぐ予定`+`いや、来週泳ぐ予定`)——inputがquantity無言及で removal意図かredatingのみか真の曖昧性fork、conservative coexistence維持(defer)
 
 **scan1523 uniformity確認**: quantity無言及redatingのcoexistenceはplan特有ではなくpast-tense(`昨日2時間泳いだ`+`いや、先週泳いだ`)でも同挙動——**全correction machinery横断のuniform conservative境界**。plan個別の欠陥ではなくdesign-level boundaryとして位置付け修正(変更するならpast/plan uniformな専arc+omission semantics決定が必要)
+
+### experiment #1575 (2026-12-21): 冬至 write-side registration(partial、plan-side正直defer)
+
+scan1529: `冬至にかぼちゃを食べた`が`かぼちゃを冬至に食べた`inversion corruption(write-ack lying)——冬至未登録。EVENT_TIME_WORDS登録+seasonal compound guard alternation拡張(冬至かぼちゃcompound保護)でwrite-side closure。canonicalはverbatim(正月同型)——**plan-side(`冬至にゆず湯に入る予定`)はhonest-None維持**: future-capable tupleにはtime_range必要だが、冬至はastronomical変動(12/21か22、年依存)で正確なyear table無しのdigit resolutionはcalendar lie risk=strengthening禁止。正確表なしに登録しないtruthful判断。冬至当日は2026-12-22で時期的に即日relevanceあり
+
+**#1575 preflight相互作用(pin lesson 29/30運用実績)**: 登録後probeで2件検出——①year+season pattern(`去年の冬`)が冬至を分割し`至`残渣inversion(冬(?!至)lookaheadでguard) ②genitive-year residue(`去年の`のみ抽出で`の冬至に`stranded)はyear+holiday compound alternationに冬至追加でclosure——canonicalはtable無しverbatim維持(`去年の冬至にかぼちゃを食べた`そのまま、digit fabrication無しtruthful)
+
+**scan1540-1542 negative-correction range-gap確認(pin境界)**: `先週餅を食べた`/`正月に餅を食べた`+`やっぱり餅を食べてない`でpositive原本生存+negative別memory併存のcoexistence出力。`昨日`単日memoryでは正しくnegative rewrite(#6007系)。原因構造: correction pairing gateの`len(stored_event_dates)==1`/`<=1`要件をrange event(先週=7dates、正月=3dates)が通過不能——#1400緩和はzero-dateのみ救済でmulti-dateは構造的除外のまま。これは3017記載のrange event保守的設計の直系で、instance一意性による再設計が必要なdeep arc(pin-dense)。**判断: 現状維持正直記録**——coexistence出力は矛盾を隠蔽せずexposeするpartial-truthful挙動であり、silent誤resolutionより劣悪ではない。冬至も同型(verbatim zero-date)。backlog: negative-correctionのuniqueness-based gate再設計

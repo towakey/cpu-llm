@@ -16523,6 +16523,18 @@ game1574_ok = all((
     game1574_dest_state == ["再来週旅行に行く予定"],
     game1574_comp_state == ["来週母と泳ぐ予定"],
 ))
+game1575_touji = srv.parse_event_write("冬至にかぼちゃを食べた")
+game1575_compound = srv.parse_event_write("冬至かぼちゃを食べた")
+game1575_xmas_ctrl = srv.parse_event_write("クリスマスかぼちゃを食べた")
+game1575_yearcompound = srv.parse_event_write("去年の冬至にかぼちゃを食べた")
+game1575_fuyu_ctrl = srv.parse_event_write("去年の冬に泳いだ")
+game1575_ok = all((
+    game1575_touji == ("かぼちゃ", "冬至かぼちゃを食べた"),
+    game1575_compound == ("冬至かぼちゃ", "冬至かぼちゃを食べた"),
+    game1575_xmas_ctrl == ("クリスマスかぼちゃ", "クリスマスかぼちゃを食べた"),
+    game1575_yearcompound == ("かぼちゃ", "去年の冬至にかぼちゃを食べた"),
+    game1575_fuyu_ctrl == ("泳ぎ", "去年の冬に泳いだ"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28382,6 +28394,7 @@ result = {
     "game1572_ni_residue_correction_redating_ok": game1572_ok,
     "game1573_weekday_countdown_ok": game1573_ok,
     "game1574_restatement_redating_ok": game1574_ok,
+    "game1575_touji_registration_ok": game1575_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

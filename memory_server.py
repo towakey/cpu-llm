@@ -17476,6 +17476,21 @@ class Handler(BaseHTTPRequestHandler):
                         # fact verification) require it intact, and bare `泳いだっけ` owes its query
                         # shape to it — stripping inverts recall into a write (pinned class, battery127)
                         c = re.sub(r"(?<!だ)(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        # plan-existence query (`泳ぐ予定ある？`/`泳ぐ予定はある？`) — scan 1307:
+                        # the yes/no plan machinery answers `泳ぐ？` truthfully, but the most
+                        # natural existence shape fell to can't-answer while the plan sat in
+                        # memory — denial-by-incomprehension lying class. rewriting to the
+                        # bare yes/no shape routes to the proven path
+                        c = re.sub(r"^(?P<body>[^?？]{1,12}?)予定(?:は)?ある(?:か)?(?=[?？]$)", r"\g<body>", c)
+                        # quotative confirmation (`泳いだって本当？`/`泳いだんだって？`) — scan 1302:
+                        # the user asks confirmation OF a specific memory claim; the って/んだって
+                        # shell fused into a garbage topic (`泳いだって本当についてはまだ知りません`)
+                        # while the memory sat right there — misleading denial lying class.
+                        # stripping the shell routes to the standard verification path, which
+                        # echoes the memory when present and denies truthfully when absent
+                        c = re.sub(r"^(?P<body>[^?？]{1,15}?)って(?:ほんと|ホント|マジ|まじ)(?:なの)?(?=[?？]$)", r"\g<body>", c)
+                        c = re.sub(r"^(?P<body>[^?？]{1,15}?(?:た|だ))んだって(?=[?？]$)", r"\g<body>", c)
+                        c = re.sub(r"^(?P<body>[^?？]{1,15}?)って(?P<conf>本当|ほんと|ホント)(?:なの|ですか)?(?=[?？]$)", r"\g<body>", c)
                         # quotative-って topic marker before いつ (`誕生日っていつ？`) — scan 724:
                         # the fact path fused って into the topic and claimed ignorance for facts
                         # it holds. narrowed to いつ: 何-queries already handle って downstream,

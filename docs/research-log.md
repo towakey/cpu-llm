@@ -15982,6 +15982,27 @@ root fixはparser internalsの深いrestructure必要のため、guard採用: �
 
 **pin lesson 26**: battery261がgame1487 regression検出——初版invariant「time wordは`を`の後ろに来ない」は過剰で、money-receive frameのcanonical orderはobject+を+time+に+verb(`10万円のボーナスを年末にもらった`)が正規形だった。canonical orderはframe種別で非一様——guard設計は複数frame familyのsurface sample必須。`を末に`fragmentのみにnarrowingし両立。なお`月末にそば食べた`→`そばを月末に食べた`は完全truthful surfaceでecho/query両方正しいことを確認——canonical order非対称だが情報完全なので許容。
 
+## 実験 #1504: quotative confirmation(`泳いだって本当？`/`泳いだんだって？`)
+
+scan 1302発見——quotative shell(`って本当`/`んだって`)がgarbage topic化しmemory有りで`泳いだって本当についてはまだ知りません`misleading denial。rewrite stripでstandard verification pathにrouting——memory存在時echo/不在時truthful denial。`泳いだってマジ？`variantも開通。hearsay write(`明日雨らしい`)と第三者attribution(`母が言ってた`)はpin整合で正しくcan't-answer+no-store。
+
+## 実験 #1505: plan-existence query(`泳ぐ予定ある？`)
+
+scan 1307発見——yes/no plan machinery(`泳ぐ？`→`はい。明日泳ぐ予定。`)は正しく動くのに、最も自然なexistence形`泳ぐ予定ある？`がplan存在時にcan't-answerするdenial-by-incomprehension lying class。bare yes/no shapeへのrewriteでproven pathにrouting。cancellation lifecycle自体は健全確認(post-cancel truthful denial/inventory正解)。
+
+## scan 1303-1305: confirmation variants/introspective/discourse composition vein
+
+- scan 1303: `泳いだよね？`/`でしょ？`/`じゃん`/`っけ？`/`かな？`全て正しくecho/denial——confirmation variant vein飽和
+- scan 1304: introspective(`昨日何した？`/`今日何する？`/`最近何してた？`)全正解——飽和
+- scan 1305: **現実的mixed discourse chain(write→wh→confirmation→correction→query)が完全compose**——`本当？`re-echo→`いや、父と泳いだ`訂正→revised echo/原始companion can't-answer全正解
+- backlog: bare`週末`+verb-adjacent(`週末泳ぐ予定`)はhonest-None——resolve_bare_weekendのlookaheadがparticle/interrogativeのみでverb直結非対応。`週末旅行`型noun compound collision riskあるためpin解析必要でdefer(coverage gap、嘘なし)
+
+## scan 1300-1301: quantity verification/negative-scope vein
+
+- quantity mismatch verification(`2時間泳いだ？`にmemory3時間)はecho semantic——falseではなくfact echoでuserはmismatchを視認可能。companion mismatch(`父と泳いだ？`)はcan't-answerで非対称だがどちらもlieではない——design observation、統一はdesign級
+- superlative/comparison(`一番長く泳いだのいつ？`)はhonest can't-answer——aggregation semantics design級
+- **`昨日全然泳がなかった`等negative-scope adverb+negative endingはpinned deliberate design(negative_scope_rejected)で非接触確認**——`少し疲れなかった`stripは意味反転するためrejectionが正しい。strip実装直前にpin発見——pin lessonほぼ27: negative polarity領域は常にpinned scope rejectionを先読み必須。`全然泳がなかった`(time無し)のjunk key`全然泳`はpin rejection網のedge missだがverbatim storageでinversionなし——pinned designと整合するよう現状維持
+
 ## scan 1297-1299: seasonal write/giving/週末resolution vein
 
 - scan 1297: holiday-time write coverage gap発見→#1503のmajor corruption特定に繋がった(上記)

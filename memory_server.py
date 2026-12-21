@@ -2375,6 +2375,12 @@ def normalize_event_text(content):
         # word the event already carries, so stripping it loses nothing. daypart nouns inside the
         # frame (`昼に`) stay untouched because they follow the frame, not the time word
         stripped = re.sub(r"^(" + EVENT_TIME_PATTERN + r")のこと(?:だけど|なんだけど|なんだが|だけれど)[、，]?", r"\1", stripped)
+        # emphatic こそ after a leading FUTURE-directional time word (`来年こそ泳ぐ`): resolution
+        # emphasis is content-free modality — the assertion is identical without it, and the
+        # unstripped こそ broke every frame charset into honest-None. past-time forms stay out
+        # by design: `昨日こそ泳いだ` is the pinned game1198 corruption-guard rejection
+        # (focus-particle steal), and scoping to future words leaves the pin matrix untouched
+        stripped = re.sub(r"^((?:再来年|来年|明年|今年|来月|再来月|来週|再来週|来週末|今週末|今週|今月|明日|あした|アシタ|明後日|あさって|今度|今夜|今晩|正月|お正月))こそ", r"\1", stripped)
         if stripped == text:
             break
         text = stripped
@@ -14962,7 +14968,7 @@ def parse_positive_wo_casual_event_query(content):
     if not match:
         return None
     probe = match.group("body")
-    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    explicit_time = bool(event_time_prefix(probe))
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
@@ -15028,7 +15034,7 @@ def parse_positive_woless_casual_event_query(content):
                     # contrastive/topic は (`映画は見た？`): same blocking particle as って —
                     # the write side strips it identically (`昨日映画は見た`→映画を見た)
                     action = action[len("は"):]
-                explicit_time = bool(re.match(EVENT_TIME_PATTERN, body))
+                explicit_time = bool(event_time_prefix(body))
                 frame = "" if explicit_time else "昨日"
                 # spend exact queries are particle-leading after the purpose topic
                 # (`コーヒーに500円使った？`). try just that shape before the particle guard;
@@ -15104,7 +15110,7 @@ def parse_positive_incoming_casual_event_query(content):
     if not match:
         return None
     probe = match.group("body")
-    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    explicit_time = bool(event_time_prefix(probe))
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
@@ -15125,7 +15131,7 @@ def parse_positive_movement_casual_event_query(content):
     if not match:
         return None
     probe = match.group("body")
-    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    explicit_time = bool(event_time_prefix(probe))
     frame = "" if explicit_time else "昨日"
     parsed = parse_event_write(frame + probe)
     if not parsed or event_is_negative(parsed[1]) or event_is_future(parsed[1]):
@@ -15145,7 +15151,7 @@ def parse_positive_intransitive_casual_event_query(content):
     if not match:
         return None
     probe = match.group("body")
-    explicit_time = bool(re.match(EVENT_TIME_PATTERN, probe))
+    explicit_time = bool(event_time_prefix(probe))
     # habitual queries (`毎朝走ってる？`): the frequency word IS the frame — prepending 昨日
     # breaks the habitual write frame. freq-prefixed probes parse bare, and the stored
     # habitual surface matches verbatim in the parts-less path

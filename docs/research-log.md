@@ -16360,6 +16360,12 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 
 **#1516 (来年plan coverage)**: scan 1321発見——`来年泳ぐ予定`/`来年実家に帰る予定`が全てhonest-None。root: `is_future_write_time`のrange-based future判定listに来年が欠落(来月/正月等は登録済み)。1語追加でclosure、write/verify/inventory全compose。新年resolution季節の高頻度形
 
+### experiments #1517-#1518 (2026-12-21): koso emphasis + explicit_time guard
+
+**#1517 (`来年こそ`emphatic strip)**: resolution季節最高頻度形`来年こそ泳ぐ`がhonest-None。time+こそ stripで開通——ただし**初版はpin違反**: 無差別stripでbattery277がgame1198_focus_particle regression検出(`昨日こそ泳いだ`はpinned corruption-guard rejection——focus-particle steal`こそを泳いだ`防止)。git履歴でpin根拠確認し将来時語scoped化——pin matrix完全維持(`昨日こそ泳いだ`→None、`パンこそ食べた`→object strip両立)しつつ`来年こそ`開通。pin lesson 28候補: time-word付随strip系はpast/future両方向でpin matrix probe必須
+
+**#1518 (explicit_time compound guard)**: christmas-compound query parity調査で`parse_positive_*_casual_event_query`5箇所の`explicit_time = bool(re.match(EVENT_TIME_PATTERN, ...))`が#1513の中央guardを迂回しているのを発見——event_time_prefix使用に統一(L9422に同パターンのprecedent)。parse-level正解化したが**e2e verificationは依然不到達**——probe event frame`昨日`prepend以降のverification matching層に別の壁がある深arc。timebox切り上げ、query parity残件として正直記録
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

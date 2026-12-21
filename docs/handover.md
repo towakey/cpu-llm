@@ -27,6 +27,8 @@
 - #1416: counter registration batch(セット/ラウンド/周回/ゲーム)+強 approximant strip——`2セット泳いだ`inversion nonsense closure。
 - #1473: person-listing particle corruption closure——`母とか泳いだ`/`母や父と泳いだ`junk topic write-ack lying。companion lookahead+entry guard。pin lesson 27: particle-adjacency lookaheadはhiragana-leading verb stem(やり直す等)と衝突——`や`側除外で両立
 - #1474: countdown query reachability——`Xは何日？`normalization(naninichi)がcountdown形をmangleしexplicit-date countdownすらdead codeだった(probe-coverage trap)。`あと`guard+topic-led memory countdown新設——純粋算術でtruthful by construction
+- #1475/#1476/#1477: memory-led computation family——weekday query(`遠征は何曜日？`)、recency-superlative when-query(`最後に泳いだのいつ？`)、days-since(`泳いだのいつぶり？`)——全てmemory lookup+純粋算術でtruthful by construction。perf無退行(5.8-6.9ms/query@120events)
+- #1478: date-specified cancellation closure——`12月24日の遠征はやめた`がwrite path落下でpseudo-event fabricationしていたcorrection。date strip+filterでdisambiguation無償開通、wrong-dateはentry guardでhonest-None。fixture design lesson: 一意topic+動的date(today+N)必須——game1474/1475/1478 dynamic化済み
 - #1432-#1440: plan訂正空間closure——future target correction arm(adjunct substitution composite segment-wise/object replacement/time redating/movement rekey)、verb/quantity change、polite masu入力、は-topic particle、実は filler(write-ack lying corruption)、bare weekend cancellation resolution
 - #1435/#1439: timeless future wh queries(`誰と泳ぐ？`)——pin lesson 24: `parse_X is None` assertはownership routing設計そのもの。parse_time_query scan-all sentinel設計
 - 残design級: composite future verification leniency(#1441 patch ready)、exact-composite verification、time-carrying cancellation(timeless動作)、obj-plan verb-change

@@ -1,0 +1,187 @@
+{
+ "total": 36,
+ "fallback_count": 0,
+ "fallback_inputs": [],
+ "detail": [
+  {
+   "input": "昨日映画を見た",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日母と泳いだ",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "明日映画を見る予定",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "毎日泳いでる",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "12月25日にケーキを食べた",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "去年のクリスマスにケーキを食べた",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "先週図書館に行った",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日2時間走った",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日ゆっくり泳いだ",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "正月に実家に帰る予定",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "映画見た？",
+   "reply": "昨日映画を見た。",
+   "fallback": 0
+  },
+  {
+   "input": "泳いだ？",
+   "reply": "昨日母と泳いだ\n昨日ゆっくり泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日映画見た？",
+   "reply": "昨日映画を見た。",
+   "fallback": 0
+  },
+  {
+   "input": "ケーキ食べた？",
+   "reply": "361日前ケーキを食べた。",
+   "fallback": 0
+  },
+  {
+   "input": "走った？",
+   "reply": "昨日2時間走った。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日泳がなかった",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "やっぱり映画見ない",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "いや、見なかった",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "fallback": 0
+  },
+  {
+   "input": "いや、ドラマを見た",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "いや、父と泳いだ",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "いや、3時間走った",
+   "reply": "はい。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日何した？",
+   "reply": "昨日2時間走った\nドラマを見た\n父と泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "何を見た？",
+   "reply": "昨日ドラマを見た。",
+   "fallback": 0
+  },
+  {
+   "input": "いつ映画見た？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "fallback": 0
+  },
+  {
+   "input": "どこに行った？",
+   "reply": "先週図書館に行った。",
+   "fallback": 0
+  },
+  {
+   "input": "誰と泳いだ？",
+   "reply": "昨日父と泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "映画の経験は？",
+   "reply": "映画の経験はまだ覚えていません。",
+   "fallback": 0
+  },
+  {
+   "input": "何か予定ある？",
+   "reply": "正月実家に帰る予定。",
+   "fallback": 0
+  },
+  {
+   "input": "12月に何した？",
+   "reply": "先週図書館に行った\n昨日2時間走った\n昨日ドラマを見た\n昨日父と泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "今年何した？",
+   "reply": "先週図書館に行った\n昨日2時間走った\n昨日ドラマを見た\n昨日父と泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "映画を見るのはいつ？",
+   "reply": "映画の経験はまだ覚えていません。",
+   "fallback": 0
+  },
+  {
+   "input": "クリスマスまであと何日？",
+   "reply": "クリスマスまであと4日です。",
+   "fallback": 0
+  },
+  {
+   "input": "泳いだことある？",
+   "reply": "昨日父と泳いだ。",
+   "fallback": 0
+  },
+  {
+   "input": "将棋した？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "fallback": 0
+  },
+  {
+   "input": "ピアノの経験は？",
+   "reply": "ピアノの経験はまだ覚えていません。",
+   "fallback": 0
+  },
+  {
+   "input": "昨日カレー食べた？",
+   "reply": "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。",
+   "fallback": 0
+  }
+ ]
+}

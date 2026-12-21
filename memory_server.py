@@ -2834,7 +2834,7 @@ def weekend_date_query_answer(content):
     return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
-DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:は|って)?(?:まで)?あと(?:何日(?:ぐらい|くらい|どれくらい|どのくらい)?|どれくらい|どのくらい)(?:だっけ)?|あと何日(?:ぐらい|くらい|どれくらい|どのくらい)?(?:だっけ)?で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)|(?P<target3>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)まで(?:あと)?(?:何日|どれくらい|どのくらい)(?:ぐらい|くらい)?(?:だっけ)?)(?:ですか)?[?？]?$")
+DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>[月火水木金土日]曜日|週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:は|って)?(?:まで)?あと(?:何日(?:ぐらい|くらい|どれくらい|どのくらい)?|どれくらい|どのくらい)(?:だっけ)?|あと何日(?:ぐらい|くらい|どれくらい|どのくらい)?(?:だっけ)?で(?P<target2>[月火水木金土日]曜日|週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)|(?P<target3>[月火水木金土日]曜日|週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)まで(?:あと)?(?:何日|どれくらい|どのくらい)(?:ぐらい|くらい)?(?:だっけ)?)(?:ですか)?[?？]?$")
 
 
 TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
@@ -2988,7 +2988,12 @@ def days_until_query_answer(content):
     if not match:
         return None
     target_word = match.group("target") or match.group("target2") or match.group("target3")
-    if target_word.endswith("週末"):
+    if re.fullmatch(r"[月火水木金土日]曜日", target_word):
+        # bare weekday countdown (`金曜日まであと何日？`): next-occurrence arithmetic —
+        # future-directed like every other bare-weekday reading in the system
+        wd = JAPANESE_WEEKDAYS.index(target_word[0])
+        target = current_date() + timedelta(days=(wd - current_date().weekday()) % 7)
+    elif target_word.endswith("週末"):
         date_range = time_range("今週末" if target_word == "週末" else target_word)
         if not date_range:
             return None
@@ -11998,7 +12003,14 @@ def parse_event_correction(content):
             plan_time = event_time_prefix(plan_target)
             plan_rest = plan_target[len(plan_time):]
             plan_in_time = event_time_prefix(raw_rest)
-            plan_in_body = raw_rest[len(plan_in_time):] if plan_in_time else raw_rest
+            # digit-date input times keep the delimiter に (`12月28日に見る`) while stored
+            # canonical surfaces never carry it — normalize or reconstruction re-inserts it
+            # and the time comparison never matches the stored prefix
+            if plan_in_time and plan_in_time.endswith("に"):
+                plan_in_body = raw_rest[len(plan_in_time):]
+                plan_in_time = plan_in_time[:-1]
+            else:
+                plan_in_body = raw_rest[len(plan_in_time):] if plan_in_time else raw_rest
             # topic-は after the time word (#1437): the write path strips it but the
             # fragment regex cannot match it — unstripped inputs fell through to an
             # independent plan write and the correction target survived (coexistence)
@@ -12010,6 +12022,13 @@ def parse_event_correction(content):
             # structure comparison, mirroring the canonical surface design
             if plan_in_body.endswith("予定"):
                 plan_in_body = plan_in_body[:-len("予定")]
+            # に-residue after time extraction (`いや、正月に見る` — scan 1501): the time
+            # prefix regex consumes 正月 but leaves the delimiter に, and the leading particle
+            # breaks every fragment regex so the correction fell through to an independent
+            # objectless write. the write path canonicalizes the に away, so stripping the
+            # residue here mirrors the same surface design
+            if plan_in_time and plan_in_body.startswith("に") and raw_rest.startswith(plan_in_time + "に"):
+                plan_in_body = plan_in_body[1:]
             # polite register normalization (#1436): 泳ぎます→泳ぐ — godan i-stem inversion.
             # wrong inversions on ichidan stems (見ます→見む) fail the comparison and stay
             # honest-None — no corruption risk, the godan majority is covered

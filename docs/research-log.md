@@ -16677,3 +16677,11 @@ scan1490: `2025年2月29日に泳いだ`/`今年の2月29日に泳いだ`がverb
 scan1494-1497 deferの前半をclosure: `いや、来週映画を見る予定`(explicit予定marker)がcorrection candidateとして認識されず独立write化し原本残存していたのを、plan_in_body末尾`予定`strip(fragment regexはbare action ending前提——canonical surface設計同型)でclosure。連鎖開通: same-object redating(`明日映画`→`来週映画`で原本retire+移動)、object-change via explicit marker(`いや、来週ドラマを見る予定`→`明日ドラマ` object置換+time保持)、companion substitution(`いや、父と泳ぐ予定`)。**残defer**: range語target(`いや、正月に見る`)はtarget surface canonicalization(に-marked)が別問題で引き続きdefer
 
 **scan1506残件(#1571後のresidual boundary)**: correction inputがplan内容をfull restatementする形は引き続きcoexistence: ①quantity携行original(`明日2時間泳ぐ予定`+`いや、来週泳ぐ予定`——verb-only branchの`not pq` conservative除外) ②movement destination restatement(`来週旅行に行く予定`+`いや、再来週旅行に行く予定`——input adjunct=`旅行に`がtime-substitution branchの`not adjunct`条件でskip。destinationは変更対象ではなくrestated同一内容だが構造識別不能)。obj-only explicit/object-change/cancellationは全開通
+
+### experiment #1572 (2026-12-21): に-residue/delimiter correction redating closure
+
+scan1501 deferの後半closure: `いや、正月に見る予定`/`いや、12月28日に見る予定`のcorrection不発rootは2層——①event_time_prefixが`正月`のみ消費し`に`残渣がfragment regexを全破壊 ②digit-date inputではprefix自体が`12月28日に`を含みreconstructionに再挿入+stored prefix比較永不一致。input構造determined strip(raw_rest.startswith(plan_in_time+に))とprefix末尾に正規化で両closure——`正月映画を見る予定`/`12月28日映画を見る予定`canonical surfaceで原本retire+object継承。range語target対応でscan1494-1497 matrixの主corruption全closure
+
+### experiment #1573 (2026-12-21): weekday countdown
+
+scan1504: `金曜日まであと何日？`can't-answer——bare weekday targetがabsolute_date_for_time非対応。next-occurrence arithmetic(system内全bare weekday reading同型のfuture-directed)でclosure。`月曜日まであと何日？`(当日)は`月曜日は今日です`でtruthful

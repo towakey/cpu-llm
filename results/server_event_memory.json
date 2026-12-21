@@ -1934,6 +1934,8 @@
   "game1569_range_weekday_span_ok": true,
   "game1570_year_aware_leap_validation_ok": true,
   "game1571_explicit_yotei_correction_redating_ok": true,
+  "game1572_ni_residue_correction_redating_ok": true,
+  "game1573_weekday_countdown_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

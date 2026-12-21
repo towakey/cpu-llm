@@ -15942,6 +15942,10 @@ scan 1280——casual question particle variants 9形中8形正解、`泳いだ�
 
 残gap: `実家いつぶり？`の-なし形はpre-existing regex shape(require`の`)で別件。大晦日はcanonical exact date machineryで既に解決済みのため対象外。
 
+## scan 1288: 年末登録の試行とrevert——range恣意性の判断確認
+
+正月成功パターンの年末適用を試行したが全revert——**range恣意性のtruthful精度問題は本物**: 正月は三が日(Jan1-3)の文化的固定rangeがdefensibleだが、年末に同等の固定rangeは無い(12/25-31?28-31?——選択が恣意)。range無し登録はplan開通に無意味(classification machineryがrange依存)で、behavior churnのみ発生。defer判断の正しさを実証確認。過去形はgenericに-formで既coverage(`年末に実家に帰った`動作)——残gapはplanのみで、truthful精度を犠牲にする価値は無い。
+
 ## scan 1278-1285統合記録: typo/dialect/slang/casual/sequential/choice/hedge——全honest境界、hedge処理はtruthful設計の正しい検証
 
 重要な設計検証: hedged/uncertain入力(`泳いだ気がする`/`と思う`/`はず`/`かも`/`もしかして`/`ような`)が全てhonest-None——**不確実な発言を確実なeventとして記録するとstrengthening violationになるため、拒否は正しいtruthful動作**。truthful echo architectureの核心設計が入力側でも機能している実証。`確か昨日泳いだ`はcertainty assertなのでstrip+格納が正しい対称性。

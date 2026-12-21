@@ -16864,6 +16864,33 @@ game1599_desire_stem_query_ok = all((
 assert isinstance(game1599_desire_stem_query_ok, bool)
 print("game1599_desire_stem_query_ok:", game1599_desire_stem_query_ok)
 
+# #1600: nakya stem query suffix-scan — same object/stem index split as desire
+# (`本を読まなきゃ` indexes under 本 but `読まなきゃ？` rederives the stem topic,
+# misleading denial). suffix-scan echoes the full object context truthfully
+import copy as _copy1600
+game1600_saved = _copy1600.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("本を読まなきゃ")
+game1600_stem_kk = post("読まなきゃ？")
+srv.experience_index.clear()
+post("ほんをよまなきゃ")
+game1600_stem_hh = post("よまなきゃ？")
+srv.experience_index.clear()
+post("べんきょうしなきゃ")
+game1600_cross = post("読まなきゃ？")
+srv.experience_index.clear()
+game1600_no_memory = post("読まなきゃ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1600_saved)
+game1600_nakya_stem_query_ok = all((
+    game1600_stem_kk is not None and "本を読まなきゃ" in game1600_stem_kk,
+    game1600_stem_hh is not None and "本を読まなきゃ" in game1600_stem_hh,
+    game1600_cross is not None and "読まなきゃ" not in game1600_cross,
+    game1600_no_memory is not None and "読まなきゃ" not in game1600_no_memory,
+))
+assert isinstance(game1600_nakya_stem_query_ok, bool)
+print("game1600_nakya_stem_query_ok:", game1600_nakya_stem_query_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28744,6 +28771,7 @@ result = {
     "game1597_charset_blocked_orthography_ok": game1597_charset_blocked_orthography_ok,
     "game1598_reverse_oracle_ok": game1598_reverse_oracle_ok,
     "game1599_desire_stem_query_ok": game1599_desire_stem_query_ok,
+    "game1600_nakya_stem_query_ok": game1600_nakya_stem_query_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

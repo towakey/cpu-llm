@@ -18659,6 +18659,18 @@ class Handler(BaseHTTPRequestHandler):
                         obligation_parse = parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip()))
                         obligation_topic_events = experience_index.get(obligation_parse[0], [])
                         obligation_matches = [event for event in obligation_topic_events if re.search(r"(?:なきゃ|ないといけない|ないと)$", event)]
+                        if not obligation_matches and obligation_parse[1]:
+                            # same object/stem index split as desire (#1599): `本を読まなきゃ`
+                            # indexes under 本 but `読まなきゃ？` rederives the stem topic —
+                            # suffix-scan echoes the full object context truthfully
+                            obligation_suffix = obligation_parse[1]
+                            obligation_matches = [
+                                event
+                                for _topic, _events in experience_index.items()
+                                if not _topic.startswith("__")
+                                for event in _events
+                                if event.endswith(obligation_suffix)
+                            ]
                         if obligation_matches:
                             unknown_reply = chr(10).join(obligation_matches) + "。"
                         else:

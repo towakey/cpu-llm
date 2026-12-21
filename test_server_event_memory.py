@@ -16348,6 +16348,66 @@ game1556_ok = all((
     game1556_inv_desuka is not None and "来週" in game1556_inv_desuka,
     game1556_past is not None and "先週" in game1556_past,
 ))
+
+game1558_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("正月に実家に帰る予定")
+post("いや、実家には帰らない")
+game1558_movement = post("正月の予定は？")
+srv.experience_index.clear()
+post("映画を見る予定")
+post("やっぱり映画は見ない")
+game1558_object = post("映画見る？")
+srv.experience_index.clear()
+post("正月に実家に帰る予定")
+post("いや、実家に帰らない")
+game1558_plain = post("正月の予定は？")
+game1558_ok = all((
+    game1558_movement is not None and "まだ覚えていません" in game1558_movement,
+    game1558_object is not None and "覚えていません" in game1558_object,
+    game1558_plain is not None and "まだ覚えていません" in game1558_plain,
+))
+
+game1559_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来週泳ぐ予定")
+post("泳ぐのはやめた")
+game1559_intransitive = post("泳ぐ？")
+srv.experience_index.clear()
+post("来週掃除する予定")
+post("掃除するのはやめた")
+game1559_suru = post("掃除する？")
+game1559_ok = all((
+    game1559_intransitive is not None and "覚えていません" in game1559_intransitive,
+    game1559_suru is not None and "覚えていません" in game1559_suru,
+))
+
+game1560_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("正月に実家に帰る予定")
+post("実家に帰るのはやめた")
+game1560_movement = post("正月の予定は？")
+game1560_ok = all((
+    game1560_movement is not None and "まだ覚えていません" in game1560_movement,
+))
+
+game1561_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("12月10日に映画を見た")
+post("12月31日にそばを食べる予定")
+game1561_inventory = post("12月に何した？")
+game1561_ok = all((
+    game1561_inventory is not None and "予定でした" not in game1561_inventory,
+    game1561_inventory is not None and "そばを食べる予定" in game1561_inventory,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1561_saved)
+srv.experience_index.clear()
+srv.experience_index.update(game1560_saved)
+srv.experience_index.clear()
+srv.experience_index.update(game1559_saved)
+srv.experience_index.clear()
+srv.experience_index.update(game1558_saved)
 srv.experience_index.clear()
 srv.experience_index.update(game1556_saved)
 srv.experience_index.clear()
@@ -28183,6 +28243,10 @@ result = {
     "game1554_explicit_future_past_gate_ok": game1554_ok,
     "game1555_genitive_gate_exemption_ok": game1555_ok,
     "game1556_plan_infix_whenquery_ok": game1556_ok,
+    "game1558_ha_insertion_cancellation_ok": game1558_ok,
+    "game1559_noha_nominal_cancel_ok": game1559_ok,
+    "game1560_movement_noha_cancel_ok": game1560_ok,
+    "game1561_upcoming_plan_rendering_ok": game1561_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

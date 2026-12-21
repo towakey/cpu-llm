@@ -1,7 +1,23 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-21 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#1544)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#1560)、未解決課題は `docs/open-questions.md` を読むこと。
+
+## arc: year+holiday/tense-gate/when-query/cancellation closure(#1545-#1560、2026-12-21後半)
+
+**year+holiday compound closure(#1553)**: `去年のクリスマスにケーキを食べた`のinversion corruption(write-ack lying)をexact digit-date canonicalizationで根治——year word明示でdirectional ambiguity不在。write/echo/verification/inventory/redating訂正全compose
+
+**explicit-future past-tense write gate(#1554/#1555)**: `来年ケーキを食べた`等のtense-lie writeがis_future_time_word lexical gateのdigit-date/year複合blind spotで素通りしていたsystematic holeをsemantic拡張でclosure。battery315がgame1486 regression(`来年の抱負決めた`genitive object)検出——time extraction誤抽出のlatent無害化(concat再構成)がgate強化でfatal化した典型。topic`の`始まりgenitive signature exemptionを9 gate site uniform適用で両立(pin lesson 31: shared分類関数拡張はgenitive probe必須)
+
+**plan when-query(#1556 negative result+#1557)**: infix non-past(`映画いつ見る？`)は`猫はいつ来る？`pinned deliberate can't-answerと構造識別不能で全revert(pin lesson 32: exclusion comment引用例はfixture化されている)。inverted object-marked形(`映画を見るのはいつ？`)はgeneric non-interferenceでpin無傷開通——bare-topic fallbackがplan dated surfaceをtruthful echo
+
+**cancellation matrix uniform closure(#1558-#1560)**: は-insertion negative cancellation(`いや、実家には帰らない`)——①particle後optionalは非対応 ②greedy topic capture誤partition(`実家に`+`は`)の二重bugをlazy化で修正。nominal cancel`のは`variantをintransitive/suru/movement frameにuniform追加(drop-wo既対応)。bare negativeのprefix要求はconservative pinned designと確認
+
+**seasonal edge verification**: 正月当日`正月まであと何日？`→「正月は今です」、クリスマス当日→「クリスマスは今日です」、Jan2 simulation正月span containment全正解
+
+**残defer**: infixは無しplan when-query(dispatcher interception層)、`のはいつ？`wo-drop inverted、`来年のクリスマスまであと何日？`countdown(marginal)、`12月31日そばを食べる予定でした`のfuture-plan-in-past-span rendering(既知design tension)、`来週のはやめた`time-qualified marginal shapes
+
+bools 2459、全battery FULL GREEN(環境baseline false 4のみ)、parse速度0.4-1.4ms CPU実用性維持。
 
 ## arc: month/holiday/directional closure(#1521-#1544、2026-12-21)
 

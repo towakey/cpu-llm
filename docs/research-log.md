@@ -16590,6 +16590,22 @@ scan1440の`映画いつ見る？` false denialに対しnon-past infixをtopic f
 
 scan1446: 最standard形`映画を見るのはいつ？`がplan memory存在下でcan't-answer——inverted rewriteがwrite parser(pin #181 dictionary-form reject)で失敗しrecursionがNone化、fact machineryにstranding。object-markedを-formはgeneric readingと混同しない(infix`猫はいつ来る？`pin non-interference確認済み)ためbare-topic fallbackでplan dated surface echoに転送。`ですか？`formも開通、no-memory honest denial維持、pin(`猫はいつ来る？`can't-answer)無傷
 
+### experiment #1558 (2026-12-21): は-insertion negative cancellation closure
+
+scan1454: `いや、実家には帰らない`がcan't-answer——contrastive/emphaticは-insertionのnatural cancellation形が全死亡。二重bug: ①particle groupに`には`/`へは`非対応でaction captureに`は`混入 ②修正後もgreedy topic captureが`実家に`+particle`は`の誤partitionを優先——lazy topic化でparticle最大化partitionを選択。object/movement両frameで開通、non-は形無傷
+
+### experiment #1559 (2026-12-21): nominal cancel のは variant uniform closure
+
+scan1457: `泳ぐのはやめた`/`掃除するのはやめた`がcan't-answer——drop-wo frameは`のは`対応済みだがintransitive/suru frameは`のを|の|ことを`のみのnon-uniform coverage。naturalは-insertion形を両frameにuniform追加
+
+### experiment #1560 (2026-12-21): movement nominal cancel のは closure——cancel matrix uniform化完了
+
+scan1461: `実家に帰るのはやめた`がcan't-answer——movement frameのみ`のは`未対応だった残り。これで全cancel frame(object/intransitive/suru/movement/drop-wo)のnominal variant coverageがuniform化。bare negative(`そばは食べない`)のprefix要求はconservative pinned designと確認——`やっぱり`/`いや` prefixで開通
+
+### experiment #1561 (2026-12-21): upcoming plan 予定でした tense-lie rendering closure
+
+scan1459: `12月に何した？`inventoryが`12月31日そばを食べる予定でした`とrendering——Dec 31は未来なのにplan完了/失効のimplicature。tense lie。status_retimed_event_textにupcoming occurrence exemption追加——event_has_upcoming_occurrence真ならlive planとしてplain`予定`。passed planの`予定でした`は正しい過去plan markingとして維持
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

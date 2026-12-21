@@ -8175,11 +8175,11 @@ EVENT_PLAN_CANCEL_RE = re.compile(
 )
 EVENT_MOVEMENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う|入る)(?:のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<cancel_place>[^をは？\s、。]{1,20}?で)?(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ|から)(?P<action>行く|来る|帰る|向かう|寄る|着く|乗る|会う|入る)(?:のは|のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_INTRANSITIVE_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<action>" + "|".join(sorted((action for action in EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS if not action.endswith("ます")), key=len, reverse=True)) + r")(?:のは|のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_DROP_WO_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -8187,7 +8187,7 @@ EVENT_DROP_WO_NOMINAL_CANCEL_RE = re.compile(
 )
 EVENT_SURU_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
-    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する)(?:のを|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をはがにへ？\s、。]{2,15}?)(?P<action>する)(?:のは|のを|の|ことを)(?:やめた|やめる|取りやめた|取りやめる|取り止めた|取り止める|中止した|中止する|キャンセルした|キャンセルする)(?:よね|よ|ね|の)?。?$"
 )
 EVENT_NOMINAL_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")(?:は)?[、]?(?:の)?)?"
@@ -8200,7 +8200,10 @@ EVENT_NEGATIVE_CANCEL_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をはが？\s、。]{1,15})(?:を|に|へ|は)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
+    # optional は after the case particle (`実家には帰らない` — contrastive/emphatic marking):
+    # without it the は fused into the action capture (`は帰らない`) and the closed-verb
+    # lookup missed, stranding a natural cancellation shape into can't-answer
+    + r"(?P<topic>[^をはが？\s、。]{1,15}?)(?:を|に(?:は)?|へ(?:は)?|は)(?P<action>[^。？]{1,30}(?:ない|ません))(?:よね|よ|ね|の)?。?$"
 )
 EVENT_SURU_NEGATIVE_CANCEL_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
@@ -16884,6 +16887,12 @@ def time_query_suffix(time_word, future=False):
 
 def status_retimed_event_text(event, time_word, count=None, future_query=False, past_reference=True):
     text = retimed_event_text(event, time_word, count)
+    # a plan whose occurrence is still upcoming is a LIVE plan — rendering it `予定でした`
+    # (`12月31日そばを食べる予定でした` in the December inventory, asked before the 31st)
+    # claims the plan lapsed when it has not — the past-reference rendering is only for
+    # plans whose date has actually passed
+    if event_is_future(event) and event_has_upcoming_occurrence(event):
+        return text
     if future_query or not past_reference or not event_is_future(event):
         return text
     if text.endswith("予定"):

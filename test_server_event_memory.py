@@ -16133,6 +16133,21 @@ game1531_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1531_saved)
 
+import copy as _copy1532
+game1532_saved = _copy1532.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1532_bare = srv.parse_event_write("旅行に行く")
+game1532_parse = srv.parse_event_write("旅行に行く予定")
+post("実家に帰る予定")
+game1532_v = post("実家に帰る？")
+game1532_ok = all((
+    game1532_bare is None,
+    game1532_parse is not None and game1532_parse[0] == "旅行",
+    "実家に帰る予定" in game1532_v,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1532_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27938,6 +27953,7 @@ result = {
     "game1529_month_plan_inventory_ok": game1529_ok,
     "game1530_countdown_fuzz_span_ok": game1530_ok,
     "game1531_timeless_explicit_plan_ok": game1531_ok,
+    "game1532_timeless_movement_plan_ok": game1532_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

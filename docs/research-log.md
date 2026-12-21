@@ -16494,6 +16494,14 @@ scan1364-1366で発見: `元日に初詣に行った`memory存在下で`1月に�
 
 **defer記録**: 年明け/新年/年始/新春はvague span——三が日のような文化的defined spanが無く任意性がtruthful精度を劣化させるため非登録維持(正月span判断の境界)。これらのwriteはparseするがrange無し——month inventory false denialは残存するがexact化はstrengtheningなのでhonest degradation選択
 
+### experiment #1538 (2026-12-21): annual-span direction bug closure——正月past write range
+
+scan1371で発見: `正月に初詣に行った`(過去形)のstored rangeが**2027-01-01..03**(未来)——time_rangeのforward inferenceをstore pathがdirection無しで使っていたdate-inference corruption。memoryが事実上未来の日付を主張しmonth/year inventoryがfalse denial。修正: past writeでrange全体が未来なら1年shift back——annual recurring spanの辞書的意味からのdirect帰結でstrengthening無し。`1月に何した？`/`今年何した？`inventory開通、plan(forward)方向無傷
+
+### scan1373 deferral記録 (2026-12-21): year+span複合prefix精度loss
+
+`去年の正月に実家に帰った`——time prefix抽出は`去年`(年のみ)で正月部分(Jan 1-3精度)が落ちwhole-2025 range化。falseではないが精度loss——`1月に何した？`への到達はinfer通りmost-recent January(2026)となりdenialはdesign正しい。複合prefix parsingはmoderate-depth+marginal頻度でdefer。`年末年始の予定は？`inventory非到達はpin-dense非登録(documented)、`いや、元日は家にいる`形のplan contradiction訂正は複雑classでhonest境界
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

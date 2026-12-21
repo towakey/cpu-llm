@@ -14401,6 +14401,17 @@ def write_experience_event(topic, event):
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))
+        if event_range and not event_is_future(event) and event_range[0] > current_date().isoformat():
+            # annual fixed-calendar spans (正月): time_range infers the NEXT occurrence, but a
+            # past-tense memory means the most recent one — shift the span back a year.
+            # without this the memory claims a future date and month/year inventories false-deny
+            try:
+                event_range = (
+                    date(int(event_range[0][:4]) - 1, int(event_range[0][5:7]), int(event_range[0][8:10])).isoformat(),
+                    date(int(event_range[1][:4]) - 1, int(event_range[1][5:7]), int(event_range[1][8:10])).isoformat(),
+                )
+            except ValueError:
+                pass
         if not event_is_future(event):
             # bare-month precision (`1月に泳いだ` / `そばを12月に食べた`): the user stated
             # the month itself, so the stored span is exactly the stated precision — no

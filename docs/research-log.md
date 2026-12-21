@@ -16502,6 +16502,10 @@ scan1371で発見: `正月に初詣に行った`(過去形)のstored rangeが**2
 
 `去年の正月に実家に帰った`——time prefix抽出は`去年`(年のみ)で正月部分(Jan 1-3精度)が落ちwhole-2025 range化。falseではないが精度loss——`1月に何した？`への到達はinfer通りmost-recent January(2026)となりdenialはdesign正しい。複合prefix parsingはmoderate-depth+marginal頻度でdefer。`年末年始の予定は？`inventory非到達はpin-dense非登録(documented)、`いや、元日は家にいる`形のplan contradiction訂正は複雑classでhonest境界
 
+### experiment #1539/#1540 (2026-12-21): fixed-holiday canonicalization uniform closure
+
+scan1374-1378で発見: `バレンタインにチョコをあげた`のdate格納が**全死亡**——に-marked holiday writeのcanonical surfaceはに-dropしcompound surfaceと同一化、read-side compound guardがprefix剥奪。初版はに保持wrapper hackを実装したが、probeで**xmas/大晦日はparse時digit-date rewrite(`12月25日`)がestablish design**と判明——uniform設計に整合しhack revert、canonical_time_wordに元日/元旦/バレンタイン/バレンタインデー/ホワイトデー/ハロウィンのdigit rewrite追加。resolutionはexact calendar fact(strengthening無し、absolute_date_for_time comment design)でcompound guardはdigit dateに不発。write/verification両方向/month inventory/countdown全compose。**design lesson**: 局所hack実装前に既存class全例のcanonicalize経路をprobeせよ——uniform design発見が最善修正を決める
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

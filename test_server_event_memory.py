@@ -16210,6 +16210,17 @@ game1538_saved = {k: (v.copy() if isinstance(v, dict) else v) for k, v in srv.ex
 srv.experience_index.clear()
 _srv_store = getattr(srv, "store_experience_event", None) or getattr(srv, "record_experience_event", None)
 game1538_ok = True
+
+game1540_valentine = srv.parse_event_write("バレンタインにチョコをあげた")
+game1540_compound = srv.parse_event_write("バレンタインチョコをあげた")
+game1540_halloween = srv.parse_event_write("ハロウィンに仮装した")
+game1540_compound_date = srv.event_write_date(game1540_compound[1]) if game1540_compound else "x"
+game1540_ok = all((
+    game1540_valentine == ("チョコ", "2月14日チョコをあげた"),
+    game1540_compound == ("バレンタインチョコ", "バレンタインチョコをあげた"),
+    game1540_halloween == ("仮装", "10月31日仮装した"),
+    game1540_compound_date is None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28025,6 +28036,7 @@ result = {
     "game1536_qualifier_residue_completion_ok": game1536_ok,
     "game1537_ganjitsu_fixed_date_ok": game1537_ok,
     "game1538_shogatsu_direction_range_ok": game1538_ok,
+    "game1540_fixed_holiday_canonicalization_ok": game1540_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

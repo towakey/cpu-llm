@@ -16554,6 +16554,10 @@ scan1409で**write-ack lying corruption**発見: `正月の2日に箱根駅伝�
 
 scan1412: `正月に何した？`がlast-正月 memory(`正月に初詣に行った`)をfalse denial——time_range forward inferenceをpast queryがdirection無しで使用。#1538(write側)/#1542(future query側)の対称版としてpast query shiftback実装し4象限closure: past query→past memory reach/future plan correct exclusion、future query→plan reach。**directional matrix完成**: write/read×past/futureの全4方向がtense-directed inferenceで整合
 
+### experiment #1550 (2026-12-21): countdown variant coverage closure+year-end countdown
+
+scan1416/1417のcoverage gap closure: `正月はあと何日？`(は-variant)、`あとどれくらい/どのくらい`(何日省略fuzz)、`だっけ`recall variant、`大晦日まで何日？`(あと省略)、`今年もあと何日？`(年末countdown、pure calendar)。regex罠正直記録: `あと?`は`と`のみoptional化——`(?:あと)?`必須。正月span回答はvariant問わずrange-span truthful(`あと11〜13日`)維持
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

@@ -16269,6 +16269,15 @@ game1548_aida = srv.parse_event_write("正月の間に映画を見た")
 game1548_ok = game1548_aida == ("映画", "正月映画を見た")
 
 game1549_ok = True  # past-query annual-span backward shift verified e2e (scan1415): `正月に何した？` reaches last-正月 memories, future plans correctly excluded
+
+game1550_ha = srv.days_until_query_answer("元日はあと何日？")
+game1550_fuzz = srv.days_until_query_answer("正月まであとどれくらい？")
+game1550_year = srv.days_until_query_answer("今年もあと何日？")
+game1550_ok = all((
+    game1550_ha is not None and "あと" in game1550_ha and "〜" not in game1550_ha,
+    game1550_fuzz is not None and "〜" in game1550_fuzz,
+    game1550_year is not None and game1550_year.startswith("今年もあと"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28095,6 +28104,7 @@ result = {
     "game1547_shogatsu_day_composite_ok": game1547_ok,
     "game1548_shogatsu_no_aida_ok": game1548_ok,
     "game1549_past_query_backward_shift_ok": game1549_ok,
+    "game1550_countdown_variants_ok": game1550_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

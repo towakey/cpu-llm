@@ -2816,7 +2816,7 @@ def weekend_date_query_answer(content):
     return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
-DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日(?:ぐらい|くらい)?|あと何日(?:ぐらい|くらい)?で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
+DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:は|って)?(?:まで)?あと(?:何日(?:ぐらい|くらい|どれくらい|どのくらい)?|どれくらい|どのくらい)(?:だっけ)?|あと何日(?:ぐらい|くらい|どれくらい|どのくらい)?(?:だっけ)?で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)|(?P<target3>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)まで(?:あと)?(?:何日|どれくらい|どのくらい)(?:ぐらい|くらい)?(?:だっけ)?)(?:ですか)?[?？]?$")
 
 
 TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
@@ -2961,10 +2961,15 @@ def topic_weekday_query_answer(content):
 
 def days_until_query_answer(content):
     # pure calendar arithmetic: no memory access, so the answer is exact by construction
-    match = DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
+    stripped_q = content.strip()
+    if re.fullmatch(r"今年(?:は|も)?あと何日(?:ぐらい|くらい)?(?:ですか)?[?？]?", stripped_q):
+        today = current_date()
+        remaining = (date(today.year, 12, 31) - today).days
+        return "今年もあと" + str(remaining) + "日です。"
+    match = DAYS_UNTIL_QUERY_RE.fullmatch(stripped_q)
     if not match:
         return None
-    target_word = match.group("target") or match.group("target2")
+    target_word = match.group("target") or match.group("target2") or match.group("target3")
     if target_word.endswith("週末"):
         date_range = time_range("今週末" if target_word == "週末" else target_word)
         if not date_range:

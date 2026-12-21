@@ -16157,6 +16157,25 @@ game1533_ok = "映画を見る予定" in game1533_teach
 srv.experience_index.clear()
 srv.experience_index.update(game1533_saved)
 
+import copy as _copy1534
+game1534_saved = _copy1534.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1534_past_plan = srv.parse_event_write("2020年5月に旅行に行く予定")
+game1534_fusion = srv.parse_event_write("12月そば食べた")
+post("2025年5月に旅行に行った")
+game1534_year_q = post("去年旅行に行った？")
+srv.experience_index.clear()
+post("2027年5月に旅行に行く予定")
+game1534_plan_q = post("来年の予定は？")
+game1534_ok = all((
+    game1534_past_plan is None,
+    game1534_fusion is None,
+    "旅行" in game1534_year_q,
+    "旅行" in game1534_plan_q,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1534_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27964,6 +27983,7 @@ result = {
     "game1531_timeless_explicit_plan_ok": game1531_ok,
     "game1532_timeless_movement_plan_ok": game1532_ok,
     "game1533_plans_teach_ha_variant_ok": game1533_ok,
+    "game1534_year_qualified_month_ok": game1534_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

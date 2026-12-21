@@ -16474,6 +16474,10 @@ scan1350で発見: (1)`大晦日まであと何日ぐらい？`がcan't-answer�
 
 scan1356-1357: (1)`予定は全部教えて`がmeaningless`はい。`応答——ALL_FUTURE_PLAN_QUERY_REのalternationがは-marked teach-me shapeを捕捉せず。(2)**verification semantics正動作確認**: timeless planに`明日映画を見る？`はtruthful denial(planは明日をconfirmしない)、bare query echo、timed planのwrong-day denial全正解。(3)intransitive`泳ぐ予定`は`旅行する`pinに最も近い領域のためdocumented defer(object+movementでdominant shapeカバー済み)
 
+### experiment #1534 (2026-12-21): year-qualified month closure——`2025年5月に旅行に行った`query到達
+
+scan1359で発見: year-qualified month writeはparseするがevent_time_prefix抽出不能でrange無し——year/month queryに構造的不到達。3箇所修正: (1)pattern登録を`(?:[0-9]{4}年)?[0-9]{1,2}月に`に拡張、(2)time_range year-explicit対応(inference不要——exact)、(3)is_future_write_time year-qualified exact comparison(directional非曖昧——`2020年5月に行く予定`はpast-plan incoherentでcorrect reject、truthful!)。**副次効果**: `2027年5月に旅行に行く予定`が`来年の予定は？`に到達——#1528 documented残件の1つがyear-qualified形で解消
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

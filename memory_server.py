@@ -799,7 +799,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "せんげつ", "せんしゅう", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "クリスマスイブ", "クリスマス", "大晦日", "正月", "お正月", "この間", "このあいだ", "この前", "少し前", "ちょっと前", "昔々", "むかしむかし", "大昔", "子供の頃", "子どもの頃", "子供のころ", "幼い頃", "若い頃", "学生時代", "学生の頃", "先日", "先々週", "一昨年", "月末ごろ", "月末頃", "月初ごろ", "月初頃", "週末ごろ", "週末頃", "先週末ごろ", "来週末ごろ", "今週末ごろ", "年末ごろ", "年始ごろ", "年末頃", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|[0-9]{1,2}月に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -3658,10 +3658,20 @@ def is_future_write_time(time_word):
     # bare month (`1月に`) in a non-past frame: the next occurrence of that month is always
     # future-capable — same directional design as 正月 (the past side is owned by the
     # strict-future exemption above and the most-recent range convention)
-    if re.fullmatch(r"[0-9]{1,2}月に?", canonical_time):
-        month_num = int(re.fullmatch(r"([0-9]{1,2})月に?", canonical_time).group(1))
+    yearless_month = re.fullmatch(r"[0-9]{1,2}月に?", canonical_time)
+    if yearless_month:
+        month_num = int(yearless_month.group(0).split("月")[0])
         if 1 <= month_num <= 12:
             return True
+    # year-qualified month (`2027年5月に`) is NOT directionally ambiguous: compare the
+    # actual year-month span end against today — exact by construction
+    yq_month = re.fullmatch(r"([0-9]{4})年([0-9]{1,2})月に?", canonical_time)
+    if yq_month:
+        yq_year, yq_mon = int(yq_month.group(1)), int(yq_month.group(2))
+        if 1 <= yq_mon <= 12:
+            today = current_date()
+            span_end = (date(yq_year, yq_mon, 1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            return span_end >= today
     # explicit-past compounds canonicalize to absolutes whose year inference would otherwise
     # bump them forward ( = 12/4 -> misclassified future). bare weekdays NEED the
     # future=True inference below: their direction is decided by the write's own tense, so the
@@ -14643,11 +14653,14 @@ def time_range(time_word):
     # bare month (`12月`): the span is exact — the user named the month itself. the year
     # follows the most-recent-occurrence convention (a bare month in recall contexts is
     # the latest one); direction-aware callers canonicalize before reaching here
-    bare_month = re.fullmatch(r"([0-9]{1,2})月(?:に)?", time_word)
+    bare_month = re.fullmatch(r"(?:([0-9]{4})年)?([0-9]{1,2})月(?:に)?", time_word)
     if bare_month:
-        month = int(bare_month.group(1))
+        month = int(bare_month.group(2))
         if 1 <= month <= 12:
-            year = today.year if month <= today.month else today.year - 1
+            if bare_month.group(1):
+                year = int(bare_month.group(1))
+            else:
+                year = today.year if month <= today.month else today.year - 1
             first = date(year, month, 1)
             last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
             return (first.isoformat(), last.isoformat())

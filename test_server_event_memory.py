@@ -16187,6 +16187,15 @@ game1535_ok = all((
     game1535_fusion is None,
 ))
 
+game1536_sugi = srv.parse_event_write("12月すぎに映画を見た")
+game1536_kanji = srv.parse_event_write("5月頃に映画を見た")
+game1536_matsu = srv.parse_event_write("12月末ごろに映画を見た")
+game1536_ok = all((
+    game1536_sugi == ("映画", "12月すぎに映画を見た"),
+    game1536_kanji == ("映画", "5月頃に映画を見た"),
+    game1536_matsu == ("映画", "12月末ごろに映画を見た"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27996,6 +28005,7 @@ result = {
     "game1533_plans_teach_ha_variant_ok": game1533_ok,
     "game1534_year_qualified_month_ok": game1534_ok,
     "game1535_month_qualifier_corruption_guard_ok": game1535_ok,
+    "game1536_qualifier_residue_completion_ok": game1536_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

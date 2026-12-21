@@ -16484,6 +16484,10 @@ scan1360で**write-ack lying corruption**発見: `12月ごろに映画を見た`
 
 **design lesson(pin lesson 29の連鎖)**: time word登録の副作用は「residue misparsing」でも現れる——登録後は`月`+任意suffix形のprobe必須。scan1360で即検出できたのは登録直後だったため
 
+### experiment #1536 (2026-12-21): qualifier residue completion——probe全網羅
+
+#1535のdesign lesson通り月+全suffix形をprobeし残residue全closure: `12月すぎに`/`12月過ぎに`/`5月頃に`(漢字variant)/`12月末ごろに`/`12月初ごろに`——全てjunk topic化していた。qualifier alternation completionで全てclean topic+verbatim truthful surface化。fusion pin無傷
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

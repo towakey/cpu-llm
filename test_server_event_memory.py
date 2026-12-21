@@ -16009,6 +16009,23 @@ game1523_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1523_saved)
 
+import copy as _copy1524
+game1524_saved = _copy1524.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("今日映画を見た")
+game1524_dated = post("今週映画を見た？")
+srv.experience_index.clear()
+post("12月にそば食べた")
+game1524_month_in_year = post("今年そば食べた？")
+game1524_week_honest = post("今週そば食べた？")
+game1524_ok = all((
+    "映画" in game1524_dated and "見た" in game1524_dated,
+    "そば" in game1524_month_in_year,
+    "そばを12月に食べた" not in game1524_week_honest,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1524_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27806,6 +27823,7 @@ result = {
     "game1521_xmas_verification_parity_ok": game1521_ok,
     "game1522_month_range_assignment_ok": game1522_ok,
     "game1523_span_present_query_ok": game1523_ok,
+    "game1524_span_containment_truthful_ok": game1524_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -15462,6 +15462,28 @@ def bare_verb_te_variants(stem):
 TE_CHAIN_PROGRESSIVE_TAILS = "るいなたれよこきく行"
 
 
+def query_time_span_covers(query_time, event):
+    # span-covering time words (`今週`/`今月`/`先週`…): day-precision enumeration is empty
+    # for them, but a stored date inside the span — or a stored range overlapping it —
+    # verifies the query: span containment is exactly what the user asked, so truthful.
+    # None = no positive evidence either way (caller falls back to prior logic)
+    if not query_time:
+        return None
+    span = time_range(query_time.rstrip("に"))
+    if not span:
+        return None
+    stored_dates = stored_event_dates(event)
+    if stored_dates:
+        return any(span[0] <= d <= span[1] for d in stored_dates)
+    stored_range = experience_index.get(EVENT_RANGE_KEY, {}).get(event)
+    if stored_range:
+        # a range memory asserts the event happened SOMEWHERE inside its span: it verifies
+        # the query span only when the whole memory span sits inside it (containment).
+        # mere overlap is strengthening — `12月に食べた` does not verify `今週食べた？`
+        return bool(span[0] <= stored_range[0] and stored_range[1] <= span[1])
+    return None
+
+
 def casual_positive_query_event_match(topic, query_event, event, explicit_time=False, time_frame_events=None):
     # amount-first payment/spend recall scans events across purpose keys. the stored surface
     # may postpose the amount (`電気代を5000円払った`) while the query canonicalizes it as the
@@ -15657,6 +15679,9 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 if stored_dates:
                     return bool(query_dates.intersection(stored_dates))
                 return event_time_prefix(event) == query_time
+            span_ok = query_time_span_covers(query_time, event)
+            if span_ok is not None:
+                return span_ok
             if time_frame_events is not None:
                 return event in time_frame_events
             return True
@@ -15835,8 +15860,12 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
                 return False
             if not stored_dates and event_time_prefix(event) != query_time:
                 return False
-        elif time_frame_events is not None and event not in time_frame_events:
-            return False
+        else:
+            span_ok = query_time_span_covers(query_time, event)
+            if span_ok is False:
+                return False
+            if span_ok is not True and time_frame_events is not None and event not in time_frame_events:
+                return False
     query_quantity, _query_adjunct, query_bare = split_event_action_quantity(query_parts[1])
     event_quantity, _event_adjunct, event_bare = split_event_action_quantity(event_parts[1])
     if query_quantity and query_quantity != event_quantity:

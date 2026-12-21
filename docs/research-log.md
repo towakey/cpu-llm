@@ -16414,6 +16414,14 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 **正直な残件**: `今週パンを食べた？`はdated event(昨日)に対しhonest can't-answer(span query→dated event mapping深機構、false denialではない)。`今年そばを12月に食べた`のinherited prefix echoはtruthfulだが冗長——strip検討課題
 
+### experiment #1524 (2026-12-21): span-query→memory containment semantics——truthful設計の確立
+
+**closure**: `今週映画を見た？`/`今月パンを食べた？`等のspan-covering queryがdated/range memoryに対しhonest can't-answerだったのを、central helper`query_time_span_covers`で検証開通。parts-less closure+parts-pathの2挿入
+
+**truthfulness design判断(重要)**: 初版はrange overlap(部分的重なり)でverifyしていた——probeで`12月にそば食べた`memoryが`今週そば食べた？`にechoする**strengthening lie**を自検出。memory range R=イベントはR内のどこか、query span Sでverifyできるのは**R⊆S containment**の時のみ(全possible occurrenceがS内)。overlapは「たまたま重なる」だけで検証にならない。containment修正後: `今月/今年そば食べた？`(R=Dec⊆S)はecho、`今週そば食べた？`(R⊄S)はhonest can't-answer維持——**truthfulな「わからない」は嘘の「はい」に勝る**原則の実例。dated eventはdate∈Sのexact検証
+
+**正直な残件**: span外memoryへのdenial(いいえ)生成はpin-dense negative machinery——can't-answer維持でhonest。movement/clause/bare pathのspan挿入は未実施(main 2 path優先、natural queryの大半カバー)
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

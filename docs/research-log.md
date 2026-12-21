@@ -16767,3 +16767,11 @@ scan1624-1627発見のsystematic write-ack lying closure: hiragana seasonal/week
 scan1636発見: `きのうははとえいがをみた`が`とえいが`garbage topic corruption化(write-ack lying)。companion lexiconがkanjiのみでhiragana family語未認識だった。closure: ①EVENT_COMPANION_WORDSに14語追加(はは/ちち/あに/あね/おとうと/いもうと/そふ/そぼ/ともだち/かぞく/せんせい/こども/かのじょ/かれし。おじ/おばは叔父/伯父ambiguousで意図除外) ②EVENT_COMPANION_ORTHOGRAPHY central mappingをevent_adjunct_from_match(48箇所のuniversal helper)に適用し全frame uniform canonicalize。**残留(corruption継続)**: `はは`のみ不発——time語後の`[、は]?`separatorが先頭はを食いcompanion captureが崩れるregex alternation ordering問題(ちち/あね/かのじょ等は全て正解、ははだけは-particleと衝突)。garbage topic`とえいが`write-ack lyingはこの1語で継続——修正はregex orderingのpin-dense領域。workaroundは漢字表記`母`。backlog: companion/particle separator競合のregex設計
 
 **#1588 canonical migration(pin lesson 29型)**: game1578_kaita_ctrlの`えき`verbatim期待はpatch1588でtable入りしたため`駅`canonicalに fixture更新——fixture intent(かいた動詞verbatim維持)は保持
+
+### experiment #1591 (2026-12-21): desire frame hiragana coverage closure
+
+scan1641-1642発見: desire frame stem alternationがclosed kanji-lexiconで`ほんをよみたい`/`よみたい`/`けーきをたべたい`全てhonest-Noneだった高頻度coverage gap(desireはverbal surfaceでechoするためcanonicalizeしてもtruthful維持)。closure: ①hiragana stem 33個追加 ②DESIRE_STEM_ORTHOGRAPHY suffix-replace canonicalize ③object topic orthography適用。**実装中に発見した自前corruption 2件(正直記録)**: ⓵strip-derived object差異でのsurface replaceが`やっぱり`喪失+`寝寝たい`double化——replace条件を純粋orthography差異のみに限定 ⓶**fused-stem collision**——`よみたい`がnon-greedy object captureでobject=`よ`+stem=`み`に分裂し`よ見たい`garbage(write-ack lying)——object+stem連結がvalid stemならbare stem扱いするreparseガード。教訓: non-greedy captureとalternation拡張の相互作用は拡張時に必ずbare形probeを打つ。**発見したが未修正の別件**: `えいが`等のが-containing topicはdesire frame object charset(`[^をはがにへ]`)に構造的に入らない——`えいがを見たい`honest-None、`えいが見たい`はobject=`えい`particle=`が`誤parseでwrite-ack lying corruption継続(Particle-inside-topic問題、全frame共通の構造課題、backlog: 早期orthography canonicalize正規化層の検討)。movement desire(うちにかえりたい)は別pathでverbatim残存——echo truthfulなので問題なし(marginal)
+
+### scan1645 backlog: desire object/stem index split (pre-existing, kanji同様)
+
+`本を読みたい`write後のbare stem query`読みたい？`はdenial——object-indexed desireはstem queryから到達不能。kanjiでも同じで#1591起因ではない構造gap。desire indexingの再設計要(stem+object dual-index化候補)。query側hhも同じdenialだがinversionなし(zero-sum分析: pre-patchで動作していた状態なし)

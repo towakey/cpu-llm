@@ -7192,7 +7192,7 @@ def _parse_event_write_impl(content):
         # stem — without a slot here the whole frame missed manner+object desires and the
         # write black-holed
         r"(?:(?P<manner>" + "|".join(sorted((re.escape(w) for w in EVENT_MANNER_DEGREE_WORDS), key=len, reverse=True)) + r"))?"
-        r"(?P<stem>行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
+        r"(?P<stem>いき|たべ|み|はいり|ね|のみ|よみ|かい|およぎ|あそび|はなし|きき|あい|かえり|はしり|かき|つくり|のり|とまり|とり|うたい|あるき|やすみ|わらい|なき|はたらき|おき|すわり|たち|あらい|いって|べんきょうし|りょこうし|行き|食べ|見|入り|寝|飲み|読み|買い|泳ぎ|遊び|話し|聞き|会い|帰り|走り|書き|作り|乗り|泊まり|撮り|歌い|歩き|休み|笑い|泣き|働き|起き|座り|立ち|洗い|行って|し|勉強し|旅行し)たい(?:なあ|な)?(?:。|$)",
         normalized,
     )
     if desire:
@@ -7289,8 +7289,49 @@ def _parse_event_write_impl(content):
             qty_strip = re.match(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間|分間|分|回|日間|週間)", obj)
             if qty_strip:
                 obj = obj[qty_strip.end():] or None
+        fused_stem = None
+        if desire.group("object") is not None and desire.group("particle") is None and desire.group("object") + desire.group("stem") in (
+            "行き", "食べ", "見", "入り", "寝", "飲み", "読み", "買い", "泳ぎ", "遊び", "話し", "聞き", "会い", "帰り", "走り", "書き", "作り", "乗り", "泊まり", "撮り", "歌い", "歩き", "休み", "笑い", "泣き", "働き", "起き", "座り", "立ち", "洗い", "行って", "し", "勉強し", "旅行し",
+            "いき", "たべ", "み", "はいり", "ね", "のみ", "よみ", "かい", "およぎ", "あそび", "はなし", "きき", "あい", "かえり", "はしり", "かき", "つくり", "のり", "とまり", "とり", "うたい", "あるき", "やすみ", "わらい", "なき", "はたらき", "おき", "すわり", "たち", "あらい", "いって", "べんきょうし", "りょこうし",
+        ):
+            fused_stem = desire.group("object") + desire.group("stem")
+            obj = None
         if obj is None:
-            obj = desire.group("stem")
+            obj = fused_stem or desire.group("stem")
+        # hiragana-stem canonicalization — same meaning-preserving standardization as the
+        # episodic object frames: `ほんをよみたい` stores/echoes `本を読みたい`. the desire
+        # surface is verbatim-normalized so the stem+たい tail is suffix-replaced (minimal
+        # diff); the topic derivation gets the kanji stem/object for index consistency with
+        # episodic memories of the same content
+        DESIRE_STEM_ORTHOGRAPHY = {
+            "いき": "行き", "たべ": "食べ", "み": "見", "はいり": "入り", "ね": "寝", "のみ": "飲み",
+            "よみ": "読み", "かい": "買い", "およぎ": "泳ぎ", "あそび": "遊び", "はなし": "話し",
+            "きき": "聞き", "あい": "会い", "かえり": "帰り", "はしり": "走り", "かき": "書き",
+            "つくり": "作り", "のり": "乗り", "とまり": "泊まり", "とり": "撮り", "うたい": "歌い",
+            "あるき": "歩き", "やすみ": "休み", "わらい": "笑い", "なき": "泣き", "はたらき": "働き",
+            "おき": "起き", "すわり": "座り", "たち": "立ち", "あらい": "洗い", "いって": "行って",
+            "べんきょうし": "勉強し", "りょこうし": "旅行し",
+        }
+        stem = fused_stem or desire.group("stem")
+        if stem in DESIRE_STEM_ORTHOGRAPHY:
+            kanji_stem = DESIRE_STEM_ORTHOGRAPHY[stem]
+            tail = stem + "たい"
+            if normalized.endswith(tail):
+                normalized = normalized[:-len(tail)] + kanji_stem + "たい"
+            elif (stem + "たいな") in normalized:
+                normalized = normalized.replace(stem + "たい", kanji_stem + "たい", 1)
+            if obj == stem:
+                obj = kanji_stem
+        raw_obj = desire.group("object")
+        if obj is not None:
+            obj = EVENT_TOPIC_ORTHOGRAPHY.get(obj, obj)
+        # surface object replacement fires ONLY for a pure orthography difference — the
+        # captured object itself is in the table and maps to its kanji form. strip-derived
+        # differences (`やっぱり本`→`本`, manner/aspect peels) must never rewrite the surface:
+        # the stripped nuance is part of the verbatim user statement (x1/x2/x3 probes:
+        # replacing strip-derived objects either dropped the nuance or doubled the stem)
+        if raw_obj is not None and obj == EVENT_TOPIC_ORTHOGRAPHY.get(raw_obj, raw_obj) and obj != raw_obj:
+            normalized = normalized.replace(raw_obj, obj, 1)
         return obj, normalized
     # obligation `牛乳買わなきゃ`/`歯医者行かなきゃ`/`宿題しなきゃ` — a stated need to act, the most
     # common everyday pending-task form. negative stems are lexicon-dependent, so enumerated.

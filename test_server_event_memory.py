@@ -16649,6 +16649,22 @@ game1590_ok = all((
     game1590_ane == ("本", "昨日本を姉と読んだ"),
     game1590_kanji_ctrl == ("映画", "昨日映画を友達と見た"),
 ))
+game1591_hira_obj = srv.parse_event_write("ほんをよみたい")
+game1591_bare_hira = srv.parse_event_write("よみたい")
+game1591_kanji_ctrl = srv.parse_event_write("本を読みたい")
+game1591_sushi_ctrl = srv.parse_event_write("寿司食べたい")
+game1591_hon_ctrl = srv.parse_event_write("本読みたい")
+game1591_kaeri = srv.parse_event_write("かえりたい")
+# fused-stem reparse guard: bare hiragana desire must not split object=`よ`+stem=`み`
+# (`よ見たい` garbage, write-ack lying); legitimate particleless object desires unaffected
+game1591_ok = all((
+    game1591_hira_obj == ("本", "本を読みたい"),
+    game1591_bare_hira == ("読み", "読みたい"),
+    game1591_kanji_ctrl == ("本", "本を読みたい"),
+    game1591_sushi_ctrl == ("寿司", "寿司食べたい"),
+    game1591_hon_ctrl == ("本", "本読みたい"),
+    game1591_kaeri == ("帰り", "帰りたい"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28520,6 +28536,7 @@ result = {
     "game1587_hiragana_timeword_ok": game1587_ok,
     "game1588_topic_lexicon_batch2_ok": game1588_ok,
     "game1590_companion_orthography_ok": game1590_ok,
+    "game1591_desire_hiragana_ok": game1591_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

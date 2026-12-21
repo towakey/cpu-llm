@@ -16912,6 +16912,35 @@ game1601_nankai_count_query_ok = all((
 assert isinstance(game1601_nankai_count_query_ok, bool)
 print("game1601_nankai_count_query_ok:", game1601_nankai_count_query_ok)
 
+# #1602: 今/いま topic-objectification corruption closure — the most natural
+# present-progressive inputs (`今泳いでる`/`いま働いてる`) objectified into
+# `今を泳いだ`/`いまを働いてる` across every topic-slot frame (write-ack lying).
+# bare 今 absent from EVENT_TIME_PATTERN; honest rejection until progressive-
+# present coverage is designed
+import copy as _copy1602
+game1602_saved = _copy1602.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1602_ima_obj = post("いま泳いだ")
+game1602_ima_obj_state = not any(k == "いま" for k in srv.experience_index)
+srv.experience_index.clear()
+game1602_ima_prog = post("いま働いてる")
+game1602_ima_prog_state = not any(k in ("いま", "今") for k in srv.experience_index)
+srv.experience_index.clear()
+game1602_neko = post("猫を飼ってる")
+game1602_neko_state = srv.experience_index.get("猫") == ["猫を飼ってる"]
+srv.experience_index.clear()
+game1602_kinou_ctrl = srv.parse_event_write("昨日泳いだ") == ("泳ぎ", "昨日泳いだ")
+srv.experience_index.clear()
+srv.experience_index.update(game1602_saved)
+game1602_ima_topic_guard_ok = all((
+    game1602_ima_obj_state,
+    game1602_ima_prog_state,
+    game1602_neko_state,
+    game1602_kinou_ctrl,
+))
+assert isinstance(game1602_ima_topic_guard_ok, bool)
+print("game1602_ima_topic_guard_ok:", game1602_ima_topic_guard_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28794,6 +28823,7 @@ result = {
     "game1599_desire_stem_query_ok": game1599_desire_stem_query_ok,
     "game1600_nakya_stem_query_ok": game1600_nakya_stem_query_ok,
     "game1601_nankai_count_query_ok": game1601_nankai_count_query_ok,
+    "game1602_ima_topic_guard_ok": game1602_ima_topic_guard_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

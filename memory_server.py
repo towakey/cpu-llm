@@ -2153,6 +2153,13 @@ def canonical_event_topic(topic):
     # are a design-level coverage item
     if topic in ("ぴったり", "ばっちり", "ギリギリ", "ぎりぎり", "なんとか", "どうにか", "すぐ"):
         return None
+    # 今/いま are pure time deixis, never object nouns: `今泳いでる`/`いま働いてる` —
+    # the most natural present-progressive inputs — objectified into `今を泳いだ`/
+    # `今を働いてる` across every frame with a topic slot (write-ack lying class).
+    # bare 今 is absent from EVENT_TIME_PATTERN (progressive-present semantics is a
+    # coverage backlog); honest rejection beats the wrong memory
+    if topic in ("今", "いま"):
+        return None
     # から-initial topics are never nouns: `昨日から熱があった` fuses the source particle
     # into the symptom topic (`から熱`) — an unreachable non-word index key behind an ack
     # (write-ack lying). genuine continuing-state semantics need a dedicated frame (#918
@@ -5738,7 +5745,9 @@ def parse_event_write_impl(content):
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<topic>[^をはがにへでと？\s、。]{1,15})(?P<particle>を|に|で)(?P<verb>飼ってる|飼っている|飼っています|住んでる|住んでいる|住んでいます|働いてる|働いている|働いています|通ってる|通っている|通っています|持ってる|持っている|持っています|知ってる|知っている|知っています|飼ってます|住んでます|働いてます|通ってます|持ってます|知ってます)(?:よね|よ|ね|の)?。?",
             content.strip(),
         )
-        if stable_state and not re.fullmatch(EVENT_TIME_PATTERN, stable_state.group("topic")):
+        # 今/いま never object/state topics (same write-ack lying class as the object
+        # frame — canonical_event_topic does not cover this frame's direct capture)
+        if stable_state and not re.fullmatch(EVENT_TIME_PATTERN, stable_state.group("topic")) and stable_state.group("topic") not in ("今", "いま"):
             parsed = (stable_state.group("topic"), (stable_state.group("time") or "") + stable_state.group("topic") + stable_state.group("particle") + stable_state.group("verb"))
     return parsed
 

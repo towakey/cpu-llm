@@ -16819,3 +16819,7 @@ documented backlogだったmisleading denial closure: object-marked desire(`本�
 ### experiment #1601 (2026-12-21): なんかい count query normalization
 
 scan1664発見: `なんかいおよいだ？`がcount memory存在下でfallback denial——count query machineryはkanji`何回`keyedの複数distributed site。closure: 何度→何回の既存precedentと同じinput-level normalizationに`^なんかい`→`何回`追加(難解readingはcount-question位置でnegligible)。hh verb側は#1598 reverse oracleが既に処理——composability確認:battery360/361のclosureが独立に組み合わさり`なんかいおよいだ？`がcanonical echoに到達。no-memory honest denial維持
+
+### experiment #1602 (2026-12-21): 今/いま topic-objectification corruption closure
+
+scan1666発見: **最高頻度present-progressive入力のsystematic corruption**——`今泳いでる`/`いま働いてる`/`いま泳いだ`が全て`今を泳いだ`/`いまを働いてる`にobject化(write-ack lying、kanji/ひらがな両方、全topic-slot frame横断)。bare 今/いまはEVENT_TIME_PATTERNにstandalone登録がなく(今は今日/今週等のcompound成分のみ)、time extractionされずobject frame/state frameのtopic captureに落ちる。closure: canonical_event_topicに今/いま rejection(state frameは直接captureで中央validationを通らないため別途guard)。**coverage backlog**: progressive-present(`今泳いでる`)は正直Noneだが未coverage——`いま`のtime semanticsは「現在進行」(episodic pastではない)で設計要検討。併発見: `今度泳いだ`も同型corruption(今度もtime deixis)——次increment候補

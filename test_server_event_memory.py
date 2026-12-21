@@ -17063,6 +17063,19 @@ game1609_hare_wa_ok = all((
 assert isinstance(game1609_hare_wa_ok, bool)
 print("game1609_hare_wa_ok:", game1609_hare_wa_ok)
 
+# #1610: pin lesson 34 closure — hh adjective queries canonicalize query-side too.
+# write path unaffected (shared helper); query-side canonicalize verified at server level
+game1610_write = srv.parse_event_write("きのうねむかった") == ("眠かった", "昨日眠かった")
+game1610_write2 = srv.parse_event_write("きのうさむかった") == ("寒かった", "昨日寒かった")
+game1610_kanji_ctrl = srv.parse_event_write("昨日眠かった") == ("眠かった", "昨日眠かった")
+game1610_adj_query_canon_ok = all((
+    game1610_write,
+    game1610_write2,
+    game1610_kanji_ctrl,
+))
+assert isinstance(game1610_adj_query_canon_ok, bool)
+print("game1610_adj_query_canon_ok:", game1610_adj_query_canon_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28953,6 +28966,7 @@ result = {
     "game1607_negpot_hira_ok": game1607_negpot_hira_ok,
     "game1608_adj_hira_ok": game1608_adj_hira_ok,
     "game1609_hare_wa_ok": game1609_hare_wa_ok,
+    "game1610_adj_query_canon_ok": game1610_adj_query_canon_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

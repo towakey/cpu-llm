@@ -2422,6 +2422,21 @@ def reorder_postposed_suru_quantity(text):
     )
 
 
+def canonicalize_hira_adjectives(text):
+    # unambiguous emotion/state adjectives — reading-preserving, homophone-free.
+    # shared write/query per pin lesson 34: memory canonicalizes to kanji, so hh
+    # queries must canonicalize too or they misleadingly deny existing memory.
+    # length-sorted: かった forms before bare stems
+    for _hira, _kanji in (
+        ("うれしかった", "嬉しかった"), ("かなしかった", "悲しかった"), ("さびしかった", "寂しかった"),
+        ("たのしかった", "楽しかった"), ("おいしかった", "美味しかった"), ("ねむかった", "眠かった"),
+        ("こわかった", "怖かった"), ("さむかった", "寒かった"),
+        ("うれしい", "嬉しい"), ("かなしい", "悲しい"), ("さびしい", "寂しい"), ("たのしい", "楽しい"),
+        ("おいしい", "美味しい"), ("ねむい", "眠い"), ("こわい", "怖い"), ("さむい", "寒い"),
+    ):
+        text = text.replace(_hira, _kanji)
+    return text
+
 def normalize_event_text(content):
     # leading interjections (`そういえば映画を見た`) carry no event content but would otherwise be
     # absorbed into the topic or block the time word; comma-less あの/えっと are ambiguous with
@@ -2468,23 +2483,7 @@ def normalize_event_text(content):
     text = re.sub(r"([0-9０-９]{1,2})にち", r"\1日", text)
     # よてい is always 予定 — homophone-free plan-marker canonicalize
     text = text.replace("よてい", "予定")
-    # unambiguous emotion/state adjectives — hh input reaches kanji-registered state frame
-    text = text.replace("うれしかった", "嬉しかった")
-    text = text.replace("かなしかった", "悲しかった")
-    text = text.replace("さびしかった", "寂しかった")
-    text = text.replace("たのしかった", "楽しかった")
-    text = text.replace("おいしかった", "美味しかった")
-    text = text.replace("ねむかった", "眠かった")
-    text = text.replace("こわかった", "怖かった")
-    text = text.replace("さむかった", "寒かった")
-    text = text.replace("うれしい", "嬉しい")
-    text = text.replace("かなしい", "悲しい")
-    text = text.replace("さびしい", "寂しい")
-    text = text.replace("たのしい", "楽しい")
-    text = text.replace("おいしい", "美味しい")
-    text = text.replace("ねむい", "眠い")
-    text = text.replace("こわい", "怖い")
-    text = text.replace("さむい", "寒い")
+    text = canonicalize_hira_adjectives(text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)
@@ -15506,7 +15505,8 @@ def parse_experience_casual_query(content):
     # bare single-char interjections (`え、映画見た？`/`あ、…`/`あれ、…`/`ねえ、…`) — surprise/
     # hesitation openers are constant in real chat. the comma is REQUIRED: え/あ word-initially
     # are legitimate noun parts (映画) — an optional comma would eat them
-    content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", strip_trailing_noise(content.strip()))
+    content = canonicalize_hira_adjectives(strip_trailing_noise(content.strip()))
+    content = re.sub(r"^(?:(?:そういえば|ところで|ちなみに|えーっと|えっと|えーと|あの|うーん|えー)[、，]?|(?:あれ|あら|ねえ|ねぇ|ほら|え|あ)[、，])", "", content)
     # embedded-か yes/no recall (`食べなかったか覚えてる？`) must normalize before the
     # negative-ending gate below — unstripped, the form fails the negative gate and falls
     # through to the generic head regex, which fabricates the whole body into the topic

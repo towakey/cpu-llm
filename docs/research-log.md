@@ -16851,3 +16851,7 @@ hh plan入力`あしたえいがをみるよてい`がhonest-None(plan machinery
 ### experiment #1609 (2026-12-21): time-は triple-layer strip corruption closure
 
 `きのうはれだった`がsurface`昨日れだった`にcontent corruption(write-ack lying——は喪失で非語)。root分析で**3層の独立strip機構**と特定: ①normalize time-は lookaheadに晴れ系continuation未登録 ②copula_state regexの`は?`がnormalizeのpreserve判断を再strip(冗長二重strip——normalize処理済み入力に対し構造的に不要) ③canonicalize_surface_timeの無条件`^は` strip。closure: lookahead中央定数化(TIME_WA_CONTENT_LOOKAHEAD)+copula二重strip除去+surface canonicalizeへの同guard適用。全control維持(time-は topic marking/はたらいた/はじめて/雨)。pattern教訓: **strip/normalize系の変換は多層に分散しうる——1層修正で probe通過しても下層で再corruption。surface確定までの全変換層をtrace必須**。battery370検証中(#1608 game738 canonical migration含む——ぜんざい fixtureは美味しかった canonicalize反映でexpectation更新、corruptionではない)
+
+### experiment #1610 (2026-12-21): hh adjective query closure (pin lesson 34自戒)
+
+#1608はwrite側のみcanonicalizeでpin lesson 34(両側closure)違反だった——hh query`ねむかった？`がkanji canonical memoryに不到達のmisleading denial。replace chainをshared helper`canonicalize_hira_adjectives`に抽出しquery entryにも適用。**同probeでpre-existing lying class発見**: eval-lexicon所属adjective query(寒かった？/美味しかった？)が非eval adjective memory(眠かった)をfalse echoするcross-adjective contamination(pure kanji再現——#1610非起因)。悲しかった等の非lexicon adjectiveは正しくdeny。#1611専arcとして調査予定——matcher層のstructural matchと見られるが30k char matcherの深追いは専arc級。battery371検証中

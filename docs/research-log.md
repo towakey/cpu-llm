@@ -15990,6 +15990,14 @@ scan 1302発見——quotative shell(`って本当`/`んだって`)がgarbage to
 
 scan 1307発見——yes/no plan machinery(`泳ぐ？`→`はい。明日泳ぐ予定。`)は正しく動くのに、最も自然なexistence形`泳ぐ予定ある？`がplan存在時にcan't-answerするdenial-by-incomprehension lying class。bare yes/no shapeへのrewriteでproven pathにrouting。cancellation lifecycle自体は健全確認(post-cancel truthful denial/inventory正解)。
 
+## 実験 #1505-fix/#1506: plan-existence pin修正+time+に hiragana-object root fix
+
+**#1505 pin lesson**: battery264がpin regression 2件(nanika_yotei/bare_yotei)検出——`明日何か予定ある？`はtime-scoped inventory queryでverb-plan verificationではない。dictionary-form動詞語尾charset(`うくぐすつぬぶむる`)でbody制限し両立——`何か`はか終わり、time wordは漢字終わりで自然排除。
+
+**#1506 root fix**: #1503のguard対象だったcorruption classをcoverage化。機構解明: digit-dateはtime pattern内でtrailing `に`を消費するがEVENT_TIME_WORDSは消費しない——hiragana objectはscript境界がなくstranded `に`でmis-segmentしていた(katakanaは境界で正しくsegment)。wrapper retry方式: original parse優先、失敗時のみnormalized inputのtime+にをstripして再parse——surface churn皆無で`週末にそば食べた`→`先週末そばを食べた`正解化、plan形も開通。guard早期returnがretryを遮断する構造bugも修正(guard検出時はfall-throughでretryに回す)。中央pattern変更(全time wordに`(?:に)?`付与)はcanonicalization喪失+surface churnでrevertした経緯も正直記録。
+
+**pin lesson 27**: battery265が`time_particle_ambiguous_rejected` regression検出——retryが`2週間後にえびを食べる`のpinned deliberate rejectionをresurrect。relative-time形式(前/後)のparticleは曖昧性で意図拒否——retry対象からの除外で両立。retry/rescue系機構はpinned rejection家族の復活に注意——拒否が正解のinputを救済しないか常に確認。
+
 ## scan 1303-1305: confirmation variants/introspective/discourse composition vein
 
 - scan 1303: `泳いだよね？`/`でしょ？`/`じゃん`/`っけ？`/`かな？`全て正しくecho/denial——confirmation variant vein飽和

@@ -15805,6 +15805,21 @@ game1505_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1505_saved)
 
+import copy as _copy1506
+game1506_saved = _copy1506.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("週末にそば食べた")
+game1506_q = post("そば食べた？")
+game1506_parse = srv.parse_event_write("週末にうどん食べた")
+game1506_plan = srv.parse_event_write("週末にそば食べる予定")
+game1506_ok = all((
+    game1506_q == "先週末そばを食べた。",
+    game1506_parse == ("うどん", "先週末うどんを食べた"),
+    game1506_plan == ("そば", "今週末そばを食べる予定"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1506_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27585,6 +27600,7 @@ result = {
     "game1503_scramble_guard_ok": game1503_ok,
     "game1504_quotative_confirmation_ok": game1504_ok,
     "game1505_plan_existence_query_ok": game1505_ok,
+    "game1506_time_ni_hiragana_object_ok": game1506_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

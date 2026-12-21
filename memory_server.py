@@ -5389,7 +5389,31 @@ def parse_event_write(content):
         # money-receive frames (`10万円のボーナスを年末にもらった`) — only the split-compound
         # fragment (`を末に` — the 末 orphaned from 週末/月末 by mis-segmentation) is destruction
         if re.search(r"を末に", surface):
-            return None
+            result = None
+    if result is not None:
+        return result
+    # time+に retry (#1503 root fix): hiragana objects after a time word's に mis-segmented
+    # (the katakana path finds the object by script boundary; the hiragana path chokes on the
+    # stranded particle). digit-dates consume their own trailing に inside the time pattern,
+    # but EVENT_TIME_WORDS items do not — so `週末にそば食べた` scrambled while
+    # `12月31日にそば食べた` parsed. retrying with the particle stripped converges onto the
+    # proven no-に path; original-first ordering means zero surface churn for inputs that
+    # already parsed correctly
+    # bare-weekend normalization (`週末に` → `先週末に`) runs inside the impl, so the retry
+    # must measure the time span on the normalized input — the raw input's `週末` never
+    # matches EVENT_TIME_PATTERN (only the compounded 先週末/今週末/来週末 are registered)
+    normalized_content = resolve_bare_weekday(resolve_bare_weekend(content.strip()))
+    time_ni = re.match(r"^(" + EVENT_TIME_PATTERN + r")に(?=[^に])", normalized_content)
+    # relative-time exclusion (time_particle_ambiguous pin): `2週間後にえびを食べる` is pinned
+    # deliberate rejection — the particle in relative-future/past forms is ambiguous by design,
+    # and the retry must not resurrect what the pin deliberately refuses
+    if time_ni and not time_ni.group(1).endswith("に") and not re.search(r"(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)?(?:前|後)$", time_ni.group(1)):
+        stripped = normalized_content[:len(time_ni.group(1))] + normalized_content[len(time_ni.group(1)) + 1:]
+        result = parse_event_write_impl(stripped)
+        if result is not None:
+            surface = result[1] if isinstance(result, tuple) else str(result)
+            if re.search(r"を末に", surface):
+                return None
     return result
 
 
@@ -17481,7 +17505,14 @@ class Handler(BaseHTTPRequestHandler):
                         # natural existence shape fell to can't-answer while the plan sat in
                         # memory — denial-by-incomprehension lying class. rewriting to the
                         # bare yes/no shape routes to the proven path
-                        c = re.sub(r"^(?P<body>[^?？]{1,12}?)予定(?:は)?ある(?:か)?(?=[?？]$)", r"\g<body>", c)
+                        # dictionary-form verb ending required — battery264 pin regression:
+                        # `明日何か予定ある？`/`明日予定ある？` are time-scoped INVENTORY queries
+                        # (nanika_yotei/bare_yotei pins), not verb-plan verifications — the
+                        # unrestricted body capture rewrote them to garbage `明日何か？`/`明日？`.
+                        # verb-plan bodies end in a dictionary consonant-verb (泳ぐ/読む); `何か`
+                        # ends か, bare time words end in kanji — the charset keeps them out
+                        if not re.match(r"^[^?？]*[何なに]", c):
+                            c = re.sub(r"^(?P<body>[^?？]{1,12}?[うくぐすつぬぶむる])予定(?:は)?ある(?:か)?(?=[?？]$)", r"\g<body>", c)
                         # quotative confirmation (`泳いだって本当？`/`泳いだんだって？`) — scan 1302:
                         # the user asks confirmation OF a specific memory claim; the って/んだって
                         # shell fused into a garbage topic (`泳いだって本当についてはまだ知りません`)

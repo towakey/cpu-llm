@@ -3089,7 +3089,16 @@ def event_write_date(event):
 
 def event_time_prefix(event):
     match = re.match(EVENT_TIME_PATTERN, event)
-    return match.group(0) if match else ""
+    if not match:
+        return ""
+    prefix = match.group(0)
+    # christmas-compound guard (#1513): `クリスマス` directly followed by a lexicalized compound
+    # noun is the compound's first morpheme (`クリスマスプレゼント`/`クリスマスケーキ`), not a time
+    # prefix — without this the read path re-extracts what the write-side sentinel mask (#1512)
+    # protected, resurrecting the date-strengthening corruption at echo time
+    if prefix == "クリスマス" and re.match(r"^(?:プレゼント|ケーキ|ツリー|カード|パーティ|ソング|マーケット|リース|オーナメント|ディナー|デート|キャロル|チキン)", event[len(prefix):]):
+        return ""
+    return prefix
 
 
 def event_action_from_match(match):
@@ -17541,6 +17550,17 @@ class Handler(BaseHTTPRequestHandler):
                         # resolution degrades to honest-None, never a false echo
                         if c.startswith("週末"):
                             c = resolve_bare_weekend(c)
+                        # canonicalized-holiday verification (`大晦日に実家帰る？`/`クリスマスにケーキ食べた？`):
+                        # the write side canonicalizes fixed holidays to dates (`12月31日実家に帰る予定`),
+                        # but the query kept the holiday word — verification never matched and
+                        # false-denied existing memories (pre-existing uniform class, probe1507c).
+                        # rewriting に-marked holiday time to the canonical date mirrors the write
+                        # canonicalization exactly; は/まで shapes (weekday/countdown queries) need
+                        # the word form and are untouched. #1514: this rewrite must fire BEFORE the
+                        # time+に strip below — the strip otherwise eats the particle first
+                        # (`クリスマスにケーキ食べた？` → `クリスマスケーキ食べた？`) and past-tense
+                        # holiday verification never reached the proven digit-date path
+                        c = re.sub(r"^(クリスマスイブ|クリスマス|大晦日)(?=に)", lambda m: {"クリスマス": "12月25日", "クリスマスイブ": "12月24日", "大晦日": "12月31日"}[m.group(1)], c)
                         # query-side time+に strip (`正月に実家帰る？`): write canonicalization drops
                         # the particle (`正月実家に帰る予定`), so a に-marked verification query
                         # false-denied the existing memory — same mismatch family as the holiday
@@ -17549,14 +17569,6 @@ class Handler(BaseHTTPRequestHandler):
                         time_ni_q = re.match(r"^(" + EVENT_TIME_PATTERN + r")に(?=[^に?？]{1,15})", c)
                         if time_ni_q and not re.search(r"[0-9]", time_ni_q.group(1)) and not re.search(r"(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)?(?:前|後)$", time_ni_q.group(1)):
                             c = time_ni_q.group(1) + c[len(time_ni_q.group(1)) + 1:]
-                        # canonicalized-holiday verification (`大晦日に実家帰る？`/`クリスマスにケーキ食べた？`):
-                        # the write side canonicalizes fixed holidays to dates (`12月31日実家に帰る予定`),
-                        # but the query kept the holiday word — verification never matched and
-                        # false-denied existing memories (pre-existing uniform class, probe1507c).
-                        # rewriting に-marked holiday time to the canonical date mirrors the write
-                        # canonicalization exactly; は/まで shapes (weekday/countdown queries) need
-                        # the word form and are untouched
-                        c = re.sub(r"^(クリスマスイブ|クリスマス|大晦日)(?=に)", lambda m: {"クリスマス": "12月25日", "クリスマスイブ": "12月24日", "大晦日": "12月31日"}[m.group(1)], c)
                         # plan-existence query (`泳ぐ予定ある？`/`泳ぐ予定はある？`) — scan 1307:
                         # the yes/no plan machinery answers `泳ぐ？` truthfully, but the most
                         # natural existence shape fell to can't-answer while the plan sat in

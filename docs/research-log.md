@@ -16350,6 +16350,18 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 
 **scan 1174-1188飽和確認**: personal facts/preference訂正(値replace正解)/availability/multi-sentence splitting/eval anaphora/clock query/price(所有格price`5千円の本`も正解)/sleep/medical/weather(cross-date deny正解)全てcorrectかhonest境界。`今何時？`wrong-category denial(marginal、時刻は計算可能だがmemory companion文脈で頻度低)、`泳ぐのが好き？`preference paraphrase gap、`最後に`以外のmeta-conversation queryはhonest境界として記録
 
+### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
+
+**発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた
+
+**#1513 (read-path compound guard)**: event_time_prefix中央関数にcompound-lexicon guard追加——`クリスマス`がcompound noun(プレゼント/ケーキ/ツリー等13語)に直結する場合はtime prefix非認定。結果: echo verbatim化(`クリスマスプレゼントをもらった`のまま)、digit prefix無傷、に-marked control無傷。**中央関数修正のため全read path一括カバー**
+
+**scan 1318 (seasonal compound横展開)**: 同class衝突が正月/年末compoundにも存在——`正月飾りを出した`→topic`飾り`(semantic shift+spurious time indexing)、`年末ジャンボを買った`→**surfaceから年末が完全drop**+nonsense topic`ジャンボ`(年末は未登録なので別機構)。#1514候補としてbacklog
+
+**scan 1319 (year-end roundtrip)**: 年賀状/大掃除/初日の出/お年玉全て正解roundtrip。`おせち食べた？`(おせち料理のabbreviation)はsynonymy境界でhonest can't-answer——corruptionではない
+
+**pre-existing gap発見(記録のみ)**: `クリスマスにケーキ食べた？`過去形timed verification不到達——digit形`12月25日にケーキ食べた？`は正解するので#1508のquery rewriteが過去形には不発と思われる(plan形は動作)。#1513のguardとは無関係(に-followedではguard不発の論理証明あり)
+
 ### scan 1317 + experiment #1512 (2026-12-21): christmas-compound noun strengthening corruption closure
 
 **scan 1317 (gift/seasonal vein)**: 重大regression発見——#1507のEVENT_TIME_WORDS登録がcompound noun衝突を起こしていた: `クリスマスプレゼントをもらった`がleading クリスマスをtime extractionされ`12月25日プレゼントをもらった`化。**userが日付を一切述べていないのに361日前/12月25日の日付をechoするstrengthening corruption**(write-ack lying、年末片付けpin同型のcompound衝突)。`クリスマスケーキ`/`クリスマスツリー`等のlexicalized compound全てが対象。

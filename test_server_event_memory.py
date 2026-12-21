@@ -15897,6 +15897,28 @@ game1512_ok = all((
     game1512_timed == ("ケーキ", "12月25日ケーキを食べた"),
 ))
 
+game1513_prefix_compound = srv.event_time_prefix("クリスマスプレゼントをもらった")
+game1513_prefix_digit = srv.event_time_prefix("12月25日ケーキを食べた")
+game1513_ok = all((
+    game1513_prefix_compound == "",
+    game1513_prefix_digit == "12月25日",
+))
+
+import copy as _copy1514
+game1514_saved = _copy1514.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("クリスマスにケーキ食べた")
+game1514_past = post("クリスマスにケーキ食べた？")
+srv.experience_index.clear()
+post("クリスマスに実家に帰る予定")
+game1514_plan = post("クリスマスに実家帰る？")
+game1514_ok = all((
+    game1514_past.endswith("ケーキを食べた。"),
+    game1514_plan == "はい。12月25日実家に帰る予定。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1514_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27684,6 +27706,8 @@ result = {
     "game1510_bare_weekend_query_ok": game1510_ok,
     "game1511_month_fusion_guard_ok": game1511_ok,
     "game1512_xmas_compound_object_ok": game1512_ok,
+    "game1513_xmas_compound_readpath_ok": game1513_ok,
+    "game1514_holiday_ni_verification_ok": game1514_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

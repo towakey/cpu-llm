@@ -16609,6 +16609,14 @@ game1585_ok = all((
     game1585_kusuri == ("薬", "昨日薬を飲んだ"),
     game1585_tegami == ("手紙", "昨日手紙をかいた"),
 ))
+game1586_okuru = srv.parse_event_write("昨日てがみをおくった")
+game1586_tsukuru = srv.parse_event_write("昨日ぱんをつくった")
+game1586_arau = srv.parse_event_write("昨日ふくをあらった")
+game1586_ok = all((
+    game1586_okuru == ("手紙", "昨日手紙を送った"),
+    game1586_tsukuru == ("パン", "昨日パンを作った"),
+    game1586_arau is not None and game1586_arau[1].endswith("洗った"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28476,6 +28484,7 @@ result = {
     "game1582_negative_plan_orthography_ok": game1582_ok,
     "game1584_chain_orthography_ok": game1584_ok,
     "game1585_topic_lexicon_extension_ok": game1585_ok,
+    "game1586_verb_lexicon_extension_ok": game1586_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

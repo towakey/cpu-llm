@@ -3,6 +3,20 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1570)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## arc: orthography closure(#1578-#1586、2026-12-21午後)——最新
+
+**cross-script write-ack lying/misleading denialの系統closure**。pin lesson 34(両側同時closure必須)/35(成分順序不変式)/36(okurigana構造)が核心教訓:
+- #1578 object topic+verb canonicalization(EVENT_TOPIC_ORTHOGRAPHY 20語+write path table適用)
+- #1579 negative result全revert(suru noun片側closureはzero-sum)
+- #1581 quantity-internal verb——battery339/340が2段階regression検出(adjunct drop→順序入替)、最終は**suffix置換方式**
+- #1582 negative frame closure(4象限+mixed全開通)、#1583 plan verb closure(strict improvement)
+- #1584 chain-verb misleading denial closure——te-chainはobject frameにfused action captureされると特定。te-form限定内部置換+te/で境界尾部置換の3層設計。**battery343が`読みました`→`読見ました`corruption検出**(okurigana衝突——漢字stem+hiragana送り仮名は標準形でblind scanは危険)
+- #1585 topic lexicon+9語(うた/でんわ/てがみ等)、#1586 verb+7語(おくった/つくった等。かった/かいたは同音異義で意図除外)
+
+**残backlog**: suru noun両側closure(query経路特定必要)、verb-only訂正/cancellation入力orthography(比較層正規化deep arc)、連鎖plan orthography(helper化uniform)、bare intransitive hiragana write coverage、holiday orthography(おおみそか)、verb-led wh inventory(`昨日何を飲んだ？`——pre-existing misleading denial、full-kanji controlも不通)
+
+bools 2481、battery345 FULL GREEN、ai-chat id1327まで投稿済み
+
 ## arc: plan redating correction closure(#1571-#1574、2026-12-21深夜)
 
 **plan訂正corruption matrix(scan1494-1497発見)のほぼ完結**: 

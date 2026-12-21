@@ -16374,11 +16374,22 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 - probe/memory両surfaceはevent_time_prefix中央stripで一致するはずだがe2e不到達——verification matching layerに別のextraction/canonicalization経路が残存
 - `#1518`のexplicit_time統一は正しい改善として残置(parse-level修正、害なし)だがe2e開通には不充分
 - **正月compoundは正しく動く**(`正月飾り出した？`○)——christmas固有なのはcanonical_time_wordが`クリスマス→12月25日`を持つ点のみ。canonicalizationがverification経路のどこかでcompound surfaceからtimeを再抽出している可能性が高い
-- 次回arc候補: verification matching layerのcanonical_time_word使用箇所のaudit。wh-inventory/経験は-queryは到達するため実害はpartial
+- **追加切り分け(全層無罪)**: parse_positive正解/casual_positive_query_event_match直呼叫出も**christmas/halloween両方True**——parse・indexing・match全層無罪。犯人は**dispatcher routing層**(verification到達前にtime-routing等へ横取り)で確定。confirmation endings全variant uniform不到達、plainケーキmemory存在時も不到達を確認
+- 次回arc候補: main query handlerのdispatcher順序trace——`クリスマス`leading queryがverificationに到達する前にどのbranchが捕捉するかの特定。wh-inventory/経験は-queryは到達するため実害はpartial
 
 ### experiment #1519 negative result——年末/年始登録は全revert (2026-12-21)
 
 **negative result正直記録**: scan 1318で`年末ジャンボを買った`のsurface drop+garble化を「corruption」と判断し、bare年末/年始/年末年始のEVENT_TIME_WORDS登録+compound guard横展開を実装したが、battery279が**3件のpin regression**(game1402_nenmatsu_nenshi/game1484_goro_time/game1487_amount_genitive)を検出。調査で年末/年始/年末年始は**意図的に非登録のpin-dense領域**と判明——`年末パンを食べた`→`パンを食べた`のdropすらpinned deliberate expectationだった(game1402)。`年末に帰った`はtopic`年末`のevent(名詞)としてparseする既存designで、`明日年末片付けやる`compound pinとも整合していた。scan 1318の「corruption」判定自体が誤り——**pin matrix未確認での登録はpin lessonの最悪形**。全revert、fixture除去。年末time coverageは現行design(partialに-form動作)を維持。memory lesson記録: 時間語登録はgame1402/1484/1487の年末pin matrix確認必須
+
+### scan 1333 + experiment #1520 (2026-12-21): purpose-movement masu-noun split guard
+
+**scan 1333 (year-end errand vein)**: corruption発見——`年末年始の買い出しに行った`→**`の買いを出しに行った`nonsense surface**(write-ack lying)。`買い出し`/`取り出し`のlexicalized masu-nounが出しでsplitされ`Xを出しに行った`に化けるsystematic class。`買い物に行った`は正解
+
+**#1520**: fragment signature(`を出しに行/来/帰`)guardでhonest-None化。correct parseはpin-adjacent(X-出し verb compound machinery共有)のためbacklog——honest-Noneがnonsense corruptionに勝る。control無傷
+
+**scan 1332 compose確認**: plan cancellation(`いや、やめた`)正解、verb+adjunct同時変化はpinned coexistence正解。`イブの予定は？`(abbreviation)がplan存在時に`イブの経験はまだ覚えていません`——字面trueだがmisleading-adjacent、marginal頻度で記録のみ
+
+**scan 1331/query-parity追加証拠**: `クリスマスケーキ食べた？`はconfirmation endings(よね/っけ/ことある)全variantでuniform不到達——dispatcher interception確度向上。plainケーキmemory存在時も到達せず——time-strip routingでもない。extraction chainがleading time-wordをunresolvableに処理している
 
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 

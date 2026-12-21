@@ -15956,6 +15956,13 @@ game1518_ok = all((
     game1518_ctrl is not None and game1518_ctrl[2] is True,
 ))
 
+game1520_kaidashi = srv.parse_event_write("買い出しに行った")
+game1520_kaimono = srv.parse_event_write("買い物に行った")
+game1520_ok = all((
+    game1520_kaidashi is None,
+    game1520_kaimono == ("買い物", "買い物に行った"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27749,6 +27756,7 @@ result = {
     "game1516_rainen_plan_ok": game1516_ok,
     "game1517_koso_emphasis_strip_ok": game1517_ok,
     "game1518_compound_explicit_time_ok": game1518_ok,
+    "game1520_dashi_split_guard_ok": game1520_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

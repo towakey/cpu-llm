@@ -5443,6 +5443,12 @@ def parse_event_write_core(content):
         # topic is the signature; legitimate topics never start with one
         if result is not None and re.match(r"^[0-9０-９]{1,2}月", str(result[0])):
             result = None
+        # purpose-movement masu-noun split guard (#1520): `買い出しに行った`/`取り出しに行った`
+        # split the lexicalized masu-noun (買い出し/取り出し) at 出し and fabricate
+        # `買いを出しに行った` — nonsense surfaces no query reaches (write-ack lying).
+        # the fragment signature is `を出しに行` after a short hiragana stem
+        if result is not None and re.search(r"を出しに(?:行|来|帰)", str(result[1])):
+            result = None
     if result is not None:
         return result
     # time+に retry (#1503 root fix): hiragana objects after a time word's に mis-segmented

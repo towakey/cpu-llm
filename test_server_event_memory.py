@@ -16891,6 +16891,27 @@ game1600_nakya_stem_query_ok = all((
 assert isinstance(game1600_nakya_stem_query_ok, bool)
 print("game1600_nakya_stem_query_ok:", game1600_nakya_stem_query_ok)
 
+# #1601: なんかい count query normalization — casual hiragana wh-word invisible to
+# the kanji-keyed count machinery (misleading denial adjacent). same input-level
+# normalization as the 何度→何回 precedent
+import copy as _copy1601
+game1601_saved = _copy1601.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日3回およいだ")
+game1601_count_hh = post("なんかいおよいだ？")
+game1601_count_hira_verb = post("何回およいだ？")
+srv.experience_index.clear()
+game1601_no_memory = post("なんかいはしった？")
+srv.experience_index.clear()
+srv.experience_index.update(game1601_saved)
+game1601_nankai_count_query_ok = all((
+    game1601_count_hh is not None and "3回泳いだ" in game1601_count_hh,
+    game1601_count_hira_verb is not None and "3回泳いだ" in game1601_count_hira_verb,
+    game1601_no_memory is not None and "3回" not in game1601_no_memory,
+))
+assert isinstance(game1601_nankai_count_query_ok, bool)
+print("game1601_nankai_count_query_ok:", game1601_nankai_count_query_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28772,6 +28793,7 @@ result = {
     "game1598_reverse_oracle_ok": game1598_reverse_oracle_ok,
     "game1599_desire_stem_query_ok": game1599_desire_stem_query_ok,
     "game1600_nakya_stem_query_ok": game1600_nakya_stem_query_ok,
+    "game1601_nankai_count_query_ok": game1601_nankai_count_query_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

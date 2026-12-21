@@ -16599,6 +16599,9 @@ def parse_count_experience_query(content):
     # the count machinery below is keyed on 何回 at several distributed sites, so input-level
     # normalization here is the unified coverage (何度も = "many times" adverb — excluded)
     content = re.sub(r"何度(?!も)", "何回", content.strip())
+    # なんかい is the casual hiragana spelling of 何回 — same input-level normalization
+    # as 何度 above (難解 reading is negligible in count-question position)
+    content = re.sub(r"^なんかい", "何回", content)
     # aggregate lead `合計何時間泳いだ？`: the user asks the same amount question with an
     # aggregation framing — unstripped, the temporal parser fuses `合計`+`間` into a garbage
     # topic denial while the counted memory exists. exact aggregation is unsupported by

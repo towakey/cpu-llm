@@ -16815,3 +16815,7 @@ documented backlogだったmisleading denial closure: object-marked desire(`本�
 ### experiment #1600 (2026-12-21): nakya stem query suffix-scan — object/stem index split closure(obligation編)
 
 #1599と同型のmisleading denial closure: `本を読まなきゃ`はobject keyにindexされるが`読まなきゃ？`はstem topic再derivationでlookup miss。同じsuffix-scan pattern適用——`本を読まなきゃ`が`読まなきゃ`でendしfull object context echoでtruthful回答。cross-stem/no-memory honest denial維持。**pattern教訓**: object-marked task系frame(desire/nakya)は全てstem query suffix-scanが必要——frame追加時はquery側index splitを必ずprobe(4象限のframe-internal版)
+
+### experiment #1601 (2026-12-21): なんかい count query normalization
+
+scan1664発見: `なんかいおよいだ？`がcount memory存在下でfallback denial——count query machineryはkanji`何回`keyedの複数distributed site。closure: 何度→何回の既存precedentと同じinput-level normalizationに`^なんかい`→`何回`追加(難解readingはcount-question位置でnegligible)。hh verb側は#1598 reverse oracleが既に処理——composability確認:battery360/361のclosureが独立に組み合わさり`なんかいおよいだ？`がcanonical echoに到達。no-memory honest denial維持

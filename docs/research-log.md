@@ -16823,3 +16823,7 @@ scan1664発見: `なんかいおよいだ？`がcount memory存在下でfallback
 ### experiment #1602 (2026-12-21): 今/いま topic-objectification corruption closure
 
 scan1666発見: **最高頻度present-progressive入力のsystematic corruption**——`今泳いでる`/`いま働いてる`/`いま泳いだ`が全て`今を泳いだ`/`いまを働いてる`にobject化(write-ack lying、kanji/ひらがな両方、全topic-slot frame横断)。bare 今/いまはEVENT_TIME_PATTERNにstandalone登録がなく(今は今日/今週等のcompound成分のみ)、time extractionされずobject frame/state frameのtopic captureに落ちる。closure: canonical_event_topicに今/いま rejection(state frameは直接captureで中央validationを通らないため別途guard)。**coverage backlog**: progressive-present(`今泳いでる`)は正直Noneだが未coverage——`いま`のtime semanticsは「現在進行」(episodic pastではない)で設計要検討。併発見: `今度泳いだ`も同型corruption(今度もtime deixis)——次increment候補
+
+### experiment #1603 (2026-12-21): time-deixis/quantity adverb objectification batch
+
+#1602の横断scanで発見した同family一括closure: `今度泳いだ`→`今度を泳いだ`、`このまえ泳いだ`→`このまえを泳いだ`、`いろいろたべた`→`いろいろを食べた`等——time-deixis/quantity adverbがobject frame topicに落ちるwrite-ack lying。今度/こんど/このまえ/いずれ/まだ/いろいろ/色々をcanonical_event_topic rejectionに追加。object frameは真のobjectがあれば保護される(`今度映画を見た`は正しくparse)——corruptionはintransitive frameでtopic slotが空いている場合のみ発生。**pattern教訓**: pure-adverb語のobject化guardは中央canonical_event_topicへの登録が正しい場所——frame個別だとstate frameのようなdirect captureで漏れる(#1602で実証)

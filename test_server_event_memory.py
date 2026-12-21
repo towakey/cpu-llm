@@ -16941,6 +16941,23 @@ game1602_ima_topic_guard_ok = all((
 assert isinstance(game1602_ima_topic_guard_ok, bool)
 print("game1602_ima_topic_guard_ok:", game1602_ima_topic_guard_ok)
 
+# #1603: time-deixis/quantity adverb objectification batch — same write-ack lying
+# family as 今/いま: 今度/こんど/このまえ/いずれ/まだ/いろいろ are never object nouns
+import copy as _copy1603
+game1603_saved = _copy1603.deepcopy(dict(srv.experience_index))
+game1603_results = []
+for game1603_w in ("今度泳いだ", "こんど泳いだ", "このまえ泳いだ", "いずれ泳いだ", "まだ泳いだ", "昨日いろいろたべた"):
+    srv.experience_index.clear()
+    post(game1603_w)
+    game1603_results.append(not any(k in ("今度", "こんど", "このまえ", "いずれ", "まだ", "いろいろ", "色々") for k in srv.experience_index))
+srv.experience_index.clear()
+game1603_ctrl = srv.parse_event_write("昨日泳いだ") == ("泳ぎ", "昨日泳いだ")
+srv.experience_index.clear()
+srv.experience_index.update(game1603_saved)
+game1603_deixis_guard_ok = all(game1603_results) and game1603_ctrl
+assert isinstance(game1603_deixis_guard_ok, bool)
+print("game1603_deixis_guard_ok:", game1603_deixis_guard_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28824,6 +28841,7 @@ result = {
     "game1600_nakya_stem_query_ok": game1600_nakya_stem_query_ok,
     "game1601_nankai_count_query_ok": game1601_nankai_count_query_ok,
     "game1602_ima_topic_guard_ok": game1602_ima_topic_guard_ok,
+    "game1603_deixis_guard_ok": game1603_deixis_guard_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

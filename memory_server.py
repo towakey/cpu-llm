@@ -2160,6 +2160,10 @@ def canonical_event_topic(topic):
     # coverage backlog); honest rejection beats the wrong memory
     if topic in ("今", "いま"):
         return None
+    # time-deixis/quantity adverbs objectified the same way (`今度泳いだ` → `今度を泳いだ`,
+    # `いろいろたべた` → `いろいろを食べた` — write-ack lying): these are never object nouns
+    if topic in ("今度", "こんど", "このまえ", "いずれ", "まだ", "いろいろ", "色々"):
+        return None
     # から-initial topics are never nouns: `昨日から熱があった` fuses the source particle
     # into the symptom topic (`から熱`) — an unreachable non-word index key behind an ack
     # (write-ack lying). genuine continuing-state semantics need a dedicated frame (#918

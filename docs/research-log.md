@@ -16366,6 +16366,20 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 
 **#1518 (explicit_time compound guard)**: christmas-compound query parity調査で`parse_positive_*_casual_event_query`5箇所の`explicit_time = bool(re.match(EVENT_TIME_PATTERN, ...))`が#1513の中央guardを迂回しているのを発見——event_time_prefix使用に統一(L9422に同パターンのprecedent)。parse-level正解化したが**e2e verificationは依然不到達**——probe event frame`昨日`prepend以降のverification matching層に別の壁がある深arc。timebox切り上げ、query parity残件として正直記録
 
+### query-parity deep dive記録 (2026-12-21、timebox切り上げ)
+
+christmas-compound exact verification(`クリスマスケーキ食べた？`)不到達の精緻な調査結果:
+- indexing正解(key`クリスマスケーキ`)、parse oracle経路正解(probe surface`昨日クリスマスケーキを食べた`生成)
+- **undated memory自体は無罪**: bare`映画を見た`write→queryは完璧にroundtripする——christmas-compound固有の壁
+- probe/memory両surfaceはevent_time_prefix中央stripで一致するはずだがe2e不到達——verification matching layerに別のextraction/canonicalization経路が残存
+- `#1518`のexplicit_time統一は正しい改善として残置(parse-level修正、害なし)だがe2e開通には不充分
+- **正月compoundは正しく動く**(`正月飾り出した？`○)——christmas固有なのはcanonical_time_wordが`クリスマス→12月25日`を持つ点のみ。canonicalizationがverification経路のどこかでcompound surfaceからtimeを再抽出している可能性が高い
+- 次回arc候補: verification matching layerのcanonical_time_word使用箇所のaudit。wh-inventory/経験は-queryは到達するため実害はpartial
+
+### experiment #1519 negative result——年末/年始登録は全revert (2026-12-21)
+
+**negative result正直記録**: scan 1318で`年末ジャンボを買った`のsurface drop+garble化を「corruption」と判断し、bare年末/年始/年末年始のEVENT_TIME_WORDS登録+compound guard横展開を実装したが、battery279が**3件のpin regression**(game1402_nenmatsu_nenshi/game1484_goro_time/game1487_amount_genitive)を検出。調査で年末/年始/年末年始は**意図的に非登録のpin-dense領域**と判明——`年末パンを食べた`→`パンを食べた`のdropすらpinned deliberate expectationだった(game1402)。`年末に帰った`はtopic`年末`のevent(名詞)としてparseする既存designで、`明日年末片付けやる`compound pinとも整合していた。scan 1318の「corruption」判定自体が誤り——**pin matrix未確認での登録はpin lessonの最悪形**。全revert、fixture除去。年末time coverageは現行design(partialに-form動作)を維持。memory lesson記録: 時間語登録はgame1402/1484/1487の年末pin matrix確認必須
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

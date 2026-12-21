@@ -18379,7 +18379,11 @@ class Handler(BaseHTTPRequestHandler):
                             elif time_word.startswith("__scan_all_future_wh__"):
                                 unknown_reply = "その予定はまだ覚えていません。"
                             else:
-                                unknown_reply = time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
+                                # trailing-に time words (`1月に何する？` — the query carries the
+                                # particle inside the extracted time word): raw concatenation
+                                # produced the garbage surface `1月にの予定は…`
+                                clean_time_word = time_word[:-1] if time_word.endswith("に") else time_word
+                                unknown_reply = clean_time_word + ("の予定はまだ覚えていません。" if future_query else "の経験はまだ覚えていません。")
                         elif weekday_fallback_hit:
                             # the events live on a LATER same-weekday date — reconsolidation keyed to
                             # the canonical (empty) date generated garbage; answer the truthful surfaces

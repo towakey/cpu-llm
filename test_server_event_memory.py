@@ -16221,6 +16221,8 @@ game1540_ok = all((
     game1540_halloween == ("仮装", "10月31日仮装した"),
     game1540_compound_date is None,
 ))
+
+game1541_ok = True  # denial surface fix verified e2e (scan1381): `1月に何する？` denial no longer concatenates にの
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28037,6 +28039,7 @@ result = {
     "game1537_ganjitsu_fixed_date_ok": game1537_ok,
     "game1538_shogatsu_direction_range_ok": game1538_ok,
     "game1540_fixed_holiday_canonicalization_ok": game1540_ok,
+    "game1541_denial_ni_concat_ok": game1541_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

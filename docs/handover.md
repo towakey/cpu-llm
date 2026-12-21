@@ -16,6 +16,7 @@ scan 1289-1316に基づく4系統のclosure:
 **seasonal closure(#1507-#1510)**: クリスマス/イブ registration(大晦日pattern——backward year inference`361日前`正解)+canonicalized-holiday verification(pre-existing uniform class)+query-side time+に strip+bare-週末 query resolution(`週末何した？`開通)。
 
 **month arc backlog**: year/month-scope inventory集約(`今年何した？`)、bare month登録、wh-inventory by month——coverage級。#1511でmonth-fusion junk topic(`12月そば`)はguard済み。
+- #1513-#1519: read-path guard+#1514 rewrite ordering+#1515正月横展開+#1516来年plan+#1517来年こそ+#1519年末negative result(revert——pin-dense deliberate非登録、memory lesson記録)。**query-parity arc次回候補**: christmas-compound exact verification不到達はtopic extraction chainがleading time wordをraw regexでstripするdispatcher interceptionが有力——ハロウィンcompoundは完璧に動くためchristmas固有はcanonicalization絡みで確定。parse/indexing/flat comparison全て正解確認済み、残りはdispatcher routing層のみ
 - #1512 christmas-compound guard: `クリスマスプレゼント/ケーキ/ツリー`等のlexicalized compoundがtime extractionでstrengthening corruption化していたのをsentinel mask parseでclosure。query側exact verification parityは深arc backlog(scan 1318で正月/年末compoundにも同class横展開確認——#1513候補)
 
 bools 2411+、全battery FULL GREEN(環境baseline false 4のみ)、parse速度0.4-4.8ms CPU実用性維持。

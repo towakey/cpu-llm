@@ -2846,11 +2846,12 @@ def confirmation_query_answer(content):
     # confirm what it just said — re-echoing the write-adjacent memory IS the truthful
     # confirmation, and without it the discourse marker fused into a garbage topic
     # (`本当についてはまだ知りません` — nonsense denial with the memory right there, #1497)
-    if not re.fullmatch(r"(?:本当|ほんと|ホント|マジ|まじ)(?:ですか|なの|なん)?[?？]?$", content.strip()):
+    if not re.fullmatch(r"(?:本当|ほんと|ホント|マジ|まじ)(?:ですか|なの|なん)?[?？]?$", content.strip()) and not re.fullmatch(r"(?:もう一回|もう一度|もう1回|もう1度)(?:言って|いって)?(?:ください)?[?？]?$", content.strip()):
         return None
     adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
     if adjacent and not event_is_negative(adjacent):
-        return "はい。" + adjacent + "。"
+        prefix = "" if content.strip().startswith(("もう",)) else "はい。"
+        return prefix + adjacent + "。"
     return None
 
 def topic_days_since_query_answer(content):

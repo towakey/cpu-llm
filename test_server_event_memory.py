@@ -15703,9 +15703,11 @@ srv.experience_index.clear()
 post("昨日泳いだ")
 game1497_h = post("本当？")
 game1497_m = post("マジ？")
+game1497_r = post("もう一回")
 game1497_ok = all((
     game1497_h == "はい。昨日泳いだ。",
     game1497_m == "はい。昨日泳いだ。",
+    game1497_r == "昨日泳いだ。",
 ))
 srv.experience_index.clear()
 srv.experience_index.update(game1497_saved)

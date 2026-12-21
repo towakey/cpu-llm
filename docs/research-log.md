@@ -16645,3 +16645,7 @@ towakeyのissue #12提案(query denial ownership+neural fallback監査の不変�
 ### experiment #1566 (2026-12-21): だ-euphony reduplicated verb guard closure
 
 scan1478: `昨日泳いだ泳いだ`が`昨日泳いだを泳いだ`inversion corruptionでack付きstore(write-ack lying)——reduplicated guard regexが`た/ました`endingのみで、godan ぐ/ぬ/ぶ/む動詞の`だ`-euphony past(泳いだ/遊んだ/読んだ/死んだ)を捕捉していなかった。`走った走った`(た-ending)は捕捉済みというclass内partial coverage。alternationに`だ`追加でclosure。false positive risk: 自然入力で同一past block連続は実質typoのみ(強調繰返し`そうだそうだ`はguard捕捉されるがevent writeとしても非parseなのでhonest-None不変)
+
+### experiment #1567 (2026-12-21): full-width digit canonicalization
+
+scan1480: `１２月２５日に映画を見た`が`映画を１２月２５日に見た`inversion corruption(write-ack lying)——全角digitはtime regexにmatchせずdateがtopicに融合。query側もcross-script parity gap(`１２月２５日に映画見た？`が半角write memoryに到達不能、honest-None)。normalize_event_textの共有normalizer冒頭で全角digit→半角translate——digit identityはscript independentでmeaning-preserving。**既存charset設計との相互作用**: MEASURE_VALUE_RE/EVENT_COUNT_NUMBER_CORE等は全角digitをnative対応済み(test fileに全角digit 144箇所)——translate後はこれらが半角化入力を受けるためecho surfaceのcanonical migrationが起きうる。battery327でfixture影響を計測し、pin regressionあればrevert判断(pin lesson 29/30運用)

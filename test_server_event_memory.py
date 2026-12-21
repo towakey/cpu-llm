@@ -16436,6 +16436,16 @@ game1564_ok = all((
     game1564_bare0 is None,
     game1564_rel32 is not None,
 ))
+game1566_oyoida = srv.parse_event_write("昨日泳いだ泳いだ")
+game1566_asonda = srv.parse_event_write("昨日遊んだ遊んだ")
+game1566_hashitta = srv.parse_event_write("昨日走った走った")
+game1566_valid = srv.parse_event_write("昨日泳いだ")
+game1566_ok = all((
+    game1566_oyoida is None,
+    game1566_asonda is None,
+    game1566_hashitta is None,
+    game1566_valid is not None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28286,6 +28296,7 @@ result = {
     "game1562_malformed_date_guard_ok": game1562_ok,
     "game1563_malformed_day_hour_guard_ok": game1563_ok,
     "game1564_bare_day_validation_guard_ok": game1564_ok,
+    "game1566_da_euphony_reduplicated_guard_ok": game1566_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

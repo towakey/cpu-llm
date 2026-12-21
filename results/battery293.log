@@ -1,0 +1,11 @@
+bools 2433 false 4 ['current_week_exact', 'range_date_exact', 'game717_weekday_availability_ok', 'game797_bare_day_suru_plan_ok']
+g1213: True
+server_event_correction.json badbool 0 []
+server_event_count_correction.json badbool 0 []
+server_event_weekmonth.json badbool 0 []
+memory_scaling_tokenkey2.json badbool 0 []
+test_server_realworld_stress 82 of 82
+test_server_crowding_stress 27 of 27
+scaling 49 of 49
+reliability True
+BATTERY293_DONE

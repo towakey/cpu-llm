@@ -1,0 +1,11 @@
+bools 2381 false 339 ['exact', 'after_evict_exact', 'teach_form_exact', 'time_exact', 'time_after_evict_exact', 'unknown_ok', 'multi_exact', 'place_exact', 'multi_place_exact', 'recipient_exact', 'companion_exact', 'bare_companion_exact']
+g1213: True
+server_event_correction.json badbool 0 []
+server_event_count_correction.json badbool 0 []
+server_event_weekmonth.json badbool 0 []
+memory_scaling_tokenkey2.json badbool 0 []
+test_server_realworld_stress 82 of 82
+test_server_crowding_stress 27 of 27
+scaling 49 of 49
+reliability True
+BATTERY235_DONE

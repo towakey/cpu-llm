@@ -6100,7 +6100,8 @@ def _parse_event_write_impl(content):
         if rest_after_time.startswith(time_lead.group(0)):
             return None
     # reduplicated verb ending (`見た見た`/`食べた食べた`): the same 2-5 char past-form block twice
-    reduplicated = re.search(r"((?:[^。？]{1,4}?)(?:た|ました))\1(?:の)?。?$", normalized)
+    # だ-ending euphony (泳いだ/遊んだ/読んだ/死んだ) is the same duplication typo class
+    reduplicated = re.search(r"((?:[^。？]{1,4}?)(?:た|だ|ました))\1(?:の)?。?$", normalized)
     if reduplicated:
         return None
     # invalid month numbers (`13月に映画を見た`/`去年の32月に旅行に行った`): the month regex

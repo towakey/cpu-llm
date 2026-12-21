@@ -3096,7 +3096,7 @@ def event_time_prefix(event):
     # noun is the compound's first morpheme (`クリスマスプレゼント`/`クリスマスケーキ`), not a time
     # prefix — without this the read path re-extracts what the write-side sentinel mask (#1512)
     # protected, resurrecting the date-strengthening corruption at echo time
-    if prefix == "クリスマス" and re.match(r"^(?:プレゼント|ケーキ|ツリー|カード|パーティ|ソング|マーケット|リース|オーナメント|ディナー|デート|キャロル|チキン)", event[len(prefix):]):
+    if prefix in ("クリスマス", "お正月", "正月") and re.match(r"^(?:プレゼント|ケーキ|ツリー|カード|パーティ|ソング|マーケット|リース|オーナメント|ディナー|デート|キャロル|チキン|飾り|料理|休み|気分)", event[len(prefix):]):
         return ""
     return prefix
 
@@ -5395,18 +5395,22 @@ def parse_event_write_impl(content):
 # unregistered seasonal compounds parse correctly (`ハロウィンプレゼント…` verified), so mask the
 # leading クリスマス with a sentinel the time pattern cannot match, parse, then restore.
 # に/は-marked uses are unambiguous time readings — the compound follow set never starts with one
-XMAS_COMPOUND_RE = re.compile(r"^クリスマス(?=プレゼント|ケーキ|ツリー|カード|パーティ|ソング|マーケット|リース|オーナメント|ディナー|デート|キャロル|チキン)")
+SEASONAL_COMPOUND_FOLLOWS = ("プレゼント", "ケーキ", "ツリー", "カード", "パーティ", "ソング", "マーケット", "リース", "オーナメント", "ディナー", "デート", "キャロル", "チキン", "飾り", "料理", "休み", "気分")
+SEASONAL_COMPOUND_RE = re.compile(r"^(クリスマス|お正月|正月)(?=" + "|".join(SEASONAL_COMPOUND_FOLLOWS) + r")")
 XMAS_SENTINEL = "\x00" * len("クリスマス")
 
 
 def parse_event_write(content):
-    if XMAS_COMPOUND_RE.match(content.strip()):
+    seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
+    if seasonal:
         stripped_xmas = content.strip()
-        result = parse_event_write_core(XMAS_SENTINEL + stripped_xmas[len("クリスマス"):])
+        prefix = seasonal.group(1)
+        sentinel = "\x00" * len(prefix)
+        result = parse_event_write_core(sentinel + stripped_xmas[len(prefix):])
         if result is None:
             return None
         restored = tuple(
-            item.replace(XMAS_SENTINEL, "クリスマス") if isinstance(item, str) else item
+            item.replace(sentinel, prefix) if isinstance(item, str) else item
             for item in result
         )
         return restored

@@ -15919,6 +15919,15 @@ game1514_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1514_saved)
 
+game1515_kazari = srv.parse_event_write("正月飾りを出した")
+game1515_time = srv.parse_event_write("正月に実家に帰った")
+game1515_prefix = srv.event_time_prefix("正月飾りを出した")
+game1515_ok = all((
+    game1515_kazari == ("正月飾り", "正月飾りを出した"),
+    game1515_time == ("実家", "正月実家に帰った"),
+    game1515_prefix == "",
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27708,6 +27717,7 @@ result = {
     "game1512_xmas_compound_object_ok": game1512_ok,
     "game1513_xmas_compound_readpath_ok": game1513_ok,
     "game1514_holiday_ni_verification_ok": game1514_ok,
+    "game1515_shogatsu_compound_ok": game1515_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

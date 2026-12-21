@@ -16737,7 +16737,7 @@ def canonical_time_event_text(time_word, events, future=False, subject_query=Non
     return render(shown_events, str(len(events)) + "件の記録があります。\n")
 
 
-ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?(?:何か|なにか)?予定(?:は？|を?(?:全部)?教えて(?:ください|ほしい)?。?|(?:は|が)?ある[?？]?|(?:は|が)?あります(?:か)?[?？]?)$")
+ALL_FUTURE_PLAN_QUERY_RE = re.compile(r"^(?:今後の)?(?:何か|なにか)?予定(?:は？|(?:は)?(?:を)?(?:全部)?教えて(?:ください|ほしい)?。?|(?:は|が)?ある[?？]?|(?:は|が)?あります(?:か)?[?？]?)$")
 
 
 def all_future_plan_items():

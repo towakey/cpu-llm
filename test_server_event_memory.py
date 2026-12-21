@@ -16148,6 +16148,15 @@ game1532_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1532_saved)
 
+import copy as _copy1533
+game1533_saved = _copy1533.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("映画を見る予定")
+game1533_teach = post("予定は全部教えて")
+game1533_ok = "映画を見る予定" in game1533_teach
+srv.experience_index.clear()
+srv.experience_index.update(game1533_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27954,6 +27963,7 @@ result = {
     "game1530_countdown_fuzz_span_ok": game1530_ok,
     "game1531_timeless_explicit_plan_ok": game1531_ok,
     "game1532_timeless_movement_plan_ok": game1532_ok,
+    "game1533_plans_teach_ha_variant_ok": game1533_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

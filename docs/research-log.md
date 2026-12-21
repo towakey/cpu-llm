@@ -16470,6 +16470,10 @@ scan1350で発見: (1)`大晦日まであと何日ぐらい？`がcan't-answer�
 
 #1531と同設計をmovement frameに適用: `旅行に行く予定`/`実家に帰る予定`開通、companion(`母と旅行に行く予定`)compose、bare`旅行に行く`は引き続きreject。実装注意: parse_movement_future_writeのcaller 2箇所のうちobject frame fallthrough経由はstrip済みtextを渡していた——marker読取りのためunstripped normalizedを渡すよう修正(frame内で再stripするので冪等)
 
+### experiment #1533 (2026-12-21): `予定は全部教えて`regex修正+timeless plan verification semantics確認
+
+scan1356-1357: (1)`予定は全部教えて`がmeaningless`はい。`応答——ALL_FUTURE_PLAN_QUERY_REのalternationがは-marked teach-me shapeを捕捉せず。(2)**verification semantics正動作確認**: timeless planに`明日映画を見る？`はtruthful denial(planは明日をconfirmしない)、bare query echo、timed planのwrong-day denial全正解。(3)intransitive`泳ぐ予定`は`旅行する`pinに最も近い領域のためdocumented defer(object+movementでdominant shapeカバー済み)
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

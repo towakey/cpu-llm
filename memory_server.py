@@ -10796,7 +10796,9 @@ def parse_event_correction(content):
                 scan_cand_prefix = event_time_prefix(scan_candidate)
                 if scan_cand_prefix and scan_cand_prefix != scan_time and scan_candidate[len(scan_cand_prefix):] == scan_rest and not event_is_negative(scan_candidate):
                     scan_hits.append(scan_candidate)
-            if len(scan_hits) == 1 and len(stored_event_dates(scan_hits[0])) == 1:
+            # zero-date events (vague/unresolvable time like 正月, or timeless) are unambiguous
+            # single instances — same <=1 relaxation as the #1400 correction-pairing gate
+            if len(scan_hits) == 1 and len(stored_event_dates(scan_hits[0])) <= 1:
                 scan_dates = sorted(event_date_counts(scan_hits[0]))
                 return "redate", scan_topic, scan_hits[0], scan_time, scan_dates[-1] if scan_dates else None
         if scan_time and "を" not in scan_input_event[len(scan_time):]:
@@ -10828,7 +10830,7 @@ def parse_event_correction(content):
                         tv_bare = bare_action_for_event(tv_bucket_topic, tv_cand)
                         if tv_bare and tv_bare == tv_rest:
                             tv_hits.append(tv_cand)
-                if len(tv_hits) == 1 and len(stored_event_dates(tv_hits[0])) == 1:
+                if len(tv_hits) == 1 and len(stored_event_dates(tv_hits[0])) <= 1:
                     tv_dates = sorted(event_date_counts(tv_hits[0]))
                     return "redate", topic_for_event(tv_hits[0]) or "", tv_hits[0], scan_time, tv_dates[-1] if tv_dates else None
         if not scan_time and "を" in scan_input_event:

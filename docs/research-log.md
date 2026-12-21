@@ -15881,6 +15881,12 @@ scan 1265発見——`年末に10万円ボーナスもらった`/`3000円ケー�
 
 **pin自爆2件目を正直記録**: katakana narrowing後もbattery245がgame809 regression検出——leading payment `4200円ガス代を払った`で挿入がpayment normalizationを破壊しjunk`のガス代`化。object+を followerをnegative lookaheadで除外し修正したが、初回は`ガス代`の`代`が漢字でkatakana-only lookaheadをすり抜ける混合script罠に再度引っかかった——charsetを漢字込みに拡張してclosure。教訓: 和文compoundは混scriptが普通で、katakana testだけでは境界判定できない。`昨日5000円払った`のNoneはpre-existing honest gapと確認済み。
 
+## 実験 #1488: vague/zero-date time redating closure
+
+scan 1267発見——`正月に実家に帰った`+`いや、おととい帰った`で原本`正月実家に帰った`生存+junk`2日前帰った`(destination喪失)のduplication corruption。redating両arm(rest-equality/verb-only)のgate`len(stored_event_dates)==1`がzero-date event(正月等のunresolvable vague time)を構造的に拒否していた——#1400のcorrection pairing `<=1`緩和と同型の残件で、time-redate armだけ未適用だった。
+
+修正: 両arm`==1`→`<=1`——zero-date eventはambiguous instanceが存在しないためredatingは一意。`正月`+redateで原本撤回・destination保持のsingle memory`2日前実家に帰った`に収束、`昨日`baselineと完全一致。timeless event(`泳いだ`+`いや、おととい`)も開通するbonus——exactly-one candidate gateが一意性を保証。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

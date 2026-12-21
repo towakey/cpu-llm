@@ -837,8 +837,8 @@ EVENT_ANIMAL_WORDS = ("犬", "猫", "愛犬", "愛猫", "ペット", "わんこ"
 EVENT_SUBJECT_WORDS = tuple(w for w in EVENT_COMPANION_WORDS if w not in EVENT_ANIMAL_WORDS)
 EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|の方)?|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
-EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と)?"
-EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と)?"
+EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
+EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|まずかった|疲れた|難しかった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
 EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
@@ -4700,6 +4700,13 @@ def parse_event_write(content):
     # entry so the chain machinery applies; echo loses the comma (punctuation-only nuance,
     # same contract as the lead-adverb strips)
     content = re.sub(r"([てで])、", r"\1", content)
+    # person-listing particle corruption guard (`母とか行った`/`母や父と泳いだ`): the とか/や
+    # listing conjunctions after person companions are unsupported everywhere — every frame
+    # that touches them produces junk-topic write-ack lying (`か`/`母や` nonsense keys).
+    # honest-None at the entry beats per-frame archaeology; non-person とか (`コンビニとか
+    # 行った`) is a supported strip shape and untouched
+    if re.search(r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:とか(?!な)|や)", content):
+        return None
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
     # a non-word the memory indexes under, unreachable by any natural query (lying-class).
@@ -7102,6 +7109,16 @@ def _parse_event_write_impl(content):
         # を after it (`友達とを練習した`) is nonsense. nouns never end in bare と
         # (`りんごとみかん` compounds end in a noun, so they are unaffected)
         if drop_wo and drop_wo.group("topic").endswith("と"):
+            drop_wo = None
+        # listing-particle fusion (`母や父と泳いだ`/`母や泳いだ` → topic `母や` nonsense): the や
+        # enumeration conjunction never ends object nouns in hiragana — companion extraction
+        # pulled the trailing person and the leading `Xや` residue is not a noun. honest-None
+        # beats the write-ack lying inversion `母やを泳いだ`
+        if drop_wo and drop_wo.group("topic").endswith("や"):
+            drop_wo = None
+        # single-char junk residues (`母とか行った`/`母とか泳いだ` companion lookahead miss →
+        # topic `か`): か/や are particles, never object nouns — hard reject
+        if drop_wo and drop_wo.group("topic") in ("か", "や"):
             drop_wo = None
         # bare compound-verb steal (`思い出した` -> topic `思い`+`出した` — nonsense `思いを出した`):
         # the whole surface is one compound verb, so there is no object; honest-None beats the

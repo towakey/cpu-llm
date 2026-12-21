@@ -4504,6 +4504,8 @@ game797_ok = (
     and "大掃除する予定" in game797_avail_echo
 )
 print("game797_ok:", game797_ok)
+if not game797_ok:
+    print("game797_debug:", srv.parse_event_write("27日に大掃除やる"), srv.parse_event_write("大掃除は27日にやる"), srv.parse_event_write("明日年末片付けやる"), repr(game797_topic_echo), repr(game797_day_echo), repr(game797_avail_echo))
 
 # game798: mid-position `ずっと` strip(`修論ずっと書いてた`→topic `修論ずっと` corruption)——
 # duration loss は lead strip と同じ truth-preserving contract。progressive query reachability必須
@@ -15356,6 +15358,20 @@ game1470_ok = all((
 ))
 assert isinstance(game1470_ok, bool)
 print("game1470_year_scope_range_ok:", game1470_ok)
+game1473_toka = post("昨日母とか泳いだ")
+game1473_ya = post("昨日母や父と泳いだ")
+game1473_iku = post("母とか行った")
+game1473_fallback = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+game1473_ok = all((
+    game1473_toka == game1473_fallback,
+    game1473_ya == game1473_fallback,
+    game1473_iku == game1473_fallback,
+    srv.parse_event_write("昨日母と泳いだ") is not None,
+    srv.parse_event_write("コンビニとか行った") is not None,
+    srv.parse_event_write("母とかなり泳いだ") is not None,
+    srv.parse_event_write("母とやっと泳いだ") is not None,
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27105,6 +27121,7 @@ result = {
     "game1468_medication_food_counter_ok": game1468_ok,
     "game1469_desire_aspect_adverb_ok": game1469_ok,
     "game1470_year_scope_range_ok": game1470_ok,
+    "game1473_person_listing_particle_ok": game1473_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

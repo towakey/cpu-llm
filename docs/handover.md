@@ -14,7 +14,7 @@
 - 忘れ/間違え bare compound: `やり忘れた`→`やりを忘れた`broken surfaceは残存corruptionだが、bare registrationはnon-occurrence polarity設計(game838/839pin: plain queryはtruthfulに否定する必要——intransitive登録経路はpolarity非対応)と衝突するため単純flip不可。修正はpolarity-aware query設計込みのdesign級
 - third-person subject person-indexing gap: `母が泳いだ`/`彼が読んだ`は泳ぎ/漫画keyのみで`母の経験は？`が届かない(pre-existing systematic、object/intransitive両方)。first-person中心memoryの設計的境界の可能性もあるがwrite-ack lying判定は未整理(scan 330)
 - や/とか companion-fusion corruption: `母や父と泳いだ`→`母やを父と泳いだ`、`母とか泳いだ`→`かを母と泳いだ`nonsense(scan 324)。稀shapeで優先度低だがdrop-wo companion/topic分割のparticle終端guard未カバーが構造原因——`母とか行った`はkey`か`junkのwrite-ack lying
-- verb-change correction corruption: `昨日泳いだ`+`いや、走った`で原本`昨日泳いだ`が生存し独立`走った`併存——verb変更訂正はreplacement semanticsが自然なのにack-without-effect。object/adjunct/time/quantity訂正は全closure済みでverb変更だけ残るdesign級(scan 309で実証)
+- ~~verb-change correction corruption~~ **#1276/#1405/#1406でclosure済み**(same-object/vague-time含む)。残: composite original+full-form companion訂正(scan 1151発見——fragment形は動作、design級)
 - companion-led pinned-compound residual: 登録済みcompound(`母と食べ切った`/`母と見直した`等)はintransitive+adjunct extractionで正解parse開通済み(#1258時点probe確認)。残件はpin非登録compoundのみ——`母と泳ぎ切った`→`泳ぎを母と切った`ren'yo mangle(bare`泳ぎ切った`はpinned rejectionなのでcompanion-ledもhonest-None化が望ましいが稀shape)。companion group発火時のguard design級
 - registered stem-compound correction lifecycle: 検証済み開通(#1229 scan 307)——`昨日読み直した`+`いや、見直した`でkey`見`にreplace・query正答。cancellation(`いや、読み続けていない`)はhonest-None coverage gap
 - (partial-resolved #1325) ongoing-state coverage gap: stable-state verb(飼/住/働/通/持/知)のwrite coverageは#1325で開通。残件: open-class progressive(`映画を見てる`等transient——stale echo truthfulness設計で意図的closedのまま)、state終了訂正(`いや、もう飼ってない`——correction machineryにstate支持なし)、state query variants

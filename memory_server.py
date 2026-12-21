@@ -2803,7 +2803,7 @@ def weekend_date_query_answer(content):
     return match.group("time") + "は" + start_text + "から" + end_text + "です。"
 
 
-DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
+DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日(?:ぐらい|くらい)?|あと何日(?:ぐらい|くらい)?で(?P<target2>週末|今週末|来週末|クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|お正月|正月|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
 
 
 TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
@@ -2957,6 +2957,21 @@ def days_until_query_answer(content):
         if not date_range:
             return None
         target = date.fromisoformat(date_range[0])
+    elif target_word in ("正月", "お正月"):
+        # 正月 is a fuzzy range (三が日), not an exact date: the span answer preserves the
+        # user's own vagueness truthfully — same design as the memory-led countdown spans
+        span = time_range(target_word)
+        if not span:
+            return None
+        starts = (date.fromisoformat(span[0]) - current_date()).days
+        ends = (date.fromisoformat(span[1]) - current_date()).days
+        if ends < 0:
+            return None
+        if starts <= 0:
+            return target_word + "は今です。"
+        if starts == ends:
+            return target_word + "まであと" + str(starts) + "日です。"
+        return target_word + "まであと" + str(starts) + "〜" + str(ends) + "日です。"
     else:
         resolved = absolute_date_for_time(target_word, future=True)
         if not resolved:

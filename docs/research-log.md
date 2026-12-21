@@ -16455,6 +16455,10 @@ month_listing regexにfood/purchase動詞(食べた/飲んだ/買った系)追�
 
 **#1529**: `1月の予定は？`future month inventory開通(genitive casual shapeはにdropするため専用regex)。`2月の予定は？`truthful denial。scan1348でcancellation(`やっぱり行かない`)compose確認。`引っ越す予定`write不通は`明日引っ越す予定`も不通のpre-existing verb-frame coverage gapと確認——月非依存、honest documented boundary
 
+### experiment #1530 (2026-12-21): countdown completion——fuzz variants+正月span answer
+
+scan1350で発見: (1)`大晦日まであと何日ぐらい？`がcan't-answer——calendar countdown regexにfuzz variant(ぐらい/くらい)未対応(memory-led topic pathは対応済みのasymmetry)。(2)`正月まであと何日？`honest denial——正月はfuzzy range(三が日)でexact date resolution不可。**span answer設計**(memory-led countdownと同哲学): `あと11〜13日です`——userのvaguenessを保持、exact collapseもdenialもしないtruthful設計。年末季節の実用形completion
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

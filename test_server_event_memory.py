@@ -16107,6 +16107,15 @@ game1529_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1529_saved)
 
+game1530_gurai = srv.days_until_query_answer("大晦日まであと何日ぐらい？")
+game1530_shogatsu = srv.days_until_query_answer("正月まであと何日？")
+game1530_exact = srv.days_until_query_answer("クリスマスまであと何日？")
+game1530_ok = all((
+    game1530_gurai is not None and "あと" in game1530_gurai and "日です" in game1530_gurai,
+    game1530_shogatsu is not None and "〜" in game1530_shogatsu,
+    game1530_exact is not None and "あと" in game1530_exact and "〜" not in game1530_exact,
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27910,6 +27919,7 @@ result = {
     "game1527_month_food_multi_inventory_ok": game1527_ok,
     "game1528_month_plan_registration_ok": game1528_ok,
     "game1529_month_plan_inventory_ok": game1529_ok,
+    "game1530_countdown_fuzz_span_ok": game1530_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

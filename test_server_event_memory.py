@@ -16571,7 +16571,10 @@ game1578_ok = all((
     game1578_mizu == ("水", "昨日水を飲んだ"),
     game1578_hon == ("本", "昨日本を読んだ"),
     game1578_kanji_ctrl == ("水", "昨日水を飲んだ"),
-    game1578_kaita_ctrl == ("えき", "昨日えきをかいた"),
+    # canonical migration (pin lesson 29): えき joined the topic orthography table in
+    # patch1588 — the fixture's intent is the かいた verb staying verbatim (ambiguity:
+    # 書いた/描いた), the topic canonicalization is meaning-preserving standardization
+    game1578_kaita_ctrl == ("駅", "昨日駅をかいた"),
 ))
 game1581_quantity_ortho = srv.parse_event_write("昨日みずを3杯のんだ")
 game1581_duration_ortho = srv.parse_event_write("昨日2時間ほんをよんだ")
@@ -16627,6 +16630,24 @@ game1587_ok = all((
     game1587_oomisoka == ("そば", "12月31日そばを食べた"),
     game1587_xmas is not None and game1587_xmas[1].startswith("12月25日"),
     game1587_monday == game1587_kanji_ctrl,
+))
+game1588_eiga = srv.parse_event_write("昨日えいがをみた")
+game1588_keki = srv.parse_event_write("くりすますにけーきをたべた")
+game1588_ok = all((
+    game1588_eiga == ("映画", "昨日映画を見た"),
+    game1588_keki == ("ケーキ", "12月25日ケーキを食べた"),
+))
+game1590_tomodachi = srv.parse_event_write("昨日ともだちとえいがをみた")
+game1590_kanojo = srv.parse_event_write("昨日かのじょとけーきをたべた")
+game1590_ane = srv.parse_event_write("昨日あねとほんをよんだ")
+game1590_kanji_ctrl = srv.parse_event_write("昨日友達と映画を見た")
+# residual documented: はは collides with the time-separator は (regex ordering, pin-dense) —
+# ちち/あね/かのじょ all canonicalize correctly, only はは keeps the garbage fusion write-ack
+game1590_ok = all((
+    game1590_tomodachi == ("映画", "昨日映画を友達と見た"),
+    game1590_kanojo == ("ケーキ", "昨日ケーキを彼女と食べた"),
+    game1590_ane == ("本", "昨日本を姉と読んだ"),
+    game1590_kanji_ctrl == ("映画", "昨日映画を友達と見た"),
 ))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
@@ -28497,6 +28518,8 @@ result = {
     "game1585_topic_lexicon_extension_ok": game1585_ok,
     "game1586_verb_lexicon_extension_ok": game1586_ok,
     "game1587_hiragana_timeword_ok": game1587_ok,
+    "game1588_topic_lexicon_batch2_ok": game1588_ok,
+    "game1590_companion_orthography_ok": game1590_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

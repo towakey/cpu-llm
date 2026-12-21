@@ -823,6 +823,11 @@ EVENT_COMPANION_WORDS = (
     # kanji variants (`幼馴染` — the list already had ひらがな 幼なじみ) and collective
     # relations (`両親`/`兄弟`/`姉妹`/`同期`/`親戚`) — high-frequency in real speech
     "幼馴染", "同期", "両親", "兄弟", "姉妹", "親戚",
+    # hiragana variants — casual input writes family relations in hiragana constantly
+    # (`ははとえいがをみた`); without recognition the companion fuses into a garbage
+    # `とえいが` topic (write-ack lying). おじ/おば are 叔父/伯父-ambiguous and stay out
+    "はは", "ちち", "あに", "あね", "おとうと", "いもうと", "そふ", "そぼ",
+    "ともだち", "かぞく", "せんせい", "こども", "かのじょ", "かれし",
     # kanji-form relatives — いとこ was present but the kanji series was not, and
     # leading-companion strips key off this list: `従兄と映画を見た` fused the whole
     # companion into the topic (write-ack corruption)
@@ -2027,6 +2032,8 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     "もり": "森", "ほし": "星", "おかし": "お菓子", "たまご": "卵", "ぱん": "パン",
     "うた": "歌", "でんわ": "電話", "てがみ": "手紙", "くつ": "靴", "くすり": "薬",
         "つくえ": "机", "いす": "椅子", "まど": "窓", "かべ": "壁",
+    "えいが": "映画", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
+    "しごと": "仕事", "かいしゃ": "会社", "びょういん": "病院", "えき": "駅",
 }
 
 def canonical_event_topic(topic):
@@ -2633,6 +2640,9 @@ def week_compound_iso_date(time_word, future=False):
             delta = (today.weekday() - WEEKDAY_INDEX[match.group("weekday")]) % 7
             target = today - timedelta(days=delta)
     return target.isoformat()
+
+
+HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0]))
 
 
 EVENT_HIRAGANA_WEEKDAY_ALIASES = {
@@ -7568,13 +7578,13 @@ def _parse_event_write_impl(content):
         # internally. conjugated godan forms (みました等) must NEVER replace internally —
         # they collide with kanji-stem+hiragana-inflection mixed verbs (読みました → 読見ました
         # corruption, battery343 month_has_book/bare_reduced_exact pins)
-        for hira, kanji in sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0])):
+        for hira, kanji in HIRAGANA_DROP_WO_TO_KANJI_SORTED:
             if hira.endswith(("て", "で")) and len(canonical_action) > len(hira):
                 canonical_action = canonical_action.replace(hira, kanji)
         # chain tail verb (`食べてねた`): safe only at the te/で clause boundary — a tail
         # table entry preceded by anything else may be a kanji-stem verb's own inflection
         # (読みました is the STANDARD written form, not a chain)
-        for hira, kanji in sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0])):
+        for hira, kanji in HIRAGANA_DROP_WO_TO_KANJI_SORTED:
             if canonical_action.endswith(hira) and len(canonical_action) > len(hira):
                 tail_pos = len(canonical_action) - len(hira)
                 if canonical_action[tail_pos - 1] in ("て", "で"):
@@ -8708,6 +8718,13 @@ def dated_polarity_correction(topic, time_word, action):
     return bare_negative_correction(action, correction_target) or bare_positive_correction(action, correction_target)
 
 
+EVENT_COMPANION_ORTHOGRAPHY = {
+    "はは": "母", "ちち": "父", "あに": "兄", "あね": "姉", "おとうと": "弟", "いもうと": "妹",
+    "そふ": "祖父", "そぼ": "祖母", "ともだち": "友達", "かぞく": "家族", "せんせい": "先生",
+    "こども": "子供", "かのじょ": "彼女", "かれし": "彼氏",
+}
+
+
 def event_adjunct_from_match(match, skip_clock_place=False):
     adjunct = ""
     subject = match.groupdict().get("subject")
@@ -8719,7 +8736,7 @@ def event_adjunct_from_match(match, skip_clock_place=False):
     # the echo claims they played with mom alone). every captured companion belongs in
     # the adjunct — concatenation in slot order is the verbatim surface order for the
     # frames that fill these slots
-    companions = [c for c in (match.groupdict().get("companion"), match.groupdict().get("companion_after"), match.groupdict().get("companion_late")) if c]
+    companions = [EVENT_COMPANION_ORTHOGRAPHY.get(c, c) for c in (match.groupdict().get("companion"), match.groupdict().get("companion_after"), match.groupdict().get("companion_late")) if c]
     if companions:
         adjunct += "".join(c + "と" for c in companions)
     place = match.groupdict().get("place")

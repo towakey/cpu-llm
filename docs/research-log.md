@@ -15871,6 +15871,14 @@ scan 1262発見——`来年の抱負決めた`が`('抱負', '来年の抱負�
 
 残gap: `来月の予定決めた`はhonest-None(object`予定`のself-reference形状、marginal)。
 
+## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
+
+正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。
+
+gap分析: `冬休みは実家に帰る`write失敗——`冬休みに`はgenericに-form coverage済み、`冬休み実家帰った`はbare strip済み、は-formのみgap。登録でcover可能だが**pin監査で2件衝突確認しdefer**: (1)L13922 exact-tuple pin`夏休み中に泳いだ`→timeless`泳いだ`——登録はcanonical変更でpin flip必須、(2)game1007`明日夏休みに帰る`のlexical-object reading(`夏休み`が目的地的object扱い)との複雑interaction。は-form失敗はhonest-None(lying無し)で被害小、休み参照は年数週の季節性——cost/benefitで登録見送り。#1485正月登録との非対称は正直に記録: 正月はpin無し+年末直前の最高頻度、休み系はpin2件+季節限定的。
+
+`年末年始は旅行する予定`もwrite失敗(honest-None)——年末年始compoundのは-form、同family。
+
 ## scan 1261: seasonal year-end query/correction compose — ほぼclean
 
 忘年会 write/echo/訂正-shape、クリスマス/年末/年始 time formsをprobe。`年末に大掃除した`/`年始に泳いだ`/`連休に泳いだ`はgenericに-formで全てtruthful verbatim parse済み(#1484のbare除外はbare形のみで、に-delimitedは既にcoverageあった——scan1260の`正月に`失敗は正月未登録が原因だった)。

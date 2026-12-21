@@ -1332,6 +1332,13 @@ HIRAGANA_DROP_WO_TO_KANJI = {
     "きいた": "聞いた", "ききました": "聞きました",
     "つくった": "作った", "つくりました": "作りました",
     "おろした": "下ろした", "おろしました": "下ろしました",
+    "たべる": "食べる", "たべます": "食べます",
+    "のむ": "飲む", "のみます": "飲みます",
+    "よむ": "読む", "よみます": "読みます",
+    "みる": "見る", "みます": "見ます",
+    "うたう": "歌う", "うたいます": "歌います",
+    "きく": "聞く", "ききます": "聞きます",
+    "つくる": "作る", "つくります": "作ります",
 }
 
 
@@ -7504,7 +7511,15 @@ def _parse_event_write_impl(content):
         # the head noun is the retrieval identity; the modifier-aware matcher already
         # accepts the prefix, so index the head while keeping the exact object in canonical
         topic = spend_purpose_index_topic(surface_topic, match.group("action")) or attributive_quantity_index_topic(surface_topic)
-        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(match.group("action"), match.group("action"))
+        # action-internal quantity (`3杯のんだ`): the verb table keys are bare forms, so a
+        # quantity-prefixed action misses the orthography canonicalization — split, map the
+        # verb base, reassemble in the same order (write-ack lying: kanji query false denial)
+        qa, _qadj, qbase = split_event_action_quantity(match.group("action"))
+        if qa and qbase:
+            canonical_action = qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
+        else:
+            canonical_action = HIRAGANA_DROP_WO_TO_KANJI.get(match.group("action"), match.group("action"))
+        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + canonical_action
         return topic, event
     if "を" not in normalized:
         # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/

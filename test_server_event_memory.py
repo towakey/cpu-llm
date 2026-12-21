@@ -15489,6 +15489,23 @@ game1483_ok = game1483_a == "3日ぶりです。" and game1483_b == "3日ぶり�
 srv.experience_index.clear()
 srv.experience_index.update(game1483_saved)
 
+import copy as _copy1484
+game1484_saved = _copy1484.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("月末ごろ競歩した")
+game1484_a = [e for k, v in srv.experience_index.items() if not k.startswith("_") for e in v]
+srv.experience_index.clear()
+post("先週末ごろ競歩した")
+game1484_b = [e for k, v in srv.experience_index.items() if not k.startswith("_") for e in v]
+game1484_ok = all((
+    len(game1484_a) == 1 and game1484_a[0] == "月末ごろ競歩した",
+    len(game1484_b) == 1 and game1484_b[0] == "先週末ごろ競歩した",
+    srv.parse_event_write("月末払った") is None,
+    srv.parse_event_write("明日年末片付けやる") == ("年末片付け", "明日年末片付けする予定"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1484_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27249,6 +27266,7 @@ result = {
     "game1481_indefinite_companion_ok": game1481_ok,
     "game1482_fact_countdown_ok": game1482_ok,
     "game1483_buri_variants_ok": game1483_ok,
+    "game1484_goro_time_ok": game1484_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -15845,6 +15845,14 @@ scan 1228で発見——computation query family最大のcoverage gap。birthday
 
 scan 1229で`泳いだの何日ぶり？`がhonest-None——`いつぶり`より自然度が高い変種。regex alternation wideningのみで開通(いつ/何日/なんにち/どれくらい/どのくらい/どのぐらい)——同ownership familyの1行拡張、machinery変更不要。`遠征まであと何日ぐらい？`のぐらい-variantはmarginalで非対応記録。
 
+## 実験 #1484: composite approximate time corruption closure (月末ごろ/先週末ごろ等)
+
+scan 1243-1244で発見したsystematic corruption: composite time word+ごろ/頃形がEVENT_TIME_WORDS未登録でwrite frameのobject readingに落ち、`先週末ごろ泳いだ`→`先週末ごろを泳いだ`のjunk surfaceを-write(write-ack lying)。月末ごろ/月初ごろ/週末ごろ/先週末ごろ/年末ごろ等全て同型。
+
+**pin negotiation過程を正直記録**: 初版はbare`月末/月初/年末/年始`も登録したが、grepでpin衝突2件を事前検出——(1)game886 pin: `月末払った`はhonest-None固定のdeliberate design(temporal-period nounのobject化防止)、(2)`年末片付け`compound(game797 chain)との衝突。bare登録は撤回し**ごろ/頃-suffixed形のみ**にscope限定——suffixed形はどのreadingでもobjectにならないunambiguous time表現でpin-free。pin lesson 24のgrep運用が事前衝突検出に機能した事例。
+
+検証: game886 pin(`月末払った`→None)・年末片付けcompound両方維持、月末ごろ/先週末ごろ/年末ごろはtruthful verbatim surfaceでwrite/echo開通。`週末ごろ`はweekend machineryと衝突しhonest-None維持(記録)、`先週の末`のの-compound形は低頻度で非対応。
+
 ## scan 1230-1237: verb coverage batch + query ordering + commerce — 飽和最終確認
 
 - intransitive 10/10、object verb 8/10 roundtrip正解——残りはverb-reverse closed lexicon境界の低頻度語(むしった/編んだ)でhonest-None

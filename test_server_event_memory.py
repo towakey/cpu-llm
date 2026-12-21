@@ -16508,6 +16508,21 @@ game1572_ok = all((
     game1572_digit_state == ["12月28日映画を見る予定"],
 ))
 game1573_ok = srv.days_until_query_answer("金曜日まであと何日？") is not None and srv.days_until_query_answer("土曜日まであと何日？") is not None
+game1574_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来週旅行に行く予定")
+post("いや、再来週旅行に行く予定")
+game1574_dest_state = sorted({e for evs in srv.experience_index.values() for e in evs if isinstance(e, str)})
+srv.experience_index.clear()
+post("明日母と泳ぐ予定")
+post("いや、来週母と泳ぐ予定")
+game1574_comp_state = sorted({e for evs in srv.experience_index.values() for e in evs if isinstance(e, str)})
+srv.experience_index.clear()
+srv.experience_index.update(game1574_saved)
+game1574_ok = all((
+    game1574_dest_state == ["再来週旅行に行く予定"],
+    game1574_comp_state == ["来週母と泳ぐ予定"],
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28366,6 +28381,7 @@ result = {
     "game1571_explicit_yotei_correction_redating_ok": game1571_ok,
     "game1572_ni_residue_correction_redating_ok": game1572_ok,
     "game1573_weekday_countdown_ok": game1573_ok,
+    "game1574_restatement_redating_ok": game1574_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

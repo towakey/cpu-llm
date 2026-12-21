@@ -15922,6 +15922,14 @@ verification/inventory/cancellation全compose。countdown(`実家まであと何
 
 scope限定を正直記録: inherently-past fuzzy words(先週末/先週/先月/最近)のみ——directionally ambiguous`正月`のpast readingはbackward year inference必要でtime_range非対応、honest gap維持(deep item)。
 
+## 実験 #1494: fuzzy-range weekday span——computation query mirror完結
+
+`正月に実家に帰る予定`+`実家は何曜日？`がcan't-answer——#1492/#1493と同型のmirror gap。同設計で`実家は金曜〜日曜日です`span回答(Jan 1-3の曜日幅)。exact date無変更。
+
+known edge(正直記録): min/max weekday indexは週境界cross range(Sun→Mon)で誤span——現在のtime wordに該当なし(全rangeはwithin-weekかmonth-scale)。month-scale rangeのweekday質問は意味論的にナンセンスでhonest gap許容。
+
+これでcomputation query家族(countdown/days-since/weekday)のfuzzy-range対応が完結——全て同じrange-span truthful designに統一。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

@@ -15656,6 +15656,23 @@ game1493_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1493_saved)
 
+import copy as _copy1494
+game1494_saved = _copy1494.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("正月に実家に帰る予定")
+game1494_sg = post("実家は何曜日？")
+srv.experience_index.clear()
+from datetime import date as _date1494, timedelta as _td1494
+_f1494 = _date1494.today() + _td1494(days=10)
+post(f"{_f1494.month}月{_f1494.day}日映画を見る予定")
+game1494_ex = post("映画は何曜日？")
+game1494_ok = all((
+    "曜" in game1494_sg and "まだ" not in game1494_sg and "すみません" not in game1494_sg,
+    game1494_ex.startswith("映画は") and game1494_ex.endswith("曜日です。") and "〜" not in game1494_ex,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1494_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27426,6 +27443,7 @@ result = {
     "game1491_shogatsu_plan_ok": game1491_ok,
     "game1492_range_countdown_ok": game1492_ok,
     "game1493_range_days_since_ok": game1493_ok,
+    "game1494_range_weekday_ok": game1494_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -2885,7 +2885,21 @@ def topic_weekday_query_answer(content):
     events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and topic in event]
     dates = sorted({d for event in events for d in stored_event_dates(event)})
     if not dates:
-        return None
+        # fuzzy-range span (`正月に帰る予定` — #1492/#1493 same design): the weekday itself
+        # spans the range — `金曜〜日曜日です` preserves the vagueness truthfully
+        spans = set()
+        for event in events:
+            prefix = event_time_prefix(event)
+            rng = time_range(prefix) if prefix else None
+            if rng:
+                spans.add(rng)
+        if not spans:
+            return None
+        start_wd = min(date.fromisoformat(r[0]).weekday() for r in spans)
+        end_wd = max(date.fromisoformat(r[1]).weekday() for r in spans)
+        if start_wd == end_wd:
+            return topic + "は" + JAPANESE_WEEKDAYS[start_wd] + "曜日です。"
+        return topic + "は" + JAPANESE_WEEKDAYS[start_wd] + "曜〜" + JAPANESE_WEEKDAYS[end_wd] + "曜日です。"
     weekday = JAPANESE_WEEKDAYS[date.fromisoformat(dates[-1]).weekday()]
     return topic + "は" + weekday + "曜日です。"
 

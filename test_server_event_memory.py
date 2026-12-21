@@ -16834,6 +16834,36 @@ game1598_reverse_oracle_ok = all((
 assert isinstance(game1598_reverse_oracle_ok, bool)
 print("game1598_reverse_oracle_ok:", game1598_reverse_oracle_ok)
 
+# #1599: desire stem query suffix-scan — object-marked desires (`本を読みたい`) index
+# under the object but the natural stem query (`読みたい？`) rederives the stem topic,
+# a misleading denial for a memory the server holds (documented object/stem index
+# split backlog). suffix-scan echoes the full object context truthfully
+import copy as _copy1599
+game1599_saved = _copy1599.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("本を読みたい")
+game1599_stem_kk = post("読みたい？")
+srv.experience_index.clear()
+post("ほんをよみたい")
+game1599_stem_hh = post("よみたい？")
+srv.experience_index.clear()
+post("ケーキを食べたい")
+game1599_cross = post("読みたい？")
+game1599_right = post("食べたい？")
+srv.experience_index.clear()
+game1599_no_memory = post("読みたい？")
+srv.experience_index.clear()
+srv.experience_index.update(game1599_saved)
+game1599_desire_stem_query_ok = all((
+    game1599_stem_kk is not None and "本を読みたい" in game1599_stem_kk,
+    game1599_stem_hh is not None and "本を読みたい" in game1599_stem_hh,
+    game1599_cross is not None and "読みたい" not in game1599_cross,
+    game1599_right is not None and "ケーキを食べたい" in game1599_right,
+    game1599_no_memory is not None and "読みたい" not in game1599_no_memory,
+))
+assert isinstance(game1599_desire_stem_query_ok, bool)
+print("game1599_desire_stem_query_ok:", game1599_desire_stem_query_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28713,6 +28743,7 @@ result = {
     "game1596_mono_noun_preservation_ok": game1596_mono_noun_ok,
     "game1597_charset_blocked_orthography_ok": game1597_charset_blocked_orthography_ok,
     "game1598_reverse_oracle_ok": game1598_reverse_oracle_ok,
+    "game1599_desire_stem_query_ok": game1599_desire_stem_query_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

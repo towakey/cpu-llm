@@ -16807,3 +16807,7 @@ documented structural backlog(えいが-class particle-inside-topic charset)へ�
 ### experiment #1598 (2026-12-21): reverse-orthography query oracle — hh drop-wo query uniform closure
 
 #1597 probe中に発見したuniform gap: hh drop-wo query(`ほんよんだ？`)がcanonical memoryに到達不能——oracleがmemory key(kanji)でsegmentするためhiragana surfaceにマッチしない。全orthography-paired topicでuniformのpre-existing gapだった(#1597のwrite-side closureで顕在化)。closure: oracle_topicsにreverse-orthography hiragana variantsを追加し、比較はEVENT_TOPIC_ORTHOGRAPHYでcanonicalizeしてkanji空間に統一(7箇所の比較site、probe constructionはoracle surfaceのまま——write frameがorthographyを処理するため等価)。**これは4象限closureの完成形**: hh write×hh query両方が開通しzero-sumなし。no-memory honest denial維持確認。教訓: oracle-based segmentationはcanonicalization双方向の整合が必要——write側kanji化はquery側oracleのreverse拡張を要求する(pin lesson 34のstructural版)
+
+### experiment #1599 (2026-12-21): desire stem query suffix-scan — object/stem index split closure
+
+documented backlogだったmisleading denial closure: object-marked desire(`本を読みたい`)はobject key`本`にindexされるが、natural stem query(`読みたい？`)はwrite frame reparseでstem topic`読み`を再derivationしlookup miss——memory存在下で`その希望はまだ覚えていません`のlying denial(kanjiでもuniform)。closure: topic lookup miss時に全desire surfaceをsuffix-scan——`本を読みたい`は`読みたい`でendしechoがfull object contextでtruthfulに回答。wh-stem queryの既存patternと同型。cross-stem(ケーキ記憶に読みたい質問)とno-memoryは正しくhonest denial維持。echoがobject含むfull surfaceなのでstrengtheningなし——userのstem質問にobject付きで答えるのは情報追加だが質問への肯定回答としてtruthful。battery360検証中

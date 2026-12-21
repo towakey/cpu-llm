@@ -18632,8 +18632,23 @@ class Handler(BaseHTTPRequestHandler):
                         desire_parse = parse_event_write(re.sub(r"(?:の)?(?:か)?[?？]$", "", c.strip()))
                         desire_topic_events = experience_index.get(desire_parse[0], [])
                         desire_matches = [event for event in desire_topic_events if re.search(r"たい(?:なあ|な)?$", event)]
+                        if not desire_matches and desire_parse[1]:
+                            # object/stem index split: object-marked desires (`本を読みたい`) index
+                            # under the object, but the natural stem query (`読みたい？`) rederives
+                            # the stem topic — the memory was invisible to its own natural query
+                            # (misleading denial). suffix-scan all desire surfaces like the
+                            # wh-stem query already does: echoing `本を読みたい` answers the
+                            # stem question truthfully with full object context
+                            desire_suffix = desire_parse[1]
+                            desire_matches = [
+                                event
+                                for _topic, _events in experience_index.items()
+                                if not _topic.startswith("__")
+                                for event in _events
+                                if event.endswith(desire_suffix)
+                            ]
                         if desire_matches:
-                            unknown_reply = chr(10).join(desire_matches) + "。"
+                            unknown_reply = chr(10).join(dict.fromkeys(desire_matches)) + "。"
                         else:
                             unknown_reply = "その希望はまだ覚えていません。"
                     elif re.search(r"(?:なきゃ|ないといけない|ないと)(?:か)?[?？]$", c.strip()) and parse_event_write(re.sub(r"(?:か)?[?？]$", "", c.strip())):

@@ -16843,3 +16843,11 @@ hh plan入力`あしたえいがをみるよてい`がhonest-None(plan machinery
 ### experiment #1607 (2026-12-21): negative-potential hiragana completion
 
 `きのうねれなかった`がhonest-None——`寝れなかった`kanji negative potentialは登録済みだがhiragana pre-pass欠落(可能否定形=寝れない系はNEGATIVE_HIRAGANA未収録)。4variant追加(れ/られ×簡易/丁寧)でcanonical kanji化開通。query側はregistration loopが自動captureで双方向closure。polarity truthfulness維持(ねなかったは正しくdeny)。battery368検証中
+
+### experiment #1608 (2026-12-21): emotion/state adjective hh closure
+
+`きのうねむかった`等の形容詞hh入力がhonest-None——kanji状態frame登録語(眠かった/嬉しかった/寒かった/楽しかった等)にhiragana pre-pass未到達。unambiguous 16form(暑い系=暑/熱/厚 homophoneで除外)をreading-preserving canonicalize。美味しかったはlexicon未登録でjunk-topic write化するもsuffix-scan retrieval開通・verbatim echoでtruthful維持(marginal oddity: kanji入力はhonest-Noneだがhh入力はwrite化する非対称——lexicon coverage gap側の問題として記録)。battery369検証中
+
+### experiment #1609 (2026-12-21): time-は triple-layer strip corruption closure
+
+`きのうはれだった`がsurface`昨日れだった`にcontent corruption(write-ack lying——は喪失で非語)。root分析で**3層の独立strip機構**と特定: ①normalize time-は lookaheadに晴れ系continuation未登録 ②copula_state regexの`は?`がnormalizeのpreserve判断を再strip(冗長二重strip——normalize処理済み入力に対し構造的に不要) ③canonicalize_surface_timeの無条件`^は` strip。closure: lookahead中央定数化(TIME_WA_CONTENT_LOOKAHEAD)+copula二重strip除去+surface canonicalizeへの同guard適用。全control維持(time-は topic marking/はたらいた/はじめて/雨)。pattern教訓: **strip/normalize系の変換は多層に分散しうる——1層修正で probe通過しても下層で再corruption。surface確定までの全変換層をtrace必須**。battery370検証中(#1608 game738 canonical migration含む——ぜんざい fixtureは美味しかった canonicalize反映でexpectation更新、corruptionではない)

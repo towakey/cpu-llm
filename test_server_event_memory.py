@@ -3826,9 +3826,9 @@ game738_echo2 = post("昨日ぜんざいはどうだった？")
 game738_echo3 = post("ぜんざいはどうでしたか？")
 game738_echo4 = post("夜景はどうだった？")
 game738_ok = (
-    game738_echo.strip() == "昨日ぜんざいはおいしかった。"
-    and game738_echo2.strip() == "昨日ぜんざいはおいしかった。"
-    and game738_echo3.strip() == "昨日ぜんざいはおいしかった。"
+    game738_echo.strip() == "昨日ぜんざいは美味しかった。"
+    and game738_echo2.strip() == "昨日ぜんざいは美味しかった。"
+    and game738_echo3.strip() == "昨日ぜんざいは美味しかった。"
     and "夜景の経験はまだ覚えていません" in game738_echo4
 )
 print("game738_ok:", game738_ok, repr(game738_echo), repr(game738_echo4))
@@ -17030,6 +17030,39 @@ game1607_negpot_hira_ok = all((
 assert isinstance(game1607_negpot_hira_ok, bool)
 print("game1607_negpot_hira_ok:", game1607_negpot_hira_ok)
 
+# #1608: unambiguous emotion/state adjective pre-pass — hh input reaches kanji-registered
+# state frame (眠かった/嬉しかった/寒かった/楽しかった); 美味しかった lexicon-gap stays
+# truthful verbatim surface
+game1608_nemui = srv.parse_event_write("きのうねむかった") == ("眠かった", "昨日眠かった")
+game1608_ureshii = srv.parse_event_write("きのううれしかった") == ("嬉しかった", "昨日嬉しかった")
+game1608_samui = srv.parse_event_write("きのうさむかった") == ("寒かった", "昨日寒かった")
+game1608_tanoshi = srv.parse_event_write("きのうたのしかった") == ("楽しかった", "昨日楽しかった")
+game1608_adj_hira_ok = all((
+    game1608_nemui,
+    game1608_ureshii,
+    game1608_samui,
+    game1608_tanoshi,
+))
+assert isinstance(game1608_adj_hira_ok, bool)
+print("game1608_adj_hira_ok:", game1608_adj_hira_ok)
+
+# #1609: time-は strip triple-layer corruption — きのうはれだった lost は at THREE
+# layers (normalize lookahead missing 晴れ continuations + copula_state regex re-strip
+# + canonicalize_surface_time unconditional strip). centralized TIME_WA_CONTENT_LOOKAHEAD;
+# surface now verbatim truthful
+game1609_hare = srv.parse_event_write("きのうはれだった") == ("はれ", "昨日はれだった")
+game1609_kanji_ctrl = srv.parse_event_write("昨日晴れだった") == ("晴れ", "昨日晴れだった")
+game1609_wa_ctrl = srv.parse_event_write("昨日は雨だった") == ("雨", "昨日雨だった")
+game1609_hataraku_ctrl = srv.parse_event_write("昨日はたらいた") == ("働き", "昨日働いた")
+game1609_hare_wa_ok = all((
+    game1609_hare,
+    game1609_kanji_ctrl,
+    game1609_wa_ctrl,
+    game1609_hataraku_ctrl,
+))
+assert isinstance(game1609_hare_wa_ok, bool)
+print("game1609_hare_wa_ok:", game1609_hare_wa_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28918,6 +28951,8 @@ result = {
     "game1605_date_hiragana_ok": game1605_date_hiragana_ok,
     "game1606_yotei_canonicalize_ok": game1606_yotei_canonicalize_ok,
     "game1607_negpot_hira_ok": game1607_negpot_hira_ok,
+    "game1608_adj_hira_ok": game1608_adj_hira_ok,
+    "game1609_hare_wa_ok": game1609_hare_wa_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

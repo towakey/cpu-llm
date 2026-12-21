@@ -1,0 +1,12 @@
+bools 2489 false 8 ['current_week_exact', 'range_date_exact', 'game717_weekday_availability_ok', 'game797_bare_day_suru_plan_ok', 'game1251_mu_verb_collision_guard_ok', 'game1413_tryform_strip_ok', 'game1588_topic_lexicon_batch2_ok', 'game1590_companion_orthography_ok']
+g1213: True
+server_event_correction.json badbool 0 []
+server_event_count_correction.json badbool 0 []
+server_event_weekmonth.json badbool 0 []
+memory_scaling_tokenkey2.json badbool 0 []
+test_server_realworld_stress 82 of 82
+test_server_crowding_stress 27 of 27
+scaling 49 of 49
+reliability True
+fallback_audit 0 of 36 inputs: []
+BATTERY348_DONE

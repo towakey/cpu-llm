@@ -2468,6 +2468,23 @@ def normalize_event_text(content):
     text = re.sub(r"([0-9０-９]{1,2})にち", r"\1日", text)
     # よてい is always 予定 — homophone-free plan-marker canonicalize
     text = text.replace("よてい", "予定")
+    # unambiguous emotion/state adjectives — hh input reaches kanji-registered state frame
+    text = text.replace("うれしかった", "嬉しかった")
+    text = text.replace("かなしかった", "悲しかった")
+    text = text.replace("さびしかった", "寂しかった")
+    text = text.replace("たのしかった", "楽しかった")
+    text = text.replace("おいしかった", "美味しかった")
+    text = text.replace("ねむかった", "眠かった")
+    text = text.replace("こわかった", "怖かった")
+    text = text.replace("さむかった", "寒かった")
+    text = text.replace("うれしい", "嬉しい")
+    text = text.replace("かなしい", "悲しい")
+    text = text.replace("さびしい", "寂しい")
+    text = text.replace("たのしい", "楽しい")
+    text = text.replace("おいしい", "美味しい")
+    text = text.replace("ねむい", "眠い")
+    text = text.replace("こわい", "怖い")
+    text = text.replace("さむい", "寒い")
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)
@@ -2642,7 +2659,7 @@ def normalize_event_text(content):
         text = text[subject_match.end():]
     # `は` after a time word is a topic separator except in はやく/はやい where it is part
     # of the word (`明日はやく起きる`) — without the lookahead the strip eats the word-initial は
-    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|たらいた|たらきました|たらいて|たらかなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい))?[、]?", text)
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!(?:" + TIME_WA_CONTENT_LOOKAHEAD + r")))?[、]?", text)
     if not time_match:
         rest = EVENT_SUBJECT_RE.sub("", text, count=1)
         if not subject:
@@ -5126,12 +5143,17 @@ def resolve_bare_weekday(content):
     return match.group(1) + "に" + content.strip()[len(match.group(1)):]
 
 
+TIME_WA_CONTENT_LOOKAHEAD = r"やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|れだった|れてた|れました|れた|たらいた|たらきました|たらいて|たらかなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい"
+
+
 def canonicalize_surface_time(normalized, time_word, future):
     canonical = canonical_time_word(time_word, future=future)
     if canonical == time_word:
         return normalized
     rest = normalized[len(time_word):]
-    rest = re.sub(r"^は", "", rest)
+    # mirror normalize's time-は decision: content-word-initial は (はれ/はしった etc.)
+    # is part of the word, not a topic marker — stripping it corrupts the surface
+    rest = re.sub(r"^は(?!(?:" + TIME_WA_CONTENT_LOOKAHEAD + r"))", "", rest)
     return canonical + rest
 
 
@@ -7162,7 +7184,7 @@ def _parse_event_write_impl(content):
         if suru_progressive.group("time") and is_strictly_future_write_time(suru_progressive.group("time")):
             return None
         return suru_progressive.group("topic"), normalized
-    copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")は?(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
+    copula_state = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")(?P<topic>[^を、。が]{1,15}?)だった(?:の)?。?", normalized)
     if copula_state:
         if is_strictly_future_write_time(copula_state.group("time")):
             return None

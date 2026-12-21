@@ -16248,6 +16248,13 @@ game1545_ok = all((
 
 game1545b_wk = srv.calendar_self_query_answer("来週はいつから？")
 game1545b_ok = game1545b_wk is not None and "月" in game1545b_wk and "までです" in game1545b_wk
+
+game1546_g = srv.days_until_query_answer("元日まであと何日？")
+game1546_g2 = srv.days_until_query_answer("あと何日で元旦？")
+game1546_ok = all((
+    game1546_g is not None and "あと" in game1546_g and "日です" in game1546_g,
+    game1546_g2 is not None and "あと" in game1546_g2,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28070,6 +28077,7 @@ result = {
     "game1544_write_side_future_range_ok": game1544_ok,
     "game1545_holiday_self_knowledge_ok": game1545_ok,
     "game1545b_week_inception_ok": game1545b_ok,
+    "game1546_ganjitsu_countdown_ok": game1546_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

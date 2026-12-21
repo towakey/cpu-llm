@@ -16534,6 +16534,10 @@ scan1400: `バレンタインはいつ？`が`知りません`denial——holida
 
 battery305稼働中に#1545 week-span拡張+月末跨ぎsurface修正を適用——battery305は#1545本体+拡張mid-state co-validate。battery306で最終state再検証予定。**3度目の再犯——ruleをmemoryに stronger formで記録**: battery launch後はmemory_server.pyへの一切のedit禁止、patch prepare fileのみ許可
 
+### experiment #1545b/#1546 (2026-12-21): week-span inception+元日countdown symmetry closure
+
+#1545b: `来週はいつから？`——week spanはinventory scanでcompute済みの構造知識、月末跨ぎsurface(`12月28日から1月3日まで`)month補完。#1546: DAYS_UNTIL_QUERY_REに元日/元旦欠落のcountdown非対称修正——`あと何日で元日？`逆序形含め全compose
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

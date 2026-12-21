@@ -17504,6 +17504,14 @@ class Handler(BaseHTTPRequestHandler):
                         # fact verification) require it intact, and bare `泳いだっけ` owes its query
                         # shape to it — stripping inverts recall into a write (pinned class, battery127)
                         c = re.sub(r"(?<!だ)(?:よね(?:か)?|よな(?:か)?|でしょ(?:う)?|じゃん|かなあ?|かしら)(?=[?？]$)", "", c)
+                        # query-side time+に strip (`正月に実家帰る？`): write canonicalization drops
+                        # the particle (`正月実家に帰る予定`), so a に-marked verification query
+                        # false-denied the existing memory — same mismatch family as the holiday
+                        # rewrite below. digit-dates are excluded: their surfaces keep separate
+                        # proven handling (`12月31日に実家帰る？` pinned working)
+                        time_ni_q = re.match(r"^(" + EVENT_TIME_PATTERN + r")に(?=[^に?？]{1,15})", c)
+                        if time_ni_q and not re.search(r"[0-9]", time_ni_q.group(1)) and not re.search(r"(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)?(?:前|後)$", time_ni_q.group(1)):
+                            c = time_ni_q.group(1) + c[len(time_ni_q.group(1)) + 1:]
                         # canonicalized-holiday verification (`大晦日に実家帰る？`/`クリスマスにケーキ食べた？`):
                         # the write side canonicalizes fixed holidays to dates (`12月31日実家に帰る予定`),
                         # but the query kept the holiday word — verification never matched and

@@ -16006,6 +16006,10 @@ scan 1297の季節最大gap closure。大晦日pattern踏襲(EVENT_TIME_WORDS登
 
 probe1507cで**pre-existing uniform class**発見——write側がfixed holidayをdate canonicalizeするのにquery側は変換せず、`大晦日に実家帰る？`がmemory存在時にfalse denial(大晦日も同じ——クリスマス登録で可視化されたが#1507以前からのclass)。query rewriteでに-marked holidayをcanonical dateに変換しwrite canonicalizationとmirror。は/まで形(weekday/countdown)はword form必要で非接触、pin両立確認。
 
+## 実験 #1509: query-side time+に strip(`正月に実家帰る？`)
+
+scan 1315発見——#1508と同family: write canonicalizationはparticle dropするのにquery側がに-markedだとverification false denial。query chainでEVENT_TIME_WORDS+にをstrip(digit-dateはpinned workingで除外、relative-timeも除外)。`週末にそば食べた？`はbare週末未登録のpre-existing gapで別件(documented backlog整合)。
+
 ## scan 1311-1314: composition/multi-sentence/recent-time vein
 
 - #1506新coverageのcomposition検証——object replacement訂正(`いや、うどん食べた`)が正しくrekey compose。cancellation dual echo(`そば食べてない`非訂正形)はnegative-parity設計整合のhonest表現

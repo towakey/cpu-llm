@@ -2779,11 +2779,33 @@ def topic_days_until_query_answer(content):
     future_events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and event_is_future(event) and topic in event]
     dates = sorted({d for event in future_events for d in stored_event_dates(event) if d > current_date().isoformat()})
     if not dates:
+        # fact-valued annual recurrence (`誕生日まであと何日？`): birthday/anniversary facts
+        # carry month-day values — the next occurrence is pure arithmetic over a stored fact,
+        # truthful by construction (#1482). digits normalized before the parse
+        for key in (user_fact_key(topic), topic):
+            aspects = knowledge_index.get(key)
+            if not aspects:
+                continue
+            surface = str(aspects[0]).translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+            md = re.fullmatch(r"([0-9]{1,2})月([0-9]{1,2})日", surface)
+            if not md:
+                continue
+            month, day = int(md.group(1)), int(md.group(2))
+            try:
+                target = date(current_date().year, month, day)
+            except ValueError:
+                continue
+            if target <= current_date():
+                try:
+                    target = date(current_date().year + 1, month, day)
+                except ValueError:
+                    continue
+            return topic + "まであと" + str((target - current_date()).days) + "日です。"
         return None
     days = (date.fromisoformat(dates[0]) - current_date()).days
     return topic + "まであと" + str(days) + "日です。"
 
-TOPIC_DAYS_SINCE_QUERY_RE = re.compile(r"^(?P<body>[^はがにへでと？\s、。0-9０-９]{1,15}?)の(?:は)?いつぶり(?:ですか)?[?？]?$")
+TOPIC_DAYS_SINCE_QUERY_RE = re.compile(r"^(?P<body>[^はがにへでと？\s、。0-9０-９]{1,15}?)の(?:は)?(?:いつ|何日|なんにち|どれくらい|どのくらい|どのぐらい)ぶり(?:ですか)?[?？]?$")
 def topic_days_since_query_answer(content):
     # memory-led days-since (`泳いだのいつぶり？`): the mirror of the countdown — resolves the
     # latest past event matching the body topic and computes elapsed days. pure arithmetic
@@ -17303,6 +17325,11 @@ class Handler(BaseHTTPRequestHandler):
                         # emphasizes recency and retrieval already returns the latest matching
                         # memory — strip it to the plain のいつ shape; truthful by construction
                         c = re.sub(r"^最後に(?=[^?？]{1,15}の(?:は)?いつ)", "", c)
+                        # indefinite-companion query (`誰かと泳いだ？`): echo philosophy — the
+                        # stored surface carries the companion (`母と`) or solo marker (`一人で`)
+                        # verbatim, so echoing the memory answers the question truthfully.
+                        # bare events echo without companion info, which is honest incompleteness
+                        c = re.sub(r"^(?:誰かと|だれかと)(?=[^?？]{1,15}[?？]$)", "", c)
                         # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
                         # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
                         nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)

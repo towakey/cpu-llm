@@ -15457,6 +15457,38 @@ game1480_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1480_saved)
 
+import copy as _copy1481
+game1481_saved = _copy1481.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日母と相撲した")
+game1481_companion = post("誰かと相撲した？")
+srv.experience_index.clear()
+post("昨日一人で相撲した")
+game1481_solo = post("誰かと相撲した？")
+game1481_ok = all((
+    "母と" in game1481_companion,
+    "一人で" in game1481_solo,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1481_saved)
+
+import datetime as _dt1482
+game1482_target = _dt1482.date.today() + _dt1482.timedelta(days=30)
+game1482_datestr = str(game1482_target.month) + "月" + str(game1482_target.day) + "日"
+post("結婚記念日は" + game1482_datestr)
+game1482_cd = post("結婚記念日まであと何日？")
+game1482_ok = game1482_cd == "結婚記念日まであと30日です。"
+
+import copy as _copy1483
+game1483_saved = _copy1483.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("3日前にフェンシングをした")
+game1483_a = post("フェンシングをしたの何日ぶり？")
+game1483_b = post("フェンシングをしたのどれくらいぶり？")
+game1483_ok = game1483_a == "3日ぶりです。" and game1483_b == "3日ぶりです。"
+srv.experience_index.clear()
+srv.experience_index.update(game1483_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27214,6 +27246,9 @@ result = {
     "game1478_date_specified_cancel_ok": game1478_ok,
     "game1479_bare_redate_ok": game1479_ok,
     "game1480_filler_inventory_ok": game1480_ok,
+    "game1481_indefinite_companion_ok": game1481_ok,
+    "game1482_fact_countdown_ok": game1482_ok,
+    "game1483_buri_variants_ok": game1483_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

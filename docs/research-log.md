@@ -15831,6 +15831,32 @@ pin確認: habit-quitting(`タバコをやめた`)はtopicがdate始まりでな
 
 scan 1210-1211で発見したredating coverage gap closure。parse_postponementのverb alternationは延期した/変更した等のfull verb formのみで、casual ellipsis形`いや、30日に変更`/`いや、30日に延期`/`いや、12月30日に変更`が全てhonest-Noneだった。bare `延期|変更`をalternation追加のみで開通——chain redating(24→30→28日、single memory維持)、weekday-form(`金曜日に変更`)、countdown/weekday query再計算全compose。exactly-one-candidate gateが其のまま安全網。
 
+## 実験 #1481: indefinite-companion query (`誰かと泳いだ？`)
+
+echo philosophy整合の最小実装: query rewriteで`誰かと`stripし通常echoへ——stored surfaceがcompanion(`母と`)やsolo marker(`一人で`)をverbatim保持するため、echoそのものが質問への回答になる。bare eventのechoはcompanion情報なしでhonest incomplete。deep matcher変更不要の1行strip。
+
+## 実験 #1482: fact-valued countdown (`誕生日まであと何日？`)
+
+scan 1228で発見——computation query family最大のcoverage gap。birthday factは episodic memoryでなくknowledge_indexに入るためcountdownがスキャンできず、`誕生日まであと何日？`(自然クエリ最高峰)がcan't-answerだった。topic countdown関数にfact fallback追加: `X月X日`形のfact valueをparseしannual recurrenceで次回occurrence計算——純粋算術truthful by construction。leap year edge(Feb 29非閏年)はValueError honest-None。検証: 3月5日→74日、12月25日→4日、6月15日→176日全て正確、no-fact honest。
+
+**process violation正直記録**: battery240をbattery239稼働中にlaunchし約1分並行稼働——即240をkill。239はin-memory分離+先にstartのため無影響と判断(battery235汚染事故と同型——launch前ps確認の徹底不足、2度目)。battery240は239完了後に再run。
+
+## 実験 #1483: days-since query variants (`何日ぶり`/`どれくらいぶり`)
+
+scan 1229で`泳いだの何日ぶり？`がhonest-None——`いつぶり`より自然度が高い変種。regex alternation wideningのみで開通(いつ/何日/なんにち/どれくらい/どのくらい/どのぐらい)——同ownership familyの1行拡張、machinery変更不要。`遠征まであと何日ぐらい？`のぐらい-variantはmarginalで非対応記録。
+
+## scan 1228: fact×event interaction
+
+- fact/event共存は正しく分離動作(`寿司食べた？`→event echo、`好きな食べ物は？`→fact応答)
+- birthday countdown gapが最大発見→#1482へ
+
+## scan 1224-1227: superlative/adversarial/indefinite-companion
+
+- `一番最近`/`最初に`superlative stripはunselective listing/honest-None——真のsuperlative selection(first/last date選択)はdeep matcher級でdefer。#1476の`最後に`stripも実はlisting化であって真のlatest選択ではないと正直記録
+- adversarial: 長文/empty/garbage入力でhang/crashなし、contradiction(`泳いだ`→`泳いでない`)はrecency semanticsで防御的に正しい
+- 統合life-story chain: companion correction(pin lesson 23のpinned coexistence確認)+countdown+redating chain+cancellation+days-since全compose
+- `泳いだ泳いだ泳いだ`反復入力はackするがgarbage in——honest-Noneが望ましいがmarginal(記録のみ)
+
 ## scan 1215-1219: plan-existence/desire/body-state vein + noise tolerance
 
 - plan existence(`遠征の予定ある？`/`遠征いつ？`/`今週何か予定ある？`)全て正しくecho、no-memory denial正解

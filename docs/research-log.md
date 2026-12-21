@@ -16831,3 +16831,7 @@ scan1666発見: **最高頻度present-progressive入力のsystematic corruption*
 ### experiment #1604 (2026-12-21): hiragana quantity-unit pre-pass
 
 scan1667発見: casual入力のひらがなquantity unit(`2じかん`/`30ぷん`/`2きろ`/`5ぺーじ`)が全てhonest-None——加えて`5ぺーじよんだ`は`5ぺーじを読んだ`にobject化corruption(write-ack lying、unit未認識でquantity slotに入らずobject frameに落下)。closure: normalize_event_text pre-passでdigit-anchored kanji変換(じかん/じかんはん/ぷん/ふん/きろ/ぺーじ)。**exclusion判断**: かいは回/階homophoneがlive(`3かいにいった`floor readingはcommon)で除外——digit-anchoredでもreadingを潰すstrengtheningになる。floor control `3かいにいった`verbatim保全確認。教訓: unit canonicalizeはhomophone-free unitのみ——回/階クラスはcontext machinery要
+
+### experiment #1605 (2026-12-21): hiragana date-unit pre-pass — inversion corruption closure
+
+scan1668発見の**severe corruption**: `12がつにけーきたべた`がtopic`がつにけーき`+surface`…を12食べた`にinversion化(write-ack lying最悪形——digitがverb位置に移動)——`Nがつ`/`Nにち`hiragana date unitがtime pattern未登録でfragmentがtopic/verbに散乱。closure: digit-anchored pre-pass(`Nがつ`→`N月`、`Nにち`→`N日`)——digit+がつは常にmonth reading、digit+にちはday-of-month/day-countで reading-preserving。`12がつ25にちに`→canonical`12月25日`、`25にちに`→digit-date resolution(11月25日)全開通。quantity-unit(#1604)と同じpre-pass family——**pattern教訓: digit-anchored hiragana unit canonicalizeはreading-preservingで安全だが、homophone-free unitに限る(かい=回/階は除外済み)**

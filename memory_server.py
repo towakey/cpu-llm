@@ -2460,6 +2460,12 @@ def normalize_event_text(content):
     text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})(?:ぷん|ふん)", r"\1分", text)
     text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})きろ", r"\1キロ", text)
     text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})ぺーじ", r"\1ページ", text)
+    # hiragana date units (`12がつ25にちに`): unrecognized fragments garbage-parse into
+    # inverted write-ack lying (`12がつにけーきたべた` → topic `がつにけーき` + surface
+    # `…を12食べた`). digit-anchored month/day conversion is reading-preserving —
+    # digit+がつ is always the month, digit+にち always the day-of-month or day-count
+    text = re.sub(r"([0-9０-９]{1,2})がつ", r"\1月", text)
+    text = re.sub(r"([0-9０-９]{1,2})にち", r"\1日", text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)

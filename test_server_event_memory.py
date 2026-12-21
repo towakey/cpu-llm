@@ -16983,6 +16983,26 @@ game1604_hiragana_unit_ok = all((
 assert isinstance(game1604_hiragana_unit_ok, bool)
 print("game1604_hiragana_unit_ok:", game1604_hiragana_unit_ok)
 
+# #1605: hiragana date-unit pre-pass — `12がつ25にちに` fragments garbage-parsed into
+# inverted write-ack lying (topic `がつにけーき` + surface `…を12食べた`). digit-anchored
+# month/day conversion is reading-preserving
+import copy as _copy1605
+game1605_saved = _copy1605.deepcopy(dict(srv.experience_index))
+game1605_full = srv.parse_event_write("12がつ25にちにけーきたべた") == ("ケーキ", "12月25日ケーキを食べた")
+game1605_gatsu = srv.parse_event_write("12がつにけーきたべた") == ("ケーキ", "12月にケーキを食べた")
+game1605_nichi = srv.parse_event_write("25にちにけーきたべた") == ("ケーキ", "11月25日ケーキを食べた")
+game1605_kanji_ctrl = srv.parse_event_write("12月25日にケーキ食べた") == ("ケーキ", "12月25日ケーキを食べた")
+game1605_neru_ctrl = srv.parse_event_write("昨日ねた") == ("寝", "昨日寝た")
+game1605_date_hiragana_ok = all((
+    game1605_full,
+    game1605_gatsu,
+    game1605_nichi,
+    game1605_kanji_ctrl,
+    game1605_neru_ctrl,
+))
+assert isinstance(game1605_date_hiragana_ok, bool)
+print("game1605_date_hiragana_ok:", game1605_date_hiragana_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28868,6 +28888,7 @@ result = {
     "game1602_ima_topic_guard_ok": game1602_ima_topic_guard_ok,
     "game1603_deixis_guard_ok": game1603_deixis_guard_ok,
     "game1604_hiragana_unit_ok": game1604_hiragana_unit_ok,
+    "game1605_date_hiragana_ok": game1605_date_hiragana_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

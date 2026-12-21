@@ -1563,6 +1563,7 @@ for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
 # one of them was honest-None. keys carry the same topics as their kanji forms; the write
 # construction canonicalizes the surface through this map, so hh/kk writes converge
 EVENT_INTRANSITIVE_HIRAGANA_FORMS = {
+    "はたらいた": "働いた", "はたらきました": "働きました",
     "ねた": "寝た", "ねました": "寝ました",
     "おきた": "起きた", "おきました": "起きました",
     "およいだ": "泳いだ", "およぎました": "泳ぎました",
@@ -2603,7 +2604,7 @@ def normalize_event_text(content):
         text = text[subject_match.end():]
     # `は` after a time word is a topic separator except in はやく/はやい where it is part
     # of the word (`明日はやく起きる`) — without the lookahead the strip eats the word-initial は
-    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|たらいた|たらきました|たらいて|たらなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい))?[、]?", text)
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|たらいた|たらきました|たらいて|たらかなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい))?[、]?", text)
     if not time_match:
         rest = EVENT_SUBJECT_RE.sub("", text, count=1)
         if not subject:
@@ -4127,7 +4128,7 @@ NEGATIVE_HIRAGANA_TO_KANJI = {
     "おくらなかった": "送らなかった", "おくりませんでした": "送りませんでした",
     "はらわなかった": "払わなかった", "はらいませんでした": "払いませんでした",
     "はなさなかった": "話さなかった", "はなしませんでした": "話しませんでした",
-    "はたらなかった": "働かなかった", "はたらきませんでした": "働きませんでした",
+    "はたらかなかった": "働かなかった", "はたらきませんでした": "働きませんでした",
     "いかなかった": "行かなかった", "いきませんでした": "行きませんでした",
     "でかけなかった": "出かけなかった", "でかけませんでした": "出かけませんでした",
     "つかれなかった": "疲れなかった", "つかれませんでした": "疲れませんでした",
@@ -5532,7 +5533,7 @@ def parse_event_write_impl(content):
     # conjunction. the guard below hard-rejected every はたらいた input (scan probe v1-v6:
     # all variants None). masked, the genuine sequential (`見たら寝た`) still fires — a
     # sequential clause reading of `はたら` itself is impossible (it is not a past form)
-    _tara_probe = content.strip().replace("はたらい", "").replace("はたらな", "")
+    _tara_probe = content.strip().replace("はたら", "")
     if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", _tara_probe):
         return None
     # quantity-led intransitive chains (`昨日2時間泳いで寝た`): the quantity preprocessing

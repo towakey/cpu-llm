@@ -16704,7 +16704,7 @@ game1594_neg_nena = srv.parse_event_write("昨日ねなかった")
 game1594_neg_hashira = srv.parse_event_write("昨日はしらなかった")
 game1594_exist_ctrl = srv.parse_event_write("昨日お金がなかった")
 game1594_exist_time = srv.parse_event_write("昨日時間がなかった")
-game1594_hataraka = srv.parse_event_write("昨日はたらなかった")
+game1594_hataraka = srv.parse_event_write("昨日はたらかなかった")
 # existence-negative verb collision closure: およがなかった is verb morphology (did not
 # swim), never "there was no およ"; legitimate existence negatives stay intact
 game1594_ok = all((
@@ -16716,6 +16716,43 @@ game1594_ok = all((
     game1594_exist_time == ("時間", "昨日時間がなかった"),
     game1594_hataraka == ("働き", "昨日働かなかった"),
 ))
+# #1595: 働く hiragana coverage — positive/polite/negative forms open after the
+# たら-guard mask generalization (masking the whole はたら stem) and the
+# time-は lookahead correction (働く negative is はたらか- godan, not the
+# non-existent はたらなかった form the first pass registered)
+import copy as _copy1595
+game1595_saved = _copy1595.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1595_pos_state = post("昨日はたらいた") is not None and srv.experience_index.get("働き") == ["昨日働いた"]
+srv.experience_index.clear()
+game1595_polite_state = post("昨日はたらきました") is not None and srv.experience_index.get("働き") == ["昨日働きました"]
+srv.experience_index.clear()
+game1595_neg_state = post("昨日はたらかなかった") is not None and srv.experience_index.get("働き") == ["昨日働かなかった"]
+srv.experience_index.clear()
+game1595_negpolite_state = post("昨日はたらきませんでした") is not None and srv.experience_index.get("働き") == ["昨日働きませんでした"]
+srv.experience_index.clear()
+game1595_nonword = post("昨日はたらなかった")
+game1595_nonword_state = not srv.experience_index
+srv.experience_index.clear()
+game1595_negtry = post("昨日泳いでみなかった")
+game1595_negtry_state = not srv.experience_index
+srv.experience_index.clear()
+game1595_exist_ctrl = post("昨日お金がなかった")
+game1595_exist_state = srv.experience_index.get("お金") == ["昨日お金がなかった"]
+srv.experience_index.clear()
+srv.experience_index.update(game1595_saved)
+game1595_hataraku_ok = all((
+    game1595_pos_state,
+    game1595_polite_state,
+    game1595_neg_state,
+    game1595_negpolite_state,
+    game1595_nonword_state,
+    game1595_negtry_state,
+    game1595_exist_state,
+))
+assert isinstance(game1595_hataraku_ok, bool)
+print("game1595_hataraku_hiragana_ok:", game1595_hataraku_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28591,6 +28628,7 @@ result = {
     "game1592_nakya_hiragana_ok": game1592_ok,
     "game1593_intransitive_hiragana_ok": game1593_ok,
     "game1594_negative_hiragana_ok": game1594_ok,
+    "game1595_hataraku_hiragana_ok": game1595_hataraku_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

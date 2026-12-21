@@ -16791,3 +16791,7 @@ scan1647発見: `昨日およがなかった`がexistence-negative frameでtopic
 ### battery353 regression分析と修正 (2026-12-21): みた二重テーブル除去事故
 
 battery353 false 8の内訳: 環境baseline 4+pin 4(game1251/game1413/game1588/game1590)。root cause: **みた除外editが同一パターン行を2テーブル両方から除去**——intransitive map(意図通り)とHIRAGANA_DROP_WO_TO_KANJI(object frame用、除去意図なし)。`みた`のcanonicalizeはobject frameでpin依存(game1588/1590は`昨日えいがをみた`→`昨日映画を見た`を要求)——drop-wo側を復元しintransitive側は除外維持で両立。game1413は別件: `泳いでみなかった`negative try-formが#1594で登録した`みなかった`intransitive negativeにclaimされる——positive みたと同じpin lesson 37ロジックで`みなかった/みませんでした`もintransitive登録から除外(object frameは影響なし、NEGATIVE_HIRAGANA_TO_KANJI map参照のため)。教訓: **同一パターン行のsed/python置換はテーブル横断で複数ヒットしうる——assert count==1だけでは不十分で、除去対象の所属テーブルをコンテキスト行込みで特定すべき**。battery354で再検証
+
+### experiment #1595 (2026-12-21): 働く hiragana coverage closure + negative form correction
+
+#1594残留のpositiveはたらいた blockersを根治。3層の修正: ①**たら-guard mask一般化**——`はたらい/はたらな`個別maskでは`はたらきました`/`はたらかなかった`の`たらき/たらか`が残存しfalse positive——stem全体`はたら`maskに一般化(損失: `XはたらいたらY`sequential detection——rare入力でhonest-None維持、corruptionなし) ②**NEGATIVE_HIRAGANA誤形修正**——初版が非存在形`はたらなかった`を登録していた(働くはく-godanでnegative stemははたらか-)——`はたらかなかった`に修正、非存在形は正しくNone化 ③**time-は lookahead同修正**——continuation listの`たらなかった`も誤形で`はたらかなかった`の先頭はが食われていた——`たらかなかった`に修正。教訓: **活用形を列挙する際は実際に音読み検証せよ——`Xなかった`形状の生成規則をgodan種別で機械適用するとく-godanで誤形を量産する**。e2e: positive/polite/negative/negative-polite全開通、canonical echo(昨日働いた)、existence guard/tryform pin/sequential guard全intact。battery355検証中

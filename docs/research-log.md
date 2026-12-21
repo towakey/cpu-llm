@@ -15895,6 +15895,12 @@ marginal queue処理——`Xまであと何日ぐらい？`/`くらい`/`どれ�
 
 残gap: `Xまで何日？`のあと-drop形——`何日`は多義(何日=どの日)でambiguity risk、skip。
 
+## 実験 #1490: `Xた日いつ？` day-nominalized when-query closure
+
+scan 1271(marginal queue処理)——`泳いだ日いつ？`が全文字列をgarbage topic`泳いだ日`化しmemory存在下でfalse denial。`泳いだのいつ？`は正解するため、day-nominalized形のrewrite欠落のみ。
+
+修正: query rewrite`Xた日いつ`→`Xたのいつ`——同じ質問の表層variant。probe-coverage trap再発を正直記録: 初版は`た`のみでgodan だ-ending(`泳いだ`/`読んだ`)を見落とし——probeがichidan 見ただけeuphony-class差で偽greenするところだった(pin lesson: euphony-class両方でprobe必須の再確認)。`た|だ`alternationでclosure。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

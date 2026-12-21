@@ -17359,6 +17359,10 @@ class Handler(BaseHTTPRequestHandler):
                         # verbatim, so echoing the memory answers the question truthfully.
                         # bare events echo without companion info, which is honest incompleteness
                         c = re.sub(r"^(?:誰かと|だれかと)(?=[^?？]{1,15}[?？]$)", "", c)
+                        # `泳いだ日いつ？` — the day-nominalized when-query is the same question
+                        # as `泳いだのいつ？`; without the rewrite the whole string fused into a
+                        # garbage topic (`泳いだ日`) and falsely denied the memory (#1490)
+                        c = re.sub(r"^([^?？]{1,12}?)(た|だ)日いつ(?=[?？]$)", r"\1\2のいつ", c)
                         # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
                         # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
                         nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)

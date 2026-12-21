@@ -15422,6 +15422,21 @@ game1478_ok = all((
     len(game1478_mem_after_wrong) == 1 and "やめ" not in game1478_mem_after_wrong[0],
 ))
 
+import datetime as _dt1479
+game1479_t3 = _dt1479.date.today() + _dt1479.timedelta(days=3)
+game1479_d3 = str(game1479_t3.month) + "月" + str(game1479_t3.day) + "日"
+game1479_t9 = _dt1479.date.today() + _dt1479.timedelta(days=9)
+game1479_d9 = str(game1479_t9.month) + "月" + str(game1479_t9.day) + "日"
+post(game1479_d3 + "に研修旅行する予定")
+game1479_redate = post("いや、" + game1479_d9 + "に変更")
+game1479_mem = [e for k, v in srv.experience_index.items() if not k.startswith("_") for e in v if "研修旅行" in e]
+game1479_cd = post("研修旅行まであと何日？")
+game1479_ok = all((
+    game1479_redate == "はい。",
+    len(game1479_mem) == 1 and game1479_d9 in game1479_mem[0],
+    game1479_cd == "研修旅行まであと9日です。",
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27177,6 +27192,7 @@ result = {
     "game1476_saigo_when_query_ok": game1476_ok,
     "game1477_days_since_ok": game1477_ok,
     "game1478_date_specified_cancel_ok": game1478_ok,
+    "game1479_bare_redate_ok": game1479_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

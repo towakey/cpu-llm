@@ -15827,6 +15827,19 @@ scan 1207発見のwrite-ack lying closure。`12月24日の遠征はやめた`が
 
 pin確認: habit-quitting(`タバコをやめた`)はtopicがdate始まりでないため無傷、nominalized cessation(`行くのをやめた`)は上流reject済みで無干渉。
 
+## 実験 #1479: bare postponement shapes (`に変更`/`に延期`)
+
+scan 1210-1211で発見したredating coverage gap closure。parse_postponementのverb alternationは延期した/変更した等のfull verb formのみで、casual ellipsis形`いや、30日に変更`/`いや、30日に延期`/`いや、12月30日に変更`が全てhonest-Noneだった。bare `延期|変更`をalternation追加のみで開通——chain redating(24→30→28日、single memory維持)、weekday-form(`金曜日に変更`)、countdown/weekday query再計算全compose。exactly-one-candidate gateが其のまま安全網。
+
+## scan 1215-1219: plan-existence/desire/body-state vein + noise tolerance
+
+- plan existence(`遠征の予定ある？`/`遠征いつ？`/`今週何か予定ある？`)全て正しくecho、no-memory denial正解
+- noise tolerance: ちゃった contraction/えっと/よ-ending/interposedさ全て正解。`あのさ` filler未strip(honest-None)→#1480で対応
+- `何覚えてる？` particle-less inventory query不到達(honest-None)→#1480で対応
+- episodic forget(`泳いだの忘れて`)はhonest-None——FACT_FORGETはfact専用。episodic forgetはfrequency/semantics共にmarginalでdefer
+- desire time-scope(`今度の休みに温泉行きたい`)honest-None coverage gap——marginal queue
+- body-state(`腰を痛めた`/`風邪をひいた`/`熱が出た`)全正解、`頭痛あった？`variant mismatchのみhonest
+
 ## scan 1208-1214: computation family composition検証
 
 - clean cancellation/いや-prefix両方でcountdown正しく消失、redating(`いや、30日に延期した`)でcountdown再計算9日に正しく追従——family compose健全

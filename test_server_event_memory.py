@@ -17076,6 +17076,18 @@ game1610_adj_query_canon_ok = all((
 assert isinstance(game1610_adj_query_canon_ok, bool)
 print("game1610_adj_query_canon_ok:", game1610_adj_query_canon_ok)
 
+# #1612: まんが/おんがく orthography — hh drop-wo input reaches canonical frame
+# (action-lookahead mechanism generalized beyond particle-charset-blocked words)
+game1612_manga = srv.parse_event_write("きのうまんがよんだ") == ("漫画", "昨日漫画を読んだ")
+game1612_ongaku = srv.parse_event_write("きのうおんがくきいた") == ("音楽", "昨日音楽を聞いた")
+game1612_wo_ctrl = srv.parse_event_write("きのうまんがをよんだ") == ("漫画", "昨日まんがを読んだ")
+game1612_ortho_ext_ok = all((
+    game1612_manga,
+    game1612_ongaku,
+))
+assert isinstance(game1612_ortho_ext_ok, bool)
+print("game1612_ortho_ext_ok:", game1612_ortho_ext_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28967,6 +28979,7 @@ result = {
     "game1608_adj_hira_ok": game1608_adj_hira_ok,
     "game1609_hare_wa_ok": game1609_hare_wa_ok,
     "game1610_adj_query_canon_ok": game1610_adj_query_canon_ok,
+    "game1612_ortho_ext_ok": game1612_ortho_ext_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

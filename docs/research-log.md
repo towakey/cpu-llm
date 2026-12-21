@@ -16855,3 +16855,15 @@ hh plan入力`あしたえいがをみるよてい`がhonest-None(plan machinery
 ### experiment #1610 (2026-12-21): hh adjective query closure (pin lesson 34自戒)
 
 #1608はwrite側のみcanonicalizeでpin lesson 34(両側closure)違反だった——hh query`ねむかった？`がkanji canonical memoryに不到達のmisleading denial。replace chainをshared helper`canonicalize_hira_adjectives`に抽出しquery entryにも適用。**同probeでpre-existing lying class発見**: eval-lexicon所属adjective query(寒かった？/美味しかった？)が非eval adjective memory(眠かった)をfalse echoするcross-adjective contamination(pure kanji再現——#1610非起因)。悲しかった等の非lexicon adjectiveは正しくdeny。#1611専arcとして調査予定——matcher層のstructural matchと見られるが30k char matcherの深追いは専arc級。battery371検証中
+
+### experiment #1611 (2026-12-22): bare-eval anaphoric adjective-match gate
+
+#1610probeで発見したpre-existing lying class closure: bare eval query(`寒かった？`)のanaphoric resolutionがwrite-adjacent eventのtopicを無条件返し、adjective不一致でもmemory echoしていた(`昨日眠かった`write後に`寒かった？`→`昨日眠かった`echo——質問に答えないecho=misleading-by-implication)。closure: adjacency surfaceにasked adjectiveが含まれる時のみresolve、不一致はhonest denial fallthrough。same-adj confirmation(`美味しかった`write→`美味しかった？`/`おいしかった？`)は両形とも維持。battery372検証中
+
+### experiment #1611 (2026-12-22): NEGATIVE RESULT全revert——bare-eval anaphoric gate
+
+cross-adjective echo(`昨日眠かった`write後`寒かった？`→同echo)をmisleading-by-implicationと判断しadjective-match gateを実装したが、**battery372がgame1330/1337/1330variants pin regression 3件検出**——pinned designはevent adjacency(`昨日映画を見た`)へのeval質問(`面白かった？`)resolutionであり、adjacent surfaceにadjectiveが存在しないことが正常系。game1331設計(adjacent event carrying exactly one eval adjective)と併せて、eval-aware selective gateの設計空間はpin-denseで、対象case(非eval topicへのcross-adj質問)のechoはverbatim memoryでfabricationを含まない——truthful-echo哲学上はdesign境界と再評価。全revert、fixture除去。**pin lesson 33系再確認: query-resolution semantics変更はeval家族pin群(game769/1330/1331/1337)の同時probe必須——adjacency利用fixtureは状態汚染avoidのためsave/restore構造が複雑で、parse-level assertionが実害behaviorと乖離しうる**。sleepiness→coldness caseはdocumented design boundary(residual)として記録
+
+### experiment #1612 (2026-12-22): まんが/おんがく orthography closure
+
+hh drop-wo input(`きのうまんがよんだ`/`きのうおんがくきいた`)がhonest-None——charset-blocked pre-passのalternationがえいが/てがみ hardcode。mechanism自体はaction-lookaheadでgeneral(compound非衝突はlookaheadが保証)なのでまんが/おんがくに拡張——両語homophone-free。wo-marked verbatim control維持、battery374検証中。なお`まんがかいた`(描いた)はobject canonicalize+verb hiragana維持でambiguity-preserving truthful

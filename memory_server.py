@@ -2074,7 +2074,7 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     "もり": "森", "ほし": "星", "おかし": "お菓子", "たまご": "卵", "ぱん": "パン",
     "うた": "歌", "でんわ": "電話", "てがみ": "手紙", "くつ": "靴", "くすり": "薬",
         "つくえ": "机", "いす": "椅子", "まど": "窓", "かべ": "壁",
-    "えいが": "映画", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
+    "えいが": "映画", "まんが": "漫画", "おんがく": "音楽", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
     "しごと": "仕事", "かいしゃ": "会社", "びょういん": "病院", "えき": "駅",
 }
 
@@ -2742,7 +2742,7 @@ HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key
 
 _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI), key=len, reverse=True))
 EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE = re.compile(
-    r"(?P<hira>えいが|てがみ)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
+    r"(?P<hira>えいが|てがみ|まんが|おんがく)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
 )
 
 

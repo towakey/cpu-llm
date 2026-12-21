@@ -15977,6 +15977,38 @@ game1521_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1521_saved)
 
+import copy as _copy1522
+game1522_saved = _copy1522.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("3月に映画を見た")
+game1522_range = next((v for k, v in srv.experience_index.get("__ranges__", {}).items() if "3月に見た" in k), None)
+game1522_year = post("今年映画を見た？")
+game1522_inv = post("今年何した？")
+srv.experience_index.clear()
+post("12月にそば食べた")
+game1522_month_inv = post("今月何した？")
+game1522_ok = all((
+    game1522_range is not None and game1522_range[0].endswith("-03-01"),
+    "映画" in game1522_year and "見た" in game1522_year,
+    "映画" in game1522_inv,
+    "そば" in game1522_month_inv,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1522_saved)
+
+import copy as _copy1523
+game1523_saved = _copy1523.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("12月にそば食べた")
+game1523_v = post("今月そばを食べた？")
+game1523_incoherent = srv.future_time_past_tense_query("明日ケーキ食べた？")
+game1523_ok = all((
+    "そば" in game1523_v and "食べた" in game1523_v,
+    game1523_incoherent is True,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1523_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27772,6 +27804,8 @@ result = {
     "game1518_compound_explicit_time_ok": game1518_ok,
     "game1520_dashi_split_guard_ok": game1520_ok,
     "game1521_xmas_verification_parity_ok": game1521_ok,
+    "game1522_month_range_assignment_ok": game1522_ok,
+    "game1523_span_present_query_ok": game1523_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

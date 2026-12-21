@@ -16395,6 +16395,25 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 **closure達成**: scan 1331で始まったquery-parity arcが完結。systematic instrumentation(monkeypatch trace)で`parse_positive_casual_event_query`が**そもそも呼ばれていない**ことを確認しdispatcher interceptionを実証、parse/match/indexing全層無罪の切り分け後、**真犯人を特定**: `future_time_past_tense_query`——`クリスマスケーキ食べた？`のleading クリスマスをraw regexでfuture time(12/25は4日後)と誤認し「future time+past tenseのincoherent query」としてdeliberate None返却していた。compound nounのfirst morphemeはtimeではないのに#1513の中央guardを迂回していた。**event_time_prefix経由に切替の2行修正で全closure**: `クリスマスケーキ食べた？`/`クリスマスプレゼントもらった？`全て正しくecho、control`明日ケーキ食べた？`のincoherent rejection無傷。arc全体の構造: write-guard(#1512)+read-guard(#1513)+explicit_time(#1518)+dispatcher(#1521)の4層defenseが必要だった——time word登録の副作用が各層で別々に現れるdesign lesson。memory記録候補: raw regex direct useは全てguard迂回経路——新規time word登録時は`re.match(EVENT_TIME_PATTERN`の全使用箇所audit必須
 
+### experiment #1522 (2026-12-21): month arc着手中斷点——bare-month range assignment
+
+**背景**: scanで`今年何した？`のfalse denial root——month-precision events(`1月に泳いだ`/`そばを12月に食べた`)はbare month timeが(a)EVENT_TIME_PATTERN非登録(b)time_range Noneでdate/range両方無しで保存され、year/month-scope consumer(EVENT_RANGE_KEY scan)が構造的に到達不能だった
+
+**設計判断**: registration(EVENT_TIME_PATTERN拡張)はpin-dense(month-fusion guard #1511/game886)なのでstore-time専用scanに限定——canonical surface位置(`^`先頭 or `を`直後の`N月に`)のみrange assignment。userが月を明示しているのでrangeはstated precisionそのもの=truthful by construction、strengthening無し。year inferenceはmost-recent-occurrence convention(過去形のみ、future event除外)
+
+**効果確認**: `今年映画を見た？`echo開通、`今年何した？`/`今月何した？`inventory到達開通、dated event影響ゼロ、`先月パンを食べた？`correct denial維持
+**正直な残件**: `今月そば食べた？`verificationはhonest can't-answer(今月→range mapping verification深機構、false denialではない)
+
+### experiment #1523 (2026-12-21): span-covering-present query interception closure+discourse interaction修正
+
+**2件のlayered修正**:
+1. `今月そば食べた？`がcan't-answer——`is_strictly_future_write_time(今月)`True(plan write用の正しい分類)がpast-tense recall queryを`future_time_past_tense_query`でincoherent誤認。span がpresent含むtime word(今月/今週/今週末)はyear-less absolute dateと同じbenefit-of-doubt exemption追加
+2. **discourse-time inheritance相互作用の発見と修正**: bare-month writeは直前query contextで`今年`prefixがprependされるpre-existing機構があった——`今年そばを12月に食べた`になるとevent_time_prefixが`今年`抽出しtime_range=full-year優先でmonth精度喪失、`今月何した？`range exact-equality failでfalse denial+**battery fixtureがdiscourse汚染でflaky**になる深刻問題。month-span優先化(month>year precision、year prefix尊重のyear決定)で修正。probe/battery両方で確認
+
+**design lesson**: bare-monthのrange assignmentは「最も精密な時間指定が勝つ」原則——coarse prefixがinheritされてもuser明示のfine指定を潰さない。fixture設計lesson: discourse汚染でkey surfaceが変わりうるfixtureはexact key assert不可——content containmentでassert
+
+**正直な残件**: `今週パンを食べた？`はdated event(昨日)に対しhonest can't-answer(span query→dated event mapping深機構、false denialではない)。`今年そばを12月に食べた`のinherited prefix echoはtruthfulだが冗長——strip検討課題
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

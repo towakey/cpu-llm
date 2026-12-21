@@ -14349,6 +14349,34 @@ def write_experience_event(topic, event):
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))
+        if not event_is_future(event):
+            # bare-month precision (`1月に泳いだ` / `そばを12月に食べた`): the user stated
+            # the month itself, so the stored span is exactly the stated precision — no
+            # strengthening. the month span is MORE precise than any inherited year-scope
+            # prefix (`今年そばを12月に食べた` via discourse-time inheritance), so it wins;
+            # the year comes from an explicit year prefix when present, else the
+            # most-recent-occurrence convention
+            month_time = re.search(r"(?:^|を)([0-9]{1,2})月に", event)
+            if month_time:
+                month = int(month_time.group(1))
+                if 1 <= month <= 12:
+                    today = current_date()
+                    prefix = event_time_prefix(event).rstrip("に")
+                    if prefix in ("今年",):
+                        year = today.year
+                    elif prefix in ("去年", "昨年"):
+                        year = today.year - 1
+                    elif prefix in ("一昨年",):
+                        year = today.year - 2
+                    elif prefix in ("来年", "明年"):
+                        year = today.year + 1
+                    elif prefix in ("再来年",):
+                        year = today.year + 2
+                    else:
+                        year = today.year if month <= today.month else today.year - 1
+                    first = date(year, month, 1)
+                    last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+                    event_range = (first.isoformat(), last.isoformat())
         if event_range:
             experience_index.setdefault(EVENT_RANGE_KEY, {})[event] = list(event_range)
     supersede_completed_obligations(topic, event)
@@ -14748,6 +14776,12 @@ def future_time_past_tense_query(content):
     # arm (game1005 金曜日); date arithmetic downstream filters truthfully. year-specified dates
     # stay strict — `2027年12月15日に見た？` is a genuine contradiction
     if re.fullmatch(r"[0-9]{1,2}月[0-9]{1,2}日(?:に)?", time_lead.group(0)):
+        return False
+    # span-covering-present time words (`今月`/`今週`/`今週末`): the strict-future
+    # classification exists for plan writes (the span extends past today), but the span
+    # includes the elapsed present, so a past-tense query about it is a coherent recall
+    # question — same benefit-of-doubt as the year-less absolute date arm above
+    if time_lead.group(0).rstrip("に") in ("今月", "今週", "今週末"):
         return False
     # `明日用の/明日の` makes 明日 adnominal ("for tomorrow"), not the event time
     if content.strip()[time_lead.end():].startswith(("用", "の")):

@@ -1,0 +1,52 @@
+# pin registry(初版、issue #11 軽量実装)
+
+意図的設計(pinned deliberate design)の索引。executableな正は`test_server_event_memory.py`のfixture——このregistryは変更前preflight用の索引で、期待値の正本ではない。frame変更時はfamilyタグでgrepし、交差するpinを実装前に確認する。
+
+形式: `id | family | 例文/対象 | 期待 | 理由/関連ログ`
+
+## polarity(否定・極性)
+- P01 | polarity | negative scope(`泳がなかった`系のscope-limit) | scope-limit維持、緩和禁止 | negative manner false denialはpin(#1460 revert)
+- P02 | polarity | `楽しく泳がなかった`≠`泳がなかった` | entailment不成立 | manner_adverb_negative_rejected fixture
+- P03 | polarity | hedged-input(`たぶん`/`たしか`) | honest-None、write拒否 | EVENT_UNCERTAIN_LEAD guard、game系
+- P04 | polarity | `明日泳がなかった`等incoherent未来否定 | reject | negative_write_time strict gate(#1551でcanonical-aware化)
+
+## time(時間表現・directional)
+- P05 | time | bare weekday(`土曜日にゲームした`) | tense-directed——past writeは直近過去 | directional-ambiguity exemption、is_strictly_future_write_time exemption
+- P06 | time | 正月/お正月 | bare weekday同型tense-directed、range語でdigit rewrite禁止(strengthening) | #1491、#1485
+- P07 | time | bare month(`12月`) | に必須登録、bare`N月`非登録(fusion pin両立) | #1528-#1530、game886系
+- P08 | time | game886 `月末払った` | None必須 | pinned
+- P09 | time | 年末/年始/年末年始 | **意図的に非登録**、game1402はdrop pinned | pin lesson 28、game1402/1484/1487 matrix
+- P10 | time | month-fusion(`12月そば食べた`bare) | None必須 | month-fusion guard
+- P11 | time | time+も additive(`昨日も泳いだ`) | additive semantics pin、訂正扱い禁止 | pinned deliberate
+
+## aspect(相・進行)
+- P12 | aspect | bare X-終わる(game1256) | 現contract維持 | pinned
+- P13 | aspect | habitual訂正lifecycle | 未開通は設計境界 | #1453でcompanion/verbのみ
+
+## quantity(数量)
+- P14 | quantity | quantity+adjunct同時変化訂正 | coexistence pin、substitution禁止 | game1091/game1053/1054、#1428/#1429 revert(pin lesson 23)
+
+## correction(訂正)
+- P15 | correction | copula companion correction | 現contract | pinned
+- P16 | correction | verb+adjunct同時変化 | coexistence | game1091
+
+## query(問い合わせ)
+- P17 | query | `猫はいつ来る？`infix non-past | can't-answer exact——episodic routing禁止 | noise_substring_unknown_exact fixture(pin lesson 32、#1556 revert)
+- P18 | query | nanika_yotei/bare_yotei | inventory semantics pin | pinned
+- P19 | query | future_time_past_tense_query | can't-answer/honest | design
+
+## write(書き込み)
+- P20 | write | #181 timeless bare辞書形(`旅行する`) | reject——`予定`マーカーは除外(#1531-#1533) | pinned
+- P21 | write | presence stative existence writes | 現contract | pinned
+- P22 | write | `明日年末片付けやる`compound | pin | pinned
+- P23 | write | 夜空/夜ご飯compound衝突回避のbare daypart非登録 | 非登録維持 | #1306 revert(pin lesson最大自爆)
+
+## register(文体)
+- P24 | register | game1198 focus-particle matrix | 現contract | pinned
+
+## 運用(preflight)
+1. frame/分類関数/lexicon変更前: 該当family行を読み、例文をprobe
+2. shared分類関数(is_future_time_word等)の拡張は**全family影響**——genitive object形(`来年のX`+past)probe必須(pin lesson 31)
+3. exclusion comment内の引用例文はほぼ必ずfixture化されている——test file grep必須(pin lesson 32)
+4. lexicon拡張はconsumer pattern全監査(companion/subject混入、pin lesson 12)
+5. battery-edit prohibition: battery稼働中はmemory_server.py/test file一切編集禁止、results/patchNNNN.pyにprepare

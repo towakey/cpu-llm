@@ -16606,6 +16606,14 @@ scan1461: `実家に帰るのはやめた`がcan't-answer——movement frameの
 
 scan1459: `12月に何した？`inventoryが`12月31日そばを食べる予定でした`とrendering——Dec 31は未来なのにplan完了/失効のimplicature。tense lie。status_retimed_event_textにupcoming occurrence exemption追加——event_has_upcoming_occurrence真ならlive planとしてplain`予定`。passed planの`予定でした`は正しい過去plan markingとして維持
 
+### experiment #1562 (2026-12-21): malformed date/genitive write validation closure
+
+scan1470: `13月に映画を見た`/`去年の32月に旅行に行った`がack付きでverbatim store——月regexは1-2桁任意数字を受理しvalidation不在。dateless noise memory化。また`去年ののクリスマスに`(doubledの typo)がcompound match破壊でinversion garbage `去年ケーキをののクリスマスに食べた`のwrite-ack lying。malformed-input guard sectionに月1-12 validation+doubledの guard追加。`のの`はstandard日本語で希少のためfalse positive risk小と判断
+
+### experiment #1563 (2026-12-21): malformed day/hour validation closure
+
+scan1470続き: `2月30日`/`4月31日`/`1月32日`/`12月0日`/`25時`がack付きstore——#1562同classのday/hour validation欠損。leap-year date constructor validationで`2月29日`はvalid維持。hour 0-23 validation
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた
@@ -16625,3 +16633,15 @@ scan1459: `12月に何した？`inventoryが`12月31日そばを食べる予定�
 **experiment #1512 (christmas-compound guard)**: sentinel mask方式——compound follow lexicon(プレゼント/ケーキ/ツリー/カード/パーティ/ソング等13語)に続くleading クリスマスを`\x00`sentinelにmaskしてparseし結果をrestore。parse_event_writeをwrapper/coreに分離。結果: compound入力はcompound objectとして正しくparse(`クリスマスプレゼントをもらった`verbatim surface)、に-marked time reading(`クリスマスにケーキ食べた`→`12月25日`)無傷、control(昨日/週末に)無傷。**正直な残件**: query側exact verification(`クリスマスプレゼントもらった？`)はquery側time extractionがクリスマスを食いtopic不一致でhonest can't-answer——pre-fixはstrengthened echo(lying)、post-fixはhonest-Noneでtruthful設計上は改善だがverification coverageは後退。wh-inventory(`何もらった？`)は正しくecho到達。query側compound parityは深arc(query extraction frame machinery)としてbacklog。modifier-object全般のsubset verification gap(ハロウィンプレゼント同様)はpre-existing uniform境界。
 
 
+
+### experiment #1564 (2026-12-21): bare day validation closure
+
+scan1471: `32日に映画を見た`/`0日に泳いだ`がack付きstore——#1562/#1563はmonth+day fusion形のみカバーで、bare day(`N日に`)はvalidation不在だった。`(?<![0-9月])([0-9]{1,2})日に`で1-31 range validation追加(月prefix fusion形は#1563側が担当、relative`32日前`は`に`非伴随で無傷)
+
+### experiment #1565 準備 (2026-12-21): neural fallback audit基盤(issue #12対応)
+
+towakeyのissue #12提案(query denial ownership+neural fallback監査の不変条件化)に対応。`generate()`call siteはmemory_server.py内でterminal fallbackの1箇所のみと確認し、module-level`NEURAL_FALLBACK_COUNT`counter追加。memory系test suiteでのfallback発火回数を計測し0 assertをgate化する段階運用を計画——まずbaseline計測。issue #11(pin registry)には`docs/pin-registry.md`初版で対応(family分布: time 7/24が最多、polarity 4、write 4)
+
+### experiment #1566 (2026-12-21): だ-euphony reduplicated verb guard closure
+
+scan1478: `昨日泳いだ泳いだ`が`昨日泳いだを泳いだ`inversion corruptionでack付きstore(write-ack lying)——reduplicated guard regexが`た/ました`endingのみで、godan ぐ/ぬ/ぶ/む動詞の`だ`-euphony past(泳いだ/遊んだ/読んだ/死んだ)を捕捉していなかった。`走った走った`(た-ending)は捕捉済みというclass内partial coverage。alternationに`だ`追加でclosure。false positive risk: 自然入力で同一past block連続は実質typoのみ(強調繰返し`そうだそうだ`はguard捕捉されるがevent writeとしても非parseなのでhonest-None不変)

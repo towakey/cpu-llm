@@ -158,6 +158,8 @@ BLOCK_SIZE = ac.BLOCK_SIZE
 RECONSOLIDATION_ENABLED = os.environ.get("RECONSOLIDATION", "1") != "0"
 IMPORTANCE_SEEDING = os.environ.get("IMPORTANCE_SEEDING", "1") != "0"
 
+NEURAL_FALLBACK_COUNT = 0
+
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
 # width is an architecture hyperparameter stored only in the weight shapes: auto-detect it
 # so scaled checkpoints load without a matching N_EMBD env var. explicit env still wins
@@ -6100,6 +6102,33 @@ def _parse_event_write_impl(content):
     # reduplicated verb ending (`見た見た`/`食べた食べた`): the same 2-5 char past-form block twice
     reduplicated = re.search(r"((?:[^。？]{1,4}?)(?:た|ました))\1(?:の)?。?$", normalized)
     if reduplicated:
+        return None
+    # invalid month numbers (`13月に映画を見た`/`去年の32月に旅行に行った`): the month regex
+    # accepts any 1-2 digit number but months are 1-12 — a verbatim store of a meaningless
+    # date is dateless noise behind an ack
+    for bad_month in re.finditer(r"(?<![0-9])([0-9]{1,2})月", normalized):
+        if not (1 <= int(bad_month.group(1)) <= 12):
+            return None
+    # invalid day-of-month (`2月30日`/`4月31日`/`1月32日`/`12月0日`) — same write-ack noise
+    # class as invalid months. validated through a leap-year date constructor so `2月29日`
+    # stays valid
+    for bad_day in re.finditer(r"(?<![0-9])([0-9]{1,2})月([0-9]{1,2})日", normalized):
+        try:
+            date(2024, int(bad_day.group(1)), int(bad_day.group(2)))
+        except ValueError:
+            return None
+    # invalid clock hour (`25時に`) — hours are 0-23
+    for bad_hour in re.finditer(r"(?<![0-9])([0-9]{1,2})時", normalized):
+        if int(bad_hour.group(1)) > 23:
+            return None
+    # invalid bare day-of-month (`32日に`/`0日に`) — relative forms (`32日後`/`32日前`) carry
+    # 後/前 and never match this pattern, and a month-qualified day is already covered above
+    for bad_bare_day in re.finditer(r"(?<![0-9月])([0-9]{1,2})日に", normalized):
+        if not (1 <= int(bad_bare_day.group(1)) <= 31):
+            return None
+    # doubled genitive (`去年ののクリスマスに`): the typo breaks the compound time match and
+    # the residue scrambles into inversion garbage behind an ack (`去年ケーキをののクリスマスに食べた`)
+    if "のの" in normalized:
         return None
     # delimiter-less `昨日の夜映画を見た` is ambiguous with compound objects like
     # `昨日の夜空を見た`; reject it rather than fusing `の夜` into the topic
@@ -18872,6 +18901,11 @@ class Handler(BaseHTTPRequestHandler):
                     reconsolidate_text(memory_text, canonical_memory_importance(memory_text))
                 text, prompt_tokens, completion_tokens, finish_reason = "はい。", 0, 0, "stop"
             else:
+                # neural fallback audit (issue #12): memory-domain queries should resolve through
+                # deterministic machinery; counting generation fallbacks makes saturation
+                # regressions measurable instead of anecdotal
+                global NEURAL_FALLBACK_COUNT
+                NEURAL_FALLBACK_COUNT += 1
                 text, prompt_tokens, completion_tokens, finish_reason = generate(prompt, max_tokens, temperature, memory_text, return_finish_reason=True)
                 # hallucinated ack guard: generation copies the trained write-ack (`はい。`) for
                 # statement-like inputs even when nothing was stored — the user believes the memory

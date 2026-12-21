@@ -16400,6 +16400,42 @@ game1561_ok = all((
     game1561_inventory is not None and "予定でした" not in game1561_inventory,
     game1561_inventory is not None and "そばを食べる予定" in game1561_inventory,
 ))
+
+game1562_month32 = srv.parse_event_write("去年の32月に旅行に行った")
+game1562_month13 = srv.parse_event_write("13月に映画を見た")
+game1562_nonono = srv.parse_event_write("去年ののクリスマスにケーキを食べた")
+game1562_valid = srv.parse_event_write("12月に映画を見た")
+game1562_ok = all((
+    game1562_month32 is None,
+    game1562_month13 is None,
+    game1562_nonono is None,
+    game1562_valid is not None,
+))
+
+game1563_feb30 = srv.parse_event_write("2月30日に映画を見た")
+game1563_apr31 = srv.parse_event_write("4月31日に映画を見た")
+game1563_day32 = srv.parse_event_write("1月32日に映画を見た")
+game1563_hour25 = srv.parse_event_write("25時に映画を見た")
+game1563_feb29 = srv.parse_event_write("2月29日に映画を見た")
+game1563_jan31 = srv.parse_event_write("1月31日に映画を見た")
+game1563_ok = all((
+    game1563_feb30 is None,
+    game1563_apr31 is None,
+    game1563_day32 is None,
+    game1563_hour25 is None,
+    game1563_feb29 is not None,
+    game1563_jan31 is not None,
+))
+game1564_bare32 = srv.parse_event_write("32日に映画を見た")
+game1564_bare15 = srv.parse_event_write("15日に映画を見た")
+game1564_bare0 = srv.parse_event_write("0日に映画を見た")
+game1564_rel32 = srv.parse_event_write("32日前映画を見た")
+game1564_ok = all((
+    game1564_bare32 is None,
+    game1564_bare15 is not None,
+    game1564_bare0 is None,
+    game1564_rel32 is not None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28247,6 +28283,9 @@ result = {
     "game1559_noha_nominal_cancel_ok": game1559_ok,
     "game1560_movement_noha_cancel_ok": game1560_ok,
     "game1561_upcoming_plan_rendering_ok": game1561_ok,
+    "game1562_malformed_date_guard_ok": game1562_ok,
+    "game1563_malformed_day_hour_guard_ok": game1563_ok,
+    "game1564_bare_day_validation_guard_ok": game1564_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

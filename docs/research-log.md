@@ -16478,6 +16478,12 @@ scan1356-1357: (1)`予定は全部教えて`がmeaningless`はい。`応答—�
 
 scan1359で発見: year-qualified month writeはparseするがevent_time_prefix抽出不能でrange無し——year/month queryに構造的不到達。3箇所修正: (1)pattern登録を`(?:[0-9]{4}年)?[0-9]{1,2}月に`に拡張、(2)time_range year-explicit対応(inference不要——exact)、(3)is_future_write_time year-qualified exact comparison(directional非曖昧——`2020年5月に行く予定`はpast-plan incoherentでcorrect reject、truthful!)。**副次効果**: `2027年5月に旅行に行く予定`が`来年の予定は？`に到達——#1528 documented残件の1つがyear-qualified形で解消
 
+### experiment #1535 (2026-12-21): month-qualifier corruption closure——write-ack lying 3形
+
+scan1360で**write-ack lying corruption**発見: `12月ごろに映画を見た`→junk topic`ごろに映画`+scrambled surface、`12月の初めに`→`めに映画`、`12月半ばに`→`ばに映画`——月登録(#1528)で`12月`がtime prefix抽出されるようになったが、qualifier residue(`ごろに`等)がmisparsingしていた新生corruption。pattern拡張でqualifier形も抽出対象化——topic clean+verbatim truthful surface。vague-month semantics: exact range主張せずverbatim保持(月末ごろ系precedent同型)
+
+**design lesson(pin lesson 29の連鎖)**: time word登録の副作用は「residue misparsing」でも現れる——登録後は`月`+任意suffix形のprobe必須。scan1360で即検出できたのは登録直後だったため
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

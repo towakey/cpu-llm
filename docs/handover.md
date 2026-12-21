@@ -1,7 +1,22 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-21 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#1560)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#1570)、未解決課題は `docs/open-questions.md` を読むこと。
+
+## arc: malformed-input validation + calendar computation closure(#1562-#1570、2026-12-21夜)
+
+**malformed-input validation系列(#1562-#1564, #1566, #1570)**: write-ack lying prevention guard群——月1-12/doubledの/day-of-month validity(leap-aware)/hour 0-23/bare day 1-31/`だ`-euphony reduplicated verb(泳いだ泳いだ)/year-aware leap validation(2025年2月29日はnonexistentでreject)。全て「意味を持たない日付のverbatim storeはdateless noise memory化」の同class
+
+**full-width digit scope-limited canonicalization(#1567)**: calendar position(月日年時、`時間`の時除く)のみtranslate——`１２月２５日に`inversion corruption closure。quantity(２時間等)のfull-width verbatim echoはdeliberate designと判明しblanket translateはmass echo migrationでcost過大——scope限定で両立(pin lesson 33)
+
+**calendar computation closure(#1568/#1569)**: `クリスマスは何曜日？`が去年の曜日を答えるcalendar lie修正(bare holiday質問はfuture-directed)。`正月は何曜日？`range-span回答(金曜〜日曜)——ただし**>=7日spanは自明tautologyなのでcan't-answer pin維持**(battery328が`先週は何曜日？`pin衝突検出、revertではなく精緻化で両立)
+
+**issue対応(towakey #11/#12)**: pin registry初版(`docs/pin-registry.md`、family別索引)とneural fallback audit(`results/fallback_audit.py`、memory-domain 36入力baseline 0件)を実装しbattery chainに組込み。preflight運用は#1569で初実践
+
+**重要defer(scan1494-1497)**: plan redating訂正のfallback coexistence matrix——explicit予定marker入力(`いや、来週映画を見る予定`)とrange語target(`いや、正月に見る`)でcorrection認識不発→独立write化し原本残存+object喪失。verb-only非range形(`いや、来週見る`)は正解。pin-dense correction machineryのため専arc必要
+
+bools 2469、全battery FULL GREEN(環境baseline false 4のみ)、fallback audit 0/36。
+
 
 ## arc: year+holiday/tense-gate/when-query/cancellation closure(#1545-#1560、2026-12-21後半)
 

@@ -29,4 +29,12 @@ d=json.loads(lines[-1])
 print('scaling',d.get('exact'),'of',d.get('total'))
 print('reliability','ALL PASSED' in open('results/test3357_test_server_reliability.log').read())
 "
+timeout 300 .venv/bin/python results/fallback_audit.py 2>/dev/null | python3 -c "
+import json,sys
+try:
+    d=json.load(sys.stdin)
+    print('fallback_audit', d['fallback_count'], 'of', d['total'], 'inputs:', d['fallback_inputs'][:3])
+except Exception as e:
+    print('fallback_audit parse error', e)
+"
 echo BATTERY329_DONE

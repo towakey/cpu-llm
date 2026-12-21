@@ -8,6 +8,11 @@ ROOT = Path(__file__).resolve().parent.parent
 for name in ("MEMORY_PATH", "KNOWLEDGE_PATH", "IMPORTANCE_PATH", "EXPERIENCE_INDEX_PATH", "EXPERIENCE_PATH"):
     os.environ[name] = str(ROOT / "results" / ("fbaudit_" + name.lower()))
 sys.path.insert(0, str(ROOT))
+# fresh memory each run — stale state would make query outcomes history-dependent
+for name in ("MEMORY_PATH", "KNOWLEDGE_PATH", "IMPORTANCE_PATH", "EXPERIENCE_INDEX_PATH", "EXPERIENCE_PATH"):
+    p = Path(os.environ[name])
+    if p.exists():
+        p.unlink()
 import memory_server as srv
 from http.server import ThreadingHTTPServer
 import threading, urllib.request

@@ -16680,6 +16680,42 @@ game1592_ok = all((
     game1592_double == ("ケーキ", "ケーキを食べなきゃ"),
     game1592_dest == ("仕事", "仕事に行かなきゃ"),
 ))
+game1593_oyoida = srv.parse_event_write("昨日およいだ")
+game1593_kanji_ctrl = srv.parse_event_write("昨日泳いだ")
+game1593_neta = srv.parse_event_write("きのうねた")
+game1593_hashitta = srv.parse_event_write("昨日はしった")
+game1593_hashiru_ctrl = srv.parse_event_write("昨日走った")
+game1593_hayaku_ctrl = srv.parse_event_write("昨日は早く起きた")
+game1593_katta_excl = srv.parse_event_write("昨日かった")
+# は-initial hiragana verbs survive the time-は strip (lookahead continuations);
+# かった stays honest-None at the homophone boundary (買った/勝った/飼った)
+game1593_ok = all((
+    game1593_oyoida == ("泳ぎ", "昨日泳いだ"),
+    game1593_kanji_ctrl == ("泳ぎ", "昨日泳いだ"),
+    game1593_neta == ("寝", "昨日寝た"),
+    game1593_hashitta == ("走り", "昨日走った"),
+    game1593_hashiru_ctrl == ("走り", "昨日走った"),
+    game1593_hayaku_ctrl == ("起き", "昨日早く起きた"),
+    game1593_katta_excl is None,
+))
+game1594_neggayo = srv.parse_event_write("昨日およがなかった")
+game1594_neg_kanji_ctrl = srv.parse_event_write("昨日泳がなかった")
+game1594_neg_nena = srv.parse_event_write("昨日ねなかった")
+game1594_neg_hashira = srv.parse_event_write("昨日はしらなかった")
+game1594_exist_ctrl = srv.parse_event_write("昨日お金がなかった")
+game1594_exist_time = srv.parse_event_write("昨日時間がなかった")
+game1594_hataraka = srv.parse_event_write("昨日はたらなかった")
+# existence-negative verb collision closure: およがなかった is verb morphology (did not
+# swim), never "there was no およ"; legitimate existence negatives stay intact
+game1594_ok = all((
+    game1594_neggayo == ("泳ぎ", "昨日泳がなかった"),
+    game1594_neg_kanji_ctrl == ("泳ぎ", "昨日泳がなかった"),
+    game1594_neg_nena == ("寝", "昨日寝なかった"),
+    game1594_neg_hashira == ("走り", "昨日走らなかった"),
+    game1594_exist_ctrl == ("お金", "昨日お金がなかった"),
+    game1594_exist_time == ("時間", "昨日時間がなかった"),
+    game1594_hataraka == ("働き", "昨日働かなかった"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28553,6 +28589,8 @@ result = {
     "game1590_companion_orthography_ok": game1590_ok,
     "game1591_desire_hiragana_ok": game1591_ok,
     "game1592_nakya_hiragana_ok": game1592_ok,
+    "game1593_intransitive_hiragana_ok": game1593_ok,
+    "game1594_negative_hiragana_ok": game1594_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -1333,6 +1333,8 @@ HIRAGANA_DROP_WO_TO_KANJI = {
     "のんだ": "飲んだ", "のみました": "飲みました",
     "よんだ": "読んだ", "よみました": "読みました", "よばなかった": "呼ばなかった",
     "みた": "見た", "みました": "見ました",
+    # みた/みました excluded: collides with te-みた try-forms (`泳いでみた` — the pinned
+    # tryform strip game1413 must own those); bare みた is marginal (watching is object-marked)
     "うたった": "歌った", "うたいました": "歌いました",
     "きいた": "聞いた", "ききました": "聞きました",
     "つくった": "作った", "つくりました": "作りました",
@@ -1555,6 +1557,45 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
 for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
     EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[0]] = activity_topic
     EVENT_INTRANSITIVE_ACTION_TOPICS[activity_forms[1]] = activity_topic
+
+# hiragana surface forms of the registered intransitive actions — bare objectless casual
+# input (`昨日ねた`/`きのうおよいだ`) is the highest-frequency self-logging shape and every
+# one of them was honest-None. keys carry the same topics as their kanji forms; the write
+# construction canonicalizes the surface through this map, so hh/kk writes converge
+EVENT_INTRANSITIVE_HIRAGANA_FORMS = {
+    "ねた": "寝た", "ねました": "寝ました",
+    "おきた": "起きた", "おきました": "起きました",
+    "およいだ": "泳いだ", "およぎました": "泳ぎました",
+    "はしった": "走った", "はしりました": "走りました",
+    "あるいた": "歩いた", "あるきました": "歩きました",
+    "かえった": "帰った", "かえりました": "帰りました",
+    "うたった": "歌った", "うたいました": "歌いました",
+    "おどった": "踊った", "おどりました": "踊りました",
+    "あそんだ": "遊んだ", "あそびました": "遊びました",
+    "やすんだ": "休んだ", "やすみました": "休みました",
+    "いった": "行った", "いきました": "行きました",
+    "たべた": "食べた", "たべました": "食べました",
+    "のんだ": "飲んだ", "のみました": "飲みました",
+    "よんだ": "読んだ", "よみました": "読みました",
+    "かきました": "書きました",  # かいた excluded: 書いた/描いた/掻いた homophone — semantic disambiguation, not orthography
+    "つくった": "作った", "つくりました": "作りました",
+    "かいました": "買いました",  # かった excluded: 買った/勝った/飼った homophone boundary
+    "きいた": "聞いた", "ききました": "聞きました",
+    "つかった": "使った", "つかいました": "使いました",
+    "あらった": "洗った", "あらいました": "洗いました",
+    "おくった": "送った", "おくりました": "送りました",
+    "もらった": "もらいました",  # ambiguity: もらった is itself hiragana-complete — forward maps below
+    "はらった": "払った", "はらいました": "払いました",
+    "はなした": "話した", "はなしました": "話しました",
+    "あいました": "会いました",  # あった excluded: 会った/あった(existence) homophone ambiguity
+    "でかけた": "出かけた", "でかけました": "出かけました",
+    "つかれた": "疲れた", "つかれました": "疲れました",
+}
+# もらった is script-invariant (no kanji in the standard form) — the forward map is pointless
+del EVENT_INTRANSITIVE_HIRAGANA_FORMS["もらった"]
+for _hira, _kanji in EVENT_INTRANSITIVE_HIRAGANA_FORMS.items():
+    if _kanji in EVENT_INTRANSITIVE_ACTION_TOPICS:
+        EVENT_INTRANSITIVE_ACTION_TOPICS[_hira] = EVENT_INTRANSITIVE_ACTION_TOPICS[_kanji]
 
 # progressive past (`寝ていた`/`働いていた`): activity-in-progress memory, same topic as the
 # plain past. te-forms are lexicon-dependent (godan euphony), so enumerated not generated
@@ -2562,7 +2603,7 @@ def normalize_event_text(content):
         text = text[subject_match.end():]
     # `は` after a time word is a topic separator except in はやく/はやい where it is part
     # of the word (`明日はやく起きる`) — without the lookahead the strip eats the word-initial は
-    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて))?[、]?", text)
+    time_match = re.match(r"^(" + EVENT_TIME_PATTERN + r")(?:は(?!やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|たらいた|たらきました|たらいて|たらなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい))?[、]?", text)
     if not time_match:
         rest = EVENT_SUBJECT_RE.sub("", text, count=1)
         if not subject:
@@ -4062,6 +4103,45 @@ for activity_topic, activity_forms in OBJECTLESS_ACTIVITY_VERBS.items():
     INTRANSITIVE_NEGATIVE_TO_POSITIVE[activity_forms[5]] = activity_forms[0]
     INTRANSITIVE_NEGATIVE_TO_POSITIVE[activity_forms[3][:-2] + "ませんでした"] = activity_forms[1]
 
+# hiragana negative forms — same coverage closure as the positive arc. keys map to the
+# KANJI positive so the surrogate path canonicalizes through the existing machinery
+NEGATIVE_HIRAGANA_TO_KANJI = {
+    "およがなかった": "泳がなかった", "およぎませんでした": "泳ぎませんでした",
+    "はしらなかった": "走らなかった", "はしりませんでした": "走りませんでした",
+    "あるかなかった": "歩かなかった", "あるきませんでした": "歩きませんでした",
+    "かえらなかった": "帰らなかった", "かえりませんでした": "帰りませんでした",
+    "うたわなかった": "歌わなかった", "うたいませんでした": "歌いませんでした",
+    "おどらなかった": "踊らなかった", "おどりませんでした": "踊りませんでした",
+    "あそばなかった": "遊ばなかった", "あそびませんでした": "遊びませんでした",
+    "やすまなかった": "休まなかった", "やすみませんでした": "休みませんでした",
+    "ねなかった": "寝なかった", "ねませんでした": "寝ませんでした",
+    "おきなかった": "起きなかった", "おきませんでした": "起きませんでした",
+    "たべなかった": "食べなかった", "たべませんでした": "食べませんでした",
+    "のまなかった": "飲まなかった", "のみませんでした": "飲みませんでした",
+    "みなかった": "見なかった", "みませんでした": "見ませんでした",
+    "よまなかった": "読まなかった", "よみませんでした": "読みませんでした",
+    "つくらなかった": "作らなかった", "つくりませんでした": "作りませんでした",
+    "きかなかった": "聞かなかった", "ききませんでした": "聞きませんでした",
+    "つかわなかった": "使わなかった", "つかいませんでした": "使いませんでした",
+    "あらわなかった": "洗わなかった", "あらいませんでした": "洗いませんでした",
+    "おくらなかった": "送らなかった", "おくりませんでした": "送りませんでした",
+    "はらわなかった": "払わなかった", "はらいませんでした": "払いませんでした",
+    "はなさなかった": "話さなかった", "はなしませんでした": "話しませんでした",
+    "はたらなかった": "働かなかった", "はたらきませんでした": "働きませんでした",
+    "いかなかった": "行かなかった", "いきませんでした": "行きませんでした",
+    "でかけなかった": "出かけなかった", "でかけませんでした": "出かけませんでした",
+    "つかれなかった": "疲れなかった", "つかれませんでした": "疲れませんでした",
+}
+# positive counterparts for the surrogate: the positive form the kanji negative already
+# maps to — reuse so registrations stay consistent with the curated table
+_KANJI_NEG_TO_POS = dict(INTRANSITIVE_NEGATIVE_TO_POSITIVE)
+# みなかった/みませんでした excluded like positive みた (pin lesson 37): bare negative
+# watching is marginal (watching is object-marked) and registration would claim
+# te-みなかった try-forms (`泳いでみなかった` — pinned honest-None in game1413)
+for _hira_neg, _kanji_neg in NEGATIVE_HIRAGANA_TO_KANJI.items():
+    if _kanji_neg in _KANJI_NEG_TO_POS and _kanji_neg not in ("見なかった", "見ませんでした"):
+        INTRANSITIVE_NEGATIVE_TO_POSITIVE[_hira_neg] = _KANJI_NEG_TO_POS[_kanji_neg]
+
 
 CHAIN_INTRANSITIVE_ACTION_TOPICS = dict(EVENT_INTRANSITIVE_ACTION_TOPICS)
 for negative_action, positive_action in INTRANSITIVE_NEGATIVE_TO_POSITIVE.items():
@@ -4469,7 +4549,8 @@ def parse_negative_intransitive_write(normalized):
         if time_word is None or (quantity and not quantity_ok):
             return None
         topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
-        event = time_word + event_adjunct_from_match(intransitive) + quantity + negative_action
+        canonical_negative = NEGATIVE_HIRAGANA_TO_KANJI.get(negative_action, negative_action)
+        event = time_word + event_adjunct_from_match(intransitive) + quantity + canonical_negative
         return topic, event
     return None
 
@@ -5446,7 +5527,13 @@ def parse_event_write_impl(content):
     # past-sequential たら (`映画を見たら寝た` = after watching, slept — both events true).
     # the remainder must end in past tense: `明日映画を見たら連絡する` is a hypothetical
     # condition and splitting it would fabricate a past watching that never happened
-    if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", content.strip()):
+    # はたらい masking: godan く-verb 働く conjugates はたら+いた — the hiragana surface
+    # contains a たら sequence that is word-internal verb inflection, never the sequential
+    # conjunction. the guard below hard-rejected every はたらいた input (scan probe v1-v6:
+    # all variants None). masked, the genuine sequential (`見たら寝た`) still fires — a
+    # sequential clause reading of `はたら` itself is impossible (it is not a past form)
+    _tara_probe = content.strip().replace("はたらい", "").replace("はたらな", "")
+    if re.search(r"(?<=[ぁ-んァ-ヶ一-龥々][ただ])(?<!てた)ら(?=.{1,30}(?:た|だ|ました)。?$)", _tara_probe):
         return None
     # quantity-led intransitive chains (`昨日2時間泳いで寝た`): the quantity preprocessing
     # below relocates the leading quantity after the first te-form (`泳いで2時間寝た`) — the
@@ -6447,9 +6534,14 @@ def _parse_event_write_impl(content):
     # reading exactly. they are verb fragments, never existence topics — reject here so the
     # negative-event parser can claim supported forms and unsupported ones fall honestly
     if existence_negative and (
-        existence_negative.group("topic") in ("泳", "騒", "脱", "注", "磨", "嗅")
+        existence_negative.group("topic") in ("泳", "騒", "脱", "注", "磨", "嗅", "およ", "さわ", "ぬ", "そそ", "みが", "かが")
         or re.search(EVENT_QUANTITY_CORE + r"(?:泳|騒|脱|注|磨|嗅)$", existence_negative.group("topic"))
         or (existence_negative.group("topic").endswith(("泳", "騒", "脱", "注", "磨", "嗅")) and re.search(r"[とでてに]", existence_negative.group("topic")))
+        # uniform verb-negative collision guard: any registered negative form concatenated
+        # from topic+が+なかった is verb morphology, never an existence claim — covers
+        # hiragana stems of every registered verb without enumeration (scan1647: `およが
+        # なかった` wrote topic `およ` "there was no およ" — write-ack lying)
+        or (existence_negative.group(0) and (existence_negative.group("topic") + "が" + existence_negative.group("negative")) in INTRANSITIVE_NEGATIVE_TO_POSITIVE)
     ):
         existence_negative = None
     if existence_negative:
@@ -7772,7 +7864,8 @@ def _parse_event_write_impl(content):
             # surface stays the natural action sentence (`昨日疲れた` / `昨日母が疲れた`)
             topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
             quantity = intransitive.groupdict().get("quantity") or ""
-            event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + intransitive.group("action")
+            action = EVENT_INTRANSITIVE_HIRAGANA_FORMS.get(intransitive.group("action"), intransitive.group("action"))
+            event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + action
             return topic, event
         movement_future = parse_movement_future_write(normalized)
         if movement_future:

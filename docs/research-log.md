@@ -16747,3 +16747,9 @@ scan1600発見のlying class closure。**mechanism特定(scan1608-1611)**: te-ch
 **scan1613 substring collision分析とbattery343 regression(正直記録、scan1613の判断誤り)**: battery343がside suite 2件(month_has_book/bare_reduced_exact)のregressionを検出——**`読みました`→`読見ました`corruption**。scan1613の「valid input collisionほぼゼロ」判断は**誤り**: godan動詞の標準漢字表記は漢字stem+hiragana送り仮名(読みました)で、conjugated entry(みました)がその送り仮名部分と衝突する——最もcommonな入力形状でのcollisionだった。最終設計(1584c/d): ①suffix replacementはqbase-split限定(元設計) ②内部置換は**te-form entries限定**(連鎖の非尾部動詞は常にte-form) ③連鎖尾部は**te/で境界文脈でのみ**置換(それ以外の尾部はkanji-stem動詞自身の活用の可能性)。`かみた`型invalid入力の理論collisionは残るが有効入力では不発。**教訓: okurigana構造(漢字stem+hiragana活用)を見落としていた——「動詞表記」は full-hiragana/full-kanji の2形態ではなく漢字stem+hiragana送り仮名が標準形**。pin lesson 36候補
 
 **scan1617 chain future plan orthography残件記録(honest-None)**: `明日みかんをたべてねる予定`の連鎖planは動詞verbatim維持——patch1583のplan path canonicalizeはsingle exact lookupで連鎖fused action未対応。#1584のscan/te-boundary logicをhelper化してplan path(drop_future含む)にも適用するのがuniform設計——battery344後のfollow-up候補。連鎖planは低频度でhonest-None維持のため優先度低
+
+### experiment #1585 (2026-12-21): topic orthography lexicon extension——日常語彙closure
+
+scan1620-1622: query pathがtable語をcanonicalize/lenient matchすることが確証されたため(みず4象限全開通の仕組み)、unambiguous日常語9語追加: うた→歌/でんわ→電話/てがみ→手紙/くつ→靴/くすり→薬/つくえ→机/いす→椅子/まど→窓/かべ→壁。**4象限+mixed全開通zero-sum無し**(うたhh/hk/hq、でんわdh/dk全echo)。**ambiguity境界の確証**: かった/かいたはcanonicalize不可——買った/勝った/飼った(かった)、書いた/描いた(かいた)の同音異義でwrite-side一意性なし。これらはhonest retrieval gap維持(比較層正規化のdeep backlog)。てがみwrite(`かいた`verbatim verb)は正しくlandingしtopic canonicalizeのみ効く設計通り
+
+**scan1624-1625 holiday orthography backlog記録(honest-None/時制語彙)**: `おおみそか`hiragana形はtime word認識されずwriteではplace-ish adjunct化(`そばをおおみそかに食べる予定`——意味歪みはあるがsurface truth保持)。inventory queryも不到達でmisleading denial。closureにはtime-word recognition alias追加(write/query両側同一経路確認必要)——大晦日は漢字表記が標準でhiragana入力はmarginal、seasonal urgency考慮も深機構調査必要なためbacklog。`おおそうじした`等suru orthography(pre-existing backlog)と同根の時制語彙版

@@ -16599,6 +16599,16 @@ game1584_ok = all((
     game1584_qty_ctrl == ("水", "昨日水を3杯飲んだ"),
     game1584_adjunct_ctrl == ("補強テープ", "昨日補強テープを母と2メートル買った"),
 ))
+game1585_uta = srv.parse_event_write("昨日うたをうたった")
+game1585_denwa = srv.parse_event_write("昨日でんわをかけた")
+game1585_kusuri = srv.parse_event_write("昨日くすりをのんだ")
+game1585_tegami = srv.parse_event_write("昨日てがみをかいた")
+game1585_ok = all((
+    game1585_uta == ("歌", "昨日歌を歌った"),
+    game1585_denwa == ("電話", "昨日電話をかけた"),
+    game1585_kusuri == ("薬", "昨日薬を飲んだ"),
+    game1585_tegami == ("手紙", "昨日手紙をかいた"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28465,6 +28475,7 @@ result = {
     "game1581_quantity_orthography_ok": game1581_ok,
     "game1582_negative_plan_orthography_ok": game1582_ok,
     "game1584_chain_orthography_ok": game1584_ok,
+    "game1585_topic_lexicon_extension_ok": game1585_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

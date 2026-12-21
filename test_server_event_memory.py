@@ -16617,6 +16617,17 @@ game1586_ok = all((
     game1586_tsukuru == ("パン", "昨日パンを作った"),
     game1586_arau is not None and game1586_arau[1].endswith("洗った"),
 ))
+game1587_shogatsu = srv.parse_event_write("しょうがつにそばをたべた")
+game1587_oomisoka = srv.parse_event_write("おおみそかにそばをたべた")
+game1587_xmas = srv.parse_event_write("くりすますにけーきをたべた")
+game1587_monday = srv.parse_event_write("げつようびにほんをよんだ")
+game1587_kanji_ctrl = srv.parse_event_write("月曜日に本を読んだ")
+game1587_ok = all((
+    game1587_shogatsu == ("そば", "正月そばを食べた"),
+    game1587_oomisoka == ("そば", "12月31日そばを食べた"),
+    game1587_xmas is not None and game1587_xmas[1].startswith("12月25日"),
+    game1587_monday == game1587_kanji_ctrl,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28485,6 +28496,7 @@ result = {
     "game1584_chain_orthography_ok": game1584_ok,
     "game1585_topic_lexicon_extension_ok": game1585_ok,
     "game1586_verb_lexicon_extension_ok": game1586_ok,
+    "game1587_hiragana_timeword_ok": game1587_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

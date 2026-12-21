@@ -16573,6 +16573,14 @@ game1578_ok = all((
     game1578_kanji_ctrl == ("水", "昨日水を飲んだ"),
     game1578_kaita_ctrl == ("えき", "昨日えきをかいた"),
 ))
+game1581_quantity_ortho = srv.parse_event_write("昨日みずを3杯のんだ")
+game1581_duration_ortho = srv.parse_event_write("昨日2時間ほんをよんだ")
+game1581_kanji_ctrl = srv.parse_event_write("昨日水を3杯飲んだ")
+game1581_ok = all((
+    game1581_quantity_ortho == ("水", "昨日水を3杯飲んだ"),
+    game1581_duration_ortho == ("本", "昨日本を2時間読んだ"),
+    game1581_kanji_ctrl == ("水", "昨日水を3杯飲んだ"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28436,6 +28444,7 @@ result = {
     "game1576_verbphrase_countdown_ok": game1576_ok,
     "game1577_hiragana_place_ok": game1577_ok,
     "game1578_topic_orthography_ok": game1578_ok,
+    "game1581_quantity_orthography_ok": game1581_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

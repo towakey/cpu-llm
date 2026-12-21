@@ -7514,9 +7514,12 @@ def _parse_event_write_impl(content):
         # action-internal quantity (`3杯のんだ`): the verb table keys are bare forms, so a
         # quantity-prefixed action misses the orthography canonicalization — split, map the
         # verb base, reassemble in the same order (write-ack lying: kanji query false denial)
-        qa, _qadj, qbase = split_event_action_quantity(match.group("action"))
-        if qa and qbase:
-            canonical_action = qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
+        # suffix replacement preserves the original quantity/adjunct order inside the
+        # action (`母と2メートル買った`): split/reassembly reorders them and the correction
+        # machinery misaligns into double-quantity corruption (battery339/340 pins)
+        _qa, _qadj, qbase = split_event_action_quantity(match.group("action"))
+        if qbase and match.group("action").endswith(qbase):
+            canonical_action = match.group("action")[:-len(qbase)] + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
         else:
             canonical_action = HIRAGANA_DROP_WO_TO_KANJI.get(match.group("action"), match.group("action"))
         event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + canonical_action

@@ -16431,6 +16431,12 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 **correct確認**: christmas compound verification(#1521 closure実働)、大晦日plan echo canonicalization、年賀状/おせち/大掃除/風邪/ストーブ write+query全compose
 **truthful境界(documented、fix対象外)**: (1)`クリスマスイブにケーキを食べた`→`362日前`——backward inference正動作(12/21時点でeve未到来のためlast year解釈はtruthful、rendering awkwardだが嘘ではない)。(2)bare undated write(`雪が降った`)に`今日雪降った？`can't-answer——date非保存はstrengthening回避のprincipled design(userが時を言っていないのに今日と推定するのはstrengthening)。**honest can't-answerはtruthful**。(3)`雪が積もってた`/`冬休み`coverage gap——honest、(4)plan object訂正`うどんにする`——design級documented
 
+### experiment #1526 (2026-12-21): month-specified inventory closure——`12月に何した？`開通
+
+**設計**: scan1340でdocumented deferだった月指定inventoryをclosure。発見: `_events_for_time`のrange containment machineryは完備済みで、missing pieceは(1)inventory regexがEVENT_TIME_PATTERN要求でbare month不通、(2)time_range(bare month)Noneの2点のみ。bare month登録(pin-dense write-side month-fusion)を避け、**query-side only設計**: parse_time_query先頭にlisting専用regex(time wordはliteral month textそのもの)+time_rangeにbare-month branch追加(most-recent-occurrence year inference)。write-side影響ゼロ——EVENT_TIME_PATTERN非接触でmonth-fusion pin safe
+
+**効果**: `12月に何した？`でmonth memory+dated memory両方inventory到達、`11月に何した？`truthful denial、`N月の経験はまだ覚えていません`のnatural reply。time_range additive変更(従来None返却inputのみに効く)で既存caller無影響のはず——battery検証
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

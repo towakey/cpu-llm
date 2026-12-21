@@ -14598,6 +14598,17 @@ def time_range(time_word):
         return (date(today.year + 1, 1, 1).isoformat(), date(today.year + 1, 12, 31).isoformat())
     if time_word == "一昨年":
         return (date(today.year - 2, 1, 1).isoformat(), date(today.year - 2, 12, 31).isoformat())
+    # bare month (`12月`): the span is exact — the user named the month itself. the year
+    # follows the most-recent-occurrence convention (a bare month in recall contexts is
+    # the latest one); direction-aware callers canonicalize before reaching here
+    bare_month = re.fullmatch(r"([0-9]{1,2})月(?:に)?", time_word)
+    if bare_month:
+        month = int(bare_month.group(1))
+        if 1 <= month <= 12:
+            year = today.year if month <= today.month else today.year - 1
+            first = date(year, month, 1)
+            last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            return (first.isoformat(), last.isoformat())
     return None
 
 
@@ -16464,6 +16475,13 @@ def parse_time_query(content):
     # canonical plus conservative casual variants: dropped は/を, hiragana なに, してた/やった stems,
     # の/っけ/か endings, 何があった. excluded as different intents: どうだった(evaluation),
     # 何かした(yes/no), 教えて(indirect)
+    # bare-month listing (`12月に何した？`/`12月は何した？`): bare months are deliberately
+    # outside EVENT_TIME_PATTERN (write-side month-fusion pin), but the listing question is
+    # unambiguous — the time word IS the literal month. range resolution is exact (the user
+    # named the month), so the inventory machinery consumes it unchanged downstream
+    month_listing = re.fullmatch(r"([0-9]{1,2})月(?:に)?(?:って)?は?(?:何か|なにか|何|なに)(?:を)?(?:した|しました|してた|していた|やった)(?:の|っけ)?(?:か)?？", content)
+    if month_listing:
+        return month_listing.group(1) + "月", False
     daypart = r"(?:の(?:朝|昼|夜|夕方|晩))?"
     # `何かした？` is often classified yes/no, but the event list IS the correct answer to
     # both readings: empty means no, non-empty IS what happened. って is casual topicalization

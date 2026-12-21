@@ -3626,7 +3626,7 @@ def is_future_write_time(time_word):
     canonical_time = canonical_time_word(time_word)
     if is_future_time_word(canonical_time):
         return True
-    if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月", "正月", "お正月"):
+    if canonical_time in ("今週末", "今週", "今月", "来週", "来週末", "来月", "再来週", "再来月", "来年", "正月", "お正月"):
         target_range = time_range(canonical_time)
         return target_range is not None and target_range[1] >= current_date().isoformat()
     # explicit-past compounds canonicalize to absolutes whose year inference would otherwise

@@ -16350,6 +16350,16 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 
 **scan 1174-1188飽和確認**: personal facts/preference訂正(値replace正解)/availability/multi-sentence splitting/eval anaphora/clock query/price(所有格price`5千円の本`も正解)/sleep/medical/weather(cross-date deny正解)全てcorrectかhonest境界。`今何時？`wrong-category denial(marginal、時刻は計算可能だがmemory companion文脈で頻度低)、`泳ぐのが好き？`preference paraphrase gap、`最後に`以外のmeta-conversation queryはhonest境界として記録
 
+### scan 1320-1321 + experiments #1514-#1516 (2026-12-21): seasonal compose closure
+
+**#1514 (holiday-に verification rewrite ordering)**: `クリスマスにケーキ食べた？`過去形timed verificationが不到達だったroot特定——query rewrite chainでtime+に strip(#1509)がholiday canonicalization rewrite(#1508)より先にfireし、`クリスマスに`のにをstripしてしまいholiday rewriteが不発になっていたordering bug。rewrite順序交換でclosure: `クリスマスにケーキ食べた？`→`12月25日に`→digit-date proven path(に-stripはdigit除外)で正解echo。plan verification/`正月に`strip無傷(battery274)
+
+**scan 1320**: seasonal compose全正解——`クリスマスイブにケーキ買った`backward inference正解(362日前)、`クリスマスの予定は？`inventory正解、countdown正解(あと4日)
+
+**#1515 (seasonal compound guard横展開)**: scan 1318発見の正月compound衝突をclosure——`正月飾りを出した`/`正月休みを取った`がtime extractionでtopic`飾り`/`休み`化+spurious time indexingしていたのを、christmas guardを汎用化(prefix: クリスマス/お正月/正月、follow lexiconに飾り/料理/休み/気分追加)して修正。`正月に実家に帰った`time reading無傷(battery275)。年末系(年末ジャンボ→surface drop+garble化)は未登録prefixの別機構で別arc扱い
+
+**#1516 (来年plan coverage)**: scan 1321発見——`来年泳ぐ予定`/`来年実家に帰る予定`が全てhonest-None。root: `is_future_write_time`のrange-based future判定listに来年が欠落(来月/正月等は登録済み)。1語追加でclosure、write/verify/inventory全compose。新年resolution季節の高頻度形
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

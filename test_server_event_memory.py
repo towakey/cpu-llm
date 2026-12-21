@@ -15928,6 +15928,20 @@ game1515_ok = all((
     game1515_prefix == "",
 ))
 
+import copy as _copy1516
+game1516_saved = _copy1516.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来年泳ぐ予定")
+game1516_v = post("来年泳ぐ？")
+srv.experience_index.clear()
+game1516_p = srv.parse_event_write("来年実家に帰る予定")
+game1516_ok = all((
+    game1516_v == "はい。来年泳ぐ予定。",
+    game1516_p == ("実家", "来年実家に帰る予定"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1516_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27718,6 +27732,7 @@ result = {
     "game1513_xmas_compound_readpath_ok": game1513_ok,
     "game1514_holiday_ni_verification_ok": game1514_ok,
     "game1515_shogatsu_compound_ok": game1515_ok,
+    "game1516_rainen_plan_ok": game1516_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

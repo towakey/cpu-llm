@@ -15936,6 +15936,12 @@ scan 1280——casual question particle variants 9形中8形正解、`泳いだ�
 
 修正: query rewrite`Xたん/Xだん？`のん strip——noun safetyは`た/だ-before-ん`要件で担保(爆弾/簡単等の名詞尾はマッチしない)。
 
+## 実験 #1496: backward year inference——正月 past days-since closure
+
+#1493でscope外したdirectionally-ambiguous word backward resolutionを正月限定でclosure——`正月に実家に帰った`(12月に書く=LAST正月 Jan 1-3 2026)で`実家のいつぶり？`が`352〜354日ぶりです`range-span回答(arithmetic検証済み)。time_rangeのforward constructionを補完: forward rangeが未来なら過去write意味論でbackward year推定——write-side tense directionのmirror。
+
+残gap: `実家いつぶり？`の-なし形はpre-existing regex shape(require`の`)で別件。大晦日はcanonical exact date machineryで既に解決済みのため対象外。
+
 ## scan 1278-1285統合記録: typo/dialect/slang/casual/sequential/choice/hedge——全honest境界、hedge処理はtruthful設計の正しい検証
 
 重要な設計検証: hedged/uncertain入力(`泳いだ気がする`/`と思う`/`はず`/`かも`/`もしかして`/`ような`)が全てhonest-None——**不確実な発言を確実なeventとして記録するとstrengthening violationになるため、拒否は正しいtruthful動作**。truthful echo architectureの核心設計が入力側でも機能している実証。`確か昨日泳いだ`はcertainty assertなのでstrip+格納が正しい対称性。

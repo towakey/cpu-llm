@@ -2862,6 +2862,14 @@ def topic_days_since_query_answer(content):
             rng = time_range(prefix) if prefix else None
             if rng and rng[1] <= current_date().isoformat():
                 spans.add(rng)
+            elif prefix in ("正月", "お正月"):
+                # directionally-ambiguous holiday in a PAST event: the forward range is
+                # next year's by construction, but a past-tense memory means LAST 正月 —
+                # backward year inference mirrors the write-side tense direction (#1496)
+                back = date(current_date().year, 1, 3)
+                if back > current_date():
+                    back = date(current_date().year - 1, 1, 3)
+                spans.add((date(back.year, 1, 1).isoformat(), back.isoformat()))
         if spans:
             longest = max((current_date() - date.fromisoformat(r[0])).days for r in spans)
             shortest = min((current_date() - date.fromisoformat(r[1])).days for r in spans)

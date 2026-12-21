@@ -7784,7 +7784,17 @@ def _parse_event_write_impl(content):
                 df_event = canonical_time_word(drop_future.group("time") or "", future=True) + clock_only_place(drop_future) + df_topic + "を" + event_adjunct_from_match(drop_future, skip_clock_place=True) + df_action
                 return attributive_quantity_index_topic(df_topic), df_event
     future_match = EVENT_FUTURE_WRITE_RE.fullmatch(future_text)
-    if not future_match or not is_future_write_time(future_match.group("time") or ""):
+    # timeless explicit-plan forms (`そばを食べる予定`): the pinned explicit-time
+    # requirement owns the habitual/future ambiguity of BARE dictionary forms (`旅行する`
+    # — #181), but an explicit 予定 marker IS the plan declaration — no ambiguity exists.
+    # the memory is undated by the user's own choice; verification flows through the normal
+    # plan matchers while date/countdown answers honestly cannot apply
+    # the marker must be read BEFORE future_plan_write_text strips it: the normalizer
+    # removes 予定/つもり exactly because they are plan markers, so the post-strip action
+    # can never carry them
+    normalized_had_plan_marker = bool(re.search(r"(?:予定|つもり|ことにしました|ことにした)(?:だ|です)?。?$", normalized))
+    timeless_explicit_plan = bool(future_match) and not (future_match.group("time") or "") and normalized_had_plan_marker
+    if not future_match or (not is_future_write_time(future_match.group("time") or "") and not timeless_explicit_plan):
         return parse_movement_future_write(future_text)
     action = future_match.group("action")
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion

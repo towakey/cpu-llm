@@ -16459,6 +16459,13 @@ month_listing regexにfood/purchase動詞(食べた/飲んだ/買った系)追�
 
 scan1350で発見: (1)`大晦日まであと何日ぐらい？`がcan't-answer——calendar countdown regexにfuzz variant(ぐらい/くらい)未対応(memory-led topic pathは対応済みのasymmetry)。(2)`正月まであと何日？`honest denial——正月はfuzzy range(三が日)でexact date resolution不可。**span answer設計**(memory-led countdownと同哲学): `あと11〜13日です`——userのvaguenessを保持、exact collapseもdenialもしないtruthful設計。年末季節の実用形completion
 
+### experiment #1531 (2026-12-21): timeless explicit-plan write closure——`映画を見る予定`開通
+
+**pin精査からの正当な拡張**: scan1353で`年越しそばを食べる予定`不通を発見し、調査で**timeless object plan全般**(`映画を見る予定`/`そばを食べる予定`——最頻出plan shape)がexplicit-time requirement gateで全rejectと判明。pin #181の精査: rationaleはbare辞書形(`旅行する`)のhabitual/未来ambiguity——**explicit 予定markerはplan宣言そのものでambiguityが存在しない**ためpin spirit適用外と判断。実装の罠: `future_plan_write_text`が予定/つもりをstripするためpost-stripのactionでは判定不能——正規化前のnormalizedでmarker読取り
+
+**効果**: write→verification echo→`何か予定ある？`inventory→cancellation(`やっぱり見ない`で正しく忘却——exactly-one-candidate規則がtimelessでも機能)のfull lifecycle compose。bare`そばを食べる`は引き続きreject(pin spirit保持)
+**正直な残件**: `つもり`は別経路で未開通、`予定は全部教えて`の応答形要検証、timeless planのcountdown/date質問はhonest can't-answer(date無しはuser自身の選択)
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

@@ -16488,6 +16488,12 @@ scan1360で**write-ack lying corruption**発見: `12月ごろに映画を見た`
 
 #1535のdesign lesson通り月+全suffix形をprobeし残residue全closure: `12月すぎに`/`12月過ぎに`/`5月頃に`(漢字variant)/`12月末ごろに`/`12月初ごろに`——全てjunk topic化していた。qualifier alternation completionで全てclean topic+verbatim truthful surface化。fusion pin無傷
 
+### experiment #1537 (2026-12-21): 元日/元旦 fixed-date closure——month/year inventory false denial closure
+
+scan1364-1366で発見: `元日に初詣に行った`memory存在下で`1月に何した？`/`今年何した？`がfalse denial。元日/元旦は辞書的にexact(1月1日)——`absolute_date_for_time`のholiday dictは「culturally fixed single-day holidays are pure calendar facts、resolutionにstrengthening無し」の設計で、元日/元旦は正確にそのclass。dict追加+EVENT_TIME_WORDS登録+verification canonicalization mapping拡張で全compose開通: write(date付き)/echo/verification(元日形・1月1日形両方)/month inventory/year inventory/plan inventory/countdown(`元日まであと11日`はgeneric machineryで bonus開通)。directional inferenceは既存機構(past=直近の元日、plan=来る元日)
+
+**defer記録**: 年明け/新年/年始/新春はvague span——三が日のような文化的defined spanが無く任意性がtruthful精度を劣化させるため非登録維持(正月span判断の境界)。これらのwriteはparseするがrange無し——month inventory false denialは残存するがexact化はstrengtheningなのでhonest degradation選択
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

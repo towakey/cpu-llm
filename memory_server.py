@@ -15710,6 +15710,14 @@ def parse_positive_woless_casual_event_query(content):
             if head:
                 oracle_topics.add(head)
 
+    # reverse-orthography oracle terms: hh casual queries (`ほんよんだ？`) spell the topic
+    # in hiragana while the memory key is canonical kanji — the oracle never segmented and
+    # the memory was invisible to its own natural query (lying denial). comparisons below
+    # canonicalize through EVENT_TOPIC_ORTHOGRAPHY so downstream stays in kanji space
+    for key in list(oracle_topics):
+        for hira, kanji in EVENT_TOPIC_ORTHOGRAPHY.items():
+            if kanji == key:
+                oracle_topics.add(hira)
     topics = sorted(oracle_topics)
     blocked_positions = set()
     for topic in sorted(topics, key=len, reverse=True):
@@ -15719,6 +15727,7 @@ def parse_positive_woless_casual_event_query(content):
             if pos < 0:
                 break
             if pos not in blocked_positions:
+                canon_topic = EVENT_TOPIC_ORTHOGRAPHY.get(topic, topic)
                 action = body[pos + len(topic):]
                 # topic-attached colloquial markers (`映画って見た？`/`映画なんて見た？`): って/なんて
                 # are topic-marking particles, never part of the verb — without stripping they fuse
@@ -15741,14 +15750,14 @@ def parse_positive_woless_casual_event_query(content):
                 raw_parsed = None
                 if re.search(r"(?:に|で)(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円(?:使|払)(?:った|いました)$", body):
                     raw_parsed = parse_event_write(frame + body)
-                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                    if raw_parsed and raw_parsed[0] == canon_topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
                 # object-passive occurrence queries keep the subject particle naturally
                 # (`電気代が引き落とされた？`). unlike the existence trap (`食パンがあった？`),
                 # these verbs are unambiguous undergoer events, so the raw write parse is safe
                 if raw_parsed is None and re.search(r"が(?:発送された|発送されました|引き落とされた|引き落とされました|返金された|返金されました)$", body):
                     raw_parsed = parse_event_write(frame + body)
-                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                    if raw_parsed and raw_parsed[0] == canon_topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
                 if action and not action.startswith(("で", "に", "へ", "から", "と", "が", "は")):
                     if re.fullmatch(r"(?:だった|でした|だ|です|てた|していた|していました|してる|している|しています|してた|てた|ていた|ていました|てる|ている|ています)", action):
@@ -15763,7 +15772,7 @@ def parse_positive_woless_casual_event_query(content):
                     # object contractions identically, so nothing is lost by trying raw first
                     if raw_parsed is None:
                         raw_parsed = parse_event_write(frame + body)
-                    if raw_parsed and raw_parsed[0] == topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
+                    if raw_parsed and raw_parsed[0] == canon_topic and not event_is_negative(raw_parsed[1]) and not event_is_future(raw_parsed[1]):
                         return raw_parsed[0], raw_parsed[1], explicit_time
                     # bare object progressive (`野菜食べてた？`): casual speech drops を, but the
                     # episodic object-progressive write frame requires it — retry with を
@@ -15771,14 +15780,14 @@ def parse_positive_woless_casual_event_query(content):
                     if not raw_parsed and re.search(r"(?:てた|ていた|ていました)$", body):
                         wo_probe = body[:pos] + topic + "を" + action
                         wo_parsed = parse_event_write(frame + wo_probe)
-                        if wo_parsed and wo_parsed[0] == topic and not event_is_negative(wo_parsed[1]) and not event_is_future(wo_parsed[1]):
+                        if wo_parsed and wo_parsed[0] == canon_topic and not event_is_negative(wo_parsed[1]) and not event_is_future(wo_parsed[1]):
                             return wo_parsed[0], wo_parsed[1], explicit_time
                     # habitual queries (`毎日ジョギングしてる？`): the frequency word IS the
                     # time frame — prepending 昨日 breaks the habitual write frame, so parse
                     # the bare body. timeless surfaces match verbatim in the parts-less path
                     if re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", body):
                         habitual_parsed = parse_event_write(body)
-                        if habitual_parsed and habitual_parsed[0] == topic:
+                        if habitual_parsed and habitual_parsed[0] == canon_topic:
                             return habitual_parsed[0], habitual_parsed[1], explicit_time
                     # bare progressive query (`ジョギングしてる？`): no frame parses, but the
                     # habitual frame accepts it with any frequency prepended — the frequency
@@ -15789,10 +15798,10 @@ def parse_positive_woless_casual_event_query(content):
                     # shapes out
                     if re.search(r"(?:てる|ている|てます|ています|してます|します|んでる|ってる|いでる|いてる)$", body):
                         habitual_probe = parse_event_write("毎日" + body)
-                        if habitual_probe and habitual_probe[0] == topic:
+                        if habitual_probe and habitual_probe[0] == canon_topic:
                             return habitual_probe[0], habitual_probe[1][len("毎日"):], explicit_time
                     parsed = parse_event_write(frame + probe)
-                    if parsed and parsed[0] == topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
+                    if parsed and parsed[0] == canon_topic and not event_is_negative(parsed[1]) and not event_is_future(parsed[1]):
                         return parsed[0], parsed[1], explicit_time
                 blocked_positions.add(pos)
             start = pos + 1

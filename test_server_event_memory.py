@@ -16808,6 +16808,32 @@ game1597_charset_blocked_orthography_ok = all((
 assert isinstance(game1597_charset_blocked_orthography_ok, bool)
 print("game1597_charset_blocked_orthography_ok:", game1597_charset_blocked_orthography_ok)
 
+# #1598: reverse-orthography query oracle — hh drop-wo queries (`ほんよんだ？`) were
+# invisible to their own canonical memory because the oracle segments by memory key
+# (kanji) and never matched the hiragana surface (uniform pre-existing gap for every
+# orthography-paired topic, surfaced by the #1597 write-side closure)
+import copy as _copy1598
+game1598_saved = _copy1598.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日本を読んだ")
+game1598_hon_hh = post("ほんよんだ？")
+game1598_hon_kk = post("本読んだ？")
+srv.experience_index.clear()
+post("昨日えいがみた")
+game1598_eiga_hh = post("えいがみた？")
+srv.experience_index.clear()
+game1598_no_memory = post("ほんよんだ？")
+srv.experience_index.clear()
+srv.experience_index.update(game1598_saved)
+game1598_reverse_oracle_ok = all((
+    game1598_hon_hh is not None and "読んだ" in game1598_hon_hh,
+    game1598_hon_kk is not None and "読んだ" in game1598_hon_kk,
+    game1598_eiga_hh is not None and "見た" in game1598_eiga_hh,
+    game1598_no_memory is not None and "読んだ" not in game1598_no_memory,
+))
+assert isinstance(game1598_reverse_oracle_ok, bool)
+print("game1598_reverse_oracle_ok:", game1598_reverse_oracle_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28686,6 +28712,7 @@ result = {
     "game1595_hataraku_hiragana_ok": game1595_hataraku_ok,
     "game1596_mono_noun_preservation_ok": game1596_mono_noun_ok,
     "game1597_charset_blocked_orthography_ok": game1597_charset_blocked_orthography_ok,
+    "game1598_reverse_oracle_ok": game1598_reverse_oracle_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

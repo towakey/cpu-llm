@@ -16446,6 +16446,22 @@ game1566_ok = all((
     game1566_hashitta is None,
     game1566_valid is not None,
 ))
+game1567_fwdate = srv.parse_event_write("１２月２５日に映画を見た")
+game1567_fwquantity = srv.parse_event_write("昨日２５メートル泳いだ")
+game1567_fwmixed = srv.parse_event_write("１２月２５日に２時間泳いだ")
+game1567_ok = all((
+    game1567_fwdate == ("映画", "12月25日映画を見た"),
+    game1567_fwquantity == ("泳ぎ", "昨日２５メートル泳いだ"),
+    game1567_fwmixed == ("泳ぎ", "12月25日２時間泳いだ"),
+))
+game1568_xmas_wd = srv.weekday_query_answer("クリスマスは何曜日？")
+game1568_today_wd = srv.weekday_query_answer("今日は何曜日？")
+game1568_xmas_year = srv.current_date().year + (0 if (srv.current_date().month, srv.current_date().day) <= (12, 25) else 1)
+game1568_xmas_expected = "クリスマスは" + "月火水木金土日"[dt.date(game1568_xmas_year, 12, 25).weekday()] + "曜日です。"
+game1568_ok = all((
+    game1568_xmas_wd == game1568_xmas_expected,
+    game1568_today_wd is not None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28297,6 +28313,8 @@ result = {
     "game1563_malformed_day_hour_guard_ok": game1563_ok,
     "game1564_bare_day_validation_guard_ok": game1564_ok,
     "game1566_da_euphony_reduplicated_guard_ok": game1566_ok,
+    "game1567_fullwidth_calendar_digit_ok": game1567_ok,
+    "game1568_holiday_weekday_future_directed_ok": game1568_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

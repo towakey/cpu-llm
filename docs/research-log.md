@@ -16648,4 +16648,14 @@ scan1478: `昨日泳いだ泳いだ`が`昨日泳いだを泳いだ`inversion co
 
 ### experiment #1567 (2026-12-21): full-width digit canonicalization
 
-scan1480: `１２月２５日に映画を見た`が`映画を１２月２５日に見た`inversion corruption(write-ack lying)——全角digitはtime regexにmatchせずdateがtopicに融合。query側もcross-script parity gap(`１２月２５日に映画見た？`が半角write memoryに到達不能、honest-None)。normalize_event_textの共有normalizer冒頭で全角digit→半角translate——digit identityはscript independentでmeaning-preserving。**既存charset設計との相互作用**: MEASURE_VALUE_RE/EVENT_COUNT_NUMBER_CORE等は全角digitをnative対応済み(test fileに全角digit 144箇所)——translate後はこれらが半角化入力を受けるためecho surfaceのcanonical migrationが起きうる。battery327でfixture影響を計測し、pin regressionあればrevert判断(pin lesson 29/30運用)
+scan1480: `１２月２５日に映画を見た`が`映画を１２月２５日に見た`inversion corruption(write-ack lying)——全角digitはtime regexにmatchせずdateがtopicに融合。query側もcross-script parity gap(`１２月２５日に映画見た？`が半角write memoryに到達不能、honest-None)。初版はblanket translateを設計したが、fixture調査でquantity家族(game1052/1058/1059/1061/1067/1071/1038/1040/1053)がfull-width verbatim echoを設計として保持していると判明——quantity echoのmass migrationはcost過大で**scope narrow化**: calendar position(月/日/年/時、ただし`時間`の時を除く)のdigitのみtranslateし、quantity position(２時間/２５メートル)はverbatim維持。これによりcorruption class(date融合inversion)のみclosureしmigration costゼロ。cross-script query parityもcalendar語で改善(pin lesson 30運用: 実装前に既存class全例probeでmigration scope発見)
+
+### experiment #1568 (2026-12-21): fixed-holiday weekday query future-direction closure
+
+scan1482: **`クリスマスは何曜日？`が木曜と回答——2026-12-25は金曜**。検証すると曜日計算そのものは正しく、`time_target_date`がbare holidayを**去年**(2025-12-25、木曜)にneutral resolutionしていた——userが意味するupcoming instanceについてのcalendar lie。bare present-tense質問はfuture-directedが自然(countdown設計`absolute_date_for_time(future=True)`と同型)で、過去readingは`だった`付きで別pathに流れる。`time_target_date(..., future=True)`でclosure。`大晦日は何曜日？`も同class(水曜→木曜に修正)
+
+### experiment #1569 準備 (2026-12-21): fuzzy-range weekday span query
+
+scan1483: `正月は何曜日？`がcan't-answer——memory-led topic path(`実家は何曜日？`→`金曜〜日曜日です`)にはspan実装済みだがtime-led pathは`time_target_date`単日解決のみでrange語がNone落ち。単日answerはstrengtheningだがweekday SPANはexact——topic path同設計をtime-led pathに移植
+
+**#1567残件(記録)**: query側full-width parity(`１２月１５日に映画見た？`でのmemory到達)はhonest-None境界——write側でcanonical化されるため半角queryは両方向到達するが、全角query自体の正規化はverification machinery pin-dense領域でmarginal input頻度に対しcost不合。probe設計note: 12/25はsimulation日(12/21)の未来——`12月に何した？`は過去inventoryなので未来日付eventのdenialは正解、control比較で切り分け必須

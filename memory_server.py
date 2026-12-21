@@ -2333,6 +2333,11 @@ def normalize_event_text(content):
     # demonstratives, so those require a comma or vowel stretch
     text = strip_trailing_noise(content.strip())
     text = re.sub(r"[ 　]+", "", text)
+    # full-width digits in CALENDAR positions (１２月/２５日/２０２６年/５時) never parse as
+    # time — the date fuses into the topic and the surface scrambles (write-ack lying).
+    # scoped to calendar units only: quantity positions (２時間/２５メートル) keep verbatim
+    # full-width echoes by design, so a blanket translate would force a mass echo migration
+    text = re.sub(r"[０-９]+(?=(?:[月日年]|時(?!間)))", lambda m: m.group(0).translate(str.maketrans("０１２３４５６７８９", "0123456789")), text)
     # te-manner movement particle strip (`歩いて学校に行った` → parse shape `歩いて学校行った`):
     # the に/へ-marked movement frame lacks a manner slot so て-ending manner terms fuse into
     # the topic key (`歩いて計測館` junk compound), while the casual ni-drop frame owns a full
@@ -3082,7 +3087,12 @@ def weekday_query_answer(content):
     match = WEEKDAY_QUERY_RE.fullmatch(content.strip())
     if not match:
         return None
-    target = time_target_date(match.group("time"))
+    # bare fixed-holiday weekday questions are future-directed (`クリスマスは何曜日？` in
+    # December asks about the upcoming one) — the default neutral resolution answers with
+    # LAST year's weekday, a calendar lie about the instance the user means. matches the
+    # countdown design (absolute_date_for_time future=True). past readings carry explicit
+    # だった and route through the past-tense path instead
+    target = time_target_date(match.group("time"), future=True)
     if not target:
         return None
     weekday = JAPANESE_WEEKDAYS[date.fromisoformat(target).weekday()]

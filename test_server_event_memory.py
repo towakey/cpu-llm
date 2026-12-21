@@ -15820,6 +15820,37 @@ game1506_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1506_saved)
 
+import copy as _copy1507
+game1507_saved = _copy1507.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1507_parse = srv.parse_event_write("クリスマスにケーキ食べた")
+game1507_plan = srv.parse_event_write("クリスマスにケーキ食べる予定")
+game1507_eve = srv.parse_event_write("クリスマスイブにパーティーした")
+game1507_wd = post("クリスマスは何曜日？")
+game1507_ok = all((
+    game1507_parse == ("ケーキ", "12月25日ケーキを食べた"),
+    game1507_plan == ("ケーキ", "12月25日ケーキを食べる予定"),
+    game1507_eve == ("パーティー", "12月24日パーティーした"),
+    game1507_wd.startswith("クリスマスは") and game1507_wd.endswith("曜日です。"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1507_saved)
+
+import copy as _copy1508
+game1508_saved = _copy1508.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("クリスマスに実家に帰る予定")
+game1508_v = post("クリスマスに実家帰る？")
+srv.experience_index.clear()
+post("大晦日に実家に帰る予定")
+game1508_o = post("大晦日に実家帰る？")
+game1508_ok = all((
+    game1508_v == "はい。12月25日実家に帰る予定。",
+    game1508_o == "はい。12月31日実家に帰る予定。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1508_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27601,6 +27632,8 @@ result = {
     "game1504_quotative_confirmation_ok": game1504_ok,
     "game1505_plan_existence_query_ok": game1505_ok,
     "game1506_time_ni_hiragana_object_ok": game1506_ok,
+    "game1507_christmas_registration_ok": game1507_ok,
+    "game1508_holiday_verification_ok": game1508_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

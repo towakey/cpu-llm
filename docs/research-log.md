@@ -15998,6 +15998,21 @@ scan 1307発見——yes/no plan machinery(`泳ぐ？`→`はい。明日泳ぐ�
 
 **pin lesson 27**: battery265が`time_particle_ambiguous_rejected` regression検出——retryが`2週間後にえびを食べる`のpinned deliberate rejectionをresurrect。relative-time形式(前/後)のparticleは曖昧性で意図拒否——retry対象からの除外で両立。retry/rescue系機構はpinned rejection家族の復活に注意——拒否が正解のinputを救済しないか常に確認。
 
+## 実験 #1507: クリスマス/クリスマスイブ registration
+
+scan 1297の季節最大gap closure。大晦日pattern踏襲(EVENT_TIME_WORDS登録+canonical固定日解決12/25,12/24)——固定単一日はstrengtheningでなくexact cultural equivalence(大晦日precedent)。全shape parse開通+**backward year inference正解確認**(12/21に`クリスマスにケーキ食べた`→`361日前` echo——去年のクリスマスに正しく解決)+**`クリスマスは何曜日？`開通**(#1502 documented gapも同時closure)。`クリスマス何する？`inventory到達確認。
+
+## 実験 #1508: canonicalized-holiday verification(`大晦日に実家帰る？`)
+
+probe1507cで**pre-existing uniform class**発見——write側がfixed holidayをdate canonicalizeするのにquery側は変換せず、`大晦日に実家帰る？`がmemory存在時にfalse denial(大晦日も同じ——クリスマス登録で可視化されたが#1507以前からのclass)。query rewriteでに-marked holidayをcanonical dateに変換しwrite canonicalizationとmirror。は/まで形(weekday/countdown)はword form必要で非接触、pin両立確認。
+
+## scan 1311-1314: composition/multi-sentence/recent-time vein
+
+- #1506新coverageのcomposition検証——object replacement訂正(`いや、うどん食べた`)が正しくrekey compose。cancellation dual echo(`そば食べてない`非訂正形)はnegative-parity設計整合のhonest表現
+- multi-sentence分解(`昨日泳いだ。疲れた`)正解、te-chain echo設計整合、comma+あと接続はhonest-None
+- さっき/この間/この前/先日 time語write/echo正解——recent-time vein飽和
+- parse速度0.4-4.8ms維持(retry追加後もCPU実用域)
+
 ## scan 1303-1305: confirmation variants/introspective/discourse composition vein
 
 - scan 1303: `泳いだよね？`/`でしょ？`/`じゃん`/`っけ？`/`かな？`全て正しくecho/denial——confirmation variant vein飽和

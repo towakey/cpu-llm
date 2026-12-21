@@ -5676,7 +5676,9 @@ def parse_event_write_impl(content):
     # trailing-の possessive fragment: `歯医者の予約しなきゃ` indexes under `歯医者の` —
     # the possessive linker stranded at the object tail after stem matching, a key no
     # natural query reaches. no valid topic noun ends in bare の
-    if parsed and parsed[0].endswith("の") and len(parsed[0]) > 1 and parsed[0][:-1] in parsed[1]:
+    # Xもの endings (かいもの/きもの/たべもの) are lexical nouns, not stranded possessive
+    # linkers — the strip must not amputate them into unreachable keys
+    if parsed and parsed[0].endswith("の") and len(parsed[0]) > 1 and not parsed[0].endswith("もの") and parsed[0][:-1] in parsed[1]:
         parsed = (parsed[0][:-1], parsed[1])
     tara_prefix = parsed and re.match(r"^[^をはがにへ？\s、。]{2,12}?(?:ったら|たら)(?P<rest>.+)$", parsed[0])
     if tara_prefix and tara_prefix.group("rest") in parsed[1]:

@@ -16753,6 +16753,30 @@ game1595_hataraku_ok = all((
 assert isinstance(game1595_hataraku_ok, bool)
 print("game1595_hataraku_hiragana_ok:", game1595_hataraku_ok)
 
+# #1596: Xもの lexical noun preservation — `かいものした` indexed under amputated
+# `かいも` (write-ack lying: no natural query reaches the key) because the
+# trailing-の possessive-fragment strip treated lexical もの-endings as linkers
+import copy as _copy1596
+game1596_saved = _copy1596.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1596_kaimono_state = post("昨日かいものした") is not None and srv.experience_index.get("かいもの") == ["昨日かいものした"]
+game1596_kaimono_query = post("かいものした？")
+srv.experience_index.clear()
+game1596_bakamono_state = post("昨日ばかものした") is not None and srv.experience_index.get("ばかもの") == ["昨日ばかものした"]
+srv.experience_index.clear()
+game1596_haisha_state = post("歯医者の予約しなきゃ") is not None
+game1596_haisha_topic = list(srv.experience_index.keys())
+game1596_sentaku_ctrl = srv.parse_event_write("せんたくした") == ("せんたく", "せんたくした")
+srv.experience_index.clear()
+srv.experience_index.update(game1596_saved)
+game1596_mono_noun_ok = all((
+    game1596_kaimono_state,
+    game1596_bakamono_state,
+    game1596_sentaku_ctrl,
+))
+assert isinstance(game1596_mono_noun_ok, bool)
+print("game1596_mono_noun_preservation_ok:", game1596_mono_noun_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28629,6 +28653,7 @@ result = {
     "game1593_intransitive_hiragana_ok": game1593_ok,
     "game1594_negative_hiragana_ok": game1594_ok,
     "game1595_hataraku_hiragana_ok": game1595_hataraku_ok,
+    "game1596_mono_noun_preservation_ok": game1596_mono_noun_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

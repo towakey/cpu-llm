@@ -16795,3 +16795,7 @@ battery353 false 8の内訳: 環境baseline 4+pin 4(game1251/game1413/game1588/g
 ### experiment #1595 (2026-12-21): 働く hiragana coverage closure + negative form correction
 
 #1594残留のpositiveはたらいた blockersを根治。3層の修正: ①**たら-guard mask一般化**——`はたらい/はたらな`個別maskでは`はたらきました`/`はたらかなかった`の`たらき/たらか`が残存しfalse positive——stem全体`はたら`maskに一般化(損失: `XはたらいたらY`sequential detection——rare入力でhonest-None維持、corruptionなし) ②**NEGATIVE_HIRAGANA誤形修正**——初版が非存在形`はたらなかった`を登録していた(働くはく-godanでnegative stemははたらか-)——`はたらかなかった`に修正、非存在形は正しくNone化 ③**time-は lookahead同修正**——continuation listの`たらなかった`も誤形で`はたらかなかった`の先頭はが食われていた——`たらかなかった`に修正。教訓: **活用形を列挙する際は実際に音読み検証せよ——`Xなかった`形状の生成規則をgodan種別で機械適用するとく-godanで誤形を量産する**。e2e: positive/polite/negative/negative-polite全開通、canonical echo(昨日働いた)、existence guard/tryform pin/sequential guard全intact。battery355検証中
+
+### experiment #1596 (2026-12-21): Xもの lexical noun preservation
+
+scan1650発見: `かいものした`がtopic`かいも`にamputateされたwrite-ack lying——trailing-の possessive-fragment strip(L5679、`歯医者の`類のfragment対策pin)が「no valid topic noun ends in bare の」の前提で実装されていたが、ひらがな入力では`かいもの`/`きもの`/`たべもの`/`ばかもの`等のlexical もの-ending名詞が該当し、`の`を削られたkey`かいも`は如何なるnatural queryからも到達不能。`もの`exclusionでclosure——pin対象の`歯医者の`stripは維持。教訓: **言語学的全称命題(no valid noun ends in X)はscript変換で偽になる——kanji基準で立てた命題はhiragana入力で反例が出る**(買い物は物で終わるが、かいものはので終わる)。battery357検証中

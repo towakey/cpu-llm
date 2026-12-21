@@ -17017,6 +17017,19 @@ game1606_yotei_canonicalize_ok = all((
 assert isinstance(game1606_yotei_canonicalize_ok, bool)
 print("game1606_yotei_canonicalize_ok:", game1606_yotei_canonicalize_ok)
 
+# #1607: negative-potential hiragana (ねれなかった/ねられなかった) — pre-pass canonicalize
+# family completion; polarity truthfulness preserved (ねなかった stays denied)
+game1607_nerenakatta = srv.parse_event_write("きのうねれなかった") == ("寝", "昨日寝れなかった")
+game1607_nerarenakatta = srv.parse_event_write("きのうねられなかった") == ("寝", "昨日寝られなかった")
+game1607_kanji_ctrl = srv.parse_event_write("昨日寝れなかった") == ("寝", "昨日寝れなかった")
+game1607_negpot_hira_ok = all((
+    game1607_nerenakatta,
+    game1607_nerarenakatta,
+    game1607_kanji_ctrl,
+))
+assert isinstance(game1607_negpot_hira_ok, bool)
+print("game1607_negpot_hira_ok:", game1607_negpot_hira_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28904,6 +28917,7 @@ result = {
     "game1604_hiragana_unit_ok": game1604_hiragana_unit_ok,
     "game1605_date_hiragana_ok": game1605_date_hiragana_ok,
     "game1606_yotei_canonicalize_ok": game1606_yotei_canonicalize_ok,
+    "game1607_negpot_hira_ok": game1607_negpot_hira_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

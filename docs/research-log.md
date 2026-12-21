@@ -16839,3 +16839,7 @@ scan1668発見の**severe corruption**: `12がつにけーきたべた`がtopic`
 ### experiment #1606 (2026-12-21): よてい plan-marker canonicalize
 
 hh plan入力`あしたえいがをみるよてい`がhonest-None(plan machinery kanji`予定`keyed)。よていはhomophone-free(予定一義)でglobal replace安全——full hh plan input(`あした`+`えいが`+`みる`+`よてい`全ひらがな)がcanonical plan memoryにcompose。battery367検証中
+
+### experiment #1607 (2026-12-21): negative-potential hiragana completion
+
+`きのうねれなかった`がhonest-None——`寝れなかった`kanji negative potentialは登録済みだがhiragana pre-pass欠落(可能否定形=寝れない系はNEGATIVE_HIRAGANA未収録)。4variant追加(れ/られ×簡易/丁寧)でcanonical kanji化開通。query側はregistration loopが自動captureで双方向closure。polarity truthfulness維持(ねなかったは正しくdeny)。battery368検証中

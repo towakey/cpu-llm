@@ -16535,6 +16535,22 @@ game1575_ok = all((
     game1575_yearcompound == ("かぼちゃ", "去年の冬至にかぼちゃを食べた"),
     game1575_fuyu_ctrl == ("泳ぎ", "去年の冬に泳いだ"),
 ))
+game1576_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来週映画を見る予定")
+post("明日歯医者に行く予定")
+game1576_verbphrase = post("映画を見るまであと何日？")
+game1576_bare = post("映画まであと何日？")
+game1576_movement = post("歯医者に行くまであと何日？")
+game1576_absent = post("コンサートを聞くまであと何日？")
+srv.experience_index.clear()
+srv.experience_index.update(game1576_saved)
+game1576_ok = all((
+    game1576_verbphrase.startswith("映画まであと"),
+    game1576_bare == game1576_verbphrase,
+    game1576_movement == "歯医者まであと1日です。",
+    "覚えていません" in game1576_absent or "答えられません" in game1576_absent,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28395,6 +28411,7 @@ result = {
     "game1573_weekday_countdown_ok": game1573_ok,
     "game1574_restatement_redating_ok": game1574_ok,
     "game1575_touji_registration_ok": game1575_ok,
+    "game1576_verbphrase_countdown_ok": game1576_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

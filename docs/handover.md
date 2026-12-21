@@ -18,6 +18,15 @@
 
 bools 2473、全battery FULL GREEN、fallback audit 0/36 battery gate稼働中
 
+
+## 2026-12-21 session arc #1575-#1576(冬至 write closure/verb-phrase countdown)
+
+- **#1575 冬至 write-side registration(partial)**: `冬至にかぼちゃを食べた`inversion corruption closure。EVENT_TIME_WORDS+seasonal compound guard+冬(?!至)lookahead+year+holiday compound alternation。canonical verbatim(table無しdigit fabrication回避)。**plan-side honest-None維持は意図的**: astronomical変動でtable無しresolution=strengthening禁止。preflightで相互作用2件をbattery前検出(pin lesson 29/30運用実績)
+- **#1576 verb-phrase countdown**: `映画を見るまであと何日？`coverage closure——object-topic-led lookupにを-marked verb phrase regex前置のみ。drop-wo形は境界曖昧で非対応維持
+- **scan1540-1542 range-timed negative correction coexistence**: `先週/正月/冬至`timed memory+`やっぱり食べてない`でpositive原本生存+negative併存。correction pairing gateの`len(dates)==1/<=1`要件をmulti-date range eventが通過不能——3017のrange保守的設計直系。coexistence出力は矛盾expose=partial-truthfulでsilent誤resolutionより劣悪ではないと判断し**現状維持正直記録**。backlog: uniqueness-based gate再設計
+- **issue #12 close**: fallback audit 0/36がbattery常設gate化完了。#11は軽量運用継続コメント
+- battery333 FULL GREEN(bools 2474 false 4=環境baseline、fallback audit 0/36)
+
 ## arc: malformed-input validation + calendar computation closure(#1562-#1570、2026-12-21夜)
 
 **malformed-input validation系列(#1562-#1564, #1566, #1570)**: write-ack lying prevention guard群——月1-12/doubledの/day-of-month validity(leap-aware)/hour 0-23/bare day 1-31/`だ`-euphony reduplicated verb(泳いだ泳いだ)/year-aware leap validation(2025年2月29日はnonexistentでreject)。全て「意味を持たない日付のverbatim storeはdateless noise memory化」の同class

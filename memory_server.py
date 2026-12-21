@@ -2838,12 +2838,15 @@ DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>[月火水木金土日]曜日|
 
 
 TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
+# verb-phrase countdown variant (`映画を見るまであと何日？`): the lookup is object-topic-led
+# exactly like the bare form — the verb phrase only marks the event reading
+TOPIC_VERB_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:を|に|へ)[^をはがにへでと？\s、。]{1,12}?まであと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
 def topic_days_until_query_answer(content):
     # memory-led countdown (`旅行まであと何日？`): the explicit-date variant is pure calendar
     # arithmetic; this variant resolves the target date from a future plan memory first —
     # exact arithmetic over a truthfully stored memory, never inference. past events are
     # excluded: a countdown only exists for the future
-    match = TOPIC_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
+    match = TOPIC_VERB_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip()) or TOPIC_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
     if not match:
         return None
     topic = match.group("topic")

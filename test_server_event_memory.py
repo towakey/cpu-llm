@@ -17088,6 +17088,24 @@ game1612_ortho_ext_ok = all((
 assert isinstance(game1612_ortho_ext_ok, bool)
 print("game1612_ortho_ext_ok:", game1612_ortho_ext_ok)
 
+# #1613: TIME_WA lookahead extension + 初詣 early canonicalize — きのうはつもうでいった
+# fragmented into 昨日つで行った junk (write-ack lying). ni-form closes fully canonical;
+# ni-drop honest-None (いった=行った/言った homophone boundary, documented deep arc)
+game1613_ni = srv.parse_event_write("きのうはつもうでにいった") == ("行き", "昨日初詣に行った")
+game1613_kanji_ctrl = srv.parse_event_write("昨日初詣に行った") == ("初詣", "昨日初詣に行った")
+game1613_hare_ctrl = srv.parse_event_write("きのうはれだった") == ("はれ", "昨日はれだった")
+game1613_wa_ctrl = srv.parse_event_write("きのうはおよいだ") == ("泳ぎ", "昨日泳いだ")
+game1613_junk_closed = srv.parse_event_write("きのうはつもうでいった") is None
+game1613_hatsumoude_ok = all((
+    game1613_ni,
+    game1613_kanji_ctrl,
+    game1613_hare_ctrl,
+    game1613_wa_ctrl,
+    game1613_junk_closed,
+))
+assert isinstance(game1613_hatsumoude_ok, bool)
+print("game1613_hatsumoude_ok:", game1613_hatsumoude_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28980,6 +28998,7 @@ result = {
     "game1609_hare_wa_ok": game1609_hare_wa_ok,
     "game1610_adj_query_canon_ok": game1610_adj_query_canon_ok,
     "game1612_ortho_ext_ok": game1612_ortho_ext_ok,
+    "game1613_hatsumoude_ok": game1613_hatsumoude_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

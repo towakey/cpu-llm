@@ -2074,7 +2074,7 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     "もり": "森", "ほし": "星", "おかし": "お菓子", "たまご": "卵", "ぱん": "パン",
     "うた": "歌", "でんわ": "電話", "てがみ": "手紙", "くつ": "靴", "くすり": "薬",
         "つくえ": "机", "いす": "椅子", "まど": "窓", "かべ": "壁",
-    "えいが": "映画", "まんが": "漫画", "おんがく": "音楽", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
+    "えいが": "映画", "まんが": "漫画", "おんがく": "音楽", "はつもうで": "初詣", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
     "しごと": "仕事", "かいしゃ": "会社", "びょういん": "病院", "えき": "駅",
 }
 
@@ -2483,6 +2483,8 @@ def normalize_event_text(content):
     text = re.sub(r"([0-9０-９]{1,2})にち", r"\1日", text)
     # よてい is always 予定 — homophone-free plan-marker canonicalize
     text = text.replace("よてい", "予定")
+    # 初詣 homophone-free — direct canonicalize closes movement-path fragmentation
+    text = text.replace("はつもうで", "初詣")
     text = canonicalize_hira_adjectives(text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
@@ -2742,7 +2744,7 @@ HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key
 
 _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI), key=len, reverse=True))
 EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE = re.compile(
-    r"(?P<hira>えいが|てがみ|まんが|おんがく)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
+    r"(?P<hira>えいが|てがみ|まんが|おんがく|はつもうで)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
 )
 
 
@@ -5142,7 +5144,7 @@ def resolve_bare_weekday(content):
     return match.group(1) + "に" + content.strip()[len(match.group(1)):]
 
 
-TIME_WA_CONTENT_LOOKAHEAD = r"やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|れだった|れてた|れました|れた|たらいた|たらきました|たらいて|たらかなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい"
+TIME_WA_CONTENT_LOOKAHEAD = r"やく|やい|じめて|しった|しりました|しって|しらなかった|しりませんでした|れだった|れてた|れました|れた|たらいた|たらきました|たらいて|たらかなかった|たらきませんでした|なした|なしました|なさなかった|なして|らなかった|らいませんでした|らった|らいました|らって|らわなかった|らいました|らわ|らい|つもうで|こんだ|こみました|こんで|じまった|じまりました|じまって|いった|いきました|いって|なを|なに|なは"
 
 
 def canonicalize_surface_time(normalized, time_word, future):
@@ -5808,6 +5810,9 @@ XMAS_SENTINEL = "\x00" * len("クリスマス")
 
 
 def parse_event_write(content):
+    # early homophone-free canonicalize: impl frames fire before normalize_event_text, so
+    # 初詣 must be canonical here or `はつもうでいった` fragments into つで junk (write-ack lying)
+    content = content.replace("はつもうで", "初詣")
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()

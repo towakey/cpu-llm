@@ -3683,6 +3683,16 @@ def is_future_time_word(time_word):
     return False
 
 
+def past_write_time_gate_open(time_word, topic):
+    # genitive object modifier (`来年の抱負決めた` — extraction pulls bare `来年` as time and
+    # leaves topic `の抱負`): the year word belongs to the object noun phrase, not the event
+    # time, and the canonical concatenation reassembles the correct genitive surface — the
+    # strict-future gate must not reject it (#1486 regression in #1554)
+    if (topic or "").startswith("の"):
+        return True
+    return not is_future_time_word(time_word or "")
+
+
 def is_strictly_future_write_time(time_word):
     # past-tense frames must not reject 今日: `今日雨だった` is a coherent past state of today.
     # only times strictly after today are incoherent with past verbs
@@ -5862,7 +5872,7 @@ def _parse_event_write_impl(content):
         r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<meal>朝食|朝ご飯|朝ごはん|昼食|昼飯|昼ご飯|昼ごはん|夕食|夕飯|晩ご飯|晩ごはん)(?:に|は)(?P<amount>(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)円)(?:を)?(?P<action>使った|使いました)(?:の)?。?",
         content.strip(),
     )
-    if meal_spend and not is_future_time_word(meal_spend.group("time") or ""):
+    if meal_spend and past_write_time_gate_open(meal_spend.group("time") or "", meal_spend.groupdict().get("topic") or ""):
         meal = meal_spend.group("meal")
         event = canonical_time_word(meal_spend.group("time") or "") + meal_spend.group("amount") + "を" + meal + "に" + meal_spend.group("action")
         return meal, event
@@ -6270,7 +6280,7 @@ def _parse_event_write_impl(content):
     # (`在庫なかった`/`時間なかった`). unlike open morphology, this closed noun list cannot
     # collide with godan negative verbs (`行かなかった`)
     existence_negative_drop = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")?(?P<topic>商品|在庫|材料|卵|牛乳|パン|水|お金|時間|人手|席|休み|お休み)(?P<negative>なかった|ありませんでした)(?:の)?。?", normalized)
-    if existence_negative_drop and not is_future_time_word(existence_negative_drop.group("time") or ""):
+    if existence_negative_drop and past_write_time_gate_open(existence_negative_drop.group("time") or "", existence_negative_drop.groupdict().get("topic") or ""):
         topic = existence_negative_drop.group("topic")
         event = canonical_time_word(existence_negative_drop.group("time") or "") + topic + "が" + existence_negative_drop.group("negative")
         return topic, event
@@ -7362,7 +7372,7 @@ def _parse_event_write_impl(content):
         # places are proper nouns in kanji/katakana. the peel is segment-exact so a chained real
         # place survives (`コンビニでおにぎり…` keeps コンビニで)
         match = _refuse_trailing_hiragana_place(match)
-    if match and not is_future_time_word(match.group("time") or ""):
+    if match and past_write_time_gate_open(match.group("time") or "", match.groupdict().get("topic") or ""):
         quantity = match.groupdict().get("quantity") or ""
         object_topic_text = match.group("topic")
         # reconsideration/assertion opener fusion (`昨日やっぱり映画を見た` → junk key
@@ -7436,7 +7446,7 @@ def _parse_event_write_impl(content):
                 topic_mo = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive_mo.group("action")]
                 event_mo = canonical_time_word(intransitive_mo.group("time") or "") + event_adjunct_from_match(intransitive_mo) + (intransitive_mo.groupdict().get("quantity") or "") + intransitive_mo.group("action")
                 return topic_mo, event_mo
-        if mo and not is_future_time_word(mo.group("time") or ""):
+        if mo and past_write_time_gate_open(mo.group("time") or "", mo.groupdict().get("topic") or ""):
             topic = canonical_event_topic(mo.group("topic"))
             if topic is None:
                 return None
@@ -7451,7 +7461,7 @@ def _parse_event_write_impl(content):
         # daypart topics keep the hard reject (game698 pin), and verbs outside the
         # intransitive lexicon (`着いた`) still fall honest-None inside the guard
         movement = None
-    if movement and not is_future_time_word(movement.group("time") or ""):
+    if movement and past_write_time_gate_open(movement.group("time") or "", movement.groupdict().get("topic") or ""):
         # movement events have no object: `歯医者に行った`. indexed under the destination,
         # surface preserved; count correction uses the same adjunct canonical order
         # trailing focus particles on the destination (`コンビニとか行った`): keeping them
@@ -7480,11 +7490,11 @@ def _parse_event_write_impl(content):
             r"(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<manner>歩いて|走って|泳いで|自転車で)(?P<action>帰った|帰りました)(?:の)?。?",
             normalized,
         )
-        if manner_home and not is_future_time_word(manner_home.group("time") or ""):
+        if manner_home and past_write_time_gate_open(manner_home.group("time") or "", manner_home.groupdict().get("topic") or ""):
             event = canonical_time_word(manner_home.group("time") or "") + manner_home.group("manner") + manner_home.group("action")
             return "帰り", event
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
-        if intransitive and not is_future_time_word(intransitive.group("time") or ""):
+        if intransitive and past_write_time_gate_open(intransitive.group("time") or "", intransitive.groupdict().get("topic") or ""):
             # objectless intransitive events are indexed under the verb-stem key, but the stored
             # surface stays the natural action sentence (`昨日疲れた` / `昨日母が疲れた`)
             topic = EVENT_INTRANSITIVE_ACTION_TOPICS[intransitive.group("action")]
@@ -7645,7 +7655,7 @@ def _parse_event_write_impl(content):
         if drop_wo and invalid_transport_drop_wo_topic(drop_wo.group("topic"), drop_wo.group("action")):
             drop_wo = None
         drop_wo_bare_weekday = drop_wo and re.fullmatch(r"[月火水木金土日]曜(?:日)?", drop_wo.group("time") or "")
-        if drop_wo and (drop_wo_bare_weekday or not is_future_time_word(drop_wo.group("time") or "")):
+        if drop_wo and (drop_wo_bare_weekday or past_write_time_gate_open(drop_wo.group("time") or "", drop_wo.groupdict().get("topic") or "")):
             drop_wo = _refuse_trailing_hiragana_place(drop_wo)
             # time-word swallow (`昨日にんじん買った` -> place `昨日に`): the place chain backtracks
             # over the leading time word when the object starts with a particle char. the time word
@@ -7800,7 +7810,7 @@ def _parse_event_write_impl(content):
         # supported chain shape (those end in movement verbs), so reject into honest fallback
         if suru and re.search(r"[^てで][てで].", suru.group("topic")):
             suru = None
-        if suru and not is_future_time_word(suru.group("time") or ""):
+        if suru and past_write_time_gate_open(suru.group("time") or "", suru.groupdict().get("topic") or ""):
             topic = suru.group("topic")
             # fullwidth count-first forms (`２回確認した`) are outside the quantity lexicon;
             # without support the count fuses into the activity topic behind a false ack
@@ -16267,7 +16277,17 @@ def parse_temporal_experience_query(content):
         parsed_body = parse_event_write(body)
         if parsed_body:
             body = parsed_body[1]
-        return parse_experience_casual_query(body + "？")
+        rewritten = parse_experience_casual_query(body + "？")
+        if rewritten:
+            return rewritten
+        # non-past inverted when-queries (`映画を見るのはいつ？`) ask about PLANS: the write
+        # parser rejects bare dictionary forms (pin #181) and the recursion strands, so the
+        # query fell into fact-machinery can't-answer despite the plan memory existing.
+        # the bare-topic retrieval answers truthfully with the plan's dated surface
+        wo_split = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15})を(?P<verb>[^をはがにへ？\s、。]{1,12})", body)
+        if wo_split and not wo_split.group("verb").endswith(("た", "ました", "だ")) and not wo_split.group("topic").endswith("日"):
+            return wo_split.group("topic")
+        return rewritten
     # infix-いつ inverted form `映画いつ見た？` — same question with the いつ floated forward
     infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?:頃|ごろ)?(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
@@ -16343,7 +16363,13 @@ def casual_structured_query_body(content):
     if inverted:
         body = inverted.group("body")
         parsed_body = parse_event_write(body)
-        return (parsed_body[1] if parsed_body else body) + "？"
+        if parsed_body:
+            return parsed_body[1] + "？"
+        # same plan-truthful treatment as the casual-query site above
+        wo_split = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15})を(?P<verb>[^をはがにへ？\s、。]{1,12})", body)
+        if wo_split and not wo_split.group("verb").endswith(("た", "ました", "だ")) and not wo_split.group("topic").endswith("日"):
+            return wo_split.group("topic") + "？"
+        return body + "？"
     infix_inverted = re.fullmatch(r"(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?:は|って)?いつ(?:頃|ごろ)?(?P<verb>[^？\s]{1,12}?)(?:の)?[?？]?", content.strip())
     if infix_inverted and not (infix_inverted.group("verb").rstrip("っけ").endswith(("た", "ました", "だ")) and not infix_inverted.group("topic").endswith("日")):
         # episodic when-queries are past-oriented: non-past verbs (`猫はいつ来る？`) and date-ish

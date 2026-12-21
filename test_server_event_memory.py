@@ -16323,6 +16323,33 @@ game1554_ok = all((
     game1554_bare_monthday == ("ケーキ", "12月25日ケーキを食べた"),
     game1554_plan is not None and game1554_plan[0] == "ケーキ",
 ))
+
+game1555_genitive = srv.parse_event_write("来年の抱負決めた")
+game1555_genitive_wo = srv.parse_event_write("来年の旅行を決めた")
+game1555_incoherent = srv.parse_event_write("来年ケーキを食べた")
+game1555_xmas_future = srv.parse_event_write("来年のクリスマスにケーキを食べた")
+game1555_ok = all((
+    game1555_genitive == ("抱負", "来年の抱負を決めた"),
+    game1555_genitive_wo == ("旅行", "来年の旅行を決めた"),
+    game1555_incoherent is None,
+    game1555_xmas_future is None,
+))
+
+game1556_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来週映画を見る予定")
+game1556_inv = post("映画を見るのはいつ？")
+game1556_inv_desuka = post("映画を見るのはいつですか？")
+srv.experience_index.clear()
+post("先週映画を見た")
+game1556_past = post("映画を見たのはいつ？")
+game1556_ok = all((
+    game1556_inv is not None and "来週" in game1556_inv and "予定" in game1556_inv,
+    game1556_inv_desuka is not None and "来週" in game1556_inv_desuka,
+    game1556_past is not None and "先週" in game1556_past,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1556_saved)
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28154,6 +28181,8 @@ result = {
     "game1552_compressed_particle_ok": game1552_ok,
     "game1553_year_holiday_compound_ok": game1553_ok,
     "game1554_explicit_future_past_gate_ok": game1554_ok,
+    "game1555_genitive_gate_exemption_ok": game1555_ok,
+    "game1556_plan_infix_whenquery_ok": game1556_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -16578,6 +16578,18 @@ scan1431: `去年のクリスマスにケーキを食べた`が`去年ケーキ�
 
 scan1434: `今年のクリスマスにケーキを食べた`が`4日後ケーキを食べた`にecho——tense lie。positive write arm群がlexical `is_future_time_word`(明日/来週等の語彙check)をgateに使用し、explicit future digit date(`2027年5月1日`)/year+month複合(`来年の1月`)/year word(`来年`)が全て素通りしていたsystematic hole。is_future_time_wordをsemantic拡張——explicit yearはdirectional ambiguityが存在しないためunambiguous future判定が可能。bare month-day等のdirectional ambiguity形はexemption維持(#1538 backward shiftでcoherent)。negative側はstrict gateで既にreject済みだった非対称も解消。plan側はis_future_write_time別系で無傷
 
+### experiment #1555 (2026-12-21): genitive object gate exemption——#1554 regression修正
+
+battery315がgame1486 regressionを検出: `来年の抱負決めた`(新年の抱負=genitive object)が#1554の`来年`future化でNone化。根本原因: extractionはbare year wordを時間として引き抜きtopicに`の抱負`を残すが、canonical concatは結果的に正しいgenitive surfaceを再構成するため抽出自体は無害——gateのみが誤射。topic`の`始まりをgenitive signatureとしてgate exemptionを9 siteにuniform適用(past_write_time_gate_open helper)。incoherent write(`来年ケーキを食べた`/`来年のクリスマスに…食べた`)はreject維持、genitiveは復旧——両立確認
+
+### experiment #1556 (2026-12-21): plan infix when-query——**negative result全revert**(pin violation)
+
+scan1440の`映画いつ見る？` false denialに対しnon-past infixをtopic fallback化したが、battery317がnoise_substring_unknown_exact pin regressionを検出——`猫はいつ来る？`のcan't-answerは**pinned deliberate design**(generic/fact readingはepisodic routingしない)で、fixtureのexact string期待だった。infix non-pastはepisodic/genericを構造識別不能(object-marking無し)——pin優先で全revert。`映画はいつ見る？`のfalse denialはdesign tensionとして残件documented。教訓: exclusion comment内のexact example入力(`猫はいつ来る？`)はほぼ必ずfixture化されている——comment引用例を変更前にfixture grepせよ
+
+### experiment #1557 (2026-12-21): inverted plan when-query closure——`映画を見るのはいつ？`開通
+
+scan1446: 最standard形`映画を見るのはいつ？`がplan memory存在下でcan't-answer——inverted rewriteがwrite parser(pin #181 dictionary-form reject)で失敗しrecursionがNone化、fact machineryにstranding。object-markedを-formはgeneric readingと混同しない(infix`猫はいつ来る？`pin non-interference確認済み)ためbare-topic fallbackでplan dated surface echoに転送。`ですか？`formも開通、no-memory honest denial維持、pin(`猫はいつ来る？`can't-answer)無傷
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

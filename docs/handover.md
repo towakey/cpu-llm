@@ -1,7 +1,24 @@
-# cpu-llm 引き継ぎドキュメント(2026-12-09 最新)
+# cpu-llm 引き継ぎドキュメント(2026-12-21 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#1544)、未解決課題は `docs/open-questions.md` を読むこと。
+
+## arc: month/holiday/directional closure(#1521-#1544、2026-12-21)
+
+**month arc完結(#1522-#1530, #1534)**: store-time month range assignment(`3月に映画を見た`→month span)、containment semantics(memory range⊆query spanのみverify——overlapはstrengtheningで禁止)、月inventory(`12月に何した？`)、bare`N月に`plan登録(に必須でfusion pin両立)、year-qualified month(`2025年5月`)。countdown完成(`正月まであと11〜13日`range-span回答)
+
+**timeless plan closure(#1531-#1533)**: pin#181はbare辞書形のみ対象——`予定`マーカーはplan宣言そのもので曖昧性不在。write/verification/inventory/cancellation/訂正/multi-plan coexistence全compose
+
+**fixed-holiday canonicalization uniform closure(#1537-#1540)**: 元日/元旦/バレンタイン/ホワイトデー/ハロウィンをdigit-date rewrite uniform design(canonical_time_word)に登録——に-marked writeのdate格納全死亡latent bug(canonical に-dropとcompound guard衝突)をuniform化で根治。pin lesson 30: 局所hack前に既存class全例のcanonicalize経路をprobe
+
+**directional month closure(#1542-#1544)**: future month query forward shift(`1月に何する？`→next January)、year-word+month compound(`来年の5月に`)月精度、write-side future range direction。**最重要lesson**: directional inference変更はwrite/read両側同時監査必須——#1542(query側のみ)でgame1528/1529即検出、batteryの防御価値実証
+
+**residue corruption closure(#1535/#1536)**: 月登録の副作用——`12月ごろに/の初めに/半ばに/すぎに/末ごろに`がjunk topic write-ack lying化。pin lesson 29連鎖: time word登録後は月+全suffix形probe必須
+
+**残defer(scan1373/1380記録)**: `去年の正月`複合prefix(年精度のみ)、年明け/新年/年始 vague span非登録、future/month count query filter未適用(extra-info非lying)、timeless writeのweek inventory非到達(design通り)、曜日query coverage(`Xたの何曜日？`honest gap)
+
+bools 2444、全battery FULL GREEN(環境baseline false 4のみ: current_week_exact/range_date_exact/game717/game797)、parse速度CPU実用性維持。
+
 
 ## arc: meta-conversation/calendar/seasonal closure(#1497-#1512、2026-12-21)
 

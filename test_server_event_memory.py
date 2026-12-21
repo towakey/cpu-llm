@@ -16255,6 +16255,15 @@ game1546_ok = all((
     game1546_g is not None and "あと" in game1546_g and "日です" in game1546_g,
     game1546_g2 is not None and "あと" in game1546_g2,
 ))
+
+game1547_hakone = srv.parse_event_write("正月の2日に箱根駅伝を見た")
+game1547_mochi = srv.parse_event_write("正月の3日に餅を食べた")
+game1547_plain = srv.parse_event_write("正月に実家に帰った")
+game1547_ok = all((
+    game1547_hakone == ("箱根駅伝", "1月2日箱根駅伝を見た"),
+    game1547_mochi == ("餅", "1月3日餅を食べた"),
+    game1547_plain is not None and game1547_plain[0] == "実家",
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28078,6 +28087,7 @@ result = {
     "game1545_holiday_self_knowledge_ok": game1545_ok,
     "game1545b_week_inception_ok": game1545b_ok,
     "game1546_ganjitsu_countdown_ok": game1546_ok,
+    "game1547_shogatsu_day_composite_ok": game1547_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

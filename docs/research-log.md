@@ -16538,6 +16538,14 @@ battery305稼働中に#1545 week-span拡張+月末跨ぎsurface修正を適用�
 
 #1545b: `来週はいつから？`——week spanはinventory scanでcompute済みの構造知識、月末跨ぎsurface(`12月28日から1月3日まで`)month補完。#1546: DAYS_UNTIL_QUERY_REに元日/元旦欠落のcountdown非対称修正——`あと何日で元日？`逆序形含め全compose
 
+### experiment #1547 (2026-12-21): 正月のN日composite corruption closure
+
+scan1409で**write-ack lying corruption**発見: `正月の2日に箱根駅伝を見た`(季節最頻度形)が`正月箱根駅伝をの2日に見た`scrambled surface化——正月抽出後の`の2日に`residueがmisparse。`正月のN日`は正月=Jan 1-3の辞書的意味からJanuary N exact resolution(strengthening無し)——composite pattern先頭登録+canonical rewriteでclosure。`元日の朝に`等のdaypart genitiveは情報drop(weakening方向でtruthful許容)
+
+### scan1409 defer記録 (2026-12-21): 年末休み/お正月休み marginal shapes
+
+`年末休みに掃除した`——`年末`silent dropで`休みに掃除した`partial-mangled surface(weakening方向だが不自然)——年末pin-dense領域でdefer。`お正月休みに帰った`はmovement misparse(topic`お正月休み`)でmarginal shape defer。`元日の夜に`等のdaypart genitiveはdrop(weakening truthful許容)
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

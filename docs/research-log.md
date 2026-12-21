@@ -16799,3 +16799,7 @@ battery353 false 8の内訳: 環境baseline 4+pin 4(game1251/game1413/game1588/g
 ### experiment #1596 (2026-12-21): Xもの lexical noun preservation
 
 scan1650発見: `かいものした`がtopic`かいも`にamputateされたwrite-ack lying——trailing-の possessive-fragment strip(L5679、`歯医者の`類のfragment対策pin)が「no valid topic noun ends in bare の」の前提で実装されていたが、ひらがな入力では`かいもの`/`きもの`/`たべもの`/`ばかもの`等のlexical もの-ending名詞が該当し、`の`を削られたkey`かいも`は如何なるnatural queryからも到達不能。`もの`exclusionでclosure——pin対象の`歯医者の`stripは維持。教訓: **言語学的全称命題(no valid noun ends in X)はscript変換で偽になる——kanji基準で立てた命題はhiragana入力で反例が出る**(買い物は物で終わるが、かいものはので終わる)。battery357検証中
+
+### experiment #1597 (2026-12-21): charset-blocked orthography pre-pass (えいが-class increment 1)
+
+documented structural backlog(えいが-class particle-inside-topic charset)への初手。drop-wo casual input`えいがみた`/`てがみかいた`はtopicがは/が/に/へを内包しframe charsetでcapture不能だった。closure: normalize_event_text pre-passで無曖昧keyを**drop-wo action直後 lookahead限定**でkanji置換——action follow要件でtopic位置に限定しcompound安全(えいがかん等は置換されない)。zero-sum分析(4象限pre-probe、pin lesson 34): hh-write開通はstrictly additive——hh drop-wo query gap(`ほんよんだ？`も同様にfail)は全topic uniformのpre-existing backlogでarc起因ではない。**exclusion判断(正直記録)**: にくはhomophone-adjective edge(`にくかった`憎い past、rareだが意味を持つ——置換すると`肉かった`で「肉を買った」化するwrite-ack lyingリスク)で除外、がっこうはmovement ni-drop gapがkanjiでもpre-existingのため別arc。**発見したbacklog**: drop-wo hh query動詞canonicalize gap(`本読んだ？`kanjiは動作、`ほんよんだ？`はfail——query側verb reverse-extractionがkanji-keyed、uniform影響、battery358後の候補arc)

@@ -16777,6 +16777,37 @@ game1596_mono_noun_ok = all((
 assert isinstance(game1596_mono_noun_ok, bool)
 print("game1596_mono_noun_preservation_ok:", game1596_mono_noun_ok)
 
+# #1597: charset-blocked orthography pre-pass (えいが-class increment 1) — drop-wo
+# casual input `えいがみた`/`てがみかいた` could not capture topics containing
+# は/が/に/へ anywhere in the charset; the pre-pass replaces the unambiguous key
+# only when a drop-wo action directly follows (compound-safe). exclusions
+# documented: にく (homophone-adjective edge), がっこう (movement ni-drop gap
+# is pre-existing even in kanji)
+import copy as _copy1597
+game1597_saved = _copy1597.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1597_eiga_state = post("昨日えいがみた") is not None and srv.experience_index.get("映画") == ["昨日映画を見た"]
+game1597_eiga_kk_query = post("映画を見た？")
+srv.experience_index.clear()
+game1597_tegami_state = post("てがみかいた") is not None and srv.experience_index.get("手紙") == ["手紙をかいた"]
+srv.experience_index.clear()
+game1597_eiga_polite = srv.parse_event_write("えいがみました") == ("映画", "映画を見ました")
+game1597_eigakan_ctrl = srv.parse_event_write("えいがかんいった") is None
+game1597_hon_ctrl = srv.parse_event_write("ほんよんだ") == ("本", "本を読んだ")
+game1597_neru_ctrl = srv.parse_event_write("昨日ねた") == ("寝", "昨日寝た")
+srv.experience_index.clear()
+srv.experience_index.update(game1597_saved)
+game1597_charset_blocked_orthography_ok = all((
+    game1597_eiga_state,
+    game1597_tegami_state,
+    game1597_eiga_polite,
+    game1597_eigakan_ctrl,
+    game1597_hon_ctrl,
+    game1597_neru_ctrl,
+))
+assert isinstance(game1597_charset_blocked_orthography_ok, bool)
+print("game1597_charset_blocked_orthography_ok:", game1597_charset_blocked_orthography_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28654,6 +28685,7 @@ result = {
     "game1594_negative_hiragana_ok": game1594_ok,
     "game1595_hataraku_hiragana_ok": game1595_hataraku_ok,
     "game1596_mono_noun_preservation_ok": game1596_mono_noun_ok,
+    "game1597_charset_blocked_orthography_ok": game1597_charset_blocked_orthography_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

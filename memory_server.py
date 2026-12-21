@@ -2430,6 +2430,15 @@ def normalize_event_text(content):
     # destination chains untouched
     movement_te_actions = MOVEMENT_VERB_PAST + "|" + MOVEMENT_VERB_FUTURE[3:-1] + "|" + "|".join(sorted(MOVEMENT_NEGATIVE_TO_POSITIVE, key=len, reverse=True))
     text = re.sub(r"(歩いて|走って)([^をはがにへ？\s、。]{1,15}?)(?:に|へ)(?=" + movement_te_actions + r")", r"\1\2", text)
+    # charset-blocked orthography pre-pass (えいが-class): drop-wo casual input
+    # (`えいがみた`) cannot capture topics containing は/が/に/へ — the frame charset
+    # excludes particle chars anywhere in the topic. replacing the unambiguous key
+    # when a drop-wo action directly follows makes the input frame-visible; the
+    # action lookahead confines replacement to topic position (compounds like
+    # えいがかん never match because かん… is not an action). exclusions:
+    # にく — homophone-adjective edge (`にくかった` hates, rare but meaningful);
+    # がっこう — movement frame drop-ni gap is separate and pre-existing even in kanji
+    text = EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE.sub(lambda m: EVENT_TOPIC_ORTHOGRAPHY[m.group("hira")], text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)
@@ -2685,6 +2694,12 @@ def week_compound_iso_date(time_word, future=False):
 
 
 HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0]))
+
+_CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI), key=len, reverse=True))
+EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE = re.compile(
+    r"(?P<hira>えいが|てがみ)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
+)
+
 
 
 EVENT_HIRAGANA_WEEKDAY_ALIASES = {

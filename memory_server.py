@@ -1996,8 +1996,22 @@ def invalid_ni_initial_topic(topic):
     return topic.startswith("に") and not topic.startswith(NI_INITIAL_NOUNS)
 
 
+# unambiguous everyday-noun orthography: a hiragana write (`みずをのんだ`) and a kanji query
+# (`水を飲んだ？`) are the SAME word — without canonicalization the topic index keys diverge
+# and the kanji query falsely denies the memory (write-ack lying, scan1565). closed lexicon:
+# unambiguous readings only — はな(花/鼻)・かぜ(風/風邪)・あめ(雨/飴)・ひ(日/火) are excluded
+# because normalizing would pick a meaning the user did not write (same design as かいた/ひいた)
+EVENT_TOPIC_ORTHOGRAPHY = {
+    "みず": "水", "ほん": "本", "さかな": "魚", "にく": "肉", "やさい": "野菜",
+    "くだもの": "果物", "ねこ": "猫", "いぬ": "犬", "とり": "鳥", "むし": "虫",
+    "そら": "空", "ゆき": "雪", "うみ": "海", "やま": "山", "かわ": "川",
+    "もり": "森", "ほし": "星", "おかし": "お菓子", "たまご": "卵", "ぱん": "パン",
+}
+
 def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
+    if topic in EVENT_TOPIC_ORTHOGRAPHY:
+        topic = EVENT_TOPIC_ORTHOGRAPHY[topic]
     if not topic or invalid_ni_initial_topic(topic):
         return None
     # companion-particle fusion (`昨日母とやり直した` → topic `母と` + nonsense surface
@@ -7490,7 +7504,7 @@ def _parse_event_write_impl(content):
         # the head noun is the retrieval identity; the modifier-aware matcher already
         # accepts the prefix, so index the head while keeping the exact object in canonical
         topic = spend_purpose_index_topic(surface_topic, match.group("action")) or attributive_quantity_index_topic(surface_topic)
-        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + match.group("action")
+        event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + HIRAGANA_DROP_WO_TO_KANJI.get(match.group("action"), match.group("action"))
         return topic, event
     if "を" not in normalized:
         # additive object marker: `蕎麦も打った`. stored canonically with を so retrieval/count/

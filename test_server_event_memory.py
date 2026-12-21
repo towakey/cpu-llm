@@ -842,7 +842,7 @@ time_particle_parse_ok = all(
         ("2週間後に実家に行く", ("実家", "2週間後実家に行く予定")),
         ("2週間後に旅行する", ("旅行", "2週間後旅行する予定")),
         ("2週間後にんじんを食べる", ("にんじん", "2週間後にんじんを食べる予定")),
-        ("2週間後にくを食べる", ("にく", "2週間後にくを食べる予定")),
+        ("2週間後にくを食べる", ("肉", "2週間後肉を食べる予定")),
     )
 )
 time_particle_ambiguous_rejected = srv.parse_event_write("2週間後にえびを食べる") is None
@@ -16563,6 +16563,16 @@ game1577_ok = all((
     game1577_oden == ("おでん", "昨日おでんを食べた"),
     game1577_oden_chain == ("おでん", "昨日おでんをコンビニで買った"),
 ))
+game1578_mizu = srv.parse_event_write("昨日みずをのんだ")
+game1578_hon = srv.parse_event_write("昨日ほんをよんだ")
+game1578_kanji_ctrl = srv.parse_event_write("昨日水を飲んだ")
+game1578_kaita_ctrl = srv.parse_event_write("昨日えきをかいた")
+game1578_ok = all((
+    game1578_mizu == ("水", "昨日水を飲んだ"),
+    game1578_hon == ("本", "昨日本を読んだ"),
+    game1578_kanji_ctrl == ("水", "昨日水を飲んだ"),
+    game1578_kaita_ctrl == ("えき", "昨日えきをかいた"),
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28425,6 +28435,7 @@ result = {
     "game1575_touji_registration_ok": game1575_ok,
     "game1576_verbphrase_countdown_ok": game1576_ok,
     "game1577_hiragana_place_ok": game1577_ok,
+    "game1578_topic_orthography_ok": game1578_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

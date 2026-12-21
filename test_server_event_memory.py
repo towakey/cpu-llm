@@ -15525,6 +15525,21 @@ game1485_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1485_saved)
 
+import copy as _copy1486
+game1486_saved = _copy1486.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("来年の抱負決めた")
+game1486_echo = post("抱負決めた？")
+game1486_ok = all((
+    game1486_echo == "来年の抱負を決めた。",
+    srv.parse_event_write("来年の抱負決めた") == ("抱負", "来年の抱負を決めた"),
+    srv.parse_event_write("来年の旅行を決めた") == ("旅行", "来年の旅行を決めた"),
+    srv.parse_event_write("来週有給を取った") == ("有給", "来週有給を取る予定"),
+    srv.parse_event_write("明日チケット買った") == ("チケット", "明日チケットを買う予定"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1486_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27287,6 +27302,7 @@ result = {
     "game1483_buri_variants_ok": game1483_ok,
     "game1484_goro_time_ok": game1484_ok,
     "game1485_shogatsu_time_ok": game1485_ok,
+    "game1486_genitive_arrange_guard_ok": game1486_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

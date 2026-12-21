@@ -15863,6 +15863,14 @@ scan 1260で発見——`正月に実家に帰る予定`がwrite失敗。年末�
 
 採用: registration-only(EVENT_TIME_WORDS追加のみ)——`正月に実家に帰った`がtruthful verbatim`正月実家に帰った`でwrite/echo開通、object reading(`昨日正月を楽しんだ`)無傷。plan coverage(`正月に帰る予定`)はstrict-future resolution必須で残gap——`来週末`のverbatim fuzzy plan machineryが存在するためgeneralize可能だがdeep work、defer。
 
+## 実験 #1486: genitive future-time arrangement capture修正
+
+scan 1262発見——`来年の抱負決めた`が`('抱負', '来年の抱負を決める予定')`に**semantic inversion**していた。arranged-future write frame(`来週有給を取った`=arrangement semantics、#既存正しい設計)がgenitive objectを誤capture:`来年の抱負`の`来年`はobjectのgenitive修飾でevent timeではなく、決めたのは正真正銘の過去行動。past入力がplan`決める予定`化する意味反転lying。年末seasonal入力で高頻度(`来年の抱負`/`来年の旅行`/`来月の予定`)。
+
+修正: arrangement frameでtopicが`の`始まりの場合はconversion不発——genitive signatureの最小guard。`来年の抱負決めた`→truthful past`来年の抱負を決めた`、bare/を形 converge。arrangement pin(`来週有給を取った`/`明日チケット買った`)全無傷。
+
+残gap: `来月の予定決めた`はhonest-None(object`予定`のself-reference形状、marginal)。
+
 ## scan 1261: seasonal year-end query/correction compose — ほぼclean
 
 忘年会 write/echo/訂正-shape、クリスマス/年末/年始 time formsをprobe。`年末に大掃除した`/`年始に泳いだ`/`連休に泳いだ`はgenericに-formで全てtruthful verbatim parse済み(#1484のbare除外はbare形のみで、に-delimitedは既にcoverageあった——scan1260の`正月に`失敗は正月未登録が原因だった)。

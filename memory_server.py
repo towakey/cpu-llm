@@ -5709,6 +5709,12 @@ def _parse_event_write_impl(content):
             arranged_dict = ARRANGED_FUTURE_VERBS.get(arranged_action)
         if arranged_dict:
             arranged_topic = canonical_event_topic(arranged.group("topic"))
+            # genitive time-modifier capture guard (`来年の抱負決めた`): the time word inside a
+            # genitive object (`来年の抱負` = a resolution FOR next year) is not the event time —
+            # the deciding is a genuine past action, and arrangement conversion inverts the
+            # user's meaning into `決める予定` (#1486). topic starting with の is the signature
+            if arranged.group("topic").startswith("の"):
+                arranged_topic = None
             if arranged_topic is not None:
                 event = canonical_time_word(arranged.group("time"), future=True) + arranged_topic + "を" + arranged_dict + "予定"
                 return arranged_topic, event

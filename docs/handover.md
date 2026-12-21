@@ -3,6 +3,17 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## 2026-12-21 arc (#1484-#1490): 年末seasonal+marginal queue closure
+
+- #1485 正月/お正月 EVENT_TIME_WORDS登録——`正月に実家に帰った`truthful verbatim開通。**重要設計判断**: `正月→1月1日`resolutionはstrengthening(user発言より強い主張)でtruthful echo違反——canonicalization全revert。fuzzy timeはverbatim保持が設計(週末precedent)。game559 holiday pin flip——stripの目的はgarbage防止で手段に過ぎず、registrationは厳密に上位のtruthful実現
+- #1486 genitive future-time arrangement capture修正——`来年の抱負決めた`が`決める予定`に意味反転していた。arranged-future frameでtopic`の`始まりはconversion不発
+- #1487 amount+object no-の fusion write-ack lying——`10万円ボーナスもらった`がtopic融合でquery到達不能。digit amount+katakana followerにの挿入。pin自爆2件記録: kanji-leading動詞(払)衝突、混合script(ガス代)lookahead罠——**pin lesson 25: 金額挿入系はpayment家族probe必須、和文compoundは漢字込みcharset**
+- #1488 vague/zero-date time redating——`正月`+`いや、おととい`でduplication corruption。redating両arm`==1`→`<=1`緩和(#1400同型残件)
+- #1489 countdown variants——`あと何日ぐらい/くらい/どれくらい`regex widening
+- #1490 `Xた日いつ？`day-nominalized when-query rewrite(た|だ両対応——euphony-class probe教訓再確認)
+
+残defer: 正月plan coverage(strict-future pin-dense)、冬休みは-form(pin2件)、past clock query(honest can't-answer)、`Xたの何曜日？`composition、漢字object金額fusion(円年賀状——動詞衝突回避優先)
+
 ## 最新状態(2026-12-20、#1404時点)
 
 **scan飽和状態**: write/query/correction空間のcorruption scanは事実上飽和——daily-routine/transportation/modern-work/social/household/emotion/health/seasonal/time-expressionの全veinでcorrectかhonest-None。時制表現arc(#1394-#1402)でago-time/vague-era/nostalgic anchor全family closure。残件は全てdesign級(下記backlog)かmarginal(`買い出しに行った`等の稀shape)。CPU性能: parse 0.5ms/input、wh-query 68ms/120 events維持。environmental test artifact: 日曜/年末はsuruneg×2/game717/game1019/game1020のfalse 5がbaseline(日付依存、regressionではない)

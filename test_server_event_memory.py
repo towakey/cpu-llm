@@ -1760,10 +1760,15 @@ print("nidrop_today_ok:", nidrop_today_ok)
 print("daypart_hirumeshi_ok:", daypart_hirumeshi_ok)
 print("daypart_hirune_ok:", daypart_hirune_ok)
 #559 bare holiday frames: holiday words are fuzzy time frames stripped to timeless storage —
-# fusion topics (`連休旅行`) or fake places (`お盆に帰った`) were garbage memory
+# fusion topics (`連休旅行`) or fake places (`お盆に帰った`) were garbage memory.
+# design evolution #1485: 正月 is now EVENT_TIME_WORDS-registered, so the garbage-protection
+# goal is met by proper time-led parsing while the user-stated season is preserved verbatim
+# (strictly more truthful than the timeless strip — the strip existed only to avoid garbage,
+# not because timeless storage is inherently better). bare and に-forms converge to the same
+# canonical. 連休/お盆/誕生日 keep the strip (unregistered, no に-form pressure observed)
 holiday_renkyu_write = post("連休ひまわり見た")
 holiday_renkyu_ok = post("ひまわりの経験は？") == "ひまわりを見た。"
-holiday_shogatsu_ok = srv.parse_event_write("正月実家帰った") == ("実家", "実家に帰った")
+holiday_shogatsu_ok = srv.parse_event_write("正月実家帰った") == ("実家", "正月実家に帰った")
 holiday_tanjobi_ok = srv.parse_event_write("誕生日ケーキ食べた") == ("ケーキ", "ケーキを食べた")
 holiday_obon_ok = srv.parse_event_write("お盆帰った") == ("帰り", "帰った")
 holiday_weekend_still_rejected = srv.parse_event_write("週末映画を見た") is None
@@ -15506,6 +15511,20 @@ game1484_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1484_saved)
 
+import copy as _copy1485
+game1485_saved = _copy1485.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("正月に実家に帰った")
+game1485_echo = post("実家帰った？")
+game1485_parse = srv.parse_event_write("正月に実家に帰った")
+game1485_ok = all((
+    game1485_echo == "正月実家に帰った。",
+    game1485_parse == ("実家", "正月実家に帰った"),
+    srv.parse_event_write("正月実家帰った") == ("実家", "正月実家に帰った"),
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1485_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27267,6 +27286,7 @@ result = {
     "game1482_fact_countdown_ok": game1482_ok,
     "game1483_buri_variants_ok": game1483_ok,
     "game1484_goro_time_ok": game1484_ok,
+    "game1485_shogatsu_time_ok": game1485_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

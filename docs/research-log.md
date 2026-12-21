@@ -15853,6 +15853,16 @@ scan 1243-1244で発見したsystematic corruption: composite time word+ごろ/�
 
 検証: game886 pin(`月末払った`→None)・年末片付けcompound両方維持、月末ごろ/先週末ごろ/年末ごろはtruthful verbatim surfaceでwrite/echo開通。`週末ごろ`はweekend machineryと衝突しhonest-None維持(記録)、`先週の末`のの-compound形は低頻度で非対応。
 
+## 実験 #1485: 正月 time word registration — truthful echo design judgment
+
+scan 1260で発見——`正月に実家に帰る予定`がwrite失敗。年末直前で最高頻度のseasonal time word。bare holiday frame(#L5668)は`正月実家帰った`を既にカバーするが、に-delimited形は`(?![に、は])`除外で未対応だった。
+
+**truthfulness判断過程を正直記録**: 初版はcanonical_time_wordで`正月→1月1日`resolutionを追加しplan/countdown/verification全開通したが——`週末`/`来週末`precedent調査でfuzzy timeはsurfaceにverbatim保持される設計と確認(`今週末実家に帰る予定`)。正月は1月1-3日の幅があるfuzzy表現で、`1月1日`への解決は**user発言より強い主張(strengthening)**——truthful echo designの核心違反となるためcanonicalizationは全revert。entailment-weakening(daypart drop等)とは方向が逆で許容できない。
+
+**pin flip**: game559 holiday fixtureはstrip設計をassertするが——pinの本来目的はgarbage memory防止(連休旅行fusion/お盆に帰ったfake place)でありtimeless stripは手段に過ぎなかった。registrationはgarbage防止を保ちつつuser発言の季節情報をverbatim保持する厳密に上位のtruthful実現のため、fixtureを新canonical期待値に更新し設計進化として正直記録。battery242が正しく検出したregressionはこの意図的flip。
+
+採用: registration-only(EVENT_TIME_WORDS追加のみ)——`正月に実家に帰った`がtruthful verbatim`正月実家に帰った`でwrite/echo開通、object reading(`昨日正月を楽しんだ`)無傷。plan coverage(`正月に帰る予定`)はstrict-future resolution必須で残gap——`来週末`のverbatim fuzzy plan machineryが存在するためgeneralize可能だがdeep work、defer。
+
 ## scan 1248-1253: cooking/transport/temporal-coherence/polite/misc — presence stative boundary再確認
 
 - cooking/transport/polite register/temporal coherence(countdown日付進行追従5日→3日、いつぶり3日ぶり正確)全correct

@@ -2450,6 +2450,16 @@ def normalize_event_text(content):
     # にく — homophone-adjective edge (`にくかった` hates, rare but meaningful);
     # がっこう — movement frame drop-ni gap is separate and pre-existing even in kanji
     text = EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE.sub(lambda m: EVENT_TOPIC_ORTHOGRAPHY[m.group("hira")], text)
+    # hiragana quantity units (`2じかん`/`30ぷん`/`2きろ`/`5ぺーじ`): casual input spells
+    # units in hiragana but the quantity machinery is kanji-keyed — inputs either die
+    # honest-None or corrupt (`5ぺーじ` objectified into `5ぺーじを読んだ`, write-ack
+    # lying). digit-anchored replacement confines the conversion to quantity position.
+    # かい excluded: 回/階 homophone is live (`3かいにいった` floor reading is common)
+    text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})じかんはん", r"\1時間半", text)
+    text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})じかん", r"\1時間", text)
+    text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})(?:ぷん|ふん)", r"\1分", text)
+    text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})きろ", r"\1キロ", text)
+    text = re.sub(r"([0-9０-９]+|[一二三四五六七八九十]{1,2})ぺーじ", r"\1ページ", text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
     text = normalize_payment_money_amount(text)

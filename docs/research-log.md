@@ -16827,3 +16827,7 @@ scan1666発見: **最高頻度present-progressive入力のsystematic corruption*
 ### experiment #1603 (2026-12-21): time-deixis/quantity adverb objectification batch
 
 #1602の横断scanで発見した同family一括closure: `今度泳いだ`→`今度を泳いだ`、`このまえ泳いだ`→`このまえを泳いだ`、`いろいろたべた`→`いろいろを食べた`等——time-deixis/quantity adverbがobject frame topicに落ちるwrite-ack lying。今度/こんど/このまえ/いずれ/まだ/いろいろ/色々をcanonical_event_topic rejectionに追加。object frameは真のobjectがあれば保護される(`今度映画を見た`は正しくparse)——corruptionはintransitive frameでtopic slotが空いている場合のみ発生。**pattern教訓**: pure-adverb語のobject化guardは中央canonical_event_topicへの登録が正しい場所——frame個別だとstate frameのようなdirect captureで漏れる(#1602で実証)
+
+### experiment #1604 (2026-12-21): hiragana quantity-unit pre-pass
+
+scan1667発見: casual入力のひらがなquantity unit(`2じかん`/`30ぷん`/`2きろ`/`5ぺーじ`)が全てhonest-None——加えて`5ぺーじよんだ`は`5ぺーじを読んだ`にobject化corruption(write-ack lying、unit未認識でquantity slotに入らずobject frameに落下)。closure: normalize_event_text pre-passでdigit-anchored kanji変換(じかん/じかんはん/ぷん/ふん/きろ/ぺーじ)。**exclusion判断**: かいは回/階homophoneがlive(`3かいにいった`floor readingはcommon)で除外——digit-anchoredでもreadingを潰すstrengtheningになる。floor control `3かいにいった`verbatim保全確認。教訓: unit canonicalizeはhomophone-free unitのみ——回/階クラスはcontext machinery要

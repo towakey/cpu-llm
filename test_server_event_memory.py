@@ -16958,6 +16958,31 @@ game1603_deixis_guard_ok = all(game1603_results) and game1603_ctrl
 assert isinstance(game1603_deixis_guard_ok, bool)
 print("game1603_deixis_guard_ok:", game1603_deixis_guard_ok)
 
+# #1604: hiragana quantity-unit pre-pass — `2じかん`/`30ぷん`/`2きろ`/`5ぺーじ` casual
+# inputs died honest-None or corrupted (5ぺーじ objectified, write-ack lying) because
+# the quantity machinery is kanji-keyed. digit-anchored conversion; かい excluded
+# (回/階 homophone is live)
+import copy as _copy1604
+game1604_saved = _copy1604.deepcopy(dict(srv.experience_index))
+game1604_jikan = srv.parse_event_write("昨日2じかんはたらいた") == ("働き", "昨日2時間働いた")
+game1604_pun = srv.parse_event_write("昨日30ぷんおよいだ") == ("泳ぎ", "昨日30分泳いだ")
+game1604_kiro = srv.parse_event_write("昨日2きろはしった") == ("走り", "昨日2キロ走った")
+game1604_peji = srv.parse_event_write("昨日5ぺーじよんだ") == ("読み", "昨日5ページ読んだ")
+game1604_jikanhan = srv.parse_event_write("昨日1じかんはんおよいだ") == ("泳ぎ", "昨日1時間半泳いだ")
+game1604_floor_ctrl = srv.parse_event_write("3かいにいった") == ("行き", "3かいに行った")
+game1604_kanji_ctrl = srv.parse_event_write("昨日2時間泳いだ") == ("泳ぎ", "昨日2時間泳いだ")
+game1604_hiragana_unit_ok = all((
+    game1604_jikan,
+    game1604_pun,
+    game1604_kiro,
+    game1604_peji,
+    game1604_jikanhan,
+    game1604_floor_ctrl,
+    game1604_kanji_ctrl,
+))
+assert isinstance(game1604_hiragana_unit_ok, bool)
+print("game1604_hiragana_unit_ok:", game1604_hiragana_unit_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28842,6 +28867,7 @@ result = {
     "game1601_nankai_count_query_ok": game1601_nankai_count_query_ok,
     "game1602_ima_topic_guard_ok": game1602_ima_topic_guard_ok,
     "game1603_deixis_guard_ok": game1603_deixis_guard_ok,
+    "game1604_hiragana_unit_ok": game1604_hiragana_unit_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

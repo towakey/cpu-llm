@@ -15952,6 +15952,10 @@ scan 1289発見——`本当？`/`マジ？`がgarbage topic`本当について�
 
 #1497と同型——repetition requestもwrite-adjacent memoryのre-echoがtruthful応答。`はい。`prefixはconfirmationのみでrepeatはbare echo。
 
+## 実験 #1499: confirmation family拡張(`そうなの？`/`覚えてる？`)
+
+scan 1290——同型meta-conversation familyのclosure。`覚えてる？`はechoが「覚えていることの実演」でtruthful確認として成立。
+
 ## scan 1288: 年末登録の試行とrevert——range恣意性の判断確認
 
 正月成功パターンの年末適用を試行したが全revert——**range恣意性のtruthful精度問題は本物**: 正月は三が日(Jan1-3)の文化的固定rangeがdefensibleだが、年末に同等の固定rangeは無い(12/25-31?28-31?——選択が恣意)。range無し登録はplan開通に無意味(classification machineryがrange依存)で、behavior churnのみ発生。defer判断の正しさを実証確認。過去形はgenericに-formで既coverage(`年末に実家に帰った`動作)——残gapはplanのみで、truthful精度を犠牲にする価値は無い。

@@ -16689,3 +16689,5 @@ scan1504: `金曜日まであと何日？`can't-answer——bare weekday target�
 ### experiment #1574 (2026-12-21): restatement redating closure
 
 scan1506 residualの主件closure: `いや、再来週旅行に行く予定`(destination restatement)/`いや、来週母と泳ぐ予定`(companion restatement)——input adjunct chainがplan自体のadjunctと同一なら変更ではなくrestatementと判定しpure redating許可(new time+plan rest verbatim再構成)。`いや、再来週出張に行く予定`(destination実変更+time)はpre-existing adjunct substitution armが処理。**残residual**: quantity携行original(`明日2時間泳ぐ予定`+`いや、来週泳ぐ予定`)——inputがquantity無言及で removal意図かredatingのみか真の曖昧性fork、conservative coexistence維持(defer)
+
+**scan1523 uniformity確認**: quantity無言及redatingのcoexistenceはplan特有ではなくpast-tense(`昨日2時間泳いだ`+`いや、先週泳いだ`)でも同挙動——**全correction machinery横断のuniform conservative境界**。plan個別の欠陥ではなくdesign-level boundaryとして位置付け修正(変更するならpast/plan uniformな専arc+omission semantics決定が必要)

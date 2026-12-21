@@ -15863,6 +15863,12 @@ scan 1260で発見——`正月に実家に帰る予定`がwrite失敗。年末�
 
 採用: registration-only(EVENT_TIME_WORDS追加のみ)——`正月に実家に帰った`がtruthful verbatim`正月実家に帰った`でwrite/echo開通、object reading(`昨日正月を楽しんだ`)無傷。plan coverage(`正月に帰る予定`)はstrict-future resolution必須で残gap——`来週末`のverbatim fuzzy plan machineryが存在するためgeneralize可能だがdeep work、defer。
 
+## scan 1261: seasonal year-end query/correction compose — ほぼclean
+
+忘年会 write/echo/訂正-shape、クリスマス/年末/年始 time formsをprobe。`年末に大掃除した`/`年始に泳いだ`/`連休に泳いだ`はgenericに-formで全てtruthful verbatim parse済み(#1484のbare除外はbare形のみで、に-delimitedは既にcoverageあった——scan1260の`正月に`失敗は正月未登録が原因だった)。
+
+観察: `年始に初詣行った`のみwrite失敗——`初詣`がdestination-movement compoundで`初詣に行った`自体が別frame解釈されるため、double-に interactionのdeep matcher境界。`年始初詣行った`はbare stripでtimeless coverageあり。low frequency、honest-None維持。`お盆に帰った`が`('お盆', ...)`fake-place化するpre-existing観察あり(game559 pinコメントの対象だった形)——pin-dense、非接触。
+
 ## scan 1248-1253: cooking/transport/temporal-coherence/polite/misc — presence stative boundary再確認
 
 - cooking/transport/polite register/temporal coherence(countdown日付進行追従5日→3日、いつぶり3日ぶり正確)全correct

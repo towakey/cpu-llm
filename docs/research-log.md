@@ -16349,3 +16349,11 @@ manner-swap correction(`昨日ゆっくり泳いだ`+`いや、速く泳いだ`)
 **#1475 memory-led weekday query + #1476 recency-superlative when-query**: `遠征は何曜日？`——memory date解決+weekday算術(countdownと同じtruthful-computation pattern)。`最後に泳いだのいつ？`——最後にはrecency強調のみでretrieval既にlatest返却のためstripはtruthful(#1476)。両方pure computation/retrievalでinferenceリスクなし。event suite単体検証でgame1473/1474共にTrue確認済み(false 4は全て日付依存環境artifact)。battery234で#1475/#1476検証中
 
 **scan 1174-1188飽和確認**: personal facts/preference訂正(値replace正解)/availability/multi-sentence splitting/eval anaphora/clock query/price(所有格price`5千円の本`も正解)/sleep/medical/weather(cross-date deny正解)全てcorrectかhonest境界。`今何時？`wrong-category denial(marginal、時刻は計算可能だがmemory companion文脈で頻度低)、`泳ぐのが好き？`preference paraphrase gap、`最後に`以外のmeta-conversation queryはhonest境界として記録
+
+### scan 1317 + experiment #1512 (2026-12-21): christmas-compound noun strengthening corruption closure
+
+**scan 1317 (gift/seasonal vein)**: 重大regression発見——#1507のEVENT_TIME_WORDS登録がcompound noun衝突を起こしていた: `クリスマスプレゼントをもらった`がleading クリスマスをtime extractionされ`12月25日プレゼントをもらった`化。**userが日付を一切述べていないのに361日前/12月25日の日付をechoするstrengthening corruption**(write-ack lying、年末片付けpin同型のcompound衝突)。`クリスマスケーキ`/`クリスマスツリー`等のlexicalized compound全てが対象。
+
+**experiment #1512 (christmas-compound guard)**: sentinel mask方式——compound follow lexicon(プレゼント/ケーキ/ツリー/カード/パーティ/ソング等13語)に続くleading クリスマスを`\x00`sentinelにmaskしてparseし結果をrestore。parse_event_writeをwrapper/coreに分離。結果: compound入力はcompound objectとして正しくparse(`クリスマスプレゼントをもらった`verbatim surface)、に-marked time reading(`クリスマスにケーキ食べた`→`12月25日`)無傷、control(昨日/週末に)無傷。**正直な残件**: query側exact verification(`クリスマスプレゼントもらった？`)はquery側time extractionがクリスマスを食いtopic不一致でhonest can't-answer——pre-fixはstrengthened echo(lying)、post-fixはhonest-Noneでtruthful設計上は改善だがverification coverageは後退。wh-inventory(`何もらった？`)は正しくecho到達。query側compound parityは深arc(query extraction frame machinery)としてbacklog。modifier-object全般のsubset verification gap(ハロウィンプレゼント同様)はpre-existing uniform境界。
+
+

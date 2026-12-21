@@ -15888,6 +15888,15 @@ game1511_ok = all((
     game1511_keep == ("そば", "そばを12月に食べた"),
 ))
 
+game1512_compound = srv.parse_event_write("クリスマスプレゼントをもらった")
+game1512_cake = srv.parse_event_write("クリスマスケーキ食べた")
+game1512_timed = srv.parse_event_write("クリスマスにケーキ食べた")
+game1512_ok = all((
+    game1512_compound == ("クリスマスプレゼント", "クリスマスプレゼントをもらった"),
+    game1512_cake == ("クリスマスケーキ", "クリスマスケーキを食べた"),
+    game1512_timed == ("ケーキ", "12月25日ケーキを食べた"),
+))
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27674,6 +27683,7 @@ result = {
     "game1509_query_time_ni_strip_ok": game1509_ok,
     "game1510_bare_weekend_query_ok": game1510_ok,
     "game1511_month_fusion_guard_ok": game1511_ok,
+    "game1512_xmas_compound_object_ok": game1512_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

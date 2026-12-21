@@ -5379,7 +5379,32 @@ def parse_event_write_impl(content):
     return parsed
 
 
+# christmas-compound nouns (#1512): `クリスマスプレゼント`/`クリスマスケーキ`/`クリスマスツリー`
+# are lexicalized compounds, but the EVENT_TIME_WORDS registration time-extracts the leading
+# クリスマス — `クリスマスプレゼントをもらった` stored as `12月25日プレゼントをもらった`, inventing
+# a date the user never stated (strengthening corruption) and losing the compound object.
+# unregistered seasonal compounds parse correctly (`ハロウィンプレゼント…` verified), so mask the
+# leading クリスマス with a sentinel the time pattern cannot match, parse, then restore.
+# に/は-marked uses are unambiguous time readings — the compound follow set never starts with one
+XMAS_COMPOUND_RE = re.compile(r"^クリスマス(?=プレゼント|ケーキ|ツリー|カード|パーティ|ソング|マーケット|リース|オーナメント|ディナー|デート|キャロル|チキン)")
+XMAS_SENTINEL = "\x00" * len("クリスマス")
+
+
 def parse_event_write(content):
+    if XMAS_COMPOUND_RE.match(content.strip()):
+        stripped_xmas = content.strip()
+        result = parse_event_write_core(XMAS_SENTINEL + stripped_xmas[len("クリスマス"):])
+        if result is None:
+            return None
+        restored = tuple(
+            item.replace(XMAS_SENTINEL, "クリスマス") if isinstance(item, str) else item
+            for item in result
+        )
+        return restored
+    return parse_event_write_core(content)
+
+
+def parse_event_write_core(content):
     # scramble guard (#1503): `週末にそば食べた` mis-segmented hiragana-object frames fused the
     # time word INTO the verb (`先週そばを末に食べた`) or stranded it after the object
     # (`そばを月末に食べた`) — write-ack lying garbage. the invariant: a time word never

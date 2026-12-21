@@ -3,7 +3,7 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## arc: meta-conversation/calendar/seasonal closure(#1497-#1511、2026-12-21)
+## arc: meta-conversation/calendar/seasonal closure(#1497-#1512、2026-12-21)
 
 scan 1289-1316に基づく4系統のclosure:
 
@@ -16,6 +16,7 @@ scan 1289-1316に基づく4系統のclosure:
 **seasonal closure(#1507-#1510)**: クリスマス/イブ registration(大晦日pattern——backward year inference`361日前`正解)+canonicalized-holiday verification(pre-existing uniform class)+query-side time+に strip+bare-週末 query resolution(`週末何した？`開通)。
 
 **month arc backlog**: year/month-scope inventory集約(`今年何した？`)、bare month登録、wh-inventory by month——coverage級。#1511でmonth-fusion junk topic(`12月そば`)はguard済み。
+- #1512 christmas-compound guard: `クリスマスプレゼント/ケーキ/ツリー`等のlexicalized compoundがtime extractionでstrengthening corruption化していたのをsentinel mask parseでclosure。query側exact verification parityは深arc backlog(scan 1318で正月/年末compoundにも同class横展開確認——#1513候補)
 
 bools 2411+、全battery FULL GREEN(環境baseline false 4のみ)、parse速度0.4-4.8ms CPU実用性維持。
 

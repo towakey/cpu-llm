@@ -15885,7 +15885,7 @@ game1511_guard = srv.parse_event_write("12月そば食べた")
 game1511_keep = srv.parse_event_write("12月にそば食べた")
 game1511_ok = all((
     game1511_guard is None,
-    game1511_keep == ("そば", "そばを12月に食べた"),
+    game1511_keep == ("そば", "12月にそばを食べた"),
 ))
 
 game1512_compound = srv.parse_event_write("クリスマスプレゼントをもらった")
@@ -15981,7 +15981,7 @@ import copy as _copy1522
 game1522_saved = _copy1522.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
 post("3月に映画を見た")
-game1522_range = next((v for k, v in srv.experience_index.get("__ranges__", {}).items() if "3月に見た" in k), None)
+game1522_range = next((v for k, v in srv.experience_index.get("__ranges__", {}).items() if "3月に" in k and "見た" in k), None)
 game1522_year = post("今年映画を見た？")
 game1522_inv = post("今年何した？")
 srv.experience_index.clear()
@@ -16072,6 +16072,40 @@ game1527_ok = all((
 ))
 srv.experience_index.clear()
 srv.experience_index.update(game1527_saved)
+
+import copy as _copy1528
+game1528_saved = _copy1528.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+game1528_w = srv.parse_event_write("1月に旅行に行く予定")
+game1528_fusion = srv.parse_event_write("12月そば食べた")
+game1528_matsuri = srv.parse_event_write("月末払った")
+post("1月に旅行に行く予定")
+game1528_v = post("1月に旅行に行く？")
+game1528_inv = post("1月に何する？")
+game1528_ok = all((
+    game1528_w is not None and game1528_w[0] == "旅行",
+    game1528_fusion is None,
+    game1528_matsuri is None,
+    "旅行" in game1528_v,
+    "旅行" in game1528_inv,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1528_saved)
+
+import copy as _copy1529
+game1529_saved = _copy1529.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("1月に旅行に行く予定")
+game1529_plan_inv = post("1月の予定は？")
+import datetime as _dt1529
+_other_m = (_dt1529.date.today().month + 5) % 12 + 1
+game1529_other = post(str(_other_m) + "月の予定は？")
+game1529_ok = all((
+    "旅行" in game1529_plan_inv,
+    "旅行" not in game1529_other,
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1529_saved)
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -27874,6 +27908,8 @@ result = {
     "game1525_span_paths_completion_ok": game1525_ok,
     "game1526_month_listing_inventory_ok": game1526_ok,
     "game1527_month_food_multi_inventory_ok": game1527_ok,
+    "game1528_month_plan_registration_ok": game1528_ok,
+    "game1529_month_plan_inventory_ok": game1529_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

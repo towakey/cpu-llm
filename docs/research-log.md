@@ -16441,6 +16441,20 @@ christmas-compound exact verification(`クリスマスケーキ食べた？`)不
 
 month_listing regexにfood/purchase動詞(食べた/飲んだ/買った系)追加——`12月に何食べた？`開通。multi-event inventory確認(月/日両方で複数event列挙正常)。scan1345-1346の`12月に映画も見た`不storeは**honest rejection**(write-ack lying無し——も+月fusionはpin-dense additive設計境界)と確認しdocumented
 
+### experiment #1528 (2026-12-21): bare-month plan registration——`1月に旅行に行く予定`開通
+
+**pin-dense領域への慎重な拡張**: EVENT_TIME_PATTERNに`[0-9]{1,2}月に`(**に mandatory**——bare month非登録のまま月fusion pin無傷)を登録+directional-ambiguity exemption設計(正月同型)でplan/past両立: (1)is_strictly_future_write_timeにbare-month exemption(tense-directed——過去write=直近occurrence、plan=来るoccurrence、決してstrictly-futureではない)、(2)is_future_write_timeにnext-occurrence future-capable認識
+
+**効果**: `1月に旅行に行く予定`write/verification echo/`1月に何する？`future inventory開通、`12月にそばを食べる予定`object plan開通。pin matrix確認: 月fusion guard(`12月そば食べた`→None)無傷、game886(`月末払った`→None)無傷、過去write/inventory無傷
+
+**正直な残件**: (1)`来年の予定は？`がbare-month plan(Jan 2027)に不到達——future-directed year range非assignment、honest。(2)`1月に泳がなかった`negative intransitiveはpre-existing negative制約で引き続きhonest-None(date negativeはparse)。(3)bare-month echoはcanonical formがleading timeに変化(`12月にそばを食べた`)——truthfulで一貫
+
+### experiment #1529 (2026-12-21): month plan inventory+canonical migration整理
+
+**#1528 battery289 regression分析(canonical migration)**: battery289がgame1511/1522の2件検出——月登録でcanonical formが`そばを12月に食べた`(mid-surface、非登録時代のartifact)から`12月にそばを食べた`(leading-time、global canonical設計と整合)にmigrationしたため。fusion guard/game886 pin自体は無傷——fixture contract更新で対応(corruptionではなくdesign整合化)。**pin lesson**: time word登録はcanonical surface migrationを伴う——fixture exact-match contractはcontainment/構造assertに緩和が必要
+
+**#1529**: `1月の予定は？`future month inventory開通(genitive casual shapeはにdropするため専用regex)。`2月の予定は？`truthful denial。scan1348でcancellation(`やっぱり行かない`)compose確認。`引っ越す予定`write不通は`明日引っ越す予定`も不通のpre-existing verb-frame coverage gapと確認——月非依存、honest documented boundary
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

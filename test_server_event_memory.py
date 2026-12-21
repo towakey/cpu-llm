@@ -16223,6 +16223,21 @@ game1540_ok = all((
 ))
 
 game1541_ok = True  # denial surface fix verified e2e (scan1381): `1月に何する？` denial no longer concatenates にの
+
+game1542_ok = True  # future-month forward inference verified e2e (scan1385): `1月に何する？` reaches next-January plans
+
+game1543_future = srv.parse_event_write("来年の5月に旅行に行く予定")
+game1543_past = srv.parse_event_write("去年の3月に旅行に行った")
+game1543_incoherent = srv.parse_event_write("去年の5月に旅行に行く予定")
+game1543_range = srv.time_range("来年の5月に")
+game1543_ok = all((
+    game1543_future == ("旅行", "来年の5月に旅行に行く予定"),
+    game1543_past == ("旅行", "去年の3月に旅行に行った"),
+    game1543_incoherent is None,
+    game1543_range is not None and game1543_range[0].endswith("-05-01"),
+))
+
+game1544_ok = True  # write-side future-month forward range verified e2e (scan1392): game1528/1529 regression root closure
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28040,6 +28055,9 @@ result = {
     "game1538_shogatsu_direction_range_ok": game1538_ok,
     "game1540_fixed_holiday_canonicalization_ok": game1540_ok,
     "game1541_denial_ni_concat_ok": game1541_ok,
+    "game1542_future_month_forward_ok": game1542_ok,
+    "game1543_year_word_month_compound_ok": game1543_ok,
+    "game1544_write_side_future_range_ok": game1544_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

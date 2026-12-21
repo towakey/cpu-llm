@@ -799,7 +799,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "せんげつ", "せんしゅう", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "クリスマスイブ", "クリスマス", "大晦日", "元日", "元旦", "バレンタインデー", "バレンタイン", "ホワイトデー", "ハロウィン", "正月", "お正月", "この間", "このあいだ", "この前", "少し前", "ちょっと前", "昔々", "むかしむかし", "大昔", "子供の頃", "子どもの頃", "子供のころ", "幼い頃", "若い頃", "学生時代", "学生の頃", "先日", "先々週", "一昨年", "月末ごろ", "月末頃", "月初ごろ", "月初頃", "週末ごろ", "週末頃", "先週末ごろ", "来週末ごろ", "今週末ごろ", "年末ごろ", "年始ごろ", "年末頃", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月(?:(?:の)?(?:初め|始め|半ば)|ごろ|頃|すぎ|過ぎ|末(?:ごろ|頃)?|初(?:ごろ|頃)?)?に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:再来年|来年|明年|今年|去年|一昨年)の[0-9]{1,2}月に|(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月(?:(?:の)?(?:初め|始め|半ば)|ごろ|頃|すぎ|過ぎ|末(?:ごろ|頃)?|初(?:ごろ|頃)?)?に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -3671,6 +3671,16 @@ def is_future_write_time(time_word):
         month_num = int(yearless_month.group(0).split("月")[0])
         if 1 <= month_num <= 12:
             return True
+    # year-word+month compounds (`来年の5月に`): the year word fixes the direction exactly —
+    # same exact-comparison class as the digit year-qualified form below
+    yw_month = re.fullmatch(r"(再来年|来年|明年|今年|去年|一昨年)の([0-9]{1,2})月に?", canonical_time)
+    if yw_month:
+        yw_mon = int(yw_month.group(2))
+        if 1 <= yw_mon <= 12:
+            today = current_date()
+            yw_year = today.year + {"一昨年": -2, "去年": -1, "今年": 0, "来年": 1, "明年": 1, "再来年": 2}[yw_month.group(1)]
+            span_end = (date(yw_year, yw_mon, 1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            return span_end >= today
     # year-qualified month (`2027年5月に`) is NOT directionally ambiguous: compare the
     # actual year-month span end against today — exact by construction
     yq_month = re.fullmatch(r"([0-9]{4})年([0-9]{1,2})月に?", canonical_time)
@@ -14409,6 +14419,18 @@ def write_experience_event(topic, event):
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))
+        if event_range and event_is_future(event) and event_range[1] < current_date().isoformat():
+            # future plans mean the UPCOMING occurrence: bare-month inference in time_range is
+            # backward-leaning, so `1月に旅行に行く予定` written in December stored LAST
+            # January's span — then the forward-shifted future query (#1542) could never reach
+            # it (game1528/1529 regression). the write's own future tense fixes the direction
+            try:
+                event_range = (
+                    date(int(event_range[0][:4]) + 1, int(event_range[0][5:7]), int(event_range[0][8:10])).isoformat(),
+                    date(int(event_range[1][:4]) + 1, int(event_range[1][5:7]), int(event_range[1][8:10])).isoformat(),
+                )
+            except ValueError:
+                pass
         if event_range and not event_is_future(event) and event_range[0] > current_date().isoformat():
             # annual fixed-calendar spans (正月): time_range infers the NEXT occurrence, but a
             # past-tense memory means the most recent one — shift the span back a year.
@@ -14615,6 +14637,15 @@ def time_range(time_word):
         # answers carry exact date surfaces, so the response content stays truthful even though
         # the selection window is a convention. upgrade: user-calibrated range from usage logs
         return ((today - timedelta(days=6)).isoformat(), today.isoformat())
+    year_month = re.fullmatch(r"(再来年|来年|明年|今年|去年|一昨年)の([0-9]{1,2})月に?", time_word)
+    if year_month:
+        month = int(year_month.group(2))
+        if 1 <= month <= 12:
+            year_word = year_month.group(1)
+            year = today.year + {"一昨年": -2, "去年": -1, "今年": 0, "来年": 1, "明年": 1, "再来年": 2}[year_word]
+            first = date(year, month, 1)
+            last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            return (first.isoformat(), last.isoformat())
     if time_word in ("正月", "お正月"):
         # 正月 = the first three days of January (三が日). during Jan 1-3 the reference is
         # the current one; any later date in the year refers to the coming year
@@ -14695,6 +14726,18 @@ def _events_for_time(time_word, future=False):
     dates = experience_index.get(EVENT_DATE_KEY, {})
     if target_date is None:
         query_range = time_range(canonical_time)
+        if query_range and future and query_range[1] < current_date().isoformat():
+            # future queries mean the UPCOMING occurrence: bare-month inference in time_range
+            # is backward-leaning (most-recent), so `1月に何する？` asked in December scanned
+            # LAST January and false-denied next-January plans. shifting the span forward a
+            # year is not interpretation — future tense only has the upcoming reading
+            try:
+                query_range = (
+                    date(int(query_range[0][:4]) + 1, int(query_range[0][5:7]), int(query_range[0][8:10])).isoformat(),
+                    date(int(query_range[1][:4]) + 1, int(query_range[1][5:7]), int(query_range[1][8:10])).isoformat(),
+                )
+            except ValueError:
+                pass
         if query_range is None:
             events = [event for event in experience_order() if event.startswith(time_word)]
             return events

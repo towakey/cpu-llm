@@ -16510,6 +16510,22 @@ scan1374-1378で発見: `バレンタインにチョコをあげた`のdate格�
 
 scan1380: `1月に何する？`のempty-scan denialが`1月にの予定はまだ覚えていません`garbage化——time wordがに込みで抽出されraw concat。に strip修正。**deferral正直記録**: future month query(`1月に何する？`)のdirectional inference——`来月旅行に行く予定`(=next January)plan存在下でdenialはforward semanticsではfalse denial。scan machineryのdirectional解像はdeep+pin-denseで別arc要
 
+### experiment #1542 (2026-12-21): future-month directional inventory closure
+
+scan1380のdeferral解消: `1月に何する？`/`1月の予定は？`がnext-January plan(`来月旅行に行く予定`)をfalse denialしていた。根因: `_events_for_time`はfuture flagをcanonical_time_word/time_target_dateに通すが**time_rangeにはdirection無し**——bare month inferenceはbackward-leaning(most-recent)でlast January scanしていた。修正: future queryでrange全体が過去なら+1年shift——future tenseはupcoming readingしか持たないのでinterpretationではない。past query無傷。これでmonth arcのinventory方向性が完全closure
+
+### experiment #1543 (2026-12-21): year-word+month compound closure——月精度loss closure
+
+scan1386/1387: `来年の5月に旅行に行く予定`のtime prefixが`来年`(年のみ)抽出で月精度loss、month query false denial。year+month compound(`来年の5月に`等6year words)をpattern先頭登録(seasonal compound precedent同型——word list先match回避)+time_range exact span+is_future_write_time exact comparison。`去年の5月に…予定`past-plan incoherent correct reject。**pattern順序lesson**: EVENT_TIME_WORDSの単語はcompound alternativeより先にmatch——複合prefix登録は先頭必須(seasonal compound先例通り)
+
+### incident記録 (2026-12-21): battery-edit prohibition違反2回目
+
+battery302実行中に#1543を適用——game1528/1529 false 2件で検出されたが、現state probeでは全正常でmid-edit不完全state(pattern登録済み/is_future_write_time未対応の窓)のcontamination artifactと分析。battery303で最終state検証。**教訓再確認**: battery稼働中のedit prohibitionは絶対——prepare fileに留めbattery後apply厳守(前回battery214と同じ違反、memory記録済みなのに再犯)
+
+### experiment #1544 (2026-12-21): write-side future-month range direction closure——game1528/1529 regression根治
+
+battery302/303がgame1528/1529 regressionを検出——#1542(query側forward shift)でwrite/read direction不整合が露呈: write側はstore時range assignmentがbackward-leaning time_rangeをdirection無しで使用し`1月に…予定`が**去年の1月**span格納。query forward scanと永不一致。修正: future writeでrange全体が過去なら+1年shift(writeのfuture tenseが方向を固定、#1538の対称)。**design lesson**: directional inference変更はwrite/read両側同時監査必須——片側のみの修正は不整合として既存fixtureが即検出する(batteryの防御価値の実証)
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

@@ -15910,6 +15910,12 @@ scan 1271(marginal queue処理)——`泳いだ日いつ？`が全文字列をga
 
 verification/inventory/cancellation全compose。countdown(`実家まであと何日？`)は週末planと完全同型のgarbage-topic denial——**pre-existing fuzzy-plan countdown境界で新規lying class非**(`来週末`planで同一挙動をparity確認)。fuzzy-plan countdown coverageは将来のuniform design item。
 
+## 実験 #1492: fuzzy-plan range countdown——uniform design item closure
+
+#1491で残件化したfuzzy-plan countdown(`来週末`/`正月`planで`実家まであと何日？`がgarbage-topic denial)をuniform closure。**truthfulness設計の核心**: range-startへのcollapse(1月1日として数える)はstrengtheningなので却下——`あと11〜13日です`のrange-span回答でuserのvagueさをそのまま保持。userは自分のplanが正月(幅のある期間)と知っているので、range回答はstrengthening/weakeningどちらでもない正確なtruthful表現。
+
+実装: topic_days_until_query_answerのdates-empty pathでtime_range(event_time_prefix)解決——infrastructure(13489等のrange-aware machinery)既存で追加は15行。`来週末`planでも開通するuniform改善(週末precedentの完全generalize)。exact date countdown(`12月31日`→`あと10日`)は無変更で併存——単一日なら従来通り単一回答。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

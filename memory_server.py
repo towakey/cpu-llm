@@ -2799,6 +2799,21 @@ def topic_days_until_query_answer(content):
     future_events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and event_is_future(event) and topic in event]
     dates = sorted({d for event in future_events for d in stored_event_dates(event) if d > current_date().isoformat()})
     if not dates:
+        # fuzzy-range plans (`来週末`/`正月`): exact dates are unknowable by design, but the
+        # range itself is truthful information — answering with the span (`あと5〜6日です`)
+        # preserves the user's own vagueness instead of collapsing it or denying the plan
+        spans = set()
+        for event in future_events:
+            prefix = event_time_prefix(event)
+            rng = time_range(prefix) if prefix else None
+            if rng and rng[1] >= current_date().isoformat():
+                spans.add(rng)
+        if spans:
+            starts = min((date.fromisoformat(r[0]) - current_date()).days for r in spans)
+            ends = max((date.fromisoformat(r[1]) - current_date()).days for r in spans)
+            if starts == ends:
+                return topic + "まであと" + str(starts) + "日です。"
+            return topic + "まであと" + str(starts) + "〜" + str(ends) + "日です。"
         # fact-valued annual recurrence (`誕生日まであと何日？`): birthday/anniversary facts
         # carry month-day values — the next occurrence is pure arithmetic over a stored fact,
         # truthful by construction (#1482). digits normalized before the parse

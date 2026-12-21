@@ -15618,6 +15618,29 @@ game1491_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1491_saved)
 
+import copy as _copy1492
+game1492_saved = _copy1492.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+from datetime import date as _date1492, timedelta as _td1492
+post("正月に実家に帰る予定")
+game1492_sg = post("実家まであと何日？")
+_today1492 = _date1492.today()
+_sgyear1492 = _today1492.year if (_today1492.month == 1 and _today1492.day <= 3) else _today1492.year + 1
+_start1492 = (_date1492(_sgyear1492, 1, 1) - _today1492).days
+_end1492 = (_date1492(_sgyear1492, 1, 3) - _today1492).days
+game1492_exact = post("実家まであと何日ぐらい？")
+srv.experience_index.clear()
+_f1492 = _today1492 + _td1492(days=10)
+post(f"{_f1492.month}月{_f1492.day}日実家に帰る予定")
+game1492_dt = post("実家まであと何日？")
+game1492_ok = all((
+    game1492_sg == f"実家まであと{_start1492}〜{_end1492}日です。",
+    game1492_exact == f"実家まであと{_start1492}〜{_end1492}日です。",
+    game1492_dt == "実家まであと10日です。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1492_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27386,6 +27409,7 @@ result = {
     "game1489_countdown_variants_ok": game1489_ok,
     "game1490_day_when_query_ok": game1490_ok,
     "game1491_shogatsu_plan_ok": game1491_ok,
+    "game1492_range_countdown_ok": game1492_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

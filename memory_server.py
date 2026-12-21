@@ -2342,7 +2342,7 @@ def normalize_event_text(content):
     # continuation interjections strip iteratively: `そうそう、あと犬の散歩をした` stacks them.
     # comma required for あと/そうだ/そうそう: bare あと is a time word (`あとで見る` = later)
     for _ in range(3):
-        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|それと|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
+        stripped = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|それで|そのあと|その後|実は|本当は|ほんとは|正直|じゃあ|でも|だって|だからこそ|だから|それなら|それと|おかげで|おかげさまで|せいで|ごめん(?=[、，])|あ[、，]|あの[、ー]|あのさ[、，]|あのね[、，]|えーっと[、]?|えっと[、]?|えーと[、]?|えー[、]?|うーん[、]?|うん[、，]|ええ[、，])[、]?", "", text)
         # reconsideration/assertion openers (`やっぱり映画を見た`/`確かに映画を見た`): discourse-level,
         # memory-irrelevant — but desire/nakya pins keep them verbatim in the surface (game855),
         # so strip only for non-desire shapes
@@ -9746,7 +9746,7 @@ def replacement_correction(negative_match, positive_text):
     return "replace", negative_match.group("topic"), old_event, positive_topic, positive_event, target_date
 
 
-MEMORY_INVENTORY_QUERY_RE = re.compile(r"^(?:(?:何を|なにを)(?:覚えて|おぼえて)(?:る|いる|います)(?:か)?[？?]?|覚えていることを教えて[。]?|記憶を全部教えて[。]?|何を記憶してる[？?]?)$")
+MEMORY_INVENTORY_QUERY_RE = re.compile(r"^(?:(?:何を?|なにを?)(?:覚えて|おぼえて)(?:る|いる|います)(?:か)?[？?]?|覚えていることを教えて[。]?|記憶を全部教えて[。]?|何を記憶してる[？?]?)$")
 
 
 def memory_inventory_answer():

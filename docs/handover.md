@@ -3,6 +3,16 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#408)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## 2026-12-21 arc2 (#1491-#1495): fuzzy-range computation query完結
+
+- #1491 正月 verbatim fuzzy plan——time_range三が日+future classification+directional ambiguity exemption(bare weekday同型)。surfaceはverbatim、strengthening無し
+- #1492 fuzzy-plan range countdown——`実家まであと11〜13日です`range-span回答(vagueness保持、collapseはstrengtheningで却下)
+- #1493 fuzzy-past range days-since mirror——`1〜2日ぶりです`。inherently-past words のみscope
+- #1494 fuzzy-range weekday span——`金曜〜日曜日です`。computation query家族(countdown/days-since/weekday)のfuzzy-range対応完結、全てrange-span truthful design統一
+- #1495 ultra-casual contraction`泳いだん？`rewrite
+
+設計検証: hedged入力(気がする/かも等)は全honest-None——strengthening拒否の正しいtruthful動作。残defer: 年末/年始bare plan(pin-dense)、ごろ-family range(range恣意性でtruthful精度劣化)、copula companion(#1419 pinned)、backward year inference(正月past days-since)
+
 ## 2026-12-21 arc (#1484-#1490): 年末seasonal+marginal queue closure
 
 - #1485 正月/お正月 EVENT_TIME_WORDS登録——`正月に実家に帰った`truthful verbatim開通。**重要設計判断**: `正月→1月1日`resolutionはstrengthening(user発言より強い主張)でtruthful echo違反——canonicalization全revert。fuzzy timeはverbatim保持が設計(週末precedent)。game559 holiday pin flip——stripの目的はgarbage防止で手段に過ぎず、registrationは厳密に上位のtruthful実現

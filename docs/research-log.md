@@ -15936,6 +15936,14 @@ scan 1280——casual question particle variants 9形中8形正解、`泳いだ�
 
 修正: query rewrite`Xたん/Xだん？`のん strip——noun safetyは`た/だ-before-ん`要件で担保(爆弾/簡単等の名詞尾はマッチしない)。
 
+## scan 1278-1285統合記録: typo/dialect/slang/casual/sequential/choice/hedge——全honest境界、hedge処理はtruthful設計の正しい検証
+
+重要な設計検証: hedged/uncertain入力(`泳いだ気がする`/`と思う`/`はず`/`かも`/`もしかして`/`ような`)が全てhonest-None——**不確実な発言を確実なeventとして記録するとstrengthening violationになるため、拒否は正しいtruthful動作**。truthful echo architectureの核心設計が入力側でも機能している実証。`確か昨日泳いだ`はcertainty assertなのでstrip+格納が正しい対称性。
+
+統合simulation(scan 1283): 正月plan+range countdown+range weekday+amount+object+genitive arrangement+count+days-since全compose。copula companion訂正(`いや、父とだった`)は#1419 pinned honest-noop境界(object eventへの copula substitutionは corruption防止で意図的reject)——bare形`いや、父と`は開通済みで代替あり。
+
+性能再検証(100 events、正月/range混合): write 12.2ms、query 5-7.3ms——range machinery追加後もCPU実用性維持。
+
 ## scan 1275-1277+評価記録: particle/contraction/narrative/freestyle vein——全honest境界
 
 scan 1275(終助詞よ/わ/ぜ/の/なあ/んだ): 全てstrip開通、`泳いちゃったよ`/`んだった`はhonest-None。scan 1276(frequency counting): `何回`系はlisting回答(truthful、count明示計算はdesign item)、`泳いだ回数は？`/ordinal検証はhonest境界。scan 1277(very casual): `昨日泳いだー`長音開通、`ちょっと泳いでくるね`intent announcementは深いdesign gap(近未来intent frame必要)。

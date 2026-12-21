@@ -15568,6 +15568,22 @@ game1488_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1488_saved)
 
+import copy as _copy1489
+game1489_saved = _copy1489.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+from datetime import date as _date1489, timedelta as _td1489
+_future1489 = _date1489.today() + _td1489(days=10)
+post(f"{_future1489.month}月{_future1489.day}日実家に帰る予定")
+game1489_ok = all((
+    post("実家まであと何日？") == "実家まであと10日です。",
+    post("実家まであと何日ぐらい？") == "実家まであと10日です。",
+    post("実家まであと何日くらい？") == "実家まであと10日です。",
+    post("実家まであとどれくらい？") == "実家まであと10日です。",
+    post("実家まであとどのくらい？") == "実家まであと10日です。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1489_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27333,6 +27349,7 @@ result = {
     "game1486_genitive_arrange_guard_ok": game1486_ok,
     "game1487_amount_genitive_ok": game1487_ok,
     "game1488_vague_time_redating_ok": game1488_ok,
+    "game1489_countdown_variants_ok": game1489_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

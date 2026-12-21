@@ -2784,7 +2784,7 @@ def weekend_date_query_answer(content):
 DAYS_UNTIL_QUERY_RE = re.compile(r"^(?:(?P<target>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:まで)?あと何日|あと何日で(?P<target2>週末|今週末|来週末|(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日))(?:ですか)?[?？]?$")
 
 
-TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと何日(?:ですか)?[?？]?$")
+TOPIC_DAYS_UNTIL_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は)?(?:まで)?あと(?:何日(?:ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)(?:ですか)?[?？]?$")
 def topic_days_until_query_answer(content):
     # memory-led countdown (`旅行まであと何日？`): the explicit-date variant is pure calendar
     # arithmetic; this variant resolves the target date from a future plan memory first —

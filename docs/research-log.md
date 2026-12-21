@@ -15887,6 +15887,14 @@ scan 1267発見——`正月に実家に帰った`+`いや、おととい帰っ�
 
 修正: 両arm`==1`→`<=1`——zero-date eventはambiguous instanceが存在しないためredatingは一意。`正月`+redateで原本撤回・destination保持のsingle memory`2日前実家に帰った`に収束、`昨日`baselineと完全一致。timeless event(`泳いだ`+`いや、おととい`)も開通するbonus——exactly-one candidate gateが一意性を保証。
 
+## 実験 #1489: countdown query variant closure
+
+marginal queue処理——`Xまであと何日ぐらい？`/`くらい`/`どれくらい`/`どのくらい` variantが全てhonest can't-answerだった(countdown regexは`あと何日` strict)。memory-led countdown家族の自然variantで、approximate suffixは会話で高頻度。
+
+修正: TOPIC_DAYS_UNTIL_QUERY_REの`何日`を`(何日(ぐらい|くらい)?|どれくらい|どのくらい|どのぐらい)`に拡張——additive widening、computation query本体無変更。resolvable plan(12月31日等)で全variantが正確な日数計算、no-memory honest can't-answer維持。fuzzy plan(来週末)はdate unresolvableでcan't-answerが正しい設計と確認(probeの教訓——initial testはfuzzy planで全failに見えたが、それは正しいhonest動作だった)。
+
+残gap: `Xまで何日？`のあと-drop形——`何日`は多義(何日=どの日)でambiguity risk、skip。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

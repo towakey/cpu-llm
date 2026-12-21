@@ -3,6 +3,21 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1570)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## arc: plan redating correction closure(#1571-#1574、2026-12-21深夜)
+
+**plan訂正corruption matrix(scan1494-1497発見)のほぼ完結**: 
+- #1571 explicit予定marker recognition——`いや、来週映画を見る予定`がcorrection非認識で独立write化していたのをplan_in_body末尾予定stripでclosure、object-change/companion連鎖開通
+- #1572 に-residue 2層修正——time extraction残渣`に`のfragment regex破壊とdigit-date prefix`に`含有のcanonical不一致。range語(正月)/digit date targetで原本retire+object継承+canonical surface
+- #1574 restatement redating——input adjunct=plan自身のadjunct同一ならrestatementと判定しpure redating。無関係入力/別plan/destination実変更のnon-interference全確認
+
+**残residual(真の曖昧性forkでdefer)**: quantity無言及形(`明日2時間泳ぐ予定`+`いや、来週泳ぐ予定`)——quantity removalかredatingか区別不能、conservative coexistence維持
+
+**#1573 weekday countdown**: `金曜日まであと何日？`next-occurrence arithmetic
+
+**年末年始simulation全検証**: 大晦日当日/元日/leap day(2028-02-29)のcountdown/write/echo/inventory/year-aware validation全compose。chain訂正(redating×2→cancellation)全compose
+
+bools 2473、全battery FULL GREEN、fallback audit 0/36 battery gate稼働中
+
 ## arc: malformed-input validation + calendar computation closure(#1562-#1570、2026-12-21夜)
 
 **malformed-input validation系列(#1562-#1564, #1566, #1570)**: write-ack lying prevention guard群——月1-12/doubledの/day-of-month validity(leap-aware)/hour 0-23/bare day 1-31/`だ`-euphony reduplicated verb(泳いだ泳いだ)/year-aware leap validation(2025年2月29日はnonexistentでreject)。全て「意味を持たない日付のverbatim storeはdateless noise memory化」の同class

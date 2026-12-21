@@ -15942,6 +15942,12 @@ scan 1280——casual question particle variants 9形中8形正解、`泳いだ�
 
 残gap: `実家いつぶり？`の-なし形はpre-existing regex shape(require`の`)で別件。大晦日はcanonical exact date machineryで既に解決済みのため対象外。
 
+## 実験 #1497: discourse confirmation re-echo(`本当？`/`マジ？`)
+
+scan 1289発見——`本当？`/`マジ？`がgarbage topic`本当についてはまだ知りません`nonsense denial(memory即座に存在するのに)。discourse confirmationは会話で最高頻度のreaction。
+
+実装: confirmation_query_answer——write-adjacent memoryを`はい。X。`でre-echo。truthful confirmationはmemoryの再確認そのもの。negative event除外、plan surfaceは逐語(予定 suffix不要——初版double-予定bugをprobe検出修正)。no-adjacency fallbackは現状garbage denial残留(marginal、記録のみ)。
+
 ## scan 1288: 年末登録の試行とrevert——range恣意性の判断確認
 
 正月成功パターンの年末適用を試行したが全revert——**range恣意性のtruthful精度問題は本物**: 正月は三が日(Jan1-3)の文化的固定rangeがdefensibleだが、年末に同等の固定rangeは無い(12/25-31?28-31?——選択が恣意)。range無し登録はplan開通に無意味(classification machineryがrange依存)で、behavior churnのみ発生。defer判断の正しさを実証確認。過去形はgenericに-formで既coverage(`年末に実家に帰った`動作)——残gapはplanのみで、truthful精度を犠牲にする価値は無い。

@@ -15697,6 +15697,19 @@ game1496_ok = all((
 srv.experience_index.clear()
 srv.experience_index.update(game1496_saved)
 
+import copy as _copy1497
+game1497_saved = _copy1497.deepcopy(dict(srv.experience_index))
+srv.experience_index.clear()
+post("昨日泳いだ")
+game1497_h = post("本当？")
+game1497_m = post("マジ？")
+game1497_ok = all((
+    game1497_h == "はい。昨日泳いだ。",
+    game1497_m == "はい。昨日泳いだ。",
+))
+srv.experience_index.clear()
+srv.experience_index.update(game1497_saved)
+
 game1228_ok = all((
     game1228_results[0] == {},
     game1228_results[1] == {},
@@ -27470,6 +27483,7 @@ result = {
     "game1494_range_weekday_ok": game1494_ok,
     "game1495_casual_n_query_ok": game1495_ok,
     "game1496_backward_shogatsu_buri_ok": game1496_ok,
+    "game1497_confirmation_echo_ok": game1497_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

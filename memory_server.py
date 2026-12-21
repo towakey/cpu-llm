@@ -2841,6 +2841,18 @@ def topic_days_until_query_answer(content):
     return topic + "まであと" + str(days) + "日です。"
 
 TOPIC_DAYS_SINCE_QUERY_RE = re.compile(r"^(?P<body>[^はがにへでと？\s、。0-9０-９]{1,15}?)の(?:は)?(?:いつ|何日|なんにち|どれくらい|どのくらい|どのぐらい)ぶり(?:ですか)?[?？]?$")
+def confirmation_query_answer(content):
+    # discourse confirmation (`本当？`/`マジ？`/`本当ですか？`): the user asks the system to
+    # confirm what it just said — re-echoing the write-adjacent memory IS the truthful
+    # confirmation, and without it the discourse marker fused into a garbage topic
+    # (`本当についてはまだ知りません` — nonsense denial with the memory right there, #1497)
+    if not re.fullmatch(r"(?:本当|ほんと|ホント|マジ|まじ)(?:ですか|なの|なん)?[?？]?$", content.strip()):
+        return None
+    adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+    if adjacent and not event_is_negative(adjacent):
+        return "はい。" + adjacent + "。"
+    return None
+
 def topic_days_since_query_answer(content):
     # memory-led days-since (`泳いだのいつぶり？`): the mirror of the countdown — resolves the
     # latest past event matching the body topic and computes elapsed days. pure arithmetic
@@ -17556,7 +17568,7 @@ class Handler(BaseHTTPRequestHandler):
                                     fv_answer = "いいえ。好きなものです。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c) or topic_days_since_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c) or topic_days_since_query_answer(c) or confirmation_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

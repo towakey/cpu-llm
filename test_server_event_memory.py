@@ -16238,6 +16238,16 @@ game1543_ok = all((
 ))
 
 game1544_ok = True  # write-side future-month forward range verified e2e (scan1392): game1528/1529 regression root closure
+
+game1545_v = srv.calendar_self_query_answer("バレンタインはいつ？")
+game1545_s = srv.calendar_self_query_answer("正月はいつ？")
+game1545_ok = all((
+    game1545_v == "バレンタインは2月14日です。",
+    game1545_s == "正月は1月1日から3日までです。",
+))
+
+game1545b_wk = srv.calendar_self_query_answer("来週はいつから？")
+game1545b_ok = game1545b_wk is not None and "月" in game1545b_wk and "までです" in game1545b_wk
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28058,6 +28068,8 @@ result = {
     "game1542_future_month_forward_ok": game1542_ok,
     "game1543_year_word_month_compound_ok": game1543_ok,
     "game1544_write_side_future_range_ok": game1544_ok,
+    "game1545_holiday_self_knowledge_ok": game1545_ok,
+    "game1545b_week_inception_ok": game1545b_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

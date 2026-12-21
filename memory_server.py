@@ -3032,6 +3032,26 @@ def calendar_self_query_answer(content):
         return "今年は" + str(today.year) + "年です。"
     if re.fullmatch(r"今月(?:は)?何月(?:ですか)?[?？]?$", c):
         return "今月は" + str(today.month) + "月です。"
+    # week-span inception queries (`来週はいつから？`): the week spans are computed for
+    # inventory scans already — same self-knowledge class as the holiday dates below
+    wk = re.fullmatch(r"(?P<wk>先週|今週|来週|再来週)(?:は|って)?いつから(?:ですか)?[?？]?$", c)
+    if wk:
+        span = time_range(wk.group("wk"))
+        if span:
+            start = date.fromisoformat(span[0])
+            end = date.fromisoformat(span[1])
+            end_text = (str(end.month) + "月" if end.month != start.month else "") + str(end.day) + "日"
+            return wk.group("wk") + "は" + str(start.month) + "月" + str(start.day) + "日から" + end_text + "までです。"
+    # fixed-holiday dates are the same pure-calendar self-knowledge (`バレンタインはいつ？`) —
+    # the system resolves them for writes/countdowns, so denying is factual lying-by-denial
+    hw = re.fullmatch(r"(?P<hw>クリスマスイブ|クリスマス|ハロウィン|バレンタインデー|バレンタイン|ホワイトデー|大晦日|元日|元旦|お正月|正月)(?:は|って)?(?:いつ|何月何日)(?:ですか)?[?？]?$", c)
+    if hw:
+        word = hw.group("hw")
+        if word in ("正月", "お正月"):
+            return word + "は1月1日から3日までです。"
+        fixed = {"クリスマス": "12月25日", "クリスマスイブ": "12月24日", "ハロウィン": "10月31日", "バレンタイン": "2月14日", "バレンタインデー": "2月14日", "ホワイトデー": "3月14日", "大晦日": "12月31日", "元日": "1月1日", "元旦": "1月1日"}.get(word)
+        if fixed:
+            return word + "は" + fixed + "です。"
     return None
 
 

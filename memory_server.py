@@ -1339,6 +1339,11 @@ HIRAGANA_DROP_WO_TO_KANJI = {
     "うたう": "歌う", "うたいます": "歌います",
     "きく": "聞く", "ききます": "聞きます",
     "つくる": "作る", "つくります": "作ります",
+    "たべて": "食べて", "のんで": "飲んで", "よんで": "読んで", "みて": "見て",
+    "うたって": "歌って", "つくって": "作って",
+    "およいで": "泳いで", "はしって": "走って", "あるいて": "歩いて", "あそんで": "遊んで",
+    "ねた": "寝た", "おきた": "起きた", "はしった": "走った", "あるいた": "歩いた",
+    "およいだ": "泳いだ", "かえった": "帰った", "あそんだ": "遊んだ", "うたった": "歌った",
     "たべなかった": "食べなかった", "たべませんでした": "食べませんでした",
     "のまなかった": "飲まなかった", "のみませんでした": "飲みませんでした",
     "よまなかった": "読まなかった", "よみませんでした": "読みませんでした",
@@ -7526,12 +7531,34 @@ def _parse_event_write_impl(content):
         # verb base, reassemble in the same order (write-ack lying: kanji query false denial)
         # suffix replacement preserves the original quantity/adjunct order inside the
         # action (`母と2メートル買った`): split/reassembly reorders them and the correction
+        # machinery misaligns into double-quantity corruption (battery339/340 pins).
+        # iterative peel handles chain-fused actions (`食べてねた` parses through THIS frame
+        # with the whole chain as its action) — each verb layer canonicalizes independently
+        # suffix replacement preserves the original quantity/adjunct order inside the
+        # action (`母と2メートル買った`): split/reassembly reorders them and the correction
         # machinery misaligns into double-quantity corruption (battery339/340 pins)
         _qa, _qadj, qbase = split_event_action_quantity(match.group("action"))
         if qbase and match.group("action").endswith(qbase):
             canonical_action = match.group("action")[:-len(qbase)] + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
         else:
             canonical_action = HIRAGANA_DROP_WO_TO_KANJI.get(match.group("action"), match.group("action"))
+        # chain-fused actions (`たべてねた` parses through THIS frame with the whole chain as
+        # its action): the non-tail verbs are always te-forms, so replace te-form entries
+        # internally. conjugated godan forms (みました等) must NEVER replace internally —
+        # they collide with kanji-stem+hiragana-inflection mixed verbs (読みました → 読見ました
+        # corruption, battery343 month_has_book/bare_reduced_exact pins)
+        for hira, kanji in sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0])):
+            if hira.endswith(("て", "で")) and len(canonical_action) > len(hira):
+                canonical_action = canonical_action.replace(hira, kanji)
+        # chain tail verb (`食べてねた`): safe only at the te/で clause boundary — a tail
+        # table entry preceded by anything else may be a kanji-stem verb's own inflection
+        # (読みました is the STANDARD written form, not a chain)
+        for hira, kanji in sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0])):
+            if canonical_action.endswith(hira) and len(canonical_action) > len(hira):
+                tail_pos = len(canonical_action) - len(hira)
+                if canonical_action[tail_pos - 1] in ("て", "で"):
+                    canonical_action = canonical_action[:tail_pos] + kanji
+                    break
         event = canonical_time_word(match.group("time") or "") + clock_only_place(match) + surface_topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + quantity + canonical_action
         return topic, event
     if "を" not in normalized:

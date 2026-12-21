@@ -1,0 +1,20 @@
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+"POST /v1/chat/completions HTTP/1.1" 200 -
+{"certificate_week_exact": true, "certificate_weekend_exact": true, "certificate_month_unknown": true, "certificate_woless_week_exact": true, "certificate_woless_month_unknown": true, "week_has_movie": true, "week_has_sushi": true, "week_no_music": true, "week_no_book": true, "weekend_has_stage": true, "weekend_has_sushi": true, "weekend_no_movie": true, "weekend_no_music": true, "week_preserves_weekend_prefix": true, "current_weekend_has_exhibition": true, "current_weekend_no_music": true, "month_has_book": false, "month_no_sushi": true, "month_no_movie": true, "yesterday_has_music": true, "yesterday_no_movie": true, "yesterday_no_sushi": true}
+week: '先週映画を見ました\n先週末舞台を見た\n3日前寿司を食べました\n3日前証明書を書いた。' weekend: '先週末舞台を見た\n3日前寿司を食べました\n3日前証明書を書いた。' current_weekend: '今週末展覧会を見る予定。' month: '先月本を読見ました。' yesterday: '昨日音楽を聞いた\n証明書を書いた。'

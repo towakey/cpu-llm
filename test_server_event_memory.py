@@ -16289,6 +16289,40 @@ game1551_ok = all((
     game1551_range is None,
     game1551_incoherent is None,
 ))
+
+game1552_phrases = srv.compressed_event_phrases("映画", ["8月15日映画を見た", "2月10日映画を見た"])
+game1552_ok = all((
+    any("にに" not in phrase for phrase in game1552_phrases),
+    any("8月15日・2月10日に映画を見た" in phrase for phrase in game1552_phrases),
+))
+
+game1553_xmas = srv.parse_event_write("去年のクリスマスにケーキを食べた")
+game1553_valentine = srv.parse_event_write("一昨年のバレンタインにチョコをもらった")
+game1553_omisoka = srv.parse_event_write("来年の大晦日にそばを食べる予定")
+game1553_shogatsu = srv.parse_event_write("去年の正月に実家に帰った")
+game1553_gantan = srv.canonical_time_word("来年の元日")
+game1553_ok = all((
+    game1553_xmas == ("ケーキ", "2025年12月25日ケーキを食べた"),
+    game1553_valentine == ("チョコ", "2024年2月14日チョコをもらった"),
+    game1553_omisoka == ("そば", "2027年12月31日そばを食べる予定"),
+    game1553_shogatsu == ("実家", "去年の正月に実家に帰った"),
+    game1553_gantan == "2027年1月1日",
+))
+
+game1554_nextyear_month = srv.parse_event_write("来年の1月にケーキを食べた")
+game1554_future_digit = srv.parse_event_write("2027年5月1日にケーキを食べた")
+game1554_nextyear = srv.parse_event_write("来年ケーキを食べた")
+game1554_past_digit = srv.parse_event_write("2026年12月10日にケーキを食べた")
+game1554_bare_monthday = srv.parse_event_write("12月25日にケーキを食べた")
+game1554_plan = srv.parse_event_write("来年ケーキを食べる予定")
+game1554_ok = all((
+    game1554_nextyear_month is None,
+    game1554_future_digit is None,
+    game1554_nextyear is None,
+    game1554_past_digit == ("ケーキ", "2026年12月10日ケーキを食べた"),
+    game1554_bare_monthday == ("ケーキ", "12月25日ケーキを食べた"),
+    game1554_plan is not None and game1554_plan[0] == "ケーキ",
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1538_saved)
 
@@ -28117,6 +28151,9 @@ result = {
     "game1549_past_query_backward_shift_ok": game1549_ok,
     "game1550_countdown_variants_ok": game1550_ok,
     "game1551_holiday_negative_write_ok": game1551_ok,
+    "game1552_compressed_particle_ok": game1552_ok,
+    "game1553_year_holiday_compound_ok": game1553_ok,
+    "game1554_explicit_future_past_gate_ok": game1554_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -799,7 +799,7 @@ def is_correction(content):
 
 EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "せんげつ", "せんしゅう", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "クリスマスイブ", "クリスマス", "大晦日", "元日", "元旦", "バレンタインデー", "バレンタイン", "ホワイトデー", "ハロウィン", "正月", "お正月", "この間", "このあいだ", "この前", "少し前", "ちょっと前", "昔々", "むかしむかし", "大昔", "子供の頃", "子どもの頃", "子供のころ", "幼い頃", "若い頃", "学生時代", "学生の頃", "先日", "先々週", "一昨年", "月末ごろ", "月末頃", "月初ごろ", "月初頃", "週末ごろ", "週末頃", "先週末ごろ", "来週末ごろ", "今週末ごろ", "年末ごろ", "年始ごろ", "年末頃", "先週末", "先週", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月", "今週末", "今週", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
-EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?:再来年|来年|明年|今年|去年|一昨年)の[0-9]{1,2}月に|(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月(?:(?:の)?(?:初め|始め|半ば)|ごろ|頃|すぎ|過ぎ|末(?:ごろ|頃)?|初(?:ごろ|頃)?)?に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
+EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?:再来年|来年|明年|今年|去年|一昨年)の(?:クリスマスイブ|クリスマス|大晦日|元日|元旦|バレンタインデー|バレンタイン|ホワイトデー|ハロウィン)(?:に)?|(?:再来年|来年|明年|今年|去年|一昨年)の[0-9]{1,2}月に|(?:去年|今年|来年)の(?:春|夏|秋|冬)(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|[月火水木金土日]曜日?(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月(?:(?:の)?(?:初め|始め|半ば)|ごろ|頃|すぎ|過ぎ|末(?:ごろ|頃)?|初(?:ごろ|頃)?)?に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
 
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
@@ -2635,6 +2635,17 @@ def canonical_time_word(time_word, future=False):
         return "3月14日"
     if time_word == "ハロウィン":
         return "10月31日"
+    # year+holiday compounds resolve to exact calendar dates — the year word is explicit
+    # so there is no directional ambiguity, and the digit rewrite is uniform with the
+    # bare-holiday canonicalization above
+    year_holiday = re.fullmatch(r"(再来年|来年|明年|今年|去年|一昨年)の(クリスマスイブ|クリスマス|大晦日|元日|元旦|バレンタインデー|バレンタイン|ホワイトデー|ハロウィン)(?:に)?", time_word)
+    if year_holiday:
+        yh_year = current_date().year + {"一昨年": -2, "去年": -1, "今年": 0, "来年": 1, "明年": 1, "再来年": 2}[year_holiday.group(1)]
+        yh_dates = {"クリスマスイブ": (12, 24), "クリスマス": (12, 25), "大晦日": (12, 31),
+                    "元日": (1, 1), "元旦": (1, 1), "バレンタインデー": (2, 14), "バレンタイン": (2, 14),
+                    "ホワイトデー": (3, 14), "ハロウィン": (10, 31)}
+        yh_month, yh_day = yh_dates[year_holiday.group(2)]
+        return str(yh_year) + "年" + str(yh_month) + "月" + str(yh_day) + "日"
     if time_word in ("今晩", "今夜", "こんや", "今から"):
         return "今日"
     # hiragana orthographic variants of the week/month/year words — the same class as
@@ -3652,7 +3663,24 @@ def correction_action_matches(input_action, event_action):
 
 def is_future_time_word(time_word):
     canonical_time = canonical_time_word(time_word)
-    return canonical_time in ("明日", "明後日", "来週末", "来週", "来月", "再来週", "再来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time))
+    if canonical_time in ("明日", "明後日", "来週末", "来週", "来月", "再来週", "再来月") or bool(re.fullmatch(r"[0-9]+日後", canonical_time)) or bool(re.fullmatch(r"[0-9]+週間後", canonical_time)):
+        return True
+    # explicit-year forms are unambiguously future-directed when ahead: the explicit year
+    # leaves no directional ambiguity (unlike bare month-day, which past writes re-infer
+    # backward). covers full digit dates (incl. year+holiday canonical output), year+month
+    # compounds and explicit future year words — without this, past-tense writes like
+    # `来年の1月にケーキを食べた` / `2027年5月1日にケーキを食べた` were accepted tense lies
+    if canonical_time in ("来年", "明年", "再来年"):
+        return True
+    if re.fullmatch(r"(?:再来年|来年|明年)の[0-9]{1,2}月に?", canonical_time):
+        return True
+    year_date = re.fullmatch(r"([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日(?:に|は)?", canonical_time)
+    if year_date:
+        try:
+            return date(int(year_date.group(1)), int(year_date.group(2)), int(year_date.group(3))) > current_date()
+        except ValueError:
+            return False
+    return False
 
 
 def is_strictly_future_write_time(time_word):
@@ -13347,7 +13375,9 @@ def compressed_event_phrases(topic, events):
     phrases = []
     for (object_frame, action), items in groups.items():
         if object_frame and len(items) > 1 and all(time_word for time_word, _, _ in items) and all(count == 1 for _, count, _ in items):
-            phrases.append("・".join(time_word for time_word, _, _ in items) + "に" + topic + "を" + action)
+            # time words carrying their own に (`8月に`) doubled the particle in the compressed
+            # enumeration (`8月に・2月にに映画を見た` — garbage surface)
+            phrases.append("・".join(time_word[:-1] if time_word.endswith("に") else time_word for time_word, _, _ in items) + "に" + topic + "を" + action)
         else:
             phrases.extend(
                 status_retimed_event_text(

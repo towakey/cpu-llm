@@ -16566,6 +16566,18 @@ scan1416/1417のcoverage gap closure: `正月はあと何日？`(は-variant)、
 
 scan1422: `元日に初詣に行かなかった`がhonest-None——negative writeのstrict-future gateがraw wordで判定し、fixed-holidayをforward inferenceでrejectしていた。digit twin(`1月1日に…行かなかった`)はparseする非対称。canonical digit同等扱いでexempt——fixed-holidayはbare weekday同型のdirectional ambiguityでpast-negative writeはmost-recent occurrence意味論。`正月に…なかった`はrange語でday-precision原則通りcorrect reject維持、incoherent future-negativeもreject維持
 
+### experiment #1552 (2026-12-21): compressed enumeration にに particle corruption closure
+
+scan1428: 同一topic複数時期memory(`8月に/2月に映画を見た`)のcompressed echoが`8月に・2月にに映画を見た`にparticle重複——time word自身のtrailingにと結合にの二重付与。join前stripで`8月・2月・11月に映画を見た`に修正。garbage surfaceのみでmemory corruption無し
+
+### experiment #1553 (2026-12-21): year+holiday compound inversion corruption closure
+
+scan1431: `去年のクリスマスにケーキを食べた`が`去年ケーキをのクリスマスに食べた`にinversion——write-ack lying(garbage surface)。year+月複合(#1543)は登録済みだがyear+holiday複合は未登録で`去年`だけtime word抽出され残骸がbodyに逆流。year word明示なのでdirectional ambiguity無し——exact digit-date canonicalization(#1540 uniform design)で`2025年12月25日`にresolve。ハロウィンのみ偶然回避していたのはbare holiday登録の副作用。正月はrange語でdigit rewriteはstrengtheningのためverbatim維持
+
+### experiment #1554 (2026-12-21): explicit-future past-tense write gate closure——is_future_time_word semantic extension
+
+scan1434: `今年のクリスマスにケーキを食べた`が`4日後ケーキを食べた`にecho——tense lie。positive write arm群がlexical `is_future_time_word`(明日/来週等の語彙check)をgateに使用し、explicit future digit date(`2027年5月1日`)/year+month複合(`来年の1月`)/year word(`来年`)が全て素通りしていたsystematic hole。is_future_time_wordをsemantic拡張——explicit yearはdirectional ambiguityが存在しないためunambiguous future判定が可能。bare month-day等のdirectional ambiguity形はexemption維持(#1538 backward shiftでcoherent)。negative側はstrict gateで既にreject済みだった非対称も解消。plan側はis_future_write_time別系で無傷
+
 ### experiment #1513 + scan 1318-1319 (2026-12-21): read-path strengthening resurrection closure
 
 **発見**: #1512のwrite-side fixだけでは不十分だった——`クリスマスプレゼントの経験は？`のechoが`361日前プレゼントをもらった`に**strengthening復活**。原因: `event_time_prefix`(48箇所使用の中央関数)がstored surfaceのleading クリスマスをread時にtime prefixとして再抽出しcanonicalize(12月25日)していた。write時のmask保護はread pathで無効化されていた

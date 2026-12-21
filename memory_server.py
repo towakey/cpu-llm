@@ -1339,6 +1339,11 @@ HIRAGANA_DROP_WO_TO_KANJI = {
     "うたう": "歌う", "うたいます": "歌います",
     "きく": "聞く", "ききます": "聞きます",
     "つくる": "作る", "つくります": "作ります",
+    "たべなかった": "食べなかった", "たべませんでした": "食べませんでした",
+    "のまなかった": "飲まなかった", "のみませんでした": "飲みませんでした",
+    "よまなかった": "読まなかった", "よみませんでした": "読みませんでした",
+    "みなかった": "見なかった", "みませんでした": "見ませんでした",
+    "つくらなかった": "作らなかった", "つくりませんでした": "作りませんでした",
 }
 
 
@@ -3882,6 +3887,11 @@ def parse_negative_object_event_write(normalized):
     topic = canonical_event_topic(match.group("topic"))
     if topic is None:
         return None
+    qa, _nqadj, qbase = split_event_action_quantity(action)
+    if qa and qbase:
+        action = qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
+    else:
+        action = HIRAGANA_DROP_WO_TO_KANJI.get(action, action)
     event = time_word + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + lead_quantity + action
     return topic, event
 
@@ -8002,6 +8012,7 @@ def _parse_event_write_impl(content):
                 df_action = drop_future.group("action")
                 # mirror the を-marked frame exactly: dictionary forms take 予定, masu forms
                 # stay as surface (polite morphology conversion is deliberately avoided there)
+                df_action = HIRAGANA_DROP_WO_TO_KANJI.get(df_action, df_action)
                 if not df_action.endswith("ます"):
                     df_action += "予定"
                 df_event = canonical_time_word(drop_future.group("time") or "", future=True) + clock_only_place(drop_future) + df_topic + "を" + event_adjunct_from_match(drop_future, skip_clock_place=True) + df_action
@@ -8021,6 +8032,7 @@ def _parse_event_write_impl(content):
         return parse_movement_future_write(normalized)
     action = future_match.group("action")
     # shortcut: polite dictionary-form conversion is morphology-dependent; keep ます form as surface instead of risky conversion
+    action = HIRAGANA_DROP_WO_TO_KANJI.get(action, action)
     if not action.endswith("予定") and not action.endswith("ます"):
         action += "予定"
     if future_match.group("objp") == "も":

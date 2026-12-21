@@ -17421,6 +17421,10 @@ class Handler(BaseHTTPRequestHandler):
                         # as `泳いだのいつ？`; without the rewrite the whole string fused into a
                         # garbage topic (`泳いだ日`) and falsely denied the memory (#1490)
                         c = re.sub(r"^([^?？]{1,12}?)(た|だ)日いつ(?=[?？]$)", r"\1\2のいつ", c)
+                        # ultra-casual の-contraction (`泳いだん？` = `泳いだの？`): the ん fuses
+                        # into a garbage topic otherwise. noun safety: the た/だ-before-ん
+                        # requirement never matches noun endings (爆弾/簡単 carry no た/だ)
+                        c = re.sub(r"^([^?？]{1,12}?(?:た|だ))ん(?=[?？]$)", r"\1", c)
                         # what-day when-query (`何日に泳いだ？`) — the に marks the date reading
                         # unambiguously (how-many-days takes no に); rewrite to the canonical いつ form
                         nday = re.fullmatch(r"何日に(?P<body>[^?？]{1,15})[?？]$", c)

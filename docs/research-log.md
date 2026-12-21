@@ -15930,6 +15930,12 @@ known edge(正直記録): min/max weekday indexは週境界cross range(Sun→Mon
 
 これでcomputation query家族(countdown/days-since/weekday)のfuzzy-range対応が完結——全て同じrange-span truthful designに統一。
 
+## 実験 #1495: ultra-casual の-contraction query(`泳いだん？`)
+
+scan 1280——casual question particle variants 9形中8形正解、`泳いだん？`(=泳いだの？)のみgarbage topic化。若年層会話で高頻度の contraction。
+
+修正: query rewrite`Xたん/Xだん？`のん strip——noun safetyは`た/だ-before-ん`要件で担保(爆弾/簡単等の名詞尾はマッチしない)。
+
 ## scan 1275-1277+評価記録: particle/contraction/narrative/freestyle vein——全honest境界
 
 scan 1275(終助詞よ/わ/ぜ/の/なあ/んだ): 全てstrip開通、`泳いちゃったよ`/`んだった`はhonest-None。scan 1276(frequency counting): `何回`系はlisting回答(truthful、count明示計算はdesign item)、`泳いだ回数は？`/ordinal検証はhonest境界。scan 1277(very casual): `昨日泳いだー`長音開通、`ちょっと泳いでくるね`intent announcementは深いdesign gap(近未来intent frame必要)。

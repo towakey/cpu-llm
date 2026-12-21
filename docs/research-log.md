@@ -15808,7 +15808,40 @@ target生存。最高頻度correction fillerのため影響大
 general verb(`誰と泳ぐ？`)はverb-carrying sentinel`__scan_all_future_wh__`+consumer。
 empty-scanはcategory-named honest denial
 
-### scan 974-979残件(全てhonest-None、memory保全):
+### 実験 #1477: memory-led days-since query (`Xのいつぶり？`)
+
+`泳いだのいつぶり？` / `フェンシングをしたのいつぶり？` — countdown(#1474)/weekday(#1475)と同じmemory-led computation familyのmirror。直近の過去memoryのdateから経過日数を純粋算術で計算——truthful by construction、inferenceリスクなし。
+
+- stem形(`泳いだ`)とobject-led形(`フェンシングをした`)両対応——初版charsetが`を`除外でobject-led形不到達だったのをprobe検出し修正(regex charsetはbodyの性質で設計せよ——topic-は語彙level charsetの素朴転用は罠)
+- future-only memory時は正しくcan't-answer(過去dateのみ使用——`d <= current_date`filter)
+- no-memory時もcan't-answer——echo系全般のtruthful contract遵守
+- e2e: `3日前に泳いだ` → `泳いだのいつぶり？` → `3日ぶりです。` 正確
+
+## 実験 #1478: date-specified cancellation corruption closure
+
+scan 1207発見のwrite-ack lying closure。`12月24日の遠征はやめた`がcancellation patternに乗らず、date+genitive全体がlookup topic化して候補0件→write pathに落下し`12月24日の遠征をやめた`というpseudo-eventをfabrication、原本も生存していた。
+
+修正2層:
+1. active_cancel分岐でdate+の prefixをstripしてlookupし、dateで候補filter——correct-dateで cancellation開通、**複数date instanceのdisambiguationも無償開通**(24日と30日の2件で24日だけcancel可能に)
+2. wrong-date入力(候補0件)はwrite pathに再落下するため、parse_event_write entry guardで`[date]の[topic](は|を)(やめ|キャンセル|中止)`形をhonest-None化——fabrication遮断、memory無傷
+
+pin確認: habit-quitting(`タバコをやめた`)はtopicがdate始まりでないため無傷、nominalized cessation(`行くのをやめた`)は上流reject済みで無干渉。
+
+## scan 1208-1214: computation family composition検証
+
+- clean cancellation/いや-prefix両方でcountdown正しく消失、redating(`いや、30日に延期した`)でcountdown再計算9日に正しく追従——family compose健全
+- redating shape gap: `いや、12月30日に変更`/`いや、30日に変更`/`いや、12月30日に延期`は全てhonest-None(lying無し)——coverage queue入り(中頻度)
+- `来週`/`来月`の相対週/月writeはdate不resolveでcountdown can't-answer——**genuine semantic ambiguity**(何日か未定なので正答が存在しない)でhonest-Noneが正しい動作と判断、非bug
+- 明日/明後日は正しくresolveしcountdown 1日/2日正確
+- housework/study veinのverb-reverse query(`掃除した？`/`勉強した？`)はobject-key memoryに不到達のhonest-None——既知documented境界
+
+## scan 1201-1207: seasonal/social/eval vein + date-specified cancellation corruption発見
+
+- seasonal: `大晦日に実家に帰る`は12月31日に正しくresolution、`クリスマスに`はcoverage gap(honest-None)。eval`どうだった？`echo/social composite全correct
+- computation composition検証: 複数future memoryでnearest-date countdown選択正解、clean cancellation(`遠征はやめた`)後はcountdown正しくcan't-answer——family compose健全
+- **#1478候補corruption**: date-specified cancellation(`12月24日の遠征はやめた`/`いや、`付きも)がcancellation patternに乗らずwrite pathに落下——pseudo-event`12月24日の遠征をやめた`がmemoryに追加され原本も生存するwrite-ack lying+fabrication。`のは`genitive形がpattern外なのが根因。頻度中——計画の日付指定キャンセルは自然入力。cancellation家族(pin-dense)のcross-grep必須で実装予定
+
+## scan 974-979残件(全てhonest-None、memory保全):
 - time-carrying negative cancellation(`いや、週末帰らない`)——cancellation armがtime prefix
   非対応。`いや、帰らない`timeless形は正しく動作
 - object-led correction phrasing(`昨日の映画、実は一人で見た`)——の-marking+comma shape

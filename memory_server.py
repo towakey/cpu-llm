@@ -2783,6 +2783,22 @@ def topic_days_until_query_answer(content):
     days = (date.fromisoformat(dates[0]) - current_date()).days
     return topic + "まであと" + str(days) + "日です。"
 
+TOPIC_DAYS_SINCE_QUERY_RE = re.compile(r"^(?P<body>[^はがにへでと？\s、。0-9０-９]{1,15}?)の(?:は)?いつぶり(?:ですか)?[?？]?$")
+def topic_days_since_query_answer(content):
+    # memory-led days-since (`泳いだのいつぶり？`): the mirror of the countdown — resolves the
+    # latest past event matching the body topic and computes elapsed days. pure arithmetic
+    # over stored memory, truthful by construction (#1474 pattern)
+    match = TOPIC_DAYS_SINCE_QUERY_RE.fullmatch(content.strip())
+    if not match:
+        return None
+    body = match.group("body")
+    events = [event for topic_events in experience_index.values() for event in topic_events if isinstance(event, str) and not event_is_future(event) and body in event]
+    dates = sorted({d for event in events for d in stored_event_dates(event) if d <= current_date().isoformat()})
+    if not dates:
+        return None
+    days = (current_date() - date.fromisoformat(dates[-1])).days
+    return str(days) + "日ぶりです。"
+
 TOPIC_WEEKDAY_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、。0-9０-９]{1,15}?)(?:は|の)何曜日(?:ですか)?[?？]?$")
 def topic_weekday_query_answer(content):
     # memory-led weekday (`旅行は何曜日？`): resolves the date from a stored memory then
@@ -4742,6 +4758,11 @@ def parse_event_write(content):
     # honest-None at the entry beats per-frame archaeology; non-person とか (`コンビニとか
     # 行った`) is a supported strip shape and untouched
     if re.search(r"(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:とか(?!な)|や)", content):
+        return None
+    # date-genitive cessation fabrication guard (`12月25日の遠征をやめた` surfaces): these are
+    # the write-path product of a failed date-specified cancellation — never a genuine event
+    # (#1478). honest-None beats a fabricated memory
+    if re.search(r"[0-9０-９]+月[0-9０-９]+日の[^をは]{1,15}(?:は|を)(?:やめ|キャンセル|中止)", content):
         return None
     # te-continuity corruption guard: frames with lazy topic charsets exclude を/は/が but not
     # て/で, so verb chains (`本読んでて寝落ちした`) can capture a fragment topic (`て寝落ち`) —
@@ -9610,7 +9631,20 @@ def parse_event_cancellation(content):
         # (`タバコをやめた`) is untouched because its topic is never a pronoun
         if ac_topic in ("それ", "あれ", "これ", "そいつ") and DISCOURSE_WRITE_ADJACENT_EVENT:
             ac_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT) or ac_topic
+        # date-specified cancellation (`12月24日の遠征はやめた`): the date+genitive prefix
+        # otherwise becomes part of the lookup topic, matches nothing, and the input falls
+        # through to the write path as a junk `Xをやめた` event — write-ack lying (scan 1207).
+        # strip the date prefix for lookup and use it to filter candidates by stored surface;
+        # empty filter means the user named a date with no plan — honest-None either way.
+        # habit-quitting (`タバコをやめた`) is untouched: its topic never starts with a date.
+        ac_date_filter = None
+        ac_date_prefix = re.fullmatch(r"(?P<cdate>" + EVENT_TIME_PATTERN + r")の(?P<rest>[^をはがにへ？\s、。]{1,15})", ac_topic)
+        if ac_date_prefix:
+            ac_date_filter = ac_date_prefix.group("cdate")
+            ac_topic = ac_date_prefix.group("rest")
         ac_candidates = [e for e in (experience_index.get(ac_topic) or []) if event_is_future(e) or (stored_event_dates(e) and all(d >= current_date().isoformat() for d in stored_event_dates(e)))]
+        if ac_date_filter:
+            ac_candidates = [e for e in ac_candidates if ac_date_filter in e]
         ac_groups = {}
         for event in ac_candidates:
             ac_groups.setdefault(future_surface_key(event) or ("unique", event), []).append(event)
@@ -17392,7 +17426,7 @@ class Handler(BaseHTTPRequestHandler):
                                     fv_answer = "いいえ。好きなものです。"
                     query_topic = qm.group(1) if qm else (fq.group(1) if fq else None)
                     query_key = user_fact_key(query_topic) if fq and query_topic else (personal_fact_key_name(query_topic) if query_topic else query_topic)
-                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c)
+                    weekday_reply = weekday_query_answer(c) or weekday_date_query_answer(c) or weekend_date_query_answer(c) or days_until_query_answer(c) or topic_days_until_query_answer(c) or topic_weekday_query_answer(c) or topic_days_since_query_answer(c)
                     all_plans_match = ALL_FUTURE_PLAN_QUERY_RE.fullmatch(c)
                     bare_followup_event = resolve_bare_followup_query(c)
                     if MEMORY_INVENTORY_QUERY_RE.fullmatch(c):

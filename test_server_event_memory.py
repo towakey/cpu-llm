@@ -15372,12 +15372,14 @@ game1473_ok = all((
     srv.parse_event_write("母とやっと泳いだ") is not None,
 ))
 
-post("12月25日に遠征する予定")
-game1474_topic_countdown = post("遠征まであと何日？")
-game1474_explicit = post("12月25日まであと何日？")
-game1474_weekend = post("週末まであと何日？")
 import datetime as _dt1474
-game1474_days = (_dt1474.date(2026, 12, 25) - _dt1474.date.today()).days
+game1474_target = _dt1474.date.today() + _dt1474.timedelta(days=4)
+game1474_datestr = str(game1474_target.month) + "月" + str(game1474_target.day) + "日"
+post(game1474_datestr + "に遠征する予定")
+game1474_topic_countdown = post("遠征まであと何日？")
+game1474_explicit = post(game1474_datestr + "まであと何日？")
+game1474_weekend = post("週末まであと何日？")
+game1474_days = 4
 game1474_ok = all((
     game1474_topic_countdown == "遠征まであと" + str(game1474_days) + "日です。",
     game1474_explicit == "12月25日まであと" + str(game1474_days) + "日です。",
@@ -15385,14 +15387,40 @@ game1474_ok = all((
     "あと何日" not in game1474_topic_countdown,
 ))
 
-post("12月25日に遠征する予定")
-game1475_weekday = post("遠征は何曜日？")
 import datetime as _dt1475
-game1475_wd = "月火水木金土日"[_dt1475.date(2026, 12, 25).weekday()]
+game1475_target = _dt1475.date.today() + _dt1475.timedelta(days=5)
+game1475_datestr = str(game1475_target.month) + "月" + str(game1475_target.day) + "日"
+post(game1475_datestr + "に遠征する予定")
+game1475_weekday = post("遠征は何曜日？")
+game1475_wd = "月火水木金土日"[game1475_target.weekday()]
 post("3日前に泳いだ")
 game1476_saigo = post("最後に泳いだのいつ？")
 game1475_ok = game1475_weekday == "遠征は" + game1475_wd + "曜日です。"
 game1476_ok = "泳いだ" in game1476_saigo and "知りません" not in game1476_saigo
+
+post("3日前にフェンシングをした")
+game1477_buri = post("フェンシングをしたのいつぶり？")
+game1477_ok = game1477_buri == "3日ぶりです。"
+
+import datetime as _dt1478
+game1478_t3 = _dt1478.date.today() + _dt1478.timedelta(days=3)
+game1478_d3 = str(game1478_t3.month) + "月" + str(game1478_t3.day) + "日"
+game1478_t4 = game1478_t3 + _dt1478.timedelta(days=1)
+game1478_d4 = str(game1478_t4.month) + "月" + str(game1478_t4.day) + "日"
+post(game1478_d3 + "に合宿する予定")
+game1478_pre = post("合宿まであと何日？")
+game1478_cancel = post(game1478_d3 + "の合宿はやめた")
+game1478_mem_empty = not [e for k, v in srv.experience_index.items() if not k.startswith("_") for e in v if "合宿" in e]
+post(game1478_d3 + "に合宿する予定")
+game1478_wrongdate = post(game1478_d4 + "の合宿はやめた")
+game1478_mem_after_wrong = [e for k, v in srv.experience_index.items() if not k.startswith("_") for e in v if "合宿" in e]
+game1478_fallback = "すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。"
+game1478_ok = all((
+    game1478_cancel == "はい。",
+    game1478_mem_empty,
+    game1478_wrongdate == game1478_fallback,
+    len(game1478_mem_after_wrong) == 1 and "やめ" not in game1478_mem_after_wrong[0],
+))
 
 game1228_ok = all((
     game1228_results[0] == {},
@@ -27147,6 +27175,8 @@ result = {
     "game1474_countdown_query_ok": game1474_ok,
     "game1475_memory_weekday_ok": game1475_ok,
     "game1476_saigo_when_query_ok": game1476_ok,
+    "game1477_days_since_ok": game1477_ok,
+    "game1478_date_specified_cancel_ok": game1478_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -15930,6 +15930,12 @@ known edge(正直記録): min/max weekday indexは週境界cross range(Sun→Mon
 
 これでcomputation query家族(countdown/days-since/weekday)のfuzzy-range対応が完結——全て同じrange-span truthful designに統一。
 
+## scan 1275-1277+評価記録: particle/contraction/narrative/freestyle vein——全honest境界
+
+scan 1275(終助詞よ/わ/ぜ/の/なあ/んだ): 全てstrip開通、`泳いちゃったよ`/`んだった`はhonest-None。scan 1276(frequency counting): `何回`系はlisting回答(truthful、count明示計算はdesign item)、`泳いだ回数は？`/ordinal検証はhonest境界。scan 1277(very casual): `昨日泳いだー`長音開通、`ちょっと泳いでくるね`intent announcementは深いdesign gap(近未来intent frame必要)。
+
+**評価でdefer確定した項目**: (1)年末/年始 bare plan——`明日年末片付けやる`pin(年末片付けcompound topic)と#1484 deliberate exclusionのpin-dense域、過去形はgenericに-formでcoverage済み。(2)ごろ-family(月末ごろ/年末ごろ)のtime_range/plan classification——range選択の恣意性が増大(月末ごろ=月末何日から?)しtruthful design精度を劣化させるため登録only維持。range-span回答はrange自体がdefensibleな場合に限る設計判断。
+
 ## scan 1263: seasonal composite compose — correction/cancellation正解、休みは-form pin-dense defer
 
 正解確認: seasonal event companion訂正compose(`母と忘年会`→`いや、父と`)、cancellation(`やっぱり行けなくなった`でplan撤回)。

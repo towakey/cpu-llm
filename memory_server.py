@@ -3093,10 +3093,23 @@ def weekday_query_answer(content):
     # countdown design (absolute_date_for_time future=True). past readings carry explicit
     # だった and route through the past-tense path instead
     target = time_target_date(match.group("time"), future=True)
-    if not target:
+    if target:
+        weekday = JAPANESE_WEEKDAYS[date.fromisoformat(target).weekday()]
+        return match.group("time") + "は" + weekday + "曜日です。"
+    # fuzzy-range time words (正月 — the same span design as the memory-led topic path):
+    # a single-weekday answer would be strengthening, but the weekday SPAN is exact
+    span = time_range(match.group("time"))
+    if not span:
         return None
-    weekday = JAPANESE_WEEKDAYS[date.fromisoformat(target).weekday()]
-    return match.group("time") + "は" + weekday + "曜日です。"
+    # a week-or-longer span covers every weekday — the span answer would be a vacuous
+    # tautology (`先週は月曜〜日曜日です`), so the pinned can't-answer stands there
+    if (date.fromisoformat(span[1]) - date.fromisoformat(span[0])).days >= 6:
+        return None
+    start_wd = date.fromisoformat(span[0]).weekday()
+    end_wd = date.fromisoformat(span[1]).weekday()
+    if start_wd == end_wd:
+        return match.group("time") + "は" + JAPANESE_WEEKDAYS[start_wd] + "曜日です。"
+    return match.group("time") + "は" + JAPANESE_WEEKDAYS[start_wd] + "曜〜" + JAPANESE_WEEKDAYS[end_wd] + "曜日です。"
 
 
 def event_is_future(event):
@@ -6126,6 +6139,19 @@ def _parse_event_write_impl(content):
     for bad_day in re.finditer(r"(?<![0-9])([0-9]{1,2})月([0-9]{1,2})日", normalized):
         try:
             date(2024, int(bad_day.group(1)), int(bad_day.group(2)))
+        except ValueError:
+            return None
+    # year-aware leap validation (`2025年2月29日`/`今年の2月29日` — 2025/2026 are not leap
+    # years): the generic check above validates against leap-year 2024 so feb 29 always
+    # passes, but with an explicit year the nonexistent date is a write-ack lie
+    year_day = re.search(r"(?:([0-9]{4})年|(一昨年|去年|今年|来年|明年|再来年)の)([0-9]{1,2})月([0-9]{1,2})日", normalized)
+    if year_day:
+        if year_day.group(1):
+            yd_year = int(year_day.group(1))
+        else:
+            yd_year = current_date().year + {"一昨年": -2, "去年": -1, "今年": 0, "来年": 1, "明年": 1, "再来年": 2}[year_day.group(2)]
+        try:
+            date(yd_year, int(year_day.group(3)), int(year_day.group(4)))
         except ValueError:
             return None
     # invalid clock hour (`25時に`) — hours are 0-23

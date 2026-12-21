@@ -16462,6 +16462,20 @@ game1568_ok = all((
     game1568_xmas_wd == game1568_xmas_expected,
     game1568_today_wd is not None,
 ))
+game1569_shogatsu_wd = srv.weekday_query_answer("正月は何曜日？")
+game1569_xmas_wd = srv.weekday_query_answer("クリスマスは何曜日？")
+game1569_ok = all((
+    game1569_shogatsu_wd is not None and "曜" in game1569_shogatsu_wd,
+    game1569_xmas_wd is not None,
+))
+game1570_nonleap_digit = srv.parse_event_write("2025年2月29日に泳いだ")
+game1570_leap_digit = srv.parse_event_write("2024年2月29日に泳いだ")
+game1570_nonleap_rel = srv.parse_event_write("2027年2月29日に泳いだ")
+game1570_ok = all((
+    game1570_nonleap_digit is None,
+    game1570_leap_digit is not None,
+    game1570_nonleap_rel is None,
+))
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28315,6 +28329,8 @@ result = {
     "game1566_da_euphony_reduplicated_guard_ok": game1566_ok,
     "game1567_fullwidth_calendar_digit_ok": game1567_ok,
     "game1568_holiday_weekday_future_directed_ok": game1568_ok,
+    "game1569_range_weekday_span_ok": game1569_ok,
+    "game1570_year_aware_leap_validation_ok": game1570_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

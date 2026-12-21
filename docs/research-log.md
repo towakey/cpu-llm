@@ -16659,3 +16659,15 @@ scan1482: **`クリスマスは何曜日？`が木曜と回答——2026-12-25�
 scan1483: `正月は何曜日？`がcan't-answer——memory-led topic path(`実家は何曜日？`→`金曜〜日曜日です`)にはspan実装済みだがtime-led pathは`time_target_date`単日解決のみでrange語がNone落ち。単日answerはstrengtheningだがweekday SPANはexact——topic path同設計をtime-led pathに移植
 
 **#1567残件(記録)**: query側full-width parity(`１２月１５日に映画見た？`でのmemory到達)はhonest-None境界——write側でcanonical化されるため半角queryは両方向到達するが、全角query自体の正規化はverification machinery pin-dense領域でmarginal input頻度に対しcost不合。probe設計note: 12/25はsimulation日(12/21)の未来——`12月に何した？`は過去inventoryなので未来日付eventのdenialは正解、control比較で切り分け必須
+
+### experiment #1570 準備 (2026-12-21): year-aware leap validation closure
+
+scan1490: `2025年2月29日に泳いだ`/`今年の2月29日に泳いだ`がverbatim store——#1563のday validationはleap-year 2024 constructor固定で2月29日は常にpass、**explicit year付きだとnonexistent dateがwrite-ack lying化**(2025/2026は非leap)。year context抽出(digit年/relative year word)して実date validationでclosure。`2024年2月29日`/`一昨年の2月29日`(2024 leap)はvalid維持
+
+### scan 1494-1497 (2026-12-21): plan redating correction fallback coexistence matrix(defer)
+
+**発見**: plan redating訂正が2 sub-classでfallback write化しcoexistence corruption(ack付きで原本残存+verb-only形はobject喪失):
+- repro matrix: `明日映画を見る予定`+`いや、来週見る`→**正解**(原本retire+object継承)、`いや、来週映画を見る予定`(explicit予定marker)→coexistence、`いや、正月に見る`(range語target)→coexistence+objectless `正月見る予定`
+- root推定: ①explicit予定marker入力はplan write shapeなのでcorrection candidateとして認識されず独立write化 ②range語(正月)targetはredating machinery非対応でfallback
+- 被害: userはplan移動したと信じるが原本がinventory/verificationに残り続ける(stale plan lying)
+- **defer理由**: plan correction machinery(#1432/#1433 arc)はpin-denseで、correction candidate認識layerの改造はgame1091系coexistence pin群と直交。verb-only非range形は正しく動作するため実用被害は限定的だが、explicit予定形は自然入力で発生しうる。専arcとして実施すべき深さ

@@ -34,6 +34,7 @@
 - P17 | query | `猫はいつ来る？`infix non-past | can't-answer exact——episodic routing禁止 | noise_substring_unknown_exact fixture(pin lesson 32、#1556 revert)
 - P18 | query | nanika_yotei/bare_yotei | inventory semantics pin | pinned
 - P19 | query | future_time_past_tense_query | can't-answer/honest | design
+- P25 | query | `先週は何曜日？`(week以上のrange語曜日質問) | can't-answer——span回答は自明tautologyで無意味 | weekday_range_unknown fixture(#1569で検出、<7日spanのみ回答に精緻化)
 
 ## write(書き込み)
 - P20 | write | #181 timeless bare辞書形(`旅行する`) | reject——`予定`マーカーは除外(#1531-#1533) | pinned

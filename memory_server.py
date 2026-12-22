@@ -6910,6 +6910,12 @@ def canonicalize_hh_event_input(content):
     content = re.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
     import re as _re1766
     content = _re1766.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
+    # #1767: すぎた excess series — 食べすぎた/飲みすぎた very high frequency casual
+    # (kanji parses natively). unambiguous collocations. ねぼう/ちこく noun unification
+    content = content.replace("たべすぎた", "食べすぎた")
+    content = content.replace("のみすぎた", "飲みすぎた")
+    content = content.replace("ねぼう", "寝坊")
+    content = content.replace("ちこく", "遅刻")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

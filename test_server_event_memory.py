@@ -18462,6 +18462,11 @@ game1766_benkyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1766_ok = all((game1766_utatte, game1766_benkyo))
 assert isinstance(game1766_ok, bool)
 print("game1766_teform_batch2_ok:", game1766_ok)
+game1767_tabesugi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうたべすぎた")) == ("食べ", "昨日食べすぎた")
+game1767_nebo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねぼうした")) == ("寝坊", "昨日寝坊した")
+game1767_ok = all((game1767_tabesugi, game1767_nebo))
+assert isinstance(game1767_ok, bool)
+print("game1767_excess_series_ok:", game1767_ok)
 
 
 
@@ -30515,6 +30520,7 @@ result = {
     "game1764_techain_hh_ok": game1764_ok,
     "game1765_teform_matrix_ok": game1765_ok,
     "game1766_teform_batch2_ok": game1766_ok,
+    "game1767_excess_series_ok": game1767_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

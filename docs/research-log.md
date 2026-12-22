@@ -17780,3 +17780,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **発見**: chain combo scan——うたって/はしって unambiguous、べんきょう noun変換で勉強して寝た chain開通(して非変換でもkanji machineryが処理)。はなしてわらった chainはkanjiでもNoneでuniform boundary——chain parse coverageは動詞組合せ依存の部分的空間と判明。
 
 **検証**: iso1766 false 5=baseline。e2e compose確認: write/recall/verify全てchain memoryで正しく動作。
+
+## #1767: excess series — たべすぎた/のみすぎた+ねぼう/ちこく
+
+**発見**: 複合pattern scan——食べすぎた/飲みすぎたは日常最高頻度classだがhh None、kanji native parseのparity gap。ねぼう/ちこくはhonest storageだったものをunification。
+
+**uniform確認**: ばたんきゅう/へろへろ/くたくた/いってきた bareは両script None。でかけてきた/いってきた/もらってきたのte-come collapseは既存design通り動作。
+
+**検証**: iso1767 false 5=baseline、全形kanji baseline完全一致。

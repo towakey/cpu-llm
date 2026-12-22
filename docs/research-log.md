@@ -17234,3 +17234,5 @@ scan発見のsevere corruption:
 ### experiment #1694 (2026-12-22): december-seasonal keying batch
 
 こたつだした junk topic closure+スキー/スケート/年賀状到達/年越しそば開通——12月末実用入力群。negative形安全性検証済み
+
+### experiment #1695 (2026-12-22): はなあげた leading-は junk closure——gift season最終batch

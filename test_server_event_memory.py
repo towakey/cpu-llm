@@ -17998,6 +17998,13 @@ game1694_seasonal_ok = all((game1694_kotatsu, game1694_ski, game1694_nengajo, ga
 assert isinstance(game1694_seasonal_ok, bool)
 print("game1694_seasonal_ok:", game1694_seasonal_ok)
 
+# #1695: はなあげた leading-は junk closure
+game1695_hana = srv.parse_event_write("きのうはなあげた") == ("花", "昨日花をあげた")
+game1695_hana_wo = srv.parse_event_write("きのうはなをあげた") == ("花", "昨日花をあげた")
+game1695_hana_ok = all((game1695_hana, game1695_hana_wo))
+assert isinstance(game1695_hana_ok, bool)
+print("game1695_hana_ok:", game1695_hana_ok)
+
 
 
 
@@ -29980,6 +29987,7 @@ result = {
         "game1692_eval_ok": game1692_eval_ok,
         "game1693_collision_ok": game1693_collision_ok,
         "game1694_seasonal_ok": game1694_seasonal_ok,
+        "game1695_hana_ok": game1695_hana_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

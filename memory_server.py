@@ -6011,6 +6011,10 @@ def parse_event_write(content):
     content = content.replace("ねんがじょうがとどいた", "年賀状が届いた")
     content = content.replace("としこしそばをたべた", "年越しそばを食べた")
     content = content.replace("としこしそばたべた", "年越しそばを食べた")
+    # #1695: はなあげた junk topic な closure — leading-は strip family instance,
+    # phrase-keyed preempt (whack-a-mole per docs, root machinery is the deep arc)
+    content = content.replace("はなあげた", "花をあげた")
+    content = content.replace("はなをあげた", "花をあげた")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

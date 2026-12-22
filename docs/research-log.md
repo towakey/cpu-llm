@@ -17326,3 +17326,7 @@ closureがdesign arc級の理由: ①kanji側も情報損失しておりhh parit
 `あしたかいしゃやすむよてい`/`あしたえいがみるよてい`がhh入力で全滅していたのをclosure。発見: drop-wo+plan uniform boundary(kanjiでも`映画見る予定`None)はkeyed conversionで**迂回可能**——canonical を-formを直接生成すればboundaryを通らない。9 object×verb pair(映画見る/漫画本読む/ご飯寿司鍋食べる/水お茶コーヒー飲む)+休むfamily(会社/学校/バイト/仕事のplan+仕事休んだ)開通。inventory compose確認(`明日の予定は？`に列挙)
 
 残parity gap(query/cancel側hh動詞形——`えいがみる？`verify/`やっぱりみない`cancelがkanjiと非対称)はuniform conversion必要のdeep residual帰属。kanjiでも`やっぱり映画を見ない`は不開通のuniform boundary混在
+
+### experiment #1710 (2026-12-22): service/leisure destination wave
+
+mass-acceptance拡張scan(12/20 ok、残り全てhonest-None、junk 0)で残存coverage特定——サービス/レジャーdestination(カフェ/居酒屋/歯医者/美容院/ショッピングモール)+いった keyed conversionで開通。same-patch table sync運用(rule遵守)でquery parity付随。`ついったーにかいた`/`れぽーとかいた`は書/描homophone documented exclusion、`かいぎでた`は出た意味曖昧(attend/symptom)で skip——honest-None維持が正解

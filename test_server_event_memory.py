@@ -18112,6 +18112,14 @@ game1709_ok = all((game1709_kaisha_plan, game1709_shigoto_past, game1709_eiga_pl
 assert isinstance(game1709_ok, bool)
 print("game1709_yasumu_plan_ok:", game1709_ok)
 
+# #1710: service/leisure destination wave
+game1710_cafe = srv.parse_event_write("きのうかふぇいった") == ("カフェ", "昨日カフェに行った")
+game1710_izakaya = srv.parse_event_write("いざかやいった") == ("居酒屋", "居酒屋に行った")
+game1710_haisha = srv.parse_event_write("きのうはいしゃいった") == ("歯医者", "昨日歯医者に行った")
+game1710_ok = all((game1710_cafe, game1710_izakaya, game1710_haisha))
+assert isinstance(game1710_ok, bool)
+print("game1710_dest_ok:", game1710_ok)
+
 
 
 
@@ -30108,6 +30116,7 @@ result = {
         "game1707_bodypart_ok": game1707_bodypart_ok,
         "game1708_recall_canon_ok": game1708_recall_canon_ok,
         "game1709_yasumu_plan_ok": game1709_ok,
+        "game1710_dest_ok": game1710_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

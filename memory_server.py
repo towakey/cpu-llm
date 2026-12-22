@@ -2104,6 +2104,8 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # #1705: curated parity sync wave 2 — destinations/symptoms/tools/seasonal nouns
     "せき": "咳", "ねつ": "熱", "おなか": "お腹", "かお": "顔", "しぶや": "渋谷", "しんじゅく": "新宿", "いけぶくろ": "池袋", "おんせん": "温泉", "らいぶ": "ライブ", "こんさーと": "コンサート", "どらいぶ": "ドライブ", "きゃんぷ": "キャンプ", "つり": "釣り", "ぴくにっく": "ピクニック", "ぼーりんぐ": "ボーリング", "かさ": "傘", "たおる": "タオル", "ちけっと": "チケット", "しょくざい": "食材", "みやげ": "お土産", "にもつ": "荷物", "ぼうねんかい": "忘年会", "しんねんかい": "新年会", "すきー": "スキー", "すけーと": "スケート", "こたつ": "こたつ", "ほっかいどう": "北海道", "おきなわ": "沖縄", "ふくおか": "福岡", "なごや": "名古屋", "せんだい": "仙台", "ひろしま": "広島", "さっぽろ": "札幌", "よこはま": "横浜", "こうべ": "神戸", "りょこう": "旅行", "えほん": "絵本", "おもちゃ": "おもちゃ",
     "ふろ": "風呂", "ごみ": "ゴミ", "でーと": "デート", "うんてん": "運転", "よやく": "予約",
+    # #1710: service/leisure destinations — same-patch table sync per operational rule
+    "かふぇ": "カフェ", "いざかや": "居酒屋", "はいしゃ": "歯医者", "びよういん": "美容院", "しょっぴんぐもーる": "ショッピングモール", "からおけ": "カラオケ",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
     # #1660: food/drink — high-frequency meal vocabulary
     "なっとう": "納豆", "みそしる": "味噌汁", "こーひー": "コーヒー", "おちゃ": "お茶",
@@ -6027,6 +6029,12 @@ def parse_event_write(content):
     # full-string keyed preempt, zero collision
     content = content.replace("かいものいくよてい", "買い物に行く予定")
     content = content.replace("かいものにいくよてい", "買い物に行く予定")
+    # #1710: service/leisure destination wave — same keyed pattern as #1686 family;
+    # かふぇ/いざかや/はいしゃ/びよういん/もーるいった collide with no negative/compound (enumerated)
+    for dest2_hh, dest2_kanji in (("かふぇ", "カフェ"), ("いざかや", "居酒屋"), ("はいしゃ", "歯医者"), ("びよういん", "美容院"), ("しょっぴんぐもーる", "ショッピングモール")):
+        content = content.replace(dest2_hh + "いった", dest2_kanji + "に行った")
+        content = content.replace(dest2_hh + "にいった", dest2_kanji + "に行った")
+        content = content.replace(dest2_hh + "へいった", dest2_kanji + "に行った")
     content = content.replace("かいものいく", "買い物に行く")
     # #1697: flu-season health residuals — はなみず keyed + はきけ junk topic きけ closure
     # (leading-は strip instance, phrase-keyed preempt)

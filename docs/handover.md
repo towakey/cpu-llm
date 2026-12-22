@@ -1601,3 +1601,15 @@ Key lessons:
 - pin migration waves: 8 pins migrated this arc, all verified improvements (lesson 29)
 
 battery431-432 green-equivalent, bools 2572+env-baseline. hh write acceptance ~20/20 realistic mix. Remaining documented: query-side hh drop-wo verification deep arc, suru-noun cross-script parity, counter family objectless (にほんのんだ), leading-は strip machinery root.
+
+## #1688-#1698 arc (2026-12-22): casual-hh write space 80/80 saturation
+
+**Mass acceptance verified**: 80 realistic casual-hh daily inputs across food/movement/shopping/health/chores/social/seasonal domains — 80/80 open, 0 honest-none, 0 junk. The write space for casual mobile inputs is effectively closed.
+
+Methodology matured this arc:
+- collision enumeration now includes: negative forms, compound verbs, adjective inflections (あたたかかった/かかった), terminal-match against other keyed nouns (まつり/つり), and intra-batch ordering (specific before generic)
+- longer-first protections must be placed BEFORE the colliding conversion loop
+- conversion additions must probe the receiving frame's hh support first — converting into an hh-incapable frame turns honest-None into junk-write (#1692 negative result)
+- pin migrations: 10 total this era, all verified improvements
+
+Residual documented deep arcs (unchanged): query-side hh verification for かった/つかった-class verbs (raw-text comparison layer), movement-correction hh pairing, eval-frame hh topic canonicalization, leading-は strip root machinery, objectless counter family (にほんのんだ junk-write risk documented).

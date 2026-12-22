@@ -17013,3 +17013,11 @@ detector seasonal hh scanで24件junk検出——切り分け: ①hh parity viol
 ### experiment #1641 (2026-12-22): hh verb pre-pass — はらった conversion chain開通
 
 `はらった`unambiguous pre-pass conversionでdrop-wo/wo-marked両chain開通——`きのうおかねはらった`→`('お金','昨日お金を払った')`full canonical。homophone設計境界厳守: かった(買/勝)/おくった(送/贈)は除外。battery400でgame1640 fixture mismatch——`をはらった`surfaceがfull kanji化した**正のcanonical化**でfixture更新(pin lesson 29同型のmigration、battery401再検証)
+
+**#1642-sizing(query-side hh conversion)**: pre-pass conversion群はparse_event_write entryに住むためquery pathに効かない——`ともだちにあった？`等がfallbackのまま。構造的解法は確立済み: **入力funnel最上流で同一conversion適用**(Handler層)すればwrite/query/correction全pathがkanji parity継承。リスク評価必要: fact/knowledge入力への影響、conversion非対象文字列との衝突監査——専arc級だが方向は明確。現状write path飽和が先(実用覆盖の主战场)
+
+### experiment #1643 (2026-12-22): hh daily-life pre-pass wave
+
+ふろ/おふろ/はみがき/しゃわー+はいった/あびた verb conversion——daily最高頻度語彙(風呂/歯磨き/シャワー)のparity violation closure。`きのうふろはいった`→`('風呂','昨日風呂に入った')`full canonical compose。残: `へやにはいった`はmovement frame hh-object deep gap(documented)、せんたくものほした compound segmentation marginal。battery402検証中
+
+**scan residual(winter/work)**: すのぼ/ゆきだるま/こたつ/いるみねーしょん/かいぎ/ざんぎょう/しゅっちょう/じゅぎょう/しゅくだい parse開通。`すきーいった`/`おんせんいった`は`いった`=行った/言ったhomophone documented境界。`がんばった`はkanji uniform None(intransitive未登録)。#1644でてすと/うけた closure準備

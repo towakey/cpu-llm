@@ -17548,6 +17548,28 @@ game1641_verb_ok = all((game1641_haratta,))
 assert isinstance(game1641_verb_ok, bool)
 print("game1641_verb_ok:", game1641_verb_ok)
 
+# #1643: hh daily-life pre-pass — ふろ/はみがき/しゃわー high-frequency parity closure
+game1643_furo = srv.parse_event_write("きのうふろはいった") == ("風呂", "昨日風呂に入った")
+game1643_ofuro = srv.parse_event_write("きのうおふろはいった") == ("お風呂", "昨日お風呂に入った")
+game1643_hamigaki = srv.parse_event_write("きのうはみがきした") == ("歯磨き", "昨日歯磨きした")
+game1643_shower = srv.parse_event_write("きのうしゃわーあびた") == ("シャワー", "昨日シャワーを浴びた")
+game1643_daily_ok = all((game1643_furo, game1643_ofuro, game1643_hamigaki, game1643_shower))
+assert isinstance(game1643_daily_ok, bool)
+print("game1643_daily_ok:", game1643_daily_ok)
+
+# #1644: hh school wave — てすとをうけた parity closure
+game1644_test = srv.parse_event_write("きのうてすとうけた") is not None
+game1644_school_ok = all((game1644_test,))
+assert isinstance(game1644_school_ok, bool)
+print("game1644_school_ok:", game1644_school_ok)
+
+# #1645: hh body/state wave
+game1645_nodo = srv.parse_event_write("きのうのどかわいた") is not None
+game1645_atama = srv.parse_event_write("きのうあたまいたかった") is not None
+game1645_body_ok = all((game1645_nodo, game1645_atama))
+assert isinstance(game1645_body_ok, bool)
+print("game1645_body_ok:", game1645_body_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29465,6 +29487,9 @@ result = {
     "game1639_aux_ok": game1639_aux_ok,
     "game1640_hhobj_ok": game1640_hhobj_ok,
     "game1641_verb_ok": game1641_verb_ok,
+    "game1643_daily_ok": game1643_daily_ok,
+    "game1644_school_ok": game1644_school_ok,
+    "game1645_body_ok": game1645_body_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17484,6 +17484,33 @@ game1634_seasonalobj_ok = all((game1634_present, game1634_present_moratta, game1
 assert isinstance(game1634_seasonalobj_ok, bool)
 print("game1634_seasonalobj_ok:", game1634_seasonalobj_ok)
 
+# #1635: hh meeting frame closure — `ともだちにあった` severe inversion corruption
+# (junk topic + nonsense surface `にがあった`) on a high-frequency verb. two-part fix:
+# particle-context あった→会った conversion (bare あった stays unconverted —
+# 会った/あった homophone ambiguity) + context-keyed companion hh pre-pass conversion
+# (はは/ちち excluded — laughter collision)
+game1635_meet_ni = srv.parse_event_write("きのうともだちにあった") == ("友達", "昨日友達に会った")
+game1635_meet_to = srv.parse_event_write("きのうおとうととあった") == ("弟", "昨日弟に会った")
+game1635_movie_parity = srv.parse_event_write("きのうともだちとえいがみた") == ("映画", "昨日映画を友達と見た")
+game1635_kanojo = srv.parse_event_write("きのうかのじょにあった") == ("彼女", "昨日彼女に会った")
+game1635_meeting_ok = all((game1635_meet_ni, game1635_meet_to, game1635_movie_parity, game1635_kanojo))
+assert isinstance(game1635_meeting_ok, bool)
+print("game1635_meeting_ok:", game1635_meeting_ok)
+
+# #1636: suru-noun hh parity — うんてん/よやく kanji parses but hh dropped entirely
+game1636_unten = srv.parse_event_write("きのううんてんした") == ("運転", "昨日運転した")
+game1636_yoyaku = srv.parse_event_write("きのうよやくした") == ("予約", "昨日予約した")
+game1636_nijikan = srv.parse_event_write("きのうにじかんえいがみた") == ("映画", "昨日映画を二時間見た")
+game1636_sanjikan = srv.parse_event_write("きのうさんじかんあるいた") == ("歩き", "昨日三時間歩いた")
+game1636_yoru_honest = srv.parse_event_write("きのうのよるえいがみた") is None
+# hh conversion yields the kanji surface but topic extraction can be the movement
+# stem (行き) depending on frame ordering — both are truthful, surface is the contract
+game1636_gakkou_r = srv.parse_event_write("きのうがっこうにいった")
+game1636_gakkou = game1636_gakkou_r is not None and game1636_gakkou_r[1] == "昨日学校に行った"
+game1636_surunoun_ok = all((game1636_unten, game1636_yoyaku, game1636_nijikan, game1636_sanjikan, game1636_yoru_honest, game1636_gakkou))
+assert isinstance(game1636_surunoun_ok, bool)
+print("game1636_surunoun_ok:", game1636_surunoun_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29395,6 +29422,8 @@ result = {
     "game1632_hhparity_ok": game1632_hhparity_ok,
     "game1633_holidayhh_ok": game1633_holidayhh_ok,
     "game1634_seasonalobj_ok": game1634_seasonalobj_ok,
+    "game1635_meeting_ok": game1635_meeting_ok,
+    "game1636_surunoun_ok": game1636_surunoun_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

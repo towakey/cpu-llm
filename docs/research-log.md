@@ -16981,3 +16981,16 @@ detector seasonal hh scanで24件junk検出——切り分け: ①hh parity viol
 ### experiment #1634 (2026-12-22): hh seasonal object pre-pass parity closure
 
 `ぷれぜんとあげた`/`おぞにたべた`のhh parity violation(kanji parseするのにhh inversion/None)を#1633と同じpre-pass conversion patternでclosure。bonus: `くりすますぷれぜんともらった`が`('プレゼント','12月25日プレゼントをもらった')`full composeに開通——kanji compound lexicon未登録のhh形がconversion経由でcanonical date extractionに到達する構造的勝利。battery393検証中
+
+
+### experiment #1635 (2026-12-22): hh meeting frame severe corruption closure
+
+`きのうともだちにあった`→`('ともだちに','昨日ともだちにがあった')` inversion+junk topic+nonsense surface——高頻度動詞あうでのsevere write-ack lying発見。2部修正: ①particle-context変換`([にと])あった`→会った(bare`あった`は会った/あったhomophone ambiguityで非変換維持——line 1603の既存design判断と整合)②**hh companion context-keyed pre-pass conversion**——meeting frameがhh companion複数でfailする原因はdeep regex診断よりupstream conversionの方が構造的に正しい(#1633教訓の再適用——mirror guard不要のkanji parity)。はは/ちちはlaughter collision(あはは)で除外。residual risk: `合った`(fit)稀、あにまる型衝突はparticle lookaheadで回避。battery394検証中
+
+**scan residual(companion/meeting/suru/quantity/daypart)**: meeting frame closureは#1635で開通。`のよる`/`のあさ`genitive daypart hh fusionはkanji uniform境界のdocumented backlog再確認。hh verb残件: おしえた/ならったはkanji uniform None、うったはhomophone設計境界
+
+### experiment #1636 (2026-12-22): hh parity conversion波2 + koto regression正直記録
+
+**battery394がkoto regression検出(pin机制が機能)**: #1635の`([にと])あった`conversionが`いいことあった`の`ことあった`に衝突——`と`はparticleでなく`こと`の一部。初版lookbehind`(?<!こと)`は位置誤り(`と`の前は`こ`)で不発、正しくは`(?<!こ)とあった`+`にあった`分割。**教訓: regex lookbehind設計は文字位置を実文字列で検証必須**——probe運用で捕捉。koto query復旧e2e確認済み。なおmeeting hh query(`ともだちにあった？`)はquery-side conversion未開通のdocumented deep arc backlog
+
+#1636波: suru-noun(うんてん/よやく)+kanji-numeral quantity(にじかん等15語——longer-first ordering: `さんじっぷん`が`じっぷん`を含む部分文字列衝突)+genitive daypart(`のよる`等——hh fusionはkanji uniform honest-Noneより悪いparity violation)+がっこう place。battery395検証中

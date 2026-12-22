@@ -5891,6 +5891,41 @@ def parse_event_write(content):
     # or drops — parity violation write-ack lying
     content = content.replace("ぷれぜんと", "プレゼント")
     content = content.replace("おぞに", "お雑煮")
+    # hh 会う (#1635): `ともだちにあった` inverted into junk topic + nonsense surface
+    # (`にがあった`) while kanji parses — severe write-ack lying on a high-frequency
+    # verb. particle-marked に/と+あった is unambiguously 会う (meet); bare あった stays
+    # unconverted because it is genuinely ambiguous (会った/あった existed). residual
+    # risk: 合った (fit) is rare in episodic memory input — accepted, documented
+    # (?<!こと) exclusion: `いいことあった`/`悪いことあった` (good/bad thing happened —
+    # pinned koto-event idiom) ends in とあった and must not convert — battery394
+    # regression (koto_iikoto_ok et al) detected this collision
+    # (?<!こ)と exclusion: `いいことあった` — the と is part of こと (thing), not a
+    # particle; こ+とあった must not convert. にあった unaffected (ねこにあった legit)
+    content = re.sub(r"(?<!こ)とあった", "と会った", content)
+    content = re.sub(r"にあった", "に会った", content)
+    # hh companions (#1635): the meeting frame fails for several hh companions while
+    # kanji parses — context-keyed conversion (particle lookahead) gives kanji parity
+    # upstream of every frame. はは/ちち excluded (laughter collision あはは/ははは)
+    for hh_comp, kanji_comp in (("ともだち", "友達"), ("おとうと", "弟"), ("いもうと", "妹"), ("かのじょ", "彼女"), ("かれし", "彼氏"), ("せんせい", "先生"), ("こども", "子供"), ("かぞく", "家族"), ("そふ", "祖父"), ("そぼ", "祖母"), ("あに", "兄"), ("あね", "姉")):
+        content = re.sub(hh_comp + r"(?=[とにがを])", kanji_comp, content)
+    # hh suru-nouns (#1636): kanji parses but hh drops entirely — parity violation.
+    # べんきょう/そうじ/せんたく parse hh-verbatim already; these two drop because the
+    # noun lexicon is kanji-keyed. unambiguous strings, indiscriminate replace safe
+    content = content.replace("うんてん", "運転")
+    content = content.replace("よやく", "予約")
+    # hh kanji-numeral quantities (#1636): にじかん/さんじかん fuse into junk topics
+    # (write-ack lying) while digit forms convert canonically and kanji numerals parse
+    # longer entries first: さんじっぷん contains じっぷん — naive ordering corrupts it
+    for hh_q, kanji_q in (("いちじかん", "一時間"), ("にじかん", "二時間"), ("さんじかん", "三時間"), ("よじかん", "四時間"), ("ごじかん", "五時間"), ("ろくじかん", "六時間"), ("ななじかん", "七時間"), ("しちじかん", "七時間"), ("はちじかん", "八時間"), ("くじかん", "九時間"), ("じゅうじかん", "十時間"), ("さんじゅっぷん", "三十分"), ("さんじっぷん", "三十分"), ("にじゅっぷん", "二十分"), ("じゅっぷん", "十分"), ("じっぷん", "十分")):
+        content = content.replace(hh_q, kanji_q)
+    # hh genitive dayparts (#1636): hh `のよる` fuses into junk topics (write-ack lying)
+    # while kanji `の夜` is uniform honest-None — parity violation closed by conversion
+    # to the honest kanji boundary. の-prefixed strings are unique enough
+    for hh_dp, kanji_dp in (("のよる", "の夜"), ("のあさ", "の朝"), ("のひる", "の昼"), ("のごご", "の午後")):
+        content = content.replace(hh_dp, kanji_dp)
+    # hh place (#1636): がっこうにいった drops entirely while kanji parses — parity
+    # violation. other hh places parse verbatim-truthful so only the failing one converts
+    content = content.replace("がっこう", "学校")
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()

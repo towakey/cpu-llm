@@ -17672,6 +17672,18 @@ game1657_future_recall_ok = all((game1657_miru, game1657_taberu, game1657_oyogu,
 assert isinstance(game1657_future_recall_ok, bool)
 print("game1657_future_recall_ok:", game1657_future_recall_ok)
 
+# #1658: place-で hh conversion parity
+game1658_ie = srv.parse_event_write("いえでえいがみた") == ("映画", "映画を家で見た")
+game1658_jikka = srv.parse_event_write("じっかでおせちたべた") == ("おせち", "おせちを実家で食べた")
+# かえった pre-pass conversion is unsafe per the compound-ending theorem (ひきかえった
+# etc are 返 not 帰 compounds) — the movement frame misses the hh verb and the fallback
+# indexes under the action stem with a truthful canonical surface: documented boundary
+game1658_jikka_kaeru = srv.parse_event_write("じっかにかえった") == ("帰り", "実家に帰った")
+game1658_uchi_ctrl = srv.parse_event_write("うちでえいがみた") == ("映画", "映画をうちで見た")
+game1658_place_de_ok = all((game1658_ie, game1658_jikka, game1658_jikka_kaeru, game1658_uchi_ctrl))
+assert isinstance(game1658_place_de_ok, bool)
+print("game1658_place_de_ok:", game1658_place_de_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29603,6 +29615,7 @@ result = {
     "game1655_deadline_ok": game1655_deadline_ok,
     "game1656_recall_da_ok": game1656_recall_da_ok,
     "game1657_future_recall_ok": game1657_future_recall_ok,
+    "game1658_place_de_ok": game1658_place_de_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

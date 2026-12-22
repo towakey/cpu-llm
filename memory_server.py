@@ -5889,6 +5889,11 @@ def parse_event_write(content):
         content = content.replace(hh_holiday, kanji_holiday)
     # hh seasonal objects (#1634): kanji parses via the drop-wo/wo frames, hh inverts
     # or drops — parity violation write-ack lying
+    # hh place words (#1658): particle-keyed — bare いえ/じっか conversion is substring-dangerous
+    content = content.replace("いえで", "家で")
+    content = content.replace("じっかで", "実家で")
+    content = content.replace("じっかに", "実家に")
+    content = content.replace("じっかへ", "実家へ")
     content = content.replace("ぷれぜんと", "プレゼント")
     content = content.replace("おぞに", "お雑煮")
     # hh 会う (#1635): `ともだちにあった` inverted into junk topic + nonsense surface

@@ -17057,3 +17057,7 @@ scan発見の`年内映画を見た`junk fusion corruption——surface自体は
 ### experiment #1657 (2026-12-22): future verb-led recall closure
 
 `明日何を見る？`がhonest fallbackだったのをpast recall(#1656)と同じtruthful-enumeration設計でclosure——辞書形語尾(う/く/ぐ/す/つ/ぬ/ぶ/む/る)regex追加、existing する/予定patternの後ろに配置しrouting保護。scan副次確認: recall query空間16/16飽和、hh time word全開通、bare intransitive hh write全開通、おおみそか conversion開通——handover backlogの2項目(bare intransitive hh/おおみそか)はconversion波で既にclosure済みと確認。range+negative write(`先週泳がなかった`)はuniform honest-None境界と確認(span-wide否定のverification semantics設計がdeep——documented backlog)。habitual hh progressive(`まいにちはしってる`)は2層gap(まいにち未変換+hh progressive未変換)と特定
+
+### experiment #1658 (2026-12-22): place-で hh conversion closure
+
+`いえでえいがみた`/`じっかでおせちたべた`が`いえで映画`/`じっかでおせち`のjunk topicにfusion(write-ack lying)——kanji/うちでは正しくinversionするのにhh place語だけframe未到達だったparity violation。particle-keyed conversion(`いえで`→`家で`/`じっかで`→`実家で`等)でkanji inversion pathにrouting。`じっかにかえった`はconversion後もverb層でmovement frame missしaction-stem fallback——かえった pre-pass conversionはcompound-ending theoremでunsafe(ひきかえったは返であって帰ではない——意味破壊)と判断しdocumented境界。`いえに`/`うちに`はうちにwhile-pattern衝突risk+truthful fallback存在で低優先defer。scan副次: hh countdown両開通確認(parse層probeのfalse alarm——layer正対照教訓)、digital shopping veinは大半honest-None/truthful fallbackでcorruption無し

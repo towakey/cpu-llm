@@ -2008,6 +2008,7 @@
   "game1654_digital_ok": true,
   "game1655_deadline_ok": true,
   "game1656_recall_da_ok": true,
+  "game1657_future_recall_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

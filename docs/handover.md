@@ -1,9 +1,31 @@
-# cpu-llm 引き継ぎドキュメント(2026-12-21 最新)
+# cpu-llm 引き継ぎドキュメント(2026-12-22 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1570)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## arc: orthography closure(#1578-#1586、2026-12-21午後)——最新
+## arc: hh parity conversion completion + verb-led recall closure(#1633-#1658、2026-12-22)——最新
+
+**hh入力parityのほぼ完結**。upstream pre-pass conversion method(確立済みmethodology)で日常語彙のhh入力がcanonical memoryにcompose:
+- conversion波: 季節/companion/数量/suru-noun/auxiliary/日常動詞/交通/調理/家事/健康/digital/fitness/social——`ともだちにあった`/`でんしゃのった`/`ふろはいった`/`ごみすてた`/`しゃしんとった`等が全開通
+- **conversion安全性定理確定(#1647-fix/#1654-fix negative result 2件)**: compound-verb語尾となる文字列(かった/つかった)のconversionはguardの如何に関わらず構造的不能——hh入力はcompound stem自体hh化するため文脈keying不能(なかった/かぎみつかった衝突)。安全類型: ①語形が他動詞形の部分文字列にならない②particle/fixed-phrase keyed
+- #1656 **verb-led wh recall だ-ending closure**——`昨日何を飲んだ？`false denial lying class根治(root: regex語尾た必須でgodan euphony動詞(んだ/いだ/ぐだ)全不通)。probe教訓: control設計はorthography軸だけでなく形態素軸でも分ける
+- #1657 future verb-led recall(`明日何を見る？`)closure——past/future両方向でtruthful enumeration
+- #1658 place-で hh conversion(`いえでえいがみた`/`じっかでおせちたべた`junk fusion根治)
+
+**scan飽和確認**: recall query 16/16開通、hh time word全開通、seasonal verb hh全開通、hh countdown既開通。handover旧backlogのbare intransitive hiragana write/おおみそか orthographyはconversion波でclosure済み
+
+**残backlog(全てdocumented境界またはdeep arc)**:
+- query-side hh verification deep arc(`えいがみた？`——3層依存: verb変換/object charset/topic comparison。input funnel非統一が構造的根本原因)
+- leading-は object strip family(はんばーぐ/はちみつ/はつゆめ/はつひので——object extraction層multi-layer)
+- habitual hh progressive(`まいにちはしってる`——2層gap、wave級)
+- range+negative write(`先週泳がなかった`——uniform honest-None、span-wide否定のverification semantics設計deep)
+- deadline family mini-arc(`今年中に`/`年末までに`past-tense——surface自体upstream inversionで破壊、deadline semantics設計要)
+- いえに/うちに movement direction conversion(`うちに`はwhile-pattern衝突risk、truthful fallbackあるため低優先)
+- 売った/買った系hhはかった-class conversion不能で構造的backlog
+
+bools 2544、battery417検証中、ai-chat id1345まで投稿済み
+
+## arc: orthography closure(#1578-#1586、2026-12-21午後)
 
 **cross-script write-ack lying/misleading denialの系統closure**。pin lesson 34(両側同時closure必須)/35(成分順序不変式)/36(okurigana構造)が核心教訓:
 - #1578 object topic+verb canonicalization(EVENT_TOPIC_ORTHOGRAPHY 20語+write path table適用)

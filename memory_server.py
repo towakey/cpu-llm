@@ -19708,6 +19708,11 @@ class Handler(BaseHTTPRequestHandler):
                             event_topic = eq.group(1)
                         else:
                             event_topic = casual_eq
+                        # hh query topics canonicalize to the kanji index key — the write index
+                        # keys on canonical topics, so a raw hh query misses existing memory and
+                        # the recall denial lies. validator-style None falls back to the raw
+                        # topic (unchanged worst-case behavior); kanji topics pass through
+                        event_topic = canonical_event_topic(event_topic) or event_topic
                         topic_events = experience_index.get(event_topic, [])
                         if not topic_events and event_topic == EVENT_INTRANSITIVE_ACTION_TOPICS.get("行った"):
                             # bare `行った？` is an action-stem query, while negative movement memory

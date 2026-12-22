@@ -17304,3 +17304,9 @@ body-part pain hh/kanji parity closure——kanjiは全部位両tense開通し�
 ### scan note (2026-12-22): drop-wo+plan uniform boundary
 
 `映画見る予定`が**pure kanjiでもNone**——hh gapではなくdrop-wo+plan frame自体の設計境界。を-insertionは過去形のみ開通しplain-form+予定はobject boundary曖昧性(どこで切るか)で未対応。を付き入力(`映画を見る予定`)は全script開通のため実害限定的——documented boundaryとして維持
+
+### experiment #1708 (2026-12-22): recall-path topic canonicalization — hh recall lying-class closure
+
+`ふくの経験は？`がkanji-indexed memory(服)をmissし`まだ覚えていません`とmisleading denial——inventory query(`なにかった？`)は正しく機能するのにper-topic recallのみ死亡していた。rootはdispatcher中央lookup(`experience_index.get(event_topic)`)がraw hh topicで引くこと——write indexはcanonical topic keyなのでhh queryは構造的にmiss。**#1704と同じtable-application parity gap**——documented "deep arc"の更なる部分が実はshallow gapだった。修正は一行級: lookup直前に`canonical_event_topic(event_topic) or event_topic`。validator-style Noneはraw fallback(worst-case不変)、kanji topicはpass-through
+
+e2e検証(iso): `ふく/とうきょう/なべの経験は？`全てecho化、kanji control不変、absent memory正直denial維持、pin-sensitive probes(garbage topic/empty topic/wrong-memory denial/inventory)全て正解。副産物としてhh yes/no verification(`ふくかった？`)も開通

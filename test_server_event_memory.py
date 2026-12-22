@@ -18093,6 +18093,16 @@ assert isinstance(game1707_bodypart_ok, bool)
 print("game1706_karaoke_ok:", game1706_karaoke_ok)
 print("game1707_bodypart_ok:", game1707_bodypart_ok)
 
+# #1708: recall-path topic canonicalization — hh experience queries must reach kanji-indexed memory.
+# e2e probe evidence in research-log #1708 (ふく/とうきょう/なべの経験は？ all echo after the fix);
+# the fixture pins the normalizer contract the interception relies on
+game1708_fuku = srv.canonical_event_topic("ふく") == "服"
+game1708_kanji_passthrough = srv.canonical_event_topic("服") == "服"
+game1708_nabe = srv.canonical_event_topic("なべ") == "鍋"
+game1708_recall_canon_ok = all((game1708_fuku, game1708_kanji_passthrough, game1708_nabe))
+assert isinstance(game1708_recall_canon_ok, bool)
+print("game1708_recall_canon_ok:", game1708_recall_canon_ok)
+
 
 
 
@@ -30087,6 +30097,7 @@ result = {
         "game1705_sync_ok": game1705_sync_ok,
         "game1706_karaoke_ok": game1706_karaoke_ok,
         "game1707_bodypart_ok": game1707_bodypart_ok,
+        "game1708_recall_canon_ok": game1708_recall_canon_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

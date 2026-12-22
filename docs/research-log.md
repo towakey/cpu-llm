@@ -17165,3 +17165,15 @@ realistic day-in-life simulation(7入力): write全開通+inventory全到達だ�
 ### pin migration note(#1678関連): game1597_eigakan_ctrl
 
 battery428が`えいがかんいった`の`is None` pin violation検出——pinはcoverage gapをcontrol化していたもので、noun-keyed conversionがkanji同一canonical parseを実現(pin lesson 29適用、migration正当)
+
+### experiment #1681 (2026-12-22): tool-use/return-home keyed conversion
+
+ぱそこん/すまほ/かさ/たおる+つかった——#1647 negative result(bare つかった不能)をnoun keyingで迂回開通。keyed stringはみつかった-class compoundとdisjoint。うち/いえ/じっか+かえった帰宅記録も開通(ひきかえった非含有確認)
+
+### experiment #1682 (2026-12-22): communication 送った keyed wave
+
+めーる/てがみ/にもつ/らいん+おくった——見送った(みおくった)はkeyed string非含有で無衝突
+
+### pin migration note(#1679/#1680関連): game1649_fuku/game1665_toshokan
+
+battery429が2件のpin violation検出——共にnegative result/coverage gapをpin化していたもので、keyed methodが検証済みcorrect parseを実現(pin lesson 29適用×2)。**教訓: negative result pinは「そのmethodでは不能」を記録しているのであって「全methodで不能」ではない——新method開通時はmigration候補として再評価**

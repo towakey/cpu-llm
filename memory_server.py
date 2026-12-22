@@ -6009,6 +6009,29 @@ def parse_event_write(content):
     content = content.replace("えほんかりた", "絵本を借りた")
     content = content.replace("ほんをかりた", "本を借りた")
     content = content.replace("ほんかりた", "本を借りた")
+    # #1681: tool-use/return-home keyed — bare つかった was the original negative result
+    # (見つかった compound collision), but object-noun+つかった keyed strings are
+    # disjoint from every みつかった-class compound by construction. かえった keyed by
+    # home nouns — ひきかえった does not contain うちかえった/いえかえった substrings
+    for tool_hh, tool_kanji in (("ぱそこん", "パソコン"), ("すまほ", "スマホ"), ("かさ", "傘"), ("たおる", "タオル")):
+        content = content.replace(tool_hh + "をつかった", tool_kanji + "を使った")
+        content = content.replace(tool_hh + "つかった", tool_kanji + "を使った")
+    content = content.replace("うちにかえった", "うちに帰った")
+    content = content.replace("うちかえった", "うちに帰った")
+    content = content.replace("いえにかえった", "家に帰った")
+    content = content.replace("いえかえった", "家に帰った")
+    content = content.replace("じっかにかえった", "実家に帰った")
+    content = content.replace("じっかかえった", "実家に帰った")
+    # #1682: communication 送った keyed — 見送った-class compounds are みおくった-shaped
+    # and never contain the noun-keyed strings. daily communication-log staples
+    content = content.replace("めーるをおくった", "メールを送った")
+    content = content.replace("めーるおくった", "メールを送った")
+    content = content.replace("てがみをおくった", "手紙を送った")
+    content = content.replace("てがみおくった", "手紙を送った")
+    content = content.replace("にもつをおくった", "荷物を送った")
+    content = content.replace("にもつおくった", "荷物を送った")
+    content = content.replace("らいんをおくった", "LINEを送った")
+    content = content.replace("らいんおくった", "LINEを送った")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

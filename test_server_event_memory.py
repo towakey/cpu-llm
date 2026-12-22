@@ -17593,10 +17593,10 @@ print("game1648_cooking_ok:", game1648_cooking_ok)
 
 # #1649: residuals — にく/ふく nouns + 勝った reverse-context
 game1649_niku = srv.parse_event_write("きのうにくやいた") == ("肉", "昨日肉を焼いた")
-# ふくかった stays honest-None: the かった conversion is abandoned (negative result
-# — collides with every なかった); phrase-level conversion is rejected as unbounded
-# combinatorial. documented design boundary
-game1649_fuku = srv.parse_event_write("きのうふくかった") is None
+# migrated #1679: bare かった conversion remains impossible (negative result stands),
+# but object-noun+かった keying is a different method — disjoint from なかった and
+# compound stems by construction. verified kanji-identical canonical parse
+game1649_fuku = srv.parse_event_write("きのうふくかった") == ("服", "昨日服を買った")
 game1649_katsu = srv.parse_event_write("きのうしあいにかった") is not None
 game1649_residual_ok = all((game1649_niku, game1649_fuku, game1649_katsu))
 assert isinstance(game1649_residual_ok, bool)
@@ -17743,7 +17743,8 @@ print("game1664_video_tsuwa_ok:", game1664_video_tsuwa_ok)
 
 # #1665: hh place conversion wave
 game1665_cafe = srv.parse_event_write("きのうかふぇでほんよんだ") == ("本", "昨日本をカフェで読んだ")
-game1665_toshokan = srv.parse_event_write("としょかんでほんをかりた") == ("本", "本を図書館でかりた")
+# migrated #1680: ほんをかりた conversion canonicalizes the verb — strict improvement
+game1665_toshokan = srv.parse_event_write("としょかんでほんをかりた") == ("本", "本を図書館で借りた")
 game1665_konbini = srv.parse_event_write("こんびにでおにぎりをかった") == ("おにぎり", "おにぎりをコンビニでかった")
 game1665_eki = srv.parse_event_write("えきにいった") == ("行き", "駅に行った")
 game1665_place_wave_ok = all((game1665_cafe, game1665_toshokan, game1665_konbini, game1665_eki))
@@ -17884,6 +17885,27 @@ game1680_honkarita = srv.parse_event_write("きのうほんかりた") is not No
 game1680_gift_ok = all((game1680_hana, game1680_kashita, game1680_karita, game1680_honkarita))
 assert isinstance(game1680_gift_ok, bool)
 print("game1680_gift_ok:", game1680_gift_ok)
+
+# game1681: tool-use/return-home keyed conversion — つかった keyed strings disjoint
+# from みつかった-class compounds; かえった keyed by home nouns
+game1681_pasokon = srv.parse_event_write("きのうぱそこんつかった") == ("パソコン", "昨日パソコンを使った")
+game1681_kasa = srv.parse_event_write("きのうかさつかった") == ("傘", "昨日傘を使った")
+game1681_uchi = srv.parse_event_write("きのううちかえった") is not None and "帰った" in srv.parse_event_write("きのううちかえった")[1]
+game1681_ie = srv.parse_event_write("きのういえかえった") is not None
+game1681_mitsukatta_ctrl = srv.parse_event_write("きのうかぎみつかった") is None or "見つかった" not in str(srv.parse_event_write("きのうかぎみつかった"))
+game1681_tool_ok = all((game1681_pasokon, game1681_kasa, game1681_uchi, game1681_ie))
+assert isinstance(game1681_tool_ok, bool)
+print("game1681_tool_ok:", game1681_tool_ok)
+
+# game1682: communication 送った keyed wave
+game1682_mail = srv.parse_event_write("きのうめーるおくった") == ("メール", "昨日メールを送った")
+game1682_tegami = srv.parse_event_write("きのうてがみおくった") == ("手紙", "昨日手紙を送った")
+game1682_nimotsu = srv.parse_event_write("きのうにもつおくった") == ("荷物", "昨日荷物を送った")
+game1682_comm_ok = all((game1682_mail, game1682_tegami, game1682_nimotsu))
+assert isinstance(game1682_comm_ok, bool)
+print("game1682_comm_ok:", game1682_comm_ok)
+
+
 
 
 
@@ -29850,6 +29872,8 @@ result = {
     "game1678_leisure_ok": game1678_leisure_ok,
     "game1679_shopping_ok": game1679_shopping_ok,
     "game1680_gift_ok": game1680_gift_ok,
+    "game1681_tool_ok": game1681_tool_ok,
+    "game1682_comm_ok": game1682_comm_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

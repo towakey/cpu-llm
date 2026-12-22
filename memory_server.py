@@ -2093,6 +2093,8 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     "ぎゅうにゅう": "牛乳", "ぷれぜんと": "プレゼント", "でんしゃ": "電車", "じてんしゃ": "自転車",
     # #1668: household/activity — write-side conversions exist since #1645-#1651 waves,
     # query topics need the same canonicalization for verification parity
+    # #1685: seasonal object-frame parity sync
+    "はつゆめ": "初夢", "おせち": "おせち", "おぞうに": "お雑煮", "おもち": "おもち", "おみくじ": "おみくじ", "おとしだま": "おとしだま", "ねんがじょう": "年賀状", "ふくぶくろ": "福袋",
     "ふろ": "風呂", "ごみ": "ゴミ", "でーと": "デート", "うんてん": "運転", "よやく": "予約",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
     # #1660: food/drink — high-frequency meal vocabulary
@@ -6066,6 +6068,11 @@ def parse_event_write(content):
     content = content.replace("おおそうじがおわった", "大掃除が終わった")
     content = content.replace("おおそうじおわった", "大掃除が終わった")
     content = content.replace("おぞうに", "お雑煮")
+    # #1685: 初詣 movement — the early canonicalize converts はつもうで→初詣 before
+    # keyed rules run, so key on the mixed-script post-conversion states. shrine-visit
+    # + いった never reads 言った — same keyed class as Xいった
+    content = content.replace("初詣にいった", "初詣に行った")
+    content = content.replace("初詣いった", "初詣に行った")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

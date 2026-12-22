@@ -17189,3 +17189,7 @@ battery429が2件のpin violation検出——共にnegative result/coverage gap�
 ### pin migration note: game1654_pc/game1658_jikka_kaeru
 
 battery430が更に2件検出——keyed method開通による陳腐化pinのmigration 3件目/4件目。pattern確立: negative result/boundary pinは新method開通でmigration対象になりうる
+
+### experiment #1685 (2026-12-22): hatsumode movement + seasonal orthography sync——ordering教訓
+
+`はつもうでいった`不開通の原因は**early canonicalize順序**——parse_event_write先頭の`はつもうで→初詣`変換がkeyed ruleより先に効くため、hh形のkeyed conversionは構造的に不発。実際の入力はmixed-script `初詣いった`——post-conversion state keyingで開通。**教訓: keyed conversion設計はconversion chainのorderingを考慮し、upstream変換後の中間状態でkeyingせよ**。seasonal orthography table sync(初夢/おせち/お雑煮/年賀状/福袋等8語)でobject-frame parity向上

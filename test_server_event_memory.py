@@ -17929,6 +17929,15 @@ game1684_seasonal_ok = all((game1684_hatsuyume, game1684_nengajou, game1684_fuku
 assert isinstance(game1684_seasonal_ok, bool)
 print("game1684_seasonal_ok:", game1684_seasonal_ok)
 
+# game1685: hatsumode movement + seasonal orthography sync
+game1685_hatsumode = srv.parse_event_write("きのうはつもうでいった") == ("初詣", "昨日初詣に行った")
+game1685_hatsuyume_ortho = srv.canonical_event_topic("はつゆめ") == "初夢"
+game1685_nengajou_ortho = srv.canonical_event_topic("ねんがじょう") == "年賀状"
+game1685_hatsumode_ok = all((game1685_hatsumode, game1685_hatsuyume_ortho, game1685_nengajou_ortho))
+assert isinstance(game1685_hatsumode_ok, bool)
+print("game1685_hatsumode_ok:", game1685_hatsumode_ok)
+
+
 
 
 
@@ -29902,6 +29911,7 @@ result = {
     "game1682_comm_ok": game1682_comm_ok,
     "game1683_visitor_ok": game1683_visitor_ok,
     "game1684_seasonal_ok": game1684_seasonal_ok,
+    "game1685_hatsumode_ok": game1685_hatsumode_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

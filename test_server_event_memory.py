@@ -17972,6 +17972,13 @@ game1691_dayeval_ok = all((game1691_sugoi, game1691_yabai, game1691_hidoi, game1
 assert isinstance(game1691_dayeval_ok, bool)
 print("game1691_dayeval_ok:", game1691_dayeval_ok)
 
+# #1692: eval-adjective conversion (selective — see research-log negative result)
+game1692_taihen = srv.parse_event_write("きのうしごとたいへんだった") == ("しごと", "昨日しごと大変だった")
+game1692_honest = srv.parse_event_write("きのうえいがおもしろかった") is None  # honest-None preferred over junk-write until eval-frame hh parity arc
+game1692_eval_ok = all((game1692_taihen, game1692_honest))
+assert isinstance(game1692_eval_ok, bool)
+print("game1692_eval_ok:", game1692_eval_ok)
+
 
 
 
@@ -29951,6 +29958,7 @@ result = {
         "game1688_party_ok": game1688_party_ok,
         "game1689_batch_ok": game1689_batch_ok,
         "game1691_dayeval_ok": game1691_dayeval_ok,
+        "game1692_eval_ok": game1692_eval_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

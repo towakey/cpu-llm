@@ -17218,3 +17218,7 @@ movement訂正のhh/kanji分化を精密特定: `いや、学校に行った`(ka
 - adj_state閉リスト拡張: すごかった/やばかった/ひどかった/めんどくさかった/むずかしかった/難しかった——day-eval最高頻度群がhonest-None(kanji)または junk topic化(hh)していた。write/verification両層同期
 - **`やばかった`→topic`かった`junk root特定**: index-strip list(degree副詞strip)のbare`やば`がinflected形容詞をprefix-match—— strip条件`remainder in surface`は活用形を防げない構造限界。bare`やば`除外で修正(やばい/ヤバい stripは保持)
 - hh time junk fallback構造確認: parse失敗するhh-time入力はtopic=time-word junk化しうる——conversionはhonest-Noneをjunk-writeに悪化させ得る、coverage拡張が根治
+
+### experiment #1692 partial negative result (2026-12-22): eval-adjective conversion selective revert
+
+`おもしろかった`conversion追加は**honest-Noneをjunk-writeに悪化**させると判明しrevert——eval-frameはhh topicをcanonicalizeせず、`えいが`のが-final名詞がparticle境界誤parseされtopic`えい`junk化(write-ack lying)。conversionがframe到達を可能にした瞬間にframe側の非対応が露出する構造。**教訓: conversion追加は受け手frameのhh対応を先にprobeせよ——frame未対応ならconversionは悪化要因**。`たいへんだった`のみ採用(しごと/てんき等の支配的topicはが-boundary非該当で正解動作確認)。eval-frame hh parityはdeep arc backlogへ

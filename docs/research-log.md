@@ -17596,3 +17596,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: keyed conversion 4形、verbatim surface完全一致設計。
 
 **検証**: iso1746 false 5=baseline、全形kanji baseline parse完全一致。
+
+## #1747: わすれた object family — かぎ/しゅくだい/めざまし/けいたい/すまほ/べんとう
+
+**発見**: negative verb family scan派生——`さいふわすれた`はkeyed済みだが他object未覆盖でhh None、kanjiは全てnative parse(を-dropでもparse)。忘れ物は日常高頻度frame。
+
+**実装**: keyed object+わすれた loop 6語追加(を有無両形)。
+
+**検証**: iso1747 false 5=baseline、全形kanji baseline完全一致。
+
+**scan派生発見の選別メモ**: `でんしゃおくれた`hh→`電車が遅れた`はkanji`電車に遅れた`と意味相違に見えるが、比較入力のparticleが異なる(無particle vs に有り)で非等価——parity比較は同一構造入力で行う原則の再確認。

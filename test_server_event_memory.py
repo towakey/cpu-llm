@@ -17642,7 +17642,8 @@ print("game1653_health_ok:", game1653_health_ok)
 # #1654: hh digital wave — つかった guarded + photo/video phrase-level
 # つかった abandoned (negative result #2): hh compound inputs like かぎみつかった
 # collide — the hiragana lookbehind cannot distinguish hh-object from hh-stem. honest-None
-game1654_pc = srv.parse_event_write("きのうぱそこんつかった") is None
+# migrated #1681: noun-keyed conversion opens tool-use — bare つかった impossibility stands, keyed is a different method
+game1654_pc = srv.parse_event_write("きのうぱそこんつかった") == ("パソコン", "昨日パソコンを使った")
 game1654_photo = srv.parse_event_write("きのうしゃしんとった") is not None
 game1654_mitsukai_ctrl = "使った" not in str(srv.parse_event_write("きのうかぎみつかった") or "")
 game1654_digital_ok = all((game1654_pc, game1654_photo, game1654_mitsukai_ctrl))
@@ -17681,7 +17682,9 @@ game1658_jikka = srv.parse_event_write("じっかでおせちたべた") == ("�
 # かえった pre-pass conversion is unsafe per the compound-ending theorem (ひきかえった
 # etc are 返 not 帰 compounds) — the movement frame misses the hh verb and the fallback
 # indexes under the action stem with a truthful canonical surface: documented boundary
-game1658_jikka_kaeru = srv.parse_event_write("じっかにかえった") == ("帰り", "実家に帰った")
+# migrated #1681: じっか+かえった keyed conversion now reaches the kanji movement-frame
+# topic 実家 — strict improvement over the stem-keyed fallback this pin documented
+game1658_jikka_kaeru = srv.parse_event_write("じっかにかえった") == ("実家", "実家に帰った")
 game1658_uchi_ctrl = srv.parse_event_write("うちでえいがみた") == ("映画", "映画をうちで見た")
 game1658_place_de_ok = all((game1658_ie, game1658_jikka, game1658_jikka_kaeru, game1658_uchi_ctrl))
 assert isinstance(game1658_place_de_ok, bool)
@@ -17904,6 +17907,29 @@ game1682_nimotsu = srv.parse_event_write("きのうにもつおくった") == ("
 game1682_comm_ok = all((game1682_mail, game1682_tegami, game1682_nimotsu))
 assert isinstance(game1682_comm_ok, bool)
 print("game1682_comm_ok:", game1682_comm_ok)
+
+# game1683: visitor/return-source/play keyed wave
+game1683_tomodachi = srv.parse_event_write("きのうともだちきた") == ("友達", "昨日友達が来た")
+game1683_sensei = srv.parse_event_write("きのうせんせいきた") is not None
+game1683_neko = srv.parse_event_write("きのうねこきた") == ("猫", "昨日猫が来た")
+game1683_gakkou_kaeri = srv.parse_event_write("きのうがっこうからかえった") is not None and srv.parse_event_write("きのうがっこうからかえった")[0] == "学校"
+game1683_asonda = srv.parse_event_write("きのうおとうさんとあそんだ") is not None
+game1683_visitor_ok = all((game1683_tomodachi, game1683_sensei, game1683_neko, game1683_gakkou_kaeri, game1683_asonda))
+assert isinstance(game1683_visitor_ok, bool)
+print("game1683_visitor_ok:", game1683_visitor_ok)
+
+# game1684: new-year seasonal keyed wave — はつゆめ leading-は junk corruption closure;
+# seasonal high-frequency inputs converge on kanji-identical canonical parses
+game1684_hatsuyume = srv.parse_event_write("きのうはつゆめみた") == ("初夢", "昨日初夢を見た")
+game1684_nengajou = srv.parse_event_write("きのうねんがじょうかいた") == ("年賀状", "昨日年賀状を書いた")
+game1684_fukubukuro = srv.parse_event_write("きのうふくぶくろかった") == ("福袋", "昨日福袋を買った")
+game1684_hatsuuri = srv.parse_event_write("きのうはつうりいった") == ("初売り", "昨日初売りに行った")
+game1684_oosouji = srv.parse_event_write("きのうおおそうじおわった") == ("大掃除", "昨日大掃除が終わった")
+game1684_seasonal_ok = all((game1684_hatsuyume, game1684_nengajou, game1684_fukubukuro, game1684_hatsuuri, game1684_oosouji))
+assert isinstance(game1684_seasonal_ok, bool)
+print("game1684_seasonal_ok:", game1684_seasonal_ok)
+
+
 
 
 
@@ -29874,6 +29900,8 @@ result = {
     "game1680_gift_ok": game1680_gift_ok,
     "game1681_tool_ok": game1681_tool_ok,
     "game1682_comm_ok": game1682_comm_ok,
+    "game1683_visitor_ok": game1683_visitor_ok,
+    "game1684_seasonal_ok": game1684_seasonal_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

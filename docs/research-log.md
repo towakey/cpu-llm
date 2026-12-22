@@ -17177,3 +17177,15 @@ battery428が`えいがかんいった`の`is None` pin violation検出——pin
 ### pin migration note(#1679/#1680関連): game1649_fuku/game1665_toshokan
 
 battery429が2件のpin violation検出——共にnegative result/coverage gapをpin化していたもので、keyed methodが検証済みcorrect parseを実現(pin lesson 29適用×2)。**教訓: negative result pinは「そのmethodでは不能」を記録しているのであって「全methodで不能」ではない——新method開通時はmigration候補として再評価**
+
+### experiment #1683 (2026-12-22): visitor/return-source/play keyed wave
+
+ともだち/かれし/せんせい/ねこ等13のperson/animal noun+きた conversion——来訪記録はdaily-log頻出でperson noun keyingは北homophoneと構造無衝突(北はperson nounに続かない)。からかえった source-keyedで帰り stem divergent indexingをkanji movement topic convergent化。おとうさん/おかあさん companion variants、あそんだ single-reading
+
+### experiment #1684 (2026-12-22): new-year seasonal keyed wave——時期的最重要
+
+`はつゆめみた`のleading-は junk`つゆめ` severe closure——**初夢season(1/1-2)の9日前に間に合った**。ねんがじょうかいた(年賀状 keys 書/描)/はつひので/ふくぶくろかった/はつうりいった/おおそうじおわった/おぞうに——正月activity入力が全開通
+
+### pin migration note: game1654_pc/game1658_jikka_kaeru
+
+battery430が更に2件検出——keyed method開通による陳腐化pinのmigration 3件目/4件目。pattern確立: negative result/boundary pinは新method開通でmigration対象になりうる

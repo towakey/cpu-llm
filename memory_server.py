@@ -6032,6 +6032,40 @@ def parse_event_write(content):
     content = content.replace("にもつおくった", "荷物を送った")
     content = content.replace("らいんをおくった", "LINEを送った")
     content = content.replace("らいんおくった", "LINEを送った")
+    # #1683: visitor family — person/animal noun+きた keys the 来た reading (北 never
+    # follows a person noun in event-logging position). からかえった source-keyed
+    # converges hh inputs onto the kanji movement-frame topic instead of the divergent
+    # 帰り stem key. あそんだ single-reading bare-safe (no compound ends in あそんだ)
+    for visitor_hh, visitor_kanji in (("ともだち", "友達"), ("かれし", "彼氏"), ("かのじょ", "彼女"), ("せんせい", "先生"), ("ねこ", "猫"), ("いぬ", "犬"), ("かぞく", "家族"), ("あに", "兄"), ("あね", "姉"), ("おとうと", "弟"), ("いもうと", "妹"), ("ちち", "父"), ("はは", "母")):
+        content = content.replace(visitor_hh + "がきた", visitor_kanji + "が来た")
+        content = content.replace(visitor_hh + "きた", visitor_kanji + "が来た")
+    for src_hh, src_kanji in (("がっこう", "学校"), ("かいしゃ", "会社"), ("しごと", "仕事"), ("びょういん", "病院")):
+        content = content.replace(src_hh + "からかえった", src_kanji + "から帰った")
+    content = content.replace("あそんだ", "遊んだ")
+    # companion variants — おとうさん/おかあさん are the dominant casual register;
+    # the companion lexicon only knows the kanji forms
+    content = content.replace("おとうさん", "お父さん")
+    content = content.replace("おかあさん", "お母さん")
+    # #1684: new-year seasonal — `はつゆめみた` hits the leading-は strip and lands as
+    # junk topic つゆめ (write-ack lying, severe — and 初夢 season is days away).
+    # ねんがじょうかいた: 年賀状 keys 書いた over 描いた. ふくぶくろかった extends
+    # the shopping keyed class; はつうりいった the movement keyed class;
+    # おおそうじおわった the work-end keyed class
+    content = content.replace("はつゆめをみた", "初夢を見た")
+    content = content.replace("はつゆめみた", "初夢を見た")
+    content = content.replace("はつひのでをみた", "初日の出を見た")
+    content = content.replace("はつひのでみた", "初日の出を見た")
+    content = content.replace("ねんがじょうをかいた", "年賀状を書いた")
+    content = content.replace("ねんがじょうかいた", "年賀状を書いた")
+    content = content.replace("ねんがじょうをだした", "年賀状を出した")
+    content = content.replace("ねんがじょうだした", "年賀状を出した")
+    content = content.replace("ふくぶくろをかった", "福袋を買った")
+    content = content.replace("ふくぶくろかった", "福袋を買った")
+    content = content.replace("はつうりにいった", "初売りに行った")
+    content = content.replace("はつうりいった", "初売りに行った")
+    content = content.replace("おおそうじがおわった", "大掃除が終わった")
+    content = content.replace("おおそうじおわった", "大掃除が終わった")
+    content = content.replace("おぞうに", "お雑煮")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

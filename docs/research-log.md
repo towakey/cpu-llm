@@ -17576,3 +17576,7 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 **実装**: いつ+verb keyed conversion 5形。try-auxiliary shape(泳いでみた=いでみた含む)とは文字列が重ならないことを確認済み。
 
 **残residual**: ①`いや、みなかった`bare negative correction——み-negative除外(休みなかった noun collision)の正しいtradeoffでhonest failure維持②`いや、せんしゅう`2回目date訂正honest-unknown(correction machinery deep)③`かぜつよかった`hh junk topic+kanji honest-None——hhの方が悪いinversionだがframe coverage deep④`ゆうびんきょく`未登録。
+
+## analysis note: positive correction supersede — 設計曖昧性としての正当性確認(deep arc不着手の根拠)
+
+supersede deep arc着手前の精密調査で結論変更: これはimplementation depthではなく**真正の設計曖昧性**。`いや、X`がreplaceを意味するかaddを意味するかは本質的に ambiguous で、pin群(game1053/1054のquantity/adjunct変化coexistence)はsibling caseでcoexistenceを意図的設計として保護している。現行のconservative挙動(両方保持、explicit cancelは別途可能)は: ①writeは実行されackは受容についてhonest②情報を失わない③誤削除のriskがない——defensible correct designと評価。negative-duration scoped targetのように矛盾するquantity claimが並ぶcaseのみ個別guard済み。**deep arc不着手を確定**——cost(pin-collision risk高)に対しbenefitは真正の曖昧性の解消ではなく一方の解釈の押し付けになる。write-ack lying分類自体が過大評価だった可能性を正直記録。

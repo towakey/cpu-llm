@@ -6766,6 +6766,13 @@ def canonicalize_hh_event_input(content):
     content = content.replace("はなづまり", "鼻づまり")
     content = content.replace("はなうた", "鼻歌")
     content = content.replace("はこを", "箱を")
+    # #1751: time-of-day+は keyed — kanji parses 昼は/夜は/朝は topic-time constructions
+    # natively (ひるはかれーたべた hh None vs kanji parse). particle-anchored keys only:
+    # bare conversion impossible — あさって (day-after-tomorrow) and によって collisions.
+    # covers the lunch/dinner-report register which is high-frequency casual input
+    content = content.replace("ひるは", "昼は")
+    content = content.replace("よるは", "夜は")
+    content = content.replace("あさは", "朝は")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

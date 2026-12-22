@@ -18376,6 +18376,13 @@ game1750_hakobu_safe = "箱" not in srv.canonicalize_hh_event_input("にもの�
 game1750_ok = all((game1750_hanazumari, game1750_hako, game1750_hakobu_safe))
 assert isinstance(game1750_ok, bool)
 print("game1750_ha_strip_family_ok:", game1750_ok)
+game1751_hiruha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひるはかれーたべた")) == ("かれー", "昨日かれーを食べた")
+game1751_yoruha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよるはなべたべた")) == ("鍋", "昨日鍋を食べた")
+game1751_asatte_safe = "朝って" not in srv.canonicalize_hh_event_input("あさってえいがみる")
+game1751_yotte_safe = "夜って" not in srv.canonicalize_hh_event_input("それによってへんか")
+game1751_ok = all((game1751_hiruha, game1751_yoruha, game1751_asatte_safe, game1751_yotte_safe))
+assert isinstance(game1751_ok, bool)
+print("game1751_timeofday_ha_ok:", game1751_ok)
 
 
 
@@ -30413,6 +30420,7 @@ result = {
     "game1748_massugu_sugu_ok": game1748_ok,
     "game1749_quantity_noun_ok": game1749_ok,
     "game1750_ha_strip_family_ok": game1750_ok,
+    "game1751_timeofday_ha_ok": game1751_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

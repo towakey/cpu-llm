@@ -17638,3 +17638,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1750 false 5=baseline、はこんだ非corruption fixture込み。
 
 **家族構造メモ**: leading-は strip誤認はhh入力特有のsystematic class——個別keyed conversionはwhack-a-mole構造で根治はstrip machineryのwhitelist化(deep arc)だが、高頻度語の個別closureが実用coveraege的に正しい交換。
+
+## #1751: time-of-day+は keyed — ひるは/よるは/あさは particle-anchored
+
+**発見**: realistic day simulation scan——`ひるはかれーたべた`等のtime-of-day topic constructionでhh None、kanji(`昼はカレー食べた`)はnative parseするparity gap。lunch/dinner reportはcasual入力の高頻度register。
+
+**衝突分析**: bare conversion不可——`あさって`(明後日)と`によって`が致命衝突。particle-anchored(は付き)keyed designで衝突ゼロ——fixtureで両衝突caseの非発火を明示検証。
+
+**uniform選別**: te-chain(お風呂入って寝た/仕事終わってから)は両script Noneのdocumented design arc維持。time-of-day bare(よるなべたべた、は無し)も引き続きdesign gap。
+
+**検証**: iso1751 false 5=baseline。性能再計測: parse median 1.0-1.3ms(以前の7.71ms計測はwarmup artifact)——CPU実用性維持。

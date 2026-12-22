@@ -18522,6 +18522,16 @@ game1776_shigoto = srv.parse_event_write(srv.canonicalize_hh_event_input("ぎん
 game1776_ok = all((game1776_uchi_de, game1776_kaisha_de, game1776_super_katta, game1776_shigoto))
 assert isinstance(game1776_ok, bool)
 print("game1776_place_de_ok:", game1776_ok)
+game1777_senpai = srv.parse_event_write(srv.canonicalize_hh_event_input("せんぱいにはなした")) == srv.parse_event_write("先輩に話した")
+game1777_ok = game1777_senpai
+assert isinstance(game1777_ok, bool)
+print("game1777_person_noun_ok:", game1777_ok)
+game1778_keshita = srv.parse_event_write(srv.canonicalize_hh_event_input("でんきをけした")) == srv.parse_event_write("電気を消した")
+game1778_ac = srv.parse_event_write(srv.canonicalize_hh_event_input("えあこんをつけた")) == srv.parse_event_write("エアコンをつけた")
+game1778_kagi = srv.parse_event_write(srv.canonicalize_hh_event_input("かぎをかけた")) == srv.parse_event_write("鍵をかけた")
+game1778_ok = all((game1778_keshita, game1778_ac, game1778_kagi))
+assert isinstance(game1778_ok, bool)
+print("game1778_household_device_ok:", game1778_ok)
 
 
 
@@ -30585,6 +30595,8 @@ result = {
     "game1774_watch_techain_ok": game1774_ok,
     "game1775_suru_shite_chain_ok": game1775_ok,
     "game1776_place_de_ok": game1776_ok,
+    "game1777_person_noun_ok": game1777_ok,
+    "game1778_household_device_ok": game1778_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

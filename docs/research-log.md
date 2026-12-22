@@ -17839,3 +17839,10 @@ bools 2658、全battery FULL GREEN。
 **pin migration 15/16**: game1577_umi/game1658_uchi_ctrl——hh verbatim保持pinはconversion method不在時代の保守guard。`うちで→家で`は既存`いえで→家で`とharmonize（discrimination解消——#1658当時の`うちに`while-pattern懸念はで-keyingでは不暴露）。axis 5 collision 2件処理（place+で loop先発火→post-conversion cover、#1665 loop体内誤挿入——probe誤字`こんびんで`のhonest記録含む）。
 
 bools 2659、iso/battery全GREEN。
+
+## #1777-#1778: person-noun + household device wave
+
+- #1777: せんぱい/こうはい/となりのひと——bare conversion（無曖昧読み）
+- #1778: household device（えあこん/ひーらー/すとーぶ/せんぷうき/どあ/おゆ）+ 消した/閉めた/沸かした動詞 + かぎを-keyed。9/9 exact match。`くるまできた`→`車ができた`は真曖昧性（車で来た/車ができた）+ uniform frame gap（車で来たはkanjiでもNone）の複合でdocumented境界——hh特有corruptionではなくparity保持を確認
+
+scan確定: 乗り物+にのった 10/10既開通、人relation 9/12→12/12。

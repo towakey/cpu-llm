@@ -6947,6 +6947,24 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いるみねーしょん", "イルミネーション")
     # #1775: およいで→泳いで te-form (chain input およいでかえった)
     content = content.replace("およいで", "泳いで")
+    # #1778: household device/verb wave — unambiguous readings
+    content = content.replace("えあこん", "エアコン")
+    content = content.replace("ひーらー", "ヒーター")
+    content = content.replace("すとーぶ", "ストーブ")
+    content = content.replace("せんぷうき", "扇風機")
+    content = content.replace("どあ", "ドア")
+    content = content.replace("おゆ", "お湯")
+    content = content.replace("かぎを", "鍵を")  # を-keyed — bare かぎ is substring-risky
+    content = content.replace("けした", "消した")
+    content = content.replace("けして", "消して")
+    content = content.replace("しめた", "閉めた")
+    content = content.replace("しめて", "閉めて")
+    content = content.replace("わかした", "沸かした")
+    content = content.replace("わかして", "沸かして")
+    # #1777: person-noun conversions — せんぱい/こうはい/となりのひと unambiguous bare
+    content = content.replace("せんぱい", "先輩")
+    content = content.replace("こうはい", "後輩")
+    content = content.replace("となりのひと", "隣の人")
     # #1776: place+で keyed conversions — location-collocation hh forms miss noun
     # conversion leaving hh surface or reordering junk (かいしゃで鍋を食べた ordering).
     # で-anchor avoids bare-noun collision classes (うみ/やま stems etc.)

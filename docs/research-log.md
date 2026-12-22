@@ -17870,3 +17870,7 @@ bools 2663、canon 0.22ms/parse 1.19ms median（563 conversions——CPU実用�
 - #1784: leisure destination+にいった keyed 10語（遊園地/動物園/水族館/博物館/美術館等）8/8 exact match
 
 session restart後のcontamination教訓: iso/battery並行時にtime_exact等の非baseline falseが出る場合あり——clean rerunで判断。
+
+## #1785: school lifecycle conversions
+
+卒業/入学/転校/早退/試験に受かった + 保育園/幼稚園/小中高校/大学+にいった keyed。`しょうがっこう`→`しょう学校` semi-corruption（bare がっこう conversion upstream先発火）をaxis-5 cover（しょう学校形もkey化）でclosure。

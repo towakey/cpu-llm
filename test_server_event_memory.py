@@ -18567,6 +18567,12 @@ game1784_doubutsuen = srv.parse_event_write(srv.canonicalize_hh_event_input("ど
 game1784_ok = all((game1784_yuuenchi, game1784_doubutsuen))
 assert isinstance(game1784_ok, bool)
 print("game1784_leisure_dest_ok:", game1784_ok)
+game1785_sotsugyou = srv.parse_event_write(srv.canonicalize_hh_event_input("そつぎょうした")) == srv.parse_event_write("卒業した")
+game1785_shougakkou = srv.parse_event_write(srv.canonicalize_hh_event_input("しょうがっこうにいった")) == srv.parse_event_write("小学校に行った")
+game1785_ukatta = srv.parse_event_write(srv.canonicalize_hh_event_input("しけんにうかった")) == srv.parse_event_write("試験に受かった")
+game1785_ok = all((game1785_sotsugyou, game1785_shougakkou, game1785_ukatta))
+assert isinstance(game1785_ok, bool)
+print("game1785_school_lifecycle_ok:", game1785_ok)
 
 
 
@@ -30638,6 +30644,7 @@ result = {
     "game1782_ceremony_event_ok": game1782_ok,
     "game1783_medical_ok": game1783_ok,
     "game1784_leisure_dest_ok": game1784_ok,
+    "game1785_school_lifecycle_ok": game1785_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

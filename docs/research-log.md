@@ -17207,3 +17207,8 @@ movement訂正のhh/kanji分化を精密特定: `いや、学校に行った`(ka
 ### experiment #1688 (2026-12-22): seasonal party destination keying + pain migration
 
 忘年会/新年会+いった keying開通——12-1月最高峰のseasonal event。pin migration 1件(game1661_atama): #1687 canonical収斂の検証済み改善。副産物: `あたまいたい`present形も`今日頭が痛い`で開通(canonical化で症状frame到達)
+
+### experiment #1689-#1690 (2026-12-22): desire/orthography sync + warm-adjective collision closure
+
+- #1689: にほんいきたい keying+orthography table拡張(テレビ/ラジオ/ギター等)。`おきられなかった`はhh問題でなくuniform potential-frame verb coverage gapと判明(kanjiでもNone)——conversionはinertだがframe拡張時に備え残留、documented
+- #1690: **`あたたかかった`→`あたたがかかった`write-ack lying closure**——入力が`かかった`(took-time動詞)を部分文字列含有しframe誤parse。adjective語幹末+かったの衝突class——keyed conversion先行で回避。table syncのsuru-noun無効は#1671 documented deep arc確認通り

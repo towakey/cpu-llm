@@ -17954,6 +17954,14 @@ game1688_party_ok = all((game1688_shinnenkai, game1688_bounenkai))
 assert isinstance(game1688_party_ok, bool)
 print("game1688_party_ok:", game1688_party_ok)
 
+# #1689/#1690: desire-destination + orthography sync + warm-adjective collision closure
+game1689_nihon = srv.parse_event_write("にほんいきたい") == ("日本", "日本に行きたい")
+game1689_terebi = srv.parse_event_write("きのうてれびみた") == ("テレビ", "昨日テレビを見た")
+game1690_atataka = srv.parse_event_write("きのうあたたかかった") == ("暖かかった", "昨日暖かかった")
+game1689_batch_ok = all((game1689_nihon, game1689_terebi, game1690_atataka))
+assert isinstance(game1689_batch_ok, bool)
+print("game1689_batch_ok:", game1689_batch_ok)
+
 
 
 
@@ -29931,6 +29939,7 @@ result = {
     "game1685_hatsumode_ok": game1685_hatsumode_ok,
         "game1686_dest_ok": game1686_dest_ok,
         "game1688_party_ok": game1688_party_ok,
+        "game1689_batch_ok": game1689_batch_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

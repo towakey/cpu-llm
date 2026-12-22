@@ -2095,6 +2095,7 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # query topics need the same canonicalization for verification parity
     # #1685: seasonal object-frame parity sync
     "はつゆめ": "初夢", "おせち": "おせち", "おぞうに": "お雑煮", "おもち": "おもち", "おみくじ": "おみくじ", "おとしだま": "おとしだま", "ねんがじょう": "年賀状", "ふくぶくろ": "福袋",
+    "てれび": "テレビ", "らじお": "ラジオ", "ぎたー": "ギター", "ぴあの": "ピアノ", "べんきょう": "勉強", "そうじ": "掃除", "せんたく": "洗濯", "うんどう": "運動", "さんぽ": "散歩", "にほん": "日本",
     "ふろ": "風呂", "ごみ": "ゴミ", "でーと": "デート", "うんてん": "運転", "よやく": "予約",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
     # #1660: food/drink — high-frequency meal vocabulary
@@ -6073,6 +6074,15 @@ def parse_event_write(content):
     # + いった never reads 言った — same keyed class as Xいった
     content = content.replace("初詣にいった", "初詣に行った")
     content = content.replace("初詣いった", "初詣に行った")
+    # #1689: potential-negative + desire-destination residuals — zero-collision keyed
+    content = content.replace("おきられなかった", "起きられなかった")
+    content = content.replace("にほんいきたい", "日本に行きたい")
+    content = content.replace("にほんにいきたい", "日本に行きたい")
+    # #1690: あたたかかった contains the substring かかった (took-time verb) — the frame
+    # junk-parses topic あたた+verb かかった (write-ack lying). keyed conversion preempts;
+    # the string is unique to the warm-adjective inflection, zero collision
+    content = content.replace("あたたかかった", "暖かかった")
+    content = content.replace("あたたかい", "暖かい")
     # #1686: daily-destination movement keying — 会社/学校/買い物/スーパー/コンビニ + いった
     # is unambiguously 行った (言った takes person+に, never these bare destination nouns).
     # keyed strings absent from compound verbs and negative forms (verified by enumeration)

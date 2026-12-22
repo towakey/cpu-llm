@@ -17300,3 +17300,7 @@ body-part pain hh/kanji parity closure——kanjiは全部位両tense開通し�
 ### pin migration (experiment #1707 followup): game1662_nodo
 
 `のどいたい`のpin `喉痛い`はbare-X-痛い形の生surface——#1707 parity waveで`喉が痛い`(が-variantと一致、文法正規)にcanonical migration。lesson 29検証済み改善としてfixture更新
+
+### scan note (2026-12-22): drop-wo+plan uniform boundary
+
+`映画見る予定`が**pure kanjiでもNone**——hh gapではなくdrop-wo+plan frame自体の設計境界。を-insertionは過去形のみ開通しplain-form+予定はobject boundary曖昧性(どこで切るか)で未対応。を付き入力(`映画を見る予定`)は全script開通のため実害限定的——documented boundaryとして維持

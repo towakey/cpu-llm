@@ -17708,3 +17708,15 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: leisure loop tuple拡張——suffix関係なしのfull-word unambiguous key。
 
 **検証**: iso1758 false 5=baseline、全形kanji baseline完全一致。
+
+## #1759: complex-input integration — げーむ/くりあ/しゅくだい severe corruption closure
+
+**発見**: 複合入力scan——`きのうついにげーむくりあした`が**`明日きのうげーむくりだ`のnonsense surface+wrong-date**(write-ack lying最悪class)に化けるsevere corruption。root: 未変換hh入力がparse machineryで manglingされる構造——conversion layerでの事前変換が防御。`やっとしゅくだいおわった`もkanji native parseの parity gap。
+
+**実装**: しゅくだいおわった keyedをbare しゅくだい変換より先に配置(axis 5 ordering——bare先だとcollocation keyを破壊)。
+
+**uniform選別**: がんばってしごとした/いちにちねてたは両script None。
+
+**検証**: iso1759 false 5=baseline、既存しゅくだいわすれた keyed chain非破壊確認。
+
+**scan戦略転換メモ**: vocabulary-level scanは全vein飽和——integration-level複合入力(副詞+複合語+時間frame)にshiftした途端にsevere corruption発見。複合入力空間は未飽和の可能性が高く今後の主戦場。

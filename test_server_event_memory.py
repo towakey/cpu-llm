@@ -18419,6 +18419,11 @@ game1758_honya = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1758_ok = all((game1758_yubinkyoku, game1758_honya))
 assert isinstance(game1758_ok, bool)
 print("game1758_errand_ok:", game1758_ok)
+game1759_clear = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうついにげーむくりあした")) == ("ゲーム", "昨日ゲームをクリアした")
+game1759_shukudai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやっとしゅくだいおわった")) == ("宿題", "昨日宿題が終わった")
+game1759_ok = all((game1759_clear, game1759_shukudai))
+assert isinstance(game1759_ok, bool)
+print("game1759_complex_input_ok:", game1759_ok)
 
 
 
@@ -30464,6 +30469,7 @@ result = {
     "game1756_weather_ok": game1756_ok,
     "game1757_household_ok": game1757_ok,
     "game1758_errand_ok": game1758_ok,
+    "game1759_complex_input_ok": game1759_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

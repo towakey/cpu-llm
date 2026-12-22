@@ -6830,6 +6830,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("さらあらった", "皿を洗った")
     content = content.replace("ながしそうじした", "流し掃除した")
     content = content.replace("ながし掃除した", "流し掃除した")  # そうじ→掃除 fires first destroying the hh key — cover both forms
+    # #1759: complex-input integration gaps — げーむくりあした produced SEVERE corruption
+    # (`明日きのうげーむくりだ` nonsense + wrong-date write-ack lying) when unconverted.
+    # kanji parses クリアした natively. しゅくだいおわった keyed BEFORE bare しゅくだい
+    # (ordering: bare conversion would destroy the collocation key — axis 5)
+    content = content.replace("しゅくだいおわった", "宿題が終わった")
+    content = content.replace("しゅくだいがおわった", "宿題が終わった")
+    content = content.replace("しゅくだい", "宿題")
+    content = content.replace("げーむ", "ゲーム")
+    content = content.replace("くりあした", "クリアした")
+    content = content.replace("くりあ", "クリア")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

@@ -17874,3 +17874,7 @@ session restart後のcontamination教訓: iso/battery並行時にtime_exact等�
 ## #1785: school lifecycle conversions
 
 卒業/入学/転校/早退/試験に受かった + 保育園/幼稚園/小中高校/大学+にいった keyed。`しょうがっこう`→`しょう学校` semi-corruption（bare がっこう conversion upstream先発火）をaxis-5 cover（しょう学校形もkey化）でclosure。
+
+## #1786: work vocabulary wave + やめた negative result
+
+残業/出張/転勤/退職/就職/給料/ボーナス/有給/会議に出た等14/14開通。**negative result正直記録**: `やめた→辞めた` conversionはcessation cancellation machinery（`やっぱりやめた`系cancel trigger）と衝突しiso false 43の壊滅的regression——即revert。cancellation machineryはhh動詞形keyedで動くため、cancel-trigger語のorthography conversionは構造的にpin違反——`やめた`はverbatim維持が設計的正解（parse内部normalizeに任せる）。教訓: conversion候補がcancellation/correction trigger語彙と重なる時は事前にcessation fixture確認必須。

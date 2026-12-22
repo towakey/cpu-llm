@@ -18573,6 +18573,13 @@ game1785_ukatta = srv.parse_event_write(srv.canonicalize_hh_event_input("しけ�
 game1785_ok = all((game1785_sotsugyou, game1785_shougakkou, game1785_ukatta))
 assert isinstance(game1785_ok, bool)
 print("game1785_school_lifecycle_ok:", game1785_ok)
+game1786_zangyou = srv.parse_event_write(srv.canonicalize_hh_event_input("ざんぎょうした")) == srv.parse_event_write("残業した")
+game1786_shucchou = srv.parse_event_write(srv.canonicalize_hh_event_input("しゅっちょうにいった")) == srv.parse_event_write("出張に行った")
+game1786_kyuuryou = srv.parse_event_write(srv.canonicalize_hh_event_input("きゅうりょうもらった")) == srv.parse_event_write("給料もらった")
+game1786_kaigi = srv.parse_event_write(srv.canonicalize_hh_event_input("かいぎにでた")) == srv.parse_event_write("会議に出た")
+game1786_ok = all((game1786_zangyou, game1786_shucchou, game1786_kyuuryou, game1786_kaigi))
+assert isinstance(game1786_ok, bool)
+print("game1786_work_vocab_ok:", game1786_ok)
 
 
 
@@ -30645,6 +30652,7 @@ result = {
     "game1783_medical_ok": game1783_ok,
     "game1784_leisure_dest_ok": game1784_ok,
     "game1785_school_lifecycle_ok": game1785_ok,
+    "game1786_work_vocab_ok": game1786_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

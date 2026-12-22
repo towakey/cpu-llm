@@ -6668,6 +6668,12 @@ def canonicalize_hh_event_input(content):
     # (初詣のけいけんは？ false denial while memory exists — misleading denial class)
     content = content.replace("のけいけん", "の経験")
     content = re.sub("なんかい(?!らな)", "何回", content)  # なんかいらない is softener なんか+いらない, not 何回 (game879)
+    # #1736: pet-ownership fact forms — 猫を飼っている is a core memory-domain fact;
+    # かう here is unambiguously 飼う (買う takes no ている ownership reading for pets
+    # in practice — 買っている is rare and semantically close anyway)
+    for pet_hh, pet_kanji in (("ねこかって", "猫を飼って"), ("いぬかって", "犬を飼って"),
+                              ("ねこをかって", "猫を飼って"), ("いぬをかって", "犬を飼って")):
+        content = content.replace(pet_hh, pet_kanji)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

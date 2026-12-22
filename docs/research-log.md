@@ -17490,3 +17490,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **実装**: `のけいけん→の経験`+`なんかい→何回`のbare conversion(single-reading unambiguous)。
 
 **pin interaction**: game879_cancel_adjunct_ok regressionをiso検出——`もう碁盤なんかいらなくなった`の`なんか`は柔らかし表現で何回ではない。初版lookahead`(?!いら)`は分解誤り(なんか+いらないなので`なんかい`の後は`らな`)——`(?!らな)`で修正、softener両形保存+count conversion発火の両立確認。collision enumeration教訓6件目: 柔らかし表現`なんか`+動詞は`なんかい`部分文字列を含む。
+
+## #1736: pet-ownership fact forms — ねこかっている closure
+
+**発見**: fact/preference vein scan——`ねこかっている`がhonest-unknownなのにkanji`猫を飼っている`はfact write動作のparity gap。ペット所有factはmemory domainのcore use case。`寿司が好き`/`友達はたろう`はkanjiでも不通のuniform boundaryと確認(parity問題でないことを実証してから除外)。
+
+**実装**: particle-attached keyed conversion ねこ/いぬ+かって(を有無両形)。かう=飼うはペット文脈で実質一義。
+
+**検証**: e2e——write ack`はい。`+query`ねこかってる？`→`猫を飼っている。`echo。iso1736 false 5=baseline。

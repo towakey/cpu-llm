@@ -5907,7 +5907,7 @@ def parse_event_write(content):
     # kanji parses — context-keyed conversion (particle lookahead) gives kanji parity
     # upstream of every frame. はは/ちち excluded (laughter collision あはは/ははは)
     for hh_comp, kanji_comp in (("ともだち", "友達"), ("おとうと", "弟"), ("いもうと", "妹"), ("かのじょ", "彼女"), ("かれし", "彼氏"), ("せんせい", "先生"), ("こども", "子供"), ("かぞく", "家族"), ("そふ", "祖父"), ("そぼ", "祖母"), ("あに", "兄"), ("あね", "姉")):
-        content = re.sub(hh_comp + r"(?=[とにがを])", kanji_comp, content)
+        content = re.sub(hh_comp + r"(?=[とにがをで])", kanji_comp, content)
     # hh suru-nouns (#1636): kanji parses but hh drops entirely — parity violation.
     # べんきょう/そうじ/せんたく parse hh-verbatim already; these two drop because the
     # noun lexicon is kanji-keyed. unambiguous strings, indiscriminate replace safe
@@ -5956,6 +5956,55 @@ def parse_event_write(content):
     content = content.replace("のどかわいた", "喉が乾いた")
     content = content.replace("あたまいたかった", "頭痛かった")
     content = content.replace("あたまがいたかった", "頭が痛かった")
+    # hh transport (#1646): のった unambiguously 乗った — daily highest-frequency
+    content = content.replace("のった", "乗った")
+    content = content.replace("のりました", "乗りました")
+    # hh cooking (#1648, re-applied after revert): やいた/たいた/きった have ZERO
+    # substring collision with negative forms (verified by enumeration) unlike
+    # かった which collides with every なかった — abandoned as structurally
+    # impossible without word segmentation (negative result, documented)
+    content = content.replace("やいた", "焼いた")
+    content = content.replace("やきました", "焼きました")
+    content = content.replace("たいた", "炊いた")
+    content = content.replace("たきました", "炊きました")
+    content = content.replace("きった", "切った")
+    content = content.replace("きりました", "切りました")
+    # hh fitness (#1650): よが is phrase-level only — bare conversion collides with
+    # およがなかった (swim negative). others unambiguous
+    content = content.replace("きんとれ", "筋トレ")
+    content = content.replace("すとれっち", "ストレッチ")
+    content = content.replace("まらそん", "マラソン")
+    content = content.replace("よがした", "ヨガした")
+    content = content.replace("よがをした", "ヨガをした")
+    # hh social (#1651): でーと/しんせき+あつまった — collision-enumerated safe
+    content = content.replace("でーと", "デート")
+    content = content.replace("しんせき", "親戚")
+    content = content.replace("あつまった", "集まった")
+    content = content.replace("あつまりました", "集まりました")
+    # hh chores (#1652)
+    content = content.replace("すてた", "捨てた")
+    content = content.replace("すてました", "捨てました")
+    content = content.replace("あけた", "開けた")
+    content = content.replace("あけました", "開けました")
+    content = content.replace("たたんだ", "畳んだ")
+    content = content.replace("たたみました", "畳みました")
+    content = content.replace("ほした", "干した")
+    content = content.replace("ほしました", "干しました")
+    for hh_chore, kanji_chore in (("ごみ", "ゴミ"), ("まど", "窓"), ("せんたくもの", "洗濯物"), ("ざぶとん", "布団"), ("でんき", "電気")):
+        content = content.replace(hh_chore, kanji_chore)
+    # hh health fixed phrases (#1653)
+    content = content.replace("ねつがでた", "熱が出た")
+    content = content.replace("はいたかった", "歯痛かった")
+    content = content.replace("めがつかれた", "目が疲れた")
+    # #1649 residuals: にく starts with the particle に (extraction collision),
+    # ふく missing from orthography. 勝った reverse-context: に/が+かった is never
+    # 買った — unambiguous in the other direction
+    # (?![いく]) guard: 食べにくい/にくらしい adjectival -nikui forms must not convert
+    content = re.sub(r"にく(?![いく])", "肉", content)
+    content = content.replace("にかった", "に勝った")
+    content = content.replace("がかった", "が勝った")
+    for hh_vehicle, kanji_vehicle in (("でんしゃ", "電車"), ("しんかんせん", "新幹線"), ("じてんしゃ", "自転車"), ("ひこうき", "飛行機"), ("たくしー", "タクシー"), ("ばす", "バス"), ("くるま", "車")):
+        content = content.replace(hh_vehicle, kanji_vehicle)
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()

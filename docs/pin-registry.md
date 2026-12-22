@@ -51,3 +51,11 @@
 3. exclusion comment内の引用例文はほぼ必ずfixture化されている——test file grep必須(pin lesson 32)
 4. lexicon拡張はconsumer pattern全監査(companion/subject混入、pin lesson 12)
 5. battery-edit prohibition: battery稼働中はmemory_server.py/test file一切編集禁止、results/patchNNNN.pyにprepare
+
+## homophone context-keying methodology (#1635-#1649, 2026-12-22)
+
+hh conversion of homophone verbs is **context-keyed, never word-level-excluded nor indiscriminate**:
+- `([にと])あった`→会った — particle context disambiguates; bare あった stays unconverted; `(?<!こ)と` exclusion protects こと-idiom (battery394 regression catch)
+- `にかった`/`がかった`→勝った — reverse-context (買った never takes those particles)
+- `いった`(行/言)・`かいた`(書/描/欠) — genuinely ambiguous even in context: stays excluded, deliberate
+- ** substring-collision enumeration is mandatory before any hh verb pre-pass conversion** — `かった` collided with every negative form (battery406 false 327 catastrophic regression, reverted); cooking verbs verified zero-collision

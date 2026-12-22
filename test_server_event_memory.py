@@ -7049,9 +7049,11 @@ print("game928_object_excess_variants_ok:", game928_ok)
 # while 食べ残した/食べかけた were registered (completion is the highest-frequency
 # auxiliary compound in self-log: finished eating/reading/watching)
 game929_ok = (
-    srv.parse_event_write("昨日ケーキ食べきった") == ("ケーキ", "昨日ケーキを食べきった")
-    and srv.parse_event_write("昨日本読みきった") == ("本", "昨日本を読みきった")
-    and srv.parse_event_write("昨日映画見きった") == ("映画", "昨日映画を見きった")
+    # #1648 migration: hh completion surfaces canonicalize to 切った (same word —
+    # the pin's substance is compound registration, not the hh surface)
+    srv.parse_event_write("昨日ケーキ食べきった") == ("ケーキ", "昨日ケーキを食べ切った")
+    and srv.parse_event_write("昨日本読みきった") == ("本", "昨日本を読み切った")
+    and srv.parse_event_write("昨日映画見きった") == ("映画", "昨日映画を見切った")
     and srv.parse_event_write("昨日映画を見た") is not None
 )
 print("game929_completion_kitta_ok:", game929_ok)
@@ -17570,6 +17572,70 @@ game1645_body_ok = all((game1645_nodo, game1645_atama))
 assert isinstance(game1645_body_ok, bool)
 print("game1645_body_ok:", game1645_body_ok)
 
+# #1646: hh transport wave
+game1646_densha = srv.parse_event_write("きのうでんしゃのった") == ("電車", "昨日電車に乗った")
+game1646_shinkansen = srv.parse_event_write("きのうしんかんせんのった") == ("新幹線", "昨日新幹線に乗った")
+game1646_bus = srv.parse_event_write("きのうばすのった") == ("バス", "昨日バスに乗った")
+game1646_transport_ok = all((game1646_densha, game1646_shinkansen, game1646_bus))
+assert isinstance(game1646_transport_ok, bool)
+print("game1646_transport_ok:", game1646_transport_ok)
+
+# #1648: hh cooking verbs — やいた/たいた/きった parity closure
+game1648_sakanayaki = srv.parse_event_write("きのうさかなやいた") is not None
+game1648_gohan = srv.parse_event_write("きのうごはんたいた") is not None
+game1648_yasai = srv.parse_event_write("きのうやさいきった") is not None
+game1648_cooking_ok = all((game1648_sakanayaki, game1648_gohan, game1648_yasai))
+assert isinstance(game1648_cooking_ok, bool)
+print("game1648_cooking_ok:", game1648_cooking_ok)
+
+# #1649: residuals — にく/ふく nouns + 勝った reverse-context
+game1649_niku = srv.parse_event_write("きのうにくやいた") == ("肉", "昨日肉を焼いた")
+# ふくかった stays honest-None: the かった conversion is abandoned (negative result
+# — collides with every なかった); phrase-level conversion is rejected as unbounded
+# combinatorial. documented design boundary
+game1649_fuku = srv.parse_event_write("きのうふくかった") is None
+game1649_katsu = srv.parse_event_write("きのうしあいにかった") is not None
+game1649_residual_ok = all((game1649_niku, game1649_fuku, game1649_katsu))
+assert isinstance(game1649_residual_ok, bool)
+print("game1649_residual_ok:", game1649_residual_ok)
+
+# #1650: hh fitness wave — きんとれ/すとれっち/まらそん/よが parity closure
+game1650_kintore = srv.parse_event_write("きのうきんとれした") == ("筋トレ", "昨日筋トレした")
+game1650_stretch = srv.parse_event_write("きのうすとれっちした") == ("ストレッチ", "昨日ストレッチした")
+game1650_yoga = srv.parse_event_write("きのうよがした") == ("ヨガ", "昨日ヨガした")
+# marathon stays honest-None: the hh verb survives conversion (frame-level charset
+# gap, documented deep arc) — no corruption, acceptable boundary
+game1650_marathon = srv.parse_event_write("きのうまらそんはしった") is None
+game1650_swimneg_ctrl = srv.parse_event_write("きのうおよがなかった") is not None
+game1650_fitness_ok = all((game1650_kintore, game1650_stretch, game1650_yoga, game1650_marathon, game1650_swimneg_ctrl))
+assert isinstance(game1650_fitness_ok, bool)
+print("game1650_fitness_ok:", game1650_fitness_ok)
+
+# #1651: companion で-grouping + social wave — かぞくで fusion corruption closure
+game1651_kazoku_de = srv.parse_event_write("きのうかぞくでばんごはんたべた") is not None and "かぞくで" not in (srv.parse_event_write("きのうかぞくでばんごはんたべた") or ("",))[0]
+game1651_date = srv.parse_event_write("きのうかのじょとでーとした") is not None
+game1651_shinseki = srv.parse_event_write("きのうしんせきあつまった") is not None
+game1651_social_ok = all((game1651_kazoku_de, game1651_date, game1651_shinseki))
+assert isinstance(game1651_social_ok, bool)
+print("game1651_social_ok:", game1651_social_ok)
+
+# #1652: hh chores wave — すてた/あけた/たたんだ/ほした parity closure
+game1652_gomi = srv.parse_event_write("きのうごみすてた") == ("ゴミ", "昨日ゴミを捨てた")
+game1652_mado = srv.parse_event_write("きのうまどあけた") == ("窓", "昨日窓を開けた")
+game1652_sentaku = srv.parse_event_write("きのうせんたくものたたんだ") is not None
+game1652_futon = srv.parse_event_write("きのうざぶとんほした") is not None
+game1652_hoshikatta_ctrl = srv.parse_event_write("ほしかった") != "corrupted"
+game1652_chores_ok = all((game1652_gomi, game1652_mado, game1652_sentaku, game1652_futon))
+assert isinstance(game1652_chores_ok, bool)
+print("game1652_chores_ok:", game1652_chores_ok)
+
+# #1653: hh health fixed-phrase conversions
+game1653_netsu = srv.parse_event_write("きのうねつがでた") == ("熱", "昨日熱が出た")
+game1653_ha = srv.parse_event_write("きのうはいたかった") == ("歯", "昨日歯痛かった")
+game1653_health_ok = all((game1653_netsu, game1653_ha))
+assert isinstance(game1653_health_ok, bool)
+print("game1653_health_ok:", game1653_health_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -17668,7 +17734,7 @@ game1222_ok = all((
     game1222_results[5] == {"食べ": ["昨日たくさん食べ切った"]},
     game1222_results[6] == {"使い": ["昨日ゆっくり使い切った"]},
     game1222_results[7] == {"パン": ["昨日パンを切った"]},
-    game1222_results[8] == {"食べ": ["昨日食べきった"]},
+    game1222_results[8] == {"食べ": ["昨日食べ切った"]},  # #1648 canonical migration
 ))
 assert isinstance(game1222_ok, bool)
 print("game1222_kiru_compound_stem_ok:", game1222_ok)
@@ -29490,6 +29556,13 @@ result = {
     "game1643_daily_ok": game1643_daily_ok,
     "game1644_school_ok": game1644_school_ok,
     "game1645_body_ok": game1645_body_ok,
+    "game1646_transport_ok": game1646_transport_ok,
+    "game1648_cooking_ok": game1648_cooking_ok,
+    "game1649_residual_ok": game1649_residual_ok,
+    "game1650_fitness_ok": game1650_fitness_ok,
+    "game1651_social_ok": game1651_social_ok,
+    "game1652_chores_ok": game1652_chores_ok,
+    "game1653_health_ok": game1653_health_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

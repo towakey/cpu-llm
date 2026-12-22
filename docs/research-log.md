@@ -17021,3 +17021,21 @@ detector seasonal hh scanで24件junk検出——切り分け: ①hh parity viol
 ふろ/おふろ/はみがき/しゃわー+はいった/あびた verb conversion——daily最高頻度語彙(風呂/歯磨き/シャワー)のparity violation closure。`きのうふろはいった`→`('風呂','昨日風呂に入った')`full canonical compose。残: `へやにはいった`はmovement frame hh-object deep gap(documented)、せんたくものほした compound segmentation marginal。battery402検証中
 
 **scan residual(winter/work)**: すのぼ/ゆきだるま/こたつ/いるみねーしょん/かいぎ/ざんぎょう/しゅっちょう/じゅぎょう/しゅくだい parse開通。`すきーいった`/`おんせんいった`は`いった`=行った/言ったhomophone documented境界。`がんばった`はkanji uniform None(intransitive未登録)。#1644でてすと/うけた closure準備
+
+### experiment #1647-#1648 (2026-12-22): かった context-keyed conversion + cooking verbs
+
+**かったのhomophone再分析**: object+かったは実質非曖昧——`勝った`はに/が adjunct必須でbare objectを取らない。lookbehind`(?<![にがは])かった`でcontext-keyed conversion確立——homophone exclusion designを「語単位除外」から「文脈keyed precision」に進化(#1635のあったと同methodology)。cooking verbs(やいた/たいた/きった)もclosure。残件: `にく`はに-initial particle collisionで別対応必要(#1649)、`しあいにかった`はprotected honest-None——reverse-context conversionで両立可能と判明(#1649)
+
+### experiment #1647-fix (2026-12-22): **negative result——かった conversion構造的不能** + battery406 regression正直記録
+
+battery406 false 327——**壊滅的regression**: `かった`conversionが全否定形(`見なかった`等——`なかった`は`かった`を部分文字列として含む)と`つかった`に衝突。lookbehind`(にがは)`では不能——**日本語は語境界を持たないためindiscriminate substring conversionは動詞語尾で構造的に破綻する**(negative result教訓として確定、memory記録価値あり)。原因切り分け: cooking verbs(やいた/たいた/きった)は否定形と**zero collision**(enumeration検証)で単独再適用——`さかなやいた`等full compose。`ふくかった`等object+かったはhonest-None維持の設計境界としてdocumented。reverse-context方向(`にかった`→に勝った)は衝突なく開通。#1649でにく(に-initial collision)+勝った closure
+
+**教訓(pin lesson 33級)**: hh verb pre-pass conversion適用前に**全否定形+主要動詞語尾とのsubstring collision enumeration必須**——`Xった`conversionは`なXった`/`Xった`を含むより長い動詞形で必ず検証
+
+### experiment #1648-fix/1649 (2026-12-22): completion compound migration + ふく regression正直記録
+
+battery407 false 8——3件検出: ①game667 **ふく conversionがふくらはぎ(腓腹筋)に衝突**——consumer不在(ふくかったはかった放棄でdead end)のため除去、なぜguard練習でなく除去か: **consumer無しのconversionは risk only** ②game929/1222 completion compound——`食べきった`の`きった`は**文字通り切ったが正しいkanji**で変換は意味的に正しいcanonical migration(pin lesson 29同型、fixture更新——pinのsubstanceはcompound登録であってhh surfaceではない)。重複衝突なし確認(パンを切ったとは別surface)。battery408検証中
+
+### experiment #1650 (2026-12-22): hh fitness wave——collision-aware phrase-level design
+
+きんとれ/すとれっち/まらそん conversion + **`よが`はphrase-level限定**——bare conversionは`およがなかった`(swim negative)と衝突するため`よがした`形のみ変換。collision-aware designの実践例。#1647-fix教訓の即適用。`まらそんはしった`はconversion後もframe-level verb charset gapでhonest-None(documented)——battery409でfixture調整予定

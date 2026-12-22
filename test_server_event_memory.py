@@ -18217,6 +18217,18 @@ game1723_ehon_guard = srv.canonicalize_hh_event_input("えほんよむ？") == "
 game1723_ok = all((game1723_eiga_bare, game1723_plan_first, game1723_neg_safe, game1723_ehon_guard))
 assert isinstance(game1723_ok, bool)
 print("game1723_bare_object_query_ok:", game1723_ok)
+game1724_hon_past = srv.canonicalize_hh_event_input("いや、ほんよんだ") == "いや、本を読んだ"
+game1724_eiga_past = srv.canonicalize_hh_event_input("えいがみた") == "映画を見た"
+game1724_neg_safe = srv.canonicalize_hh_event_input("ほんよまなかった") == "本を読まなかった"
+game1724_ok = all((game1724_hon_past, game1724_eiga_past, game1724_neg_safe))
+assert isinstance(game1724_ok, bool)
+print("game1724_past_form_ok:", game1724_ok)
+game1725_exp = srv.canonicalize_hh_event_input("なべのけいけんは？") == "鍋の経験は？"
+game1725_count = srv.canonicalize_hh_event_input("なべなんかいたべた？") == "鍋を何回食べた？"
+game1725_plain = srv.canonicalize_hh_event_input("なべたべた？") == "鍋を食べた？"
+game1725_ok = all((game1725_exp, game1725_count, game1725_plain))
+assert isinstance(game1725_ok, bool)
+print("game1725_exp_count_ok:", game1725_ok)
 
 
 
@@ -30228,6 +30240,8 @@ result = {
         "game1721_movement_plan_ok": game1721_ok,
         "game1722_bare_query_ok": game1722_ok,
         "game1723_bare_object_query_ok": game1723_ok,
+        "game1724_past_form_ok": game1724_ok,
+        "game1725_exp_count_ok": game1725_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

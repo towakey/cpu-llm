@@ -6259,6 +6259,38 @@ def canonicalize_hh_event_input(content):
     ):
         content = content.replace(obj_hh + neg_hh, obj_kanji + "を" + neg_kanji)
         content = content.replace(obj_hh + "を" + neg_hh, obj_kanji + "を" + neg_kanji)
+    # #1724: past-form keyed conversions — correction substitution machinery matches
+    # canonical frames; without these the hh correction stays hh and the original memory
+    # coexists instead of being substituted (kanji correct, hh lying-adjacent parity gap).
+    # negative forms safe (みなかった/よまなかった contain no みた/よんだ substring);
+    # えほん/meal compounds protected longer-first upstream (#1720)
+    for obj_hh, obj_kanji, past_hh, past_kanji in (
+        ("えいが", "映画", "みた", "見た"),
+        ("ごはん", "ご飯", "たべた", "食べた"), ("すし", "寿司", "たべた", "食べた"),
+        ("みず", "水", "のんだ", "飲んだ"), ("おちゃ", "お茶", "のんだ", "飲んだ"),
+        ("ほん", "本", "よんだ", "読んだ"), ("まんが", "漫画", "よんだ", "読んだ"),
+    ):
+        content = content.replace(obj_hh + past_hh, obj_kanji + "を" + past_kanji)
+        content = content.replace(obj_hh + "を" + past_hh, obj_kanji + "を" + past_kanji)
+    # #1725: experience-pattern + count-infix hh parity gaps. `なべのけいけんは？` and
+    # `なべなんかいたべた？` false-denied while kanji echoes. keyed on the experience
+    # suffix / count infix so bare nouns elsewhere are unaffected
+    for obj_hh, obj_kanji in (
+        ("なべ", "鍋"), ("えいが", "映画"), ("ごはん", "ご飯"), ("すし", "寿司"),
+        ("みず", "水"), ("おちゃ", "お茶"), ("ほん", "本"), ("まんが", "漫画"),
+        ("ふく", "服"), ("かばん", "鞄"),
+    ):
+        content = content.replace(obj_hh + "のけいけん", obj_kanji + "の経験")
+        content = content.replace(obj_hh + "の経験", obj_kanji + "の経験")
+    for obj_hh, obj_kanji, v_hh, v_kanji in (
+        ("なべ", "鍋", "たべた", "食べた"), ("ごはん", "ご飯", "たべた", "食べた"),
+        ("すし", "寿司", "たべた", "食べた"), ("えいが", "映画", "みた", "見た"),
+        ("みず", "水", "のんだ", "飲んだ"), ("おちゃ", "お茶", "のんだ", "飲んだ"),
+        ("ほん", "本", "よんだ", "読んだ"), ("まんが", "漫画", "よんだ", "読んだ"),
+    ):
+        content = content.replace(obj_hh + "なんかい" + v_hh, obj_kanji + "を何回" + v_kanji)
+        content = content.replace(obj_hh + "をなんかい" + v_hh, obj_kanji + "を何回" + v_kanji)
+        content = content.replace(obj_hh + "何回" + v_hh, obj_kanji + "を何回" + v_kanji)
     # #1723: longer-first compound protection for the bare-verb wave — same collisions as #1719
     content = content.replace("えほんよむ", "絵本を読む")
     content = content.replace("えほんをよむ", "絵本を読む")

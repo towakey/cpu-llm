@@ -17398,3 +17398,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **documented deep residual closure**: `えいがみる？`はpin-dense deep arcと記録されていたが、movement(#1722)と同じcheap keyed methodで解けた。えいが/なべ/ごはん/すし/みず/おちゃ/ほん/まんが×みる/たべる/のむ/よむ。ordering: plan wave上流のため`みるよてい`は先に消費される。compound guard同梱(えほん/meal compounds)。e2e検証: hh plan verify echo開通+absent正直denial維持。
 
 **教訓更新**: 「deep arc/pin-dense」見積もりはkeyed conversion methodの適用可能性を再検討すべき——uniform canonicalize(#1717)が下地にあると、canonical formさえ生成できれば下流machineryは無料で動く。
+
+## #1724/#1725: past-form conversions + experience/count-infix parity closure
+
+**#1724**: hh object correction substitution closure——`いや、ほんよんだ`がhhのまま残りsubstitution machineryがframe matchできずcoexistence化していた parity gap(kanjiはcorrect substitute)。past-form keyed conversionsでclosure——e2e検証でorig正直denial+substitute echo+date transfer全compose。movement destination correctionもhh compose確認。
+
+**#1725**: experience-pattern(`なべのけいけんは？`)+count-infix(`なべなんかいたべた？`)parity closure——bare hh nounは一般に危険だが経験suffix/count infixにkeyedすれば安全。両方ともdocumented residualからのclosure。
+
+**ak残residual明確化**: hh cancellation系は全てexecute正解(memory-text canonicalize効果)だがack生成のみneural garbage——byte-identical canonical入力でもkanjiと動作が変わる経路がresponse生成側に残存。insertion位置は既にhead相当と確認済みで、raw再読みはresponse生成段にある構造。deep residual継続。

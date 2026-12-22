@@ -6696,6 +6696,15 @@ def canonicalize_hh_event_input(content):
                 lambda m, o=obj1738_kanji, vk=v1738_kanji: o + "を" + m.group(1) + "回" + vk,
                 content,
             )
+    # #1741: health frame coverage — Xがでた symptom frame and 具合/歯を抜いた.
+    # kanji parses these natively; hh gaps. くしゃみ/じんましん are conventionally kana
+    # even in kanji text so only the verb/frame converts
+    content = content.replace("くしゃみがでた", "くしゃみが出た")
+    content = content.replace("じんましんがでた", "じんましんが出た")
+    content = content.replace("ぐあいがわるかった", "具合が悪かった")
+    content = content.replace("ぐあいがわるい", "具合が悪い")
+    content = content.replace("はをぬいた", "歯を抜いた")
+    content = content.replace("はがぬけた", "歯が抜けた")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

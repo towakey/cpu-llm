@@ -18321,6 +18321,12 @@ game1740_kega_safe = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1740_ok = all((game1740_hakike, game1740_nomi, game1740_kega_safe))
 assert isinstance(game1740_ok, bool)
 print("game1740_terminal_match_guard_ok:", game1740_ok)
+game1741_kushami = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくしゃみがでた")) == ("くしゃみ", "昨日くしゃみが出た")
+game1741_guai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぐあいがわるかった")) == ("具合", "昨日具合が悪かった")
+game1741_ha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはをぬいた")) == ("歯", "昨日歯を抜いた")
+game1741_ok = all((game1741_kushami, game1741_guai, game1741_ha))
+assert isinstance(game1741_ok, bool)
+print("game1741_health_frame_ok:", game1741_ok)
 
 
 
@@ -30348,6 +30354,7 @@ result = {
     "game1738_digit_count_infix_ok": game1738_ok,
     "game1739_leisure_longer_first_ok": game1739_ok,
     "game1740_terminal_match_guard_ok": game1740_ok,
+    "game1741_health_frame_ok": game1741_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

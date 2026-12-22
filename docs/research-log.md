@@ -17544,3 +17544,11 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 **発見**: systematic suffix監査の挙動確認で実corruption 2件——①`はきけがした`(吐き気がした=胸焼け/気持ち悪い、実用的health入力)が`はき怪我した`nonsense化②`のみちゃった`が`の見ちゃった`nonsense化。**興味深い構造: 両方ともguardは既存だったがorderingで無効化されていた**——はきけがした conversion行はbare けがしたより後、のみちゃった tuple entryはみちゃったより後で一度も発火していなかった。しかも②は修正後もchain corruption(飲みちゃった出力がみちゃったを含み再変換で飲見ちゃった)——canonical targetを標準spelling飲んじゃったに変更で根治。
 
 **運用違反正直記録(5度目)**: battery478稼働中にpatch1740をmain適用——no-edit-during-battery違反再犯。battery478はkill、直接suite検証後fresh battery起動。対策強化: patch適用前のbattery確認をpatch workflow自体に組み込む運用とする(口頭の注意では機能していない実績)。
+
+## #1741: health frame coverage — くしゃみ/じんましん/具合/歯を抜いた
+
+**発見**: health vein scan——`くしゃみがでた`/`じんましんがでた`はXがでた symptom frameのcoverage gap(せきがでたはkeyed済みだがframe網羅でない)、`ぐあいがわるかった`/`はをぬいた`もhh gap。kanjiは全てnative parse。だるいは両script Noneのuniform境界と選別。
+
+**実装**: keyed conversion 6形。くしゃみ/じんましんは漢字textでも仮名表記が慣習なので名詞は変換せずverb/frameのみ。
+
+**検証**: iso1741 false 5=baseline、全形kanji baseline完全一致。運用改善記録: battery check埋め込み運用を初実行——`BC=$(ps...)`をapplyと同一exec内で実行し0確認後にapply。

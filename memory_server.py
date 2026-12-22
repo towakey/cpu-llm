@@ -6840,6 +6840,13 @@ def canonicalize_hh_event_input(content):
     content = content.replace("げーむ", "ゲーム")
     content = content.replace("くりあした", "クリアした")
     content = content.replace("くりあ", "クリア")
+    # #1760: おそくまでおきてた — kanji parses natively (遅くまで起きてた), hh None.
+    # おそく unambiguous adverb stem; おきてた/おきてる progressive forms unambiguous
+    # in context (掟 noun usage is rare and never progressive). desire-past
+    # (かえりたかった) is None in BOTH scripts — uniform boundary, excluded
+    content = content.replace("おそくまで", "遅くまで")
+    content = content.replace("おきてた", "起きてた")
+    content = content.replace("おきてる", "起きてる")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

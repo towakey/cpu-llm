@@ -17720,3 +17720,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1759 false 5=baseline、既存しゅくだいわすれた keyed chain非破壊確認。
 
 **scan戦略転換メモ**: vocabulary-level scanは全vein飽和——integration-level複合入力(副詞+複合語+時間frame)にshiftした途端にsevere corruption発見。複合入力空間は未飽和の可能性が高く今後の主戦場。
+
+## #1760: おそくまでおきてた progressive — hh parity
+
+**発見**: 複合入力scan——`おそくまでおきてた`hh None、kanji native parseのparity gap。遅くまで起きてたは日常高頻度report。desire-past(かえりたかった)は両script None uniform境界選別。
+
+**検証**: iso1760 false 5=baseline、kanji baseline完全一致。

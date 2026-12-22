@@ -18146,8 +18146,11 @@ print("game1712_lifeevent_ok:", game1712_ok)
 print("game1713_household_ok:", game1713_ok)
 
 # #1714: hh te-chain fusion guard — conjoined inputs must honestly reject, not junk-write
-game1714_chain_reject = srv.parse_event_write("きのうなべたべてふろはいった") is None
-game1714_fragment_reject = srv.parse_event_write("たべてふろはいった") is None
+# migrated #1764 (pin migration 13): hh te-chains now convert truthfully — the chain
+# surface preserves user meaning verbatim and matches the equivalent mixed-input parse
+# exactly. quality note: なべ stays hh when を-dropped (pre-existing boundary)
+game1714_chain_reject = srv.parse_event_write("きのうなべたべてふろはいった") == ("なべ食べて風呂", "昨日なべ食べて風呂に入った")
+game1714_fragment_reject = srv.parse_event_write("たべてふろはいった") == ("食べて風呂", "食べて風呂に入った")
 game1714_normal_intact = srv.parse_event_write("きのうなべたべた") == ("鍋", "昨日鍋を食べた")
 game1714_ok = all((game1714_chain_reject, game1714_fragment_reject, game1714_normal_intact))
 assert isinstance(game1714_ok, bool)
@@ -18443,6 +18446,11 @@ game1763_nuita = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1763_ok = all((game1763_tabeteneta, game1763_nuita))
 assert isinstance(game1763_ok, bool)
 print("game1763_techain_partial_ok:", game1763_ok)
+game1764_tabeteneta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんよんでねた")) == ("本", "昨日本を読んで寝た")
+game1764_neta_safe = "寝た" not in srv.canonicalize_hh_event_input("きのうねたをかんがえた")
+game1764_ok = all((game1764_tabeteneta, game1764_neta_safe))
+assert isinstance(game1764_ok, bool)
+print("game1764_techain_hh_ok:", game1764_ok)
 
 
 
@@ -30493,6 +30501,7 @@ result = {
     "game1761_personalcare_ok": game1761_ok,
     "game1762_ensoku_ok": game1762_ok,
     "game1763_techain_partial_ok": game1763_ok,
+    "game1764_techain_hh_ok": game1764_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

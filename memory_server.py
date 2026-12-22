@@ -6872,6 +6872,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("たべてねた", "食べて寝た")
     content = content.replace("あさごはんぬいた", "朝ご飯を抜いた")
     content = content.replace("朝ご飯ぬいた", "朝ご飯を抜いた")
+    # #1764: te-chain hh parity — kanji parses essentially ALL common te-chains verbatim
+    # (matrix-probed: 食べて寝た/見て帰った/読んで寝た/泳いで帰った etc), so the documented
+    # "te-chain uniform design arc" was substantially wrong — this is a LARGE parity scope,
+    # not marginal. bare te-form conversions for unambiguous verbs only: たべて/のんで/
+    # よんで have no competing readings. みて excluded — try-aux collision risk. chain-end
+    # ねた keyed by preceding te-form (て/で lookbehind): ネタ-as-noun never follows て
+    content = content.replace("たべて", "食べて")
+    content = content.replace("のんで", "飲んで")
+    content = content.replace("よんで", "読んで")
+    content = re.sub(r"([てで])ねた", r"\g<1>寝た", content)
+    content = re.sub(r"([てで])ねる", r"\g<1>寝る", content)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

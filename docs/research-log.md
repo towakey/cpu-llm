@@ -17752,3 +17752,15 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1763 false 5=baseline。`ねるまえほんよんだ`(に-drop)の`ねるま`junk fusionはmarginal documented residual。
 
 **te-chain scope更新**: te-chain全体がuniformではなく、個別chainのkanji parse可否で選別が必要——documented design arc記述を修正する必要あり。
+
+## #1764: te-chain hh parity開通——documented uniform arc誤りの訂正+pin migration 13
+
+**重要な訂正**: #1763で発見——「te-chain uniform design arc」のdocumented記述は**実質的に誤り**だった。matrix probeでkanjiはほぼ全てのcommon te-chain(食べて寝た/見て帰った/泳いで帰った等10/10)をverbatim parseすると判明。te-chainはuniform boundaryではなく**大きなparity scope**だった。
+
+**実装**: unambiguous te-form bare conversion(たべて/のんで/よんで) + chain-endねたのte/で-lookbehind keyed(ネタ-as-nounはて直後に来ない構造的識別)。みてはtry-aux衝突riskで除外(保守的)。
+
+**pin migration 13**: game1714はhh te-chain拒否をpinしていた——当時は「正しく扱えないのでreject」が正当設計だったが、conversion methodでtruthful処理が可能になり陳腐化。変換出力がequivalent mixed-input parseと完全一致することを検証してからmigration。iso1764初回でpin検出→精査→migrationの健全cycle。
+
+**残件**: みて/かえって(却って曖昧)のte-form conversion、きのう→昨日の一部parse pathでの未変換(cosmetic、truthfulness影響なし)。
+
+**検証**: iso1764b false 5=baseline。query側chain-inputも今後scan要。

@@ -17199,6 +17199,30 @@ game1619_yotei_allplan_ok = all((
 assert isinstance(game1619_yotei_allplan_ok, bool)
 print("game1619_yotei_allplan_ok:", game1619_yotei_allplan_ok)
 
+# #1620: hh time-word fusion write-ack lying closure — けさ/せんせんしゅう were unregistered
+# in EVENT_TIME_WORDS, so hh writes fused them into junk topics (`けさ映画`/`せんせんしゅう映画`)
+# unreachable by any natural query. registration + canonical_time_word mapping closes
+# write and query sides together (shared EVENT_TIME_PATTERN)
+game1620_kesa_parse = srv.parse_event_write("けさえいがみた") == ("映画", "今朝映画を見た")
+game1620_senzen_parse = srv.parse_event_write("せんせんしゅうえいがみた") == ("映画", "先々週映画を見た")
+game1620_kanji_kesa_ctrl = srv.parse_event_write("今朝映画を見た") == ("映画", "今朝映画を見た")
+game1620_kanji_senzen_ctrl = srv.parse_event_write("先々週映画を見た") == ("映画", "先々週映画を見た")
+srv.experience_index.clear()
+post("せんせんしゅうえいがみた")
+game1620_reach_object = post("映画見た？") == "先々週映画を見た。"
+game1620_reach_hh = post("えいがみた？") == "先々週映画を見た。"
+srv.experience_index.clear()
+game1620_hh_timeword_ok = all((
+    game1620_kesa_parse,
+    game1620_senzen_parse,
+    game1620_kanji_kesa_ctrl,
+    game1620_kanji_senzen_ctrl,
+    game1620_reach_object,
+    game1620_reach_hh,
+))
+assert isinstance(game1620_hh_timeword_ok, bool)
+print("game1620_hh_timeword_ok:", game1620_hh_timeword_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29097,6 +29121,7 @@ result = {
     "game1616_plan_steal_guard_ok": game1616_plan_steal_guard_ok,
     "game1618_yotei_plan_inventory_ok": game1618_yotei_plan_inventory_ok,
     "game1619_yotei_allplan_ok": game1619_yotei_allplan_ok,
+    "game1620_hh_timeword_ok": game1620_hh_timeword_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

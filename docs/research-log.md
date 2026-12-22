@@ -16901,3 +16901,11 @@ hh drop-wo input(`きのうまんがよんだ`/`きのうおんがくきいた`)
 ### experiment #1619 (2026-12-22): hh よてい all-plan inventory ownership——misleading denial closure
 
 `なにかよていある？`がkanji-written plan存在下で`その予定は覚えていません`——**memory存在下のaffirmative denial(lying class)**。root: ALL_FUTURE_PLAN_QUERY_REがkanji予定のみでhh入力はownership fullmatchせず、後続existence branchにfall-throughしplan-domain denial語彙で応答。`Xのよていは？`(#1618)とは別経路の同族hole。closure: homophone-freeなのでownership regexのalternation拡張1箇所でfamily全体(は？/教えて/ある/あります shape)closure——`よていは？`bare inventoryも同時開通。kanji control不変。**pattern教訓: query shapeのownership regexはkanji-keyedのまま育つとhh入力は後続branchのwrong-domain denialに落ちる——misleading denialはfall-through連鎖で発生する** battery380検証中
+
+### experiment #1620 (2026-12-22): hh time-word fusion write-ack lying closure(けさ/せんせんしゅう)
+
+scanで`せんせんしゅうえいがみた`→topic`せんせんしゅう映画`fusion、`はい。`ackなのにobject/kanji/time query全て不到達——**write-ack lying確定**。matrix構築: きのう/おととい/せんしゅう/せんげつ/こんしゅう/こんげつ/きょねん/ことし/ゆうべは登録済み正解、けさ/せんせんしゅうは未登録fusion、genitive daypart(`のよる`/`のあさ`)はkanjiでもhonest-None uniform境界。closure: EVENT_TIME_WORDS登録+canonical_time_word mapping(既存hh週/月/年entryと同class、homophone-free語のみ)——shared EVENT_TIME_PATTERNでwrite/query両側同時closure(pin lesson 34構造適合)。parse surfaceはkanji入力と完全一致、object/time query双方到達確認。**genitive daypartはdocumented uniform boundaryとして残件** battery381検証中
+
+**scan residual記録(未修正backlog)**: `きのうえきでともだちにあった`→surface`昨日えきでともだちにがあった`——`にが`二重助詞の破綻surface(write-ack corruption、existence/meeting frame hh——pin lesson 38のpin-dense領域で専arc級)。`きのうかぜつよかった`→topic`かぜつ`fragmentation+time非正規化(軽微、逐語性は保持)。`さいきん`は最近/細菌homophoneリスクあり——登録する場合はleading time位置限定の妥当性をdocs記録すること
+
+**scan residual(backlog追加)**: counter+object composite(`2さつほんよんだ`/`2こパンたべた`)は**kanjiですらuniform honest-None**のcoverage gapだが、hh入力はlooser frameに落ちて`2さつほん`fusion junk-write化——object query不到達のwrite-ack lying。正解はcomposite counter extraction coverage化(deep、count-correction restructureと同arc)で、hh canonicalizeはkanji並みhonest-None化するだけでunlock価値なし。`100えんつかった`money hh/`2にちかかった`duration-cost hhも同じくcoverage backlog

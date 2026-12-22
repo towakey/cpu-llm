@@ -18148,6 +18148,14 @@ game1714_ok = all((game1714_chain_reject, game1714_fragment_reject, game1714_nor
 assert isinstance(game1714_ok, bool)
 print("game1714 techain_guard_ok:", game1714_ok)
 
+# #1715: transport/money residuals
+game1715_ginko = srv.parse_event_write("きのうぎんこういった") == ("銀行", "昨日銀行に行った")
+game1715_saifu = srv.parse_event_write("さいふわすれた") == ("財布", "財布を忘れた")
+game1715_kippu = srv.parse_event_write("きっぷかった") == ("切符", "切符を買った")
+game1715_ok = all((game1715_ginko, game1715_saifu, game1715_kippu))
+assert isinstance(game1715_ok, bool)
+print("game1715_transport_ok:", game1715_ok)
+
 
 
 
@@ -30149,6 +30157,7 @@ result = {
         "game1712_lifeevent_ok": game1712_ok,
         "game1713_household_ok": game1713_ok,
         "game1714_techain_guard_ok": game1714_ok,
+        "game1715_transport_ok": game1715_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

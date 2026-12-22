@@ -6080,6 +6080,21 @@ def parse_event_write(content):
     content = content.replace("いぬとあそんだ", "犬と遊んだ")
     content = content.replace("おちゃいれた", "お茶を淹れた")
     content = content.replace("おちゃをいれた", "お茶を淹れた")
+    # #1715: transport/money residuals — keyed; all keys unique no negative/compound collisions.
+    # 駐車場停めた deliberately omitted: kanji frame itself is incapable (uniform honest-None) —
+    # converting into an incapable frame turns honest-None into junk-write (#1692 lesson)
+    content = content.replace("ぎんこういった", "銀行に行った")
+    content = content.replace("ぎんこうにいった", "銀行に行った")
+    content = content.replace("さいふわすれた", "財布を忘れた")
+    content = content.replace("さいふをわすれた", "財布を忘れた")
+    content = content.replace("きっぷかった", "切符を買った")
+    content = content.replace("きっぷをかった", "切符を買った")
+    content = content.replace("がそりんいれた", "ガソリンを入れた")
+    content = content.replace("がそりんをいれた", "ガソリンを入れた")
+    content = content.replace("こうそくつかった", "高速を使った")
+    content = content.replace("こうそくをつかった", "高速を使った")
+    content = content.replace("ぽいんとつかった", "ポイントを使った")
+    content = content.replace("ぽいんとをつかった", "ポイントを使った")
     # #1710: service/leisure destination wave — same keyed pattern as #1686 family;
     # かふぇ/いざかや/はいしゃ/びよういん/もーるいった collide with no negative/compound (enumerated)
     for dest2_hh, dest2_kanji in (("かふぇ", "カフェ"), ("いざかや", "居酒屋"), ("はいしゃ", "歯医者"), ("びよういん", "美容院"), ("しょっぴんぐもーる", "ショッピングモール")):

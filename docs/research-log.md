@@ -17346,3 +17346,7 @@ mass-scan第2-3波の残件closure: life-event(恋人/彼女/彼氏できた/告
 `きのうなべたべてふろはいった`→topic`なべたべて風呂`junk(write-ack lying——te-form conjoined inputsはdesign honest-Noneのはずがframeが融合)。canonical_event_topicにhh te-form含有topic reject guard追加——validator経由frame(入った系)はclosure。control検証: 通常write/手紙/味噌汁等無影響
 
 **partial closure正直記録**: `あさごはんたべてがっこういった`(行ったmovement frame)はvalidator非経由で残余——frame個別validationの統合はpin-dense(te-chain pinned behavior混在——kanji `鍋を食べて風呂に入った`はを-anchored segmentationで救済される設計)でdeep residual帰属
+
+### experiment #1715 (2026-12-22): transport/money residuals closure
+
+mass-scan第4波(transport/money domain 12/20、残りhonest-None、junk 0継続)——銀行/財布忘れ/切符/ガソリン/高速/ポイント開通。`ちゅうしゃじょうとめた`は**kanji frame自体不開通(uniform honest-None)のため故意に除外**——incapable frameへの変換はhonest-Noneをjunk-write化する(#1692教訓の運用確認)

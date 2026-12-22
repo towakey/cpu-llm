@@ -18005,6 +18005,13 @@ game1695_hana_ok = all((game1695_hana, game1695_hana_wo))
 assert isinstance(game1695_hana_ok, bool)
 print("game1695_hana_ok:", game1695_hana_ok)
 
+# #1696: kaimono-plan nonsense corruption closure
+game1696_plan = srv.parse_event_write("あしたかいものいくよてい") == ("買い物", "明日買い物に行く予定")
+game1696_bare = srv.parse_event_write("かいものいくよてい") == ("買い物", "買い物に行く予定")
+game1696_kaimono_plan_ok = all((game1696_plan, game1696_bare))
+assert isinstance(game1696_kaimono_plan_ok, bool)
+print("game1696_kaimono_plan_ok:", game1696_kaimono_plan_ok)
+
 
 
 
@@ -29988,6 +29995,7 @@ result = {
         "game1693_collision_ok": game1693_collision_ok,
         "game1694_seasonal_ok": game1694_seasonal_ok,
         "game1695_hana_ok": game1695_hana_ok,
+        "game1696_kaimono_plan_ok": game1696_kaimono_plan_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

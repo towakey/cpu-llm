@@ -6015,6 +6015,12 @@ def parse_event_write(content):
     # phrase-keyed preempt (whack-a-mole per docs, root machinery is the deep arc)
     content = content.replace("はなあげた", "花をあげた")
     content = content.replace("はなをあげた", "花をあげた")
+    # #1696: かいものいくよてい nonsense corruption closure — unconverted もの inside the
+    # plan input hit the object-marking machinery (明日かいをのいく予定 junk write-ack lying).
+    # full-string keyed preempt, zero collision
+    content = content.replace("かいものいくよてい", "買い物に行く予定")
+    content = content.replace("かいものにいくよてい", "買い物に行く予定")
+    content = content.replace("かいものいく", "買い物に行く")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

@@ -17236,3 +17236,7 @@ scan発見のsevere corruption:
 こたつだした junk topic closure+スキー/スケート/年賀状到達/年越しそば開通——12月末実用入力群。negative形安全性検証済み
 
 ### experiment #1695 (2026-12-22): はなあげた leading-は junk closure——gift season最終batch
+
+### experiment #1696 (2026-12-22): kaimono-plan nonsense corruption closure
+
+`あしたかいものいくよてい`→`明日かいをのいく予定`write-ack lying——plan入力内の未変換`もの`がobject-marking machineryに蚕食。full-string keyed preempt。issues: 外部AI活動なし継続

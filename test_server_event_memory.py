@@ -18489,6 +18489,16 @@ game1771_commute_untouched = "学校にかよう" in srv.canonicalize_hh_event_i
 game1771_ok = all((game1771_weekday_cmp, game1771_weekend, game1771_weekterm, game1771_commute_untouched))
 assert isinstance(game1771_ok, bool)
 print("game1771_weekday_timeword_ok:", game1771_ok)
+game1772_mainichi = srv.parse_event_write(srv.canonicalize_hh_event_input("まいにちなべたべた")) is None
+game1772_maishuu = srv.parse_event_write(srv.canonicalize_hh_event_input("まいしゅうえいがみた")) == srv.parse_event_write("毎週映画を見た")
+game1772_ok = all((game1772_mainichi, game1772_maishuu))
+assert isinstance(game1772_ok, bool)
+print("game1772_habitual_parity_ok:", game1772_ok)
+game1773_haru = srv.parse_event_write(srv.canonicalize_hh_event_input("はるになべたべた")) == srv.parse_event_write("春に鍋を食べた")
+game1773_natsukashii_safe = "なつかしい" in srv.canonicalize_hh_event_input("なつかしい")
+game1773_ok = all((game1773_haru, game1773_natsukashii_safe))
+assert isinstance(game1773_ok, bool)
+print("game1773_season_ni_ok:", game1773_ok)
 
 
 
@@ -30547,6 +30557,8 @@ result = {
     "game1769_nichimae_ok": game1769_ok,
     "game1770_unit_mae_ok": game1770_ok,
     "game1771_weekday_timeword_ok": game1771_ok,
+    "game1772_habitual_parity_ok": game1772_ok,
+    "game1773_season_ni_ok": game1773_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

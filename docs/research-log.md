@@ -17816,3 +17816,10 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: 曜日6種bare変換（かようは通うcollision回避でkeyed forms only）+ 週/月/年time term 13語変換。longer-first衝突2件修正: ①`Xようび`をbare`Xよう`より先に（月曜び junk防止）②週末/月末/年末のまつ-formsを先に（`こんしゅうまつ`→`今週まつ`junk——iso/game1621 pin検出）。
 
 **検証**: iso1771b false 5=baseline、全compound kanji完全一致（12月21日等exact date resolve）。
+
+## #1772-#1773: habitual reverse-parity + season+に
+
+- #1772: `まいにち`hh受理vs kanji`毎日`設計拒否の**逆parity**発見——hhが認識されずfusion表面で受理をbypassしていた。conversionでtruthful方向（拒否）のparity回復。毎週/毎月/毎年も変換
+- #1773: 季節+に keyed変換（はる/なつ/あき/ふゆ+に——particle-keyedでなつかしい衝突回避）——hh None vs kanji受理のparity gap closure
+
+scanメモ: たまに/よく/ときどき/いつもは両script Noneのuniform boundary（frequency副詞のhabitual曖昧——documented設計境界）。なつやすみ/おぼん/GWは両scriptでtime silently drop（uniform residual——parityは保持）。

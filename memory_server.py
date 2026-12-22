@@ -6925,6 +6925,20 @@ def canonicalize_hh_event_input(content):
     content = content.replace("クリスマスツリーだした", "クリスマスツリーを出した")  # post-conversion form — くりすます fires first
     content = content.replace("くりすますつりー", "クリスマスツリー")
     content = content.replace("いるみねーしょん", "イルミネーション")
+    # #1773: season+に keyed conversions — particle-keyed to avoid はるか/なつかしい
+    # collisions. hh `はるに` was None while kanji 春に parses (parity gap)
+    content = content.replace("はるに", "春に")
+    content = content.replace("なつに", "夏に")
+    content = content.replace("あきに", "秋に")
+    content = content.replace("ふゆに", "冬に")
+    # #1772: habitual frequency terms — reverse parity fix. hh `まいにち` was accepted
+    # with fused surface while kanji 毎日 is design-rejected (habitual can't pin a date)
+    # — hh bypassed the rejection because the form was never recognized as a time word.
+    # conversion restores parity in the truthful (rejection) direction
+    content = content.replace("まいにち", "毎日")
+    content = content.replace("まいしゅう", "毎週")
+    content = content.replace("まいつき", "毎月")
+    content = content.replace("まいとし", "毎年")
     # #1771: weekday hh conversions — compound forms (`らいしゅうのきんように`)
     # corrupt surface ordering in pure hh (`来週映画をのきんように` junk). bare weekdays
     # except かよう have no non-weekday readings; かよう collides with 通う (Xにかよう)

@@ -17747,6 +17747,23 @@ game1665_place_wave_ok = all((game1665_cafe, game1665_toshokan, game1665_konbini
 assert isinstance(game1665_place_wave_ok, bool)
 print("game1665_place_wave_ok:", game1665_place_wave_ok)
 
+# #1666: symptom source-adjunct topic extraction
+game1666_denwa = srv.parse_event_write("昨日友達から電話がかかってきた") is not None and srv.parse_event_write("昨日友達から電話がかかってきた")[0] == "電話"
+game1666_todoku = srv.parse_event_write("友達からメールが届いた") is not None and srv.parse_event_write("友達からメールが届いた")[0] == "メール"
+game1666_karage_ctrl = srv.parse_event_write("からあげができた") is None or srv.parse_event_write("からあげができた")[0] != "げ"
+game1666_surface = srv.parse_event_write("昨日友達から電話がかかってきた") is not None and "友達から" in srv.parse_event_write("昨日友達から電話がかかってきた")[1]
+game1666_kara_adjunct_ok = all((game1666_denwa, game1666_todoku, game1666_karage_ctrl, game1666_surface))
+assert isinstance(game1666_kara_adjunct_ok, bool)
+print("game1666_kara_adjunct_ok:", game1666_kara_adjunct_ok)
+
+# #1667: weather conversion mini-wave
+game1667_atsui = srv.parse_event_write("きのうあつかった") is not None
+game1667_yuki = srv.parse_event_write("きのうゆきふった") == ("雪", "昨日雪が降った")
+game1667_ame = srv.parse_event_write("きのうあめふった") == ("雨", "昨日雨が降った")
+game1667_weather_ok = all((game1667_atsui, game1667_yuki, game1667_ame))
+assert isinstance(game1667_weather_ok, bool)
+print("game1667_weather_ok:", game1667_weather_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29686,6 +29703,8 @@ result = {
     "game1663_adj_ext_ok": game1663_adj_ext_ok,
     "game1664_video_tsuwa_ok": game1664_video_tsuwa_ok,
     "game1665_place_wave_ok": game1665_place_wave_ok,
+    "game1666_kara_adjunct_ok": game1666_kara_adjunct_ok,
+    "game1667_weather_ok": game1667_weather_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17089,3 +17089,11 @@ fusion detector scan(30 suru-noun)で2件のjunk corruption検出: `びでおつ
 ### experiment #1665 (2026-12-22): hh place conversion wave——place-で inversion parity
 
 `かふぇでほんよんだ`/`としょかんでほんをかりた`のjunk fusion(write-ack lying)closure。**重要な構造発見**: inversion machineryはkatakana place(カフェで)は正しく処理する——hh place認識だけがgap。12箇所語(としょかん/かふぇ/こんびに/すーぱー/えき/ほてる/がっこう/びょういん/こうえん/ゆうびんきょく/ぎんこう/くうこう)×3 particle(で/に/へ)のgenerated conversion。bare形はsubstring riskで意図除外(特にえき)。errand detector scan副次: particle-drop移動(`がっこういった`)はuniform documented境界、`Xから電話がかかってきた`系はframe-level narrow corruption arc(kanjiでもfusion——hh限定ではない)としてbacklog記録
+
+### experiment #1666 (2026-12-22): occurrence source-adjunct extraction——frame特定の教訓
+
+`友達から電話がかかってきた`のjunk topic`友達から電話` write-ack lying closure。**初版patchはsymptom frameに実装して無効**——実際はte-ki collapse(`てきた`→`た`)がnormalizeで先に効くためconsumerはoccurrence frame(verb listにかかった)だった。probe-first fixture disciplineの重要性を再確認——frame推定ではなく実測でconsumer特定すべきだった。正しい実装: occurrence frameので-place extraction precedentに倣うから-source extraction+surface composition(友達から電話がかかった——adjunct verbatim保持、topic retrieval keyのみ修正)。kanji-level uniform corruptionでhh限定ではないクラス
+
+### experiment #1667 (2026-12-22): weather conversion mini-wave
+
+あつかった/あつい hira adjective追加+冬季実用のゆきふった/あめふった phrase-keyed conversion(降/振homophonyをobject keyingで解決、あめ単体はhomophone除外維持だがあめふったはunambiguously雨)

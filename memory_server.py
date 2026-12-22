@@ -2453,7 +2453,9 @@ def canonicalize_hira_adjectives(text):
         ("うれしい", "嬉しい"), ("かなしい", "悲しい"), ("さびしい", "寂しい"), ("たのしい", "楽しい"),
         ("おいしい", "美味しい"), ("ねむい", "眠い"), ("こわい", "怖い"), ("さむい", "寒い"),
         ("はずかしかった", "恥ずかしかった"), ("めずらしかった", "珍しかった"), ("うるさかった", "うるさかった"),
+        ("あつかった", "暑かった"),
         ("はずかしい", "恥ずかしい"), ("めずらしい", "珍しい"), ("うるさい", "うるさい"),
+        ("あつい", "暑い"),
     ):
         text = text.replace(_hira, _kanji)
     return text
@@ -5898,6 +5900,11 @@ def parse_event_write(content):
         content = content.replace(hh_holiday, kanji_holiday)
     # hh seasonal objects (#1634): kanji parses via the drop-wo/wo frames, hh inverts
     # or drops — parity violation write-ack lying
+    # weather phrases (#1667): 降/振 homophony resolved by object keying
+    content = content.replace("ゆきふった", "雪が降った")
+    content = content.replace("ゆきがふった", "雪が降った")
+    content = content.replace("あめふった", "雨が降った")
+    content = content.replace("あめがふった", "雨が降った")
     content = content.replace("びでおつわ", "ビデオ通話")
     # sports/activity suru-nouns (#1664 detector wave): ばすけ fragmented into junk バスけ
     # (write-ack lying); やきゅう/てにす等 uniform honest-None — all kanji controls compose
@@ -7190,6 +7197,21 @@ def _parse_event_write_impl(content):
             occurrence_topic = place_lead.group("rest")
             if canonical_event_topic(occurrence_topic) is None:
                 occurrence = None
+        # source-adjunct extraction (`友達から電話がかかった` — the te-ki collapse rewrites
+        # かかってきた before this frame, so the consumer is here, not the symptom frame):
+        # から marks the sender/source, never part of the subject noun — fused into the
+        # topic the memory indexes under `友達から電話`, unreachable by any natural query
+        # (write-ack lying, scan-confirmed). the surface already carries the adjunct
+        # verbatim, so only the retrieval key changes — same precedent as the で-place
+        # extraction above. topics starting with からあげ-class food nouns are protected
+        # by the leading-から guard downstream
+        occurrence_source = ""
+        occurrence_kara = re.match(r"^(?P<src>[^をはがにへで？\s、。]{1,10}?)から(?P<krest>\S+)$", occurrence_topic)
+        if occurrence and occurrence_kara:
+            occurrence_source = occurrence_kara.group("src") + "から"
+            occurrence_topic = occurrence_kara.group("krest")
+            if canonical_event_topic(occurrence_topic) is None:
+                occurrence = None
         # te-chain fusion (`スマホ落として画面割れた`): the first verb's te-form fuses into the
         # occurrence subject — topic `スマホ落として画面` is unreachable by any natural query
         # (the canonical is verbatim-truthful, but the index key is garbage — unreachable
@@ -7233,7 +7255,7 @@ def _parse_event_write_impl(content):
             if amount_split:
                 occurrence_topic = amount_split.group("purpose")
                 occurrence_amount = amount_split.group("amount")
-        occurrence_surface = occurrence_topic + occurrence_particle + occurrence_place + occurrence_amount + occurrence.group("verb")
+        occurrence_surface = occurrence_source + occurrence_topic + occurrence_particle + occurrence_place + occurrence_amount + occurrence.group("verb")
         if occurrence_time:
             occurrence_surface = canonical_time_word(occurrence_time) + occurrence_surface
         return occurrence_topic, occurrence_surface

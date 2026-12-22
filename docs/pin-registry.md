@@ -59,3 +59,17 @@ hh conversion of homophone verbs is **context-keyed, never word-level-excluded n
 - `にかった`/`がかった`→勝った — reverse-context (買った never takes those particles)
 - `いった`(行/言)・`かいた`(書/描/欠) — genuinely ambiguous even in context: stays excluded, deliberate
 - ** substring-collision enumeration is mandatory before any hh verb pre-pass conversion** — `かった` collided with every negative form (battery406 false 327 catastrophic regression, reverted); cooking verbs verified zero-collision
+
+## conversion安全性定理 (#1647-fix/#1654-fix確定, 2026-12-22)
+
+**compound-verb語尾となる文字列のpre-pass conversionはguardの如何に関わらず構造的不能** — hh入力はcompound stem自体hh化するため文脈keyingが成立しない:
+- `かった` — `なかった`全否定形と衝突(battery406 false 327壊滅、全revert、放棄)
+- `つかった` — 見つかった/気づかった衝突。positive-hiragana lookbehindはkanji compoundを守れるが**hh compound入力(かぎみつかった)を区別不能**で新corruption創出(battery413 game827 regression、精緻化試行後に放棄確定)
+- `かえった` — ひきかえった等は返であって帰ではない——意味破壊衝突で非変換維持
+
+**安全類型**:
+1. 語形が他動詞形の部分文字列にならない(やいた/のった/はらった/あびた——enumeration検証必須)
+2. particle/fixed-phrase keyed(にあった/しゃしんとった/おなかいたい——身体部位+痛いは欲望frameとの真homophonyだがphrase keyingで回避可能、#1661)
+3. 例外: compound化しても同一語義(きった——食べきった=食べ切った同語)
+
+新規hh動詞conversion追加時の必須probe: 「その文字列を含むcompound動詞のhh入力」での衝突確認。place/noun conversionはparticle-keyed(で/に/へ)なら実質安全(#1658/#1665)、bare形はsubstring riskで避ける(特に短い語——えき等)

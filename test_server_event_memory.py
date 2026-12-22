@@ -18172,6 +18172,14 @@ game1717_canon_fn = srv.canonicalize_hh_event_input("しゃしんとった") == 
 game1717_ok = all((game1717_write_ctrl, game1717_kega_ctrl, game1717_plan_ctrl, game1717_canon_fn))
 assert isinstance(game1717_ok, bool)
 print("game1717_uniform_ok:", game1717_ok)
+game1718_nabe_neg = srv.parse_event_write("きのうなべたべなかった") == ("鍋", "昨日鍋を食べなかった")
+game1718_eiga_neg = srv.parse_event_write("きのうえいがみなかった") == ("映画", "昨日映画を見なかった")
+game1718_cancel_canon = srv.canonicalize_hh_event_input("やっぱりえいがをみない") == "やっぱり映画を見ない"
+game1718_negverify_canon = srv.canonicalize_hh_event_input("なべたべなかった？") == "鍋を食べなかった？"
+game1718_kanji_identity = srv.canonicalize_hh_event_input("昨日鍋を食べなかった") == "昨日鍋を食べなかった"
+game1718_ok = all((game1718_nabe_neg, game1718_eiga_neg, game1718_cancel_canon, game1718_negverify_canon, game1718_kanji_identity))
+assert isinstance(game1718_ok, bool)
+print("game1718_negative_hh_ok:", game1718_ok)
 
 
 
@@ -30177,6 +30185,7 @@ result = {
         "game1715_transport_ok": game1715_ok,
         "game1716_kega_ok": game1716_ok,
         "game1717_uniform_ok": game1717_ok,
+        "game1718_negative_hh_ok": game1718_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

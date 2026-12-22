@@ -17362,3 +17362,13 @@ memory lesson 63が予測した本質解を実装 closure: conversion pre-pass(~
 iso full suite検証: **false 5=環境baseline完全一致、pin regression zero(2599 bools)**。e2e broad検証: `しゃしんとった？`(verb-form query residual closure)/count/adjunct/when/ことある hh query全開通、wrong-date truthfulness完全維持(2層整合性問題はuniform conversionで構造解決——両層がcanonical formを見る)。残gap: `えいがみる？`/`やっぱりみない`はwrite側drop-wo boundary自体のuniform gapでconsistent honest-None——hh parity問題ではない
 
 battery459 false 6のgame1716はfixture誤記artifact(修正push済み、code正規確認)
+
+## #1718: negative verb-form hh conversions + memory-text extraction canonicalize
+
+**成果1 — negative verification hh開通**: `なべたべなかった？`/`えいがみなかった？`がnegative memoryを正しくecho。keyed conversion(名詞+否定動詞形)で`なかった`汎用変換の衝突class(#1645 documented不能)を迂回。
+
+**成果2 — cancellation paradox解消**: `やっぱりえいがをみない`はcanonicalizeで`やっぱり映画を見ない`にbyte-identical変換されるのにe2eでcancelされない謎——原因は`latest_user_memory_text`がraw messageから独立にcontent抽出しcancellation detectionを実行する並行pathだった。main loopのcanonicalize(#1717)を素通り。この並行pathにもcanonicalizeを適用しcancel実行が開通。**教訓: content抽出siteは複数存在し、uniform化は各site個別監査が必要**。
+
+**正直記録 — ack生成residual**: cancel自体は実行されるが応答がneural garbage(`みて。`等)。kanji入力の`はい。`ack生成はさらに別のmulti-turn contextual path(plan存在に依存)で、hh差異の全容は未解明。memory状態は正しいためstrict improvementと判断しship、ack生成parityはdocumented residual。
+
+ fixture game1718追加。

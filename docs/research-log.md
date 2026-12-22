@@ -17456,3 +17456,13 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **検証**: e2e closure——pol-corr後`ばんごはんたべた？`→`昨日晩ご飯を食べた。`positive flip、hh-cancel後`あしたのよていは？`→`明日の予定はまだ覚えていません。`。try-form`昨日泳いでみた`非変換、desire`なべたべたい`→`鍋を食べたい`維持、`たべなかった`→`食べなかった`干渉なし(たべなかったにたべた部分文字列なし)。pin #181整合——bare dictionary `なべたべる`は両scriptともNone(ambiguous habitual)、uniform性維持。iso1732: 2599 false 5=environmental baseline完全一致。
 
 **残residual(honest境界)**: ①quantity correction`いや、2じかん`hh——write側はじかん parse対応するがcorrection machinery非対応(kanji parity gap、patch1733候補)。②companion correction`いや、ははと`hh——honest-unknownで原本保全(safe failure)。③`いや、みた`objectless movie correction——み除外でhonest failure(safe)。
+
+## #1734: emotion/movement/cold keyed conversions — kanji-parity gaps closure
+
+**発見**: scan実測で3件のhh parity gap——kanji`昨日喜んだ`/`明日出かける予定`/`昨日風邪をひいた`はnative parseするのにhhはNoneまたはpartial conversion(かぜがhh残留)。
+
+**実装**: keyed conversion——よろこぶ家族(んで/んだ/ぶ/negative)、でかける家族(た/る/negative)、かぜひく家族(を有無両形)。全てsingle-reading unambiguous。
+
+**検証**: iso1734 false 5=baseline完全一致。`きのうよろこんだ`→('喜び','昨日喜んだ')、`あしたでかけるよてい`→('出かけ','明日出かける予定')、`きのうかぜひいた`→('風邪','昨日風邪をひいた')full canonical化。
+
+**運用違反正直記録(battery471汚染)**: battery471初回runでfalse 183異常——原因はbattery稼働中にmain suite直接実行を2回行い、共有results/server_event_memory.json+evalenv state filesで競合。batteryのtestNNNN prefixはlog fileのみで、JSON結果ファイルとexperience stateは共有——**直接suite実行も編集と同じくbattery稼働中は禁止**。battery471は単独再実行で再検証。memory記録予定。

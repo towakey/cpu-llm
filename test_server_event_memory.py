@@ -18274,6 +18274,12 @@ game1732_neg_safe = srv.canonicalize_hh_event_input("たべなかった") == "�
 game1732_ok = all((game1732_canon_corr, game1732_canon_cancel, game1732_try_safe, game1732_desire_safe, game1732_neg_safe))
 assert isinstance(game1732_ok, bool)
 print("game1732_bare_positive_correction_ok:", game1732_ok)
+game1734_yorokon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよろこんだ")) == ("喜び", "昨日喜んだ")
+game1734_dekake = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたでかけるよてい")) == ("出かけ", "明日出かける予定")
+game1734_kaze = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぜひいた")) == ("風邪", "昨日風邪をひいた")
+game1734_ok = all((game1734_yorokon, game1734_dekake, game1734_kaze))
+assert isinstance(game1734_ok, bool)
+print("game1734_emotion_movement_cold_ok:", game1734_ok)
 
 
 
@@ -30293,6 +30299,7 @@ result = {
         "game1730_suru_noun_ok": game1730_ok,
         "game1731_countdown_ok": game1731_ok,
     "game1732_bare_positive_correction_ok": game1732_ok,
+    "game1734_emotion_movement_cold_ok": game1734_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

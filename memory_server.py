@@ -6656,6 +6656,13 @@ def canonicalize_hh_event_input(content):
         ("かぜをひく", "風邪をひく"), ("かぜひく", "風邪をひく"),
     ):
         content = content.replace(h1734, k1734)
+    # #1733: correction-input forms — quantity correction `いや、2じかん` and companion
+    # correction `いや、ははと` parity. じかん/はは/ちち are single-reading unambiguous.
+    # keyed on particle-attached forms to avoid ははは laughter-style collisions
+    content = content.replace("じかんはん", "時間半")
+    content = content.replace("じかん", "時間")
+    for person_hh, person_kanji in (("ははと", "母と"), ("ちちと", "父と"), ("ははに", "母に"), ("ちちに", "父に")):
+        content = content.replace(person_hh, person_kanji)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

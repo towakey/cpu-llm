@@ -17466,3 +17466,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **検証**: iso1734 false 5=baseline完全一致。`きのうよろこんだ`→('喜び','昨日喜んだ')、`あしたでかけるよてい`→('出かけ','明日出かける予定')、`きのうかぜひいた`→('風邪','昨日風邪をひいた')full canonical化。
 
 **運用違反正直記録(battery471汚染)**: battery471初回runでfalse 183異常——原因はbattery稼働中にmain suite直接実行を2回行い、共有results/server_event_memory.json+evalenv state filesで競合。batteryのtestNNNN prefixはlog fileのみで、JSON結果ファイルとexperience stateは共有——**直接suite実行も編集と同じくbattery稼働中は禁止**。battery471は単独再実行で再検証。memory記録予定。
+
+## #1733: correction-input forms — companion correction closure + quantity normalization
+
+**実装**: `じかんはん→時間半`longer-first +`じかん→時間`、`ははと/ちちと/ははに/ちちに`particle-attached keyed conversion。
+
+**結果分岐**: ①companion correction`いや、ははと`——**closure**、ack`はい。`+verify`昨日映画を母と見た。`e2e compose。②quantity correction`いや、2じかん`——kanji`いや、2時間`も同じくhonest-unknownと判明、**hh parity問題ではなくuniform design gap**(bare数量fragment訂正は両script非対応、full restatement形のみの設計境界)。じかん conversionは正規化として無害なので残置。
+
+**pin interaction**: game1604_hiragana_unit_ok regressionをiso検出——`1じかんはん`が`1時間はん`にpartial conversion化し時間半compound破壊。longer-first ordering(`じかんはん`先)で修正、kanji control`1時間半`と同一parse確認。conversion ordering教訓5件目: unit compound内部分解。

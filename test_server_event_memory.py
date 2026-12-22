@@ -18280,6 +18280,12 @@ game1734_kaze = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう
 game1734_ok = all((game1734_yorokon, game1734_dekake, game1734_kaze))
 assert isinstance(game1734_ok, bool)
 print("game1734_emotion_movement_cold_ok:", game1734_ok)
+game1733_qty = srv.canonicalize_hh_event_input("いや、2じかん") == "いや、2時間"
+game1733_han = srv.parse_event_write(srv.canonicalize_hh_event_input("昨日1じかんはんおよいだ")) == ("泳ぎ", "昨日1時間半泳いだ")
+game1733_haha = srv.canonicalize_hh_event_input("いや、ははと") == "いや、母と"
+game1733_ok = all((game1733_qty, game1733_han, game1733_haha))
+assert isinstance(game1733_ok, bool)
+print("game1733_correction_form_ok:", game1733_ok)
 
 
 
@@ -30300,6 +30306,7 @@ result = {
         "game1731_countdown_ok": game1731_ok,
     "game1732_bare_positive_correction_ok": game1732_ok,
     "game1734_emotion_movement_cold_ok": game1734_ok,
+    "game1733_correction_form_ok": game1733_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

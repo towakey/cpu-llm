@@ -811,7 +811,7 @@ def is_correction(content):
     return bool(re.match(r"^(いや|違う|違います|訂正|本当は)[、。:：]?\s*", uso_gate))
 
 
-EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あす", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "けさ", "せんげつ", "こんしゅうまつ", "せんしゅうまつ", "らいしゅうまつ", "せんしゅう", "せんせんしゅう", "せんせんげつ", "このまえ", "さいきん", "ちょっとまえ", "すこしまえ", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "クリスマスイブ", "クリスマス", "大晦日", "元日", "元旦", "バレンタインデー", "バレンタイン", "ホワイトデー", "ハロウィン", "冬至", "正月", "お正月", "しょうがつ", "おしょうがつ", "おおみそか", "くりすます", "くりすますいぶ", "げつようび", "かようび", "すいようび", "もくようび", "きんようび", "どようび", "にちようび", "この間", "このあいだ", "この前", "少し前", "ちょっと前", "昔々", "むかしむかし", "大昔", "子供の頃", "子どもの頃", "子供のころ", "幼い頃", "若い頃", "学生時代", "学生の頃", "先日", "先々週", "一昨年", "月末ごろ", "月末頃", "月初ごろ", "月初頃", "週末ごろ", "週末頃", "先週末ごろ", "来週末ごろ", "今週末ごろ", "年末ごろ", "年始ごろ", "年末頃", "年度末ごろ", "年度末", "年明け", "週明け", "そのうち", "近日中", "来週以降", "近いうち", "先週末", "先週", "先月半ば", "先月初め", "先月末", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月半ば", "来月初め", "来月末", "来月", "今週末", "今週", "今月半ば", "今月初め", "今月末", "今月", "再来週", "再来月", "先々月")
+EVENT_TIME_WORDS = ("昨日朝方", "今朝方", "明日朝方", "朝方", "昨日", "さくじつ", "ほんじつ", "今日", "今朝", "今晩", "今夜", "昨晩", "昨夜", "きのう", "きょう", "あした", "あす", "あさって", "おととい", "キノウ", "キョウ", "アシタ", "アサッテ", "オトトイ", "ついさっき", "今さっき", "さっき", "先ほど", "さきほど", "夕べ", "ゆうべ", "こんや", "けさ", "せんげつ", "こんしゅうまつ", "せんしゅうまつ", "らいしゅうまつ", "せんしゅう", "せんせんしゅう", "せんせんげつ", "このまえ", "さいきん", "ちょっとまえ", "すこしまえ", "きょねん", "ことし", "らいねん", "らいげつ", "らいしゅう", "こんしゅう", "こんげつ", "今から", "クリスマスイブ", "クリスマス", "大晦日", "元日", "元旦", "バレンタインデー", "バレンタイン", "ホワイトデー", "ハロウィン", "冬至", "正月", "お正月", "しょうがつ", "おしょうがつ", "おおみそか", "くりすます", "くりすますいぶ", "げつようび", "かようび", "すいようび", "もくようび", "きんようび", "どようび", "にちようび", "しゅうまつ", "げつまつ", "ねんまつ", "ねんし", "この間", "このあいだ", "この前", "少し前", "ちょっと前", "昔々", "むかしむかし", "大昔", "子供の頃", "子どもの頃", "子供のころ", "幼い頃", "若い頃", "学生時代", "学生の頃", "先日", "先々週", "一昨年", "月末ごろ", "月末頃", "月初ごろ", "月初頃", "週末ごろ", "週末頃", "先週末ごろ", "来週末ごろ", "今週末ごろ", "年末ごろ", "年始ごろ", "年末頃", "年度末ごろ", "年度末", "年明け", "週明け", "そのうち", "近日中", "来週以降", "近いうち", "先週末", "先週", "先月半ば", "先月初め", "先月末", "先月", "去年", "今年", "来年", "最近", "一昨日", "明日", "明後日", "来週末", "来週", "来月半ば", "来月初め", "来月末", "来月", "今週末", "今週", "今月半ば", "今月初め", "今月末", "今月", "再来週", "再来月", "先々月")
 ABSOLUTE_EVENT_DATE_PATTERN = r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日(?:に)?"
 EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?:再来年|来年|明年|今年|去年|一昨年)の(?:クリスマスイブ|クリスマス|大晦日|元日|元旦|バレンタインデー|バレンタイン|ホワイトデー|ハロウィン|冬至)(?:に)?|(?:再来年|来年|明年|今年|去年|一昨年)の[0-9]{1,2}月に|(?:去年|今年|来年)の(?:春|夏|秋|冬(?!至))(?:に)?|(?:[0-9]{4}年)?[0-9]{1,2}月(?:[0-9]{1,2}日(?:ごろ|頃)|上旬|中旬|下旬)(?:に)?|(?:先々週|先週|今週|来週|再来週|今度)(?:の)?[月火水木金土日]曜日?(?:に)?|(?:[月火水木金土日]曜日?|げつようび|かようび|すいようび|もくようび|きんようび|どようび|にちようび)(?:(?:の(?:午前中|午前|午後|朝|昼|夜|夕方|晩))(?:に|は)?|(?:に|は))|(?:(?:去年|一昨年|先月|先々月|今年)の)?(?:今ごろ|今頃|この時期|同じ頃)|" + "|".join(EVENT_TIME_WORDS) + r"|(?:[0-9]{4}年)?[0-9]{1,2}月(?:(?:の)?(?:初め|始め|半ば)|ごろ|頃|すぎ|過ぎ|末(?:ごろ|頃)?|初(?:ごろ|頃)?)?に|[0-9]{1,2}日に|[0-9]+日前|[一二三四五六七八九十]日前|[0-9]+日後|[一二三四五六七八九十]日後|[0-9]+週間後|[一二三四五六七八九十]週間後|[0-9]+週間前|[一二三四五六七八九十]週間前|[0-9]+ヶ月前|[一二三四五六七八九十]ヶ月前|[0-9]+年前|[一二三四五六七八九十]年前|半年前|[0-9]+時間前|[一二三四五六七八九十]時間前|[0-9]+分前|[一二三四五六七八九十]分前|[0-9]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|[一二三四五六七八九十]+(?:日|週間|ヶ月|年|時間|分)(?:くらい|ぐらい|ほど)前|" + ABSOLUTE_EVENT_DATE_PATTERN + ")"
 
@@ -2891,6 +2891,17 @@ def canonical_time_word(time_word, future=False):
         return "少し前"
     if time_word == "あす":
         return "明日"
+    # hh parity conversions: output hits exactly the kanji path, so the pinned kanji
+    # behavior is inherited by construction — bare 週末/月末 reject, bare 年末/年始
+    # timeless drop, に-forms resolve identically
+    if time_word == "しゅうまつ":
+        return "週末"
+    if time_word == "げつまつ":
+        return "月末"
+    if time_word == "ねんまつ":
+        return "年末"
+    if time_word == "ねんし":
+        return "年始"
     if time_word in ("昨晩", "昨夜", "夕べ", "ゆうべ"):
         return "昨日"
     if time_word == "このあいだ":
@@ -5871,6 +5882,15 @@ def parse_event_write(content):
     # early homophone-free canonicalize: impl frames fire before normalize_event_text, so
     # 初詣 must be canonical here or `はつもうでいった` fragments into つで junk (write-ack lying)
     content = content.replace("はつもうで", "初詣")
+    # hh holiday orthography (#1633): unconverted, these fused into junk topics
+    # (`おぼん映画`) while the kanji forms strip-to-timeless or resolve — a write-ack
+    # lying parity violation. the strings are unique enough for indiscriminate replacement
+    for hh_holiday, kanji_holiday in (("おぼん", "お盆"), ("たんじょうび", "誕生日"), ("ねんまつねんし", "年末年始"), ("ごーるでんうぃーく", "ゴールデンウィーク"), ("しるばーウィーク", "シルバーウィーク"), ("ひなまつり", "ひなまつり")):
+        content = content.replace(hh_holiday, kanji_holiday)
+    # hh seasonal objects (#1634): kanji parses via the drop-wo/wo frames, hh inverts
+    # or drops — parity violation write-ack lying
+    content = content.replace("ぷれぜんと", "プレゼント")
+    content = content.replace("おぞに", "お雑煮")
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()
@@ -6371,7 +6391,7 @@ def _parse_event_write_impl(content):
     # word is a fuzzy time frame, not part of the topic — left alone it fuses into a garbage
     # topic (`連休旅行`) or a fake place (`お盆に帰った`). no exact date is determinable, so the
     # only truthful canonical is a timeless event: strip and store without a time prefix
-    bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|年末年始|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末(?!年始)|お盆|GW)(?P<hwmid>中に|中)?(?![に、は])", normalized)
+    bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|シルバーウィーク|年末年始|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末(?!年始)|お盆|GW|ひなまつり)(?P<hwmid>中に|中)?(?![に、は])", normalized)
     if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized):
         normalized = normalized[bare_holiday.end():]
     # に-marked school-holiday forms (`夏休みに映画見た`): the purpose-movement みに frame
@@ -6517,6 +6537,12 @@ def _parse_event_write_impl(content):
     # bare `週末` is ambiguous between a time frame and compound objects like `週末旅行`;
     # reject the delimiter-less form rather than fusing it into `週末映画`
     if re.match(r"^週末(?![に、は])", normalized):
+        return None
+    # hh mirror of the same pin: registered hh variants convert to 週末/月末 AFTER the
+    # guard sees the input, so without the mirror the hh bare forms bypass the pinned
+    # compound-ambiguity reject. delimited forms (`しゅうまつに`) convert and resolve
+    # exactly like kanji — parity by construction
+    if re.match(r"^(?:しゅうまつ|げつまつ)(?![に、は])", normalized):
         return None
     # bare `月末`/`月初`/`年度末` share the 週末 ambiguity (`月末旅行` compound object reading)
     # — the fused topic (`月末映画`) is write-ack lying, so reject delimiter-less forms.

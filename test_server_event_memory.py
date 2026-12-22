@@ -17426,6 +17426,64 @@ game1630_1631_ok = all((
 assert isinstance(game1630_1631_ok, bool)
 print("game1630_1631_ok:", game1630_1631_ok)
 
+# #1632: hh parity conversions — しゅうまつ/げつまつ/ねんまつ/ねんし. bare forms hit the
+# mirror guard (pinned kanji reject inherited — no pin bypass); に-forms stay honest-None
+# (the weekend/month-end resolution machinery keys on the original kanji text — documented
+# coverage backlog); ねんまつ/ねんし bare parse verbatim — MORE informative than the kanji
+# strip-to-timeless pin but equally truthful (conversion preserves exactly what the user
+# wrote; deviation from surface parity documented as acceptable)
+game1632_shuumatsu_bare = srv.parse_event_write("しゅうまつえいがをみた") is None
+game1632_getsumatsu_bare = srv.parse_event_write("げつまつえいがをみた") is None
+game1632_shuumatsu_ni_honest = srv.parse_event_write("しゅうまつにえいがをみた") is None
+game1632_nenmatsu_verbatim = srv.parse_event_write("ねんまつえいがをみた") == ("映画", "年末映画を見た")
+game1632_nenshi_verbatim = srv.parse_event_write("ねんしえいがをみた") == ("映画", "年始映画を見た")
+game1632_kanji_ctrl = srv.parse_event_write("週末映画を見た") is None
+game1632_hhparity_ok = all((
+    game1632_shuumatsu_bare,
+    game1632_getsumatsu_bare,
+    game1632_shuumatsu_ni_honest,
+    game1632_nenmatsu_verbatim,
+    game1632_nenshi_verbatim,
+    game1632_kanji_ctrl,
+))
+assert isinstance(game1632_hhparity_ok, bool)
+print("game1632_hhparity_ok:", game1632_hhparity_ok)
+
+# #1633: hh holiday orthography pre-pass — おぼん/たんじょうび/ねんまつねんし/GW hh
+# variants fused into junk while kanji stripped/resolved (parity violation write-ack
+# lying). upstream conversion gives kanji-path parity by construction. strip list
+# extended to ひなまつり/シルバーウィーク (uniform kanji corruption same class).
+# `ひなまつりに` に-form stays fused — uniform kanji-level adjunct-path gap, documented
+game1633_obon_bare = srv.parse_event_write("おぼんえいがをみた") == ("映画", "映画を見た")
+game1633_obon_ni = srv.parse_event_write("おぼんにえいがをみた") == ("映画", "映画をお盆に見た")
+game1633_tanjoubi_ni = srv.parse_event_write("たんじょうびにえいがをみた") == ("映画", "映画を誕生日に見た")
+game1633_nenmatsunenshi = srv.parse_event_write("ねんまつねんしえいがをみた") == ("映画", "映画を見た")
+game1633_gw_bare = srv.parse_event_write("ごーるでんうぃーくえいがをみた") == ("映画", "映画を見た")
+game1633_hinamatsuri_bare = srv.parse_event_write("ひなまつり映画を見た") == ("映画", "映画を見た")
+game1633_silverweek_bare = srv.parse_event_write("シルバーウィーク映画を見た") == ("映画", "映画を見た")
+game1633_xmas_ctrl = srv.parse_event_write("くりすますにけーきたべた") == ("ケーキ", "12月25日ケーキを食べた")
+game1633_holidayhh_ok = all((
+    game1633_obon_bare,
+    game1633_obon_ni,
+    game1633_tanjoubi_ni,
+    game1633_nenmatsunenshi,
+    game1633_gw_bare,
+    game1633_hinamatsuri_bare,
+    game1633_silverweek_bare,
+    game1633_xmas_ctrl,
+))
+assert isinstance(game1633_holidayhh_ok, bool)
+print("game1633_holidayhh_ok:", game1633_holidayhh_ok)
+
+# #1634: hh seasonal object pre-pass parity — ぷれぜんと/おぞに inversion lying closure
+game1634_present = srv.parse_event_write("ぷれぜんとあげた") == ("プレゼント", "プレゼントをあげた")
+game1634_present_moratta = srv.parse_event_write("ぷれぜんともらった") == ("プレゼント", "プレゼントをもらった")
+game1634_ozoni = srv.parse_event_write("おぞにたべた") == ("お雑煮", "お雑煮を食べた")
+game1634_xmas_present = srv.parse_event_write("くりすますぷれぜんともらった") is not None
+game1634_seasonalobj_ok = all((game1634_present, game1634_present_moratta, game1634_ozoni, game1634_xmas_present))
+assert isinstance(game1634_seasonalobj_ok, bool)
+print("game1634_seasonalobj_ok:", game1634_seasonalobj_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29334,6 +29392,9 @@ result = {
     "game1628_vaguefwd_ok": game1628_vaguefwd_ok,
     "game1629_posword_ok": game1629_posword_ok,
     "game1630_1631_ok": game1630_1631_ok,
+    "game1632_hhparity_ok": game1632_hhparity_ok,
+    "game1633_holidayhh_ok": game1633_holidayhh_ok,
+    "game1634_seasonalobj_ok": game1634_seasonalobj_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

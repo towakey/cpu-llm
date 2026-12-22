@@ -17141,3 +17141,15 @@ realistic day-in-life simulation(7入力): write全開通+inventory全到達だ�
 ### experiment #1676 (2026-12-22): online ordering fix
 
 `おんらいんかいぎ`が`おんLINEかいぎ`mixed-script junk topic化——らいん→LINE conversionがおんらいん内部で発火するordering artifact。longer-first ordering原則でおんらいん→オンラインを先行変換
+
+### scan note (2026-12-22): mid-position filler `さあ` fusion——marginal backlog
+
+`昨日さあ映画見た`がtopic`さあ映画`にfusion(surface verbatim-truthfulだがquery到達不能)。leading filler strip(実は/えっと)はstring-startのみでmid-position未カバー。頻度marginalでbacklog——object extraction層のmid-position filler対応はdeep arc寄り
+
+### experiment #1677 (2026-12-22): health phrase-keyed conversion
+
+せきでた/ねつでた/びょういんいった/わくちんうった/おなかこわした——daily-health-log頻出family。全てphrase-keyed: せきは関/席homophoneだが`せきでた`は咳のみ、びょういんいったは言った-to-hospital構文非成立でunambiguous
+
+### experiment #1678 (2026-12-22): Xいった leisure movement wave——homophone resolution by construction
+
+おんせん/らいぶ/こんさーと/どらいぶ/きゃんぷ/つり/ぴくにっく/ぼーりんぐ/えいがかん/しぶや/しんじゅく/いけぶくろの12箇所・event noun+いった conversion。**bareいったの行/言homophone境界をnoun keyingで構造的解決**——言ったはperson+にを取りbare place/event nounを取らないため、noun+いったは常に行った。control検証: `ははにいった`(言った読み)は非変換維持

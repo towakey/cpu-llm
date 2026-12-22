@@ -17841,6 +17841,28 @@ game1676_online_ok = all((game1676_online, game1676_line_ctrl))
 assert isinstance(game1676_online_ok, bool)
 print("game1676_online_ok:", game1676_online_ok)
 
+# game1677: health phrase-keyed conversion — daily-health-log staples; keyed phrases
+# avoid the せき homophone family and the 行/言 boundary
+game1677_seki = srv.parse_event_write("きのうせきでた") == ("咳", "昨日咳が出た")
+game1677_netsu = srv.parse_event_write("きのうねつでた") == ("熱", "昨日熱が出た")
+game1677_byouin = srv.parse_event_write("きのうびょういんいった") == ("病院", "昨日病院に行った")
+game1677_wakuchin = srv.parse_event_write("きのうわくちんうった") is not None
+game1677_health_ok = all((game1677_seki, game1677_netsu, game1677_byouin, game1677_wakuchin))
+assert isinstance(game1677_health_ok, bool)
+print("game1677_health_ok:", game1677_health_ok)
+
+# game1678: Xいった leisure movement — noun-keyed homophone resolution;
+# 言った control must stay unconverted
+game1678_onsen = srv.parse_event_write("きのうおんせんいった") == ("温泉", "昨日温泉に行った")
+game1678_live = srv.parse_event_write("きのうらいぶいった") == ("ライブ", "昨日ライブに行った")
+game1678_tsuri = srv.parse_event_write("きのうつりいった") == ("釣り", "昨日釣りに行った")
+game1678_shibuya = srv.parse_event_write("きのうしぶやいった") == ("渋谷", "昨日渋谷に行った")
+game1678_leisure_ok = all((game1678_onsen, game1678_live, game1678_tsuri, game1678_shibuya))
+assert isinstance(game1678_leisure_ok, bool)
+print("game1678_leisure_ok:", game1678_leisure_ok)
+
+
+
 
 
 
@@ -29798,6 +29820,8 @@ result = {
     "game1674_workend_ok": game1674_workend_ok,
     "game1675_hanashi_ok": game1675_hanashi_ok,
     "game1676_online_ok": game1676_online_ok,
+    "game1677_health_ok": game1677_health_ok,
+    "game1678_leisure_ok": game1678_leisure_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

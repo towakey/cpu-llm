@@ -17859,3 +17859,7 @@ bools 2663、canon 0.22ms/parse 1.19ms median（563 conversions——CPU実用�
 ## #1781: adjective/state conversion wave
 
 いそがしい/ひま/つかれてる・てた/おなかすいた/のどかわいた——state-adjective hh parity。味評価形容詞（うまかった/おいしかった/まずかった）は両script None uniform boundary確認。
+
+## #1782: ceremony/event conversion + Xにいった keyed wave
+
+`けっこんしき` semi-corruption closure（けっこん先発火で`結婚しき`——axis 1/5同時）。event+にいった keyed 5件——bare にいったはperson nounで行/言真曖昧だがevent nounは無曖昧destination。topic一致性も確認（行き→結婚式）。

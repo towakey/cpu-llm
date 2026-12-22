@@ -18551,6 +18551,12 @@ game1781_onaka = srv.parse_event_write(srv.canonicalize_hh_event_input("おな�
 game1781_ok = all((game1781_isogashii, game1781_hima, game1781_tsukareteru, game1781_onaka))
 assert isinstance(game1781_ok, bool)
 print("game1781_adjective_state_ok:", game1781_ok)
+game1782_kekkonshiki = srv.parse_event_write(srv.canonicalize_hh_event_input("けっこんしきにいった")) == srv.parse_event_write("結婚式に行った")
+game1782_nomikai = srv.parse_event_write(srv.canonicalize_hh_event_input("のみかいにいった")) == srv.parse_event_write("飲み会に行った")
+game1782_kanpai = srv.parse_event_write(srv.canonicalize_hh_event_input("かんぱいした")) == srv.parse_event_write("乾杯した")
+game1782_ok = all((game1782_kekkonshiki, game1782_nomikai, game1782_kanpai))
+assert isinstance(game1782_ok, bool)
+print("game1782_ceremony_event_ok:", game1782_ok)
 
 
 
@@ -30619,6 +30625,7 @@ result = {
     "game1779_haitte_chainend_ok": game1779_ok,
     "game1780_verb_ortho_ok": game1780_ok,
     "game1781_adjective_state_ok": game1781_ok,
+    "game1782_ceremony_event_ok": game1782_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

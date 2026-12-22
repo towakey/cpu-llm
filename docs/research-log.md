@@ -17530,3 +17530,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 ## scan note: conversion層 adversarial collision inventory
 
 conversion keyを部分文字列に含むadversarial入力probe結果——大部分は意味的に正しい漢字化(食べるひと/飲むだけ/行かないで/食べたことがある全て正解)。rare corruption 2件: ①`なんかいえばいい`→`何回えばいい`(柔らかしなんか+いえばreading、(?!らな)guard非適用範囲)②`みのむし`→`み飲むし`(ミノムシ=bagworm、極稀語)。共に頻度極低で修正コスト不合、inventory記録のみ。`たべものをかった`/`はたらいた`系は正しく非変換——conversion設計の保守性は概ね健全。
+
+## #1739: leisure loop longer-first reorder — どらいぶ terminal-match corruption closure
+
+**発見**: frontier scan——`きのうどらいぶいった`がtopic`どライブ` garbage化(write-ack lying)。leisure loop内で`らいぶ`が`どらいぶ`より先にiterateし、らいぶいった conversionがどらいぶいった内部で発火する**同一loop内terminal-match collision**。collision enumeration 7軸目: 同一loop内のiteration order——loop tupleの順序自体がconversion orderであり、suffix関係のentryはlonger-first必須。
+
+**実装**: loop tuple reorder——suffix関係(らいぶ⊂どらいぶ)を解消しついでに全entryを長さ降順化。併せて`ばいと`/`ぱちんこ`追加(frontier scanで発見のcoverage gap、両方高頻度destination)。
+
+**検証**: drive/live両方正解(どらいぶ→ドライブに行った、らいぶ→ライブに行った)、ばいと/ぱちんこ開通、おんせん既存維持。

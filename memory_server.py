@@ -6374,7 +6374,7 @@ def canonicalize_hh_event_input(content):
     for dest_m_hh, dest_m_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ"), ("びょういん", "病院"), ("かいもの", "買い物")):
         content = content.replace(dest_m_hh + "いきました", dest_m_kanji + "に行きました")
         content = content.replace(dest_m_hh + "にいきました", dest_m_kanji + "に行きました")
-    for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
+    for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋"), ("ぴくにっく", "ピクニック"), ("ぱちんこ", "パチンコ"), ("きゃんぷ", "キャンプ"), ("ばいと", "バイト"), ("しぶや", "渋谷"), ("らいぶ", "ライブ"), ("つり", "釣り")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "へいった", leisure_kanji + "に行った")

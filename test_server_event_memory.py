@@ -18309,6 +18309,12 @@ game1738_floor = srv.parse_event_write(srv.canonicalize_hh_event_input("3かい�
 game1738_ok = all((game1738_nabe2, game1738_eiga2, game1738_floor))
 assert isinstance(game1738_ok, bool)
 print("game1738_digit_count_infix_ok:", game1738_ok)
+game1739_drive = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどらいぶいった")) == ("ドライブ", "昨日ドライブに行った")
+game1739_live = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうらいぶいった")) == ("ライブ", "昨日ライブに行った")
+game1739_baito = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばいといった")) == ("バイト", "昨日バイトに行った")
+game1739_ok = all((game1739_drive, game1739_live, game1739_baito))
+assert isinstance(game1739_ok, bool)
+print("game1739_leisure_longer_first_ok:", game1739_ok)
 
 
 
@@ -30334,6 +30340,7 @@ result = {
     "game1736_pet_fact_ok": game1736_ok,
     "game1737_passive_ok": game1737_ok,
     "game1738_digit_count_infix_ok": game1738_ok,
+    "game1739_leisure_longer_first_ok": game1739_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

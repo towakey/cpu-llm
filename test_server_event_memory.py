@@ -18070,6 +18070,15 @@ game1704_query_parity_ok = all((game1704_fuku, game1704_tokyo, game1704_pasokon,
 assert isinstance(game1704_query_parity_ok, bool)
 print("game1704_query_parity_ok:", game1704_query_parity_ok)
 
+# #1705: curated parity sync wave 2
+game1705_shibuya = srv.canonical_event_topic("しぶや") == "渋谷"
+game1705_onsen = srv.canonical_event_topic("おんせん") == "温泉"
+game1705_miyage = srv.canonical_event_topic("みやげ") == "お土産"
+game1705_okinawa = srv.canonical_event_topic("おきなわ") == "沖縄"
+game1705_sync_ok = all((game1705_shibuya, game1705_onsen, game1705_miyage, game1705_okinawa))
+assert isinstance(game1705_sync_ok, bool)
+print("game1705_sync_ok:", game1705_sync_ok)
+
 
 
 
@@ -30061,6 +30070,7 @@ result = {
         "game1702_travel_ok": game1702_travel_ok,
         "game1703_absence_ok": game1703_absence_ok,
         "game1704_query_parity_ok": game1704_query_parity_ok,
+        "game1705_sync_ok": game1705_sync_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

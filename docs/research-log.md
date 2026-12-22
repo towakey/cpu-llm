@@ -17474,3 +17474,19 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **結果分岐**: ①companion correction`いや、ははと`——**closure**、ack`はい。`+verify`昨日映画を母と見た。`e2e compose。②quantity correction`いや、2じかん`——kanji`いや、2時間`も同じくhonest-unknownと判明、**hh parity問題ではなくuniform design gap**(bare数量fragment訂正は両script非対応、full restatement形のみの設計境界)。じかん conversionは正規化として無害なので残置。
 
 **pin interaction**: game1604_hiragana_unit_ok regressionをiso検出——`1じかんはん`が`1時間はん`にpartial conversion化し時間半compound破壊。longer-first ordering(`じかんはん`先)で修正、kanji control`1時間半`と同一parse確認。conversion ordering教訓5件目: unit compound内部分解。
+
+## scan note(#1734後): full-restatement plan correction — uniform write-ack lying residual
+
+**発見**: multi-turn chain simulationで`いや、買い物に行く予定`がack`はい。`を返すが原本planが生存し新planもwriteされないtotal no-op——**両script同一のuniform write-ack lying**。`いや、`prefixがcorrection pathに入力を誘導するがfull-restatement形はcorrection parse非対応(既記録の構造識別不能)、かつack chainは発火する。bare`買い物に行く予定`(いや無し)は正常writeされるので、問題はcorrection routing層。
+
+**sizing**: parse_event_correction/positive_correction_fallback_write共にNone返却——別pathでの訂正実行(ドラマを見る予定訂正は動く実績)と併せmulti-layer pin-dense machinery。correct fixはrestatement-correction認識の新設計でdeep arc級。cheap fix(ack suppression)はack semantics広範変更でrisky。**documented residualとして記録、defer**。frequency moderate——plan訂正でfull restatementを使う入力は実在する。
+
+**動作する訂正形**: `いや、おととい`(date)/`いや、すきやきたべた`(object+verb restatement——これはcompose確認済み)/`いや、ははと`(companion #1733)。plan object訂正が動くのはobject-only fragment形。
+
+## #1735: experience/count query noun conversions — misleading denial closure
+
+**発見**: `はつもうでのけいけんは？`がmemory存在するのに`知りません`応答——misleading denial。kanji`初詣の経験は？`はechoする parity gap。#1725のper-object keyed設計がmovement destination objectを覆えていなかった。
+
+**実装**: `のけいけん→の経験`+`なんかい→何回`のbare conversion(single-reading unambiguous)。
+
+**pin interaction**: game879_cancel_adjunct_ok regressionをiso検出——`もう碁盤なんかいらなくなった`の`なんか`は柔らかし表現で何回ではない。初版lookahead`(?!いら)`は分解誤り(なんか+いらないなので`なんかい`の後は`らな`)——`(?!らな)`で修正、softener両形保存+count conversion発火の両立確認。collision enumeration教訓6件目: 柔らかし表現`なんか`+動詞は`なんかい`部分文字列を含む。

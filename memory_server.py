@@ -6663,6 +6663,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("じかん", "時間")
     for person_hh, person_kanji in (("ははと", "母と"), ("ちちと", "父と"), ("ははに", "母に"), ("ちちに", "父に")):
         content = content.replace(person_hh, person_kanji)
+    # #1735: experience/count query nouns — のけいけん/なんかい are single-reading
+    # unambiguous; per-object keying (#1725) left movement-destination objects uncovered
+    # (初詣のけいけんは？ false denial while memory exists — misleading denial class)
+    content = content.replace("のけいけん", "の経験")
+    content = re.sub("なんかい(?!らな)", "何回", content)  # なんかいらない is softener なんか+いらない, not 何回 (game879)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

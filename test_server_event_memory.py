@@ -18286,6 +18286,12 @@ game1733_haha = srv.canonicalize_hh_event_input("いや、ははと") == "いや
 game1733_ok = all((game1733_qty, game1733_han, game1733_haha))
 assert isinstance(game1733_ok, bool)
 print("game1733_correction_form_ok:", game1733_ok)
+game1735_exp = srv.canonicalize_hh_event_input("はつもうでのけいけんは？") == "初詣の経験は？"
+game1735_cnt = "何回" in srv.canonicalize_hh_event_input("はつもうでなんかいいった？")
+game1735_softener = srv.canonicalize_hh_event_input("もう碁盤なんかいらなくなった") == "もう碁盤なんかいらなくなった"
+game1735_ok = all((game1735_exp, game1735_cnt, game1735_softener))
+assert isinstance(game1735_ok, bool)
+print("game1735_experience_count_query_ok:", game1735_ok)
 
 
 
@@ -30307,6 +30313,7 @@ result = {
     "game1732_bare_positive_correction_ok": game1732_ok,
     "game1734_emotion_movement_cold_ok": game1734_ok,
     "game1733_correction_form_ok": game1733_ok,
+    "game1735_experience_count_query_ok": game1735_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

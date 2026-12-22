@@ -2485,6 +2485,11 @@ def normalize_event_text(content):
     text = text.replace("よてい", "予定")
     # 初詣 homophone-free — direct canonicalize closes movement-path fragmentation
     text = text.replace("はつもうで", "初詣")
+    # seasonal/calendar query words — homophone-free, countdown+weekday machinery is kanji-keyed
+    text = text.replace("おおみそか", "大晦日")
+    text = text.replace("しょうがつ", "正月")
+    text = text.replace("なんにち", "何日")
+    text = text.replace("なんようび", "何曜日")
     text = canonicalize_hira_adjectives(text)
     text = normalize_attributive_object_counter(text)
     text = normalize_amount_object_genitive(text)
@@ -3012,6 +3017,7 @@ def topic_days_until_query_answer(content):
     # arithmetic; this variant resolves the target date from a future plan memory first —
     # exact arithmetic over a truthfully stored memory, never inference. past events are
     # excluded: a countdown only exists for the future
+    content = content.replace("おおみそか", "大晦日").replace("しょうがつ", "正月").replace("なんにち", "何日").replace("なんようび", "何曜日")
     match = TOPIC_VERB_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip()) or TOPIC_DAYS_UNTIL_QUERY_RE.fullmatch(content.strip())
     if not match:
         return None
@@ -3119,6 +3125,7 @@ TOPIC_WEEKDAY_QUERY_RE = re.compile(r"^(?P<topic>[^をはがにへでと？\s、
 def topic_weekday_query_answer(content):
     # memory-led weekday (`旅行は何曜日？`): resolves the date from a stored memory then
     # pure calendar arithmetic — truthful by construction like the countdown variant (#1474)
+    content = content.replace("おおみそか", "大晦日").replace("しょうがつ", "正月").replace("なんにち", "何日").replace("なんようび", "何曜日")
     match = TOPIC_WEEKDAY_QUERY_RE.fullmatch(content.strip())
     if not match:
         return None
@@ -3148,6 +3155,8 @@ def topic_weekday_query_answer(content):
 
 def days_until_query_answer(content):
     # pure calendar arithmetic: no memory access, so the answer is exact by construction
+    # hh canonicalize: homophone-free seasonal/calendar words — the regex is kanji-keyed
+    content = content.replace("おおみそか", "大晦日").replace("しょうがつ", "正月").replace("くりすますいぶ", "クリスマスイブ").replace("くりすます", "クリスマス").replace("なんにち", "何日").replace("なんようび", "何曜日")
     stripped_q = content.strip()
     if re.fullmatch(r"今年(?:は|も)?あと何日(?:ぐらい|くらい)?(?:ですか)?[?？]?", stripped_q):
         today = current_date()
@@ -3211,6 +3220,7 @@ def calendar_self_query_answer(content):
     # `今日何日？`/`今年何年？`/`昨日何曜日だった？` is factual lying-by-denial (#1500) —
     # pure calendar arithmetic, exact by construction like days_until_query_answer
     c = content.strip()
+    c = c.replace("きょう", "今日").replace("きのう", "昨日").replace("あした", "明日").replace("なんにち", "何日").replace("なんようび", "何曜日")
     today = current_date()
     m = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r")の曜日(?:は)?[?？]$", c)
     if not m:
@@ -3258,6 +3268,7 @@ def calendar_self_query_answer(content):
 
 
 def weekday_query_answer(content):
+    content = content.replace("おおみそか", "大晦日").replace("しょうがつ", "正月").replace("くりすますいぶ", "クリスマスイブ").replace("くりすます", "クリスマス").replace("なんにち", "何日").replace("なんようび", "何曜日")
     match = WEEKDAY_QUERY_RE.fullmatch(content.strip())
     if not match:
         return None

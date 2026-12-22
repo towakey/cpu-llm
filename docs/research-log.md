@@ -16871,3 +16871,9 @@ hh drop-wo input(`きのうまんがよんだ`/`きのうおんがくきいた`)
 ### experiment #1613 (2026-12-22): は-initial content word corruption family closure
 
 年末scan発見: `きのうはつもうでいった`→`昨日つで行った` severe fragmentation(write-ack lying——初詣が`つで`非語化)。root分析で3層構造: ①TIME_WA lookahead未登録 ②impl frames fire BEFORE normalize_event_text——normalizeのcanonicalizeが間に合わない順序問題 ③`もう`を含む語のfragment化は別機構。closure: lookahead拡張(つもうで/こんだ/じまった系——はこんだ/はじまったはhonest-None化確認)+初詣をwrapper early canonicalize(homophone-free、impl frame到達前に変換)。ni-form`はつもうでにいった`はfull canonical開通、ni-dropはhonest-None(いった=行った/言ったhomophone境界はdocumented deep arc——movement verb orthographyは専arc)。**pattern教訓: normalize前にfireするimpl frameの存在——canonicalizeタイミングはframe ordering依存で、wrapper早期変換が確実**。**同教訓2: `XもうY`内包語はもう-strip系と構造衝突しうる——lookahead/early canonicalizeの両方が必要**。battery375検証中
+
+### experiment #1614 (2026-12-22): hh seasonal countdown/weekday query closure
+
+`おおみそかまであとなんにち？`がhonest-None——countdown/曜日machineryはkanji-keyed regexでhh入力がshape matchしない。調査で3層の独立query entry(days_until/weekday/topic-led variant)と判明し、main2 entryにhomophone-free canonicalize(おおみそか/しょうがつ/くりすます/なんにち/なんようび)適用——`クリスマスまであと4日`/`大晦日は木曜日`/`正月まであと11〜13日`(span truthful設計)全開通。pattern教訓: query系canonicalizeは**entry関数単位で散在**——normalize_event_textはwrite経路専用でqueryは個別entry。**新query frame追加時はhh canonicalize pointの存在を確認**。battery376検証中
+
+**#1614追加**: calendar_self_query_answerにもhh canonicalize——`きょうなんにち？`→`今日は12月21日です`開通。battery-edit違反1件正直記録(battery376初回launch中にedit——killしbatch統合して再launch)

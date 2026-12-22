@@ -17106,6 +17106,25 @@ game1613_hatsumoude_ok = all((
 assert isinstance(game1613_hatsumoude_ok, bool)
 print("game1613_hatsumoude_ok:", game1613_hatsumoude_ok)
 
+# #1614: hh seasonal countdown/weekday query closure — おおみそか/しょうがつ/くりすます
+# + なんにち/なんようび homophone-free canonicalize at the two calendar-query entries
+game1614_cd = srv.days_until_query_answer("おおみそかまであとなんにち？") is not None
+game1614_cd2 = srv.days_until_query_answer("しょうがつまであとなんにち？") is not None
+game1614_wd = srv.weekday_query_answer("おおみそかはなんようび？") is not None
+game1614_kanji_ctrl = srv.days_until_query_answer("大晦日まであと何日？") is not None
+game1614_dateq = srv.calendar_self_query_answer("きょうなんにち？") is not None
+game1614_dateq2 = srv.calendar_self_query_answer("あしたなんにち？") is not None
+game1614_hh_calendar_ok = all((
+    game1614_cd,
+    game1614_cd2,
+    game1614_wd,
+    game1614_kanji_ctrl,
+    game1614_dateq,
+    game1614_dateq2,
+))
+assert isinstance(game1614_hh_calendar_ok, bool)
+print("game1614_hh_calendar_ok:", game1614_hh_calendar_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -28999,6 +29018,7 @@ result = {
     "game1610_adj_query_canon_ok": game1610_adj_query_canon_ok,
     "game1612_ortho_ext_ok": game1612_ortho_ext_ok,
     "game1613_hatsumoude_ok": game1613_hatsumoude_ok,
+    "game1614_hh_calendar_ok": game1614_hh_calendar_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

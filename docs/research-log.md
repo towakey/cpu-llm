@@ -17414,3 +17414,13 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **scan発見のuniform design issue(両script、pre-existing)**: wh-object inventory fallback——`昨日何食べた？`に食事memory不在時、映画memoryをwrong-category echoするmisleading echo class。kanjiでも同挙動のためhh parity issueではなくuniform設計問題として記録。wh-inventory fallback semanticsの深い機構のため専arc級、pin調査未実施。
 
 **scan発見→#1727対応中**: copula-form correction memory-loss corruption——`いや、すしだった`がhhのまま残り、correction machineryがdeleteのみ実行しsubstitute作らず原本喪失(最悪class)。kanjiは正しくsubstitute+date transfer。monkeypatch実験でcopula keyed conversionによるclosureを確認済み。
+
+## #1727: copula-form correction memory-loss corruption closure
+
+`いや、すしだった`がhhのまま残りcorrection machineryがdeleteのみ実行——原本喪失の最悪class。copula keyed conversionでclosure確認(monkeypatch実験→本実装)。negative copula`じゃなかった`はだった非含有で安全。compound guards同梱。
+
+## #1728 staging: ack residual root cause特定——3rd extraction site
+
+**ack paradox完全解消**: hh cancellation/correctionのexecute正解+ack garbageの謎——`last_user`extraction(response生成段、line 20250)がraw messageでack_intent recognizer chainを実行していた3rd siteだった。canonicalize一行適用でhh cancel/negative-correction/desire-cancel全てが`はい。`ackに。「byte-identicalなのに動作が違う」謎の最終解: content抽出siteはmain loop/memory-text/ack recognizerの**3箇所**存在し、全て個別canonicalizeが必要。multi-extraction-site教訓の完結形。
+
+併せてbare unambiguous negative verb forms(たべなかった/みなかった/のまなかった等)——polarity correction hh closure(`いや、たべなかった`でexecute+ack両方正解)。よむは読/呼/酔ambiguityで除外、たべ/み/のむはcompoundでも漢字共通(見回る/見送る)で安全と判断。

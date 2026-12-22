@@ -18235,6 +18235,12 @@ game1726_neg_safe = srv.canonicalize_hh_event_input("どこいかなかった？
 game1726_ok = all((game1726_doko, game1726_nani, game1726_neg_safe))
 assert isinstance(game1726_ok, bool)
 print("game1726_wh_query_ok:", game1726_ok)
+game1727_copula = srv.canonicalize_hh_event_input("いや、すしだった") == "いや、寿司だった"
+game1727_ehon_guard = srv.canonicalize_hh_event_input("えほんだった") == "絵本だった"
+game1727_neg_copula_safe = srv.canonicalize_hh_event_input("すしじゃなかった") == "すしじゃなかった"
+game1727_ok = all((game1727_copula, game1727_ehon_guard, game1727_neg_copula_safe))
+assert isinstance(game1727_ok, bool)
+print("game1727_copula_corr_ok:", game1727_ok)
 
 
 
@@ -30249,6 +30255,7 @@ result = {
         "game1724_past_form_ok": game1724_ok,
         "game1725_exp_count_ok": game1725_ok,
         "game1726_wh_query_ok": game1726_ok,
+        "game1727_copula_corr_ok": game1727_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

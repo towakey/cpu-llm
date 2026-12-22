@@ -17310,3 +17310,7 @@ body-part pain hh/kanji parity closure——kanjiは全部位両tense開通し�
 `ふくの経験は？`がkanji-indexed memory(服)をmissし`まだ覚えていません`とmisleading denial——inventory query(`なにかった？`)は正しく機能するのにper-topic recallのみ死亡していた。rootはdispatcher中央lookup(`experience_index.get(event_topic)`)がraw hh topicで引くこと——write indexはcanonical topic keyなのでhh queryは構造的にmiss。**#1704と同じtable-application parity gap**——documented "deep arc"の更なる部分が実はshallow gapだった。修正は一行級: lookup直前に`canonical_event_topic(event_topic) or event_topic`。validator-style Noneはraw fallback(worst-case不変)、kanji topicはpass-through
 
 e2e検証(iso): `ふく/とうきょう/なべの経験は？`全てecho化、kanji control不変、absent memory正直denial維持、pin-sensitive probes(garbage topic/empty topic/wrong-memory denial/inventory)全て正解。副産物としてhh yes/no verification(`ふくかった？`)も開通
+
+### scan note (2026-12-22): verb-form query rewrite——negative result正直記録
+
+hh verb-form query(`しゃしんとった？`)closureをcount-infix precedent(write parser経由rewrite)で試みたが**構造的に不完全と判明し全revert**。発見した2層整合性問題: yes/no queryの検証は①topic extraction(parse_experience_casual_query)と②date filtering(parse_positive_casual_event_query——**original text `c`に対して動作**)の2層で構成。①のみcanonicalizeするとtopic lookupは開通するがdate filterがhh動詞をparseできずfilter不発——`おとといしゃしんとった？`が昨日memoryをechoする**misleading echo lying化**(wrong-date echo)。time保存reconstructionでも②層はoriginal textを見るため回避不能。本質解はmemory lesson 63の通りdispatcher最上流のuniform conversion(`c`自体のcanonical化)だが、wh/fact/plan全query typeへの影響面が広くpin-dense——deep arc帰属を維持。kanji baseline(`おととい写真を撮った？`正しくdenial)は不変を確認

@@ -17846,3 +17846,12 @@ bools 2659、iso/battery全GREEN。
 - #1778: household device（えあこん/ひーらー/すとーぶ/せんぷうき/どあ/おゆ）+ 消した/閉めた/沸かした動詞 + かぎを-keyed。9/9 exact match。`くるまできた`→`車ができた`は真曖昧性（車で来た/車ができた）+ uniform frame gap（車で来たはkanjiでもNone）の複合でdocumented境界——hh特有corruptionではなくparity保持を確認
 
 scan確定: 乗り物+にのった 10/10既開通、人relation 9/12→12/12。
+
+## #1779-#1780: te-form/chain-end + verb orthography wave
+
+- #1779: はいって→入って、chain-endいった/いく lookbehind keying（`(?<=[てで])`——movement dominant、言った chain-endはepisodic入力で稀）
+- #1780: わすれた/おりた/とめた/もった/めざまし。**衝突2件処理**: もったいない（い-lookahead guard）、**雪積もった**（積-lookbehind guard——verb-stem-final substring衝突class、weather_parse pin即検出）。verb-stem末尾に被るconversionの衝突enumerationは「Xもったを含む活用動詞（積もる等）」の調査必須
+
+scan確定: negative-past write全て両script None uniform boundary（非eventのepisodic登録は設計拒否）、bare weekday query両script uniform境界、乗り物+で+来たframe uniform gap。
+
+bools 2663、canon 0.22ms/parse 1.19ms median（563 conversions——CPU実用性維持）。

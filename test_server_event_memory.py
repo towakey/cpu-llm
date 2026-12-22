@@ -18532,6 +18532,18 @@ game1778_kagi = srv.parse_event_write(srv.canonicalize_hh_event_input("かぎを
 game1778_ok = all((game1778_keshita, game1778_ac, game1778_kagi))
 assert isinstance(game1778_ok, bool)
 print("game1778_household_device_ok:", game1778_ok)
+game1779_furo_chain = srv.parse_event_write(srv.canonicalize_hh_event_input("ふろにはいってねた")) == srv.parse_event_write("風呂に入って寝た")
+game1779_chain_itta = srv.parse_event_write(srv.canonicalize_hh_event_input("たべていった")) == srv.parse_event_write("食べて行った")
+game1779_bare_itta_safe = srv.canonicalize_hh_event_input("いった") == "いった"
+game1779_ok = all((game1779_furo_chain, game1779_chain_itta, game1779_bare_itta_safe))
+assert isinstance(game1779_ok, bool)
+print("game1779_haitte_chainend_ok:", game1779_ok)
+game1780_wasureta = srv.parse_event_write(srv.canonicalize_hh_event_input("かさをわすれた")) == srv.parse_event_write("傘を忘れた")
+game1780_tsumotta_safe = srv.parse_event_write("雪積もった") == ("雪", "雪が積もった")
+game1780_mottainai_safe = srv.canonicalize_hh_event_input("もったいない") == "もったいない"
+game1780_ok = all((game1780_wasureta, game1780_tsumotta_safe, game1780_mottainai_safe))
+assert isinstance(game1780_ok, bool)
+print("game1780_verb_ortho_ok:", game1780_ok)
 
 
 
@@ -30597,6 +30609,8 @@ result = {
     "game1776_place_de_ok": game1776_ok,
     "game1777_person_noun_ok": game1777_ok,
     "game1778_household_device_ok": game1778_ok,
+    "game1779_haitte_chainend_ok": game1779_ok,
+    "game1780_verb_ortho_ok": game1780_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

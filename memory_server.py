@@ -6947,6 +6947,23 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いるみねーしょん", "イルミネーション")
     # #1775: およいで→泳いで te-form (chain input およいでかえった)
     content = content.replace("およいで", "泳いで")
+    # #1780: verb orthography wave — unambiguous readings; もった needs い-lookahead
+    # guard against もったいない corruption
+    content = content.replace("わすれた", "忘れた")
+    content = content.replace("わすれて", "忘れて")
+    content = content.replace("おりた", "降りた")
+    content = content.replace("おりて", "降りて")
+    content = content.replace("とめた", "止めた")
+    content = content.replace("とめて", "止めて")
+    content = re.sub(r"(?<!積)もった(?!い)", "持った", content)
+    content = re.sub(r"(?<!積)もって(?!い)", "持って", content)
+    content = content.replace("めざまし", "目覚まし")
+    # #1779: はいって→入って te-form + chain-end いった lookbehind keying — `たべていった`
+    # chain-end is movement-dominant (行った); 言った chain-end is rare in episodic input
+    # (same discrimination rationale as chain-end ねた/かえった)
+    content = content.replace("はいって", "入って")
+    content = re.sub(r"([てで])いった", r"\g<1>行った", content)
+    content = re.sub(r"([てで])いく", r"\g<1>行く", content)
     # #1778: household device/verb wave — unambiguous readings
     content = content.replace("えあこん", "エアコン")
     content = content.replace("ひーらー", "ヒーター")

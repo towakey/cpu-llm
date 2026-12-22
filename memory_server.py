@@ -5924,6 +5924,12 @@ def parse_event_write(content):
     content = content.replace("じっかで", "実家で")
     content = content.replace("じっかに", "実家に")
     content = content.replace("じっかへ", "実家へ")
+    # hh place wave (#1665): particle-keyed — the place-で inversion frame recognizes
+    # katakana/kanji places but not hh. bare forms stay unconverted (substring risk)
+    for place_hh, place_kanji in (("としょかん", "図書館"), ("かふぇ", "カフェ"), ("こんびに", "コンビニ"), ("すーぱー", "スーパー"), ("えき", "駅"), ("ほてる", "ホテル"), ("がっこう", "学校"), ("びょういん", "病院"), ("こうえん", "公園"), ("ゆうびんきょく", "郵便局"), ("ぎんこう", "銀行"), ("くうこう", "空港")):
+        content = content.replace(place_hh + "で", place_kanji + "で")
+        content = content.replace(place_hh + "に", place_kanji + "に")
+        content = content.replace(place_hh + "へ", place_kanji + "へ")
     content = content.replace("ぷれぜんと", "プレゼント")
     content = content.replace("おぞに", "お雑煮")
     # hh 会う (#1635): `ともだちにあった` inverted into junk topic + nonsense surface

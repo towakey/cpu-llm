@@ -17085,3 +17085,7 @@ scan発見の重大件: `おなかいたい`が`('おな','おな買いたい`)`
 ### experiment #1664 (2026-12-22): suru-noun detector wave——びでおつわ/ばすけ junk fragmentation closure
 
 fusion detector scan(30 suru-noun)で2件のjunk corruption検出: `びでおつわした`→junk`おつわ`、`ばすけした`→junk`バスけ`(両write-ack lying)。conversion closure(ビデオ通話/バスケ/野球/テニス/パーティー/カラオケ/バイト——全kanji control compose確認)。残り22/30 compose、5/30はconversionで開通、よがはdetector false positive(正しくヨガ conversion済み)
+
+### experiment #1665 (2026-12-22): hh place conversion wave——place-で inversion parity
+
+`かふぇでほんよんだ`/`としょかんでほんをかりた`のjunk fusion(write-ack lying)closure。**重要な構造発見**: inversion machineryはkatakana place(カフェで)は正しく処理する——hh place認識だけがgap。12箇所語(としょかん/かふぇ/こんびに/すーぱー/えき/ほてる/がっこう/びょういん/こうえん/ゆうびんきょく/ぎんこう/くうこう)×3 particle(で/に/へ)のgenerated conversion。bare形はsubstring riskで意図除外(特にえき)。errand detector scan副次: particle-drop移動(`がっこういった`)はuniform documented境界、`Xから電話がかかってきた`系はframe-level narrow corruption arc(kanjiでもfusion——hh限定ではない)としてbacklog記録

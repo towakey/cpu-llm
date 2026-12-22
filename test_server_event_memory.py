@@ -17738,6 +17738,15 @@ game1664_video_tsuwa_ok = all((game1664_video, game1664_tsuwa_ctrl, game1664_bas
 assert isinstance(game1664_video_tsuwa_ok, bool)
 print("game1664_video_tsuwa_ok:", game1664_video_tsuwa_ok)
 
+# #1665: hh place conversion wave
+game1665_cafe = srv.parse_event_write("きのうかふぇでほんよんだ") == ("本", "昨日本をカフェで読んだ")
+game1665_toshokan = srv.parse_event_write("としょかんでほんをかりた") == ("本", "本を図書館でかりた")
+game1665_konbini = srv.parse_event_write("こんびにでおにぎりをかった") == ("おにぎり", "おにぎりをコンビニでかった")
+game1665_eki = srv.parse_event_write("えきにいった") == ("行き", "駅に行った")
+game1665_place_wave_ok = all((game1665_cafe, game1665_toshokan, game1665_konbini, game1665_eki))
+assert isinstance(game1665_place_wave_ok, bool)
+print("game1665_place_wave_ok:", game1665_place_wave_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29676,6 +29685,7 @@ result = {
     "game1662_pain_wave_ok": game1662_pain_wave_ok,
     "game1663_adj_ext_ok": game1663_adj_ext_ok,
     "game1664_video_tsuwa_ok": game1664_video_tsuwa_ok,
+    "game1665_place_wave_ok": game1665_place_wave_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

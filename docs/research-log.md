@@ -17606,3 +17606,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1747 false 5=baseline、全形kanji baseline完全一致。
 
 **scan派生発見の選別メモ**: `でんしゃおくれた`hh→`電車が遅れた`はkanji`電車に遅れた`と意味相違に見えるが、比較入力のparticleが異なる(無particle vs に有り)で非等価——parity比較は同一構造入力で行う原則の再確認。
+
+## #1748: まっすぐ corruption closure — すぐ strip regex substring collision
+
+**発見**: scan中にkanji入力のsevere corruption発見——`昨日まっすぐ帰った`が`昨日まっに帰った`にsurface変異(write-ack lying、両script uniform)。root: mid-position`すぐ`strip regex(line 6983)が`まっすぐ`内の`すぐ`をsubstring誤認。`すぐり`guardは存在したが`まっすぐ`は頻度的に遥かに支配的なのに未保護だった。
+
+**実装**: 先行char captureを`(.)`→`([^っ])`に変更——っ前置時はstrip不発。
+
+**tradeoff正直記録**: `やっぱりすぐ帰った`のstripは不発化(honest residual、corruption方向ではない)。まっすぐの頻度が圧倒的に高いため正当な交換。`まっすぐを泳いだ`のを-insertion mutation残存(意味保持、marginal)——documented。hh`まっすぐかえった`はNone維持(bare かえった conversionは衝突リスクでdefer)。
+
+**collision enumeration教訓**: substring strip機構のguardは「そのsubstringを含む高頻度語」のenumeration必須——すぐりのみのguardは頻度無視の不完全enumerationだった。

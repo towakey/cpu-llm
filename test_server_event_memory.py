@@ -18360,6 +18360,11 @@ game1747_bento = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1747_ok = all((game1747_kagi, game1747_bento))
 assert isinstance(game1747_ok, bool)
 print("game1747_wasureta_family_ok:", game1747_ok)
+game1748_massugu = srv.parse_event_write("昨日まっすぐ帰った")[1] == "昨日まっすぐに帰った"
+game1748_sugu = srv.parse_event_write("昨日すぐ帰った")[1] == "昨日帰った"
+game1748_ok = all((game1748_massugu, game1748_sugu))
+assert isinstance(game1748_ok, bool)
+print("game1748_massugu_sugu_ok:", game1748_ok)
 
 
 
@@ -30394,6 +30399,7 @@ result = {
     "game1745_minoun_hh_parity_ok": game1745_ok,
     "game1746_negative_verb_hh_ok": game1746_ok,
     "game1747_wasureta_family_ok": game1747_ok,
+    "game1748_massugu_sugu_ok": game1748_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

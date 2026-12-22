@@ -6985,7 +6985,11 @@ def _parse_event_write_impl(content):
     # grammatical `すぐに` survives: に is in the lookahead's excluded particle class
     # `すぐ(?!り)` — すぐり (gooseberry) is the one common noun starting with すぐ; the
     # leading variant covers string-start (`すぐ帰った`) where no preceding char exists
-    content = re.sub(r"(.)すぐ(?!り)に?(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
+    # #1748: preceding-char っ exclusion — まっすぐ is THE dominant adverb containing すぐ
+    # as substring (`まっすぐ帰った` corrupted to `まっに帰った` — surface mutation write-ack
+    # lying in BOTH scripts). tradeoff: `やっぱりすぐ帰った` no longer strips — honest
+    # residual, far lower frequency than まっすぐ
+    content = re.sub(r"([^っ])すぐ(?!り)に?(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", r"\g<1>", content)
     content = re.sub(r"^すぐ(?!り)に?(?=[^をはがにへ？\s、。]{1,4}(?:た|ます|だ|る|った))", "", content)
     # mid-position やっぱり (`昨日やっぱり映画見た`): same fusion corruption class — topic
     # `やっぱり映画` unreachable from `映画見た？` (write-ack lying). the correction/cancel

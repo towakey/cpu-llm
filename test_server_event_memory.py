@@ -17375,6 +17375,57 @@ game1628_vaguefwd_ok = all((
 assert isinstance(game1628_vaguefwd_ok, bool)
 print("game1628_vaguefwd_ok:", game1628_vaguefwd_ok)
 
+# #1629: 近いうち vague-forward registration (same class as #1628) + bare position-word
+# reject (半ば/中頃/宵 — fragmentary as leading time, fused junk was write-ack lying).
+# delimited forms of the position-word group reject too: unlike 月末に (adjunct path
+# parses), bare 半ばに has no working frame and mangles (`ばに映画を半見た`)
+game1629_chikaiuchi_plan = srv.parse_event_write("近いうち映画を見る予定") == ("映画", "近いうち映画を見る予定")
+game1629_chikaiuchi_ni_plan = srv.parse_event_write("近いうちに映画を見る予定") == ("映画", "近いうち映画を見る予定")
+game1629_chikaiuchi_tense_lie = srv.parse_event_write("近いうち映画を見た") is None
+game1629_hanba_rejected = srv.parse_event_write("半ば映画を見た") is None
+game1629_hanba_ni_rejected = srv.parse_event_write("半ばに映画を見た") is None
+game1629_chuugoro_rejected = srv.parse_event_write("中頃映画を見た") is None
+game1629_getsumatsu_ni_ctrl = srv.parse_event_write("月末に映画を見た") is not None
+game1629_kongetsu_nakaba_ctrl = srv.parse_event_write("今月半ば映画を見た") == ("映画", "今月半ば映画を見た")
+game1629_posword_ok = all((
+    game1629_chikaiuchi_plan,
+    game1629_chikaiuchi_ni_plan,
+    game1629_chikaiuchi_tense_lie,
+    game1629_hanba_rejected,
+    game1629_hanba_ni_rejected,
+    game1629_chuugoro_rejected,
+    game1629_getsumatsu_ni_ctrl,
+    game1629_kongetsu_nakaba_ctrl,
+))
+assert isinstance(game1629_posword_ok, bool)
+print("game1629_posword_ok:", game1629_posword_ok)
+
+# #1630: daypart long-tail residue conservative reject (detector scan closure) +
+# #1631: ははと companion partial fix — TIME_WA_CONTENT_LOOKAHEAD whitelist addition
+# converts the corrupting strip to honest-None; full coverage is backlog (the frame
+# regex matches companion はは correctly but a downstream write-path layer still
+# rejects — multi-layer tracing deferred)
+game1630_nichuuu_rejected = srv.parse_event_write("日中映画を見た") is None
+game1630_yugure_rejected = srv.parse_event_write("夕刻映画を見た") is None
+game1630_yufugure_ni_ctrl = srv.parse_event_write("夕方ごろに映画を見た") is None
+game1630_hiruma_ni_ctrl = srv.parse_event_write("昼前に映画を見た") is not None
+game1630_yonaka_ctrl = srv.parse_event_write("夜中に映画を見た") is not None
+game1631_haha_not_corrupt = srv.parse_event_write("昨日ははと映画を見た") != ("と映画", "昨日と映画を見た")
+game1631_chichi_ctrl = srv.parse_event_write("昨日ちちと映画を見た") == ("映画", "昨日映画を父と見た")
+game1631_hatsumoude_ctrl = srv.parse_event_write("きのうはつもうでいった") is None or srv.parse_event_write("きのうはつもうでいった")[0] != "つで"
+game1630_1631_ok = all((
+    game1630_nichuuu_rejected,
+    game1630_yugure_rejected,
+    game1630_yufugure_ni_ctrl,
+    game1630_hiruma_ni_ctrl,
+    game1630_yonaka_ctrl,
+    game1631_haha_not_corrupt,
+    game1631_chichi_ctrl,
+    game1631_hatsumoude_ctrl,
+))
+assert isinstance(game1630_1631_ok, bool)
+print("game1630_1631_ok:", game1630_1631_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29281,6 +29332,8 @@ result = {
     "game1625_longtail_ok": game1625_longtail_ok,
     "game1626_holidayni_ok": game1626_holidayni_ok,
     "game1628_vaguefwd_ok": game1628_vaguefwd_ok,
+    "game1629_posword_ok": game1629_posword_ok,
+    "game1630_1631_ok": game1630_1631_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

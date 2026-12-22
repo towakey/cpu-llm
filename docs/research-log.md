@@ -16949,3 +16949,19 @@ scanで発見したkanji-level corruption matrix: `今月末映画を見た`→`
 `そのうち映画を見る予定`→`('そのうち映画',junk)` write-ack lying closure——そのうち/近日中/来週以降をverbatim登録+is_future_time_word追加。directional判断: forward-looking vaguenessはplan use支配的、narrative-past literary use(`そのうち分かった`)はpersonal episodic memoryでは稀——tense-lie reject of past writesがcorrect trade。past formを最初verbatim parseさせてしまう中間状態があったことは正直記録(登録のみだと未来語の過去形が素通りする構造——#1625来月半ばと同じhole class、future登録とset必須)。 battery388検証中
 
 **scan residual(deadline family backlog)**: `Xまでに`/`X中に` deadline expression matrix——object-plan形(`年末までに映画を見る予定`)は**全deadline語でuniform honest-None**(deadline semanticsはpoint-timeと異なりverification/inventory意味論の設計が必要なmini-arc級、lying無し)。movement frameはverbatim開通済み(`年内に旅行に行く予定`)。corruption残件: bare`年内`/`今年中に`過去形のfusion(`年内映画`/`までに映画`junk)——write-ack lyingだが修正はdeadline mini-arcとsetでやるべきclass(piecemeal登録はinverted surfaceとの不整合を生む)。`いつか`はstrip弱化開通済み、`今度`verbatim開通済み、`近いうち`fusion長尾
+
+### experiment #1629 (2026-12-22): systematic fusion detector scan + position-word closure
+
+**methodology進展**: time-ish leading word 46語×2形のsystematic fusion detectorで残corruption網羅scan——11件junk検出。内訳: deadline family 3件(年内/今年中——documented mini-arc backlog)、近いうち2件(#1628同型classで即closure——登録+future list)、bare position-word 5件(半ば/中頃/半ばごろ/宵——qualifier無しでは fragmentary日本語なのでpin哲学のconservative reject化)。**設計分岐の正直記録**: 月末は`月末に`adjunct path開通のために-form exemptするが、半ばには開通frame無くmangled fusion化(`ばに映画を半見た`)——group別にlookahead exemptionを差別化。宵はrare literaryだが同じ1行でcover。 battery389検証中
+
+**scan residual(daypart長尾、detector systematic scanより)**: 日中/終日/昼前/夕刻/黄昏/夜更け/明け方ごろ等のdaypart長尾10件fusion確認——`朝一`は`今日一映画を見た`のpartial conversion corruptionで質が悪い。ただし頻度評価: 夕刻/黄昏/未明はliterary-rare、日中/終日はbusiness register、夜中/昼前のみmoderate——**time-word whack-a-moleの限界点に到達**と判断し登録は打ち切り。`Xごろに`/`Xけに`のに-form mangling(`ごろに映画`/`けに映画`)はpartial extraction residue共通shapeで、個別登録でなくgeneral residue guardの設計課題としてbacklog化——detector scanの方法論的価値: junk topic判定が自動化できるため今後のscanはこのharnessで網羅化可能
+
+**scan residual(`ははと` companion corruption、診断途中記録)**: `きのうははとえいがをみた`→`('とえいが','昨日とえいがを見た')`write-ack lying——companion喪失+とfusion。診断: EVENT_COMPANION_PATTERN regex自体は`はは`を正しくmatchする(ちちと同じ機構)のにdownstreamで喪失——time-prefix有りではcorrupt surface、無しではhonest-Noneとshape依存。`ちちと`/`あにと`/`いもうとと`/`かあさんと`/`ともだちと`は全て正動作で**`はは`のみ**破壊——pin lesson 38 class(particle-shaped語の構造衝突: `はは`は`は`particle連続形状)のcompanion版と推測。頻度はhh-casual family入力でmoderate-highだが修正はstrip ordering深追い必要でbacklog——診断出発点: time-prefix有りpathで`はは`を除去し`と`を残すstrip存在、subject/topic-は machinery嫌疑
+
+### experiment #1630 (2026-12-22): daypart長尾residue conservative reject
+
+detector scan 13件junkの内daypart 10件をclosure——2 sub-shape差別化: bare-only corrupting(日中/終日/昼前/夕刻/黄昏/朝一——に-formはinverted-truthfulか今日conversionで開通するため`に`exemption維持)とfully-corrupting(夕方ごろ/夜更け/明け方ごろ——に-formもmangle`ごろに映画`化するため半ばgroup同様delimited込みreject)。coverage化でなくreject化の判断: 長尾語は登録してもverbatim storage止まりでverification/inventory compose効果薄、whack-a-mole限界点——lyingをhonest-Noneに変えることがtruthful改善の本質 battery390検証中
+
+### experiment #1631 (2026-12-22): ははと companion corruption partial fix——lookahead whitelist
+
+`きのうははとえいがをみた`→`('とえいが','昨日とえいがを見た')`write-ack lying(companion喪失+とfusion)のroot特定: **TIME_WA_CONTENT_LOOKAHEAD whitelist**——time-word後のleading-は strip(#1437 topic-は)がcontent-word-initialはを誤食するのを防ぐwhitelistに`はと`がなく、`ははと`の先頭はがtopic marker誤認でstrip→残り`はと映画`が更に崩壊。whitelistは2site(2686/5215)が同一constant参照のsingle-point fix設計で`はと`追加のみで両開通。**診断の正直記録**: 修正後はcorrupt→honest-None改善(lying解消)したがfull coverageは未完成——EVENT_DROP_WO_WRITE_RE regexはcompanion `はは`を正しくcaptureするのにwrite pathのどこか downstreamでreject——normalize chain長大でmulti-layer tracing必要、backlog。`はなと`/`はると`等の任意は-initial companionも同systematic corruptionだったことが判明(registered companionで実害あるのは`はは`のみ)。`昨日はは映画を見た`(と無し)のsilent stripは非文casual shapeでmarginal、documented battery390で#1630とco-validate

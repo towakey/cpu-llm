@@ -17039,3 +17039,13 @@ battery407 false 8——3件検出: ①game667 **ふく conversionがふくら�
 ### experiment #1650 (2026-12-22): hh fitness wave——collision-aware phrase-level design
 
 きんとれ/すとれっち/まらそん conversion + **`よが`はphrase-level限定**——bare conversionは`およがなかった`(swim negative)と衝突するため`よがした`形のみ変換。collision-aware designの実践例。#1647-fix教訓の即適用。`まらそんはしった`はconversion後もframe-level verb charset gapでhonest-None(documented)——battery409でfixture調整予定
+
+**scan residual(communication)**: `めーるきた`の`きた`は`おきた`(起きた)と衝突するため変換放棄——collision-aware design適用例。`とった`(撮/取/捕/盗)は真のhomophoneだが`しゃしんとった`phrase-levelは`撮った`一意——fixed-phrase keyingで回避(#1654)
+
+### experiment #1654-fix (2026-12-22): **negative result #2——つかった放棄**、conversion安全性定理の確定
+
+battery413がgame827 regression検出——`見つかった`が`つかった`を含有。positive-hiragana lookbehind精緻化を試みたが**hh入力`かぎみつかった`で新corruption創出**(`かぎみを使った`write-ack lying)——lookbehindはkanji compoundは守れるがhh compound入力を区別不能。**確定定理: compound-verb語尾となる文字列(つかった/かった等)のconversionはguardの如何に関わらず構造的不能**——hh入力はcompound stem自体がhh化するため文脈keyingが成立しない。安全なconversionは①語形が他動詞形の部分文字列にならない(やいた/のった/はらった/あびた等——enumeration検証)②particle/fixed-phrase keyed(にあった/しゃしんとった)の2類型に限定。pc-use入力はhonest-None維持、写真的是中は開通維持
+
+### experiment #1655 (2026-12-22): bare 年内 topic repair closure
+
+scan発見の`年内映画を見た`junk fusion corruption——surface自体はverbatim入力(truthful echo)なのでestablished adverb topic-repair stripでindexing修復: 年内/年内にをstrip list登録。canonical: `('映画','年内映画を見た')`——write-ack lying解消、query到達可能に。なお`今年中に`/`年末までに`のpast-tense入力はsurface自体がupstream inversion(`今年までに`)で破壊されており、topic repairでは救えないdeep corruptionとしてdeadline family mini-arc backlogにdocumented維持(deadline semantics設計要——piecemeal登録はinverted-surface不整合を生むため)

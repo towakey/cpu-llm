@@ -5826,7 +5826,7 @@ def parse_event_write_impl(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか", "年内", "年内に"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
@@ -5996,6 +5996,10 @@ def parse_event_write(content):
     content = content.replace("ねつがでた", "熱が出た")
     content = content.replace("はいたかった", "歯痛かった")
     content = content.replace("めがつかれた", "目が疲れた")
+    content = content.replace("しゃしんとった", "写真を撮った")
+    content = content.replace("しゃしんをとった", "写真を撮った")
+    content = content.replace("どうがとった", "動画を撮った")
+    content = content.replace("どうがをとった", "動画を撮った")
     # #1649 residuals: にく starts with the particle に (extraction collision),
     # ふく missing from orthography. 勝った reverse-context: に/が+かった is never
     # 買った — unambiguous in the other direction

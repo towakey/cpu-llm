@@ -17636,6 +17636,24 @@ game1653_health_ok = all((game1653_netsu, game1653_ha))
 assert isinstance(game1653_health_ok, bool)
 print("game1653_health_ok:", game1653_health_ok)
 
+# #1654: hh digital wave — つかった guarded + photo/video phrase-level
+# つかった abandoned (negative result #2): hh compound inputs like かぎみつかった
+# collide — the hiragana lookbehind cannot distinguish hh-object from hh-stem. honest-None
+game1654_pc = srv.parse_event_write("きのうぱそこんつかった") is None
+game1654_photo = srv.parse_event_write("きのうしゃしんとった") is not None
+game1654_mitsukai_ctrl = "使った" not in str(srv.parse_event_write("きのうかぎみつかった") or "")
+game1654_digital_ok = all((game1654_pc, game1654_photo, game1654_mitsukai_ctrl))
+assert isinstance(game1654_digital_ok, bool)
+print("game1654_digital_ok:", game1654_digital_ok)
+
+# #1655: bare 年内 topic repair — verbatim surface kept, indexing fixed
+game1655_nennai_r = srv.parse_event_write("年内映画を見た")
+game1655_nennai = game1655_nennai_r is not None and game1655_nennai_r[0] == "映画"
+game1655_nennai_surface = game1655_nennai_r is not None and game1655_nennai_r[1] == "年内映画を見た"
+game1655_deadline_ok = all((game1655_nennai, game1655_nennai_surface))
+assert isinstance(game1655_deadline_ok, bool)
+print("game1655_deadline_ok:", game1655_deadline_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29563,6 +29581,8 @@ result = {
     "game1651_social_ok": game1651_social_ok,
     "game1652_chores_ok": game1652_chores_ok,
     "game1653_health_ok": game1653_health_ok,
+    "game1654_digital_ok": game1654_digital_ok,
+    "game1655_deadline_ok": game1655_deadline_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -18344,6 +18344,11 @@ game1744_try_safe = srv.canonicalize_hh_event_input("きのうおよいでみた
 game1744_ok = all((game1744_itsumita, game1744_try_safe))
 assert isinstance(game1744_ok, bool)
 print("game1744_itsu_wh_query_ok:", game1744_ok)
+game1745_yasumi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやすみなかった")) == ("休み", "昨日休みがなかった")
+game1745_verbatim = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1745_ok = all((game1745_yasumi, game1745_verbatim))
+assert isinstance(game1745_ok, bool)
+print("game1745_minoun_hh_parity_ok:", game1745_ok)
 
 
 
@@ -30375,6 +30380,7 @@ result = {
     "game1742_happyou_komatta_ok": game1742_ok,
     "game1743_bare_passive_hobby_ok": game1743_ok,
     "game1744_itsu_wh_query_ok": game1744_ok,
+    "game1745_minoun_hh_parity_ok": game1745_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

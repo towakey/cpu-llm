@@ -6731,6 +6731,12 @@ def canonicalize_hh_event_input(content):
         ("いつよんだ", "いつ読んだ"), ("いつかった", "いつ買った"),
     ):
         content = content.replace(whv_hh, whv_kanji)
+    # #1745: やすみなかった noun-existence — hh parsed as verb-negative garbage
+    # (`やすをみなかった` junk topic, write-ack lying) while kanji `休みなかった` correctly
+    # parses as noun-existence 休みがなかった. conversion targets the kanji surface verbatim
+    # so the write machinery reinterprets exactly like the kanji input — no strengthening
+    content = content.replace("やすみなかった", "休みなかった")
+    content = content.replace("やすみない", "休みない")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

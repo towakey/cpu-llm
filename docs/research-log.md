@@ -17580,3 +17580,11 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 ## analysis note: positive correction supersede — 設計曖昧性としての正当性確認(deep arc不着手の根拠)
 
 supersede deep arc着手前の精密調査で結論変更: これはimplementation depthではなく**真正の設計曖昧性**。`いや、X`がreplaceを意味するかaddを意味するかは本質的に ambiguous で、pin群(game1053/1054のquantity/adjunct変化coexistence)はsibling caseでcoexistenceを意図的設計として保護している。現行のconservative挙動(両方保持、explicit cancelは別途可能)は: ①writeは実行されackは受容についてhonest②情報を失わない③誤削除のriskがない——defensible correct designと評価。negative-duration scoped targetのように矛盾するquantity claimが並ぶcaseのみ個別guard済み。**deep arc不着手を確定**——cost(pin-collision risk高)に対しbenefitは真正の曖昧性の解消ではなく一方の解釈の押し付けになる。write-ack lying分類自体が過大評価だった可能性を正直記録。
+
+## #1745: やすみなかった noun-existence hh parity — write-ack lying closure
+
+**発見**: pinned corruption regression spot-checkで`きのうやすみなかった`がtopic`やす`+surface`昨日やすをみなかった`garbage化(write-ack lying)——kanji`休みなかった`は正しくnoun-existence`休みがなかった`parse。hh入力をverb-negative(やす+みなかった)と誤認する構造。いたみなかったは両script None(uniform)でgapなし、positiveがあった形は両script正常と選別。
+
+**実装**: keyed conversion `やすみなかった→休みなかった`——漢字surfaceをverbatimで生成しwrite machineryがkanji入力と同一解釈する設計。strengtheningなし(surfaceそのまま、解釈のみparity)。休む動詞negative読みの曖昧性はkanjiでも同一で、kanjiの解釈(noun-existence)に合わせるのがconsistent。
+
+**pin関係**: game961 pin(休みなかった→休**見**なかった corruption)とは無関係——verb conversionでなくnoun conversion。iso/suiteでpin非発火確認。

@@ -17774,3 +17774,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1765 false 5=baseline。
 
 **te-chain coverage最終state**: 日常高頻度chain(食べて寝た/作って食べた/歩いて帰った/働いて帰った/見て寝た/聞いて寝た/読んで寝た/飲んで寝た)がhh開通。残gapは曖昧性exclusionかuniform boundaryのみ。
+
+## #1766: te-form batch 2 — うたって/はしって/はなして/べんきょう
+
+**発見**: chain combo scan——うたって/はしって unambiguous、べんきょう noun変換で勉強して寝た chain開通(して非変換でもkanji machineryが処理)。はなしてわらった chainはkanjiでもNoneでuniform boundary——chain parse coverageは動詞組合せ依存の部分的空間と判明。
+
+**検証**: iso1766 false 5=baseline。e2e compose確認: write/recall/verify全てchain memoryで正しく動作。

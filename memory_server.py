@@ -6899,6 +6899,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("みて", "見て")
     content = re.sub(r"([てで])かえった", r"\g<1>帰った", content)
     content = re.sub(r"([てで])かえる", r"\g<1>帰る", content)
+    # #1766: te-form batch 2 — うたって/はしって/はなして full-form keyed unambiguous.
+    # べんきょう noun bare conversion (unambiguous) — して stays unconverted by design
+    # but kanji machinery parses 勉強して寝た natively once the noun converts.
+    # ないた excluded: 泣/鳴 genuine ambiguity
+    content = content.replace("うたって", "歌って")
+    content = content.replace("はしって", "走って")
+    content = content.replace("はなして", "話して")
+    content = content.replace("べんきょう", "勉強")
+    content = re.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
+    import re as _re1766
+    content = _re1766.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

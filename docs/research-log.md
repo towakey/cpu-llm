@@ -17808,3 +17808,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 #1769のunit family横展開——`3じかんまえ`/`1しゅうかんまえ`/`1ねんまえ`/`2かげつまえ`全て同一inversion corruption class。`じかん→時間`既存conversion先発火でhh key破壊するaxis 5 collisionをpost-conversion cover（時間まえ形もkey化）で修正。
 
 **正直記録**: patch fileへのsync editがsilent no-opでmain適用時にcover行欠落→suite false検出→修正。replace失敗のassert未装備が原因——今後patch sync editはassert必須。
+
+## #1771: weekday/week-term hh conversion — compound parity closure
+
+**発見**: 曜日hh入力は単体（`げつようびに`）ではnative resolveするが、compound form（`らいしゅうのきんように`）で表面reordering corruption（`来週映画をのきんように`junk）。root: compound time patternはkanji週prefix必須で、hh週語はpattern不一致→time expression分断。
+
+**実装**: 曜日6種bare変換（かようは通うcollision回避でkeyed forms only）+ 週/月/年time term 13語変換。longer-first衝突2件修正: ①`Xようび`をbare`Xよう`より先に（月曜び junk防止）②週末/月末/年末のまつ-formsを先に（`こんしゅうまつ`→`今週まつ`junk——iso/game1621 pin検出）。
+
+**検証**: iso1771b false 5=baseline、全compound kanji完全一致（12月21日等exact date resolve）。

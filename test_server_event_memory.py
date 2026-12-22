@@ -18482,6 +18482,13 @@ game1770_weekmae = srv.parse_event_write(srv.canonicalize_hh_event_input("1し�
 game1770_ok = all((game1770_jikanmae, game1770_weekmae))
 assert isinstance(game1770_ok, bool)
 print("game1770_unit_mae_ok:", game1770_ok)
+game1771_weekday_cmp = srv.parse_event_write(srv.canonicalize_hh_event_input("こんしゅうのげつようにえいがみた")) == srv.parse_event_write("今週の月曜に映画を見た")
+game1771_weekend = srv.parse_event_write(srv.canonicalize_hh_event_input("こんしゅうまつえいがみた")) == ("映画", "今週末映画を見た")
+game1771_weekterm = srv.parse_event_write(srv.canonicalize_hh_event_input("せんしゅうなべたべた")) == ("鍋", "先週鍋を食べた")
+game1771_commute_untouched = "学校にかよう" in srv.canonicalize_hh_event_input("がっこうにかよう")
+game1771_ok = all((game1771_weekday_cmp, game1771_weekend, game1771_weekterm, game1771_commute_untouched))
+assert isinstance(game1771_ok, bool)
+print("game1771_weekday_timeword_ok:", game1771_ok)
 
 
 
@@ -30539,6 +30546,7 @@ result = {
     "game1768_seasonal_dec_ok": game1768_ok,
     "game1769_nichimae_ok": game1769_ok,
     "game1770_unit_mae_ok": game1770_ok,
+    "game1771_weekday_timeword_ok": game1771_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

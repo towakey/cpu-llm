@@ -18241,6 +18241,13 @@ game1727_neg_copula_safe = srv.canonicalize_hh_event_input("すしじゃなか�
 game1727_ok = all((game1727_copula, game1727_ehon_guard, game1727_neg_copula_safe))
 assert isinstance(game1727_ok, bool)
 print("game1727_copula_corr_ok:", game1727_ok)
+game1728_tabe_neg = srv.canonicalize_hh_event_input("いや、たべなかった") == "いや、食べなかった"
+game1728_yasumi_safe = srv.canonicalize_hh_event_input("昨日休みなかった") == "昨日休みなかった"
+game1728_itami_safe = srv.canonicalize_hh_event_input("昨日痛みなかった") == "昨日痛みなかった"
+game1728_keyed_mi = srv.canonicalize_hh_event_input("えいがみなかった") == "映画を見なかった"
+game1728_ok = all((game1728_tabe_neg, game1728_yasumi_safe, game1728_itami_safe, game1728_keyed_mi))
+assert isinstance(game1728_ok, bool)
+print("game1728_bare_negative_ok:", game1728_ok)
 
 
 
@@ -30256,6 +30263,7 @@ result = {
         "game1725_exp_count_ok": game1725_ok,
         "game1726_wh_query_ok": game1726_ok,
         "game1727_copula_corr_ok": game1727_ok,
+        "game1728_bare_negative_ok": game1728_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

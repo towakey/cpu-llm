@@ -17424,3 +17424,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **ack paradox完全解消**: hh cancellation/correctionのexecute正解+ack garbageの謎——`last_user`extraction(response生成段、line 20250)がraw messageでack_intent recognizer chainを実行していた3rd siteだった。canonicalize一行適用でhh cancel/negative-correction/desire-cancel全てが`はい。`ackに。「byte-identicalなのに動作が違う」謎の最終解: content抽出siteはmain loop/memory-text/ack recognizerの**3箇所**存在し、全て個別canonicalizeが必要。multi-extraction-site教訓の完結形。
 
 併せてbare unambiguous negative verb forms(たべなかった/みなかった/のまなかった等)——polarity correction hh closure(`いや、たべなかった`でexecute+ack両方正解)。よむは読/呼/酔ambiguityで除外、たべ/み/のむはcompoundでも漢字共通(見回る/見送る)で安全と判断。
+
+## #1728/#1729: bare-negative conversions + ack residual root cause closure
+
+**#1729 ack paradox最終解**: hh cancellation/correctionのack garbage residual——3rd extraction site(`last_user` ack recognizer chain、response生成段)がraw messageで動いていた。canonicalize一行でhh cancel/negative-correction/desire-cancel全てが`はい。`ackに。multi-extraction-site教訓完結: content抽出はmain loop/memory-text/ack recognizerの3箇所。
+
+**#1728正直記録——pin regressionと修正**: bare negative conversion初版は`みなかった/みない`を含み、iso suiteがgame961(休みなかった→休見なかった、pinned corruptionそのもの)とgame1413(collateral)の2件を検出。**「compoundで漢字共通なら安全」の分析は誤り**——み-noun(休み/痛み)+なかったは動詞ですらなく名詞の存在否定。み系を除去し再検証で両pin回復(false 5=baseline)。bare conversionのcollision enumerationは「語幹で終わる名詞+活用形」class必須とmemory記録。たべ/のむは名詞class非存在で安全維持。
+
+成果: polarity correction hh closure(`いや、たべなかった`でexecute+ack両方正解、memory正しくnegative化)。

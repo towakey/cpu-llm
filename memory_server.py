@@ -6610,6 +6610,18 @@ def canonicalize_hh_event_input(content):
     content = content.replace("がかった", "が勝った")
     for hh_vehicle, kanji_vehicle in (("でんしゃ", "電車"), ("しんかんせん", "新幹線"), ("じてんしゃ", "自転車"), ("ひこうき", "飛行機"), ("たくしー", "タクシー"), ("ばす", "バス"), ("くるま", "車")):
         content = content.replace(hh_vehicle, kanji_vehicle)
+    # #1728: bare unambiguous negative verb forms — correction inputs are typically
+    # objectless (`いや、たべなかった` refers to discourse). keyed loops upstream
+    # already consumed object-marked forms
+    # NOTE: み-negative bare conversions deliberately EXCLUDED — み-nouns (休み/痛み)
+    # end in み and 休みなかった/痛みなかった are existence negatives of the noun,
+    # not 見なかった — converting reintroduces the pinned game961 corruption exactly.
+    # たべ/のむ have no such noun class (たべもの/のみもの don't precede なかった)
+    for bare_hh, bare_kanji in (
+        ("たべなかった", "食べなかった"), ("たべない", "食べない"),
+        ("のまなかった", "飲まなかった"), ("のまない", "飲まない"),
+    ):
+        content = content.replace(bare_hh, bare_kanji)
     return content
 
 
@@ -20243,6 +20255,11 @@ class Handler(BaseHTTPRequestHandler):
             # ack predicates must be evaluated before latest_user_memory_text consumes
             # corrections/cancellations (they are one-shot: the mutation empties the candidates)
             last_user = next((message_content(message) for message in reversed(msgs) if message.get("role", "user") == "user"), "")
+            # canonicalize here too (#1729) — the ack recognizer chain ran on the raw message,
+            # so hh cancellation/correction inputs executed correctly (memory-text path) but
+            # never produced the deterministic ack — neural garbage instead. root cause of the
+            # documented ack residual: the third extraction site. idempotent, kanji unaffected
+            last_user = canonicalize_hh_event_input(last_user)
             ack_intent = bool(is_event_write_any(last_user) or positive_correction_fallback_write(last_user) or parse_event_correction(last_user) or parse_postponement(last_user) or parse_event_cancellation(last_user) or parse_fact_retraction(last_user) or parse_fact_replacement(last_user) or parse_bare_favorite_correction(last_user))
             memory_text = latest_user_memory_text(msgs)
             # event writes/corrections are persisted in the index above; a fixed ack avoids

@@ -17764,3 +17764,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **残件**: みて/かえって(却って曖昧)のte-form conversion、きのう→昨日の一部parse pathでの未変換(cosmetic、truthfulness影響なし)。
 
 **検証**: iso1764b false 5=baseline。query側chain-inputも今後scan要。
+
+## #1765: te-form matrix expansion — きがえて/つくって/あるいて/はたらいて/きいて/みて+chain-endかえった
+
+**衝突分析matrix**: unambiguous 5形+みて(try-aux競合はorthography非標準だが意味保持で許容)採用。除外: あらって(洗/争——corruption方向不許容)、かって(買/勝/飼chain形でも曖昧)、して(suru語幹——爆発的危険)。chain-endかえったはte/で lookbehind keyed——却って副詞はte-form直後に来ない構造的識別、fixtureで`かえってよかった`非corruption明示。
+
+**uniform発見**: 着替えて出かけたはkanjiでもNone——chain parseは動詞組合せ依存で部分的。
+
+**検証**: iso1765 false 5=baseline。
+
+**te-chain coverage最終state**: 日常高頻度chain(食べて寝た/作って食べた/歩いて帰った/働いて帰った/見て寝た/聞いて寝た/読んで寝た/飲んで寝た)がhh開通。残gapは曖昧性exclusionかuniform boundaryのみ。

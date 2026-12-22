@@ -18451,6 +18451,12 @@ game1764_neta_safe = "寝た" not in srv.canonicalize_hh_event_input("きのう�
 game1764_ok = all((game1764_tabeteneta, game1764_neta_safe))
 assert isinstance(game1764_ok, bool)
 print("game1764_techain_hh_ok:", game1764_ok)
+game1765_tsukutte = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつくってたべた")) == ("作り", "きのう作って食べた")
+game1765_aruite = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあるいてかえった")) == ("歩き", "きのう歩いて帰った")
+game1765_kaette_safe = "帰った" not in srv.canonicalize_hh_event_input("きのうかえってよかった")
+game1765_ok = all((game1765_tsukutte, game1765_aruite, game1765_kaette_safe))
+assert isinstance(game1765_ok, bool)
+print("game1765_teform_matrix_ok:", game1765_ok)
 
 
 
@@ -30502,6 +30508,7 @@ result = {
     "game1762_ensoku_ok": game1762_ok,
     "game1763_techain_partial_ok": game1763_ok,
     "game1764_techain_hh_ok": game1764_ok,
+    "game1765_teform_matrix_ok": game1765_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

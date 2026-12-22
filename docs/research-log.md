@@ -17477,9 +17477,9 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 
 ## scan note(#1734後): full-restatement plan correction — uniform write-ack lying residual
 
-**発見**: multi-turn chain simulationで`いや、買い物に行く予定`がack`はい。`を返すが原本planが生存し新planもwriteされないtotal no-op——**両script同一のuniform write-ack lying**。`いや、`prefixがcorrection pathに入力を誘導するがfull-restatement形はcorrection parse非対応(既記録の構造識別不能)、かつack chainは発火する。bare`買い物に行く予定`(いや無し)は正常writeされるので、問題はcorrection routing層。
+**発見**: multi-turn chain simulationで`いや、買い物に行く予定`——positive_correction_fallback_writeはparse成功しwriteは実行される(初版note「total no-op」は誤り、検証で修正)。**真のgapはsupersede**: 原本plan(映画)が削除されず両planが併存する。これはcode内comment明記のdocumented design-level gap——"supersede of the corrected memory stays the documented design-level gap"——で、plan固有ではなくpositive correction全般の既知境界。両script同一のuniform挙動。
 
-**sizing**: parse_event_correction/positive_correction_fallback_write共にNone返却——別pathでの訂正実行(ドラマを見る予定訂正は動く実績)と併せmulti-layer pin-dense machinery。correct fixはrestatement-correction認識の新設計でdeep arc級。cheap fix(ack suppression)はack semantics広範変更でrisky。**documented residualとして記録、defer**。frequency moderate——plan訂正でfull restatementを使う入力は実在する。
+**sizing**: supersedeにはcorrection target特定(どのmemoryが訂正対象か)が必要で、positive fallbackはtargeting情報を持たない構造。negative correction pipelineはdeletion機構を持つがpositive assertionは別経路。deep arc級、**documented residualとして記録、defer**。」
 
 **動作する訂正形**: `いや、おととい`(date)/`いや、すきやきたべた`(object+verb restatement——これはcompose確認済み)/`いや、ははと`(companion #1733)。plan object訂正が動くのはobject-only fragment形。
 

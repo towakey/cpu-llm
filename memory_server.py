@@ -6085,6 +6085,23 @@ def parse_event_write(content):
     content = content.replace("がっこうをやすんだ", "学校を休んだ")
     content = content.replace("ばいとやすんだ", "バイトを休んだ")
     content = content.replace("ばいとをやすんだ", "バイトを休んだ")
+    # #1709: yasumu plan/past parity — kanji 会社を休む予定 parses, hh didn't. keyed on
+    # workplace nouns; やすむよてい/やすんだ collide with no negative/compound forms (enumerated)
+    for rest_hh, rest_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("ばいと", "バイト"), ("しごと", "仕事")):
+        content = content.replace(rest_hh + "やすむよてい", rest_kanji + "を休む予定")
+        content = content.replace(rest_hh + "をやすむよてい", rest_kanji + "を休む予定")
+    content = content.replace("しごとやすんだ", "仕事を休んだ")
+    content = content.replace("しごとをやすんだ", "仕事を休んだ")
+    # #1709-wave2: keyed plan-form conversions bypass the drop-wo+plan uniform boundary
+    # (kanji-level gap): producing the canonical を-form directly. Xるよてい collides with
+    # no negative/compound forms (enumerated)
+    for obj_hh, obj_kanji, verb_hh, verb_kanji in (
+        ("えいが", "映画", "みる", "見る"), ("まんが", "漫画", "よむ", "読む"), ("ほん", "本", "よむ", "読む"),
+        ("ごはん", "ご飯", "たべる", "食べる"), ("すし", "寿司", "たべる", "食べる"), ("なべ", "鍋", "たべる", "食べる"),
+        ("みず", "水", "のむ", "飲む"), ("おちゃ", "お茶", "のむ", "飲む"), ("こーひー", "コーヒー", "のむ", "飲む"),
+    ):
+        content = content.replace(obj_hh + verb_hh + "よてい", obj_kanji + "を" + verb_kanji + "予定")
+        content = content.replace(obj_hh + "を" + verb_hh + "よてい", obj_kanji + "を" + verb_kanji + "予定")
     # #1706: karaoke destination + はしをわたった leading-は junk instance
     content = content.replace("からおけいった", "カラオケに行った")
     content = content.replace("からおけにいった", "カラオケに行った")

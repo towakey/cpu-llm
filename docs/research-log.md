@@ -17320,3 +17320,9 @@ hh verb-form query(`しゃしんとった？`)closureをcount-infix precedent(wr
 realistic simulationで`よるなべたべた`→topic`よる鍋`junk fusion発見(write-ack lying class——query `なべたべた？`がmiss)。体系scan: hh time-of-day語(あさ/ひる/よる/ゆうがた)は全てtopic融合し、kanji(朝/昼/夜)は**silent dropで今日付き格納**(time-of-day情報損失は両script共通の設計gap)。meal compound(昼ご飯/夕飯/昼食)は正当なcompound noun parseで問題なし
 
 closureがdesign arc級の理由: ①kanji側も情報損失しておりhh parity修正だけでは不十分——truthful designはsurfaceにtime-of-day保持が必要で両scriptの機構拡張②daypart領域は昼寝/夜更かしcompound guard群が既存のpin-dense地帯③pre-pass conversion(よる→夜)はindiscriminate substring replaceのため語内衝突リスク。記録のみでclosure deferred
+
+### experiment #1709 (2026-12-22): yasumu parity + keyed plan-form wave——drop-wo+plan boundary迂回
+
+`あしたかいしゃやすむよてい`/`あしたえいがみるよてい`がhh入力で全滅していたのをclosure。発見: drop-wo+plan uniform boundary(kanjiでも`映画見る予定`None)はkeyed conversionで**迂回可能**——canonical を-formを直接生成すればboundaryを通らない。9 object×verb pair(映画見る/漫画本読む/ご飯寿司鍋食べる/水お茶コーヒー飲む)+休むfamily(会社/学校/バイト/仕事のplan+仕事休んだ)開通。inventory compose確認(`明日の予定は？`に列挙)
+
+残parity gap(query/cancel側hh動詞形——`えいがみる？`verify/`やっぱりみない`cancelがkanjiと非対称)はuniform conversion必要のdeep residual帰属。kanjiでも`やっぱり映画を見ない`は不開通のuniform boundary混在

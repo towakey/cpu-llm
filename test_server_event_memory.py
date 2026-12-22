@@ -18103,6 +18103,15 @@ game1708_recall_canon_ok = all((game1708_fuku, game1708_kanji_passthrough, game1
 assert isinstance(game1708_recall_canon_ok, bool)
 print("game1708_recall_canon_ok:", game1708_recall_canon_ok)
 
+# #1709: yasumu parity + keyed plan-form wave
+game1709_kaisha_plan = srv.parse_event_write("あしたかいしゃやすむよてい") == ("会社", "明日会社を休む予定")
+game1709_shigoto_past = srv.parse_event_write("しごとやすんだ") == ("仕事", "仕事を休んだ")
+game1709_eiga_plan = srv.parse_event_write("あしたえいがみるよてい") == ("映画", "明日映画を見る予定")
+game1709_nabe_plan = srv.parse_event_write("なべたべるよてい") == ("鍋", "鍋を食べる予定")
+game1709_ok = all((game1709_kaisha_plan, game1709_shigoto_past, game1709_eiga_plan, game1709_nabe_plan))
+assert isinstance(game1709_ok, bool)
+print("game1709_yasumu_plan_ok:", game1709_ok)
+
 
 
 
@@ -30098,6 +30107,7 @@ result = {
         "game1706_karaoke_ok": game1706_karaoke_ok,
         "game1707_bodypart_ok": game1707_bodypart_ok,
         "game1708_recall_canon_ok": game1708_recall_canon_ok,
+        "game1709_yasumu_plan_ok": game1709_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

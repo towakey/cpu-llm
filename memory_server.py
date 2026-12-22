@@ -6860,6 +6860,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("あそびにくる", "遊びに来る")
     content = content.replace("まっさーじにいった", "マッサージに行った")
     content = content.replace("まっさーじいった", "マッサージに行った")
+    # #1762: えんそく — kanji parses natively, unambiguous noun. compound-modifier
+    # forms (あたらしいくつかった) and すいえいならった/ていすとかえってきた are
+    # uniform boundaries or documented exclusions — not scope
+    content = content.replace("えんそくにいった", "遠足に行った")
+    content = content.replace("えんそくいった", "遠足に行った")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

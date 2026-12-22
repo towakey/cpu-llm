@@ -18434,6 +18434,10 @@ game1761_massage = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1761_ok = all((game1761_kamikitta, game1761_asobini, game1761_massage))
 assert isinstance(game1761_ok, bool)
 print("game1761_personalcare_ok:", game1761_ok)
+game1762_ensoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえんそくいった")) == ("遠足", "昨日遠足に行った")
+game1762_ok = game1762_ensoku
+assert isinstance(game1762_ok, bool)
+print("game1762_ensoku_ok:", game1762_ok)
 
 
 
@@ -30482,6 +30486,7 @@ result = {
     "game1759_complex_input_ok": game1759_ok,
     "game1760_progressive_ok": game1760_ok,
     "game1761_personalcare_ok": game1761_ok,
+    "game1762_ensoku_ok": game1762_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

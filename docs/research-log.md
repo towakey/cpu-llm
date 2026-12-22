@@ -17736,3 +17736,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **uniform boundary**: ははがでんわくれた/はがぬけた/めがねかえたは両script None。
 
 **検証**: iso1761 false 5=baseline。
+
+## #1762: えんそく — school event hh parity
+
+**発見**: 学校vein scan——えんそくいった parity gap。うんどうかい/ぶかつ/ほーむるーむはhh honest storageで開通済み。あたらしいくつかった(compound modifier)/すいえいならった/ていすとかえってきたはuniform boundaryまたはdocumented exclusion(くつかった compound-final衝突risk)。
+
+**検証**: iso1762 false 5=baseline。battery500 milestone通過——bools 2644 FULL GREEN。

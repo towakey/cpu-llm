@@ -17726,3 +17726,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **発見**: 複合入力scan——`おそくまでおきてた`hh None、kanji native parseのparity gap。遅くまで起きてたは日常高頻度report。desire-past(かえりたかった)は両script None uniform境界選別。
 
 **検証**: iso1760 false 5=baseline、kanji baseline完全一致。
+
+## #1761: personal-care/visit — かみきった/かみそめた/あそびにきた/まっさーじ
+
+**発見**: personal-care vein scan——3/10。かみは髪/紙/神triple homophoneでbare変換不可だが、きった/そめたcollocationは髪に確定するkeyed安全class。あそびにきた/まっさーじいったはunambiguous。
+
+**axis 5再発**: かみきった不発——`きった→切った`が先発火しhh keyを破壊。post-conversion形cover対応(#1757ながしそうじと同パターン——conversion層厚化に伴う構造的多発予兆)。
+
+**uniform boundary**: ははがでんわくれた/はがぬけた/めがねかえたは両script None。
+
+**検証**: iso1761 false 5=baseline。

@@ -17446,3 +17446,13 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **#1730**: reverse parity closure——hh writeのverbatim hh surfaceはtruthfulだがkanji query missしていた。script canonicalizeでcross-script両方向開通。pin migration 11件目(game1596——pin intent「amputation無し・到達可能」保全、hh-preservation期待値は陳腐化)。大掃除longer-first、negative form対応。
 
 **#1731**: countdown hh closure——`しょうがつまであと何にち？`で`あと10〜12日`(三が日span)正解。季節直撃の実用性。
+
+## #1732: bare positive/movement-negative conversions — objectless polarity correction + plan cancellation hh closure
+
+**発見**: 年末シミュレーションで2件のhh parity gap実測。①`いや、たべた`objectless polarity correction——hhはack`はい。`するがmemoryがnegativeのまま(kanji`いや、食べた`は正しくpositive flip)。②`やっぱりいかない`移動plan cancellation——hhはhonest-unknownでplanが生存(kanji`やっぱり行かない`はcancel+`はい。`)。
+
+**実装**: bare positive conversions`たべた/たべる/のんだ/のむ`+移動negative`いかない/いかなかった`をconversion block終端(#1728 bare-negative同位置)に追加。**み positive forms(みた/みる)は意図的除外**——泳いでみた/みる try-form auxiliary collision(game1413 pin、try-auxは慣習的ひらがなでstrip machineryがkey)。たべ/のむにauxiliary用法なし。いかないは現代日本語で行かない一義。
+
+**検証**: e2e closure——pol-corr後`ばんごはんたべた？`→`昨日晩ご飯を食べた。`positive flip、hh-cancel後`あしたのよていは？`→`明日の予定はまだ覚えていません。`。try-form`昨日泳いでみた`非変換、desire`なべたべたい`→`鍋を食べたい`維持、`たべなかった`→`食べなかった`干渉なし(たべなかったにたべた部分文字列なし)。pin #181整合——bare dictionary `なべたべる`は両scriptともNone(ambiguous habitual)、uniform性維持。iso1732: 2599 false 5=environmental baseline完全一致。
+
+**残residual(honest境界)**: ①quantity correction`いや、2じかん`hh——write側はじかん parse対応するがcorrection machinery非対応(kanji parity gap、patch1733候補)。②companion correction`いや、ははと`hh——honest-unknownで原本保全(safe failure)。③`いや、みた`objectless movie correction——み除外でhonest failure(safe)。

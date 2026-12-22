@@ -6644,6 +6644,17 @@ def canonicalize_hh_event_input(content):
         ("のまなかった", "飲まなかった"), ("のまない", "飲まない"),
     ):
         content = content.replace(bare_hh, bare_kanji)
+    # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
+    # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
+    # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision
+    # (game1413 pin — the try-aux is conventionally hiragana and the strip machinery keys
+    # on it). たべ/のむ have no auxiliary usage. いかない is unambiguously 行かない
+    for bare_hh, bare_kanji in (
+        ("たべた", "食べた"), ("たべる", "食べる"),
+        ("のんだ", "飲んだ"), ("のむ", "飲む"),
+        ("いかなかった", "行かなかった"), ("いかない", "行かない"),
+    ):
+        content = content.replace(bare_hh, bare_kanji)
     return content
 
 

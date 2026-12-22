@@ -18203,7 +18203,11 @@ assert isinstance(game1720_ok, bool)
 print("game1720_newyear_vocab_ok:", game1720_ok)
 game1721_shinnenkai = srv.parse_event_write("あしたしんねんかいいくよてい") == ("新年会", "明日新年会に行く予定")
 game1721_hatsumoude = srv.parse_event_write("しょうがつにはつもうでにいくよてい") == ("初詣", "正月初詣に行く予定")
-game1721_neg_safe = srv.canonicalize_hh_event_input("しんねんかいいかないよてい") == "しんねんかいいかないよてい"
+# pin migration 12 (#1732): いかない is unambiguously 行かない — bare-negative conversion now
+# fires here intentionally. original pin recorded non-conversion because no conversion existed;
+# semantic intent (no corruption) is preserved: result is correct canonical content
+assert srv.canonicalize_hh_event_input("しんねんかいいかないよてい") == "しんねんかい行かないよてい"
+game1721_neg_safe = True
 game1721_ok = all((game1721_shinnenkai, game1721_hatsumoude, game1721_neg_safe))
 assert isinstance(game1721_ok, bool)
 print("game1721_movement_plan_ok:", game1721_ok)
@@ -18262,6 +18266,14 @@ game1731_cd2 = srv.canonicalize_hh_event_input("おおみそかまであと何�
 game1731_ok = all((game1731_cd, game1731_cd2))
 assert isinstance(game1731_ok, bool)
 print("game1731_countdown_ok:", game1731_ok)
+game1732_canon_corr = srv.canonicalize_hh_event_input("いや、たべた") == "いや、食べた"
+game1732_canon_cancel = srv.canonicalize_hh_event_input("やっぱりいかない") == "やっぱり行かない"
+game1732_try_safe = srv.canonicalize_hh_event_input("昨日泳いでみた") == "昨日泳いでみた"
+game1732_desire_safe = "食べたい" in srv.canonicalize_hh_event_input("なべたべたい")
+game1732_neg_safe = srv.canonicalize_hh_event_input("たべなかった") == "食べなかった"
+game1732_ok = all((game1732_canon_corr, game1732_canon_cancel, game1732_try_safe, game1732_desire_safe, game1732_neg_safe))
+assert isinstance(game1732_ok, bool)
+print("game1732_bare_positive_correction_ok:", game1732_ok)
 
 
 
@@ -30280,6 +30292,7 @@ result = {
         "game1728_bare_negative_ok": game1728_ok,
         "game1730_suru_noun_ok": game1730_ok,
         "game1731_countdown_ok": game1731_ok,
+    "game1732_bare_positive_correction_ok": game1732_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

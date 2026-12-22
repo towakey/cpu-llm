@@ -16909,3 +16909,7 @@ scanで`せんせんしゅうえいがみた`→topic`せんせんしゅう映�
 **scan residual記録(未修正backlog)**: `きのうえきでともだちにあった`→surface`昨日えきでともだちにがあった`——`にが`二重助詞の破綻surface(write-ack corruption、existence/meeting frame hh——pin lesson 38のpin-dense領域で専arc級)。`きのうかぜつよかった`→topic`かぜつ`fragmentation+time非正規化(軽微、逐語性は保持)。`さいきん`は最近/細菌homophoneリスクあり——登録する場合はleading time位置限定の妥当性をdocs記録すること
 
 **scan residual(backlog追加)**: counter+object composite(`2さつほんよんだ`/`2こパンたべた`)は**kanjiですらuniform honest-None**のcoverage gapだが、hh入力はlooser frameに落ちて`2さつほん`fusion junk-write化——object query不到達のwrite-ack lying。正解はcomposite counter extraction coverage化(deep、count-correction restructureと同arc)で、hh canonicalizeはkanji並みhonest-None化するだけでunlock価値なし。`100えんつかった`money hh/`2にちかかった`duration-cost hhも同じくcoverage backlog
+
+### experiment #1621 (2026-12-22): hh time-word fusion closure wave 2
+
+wave1(#1620)後のmatrix scanで追加6件のfusion発見——こんしゅうまつ/せんしゅうまつ/らいしゅうまつ(qualified weekend hh)、このまえ/さいきん/せんせんげつ/ちょっとまえ/すこしまえ。全てkanji counterpart parse確認済みの真のhh gap、homophone-free登録。**設計判断**: bare`しゅうまつ`は非登録(kanji bare`週末`はpinned non-registrationで週末pin群game734/1440/1510に触れない)、bare`むかし`は昔話compound collision pinで非登録のまま fusion維持(documented)。alternation ordering注意——まつ-suffix形はprefix sibling(こんしゅう等)より前配置必須。`らいしゅうまつ`plan形はhh verb+drop-wo併用はdeep arc残件で、wo-marked形でclosure確認。`さいきん`は最近/細菌homophoneリスクあるがleading time位置では最近支配的と判断——docs記録 battery382検証中

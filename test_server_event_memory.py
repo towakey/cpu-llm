@@ -17223,6 +17223,32 @@ game1620_hh_timeword_ok = all((
 assert isinstance(game1620_hh_timeword_ok, bool)
 print("game1620_hh_timeword_ok:", game1620_hh_timeword_ok)
 
+# #1621: hh time-word fusion closure wave 2 — qualified weekend hh (こんしゅうまつ等),
+# このまえ/さいきん/せんせんげつ/ちょっとまえ/すこしまえ. bare しゅうまつ stays unregistered
+# (kanji bare 週末 is pinned non-registration); bare むかし stays fused (昔話 collision pin)
+game1621_konshuumatsu = srv.parse_event_write("こんしゅうまつえいがみた") == ("映画", "今週末映画を見た")
+game1621_senshuumatsu = srv.parse_event_write("せんしゅうまつえいがみた") == ("映画", "先週末映画を見た")
+game1621_raishuumatsu = srv.parse_event_write("らいしゅうまつえいがをみるよてい") == ("映画", "来週末映画を見る予定")
+game1621_konomae = srv.parse_event_write("このまええいがみた") == ("映画", "この前映画を見た")
+game1621_saikin = srv.parse_event_write("さいきんえいがみた") == ("映画", "最近映画を見た")
+game1621_sensengetsu = srv.parse_event_write("せんせんげつえいがみた") == ("映画", "先々月映画を見た")
+game1621_chottomae = srv.parse_event_write("ちょっとまええいがみた") == ("映画", "ちょっと前映画を見た")
+game1621_sukoshimae = srv.parse_event_write("すこしまええいがみた") == ("映画", "少し前映画を見た")
+game1621_kanji_ctrl = srv.parse_event_write("今週末映画を見た") == ("映画", "今週末映画を見た")
+game1621_hh_timeword_wave2_ok = all((
+    game1621_konshuumatsu,
+    game1621_senshuumatsu,
+    game1621_raishuumatsu,
+    game1621_konomae,
+    game1621_saikin,
+    game1621_sensengetsu,
+    game1621_chottomae,
+    game1621_sukoshimae,
+    game1621_kanji_ctrl,
+))
+assert isinstance(game1621_hh_timeword_wave2_ok, bool)
+print("game1621_hh_timeword_wave2_ok:", game1621_hh_timeword_wave2_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29122,6 +29148,7 @@ result = {
     "game1618_yotei_plan_inventory_ok": game1618_yotei_plan_inventory_ok,
     "game1619_yotei_allplan_ok": game1619_yotei_allplan_ok,
     "game1620_hh_timeword_ok": game1620_hh_timeword_ok,
+    "game1621_hh_timeword_wave2_ok": game1621_hh_timeword_wave2_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

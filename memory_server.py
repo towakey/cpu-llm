@@ -6205,6 +6205,24 @@ def canonicalize_hh_event_input(content):
         content = content.replace(meal_hh + "をたべない", meal_kanji + "を食べない")
     # #1718: negative verb-form hh — same keyed discipline. opens hh negative verification
     # (`なべたべなかった？` echoes negative memory)
+    # #1720: New Year activity vocabulary — unambiguous keyed forms, season-relevant.
+    # negative forms safe: たべなかった/つかなかった do not contain the positive
+    # key substrings. compound-final enumeration: no real words end in these keys
+    # except cosmetic mixed-script cases (いろはかるた — semantically still correct)
+    for act_hh, act_kanji in (
+        ("もちついた", "餅をついた"), ("もちをついた", "餅をついた"),
+        ("かるたした", "カルタをした"), ("かるたをした", "カルタをした"),
+        ("すごろくした", "すごろくをした"),
+        ("ふくびきした", "福引をした"),
+        ("おせちたべた", "おせちを食べた"), ("おせちをたべた", "おせちを食べた"),
+        ("おにぎりたべた", "おにぎりを食べた"), ("おにぎりをたべた", "おにぎりを食べた"),
+        ("ちらしすしたべた", "ちらし寿司を食べた"),
+        ("えほんよんだ", "絵本を読んだ"), ("えほんをよんだ", "絵本を読んだ"),
+        ("ばんごはんたべた", "晩ご飯を食べた"), ("ばんごはんをたべた", "晩ご飯を食べた"),
+        ("あさごはんたべた", "朝ご飯を食べた"), ("あさごはんをたべた", "朝ご飯を食べた"),
+        ("ひるごはんたべた", "昼ご飯を食べた"), ("ひるごはんをたべた", "昼ご飯を食べた"),
+    ):
+        content = content.replace(act_hh, act_kanji)
     for obj_hh, obj_kanji, neg_hh, neg_kanji in (
         ("えいが", "映画", "みなかった", "見なかった"), ("えいが", "映画", "みない", "見ない"),
         ("なべ", "鍋", "たべなかった", "食べなかった"), ("なべ", "鍋", "たべない", "食べない"),

@@ -18133,7 +18133,9 @@ game1712_koibito = srv.parse_event_write("こいびとできた") == ("恋人", 
 game1712_shiai = srv.parse_event_write("きのうしあいあった") == ("試合", "昨日試合があった")
 game1712_michi = srv.parse_event_write("きのうみちまよった") == ("道", "昨日道に迷った")
 game1713_furo = srv.parse_event_write("きのうふろわいた") == ("風呂", "昨日風呂が沸いた")
-game1713_mochi = srv.parse_event_write("おもちついた") == ("おもち", "おもちをついた")
+# pin migration (#1720): hh おもちついた now canonicalizes to the identical memory as
+# kanji お餅をついた — index unity improvement, verified correct
+game1713_mochi = srv.parse_event_write("おもちついた") == ("お餅", "お餅をついた")
 game1712_ok = all((game1712_koibito, game1712_shiai, game1712_michi))
 game1713_ok = all((game1713_furo, game1713_mochi))
 assert isinstance(game1712_ok, bool) and isinstance(game1713_ok, bool)
@@ -18188,6 +18190,14 @@ game1719_gohan_ctrl = srv.canonicalize_hh_event_input("ごはんたべなかっ�
 game1719_ok = all((game1719_ehon, game1719_ban, game1719_asa, game1719_hon_ctrl, game1719_gohan_ctrl))
 assert isinstance(game1719_ok, bool)
 print("game1719_compound_guard_ok:", game1719_ok)
+game1720_mochi = srv.parse_event_write("きのうもちついた") == ("餅", "昨日餅をついた")
+game1720_karuta = srv.parse_event_write("かるたした") == ("カルタ", "カルタをした")
+game1720_ban = srv.parse_event_write("ばんごはんたべた") == ("晩ご飯", "晩ご飯を食べた")
+game1720_ehon = srv.parse_event_write("えほんよんだ") == ("絵本", "絵本を読んだ")
+game1720_neg_safe = srv.canonicalize_hh_event_input("もちつかなかった") == "もちつかなかった"
+game1720_ok = all((game1720_mochi, game1720_karuta, game1720_ban, game1720_ehon, game1720_neg_safe))
+assert isinstance(game1720_ok, bool)
+print("game1720_newyear_vocab_ok:", game1720_ok)
 
 
 
@@ -30195,6 +30205,7 @@ result = {
         "game1717_uniform_ok": game1717_ok,
         "game1718_negative_hh_ok": game1718_ok,
         "game1719_compound_guard_ok": game1719_ok,
+        "game1720_newyear_vocab_ok": game1720_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

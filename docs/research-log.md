@@ -17380,3 +17380,9 @@ battery459 false 6のgame1716はfixture誤記artifact(修正push済み、code正
 **修正**: longer-first保護——絵本/あさごはん/ひるごはん/ばんごはんを keyed loopより先に変換。高頻度meal語彙はfull kanji化でindex unityも確保(kanji入力と同一topic)。
 
 **分析メモ**: よせなべ/ちらしすし等の残mixed-script出力はsemantic inversionではなくcosmetic級——`おま釣りに行った`型の意味転換corruptionとは区別。index unityの観点でfull kanji化は依然価値あり。
+
+## #1720: New Year activity vocabulary conversion wave
+
+季節高頻度語彙のhh入力開通: もちついた/かるたした/すごろくした/ふくびきした/おせち・おにぎり・ちらしすしたべた/えほんよんだ/あさ・ひる・ばんごはんたべた。否定形は正負key substring非含有で安全(もちつかなかった非発火検証済み)。e2e compose検証: hh write→hh/kanji verify echo開通(index unity)、wrong-date正直denial維持。
+
+pin migration 10件目: game1713の`おもちついた`期待値が`("おもち","おもちをついた")`→`("お餅","お餅をついた")`に移行——hh入力がkanji入力とbyte-identical memoryを生成するindex unity改善として検証済み正解に更新(lesson 29運用)。

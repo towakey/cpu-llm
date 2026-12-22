@@ -6779,6 +6779,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ひるは", "昼は")
     content = content.replace("よるは", "夜は")
     content = content.replace("あさは", "朝は")
+    # #1753: relationship event hh parity — kanji parses 別れた/生まれた natively.
+    # わかれた/うまれた unambiguous verb readings; あかちゃん/けんか/けっこん noun
+    # unification for cross-script echo consistency. no compound-embedding collisions
+    content = content.replace("わかれた", "別れた")
+    content = content.replace("わかれる", "別れる")
+    content = content.replace("うまれた", "生まれた")
+    content = content.replace("うまれる", "生まれる")
+    content = content.replace("あかちゃん", "赤ちゃん")
+    content = content.replace("けんか", "喧嘩")
+    content = content.replace("けっこん", "結婚")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

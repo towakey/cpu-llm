@@ -18388,6 +18388,11 @@ game1752_plain = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1752_ok = all((game1752_frame, game1752_plain))
 assert isinstance(game1752_ok, bool)
 print("game1752_meal_bare_ok:", game1752_ok)
+game1753_wakareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかのじょとわかれた")) == ("別れ", "昨日彼女と別れた")
+game1753_akachan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあかちゃんうまれた")) == ("赤ちゃん", "昨日赤ちゃんが生まれた")
+game1753_ok = all((game1753_wakareta, game1753_akachan))
+assert isinstance(game1753_ok, bool)
+print("game1753_relationship_ok:", game1753_ok)
 
 
 
@@ -30427,6 +30432,7 @@ result = {
     "game1750_ha_strip_family_ok": game1750_ok,
     "game1751_timeofday_ha_ok": game1751_ok,
     "game1752_meal_bare_ok": game1752_ok,
+    "game1753_relationship_ok": game1753_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

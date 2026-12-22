@@ -17658,3 +17658,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **検証**: iso1752 false 5=baseline、time-frame入力がkanji baseline完全一致(朝ご飯に strip→パンを食べた)。
 
 **選別メモ**: ひるやすみにねむった(kanjiは眠った strip parse、hh None)はparity gapだが低頻度でdocumented residual。ねるまえにすまほいじった/いちにちつかれた/しごとちゅうには両script None uniform boundary。
+
+## #1753: relationship event hh parity — わかれた/うまれた/あかちゃん/けんか/けっこん
+
+**発見**: 家族/人間関係vein scan——`かのじょとわかれた`/`あかちゃんうまれた`がhh Noneでkanji native parseのparity gap。別れ/出産は高頻度の重要life event。
+
+**実装**: unambiguous verb/noun conversion 6形。keんか/けっこん/いもうと等のhh surface残留はhonest storageなので必須ではないがcross-script echo consistencyのため統合。
+
+**検証**: iso1753 false 5=baseline、全形kanji baseline parse完全一致。

@@ -17794,3 +17794,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **発見**: 12月時事scan——クリスマス3日前の季節入力。`つり→釣り` conversionが`つりー`内で正しく非発火だったがcompound全体keyが不在。post-conversion形cover再々発(くりすます→クリスマス先発火でhh key破壊——両形key化)。
 
 **検証**: iso1768 false 5=baseline。季節入力7/10→ほぼ開通。
+
+## #1769: digit+にちまえ inversion corruption closure
+
+**発見**: date/time複合scan——`3にちまえになべたべた`が`まえに鍋を3日食べた`にinversion——**「3日前に食べた」が「鍋を3日食べた」(3日間食べた読み)に意味変化するsevere semantic corruption**(write-ack lying class)。root: digit+にちまえのhh未変換でparse machineryが誤分解。
+
+**実装**: digit-anchored regex conversion——unambiguous temporal construction。
+
+**検証**: iso1769 false 5=baseline、kanji baseline完全一致。date/time表現scan 8/10(残りは`きのうのよる`系の両script None uniform)。

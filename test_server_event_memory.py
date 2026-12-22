@@ -18472,6 +18472,11 @@ game1768_illumi = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1768_ok = all((game1768_tree, game1768_illumi))
 assert isinstance(game1768_ok, bool)
 print("game1768_seasonal_dec_ok:", game1768_ok)
+game1769_nichimae = srv.parse_event_write(srv.canonicalize_hh_event_input("3にちまえになべたべた")) == ("鍋", "3日前鍋を食べた")
+game1769_kanji_still = srv.parse_event_write("3日前に鍋を食べた") == ("鍋", "3日前鍋を食べた")
+game1769_ok = all((game1769_nichimae, game1769_kanji_still))
+assert isinstance(game1769_ok, bool)
+print("game1769_nichimae_ok:", game1769_ok)
 
 
 
@@ -30527,6 +30532,7 @@ result = {
     "game1766_teform_batch2_ok": game1766_ok,
     "game1767_excess_series_ok": game1767_ok,
     "game1768_seasonal_dec_ok": game1768_ok,
+    "game1769_nichimae_ok": game1769_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

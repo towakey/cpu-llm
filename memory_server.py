@@ -6925,6 +6925,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("クリスマスツリーだした", "クリスマスツリーを出した")  # post-conversion form — くりすます fires first
     content = content.replace("くりすますつりー", "クリスマスツリー")
     content = content.replace("いるみねーしょん", "イルミネーション")
+    # #1769: digit+にちまえ time expression — hh input `3にちまえになべたべた` inverted
+    # to `まえに鍋を3日食べた` (semantic corruption — "for 3 days" vs "3 days ago",
+    # write-ack lying). kanji parses 3日前 natively. digit-anchored regex key —
+    # unambiguous temporal construction
+    content = re.sub(r"([0-9０-９一二三四五六七八九十]+)にちまえ", r"\g<1>日前", content)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

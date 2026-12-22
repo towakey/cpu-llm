@@ -17248,3 +17248,7 @@ scan発見のsevere corruption:
 ### experiment #1699 (2026-12-22): last-mile residuals——write space mass acceptance 80/80確認
 
 はなしきいた leading-は instance + なべ/めがね/くすり extension。mass acceptance計測で80 realistic casual入力が**80/80開通・honest-None 0・junk 0**を確認——casual hh write空間の実質closure。adversarial collision sweepでも保護exclusion(えほん/ながぐつ)は全て正しくhonest-None維持
+
+### experiment #1700-#1701 (2026-12-22): movement masu-register + konaida canonicalize
+
+masu形keyed extension(いきました——negativeいきませんでした非含有検証)+こないだ→この間time canonicalize(さきほど→さっき precedent class)

@@ -18035,6 +18035,14 @@ game1699_lastmile_ok = all((game1699_hanashi, game1699_nabe, game1699_megane, ga
 assert isinstance(game1699_lastmile_ok, bool)
 print("game1699_lastmile_ok:", game1699_lastmile_ok)
 
+# #1700/#1701: movement masu-register + konaida canonicalize
+game1700_masu = srv.parse_event_write("きのうかいしゃいきました") == ("会社", "昨日会社に行きました")
+game1700_masu_neg = srv.parse_event_write("きのうかいしゃいきませんでした") == ("会社", "昨日会社にいきませんでした")
+game1701_konaida = srv.parse_event_write("こないだえいがみた") == ("映画", "この間映画を見た")
+game1700_masu_ok = all((game1700_masu, game1700_masu_neg, game1701_konaida))
+assert isinstance(game1700_masu_ok, bool)
+print("game1700_masu_ok:", game1700_masu_ok)
+
 
 
 
@@ -30022,6 +30030,7 @@ result = {
         "game1697_health_ok": game1697_health_ok,
         "game1698_cleaning_ok": game1698_cleaning_ok,
         "game1699_lastmile_ok": game1699_lastmile_ok,
+        "game1700_masu_ok": game1700_masu_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

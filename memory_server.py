@@ -6054,6 +6054,14 @@ def parse_event_write(content):
     content = content.replace("めがねをかった", "眼鏡を買った")
     content = content.replace("くすりかった", "薬を買った")
     content = content.replace("くすりをかった", "薬を買った")
+    # #1701: こないだ→この間 time canonicalize — same casual-form class as さきほど→さっき
+    # (precedent verified). bare こないだ fused into topic junk (write-ack lying adjacent)
+    content = content.replace("こないだ", "この間")
+    # #1700: movement masu-register — same keyed safety class as いった (negative
+    # いきませんでした lacks the keyed substring; destination nouns never take 言)
+    for dest_m_hh, dest_m_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ"), ("びょういん", "病院"), ("かいもの", "買い物")):
+        content = content.replace(dest_m_hh + "いきました", dest_m_kanji + "に行きました")
+        content = content.replace(dest_m_hh + "にいきました", dest_m_kanji + "に行きました")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

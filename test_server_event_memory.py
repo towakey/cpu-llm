@@ -17663,6 +17663,15 @@ game1656_recall_da_ok = all((game1656_nonda, game1656_yonda, game1656_oyoida, ga
 assert isinstance(game1656_recall_da_ok, bool)
 print("game1656_recall_da_ok:", game1656_recall_da_ok)
 
+# #1657: future verb-led recall routing
+game1657_miru = srv.parse_time_query("明日何を見る？") == ("明日", True)
+game1657_taberu = srv.parse_time_query("来週何を食べる？") == ("来週", True)
+game1657_oyogu = srv.parse_time_query("週末何を泳ぐ？") == ("今週末", True)
+game1657_suru_ctrl = srv.parse_time_query("明日何する？") is not None
+game1657_future_recall_ok = all((game1657_miru, game1657_taberu, game1657_oyogu, game1657_suru_ctrl))
+assert isinstance(game1657_future_recall_ok, bool)
+print("game1657_future_recall_ok:", game1657_future_recall_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29593,6 +29602,7 @@ result = {
     "game1654_digital_ok": game1654_digital_ok,
     "game1655_deadline_ok": game1655_deadline_ok,
     "game1656_recall_da_ok": game1656_recall_da_ok,
+    "game1657_future_recall_ok": game1657_future_recall_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

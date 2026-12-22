@@ -17515,6 +17515,12 @@ def parse_time_query(content):
     match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
     if match:
         return match.group(1), False
+    # future verb-led recall (`明日何を見る？`): dictionary endings う/く/ぐ/す/つ/ぬ/ぶ/む/る —
+    # same truthful-enumeration design as the past recall above. placed after the dedicated
+    # する/予定 patterns so those keep their own routing
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}[うくぐすつぬぶむる](?:の|っけ)?(?:か)?？", content)
+    if match:
+        return match.group(1), True
     # where/who movement queries (`昨日どこ行った？`/`誰と行った？`): the interrogative is the
     # asked element, and the day listing answers truthfully — every movement surface carries
     # its destination/companion verbatim. same accepted design as verb-object recall above:

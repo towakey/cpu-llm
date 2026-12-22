@@ -1,7 +1,7 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-22 最新)
 # arc: hh parity final closure(#1726-#1736、2026-12-22午後)——最新
 
-hh入力のwrite/query/correction/cancellation lifecycleがkanjiとほぼ完全parityに到達。bools 2619。
+hh入力のwrite/query/correction/cancellation lifecycleがkanjiとほぼ完全parityに到達。bools 2621(#1737 passive/#1738 count-infix追加済み)。scan飽和定量確認: 20probe中新規parity gap marginal 1件のみ。
 主要closure: 3rd extraction site(ack recognizer)canonicalizeでparadox解決、bare positive/movement-negative conversionでpolarity訂正+plan cancel、companion訂正、experience/count query misleading denial、pet fact。衝突enumeration方法論6軸確立(否定形/複合動詞/形容詞活用/終端一致/batch内ordering/柔らかしなんか)。pin migration 12件。
 運用教訓: battery稼働中はsuite実行系全般禁止(JSON/state files共有)。
 残residual(documented): full-restatement plan訂正(uniform write-ack lying、deep arc級)、time-of-day fusion、objectless み-correction(み除外のsafe failure)、bare数量fragment訂正(uniform)。

@@ -17249,6 +17249,18 @@ game1621_hh_timeword_wave2_ok = all((
 assert isinstance(game1621_hh_timeword_wave2_ok, bool)
 print("game1621_hh_timeword_wave2_ok:", game1621_hh_timeword_wave2_ok)
 
+# #1622: あす (casual hh 明日) — unregistered hh writes fused it into junk topics
+# (`あす映画`) — write-ack lying. kanji 明日 control works; ねんまつ/げつまつ stay
+# excluded (pin lesson 28 / uniform kanji-level design gap)
+game1622_asu_plan = srv.parse_event_write("あすえいがをみるよてい") == ("映画", "明日映画を見る予定")
+game1622_asu_ctrl_kanji = srv.parse_event_write("明日映画を見る予定") == ("映画", "明日映画を見る予定")
+game1622_asu_ok = all((
+    game1622_asu_plan,
+    game1622_asu_ctrl_kanji,
+))
+assert isinstance(game1622_asu_ok, bool)
+print("game1622_asu_ok:", game1622_asu_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29149,6 +29161,7 @@ result = {
     "game1619_yotei_allplan_ok": game1619_yotei_allplan_ok,
     "game1620_hh_timeword_ok": game1620_hh_timeword_ok,
     "game1621_hh_timeword_wave2_ok": game1621_hh_timeword_wave2_ok,
+    "game1622_asu_ok": game1622_asu_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

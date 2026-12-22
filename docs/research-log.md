@@ -16913,3 +16913,7 @@ scanで`せんせんしゅうえいがみた`→topic`せんせんしゅう映�
 ### experiment #1621 (2026-12-22): hh time-word fusion closure wave 2
 
 wave1(#1620)後のmatrix scanで追加6件のfusion発見——こんしゅうまつ/せんしゅうまつ/らいしゅうまつ(qualified weekend hh)、このまえ/さいきん/せんせんげつ/ちょっとまえ/すこしまえ。全てkanji counterpart parse確認済みの真のhh gap、homophone-free登録。**設計判断**: bare`しゅうまつ`は非登録(kanji bare`週末`はpinned non-registrationで週末pin群game734/1440/1510に触れない)、bare`むかし`は昔話compound collision pinで非登録のまま fusion維持(documented)。alternation ordering注意——まつ-suffix形はprefix sibling(こんしゅう等)より前配置必須。`らいしゅうまつ`plan形はhh verb+drop-wo併用はdeep arc残件で、wo-marked形でclosure確認。`さいきん`は最近/細菌homophoneリスクあるがleading time位置では最近支配的と判断——docs記録 battery382検証中
+
+### experiment #1622 (2026-12-22): あす casual hh 明日 registration
+
+`あすえいがをみるよてい`→`('あすえいが', junk topic)` write-ack lying closure。あすはcasual日本語でほぼ必ず明日(homophone-free近似)で、あした/アシタ既存登録の直近variant。bare`ねんまつ`はpin lesson 28 deliberate非登録(年末family)、bare`げつまつ`は**kanjiでもfusion corruption**(`月末映画`junk)のuniform design gapでhh arc対象外——共にbacklog記録。`こんげつまつ`も`末`residual fusionのuniform corruption(`末映画`)で同backlog。 battery383検証中

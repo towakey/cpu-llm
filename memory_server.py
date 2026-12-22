@@ -656,6 +656,11 @@ def copulaless_noun_fact_parts(content):
     # carrying べき/つもり is never a noun aspect
     if re.search(r"[うくぐすつぬぶむる](?:べき|つもり)$", value):
         return None
+    # plan-auxiliary steal (`しょうがつにはつもうでにいく予定` → garbage fact): same write-ack
+    # lying class as the generic path — the は inside `には` poses as a topic marker and the
+    # unparseable plan clause as an aspect. plan auxiliaries are never aspect nouns
+    if re.search(r"(?:よてい|予定|つもり)$", value):
+        return None
     if volatile_time_fact_topic(match.group("name")):
         return None
     return (personal_fact_key_name(match.group("name")), value) if value else None
@@ -735,6 +740,13 @@ def generic_fact_parts(text):
         # desire/imperative auxiliary fragments (`母は読んでほしい`/`母は読んでください` → garbage
         # facts): the てほしい/てください auxiliaries end in い and pass the adjective alternative
         if value and re.search(r"(?:ほしい|ください)$", value):
+            continue
+        # plan-auxiliary steal (`しょうがつにはつもうでにいくよてい` → garbage fact
+        # `しょうがつに=つもうでにいくよてい`): when the event/plan path rejects the input
+        # (hiragana movement verb homophone boundary), the は inside `には` splits as a topic
+        # marker and the plan clause poses as an aspect — the ack then claims a memory nothing
+        # can retrieve (write-ack lying). plan auxiliaries are never aspect nouns
+        if value and re.search(r"(?:よてい|予定|つもり)$", value):
             continue
         if (
             not personal_fact_key_name(name).startswith("好きな")
@@ -2485,6 +2497,12 @@ def normalize_event_text(content):
     text = text.replace("よてい", "予定")
     # 初詣 homophone-free — direct canonicalize closes movement-path fragmentation
     text = text.replace("はつもうで", "初詣")
+    # seasonal time words in に-marked position only: bare forms are ambiguous with compound
+    # readings (くりすますけーき = time+cake vs christmas-cake) and the hh compound machinery
+    # is kanji-keyed — converting only the unambiguous に-marked shape closes the time-
+    # extraction gap without disturbing bare-input semantics
+    text = text.replace("くりすますに", "クリスマスに").replace("くりすますいぶに", "クリスマスイブに")
+    text = text.replace("しょうがつに", "正月に").replace("おおみそかに", "大晦日に")
     # seasonal/calendar query words — homophone-free, countdown+weekday machinery is kanji-keyed
     text = text.replace("おおみそか", "大晦日")
     text = text.replace("しょうがつ", "正月")

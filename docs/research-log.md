@@ -16877,3 +16877,15 @@ hh drop-wo input(`きのうまんがよんだ`/`きのうおんがくきいた`)
 `おおみそかまであとなんにち？`がhonest-None——countdown/曜日machineryはkanji-keyed regexでhh入力がshape matchしない。調査で3層の独立query entry(days_until/weekday/topic-led variant)と判明し、main2 entryにhomophone-free canonicalize(おおみそか/しょうがつ/くりすます/なんにち/なんようび)適用——`クリスマスまであと4日`/`大晦日は木曜日`/`正月まであと11〜13日`(span truthful設計)全開通。pattern教訓: query系canonicalizeは**entry関数単位で散在**——normalize_event_textはwrite経路専用でqueryは個別entry。**新query frame追加時はhh canonicalize pointの存在を確認**。battery376検証中
 
 **#1614追加**: calendar_self_query_answerにもhh canonicalize——`きょうなんにち？`→`今日は12月21日です`開通。battery-edit違反1件正直記録(battery376初回launch中にedit——killしbatch統合して再launch)
+
+### experiment #1615 (2026-12-22): seasonal に-marked hh canonicalize
+
+`くりすますにけーきたべた`がtopic`くりすますにけーき`融合junk化(write-ack lying——object query不到達)。bare hh入力(`くりすますけーきたべた`)は正しく12月25日解決するのにに-markedだけ死亡——EVENT_TIME_WORDS hiragana登録はbare形で、に付接続はkanji選択的。closure: に-marked文脈限定canonicalize(bare形はcompound ambiguity保持のため非変換——`くりすますけーき`=time+cakeかchristmas-cakeか真の曖昧)。`おおみそかに`/`しょうがつに`も同時開通——年末料理write全compose。battery377検証中
+
+### experiment #1616 (2026-12-22): plan-auxiliary fact steal — write-ack lying closure
+
+`しょうがつにはつもうでにいくよてい` writeが`はい。`ackなのにexperience_index空・fact queryも`知りません`——**ack対応memoryが一切存在しない最悪class(write-ack lying)を発見**。root: ①movement plan動詞いくはhh homophone境界でparse_event_write=None(documented honest-None設計) ②しかし入力中の`には`の`は`がfact machineryのtopic markerとしてsplit——`しょうがつに=つもうでにいくよてい`なるgarbage factと判定されis_fact_write=True ③deterministic write-ack発火 ④factは修正/再確認guardの複合で実質retrieve不能——ackだけが残る。hira variantはgeneric_fact_parts経由、kanji予定 variantはcopulaless_noun_fact_parts経由と**2経路独立に同じ穴**。closure: 両pathにplan-auxiliary guard(よてい/予定/つもり-final valueはaspect noun足り得ない)——両variant honest-None化、legit fact(`母は優しい`)・legit parse可能plan(`あしたはえいがをみるよてい`)・過去形hh variant(`…いった`は正しく行ったparse——同homophone境界内でcontext解決済)全維持。pattern教訓: **fact steal guardは経路(generic/copulaless/favorite)ごとに独立必要——片方だけの修正で「直った」は禁句**。**write-ack lying調査手順確立: ack→index空ならis_fact_write/parse系のrecognizer-parse不一致を疑え**。battery378検証中
+
+**game1474 fixture bug修正(environmental)**: countdown explicit expectationが`12月25日`hardcodeでtoday+4 computed inputと乖離——12/21以外の日付で必敗のlatent test bug。game1474_datestr使用に修正。**timewa_future_exact battery377 false**: isolation+189-input replay両方で正解再現せず——date drift+suite状態依存の疑い、battery378で再検証(再発すれば_actual記録追加して本調査)
+
+**timewa_future_exact root確定(環境artifact)**: truncated-suite replayで`13日後何する？`→`13日後雪を見た\nドライブする予定。`再現——line 401の固定日付fixture`1月4日に雪を見た`とrelative fixture`13日後`が**today=12/22の時だけ衝突**(13日後=1月4日)。12/21では13日後=1月3日で非衝突——battery376 green/377-378 falseの謎はこれ。1年に1日のみ発生のfixture設計artifactでcode regressionではない。battery378: bools 2510、false 5=baseline 4+本artifact、全side suite badbool 0で#1615/#1616採用

@@ -15387,7 +15387,7 @@ game1474_weekend = post("週末まであと何日？")
 game1474_days = 4
 game1474_ok = all((
     game1474_topic_countdown == "遠征まであと" + str(game1474_days) + "日です。",
-    game1474_explicit == "12月25日まであと" + str(game1474_days) + "日です。",
+    game1474_explicit == game1474_datestr + "まであと" + str(game1474_days) + "日です。",
     game1474_weekend.startswith("週末まであと"),
     "あと何日" not in game1474_topic_countdown,
 ))
@@ -17124,6 +17124,44 @@ game1614_hh_calendar_ok = all((
 ))
 assert isinstance(game1614_hh_calendar_ok, bool)
 print("game1614_hh_calendar_ok:", game1614_hh_calendar_ok)
+
+# #1615: seasonal に-marked hh canonicalize — くりすますに/しょうがつに/おおみそかに
+# time extraction gap closed; bare-input semantics undisturbed
+game1615_xmas_ni = srv.parse_event_write("くりすますにけーきたべた") == ("ケーキ", "12月25日ケーキを食べた")
+game1615_oomisoka = srv.parse_event_write("おおみそかにそばたべた") == ("そば", "12月31日そばを食べた")
+game1615_bare_preserved = srv.parse_event_write("くりすますけーきたべた") == ("ケーキ", "12月25日ケーキを食べた")
+game1615_kanji_ctrl = srv.parse_event_write("クリスマスにケーキ食べた") == ("ケーキ", "12月25日ケーキを食べた")
+game1615_seasonal_ni_ok = all((
+    game1615_xmas_ni,
+    game1615_oomisoka,
+    game1615_bare_preserved,
+    game1615_kanji_ctrl,
+))
+assert isinstance(game1615_seasonal_ni_ok, bool)
+print("game1615_seasonal_ni_ok:", game1615_seasonal_ni_ok)
+
+# #1616: plan-auxiliary fact steal guard — unparseable hh plan inputs must be honest-None,
+# never garbage facts acked as writes (write-ack lying closure)
+game1616_hira_not_fact = not srv.is_fact_write("しょうがつにはつもうでにいくよてい")
+game1616_kanji_not_fact = not srv.is_fact_write("しょうがつにはつもうでにいく予定")
+game1616_tsumori_not_fact = not srv.is_fact_write("しょうがつにはつもうでにいくつもり")
+game1616_generic_empty = srv.generic_fact_parts("しょうがつにはつもうでにいくよてい") == []
+game1616_copulaless_empty = srv.copulaless_noun_fact_parts("しょうがつにはつもうでにいく予定") is None
+game1616_legit_fact = srv.is_fact_write("母は優しい")
+game1616_legit_plan = srv.parse_event_write("あしたはえいがをみるよてい") is not None
+game1616_past_parse = srv.parse_event_write("しょうがつにはつもうでにいった") == ("行き", "正月初詣に行った")
+game1616_plan_steal_guard_ok = all((
+    game1616_hira_not_fact,
+    game1616_kanji_not_fact,
+    game1616_tsumori_not_fact,
+    game1616_generic_empty,
+    game1616_copulaless_empty,
+    game1616_legit_fact,
+    game1616_legit_plan,
+    game1616_past_parse,
+))
+assert isinstance(game1616_plan_steal_guard_ok, bool)
+print("game1616_plan_steal_guard_ok:", game1616_plan_steal_guard_ok)
 
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
@@ -29019,6 +29057,8 @@ result = {
     "game1612_ortho_ext_ok": game1612_ortho_ext_ok,
     "game1613_hatsumoude_ok": game1613_hatsumoude_ok,
     "game1614_hh_calendar_ok": game1614_hh_calendar_ok,
+    "game1615_seasonal_ni_ok": game1615_seasonal_ni_ok,
+    "game1616_plan_steal_guard_ok": game1616_plan_steal_guard_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

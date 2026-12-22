@@ -17626,3 +17626,15 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **選別メモ**: ちょっと/すこし/もりもり/あまり/ぜんぜん+verbは両script Noneまたはadverb strip仕様内——uniform boundaryでscope外。
 
 **検証**: iso1749 false 5=baseline、両形kanji baseline parse完全一致。
+
+## #1750: leading-は strip corruption family — はなづまり/はなうた/はこを
+
+**発見**: は-initial noun系統scan——hh-input-specific corruption class: は-strip machineryが先頭音節を喰う。実corruption複数確認(はなづまり→なづまり、はこを→こを、はなうた→なうた、はりに→りに、はたけを→たけを)。
+
+**衝突分析**: bare はこ変換は運ぶ(はこんだ)語幹衝突で不可——を-collocation keyed化。はなは鼻/花曖昧、はは歯/topic-marker衝突で恒久除外。はり/はたけは低頻度でdocumented residual。
+
+**実装**: unambiguous 3形のみ。
+
+**検証**: iso1750 false 5=baseline、はこんだ非corruption fixture込み。
+
+**家族構造メモ**: leading-は strip誤認はhh入力特有のsystematic class——個別keyed conversionはwhack-a-mole構造で根治はstrip machineryのwhitelist化(deep arc)だが、高頻度語の個別closureが実用coveraege的に正しい交換。

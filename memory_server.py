@@ -6757,6 +6757,15 @@ def canonicalize_hh_event_input(content):
     # 全部 kanji input form. both unambiguous readings
     content = content.replace("はんぶん", "半分")
     content = content.replace("ぜんぶ", "全部")
+    # #1750: leading-は strip corruption family — hh-input-specific class: the は-strip
+    # machinery eats the first syllable of は-initial nouns (はなづまり→なづまり junk,
+    # write-ack lying). unambiguous words only: はなづまり/はなうた are full-word keys.
+    # はこ must be を-collocation keyed — bare はこ is the stem of 運ぶ (はこんだ would
+    # corrupt to 箱んだ). はな(鼻/花 ambiguity) and は(歯/topic-marker) deliberately
+    # EXCLUDED — documented marginal residual
+    content = content.replace("はなづまり", "鼻づまり")
+    content = content.replace("はなうた", "鼻歌")
+    content = content.replace("はこを", "箱を")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

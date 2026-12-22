@@ -17831,3 +17831,11 @@ scanメモ: たまに/よく/ときどき/いつもは両script Noneのuniform b
 - scan確定: ちゃった/んだ/の/よ/わ/ぞ/さ語尾は全て既対応。みたっけ/たべたな/べき/ようは両script None uniform boundary。まいにち逆parity closure済み
 
 bools 2658、全battery FULL GREEN。
+
+## #1776: place+で conversion wave + shop+でかった keyed + pin migration 15/16
+
+場所+で collocation hh conversion（うち/かいしゃ/うみ/やま/れすとらん等14語）——`かいしゃで鍋を食べた`のordering junk closure。shop+でかった keyed（bare かったは買/勝/飼で禁止だがshop-collocationは無曖昧——noun-keyed methodの自然拡張）。`しごとした`がwrite-side keyed waveに皆無だったgapも発見closure。
+
+**pin migration 15/16**: game1577_umi/game1658_uchi_ctrl——hh verbatim保持pinはconversion method不在時代の保守guard。`うちで→家で`は既存`いえで→家で`とharmonize（discrimination解消——#1658当時の`うちに`while-pattern懸念はで-keyingでは不暴露）。axis 5 collision 2件処理（place+で loop先発火→post-conversion cover、#1665 loop体内誤挿入——probe誤字`こんびんで`のhonest記録含む）。
+
+bools 2659、iso/battery全GREEN。

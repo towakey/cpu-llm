@@ -6530,6 +6530,22 @@ def canonicalize_hh_event_input(content):
         content = content.replace(place_hh + "で", place_kanji + "で")
         content = content.replace(place_hh + "に", place_kanji + "に")
         content = content.replace(place_hh + "へ", place_kanji + "へ")
+    # #1776-ext: shop+でかった keyed — bare かった conversion prohibited (買/勝/飼
+    # homophone) but shop-collocation is unambiguous 買った (noun-keyed method).
+    # axis-5 cover: the place+で loop fires first converting すーぱーで→スーパーで
+    # and destroying the hh key — key the post-conversion form too
+    for shop_hh, shop_kanji in (("すーぱー", "スーパー"), ("こんびに", "コンビニ"), ("でぱーと", "デパート"), ("ほんや", "本屋"), ("くすりや", "薬屋"), ("でんきや", "電気屋")):
+        content = content.replace(shop_hh + "でかった", shop_kanji + "で買った")
+        content = content.replace(shop_hh + "でかって", shop_kanji + "で買って")
+        content = content.replace(shop_kanji + "でかった", shop_kanji + "で買った")
+        content = content.replace(shop_kanji + "でかって", shop_kanji + "で買って")
+    # しごと suru-forms — missing from write-side keyed waves
+    content = content.replace("しごとした", "仕事した")
+    content = content.replace("しごとをした", "仕事をした")
+    content = content.replace("しごとして", "仕事して")
+    # えいがかんでみた keyed — みた bare conversion absent (noun-keyed)
+    content = content.replace("えいがかんでみた", "映画館で見た")
+    content = content.replace("えいがかんで見た", "映画館で見た")
     content = content.replace("ぷれぜんと", "プレゼント")
     content = content.replace("おぞに", "お雑煮")
     # hh 会う (#1635): `ともだちにあった` inverted into junk topic + nonsense surface
@@ -6931,6 +6947,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いるみねーしょん", "イルミネーション")
     # #1775: およいで→泳いで te-form (chain input およいでかえった)
     content = content.replace("およいで", "泳いで")
+    # #1776: place+で keyed conversions — location-collocation hh forms miss noun
+    # conversion leaving hh surface or reordering junk (かいしゃで鍋を食べた ordering).
+    # で-anchor avoids bare-noun collision classes (うみ/やま stems etc.)
+    for place2_hh, place2_kanji in (("うち", "家"), ("かいしゃ", "会社"), ("うみ", "海"), ("やま", "山"), ("れすとらん", "レストラン"), ("でぱーと", "デパート"), ("えいがかん", "映画館"), ("ぷーる", "プール"), ("じむ", "ジム"), ("かいがん", "海岸"), ("きゃんぷじょう", "キャンプ場"), ("しやくしょ", "市役所"), ("くすりや", "薬屋"), ("でんきや", "電気屋")):
+        content = content.replace(place2_hh + "で", place2_kanji + "で")
     # #1774: watch-noun+みて keyed conversions — te-chain forms (えいがみてきた/みてた)
     # miss the existing みた/みる/みなかった keys leaving the noun hh → parse None while
     # kanji 映画見てきた parses fine. same noun-keyed method as the watch waves

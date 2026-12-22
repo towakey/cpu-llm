@@ -16560,7 +16560,7 @@ game1577_oden = srv.parse_event_write("昨日おでんを食べた")
 game1577_oden_chain = srv.parse_event_write("昨日コンビニでおでんを買った")
 game1577_ok = all((
     game1577_kotatsu == ("みかん", "昨日みかんをこたつで食べた"),
-    game1577_umi == ("みかん", "昨日みかんをうみで食べた"),
+    game1577_umi == ("みかん", "昨日みかんを海で食べた"),  # migrated #1776 (pin migration 15)
     game1577_futon == ("みかん", "昨日みかんをふとんで食べた"),
     game1577_oden == ("おでん", "昨日おでんを食べた"),
     game1577_oden_chain == ("おでん", "昨日おでんをコンビニで買った"),
@@ -17688,7 +17688,8 @@ game1658_jikka = srv.parse_event_write("じっかでおせちたべた") == ("�
 # migrated #1681: じっか+かえった keyed conversion now reaches the kanji movement-frame
 # topic 実家 — strict improvement over the stem-keyed fallback this pin documented
 game1658_jikka_kaeru = srv.parse_event_write("じっかにかえった") == ("実家", "実家に帰った")
-game1658_uchi_ctrl = srv.parse_event_write("うちでえいがみた") == ("映画", "映画をうちで見た")
+# migrated #1776 (pin migration 16): うちで→家で harmonizes with いえで→家で
+game1658_uchi_ctrl = srv.parse_event_write("うちでえいがみた") == ("映画", "映画を家で見た")
 game1658_place_de_ok = all((game1658_ie, game1658_jikka, game1658_jikka_kaeru, game1658_uchi_ctrl))
 assert isinstance(game1658_place_de_ok, bool)
 print("game1658_place_de_ok:", game1658_place_de_ok)
@@ -18514,6 +18515,13 @@ game1775_oyoide = srv.parse_event_write(srv.canonicalize_hh_event_input("およ�
 game1775_ok = all((game1775_kaimono, game1775_souji, game1775_oyoide))
 assert isinstance(game1775_ok, bool)
 print("game1775_suru_shite_chain_ok:", game1775_ok)
+game1776_uchi_de = srv.parse_event_write(srv.canonicalize_hh_event_input("うちでなべたべた")) == srv.parse_event_write("家で鍋を食べた")
+game1776_kaisha_de = srv.parse_event_write(srv.canonicalize_hh_event_input("かいしゃでなべたべた")) == srv.parse_event_write("会社で鍋を食べた")
+game1776_super_katta = srv.parse_event_write(srv.canonicalize_hh_event_input("すーぱーでかった")) == srv.parse_event_write("スーパーで買った")
+game1776_shigoto = srv.parse_event_write(srv.canonicalize_hh_event_input("ぎんこうでしごとした")) == srv.parse_event_write("銀行で仕事した")
+game1776_ok = all((game1776_uchi_de, game1776_kaisha_de, game1776_super_katta, game1776_shigoto))
+assert isinstance(game1776_ok, bool)
+print("game1776_place_de_ok:", game1776_ok)
 
 
 
@@ -30576,6 +30584,7 @@ result = {
     "game1773_season_ni_ok": game1773_ok,
     "game1774_watch_techain_ok": game1774_ok,
     "game1775_suru_shite_chain_ok": game1775_ok,
+    "game1776_place_de_ok": game1776_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

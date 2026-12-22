@@ -17742,3 +17742,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **発見**: 学校vein scan——えんそくいった parity gap。うんどうかい/ぶかつ/ほーむるーむはhh honest storageで開通済み。あたらしいくつかった(compound modifier)/すいえいならった/ていすとかえってきたはuniform boundaryまたはdocumented exclusion(くつかった compound-final衝突risk)。
 
 **検証**: iso1762 false 5=baseline。battery500 milestone通過——bools 2644 FULL GREEN。
+
+## #1763: te-chain partial coverage — たべてねた/あさごはんぬいた
+
+**発見**: 時間表現/複合句scan——重要な訂正: te-chainはuniform design arcとdocumentedされていたが、`ご飯食べて寝た`は**kanjiでparseする**(verbatim te-chain保存)。つまり一部te-chain形はparity scope内だった。`見てから帰った`は両script Noneでこちらはuniform確認。
+
+**ねた曖昧性分析**: bare ねた変換は寝た/ネタ(joke material)曖昧で不可だが、たべてねたchainは睡眠に確定。
+
+**検証**: iso1763 false 5=baseline。`ねるまえほんよんだ`(に-drop)の`ねるま`junk fusionはmarginal documented residual。
+
+**te-chain scope更新**: te-chain全体がuniformではなく、個別chainのkanji parse可否で選別が必要——documented design arc記述を修正する必要あり。

@@ -18438,6 +18438,11 @@ game1762_ensoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1762_ok = game1762_ensoku
 assert isinstance(game1762_ok, bool)
 print("game1762_ensoku_ok:", game1762_ok)
+game1763_tabeteneta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうごはんたべてねた")) == ("ご飯", "昨日ご飯を食べて寝た")
+game1763_nuita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあさごはんぬいた")) == ("朝ご飯", "昨日朝ご飯を抜いた")
+game1763_ok = all((game1763_tabeteneta, game1763_nuita))
+assert isinstance(game1763_ok, bool)
+print("game1763_techain_partial_ok:", game1763_ok)
 
 
 
@@ -30487,6 +30492,7 @@ result = {
     "game1760_progressive_ok": game1760_ok,
     "game1761_personalcare_ok": game1761_ok,
     "game1762_ensoku_ok": game1762_ok,
+    "game1763_techain_partial_ok": game1763_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17526,3 +17526,7 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **一般構造lesson**: object-verb間infixはkeyed conversionのadjacency前提を破りtopic merge化する。根治はparserのobject-verb分離構造(deep)。を-drop自体は両script共通のcasual日本語で、uniform mergeは設計境界として妥当——hh parity scope外。対象は「kanjiで正しくparseされる形」のみに限定する選別原則を確認。
 
 **scan飽和の定量メモ**: 直近20 probe中、新規parity gapはcount-first 1件のみ(marginal)、残りは全てuniform boundary/documented residual/correct behavior。write/query/correction/cancel/fact/time/robustness全veinで飽和確認。
+
+## scan note: conversion層 adversarial collision inventory
+
+conversion keyを部分文字列に含むadversarial入力probe結果——大部分は意味的に正しい漢字化(食べるひと/飲むだけ/行かないで/食べたことがある全て正解)。rare corruption 2件: ①`なんかいえばいい`→`何回えばいい`(柔らかしなんか+いえばreading、(?!らな)guard非適用範囲)②`みのむし`→`み飲むし`(ミノムシ=bagworm、極稀語)。共に頻度極低で修正コスト不合、inventory記録のみ。`たべものをかった`/`はたらいた`系は正しく非変換——conversion設計の保守性は概ね健全。

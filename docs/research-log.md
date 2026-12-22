@@ -17684,3 +17684,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: collocation keyed——bare うみ変換はrare compound substring riskで除外。やま+のぼったは登/昇曖昧性が山contextで消えるためunambiguous。target はkanji baseline`山を登った`完全一致に調整(初期にに版は意味正しいがsurface不一致——parity完全一致原則)。
 
 **検証**: iso1755 false 5=baseline。
+
+## #1756: weather family remainder — たいふう/にじ/すずしかった
+
+**発見**: weather vein scan——6/10開通で残り分析: かぜつよかった/しもがおりたは両script None uniform boundary、たいふうきた/にじがでた/すずしかったはkanji native parseのparity gap。おこった(怒/起こる)は真曖昧性で恒久除外——起こった-inputを怒ったに変換するcorruption riskがありtruthful原則上不可。
+
+**検証**: iso1756 false 5=baseline、全形kanji baseline完全一致。

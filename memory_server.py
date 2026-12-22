@@ -6809,6 +6809,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("やまにのぼった", "山を登った")
     content = content.replace("やまのぼった", "山を登った")
     content = content.replace("やまいった", "山に行った")
+    # #1756: weather family remainder — たいふう/にじ/すずしかった hh parity gaps,
+    # kanji parses all natively. かぜつよかった is None in BOTH scripts (uniform
+    # boundary, documented). unambiguous readings, verbatim surface preservation
+    content = content.replace("たいふうきた", "台風来た")
+    content = content.replace("たいふうがきた", "台風が来た")
+    content = content.replace("にじがでた", "虹が出た")
+    content = content.replace("すずしかった", "涼しかった")
+    content = content.replace("すずしい", "涼しい")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

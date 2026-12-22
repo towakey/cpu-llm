@@ -6076,6 +6076,10 @@ def parse_event_write(content):
     # #1686: daily-destination movement keying — 会社/学校/買い物/スーパー/コンビニ + いった
     # is unambiguously 行った (言った takes person+に, never these bare destination nouns).
     # keyed strings absent from compound verbs and negative forms (verified by enumeration)
+    # #1688: seasonal party destinations — 忘年会/新年会 peak in Dec-Jan, same keyed class
+    for party_hh, party_kanji in (("ぼうねんかい", "忘年会"), ("しんねんかい", "新年会")):
+        content = content.replace(party_hh + "にいった", party_kanji + "に行った")
+        content = content.replace(party_hh + "いった", party_kanji + "に行った")
     for dest_hh, dest_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("かいもの", "買い物"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ")):
         content = content.replace(dest_hh + "にいった", dest_kanji + "に行った")
         content = content.replace(dest_hh + "へいった", dest_kanji + "に行った")

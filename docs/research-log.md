@@ -17199,3 +17199,11 @@ battery430が更に2件検出——keyed method開通による陳腐化pinのmig
 - #1686: 会社/学校/買い物/スーパー/コンビニ+いった keying開通——日常destinationの最高峰頻度群。negative形安全性probe検証済み(かいしゃいかなかった非発火)
 - #1687: `あたまいたかった`→`頭痛かった`junk surface修正——頭痛は名詞で`頭痛かった`は無効活用。kanji canonical `頭が痛かった`(topic頭)へのparity収斂。pain wave conversion設計の誤りを発見・修正
 - pin migration 3件(game1613×2/game1616): 全て`行き`topic→`初詣`topic改善+homophone境界開通——pin lesson 29運用
+
+### scan note (2026-12-22): correction-side hh parity specimen——deep arc具体例を特定
+
+movement訂正のhh/kanji分化を精密特定: `いや、学校に行った`(kanji)は完全compose(日付継承置換+原本消去)だが`いや、がっこういった`(hh)はcoexistence化——**parse出力は両者完全一致**(`('学校','学校に行った')`)なのに訂正machineryが発火しない。つまり訂正classification層がconversion後ではなくraw入力のkanji patternにkeyedしている——query-side parity(scan1601)と同型の「比較/分類層がraw text依存」deep arc specimen。object訂正(ふく→かばん)はhhでも完全composeするため、このgapはmovement frame特有。deep arc本体の一部として記録
+
+### experiment #1688 (2026-12-22): seasonal party destination keying + pain migration
+
+忘年会/新年会+いった keying開通——12-1月最高峰のseasonal event。pin migration 1件(game1661_atama): #1687 canonical収斂の検証済み改善。副産物: `あたまいたい`present形も`今日頭が痛い`で開通(canonical化で症状frame到達)

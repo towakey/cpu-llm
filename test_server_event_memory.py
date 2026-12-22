@@ -17710,7 +17710,7 @@ print("game1660_food_ortho_ok:", game1660_food_ortho_ok)
 # #1661: pain-family conversion — severe おなかいたい corruption closure
 game1661_onaka = srv.parse_event_write("おなかいたい") == ("お腹", "今日お腹が痛い")
 game1661_onaka_past = srv.parse_event_write("きのうおなかいたかった") == ("お腹", "昨日お腹が痛かった")
-game1661_atama = srv.parse_event_write("あたまいたかった") == ("頭痛", "頭痛かった")
+game1661_atama = srv.parse_event_write("あたまいたかった") == ("頭", "頭が痛かった")  # pin migration #1687: canonical parity convergence, junk inflection closed
 game1661_kaitai_ctrl = srv.parse_event_write("けーきかいたい") == ("ケーキ", "ケーキ買いたい")
 game1661_pain_ok = all((game1661_onaka, game1661_onaka_past, game1661_atama, game1661_kaitai_ctrl))
 assert isinstance(game1661_pain_ok, bool)
@@ -17946,6 +17946,13 @@ game1686_conbini = srv.parse_event_write("きのうこんびにいった") == ("
 game1686_dest_ok = all((game1686_kaisha, game1686_gakkou, game1686_kaimono, game1686_super, game1686_conbini))
 assert isinstance(game1686_dest_ok, bool)
 print("game1686_dest_ok:", game1686_dest_ok)
+
+# #1688: seasonal party destination keying
+game1688_shinnenkai = srv.parse_event_write("きのうしんねんかいいった") == ("新年会", "昨日新年会に行った")
+game1688_bounenkai = srv.parse_event_write("きのうぼうねんかいにいった") == ("忘年会", "昨日忘年会に行った")
+game1688_party_ok = all((game1688_shinnenkai, game1688_bounenkai))
+assert isinstance(game1688_party_ok, bool)
+print("game1688_party_ok:", game1688_party_ok)
 
 
 
@@ -29923,6 +29930,7 @@ result = {
     "game1684_seasonal_ok": game1684_seasonal_ok,
     "game1685_hatsumode_ok": game1685_hatsumode_ok,
         "game1686_dest_ok": game1686_dest_ok,
+        "game1688_party_ok": game1688_party_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17406,3 +17406,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **#1725**: experience-pattern(`なべのけいけんは？`)+count-infix(`なべなんかいたべた？`)parity closure——bare hh nounは一般に危険だが経験suffix/count infixにkeyedすれば安全。両方ともdocumented residualからのclosure。
 
 **ak残residual明確化**: hh cancellation系は全てexecute正解(memory-text canonicalize効果)だがack生成のみneural garbage——byte-identical canonical入力でもkanjiと動作が変わる経路がresponse生成側に残存。insertion位置は既にhead相当と確認済みで、raw再読みはresponse生成段にある構造。deep residual継続。
+
+## #1726: wh-query hh parity closure
+
+`どこいった？`/`いついった？`/`なにみた？`のwh-query false denial closure——wh+いったは行った一意(言ったはperson+にを取る)。e2e検証: echo開通+wrong-date正直denial維持。
+
+**scan発見のuniform design issue(両script、pre-existing)**: wh-object inventory fallback——`昨日何食べた？`に食事memory不在時、映画memoryをwrong-category echoするmisleading echo class。kanjiでも同挙動のためhh parity issueではなくuniform設計問題として記録。wh-inventory fallback semanticsの深い機構のため専arc級、pin調査未実施。
+
+**scan発見→#1727対応中**: copula-form correction memory-loss corruption——`いや、すしだった`がhhのまま残り、correction machineryがdeleteのみ実行しsubstitute作らず原本喪失(最悪class)。kanjiは正しくsubstitute+date transfer。monkeypatch実験でcopula keyed conversionによるclosureを確認済み。

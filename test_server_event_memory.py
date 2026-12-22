@@ -18229,6 +18229,12 @@ game1725_plain = srv.canonicalize_hh_event_input("なべたべた？") == "鍋�
 game1725_ok = all((game1725_exp, game1725_count, game1725_plain))
 assert isinstance(game1725_ok, bool)
 print("game1725_exp_count_ok:", game1725_ok)
+game1726_doko = srv.canonicalize_hh_event_input("どこいった？") == "どこ行った？"
+game1726_nani = srv.canonicalize_hh_event_input("なにみた？") == "何を見た？"
+game1726_neg_safe = srv.canonicalize_hh_event_input("どこいかなかった？") == "どこ行かなかった？"
+game1726_ok = all((game1726_doko, game1726_nani, game1726_neg_safe))
+assert isinstance(game1726_ok, bool)
+print("game1726_wh_query_ok:", game1726_ok)
 
 
 
@@ -30242,6 +30248,7 @@ result = {
         "game1723_bare_object_query_ok": game1723_ok,
         "game1724_past_form_ok": game1724_ok,
         "game1725_exp_count_ok": game1725_ok,
+        "game1726_wh_query_ok": game1726_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

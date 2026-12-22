@@ -5941,6 +5941,29 @@ def parse_event_write(content):
     content = content.replace("はをみがいた", "歯を磨いた")
     content = content.replace("はやおき", "早起き")
     content = content.replace("めがさめた", "目が覚めた")
+    # #1674: work-end phrases — bare おわった conversion is structurally impossible per
+    # the conversion safety theorem (使い終わった-class compounds share the suffix;
+    # probe-confirmed junk-write regression in isolated test). noun-phrase keying is
+    # the safe class: 仕事/バイト/学校+おわった never prefixes a compound stem
+    content = content.replace("しごとおわった", "仕事が終わった")
+    content = content.replace("しごとがおわった", "仕事が終わった")
+    content = content.replace("ばいとおわった", "バイトが終わった")
+    content = content.replace("ばいとがおわった", "バイトが終わった")
+    content = content.replace("がっこうおわった", "学校が終わった")
+    content = content.replace("がっこうがおわった", "学校が終わった")
+    # #1675: `はなしした` — the leading-は strip eats the initial は and the write lands
+    # as junk topic なし with nonsense surface 昨日なしした (write-ack lying, severe).
+    # phrase-keyed conversion before the strip; bare はなし has 放し/離し homophones
+    # so only the suru-phrase shapes are safe
+    content = content.replace("はなしした", "話した")
+    content = content.replace("はなしをした", "話をした")
+    content = content.replace("はなしをしました", "話をしました")
+    content = content.replace("はなししました", "話しました")
+    # #1676: おんらいん must convert BEFORE the らいん→LINE loop runs — otherwise the
+    # communication conversion fires inside おんらいん and produces the mixed-script
+    # nonsense topic おんLINEかいぎ (write-ack lying, scan-confirmed). longer-first
+    # ordering principle
+    content = content.replace("おんらいん", "オンライン")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

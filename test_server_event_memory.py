@@ -17814,6 +17814,36 @@ game1673_morning_ok = all((game1673_kao, game1673_ha, game1673_hayaoki, game1673
 assert isinstance(game1673_morning_ok, bool)
 print("game1673_morning_ok:", game1673_morning_ok)
 
+# game1674: work-end phrase-keyed conversion — bare おわった is compound-verb-suffix
+# class (structurally impossible per safety theorem); noun-keyed phrases are the safe
+# conversion class. compound control must stay honest-None
+game1674_shigoto = srv.parse_event_write("きのうしごとおわった") == ("仕事", "昨日仕事が終わった")
+game1674_baito = srv.parse_event_write("きのうばいとおわった") == ("バイト", "昨日バイトが終わった")
+game1674_gakkou = srv.parse_event_write("きのうがっこうおわった") == ("学校", "昨日学校が終わった")
+game1674_compound_ctrl = srv.parse_event_write("きのうつかいおわった") is None
+game1674_workend_ok = all((game1674_shigoto, game1674_baito, game1674_gakkou, game1674_compound_ctrl))
+assert isinstance(game1674_workend_ok, bool)
+print("game1674_workend_ok:", game1674_workend_ok)
+
+# game1675: はなし junk-topic closure — leading-は strip corruption write-ack lying;
+# phrase-keyed conversion preempts the strip
+game1675_hanashi = srv.parse_event_write("きのうはなしした") is not None and srv.parse_event_write("きのうはなしした")[0] == "話"
+game1675_hanashiwo = srv.parse_event_write("きのうはなしをした") is not None and "話" in srv.parse_event_write("きのうはなしをした")[1]
+game1675_hanashi_ok = all((game1675_hanashi, game1675_hanashiwo))
+assert isinstance(game1675_hanashi_ok, bool)
+print("game1675_hanashi_ok:", game1675_hanashi_ok)
+
+# game1676: online ordering fix — らいん→LINE fired inside おんらいん producing the
+# mixed-script junk topic おんLINEかいぎ; longer-first conversion preempts
+game1676_online = srv.parse_event_write("きのうおんらいんかいぎあった") is not None and "オンライン" in srv.parse_event_write("きのうおんらいんかいぎあった")[1] and "おんLINE" not in srv.parse_event_write("きのうおんらいんかいぎあった")[1]
+game1676_line_ctrl = srv.parse_event_write("きのうらいんした") is not None
+game1676_online_ok = all((game1676_online, game1676_line_ctrl))
+assert isinstance(game1676_online_ok, bool)
+print("game1676_online_ok:", game1676_online_ok)
+
+
+
+
 
 
 
@@ -29765,6 +29795,9 @@ result = {
     "game1670_visitor_ok": game1670_visitor_ok,
     "game1672_transport_ok": game1672_transport_ok,
     "game1673_morning_ok": game1673_morning_ok,
+    "game1674_workend_ok": game1674_workend_ok,
+    "game1675_hanashi_ok": game1675_hanashi_ok,
+    "game1676_online_ok": game1676_online_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17212,3 +17212,9 @@ movement訂正のhh/kanji分化を精密特定: `いや、学校に行った`(ka
 
 - #1689: にほんいきたい keying+orthography table拡張(テレビ/ラジオ/ギター等)。`おきられなかった`はhh問題でなくuniform potential-frame verb coverage gapと判明(kanjiでもNone)——conversionはinertだがframe拡張時に備え残留、documented
 - #1690: **`あたたかかった`→`あたたがかかった`write-ack lying closure**——入力が`かかった`(took-time動詞)を部分文字列含有しframe誤parse。adjective語幹末+かったの衝突class——keyed conversion先行で回避。table syncのsuru-noun無効は#1671 documented deep arc確認通り
+
+### experiment #1691 (2026-12-22): day-eval adjective coverage + やば strip collision closure
+
+- adj_state閉リスト拡張: すごかった/やばかった/ひどかった/めんどくさかった/むずかしかった/難しかった——day-eval最高頻度群がhonest-None(kanji)または junk topic化(hh)していた。write/verification両層同期
+- **`やばかった`→topic`かった`junk root特定**: index-strip list(degree副詞strip)のbare`やば`がinflected形容詞をprefix-match—— strip条件`remainder in surface`は活用形を防げない構造限界。bare`やば`除外で修正(やばい/ヤバい stripは保持)
+- hh time junk fallback構造確認: parse失敗するhh-time入力はtopic=time-word junk化しうる——conversionはhonest-Noneをjunk-writeに悪化させ得る、coverage拡張が根治

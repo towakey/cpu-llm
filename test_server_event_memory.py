@@ -17962,6 +17962,16 @@ game1689_batch_ok = all((game1689_nihon, game1689_terebi, game1690_atataka))
 assert isinstance(game1689_batch_ok, bool)
 print("game1689_batch_ok:", game1689_batch_ok)
 
+# #1691: day-eval adjective coverage + やば strip collision fix
+game1691_sugoi = srv.parse_event_write("きのうすごかった") == ("すごかった", "昨日すごかった")
+game1691_yabai = srv.parse_event_write("きのうやばかった") == ("やばかった", "昨日やばかった")
+game1691_hidoi = srv.parse_event_write("きのうひどかった") == ("ひどかった", "昨日ひどかった")
+game1691_mendou = srv.parse_event_write("きのうめんどくさかった") == ("めんどくさかった", "昨日めんどくさかった")
+game1691_muzukashii = srv.parse_event_write("きのうむずかしかった") == ("むずかしかった", "昨日むずかしかった")
+game1691_dayeval_ok = all((game1691_sugoi, game1691_yabai, game1691_hidoi, game1691_mendou, game1691_muzukashii))
+assert isinstance(game1691_dayeval_ok, bool)
+print("game1691_dayeval_ok:", game1691_dayeval_ok)
+
 
 
 
@@ -29940,6 +29950,7 @@ result = {
         "game1686_dest_ok": game1686_dest_ok,
         "game1688_party_ok": game1688_party_ok,
         "game1689_batch_ok": game1689_batch_ok,
+        "game1691_dayeval_ok": game1691_dayeval_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

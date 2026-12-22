@@ -5843,7 +5843,9 @@ def parse_event_write_impl(content):
     # wrapper strip touches only the key, never the surface — same pattern as the
     # i-adjective strip above, effective across all frames at once
     if parsed:
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "やば", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか", "年内", "年内に"):
+        # bare やば deliberately absent (#1691): it prefix-matches the inflected adjective
+        # やばかった, junking the topic key to かった
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか", "年内", "年内に"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
@@ -7724,7 +7726,7 @@ def _parse_event_write_impl(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|すごかった|やばかった|ひどかった|めんどくさかった|めんどかった|むずかしかった|難しかった|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -16093,7 +16095,7 @@ def parse_experience_casual_query(content):
     # direct confirmation denied memories that exist (latent frame-wide lying class).
     # mirrors the write-side adj_state lexicon; the retrieval matcher still verifies the
     # stored surface, so a mismatched adjective answers unknown truthfully
-    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
+    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|すごかった|やばかった|ひどかった|めんどくさかった|めんどかった|むずかしかった|難しかった|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
     if adj_confirm:
         return adj_confirm.group("adj")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by

@@ -1588,3 +1588,16 @@ manner correction lifecycle closure: split_event_adjunct leading-manner peel統�
 ## 2026-12-17 late-night batch (#1459-#1461)
 
 desire manner dead zone closure(#1459——4つ目lexicon copy中央化)+movement manner correction corruption closure(#1461——pseudo-particle segment罠2箇所目)。#1460 negative manner write/query緩和はpinned scope-limit design違反で全revert——pin lesson 24(polarity家族横断grep必須)。battery219/220 FULL GREEN(bools 2367 false 5=baseline)。残design級: manner-in-middle composition、plan/habitual manner correction、how-query coverage。ai-chat id1263
+
+## #1672-#1687 arc (2026-12-22): noun-keyed conversion method breakthrough
+
+**Method established**: bare conversions of compound-verb-suffix strings (つかった/かった/いった) are structurally impossible due to substring collisions, BUT noun-keyed conversions of the same strings are safe by construction: (1) homophone resolution by construction — 言った takes person+に, never bare place/event noun, so place+いった is unambiguously 行った; (2) keyed strings disjoint from compound verbs; (3) negative forms don't contain keyed substrings. Collision enumeration probe mandatory before any new keyed conversion; compound-final nouns (ほん/くつ) remain excluded.
+
+Opened this arc: 移動(渋谷/温泉/初詣/会社/学校/買い物/スーパー/コンビニ+いった)、買い物(服/鞄/チケット+かった)、道具(パソコン/スマホ+つかった)、 visitor(がきた)、seasonal(初夢/年賀状/福袋/おせち/お雑煮)、mail(メール/手紙/おくった)、帰宅(うち/いえ/じっか+かえった)、症状(せきでた/ねつでた)、病院(びょういんいった)。
+
+Key lessons:
+- conversion ordering: upstream canonicalize conversions consume hh forms before keyed rules run — key on the post-conversion mixed-script state (初詣いった not はつもうでいった)
+- 頭痛かった junk: pain wave converted to invalid inflection — canonical parity means converging to the kanji form (頭が痛かった), not a hybrid
+- pin migration waves: 8 pins migrated this arc, all verified improvements (lesson 29)
+
+battery431-432 green-equivalent, bools 2572+env-baseline. hh write acceptance ~20/20 realistic mix. Remaining documented: query-side hh drop-wo verification deep arc, suru-noun cross-script parity, counter family objectless (にほんのんだ), leading-は strip machinery root.

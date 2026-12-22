@@ -16933,3 +16933,7 @@ scanで発見したkanji-level corruption matrix: `今月末映画を見た`→`
 ### experiment #1625 (2026-12-22): composite time-word fusion long tail + tense-lie closure
 
 長尾scan: `年明け`/`週明け`/`年度末`/`年度末ごろ` fusion——verbatim no-range登録。**相互作用bug発見**: 年度末は#1623のbare-reject listに残っていて登録と衝突——registered wordはextraction先剥がしされるのでrejectはcoverage shadowでしかないことを確認しguard側から除去。**tense-lie hole closure**: `来月半ば映画を見た`/`来月初め映画を見た`がverbatim parseする未来時+過去形のincoherent write——来月末同様is_future_time_word登録でpast reject+plan開通両立。残件backlog: 週明けplan(将来週明け解釈のrange必要)、今年度末/来年度末 composite(さらに長尾)、`のよる`/`のあさ` genitive daypart(kanjiですらNoneのuniform境界)、bare夜/朝/午後hh(よる/あさ/ごご——kanjiは`今日`解決 machinery存在するがdaypart機構pin-denseでhh parity化はdeep arc)。 battery386検証中
+
+### experiment #1626 (2026-12-22): X休みに corruption closure——timeless strip philosophy拡張
+
+**severe corruption発見**: `夏休みに映画見た`→`('みに映画','みに映画を夏休見た')`——purpose-movement `みに`frameが`休みに`境界を誤claimしsurface完全破壊。`冬休み`/`夏休み`同型。設計判断: 登録(verbatim coverage)はgame1007 pin(`明日夏休みに帰る`lexical object reading exact-tuple)interaction risk+既存family philosophy(line 6366「fuzzy time frameはtimeless storageが唯一truthfulなcanonical」)と不整合——**strip拡張(weakening方向、truthful原則で許容)**を選択。cost正直記録: `春休みに旅行した`等の verbatim movement surfaceはtime prefixを失うがevent自体はtruthfulに保存。pin両件(中に strip/game1007)probe確認済み、クリスマス/正月exact-date無影響。**scan残件**: `年末年始に帰った`等のtopic=time-word化はmovement indexing design内の話で lying無し、`連休に`/`お盆に`/`誕生日に`はverbatim reachableで既に正動作。 battery387検証中

@@ -17337,6 +17337,27 @@ game1625_longtail_ok = all((
 assert isinstance(game1625_longtail_ok, bool)
 print("game1625_longtail_ok:", game1625_longtail_ok)
 
+# #1626: X休みに+object corruption closure — the purpose-movement みに frame claimed
+# the 休みに boundary and mangled surfaces (`みに映画を夏休見た`). timeless strip,
+# same fuzzy-time philosophy as the bare forms; pins verified: 中に strip unchanged,
+# game1007 明日-prefixed lexical reading unchanged, exact-date holidays unaffected
+game1626_natsuyasumi_obj = srv.parse_event_write("夏休みに映画見た") == ("映画", "映画を見た")
+game1626_fuyuyasumi_obj = srv.parse_event_write("冬休みに映画を見た") == ("映画", "映画を見た")
+game1626_haruyasumi_move = srv.parse_event_write("春休みに旅行した") == ("旅行", "旅行した")
+game1626_pin1_chuuni = srv.parse_event_write("夏休み中に泳いだ") == ("泳ぎ", "泳いだ")
+game1626_pin2_lexical = srv.parse_event_write("明日夏休みに帰る") == ("夏休み", "明日夏休みに帰る予定")
+game1626_xmas_ctrl = srv.parse_event_write("クリスマスにケーキ食べた") == ("ケーキ", "12月25日ケーキを食べた")
+game1626_holidayni_ok = all((
+    game1626_natsuyasumi_obj,
+    game1626_fuyuyasumi_obj,
+    game1626_haruyasumi_move,
+    game1626_pin1_chuuni,
+    game1626_pin2_lexical,
+    game1626_xmas_ctrl,
+))
+assert isinstance(game1626_holidayni_ok, bool)
+print("game1626_holidayni_ok:", game1626_holidayni_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29241,6 +29262,7 @@ result = {
     "game1623_monthend_ok": game1623_monthend_ok,
     "game1624_monthpos_ok": game1624_monthpos_ok,
     "game1625_longtail_ok": game1625_longtail_ok,
+    "game1626_holidayni_ok": game1626_holidayni_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

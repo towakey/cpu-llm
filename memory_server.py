@@ -6370,6 +6370,12 @@ def _parse_event_write_impl(content):
     bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|年末年始|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末(?!年始)|お盆|GW)(?P<hwmid>中に|中)?(?![に、は])", normalized)
     if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized):
         normalized = normalized[bare_holiday.end():]
+    # に-marked school-holiday forms (`夏休みに映画見た`): the purpose-movement みに frame
+    # claims the 休みに boundary and mangles the surface (`みに映画を夏休見た`) — write-ack
+    # lying. same fuzzy-time timeless-strip philosophy as the bare forms above
+    holiday_ni = re.match(r"^(?:夏休み|冬休み|春休み)に", normalized)
+    if holiday_ni and not re.match(EVENT_TIME_PATTERN, normalized):
+        normalized = normalized[holiday_ni.end():]
     # measurement write (`昨日体重59kgだった`): the quantity must stay in the surface — it IS
     # the data — but fusing it into the topic (`体重59kg`) makes the memory unreachable from
     # every `体重` query. index under the measurement noun, keep the value in the event

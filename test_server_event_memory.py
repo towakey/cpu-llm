@@ -17989,6 +17989,15 @@ game1693_collision_ok = all((game1693_omatsuri, game1693_tsuri_ctrl, game1693_dr
 assert isinstance(game1693_collision_ok, bool)
 print("game1693_collision_ok:", game1693_collision_ok)
 
+# #1694: december-seasonal keying (kotatsu/ski/skate/nengajo/toshikoshi)
+game1694_kotatsu = srv.parse_event_write("きのうこたつだした") == ("こたつ", "昨日こたつを出した")
+game1694_ski = srv.parse_event_write("きのうすきーいった") == ("スキー", "昨日スキーに行った")
+game1694_nengajo = srv.parse_event_write("きのうねんがじょうとどいた") == ("年賀状", "昨日年賀状が届いた")
+game1694_toshikoshi = srv.parse_event_write("きのうとしこしそばたべた") == ("年越しそば", "昨日年越しそばを食べた")
+game1694_seasonal_ok = all((game1694_kotatsu, game1694_ski, game1694_nengajo, game1694_toshikoshi))
+assert isinstance(game1694_seasonal_ok, bool)
+print("game1694_seasonal_ok:", game1694_seasonal_ok)
+
 
 
 
@@ -29970,6 +29979,7 @@ result = {
         "game1691_dayeval_ok": game1691_dayeval_ok,
         "game1692_eval_ok": game1692_eval_ok,
         "game1693_collision_ok": game1693_collision_ok,
+        "game1694_seasonal_ok": game1694_seasonal_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

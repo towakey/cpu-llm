@@ -17230,3 +17230,7 @@ scan発見のsevere corruption:
 2. `どらむたたいた`→`どらむたを炊いた`junk——`たたいた`内の`たいた`部分文字列にrice conversion発火
 
 対処はlonger-first ordering(えほん/ほん precedent)だが**配置は衝突conversionより前必須**——初版はleisure loop後で無効だった ordering教訓。はなび/はなみ seasonal keyingも開通
+
+### experiment #1694 (2026-12-22): december-seasonal keying batch
+
+こたつだした junk topic closure+スキー/スケート/年賀状到達/年越しそば開通——12月末実用入力群。negative形安全性検証済み

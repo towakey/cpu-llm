@@ -5999,6 +5999,18 @@ def parse_event_write(content):
     content = content.replace("はなびをみた", "花火を見た")
     content = content.replace("はなみいった", "花見に行った")
     content = content.replace("はなみにいった", "花見に行った")
+    # #1694: december-seasonal residuals — kotatsu junk topic closure + winter activities.
+    # full-string keyed, no compound-verb/negative collisions (enumerated)
+    content = content.replace("こたつだした", "こたつを出した")
+    content = content.replace("こたつをだした", "こたつを出した")
+    content = content.replace("すきーいった", "スキーに行った")
+    content = content.replace("すきーにいった", "スキーに行った")
+    content = content.replace("すけーといった", "スケートに行った")
+    content = content.replace("すけーとにいった", "スケートに行った")
+    content = content.replace("ねんがじょうとどいた", "年賀状が届いた")
+    content = content.replace("ねんがじょうがとどいた", "年賀状が届いた")
+    content = content.replace("としこしそばをたべた", "年越しそばを食べた")
+    content = content.replace("としこしそばたべた", "年越しそばを食べた")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

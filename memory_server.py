@@ -5986,6 +5986,19 @@ def parse_event_write(content):
     # boundary, but place/event-noun+いった is unambiguous: 言った takes person+に,
     # never a bare place/event noun — the noun keying resolves the homophone by
     # construction. high-frequency leisure movement logging family
+    # #1693: longer-first collision protections — keyed conversions can substring-collide
+    # inside longer nouns (まつり ends in つり; たたいた contains たいた). these must fire
+    # BEFORE the colliding conversion loops below or the short key hits first
+    content = content.replace("おまつりいった", "お祭りに行った")
+    content = content.replace("おまつりにいった", "お祭りに行った")
+    content = content.replace("まつりいった", "祭りに行った")
+    content = content.replace("まつりにいった", "祭りに行った")
+    content = content.replace("どらむたたいた", "ドラムを叩いた")
+    content = content.replace("どらむをたたいた", "ドラムを叩いた")
+    content = content.replace("はなびみた", "花火を見た")
+    content = content.replace("はなびをみた", "花火を見た")
+    content = content.replace("はなみいった", "花見に行った")
+    content = content.replace("はなみにいった", "花見に行った")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

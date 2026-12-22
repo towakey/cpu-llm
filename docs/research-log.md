@@ -17222,3 +17222,11 @@ movement訂正のhh/kanji分化を精密特定: `いや、学校に行った`(ka
 ### experiment #1692 partial negative result (2026-12-22): eval-adjective conversion selective revert
 
 `おもしろかった`conversion追加は**honest-Noneをjunk-writeに悪化**させると判明しrevert——eval-frameはhh topicをcanonicalizeせず、`えいが`のが-final名詞がparticle境界誤parseされtopic`えい`junk化(write-ack lying)。conversionがframe到達を可能にした瞬間にframe側の非対応が露出する構造。**教訓: conversion追加は受け手frameのhh対応を先にprobeせよ——frame未対応ならconversionは悪化要因**。`たいへんだった`のみ採用(しごと/てんき等の支配的topicはが-boundary非該当で正解動作確認)。eval-frame hh parityはdeep arc backlogへ
+
+### experiment #1693 (2026-12-22): longer-first collision protections——production corruption 2件closure
+
+scan発見のsevere corruption:
+1. `おまつりいった`→`おま釣りに行った`nonsense——**keyed conversion自身が衝突持ち**だった事例: `まつり`が`つり`で終わるため`つりいった`keyed conversionが祭り入力を蚕食。compound-final衝突(ほん/くつ除外class)がkeyed名詞同士で発生する実例——**keyed conversionの衝突enumerationは「他のkeyed名詞との終端一致」も含めよ**
+2. `どらむたたいた`→`どらむたを炊いた`junk——`たたいた`内の`たいた`部分文字列にrice conversion発火
+
+対処はlonger-first ordering(えほん/ほん precedent)だが**配置は衝突conversionより前必須**——初版はleisure loop後で無効だった ordering教訓。はなび/はなみ seasonal keyingも開通

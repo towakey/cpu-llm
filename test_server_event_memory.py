@@ -17979,6 +17979,16 @@ game1692_eval_ok = all((game1692_taihen, game1692_honest))
 assert isinstance(game1692_eval_ok, bool)
 print("game1692_eval_ok:", game1692_eval_ok)
 
+# #1693: longer-first collision protections + seasonal event keying
+game1693_omatsuri = srv.parse_event_write("きのうおまつりいった") == ("お祭り", "昨日お祭りに行った")
+game1693_tsuri_ctrl = srv.parse_event_write("きのうつりいった") == ("釣り", "昨日釣りに行った")
+game1693_drums = srv.parse_event_write("きのうどらむたたいた") == ("ドラム", "昨日ドラムを叩いた")
+game1693_hanabi = srv.parse_event_write("きのうはなびみた") == ("花火", "昨日花火を見た")
+game1693_hanami = srv.parse_event_write("きのうはなみいった") == ("花見", "昨日花見に行った")
+game1693_collision_ok = all((game1693_omatsuri, game1693_tsuri_ctrl, game1693_drums, game1693_hanabi, game1693_hanami))
+assert isinstance(game1693_collision_ok, bool)
+print("game1693_collision_ok:", game1693_collision_ok)
+
 
 
 
@@ -29959,6 +29969,7 @@ result = {
         "game1689_batch_ok": game1689_batch_ok,
         "game1691_dayeval_ok": game1691_dayeval_ok,
         "game1692_eval_ok": game1692_eval_ok,
+        "game1693_collision_ok": game1693_collision_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

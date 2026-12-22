@@ -17700,3 +17700,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **uniform boundary**: でんちかえたは両script None。
 
 **検証**: iso1757 false 5=baseline、さらに非corruption fixture込み。
+
+## #1758: errand destinations — 郵便局/市役所/本屋/薬屋/電気屋
+
+**発見**: 用事vein scan——2/10でdestination coverage gap。ゆうびんきょくはlongstanding documented gapだったものをclosure。いせかえた/くつかえたは替/変/換曖昧+頻度marginalで除外、がそすたは略語で除外。
+
+**実装**: leisure loop tuple拡張——suffix関係なしのfull-word unambiguous key。
+
+**検証**: iso1758 false 5=baseline、全形kanji baseline完全一致。

@@ -18414,6 +18414,11 @@ game1757_sarani_safe = "皿に" not in srv.canonicalize_hh_event_input("きの�
 game1757_ok = all((game1757_futon, game1757_sara, game1757_sarani_safe))
 assert isinstance(game1757_ok, bool)
 print("game1757_household_ok:", game1757_ok)
+game1758_yubinkyoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆうびんきょくいった")) == ("郵便局", "昨日郵便局に行った")
+game1758_honya = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんやいった")) == ("本屋", "昨日本屋に行った")
+game1758_ok = all((game1758_yubinkyoku, game1758_honya))
+assert isinstance(game1758_ok, bool)
+print("game1758_errand_ok:", game1758_ok)
 
 
 
@@ -30458,6 +30463,7 @@ result = {
     "game1755_travel_ok": game1755_ok,
     "game1756_weather_ok": game1756_ok,
     "game1757_household_ok": game1757_ok,
+    "game1758_errand_ok": game1758_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

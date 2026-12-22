@@ -17314,3 +17314,9 @@ e2e検証(iso): `ふく/とうきょう/なべの経験は？`全てecho化、ka
 ### scan note (2026-12-22): verb-form query rewrite——negative result正直記録
 
 hh verb-form query(`しゃしんとった？`)closureをcount-infix precedent(write parser経由rewrite)で試みたが**構造的に不完全と判明し全revert**。発見した2層整合性問題: yes/no queryの検証は①topic extraction(parse_experience_casual_query)と②date filtering(parse_positive_casual_event_query——**original text `c`に対して動作**)の2層で構成。①のみcanonicalizeするとtopic lookupは開通するがdate filterがhh動詞をparseできずfilter不発——`おとといしゃしんとった？`が昨日memoryをechoする**misleading echo lying化**(wrong-date echo)。time保存reconstructionでも②層はoriginal textを見るため回避不能。本質解はmemory lesson 63の通りdispatcher最上流のuniform conversion(`c`自体のcanonical化)だが、wh/fact/plan全query typeへの影響面が広くpin-dense——deep arc帰属を維持。kanji baseline(`おととい写真を撮った？`正しくdenial)は不変を確認
+
+### scan note (2026-12-22): time-of-day hh fusion + kanji silent-loss——design arc帰属
+
+realistic simulationで`よるなべたべた`→topic`よる鍋`junk fusion発見(write-ack lying class——query `なべたべた？`がmiss)。体系scan: hh time-of-day語(あさ/ひる/よる/ゆうがた)は全てtopic融合し、kanji(朝/昼/夜)は**silent dropで今日付き格納**(time-of-day情報損失は両script共通の設計gap)。meal compound(昼ご飯/夕飯/昼食)は正当なcompound noun parseで問題なし
+
+closureがdesign arc級の理由: ①kanji側も情報損失しておりhh parity修正だけでは不十分——truthful designはsurfaceにtime-of-day保持が必要で両scriptの機構拡張②daypart領域は昼寝/夜更かしcompound guard群が既存のpin-dense地帯③pre-pass conversion(よる→夜)はindiscriminate substring replaceのため語内衝突リスク。記録のみでclosure deferred

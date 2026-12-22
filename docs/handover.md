@@ -3,7 +3,21 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1671)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## arc: query-verification parity breakthrough(#1699-#1708、2026-12-22深夜)——最新
+## arc: hh parity comprehensive closure(#1717-#1725、2026-12-22午後)——最新
+
+**deep arc closure確定**: #1717 uniform canonicalization(conversion pre-passを`canonicalize_hh_event_input`に抽出しmessage loop最上流に適用)により、2層整合性問題は構造消滅。以降のwaveでdocumented deep residualが次々cheapに解けた:
+
+- #1722/#1723: verb-form query parity(`えいがみる？`/`しんねんかいいく？`false denial)——keyed conversionのみでclosure。教訓: canonical formさえ生成できれば下流machineryは無料で動く
+- #1724: hh object correction substitution complete——`いや、ほんよんだ`のcoexistence化解消、orig正直denial+date transfer compose
+- #1725: experience-pattern(`なべのけいけんは？`)+count-infix(`なべなんかいたべた？`)
+- #1718: cancellation paradox——`latest_user_memory_text`がraw messageから独立抽出する並行path。**content抽出siteは複数存在し、uniform化は各site個別監査が必要**
+- #1719/#1720: compound-final collision guards(ばんごはん/えほん)+年末季節語彙wave
+
+**残residual(明確化済み)**: hh cancellation系のack生成のみneural garbage——executeは全て正解。byte-identical canonicalでもresponse生成段でraw参照する経路が残存(no-plan時はkanji/hh同一honest-unknownと確認——分岐はmemory状態依存の深い経路)。time-of-day fusion design arc、te-chain fusion、objectless counter familyは従前通り。
+
+Performance: canonicalize ~0.07ms(conversion層厚化後も無視できる級)、parse composite 2.5ms——CPU実用性維持。mass acceptance 20/20 regression zero。bools 2607。
+
+## arc: query-verification parity breakthrough(#1699-#1708、2026-12-22深夜)
 
 **documented "deep arc"の大部分がshallow parity gapだったことが確定**——hh query verification spaceが実質closure:
 - #1704/#1705 EVENT_TOPIC_ORTHOGRAPHY table sync wave(55+語彙)——table syncのみで8/10の失敗query開通

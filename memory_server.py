@@ -2116,6 +2116,14 @@ def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
     if topic in EVENT_TOPIC_ORTHOGRAPHY:
         topic = EVENT_TOPIC_ORTHOGRAPHY[topic]
+    # hh te-chain fusion guard (`なべたべてふろはいった` → junk topic `なべたべて風呂`): te-form
+    # conjoined inputs are design honest-None, but movement-type frames fuse the chain into
+    # the topic — write-ack lying since no natural query reaches it. real object nouns
+    # essentially never embed an hh te-form verb mid-word; kanji inputs are saved by
+    # を-anchored segmentation. NOTE: frames that skip this validator (行った movement)
+    # still fuse — residual documented in research-log #1714
+    if re.search(r"(?:たべて|のんで|よんで|みて|きいて|およいで|あそんで|うたって|つくって|かって|はしって|あるいて)", topic):
+        return None
     if not topic or topic == "ん" or invalid_ni_initial_topic(topic):
         return None
     # companion-particle fusion (`昨日母とやり直した` → topic `母と` + nonsense surface

@@ -18140,6 +18140,14 @@ assert isinstance(game1712_ok, bool) and isinstance(game1713_ok, bool)
 print("game1712_lifeevent_ok:", game1712_ok)
 print("game1713_household_ok:", game1713_ok)
 
+# #1714: hh te-chain fusion guard — conjoined inputs must honestly reject, not junk-write
+game1714_chain_reject = srv.parse_event_write("きのうなべたべてふろはいった") is None
+game1714_fragment_reject = srv.parse_event_write("たべてふろはいった") is None
+game1714_normal_intact = srv.parse_event_write("きのうなべたべた") == ("鍋", "昨日鍋を食べた")
+game1714_ok = all((game1714_chain_reject, game1714_fragment_reject, game1714_normal_intact))
+assert isinstance(game1714_ok, bool)
+print("game1714 techain_guard_ok:", game1714_ok)
+
 
 
 
@@ -30140,6 +30148,7 @@ result = {
         "game1711_volunteer_watch_ok": game1711_ok,
         "game1712_lifeevent_ok": game1712_ok,
         "game1713_household_ok": game1713_ok,
+        "game1714_techain_guard_ok": game1714_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

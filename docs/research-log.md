@@ -17340,3 +17340,9 @@ ordering教訓の再確認: `のりおくれた`keyed conversionは初版不発�
 ### experiment #1712-#1713 (2026-12-22): life-event + household residuals closure
 
 mass-scan第2-3波の残件closure: life-event(恋人/彼女/彼氏できた/告白/試合/大会/くじ/道迷い/ガチャ)+household(風呂沸いた/早寝/おもちつき/しめ飾り/遊び/お茶淹れ)——全てkeyed conversion既定patternで開通。junk 0継続確認——残件は全てhonest-None vocabulary coverageでcorruption枯渇状態維持。`ねことあそんだ`topic`遊び`はkanjiとuniformの正規design(parity確認)
+
+### experiment #1714 (2026-12-22): hh te-chain fusion guard——partial closure正直記録
+
+`きのうなべたべてふろはいった`→topic`なべたべて風呂`junk(write-ack lying——te-form conjoined inputsはdesign honest-Noneのはずがframeが融合)。canonical_event_topicにhh te-form含有topic reject guard追加——validator経由frame(入った系)はclosure。control検証: 通常write/手紙/味噌汁等無影響
+
+**partial closure正直記録**: `あさごはんたべてがっこういった`(行ったmovement frame)はvalidator非経由で残余——frame個別validationの統合はpin-dense(te-chain pinned behavior混在——kanji `鍋を食べて風呂に入った`はを-anchored segmentationで救済される設計)でdeep residual帰属

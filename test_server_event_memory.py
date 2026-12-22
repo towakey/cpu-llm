@@ -18365,6 +18365,11 @@ game1748_sugu = srv.parse_event_write("昨日すぐ帰った")[1] == "昨日帰�
 game1748_ok = all((game1748_massugu, game1748_sugu))
 assert isinstance(game1748_ok, bool)
 print("game1748_massugu_sugu_ok:", game1748_ok)
+game1749_hanbun = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはんぶんたべた")) == ("半分", "昨日半分を食べた")
+game1749_zenbu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぜんぶたべた")) == ("全部", "昨日全部を食べた")
+game1749_ok = all((game1749_hanbun, game1749_zenbu))
+assert isinstance(game1749_ok, bool)
+print("game1749_quantity_noun_ok:", game1749_ok)
 
 
 
@@ -30400,6 +30405,7 @@ result = {
     "game1746_negative_verb_hh_ok": game1746_ok,
     "game1747_wasureta_family_ok": game1747_ok,
     "game1748_massugu_sugu_ok": game1748_ok,
+    "game1749_quantity_noun_ok": game1749_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17616,3 +17616,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **tradeoff正直記録**: `やっぱりすぐ帰った`のstripは不発化(honest residual、corruption方向ではない)。まっすぐの頻度が圧倒的に高いため正当な交換。`まっすぐを泳いだ`のを-insertion mutation残存(意味保持、marginal)——documented。hh`まっすぐかえった`はNone維持(bare かえった conversionは衝突リスクでdefer)。
 
 **collision enumeration教訓**: substring strip機構のguardは「そのsubstringを含む高頻度語」のenumeration必須——すぐりのみのguardは頻度無視の不完全enumerationだった。
+
+## #1749: quantity noun hh parity — はんぶん strip corruption + ぜんぶ unification
+
+**発見**: substring strip監査派生——`はんぶんたべた`がleading-は strip誤認でjunk topic`んぶん`+surface mutation(write-ack lying)。kanji`半分`はnative parseでparity gap。`ぜんぶ`はverbatim honest storageだがkanji入力`全部`とのcross-script echo一貫性のため統合変換。
+
+**実装**: はんぶん→半分、ぜんぶ→全部 keyed conversion、両語unambiguous。
+
+**選別メモ**: ちょっと/すこし/もりもり/あまり/ぜんぜん+verbは両script Noneまたはadverb strip仕様内——uniform boundaryでscope外。
+
+**検証**: iso1749 false 5=baseline、両形kanji baseline parse完全一致。

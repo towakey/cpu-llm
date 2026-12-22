@@ -6751,6 +6751,12 @@ def canonicalize_hh_event_input(content):
                           ("けいたい", "携帯"), ("すまほ", "スマホ"), ("べんとう", "弁当")):
         content = content.replace(w_hh + "をわすれた", w_kanji + "を忘れた")
         content = content.replace(w_hh + "わすれた", w_kanji + "を忘れた")
+    # #1749: quantity noun hh parity — はんぶん hit leading-は strip misrecognition
+    # (junk topic んぶん surface mutation write-ack lying; kanji 半分 parses natively).
+    # ぜんぶ stored verbatim honest but conversion unifies cross-script echo with the
+    # 全部 kanji input form. both unambiguous readings
+    content = content.replace("はんぶん", "半分")
+    content = content.replace("ぜんぶ", "全部")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

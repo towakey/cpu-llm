@@ -17292,3 +17292,11 @@ verb-form residualの精密測定: `ちけっとをかった？`(wo-marked)は�
 ### experiment #1706-#1707 (2026-12-22): karaoke + hashi + body-part pain parity closure
 
 body-part pain hh/kanji parity closure——kanjiは全部位両tense開通していたがhhは#1645-wave subsetのみ。9部位追加(腰/肩/膝/足/手/指/目/耳/喉)でparity。`きのう+present`は意味的incoherentで正しくrejectされることを確認(timelessは今日auto-addで正解)
+
+### scan note (2026-12-22): recall-path hh canonicalization——negative result正直記録
+
+`ふくの経験は？`が既存memory(服)をmissしmisleading denial——kanji controlは正しくrecall。topic extraction層へのcanonical_event_topic適用を試みたが**到達しない**——hh queryは別経路を通りresponse formatも異なる(memory lesson line 63の多層構造が正確に該当)。inventory query(`なにかった？`)は正しく機能するため実害は限定的——per-topic recall hhは真のdeep residualとして維持
+
+### pin migration (experiment #1707 followup): game1662_nodo
+
+`のどいたい`のpin `喉痛い`はbare-X-痛い形の生surface——#1707 parity waveで`喉が痛い`(が-variantと一致、文法正規)にcanonical migration。lesson 29検証済み改善としてfixture更新

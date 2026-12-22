@@ -17392,3 +17392,9 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **#1721**: `あしたしんねんかいいくよてい`/`しょうがつにはつもうでにいくよてい`等のmovement plan hh入力開通——新年会シーズン直撃。upstream-conversion ordering教訓4件目発生(初詣が先にkanji化しhh key不発)——post-conversion keying運用で解決。
 
 **#1722**: **verb-form query parity gap closure**——kanji `新年会に行く？`はverifyされるのにhh `しんねんかいいく？`はfalse denialしていたparity gapをbare-verb keyed conversionでclosure。documented deep residualの一部がcheap keyed methodで解けた実例。longer-first ordering必須(いくよていがいくをprefix含有)。e2e検証: hh verify echo開通+absent正直denial維持。pin #181整合: bare辞書形writeは引き続きhonest reject(kanji同一待遇)。
+
+## #1723: bare-verb object query parity closure — えいがみる？ deep residual解消
+
+**documented deep residual closure**: `えいがみる？`はpin-dense deep arcと記録されていたが、movement(#1722)と同じcheap keyed methodで解けた。えいが/なべ/ごはん/すし/みず/おちゃ/ほん/まんが×みる/たべる/のむ/よむ。ordering: plan wave上流のため`みるよてい`は先に消費される。compound guard同梱(えほん/meal compounds)。e2e検証: hh plan verify echo開通+absent正直denial維持。
+
+**教訓更新**: 「deep arc/pin-dense」見積もりはkeyed conversion methodの適用可能性を再検討すべき——uniform canonicalize(#1717)が下地にあると、canonical formさえ生成できれば下流machineryは無料で動く。

@@ -18210,6 +18210,13 @@ game1722_past_safe = srv.canonicalize_hh_event_input("きのうしんねんか�
 game1722_ok = all((game1722_bare_query, game1722_plan_first, game1722_past_safe))
 assert isinstance(game1722_ok, bool)
 print("game1722_bare_query_ok:", game1722_ok)
+game1723_eiga_bare = srv.canonicalize_hh_event_input("えいがみる？") == "映画を見る？"
+game1723_plan_first = srv.canonicalize_hh_event_input("あしたえいがみるよてい") == "あした映画を見る予定"
+game1723_neg_safe = srv.canonicalize_hh_event_input("えいがみない") == "映画を見ない"
+game1723_ehon_guard = srv.canonicalize_hh_event_input("えほんよむ？") == "絵本を読む？"
+game1723_ok = all((game1723_eiga_bare, game1723_plan_first, game1723_neg_safe, game1723_ehon_guard))
+assert isinstance(game1723_ok, bool)
+print("game1723_bare_object_query_ok:", game1723_ok)
 
 
 
@@ -30220,6 +30227,7 @@ result = {
         "game1720_newyear_vocab_ok": game1720_ok,
         "game1721_movement_plan_ok": game1721_ok,
         "game1722_bare_query_ok": game1722_ok,
+        "game1723_bare_object_query_ok": game1723_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

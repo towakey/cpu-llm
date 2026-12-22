@@ -17330,3 +17330,9 @@ closureがdesign arc級の理由: ①kanji側も情報損失しておりhh parit
 ### experiment #1710 (2026-12-22): service/leisure destination wave
 
 mass-acceptance拡張scan(12/20 ok、残り全てhonest-None、junk 0)で残存coverage特定——サービス/レジャーdestination(カフェ/居酒屋/歯医者/美容院/ショッピングモール)+いった keyed conversionで開通。same-patch table sync運用(rule遵守)でquery parity付随。`ついったーにかいた`/`れぽーとかいた`は書/描homophone documented exclusion、`かいぎでた`は出た意味曖昧(attend/symptom)で skip——honest-None維持が正解
+
+### experiment #1711 (2026-12-22): volunteer あした-collision + watch-purpose movement closure
+
+mass-scan第2波でsevere corruption発見closure: ①`きのうぼらんてぃあした`→topic`きのうぼらんてぃ`+nonsense surface`明日きのうぼらんてぃだ`——**語内のあしたが時間語としてrip outされるsubstring collision class**(ぼらんてぃあ+した——あした含有)。pre-pass keyed conversionはtime extractionより前にfireするため根治②`えいがみにいった`→topic`行き`junk(write-ack lying)——watch-purpose movement 9語彙keyed conversionでclosure
+
+ordering教訓の再確認: `のりおくれた`keyed conversionは初版不発——**upstream `おくれた`→`遅れた`変換(line 5944)が先にfireしkeyが永久不一致**。post-conversion state keying(`でんしゃにのり遅れた`)で修正——初詣いった(#1685)と同じlessonの3例目。新規keyed conversionはupstream conversion適用後の文字列でkeyする運用を再確認

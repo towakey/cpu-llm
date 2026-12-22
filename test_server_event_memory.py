@@ -18120,6 +18120,14 @@ game1710_ok = all((game1710_cafe, game1710_izakaya, game1710_haisha))
 assert isinstance(game1710_ok, bool)
 print("game1710_dest_ok:", game1710_ok)
 
+# #1711: volunteer あした-collision + watch-purpose movement + noriokureta
+game1711_volunteer = srv.parse_event_write("きのうぼらんてぃあした") == ("ボランティア", "昨日ボランティアした")
+game1711_watch = srv.parse_event_write("えいがみにいった") == ("映画", "映画を見に行った")
+game1711_hanabi = srv.parse_event_write("はなびみにいった") == ("花火", "花火を見に行った")
+game1711_ok = all((game1711_volunteer, game1711_watch, game1711_hanabi))
+assert isinstance(game1711_ok, bool)
+print("game1711_volunteer_watch_ok:", game1711_ok)
+
 
 
 
@@ -30117,6 +30125,7 @@ result = {
         "game1708_recall_canon_ok": game1708_recall_canon_ok,
         "game1709_yasumu_plan_ok": game1709_ok,
         "game1710_dest_ok": game1710_ok,
+        "game1711_volunteer_watch_ok": game1711_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

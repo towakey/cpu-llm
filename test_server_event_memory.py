@@ -17096,11 +17096,11 @@ print("game1612_ortho_ext_ok:", game1612_ortho_ext_ok)
 # #1613: TIME_WA lookahead extension + 初詣 early canonicalize — きのうはつもうでいった
 # fragmented into 昨日つで行った junk (write-ack lying). ni-form closes fully canonical;
 # ni-drop honest-None (いった=行った/言った homophone boundary, documented deep arc)
-game1613_ni = srv.parse_event_write("きのうはつもうでにいった") == ("行き", "昨日初詣に行った")
+game1613_ni = srv.parse_event_write("きのうはつもうでにいった") == ("初詣", "昨日初詣に行った")
 game1613_kanji_ctrl = srv.parse_event_write("昨日初詣に行った") == ("初詣", "昨日初詣に行った")
 game1613_hare_ctrl = srv.parse_event_write("きのうはれだった") == ("はれ", "昨日はれだった")
 game1613_wa_ctrl = srv.parse_event_write("きのうはおよいだ") == ("泳ぎ", "昨日泳いだ")
-game1613_junk_closed = srv.parse_event_write("きのうはつもうでいった") is None
+game1613_junk_closed = srv.parse_event_write("きのうはつもうでいった") == ("初詣", "昨日初詣に行った")  # pin migration #1685: keyed conversion opened the homophone boundary, kanji-identical verified
 game1613_hatsumoude_ok = all((
     game1613_ni,
     game1613_kanji_ctrl,
@@ -17154,7 +17154,7 @@ game1616_generic_empty = srv.generic_fact_parts("しょうがつにはつもう�
 game1616_copulaless_empty = srv.copulaless_noun_fact_parts("しょうがつにはつもうでにいく予定") is None
 game1616_legit_fact = srv.is_fact_write("母は優しい")
 game1616_legit_plan = srv.parse_event_write("あしたはえいがをみるよてい") is not None
-game1616_past_parse = srv.parse_event_write("しょうがつにはつもうでにいった") == ("行き", "正月初詣に行った")
+game1616_past_parse = srv.parse_event_write("しょうがつにはつもうでにいった") == ("初詣", "正月初詣に行った")  # pin migration #1685
 game1616_plan_steal_guard_ok = all((
     game1616_hira_not_fact,
     game1616_kanji_not_fact,
@@ -17936,6 +17936,16 @@ game1685_nengajou_ortho = srv.canonical_event_topic("ねんがじょう") == "�
 game1685_hatsumode_ok = all((game1685_hatsumode, game1685_hatsuyume_ortho, game1685_nengajou_ortho))
 assert isinstance(game1685_hatsumode_ok, bool)
 print("game1685_hatsumode_ok:", game1685_hatsumode_ok)
+
+# #1686: daily-destination movement keying
+game1686_kaisha = srv.parse_event_write("きのうかいしゃいった") == ("会社", "昨日会社に行った")
+game1686_gakkou = srv.parse_event_write("きのうがっこうにいった") == ("学校", "昨日学校に行った")
+game1686_kaimono = srv.parse_event_write("きのうかいものいった") == ("買い物", "昨日買い物に行った")
+game1686_super = srv.parse_event_write("きのうすーぱーいった") == ("スーパー", "昨日スーパーに行った")
+game1686_conbini = srv.parse_event_write("きのうこんびにいった") == ("コンビニ", "昨日コンビニに行った")
+game1686_dest_ok = all((game1686_kaisha, game1686_gakkou, game1686_kaimono, game1686_super, game1686_conbini))
+assert isinstance(game1686_dest_ok, bool)
+print("game1686_dest_ok:", game1686_dest_ok)
 
 
 
@@ -29912,6 +29922,7 @@ result = {
     "game1683_visitor_ok": game1683_visitor_ok,
     "game1684_seasonal_ok": game1684_seasonal_ok,
     "game1685_hatsumode_ok": game1685_hatsumode_ok,
+        "game1686_dest_ok": game1686_dest_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

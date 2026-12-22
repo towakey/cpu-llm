@@ -17193,3 +17193,9 @@ battery430が更に2件検出——keyed method開通による陳腐化pinのmig
 ### experiment #1685 (2026-12-22): hatsumode movement + seasonal orthography sync——ordering教訓
 
 `はつもうでいった`不開通の原因は**early canonicalize順序**——parse_event_write先頭の`はつもうで→初詣`変換がkeyed ruleより先に効くため、hh形のkeyed conversionは構造的に不発。実際の入力はmixed-script `初詣いった`——post-conversion state keyingで開通。**教訓: keyed conversion設計はconversion chainのorderingを考慮し、upstream変換後の中間状態でkeyingせよ**。seasonal orthography table sync(初夢/おせち/お雑煮/年賀状/福袋等8語)でobject-frame parity向上
+
+### experiment #1686-#1687 (2026-12-22): daily-destination movement keying + 頭痛conversion canonical parity
+
+- #1686: 会社/学校/買い物/スーパー/コンビニ+いった keying開通——日常destinationの最高峰頻度群。negative形安全性probe検証済み(かいしゃいかなかった非発火)
+- #1687: `あたまいたかった`→`頭痛かった`junk surface修正——頭痛は名詞で`頭痛かった`は無効活用。kanji canonical `頭が痛かった`(topic頭)へのparity収斂。pain wave conversion設計の誤りを発見・修正
+- pin migration 3件(game1613×2/game1616): 全て`行き`topic→`初詣`topic改善+homophone境界開通——pin lesson 29運用

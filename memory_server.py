@@ -6073,6 +6073,13 @@ def parse_event_write(content):
     # + いった never reads 言った — same keyed class as Xいった
     content = content.replace("初詣にいった", "初詣に行った")
     content = content.replace("初詣いった", "初詣に行った")
+    # #1686: daily-destination movement keying — 会社/学校/買い物/スーパー/コンビニ + いった
+    # is unambiguously 行った (言った takes person+に, never these bare destination nouns).
+    # keyed strings absent from compound verbs and negative forms (verified by enumeration)
+    for dest_hh, dest_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("かいもの", "買い物"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ")):
+        content = content.replace(dest_hh + "にいった", dest_kanji + "に行った")
+        content = content.replace(dest_hh + "へいった", dest_kanji + "に行った")
+        content = content.replace(dest_hh + "いった", dest_kanji + "に行った")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")
@@ -6080,7 +6087,7 @@ def parse_event_write(content):
     content = content.replace("ばいと", "バイト")
     # pain family (#1661): `おなかいたい` fragmented into nonsense `おな買いたい` — severe
     # write-ack lying. body-part phrase keying; canonical targets verified composable
-    for pain_hh, pain_kanji in (("おなかがいたかった", "お腹が痛かった"), ("おなかがいたい", "お腹が痛い"), ("おなかいたかった", "お腹が痛かった"), ("おなかいたい", "お腹が痛い"), ("あたまがいたかった", "頭痛かった"), ("あたまがいたい", "頭痛い"), ("あたまいたかった", "頭痛かった"), ("あたまいたい", "頭痛い")):
+    for pain_hh, pain_kanji in (("おなかがいたかった", "お腹が痛かった"), ("おなかがいたい", "お腹が痛い"), ("おなかいたかった", "お腹が痛かった"), ("おなかいたい", "お腹が痛い"), ("あたまがいたかった", "頭が痛かった"), ("あたまがいたい", "頭が痛い"), ("あたまいたかった", "頭が痛かった"), ("あたまいたい", "頭が痛い")):
         content = content.replace(pain_hh, pain_kanji)
     # body-part pain extension (#1662): generated forms — hh body part → kanji 痛い frames
     for pain_part_hh, pain_part_kanji in (("のど", "喉"), ("こし", "腰"), ("かた", "肩"), ("あし", "足"), ("め", "目"), ("みみ", "耳"), ("せなか", "背中"), ("むね", "胸")):
@@ -6166,7 +6173,7 @@ def parse_event_write(content):
     content = content.replace("うけました", "受けました")
     # hh body/state (#1645)
     content = content.replace("のどかわいた", "喉が乾いた")
-    content = content.replace("あたまいたかった", "頭痛かった")
+    content = content.replace("あたまいたかった", "頭が痛かった")
     content = content.replace("あたまがいたかった", "頭が痛かった")
     # hh transport (#1646): のった unambiguously 乗った — daily highest-frequency
     content = content.replace("のった", "乗った")

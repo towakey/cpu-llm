@@ -6705,6 +6705,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ぐあいがわるい", "具合が悪い")
     content = content.replace("はをぬいた", "歯を抜いた")
     content = content.replace("はがぬけた", "歯が抜けた")
+    # #1742: こまった/はっぴょう parity — kanji parses both natively. のんびりした is
+    # broken in BOTH scripts (leading-の strip, uniform corruption — documented separately,
+    # not conversion-fixable since kanji input is identical)
+    content = content.replace("はっぴょうがあった", "発表があった")
+    content = content.replace("はっぴょうした", "発表した")
+    content = content.replace("はっぴょうかい", "発表会")
+    content = content.replace("こまった", "困った")
+    content = content.replace("こまらなかった", "困らなかった")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

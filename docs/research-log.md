@@ -17552,3 +17552,11 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 **実装**: keyed conversion 6形。くしゃみ/じんましんは漢字textでも仮名表記が慣習なので名詞は変換せずverb/frameのみ。
 
 **検証**: iso1741 false 5=baseline、全形kanji baseline完全一致。運用改善記録: battery check埋め込み運用を初実行——`BC=$(ps...)`をapplyと同一exec内で実行し0確認後にapply。
+
+## scan note: のんびりした uniform corruption(両script)
+
+`きのうのんびりした`がkanji/hh両方でtopic`んびり` junk化——leading-の stripがのんびりののをparticle誤認するuniform corruption(write-ack lying class、query到達不能)。conversionでは修正不能(kanji入力が同一表面のため)。strip machineryのwhitelist/保護が必要でdocumented leading-strip multi-layer問題の同family——deep arc帰属、記録のみ。がっかりしたも両script None(uniform境界)。
+
+## #1742: こまった/はっぴょう parity closure
+
+`こまった`(kanji parses、hh None)と`はっぴょうがあった`(leading-は stripでっぴょう junk化——canonicalize先行的conversionならstrip前に漢字化できbypass可能)をkeyed conversionでclosure。はっぴょうかい/した形も。

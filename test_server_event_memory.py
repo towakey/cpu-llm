@@ -18012,6 +18012,20 @@ game1696_kaimono_plan_ok = all((game1696_plan, game1696_bare))
 assert isinstance(game1696_kaimono_plan_ok, bool)
 print("game1696_kaimono_plan_ok:", game1696_kaimono_plan_ok)
 
+# #1697/#1698: flu-season + cleaning family keying
+game1697_hanamizu = srv.parse_event_write("きのうはなみずでた") == ("鼻水", "昨日鼻水が出た")
+game1697_hakike = srv.parse_event_write("きのうはきけした") == ("吐き気", "昨日吐き気がした")
+game1697_taion = srv.parse_event_write("きのうたいおんはかった") == ("体温", "昨日体温を測った")
+game1698_mado = srv.parse_event_write("きのうまどふいた") == ("窓", "昨日窓を拭いた")
+game1698_heya = srv.parse_event_write("きのうへやかたづけた") == ("部屋", "昨日部屋を片付けた")
+game1698_toilet = srv.parse_event_write("きのうといれそうじした") == ("トイレ", "昨日トイレを掃除した")
+game1697_health_ok = all((game1697_hanamizu, game1697_hakike, game1697_taion))
+game1698_cleaning_ok = all((game1698_mado, game1698_heya, game1698_toilet))
+assert isinstance(game1697_health_ok, bool)
+assert isinstance(game1698_cleaning_ok, bool)
+print("game1697_health_ok:", game1697_health_ok)
+print("game1698_cleaning_ok:", game1698_cleaning_ok)
+
 
 
 
@@ -29996,6 +30010,8 @@ result = {
         "game1694_seasonal_ok": game1694_seasonal_ok,
         "game1695_hana_ok": game1695_hana_ok,
         "game1696_kaimono_plan_ok": game1696_kaimono_plan_ok,
+        "game1697_health_ok": game1697_health_ok,
+        "game1698_cleaning_ok": game1698_cleaning_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

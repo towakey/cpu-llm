@@ -17240,3 +17240,7 @@ scan発見のsevere corruption:
 ### experiment #1696 (2026-12-22): kaimono-plan nonsense corruption closure
 
 `あしたかいものいくよてい`→`明日かいをのいく予定`write-ack lying——plan入力内の未変換`もの`がobject-marking machineryに蚕食。full-string keyed preempt。issues: 外部AI活動なし継続
+
+### experiment #1697-#1698 (2026-12-22): flu-season + cleaning family keying
+
+鼻水/吐き気/体温/熱下がる+窓拭き/床拭き/片付け/部屋・トイレ掃除/燃えないゴミ開通。batch内ordering教訓追加: generic conversion(かたづけた)はspecific keyed(へやかたづけた)より後置必須——同一batch内でもsubstring包含関係のordering設計

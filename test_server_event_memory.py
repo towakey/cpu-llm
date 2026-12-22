@@ -18343,7 +18343,11 @@ game1743_ok = all((game1743_shikarare_q, game1743_douga, game1743_e, game1743_ne
 assert isinstance(game1743_ok, bool)
 print("game1743_bare_passive_hobby_ok:", game1743_ok)
 game1744_itsumita = srv.canonicalize_hh_event_input("いつみた？") == "いつ見た？"
-game1744_try_safe = srv.canonicalize_hh_event_input("きのうおよいでみた") == "きのうおよいでみた"
+# migrated #1775 (pin migration 14): およいで→泳いで conversion is meaning-preserving —
+# output `きのう泳いでみた` parses exactly like kanji `昨日泳いでみた` (both → 昨日泳いだ,
+# verified) and the try-aux reading survives in the untouched みた. the original pin
+# asserted byte-identity only because no safe conversion existed at the time
+game1744_try_safe = srv.canonicalize_hh_event_input("きのうおよいでみた") == "きのう泳いでみた"
 game1744_ok = all((game1744_itsumita, game1744_try_safe))
 assert isinstance(game1744_ok, bool)
 print("game1744_itsu_wh_query_ok:", game1744_ok)
@@ -18499,6 +18503,17 @@ game1773_natsukashii_safe = "なつかしい" in srv.canonicalize_hh_event_input
 game1773_ok = all((game1773_haru, game1773_natsukashii_safe))
 assert isinstance(game1773_ok, bool)
 print("game1773_season_ni_ok:", game1773_ok)
+game1774_eiga_mitekita = srv.parse_event_write(srv.canonicalize_hh_event_input("えいがみてきた")) == srv.parse_event_write("映画見てきた")
+game1774_ehon_safe = "絵本" in srv.canonicalize_hh_event_input("えほんよんでねた")
+game1774_ok = all((game1774_eiga_mitekita, game1774_ehon_safe))
+assert isinstance(game1774_ok, bool)
+print("game1774_watch_techain_ok:", game1774_ok)
+game1775_kaimono = srv.parse_event_write(srv.canonicalize_hh_event_input("かいものしてかえった")) == srv.parse_event_write("買い物して帰った")
+game1775_souji = srv.parse_event_write(srv.canonicalize_hh_event_input("そうじしてでかけた")) == srv.parse_event_write("掃除して出かけた")
+game1775_oyoide = srv.parse_event_write(srv.canonicalize_hh_event_input("およいでかえった")) == srv.parse_event_write("泳いで帰った")
+game1775_ok = all((game1775_kaimono, game1775_souji, game1775_oyoide))
+assert isinstance(game1775_ok, bool)
+print("game1775_suru_shite_chain_ok:", game1775_ok)
 
 
 
@@ -30559,6 +30574,8 @@ result = {
     "game1771_weekday_timeword_ok": game1771_ok,
     "game1772_habitual_parity_ok": game1772_ok,
     "game1773_season_ni_ok": game1773_ok,
+    "game1774_watch_techain_ok": game1774_ok,
+    "game1775_suru_shite_chain_ok": game1775_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

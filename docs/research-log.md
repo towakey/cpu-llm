@@ -17823,3 +17823,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 - #1773: 季節+に keyed変換（はる/なつ/あき/ふゆ+に——particle-keyedでなつかしい衝突回避）——hh None vs kanji受理のparity gap closure
 
 scanメモ: たまに/よく/ときどき/いつもは両script Noneのuniform boundary（frequency副詞のhabitual曖昧——documented設計境界）。なつやすみ/おぼん/GWは両scriptでtime silently drop（uniform residual——parityは保持）。
+
+## #1774-#1775: watch-noun te-chain + suru-noun して chain parity
+
+- #1774: `えいがみてきた`/`みてた` te-chain — collosion-keyed conversionのみの為te形key未整備でhh None。watch-noun 12語+読書noun 4語のXみて/Xよんで keyed変換。axis 5再発（みて→見て先発火）でpost-conversion cover、えほん compound-final collisionでlonger-first reorder（iteration order = axis 7）——衝突enumeration 3種同時発生の好例
+- #1775: suru-noun loopにして形key追加（`かいものしてかえった`等）+ `およいで→泳いで`。**pin migration 14**: game1744_try_safe——`およいでみた`byte-identity guardはconversion不在時代の保守guardで、変換出力がkanji入力と完全同一parse（意味保持）を検証しmigration
+- scan確定: ちゃった/んだ/の/よ/わ/ぞ/さ語尾は全て既対応。みたっけ/たべたな/べき/ようは両script None uniform boundary。まいにち逆parity closure済み
+
+bools 2658、全battery FULL GREEN。

@@ -16794,7 +16794,10 @@ srv.experience_index.clear()
 game1597_tegami_state = post("てがみかいた") is not None and srv.experience_index.get("手紙") == ["手紙をかいた"]
 srv.experience_index.clear()
 game1597_eiga_polite = srv.parse_event_write("えいがみました") == ("映画", "映画を見ました")
-game1597_eigakan_ctrl = srv.parse_event_write("えいがかんいった") is None
+# migrated #1678: the pin captured the coverage gap as a control — noun-keyed conversion
+# now produces the kanji-identical canonical parse (pin lesson 29 precedent: migration
+# justified when the new behavior is verified-correct, not a corruption)
+game1597_eigakan_ctrl = srv.parse_event_write("えいがかんいった") == ("映画館", "映画館に行った")
 game1597_hon_ctrl = srv.parse_event_write("ほんよんだ") == ("本", "本を読んだ")
 game1597_neru_ctrl = srv.parse_event_write("昨日ねた") == ("寝", "昨日寝た")
 srv.experience_index.clear()
@@ -17860,6 +17863,29 @@ game1678_shibuya = srv.parse_event_write("きのうしぶやいった") == ("渋
 game1678_leisure_ok = all((game1678_onsen, game1678_live, game1678_tsuri, game1678_shibuya))
 assert isinstance(game1678_leisure_ok, bool)
 print("game1678_leisure_ok:", game1678_leisure_ok)
+
+# game1679: shopping noun-keyed first wave — object-noun keys the 買った reading;
+# adjective-homophone control おかしかった must stay unconverted
+game1679_fuku = srv.parse_event_write("きのうふくかった") == ("服", "昨日服を買った")
+game1679_miyage = srv.parse_event_write("きのうみやげかった") is not None
+game1679_kaban = srv.parse_event_write("きのうかばんかった") == ("鞄", "昨日鞄を買った")
+game1679_chiketto = srv.parse_event_write("きのうちけっとかった") is not None
+game1679_adj_ctrl = srv.parse_event_write("きのうおかしかった") is None
+game1679_shopping_ok = all((game1679_fuku, game1679_miyage, game1679_kaban, game1679_chiketto, game1679_adj_ctrl))
+assert isinstance(game1679_shopping_ok, bool)
+print("game1679_shopping_ok:", game1679_shopping_ok)
+
+# game1680: gift/lending corruption closures — はなもらった leading-は junk topic な
+# write-ack lying; おかねかした か-fusion; keyed noun phrases resolve readings
+game1680_hana = srv.parse_event_write("きのうはなもらった") is not None and srv.parse_event_write("きのうはなもらった")[0] == "花"
+game1680_kashita = srv.parse_event_write("きのうともだちにおかねかした") is not None and "貸した" in srv.parse_event_write("きのうともだちにおかねかした")[1]
+game1680_karita = srv.parse_event_write("きのうおかねかりた") is not None
+game1680_honkarita = srv.parse_event_write("きのうほんかりた") is not None
+game1680_gift_ok = all((game1680_hana, game1680_kashita, game1680_karita, game1680_honkarita))
+assert isinstance(game1680_gift_ok, bool)
+print("game1680_gift_ok:", game1680_gift_ok)
+
+
 
 
 
@@ -29822,6 +29848,8 @@ result = {
     "game1676_online_ok": game1676_online_ok,
     "game1677_health_ok": game1677_health_ok,
     "game1678_leisure_ok": game1678_leisure_ok,
+    "game1679_shopping_ok": game1679_shopping_ok,
+    "game1680_gift_ok": game1680_gift_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

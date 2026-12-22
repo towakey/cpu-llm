@@ -17153,3 +17153,15 @@ realistic day-in-life simulation(7入力): write全開通+inventory全到達だ�
 ### experiment #1678 (2026-12-22): Xいった leisure movement wave——homophone resolution by construction
 
 おんせん/らいぶ/こんさーと/どらいぶ/きゃんぷ/つり/ぴくにっく/ぼーりんぐ/えいがかん/しぶや/しんじゅく/いけぶくろの12箇所・event noun+いった conversion。**bareいったの行/言homophone境界をnoun keyingで構造的解決**——言ったはperson+にを取りbare place/event nounを取らないため、noun+いったは常に行った。control検証: `ははにいった`(言った読み)は非変換維持
+
+### experiment #1679 (2026-12-22): shopping noun-keyed first wave——compound-final collision教訓
+
+ふく/かばん/しょくざい/ちけっと/みやげ/おもちゃ+かった conversion——object-noun keyingで買った読みを構造解決(なかった negative形式はkeyed substring非含有で無衝突)。**probe事前検証でほん/くつ除外**: えほんかった→え本を買った mixed-script junk確認——indiscriminate string replaceはword boundary不能でcompound-final riskの高い短名詞は構造的unsafe。おかしかった(形容詞homophone)も除外。つかった教訓の運用確立: 全keyed conversionにcompound-final probe必須
+
+### experiment #1680 (2026-12-22): gift/lending corruption closure
+
+`はなもらった`→leading-は strip junk topic`な` severe closure、`おかねかした`か-fusion closure。ほんかりたはえほんcompound衝突をlonger-first mitigationで両立(絵本借りたはlibrary利用でreal-frequency)
+
+### pin migration note(#1678関連): game1597_eigakan_ctrl
+
+battery428が`えいがかんいった`の`is None` pin violation検出——pinはcoverage gapをcontrol化していたもので、noun-keyed conversionがkanji同一canonical parseを実現(pin lesson 29適用、migration正当)

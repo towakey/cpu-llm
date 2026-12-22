@@ -10,6 +10,25 @@ hh入力のwrite/query/correction/cancellation lifecycleがkanjiとほぼ完全p
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1671)、未解決課題は `docs/open-questions.md` を読むこと。
 
+## 2026-12-22 夜: #1746-#1754 hh parity long-tail arc
+
+最新state: bools 2637。全battery FULL GREEN(false 5=環境baseline完全一致)。
+
+このarcのclosure:
+- negative verb(ねむれなかった/あめふらなかった/ゆめみなかった)
+- わすれた family(かぎ/しゅくだい/すまほ/べんとう等6語)
+- まっすぐ corruption(kanji入力のsurface変異write-ack lying——すぐ strip regex substring誤認)
+- quantity noun(はんぶん/ぜんぶ)、leading-は strip family(はなづまり/はなうた/はこを)
+- time-of-day+は(ひるは/よるは/あさは——particle-anchored衝突回避)
+- bare meal compound(time-frame用法inversion closure)
+- relationship event(わかれた/うまれた/あかちゃん)
+- work/school noun統合+あるばいと誤segmentation closure
+
+methodology進展: **axis 7精緻化**——cross-loop ordering衝突は対象substringを含むkeyed conversion全てに対するpositioningが必要。conversion target選択罠(正式形targetは下流keyed loop不発化)も記録。詳細research-log #1754。
+
+scan状態: write/query空間とも深く飽和。趣味/仕事vein 10/10。新規発見は全て低頻度marginal級。e2e lifecycle(write/recall/verify/cancel/訂正)はhh入力で完全compose。性能parse median 1.0-1.3ms維持。
+
+
 ## arc: hh parity comprehensive closure(#1717-#1725、2026-12-22午後)——最新
 
 **deep arc closure確定**: #1717 uniform canonicalization(conversion pre-passを`canonicalize_hh_event_input`に抽出しmessage loop最上流に適用)により、2層整合性問題は構造消滅。以降のwaveでdocumented deep residualが次々cheapに解けた:

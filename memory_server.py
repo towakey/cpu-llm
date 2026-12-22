@@ -1921,7 +1921,7 @@ EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|�
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
-EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|確か|まさか|無理やり|無理矢理|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|たった|わずか|また(?!たび|ぎ)|何度も)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
+EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|とうとう|いよいよ|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|確か|まさか|無理やり|無理矢理|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|たった|わずか|また(?!たび|ぎ)|何度も)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
@@ -2765,7 +2765,7 @@ def week_compound_iso_date(time_word, future=False):
 
 HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key=lambda kv: -len(kv[0]))
 
-_CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI), key=len, reverse=True))
+_CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI) | {"見ちゃった", "見てた", "食べちゃった", "食べてた", "飲んじゃった", "飲んでた", "読んじゃった", "読んでた"}, key=len, reverse=True))
 EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE = re.compile(
     r"(?P<hira>えいが|てがみ|まんが|おんがく|はつもうで)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
 )
@@ -5926,6 +5926,18 @@ def parse_event_write(content):
     # hh place (#1636): がっこうにいった drops entirely while kanji parses — parity
     # violation. other hh places parse verbatim-truthful so only the failing one converts
     content = content.replace("がっこう", "学校")
+    # hh auxiliaries (#1639): kanji 見ちゃった/見てた parse but hh drops — parity
+    # violation. ちゃった/てた only attach to verb stems so the substrings are
+    # unambiguous; bounded to top-frequency verbs
+    for hh_aux, kanji_aux in (("みちゃった", "見ちゃった"), ("たべちゃった", "食べちゃった"), ("のみちゃった", "飲みちゃった"), ("よんじゃった", "読んじゃった"), ("いっちゃった", "行っちゃった"), ("ねちゃった", "寝ちゃった"), ("みてた", "見てた"), ("たべてた", "食べてた"), ("のんでた", "飲んでた"), ("よんでた", "読んでた")):
+        content = content.replace(hh_aux, kanji_aux)
+    # hh objects (#1640): kanji parses but hh drops — parity violation write-ack lying
+    for hh_obj, kanji_obj in (("おくりもの", "贈り物"), ("めーる", "メール"), ("らいん", "LINE"), ("おかね", "お金")):
+        content = content.replace(hh_obj, kanji_obj)
+    # hh verbs (#1641): unambiguous-only pre-pass. かった (買/勝) and おくった (送/贈)
+    # are homophone-ambiguous — excluded by the established boundary design
+    content = content.replace("はらった", "払った")
+    content = content.replace("はらいました", "払いました")
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()

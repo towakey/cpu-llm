@@ -17511,6 +17511,43 @@ game1636_surunoun_ok = all((game1636_unten, game1636_yoyaku, game1636_nijikan, g
 assert isinstance(game1636_surunoun_ok, bool)
 print("game1636_surunoun_ok:", game1636_surunoun_ok)
 
+# #1638: とうとう/いよいよ lead-adverb strip — uniform fusion corruption
+# (`とうとう映画` junk topic in kanji and hh alike) closed by adding to the strip
+# alternation, consistent with the pinned ついに/ようやく design (weakening, never
+# strengthening — the event claim stays true)
+game1638_toutou = srv.parse_event_write("昨日とうとう映画を見た") == ("映画", "昨日映画を見た")
+game1638_toutou_hh = srv.parse_event_write("きのうとうとうえいがみた") == ("映画", "昨日映画を見た")
+game1638_iyoiyo = srv.parse_event_write("昨日いよいよ映画を見た") == ("映画", "昨日映画を見た")
+game1638_leadadverb_ok = all((game1638_toutou, game1638_toutou_hh, game1638_iyoiyo))
+assert isinstance(game1638_leadadverb_ok, bool)
+print("game1638_leadadverb_ok:", game1638_leadadverb_ok)
+
+# #1639: hh auxiliary parity — みちゃった/みてた kanji parses but hh dropped
+# drop-wo hh-object + auxiliary (`えいが見ちゃった`) hits a charset-keyed frame gap even
+# in kanji-mixed input — documented backlog; the conversion composes for wo-marked input
+game1639_michatta = srv.parse_event_write("きのうえいがをみちゃった") == ("映画", "昨日映画を見た")
+game1639_miteta = srv.parse_event_write("きのうえいがをみてた") is not None
+game1639_tabechatta = srv.parse_event_write("きのうけーきたべちゃった") == ("ケーキ", "昨日ケーキを食べた")
+game1639_aux_ok = all((game1639_michatta, game1639_miteta, game1639_tabechatta))
+assert isinstance(game1639_aux_ok, bool)
+print("game1639_aux_ok:", game1639_aux_ok)
+
+# #1640: hh object pre-pass wave + aux-chain charset extension
+# #1641 canonicalizes はらった→払った upstream — the wo-marked surface is now full kanji
+game1640_okane = srv.parse_event_write("きのうおかねをはらった") == ("お金", "昨日お金を払った")
+game1640_mail = srv.parse_event_write("きのうめーるをおくった") == ("メール", "昨日メールを送った")
+game1640_okurimono = srv.parse_event_write("きのうおくりものもらった") == ("贈り物", "昨日贈り物をもらった")
+game1640_aux_chain = srv.parse_event_write("きのうえいがみちゃった") is not None
+game1640_hhobj_ok = all((game1640_okane, game1640_mail, game1640_okurimono, game1640_aux_chain))
+assert isinstance(game1640_hhobj_ok, bool)
+print("game1640_hhobj_ok:", game1640_hhobj_ok)
+
+# #1641: hh verb pre-pass — はらった unambiguous conversion opens the drop-wo chain
+game1641_haratta = srv.parse_event_write("きのうおかねはらった") == ("お金", "昨日お金を払った")
+game1641_verb_ok = all((game1641_haratta,))
+assert isinstance(game1641_verb_ok, bool)
+print("game1641_verb_ok:", game1641_verb_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29424,6 +29461,10 @@ result = {
     "game1634_seasonalobj_ok": game1634_seasonalobj_ok,
     "game1635_meeting_ok": game1635_meeting_ok,
     "game1636_surunoun_ok": game1636_surunoun_ok,
+    "game1638_leadadverb_ok": game1638_leadadverb_ok,
+    "game1639_aux_ok": game1639_aux_ok,
+    "game1640_hhobj_ok": game1640_hhobj_ok,
+    "game1641_verb_ok": game1641_verb_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

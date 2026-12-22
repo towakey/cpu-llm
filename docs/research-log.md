@@ -16994,3 +16994,22 @@ detector seasonal hh scanで24件junk検出——切り分け: ①hh parity viol
 **battery394がkoto regression検出(pin机制が機能)**: #1635の`([にと])あった`conversionが`いいことあった`の`ことあった`に衝突——`と`はparticleでなく`こと`の一部。初版lookbehind`(?<!こと)`は位置誤り(`と`の前は`こ`)で不発、正しくは`(?<!こ)とあった`+`にあった`分割。**教訓: regex lookbehind設計は文字位置を実文字列で検証必須**——probe運用で捕捉。koto query復旧e2e確認済み。なおmeeting hh query(`ともだちにあった？`)はquery-side conversion未開通のdocumented deep arc backlog
 
 #1636波: suru-noun(うんてん/よやく)+kanji-numeral quantity(にじかん等15語——longer-first ordering: `さんじっぷん`が`じっぷん`を含む部分文字列衝突)+genitive daypart(`のよる`等——hh fusionはkanji uniform honest-Noneより悪いparity violation)+がっこう place。battery395検証中
+
+**scan residual(は-initial objects)**: `はんばーぐ`/`はちみつ`/`はむ`が`んばーぐ`/`ちみつ`/`む`にleading-は喪失——wo-marked入力(`はんばーぐをたべた`)でも発生するためobject extraction層のstrip(TIME_WA mechanism非該当——初版追加は無効でrevert、正直記録)。multi-layer診断必要で#ははと同family backlog。food hh他は飽和(らーめん/すし/かれー等9/10 verbatim truthful)、drink hh全開通
+
+
+### experiment #1638 (2026-12-22): とうとう/いよいよ lead-adverb uniform fusion closure
+
+`とうとうえいがみた`→`('とうとう映画',junk)`fusionはkanji/hh両方で発生のuniform corruption——lead adverb strip alternationに`とうとう`/`いよいよ`追加でclosure。pinned ついに/ようやく strip designと整合(weakening、strengthening無し)。他scan: たりたり並列はverbatim truthful parse、はやく/おそく/あとで開通、てにす honest-None、ぴあのひいた homophone境界——全てdocumented境界。battery397検証中
+
+### experiment #1639 (2026-12-22): hh auxiliary pre-pass conversion——drop-wo frame gap発見
+
+`みちゃった`/`みてた`はkanji parseするのにhhはNoneのparity violation——pre-pass conversion追加。ただし**wo-marked入力のみcompose**: drop-wo hh-object+auxiliary(`えいが見ちゃった`)はkanji-mixedでもframe不発のcharset-keyed deep gap——documented backlog。fixture初期版はprobe未検証でspec mismatch(2連続——教訓: fixture記述前に全形probe必須、既存lessonの再確認)。battery398検証中
+
+### experiment #1640 (2026-12-22): hh object pre-pass wave + aux-chain charset extension
+
+おかね/めーる/らいん/おくりもの hh parity violation(kanji parse、hh drop)をpre-pass conversionでclosure——wo-marked入力でcanonical compose。bonus: charset-blocked regex lookaheadにaux forms追加で**drop-wo hh-object+auxiliary chain(`えいがみちゃった`)が開通**——#1639でdocumented backlogとしたgapがconversion重ね掛けで構造解決。残gap: drop-wo hh-verb forms(はらった/おくった等——EVENT_DROP_WO regex hh coverageは`かいた`系のみでdeep arc既存backlog)。verb hh verbatim(`をはらった`)はtruthful維持。battery399検証中
+
+### experiment #1641 (2026-12-22): hh verb pre-pass — はらった conversion chain開通
+
+`はらった`unambiguous pre-pass conversionでdrop-wo/wo-marked両chain開通——`きのうおかねはらった`→`('お金','昨日お金を払った')`full canonical。homophone設計境界厳守: かった(買/勝)/おくった(送/贈)は除外。battery400でgame1640 fixture mismatch——`をはらった`surfaceがfull kanji化した**正のcanonical化**でfixture更新(pin lesson 29同型のmigration、battery401再検証)

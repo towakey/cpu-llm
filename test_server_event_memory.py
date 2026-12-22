@@ -18043,6 +18043,15 @@ game1700_masu_ok = all((game1700_masu, game1700_masu_neg, game1701_konaida))
 assert isinstance(game1700_masu_ok, bool)
 print("game1700_masu_ok:", game1700_masu_ok)
 
+# #1702: travel destinations + lodging keying
+game1702_tokyo = srv.parse_event_write("きのうとうきょういった") == ("東京", "昨日東京に行った")
+game1702_okinawa = srv.parse_event_write("きのうおきなわにいった") == ("沖縄", "昨日沖縄に行った")
+game1702_hotel = srv.parse_event_write("きのうほてるとまった") == ("ホテル", "昨日ホテルに泊まった")
+game1702_ryokan = srv.parse_event_write("きのうりょかんとまった") == ("旅館", "昨日旅館に泊まった")
+game1702_travel_ok = all((game1702_tokyo, game1702_okinawa, game1702_hotel, game1702_ryokan))
+assert isinstance(game1702_travel_ok, bool)
+print("game1702_travel_ok:", game1702_travel_ok)
+
 
 
 
@@ -30031,6 +30040,7 @@ result = {
         "game1698_cleaning_ok": game1698_cleaning_ok,
         "game1699_lastmile_ok": game1699_lastmile_ok,
         "game1700_masu_ok": game1700_masu_ok,
+        "game1702_travel_ok": game1702_travel_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

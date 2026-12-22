@@ -17252,3 +17252,7 @@ scan発見のsevere corruption:
 ### experiment #1700-#1701 (2026-12-22): movement masu-register + konaida canonicalize
 
 masu形keyed extension(いきました——negativeいきませんでした非含有検証)+こないだ→この間time canonicalize(さきほど→さっき precedent class)
+
+### experiment #1702 (2026-12-22): travel destinations + lodging keying——年末旅行season対応
+
+主要都市12+旅行/ホテル/旅館/空港開通。とまった object-keyed 泊/止 resolution(でんしゃとまった非発火検証)。訂正lifecycleがkeyed domainでfull compose確認(くすりかったhh queryまでecho)

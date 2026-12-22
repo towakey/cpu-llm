@@ -17498,3 +17498,13 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **実装**: particle-attached keyed conversion ねこ/いぬ+かって(を有無両形)。かう=飼うはペット文脈で実質一義。
 
 **検証**: e2e——write ack`はい。`+query`ねこかってる？`→`猫を飼っている。`echo。iso1736 false 5=baseline。
+
+## #1737: passive scold/praise conversions — しかられた/ほめられた hh parity closure
+
+**発見**: passive vein scan——`きのうははにしかられた`/`せんせいにほめられた`がNone、kanjiはnative parseのparity gap。叱られる/褒められるは日常event頻出family。`おもいだした`はkanji自体Noneでhhのみ混合script parseという逆構造——conversionでkanji化すると受付が壊れる特例なので非変換のまま残置(混合scriptのままが最良)。
+
+**実装**: particle-attached keyed`にしかられた/にほめられた`+negative形。single-reading unambiguous passive。
+
+**検証**: 3形ともkanji baselineと完全一致parse。
+
+**scan饱和確認並行記録**: noise robustness(mixed script/句読点/語尾particle/長音全て同一canonical)、time expression 11/12(しあさってのみuniform boundary)、colloquial contraction(ちゃった/じゃった/たり全開通)、companion write compose全開通、preference factはcanonical formで正解。wh-desire query/desire-cancelはuniform design gap両script同一。

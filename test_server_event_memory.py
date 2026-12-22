@@ -18297,6 +18297,12 @@ game1736_inu = srv.canonicalize_hh_event_input("いぬかってる") == "犬を�
 game1736_ok = all((game1736_neko, game1736_inu))
 assert isinstance(game1736_ok, bool)
 print("game1736_pet_fact_ok:", game1736_ok)
+game1737_shikarare = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうははにしかられた")) == ("叱られ", "昨日母に叱られた")
+game1737_homerare = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんせいにほめられた")) == ("褒められ", "昨日先生に褒められた")
+game1737_neg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうははにしかられなかった")) == ("叱られ", "昨日母に叱られなかった")
+game1737_ok = all((game1737_shikarare, game1737_homerare, game1737_neg))
+assert isinstance(game1737_ok, bool)
+print("game1737_passive_ok:", game1737_ok)
 
 
 
@@ -30320,6 +30326,7 @@ result = {
     "game1733_correction_form_ok": game1733_ok,
     "game1735_experience_count_query_ok": game1735_ok,
     "game1736_pet_fact_ok": game1736_ok,
+    "game1737_passive_ok": game1737_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

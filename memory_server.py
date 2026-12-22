@@ -6674,6 +6674,13 @@ def canonicalize_hh_event_input(content):
     for pet_hh, pet_kanji in (("ねこかって", "猫を飼って"), ("いぬかって", "犬を飼って"),
                               ("ねこをかって", "猫を飼って"), ("いぬをかって", "犬を飼って")):
         content = content.replace(pet_hh, pet_kanji)
+    # #1737: passive scold/praise — 叱られた/褒められた are common daily events;
+    # kanji parses natively, hh gaps. single-reading unambiguous passive forms
+    for pas_hh, pas_kanji in (
+        ("にしかられた", "に叱られた"), ("にほめられた", "に褒められた"),
+        ("にしかられなかった", "に叱られなかった"), ("にほめられなかった", "に褒められなかった"),
+    ):
+        content = content.replace(pas_hh, pas_kanji)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

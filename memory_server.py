@@ -6071,6 +6071,13 @@ def parse_event_write(content):
     content = content.replace("りょかんにとまった", "旅館に泊まった")
     content = content.replace("くうこういった", "空港に行った")
     content = content.replace("くうこうにいった", "空港に行った")
+    # #1703: absence keying — 休む object-keyed (会社/学校を休んだ), zero collision class
+    content = content.replace("かいしゃやすんだ", "会社を休んだ")
+    content = content.replace("かいしゃをやすんだ", "会社を休んだ")
+    content = content.replace("がっこうやすんだ", "学校を休んだ")
+    content = content.replace("がっこうをやすんだ", "学校を休んだ")
+    content = content.replace("ばいとやすんだ", "バイトを休んだ")
+    content = content.replace("ばいとをやすんだ", "バイトを休んだ")
     # #1700: movement masu-register — same keyed safety class as いった (negative
     # いきませんでした lacks the keyed substring; destination nouns never take 言)
     for dest_m_hh, dest_m_kanji in (("かいしゃ", "会社"), ("がっこう", "学校"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ"), ("びょういん", "病院"), ("かいもの", "買い物")):

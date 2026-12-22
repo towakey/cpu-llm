@@ -17256,3 +17256,7 @@ masu形keyed extension(いきました——negativeいきませんでした非�
 ### experiment #1702 (2026-12-22): travel destinations + lodging keying——年末旅行season対応
 
 主要都市12+旅行/ホテル/旅館/空港開通。とまった object-keyed 泊/止 resolution(でんしゃとまった非発火検証)。訂正lifecycleがkeyed domainでfull compose確認(くすりかったhh queryまでecho)
+
+### experiment #1703 (2026-12-22): absence keying
+
+会社/学校/バイトを休んだ開通。interpersonal vein(scan)はほぼ飽和確認——残は全てmarginal tail

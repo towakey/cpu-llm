@@ -18052,6 +18052,14 @@ game1702_travel_ok = all((game1702_tokyo, game1702_okinawa, game1702_hotel, game
 assert isinstance(game1702_travel_ok, bool)
 print("game1702_travel_ok:", game1702_travel_ok)
 
+# #1703: absence keying
+game1703_workoff = srv.parse_event_write("きのうかいしゃやすんだ") == ("会社", "昨日会社を休んだ")
+game1703_schooloff = srv.parse_event_write("きのうがっこうやすんだ") == ("学校", "昨日学校を休んだ")
+game1703_baitooff = srv.parse_event_write("きのうばいとやすんだ") == ("バイト", "昨日バイトを休んだ")
+game1703_absence_ok = all((game1703_workoff, game1703_schooloff, game1703_baitooff))
+assert isinstance(game1703_absence_ok, bool)
+print("game1703_absence_ok:", game1703_absence_ok)
+
 
 
 
@@ -30041,6 +30049,7 @@ result = {
         "game1699_lastmile_ok": game1699_lastmile_ok,
         "game1700_masu_ok": game1700_masu_ok,
         "game1702_travel_ok": game1702_travel_ok,
+        "game1703_absence_ok": game1703_absence_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

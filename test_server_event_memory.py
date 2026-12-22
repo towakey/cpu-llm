@@ -18026,6 +18026,15 @@ assert isinstance(game1698_cleaning_ok, bool)
 print("game1697_health_ok:", game1697_health_ok)
 print("game1698_cleaning_ok:", game1698_cleaning_ok)
 
+# #1699: last-mile residuals
+game1699_hanashi = srv.parse_event_write("きのうはなしをきいた") == ("話", "昨日話を聞いた")
+game1699_nabe = srv.parse_event_write("きのうなべたべた") == ("鍋", "昨日鍋を食べた")
+game1699_megane = srv.parse_event_write("きのうめがねかった") == ("眼鏡", "昨日眼鏡を買った")
+game1699_kusuri = srv.parse_event_write("きのうくすりかった") == ("薬", "昨日薬を買った")
+game1699_lastmile_ok = all((game1699_hanashi, game1699_nabe, game1699_megane, game1699_kusuri))
+assert isinstance(game1699_lastmile_ok, bool)
+print("game1699_lastmile_ok:", game1699_lastmile_ok)
+
 
 
 
@@ -30012,6 +30021,7 @@ result = {
         "game1696_kaimono_plan_ok": game1696_kaimono_plan_ok,
         "game1697_health_ok": game1697_health_ok,
         "game1698_cleaning_ok": game1698_cleaning_ok,
+        "game1699_lastmile_ok": game1699_lastmile_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

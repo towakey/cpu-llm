@@ -6043,6 +6043,17 @@ def parse_event_write(content):
     content = content.replace("といれそうじした", "トイレを掃除した")
     content = content.replace("もえないごみだした", "燃えないゴミを出した")
     content = content.replace("もえないごみをだした", "燃えないゴミを出した")
+    # #1699: last-mile residuals — はなしきいた leading-は junk instance + なべ/めがね/くすり
+    # shopping extension (no compound-final risk — enumerated: long-boot class excluded
+    # for くつ, but these three have no compound-forming terminal nouns)
+    content = content.replace("はなしをきいた", "話を聞いた")
+    content = content.replace("はなしきいた", "話を聞いた")
+    content = content.replace("なべたべた", "鍋を食べた")
+    content = content.replace("なべをたべた", "鍋を食べた")
+    content = content.replace("めがねかった", "眼鏡を買った")
+    content = content.replace("めがねをかった", "眼鏡を買った")
+    content = content.replace("くすりかった", "薬を買った")
+    content = content.replace("くすりをかった", "薬を買った")
     for leisure_hh, leisure_kanji in (("おんせん", "温泉"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("どらいぶ", "ドライブ"), ("きゃんぷ", "キャンプ"), ("つり", "釣り"), ("ぴくにっく", "ピクニック"), ("ぼーりんぐ", "ボーリング"), ("えいがかん", "映画館"), ("しぶや", "渋谷"), ("しんじゅく", "新宿"), ("いけぶくろ", "池袋")):
         content = content.replace(leisure_hh + "にいった", leisure_kanji + "に行った")
         content = content.replace(leisure_hh + "いった", leisure_kanji + "に行った")

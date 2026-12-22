@@ -17244,3 +17244,7 @@ scan発見のsevere corruption:
 ### experiment #1697-#1698 (2026-12-22): flu-season + cleaning family keying
 
 鼻水/吐き気/体温/熱下がる+窓拭き/床拭き/片付け/部屋・トイレ掃除/燃えないゴミ開通。batch内ordering教訓追加: generic conversion(かたづけた)はspecific keyed(へやかたづけた)より後置必須——同一batch内でもsubstring包含関係のordering設計
+
+### experiment #1699 (2026-12-22): last-mile residuals——write space mass acceptance 80/80確認
+
+はなしきいた leading-は instance + なべ/めがね/くすり extension。mass acceptance計測で80 realistic casual入力が**80/80開通・honest-None 0・junk 0**を確認——casual hh write空間の実質closure。adversarial collision sweepでも保護exclusion(えほん/ながぐつ)は全て正しくhonest-None維持

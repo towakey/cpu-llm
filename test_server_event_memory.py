@@ -18164,6 +18164,15 @@ game1716_ok = all((game1716_kega, game1716_ashi, game1716_kaze))
 assert isinstance(game1716_ok, bool)
 print("game1716_kega_ok:", game1716_ok)
 
+# #1717: uniform hh canonicalization — write behavior must be identical after the refactor
+game1717_write_ctrl = srv.parse_event_write("きのうふくかった") == ("服", "昨日服を買った")
+game1717_kega_ctrl = srv.parse_event_write("きのうけがした") == ("怪我", "昨日怪我した")
+game1717_plan_ctrl = srv.parse_event_write("あしたえいがみるよてい") == ("映画", "明日映画を見る予定")
+game1717_canon_fn = srv.canonicalize_hh_event_input("しゃしんとった") == "写真を撮った"
+game1717_ok = all((game1717_write_ctrl, game1717_kega_ctrl, game1717_plan_ctrl, game1717_canon_fn))
+assert isinstance(game1717_ok, bool)
+print("game1717_uniform_ok:", game1717_ok)
+
 
 
 
@@ -30167,6 +30176,7 @@ result = {
         "game1714_techain_guard_ok": game1714_ok,
         "game1715_transport_ok": game1715_ok,
         "game1716_kega_ok": game1716_ok,
+        "game1717_uniform_ok": game1717_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

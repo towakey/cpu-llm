@@ -5914,7 +5914,11 @@ SEASONAL_COMPOUND_RE = re.compile(r"^(クリスマス|お正月|正月|バレン
 XMAS_SENTINEL = "\x00" * len("クリスマス")
 
 
-def parse_event_write(content):
+def canonicalize_hh_event_input(content):
+    # meaning-preserving hh→kanji conversion pre-pass, extracted from parse_event_write
+    # so the query path can canonicalize uniformly (the deep-arc fix). all conversions
+    # are keyed/indiscriminate-safe per the collision enumeration discipline; idempotent
+    # by construction (hh sources never appear in kanji targets)
     # early homophone-free canonicalize: impl frames fire before normalize_event_text, so
     # 初詣 must be canonical here or `はつもうでいった` fragments into つで junk (write-ack lying)
     content = content.replace("はつもうで", "初詣")
@@ -6464,6 +6468,11 @@ def parse_event_write(content):
     content = content.replace("がかった", "が勝った")
     for hh_vehicle, kanji_vehicle in (("でんしゃ", "電車"), ("しんかんせん", "新幹線"), ("じてんしゃ", "自転車"), ("ひこうき", "飛行機"), ("たくしー", "タクシー"), ("ばす", "バス"), ("くるま", "車")):
         content = content.replace(hh_vehicle, kanji_vehicle)
+    return content
+
+
+def parse_event_write(content):
+    content = canonicalize_hh_event_input(content)
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
     if seasonal:
         stripped_xmas = content.strip()
@@ -19038,6 +19047,12 @@ class Handler(BaseHTTPRequestHandler):
                     # stays: stripping it would invert the query into a write (pinned 97-test
                     # regression class). input-level here because the dispatch order makes
                     # parser-internal strips unreachable for these shapes
+                    # uniform hh canonicalization (deep-arc fix): the write pre-pass conversions
+                    # are meaning-preserving and idempotent, so applying them at the cascade entry
+                    # lets every downstream query parser (verification/cancellation/count/adjunct)
+                    # see canonical kanji verb forms. write parsing is unaffected — parse_event_write
+                    # applies the same conversions itself and the operation is idempotent
+                    c = canonicalize_hh_event_input(c)
                     c = re.sub(r"[?？]{2,}$", "？", c)
                     c = re.sub(r"[?？][!！]+$", "？", c)
                     c = re.sub(r"[!！][?？]+$", "？", c)

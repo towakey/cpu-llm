@@ -17354,3 +17354,11 @@ mass-scan第4波(transport/money domain 12/20、残りhonest-None、junk 0継続
 ### experiment #1716 (2026-12-22): kega junk closure
 
 `きのうけがした`→topic`け`(1-char fragment、write-ack lying)——suru frameががを格助詞split。keyed conversionでclosure(足/手 variants longer-first、#1698教訓運用)。風邪治った/怒られた/焦ったも同wave。ストレス溜まったはkanji frame自体不開通で故意除外(#1692教訓2例目運用)
+
+### experiment #1717 (2026-12-22): **uniform hh canonicalization——deep arc closure**
+
+memory lesson 63が予測した本質解を実装 closure: conversion pre-pass(~540行)をparse_event_writeから`canonicalize_hh_event_input`に抽出しquery cascade最上流(message_content直後)に適用——全downstream query parser(verification/cancellation/count/adjunct/when)がcanonical kanji verb formsを見る構造に。idempotent設計(hh sourcesはkanji targetsに非含有)でwrite path無影響
+
+iso full suite検証: **false 5=環境baseline完全一致、pin regression zero(2599 bools)**。e2e broad検証: `しゃしんとった？`(verb-form query residual closure)/count/adjunct/when/ことある hh query全開通、wrong-date truthfulness完全維持(2層整合性問題はuniform conversionで構造解決——両層がcanonical formを見る)。残gap: `えいがみる？`/`やっぱりみない`はwrite側drop-wo boundary自体のuniform gapでconsistent honest-None——hh parity問題ではない
+
+battery459 false 6のgame1716はfixture誤記artifact(修正push済み、code正規確認)

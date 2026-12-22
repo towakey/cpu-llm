@@ -6947,6 +6947,26 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いるみねーしょん", "イルミネーション")
     # #1775: およいで→泳いで te-form (chain input およいでかえった)
     content = content.replace("およいで", "泳いで")
+    # #1784: leisure destination+にいった keyed — same noun-keyed method as #1782
+    # events. covers the noun conversion itself as a side effect of the keyed target
+    for lei_hh, lei_kanji in (("ばーべきゅー", "バーベキュー"), ("はいきんぐ", "ハイキング"), ("かいすいよく", "海水浴"), ("ゆうえんち", "遊園地"), ("どうぶつえん", "動物園"), ("すいぞくかん", "水族館"), ("はくぶつかん", "博物館"), ("びじゅつかん", "美術館"), ("ぼたにかるがーでん", "植物園"), ("こうえん", "公園")):
+        content = content.replace(lei_hh + "にいった", lei_kanji + "に行った")
+        content = content.replace(lei_kanji + "にいった", lei_kanji + "に行った")
+    content = content.replace("ばーべきゅーした", "バーベキューした")
+    content = content.replace("ばーべきゅーをした", "バーベキューをした")
+    content = content.replace("ばーべきゅーして", "バーベキューして")
+    # #1783: medical noun conversions — unambiguous readings
+    content = content.replace("ちゅうしゃ", "注射")
+    content = content.replace("けんこうしんだん", "健康診断")
+    content = content.replace("にんしんした", "妊娠した")
+    content = content.replace("にんしんを", "妊娠を")
+    content = content.replace("けがを", "怪我を")
+    content = content.replace("けがにん", "怪我人")
+    content = content.replace("ほねをおった", "骨を折った")
+    content = content.replace("ほねを", "骨を")
+    content = content.replace("ちゅうしゃをうった", "注射を打った")
+    content = content.replace("注射をうった", "注射を打った")
+    content = content.replace("わくちんをうった", "ワクチンを打った")
     # #1782: ceremony/social event conversions — けっこんしき must convert before the
     # bare けっこん conversion fires inside it (結婚しき semi-corruption — axis 1/5)
     content = content.replace("けっこんしき", "結婚式")

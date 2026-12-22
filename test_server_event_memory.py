@@ -18557,6 +18557,16 @@ game1782_kanpai = srv.parse_event_write(srv.canonicalize_hh_event_input("かん�
 game1782_ok = all((game1782_kekkonshiki, game1782_nomikai, game1782_kanpai))
 assert isinstance(game1782_ok, bool)
 print("game1782_ceremony_event_ok:", game1782_ok)
+game1783_chuusha = srv.parse_event_write(srv.canonicalize_hh_event_input("ちゅうしゃをうった")) == srv.parse_event_write("注射を打った")
+game1783_ninshin = srv.parse_event_write(srv.canonicalize_hh_event_input("にんしんした")) == srv.parse_event_write("妊娠した")
+game1783_ok = all((game1783_chuusha, game1783_ninshin))
+assert isinstance(game1783_ok, bool)
+print("game1783_medical_ok:", game1783_ok)
+game1784_yuuenchi = srv.parse_event_write(srv.canonicalize_hh_event_input("ゆうえんちにいった")) == srv.parse_event_write("遊園地に行った")
+game1784_doubutsuen = srv.parse_event_write(srv.canonicalize_hh_event_input("どうぶつえんにいった")) == srv.parse_event_write("動物園に行った")
+game1784_ok = all((game1784_yuuenchi, game1784_doubutsuen))
+assert isinstance(game1784_ok, bool)
+print("game1784_leisure_dest_ok:", game1784_ok)
 
 
 
@@ -30626,6 +30636,8 @@ result = {
     "game1780_verb_ortho_ok": game1780_ok,
     "game1781_adjective_state_ok": game1781_ok,
     "game1782_ceremony_event_ok": game1782_ok,
+    "game1783_medical_ok": game1783_ok,
+    "game1784_leisure_dest_ok": game1784_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17863,3 +17863,10 @@ bools 2663、canon 0.22ms/parse 1.19ms median（563 conversions——CPU実用�
 ## #1782: ceremony/event conversion + Xにいった keyed wave
 
 `けっこんしき` semi-corruption closure（けっこん先発火で`結婚しき`——axis 1/5同時）。event+にいった keyed 5件——bare にいったはperson nounで行/言真曖昧だがevent nounは無曖昧destination。topic一致性も確認（行き→結婚式）。
+
+## #1783-#1784: medical + leisure destination conversions
+
+- #1783: 注射/健康診断/妊娠/怪我/骨を折った——`うった`は打/撃/売真曖昧なので注射collocation keyed
+- #1784: leisure destination+にいった keyed 10語（遊園地/動物園/水族館/博物館/美術館等）8/8 exact match
+
+session restart後のcontamination教訓: iso/battery並行時にtime_exact等の非baseline falseが出る場合あり——clean rerunで判断。

@@ -18332,6 +18332,13 @@ game1742_komatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1742_ok = all((game1742_happyou, game1742_komatta))
 assert isinstance(game1742_ok, bool)
 print("game1742_happyou_komatta_ok:", game1742_ok)
+game1743_shikarare_q = srv.canonicalize_hh_event_input("しかられた？") == "叱られた？"
+game1743_douga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどうがみた")) == ("動画", "昨日動画を見た")
+game1743_e = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえをかいた")) == ("絵", "昨日絵を描いた")
+game1743_neg = "叱られなかった" in srv.canonicalize_hh_event_input("きのうははにしかられなかった")
+game1743_ok = all((game1743_shikarare_q, game1743_douga, game1743_e, game1743_neg))
+assert isinstance(game1743_ok, bool)
+print("game1743_bare_passive_hobby_ok:", game1743_ok)
 
 
 
@@ -30361,6 +30368,7 @@ result = {
     "game1740_terminal_match_guard_ok": game1740_ok,
     "game1741_health_frame_ok": game1741_ok,
     "game1742_happyou_komatta_ok": game1742_ok,
+    "game1743_bare_passive_hobby_ok": game1743_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

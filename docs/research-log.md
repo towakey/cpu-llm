@@ -17560,3 +17560,11 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 ## #1742: こまった/はっぴょう parity closure
 
 `こまった`(kanji parses、hh None)と`はっぴょうがあった`(leading-は stripでっぴょう junk化——canonicalize先行的conversionならstrip前に漢字化できbypass可能)をkeyed conversionでclosure。はっぴょうかい/した形も。
+
+## #1743: bare passive query + hobby conversions — しかられた？/どうがみた/えをかいた
+
+**発見**: multi-day realistic simulationで`しかられた？`がmemory存在でhonest-unknown——keyed`にしかられた`はparticle必須でbare queryが抜ける。kanji`叱られた？`はechoのparity gap。`どうがみた`hh None(kanji native)、`えをかいた`verb hh残留——絵をframeで描くはunambiguous。
+
+**実装**: bare passive conversion(longer-firstでnegative先行)+hobby keyed。
+
+**検証**: iso1743 false 5=baseline、negative安全、write parse正常。

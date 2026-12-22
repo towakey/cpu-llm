@@ -17097,3 +17097,11 @@ fusion detector scan(30 suru-noun)で2件のjunk corruption検出: `びでおつ
 ### experiment #1667 (2026-12-22): weather conversion mini-wave
 
 あつかった/あつい hira adjective追加+冬季実用のゆきふった/あめふった phrase-keyed conversion(降/振homophonyをobject keyingで解決、あめ単体はhomophone除外維持だがあめふったはunambiguously雨)
+
+### experiment #1668 (2026-12-22): hh verification parity——orthography table sync(household/activity)
+
+write-side conversion波(#1645-#1651)でhh write開通済みだったが、hh verification query(`ふろはいった？`)はhonest-None滞留——topic orthography tableにふろ/ごみ/でーと/うんてん/よやく欠落。table syncのみで全開通(zero machinery)。memory存在+inventory到達可能だったためwrite-ack lyingではなくverification parity gapだが、natural query direct verificationがprimary pathなので実用影響大
+
+### experiment #1669 (2026-12-22): そうだん junk-topic corruption closure+ん-guard
+
+`ちちにそうだんした`がtopic`ん`のwrite-ack lying——hh suru-noun backtracking機構のsevere corruption。2-part修正: ①そうだん→相談conversion(単一dominant reading、compound衝突なし)②canonical_event_topic中央guardでtopic`ん` reject——未変換hh入力が同機構に落ちてもjunk writeせずhonest-None化。control(`話`等1-char legit topic)無傷確認

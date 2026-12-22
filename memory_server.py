@@ -2091,6 +2091,9 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # #1659: high-frequency daily vocabulary — all unambiguous single readings, synced
     # with the write-side pre-pass conversions so hh queries reach canonical topics
     "ぎゅうにゅう": "牛乳", "ぷれぜんと": "プレゼント", "でんしゃ": "電車", "じてんしゃ": "自転車",
+    # #1668: household/activity — write-side conversions exist since #1645-#1651 waves,
+    # query topics need the same canonicalization for verification parity
+    "ふろ": "風呂", "ごみ": "ゴミ", "でーと": "デート", "うんてん": "運転", "よやく": "予約",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
     # #1660: food/drink — high-frequency meal vocabulary
     "なっとう": "納豆", "みそしる": "味噌汁", "こーひー": "コーヒー", "おちゃ": "お茶",
@@ -2101,7 +2104,7 @@ def canonical_event_topic(topic):
     topic = strip_event_lead_adverb(topic)
     if topic in EVENT_TOPIC_ORTHOGRAPHY:
         topic = EVENT_TOPIC_ORTHOGRAPHY[topic]
-    if not topic or invalid_ni_initial_topic(topic):
+    if not topic or topic == "ん" or invalid_ni_initial_topic(topic):
         return None
     # companion-particle fusion (`昨日母とやり直した` → topic `母と` + nonsense surface
     # `母とをやり直した` — write-ack lying): the drop-wo frame captures companion+と as
@@ -5909,6 +5912,9 @@ def parse_event_write(content):
     # sports/activity suru-nouns (#1664 detector wave): ばすけ fragmented into junk バスけ
     # (write-ack lying); やきゅう/てにす等 uniform honest-None — all kanji controls compose
     content = content.replace("ばすけ", "バスケ")
+    # #1669: 相談 is high-frequency family/work vocabulary; hh input backtracks into
+    # a junk ん-topic (write-ack lying). single dominant reading, no compound collision
+    content = content.replace("そうだん", "相談")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

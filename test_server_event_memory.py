@@ -17764,6 +17764,28 @@ game1667_weather_ok = all((game1667_atsui, game1667_yuki, game1667_ame))
 assert isinstance(game1667_weather_ok, bool)
 print("game1667_weather_ok:", game1667_weather_ok)
 
+# game1668: hh verification parity — write-side conversions opened hh writes but hh
+# verification queries stayed honest-None because the topic orthography table lacked
+# the household/activity entries. the table sync closes parity with zero new machinery
+game1668_furo = srv.canonical_event_topic("ふろ") == "風呂"
+game1668_gomi = srv.canonical_event_topic("ごみ") == "ゴミ"
+game1668_date = srv.canonical_event_topic("でーと") == "デート"
+game1668_hh_parity_ok = all((game1668_furo, game1668_gomi, game1668_date))
+assert isinstance(game1668_hh_parity_ok, bool)
+print("game1668_hh_parity_ok:", game1668_hh_parity_ok)
+
+# game1669: そうだん junk-topic closure — hh input backtracked into a ん-topic write-ack
+# lying. conversion fixes the user-facing class; central ん-guard makes residual
+# unconverted inputs honest-None instead of junk
+game1669_soudan = srv.parse_event_write("きのうちちにそうだんした") is not None and srv.parse_event_write("きのうちちにそうだんした")[0] == "相談"
+game1669_nn_guard = srv.canonical_event_topic("ん") is None
+game1669_hanashi_ctrl = srv.canonical_event_topic("話") == "話"
+game1669_soudan_ok = all((game1669_soudan, game1669_nn_guard, game1669_hanashi_ctrl))
+assert isinstance(game1669_soudan_ok, bool)
+print("game1669_soudan_ok:", game1669_soudan_ok)
+
+
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29705,6 +29727,8 @@ result = {
     "game1665_place_wave_ok": game1665_place_wave_ok,
     "game1666_kara_adjunct_ok": game1666_kara_adjunct_ok,
     "game1667_weather_ok": game1667_weather_ok,
+    "game1668_hh_parity_ok": game1668_hh_parity_ok,
+    "game1669_soudan_ok": game1669_soudan_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

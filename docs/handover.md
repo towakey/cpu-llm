@@ -3,7 +3,19 @@
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
 詳細な経緯は `docs/research-log.md`(#1-#1671)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## arc: occurrence/parity/visitor-wave(#1659-#1671、2026-12-22後半)——最新
+## arc: query-verification parity breakthrough(#1699-#1708、2026-12-22深夜)——最新
+
+**documented "deep arc"の大部分がshallow parity gapだったことが確定**——hh query verification spaceが実質closure:
+- #1704/#1705 EVENT_TOPIC_ORTHOGRAPHY table sync wave(55+語彙)——table syncのみで8/10の失敗query開通
+- #1706/#1707 カラオケ/橋/体部位痛み9部位のhh parity closure(pin migration: game1662_nodo文法正規化)
+- #1708 **recall-path topic canonicalization**——`ふくの経験は？`がkanji-indexed memoryをmissしmisleading denialしていたlying classをdispatcher中央lookupの一行級修正(canonical_event_topic適用、None fallbackでworst-case不変)で根治。hh yes/no verification(`ふくかった？`)も副産物として開通
+- 検証済み最終状態: hh query 6/6 echo開通+wrong-date/wrong-object/absent memory全て正直denial維持——truthfulかつopen
+
+hh query parityは3層の積み重ね: ①write conversion②table sync③recall lookup canonicalization。残る真のdeep residualはverb-form query canonicalization(とった/とまった系)とper-frame細部のみ
+
+bools 2591(battery450 FULL GREEN)
+
+## arc: occurrence/parity/visitor-wave(#1659-#1671、2026-12-22後半)
 
 **write空間飽和の最深部到達確認**——新規corruption発見が逓減し残件はdeep arcかhomophone境界に収束:
 - #1659/#1660 topic orthography table sync(ぎゅうにゅう/ぷれぜんと/食事語彙)——hh query verification parityがconversion波の副作用で大部分開通済みと判明し残件をtable syncでclosure

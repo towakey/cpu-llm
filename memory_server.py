@@ -6817,6 +6817,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("にじがでた", "虹が出た")
     content = content.replace("すずしかった", "涼しかった")
     content = content.replace("すずしい", "涼しい")
+    # #1757: household chores — kanji parses all natively. keyed collocations only:
+    # bare さら conversion impossible (さらに adverb collision — fatal). ふとん/ざぶとん
+    # unambiguous but kept collocation-keyed for consistency. verbatim surface match
+    content = content.replace("ふとんをしいた", "布団を敷いた")
+    content = content.replace("ふとんしいた", "布団を敷いた")
+    content = content.replace("ざぶとんをしいた", "座布団を敷いた")
+    content = content.replace("ざぶとんしいた", "座布団を敷いた")
+    content = content.replace("さらをあらった", "皿を洗った")
+    content = content.replace("さらあらった", "皿を洗った")
+    content = content.replace("ながしそうじした", "流し掃除した")
+    content = content.replace("ながし掃除した", "流し掃除した")  # そうじ→掃除 fires first destroying the hh key — cover both forms
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

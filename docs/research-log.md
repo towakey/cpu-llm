@@ -17690,3 +17690,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **発見**: weather vein scan——6/10開通で残り分析: かぜつよかった/しもがおりたは両script None uniform boundary、たいふうきた/にじがでた/すずしかったはkanji native parseのparity gap。おこった(怒/起こる)は真曖昧性で恒久除外——起こった-inputを怒ったに変換するcorruption riskがありtruthful原則上不可。
 
 **検証**: iso1756 false 5=baseline、全形kanji baseline完全一致。
+
+## #1757: household chores — ふとん/ざぶとん/さら/ながし keyed collocation
+
+**発見**: 家事vein scan——4/10でparity gap複数。さらあらったは日常高頻度だがbare さら変換は**さらに**(furthermore副詞)衝突で不可——collocation keyed必須の好例。
+
+**ordering collision再発**: ながしそうじした conversionが不発——`そうじ→掃除`が先発火しhh keyを破壊(axis 5/7)。post-conversion形(ながし掃除した)もkey化する両形cover対応。この対応パターンはconversion層が厚くなるほど頻発しうる構造教訓。
+
+**uniform boundary**: でんちかえたは両script None。
+
+**検証**: iso1757 false 5=baseline、さらに非corruption fixture込み。

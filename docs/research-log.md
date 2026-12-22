@@ -17113,3 +17113,15 @@ write-side conversion波(#1645-#1651)でhh write開通済みだったが、hh ve
 ### experiment #1671 (2026-12-22): NEGATIVE RESULT——suru-noun parity table sync無効
 
 suru-noun cross-script parity(kanji-write+hh-query等)をorthography table syncで開通する構想は**無効**——分離copy検証でsuru-frame write topic extractionとverification comparisonの両方がcanonical_event_topic非経由と判明。object-topicには効くtableがsuru-activityには届かない。inert entriesはclutterなので全revert。suru-noun parityはdocumented deep arc(comparison層正規化)帰属を再確認——results/patch1671_negative.mdに詳細
+
+### scan note (2026-12-22): object-less counter family——設計級backlog記録
+
+`にほんのんだ`/`3まいたべた`/`2さつよんだ`系(object-less counter)はkanjiでuniform honest-Noneだが、hh入力はcounter非認識でjunk topic write-ack lying化(`にほんのんだ`→topic`きのうにほん`時間融合、`3まいを食べた`counter-as-object)。修正不能要因: ①にほんは日本homophoneでconversion不可②counter+object表現自体が未表現設計(quantity family deep arc)。 truthful end-stateはuniform honest-None化だが、keyed conversionの安全keyが存在しない——backlog記録。頻度marginal
+
+### experiment #1672 (2026-12-22): transport delay/movement hh conversion
+
+`でんしゃおくれた`/`まにあわなかった`はdaily-log頻出(遅刻記録)でkanji frame既存——hh parity gapをconversion closure。おくれた/まにあわなかったsingle-reading、ちかてつ/ふね/ばいく名詞parity、あるいていった phrase-keyed(歩いて言ったは構文非成立でunambiguous)
+
+### experiment #1673 (2026-12-22): morning routine hh conversion
+
+かおあらった/はをみがいた/はやおき/めがさめた——毎朝のroutine入力。phrase-keyed中心で安全keying

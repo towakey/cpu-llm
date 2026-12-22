@@ -1,9 +1,28 @@
 # cpu-llm 引き継ぎドキュメント(2026-12-22 最新)
 
 このファイルは新しいセッション/担当者が実験を引き継ぐための現状まとめ。
-詳細な経緯は `docs/research-log.md`(#1-#1570)、未解決課題は `docs/open-questions.md` を読むこと。
+詳細な経緯は `docs/research-log.md`(#1-#1671)、未解決課題は `docs/open-questions.md` を読むこと。
 
-## arc: hh parity conversion completion + verb-led recall closure(#1633-#1658、2026-12-22)——最新
+## arc: occurrence/parity/visitor-wave(#1659-#1671、2026-12-22後半)——最新
+
+**write空間飽和の最深部到達確認**——新規corruption発見が逓減し残件はdeep arcかhomophone境界に収束:
+- #1659/#1660 topic orthography table sync(ぎゅうにゅう/ぷれぜんと/食事語彙)——hh query verification parityがconversion波の副作用で大部分開通済みと判明し残件をtable syncでclosure
+- #1661-#1664 pain wave(おなかいたい severe nonsense corruption根治+8部位拡張)/emotion/food/sports conversion
+- #1666 occurrence source-adjunct extraction——`友達から電話がかかってきた`junk topic closure。**教訓: te-ki collapseがnormalize先に効くためconsumer frame推定でsymptom frameに誤実装——probe-first fixture discipline必須**
+- #1667 weather conversion(ゆきふった/あめふった——降/振homophonyをobject keyingで解決)
+- #1668 hh verification parity(ふろ/ごみ/でーと/うんてん/よやく——table sync zero-machinery closure)
+- #1669 そうだん junk-topic`ん` closure+中央ん-guard
+- #1670 hh visitor/sound verbs(がきた/わらった/ほえた)——**が-keyed conversion衝突enumeration手法確立**: `がきた`は`かかってきた`/`できた`/`つれてきた`にsubstring非出現を検証し安全keyed化。bare`きた`は北homophoneで不可
+- #1671 **NEGATIVE RESULT**: suru-noun parity table sync無効——suru-frame write topic extraction/verification comparison共にcanonical_event_topic非経由。object-topicには効くtableがsuru-activityに届かない構造確認、inert entriesはrevert。suru parityはdeep arc帰属確定
+
+**残backlog更新**:
+- object-less counter family(`にほんのんだ`/`3まいたべた`)——kanji uniform honest-Noneだがhh入力はcounter非認識でjunk write-ack化。①にほん=日本homophone②counter表現自体が設計未カバーでtruthful修正不能——設計級backlog
+- 年末hh動詞layer(`ぼうねんかいいった`/`としこしそばたべるよてい`)——kanji full compose確認済み、hhはverb-layer deep arc+行/言homophone境界
+- suru-noun cross-script parity(`そうじした？`等)——deep arc確定
+
+bools 2557、battery424 FULL GREEN、ai-chat id1348まで投稿済み
+
+## arc: hh parity conversion completion + verb-led recall closure(#1633-#1658、2026-12-22)
 
 **hh入力parityのほぼ完結**。upstream pre-pass conversion method(確立済みmethodology)で日常語彙のhh入力がcanonical memoryにcompose:
 - conversion波: 季節/companion/数量/suru-noun/auxiliary/日常動詞/交通/調理/家事/健康/digital/fitness/social——`ともだちにあった`/`でんしゃのった`/`ふろはいった`/`ごみすてた`/`しゃしんとった`等が全開通

@@ -17795,6 +17795,27 @@ game1670_visitor_ok = all((game1670_kita, game1670_waratta, game1670_hoeta, game
 assert isinstance(game1670_visitor_ok, bool)
 print("game1670_visitor_ok:", game1670_visitor_ok)
 
+# game1672: transport delay/movement hh — 電車遅れた/間に合わなかった daily-log staples;
+# kanji frames exist so conversion-only closes the hh parity gap
+game1672_okureta = srv.parse_event_write("きのうでんしゃおくれた") == ("電車", "昨日電車が遅れた")
+game1672_maniawa = srv.parse_event_write("きのうでんしゃまにあわなかった") is not None
+game1672_chikatetsu = srv.parse_event_write("きのうちかてつのった") == ("地下鉄", "昨日地下鉄に乗った")
+game1672_aruite = srv.parse_event_write("きのうあるいていった") is not None
+game1672_transport_ok = all((game1672_okureta, game1672_maniawa, game1672_chikatetsu, game1672_aruite))
+assert isinstance(game1672_transport_ok, bool)
+print("game1672_transport_ok:", game1672_transport_ok)
+
+# game1673: morning routine hh — daily-frequency hygiene/wake inputs
+game1673_kao = srv.parse_event_write("きのうかおあらった") is not None and "顔" in srv.parse_event_write("きのうかおあらった")[1]
+game1673_ha = srv.parse_event_write("きのうはをみがいた") is not None
+game1673_hayaoki = srv.parse_event_write("きのうはやおきした") is not None
+game1673_mezame = srv.parse_event_write("きのうめがさめた") is not None
+game1673_morning_ok = all((game1673_kao, game1673_ha, game1673_hayaoki, game1673_mezame))
+assert isinstance(game1673_morning_ok, bool)
+print("game1673_morning_ok:", game1673_morning_ok)
+
+
+
 
 
 
@@ -29742,6 +29763,8 @@ result = {
     "game1668_hh_parity_ok": game1668_hh_parity_ok,
     "game1669_soudan_ok": game1669_soudan_ok,
     "game1670_visitor_ok": game1670_visitor_ok,
+    "game1672_transport_ok": game1672_transport_ok,
+    "game1673_morning_ok": game1673_morning_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

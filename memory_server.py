@@ -5923,6 +5923,24 @@ def parse_event_write(content):
     content = content.replace("がきた", "が来た")
     content = content.replace("わらった", "笑った")
     content = content.replace("ほえた", "吠えた")
+    # #1672: transport delay/movement — 電車遅れた/間に合わなかった are daily-log staples
+    # (kanji frames exist, hh honest-None). おくれた/まにあわなかった single-reading safe;
+    # ちかてつ/ふね/ばいく noun parity; あるいていった phrase-keyed (歩いて行った is
+    # unambiguous — 歩いて言った is not a construction)
+    content = content.replace("おくれた", "遅れた")
+    content = content.replace("まにあわなかった", "間に合わなかった")
+    content = content.replace("ちかてつ", "地下鉄")
+    content = content.replace("ふね", "船")
+    content = content.replace("ばいく", "バイク")
+    content = content.replace("こいだ", "漕いだ")
+    content = content.replace("あるいていった", "歩いて行った")
+    # #1673: morning routine — 顔を洗った/歯を磨いた/早起き/目が覚めた daily-frequency.
+    # phrase-keyed where the noun keys the reading; あらった single-reading bare-safe
+    content = content.replace("かおをあらった", "顔を洗った")
+    content = content.replace("かおあらった", "顔を洗った")
+    content = content.replace("はをみがいた", "歯を磨いた")
+    content = content.replace("はやおき", "早起き")
+    content = content.replace("めがさめた", "目が覚めた")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

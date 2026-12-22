@@ -18158,7 +18158,7 @@ print("game1715_transport_ok:", game1715_ok)
 
 # #1716: kega junk closure (suru-frame が-split producing 1-char topic)
 game1716_kega = srv.parse_event_write("きのうけがした") == ("怪我", "昨日怪我した")
-game1716_ashi = srv.parse_event_write("あしにけがした") == ("怪我", "あしに怪我した")
+game1716_ashi = srv.parse_event_write("あしにけがした") == ("怪我", "足に怪我した")
 game1716_kaze = srv.parse_event_write("かぜなおった") == ("風邪", "風邪が治った")
 game1716_ok = all((game1716_kega, game1716_ashi, game1716_kaze))
 assert isinstance(game1716_ok, bool)

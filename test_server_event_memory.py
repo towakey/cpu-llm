@@ -17179,6 +17179,26 @@ game1618_yotei_plan_inventory_ok = all((
 assert isinstance(game1618_yotei_plan_inventory_ok, bool)
 print("game1618_yotei_plan_inventory_ok:", game1618_yotei_plan_inventory_ok)
 
+# #1619: hh よてい all-plan inventory ownership — `なにかよていある？` fell through the
+# kanji-keyed ALL_FUTURE_PLAN_QUERY_RE into the existence branch and answered the
+# misleading denial `その予定は覚えていません` while plans existed (lying class).
+# homophone-free regex alternation extension closes the family in one place
+srv.experience_index.clear()
+post("正月におせち食べる予定")
+game1619_hh_both = post("なにかよていある？") == "正月おせちを食べる予定。"
+game1619_mixed = post("何かよていある？") == "正月おせちを食べる予定。"
+game1619_bare = post("よていは？") == "正月おせちを食べる予定。"
+game1619_kanji_ctrl = post("何か予定ある？") == "正月おせちを食べる予定。"
+srv.experience_index.clear()
+game1619_yotei_allplan_ok = all((
+    game1619_hh_both,
+    game1619_mixed,
+    game1619_bare,
+    game1619_kanji_ctrl,
+))
+assert isinstance(game1619_yotei_allplan_ok, bool)
+print("game1619_yotei_allplan_ok:", game1619_yotei_allplan_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29076,6 +29096,7 @@ result = {
     "game1615_seasonal_ni_ok": game1615_seasonal_ni_ok,
     "game1616_plan_steal_guard_ok": game1616_plan_steal_guard_ok,
     "game1618_yotei_plan_inventory_ok": game1618_yotei_plan_inventory_ok,
+    "game1619_yotei_allplan_ok": game1619_yotei_allplan_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

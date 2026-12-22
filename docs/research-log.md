@@ -16897,3 +16897,7 @@ hh drop-wo input(`きのうまんがよんだ`/`きのうおんがくきいた`)
 ### experiment #1618 (2026-12-22): hh よてい plan-inventory query closure(partial)
 
 `しょうがつのよていは？`がkanji-written plan存在下でhonest-None。isolateで`なにか`/`何か`差は無関係、よていがsole blockerと特定。parse_time_query先頭でよてい→予定canonicalize(homophone-free、write側#1606と同変換)——`Xのよていは？`inventory形開通。**residual**: `なにかよていある？`は依然misleading denial(`その予定は覚えていません`——memory存在下denial、lying class)、`よていは？`bare inventory、`何かよていある？`は別entry経路で未到達——parse_time_queryはこれらをshapeレベルで所有していない(全variant関数レベルNone)。**pattern教訓再確認: query dispatcherはentry-scatteredで、1つのcanonicalizeは1つの所有shapeにしか効かない——dispatcher最上流uniform conversionのdeep arc設計が本質解**。battery379検証中
+
+### experiment #1619 (2026-12-22): hh よてい all-plan inventory ownership——misleading denial closure
+
+`なにかよていある？`がkanji-written plan存在下で`その予定は覚えていません`——**memory存在下のaffirmative denial(lying class)**。root: ALL_FUTURE_PLAN_QUERY_REがkanji予定のみでhh入力はownership fullmatchせず、後続existence branchにfall-throughしplan-domain denial語彙で応答。`Xのよていは？`(#1618)とは別経路の同族hole。closure: homophone-freeなのでownership regexのalternation拡張1箇所でfamily全体(は？/教えて/ある/あります shape)closure——`よていは？`bare inventoryも同時開通。kanji control不変。**pattern教訓: query shapeのownership regexはkanji-keyedのまま育つとhh入力は後続branchのwrong-domain denialに落ちる——misleading denialはfall-through連鎖で発生する** battery380検証中

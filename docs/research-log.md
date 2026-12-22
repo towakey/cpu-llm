@@ -17065,3 +17065,11 @@ scan発見の`年内映画を見た`junk fusion corruption——surface自体は
 ### experiment #1659 (2026-12-22): topic orthography sync——hh query verification parity前進
 
 EVENT_TOPIC_ORTHOGRAPHYに高頻度object noun 8語追加(ぎゅうにゅう/ぷれぜんと/でんしゃ/じてんしゃ/くるま/おかね/ごはん/おふろ——全てunambiguous単一reading)。canonical_event_topicはwrite/query両pathで効くため、これまでhonest-Noneだった`ぎゅうにゅうのんだ？`/`ぷれぜんともらった？`のhh verification queryが正しくechoするようになった——documented deep arcのsubstantial closure。**重要なlandscape発見**: conversion波の副作用でhh past verification(`えいがみた？`/`ほんをよんだ？`/`およいだ？`)は既に開通済みだった——残gapは名詞conversion coverageとplan verificationのみ。suru-noun(せんたく/かいもの)はgame1596 lexical-もの pinと衝突するため意図除外(pin migration cost>marginal value)。migration安全性: くるま/おかね/じてんしゃ/でんしゃ/ごはん/おふろはwrite側既canonicalizeでtable追加はquery parityのみ、ぎゅうにゅうはpin lesson 29 precedent migration
+
+### experiment #1660 (2026-12-22): food/drink orthography wave
+
+table-sync pattern横展開——なっとう/みそしる/こーひー/おちゃ/らーめん/すし/じゅーす/びーるの8語。cross-script parity両方向(kanji-write+hh-query/hh-write+kanji-query)。fixture衝突zero pre-verify済み
+
+### experiment #1661 (2026-12-22): **severe corruption closure——`おなかいたい`fragmentation**
+
+scan発見の重大件: `おなかいたい`が`('おな','おな買いたい`)`のnonsense write-ack lying化——おなか未登録でdesire frameが`かいたい`をmid-string match。文字列レベルの真のhomophony(Xを買いたいvs Xが痛い)だが、body-part phrase keyingで解決——`おなかいたい`/`おなかいたかった`/`おなかがいたい`/`あたまいたい`系8変種をcanonical pain formに変換(固定phrase-keyed——theorem safe class②)。desire frame control(`けーきかいたい`)無傷確認。homophone衝突をconversionで解くのではなく、衝突自体をkeyed phraseで回避する設計——`かった`汎用変換が不能なのと同じ理由で、局所keyed変換は成立する

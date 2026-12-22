@@ -17692,6 +17692,24 @@ game1659_ortho_sync_ok = all((game1659_milk, game1659_present, game1659_train))
 assert isinstance(game1659_ortho_sync_ok, bool)
 print("game1659_ortho_sync_ok:", game1659_ortho_sync_ok)
 
+# #1660: food/drink orthography wave
+game1660_nattou = srv.canonical_event_topic("なっとう") == "納豆"
+game1660_misoshiru = srv.canonical_event_topic("みそしる") == "味噌汁"
+game1660_coffee = srv.canonical_event_topic("こーひー") == "コーヒー"
+game1660_write = srv.parse_event_write("きのうなっとうたべた") == ("納豆", "昨日納豆を食べた")
+game1660_food_ortho_ok = all((game1660_nattou, game1660_misoshiru, game1660_coffee, game1660_write))
+assert isinstance(game1660_food_ortho_ok, bool)
+print("game1660_food_ortho_ok:", game1660_food_ortho_ok)
+
+# #1661: pain-family conversion — severe おなかいたい corruption closure
+game1661_onaka = srv.parse_event_write("おなかいたい") == ("お腹", "今日お腹が痛い")
+game1661_onaka_past = srv.parse_event_write("きのうおなかいたかった") == ("お腹", "昨日お腹が痛かった")
+game1661_atama = srv.parse_event_write("あたまいたかった") == ("頭痛", "頭痛かった")
+game1661_kaitai_ctrl = srv.parse_event_write("けーきかいたい") == ("ケーキ", "ケーキ買いたい")
+game1661_pain_ok = all((game1661_onaka, game1661_onaka_past, game1661_atama, game1661_kaitai_ctrl))
+assert isinstance(game1661_pain_ok, bool)
+print("game1661_pain_ok:", game1661_pain_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29625,6 +29643,8 @@ result = {
     "game1657_future_recall_ok": game1657_future_recall_ok,
     "game1658_place_de_ok": game1658_place_de_ok,
     "game1659_ortho_sync_ok": game1659_ortho_sync_ok,
+    "game1660_food_ortho_ok": game1660_food_ortho_ok,
+    "game1661_pain_ok": game1661_pain_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -2092,6 +2092,9 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # with the write-side pre-pass conversions so hh queries reach canonical topics
     "ぎゅうにゅう": "牛乳", "ぷれぜんと": "プレゼント", "でんしゃ": "電車", "じてんしゃ": "自転車",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
+    # #1660: food/drink — high-frequency meal vocabulary
+    "なっとう": "納豆", "みそしる": "味噌汁", "こーひー": "コーヒー", "おちゃ": "お茶",
+    "らーめん": "ラーメン", "すし": "寿司", "じゅーす": "ジュース", "びーる": "ビール",
 }
 
 def canonical_event_topic(topic):
@@ -5893,6 +5896,10 @@ def parse_event_write(content):
         content = content.replace(hh_holiday, kanji_holiday)
     # hh seasonal objects (#1634): kanji parses via the drop-wo/wo frames, hh inverts
     # or drops — parity violation write-ack lying
+    # pain family (#1661): `おなかいたい` fragmented into nonsense `おな買いたい` — severe
+    # write-ack lying. body-part phrase keying; canonical targets verified composable
+    for pain_hh, pain_kanji in (("おなかがいたかった", "お腹が痛かった"), ("おなかがいたい", "お腹が痛い"), ("おなかいたかった", "お腹が痛かった"), ("おなかいたい", "お腹が痛い"), ("あたまがいたかった", "頭痛かった"), ("あたまがいたい", "頭痛い"), ("あたまいたかった", "頭痛かった"), ("あたまいたい", "頭痛い")):
+        content = content.replace(pain_hh, pain_kanji)
     # hh place words (#1658): particle-keyed — bare いえ/じっか conversion is substring-dangerous
     content = content.replace("いえで", "家で")
     content = content.replace("じっかで", "実家で")

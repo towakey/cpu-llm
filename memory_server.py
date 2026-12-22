@@ -5973,6 +5973,12 @@ def canonicalize_hh_event_input(content):
     # the safe class: 仕事/バイト/学校+おわった never prefixes a compound stem
     content = content.replace("しごとおわった", "仕事が終わった")
     content = content.replace("しごとがおわった", "仕事が終わった")
+    # #1754: あるばいと→ばいと (retargeted from アルバイト which left いった unconverted
+    # and parse None — targeting ばいと lets the existing keyed いった loop fire downstream).
+    # must precede ANY ばいと-substring conversion: the leisure loop fires on the
+    # ばいといった substring inside あるばいといった producing wrong segmentation
+    # `あるバイト` — axis 7 cross-loop ordering class
+    content = content.replace("あるばいと", "ばいと")
     content = content.replace("ばいとおわった", "バイトが終わった")
     content = content.replace("ばいとがおわった", "バイトが終わった")
     content = content.replace("がっこうおわった", "学校が終わった")
@@ -6789,6 +6795,12 @@ def canonicalize_hh_event_input(content):
     content = content.replace("あかちゃん", "赤ちゃん")
     content = content.replace("けんか", "喧嘩")
     content = content.replace("けっこん", "結婚")
+    # #1754: work/school noun unification — honest-storage hh surfaces unified for
+    # cross-script echo consistency. unambiguous readings
+    content = content.replace("かいぎ", "会議")
+    content = content.replace("めんせつ", "面接")
+    content = content.replace("しけん", "試験")
+    content = content.replace("じゅぎょう", "授業")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

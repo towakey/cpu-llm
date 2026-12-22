@@ -17666,3 +17666,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: unambiguous verb/noun conversion 6形。keんか/けっこん/いもうと等のhh surface残留はhonest storageなので必須ではないがcross-script echo consistencyのため統合。
 
 **検証**: iso1753 false 5=baseline、全形kanji baseline parse完全一致。
+
+## #1754: work/school noun unification + あるばいと cross-loop ordering
+
+**発見**: 仕事/学校vein scan——10/10開通済みだが`あるばいといった`が`あるバイトに行った`の誤segmentation化。honest-storage hh surface(かいぎ/めんせつ/しけん/じゅぎょう)の統合も併せて実施。
+
+**3段階の試行錯誤を正直記録**: ①#1732 marker前に挿入→不発(ばいと bare conversion line 6491が先)。②bare直前に移動→それでも不発——**真の犯人はleisure loopの`ばいといった`keyed conversionで、`あるばいといった`内の`ばいといった`substringに発火していた**。③最終的に全ばいと-substring conversionの最前(line 5976)へ移動+targetを`ばいと`にretarget——最初の`→アルバイト`設計はいった未変換でparse None化する別罠があった。
+
+**axis 7精緻化**: cross-loop ordering衝突は「対象substringを含むkeyed conversion全て」に対するpositioningが必要——bare conversionのみを見るのは不完全enumeration。自分で確立した教訓に再度引っかかった事例として記録。
+
+**検証**: iso1754 false 5=baseline。

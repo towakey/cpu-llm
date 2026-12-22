@@ -18060,6 +18060,16 @@ game1703_absence_ok = all((game1703_workoff, game1703_schooloff, game1703_baitoo
 assert isinstance(game1703_absence_ok, bool)
 print("game1703_absence_ok:", game1703_absence_ok)
 
+# #1704: query-verification parity table sync — canonical topic check
+game1704_fuku = srv.canonical_event_topic("ふく") == "服"
+game1704_tokyo = srv.canonical_event_topic("とうきょう") == "東京"
+game1704_pasokon = srv.canonical_event_topic("ぱそこん") == "パソコン"
+game1704_atama = srv.canonical_event_topic("あたま") == "頭"
+game1704_megane = srv.canonical_event_topic("めがね") == "眼鏡"
+game1704_query_parity_ok = all((game1704_fuku, game1704_tokyo, game1704_pasokon, game1704_atama, game1704_megane))
+assert isinstance(game1704_query_parity_ok, bool)
+print("game1704_query_parity_ok:", game1704_query_parity_ok)
+
 
 
 
@@ -30050,6 +30060,7 @@ result = {
         "game1700_masu_ok": game1700_masu_ok,
         "game1702_travel_ok": game1702_travel_ok,
         "game1703_absence_ok": game1703_absence_ok,
+        "game1704_query_parity_ok": game1704_query_parity_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

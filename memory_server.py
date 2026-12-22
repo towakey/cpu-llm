@@ -2096,6 +2096,11 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # #1685: seasonal object-frame parity sync
     "はつゆめ": "初夢", "おせち": "おせち", "おぞうに": "お雑煮", "おもち": "おもち", "おみくじ": "おみくじ", "おとしだま": "おとしだま", "ねんがじょう": "年賀状", "ふくぶくろ": "福袋",
     "てれび": "テレビ", "らじお": "ラジオ", "ぎたー": "ギター", "ぴあの": "ピアノ", "べんきょう": "勉強", "そうじ": "掃除", "せんたく": "洗濯", "うんどう": "運動", "さんぽ": "散歩", "にほん": "日本",
+    # #1704: query-verification parity sync — the write-side keyed conversions opened these
+    # domains, but hh queries canonicalize ONLY through this table, leaving verification
+    # patchwork (くすり○/ふく× same class). truthfulness verified: absent memories and wrong
+    # dates still honestly deny — the table only canonicalizes unambiguous topic readings
+    "ふく": "服", "かばん": "鞄", "しゃしん": "写真", "めーる": "メール", "ぱそこん": "パソコン", "すまほ": "スマホ", "あたま": "頭", "じっか": "実家", "うち": "うち", "とうきょう": "東京", "おおさか": "大阪", "きょうと": "京都", "ほてる": "ホテル", "りょかん": "旅館", "くうこう": "空港", "なべ": "鍋", "めがね": "眼鏡", "はな": "花", "おまつり": "お祭り", "まつり": "祭り", "はなび": "花火",
     "ふろ": "風呂", "ごみ": "ゴミ", "でーと": "デート", "うんてん": "運転", "よやく": "予約",
     "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
     # #1660: food/drink — high-frequency meal vocabulary

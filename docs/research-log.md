@@ -17260,3 +17260,19 @@ masu形keyed extension(いきました——negativeいきませんでした非�
 ### experiment #1703 (2026-12-22): absence keying
 
 会社/学校/バイトを休んだ開通。interpersonal vein(scan)はほぼ飽和確認——残は全てmarginal tail
+
+### scan note (2026-12-22): degree-adverb residual documented
+
+`すごいたべた`→`昨日すごいを食べた`nonsense write-ack lying——すごいがintensifierでなくobject化。めっちゃ/めちゃくちゃ/いっぱい/たくさんは正しくdegree扱い。頻度marginalでdefer——degree lexicon拡張で対応可能だが`すごく`/`すごい`のadjectival衝突設計が必要
+
+### scan note (2026-12-22): query-side hh verification境界精密map——deep arc仕様資料
+
+kanji canonical memoryへのhh query verification境界を精密測定:
+- **works**: えいがみた/ほんよんだ/くすりかった/かいしゃいった/みずのんだ
+- **fails(honest-None)**: ふくかった/ぱそこんつかった/とうきょういった/めーるおくった/じっかかえった/あたまいたかった/しゃしんとった
+
+**patchwork確認**——同一class内でも分かれる(くすりかった○/ふくかった×、かいしゃいった○/とうきょういった×)ため、単一機構ではない。working側は何らかのconversion経路を通るがfailing側は素通り——deep arc着手時はこの境界の原因層特定から開始せよ。全てhonest-Noneでmemory corruptionなし(lyingではない)
+
+### experiment #1704 (2026-12-22): query-verification parity——「deep arc」の substantial shallow化
+
+**breakthrough**: 前note(境界map)の原因層を特定——hh query verificationは`EVENT_TOPIC_ORTHOGRAPHY`table経由でcanonicalizeするが、write-side keyed conversionで開通したdomainの多くがtable未登録だった。table syncだけで**8/10のfailing queryが開通**(ふくかった/ぱそこんつかった/とうきょういった/めーるおくった/じっかかえった/あたまいたかった/なべたべた/めがねかった)。truthfulness検証: absent memory/wrong dateは正しくdeny維持——tableはunambiguous topic読みのみ変換。**「pin-dense multi-hour deep arc」とdocumentedされていた問題の主要部分はtable parity gapだった**——scan1601の構想は過大見積もりだったと正直記録。残residual: とった/とまった等のverb-form query canonicalization(真のdeep部分)

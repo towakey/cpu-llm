@@ -17508,3 +17508,13 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **検証**: 3形ともkanji baselineと完全一致parse。
 
 **scan饱和確認並行記録**: noise robustness(mixed script/句読点/語尾particle/長音全て同一canonical)、time expression 11/12(しあさってのみuniform boundary)、colloquial contraction(ちゃった/じゃった/たり全開通)、companion write compose全開通、preference factはcanonical formで正解。wh-desire query/desire-cancelはuniform design gap両script同一。
+
+## #1738: digit-count infix write conversions — count-merge garbage topic closure
+
+**発見**: numeric edge scan——`きのうなべ2かいたべた`がtopic`なべ2かい`+surface`昨日なべ2かいを食べた`にmerge化(write-ack lying class: ackするがquery到達不能)。kanji`鍋を2回食べた`はclean parseするparity gap。`きのうえいが2かいみた`はhh None。
+
+**実装**: object+digit+かい+verb adjacency keyed regex conversion。floor usage`3かいにいった`はに介在で形が合わず非発火(game1604 floor pin安全——変換対象の部分文字列衝突ではなく構造的に別形)。digitは半角/全角/漢数字対応。
+
+**検証**: `なべ2かいたべた`→`鍋を2回食べた`、`えいが2かいみた`→`映画を2回見た`kanji完全一致、`3かいにいった`非変換+floor parse維持。
+
+**並行scan記録**: register/polite/んだ/の/語尾particle全開通、query diversity(っけ/よね/でしょ)全echo、honest-boundary integrity——wrong-object/unwrittenは正直denial。`たべたっけ`はwrite拒否が正解(recall questionであってwriteではない)。wrong-date queryのspecific denialはuniform boundary(両script honest-unknown、truthful)。

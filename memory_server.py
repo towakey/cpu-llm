@@ -6103,6 +6103,7 @@ def canonicalize_hh_event_input(content):
     # 1-char topic け (write-ack lying). keyed conversion to the kanji parse path. unique keys.
     # longer-first: あしに/てに variants before generic けがした (same intra-batch lesson as #1698).
     # ストレス溜まった deliberately omitted — kanji frame itself incapable (#1692 lesson)
+    content = content.replace("はきけがした", "吐き気がした")
     content = content.replace("あしにけがした", "足に怪我した")
     content = content.replace("てにけがした", "手に怪我した")
     content = content.replace("けがした", "怪我した")
@@ -6122,7 +6123,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("はなみずでた", "鼻水が出た")
     content = content.replace("はなみずがでた", "鼻水が出た")
     content = content.replace("はきけした", "吐き気がした")
-    content = content.replace("はきけがした", "吐き気がした")
     content = content.replace("たいおんはかった", "体温を測った")
     content = content.replace("たいおんをはかった", "体温を測った")
     content = content.replace("ねつさがった", "熱が下がった")
@@ -6552,7 +6552,7 @@ def canonicalize_hh_event_input(content):
     # hh auxiliaries (#1639): kanji 見ちゃった/見てた parse but hh drops — parity
     # violation. ちゃった/てた only attach to verb stems so the substrings are
     # unambiguous; bounded to top-frequency verbs
-    for hh_aux, kanji_aux in (("みちゃった", "見ちゃった"), ("たべちゃった", "食べちゃった"), ("のみちゃった", "飲みちゃった"), ("よんじゃった", "読んじゃった"), ("いっちゃった", "行っちゃった"), ("ねちゃった", "寝ちゃった"), ("みてた", "見てた"), ("たべてた", "食べてた"), ("のんでた", "飲んでた"), ("よんでた", "読んでた")):
+    for hh_aux, kanji_aux in (("のみちゃった", "飲んじゃった"), ("たべちゃった", "食べちゃった"), ("みちゃった", "見ちゃった"), ("よんじゃった", "読んじゃった"), ("いっちゃった", "行っちゃった"), ("ねちゃった", "寝ちゃった"), ("みてた", "見てた"), ("たべてた", "食べてた"), ("のんでた", "飲んでた"), ("よんでた", "読んでた")):
         content = content.replace(hh_aux, kanji_aux)
     # hh objects (#1640): kanji parses but hh drops — parity violation write-ack lying
     for hh_obj, kanji_obj in (("おくりもの", "贈り物"), ("めーる", "メール"), ("らいん", "LINE"), ("おかね", "お金")):

@@ -18315,6 +18315,12 @@ game1739_baito = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1739_ok = all((game1739_drive, game1739_live, game1739_baito))
 assert isinstance(game1739_ok, bool)
 print("game1739_leisure_longer_first_ok:", game1739_ok)
+game1740_hakike = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはきけがした")) == ("吐き気", "昨日吐き気がした")
+game1740_nomi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのみちゃった")) == ("飲み", "昨日飲んだ")
+game1740_kega_safe = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあしにけがした")) is not None
+game1740_ok = all((game1740_hakike, game1740_nomi, game1740_kega_safe))
+assert isinstance(game1740_ok, bool)
+print("game1740_terminal_match_guard_ok:", game1740_ok)
 
 
 
@@ -30341,6 +30347,7 @@ result = {
     "game1737_passive_ok": game1737_ok,
     "game1738_digit_count_infix_ok": game1738_ok,
     "game1739_leisure_longer_first_ok": game1739_ok,
+    "game1740_terminal_match_guard_ok": game1740_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

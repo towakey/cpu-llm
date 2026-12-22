@@ -5915,6 +5915,14 @@ def parse_event_write(content):
     # #1669: 相談 is high-frequency family/work vocabulary; hh input backtracks into
     # a junk ん-topic (write-ack lying). single dominant reading, no compound collision
     content = content.replace("そうだん", "相談")
+    # #1670: intransitive visitor/sound verbs — 友達が来た/赤ちゃんが笑った/犬が吠えた are
+    # daily-log staples. きた MUST be が-keyed: bare きた is 北-homophonous and a compound
+    # verb suffix (てきた collapse), but がきた only occurs when 来た is the inflected verb
+    # (substring collision enumeration verified: かかってきた/できた/つれてきた all safe).
+    # わらった/ほえた are single-reading, bare-safe
+    content = content.replace("がきた", "が来た")
+    content = content.replace("わらった", "笑った")
+    content = content.replace("ほえた", "吠えた")
     content = content.replace("やきゅう", "野球")
     content = content.replace("てにす", "テニス")
     content = content.replace("ぱーてぃー", "パーティー")

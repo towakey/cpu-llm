@@ -17784,6 +17784,18 @@ game1669_soudan_ok = all((game1669_soudan, game1669_nn_guard, game1669_hanashi_c
 assert isinstance(game1669_soudan_ok, bool)
 print("game1669_soudan_ok:", game1669_soudan_ok)
 
+# game1670: hh intransitive visitor/sound verbs — 友達が来た is a daily-log staple that
+# stayed honest-None because hh きた never reached the occurrence frame. が-keyed
+# conversion (北 homophone safety) + bare-safe single-reading わらった/ほえた
+game1670_kita = srv.parse_event_write("きのうともだちがきた") == ("友達", "昨日友達が来た")
+game1670_waratta = srv.parse_event_write("きのうあかちゃんがわらった") is not None
+game1670_hoeta = srv.parse_event_write("きのういぬがほえた") is not None
+game1670_kita_ctrl = srv.parse_event_write("昨日北に行った") is not None
+game1670_visitor_ok = all((game1670_kita, game1670_waratta, game1670_hoeta, game1670_kita_ctrl))
+assert isinstance(game1670_visitor_ok, bool)
+print("game1670_visitor_ok:", game1670_visitor_ok)
+
+
 
 
 srv.experience_index.clear()
@@ -29729,6 +29741,7 @@ result = {
     "game1667_weather_ok": game1667_weather_ok,
     "game1668_hh_parity_ok": game1668_hh_parity_ok,
     "game1669_soudan_ok": game1669_soudan_ok,
+    "game1670_visitor_ok": game1670_visitor_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17105,3 +17105,11 @@ write-side conversion波(#1645-#1651)でhh write開通済みだったが、hh ve
 ### experiment #1669 (2026-12-22): そうだん junk-topic corruption closure+ん-guard
 
 `ちちにそうだんした`がtopic`ん`のwrite-ack lying——hh suru-noun backtracking機構のsevere corruption。2-part修正: ①そうだん→相談conversion(単一dominant reading、compound衝突なし)②canonical_event_topic中央guardでtopic`ん` reject——未変換hh入力が同機構に落ちてもjunk writeせずhonest-None化。control(`話`等1-char legit topic)無傷確認
+
+### experiment #1670 (2026-12-22): hh intransitive visitor/sound verbs——が-keyed conversion
+
+`ともだちがきた`(来訪)はdaily-log頻出だがhh verb-layer境界でhonest-None滞留。conversion安全性定理に従い衝突enumeration実施: `がきた`はsubstring上`かかってきた`/`できた`/`つれてきた`/`おきた`に一切出現しない(が+きた直接連結のみ)——が-keyed conversionは安全。bare `きた`は北homophone+compound suffixで不可。わらった/ほえたはsingle-readingでbare-safe。control検証: `友達ができた`無傷(がきた非発火)、`北に行った`無傷
+
+### experiment #1671 (2026-12-22): NEGATIVE RESULT——suru-noun parity table sync無効
+
+suru-noun cross-script parity(kanji-write+hh-query等)をorthography table syncで開通する構想は**無効**——分離copy検証でsuru-frame write topic extractionとverification comparisonの両方がcanonical_event_topic非経由と判明。object-topicには効くtableがsuru-activityには届かない。inert entriesはclutterなので全revert。suru-noun parityはdocumented deep arc(comparison層正規化)帰属を再確認——results/patch1671_negative.mdに詳細

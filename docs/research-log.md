@@ -17280,3 +17280,15 @@ kanji canonical memoryへのhh query verification境界を精密測定:
 ### experiment #1705 (2026-12-22): curated parity sync wave 2
 
 destinations(渋谷/温泉/釣り/沖縄等)+symptoms(咳/熱)+tools+seasonalのtable sync——movement/usage/send query 9/12開通確認。残failure(ちけっとかった/せきでた)はverb-form query canonicalization層——真のdeep residual確定。運用rule確立: write conversion追加時はtable entry同時追加
+
+### scan note (2026-12-22): drop-wo query path境界——deep residualの正体
+
+verb-form residualの精密測定: `ちけっとをかった？`(wo-marked)は開通するが`ちけっとかった？`(drop-wo)は不通——**残deep問題はdrop-wo query pathのparse layer**で、wo-marked pathは健全。ただし`ふくかった？`(drop-wo)は開通する矛盾——frame毎のverb leniency差が真のmulti-layer構造(scan1601の観察は正確だった)。`せきでた？`はga-markedでも不通——symptom frame queryは別層。対処優先度は低: ユーザーはwo-markedで聞けば正確に機能する
+
+### scan note (2026-12-22): small-tsu drop-wo query boundary
+
+`チケットかった？`は**kanji drop-woでも不通**——hh問題でなく促音(ッ)を含む名詞のdrop-wo query parse layer問題。wo-marked(`ちけっとをかった？`)は正常。実害はsmall-tsu含むkatakana名詞に限定されwo-marked回避あり——verification regex machinery層のdeep residualとして記録、優先度低
+
+### experiment #1706-#1707 (2026-12-22): karaoke + hashi + body-part pain parity closure
+
+body-part pain hh/kanji parity closure——kanjiは全部位両tense開通していたがhhは#1645-wave subsetのみ。9部位追加(腰/肩/膝/足/手/指/目/耳/喉)でparity。`きのう+present`は意味的incoherentで正しくrejectされることを確認(timelessは今日auto-addで正解)

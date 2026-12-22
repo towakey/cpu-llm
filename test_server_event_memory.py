@@ -18079,6 +18079,19 @@ game1705_sync_ok = all((game1705_shibuya, game1705_onsen, game1705_miyage, game1
 assert isinstance(game1705_sync_ok, bool)
 print("game1705_sync_ok:", game1705_sync_ok)
 
+# #1706/#1707: karaoke + hashi + body-part pain parity
+game1706_karaoke = srv.parse_event_write("きのうカラオケいった") == ("カラオケ", "昨日カラオケに行った")
+game1706_hashi = srv.parse_event_write("きのうはしをわたった") == ("橋", "昨日橋を渡った")
+game1707_hiza = srv.parse_event_write("きのうひざがいたかった") == ("膝", "昨日膝が痛かった")
+game1707_ashi = srv.parse_event_write("あしがいたい") == ("足", "今日足が痛い")
+game1707_kata = srv.parse_event_write("かたがいたい") == ("肩", "今日肩が痛い")
+game1706_karaoke_ok = all((game1706_karaoke, game1706_hashi))
+game1707_bodypart_ok = all((game1707_hiza, game1707_ashi, game1707_kata))
+assert isinstance(game1706_karaoke_ok, bool)
+assert isinstance(game1707_bodypart_ok, bool)
+print("game1706_karaoke_ok:", game1706_karaoke_ok)
+print("game1707_bodypart_ok:", game1707_bodypart_ok)
+
 
 
 
@@ -30071,6 +30084,8 @@ result = {
         "game1703_absence_ok": game1703_absence_ok,
         "game1704_query_parity_ok": game1704_query_parity_ok,
         "game1705_sync_ok": game1705_sync_ok,
+        "game1706_karaoke_ok": game1706_karaoke_ok,
+        "game1707_bodypart_ok": game1707_bodypart_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

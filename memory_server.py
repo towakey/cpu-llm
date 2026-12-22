@@ -6737,6 +6737,14 @@ def canonicalize_hh_event_input(content):
     # so the write machinery reinterprets exactly like the kanji input — no strengthening
     content = content.replace("やすみなかった", "休みなかった")
     content = content.replace("やすみない", "休みない")
+    # #1746: negative verb hh parity — kanji parses these natively: 眠れなかった/
+    # 雨降らなかった/夢見なかった. inability negatives (行けなかった/できなかった) are
+    # None in BOTH scripts — uniform boundary, not scope. verbatim surface preservation:
+    # conversion output matches the kanji input string exactly
+    content = content.replace("ねむれなかった", "眠れなかった")
+    content = content.replace("ねむれない", "眠れない")
+    content = content.replace("あめふらなかった", "雨降らなかった")
+    content = content.replace("ゆめみなかった", "夢見なかった")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

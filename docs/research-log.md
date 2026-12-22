@@ -17588,3 +17588,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: keyed conversion `やすみなかった→休みなかった`——漢字surfaceをverbatimで生成しwrite machineryがkanji入力と同一解釈する設計。strengtheningなし(surfaceそのまま、解釈のみparity)。休む動詞negative読みの曖昧性はkanjiでも同一で、kanjiの解釈(noun-existence)に合わせるのがconsistent。
 
 **pin関係**: game961 pin(休みなかった→休**見**なかった corruption)とは無関係——verb conversionでなくnoun conversion。iso/suiteでpin非発火確認。
+
+## #1746: negative verb hh parity — ねむれなかった/あめふらなかった/ゆめみなかった
+
+**発見**: noun-existence family scanから派生——kanji native parseするnegative verb 3形のhh gap。inability negative(いけなかった/できなかった/わからなかった/おきられなかった)は**全て両script None**のuniform design境界と選別(negative event coverageはframe限定の設計)——parity scope外。
+
+**実装**: keyed conversion 4形、verbatim surface完全一致設計。
+
+**検証**: iso1746 false 5=baseline、全形kanji baseline parse完全一致。

@@ -18349,6 +18349,12 @@ game1745_verbatim = srv.canonicalize_hh_event_input("きのうやすみなかっ
 game1745_ok = all((game1745_yasumi, game1745_verbatim))
 assert isinstance(game1745_ok, bool)
 print("game1745_minoun_hh_parity_ok:", game1745_ok)
+game1746_nemure = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねむれなかった")) == ("寝", "昨日眠れなかった")
+game1746_ame = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあめふらなかった")) == ("雨", "昨日雨が降らなかった")
+game1746_yume = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆめみなかった")) == ("夢", "昨日夢を見なかった")
+game1746_ok = all((game1746_nemure, game1746_ame, game1746_yume))
+assert isinstance(game1746_ok, bool)
+print("game1746_negative_verb_hh_ok:", game1746_ok)
 
 
 
@@ -30381,6 +30387,7 @@ result = {
     "game1743_bare_passive_hobby_ok": game1743_ok,
     "game1744_itsu_wh_query_ok": game1744_ok,
     "game1745_minoun_hh_parity_ok": game1745_ok,
+    "game1746_negative_verb_hh_ok": game1746_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

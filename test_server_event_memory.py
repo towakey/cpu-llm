@@ -17684,6 +17684,14 @@ game1658_place_de_ok = all((game1658_ie, game1658_jikka, game1658_jikka_kaeru, g
 assert isinstance(game1658_place_de_ok, bool)
 print("game1658_place_de_ok:", game1658_place_de_ok)
 
+# #1659: topic orthography sync — canonical_event_topic maps hh topics in both paths
+game1659_milk = srv.canonical_event_topic("ぎゅうにゅう") == "牛乳"
+game1659_present = srv.canonical_event_topic("ぷれぜんと") == "プレゼント"
+game1659_train = srv.canonical_event_topic("でんしゃ") == "電車"
+game1659_ortho_sync_ok = all((game1659_milk, game1659_present, game1659_train))
+assert isinstance(game1659_ortho_sync_ok, bool)
+print("game1659_ortho_sync_ok:", game1659_ortho_sync_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29616,6 +29624,7 @@ result = {
     "game1656_recall_da_ok": game1656_recall_da_ok,
     "game1657_future_recall_ok": game1657_future_recall_ok,
     "game1658_place_de_ok": game1658_place_de_ok,
+    "game1659_ortho_sync_ok": game1659_ortho_sync_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -2088,6 +2088,10 @@ EVENT_TOPIC_ORTHOGRAPHY = {
         "つくえ": "机", "いす": "椅子", "まど": "窓", "かべ": "壁",
     "えいが": "映画", "まんが": "漫画", "おんがく": "音楽", "はつもうで": "初詣", "けーき": "ケーキ", "こうえん": "公園", "がっこう": "学校",
     "しごと": "仕事", "かいしゃ": "会社", "びょういん": "病院", "えき": "駅",
+    # #1659: high-frequency daily vocabulary — all unambiguous single readings, synced
+    # with the write-side pre-pass conversions so hh queries reach canonical topics
+    "ぎゅうにゅう": "牛乳", "ぷれぜんと": "プレゼント", "でんしゃ": "電車", "じてんしゃ": "自転車",
+    "くるま": "車", "おかね": "お金", "ごはん": "ご飯", "おふろ": "お風呂",
 }
 
 def canonical_event_topic(topic):

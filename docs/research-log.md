@@ -17061,3 +17061,7 @@ scan発見の`年内映画を見た`junk fusion corruption——surface自体は
 ### experiment #1658 (2026-12-22): place-で hh conversion closure
 
 `いえでえいがみた`/`じっかでおせちたべた`が`いえで映画`/`じっかでおせち`のjunk topicにfusion(write-ack lying)——kanji/うちでは正しくinversionするのにhh place語だけframe未到達だったparity violation。particle-keyed conversion(`いえで`→`家で`/`じっかで`→`実家で`等)でkanji inversion pathにrouting。`じっかにかえった`はconversion後もverb層でmovement frame missしaction-stem fallback——かえった pre-pass conversionはcompound-ending theoremでunsafe(ひきかえったは返であって帰ではない——意味破壊)と判断しdocumented境界。`いえに`/`うちに`はうちにwhile-pattern衝突risk+truthful fallback存在で低優先defer。scan副次: hh countdown両開通確認(parse層probeのfalse alarm——layer正対照教訓)、digital shopping veinは大半honest-None/truthful fallbackでcorruption無し
+
+### experiment #1659 (2026-12-22): topic orthography sync——hh query verification parity前進
+
+EVENT_TOPIC_ORTHOGRAPHYに高頻度object noun 8語追加(ぎゅうにゅう/ぷれぜんと/でんしゃ/じてんしゃ/くるま/おかね/ごはん/おふろ——全てunambiguous単一reading)。canonical_event_topicはwrite/query両pathで効くため、これまでhonest-Noneだった`ぎゅうにゅうのんだ？`/`ぷれぜんともらった？`のhh verification queryが正しくechoするようになった——documented deep arcのsubstantial closure。**重要なlandscape発見**: conversion波の副作用でhh past verification(`えいがみた？`/`ほんをよんだ？`/`およいだ？`)は既に開通済みだった——残gapは名詞conversion coverageとplan verificationのみ。suru-noun(せんたく/かいもの)はgame1596 lexical-もの pinと衝突するため意図除外(pin migration cost>marginal value)。migration安全性: くるま/おかね/じてんしゃ/でんしゃ/ごはん/おふろはwrite側既canonicalizeでtable追加はquery parityのみ、ぎゅうにゅうはpin lesson 29 precedent migration

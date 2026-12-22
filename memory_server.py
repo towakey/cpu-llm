@@ -17510,7 +17510,9 @@ def parse_time_query(content):
     # filtered by topic, while the day listing dumps every event of the day — including
     # answering a count question about events that never happened with unrelated memories
     # (misleading). the `回` right after 何 is the count interrogative — exclude it
-    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}た(?:っけ|の)?(?:か)?？", content)
+    # [ただ]: godan euphony verbs end んだ/いだ/ぐだ (飲んだ/泳いだ/読んだ) — requiring final
+    # た alone false-denied every だ-ending recall while the memory existed (#1656)
+    match = re.fullmatch(r"(" + EVENT_TIME_PATTERN + r")(?:って)?は?(?:何|なに)(?!回)(?:を)?[^をはが、。？]{1,6}[ただ](?:っけ|の)?(?:か)?？", content)
     if match:
         return match.group(1), False
     # where/who movement queries (`昨日どこ行った？`/`誰と行った？`): the interrogative is the

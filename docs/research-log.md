@@ -17049,3 +17049,7 @@ battery413がgame827 regression検出——`見つかった`が`つかった`を
 ### experiment #1655 (2026-12-22): bare 年内 topic repair closure
 
 scan発見の`年内映画を見た`junk fusion corruption——surface自体はverbatim入力(truthful echo)なのでestablished adverb topic-repair stripでindexing修復: 年内/年内にをstrip list登録。canonical: `('映画','年内映画を見た')`——write-ack lying解消、query到達可能に。なお`今年中に`/`年末までに`のpast-tense入力はsurface自体がupstream inversion(`今年までに`)で破壊されており、topic repairでは救えないdeep corruptionとしてdeadline family mini-arc backlogにdocumented維持(deadline semantics設計要——piecemeal登録はinverted-surface不整合を生むため)
+
+### experiment #1656 (2026-12-22): verb-led wh recall だ-ending closure——handover記載の残lying class根治
+
+`昨日何を飲んだ？`がmemory存在下でfalse denialしていたhandover backlog残件(verb-led wh inventory lying class)の根治。root: verb-specific recall regexが語尾`た`必須で、godan euphony動詞(飲ん**だ**/泳い**だ**/読ん**だ**/遊ん**だ**)は`だ`終わりで全て不通だった——`た`終わりの食べた/見ただけが偶然routeしていた。**「full-kanji controlも不通」の理由は漢字かどうかではなくeuphony class**——probe教訓: control設計はorthography軸だけでなく形態素軸でも分ける。fix: regex語尾を`[ただ]`に拡張するのみの1-line closure。e2eで`昨日何を飲んだ？`→day listing compose確認。verb filtering未実装はdocumented accepted design維持(unfiltered enumerationは全件truthful、over-answerだがlyingではない)。bonus: `何を食べたんだ？`のんだ形も開通

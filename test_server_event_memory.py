@@ -17654,6 +17654,15 @@ game1655_deadline_ok = all((game1655_nennai, game1655_nennai_surface))
 assert isinstance(game1655_deadline_ok, bool)
 print("game1655_deadline_ok:", game1655_deadline_ok)
 
+# #1656: verb-led wh recall だ-ending routing — parse_time_query must route to day listing
+game1656_nonda = srv.parse_time_query("昨日何を飲んだ？") == ("昨日", False)
+game1656_yonda = srv.parse_time_query("昨日何を読んだ？") == ("昨日", False)
+game1656_oyoida = srv.parse_time_query("先週何を泳いだっけ？") == ("先週", False)
+game1656_tabeta_ctrl = srv.parse_time_query("昨日何を食べた？") == ("昨日", False)
+game1656_recall_da_ok = all((game1656_nonda, game1656_yonda, game1656_oyoida, game1656_tabeta_ctrl))
+assert isinstance(game1656_recall_da_ok, bool)
+print("game1656_recall_da_ok:", game1656_recall_da_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29583,6 +29592,7 @@ result = {
     "game1653_health_ok": game1653_health_ok,
     "game1654_digital_ok": game1654_digital_ok,
     "game1655_deadline_ok": game1655_deadline_ok,
+    "game1656_recall_da_ok": game1656_recall_da_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17261,6 +17261,82 @@ game1622_asu_ok = all((
 assert isinstance(game1622_asu_ok, bool)
 print("game1622_asu_ok:", game1622_asu_ok)
 
+# #1623: composite month-end corruption closure — 今月末/先月末 bare writes fused into
+# `末映画` junk topics (write-ack lying); 来月末 plans rejected outright. registration
+# (verbatim truthful, no range resolution — 月末 has no culturally exact span) +
+# bare 月末/月初/年度末 reject aligned to the pinned 週末 compound-object ambiguity
+# philosophy. 今月末 plan stays honest-None (documented: exact-range undefined)
+game1623_kongetsumatsu_past = srv.parse_event_write("今月末映画を見た") == ("映画", "今月末映画を見た")
+game1623_sengetsumatsu_past = srv.parse_event_write("先月末映画を見た") == ("映画", "先月末映画を見た")
+game1623_kongetsumatsu_ni = srv.parse_event_write("今月末に映画を見た") == ("映画", "今月末映画を見た")
+game1623_raigetsumatsu_plan = srv.parse_event_write("来月末映画を見る予定") == ("映画", "来月末映画を見る予定")
+game1623_raigetsumatsu_plan_ni = srv.parse_event_write("来月末に映画を見る予定") == ("映画", "来月末映画を見る予定")
+game1623_tense_lie_rejected = srv.parse_event_write("来月末映画を見た") is None
+game1623_bare_getsumatsu_rejected = srv.parse_event_write("月末映画を見た") is None
+game1623_bare_getsuji_rejected = srv.parse_event_write("月初映画を見た") is None
+game1623_getsumatsu_goro_intact = srv.parse_event_write("月末ごろ映画を見た") == ("映画", "月末ごろ映画を見た")
+game1623_kongetsu_ctrl = srv.parse_event_write("今月映画を見た") == ("映画", "今月映画を見た")
+# battery384 caught the first-pass guard swallowing genitive compounds — pin the exemption
+game1623_genitive_compound_intact = srv.parse_event_write("月末の支払いした") is not None
+game1623_monthend_ok = all((
+    game1623_kongetsumatsu_past,
+    game1623_sengetsumatsu_past,
+    game1623_kongetsumatsu_ni,
+    game1623_raigetsumatsu_plan,
+    game1623_raigetsumatsu_plan_ni,
+    game1623_tense_lie_rejected,
+    game1623_bare_getsumatsu_rejected,
+    game1623_bare_getsuji_rejected,
+    game1623_getsumatsu_goro_intact,
+    game1623_kongetsu_ctrl,
+    game1623_genitive_compound_intact,
+))
+assert isinstance(game1623_monthend_ok, bool)
+print("game1623_monthend_ok:", game1623_monthend_ok)
+
+# #1624: 半ば/初め composite month-position fusion closure — same verbatim-no-range
+# design as #1623. bare 月頭/月初め rejected per the pinned ambiguity philosophy
+game1624_kongetsu_nakaba = srv.parse_event_write("今月半ば映画を見た") == ("映画", "今月半ば映画を見た")
+game1624_sengetsu_nakaba = srv.parse_event_write("先月半ば映画を見た") == ("映画", "先月半ば映画を見た")
+game1624_raigetsu_nakaba_plan = srv.parse_event_write("来月半ば映画を見る予定") == ("映画", "来月半ば映画を見る予定")
+# future-month-position past writes are tense lies — must reject like 来月末 past
+game1624_raigetsu_tense_lie = srv.parse_event_write("来月半ば映画を見た") is None and srv.parse_event_write("来月初め映画を見た") is None
+game1624_kongetsu_hajime = srv.parse_event_write("今月初め映画を見た") == ("映画", "今月初め映画を見た")
+game1624_gattou_rejected = srv.parse_event_write("月頭映画を見た") is None
+game1624_getsujime_rejected = srv.parse_event_write("月初め映画を見た") is None
+game1624_monthpos_ok = all((
+    game1624_kongetsu_nakaba,
+    game1624_sengetsu_nakaba,
+    game1624_raigetsu_nakaba_plan,
+    game1624_raigetsu_tense_lie,
+    game1624_kongetsu_hajime,
+    game1624_gattou_rejected,
+    game1624_getsujime_rejected,
+))
+assert isinstance(game1624_monthpos_ok, bool)
+print("game1624_monthpos_ok:", game1624_monthpos_ok)
+
+# #1625: composite time-word fusion long tail — 年明け/週明け/年度末/年度末ごろ.
+# 年度末 registration required removal from the #1623 bare-reject list (registered
+# words are extraction-stripped before frames; the reject only shadowed coverage).
+# 週明け plan / 今年度末 composite stay honest-None or fusion-documented backlog
+game1625_toshiake = srv.parse_event_write("年明け映画を見た") == ("映画", "年明け映画を見た")
+game1625_nendomatsu = srv.parse_event_write("年度末映画を見た") == ("映画", "年度末映画を見た")
+game1625_nendomatsu_goro = srv.parse_event_write("年度末ごろ映画を見た") == ("映画", "年度末ごろ映画を見た")
+game1625_nendomatsu_ryokou = srv.parse_event_write("年度末旅行に行った") == ("旅行", "年度末旅行に行った")
+game1625_game886_ctrl = srv.parse_event_write("月末払った") is None
+game1625_getsumatsu_bare_ctrl = srv.parse_event_write("月末映画を見た") is None
+game1625_longtail_ok = all((
+    game1625_toshiake,
+    game1625_nendomatsu,
+    game1625_nendomatsu_goro,
+    game1625_nendomatsu_ryokou,
+    game1625_game886_ctrl,
+    game1625_getsumatsu_bare_ctrl,
+))
+assert isinstance(game1625_longtail_ok, bool)
+print("game1625_longtail_ok:", game1625_longtail_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29162,6 +29238,9 @@ result = {
     "game1620_hh_timeword_ok": game1620_hh_timeword_ok,
     "game1621_hh_timeword_wave2_ok": game1621_hh_timeword_wave2_ok,
     "game1622_asu_ok": game1622_asu_ok,
+    "game1623_monthend_ok": game1623_monthend_ok,
+    "game1624_monthpos_ok": game1624_monthpos_ok,
+    "game1625_longtail_ok": game1625_longtail_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

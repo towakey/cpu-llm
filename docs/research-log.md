@@ -16917,3 +16917,19 @@ wave1(#1620)後のmatrix scanで追加6件のfusion発見——こんしゅう�
 ### experiment #1622 (2026-12-22): あす casual hh 明日 registration
 
 `あすえいがをみるよてい`→`('あすえいが', junk topic)` write-ack lying closure。あすはcasual日本語でほぼ必ず明日(homophone-free近似)で、あした/アシタ既存登録の直近variant。bare`ねんまつ`はpin lesson 28 deliberate非登録(年末family)、bare`げつまつ`は**kanjiでもfusion corruption**(`月末映画`junk)のuniform design gapでhh arc対象外——共にbacklog記録。`こんげつまつ`も`末`residual fusionのuniform corruption(`末映画`)で同backlog。 battery383検証中
+
+### experiment #1623 (2026-12-22): composite month-end corruption closure
+
+scanで発見したkanji-level corruption matrix: `今月末映画を見た`→`('末映画', junk)` partial extraction fusion、`月末/月初/年度末` bare→full fusion junk——全てwrite-ack lying。設計:
+- **今月末/来月末/先月末をEVENT_TIME_WORDS登録**(prefix sibling今月/来月/先月より前配置——alternation ordering)——verbatim truthful storage。**range非実装は意図的**: 週末はSat-Sun文化的定義があるが月末に精確な日数定義はなく、arbitraryなspan選択はstrengtheningリスク——verbatim echoでtruthful維持し、range駆動のverification/inventory composeは諦める設計境界
+- **bare月末/月初/年度末を週末pin哲学と整合するconservative reject化**——`月末旅行`compound object ambiguityと同型。従来のfused junk writeはpin哲学自体へのviolationだった
+- 来月末のみis_future_time_word登録でplan開通(`来月末映画を見る予定` write/`来月末映画を見た` tense-lie正しくreject)。**今月末planはhonest-None維持**(range undefinedでfuture/past directional決定不能——documented境界)
+- control: `月末に` adjunct path/`月末ごろ`/`今月`/`先月`全て無影響確認 battery384検証中
+
+### experiment #1624 (2026-12-22): composite month-position fusion closure wave 2 + pin lesson 33
+
+`今月半ば`→`半ば映画`/`今月初め`→`初め映画`/`月頭`fusion — #1623と同型のwrite-ack lying。半ば/初め composite 6語登録(verbatim no-range同設計)、bare月頭/月初めをreject拡張。来月半ばplan等はrange undefinedでhonest-None境界(#1623と同設計判断)。**pin lesson 33正直記録**: battery384がgame886 regression検出——初版guardが`月末の支払い`genitive compoundを巻き込み(bare-reject lookaheadに`の`未exempt)。game886 pinはcompound非影響を明示していたのにfixture段階でcompound case未probe——**guard系実装時はpin原文の肯定/否定両caseをprobe必須**。`の` exemption追加で両立、game1623 fixtureにcompound case追加で再発防止 battery385検証中
+
+### experiment #1625 (2026-12-22): composite time-word fusion long tail + tense-lie closure
+
+長尾scan: `年明け`/`週明け`/`年度末`/`年度末ごろ` fusion——verbatim no-range登録。**相互作用bug発見**: 年度末は#1623のbare-reject listに残っていて登録と衝突——registered wordはextraction先剥がしされるのでrejectはcoverage shadowでしかないことを確認しguard側から除去。**tense-lie hole closure**: `来月半ば映画を見た`/`来月初め映画を見た`がverbatim parseする未来時+過去形のincoherent write——来月末同様is_future_time_word登録でpast reject+plan開通両立。残件backlog: 週明けplan(将来週明け解釈のrange必要)、今年度末/来年度末 composite(さらに長尾)、`のよる`/`のあさ` genitive daypart(kanjiですらNoneのuniform境界)、bare夜/朝/午後hh(よる/あさ/ごご——kanjiは`今日`解決 machinery存在するがdaypart機構pin-denseでhh parity化はdeep arc)。 battery386検証中

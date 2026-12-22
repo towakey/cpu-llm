@@ -6203,6 +6203,12 @@ def canonicalize_hh_event_input(content):
         content = content.replace(meal_hh + "をたべなかった", meal_kanji + "を食べなかった")
         content = content.replace(meal_hh + "たべない", meal_kanji + "を食べない")
         content = content.replace(meal_hh + "をたべない", meal_kanji + "を食べない")
+    # #1752: bare meal-compound conversion — verb-collocation keys alone leave the
+    # time-frame usage (あさごはんにパン食べた = "at breakfast") unconverted, inverting
+    # into mixed-script surfaces. the compounds are unambiguous full words; positioned
+    # before the ごはん→ご飯 conversion so ordering is safe either way
+    for meal2_hh, meal2_kanji in (("あさごはん", "朝ご飯"), ("ひるごはん", "昼ご飯"), ("ばんごはん", "晩ご飯")):
+        content = content.replace(meal2_hh, meal2_kanji)
     # #1718: negative verb-form hh — same keyed discipline. opens hh negative verification
     # (`なべたべなかった？` echoes negative memory)
     # #1721: movement plan hh — Xいくよてい keyed on destinations. negative いかない

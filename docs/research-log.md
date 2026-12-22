@@ -17648,3 +17648,13 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **uniform選別**: te-chain(お風呂入って寝た/仕事終わってから)は両script Noneのdocumented design arc維持。time-of-day bare(よるなべたべた、は無し)も引き続きdesign gap。
 
 **検証**: iso1751 false 5=baseline。性能再計測: parse median 1.0-1.3ms(以前の7.71ms計測はwarmup artifact)——CPU実用性維持。
+
+## #1752: bare meal-compound conversion — time-frame用法のinversion closure
+
+**発見**: day simulation scan——`あさごはんにぱんたべた`("at breakfast" time-frame用法)がverb-collocation keyedのみの既存conversionをすり抜け、`パンをあさご飯に食べた`のmixed-script inversion化(意味は保持されるがkanji baseline`昨日パンを食べた`と不一致)。root: conversionがverb-collocation限定でtime-frame用法未覆盖+ごはん→ご飯が先発火しcompound keyを破壊するordering collision(axis 5/7の再発)。
+
+**実装**: bare compound conversion追加——あさ/ひる/ばんごはんはunambiguous full-word keyで衝突なし、ごはん→ご飯より前positioning済みでordering安全。
+
+**検証**: iso1752 false 5=baseline、time-frame入力がkanji baseline完全一致(朝ご飯に strip→パンを食べた)。
+
+**選別メモ**: ひるやすみにねむった(kanjiは眠った strip parse、hh None)はparity gapだが低頻度でdocumented residual。ねるまえにすまほいじった/いちにちつかれた/しごとちゅうには両script None uniform boundary。

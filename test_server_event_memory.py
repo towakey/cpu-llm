@@ -18383,6 +18383,11 @@ game1751_yotte_safe = "夜って" not in srv.canonicalize_hh_event_input("それ
 game1751_ok = all((game1751_hiruha, game1751_yoruha, game1751_asatte_safe, game1751_yotte_safe))
 assert isinstance(game1751_ok, bool)
 print("game1751_timeofday_ha_ok:", game1751_ok)
+game1752_frame = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあさごはんにぱんたべた")) == ("パン", "昨日パンを食べた")
+game1752_plain = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばんごはんたべた")) == ("晩ご飯", "昨日晩ご飯を食べた")
+game1752_ok = all((game1752_frame, game1752_plain))
+assert isinstance(game1752_ok, bool)
+print("game1752_meal_bare_ok:", game1752_ok)
 
 
 
@@ -30421,6 +30426,7 @@ result = {
     "game1749_quantity_noun_ok": game1749_ok,
     "game1750_ha_strip_family_ok": game1750_ok,
     "game1751_timeofday_ha_ok": game1751_ok,
+    "game1752_meal_bare_ok": game1752_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

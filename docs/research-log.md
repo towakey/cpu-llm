@@ -17336,3 +17336,7 @@ mass-acceptance拡張scan(12/20 ok、残り全てhonest-None、junk 0)で残存c
 mass-scan第2波でsevere corruption発見closure: ①`きのうぼらんてぃあした`→topic`きのうぼらんてぃ`+nonsense surface`明日きのうぼらんてぃだ`——**語内のあしたが時間語としてrip outされるsubstring collision class**(ぼらんてぃあ+した——あした含有)。pre-pass keyed conversionはtime extractionより前にfireするため根治②`えいがみにいった`→topic`行き`junk(write-ack lying)——watch-purpose movement 9語彙keyed conversionでclosure
 
 ordering教訓の再確認: `のりおくれた`keyed conversionは初版不発——**upstream `おくれた`→`遅れた`変換(line 5944)が先にfireしkeyが永久不一致**。post-conversion state keying(`でんしゃにのり遅れた`)で修正——初詣いった(#1685)と同じlessonの3例目。新規keyed conversionはupstream conversion適用後の文字列でkeyする運用を再確認
+
+### experiment #1712-#1713 (2026-12-22): life-event + household residuals closure
+
+mass-scan第2-3波の残件closure: life-event(恋人/彼女/彼氏できた/告白/試合/大会/くじ/道迷い/ガチャ)+household(風呂沸いた/早寝/おもちつき/しめ飾り/遊び/お茶淹れ)——全てkeyed conversion既定patternで開通。junk 0継続確認——残件は全てhonest-None vocabulary coverageでcorruption枯渇状態維持。`ねことあそんだ`topic`遊び`はkanjiとuniformの正規design(parity確認)

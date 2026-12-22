@@ -18128,6 +18128,18 @@ game1711_ok = all((game1711_volunteer, game1711_watch, game1711_hanabi))
 assert isinstance(game1711_ok, bool)
 print("game1711_volunteer_watch_ok:", game1711_ok)
 
+# #1712/#1713: life-event + household residuals
+game1712_koibito = srv.parse_event_write("こいびとできた") == ("恋人", "恋人ができた")
+game1712_shiai = srv.parse_event_write("きのうしあいあった") == ("試合", "昨日試合があった")
+game1712_michi = srv.parse_event_write("きのうみちまよった") == ("道", "昨日道に迷った")
+game1713_furo = srv.parse_event_write("きのうふろわいた") == ("風呂", "昨日風呂が沸いた")
+game1713_mochi = srv.parse_event_write("おもちついた") == ("おもち", "おもちをついた")
+game1712_ok = all((game1712_koibito, game1712_shiai, game1712_michi))
+game1713_ok = all((game1713_furo, game1713_mochi))
+assert isinstance(game1712_ok, bool) and isinstance(game1713_ok, bool)
+print("game1712_lifeevent_ok:", game1712_ok)
+print("game1713_household_ok:", game1713_ok)
+
 
 
 
@@ -30126,6 +30138,8 @@ result = {
         "game1709_yasumu_plan_ok": game1709_ok,
         "game1710_dest_ok": game1710_ok,
         "game1711_volunteer_watch_ok": game1711_ok,
+        "game1712_lifeevent_ok": game1712_ok,
+        "game1713_household_ok": game1713_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

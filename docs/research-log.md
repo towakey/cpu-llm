@@ -17788,3 +17788,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **uniform確認**: ばたんきゅう/へろへろ/くたくた/いってきた bareは両script None。でかけてきた/いってきた/もらってきたのte-come collapseは既存design通り動作。
 
 **検証**: iso1767 false 5=baseline、全形kanji baseline完全一致。
+
+## #1768: seasonal december — くりすますつりー/いるみねーしょん
+
+**発見**: 12月時事scan——クリスマス3日前の季節入力。`つり→釣り` conversionが`つりー`内で正しく非発火だったがcompound全体keyが不在。post-conversion形cover再々発(くりすます→クリスマス先発火でhh key破壊——両形key化)。
+
+**検証**: iso1768 false 5=baseline。季節入力7/10→ほぼ開通。

@@ -6916,6 +6916,15 @@ def canonicalize_hh_event_input(content):
     content = content.replace("のみすぎた", "飲みすぎた")
     content = content.replace("ねぼう", "寝坊")
     content = content.replace("ちこく", "遅刻")
+    # #1768: seasonal december — くりすますつりー unambiguous compound (the つり→釣り
+    # conversion correctly does not fire inside つりー, but the whole compound needs
+    # its own key). おおみそかのよていたてた/しんねんかいのよてい are uniform or
+    # marginal plan constructions — not scope
+    content = content.replace("くりすますつりーをだした", "クリスマスツリーを出した")
+    content = content.replace("くりすますつりーだした", "クリスマスツリーを出した")
+    content = content.replace("クリスマスツリーだした", "クリスマスツリーを出した")  # post-conversion form — くりすます fires first
+    content = content.replace("くりすますつりー", "クリスマスツリー")
+    content = content.replace("いるみねーしょん", "イルミネーション")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

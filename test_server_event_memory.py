@@ -18198,6 +18198,18 @@ game1720_neg_safe = srv.canonicalize_hh_event_input("もちつかなかった") 
 game1720_ok = all((game1720_mochi, game1720_karuta, game1720_ban, game1720_ehon, game1720_neg_safe))
 assert isinstance(game1720_ok, bool)
 print("game1720_newyear_vocab_ok:", game1720_ok)
+game1721_shinnenkai = srv.parse_event_write("あしたしんねんかいいくよてい") == ("新年会", "明日新年会に行く予定")
+game1721_hatsumoude = srv.parse_event_write("しょうがつにはつもうでにいくよてい") == ("初詣", "正月初詣に行く予定")
+game1721_neg_safe = srv.canonicalize_hh_event_input("しんねんかいいかないよてい") == "しんねんかいいかないよてい"
+game1721_ok = all((game1721_shinnenkai, game1721_hatsumoude, game1721_neg_safe))
+assert isinstance(game1721_ok, bool)
+print("game1721_movement_plan_ok:", game1721_ok)
+game1722_bare_query = srv.canonicalize_hh_event_input("しんねんかいいく？") == "新年会に行く？"
+game1722_plan_first = srv.canonicalize_hh_event_input("あしたしんねんかいいくよてい") == "あした新年会に行く予定"
+game1722_past_safe = srv.canonicalize_hh_event_input("きのうしんねんかいいった") == "きのう新年会に行った"
+game1722_ok = all((game1722_bare_query, game1722_plan_first, game1722_past_safe))
+assert isinstance(game1722_ok, bool)
+print("game1722_bare_query_ok:", game1722_ok)
 
 
 
@@ -30206,6 +30218,8 @@ result = {
         "game1718_negative_hh_ok": game1718_ok,
         "game1719_compound_guard_ok": game1719_ok,
         "game1720_newyear_vocab_ok": game1720_ok,
+        "game1721_movement_plan_ok": game1721_ok,
+        "game1722_bare_query_ok": game1722_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

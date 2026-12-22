@@ -17386,3 +17386,9 @@ battery459 false 6のgame1716はfixture誤記artifact(修正push済み、code正
 季節高頻度語彙のhh入力開通: もちついた/かるたした/すごろくした/ふくびきした/おせち・おにぎり・ちらしすしたべた/えほんよんだ/あさ・ひる・ばんごはんたべた。否定形は正負key substring非含有で安全(もちつかなかった非発火検証済み)。e2e compose検証: hh write→hh/kanji verify echo開通(index unity)、wrong-date正直denial維持。
 
 pin migration 10件目: game1713の`おもちついた`期待値が`("おもち","おもちをついた")`→`("お餅","お餅をついた")`に移行——hh入力がkanji入力とbyte-identical memoryを生成するindex unity改善として検証済み正解に更新(lesson 29運用)。
+
+## #1721/#1722: movement plan hh + bare-verb query parity closure
+
+**#1721**: `あしたしんねんかいいくよてい`/`しょうがつにはつもうでにいくよてい`等のmovement plan hh入力開通——新年会シーズン直撃。upstream-conversion ordering教訓4件目発生(初詣が先にkanji化しhh key不発)——post-conversion keying運用で解決。
+
+**#1722**: **verb-form query parity gap closure**——kanji `新年会に行く？`はverifyされるのにhh `しんねんかいいく？`はfalse denialしていたparity gapをbare-verb keyed conversionでclosure。documented deep residualの一部がcheap keyed methodで解けた実例。longer-first ordering必須(いくよていがいくをprefix含有)。e2e検証: hh verify echo開通+absent正直denial維持。pin #181整合: bare辞書形writeは引き続きhonest reject(kanji同一待遇)。

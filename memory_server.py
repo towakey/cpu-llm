@@ -6205,6 +6205,32 @@ def canonicalize_hh_event_input(content):
         content = content.replace(meal_hh + "をたべない", meal_kanji + "を食べない")
     # #1718: negative verb-form hh — same keyed discipline. opens hh negative verification
     # (`なべたべなかった？` echoes negative memory)
+    # #1721: movement plan hh — Xいくよてい keyed on destinations. negative いかない
+    # does not contain the いくよてい substring. mirrors the #1685-#1688 いった wave destinations
+    for dest_hh, dest_kanji in (
+        ("しんねんかい", "新年会"), ("ぼうねんかい", "忘年会"), ("はつもうで", "初詣"),
+        ("かいしゃ", "会社"), ("がっこう", "学校"), ("びょういん", "病院"),
+        ("じっか", "実家"), ("おんせん", "温泉"), ("しぶや", "渋谷"),
+        ("かいもの", "買い物"), ("すーぱー", "スーパー"), ("こんびに", "コンビニ"),
+        ("くうこう", "空港"), ("えき", "駅"), ("ぎんこう", "銀行"),
+    ):
+        content = content.replace(dest_hh + "にいくよてい", dest_kanji + "に行く予定")
+        content = content.replace(dest_hh + "いくよてい", dest_kanji + "に行く予定")
+        content = content.replace(dest_hh + "にいく予定", dest_kanji + "に行く予定")
+        content = content.replace(dest_hh + "いく予定", dest_kanji + "に行く予定")
+        # post-conversion keying (upstream-conversion ordering lesson, 4th instance):
+        # destinations whose nouns convert upstream (初詣 etc) need kanji-form keys —
+        # by the time this loop runs the hh destination may already be kanji
+        content = content.replace(dest_kanji + "にいくよてい", dest_kanji + "に行く予定")
+        content = content.replace(dest_kanji + "いくよてい", dest_kanji + "に行く予定")
+        # #1722: bare-verb query forms — after the plan keys (いくよてい contains いく
+        # as a prefix; plan conversion consumes it first). closes the hh verb-form query
+        # parity gap: kanji `新年会に行く？` verified but hh `しんねんかいいく？` false-denied.
+        # negative いかない/いかなかった safe — no いく substring
+        content = content.replace(dest_hh + "にいく", dest_kanji + "に行く")
+        content = content.replace(dest_hh + "いく", dest_kanji + "に行く")
+        content = content.replace(dest_kanji + "にいく", dest_kanji + "に行く")
+        content = content.replace(dest_kanji + "いく", dest_kanji + "に行く")
     # #1720: New Year activity vocabulary — unambiguous keyed forms, season-relevant.
     # negative forms safe: たべなかった/つかなかった do not contain the positive
     # key substrings. compound-final enumeration: no real words end in these keys

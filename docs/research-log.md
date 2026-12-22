@@ -17676,3 +17676,11 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **axis 7精緻化**: cross-loop ordering衝突は「対象substringを含むkeyed conversion全て」に対するpositioningが必要——bare conversionのみを見るのは不完全enumeration。自分で確立した教訓に再度引っかかった事例として記録。
 
 **検証**: iso1754 false 5=baseline。
+
+## #1755: travel destinations — うみ/やま keyed collocation
+
+**発見**: travel vein scan——`うみいった`/`やまのぼった`hh Noneでkanji native parseのparity gap。8/10開通済みで残り2件のみ。
+
+**実装**: collocation keyed——bare うみ変換はrare compound substring riskで除外。やま+のぼったは登/昇曖昧性が山contextで消えるためunambiguous。target はkanji baseline`山を登った`完全一致に調整(初期にに版は意味正しいがsurface不一致——parity完全一致原則)。
+
+**検証**: iso1755 false 5=baseline。

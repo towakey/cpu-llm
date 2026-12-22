@@ -6801,6 +6801,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("めんせつ", "面接")
     content = content.replace("しけん", "試験")
     content = content.replace("じゅぎょう", "授業")
+    # #1755: travel destinations — うみ/やま keyed. kanji parses both natively.
+    # bare うみ conversion risky (substring of rare compounds); collocation keys only.
+    # のぼった is 登/昇 ambiguous in isolation but やま+のぼった is unambiguously 登
+    content = content.replace("うみにいった", "海に行った")
+    content = content.replace("うみいった", "海に行った")
+    content = content.replace("やまにのぼった", "山を登った")
+    content = content.replace("やまのぼった", "山を登った")
+    content = content.replace("やまいった", "山に行った")
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

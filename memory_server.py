@@ -6925,6 +6925,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("クリスマスツリーだした", "クリスマスツリーを出した")  # post-conversion form — くりすます fires first
     content = content.replace("くりすますつりー", "クリスマスツリー")
     content = content.replace("いるみねーしょん", "イルミネーション")
+    # #1770: digit+unit+まえ family — same inversion corruption class as #1769.
+    # `3じかんまえ` inverted to `まえ鍋を3時間食べた` (duration-vs-offset semantic
+    # corruption). units unambiguous in digit-anchored temporal context
+    content = re.sub(r"([0-9０-９]+)じかんまえ", r"\g<1>時間前", content)
+    content = re.sub(r"([0-9０-９]+)時間まえ", r"\g<1>時間前", content)  # じかん→時間 fires first — cover post-conversion form
+    content = re.sub(r"([0-9０-９]+)しゅうかんまえ", r"\g<1>週間前", content)
+    content = re.sub(r"([0-9０-９]+)かげつまえ", r"\g<1>か月前", content)
+    content = re.sub(r"([0-9０-９]+)ねんまえ", r"\g<1>年前", content)
     # #1769: digit+にちまえ time expression — hh input `3にちまえになべたべた` inverted
     # to `まえに鍋を3日食べた` (semantic corruption — "for 3 days" vs "3 days ago",
     # write-ack lying). kanji parses 3日前 natively. digit-anchored regex key —

@@ -17802,3 +17802,9 @@ supersede deep arc着手前の精密調査で結論変更: これはimplementati
 **実装**: digit-anchored regex conversion——unambiguous temporal construction。
 
 **検証**: iso1769 false 5=baseline、kanji baseline完全一致。date/time表現scan 8/10(残りは`きのうのよる`系の両script None uniform)。
+
+## #1770: digit+unit+まえ family inversion corruption closure
+
+#1769のunit family横展開——`3じかんまえ`/`1しゅうかんまえ`/`1ねんまえ`/`2かげつまえ`全て同一inversion corruption class。`じかん→時間`既存conversion先発火でhh key破壊するaxis 5 collisionをpost-conversion cover（時間まえ形もkey化）で修正。
+
+**正直記録**: patch fileへのsync editがsilent no-opでmain適用時にcover行欠落→suite false検出→修正。replace失敗のassert未装備が原因——今後patch sync editはassert必須。

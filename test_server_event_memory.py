@@ -18477,6 +18477,11 @@ game1769_kanji_still = srv.parse_event_write("3日前に鍋を食べた") == ("�
 game1769_ok = all((game1769_nichimae, game1769_kanji_still))
 assert isinstance(game1769_ok, bool)
 print("game1769_nichimae_ok:", game1769_ok)
+game1770_jikanmae = srv.parse_event_write(srv.canonicalize_hh_event_input("3じかんまえなべたべた")) == ("鍋", "3時間前鍋を食べた")
+game1770_weekmae = srv.parse_event_write(srv.canonicalize_hh_event_input("1しゅうかんまえなべたべた")) == ("鍋", "1週間前鍋を食べた")
+game1770_ok = all((game1770_jikanmae, game1770_weekmae))
+assert isinstance(game1770_ok, bool)
+print("game1770_unit_mae_ok:", game1770_ok)
 
 
 
@@ -30533,6 +30538,7 @@ result = {
     "game1767_excess_series_ok": game1767_ok,
     "game1768_seasonal_dec_ok": game1768_ok,
     "game1769_nichimae_ok": game1769_ok,
+    "game1770_unit_mae_ok": game1770_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17432,3 +17432,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **#1728正直記録——pin regressionと修正**: bare negative conversion初版は`みなかった/みない`を含み、iso suiteがgame961(休みなかった→休見なかった、pinned corruptionそのもの)とgame1413(collateral)の2件を検出。**「compoundで漢字共通なら安全」の分析は誤り**——み-noun(休み/痛み)+なかったは動詞ですらなく名詞の存在否定。み系を除去し再検証で両pin回復(false 5=baseline)。bare conversionのcollision enumerationは「語幹で終わる名詞+活用形」class必須とmemory記録。たべ/のむは名詞class非存在で安全維持。
 
 成果: polarity correction hh closure(`いや、たべなかった`でexecute+ack両方正解、memory正しくnegative化)。
+
+## scan notes (2026-12-22午後)
+
+**uniform確認(corruptionではない)**: ①causal-te fusion(`風邪ひいて熱が出た`→topic`風邪ひいて熱`——kanji同一のuniform design、causal marginal) ②wh-inventory wrong-category echo(`昨日何食べた？`に食事不在で映画echo——両script uniform、design級) ③dual-write count aggregation(hh+kanji同一event二度書きで`2回食べた`——両script uniform、dedup設計問題)
+
+**suru-noun reverse parity(#1730対応)**: hh writeはverbatim hh surfaceでtruthfulだが、kanji queryがmissする逆向parity gap。script canonicalizeでclosure——pin game1596はmigration対象(pin intent「amputation無し・到達可能」は保全、hh-preservation期待値は陳腐化)。
+
+**countdown parity(#1731対応)**: `しょうがつまであと何にち？`honest-unknown、kanjiは`あと10〜12日`回答。まで/あとkeyed conversionで対応。

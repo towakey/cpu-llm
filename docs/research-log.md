@@ -17855,3 +17855,7 @@ scan確定: 乗り物+にのった 10/10既開通、人relation 9/12→12/12。
 scan確定: negative-past write全て両script None uniform boundary（非eventのepisodic登録は設計拒否）、bare weekday query両script uniform境界、乗り物+で+来たframe uniform gap。
 
 bools 2663、canon 0.22ms/parse 1.19ms median（563 conversions——CPU実用性維持）。
+
+## #1781: adjective/state conversion wave
+
+いそがしい/ひま/つかれてる・てた/おなかすいた/のどかわいた——state-adjective hh parity。味評価形容詞（うまかった/おいしかった/まずかった）は両script None uniform boundary確認。

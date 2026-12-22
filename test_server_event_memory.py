@@ -18544,6 +18544,13 @@ game1780_mottainai_safe = srv.canonicalize_hh_event_input("もったいない") 
 game1780_ok = all((game1780_wasureta, game1780_tsumotta_safe, game1780_mottainai_safe))
 assert isinstance(game1780_ok, bool)
 print("game1780_verb_ortho_ok:", game1780_ok)
+game1781_isogashii = srv.parse_event_write(srv.canonicalize_hh_event_input("いそがしかった")) == srv.parse_event_write("忙しかった")
+game1781_hima = srv.parse_event_write(srv.canonicalize_hh_event_input("ひまだった")) == srv.parse_event_write("暇だった")
+game1781_tsukareteru = srv.parse_event_write(srv.canonicalize_hh_event_input("つかれてる")) == srv.parse_event_write("疲れてる")
+game1781_onaka = srv.parse_event_write(srv.canonicalize_hh_event_input("おなかすいた")) == srv.parse_event_write("お腹すいた")
+game1781_ok = all((game1781_isogashii, game1781_hima, game1781_tsukareteru, game1781_onaka))
+assert isinstance(game1781_ok, bool)
+print("game1781_adjective_state_ok:", game1781_ok)
 
 
 
@@ -30611,6 +30618,7 @@ result = {
     "game1778_household_device_ok": game1778_ok,
     "game1779_haitte_chainend_ok": game1779_ok,
     "game1780_verb_ortho_ok": game1780_ok,
+    "game1781_adjective_state_ok": game1781_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

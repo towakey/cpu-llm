@@ -6947,6 +6947,20 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いるみねーしょん", "イルミネーション")
     # #1775: およいで→泳いで te-form (chain input およいでかえった)
     content = content.replace("およいで", "泳いで")
+    # #1781: adjective/state conversions — いそがしい/ひま unambiguous; つかれてる/てた
+    # keyed progressive forms (stem-bare conversion is substring-risky)
+    content = content.replace("いそがしかった", "忙しかった")
+    content = content.replace("いそがしい", "忙しい")
+    content = content.replace("いそがしく", "忙しく")
+    content = content.replace("ひまだった", "暇だった")
+    content = content.replace("ひまだ", "暇だ")
+    content = content.replace("ひまな", "暇な")
+    content = content.replace("つかれてる", "疲れてる")
+    content = content.replace("つかれてた", "疲れてた")
+    content = content.replace("おなかすいた", "お腹すいた")
+    content = content.replace("おなかがすいた", "お腹がすいた")
+    content = content.replace("のどかわいた", "喉渇いた")
+    content = content.replace("のどがかわいた", "喉が渇いた")
     # #1780: verb orthography wave — unambiguous readings; もった needs い-lookahead
     # guard against もったいない corruption
     content = content.replace("わすれた", "忘れた")

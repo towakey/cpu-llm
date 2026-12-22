@@ -17073,3 +17073,15 @@ table-sync pattern横展開——なっとう/みそしる/こーひー/おち�
 ### experiment #1661 (2026-12-22): **severe corruption closure——`おなかいたい`fragmentation**
 
 scan発見の重大件: `おなかいたい`が`('おな','おな買いたい`)`のnonsense write-ack lying化——おなか未登録でdesire frameが`かいたい`をmid-string match。文字列レベルの真のhomophony(Xを買いたいvs Xが痛い)だが、body-part phrase keyingで解決——`おなかいたい`/`おなかいたかった`/`おなかがいたい`/`あたまいたい`系8変種をcanonical pain formに変換(固定phrase-keyed——theorem safe class②)。desire frame control(`けーきかいたい`)無傷確認。homophone衝突をconversionで解くのではなく、衝突自体をkeyed phraseで回避する設計——`かった`汎用変換が不能なのと同じ理由で、局所keyed変換は成立する
+
+### experiment #1662 (2026-12-22): body-part pain wave extension
+
+`のど/こし/かた/あし/め/みみ/せなか/むね` 8部位×4形(いたい/いたかった/がいたい/がいたかった)のgenerated conversion——uniform honest-None closure。kanji control全compose確認済み、fixed-phrase conversionでtheorem-safe。bare形は#1653 style踏襲(歯痛い型、今日 prefix無し——documented inconsistency維持)
+
+### experiment #1663 (2026-12-22): adjective lexicon extension——`きのううるさかった`junk fusion closure
+
+`きのううるさかった`が`('きのう',...)`junk topic化(write-ack lying)——adjective lexicon未登録でtime-strip後にframe reject、残骸fusion。はずかしかった/めずらしいもuniform gap。恥ずかしい/珍しい/うるさいを2箇所のregex lexicon+hh conversion tableに同期追加
+
+### experiment #1664 (2026-12-22): suru-noun detector wave——びでおつわ/ばすけ junk fragmentation closure
+
+fusion detector scan(30 suru-noun)で2件のjunk corruption検出: `びでおつわした`→junk`おつわ`、`ばすけした`→junk`バスけ`(両write-ack lying)。conversion closure(ビデオ通話/バスケ/野球/テニス/パーティー/カラオケ/バイト——全kanji control compose確認)。残り22/30 compose、5/30はconversionで開通、よがはdetector false positive(正しくヨガ conversion済み)

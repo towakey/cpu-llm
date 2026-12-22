@@ -2452,6 +2452,8 @@ def canonicalize_hira_adjectives(text):
         ("こわかった", "怖かった"), ("さむかった", "寒かった"),
         ("うれしい", "嬉しい"), ("かなしい", "悲しい"), ("さびしい", "寂しい"), ("たのしい", "楽しい"),
         ("おいしい", "美味しい"), ("ねむい", "眠い"), ("こわい", "怖い"), ("さむい", "寒い"),
+        ("はずかしかった", "恥ずかしかった"), ("めずらしかった", "珍しかった"), ("うるさかった", "うるさかった"),
+        ("はずかしい", "恥ずかしい"), ("めずらしい", "珍しい"), ("うるさい", "うるさい"),
     ):
         text = text.replace(_hira, _kanji)
     return text
@@ -5896,10 +5898,27 @@ def parse_event_write(content):
         content = content.replace(hh_holiday, kanji_holiday)
     # hh seasonal objects (#1634): kanji parses via the drop-wo/wo frames, hh inverts
     # or drops — parity violation write-ack lying
+    content = content.replace("びでおつわ", "ビデオ通話")
+    # sports/activity suru-nouns (#1664 detector wave): ばすけ fragmented into junk バスけ
+    # (write-ack lying); やきゅう/てにす等 uniform honest-None — all kanji controls compose
+    content = content.replace("ばすけ", "バスケ")
+    content = content.replace("やきゅう", "野球")
+    content = content.replace("てにす", "テニス")
+    content = content.replace("ぱーてぃー", "パーティー")
+    content = content.replace("からおけ", "カラオケ")
+    content = content.replace("ばいと", "バイト")
     # pain family (#1661): `おなかいたい` fragmented into nonsense `おな買いたい` — severe
     # write-ack lying. body-part phrase keying; canonical targets verified composable
     for pain_hh, pain_kanji in (("おなかがいたかった", "お腹が痛かった"), ("おなかがいたい", "お腹が痛い"), ("おなかいたかった", "お腹が痛かった"), ("おなかいたい", "お腹が痛い"), ("あたまがいたかった", "頭痛かった"), ("あたまがいたい", "頭痛い"), ("あたまいたかった", "頭痛かった"), ("あたまいたい", "頭痛い")):
         content = content.replace(pain_hh, pain_kanji)
+    # body-part pain extension (#1662): generated forms — hh body part → kanji 痛い frames
+    for pain_part_hh, pain_part_kanji in (("のど", "喉"), ("こし", "腰"), ("かた", "肩"), ("あし", "足"), ("め", "目"), ("みみ", "耳"), ("せなか", "背中"), ("むね", "胸")):
+        content = content.replace(pain_part_hh + "がいたかった", pain_part_kanji + "が痛かった")
+        content = content.replace(pain_part_hh + "がいたい", pain_part_kanji + "が痛い")
+        content = content.replace(pain_part_hh + "いたかった", pain_part_kanji + "痛かった")
+        content = content.replace(pain_part_hh + "いたい", pain_part_kanji + "痛い")
+    content = content.replace("はがいたかった", "歯が痛かった").replace("はがいたい", "歯が痛い")
+    content = content.replace("はいたかった", "歯痛かった").replace("はいたい", "歯痛い")
     # hh place words (#1658): particle-keyed — bare いえ/じっか conversion is substring-dangerous
     content = content.replace("いえで", "家で")
     content = content.replace("じっかで", "実家で")
@@ -7492,7 +7511,7 @@ def _parse_event_write_impl(content):
         lambda m: m.group(1),
         adj_stripped,
     )
-    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
+    adj_state = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?は?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?。?", adj_stripped)
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
@@ -15861,7 +15880,7 @@ def parse_experience_casual_query(content):
     # direct confirmation denied memories that exist (latent frame-wide lying class).
     # mirrors the write-side adj_state lexicon; the retrieval matcher still verifies the
     # stored surface, so a mismatched adjective answers unknown truthfully
-    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
+    adj_confirm = re.fullmatch(r"(?:(" + EVENT_TIME_PATTERN + r"))?(?:は)?(?P<adj>忙しかった|楽しかった|嬉しかった|悲しかった|つまらなかった|寂しかった|苦しかった|悔しかった|怖かった|面白かった|暇だった|暑かった|寒かった|涼しかった|暖かかった|温かかった|だるかった|だるい|眠かった|眠い|恥ずかしかった|恥ずかしい|珍しかった|珍しい|うるさかった|うるさい|忙しすぎた|楽しすぎた|嬉しすぎた|悲しすぎた|暇すぎた|暑すぎた|寒すぎた|疲れすぎた|眠すぎた)(?:の)?(?:か)?？", content.strip())
     if adj_confirm:
         return adj_confirm.group("adj")
     # copula-state yes/no  — the topic IS the whole event for day-states; retrieval by

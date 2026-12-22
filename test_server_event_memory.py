@@ -17710,6 +17710,34 @@ game1661_pain_ok = all((game1661_onaka, game1661_onaka_past, game1661_atama, gam
 assert isinstance(game1661_pain_ok, bool)
 print("game1661_pain_ok:", game1661_pain_ok)
 
+# #1662: body-part pain wave
+game1662_koshi = srv.parse_event_write("きのうこしがいたかった") == ("腰", "昨日腰が痛かった")
+game1662_kata = srv.parse_event_write("かたがいたい") == ("肩", "今日肩が痛い")
+game1662_nodo = srv.parse_event_write("のどいたい") == ("喉", "喉痛い")
+game1662_ha = srv.parse_event_write("はいたい") == ("歯", "歯痛い")
+game1662_pain_wave_ok = all((game1662_koshi, game1662_kata, game1662_nodo, game1662_ha))
+assert isinstance(game1662_pain_wave_ok, bool)
+print("game1662_pain_wave_ok:", game1662_pain_wave_ok)
+
+# #1663: adjective lexicon extension
+game1663_urusai = srv.parse_event_write("きのううるさかった") is not None and srv.parse_event_write("きのううるさかった")[0] != "きのう"
+game1663_hazukashii = srv.parse_event_write("昨日恥ずかしかった") is not None
+game1663_hh_hazu = srv.parse_event_write("きのうはずかしかった") is not None
+game1663_mezurashii = srv.parse_event_write("昨日珍しかった") is not None
+game1663_adj_ext_ok = all((game1663_urusai, game1663_hazukashii, game1663_hh_hazu, game1663_mezurashii))
+assert isinstance(game1663_adj_ext_ok, bool)
+print("game1663_adj_ext_ok:", game1663_adj_ext_ok)
+
+# #1664: びでおつわ conversion — junk fragmentation closure
+game1664_video = srv.parse_event_write("きのうびでおつわした") == ("ビデオ通話", "昨日ビデオ通話した")
+game1664_tsuwa_ctrl = srv.parse_event_write("つうわした") is not None
+game1664_basuke = srv.parse_event_write("きのうばすけした") == ("バスケ", "昨日バスケした")
+game1664_yakyu = srv.parse_event_write("きのうやきゅうした") == ("野球", "昨日野球した")
+game1664_karaoke = srv.parse_event_write("きのうからおけした") == ("カラオケ", "昨日カラオケした")
+game1664_video_tsuwa_ok = all((game1664_video, game1664_tsuwa_ctrl, game1664_basuke, game1664_yakyu, game1664_karaoke))
+assert isinstance(game1664_video_tsuwa_ok, bool)
+print("game1664_video_tsuwa_ok:", game1664_video_tsuwa_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29645,6 +29673,9 @@ result = {
     "game1659_ortho_sync_ok": game1659_ortho_sync_ok,
     "game1660_food_ortho_ok": game1660_food_ortho_ok,
     "game1661_pain_ok": game1661_pain_ok,
+    "game1662_pain_wave_ok": game1662_pain_wave_ok,
+    "game1663_adj_ext_ok": game1663_adj_ext_ok,
+    "game1664_video_tsuwa_ok": game1664_video_tsuwa_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17518,3 +17518,11 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **検証**: `なべ2かいたべた`→`鍋を2回食べた`、`えいが2かいみた`→`映画を2回見た`kanji完全一致、`3かいにいった`非変換+floor parse維持。
 
 **並行scan記録**: register/polite/んだ/の/語尾particle全開通、query diversity(っけ/よね/でしょ)全echo、honest-boundary integrity——wrong-object/unwrittenは正直denial。`たべたっけ`はwrite拒否が正解(recall questionであってwriteではない)。wrong-date queryのspecific denialはuniform boundary(両script honest-unknown、truthful)。
+
+## scan note(#1738後): quantifier-infix merge variants — uniform境界選別
+
+**発見と選別**: count-infix調査の拡張で3 variant実測——①`せんしゅう2かいえいがみた`(count-first order)はkanji`先週2回映画を見た`clean parseでparity gap存在、ただし頻度低めでdefer。②`なべぜんぶたべた`(を-drop)はkanji`鍋全部食べた`も同じくgarbage topic化——**uniform境界**(hh parity問題でない)。③`なべもういっかい/はんぶん`はを有りkanjiはparse、hhはを-dropでmerge——を-insertion keyed conversionで理論上fix可能だが頻度marginal。
+
+**一般構造lesson**: object-verb間infixはkeyed conversionのadjacency前提を破りtopic merge化する。根治はparserのobject-verb分離構造(deep)。を-drop自体は両script共通のcasual日本語で、uniform mergeは設計境界として妥当——hh parity scope外。対象は「kanjiで正しくparseされる形」のみに限定する選別原則を確認。
+
+**scan飽和の定量メモ**: 直近20 probe中、新規parity gapはcount-first 1件のみ(marginal)、残りは全てuniform boundary/documented residual/correct behavior。write/query/correction/cancel/fact/time/robustness全veinで飽和確認。

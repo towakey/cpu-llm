@@ -17358,6 +17358,23 @@ game1626_holidayni_ok = all((
 assert isinstance(game1626_holidayni_ok, bool)
 print("game1626_holidayni_ok:", game1626_holidayni_ok)
 
+# #1628: vague-forward time words — そのうち/近日中/来週以降 fused into junk topics
+# (`そのうち映画` — write-ack lying). verbatim registration + future-list entry:
+# forward-looking vagueness — the plan use dominates; narrative-past literary use is
+# vanishingly rare, so past writes correctly reject as tense lies
+game1628_sonouchi_plan = srv.parse_event_write("そのうち映画を見る予定") == ("映画", "そのうち映画を見る予定")
+game1628_kinjitchuu_plan = srv.parse_event_write("近日中映画を見る予定") == ("映画", "近日中映画を見る予定")
+game1628_raishuuikou_plan = srv.parse_event_write("来週以降映画を見る予定") == ("映画", "来週以降映画を見る予定")
+game1628_tense_lie = srv.parse_event_write("そのうち映画を見た") is None
+game1628_vaguefwd_ok = all((
+    game1628_sonouchi_plan,
+    game1628_kinjitchuu_plan,
+    game1628_raishuuikou_plan,
+    game1628_tense_lie,
+))
+assert isinstance(game1628_vaguefwd_ok, bool)
+print("game1628_vaguefwd_ok:", game1628_vaguefwd_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29263,6 +29280,7 @@ result = {
     "game1624_monthpos_ok": game1624_monthpos_ok,
     "game1625_longtail_ok": game1625_longtail_ok,
     "game1626_holidayni_ok": game1626_holidayni_ok,
+    "game1628_vaguefwd_ok": game1628_vaguefwd_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

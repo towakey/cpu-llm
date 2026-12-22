@@ -6723,6 +6723,14 @@ def canonicalize_hh_event_input(content):
         ("えをかいた", "絵を描いた"),
     ):
         content = content.replace(h1743, k1743)
+    # #1744: いつ wh-query object verbs — `いつみた？` honest-unknown while memory exists
+    # (kanji `いつ見た？` echoes). なにみた was keyed in the wh-object wave but いつ forms
+    # were not. いつみた never overlaps the try-auxiliary shape (泳いでみた has いでみた)
+    for whv_hh, whv_kanji in (
+        ("いつみた", "いつ見た"), ("いつたべた", "いつ食べた"), ("いつのんだ", "いつ飲んだ"),
+        ("いつよんだ", "いつ読んだ"), ("いつかった", "いつ買った"),
+    ):
+        content = content.replace(whv_hh, whv_kanji)
     # #1732: bare positive たべ/のむ + movement negative — objectless correction inputs
     # (`いや、たべた` polarity flips) and plan cancellation (`やっぱりいかない`).
     # み positive forms deliberately EXCLUDED: 泳いでみた/みる try-form auxiliary collision

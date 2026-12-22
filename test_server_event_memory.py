@@ -18339,6 +18339,11 @@ game1743_neg = "叱られなかった" in srv.canonicalize_hh_event_input("き�
 game1743_ok = all((game1743_shikarare_q, game1743_douga, game1743_e, game1743_neg))
 assert isinstance(game1743_ok, bool)
 print("game1743_bare_passive_hobby_ok:", game1743_ok)
+game1744_itsumita = srv.canonicalize_hh_event_input("いつみた？") == "いつ見た？"
+game1744_try_safe = srv.canonicalize_hh_event_input("きのうおよいでみた") == "きのうおよいでみた"
+game1744_ok = all((game1744_itsumita, game1744_try_safe))
+assert isinstance(game1744_ok, bool)
+print("game1744_itsu_wh_query_ok:", game1744_ok)
 
 
 
@@ -30369,6 +30374,7 @@ result = {
     "game1741_health_frame_ok": game1741_ok,
     "game1742_happyou_komatta_ok": game1742_ok,
     "game1743_bare_passive_hobby_ok": game1743_ok,
+    "game1744_itsu_wh_query_ok": game1744_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -17568,3 +17568,11 @@ conversion keyを部分文字列に含むadversarial入力probe結果——大�
 **実装**: bare passive conversion(longer-firstでnegative先行)+hobby keyed。
 
 **検証**: iso1743 false 5=baseline、negative安全、write parse正常。
+
+## #1744: いつ wh-query object verbs — いつみた？ parity closure
+
+**発見**: correction chain stress probeで`いつみた？`がmemory存在でhonest-unknown、kanji`いつ見た？`はecho。なにみたはwh-object waveでkeyed済みだがいつ formsは未覆盖。chain訂正(date→object)自体は正しくcompose確認——`なにみた？`→`2日前どらまを見た`正解。
+
+**実装**: いつ+verb keyed conversion 5形。try-auxiliary shape(泳いでみた=いでみた含む)とは文字列が重ならないことを確認済み。
+
+**残residual**: ①`いや、みなかった`bare negative correction——み-negative除外(休みなかった noun collision)の正しいtradeoffでhonest failure維持②`いや、せんしゅう`2回目date訂正honest-unknown(correction machinery deep)③`かぜつよかった`hh junk topic+kanji honest-None——hhの方が悪いinversionだがframe coverage deep④`ゆうびんきょく`未登録。

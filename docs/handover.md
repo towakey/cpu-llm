@@ -1665,3 +1665,19 @@ Methodology matured this arc:
 - pin migrations: 10 total this era, all verified improvements
 
 Residual documented deep arcs (unchanged): query-side hh verification for かった/つかった-class verbs (raw-text comparison layer), movement-correction hh pairing, eval-frame hh topic canonicalization, leading-は strip root machinery, objectless counter family (にほんのんだ junk-write risk documented).
+
+## #1755-#1778 arc (2026-12-22後半〜): te-chain/time/place conversion parity completion
+
+**現状**: bools 2661、全battery FULL GREEN(false 5=環境baseline)。次の実験番号#1779、ai-chat次id1374(実験#586)。battery514稼働中(#1778検証)。
+
+**主要成果**:
+- te-chain arc(#1763-#1767): 「te-chain uniform design arc」のdocumented記述は**誤り**——kanjiは殆どのcommon te-chainをverbatim parse(10/10)。`たべてねた`/`あるいてかえった`等hh chain入力開通。chain-end lookbehind keying(`(?<=[てで])`)確立——却って/ネタ等の副詞・名詞衝突を構造的識別
+- time expression arc(#1769-#1773): digit+unit+まえ inversion corruption closure(`3にちまえ`→`まえ鍋を3日食べた`のduration-vs-offset意味変化——severe)、曜日/週term conversion(compound time patternはkanji週prefix必須)、`まいにち`reverse-parity closure(hh受理vs kanji拒否のbypass——truthful方向は拒否側収斂)
+- place/person/household arc(#1776-#1778): place+で 14語、shop+でかった keyed、しごと suru-forms、household device 9/9
+- pin migration 13-16件目: game1714 te-chain/game1744 try-safe/game1577 umi/game1658 uchi——全て「method不在時代の保守guard」で意味保持検証後に更新
+
+**衝突enumeration実戦知見**: axis 5(post-conversion cover)が最頻発——新規keyed conversion追加時はkey内部分文字列の既存conversion全grep必須。axis 7(intra-loop iteration order)はえほん/ほんで再発。loop体内誤挿入1件(#1665 loopの3行構造を壊した——sed range挿入時はloop body全体を確認)
+
+**documented residuals( uniform/真曖昧)**: くるまできた(車で来た/車ができた真曖昧+frame gap)、頻度副詞(たまに/よく)、昨日の朝/おとといの夜(day+time-of-day compound)、べき/よう/たっけ語尾、positive correction supersede(deep arc最大残件)
+
+**scan飽和状態**: 食事/移動/買い物/健康/家事/社交/季節16/16/乗り物10/10——新規発見は全てlong tail複合入力級。frontierはquery-side deep residual(positive supersede)のみ

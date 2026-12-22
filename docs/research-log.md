@@ -17440,3 +17440,9 @@ pin migration 10件目: game1713の`おもちついた`期待値が`("おもち"
 **suru-noun reverse parity(#1730対応)**: hh writeはverbatim hh surfaceでtruthfulだが、kanji queryがmissする逆向parity gap。script canonicalizeでclosure——pin game1596はmigration対象(pin intent「amputation無し・到達可能」は保全、hh-preservation期待値は陳腐化)。
 
 **countdown parity(#1731対応)**: `しょうがつまであと何にち？`honest-unknown、kanjiは`あと10〜12日`回答。まで/あとkeyed conversionで対応。
+
+## #1730/#1731: suru-noun script canonicalize + countdown hh closure
+
+**#1730**: reverse parity closure——hh writeのverbatim hh surfaceはtruthfulだがkanji query missしていた。script canonicalizeでcross-script両方向開通。pin migration 11件目(game1596——pin intent「amputation無し・到達可能」保全、hh-preservation期待値は陳腐化)。大掃除longer-first、negative form対応。
+
+**#1731**: countdown hh closure——`しょうがつまであと何にち？`で`あと10〜12日`(三が日span)正解。季節直撃の実用性。

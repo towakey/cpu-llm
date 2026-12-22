@@ -6272,6 +6272,28 @@ def canonicalize_hh_event_input(content):
     ):
         content = content.replace(obj_hh + past_hh, obj_kanji + "を" + past_kanji)
         content = content.replace(obj_hh + "を" + past_hh, obj_kanji + "を" + past_kanji)
+    # #1731: countdown hh — `しょうがつまであと何にち？` honest-unknown while kanji
+    # `正月まであと何日？` answers. keyed on まで/あと so bare nouns are unaffected
+    for ev_hh, ev_kanji in (("しょうがつ", "正月"), ("くりすます", "クリスマス"), ("おおみそか", "大晦日"), ("たんじょうび", "誕生日")):
+        content = content.replace(ev_hh + "まで", ev_kanji + "まで")
+    content = content.replace("あと何にち", "あと何日")
+    content = content.replace("あとなんにち", "あと何日")
+    # #1730: suru-noun hh — reverse parity gap: hh write stored hh surface verbatim
+    # (truthful), but kanji query then missed. canonicalize noun script, structure preserved
+    # (買い物した — no を insertion, matching kanji verbatim design). longer-first for 大掃除
+    content = content.replace("おおそうじした", "大掃除した")
+    content = content.replace("おおそうじする", "大掃除する")
+    for noun_hh, noun_kanji in (
+        ("かいもの", "買い物"), ("べんきょう", "勉強"), ("そうじ", "掃除"),
+        ("りょこう", "旅行"), ("うんどう", "運動"), ("りょり", "料理"),
+        ("せんたく", "洗濯"), ("かいけい", "会計"),
+    ):
+        content = content.replace(noun_hh + "した", noun_kanji + "した")
+        content = content.replace(noun_hh + "をした", noun_kanji + "をした")
+        content = content.replace(noun_hh + "する", noun_kanji + "する")
+        content = content.replace(noun_hh + "をする", noun_kanji + "をする")
+        content = content.replace(noun_hh + "しなかった", noun_kanji + "しなかった")
+        content = content.replace(noun_hh + "しない", noun_kanji + "しない")
     # #1727: copula-form correction hh — `いや、すしだった` deleted the original without
     # substituting (memory-loss corruption): the copula correction machinery infers the
     # verb from discourse but cannot match hh topics. keyed copula conversions close it;

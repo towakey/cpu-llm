@@ -16761,14 +16761,17 @@ print("game1595_hataraku_hiragana_ok:", game1595_hataraku_ok)
 import copy as _copy1596
 game1596_saved = _copy1596.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
-game1596_kaimono_state = post("昨日かいものした") is not None and srv.experience_index.get("かいもの") == ["昨日かいものした"]
+# pin migration (#1730): かいもの/せんたく now canonicalize to kanji — index unity with
+# kanji writes, both-script query reachability verified. the pin's intent (no `かいも`
+# amputation, reachable memory) is preserved — the hh-preservation expectation is obsolete
+game1596_kaimono_state = post("昨日かいものした") is not None and srv.experience_index.get("買い物") == ["昨日買い物した"]
 game1596_kaimono_query = post("かいものした？")
 srv.experience_index.clear()
 game1596_bakamono_state = post("昨日ばかものした") is not None and srv.experience_index.get("ばかもの") == ["昨日ばかものした"]
 srv.experience_index.clear()
 game1596_haisha_state = post("歯医者の予約しなきゃ") is not None
 game1596_haisha_topic = list(srv.experience_index.keys())
-game1596_sentaku_ctrl = srv.parse_event_write("せんたくした") == ("せんたく", "せんたくした")
+game1596_sentaku_ctrl = srv.parse_event_write("せんたくした") == ("洗濯", "洗濯した")
 srv.experience_index.clear()
 srv.experience_index.update(game1596_saved)
 game1596_mono_noun_ok = all((
@@ -18248,6 +18251,17 @@ game1728_keyed_mi = srv.canonicalize_hh_event_input("えいがみなかった") 
 game1728_ok = all((game1728_tabe_neg, game1728_yasumi_safe, game1728_itami_safe, game1728_keyed_mi))
 assert isinstance(game1728_ok, bool)
 print("game1728_bare_negative_ok:", game1728_ok)
+game1730_kaimono = srv.parse_event_write("きのうかいものした") == ("買い物", "昨日買い物した")
+game1730_oosouji = srv.canonicalize_hh_event_input("おおそうじした") == "大掃除した"
+game1730_neg = srv.canonicalize_hh_event_input("べんきょうしなかった") == "勉強しなかった"
+game1730_ok = all((game1730_kaimono, game1730_oosouji, game1730_neg))
+assert isinstance(game1730_ok, bool)
+print("game1730_suru_noun_ok:", game1730_ok)
+game1731_cd = srv.canonicalize_hh_event_input("しょうがつまであと何にち？") == "正月まであと何日？"
+game1731_cd2 = srv.canonicalize_hh_event_input("おおみそかまであと何にち？") == "大晦日まであと何日？"
+game1731_ok = all((game1731_cd, game1731_cd2))
+assert isinstance(game1731_ok, bool)
+print("game1731_countdown_ok:", game1731_ok)
 
 
 
@@ -30264,6 +30278,8 @@ result = {
         "game1726_wh_query_ok": game1726_ok,
         "game1727_copula_corr_ok": game1727_ok,
         "game1728_bare_negative_ok": game1728_ok,
+        "game1730_suru_noun_ok": game1730_ok,
+        "game1731_countdown_ok": game1731_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

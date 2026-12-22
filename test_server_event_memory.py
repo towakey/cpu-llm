@@ -18156,6 +18156,14 @@ game1715_ok = all((game1715_ginko, game1715_saifu, game1715_kippu))
 assert isinstance(game1715_ok, bool)
 print("game1715_transport_ok:", game1715_ok)
 
+# #1716: kega junk closure (suru-frame が-split producing 1-char topic)
+game1716_kega = srv.parse_event_write("きのうけがした") == ("怪我", "昨日怪我した")
+game1716_ashi = srv.parse_event_write("あしにけがした") == ("怪我", "あしに怪我した")
+game1716_kaze = srv.parse_event_write("かぜなおった") == ("風邪", "風邪が治った")
+game1716_ok = all((game1716_kega, game1716_ashi, game1716_kaze))
+assert isinstance(game1716_ok, bool)
+print("game1716_kega_ok:", game1716_ok)
+
 
 
 
@@ -30158,6 +30166,7 @@ result = {
         "game1713_household_ok": game1713_ok,
         "game1714_techain_guard_ok": game1714_ok,
         "game1715_transport_ok": game1715_ok,
+        "game1716_kega_ok": game1716_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

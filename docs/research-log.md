@@ -17350,3 +17350,7 @@ mass-scan第2-3波の残件closure: life-event(恋人/彼女/彼氏できた/告
 ### experiment #1715 (2026-12-22): transport/money residuals closure
 
 mass-scan第4波(transport/money domain 12/20、残りhonest-None、junk 0継続)——銀行/財布忘れ/切符/ガソリン/高速/ポイント開通。`ちゅうしゃじょうとめた`は**kanji frame自体不開通(uniform honest-None)のため故意に除外**——incapable frameへの変換はhonest-Noneをjunk-write化する(#1692教訓の運用確認)
+
+### experiment #1716 (2026-12-22): kega junk closure
+
+`きのうけがした`→topic`け`(1-char fragment、write-ack lying)——suru frameががを格助詞split。keyed conversionでclosure(足/手 variants longer-first、#1698教訓運用)。風邪治った/怒られた/焦ったも同wave。ストレス溜まったはkanji frame自体不開通で故意除外(#1692教訓2例目運用)

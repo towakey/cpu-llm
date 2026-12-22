@@ -17372,3 +17372,11 @@ battery459 false 6のgame1716はfixture誤記artifact(修正push済み、code正
 **正直記録 — ack生成residual**: cancel自体は実行されるが応答がneural garbage(`みて。`等)。kanji入力の`はい。`ack生成はさらに別のmulti-turn contextual path(plan存在に依存)で、hh差異の全容は未解明。memory状態は正しいためstrict improvementと判断しship、ack生成parityはdocumented residual。
 
  fixture game1718追加。
+
+## #1719: negative wave compound-final collision guards
+
+**発見**: negative wave keyed conversionの衝突enumeration実施で`ばんごはんたべなかった`→`ばんご飯を…`orphan fragment、`えほんよまなかった`→`え本を…`を検出——documented済みのcompound-final教訓にpatch1718自体が引っかかっていた(正直記録: 教訓を書いた本人が適用漏れ——enumerationは新wave必須工程として運用化が必要)。
+
+**修正**: longer-first保護——絵本/あさごはん/ひるごはん/ばんごはんを keyed loopより先に変換。高頻度meal語彙はfull kanji化でindex unityも確保(kanji入力と同一topic)。
+
+**分析メモ**: よせなべ/ちらしすし等の残mixed-script出力はsemantic inversionではなくcosmetic級——`おま釣りに行った`型の意味転換corruptionとは区別。index unityの観点でfull kanji化は依然価値あり。

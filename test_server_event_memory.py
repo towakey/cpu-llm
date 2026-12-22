@@ -17163,6 +17163,22 @@ game1616_plan_steal_guard_ok = all((
 assert isinstance(game1616_plan_steal_guard_ok, bool)
 print("game1616_plan_steal_guard_ok:", game1616_plan_steal_guard_ok)
 
+# #1618: hh よてい plan-inventory query closure — `しょうがつのよていは？` was honest-None
+# while the kanji-written plan existed. parse_time_query canonicalizes よてい→予定
+# (homophone-free, same conversion as the write-side #1606). residual documented:
+# `なにかよていある？`/`よていは？` route through other entries (deep arc)
+srv.experience_index.clear()
+post("正月におせち食べる予定")
+game1618_hh_seasonal_inv = post("しょうがつのよていは？") == "正月おせちを食べる予定。"
+game1618_kanji_ctrl = post("正月の予定は？") == "正月おせちを食べる予定。"
+srv.experience_index.clear()
+game1618_yotei_plan_inventory_ok = all((
+    game1618_hh_seasonal_inv,
+    game1618_kanji_ctrl,
+))
+assert isinstance(game1618_yotei_plan_inventory_ok, bool)
+print("game1618_yotei_plan_inventory_ok:", game1618_yotei_plan_inventory_ok)
+
 srv.experience_index.clear()
 srv.experience_index.update(game1561_saved)
 srv.experience_index.clear()
@@ -29059,6 +29075,7 @@ result = {
     "game1614_hh_calendar_ok": game1614_hh_calendar_ok,
     "game1615_seasonal_ni_ok": game1615_seasonal_ni_ok,
     "game1616_plan_steal_guard_ok": game1616_plan_steal_guard_ok,
+    "game1618_yotei_plan_inventory_ok": game1618_yotei_plan_inventory_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

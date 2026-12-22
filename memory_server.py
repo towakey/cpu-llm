@@ -17183,6 +17183,11 @@ def parse_future_yesno_plan_query(content):
 
 def parse_time_query(content):
     content = re.sub(r"^(?:そういえば|ところで|ちなみに|そして|それから|そのあと|その後|実は|あの[、ー]|えっと[、]?|うーん[、]?)[、]?", "", content.strip())
+    # よてい→予定: homophone-free orthography canonicalize — hh plan-listing queries
+    # (`なにかよていある？`/`よていは？`) otherwise fall to the misleading denial
+    # `その予定は覚えていません` while plans exist (lying-class). same conversion as the
+    # write-side normalize pre-pass (#1606)
+    content = content.replace("よてい", "予定")
     # day-recall imperative (`昨日のこと教えて`): the fact-query path owns `Xのこと教えて`
     # and answers teach-me denial for the time word while the day's events exist — a
     # false denial. rewrite into the day-recall query shape this parser owns

@@ -18660,3 +18660,25 @@ Roundtrip idempotence 10/10: canonicalize(canon(inp)) == canon(inp) and parsed w
 
 ### Saturation evidence
 fashion 40/48→46/48, travel 37/44→46/44, gaming 47/51→51/51, eating-out 39/47→47/47, ingredients 42/48→46/48. Remaining misses overwhelmingly uniform lexical boundaries (kanji parses False too): 並んだ/座れた/ふらついた/むくんだ/二度寝/サイレン聞こえた/フォローされた — honest None, not conversion-fixable.
+
+## Waves 35-37: chain-store mass-generation + plan-form parity doctrine
+
+### Coverage quantified
+battery605-607 FULL GREEN chain extended to 12 consecutive (1158→1160). Wave-35: sports remaining + collections + tv. Wave-36 (146 keys): 引越し lifecycle (見積もり/段ボール/内見/不動産屋), career (面接/ハローワーク/内定/退職届), creative (写真とった→撮った vs チケットとった→取った correct branching), chain store mass-generation (セブン/ファミマ/ローソン/ドンキ/100均/ユニクロ/コストコ等22店 + restaurant chains 18店 + cafe). Wave-37 (124 keys): appliances 17種/PC gear/appointments(アポ/ズル休み/仮病)/office-rel(部下と話した/注意された/助けられた).
+
+### Plan-form systematic parity doctrine established
+Audit discovery: Xいった destination keys do NOT automatically enable Xいくよてい plan forms — 34/42 missing. Mass-generated 34 plan-pair keys. Doctrine now: every new destination key requires paired plan key; mass-generation emits both automatically. Plan-form parity is a distinct coverage axis from write-form parity.
+
+### よった collocation resolution (3rd homophone-resolution instance)
+Bare よった remains permanently excluded (寄/酔 true ambiguity — semantic flip risk). But スーパーよった/コンビニよった unambiguously means 寄った in casual use — collocate keys open this without touching bare form. Third established instance of noun-keyed homophone resolution after きた (着/来 by noun) and ちゅうしゃ (注射/駐車 by collocation).
+
+### Object-required active verbs uniform boundary confirmed
+助けた/教えた/教わった/辞めた bare don't parse even in kanji — object-insertion strengthening prohibited, honest skip maintained. Passives (助けられた/注意された/感謝された) DO parse (object-less passive is complete) and are keyable. This asymmetry is structural: passive constructions carry completeness that active object-requiring verbs don't.
+
+### Chain-store mass-generation pattern (3 lines per chain)
+Xいった→Xに行った + Xいくよてい→Xに行く予定 + hh variant. Applied to ~22 retail/convenience + ~18 restaurant chains + cafe chains. Christmas week relevance: ケーキ屋/デパート/コンビニ all open during peak season.
+
+### Negative results honest records
+- きのうたってた→きの歌ってた corruption (うたってた inside のう+たってた): harmless because 立ってた doesn't parse anyway — documented skip
+- 朝早かった/二度寝/集中できなかった: uniform lexical boundaries, kanji also fails
+- Week simulation residual misses: uniform boundaries + scan-input typos, not conversion-fixable

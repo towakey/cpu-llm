@@ -29555,6 +29555,26 @@ game1849t_intransitive_guard = game1849t_level is not None and "上がった" in
 game1849t_ok = all(game1849t_checks) and game1849t_itameta_guard and game1849t_toreta_guard and game1849t_intransitive_guard
 print("game1849t_wave19_ok:", game1849t_ok)
 
+# game1849u: wave-20 — travel/hospital/yearend/dining/household registers
+game1849u_inputs = [
+    "きのうちぇっくあうとした", "きのう荷物あずけた", "きのうフロントいった", "きのうふろんといった", "きのう大浴場はいった", "きのう露天風呂はいった", "きのうツアーさんかした", "きのう免税店いった",
+    "きのう内科いった", "きのう外科いった", "きのう皮膚科いった", "きのう眼科いった", "きのう耳鼻科いった", "きのう整形外科いった", "きのう小児科いった", "きのう産婦人科いった", "きのう処方箋もらった", "きのう薬局いった", "きのう診察うけた", "きのう採血した", "きのうレントゲンとった",
+    "きのう年賀状とどいた", "きのうねんがじょうとどいた", "きのうポチ袋かった", "きのうしめ飾りかざった", "きのう正月飾りかざった", "きのう餅つきいった", "きのう餅ついた", "きのうもちついた", "きのうかがみもちかざった",
+    "きのう予約とれた", "きのう順番まった", "きのう食券かった", "きのう大盛りたのんだ", "きのう替え玉たのんだ",
+    "きのう水道こわれた", "きのうトイレつまった", "きのう電球きれた", "きのう蛍光灯かえた", "きのうブレーカーおちた", "きのうガスとまった",
+]
+game1849u_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849u_inputs]
+# フロント corruption repair guard: ふろ→風呂 conversion must not corrupt ふろんと inputs
+game1849u_front_guard = "風呂んと" not in srv.canonicalize_hh_event_input("きのうふろんといった")
+# genuine ふろ conversion intact
+game1849u_furo_guard = "風呂" in srv.canonicalize_hh_event_input("きのうふろはいった")
+# intransitive truthfulness: 水道壊れた/年賀状届いた stay intransitive
+game1849u_koware = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう水道こわれた"))
+game1849u_todoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう年賀状とどいた"))
+game1849u_intransitive_guard = (game1849u_koware is not None and "壊れた" in str(game1849u_koware)) and (game1849u_todoku is not None and "届いた" in str(game1849u_todoku))
+game1849u_ok = all(game1849u_checks) and game1849u_front_guard and game1849u_furo_guard and game1849u_intransitive_guard
+print("game1849u_wave20_ok:", game1849u_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

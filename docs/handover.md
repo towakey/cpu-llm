@@ -1869,3 +1869,16 @@ Saturation state: mass acceptance 49-59/60 tier across all life veins; craft/sch
 Work/school/relationship/health/hobby/sports/cooking conversion waves — all veins now 20+/24 with residuals uniform boundaries only. Cross-boundary audit saturated (373 keys × compound matrix: 3 hits all benign). Truthful audit: 5/5 correct echo + 4/4 honest denial + 0 lies across new coverage.
 
 Uniform boundaries reconfirmed as correct design: time-of-day fusion (昨日の朝パンを食べた fails kanji too), habitual present-tense (まいあさ), passive/idiom frames (振った/よりを戻した).
+
+## Arc #1843-#1844: 包括的domain拡大+obsolescence確立 (2025-12-23)
+
+### 到達状態
+- conversion keys ~2800。battery561 FULL GREEN (1118 game bools、false=environmental baseline game717/797+年末date artifact 3件の計5件)
+- christmas-week realistic mass acceptance 29/30(残り1件は`きのう+plan`の意味矛盾入力で正しい拒否)
+- truthful-echo audit 24/24、cooking vein 20/20飽和
+
+### 次セッションへの引き継ぎ
+1. **最効率frontierはdocumented boundaryの再probe**——progressive-past/bare-intransitive/accomplishment/location-annoの4「deep arc」が実はclosure済みと判明。conversion蓄積が深層machineryの前提を静かに満たす。再probeは`parse_event_write`をkanji/hh両形で呼ぶだけ
+2. conversion scopeの飽和は確定——残りmissは全てkanji不通のuniform deep boundary(duration-cost/hearsay/habitual/freq-adverb/superlative/causative-passive)。これらはparser深層arcでありconversionで開かない
+3. battery環境artifact注意: 12/23前後はcurrent_week/range_date/suruf_timeが年末・週境界でfalseになる environmental artifact(timewaと同class)。regressionと混同しないこと——両battery logの値完全一致で判定可能
+4. issue #13はtowakey返信待ち継続

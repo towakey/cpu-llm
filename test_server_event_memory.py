@@ -29035,6 +29035,25 @@ game1839_kadomatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1839_ok = all((game1839_bonus, game1839_bonus_katakana, game1839_oosouji, game1839_shigotoosame, game1839_nijikai, game1839_kagami, game1839_kadomatsu))
 print("game1839_yearend_ok:", game1839_ok)
 
+# game1840: work/school life conversions (patch1840)
+game1840_report = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれぽーとかいた")) is not None
+game1840_shuccho = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゅっちょういった")) is not None
+game1840_uchiawase = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとりひきさきとうちあわせした")) is not None
+game1840_baito = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばいとはじめた")) is not None
+game1840_juku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじゅくいった")) is not None
+game1840_sabot = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうさぼった")) is not None
+game1840_sotsugyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうそつぎょうしきいった")) is not None
+game1840_nyugaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにゅうがくしきいった")) is not None
+game1840_toshokan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとしょかんいった")) is not None
+game1840_hoikuen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほいくえんいった")) is not None
+game1840_ten = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてすとでてんとった")) is not None
+game1840_danshi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうだんしかいいった")) is not None
+game1840_joshi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじょしかいいった")) is not None
+game1840_ningen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにんげんどっくうけた")) is not None
+game1840_hokkairo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほっかいろはった")) is not None
+game1840_ok = all((game1840_report, game1840_shuccho, game1840_uchiawase, game1840_baito, game1840_juku, game1840_sabot, game1840_sotsugyo, game1840_nyugaku, game1840_toshokan, game1840_hoikuen, game1840_ten, game1840_danshi, game1840_joshi, game1840_ningen, game1840_hokkairo))
+print("game1840_workschool_ok:", game1840_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

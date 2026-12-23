@@ -18353,3 +18353,11 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 - Negative-plan cancel keys (X行かない) fire inside negative-plan WRITE forms (X行かないよてい = plan NOT to go). Distinct semantics: cancel-execution vs plan-write. Fixture game1721 caught the collision (assert on canonical form).
 - Resolution: protective longer keys (X行かないよてい→X行かない予定) inserted BEFORE cancel keys; ordering consumes the longer context first. Pin migrated — canonicalization semantically correct both ways, parse honest-None unchanged (行かない予定 frame unsupported uniform).
 - Lesson: cancel-mirror keys must enumerate the よてい-suffix context (collision axis 13: imperative-context vs declarative-context same verb-negative surface).
+
+## #1840 work/school/relationship conversion wave
+
+- Work-life: レポートを書いた/出張に行った/取引先と打ち合わせした/バイトを始めた (particle-insertion + suru-noun keys). work-life scan 19/24 → 24/24 territory.
+- School-life: 塾/学校サボ/卒業式/入学式/図書館/保育園+いった noun-keyed destinations, テストで点を取った. axis-5 recurrence: upstream noun conversions fire first — post-form variants (卒業式いった etc) required for 5 families.
+- Relationships: 男子会/女子会/飲食会+いった, 振られた bare passive (low collision risk verified). 振った/よりを戻した/紹介された/プロポーズされた unreachable kanji (uniform boundaries — passive/idiom frames).
+- Cross-boundary audit saturated: 373 short bare hh keys × common compound matrix — only 3 hits all known/marginal (かいしゃ correct-noun, しけん correct-noun, じかん documented residual).
+- Rejected marginal inputs: しんしょくかい/だんしょくかい are not standard Japanese (男子会/女子会 are the real forms) — scan invalid, not corruption.

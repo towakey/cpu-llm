@@ -29909,6 +29909,27 @@ game1850h_ok = all(game1850h_checks) and game1850h_guard_kimono and game1850h_gu
 print("game1850h_wave33_ok:", game1850h_ok)
 
 
+# game1850i: wave-34 — community/diy/events/routine/ingredients/learning/eating-out keys
+game1850i_inputs = [
+    "きのう町内会でた", "きのう盆踊りいった", "きのう防災訓練でた",
+    "きのう家具くみたてた", "きのういけあいった", "きのうカインズいった", "きのう工具かった",
+    "きのう救急車きた", "きのうパトカーきた", "きのう花火あがった",
+    "きのう目覚ましかけた", "きのうかみかわかした", "きのう血圧はかった",
+    "きのう野菜かった", "きのう里芋かった", "きのう刺身かった",
+    "きのう英会話はじめた", "きのう資格とった", "きのうセミナーでた", "きのう勉強会でた",
+    "きのうそば屋いった", "きのううなぎ屋いった", "きのうモスいった",
+]
+game1850i_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850i_inputs]
+# intransitive truthful: 救急車が来た
+game1850i_guard_kyukyu = "救急車が来た" in srv.canonicalize_hh_event_input("きのうきゅうきゅうしゃきた")
+# kita branching intact: サンタきた clothing/character branch unaffected
+game1850i_guard_santa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうサンタきた")) is not None
+# deta frame non-crossfire: かぜでた-like honest unconverted inputs intact
+game1850i_guard_deta = "に出た" not in srv.canonicalize_hh_event_input("きのうあせでた")
+game1850i_ok = all(game1850i_checks) and game1850i_guard_kyukyu and game1850i_guard_santa and game1850i_guard_deta
+print("game1850i_wave34_ok:", game1850i_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

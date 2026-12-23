@@ -1836,3 +1836,9 @@ scanは依然long tail productive——veinごとに5-15語のgapが見つかる
 - 懐かしかった/じーんとした/思い出して泣いた等の複合感情表現
 - passive rare forms(説得された等)
 - 駅によって帰った等のroute-expression
+
+## #1821-#1825 arc: conversion saturation complete + canonical surface validator experiment
+
+Saturation state: mass acceptance 49-59/60 tier across all life veins; craft/school-events/conbini/extended-family/media-viewing 20/20; transit 18/20, admin 17/20, christmas-events 18/20 (residuals uniform boundaries or nonsense inputs).
+
+**issue #13 validator experiment (negative result documented)**: substring-regex surface validation is unsound beyond a tiny safe core — particle sequences appear inside valid lexical combinations (おととい/ぞうにを/ももを/兄に). final minimal validator: をを doubling + copula doubling only. the frame-specific guards in parse_event_write_core remain the principled defense. see research-log #1825 + issue #13 comment.

@@ -18250,3 +18250,36 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 **suru-periphrastic truth-preserving conversion**: `まちあわせた→待ち合わせをした`——bare uniform boundaryだがを-form reachable、同義periphrasticでstrengthening無し。
 
 **e2e検証**: write→hh query echo→wrong-location denial→inventory enumerate全compose(東京にいた/歯を磨かなかった/友達が増えた)。validation 1096 games FULL GREEN、commit 0866de14
+
+## #1822-#1824: conversion saturation waves + scan methodology maturity
+
+### #1822 (5 keys): workplace/kinship/teinei misc
+首になった/さきおととい/疲れていた/勉強頑張った wave. battery validation cycle caught queue-apply atomicity bug: keys added after initial apply → validation red until re-applied. lesson: apply queue atomically or re-probe before validating.
+
+### #1823: household/seasonal misc
+
+### #1824 (18 keys): workplace/decision/media
+- 上司/同僚 generic-safe conversions (unambiguous single-reading nouns)
+- 合格が決まった/内定が出た/不合格が決まった — decision events
+- まっすぐ帰った/一生懸命働いた・勉強した/何かが見えた・何も見えなかった/生放送・動画配信を見た
+- scan saturation: craft/school-events/extended-family/conbini/media-viewing veins all 20/20 — multiple life veins fully saturated. remaining parse failures uniformly design boundaries (documented inventory in handover.md)
+
+## #1825 (in progress): issue #13 canonical surface validator experiment
+
+towakey's proposal: generalized canonical-surface validation independent of frames. prototype implemented in isolated copy, full-suite measured:
+
+**method**: regex patterns over canonical surface: copula doubling (だっただった/ですです), double particles (をを/がが/にに…), impossible particle sequences (のを/もに/もを/…)
+
+**measured results (1094-game suite)**:
+- naive full-pattern validator: exactly 1 regression (game1817) — false-reject pinpointable, rest green
+- lexical-embedding false-positives identified (3 classes):
+  1. とと matches inside おととい (time word) — removed とと/へへ/もも in round 2
+  2. にを matches inside ぞうにを食べた (ぞうに is lexical noun) — game1817 regression root cause
+  3. もを matches inside ももを/けものを (nouns ending in も + を particle) — found in corpus audit
+- conclusion: substring-regex surface validation is UNSOUND for particle sequences — Japanese noun+particle adjacency means any X+particle pattern can appear inside valid lexical combinations. even にに collides with 兄に (兄に会った valid input)
+
+**final minimal validator**: をを doubling + copula doubling only — truly context-independent impossible patterns. still catches the #1821 copula-doubling corruption class, so net value is real but narrow.
+
+**architectural conclusion**: parse_event_write_core's frame-specific guards (scramble/month-fusion/masu-noun-split) remain the principled defense — they operate with lexical/structural context. an independent regex validator layer is limited to the tiny truly-safe subset. the proposal's experiment #2 (false-reject measurement) proved essential: measurement forced the narrowing.
+
+negative result documented honestly: generalized surface validation via substring regex does not scale beyond a minimal safe core without lexical awareness.

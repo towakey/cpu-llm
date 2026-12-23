@@ -73,3 +73,10 @@ hh conversion of homophone verbs is **context-keyed, never word-level-excluded n
 3. 例外: compound化しても同一語義(きった——食べきった=食べ切った同語)
 
 新規hh動詞conversion追加時の必須probe: 「その文字列を含むcompound動詞のhh入力」での衝突確認。place/noun conversionはparticle-keyed(で/に/へ)なら実質安全(#1658/#1665)、bare形はsubstring riskで避ける(特に短い語——えき等)
+
+## conversion collision enumeration axes (#1791-#1793確立)
+
+conversion追加時の必須衝突監査軸:
+1. negative forms(なかった等) 2. compound verbs(〜終わった等——structurally prohibited、game1674 pin) 3. adjective inflections 4. terminal-match 5. intra-batch ordering/post-conversion firing(axis-5 coverで対処) 6. softener なんか+verb 7. same-loop iteration order/longer-first 8. cross-particle-boundary(2-3文字keyは他語末尾+助詞と偶然一致——うに/かに) 9. time-word compound(あした等time語内発火は全plan連鎖崩壊の最高危険度) 10. cross-patch insertion-order(挿入anchor位置が既存conversionとの相対順序を決める——grep -n で包含key位置確認必須)
+
+verb conversion第1軸はcompound-verb-suffix。2-3文字noun conversion第1軸はcross-particle-boundary+time-word internal。

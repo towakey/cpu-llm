@@ -17932,3 +17932,23 @@ canon median 0.21-0.25ms(conversion層900行超でも実用範囲)。
 ### negative/residual
 - ほうれんそうをした(報連相)→ほうれん草をした: 優勢意味(野菜)が正しいconversionのためbusiness slang使用時のみ意味反転——真homophone境界として記録、恒久除外級marginal
 - しごとをやめた hh→やめた残存: やめた conversion禁止(cancel machinery)のためorthography mixture残留、意味保持
+
+## #1793: leisure/baby/seasonal/relationship/chores/tech/cooking/sports waves + general plan-form conversion
+
+### 概要
+leisure(プール神社お寺城スノボサイクリング)/baby(ベビーカー哺乳瓶おむつ入園親会)/seasonal(サンタツリー飾ったイルミネーション)/relationship(親友恋人)/chores(食器アイロン水やり)/tech(タブレットアプリパスワード電子書籍)/cooking(ゆで卵サラダ味噌)/sports(ランニングボルダリング水泳keyed cover)8 wave + **general `にいくよてい`→`に行く予定` conversion**——destination plan-form全開通(言く予定非自然のため衝突なし)。
+
+### cross-patch insertion-order collision確立(10軸目)
+patch追加conversionの挿入anchor位置はfile内全既存conversionとの相対順序を決める——bare つりー(patch1793)がpatch1768のcompound conversion(くりすますつりー)より前行に挿入されkey破壊、game1768 false検出。対処: axis-5 cover(半変換形`くりすますツリーだした`のcover conversion)。運用教訓: 新規conversion追加時は`grep -n 'キー'`で包含key既存conversionの位置確認必須。
+
+### collision修正
+- ゆでたまご→卵を茹で作ったcorruption: ゆでた→茹でconversionが複合語内発火——axis-5 cover(茹でまご→ゆで卵)で根治
+- あぷりをいれた: 入/煎homophone——collocate keyed
+
+### negative result(正直記録): bare おわった/はじまった conversion pin違反未遂
+patch1793初期版でbare `おわった→終わった`/`はじまった→始まった`を追加——game1674 fixture(pin)がiso validationで検出。これらはcompound-verb-suffix class(食べ終わった/使い終わった/読み始めた)でstructurally prohibited。pin machineryが設計通り機能しmainへの到達を阻止。除去しnoun-keyed collocation(documented safe class)+axis-5 coverに置き換え。教訓: verb conversion追加時はcompound-verb-suffix(〜終わった/〜始めた/〜すぎた/〜きった等)との衝突をcollision enumeration第1軸で確認。
+
+### residual(documented)
+- くりすますぱーりー/けーき compound seasonal: くりすます date-shift conversionとcompound noun解釈の設計tension——両scriptで異なる挙動だがfrequency低くmarginal
+- ふゆやすみがおわった/家族で集まった/お風呂にゆっくり入った: 両script None uniform boundary(intransitive frame gap、conversion対象外)
+- ぴらてぃす/えあろびくす: marginal frequency skip

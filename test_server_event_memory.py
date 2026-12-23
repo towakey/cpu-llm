@@ -28567,6 +28567,21 @@ concurrent_write_index_ok = all(
 server.shutdown()
 server.server_close()
 
+
+# #1793: leisure/baby/seasonal/tech/sports waves + general plan-form + compound-verb-suffix guard
+game1793_sunobo = srv.parse_event_write(srv.canonicalize_hh_event_input("すのぼにいった")) == srv.parse_event_write("スノボに行った")
+game1793_santa = srv.parse_event_write(srv.canonicalize_hh_event_input("さんたがきた")) == srv.parse_event_write("サンタが来た")
+game1793_tablet = srv.parse_event_write(srv.canonicalize_hh_event_input("たぶれっとをかった")) == srv.parse_event_write("タブレットを買った")
+game1793_running = srv.parse_event_write(srv.canonicalize_hh_event_input("らんにんぐをした")) == srv.parse_event_write("ランニングをした")
+game1793_planform = srv.canonicalize_hh_event_input("すきーにいくよてい") == "スキーに行く予定"
+game1793_delivery = srv.parse_event_write(srv.canonicalize_hh_event_input("でりばりーをたのんだ")) == srv.parse_event_write("デリバリーを頼んだ")
+game1793_owatta_guard = srv.canonicalize_hh_event_input("きのうつかいおわった") == "きのうつかいおわった"
+game1793_hajimatta_guard = "始まった" not in srv.canonicalize_hh_event_input("たべはじめた")
+game1793_ashita_guard = srv.canonicalize_hh_event_input("あしたえいがをみるよてい").startswith("あした")
+game1793_ok = all((game1793_sunobo, game1793_santa, game1793_tablet, game1793_running, game1793_planform, game1793_delivery, game1793_owatta_guard, game1793_hajimatta_guard, game1793_ashita_guard))
+assert isinstance(game1793_ok, bool)
+print("game1793_leisure_seasonal_ok:", game1793_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30711,6 +30726,7 @@ result = {
     "game1789_drink_hobby_ok": game1789_ok,
     "game1790_household_clothing_ok": game1790_ok,
     "game1791_compound_collision_ok": game1791_ok,
+    "game1793_leisure_seasonal_ok": game1793_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

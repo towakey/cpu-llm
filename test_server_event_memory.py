@@ -30011,6 +30011,28 @@ game1850m_guard_hachimitsu = "蜂蜜買った" in srv.canonicalize_hh_event_inpu
 game1850m_ok = all(game1850m_checks) and game1850m_guard_kimono and game1850m_guard_bare_kita and game1850m_guard_hachimitsu
 print("game1850m_wave38_ok:", game1850m_ok)
 
+# game1850n: wave-39 — seasonal/tsumotta-repair/devices/health/causative keys
+game1850n_inputs = [
+    "きのうゆきつもった", "きのうしゃめとった", "きのうちゅうげんおくった", "きのうせいぼおくった",
+    "きのうきってはった", "きのうしいあいった", "きのうプラレールかった", "きのうぱわーすぽっといった",
+    "きのうかびんかった", "きのうしょくぶつかった", "きのうダーツいった", "きのうビリヤードいった",
+    "きのうえきでんはしった", "きのうかすたねっとたたいた", "きのうこうげいかんいった",
+    "きのうそうさきた", "きのうさいばんいった", "きのういちごがりした", "きのうせんとういった",
+    "きのうわらわれた", "きのうグラスわった", "きのうかねおとした", "きのうテントかった",
+    "きのうぱちんこかった", "きのうしんしょうひんかった", "きのうwifiきれた", "きのうしゃっくりとまらなかった",
+    "きのうほけんしついった", "きのうけあしょくつくった", "きのうかいごてつだいした",
+    "きのうインクかった", "きのうぽてちたべた", "きのうしごとみつかった", "きのうアルバイトいれた",
+    "きのうめざめがわるかった", "きのういそがしくてめしぬいた", "きのうやくのんだ",
+    "きょうぷれぜんとあげるよてい", "あしたどんどやきいくよてい",
+]
+game1850n_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850n_inputs]
+game1850n_guard_eki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえきいった")) is not None
+game1850n_guard_motta = "持った" in srv.canonicalize_hh_event_input("きのうばっぐもった")
+game1850n_guard_yakusho = "役所" in srv.canonicalize_hh_event_input("きのうやくしょいった")
+game1850n_guard_kusuriya = "薬屋" in srv.canonicalize_hh_event_input("きのうくすりやいった")
+game1850n_ok = all(game1850n_checks) and game1850n_guard_eki and game1850n_guard_motta and game1850n_guard_yakusho and game1850n_guard_kusuriya
+print("game1850n_wave39_ok:", game1850n_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

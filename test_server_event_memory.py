@@ -29143,6 +29143,23 @@ game1845_cancel_mirror2 = "旅行行かない" in srv.canonicalize_hh_event_inpu
 game1845_ok = all((game1845_plan_matsuri, game1845_plan_ryokou, game1845_plan_dousoukai, game1845_plan_keiba, game1845_plan_zoo, game1845_plan_gym, game1845_negplan_protected, game1845_negplan_protected2, game1845_cancel_mirror, game1845_cancel_mirror2))
 print("game1845_planform_wave_ok:", game1845_ok)
 
+# game1846: yearend seasonal detail wave
+game1846_garasu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがらすふいた")) is not None
+game1846_kagu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぐうごかした")) is not None
+game1846_iranai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういらないものすてた")) is not None
+game1846_furuhon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふるほんうった")) is not None
+game1846_nenga_post = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぽすとにねんがじょういれた")) is not None
+game1846_hatsuhi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはつひのみた")) is not None
+game1846_omamori = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおまもりかった")) is not None
+game1846_hamaya = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはまやかった")) is not None
+game1846_nanakusa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうななくさがゆたべた")) is not None
+game1846_itoko = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういとこあそんだ")) is not None
+game1846_sofu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうそふあそんだ")) is not None
+game1846_jiji = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじいじあそんだ")) is not None
+game1846_hyou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひょうふった")) is not None
+game1846_ok = all((game1846_garasu, game1846_kagu, game1846_iranai, game1846_furuhon, game1846_nenga_post, game1846_hatsuhi, game1846_omamori, game1846_hamaya, game1846_nanakusa, game1846_itoko, game1846_sofu, game1846_jiji, game1846_hyou))
+print("game1846_yearend_detail_ok:", game1846_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

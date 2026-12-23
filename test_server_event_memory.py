@@ -28928,6 +28928,19 @@ game1829_yamaue = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1829_ok = all((game1829_battery, game1829_kaze, game1829_docu, game1829_tsugaku, game1829_yoruosoku, game1829_reizouko, game1829_yamaue))
 print("game1829_misc_conversions_ok:", game1829_ok)
 
+# game1830: disney/hinode/gakuensai/gardening/nobotta/hakamairi conversions (patch1830)
+game1830_disney = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでぃずにーにいった")) is not None
+game1830_hinode = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひのでをみた")) is not None
+game1830_gakuensai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがくえんさいにでた")) is not None
+game1830_sentei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんていをした")) is not None
+game1830_sakura = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさくらがさいた")) is not None
+game1830_ume = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううめがさいた")) is not None
+game1830_jungle = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうジャングルジムにのぼった")) is not None
+game1830_yama = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやまにのぼった")) is not None
+game1830_hakamairi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはかまいりをした")) is not None
+game1830_ok = all((game1830_disney, game1830_hinode, game1830_gakuensai, game1830_sentei, game1830_sakura, game1830_ume, game1830_jungle, game1830_yama, game1830_hakamairi))
+print("game1830_outings_gardening_ok:", game1830_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

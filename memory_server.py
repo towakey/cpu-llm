@@ -9083,6 +9083,19 @@ def canonicalize_hh_event_input(content):
     content = content.replace("よるおそくかえった", "夜遅く帰った")
     content = content.replace("よるおそく帰った", "夜遅く帰った")
     content = content.replace("どきゅめんたりー", "ドキュメンタリー")
+
+    content = content.replace("でぃずにーにいった", "ディズニーに行った")
+    content = content.replace("でぃずにーいった", "ディズニーに行った")
+    content = content.replace("ひのでをみた", "日の出を見た")
+    content = content.replace("ひのでを見た", "日の出を見た")
+    content = content.replace("がくえんさいに出た", "学園祭に出た")
+    content = content.replace("がくえんさいにいった", "学園祭に行った")
+    content = content.replace("せんていをした", "剪定をした")
+    content = content.replace("さくらがさいた", "桜が咲いた")
+    content = content.replace("うめがさいた", "梅が咲いた")
+    content = content.replace("おはかまいりをした", "お墓参りをした")
+    content = content.replace("おはかまいりにいった", "お墓参りに行った")
+    content = content.replace("ジャングルジムにのぼった", "ジャングルジムに登った")
     return content
 
 

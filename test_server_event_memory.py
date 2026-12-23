@@ -29613,6 +29613,31 @@ game1849w_door_guard = "ドア開けた" in srv.canonicalize_hh_event_input("き
 game1849w_ok = all(game1849w_checks) and game1849w_amido_guard and game1849w_door_guard
 print("game1849w_wave22_ok:", game1849w_ok)
 
+# game1849x: wave-23 — music/family/bonenkai/study/weather/outdoor + douga corruption fix
+game1849x_inputs = [
+    "きのうフルートふいた", "きのうサックスふいた", "きのうトランペットふいた", "きのうハーモニカふいた", "きのう尺八ふいた", "きのうことひいた",
+    "きのう実家かえった", "きのうじっかかえった", "きのう実家いった", "きのうおやとでんわした", "きのう地元かえった",
+    "きのうそふとどりんくのんだ", "きのう二次会はしごした", "きのう三次会いった", "きのう景品あたった",
+    "きのう資格うけた", "きのうしかくうけた", "きのう資格とれた", "きのう資格おちた", "きのう検定うけた", "きのう検定うかった", "きのうTOEICうけた", "きのう英検うけた", "きのう漢検うけた",
+    "きのう雨ふった", "きのう雪ふった", "きのうゆきふった", "きのう雹ふった", "きのう初雪ふった", "きのう桜さいた",
+    "きのう山のぼった", "きのう富士山のぼった", "きのう山頂ついた", "きのうトレッキングいった", "きのう潮干狩りいった", "きのう山菜とりいった", "きのう栗ひろいいった", "きのうくりひろいいった", "きのう芋掘りいった", "きのうみかんがりいった", "きのうぶどうがりいった",
+    "きのうどうがみた", "きのうどうがあげた", "きのうどうがつくった",
+]
+game1849x_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849x_inputs]
+# どうが corruption guard: ぶどうがX must not corrupt (character-eating class)
+game1849x_budou_guard = "動画" not in srv.canonicalize_hh_event_input("きのうぶどうがおいしかった")
+# video collocates intact after bare-removal
+game1849x_douga_guard = "動画" in srv.canonicalize_hh_event_input("きのうどうがみた")
+# sofuto-drink corruption repair guard: 祖父と steal must not fire in そふとどりんく
+game1849x_soft_guard = "祖父" not in srv.canonicalize_hh_event_input("きのうそふとどりんくのんだ")
+# intransitive truthfulness: 雪降った stays intransitive
+game1849x_yuki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう雪ふった"))
+game1849x_intransitive_guard = game1849x_yuki is not None and "降った" in str(game1849x_yuki)
+# genuine 祖父と companion intact
+game1849x_sofu_guard = "祖父と" in srv.canonicalize_hh_event_input("きのう祖父とおちゃのんだ")
+game1849x_ok = all(game1849x_checks) and game1849x_budou_guard and game1849x_douga_guard and game1849x_soft_guard and game1849x_intransitive_guard and game1849x_sofu_guard
+print("game1849x_wave23_ok:", game1849x_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

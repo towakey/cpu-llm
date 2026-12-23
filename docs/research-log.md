@@ -18499,3 +18499,27 @@ vein-scan飽和後、**120-160件のrealistic混合入力batch**を組んで残g
 2. dedupe誤検出: key文字列がlist literal内ペアに部分一致しfalse positiveで未挿入commit。battery fixtureが捕捉し修復——pin機構の有効性実証
 
 ### keys ~3820、canonicalize median 0.382ms維持。正月+christmas coverage飽和確認済み
+
+## wave-8 (2026-12-23) — regression fix検証完了 + compound-internal collision再発処理
+
+### battery577→578 regression incidentの完結
+battery577がwave-7 keysの2件のregressionを捕捉:
+1. bare すこし→少し conversionが`すこしまえ`(少し前)を破壊し`まえ映画を少し見た`write-ack lying生成
+2. 返品した→返品をした post-form keyが`商品返品した` composite登録語を内部破壊
+
+両方修復後、battery578でgame1621/game810両方True回復確認(false=環境baseline 2件のみ)。**pin/fixture機構がproduction regressionを捕捉しうることを3度目の実証**。
+
+### compound-internal collision(axis 11)再発: くりあ→クリア
+`ゆっくりあるいた`→`ゆっクリアるいた` corruption発見。bare 3文字conversion `くりあ→クリア`がcross-word-boundary(ゆっくり+あるいた)で発火。collocate key `くりあした→クリアした`が genuine useをカバーするためbare除去。cross-boundary audit(adverb+verb 22組合せ)で残りcollision zero確認。
+
+### wave-8 keys(57)
+- food detail: 牛筋煮込んだ/豚生姜焼いた/鯖味噌煮した/寿司取った/回転寿司行った
+- week residual: 疲れて早く寝た/会議出た(post-form collision repair)
+- thoughts: 納得/ガッカリ(カタカナparity bridge)/ため息ついた
+- exchange: お中元/お歳暮/お礼/お土産買えた/バレンタイン——**年末シーズン直撃coverage**
+- newyear deep: 除夜の鐘/おみくじ大吉/初日の出/鏡開き/七草粥/仕事始め/新幹線帰った——正月期間の実用coverage完備
+- mimetic: のんびり歩いた/こっそり食べた(ゆっくりはcorruption修復で開通)
+- disaster: 地震来た/火事出た/雷落ちた/火災報知器鳴った
+
+### operational lesson: queue resurrection
+意図的除去keyがqueue file再適用で復活——除去とqueue purgeはセット必須。memory記録済み。

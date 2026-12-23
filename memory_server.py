@@ -6587,7 +6587,7 @@ def canonicalize_hh_event_input(content):
     # hh auxiliaries (#1639): kanji 見ちゃった/見てた parse but hh drops — parity
     # violation. ちゃった/てた only attach to verb stems so the substrings are
     # unambiguous; bounded to top-frequency verbs
-    for hh_aux, kanji_aux in (("のみちゃった", "飲んじゃった"), ("たべちゃった", "食べちゃった"), ("みちゃった", "見ちゃった"), ("よんじゃった", "読んじゃった"), ("いっちゃった", "行っちゃった"), ("ねちゃった", "寝ちゃった"), ("みてた", "見てた"), ("たべてた", "食べてた"), ("のんでた", "飲んでた"), ("よんでた", "読んでた")):
+    for hh_aux, kanji_aux in (("のみちゃった", "飲んじゃった"), ("たべちゃった", "食べちゃった"), ("みちゃった", "見ちゃった"), ("ねちゃった", "寝ちゃった"), ("みてた", "見てた"), ("たべてた", "食べてた"), ("のんでた", "飲んでた")):
         content = content.replace(hh_aux, kanji_aux)
     # hh objects (#1640): kanji parses but hh drops — parity violation write-ack lying
     for hh_obj, kanji_obj in (("おくりもの", "贈り物"), ("めーる", "メール"), ("らいん", "LINE"), ("おかね", "お金")):
@@ -6660,9 +6660,7 @@ def canonicalize_hh_event_input(content):
     # #1801: casual contraction + hunger conversions
     content = content.replace("おなかへった", "お腹が減った")
     content = content.replace("おなかがへった", "お腹が減った")
-    content = content.replace("かっちゃった", "買った")
     content = content.replace("のんじゃった", "飲んだ")
-    content = content.replace("いっちゃった", "行った")
     content = content.replace("ねちゃった", "寝た")
 
     content = content.replace("あれるぎーがでた", "アレルギーが出た")
@@ -10348,6 +10346,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ねぼうしちゃった", "寝坊しちゃった")
     content = content.replace("ちこくしちゃった", "遅刻しちゃった")
     content = content.replace("まけちゃった", "負けちゃった")
+    content = content.replace("ほんをよんじゃった", "本を読んじゃった")
+    content = content.replace("ほんよんじゃった", "本を読んじゃった")
     content = content.replace("じゃんけんかっちゃった", "じゃんけん勝っちゃった")
     content = content.replace("しょうぶかっちゃった", "勝負勝っちゃった")
     return content

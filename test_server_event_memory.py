@@ -28632,7 +28632,7 @@ print("game1800_mass_acceptance_ok:", game1800_ok)
 
 # #1801: casual contraction + hunger conversions
 game1801_onaka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおなかへった")) == srv.parse_event_write("昨日お腹が減った")
-game1801_kacchatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかっちゃった")) is not None
+game1801_kacchatta = srv.canonicalize_hh_event_input("きのうかっちゃった") == "きのうかっちゃった"  # pin migration: homophone(買/勝) conversion removal — neutral is truthful
 game1801_ok = all((game1801_onaka, game1801_kacchatta))
 assert isinstance(game1801_ok, bool)
 print("game1801_contraction_ok:", game1801_ok)

@@ -29727,6 +29727,40 @@ game1850a_guard_boundary = not srv.parse_event_write(srv.canonicalize_hh_event_i
 game1850a_ok = all(game1850a_checks) and game1850a_guard_intransitive and game1850a_guard_clean and game1850a_guard_boundary
 print("game1850a_wave26_ok:", game1850a_ok)
 
+# game1850b: wave-27 drinks/music/tech/housework2/petcare/elderly/gaming/store batch
+game1850b_inputs = [
+    "きのうぷろていんのんだ",
+    "きのうリコーダーふいた", "きのう発表会でた", "きのうコンクールでた", "きのうがっしょうした", "きのうがっきれんしゅうした",
+    "きのう画面われた", "きのうフィルムはった", "きのうケースかえた", "きのうきしゅへんした", "きのうバックアップとった", "きのうじゅうでんわすれた",
+    "きのう柔軟剤かった", "きのうひょうはくした", "きのうシミとった", "きのうコンロふいた",
+    "きのう餌かった", "きのうキャットフードかった", "きのうトイレシートかえた", "きのう猫砂かえた", "きのうみずかえた",
+    "きのうリハビリいった", "きのうデイサービスいった", "きのうデイケアいった", "きのうかいごにんていうけた",
+    "きのうそふとかった", "きのうDLCかった", "きのうランクあがった", "きのうコラボはじまった", "きのうアプデきた",
+    "きのう百均いった", "きのうダイソーいった", "きのうホームセンターいった", "きのうニトリいった", "きのう無印いった",
+    "きのうユニクロいった", "きのうデパートいった", "きのう商店街いった", "きのうアウトレットいった",
+]
+game1850b_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850b_inputs]
+# cross-boundary repair: じゅうでんわすれた corruption repaired to 充電忘れた
+game1850b_guard_juuden = "充電忘れた" in srv.canonicalize_hh_event_input("きのうじゅうでんわすれた")
+# companion-steal repair: そふとかった → ソフトを買った (not 祖父と)
+game1850b_guard_soft = "祖父" not in srv.canonicalize_hh_event_input("きのうそふとかった") and "ソフト" in srv.canonicalize_hh_event_input("きのうそふとかった")
+# genuine usage intact: でんわした / レシートもらった conversions unaffected
+game1850b_guard_genuine = (
+    "電話" in srv.canonicalize_hh_event_input("きのうでんわした")
+    and "レシート" in srv.canonicalize_hh_event_input("きのうれしーともらった")
+)
+# intransitive truthfulness: ランクが上がった / コラボが始まった / 画面が割れた stay intransitive
+game1850b_guard_intransitive = (
+    "上がった" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうランクあがった")))
+    and "始まった" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうコラボはじまった")))
+    and "割れた" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのう画面われた")))
+)
+# parse cleanliness: store nouns intact
+_t3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうダイソーいった"))
+game1850b_guard_clean = _t3 is not None and _t3[0] == "ダイソー"
+game1850b_ok = all(game1850b_checks) and game1850b_guard_juuden and game1850b_guard_soft and game1850b_guard_genuine and game1850b_guard_intransitive and game1850b_guard_clean
+print("game1850b_wave27_ok:", game1850b_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

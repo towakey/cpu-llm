@@ -18545,3 +18545,9 @@ game717 date-dynamic化とgame797 assert校正でenvironmental noise除去完了
 
 ### saturation matrix
 sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、childcare 23/29。残はuniform boundary(受身/複合動詞/time-of-day/chain)のみで、conversion methodの開拓空間はほぼ枯渇——次frontierはparser層のuniform boundary arcs。
+
+## wave-11 (2026-12-23) — outings venues大開拓 + composite 40/40
+
+outings venues(行き先)が最大の残未開拓veinだった(16/30→28/30)。composite mass acceptance 40/40到達——意外にもトースト/夕飯/カフェの基本語彙gapを同測定で発見修復。**測定の教訓: 個別veinのscanでは見えない基本語彙gapがcomposite realistic測定で出る**——定期的なcomposite測定の価値実証。
+
+homophone doctrine厳格適用: こうえん/しょてん恒久除外をguard fixture化。

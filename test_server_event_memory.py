@@ -29885,6 +29885,30 @@ game1850g_ok = all(game1850g_checks) and game1850g_guard_ekiden and game1850g_gu
 print("game1850g_wave32_ok:", game1850g_ok)
 
 
+# game1850h: wave-33 — hospital/traditional/nightlife/travel/winter/reading/fashion/gaming/admin keys
+game1850h_inputs = [
+    "きのう歯科いった", "きのう注射うった", "きのうてんてきうけた",
+    "きのう着物きた", "きのうぞうりはいた", "きのう茶道教室いった",
+    "きのう旅行いった", "きのう新婚旅行いった", "きのうホテルとまった", "きのう民泊とまった",
+    "きのうはんどくりーむぬった", "きのう文庫本かった", "きのうKindleかった",
+    "きのう服かった", "きのうくつかった", "きのうヒールかった",
+    "きのうもんはんした", "きのうてとりすした", "きのうもんすとした",
+    "きのうてんにゅうとどけだした", "きのう選挙いった", "きのうとうひょうした",
+    "きのうおーなめんとつけた", "きのうクリスマス会いった",
+]
+game1850h_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850h_inputs]
+# kita branching: 着物→着た clothing branch
+game1850h_guard_kimono = "着た" in srv.canonicalize_hh_event_input("きのう着物きた")
+# negative non-crossfire: ふくなかった unaffected
+game1850h_guard_negative = "買った" not in srv.canonicalize_hh_event_input("きのうふくなかった")
+# nagagutsu non-crossfire: ながぐつかった not corrupted to 靴 purchase
+game1850h_guard_kutsu = "靴を買った" not in srv.canonicalize_hh_event_input("きのうながぐつかった")
+# chuusha collision control: 注射を打った collocate, ちゅうしゃした parking reading preserved
+game1850h_guard_chuusha = "駐車した" in srv.canonicalize_hh_event_input("きのうちゅうしゃした")
+game1850h_ok = all(game1850h_checks) and game1850h_guard_kimono and game1850h_guard_negative and game1850h_guard_kutsu and game1850h_guard_chuusha
+print("game1850h_wave33_ok:", game1850h_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

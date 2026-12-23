@@ -1798,3 +1798,20 @@ scanは依然long tail productive——veinごとに5-15語のgapが見つかる
 **CPU実用性**: conversion ops 2493でもcanon median 0.283ms/parse+canon 1.706ms維持
 
 **documented residuals変わらず**: positive correction supersede(deep arc最大残件)、query-side hh experience pattern、time-of-day fusion、のんびり leading-strip、count-first order
+
+## #1818-#1820 arc (2026-12-23): generic conversions突破 + locative-past frame開通
+
+- **#1818 にでた→に出た generic breakthrough**: collision analysisでnegatives でなかった no substring overlap, でたらめ unaffectedを確認——単一conversionでcategory-wide opening。household-trouble family(水道が詰まった/電気代が上がった/ネットが繋がらなかった)、すい動画 repair key。92 keys
+- **#1819 money quantity + adjective generics**: `(\d+)えんつかった→\1円使った` regex、unambiguous adjective stems(あたらしい/むずかしい/ひろい/せまい/つめたい)safe generic——inflection coverage free。やさしいは易しいhomophone riskでcollocate-only。43 keys
+- **#1820 locative-past frame Xにいた breakthrough(最重要)**: 全location両script uniform Noneだった最高頻度残存input class。`MOVEMENT_PAST_ACTIONS` tuple末尾に`"いました", "いた"`追加のみで開通——movement下流machinery(retrieval/correction/echo)がverb-independent generic designのためcompanion/一人で/quantity/date-transfer correction全て無料でcompose。hh入力はconversion無しで直接parse
+  - design判断: conversion-to-過ごしたはmild strengtheningとして拒否(parser frame拡張のみがtruthful)
+  - negative いなかったはMOVEMENT_NEGATIVE_TO_POSITIVE pin-denseで意図的不拡張——documented boundary
+  - 28 conversion keys: 天体/特急/パスモ/スマホ系/風邪をひいた/クリーニング/画面を開けた/泣いた regex-guarded `(?<!い)ないた`
+  - axis-5 recurrence 5件: スマホがなった/おちた、アプリがおちた、がめんを開けた——post-form keys対応
+
+**methodology確立事項**:
+- collision analysis: negative substring overlap確認+既存conversion発火probeでgeneric conversion安全性を事前証明可能
+- unambiguous adjective stemならgeneric変換でinflection family全開通(活用形無料)
+- mixed-parse: kanji-adj + hh-noun chains(新しいふくをきた)も開通——adjective conversion単独で複合chain unlock
+
+**scan飽和の定量状態**: emotional-deep 16/20(残4件全uniform)、cooking 19/20、daytime 17/20、transport-trouble 17/20、relationship 17/20(残uniform)、location-activity 19/20。conversion適用可能空間は実質枯渇、残りはuniform design boundaryのみ

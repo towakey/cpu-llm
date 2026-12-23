@@ -2164,6 +2164,7 @@
   "game1818_nideta_household_work_ok": true,
   "game1819_money_adj_benefit_ok": true,
   "game1820_locative_past_ok": true,
+  "game1821_city_place_time_ok": true,
   "game1361_plan_confirmation_ok": true,
   "game1360_movement_inverted_wh_ok": true,
   "game1359_query_confirmation_ok": true,

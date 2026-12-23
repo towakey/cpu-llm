@@ -18222,3 +18222,19 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 - uniform boundary confirmed: desire-past forms (寝たかった/行きたかった等) — both scripts None, design closed
 - seasonal e2e verification: xmas-prep 4 writes (ケーキ予約/プレゼント/仕事納め/飲み会) → recall enumerates all correctly
 - validation: 1094 games FULL GREEN, battery548 launched
+
+## #1820 locative-past frame Xにいた — parser tuple extension breakthrough (positive result)
+
+**発見**: `昨日家にいた`が**全location・両script uniform None**の最高頻度残存input classだった。検証結果、movement frameの下流machinery(retrieval/correction/echo)はverb-independent genericであり、`MOVEMENT_PAST_ACTIONS` tuple末尾に`"いました", "いた"`を追加するだけでframe全体が開通することを確認。
+
+**design判断**: 
+- `Xにいた`→`Xで過ごした` conversionはmild strengthening(過ごしたはduration significance追加)として**拒否**——parser frame拡張のみがtruthful
+- negative `いなかった`は`MOVEMENT_NEGATIVE_TO_POSITIVE` polarity machineryがpin-denseのため**意図的に不拡張**——documented boundary維持
+
+**compose検証**: companion(母と)/一人で/quantity(2時間)/は-topic/no-time bare入力全て開通。e2e lifecycle(write→hh+kanji verify echo→wrong-location honest denial→inventory recall→date-transfer correction)完動。hh入力`きのううちにいた`はconversion無しで直接parse。
+
+**conversions 28 keys**: 天体(星/月/夕日が見えた・日が出た)、特急/パスモ、スマホ系(鳴った/落ちた/充電切れた/重かった)、アプリが落ちた、風邪をひいた(が-variant normalization)、熱が上がった、クリーニング/カーテン、メモを書いた/取った、画面を開けた/閉じた、泣いた regex-guarded `(?<!い)ないた`
+
+**axis-5 recurrence**: スマホがなった/おちた・アプリがおちた・がめんを開けた——upstream conversion(すまほ/あぷり/あけた)先発火でhh keys破壊、post-form keys両形cover対応
+
+**validation**: iso 1094 games zero regression → main適用後1095 games FULL GREEN。commit ffc0cf1d

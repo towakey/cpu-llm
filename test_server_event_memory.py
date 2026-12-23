@@ -28951,6 +28951,36 @@ game1820_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかっ�
 game1820_ok = all((game1820_uchi, game1820_ie_kanji, game1820_gakkou, game1820_kaisha, game1820_jikka, game1820_haha_companion, game1820_quantity, game1820_neg_boundary, game1820_movement_safe, game1820_hoshi, game1820_tsuki, game1820_tokkyu, game1820_sumaho_natta, game1820_sumaho_ochita, game1820_kaze_ga, game1820_netsu, game1820_cleaning, game1820_memo, game1820_naita, game1820_naita_guard, game1820_neg_pin))
 print("game1820_locative_past_ok:", game1820_ok)
 
+# game1821: city/place/time conversions + copula repair (#1821)
+g1821_tokyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとうきょうにいた")) is not None
+g1821_kyoto_ita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきょうとにいた")) is not None
+g1821_kyoto_itta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきょうとにいった")) is not None
+g1821_kyoto_guard = "京都" not in srv.canonicalize_hh_event_input("きのうきょうとがはいった")
+g1821_yokohama = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよこはまにいた")) is not None
+g1821_shibuya = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしぶやにいた")) is not None
+g1821_kusuriya = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくすりやにいた")) is not None
+g1821_depato = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでぱーとにいた")) is not None
+g1821_hamigaka_neg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはをみがかなかった")) is not None
+g1821_hamigaka_pos = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはをみがいた")) is not None
+g1821_bus_nora = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばすにのらなかった")) is not None
+g1821_nora_guard = "乗ら" not in srv.canonicalize_hh_event_input("きのうのらねこにあった")
+g1821_asosoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあさおそくおきた")) is not None
+g1821_yoruosoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよるおそくねた")) is not None
+g1821_fueta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちがふえた")) is not None
+g1821_kieta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんきがきえた")) is not None
+g1821_otoshimono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおとしものをした")) is not None
+g1821_copula_repair = "だっただった" not in srv.canonicalize_hh_event_input("きのうやすみだった")
+g1821_nokorimono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのこりものをたべた")) is not None
+g1821_kondeita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんしゃがこんでいた")) is not None
+g1821_machiawase = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえきでまちあわせた")) is not None
+game1821_ok = all((
+    g1821_tokyo, g1821_kyoto_ita, g1821_kyoto_itta, g1821_kyoto_guard, g1821_yokohama,
+    g1821_shibuya, g1821_kusuriya, g1821_depato, g1821_hamigaka_neg, g1821_hamigaka_pos,
+    g1821_bus_nora, g1821_nora_guard, g1821_asosoku, g1821_yoruosoku, g1821_fueta,
+    g1821_kieta, g1821_otoshimono, g1821_copula_repair, g1821_nokorimono, g1821_kondeita, g1821_machiawase,
+))
+print("game1821_city_place_time_ok:", game1821_ok)
+
 
 
 
@@ -31125,6 +31155,7 @@ result = {
     "game1818_nideta_household_work_ok": game1818_ok,
     "game1819_money_adj_benefit_ok": game1819_ok,
     "game1820_locative_past_ok": game1820_ok,
+    "game1821_city_place_time_ok": game1821_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

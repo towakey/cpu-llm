@@ -29401,6 +29401,22 @@ game1849j_heypin_guard = srv.parse_event_write("商品返品した") == ("商品
 game1849j_ok = all(game1849j_checks) and game1849j_kuria_guard and game1849j_sukoshimae_guard and game1849j_heypin_guard
 print("game1849j_wave8_ok:", game1849j_ok)
 
+# game1849k: wave-10 — hobby/marathon/errands/childcare + テスト会った corruption repair
+game1849k_checks = []
+for _inp in [
+    "きのうえんぴつけずった", "きのういけばないけた", "きのうはいくつくった", "きのうこものつくった",
+    "きのうスタンプあつめた", "きのうまらそんでた", "きのうぱすぽーととった", "きのうめんきょとった",
+    "きのうちんしゃくけいやくした", "きのうじゅうみんひょうとった", "きのうてすとあった",
+    "きのうようちえんいった", "きのうむかえいった", "きのうほいくえんむかえいった",
+    "きのううんどうかいでた", "きのうぶかついった",
+]:
+    game1849k_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input(_inp)) is not None)
+# corruption guards
+game1849k_test_guard = "テスト会った" not in srv.canonicalize_hh_event_input("きのうてすとあった")
+game1849k_friend_guard = srv.canonicalize_hh_event_input("きのうともだちにあった") == "きのう友達に会った"
+game1849k_ok = all(game1849k_checks) and game1849k_test_guard and game1849k_friend_guard
+print("game1849k_wave10_ok:", game1849k_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -29993,6 +29993,24 @@ game1850l_ok = all(game1850l_checks) and game1850l_guard_yotta
 print("game1850l_wave37_ok:", game1850l_ok)
 
 
+# game1850m: wave-38 — arrival-kita/household/errands/cleaning/seasonal keys
+game1850m_inputs = [
+    "きのうめーるきた", "きのうらいんきた", "きのうゆうびんきた", "きのうたくはいきた",
+    "きのうへんじきた", "きのうDMきた", "きのうアマゾンきた",
+    "きのうのこりものたべた", "きのうおかねかりた", "きのうとうみんした",
+    "きのうはみがいた", "きのうてあらった", "きのうみずやった",
+    "きのうふくしはくした", "きのうぐるーぷさそわれた", "きのうノートとった",
+    "きのうICつかった", "きのうがぞうへんしゅうした", "きのうせんぱいおくった",
+    "きのうけいたいおとした", "きのうみつかった", "きのうふるぎかった",
+    "きのうどんどやきいった", "きのうかびとりした", "きのうれんじふいた",
+]
+game1850m_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850m_inputs]
+game1850m_guard_kimono = "着た" in srv.canonicalize_hh_event_input("きのうきものきた")
+game1850m_guard_bare_kita = srv.canonicalize_hh_event_input("きのうきた") == "きのうきた"
+game1850m_guard_hachimitsu = "蜂蜜買った" in srv.canonicalize_hh_event_input("きのうはちみつかった")
+game1850m_ok = all(game1850m_checks) and game1850m_guard_kimono and game1850m_guard_bare_kita and game1850m_guard_hachimitsu
+print("game1850m_wave38_ok:", game1850m_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

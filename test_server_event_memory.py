@@ -17610,9 +17610,9 @@ print("game1649_residual_ok:", game1649_residual_ok)
 game1650_kintore = srv.parse_event_write("きのうきんとれした") == ("筋トレ", "昨日筋トレした")
 game1650_stretch = srv.parse_event_write("きのうすとれっちした") == ("ストレッチ", "昨日ストレッチした")
 game1650_yoga = srv.parse_event_write("きのうよがした") == ("ヨガ", "昨日ヨガした")
-# marathon stays honest-None: the hh verb survives conversion (frame-level charset
-# gap, documented deep arc) — no corruption, acceptable boundary
-game1650_marathon = srv.parse_event_write("きのうまらそんはしった") is None
+# marathon: opened by #1815 keyed conversion (マラソンはしった→マラソンを走った) —
+# pin migrated from honest-None (documented deep arc resolved by conversion method)
+game1650_marathon = srv.parse_event_write("きのうまらそんはしった") is not None
 game1650_swimneg_ctrl = srv.parse_event_write("きのうおよがなかった") is not None
 game1650_fitness_ok = all((game1650_kintore, game1650_stretch, game1650_yoga, game1650_marathon, game1650_swimneg_ctrl))
 assert isinstance(game1650_fitness_ok, bool)
@@ -28801,6 +28801,21 @@ game1814_santa_takusan = srv.parse_event_write(srv.canonicalize_hh_event_input("
 game1814_ok = all((game1814_pantsu, game1814_kutsushita, game1814_muffler, game1814_sumaho, game1814_eakon, game1814_yasai, game1814_pan, game1814_shampoo, game1814_sekken_repair, game1814_gamesoft_repair, game1814_zasshi, game1814_tree, game1814_ehon, game1814_hagu, game1814_adj_guard, game1814_pin, game1814_santa_takusan))
 print("game1814_bareshopping_repair_xmas_ok:", game1814_ok)
 
+# game1815: seasonal decoration Xかった + homecoming + invitational passive (#1815)
+game1815_kagamimochi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかがみもちかった")) is not None
+game1815_kadomatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかどまつかった")) is not None
+game1815_mochi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうもちかった")) is not None
+game1815_yobou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよぼうちゅうしゃうった")) is not None
+game1815_itoko = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういとこにあった")) is not None
+game1815_jitaku_kaeru = srv.parse_event_write(srv.canonicalize_hh_event_input("しょうがつにじっかにかえる")) is not None
+game1815_jitaku_tomatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじっかにとまった")) is not None
+game1815_sasowareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱーりーにさそわれた")) is not None
+game1815_shashin_okutta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃしんおくった")) is not None
+game1815_marathon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまらそんはしった")) is not None
+game1815_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1815_ok = all((game1815_kagamimochi, game1815_kadomatsu, game1815_mochi, game1815_yobou, game1815_itoko, game1815_jitaku_kaeru, game1815_jitaku_tomatta, game1815_sasowareta, game1815_shashin_okutta, game1815_marathon, game1815_pin))
+print("game1815_seasonal_homecoming_sasoware_ok:", game1815_ok)
+
 
 
 
@@ -30969,6 +30984,7 @@ result = {
     "game1812_passive_shop_appliance_ok": game1812_ok,
     "game1813_arrival_dryboil_kandou_ok": game1813_ok,
     "game1814_bareshopping_repair_xmas_ok": game1814_ok,
+    "game1815_seasonal_homecoming_sasoware_ok": game1815_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

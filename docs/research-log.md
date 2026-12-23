@@ -18078,6 +18078,24 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 
 
 
+
+## #1814: bare-shopping Xかった family closure + generic conversion negative result
+
+**#1814(111行)**: bare Xかった(particle-drop shopping)family大開通——衣類16語(パンツ/シャツ/靴下/マフラー/手袋/帽子/コート/セーター等)、家電16語(エアコン/洗濯機/冷蔵庫/スマホ/パソコン/カメラ/テレビ/ゲーム機等)、食品16語(野菜/果物/パン/ケーキ/チョコ/アイス/酒/ビール/ワイン/牛乳/卵/豆腐/ハム)、日用品17語(シャンプー/石鹸/歯ブラシ/タオル/傘/電池/ペン/ノート/ティッシュ/歯磨き粉/雑誌/鉛筆/電球等)。seasonal xmas(ツリー/リース飾った、ろうそく立てた)。grand acceptance 45/50→衣類/家電/食品/日用品全開通で実質ほぼ全開通
+
+**corruption修正**:
+1. **たくさん→たくサンタ**: bare さんた→サンタ conversionが`たくさんたべた`内の`さん+た`cross-boundaryで発火——「たくさん食べた」が「たくサンタべた」に。`(?<!たく)さんた(?!ん)`guardで根治(さんたん散々も保護)。quantity副詞family連鎖開通(たくさんたべた/のんだ/あるいた/ねた等7/8)
+2. **せっけん→せっ喧嘩**: けんか conversionのcompound-internal発火。repair-key方式(せっ喧嘩った→石鹸を買った——post-corruption文字列は有効な日本語に決してならないのでtruthful)
+3. **げーむそふと→ゲーム祖父と**: companion-loop のそふ+と terminal-match。#1791のそふとくりーむ事件と同型再発——repair key対応
+
+**negative result(重要)**: generic Xかった regex conversionは**構造的危険**と判明し全revert——`[漢字カタカナ]{2,}かった`は①time-prefix kanji bleed(昨日高かった→昨日高買った——昨日がkanjiでnoun部に吸収)②kanji形容詞語幹(高/寒/暑/無+かった——okuriganaなしの一文字語幹形容詞は直前kanji)の2衝突classで不能。hh形容詞入力(たかかった)は安全だがkanji入力の形容詞を破壊する。**keyed per-item列挙が唯一の安全method**の結論——collision enumeration 13軸目(time-prefix bleed)として記録
+
+**除外した真homophone**: にくかった(肉買った vs 憎かった形容詞)、おかしかった(お菓子買った vs 可笑しかった)、さかなかった(魚買った vs 魚なかった存在否定)——意味反転する真の曖昧性は恒久除外
+
+**e2e roundtrip検証**: write→inventory query echo全開通(スマホ/野菜/シャンプー/エアコン/パン)、hh verify query(すまほかった？)開通、wrong-item/wrong-date honest denial維持。query parity完璧
+
+**Validation**: main1814 FULL GREEN(1089 games、false 2=game717/797環境baselineのみ、game1814 True)、battery543検証中
+
 ## #1811-#1813: passive adversative/shop-visit/arrival conversions + 2 corruption fixes
 
 **#1811(38行)**: seasonal(太った/痩せた/クリスマスweek)、event attendance(演奏会/発表会/コンクールに出た)、garden(花が咲いた/枯れた)、modern work(リモートワーク/取引先)、ネットショッピング、食べ放題/飲み放題、朝早く起きた/夜遅く寝た、猫と寝た等。main1811 FULL GREEN(2691 bools)

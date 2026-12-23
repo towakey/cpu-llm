@@ -104,3 +104,9 @@ conversion追加はcanonicalize末尾(return content直前)に配置し、keyは
 
 ## bare-noun event inputs は principled exclusion (#1813確認)
 `きのうなべ`のようなbare-noun time-anchored入力は両scriptでparseしない——これはgapではなく設計原則。object-inference(食べた推定等)はstrengthening lieに該当するためtruthful設計では禁止。verb evidenceのない入力はhonest-Noneが正しい動作。
+
+## collision enumeration 13軸目: time-prefix kanji bleed (#1814)
+generic regex conversion `[漢字]{2,}X`はtime prefix(昨日/明日等kanji)がmatch対象に吸収される構造問題を持つ——昨日高かった→昨日高買った事件。kanji形容詞一文字語幹(高/寒/暑/無)も直前kanji classに該当しgeneric不能。**productive patternのgeneric regex化はhh入力のみに限定されるべき**で、kanji混在入力に適用すると形容詞/否定形を破壊する。keyed per-item列挙が唯一の安全method。
+
+## cross-boundary substring guard (#1814 さんた事件)
+bare conversionのsubstringは単語境界をまたいで発火しうる——たくさん+たべたの`さん+た`でさんた→サンタが発火し「たくサンタべた」に。高頻度副詞/接続でのcross-boundary enumeration必須: たくさん/さんたん等。guardはlookbehind+lookahead併用 `(?<!たく)さんた(?!ん)`。

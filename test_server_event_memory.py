@@ -28894,6 +28894,34 @@ game1818_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかっ�
 game1818_ok = all((game1818_shiai, game1818_bukatsu, game1818_nomikai, game1818_kekkon, game1818_suidou, game1818_denkidai, game1818_net, game1818_battery, game1818_takeout, game1818_nodo, game1818_kyuuryou, game1818_hataraki, game1818_shigotoosame, game1818_toukou, game1818_nimono, game1818_furima, game1818_xmasparty, game1818_tasukerareta, game1818_detarame_safe, game1818_neg_safe, game1818_nimotsu_safe, game1818_neg_pin))
 print("game1818_nideta_household_work_ok:", game1818_ok)
 
+# game1819: quantity-money + adjective-generics + benefit/shimatta forms (patch1819)
+game1819_nannimo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなんにもたべなかった")) is not None
+game1819_senen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんえんつかった")) is not None
+game1819_1000en = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう1000えんつかった")) is not None
+game1819_hyakuen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひゃくえんつかった")) is not None
+game1819_shiasatte = srv.parse_event_write(srv.canonicalize_hh_event_input("しあさってえいがをみるよてい")) is not None
+game1819_shiyakusho = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたしやくしょにいくよてい")) is not None
+game1819_henji = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめーるにへんじした")) is not None
+game1819_tsutsunda = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぷれぜんとをつつんだ")) is not None
+game1819_atarashii = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあたらしいふくをきた")) is not None
+game1819_muzukashii = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうむずかしいもんだいをといた")) is not None
+game1819_hiroi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひろいへやにひっこした")) is not None
+game1819_yasashii = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやさしいせんせいにあった")) is not None
+game1819_karada = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうからだをあらった")) is not None
+game1819_te = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてをあらった")) is not None
+game1819_tetsudatte = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてつだってもらった")) is not None
+game1819_misugite = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみすぎてしまった")) is not None
+game1819_nomisugite = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのみすぎてしまった")) is not None
+game1819_ochikonde = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおちこんでしまった")) is not None
+# repair: のみstem corruption must not leak
+game1819_nomi_repair = "の見" not in srv.canonicalize_hh_event_input("きのうのみすぎてしまった")
+# pin: negative form untouched
+game1819_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+# やさしい ambiguity guard: collocate-only conversion (易しい flip risk documented)
+game1819_yasashii_collocate_only = srv.canonicalize_hh_event_input("きのうやさしいもんだい").startswith("きのうやさしい")
+game1819_ok = all((game1819_nannimo, game1819_senen, game1819_1000en, game1819_hyakuen, game1819_shiasatte, game1819_shiyakusho, game1819_henji, game1819_tsutsunda, game1819_atarashii, game1819_muzukashii, game1819_hiroi, game1819_yasashii, game1819_karada, game1819_te, game1819_tetsudatte, game1819_misugite, game1819_nomisugite, game1819_ochikonde, game1819_nomi_repair, game1819_neg_pin, game1819_yasashii_collocate_only))
+print("game1819_money_adj_benefit_ok:", game1819_ok)
+
 
 
 
@@ -31066,6 +31094,7 @@ result = {
     "game1816_mega_shopping_soft_repair_ok": game1816_ok,
     "game1817_negpast_newyear_pet_ok": game1817_ok,
     "game1818_nideta_household_work_ok": game1818_ok,
+    "game1819_money_adj_benefit_ok": game1819_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

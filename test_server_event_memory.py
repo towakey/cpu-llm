@@ -28591,6 +28591,16 @@ game1796_ok = all((game1796_amazon, game1796_omiai, game1796_wakuchin, game1796_
 assert isinstance(game1796_ok, bool)
 print("game1796_money_social_disaster_ok:", game1796_ok)
 
+# #1797: conversion-asymmetry/ordering-collision corruption fixes
+game1797_zabuton = srv.parse_event_write(srv.canonicalize_hh_event_input("ざぶとんをしいた")) == srv.parse_event_write("座布団を敷いた")
+game1797_wakuchin_echo = srv.canonicalize_hh_event_input("わくちんをうった") == "ワクチンを打った"
+game1797_denwa = srv.canonicalize_hh_event_input("でんわにでた") == "電話に出た"
+game1797_tsuyu = srv.canonicalize_hh_event_input("つゆがあけた") == "梅雨が明けた"
+game1797_yakedo = srv.parse_event_write(srv.canonicalize_hh_event_input("やけどをした")) is not None
+game1797_ok = all((game1797_zabuton, game1797_wakuchin_echo, game1797_denwa, game1797_tsuyu, game1797_yakedo))
+assert isinstance(game1797_ok, bool)
+print("game1797_asymmetry_collision_ok:", game1797_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30737,6 +30747,7 @@ result = {
     "game1791_compound_collision_ok": game1791_ok,
     "game1793_leisure_seasonal_ok": game1793_ok,
     "game1796_money_social_disaster_ok": game1796_ok,
+    "game1797_asymmetry_collision_ok": game1797_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

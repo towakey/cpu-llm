@@ -6648,7 +6648,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("たたみました", "畳みました")
     content = content.replace("ほした", "干した")
     content = content.replace("ほしました", "干しました")
-    for hh_chore, kanji_chore in (("ごみ", "ゴミ"), ("まど", "窓"), ("せんたくもの", "洗濯物"), ("ざぶとん", "布団"), ("でんき", "電気")):
+    for hh_chore, kanji_chore in (("ごみ", "ゴミ"), ("まど", "窓"), ("せんたくもの", "洗濯物"), ("ざぶとん", "座布団"), ("でんき", "電気")):
         content = content.replace(hh_chore, kanji_chore)
     # hh health fixed phrases (#1653)
     content = content.replace("ねつがでた", "熱が出た")
@@ -7277,7 +7277,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("あしが", "足が")
     content = content.replace("あしに", "足に")
     content = content.replace("ねんざ", "捻挫")
-    content = content.replace("やけど", "やけど")
+    content = content.replace("やけど", "火傷")
     content = content.replace("こしをいためた", "腰を痛めた")  # 胡椒(こしょう) collision — keyed only
     content = content.replace("こしがいたい", "腰が痛い")
     content = content.replace("こしを", "腰を")
@@ -7539,6 +7539,19 @@ def canonicalize_hh_event_input(content):
     content = content.replace("じしん", "地震")
     content = content.replace("かじがあった", "火事があった")
     content = content.replace("かじがあって", "火事があって")
+
+    # #1797: conversion-asymmetry + ordering-collision corruption fixes
+    content = content.replace("わくちんをうった", "ワクチンを打った")
+    content = content.replace("わくちんをうって", "ワクチンを打って")
+    content = content.replace("ワクチンをうった", "ワクチンを打った")
+    content = content.replace("ワクチンをうって", "ワクチンを打って")
+    content = content.replace("電話にでた", "電話に出た")
+    content = content.replace("電話にでて", "電話に出て")
+    content = content.replace("つゆが開けた", "梅雨が明けた")
+    content = content.replace("つゆがあけた", "梅雨が明けた")
+    content = content.replace("座布団をしいた", "座布団を敷いた")
+    content = content.replace("座布団をしいて", "座布団を敷いて")
+    content = content.replace("座布団しいた", "座布団を敷いた")
     content = content.replace("つゆに入った", "梅雨に入った")  # axis-5 cover — はいった→入った fires upstream
     content = content.replace("なかなおり", "仲直り")
     content = content.replace("こくはくされた", "告白された")

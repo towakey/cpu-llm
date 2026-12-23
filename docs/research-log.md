@@ -17994,3 +17994,15 @@ scan saturation尾盤のdomain拡張。45 conversion lines。
 
 検証: iso1796 FULL GREEN(bools 2674、false 5=環境baseline完全一致)。
 uniform boundary確認: じしんがあった/ストレスがたまった等の`Xがあった/がたまった`frameは名詞に関わらず両script None——event-noun existential frameのuniform design arcとして記録。conversion対象外。
+
+## #1797: conversion-asymmetry/ordering-collision corruption fixes(2025-12-23)
+
+systematic asymmetry audit(457 keyed conversions全数のcanonicalize挙動検証)で実害corruption 3件+非対称1件を検出しclosure:
+
+1. **ざぶとん semantic flip**(severe): chore loop(6651行)の`ざぶとん→布団`alias変換がkeyed conversion(6848行)より先に発火し、`ざぶとんをしいた`→`布団をしいた`の意味反転corruption。座布団と布団は別物——alias自体がdesign error。`ざぶとん→座布団`に修正+ordering cover追加。教訓: 別物alias conversionはtruthful-echo違反、loop内substring変換はkeyed conversionを破壊する
+2. **conversion-asymmetry retrieval break**: `わくちんうった`→`ワクチンを打った`変換は存在したが`わくちんをうった`(を-variant)は未変換で、write/queryでsurface不一致→retrieval miss。を/無し両variantのcover必須という新class。`でんわにでた`/`つゆがあけた`も同型(ordering collisionでkey破壊)
+3. **やけど no-op conversion**: `replace("やけど","やけど")`の無効行がparse失敗の原因——`やけど→火傷`に修正
+
+検証: iso1797 FULL GREEN(bools 2674、false 5=baseline完全一致)。mass acceptance 57/60の残3件中2件が本patchでclosure。
+
+教訓(memory記録): conversion asymmetry class——keyed conversionはを/が/に variant全cover必須、write/query surface一致がtruthful echoの前提

@@ -18301,3 +18301,7 @@ simple case also affected: `昨日会社のあとでご飯を食べた` → `昨
 **causal chain boundary documented**: XからY/ので multi-clause causals 0/10 — uniform design boundary (multi-clause beyond parser), honest-None everywhere, no corruption.
 
 **axis-5 recurrence count high this arc**: 電話が鳴った/面接に受かった/学会に出た/給料が上がった/仕事に行く予定 — all needed post-form keys. methodology rule confirmed: write keys in POST-conversion form, probe with repr(canonicalize(input)) before choosing key form. でた/いった asymmetry noted: にでた has upstream generic, いった does not — key form must match actual upstream behavior per-verb.
+
+### junk-write boundary documented: bare Xの前/近くであった homophone
+
+`きのうえきのまえであった` → surface `昨日駅の前でがあった` junk-write. root: あった is genuine homophone (会った met / あった existence-copula) — bare locative+であった inputs are ambiguous even to humans. converting to 会った would be strengthening (prohibited). companion form resolves correctly (えきのまえでともだちとあった → 昨日駅の前で友達に会った). honest treatment would be None — guarding the existence-frame junk output is deep (multi-layer). documented boundary, frequency low.

@@ -29192,6 +29192,19 @@ game1848_spaghetti = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1848_ok = all((game1848_ittekita_byouin, game1848_ittekita_omatsuri, game1848_ittekita_ginkou, game1848_ittekita_karaoke, game1848_ittekita_ensoku, game1848_ittekita_juku, game1848_yakult, game1848_chuhai, game1848_karaage, game1848_potato_salad, game1848_spaghetti))
 print("game1848_ittekita_wave_ok:", game1848_ok)
 
+# game1849: kattekita wave + outing/kaeru forms
+game1849_kattekita_megane = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめがねかってきた")) is not None
+game1849_kattekita_kusuri = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくすりかってきた")) is not None
+game1849_kattekita_kippu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきっぷかってきた")) is not None
+game1849_kattekita_fuku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふくかってきた")) is not None
+game1849_drive_ittekita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどらいぶいってきた")) is not None
+game1849_running_ittekita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうらんにんぐいってきた")) is not None
+game1849_camp_ittekita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきゃんぷいってきた")) is not None
+game1849_uchi_kaerimashita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううちかえりました")) is not None
+game1849_jikka_kaetta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじっかかえった")) is not None
+game1849_ok = all((game1849_kattekita_megane, game1849_kattekita_kusuri, game1849_kattekita_kippu, game1849_kattekita_fuku, game1849_drive_ittekita, game1849_running_ittekita, game1849_camp_ittekita, game1849_uchi_kaerimashita, game1849_jikka_kaetta))
+print("game1849_kattekita_wave_ok:", game1849_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

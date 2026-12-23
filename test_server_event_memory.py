@@ -29491,6 +29491,19 @@ game1849p_overreach_guard = "行ったの前" not in srv.canonicalize_hh_event_i
 game1849p_ok = all(game1849p_checks) and game1849p_kataduke_guard and game1849p_overreach_guard
 print("game1849p_wave15_ok:", game1849p_ok)
 
+# game1849q: wave-16 — creative/fitness/after-work/parent-kids register gaps
+game1849q_inputs = [
+    "きのうしゃしんとりいった", "きのうゆうやけとった", "きのうねことった", "きのうクリスタつかった",
+    "きのうざっかやさんいった", "きのうスケッチブックかった", "きのうカットつないだ",
+    "きのうたいじゅうはかった", "きのうだいえっとした", "きのうプロテインかった", "きのうとうしつおさえた",
+    "きのうよがぼーるつかった", "きのうすとれっちぽーるつかった", "きのうかっさかった",
+    "きのういちじかいおわった", "きのうじょしとさしのみした", "きのうわりかんだった",
+    "きのうこどもとかくれんぼした", "きのうこどものおやつつくった",
+]
+game1849q_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849q_inputs]
+game1849q_ok = all(game1849q_checks)
+print("game1849q_wave16_ok:", game1849q_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

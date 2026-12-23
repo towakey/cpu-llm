@@ -28701,6 +28701,15 @@ game1808_ok = all((game1808_jagaimo, game1808_rt))
 assert isinstance(game1808_ok, bool)
 print("game1808_internet_veg_ok:", game1808_ok)
 
+# #1809: games/music/medical/vehicle/cooking/chores conversions
+game1809_puresute = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぷれすてをした")) == srv.parse_event_write("昨日プレステをした")
+game1809_ageru_safe = "プレゼントをあげた" in srv.canonicalize_hh_event_input("きのうぷれぜんとをあげた")
+game1809_karaage_age = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうからあげをあげた")) == srv.parse_event_write("昨日唐揚げを揚げた")
+game1809_newcar = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあたらしいくるまをかった")) == srv.parse_event_write("昨日新しい車を買った")
+game1809_ok = all((game1809_puresute, game1809_ageru_safe, game1809_karaage_age, game1809_newcar))
+assert isinstance(game1809_ok, bool)
+print("game1809_domain_wave_ok:", game1809_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30859,6 +30868,7 @@ result = {
     "game1806_potential_ok": game1806_ok,
     "game1807_techain_visitor_ok": game1807_ok,
     "game1808_internet_veg_ok": game1808_ok,
+    "game1809_domain_wave_ok": game1809_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

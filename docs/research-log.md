@@ -18073,3 +18073,13 @@ positive-potential frontier実測で部分実装判明——godan え-row potent
 ## #1807: te-chain residual + nagara + visitor + drink conversions(2026-12-23)
 
 te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5——`してかえった`系chain key)、ながら form(あるきながら/はたらきながら + おんがくをきいた→音楽を聴いた collocate-keyed homophone安全)、汎用`がうちにきた`→`が家に来た`(全companion一括cover、collision-free——`そのうちにきた`はが非含有で非発火検証)、かふぇらて/かぷちーの。`てから/から`formはuniform compound-clause boundary維持、`おきてX`chainはframe uniform None。
+
+**#1808 high-value uniform gap発見**: `頑張った`/`諦めた`が両script None——mental-effort verb frameがparserに未実装。日常超高頻度なのにwrite不可能。conversion不可(orthography問題でなくframe欠如)。deep arc候補として記録——優先度高。同様に`歩いて通勤した`通勤compound frameもuniform None。
+
+## #1809: games/music/medical/vehicle/cooking/chores conversions(2026-12-23)
+
+ぷれすて/もんはん、はーもにか/がっしょう、けっかがでた/けんさけっか、あたらしいくるまをかった(axis-5——くるま/かった upstream先発火、post-conversion cover key `あたらしい車を買った`)、ちゅうしゃいはん、からあげ/ぽてと/てんぷらをあげた(**揚げたvs gave homophone——bare`をあげた`変換は semantic flip するためcollocation-keyed必須**)、だいこんをにた、もえるごみ、ものをかたづけた(axis-5 cover)、ぷろじぇくとがおわった。`すたっどれすにかえた`は object-inference(タイヤを換えたへの補完はstrengthening lie)で正しく除外。iso mass 14/14、collision safety検証済み(プレゼントをあげた非発火)。
+
+**#1809 uniform frame gap追加**: `Xがほしい`(desire-object frame——靴が欲しい/新しい服が欲しい)が両script None。超高頻度入力classでdeep arc候補。`頑張った`/`諦めた`と合わせてparser frame拡張arcの主要target。
+
+**#1809 plan-form frame gaps**: companion-spend plan(`Xと過ごす予定`/`Xで集まる予定`/`一人で過ごす予定`)が両script None——seasonal high-relevance(Christmas直前)だがparser frame未実装のuniform boundary。plan machineryはpin-dense deep arc。past-form coverageとの非対称を記録。

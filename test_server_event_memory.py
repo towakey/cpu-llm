@@ -28637,6 +28637,17 @@ game1801_ok = all((game1801_onaka, game1801_kacchatta))
 assert isinstance(game1801_ok, bool)
 print("game1801_contraction_ok:", game1801_ok)
 
+# #1802: medical/school/work/emotion conversion wave
+game1802_allergy = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあれるぎーがでた")) == srv.parse_event_write("昨日アレルギーが出た")
+game1802_curtain = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかーてんをあけた")) == srv.parse_event_write("昨日カーテンを開けた")
+game1802_zemi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぜみにでた")) == srv.parse_event_write("昨日ゼミに出た")
+game1802_shachou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃちょうとあった")) == srv.parse_event_write("昨日社長と会った")
+game1802_karaage = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうからあげをたべた")) == srv.parse_event_write("昨日唐揚げを食べた")
+game1802_emotion = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあわてた")) is not None
+game1802_ok = all((game1802_allergy, game1802_curtain, game1802_zemi, game1802_shachou, game1802_karaage, game1802_emotion))
+assert isinstance(game1802_ok, bool)
+print("game1802_domain_wave_ok:", game1802_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30788,6 +30799,7 @@ result = {
     "game1799_polite_negative_ok": game1799_ok,
     "game1800_mass_acceptance_ok": game1800_ok,
     "game1801_contraction_ok": game1801_ok,
+    "game1802_domain_wave_ok": game1802_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

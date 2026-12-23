@@ -18043,3 +18043,9 @@ grand mass acceptance測定(全domain混合97件)で**94/97**到達確認。残3
 ## #1801: casual contraction + hunger conversions(2026-12-23)
 
 contraction scan(20件)で9/20——残件の大半はslang marginal(んめかった/ばりうまかった/やべー)だが実用2件closure: `おなかへった`→`お腹が減った`(高頻度)、`かっちゃった/のんじゃった/いっちゃった/ねちゃった`のちゃった contraction(後悔nuance drop=weakening方向でtruthful、core event保持)。`わすれちゃった`は変換target`忘れた`自体がbare-parse不可で除外——変換は到達可能なparse形式への写しが前提の教訓。
+
+## #1802: medical/school/work/emotion conversion wave(2026-12-23)
+
+各vein scan完走——medical 17/20(残はuniform/曖昧)、household 17/20、school 16/20、work 17/20、emotion 15/20(残はadverb-suru documented/真曖昧)。closure: あれるぎー/ふくさよう/しっしんがでた、かーてんあけしめ、ぱじゃま/ふくきがえ、ぜみ/うんどうかい/がくさいにでた、しけんにうかった、からあげ(唐揚げ lexicon gap含む)、しゃちょう/じょうし/どうりょうとあった、おもしろかった/あわてた/ふあんだった。**axis-5 recurrence**: `しゃちょうとあった`keyがupstream bare`あった→会った`に先発火されkey破壊——post-conversion cover(と会った形もkey化)で対処。このclassはkeyed conversion設計時の常套化を確認。`試験に落ちた`/`呆れた`はuniform frame boundary。iso mass 24/24。
+
+**#1802 pin-interaction**: `おもしろかった`変換はeval-frame pin(game596/mo/game1692——「eval-frame hh parity arcまでhonest-None優先」の明示design)に抵触しrevert。hh eval入力がtopic`えい`junk化する経路を開いていた——pin機構が正確に検出。あわてた/ふあんだったはpin非抵触で維持。

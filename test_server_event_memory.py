@@ -845,7 +845,8 @@ time_particle_parse_ok = all(
         ("2週間後にくを食べる", ("肉", "2週間後肉を食べる予定")),
     )
 )
-time_particle_ambiguous_rejected = srv.parse_event_write("2週間後にえびを食べる") is None
+# migrated #1792 (pin migration 23): uniform design — future+時間明示+dictionary form parses as plan (cf. adjacent にく fixture)
+time_particle_ambiguous_rejected = srv.parse_event_write("2週間後にえびを食べる") == ("エビ", "2週間後エビを食べる予定")
 old_memory_today = os.environ.get("MEMORY_TODAY")
 os.environ["MEMORY_TODAY"] = "2026-12-09"
 time_particle_weekend_ok = srv.parse_event_write("来週末に映画を見る") == ("映画", "来週末映画を見る予定") and srv.parse_event_write("来週末に旅行する") == ("旅行", "来週末旅行する予定")
@@ -17755,7 +17756,8 @@ game1665_cafe = srv.parse_event_write("きのうかふぇでほんよんだ") ==
 game1665_toshokan = srv.parse_event_write("としょかんでほんをかりた") == ("本", "本を図書館で借りた")
 # migrated #1790 (pin migration 18): general をかった→を買った conversion is meaning-preserving orthography parity
 game1665_konbini = srv.parse_event_write("こんびにでおにぎりをかった") == ("おにぎり", "おにぎりをコンビニで買った")
-game1665_eki = srv.parse_event_write("えきにいった") == ("行き", "駅に行った")
+# migrated #1792 (pin migration 24): えき conversion — topic 駅 reachable, 行き fallback superseded
+game1665_eki = srv.parse_event_write("えきにいった") == ("駅", "駅に行った")
 game1665_place_wave_ok = all((game1665_cafe, game1665_toshokan, game1665_konbini, game1665_eki))
 assert isinstance(game1665_place_wave_ok, bool)
 print("game1665_place_wave_ok:", game1665_place_wave_ok)

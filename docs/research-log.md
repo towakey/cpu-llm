@@ -17912,3 +17912,23 @@ scanは引き続きlong tail——美容detail(まにきゅあ/くちべに/こ�
 **systematic compound監査の分析**: bare noun conversionは構造的に「その名詞で始まる複合語」のorthographyをmixed化する(カメラまん/小説か/新聞しゃ/日記ちょう)。ただし大半は**reading-preserving**(発音同一のorthography mixture)でtruthful-echoは両方向canonicalizeが一致するため保持される。実害は**意味反転**case(潜在的/人名/先頭/電池ゅう)に限定され、これらはkeyed除外で対処。この設計tensionはconversion method自体に内在(えき→駅等の既存conversionも同じexposure)——compound mixtureはlong-tail cosmetic、semantic flipのみ列挙排除する境界を明文化。
 
 **追加waves(#1791)**: 暖房/冷房/湯たんぽ、weather(台風/雷/霧が出た/梅雨入りcover/雹)、恋愛社交(告白/振られた/仲直り/悔しい)、money/errands(小遣い/お年玉/支払い/宅配便/受け取った/役場/郵便を出したkeyed)、media(スマホcover/YouTube/ネットフリックス/アニメ/ドラマ/バラエティ/ニュース/ライブ配信/**ツイッター——parse層strip corruption closure**(`ついったー`→`ったー`fragment——conversionでcanonical formに倒す closure)/インスタ/TikTok)、shop-や systemtic(ラーメン屋/寿司屋/焼肉屋cover/ファミレス/喫茶店/パン屋/お菓子屋/肉屋cover/魚屋/八百屋)、fruit/veg(バナナ/スイカ/メロン/キャベツ/玉ねぎ/人参/大根/ほうれん草——もも桃/なし梨はcollocation keyed only: 腿/無しsuffix衝突)、chores(回した/掃除機/雑巾/トイレ/拭いたcollocation keyed——吹いた衝突回避/床keyed——ゆかり衝突/ガラス)、town places(図書館/交番/消防署cover/体育館/市民会館/銭湯keyed——先頭衝突/サウナ/エステ/美容院/理容室)。
+
+## #1792: travel/seafood/food-drink/body/games/work waves + cross-boundary・time-word collision classes
+
+### 概要
+travel(駅クルーズ登山民宿一人旅)/seafood(エビカニホタテウニ・タコ鮭イカcollocate keyed)/rice-noodle dishes(チャーハンオムライスカレーライス丼物5種焼きそば)/bread-drinks(食パンクロワッサンコロッケ天ぷらシュウマイ春巻き抹茶ココア紅茶)/body(指足捻挫腰痛肩こり)/games(将棋麻雀トランプパズルダーツ葉書)/work(転職打ち合わせ出張練習試合勝敗)6 wave + severe collision class 2件発見修正。
+
+### collision enumeration 新軸(8-9軸目)
+1. **cross-particle-boundary collision(8軸目)**: 2文字noun conversion(うに/かに)は語境界を跨ぎ発火——`しゅっちょうにいった`の`ちょう+に`内で`しゅっちょウニ`化、`まんがかに`内で`まんが蟹`化。短key conversionは「他語末尾+助詞」の偶然一致probe必須。対処: えび/かに/ほたて/うに全てparticle keyed(を/が付き)化。
+2. **time-word compound collision(9軸目・最高危険度)**: bare あし→足が`あした`内発火で`足た`化——time語は全plan/記憶入力のprefixになりうるため連鎖崩壊(iso validation false 12件全てこの1件起因)。対処: あしを/が/に keyed化 + time-word内発火probe必須化。全safeword auditで他corruption無し確認。
+
+### pin migration 23-24
+- 23: `time_particle_ambiguous_rejected` — えび conversionで潜在uniform design露出。隣接fixture(`2週間後にくを食べる`→plan parse)が未来時間明示+辞書形→plan受理のuniform designを証明。元の"rejected"はhh-noise incidental拒否でdesign intent非該当。
+- 24: `game1665_eki` topic 行き→駅 — conversion到達でfallback superseded、strict improvement。
+
+### performance
+canon median 0.21-0.25ms(conversion層900行超でも実用範囲)。
+
+### negative/residual
+- ほうれんそうをした(報連相)→ほうれん草をした: 優勢意味(野菜)が正しいconversionのためbusiness slang使用時のみ意味反転——真homophone境界として記録、恒久除外級marginal
+- しごとをやめた hh→やめた残存: やめた conversion禁止(cancel machinery)のためorthography mixture残留、意味保持

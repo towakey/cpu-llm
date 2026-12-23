@@ -1,0 +1,62 @@
+import os
+src = open('memory_server.py').read()
+wave = '''    # #1795: winter transport/communication/routine/education/appliance/NY/divination/dev waves
+    content = content.replace("ゆきかき", "雪かき")
+    content = content.replace("ゆきがつもった", "雪が積もった")
+    content = content.replace("ゆきがつもって", "雪が積もって")
+    content = content.replace("のりおくれた", "乗り遅れた")  # note: おくれた→遅れた conversion fires inside upstream — cover below
+    content = content.replace("のりが遅れた", "乗り遅れた")  # axis-5 cover — semantic flip closure (乗り遅れた≠のりが遅れた)
+    content = content.replace("えきまでおくった", "駅まで送った")
+    content = content.replace("えきまでおくって", "駅まで送って")
+    content = content.replace("のり遅れた", "乗り遅れた")  # axis-5 cover — actual intermediate form (no が in input)
+    content = content.replace("めっせーじ", "メッセージ")
+    content = content.replace("れんらくした", "連絡した")
+    content = content.replace("れんらくして", "連絡して")
+    content = content.replace("へんじを", "返事を")
+    content = content.replace("でんわにでた", "電話に出た")
+    content = content.replace("でんわにでて", "電話に出て")
+    content = content.replace("どうがつわ", "テレビ電話")
+    content = content.replace("おんせんつわ", "音声通話")
+    content = content.replace("ひるね", "昼寝")
+    content = content.replace("あさねぼう", "朝寝坊")
+    content = content.replace("あさ寝坊", "朝寝坊")  # axis-5 cover
+    content = content.replace("よふかし", "夜更かし")
+    content = content.replace("てつやした", "徹夜した")
+    content = content.replace("てつやして", "徹夜して")
+    content = content.replace("ひげをそった", "ひげを剃った")
+    content = content.replace("ひげをそって", "ひげを剃って")
+    content = content.replace("ぱじゃま", "パジャマ")
+    content = content.replace("しわをのばした", "しわを伸ばした")
+    content = content.replace("ならった", "習った")
+    content = content.replace("ならって", "習って")
+    content = content.replace("こうぎ", "講義")
+    content = content.replace("えいかいわ", "英会話")
+    content = content.replace("さんすう", "算数")
+    content = content.replace("でんしれんじ", "電子レンジ")
+    content = content.replace("ほっとかーぺっと", "ホットカーペット")
+    content = content.replace("けつろん", "結露")
+    content = content.replace("じょやのかね", "除夜の鐘")
+    content = content.replace("かがみもち", "鏡餅")
+    content = content.replace("かどまつ", "門松")
+    content = content.replace("かどまつをたてた", "門松を立てた")  # 立/建 homophone — collocate keyed
+    content = content.replace("かどまつをたてて", "門松を立てて")
+    content = content.replace("門松をたてた", "門松を立てた")  # axis-5 cover
+    content = content.replace("うらない", "占い")
+    content = content.replace("おまもり", "お守り")
+    content = content.replace("くじをひいた", "くじを引いた")  # 引/弾 homophone — collocate keyed
+    content = content.replace("くじをひいて", "くじを引いて")
+    content = content.replace("かいいんになった", "会員になった")
+    content = content.replace("かいいんになって", "会員になって")
+    content = content.replace("かいはつをした", "開発をした")
+    content = content.replace("かいはつをして", "開発をして")
+    content = content.replace("ぷろぐらみんぐ", "プログラミング")
+    content = content.replace("へんしゅうした", "編集した")
+    content = content.replace("へんしゅうして", "編集して")
+    content = content.replace("ぽっどきゃすと", "ポッドキャスト")
+    content = content.replace("どうが", "動画")
+'''
+anchor = '    content = content.replace("はいぼーる", "ハイボール")'
+idx = src.index(anchor) + len(anchor) + 1
+src = src[:idx] + wave + src[idx:]
+open('memory_server.py','w').write(src)
+print('patch1795 applied')

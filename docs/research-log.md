@@ -17968,3 +17968,14 @@ collocate keyed conversionのkey自体が複合語内にsubstring出現しうる
 
 ### compound-extension systematic audit方法論確立
 bare conversion key Xに対しX+と/たー/す/ず等のcompound extension probeをsystematic実施——大半はreading-preserving mixture(truthful-echo保持)だが意味反転caseのみ列挙cover対象。Doctrine: mixture許容/flip排除の境界明文化。
+
+## #1795: winter transport/communication/routine/education/appliance/NY/divination/dev waves
+
+### 概要
+53 conversion lines——winter(雪かき雪が積もった)/transport(乗り遅れたcover・駅まで送った)/communication(メッセージ連絡返事電話に出たテレビ電話)/routine(昼寝朝寝坊夜更かし徹夜ひげ)/clothing(パジャマ)/education(習った講義英会話算数)/appliance(電子レンジホットカーペット結露)/NY seasonal(除夜の鐘鏡餅門松——正月準備実用直撃)/divination(占いお守りくじ会員)/dev(開発プログラミング編集動画ポッドキャスト)。
+
+### のりおくれた cover教訓
+cover conversionは実際の中間形をprobeで確認必須——当初`のりが遅れた`coverを用意したが実際のcorruptionは`のり遅れた`(入力にが無し)。axis-5 cover設計は「実際の intermediate formをcanonicalize probeで観察してから書く」が正しい運用。
+
+### scan飽和状態の記録
+全vein体系的scan(食事/交通/家事/健康/趣味/仕事/社交/季節/教育/技術/娱乐)の結果、新規parse失敗はほぼ全てuniform design boundary(両script None——copula形容詞frame/受益frame/複合clause等の深設計領域)かdocumented homophone恒久除外。conversion methodのsafe空間は実質的に飽和——残 frontierはuniform design arcs。

@@ -29658,6 +29658,52 @@ game1849y_intransitive_guard = game1849y_tani is not None and "落ちた" in str
 game1849y_ok = all(game1849y_checks) and game1849y_toujou_guard and game1849y_jousha_guard and game1849y_boss_guard and game1849y_tenimotsu_guard and game1849y_intransitive_guard
 print("game1849y_wave24_ok:", game1849y_ok)
 
+# game1849z: wave-25 symptom/creative/finance/winter/supermarket/transport/beauty/social batch
+game1849z_inputs = [
+    "きのう咳でた", "きのう熱でた", "きのう鼻水でた", "きのうずつうかった", "きのうふくつうかった",
+    "きのういらすとかいた", "きのうすいさいがかいた",
+    "きのう交通費でた", "きのうとうしした", "きのう株かった", "きのうかぶうった",
+    "きのうこたつつけた", "きのうカイロつかった", "きのうダウンきた", "きのう静電気きた", "きのうマフラーまいた",
+    "きのう卵かった", "きのう牛乳かった", "きのうパンかった", "きのう味噌かった", "きのう惣菜かった",
+    "きのう指定席とった", "きのうレンタカーかりた",
+    "きのうかっとした", "きのうひやけした", "きのう日焼け止めぬった",
+    "きのう食事会いった", "きのうぱーていぃいった", "きのうお茶会いった",
+]
+game1849z_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849z_inputs]
+# opposite-reading homophone branching: clothing きた→着た vs phenomenon きた→来た
+game1849z_guard_branching = (
+    "着た" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうダウンきた")))
+    and "来た" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのう静電気きた")))
+)
+# compound-internal repairs: 日焼け止め/ひやけした must not corrupt to 火傷/消 forms
+game1849z_guard_repair = (
+    "火傷" not in srv.canonicalize_hh_event_input("きのうひやけどめぬった")
+    and "消" not in srv.canonicalize_hh_event_input("きのうひやけした")
+)
+# genuine usage intact: 電気消した/火傷した conversions unaffected
+game1849z_guard_genuine = (
+    "消した" in srv.canonicalize_hh_event_input("きのうでんきけした")
+    and "火傷" in srv.canonicalize_hh_event_input("きのうやけどした")
+)
+# homophone guards: 言った/撮った/注射 unaffected
+game1849z_guard_homophone = (
+    "行っ" not in srv.canonicalize_hh_event_input("きのうせんせいにいった")
+    and "指定席" not in srv.canonicalize_hh_event_input("きのうしゃしんとった")
+    and "株" not in srv.canonicalize_hh_event_input("きのうちゅうしゃうった")
+)
+# negative-form collision guard: しおなかった must not fire かった conversion
+game1849z_guard_negative = "買っ" not in srv.canonicalize_hh_event_input("きのうしおなかった")
+# intransitive truthfulness: 交通費が出た stays intransitive, 熱が出た stays intransitive
+game1849z_guard_intransitive = (
+    "出た" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのう交通費でた")))
+    and "出た" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのう熱でた")))
+)
+# parse cleanliness: noun intact in parse output
+_t = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱーていぃいった"))
+game1849z_guard_clean = _t is not None and _t[0] == "パーティー"
+game1849z_ok = all(game1849z_checks) and game1849z_guard_branching and game1849z_guard_repair and game1849z_guard_genuine and game1849z_guard_homophone and game1849z_guard_negative and game1849z_guard_intransitive and game1849z_guard_clean
+print("game1849z_wave25_ok:", game1849z_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

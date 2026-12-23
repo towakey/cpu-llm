@@ -29453,6 +29453,17 @@ game1849m_naotta_guard = srv.canonicalize_hh_event_input("きのうなおった"
 game1849m_ok = all(game1849m_checks) and game1849m_naotta_guard
 print("game1849m_wave12_ok:", game1849m_ok)
 
+# game1849n: wave-13 — games/winter/media/routine
+game1849n_inputs = [
+    "きのうれあでた", "きのうぽけもんつかまえた", "きのうなぞときした",
+    "きのうこたつしまった", "きのうくつしたはいた", "きのうマスクかった",
+    "きのうでぃずにーぷらすみた", "きのうぽっときゃすときいた", "きのうぷれいりすとつくった", "きのうめいさくよんだ", "きのうがいどぼんよんだ",
+    "きのうぱじゃまきた", "きのうねまききた", "きのうくつはいた", "きのうくつぬいだ", "きのうめがねはずした", "きのうめがねかえた",
+]
+game1849n_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849n_inputs]
+game1849n_ok = all(game1849n_checks)
+print("game1849n_wave13_ok:", game1849n_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

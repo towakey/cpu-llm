@@ -29085,6 +29085,33 @@ game1842_kingyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1842_ok = all((game1842_zoukin_fix, game1842_zoukin_surface, game1842_denki_keshita_intact, game1842_torikomi, game1842_denki_kae, game1842_denkyu, game1842_happa, game1842_inusapo, game1842_petshop, game1842_jui, game1842_kingyo))
 print("game1842_householdpet_ok:", game1842_ok)
 
+# game1843: transport/fashion/entertainment conversions (patch1843)
+game1843_manin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまんいんだった")) is not None
+game1843_nechigae = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねちがえた")) is not None
+game1843_suica = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすいかつかった")) is not None
+game1843_nitto = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにっとかった")) is not None
+game1843_boots = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶーつかった")) is not None
+game1843_muffler = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまふらーまいた")) is not None
+game1843_tebukuro = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてぶくろはめた")) is not None
+game1843_zoo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどうぶつえんいった")) is not None
+game1843_aquarium = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすいぞくかんいった")) is not None
+game1843_yuenchi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆうえんちいった")) is not None
+game1843_museum = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはくぶつかんいった")) is not None
+game1843_hige = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひげそった")) is not None
+game1843_nenga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねんがじょうだした")) is not None
+game1843_atm = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえーてぃーえむつかった")) is not None
+game1843_furikomi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかねふりこんだ")) is not None
+game1843_kariru = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかねかりた")) is not None
+game1843_app = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあぷりいれた")) is not None
+game1843_kagi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぎおとした")) is not None
+game1843_sumaho_ware = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすまほわれた")) is not None
+game1843_cop = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこっぷわった")) is not None
+game1843_konshinkai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどうそうかいいった")) is not None
+game1843_kekkon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうけっこんしきいった")) is not None
+game1843_obon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおぼんかえった")) is not None
+game1843_ok = all((game1843_manin, game1843_nechigae, game1843_suica, game1843_nitto, game1843_boots, game1843_muffler, game1843_tebukuro, game1843_zoo, game1843_aquarium, game1843_yuenchi, game1843_museum, game1843_hige, game1843_nenga, game1843_atm, game1843_furikomi, game1843_kariru, game1843_app, game1843_kagi, game1843_sumaho_ware, game1843_cop, game1843_konshinkai, game1843_kekkon, game1843_obon))
+print("game1843_transportfashion_ok:", game1843_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -135,3 +135,10 @@ conversionによる動詞補完はstrengthening lie——uniform boundaryは正�
 
 ## cross-boundary corruption (axis 12)
 - bare short-hh noun conversions (≤4 chars) are highest-risk: can fire across word boundary when noun-tail + next-word-head forms the key. Fixed: けんか/しゃつ narrowed to collocates. Prefer particle-collocate or verb-collocate forms for any new short noun conversion. Static audit: suffix+prefix cross-product scan.
+
+## repair-key pattern (patch1842)
+- When upstream conversion corrupts a compound (bare けした inside 雑巾がけ), and narrowing the upstream key is impossible (legitimate uses exist), use post-form repair keys: 雑巾が消した→雑巾がけをした. Constraint: corrupted form must be semantically bizarre as legitimate input (else ambiguity).
+- Always verify the legitimate conversion path survives: でんきけした→電気消した intact-check in fixture.
+
+## destination coverage inventory (closed)
+いった-conversion destinations now comprehensive: transport hubs (駅/空港/渋谷), culture (動物園/水族館/遊園地/博物館/美術館/球場/競馬/パチンコ屋), services (塾/図書館/保育園/ペットショップ/獣医), ceremonies (卒業式/入学式/初詣/新年会/忘年会). Negative-plan mirrors required for any new destination (cancel-symmetry rule).

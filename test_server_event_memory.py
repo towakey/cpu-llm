@@ -28630,6 +28630,13 @@ game1800_ok = all((game1800_sanpo, game1800_jimu, game1800_kazoku, game1800_inu_
 assert isinstance(game1800_ok, bool)
 print("game1800_mass_acceptance_ok:", game1800_ok)
 
+# #1801: casual contraction + hunger conversions
+game1801_onaka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおなかへった")) == srv.parse_event_write("昨日お腹が減った")
+game1801_kacchatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかっちゃった")) is not None
+game1801_ok = all((game1801_onaka, game1801_kacchatta))
+assert isinstance(game1801_ok, bool)
+print("game1801_contraction_ok:", game1801_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30780,6 +30787,7 @@ result = {
     "game1798_reduplication_collision_ok": game1798_ok,
     "game1799_polite_negative_ok": game1799_ok,
     "game1800_mass_acceptance_ok": game1800_ok,
+    "game1801_contraction_ok": game1801_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -18039,3 +18039,7 @@ grand mass acceptance測定(全domain混合97件)で**94/97**到達確認。残3
 **methodology教訓**: vein scanのbothNone判定はhh入力を両scriptに使っていたため真のuniform boundaryとconversion gapを混同——true-kanji再検証で大半がconversion gapと判明(ゆたんぽ/かまくら等は実は開通済)。**scan methodology修正**: bothNone判定には真のkanji/カタカナ正字formで検証必須。
 
 **axis-10 ordering collision再発**: さんぽにいった変換(早期position)が`いぬのさんぽにいった`内部で先発火しpet-keyed conversion(後段)を破壊——game1787 regressionをiso1800が検出。`いぬの散歩に行った`cover追加でclosure。cross-patch insertion-order教訓の再確認——grep -n位置確認必須。
+
+## #1801: casual contraction + hunger conversions(2026-12-23)
+
+contraction scan(20件)で9/20——残件の大半はslang marginal(んめかった/ばりうまかった/やべー)だが実用2件closure: `おなかへった`→`お腹が減った`(高頻度)、`かっちゃった/のんじゃった/いっちゃった/ねちゃった`のちゃった contraction(後悔nuance drop=weakening方向でtruthful、core event保持)。`わすれちゃった`は変換target`忘れた`自体がbare-parse不可で除外——変換は到達可能なparse形式への写しが前提の教訓。

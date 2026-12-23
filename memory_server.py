@@ -6656,6 +6656,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("くちびるがかわいて", "唇が乾いて")
     content = content.replace("いぬの散歩に行った", "犬の散歩に行った")
     content = content.replace("いぬの散歩に行って", "犬の散歩に行って")
+
+    # #1801: casual contraction + hunger conversions
+    content = content.replace("おなかへった", "お腹が減った")
+    content = content.replace("おなかがへった", "お腹が減った")
+    content = content.replace("かっちゃった", "買った")
+    content = content.replace("のんじゃった", "飲んだ")
+    content = content.replace("いっちゃった", "行った")
+    content = content.replace("ねちゃった", "寝た")
     content = re.sub(r"(?<!た)たいた", "炊いた", content)
 
     # #1798: mixed-script input covers — katakana-noun + hh-verb real user input class

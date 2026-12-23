@@ -29638,6 +29638,26 @@ game1849x_sofu_guard = "祖父と" in srv.canonicalize_hh_event_input("きのう
 game1849x_ok = all(game1849x_checks) and game1849x_budou_guard and game1849x_douga_guard and game1849x_soft_guard and game1849x_intransitive_guard and game1849x_sofu_guard
 print("game1849x_wave23_ok:", game1849x_ok)
 
+# game1849y: wave-24 — student-life + joushi/tenimotsu corruption fixes + shogatsu completion
+game1849y_inputs = [
+    "きのうゼミいった", "きのうぜみいった", "きのう単位おちた", "きのうたんいおちた", "きのう単位とれた", "きのうサークルいった", "きのう合宿いった", "きのう新歓いった", "きのう学祭いった", "きのう文化祭いった",
+    "きのうてにもつあずけた", "きのう破魔矢かった", "きのうはまやかった", "きのうふろしきかった",
+]
+game1849y_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849y_inputs]
+# じょうし cross-boundary guard: 搭乗/乗車 must not corrupt to 上司 fragments
+game1849y_toujou_guard = "上司" not in srv.canonicalize_hh_event_input("きのうとうじょうした")
+game1849y_jousha_guard = "上司" not in srv.canonicalize_hh_event_input("きのうじょうしゃした")
+# boss coverage intact via particle-keyed
+game1849y_boss_guard = "上司と" in srv.canonicalize_hh_event_input("きのうじょうしと話した") and "上司に" in srv.canonicalize_hh_event_input("きのうじょうしにあった")
+# て荷物 orphan guard: 手荷物 integrity
+game1849y_tenimotsu_c = srv.canonicalize_hh_event_input("きのうてにもつあずけた")
+game1849y_tenimotsu_guard = "手荷物" in game1849y_tenimotsu_c and not game1849y_tenimotsu_c.startswith("きのうて荷")
+# intransitive: 単位落ちた stays intransitive
+game1849y_tani = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう単位おちた"))
+game1849y_intransitive_guard = game1849y_tani is not None and "落ちた" in str(game1849y_tani)
+game1849y_ok = all(game1849y_checks) and game1849y_toujou_guard and game1849y_jousha_guard and game1849y_boss_guard and game1849y_tenimotsu_guard and game1849y_intransitive_guard
+print("game1849y_wave24_ok:", game1849y_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

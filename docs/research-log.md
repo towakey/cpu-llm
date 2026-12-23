@@ -18474,3 +18474,28 @@ realistic正月composite 20件中16件開通、残4件は全て非event文の正
 
 ### passive系の開通可能性
 上司に褒められた・怒られたがreachability検証で開通可能と判明——passive frameはdocumented boundaryより実際は広く開通している。documented boundaryの再probe教訓の再確認。
+
+## Arc #1849 waves 4-7: saturation + truthfulness deep audit (2025-12-23)
+
+### realistic audit方法(新しいscan形態)
+vein-scan飽和後、**120-160件のrealistic混合入力batch**を組んで残gapを網羅的に発見する方法に移行。batch4-7(leisure/digital/winter/relationship/family/daily)で毎回5-15件の残missを検出し全て開通または境界帰属した。
+
+### **重要truthfulness fix: contraction collapse conversions(pin migration 25)**
+#1801由来の`かっちゃった→買った`/`いっちゃった→行った`/`よんじゃった→読んじゃった`はecho-mismatch lying class——勝/言/呼のreadingを破壊。fixture(game1801)が`parse is not None`のみassertでreading非検証だったため残存していた。**設計教訓: conversion fixtureはparse成功だけでなくcanonical form中立性/reading正しさもassertすべき**。除去+中立性guard migration。保持判断の境界: みちゃった(診はmarginal professional)/ねちゃった(練るはgodanでねちゃった形を取らない構造的安全性)は保持。
+
+### verb-homophone noun-keyed解決ruleの確立
+- 開通可能: じゃんけんかった→勝った/コートきた→着た/めがねかけた(眼鏡欠けた・賭けたはnonsense)
+- 恒久除外: かっちゃった(買/勝)/いっちゃった(行/言)/みちゃった→のち検討/こうえん(公園/講演)/Xかいいった(回/階)/かえた系3-way(買/替/変・飼/買/変)
+- 判断基準: **noun-keyed collocateで片方のreadingがnonsenseになるか**——なるなら開通、両方あり得るなら頻度に関わらず除外
+
+### 新collision class: prefix conversion continuation破壊(13軸目)
+`きのうやすみ→昨日休みだった`のようなprefix conversionが`きのうやすみすごした`のようなverb継続入力を破壊し`休みだったすご`garbage topic write(write-ack lying)。repair keys(休みだったすごした→休みを過ごした)で修復——suffix-keyedなのでdate prefix違い(おととい等)にも汎用する。系統監査で対象conversion 5件のみと範囲確定。
+
+### uniform design gaps確定追加
+座った系全般/空いてた・座れた(potential-intransitive)/凍った・冷え込んだ・喉渇れた/擦った・ぶつかった・跳ねられた/試験に落ちた/bare動詞(落とした・拾った)/multi-event chain/忘れちゃった系一部/てもらった beneficiary frame一部/な語尾(両script——parser inconsistencyの可能性あり要深堀りcandidate)
+
+### 運用incident 2件(正直記録)
+1. pipefail assert mask: python assertをpipeに通すとexit code化けで3度目のcommit-though-failed。出力文字列grep検証をgateにする運用に変更
+2. dedupe誤検出: key文字列がlist literal内ペアに部分一致しfalse positiveで未挿入commit。battery fixtureが捕捉し修復——pin機構の有効性実証
+
+### keys ~3820、canonicalize median 0.382ms維持。正月+christmas coverage飽和確認済み

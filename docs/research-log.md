@@ -18283,3 +18283,9 @@ towakey's proposal: generalized canonical-surface validation independent of fram
 **architectural conclusion**: parse_event_write_core's frame-specific guards (scramble/month-fusion/masu-noun-split) remain the principled defense — they operate with lexical/structural context. an independent regex validator layer is limited to the tiny truly-safe subset. the proposal's experiment #2 (false-reject measurement) proved essential: measurement forced the narrowing.
 
 negative result documented honestly: generalized surface validation via substring regex does not scale beyond a minimal safe core without lexical awareness.
+
+### corruption-hunt #1825b: Xのあとで scramble corruption (uniform, deep arc)
+
+`昨日会社のあとで友達とご飯を食べた` → surface `昨日のあとでご飯を友達と会社食べた` — 会社 extracted from its locative-temporal compound and moved pre-verbal. word-order scramble, uniform (kanji+hh both). content words preserved but surface unfaithful — violates natural echo. root: Xのあとで temporal-noun compound frame not in parser design. multi-layer deep arc (scramble guards in parse_event_write_core don't cover this pattern). documented, not fixed — low frequency input shape.
+
+simple case also affected: `昨日会社のあとでご飯を食べた` → `昨日のあとでご飯を会社食べた`. truthfulness impact moderate: meaning partially recoverable but unnatural.

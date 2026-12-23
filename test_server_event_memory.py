@@ -28864,6 +28864,21 @@ game1817_takusan_ok = "サンタ" not in srv.canonicalize_hh_event_input("きの
 game1817_ok = all((game1817_tegami, game1817_hon, game1817_sensei, game1817_ongaku, game1817_saraishuu, game1817_gantan, game1817_zoni, game1817_pochi, game1817_esa, game1817_kubiwa, game1817_seminar, game1817_kafun, game1817_sukinahito, game1817_tv, game1817_mono, game1817_zoni_repair, game1817_neg_pin, game1817_uni_ok, game1817_takusan_ok))
 print("game1817_negpast_newyear_pet_ok:", game1817_ok)
 
+# game1825: medical-dept / salary / gaishoku / misc conversions (patch1825)
+game1825_geka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがいかにいった")) is not None
+game1825_ganka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがんかにいった")) is not None
+game1825_hifuka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひふかにいった")) is not None
+game1825_mimika = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみみかにいった")) is not None
+game1825_seikei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせいけいげかにいった")) is not None
+game1825_chingin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうちんぎんがあがった")) is not None
+game1825_kyuuryou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきゅうりょうがあがった")) is not None
+game1825_omoshiro_pin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろかった")) is None  # pin1692: eval-frame conversion prohibited (junk topic corruption)
+game1825_gaishoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぞくとがいしょくした")) is not None
+game1825_ichinichijuu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういちにちじゅうねた")) is not None
+game1825_kanchigai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかんちがいした")) is not None
+game1825_ok = all((game1825_geka, game1825_ganka, game1825_hifuka, game1825_mimika, game1825_seikei, game1825_chingin, game1825_kyuuryou, game1825_omoshiro_pin, game1825_gaishoku, game1825_ichinichijuu, game1825_kanchigai))
+print("game1825_medical_salary_misc_ok:", game1825_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

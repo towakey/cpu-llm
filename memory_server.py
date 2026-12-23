@@ -9024,6 +9024,19 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ぶかを", "部下を")
     content = content.replace("同僚にたすけられた", "同僚に助けられた")
     content = content.replace("上司にたすけられた", "上司に助けられた")
+
+    content = content.replace("いちにちじゅう", "一日中")
+    content = content.replace("かんちがいした", "勘違いした")
+    content = content.replace("かんちがいをした", "勘違いをした")
+    content = content.replace("がいかにいった", "外科に行った")
+    content = content.replace("がんかにいった", "眼科に行った")
+    content = content.replace("ひふかにいった", "皮膚科に行った")
+    content = content.replace("みみかにいった", "耳鼻科に行った")
+    content = content.replace("せいけいげかにいった", "整形外科に行った")
+    content = content.replace("ちんぎんがあがった", "賃金が上がった")
+    content = content.replace("給料があがった", "給料が上がった")
+    content = content.replace("がいしょくした", "外食した")
+    content = content.replace("がいしょくをした", "外食をした")
     return content
 
 

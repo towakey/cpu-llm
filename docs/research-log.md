@@ -18079,6 +18079,28 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 
 
 
+
+## #1815-#1816: seasonal decoration/homecoming + Xかった mega-family completion
+
+**#1815(21行)**: seasonal decoration Xかった(鏡餅/門松/餅/しめ縄)、homecoming(いとこに会った/実家に帰る/泊まった)、invitational passive汎用key(に誘われた)、写真を送った/お粥を煮た/風呂を入れた/マラソンを走った。**pin migration #23**: game1650 marathon honest-None pin陳腐化
+
+**#1816(282行——過去最大conversion patch)**: Xかった mega-family completion。全shopping noun空間を系統的にcover:
+- 家具/暖房15語(ベッド/机/椅子/箪笥/こたつ/電気ストーブ/ホットカーペット/加湿器/ファンヒーター/電気毛布/こたつ布団——冬季直撃)
+- 厨房20語(鍋/フライパン/包丁/まな板/ざる/おたま/しゃもじ/箸/皿/茶碗/グラス/コップ/マグ/ポット/やかん/水筒/タッパー)
+- メディア/ホビー18語(ラノベ/エッセイ/辞書/事典/図鑑/ガイドブック/CD/レコード/ブルーレイ/DVD/ゲーム/ガチャ/カード/フィギュア/プラモデル)
+- 玩具17語(剣玉/コマ/ベーゴマ/ラジコン/レゴ/ブロック/パズル/折り紙/風船/粘土/スライム/クレヨン/絵の具/スイッチ/プレステ——xmas gift直撃)
+- スイーツ20語(せんべい/団子/饅頭/どら焼き/たい焼き/わらび餅/羊羹/最中/カステラ/バームクーヘン/ロールケーキ/シュークリーム/エクレア/モンブラン/ティラミス/プリン/ゼリー/ムース/パフェ)
+- スポーツ/アウトドア(ラケット/シューズ/テント/寝袋/リュック等)、コスメ(口紅/香水/化粧水等)、ベビー(おむつ/哺乳瓶/ベビーカー/抱っこ紐等)、文具(ホッチキス/ボールペン/はさみ/付箋/筆箱等)、医薬品(薬/風邪薬/絆創膏/湿布/サプリ/体温計/マスク等)、電子アクセサリ(充電器/ケーブル/モバイルバッテリー/スマホケース等)
+- soft compound repair keys: ソフトウェア/ソフトバンク/ソフトボール/ソフトクリーム/ゲームソフト——companion-loop そふ+と corruption全cover(祖父とさんぽしたは正しく維持)
+- 子供/赤ちゃんが泣いた(homophone collocation-keying: 鳴いたではなく泣いた——subject constrained)
+- ははが転んだ/りーすかざった/すてーきたべた
+
+**bulk pipeline確立**: items dict→reachability verify→intermediate probe→key生成の自動化で52-67 keys/回の批量産。reachability checkでuniform boundary自動除外
+
+**な-collision分析体系化**: X+なかった negative collisionは名詞末尾な(ほんだな/さかな)のみ——末尾な以外のX+かったにはnegative読みが存在しない(なべかった≠なべなかった)。これにより大半のXかった keyがsafeと構造的に証明可能に
+
+**Validation**: battery544 FULL GREEN(2695 bools)、iso1816 FULL GREEN(1088 games、false=baseline+game1650 stale artifactのみ)、main1816検証中
+
 ## #1814: bare-shopping Xかった family closure + generic conversion negative result
 
 **#1814(111行)**: bare Xかった(particle-drop shopping)family大開通——衣類16語(パンツ/シャツ/靴下/マフラー/手袋/帽子/コート/セーター等)、家電16語(エアコン/洗濯機/冷蔵庫/スマホ/パソコン/カメラ/テレビ/ゲーム機等)、食品16語(野菜/果物/パン/ケーキ/チョコ/アイス/酒/ビール/ワイン/牛乳/卵/豆腐/ハム)、日用品17語(シャンプー/石鹸/歯ブラシ/タオル/傘/電池/ペン/ノート/ティッシュ/歯磨き粉/雑誌/鉛筆/電球等)。seasonal xmas(ツリー/リース飾った、ろうそく立てた)。grand acceptance 45/50→衣類/家電/食品/日用品全開通で実質ほぼ全開通

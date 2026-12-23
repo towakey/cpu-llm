@@ -28610,6 +28610,15 @@ game1798_ok = all((game1798_tataita, game1798_taita, game1798_drum, game1798_shi
 assert isinstance(game1798_ok, bool)
 print("game1798_reduplication_collision_ok:", game1798_ok)
 
+# #1799: polite-negative normalizers
+game1799_nemure = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねむれませんでした")) == srv.parse_event_write("昨日眠れなかった")
+game1799_pin722_holds = srv.parse_event_write("昨日は寝つけなかった") is None
+game1799_pin817_holds = srv.parse_event_write("昨日出かけなかった") == ("出かけ", "昨日出かけなかった")
+game1799_potential_closed = srv.parse_event_write("昨日泳げなかった") is None
+game1799_ok = all((game1799_nemure, game1799_pin722_holds, game1799_pin817_holds, game1799_potential_closed))
+assert isinstance(game1799_ok, bool)
+print("game1799_polite_negative_ok:", game1799_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30758,6 +30767,7 @@ result = {
     "game1796_money_social_disaster_ok": game1796_ok,
     "game1797_asymmetry_collision_ok": game1797_ok,
     "game1798_reduplication_collision_ok": game1798_ok,
+    "game1799_polite_negative_ok": game1799_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

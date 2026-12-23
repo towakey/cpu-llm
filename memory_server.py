@@ -6625,6 +6625,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("やきました", "焼きました")
     content = content.replace("ひっぱたいた", "ひっぱ叩いた")
     content = content.replace("ひっぱたいて", "ひっぱ叩いて")
+
+    # #1799: polite-negative normalizers — map onto already-parseable plain negatives
+    content = content.replace("ねむれませんでした", "眠れなかった")
+    content = content.replace("ねむれませんで", "眠れなくて")
+    content = content.replace("つかれませんでした", "疲れなかった")
     content = re.sub(r"(?<!た)たいた", "炊いた", content)
 
     # #1798: mixed-script input covers — katakana-noun + hh-verb real user input class

@@ -80,3 +80,15 @@ conversion追加時の必須衝突監査軸:
 1. negative forms(なかった等) 2. compound verbs(〜終わった等——structurally prohibited、game1674 pin) 3. adjective inflections 4. terminal-match 5. intra-batch ordering/post-conversion firing(axis-5 coverで対処) 6. softener なんか+verb 7. same-loop iteration order/longer-first 8. cross-particle-boundary(2-3文字keyは他語末尾+助詞と偶然一致——うに/かに) 9. time-word compound(あした等time語内発火は全plan連鎖崩壊の最高危険度) 10. cross-patch insertion-order(挿入anchor位置が既存conversionとの相対順序を決める——grep -n で包含key位置確認必須)
 
 verb conversion第1軸はcompound-verb-suffix。2-3文字noun conversion第1軸はcross-particle-boundary+time-word internal。
+
+## conversion collision enumeration axes(12軸、#1792-#1799確立)
+1. 否定形衝突(なかった内包) 2. 複合動詞suffix(おわった/はじまった) 3. 形容詞活用 4. 終端一致 5. batch内ordering/post-conversion発火 6. なんか+verb softener 7. loop内iteration order(longer-first) 8. cross-particle-boundary(うに inside ちょう+に) 9. time-word compound(あし inside あした——最高危険) 10. cross-patch insertion-order 11. collocate-key internal(いかをたべた inside すいかをたべた) 12. reduplication(たいた inside たたいた)
+
+## negative-form conversion最高危険class(#1799)
+negative-form conversion keys(Xなかった)はcompound verb内部にembeddingされやすい(かけなかった inside 出かけなかった)。追加前に出かけ/ひきかえ/のりかえ/おきかえ class compound enumeration必須。
+
+## negative potential scope pinned CLOSED(game1021/1024)
+`泳げなかった`は`泳がなかった`へentailmentしない(quantity scope: 25m泳げなかった≠25m泳がなかった——20m泳げた可能性)。positive potential(泳げた→泳いだ)はentailmentするがnegativeは開けない。potential-negative lexicon entries追加禁止——generative/curated両方でpin regression確認済み(#1799 negative result)。
+
+## degree-adverb strip design(adverb_intrans_parse_ok/game753)
+lead degree adverb(ちょっと)のstripはpinned design——unmarked echoはdegree-neutralであってdegree-strongではない。EVENT_QUANTITY_COREへのdegree追加はquantity machinery全般に影響しpin regressionする(game753/927/adverb_intrans)——現行設計維持。

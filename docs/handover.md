@@ -1,3 +1,25 @@
+# cpu-llm 引き継ぎドキュメント(2026-12-23 最新)
+# arc: scan saturation + collision-class systematic audit(#1792-#1799)——最新
+
+最新state: bools 2678(#1798迄)。全battery FULL GREEN(false 5=環境baseline完全一致)。conversion lines ~1290。
+
+**scan saturation確定**: 全life vein体系scan完走——新規parse失敗はほぼ全てuniform design boundary(両script None)かdocumented homophone恒久除外。全vein parity zero(hh/kanji動作差無し)。mass acceptance 57-59/60級。
+
+このarcの重要closure:
+- collision enumeration 12軸体系化(①否定形②複合動詞③形容詞活用④終端一致⑤batch内ordering⑥なんか⑦loop内order⑧cross-particle-boundary⑨time-word compound⑩cross-patch insertion-order⑪collocate-key internal⑫reduplication)
+- severe corruption closure: ざぶとん semantic flip(別物alias design error)、たたいた全域corruption(reduplication class——lookbehind guard)、conversion-asymmetry retrieval break(を/が/に variant必須)
+- domain拡大: money/shopping Xでかった loop/social/illness/disaster/正月seasonal(おせち/としこしそば/ぞうに/はつひので全開通)
+- general `にいくよてい`→`に行く予定`汎用conversion(任意目的地plan開通)
+- pin migration 24件到達
+
+残frontier(全てdocumented deep arcs):
+- Xがあった existential frame(じしんがあった/しけんがあった/ストレスがたまった——parse_event_write 2400行のpin-dense machinery、conversion不可)
+- positive correction supersede(pin-dense deep、最大の残truthfulness課題)
+- adverb-suru irregularity(がっかりしたNone/ガッカリしたparseのscript-dependent非一様——quantity strip/suru-adverb lexicon層)
+- potential-negative frame partial(できなかった/会えなかった/帰れなかった uniform None)
+
+運用教訓: battery稼働中はsuite実行系全般禁止。patch生成は4-space indent必須+ast.parse smoke test。queue→patch→iso validation→main適用→main suite→commit→battery chain。
+
 # cpu-llm 引き継ぎドキュメント(2026-12-22 最新)
 # arc: hh parity final closure(#1726-#1736、2026-12-22午後)——最新
 

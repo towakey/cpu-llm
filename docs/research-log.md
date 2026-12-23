@@ -18014,3 +18014,17 @@ systematic asymmetry audit(457 keyed conversions全数のcanonicalize挙動検�
 mixed-script input class: カタカナ名詞+ひらがな動詞(`シブヤいった`/`コンビニいった`/`ドラムたたいた`/`ワクチンうった`)は実際のユーザー入力classだがkeyed conversionがhh-only keyで一致しない——カタカナvariant cover追加。
 
 検証: iso1798 FULL GREEN(bools 2677)。ordering教訓再確認: 同一patch内でもlonger-first必須(ドラムたたいたが後続だと`たたいた`が先発火しkey破壊——iso probe事前検出)。
+
+## #1799: potential-negative frame extension + generative negative result(2026-12-23)
+
+**frame breakthrough**: Xれ/えなかった(couldn't)のpotential-negative frame開通——`昨日行けなかった`/`食べれなかった`/`会えなかった`/`泳げなかった`等がsurface逐語保持でwrite/echo/verify compose。couldn't-Xは negative event(Xは発生しなかった)でframe的に正しく、surrogate reparseは構造のみ——truthful echo検証済み(e2e: positive query false positive無し、potential verify正確echo)。
+
+**正直記録——generative derivation negative result**: godan え-row/ichidan れ・られのgenerative lexicon derivationを実装したがpin 3件 regression(game722 compound-verb resplit/game817 objectless でかける/game1024 negative quantity scope)。`寝つけなかった`がjunk topic`寝つき`でparse復活(pin722の防止対象corruption)、`出かけられなかった→でかけた`のmangled surrogate等。pin-dense compound machineryとの相互作用が深く、generativeは全revertしcurated entries方式に切替(既存codebase styleと一致)。negative resultとして記録。
+
+**cross-boundary collision再発**: hh conversion`かけなかった→書けなかった`が`出かけなかった`内部で発火し`出書けなかった`corruption(pin817 regressionの真因の一つ)。negative-form conversionはcompound embedding risk最高class——教訓memory記録。当該conversion除去(homophone riskもあった)。
+
+検証: iso1799d validation中。
+
+### #1799訂正——potential-negative extension全revert(pin1021/1024明示抵触)
+
+pin1021 commentに**"negative potential scopeは開けない"**と明示——potential-negative extensionはpinned designに抵触していた。根因はtruthful entailment非対称: `泳げた`は`泳いだ`へtruthful entailmentするが、`25メートル泳げなかった`は`25メートル泳がなかった`と意味が違う(20m泳げた可能性——quantity scope曖昧性)。game1021/1024 regressionはこの設計意図を機械的に検出したもの。generative/curated両方のpotential-negative entriesを**全revert**。pin機構が設計通り真正のtruthfulness問題を検出した事例として正直記録。残件: ねむれませんでした等のpolite-negative normalizerのみ(既存parse可能formへの写しで安全)。

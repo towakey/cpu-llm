@@ -18213,7 +18213,7 @@ game1721_hatsumoude = srv.parse_event_write("しょうがつにはつもうで�
 # pin migration 12 (#1732): いかない is unambiguously 行かない — bare-negative conversion now
 # fires here intentionally. original pin recorded non-conversion because no conversion existed;
 # semantic intent (no corruption) is preserved: result is correct canonical content
-assert srv.canonicalize_hh_event_input("しんねんかいいかないよてい") == "しんねんかい行かないよてい"
+assert srv.canonicalize_hh_event_input("しんねんかいいかないよてい") == "新年会行かない予定"  # pin migration: negative-plan mirror keys (patch1837) canonicalize noun too; parse remains honest-None both ways (行かない予定 frame unsupported uniform)
 game1721_neg_safe = True
 game1721_ok = all((game1721_shinnenkai, game1721_hatsumoude, game1721_neg_safe))
 assert isinstance(game1721_ok, bool)
@@ -29002,6 +29002,38 @@ game1836_kushami = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1836_zutto = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうずっとねてた")) is not None
 game1836_ok = all((game1836_kushami, game1836_zutto))
 print("game1836_seasonal_micro_ok:", game1836_ok)
+
+# game1837: negative-plan cancel symmetry + cold lexicon (patch1837)
+game1837_kaimono_cancel = srv.canonicalize_hh_event_input("やっぱりかいものいかない") == "やっぱり買い物行かない"
+game1837_byoin_cancel = srv.canonicalize_hh_event_input("やっぱりびょういんいかない") == "やっぱり病院行かない"
+game1837_shinnenkai_cancel = srv.canonicalize_hh_event_input("やっぱりしんねんかいいかない") == "やっぱり新年会行かない"
+game1837_bounenkai_cancel = srv.canonicalize_hh_event_input("やっぱりぼうねんかいいかない") == "やっぱり忘年会行かない"
+game1837_onsen_cancel = srv.canonicalize_hh_event_input("やっぱりおんせんいかない") == "やっぱり温泉行かない"
+game1837_tsumetai = srv.parse_event_write("昨日体が冷たかった") is not None
+game1837_te_tsumetai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてがつめたかった")) is not None
+game1837_shatsu_katta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃつかった")) is not None
+game1837_party = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱーりーいった")) is not None
+game1837_ok = all((game1837_kaimono_cancel, game1837_byoin_cancel, game1837_shinnenkai_cancel, game1837_bounenkai_cancel, game1837_onsen_cancel, game1837_tsumetai, game1837_te_tsumetai, game1837_shatsu_katta, game1837_party))
+print("game1837_negcancel_cold_ok:", game1837_ok)
+
+# game1838: negative-plan cancel mirrors wave2 (patch1838)
+game1838_shopping_cancel = srv.canonicalize_hh_event_input("やっぱりしょっぴんぐいかない") == "やっぱりショッピング行かない"
+game1838_kuko_cancel = srv.canonicalize_hh_event_input("やっぱりくうこういかない") == "やっぱり空港行かない"
+game1838_eki_cancel = srv.canonicalize_hh_event_input("やっぱりえきいかない") == "やっぱり駅行かない"
+game1838_yotei_protect = srv.canonicalize_hh_event_input("くうこういかないよてい") == "空港行かない予定"
+game1838_ok = all((game1838_shopping_cancel, game1838_kuko_cancel, game1838_eki_cancel, game1838_yotei_protect))
+print("game1838_cancelmirror2_ok:", game1838_ok)
+
+# game1839: year-end seasonal (patch1839)
+game1839_bonus = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぼーなすでた")) is not None
+game1839_bonus_katakana = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうボーナスでた")) is not None
+game1839_oosouji = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおおそうじはじめた")) is not None
+game1839_shigotoosame = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとおさめだった")) is not None
+game1839_nijikai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにじかいいった")) is not None
+game1839_kagami = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかがみもちかざった")) == ("鏡餅", "昨日鏡餅を飾った")
+game1839_kadomatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかどまつたてた")) == ("門松", "昨日門松を立てた")
+game1839_ok = all((game1839_bonus, game1839_bonus_katakana, game1839_oosouji, game1839_shigotoosame, game1839_nijikai, game1839_kagami, game1839_kadomatsu))
+print("game1839_yearend_ok:", game1839_ok)
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

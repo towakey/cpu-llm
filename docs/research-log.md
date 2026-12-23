@@ -18338,3 +18338,18 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 - **しゃつ→シャツ bare conversion corrupted かいしゃつらかった→かいシャツらかった** (会社辛かった — high-frequency worker input). Narrowed to: わいしゃつ/しゃつを/しゃつきた/しゃつが.
 - Collision enumeration axis 12: **cross-word-boundary substring formation** — conversion key formed by noun-tail + following-word-head. Systematic static scan over common noun×adj matrix: only 3 residual marginal-frequency hits (じかん inside しょくじかんたんだった, ほした inside ほし+た-adj) — documented residuals, all bizarre inputs.
 - Lesson: bare short-hh noun conversions are the highest-risk class; prefer particle/verb collocates. Audit method: enumerate keys ≤5 chars against suffix(noun)+prefix(adj) cross products.
+
+## #1837 negative-plan cancel asymmetry fixes (iso, pending battery557)
+
+- **cancel coexistence-lying corruption class**: hh plan-write succeeds but hh cancel fails due to conversion asymmetry — write keys insert particle+convert noun (かいものいくよてい→買い物に行く予定) while generic いかない→行かない leaves noun in hh (やっぱりかいもの行かない). Cancel machinery requires canonical-form match → cancel silently fails, plan survives, system continues affirming it. Real e2e corruption confirmed for かいもの/びょういん/しんねんかい/ぼうねんかい/おんせん.
+- Fix: negative-plan mirror keys both pre-form (Xいかない) and post-form (X行かない) since generic conversion fires first (axis-5 recurrence).
+- Truthful-note: うみ/りょこう "cancel failure" was NOT corruption — write itself uncovered (no plan existed); honest fallthrough correct.
+- えいがいくよてい uncovered both ways — 映画を見る予定 is the natural frame; consistent honest-None.
+- Seasonal cold lexicon: 冷たかった added to EVAL_ADJ_LEXICON (体が冷たかった frame opens); collocate keys て/あし/からだ+つめたかった.
+- Mass acceptance consolidated: 46/48 → 48/48 territory with しゃつかった/ぱーりーいった keys.
+- Documented-arc obsolescence reconfirmed: Xがあった existential 8/8, positive-correction supersede e2e correct (orig denial + new echo + date transfer), causal chains structurally honest-None (two-clause input exceeds single-event parse architecture — correct design), habitual よく/たまに honest-None philosophically correct (episodic memory).
+
+### cancel-key × negative-plan-write collision (axis 13)
+- Negative-plan cancel keys (X行かない) fire inside negative-plan WRITE forms (X行かないよてい = plan NOT to go). Distinct semantics: cancel-execution vs plan-write. Fixture game1721 caught the collision (assert on canonical form).
+- Resolution: protective longer keys (X行かないよてい→X行かない予定) inserted BEFORE cancel keys; ordering consumes the longer context first. Pin migrated — canonicalization semantically correct both ways, parse honest-None unchanged (行かない予定 frame unsupported uniform).
+- Lesson: cancel-mirror keys must enumerate the よてい-suffix context (collision axis 13: imperative-context vs declarative-context same verb-negative surface).

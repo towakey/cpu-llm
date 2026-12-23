@@ -1837,6 +1837,16 @@ scanは依然long tail productive——veinごとに5-15語のgapが見つかる
 - passive rare forms(説得された等)
 - 駅によって帰った等のroute-expression
 
+## #1837-#1839 arc: negative-plan cancel symmetry + seasonal year-end
+
+**cancel coexistence-lying corruption closed**: hh plan-write succeeds but cancel fails silently (plan survives, system keeps affirming) when write keys convert noun+insert particle while generic いかない→行かない leaves noun hh. Fix: negative-plan mirror keys both pre-form and post-form (axis-5). Destinations fixed: かいもの/びょういん/しんねんかい/ぼうねんかい/おんせん/しぶや/しょっぴんぐ/くうこう/えき. Systematic audit method: enumerate いくよてい keys, verify Xいかない canonical noun-match.
+
+**axis 13 collision**: cancel keys fire inside negative-plan write forms (X行かないよてい). Protective longer-first keys required.
+
+Seasonal additions: ボーナスが出た (particle-insertion), 大掃除始めた, 仕事納めだった, 二次会/三次会, 冷たかった lexicon + collocate keys.
+
+Uniform residuals documented: eval object-correction supersede gap (both scripts — original coexists), adjunct+verb frame (忘年会ではしごした), seasonal copula (クリスマスに仕事だった), はしごした bare works but adjunct form doesn't.
+
 ## #1832-#1834 arc: eval-frame hh parity closure + cross-boundary corruption class
 
 **eval-frame hh parity arc CLOSED** — the documented pin1692/596 boundary is resolved via particle-insertion collocate keys (72 keys across wave1+wave2). Mechanism: junk topics arose only for が-final nouns; collocate keys convert noun+particle+adjective atomically. Pins migrated in 3 locations. 簡単だった added to EVAL_ADJ_LEXICON (na-adj consistent with 静かだった class).

@@ -28780,6 +28780,27 @@ game1813_ok = all((game1813_tsuita, game1813_touchaku, game1813_fuku_kawakashi, 
 assert isinstance(game1813_ok, bool)
 print("game1813_arrival_dryboil_kandou_ok:", game1813_ok)
 
+# game1814: Xかった bare-shopping family + repair keys + seasonal xmas (#1814)
+game1814_pantsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱんつかった")) is not None
+game1814_kutsushita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくつしたかった")) is not None
+game1814_muffler = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまふらーかった")) is not None
+game1814_sumaho = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすまほかった")) is not None
+game1814_eakon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえあこんかった")) is not None
+game1814_yasai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやさいかった")) is not None
+game1814_pan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱんかった")) is not None
+game1814_shampoo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃんぷーかった")) is not None
+game1814_sekken_repair = "石鹸" in srv.canonicalize_hh_event_input("きのうせっけんかった")
+game1814_gamesoft_repair = "ゲームソフト" in srv.canonicalize_hh_event_input("きのうげーむそふとかった")
+game1814_zasshi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうざっしかった")) is not None
+game1814_tree = srv.parse_event_write(srv.canonicalize_hh_event_input("くりすますにつりーかざった")) is not None
+game1814_ehon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえほんかった")) is not None
+game1814_hagu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはぐした")) is not None
+game1814_adj_guard = srv.canonicalize_hh_event_input("きのうたかかった") == "きのうたかかった"
+game1814_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1814_santa_takusan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうたくさんたべた")) is not None and "サンタ" not in srv.canonicalize_hh_event_input("きのうたくさんたべた")
+game1814_ok = all((game1814_pantsu, game1814_kutsushita, game1814_muffler, game1814_sumaho, game1814_eakon, game1814_yasai, game1814_pan, game1814_shampoo, game1814_sekken_repair, game1814_gamesoft_repair, game1814_zasshi, game1814_tree, game1814_ehon, game1814_hagu, game1814_adj_guard, game1814_pin, game1814_santa_takusan))
+print("game1814_bareshopping_repair_xmas_ok:", game1814_ok)
+
 
 
 
@@ -30947,6 +30968,7 @@ result = {
     "game1811_seasonal_event_keyed_ok": game1811_ok,
     "game1812_passive_shop_appliance_ok": game1812_ok,
     "game1813_arrival_dryboil_kandou_ok": game1813_ok,
+    "game1814_bareshopping_repair_xmas_ok": game1814_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

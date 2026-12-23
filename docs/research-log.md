@@ -18077,6 +18077,25 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 **#1808 high-value uniform gap発見**: `頑張った`/`諦めた`が両script None——mental-effort verb frameがparserに未実装。日常超高頻度なのにwrite不可能。conversion不可(orthography問題でなくframe欠如)。deep arc候補として記録——優先度高。同様に`歩いて通勤した`通勤compound frameもuniform None。
 
 
+
+## #1811-#1813: passive adversative/shop-visit/arrival conversions + 2 corruption fixes
+
+**#1811(38行)**: seasonal(太った/痩せた/クリスマスweek)、event attendance(演奏会/発表会/コンクールに出た)、garden(花が咲いた/枯れた)、modern work(リモートワーク/取引先)、ネットショッピング、食べ放題/飲み放題、朝早く起きた/夜遅く寝た、猫と寝た等。main1811 FULL GREEN(2691 bools)
+
+**#1812(69行)**: passive adversative vein closure——笑われた/噛まれた/刺された/盗まれた/濡れた/騙された/裏切られた/無視された/怒られた/呼ばれた。shop-visit family(ぱんや/けーきや/ほんや/くすりや/ふぁみれす/きっさてん+行った)、appliance が壊れた汎用、が見つかった汎用、が届いた汎用、手を振った/つないだ、転んだ、事故にあった、風邪をうつされた/うつした、教えてもらった、資格試験に落ちた、出前を取った、映画見に行く、うどん/ラーメンをすすった、遅れてしまった、水が漏れた、お金がなくなった、ディズニー/バラエティを見た、芋を煮た、味噌を溶いた、残り物を温めた、かなしくて/くやしくて泣かなかった(emotion-keyed——なくてなかかった「無かった」collisionをnarrow keyingで回避)
+
+**#1813(40行)**: arrival(会社/駅/空港/学校に着いた、到着した)、dry-boil homophone修正、映画で泣いた/笑った、に感動した汎用、家具を動かした、トイレが詰まった、今年は辛かった、気分転換、店が混んでいた、ファスナーが壊れた、Xなきゃ obligation forms(年賀状を書かなきゃ/出さなきゃ/大掃除をしなきゃ/おせちを作らなきゃ——年末直撃)、家族/友達が来る future-visitor
+
+**corruption修正2件**:
+1. **たいた desire-form guard**: `うたいたい`→`う炊いたい`——`(?<!た)たいた` regex conversionがdesire形(語幹末た+たい/たかった)を破壊。`(?<!た)たいた(?!い|かった)`で根治。教訓: regex conversionのguardは活用形enumeration必須
+2. **わかした dry-boil homophone**: bare `わかした→沸かした`が`ふくをかわかした`→`ふくをか沸かした`の意味反転corruption(乾かした≠沸かした)。bare conversion除去しcollocation keyed化(お湯/水/風呂を沸かした + 服/洗濯物/手/靴を乾かした)。をあげた事件と同じhomophone collocation-keying原則の再適用
+
+**e2e roundtrip検証**: write→query echo全開通(ぬすまれた/こわれた/ころんだ/わかした/ぱんやいった等)、correction lifecycle(いや、おととい date transfer + 原本honest denial)が新規conversionでもcompose確認
+
+**scan飽和マイルストーン**: 全vein体系scanで新規parse失敗はほぼ全てuniform design boundaryに帰着——残frontier: progressive-present、benefactive(作ってくれた)、causal te-chain(食べすぎて気持ち悪かった)、Xに忘れた location frame、てしまった-completion、悩んだ/迷った/諦めた mental-effort、ことがない never-done、まったり/だらだら mimetic-manner、店が空いていた stative-progressive、衣服damage intransitive(破けた/縮んだ/ボタンが取れた)
+
+**Validation**: main1811/1812/1813全FULL GREEN(2691-2693 bools、false 5=環境baseline完全一致)、battery541 FULL GREEN、battery542検証中
+
 ## #1810: plan-form/immediate-plan/vehicle/device/money/emotion conversions (52 lines)
 
 **Motivation**: plan-form verb coverageとimmediate-plan（いまからX）veinの開通。scan飽和確認の中で発見されたparity gapsの体系closure。

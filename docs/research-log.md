@@ -18623,3 +18623,20 @@ workcomm(ミーティングでた/商談いった)/entertainment2/education(発�
 
 ### saturation状態
 複数register 90-100% pre-open。corruption hunting専用batch(complex compound埋め込み28入力)で誤発火ゼロ——conversion層のcompound安全性維持。conversion総数5000件超、canonicalize median ~0.7ms(線形scaling、CPU実用範囲内)
+
+## Waves 26-30: saturation arc + corruption rootfixes
+
+### wave-29/30 coverage expansion
+medical2/spectating/relax/photo/socialmedia/baby/garden/festival/concert/remote-work/craft/shopping/weather — ~120 keys across 12 life veins. Notable truthful-echo designs: カイロ貼った(hand-warmer) vs カイロ行った(chiropractor) same-noun collocation branching; 甚平/浴衣きた→着た clothing branch vs 静電気きた→来た phenomenon branch; ヨーヨー釣り terminal-match guard (まつり ends with つり); 回線が落ちた intransitive.
+
+### Severe corruption rootfix: bare めんきょ→免許 removal
+`がめんきょうゆうした` (screen share) was corrupted to `が免許うゆうした` — bare めんきょ conversion fires inside 画面共有. 4th instance of short bare hh noun conversion danger (どあ/どうが/じょうし/めんきょ). Doctrine: remove bare, rely on collocate keys (めんきょとった/めんきょこうしん exist). License coverage verified intact post-removal.
+
+### Validation blindspot discovered and documented
+Battery validation regex `game\w+_ok` misses non-game-prefixed checks (symp_*, compnidrop_*). symp_zutsu regression passed through battery596 FULL GREEN undetected; discovered only by manual grep of full suite output. Now: manual `grep symp_zutsu` on every battery validation when conversions touch symptom surfaces.
+
+### Contraction indexing design preserved (symp_zutsu incident)
+Bare contraction 頭痛かった indexes under topic 頭痛 (deliberate design per fixture comment); が-insertion conversion (頭痛かった→頭が痛かった) moved writes to 頭 index destroying the split + strict echo. Reverted; retargeted to contraction forms. Doctrine: surface-changing conversions can break both echo-strict fixtures AND deliberate index designs — grep test fixtures before adding conversion for noun/verb X.
+
+### Scan saturation evidence
+analog-game 42/42, weather-event 39/41→41/41, craft 32/40→40/40 (misses immediately keyed), shopping-actions 33/40→fixable subset keyed, 行列並んだ uniform lexical boundary (intransitive 並ぶ doesn't parse even in kanji). FULL GREEN chain battery596-600 (1149→1153).

@@ -18069,3 +18069,7 @@ hobby/craft残件(あみもの/ぬいもの/もけい/きって)と`でんわで
 positive-potential frontier実測で部分実装判明——godan え-row potential(泳げた/走れた/読めた/書けた/話せた/聞けた/飲めた/遊べた/作れた/買えた)10動詞がkanji parse。ichidan(食べられた/見られた)はpassive-potential ambiguityでpinned closed(pin1021)維持。hh conversionはunambiguous動詞のみkeyed: およげた/はしれた/よめた/はなせた/のめた/あそべた/つくれた。`かえた`は変えた/買えた真曖昧で除外、`うたえた`はtarget`歌えた`自体がkanji parse不可で除外(到達可能target原則)、`きけた`は効けた稀曖昧で保守的除外。negative potential(pin1021 closure)に非抵触——`およげなかった`は`げな`で substring非含有の構造的安全。
 
 **#1805 frontier精緻化**: positive correction supersede実測——object訂正(蕎麦→うどん)とquantity訂正(3回→5回)は既に正しくsupersede動作(orig削除+new echo+orig honest denial)。documented「最大の残truthfulness課題」は部分的にstale。真の残gap: full-restatement plan訂正(`いや、買い物に行く予定`——orig planが残存しnew planも記録されないdouble failure write-ack lying、pin-dense deep machinery)。
+
+## #1807: te-chain residual + nagara + visitor + drink conversions(2026-12-23)
+
+te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5——`してかえった`系chain key)、ながら form(あるきながら/はたらきながら + おんがくをきいた→音楽を聴いた collocate-keyed homophone安全)、汎用`がうちにきた`→`が家に来た`(全companion一括cover、collision-free——`そのうちにきた`はが非含有で非発火検証)、かふぇらて/かぷちーの。`てから/から`formはuniform compound-clause boundary維持、`おきてX`chainはframe uniform None。

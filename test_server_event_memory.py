@@ -28685,6 +28685,15 @@ game1806_ok = all((game1806_oyogeta, game1806_tsukureta, game1806_ayamatta, game
 assert isinstance(game1806_ok, bool)
 print("game1806_potential_ok:", game1806_ok)
 
+# #1807: te-chain residual + nagara + visitor + drink conversions
+game1807_kaimono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいものをしてかえった")) == srv.parse_event_write("昨日買い物をして帰った")
+game1807_nagara = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあるきながらおんがくをきいた")) is not None
+game1807_visitor = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかのじょがうちにきた")) == srv.parse_event_write("昨日彼女が家に来た")
+game1807_visitor_safe = "そのうちにきた" in srv.canonicalize_hh_event_input("きのうそのうちにきた")
+game1807_ok = all((game1807_kaimono, game1807_nagara, game1807_visitor, game1807_visitor_safe))
+assert isinstance(game1807_ok, bool)
+print("game1807_techain_visitor_ok:", game1807_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30841,6 +30850,7 @@ result = {
     "game1804_negative_variant_ok": game1804_ok,
     "game1805_hobby_negative_ok": game1805_ok,
     "game1806_potential_ok": game1806_ok,
+    "game1807_techain_visitor_ok": game1807_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

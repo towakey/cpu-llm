@@ -28676,6 +28676,15 @@ game1805_ok = all((game1805_amimono, game1805_denwa, game1805_nora, game1805_kak
 assert isinstance(game1805_ok, bool)
 print("game1805_hobby_negative_ok:", game1805_ok)
 
+# #1806: positive-potential godan + apology/passive conversions
+game1806_oyogeta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおよげた")) == srv.parse_event_write("昨日泳げた")
+game1806_tsukureta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつくれた")) == srv.parse_event_write("昨日作れた")
+game1806_ayamatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんせいにあやまった")) == srv.parse_event_write("昨日先生に謝った")
+game1806_neg_safe = srv.canonicalize_hh_event_input("きのうおよげなかった").endswith("およげなかった")
+game1806_ok = all((game1806_oyogeta, game1806_tsukureta, game1806_ayamatta, game1806_neg_safe))
+assert isinstance(game1806_ok, bool)
+print("game1806_potential_ok:", game1806_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30831,6 +30840,7 @@ result = {
     "game1803_device_trouble_ok": game1803_ok,
     "game1804_negative_variant_ok": game1804_ok,
     "game1805_hobby_negative_ok": game1805_ok,
+    "game1806_potential_ok": game1806_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

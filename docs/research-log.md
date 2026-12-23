@@ -18063,3 +18063,9 @@ scan全vein完走——cooking 20/20、quantity 20/20、travel 19/20、life-even
 hobby/craft残件(あみもの/ぬいもの/もけい/きって)と`でんわでしゃべった`companion-phone frame開通(ともだちと/ははと等全companion一括cover——collocate anchored)。**grand mass acceptance 101/102到達**——全生活domain混合realistic casual入力102件(未調整の新規入力)で残り1件は`おこった`(怒/起こる真homophone documented恒久除外)のみ。電話しゃべった frameはwrite/query両開通確認。scan完全飽和: appliance 20/20、transportation 19/20、study 18/20、sleep 17/20(残はpotential-positive uniform frame `眠れた`——pin1021はnegativeのみ閉鎖でpositive entailmentはtruthfulだがframe未実装deep arc)。
 
 **#1805 frontier修正**: documented「Xがあった existential frame=最大のdeep arc frontier」はstaleと判明——generic frameが既に実装済みで未変換名詞(株価の暴落/システム障害/臨時休校等)でも20/20 parse、hh入力も20/20開通。真の残frontierはpositive correction supersede/adverb-suru/potential frame(positive含む)/query側drop-particle残件のみに縮小。documentation debtの教訓: deep arc記述は実測で定期的に再検証すべき。
+
+## #1806: positive-potential godan conversions(2026-12-23)
+
+positive-potential frontier実測で部分実装判明——godan え-row potential(泳げた/走れた/読めた/書けた/話せた/聞けた/飲めた/遊べた/作れた/買えた)10動詞がkanji parse。ichidan(食べられた/見られた)はpassive-potential ambiguityでpinned closed(pin1021)維持。hh conversionはunambiguous動詞のみkeyed: およげた/はしれた/よめた/はなせた/のめた/あそべた/つくれた。`かえた`は変えた/買えた真曖昧で除外、`うたえた`はtarget`歌えた`自体がkanji parse不可で除外(到達可能target原則)、`きけた`は効けた稀曖昧で保守的除外。negative potential(pin1021 closure)に非抵触——`およげなかった`は`げな`で substring非含有の構造的安全。
+
+**#1805 frontier精緻化**: positive correction supersede実測——object訂正(蕎麦→うどん)とquantity訂正(3回→5回)は既に正しくsupersede動作(orig削除+new echo+orig honest denial)。documented「最大の残truthfulness課題」は部分的にstale。真の残gap: full-restatement plan訂正(`いや、買い物に行く予定`——orig planが残存しnew planも記録されないdouble failure write-ack lying、pin-dense deep machinery)。

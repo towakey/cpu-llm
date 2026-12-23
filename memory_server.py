@@ -6756,6 +6756,27 @@ def canonicalize_hh_event_input(content):
     content = content.replace("をかわなかった", "を買わなかった")
 
 
+    content = content.replace("およげた", "泳げた")
+    content = content.replace("およげて", "泳げて")
+    content = content.replace("はしれた", "走れた")
+    content = content.replace("はしれて", "走れて")
+    content = content.replace("よめた", "読めた")
+    content = content.replace("よめて", "読めて")
+    content = content.replace("はなせた", "話せた")
+    content = content.replace("はなせて", "話せて")
+    content = content.replace("のめた", "飲めた")
+    content = content.replace("のめて", "飲めて")
+    content = content.replace("あそべた", "遊べた")
+    content = content.replace("あそべて", "遊べて")
+    content = content.replace("つくれた", "作れた")
+    content = content.replace("つくれて", "作れて")
+    content = content.replace("あやまった", "謝った")
+    content = content.replace("あやまって", "謝って")
+    content = content.replace("たのまれた", "頼まれた")
+    content = content.replace("たのまれて", "頼まれて")
+
+
+
 
     content = content.replace("しゃちょうと会った", "社長と会った")
     content = content.replace("しゃちょうと会って", "社長と会って")

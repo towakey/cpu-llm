@@ -29464,6 +29464,18 @@ game1849n_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) i
 game1849n_ok = all(game1849n_checks)
 print("game1849n_wave13_ok:", game1849n_ok)
 
+# game1849o: wave-14 — realistic diary gaps/commute/guttari
+game1849o_inputs = [
+    "きのうかいしゃついた", "きのうどらまみまくった", "きのうしんねんかいのよていきまった",
+    "きのうイオンでそざいかった", "きのうだんなとけんかした", "にちようびはうちでごろごろ",
+    "きのうちゅうはいのんだ", "きのうふたりでのみいった", "きのうしゃちょうとゴルフいった",
+    "きのうじてんしゃいった", "きのうくるまいった", "きのうガソリンいれた", "きのうガソリンスタンドいった", "きのうちかくとおった",
+    "きのうぐったりした",
+]
+game1849o_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849o_inputs]
+game1849o_ok = all(game1849o_checks)
+print("game1849o_wave14_ok:", game1849o_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

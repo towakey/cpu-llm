@@ -9820,6 +9820,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ジーンズかった", "ジーンズを買った")
     content = content.replace("ねくたいかった", "ネクタイを買った")
     content = content.replace("ネクタイかった", "ネクタイを買った")
+
+    content = content.replace("さつまいもかった", "サツマイモを買った")
     return content
 
 

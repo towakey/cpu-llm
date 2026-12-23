@@ -18197,3 +18197,16 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 - hypothesis: negative-past hh inputs (Xかかなかった/かわなかった/あわなかった) and remaining seasonal/pet/work vocabulary open with keyed conversions
 - result: 手紙書かなかった/本買わなかった/先生に会わなかった/音楽を聞かなかった等 negative-past; 再来週/再来月 repair (さらいしゅう→さ来週 corruption); 元旦に; ぞうに repair (ぞウニ corruption); ポチ袋; pet supplies (餌/首輪/リード/キャリー/猫タワー); seasonings/staples (味噌/醤油/米/パン粉/チュール); セミナー/勉強会に出た; 花粉症/喘息が出た; 好きな人に会った; 連絡が来なかった; 物を捨てた; テレビをみた; プレゼントを開けた
 - uniform boundary documented: クリスマスイブにサンタが来た (seasonal-date visitor frame), 正月に新年会があった (existential frame), クリスマスの朝プレゼントを開けた (のあさ compound)
+
+## #1818 (2026-12-23): generic にでた conversion + household-trouble/work-yearend wave (92 keys)
+
+- hypothesis: generic particle+verb conversion `にでた→に出た` is collision-safe (negatives でなかった no substring overlap, でたらめ unaffected)
+- result: 試合/部活/練習/飲み会/結婚式/二次会/パーティー/講座に出た ALL open with single generic conversion — iso validation green confirmed before main
+- household-trouble vein opened: 水道が詰まった/電気代が上がった/ガス代/ネットが繋がらなかった/バッテリーが切れた/電波が悪かった/水道代を払った
+- repair-key: すいどうが→すい動画 corruption (どうが→動画 fires inside compound; repair on post-corruption intermediate)
+- work-yearend: 残業が多かった/働きすぎた/ヘトヘト/冬休みが始まった/仕事納め; おおいそがしかった→忙しかった degree-drop weakening (consistent with pinned degree-adverb strip design)
+- digital: 投稿/ツイート/リモート作業/ガチャ引いた/レアが出た; money: 給料が出た/残高が少なかった; school: 練習問題/模擬試験/成績; cooking: 煮物/唐揚げ; shopping: フリマアプリ/メルカリで買った
+- axis-5 recurrences caught in probe: ふりまアプリ/えりあメール/友達にたすけられた/しゃちょうと面接 post-form keys required
+- unreachable-target drops: インスタに上げた/家族で祝った (parse target absent — keys removed per rule)
+- measurements: grand acceptance 50/50, verbatim preservation 26/26, e2e roundtrip correct echo + honest wrong-item denial
+- validation: 1093 games FULL GREEN, battery547 launched

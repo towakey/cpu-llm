@@ -9096,6 +9096,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("おはかまいりをした", "お墓参りをした")
     content = content.replace("おはかまいりにいった", "お墓参りに行った")
     content = content.replace("ジャングルジムにのぼった", "ジャングルジムに登った")
+
+    content = content.replace("リサイクルにだした", "リサイクルに出した")
     return content
 
 

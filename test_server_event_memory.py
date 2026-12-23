@@ -28941,6 +28941,13 @@ game1830_hakamairi = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1830_ok = all((game1830_disney, game1830_hinode, game1830_gakuensai, game1830_sentei, game1830_sakura, game1830_ume, game1830_jungle, game1830_yama, game1830_hakamairi))
 print("game1830_outings_gardening_ok:", game1830_ok)
 
+# game1831: recycle/dashita-collocate + semantic-flip pin (patch1831)
+game1831_recycle = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうリサイクルにだした")) is not None
+game1831_gomi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゴミをだした")) is not None
+game1831_omoidasu_pin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおもいだした")) != ("おもい", "昨日おもいを出した")  # semantic-flip pin: 思い出す must not reframe to 思いを出す
+game1831_ok = all((game1831_recycle, game1831_gomi, game1831_omoidasu_pin))
+print("game1831_recycle_dashita_pin_ok:", game1831_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

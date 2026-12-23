@@ -110,3 +110,15 @@ generic regex conversion `[漢字]{2,}X`はtime prefix(昨日/明日等kanji)が
 
 ## cross-boundary substring guard (#1814 さんた事件)
 bare conversionのsubstringは単語境界をまたいで発火しうる——たくさん+たべたの`さん+た`でさんた→サンタが発火し「たくサンタべた」に。高頻度副詞/接続でのcross-boundary enumeration必須: たくさん/さんたん等。guardはlookbehind+lookahead併用 `(?<!たく)さんた(?!ん)`。
+
+## locative-past frame Xにいた (#1820で開通——元uniform boundary)
+`昨日家にいた`locative-past frameは全location両script Noneのuniform boundaryだったが、MOVEMENT_PAST_ACTIONS tuple末尾への`いました`/`いた`追加で開通(#1820)。companion(母と)/quantity(2時間)/一人でがcompose、e2e write→verify→wrong-location denial→date-transfer correction全通。開通の構造的理由: movement frameの下流machinery(retrieval/correction/echo)が動詞非依存でgenericに設計されていた。negative `いなかった`はMOVEMENT_NEGATIVE_TO_POSITIVEがpolarity別管理のpin-dense構造のため拡張見送り——honest-None維持を設計境界として記録。`Xにいる`future formも同様に境界。
+
+## homophone exclusion updated list (#1819-#1820確定)
+bare conversion恒久除外: かいた/かかなかった(書/描/掻/欠)、かって/かわなかった(買/勝/飼)、みた/みなかったbare(見/観/診)、おくって/おくったbare(送/贈——collocate keyedは存在)、あわなかったbare(会/逢/遭)、したbare、きたbare(来/着)。collocate-keyed対象なら開通可能(手紙を書かなかった等)。
+
+## desire-past forms — design closed uniform boundary (#1819確認)
+寝たかった/行きたかった/会いたかった等のdesire-pastは両script Noneのuniform boundary。parser frame未実装でconversionでは開けない領域。positive supersede/Xがあった existential/locative-negativeと並ぶ残deep arc。
+
+## object-inference prohibition reaffirmed (#1820 Xにあった/でであった系)
+conversionによる動詞補完はstrengthening lie——uniform boundaryは正直維持が設計原則。

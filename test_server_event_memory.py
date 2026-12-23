@@ -28922,6 +28922,35 @@ game1819_yasashii_collocate_only = srv.canonicalize_hh_event_input("きのうや
 game1819_ok = all((game1819_nannimo, game1819_senen, game1819_1000en, game1819_hyakuen, game1819_shiasatte, game1819_shiyakusho, game1819_henji, game1819_tsutsunda, game1819_atarashii, game1819_muzukashii, game1819_hiroi, game1819_yasashii, game1819_karada, game1819_te, game1819_tetsudatte, game1819_misugite, game1819_nomisugite, game1819_ochikonde, game1819_nomi_repair, game1819_neg_pin, game1819_yasashii_collocate_only))
 print("game1819_money_adj_benefit_ok:", game1819_ok)
 
+# game1820: locative-past frame + seasonal/emergency conversions (patch1820)
+game1820_uchi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううちにいた")) is not None
+game1820_ie_kanji = srv.parse_event_write("昨日家にいた") is not None
+game1820_gakkou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうにいた")) is not None
+game1820_kaisha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいしゃにいた")) is not None
+game1820_jikka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじっかにいた")) is not None
+game1820_haha_companion = srv.parse_event_write("昨日母と家にいた") is not None
+game1820_quantity = srv.parse_event_write("昨日2時間家にいた") is not None
+# locative negative stays honest-None (documented boundary)
+game1820_neg_boundary = srv.parse_event_write("昨日家にいなかった") is None
+# movement regression guard
+game1820_movement_safe = srv.parse_event_write("昨日家に行った") is not None
+game1820_hoshi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほしがみえた")) is not None
+game1820_tsuki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつきがみえた")) is not None
+game1820_tokkyu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとっきゅうにのった")) is not None
+game1820_sumaho_natta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすまほがなった")) is not None
+game1820_sumaho_ochita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすまほがおちた")) is not None
+game1820_kaze_ga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぜがひいた")) is not None
+game1820_netsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねつがあがった")) is not None
+game1820_cleaning = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくりーにんぐにだした")) is not None
+game1820_memo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめもをかいた")) is not None
+game1820_naita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうないた")) is not None
+# naita guard: いないた-adjacent forms must not corrupt (regex lookbehind)
+game1820_naita_guard = "泣いた" not in srv.canonicalize_hh_event_input("きのうはいないた")
+# pin: negative form untouched
+game1820_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1820_ok = all((game1820_uchi, game1820_ie_kanji, game1820_gakkou, game1820_kaisha, game1820_jikka, game1820_haha_companion, game1820_quantity, game1820_neg_boundary, game1820_movement_safe, game1820_hoshi, game1820_tsuki, game1820_tokkyu, game1820_sumaho_natta, game1820_sumaho_ochita, game1820_kaze_ga, game1820_netsu, game1820_cleaning, game1820_memo, game1820_naita, game1820_naita_guard, game1820_neg_pin))
+print("game1820_locative_past_ok:", game1820_ok)
+
 
 
 
@@ -31095,6 +31124,7 @@ result = {
     "game1817_negpast_newyear_pet_ok": game1817_ok,
     "game1818_nideta_household_work_ok": game1818_ok,
     "game1819_money_adj_benefit_ok": game1819_ok,
+    "game1820_locative_past_ok": game1820_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

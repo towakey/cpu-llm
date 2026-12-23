@@ -870,7 +870,7 @@ EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_WRITE_ADJS + EVAL_SENSATION_NEGATIVE_
 EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
-MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた", "戻りました", "戻った", "通いました", "通った", "登りました", "登った", "出掛けました", "出掛けた")
+MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた", "戻りました", "戻った", "通いました", "通った", "登りました", "登った", "出掛けました", "出掛けた", "いました", "いた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます|戻る|戻ります|通う|通います|登る|登ります|出掛ける|出掛けます)"
 MOVEMENT_FUTURE_POLITE_TO_CASUAL = {
@@ -8886,6 +8886,34 @@ def canonicalize_hh_event_input(content):
     content = content.replace("の見すぎてしまった", "飲みすぎてしまった")
     content = content.replace("のみすぎてねた", "飲みすぎて寝た")
     content = content.replace("のみすぎて寝た", "飲みすぎて寝た")
+    content = content.replace("ほしがみえた", "星が見えた")
+    content = content.replace("つきがみえた", "月が見えた")
+    content = content.replace("ゆうひがみえた", "夕日が見えた")
+    content = content.replace("ひがでた", "日が出た")
+    content = content.replace("とっきゅうに乗った", "特急に乗った")
+    content = content.replace("とっきゅうにのった", "特急に乗った")
+    content = content.replace("ぱすもをつかった", "パスモを使った")
+    content = content.replace("すまほがなった", "スマホが鳴った")
+    content = content.replace("すまほがおちた", "スマホが落ちた")
+    content = content.replace("あぷりがおちた", "アプリが落ちた")
+    content = content.replace("すまほのじゅうでんがきれた", "スマホの充電が切れた")
+    content = content.replace("すまほがおもかった", "スマホが重かった")
+    content = re.sub(r"(?<!い)ないた", "泣いた", content)
+    content = content.replace("かぜがひいた", "風邪をひいた")
+    content = content.replace("かぜをひいた", "風邪をひいた")
+    content = content.replace("ねつがあがった", "熱が上がった")
+    content = content.replace("くりーにんぐにだした", "クリーニングに出した")
+    content = content.replace("どらいくりーにんぐにだした", "ドライクリーニングに出した")
+    content = content.replace("かーてんをあらった", "カーテンを洗った")
+    content = content.replace("めもをかいた", "メモを書いた")
+    content = content.replace("めもをとった", "メモを取った")
+    content = content.replace("がめんをあけた", "画面を開けた")
+    content = content.replace("がめんをとじた", "画面を閉じた")
+    content = content.replace("スマホがなった", "スマホが鳴った")
+    content = content.replace("スマホがおちた", "スマホが落ちた")
+    content = content.replace("アプリがおちた", "アプリが落ちた")
+    content = content.replace("がめんを開けた", "画面を開けた")
+    content = content.replace("がめんを閉じた", "画面を閉じた")
     return content
 
 

@@ -1883,6 +1883,36 @@ Uniform boundaries reconfirmed as correct design: time-of-day fusion (昨日の�
 3. battery環境artifact注意: 12/23前後はcurrent_week/range_date/suruf_timeが年末・週境界でfalseになる environmental artifact(timewaと同class)。regressionと混同しないこと——両battery logの値完全一致で判定可能
 4. issue #13はtowakey返信待ち継続
 
+
+## arc waves 8-12 (2025-12-23 後半): conversion空間の飽和完走 + 真FULL GREEN体制
+
+### マイルストーン
+- **battery580: 1133 bools false zero — 初の真FULL GREEN**。以後falseは全て真regression
+- conversion keys ~4070、canonicalize median 0.463ms——CPU実用性維持
+- composite mass acceptance 40/40(realistic 40入力全開通)
+
+### hygiene改善(重要運用知見)
+- game717 date-stale: hardcode日付は恒久false化する——**fixtureの日付は必ず動的計算**。noiseは真regression検出を埋もれさせる実害になる
+- game797 assert校正: avail echo非列挙はtruthful動作。ただし非列挙が意図的設計かは未検証のinference——調査残件
+- **pin機構の実害捕捉4件**: game1621/810(bareすこし+返品 composite破壊)、game1849l(おてら axis-5)——FULL GREEN体制で即座可視化
+
+### 新 collision/ doctrin 知見
+- **post-form keyのcomposite破壊**: 返品した→返品をしたが`商品返品した` composite登録語を内部破壊。post-form key追加時は同verb末尾のcomposite登録語をprobe必須
+- **bare副詞conversion禁止**: すこし→少しが時間表現(すこしまえ=少し前)を破壊しwrite-ack lying化。副詞は必ずcollocate keyed
+- **queue resurrection罠**: 意図的除去keyがqueue再適用で復活——除去とqueue purgeは必ずセット
+- **cross-word-boundary collision**: くりあ→クリアが`ゆっくりあるいた`内で発火。bare 3文字conversionは危険——collocate keyのみ残す
+- **object-insertion strengthening禁止の自発適用**: なおった→傷が治ったは傷とは限らないため除去(治癒全般を傷にnarrowing=非definitional)。honest-None維持が正しい
+
+### scan saturation matrix(2025-12-23終盤)
+sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、dining 28/30級、outings 28/30、winter 28/30、composite mass 40/40。残missはほぼuniform boundary(受身/複合動詞/time-of-day Xの朝/chain/曖昧homophone)。**conversion methodの開拓空間はほぼ枯渇——次frontierはparser層uniform boundary arcs(受身frame/複合動詞/time-of-day fusion)かdocumented deep arcs**
+
+### uniform boundary(両script不通、conversion不可)確認済みcatalog
+- 受身系大部分: プロポーズされた/慰められた/許された/振られた一部
+- 複合動詞: 話し込んだ/喋りすぎた/着替えて出かけた(chain)
+- time-of-day: Xの朝/Xの夜/Xの昼(kanjiでも不通のdeep arc)
+- bare在不要求: 治った/具合悪かった/傷ついた/痒かった/冷え込んだ
+- 曖昧homophone恒久除外: こうえん(公園/講演)/しょてん(商店/書店)/はいた(履/吐/掃)/ふいた(拭/吹)/かった bare(買/勝)
+
 ## arc #1843-#1849 (2025-12-23): batch methodology確立 + life-domain comprehensive opening——**最新**
 
 **bools 1129(battery573 FULL GREEN)**。conversion lines ~3760。canonicalize median 0.36ms、p95 0.43msで性能維持。

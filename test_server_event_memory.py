@@ -29930,6 +29930,24 @@ game1850i_ok = all(game1850i_checks) and game1850i_guard_kyukyu and game1850i_gu
 print("game1850i_wave34_ok:", game1850i_ok)
 
 
+# game1850j: wave-35 — kids/care/plan-forms/calendar/driving/celebrations keys
+game1850j_inputs = [
+    "きのうPTAでた", "きのう遠足いった", "きのうランドセルかった",
+    "きのう老人ホームいった", "きのう面会いった", "きのう杖かった",
+    "あした歯科いくよてい", "あしたキャンプいくよてい", "あした選挙いくよてい", "あした墓参りいくよてい",
+    "きのうせつぶんだった", "きのうひなにんぎょうかざった", "きのう花見いった", "きのうたんざくかいた",
+    "きのう車かった", "きのう中古車かった", "きのうETCつかった",
+    "きのう誕生日会いった", "きのうかいてんいわいした", "きのういわってもらった",
+]
+game1850j_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850j_inputs]
+# plan-form systematic parity: Xいった destinations must also plan
+game1850j_guard_plan = "に行く予定" in srv.canonicalize_hh_event_input("あした旅行いくよてい")
+# kuruma-katta compound correctness: 中古車かった→中古車を買った correct full noun
+game1850j_guard_chuko = "中古車を買った" in srv.canonicalize_hh_event_input("きのうちゅうこしゃかった")
+game1850j_ok = all(game1850j_checks) and game1850j_guard_plan and game1850j_guard_chuko
+print("game1850j_wave35_ok:", game1850j_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

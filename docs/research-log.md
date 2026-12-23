@@ -18421,3 +18421,25 @@ plan spot 6/6、negative-plan protection 2/2、cancel mirror開通、battery563�
 
 ## Arc #1846: 年末年始seasonal detail wave (2025-12-23, in progress)
 大掃除detail(ガラスを拭いた/カーテンを洗った/家具を動かした/いらないものを捨てた/古本を売った/ポストに年賀状を入れた)、正月当日(初日の出を見た/お守りを買った/破魔矢を買った/七草粥を食べた)、帰省companion-play(いとこ/祖父/祖母/じいじ/ばあば+遊んだ)開通。uniform境界確認: 親戚と集まった(companion+集まるframe)、ふるさとに帰った(kanji両形不通——意外なuniform gap)、ふるさと納税した。
+
+## Arc #1847-#1849: purchase domain + かってきた/いってきた systematic waves (2025-12-23)
+
+### purchase domain開通 (#1847)
+scanで食料品purchase coverage **1/30**のmajor gap発見。batch生成で110 keys(肉魚野菜29/日用品15/衣料6/staples)。設計判断: `さけ`は鮭/酒真homophoneでecho mismatch riskのため除外。lexicon-form教訓: parserがカタカナ形要求する語(ジャガイモ/サツマイモ)はtargetを合わせる必要——漢字targetでreachability Trueでも実際は不通のケースあり。
+
+### 運用incident (negative resultとして記録)
+battery kill時にbashのみkillし子python fixture processを残存させたため、relaunched batteryとの**二重実行が共有MEMORY_PATH経由で状態を相互破壊**——100+gameの大規模false regression報告が発生。判別marker: log内に同一game keyの重複行。クリーン再実行でFULL GREEN確認しcode regressionでないことを確定。kill手順(子python確認)をmemory記録。
+
+### いってきた/かってきた系統waves (#1848-1849)
+高頻度casual formの系統的gapをbatch方法論で開通:
+- Xいってきた: 71 destinations(病院/お祭り/銀行/空港/塾/遠足…) + activity-form(ドライブ/ランニング/ウォーキング/ジョギング/ハイキング/キャンプ等14)
+- Xかってきた: 113 keys全数一発開通(めがね/薬/切符/雑誌…)——かった-keyのhh nounがbare conversionを持たないためaxis-5非発火、batchが最もクリーンに成功した事例
+- 帰るforms: うち/じっか+かえりました/かえった
+
+### methodology成熟まとめ
+本日の3 wave(plan-form 222 + purchase 110 + ittekita/kattekita 200+)で確立したbatch手順:
+1. 既存keysをregex抽出しsource-target pair構築
+2. 対象form(いくよてい/いってきた/かってきた)で全数probeしgap列挙
+3. kanji target reachabilityを全数検証し到達可能なもののみkey化
+4. iso全数検証→axis-5 post-form追加→fixture衝突静態解析→commit→battery
+この手順でregression到達ゼロを維持したまま1日500+keysの開通が可能になった。

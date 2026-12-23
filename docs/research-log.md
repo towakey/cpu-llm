@@ -17979,3 +17979,18 @@ cover conversionは実際の中間形をprobeで確認必須——当初`のり�
 
 ### scan飽和状態の記録
 全vein体系的scan(食事/交通/家事/健康/趣味/仕事/社交/季節/教育/技術/娱乐)の結果、新規parse失敗はほぼ全てuniform design boundary(両script None——copula形容詞frame/受益frame/複合clause等の深設計領域)かdocumented homophone恒久除外。conversion methodのsafe空間は実質的に飽和——残 frontierはuniform design arcs。
+
+### adverb-suru parse irregularity(documented residual、deep arc)
+がっかりした/ぐったりした/もやもやしたは両script Noneだが、うんざり/げんなり/わくわく等はparse——非一様。ぐったりはEVENT_QUANTITY_COREに登録されquantity stripが食う構造原因候補。がっかりはガッカリ(katakana)でparseするのにがっかり(hiragana)でNone——script-dependent parse irregularity。deep parse machinery(quantity strip/suru-adverb lexicon/script charset層)の multi-layer問題で conversion対象外——uniform design arc帰属。frequency moderate(がっかりしたは日常高頻度)だが修正はpin-denseなparse層のため defer。
+
+## #1796: money/shopping/social/illness/disaster waves(2025-12-23)
+
+scan saturation尾盤のdomain拡張。45 conversion lines。
+- money: レシート/残高/振り込み/貯金
+- shopping: Xでかった loop(ネット/アマゾン/フリマ/セール/通販/楽天——hh+kanji両方向、た/て形) + まとめ買い/返品
+- social: お見合い/婚活/合コン/街コン/たこパ + 合コンに行った keyed
+- illness: インフルエンザ/インフル/コロナにかかった/ワクチン/風邪をうつされた/体温を測った
+- disaster: 津波/地震があった/火事があった
+
+検証: iso1796 FULL GREEN(bools 2674、false 5=環境baseline完全一致)。
+uniform boundary確認: じしんがあった/ストレスがたまった等の`Xがあった/がたまった`frameは名詞に関わらず両script None——event-noun existential frameのuniform design arcとして記録。conversion対象外。

@@ -28582,6 +28582,15 @@ game1793_ok = all((game1793_sunobo, game1793_santa, game1793_tablet, game1793_ru
 assert isinstance(game1793_ok, bool)
 print("game1793_leisure_seasonal_ok:", game1793_ok)
 
+# #1796: money/shopping/social/illness/disaster waves
+game1796_amazon = srv.parse_event_write(srv.canonicalize_hh_event_input("あまぞんでかった")) == srv.parse_event_write("アマゾンで買った")
+game1796_omiai = srv.parse_event_write(srv.canonicalize_hh_event_input("おみあいをした")) == srv.parse_event_write("お見合いをした")
+game1796_wakuchin = srv.parse_event_write(srv.canonicalize_hh_event_input("わくちんをうった")) is not None
+game1796_tsunami = srv.parse_event_write(srv.canonicalize_hh_event_input("つなみがきた")) == srv.parse_event_write("津波が来た")
+game1796_ok = all((game1796_amazon, game1796_omiai, game1796_wakuchin, game1796_tsunami))
+assert isinstance(game1796_ok, bool)
+print("game1796_money_social_disaster_ok:", game1796_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30727,6 +30736,7 @@ result = {
     "game1790_household_clothing_ok": game1790_ok,
     "game1791_compound_collision_ok": game1791_ok,
     "game1793_leisure_seasonal_ok": game1793_ok,
+    "game1796_money_social_disaster_ok": game1796_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

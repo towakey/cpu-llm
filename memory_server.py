@@ -9050,6 +9050,18 @@ def canonicalize_hh_event_input(content):
     content = content.replace("がっかいいった", "学会に行った")
     content = content.replace("せいせきがあがった", "成績が上がった")
     content = content.replace("まんてんをとった", "満点を取った")
+
+    content = content.replace("ほてるを予約した", "ホテルを予約した")
+    content = content.replace("ネットカフェにとまった", "ネットカフェに泊まった")
+    content = content.replace("ネットカフェに泊まった", "ネットカフェに泊まった")
+    content = content.replace("ほてるをチェックアウトした", "ホテルをチェックアウトした")
+    content = content.replace("のなかで", "の中で")
+    content = content.replace("のまえで", "の前で")
+    content = content.replace("のまえに", "の前に")
+    content = content.replace("のちかくで", "の近くで")
+    content = content.replace("のうしろで", "の後ろで")
+    content = content.replace("のうえで", "の上で")
+    content = content.replace("のしたで", "の下で")
     return content
 
 

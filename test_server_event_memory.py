@@ -28896,6 +28896,18 @@ game1826_atode_pin = srv.parse_event_write("あとで映画を見る") is None  
 game1826_ok = all((game1826_nusumareta, game1826_denwa_natta, game1826_denwa_deta, game1826_mensetsu_ukatta, game1826_mensetsu_ochita, game1826_shiken, game1826_gakkai_deta, game1826_gakkai_itta, game1826_seiseki, game1826_manten, game1826_atode, game1826_atode_surface, game1826_atode_pin))
 print("game1826_postform_atode_ok:", game1826_ok)
 
+# game1827: hh locative-compound corruption closure (patch1827)
+game1827_nakade = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんしゃのなかでほんをよんだ")) == ("本", "昨日本を電車の中で読んだ")
+game1827_hoteru = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほてるをよやくした")) is not None
+game1827_netcafe = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうネットカフェにとまった")) is not None
+game1827_checkout = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほてるをチェックアウトした")) is not None
+game1827_chikaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうのちかくであった")) is not None
+game1827_ushiro = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういえのうしろであそんだ")) is not None
+game1827_ue = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやまのうえでねた")) is not None
+game1827_maeni = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとのまえにコーヒーをのんだ")) is not None
+game1827_ok = all((game1827_nakade, game1827_hoteru, game1827_netcafe, game1827_checkout, game1827_chikaku, game1827_ushiro, game1827_ue, game1827_maeni))
+print("game1827_locative_compound_ok:", game1827_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

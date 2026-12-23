@@ -28879,6 +28879,23 @@ game1825_kanchigai = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1825_ok = all((game1825_geka, game1825_ganka, game1825_hifuka, game1825_mimika, game1825_seikei, game1825_chingin, game1825_kyuuryou, game1825_omoshiro_pin, game1825_gaishoku, game1825_ichinichijuu, game1825_kanchigai))
 print("game1825_medical_salary_misc_ok:", game1825_ok)
 
+# game1826: post-form axis5 fixes + のあとで scramble corruption closure (patch1826)
+game1826_nusumareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぬすまれた")) is not None
+game1826_denwa_natta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんわがなった")) is not None
+game1826_denwa_deta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんわにでた")) is not None
+game1826_mensetsu_ukatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめんせつにうかった")) is not None
+game1826_mensetsu_ochita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめんせつにおちた")) is not None
+game1826_shiken = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしけんにうかった")) is not None
+game1826_gakkai_deta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっかいにでた")) is not None
+game1826_gakkai_itta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっかいにいった")) is not None
+game1826_seiseki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせいせきがあがった")) is not None
+game1826_manten = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまんてんをとった")) is not None
+game1826_atode = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいしゃのあとでごはんをたべた")) is not None
+game1826_atode_surface = "会社の後で" in (srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいしゃのあとでごはんをたべた")) or (None, ""))[1]
+game1826_atode_pin = srv.parse_event_write("あとで映画を見る") is None  # pin1504 unaffected
+game1826_ok = all((game1826_nusumareta, game1826_denwa_natta, game1826_denwa_deta, game1826_mensetsu_ukatta, game1826_mensetsu_ochita, game1826_shiken, game1826_gakkai_deta, game1826_gakkai_itta, game1826_seiseki, game1826_manten, game1826_atode, game1826_atode_surface, game1826_atode_pin))
+print("game1826_postform_atode_ok:", game1826_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

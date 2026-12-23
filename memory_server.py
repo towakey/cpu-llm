@@ -7695,7 +7695,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("れんらくした", "連絡した")
     content = content.replace("れんらくして", "連絡して")
     content = content.replace("へんじを", "返事を")
-    content = content.replace("でんわにでた", "電話に出た")
+    content = content.replace("電話にでた", "電話に出た")
     content = content.replace("でんわにでて", "電話に出て")
     content = content.replace("どうがつわ", "テレビ電話")
     content = content.replace("おんせんつわ", "音声通話")
@@ -9037,6 +9037,19 @@ def canonicalize_hh_event_input(content):
     content = content.replace("給料があがった", "給料が上がった")
     content = content.replace("がいしょくした", "外食した")
     content = content.replace("がいしょくをした", "外食をした")
+
+    content = content.replace("ぬすまれた", "盗まれた")
+    content = content.replace("しごとに行く", "仕事に行く")
+    content = content.replace("しごとをおわった", "仕事を終わった")
+    content = content.replace("電話がなった", "電話が鳴った")
+    content = content.replace("のあとで", "の後で")
+    content = content.replace("面接にうかった", "面接に受かった")
+    content = content.replace("面接におちた", "面接に落ちた")
+    content = content.replace("がっかいに出た", "学会に出た")
+    content = content.replace("がっかいにいった", "学会に行った")
+    content = content.replace("がっかいいった", "学会に行った")
+    content = content.replace("せいせきがあがった", "成績が上がった")
+    content = content.replace("まんてんをとった", "満点を取った")
     return content
 
 

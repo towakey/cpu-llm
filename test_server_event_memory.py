@@ -29435,6 +29435,24 @@ game1849l_shoten_guard = srv.canonicalize_hh_event_input("きのうしょてん�
 game1849l_ok = all(game1849l_checks) and game1849l_yasumi_guard and game1849l_kouen_guard and game1849l_shoten_guard
 print("game1849l_wave11_ok:", game1849l_ok)
 
+# game1849m: wave-12 — household/dining venues/chains/health + お寺 axis-5 repair
+game1849m_inputs = [
+    "きのうせいりせいとんした", "きのうしーつかえた", "きのうまくらかえた",
+    "きのうらーめんやいった", "きのうすしやいった", "きのうやきとりいった", "きのうばーいった",
+    "きのうまくどいった", "きのうまっくいった", "きのうけんたっきーかった", "きのうぴざとった",
+    "きのうぴざちゅうもんした", "きのううーばーいーつたのんだ",
+    "きのうがすといった", "きのうさいぜりやいった", "きのうきっさてんいった", "きのうふぁみれすいった", "きのういざかやいった",
+    "きのうすきやいった", "きのうよしのやいった", "きのうまつやいった", "きのうくらずしいった", "きのうはまずしいった",
+    "きのうすしろーいった", "きのうびっくりどんきーいった", "きのうじょなさんいった",
+    "きのうくびいたかった", "きのうかたこった", "きのうはれものできた", "きのうぬった",
+    "きのうおてらいった",
+]
+game1849m_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849m_inputs]
+# strengthening-exclusion guard: 治った object-insertion must stay excluded
+game1849m_naotta_guard = srv.canonicalize_hh_event_input("きのうなおった") == "きのうなおった"
+game1849m_ok = all(game1849m_checks) and game1849m_naotta_guard
+print("game1849m_wave12_ok:", game1849m_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

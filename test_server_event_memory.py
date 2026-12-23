@@ -29536,6 +29536,25 @@ game1849s_intransitive_guard = game1849s_train is not None and "止まった" in
 game1849s_ok = all(game1849s_checks) and game1849s_intransitive_guard
 print("game1849s_wave18_ok:", game1849s_ok)
 
+# game1849t: wave-19 — school/shopping/gaming/beauty/pet/cooking registers
+game1849t_inputs = [
+    "きのう百点とれた", "きのうひゃくてんとれた", "きのう満点とれた", "きのう赤点とった", "きのうがっきゅうかいあった",
+    "きのうポイントつかった", "きのうタイムセールいった", "きのう福袋かった", "きのう初売りいった", "きのうバーゲンいった", "きのうセールいった",
+    "きのうレベルあがった", "きのうレアでた", "きのうSSRでた", "きのうアイテムげっとした", "きのうくえすとくりあした", "きのうイベントさんかした", "きのうらんくました",
+    "きのう美容院いった", "きのう床屋いった", "きのうまえがみきった", "きのうからーした", "きのうしらがぞめた", "きのう眉毛そった", "きのうまつぱした", "きのうエステいった",
+    "きのうひにんした", "きのうトリミングいった", "きのう散歩いった", "きのうさんぽいった", "きのうドッグランいった", "きのう保護猫ひきとった",
+    "きのうむした", "きのうやさいいためた",
+]
+game1849t_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849t_inputs]
+# homophone doctrine guards: 腰を痛めた must not become 炒めた; 写真とれた unaffected by 百点 key
+game1849t_itameta_guard = "炒め" not in srv.canonicalize_hh_event_input("きのうこしいためた")
+game1849t_toreta_guard = "百点" not in srv.canonicalize_hh_event_input("きのうしゃしんとれた")
+# intransitive truthfulness: レベルあがった stays intransitive
+game1849t_level = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうレベルあがった"))
+game1849t_intransitive_guard = game1849t_level is not None and "上がった" in str(game1849t_level)
+game1849t_ok = all(game1849t_checks) and game1849t_itameta_guard and game1849t_toreta_guard and game1849t_intransitive_guard
+print("game1849t_wave19_ok:", game1849t_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

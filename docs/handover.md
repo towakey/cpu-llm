@@ -1882,3 +1882,34 @@ Uniform boundaries reconfirmed as correct design: time-of-day fusion (昨日の�
 2. conversion scopeの飽和は確定——残りmissは全てkanji不通のuniform deep boundary(duration-cost/hearsay/habitual/freq-adverb/superlative/causative-passive)。これらはparser深層arcでありconversionで開かない
 3. battery環境artifact注意: 12/23前後はcurrent_week/range_date/suruf_timeが年末・週境界でfalseになる environmental artifact(timewaと同class)。regressionと混同しないこと——両battery logの値完全一致で判定可能
 4. issue #13はtowakey返信待ち継続
+
+## arc #1843-#1849 (2025-12-23): batch methodology確立 + life-domain comprehensive opening——**最新**
+
+**bools 1129(battery573 FULL GREEN)**。conversion lines ~3760。canonicalize median 0.36ms、p95 0.43msで性能維持。
+
+**重要: このarcで作業方法が根本変化**。vein scan(20-40件probe)→miss漢字reachability検証→keys生成(pre+post-form pair)→iso全数検証→fixture→commit→batteryのサイクルが定型化し、**1日900+keys開通/regression到達ゼロ**を達成。全life veinでevent-write空間はほぼ飽和——残missはuniform design boundary(両script None)かhomophone恒久除外のみ。
+
+**確立した最重要rule(post-conversion keying / axis-5対応)**:
+- hh動詞形をsearch stringとするkeyは**全てdead**——generic verb変換(いかない→行かない等)が上流で先に発火するため
+- keyは必ず**中間形ペア**で書く: pre-form(がすだいはらった)+post-form(がすだい払った)。probeは`repr(srv.canonicalize_hh_event_input(input))`で中間形を確認してから
+- このrule無しに生成したkeyはiso検証で必ず落ちるので、検証自体が教えてくれる
+
+**verb-homophone noun-keyed解決rule(新規・memory high-confidence)**:
+- 動詞homophone(かった=買/勝、きた=着/来)はnoun-keyed collocationで意味が一意確定する場合のみ変換可能: じゃんけんかった→勝った(買ったnonsense)、コートきた→着た(来たnonsense)、めがねかけた→眼鏡をかけた
+- nounが両義を許す場合(たいやかえた/おむつかえた/きんぎょかえた——買/替/変や飼/買/変3-way)は**頻度支配的でも恒久除外**——echo-mismatch lieになるため
+- 名詞homophone自体(こうえん=公園/講演、さけ=鮭/酒)も除外。非変換guardをfixtureに入れること
+
+**開通したvein(全てsystematic scan+全数検証)**: family/commute/work(passive含む)/school/medical/pets/hobby/leisure/ceremony/errands/finance/kitchen/relationship/health detail/emotion/digital/winter/disaster/routines/polite register/compounds/chatta register。正月composite event入力16/16開通。
+
+**corruption repair(write-ack lying class)**: むねや消した(胸焼け)、やすみました→休みだったました(prefix keyのました形破壊——axis-13 post-form repair)
+
+**uniform design gaps確定(conversion不可・正しい正直reject)**: 座った系全般/凍った・冷え込んだ・喉渇れた(intransitive frame)/擦った・ぶつかった・跳ねられた(accident frame)/試験に落ちた/bare動詞(落とした・拾った・奢った——object要求)/multi-event chain(掃除して洗濯した)/忘れちゃった・落としちゃった系一部
+
+**作業中のincident(次session必読)**:
+- **pre-existing homophone-lying conversion発見**: line 6663-66 #1801由来の`かっちゃった→買った`/`いっちゃった→行った`は勝/言のreadingを破壊するlying class。game1801 fixtureはparse非Noneのみassertでreading非検証だったため残存。wave-5で作った`game1849g_kacchatta_excluded`(中立性guard)とgame1801が**直接矛盾**——battery574はgame1849g False報告予定だがこれはfixture矛盾でcode regressionではない。修正plan: homophone-lying conversion除去+game1801 fixture pin migration(neutrality guard化)。のんじゃった/ねちゃったはunambiguous+weakeningのため保持
+- **運用違反再発**: さつまいも事件と同じ「assert失敗なのにcommit通過」——spot-checkとcommitを`&&`chainせずnewlineで繋いだため。**今後spot-check→commitは必ず`&&`で繋ぐこと**
+
+**残frontier**:
+- positive correction supersede(pin-dense deep arc)
+- query側の新規開通domain roundtrip検証はconversion canonicalize経由で自動的に開通する構造——個別対応不要を確認済み
+- scanは完全にlong-tail。次の高効率frontierはuniform verb-frame gap(座った/落ちた等)のparser層対応だが、これはconversionではなくparse_event_write本体のdeep arc

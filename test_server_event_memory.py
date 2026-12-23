@@ -29761,6 +29761,32 @@ game1850b_guard_clean = _t3 is not None and _t3[0] == "ダイソー"
 game1850b_ok = all(game1850b_checks) and game1850b_guard_juuden and game1850b_guard_soft and game1850b_guard_genuine and game1850b_guard_intransitive and game1850b_guard_clean
 print("game1850b_wave27_ok:", game1850b_ok)
 
+# game1850c: wave-28 dining-chain/car/xmas/fashion/hobby/yearend/errands2 batch
+game1850c_inputs = [
+    "きのうサイゼいった", "きのうデニーズいった", "きのう牛丼屋いった", "きのう二郎いった", "きのう焼き鳥屋いった",
+    "きのうワイパーかえた", "きのう料金所とおった",
+    "きのうオーナメントかざった", "きのうおーなめんとかざった",
+    "きのうニットかった", "きのう帽子かった", "きのうぼうしかった", "きのう財布かった", "きのう手袋かった", "きのうマフラーかった",
+    "きのうにものつくった",
+    "きのうがんぷらつくった", "きのうフィギュアかった", "きのうシールはった", "きのう切手かった", "きのうDVDかった", "きのう展覧会いった", "きのう骨董市いった",
+    "きのうねんまつちょうせいした", "きのうがんたんだった", "きのうねんがじょうきた", "きのう新年会いった", "きのう門松かざった",
+    "きのう郵便局いった", "きのうえーてぃーえむいった", "きのう公民館いった", "きのうFAXおくった",
+]
+game1850c_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850c_inputs]
+# END-PLACEMENT intermediate-form keys: かざった→飾った upstream — canon outputs use intermediate forms correctly
+game1850b_endplacement_guard = "オーナメントを飾った" in srv.canonicalize_hh_event_input("きのうオーナメントかざった")
+# intransitive truthfulness: 年賀状が届いた stays intransitive
+game1850c_guard_intransitive = "届いた" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねんがじょうきた")))
+# negative collision guard: ぼうしなかった no かった fire
+game1850c_guard_negative = "買っ" not in srv.canonicalize_hh_event_input("きのうぼうしなかった")
+# 切って homophone guard: かみきって (cut) unaffected
+game1850c_guard_kitte = "買っ" not in srv.canonicalize_hh_event_input("きのうかみきってあそんだ")
+# parse cleanliness: chain store nouns intact
+_t4 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうサイゼいった"))
+game1850c_guard_clean = _t4 is not None and _t4[0] == "サイゼ"
+game1850c_ok = all(game1850c_checks) and game1850b_endplacement_guard and game1850c_guard_intransitive and game1850c_guard_negative and game1850c_guard_kitte and game1850c_guard_clean
+print("game1850c_wave28_ok:", game1850c_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

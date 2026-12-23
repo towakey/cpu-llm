@@ -29129,6 +29129,20 @@ game1844_fuyufuku = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1844_ok = all((game1844_harahara, game1844_shiowatta, game1844_dekatta, game1844_dekatta_neg, game1844_kamitokashita, game1844_toaketa, game1844_santa, game1844_sunobo, game1844_yukigassen, game1844_hanatsumatta, game1844_ashitsutta, game1844_hasshin, game1844_fuyufuku))
 print("game1844_winter_household_ok:", game1844_ok)
 
+# game1845: plan-form coverage wave + cancel symmetry
+game1845_plan_matsuri = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたおまつりいくよてい")) is not None
+game1845_plan_ryokou = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたりょこういくよてい")) is not None
+game1845_plan_dousoukai = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたどうそうかいいくよてい")) is not None
+game1845_plan_keiba = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたけいばいくよてい")) is not None
+game1845_plan_zoo = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたどうぶつえんいくよてい")) is not None
+game1845_plan_gym = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたじむいくよてい")) is not None
+game1845_negplan_protected = "行かない予定" in srv.canonicalize_hh_event_input("おまつりいかないよてい")
+game1845_negplan_protected2 = "行かない予定" in srv.canonicalize_hh_event_input("りょこういかないよてい")
+game1845_cancel_mirror = "お祭り行かない" in srv.canonicalize_hh_event_input("やっぱりおまつりいかない")
+game1845_cancel_mirror2 = "旅行行かない" in srv.canonicalize_hh_event_input("やっぱりりょこういかない")
+game1845_ok = all((game1845_plan_matsuri, game1845_plan_ryokou, game1845_plan_dousoukai, game1845_plan_keiba, game1845_plan_zoo, game1845_plan_gym, game1845_negplan_protected, game1845_negplan_protected2, game1845_cancel_mirror, game1845_cancel_mirror2))
+print("game1845_planform_wave_ok:", game1845_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

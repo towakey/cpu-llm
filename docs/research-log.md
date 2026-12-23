@@ -18572,3 +18572,32 @@ cooking 30/30完全飽和。composite mass 40/40。conversion空間は実質完�
 
 ### battery体制
 battery580-587 FULL GREEN 7連続(false zero)——hygiene改善以後の体制が完全安定。真regressionのみがfalseとして現れる状態を維持。
+
+## waves 18-25 (2025-12-23) — corruption class体系化 + mass acceptance 98% + END-PLACEMENT regression捕捉
+
+### 新corruption class確立(全て実害検出→根治)
+1. **cross-boundary character-eating**: bare conversionの検索文字列末尾が後続動詞の先頭母音と一致するとき境界をまたいで文字を食う(あみど+あらった→あみドアらった)。動詞が破壊されるためpost-form repair不可能——bare conversion除去+collocate key化のみが解。repairable compound-internal class(アップデート/フロント)とは区別
+2. **short bare noun conversion(2-4文字)は系統的に危険**: どあ(網戸)/どうが(ぶどうがX全系corruption)/じょうし(登場・乗車 corruption)の3件確認。**新規bare hh conversionは原則禁止、collocate/particle-keyed必須**のdoctrine確立・memory記録
+3. **companion-steal repair pattern**: そふとどりんく→祖父とどりんく飲んだ——既存の祖父とX→ソフトX repair pattern(line 8483-8486)に倣い根治。genuine 祖父とおちゃのんだ無傷
+4. **orphan fragment**: てにもつ→て荷物(にもつ→荷物が手荷物内発火)——て荷物→手荷物 repair+conversion keys
+
+### verb-homophone noun-keyed resolution拡張
+同一音の反対読みがnoun-keyedで正しく分枝するshowcase確立: サンタきた→サンタが来た vs サンタのふくきた→服を着た / フルートふいた→吹いた(拭排除) / 雪ふった→降った(振排除) / ダウンきた→着た vs 静電気きた→来た(wave-25)。**negative result正直記録**: bare いためた→炒めた追加後、腰を痛めた collisionに気づき自己除去——曖昧verb homophoneのbare conversionは恒久除外
+
+### parse cleanliness probing doctrine確立(最重要methodology更新)
+**conversion keyのtargetはnon-Noneだけでなくparse出力のnoun integrityをprobeせよ**——授業参観に行ったがnon-Noneだが('授業参','昨日授業参を観に行った')にfragment化するwrite-ack lying変種を発見。bare noun+行った形は clean parseすることが多い。fixture guardはnoun presence in parse outputをassert必須。memory記録(high confidence)
+
+### battery-edit violation 5度目(正直記録)
+wave-21 retarget fixをbattery592稼働中にmainへ適用→battery592のgame1849v falseはmixed-state artifact。pin機構は正しくfragmentation bugを捕捉していた——battery593 clean FULL GREENで解消確認。運用rule再確認: battery稼働中はmemory_server.py/test files編集禁止
+
+### END-PLACEMENT regression捕捉(wave-25)
+battery595がgame1849c false検出: wave-23のじょうし除去で「じょうしほめられた」がdead化——upstream「ほめられた→褒められた」が先発火しkey不マッチ。中間形key(じょうし褒められた→上司に褒められた)で根治。**conversion keyは必ずrepr(canonicalize(input))で中間形をprobeしてから設計せよ**の教訓再確認
+
+### milestone
+- **mass acceptance 55/56 (98%)** cross-register realistic inputs——唯一の失敗はuniform existential boundary(正直rejection)
+- 正月coverage 34/34、christmas-eve 30/30——両シーズンtarget完備
+- conversion key ~4700規模でcanonicalize median 0.35ms p95 0.78ms——CPU実用性維持
+- battery580-591 FULL GREEN 10連続、battery592 contamination説明済、battery593-594 clean復帰
+
+### wave-25内容(78 keys)
+症状detail(咳/熱/鼻水/ずつう/ふくつう——kanji入力すら不通だった実用穴)、winter-life(こたつ/カイロ/ダウン/マフラー)、finance(交通費/経費/投資/株)、supermarket ingredient(卵/牛乳/パン/米/味噌等14品+かった)、transport(指定席/レンタカー)、creative(イラスト/水彩画——描/書 noun-keyed分枝)、social event(食事会/パーティー/謝恩会/ランチ会/お茶会+いった)。corruption closure: ひやけどめ→ひ火傷め、ひやけした→ひや消した(post-form repair)

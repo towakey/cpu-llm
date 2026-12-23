@@ -18534,3 +18534,14 @@ digital/money/relationship。money audit 20/29→28/29級。残missは全てunif
 
 ### performance
 canonicalize median 0.463ms(keys ~3940)——key追加は線形だがCPU実用性に影響なし。
+
+## wave-10 (2026-12-23) — 真FULL GREEN + childcare/errands
+
+### battery580: 1133 bools false zero — 初の真FULL GREEN
+game717 date-dynamic化とgame797 assert校正でenvironmental noise除去完了。今後のfalseは全て真regression。conversion層(~3965 keys)拡張の安全監視体制が完備。
+
+### テスト会った corruption
+あった→会った conversionがexistential `てすとあった`をcorrupt。調査で collision は katakana無変換名詞+あったにnarrowと判明(漢字変換される名詞はconversion chainで保護)。post-form repair keyで根治。
+
+### saturation matrix
+sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、childcare 23/29。残はuniform boundary(受身/複合動詞/time-of-day/chain)のみで、conversion methodの開拓空間はほぼ枯渇——次frontierはparser層のuniform boundary arcs。

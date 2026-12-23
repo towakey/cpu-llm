@@ -29594,6 +29594,25 @@ game1849v_axis5_guard = game1849v_jugyo is not None and "授業参観" in str(ga
 game1849v_ok = all(game1849v_checks) and game1849v_kusa_guard and game1849v_axis5_guard
 print("game1849v_wave21_ok:", game1849v_ok)
 
+# game1849w: wave-22 — car/digital/routine/nightout/xmas/cleaning + doa corruption fix
+game1849w_inputs = [
+    "きのうスタンドいった", "きのう洗車機いれた", "きのう車検いった", "きのうしゃけんいった", "きのうオイルかえた", "きのうバッテリーあがった", "きのうJAFよんだ", "きのうレッカーよんだ",
+    "きのうDMおくった", "きのうメッセージおくった", "きのうめっせーじおくった", "きのうアカウントつくった",
+    "きのう朝風呂はいった", "きのう髪とかした", "きのうドライヤーつかった", "きのうかみせっとした", "きのうせんがんした",
+    "きのう飲みいった", "きのうのみいった", "きのうスナックいった", "きのう歌いまくった",
+    "きのうくりすますぱーてぃーした", "きのうクリスマスパーティーした",
+    "きのう窓ふいた", "きのうまどふいた", "きのう床ふいた", "きのう電球とりかえた", "きのう要らないものすてた", "きのういらないものすてた", "きのう断捨離した",
+    "きのうあみどあらった", "きのうどああけた", "きのうどあしめた",
+]
+game1849w_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849w_inputs]
+# どあ corruption guard: あみどあらった must NOT corrupt to あみドアらった (cross-boundary character-eating collision)
+game1849w_amido_c = srv.canonicalize_hh_event_input("きのうあみどあらった")
+game1849w_amido_guard = "ドア" not in game1849w_amido_c and "網戸" in game1849w_amido_c
+# door collocates intact after bare-removal
+game1849w_door_guard = "ドア開けた" in srv.canonicalize_hh_event_input("きのうどああけた")
+game1849w_ok = all(game1849w_checks) and game1849w_amido_guard and game1849w_door_guard
+print("game1849w_wave22_ok:", game1849w_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

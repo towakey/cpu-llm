@@ -29029,6 +29029,23 @@ game1823_ok = all((
 ))
 print("game1823_household_errand_ok:", game1823_ok)
 
+# game1824: workplace/decision conversions (#1824)
+g1824_massugu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまっすぐかえった")) is not None
+g1824_isshoukenmei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういっしょうけんめいはたらいた")) is not None
+g1824_goukaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうごうかくがきまった")) is not None
+g1824_naitei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうないていがでた")) is not None
+g1824_nanika_mieta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなにかがみえた")) is not None
+g1824_joshi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじょうしとうちあわせした")) is not None
+g1824_douryou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどうりょうとらんちした")) is not None
+g1824_doryo_tasuke = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどうりょうにたすけられた")) is not None
+g1824_buka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかにしごとをおしえた")) is not None
+g1824_namahousou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなまはいそうをみた")) is not None
+game1824_ok = all((
+    g1824_massugu, g1824_isshoukenmei, g1824_goukaku, g1824_naitei, g1824_nanika_mieta,
+    g1824_joshi, g1824_douryou, g1824_doryo_tasuke, g1824_buka, g1824_namahousou,
+))
+print("game1824_workplace_decision_ok:", game1824_ok)
+
 
 
 
@@ -31206,6 +31223,7 @@ result = {
     "game1821_city_place_time_ok": game1821_ok,
     "game1822_benefit_injury_finance_ok": game1822_ok,
     "game1823_household_errand_ok": game1823_ok,
+    "game1824_workplace_decision_ok": game1824_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

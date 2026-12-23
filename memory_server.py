@@ -9005,6 +9005,25 @@ def canonicalize_hh_event_input(content):
     content = content.replace("たくはいびんがとどいた", "宅配便が届いた")
     content = content.replace("なかなかねむれなかった", "なかなか眠れなかった")
     content = content.replace("ホテルにとまった", "ホテルに泊まった")
+    # #1824 workplace/decision/media conversions
+    content = content.replace("まっすぐかえった", "まっすぐ帰った")
+    content = content.replace("いっしょうけんめいはたらいた", "一生懸命働いた")
+    content = content.replace("いっしょうけんめいべんきょうした", "一生懸命勉強した")
+    content = content.replace("ごうかくがきまった", "合格が決まった")
+    content = content.replace("ないていがでた", "内定が出た")
+    content = content.replace("ふかくがきまった", "不合格が決まった")
+    content = content.replace("なにかがみえた", "何かが見えた")
+    content = content.replace("なにもみえなかった", "何も見えなかった")
+    content = content.replace("なまはいそうをみた", "生放送を見た")
+    content = content.replace("なまはいそうを見た", "生放送を見た")
+    content = content.replace("どうがはいしんをみた", "動画配信を見た")
+    content = content.replace("動画はいしんをみた", "動画配信を見た")
+    content = content.replace("じょうし", "上司")
+    content = content.replace("どうりょう", "同僚")
+    content = content.replace("ぶかに", "部下に")
+    content = content.replace("ぶかを", "部下を")
+    content = content.replace("同僚にたすけられた", "同僚に助けられた")
+    content = content.replace("上司にたすけられた", "上司に助けられた")
     return content
 
 

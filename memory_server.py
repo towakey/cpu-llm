@@ -9072,6 +9072,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("しごとがあった", "仕事があった")
     content = content.replace("れんしゅうがあった", "練習があった")
     content = content.replace("練習があった", "練習があった")
+
+    content = content.replace("バッテリーがきれた", "バッテリーが切れた")
+    content = content.replace("冷蔵庫にいれた", "冷蔵庫に入れた")
+    content = content.replace("れいぞうこにいれた", "冷蔵庫に入れた")
+    content = content.replace("風邪をひいた", "風邪を引いた")
+    content = content.replace("やまのうえで", "山の上で")
+    content = content.replace("やまの上で", "山の上で")
+    content = content.replace("つうがくした", "通学した")
+    content = content.replace("よるおそくかえった", "夜遅く帰った")
+    content = content.replace("よるおそく帰った", "夜遅く帰った")
+    content = content.replace("どきゅめんたりー", "ドキュメンタリー")
     return content
 
 

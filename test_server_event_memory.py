@@ -18283,7 +18283,7 @@ assert isinstance(game1732_ok, bool)
 print("game1732_bare_positive_correction_ok:", game1732_ok)
 game1734_yorokon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよろこんだ")) == ("喜び", "昨日喜んだ")
 game1734_dekake = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたでかけるよてい")) == ("出かけ", "明日出かける予定")
-game1734_kaze = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぜひいた")) == ("風邪", "昨日風邪をひいた")
+game1734_kaze = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぜひいた")) == ("風邪", "昨日風邪を引いた")  # pin migration: 引いた orthography improvement
 game1734_ok = all((game1734_yorokon, game1734_dekake, game1734_kaze))
 assert isinstance(game1734_ok, bool)
 print("game1734_emotion_movement_cold_ok:", game1734_ok)
@@ -28916,6 +28916,17 @@ game1828_renshuu = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1828_awanakatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにあわなかった")) is not None
 game1828_ok = all((game1828_ekimae_companion, game1828_shigoto_maeni, game1828_shigoto_atta, game1828_renshuu, game1828_awanakatta))
 print("game1828_postform_existential_ok:", game1828_ok)
+
+# game1829: battery/documentary/tsugaku/reizouko misc conversions (patch1829)
+game1829_battery = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばってりーがきれた")) is not None
+game1829_kaze = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぜをひいた")) == ("風邪", "昨日風邪を引いた")
+game1829_docu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどきゅめんたりーをみた")) is not None
+game1829_tsugaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつうがくした")) is not None
+game1829_yoruosoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよるおそくかえった")) is not None
+game1829_reizouko = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれいぞうこにいれた")) is not None
+game1829_yamaue = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやまのうえでねた")) is not None
+game1829_ok = all((game1829_battery, game1829_kaze, game1829_docu, game1829_tsugaku, game1829_yoruosoku, game1829_reizouko, game1829_yamaue))
+print("game1829_misc_conversions_ok:", game1829_ok)
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

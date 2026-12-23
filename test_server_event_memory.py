@@ -29216,6 +29216,22 @@ game1849b_akubi = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1849b_ok = all((game1849b_honya_plan, game1849b_panya_plan, game1849b_honya_ittekita, game1849b_kissaten_ittekita, game1849b_utouto, game1849b_yonaka, game1849b_akubi))
 print("game1849b_shop_sleep_ok:", game1849b_ok)
 
+# game1849c: family/commute/work/school/medical additions
+game1849c_otouto = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおとうとけっこんした")) is not None
+game1849c_hometa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこどもほめた")) is not None
+game1849c_zangyou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうざんぎょうつらかった")) is not None
+game1849c_norikae = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのりかえまちがえた")) is not None
+game1849c_mensetsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうめんせつうかった")) is not None
+game1849c_naitei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうないていもらった")) is not None
+game1849c_joushi_home = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじょうしほめられた")) is not None
+game1849c_test_ukatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてすとうかった")) is not None
+game1849c_report = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれぽーとだした")) is not None
+game1849c_chi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうちぬいた")) is not None
+game1849c_rentogen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれんとげんとった")) is not None
+game1849c_omimai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおみまいいった")) is not None
+game1849c_ok = all((game1849c_otouto, game1849c_hometa, game1849c_zangyou, game1849c_norikae, game1849c_mensetsu, game1849c_naitei, game1849c_joushi_home, game1849c_test_ukatta, game1849c_report, game1849c_chi, game1849c_rentogen, game1849c_omimai))
+print("game1849c_lifedomain_ok:", game1849c_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

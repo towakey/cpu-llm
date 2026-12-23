@@ -29575,6 +29575,25 @@ game1849u_intransitive_guard = (game1849u_koware is not None and "壊れた" in 
 game1849u_ok = all(game1849u_checks) and game1849u_front_guard and game1849u_furo_guard and game1849u_intransitive_guard
 print("game1849u_wave20_ok:", game1849u_ok)
 
+# game1849v: wave-21 — entertainment/sports/winter/ceremony/errands/hobby2/kids registers
+game1849v_inputs = [
+    "きのう寄席いった", "きのう展覧会いった", "きのう個展いった", "きのう科学館いった", "きのうプラネタリウムいった",
+    "きのうスイミングいった", "きのうジムいった", "きのうヨガいった", "きのうピラティスいった", "きのうダンスいった", "きのうバレエいった", "きのう空手いった", "きのうからていった", "きのう柔道いった", "きのう剣道いった", "きのう弓道いった", "きのう合気道いった", "きのうボクシングいった",
+    "きのうスキーいった", "きのうすきーいった", "きのうスケートいった", "きのうゲレンデいった", "きのうとうけつした", "きのうスタッドレスかえた", "きのうタイヤかえた",
+    "きのう披露宴いった", "きのう二次会いった", "きのう告別式いった", "きのうお通夜いった", "きのう法事いった", "きのうお墓参りいった", "きのう七五三いった", "きのう同窓会いった",
+    "きのう銀行いった", "きのうぎんこういった", "きのうATMいった", "きのう戸籍とった", "きのう印鑑証明とった",
+    "きのう本かりた", "きのう書店いった", "きのう文庫かった", "きのう電子書籍かった", "きのうDVDかりた",
+    "きのうお迎えいった", "きのう参観日いった", "きのう授業参観いった", "きのうじゅぎょうさんかんいった", "きのうPTAいった", "きのう保護者会いった", "きのう入園式いった", "きのう卒園式いった",
+]
+game1849v_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849v_inputs]
+# doctrine guards: 草刈り unaffected by 借りた keys; 腰を痛めた unaffected
+game1849v_kusa_guard = "借り" not in srv.canonicalize_hh_event_input("きのうくさかりた")
+# axis-5 post-form: 授業さんかんいった composite conversion
+game1849v_jugyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじゅぎょうさんかんいった"))
+game1849v_axis5_guard = game1849v_jugyo is not None and "授業参観" in str(game1849v_jugyo)
+game1849v_ok = all(game1849v_checks) and game1849v_kusa_guard and game1849v_axis5_guard
+print("game1849v_wave21_ok:", game1849v_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

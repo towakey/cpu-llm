@@ -9062,6 +9062,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("のうしろで", "の後ろで")
     content = content.replace("のうえで", "の上で")
     content = content.replace("のしたで", "の下で")
+
+    content = content.replace("えきの前で", "駅の前で")
+    content = content.replace("えきの前に", "駅の前に")
+    content = content.replace("しごとの前に", "仕事の前に")
+    content = content.replace("しごとの前で", "仕事の前で")
+    content = content.replace("友達にあわなかった", "友達に会わなかった")
+    content = content.replace("ともだちにあわなかった", "友達に会わなかった")
+    content = content.replace("しごとがあった", "仕事があった")
+    content = content.replace("れんしゅうがあった", "練習があった")
+    content = content.replace("練習があった", "練習があった")
     return content
 
 

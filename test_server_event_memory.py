@@ -28908,6 +28908,15 @@ game1827_maeni = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1827_ok = all((game1827_nakade, game1827_hoteru, game1827_netcafe, game1827_checkout, game1827_chikaku, game1827_ushiro, game1827_ue, game1827_maeni))
 print("game1827_locative_compound_ok:", game1827_ok)
 
+# game1828: eki-mae/shigoto post-form + existential + awanakatta (patch1828)
+game1828_ekimae_companion = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえきのまえでともだちとあった")) == ("友達", "昨日駅の前で友達に会った")
+game1828_shigoto_maeni = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとのまえにコーヒーをのんだ")) is not None
+game1828_shigoto_atta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとがあった")) is not None
+game1828_renshuu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれんしゅうがあった")) is not None
+game1828_awanakatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにあわなかった")) is not None
+game1828_ok = all((game1828_ekimae_companion, game1828_shigoto_maeni, game1828_shigoto_atta, game1828_renshuu, game1828_awanakatta))
+print("game1828_postform_existential_ok:", game1828_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

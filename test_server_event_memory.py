@@ -29112,6 +29112,23 @@ game1843_obon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう
 game1843_ok = all((game1843_manin, game1843_nechigae, game1843_suica, game1843_nitto, game1843_boots, game1843_muffler, game1843_tebukuro, game1843_zoo, game1843_aquarium, game1843_yuenchi, game1843_museum, game1843_hige, game1843_nenga, game1843_atm, game1843_furikomi, game1843_kariru, game1843_app, game1843_kagi, game1843_sumaho_ware, game1843_cop, game1843_konshinkai, game1843_kekkon, game1843_obon))
 print("game1843_transportfashion_ok:", game1843_ok)
 
+# game1844: patch1844 winter/health/household/xmas keys
+game1844_harahara = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはらはらした")) is not None
+game1844_shiowatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうべんきょうしおわった")) is not None
+game1844_dekatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえきでかった")) is not None
+game1844_dekatta_neg = "で買った" not in srv.canonicalize_hh_event_input("きのうみせでかわなかった")
+game1844_kamitokashita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかみとかした")) is not None
+game1844_toaketa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとあけた")) is not None
+game1844_santa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさんたきた")) is not None
+game1844_sunobo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすのぼいった")) is not None
+game1844_yukigassen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆきがっせんした")) is not None
+game1844_hanatsumatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはなつまった")) is not None
+game1844_ashitsutta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあしつった")) is not None
+game1844_hasshin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはっしんできた")) is not None
+game1844_fuyufuku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふゆふくしまえた")) is not None
+game1844_ok = all((game1844_harahara, game1844_shiowatta, game1844_dekatta, game1844_dekatta_neg, game1844_kamitokashita, game1844_toaketa, game1844_santa, game1844_sunobo, game1844_yukigassen, game1844_hanatsumatta, game1844_ashitsutta, game1844_hasshin, game1844_fuyufuku))
+print("game1844_winter_household_ok:", game1844_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

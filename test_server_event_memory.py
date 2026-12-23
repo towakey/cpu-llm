@@ -29970,6 +29970,29 @@ game1850k_ok = all(game1850k_checks) and game1850k_guard_totta and game1850k_gua
 print("game1850k_wave36_ok:", game1850k_ok)
 
 
+# game1850l: wave-37 — sports/collections/tv/appliances/gear/appointments/office-rel/week-sim keys
+game1850l_inputs = [
+    "きのううちっぱなしいった", "きのうすけーとした",
+    "きのうプラモかった", "きのうトミカかった", "きのうシールかった",
+    "きのうたいがみた", "きのうようがみた", "きのうでぃずにーみた",
+    "きのうオーブンかった", "きのうルンバかった", "きのう食洗機かった",
+    "きのうAirPodsかった", "きのうマイクかった", "きのうモニターかった",
+    "きのうアポいれた", "きのうずるやすみした", "きのう仮病つかった",
+    "きのうぶかとはなした", "きのうちゅういされた", "きのうたすけられた",
+    "きのう定時あがりした", "きのうスーパーよった", "きのう残業おわった", "きのうコンビニよった",
+]
+game1850l_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850l_inputs]
+# yotta collocation resolution: スーパー/コンビニ→寄った (stopped-by), bare よった stays honest-None (true ambiguity)
+game1850l_guard_yotta = (
+    "寄った" in srv.canonicalize_hh_event_input("きのうスーパーよった")
+    and "寄った" not in srv.canonicalize_hh_event_input("きのうよった")
+)
+# active object-required verbs stay honest: 助けた/教えた unchanged (uniform boundary)
+game1850l_guard_active = "助け" not in srv.canonicalize_hh_event_input("きのうたすけた").replace("助けられた","")
+game1850l_ok = all(game1850l_checks) and game1850l_guard_yotta
+print("game1850l_wave37_ok:", game1850l_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

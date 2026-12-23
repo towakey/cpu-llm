@@ -28710,6 +28710,28 @@ game1809_ok = all((game1809_puresute, game1809_ageru_safe, game1809_karaage_age,
 assert isinstance(game1809_ok, bool)
 print("game1809_domain_wave_ok:", game1809_ok)
 
+# #1810: plan-form companion/routine + immediate-plan + vehicle/device/money/emotion conversions
+game1810_yasumu = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたやすむよてい")) == ("休み", "明日休む予定")
+game1810_au = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたともだちとあうよてい")) == ("友達", "明日友達に会う予定")
+game1810_hataraku = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたはたらくよてい")) == ("働き", "明日働く予定")
+game1810_neru = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたねるよてい")) == ("寝", "明日寝る予定")
+game1810_ofuro = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたおふろにはいるよてい")) == ("お風呂", "明日お風呂に入る予定")
+game1810_ashta_yasumi = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたやすみ")) == ("休み", "明日休み")
+game1810_kinou_yasumi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやすみ")) == ("休み", "昨日休みだった")
+game1810_imakara = srv.parse_event_write(srv.canonicalize_hh_event_input("いまからねる")) == ("寝", "今日寝る予定")
+game1810_hirumeshi = srv.parse_event_write(srv.canonicalize_hh_event_input("ひるめしたべた")) is not None
+game1810_densha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんしゃがとまった")) == ("電車", "昨日電車が止まった")
+game1810_sumaho = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすまほがわれた")) is not None
+game1810_bonus = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぼーなすがでた")) is not None
+game1810_hekonda = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおちこんだ")) is not None
+game1810_inu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういぬとあるいた")) is not None
+game1810_yasumi_neg_safe = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1810_potential_neg_safe = srv.canonicalize_hh_event_input("きのうおよげなかった").endswith("およげなかった")
+game1810_ok = all((game1810_yasumu, game1810_au, game1810_hataraku, game1810_neru, game1810_ofuro, game1810_ashta_yasumi, game1810_kinou_yasumi, game1810_imakara, game1810_hirumeshi, game1810_densha, game1810_sumaho, game1810_bonus, game1810_hekonda, game1810_inu, game1810_yasumi_neg_safe, game1810_potential_neg_safe))
+assert isinstance(game1810_ok, bool)
+print("game1810_plan_immediate_conversion_ok:", game1810_ok)
+
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30869,6 +30891,7 @@ result = {
     "game1807_techain_visitor_ok": game1807_ok,
     "game1808_internet_veg_ok": game1808_ok,
     "game1809_domain_wave_ok": game1809_ok,
+    "game1810_plan_immediate_conversion_ok": game1810_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

@@ -21,6 +21,38 @@
 - potential-negative frame partial(できなかった/会えなかった/帰れなかった uniform None)
 
 運用教訓: battery稼働中はsuite実行系全般禁止。patch生成は4-space indent必須+ast.parse smoke test。queue→patch→iso validation→main適用→main suite→commit→battery chain。
+## #1810-#1813 arc (2025-12-23): plan-form/immediate-plan/passive/shop-visit + methodology確立 + 2 corruption fixes
+
+**bools 2693**。全battery FULL GREEN。scan飽和が確定的——全veinで残件はuniform design boundaryのみ。
+
+**methodology確立(重要)**: conversion追加はcanonicalize末尾(end-placement)に配置し、keyはupstream conversion発火後の中間形で書く(post-conversion keying)。probe手順: `canonicalize_hh_event_input(input)`の出力を見て、その中間形をkeyにする。これによりnegative-form pin(game1745/1806)とaxis-5 upstream破壊を構造的に回避。
+
+**新規開通の主要vein**:
+- immediate-plan: いまからねる→今日寝る予定(動詞形のみ——noun-form今から勉強等はuniform boundary)
+- plan-form動詞+companion: やすむよてい、とあうよてい汎用、はたらく/およぐ/ねるよてい等
+- passive adversative: 笑われた/噛まれた/刺された/盗まれた/騙された/裏切られた/無視された
+- shop-visit: ぱんや/けーきや/ほんや行った family
+- 汎用productive keys: が壊れた/が見つかった/が届いた/に感動した/で歌いすぎた
+- Xなきゃ obligation forms(年末直撃: 年賀状を書かなきゃ等)
+
+**corruption fixes 2件**:
+1. たいた desire guard: `(?<!た)たいた(?!い|かった)`——うたいたい→う炊いたいを根治
+2. わかした dry-boil homophone: bare conversion除去→collocation keyed(お湯を沸かした vs 服を乾かしたの意味分離)
+
+**残frontier(全てuniform design boundary/deep arc)**:
+- progressive-present(してた/している)
+- benefactive(作ってくれた/教えてもらったは開通済みだが他)
+- causal te-chain(食べすぎて気持ち悪かった)
+- Xに忘れた location frame(家に忘れた)
+- てしまった-completion(落としてしまった)
+- mental-effort(悩んだ/迷った/諦めた/頑張った)
+- ことがない never-done frame
+- mimetic-manner(まったり/だらだら/のんびり)
+- stative-progressive(店が空いていた)
+- 衣服damage intransitive(破けた/縮んだ/ボタンが取れた)
+- negative-desire(行きたくない)
+- eval-frame hh parity(おもしろかった——pin-dense、game596/mo/game1692が拘束)
+
 
 ## #1800-#1803 arc: scan saturation + domain wave completion(2026-12-23)
 

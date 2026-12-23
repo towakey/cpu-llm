@@ -18057,3 +18057,9 @@ scan全vein完走——cooking 20/20、quantity 20/20、travel 19/20、life-even
 ## #1804: negative variants + grooming/finance residuals(2026-12-23)
 
 #1802/#1803 conversion群のnegative variant開通: しけんにうかなかった/からあげをたべなかった/しっとしなかった/かーてんをあけなかった(全てを/に-collocation anchoredで compound-final衝突回避)。`ぜみにでなかった`は変換target`ゼミに出なかった`自体がuniform None(attend-negative frame欠如)で除外——変換は到達可能target前提の再確認。かみをとかした/かわかした、がすだいをはらった(axis-5 recurrence——`はらった→払った`先発火、post-conversion cover key追加)開通。potential-positive`眠れた`は両script Noneのuniform frame boundary——pin1021はnegative potentialのみ閉鎖、positive entailment(泳げた→泳いだ）はtruthfulだがframe自体未実装のdeep arc。
+
+## #1805: hobby/craft + phone-companion conversions + grand mass 101/102(2026-12-23)
+
+hobby/craft残件(あみもの/ぬいもの/もけい/きって)と`でんわでしゃべった`companion-phone frame開通(ともだちと/ははと等全companion一括cover——collocate anchored)。**grand mass acceptance 101/102到達**——全生活domain混合realistic casual入力102件(未調整の新規入力)で残り1件は`おこった`(怒/起こる真homophone documented恒久除外)のみ。電話しゃべった frameはwrite/query両開通確認。scan完全飽和: appliance 20/20、transportation 19/20、study 18/20、sleep 17/20(残はpotential-positive uniform frame `眠れた`——pin1021はnegativeのみ閉鎖でpositive entailmentはtruthfulだがframe未実装deep arc)。
+
+**#1805 frontier修正**: documented「Xがあった existential frame=最大のdeep arc frontier」はstaleと判明——generic frameが既に実装済みで未変換名詞(株価の暴落/システム障害/臨時休校等)でも20/20 parse、hh入力も20/20開通。真の残frontierはpositive correction supersede/adverb-suru/potential frame(positive含む)/query側drop-particle残件のみに縮小。documentation debtの教訓: deep arc記述は実測で定期的に再検証すべき。

@@ -28666,6 +28666,16 @@ game1804_ok = all((game1804_ukankatta, game1804_kami, game1804_gas, game1804_neg
 assert isinstance(game1804_ok, bool)
 print("game1804_negative_variant_ok:", game1804_ok)
 
+# #1805: hobby/craft + phone-companion + negative-verb conversions
+game1805_amimono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあみものをした")) == srv.parse_event_write("昨日編み物をした")
+game1805_denwa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちとでんわでしゃべった")) == srv.parse_event_write("昨日友達と電話で話した")
+game1805_nora = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんしゃにのらなかった")) == srv.parse_event_write("昨日電車に乗らなかった")
+game1805_kakanakatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてがみをかかなかった")) == srv.parse_event_write("昨日手紙を書かなかった")
+game1805_embed_safe = srv.canonicalize_hh_event_input("きのうかきこまなかった").endswith("かきこまなかった")
+game1805_ok = all((game1805_amimono, game1805_denwa, game1805_nora, game1805_kakanakatta, game1805_embed_safe))
+assert isinstance(game1805_ok, bool)
+print("game1805_hobby_negative_ok:", game1805_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30820,6 +30830,7 @@ result = {
     "game1802_domain_wave_ok": game1802_ok,
     "game1803_device_trouble_ok": game1803_ok,
     "game1804_negative_variant_ok": game1804_ok,
+    "game1805_hobby_negative_ok": game1805_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

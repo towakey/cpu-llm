@@ -15,7 +15,7 @@
 - pin migration 24件到達
 
 残frontier(全てdocumented deep arcs):
-- Xがあった existential frame(じしんがあった/しけんがあった/ストレスがたまった——parse_event_write 2400行のpin-dense machinery、conversion不可)
+- ~~Xがあった existential frame~~ **#1805でclosure確認済み**——generic frame実装済み(未変換名詞でもparse: 株価の暴落があった/システム障害があった等20/20)。hh/kanji両開通。documented frontierはstaleだった
 - positive correction supersede(pin-dense deep、最大の残truthfulness課題)
 - adverb-suru irregularity(がっかりしたNone/ガッカリしたparseのscript-dependent非一様——quantity strip/suru-adverb lexicon層)
 - potential-negative frame partial(できなかった/会えなかった/帰れなかった uniform None)

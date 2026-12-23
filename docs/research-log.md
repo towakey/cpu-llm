@@ -18210,3 +18210,15 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 - unreachable-target drops: インスタに上げた/家族で祝った (parse target absent — keys removed per rule)
 - measurements: grand acceptance 50/50, verbatim preservation 26/26, e2e roundtrip correct echo + honest wrong-item denial
 - validation: 1093 games FULL GREEN, battery547 launched
+
+## #1819 (2026-12-23): quantity-money + adjective generics + benefit/shimatta forms (43 keys)
+
+- hypothesis: unambiguous adjective stems (むずかしい/ひろい/せまい/つめたい/あたらしい) are safe generic conversions — inflection coverage comes free (広かった etc)
+- result: adjective+noun compounds open when full chain converts; collocate keys added where chain gaps (もんだいをといた/へやにひっこした)
+- money quantity: regex (\d+)えんつかった + keyed numerals — 千円/1000円/百円 correct topics verified
+- repair-key: の見すぎて corruption (み→見 fires inside のみ stem when no upstream collocation key covers) — repair on post-corruption form
+- やさしい collocate-only decision: 易しい homophone flip risk — generic prohibited, やさしいせんせい→優しい先生 keyed (fixture pins collocate-only behavior)
+- homophone exclusions documented: おくって(送/贈)/かって(買/勝/飼)もらった skipped per never-bare-convert rule
+- uniform boundary confirmed: desire-past forms (寝たかった/行きたかった等) — both scripts None, design closed
+- seasonal e2e verification: xmas-prep 4 writes (ケーキ予約/プレゼント/仕事納め/飲み会) → recall enumerates all correctly
+- validation: 1094 games FULL GREEN, battery548 launched

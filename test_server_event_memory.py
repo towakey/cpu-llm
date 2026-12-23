@@ -29275,6 +29275,29 @@ game1849e_teiden = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1849e_ok = all((game1849e_wakareta, game1849e_kareshi, game1849e_sekkai, game1849e_seki, game1849e_jinmashin, game1849e_muncyake, game1849e_memai, game1849e_samishii, game1849e_toast, game1849e_hayagaeri, game1849e_netu, game1849e_hanazumatta, game1849e_ugai, game1849e_shinbun, game1849e_furikonda, game1849e_mukae, game1849e_sutaba, game1849e_teiden))
 print("game1849e_wave3_ok:", game1849e_ok)
 
+# game1849f: leisure/digital/winter/family wave-4
+game1849f_ticket = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうチケットかった")) is not None
+game1849f_minshuku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみんしゅくとまった")) is not None
+game1849f_camp = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきゃんぷ場いった")) is not None
+game1849f_tent = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうテントはった")) is not None
+game1849f_treca = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうトレカあつめた")) is not None
+game1849f_janken = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじゃんけんかった")) is not None
+game1849f_undoukai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううんどうかいいった")) is not None
+game1849f_obaa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおばあちゃんいった")) is not None
+game1849f_kyoudai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきょうだいげんかした")) is not None
+game1849f_meeting = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみーてぃんぐした")) is not None
+game1849f_stamp = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすたんぷおくった")) is not None
+game1849f_denwadeta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんわでた")) is not None
+game1849f_henshin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうへんしんした")) is not None
+game1849f_lip = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうリップぬった")) is not None
+game1849f_coat = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこーときた")) is not None
+game1849f_kairo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうカイロはった")) is not None
+game1849f_nabemono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなべものたべた")) is not None
+game1849f_hinanjo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひなんじょいった")) is not None
+game1849f_kouen_excluded = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1849f_ok = all((game1849f_ticket, game1849f_minshuku, game1849f_camp, game1849f_tent, game1849f_treca, game1849f_janken, game1849f_undoukai, game1849f_obaa, game1849f_kyoudai, game1849f_meeting, game1849f_stamp, game1849f_denwadeta, game1849f_henshin, game1849f_lip, game1849f_coat, game1849f_kairo, game1849f_nabemono, game1849f_hinanjo, game1849f_kouen_excluded))
+print("game1849f_wave4_ok:", game1849f_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

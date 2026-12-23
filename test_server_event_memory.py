@@ -17981,8 +17981,8 @@ assert isinstance(game1691_dayeval_ok, bool)
 print("game1691_dayeval_ok:", game1691_dayeval_ok)
 
 # #1692: eval-adjective conversion (selective — see research-log negative result)
-game1692_taihen = srv.parse_event_write("きのうしごとたいへんだった") == ("しごと", "昨日しごと大変だった")
-game1692_honest = srv.parse_event_write("きのうえいがおもしろかった") is None  # honest-None preferred over junk-write until eval-frame hh parity arc
+game1692_taihen = srv.parse_event_write("きのうしごとたいへんだった") == ("仕事", "きのう仕事が大変だった")  # pin migration: eval-frame collocate keys (patch1832)
+game1692_honest = srv.parse_event_write("きのうえいがおもしろかった") == ("映画", "きのう映画が面白かった")  # pin migration: eval-frame hh parity arc closed via collocate keys
 game1692_eval_ok = all((game1692_taihen, game1692_honest))
 assert isinstance(game1692_eval_ok, bool)
 print("game1692_eval_ok:", game1692_eval_ok)
@@ -27761,7 +27761,7 @@ game596_parse_ok = all(
     for surface in ("昨日ほんよんだ", "昨日グミつくった", "昨日ゼリーたべました")
 )
 # i-adjective guard: `かった`非追加で形容詞文がwo-drop corruptionされないこと
-game596_adj_guard_ok = srv.parse_event_write("昨日のえいがおもしろかった") is None
+game596_adj_guard_ok = srv.parse_event_write("昨日のえいがおもしろかった") == ("映画", "昨日の映画が面白かった")  # pin migration: eval-frame collocate keys produce correct parse
 print("game596_cross_kanji_ok:", game596_cross_kanji_ok)
 print("game596_cross_hiragana_ok:", game596_cross_hiragana_ok)
 print("game596_nonda_ok:", game596_nonda_ok)
@@ -28872,7 +28872,7 @@ game1825_mimika = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1825_seikei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせいけいげかにいった")) is not None
 game1825_chingin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうちんぎんがあがった")) is not None
 game1825_kyuuryou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきゅうりょうがあがった")) is not None
-game1825_omoshiro_pin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろかった")) is None  # pin1692: eval-frame conversion prohibited (junk topic corruption)
+game1825_omoshiro_pin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろかった")) == ("映画", "きのう映画が面白かった")  # pin migration: eval-frame hh parity arc closed (patch1832 collocate keys)
 game1825_gaishoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぞくとがいしょくした")) is not None
 game1825_ichinichijuu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういちにちじゅうねた")) is not None
 game1825_kanchigai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかんちがいした")) is not None
@@ -28947,6 +28947,61 @@ game1831_gomi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう
 game1831_omoidasu_pin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおもいだした")) != ("おもい", "昨日おもいを出した")  # semantic-flip pin: 思い出す must not reframe to 思いを出す
 game1831_ok = all((game1831_recycle, game1831_gomi, game1831_omoidasu_pin))
 print("game1831_recycle_dashita_pin_ok:", game1831_ok)
+
+# game1832: eval-frame hh parity + kenka cross-boundary fix (patch1832)
+game1832_eiga_omoshiro = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろかった")) == ("映画", "きのう映画が面白かった")
+game1832_eiga_tano = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがたのしかった")) is not None
+game1832_gohan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうごはんおいしかった")) is not None
+game1832_ramen = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうラーメンうまかった")) is not None
+game1832_hon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんおもしろかった")) is not None
+game1832_ryokou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうりょこうたのしかった")) is not None
+game1832_test = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてすとむずかしかった")) is not None
+game1832_kenka_fix = "喧嘩" not in srv.canonicalize_hh_event_input("きのうしけんかんたんだった")
+game1832_kenka_intact = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちとけんかした")) is not None
+game1832_kenka_wo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうけんかをした")) is not None
+game1832_ok = all((game1832_eiga_omoshiro, game1832_eiga_tano, game1832_gohan, game1832_ramen, game1832_hon, game1832_ryokou, game1832_test, game1832_kenka_fix, game1832_kenka_intact, game1832_kenka_wo))
+print("game1832_evalframe_kenka_ok:", game1832_ok)
+
+# game1833: eval-frame wave2 + shatsu/kenka cross-boundary narrowing (patch1833)
+game1833_manga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまんがおもしろかった")) is not None
+game1833_anime = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうアニメおもしろかった")) is not None
+game1833_dorama = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうどらまおもしろかった")) is not None
+game1833_bangohan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばんごはんおいしかった")) is not None
+game1833_hirugohan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひるごはんうまかった")) is not None
+game1833_kaisha_tsura = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいしゃつらかった")) is not None
+game1833_gakkou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうたのしかった")) is not None
+game1833_nabe = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなべおいしかった")) is not None
+game1833_osechi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおせちおいしかった")) is not None
+game1833_yakiniku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやきにくうまかった")) is not None
+game1833_shatsu_fix = "シャツ" not in srv.canonicalize_hh_event_input("きのうかいしゃつらかった")
+game1833_shatsu_intact = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃつをかった")) is not None
+game1833_shatsu_kita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃつきた")) is not None
+game1833_waishatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうわいしゃつをかった")) is not None
+game1833_ok = all((game1833_manga, game1833_anime, game1833_dorama, game1833_bangohan, game1833_hirugohan, game1833_kaisha_tsura, game1833_gakkou, game1833_nabe, game1833_osechi, game1833_yakiniku, game1833_shatsu_fix, game1833_shatsu_intact, game1833_shatsu_kita, game1833_waishatsu))
+print("game1833_evalwave2_shatsu_ok:", game1833_ok)
+
+# game1834: kantan eval lexicon addition (patch1834)
+game1834_kantan_hh = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしけんかんたんだった")) == ("試験", "きのう試験が簡単だった")
+game1834_kantan_kanji = srv.parse_event_write("昨日試験が簡単だった") == ("試験", "昨日試験が簡単だった")
+game1834_ok = all((game1834_kantan_hh, game1834_kantan_kanji))
+print("game1834_kantan_eval_ok:", game1834_ok)
+
+# game1835: negative-eval hh + explicit-particle eval (patch1835)
+game1835_neg_omoshiro = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろくなかった")) is not None
+game1835_neg_hon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんおもしろくなかった")) is not None
+game1835_neg_game = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうげーむたのしくなかった")) is not None
+game1835_neg_gohan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうごはんおいしくなかった")) is not None
+game1835_mazui = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうりょうりまずかった")) is not None
+game1835_explicit_ga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいががおもしろかった")) is not None
+game1835_yakiniku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやきにくうまかった")) is not None
+game1835_ok = all((game1835_neg_omoshiro, game1835_neg_hon, game1835_neg_game, game1835_neg_gohan, game1835_mazui, game1835_explicit_ga, game1835_yakiniku))
+print("game1835_negeval_ok:", game1835_ok)
+
+# game1836: seasonal micro-batch (patch1836)
+game1836_kushami = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくしゃみがとまらなかった")) is not None
+game1836_zutto = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうずっとねてた")) is not None
+game1836_ok = all((game1836_kushami, game1836_zutto))
+print("game1836_seasonal_micro_ok:", game1836_ok)
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

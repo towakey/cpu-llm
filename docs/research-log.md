@@ -18321,3 +18321,20 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 **chaos lifecycle test perfect**: interleaved writes + object-correction + plan-cancellation + date-correction — inventory correct (カレー+そば+服), corrected-away object honest denial, re-dated write at correct date. realistic chaotic usage fully truthful.
 
 **bare だした conversion analysis**: compound collisions beneficial — 思い出した/投げ出した/差し出す all use same 出 kanji, mixed-form conversion results correct. unique case of substring collision being semantically safe due to compound-final verb uniformity.
+
+## #1832-#1833 eval-frame hh parity closure + cross-boundary corruption fixes
+
+### eval-frame hh parity arc closed (patch1832)
+- Documented design boundary (pin1692/596: "eval-frame conversion prohibited") closed via particle-insertion collocate keys.
+- Root mechanism precisely characterized: junk topic arose only for **が-final nouns** (えいが): the noun-final が acts as false particle, splitting topic えい + adjective. Non-が-final nouns simply fail honest-None.
+- Fix design: collocate keys inserting particle AND converting noun atomically: えいがおもしろかった→映画が面白かった. Kanji eval-frame verified robust (10/10 noun×adj combos parse).
+- wave1: 37 keys (映画/ご飯/料理/ラーメン/本/ゲーム/旅行/温泉/仕事/授業/パーティー/テスト/天気/カレー/ケーキ×eval adjectives); wave2 (patch1833): 35 keys incl 漫画/アニメ/ドラマ/三餐/会社/学校/鍋/おせち/寿司/焼肉. iso-verified 15/15.
+- axis-5 recurrence heavy: upstream noun conversions (ばんごはん→晩ご飯 etc) fire first destroying hh keys — post-form variants required for 8 key families.
+- Pin migrations: game1692_honest, game596_adj_guard, game1825_omoshiro_pin — all now expect correct parse ("映画", ...). This is exactly the arc the pins anticipated ("until eval-frame hh parity arc").
+- 怖い not in EVAL_ADJ_LEXICON — びょういんこわかった key dropped (reachable-target rule).
+
+### cross-boundary conversion corruption class — 2 production fixes
+- **けんか→喧嘩 bare conversion corrupted しけんかんたんだった→し喧嘩んたんだった** (試験が簡単だった — common student input). Narrowed to collocates: けんかした/けんかをした/けんかになった.
+- **しゃつ→シャツ bare conversion corrupted かいしゃつらかった→かいシャツらかった** (会社辛かった — high-frequency worker input). Narrowed to: わいしゃつ/しゃつを/しゃつきた/しゃつが.
+- Collision enumeration axis 12: **cross-word-boundary substring formation** — conversion key formed by noun-tail + following-word-head. Systematic static scan over common noun×adj matrix: only 3 residual marginal-frequency hits (じかん inside しょくじかんたんだった, ほした inside ほし+た-adj) — documented residuals, all bizarre inputs.
+- Lesson: bare short-hh noun conversions are the highest-risk class; prefer particle/verb collocates. Audit method: enumerate keys ≤5 chars against suffix(noun)+prefix(adj) cross products.

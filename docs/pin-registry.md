@@ -128,3 +128,10 @@ conversionによる動詞補完はstrengthening lie——uniform boundaryは正�
 - **eval-adjective conversion prohibition** (pin1692/596): conversions of eval adjectives (おもしろかった etc) prohibited — Xが+adj inputs convert then parse with junk topic. caught in production 2026-12-23, reverted. family: conversion-safety
 - **bare Xの前であった homophone** (documented boundary): 会った/あった genuine ambiguity — bare locative+であった cannot be truthfully converted; companion form resolves. family: homophone-exclusion
 - **うちに帰った collision** (rejected pre-apply): 若いうちに temporal-adjunct collision — conversion keys must enumerate noun-class AND adjunct-class collisions. family: collision-enumeration
+
+## eval-frame hh parity (closed arc — patch1832-1835)
+- pin1692/596/1825 migrated: きのうえいがおもしろかった now parses correctly via collocate keys. The prohibition on eval-adjective bare conversions STANDS — bare adj conversions remain unsafe for が-final nouns not covered by collocate keys. New keys must be collocate-form (noun+adj atomic) or noun-keyed.
+- 簡単だった in EVAL_ADJ_LEXICON (na-adj eval).
+
+## cross-boundary corruption (axis 12)
+- bare short-hh noun conversions (≤4 chars) are highest-risk: can fire across word boundary when noun-tail + next-word-head forms the key. Fixed: けんか/しゃつ narrowed to collocates. Prefer particle-collocate or verb-collocate forms for any new short noun conversion. Static audit: suffix+prefix cross-product scan.

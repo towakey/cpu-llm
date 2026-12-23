@@ -1837,6 +1837,14 @@ scanは依然long tail productive——veinごとに5-15語のgapが見つかる
 - passive rare forms(説得された等)
 - 駅によって帰った等のroute-expression
 
+## #1832-#1834 arc: eval-frame hh parity closure + cross-boundary corruption class
+
+**eval-frame hh parity arc CLOSED** — the documented pin1692/596 boundary is resolved via particle-insertion collocate keys (72 keys across wave1+wave2). Mechanism: junk topics arose only for が-final nouns; collocate keys convert noun+particle+adjective atomically. Pins migrated in 3 locations. 簡単だった added to EVAL_ADJ_LEXICON (na-adj consistent with 静かだった class).
+
+**cross-boundary conversion corruption (axis 12)**: bare short-hh noun conversions fire across word boundaries. Production fixes: けんか→collocates (しけんかんたんだった corruption), しゃつ→collocates+わいしゃつ (かいしゃつらかった corruption). Static audit method: suffix(noun)+prefix(next-word) cross-product scan. Residual hits marginal-frequency only. Lesson: prefer particle/verb collocates over bare nouns for short hh keys.
+
+Verify: `srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがおもしろかった"))` → `("映画", ...)`; `srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしけんかんたんだった"))` → `("試験", "きのう試験が簡単だった")`.
+
 ## #1821-#1825 arc: conversion saturation complete + canonical surface validator experiment
 
 Saturation state: mass acceptance 49-59/60 tier across all life veins; craft/school-events/conbini/extended-family/media-viewing 20/20; transit 18/20, admin 17/20, christmas-events 18/20 (residuals uniform boundaries or nonsense inputs).

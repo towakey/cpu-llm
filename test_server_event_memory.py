@@ -29205,6 +29205,17 @@ game1849_jikka_kaetta = srv.parse_event_write(srv.canonicalize_hh_event_input("�
 game1849_ok = all((game1849_kattekita_megane, game1849_kattekita_kusuri, game1849_kattekita_kippu, game1849_kattekita_fuku, game1849_drive_ittekita, game1849_running_ittekita, game1849_camp_ittekita, game1849_uchi_kaerimashita, game1849_jikka_kaetta))
 print("game1849_kattekita_wave_ok:", game1849_ok)
 
+# game1849b: shop plans/ittekita + sleep additions
+game1849b_honya_plan = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたほんやいくよてい")) is not None
+game1849b_panya_plan = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたぱんやいくよてい")) is not None
+game1849b_honya_ittekita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんやいってきた")) is not None
+game1849b_kissaten_ittekita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきっさてんいってきた")) is not None
+game1849b_utouto = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううとうとした")) is not None
+game1849b_yonaka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよなかおきた")) is not None
+game1849b_akubi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあくびでた")) is not None
+game1849b_ok = all((game1849b_honya_plan, game1849b_panya_plan, game1849b_honya_ittekita, game1849b_kissaten_ittekita, game1849b_utouto, game1849b_yonaka, game1849b_akubi))
+print("game1849b_shop_sleep_ok:", game1849b_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

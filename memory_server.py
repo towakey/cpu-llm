@@ -8370,6 +8370,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("うんがよかった", "運が良かった")
     content = content.replace("すこしだけ", "少しだけ")
     content = content.replace("すこしたべた", "少し食べた")
+    content = content.replace("すこし食べた", "少し食べた")
+    content = content.replace("すこしのんだ", "少し飲んだ")
+    content = content.replace("すこし飲んだ", "少し飲んだ")
     content = content.replace("すこしのんだ", "少し飲んだ")
     content = content.replace("たくさんかった", "たくさん買った")
     content = content.replace("ばーげんでかった", "バーゲンで買った")
@@ -10396,7 +10399,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("やすみすごした", "休みを過ごした")
     content = content.replace("やすみもらった", "休みをもらった")
 
-    content = content.replace("すこし", "少し")
 
     content = content.replace("3かんねた", "3時間寝た")
     content = content.replace("2かんねた", "2時間寝た")
@@ -10426,7 +10428,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("くーぽんつかった", "クーポン使った")
     content = content.replace("クーポンつかった", "クーポン使った")
     content = content.replace("へんぴんした", "返品をした")
-    content = content.replace("返品した", "返品をした")
     content = content.replace("とりよせした", "取り寄せした")
     content = content.replace("取りよせした", "取り寄せした")
     content = content.replace("ねぎった", "値切った")

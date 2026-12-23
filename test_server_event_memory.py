@@ -28694,6 +28694,13 @@ game1807_ok = all((game1807_kaimono, game1807_nagara, game1807_visitor, game1807
 assert isinstance(game1807_ok, bool)
 print("game1807_techain_visitor_ok:", game1807_ok)
 
+# #1808: internet culture + vegetable residuals
+game1808_jagaimo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじゃがいもをたべた")) == srv.parse_event_write("昨日ジャガイモを食べた")
+game1808_rt = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうりついーとした")) == srv.parse_event_write("昨日リツイートした")
+game1808_ok = all((game1808_jagaimo, game1808_rt))
+assert isinstance(game1808_ok, bool)
+print("game1808_internet_veg_ok:", game1808_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30851,6 +30858,7 @@ result = {
     "game1805_hobby_negative_ok": game1805_ok,
     "game1806_potential_ok": game1806_ok,
     "game1807_techain_visitor_ok": game1807_ok,
+    "game1808_internet_veg_ok": game1808_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

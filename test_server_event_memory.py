@@ -28864,6 +28864,36 @@ game1817_takusan_ok = "サンタ" not in srv.canonicalize_hh_event_input("きの
 game1817_ok = all((game1817_tegami, game1817_hon, game1817_sensei, game1817_ongaku, game1817_saraishuu, game1817_gantan, game1817_zoni, game1817_pochi, game1817_esa, game1817_kubiwa, game1817_seminar, game1817_kafun, game1817_sukinahito, game1817_tv, game1817_mono, game1817_zoni_repair, game1817_neg_pin, game1817_uni_ok, game1817_takusan_ok))
 print("game1817_negpast_newyear_pet_ok:", game1817_ok)
 
+# game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
+game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
+game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None
+game1818_nomikai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのみかいにでた")) is not None
+game1818_kekkon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうけっこんしきにでた")) is not None
+game1818_suidou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすいどうがつまった")) is not None
+game1818_denkidai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんきだいがあがった")) is not None
+game1818_net = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねっとがつながらなかった")) is not None
+game1818_battery = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうばってりーがきれた")) is not None
+game1818_takeout = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてーくあうとした")) is not None
+game1818_nodo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのどがかれた")) is not None
+game1818_kyuuryou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきゅうりょうがでた")) is not None
+game1818_hataraki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはたらきすぎた")) is not None
+game1818_shigotoosame = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとおさめをした")) is not None
+game1818_toukou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとうこうした")) is not None
+game1818_nimono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにものをつくった")) is not None
+game1818_furima = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふりまあぷりでかった")) is not None
+game1818_xmasparty = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくりすますぱーりーたのしかった")) is not None
+game1818_tasukerareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにたすけられた")) is not None
+# collision safety: detarame unaffected by generic にでた
+game1818_detarame_safe = "出た" not in srv.canonicalize_hh_event_input("きのうでたらめだった")
+# negative form unaffected
+game1818_neg_safe = "に出た" not in srv.canonicalize_hh_event_input("きのうしあいにでなかった")
+# nimotsu unaffected by nimono keys
+game1818_nimotsu_safe = "煮物" not in srv.canonicalize_hh_event_input("きのうにもつをはこんだ")
+# pin: negative form untouched
+game1818_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1818_ok = all((game1818_shiai, game1818_bukatsu, game1818_nomikai, game1818_kekkon, game1818_suidou, game1818_denkidai, game1818_net, game1818_battery, game1818_takeout, game1818_nodo, game1818_kyuuryou, game1818_hataraki, game1818_shigotoosame, game1818_toukou, game1818_nimono, game1818_furima, game1818_xmasparty, game1818_tasukerareta, game1818_detarame_safe, game1818_neg_safe, game1818_nimotsu_safe, game1818_neg_pin))
+print("game1818_nideta_household_work_ok:", game1818_ok)
+
 
 
 
@@ -31035,6 +31065,7 @@ result = {
     "game1815_seasonal_homecoming_sasoware_ok": game1815_ok,
     "game1816_mega_shopping_soft_repair_ok": game1816_ok,
     "game1817_negpast_newyear_pet_ok": game1817_ok,
+    "game1818_nideta_household_work_ok": game1818_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

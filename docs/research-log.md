@@ -18601,3 +18601,25 @@ battery595がgame1849c false検出: wave-23のじょうし除去で「じょう�
 
 ### wave-25内容(78 keys)
 症状detail(咳/熱/鼻水/ずつう/ふくつう——kanji入力すら不通だった実用穴)、winter-life(こたつ/カイロ/ダウン/マフラー)、finance(交通費/経費/投資/株)、supermarket ingredient(卵/牛乳/パン/米/味噌等14品+かった)、transport(指定席/レンタカー)、creative(イラスト/水彩画——描/書 noun-keyed分枝)、social event(食事会/パーティー/謝恩会/ランチ会/お茶会+いった)。corruption closure: ひやけどめ→ひ火傷め、ひやけした→ひや消した(post-form repair)
+
+## waves 26-29 (2025-12-23 後半) — register saturating + validation blindspot発見
+
+### validation blindspot(重要・正直記録)
+battery validation regex`game\w+_ok`は非game prefix check(symp_*等)を捕捉しない——symp_zutsu regression(wave-25の`頭痛かった→頭が痛かった`key)がbattery596 FULL GREENを素通り。**surface-changing conversionはecho-strict fixtureとdeliberate index design(bare contraction`頭痛い`は`頭痛`topicにindexする設計)の両方を破壊しうる**。conversion追加時は当該noun/verbの既存fixture grep必須のdoctrine確立・memory記録。pain keysはcontraction target保持(ずつうかった→頭痛かった)に修正、cross-script consistency原則(hh/mixed入力は既存hh path targetに揃える)で整理
+
+### wave-26/27/28/29の開通領域
+workcomm(ミーティングでた/商談いった)/entertainment2/education(発表会/学園祭いった)/romance/store14軒(百均/ダイソー/ニトリ等)/fashion18品/hobby/yearend/errands2/study-exam/medical2/spectating/relax/photo/socialmedia/baby-care/garden/festival/concert-remote——全てconversion-safe空間の残存register。Xいった/Xかった noun-keyed familyが量産pattern化
+
+### corruption closure
+- じゅうでんわすれた→じゅう電話すれた(cross-boundary——post-form repair: 決定論的garbage文字列なのでrepair可能と判明、doctrine精緻化)
+- そふとかった→祖父とかった(companion-steal第2instance——repair pattern横展開)
+- といれしーとかえた→といレシートかえた(compound-internal——intermediate-form repair)
+- **がめんきょうゆうした→が免許うゆうした**(severe——bare`めんきょ→免許`が画面共有内発火。short-bare doctrine通りbare除去、collocate keys既存でcover)※wave-30 commit予定
+
+### 新設計確認
+- **カイロはった→貼った vs カイロいった→行った**: 同一名詞がverb collocationで別referent(使い捨てカイロ/カイロプラクティック)に正しく分枝
+- inverse asymmetry: を-formがparseせずbare formがparseするケース(トイレシート変えた/ガーゼ変えた等)が散在——両form probe必須
+- END-PLACEMENT違反の再発パターン: upstream generic conversion(かざった→飾った等)が先発火しkey dead化——intermediate-form keyで対処
+
+### saturation状態
+複数register 90-100% pre-open。corruption hunting専用batch(complex compound埋め込み28入力)で誤発火ゼロ——conversion層のcompound安全性維持。conversion総数5000件超、canonicalize median ~0.7ms(線形scaling、CPU実用範囲内)

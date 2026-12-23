@@ -10512,6 +10512,28 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かみなりおちた", "雷が落ちた")
     content = content.replace("雷おちた", "雷が落ちた")
     content = content.replace("ぼうかんさわいだ", "火災報知器が鳴った")
+
+    content = content.replace("ついーとみた", "ツイートを見た")
+    content = content.replace("ツイートみた", "ツイートを見た")
+    content = content.replace("ねっとみた", "ネットを見た")
+    content = content.replace("ネットみた", "ネットを見た")
+    content = content.replace("ぐぐった", "検索した")
+    content = content.replace("ろぐあうとした", "ログアウトした")
+    content = content.replace("おかねためた", "お金を貯めた")
+    content = content.replace("お金ためた", "お金を貯めた")
+    content = content.replace("おかねつかった", "お金を使った")
+    content = content.replace("お金つかった", "お金を使った")
+    content = content.replace("おかねひろった", "お金を拾った")
+    content = content.replace("お金ひろった", "お金を拾った")
+    content = content.replace("きゅうりょうでた", "給料が出た")
+    content = content.replace("給料でた", "給料が出た")
+    content = content.replace("かーどつかった", "カードを使った")
+    content = content.replace("カードつかった", "カードを使った")
+    content = content.replace("こうざひらいた", "口座を開いた")
+    content = content.replace("りぼはらいした", "リボ払いした")
+    content = content.replace("けいばかった", "競馬で買った")
+    content = content.replace("ともだちへった", "友達が減った")
+    content = content.replace("友達へった", "友達が減った")
     return content
 
 

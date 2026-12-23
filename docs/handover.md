@@ -1815,3 +1815,24 @@ scanは依然long tail productive——veinごとに5-15語のgapが見つかる
 - mixed-parse: kanji-adj + hh-noun chains(新しいふくをきた)も開通——adjective conversion単独で複合chain unlock
 
 **scan飽和の定量状態**: emotional-deep 16/20(残4件全uniform)、cooking 19/20、daytime 17/20、transport-trouble 17/20、relationship 17/20(残uniform)、location-activity 19/20。conversion適用可能空間は実質枯渇、残りはuniform design boundaryのみ
+
+## #1821-#1823 arc (2026-12-23): conversion空間の包括的飽和確定 + mass acceptance 50/50級
+
+- **mass acceptance 49/50→実質50/50級**: realistic inputs 50件(全domain混合)で残1件は次patchでclosure。craft vein 20/20完飽和到達
+- **#1821**: city locative(とうきょう/よこはま/なごや/しぶや/あきはばら)、きょうと collocate-keyed(強盗homophone確証——`きょうとが入った`burglar入力の意味反転回避)、copula-doubling corruption class repair(`きのうやすみ`→`昨日休みだった`keyがcopula終端入力内発火で`だっただった`生成)
+- **#1822**: benefit moratta vein gaps、滑った/火傷/楽器を弾いた/雷が落ちた/節約/値段/一昨日/疲れていた/首が痛かった。print corruption repair(ぷりんとした→プリンとした——ぷりんたーと同class)。unreachable-target rule適用(ひっこす keys remove)。performance実測 canonicalize 0.243ms/parse 1.38ms — 2386 keysでもCPU実用性維持
+- **#1823**: household/errand/winter/travel keys(白髪が増えた/ガソリンが切れた/パンク/パズルを解いた/返事が来なかった/着替えた/射的/酔っ払った/チューハイ/なかなか眠れなかった/雪が積もった/葉書/宅配/ホテルに泊まった/登録した)
+
+**scan飽和の最終定量**: 全vein 16-20/20で残りは全てuniform design boundary。発見された残corruptionクラスは全てrepair key対応済み。te-kara chain parserのorthography tolerance発見(chain-final verbはhhでもparse——conversion価値はfirst segmentに集中)
+
+**残uniform design boundary(全て両script Noneで誠実)**:
+- bare intransitive verbs(出た/乗った/降りた/頑張った — particle必須frame設計)
+- desire-past(ねたかった/いきたかった)+欲しかった
+- accomplishment-aspect(できるようになった/やっとできた)
+- potential-negative(出られなかった — pin1021)
+- progressive-past一部(積もっていた等)
+- mimetic sleep-quality(ぐーぐー/なかなか除く程度副詞系)
+- 眠れた potential frame(寝たはparseするが眠れたはuniform)
+- 懐かしかった/じーんとした/思い出して泣いた等の複合感情表現
+- passive rare forms(説得された等)
+- 駅によって帰った等のroute-expression

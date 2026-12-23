@@ -29005,6 +29005,30 @@ game1822_ok = all((
 ))
 print("game1822_benefit_injury_finance_ok:", game1822_ok)
 
+# game1823: household/errand/winter/travel conversions (#1823)
+g1823_shiraga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしらががふえた")) is not None
+g1823_gasoline = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがそりんがきれた")) is not None
+g1823_punku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじてんしゃがぱんくした")) is not None
+g1823_puzzle = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱずるをといた")) is not None
+g1823_henji_neg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうへんじがこなかった")) is not None
+g1823_kigaeta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきがえた")) is not None
+g1823_shateki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃてきをした")) is not None
+g1823_yopparatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよっぱらった")) is not None
+g1823_chuuhai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうちゅうはいをのんだ")) is not None
+g1823_yoru_guard = "酔った" not in srv.canonicalize_hh_event_input("きのうみせによってかえった")
+g1823_nakanaka = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなかなかねむれなかった")) is not None
+g1823_yuki_tsumotta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆきがつもった")) is not None
+g1823_hagaki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはがきをかいた")) is not None
+g1823_takuhai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうたくはいをうけとった")) is not None
+g1823_hotel = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうホテルにとまった")) is not None
+g1823_touroku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとうろくした")) is not None
+game1823_ok = all((
+    g1823_shiraga, g1823_gasoline, g1823_punku, g1823_puzzle, g1823_henji_neg,
+    g1823_kigaeta, g1823_shateki, g1823_yopparatta, g1823_chuuhai, g1823_yoru_guard,
+    g1823_nakanaka, g1823_yuki_tsumotta, g1823_hagaki, g1823_takuhai, g1823_hotel, g1823_touroku,
+))
+print("game1823_household_errand_ok:", game1823_ok)
+
 
 
 
@@ -31181,6 +31205,7 @@ result = {
     "game1820_locative_past_ok": game1820_ok,
     "game1821_city_place_time_ok": game1821_ok,
     "game1822_benefit_injury_finance_ok": game1822_ok,
+    "game1823_household_errand_ok": game1823_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

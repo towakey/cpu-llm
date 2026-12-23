@@ -29787,6 +29787,28 @@ game1850c_guard_clean = _t4 is not None and _t4[0] == "サイゼ"
 game1850c_ok = all(game1850c_checks) and game1850b_endplacement_guard and game1850c_guard_intransitive and game1850c_guard_negative and game1850c_guard_kitte and game1850c_guard_clean
 print("game1850c_wave28_ok:", game1850c_ok)
 
+# game1850d: wave-29 medical2/spectating/relax/photo/socialmedia batch
+game1850d_inputs = [
+    "きのう歯みがきした", "きのう歯ぬいた", "きのう湿布はった", "きのう包帯まいた", "きのう絆創膏はった", "きのうガーゼかえた",
+    "きのう球場いった", "きのう甲子園いった", "きのう応援いった", "きのうグッズかった", "きのうユニフォームかった",
+    "きのうにゅうよくした", "きのうはんしんよくした", "きのう整骨院いった", "きのうはりいった", "きのうカイロいった",
+    "きのうレンズかった", "きのう三脚かった", "きのうミラーレスかった", "きのう撮影いった", "きのう撮影会いった",
+    "きのうぽすとした", "きのうしょーとあげた", "きのうライブはいしんした", "きのうこめんとした", "きのうLINEおくった",
+]
+game1850d_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850d_inputs]
+# hand-warmer vs chiropractor カイロ disambiguation: カイロはった→貼った (hand-warmer), カイロいった→行った (clinic)
+game1850d_guard_kairo = (
+    "貼った" in srv.canonicalize_hh_event_input("きのうカイロはった")
+    and "行った" in srv.canonicalize_hh_event_input("きのうカイロいった")
+)
+# parse cleanliness: spectator nouns intact
+_t5 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう甲子園いった"))
+game1850d_guard_clean = _t5 is not None and _t5[0] == "甲子園"
+# negative collision guard: グッズなかった no fire
+game1850d_guard_negative = "買っ" not in srv.canonicalize_hh_event_input("きのうぐっずなかった")
+game1850d_ok = all(game1850d_checks) and game1850d_guard_kairo and game1850d_guard_clean and game1850d_guard_negative
+print("game1850d_wave29_ok:", game1850d_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

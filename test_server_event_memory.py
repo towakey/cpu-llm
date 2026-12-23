@@ -28648,6 +28648,15 @@ game1802_ok = all((game1802_allergy, game1802_curtain, game1802_zemi, game1802_s
 assert isinstance(game1802_ok, bool)
 print("game1802_domain_wave_ok:", game1802_ok)
 
+# #1803: device-trouble + social residual conversions
+game1803_denki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんきがきれた")) == srv.parse_event_write("昨日電気が切れた")
+game1803_pc = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱそこんがこしょうした")) == srv.parse_event_write("昨日パソコンが故障した")
+game1803_tomodachi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあたらしいともだちができた")) == srv.parse_event_write("昨日新しい友達ができた")
+game1803_hana = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはなにみずをあげた")) is not None
+game1803_ok = all((game1803_denki, game1803_pc, game1803_tomodachi, game1803_hana))
+assert isinstance(game1803_ok, bool)
+print("game1803_device_trouble_ok:", game1803_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30800,6 +30809,7 @@ result = {
     "game1800_mass_acceptance_ok": game1800_ok,
     "game1801_contraction_ok": game1801_ok,
     "game1802_domain_wave_ok": game1802_ok,
+    "game1803_device_trouble_ok": game1803_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

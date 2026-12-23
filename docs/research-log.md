@@ -18049,3 +18049,7 @@ contraction scan(20件)で9/20——残件の大半はslang marginal(んめか�
 各vein scan完走——medical 17/20(残はuniform/曖昧)、household 17/20、school 16/20、work 17/20、emotion 15/20(残はadverb-suru documented/真曖昧)。closure: あれるぎー/ふくさよう/しっしんがでた、かーてんあけしめ、ぱじゃま/ふくきがえ、ぜみ/うんどうかい/がくさいにでた、しけんにうかった、からあげ(唐揚げ lexicon gap含む)、しゃちょう/じょうし/どうりょうとあった、おもしろかった/あわてた/ふあんだった。**axis-5 recurrence**: `しゃちょうとあった`keyがupstream bare`あった→会った`に先発火されkey破壊——post-conversion cover(と会った形もkey化)で対処。このclassはkeyed conversion設計時の常套化を確認。`試験に落ちた`/`呆れた`はuniform frame boundary。iso mass 24/24。
 
 **#1802 pin-interaction**: `おもしろかった`変換はeval-frame pin(game596/mo/game1692——「eval-frame hh parity arcまでhonest-None優先」の明示design)に抵触しrevert。hh eval入力がtopic`えい`junk化する経路を開いていた——pin機構が正確に検出。あわてた/ふあんだったはpin非抵触で維持。
+
+## #1803: device-trouble + social residual conversions(2026-12-23)
+
+scan全vein完走——cooking 20/20、quantity 20/20、travel 19/20、life-events 19/20、communication 14/20(残はdevice trouble class)。closure: でんき/でんきゅう/わいふぁいがきれた、ぱそこん/ぷりんたーがこしょうした、じどうはんばいきでかった、あたらしいともだちができた(axis-5 recurrence——upstream`ともだち→友達`先発火でkey破壊、post-conversion cover追加)、しっとした。`振った`(homophone)/`浮気された`(passive uniform)/`つながらなかった`(negative uniform)はboundary維持。`あられが降った`も追加。

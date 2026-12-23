@@ -1,3 +1,5 @@
+
+
 # cpu-llm 引き継ぎドキュメント(2026-12-23 最新)
 # arc: scan saturation + collision-class systematic audit(#1792-#1799)——最新
 
@@ -19,6 +21,17 @@
 - potential-negative frame partial(できなかった/会えなかった/帰れなかった uniform None)
 
 運用教訓: battery稼働中はsuite実行系全般禁止。patch生成は4-space indent必須+ast.parse smoke test。queue→patch→iso validation→main適用→main suite→commit→battery chain。
+
+## #1800-#1803 arc: scan saturation + domain wave completion(2026-12-23)
+
+- grand mass acceptance 97/97到達(#1800: さんぽ/ジム/家族で集まった/グミ/飴/唇)
+- #1801: casual contraction(おなかへった/かっちゃった/のんじゃった/いっちゃった/ねちゃった)
+- #1802: medical/school/work/emotion wave。**pin-interaction教訓**: `おもしろかった`変換はeval-frame pin(game596/mo/1692)に抵触しrevert——pinは「eval-frame hh parity arcまでhonest-None優先」の明示design。hh eval入力がjunk topic`えい`化する経路を開いていた
+- #1803: device-trouble(でんき/わいふぁいがきれた/こしょうした)+ social(あたらしいともだちができた/しっと)+ はなにみず
+- **scan完全飽和確認**: cooking/quantity/fashion/sports/seasonal 20/20、travel/life-events/pets 19-20/20。残件は全てuniform boundary(両script None)かdocumented homophone除外かmarginal frequency
+- axis-5 recurrence 2件: `とあった`/`あたらしいともだちができた`keyがupstream bare conversion先発火で破壊——post-conversion cover key両形化が常套手段に
+- performance: canon 0.255ms/parse+canon 1.3ms median維持(conversion層厚化後も変化なし)
+- bools 2682、全battery FULL GREEN
 
 # cpu-llm 引き継ぎドキュメント(2026-12-22 最新)
 # arc: hh parity final closure(#1726-#1736、2026-12-22午後)——最新

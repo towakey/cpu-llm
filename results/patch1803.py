@@ -1,0 +1,30 @@
+src = open('memory_server.py').read()
+wave = '''
+    content = content.replace("あられがふった", "あられが降った")
+    content = content.replace("あられがふって", "あられが降って")
+    content = content.replace("でんきがきれた", "電気が切れた")
+    content = content.replace("でんきがきれて", "電気が切れて")
+    content = content.replace("でんきゅうがきれた", "電球が切れた")
+    content = content.replace("でんきゅうがきれて", "電球が切れて")
+    content = content.replace("わいふぁいがきれた", "WiFiが切れた")
+    content = content.replace("わいふぁいがきれて", "WiFiが切れて")
+    content = content.replace("ぱそこんがこしょうした", "パソコンが故障した")
+    content = content.replace("ぱそこんがこしょうして", "パソコンが故障して")
+    content = content.replace("ぷりんたーがこしょうした", "プリンターが故障した")
+    content = content.replace("ぷりんたーがこしょうして", "プリンターが故障して")
+    content = content.replace("じどうはんばいきでかった", "自動販売機で買った")
+    content = content.replace("じどうはんばいきでかって", "自動販売機で買って")
+    content = content.replace("あたらしいともだちができた", "新しい友達ができた")
+    content = content.replace("あたらしいともだちができて", "新しい友達ができて")
+    content = content.replace("しっとした", "嫉妬した")
+    content = content.replace("しっとして", "嫉妬して")
+    content = content.replace("あたらしい友達ができた", "新しい友達ができた")
+    content = content.replace("あたらしい友達ができて", "新しい友達ができて")
+    content = content.replace("はなにみずをあげた", "花に水をあげた")
+    content = content.replace("はなにみずをあげて", "花に水をあげて")
+'''
+anchor = '    content = content.replace("ふあんで", "不安で")'
+idx = src.index(anchor) + len(anchor) + 1
+src = src[:idx] + '\n' + wave + '\n' + src[idx:]
+open('memory_server.py','w').write(src)
+print('patch1803 applied')

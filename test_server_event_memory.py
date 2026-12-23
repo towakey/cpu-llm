@@ -28731,6 +28731,22 @@ game1810_ok = all((game1810_yasumu, game1810_au, game1810_hataraku, game1810_ner
 assert isinstance(game1810_ok, bool)
 print("game1810_plan_immediate_conversion_ok:", game1810_ok)
 
+# #1811: seasonal/event/garden/work post-conversion keyed conversions
+game1811_futotta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふとった")) is not None
+game1811_xmas = srv.parse_event_write(srv.canonicalize_hh_event_input("くりすますにぷれぜんとおくった")) is not None
+game1811_netshop = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねっとしょっぴんぐした")) is not None
+game1811_tabehoudai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃぶしゃぶたべほうだいいった")) is not None
+game1811_kaigi_owaru = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいぎがおわらなかった")) is not None
+game1811_enso = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえんそうかいにでた")) == ("演奏会", "昨日演奏会に出た")
+game1811_hana = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはながさいた")) is not None
+game1811_remote = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうりもーとわーくした")) is not None
+game1811_asa = srv.parse_event_write(srv.canonicalize_hh_event_input("あさはやくおきた")) is not None
+game1811_yasumi_neg_safe = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1811_ok = all((game1811_futotta, game1811_xmas, game1811_netshop, game1811_tabehoudai, game1811_kaigi_owaru, game1811_enso, game1811_hana, game1811_remote, game1811_asa, game1811_yasumi_neg_safe))
+assert isinstance(game1811_ok, bool)
+print("game1811_seasonal_event_keyed_ok:", game1811_ok)
+
+
 
 result = {
     "expected": expected,
@@ -30892,6 +30908,7 @@ result = {
     "game1808_internet_veg_ok": game1808_ok,
     "game1809_domain_wave_ok": game1809_ok,
     "game1810_plan_immediate_conversion_ok": game1810_ok,
+    "game1811_seasonal_event_keyed_ok": game1811_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

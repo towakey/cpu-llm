@@ -18238,3 +18238,15 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 **axis-5 recurrence**: スマホがなった/おちた・アプリがおちた・がめんを開けた——upstream conversion(すまほ/あぷり/あけた)先発火でhh keys破壊、post-form keys両形cover対応
 
 **validation**: iso 1094 games zero regression → main適用後1095 games FULL GREEN。commit ffc0cf1d
+
+## #1821 city/place/time conversions + copula-doubling corruption repair (positive result)
+
+**mass acceptance 49/50到達**——realistic inputs 50件(食事/移動/買物/健康/感情/季節/communication/locative)で残1件(とうきょう)はこのpatchでclosure。実質50/50級。
+
+**copula-doubling corruption class発見**: `きのうやすみ`→`昨日休みだった`のcopula-including keys(8086-8088)が`きのうやすみだった`入力内で発火し`昨日休みだっただった`生成。repair keys post-form対応。全数監査で457 keyed conversion中copula-including11件、危険なのはinput側にだったが無い3件のみと特定。
+
+**homophone city確証**: `きょうと`は強盗homophone(`きょうとが入った`=burglar入力)——generic禁止、collocate-keyed(`きょうとにいた/いった`)のみ。他のcity(とうきょう/よこはま/なごや/しぶや/あきはばら)はgeneric-safe。
+
+**suru-periphrastic truth-preserving conversion**: `まちあわせた→待ち合わせをした`——bare uniform boundaryだがを-form reachable、同義periphrasticでstrengthening無し。
+
+**e2e検証**: write→hh query echo→wrong-location denial→inventory enumerate全compose(東京にいた/歯を磨かなかった/友達が増えた)。validation 1096 games FULL GREEN、commit 0866de14

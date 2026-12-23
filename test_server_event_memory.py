@@ -28981,6 +28981,30 @@ game1821_ok = all((
 ))
 print("game1821_city_place_time_ok:", game1821_ok)
 
+# game1822: benefit/injury/music/finance conversions (#1822)
+g1822_shacho = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃちょうとうちあわせした")) is not None
+g1822_subetta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすべった")) is not None
+g1822_yakedo_te = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてをやけどした")) is not None
+g1822_yakedo_ni = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてにやけどをした")) is not None
+g1822_kashite = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにかしてもらった")) is not None
+g1822_okutte = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにおくってもらった")) is not None
+g1822_gakki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっきをひいた")) is not None
+g1822_print = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぷりんとした")) is not None
+g1822_print_guard = "プリンと" not in srv.canonicalize_hh_event_input("きのうぷりんとした")
+g1822_kaminari = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかみなりがおちた")) is not None
+g1822_setsuyaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせつやくした")) is not None
+g1822_nedan = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねだんがたかかった")) is not None
+g1822_iiten = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうテストでいいてんをとった")) is not None
+g1822_ganbatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうべんきょうがんばった")) is not None
+g1822_tsureta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさかながつれた")) is not None
+g1822_settoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせっとくした")) is not None
+game1822_ok = all((
+    g1822_shacho, g1822_subetta, g1822_yakedo_te, g1822_yakedo_ni, g1822_kashite,
+    g1822_okutte, g1822_gakki, g1822_print, g1822_print_guard, g1822_kaminari,
+    g1822_setsuyaku, g1822_nedan, g1822_iiten, g1822_ganbatta, g1822_tsureta, g1822_settoku,
+))
+print("game1822_benefit_injury_finance_ok:", game1822_ok)
+
 
 
 
@@ -31156,6 +31180,7 @@ result = {
     "game1819_money_adj_benefit_ok": game1819_ok,
     "game1820_locative_past_ok": game1820_ok,
     "game1821_city_place_time_ok": game1821_ok,
+    "game1822_benefit_injury_finance_ok": game1822_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

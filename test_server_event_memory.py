@@ -29857,6 +29857,34 @@ game1850f_ok = all(game1850f_checks) and game1850f_guard_keshousui and game1850f
 print("game1850f_wave31_ok:", game1850f_ok)
 
 
+# game1850g: wave-32 — commute/family/ny-deep/office/school/social/tech/outdoor/music keys
+game1850g_inputs = [
+    "きのう切符かった", "きのうきょうだいとあった", "きのうはかまいりいった",
+    "きのうしめなわかざった", "きのうはこねえきでんみた", "きのう年末ジャンボかった",
+    "きのう営業まわった", "きのう有給とった", "きのう半休とった",
+    "きのうじゅぎょうでた", "きのうぜみでた", "きのうならいごといった",
+    "きのうどうきとのんだ", "きのうながでんわした", "きのう友達の家いった",
+    "きのうパソコンかった", "きのうもばいるばってりーかった", "きのうわいふぁいつながった",
+    "きのうキャンプいった", "きのうてんとはった", "きのう魚つれた", "きのうかいすいよくした",
+    "きのうたるとたべた", "きのうじぇらーとたべた", "きのうらいぶでた", "きのう音楽祭いった",
+]
+game1850g_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850g_inputs]
+# ekiden/eki cross-boundary guard: 箱根駅伝 must resolve correctly, genuine 駅 inputs intact
+game1850g_guard_ekiden = "箱根駅伝" in srv.canonicalize_hh_event_input("きのうはこねえきでんみた")
+game1850g_guard_eki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえきべんたべた")) is not None
+# nagadenwa repair: no orphan なが
+game1850g_guard_naga = "なが電話" not in srv.canonicalize_hh_event_input("きのうながでんわした")
+# totta branching: 有給→取った, プリクラ→撮った
+game1850g_guard_totta = (
+    "取った" in srv.canonicalize_hh_event_input("きのう有給とった")
+    and "撮った" in srv.canonicalize_hh_event_input("きのうプリクラとった")
+)
+# kawaii/river non-crossfire
+game1850g_guard_kawa = "川に行った" not in srv.canonicalize_hh_event_input("きのうかわいいねこみた")
+game1850g_ok = all(game1850g_checks) and game1850g_guard_ekiden and game1850g_guard_eki and game1850g_guard_naga and game1850g_guard_totta and game1850g_guard_kawa
+print("game1850g_wave32_ok:", game1850g_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

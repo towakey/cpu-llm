@@ -18028,3 +18028,14 @@ mixed-script input class: カタカナ名詞+ひらがな動詞(`シブヤいっ
 ### #1799訂正——potential-negative extension全revert(pin1021/1024明示抵触)
 
 pin1021 commentに**"negative potential scopeは開けない"**と明示——potential-negative extensionはpinned designに抵触していた。根因はtruthful entailment非対称: `泳げた`は`泳いだ`へtruthful entailmentするが、`25メートル泳げなかった`は`25メートル泳がなかった`と意味が違う(20m泳げた可能性——quantity scope曖昧性)。game1021/1024 regressionはこの設計意図を機械的に検出したもの。generative/curated両方のpotential-negative entriesを**全revert**。pin機構が設計通り真正のtruthfulness問題を検出した事例として正直記録。残件: ねむれませんでした等のpolite-negative normalizerのみ(既存parse可能formへの写しで安全)。
+
+## #1800: grand mass acceptance residuals + ordering collision再発(2026-12-23)
+
+grand mass acceptance測定(全domain混合97件)で**94/97**到達確認。残3件のうち2件closure:
+- さんぽいった/じむいった movement keyed conversions(に-drop form)
+- かぞくであつまった——`Xが集まった`はparseするが`Xで集まった`(group-action particle)は未対応。`で→が` keyed conversion(意味核保持、nuance loss weakening方向でtruthful)
+- sweets(グミ/飴——`を`-collocate keyedでweather あめと助詞曖昧性解決)、唇が乾いた
+
+**methodology教訓**: vein scanのbothNone判定はhh入力を両scriptに使っていたため真のuniform boundaryとconversion gapを混同——true-kanji再検証で大半がconversion gapと判明(ゆたんぽ/かまくら等は実は開通済)。**scan methodology修正**: bothNone判定には真のkanji/カタカナ正字formで検証必須。
+
+**axis-10 ordering collision再発**: さんぽにいった変換(早期position)が`いぬのさんぽにいった`内部で先発火しpet-keyed conversion(後段)を破壊——game1787 regressionをiso1800が検出。`いぬの散歩に行った`cover追加でclosure。cross-patch insertion-order教訓の再確認——grep -n位置確認必須。

@@ -28619,6 +28619,17 @@ game1799_ok = all((game1799_nemure, game1799_pin722_holds, game1799_pin817_holds
 assert isinstance(game1799_ok, bool)
 print("game1799_polite_negative_ok:", game1799_ok)
 
+# #1800: grand mass acceptance residuals
+game1800_sanpo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさんぽいった")) is not None
+game1800_jimu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじむいった")) == srv.parse_event_write("昨日ジムに行った")
+game1800_kazoku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぞくであつまった")) is not None
+game1800_inu_sanpo = srv.parse_event_write(srv.canonicalize_hh_event_input("いぬのさんぽにいった")) == srv.parse_event_write("犬の散歩に行った")
+game1800_gumi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぐみをたべた")) is not None
+game1800_ame_rain_safe = srv.canonicalize_hh_event_input("きのうあめがふった").endswith("雨が降った")
+game1800_ok = all((game1800_sanpo, game1800_jimu, game1800_kazoku, game1800_inu_sanpo, game1800_gumi, game1800_ame_rain_safe))
+assert isinstance(game1800_ok, bool)
+print("game1800_mass_acceptance_ok:", game1800_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30768,6 +30779,7 @@ result = {
     "game1797_asymmetry_collision_ok": game1797_ok,
     "game1798_reduplication_collision_ok": game1798_ok,
     "game1799_polite_negative_ok": game1799_ok,
+    "game1800_mass_acceptance_ok": game1800_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

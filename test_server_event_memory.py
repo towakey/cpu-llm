@@ -29948,6 +29948,28 @@ game1850j_ok = all(game1850j_checks) and game1850j_guard_plan and game1850j_guar
 print("game1850j_wave35_ok:", game1850j_ok)
 
 
+# game1850k: wave-36 — moving/career/creative/store-chains/restaurant-chains/cafe keys
+game1850k_inputs = [
+    "きのう見積もりとった", "きのう段ボールつめた", "きのう内見いった", "きのう不動産屋いった",
+    "きのう面接いった", "きのうハローワークいった", "きのうないていうけた", "きのうたいしょくとどけだした",
+    "きのう写真とった", "きのうイベントでた", "きのうコミケいった", "きのうさっきょくした",
+    "きのうセブンいった", "きのうファミマいった", "きのうドンキいった", "きのう100均いった", "きのうユニクロいった", "きのうコストコいった",
+    "きのう王将いった", "きのう一蘭いった", "きのうスシローいった", "きのうくら寿司いった",
+    "きのうコメダいった", "きのうもーにんぐたべた", "きのうかふぇらてのんだ",
+    "あしたイオンいくよてい", "あしたコメダいくよてい",
+]
+game1850k_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850k_inputs]
+# totta branching: 写真→撮った, チケット/有給→取った
+game1850k_guard_totta = (
+    "撮った" in srv.canonicalize_hh_event_input("きのう写真とった")
+    and "取った" in srv.canonicalize_hh_event_input("きのうちけっととった")
+)
+# rakuten/mercari de-particle: 楽天で買った
+game1850k_guard_rakuten = "楽天で買った" in srv.canonicalize_hh_event_input("きのうらくてんかった")
+game1850k_ok = all(game1850k_checks) and game1850k_guard_totta and game1850k_guard_rakuten
+print("game1850k_wave36_ok:", game1850k_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

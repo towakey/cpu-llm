@@ -29232,6 +29232,27 @@ game1849c_omimai = srv.parse_event_write(srv.canonicalize_hh_event_input("きの
 game1849c_ok = all((game1849c_otouto, game1849c_hometa, game1849c_zangyou, game1849c_norikae, game1849c_mensetsu, game1849c_naitei, game1849c_joushi_home, game1849c_test_ukatta, game1849c_report, game1849c_chi, game1849c_rentogen, game1849c_omimai))
 print("game1849c_lifedomain_ok:", game1849c_ok)
 
+# game1849d: pets/leisure/ceremony/errands/kitchen additions
+game1849d_hamster = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはむすたーなでた")) is not None
+game1849d_neko_byouin = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうねこびょういんつれた")) is not None
+game1849d_climbing = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくらいみんぐした")) is not None
+game1849d_hiking = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはいきんぐいった")) is not None
+game1849d_ensoukai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえんそうかいいった")) is not None
+game1849d_sauna = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさうないった")) is not None
+game1849d_nomikai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのみかいいった")) is not None
+game1849d_hagaki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはがきかいた")) is not None
+game1849d_soushiki = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうそうしきいった")) is not None
+game1849d_okane_azuketa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかねあずけた")) is not None
+game1849d_kouza = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこうずあひらいた")) is not None
+game1849d_gas = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがすだいはらった")) is not None
+game1849d_yakusho = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやくしょいった")) is not None
+game1849d_takuhai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうたくはいとどいた")) is not None
+game1849d_oven = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおーぶんつかった")) is not None
+game1849d_renji = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれんじつかった")) is not None
+game1849d_pan_koneta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱんこねた")) is not None
+game1849d_ok = all((game1849d_hamster, game1849d_neko_byouin, game1849d_climbing, game1849d_hiking, game1849d_ensoukai, game1849d_sauna, game1849d_nomikai, game1849d_hagaki, game1849d_soushiki, game1849d_okane_azuketa, game1849d_kouza, game1849d_gas, game1849d_yakusho, game1849d_takuhai, game1849d_oven, game1849d_renji, game1849d_pan_koneta))
+print("game1849d_errands_leisure_ok:", game1849d_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

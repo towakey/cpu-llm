@@ -18551,3 +18551,9 @@ sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、ch
 outings venues(行き先)が最大の残未開拓veinだった(16/30→28/30)。composite mass acceptance 40/40到達——意外にもトースト/夕飯/カフェの基本語彙gapを同測定で発見修復。**測定の教訓: 個別veinのscanでは見えない基本語彙gapがcomposite realistic測定で出る**——定期的なcomposite測定の価値実証。
 
 homophone doctrine厳格適用: こうえん/しょてん恒久除外をguard fixture化。
+
+## wave-12 (2026-12-23) — dining venues大開拓 + pin 4度目実害捕捉
+
+- game1849l false(おてら axis-5)をbattery582が捕捉——FULL GREEN体制の検出力実証
+- dining venues 9/30→28/30級。chain brands開通
+- strengthening exclusion: なおった object-insertion(傷)は非definitional——除去+guard化。object-insertion doctrineの自発的適用例

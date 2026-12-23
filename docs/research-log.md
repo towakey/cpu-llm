@@ -18289,3 +18289,15 @@ negative result documented honestly: generalized surface validation via substrin
 `昨日会社のあとで友達とご飯を食べた` → surface `昨日のあとでご飯を友達と会社食べた` — 会社 extracted from its locative-temporal compound and moved pre-verbal. word-order scramble, uniform (kanji+hh both). content words preserved but surface unfaithful — violates natural echo. root: Xのあとで temporal-noun compound frame not in parser design. multi-layer deep arc (scramble guards in parse_event_write_core don't cover this pattern). documented, not fixed — low frequency input shape.
 
 simple case also affected: `昨日会社のあとでご飯を食べた` → `昨日のあとでご飯を会社食べた`. truthfulness impact moderate: meaning partially recoverable but unnatural.
+
+### #1826-#1827 metrics + hh locative-compound corruption class
+
+**mass acceptance definitive measurements**:
+- write-side: 87/90 (96.7%) — residuals: よくねた/ひとりでいた/でなかった all documented uniform boundaries
+- query-side: 18/18 (100%) — verification (Xをたべた？/Xたべた？), inventory (なにした？), location (どこいった？), experience (けいけんは？), when (いつ) all echo correctly for hh input on canonical memory
+
+**hh locative-compound corruption class (closed in #1827)**: Xのなかで/のまえで/のちかくで/のまえに hh inputs scrambled to junk (`えきの前でがあった`, `昨日のなかで本を電車読んだ`) while kanji equivalents parse correctly. root: locative-compound frame keyed to kanji suffixes. fix: pure orthography conversions のなかで→の中で etc — meaning-preserving, zero semantic risk. uniform corruption class closure — this pattern (frame keyed to kanji only, hh corrupts) may generalize: audit heuristic is comparing hh vs kanji parse of identical constructions.
+
+**causal chain boundary documented**: XからY/ので multi-clause causals 0/10 — uniform design boundary (multi-clause beyond parser), honest-None everywhere, no corruption.
+
+**axis-5 recurrence count high this arc**: 電話が鳴った/面接に受かった/学会に出た/給料が上がった/仕事に行く予定 — all needed post-form keys. methodology rule confirmed: write keys in POST-conversion form, probe with repr(canonicalize(input)) before choosing key form. でた/いった asymmetry noted: にでた has upstream generic, いった does not — key form must match actual upstream behavior per-verb.

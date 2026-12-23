@@ -29504,6 +29504,22 @@ game1849q_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) i
 game1849q_ok = all(game1849q_checks)
 print("game1849q_wave16_ok:", game1849q_ok)
 
+# game1849r: wave-17 — dating/outdoor/remote-work/christmas readiness
+game1849r_inputs = [
+    "きのうでーといった", "きのうかのじょてつないだ", "きのうかれしとてつないだ", "きのうペアリングかった",
+    "きのうつりぼりいった", "きのうあじつれた", "きのうさかなつれた", "きのうがーでにんぐした", "きのうなえうえた", "きのうたねまいた", "きのうはなさいた",
+    "きのうせきゅりてぃあっぷでーとした", "きのううぇびなーでた", "きのうちゃっとへんじした", "きのうすらっくみた", "きのうぱそこんおちた",
+    "きのうぷりんたーつかった", "きのうこぴーとった", "きのうでーたおくった", "きのうふぁいるおくった", "きのうぱすわーどかえた",
+    "きのうけーきかってきた", "きのうサンタのふくきた", "きのうイルミいった", "きのうクリスマスマーケットいった",
+]
+game1849r_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849r_inputs]
+# corruption guard: アップデート must survive (デート conversion collision)
+game1849r_update_guard = "アップデート" in srv.canonicalize_hh_event_input("きのうあっぷでーとした")
+# noun-keyed homophone: サンタが来た vs サンタの服を着た
+game1849r_santa_guard = "サンタが来た" in srv.canonicalize_hh_event_input("きのうサンタきた")
+game1849r_ok = all(game1849r_checks) and game1849r_update_guard and game1849r_santa_guard
+print("game1849r_wave17_ok:", game1849r_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

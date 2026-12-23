@@ -18682,3 +18682,28 @@ Xいった→Xに行った + Xいくよてい→Xに行く予定 + hh variant. A
 - きのうたってた→きの歌ってた corruption (うたってた inside のう+たってた): harmless because 立ってた doesn't parse anyway — documented skip
 - 朝早かった/二度寝/集中できなかった: uniform lexical boundaries, kanji also fails
 - Week simulation residual misses: uniform boundaries + scan-input typos, not conversion-fixable
+
+## Waves 38-39: arrival-kita family + systematic collision repair arc
+
+### Coverage quantified
+battery608-609 FULL GREEN chain extended to 14 consecutive (1161→1162). Wave-38 (76 keys): arrival きた family + household/errands/cleaning. Wave-39 (210 keys): seasonal/tsumotta-repair/devices/health/causative/diary-causal.
+
+### Arrival-kita breakthrough (wave-38)
+Xきた→X来た collocate family opened (めーる/らいん/ゆうびん/たくはい/へんじ/DM/アマゾン等11語). Bare きた remains permanently excluded (着/来 true ambiguity) but arrival-noun collocates resolve unambiguously to 来た — 4th instance of noun-keyed homophone resolution. 着物きた→着た branches correctly via existing keys (fixture guard added).
+
+### Severe corruption closures (wave-39)
+- **ゆきつもった→ゆきつ持った**: generic もった→持った conversion fires inside つもった. Snow-season high-frequency input destroyed in production. END-PLACEMENT intermediate repair (ゆきつ持った→雪積もった). Systematic class: any verb ending in もった-colliding compounds — 積もった is the dominant real-world case.
+- **えきでんはしった→駅でんはしった**: generic form of wave-33 箱根駅伝 class uncovered. Both hh-direct and intermediate keys.
+- **しんしょうひんかった→新書うひんかった**: しょう→書 fires inside しんしょうひん. Intermediate repair.
+
+### Pin detection working as designed (wave-38 honest record)
+Bare かりた→借りた added, game1849v fixture immediately detected くさかりた (草刈り) collision — 5th instance of short bare hh verb conversion danger (どあ/どうが/じょうし/めんきょ/かりた). Removed bare, replaced with collocate keys (おかねかりた等). Pin mechanism caught regression before main.
+
+### END-PLACEMENT self-violation honest record (wave-39)
+やくのんだ keys initially dead because upstream のんだ→飲んだ fires first — violated own probe-first doctrine. Fixed to intermediate forms (やく飲んだ→薬を飲んだ). Doctrine re-confirmed: probe `repr(canonicalize_hh_event_input(input))` before writing every key.
+
+### Diary causal-chain partial opening
+te-causal chains partially openable: いそがしくてめしぬいた→忙しくて飯抜いた, あたまいたくてやくのんだ→頭が痛くて薬を飲んだ, のどかわいてじはんきいった→喉が渇いて自販機に行った. Not all chains parse even in kanji (眠くて仕事ができなかった uniform) — per-input validation required.
+
+### Uniform boundaries documented (honest skips)
+てもらった forms mostly uniform (奢ってもらった/紹介してもらった/予約してもらった — all fail in kanji too). つまづいて転んだ/滑ってこけた/起きられなかった/冷やした/温めた/夜勤した/わすれてしまった (te-shimau) — all uniform design boundaries. ていねいにかいた — 書/描 true ambiguity, manner-keyed resolution refused as insufficient evidence.

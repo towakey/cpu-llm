@@ -29417,6 +29417,24 @@ game1849k_friend_guard = srv.canonicalize_hh_event_input("きのうともだち�
 game1849k_ok = all(game1849k_checks) and game1849k_test_guard and game1849k_friend_guard
 print("game1849k_wave10_ok:", game1849k_ok)
 
+# game1849l: wave-11 — work/travel/composite-common/outings venues
+game1849l_inputs = [
+    "きのうやすみとった", "きのうしごとつかれた", "きのうとりひきさきいった", "きのうスケジュールたてた",
+    "きのうほてるよやくした", "きのうびーちいった", "きのうしぜんたのしんだ",
+    "きのうとーすとたべた", "きのうゆうはんつくった", "きのうカフェいった",
+    "きのうれこーどかった", "きのうしんかんかった", "きのうでぱーといった", "きのうもーるいった",
+    "きのうつたやいった", "きのうぱーくいった", "きのうすいぞくかんいった", "きのうどうぶつえんいった",
+    "きのうびじゅつかんいった", "きのうはくぶつかんいった", "きのうじんじゃいった", "きのうおてらいった",
+    "きのうくうこういった", "きのうえきいった", "きのうばすていいった", "きのうさうないった",
+]
+game1849l_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849l_inputs]
+# guards: homophone neutrality + plain やすみ unaffected
+game1849l_yasumi_guard = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやすみ")) == ("休み", "昨日休みだった")
+game1849l_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1849l_shoten_guard = srv.canonicalize_hh_event_input("きのうしょてんいった") == "きのうしょてんいった"
+game1849l_ok = all(game1849l_checks) and game1849l_yasumi_guard and game1849l_kouen_guard and game1849l_shoten_guard
+print("game1849l_wave11_ok:", game1849l_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

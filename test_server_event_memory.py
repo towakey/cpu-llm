@@ -29809,6 +29809,35 @@ game1850d_guard_negative = "買っ" not in srv.canonicalize_hh_event_input("き�
 game1850d_ok = all(game1850d_checks) and game1850d_guard_kairo and game1850d_guard_clean and game1850d_guard_negative
 print("game1850d_wave29_ok:", game1850d_ok)
 
+# game1850e: wave-30 festival/concert/remote-work batch + menkyo bare-removal rootfix
+game1850e_inputs = [
+    "きのうお祭りいった", "きのう夏祭りいった", "きのう花火たいかいいった", "きのうはなびたいかいいった",
+    "きのうヨーヨーつった", "きのうお面かった", "きのう浴衣きた", "きのうゆかたきた", "きのう甚平きた",
+    "きのうライブいった", "きのうらいぶいった", "きのうコンサートいった", "きのう武道館いった", "きのうぶどうかんいった",
+    "きのうサイン会いった", "きのう握手会いった", "きのうファンミいった",
+    "きのうがめんきょうゆうした", "きのうみゅーとわすれた", "きのうまいくつけた", "きのうヘッドセットかった",
+    "きのう回線おちた", "きのうかいせんおちた", "きのう資料おくった",
+]
+game1850e_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850e_inputs]
+# menkyo rootfix: 画面共有 must NOT corrupt to 免許 forms
+game1850e_guard_menkyo = "免許" not in srv.canonicalize_hh_event_input("きのうがめんきょうゆうした")
+# license collocate coverage intact after bare removal
+game1850e_guard_license = (
+    "免許を取った" in srv.canonicalize_hh_event_input("きのうめんきょとった")
+    and "免許更新" in srv.canonicalize_hh_event_input("きのうめんきょこうしんにいった")
+)
+# matsuri/tsuri terminal corruption guard
+game1850e_guard_matsuri = "釣" not in srv.canonicalize_hh_event_input("きのうおまつりいった")
+# clothing きた correct branch: 浴衣きた→着た
+game1850e_guard_kita = "着た" in srv.canonicalize_hh_event_input("きのうゆかたきた")
+# intransitive truthfulness: 回線が落ちた
+game1850e_guard_intransitive = "落ちた" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいせんおちた")))
+# parse cleanliness: concert nouns intact
+_t6 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうライブいった"))
+game1850e_guard_clean = _t6 is not None and _t6[0] == "ライブ"
+game1850e_ok = all(game1850e_checks) and game1850e_guard_menkyo and game1850e_guard_license and game1850e_guard_matsuri and game1850e_guard_kita and game1850e_guard_intransitive and game1850e_guard_clean
+print("game1850e_wave30_ok:", game1850e_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

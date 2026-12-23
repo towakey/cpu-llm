@@ -18313,3 +18313,11 @@ hh `きのうあさパンをたべた` parses with FUSED junk topic `あさパ�
 progressive-past (よんでいた/たべていた) verified CLOSED via conversions — another documented-arc obsolescence. desire-past (いきたかった/たべたかった) confirmed uniform-None boundary (both scripts) — pin1021-adjacent design decision stands.
 
 **correction**: e2e verification shows パンをたべた？ correctly echoes 昨日あさパンを食べた — retrieval does substring/fuzzy matching so fused topic does NOT cause retrieval miss. fusion is cosmetic-topic-only, surface truthful, echo correct. severity downgrade: cosmetic, not semi-corrupt.
+
+### #1830-#1831 arc notes
+
+scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, play 19/20, religion 19/20, healthcare 19/20, winter 18/20, gardening 17/20, arts 18/20, community 18/20, casual-intensifiers 16/20 (うまかった/きつかった uniform bare-eval boundary), adult-finance 19/20, baito-gig 16/20.
+
+**chaos lifecycle test perfect**: interleaved writes + object-correction + plan-cancellation + date-correction — inventory correct (カレー+そば+服), corrected-away object honest denial, re-dated write at correct date. realistic chaotic usage fully truthful.
+
+**bare だした conversion analysis**: compound collisions beneficial — 思い出した/投げ出した/差し出す all use same 出 kanji, mixed-form conversion results correct. unique case of substring collision being semantically safe due to compound-final verb uniformity.

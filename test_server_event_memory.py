@@ -29838,6 +29838,25 @@ game1850e_guard_clean = _t6 is not None and _t6[0] == "ライブ"
 game1850e_ok = all(game1850e_checks) and game1850e_guard_menkyo and game1850e_guard_license and game1850e_guard_matsuri and game1850e_guard_kita and game1850e_guard_intransitive and game1850e_guard_clean
 print("game1850e_wave30_ok:", game1850e_ok)
 
+# game1850f: wave-31 — pet/beauty/finance/household/outing/health-detail keys
+game1850f_inputs = [
+    "きのう動物病院いった", "きのうねこかまれた", "きのうけーじあらった",
+    "きのう理容室いった", "きのうへっどすぱした", "きのうけしょうすいかった",
+    "きのうボーナス出た", "きのうかんぷきんきた", "きのうにーさはじめた",
+    "きのうひょうはくざいかった", "きのうぼうりんぐいった", "きのうプリクラとった",
+    "きのうたいじゅうへった", "きのう人間ドックいった", "きのうしょっぴんぐいった",
+]
+game1850f_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850f_inputs]
+# keshousui corruption guard: 化粧水 must not become 化粧スイカ
+game1850f_guard_keshousui = "スイカ" not in srv.canonicalize_hh_event_input("きのうけしょうすいかった")
+# genuine すいか intact
+game1850f_guard_suika = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすいかたべた")) is not None
+# intransitive truthful: ボーナスが出た
+game1850f_guard_bonus = "ボーナスが出た" in srv.canonicalize_hh_event_input("きのうぼーなすでた")
+game1850f_ok = all(game1850f_checks) and game1850f_guard_keshousui and game1850f_guard_suika and game1850f_guard_bonus
+print("game1850f_wave31_ok:", game1850f_ok)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

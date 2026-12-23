@@ -841,7 +841,7 @@ time_particle_parse_ok = all(
         ("2週間後に、陶芸展を見る", ("陶芸展", "2週間後陶芸展を見る予定")),
         ("2週間後に実家に行く", ("実家", "2週間後実家に行く予定")),
         ("2週間後に旅行する", ("旅行", "2週間後旅行する予定")),
-        ("2週間後にんじんを食べる", ("にんじん", "2週間後にんじんを食べる予定")),
+        ("2週間後にんじんを食べる", ("人参", "2週間後人参を食べる予定")),  # migrated #1791 (pin migration 22)
         ("2週間後にくを食べる", ("肉", "2週間後肉を食べる予定")),
     )
 )
@@ -3096,8 +3096,8 @@ post("昨日にんじん買った")
 game689_echo = post("にんじん買ったっけ？")
 game689_parse = srv.parse_event_write("昨日にんじん買った")
 game689_ok = (
-    game689_parse is not None and game689_parse[0] == "にんじん" and "にんじんを" in game689_parse[1]
-    and "んじんを昨日に" not in game689_echo and "にんじん" in game689_echo and "覚えていません" not in game689_echo
+    game689_parse is not None and game689_parse[0] == "人参" and "人参を" in game689_parse[1]  # migrated #1791 (pin migration 21): にんじん→人参 meaning-preserving orthography
+    and "んじんを昨日に" not in game689_echo and "人参" in game689_echo and "覚えていません" not in game689_echo
     and srv.parse_event_write("昨日コンビニでパン買った") is not None
 )
 print("game689_ok:", game689_ok, repr(game689_echo))
@@ -18615,6 +18615,20 @@ game1790_negative_untouched = "を買った" not in srv.canonicalize_hh_event_in
 game1790_ok = all((game1790_shampoo, game1790_denkyuu, game1790_gomibukuro, game1790_zubon, game1790_neko_still, game1790_negative_untouched))
 assert isinstance(game1790_ok, bool)
 print("game1790_household_clothing_ok:", game1790_ok)
+game1791_chuusha = srv.parse_event_write(srv.canonicalize_hh_event_input("ちゅうしゃした")) == srv.parse_event_write("駐車した")
+game1791_chuusha_inj = srv.parse_event_write(srv.canonicalize_hh_event_input("ちゅうしゃをうけた")) == srv.parse_event_write("注射を受けた")
+game1791_softcream = srv.parse_event_write(srv.canonicalize_hh_event_input("そふとくりーむをたべた")) == srv.parse_event_write("ソフトクリームを食べた")
+game1791_shobosho = srv.parse_event_write(srv.canonicalize_hh_event_input("しょうぼうしょにいった")) == srv.parse_event_write("消防署に行った")
+game1791_senzai_safe = "洗剤" not in srv.canonicalize_hh_event_input("せんざいてきなもんだい")
+game1791_yukari_safe = "床" not in srv.canonicalize_hh_event_input("ゆかりとでーとした")
+game1791_penguin_safe = srv.canonicalize_hh_event_input("ぺんぎんをみた").startswith("ペンギン")
+game1791_soccer = srv.parse_event_write(srv.canonicalize_hh_event_input("さっかーをした")) == srv.parse_event_write("サッカーをした")
+game1791_musuko = srv.parse_event_write(srv.canonicalize_hh_event_input("むすこがうまれた")) == srv.parse_event_write("息子が生まれた")
+game1791_seijin = srv.parse_event_write(srv.canonicalize_hh_event_input("せいじんしきにいった")) == srv.parse_event_write("成人式に行った")
+game1791_ok = all((game1791_chuusha, game1791_chuusha_inj, game1791_softcream, game1791_shobosho, game1791_senzai_safe, game1791_yukari_safe, game1791_penguin_safe, game1791_soccer, game1791_musuko, game1791_seijin))
+assert isinstance(game1791_ok, bool)
+print("game1791_compound_collision_ok:", game1791_ok)
+
 
 
 
@@ -30694,6 +30708,7 @@ result = {
     "game1788_food_vocab_ok": game1788_ok,
     "game1789_drink_hobby_ok": game1789_ok,
     "game1790_household_clothing_ok": game1790_ok,
+    "game1791_compound_collision_ok": game1791_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

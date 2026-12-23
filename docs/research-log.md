@@ -17904,3 +17904,11 @@ patch1790は大規模wave化——家電12語(冷蔵庫/洗濯機/ゲーム機co
 **にわか雨衝突**: bare にわ→庭 conversionは`にわか雨`を`庭か雨`化するcorruption——「substringを含む高頻度語」enumerationで検出、にわの/にわで/にわに keyed化で対処。pin migration 19-20(ふとん/てがみをかいた——ともに意味保持検証済み)。**夜店に行ったのkanji側corruption発見**(夜+店が今日店に化ける——両script corruption、marginal frequencyでdocumented residual)。よみせ永久除外ではなくkanji側bugとして記録。
 
 scanは引き続きlong tail——美容detail(まにきゅあ/くちべに/こうすい)、gardening動詞(くさをむしった/きをうえた)はmarginal skip。
+
+## #1791: compound-internal collision class確立 + 追加waves
+
+**ぼうし corruption事件(正直記録)**: patch1790で追加したbare `ぼうし→帽子`が`しょうぼうしょ`(消防署)内で発火し`しょう帽子ょ`化——main到達後にscanで検出、patch1791でfix-forward(keyed collocation化)。同class監査で`せんざいてき`(潜在的)→`洗剤てき`、`ゆかり`(人名)→`床り`、`せんとう`(先頭/戦闘homophone)を予防的に検出し全てkeyed化。
+
+**systematic compound監査の分析**: bare noun conversionは構造的に「その名詞で始まる複合語」のorthographyをmixed化する(カメラまん/小説か/新聞しゃ/日記ちょう)。ただし大半は**reading-preserving**(発音同一のorthography mixture)でtruthful-echoは両方向canonicalizeが一致するため保持される。実害は**意味反転**case(潜在的/人名/先頭/電池ゅう)に限定され、これらはkeyed除外で対処。この設計tensionはconversion method自体に内在(えき→駅等の既存conversionも同じexposure)——compound mixtureはlong-tail cosmetic、semantic flipのみ列挙排除する境界を明文化。
+
+**追加waves(#1791)**: 暖房/冷房/湯たんぽ、weather(台風/雷/霧が出た/梅雨入りcover/雹)、恋愛社交(告白/振られた/仲直り/悔しい)、money/errands(小遣い/お年玉/支払い/宅配便/受け取った/役場/郵便を出したkeyed)、media(スマホcover/YouTube/ネットフリックス/アニメ/ドラマ/バラエティ/ニュース/ライブ配信/**ツイッター——parse層strip corruption closure**(`ついったー`→`ったー`fragment——conversionでcanonical formに倒す closure)/インスタ/TikTok)、shop-や systemtic(ラーメン屋/寿司屋/焼肉屋cover/ファミレス/喫茶店/パン屋/お菓子屋/肉屋cover/魚屋/八百屋)、fruit/veg(バナナ/スイカ/メロン/キャベツ/玉ねぎ/人参/大根/ほうれん草——もも桃/なし梨はcollocation keyed only: 腿/無しsuffix衝突)、chores(回した/掃除機/雑巾/トイレ/拭いたcollocation keyed——吹いた衝突回避/床keyed——ゆかり衝突/ガラス)、town places(図書館/交番/消防署cover/体育館/市民会館/銭湯keyed——先頭衝突/サウナ/エステ/美容院/理容室)。

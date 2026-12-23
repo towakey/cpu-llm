@@ -1700,3 +1700,11 @@ Residual documented deep arcs (unchanged): query-side hh verification for かっ
 **恒久除外更新**: かいがら(貝殻/画廊)、きって(切手/切ってte-form)、はな(花/鼻)、ひいたbare(弾/引)、かいたbare(書/描)
 
 **教訓追加**: probe tuple完全一致確認必須(表面一致でもtopic fallback不一致あり——犬の散歩にいった)、substring conversion追加時は「そのsubstringを含む高頻度語」のenumerate必須(にわか雨class)
+
+## #1791補足: compound-internal collision class確立
+
+**重要事件**: bare noun conversionの複合語内部衝突が3連発——ぼうし(消防署)/せんざい(潜在的)/ゆか(人名ゆかり)/せんとう(先頭・戦闘homophone)/ぺん(ぺんぎん)/ちゅうしゃ(駐車——#1783からの潜在homophone bug、駐車した→注射した化)。全てkeyed collocation化でfix。collision enumerationに「hh substringで始まる複合語・人名・てき/な形容詞化・真homophone」の監査必須化。systematic分析: 複合語first-element mixtureの大半はreading-preserving(truthful-echo保持)だが意味反転caseのみ実害——この境界を明文化。
+
+**#1791 waves**: heating/weather/恋愛/money errands/media(ツイッターstrip corruption closure)/shop-や/fruit veg/chores/town places/sports/life events(出生/離婚/婚約/引っ越し)/ceremony(成人式/入学式/祝う)/NY(凧/羽根つき/おみくじ)/kitchen/stationery/vehicles(車検/洗車/高速/免許)。mass acceptance 62/62。pin migration 21-22(にんじん2箇所)。mixed-frame trap再演(#1692): たいふう conversion後のkanji noun+hh verb frameはNone化——collocation keyedで両script統一必須。
+
+scanは依然long tail productive——veinごとに5-15語のgapが見つかる状態。駅弁/工芸品等の細分domainは未scan。

@@ -18305,3 +18305,9 @@ simple case also affected: `昨日会社のあとでご飯を食べた` → `昨
 ### junk-write boundary documented: bare Xの前/近くであった homophone
 
 `きのうえきのまえであった` → surface `昨日駅の前でがあった` junk-write. root: あった is genuine homophone (会った met / あった existence-copula) — bare locative+であった inputs are ambiguous even to humans. converting to 会った would be strengthening (prohibited). companion form resolves correctly (えきのまえでともだちとあった → 昨日駅の前で友達に会った). honest treatment would be None — guarding the existence-frame junk output is deep (multi-layer). documented boundary, frequency low.
+
+### time-of-day fusion asymmetry detail (documented boundary, refined understanding)
+
+hh `きのうあさパンをたべた` parses with FUSED junk topic `あさパン` (time-of-day+object) — surface verbatim-ish but retrieval on パン queries misses: semi-corrupt write. kanji `昨日朝パンを食べた` is honest-None. the hh side is worse than kanji (junk-write vs honest-None) — inversion of usual parity. proper fix requires time-of-day adjunct frame (deep, multi-layer). documented.
+
+progressive-past (よんでいた/たべていた) verified CLOSED via conversions — another documented-arc obsolescence. desire-past (いきたかった/たべたかった) confirmed uniform-None boundary (both scripts) — pin1021-adjacent design decision stands.

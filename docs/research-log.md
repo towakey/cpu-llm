@@ -18640,3 +18640,23 @@ Bare contraction 頭痛かった indexes under topic 頭痛 (deliberate design p
 
 ### Scan saturation evidence
 analog-game 42/42, weather-event 39/41→41/41, craft 32/40→40/40 (misses immediately keyed), shopping-actions 33/40→fixable subset keyed, 行列並んだ uniform lexical boundary (intransitive 並ぶ doesn't parse even in kanji). FULL GREEN chain battery596-600 (1149→1153).
+
+## Waves 31-34: mass-acceptance saturation arc
+
+### Coverage quantified
+battery601-604 FULL GREEN chain (1154→1157). Waves 31-34 added ~220 keys across 15 life veins: pet/beauty/finance/household/outing/health/commute/family/ny-deep/office/school/social/tech/outdoor/music/hospital/traditional/nightlife/travel/winter/reading/fashion/gaming/admin/community/diy/events/routine/ingredients/learning/eating-out.
+
+### Notable closures
+- **旅行いった missing** — high-frequency gap found late; X旅行いった/Xとまった mass-generation pattern (8 travel nouns × 2 script variants)
+- **Katakana+かった mixed conversion gap**: パソコンかった (katakana noun) didn't fire generic かった→買った — noun-collocate keys needed per-item
+- **END-PLACEMENT intermediate forms dominate**: most fixes target the post-upstream-conversion form (e.g. どうきと飲んだ after のんだ→飲んだ fires) — probing `repr(canonicalize_hh_event_input(input))` first remains mandatory
+- **Cross-boundary repairs**: はこねえきでん (えき→駅 inside 駅伝), ながでんわ (でんわ→電話 inside 長電話), けしょうすい (すいか→スイカ inside 化粧水) — all repaired via intermediate-form keys; genuine target nouns (駅弁/電話/スイカ) verified intact
+
+### Truthful echo verification
+Roundtrip idempotence 10/10: canonicalize(canon(inp)) == canon(inp) and parsed write contains topic for all wave-31-33 representative inputs. Crossfire audit: compound embedding (ショッピングモール/海鮮丼/川沿い/キャンプファイヤー/ながらでんわ) — zero false firing.
+
+### Branching correctness maintained
+きた: 着物/浴衣/甚平/サンタのふく→着た (clothing) vs 静電気/台風/救急車/パトカー→来た (phenomenon/vehicle) — same sound opposite direction by noun collocation. とった: 有給/資格/謄本→取った vs プリクラ→撮った. ちゅうしゃした→駐車した (frequency-dominant parking reading) while 注射うった→注射を打った collocate-keyed medical.
+
+### Saturation evidence
+fashion 40/48→46/48, travel 37/44→46/44, gaming 47/51→51/51, eating-out 39/47→47/47, ingredients 42/48→46/48. Remaining misses overwhelmingly uniform lexical boundaries (kanji parses False too): 並んだ/座れた/ふらついた/むくんだ/二度寝/サイレン聞こえた/フォローされた — honest None, not conversion-fixable.

@@ -18311,3 +18311,5 @@ simple case also affected: `昨日会社のあとでご飯を食べた` → `昨
 hh `きのうあさパンをたべた` parses with FUSED junk topic `あさパン` (time-of-day+object) — surface verbatim-ish but retrieval on パン queries misses: semi-corrupt write. kanji `昨日朝パンを食べた` is honest-None. the hh side is worse than kanji (junk-write vs honest-None) — inversion of usual parity. proper fix requires time-of-day adjunct frame (deep, multi-layer). documented.
 
 progressive-past (よんでいた/たべていた) verified CLOSED via conversions — another documented-arc obsolescence. desire-past (いきたかった/たべたかった) confirmed uniform-None boundary (both scripts) — pin1021-adjacent design decision stands.
+
+**correction**: e2e verification shows パンをたべた？ correctly echoes 昨日あさパンを食べた — retrieval does substring/fuzzy matching so fused topic does NOT cause retrieval miss. fusion is cosmetic-topic-only, surface truthful, echo correct. severity downgrade: cosmetic, not semi-corrupt.

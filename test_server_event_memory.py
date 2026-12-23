@@ -28601,6 +28601,15 @@ game1797_ok = all((game1797_zabuton, game1797_wakuchin_echo, game1797_denwa, gam
 assert isinstance(game1797_ok, bool)
 print("game1797_asymmetry_collision_ok:", game1797_ok)
 
+# #1798: tataita/taita reduplication collision + mixed-script covers
+game1798_tataita = srv.canonicalize_hh_event_input("ドアをたたいた") == "ドアを叩いた"
+game1798_taita = srv.canonicalize_hh_event_input("ごはんをたいた") == "ごはんを炊いた"
+game1798_drum = srv.canonicalize_hh_event_input("ドラムたたいた") == "ドラムを叩いた"
+game1798_shibuya_mixed = srv.canonicalize_hh_event_input("シブヤいった") == "渋谷に行った"
+game1798_ok = all((game1798_tataita, game1798_taita, game1798_drum, game1798_shibuya_mixed))
+assert isinstance(game1798_ok, bool)
+print("game1798_reduplication_collision_ok:", game1798_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30748,6 +30757,7 @@ result = {
     "game1793_leisure_seasonal_ok": game1793_ok,
     "game1796_money_social_disaster_ok": game1796_ok,
     "game1797_asymmetry_collision_ok": game1797_ok,
+    "game1798_reduplication_collision_ok": game1798_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

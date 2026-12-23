@@ -18006,3 +18006,11 @@ systematic asymmetry audit(457 keyed conversions全数のcanonicalize挙動検�
 検証: iso1797 FULL GREEN(bools 2674、false 5=baseline完全一致)。mass acceptance 57/60の残3件中2件が本patchでclosure。
 
 教訓(memory記録): conversion asymmetry class——keyed conversionはを/が/に variant全cover必須、write/query surface一致がtruthful echoの前提
+
+## #1798: reduplication collision class closure + mixed-script covers(2025-12-23)
+
+**severe corruption class**: bare `たいた→炊いた`変換が全ての`たたいた`(叩いた)入力を`た炊いた`にcorrupt——`ドアをたたいた`/`かねをたたいた`等、叩く動詞の全入力で意味反転+junk化。**reduplication collision class**(12軸目): 畳語動詞は内部にshort verb keyを含む構造的衝突。lookbehind guard`(?<!た)たいた`でclosure——`ごはんをたいた`→`ごはんを炊いた`は正しく維持。`たたいた→叩いた`変換も追加(畳語自体は単一readingで無衝突)。
+
+mixed-script input class: カタカナ名詞+ひらがな動詞(`シブヤいった`/`コンビニいった`/`ドラムたたいた`/`ワクチンうった`)は実際のユーザー入力classだがkeyed conversionがhh-only keyで一致しない——カタカナvariant cover追加。
+
+検証: iso1798 FULL GREEN(bools 2677)。ordering教訓再確認: 同一patch内でもlonger-first必須(ドラムたたいたが後続だと`たたいた`が先発火しkey破壊——iso probe事前検出)。

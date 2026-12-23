@@ -1943,3 +1943,17 @@ sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、di
 - positive correction supersede(pin-dense deep arc)
 - query側の新規開通domain roundtrip検証はconversion canonicalize経由で自動的に開通する構造——個別対応不要を確認済み
 - scanは完全にlong-tail。次の高効率frontierはuniform verb-frame gap(座った/落ちた等)のparser層対応だが、これはconversionではなくparse_event_write本体のdeep arc
+
+## arc waves 13-25 (2025-12-23): register saturation完走 + corruption class体系化 + mass acceptance 98%
+
+**状態**: conversion keys ~4700、canonicalize median 0.35ms。bools 1148+。mass acceptance 55/56(98%)——残りはuniform existential boundaryの正直reject。正月34/34・christmas-eve 30/30 coverage完備。詳細はresearch-log「waves 13-17」「waves 18-25」節参照。
+
+**次session必読の運用doctrine(全てmemory high-confidence)**:
+1. **parse cleanliness probing**: conversion key targetはnon-Noneでなくparse出力noun integrityをprobe——fragment化write-ack lying変種あり(授業参観事件)
+2. **END-PLACEMENT**: key設計前に`repr(canonicalize(input))`で中間形確認必須——upstream conversionが先発火しkey dead化する退行をbattery595が実捕捉(じょうし褒められた事件)
+3. **short bare noun conversion(2-4文字)原則禁止**: どあ/どうが/じょうしの3件系統的corruption。collocate/particle-keyed mandatory
+4. **cross-boundary character-eatingはrepair不可能**——動詞破壊されるためbare conversion除去のみが解
+5. **battery稼働中のmemory_server.py/test編集禁止**——5度目の違反でbattery592 contamination発生。docs編集のみ可
+6. commit gateは`grep WAVE-VERIFIED && git commit`のoutput-string gate(pipefail assert-mask対策)
+
+**残frontier(変わらず)**: positive correction supersede、uniform verb-frame parser arcs——どちらもpin-dense deep。conversion空間は完全飽和、scan新規発見は全てmarginal級

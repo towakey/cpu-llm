@@ -17952,3 +17952,19 @@ patch1793初期版でbare `おわった→終わった`/`はじまった→始�
 - くりすますぱーりー/けーき compound seasonal: くりすます date-shift conversionとcompound noun解釈の設計tension——両scriptで異なる挙動だがfrequency低くmarginal
 - ふゆやすみがおわった/家族で集まった/お風呂にゆっくり入った: 両script None uniform boundary(intransitive frame gap、conversion対象外)
 - ぴらてぃす/えあろびくす: marginal frequency skip
+
+## #1794: office/music/vegetable/fruit-alcohol waves + latent corruption systematic audit
+
+### 概要
+office(プリントコピー書類はさみ)/music(バイオリンフルート)/vegetable(トマトピーマン豚肉鶏肉牛肉)/fruit-alcohol(スイカハイボール)wave + **latent corruption systematic audit**——production main既存のcorruption2件closure:
+1. `ぷりんたーをかった`→`プリンたーを買った`(bare ぷりん dessert conversionがprinter compound内発火——game1790で導入済み潜在bug)
+2. `ぷりんとをした`→`プリンとをした`(同様——printout入力がpudding+と化)
+3. `すいかをたべた`→`すイカを食べた`(patch1792自身のcollocate key衝突——いかをたべたがすいか内部に substring 出現)
+4. `のりおくれた`→`のりが遅れた`(おくれた conversion内部発火——乗り遅れた≠のりが遅れた意味反転)
+5. `でんちゅう`→`電池ゅう`(電柱との意味反転)
+
+### collocate-key internal collision(11軸目)
+collocate keyed conversionのkey自体が複合語内にsubstring出現しうる——すいかをたべた内に`いかをたべた`。homophone collocate key化の際は「keyの名詞部分で終わる複合語」probe必須。key名詞1-2文字は危険度大。
+
+### compound-extension systematic audit方法論確立
+bare conversion key Xに対しX+と/たー/す/ず等のcompound extension probeをsystematic実施——大半はreading-preserving mixture(truthful-echo保持)だが意味反転caseのみ列挙cover対象。Doctrine: mixture許容/flip排除の境界明文化。

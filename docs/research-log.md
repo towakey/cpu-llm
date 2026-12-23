@@ -18368,3 +18368,40 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 - Household wave: 洗濯物を取り込んだ/電気・電球・電池を替えた (を-insertion)/葉っぱを拾った/花に水をあげた.
 - Pet wave: 犬と散歩した/ペットショップ・獣医に行った/金魚・ハムスター・うさぎを買った.
 - Scan saturation definitive: seasonal chat-pattern scan shows residual misses are all non-episodic input classes (copula statements Xだね, plan fragments, climate observations) — correct rejection by episodic architecture, not corruption.
+
+## Arc #1843-#1844: domain conversion包括拡大 + documented-arc obsolescence一括確認 (2025-12-23)
+
+### domain conversion waves (#1843, validation FULL GREEN 1118 games)
+7 vein一括拡大(60+keys、全てcollision enumeration検証済み):
+- transport: 満員だった/寝違えた/Suica使った/切符を買った
+- fashion winter: マフラーを巻いた/手袋をはめた/帽子をかぶった/ニット・ブーツ・スニーカー(シーズン直撃)
+- entertainment: 動物園/水族館/遊園地/博物館/美術館/競馬/球場/パチンコ屋
+- finance/tech: ATM/振り込んだ/クレカ/借りた・貸した/スマホ変えた/アプリを入れた/バックアップ
+- mishaps: 鍵を落とした/スマホが割れた/ガラス・コップ・皿を割った
+- ceremonies: 結婚式/七五三/成人式/お葬式/お盆に帰った/十五夜/豆まき/歓迎会/送別会/同窓会
+- beauty: ひげ・眉を剃った/まつエク/年賀状を出した
+
+### documented-arc obsolescence大量確認 (#1844 probe)
+「deep arc」とdocumentedされていた領域の再probeで**4領域が既にclosure済み**と判明:
+- progressive-past(ずっと寝ていた/勉強していた): 3/3 parse
+- bare-intransitive(雨が降った/雪が降った): 3/3
+- accomplishment(読み終わった/し終わった): kanji 2/2(hh側はconversion gapのみ)
+- location-anno(駅の前で会った): 2/2 — 「で会った」homophone懸念は杞憂だった
+
+教訓の再々確認: conversion波の蓄積が深層machineryの前提条件を静かに満たすため、documented「deep arc」の見積もりは定期的に実測で無効化される。scan飽和後の最も効率的なfrontierは**documented boundaryの再probe**。
+
+### uniform design境界の再確定(変換不可・正しい拒否)
+- desire-past(見たかった/行きたかった): kanji None確認 — episodic architecture design境界
+- time-of-day fusion(昨日の朝Xした): kanji None再確認 — 構造的fusion問題
+- フォローされた: passive uniform boundary
+- 腹立った/スカッとした: kanji None(uniform)
+- 怒った(おこった): pin恒久除外維持(怒/起こるhomophone)
+
+### #1844 small keys(iso検証済み、commit pending battery561)
+- はらはらした/もやもやした(カタカナ語彙の orthography enabler)
+- しおわった→し終わった(accomplishment hh開通、べんきょうしおわった等のcompound内発火も全て正しい変換)
+- でかった→で買った(駅で/コンビニで購入、でかかった否定形との非衝突を文字レベル検証)
+- かみとかした/くつみがいた/とあけた・としめた(戸開閉、axis-5 post-form pairで対応)
+
+### battery561 environmental artifact記録
+current_week_exact/range_date_exact/suruf_time_exactのfalse 3件はbattery560時点で既にfalse(値完全一致)——12/23の年末・週境界に依存するenvironmental artifact(timewa artifactと同class)。patch1843によるregressionではないことを両battery log値の完全一致で確認済み。

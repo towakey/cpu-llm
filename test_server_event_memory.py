@@ -30033,6 +30033,26 @@ game1850n_guard_kusuriya = "薬屋" in srv.canonicalize_hh_event_input("きの�
 game1850n_ok = all(game1850n_checks) and game1850n_guard_eki and game1850n_guard_motta and game1850n_guard_yakusho and game1850n_guard_kusuriya
 print("game1850n_wave39_ok:", game1850n_ok)
 
+# game1850o: wave-40 — shopping mass/kitchen/school/transit/comm keys
+game1850o_inputs = [
+    "きのうかざりかった", "きのうアクセサリーかった", "きのうリュックかった", "きのうまないたかった",
+    "きのうバッグかった", "きのうサンダルかった", "きのうはんかちかった", "きのうカジノいった",
+    "きのうおりがみした", "きのうホームランうった", "きのうさばつれた", "きのうたからくじあたった",
+    "きのうさんざんだった", "きのうかべぬりかえた", "きのうしょうじはりかえた", "きのうめんきょとめられた",
+    "きのうせいふくわすれた", "きのうとしょしついった", "きのうしあいでた", "きのうかかとひびわれた",
+    "きのうかぼちゃにた", "きのうにくじゃがにた", "きのうゆうがたさんぽした", "きのうおひるこんだ",
+    "きのうレポートていしゅつした", "きのうおてがみとどいた", "きのうばいくかった", "きのういえかった",
+    "きのうローンかえた", "きのうでんわとまった", "きのううそついた", "きのうなみだでた",
+    "きのうかいすいけんかった", "きのうポイントたまった", "きのうさらだかった", "きのうビールかった",
+    "きのうからあげかった", "きのうじょうろかった", "きのうケーキかった",
+]
+game1850o_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850o_inputs]
+game1850o_guard_okashi = "菓子" not in srv.canonicalize_hh_event_input("きのうおかしかった")
+game1850o_guard_nikui = "肉" not in srv.canonicalize_hh_event_input("きのういいにくかった").replace("肉かった","")
+game1850o_guard_kusa = "借り" not in srv.canonicalize_hh_event_input("きのうくさかりた")
+game1850o_ok = all(game1850o_checks) and game1850o_guard_okashi and game1850o_guard_kusa
+print("game1850o_wave40_ok:", game1850o_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

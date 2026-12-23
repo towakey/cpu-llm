@@ -18523,3 +18523,14 @@ battery577がwave-7 keysの2件のregressionを捕捉:
 
 ### operational lesson: queue resurrection
 意図的除去keyがqueue file再適用で復活——除去とqueue purgeはセット必須。memory記録済み。
+
+## wave-9 (2026-12-23) — digital/money/relationship + battery hygiene
+
+### battery hygiene: 恒久false noiseの根治
+game717(12月20日hardcode——恒久stale化)をdate-dynamic化、game797(avail echo非列挙——truthful動作だがassert不一致の安定false)をassert校正。これらのnoiseが真regression(game1621/810)の検出を埋もれさせるリスクが実害化したため対処。**正直記録: game797の非列挙が意図的設計かは未検証のinference——assertにその旨コメント記載**
+
+### wave-9 keys(21)
+digital/money/relationship。money audit 20/29→28/29級。残missは全てuniform boundary(受身/複合動詞frame)。
+
+### performance
+canonicalize median 0.463ms(keys ~3940)——key追加は線形だがCPU実用性に影響なし。

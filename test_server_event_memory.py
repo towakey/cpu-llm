@@ -29704,6 +29704,29 @@ game1849z_guard_clean = _t is not None and _t[0] == "パーティー"
 game1849z_ok = all(game1849z_checks) and game1849z_guard_branching and game1849z_guard_repair and game1849z_guard_genuine and game1849z_guard_homophone and game1849z_guard_negative and game1849z_guard_intransitive and game1849z_guard_clean
 print("game1849z_wave25_ok:", game1849z_ok)
 
+# game1850a: wave-26 workcomm/entertainment/education/romance/seasonal batch
+game1850a_inputs = [
+    "きのうミーティングでた", "きのうみーてぃんぐでた", "きのう商談いった", "きのう営業いった", "きのう外回りいった",
+    "きのう美術展いった", "きのうびじゅつてんいった", "きのう展示会いった", "きのう遊園地いった", "きのう映画館いった",
+    "きのう発表会いった", "きのう学園祭いった", "きのう始業式いった", "きのう修了式いった",
+    "きのう新婚旅行いった", "きのうドライブいった", "きのう手つないだ",
+    "きのうプレゼントかってきた", "きのうおせちとどいた", "きのうもちかってきた", "きのうねんがじょうおくった",
+    "きのうパートいった", "きのうきせいよていたてた",
+]
+game1850a_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850a_inputs]
+# intransitive truthfulness: ミーティングに出た/おせちが届いた particle-insertion only
+game1850a_guard_intransitive = (
+    "出た" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみーてぃんぐでた")))
+    and "届いた" in str(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおせちとどいた")))
+)
+# parse cleanliness: noun intact
+_t2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう発表会いった"))
+game1850a_guard_clean = _t2 is not None and _t2[0] == "発表会"
+# documented boundaries stay honest-reject: ふった(振/降 homophone) bare, Xがあった existential frame
+game1850a_guard_boundary = not srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふった"))
+game1850a_ok = all(game1850a_checks) and game1850a_guard_intransitive and game1850a_guard_clean and game1850a_guard_boundary
+print("game1850a_wave26_ok:", game1850a_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

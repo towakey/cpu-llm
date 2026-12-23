@@ -28841,6 +28841,29 @@ game1816_pin = srv.canonicalize_hh_event_input("きのうやすみなかった")
 game1816_ok = all((game1816_bed, game1816_kotatsu, game1816_moufu, game1816_nabe, game1816_houchou, game1816_ranobe, game1816_kendama, game1816_purin, game1816_racket, game1816_omutsu, game1816_kusuri, game1816_soft_repair, game1816_gamesoft_repair, game1816_kodomo_naita, game1816_lease, game1816_haha_koronda, game1816_steak, game1816_grandpa_safe, game1816_neg_safe, game1816_adj_safe, game1816_pin))
 print("game1816_mega_shopping_soft_repair_ok:", game1816_ok)
 
+# game1817: negative-past / newyear / pet / repair-key conversions (patch1817)
+game1817_tegami = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてがみかかなかった")) is not None
+game1817_hon = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんかわなかった")) is not None
+game1817_sensei = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんせいあわなかった")) is not None
+game1817_ongaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおんがくきかなかった")) is not None
+game1817_saraishuu = srv.parse_event_write(srv.canonicalize_hh_event_input("さらいしゅうえいがみる")) is not None
+game1817_gantan = srv.parse_event_write(srv.canonicalize_hh_event_input("がんたんにおせちをたべた")) is not None
+game1817_zoni = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぞうにをたべた")) is not None
+game1817_pochi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぽちぶくろかった")) is not None
+game1817_esa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえさかった")) is not None
+game1817_kubiwa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうくびわかった")) is not None
+game1817_seminar = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせみなーにでた")) is not None
+game1817_kafun = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかふんしょうがでた")) is not None
+game1817_sukinahito = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすきなひとにあった")) is not None
+game1817_tv = srv.parse_event_write(srv.canonicalize_hh_event_input("がんたんにてれびをみた")) is not None
+game1817_mono = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうものをすてた")) is not None
+game1817_zoni_repair = "ぞウニ" not in srv.canonicalize_hh_event_input("きのうぞうにをたべた")
+game1817_neg_pin = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1817_uni_ok = "ウニを食べた" in srv.canonicalize_hh_event_input("きのううにをたべた")
+game1817_takusan_ok = "サンタ" not in srv.canonicalize_hh_event_input("きのうたくさんたべた")
+game1817_ok = all((game1817_tegami, game1817_hon, game1817_sensei, game1817_ongaku, game1817_saraishuu, game1817_gantan, game1817_zoni, game1817_pochi, game1817_esa, game1817_kubiwa, game1817_seminar, game1817_kafun, game1817_sukinahito, game1817_tv, game1817_mono, game1817_zoni_repair, game1817_neg_pin, game1817_uni_ok, game1817_takusan_ok))
+print("game1817_negpast_newyear_pet_ok:", game1817_ok)
+
 
 
 
@@ -31011,6 +31034,7 @@ result = {
     "game1814_bareshopping_repair_xmas_ok": game1814_ok,
     "game1815_seasonal_homecoming_sasoware_ok": game1815_ok,
     "game1816_mega_shopping_soft_repair_ok": game1816_ok,
+    "game1817_negpast_newyear_pet_ok": game1817_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

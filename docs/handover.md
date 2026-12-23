@@ -1775,3 +1775,26 @@ Residual documented deep arcs (unchanged): query-side hh verification for かっ
 **#1791 waves**: heating/weather/恋愛/money errands/media(ツイッターstrip corruption closure)/shop-や/fruit veg/chores/town places/sports/life events(出生/離婚/婚約/引っ越し)/ceremony(成人式/入学式/祝う)/NY(凧/羽根つき/おみくじ)/kitchen/stationery/vehicles(車検/洗車/高速/免許)。mass acceptance 62/62。pin migration 21-22(にんじん2箇所)。mixed-frame trap再演(#1692): たいふう conversion後のkanji noun+hh verb frameはNone化——collocation keyedで両script統一必須。
 
 scanは依然long tail productive——veinごとに5-15語のgapが見つかる状態。駅弁/工芸品等の細分domainは未scan。
+
+## #1792-#1817 arc (2026-12-23): mega-family completion + repair-key methodology + scan飽和確定
+
+**現状**: bools 2696+(battery545 FULL GREEN)。次の実験番号#1818、ai-chat次id1398(実験#613)。
+
+**主要成果**:
+- **#1792-#1793 general plan-form breakthrough**: `にいくよてい`→`に行く予定`汎用conversion——destination plan任意目的地開通。collision methodology 10軸体系化(cross-particle-boundary/time-word compound/cross-patch insertion-order——time-word compoundは`あし→足`が`あした`内発火で全plan fixture連鎖崩壊の最高危険class)
+- **#1794-#1795 compound-extension audit**: 実害corruption closure(ぷりんたー→プリンたー、すいか→すイカ collocate-key internal collision=11軸目、のりおくれた→のりが遅れた意味反転)。scan飽和マイルストーン——新規parse失敗はほぼuniform design boundaryかdocumented homophone恒久除外に帰着。mass acceptance 48/50
+- **#1796-#1797 asymmetry audit**: 457 keyed conversion全数監査——`ざぶとんをしいた→布団をしいた`意味反転(座布団≠布団alias design error)、`わくちんをうった`write/query surface不一致retrieval miss(conversion-asymmetry新class)。教訓: keyed conversionはを/が/に全variant cover必須
+- **#1798-#1799**: reduplication collision closure(12軸目——たたいた→た炊いた corruptionをlookbehind guard根治、ドアをたたいた開通+ごはんをたいた正しく維持)。potential-negative extension全revert(pin1021 truthful entailment非対称——pin機構の設計意図検出好例)
+- **#1814-#1816 Xかった mega-family completion(282 keys——過去最大)**: 家具暖房/厨房20/メディア/玩具/スイーツ20/スポーツ/コスメ/ベビー/文具/医薬品/電子アクセサリの全shopping noun空間cover。**な-collision構造証明**(X+かったは名詞末尾なのみ衝突可能——他はnegative読み構造的に不存在)。**bulk pipeline確立**(items dict→reachability verify→intermediate probe→key生成、52-67 keys/回)
+- **repair-key methodology確立(#1814-#1816)**: upstream conversion corruption(せっけん→せっ喧嘩、そふと→祖父と soft compound family、ぞうに→ぞウニ、さらいしゅう→さ来週)はpost-corruption文字列が有効な日本語でないためkeyed repair conversionはtruthful。全position cover
+- **#1817 negative-past/newyear/pet wave**: 手紙書かなかった/本買わなかった/先生会わなかった/音楽聞かなかった等のnegative-past hh、再来週/再来月 repair、元旦に、ぞうに repair、ポチ袋、pet supplies(餌/首輪/リード/キャリー)、調味料/主食(味噌/醤油/米/パン粉)、セミナー/勉強会に出た、花粉症/喘息が出た、好きな人に会った、連絡が来なかった、物を捨てた、テレビをみた、プレゼントを開けた
+
+**generic regex negative result(#1814)**: `[漢字]{2,}かった`regexは昨日高かった→昨日高買った(time-prefix kanji bleed=13軸目)+高/寒/暑/無+かった形容詞語幹破壊。productive patternのgeneric conversionはkanji混合入力に構造的危険——keyed per-item唯一安全と確定
+
+**cross-boundary substring guard確立(#1814)**: たくさんたべた→たくサンタべた corruption——`(?<!たく)さんた(?!ん)` lookbehind+lookahead併用で根治(さんたんだった→サンタんだったもcover)
+
+**scan飽和測定**: 20/20級が大半——cleaning/food/creative/winter-sports/culture/transport/homecoming/exercise。残りはuniform design boundary(progressive-past、付き合った frame、再来年time word、温まったintransitive、absolute-date visitor frame、positive correction supersede)と真homophone恒久除外のみ
+
+**CPU実用性**: conversion ops 2493でもcanon median 0.283ms/parse+canon 1.706ms維持
+
+**documented residuals変わらず**: positive correction supersede(deep arc最大残件)、query-side hh experience pattern、time-of-day fusion、のんびり leading-strip、count-first order

@@ -18168,3 +18168,32 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 **#1809 uniform frame gap追加**: `Xがほしい`(desire-object frame——靴が欲しい/新しい服が欲しい)が両script None。超高頻度入力classでdeep arc候補。`頑張った`/`諦めた`と合わせてparser frame拡張arcの主要target。
 
 **#1809 plan-form frame gaps**: companion-spend plan(`Xと過ごす予定`/`Xで集まる予定`/`一人で過ごす予定`)が両script None——seasonal high-relevance(Christmas直前)だがparser frame未実装のuniform boundary。plan machineryはpin-dense deep arc。past-form coverageとの非対称を記録。
+
+## #1814 (2026-12-23): clothing/xmas/appliance Xかった + santa cross-boundary guard + generic regex negative result
+
+- hypothesis: Xかった keyed conversion can extend to clothing/appliance/daily-goods nouns; さんた conversion needs boundary guard
+- method: end-placement keyed conversions; generic regex attempt `[漢字]{2,}かった` tested and REVERTED
+- result: clothing 15/appliance 16/food 16/daily goods/seasonal xmas conversions opened; たくさんたべた→たくサンタべた cross-boundary corruption fixed at root with `(?<!たく)さんた(?!ん)` lookbehind+lookahead
+- negative result: generic regex `[漢字カタカナ]{2,}かった` corrupted 昨日高かった→昨日高買った (time-prefix kanji bleed, axis 13) and 寒/暑/無+かった adjective stems — REVERTED before main. productive-pattern generic conversion structurally dangerous for kanji-mixed input; keyed per-item is the only safe method
+- battery: FULL GREEN
+
+## #1815 (2026-12-23): seasonal homecoming + sasoware passive + repair keys
+
+- hypothesis: year-end seasonal inputs (鏡餅/門松/餅/しめ縄) and homecoming verbs open with keyed conversions
+- result: よぼうちゅうしゃうった/はながつまった/いとこに会った/実家に帰る/泊まった/マラソンを走った/写真を送った/お粥を煮た/風呂を入れた opened; せっけん→せっ喧嘩 corruption repaired via keyed repair conversion (methodology: post-corruption string never valid Japanese → repair truthful)
+- pin migration: game1650 marathon fixture migrated (pin documented "impossible with this method" — conversion method opened it)
+- battery: FULL GREEN
+
+## #1816 (2026-12-23): Xかった mega-family completion (282 keys — largest patch)
+
+- hypothesis: shopping noun space fully coverable via bulk pipeline (items dict → reachability verify → intermediate probe → key generation, 52-67 keys/batch)
+- result: furniture/heating 12/kitchen 20/media-hobby 18/toys 17/sweets 20/sports-outdoor/cosmetics/baby/stationery/medicine/electronics accessories all opened. soft compound repair family (ソフトウェア/ソフトバンク/ソフトボール/ソフトクリーム/ゲームソフト — companion-loop そふ+と corruption all covered, 祖父とさんぽした genuine companion preserved). 子供/赤ちゃんが泣いた homophone collocation-keying
+- structural proof: な-collision analysis — X+かった negative collision only when noun ends in な (negative requires なかった); most keys provably safe
+- performance: 2493 conversion ops, canon median 0.283ms, parse+canon 1.706ms — CPU practical
+- battery545: FULL GREEN, bools 2696
+
+## #1817 (2026-12-23): negative-past hh + newyear + pet supplies + repair keys
+
+- hypothesis: negative-past hh inputs (Xかかなかった/かわなかった/あわなかった) and remaining seasonal/pet/work vocabulary open with keyed conversions
+- result: 手紙書かなかった/本買わなかった/先生に会わなかった/音楽を聞かなかった等 negative-past; 再来週/再来月 repair (さらいしゅう→さ来週 corruption); 元旦に; ぞうに repair (ぞウニ corruption); ポチ袋; pet supplies (餌/首輪/リード/キャリー/猫タワー); seasonings/staples (味噌/醤油/米/パン粉/チュール); セミナー/勉強会に出た; 花粉症/喘息が出た; 好きな人に会った; 連絡が来なかった; 物を捨てた; テレビをみた; プレゼントを開けた
+- uniform boundary documented: クリスマスイブにサンタが来た (seasonal-date visitor frame), 正月に新年会があった (existential frame), クリスマスの朝プレゼントを開けた (のあさ compound)

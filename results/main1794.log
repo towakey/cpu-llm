@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cpu-llm/test_server_event_memory.py", line 25, in <module>
+    import memory_server as srv
+  File "/home/ubuntu/repos/cpu-llm/memory_server.py", line 7411
+    content = content.replace("プリンとをした", "プリントをした")  # axis-5 cover — bare ぷりん terminal collision
+IndentationError: unexpected indent

@@ -29355,6 +29355,40 @@ game1849i_kai_excluded = srv.canonicalize_hh_event_input("きのう5かいいっ
 game1849i_ok = all((game1849i_sukan_neta, game1849i_ninin, game1849i_hiki, game1849i_tsukarete, game1849i_samukute, game1849i_kaikei, game1849i_point, game1849i_henpin, game1849i_negiri, game1849i_tsurete, game1849i_yomikikase, game1849i_mushitori, game1849i_teiki, game1849i_joushaken, game1849i_basutei, game1849i_sukoshi, game1849i_kai_excluded))
 print("game1849i_wave7_ok:", game1849i_ok)
 
+# game1849j: wave-8 — food detail/week-residual/thoughts/exchange/newyear deep/mimetic/disaster + regression guards
+game1849j_checks = []
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぎゅうすじにこんだ")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶたしょうがやいた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすしとった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいてんずしいった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつかれてはやくねた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいぎでた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなっとくした")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっかりした")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうためいきついた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおちゅうげんおくった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおせいぼおくった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおみやげかえた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("おおみそかにじょやのかねきいた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおみくじだいきちだった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはつひのでみにいった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかがみびらきした")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうななくさがゆつくった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとはじめだった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしんかんせんかえった")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆっくりあるいた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうのんびりあるいた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこっそりたべた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじしんきた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかじでた")) is not None)
+game1849j_checks.append(srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかみなりおちた")) is not None)
+# regression guards: deliberate removals must stay removed
+game1849j_kuria_guard = "クリア" not in srv.canonicalize_hh_event_input("きのうゆっくりあるいた")
+game1849j_sukoshimae_guard = srv.parse_event_write("すこしまええいがみた") == ("映画", "少し前映画を見た")
+game1849j_heypin_guard = srv.parse_event_write("商品返品した") == ("商品", "商品を返品した")
+game1849j_ok = all(game1849j_checks) and game1849j_kuria_guard and game1849j_sukoshimae_guard and game1849j_heypin_guard
+print("game1849j_wave8_ok:", game1849j_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -16561,7 +16561,7 @@ game1577_oden_chain = srv.parse_event_write("昨日コンビニでおでんを�
 game1577_ok = all((
     game1577_kotatsu == ("みかん", "昨日みかんをこたつで食べた"),
     game1577_umi == ("みかん", "昨日みかんを海で食べた"),  # migrated #1776 (pin migration 15)
-    game1577_futon == ("みかん", "昨日みかんをふとんで食べた"),
+    game1577_futon == ("みかん", "昨日みかんを布団で食べた"),  # migrated #1790 (pin migration 19): ふとん→布団 meaning-preserving
     game1577_oden == ("おでん", "昨日おでんを食べた"),
     game1577_oden_chain == ("おでん", "昨日おでんをコンビニで買った"),
 ))
@@ -16612,7 +16612,7 @@ game1585_ok = all((
     game1585_uta == ("歌", "昨日歌を歌った"),
     game1585_denwa == ("電話", "昨日電話をかけた"),
     game1585_kusuri == ("薬", "昨日薬を飲んだ"),
-    game1585_tegami == ("手紙", "昨日手紙をかいた"),
+    game1585_tegami == ("手紙", "昨日手紙を書いた"),  # migrated #1790 (pin migration 20): keyed collocation resolves 書/描 ambiguity
 ))
 game1586_okuru = srv.parse_event_write("昨日てがみをおくった")
 game1586_tsukuru = srv.parse_event_write("昨日ぱんをつくった")
@@ -17753,7 +17753,8 @@ print("game1664_video_tsuwa_ok:", game1664_video_tsuwa_ok)
 game1665_cafe = srv.parse_event_write("きのうかふぇでほんよんだ") == ("本", "昨日本をカフェで読んだ")
 # migrated #1680: ほんをかりた conversion canonicalizes the verb — strict improvement
 game1665_toshokan = srv.parse_event_write("としょかんでほんをかりた") == ("本", "本を図書館で借りた")
-game1665_konbini = srv.parse_event_write("こんびにでおにぎりをかった") == ("おにぎり", "おにぎりをコンビニでかった")
+# migrated #1790 (pin migration 18): general をかった→を買った conversion is meaning-preserving orthography parity
+game1665_konbini = srv.parse_event_write("こんびにでおにぎりをかった") == ("おにぎり", "おにぎりをコンビニで買った")
 game1665_eki = srv.parse_event_write("えきにいった") == ("行き", "駅に行った")
 game1665_place_wave_ok = all((game1665_cafe, game1665_toshokan, game1665_konbini, game1665_eki))
 assert isinstance(game1665_place_wave_ok, bool)
@@ -18384,7 +18385,8 @@ game1750_hakobu_safe = "箱" not in srv.canonicalize_hh_event_input("にもの�
 game1750_ok = all((game1750_hanazumari, game1750_hako, game1750_hakobu_safe))
 assert isinstance(game1750_ok, bool)
 print("game1750_ha_strip_family_ok:", game1750_ok)
-game1751_hiruha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひるはかれーたべた")) == ("かれー", "昨日かれーを食べた")
+# migrated #1788 (pin migration 17): かれー→カレー conversion is meaning-preserving orthography parity
+game1751_hiruha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうひるはかれーたべた")) == ("カレー", "昨日カレーを食べた")
 game1751_yoruha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうよるはなべたべた")) == ("鍋", "昨日鍋を食べた")
 game1751_asatte_safe = "朝って" not in srv.canonicalize_hh_event_input("あさってえいがみる")
 game1751_yotte_safe = "夜って" not in srv.canonicalize_hh_event_input("それによってへんか")
@@ -18580,6 +18582,41 @@ game1786_kaigi = srv.parse_event_write(srv.canonicalize_hh_event_input("かい�
 game1786_ok = all((game1786_zangyou, game1786_shucchou, game1786_kyuuryou, game1786_kaigi))
 assert isinstance(game1786_ok, bool)
 print("game1786_work_vocab_ok:", game1786_ok)
+game1787_neko = srv.parse_event_write(srv.canonicalize_hh_event_input("ねこをかった")) == srv.parse_event_write("猫を飼った")
+game1787_inu = srv.parse_event_write(srv.canonicalize_hh_event_input("いぬがないた")) == srv.parse_event_write("犬が鳴いた")
+game1787_sanpo = srv.parse_event_write(srv.canonicalize_hh_event_input("いぬのさんぽにいった")) == srv.parse_event_write("犬の散歩に行った")
+game1787_esa = srv.parse_event_write(srv.canonicalize_hh_event_input("えさをあげた")) == srv.parse_event_write("餌をあげた")
+game1787_ok = all((game1787_neko, game1787_inu, game1787_sanpo, game1787_esa))
+assert isinstance(game1787_ok, bool)
+print("game1787_pet_vocab_ok:", game1787_ok)
+
+game1788_karee = srv.parse_event_write(srv.canonicalize_hh_event_input("かれーをつくった")) == srv.parse_event_write("カレーを作った")
+game1788_yakiniku = srv.parse_event_write(srv.canonicalize_hh_event_input("やきにくをたべた")) == srv.parse_event_write("焼肉を食べた")
+game1788_takoyaki = srv.parse_event_write(srv.canonicalize_hh_event_input("たこやきをたべた")) == srv.parse_event_write("たこ焼きを食べた")
+game1788_hanbaagaa = srv.parse_event_write(srv.canonicalize_hh_event_input("はんばーがーをたべた")) == srv.parse_event_write("ハンバーガーを食べた")
+game1788_ok = all((game1788_karee, game1788_yakiniku, game1788_takoyaki, game1788_hanbaagaa))
+assert isinstance(game1788_ok, bool)
+print("game1788_food_vocab_ok:", game1788_ok)
+game1789_wain = srv.parse_event_write(srv.canonicalize_hh_event_input("わいんをのんだ")) == srv.parse_event_write("ワインを飲んだ")
+game1789_choco = srv.parse_event_write(srv.canonicalize_hh_event_input("ちょこれーとをたべた")) == srv.parse_event_write("チョコレートを食べた")
+game1789_jogging = srv.parse_event_write(srv.canonicalize_hh_event_input("じょぎんぐした")) == srv.parse_event_write("ジョギングした")
+game1789_ongakukai = srv.parse_event_write(srv.canonicalize_hh_event_input("おんがくかいにいった")) == srv.parse_event_write("音楽会に行った")
+game1789_ferry = srv.parse_event_write(srv.canonicalize_hh_event_input("ふぇりーにのった")) == srv.parse_event_write("フェリーに乗った")
+game1789_ok = all((game1789_wain, game1789_choco, game1789_jogging, game1789_ongakukai, game1789_ferry))
+assert isinstance(game1789_ok, bool)
+print("game1789_drink_hobby_ok:", game1789_ok)
+
+game1790_shampoo = srv.parse_event_write(srv.canonicalize_hh_event_input("しゃんぷーをかった")) == srv.parse_event_write("シャンプーを買った")
+game1790_denkyuu = srv.parse_event_write(srv.canonicalize_hh_event_input("でんきゅうをかった")) == srv.parse_event_write("電球を買った")
+game1790_gomibukuro = srv.parse_event_write(srv.canonicalize_hh_event_input("ごみぶくろをかった")) == srv.parse_event_write("ゴミ袋を買った")
+game1790_zubon = srv.parse_event_write(srv.canonicalize_hh_event_input("ずぼんをかった")) == srv.parse_event_write("ズボンを買った")
+game1790_neko_still = srv.parse_event_write(srv.canonicalize_hh_event_input("ねこをかった")) == srv.parse_event_write("猫を飼った")
+game1790_negative_untouched = "を買った" not in srv.canonicalize_hh_event_input("ふくをかわなかった")
+game1790_ok = all((game1790_shampoo, game1790_denkyuu, game1790_gomibukuro, game1790_zubon, game1790_neko_still, game1790_negative_untouched))
+assert isinstance(game1790_ok, bool)
+print("game1790_household_clothing_ok:", game1790_ok)
+
+
 
 
 
@@ -30653,6 +30690,10 @@ result = {
     "game1784_leisure_dest_ok": game1784_ok,
     "game1785_school_lifecycle_ok": game1785_ok,
     "game1786_work_vocab_ok": game1786_ok,
+    "game1787_pet_vocab_ok": game1787_ok,
+    "game1788_food_vocab_ok": game1788_ok,
+    "game1789_drink_hobby_ok": game1789_ok,
+    "game1790_household_clothing_ok": game1790_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

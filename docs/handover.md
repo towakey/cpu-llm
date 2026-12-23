@@ -1681,3 +1681,22 @@ Residual documented deep arcs (unchanged): query-side hh verification for かっ
 **documented residuals( uniform/真曖昧)**: くるまできた(車で来た/車ができた真曖昧+frame gap)、頻度副詞(たまに/よく)、昨日の朝/おとといの夜(day+time-of-day compound)、べき/よう/たっけ語尾、positive correction supersede(deep arc最大残件)
 
 **scan飽和状態**: 食事/移動/買い物/健康/家事/社交/季節16/16/乗り物10/10——新規発見は全てlong tail複合入力級。frontierはquery-side deep residual(positive supersede)のみ
+
+## #1779-#1790 arc (2026-12-23): verb/object/electronics conversion饱和 + general をかった breakthrough
+
+**現状**: bools 2669+。次の実験番号#1791、ai-chat次id1375(実験#587)。
+
+**主要成果**:
+- verb conversion波(#1779-#1780): 入って、chain-end いった/いく lookbehind keying拡張、忘れた/降りた/止めた/持った(両guard: もったいない+雪積もった——verb-stem末尾衝突class)
+- state adjective(#1781)/ceremony event(#1782)/medical(#1783)/leisure(#1784)/school lifecycle(#1785)/work vocabulary(#1786)
+- **やめた negative result(#1786)**: cancellation-trigger語彙のconversion禁止原則確立——cessation cancel machineryはhh動詞形keyedのため、trigger語(やめた等)のorthography conversionは構造的にcancel機構破壊(iso false 43で即revert、正直記録)
+- pet wave(#1787): pet+をかった→を飼った keyed(買/飼曖昧解決)、鳴いた/餌/逃げた/ペットショップ/犬の散歩
+- food noun(#1788)/drinks & hobby(#1789)波——axis-5 cover pattern定番化(やき肉/電気ゅう/おお土産 semi-corruption closure)
+- **#1790 general をかった breakthrough**: `をかった→を買った`汎用conversion開通——なかったは`を`非含有で衝突しない、をわかったは文法的不可能、をつかったはsubstring非一致。shopping vein全体が構造的開通。ordering制約: pet-keyed conversionsより後配置必須(probe即検出)
+- object noun大量wave: household 12/服飾13/家電12/新聞/日記/ピアノ・ギター(弾/引collocation keyed)/ブログ・日記(書/画keyed)/髪をとかした・乾かした/化粧/コンタクト/庭(keyed——にわか雨衝突で bare除外)
+
+**pin migration 17-18件目**: game1751かれー/game1665コンビニかった——全てorthography conversion意味保持の検証済み改善
+
+**恒久除外更新**: かいがら(貝殻/画廊)、きって(切手/切ってte-form)、はな(花/鼻)、ひいたbare(弾/引)、かいたbare(書/描)
+
+**教訓追加**: probe tuple完全一致確認必須(表面一致でもtopic fallback不一致あり——犬の散歩にいった)、substring conversion追加時は「そのsubstringを含む高頻度語」のenumerate必須(にわか雨class)

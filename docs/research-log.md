@@ -17878,3 +17878,29 @@ session restart後のcontamination教訓: iso/battery並行時にtime_exact等�
 ## #1786: work vocabulary wave + やめた negative result
 
 残業/出張/転勤/退職/就職/給料/ボーナス/有給/会議に出た等14/14開通。**negative result正直記録**: `やめた→辞めた` conversionはcessation cancellation machinery（`やっぱりやめた`系cancel trigger）と衝突しiso false 43の壊滅的regression——即revert。cancellation machineryはhh動詞形keyedで動くため、cancel-trigger語のorthography conversionは構造的にpin違反——`やめた`はverbatim維持が設計的正解（parse内部normalizeに任せる）。教訓: conversion候補がcancellation/correction trigger語彙と重なる時は事前にcessation fixture確認必須。
+
+## #1787: pet conversion wave
+
+pet noun collocations keyed: `Xをかった→を飼った`（ねこ/いぬ/はむすたー/とり/きんぎょ/うさぎ/かめ——買/飼曖昧はpet-collocationで解決）、`Xがないた→が鳴いた`、`Xにえさを→に餌を`、ねこ/いぬがにげた、逃げた/逃げて、ペットショップ+にいった、犬の散歩、餌をあげた/やった。**topic mismatch教訓**: `いぬのさんぽにいった`はsurface完全一致なのにtuple不一致（topic 行き fallback）——compound phraseへのにいった conversion欠如が原因。keyed cover追加でclosure。probe判定はsurface一致でもtuple全体比較必須の再確認。
+
+## #1788: food noun wave
+
+カレー/焼肉/すき焼き/お好み焼き/たこ焼き/餃子/パスタ/ピザ/ハンバーガー 9/9。`やきにく`はupstream のにく→肉が先発火し`やき肉` semi-corruption——axis-5 cover（やき肉→焼肉）でclosure。food compound内でupstream conversionが部分発火する衝突はcover patternの定番化。
+
+## #1789: drinks/sweets/hobby wave
+
+ワイン/日本酒/チョコレート/アイスクリーム/どら焼き/たい焼き + ジョギング/ウォーキング/水泳/音楽会+にいった keyed + フェリー/モノレール/ロープウェイ。かいがらは貝殻/画廊真曖昧で恒久除外、ぴらてぃす marginal skip。
+
+## #1790: general をかった conversion breakthrough + household/clothing/electronics waves
+
+**breakthrough**: `をかった→を買った` general conversion開通——bare かったを阻んでいた`なかった`衝突は`を`を含まないため非適用、`をわかった`は文法的に不可能（わかるはが格）、`をつかった`はsubstring非一致。これによりshopping vein全体が構造的に開通——あとはobject noun conversionのみ。**ordering制約**: pet-keyed conversions（ねこをかった→猫を飼った）より後配置必須——先に置くとpet入力を買った化するregression（probe即検出）。object noun wave: シャンプー/石鹸/歯ブラシ/洗剤/ティッシュ/トイレットペーパー/電池/雑誌/ゴミ袋（axis-5 cover）/電球（`でんきゅう→電気ゅう` semi-corruption——でんき→電気 upstream先発火——cover closure）/服飾13語/家電・電子機器12語（ゲーム機 cover含む）。きっては切手/切ってte-form真曖昧で恒久除外、はぶらし/ぼうしは検討のち採用（帽子——防止用法はbare語として稀）。
+
+scan飽和継続——vein別残件は全てconversion追加で埋まるlong tail級。
+
+## #1790拡張wave: electronics/school/health/events/morning routine
+
+patch1790は大規模wave化——家電12語(冷蔵庫/洗濯機/ゲーム機cover/イヤホン/カメラ/小説/CD/レコード)、school(数学/国語/英語/塾/部活/遠足/修学旅行cover/林間学校cover/授業に出た)、events(運動会/学芸会/文化祭/花火大会/盆踊り/ディズニーランド/ユニバ——全て+にいった keyed+cover)、health(薬局keyed/痛み止め/診察/血液検査/レントゲンを撮ったkeyed——撮/取collocation解決)、morning(髪をとかした/乾かしたkeyed——紙/神曖昧をcollocation解決、化粧/コンタクト)、communication(お土産cover——**おお土産corruption**: みやげ→お土産がおみやげ内で発火しお重複、axis-5 cover closure/電話/手紙を書いたkeyed——書/描collocation解決)、楽器(ピアノ/ギターを弾いたkeyed——弾/引collocation解決)、新聞/日記/ブログを書いたkeyed、布団/弁当/庭keyed。
+
+**にわか雨衝突**: bare にわ→庭 conversionは`にわか雨`を`庭か雨`化するcorruption——「substringを含む高頻度語」enumerationで検出、にわの/にわで/にわに keyed化で対処。pin migration 19-20(ふとん/てがみをかいた——ともに意味保持検証済み)。**夜店に行ったのkanji側corruption発見**(夜+店が今日店に化ける——両script corruption、marginal frequencyでdocumented residual)。よみせ永久除外ではなくkanji側bugとして記録。
+
+scanは引き続きlong tail——美容detail(まにきゅあ/くちべに/こうすい)、gardening動詞(くさをむしった/きをうえた)はmarginal skip。

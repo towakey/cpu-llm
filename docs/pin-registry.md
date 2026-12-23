@@ -92,3 +92,15 @@ negative-form conversion keys(Xなかった)はcompound verb内部にembedding�
 
 ## degree-adverb strip design(adverb_intrans_parse_ok/game753)
 lead degree adverb(ちょっと)のstripはpinned design——unmarked echoはdegree-neutralであってdegree-strongではない。EVENT_QUANTITY_COREへのdegree追加はquantity machinery全般に影響しpin regressionする(game753/927/adverb_intrans)——現行設計維持。
+
+## end-placement + post-conversion keying methodology (#1810確立)
+conversion追加はcanonicalize末尾(return content直前)に配置し、keyはupstream conversion発火後の**中間形**で書く。probe手順: `srv.canonicalize_hh_event_input(input)`の出力を確認しその形をkeyにする。効果: ①negative-form conversion(やすみなかった等)が先にfireするためpin game1745/game1806を構造的に保護 ②axis-5 upstream破壊を明示的に処理。dedup-checkはkey文字列ではなくfull replace statementで行うこと(key部分文字列は既存keyed loop内に出現しうる——やすむよてい事件)。
+
+## desire-form lookahead guard (#1812)
+`(?<!た)たいた(?!い|かった)`——regex conversionのguardはlookbehindだけでなく**活用形lookahead**も必要。語幹末た動詞(歌う)のdesire形 うたいたい/うたいたかった は`たいた`を内包しconversionが発火する。regex conversion追加時のenumeration: そのsubstringを語幹末に持つ動詞の全活用形(たい/たかった/なかった/て/た).
+
+## homophone verb collocation-keying 原則 (#1813再確認)
+意味反転するhomophone動詞のbare conversionは禁止——をあげた(揚げた/あげた)、わかした(沸かした/乾かした)で同型再発。collocation keyed必須: お湯/水/風呂をわかした→沸かした、服/洗濯物/手/靴をかわかした→乾かした。判断基準: 「そのhh形が2つの異なる漢字動詞に読め、かつ意味が反転/別物になるか」——yesならbare禁止。
+
+## bare-noun event inputs は principled exclusion (#1813確認)
+`きのうなべ`のようなbare-noun time-anchored入力は両scriptでparseしない——これはgapではなく設計原則。object-inference(食べた推定等)はstrengthening lieに該当するためtruthful設計では禁止。verb evidenceのない入力はhonest-Noneが正しい動作。

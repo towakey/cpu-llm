@@ -18053,3 +18053,7 @@ contraction scan(20件)で9/20——残件の大半はslang marginal(んめか�
 ## #1803: device-trouble + social residual conversions(2026-12-23)
 
 scan全vein完走——cooking 20/20、quantity 20/20、travel 19/20、life-events 19/20、communication 14/20(残はdevice trouble class)。closure: でんき/でんきゅう/わいふぁいがきれた、ぱそこん/ぷりんたーがこしょうした、じどうはんばいきでかった、あたらしいともだちができた(axis-5 recurrence——upstream`ともだち→友達`先発火でkey破壊、post-conversion cover追加)、しっとした。`振った`(homophone)/`浮気された`(passive uniform)/`つながらなかった`(negative uniform)はboundary維持。`あられが降った`も追加。
+
+## #1804: negative variants + grooming/finance residuals(2026-12-23)
+
+#1802/#1803 conversion群のnegative variant開通: しけんにうかなかった/からあげをたべなかった/しっとしなかった/かーてんをあけなかった(全てを/に-collocation anchoredで compound-final衝突回避)。`ぜみにでなかった`は変換target`ゼミに出なかった`自体がuniform None(attend-negative frame欠如)で除外——変換は到達可能target前提の再確認。かみをとかした/かわかした、がすだいをはらった(axis-5 recurrence——`はらった→払った`先発火、post-conversion cover key追加)開通。potential-positive`眠れた`は両script Noneのuniform frame boundary——pin1021はnegative potentialのみ閉鎖、positive entailment(泳げた→泳いだ）はtruthfulだがframe自体未実装のdeep arc。

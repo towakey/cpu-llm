@@ -28657,6 +28657,15 @@ game1803_ok = all((game1803_denki, game1803_pc, game1803_tomodachi, game1803_han
 assert isinstance(game1803_ok, bool)
 print("game1803_device_trouble_ok:", game1803_ok)
 
+# #1804: negative variants + grooming/finance residuals
+game1804_ukankatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしけんにうかなかった")) == srv.parse_event_write("昨日試験に受からなかった")
+game1804_kami = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかみをとかした")) == srv.parse_event_write("昨日髪をとかした")
+game1804_gas = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがすだいをはらった")) == srv.parse_event_write("昨日ガス代を払った")
+game1804_neg_tabenakatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうからあげをたべなかった")) is not None
+game1804_ok = all((game1804_ukankatta, game1804_kami, game1804_gas, game1804_neg_tabenakatta))
+assert isinstance(game1804_ok, bool)
+print("game1804_negative_variant_ok:", game1804_ok)
+
 result = {
     "expected": expected,
     "actual": actual,
@@ -30810,6 +30819,7 @@ result = {
     "game1801_contraction_ok": game1801_ok,
     "game1802_domain_wave_ok": game1802_ok,
     "game1803_device_trouble_ok": game1803_ok,
+    "game1804_negative_variant_ok": game1804_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

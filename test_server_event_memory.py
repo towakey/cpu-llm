@@ -28746,6 +28746,42 @@ game1811_ok = all((game1811_futotta, game1811_xmas, game1811_netshop, game1811_t
 assert isinstance(game1811_ok, bool)
 print("game1811_seasonal_event_keyed_ok:", game1811_ok)
 
+# #1812: passive adversative + shop-visit + appliance + accident conversions
+game1812_warawareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちにわらわれた")) is not None
+game1812_kamareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういぬにかまれた")) is not None
+game1812_sasareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかにさされた")) is not None
+game1812_nusumareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさいふをぬすまれた")) is not None
+game1812_kowareta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえあこんがこわれた")) is not None
+game1812_mitsukatta = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうさいふがみつかった")) is not None
+game1812_panya = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱんやいった")) is not None
+game1812_koronda = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうころんだ")) is not None
+game1812_eiga_miki = srv.parse_event_write(srv.canonicalize_hh_event_input("あしたともだちとえいがみにいく")) is not None
+game1812_todoita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはがきがとどいた")) is not None
+game1812_utaitai_safe = srv.canonicalize_hh_event_input("うたいたい") == "歌いたい"
+game1812_yasumi_neg_safe = srv.canonicalize_hh_event_input("きのうやすみなかった") == "きのう休みなかった"
+game1812_ok = all((game1812_warawareta, game1812_kamareta, game1812_sasareta, game1812_nusumareta, game1812_kowareta, game1812_mitsukatta, game1812_panya, game1812_koronda, game1812_eiga_miki, game1812_todoita, game1812_utaitai_safe, game1812_yasumi_neg_safe))
+assert isinstance(game1812_ok, bool)
+print("game1812_passive_shop_appliance_ok:", game1812_ok)
+
+# #1813: arrival/destination + dry-boil homophone fix + kandou/eiga conversions
+game1813_tsuita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいしゃについた")) is not None
+game1813_touchaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうとちゃくした")) is not None
+game1813_fuku_kawakashi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふくをかわかした")) is not None
+game1813_fuku_kawakashi_surface = "沸" not in srv.canonicalize_hh_event_input("きのうふくをかわかした")
+game1813_oyu_wakashita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおゆをわかした")) is not None
+game1813_furo_wakashita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふろをわかした")) is not None
+game1813_eiga_naita = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがでないた")) is not None
+game1813_kandou = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがにかんどうした")) is not None
+game1813_kagu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかぐをうごかした")) is not None
+game1813_toilet = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうといれがつまった")) is not None
+game1813_kotoshi = srv.parse_event_write(srv.canonicalize_hh_event_input("ことしはつらかった")) is not None
+game1813_kibun = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきぶんてんかんをした")) is not None
+game1813_ok = all((game1813_tsuita, game1813_touchaku, game1813_fuku_kawakashi, game1813_fuku_kawakashi_surface, game1813_oyu_wakashita, game1813_furo_wakashita, game1813_eiga_naita, game1813_kandou, game1813_kagu, game1813_toilet, game1813_kotoshi, game1813_kibun))
+assert isinstance(game1813_ok, bool)
+print("game1813_arrival_dryboil_kandou_ok:", game1813_ok)
+
+
+
 
 
 result = {
@@ -30909,6 +30945,8 @@ result = {
     "game1809_domain_wave_ok": game1809_ok,
     "game1810_plan_immediate_conversion_ok": game1810_ok,
     "game1811_seasonal_event_keyed_ok": game1811_ok,
+    "game1812_passive_shop_appliance_ok": game1812_ok,
+    "game1813_arrival_dryboil_kandou_ok": game1813_ok,
     "game1361_plan_confirmation_ok": game1361_ok,
     "game1360_movement_inverted_wh_ok": game1360_ok,
     "game1359_query_confirmation_ok": game1359_ok,

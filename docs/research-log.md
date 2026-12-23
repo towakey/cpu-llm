@@ -18405,3 +18405,19 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 
 ### battery561 environmental artifact記録
 current_week_exact/range_date_exact/suruf_time_exactのfalse 3件はbattery560時点で既にfalse(値完全一致)——12/23の年末・週境界に依存するenvironmental artifact(timewa artifactと同class)。patch1843によるregressionではないことを両battery log値の完全一致で確認済み。
+
+## Arc #1845: plan-form coverage体系的parity wave (2025-12-23)
+
+### 発見とclosure
+系統監査で**150の`いった`-destinationのうちplan-form(いくよてい)対応は82のみ**という大規模gapを発見——ユーザーは過去形と同頻度でplanを書くのに68件未対応だった。batch生成+kanji reachability検証+iso全数検証で47 destination一括開通、coverage 129/150へ(残りは歩いて等の非destination)。
+
+### methodology確立事項
+1. **dead-key検出**(重要): hh動詞形(いかない/あそんだ等)をsearch stringとするkeyは**全てdead**——generic動詞変換が上游で先に発火するためhh動詞は決して残存しない。本arcで122のdead keysをfilterし222のlive keysのみ適用。key設計は必ず`repr(canonicalize(input))`で中間形を確認し、**実際に残存する形**(hh-noun+漢字verb等)をsearch stringとすること。END-PLACEMENT方法論の精緻化
+2. **cancel coexistence-lying防止の系統化**: 新plan destination全てにmirror key(hh-noun+行かない→漢字noun+行かない)を生成。 axis-13保護(X行かないよてい→X行かない予定)をcancel mirrorより先に配置
+3. **repair-key recurrence**: `けいばいくよてい`→`けいバイクよてい`(ばいく→バイク cross-boundary発火)をrepair keyで根治——cross-boundary classの実害4件目
+
+### 検証
+plan spot 6/6、negative-plan protection 2/2、cancel mirror開通、battery563稼働中
+
+## Arc #1846: 年末年始seasonal detail wave (2025-12-23, in progress)
+大掃除detail(ガラスを拭いた/カーテンを洗った/家具を動かした/いらないものを捨てた/古本を売った/ポストに年賀状を入れた)、正月当日(初日の出を見た/お守りを買った/破魔矢を買った/七草粥を食べた)、帰省companion-play(いとこ/祖父/祖母/じいじ/ばあば+遊んだ)開通。uniform境界確認: 親戚と集まった(companion+集まるframe)、ふるさとに帰った(kanji両形不通——意外なuniform gap)、ふるさと納税した。

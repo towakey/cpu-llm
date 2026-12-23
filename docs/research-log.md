@@ -18557,3 +18557,18 @@ homophone doctrine厳格適用: こうえん/しょてん恒久除外をguard fi
 - game1849l false(おてら axis-5)をbattery582が捕捉——FULL GREEN体制の検出力実証
 - dining venues 9/30→28/30級。chain brands開通
 - strengthening exclusion: なおった object-insertion(傷)は非definitional——除去+guard化。object-insertion doctrineの自発的適用例
+
+## waves 13-17 (2026-12-23 後半) — realistic register methodology + saturation完走
+
+### methodology転換: vein scan飽和→realistic register simulation
+vein別scanの飽和後、register別realistic diary simulation(student/elderly/creative/fitness/after-work/parent-kids/dating/outdoor/remote-work/christmas)に転換——**vein scanでは見えない実用gapが顕在化**。30入力中10-18 miss、そのうち真event gapはconversion修復可能、残りは正当honest rejection(反実仮想/状態描写/評価/義務/カレンダー陈述)。**書き込まないことが正しい入力の見極めが重要**——coverage最大化≠全入力受理。
+
+### collision新実例
+- アップデート compound-internal(でーと conversion)——post-form repairで汎化根治
+- non-terminated key overreach(おくさんとびょういん)——verb終端key doctrine確立・memory記録
+
+### saturation確認
+cooking 30/30完全飽和。composite mass 40/40。conversion空間は実質完走、残frontierはparser層uniform boundary(beneficiary frame/受身/potential-negative pinned/time-of-day)。
+
+### battery体制
+battery580-587 FULL GREEN 7連続(false zero)——hygiene改善以後の体制が完全安定。真regressionのみがfalseとして現れる状態を維持。

@@ -18443,3 +18443,34 @@ battery kill時にbashのみkillし子python fixture processを残存させた�
 3. kanji target reachabilityを全数検証し到達可能なもののみkey化
 4. iso全数検証→axis-5 post-form追加→fixture衝突静態解析→commit→battery
 この手順でregression到達ゼロを維持したまま1日500+keysの開通が可能になった。
+
+## Arc #1849 completion: life-domain comprehensive opening (2025-12-23)
+
+### vein scan定型化
+各life veinを20件probeでscan→miss漢字reachability検証→keys生成→iso検証→commitのサイクルが1vein数分で回るようになった。本日の開通vein:
+
+| vein | 開通例 | 除外/境界 |
+|------|--------|-----------|
+| family | 弟が結婚した/子供を褒めた・叱った | こどもおこった=怒/起こるpin恒久除外 |
+| commute | 残業が辛かった(eval collocate)/乗り換え・降りる駅間違えた | — |
+| work | 面接に受かった/内定/**上司に褒められた(passive開通)**/仕事間違えた | — |
+| school | テスト・試験に受かった/レポート出した | 試験に落ちた=uniform gap(落ちたframe未対応) |
+| medical | 血を抜いた/レントゲン/お見舞い/歯を抜いた | — |
+| pets | ハムスターなでた/猫犬を病院に連れて行った | 金魚・亀かえた=飼/買/変3-way曖昧で除外 |
+| hobby | クライミング/ハイキング | はなうえた=花/鼻pin除外 |
+| leisure | 演奏会/プール/サウナ | — |
+| ceremony | 飲み会/打ち上げ/葬式/葉書書いた | — |
+| errands | お金預けた/口座開いた/ガス代/役所/宅配届いた | — |
+| kitchen | グリル/オーブン/レンジ/鍋使った/パンこねた | — |
+| relationship | 彼女・彼氏と別れた/説教をされた | ふった=降/振曖昧除外 |
+| health detail | 咳止まらなかった/蕁麻疹/インスリン/胃が痛かった/胸焼け/目眩 | 痒かった/ふらついた=uniform unreachable(pin) |
+| emotion | さみしかった(さびしかったとの表記揺れpair) | — |
+
+### axis-5 post-form pattern の定型化
+hh動詞形keysはgeneric conversionが上游先発火でdead化するため、**post-form pair生成が既定手順化**: pre-form(がすだいはらった)+post-form(がすだい払った)両方をkeyにする。本日の事例: ガス代払った/彼女別れた/胸焼け(むねや消した corruption修復——write-ack lying class、胸焼けしたは漢字で到達可能なのにcorruptionが阻害していた)。
+
+### 正月coverage飽和確認
+realistic正月composite 20件中16件開通、残4件は全て非event文の正しい正直reject(`らいねんこそがんばる`決意文等)——event空間で正月coverageは飽和。シーズン直撃の実用性確保。
+
+### passive系の開通可能性
+上司に褒められた・怒られたがreachability検証で開通可能と判明——passive frameはdocumented boundaryより実際は広く開通している。documented boundaryの再probe教訓の再確認。

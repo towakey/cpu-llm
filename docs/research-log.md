@@ -18361,3 +18361,10 @@ scan saturation comprehensive: computing 20/20, family 20/20, learning 20/20, pl
 - Relationships: 男子会/女子会/飲食会+いった, 振られた bare passive (low collision risk verified). 振った/よりを戻した/紹介された/プロポーズされた unreachable kanji (uniform boundaries — passive/idiom frames).
 - Cross-boundary audit saturated: 373 short bare hh keys × common compound matrix — only 3 hits all known/marginal (かいしゃ correct-noun, しけん correct-noun, じかん documented residual).
 - Rejected marginal inputs: しんしょくかい/だんしょくかい are not standard Japanese (男子会/女子会 are the real forms) — scan invalid, not corruption.
+
+## #1842 household/pet wave + zoukin corruption fix
+
+- **corruption #5 closure**: ぞうきんがけした→雑巾が消した — bare けした→消した conversion fires inside compound activity noun 雑巾がけ (dust-wiping). Repair-key design: post-form 雑巾が消した→雑巾がけをした (legitimate reading "dustcloth erased X" semantically bizarre, repair safe). でんきけした→電気消した legitimate conversion intact.
+- Household wave: 洗濯物を取り込んだ/電気・電球・電池を替えた (を-insertion)/葉っぱを拾った/花に水をあげた.
+- Pet wave: 犬と散歩した/ペットショップ・獣医に行った/金魚・ハムスター・うさぎを買った.
+- Scan saturation definitive: seasonal chat-pattern scan shows residual misses are all non-episodic input classes (copula statements Xだね, plan fragments, climate observations) — correct rejection by episodic architecture, not corruption.

@@ -1863,3 +1863,9 @@ Saturation state: mass acceptance 49-59/60 tier across all life veins; craft/sch
 
 **update #1827**: Xがあった existential frame — verified substantially CLOSED via conversions (試験/会議/地震/授業/部活 all parse). the deep-arc estimate was obsoleted by conversion coverage — another case of documented-arc obsolescence. residuals marginal (しごとがあった etc added in #1828).
 
+
+## #1840-#1841 arc: domain conversion waves + truthful audit
+
+Work/school/relationship/health/hobby/sports/cooking conversion waves — all veins now 20+/24 with residuals uniform boundaries only. Cross-boundary audit saturated (373 keys × compound matrix: 3 hits all benign). Truthful audit: 5/5 correct echo + 4/4 honest denial + 0 lies across new coverage.
+
+Uniform boundaries reconfirmed as correct design: time-of-day fusion (昨日の朝パンを食べた fails kanji too), habitual present-tense (まいあさ), passive/idiom frames (振った/よりを戻した).

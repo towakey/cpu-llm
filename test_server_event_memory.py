@@ -29054,6 +29054,37 @@ game1840_hokkairo = srv.parse_event_write(srv.canonicalize_hh_event_input("き�
 game1840_ok = all((game1840_report, game1840_shuccho, game1840_uchiawase, game1840_baito, game1840_juku, game1840_sabot, game1840_sotsugyo, game1840_nyugaku, game1840_toshokan, game1840_hoikuen, game1840_ten, game1840_danshi, game1840_joshi, game1840_ningen, game1840_hokkairo))
 print("game1840_workschool_ok:", game1840_ok)
 
+# game1841: hobby/sports/cooking conversions (patch1841)
+game1841_gamecenter = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうげーむせんたーいった")) is not None
+game1841_igo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういごうた")) is not None
+game1841_takarakuji = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうたからくじかった")) is not None
+game1841_gacha = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがちゃまわした")) is not None
+game1841_nuigurumi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぬいぐるみとった")) is not None
+game1841_pilates = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぴらてぃすした")) is not None
+game1841_squat = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすくわっとした")) is not None
+game1841_pool = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぷーるおよいだ")) is not None
+game1841_golf = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうごるふうった")) is not None
+game1841_onigiri = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおにぎりにぎった")) is not None
+game1841_nikujaga = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにくじゃがつくった")) is not None
+game1841_karaage = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうからあげあげた")) is not None
+game1841_ok = all((game1841_gamecenter, game1841_igo, game1841_takarakuji, game1841_gacha, game1841_nuigurumi, game1841_pilates, game1841_squat, game1841_pool, game1841_golf, game1841_onigiri, game1841_nikujaga, game1841_karaage))
+print("game1841_hobbysports_ok:", game1841_ok)
+
+# game1842: household/pet conversions + zoukin corruption fix (patch1842)
+game1842_zoukin_fix = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぞうきんがけした")) is not None
+game1842_zoukin_surface = "消した" not in srv.canonicalize_hh_event_input("きのうぞうきんがけした")
+game1842_denki_keshita_intact = srv.canonicalize_hh_event_input("きのうでんきけした") == "きのう電気消した"
+game1842_torikomi = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんたくものとりこんだ")) is not None
+game1842_denki_kae = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんきかえた")) is not None
+game1842_denkyu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうでんきゅうかえた")) is not None
+game1842_happa = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはっぱひろった")) is not None
+game1842_inusapo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういぬとさんぽした")) is not None
+game1842_petshop = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぺっとしょっぷいった")) is not None
+game1842_jui = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうじゅういいった")) is not None
+game1842_kingyo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきんぎょかった")) is not None
+game1842_ok = all((game1842_zoukin_fix, game1842_zoukin_surface, game1842_denki_keshita_intact, game1842_torikomi, game1842_denki_kae, game1842_denkyu, game1842_happa, game1842_inusapo, game1842_petshop, game1842_jui, game1842_kingyo))
+print("game1842_householdpet_ok:", game1842_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

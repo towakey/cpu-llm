@@ -122,3 +122,9 @@ bare conversion恒久除外: かいた/かかなかった(書/描/掻/欠)、か
 
 ## object-inference prohibition reaffirmed (#1820 Xにあった/でであった系)
 conversionによる動詞補完はstrengthening lie——uniform boundaryは正直維持が設計原則。
+
+## additions (2026-12-23 arc)
+
+- **eval-adjective conversion prohibition** (pin1692/596): conversions of eval adjectives (おもしろかった etc) prohibited — Xが+adj inputs convert then parse with junk topic. caught in production 2026-12-23, reverted. family: conversion-safety
+- **bare Xの前であった homophone** (documented boundary): 会った/あった genuine ambiguity — bare locative+であった cannot be truthfully converted; companion form resolves. family: homophone-exclusion
+- **うちに帰った collision** (rejected pre-apply): 若いうちに temporal-adjunct collision — conversion keys must enumerate noun-class AND adjunct-class collisions. family: collision-enumeration

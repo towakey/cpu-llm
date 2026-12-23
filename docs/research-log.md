@@ -18076,6 +18076,32 @@ te-chain matrix 13/20→残件closure: かいものをしてかえった(axis-5�
 
 **#1808 high-value uniform gap発見**: `頑張った`/`諦めた`が両script None——mental-effort verb frameがparserに未実装。日常超高頻度なのにwrite不可能。conversion不可(orthography問題でなくframe欠如)。deep arc候補として記録——優先度高。同様に`歩いて通勤した`通勤compound frameもuniform None。
 
+
+## #1810: plan-form/immediate-plan/vehicle/device/money/emotion conversions (52 lines)
+
+**Motivation**: plan-form verb coverageとimmediate-plan（いまからX）veinの開通。scan飽和確認の中で発見されたparity gapsの体系closure。
+
+**Changes**: canonicalize末尾(end-placement)に52行追加:
+- plan-form: やすむよてい→休む予定, とあうよてい→に会う予定(全companion generic), はたらく/かいぎにでる/およぐ/おどる+よてい, よるはやくねる/はやくおきる/おきる/ねる/おふろにはいる/はをみがく+よてい
+- day-anchored やすみ: あしたやすみ→明日休み, きのうやすみ→昨日休みだった(past copula必須——昨日休みはparseしない)
+- immediate-plan vein: いまから→今から + 今からねる/あそぶ/よむ/みる/かく/つくる動詞keys(→今日X予定 frame)
+- meal hh: ひるめし/ばんめし/あさめし→昼飯/晩飯/朝飯
+- vehicle/device/money post-conversion keyed: 電車がとまった/おくれた, 車がこしょうした, のりものに乗った, のりかえた, スマホがわれた, 電池がきれた, ボーナスがでた, かねをかした/かりた
+- emotion/misc: へこんだ, おちこんだ, じしょ/ねっとでしらべた, れっすんにでた, いぬとあるいた, さかなにえさをあげた, ざんねんだった, ながいひだった, ゆっくりするよてい
+
+**Methodology確立——end-placement + post-conversion keying**: conversion追加をcanonicalize末尾に配置し、keyは upstream conversion発火後の中間形で書く。これにより:
+1. negative-form collision回避(やすみなかった等の既存変換が先にfire——pin game1745/game1806保護)
+2. axis-5 upstream破壊の明示的処理(中間形probe→post-conversion keyが標準手順に)
+
+**Negative results正直記録**:
+- ぐぐった conversion追加→target ググったがparseしない(reachable-target rule違反)で即drop
+- iso scratch fileのdrift発見(あやまった conversion行が消失していた——過去sessionの編集事故)。iso validation信頼性のためmain fresh copyからの再構築を運用化
+- dedup-filter bug: key文字列の存在checkで既存keyed loop内の部分文字列に誤matchし変換行がskipされていた(やすむよてい事件)。full-statement比較に修正
+
+**Validation**: iso1810b FULL GREEN(2689 bools)、main1810 FULL GREEN(2690 bools、false 5=環境baseline完全一致)、battery540検証中。probes 38/38+pin guards全pass。
+
+**残frontier(uniform boundary)**: これから/もうすぐ immediate-plan、noun-form今からX(勉強/掃除等——verb-formのみparse)、benefactive 作ってくれた、causal te-chain 食べすぎて気持ち悪かった、animal-subject emotion frames(犬が喜んだ)、悩んだ/迷った/諦めた mental-effort(documented deep arc)、ことがない never-done frame。
+
 ## #1809: games/music/medical/vehicle/cooking/chores conversions(2026-12-23)
 
 ぷれすて/もんはん、はーもにか/がっしょう、けっかがでた/けんさけっか、あたらしいくるまをかった(axis-5——くるま/かった upstream先発火、post-conversion cover key `あたらしい車を買った`)、ちゅうしゃいはん、からあげ/ぽてと/てんぷらをあげた(**揚げたvs gave homophone——bare`をあげた`変換は semantic flip するためcollocation-keyed必須**)、だいこんをにた、もえるごみ、ものをかたづけた(axis-5 cover)、ぷろじぇくとがおわった。`すたっどれすにかえた`は object-inference(タイヤを換えたへの補完はstrengthening lie)で正しく除外。iso mass 14/14、collision safety検証済み(プレゼントをあげた非発火)。

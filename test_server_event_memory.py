@@ -29476,6 +29476,21 @@ game1849o_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) i
 game1849o_ok = all(game1849o_checks)
 print("game1849o_wave14_ok:", game1849o_ok)
 
+# game1849p: wave-15 — student/elderly/shopping/beauty realistic gaps
+game1849p_inputs = [
+    "ひるはきゅうしょくたべた", "きのうげーセンいった", "きのううたいすぎた", "きのうおくさんとびょういんいった",
+    "きのうへやのかたづけした", "きのうでんきやさんいった", "きのうコスメかった", "きのうドラッグストアいった",
+    "きのうマツキヨいった", "きのうはなやさんでばらかった", "きのうユニクロいった", "きのうトレーナーかった",
+    "きのうとりーとめんとした", "きのうめがねやいった", "きのうこんたくとかった", "きのうネイルサロンいった",
+    "きのうネイルかえた", "きのうマツエクいった", "きのうびようしついった", "きのうせんがんかった",
+]
+game1849p_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849p_inputs]
+# guards: かたづ消した corruption repair + non-terminated overreach prevention
+game1849p_kataduke_guard = "かたづ消した" not in srv.canonicalize_hh_event_input("きのうへやのかたづけした")
+game1849p_overreach_guard = "行ったの前" not in srv.canonicalize_hh_event_input("きのうおくさんとびょういんのまえでわかれた")
+game1849p_ok = all(game1849p_checks) and game1849p_kataduke_guard and game1849p_overreach_guard
+print("game1849p_wave15_ok:", game1849p_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -29520,6 +29520,22 @@ game1849r_santa_guard = "サンタが来た" in srv.canonicalize_hh_event_input(
 game1849r_ok = all(game1849r_checks) and game1849r_update_guard and game1849r_santa_guard
 print("game1849r_wave17_ok:", game1849r_ok)
 
+# game1849s: wave-18 — sportsfan/concert/craft/health/housework/commute registers
+game1849s_inputs = [
+    "きのうすたじあむいった", "きのうどーむいった", "きのうおうえんぐっずかった", "きのうゆにほーむかった", "きのうはっぴきた", "きのうチケットとった", "きのうパブリックビューイングいった",
+    "きのうワンマンいった", "きのうつあーいった", "きのうふぇすいった", "きのうなつふぇすいった", "きのうかうんとだうんらいぶいった", "きのうさいぜんでみた", "きのうぺんらいとふった", "きのうあくしゅかいいった",
+    "きのうマフラーあんだ", "きのうセーターあんだ", "きのうくつしたあんだ", "きのうモチーフあんだ", "きのうきるとした", "きのうフェルトつかった", "きのうボンドつかった",
+    "きのう親知らずぬいた", "きのう歯医者いった", "きのう歯石とった", "きのうもみほぐしいった", "きのうマッサージいった", "きのう整体いった", "きのう鍼灸いった",
+    "きのうカビとった", "きのう水垢とった", "きのうスポンジかった", "きのう雑巾かった",
+    "きのう電車とまった", "きのうでんしゃとまった", "きのう振替輸送つかった", "きのうしはつのった", "きのうていきかった",
+]
+game1849s_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1849s_inputs]
+# truthful intransitive guard: 電車とまった must stay intransitive (no object insertion)
+game1849s_train = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう電車とまった"))
+game1849s_intransitive_guard = game1849s_train is not None and "止まった" in str(game1849s_train)
+game1849s_ok = all(game1849s_checks) and game1849s_intransitive_guard
+print("game1849s_wave18_ok:", game1849s_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -19132,3 +19132,19 @@ city movement (金沢/千葉/函館/鎌倉/工場/現場/工事現場), store ch
 
 mass verification 40/40 wave-72 keys. Christmas-eve realistic simulation 18/20 (misses documented uniform boundaries: Xすごした spent-time). truthful-echo maintained.
 
+## wave-73: clothing/fashion vein +覚えた boundary correction + homophone re-pin (Dec 24)
+
+~80 keys. Biggest vein find in late scanning: clothing only 8/20 pre-wave — hh-noun coverage gap acrossカーディガン/パーカー/フリース/ジャケット/ワイシャツ/ブラウス/ワンピース (Xきた) + チノパン/ショーツ/スニーカー/パンプス/サンダル (Xはいた) + accessories (スカーフ/キャップ/ベレー帽/イヤリング/リュック). All parse fine in kanji — pure coverage closure. Clothing actions (コーディネート/服を選んだ/服をしまった/服を送った).
+
+### documented-boundary correction
+- 覚えた: documented as bare-transitive uniform boundary, but object-anchored (言葉を覚えた/漢字を覚えた) parses fine even in kanji — boundary applies only to truly bare forms. Keys opened for object-anchored. Methodology: re-probe documented boundaries with compositional variants before accepting.
+
+### homophone re-pin (pre-commit catch)
+- かがく/ほうがく keys REMOVED before commit: かがく = 化学/科学 both natural study subjects, converting to either is meaning-narrowing. ほうがく = 法学/邦楽 same structure. Both honest-None. Fixture guard game1852w_g2. Lesson: noun+X keys still need homophone enumeration even when noun itself seems study-domain specific.
+- 借りた noun-anchored opened (アパート/マンション借りた) — bare かりた pin INTACT (g1 guard): 借/狩/刈 homophone resolution via object anchor (apartment+hunt semantically impossible).
+
+### coverage
+hygiene (体を洗った/口をゆすいだ/長風呂), fan goods (うちわ/ペンライト/缶バッジ/ステッカー), interior (チェスト/食器棚/布団/掛け布団/タオルケット), kitchenware (湯飲み/急須/水筒), eateries (飲み屋/しゃぶしゃぶ屋), appliances (コーヒーメーカー/ジューサー/たこ焼き器/ホットサンドメーカー/あんま機), study (言葉/漢字/単語を覚えた), housing (アパート/マンション借りた/ローンを組んだ/ダンボール), entertainment (ヒトカラ), cooking seasoning (みりん/砂糖を入れた).
+
+mass verification 27/27. validation 1216 bools pending.
+

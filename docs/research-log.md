@@ -20015,3 +20015,20 @@ inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾�
 - cooking-detail: 焼き物作った/アク取った/ふた取った開通。煮込んだ・冷蔵庫閉まったはkanji-nonparse、冷めた/覚めたhomophone保留
 - sleep/morning: 食事取った開通。**negative-potential(`おきれなかった`/`アラームきこえなかった`)はpin1021 pinned scope——開けない**。よく寝た(adverb frame)・寝言言った・急いで出たはkanji-nonparse uniform boundary
 - pc/bank-detail高coverage(11-13/15)。マウス効かない(negative-present)・ブルースクリーン出た(emission frame)・手数料取られた(passive kanji-nonparse)はuniform boundary
+
+
+## wave-121: pc/bank/drive/instrument/utensil/shopping/house-move keys (18 rows)
+
+### 収穫
+- pc-detail: パソコン落とした/キーボード壊れた。bank: 返金した。drive: 一方通行反則/駐車違反。instrument: リズム取った/メトロノーム使った/楽器たのしかった。event-outing: よみせ行った。utensil: 箸/フォーク/ナイフ使った+おやつ抜いた。shopping: まとめ買いをした(を-insertion)。house-move: 鍵変えた/住所変えた。school: 点取った。newyear: 新年だった
+
+### 教訓・doctrine
+- **変/替 asymmetry**: 鍵変えたはparseするが鍵替えたはnonparse——keyは変側に向ける。かえた系の漢字選択はparse可能性で決定
+- **OBJECT-FABRICATION reject確立**: `うかった→試験に受かった`は却下——`試験`は入力に存在せず、narrowing doctrine違反。bare受かったはnonparseのまま honest-None維持(Type-B object-anchorは入力内object時のみ適用)
+- **FALSE-FRIEND あつい飲み物**: upstream あつい→暑いconversionがhot-drink入力をweather-hot echo化するcorruption経路——hh入力はkey化せずhonest-None優先(暑い飲み物を飲んだは意味不成立の嘘)
+- **はし使った→しを使った**: leading-は strip corruptionのkanji入力経路での発動確認——hh keyはこれをbypassして正しいecho導出
+
+### scan飽和定量
+- newyear-detail 14/15, winter-life 13/15, cleaning-detail 15/15, work-detail2 14/15, shopping-detail2 17/20, health-detail2 15/20
+- weather/emotion detail残余は全てbare intransitive/state-eval uniform boundary(溶けた/凍った/蒸し暑かった/ぞっとした等kanji-nonparse一様確認)
+- negative-potential pin1021 pinned scope再確認(おきれなかった/きこえなかった)

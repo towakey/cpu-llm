@@ -18922,3 +18922,16 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 
 **Validation**: suite 1190 bools FULL GREEN modulo game729/734 date artifact. battery625 validated wave-54 FULL GREEN (1188). mass acceptance composite 25/25.
 
+
+## wave-56 (commit e74d8528) — stationery/camping/sports/toiletries/office tool-usage mass batch
+
+**Batched 435 keyed conversions** — the X+つかった tool-usage vein extended across all major tool/object domains: stationery, camping/fishing gear, sports equipment, grooming, sewing, PC/mobile accessories, home appliances, toiletries, cleaning agents. Plus fastfood purchase batch, office (fax/stamp), toy-play で遊んだ insertion, baby/pet/medical/vehicle/mishap keys.
+
+**Cross-boundary repair instance 19**: `がしゃつかった` (gacha usage) corrupted to `がシャツを買った` — シャツ conversion firing inside ガチャ. Repair key `がシャツを買った→ガチャを使った` + direct keys.
+
+**New latent production corruption discovered (fix in wave-57)**: `いつかった→いつ買った` wh-query conversion (#1744) fires indiscriminately inside noun+つかった compounds — `せんざいつかった`/`ひょうはくざいつかった` (洗剤/漂白剤 usage) corrupt to `ざいつ買った` garbage. Fix: negative lookbehind for hiragana on all 5 wh-query verb conversions. Legit queries unaffected (object nouns convert to kanji before the wh loop in practice; bare-start queries always fire). Validated in iso.
+
+**Doctrine application**: 電車に乗り間違えた — initially keyed kanji-to-kanji conversion (に→を) then recognized as doctrine violation (natural form rewrite); hh keys retargeted to natural に form, kanji conversion removed.
+
+**Validation**: suite 1192 bools FULL GREEN modulo game729/734. battery626 (wave-55) FULL GREEN 1190. mass acceptance wave-56 domains 55/55, baby/pet/medical probes 17-24/25 with misses uniform boundary or ambiguity only.
+

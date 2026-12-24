@@ -18845,3 +18845,18 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 
 ### Vals AI "Loch Ericht" 関連メモ (user共有記事)
 200エージェントが73時間で100M params transformerを訓練なし直接記入で構築した事例。cpu-llmの「訓練なし明示構造化」方向を傍証する外部証拠だが、1024層transformerの推論コストはCPU実用制約に遠く直接移植なし。思想的裏付けとして記録。
+
+## wave-50 (2025-12-24, commit e626471c) — baby/pet/seasonal-NY/clothing/gaming/medicine mass conversion
+
+### 成果
+- 99 keys committed (79 initial + 20 medicine追加 — fixture挿入後にmedicine batch未commitを検出しrelaunchした正直記録)。bools 1180 FULL GREEN (game729/734は既知date artifactのみ)。
+- battery620 (wave-49) validated: 1178 games FULL GREEN modulo同artifact、symp_zutsu true継続。
+
+### vein saturation実測
+- baby/childcare 8/8, pet 7/7, medicine 6/6, winter clothing 27/30→30/30級, gaming 26/30→開通, seasonal-NY gifts 28/30, daily routine 27/30→夜食開通, NY food 29/30, osechi items全開通
+
+### 正直記録
+- **medicine batch見落としインシデント**: probe→kanji検証までは実行したがbatch write未実施のままfixture挿入。suite launch後に気づきkill+追加+relaunch。運用ルール: batch write直後に必ず smoke test で presence 確認 (今回はそれで検出できた)。
+- **present-tense date copula uniform boundary確認**: `あした大晦日だ`/`あした仕事納めだ` は両script全形不通 — 日付の事実陳述はイベントでない設計境界。conversion toward nonparsing禁止doctrine適用で変換しない。
+- `鉛筆で描いた` 道具 adjunct boundary、`ふくばくろ` typo variant、`くらいった` 暗 homophone — 全てhonest skip。
+- まったり/のんびり state-suru 再確認 uniform boundary (documented通り)。

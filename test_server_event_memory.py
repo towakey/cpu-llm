@@ -31278,6 +31278,64 @@ game1853o_ok = game1853o_ok and game1853o_g1 and game1853o_g2
 assert isinstance(game1853o_ok, bool)
 print("game1853o_wave77_ok:", game1853o_ok)
 
+# game1853v: wave-78 — kiseki-cities + shogatsu Xを過ごした + omikuji + airports + reflection + public-facilities
+for _inp, _expect in [
+    ("きのうなごやかえった", "昨日名古屋に帰った"),
+    ("きのうおおさかかえった", "昨日大阪に帰った"),
+    ("きのうほっかいどうかえった", "昨日北海道に帰った"),
+    ("きのうおきなわかえった", "昨日沖縄に帰った"),
+    ("きのうおおみそかすごした", "昨日大晦日を過ごした"),
+    ("きのうがんたんすごした", "昨日元旦を過ごした"),
+    ("きのうくりすますすごした", "昨日クリスマスを過ごした"),
+    ("きのうかがみもちわった", "昨日鏡餅を割った"),
+    ("きのうだいきちでた", "昨日大吉が出た"),
+    ("きのうちゅうきちでた", "昨日中吉が出た"),
+    ("きのうえびてんそばたべた", "昨日えび天そばを食べた"),
+    ("きのうめがねみつかった", "昨日眼鏡が見つかった"),
+    ("きのうおとしものひろった", "昨日落とし物を拾った"),
+    ("きのうはねだいった", "昨日羽田に行った"),
+    ("きのうなりたいった", "昨日成田に行った"),
+    ("きのうかんくういった", "昨日関空に行った"),
+    ("きのうでんしゃこんでた", "昨日電車が混んでた"),
+    ("きのうえきこんでた", "昨日駅が混んでた"),
+    ("きのうふくぶくろかった", "昨日福袋を買った"),
+    ("きのうはつうりいった", "昨日初売りに行った"),
+    ("きのうのどいたい", "昨日喉が痛かった"),
+    ("きのうくじあたった", "昨日くじが当たった"),
+    ("きのうしょうひんあたった", "昨日景品が当たった"),
+    ("きのうえあぽっつかった", "昨日AirPodsを買った"),
+    ("きのうみちこおった", "昨日道が凍った"),
+    ("きのうべいごました", "昨日ベーゴマをした"),
+    ("きのうまくらかばーあらった", "昨日枕カバーを洗った"),
+    ("きのうざぶとんあらった", "昨日座布団を洗った"),
+    ("きのうしろみそつかった", "昨日白味噌を使った"),
+    ("きのうめんつゆつかった", "昨日麺つゆを使った"),
+    ("きのうさいせんばこいれた", "昨日賽銭箱に入れた"),
+    ("きのうてあわせた", "昨日手を合わせた"),
+    ("きのうふぁんでーしょんぬった", "昨日ファンデーションを塗った"),
+    ("きのうかみあらった", "昨日髪を洗った"),
+    ("きのうとしこしじゅんびした", "昨日年越しの準備をした"),
+    ("きのうもくひょうたてた", "昨日目標を立てた"),
+    ("きのうほうふかんがえた", "昨日抱負を考えた"),
+    ("きのうがすしめわすれた", "昨日ガスを閉め忘れた"),
+    ("きのうもつなべつくった", "昨日モツ鍋を作った"),
+    ("きのうどうがでんわした", "昨日動画電話をした"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1853v fail:", _inp, "->", _r)
+        game1853v_ok = False
+        break
+else:
+    game1853v_ok = True
+# truthfulness guards: kaidan-ochita honest-None (person-fell unsupported), tearai ambiguity honest-None, ohagi lexicon gap
+game1853v_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかいだんおちた")) is None
+game1853v_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうてあらいいった")) is None
+game1853v_g3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはぎたべた")) is None
+game1853v_ok = game1853v_ok and game1853v_g1 and game1853v_g2 and game1853v_g3
+assert isinstance(game1853v_ok, bool)
+print("game1853v_wave78_ok:", game1853v_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

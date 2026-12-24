@@ -19247,3 +19247,29 @@ Validation bools progression expected ~1218+.
 - Cooking-prep: 刻んだ/おろした/炒めた family (object-anchored parses — bare cooking verbs stay uniform boundary; 茹でた even object-anchored fails, confirmed uniform).
 - Yearend-party: カウントダウン/大晦日パーティー/三次会/鍋会. Money: ATM. Gaming: 装備/アイテム/経験値/ガチャ. Night-routine: 入浴剤/バスボム/櫛. Crafts: フィギュア/レザークラフト. School: 点数/読書カード/冬休み宿題/日記宿題.
 - Xmas-day realistic simulation measured 14/20 pre-keys; post-keys expect ~18/20.
+
+
+## Conversion wave-78 — kiseki-cities + shogatsu Xを過ごした + reflection + public-facilities (~155 keys; date 2025-12-25 VM)
+
+### Xを過ごした spent-time opening (boundary correction)
+- 大晦日/元旦/クリスマス+過ごした: documented Xすごした uniform boundary actually only applies to bare form — を-insertion parses. Another re-probe correction (wave-73 覚えた, wave-76 accumulation, wave-77 書き始めた — pattern: documented boundaries keep being narrower than recorded; re-probe compositional variants is now standard methodology).
+
+### Kiseki seasonal critical (year-end return migration week)
+- 名古屋/大阪/福岡/北海道/沖縄/仙台/広島+帰った — dual intermediate keys.
+- Airports: 羽田/成田/関空/千歳. 福袋/初売り/セール newyear-shopping.
+- 電車/駅+混んでた — Xが混んでた frame opens with が-insertion.
+
+### Truthfulness enforcement — 5 keys removed pre-commit
+- かいだんおちた: parse reads 階段が落ちた (stairs-fell inversion — person-fell unsupported by frames). toward-misparse, removed.
+- てあらいいった: genuine ambiguity (restroom-euphemism vs handwashing — 手洗いに行った parses as handwashing-going). inversion risk, removed.
+- おはぎ/みたらし団子: wagashi lexicon gaps (toward-nonparse), removed.
+- つかれとれた: 疲れが取れた doesn't parse even kanji (uniform Xが取れた frame gap), removed.
+- すべって転んだ: marginal-verb te-chain uniform, removed.
+- やにくさかった→や肉さかった corruption documented (にく→肉 mid-word class again) — repair not staged (ヤニ lexicon gap, marginal).
+
+### Reflection/vein coverage
+- 今年/一年を振り返った, 目標/抱負+立てた/考えた (を-insertion), 年越し/大晦日準備.
+- 賽銭箱に入れた/手を合わせた/2時間待った hatsumode detail. 道/廊下が凍った. ガスを閉め忘れた (forget-compound frame).
+- 白/赤/合わせ味噌, ほんだし/麺つゆ cooking. ファンデーション/アイシャドウ/チーク/マスカラ+塗った grooming (post-conversion intermediate keys — upstream ぬった→塗った fires first).
+- もつ鍋 REVISED: hh-noun nonparse, katakana モツ鍋 parses — documented asymmetry applied.
+- ベーゴマ/お手玉 traditional games. 動画電話/ビデオ通話. AirPods/アプリ.

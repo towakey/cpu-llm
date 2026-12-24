@@ -31833,6 +31833,66 @@ game1854q_wave88_ok = game1854q_exact and game1854q_g1 and game1854q_g2 and game
 print("game1854q_wave88_ok:", game1854q_wave88_ok)
 assert isinstance(game1854q_wave88_ok, bool)
 
+# game1854r: wave-89 shrine-temple / luck / nagara / remote-work / hobby / winter keys
+game1854r_cases = [
+        ("きのうじいんいった", "昨日寺院に行った"),
+        ("きのうおてらいった", "昨日お寺に行った"),
+        ("きのうおはらいした", "昨日お祓いをした"),
+        ("きのうさいせんいれた", "昨日賽銭を入れた"),
+        ("きのうかねついた", "昨日鐘をついた"),
+        ("きのううらないいった", "昨日占いに行った"),
+        ("きのうかねもうけした", "昨日金儲けをした"),
+        ("きのうおかねもうけした", "昨日金儲けをした"),
+        ("きのうついてた", "昨日運が良かった"),
+        ("きのうついてなかった", "昨日運が悪かった"),
+        ("きのうはつひのでいった", "昨日初日の出に行った"),
+        ("きのうはつひのみた", "昨日初日の出を見た"),
+        ("きのうひのでみた", "昨日日の出を見た"),
+        ("きのうねんがじょうちぇっくした", "昨日年賀状をチェックした"),
+        ("きのうたくはいでた", "昨日宅配が出た"),
+        ("きのうおんがくききながらべんきょうした", "昨日音楽を聞きながら勉強した"),
+        ("きのうらじおききながらそうじした", "昨日ラジオを聞きながら掃除した"),
+        ("きのうあるきながらすまほみた", "きのう歩きながらスマホを見た"),
+        ("きのうぽっどきゃすとききながらさんぽした", "昨日ポッドキャストを聞きながら散歩した"),
+        ("きのうすまほみながらごはんたべた", "きのうスマホみながらご飯を食べた"),
+        ("きのうはいけいかえた", "昨日背景を変えた"),
+        ("きのうがめんきょうゆうわすれた", "昨日画面共有を忘れた"),
+        ("きのうちゃっとおくった", "昨日チャットを送った"),
+        ("きのうすらっくおくった", "昨日Slackを送った"),
+        ("きのうてぃーむずつかった", "昨日Teamsを使った"),
+        ("きのうぎじろくとった", "昨日議事録を取った"),
+        ("きのうかいぎおわらなかった", "昨日会議が終わらなかった"),
+        ("きのうぷらもかいだ", "昨日プラモを買った"),
+        ("きのうつみぷらかいだ", "昨日積みプラを買った"),
+        ("きのうかみひこうきおった", "昨日紙飛行機を折った"),
+        ("きのうくろすわーどとけた", "昨日クロスワードを解けた"),
+        ("きのうすうどくとけた", "昨日数独を解けた"),
+        ("きのうなぞときとけた", "昨日なぞ解きを解けた"),
+        ("きのうあつあげかった", "昨日厚揚げを買った"),
+        ("きのうとうにゅうかった", "昨日豆乳を買った"),
+        ("きのうさらだおいるかった", "昨日サラダオイルを買った"),
+        ("きのうこんぱすかった", "昨日コンパスを買った"),
+        ("きのうせろはんてーぷかった", "昨日セロハンテープを買った"),
+        ("きのうぬりえかった", "昨日塗り絵を買った"),
+        ("きのうぷらもでるつくった", "昨日プラモデルを作った"),
+        ("きのうすきーうぇあかった", "昨日スキーウェアを買った"),
+        ("きのうすのぼうぇあかった", "昨日スノボウェアを買った"),
+        ("きのうひーとてっくかった", "昨日ヒートテックを買った"),
+]
+game1854r_exact = True
+for game1854r_inp, game1854r_want in game1854r_cases:
+    game1854r_got = srv.parse_event_write(srv.canonicalize_hh_event_input(game1854r_inp))
+    if game1854r_got is None or game1854r_got[1] != game1854r_want:
+        print("game1854r mismatch:", game1854r_inp, "->", game1854r_got, "want", game1854r_want)
+        game1854r_exact = False
+game1854r_g1 = "消した" not in srv.canonicalize_hh_event_input("きのうかねもうけした")
+game1854r_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはらいうけた")) is None
+game1854r_g3 = "金儲けをした" in srv.canonicalize_hh_event_input("きのうかねもうけした")
+game1854r_wave89_ok = game1854r_exact and game1854r_g1 and game1854r_g2 and game1854r_g3
+print("game1854r_wave89_ok:", game1854r_wave89_ok)
+assert isinstance(game1854r_wave89_ok, bool)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

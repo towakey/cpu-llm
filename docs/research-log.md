@@ -19509,3 +19509,24 @@ vein-scan継続（workplace/errand/daily-routine/festival/driving/exercise/child
 - **既読ついた/いいねついた**: Xついた frame uniform boundary
 - **奢った/おもてなし/返信を無視した系**: uniform boundary
 - 帰省rush composite 18/30→26/30級まで改善（残りはほぼ全てuniform boundary）
+
+
+## wave-89 (patch-wave89, pending commit) — shrine-temple, luck paraphrase, nagara chains, remote work, hobby crafts
+
+Positive:
+- shrine-temple: 寺院に行った/お寺に行った/お祓いをした/賽銭を入れた/鐘をついた/占いに行った — NY hatsumode detail completion
+- corruption-repair class extension: かねもうけした→金儲けをした — recursive collision lesson (first repair target 金儲けした itself re-corrupted by けした→消した downstream to 金儲を消した; retargeted to 金儲けをした avoiding the corrupting substring). Documented: repair targets must avoid the corrupting substring
+- luck paraphrase: ついてた→運が良かった / ついてなかった→運が悪かった — meaning-equivalent existential paraphrase (運が良かった parses, ついてた frame nonparse even in kanji)
+- newyear-day: 初日の出に行った/初日の出を見た/日の出を見た/年賀状をチェックした/宅配が出た
+- nagara-chain common combos: 音楽を聞きながら勉強/ラジオを聞きながら掃除/歩きながらスマホを見た/ポッドキャストを聞きながら散歩/スマホを見ながらご飯を食べた — axis-5 dual-form keys required (ポッドキャスト conversion fires first, intermediate form must be keyed)
+- remote-work: 背景変えた (inverse boundary — bare only parse), 画面共有を忘れた/チャットを送った/Slackを送った/Teamsを使った/議事録を取った/会議が終わらなかった
+- hobby-crafts: プラモ買った/積みプラ買った/紙飛行機を折った/クロスワードを解けた/数独を解けた/なぞ解きを解けた/プラモデルを作った
+- vegetables/supplies: 厚揚げ/豆乳/サラダオイル/コンパス/セロハンテープ/塗り絵を買った — most vegetables (30/33) already covered by general をかった; residual nouns keyed
+- saturation note: vegetables 30/33, supplies 34/37, remote-work 27/35, hobby-crafts 28/36 pre-existing parse rates — general coverage now dominant, residual keyed nouns only
+
+Honest negative/boundary:
+- おはらいうけた (received purification) — passive/benefactive uniform boundary, honest-None kept
+- ミシン踏んだ/はんだごて使った — uniform nonparse even in kanji (instrument-as-object frames), instrument-inversion doctrine prohibits keying
+- 話しながら歩いた/飲みながら話した — nonparse even pure kanji (bare intransitive nagara chains), uniform boundary
+- とばっちり受けた/誤解された/勘違いされた/濡れ衣着せられた — passive lexicon gaps, uniform boundary
+- luck-frame corruption audit 19/31 with zero additional 消した-corruption victims beyond かねもうけした

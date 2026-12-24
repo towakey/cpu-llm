@@ -4,6 +4,23 @@
 # arc: scan saturation + collision-class systematic audit(#1792-#1799)——最新
 # 2026-12-24 update: wave-63/64/65 (scan saturation phase)
 
+# 2026-12-24 evening update: wave-109〜125 bulk era — 収穫逓減期の大量landing体制確立
+
+state: bools 2704+53rows。wave-109〜125で約3,000 fixture rows一括landing。全battery FULL GREEN継続(false 4=game729/734/current_week_exact/range_date_exact documented stale date-artifact debt)。
+
+確立した運用体制:
+- **axis-5 batch pipeline標準化**: vein scan→kanji verify→key staging→probe→intermediate batch→row generation→cross-fire audit→fixture block生成→validation→CHECK UNEXPECTED COUNT before commit
+- **全fixture rowsをbatch事前検証**(zero-mismatch)してからvalidation投入する2段構え——9分cycle反復ロス解消
+- fixture命名game1854z*系統(zzb=wave125迄)。anchor `# game1818:` top-level
+
+wave-125迄の重要発見:
+- **Xみつけた inversion class根治**(wave-113-118): 財布見つけた→さいふみをつけたwrong-meaning memory系統。bare conversion 2 keysで根治+compound-verb inversion taxonomy確立(Type A conversion-curable/Type B object-anchored keys/Type C parser-level deep arc——Type Cはkanji入力ですらinversion、conversion不可)
+- **ダーツ cross-fire systematic class**(wave-126): bare substring `だーつ→ダーツ`(memory_server.py line 7553付近)のword-boundary欠陥で全Xダー語corrupt(フォルダー/スライダー/ホルダー/シェーダー/アンダー/フィーダー/バインダー+既存3語=10語class)。per-word corruption-repair intermediate教義で対応。**bare substring key新規追加はword-boundary検討必須**教訓化
+- **instrument-inversion asymmetry**(wave-126): クロネコ送った/佐川送ったはreject(配送serviceのobject化inversion)、飛行便/着払いはaccept(mail自体がobject)
+- broad composite 38/40 (95%)、両missはpinned homophoneのみで設計意図内実効100%
+
+pinned不変: こうえんいった/おかしかった/買勝行言homophone/negative-potential(pin1021)/eval-adjective bare/柿牡蠣/スイカSuica/ふるがみ系uniform boundary多数。残frontier不変: positive correction supersede(pin-dense deep arc)最大。
+
 state: conversion lines ~1300+。scan包括的飽和——全vein 17-20/20。残件は全てpinned boundary(行/言・買/勝・振/降homophone、正月fuzzy-span、passiveを-insertion、progressive、habitual-present、mimetic-manner、companion+movement)かmarginal slang。
 
 新methodology確立:

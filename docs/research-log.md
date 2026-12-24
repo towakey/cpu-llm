@@ -20116,3 +20116,21 @@ bare substring `だーつ→ダーツ`(line 7553)のword-boundary欠陥で全X�
 
 ### corruption-repair追加
 - ぷらい降りてぃぱす: おり→降り cross-fire inside プライオリティ——同class系統事例
+
+
+## wave-127: astronomy/eco/park/bath/volunteer keys (19 rows)
+
+### 収穫
+- astronomy-view: 富士山/蜃気楼見えた/日食/月食見た/隕石落ちた——bare dropのが-insertion restoration frame既存対応のorthography keys
+- wellness: ヨガやった/メディテーションした orthography
+- eco-energy: 節電/粗大ゴミ出した/エコバッグ・マイボトル使った/古紙出した
+- bath: 浴槽・水風呂使った/足洗った/バスマット敷いた
+- misc: スネ打った/しゃぼん玉した/教室ボランティア
+
+### uniform boundary記録(両script None)
+- time-of-day+帰った frame(夕方/夜/深夜帰った)——time-noun prefix compound parse boundary
+- 寄って帰った/寄り道して帰った te-chain variant
+- のぼせた/湯上がりした/かかと削った/寝言言った/寝ぼけた/擦りむいた/挫いた/虫刺された/蜂刺された/マムシ噛まれた/チャリティー出た/バザー出た/子供食堂手伝った/はんこ彫った
+
+### wave-127 performance snapshot
+canon median 1.1-2.2ms、parse+canon 3.5-4.8ms(cold miss 18ms観測——regex compile warmup)。conversion lines 24,323到達もCPU実用性維持。線形増大はdocumented optimization arc

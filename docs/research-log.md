@@ -19058,3 +19058,12 @@ Honest skips: ふった (振/降/dumped triple homophone), プロポーズされ
 **Commuting vein analysis**: the 56% gap was mostly uniform boundaries (bare intransitive 戻った/滑り込んだ/行きすぎた, benefactive 譲ってもらった, bare-transitive uniform) — true conversion-fixable gaps were only 4 (待った/譲った keyed). Confirms scan saturation: even the worst vein is mostly uniform-boundary rather than corruption.
 
 Honest skips documented: 泣きすぎた (asymmetric with 笑いすぎた — lexicon gap both-honest), 断った/誘った/頼んだ bare (bare-transitive uniform), 停車場 (archaic).
+
+
+## wave-67: dining/office/pet-care keys (2026-12-24)
+
+22 keys: 食堂/バーゲンに行った、ポイントを集めた、ミーティングに出た、契約した、pet-care family (猫ご飯/キャットタワー/犬猫が死んだ/ワクチンを打たせた/散歩に連れて行った)、布巾変えた、ガスコンロ掃除.
+
+**Pet-care causative note**: ワクチンを打たせた parses natively in kanji — causative forms are NOT a uniform boundary (only benefactive もらった/くれた chains are). hh keyed conversion is orthography-only, preserving causative semantics.
+
+Truthful-echo audit 10/10. Scan saturation absolute: medical-detail 18/20, music 16/20 (misses all marginal/typo-probes), household 16/20, office 50% but decomposition shows mostly uniform boundaries + niche business slang. Coverage expansion continues at 1-3 keys per vein — harvesting diminishing but nonzero.

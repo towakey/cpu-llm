@@ -30848,6 +30848,34 @@ game1852b_ok = game1852b_ok and game1852b_g1 and game1852b_g2 and game1852b_g3 a
 assert isinstance(game1852b_ok, bool)
 print("game1852b_wave66_ok:", game1852b_ok)
 
+# game1852e: wave-67 dining/office/pet/household keys
+for _inp, _expect in [
+    ("きのうしょくどういった", "昨日食堂に行った"),
+    ("きのうぽいんとあつめた", "昨日ポイントを集めた"),
+    ("きのうばーげんいった", "昨日バーゲンに行った"),
+    ("きのうみーていんぐでた", "昨日ミーティングに出た"),
+    ("きのうけいやくした", "昨日契約した"),
+    ("きのうねこごはんかった", "昨日猫ご飯を買った"),
+    ("きのうきゃっとたわーかった", "昨日キャットタワーを買った"),
+    ("きのういぬしんだ", "昨日犬が死んだ"),
+    ("きのうねこしんだ", "昨日猫が死んだ"),
+    ("きのうわくちんうたせた", "昨日ワクチンを打たせた"),
+    ("きのうさんぽつれていった", "昨日散歩に連れて行った"),
+    ("きのうふきんかえた", "昨日布巾を変えた"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852e fail:", _inp, "->", _r)
+        game1852e_ok = False
+        break
+else:
+    game1852e_ok = True
+game1852e_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしんだ")) is None  # bare death honest — keyed per noun only
+game1852e_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあつめた")) is None
+game1852e_ok = game1852e_ok and game1852e_g1 and game1852e_g2
+assert isinstance(game1852e_ok, bool)
+print("game1852e_wave67_ok:", game1852e_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

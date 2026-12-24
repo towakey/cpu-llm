@@ -19797,3 +19797,14 @@ Scope: largest combined wave — 1295 keys across 7 veins. wave-105 (xmas-detail
 - 楽器うまくなった/下手/弾けた系 uniform boundary documented. テントが張れなかった toward-nonparse REMOVED.
 - Corruption repairs: きん肉つう (にく→肉 cross-fire in 筋肉), シュートイレた (といれ→トイレ cross-fire in しゅーといれた!), き餅買った recurrence (もち→餅+かった→買った double cross-fire family).
 - Inverse boundaries retargeted: 忘年会酔った/疲れた bare→で-form, 散歩/運動/筋トレ bare疲れた→で-form.
+
+## wave-107 (patch1860 wave-107 keys, game1854zj 853 rows, canonicalize wave105+wave106+wave107 keys)
+
+Scope: outdoor/romance/fashion/gaming/winter veins ~880 keys + MAJOR generic-removal. game1854zj_wave107_ok True, validation FULL GREEN. battery676 FULL GREEN before landing.
+
+- Veins: outdoor (キャンプ/テント/BBQ/焚き火/キャンプファイヤー/ハイキング/山/富士山/高尾山/ピクニック/花見/桜/公園/動物園/水族館/遊園地/ジェットコースター/観覧車/おばけ屋敷), romance (彼女彼氏 できた/別れた/喧嘩/仲直り/デート/映画/ご飯/イルミネーション/クリスマス/プレゼント/怒られた/振られた/振った, 好きな人 できた/告白系/振られた/ご飯, 告白 失敗/振られた/緊張/勇気, デート/初デート detail, マッチングアプリ/お見合い/婚活/合コン, モテなくなった, 一人/ぼっちクリスマス — シーズン直撃), fashion (コート/ジャケット/ダウン/セーター/Tシャツ/シャツ/ワイシャツ/ズボン/ジーンズ/スカート/ワンピース/パーカー/スーツ/ネクタイ/靴/スニーカー/ブーツ/サンダル/ヒール/靴下/帽子/マフラー/手袋/イヤリング/ピアス/ネックレス/指輪/腕時計/メガネ — 買った/着た/はいた/褒められた/壊れた/なくした eval frames), gaming (ゲーム eval/クリア/全クリ/はまった/やめた/終わった/1日中/しすぎた/徹夜/怒られた, ポケモン/マリオ/マリオカート/ゼルダ/あつもり/スマブラ/スプラトゥーン, スイッチ/プレステ/プレステ5, オンラインゲーム/ガチャ/課金, ゲームセンター/UFOキャッチャー/クレーンゲーム/ぬいぐるみ取れた, 太鼓の達人, パチンコ/スロット 勝負), winter (雪 降った/積もった/eval/解けた/滑った/転んだ/電車遅れた止まった/仕事遅れた/学校休み/雪だるま/雪合戦/かまくら/雪遊び/雪かき detail/除雪, あられ/雹/みぞれ/霜, 水道/水道管/窓 凍った, 結露/隙間風/床冷たい, 手足寒い冷たい/あかぎれ/霜焼け/ハンドクリーム/唇/リップ/肌/乾燥/静電気/寝癖, 風寒い/厳寒/寒さeval/冬eval).
+- MAJOR generic-removal: bare こおった→道が凍った conversion REMOVED — narrowing fabrication (bare こおった ambiguous: roads/pipes/hands/pond — converting to roads-specific is a guess/lie) + severe cross-fire corruption class (Xこおった compounds → X道が凍った junk, e.g. てこおった→て道が凍った, すいどうこおった→すいどう道が凍った). Doctrine-consistent: honest-None/collocate keys win. Collocate keys みちこおった/どうろこおった etc unaffected and verified.
+- Fashion MAJOR honest-negative: clothing garment-state frames heavily uniform boundary — 暖かい/かわいい/汚れた/似合った/縮んだ/破れた/曇った 56 cases nonparse even kanji. Structural parser design gap documented. コート暖かい inverse-bare retarget exception.
+- SNS-passive asymmetry documented (wave-108 prep): フォローした parses but フォローされた doesn't — passive social frames uniform.
+- おこった collocate SKIPPED even for person-collocate (pinned 怒/起こる ambiguity doctrine — cautious conservative).
+- Uniform boundaries documented: テント飛んだ/張れない, こけた variants partial, 遊園地並んだ/はしゃいだ, ジェットコースター怖い, 観覧車怖い, おばけ屋敷怖い, 告白成功/できない, デートうまくいった/待った系, アプリ会えた, 見合い婚活合コンうまくいった系, モテた系/相手ほしい系/クリぼっちeval, 雪で転けた/学校休み(bare), 手かじかんだ/カサカサ/ひび割れ, 唇ひび割れ, 肌カサカサ, 静電気バチバチ, 髪パサパサ/ボサボサ/きまらない, 風強い/びゅーびゅー/歩けない/進めない, 寒さ厳しい/まし/緩んだ, 冬苦手/好き/嫌い/嫌, 春待ち遠しい, 床冷え冷え, 冬早く終わってほしい.

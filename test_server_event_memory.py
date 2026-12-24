@@ -30945,6 +30945,41 @@ game1852k_ok = game1852k_ok and game1852k_g1 and game1852k_g2 and game1852k_g3
 assert isinstance(game1852k_ok, bool)
 print("game1852k_wave69_ok:", game1852k_ok)
 
+# game1852n: wave-70 person-as-object corruption closure
+for _inp, _expect in [
+    ("きのうかぞくあった", "昨日家族に会った"),
+    ("きのうしんゆうあった", "昨日親友に会った"),
+    ("きのうせんせいあった", "昨日先生に会った"),
+    ("きのうどうりょうあった", "昨日同僚に会った"),
+    ("きのうそぼあった", "昨日祖母に会った"),
+    ("きのうちちのんだ", "昨日父と飲んだ"),
+    ("きのうははたべた", "昨日母と食べた"),
+    ("きのうともだちのんだ", "昨日友達と飲んだ"),
+    ("きのうかのじょたべた", "昨日彼女と食べた"),
+    ("きのうかれしのんだ", "昨日彼氏と飲んだ"),
+    ("きのうちけっとあたった", "昨日チケットが当たった"),
+    ("きのうまえうりけんかった", "昨日前売り券を買った"),
+    ("きのうおばけやしきいった", "昨日お化け屋敷に行った"),
+    ("きのうゆにばいった", "昨日ユニバに行った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852n fail:", _inp, "->", _r)
+        game1852n_ok = False
+        break
+else:
+    game1852n_ok = True
+# critical truthfulness guards: person-as-object must NOT occur, explicit particles untouched, food objects unaffected
+_r1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうちちのんだ"))
+game1852n_g1 = _r1 is not None and "父を飲んだ" not in _r1[1]
+_r2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなべたべた"))
+game1852n_g2 = _r2 is not None and "鍋" in _r2[1]
+game1852n_g3 = "家族があった" in srv.canonicalize_hh_event_input("きのうかぞくがあった")
+game1852n_g4 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあたった")) is None
+game1852n_ok = game1852n_ok and game1852n_g1 and game1852n_g2 and game1852n_g3 and game1852n_g4
+assert isinstance(game1852n_ok, bool)
+print("game1852n_wave70_ok:", game1852n_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

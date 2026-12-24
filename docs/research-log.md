@@ -19087,3 +19087,14 @@ Also: community (町内会/自治会に行った/お墓参り/お勤め — plus
 **hh-residue echo audit**: 16/20 clean canonical surfaces; of the 4 flagged, 2 false-positive (かっこいい/おしゃれ are naturally hh orthography), 1 acceptable casual (さぼった), 1 led to the meeting-corruption find above. Audit methodology validated as corruption-discovery tool.
 
 Emotion-nuance vein (ときめいた/腹立った/励まされた/恥かしめられた) confirmed uniform boundary — all None even in pure kanji. Action-verb bare vein (ぶつかった/逃げた/捕まった/事故が起きた) same.
+
+
+## wave-70 (in progress): person-as-object misparse class — severe write-ack lying (2026-12-24)
+
+**Most severe corruption class found in late-stage scanning**: particle-less person+transitive-verb inputs parse the person as OBJECT — 昨日父飲んだ→`父を飲んだ` ("drank dad"), 友達歌った→`友達を歌った`, 父食べた→`父を食べた`, 友達焼いた→`友達を焼いた`. 14/18 probe hit rate, uniform across scripts (pure kanji affected). Parse is surface-confident — downstream memory stores the cannibalistic reading.
+
+**Truthfulness analysis**: object-reading of person+ingestion is semantically impossible (~zero real frequency). The input's dropped particle must be が/と/に — never を (since を-reading is impossible). Thus ANY conversion toward companion/subject is meaning-restoring, not strengthening. Companion (と) chosen per diary-egocentric dominant reading — same resolution doctrine as wave-69 友達あった→友達に会った and destination-keyed いった. Explicit が/と-marked inputs untouched (conversion targets only the particle-less substring).
+
+Scope of wave-70 fix: person family × ingestion verbs (父/母/友達/彼女/彼氏 × 食べた/飲んだ, 40 keys) — the absurd-reading cases. Also wave-69's meeting family extended to full person nouns (家族/兄弟/上司/同僚/先生/先輩/後輩/親友/ママ友 etc, 40 keys).
+
+**Documented residual deep-arc**: the general case (person × non-ingestion transitive verbs — 読んだ/焼いた/切った/洗った etc) requires a parser-level constraint: person-nouns as objects of semantically-person-incompatible verbs should be rejected. Conversion-layer enumeration doesn't scale (persons × verbs combinatorial). Filed as open deep-arc; the narrow keyed fix covers the highest-frequency realistic diary inputs.

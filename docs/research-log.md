@@ -19454,3 +19454,32 @@ vein-scan継続、小規模keys。
 - **駅で降りた/途中で降りた**: 降りた location-frame uniform boundary
 - roundtrip spot-check 12/12（write→topic echo doctrine確認）
 - yearend-week composite 26/33→30/33（残りuniform boundaryのみ）
+
+
+## Wave-87: workplace/errand/daily-routine/driving/exercise + instrument-inversion doctrine (2025-12-25)
+
+vein-scan継続（workplace/errand/daily-routine/festival/driving/exercise/childcare-milestone/winter/cooking/appliance）、~35 keys。
+
+### 開通
+
+- workplace: 審査に通った、配属された、審査が始まった
+- errand: 眼鏡を修理に出した、材料/葉書を買った、宅配便を送った、コンビニ受け取った
+- daily-routine: 朝ご飯を抜いた（copula-form→verb-form paraphrase）、スマホをいじった、目覚ましをセットした
+- festival/food: よさこいに行った、お好み焼き/バゲット/お茶を買った（bare ちゃは行っちゃsuffix衝突で恒久除外）
+- driving: 高速道路を走った、インターを出た、パーキングエリアに寄った、駐車違反だった
+- exercise: ウェイト（shorthand expansion）
+- childcare: 初めて歩いた milestone（はじめてadverb-dropは両script uniform parser behavior）
+- winter: 川が凍った、塩を撒いた
+- cooking/appliance: おじやを作った、豚バラを炒めた、コテをかけた、電気ポットを使った
+
+### 重要doctrine追加： instrument-frame inversion check
+
+**どらいやーでかわかした**をkey化しかけたところ、parse出力が「ドライヤー**を**乾かした」（hairdryerを乾かした）にinversion——道具が目的語化する深parser class。kanji入力でもuniformに発生するが、**key導入前はhonest-Noneだったのにkey導入後はwrong-object memoryが残る**ため、inversion発生frameへのkey化は禁止と明文化。keys除去済み。honest-Noneはinversion memoryに勝る。
+
+### 正直記録
+
+- エンジンかからなかった: potential-negative pin1021 scopeでskip
+- 赤ちゃん這った/立った/歯が生えた/ママと言った/夜泣き: 全てuniform nonparse（milestone lexicon gap深）
+- 靴濡れた/足跡ついた/つらら: uniform boundary確定
+- はじめて/深夜等のadverb/noun-drop: 両script uniform parser compression——conversion層の責任範囲外としてdocumented
+- canonicalize層は**12,707 keys/722KB**に到達——exact duplicate 112件・same-source multi-target 331件を検出したが、cascade semantics（後続keyが中間出力を生成し得る）により除去は行为変化riskあり。cleanupは別arcとして記録。性能は0.9ms median維持

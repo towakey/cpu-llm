@@ -19703,3 +19703,33 @@ Correction (wave-97 followup): 2 pin-violating keys detected by game1679/game185
 
 
 Correction 2 (wave-97 followup): とりかった→鳥を飼った (wave-9x) violates game1851k/m 鳥/鶏 homophone pins AND misreadings 買った as 飼った — removed, collocate-keyed 焼き鳥/ちりとり/染み取り intact. wave-92 fixture row contradicting wave-51 bare-hon pin removed. Honest negative: guard failures went unnoticed across multiple waves — validation-noise blindness. Process fix needed: post-validation grep for guard failures excluding documented date artifacts.
+
+
+## wave-98 (patch-wave98) — cinema/live/driving/dating/cooking/laundry/craft/bath/bedding/study/books/ramen/winter/gift/bank/music/garden/kids (~290 keys, 397 fixture rows)
+
+Positive:
+- **にが勝った corruption repair**: こーひーにがかった (bitter coffee) corrupts via broad sports にかった key — same class as なが勝った, collision-safe corruption-only intermediate repair
+- **あみも飲む corruption repair**: あみものむずかしかった corrupts via のむ cross-word-boundary fire — repair + genuine 飲む uses intact
+- cinema: 映画館に寄った/着いた/遅れた/混んでた/満員、映画見に遅れた/途中から/最後まで、映画で泣いた、eval-frames (長かった/短かった/つまらなかった/良かった/すごかった)、チケット lifecycle (負けてもらった same-kanji discount reading preserved — NOT corruption since 負ける covers both)
+- live: ライブ/コンサート/フェス に寄った/着いた/出た/遅れた/終わった/混んでた/最高/泣いた/踊った/暑かった/寒かった/疲れた、アンコールがなかった、パンフ、ペンライト
+- driving: 運転中に眠かった、車を入れた、駐車 (難しかった/上手/下手/スペース/満車/代)、切符を切られた、罰金 — 捕まった family uniform documented
+- dating: デートが終わった/疲れた/眠かった/を忘れてた、待ち合わせ場所/時間を間違えた、駅前で待った、先に着いた、相手が遅れた/来た、相手を待った — すっぽかされた/振った uniform documented
+- cooking: 夕飯を作った、料理を覚えた、レシピを間違えた、クックパッドで見た、材料/塩/砂糖/醤油が切れた — 足りなかった/入れすぎた uniform documented
+- laundry: 洗濯物が乾いた/減った、洗濯が終わった、洗濯機 (回しすぎた/止まった/治った)、洗剤/柔軟剤/掃除機 lifecycle — たまった/吸い込まなかった uniform documented
+- craft: 編み物 (難しかった/終わった/間違えた/ほどいた/上手)、毛糸が切れた、刺繍、ミシン lifecycle
+- bath: 風呂 (終わった/上がった/ぬるかった/暑かった/気持ちよかった/洗った/短かった)、シャワー eval、タオルが乾いた/落ちた — 浸かった/のぼせた uniform documented
+- bedding: 布団 (乾いた/寒かった/温かった/気持ちよかった/洗った)、枕が高かった、ベッド lifecycle、シーツ、毛布 — 固かった/濡れた uniform documented
+- study: 勉強/予習/復習が終わった、ノート (まとめた/書いた/見直した/切れた)、鉛筆/ペン lifecycle — はかどった/進んだ/集中 uniform progress-frame boundary documented
+- books collocate-keyed: 本が面白かった/泣いた/短かった/難しかった/閉じた/落とした/借りてきた/買ってきた/減った/なくした/見つかった/探した/勧めた — 本当 guard verified intact
+- ramen/food-out: ラーメン屋で待った/混んでた/eval、ラーメンが熱かった/ぬるかった/多かった/少なかった — taste eval uniform documented
+- winter: 雪が多かった/少なかった、雪かきが終わった、雪合戦が楽しかった — 溶けた/凍ってた uniform documented; にく→肉 cross-fire class noted (nonparse either way, no parse-level lie)
+- gift: プレゼントを決めた/に迷った/を開いた/に喜んだ/が高かった/が安かった — 届かなかった/喜ばれた uniform documented; toward-nonparse keys (大きかった/小さかった) caught and removed pre-commit
+- bank: 銀行に着いた/で待った/混んでた/終わった/開いてた、お金を送った、振込を間違えた — 残高 frames uniform documented
+- music: ピアノ/ギター (練習が終わった/上手になった/難しかった/を売った)、弦が切れた/を買った/を張った/変えた
+- garden: 花が枯れた/死んだ (collocate-keyed — nose can't wither/die per doctrine)、植物/観葉植物/草が枯れた、草むしり/草刈り、庭/ベランダ掃除、園芸、肥料、種、栽培失敗、トマト収穫/腐った — 生えた uniform documented
+- kids: 子供が寝なかった/起きなかった/走った/歌った/踊った/絵を描いた、絵本を買ってあげた、子供の熱が下がった — ぐずった/眠がった uniform documented
+
+Honest negative/boundary:
+- toward-nonparse keys (プレゼントが大きかった等) self-caught pre-commit — key removal doctrine working
+- 銀行が開いてた initially keyed toward-nonparse — corrected to bare-form target pre-commit
+- ~40% of probed inputs uniform design boundary (both-script None) — saturation within safe conversion space confirmed per vein

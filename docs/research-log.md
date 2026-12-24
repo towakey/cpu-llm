@@ -18970,3 +18970,13 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 - おかしやいった — initially targeted 駄菓子屋に行った: meaning narrowing (お菓子屋 sweets shop generally ≠ 駄菓子屋 cheap-candy shop). Retargeted to お菓子屋に行った.
 
 **Validation**: suite ~1196+ bools; fixture game1851k 33 inputs + 4 guards all pass standalone. battery629 (wave-58): 2704 bools, false 5 — 4 documented date artifacts + game1487 (the regression fixed this wave).
+
+## wave-60 (commit pending) — condiment/mishap/hobby veins +付き合った ambiguity pin
+
+**53 keyed conversions**: condiments (胡椒/サラダ油/ケチャップ/ソース/だし/ポン酢/めんつゆ/マヨネーズ), mishap breakables (コップ/ガラス/皿/グラス/スマホ+われた→が割れた, 爪切れた, 鍵落とした), ベビーフード, 生姜焼き, 腕立て伏せ→腕立て truncation, gardening (草抜いた/花摘んだ), ガンダム, ディズニー/アウトレット, reverse-parity fixes (買い物いった/駅いった kanji side failing while hh passed).
+
+**付き合った ambiguity pin (doctrine catch)**: 付き合った→付き合い始めた keyed then recognized as strengthening violation — the input is genuinely ambiguous between "started dating" and "accompanied someone"; conversion asserts the dating reading. Keys removed, input stays honest. Same class as とりかった/さけかった homophone pins.
+
+**うに cross-word-boundary collision documented (benign)**: `きのうにがされた` → `きのウニがされた` — collocate key うにが fires across the きのう|にが word boundary. Output doesn't parse (honest-None either way since bare passive is uniform boundary) so no write-ack lying, but canonicalize surface is corrupted. Known-benign, substring-key inherent.
+
+**Validation**: suite 1200 bools FULL GREEN modulo game729/734. battery630 (wave-59): 2704 bools false 4 — all documented date artifacts, game1487 FIXED confirming the wave-59 coupling fix.

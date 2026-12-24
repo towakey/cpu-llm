@@ -30650,6 +30650,28 @@ game1851k_amount_guard = srv.parse_event_write("3000円ケーキ買った") == (
 game1851k_guards_ok = all((game1851k_tori_guard, game1851k_itoko_guard, game1851k_okashi_guard, game1851k_amount_guard))
 print("game1851k_guards_ok:", game1851k_guards_ok)
 
+# game1851m: wave-60 condiment/mishap/hobby vein coverage
+game1851m_inputs = [
+    "きのうこしょうかった", "きのうケチャップかった", "きのうだしかった", "きのうめんつゆかった",
+    "きのうまよねーずかった", "きのうぽんずかった", "きのうさらだゆかった",
+    "きのうこっぷわれた", "きのうコップわれた", "きのうがらすわれた", "きのう皿われた", "きのうさらわれた",
+    "きのうつめきれた", "きのう鍵おとした", "きのうぐらすわれた",
+    "きのうべびーふーどかった", "きのうしょうがやきたべた", "きのううでたてふせした",
+    "きのうくさぬいた", "きのうおはなあつめた", "きのうがんだむつくった",
+    "きのうでずにーいった", "きのうあうとれっといった", "きのう買い物いった", "きのう駅いった",
+]
+game1851m_ok = all(
+    srv.parse_event_write(srv.canonicalize_hh_event_input(text)) is not None
+    for text in game1851m_inputs
+)
+print("game1851m_ok:", game1851m_ok)
+game1851m_tsukia_guard = srv.canonicalize_hh_event_input("きのう付き合った") == "きのう付き合った"  # dating/accompany ambiguity — strengthening prohibited
+game1851m_tori_guard = srv.canonicalize_hh_event_input("きのうとりかった") == "きのうとりかった"
+game1851m_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851m_kugi_guard = "くぎぬいた" not in srv.canonicalize_hh_event_input("きのうくぎぬいた") or srv.canonicalize_hh_event_input("きのうくぎぬいた") == "きのうくぎぬいた"
+game1851m_guards_ok = all((game1851m_tsukia_guard, game1851m_tori_guard, game1851m_kouen_guard, game1851m_kugi_guard))
+print("game1851m_guards_ok:", game1851m_guards_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

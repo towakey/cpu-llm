@@ -19403,3 +19403,31 @@ scan飽和宣言後の方向転換： documented uniform boundaryの再probeが�
 ### method教訓
 
 「uniform boundary」と結論する前に：(1) bare-probe artifactでないか（が/を-variant試行）、(2) 意味保持paraphraseが存在しないか（existential/ことができた/が出た/なった系）、(3) kanji純粋形でprobeしたか——の3点check必須。strengthening/object-fabrication/auto-transitive変化の3基準で採否判定。
+
+
+## Wave-85: dialect/elongation + fragmentation corruption class + season-events (2025-12-25)
+
+re-probe methodの継続適用 + fragmentation auditの新規corruption発見。
+
+### 開通
+
+- **dialect/elongation orthography**: わろた→笑った、ねむー→眠い（意味保持の口語variant）
+- **pet vocalization**: 猫が鳴いた（corruption-repair経由——ねこ泣いた中間junk修復。犬が吠えたは既開通確認）
+- **degree-adverb equivalence**: ほんと→本当に、だいぶ/けっこう→かなり（程度副詞の意味等価変換——judgment call documented）
+- **time-noun bare forms**: 深夜に起きた、日暮れに帰った（date prefix併用時のtime-dropは両script uniform parser behaviorでparity確認済み）
+- **crafts**: プラモ/模型（ぷらをつくった fragmentation corruption修復）、最中（reading-disambiguated homograph）
+- **school-events**: 通信簿が出た/もらった、三者面談
+- **season**: ボードに行った、新年/正月を祝った
+- **gadgets**: MacBook/ニンテンドースイッチ/プレステ5/Xbox
+- **drinks fragmentation severe corruption closure**: みるくてぃーのんだ→**ぃーをみるくて飲んだ**（topic「ぃー」の壊滅的fragmentation）——ミルクティー/ロイヤルミルクティー/ソイラテ/フラペチーノ
+
+### 正直記録
+
+- **テストが返ってきた**: 返ってきた動詞lexicon gap——uniform boundary
+- **こどもおこった**: 子供が起きた（起床）との真曖昧——pinned維持
+- **昨日の夜X の-compound time**: uniform design gap確定（両script nonparse）
+- **axis-5 post-conversion ordering**: にんてんどースイッチ/みるくてぃー飲んだ等、generic conversion先発火による中間形keys必須——今wave 4件発生、全て両形cover対応
+
+### fragmentation audit method確立
+
+multi-morpheme compound入力をsystematicにprobeしtopic len≤2のparse結果を検査——ぷら/ぃー fragmentation 2件を発見closure。sweets/drinks/gadgetsの3領域で実施、残りhit皆無に近い（飽和確認）。

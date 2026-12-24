@@ -19289,3 +19289,21 @@ Validation bools progression expected ~1218+.
 - Books: ジャンプ/ムック/コミックス/文庫版/写真集/地図/レシピ本/ガイドブック. Clothes: スウェット/カットソー/ロンT/スラックス/ムートン/ローファー/ベレー帽/イヤーマフ. Toys: おもちゃ箱/プラレール/ヨーヨー/パズル/ジグソー/かるた/トランプ/UNO. Appliances: 加湿器/ホームベーカリー/ハンディーミキサー/コーヒーメーカー/ケトル. Kitchenware: ペティナイフ/菜切り/トング/計量カップ/スプーン. Stationery: スケジュール帳/日記帳.
 - 夜飯/一休み/デザート/ストレス貯まった/荷物運んだ/ゴミ集めた/リサイタル/発表会/ガキ使面白かった.
 - toward-nonparse pre-commit removals: みみあて (耳当て lexicon gap), plus documented honest skips throughout.
+
+
+## Conversion wave-80 — uni-semester corruption repair + mimetic katakana vein + jan school/tech/health (~100 keys; date 2025-12-25 VM)
+
+### uni-semester corruption (cross-word-boundary class, axis-12 recurrence)
+- `きのうにがっきはじまった` → `きのウニがっき…` — うに→ウニ conversion fires across the word boundary (きの**うに**がっき), destroying the date prefix AND the semester noun. Repair key targets corruption-only intermediate `ウニがっきはじまった`; honest うに食べた unaffected (guard fixture). Topic parses correctly; residual cosmetic artifact: date surface きの (う consumed) — recorded honestly, semantics preserved.
+- `いんすたんとかった` → `インスタんとかった` — いんすた→インスタ partial-fire leaves んと orphan; repair + post-conversion keys chain to インスタントを買った. Instagram インスタ input unaffected (guard).
+
+### Mimetic katakana asymmetry vein (structural discovery)
+- Katakana mimetics parse systematically (ダラダラ/ワクワク/ドキドキ/イライラ/ハラハラ/ウキウキ/ソワソワ/グルグル/ポカポカ/ニコニコ etc) but hh forms fail — orthography-only conversions open the whole class (~20 keys). Mimetic+笑った/泣いた forms (ニコニコ笑った) are uniform nonparse even in kanji — keys REMOVED pre-commit, honest-None guard fixture.
+
+### Inverse boundary discovery: を-insertion nonparse for 変えた-family
+- 携帯変えた/プラン変えた parse ONLY in bare form — を-inserted form fails (inverse of the usual pattern). Keys target bare forms; documented as boundary asymmetry class.
+
+### Veins
+- jan return-to-school: 二学期/三学期/学校が始まった/試験に受かった/職場に戻った/講習会/資格勉強を始めた. Mood-routine: 気分転換/ストレス発散/調子が悪かった/平凡. Health: 嘔吐/アレルギー/風疹/喘息/元気に戻った/肌が乾いた. Tech: 携帯/SIMカード/プラン変えた/ネット切れた・繋がった/パソコン壊れた/ログインできた/インク. Drinks: インスタント/カプセル/ポーション/ガムシロップ/ミルクを入れた. Gaming: コントローラー/ジョイコン. Social: アプリを始めた/メッセージ/秘密を教えた. Misc: 親戚が集まった/力が出た/お土産.
+- Uniform boundaries recorded (no keys possible): 込んだ/靴濡れた/温まった/泣き過ぎた/涙流れた/受けた/じーんとした/痒かった/悴んだ/かさついた/データ飛んだ/プリンター繋いだ/うまくいった/気が滅入った/話し込んだ/知り合い出来た.
+- battery651 FULL GREEN 2704 bools pre-commit.

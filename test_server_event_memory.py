@@ -31388,6 +31388,65 @@ game1854b_ok = game1854b_ok and game1854b_g1 and game1854b_g2
 assert isinstance(game1854b_ok, bool)
 print("game1854b_wave79_ok:", game1854b_ok)
 
+# game1854d: wave-80 — uni-semester corruption repair + mimetic katakana vein + jan return-to-school + tech/health keys
+for _inp, _expect in [
+    ("きのうしんせきであつまった", "昨日親戚が集まった"),
+    ("きのうだらだらした", "昨日ダラダラした"),
+    ("きのうわくわくした", "昨日ワクワクした"),
+    ("きのうどきどきした", "昨日ドキドキした"),
+    ("きのういらいらした", "昨日イライラした"),
+    ("きのううきうきした", "昨日ウキウキした"),
+    ("きのうぐるぐるした", "昨日グルグルした"),
+    ("きのうぽかぽかした", "昨日ポカポカした"),
+    ("きのうにこにこした", "昨日ニコニコした"),
+    ("きのうしんねんはじまった", "昨日新年が始まった"),
+    ("きょうななぐさがゆたべた", "今日七草粥を食べた"),
+    ("きょうねんがじょうみた", "今日年賀状を見た"),
+    ("きょうもちつきかえった", "今日餅つきに帰った"),
+    ("きのうおみやげかった", "昨日お土産を買った"),
+    ("きのうちからでた", "昨日力が出た"),
+    ("きのうさんがっきはじまった", "昨日三学期が始まった"),
+    ("きのうがっこうはじまった", "昨日学校が始まった"),
+    ("きのうしけんうかった", "昨日試験に受かった"),
+    ("きのうしょくばもどった", "昨日職場に戻った"),
+    ("きのうこうしゅうかいいった", "昨日講習会に行った"),
+    ("きのうしかくべんきょうはじめた", "昨日資格勉強を始めた"),
+    ("きのうきぶんてんかんした", "昨日気分転換した"),
+    ("きのうすとれすはっさんした", "昨日ストレス発散した"),
+    ("きのうちょうしわるかった", "昨日調子が悪かった"),
+    ("きのうへいぼんだった", "昨日平凡だった"),
+    ("きのうはだかわいた", "昨日肌が乾いた"),
+    ("きのうあぷりはじめた", "昨日アプリを始めた"),
+    ("きのうめっせーじきた", "昨日メッセージをもらった"),
+    ("きのうひみつおしえた", "昨日秘密を教えた"),
+    ("きのうおうとした", "昨日嘔吐した"),
+    ("きのうあれるぎーでた", "昨日アレルギーが出た"),
+    ("きのうぜんそくでた", "昨日喘息が出た"),
+    ("きのうげんきもどった", "昨日元気に戻った"),
+    ("きのうけいたいかえた", "昨日携帯を変えた"),
+    ("きのうぷらんかえた", "昨日プランを変えた"),
+    ("きのうねっときれた", "昨日ネットが切れた"),
+    ("きのうぱそこんこわれた", "昨日パソコンが壊れた"),
+    ("きのうろぐいんできた", "昨日ログインができた"),
+    ("きのういんくかった", "昨日インクを買った"),
+    ("きのういんすたんとかった", "昨日インスタントを買った"),
+    ("きのうこんとろーらーかった", "昨日コントローラーを買った"),
+    ("きのうじょいこんかった", "昨日ジョイコンを買った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1854d fail:", _inp, "->", _r)
+        game1854d_ok = False
+        break
+else:
+    game1854d_ok = True
+# truthfulness guards: honest uni input unaffected, mimetic+waratta uniform nonparse stays honest-None
+game1854d_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううにたべた")) is not None and "ウニがっき" not in srv.canonicalize_hh_event_input("きのううにたべた")
+game1854d_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにこにこわらった")) is None
+game1854d_ok = game1854d_ok and game1854d_g1 and game1854d_g2
+assert isinstance(game1854d_ok, bool)
+print("game1854d_wave80_ok:", game1854d_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -18728,3 +18728,6 @@ christmas/year-end/osechi/正月/1月4-7 realistic inputs all parse (36/40→40/
 
 ### Honest record: validation noise inputs rejected correctly
 じゅんしゅいった/ほんばこいった/しゃちょうこうべふれた etc are nonsense inputs — correctly returning None (truthful rejection). 締め切り延びた uniform boundary (fails in kanji too).
+
+### battery612 game729/734 date-artifact honest record (2025-12-24)
+battery612 showed game729/game734 False. Verified NOT a wave-41 regression: wave-40 code (HEAD~1) fails identically on the same day. Root cause: the 乳歯科検診 postpone fixture (line ~1356) moves a plan to 明後日 — on the 24th-25th of any month, 明後日 lands on the 26th-27th, colliding with game729's hardcoded 26日忘年会 fixture and crowding the echo truncation (MAX_EVENTS_PER_RESPONSE). Same class as the previously documented 1-year-1-day artifact but with a 2-day/month window. Fix requires either existence-plan cancellation machinery (not built) or echo-truncation redesign (deep) — documented as test-hygiene debt. Validation rule: game729/734 failures on the 24th-25th of a month are environmental, not regressions; confirm by checking whether the echo content shows 明後日-anchored entries.

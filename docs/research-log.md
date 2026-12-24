@@ -18908,3 +18908,17 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 **pin違反revert正直記録(重要)**: wave-54初回suiteで4 fixture failure——①`返品した→返品をした`kanji変換が`商品返品した`compositeを cross-boundary破壊(game810/game1849j)②`たかかった/やすかった`bare変換は eval-adjective pinned doctrineに明確違反(game1814/game1816 adj guard)。両方即revert。**hh-only `へんぴんした/返ぴんした`変換は安全**(kanji`商品返品した`はhh`へんぴんした`を部分文字列に含まない)と判明し復帰——kanji-to-kanji変換とhh-to-kanji変換の衝突profile非対称という教訓(collision enumeration 13軸目の精緻化)。**`かわかした`bare(髪乾かし)はobject-strengtheningで恒久除外**。
 
 **検証**: suite 1188 bools FULL GREEN modulo documented date artifact、game1851f fixture(45 inputs+6 guards: kouen/hareta/kawaka/heypin/taka/yasu)。
+
+## wave-55 (commit 96b9a0bf) — delivery/tool-usage/plan-form parity batch + passive repair
+
+**Batched 301 keyed conversions** across veins:
+- delivery: 宅配便届いた/荷物着いた/ゆうパック送った/小包送った/アマゾン/クロネコ/配達員
+- X+つかった tool-usage batch (the big vein opened in scan): kitchen (包丁/まな板/フライパン/おたま/しゃもじ/ボウル/ミキサー/ピーラー), cleaning (ほうき/ちりとり/ぞうきん/スポンジ/たわし/モップ/バケツ), DIY (ドライバー/のこぎり/かなづち/ペンチ/ボンド/じょうろ), appliances (掃除機/洗濯機/アイロン/ケトル/やかん/炊飯器/オーブン/ブレンダー), daily objects (傘/ゴム手袋/ゴミ袋/財布/かばん/リュック/スーツケース/地図/ナビ)
+- plan-form destination parity: アルバイト/仕事/職場/皮膚科/眼科/内科/小児科/整形外科/美容院/理容院/カフェ/レストラン/オフィス/ホテル/ゲームセンター/ファミリーマート/ケーキ屋/写真屋/クリーニング/事務所/スケート場/漫画喫茶/同窓会/クラス会/結婚式/演奏会/音楽会 +いくよてい → に行く予定
+- cooking-prep: 肉/野菜にこんだ→を煮込んだ, オムレツ/ポテサラつくった
+- winter clothing (ダウンジャケット/電気毛布/ニット帽/グローブ), medical (病院連れて行った/注射/人間ドック), bath (トイレ/長風呂/半身浴/風呂上がり), negatives (買わなかった/仕事しなかった), 婚約/子供生まれた, TikTok/投稿, seafood, ちくわ/かにかま/惣菜/目覚まし時計, 踊り/ダンス/絵描き/書き初め, CD/漫画借り/図書館/電気止まった, 写真屋/クリーニング/画面, ケーキ屋/パン屋, 運転疲れ, お歳暮, hand cream, seasonal purchases
+
+**Passive-form repair (important corruption fix)**: wave-53/55 keys `ちゅうしゃされた→注射をされた` + kanji `注射された→注射をされた` corrupted the natural passive form — kanji-to-kanji conversion class violation. game654 fixture caught the regression (echo showed 注射をされた instead of natural 注射された). Fix: hh key retargets to natural form 注射された (parses bare); kanji conversion key removed. Same class found in 説教された — but bare 説教された does NOT parse (verb lexicon lacks it), so hh key retargeted to 説教を受けた (truthful equivalent), kanji key removed. Doctrine reinforced: never insert を into passive forms; verify natural-form parse status before keying.
+
+**Validation**: suite 1190 bools FULL GREEN modulo game729/734 date artifact. battery625 validated wave-54 FULL GREEN (1188). mass acceptance composite 25/25.
+

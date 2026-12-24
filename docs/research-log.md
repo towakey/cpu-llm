@@ -19675,3 +19675,31 @@ Honest negative/boundary:
 - 売り切れてた/エコバッグ破れた uniform skip
 - 筋肉ついた uniform nonparse (筋肉痛が治った parse — asymmetry documented)
 - negative-potential pins kept throughout
+
+
+## wave-97 (patch-wave97) — entertainment / phone / symptoms / snacks / social / school / appliances / pc / sns / christmas (~200 keys, 223 fixture rows)
+
+Positive:
+- **て行くとっく corruption repair**: TikTok inputs corrupt via ていく→て行く cross-fire — repair collision-safe
+- **お菓子屋めた corruption repair**: お菓子やめた (quit snacks) corrupts to candy-store — meaning inversion closure
+- entertainment: カラオケに寄った/出た/疲れた、歌下手/上手だった、ボーリング、ストライクを取った/出した、ガター、スコア、ゲーセン、クレーンゲームでぬいぐるみをゲットした (positive-potential paraphrase doctrine)、プリクラ、音ゲー
+- phone detail: 電話を間違えた/が終わった/を切られた/長引いた/短かった/が繋がった/繋がらなかった/音が悪かった/が切れた、折り返しをかけた、留守電、返事が遅かった/を忘れた/を出した、既読を無視された
+- symptom-recovery: 頭痛/二日酔い/歯痛み/胸やけ/胃もたれ/吐き気/めまい が治まった/治った — 疲れ取れなかった family uniform documented
+- snacks: 飴を舐めた、グミ、チョコを分けた/送った、ガムを噛んだ/捨てた、ミント、おやつを分けた/控えた、お菓子、スナック、ポテチ、プリンが甘かった
+- social: 友達とご飯/ランチ/カフェに行った (companion+activity compound と-insertion)、友達が遊びに来た/うちに来た/が泊まった/を泊まらせた、クラスメートに会った、彼と会った/デート/ご飯/喧嘩/仲直り、デートをおごった/おごってもらった
+- school: 学校に寄った/を休ませた/が始まった/が忙しかった、授業が終わった/始まった、授業中に寝た、授業をぬけた、音楽があった、時間割を忘れた
+- appliances: 洗濯機/冷蔵庫/電子レンジ/トースター/炊飯器 が治った/が壊れた/変えた (X変えた inverse boundary bare-form keys)、包丁を研いだ/が切れた、なべが焦げた
+- pc: パソコンが治った/重かった/遅かった/暑かった/立ち上がった/フリーズ/落ちた/ブルースクリーン/ウイルス、キーボード/マウス/モニター、充電が切れた、明るく/暗くした
+- sns: ツイートを消した/ふぁぼった、フォロワーが減った、ブロックを外した、ミュート、X/インスタを開いた、インスタに写真をのせた、TikTokを見た/に投稿した、YouTubeに投稿した
+- christmas (シーズン直撃): プレゼントを包んだ、ラッピングをしてもらった、クリスマスカード、パーティーに出た — vein already 67/76 mostly covered
+
+Honest negative/boundary:
+- passive を-insertion prohibition respected (リツイートをされた conversion rejected — ungrammatical strengthening)
+- 売り切れてた/サンタ来なかった/いいねがついた/フォローされた uniform nonparse documented
+- 授業眠かった/時間割変わった uniform skip
+
+
+Correction (wave-97 followup): 2 pin-violating keys detected by game1679/game1851c guards pre-push — おかしかった→お菓子を買った violates documented 可笑しかった adjective-homophone exclusion (#1679), ほんかった→本を買った violates game1851c bare-hon pin (wave-51, despite wave-92 marginal-frequency judgment). Both removed, guards added to game1854z. Honest negative: wave-92 validation apparently missed game1851c failure — validation review process note.
+
+
+Correction 2 (wave-97 followup): とりかった→鳥を飼った (wave-9x) violates game1851k/m 鳥/鶏 homophone pins AND misreadings 買った as 飼った — removed, collocate-keyed 焼き鳥/ちりとり/染み取り intact. wave-92 fixture row contradicting wave-51 bare-hon pin removed. Honest negative: guard failures went unnoticed across multiple waves — validation-noise blindness. Process fix needed: post-validation grep for guard failures excluding documented date artifacts.

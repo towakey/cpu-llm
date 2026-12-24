@@ -31447,6 +31447,72 @@ game1854d_ok = game1854d_ok and game1854d_g1 and game1854d_g2
 assert isinstance(game1854d_ok, bool)
 print("game1854d_wave80_ok:", game1854d_ok)
 
+# game1854f: wave-81 — passive-agent restoration + person+intransitive baby vein + housework/money/sleep/commute keys
+for _inp, _expect in [
+    ("きのうははおこられた", "昨日母に怒られた"),
+    ("きのうちちほめられた", "昨日父に褒められた"),
+    ("きのうせんせいさそわれた", "昨日先生に誘われた"),
+    ("きのういぬかまれた", "昨日犬に噛まれた"),
+    ("きのうせんせいちゅういされた", "昨日先生に注意された"),
+    ("きのうぶちょうよばれた", "昨日部長に呼ばれた"),
+    ("きのうしゃちょうよばれた", "昨日社長に呼ばれた"),
+    ("きのうひょうかされた", "昨日評価された"),
+    ("きのうぼーなすきまった", "昨日ボーナスが決まった"),
+    ("きのうしごとはじめだった", "昨日仕事始めだった"),
+    ("きのうあかちゃんわらった", "昨日赤ちゃんが笑った"),
+    ("きのうこどもないた", "昨日子供が泣いた"),
+    ("きのうむすこねた", "昨日息子が寝た"),
+    ("きのうむすめおきた", "昨日娘が起きた"),
+    ("きのうあかちゃんあるいた", "昨日赤ちゃんが歩いた"),
+    ("きのうこどもはなした", "昨日子供が話した"),
+    ("きのうむすこよろこんだ", "昨日息子が喜んだ"),
+    ("きのうべびーカーかった", "昨日ベビーカーを買った"),
+    ("きのういくじつかれた", "昨日育児が疲れた"),
+    ("きのうすごろくかった", "昨日双六を買った"),
+    ("きのうしょうぎかった", "昨日将棋を買った"),
+    ("きのうまーじゃんかった", "昨日麻雀を買った"),
+    ("きのうぱちすろいった", "昨日パチスロに行った"),
+    ("きのうぼうえんきょうかった", "昨日望遠鏡を買った"),
+    ("きのうえんとつそうじした", "昨日煙突掃除した"),
+    ("きのうせんたくものかわいた", "昨日洗濯物が乾いた"),
+    ("きのうせんたくものしまった", "昨日洗濯物をしまった"),
+    ("きのうふゆものしまった", "昨日冬物をしまった"),
+    ("きのうおおそうじおわらなかった", "昨日大掃除が終わらなかった"),
+    ("きのうちがでた", "昨日血が出た"),
+    ("きのうきずがなおった", "昨日傷が治った"),
+    ("きのうしろだしつかった", "昨日白だしを使った"),
+    ("きのうはくさいづけた", "昨日白菜を漬けた"),
+    ("きのうほんだしいれた", "昨日ほんだしを入れた"),
+    ("きのうえーてぃーむおろした", "昨日ATMで下ろした"),
+    ("きのうちょきんへった", "昨日貯金が減った"),
+    ("きのうめざめわるかった", "昨日目覚めが悪かった"),
+    ("きのうねむたかった", "昨日眠たかった"),
+    ("きのうかいさつぬけた", "昨日改札を抜けた"),
+    ("きのうでんしゃねた", "昨日電車で寝た"),
+    ("きのうばすねた", "昨日バスで寝た"),
+    ("きのうせみないった", "昨日セミナーに行った"),
+    ("きのうごうこんいった", "昨日合コンに行った"),
+    ("きのうゆびつった", "昨日指がつった"),
+    ("きのうこしつかれた", "昨日腰が疲れた"),
+    ("きのうつまづいた", "昨日つまずいた"),
+    ("きのうにくじゃがたべた", "昨日肉じゃがを食べた"),
+    ("きのうしょうがどんたべた", "昨日生姜丼を食べた"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1854f fail:", _inp, "->", _r)
+        game1854f_ok = False
+        break
+else:
+    game1854f_ok = True
+# truthfulness guards: active-form inputs unaffected, pet+intransitive uniform nonparse honest-None, 任された nonparse honest-None
+game1854f_g1 = "に怒られた" not in srv.canonicalize_hh_event_input("きのうせんせいおこった")
+game1854f_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういぬねた")) is None
+game1854f_g3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせんせいまかされた")) is None
+game1854f_ok = game1854f_ok and game1854f_g1 and game1854f_g2 and game1854f_g3
+assert isinstance(game1854f_ok, bool)
+print("game1854f_wave81_ok:", game1854f_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

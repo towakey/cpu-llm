@@ -19307,3 +19307,25 @@ Validation bools progression expected ~1218+.
 - jan return-to-school: 二学期/三学期/学校が始まった/試験に受かった/職場に戻った/講習会/資格勉強を始めた. Mood-routine: 気分転換/ストレス発散/調子が悪かった/平凡. Health: 嘔吐/アレルギー/風疹/喘息/元気に戻った/肌が乾いた. Tech: 携帯/SIMカード/プラン変えた/ネット切れた・繋がった/パソコン壊れた/ログインできた/インク. Drinks: インスタント/カプセル/ポーション/ガムシロップ/ミルクを入れた. Gaming: コントローラー/ジョイコン. Social: アプリを始めた/メッセージ/秘密を教えた. Misc: 親戚が集まった/力が出た/お土産.
 - Uniform boundaries recorded (no keys possible): 込んだ/靴濡れた/温まった/泣き過ぎた/涙流れた/受けた/じーんとした/痒かった/悴んだ/かさついた/データ飛んだ/プリンター繋いだ/うまくいった/気が滅入った/話し込んだ/知り合い出来た.
 - battery651 FULL GREEN 2704 bools pre-commit.
+
+
+## Conversion wave-81 — passive-agent restoration vein + person+intransitive generalization (~700 keys; date 2025-12-25 VM)
+
+### Passive-agent restoration vein (large systematic batch)
+- `ははおこられた`/`せんせいほめられた`/`いぬかまれた` etc — passive forms already encode user-as-patient; bare agent+passive nonparse both scripts, に-insertion is dominant-reading restoration (wave-77 doctrine extended). 16 agents × 6 passives (怒られた/褒められた/誘われた/噛まれた/注意された/呼ばれた) × hh/intermediate variants — 96/96 roundtrip verified.
+- toward-nonparse removals: 任された/追いかけられた/殴られた uniform nonparse even with に-agent in kanji (keys removed pre-commit).
+- active-form guard: せんせいおこった (teacher got angry) unaffected — keys target passive forms only (fixture guard).
+
+### Person+intransitive generalization (baby/family vein)
+- `あかちゃんわらった`/`こどもないた`/`むすこねた` — が-insertion restoration generalized to 赤ちゃん/子供/息子/娘 × 笑った/泣いた/寝た/起きた/歩いた/話した/喜んだ/泣いていた — 32/32 roundtrip.
+- toward-nonparse removals: X立った/はしゃいだ uniform nonparse; 赤子 lexicon gap; **犬/猫+intransitive uniform nonparse entirely** (pet frames unsupported — honest-None guard fixture).
+
+### Collision catch (pre-commit)
+- bare ちでた/ちとまった/きずなおった keys REMOVED — substring collision まちでた→ま血が出た (severe). Particle が-variant keys kept (collision-safe).
+
+### Veins
+- housework: 煙突掃除/洗濯物が乾いた・をしまった/冬物/大掃除が終わらなかった. cooking: 白だし/麹/白菜を漬けた/レシピ/調味料/塩胡椒/ほんだし. money: ATMで下ろした/貯金が減った. sleep: 夕ご飯が遅かった/目覚めが悪かった/眠たかった. commute: 改札を抜けた/電車で寝た/バスで寝た. toys: 双六/将棋/囲碁/麻雀/パチスロ/ガシャポン/望遠鏡/顕微鏡. outings: セミナー/講演会/合コン. body: 指がつった/腰が疲れた/つまずいた. food: 肉じゃが/生姜丼.
+- uniform boundaries recorded: 靴濡れた/座れた/吊り革/ぐずった/育児楽しい/擦りむいた/雪溶けた/氷張った/入れ替えた/アイロンがけ/ペイントボール.
+- conversion-asymmetry cosmetic noted (not fixed): しお胡椒 mixed-script surface parses but echoes mixed — honest, marginal.
+- intermediate-form keying requirement: generic conversions fire first, so keys need `{hh-agent}{kanji-verb}` variants — 4-variant coverage pattern established for person keys.
+- **REGRESSION caught by fixture**: wave-81's broad pattern-removal of 犬/猫 keys collaterally deleted wave-67's 犬/猫が死んだ・逃げた keys — pet frames DO support death/escape intransitives (my probe scope 笑/泣/寝/起/歩/話/喜 was too narrow to conclude "uniform"). Keys restored pre-commit; game1852e fixture catches this class. Lesson: pattern-based bulk removal must cross-check existing fixtures, not just the keys added in the same wave.

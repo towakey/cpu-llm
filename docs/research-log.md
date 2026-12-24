@@ -20093,3 +20093,26 @@ hh-noun+焼いた(すてーき焼いた等)はparserがrejectするがkatakana-n
 
 ### broad composite測定(wave-124 staging時点)
 全生活domain混合casual daily入力40件で**38/40 parse(95%)**——残2件はpinned nonconversion(こうえんいった・おかしかった homophone恒久除外)のみ。実効coverageは設計意図範囲内で100%。日常casual入力に対するconversion層の完備を定量確認
+
+### wave-126 scan doctrine適用記録
+- **instrument-inversion reject**: クロネコ送った/佐川送った——echo「クロネコを送った」は配送業者(instrument)を目的語化するinversion。wave-87 doctrine「instrument-to-object inversion framesはkey化禁止」に従い非key化。対照的に飛行便/着払いを送ったは配送物自体がobjectで自然——key化受理の非対称を明文化
+- seasonal-food lexicon gap: からみもち/みたらし/おはぎ食べたはkanji入力でもnonparse——parser noun-lexicon欠損(conversion scope外のparser-level gap)
+- ダイヤ乱れた/事故で止まった/遅れて来た/届かなかった——state-change/negative frame uniform boundary
+
+### ダーツ cross-fire systematic audit(wave-126 scan最大発見)
+root原因: line 7553のbare substring conversion `だーつ→ダーツ`がword-boundary無し——全Xダー+つ/け-initial verb入力でcross-fire。systematic probeで7語確定(フォルダー/スライダー/ホルダー/シェーダー/アンダー/フィーダー/リーダー)。既存repair keys(キーホルダー/ボイスレコーダー/ブレンダー)と同class——per-word corruption-repair intermediate教義で対応。source-fixはbare key除去が必要だが legit ダーツ入力依存fixture多数でcascade risk高く見送り(per-word repair継続が安全側)
+
+
+## wave-126: airport/hotel/electronics/paperwork/swim/winter-sports/post keys (44 rows)
+
+### 収穫
+- post-delivery: 飛行便/着払い送った/引き取り来た/置き場所・時間指定/宛先間違えた/再配達お願い
+- airport/hotel: ターミナル/ゲート/ラウンジ行った/プライオリティパス/マイル使った・貯まった/ツイン・シングル・スイート・別室泊まった
+- electronics: タコ足/延長コード/電源・電池入れた/バインダー/認証書/ひな形/チェックリスト
+- swim: バタフライ/平泳ぎ泳いだ/タオル借りた/浮き輪/水泳メガネ。winter: スキー板/ウェア買った/アイスバーン/宿泊
+
+### ダーツ cross-fire systematic repair batch(6+1語)
+bare substring `だーつ→ダーツ`(line 7553)のword-boundary欠陥で全Xダー語がcorrupt——フォルダー/スライダー/ホルダー/シェーダー/アンダー/フィーダー/バインダー+既存3語(キーホルダー/ボイスレコーダー/ブレンダー)=10語class。source-fix(bare key除去+文脈anchor化)はlegit ダーツ fixture依存cascade riskで見送り、per-word repair教義継続——**bare substring keyの新規追加は今後word-boundary検討必須**の教訓化
+
+### corruption-repair追加
+- ぷらい降りてぃぱす: おり→降り cross-fire inside プライオリティ——同class系統事例

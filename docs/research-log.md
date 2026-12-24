@@ -19733,3 +19733,13 @@ Honest negative/boundary:
 - toward-nonparse keys (プレゼントが大きかった等) self-caught pre-commit — key removal doctrine working
 - 銀行が開いてた initially keyed toward-nonparse — corrected to bare-form target pre-commit
 - ~40% of probed inputs uniform design boundary (both-script None) — saturation within safe conversion space confirmed per vein
+
+## wave-99 (2025-12-24): sleep/train/appliance/emotion/sports/overtime veins (187 rows, game1854zb green)
+
+- Sleep vein: 居眠りで怒られた/昼寝ですっきりした/昼寝が気持ちよかった/昼寝で遅くなった/夜更かしが辛かった/徹夜が辛かった/徹夜で仕事した. Uniform documented: 起きられなかった/眠くて辛かった/寝すぎた/ばれた/夜更かししんどかった/続いた.
+- Train vein: 電車を降り間違えた/降り損ねた/電車混んでた(inverse boundary bare-form keyed)/電車で眠かった/で疲れた. Uniform documented: 空いてた/座れなかった/動かなかった/事故が起きた/見合わせ/通勤時間.
+- Appliances: 電気が暗かった/明るかった/治った/ストーブが温かった/電気毛布が温かった. Uniform documented: つかなかった/ついた/つけっぱだった/照明 frames/エアコン効かなかった.
+- Emotion: いらいらが治まった/爆発した/怒りが治まった/を覚えた/を堪えた/かんしゃくを起こした/かっと来た/激おこだった/頭に来た. おこった pinned (怒/起こる genuine ambiguity) respected — guard g1 in game1854zb. Uniform documented: ぶちぎれ/切れそう/むかっとした.
+- Sports: ジョギングにいった/ジョグで疲れた/ペースを落とした/ウォーキングで疲れた/マラソンで疲れた/がきつかった. Uniform documented: 続いた/長くなった/速くなった/タイム.
+- Overtime: 残業が多かった/少なかった/始まった/終わった/短かった/長かった. Uniform documented: 続いた/できなかった/定時 frames/休み取れた/有給 frames/仕事溜まった/締め切り frames.
+- Axis-5 intermediate fixes: いねむり怒られた/夜更かし辛かった/徹夜辛かった/かみをくしで梳かした/ストーブがぬくかった/電気もうふがぬくかった/試験時間あまった等 — recurring pattern confirmed: upstream generic conversions transform input before hh-keys fire; keys must target post-conversion intermediates.

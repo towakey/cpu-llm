@@ -19222,3 +19222,28 @@ Validation bools progression expected ~1218+.
 - Rescoped: keys now date-anchored (きのう/おととい + intermediate kanji-pain forms). きのう is NOT converted to 昨日 in canon — keys target hh-date+kanji-pain intermediates (ordering axis variant: date words themselves stay hh).
 - Lesson: tense-normalization conversions must be date-scoped; unconditional tense shifts lie about present-tense reports. Enumeration cost: per-date×per-pain keys.
 - Also caught in-flight: f-string construction bug produced 痛いかった (doubled suffix) — probe-before-commit discipline caught both.
+
+
+## Conversion wave-77 — santa-kids person-intransitive + school + driving + cooking-prep (~110 keys; date 2025-12-25 VM)
+
+### Person+intransitive particle-drop restoration
+- こども喜んだ/眠った/おきた — person+intransitive requires が; bare-drop doesn't parse even in kanji. Conversion inserts が (same restoration doctrine as person+transitive — object/subject reading impossible without particle).
+- Truthfulness: particle-restoration doesn't narrow meaning — bare Japanese diary input drops が habitually.
+
+### Mid-word corruption repairs (ninniku/enikki class)
+- `にんにく`→`にん肉` — upstream にく→肉 fires inside garlic compound. Repair key targets corruption intermediate. えにっき→え日記 same class (wave-76). Mid-word compound corruption enumeration now: やしろ/えにっき/にんにく/ばすぼむ + おゆ-systematic (wave-72) + curry (wave-74). Class is recurring — audit systematically.
+
+### いっぱい-prefix quantity preservation discovery
+- `宿題がいっぱい出た` does NOT parse but `いっぱい宿題が出た` DOES — adverb-infix breaks Xが出た frame, prefix position works. Conversion word-order shifts preserve quantity semantics exactly (no weakening). Applied: 宿題/ゴミ袋.
+
+### Compound-verb boundary correction (re-probe)
+- `年賀状書き始めた` PARSES — compound-verb-suffix prohibition documented for 食べ終わった does NOT extend to 書き始めた object-anchored. Another documented-boundary re-probe correction.
+
+### Meaning-narrowing catch
+- かんびん (cans+bottles compound) initial key narrowed to 缶-only — revised to 缶瓶 compound parse (meaning preservation). Pre-commit probe caught.
+
+### Veins
+- Driving: 下道/脇道/近道/裏通り/東名/首都高/環八/遠回り. かんそう skipped （乾燥/感想 homophone).
+- Cooking-prep: 刻んだ/おろした/炒めた family (object-anchored parses — bare cooking verbs stay uniform boundary; 茹でた even object-anchored fails, confirmed uniform).
+- Yearend-party: カウントダウン/大晦日パーティー/三次会/鍋会. Money: ATM. Gaming: 装備/アイテム/経験値/ガチャ. Night-routine: 入浴剤/バスボム/櫛. Crafts: フィギュア/レザークラフト. School: 点数/読書カード/冬休み宿題/日記宿題.
+- Xmas-day realistic simulation measured 14/20 pre-keys; post-keys expect ~18/20.

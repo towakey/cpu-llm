@@ -18880,3 +18880,13 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 - **からあげクン uniform boundary維持確認**: conversion keys が からあげくん食べた を破壊しないことを検証 (substring非含有)
 - 雪溶けた/三が日/元日に忙しかった/鉛筆で描いた(道具adjunct) — 全てuniform design boundary honest skip
 - お飾り飾った reduplication nonsense closure
+
+## wave-52 (2025-12-24, commit 42033b1b)
+
+152 keys。medicine(うがい薬/のど飴/ばんそうこう/包帯/頭痛薬/目薬/ビタミン剤/サプリ/風邪薬)、baby、pet、seasonal-NY(鏡餅/門松/しめ飾りをしまった)、gaming、clothing、communication、health-measurement(血圧/体温/体重測った)、ski equipment、retail chains、supermarket chains、museums、photo/video、shrine/temple、transport tickets。
+
+**cross-boundary corruption 13-16例目 closure**: (m)がむてーぷかった→がむテープ買った(てーぷ→テープ inside ガムテープ)、(n)じょうしゃけんかった→じょう車検かった(しゃけん→車検 inside 乗車券)、(o)えでぃおんいった→きの上でぃおんいった(うえ→上 boundary inside エディオン)、(p)ぼいすれこーだーつかった→ぼいすれこーダーツかった(だーつ fragmentation)。partial-conversion repairs: スキーぼーど/スキーいた、ばすまっと→バスまっと。
+
+**検証**: suite 1322 bools、game729/734 のみ False(documented date artifact窓、12/24-25)。fixture game1851d(28 inputs + kouen/keyholder/voicerecorder guards)。
+
+**negative結果(正直記録)**: religion probe で富士山変換の確認——`ふじざんのぼった` hh は不通だったが kanji 富士山に登った/富士山登ったは両方 parse するため post-conversion keying で開通(wave-53へ繰越)。

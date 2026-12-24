@@ -30570,6 +30570,35 @@ game1851h_norimachi_guard = srv.canonicalize_hh_event_input("きのう電車に�
 game1851h_gacha_repair = srv.canonicalize_hh_event_input("きのうがしゃつかった") == "きのうガチャを使った"
 print("game1851h_guards_ok:", game1851h_kouen_guard and game1851h_heypin_guard and game1851h_taka_guard and game1851h_norimachi_guard and game1851h_gacha_repair)
 
+# game1851i: wave-57 keyed conversion batch + wh-guard corruption fix
+game1851i_inputs = [
+    "きのうせんざいつかった", "きのう洗濯洗剤つかった", "きのうじゅうなんざいつかった", "きのうひょうはくざいつかった",
+    "きのう除菌シートつかった", "きのうウェットシートつかった", "きのうしょうしゅうざいつかった", "きのう消臭スプレーつかった",
+    "きのうがむてーぷつかった", "きのうセロテープつかった", "きのう輪ゴムつかった", "きのう接着剤つかった",
+    "きのう殺虫剤つかった", "きのう動画おくった", "きのうせるふぃーとった", "きのうしょうかいされた",
+    "きのうよりもどした", "きのうりぞっとつくった", "きのうぱぱとあそんだ", "きのうままとあそんだ",
+    "きのうくぎうった", "きのうぺんきぬった", "きのうペンキ塗った", "きのうとたんはった",
+    "きのう口紅ぬった", "きのうかみいろかえた", "きのうからこんつけた", "きのうかみそめた",
+    "きのうまんがうった", "きのうふくうった", "きのう本うった", "きのうゲームうった",
+    "きのうばーゲんいった", "きのう乗りかえた", "きのうむかむかした", "きのうへんきゃくした",
+    "きのうしんしょくした", "きのうしんにゅうしゃいんきた", "きのうほにゅうびんつかった", "きのうあかちゃんあやした",
+]
+game1851i_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851i_inputs)
+print("game1851i_ok:", game1851i_ok)
+# wh-guard: legitimate query conversions preserved
+game1851i_wh_guard = (
+    srv.canonicalize_hh_event_input("いつみた？") == "いつ見た？"
+    and srv.canonicalize_hh_event_input("いつかった？") == "いつ買った？"
+    and srv.canonicalize_hh_event_input("いつたべた？") == "いつ食べた？"
+)
+# wh-corruption fixed: noun+つかった no longer mangled
+game1851i_wh_repair = "買った" not in srv.canonicalize_hh_event_input("きのうひょうはくざいつかった")
+# しんしょく repair
+game1851i_shinshoku_repair = srv.canonicalize_hh_event_input("きのうしんしょくした") == "きのう就職した"
+# 新書 legit usage unaffected
+game1851i_shinsho_legit = "新書買った" in srv.canonicalize_hh_event_input("きのうしんしょかった")
+print("game1851i_guards_ok:", game1851i_wh_guard and game1851i_wh_repair and game1851i_shinshoku_repair and game1851i_shinsho_legit)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

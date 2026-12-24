@@ -32010,6 +32010,61 @@ print("game1854t_wave91_ok:", game1854t_wave91_ok)
 assert isinstance(game1854t_wave91_ok, bool)
 
 
+# game1854u: wave-92 family-detail / 新居く corruption / government / reading / clothing / shopping keys
+game1854u_cases = [
+        ("きのうほうふうけいほうでた", "昨日暴風警報が出た"),
+        ("きのうおとうとあった", "昨日弟に会った"),
+        ("きのういもうとあった", "昨日妹に会った"),
+        ("きのうしゅうとあった", "昨日舅に会った"),
+        ("きのうおっとあった", "昨日夫に会った"),
+        ("きのうまごにあえた", "昨日孫に会えた"),
+        ("きのうにんぎょかった", "昨日人形を買った"),
+        ("きのうおもちゃこわれた", "昨日おもちゃが壊れた"),
+        ("きのうでんちきれた", "昨日電池が切れた"),
+        ("きのうしんきょくきいた", "昨日新曲を聴いた"),
+        ("きのうしんきょくでた", "昨日新曲が出た"),
+        ("きのうしんきょくかった", "昨日新曲を買った"),
+        ("きのうしんきょくだした", "昨日新曲を出した"),
+        ("きのうあるばむでた", "昨日アルバムが出た"),
+        ("きのうみとめいんかった", "昨日認め印を買った"),
+        ("きのうじついんかった", "昨日実印を買った"),
+        ("きのうぱすぽーとしんせいした", "昨日パスポートを申請した"),
+        ("きのうめんきょさいはっこうした", "昨日免許を再発行した"),
+        ("きのううんてんめんきょしょいった", "昨日運転免許所に行った"),
+        ("きのうほんかった", "昨日本を買った"),
+        ("きのうべすとせらーかった", "昨日ベストセラーを買った"),
+        ("きのうまんがかえてきた", "昨日漫画を返した"),
+        ("きのうまんがいっきよみした", "昨日漫画を一気読みした"),
+        ("きのうふくかたづけた", "昨日服を片付けた"),
+        ("きのうふくゆずった", "昨日服を譲った"),
+        ("きのうおさがりあげた", "昨日お下がりをあげた"),
+        ("きのうふるぎうった", "昨日古着を売った"),
+        ("きのうじぇーゆーいった", "昨日GUに行った"),
+        ("きのうざらいった", "昨日ZARAに行った"),
+        ("きのうえいちえむいった", "昨日H&Mに行った"),
+        ("きのうくつひもむすんだ", "昨日靴紐を結んだ"),
+        ("きのうかいものたのまれた", "昨日買い物を頼まれた"),
+        ("きのうかいものいってきた", "昨日買い物に行ってきた"),
+        ("きのうかいものわすれた", "昨日買い物を忘れた"),
+        ("きのうかいものたのしんだ", "昨日買い物を楽しんだ"),
+        ("きのうかいものつかれた", "昨日買い物に疲れた"),
+        ("きのうれじおそかった", "きのうレジが遅かった"),
+        ("きのうわっついった", "昨日ワッツに行った"),
+        ("きのうしまむらかった", "昨日しまむらで買った"),
+]
+game1854u_exact = True
+for game1854u_inp, game1854u_want in game1854u_cases:
+    game1854u_got = srv.parse_event_write(srv.canonicalize_hh_event_input(game1854u_inp))
+    if game1854u_got is None or game1854u_got[1] != game1854u_want:
+        print("game1854u mismatch:", game1854u_inp, "->", game1854u_got, "want", game1854u_want)
+        game1854u_exact = False
+game1854u_g1 = "新居く" not in srv.canonicalize_hh_event_input("きのうしんきょくきいた")
+game1854u_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうれじならんだ")) is None
+game1854u_wave92_ok = game1854u_exact and game1854u_g1 and game1854u_g2
+print("game1854u_wave92_ok:", game1854u_wave92_ok)
+assert isinstance(game1854u_wave92_ok, bool)
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

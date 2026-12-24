@@ -19568,3 +19568,20 @@ Honest negative/boundary:
 - お手させた/お座りさせた/待てさせた causative uniform boundary — fixture guard (game1854t_g2)
 - シャンプーしてもらった benefactive boundary、ペットホテルに預けた uniform nonparse
 - mimetic negative-emotion lexicon gaps (ビビった/ゾッとした/いじけた/うなだれた等12語) — uniform boundary, conversion層では対処不可のlexicon-level gap
+
+
+## wave-92 (patch-wave92) — family-detail / 新居く corruption class / government / reading / clothing / shopping (~45 keys)
+
+Positive:
+- **新居く corruption class closure**: しんきょくX ALL inputs corrupted to 新居くX (new song ≠ new home — meaning inversion). General corruption-repair tail key 新居く→新曲 (collision-safe: 新居く never arises naturally). Genuine 新居用途 intact verified
+- family-detail に-insertion companion restoration: 弟/妹/舅/夫に会った、孫に会えた — object-reading impossible for person+会った same doctrine as wave-70
+- government: 認め印/実印買った、パスポートを申請した、免許を再発行した、運転免許所行った
+- reading: 本を買った (collocate-keyed — bare ほん pinned for 本当 ambiguity)、ベストセラー、漫画返してきた/一気読み
+- clothing: 服を片付けた/譲った、お下がりをあげた、古着を売った、GU/ZARA/H&M行った、靴紐を結んだ
+- shopping: 買い物を頼まれた/忘れた/楽しんだ/に疲れた、レジが遅かった、ワッツ、しまむらで買った
+- toys-tech: 人形を買った、おもちゃが壊れた、電池が切れた
+- media: アルバムが出た、新曲を聴いた/が出た/を買った/を出した
+
+Honest negative/boundary:
+- レジに並んだ — 並ぶ verb lexicon gap uniform boundary (ALL 並んだ frames nonparse even pure kanji), toward-nonparse key REMOVED, fixture guard (game1854u_g2)
+- 車検通った uniform nonparse、タイヤ変えてもらった benefactive boundary

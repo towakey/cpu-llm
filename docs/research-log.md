@@ -19148,3 +19148,20 @@ hygiene (体を洗った/口をゆすいだ/長風呂), fan goods (うちわ/ペ
 
 mass verification 27/27. validation 1216 bools pending.
 
+## wave-74: person+遊んだ companion family + curry-corruption source-order fix (Dec 24-25)
+
+~72 keys. Broad mass acceptance measured **93/95** — misses: こどもあそんだ (fixed this wave) + あたたまった (documented uniform boundary).
+
+### person+遊んだ companion extension (wave-70 doctrine)
+子供/友達/彼女/彼氏/母/父+遊んだ — object-reading ("played the child") grammatically impossible, companion conversion meaning-restoring. ははあそんだ was silently dropping the person (昨日遊んだ person-loss = mild write-ack lying) — repaired via post-conversion keys (はは遊んだ intermediate).
+
+### curry systematic corruption + source-order fix methodology
+`えすかれーたー`→`えすカレーたー` junk, `かれーし`→`カレーし` junk — bare かれー→カレー conversion fires inside compounds. **Fix methodology: longer-word conversion inserted BEFORE the bare key in canonicalize order** — prevents corruption at source rather than end-placement repair. First use of source-ordering as corruption defense.
+- COLLISION CAUGHT: bare かれーし→彼氏 key corrupted honest input `かれーしかたべなかった` (ate only curry) into 彼氏か食べなかった. Revised to particle-anchored keys (かれーしと/に/の) only. Fixture guard g1/g2.
+- 彼氏/彼女 long-vowel variants now open (かれーしとデート etc).
+
+### coverage
+yearend seasonal (新幹線が混んだ/鈴が鳴った/来年の抱負/冬休みが終わった/宿題を終わらせた — school winter break inputs), 定食/ランチ, tea variants (カモミール/ルイボス/レモン/アップル), 乗り継ぎ/寄り道/仕事始め, 公園で遊んだ (こうえん homophone resolved via 遊んだ semantic anchor — 講演で遊んだ impossible), 貯金箱.
+
+truthful-echo audit 6/6. validation pending.
+

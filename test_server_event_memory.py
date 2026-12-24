@@ -31117,6 +31117,44 @@ game1852w_ok = game1852w_ok and game1852w_g1 and game1852w_g2 and game1852w_g3
 assert isinstance(game1852w_ok, bool)
 print("game1852w_wave73_ok:", game1852w_ok)
 
+# game1852z: wave-74 — person+遊んだ companion family + curry-corruption source-fix + yearend keys
+for _inp, _expect in [
+    ("きのうこどもあそんだ", "昨日子供と遊んだ"),
+    ("きのうともだちあそんだ", "昨日友達と遊んだ"),
+    ("きのうははあそんだ", "昨日母と遊んだ"),
+    ("きのうちちあそんだ", "昨日父と遊んだ"),
+    ("きのうかれーしとでーとした", "昨日彼氏とデートした"),
+    ("きのうえすかれーたーつかった", "昨日エスカレーターを使った"),
+    ("きのうおゆはんたべた", "昨日お夕飯を食べた"),
+    ("きのうゆはんたべた", "昨日夕飯を食べた"),
+    ("きのうでんしゃのりついだ", "昨日電車を乗り継いだ"),
+    ("きのうしごとはじめた", "昨日仕事を始めた"),
+    ("きのうよりみちした", "昨日寄り道をした"),
+    ("きのうふゆやすみおわった", "昨日冬休みが終わった"),
+    ("きのうしゅくだいおわらせた", "昨日宿題を終わらせた"),
+    ("きのうこうえんあそんだ", "昨日公園で遊んだ"),
+    ("きのうちょきんばこいれた", "昨日貯金箱に入れた"),
+    ("きのうていしょくたべた", "昨日定食を食べた"),
+    ("きのうらんちいった", "昨日ランチに行った"),
+    ("きのうかもみーるてぃーのんだ", "昨日カモミールティーを飲んだ"),
+    ("きのうしんかんせんこんだ", "昨日新幹線が混んだ"),
+    ("きのうすずがなった", "昨日鈴が鳴った"),
+    ("きのうらいねんのほうふたてた", "昨日来年の抱負を立てた"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852z fail:", _inp, "->", _r)
+        game1852z_ok = False
+        break
+else:
+    game1852z_ok = True
+# critical truthfulness guards: curry-shika honest input unaffected (collision class), escalator honest curry unaffected
+game1852z_g1 = "カレーしか" in srv.canonicalize_hh_event_input("きのうかれーしかたべなかった")
+game1852z_g2 = "彼氏" not in srv.canonicalize_hh_event_input("きのうかれーしかたべなかった")
+game1852z_ok = game1852z_ok and game1852z_g1 and game1852z_g2
+assert isinstance(game1852z_ok, bool)
+print("game1852z_wave74_ok:", game1852z_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -18935,3 +18935,14 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 
 **Validation**: suite 1192 bools FULL GREEN modulo game729/734. battery626 (wave-55) FULL GREEN 1190. mass acceptance wave-56 domains 55/55, baby/pet/medical probes 17-24/25 with misses uniform boundary or ambiguity only.
 
+
+## wave-57 (commit 67a001a8) — wh-query cross-boundary corruption fix + scan batch
+
+**CRITICAL latent production corruption fix**: the `いつかった→いつ買った` wh-query conversion family (#1744) fired indiscriminately inside noun+つかった compounds. `せんざいつかった`/`ひょうはくざいつかった`/`しょうしゅうざいつかった` (洗剤/漂白剤/消臭剤 usage) corrupted to `ざいつ買った` garbage — write-ack lying class, in production since #1744. Root: wh-words are position-sensitive but implemented as indiscriminate replace. Fix: negative lookbehind for hiragana on all 5 wh-query verb conversions — いつ as a wh-word never follows hiragana directly in legit queries (object nouns convert to kanji upstream, so object-prefixed queries still fire). Validated: 5/5 legit conversions preserved, 4/4 corruption instances fixed.
+
+**Cross-boundary repair instance 20**: `しんしょ→新書` conversion corrupting `しんしょく` (就職) inputs — `しんしょくした→新書くした` nonsense. 就職 is far more frequent than 新書 in user input; repair keys target intermediate forms （新書くした→就職した). Legit 新書かった usage verified unaffected.
+
+**119 keyed conversions**: cleaning agents mass batch, sell vein Xを売った, DIY, beauty, companion-play intermediate forms, misc. Saturation note: media/creative/weather/evening-routine/electronics-purchase/gift/transport veins all 20/20 — scan space approaching exhaustion; remaining misses are uniform design boundaries (te-chain double-events, Xで売った frame, bare intransitives) or genuine ambiguity.
+
+**Validation**: suite 1194 bools FULL GREEN modulo game729/734. battery627 (wave-56) FULL GREEN 1192.
+

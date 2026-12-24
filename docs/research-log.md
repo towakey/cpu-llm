@@ -19989,3 +19989,29 @@ inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾�
 ### try-aux/adverb-drop documented(uniform design)
 
 食べてみた→昨日食べた、思わず笑った→昨日笑った——auxiliary/degree-adverbをdropするuniform echo。両script uniformでpre-existing design(pinned degree-neutral echo doctrineと整合)。
+
+
+## wave-120: 正月/医療残余 + sports-watch/grooming/commute2 veins (15 rows)
+
+### 収穫
+- 正月/医療vein残余: 年賀状終わった/特急取った/実家帰った/おふくろ帰った/仕事じまい/見舞い行った/義歯・入れ歯/デンタルフロス
+- sports-watch: 逆転勝った。grooming: 頭洗った/メイク落とした/ネイル落とした
+- commute2: 電車で困った(で-restoration——kanji-intermediate keyでhh/kanji両入力に発火、dominant-reading restoration doctrine wave-81準拠)
+
+### corruption-repair: ふろ→風呂 cross-fire
+`でんとるふろすした`→canon`でんとる風呂すした`(ふろ→風呂conversionがフロス内部で発火)。axis-5 intermediate`でんとる風呂すした→デンタルフロスした`で根治。当初のhh-direct keyとデンタル風呂repair keyは両方deadだった——canon実測に基づくintermediate設計の重要性を再確認。なお`デンタル風呂すした`自体はparserがverbatim受理するjunk echoになることが判明(風呂すを動詞化する誤parse)——corruption中間形がparse成功する事例で、repair keyの必要性を裏付ける。
+
+### 正直記録(FALSE-FRIEND/拒否)
+- `りょうしんかえった`→両親が帰った: inversion lie(入力は「私が実家に帰った」意だがechoは「両親が帰宅した」)。honest-None優先で非key化。対照的に`おふくろかえった`はecho`おふくろに帰った`(に-insertion)で正方向——非対称として記録
+- `さんたくる`→サンタ来た: tense-mismatch(現在形入力→過去形target)拒否
+- `せんしゅかんとうした`: かんとう=完投/感動の真曖昧+particleless——narrowing risk非key化
+- `タイムリー出た/ホームラン出た`: Xが出た emission frame uniform boundary
+- `濡れて帰った`: kanji入力でもnonparse——never-key-toward-nonparse
+- `ひとおおかった/こんでた/すいていた`: crowd-state frames uniform boundary(既記録領域)
+- `髪すいた/むだ毛そった`: kanji nonparse skip
+
+### 追加scan(cooking-detail/cleaning-detail/sleep-detail/morning-routine/pc-detail/bank-detail)
+- cleaning-detail 15/15完全飽和(掃除detail vein closure)
+- cooking-detail: 焼き物作った/アク取った/ふた取った開通。煮込んだ・冷蔵庫閉まったはkanji-nonparse、冷めた/覚めたhomophone保留
+- sleep/morning: 食事取った開通。**negative-potential(`おきれなかった`/`アラームきこえなかった`)はpin1021 pinned scope——開けない**。よく寝た(adverb frame)・寝言言った・急いで出たはkanji-nonparse uniform boundary
+- pc/bank-detail高coverage(11-13/15)。マウス効かない(negative-present)・ブルースクリーン出た(emission frame)・手数料取られた(passive kanji-nonparse)はuniform boundary

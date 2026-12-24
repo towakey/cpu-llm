@@ -16989,7 +16989,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("蕎麦やいった", "蕎麦屋に行った")
     content = content.replace("せいけいかいった", "整形外科に行った")
     content = content.replace("産科いった", "産科に行った")
-    content = content.replace("おもしろかった", "面白かった")
     content = content.replace("やくきょくいった", "薬局に行った")
     content = content.replace("しごとさぼった", "しごとをさぼった")
     content = content.replace("仕事さぼった", "仕事をさぼった")

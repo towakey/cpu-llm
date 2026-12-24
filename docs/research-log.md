@@ -19005,3 +19005,9 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 **Misc reverse parity**: 湿疹できた/できものができた medical-symptom, ネット/サーバー/WiFiおちた tech-malfunction collocates (hh nouns keyed to canonical kanji post-conversion forms — hh-intermediate keying insufficient since parse doesn't know hh ねっと), 整形外科/産科 visits (hh さんか pinned unconverted — 参加 homophone), そば屋/うどん屋/駅ビル/家具屋/無印, 働き始めた, 目覚めた/寝返り打った, おもしろかった bare eval parity, じつは discourse-connector.
 
 Fixture game1851s (38 inputs + 6 collision guards). battery632 (wave-61 validation): 2704 bools false-4 documented date artifacts — FULL GREEN.
+
+### wave-62b regression honest record (battery633 catch)
+
+battery633 (wave-62 validation): false 6 — TWO regressions beyond documented date artifacts: `mo_adjective_rejected` and `index_ok`. Root cause single: the `おもしろかった→面白かった` bare conversion. Mechanism chain: (1) pinned rejection `昨日の映画おもしろかった→None` violated — conversion made it parse with junk missing-が surface `昨日の映画面白かった`; (2) the test POSTs that input, so the new parse WROTE to the 映画 topic, corrupting `index_ok` at suite end (the index must contain exactly the original 6 events). One conversion, two regressions, single root. REVERTED same-day — the bare day-eval marginal benefit didn't justify pin violation + index corruption + ungrammatical echo surface. Eval-frame collocate keys (Xがおもしろかった family) cover the valuable space already.
+
+**CRITICAL methodology gap discovered**: my suite monitoring grepped only `game\w+_ok` patterns — individual bools (mo_adjective_rejected/index_ok/future_index_ok etc.) are invisible to that filter. The battery's full json count (2704 bools) includes them; my "FULL GREEN 1204" claim tracked only aggregated game bools. Validation discipline updated: count ALL false bools in the result json, not game-prefixed ones. This gap means earlier waves may carry unmonitored individual-bool regressions — a battery-cross-check audit is queued as hygiene debt.

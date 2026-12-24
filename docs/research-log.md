@@ -19431,3 +19431,26 @@ re-probe methodの継続適用 + fragmentation auditの新規corruption発見。
 ### fragmentation audit method確立
 
 multi-morpheme compound入力をsystematicにprobeしtopic len≤2のparse結果を検査——ぷら/ぃー fragmentation 2件を発見closure。sweets/drinks/gadgetsの3領域で実施、残りhit皆無に近い（飽和確認）。
+
+
+## Wave-86: transport/finance/housing/romance/yearend detail (2025-12-25)
+
+vein-scan継続、小規模keys。
+
+### 開通
+
+- transport: ぼったくりにあった（experiential paraphrase——passive→被害経験の意味等価）、イコカを使った
+- medical: 栄養ドリンクを飲んだ
+- finance: クレカが止まった、投資/イデコを始めた、ビットコインを買った、返済した
+- housing: 部屋を見た、内覧、缶瓶を分けた
+- romance: 二人で映画を見た、好きな人/相手ができた、お見合いに行った
+- yearend: チキンが残った、年越しの用意、買い出し、年売り
+
+### 正直記録
+
+- **クレカが止められた**: 漢字でもnonparse——toward-nonparse prohibitionでkey除去（pre-commit検出）
+- **告られた/プロポーズされた/ナンパされた/紹介してもらった**: passive/benefactive lexicon uniform boundary
+- **クリスマス終わった**: event+終わった frame uniform boundary
+- **駅で降りた/途中で降りた**: 降りた location-frame uniform boundary
+- roundtrip spot-check 12/12（write→topic echo doctrine確認）
+- yearend-week composite 26/33→30/33（残りuniform boundaryのみ）

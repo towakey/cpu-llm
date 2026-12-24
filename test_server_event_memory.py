@@ -31682,6 +31682,41 @@ game1854k_wave85_ok = game1854k_exact and game1854k_g1 and game1854k_g2 and game
 print("game1854k_wave85_ok:", game1854k_wave85_ok)
 assert isinstance(game1854k_wave85_ok, bool)
 
+# game1854m: wave-86 — transport/finance/housing/romance/yearend detail keys
+game1854m_exact = True
+for _inp, _expect in [
+    ("きのうぼったくられた", "昨日ぼったくりに会った"),
+    ("きのういこかつかった", "昨日ICOCAを使った"),
+    ("きのうえいようどりんくのんだ", "昨日栄養ドリンクを飲んだ"),
+    ("きのうくれかとまった", "昨日クレカが止まった"),
+    ("きのうとうしはじめた", "昨日投資を始めた"),
+    ("きのういでこはじめた", "昨日イデコを始めた"),
+    ("きのうびっとこいんかった", "昨日ビットコインを買った"),
+    ("きのうへんさいした", "昨日返済した"),
+    ("きのうへやみた", "昨日部屋を見た"),
+    ("きのうないらんいった", "昨日内覧に行った"),
+    ("きのうないらんした", "昨日内覧した"),
+    ("きのうかんびんわけた", "昨日缶瓶を分けた"),
+    ("きのうふたりでえいがみた", "昨日映画を二人で見た"),
+    ("きのうすきなひとできた", "昨日好きな人ができた"),
+    ("きのうあいてできた", "昨日相手ができた"),
+    ("きのうおみあいいった", "昨日お見合いに行った"),
+    ("きのうちきんのこった", "昨日チキンが残った"),
+    ("きのうとしこしよういした", "昨日年越しの用意をした"),
+    ("きのうかいだしいった", "昨日買い出しに行った"),
+    ("きのうとしうりいった", "昨日年売りに行った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1854m fail:", _inp, "->", _r)
+        game1854m_exact = False
+game1854m_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかりた")) is None or "借" not in srv.canonicalize_hh_event_input("きのうかりた")
+game1854m_g2 = "を任された" not in srv.canonicalize_hh_event_input("きのうまかされた")
+game1854m_g3 = "クレカが止められた" not in srv.canonicalize_hh_event_input("きのうくれかとめられた")
+game1854m_wave86_ok = game1854m_exact and game1854m_g1 and game1854m_g2 and game1854m_g3
+print("game1854m_wave86_ok:", game1854m_wave86_ok)
+assert isinstance(game1854m_wave86_ok, bool)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

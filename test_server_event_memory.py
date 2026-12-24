@@ -30672,6 +30672,36 @@ game1851m_kugi_guard = "くぎぬいた" not in srv.canonicalize_hh_event_input(
 game1851m_guards_ok = all((game1851m_tsukia_guard, game1851m_tori_guard, game1851m_kouen_guard, game1851m_kugi_guard))
 print("game1851m_guards_ok:", game1851m_guards_ok)
 
+# game1851p: wave-61 kids-play/bare-time-prefix/sightings vein coverage
+game1851p_inputs = [
+    "きのうかくれんぼあそんだ", "きのうおにごっこあそんだ", "きのうとらんぷあそんだ", "きのううのあそんだ",
+    "きのうぶろっくあそんだ", "きのうれごあそんだ", "きのうかるたあそんだ", "きのうすごろくあそんだ",
+    "しゅくじつやすんだ", "祝日やすんだ",
+    "きのうさぶうぇいいった", "きのうたべほうだいいった", "きのうはとみた", "きのうからすみた", "きのうくわがたみた",
+    "きのうチョコかった", "きのうがむかった", "きのうめがねわすれた", "きのうもちものわすれた",
+    "きのう顔あらった", "きのう手あらった", "きのうスタッドレスにかえた", "きのう桜がさいた", "きのうはなつんだ",
+    "きのうくりすますたのしんだ", "きのうかぞくでいわった", "きのう血でた", "きのうめがねおとした",
+    "きのうよびこういった", "きのうくもんいった", "きのうさっかーぶいった", "きのうコーヒー2はいのんだ",
+    "きのうおりんぴっくみた", "きのう歯がいたかった", "きのうてがつかれた", "きのうあくびがでた",
+]
+game1851p_ok = all(
+    srv.parse_event_write(srv.canonicalize_hh_event_input(text)) is not None
+    for text in game1851p_inputs
+)
+print("game1851p_ok:", game1851p_ok)
+game1851p_countdown_guard = srv.canonicalize_hh_event_input("正月まであと何日？") == "正月まであと何日？"
+game1851p_tsukia_guard = srv.canonicalize_hh_event_input("きのう付き合った") == "きのう付き合った"
+game1851p_okashi_guard = srv.canonicalize_hh_event_input("きのうおかしかった") == "きのうおかしかった"
+game1851p_shumatsu_particle_guard = srv.canonicalize_hh_event_input("週末は働いた") == "週末は働いた"
+# pinned honest-None design (game734/1440/1510/1632 family): bare 週末 must NOT parse —
+# 週末旅行 compound-object ambiguity; #903 explicit revert. wave-61 initially violated this
+# via regex insertion — caught by game1632/1621/1771 fixture failures and reverted
+game1851p_shuumatsu_pin = srv.parse_event_write("週末映画を見た") is None
+game1851p_hh_shuumatsu_pin = srv.parse_event_write("しゅうまつえいがをみた") is None
+game1851p_renkyuu_strip = srv.parse_event_write("連休中に泳いだ") == ("泳ぎ", "泳いだ")
+game1851p_guards_ok = all((game1851p_countdown_guard, game1851p_tsukia_guard, game1851p_okashi_guard, game1851p_shumatsu_particle_guard, game1851p_shuumatsu_pin, game1851p_hh_shuumatsu_pin, game1851p_renkyuu_strip))
+print("game1851p_guards_ok:", game1851p_guards_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

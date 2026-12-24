@@ -18980,3 +18980,17 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 **うに cross-word-boundary collision documented (benign)**: `きのうにがされた` → `きのウニがされた` — collocate key うにが fires across the きのう|にが word boundary. Output doesn't parse (honest-None either way since bare passive is uniform boundary) so no write-ack lying, but canonicalize surface is corrupted. Known-benign, substring-key inherent.
 
 **Validation**: suite 1200 bools FULL GREEN modulo game729/734. battery630 (wave-59): 2704 bools false 4 — all documented date artifacts, game1487 FIXED confirming the wave-59 coupling fix.
+
+## wave-61 (validation in flight) — bare-time-prefix breakthrough + kids-play/sightings veins
+
+**Bare holiday-prefix regex — partial revert, honest negative result**: initial wave-61 inserted `(週末|祝日|連休|正月)` bare-prefix に-insertion. Suite fixtures caught THREE violations: (1) game1399 — 連休/正月 are pinned fuzzy-span strip-to-timeless words, regex corrupted `連休中に泳いだ` into `連休に中に泳いだ`; (2) game1771 — early-positioned `しゅうまつ→週末` pre-empted the compound conversion upstream, corrupting こんしゅうまつ into こん週末 junk topic (insertion-order collision, axis documented); (3) game1632 — **bare 週末 honest-None is an explicit pinned design** (#903 dedicated negative-result revert, game734/1440/1510 pin family): 週末旅行 compound-object ambiguity is real, and the conversion-toward-nonparse prohibition then also killed the しゅうまつ hh conversion itself. Final state: regex covers ONLY `(祝日|元日|元旦)` — 祝日 was genuinely broken pre-existing (`祝日休んだ`→`祝日を休んだ` object-steal corruption, write-ack lying), so the に-insertion is a truthful corruption fix there; 祝日/元日 form no 週末旅行-type compounds in practice. 週末 bare stays pinned-None. Methodology lesson: pin-family fixtures must be probed BEFORE adding time-word conversions — the pins encode deliberate semantic ambiguity resolutions, not mere coverage gaps. ま/中 lookahead-exclusions protect countdown queries (`正月まであと何日`) and 中に fuzzy-span forms.
+
+**114 keyed conversions**: kids-play X+あそんだ vein (ブロック/レゴ/かるた/すごろく/トランプ/UNO/かくれんぼ/おにごっこ — Xで遊んだ particle insertion), animal sightings (鳩/カラス/クワガタ), fastfood chains (サブウェイ/食べ放題), チョコ/ガム reverse-parity, mishap-extended (めがね忘れた/持ち物忘れた/財布落ちた/眼鏡落とした/血が出た), body-pain script variants (歯が痛かった/手が疲れた/足が疲れた), 顔/手洗った reverse-parity, スタッドレスに替えた (タイヤを logically-entailed object insertion — studless are tires, no other reading), gardening (桜/バラ/ひまわり+咲いた, 花摘んだ), christmas-season (クリスマス楽しんだ/家族でお祝いした), clubs (予備校/くもん/サッカー部/野球部/テニス部/バスケ部), コーヒーN杯 count-infix, オリンピック, あくびが出た.
+
+**Doctrine catches this wave**:
+- 家族で祝った doesn't parse — keys initially targeted it, retargeted to 家族でお祝いした (conversion-toward-nonparse prohibition)
+- おかしかった double ambiguity (お菓子を買った vs 可笑しかった) — pinned unconverted
+- けんたいった stays pinned (ケンタ marginal + human name collision)
+- コーヒー1はい unnatural (いっぱい counter irregularity) — documented, keys harmless since input never occurs
+
+**Validation in flight**: suite + fixture game1851p (43 inputs + 4 guards). battery631 (wave-60): false 4 all date artifacts, FULL GREEN. e2e truthful echo roundtrips 6/6 verified for wave-61 keys (クレカ/ともだちんち/かくれんぼ/コップわれた/こしょう/ディズニー).

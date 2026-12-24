@@ -18890,3 +18890,13 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 **検証**: suite 1322 bools、game729/734 のみ False(documented date artifact窓、12/24-25)。fixture game1851d(28 inputs + kouen/keyholder/voicerecorder guards)。
 
 **negative結果(正直記録)**: religion probe で富士山変換の確認——`ふじざんのぼった` hh は不通だったが kanji 富士山に登った/富士山登ったは両方 parse するため post-conversion keying で開通(wave-53へ繰越)。
+
+## wave-53 (2025-12-24, commit 48e7700e)
+
+167 keys。宗教(富士山)、jobs(アルバイト/バイト/仕事/職場/発表会/オープンキャンパス)、crafts(制服/服作り/ろくろ)、entertainment venues(スロット/ゲームセンター/漫画喫茶/カラオケ系)、fruits(八朔/ゆず湯/干し柿/梨)、sweets(ガナッシュ/飴/大福/いちご大福)、bread(バゲット/クロワッサン/ちょこコロネ)、cafes(喫茶店/抹茶ラテ/豆)、noodles(ちゃんぽん)、winter sports(スケート場)、admin errands(銀行/はんこ/届け)、medical depts(医院/皮膚科/歯科/眼科/整形外科/内科/小児科)、grooming(美容院/理容院/カラー/髭)、household(布団しいた kanji-mixed/あんか)、live events(演奏会/音楽会/レッスン/お稽古/習字)、cooking(豚バラ煮込み)、NY food(おせち購入/鏡開き)、accidents(手切り/物落とし/財布落とし/メガネ破損)、sleep(寝相)、comms(返事)、creation(動画アップ)、emotion(つらかった)、leisure(バーベキュー/海水浴/トレッキング/露天風呂)、school events(遠足/卒業式/入学式)、cleanup(もの/ふるいもの/ふく捨て)。
+
+**cross-boundary corruption 17-18例目 closure**: (q)小に科いった(に inside 小児科)、(r)整けい外かいった(けい inside 整形外科)。partial-conversion repairs: ぎん行/ほしが来(き→来 inside 干し柿)/て切った/抹茶らて/ぬりぐすり塗った。
+
+**真homophone恒久除外の新規確定**: `はれた`(晴/腫)はnonconversion維持——一時追加したが doctrine 抵触で即除去・正直記録。`こけた` bare intransitive、`考えた` bare mental、`おはじきした`(漢字でも不通)は uniform design boundary。
+
+**検証**: suite 1186 bools、game1851e fixture(68 inputs + kouen/kaki/daifuku-order/furui-order guards)True、game729/734 のみ documented date artifact。

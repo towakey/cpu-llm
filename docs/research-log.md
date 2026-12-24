@@ -19766,3 +19766,12 @@ Honest negative/boundary:
 - Corruption-repair keys: まんが勝った (かった→勝った cross-fire)、くじ肉じかった/くーぽん肉 (にく→肉 cross-word-boundary)、ぎん交番 (こうばん→交番 in ばんごう)、ふりこ見てすうりょう (み→見)、やさいむし肉 (documented).
 - Copy-omission incident: iso→main key copy で intermediate key 1件欠落 (じこあいて逃げた) — fixture validation が検出、修復。コピー時に全件数一致を verify する運用追加。
 - battery672 FULL GREEN (2704 bools).
+
+## wave-103 (2025-12-24): winter/music-event/cleaning/laundry/bedding/bath/kitchen-appliance — 812 rows, game1854zf green (largest wave ever)
+
+- Veins: winter(寒さ/寒波/気温/ぽかぽか/手荒れ/ひび割れ/あかぎれ/唇/乾燥/加湿器/あんか/湯たんぽ/電気毛布/ホットカーペット——まさに今シーズン), music-event(コンサート/ライブ/フェスeval系統/チケット系統/グッズ/セトリ/アンコール/Spotify・Apple Music/プレイリスト/ループ再生), cleaning(掃除機eval/ルンバ系統(壊れた・詰まった・巻き込んだ・踏んじゃった)/クイックル/はたき/ほうき/雑巾系統(がけ・絞った・洗った・乾いた)/モップ/バケツ/洗剤系統(切れた・継ぎ足し・効き目)/漂白剤/たわし/スポンジ/ふきん), laundry(洗濯機系統/洗濯物系統(乾いた・たたんだ・取り込んだ・干し直し・部屋干し・ベランダ・まとめて/分けて洗った・手洗い)/クリーニング系統(eval含む)/洗濯乾燥機/乾燥機/洗濯バサミ/ハンガー/洗剤入れ系統/拾った・集めた), bedding(布団系統——inverse boundary heavy:ふかふか/ぺちゃんこ/重い/暖かい/寒いbare-only/枕/シーツ/ベッド系統(eval・寝返り落ち・動かした)/マットレス), bath(お風呂系統(沸かした・溜めた・洗った・eval/半身浴 documented nonparse/寝てしまった/うたた寝/さぼった)/シャワー系統(浴びた・水圧・壊れた・詰まった)/銭湯eval/スーパー銭湯/サウナ系統(ととのった・はまった)/水風呂/露天風呂/雪見/入浴剤/バスボム), kitchen-appliance(レンジ/電子レンジ/オーブン/トースター/ホットプレート/たこ焼き・たこぱ/炊飯器/ご飯炊けた・焦げた/ケトル/お湯系統/魔法瓶/ポット/コーヒーメーカー/コーヒーeval/ミキサー/スムージー).
+- New corruption classes: るんバスごかった(ばす→バス cross-word in るんば+すごかった)、バスぼむかった(同じくばすぼむ内)、ろてんぶろき餅買った(もち→餅+かった→買った double cross-fire)、もっぷが消した(けし→消し in がけした)、はたきでは炊いた(たい→炊——はたく/炊くhomophone家族).
+- Honest negatives REMOVED: 洗濯物が落ちてた/洗剤が効かなかった/漂白剤匂い系/たわしでこすった/スポンジ・ふきん汚れ臭いかび/モップ便利/たらい使った/はたきではたいた/洗剤できれいにならなかった/炊飯器が便利だった — 全てtoward-nonparse. Uniform boundaries documented: 洗濯物乾かなかった・匂い系・縮んだ・色褪せ・しみ、お風呂でのぼせた/浸かりすぎ/半身浴、銭湯空いてた、サウナ苦手・好きになった、レンジ温めた・汚れ臭い、ご飯硬い柔らかいべちゃべちゃ、お湯沸かない・冷めた、コーヒー冷めた.
+- Inverse boundary confirmations: 布団ふかふか/ぺちゃんこ/重い bare-only、ホットプレート便利 bare-only(retargeted)、お風呂ちょうどよかった/最高 bare-only.
+- axis-5 batch method確立: fixture generation の fails を canon intermediate で自動逆引きして batch key 生成(32件一括)——corpus の queue-source-of-truth 運用と組み合わせて copy-omission incident 再発防止.
+- battery673 FULL GREEN (2704 bools).

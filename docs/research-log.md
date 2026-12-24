@@ -19369,3 +19369,37 @@ canonicalize median 0.75-0.9ms（keys ~800+、線形replace chainのためkey数
 - full-day composite（朝〜夜の一日series 40入力）: 36/40（misses全て挨拶/未来形/副詞chainのnon-event/uniform boundary）
 - multi-conversion stress（companion+passive+te-chain混合30入力）: 27/30（misses全てuniform lexicon boundary）
 - validation bools: 1224 → 1225以降（game1854h追加）
+
+
+## Wave-84: documented-boundary re-probe大収穫——paraphrase-restoration method確立 (2025-12-25)
+
+scan飽和宣言後の方向転換： documented uniform boundaryの再probeが今waveで6連続hit。「uniform boundary」の大半はnarrow probe artifactで、意味保持paraphraseが存在することが判明——scan飽和の結論は早計だった訂正記録。
+
+### 再probe開通（全てdocumented boundaryだった領域）
+
+- **existential frame Xがあった**: 試験/会議/地震/映画/休み——「deep arc」とdocumentedされていたが実はkanji完全parse、hh keysのみで開通
+- **Xがんばった effort-object**: bareがんばったは依然nonparseだがXをがんばった frameはparse——を-insertion restoration（勉強/仕事/試験/ピアノ/バイト/英語等19+18 keys、axis-5 post-conversion variants含む）
+- **Xを取れた booking-acquisition**: チケット/切符/予約/席/宿/ホテル/新幹線——documented「Xが取れた frame boundary」はbare-probe artifact
+- **positive-potential paraphrase**: すわれた/あるけた/いけた/うたえた/たてた→Xることができた（意味保持paraphrase。negative scopeのpin1021には抵触しないpositive限定）
+- **Xが壊れた breakage**: 機械/車/自転車/傘/スマホ/眼鏡/時計——が-insertion+verb kanji
+- **Xが乾いた drying**: 髪/肌/靴/水/絵の具/ペンキ/喉
+- **crowd frame**: Xが混んだ（電車/道/駅/バス/店）
+- **data-loss paraphrase**: データ飛んだ→データが消えた（colloquial意味保持）
+- **freeze**: 雪/道路が凍った、氷ができた
+- **痺れが出た/痒みがあった**: 意味等価existential paraphrase（体験報告の命題内容保持）
+- **知り合いができた**: bare-probe artifact訂正（が-variant parse）
+- **ぶち切れた**: orthography conversion
+
+### 正直記録——採用しなかったparaphrase
+
+- **うまくいった→成功した**: stronger entailment（成功はうまくいったより強い主張）——strengthening prohibitionでskip
+- **任された→仕事を任された**: object fabrication（仕事は入力にない）——skip、dominant-reading doctrineの境界事例として記録
+- **靴が濡れた→靴を濡らした**: 自動詞→他動詞の意味変化（因果主体が変わる）——not meaning-preserving、skip
+- **責任者になった/仲間ができた系**: 命題内容が異なる——skip
+- **はしゃいだ/浮かれた**: 全variant uniform nonparse——真のboundary確認
+- **温まった/汚れた/冷えた/悴んだ/かさついた**: paraphraseも全てnonparseか意味不等価——真のuniform boundary確定
+- **おこった（怒/起こる）**: 真曖昧pinned維持
+
+### method教訓
+
+「uniform boundary」と結論する前に：(1) bare-probe artifactでないか（が/を-variant試行）、(2) 意味保持paraphraseが存在しないか（existential/ことができた/が出た/なった系）、(3) kanji純粋形でprobeしたか——の3点check必須。strengthening/object-fabrication/auto-transitive変化の3基準で採否判定。

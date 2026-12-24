@@ -30795,6 +30795,21 @@ def canonicalize_hh_event_input(content):
     content = content.replace("みま持った", "見守った")
     content = content.replace("書類もちかえった", "書類を持って帰った")
     content = content.replace("お土産もちかえった", "お土産を持って帰った")
+    content = content.replace("まにあった", "間に合った")
+    content = content.replace("まに会った", "間に合った")
+    content = content.replace("つかいきった", "使い切った")
+    content = content.replace("つかい切った", "使い切った")
+    content = content.replace("たべきった", "食べ切った")
+    content = content.replace("たべ切った", "食べ切った")
+    content = content.replace("よみきった", "読み切った")
+    content = content.replace("よみ切った", "読み切った")
+    content = content.replace("おちついた", "落ち着いた")
+    content = content.replace("つかいすぎた", "使いすぎた")
+    content = content.replace("ふきとばした", "吹き飛ばした")
+    content = content.replace("のりすごした", "乗り過ごした")
+    content = content.replace("よ見直した", "読み直した")
+    content = content.replace("の見直した", "飲み直した")
+    content = content.replace("あ見直した", "編み直した")
     return content
 
 

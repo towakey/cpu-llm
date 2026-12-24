@@ -19969,3 +19969,23 @@ regional cities batch2(川崎/前橋/熊本/盛岡/下関/御徒町/高田馬場
 ### scan methodology note
 
 inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾一部の場合はinversion嫌疑。複合動詞(V1+V2で V2がkeyed変換動詞: 持った/捨てた/かけた/開けた/切った/見つけた)は全て監査対象。残りの同型候補(汲み取った/組み合わせた等)は今後のscan対象。
+
+## wave-119: inversion repair batch + compound-verb audit inventory complete (patch1860、2025-12-24)
+
+### severe inversion closure
+
+- **`まにあった→「まに会った」`** — 間に合った(made it in time)が"met the mani"のlive inversion lie。高頻度入力でseverity最高級。あう→会う conversionが内部発火。repair intermediate まに会った→間に合ったで根治(電車に間に合った verified)
+- **使い切った/食べ切った/読み切った** — Xきった→「Xを切った」inversion(used-up→cut-the-X)。kanji verbatim-parseするためconversion可治。repair intermediate方式(きった→切った upstream発火のため)
+- **wave-118 regression closure**: みなおした→見直した keyがみ-stem動詞chain内部でcross-fire(よみなおした→よ見直した)——自分のkeyが新inversion lie生成していた。よ見直した→読み直した等のrepair intermediateで根治。**end-append方式の構造的帰結: 新keyは既存keyの内部発火を必ず監査必須**
+
+### openings: 落ち着いた/使いすぎた/吹き飛ばした/乗り過ごした
+
+### compound-verb inversion inventory(系統監査完走)
+
+**Type C(parser-level、kanjiですらinversion——conversion不可)**: 見下ろした→見を下ろした、思い切った→思いを切った、破り捨てた→破りを捨てた、投げ捨てた→投げを捨てた、汲み取った→汲みを取った、掴み取った、摘み出した、引っ張り出した、疲れ切った、困り切った、売り切った、終わりかけた、締め切った、脱ぎ捨てた、持ち帰った(bare)、引っこ抜いた、打ち解けた→打ちが解けた。te-chain paraphrase(投げて捨てた)もnonparse——escape route無し。parser split logicがあらゆるX+切った/捨てた/あげた/取った surfaceを分割。**これはconversion層ではなくparse_event_write根本の課題で、kanjiユーザーにも等しく影響するpre-existing uniform design flaw**
+
+**uniform nonparse(Type B)**: 取り上げた/話し合った/買い求めた/見上げた/書き留めた/読み上げた/調べ上げた/飛び乗った/駆け下りた/打ち砕いた/混ざり合った/駆け込んだ/食べかけた/読みかけた/気づいた/間違えた/仕上げた/出来上がった/売り切れた/切り替えた/片付いた——object-anchored形のみparse
+
+### try-aux/adverb-drop documented(uniform design)
+
+食べてみた→昨日食べた、思わず笑った→昨日笑った——auxiliary/degree-adverbをdropするuniform echo。両script uniformでpre-existing design(pinned degree-neutral echo doctrineと整合)。

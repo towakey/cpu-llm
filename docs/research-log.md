@@ -19917,3 +19917,35 @@ wave-108/104 keysの連鎖完結で5 rowsがより良いconversionを出力す�
 ### process note
 
 wave-109 guard生成templateのbug(hh入力をguardに使用——pinned nonconversionと矛盾)をzk pattern(kanji直入力+ pinned None検証)に修正。guard templateのsemantics: g1 kanji怒った parse可、g2 hh おこった pinned nonconversion(None必須)、g3-5 canon検証。
+
+## wave-115: childcare/car/work/entertainment residual + false-friend rejection doctrine (patch1860、2025-12-24)
+
+22 rows。childcare(ベビーフォト/初言葉/児童館/抱っこ紐)、car(車借りた/カーシェア/四国回った/ガソリン切れた/タイヤパンク)、work-detail(契約切り替えた/返金になった/副業始めた/事業始めた/マーケティングやった/派遣社員だった)、entertainment(競馬当たった/バッセン行った/バッティングした/ゴルフ行った)。
+
+### false-friend rejection doctrine (重要)
+
+kanji probeでparse OKでも、echoの意味が入力と異なる場合はkey化禁止——honest-Noneがwrong-meaning memoryに勝る:
+- `カーナビ迷った`→「カーナビ**が**迷った」(navi自体が迷う——subject inversion)
+- `メガネうっかり忘れた`→「メガネうっかり**を**忘れた」(うっかりが目的語化——fragmentation)
+- `くりぬいた`→「栗を抜いた」(≠くり抜いた hollowed out——semantic mismatch)
+- `倒壊した`→「倒を壊した」(fragmentation echo)
+
+parse成功≠truthful echo。kanji probe確認はecho内容の意味検証まで必須——これはaxis-5 pipelineの新check item。
+
+### scan収穫率の定量
+
+childcare/car vein: 61/85既parse(71.8%)、key化可能22件、false-friend 4件、残りuniform boundary。work/ent/food vein: 72/101(71.3%)。2 vein合計の新規開通は22 rows——wave-109級の1,511 rowsからwave-115の22 rowsへの逓減はscan飽和の定量証拠。uniform boundary catalogは拡大: 早く終わった/遅く終わった(achievement-time)、出張帰り疲れた、打ち合わせ続いた、契約取れた、バイト変わった、経験積んだ、渋滞うざかった、ひやっとした/危なかった、エンジンかからなかった、梅の実ちった、金木犀香った、お土産ばらまいた。
+
+## wave-115/116: residual sweep + しん塾 severe corruption-repair (patch1860、2025-12-24)
+
+### wave-115 (22 rows): childcare/car/work/entertainment
+
+false-friend rejection doctrine確立——kanji parse OKでもecho意味が異なるものはkey化禁止: カーナビ迷った(subject inversion)、メガネうっかり忘れた(fragmentation)、くりぬいた(semantic mismatch 栗≠くり抜く)、倒壊した(fragmentation echo 倒を壊した)。parse成功≠truthful echo——echo内容の意味検証がaxis-5 pipelineの新check item。
+
+### wave-116 (27 rows): sports/music/office/drinks/nature + SEVERE corruption発見
+
+**しん塾 corruption(最重要発見)**: `しんじゅくでかいものした`→「昨日**しん塾**で買い物した」のlive write-ack lying confirmed。じゅく→塾 conversionがしんじゅくX compound内部でcross-fire。bare しんじゅくいったはdedicated keyで生存するが、で/えき等のcompound形は全てcorruptしていた。corruption-repair key `しん塾→新宿`で全case根治(新宿で買い物した/新宿駅に着いた verified)。**scan飽和下でもsevere corruptionが潜んでいた実例——長tail監査の価値を実証**。
+
+animal-cry orthography repair: うぐいすないた/せみないたが泣いたに変換されていた(動物の鳴き声は鳴いたが正)——corruption-repair intermediateで修復しつつparse開通。
+
+uniform boundary追加catalogue: 新宿歩いた/川べり歩いた(location+歩いた frame)、蒸し暑かった/湿っぽかった(humidity eval)、流された/生まれて初めて水泳した、チケットが取れた/外れた、ボールペン替えた/インク替えた(替える frame)、付箋貼った、タピった(slang)、ばばあとお茶した。

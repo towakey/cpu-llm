@@ -43147,6 +43147,93 @@ game1854zq_wave114_ok = (game1854zq_bad == 0
 print("game1854zq_wave114_ok:", game1854zq_wave114_ok, "(14 rows, bad=", game1854zq_bad, ")")
 assert game1854zq_wave114_ok
 
+# game1854zr: wave-115 childcare/car/work/entertainment residual hh keys (patch1860 wave-115) — ベビーフォト/初言葉/児童館/抱っこ紐 + 車借りた(keyed compound — bare かりた pin stays)/カーシェア/四国回った/ガソリン切れた/タイヤパンク + 契約切り替えた/返金になった/副業始めた/事業始めた/マーケティングやった/派遣社員だった + 競馬当たった/バッセン行った/バッティングした/ゴルフ行った; false-friend rejections documented: カーナビ迷った subject-inversion echo(naviが迷った wrong)/メガネうっかり忘れた fragmentation(うっかりを忘れた wrong)/くりぬいた semantic-mismatch(栗を抜いた≠くり抜いた)/倒壊した fragmentation echo(倒を壊した) — honest-None preferred over wrong-meaning memory
+game1854zr_cases = [
+    ("きのうべびーふぉととった", "昨日ベビーフォトを撮った"),
+    ("きのうはつことばはなした", "昨日初言葉話した"),
+    ("きのうじどうかんいった", "昨日児童館に行った"),
+    ("きのうだっこひもつかった", "昨日抱っこ紐を使った"),
+    ("きのうくるまかりた", "昨日車を借りた"),
+    ("きのうかーしぇあつかった", "昨日カーシェアを使った"),
+    ("きのうしこくまわった", "昨日四国を回った"),
+    ("きのうガソリンきれた", "昨日ガソリンが切れた"),
+    ("きのうたいやぱんくした", "昨日タイヤがパンクした"),
+    ("きのうけいやくきりかえた", "昨日契約を切り替えた"),
+    ("きのうへんきんなった", "昨日返金になった"),
+    ("きのうふくぎょうはじめた", "昨日副業を始めた"),
+    ("きのうじぎょうはじめた", "昨日事業を始めた"),
+    ("きのうまーけてぃんぐやった", "昨日マーケティングをやった"),
+    ("きのうはけんしゃいんだった", "昨日派遣社員だった"),
+    ("きのうけいばあたった", "昨日競馬が当たった"),
+    ("きのうばっとせんいった", "昨日バッセンに行った"),
+    ("きのうばってぃんぐした", "昨日バッティングした"),
+    ("きのうごるふいった", "昨日ゴルフに行った"),
+    ("きのう車かりた", "昨日車を借りた"),
+    ("きのうたいやパンクした", "昨日タイヤがパンクした"),
+    ("きのうゴルフいった", "昨日ゴルフに行った"),
+]
+game1854zr_bad = 0
+for inp, want in game1854zr_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zr mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zr_bad += 1
+g1zr = srv.parse_event_write("昨日怒った")
+g2zr = srv.parse_event_write("昨日おこった")
+g3zr = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zr = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zr = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zr_wave115_ok = (game1854zr_bad == 0
+    and g1zr is not None and g2zr is None and g3zr and g4zr and g5zr)
+print("game1854zr_wave115_ok:", game1854zr_wave115_ok, "(22 rows, bad=", game1854zr_bad, ")")
+assert game1854zr_wave115_ok
+
+# game1854zs: wave-116 sports/music/office/drinks/nature residual hh keys (patch1860 wave-116) — 海泳いだ/クロール/バタフライ/スノボ/大物釣れた/修正液/クリアファイル/電卓 + モンスター/シェイク/梅雨入った/梅咲いた/涼しかった(typo normalization)/カブトムシ/クワガタ/ザリガニ + SEVERE corruption-repair しん塾→新宿 (live write-ack lying confirmed: しんじゅくでかいものした→昨日しん塾で買い物した junk memory — じゅく→塾 cross-fires inside しんじゅくX compounds; repair verified 新宿で買い物した/新宿駅に着いた) + animal-cry orthography repair うぐいす泣いた→鳴いた/せみ泣いた→鳴いた (ないた→泣いた wrong for animals)
+game1854zs_cases = [
+    ("きのううみおよいだ", "昨日海を泳いだ"),
+    ("きのうくろーるおよいだ", "昨日クロールを泳いだ"),
+    ("きのうばたふらいできた", "昨日バタフライができた"),
+    ("きのうすのぼーいった", "昨日スノボに行った"),
+    ("きのうおおものつれた", "昨日大物が釣れた"),
+    ("きのうしゅせいえきつかった", "昨日修正液を使った"),
+    ("きのうくりあふぁいるいれた", "昨日クリアファイルを入れた"),
+    ("きのうでんたくたたいた", "昨日電卓を叩いた"),
+    ("きのうもんすたーのんだ", "昨日モンスターを飲んだ"),
+    ("きのうしぇいくのんだ", "昨日シェイクを飲んだ"),
+    ("きのうつゆいった", "昨日梅雨に入った"),
+    ("きのううめさいた", "昨日梅が咲いた"),
+    ("きのうすずしいかった", "昨日涼しかった"),
+    ("きのううぐいすないた", "昨日うぐいすが鳴いた"),
+    ("きのううぐいす泣いた", "昨日うぐいすが鳴いた"),
+    ("きのうせみないた", "昨日せみが鳴いた"),
+    ("きのうせみ泣いた", "昨日せみが鳴いた"),
+    ("きのうかぶとむしとった", "昨日カブトムシを取った"),
+    ("きのうくわがたとった", "昨日クワガタを取った"),
+    ("きのうざりがにとった", "昨日ザリガニを取った"),
+    ("きのうスノボーいった", "昨日スノボに行った"),
+    ("きのうでんたく叩いた", "昨日電卓を叩いた"),
+    ("きのうもんすたー飲んだ", "昨日モンスターを飲んだ"),
+    ("きのうしぇいく飲んだ", "昨日シェイクを飲んだ"),
+    ("きのう涼しいかった", "昨日涼しかった"),
+    ("きのうしんじゅくでかいものした", "昨日新宿で買い物した"),
+    ("きのうしんじゅくえきについた", "昨日新宿駅に着いた"),
+]
+game1854zs_bad = 0
+for inp, want in game1854zs_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zs mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zs_bad += 1
+g1zs = srv.parse_event_write("昨日怒った")
+g2zs = srv.parse_event_write("昨日おこった")
+g3zs = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zs = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zs = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zs_wave116_ok = (game1854zs_bad == 0
+    and g1zs is not None and g2zs is None and g3zs and g4zs and g5zs)
+print("game1854zs_wave116_ok:", game1854zs_wave116_ok, "(27 rows, bad=", game1854zs_bad, ")")
+assert game1854zs_wave116_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

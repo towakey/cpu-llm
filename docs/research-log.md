@@ -18767,3 +18767,21 @@ winter illness (かぜうつった→風邪をうつった/喉腫れた/リン�
 - Media marathon forms: ユーチューブ/ネトフリ/ネットフリックスみまくった → を-insertion forms; 読み終わった mass; 映画鑑賞; ゲームをしすぎた
 
 Fixture game1850t (76 inputs) + game1850u cross-boundary guards inserted. battery615: 1168 bools, FULL GREEN modulo documented game729/734 date artifact (Dec 24-25 environmental collision window, verified non-regression).
+
+## Wave 46 (2025-12-24) — winter-season/skiresort/homecoming/chains/personal-care/park/museum/fastfood + jan-preview
+
+306 keys + corrections. Coverage: ski-resort mass (白馬/ニセコ/ガーラ湯沢/苗場/神鍋/スキー場/スノーボード), homecoming travel (駅弁/指定席/切符/実家帰ってきた/千葉/神奈川/大阪/ふるさと), chain mass (すき家/吉野家/松屋/てんや/かつや/マクドナルド/モスバーガー/ケンタッキー/KFC/サブウェイ/ミスド/ドトール/タリーズ/スタバ/ガスト/イオン/イオンモール/ららぽーと/高島屋/伊勢丹/三越/そごう/西武), museum/outing mixed-script variants, personal-care (美容院/白髪染め/ヒゲ/シェーバー/スパ/整骨院/灸), winter illness (風邪こじらせ/風邪うつった/痰/鼻水/喉イガイガ/かぜ薬), winter goods (湯たんぽ/ネックウォーマー/手袋), nenga/cleaning (年賀状印刷/カレンダー/手帳/古い服/グリル/包丁研ぎ/壁/畳/襖/障子/玄関掃き/子供部屋), osechi deep (ごぼう煮た/ぶり照り焼き/蒲鉾刻んだ/れんこん煮物/ゆず), jan-preview (おみくじ引く予定/七草粥/正月挨拶/年始挨拶/初売り/福袋/破魔矢/門松), school (終業式/卒アル/学年末テスト/進学決めた/塾帰った/先生に褒められた/怒られた/叱られた).
+
+Cross-boundary corruption closures (class instances 8-11):
+- にがっき→ウニがっき (に/うに conversion fires across きのう+にがっき boundary — 2学期)
+- つもった→つ持った (もっ conversion inside 積もった), same family ぬくもった
+- ゆきやけした→ゆきや消した (けした→消した inside 焼けした)
+- かぜやぐすり→風がやぐすり miscenter
+
+**Pin violation detected + honest record**: wave-46 initially added こうえんいった→公園に行った, violating game1849f/game1849l pinned true-homophone exclusion (公園/講演 ambiguity — same class as しょてん). Direct suite caught both pins False; keys reverted before commit. Asymmetric doctrine reconfirmed: hh-pure こうえん stays unconverting; 公園/公えん kanji-inclusive forms convert (already disambiguated by kanji presence). The pin mechanism worked exactly as designed — detection before push.
+
+**Intermediate-keying lesson re-applied**: かぜやぐすりのんだ key initially targeted pre-conversion form but generic のんだ→飲んだ fires first — key unreachable. Retargeted to post-conversion intermediate かぜやぐすり飲んだ. Probe-before-key discipline reconfirmed.
+
+Katakana-mixed chain names retargeted to bare 行った forms (てんや/かつや/ららぽーと — に-insertion forms don't parse for katakana-heavy nouns; parse-driven targeting).
+
+Christmas-season realistic sim: 29/30 valid inputs parse (exclusions: noise input きのうあした contradiction + documented uniform boundary はがきかった). Jan-season sim: full coverage.

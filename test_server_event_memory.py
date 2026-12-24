@@ -30185,6 +30185,38 @@ game1850u_guard_sign = srv.canonicalize_hh_event_input("きのうさいんかい
 game1850u_ok = game1850u_guard_maibas and game1850u_guard_haiter and game1850u_guard_uniba and game1850u_guard_sign
 print("game1850u_wave45_guards_ok:", game1850u_ok)
 
+# game1850v: wave-46 — winter-season/skiresort/homyoji/chains/personal-care/park/museum/fastfood keys
+game1850v_inputs = [
+    "きのうふるいふくすてた","きのうねんがじょういんさつした","きのうかれんだーかった","きのうてちょうかった",
+    "きのうかぜこじらせた","きのうかぜうつった","きのうたんがでた","きのう鼻みずでた","きのうのどいがいがした","きのうかぜやぐすりのんだ",
+    "きのうふゆやすみはじまった","きのうにがっきおわった","きのう2がっきおわった","きのうゆたんぽいれた","きのう湯たんぽかった",
+    "きのう駅べんかった","きのう切ぷかった","きのう指定せきとった","きのうじっかかえってきた","きのうちばかえった","きのうかながわかえった","きのうおおさかかえってきた","きのうふるさとかえった",
+    "きのう忘年会いった","きのう出ちょうかえった",
+    "きのうすのーぼーどいった","きのうスキーじょういった","きのうかんなべいった","きのうはくばいった","きのうにせこいった","きのうガーラゆざわいった","きのうゆざわいった","きのうなえばいった","きのうゆきやけした","きのうゴーグルかった",
+    "きのうおでんかった","きのうしゃぶしゃぶいった","きのうおでんやいった","きのう焼きとりいった","きのうやきとりかった","きのうおしるこかった",
+    "きのうがちゃした","きのうがちゃがちゃまわした","きのうカプセルとった","きのうまりおかーとした",
+    "きのういおんいった","きのういおんもーるいった","きのうららぽーといった","きのうたかしまやいった","きのういせたんいった","きのうみつこしいった","きのうそごういった","きのうせいぶいった",
+    "きのうすぱいった","きのうせいこついんいった","きのうほねつぎいった","きのうきゅういった","きのうネックウォーマーかった","きのう手ぶくろかった",
+    "きのう美容いんいった","きのうしろがぞめした","きのうヒゲそった","きのうシェーバーかった",
+    "きのうくらりねっとふいた",
+    "きのう公園いった","きのうすべりだいすべった","きのうじゃんぐるじむのぼった","きのうなわとびした",
+    "きのう動物えんいった","きのう水族かんいった","きのう博物かんいった","きのう美術かんいった","きのうこどもえんいった","きのう遊園ちいった","きのう図書かんいった",
+    "きのうもすばーがーいった","きのうけんたっきーいった","きのうKFCいった","きのうさぶうぇいった","きのうみすどいった","きのうドーナツかった","きのうどとーるいった","きのうたりーずいった","きのうがすと行った",
+    "きのう雪がふった","きのう雪がつもった","きのうゆきがつもった","きのうしもがおりた","きのう霧がでた","きのうひなたでぬくもった",
+    "きのう吉のやいった","きのう松やいった","きのうてんやいった","きのうかつやいった","きのうまくどなるどいった",
+]
+game1850v_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850v_inputs]
+game1850v_ok = all(game1850v_checks)
+print("game1850v_wave46_ok:", game1850v_ok)
+
+# game1850w: cross-boundary corruption guards wave-46 — ウニ inside きのう+にがっき, 持 inside つもった/ぬくもった, 消した inside ゆきやけした
+game1850w_guard_uni = srv.canonicalize_hh_event_input("きのうにがっきおわった") == "きのう2学期が終わった"
+game1850w_guard_tsumotta = srv.canonicalize_hh_event_input("きのう雪がつもった") == "きのう雪が積もった"
+game1850w_guard_yukiyake = srv.canonicalize_hh_event_input("きのうゆきやけした") == "きのう雪焼けした"
+game1850w_guard_kazeya = srv.canonicalize_hh_event_input("きのうかぜやぐすりのんだ") == "きのうかぜ薬を飲んだ"
+game1850w_ok = game1850w_guard_uni and game1850w_guard_tsumotta and game1850w_guard_yukiyake and game1850w_guard_kazeya
+print("game1850w_wave46_guards_ok:", game1850w_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

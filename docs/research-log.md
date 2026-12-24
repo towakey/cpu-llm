@@ -19607,3 +19607,24 @@ Honest negative/boundary:
 - タイヤ変えてもらった benefactive boundary
 - あやした bare — object-insertion fabrication risk (赤ちゃん vs 子供 ambiguity), skipped
 - performance note: canonicalize 13,137 keys到達、median 0.68ms — CPU practical維持だが線形増大継続、cleanup arc将来課題として記録
+
+
+## wave-94 (patch-wave94) — marathon / cooking-meat / otaku / community / work / study / furniture / photo / tech (~80 keys)
+
+Positive:
+- **ぶLINEど corruption class closure**: ぶらいんどX ALL inputs corrupted to ぶLINEどX (blinds ≠ LINE — らいん→LINE conversion cross-compound). General corruption-repair tail key, collision-safe. LINE genuine intact verified
+- **駅でん corruption repair**: えきでん→駅でん splitting (えき→駅 inside compound)
+- marathon: 駅伝に出た/襷を繋いだ/アンカーを走った/クロスカントリー/自己ベストが出た/タイムが上がった/PB/メダルをかけてもらった — 駅伝シーズン直撃
+- cooking-meat: 肉を炒めた/魚を煮た/捌いた/寿司を買った/お寿司屋さん行った/天ぷらを買った/屋に行った
+- meal: ごはんが炊けた/よそった、おかず/つまみを買った、食事が終わった
+- otaku-culture: コミックマーケット/コスプレイベント行った、同人誌を買った、グッズを集めた、ポスターを買った/貼った、アイドルを推し始めた、チェキ会、ツーショットを撮った
+- community: ボランティアに行った/参加、地域会議、ゴミを拾った、餅つきを手伝った、子供会、お祭りを手伝った、神輿/山車を担いだ、盆踊りに出た
+- work-tasks: 資料/データを集めた、エクセル/数字/データを入れた、データを分析した
+- study: レッスンを休んだ、英会話を習った、英語を使った、留学に行った/した/決めた、ホームステイ、TOEICを受けた、英検に落ちた/受かった、漢検に受かった — 試験落ちた/テスト落ちたはuniform nonparse documented
+- furniture: 家具を買った/並べ替えた/運んだ/売った、椅子/ソファが壊れた、マットレス、カーテンを付けた/干した、ブラインド/絨毯を買った
+- photo-detail: スタジオで撮った、七五三で撮った、ウェディング/マタニティ/ニューボーンフォト、成長記録、スクラップブックを作った
+- tech-account: LINE Payで払った、WiFiが治った、パスワードをリセットした、アカウントを消した/登録した
+
+Honest negative/boundary:
+- ログインできなかった negative-potential pin kept
+- 試験落ちた/テスト落ちた uniform nonparse documented (英検/漢検 parse — lexicon asymmetry)

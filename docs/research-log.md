@@ -19549,3 +19549,22 @@ Honest negative/boundary:
 - カビ生えた/事故が起きた/遅刻しそうになった/ぎりぎり乗れた/吊り革掴まった — uniform boundary (nonparse even pure kanji)
 - ふった (dumped) — bare form true ambiguity with 手を振った, object-fabrication risk, skipped
 - 夜勤だった copula schedule frame uniform boundary
+
+
+## wave-91 (patch-wave91) — schedule/money/pets/school + printer-pudding II corruption (~50 keys)
+
+Positive:
+- **printer-pudding class II severe corruption repair**: ぷりんともらった→プリンともらった (school handout corrupted to pudding cross-word) — bare ぷりん→プリン conversion fires inside ぷりんと+verb. Corruption-repair keys for もらった/出した/書いた/渡した/忘れた chain. Genuine pudding ぷりん食べた unaffected (verified)
+- schedule: 約束を忘れた/破った/キャンセル、予約を入れた、アポを取った、予定が決まった、スケジュールを入れた/確認した、リマインド/リマインダー
+- money: ATMに行った、引き落としがあった (experiential paraphrase for passive された)、引き落ちた、サブスクを払った
+- pets: 鳥/オウム/フェレット/チンチラ/ハリネズミを飼った (pet-purchase 飼った doctrine consistent), 餌屋行った、トリミング、ボールを投げた
+- school: 日直だった、授業で寝た、放課後に遊んだ、部活を休んだ
+- beauty: ヘアセット/ネイルを落とした/化粧を落とした
+- photo-comm: セルフィーを撮った/インカメで撮った/直電した
+- emotion: ショックを受けた/ガビーンだった
+- leisure: 登山に行った、ととのった (sauna — pre-existing)
+
+Honest negative/boundary:
+- お手させた/お座りさせた/待てさせた causative uniform boundary — fixture guard (game1854t_g2)
+- シャンプーしてもらった benefactive boundary、ペットホテルに預けた uniform nonparse
+- mimetic negative-emotion lexicon gaps (ビビった/ゾッとした/いじけた/うなだれた等12語) — uniform boundary, conversion層では対処不可のlexicon-level gap

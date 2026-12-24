@@ -19329,3 +19329,43 @@ Validation bools progression expected ~1218+.
 - conversion-asymmetry cosmetic noted (not fixed): しお胡椒 mixed-script surface parses but echoes mixed — honest, marginal.
 - intermediate-form keying requirement: generic conversions fire first, so keys need `{hh-agent}{kanji-verb}` variants — 4-variant coverage pattern established for person keys.
 - **REGRESSION caught by fixture**: wave-81's broad pattern-removal of 犬/猫 keys collaterally deleted wave-67's 犬/猫が死んだ・逃げた keys — pet frames DO support death/escape intransitives (my probe scope 笑/泣/寝/起/歩/話/喜 was too narrow to conclude "uniform"). Keys restored pre-commit; game1852e fixture catches this class. Lesson: pattern-based bulk removal must cross-check existing fixtures, not just the keys added in the same wave.
+
+
+## Wave-82/83: 生活coverage残余closure（eldercare/family/reading/music/beauty/mimetic batch）(2025-12-25)
+
+wave-81（passive-agent restoration + person+intransitive）の後、coverage probes（foods 20/20, items 16/20, places 14/20）で残存したgapの系統closureと、生活ドメイン深掘りscanを実施。
+
+### 開通領域
+
+- **eldercare vein**: じいじ/ばあば（childspeak conversions経由の祖父/祖母）、介護/ヘルパー/ケアマネ/お見舞い
+- **family-events**: 夫/妻+疲れていた/帰った、結婚を祝った、誕生会、お七夜、お宮参り、七五三
+- **office-detail**: 会議に出た、留守電（corruption-repair経由）
+- **weather-jan**: 雪上がった、雪が重かった、雪で学校・会社休み、霧、三日月
+- **shopping-detail**: スタンプ、食券、返品、バーゲン
+- **reading/media-emotion**: 全巻/新刊/続刊を読んだ、エンディングに泣いた、映画・ドラマに感動した
+- **music**: 楽器Xを始めた×8、バンドを組んだ、チケット売り切れた、生の音
+- **appliances**: 乾燥機、ハンディ掃除機、ルンバ、コテ、髭剃り
+- **slang**: むっちゃ面白かった/めっちゃ楽しかった
+- **garden/beauty/warmth**: 庭を掃いた/草を取った、香水/ネイル/口紅/ヘアピン、線香花火/ヒンヤリ/膝掛け
+- **mimetic batch×27**: ヒリヒリ〜ドタバタ（katakana mimetic parse asymmetry活用）
+- **coverage residuals**: 定規/財布/たわし/マイクロファイバーを買った、消防署/旅館/民宿/カメラ屋に行った
+- **declutter/digital-subs**: 雑巾で拭いた、ダスターを使った、古着を送った、中古売買、サブスク解約、アンインストール、小説買った
+- **misc**: 落とし物が出てきた、飲みに行って帰った、寝られた→寝れた（ra-nuki口語potential orthography）
+
+### 正直記録（negative results / uniform boundaries）
+
+- **adverb-scope frames uniform boundary**: やっと終わった/なかなか終わらなかった/すっかり忘れた等の副詞+動詞scope chainsは両script uniform nonparse——conversion領域外のdeep design boundaryとしてdocumented
+- **mimetic+痛かった chains**: ヒリヒリ痛かった型はuniform nonparse（mimetic単体は全開通するがchainは設計境界）
+- **passive lexicon gaps**: 撫でられた/引っかかれたはpassive動詞lexicon自体のgap——uniform boundary
+- **ゆきでがっこうやすみ double-だった bug**: 自分のkeyが入力の末尾だったに重複append——fixture batch-verifyがpre-commit検出、trailing-variant keys分離で修正。「key targetがinput suffixと重複する二重化」はduplication-repair subclassの逆方向として教訓化
+- **しょくせん typo input**: 食券の読みはしょっけん——fixture検証がinput typoを検出（test hygiene）
+
+### 性能注記
+
+canonicalize median 0.75-0.9ms（keys ~800+、線形replace chainのためkey数に比例）、parse+canon 3.4-4.5ms。CPU interactive useでは依然実用的だが、key層の更なる増大に備えてprefix-indexed dispatch等の最適化は将来課題として記録。
+
+### 測定
+
+- full-day composite（朝〜夜の一日series 40入力）: 36/40（misses全て挨拶/未来形/副詞chainのnon-event/uniform boundary）
+- multi-conversion stress（companion+passive+te-chain混合30入力）: 27/30（misses全てuniform lexicon boundary）
+- validation bools: 1224 → 1225以降（game1854h追加）

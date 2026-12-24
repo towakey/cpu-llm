@@ -20050,3 +20050,23 @@ inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾�
 ### 深飽和確認(honest negative)
 - pet-training(おすわり教えた/ふせ教えた/まて教えた)・plant-harvest(トマト/きゅうり/ナス/レモン取れた)・育てた・刈り込んだ・なついた——**全てkanji入力でもnonparse**のuniform design boundary。resultative-intransitive(X取れた)とbare-transitive育てたはparser-level deep arc
 - relationship-detail 18/20・nightlife 16/20高coverage——残余は全てuniform boundary(奢った/潰れた/プロポーズされた passive/振った)
+
+
+## wave-123: anime/sns/finance/insurance/home-electronics/transport/office keys (22 rows)
+
+### 収穫
+- anime: 原作読んだ/新期アニメ始まった(axis-5 intermediate しんきアニメはじまった)/ステージ見た/マガジン読んだ
+- sns: フォロワー減った/トレンド入りした/プロフィール変えた
+- finance/insurance: 債券買った/癌保険入った(axis-5 がんほけん入った)/積立始めた/投資信託買った/りそな・ゆうちょ・ATM使った
+- home-electronics: アレクサ使った/アップルTV。sports: シャトル打った
+- transport: 新幹線使った(axis-5 新幹線つかった)/クルーズ行った。office: スプレッドシート/zoom使った/リモート会議(axis-5 りもーと会議)
+
+### doctrine・正直記録
+- **ロッカー入れた inversion-risk skip**: bare parseは「ロッカーを入れた」(locker自体を入れる)にinversionし、に-formはobjectless fragmentary——honest-None優先
+- **ものでーる mis-transliteration skip**: モノレールの音写し変異はnarrowing相当
+- emotion-event vein深uniform boundary確定: 泣くほど笑った/ノスタルジー感じた/びびった/めいった/はっとした——全てkanji-nonparse(感情nuance frame)
+- Xにした change-frame(ミュートにした/カメラオンにした)uniform boundary
+- 儲かった bare-intransitive nonparse。season-event vein 18/20高飽和
+
+### ふろ→風呂 cross-fire systematic audit
+全ふろ含有語probe: legit用途(ふろはいった→風呂入った/ふろしき→風呂敷/ふろわいた→風呂が沸いた)は正しく変換。ふろんとは長key保護で正しくフロント化。corruptionは**ふろ+loanword mixture**(フロス/フローズン/フロスター)に集中——デンタルフロス(wave-120)・デフロスター(wave-123)をrepair、フローズンはmarginal frequency記録のみ。honest風呂用途とloanword読みの共存は構造的に不可能でper-word repair必須という制約を再確認

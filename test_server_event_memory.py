@@ -43470,6 +43470,49 @@ game1854zy_wave122_ok = (game1854zy_bad == 0
 print("game1854zy_wave122_ok:", game1854zy_wave122_ok, "(27 rows, bad=", game1854zy_bad, ")")
 assert game1854zy_wave122_ok
 
+# game1854zz: wave-123 anime/sns/finance/insurance/home-electronics/transport/office keys (patch1860 wave-123) — ふろ→風呂 cross-fire class systematic repair (デフロスター — audit shows ふろ+loanword mixtures corrupt while legit 風呂 uses work; ふろんと protected but フロス/フローズン/フロスター corrupt) + axis-5 intermediates + inversion-risk ロッカー入れた honest-None skip
+game1854zz_cases = [
+    ("きのうげんさくよんだ", "昨日原作を読んだ"),
+    ("きのうしんきあにめはじまった", "昨日新期アニメが始まった"),
+    ("きのうすてーじみた", "昨日ステージを見た"),
+    ("きのうまがじんよんだ", "昨日マガジンを読んだ"),
+    ("きのうフォロワーへった", "昨日フォロワーが減った"),
+    ("きのうとれんどいりした", "昨日トレンド入りした"),
+    ("きのうぷろふぃーるかえた", "昨日プロフィールを変えた"),
+    ("きのうさいけんかった", "昨日債券を買った"),
+    ("きのうがんほけんはいった", "昨日癌保険に入った"),
+    ("きのうつみたてはじめた", "昨日積立を始めた"),
+    ("きのうとうししんたくかった", "昨日投資信託を買った"),
+    ("きのうりそなつかった", "昨日りそなを使った"),
+    ("きのうゆうちょつかった", "昨日ゆうちょを使った"),
+    ("きのうATMつかった", "昨日ATMを使った"),
+    ("きのうアレクサつかった", "昨日アレクサを使った"),
+    ("きのうあっぷるてぃーびーみた", "昨日アップルティービーを見た"),
+    ("きのうしゃとるうった", "昨日シャトルを打った"),
+    ("きのうしんかんせんつかった", "昨日新幹線を使った"),
+    ("きのうくるーずいった", "昨日クルーズに行った"),
+    ("きのうすぷれっどしーとつかった", "昨日スプレッドシートを使った"),
+    ("きのうぜーむつかった", "昨日zoomを使った"),
+    ("きのうりもーとかいぎした", "昨日リモート会議した"),
+    ("きのうでふろすたーつけた", "昨日デフロスターをつけた"),
+    ("きのうとんぼとった", "昨日とんぼを取った"),
+]
+game1854zz_bad = 0
+for inp, want in game1854zz_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zz mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zz_bad += 1
+g1zz = srv.parse_event_write("昨日怒った")
+g2zz = srv.parse_event_write("昨日おこった")
+g3zz = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zz = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zz = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zz_wave123_ok = (game1854zz_bad == 0
+    and g1zz is not None and g2zz is None and g3zz and g4zz and g5zz)
+print("game1854zz_wave123_ok:", game1854zz_wave123_ok, "(24 rows, bad=", game1854zz_bad, ")")
+assert game1854zz_wave123_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

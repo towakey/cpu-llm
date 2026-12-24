@@ -30053,6 +30053,28 @@ game1850o_guard_kusa = "借り" not in srv.canonicalize_hh_event_input("きの�
 game1850o_ok = all(game1850o_checks) and game1850o_guard_okashi and game1850o_guard_kusa
 print("game1850o_wave40_ok:", game1850o_ok)
 
+# game1850p: wave-41 — booking/family visitors/pests/greetings/medical/nita/venues/household/work keys
+game1850p_inputs = [
+    "きのうよやくとった", "きのうびょういんよやくとった", "きのうくろまめにた", "きのうおめでとういった",
+    "きのうことよろいった", "きのうあけおめいった", "きのうおきゃくきた", "きのうまごきた",
+    "きのうそぼきた", "きのうそふきた", "きのういとこきた", "きのうおいっこきた",
+    "きのうめいっこきた", "きのうおにいちゃんきた", "きのうともだちあそびきた", "きのうかぞくあそびきた",
+    "きのうしんせききた", "きのうてふってわかれた", "きのうかるたした", "きのうカジノいった",
+    "きのうダーツした", "きのうビリヤードした", "きのうせんとういった", "きのうがんばんよくいった",
+    "きのうぱわーすぽっといった", "きのうこうげいかんいった", "きのうえきでんはしった",
+    "きのうふとんかえた", "きのうシーツあらった", "きのうタオルかった", "きのうカーテンかった",
+    "きのうラグしいた", "きのうじゅうたんしいた", "きのうしねまいった", "きのうらいぶはうすいった",
+    "きのうせみなーいった", "きのうこうざいった", "きのうさどうけいこいった", "きのうちけっともらった",
+    "きのうもんげんおくれた", "きのうしゅっちょうかえった", "きのうほんしゃいった",
+    "きのうけいやくかわした", "きのうきゅうけいとった", "きのうおひるやすみねた", "きのうしめきりおわった",
+    "きのうふぉんとかえた", "きのうかべがみかえた", "きのうすくしょとった", "きのうめもとった",
+    "きのうかんじおぼえた", "きのうたんごおぼえた", "きのうえいたんごおぼえた", "きのうかれんだーいれた",
+]
+game1850p_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850p_inputs]
+game1850p_guard_kimono = "着物を着た" in srv.canonicalize_hh_event_input("きのうきものきた")
+game1850p_ok = all(game1850p_checks) and game1850p_guard_kimono
+print("game1850p_wave41_ok:", game1850p_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

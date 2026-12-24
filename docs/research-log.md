@@ -18707,3 +18707,24 @@ te-causal chains partially openable: いそがしくてめしぬいた→忙し�
 
 ### Uniform boundaries documented (honest skips)
 てもらった forms mostly uniform (奢ってもらった/紹介してもらった/予約してもらった — all fail in kanji too). つまづいて転んだ/滑ってこけた/起きられなかった/冷やした/温めた/夜勤した/わすれてしまった (te-shimau) — all uniform design boundaries. ていねいにかいた — 書/描 true ambiguity, manner-keyed resolution refused as insufficient evidence.
+
+## Wave-40/41: 年末年始 seasonal saturation + venue/household/work batches
+
+### wave-40: shopping mass / kitchen / school / transit / comm keys (206 keys)
+katakana+かった mixed conversion gap closed per-noun across 30+ nouns. Semantic-flip permanent exclusions hardened: おかしかった (菓子/可笑しい true homophone — fixture guard game1850o), bare にくかった (いい肉買った VERIFIED parses — write-ack lying risk, permanent rejection), bare かりた (草刈り collision). Cross-boundary systematic: Xにくかった evaluative forms corrupted by にく→肉 but harmless (uniform boundary in kanji too — don't-convert-toward-nonparsing doctrine).
+
+### wave-41: booking / family visitors / pests / greetings / medical / nita / venues / household / work (282 keys)
+- **Booking family**: Xとった→Xを取った collocate keys (よやく/びょういんよやく等)
+- **Family visitors Xきた**: 正月 family-visit coverage — まご/そぼ/そふ/いとこ/おいっこ/めいっこ/おにいちゃん/おねえちゃん/ともだちあそびきた/かぞくあそびきた/しんせききた/てふってわかれた 16/16. Clothing branching intact (きものきた→着物を着た fixture guard).
+- **Greeting speech acts**: おめでとういった/ことよろいった/あけおめいった→Xを言った (greetings can't be "gone to" — 言った unambiguous).
+- **nita煮る family**: くろまめにた/おぜんざいにた etc. 人参にた intermediate-form key required (にんじん→人参 fires upstream — END-PLACEMENT re-confirmed).
+- **Veins**: critter pests Xが出た/刺された 11/11, medical/salon 7/7, grooming 6/6, movement 4/4, seasonal events 5/5, winter food/drinks 30/30 FULL SATURATION.
+- **Venue destinations**: シネマ/ライブハウス/公演場/クラブ/会場/セミナー/講座/茶道稽古/華道稽古/書道稽古 with mandatory plan-form pairs.
+- **Household replacement**: Xかえた→X換えた for household items (ふとん/タオル/カーテン/こたつ布団) — 変えた kanji-target misses, 換えた parses; Xしいた laying (ラグ/カーペット/絨毯).
+- **Digital/work**: フォント/壁紙/ロック画面/アイコン変えた, スクショ/スクリーンショット撮った, メモ取った, カレンダー入れた, 音読み/訓読み/漢字/単語/英単語を覚えた, 門限遅れた, 出張帰った, 本社に行った, 契約交わした, 休憩取った, お昼休みに寝た, 締め切り終わった.
+
+### Year-end seasonal simulation 40/40 effective coverage
+christmas/year-end/osechi/正月/1月4-7 realistic inputs all parse (36/40→40/40 after くろまめにた/おめでとういった additions).
+
+### Honest record: validation noise inputs rejected correctly
+じゅんしゅいった/ほんばこいった/しゃちょうこうべふれた etc are nonsense inputs — correctly returning None (truthful rejection). 締め切り延びた uniform boundary (fails in kanji too).

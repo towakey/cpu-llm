@@ -30908,6 +30908,43 @@ game1852h_ok = game1852h_ok and game1852h_g1 and game1852h_g2 and game1852h_g3 a
 assert isinstance(game1852h_ok, bool)
 print("game1852h_wave68_ok:", game1852h_ok)
 
+# game1852k: wave-69 community/lost-item/otaku/household/meeting keys
+for _inp, _expect in [
+    ("きのうぱすぽーとおとした", "昨日パスポートを落とした"),
+    ("きのうめんきょおとした", "昨日免許を落とした"),
+    ("きのうていきおとした", "昨日定期を落とした"),
+    ("きのうちょうないかいいった", "昨日町内会に行った"),
+    ("きのうちょうなんかいいった", "昨日町内会に行った"),
+    ("きのうじちかいいった", "昨日自治会に行った"),
+    ("きのうおはかまいりした", "昨日お墓参りした"),
+    ("きのうおつとめした", "昨日お勤めした"),
+    ("きのうあくすたかった", "昨日アクスタを買った"),
+    ("きのうかんばっちかった", "昨日缶バッジを買った"),
+    ("きのうちぇきとった", "昨日チェキを撮った"),
+    ("きのうくりーにんぐとりいった", "昨日クリーニングを取りに行った"),
+    ("きのうせんたくやいった", "昨日洗濯屋に行った"),
+    ("きのうかんきせんそうじした", "昨日換気扇掃除した"),
+    ("きのうともだちあった", "昨日友達に会った"),
+    ("きのうかのじょあった", "昨日彼女に会った"),
+    ("きのうかれしあった", "昨日彼氏に会った"),
+    ("きのうははあった", "昨日母に会った"),
+    ("きのうちちあった", "昨日父に会った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852k fail:", _inp, "->", _r)
+        game1852k_ok = False
+        break
+else:
+    game1852k_ok = True
+# truthfulness guards: explicit-が existential must NOT convert, bare forms honest
+game1852k_g1 = "友達があった" in srv.canonicalize_hh_event_input("きのうともだちがあった")
+game1852k_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおとした")) is None
+game1852k_g3 = "何回" in srv.canonicalize_hh_event_input("きのうなんかいいった")
+game1852k_ok = game1852k_ok and game1852k_g1 and game1852k_g2 and game1852k_g3
+assert isinstance(game1852k_ok, bool)
+print("game1852k_wave69_ok:", game1852k_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

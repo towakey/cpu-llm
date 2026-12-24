@@ -19076,3 +19076,14 @@ Truthful-echo audit 10/10. Scan saturation absolute: medical-detail 18/20, music
 **Pin re-confirmation**: こうえんいった correctly stays honest — 公園/講演/後援 triple homophone. Also confirmed pinned eval-adjective family (なつかしかった) and Xすごした spent-time frame as uniform boundaries.
 
 Vein hit-rate summary this wave: seasonal-events 13/20 (misses mostly uniform), travel 13/20→18/20 post-keys, fashion 19/25, cooking 19/20, education 13/20. The conversion-fixable residue converges to zero; remaining misses dominated by bare-transitive/bare-intransitive uniform boundaries and benefactive chains.
+
+
+## wave-69: particle-less meeting corruption + community/household keys (2026-12-24)
+
+37 keys — largest late-stage batch. Principal find: **particle-less meeting corruption** — 友達あった (particle-dropping casual Japanese, extremely common in diary register) parsed as existential 友達があった — write-ack lying class, uniform across scripts (pure kanji input affected identically). Fix via person-noun keyed conversion (友達/彼女/彼氏/母/父+あった→Xに会った) — same doctrine as destination-keyed いった homophone resolution: the person-noun collocation makes the meeting reading dominant; explicit が-marked existential inputs are untouched (guard fixture game1852k_g1 pins 友達があった non-conversion).
+
+Also: community (町内会/自治会に行った/お墓参り/お勤め — plus ちょうなんかい misreading repair for the なんかい→何回 conversion collision), lost-item family extension (パスポート/免許/定期を落とした), otaku-economy (アクスタ/缶バッジ/チェキ/クッション), household (クリーニングを取りに行った/洗濯屋/換気扇掃除).
+
+**hh-residue echo audit**: 16/20 clean canonical surfaces; of the 4 flagged, 2 false-positive (かっこいい/おしゃれ are naturally hh orthography), 1 acceptable casual (さぼった), 1 led to the meeting-corruption find above. Audit methodology validated as corruption-discovery tool.
+
+Emotion-nuance vein (ときめいた/腹立った/励まされた/恥かしめられた) confirmed uniform boundary — all None even in pure kanji. Action-verb bare vein (ぶつかった/逃げた/捕まった/事故が起きた) same.

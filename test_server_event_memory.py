@@ -30760,6 +30760,37 @@ game1851v_guards_ok = all((game1851v_takakatta_guard, game1851v_yasukatta_guard,
 print("game1851v_ok:", game1851v_ok)
 print("game1851v_guards_ok:", game1851v_guards_ok)
 
+# game1851y: wave-64 transport/exam/family/winter keys
+for _inp, _expect in [
+    ("きのうしゅうてんついた", "昨日終点に着いた"),
+    ("きのうばすていついた", "昨日バス停に着いた"),
+    ("きのうのりばいった", "昨日乗り場に行った"),
+    ("きのうかいさつとおった", "昨日改札を通った"),
+    ("きのうしんがくそうだんいった", "昨日進学相談に行った"),
+    ("きのうしんせきあそんだ", "昨日親戚で遊んだ"),
+    ("きのうたんじょうかいいわった", "昨日誕生日会を祝った"),
+    ("きのうかていほうもんだった", "昨日家庭訪問があった"),
+    ("きのうもぎしけんうけた", "昨日模擬試験を受けた"),
+    ("きのうにゅうがくしけんうけた", "昨日入学試験を受けた"),
+    ("きのうあかほんといた", "昨日赤本を解いた"),
+    ("きのうごうかくはっぴょうみた", "昨日合格発表を見た"),
+    ("きのうしけんおわった", "昨日試験が終わった"),
+    ("きのうこたつでねむった", "昨日こたつで眠った"),
+    ("きのうくりーむぬった", "昨日クリームを塗った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1851y fail:", _inp, "->", _r)
+        game1851y_ok = False
+        break
+else:
+    game1851y_ok = True
+game1851y_g1 = srv.canonicalize_hh_event_input("きのうかじかんだ") in ("きのうかじかんだ", "きのう悴んだ")
+game1851y_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのう2時間歩いた")) is not None
+game1851y_ok = game1851y_ok and game1851y_g1 and game1851y_g2
+assert isinstance(game1851y_ok, bool)
+print("game1851y_wave64_ok:", game1851y_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

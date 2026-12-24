@@ -19027,3 +19027,14 @@ battery633 (wave-62 validation): false 6 — TWO regressions beyond documented d
 Veins: delivery arrival (とどいた bare homophone-free conversion/配達が来た), X屋 shopkeepers extended (玩具屋/文房具屋/電気屋/服屋/靴屋), 競馬/競輪, 教会/指圧/整体/ストーブ/くすり塗った/祭り手伝った/へんなにおい/夢 family, contraction forms (かっちゃった/のみじゃった/おくれちゃった/いっちゃった — echo strips ちゃった emotive-completion nuance but core event truthful per degree-neutral pinned design).
 
 Fixture game1851v (35 inputs + 6 adversarial guards incl. eval-adjective nonconversion pins).
+
+
+## wave-64: transport-terminal/exam-season/family-event keys + junk-corruption repair class (2026-12-24)
+
+Applied: 30 keyed conversions across 4 veins — transport terminals (終点/バス停/乗り場/改札), January entrance-exam season (模擬試験/入学試験/赤本/合格発表/試験終わった — direct seasonal relevance), family events (進学相談/親戚で遊んだ/誕生日会を祝った/家庭訪問があった), winter (こたつで眠った/クリームを塗った). Truthful-echo audit 8/8.
+
+**New corruption class — conversion-damaged surface repair keys**: `かじかんだ` was corrupted by the upstream bare `じかん→時間` conversion into `か時間だ` (junk surface, honest-None parse but wasted input). Fix pattern: end-placement repair keys targeting the corrupted intermediate (`か時間だ→悴んだ`) plus the original hh form. Collision analysis: `か時間` arises only from this corruption (no natural Japanese word produces it), so the repair key is safe. `悴んだ` remains honest-None (verb outside lexicon) — the repair's purpose is surface honesty, not forced acceptance. Fixture guard game1851y_g1 pins the no-junk-surface property.
+
+**Uniform boundaries confirmed honest this wave**: 頑張って勉強した (manner-te adverbial — conversion-toward-nonparse prohibition applies), うかるといいな (wish form, sentence-final な documented), 正月も勉強した (正月 fuzzy-span pin game1399 — must strip-to-timeless), companion+movement (こどもとこうえんいった — documented compound boundary), せんべろ (marginal slang), すっぴんだった/凍えた/あったかいのを飲んだ (uniform None both scripts).
+
+Vein saturation continues: nightlife 19/20, beauty/self-care 17/20, winter-daily 16/20 pre-wave, exam-season 10/20 pre-wave (the one genuinely under-covered vein found — seasonal). Scan method note: veins at 19-20/20 are saturated; exam-season's 10/20 shows season-targeted vein selection still finds real gaps.

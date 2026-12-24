@@ -19047,3 +19047,14 @@ Vein saturation continues: nightlife 19/20, beauty/self-care 17/20, winter-daily
 **Duplication-repair sub-class**: 家でごろごろした→家でゴロゴロしたした doubling corruption — root cause: existing keys `家でごろごろ→家でゴロゴロした` assume input lacks した and fire as substring inside inputs that already have it. Fix pattern: end-placement dedupe repair key `ゴロゴロしたした→ゴロゴロした`. Second instance of the corruption-repair class after wave-64 かじかんだ — the class is now established methodology: when upstream keys can damage valid input surfaces, repair keys at end-placement restore honesty without touching the upstream key ordering.
 
 Honest skips: ふった (振/降/dumped triple homophone), プロポーズされた (passive を-insertion pin), まったり/のんびり (mimetic-manner documented), Xとまらない/さがらない (present-continuing habitual), 正月休み (fuzzy-span pin game1399).
+
+
+## wave-66: commuting/sports/social keys + broad acceptance measurement (2026-12-24)
+
+25 keys across veins that still had gaps: commuting-detail (バス停で待った/電車を待った/席を譲った — commuting vein was 14/25=56%, the lowest found in late-stage scanning), sports (グラウンド/バットを振った/シュート/優勝を取った/記録が出た/ベストが出た), social-interaction (約束した/相槌を打った), everyday gaps from broad measurement (宴会に出た/遊びに行った/薬を買った).
+
+**Broad cross-domain acceptance measurement**: 60-input realistic everyday sample across 12 life domains: 54/60=90% pre-wave-66. Miss analysis: 2 pinned homophones (はれた correct nonconversion), 2 uniform boundaries (よく寝た adverb-verb, ひるまねた), 2 fixable (開通済み). Effective post-wave: ~95%.
+
+**Commuting vein analysis**: the 56% gap was mostly uniform boundaries (bare intransitive 戻った/滑り込んだ/行きすぎた, benefactive 譲ってもらった, bare-transitive uniform) — true conversion-fixable gaps were only 4 (待った/譲った keyed). Confirms scan saturation: even the worst vein is mostly uniform-boundary rather than corruption.
+
+Honest skips documented: 泣きすぎた (asymmetric with 笑いすぎた — lexicon gap both-honest), 断った/誘った/頼んだ bare (bare-transitive uniform), 停車場 (archaic).

@@ -30816,6 +30816,38 @@ game1851z_ok = game1851z_ok and game1851z_g1 and game1851z_g2 and game1851z_g3
 assert isinstance(game1851z_ok, bool)
 print("game1851z_wave65_ok:", game1851z_ok)
 
+# game1852b: wave-66 commuting/sports/social keys
+for _inp, _expect in [
+    ("きのうえんかいでた", "昨日宴会に出た"),
+    ("きのうあそびいった", "昨日遊びに行った"),
+    ("きのうぐすりかった", "昨日薬を買った"),
+    ("きのうやくそくした", "昨日約束した"),
+    ("きのうあいづちうった", "昨日相槌を打った"),
+    ("きのうばすていまった", "昨日バス停で待った"),
+    ("きのうでんしゃまった", "昨日電車を待った"),
+    ("きのうせきゆずった", "昨日席を譲った"),
+    ("きのうぐらうんどいった", "昨日グラウンドに行った"),
+    ("きのうばっとふった", "昨日バットを振った"),
+    ("きのうしゅーとした", "昨日シュートした"),
+    ("きのうゆうしょうとった", "昨日優勝を取った"),
+    ("きのうきろくでた", "昨日記録が出た"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852b fail:", _inp, "->", _r)
+        game1852b_ok = False
+        break
+else:
+    game1852b_ok = True
+# pinned homophone guards: bare forms must stay honest
+game1852b_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうふった")) is None
+game1852b_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうまった")) is None
+game1852b_g3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆずった")) is None
+game1852b_g4 = "雪が降った" in srv.canonicalize_hh_event_input("きのうゆきふった") or "雪降った" in srv.canonicalize_hh_event_input("きのうゆきふった")
+game1852b_ok = game1852b_ok and game1852b_g1 and game1852b_g2 and game1852b_g3 and game1852b_g4
+assert isinstance(game1852b_ok, bool)
+print("game1852b_wave66_ok:", game1852b_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

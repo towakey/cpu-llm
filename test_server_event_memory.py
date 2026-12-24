@@ -30129,6 +30129,30 @@ game1850r_guard_meshinui = "飯抜いた" in srv.canonicalize_hh_event_input("�
 game1850r_ok = all(game1850r_checks) and game1850r_guard_uniqlo and game1850r_guard_meshinui
 print("game1850r_wave43_ok:", game1850r_ok)
 
+# game1850s: wave-44 — fishing/outdoor/crafts/vehicles/weather/lost-found/household-emergency/nenga keys
+game1850s_inputs = [
+    "きのうやくばいった", "きのうまちやくばいった", "きのうねんきんしょいった", "きのうねんきんてつづきした",
+    "きのうほけんてつづきした", "きのうぜいむしょいった", "きのうふるさとのうぜいした", "きのうしょるいとどけた",
+    "きのうみるくつくった", "きのうりにゅうしょくあげた", "きのうあかちゃんあやした", "きのうほいくえんつれていった",
+    "きのうようちえんつれていった", "きのうぐらんぴんぐいった", "きのうふぁみきゃんいった", "きのうオートキャンプじょういった",
+    "きのうかわらいった", "きのうかいすいよくいった", "きのううみづりいった", "きのうかわづりいった",
+    "きのうさかなつった", "きのうあじつった", "きのうさばつった", "きのうたいつった", "きのうぶりつった",
+    "きのうつけものつけた", "きのうおだしとった", "きのうにんてんどうすいっちした", "きのうすぷらとぅーんした",
+    "きのうばろらんとした", "きのうちゅうこしゃかった", "きのうすくーたーかった", "きのうタイヤかった",
+    "きのうすたっどれすかった", "きのうカーナビかった", "きのうドラレコかった", "きのううぉっしゃーえきいれた",
+    "きのうかすみでた", "きのうゆきやんだ", "きのうみずたまりこおった", "きのうゆきすべった",
+    "きのうひざすりむいた", "きのうひじすりむいた", "きのうつきあいはじめた", "きのうよりをもどした",
+    "きのうはなたばかった", "きのうぶーけかった", "きのうたねうえた", "きのうきうえた",
+    "きのうくさむしった", "きのうじゃりしいた", "きのうひりょうまいた", "きのうやまさいとった",
+    "きのうてぶくろあんだ", "きのうぶれすれっとつくった", "きのうさいふとどけた", "きのうおとしものみつけた",
+    "きのうさいふひろった", "きのうこうばんいった", "きのうかんばんみまちがえた", "きのうすいどうかんこわれた",
+    "きのうぱいぷつまった", "きのうはいすいこうつまった", "きのうシンクつまった", "きのうじしんでものおちた",
+    "きのうごううふった", "きのうねんがじょうもらった", "きのうはつひのででおきた", "きのうおしょうがつたのしんだ",
+]
+game1850s_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850s_inputs]
+game1850s_ok = all(game1850s_checks)
+print("game1850s_wave44_ok:", game1850s_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

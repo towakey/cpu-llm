@@ -20032,3 +20032,21 @@ inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾�
 - newyear-detail 14/15, winter-life 13/15, cleaning-detail 15/15, work-detail2 14/15, shopping-detail2 17/20, health-detail2 15/20
 - weather/emotion detail残余は全てbare intransitive/state-eval uniform boundary(溶けた/凍った/蒸し暑かった/ぞっとした等kanji-nonparse一様確認)
 - negative-potential pin1021 pinned scope再確認(おきれなかった/きこえなかった)
+
+
+## wave-122: gaming/beauty/job-change/baby/pet/exam-season/kimono keys (24 rows)
+
+### 収穫
+- gaming: ガチャ死んだ/トロフィーゲット/ランク下がった/イベント始まった/ジャンル変えた
+- beauty: マスカラ/チーク/ファンデ/おしろい塗った——**を-insertion collocate keysでaxis-5 intermediate設計**(X塗った→Xを塗った、upstream ぬった→塗った先発火のためdirect keyはdead)。既存リップを塗ったpin precedent準拠。全部落としたも
+- job-change: 内定取った/内定断った/やめる決めた。baby: おしり拭いた/歩き始めた/言葉話した。pet: トイレ覚えた
+- **exam-season(共通テスト1/17直撃)**: 願書出した/入学金払った(axis-5 intermediate にゅうがくきん払った)
+- kimono-culture: 足袋履いた/襦袢着た/茶会行った/華道を習った(を-insertion)
+
+### corruption-repair
+- **新書くばいった**: しょく→書くconversionがしんしょくば(新職場)内部でcross-fire——意味破壊severe。repair intermediateで根治
+- cosmetic documented: きつけしてもらった→きつ消してもらった(け→消 cross-fire)——benefactive boundaryで不parseのためrepair価値なし、記録のみ
+
+### 深飽和確認(honest negative)
+- pet-training(おすわり教えた/ふせ教えた/まて教えた)・plant-harvest(トマト/きゅうり/ナス/レモン取れた)・育てた・刈り込んだ・なついた——**全てkanji入力でもnonparse**のuniform design boundary。resultative-intransitive(X取れた)とbare-transitive育てたはparser-level deep arc
+- relationship-detail 18/20・nightlife 16/20高coverage——残余は全てuniform boundary(奢った/潰れた/プロポーズされた passive/振った)

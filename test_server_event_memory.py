@@ -43424,6 +43424,52 @@ game1854zx_wave121_ok = (game1854zx_bad == 0
 print("game1854zx_wave121_ok:", game1854zx_wave121_ok, "(22 rows, bad=", game1854zx_bad, ")")
 assert game1854zx_wave121_ok
 
+# game1854zy: wave-122 gaming/beauty/job-change/baby/pet/exam-season/kimono/medical keys (patch1860 wave-122) — を-insertion collocate beauty keys (axis-5 X塗った→Xを塗った) + corruption-repair 新書くばいった + exam-season 願書/入学金 (共通テスト直撃) + deep saturation confirmed: pet-training/plant-harvest/育てた/取れた kanji-nonparse uniform boundary
+game1854zy_cases = [
+    ("きのうがちゃしんだ", "昨日ガチャが死んだ"),
+    ("きのうとろふぃーげっとした", "昨日トロフィーゲットした"),
+    ("きのうランクさがった", "昨日ランクが下がった"),
+    ("きのうイベントはじまった", "昨日イベントが始まった"),
+    ("きのうじゃんるかえた", "昨日ジャンルを変えた"),
+    ("きのうマスカラぬった", "昨日マスカラを塗った"),
+    ("きのうチークぬった", "昨日チークを塗った"),
+    ("きのうファンデぬった", "昨日ファンデを塗った"),
+    ("きのうおしろいぬった", "昨日おしろいを塗った"),
+    ("きのうぜんぶおとした", "昨日全部を落とした"),
+    ("きのうないていとった", "昨日内定を取った"),
+    ("きのうないていことわった", "昨日内定を断った"),
+    ("きのうやめるきめた", "昨日やめるを決めた"),
+    ("きのうしんしょくばいった", "昨日新職場に行った"),
+    ("きのうおしりふいた", "昨日おしりを拭いた"),
+    ("きのうあるきはじめた", "昨日歩きを始めた"),
+    ("きのうことばはなした", "昨日言葉話した"),
+    ("きのうトイレおぼえた", "昨日トイレを覚えた"),
+    ("きのうがんしょだした", "昨日願書を出した"),
+    ("きのうにゅうがくきんはらった", "昨日入学金を払った"),
+    ("きのうたびはいた", "昨日足袋を履いた"),
+    ("きのうじゅばんきた", "昨日襦袢を着た"),
+    ("きのうちゃかいいった", "昨日茶会に行った"),
+    ("きのうかどうならった", "昨日華道を習った"),
+    ("きのうがんけんさうけた", "昨日癌検査を受けた"),
+    ("きのうきょうせいはじめた", "昨日矯正を始めた"),
+    ("きのうアレルギーでた", "昨日アレルギーが出た"),
+]
+game1854zy_bad = 0
+for inp, want in game1854zy_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zy mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zy_bad += 1
+g1zy = srv.parse_event_write("昨日怒った")
+g2zy = srv.parse_event_write("昨日おこった")
+g3zy = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zy = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zy = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zy_wave122_ok = (game1854zy_bad == 0
+    and g1zy is not None and g2zy is None and g3zy and g4zy and g5zy)
+print("game1854zy_wave122_ok:", game1854zy_wave122_ok, "(27 rows, bad=", game1854zy_bad, ")")
+assert game1854zy_wave122_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

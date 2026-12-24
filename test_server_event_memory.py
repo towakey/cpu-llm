@@ -43513,6 +43513,42 @@ game1854zz_wave123_ok = (game1854zz_bad == 0
 print("game1854zz_wave123_ok:", game1854zz_wave123_ok, "(24 rows, bad=", game1854zz_bad, ")")
 assert game1854zz_wave123_ok
 
+# game1854zza: wave-124 life-event/digital/leisure/fashion/accessory/cooking keys (patch1860 wave-124) — corruption-repair きーほるダーツけた (ダーツ cross-fire inside ホルダー) + axis-5 intermediates (時計はめた/すてーき焼いた mixing-rejection) + documented: bare-object+投げた/当てた/外れた uniform boundary
+game1854zza_cases = [
+    ("きのうじんせいかえた", "昨日人生を変えた"),
+    ("きのうマイナンバーとった", "昨日マイナンバーを取った"),
+    ("きのうしょうめいしょとった", "昨日証明書を取った"),
+    ("きのうぱすこんつかった", "昨日パソコンを使った"),
+    ("きのうがたーおちた", "昨日ガターが落ちた"),
+    ("きのうはっととりっくした", "昨日ハットトリックした"),
+    ("きのうとけいはめた", "昨日時計をはめた"),
+    ("きのうゆびわはめた", "昨日指輪をはめた"),
+    ("きのうぶれすれっとつけた", "昨日ブレスレットをつけた"),
+    ("きのうあんくれっとつけた", "昨日アンクレットをつけた"),
+    ("きのうきーほるだーつけた", "昨日キーホルダーをつけた"),
+    ("きのうちゃっくあげた", "昨日チャックをあげた"),
+    ("きのうすらっくすはいた", "昨日スラックスを履いた"),
+    ("きのうすてーきやいた", "昨日ステーキを焼いた"),
+    ("きのうたるとやいた", "昨日タルトを焼いた"),
+    ("きのうばうむくーへんつくった", "昨日バウムクーヘンを作った"),
+    ("きのうばけっとやいた", "昨日バゲットを焼いた"),
+]
+game1854zza_bad = 0
+for inp, want in game1854zza_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zza mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zza_bad += 1
+g1zza = srv.parse_event_write("昨日怒った")
+g2zza = srv.parse_event_write("昨日おこった")
+g3zza = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zza = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zza = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zza_wave124_ok = (game1854zza_bad == 0
+    and g1zza is not None and g2zza is None and g3zza and g4zza and g5zza)
+print("game1854zza_wave124_ok:", game1854zza_wave124_ok, "(17 rows, bad=", game1854zza_bad, ")")
+assert game1854zza_wave124_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

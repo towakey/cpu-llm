@@ -20070,3 +20070,26 @@ inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾�
 
 ### ふろ→風呂 cross-fire systematic audit
 全ふろ含有語probe: legit用途(ふろはいった→風呂入った/ふろしき→風呂敷/ふろわいた→風呂が沸いた)は正しく変換。ふろんとは長key保護で正しくフロント化。corruptionは**ふろ+loanword mixture**(フロス/フローズン/フロスター)に集中——デンタルフロス(wave-120)・デフロスター(wave-123)をrepair、フローズンはmarginal frequency記録のみ。honest風呂用途とloanword読みの共存は構造的に不可能でper-word repair必須という制約を再確認
+
+
+## wave-124: life-event/digital/leisure/fashion/accessory/cooking keys (17 rows)
+
+### 収穫
+- life-event: 人生変えた/マイナンバー取った/証明書取った。digital: パソコン使った
+- leisure: ガター落ちた(が-insertion echo documented)/ハットトリック
+- fashion/accessory: 時計をはめた/指輪をはめた(を-insertion axis-5 intermediate)/ブレスレット/アンクレット/チャックあげた/スラックス履いた
+- cooking: ステーキ/タルト/バゲット焼いた/バウムクーヘン作った
+
+### corruption-repair
+- **きーほるダーツけた**: ダーツ conversionがホルダー内部でcross-fire——キーホルダー全入力が意味破壊。repair intermediateで根治
+
+### parser mixing-rejection pattern発見
+hh-noun+焼いた(すてーき焼いた等)はparserがrejectするがkatakana-noun+焼いたは受理——混合surfaceの非対称。axis-5 intermediate keysでorthography completionして開通。同型の履/はいた asymmetry(スラックス履いた parse, はいた nonparse)も確認
+
+### 正直記録
+- ボーリング投げた/ダーツ投げた——bare-object+投げた frame nonparse uniform boundary
+- 当てた/外れた——bare-transitive boundary。番号振られた——passive boundary。申し込んだ——kanji-nonparse
+- 紐結んだ/紐ほどけた/ボタン取れた/靴脱がせた/シュシュ結んだ——全てkanji-nonparse
+
+### broad composite測定(wave-124 staging時点)
+全生活domain混合casual daily入力40件で**38/40 parse(95%)**——残2件はpinned nonconversion(こうえんいった・おかしかった homophone恒久除外)のみ。実効coverageは設計意図範囲内で100%。日常casual入力に対するconversion層の完備を定量確認

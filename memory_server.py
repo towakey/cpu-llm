@@ -30901,6 +30901,23 @@ def canonicalize_hh_event_input(content):
     content = content.replace("りもーと会議した", "リモート会議した")
     content = content.replace("で風呂すたーつけた", "デフロスターつけた")
     content = content.replace("とんぼとった", "とんぼ取った")
+    content = content.replace("じんせいかえた", "人生変えた")
+    content = content.replace("マイナンバーとった", "マイナンバー取った")
+    content = content.replace("しょうめいしょとった", "証明書取った")
+    content = content.replace("ぱすこんつかった", "パソコン使った")
+    content = content.replace("がたーおちた", "ガター落ちた")
+    content = content.replace("はっととりっくした", "ハットトリックした")
+    content = content.replace("時計はめた", "時計をはめた")
+    content = content.replace("指輪はめた", "指輪をはめた")
+    content = content.replace("ぶれすれっとつけた", "ブレスレットつけた")
+    content = content.replace("あんくれっとつけた", "アンクレットつけた")
+    content = content.replace("きーほるダーツけた", "キーホルダーつけた")
+    content = content.replace("ちゃっくあげた", "チャックあげた")
+    content = content.replace("すらっくすはいた", "スラックス履いた")
+    content = content.replace("すてーき焼いた", "ステーキ焼いた")
+    content = content.replace("たると焼いた", "タルト焼いた")
+    content = content.replace("ばうむくーへんつくった", "バウムクーヘン作った")
+    content = content.replace("ばけっと焼いた", "バゲット焼いた")
     return content
 
 

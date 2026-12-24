@@ -19650,3 +19650,28 @@ Honest negative/boundary:
 - コンビニに並んだ (並ぶ uniform boundary)、返品/交換してもらった (benefactive boundary) skip
 - 熱が下がらなかった、手が悴んだ、ものすごく寒かった uniform nonparse documented
 - 引き落としできなかった pinned negative-potential kept
+
+
+## wave-96 (patch-wave96) — beauty / izakaya / transit / shopping / gaming / tv / hospital / fitness / work (~240 keys, 240 fixture rows)
+
+Positive:
+- **severe latent corruption closure (なが勝った class)**: broad sports keys にかった→に勝った/がかった→が勝った corrupt ALL ながかった inputs (long ≠ win meaning inversion) — 会議がながかった/残業がながかった全てが「勝った」化していた。corruption-repair key（なが勝った→長かった、corruption-only intermediate）で根治、sports inputs intact verified。collision enumeration 12軸目の実例
+- **はいらいトイレた corruption repair**: ハイライト入れた inputs corrupt to toilet — repair collision-safe
+- **object-anchored compound class opens**: XをV終わった/始めた parses when object-anchored（ごはんを食べ終わった/本を読み終わった/レポートを書き終わった）— documented compound-prohibition boundary partially stale、再probe訂正4件目
+- **X続けた systematic を-insertion**: activity-noun lifecycle（運動/ジム/トレーニング/筋トレ/ジョギング/ランニング/ウォーキング/散歩/ストレッチ/ヨガ/陶芸/編み物/ゲーム）— を続けた insertion uniform pattern
+- **possessive-passive を-insertion**: 注射を打たれた/血液を取られた/レントゲンを撮ってもらった — object-inserted benefactive/passive variants parse
+- beauty: 美容院、髪をくくった/ほどいた、パーマをかけてもらった、メッシュ/ハイライト、前髪、眉/ひげを整えた、ネイル
+- izakaya: 飲み会に呼ばれた/誘われた(passive-agent に-insertion doctrine)、断った、お酒を注いだ、べろべろに酔った、唐揚げを頼んだ
+- transit: 電車が遅れてた/止まってた、駅まで歩いた、改札を出た、切符、定期 — スイカ/Suica genuine homophone pinned documented
+- shopping-detail: レジ袋、エコバッグ、カート、棚を漁った、品切れ、値段を比べた/上がった/下がった/安かった
+- gaming-detail: レベル99/カンスト、アイテムを手に入れた/集めた/コンプ、ガチャが出た/当たった、SSR
+- tv: 録画に失敗した、ドラマ/アニメ/映画を見終わった — 紅白 already parses (seasonal!)
+- hospital: 病院で待った、名前を呼ばれた、受診/検査/診察が終わった、結果が出た/悪かった、異常がなかった、注射が痛かった、CT、薬局、調剤
+- work-detail: 会社を出た、早く上がった、仕事を続けた/が減った/が増えた/忙しかった/暇だった/楽だった、残業をぬけた、帰りが早かった、帰り道寄った
+
+Honest negative/boundary:
+- 奢った/メニュー悩んだ/注文が通った/料理が冷めた uniform nonparse documented
+- 残業が続いた/やりがいあった/しんどかった uniform skip
+- 売り切れてた/エコバッグ破れた uniform skip
+- 筋肉ついた uniform nonparse (筋肉痛が治った parse — asymmetry documented)
+- negative-potential pins kept throughout

@@ -30599,6 +30599,24 @@ game1851i_shinshoku_repair = srv.canonicalize_hh_event_input("きのうしんし
 game1851i_shinsho_legit = "新書買った" in srv.canonicalize_hh_event_input("きのうしんしょかった")
 print("game1851i_guards_ok:", game1851i_wh_guard and game1851i_wh_repair and game1851i_shinshoku_repair and game1851i_shinsho_legit)
 
+# game1851j: wave-58 keyed conversion batch + umai eval lexicon
+game1851j_inputs = [
+    "きのうビールうまかった", "きのうびーるうまかった", "きのうめつかれた", "きのうとえいっくべんきょうした",
+    "きのうゆうしょくたべた", "きのうとうきょうたわーいった", "きのうすかいつりーいった", "きのうしろいった",
+    "きのうおしろいった", "きのうこうえんあるいた", "きのうすたんぷあつめた", "きのうカードあつめた",
+    "きのうふぃぎゅああつめた", "きのう切手あつめた", "きのうシールあつめた", "きのうくじびきあたった",
+    "きのう宝くじあたった", "きのうビンゴあたった", "きのうふくびきあたった", "きのうぶるーれいかりた",
+    "きのうBDかりた", "きのうめーるかえさなかった", "きのうぐあいわるかった", "きのうえきまえいった",
+    "きのうかいものに行った", "きのうやまに行った", "きのうむかむかした",
+]
+game1851j_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851j_inputs)
+print("game1851j_ok:", game1851j_ok)
+game1851j_taka_guard = srv.canonicalize_hh_event_input("きのうたかかった") == "きのうたかかった"
+game1851j_yasu_guard = srv.canonicalize_hh_event_input("きのうやすかった") == "きのうやすかった"
+game1851j_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851j_shinsho_guard = "新書買った" in srv.canonicalize_hh_event_input("きのうしんしょかった")
+print("game1851j_guards_ok:", game1851j_taka_guard and game1851j_yasu_guard and game1851j_kouen_guard and game1851j_shinsho_guard)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

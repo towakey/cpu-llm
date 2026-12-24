@@ -19890,3 +19890,30 @@ wave-108/104 keysの連鎖完結で5 rowsがより良いconversionを出力す�
 ### process milestone
 
 **全10,749 fixture rows一括検証 zero mismatches** — wave-109/110/111/112の4 wave同時stagingでも axis-5 batch methodがintermediate chainを完結。validation cycleの bottleneckをprobe scan(5分)で事前検出する2段構え確立。
+
+## wave-113/114: residual vein sweep — saturation confirmed quantitatively (patch1860、2025-12-24)
+
+### scan coverage measurements
+
+- emotions+cooking-detail-2: 57/65 already parse (87.7%)
+- school-events+transport-detail-2+seasonal-january: 94/122 (77%)
+- tech/internet-detail+daily-rhythm-detail: 49/76 (64.5%)
+- housing/moving/chores-detail+shopping-detail-2: 62/81 (76.5%)
+- body/health-detail-2: 30/57 (52.6%)
+
+### wave-113 (31 rows) / wave-114 (14 rows)
+
+残存missの大部分はuniform design boundary(both scripts None)で、key化可能なものは各vein 5-15%のみ。開通: バツが悪かった/レンジでチンした(meaning-equivalent paraphrase — レンジで温めた unambiguously means microwaved)/インストール/メール多すぎ/昼寝/モーニング/夜食/昼食抜いた/ボランティア活動/成績取った/70-90点/バツ点/遅れて電車が出た/地下鉄使った/友達喧嘩/友達が減った/彼と別れた/ガラガラ/予定入れた/約束入れた + 引っ越しが決まった/片付け終わった/布団取り込んだ/プラスチック袋買った/新品買った/ブランド物買いたい + 口が乾いた/喉が腫れた/足が腫れた/吐き気が出た/汗が出た/下痢治った/食中毒治った/じんま疹治った。
+
+### uniform boundaries newly catalogued (honest-negative)
+
+- **body-part pain frames**: 腰が痛い/首が痛い/膝が痛い/背中が痛い/足がだるい — canonicalizeは名詞を正しく漢字化するがparse自体が両script None。痛み系は pinned「今日の痛み」系とは別の broad boundary
+- negative-print (プリントできなかった)、電話に出なかった、通知きた、ログインできない、座席/吊り革 frames、試験に落ちた(bare 落ちた nonparse — 受かったのみparse)、迷った、間違えて乗った/走って乗った adverb-chain、やけ食い/やけ飲み、告った/振った/プロポーズされた、尊敬された/慕われた passive-eval、アンケートに答えた、列に並んだ、うまくいった/なんとかなった、ポイントがたまった、残高足りない、リボ払いにした、お金おろせなかった(pinned negative-potential scope)、返品/交換してもらった(benefactive documented boundary)
+
+### doctrine note
+
+じんましん→湿疹への変換は意味不一致(蕁麻疹≠湿疹)で却下——正しくはじんま疹治ったへ。orthography conversionは同一語の表記のみ、近縁語への置換は narrowing violation。
+
+### process note
+
+wave-109 guard生成templateのbug(hh入力をguardに使用——pinned nonconversionと矛盾)をzk pattern(kanji直入力+ pinned None検証)に修正。guard templateのsemantics: g1 kanji怒った parse可、g2 hh おこった pinned nonconversion(None必須)、g3-5 canon検証。

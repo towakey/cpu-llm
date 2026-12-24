@@ -18860,3 +18860,23 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 - **present-tense date copula uniform boundary確認**: `あした大晦日だ`/`あした仕事納めだ` は両script全形不通 — 日付の事実陳述はイベントでない設計境界。conversion toward nonparsing禁止doctrine適用で変換しない。
 - `鉛筆で描いた` 道具 adjunct boundary、`ふくばくろ` typo variant、`くらいった` 暗 homophone — 全てhonest skip。
 - まったり/のんびり state-suru 再確認 uniform boundary (documented通り)。
+
+## wave-51 (2025-12-24, commit b3528225) — stationery-hobby/shrine/alcohol/transport-ticket/retail mass conversion
+
+### 成果
+- 156 keys committed。bools 1182 FULL GREEN (game729/734は既知date artifactのみ)。
+- battery621 (wave-50) validated: 1180 games FULL GREEN modulo同artifact、symp_zutsu true継続。
+
+### vein saturation実測
+- sports-watching 30/30完全飽和, alcohol 28/30, books/stationery-hobby 7/7, shrine/temple 7/7, transport-tickets 5/5, retail electronics 7/7, supermarket chains 5/5+, NY seasonal final 24/30→開通, winter weather 4/4
+
+### cross-boundary corruption 14-15例目closure
+- `えでぃおんいった→きの上でぃおんいった`: きのう語末う+え boundary で うえ→上 conversion発火 — repair key (上でぃおんいった→エディオン行った) で根治
+- `じょうしゃけんかった→じょう車検かった`: しゃけん→車検 conversion が乗車券内発火 — repair keyで根治。game1851c_joshaken_repair fixture化
+
+### 設計判断記録
+- **すいかかった homophone**: スイカ(西瓜)/Suica 真ambiguous — カタカナform `Suicaかった` のみ conversion。hh bare はambiguity保持でnonconvertがtruthful
+- **いくらかった**: いくら(幾ら/イクラ) ambiguous + marginal — skip
+- **からあげクン uniform boundary維持確認**: conversion keys が からあげくん食べた を破壊しないことを検証 (substring非含有)
+- 雪溶けた/三が日/元日に忙しかった/鉛筆で描いた(道具adjunct) — 全てuniform design boundary honest skip
+- お飾り飾った reduplication nonsense closure

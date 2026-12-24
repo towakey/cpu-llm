@@ -18957,3 +18957,16 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 
 **Validation**: suite 1196 bools FULL GREEN modulo game729/734. battery628 (wave-57) FULL GREEN 1194. truthful echo verification 10/10.
 
+
+## wave-59 (uncommitted→validated) — payment/person-home/casual-destination veins + game1487 coupling fix
+
+**138 keyed conversions**: payment tools (クレカ/Suica/PASMO/ICOCA/PayPay/楽天ペイ/キャッシュカード — cashless payment is daily-log staple), person-home visit Xんちいった casual form (ともだちんち/ばあばんち/じいじんち/おばんち/おじんち/いとこ — extremely common casual register), フリマ/フリーマーケット/イベント/パチンコ/スロット/ボーリング/コンパ destinations, 駄菓子屋/お菓子屋 shops, 写メ/つまんなかった contraction/学校やすんだ/校庭遊んだ/音楽勉強, Xを習った learning batch (ピアノ/水泳/そろばん/英語/ダンス/歌/書道/柔道/空手/剣道), はがき/ふくもらった receiving, 故郷/実家かえった homecoming, 雨にぬれた reverse-parity fix.
+
+**game1487 coupling regression fix (wave-56 regression detected late)**: battery627+ showed game1487_amount_genitive failing — root cause: conversion keys (`ケーキ買った→ケーキを買った`) fire inside amount-prefixed inputs BEFORE normalize_amount_object_genitive, and the inserted を blocks the genitive-の lookahead. e2e verification showed NO truthfulness break (echo `3000円ケーキを買った。` truthful, retrievable) but the surface leaked ungrammatical の-less form. Fix: normalize_amount_object_genitive applied at the top of canonicalize_hh_event_input before any conversion keys. Surface now correct (`3000円のケーキを買った。`), object extracts bare ケーキ via generic を-path — strictly better for retrieval. Fixture migrated with justification (pin migration: verified-truthful improvement).
+
+**Truthfulness boundary catches this wave**:
+- とりかった — 鳥(pet)/鶏(chicken meat) true homophone, keyed then immediately removed. Homophone pin documented.
+- いとこんちいった — keys initially targeted いとこのうちに行った which doesn't parse even in kanji (conversion-toward-nonparse prohibition). Keys removed, input stays honest-None.
+- おかしやいった — initially targeted 駄菓子屋に行った: meaning narrowing (お菓子屋 sweets shop generally ≠ 駄菓子屋 cheap-candy shop). Retargeted to お菓子屋に行った.
+
+**Validation**: suite ~1196+ bools; fixture game1851k 33 inputs + 4 guards all pass standalone. battery629 (wave-58): 2704 bools, false 5 — 4 documented date artifacts + game1487 (the regression fixed this wave).

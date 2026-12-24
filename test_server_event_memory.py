@@ -15559,10 +15559,15 @@ import copy as _copy1487
 game1487_saved = _copy1487.deepcopy(dict(srv.experience_index))
 srv.experience_index.clear()
 post("年末に10万円ボーナスもらった")
+# wave-59 migration: conversion keys firing inside amount-prefixed inputs (wave-56 regression)
+# are now preceded by early genitive normalization in canonicalize — the object extracts bare
+# (`ケーキ`) via the generic を-path while the surface keeps the correct genitive の. e2e echo
+# verified truthful (`3000円のケーキを買った。` retrievable by `ケーキ買った？`); bare topic is
+# strictly better for retrieval than the amount-fused topic
 game1487_echo = post("ボーナスもらった？")
 game1487_ok = all((
     game1487_echo == "10万円のボーナスを年末にもらった。",
-    srv.parse_event_write("3000円ケーキ買った") == ("3000円のケーキ", "3000円のケーキを買った"),
+    srv.parse_event_write("3000円ケーキ買った") == ("ケーキ", "3000円のケーキを買った"),
     srv.parse_event_write("電気代5000円払った") == ("電気代", "電気代を5000円払った"),
     srv.parse_event_write("円安になった") == ("円安", "円安になった"),
 ))
@@ -30616,6 +30621,34 @@ game1851j_yasu_guard = srv.canonicalize_hh_event_input("きのうやすかった
 game1851j_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
 game1851j_shinsho_guard = "新書買った" in srv.canonicalize_hh_event_input("きのうしんしょかった")
 print("game1851j_guards_ok:", game1851j_taka_guard and game1851j_yasu_guard and game1851j_kouen_guard and game1851j_shinsho_guard)
+
+# game1851k: wave-59 payment/person-home/fleamarket/contraction vein coverage
+# Xんちいった casual home-visit, cashless payment tools, フリマ/イベント destinations,
+# つまんなかった contraction, 写メ, 駄菓子屋, 学校やすんだ, Xを習った learning batch
+game1851k_inputs = [
+    "きのうふりまいった", "きのうフリマいった", "きのうイベントいった", "きのういべんといった",
+    "きのうパチンコいった", "きのうボーリングいった", "きのうこんぱいった",
+    "きのうクレカつかった", "きのうSuicaつかった", "きのうぺいぺいつかった", "きのういこかつかった",
+    "きのうともだちんちいった", "きのうばあばんちいった", "きのうじいじんちいった", "きのうおばんちいった",
+    "きのうつまんなかった", "きのうしゃめおくった", "きのう写メおくった",
+    "きのう駄菓子屋いった", "きのうだがしやいった", "きのうおかしやいった",
+    "きのう学校やすんだ", "きのう校庭あそんだ", "きのうおんがくべんきょうした",
+    "きのうピアノを習った", "きのう水泳を習った", "きのうそろばんを習った",
+    "きのうふきんかった", "きのう雨にぬれた", "きのうはがきもらった", "きのうふくもらった",
+    "きのう故郷かえった", "きのう実家かえった",
+]
+game1851k_ok = all(
+    srv.parse_event_write(srv.canonicalize_hh_event_input(text)) is not None
+    for text in game1851k_inputs
+)
+print("game1851k_ok:", game1851k_ok)
+# guards: pinned nonconversions and truthfulness boundaries stay intact
+game1851k_tori_guard = srv.canonicalize_hh_event_input("きのうとりかった") == "きのうとりかった"  # 鳥/鶏 homophone
+game1851k_itoko_guard = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういとこんちいった")) is None  # いとこのうちに行った doesn't parse — keys must not target it
+game1851k_okashi_guard = srv.canonicalize_hh_event_input("きのうおかしやいった") == "きのうお菓子屋に行った"  # not 駄菓子屋 (meaning narrowing)
+game1851k_amount_guard = srv.parse_event_write("3000円ケーキ買った") == ("ケーキ", "3000円のケーキを買った")  # wave-56 coupling regression fix
+game1851k_guards_ok = all((game1851k_tori_guard, game1851k_itoko_guard, game1851k_okashi_guard, game1851k_amount_guard))
+print("game1851k_guards_ok:", game1851k_guards_ok)
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

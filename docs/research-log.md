@@ -19628,3 +19628,25 @@ Positive:
 Honest negative/boundary:
 - ログインできなかった negative-potential pin kept
 - 試験落ちた/テスト落ちた uniform nonparse documented (英検/漢検 parse — lexicon asymmetry)
+
+
+## wave-95 (patch-wave95) — exam-season / ceremonies / bikes / smartphone / room / parenting / winter / flu / arts (~170 keys, 161 fixture rows)
+
+Positive:
+- **exam-season 1/17 共通テスト直撃**: 共通テストに行った/を受けた、志願した/志願書を出した、推薦入学を決めた、偏差値が出た/上がった/下がった、合格のハガキが来た
+- **きょうつう corruption closure**: 共通テスト inputs corrupted to 今日つうテスト (きょう→今日 cross-fire) — axis-5 post-conversion intermediate repair
+- **こ辞典 corruption repair**: こじてん→こ辞典 (個展 ≠ 辞典 meaning inversion) — genuine 辞典 conversion intact verified
+- ceremonies: 結婚式に呼ばれた、披露宴に呼ばれた、祝儀を送った、二次会に出た、スピーチを頼まれた、ブライダル/式場行った、ドレス/タキシードを着た、お葬式に出た、訪問に行った
+- bikes: チャリを使った/置いた/盗られた、チャリで行った、シェア/レンタサイクル、バイクが壊れた、モペットに乗った
+- smartphone detail: 画面にヒビが入った、フィルム変えた、ケースを外した、写真を消し/撮りすぎた、動画を消した、アプリ開けなかった/が止まった、スマホが重かった/暑かった、ストレージがなかった
+- room vein (へや conversion entire vein missing): 部屋変えた、きれいにした、散らかった、寒かった/暑かった/暗かった/明るかった/広かった/狭かった (eval-frame が-insertion collocate keys)、蒸し蒸し/じめじめ、暖めた/冷やした、風入れた、落ち着いた
+- parenting: 子供をあやした/おぶった/預けた/預かった (child-care transitive object reading natural)、保育園を休んだ/休ませた、お遊戯会に出た、保護会に行った、弁当を持たせた
+- winter: 雪解けた、ゆきで転んだ、氷がつった、しもやけが痛かった、ひび荒れた、こたつで寝た、ストーブに当たった、電気代が上がった
+- flu-season: 体温高かった、平熱に戻った、薬変えた
+- arts-crafts: 美術館/博物館に寄った、展覧会/個展/写真展、絵画/彫刻/焼き物を見た、工芸品/器を買った、陶芸/刺繍/編み物 lifecycle (始めた/続けた/終わった/できた)、マフラーを編み終わった
+
+Honest negative/boundary:
+- 起きられなかった negative-potential pin kept
+- コンビニに並んだ (並ぶ uniform boundary)、返品/交換してもらった (benefactive boundary) skip
+- 熱が下がらなかった、手が悴んだ、ものすごく寒かった uniform nonparse documented
+- 引き落としできなかった pinned negative-potential kept

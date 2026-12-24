@@ -18946,3 +18946,14 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 
 **Validation**: suite 1194 bools FULL GREEN modulo game729/734. battery627 (wave-56) FULL GREEN 1192.
 
+
+## wave-58 (commit 75547a8b) — umai eval lexicon + collecting/winning batch
+
+**EVAL_ADJ_LEXICON addition**: うまかった/旨かった — extremely common casual taste eval now parses (ビールうまかった etc). Collocate-gated within existing eval-frame discipline. Pins verified intact (たかかった/やすかった/かわかした stay unconverted).
+
+**67 keyed conversions** (in this commit): collecting Xを集めた, winning Xが当たった, landmarks, drugstore, rental, negative forms, christmas-season, misc. Additional scan keys (Xを習った batch, パック/宅配, ふきん, プレゼント置いた) accumulated in queue for wave-59 — commit message mentions them but they land next wave.
+
+**Homophone pin documented**: とりかった — 鳥(pet bird)/鶏(chicken meat) true ambiguity, stays unconverted. Same class as さけかった (酒/鮭). Added then immediately removed when recognized.
+
+**Validation**: suite 1196 bools FULL GREEN modulo game729/734. battery628 (wave-57) FULL GREEN 1194. truthful echo verification 10/10.
+

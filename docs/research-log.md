@@ -19786,3 +19786,14 @@ Scope: year-end realistic input coverage for Dec-24 season — 7 veins. 704 keys
 - Inverse boundaries: frames parsing ONLY in bare form not が-form — 布団ふかふか/ぺちゃんこ/重い/暖かい/寒い, ホットプレート便利 retargeted, お風呂ちょうどよかった/最高, 給料少ない/多い/上がった, ボーナス少ない/多い, テスト難しい/100点/0点, 初詣混んでた, おみくじ大吉/吉/凶/大凶 — keys retarget to bare forms.
 - Pre-existing canon issue flagged (NOT addressed): bare すいか→スイカ conversion exists in main canon (スイカ食べた fires even for bare input) — potential pinned-violation foreclosing Suica reading; pre-existing, not caused by recent waves.
 - axis-5 batch auto-reverse-lookup method scaled: wave-104 batch-generated 29 keys programmatically (probe canon output, strip きのう, verify kanji-parse of target, emit intermediate→target keys).
+
+## wave-105+106 (patch1860 wave-105/106 keys, game1854zh 1091 rows + game1854zi 152 rows, canonicalize wave104+wave105+wave106 keys)
+
+Scope: largest combined wave — 1295 keys across 7 veins. wave-105 (xmas-detail/newyear-detail/school-detail/home-entertainment/sports/yearend-health/cooking) + wave-106-music (instruments/karaoke/band/studio). game1854zh_wave105_ok True + game1854zi_wave106_ok True, validation FULL GREEN, no unexpected failures. battery675 FULL GREEN 2704 bools before landing.
+
+- wave-105 veins: school (テスト100点/0点/悪かった/終わった/始まった/で眠かった/で時間余った axis-5 intermediates, 宿題eval系/ノート見せた借りた/授業eval系/教科むずかしかった 全教科), home-entertainment (テレビeval/つけっぱなし/壊れた/治った/買った/1日中見てた, リモコン系, バラエティ/ドラマ/アニメ/ニュース/映画 eval+はまった+一気見+見逃した+録画系, ネットフリックス/アマプラ入った解約した, YouTube/TikTok/動画 ずっと見てた/見すぎた/登録/撮った/アップ/バズった), sports (運動/筋トレ/ジョギング/ランニング/ウォーキング/散歩/ストレッチ/ヨガ/ピラティス/ジム/プール/水泳/25-50m/マラソン/ハーフ/10-1キロ走った/縄跳び/フットサル/サッカー試合勝負/ゴール/練習/野球試合勝負/ホームラン/キャッチボール/バスケ試合/シュート/テニス/ゴルフ練習/打ちっぱなし), yearend-health (仕事納めeval/終わった/ほっとした, 大掃除 detail eval/ゴミ出た, 忘年会 eval/飲んだ/酔った/疲れた/幹事, 二次会/三次会/終電逃した/タクシー帰った, 深酒系, 風邪ひいた系/うつした/うつされた/休んだ, 喉/咳/鼻水/くしゃみ/熱/頭痛/薬効いた/病院), cooking (料理/自炊 eval+褒められた+習った+はじめた, 三餐+弁当 作った/作らなかった/作り置き/作りすぎた/焦がした/焦げた/失敗/褒められた, お弁当早起き/キャラ弁, dish-specific カレー/シチュー/肉じゃが/味噌汁/ハンバーグ/餃子/お好み焼き/たこ焼き/焼きそば/チャーハン/オムライス/パスタ/麺/ラーメン/卵焼き/目玉焼き/スクランブルエッグ 作った+焦げた+茹でた系).
+- wave-106-music vein: ピアノ/ギター/ベース/ドラム/バイオリン/フルート/サックス/トランペット/ウクレレ/ハーモニカ/エレキピアノ/キーボード 弾いた吹いた系+はじめた+買った+難しかった+楽しかった, ギター弦切れた/チューニング/指痛い, ピアノレッスン/発表会 に出た+緊張+失敗, バンド組んだ/はじめた/練習/ライブ, スタジオ行った/予約/練習/eval, カラオケ/ヒトカラ eval+音痴+点数+100点, 歌/鼻歌 歌った+褒められた+出た.
+- MAJOR honest-negative: X料理がおいしくできた family ENTIRE uniform design boundary — 料理うまくいった/得意苦手/薄かった/2日目/ぱらぱら/のびた/丸まらない/餃子くっついた all nonparse even kanji. Dish-eval coverage asymmetric: 焦げた/甘い/辛い parse but おいしくできた doesn't — parser design gap documented.
+- 楽器うまくなった/下手/弾けた系 uniform boundary documented. テントが張れなかった toward-nonparse REMOVED.
+- Corruption repairs: きん肉つう (にく→肉 cross-fire in 筋肉), シュートイレた (といれ→トイレ cross-fire in しゅーといれた!), き餅買った recurrence (もち→餅+かった→買った double cross-fire family).
+- Inverse boundaries retargeted: 忘年会酔った/疲れた bare→で-form, 散歩/運動/筋トレ bare疲れた→で-form.

@@ -19585,3 +19585,25 @@ Positive:
 Honest negative/boundary:
 - レジに並んだ — 並ぶ verb lexicon gap uniform boundary (ALL 並んだ frames nonparse even pure kanji), toward-nonparse key REMOVED, fixture guard (game1854u_g2)
 - 車検通った uniform nonparse、タイヤ変えてもらった benefactive boundary
+
+
+## wave-93 (patch-wave93) — ny-week2 / medical / driving / media / nabe / cafe / chains / flowers / childcare (~75 keys)
+
+Positive:
+- ny-week2 season critical: 正月休みが終わった/新学期が始まった/会社が始まった/新年会に出た/初売に出た/福袋買えた/正月セールで買った/売り初めに行った/お年玉を使った — 仕事始め・初売りweek直撃 coverage
+- medical: 診察に行った/献血に行った/薬屋さん行った
+- driving: 東名を使った/混んだ、高速が混んだ、道の駅に寄った、駐車場に行った
+- media: チャンネル変えた (inverse boundary bare)、ボリュームを下げた、リモコンが壊れた、録画を忘れた/消した/予約した、配信を見送った
+- nabe: 盛岡冷麺/芋煮/芋煮会/おでんを入れた
+- cafe: ルノワール/サンマルク行った、ラテ/アフォガート/エナドリを飲んだ、クリームを乗せた、シロップを入れた
+- chains: デイリーヤマザキ/ポプラ/ケンタ/ミスタードーナツ/ほっともっと/オリジン弁当/はなまるうどん/丸亀製麺/茹で太郎/富士そば行った
+- flowers rich vein (12/33 pre-existing): ひまわり/チューリップ/バラ/カーネーション/ガーベラ/百合/蘭/胡蝶蘭を買った、花瓶、いけばな/華道/園芸/ガーデニング始めた、植物を育てた/が枯れた/が死んだ、観葉植物が枯れた、葉っぱが枯れた
+- childcare: 離乳食を始めた、ベビーバスを入れた/買った、おやつを作った、よだれかけを買った
+- entertainment: 映画納めをした、新作を見た
+
+Honest negative/boundary:
+- ミルク飲ませた/寝かせた causative uniform boundary — fixture guard (game1854v_g1)
+- 車検通った uniform nonparse — fixture guard (game1854v_g2)
+- タイヤ変えてもらった benefactive boundary
+- あやした bare — object-insertion fabrication risk (赤ちゃん vs 子供 ambiguity), skipped
+- performance note: canonicalize 13,137 keys到達、median 0.68ms — CPU practical維持だが線形増大継続、cleanup arc将来課題として記録

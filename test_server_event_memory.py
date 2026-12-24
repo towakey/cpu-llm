@@ -30359,6 +30359,44 @@ game1851b_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえん�
 game1851b_shoten_guard = srv.canonicalize_hh_event_input("きのうしょてんいった") == "きのうしょてんいった"
 print(f"game1851b_guards_ok: {game1851b_kouen_guard and game1851b_shoten_guard}")
 
+# game1851c: wave-51 stationery-hobby/shrine/alcohol/transport-ticket mass conversions
+game1851c_in = [
+    "きのう文庫本かった",
+    "きのう新書かった",
+    "きのう手帳かった",
+    "きのう文具かった",
+    "きのう文房具かった",
+    "きのう図鑑かった",
+    "きのう漫画本かった",
+    "きのう絵馬かった",
+    "きのう寺いった",
+    "きのう神宮いった",
+    "きのう大社いった",
+    "きのう八幡宮いった",
+    "きのういなりいった",
+    "きのうおはらいしてもらった",
+    "きのうからあげたべた",
+    "きのうぽてとたべた",
+    "きのうフライドポテトたべた",
+    "きのう乗車券かった",
+    "きのう特急券かった",
+    "きのう定期券かった",
+    "きのうSuicaかった",
+    "きのう銀行いった",
+    "きのう郵便局いった",
+    "きのう無印良品いった",
+    "きのうiPhoneかった",
+    "きのうスマートウォッチかった",
+    "きのう年賀状とどいた",
+    "きのう居酒屋いった",
+]
+game1851c_wave51_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851c_in)
+print(f"game1851c_wave51_ok: {game1851c_wave51_ok}")
+game1851c_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851c_bare_hon_guard = srv.canonicalize_hh_event_input("きのうほんかった") == "きのうほんかった"
+game1851c_joshaken_repair = srv.canonicalize_hh_event_input("きのうじょうしゃけんかった") == "きのう乗車券を買った"
+print(f"game1851c_guards_ok: {game1851c_kouen_guard and game1851c_bare_hon_guard and game1851c_joshaken_repair}")
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

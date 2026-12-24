@@ -19098,3 +19098,23 @@ Emotion-nuance vein (ときめいた/腹立った/励まされた/恥かしめ�
 Scope of wave-70 fix: person family × ingestion verbs (父/母/友達/彼女/彼氏 × 食べた/飲んだ, 40 keys) — the absurd-reading cases. Also wave-69's meeting family extended to full person nouns (家族/兄弟/上司/同僚/先生/先輩/後輩/親友/ママ友 etc, 40 keys).
 
 **Documented residual deep-arc**: the general case (person × non-ingestion transitive verbs — 読んだ/焼いた/切った/洗った etc) requires a parser-level constraint: person-nouns as objects of semantically-person-incompatible verbs should be rejected. Conversion-layer enumeration doesn't scale (persons × verbs combinatorial). Filed as open deep-arc; the narrow keyed fix covers the highest-frequency realistic diary inputs.
+
+## wave-71: corruption-repair expansion + seasonal/culture keys (Dec 24)
+
+73 keys. Scanner cross-domain, harvest 1-4/vein (saturation continues).
+
+### corruption-repair class extensions (wave-64 doctrine)
+- **printer-pudding repair**: `ぷりんたかった`→`プリンたかった` — プリン conversion fires inside プリンタ (axis-11 collocate-key internal collision). Repair keys both forms. Pudding inputs ぷりんたべた verified unaffected (guard fixture).
+- **おゆはん repair**: `おゆはんつくった`→`お湯はんつくった` junk — ゆ→湯 conversion inside 夕飯. Repair to お夕飯を作った. お湯 honest uses (お湯に入った/沸かした) verified intact.
+- **duplication-repair doctrine reconfirmed**: end-placement keys must target intermediate corrupted surfaces, not only raw hh — wave-71 keys cover both forms.
+
+### new truthfulness data points
+- 地震起きた: bare intransitive parses but explicit が-existential does NOT — machinery asymmetry documented. Keys target bare form (`じしんおきた`→`地震起きた`). 火事起きた does not parse in either form — keys removed per conversion-toward-nonparse prohibition.
+- むくんだ/こむら返った/名前変えた/ペットホテル預けた: uniform both-script boundary, honest-None.
+- ordering collision recurrence: おくりもの→贈り物 fires upstream of end-placement keys — post-conversion keying required (`贈り物おくった` key) per established doctrine. Same pattern as ひとあった/ひと会った double-keying.
+
+### coverage
+escort/send family (子供を送った/駅まで送った/迎えに来た — school-run daily reality), person-meeting 人に会った completion, culture venues (植物園/劇場/シアター/文楽/絵画展), seasonal January (七福神を巡った), household detail (布団をしまった/汚れ物を洗った/カレンダーをめくった), finance (お金を入れた/ゆうちょ/割引券), reading detail (コミック/漫画全巻/翻訳/言葉を調べた).
+
+truthful-echo audit 5/5. fixture game1852q with pudding/お湯/explicit-が guards + uniform-boundary honest-None verification.
+

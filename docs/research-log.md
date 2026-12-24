@@ -18900,3 +18900,11 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 **真homophone恒久除外の新規確定**: `はれた`(晴/腫)はnonconversion維持——一時追加したが doctrine 抵触で即除去・正直記録。`こけた` bare intransitive、`考えた` bare mental、`おはじきした`(漢字でも不通)は uniform design boundary。
 
 **検証**: suite 1186 bools、game1851e fixture(68 inputs + kouen/kaki/daifuku-order/furui-order guards)True、game729/734 のみ documented date artifact。
+
+## wave-54 (2025-12-24)
+
+90 keys。同窓会/クラス会/結婚式、野菜(きのこ類8種/チンゲンサイ/ブロッコリー/もやし)、肉(ささみ/合いびき/ばら肉/ひれ/ハンバーグ/シュウマイ)、文房具(鉛筆/消しゴム/メモ/筆箱)、dressing(服着る/脱ぐ/コート/ジャケット/ユニホーム)、family outings(親子/じいじ/ばあば/孫)、家電使用(トースター/ホットプレート)、その他(フィギュアスケート観戦/筋トレ partial repair/塗り薬/花水やり/誕生日祝い/事務所/オフィス/ホテル/レストラン/髪乾かし/パジャマ着替え/メガネ取り)。
+
+**pin違反revert正直記録(重要)**: wave-54初回suiteで4 fixture failure——①`返品した→返品をした`kanji変換が`商品返品した`compositeを cross-boundary破壊(game810/game1849j)②`たかかった/やすかった`bare変換は eval-adjective pinned doctrineに明確違反(game1814/game1816 adj guard)。両方即revert。**hh-only `へんぴんした/返ぴんした`変換は安全**(kanji`商品返品した`はhh`へんぴんした`を部分文字列に含まない)と判明し復帰——kanji-to-kanji変換とhh-to-kanji変換の衝突profile非対称という教訓(collision enumeration 13軸目の精緻化)。**`かわかした`bare(髪乾かし)はobject-strengtheningで恒久除外**。
+
+**検証**: suite 1188 bools FULL GREEN modulo documented date artifact、game1851f fixture(45 inputs+6 guards: kouen/hareta/kawaka/heypin/taka/yasu)。

@@ -2,6 +2,19 @@
 
 # cpu-llm 引き継ぎドキュメント(2026-12-23 最新)
 # arc: scan saturation + collision-class systematic audit(#1792-#1799)——最新
+# 2026-12-24 update: wave-63/64/65 (scan saturation phase)
+
+state: conversion lines ~1300+。scan包括的飽和——全vein 17-20/20。残件は全てpinned boundary(行/言・買/勝・振/降homophone、正月fuzzy-span、passiveを-insertion、progressive、habitual-present、mimetic-manner、companion+movement)かmarginal slang。
+
+新methodology確立:
+- **corruption-repair key class**: upstream conversionがvalid入力surfaceを破壊する場合(かじかんだ→か時間だ、ごろごろした→ゴロゴロしたした)、end-placement repair keyで中間形を修復。upstream ordering不変でhonesty回復
+- **payment-machinery territory**: 円+verb patternはpayment normalization fixtures(game809/1180系)の領土——regex触る前にpayment fixture probe必須。wave-63で払った-insertion regex全除去の教訓。hh payment-instrument keys(現金で払った等)はkanji parse済みformへのbridgeとして安全
+- **季節targeted scan有効**: 受験シーズンveinは10/20の実gapを発見開通(模擬試験/入学試験/赤本/合格発表)。汎用veinは飽和でも季節veinにはgap残存
+- **pin違反検出実績**: かっちゃった/いっちゃった conversionは買/勝・行/言homophone pinに抵触——pin fixture(game1801/1849g)が1検証cycleで検出。contraction-form keysもbase-form同様のhomophone enumeration必須
+
+quantity-infix regex family確立(wave-63): 数字+counter漢字正規化、時間/円使った/円もらった。NUMERIC_QUANTITY_COREに缶瓶箱追加でfragmentation根治。
+
+残frontier不変: positive correction supersede(pin-dense deep arc)が最大の残truthfulness課題。他は全てdocumented uniform boundary。
 
 最新state: bools 2678(#1798迄)。全battery FULL GREEN(false 5=環境baseline完全一致)。conversion lines ~1290。
 

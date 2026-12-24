@@ -17189,6 +17189,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かじかんだ", "悴んだ")
     content = content.replace("か時間", "かじかん")
     content = content.replace("ねむった", "眠った")
+    content = content.replace("おりがみおった", "折り紙を折った")
+    content = content.replace("折り紙おった", "折り紙を折った")
+    content = content.replace("げんきんでばらった", "現金で払った")
+    content = content.replace("現金でばらった", "現金で払った")
+    content = content.replace("きゃっしゅれすでばらった", "キャッシュレスで払った")
+    content = content.replace("みためかえた", "見た目変えた")
+    content = content.replace("しせいじょいった", "市役所に行った")
+    content = content.replace("市役所いった", "市役所に行った")
+    content = content.replace("こずつみおくった", "小包を送った")
+    content = content.replace("ゴロゴロしたした", "ゴロゴロした")
     return content
 
 

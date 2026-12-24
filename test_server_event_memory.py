@@ -30791,6 +30791,31 @@ game1851y_ok = game1851y_ok and game1851y_g1 and game1851y_g2
 assert isinstance(game1851y_ok, bool)
 print("game1851y_wave64_ok:", game1851y_ok)
 
+# game1851z: wave-65 small-batch keys
+for _inp, _expect in [
+    ("きのうおりがみおった", "昨日折り紙を折った"),
+    ("きのうげんきんでばらった", "昨日現金で払った"),
+    ("きのうきゃっしゅれすでばらった", "昨日キャッシュレスで払った"),
+    ("きのうみためかえた", "昨日見た目を変えた"),
+    ("きのうしせいじょいった", "昨日市役所に行った"),
+    ("きのうこずつみおくった", "昨日小包を送った"),
+    ("きのういえでごろごろした", "昨日家でゴロゴロした"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1851z fail:", _inp, "->", _r)
+        game1851z_ok = False
+        break
+else:
+    game1851z_ok = True
+# payment-machinery nonregression guards (wave-63 lesson)
+game1851z_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうガス代4200円払った")) is not None
+game1851z_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうパンを買って100円払った")) is not None
+game1851z_g3 = "ゴロゴロしたした" not in srv.canonicalize_hh_event_input("きのういえでごろごろした")
+game1851z_ok = game1851z_ok and game1851z_g1 and game1851z_g2 and game1851z_g3
+assert isinstance(game1851z_ok, bool)
+print("game1851z_wave65_ok:", game1851z_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -19038,3 +19038,12 @@ Applied: 30 keyed conversions across 4 veins — transport terminals (終点/バ
 **Uniform boundaries confirmed honest this wave**: 頑張って勉強した (manner-te adverbial — conversion-toward-nonparse prohibition applies), うかるといいな (wish form, sentence-final な documented), 正月も勉強した (正月 fuzzy-span pin game1399 — must strip-to-timeless), companion+movement (こどもとこうえんいった — documented compound boundary), せんべろ (marginal slang), すっぴんだった/凍えた/あったかいのを飲んだ (uniform None both scripts).
 
 Vein saturation continues: nightlife 19/20, beauty/self-care 17/20, winter-daily 16/20 pre-wave, exam-season 10/20 pre-wave (the one genuinely under-covered vein found — seasonal). Scan method note: veins at 19-20/20 are saturated; exam-season's 10/20 shows season-targeted vein selection still finds real gaps.
+
+
+## wave-65: small-batch payment-instrument/admin/craft keys + duplication-repair (2026-12-24)
+
+10 keys: 折り紙を折った、現金で払った/キャッシュレスで払った (payment-instrument — hh inputs now reach the payment machinery which already parses the kanji forms natively; game809/1180-pattern regression guards added to fixture), 見た目変えた、市役所に行った、小包を送った.
+
+**Duplication-repair sub-class**: 家でごろごろした→家でゴロゴロしたした doubling corruption — root cause: existing keys `家でごろごろ→家でゴロゴロした` assume input lacks した and fire as substring inside inputs that already have it. Fix pattern: end-placement dedupe repair key `ゴロゴロしたした→ゴロゴロした`. Second instance of the corruption-repair class after wave-64 かじかんだ — the class is now established methodology: when upstream keys can damage valid input surfaces, repair keys at end-placement restore honesty without touching the upstream key ordering.
+
+Honest skips: ふった (振/降/dumped triple homophone), プロポーズされた (passive を-insertion pin), まったり/のんびり (mimetic-manner documented), Xとまらない/さがらない (present-continuing habitual), 正月休み (fuzzy-span pin game1399).

@@ -19530,3 +19530,22 @@ Honest negative/boundary:
 - 話しながら歩いた/飲みながら話した — nonparse even pure kanji (bare intransitive nagara chains), uniform boundary
 - とばっちり受けた/誤解された/勘違いされた/濡れ衣着せられた — passive lexicon gaps, uniform boundary
 - luck-frame corruption audit 19/31 with zero additional 消した-corruption victims beyond かねもうけした
+
+
+## wave-90 (patch-wave90) — daily-rhythm / social-media / work-career / gaming / sweets / chores / transit (~55 keys)
+
+Positive:
+- daily-rhythm: すやすやねた→ぐっすり寝た (mimetic-equivalence paraphrase, meaning-identical sleep quality), 夕飯を食べた, 布団から出た
+- social-media: インスタを載せた/フォロー外した/DMを送った/動画を投稿した/生配信した/Threadsを載せた/メタバース行った/オフ会に行った
+- work-career: 転職を決めた/エントリーした/パートを始めた/シフトが決まった
+- gaming: レトロゲーム/ランクマ行った/SSRが出た/SRが出た/コンプリートした/ステージをクリアした/ぼすかてた→ボスを倒した (meaning-equivalent defeat paraphrase)/コラボイベント
+- sweets: みたらし団子→団子を食べた WEAKENING conversion (truthful — flavor detail dropped, toward-nonparse prohibition avoided since みたらし団子 full compound nonparse), カステラ/バウムクーヘン/シャーベット
+- chores: お風呂を洗った/トイレを洗った/鏡を磨いた/フィルターを洗った/献立を考えた
+- transit: 道を間違えた/駅を間違えた/降ろす駅間違えた/途中降りた
+
+Honest negative/boundary:
+- すわれなかった negative-potential pinned scope — fixture guard (game1854s_g1)
+- 箒で掃いた: はいた homophone — 吐いた parses but means vomit/spit; conversion to 吐いた would be meaning-inversion LIE. Honest-None kept
+- カビ生えた/事故が起きた/遅刻しそうになった/ぎりぎり乗れた/吊り革掴まった — uniform boundary (nonparse even pure kanji)
+- ふった (dumped) — bare form true ambiguity with 手を振った, object-fabrication risk, skipped
+- 夜勤だった copula schedule frame uniform boundary

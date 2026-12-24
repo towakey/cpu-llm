@@ -19822,3 +19822,71 @@ Scope: shopping-detail/SNS/health-sleep/sweets/cleaning/cooking-detail ~1050 key
 - MAJOR honest-negatives: (1) SNS passive frames uniform — フォローされた/バズった/リツイートされた nonparse even kanji while フォローした parses (asymmetry documented). (2) texture eval frames uniform — ふるふる/硬い/もちもち/ぷるぷる/ふわふわ/さくさく/しなしな/溶けた/あつあつ texture adjectives unsupported parser gap. (3) Xすき/きらい frames uniform habitual boundary consistent. (4) state-change frames uniform — 綺麗になった/散らかってた/片付かなかった/乾かなかった/ぴかぴか/べたべた room/laundry state gap. (5) cooking-state uniform — 冷めた/薄い/濃い/料理上手/うまくいった/吹きこぼれた/こびりついた/油跳ねた/まな板カビ/じゃがいも剥いた茹でた潰した/肉硬い柔らかい/魚臭い新しい/野菜しなびてた. (6) 二度寝をした nonparse even kanji — 昼寝 parses but 二度寝 doesn't (asymmetric nap boundary). (7) 睡眠が不足/足りなかった/取れなかった/よく寝た uniform. (8) 売り切れ eval系/ポイントたまった系/レジスタッフ/並んだ uniform. (9) 福袋取れた/うれしい/お得/中身 uniform. (10) 財布すっからかん uniform.
 - suica chain completion: スイカちゃーじした intermediate keys — generic すいか→スイカ upstream conversion broke collocate keys; post-conversion intermediate keys complete chains (axis-5 method). Collocate scoping makes IC-card reading unambiguous (で払った/チャージ contexts).
 - 掃除機の新しいのを買った toward-nonparse REMOVED → 買い替えた replacement keyed (新しいのを買った form uniform).
+
+## wave-109/110: books/entertainment/konbini/hospital/money/hobby/winter/pc-phone detail (patch1860、2025-12-24)
+
+### 概要
+
+axis-5 batch methodで8+5 veinを連続開通。wave-109 = work/weather/travel/school/family/pets detail ~850 keys + books 160 + entertainment 190 + konbini 141 + axis-5 intermediate batch 50。wave-110 = hospital 116 + money 147 + hobby 129 + winter 138 + pc-phone 123 + intermediates 22。合計 ~2,150 keys、fixture rows wave-109=1,511 / wave-110=681。canonicalize ~13,300 keys到達(線形増大継続、0.9ms median維持——CPU実用性は保持、cleanup arcは将来課題として正直記録)。
+
+### 新corruption class closure(全てcorruption-repair key classで根治)
+
+1. **ねことしとった→ね今年とった** — ことし→今年 conversionがねこ+とし compound内部でcross-fire。「猫が年をとった」の全入力がjunk化していたsevere pet corruption
+2. **こんびにでたからくじ→コンビニを出たからくじ** — にでた conversionがこんびに+で+たからくじ境界でcross-fire。「コンビニで宝くじを買った」が「コンビニを出たからくじを買った」の意味inversion
+3. **こんび肉じはずれた** — にく→肉 conversionがこんびに+くじ境界でcross-fire
+4. **電気だい** — でんき→電気 conversionがでんきだい compound内部でcross-fire(正しくは電気代)
+
+### improvement-migration(fixture row更新、退化ではなく改善)
+
+wave-108/104 keysの連鎖完結で5 rowsがより良いconversionを出力するようになりfixture rowを更新: セルフレジ/スイカチャージ/居眠り×3(学校/会議/電車)/どしゃぶり→土砂降り。全7,848 rowsをisoで一括検証する新方法確立——validation cycle毎に1件ずつ発見する非効率を解消(残 mismatch 2件を一括検出)。
+
+### 開通したvein(全てhh入力→write parse完結)
+
+- books: 本/小説/絵本/漫画/雑誌/新聞/辞書/電子書籍/Kindle/図書館/本屋/古本屋/ブックオフ(読み終わった/途中でやめた/一気読み/全巻/最新刊/大人買い/立ち読み/読み聞かせ/感動した/泣いた)
+- entertainment: 映画館/カラオケ/ヒトカラ/外食/レストラン/バイキング/食べ放題/飲み放題/ファミレス/ガスト/サイゼリヤ/マック/モス/ケンタッキー/ピザ/ウーバーイーツ/出前
+- konbini: コンビニ/セブン/ローソン/ファミマ/ミニストップ/ドラッグストア/マツキヨ/100均/ダイソー/セリア(おにぎり/弁当/ななチキ/からあげクン/ファミチキ/ATM/コピー/荷物/くじ)
+- hospital: 病院/内科/外科/皮膚科/眼科/耳鼻科/歯医者/整形外科/リハビリ/薬局/薬/風邪薬/頭痛薬/バファリン/目薬/サプリ/湿布/絆創膏(入院/退院/予約/診察/注射/レントゲン/処方箋/飲み忘れた/効いた)
+- money: お金/お小遣い/給料/ボーナス/家賃/年金/税金/所得税/住民税/消費税/電気代/ガス代/水道代/携帯代/ネット代/クレカ/残高/貯金/へそくり/金欠/節約(降ろした/払った/返した/ためた/使いすぎた/振り込んだ/無駄遣い)
+- hobby: 絵/鉛筆/ペン/消しゴム/ノート/定規/ハサミ/糊/テープ/縫い物/編み物/刺繍/習字/書道/書き初め/パズル/プラモ/フィギュア/ガチャ/トレカ/ポケカ/カードゲーム
+- winter: スキー/スノボ/スケート/雪だるま/かまくら/雪遊び/雪合戦/雪玉/そり/雪かき/吹雪/あられ/ひょう/みぞれ/霜/路面凍結/リフト/スキー場
+- pc-phone: パソコン/ノートパソコン/デスクトップ/Mac/Windows/キーボード/マウス/モニター/プリンター/スマホ/iPhone/機種変/タブレット/iPad/イヤホン/AirPods(壊れた/落とした/割れた/ヒビ/水没/電池切れ/充電/再起動/アップデート/ウイルス/バックアップ)
+
+### uniform design boundary(正直記録、両script nonparse)
+
+- 空いてた family recurrent(映画館/カラオケ/レストラン/スキー場/コンビニ/図書館/病院——混んでたとの asymmetry 一貫)
+- eval frame拡張: パソコン速い/古い/熱くなった、モニター大きい/眩しい、スキーうまくなった/下手、雪だるま大きい/かわいい/溶けた、雪強い/弱い/溶けた
+- こけた broad uniform(スキー/スノボ/スケート/そり——転んだはparseするのに asymmetry)
+- person-eval recurrent: 医者親切/怖い、看護師優しい、店員ぶっきらぼう/親切、受付
+- 予約が取れた/取れなかった、家賃が払えなかった、薬が効かなかった/飲みにくかった
+- 貯金がない/金がない existential negative、へそくり見つかった/ばれた
+- 編み物進んだ/毛糸絡まった、ガチャはずれた/被った、トレカレア、プラモ完成/かっこいい
+- コンビニでくじがはずれた→removal(no-ghost doctrine、keyは全撤去)
+
+### process教訓
+
+- **axis-5 batch auto-reverse-lookup の一般化確立**: vein scan→kanji verify→key staging→probe→intermediate batch生成の5工程が定型化。1 veinあたり15-20分で130-190 keys開通のスループット
+- **insertion-order collision の恒常化確認**: 新規keysは関数末尾に挿入されるため上游generic conversionに常に先越される——intermediate keyが事実上必須の構造。axis-5 batchがこれを機械的に解消
+- **全rows一括検証方法**: game*_cases blockを正規表現で抽出しisoで全probe——validation cycle(10分)の反復を1回のprobe(5分)に短縮
+- **入力でも中間形でもない mixed-script inputs**: fixture rowsに中間形(きのう会社がとおかった等)が混在するが、これらは実際にユーザーが入力しうるmixed scriptでもあり coverage として正当
+
+## wave-111/112 supplement: game/media/fashion/accessories detail + doctrine corrections (patch1860、2025-12-24)
+
+### wave-111 game/media (~350 rows)
+
+ゲーム/ボス/レベル/ガチャ/セーブ/課金/マイクラ/ポケモン/あつ森/エーペックス/スマブラ/マリオカート/スイッチ/プレステ/PS5 + テレビ/番組/ドラマ/アニメ/バラエティ/お笑い/漫才/ニュース/ドキュメンタリー/相撲/野球/サッカー/甲子園/駅伝/紅白/ネトフリ/アマプラ/YouTube/TikTok。
+
+**corruption-repair: えきでん→駅でん** — でん conversionがえきでん compound内部でcross-fire、全駅伝入力がjunk化(箱根駅伝シーズン直撃のため severity 高)。
+
+**doctrine correction(正直記録)**: bare Xかった→Xで勝った keysをnarrowing violationとして除去しかけたが、wave-107 fixture rowがすまぶらかった→スマブラで勝ったをpinned済みとvalidation検出——prior pinがdoctrineを既定化していたため復元。gamesのbare Xかったは勝った-readingが sanctioned。pin違反除去プロセスの教訓: narrowing analysis適用前にexisting pins確認必須。
+
+### wave-112 fashion/accessories (~380 rows)
+
+服/Tシャツ/ワイシャツ/ズボン/ジーンズ/スカート/ワンピース/コート/パーカー/セーター/ダウン/スーツ/ネクタイ/靴/スニーカー/ブーツ/ヒール/パンプス/靴下 + カバン/リュック/財布/小銭/鍵/合鍵/メガネ/コンタクト/帽子/マフラー/手袋/カイロ。
+
+**orthographic asymmetry documented**: 温かったはparseするがstandard 暖かかったはuniform nonparse——keysは温かったをtarget(wave-92 winter keysと一貫)。
+
+**uniform large boundary(正直記録)**: clothing state/eval frames(汚れた/破れた/縮んだ/かわいい/かっこいい/しわくちゃ/サイズ合わない/ぶかぶか)が広域uniform——accessoriesでも同型(カバン/財布/帽子の state-eval)。parser-level gapでconversion scope外。
+
+### process milestone
+
+**全10,749 fixture rows一括検証 zero mismatches** — wave-109/110/111/112の4 wave同時stagingでも axis-5 batch methodがintermediate chainを完結。validation cycleの bottleneckをprobe scan(5分)で事前検出する2段構え確立。

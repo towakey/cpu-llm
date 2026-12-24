@@ -31155,6 +31155,50 @@ game1852z_ok = game1852z_ok and game1852z_g1 and game1852z_g2
 assert isinstance(game1852z_ok, bool)
 print("game1852z_wave74_ok:", game1852z_ok)
 
+# game1853c: wave-75 — city/regional destinations + fruits/drinks/instruments/attractions + reservation keys
+for _inp, _expect in [
+    ("きのうぎんざいった", "昨日銀座に行った"),
+    ("きのうあさくさいった", "昨日浅草に行った"),
+    ("きのうしもきたざわいった", "昨日下北沢に行った"),
+    ("きのうなんばいった", "昨日なんばに行った"),
+    ("きのううめだいった", "昨日梅田に行った"),
+    ("きのうてんじんいった", "昨日天神に行った"),
+    ("きのうはかたいった", "昨日博多に行った"),
+    ("きのうさかえいった", "昨日栄に行った"),
+    ("きのうももかった", "昨日桃を買った"),
+    ("きのうすいかかった", "昨日スイカを買った"),
+    ("きのうさくらんぼかった", "昨日さくらんぼを買った"),
+    ("きのうもひーとのんだ", "昨日モヒートを飲んだ"),
+    ("きのうまっこりのんだ", "昨日マッコリを飲んだ"),
+    ("きのうじんましんでた", "昨日じんましんが出た"),
+    ("きのうのどあめなめた", "昨日喉飴を舐めた"),
+    ("きのうでぃずにーしーいった", "昨日ディズニーシーに行った"),
+    ("きのうひらぱーいった", "昨日ひらパーに行った"),
+    ("きのうりこーだーかった", "昨日リコーダーを買った"),
+    ("きのうがくきやいった", "昨日楽器屋に行った"),
+    ("きのうてんぼうだいのぼった", "昨日展望台に登った"),
+    ("きのうちけっとよやくした", "昨日チケットを予約した"),
+    ("きのうよやくへんこうした", "昨日予約を変更した"),
+    ("きのうよやくまちがえた", "昨日予約を間違えた"),
+    ("きのうつめきりかった", "昨日爪切りを買った"),
+    ("きのうこすめかった", "昨日コスメを買った"),
+    ("きのうとくした", "昨日得をした"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1853c fail:", _inp, "->", _r)
+        game1853c_ok = False
+        break
+else:
+    game1853c_ok = True
+# truthfulness guards: kaki homophone honest-None, kouen pin intact, momoka-name unaffected
+game1853c_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかきかった")) is None
+game1853c_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうこうえんいった")) is None
+game1853c_g3 = "桃" not in srv.canonicalize_hh_event_input("きのうももかとあそんだ")
+game1853c_ok = game1853c_ok and game1853c_g1 and game1853c_g2 and game1853c_g3
+assert isinstance(game1853c_ok, bool)
+print("game1853c_wave75_ok:", game1853c_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

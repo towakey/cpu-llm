@@ -19165,3 +19165,28 @@ yearend seasonal (新幹線が混んだ/鈴が鳴った/来年の抱負/冬休�
 
 truthful-echo audit 6/6. validation pending.
 
+
+## Conversion wave-75 — city/regional destinations + fruits/drinks/instruments + reservation lifecycle (~120 keys; date 2025-12-24/25 VM)
+
+Massive multi-vein wave. Tokyo destinations were 5/20 and regional cities 0/20 — the largest remaining hh gap in diary inputs.
+
+### Tokyo/regional destinations (43 keys)
+- Tokyo: 銀座/上野/浅草/秋葉原/表参道/お台場/豊洲/吉祥寺/下北沢/高円寺/中野/立川/町田/工場 with hh+post-conversion intermediate dual keys.
+- Regional: 元町/中華街/天王寺/なんば/心斎橋/梅田/道頓堀/阿倍野/天神/博多/栄/大須/河原町/四条/本町.
+- Doctrine: katakana/hh→kanji script conversion is orthography-preserving, not meaning-narrowing — 天神 with 行った frame doesn't force shrine-vs-district reading beyond what input itself does.
+- Honest gaps (uniform lexicon): 六本木/みなとみらい/すすきの — noun not in lexicon, no conversion path.
+
+### Attractions/instruments/personal-care
+- ディズニーシー/サンリオピューロランド/ナガシマ/ひらパー/映画村, instruments アコギ/ベース/ドラムセット/シンセサイザー/カリンバ/ハーモニカ/オカリナ/リコーダー/タンバリン/楽器屋.
+- ベース purchase: bass-guitar vs base-makeup both purchasable — conversion to katakana ベース is script-only and preserves both readings. Safe.
+- ぶらんこゆれた→ブランコに乗った: swinging→riding frame shift borderline documented — swinging IS riding on swing, closest truthful frame. Uniform boundary ベンチ座った/ブランコ揺れた noted.
+- Personal care: 髭剃り/爪切り/化粧品/コスメ + 化粧ひん intermediate (upstream けしょう→化粧 conversion fires inside compound — intermediate key, doctrine reconfirmed).
+
+### Fruits/drinks/tea/illness/reservations/misc
+- Fruits: 桃/メロン/スイカ/さくらんぼ/レモン. Homophone audit skipped: かき (柿/牡蠣 both buyable — honest-None pinned, fixture guard), びわ (枇杷/琵琶).
+- Drinks: モヒート/ジントニック/マッコリ. Tea: カモミール/ルイボス/レモン/アップルティー.
+- Illness: じんましん出た/ものもらいできた/唇ひび割れた/喉飴舐めた. とくした/ガチャレア出た.
+- Reservations: チケット予約/予約変更/予約確認/予約忘れてた/予約間違えた — all hh-form keys DEAD (upstream よやく→予約 fires first); intermediate dual keys required (ordering axis reconfirmed again).
+- 展望台/タワー/あべのハルカス sightseeing.
+
+Validation bools progression expected ~1218+.

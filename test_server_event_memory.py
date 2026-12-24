@@ -30489,6 +30489,45 @@ game1851f_hareta_guard = srv.canonicalize_hh_event_input("きのうはれた") =
 game1851f_kawaka_guard = srv.canonicalize_hh_event_input("きのうかわかした") == "きのうかわかした"
 print("game1851f_guards_ok:", game1851f_kouen_guard and game1851f_hareta_guard and game1851f_kawaka_guard and game1851f_heypin_guard and game1851f_taka_guard and game1851f_yasu_guard)
 
+# game1851g: wave-55 keyed conversion batch
+game1851g_inputs = [
+    "きのうたくはいびんとどいた", "きのうにもつついた", "きのうゆうパックおくった", "きのう小包おくった",
+    "きのうあまぞんとどいた", "きのうくろねこきた", "きのうはいたついんきた", "あしたアルバイトいくよてい",
+    "あしたしごといくよてい", "あした皮膚科いくよてい", "あした美容院いくよてい", "あしたカフェいくよてい",
+    "あしたレストランいくよてい", "あしたホテルいくよてい", "あしたファミリーマートいくよてい", "あしたケーキ屋いくよてい",
+    "あした同窓会いくよてい", "あした結婚式いくよてい", "きのう包丁つかった", "きのうまな板つかった",
+    "きのうふらいぱんつかった", "きのうおたまつかった", "きのうしゃもじつかった", "きのうボウルつかった",
+    "きのうミキサーつかった", "きのうピーラーつかった", "きのうほうきつかった", "きのうちりとりつかった",
+    "きのうぞうきんつかった", "きのうスポンジつかった", "きのうたわしつかった", "きのうモップつかった",
+    "きのうバケツつかった", "きのうドライバーつかった", "きのうのこぎりつかった", "きのうかなづちつかった",
+    "きのうペンチつかった", "きのうボンドつかった", "きのうじょうろつかった", "きのう掃除機つかった",
+    "きのう洗濯機つかった", "きのうアイロンつかった", "きのうケトルつかった", "きのうやかんつかった",
+    "きのう炊飯器つかった", "きのうおーゔんつかった", "きのうぶれんだーつかった", "きのう傘つかった",
+    "きのうゴム手袋つかった", "きのうゴミ袋つかった", "きのう財布つかった", "きのうかばんつかった",
+    "きのうリュックつかった", "きのうスーツケースつかった", "きのう地図つかった", "きのうナビつかった",
+    "きのうにくにこんだ", "きのうやさいにこんだ", "きのうオムレツつくった", "きのうぽてさらつくった",
+    "きのうおどりおどった", "きのうダンスおどった", "きのうえがいた", "きのうかきはじめした",
+    "きのうCDかりた", "きのうまんがかりた", "きのう図書館でかりた", "きのうでんきとまった",
+    "きのうかわなかった", "きのうしごとしなかった", "きのうTikTokみた", "きのうとう稿した",
+    "きのうはんだくりーむぬった", "きのう写真やいった", "きのうクリーニングいった", "きのうクリーニングひきとった",
+    "きのうがめんこわれた", "きのうトイレいった", "きのうながふろした", "きのう半身浴した",
+    "きのうふろあがった", "きのうびょういんつれていった", "きのうちゅうしゃされた", "きのうにんげんどっくうけた",
+    "きのう婚やくした", "きのうこどもうまれた", "きのう運転つかれた", "きのうだうんじゃけっときた",
+    "きのう電気毛布つかった", "きのうニット帽かぶった", "きのうグローブはめた", "きのうはたはたたべた",
+    "きのうたらばがにたべた", "きのうほたてたべた", "きのうおせいぼおくった", "きのうタバコかった",
+    "きのうティッシュかった", "きのうとれぺかった", "きのう洗剤かった", "きのう漂白剤かった",
+    "きのうふくきた", "きのうふくぬいだ", "きのうコートはいた", "きのうジャケットはいた",
+    "きのうゆにほーむきた",
+]
+game1851g_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851g_inputs)
+print("game1851g_ok:", game1851g_ok)
+game1851g_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851g_heypin_guard = srv.canonicalize_hh_event_input("きのう返品した") == "きのう返品した"
+game1851g_shouhin_guard = srv.parse_event_write("商品返品した") == ("商品", "商品を返品した")
+game1851g_taka_guard = srv.canonicalize_hh_event_input("きのうたかかった") == "きのうたかかった"
+game1851g_blender_repair = srv.canonicalize_hh_event_input("きのうぶれんだーつかった") == "きのうブレンダーを使った"
+print("game1851g_guards_ok:", game1851g_kouen_guard and game1851g_heypin_guard and game1851g_shouhin_guard and game1851g_taka_guard and game1851g_blender_repair)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

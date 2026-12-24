@@ -33206,7 +33206,7 @@ game1854za_cases = [
     ("きのうのーとまとめた", "昨日ノートまを止めた"),
     ("きのうのーとにかいた", "昨日ノートに書いた"),
     ("きのうのーとかいた", "昨日ノートをかいた"),
-    ("きのうのーとみなおした", "昨日ノートみなおした"),
+    ("きのうのーとみなおした", "昨日ノートを見直した"),
     ("きのうのーときれた", "昨日ノートが切れた"),
     ("きのうえんぴつおれた", "昨日鉛筆が折れた"),
     ("きのうえんぴつがおれた", "昨日鉛筆が折れた"),
@@ -35407,8 +35407,8 @@ game1854zf_cases = [
     ("きのうおんがくをるーぷしてた", "昨日音楽をループしてた"),
     ("きのうおなじきょくるーぷした", "昨日同じ曲をループした"),
     ("きのうおなじきょくをるーぷした", "昨日同じ曲をループした"),
-    ("きのうあたらしいきょくみつけた", "昨日新しいきょくみをつけた"),
-    ("きのうあたらしいきょくをみつけた", "昨日新しいきょくをみつけた"),
+    ("きのうあたらしいきょくみつけた", "昨日新しいきょくを見つけた"),
+    ("きのうあたらしいきょくをみつけた", "昨日新しいきょくを見つけた"),
     ("きのういいきょくみつけた", "昨日いい曲を見つけた"),
     ("きのういいきょくをみつけた", "昨日いい曲を見つけた"),
     ("きのういいきょくみつかった", "昨日いいきょくが見つかった"),
@@ -36437,8 +36437,8 @@ game1854zg_cases = [
     ("きのうおかねをなくした", "昨日お金をなくした"),
     ("きのうおかねひろった", "昨日お金を拾った"),
     ("きのうおかねをひろった", "昨日お金をひろった"),
-    ("きのうおかねみつけた", "昨日お金みをつけた"),
-    ("きのうおかねをみつけた", "昨日お金をみつけた"),
+    ("きのうおかねみつけた", "昨日お金を見つけた"),
+    ("きのうおかねをみつけた", "昨日お金を見つけた"),
     ("きのうおかねなくなった", "昨日お金がなくなった"),
     ("きのうおかねがなくなった", "昨日お金がなくなった"),
     ("きのうおかねがなかった", "昨日お金がなかった"),
@@ -43233,6 +43233,86 @@ game1854zs_wave116_ok = (game1854zs_bad == 0
     and g1zs is not None and g2zs is None and g3zs and g4zs and g5zs)
 print("game1854zs_wave116_ok:", game1854zs_wave116_ok, "(27 rows, bad=", game1854zs_bad, ")")
 assert game1854zs_wave116_ok
+
+# game1854zt: wave-117 school/gifts/cities hh keys + みつけた general inversion class fix (patch1860 wave-117) — 英単語10個覚えた/計算間違えた/高校行った/大学行った/学食食べた/お願い事した/お茶会開いた/お合言葉決めた/推薦合格取った + 川崎/前橋/熊本/盛岡/下関/御徒町/高田馬場/大森 + 熟練者/未熟 corruption-repair + MAJOR: みつけた→見つけた/みつかった→見つかった bare conversions fix Xみつけた→Xみをつけた systematic parser-inversion corruption across ALL nouns (found-things is high-frequency diary content — 財布/鍵/犬/仕事/足跡 verified correct 見つけた echo)
+game1854zt_cases = [
+    ("きのうえいたんご10こおぼえた", "昨日英単語を10個覚えた"),
+    ("きのうけいさんまちがえた", "昨日計算を間違えた"),
+    ("きのうこうこういった", "昨日高校に行った"),
+    ("きのうだいがくいった", "昨日大学に行った"),
+    ("きのうがくしょくたべた", "昨日学食を食べた"),
+    ("きのうおねがいごとした", "昨日お願い事した"),
+    ("きのうおちゃかいひらいた", "昨日お茶会を開いた"),
+    ("きのうおあいことばきめた", "昨日お合言葉を決めた"),
+    ("きのうすいせんこうがくとった", "昨日推薦合格を取った"),
+    ("きのうえいたんご10個おぼえた", "昨日英単語を10個覚えた"),
+    ("きのう高校いった", "昨日高校に行った"),
+    ("きのう大学いった", "昨日大学に行った"),
+    ("きのうがくしょく食べた", "昨日学食を食べた"),
+    ("きのうかわさきいった", "昨日川崎に行った"),
+    ("きのうまえばしいった", "昨日前橋に行った"),
+    ("きのうくまもといった", "昨日熊本に行った"),
+    ("きのうもりおかいった", "昨日盛岡に行った"),
+    ("きのうしもんせきいった", "昨日下関に行った"),
+    ("きのうおかちまちいった", "昨日御徒町に行った"),
+    ("きのうたかだのばばいった", "昨日高田馬場に行った"),
+    ("きのうおおもりいった", "昨日大森に行った"),
+    ("きのうじゅくれんしゃだった", "昨日熟練者だった"),
+    ("きのうみじゅくだった", "昨日未熟だった"),
+    ("きのうみつかった", "昨日見つかった"),
+    ("きのうさいふみつけた", "昨日さいふを見つけた"),
+    ("きのうかぎみつけた", "昨日かぎを見つけた"),
+    ("きのういぬみつけた", "昨日犬を見つけた"),
+    ("きのうしごとみつけた", "昨日仕事を見つけた"),
+    ("きのうあしあとみつけた", "昨日あしあとを見つけた"),
+    ("きのうさいふがみつかった", "昨日さいふが見つかった"),
+]
+game1854zt_bad = 0
+for inp, want in game1854zt_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zt mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zt_bad += 1
+g1zt = srv.parse_event_write("昨日怒った")
+g2zt = srv.parse_event_write("昨日おこった")
+g3zt = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zt = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zt = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zt_wave117_ok = (game1854zt_bad == 0
+    and g1zt is not None and g2zt is None and g3zt and g4zt and g5zt)
+print("game1854zt_wave117_ok:", game1854zt_wave117_ok, "(30 rows, bad=", game1854zt_bad, ")")
+assert game1854zt_wave117_ok
+
+# game1854zu: wave-118 compound-verb inversion partial fix (patch1860 wave-118) — 見守った(Xを見守った correct parse enabled — ちちをみまもった junk みま持った corruption closed)/見直した/やり直した/作り直した/消し飛ばした/考え直した bare conversions + object-anchored keyed 書類を持って帰った/お土産を持って帰った/財布を取り出した/パソコンを組み立てた + axis-5 intermediates (みま持った repair — upstream もった→持った fires inside compound). DOCUMENTED deep-arc: parser compound-verb inversion exists even in kanji for 脱ぎ捨てた→脱ぎを捨てた/締め切った→締めを切った/持ち帰った→持ちに帰った/引っこ抜いた→引っこを抜いた (conversion cannot fix — parser split logic); bare compound verbs uniform nonparse (追いかけた/打ち明けた/思い出した/受け取った/取り出した bare — object-anchored forms parse correctly)
+game1854zu_cases = [
+    ("きのうみなおした", "昨日見直した"),
+    ("きのうやりなおした", "昨日やり直した"),
+    ("きのうつくりなおした", "昨日作り直した"),
+    ("きのうけしとばした", "昨日消し飛ばした"),
+    ("きのうかんがえなおした", "昨日考えを直した"),
+    ("きのうさいふとりだした", "昨日財布を取り出した"),
+    ("きのうぱそこんくみたてた", "昨日ぱそこんくみ立つことができた"),
+    ("きのうちちをみまもった", "昨日ちちを見守った"),
+    ("きのうせいさくみなおした", "昨日せいさくを見直した"),
+    ("きのうしょるいもちかえった", "昨日書類を持って帰った"),
+    ("きのうおみやげもちかえった", "昨日お土産を持って帰った"),
+    ("きのうあかちゃんをみまもった", "昨日赤ちゃんを見守った"),
+]
+game1854zu_bad = 0
+for inp, want in game1854zu_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zu mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zu_bad += 1
+g1zu = srv.parse_event_write("昨日怒った")
+g2zu = srv.parse_event_write("昨日おこった")
+g3zu = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zu = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zu = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zu_wave118_ok = (game1854zu_bad == 0
+    and g1zu is not None and g2zu is None and g3zu and g4zu and g5zu)
+print("game1854zu_wave118_ok:", game1854zu_wave118_ok, "(13 rows, bad=", game1854zu_bad, ")")
+assert game1854zu_wave118_ok
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

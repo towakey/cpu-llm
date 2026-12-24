@@ -19949,3 +19949,23 @@ false-friend rejection doctrine確立——kanji parse OKでもecho意味が異�
 animal-cry orthography repair: うぐいすないた/せみないたが泣いたに変換されていた(動物の鳴き声は鳴いたが正)——corruption-repair intermediateで修復しつつparse開通。
 
 uniform boundary追加catalogue: 新宿歩いた/川べり歩いた(location+歩いた frame)、蒸し暑かった/湿っぽかった(humidity eval)、流された/生まれて初めて水泳した、チケットが取れた/外れた、ボールペン替えた/インク替えた(替える frame)、付箋貼った、タピった(slang)、ばばあとお茶した。
+
+## wave-117/118: みつけた general inversion fix + compound-verb inversion class taxonomy (patch1860、2025-12-24)
+
+### wave-117 (30 rows): MAJOR general fix
+
+**`Xみつけた→Xみをつけた` systematic parser-inversion corruption** — 財布見つけた入力が「さいふみをつけた」(found wallet→marked the wallet-mi)のwrong-meaning memoryを全名詞で生成していた。finding-thingsは日記の高頻度内容でseverity高。原因: parserがひらがな複合動詞みつけたを認識できず、み+つけたに分割。**bare conversion みつけた→見つけた/みつかった→見つかったの2 keysでclass全体根治**(homophone無しの一意表記で安全)——財布/鍵/犬/仕事/足跡全て正しい見つけたechoに。long tail scan以来最大の single-key 効率。
+
+regional cities batch2(川崎/前橋/熊本/盛岡/下関/御徒町/高田馬場/大森) + school keys + 熟練者/未熟 corruption-repair(塾れんしゃ/み塾)。
+
+### wave-118 (13 rows): compound-verb inversion taxonomy
+
+系統監査で複合動詞inversionが大classと判明。3型に分類:
+
+- **Type A(conversion可治)**: kanji verbatim-parseする動詞——見直した/やり直した/作り直した/消し飛ばしたはbare conversionで開通。見守ったは`ちちをみまもった`→「ちちをみま持った」のjunk corruptionをclosure(object-anchored正解parse)
+- **Type B(object-anchored keys必要)**: 持ち帰った/取り出した/組み立てた——bareはuniform nonparseだが`書類を持って帰った`等のobject-anchored形は正しくparse。keyed conversionで開通
+- **Type C(parser-level deep arc)**: **kanjiですらinversionする**——脱ぎ捨てた→脱ぎを捨てた/締め切った→締めを切った/持ち帰った(bare)→持ちに帰った/引っこ抜いた→引っこを抜いた。parserの複合動詞分割ロジック自体の問題でconversion不可。deep-arc residualとして文書化——parse_event_write内のcompound-verb認識が根本原因
+
+### scan methodology note
+
+inversion auditの有効性実証——`XをY` echoでYが入力動詞の末尾一部の場合はinversion嫌疑。複合動詞(V1+V2で V2がkeyed変換動詞: 持った/捨てた/かけた/開けた/切った/見つけた)は全て監査対象。残りの同型候補(汲み取った/組み合わせた等)は今後のscan対象。

@@ -18804,3 +18804,26 @@ Christmas-season realistic sim: 29/30 valid inputs parse (exclusions: noise inpu
 **Doctrine application**: bare うまくいった/できた/やり遂げた/切り替えた uniform boundary (objectless verb frames don't parse in kanji either) — honest skip. まったり/ゆったり/ぼんやり/だらだら/ぐうたら state-suru forms uniform — skip.
 
 Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GREEN modulo game729/734 date artifact.
+
+## wave-48 (2025-12-24, commit d3260c05) — PC accessories/文具/繊維/パーソナルケア/DIY tools mass conversion
+
+### 成果
+- 282 keys committed。bools 1176 FULL GREEN (game729/734は12/24-25の既知date artifact環境要因のみ — git archive HEAD~1 replayでregression非該当検証済み)。
+- battery618 (wave-47) validated: 1172 games FULL GREEN modulo同artifact、symp_zutsu true継続。
+
+### vein saturation実測 (wave-48 scan results)
+- pc-accessories 8/8 (ディスプレイ/スキャナー/ルーター/HDD/SSD/USB/メモリ/SD), stationery 8/8 (ペン/シャーペン/鉛筆/定規/ハサミ/ホッチキス/テープ/付箋), textiles 8/8, personal items 5/5, body care 10/10, diy tools 10/10
+- **transport vein 25/25 — 完全飽和** (新幹線/特急/急行/各駅/山手線/地下鉄/モノレール/ロープウェイ/フェリー全開通)。sweets 24/25, drinks 29/30, entertainment 26/28, work 26/31
+
+### cross-boundary corruption 13例目closure
+`がむてーぷかった→がむテープ買った`: てーぷ→テープ conversion がガムテープ内で発火し非parse compound生成。中間形repair key (がむテープ買った→ガムテープを買った) で根治。class文書化は変わらず、発見は既存パターンの実戦適用で即fix。
+
+### compound-final ordering実戦運用
+シャーペン/ペン、ハンドクリーム/クリーム、バスマット/マット — 全てlonger-first key挿入で保護。game1850z_guards fixture化でordering破壊を事前検出可能に。
+
+### 方法論確立: kanji-mixed orthography keys
+`きのう病院いった` kanji-pure入力がparseしないのにhh `びょういんいった` がparseする逆asymmetry事例を発見 — hh keyはあってもkanji-mixed key (病院いった/皮膚科いった/耳鼻科いった) が抜けているpattern。conversion keyはhh形とkanji-mixed形の両方必要 (asymmetry audit教訓の再確認)。
+
+### honest records
+- きねん (記念typo noise input), ぜんかい (全開/前回 ambiguity), かんげき homophone — 恒久除外/スキップ。
+- fixture anchor typo誤りで一度suite launch失敗 (indentation差異) — 運用問題のみ、code影響なし。

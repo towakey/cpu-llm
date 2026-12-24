@@ -18827,3 +18827,21 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 ### honest records
 - きねん (記念typo noise input), ぜんかい (全開/前回 ambiguity), かんげき homophone — 恒久除外/スキップ。
 - fixture anchor typo誤りで一度suite launch失敗 (indentation差異) — 運用問題のみ、code影響なし。
+
+## wave-49 (2025-12-24, commit 6dd5c84d) — furniture/gardening/car/underwear/music/medical mass conversion
+
+### 成果
+- 132 keys committed。bools 1178 FULL GREEN (game729/734は12/24-25の既知date artifact環境要因のみ)。
+- battery619 (wave-48) validated: 1176 games FULL GREEN modulo同artifact、symp_zutsu true継続。
+
+### vein saturation実測
+- furniture 12/12 (机/椅子/ソファー/ベッド/本棚/テーブル/鏡等), gardening 6/6, car maintenance 3/3+充電, underwear 6/6, music 3/3, baby/childcare 8/8, pet 7/7, kitchen appliances 3/3
+- **cleaning/laundry vein 30/30完全飽和**、NY seasonal heating 25/25完全飽和、winter sports 27/31 (残りは氷張った/霜降りたのdocumented uniform design boundaryのみ)
+
+### 注目発見
+- **逆asymmetry pattern確立**: `きのう病院いった` kanji-pure入力がparseしないのにhh入力がparseする逆向きgapをmedical veinで発見 — conversion keyはhh形だけでなくkanji-mixed形 (病院いった/皮膚科いった/耳鼻科いった) の両方必要。asymmetry audit教訓の再確認。
+- **充電切れたtruthful compose**: じゅうでん conversion導入により `きのうじゅうでんきれた→充電切れた` が意味正確にparse — 旧corruption instance (じゅう電気れた) の完全closure確認。
+- reduplication corruption再確認: がらがらくすり noise入力で確認 (実害なしだがclass生存確認)。にがり marginal input でのウニcross-boundary発生確認 (marginalのため除外)。
+
+### Vals AI "Loch Ericht" 関連メモ (user共有記事)
+200エージェントが73時間で100M params transformerを訓練なし直接記入で構築した事例。cpu-llmの「訓練なし明示構造化」方向を傍証する外部証拠だが、1024層transformerの推論コストはCPU実用制約に遠く直接移植なし。思想的裏付けとして記録。

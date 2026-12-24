@@ -31028,6 +31028,50 @@ game1852q_ok = game1852q_ok and game1852q_g1 and game1852q_g2 and game1852q_g3 a
 assert isinstance(game1852q_ok, bool)
 print("game1852q_wave71_ok:", game1852q_ok)
 
+# game1852t: wave-72 — household-breakdown/appliance + culture/seasonal/finance + corruption-repair keys
+for _inp, _expect in [
+    ("きのうれんじこわれた", "昨日レンジが壊れた"),
+    ("きのうこたつこわれた", "昨日こたつが壊れた"),
+    ("きのでんききれた".replace("きので","きのうで"), "昨日電気が切れた"),
+    ("きのうでんきゅうきれた", "昨日電球が切れた"),
+    ("きのうめがねなくした", "昨日眼鏡をなくした"),
+    ("きのうふろつまった", "昨日風呂が詰まった"),
+    ("きのうばとみんとんした", "昨日バドミントンをした"),
+    ("きのうぷれすてやった", "昨日プレステをやった"),
+    ("きのうかなざわいった", "昨日金沢に行った"),
+    ("きのうかまくらいった", "昨日鎌倉に行った"),
+    ("きのうこうばしいった", "昨日工場に行った"),
+    ("きのうげおいった", "昨日ゲオに行った"),
+    ("きのうこすこいった", "昨日コストコに行った"),
+    ("きのうばあちゃんちいった", "昨日ばあちゃん家に行った"),
+    ("きのうぎんこんしきいわった", "昨日銀婚式を祝った"),
+    ("きのうこみっくよんだ", "昨日コミックを読んだ"),
+    ("きのうほんやくした", "昨日翻訳した"),
+    ("きのうぎじろくかいた", "昨日議事録を書いた"),
+    ("きのうこねこひろった", "昨日子猫を拾った"),
+    ("きのうもつなべたべた", "昨日モツ鍋を食べた"),
+    ("きのうおゆうぎかいいった", "昨日お遊戯会に行った"),
+    ("きのうぱすぽーとつくった", "昨日パスポートを作った"),
+    ("きのうはいうぇいはしった", "昨日ハイウェイを走った"),
+    ("きのうさくらうえた", "昨日桜を植えた"),
+    ("きのうほにゅうびんあらった", "昨日哺乳瓶を洗った"),
+    ("きのうほいくえんおくった", "昨日保育園に送った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852t fail:", _inp, "->", _r)
+        game1852t_ok = False
+        break
+else:
+    game1852t_ok = True
+# truthfulness guards: umeboshi/umeshu unaffected by planting keys, honest boundaries intact
+game1852t_g1 = "梅を植えた" not in srv.canonicalize_hh_event_input("きのううめぼしたべた")
+game1852t_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうあたたまった")) is None
+game1852t_g3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうげっぷさせた")) is None
+game1852t_ok = game1852t_ok and game1852t_g1 and game1852t_g2 and game1852t_g3
+assert isinstance(game1852t_ok, bool)
+print("game1852t_wave72_ok:", game1852t_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

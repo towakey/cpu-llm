@@ -19089,7 +19089,7 @@ Also: community (町内会/自治会に行った/お墓参り/お勤め — plus
 Emotion-nuance vein (ときめいた/腹立った/励まされた/恥かしめられた) confirmed uniform boundary — all None even in pure kanji. Action-verb bare vein (ぶつかった/逃げた/捕まった/事故が起きた) same.
 
 
-## wave-70 (in progress): person-as-object misparse class — severe write-ack lying (2026-12-24)
+## wave-70: person-as-object misparse class — severe write-ack lying (2026-12-24)
 
 **Most severe corruption class found in late-stage scanning**: particle-less person+transitive-verb inputs parse the person as OBJECT — 昨日父飲んだ→`父を飲んだ` ("drank dad"), 友達歌った→`友達を歌った`, 父食べた→`父を食べた`, 友達焼いた→`友達を焼いた`. 14/18 probe hit rate, uniform across scripts (pure kanji affected). Parse is surface-confident — downstream memory stores the cannibalistic reading.
 
@@ -19117,4 +19117,18 @@ Scope of wave-70 fix: person family × ingestion verbs (父/母/友達/彼女/�
 escort/send family (子供を送った/駅まで送った/迎えに来た — school-run daily reality), person-meeting 人に会った completion, culture venues (植物園/劇場/シアター/文楽/絵画展), seasonal January (七福神を巡った), household detail (布団をしまった/汚れ物を洗った/カレンダーをめくった), finance (お金を入れた/ゆうちょ/割引券), reading detail (コミック/漫画全巻/翻訳/言葉を調べた).
 
 truthful-echo audit 5/5. fixture game1852q with pudding/お湯/explicit-が guards + uniform-boundary honest-None verification.
+
+## wave-72: household-breakdown/appliance + city-movement + corruption-repair sweep (Dec 24)
+
+105 keys. X壊れた/X切れた/Xなくした/X詰まった household-incident frames systematically opened (レンジ/こたつ/ストーブ/ドライヤー/シャワー/電気/電球/眼鏡/流し/風呂) — machinery asymmetry: some appliances parsed, others didn't, purely lexicon-keyed.
+
+### corruption-repair class extensions
+- **おゆうぎかい repair**: お遊戯会→`お湯うぎかい` — ゆ→湯 conversion inside おゆ-compounds is SYSTEMATIC (audit: おゆはん/おゆうぎ/おゆずり/おゆみ/おゆか/おゆあがり all corrupted). Honest お湯 uses (沸かした/入った) force per-word repair doctrine — cannot fix structurally. Both major casualties repaired.
+- もつ鍋 hh-noun lexicon gap: もつ鍋を食べた doesn't parse but モツ鍋を食べた does — intermediate-form keying.
+- systematic post-conversion keying reconfirmed: 贈り物/お弁当/高速/水筒/食器棚/布団 intermediate forms all needed dual keys (upstream noun conversion fires before end-placement keys).
+
+### coverage
+city movement (金沢/千葉/函館/鎌倉/工場/現場/工事現場), store chains (ゲオ/GU/コストコ/西友), school events (お遊戯会/学習発表会/参観日/授業参観/避難訓練), finance (お金を入れた/ゆうちょ/割引券), baby care (哺乳瓶/保育園送り), gardening (桜/梅を植えた/家庭菜園), gaming (プレステ/モンハン/ウノ), vehicle (コインパーキング/車庫/ハイウェイ), interior goods (チェスト/食器棚/布団/掛け布団/タオルケット), kitchenware (湯飲み/急須/水筒), fan goods (うちわ/ペンライト/缶バッジ/ステッカー), hygiene (体を洗った/口をゆすいだ/長風呂).
+
+mass verification 40/40 wave-72 keys. Christmas-eve realistic simulation 18/20 (misses documented uniform boundaries: Xすごした spent-time). truthful-echo maintained.
 

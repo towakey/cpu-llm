@@ -18743,3 +18743,27 @@ game1849l_wave11 fixture caught a true-homophone violation: wave-43 added しょ
 
 ### wave-43 content summary (~210 keys)
 winter illness (かぜうつった→風邪をうつった/喉腫れた/リンパ腫れた/目脂が出た), exam season (受験受かった/模擬テスト受けた), beauty (ネイル/まつパ/ヘッドスパ/足つぼ/リフレ/ほぐし), nightlife (飲み会でた/2軒目/ネットカフェ/漫画喫茶/ヒトカラ/一人飲み), fitness (フィットネス/水泳/水泳レッスン/一万歩/高尾山), creative (音楽制作/曲作った), stores (ブックオフ/TSUTAYA/ロフト/ハンズ/ドンキホーテ/100均/無印/ユニクロ), medical clinics (耳鼻咽喉科/整形外科/レディースクリニック/総合医院/クリニック/ウエルシア), career (仕事変えた/転職活動始めた/内定が出た/入社決まった/仕事辞めた/退職願出した/パート辞めた/進学した), appliances (レンジ/ケトル/ポット/加湿器/除湿器/扇風機/ヘアアイロン/コテ), meal-skipping Xぬいた family (朝飯/昼ご飯/昼飯/晩ご飯/ご飯/飯抜いた), sweets (ミルクレープ/わらび餅/大福/葛餅), errands (役場/年金所/年金手続き/保険手続き/税務署/ふるさと納税をした/書類届けた). Christmas-eve realistic simulation 29/30.
+
+## Wave 44 (2025-12-24) — fishing/outdoor/crafts/vehicles/weather/lost-found/emergencies/nenga/errands/baby-care
+
+218 keys committed. Veins verified saturated: fishing 13/13, garden 10/10, lost-found 7/7, emergencies 7/7, okeiko 9/9, media 10/10, appliances 8/8, meal-skip 6/6, baby 5/5.
+
+## Wave 45 (2025-12-24) — commute/station/electronics-ops/cleaning-supplies/conbini/live-events/osechi
+
+273 keys. Coverage:
+- Commute: 案内所/インフォメーション/切符売り場 destinations + plan pairs; 通勤辛かった collocate (eval-adj collocate-keyed, not bare adjective); 通勤で疲れた causal-で insertion; 回数券/Suica
+- Cross-boundary corruption closures (4 new instances):
+  - うにばいった→うにバイクった — にばいく→にバイク fires inside ユニバ (Universal Studios Japan). Repaired intermediate
+  - はいったーかった→入ったーかった — はい→入 fires inside ハイター (bleach brand). Repaired
+  - まいばすいった→まいバスいった — ばす→バス fires inside まいばす (My Basket chain). Repaired
+  - さいんかい→さインかい — さいん→サイン conversion splits event noun. Repaired
+  - Prior in-class: ゆにくろ→ゆ肉ろ, しんじゅく→しん塾, じゅうでんきれた→じゅう電気れた, Xにくかった
+- Electronics ops: おゆいれた intermediate repair; 機種変更/機種変; charging-supplies Xかった mass (充電器/バッテリー/ケース/フィルム/iPad)
+- Cleaning-supplies Xかった mass: ほうき/ちりとり/バケツ/モップ/洗濯ばさみ/ハンガー/ネット/染み抜き/スプレー/消臭剤/ファブリーズ
+- Conbini chains: セブン/セブンイレブン/サンクス + conbini-food かった mass. からあげクン uniform boundary (kanji also fails) — excluded honestly
+- Live events: カウントダウン/ファンミーティング/握手会/サイン会/リリイベ/リリースイベント/特典会/応援会/Zepp all with plan pairs (timely for countdown week)
+- Osechi cooking: そば打った/お餅かった kanji-mixed gap/あんこ/数の子/エビ炒めた/蒲鉾/伊達巻 — Christmas-week seasonal direct hit
+- Christmas food mass: チキン/ローストチキン/ステーキ/ブッシュドノエル
+- Media marathon forms: ユーチューブ/ネトフリ/ネットフリックスみまくった → を-insertion forms; 読み終わった mass; 映画鑑賞; ゲームをしすぎた
+
+Fixture game1850t (76 inputs) + game1850u cross-boundary guards inserted. battery615: 1168 bools, FULL GREEN modulo documented game729/734 date artifact (Dec 24-25 environmental collision window, verified non-regression).

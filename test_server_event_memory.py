@@ -30153,6 +30153,38 @@ game1850s_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) i
 game1850s_ok = all(game1850s_checks)
 print("game1850s_wave44_ok:", game1850s_ok)
 
+# game1850t: wave-45 — commute/station/electronics-ops/cleaning-supplies/conbini/live-events/osechi keys
+game1850t_inputs = [
+    "きのうあんないじょいった","きのうインフォメーションいった","きのうきっぷうりばいった",
+    "きのうつうきんつらかった","きのうつうきんつかれた","きのうかいすうけんかった","きのうすいかかえた",
+    "きのうおゆいれた","きのうでえとした","きのうごはんいった","きのうごはんたべいった",
+    "あしたでぃずにーいくよてい","あしたうにばいくよてい","あしたばーべきゅーするよてい","きのううにばいった",
+    "きのうiPadかった","きのうちゃーじゃーかった","きのうじゅうでんきかった","きのうバッテリーかった",
+    "きのうスマホケースかった","きのうフィルムかった","きのうきしゅうへんこうした","きのうきしゅうへんした",
+    "きのうほうきかった","きのうちりとりかった","きのうバケツかった","きのうモップかった",
+    "きのうせんたくばさみかった","きのうハンガーかった","きのうしみぬきかった","きのうはいったーかった",
+    "きのうスプレーかった","きのうしょうしゅうざいかった","きのうファブリーズかった",
+    "きのうせぶんいった","きのうせぶんいれぶんいった","きのうさんくすいった","きのうまいばすいった","きのうまいばすけっといった",
+    "きのうおむすびかった","きのうサンドイッチかった","きのうななちきかった","きのうふぁみちきかった","きのうえるちきかった","きのうアメリカンドッグかった",
+    "きのうかうんとだうんいった","きのうふぁんみーてぃんぐいった","きのうあくしゅかいいった","きのうさいんかいいった",
+    "きのうリリイベいった","きのうりりーすいべんといった","きのうとくてんかいいった","きのうおうえんかいいった","きのうZeppいった",
+    "きのうチキンかった","きのうろーすとちきんかった","きのうすてーきかった","きのうぶしゅどのえるかった",
+    "きのうそばうった","きのうお餅かった","きのうあんこかった","きのうかずのこかった","きのうえびいためた","きのうかまぼこかった","きのうだてまきつくった",
+    "きのう漫画かった","きのうユーチューブみまくった","きのうネトフリみまくった","きのうほんよみおわった",
+    "きのうまんがよみおわった","きのうしょうせつよみおわった","きのうえいがかんしょうした","きのうげーむしすぎた",
+]
+game1850t_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850t_inputs]
+game1850t_ok = all(game1850t_checks)
+print("game1850t_wave45_ok:", game1850t_ok)
+
+# game1850u: cross-boundary corruption guards — ばす→バス inside まいばす, はい→入 inside はいったー, にばいく inside うにばいく, さいん inside
+game1850u_guard_maibas = srv.canonicalize_hh_event_input("きのうまいばすいった") == "きのうまいばすに行った"
+game1850u_guard_haiter = srv.canonicalize_hh_event_input("きのうはいったーかった") == "きのうハイター買った"
+game1850u_guard_uniba = srv.canonicalize_hh_event_input("きのううにばいった") == "きのうユニバに行った"
+game1850u_guard_sign = srv.canonicalize_hh_event_input("きのうさいんかいいった") == "きのうサイン会に行った"
+game1850u_ok = game1850u_guard_maibas and game1850u_guard_haiter and game1850u_guard_uniba and game1850u_guard_sign
+print("game1850u_wave45_guards_ok:", game1850u_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

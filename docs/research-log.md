@@ -19190,3 +19190,35 @@ Massive multi-vein wave. Tokyo destinations were 5/20 and regional cities 0/20 �
 - 展望台/タワー/あべのハルカス sightseeing.
 
 Validation bools progression expected ~1218+.
+
+
+## Conversion wave-76 — shrine/newyear + yearend work/tv + health tense-normalization (~40 keys; date 2025-12-25 VM)
+
+### yashiro corruption repair (severe)
+- `やしろいった`→`や城に行った`: しろ→城 conversion fires mid-word corrupting shrine (社/宮) into "ya-castle" junk. Repair key targets corrupted intermediate `や城に行った`→`社に行った` — や城 only arises from corruption so collision-safe. Honest castle input `しろいった`→`城に行った` unaffected (guard fixture).
+
+### Health tense-normalization
+- `はがいたい`/`おなかいたい`/`あたまいたい` — users type present-tense pain with past date marker; 昨日歯が痛い is grammatically odd and doesn't parse even in kanji. Conversion normalizes to 痛かった (tense-normalization, meaning-preserving for diary events — documented pattern from day-eval frames).
+
+### Accumulation boundary correction (documented-boundary re-probe)
+- `ぽいんたまった`/`すたんぷたまった`: accumulation たまった was documented uniform boundary, but kanji ポイントが貯まった DOES parse — only hh script was missing. Another re-probe correction of documented boundary (wave-73 覚えた lesson repeated: re-probe documented boundaries with variants).
+- Active ためた form: スタンプを貯めた parses but hh-stem conversion skipped (stem-ambiguity 貯/溜).
+
+### Work yearend + passive person
+- ざんぎょうなかった→残業しなかった (negative orthography).
+- ぶちょう/かちょう+しかられた passive — post-conversion intermediate keys (upstream しかられる conversion fires first). Person+passive object-reading impossible by grammar — conversion safe.
+- 後輩教えた skipped: 後輩を教えた (teaching the junior) is natural reading — genuine ambiguity, pin-worthy honest-None.
+- 教わった uniform boundary (doesn't parse even with particle).
+
+### Misc vein
+- Shrine/newyear: お賽銭/おみくじ結んだ/御朱印帳/縁起物/おいなりさん/Mステ/ガキ使/正月の用意.
+- Travel: サービスエリア/パーキングエリア/カフェ chains (ベローチェ/プロント).
+- Winter garments keyed きた conversions (モコモコ/肌着) — 着た/来た homophone resolved by garment-keying, honest 来た unaffected (guard fixture).
+- Xmas-eve realistic simulation 19/20.
+
+
+### wave-76 honest record: present-tense pain pin collision + rescope (caught by game1661)
+- Initial unscoped keys お腹が痛い→痛かった fired on no-date today-pain reports, breaking pinned game1661 behavior (おなかいたい→今日お腹が痛い correct). Suite validation caught regression pre-commit.
+- Rescoped: keys now date-anchored (きのう/おととい + intermediate kanji-pain forms). きのう is NOT converted to 昨日 in canon — keys target hh-date+kanji-pain intermediates (ordering axis variant: date words themselves stay hh).
+- Lesson: tense-normalization conversions must be date-scoped; unconditional tense shifts lie about present-tense reports. Enumeration cost: per-date×per-pain keys.
+- Also caught in-flight: f-string construction bug produced 痛いかった (doubled suffix) — probe-before-commit discipline caught both.

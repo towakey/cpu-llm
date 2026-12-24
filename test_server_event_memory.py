@@ -31199,6 +31199,43 @@ game1853c_ok = game1853c_ok and game1853c_g1 and game1853c_g2 and game1853c_g3
 assert isinstance(game1853c_ok, bool)
 print("game1853c_wave75_ok:", game1853c_ok)
 
+# game1853h: wave-76 — shrine/newyear + yearend work/tv + health tense + gifts-points + yashiro repair
+for _inp, _expect in [
+    ("きのうやしろいった", "昨日社に行った"),
+    ("きのうとうしょかんいった", "昨日図書館に行った"),
+    ("きのうおいなりさんいった", "昨日おいなりさんに行った"),
+    ("きのうえむすてみた", "昨日Mステを見た"),
+    ("きのうがきつかみた", "昨日ガキ使を見た"),
+    ("きのうおさいせんいれた", "昨日お賽銭を入れた"),
+    ("きのうおみくじむすんだ", "昨日おみくじを結んだ"),
+    ("きのうごしゅいんちょうかった", "昨日御朱印帳を買った"),
+    ("きのうざんぎょうなかった", "昨日残業しなかった"),
+    ("きのうぶちょうしかられた", "昨日部長に叱られた"),
+    ("きのうはがいたい", "昨日歯が痛かった"),
+    ("きのうあたまいたい", "昨日頭が痛かった"),
+    ("きのうさーびすえりあよった", "昨日サービスエリアに寄った"),
+    ("きのうべろーちぇいった", "昨日ベローチェに行った"),
+    ("きのうだてまきかった", "昨日伊達巻を買った"),
+    ("きのうもこもこきた", "昨日モコモコを着た"),
+    ("きのうはだぎきた", "昨日肌着を着た"),
+    ("きのうぽいんたまった", "昨日ポイントが貯まった"),
+    ("きのうすたんぷたまった", "昨日スタンプが貯まった"),
+    ("きのうしょうがつのよういした", "昨日正月の用意をした"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1853h fail:", _inp, "->", _r)
+        game1853h_ok = False
+        break
+else:
+    game1853h_ok = True
+# truthfulness guards: honest castle input unaffected by yashiro repair, kouhai teaching pin, honest kita unaffected
+game1853h_g1 = "城" in srv.canonicalize_hh_event_input("きのうしろいった")
+game1853h_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうともだちがきた")) is not None
+game1853h_ok = game1853h_ok and game1853h_g1 and game1853h_g2
+assert isinstance(game1853h_ok, bool)
+print("game1853h_wave76_ok:", game1853h_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

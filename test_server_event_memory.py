@@ -30876,6 +30876,38 @@ game1852e_ok = game1852e_ok and game1852e_g1 and game1852e_g2
 assert isinstance(game1852e_ok, bool)
 print("game1852e_wave67_ok:", game1852e_ok)
 
+# game1852h: wave-68 seasonal/travel/fashion/education keys
+for _inp, _expect in [
+    ("きのうとしこした", "昨日年越した"),
+    ("きのうふりそでかりた", "昨日振袖を借りた"),
+    ("きのうおとなになった", "昨日大人になった"),
+    ("きのうすかーとはいた", "昨日スカートを履いた"),
+    ("きのうじーんずはいた", "昨日ジーンズを履いた"),
+    ("きのうはかまきた", "昨日袴を着た"),
+    ("きのうにはくした", "昨日二泊した"),
+    ("きのうちょうしょくたべた", "昨日朝食を食べた"),
+    ("きのうめいしょまわった", "昨日名所を回った"),
+    ("きのうみやげばなしした", "昨日土産話した"),
+    ("きのうしゃしんいっぱいとった", "昨日写真をいっぱい撮った"),
+    ("きのうれんしゅうもんだいといた", "昨日練習問題を解いた"),
+    ("きのうぎゃくてんした", "昨日逆転した"),
+    ("きのうすしにぎった", "昨日寿司を握った"),
+]:
+    _r = srv.parse_event_write(srv.canonicalize_hh_event_input(_inp))
+    if not (_r is not None and _r[1] == _expect):
+        print("game1852h fail:", _inp, "->", _r)
+        game1852h_ok = False
+        break
+else:
+    game1852h_ok = True
+game1852h_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはいた")) is None
+game1852h_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうきた")) is None
+game1852h_g3 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうなった")) is None
+game1852h_g4 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうにぎった")) is None
+game1852h_ok = game1852h_ok and game1852h_g1 and game1852h_g2 and game1852h_g3 and game1852h_g4
+assert isinstance(game1852h_ok, bool)
+print("game1852h_wave68_ok:", game1852h_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

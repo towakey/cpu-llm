@@ -19067,3 +19067,12 @@ Honest skips documented: 泣きすぎた (asymmetric with 笑いすぎた — le
 **Pet-care causative note**: ワクチンを打たせた parses natively in kanji — causative forms are NOT a uniform boundary (only benefactive もらった/くれた chains are). hh keyed conversion is orthography-only, preserving causative semantics.
 
 Truthful-echo audit 10/10. Scan saturation absolute: medical-detail 18/20, music 16/20 (misses all marginal/typo-probes), household 16/20, office 50% but decomposition shows mostly uniform boundaries + niche business slang. Coverage expansion continues at 1-3 keys per vein — harvesting diminishing but nonzero.
+
+
+## wave-68: seasonal/travel/fashion keys (2026-12-24)
+
+25 keys: coming-of-age season (年越した/振袖を借りた/大人になった/袴を着た — January direct relevance), fashion (スカート/ジーンズを履いた/コーデ変えた), travel-detail (二泊した/朝食/名所を回った/土産話/写真いっぱい撮った), education (練習問題を解いた/逆転した), cooking (寿司を握った).
+
+**Pin re-confirmation**: こうえんいった correctly stays honest — 公園/講演/後援 triple homophone. Also confirmed pinned eval-adjective family (なつかしかった) and Xすごした spent-time frame as uniform boundaries.
+
+Vein hit-rate summary this wave: seasonal-events 13/20 (misses mostly uniform), travel 13/20→18/20 post-keys, fashion 19/25, cooking 19/20, education 13/20. The conversion-fixable residue converges to zero; remaining misses dominated by bare-transitive/bare-intransitive uniform boundaries and benefactive chains.

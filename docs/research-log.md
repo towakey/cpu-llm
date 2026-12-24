@@ -19483,3 +19483,29 @@ vein-scan継続（workplace/errand/daily-routine/festival/driving/exercise/child
 - 靴濡れた/足跡ついた/つらら: uniform boundary確定
 - はじめて/深夜等のadverb/noun-drop: 両script uniform parser compression——conversion層の責任範囲外としてdocumented
 - canonicalize層は**12,707 keys/722KB**に到達——exact duplicate 112件・same-source multi-target 331件を検出したが、cascade semantics（後続keyが中間出力を生成し得る）により除去は行为変化riskあり。cleanupは別arcとして記録。性能は0.9ms median維持
+
+
+## Wave-88: leisure/visitor-frame/meetable-potential + season-critical homecoming (2025-12-26)
+
+年末帰省シーズン直撃のframe開通が中心、~100 keys。
+
+### 開通
+
+- **person-きた visitor frame**: 客/お客様/両親/義理の両親/姪っ子/甥っ子/孫/お袋/親戚/家族/父母が来た——年末visitor報告の中核frame
+- **person-あえた meetable-potential frame**: 両親/じいじ/ばあば/祖父母/夫/妻/息子/娘/友達/家族に会えた——帰省の中核experience
+- leisure: 一人カラオケ、ラウンドワン/スポッチャ、パチンコを打った、競馬/馬券/競艇/オートレース
+- media-detail: 落語（**らくゴミ corruption-repair**——ごみ→ゴミ lexicon conversionのcross-compound collision、repair key class適用）、映画一気見、ドラマ配信、見逃したドラマ（て-form chain回避のtense-normalization）、チャンネル登録解除
+- pet-detail: 犬/猫を洗った（object-reading正義——washing the dog is intended semantics）、トリマー、餌変えた（inverse boundary bare form）
+- tech-services: SIM/eSIM/キャリア/ラインモバイル/ポケットWiFi変えた（inverse boundary class）、Pixel、画面修理、落とした
+- social-comm: 友達にLINE/ビデオ通話、絵文字/ボイメ/返信来なかった/リプライ/無視
+- social-exchange: 靴紐が切れた、ファスナー/鞄が壊れた、お下がり、お土産を買って行った
+- kids-outing: おにぎりを作って行った、輪投げ、金魚すくい、風船
+- homecoming-rush: 新幹線混んでた、長距離走った、年末が忙しかった
+
+### 正直記録
+
+- **ボートいった→競艇**: 真曖昧（rowing vs boat-race slang）でkey除去——dominant-reading doctrineの境界として記録
+- **ボタンが取れた**: 取れたの別義（booking-acquisition frameとは別動詞sense）——uniform nonparse確認、fixture guard化
+- **既読ついた/いいねついた**: Xついた frame uniform boundary
+- **奢った/おもてなし/返信を無視した系**: uniform boundary
+- 帰省rush composite 18/30→26/30級まで改善（残りはほぼ全てuniform boundary）

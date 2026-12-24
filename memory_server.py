@@ -819,7 +819,7 @@ EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?
 # shortcut: simple past-tense "XをYました/した/た/だ" events plus leading adjunct chains.
 # bare と is accepted only for a small companion lexicon; other noun+と stays part of a compound object.
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
-EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
+EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
 EVENT_QUANTITY_CORE = r"(?:一番|いちばん|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
@@ -5021,7 +5021,7 @@ def parse_negative_drop_wo_write(normalized):
         # noun — negative counter/measure scope is design-level undefined (strict duration
         # lives in the intransitive/suru paths), so reject rather than corrupt. duration
         # units included: a duration in the object slot is never legitimate either
-        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
+        if re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|度|人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)", raw_topic):
             return None
         topic = canonical_event_topic(raw_topic)
         if topic is None or invalid_transport_drop_wo_topic(topic, positive_action):
@@ -17066,6 +17066,98 @@ def canonicalize_hh_event_input(content):
     content = content.replace("イタリアンいった", "イタリアンに行った")
     content = content.replace("ちゅうかいった", "中華に行った")
     content = content.replace("中華いった", "中華に行った")
+    content = content.replace("えきついた", "駅に着いた")
+    content = content.replace("駅ついた", "駅に着いた")
+    content = content.replace("くうこうついた", "空港に着いた")
+    content = content.replace("空港ついた", "空港に着いた")
+    content = content.replace("しんかんせんついた", "新幹線に着いた")
+    content = content.replace("新幹線ついた", "新幹線に着いた")
+    content = content.replace("ふねついた", "船に着いた")
+    content = content.replace("船ついた", "船に着いた")
+    content = content.replace("がいこくついた", "外国に着いた")
+    content = content.replace("外国ついた", "外国に着いた")
+    content = content.replace("がっこうついた", "学校に着いた")
+    content = content.replace("学校ついた", "学校に着いた")
+    content = content.replace("びょういんついた", "病院に着いた")
+    content = content.replace("病院ついた", "病院に着いた")
+    content = content.replace("うちついた", "家に着いた")
+    content = content.replace("家ついた", "家に着いた")
+    content = content.replace("ほてるついた", "ホテルに着いた")
+    content = content.replace("ホテルついた", "ホテルに着いた")
+    content = content.replace("りょかんついた", "旅館に着いた")
+    content = content.replace("旅館ついた", "旅館に着いた")
+    content = content.replace("れいぞうこふいた", "冷蔵庫を拭いた")
+    content = content.replace("冷蔵庫ふいた", "冷蔵庫を拭いた")
+    content = content.replace("冷蔵庫拭いた", "冷蔵庫を拭いた")
+    content = content.replace("おもちゃやいった", "玩具屋に行った")
+    content = content.replace("玩具屋いった", "玩具屋に行った")
+    content = content.replace("でんきやいった", "電気屋に行った")
+    content = content.replace("電気屋いった", "電気屋に行った")
+    content = content.replace("ふくやいった", "服屋に行った")
+    content = content.replace("服屋いった", "服屋に行った")
+    content = content.replace("くつやいった", "靴屋に行った")
+    content = content.replace("靴屋いった", "靴屋に行った")
+    content = content.replace("競馬いった", "競馬に行った")
+    content = content.replace("けいりんいった", "競輪に行った")
+    content = content.replace("競輪いった", "競輪に行った")
+    # wave-63: quantity-infix hh かった reverse parity — `卵10個かった` misses because keyed
+    # conversions expect adjacency. counter+かった → counter+買った is orthography-only:
+    # eval-adjectives (高い/安い) never take counters, and なかった has no counter before it.
+    # rare `X10個なかった` existential-inventory reading is documented accepted risk (low frequency)
+    content = re.sub(r"([0-9０-９]+)(個|冊|枚|本|杯|束|ふさ|こ|さつ|まい|はい|ほん|そく|足|缶|かん|瓶|箱|袋|匹|頭|羽)かった", r"\1\2買った", content)
+    # wave-63b: digit+hh-counter canonicalization — counters after digits are unambiguous
+    # (こ is always 個 after a digit) and unconverted counters fragment echo topics
+    # (みかん5こを買った junk-topic). kanji counter surfaces unify retrieval
+    content = re.sub(r"([0-9０-９])こ", r"\1個", content)
+    content = re.sub(r"([0-9０-９])さつ", r"\1冊", content)
+    content = re.sub(r"([0-9０-９])まい", r"\1枚", content)
+    content = re.sub(r"([0-9０-９])はい", r"\1杯", content)
+    content = re.sub(r"([0-9０-９])ほん", r"\1本", content)
+    content = re.sub(r"([0-9０-９])そく", r"\1足", content)
+    content = re.sub(r"([0-9０-９])かん", r"\1缶", content)
+    content = re.sub(r"([0-9０-９])じかん", r"\1時間", content)
+    # wave-63c: price-infix hh verbs — 円-anchored so homophone-safe (つかった bare is 付/着/就
+    # ambiguous, but money-prefix makes 使った the only reading; same for 払った/もらった)
+    content = re.sub(r"([0-9０-９]+(?:万|千|百)?円)つかった", r"\1使った", content)
+    content = re.sub(r"([0-9０-９]+(?:万|千|百)?円)もらった", r"\1をもらった", content)
+    content = re.sub(r"([0-9０-９]+(?:万|千|百)?)えんつかった", r"\1円使った", content)
+    # wave-63d: post-conversion covers — upstream はらった→払った/えん→円 conversions fire first,
+    # breaking the hh regex matches (insertion-order collision). cover the kanji intermediates;
+    # targets are nonparseable drop-wo forms so を-insertion is truthful, not prohibited rewriting
+    # wave-63e: hh-noun+digit+counter+買った post-conversion — the counter regexes leave hh nouns
+    # stranded mid-string where bare-noun conversion is collision-prohibited
+    content = re.sub(r"まんが([0-9０-９]+冊)買った", r"漫画\1買った", content)
+    content = re.sub(r"ふく([0-9０-９]+枚)買った", r"服\1買った", content)
+    content = re.sub(r"びーる([0-9０-９]+缶)買った", r"ビール\1買った", content)
+    content = re.sub(r"えほん([0-9０-９]+冊)買った", r"絵本\1買った", content)
+    content = re.sub(r"くつした([0-9０-９]+足)買った", r"靴下\1買った", content)
+    content = content.replace("くすりぬった", "薬を塗った")
+    content = content.replace("くすり塗った", "薬を塗った")
+    content = content.replace("薬ぬった", "薬を塗った")
+    content = content.replace("薬塗った", "薬を塗った")
+    content = content.replace("きょうかいいった", "教会に行った")
+    content = content.replace("教会いった", "教会に行った")
+    content = content.replace("まつりてつだった", "祭りを手伝った")
+    content = content.replace("祭りてつだった", "祭りを手伝った")
+    content = content.replace("祭り手伝った", "祭りを手伝った")
+    content = content.replace("いべんとてつだった", "イベントを手伝った")
+    content = content.replace("イベントてつだった", "イベントを手伝った")
+    content = content.replace("イベント手伝った", "イベントを手伝った")
+    content = content.replace("おまつりてつだった", "お祭りを手伝った")
+    content = content.replace("へんなにおいがした", "変な匂いがした")
+    content = content.replace("へんなゆめみた", "変な夢見た")
+    content = content.replace("へんなゆめをみた", "変な夢を見た")
+    content = content.replace("しあついった", "指圧に行った")
+    content = content.replace("指圧いった", "指圧に行った")
+    content = content.replace("せいついいった", "整体に行った")
+    content = content.replace("とどいた", "届いた")
+    content = content.replace("はいたつきた", "配達が来た")
+    content = content.replace("配達きた", "配達が来た")
+    content = content.replace("すとーぶかった", "ストーブを買った")
+    content = content.replace("ストーブかった", "ストーブを買った")
+    content = content.replace("ストーブ買った", "ストーブを買った")
+    content = content.replace("のみじゃった", "飲んじゃった")
+    content = content.replace("おくれちゃった", "遅れちゃった")
     return content
 
 
@@ -20054,7 +20146,7 @@ def wellformed_count_text(count_text):
     return bool(count_text) and (count_text.isdigit() or parse_count_text(count_text) > 0)
 
 
-EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
+EVENT_QUANTITY_UNITS_CORE = r"(?:回|度|人前|時間半|時間|分間|分半|杯|分|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)"
 EVENT_QUANTITY_NUMERAL_RE = re.compile(r"(" + EVENT_COUNT_NUMBER_CORE + r")" + EVENT_QUANTITY_UNITS_CORE)
 
 

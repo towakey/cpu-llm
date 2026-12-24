@@ -30733,6 +30733,33 @@ game1851s_guards_ok = all((game1851s_benkyou_guard, game1851s_toukyou_guard, gam
 print("game1851s_ok:", game1851s_ok)
 print("game1851s_guards_ok:", game1851s_guards_ok)
 
+# game1851v: wave-63 — quantity-infix counter regexes, Xついた arrival family,
+# delivery/arrival verbs, service-visit veins. counter+かった/じかん/ digit-hh-counter
+# canonicalization with adversarial guards (eval-adjectives must stay unconverted)
+game1851v_inputs = [
+    "きのうたまご10こかった", "きのう卵10個かった", "きのうぱん3こかった", "きのうみかん5こかった",
+    "きのうほん3さつかった", "きのうまんが5さつかった", "きのうふく2まいかった", "きのうびーる3かんかった",
+    "きのうくつした3そくかった", "きのう1000えんつかった", "きのう1000円つかった", "きのう500円もらった",
+    "きのうべんきょう2じかんした", "きのうおちゃ3はいのんだ",
+    "きのうえきついた", "きのうくうこうついた", "きのうしんかんせんついた", "きのううちついた", "きのうほてるついた",
+    "きのうおもちゃやいった", "きのうでんきやいった", "きのうふくやいった", "きのうくつやいった",
+    "きのうけいばいった", "きのうきょうかいいった", "きのうしあついった", "きのうせいついいった",
+    "きのうくすりぬった", "きのうまつりてつだった", "きのうイベント手伝った",
+    "きのうへんなにおいがした", "きのうへんなゆめみた", "きのうぷれぜんととどいた", "きのう配達きた",
+    "きのうれいぞうこふいた",
+]
+game1851v_ok = all((srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851v_inputs))
+# adversarial guards: eval-adjectives and non-counter forms must NOT convert
+game1851v_takakatta_guard = srv.canonicalize_hh_event_input("きのうたかかった") == "きのうたかかった"
+game1851v_yasukatta_guard = srv.canonicalize_hh_event_input("きのうやすかった") == "きのうやすかった"
+game1851v_nakatta_guard = "買った" not in srv.canonicalize_hh_event_input("きのうたべなかった")
+game1851v_satsumaimo_guard = "さつまいも" in srv.canonicalize_hh_event_input("きのうさつまいもたべた")
+game1851v_kigatsuita_guard = srv.canonicalize_hh_event_input("きのうきがついた") == "きのうきがついた"
+game1851v_umaku_guard = srv.parse_event_write(srv.canonicalize_hh_event_input("きのううまくいった")) is None
+game1851v_guards_ok = all((game1851v_takakatta_guard, game1851v_yasukatta_guard, game1851v_nakatta_guard, game1851v_satsumaimo_guard, game1851v_kigatsuita_guard, game1851v_umaku_guard))
+print("game1851v_ok:", game1851v_ok)
+print("game1851v_guards_ok:", game1851v_guards_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

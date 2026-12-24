@@ -30285,6 +30285,43 @@ game1850z_handcream_ordering = srv.canonicalize_hh_event_input("きのうはん�
 game1850z_busmat_repair = srv.canonicalize_hh_event_input("きのうばすまっとかった") == "きのうバスマット買った"
 print(f"game1850z_guards_ok: {game1850z_kouen_guard and game1850z_sharpen_ordering and game1850z_handcream_ordering and game1850z_busmat_repair}")
 
+# game1851a: wave-49 furniture / gardening / car / underwear / music mass conversions
+game1851a_in = [
+    "きのう机かった",
+    "きのう椅子かった",
+    "きのうソファーかった",
+    "きのうベッドかった",
+    "きのう本棚かった",
+    "きのうテーブルかった",
+    "きのう鏡かった",
+    "きのう植木かった",
+    "きのう雑草ぬいた",
+    "きのう剪定した",
+    "きのうばらうえた",
+    "きのうちゅーりっぷうえた",
+    "きのうくるまあらった",
+    "きのうじゅうでんした",
+    "きのう下着かった",
+    "きのう靴下かった",
+    "きのうストッキングかった",
+    "きのうねまきかった",
+    "きのう音がくきいた",
+    "きのう楽器ならした",
+    "きのう神しゃいった",
+    "きのう炊飯器かった",
+    "きのうブレンダーかった",
+    "きのうジューサーかった",
+    "きのう病院いった",
+    "きのう皮膚科いった",
+    "きのうりはびりした",
+    "きのう定時かえった",
+]
+game1851a_wave49_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851a_in)
+print(f"game1851a_wave49_ok: {game1851a_wave49_ok}")
+game1851a_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851a_kagamimochi_guard = srv.canonicalize_hh_event_input("きのうかがみもちかった") == "きのう鏡餅買った"
+print(f"game1851a_guards_ok: {game1851a_kouen_guard and game1851a_kagamimochi_guard}")
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

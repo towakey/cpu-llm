@@ -30322,6 +30322,43 @@ game1851a_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえん�
 game1851a_kagamimochi_guard = srv.canonicalize_hh_event_input("きのうかがみもちかった") == "きのう鏡餅買った"
 print(f"game1851a_guards_ok: {game1851a_kouen_guard and game1851a_kagamimochi_guard}")
 
+# game1851b: wave-50 baby/pet/seasonal-NY/clothing/gaming mass conversions
+game1851b_in = [
+    "きのうベビーフードかった",
+    "きのう哺乳瓶かった",
+    "きのうチャイルドシートかった",
+    "きのうブロックかった",
+    "きのうレゴかった",
+    "きのういぬかった",
+    "きのうねこかった",
+    "きのうハムスターかった",
+    "きのう金魚かった",
+    "きのううがい薬かった",
+    "きのう頭痛薬かった",
+    "きのう目薬かった",
+    "きのうサプリかった",
+    "きのう忘年会いった",
+    "きのう新年会いった",
+    "きのう初ひのでみた",
+    "きのう実家かえった",
+    "きのう百貨店いった",
+    "きのうスイッチかった",
+    "きのうプレステかった",
+    "きのうぽけもんかった",
+    "きのうトレーナーかった",
+    "きのうグローブかった",
+    "きのう雪山いった",
+    "きのう歯いたかった",
+    "きのういいたかった",
+    "きのうコーヒーいれた",
+    "きのうテレビみてすごした",
+]
+game1851b_wave50_ok = all(srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851b_in)
+print(f"game1851b_wave50_ok: {game1851b_wave50_ok}")
+game1851b_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1851b_shoten_guard = srv.canonicalize_hh_event_input("きのうしょてんいった") == "きのうしょてんいった"
+print(f"game1851b_guards_ok: {game1851b_kouen_guard and game1851b_shoten_guard}")
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

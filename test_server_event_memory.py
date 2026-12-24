@@ -30217,6 +30217,36 @@ game1850w_guard_kazeya = srv.canonicalize_hh_event_input("きのうかぜやぐ�
 game1850w_ok = game1850w_guard_uni and game1850w_guard_tsumotta and game1850w_guard_yukiyake and game1850w_guard_kazeya
 print("game1850w_wave46_guards_ok:", game1850w_ok)
 
+# game1850x: wave-47 — jan-preview/household-cleaning/chain-food/winter-clothing/crafts/te-chain-routines/payments keys
+game1850x_inputs = [
+    "あしたおみくじひくよてい","きのうななぐさがゆたべた","きのう七草がゆたべた","きのうしょがつあいさついった","きのうねんしあいさついった",
+    "きのうぐりるあらった","きのうほうちょうみがいた","きのうかべふいた","きのうたたみふいた","きのうふすまふいた","きのうしょうじふいた","きのうげんかんはいた","きのうこどもべやかたづけた",
+    "きのうすたみなどんたべた",
+    "きのうくれじっとはらった","きのうしはらいすんだ","きのうめいさいとどいた","きのうふりこみいった",
+    "きのう台ふうきた","きのうみぞれふった","きのう虹がでた",
+    "きのうスケートリンクいった","きのうすけーとじょういった","きのうそりすべった","きのう雪がっせんした","きのうひめますつった","きのういわなつった","きのうふなづりいった","きのういそづりいった",
+    "きのう食器かった","きのうおわんかった","きのうお箸かった","きのうコップかった","きのうマグカップかった","きのうホームベーカリーかった",
+    "きのうぼあきた","きのうセーターきた","きのうにっときた","きのうひーてっくきた","きのうヒートテックかった","きのうももひきはいた","きのうタイツはいた",
+    "きのうじいじとしょくじした","きのうばあばとはなした","きのうくらすめいとにあった","きのうるーむめいとにあった",
+    "きのうきーほるだーつくった","きのうてしごとした",
+    "きのうねんないほうこくかいた","きのうおしごとおさめた","きのうきんむおわった","きのうねんまつたいしょくした","きのういんたーんおわった","きのうアルバイトおわった",
+    "きのう洗濯ものほした","きのう洗濯ものたたんだ","きのうかびきらーつかった","きのうぬめりとった","きのう排水こうつまった","きのうパイプぴかつかった",
+    "きのうはみがきしてねた","きのうおふろはいってねた","きのうしゃわーあびてねた","きのうかおあらってねた","きのうつかれてかえった",
+    "きのうあさごはんたべてしごといった","きのうあさごはんたべてかいしゃいった","きのうばんごはんたべてふろはいった","きのうおんがくききながらねた","きのうゲームしてねた","きのうげーむやってねた","きのうねっとみてねた","きのうどうがみてねた",
+    "きのうごうかくきがんいった","きのうきがんいった","きのうおてらさんまいった","きのうえまかざった","きのうがらがらまわした","きのう宝くじかった","きのうすくらっちかった","きのうふるさと納ぜいした","きのうへんかんひんとどいた","きのうおかえしとどいた",
+    "きのう紅はくみた","きのうがきのつかいみた",
+    "きのうよていへんこうした","きのうよていきめた","きのうれんしゅうがんばった","きのうがんばりぬいた",
+]
+game1850x_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850x_inputs]
+game1850x_ok = all(game1850x_checks)
+print("game1850x_wave47_ok:", game1850x_ok)
+
+# game1850y: cross-boundary corruption guards wave-47 — keyholder fragmentation
+game1850y_guard_keyholder = srv.canonicalize_hh_event_input("きのうきーほるだーつくった") == "きのうキーホルダーを作った"
+game1850y_kouen_guard = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1850y_ok = game1850y_guard_keyholder and game1850y_kouen_guard
+print("game1850y_wave47_guards_ok:", game1850y_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

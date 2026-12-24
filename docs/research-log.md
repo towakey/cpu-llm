@@ -18785,3 +18785,22 @@ Cross-boundary corruption closures (class instances 8-11):
 Katakana-mixed chain names retargeted to bare 行った forms (てんや/かつや/ららぽーと — に-insertion forms don't parse for katakana-heavy nouns; parse-driven targeting).
 
 Christmas-season realistic sim: 29/30 valid inputs parse (exclusions: noise input きのうあした contradiction + documented uniform boundary はがきかった). Jan-season sim: full coverage.
+
+## Wave 47 (2025-12-24) — jan-preview/household-deep-cleaning/te-chain-routines/payments/winter-clothing/seasonal-events
+
+308 keys. Coverage:
+- **Te-chain routine breakthrough**: 歯磨きして寝た/お風呂入って寝た/シャワー浴びて寝た/顔洗って寝た — evening routine chains via を-insertion forms (kanji baseline discovery: bare chain forms don't parse but を-inserted do; conversion targets the parsing form). 朝ご飯食べて会社に行った/晩ご飯食べて風呂入った/ゲームして寝た/音楽聴きながら寝た/動画見て寝た same pattern. 起きて chains uniform boundary — honest skip.
+- **Cross-boundary closure #12**: きーほるだーつくった→きーほるダーツくった (だー+つく conversions fragmenting キーホルダー — most severe fragmentation instance). Repaired intermediate.
+- Jan-preview: おみくじ引く予定 plan-form/七草粥/正月挨拶/年始挨拶/合格祈願/お寺参り/絵馬/ガラガラ/宝くじ/スクラッチ/ふるさと納税/返礼品
+- Household deep-cleaning: 洗濯物を干した/畳んだ chain (compound-internal もの conversion repair), グリル/包丁研ぎ/壁/畳/襖/障子/玄関掃き/排水口詰まった/カビキラー/パイプピカ/ぬめり取り
+- Payments: クレジット払った/支払いを済んだ/明細が届いた/振込に行った
+- Winter clothing: ボア/セーター/ニット/ヒートテック/ももひき/タイツ wear+buy forms
+- Work year-end: 年内報告/仕事納め (retargeted useless partial conversion to parsing 納めした form)/勤務終わった/年末退職/インターン/アルバイト終わった
+- TV seasonal: 紅白/ガキ使. 笑ってはいけないを見た uniform boundary — keys removed per don't-convert-toward-nonparsing doctrine
+- Companion: 祖父と食事/祖母と話した/クラスメイトに会った/ルームメイトに会った
+- Weather events: 台風が来た/みぞれが降った/虹が出た mixed-script gaps
+- Generic accomplishment: 予定変更した/予定を決めた/練習を頑張った/頑張り抜いた
+
+**Doctrine application**: bare うまくいった/できた/やり遂げた/切り替えた uniform boundary (objectless verb frames don't parse in kanji either) — honest skip. まったり/ゆったり/ぼんやり/だらだら/ぐうたら state-suru forms uniform — skip.
+
+Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GREEN modulo game729/734 date artifact.

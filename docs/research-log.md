@@ -19273,3 +19273,19 @@ Validation bools progression expected ~1218+.
 - 白/赤/合わせ味噌, ほんだし/麺つゆ cooking. ファンデーション/アイシャドウ/チーク/マスカラ+塗った grooming (post-conversion intermediate keys — upstream ぬった→塗った fires first).
 - もつ鍋 REVISED: hh-noun nonparse, katakana モツ鍋 parses — documented asymmetry applied.
 - ベーゴマ/お手玉 traditional games. 動画電話/ビデオ通話. AirPods/アプリ.
+
+
+## Conversion wave-79 — nikuya-sai corruption repair + mass-acceptance keys (~105 keys; date 2025-12-25 VM)
+
+### nikuya-sai corruption repair (write-ack lying class)
+- `にくやさい`→`肉屋さい` — upstream にく→肉 + や→屋 chain fires inside 肉野菜 (meat-and-vegetables), producing "meat-shop-sai" junk that PARSES as topic 肉屋さい — severe write-ack lying (inverse meaning). Repair key targets corruption-only intermediate. Honest にくやいった→肉屋行った unaffected (different surface, guard fixture).
+- Conversion-asymmetry partial fixes: 肉どうふ/野菜炒め/野菜サラダ hh-kanji mixed intermediates normalized to full-kanji (write/query surface parity, wave-1797 lesson applied).
+
+### Broad mass acceptance re-measurement: 70/75 → ~72/75 post-keys (93-96%)
+- Remaining honest-None: よく寝た (adverb-verb boundary), ペット可愛い (uniform), おかしかった (PINNED お菓子/可笑しい genuine ambiguity).
+- 帰りが遅かった/星/月が見えた opened with が-insertion.
+
+### Veins
+- Books: ジャンプ/ムック/コミックス/文庫版/写真集/地図/レシピ本/ガイドブック. Clothes: スウェット/カットソー/ロンT/スラックス/ムートン/ローファー/ベレー帽/イヤーマフ. Toys: おもちゃ箱/プラレール/ヨーヨー/パズル/ジグソー/かるた/トランプ/UNO. Appliances: 加湿器/ホームベーカリー/ハンディーミキサー/コーヒーメーカー/ケトル. Kitchenware: ペティナイフ/菜切り/トング/計量カップ/スプーン. Stationery: スケジュール帳/日記帳.
+- 夜飯/一休み/デザート/ストレス貯まった/荷物運んだ/ゴミ集めた/リサイタル/発表会/ガキ使面白かった.
+- toward-nonparse pre-commit removals: みみあて (耳当て lexicon gap), plus documented honest skips throughout.

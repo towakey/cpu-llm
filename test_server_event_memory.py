@@ -30103,6 +30103,32 @@ game1850q_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) i
 game1850q_ok = all(game1850q_checks)
 print("game1850q_wave42_ok:", game1850q_ok)
 
+# game1850r: wave-43 — winter-illness/exams/beauty/nightlife/fitness/creative/stores/medical/career/appliances/sweets keys
+game1850r_inputs = [
+    "きのうかぜうつった", "きのうのどはれた", "きのうくびまわりはれた", "きのうリンパはれた",
+    "きのうめやにでた", "きのうじゅけんうかった", "きのうもぎてすとうけた", "きのうねいるいった",
+    "きのうまつぱいった", "きのうへっどすぱいった", "きのうあしつぼいった", "きのうリフレいった",
+    "きのうほぐしいった", "きのうのみかいでた", "きのう2かいめいった", "きのうねっとかふぇいった",
+    "きのうまんがきっさいった", "きのうカラオケボックスいった", "きのうヒトカラいった", "きのうひとりのみした",
+    "きのうふぃっとねすいった", "きのうすいえいいった", "きのうすいえいれっすんいった", "きのう1まんぽあるいた",
+    "きのうたかおさんのぼった", "きのうおんがくさくせいした", "きのうきょくつくった", "きのうぶっくおふいった",
+    "きのうTSUTAYAいった", "きのうろふといった", "きのうハンズいった",
+    "きのうどんきほーていった", "きのう100きんいった", "きのうむじいった", "きのうゆにくろいった",
+    "きのうゆにくろでかった", "きのうじびいんこういった", "きのうせいげきいった", "きのうれでぃーすくりにっくいった",
+    "きのうそうごういいんいった", "きのうくりにっくいった", "きのううぇるしあいった", "きのうしごとかえた",
+    "きのうてんしょくかつどうはじめた", "きのうないていでた", "きのうにゅうしゃきまった", "きのうしごとやめた",
+    "きのうたいしょくねがいだした", "きのうぱーとやめた", "きのうしんがくした", "きのうれんじかった",
+    "きのうけとるかった", "きのうぽっとかった", "きのうかしつきかった", "きのうじょしつきかった",
+    "きのうせんぷうきかった", "きのうへああいろんかった", "きのうこてかった", "きのうあさめしぬいた",
+    "きのうひるごはんぬいた", "きのうばんごはんぬいた", "きのうめしぬいた", "きのうみるくれーぷかった",
+    "きのうわらび餅かった", "きのう大福かった", "きのう葛餅かった",
+]
+game1850r_checks = [srv.parse_event_write(srv.canonicalize_hh_event_input(_i)) is not None for _i in game1850r_inputs]
+game1850r_guard_uniqlo = srv.canonicalize_hh_event_input("きのうゆにくろいった") == "きのうユニクロに行った"
+game1850r_guard_meshinui = "飯抜いた" in srv.canonicalize_hh_event_input("きのういそがしくてめしぬいた")
+game1850r_ok = all(game1850r_checks) and game1850r_guard_uniqlo and game1850r_guard_meshinui
+print("game1850r_wave43_ok:", game1850r_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

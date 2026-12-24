@@ -18731,3 +18731,15 @@ christmas/year-end/osechi/正月/1月4-7 realistic inputs all parse (36/40→40/
 
 ### battery612 game729/734 date-artifact honest record (2025-12-24)
 battery612 showed game729/game734 False. Verified NOT a wave-41 regression: wave-40 code (HEAD~1) fails identically on the same day. Root cause: the 乳歯科検診 postpone fixture (line ~1356) moves a plan to 明後日 — on the 24th-25th of any month, 明後日 lands on the 26th-27th, colliding with game729's hardcoded 26日忘年会 fixture and crowding the echo truncation (MAX_EVENTS_PER_RESPONSE). Same class as the previously documented 1-year-1-day artifact but with a 2-day/month window. Fix requires either existence-plan cancellation machinery (not built) or echo-truncation redesign (deep) — documented as test-hygiene debt. Validation rule: game729/734 failures on the 24th-25th of a month are environmental, not regressions; confirm by checking whether the echo content shows 明後日-anchored entries.
+
+### wave-43 pin detection honest record (2025-12-24)
+game1849l_wave11 fixture caught a true-homophone violation: wave-43 added しょてんいった→書店に行った, but しょてん is a documented true homophone (書店 bookstore vs 商店 small shop) — wave-11 guard explicitly required non-conversion. Keys removed immediately, fixture input adjusted. Pin mechanism working as designed (6th+ instance of guard-based collision detection). Lesson re-confirmed: before adding any Xいった destination key for short phonetic nouns, check the homophone inventory — しょてん joins the permanent exclusion list alongside おかしかった/にくかった/かりた/よった/おこった.
+
+### wave-43 cross-boundary corruption closures
+- **ゆにくろいった→ゆ肉ろいった**: にく→肉 generic conversion fires inside ゆにくろ (Uniqlo) — high-frequency store name. Intermediate repair ゆ肉ろいった→ユニクロに行った. Systematic class: any word containing にく substring — inventory checked (ユニクロ is the dominant real-world case).
+- **どんきほーていった**: generic terminal いった→行った fires inside the compound key, requiring intermediate-form key どんきほーて行った→ドンキホーテに行った. END-PLACEMENT doctrine instance.
+- **へああいろんかった→へあアイロンかった**: partial conversion ordering — intermediate key added.
+- **みるくれーぷかった→みるクレープかった**: same partial-conversion class.
+
+### wave-43 content summary (~210 keys)
+winter illness (かぜうつった→風邪をうつった/喉腫れた/リンパ腫れた/目脂が出た), exam season (受験受かった/模擬テスト受けた), beauty (ネイル/まつパ/ヘッドスパ/足つぼ/リフレ/ほぐし), nightlife (飲み会でた/2軒目/ネットカフェ/漫画喫茶/ヒトカラ/一人飲み), fitness (フィットネス/水泳/水泳レッスン/一万歩/高尾山), creative (音楽制作/曲作った), stores (ブックオフ/TSUTAYA/ロフト/ハンズ/ドンキホーテ/100均/無印/ユニクロ), medical clinics (耳鼻咽喉科/整形外科/レディースクリニック/総合医院/クリニック/ウエルシア), career (仕事変えた/転職活動始めた/内定が出た/入社決まった/仕事辞めた/退職願出した/パート辞めた/進学した), appliances (レンジ/ケトル/ポット/加湿器/除湿器/扇風機/ヘアアイロン/コテ), meal-skipping Xぬいた family (朝飯/昼ご飯/昼飯/晩ご飯/ご飯/飯抜いた), sweets (ミルクレープ/わらび餅/大福/葛餅), errands (役場/年金所/年金手続き/保険手続き/税務署/ふるさと納税をした/書類届けた). Christmas-eve realistic simulation 29/30.

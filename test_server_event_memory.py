@@ -30702,6 +30702,37 @@ game1851p_renkyuu_strip = srv.parse_event_write("連休中に泳いだ") == ("�
 game1851p_guards_ok = all((game1851p_countdown_guard, game1851p_tsukia_guard, game1851p_okashi_guard, game1851p_shumatsu_particle_guard, game1851p_shuumatsu_pin, game1851p_hh_shuumatsu_pin, game1851p_renkyuu_strip))
 print("game1851p_guards_ok:", game1851p_guards_ok)
 
+# game1851s: wave-62 — さぼった drop-wo family, X屋 shopkeeper visits, medical-symptom
+# reverse parity, おちた tech-malfunction collocates, time-word normalization regex.
+# includes the きのうち corruption guard: `うちで`→`家で` must not fire inside きのうち
+game1851s_inputs = [
+    "きのうしごとさぼった", "きのう仕事さぼった", "きのうじゅぎょうさぼった", "きのうぶかつさぼった",
+    "きのうばいとさぼった", "きのうぜみさぼった", "きのうじゅくさぼった",
+    "きのうはなやいった", "きのう花屋いった", "きのうさけやいった", "きのう酒屋いった",
+    "きのうとけいやいった", "きのう時計屋いった", "きのうかばんやいった", "きのうめがねやいった",
+    "きのうくだものやいった", "きのうたばこやいった", "きのうやくきょくいった", "きのう薬局いった",
+    "きのうしっしんできた", "きのうできものできた", "きのうねっとおちた", "きのうネットおちた",
+    "きのうサーバーおちた", "きのうわいふぁいおちた", "きのうせいけいかいった", "きのう整形外科いった",
+    "きのう産科いった", "きのうそばやいった", "きのううどんやいった", "きのうえきびるいった",
+    "きのうかぐやいった", "きのうむじるしいった", "きのうはたらきはじめた", "きのうおもしろかった",
+    "きのうねがえりうった", "きのうめざめた",
+    "きのうそりあそんだ", "きのうゆきあそんだ", "きのう雪あそんだ", "きのうとうざんした", "きのう冬山いった",
+    "きのうかぞくかえった", "きのうじっかついた", "きのう実家ついた",
+    "きのうちゅうしょくたべた", "きのうまどぐちいった",
+    "きのうふれんちいった", "きのうフレンチいった", "きのういたりあんいった", "きのうちゅうかいった", "きのう中華いった",
+]
+game1851s_ok = all((srv.parse_event_write(srv.canonicalize_hh_event_input(t)) is not None for t in game1851s_inputs))
+# guards: collision classes introduced/avoided by the time-word regex
+game1851s_benkyou_guard = "勉強した" in srv.canonicalize_hh_event_input("きのうべんきょうした")
+game1851s_toukyou_guard = "東京" in srv.canonicalize_hh_event_input("きのうとうきょういった")
+game1851s_kyoto_guard = "京都" in srv.canonicalize_hh_event_input("きょうといった")
+game1851s_volunteer_guard = "ボランティア" in srv.canonicalize_hh_event_input("きのうぼらんてぃあした")
+game1851s_kinouchi_guard = srv.canonicalize_hh_event_input("きのうちでた") == "昨日ちでた"
+game1851s_kyoudai_guard = "兄弟" in srv.canonicalize_hh_event_input("きょうだいとあった")
+game1851s_guards_ok = all((game1851s_benkyou_guard, game1851s_toukyou_guard, game1851s_kyoto_guard, game1851s_volunteer_guard, game1851s_kinouchi_guard, game1851s_kyoudai_guard))
+print("game1851s_ok:", game1851s_ok)
+print("game1851s_guards_ok:", game1851s_guards_ok)
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -18994,3 +18994,14 @@ Fixture game1850x (78 inputs) + game1850y guards. battery617: 1172 bools FULL GR
 - コーヒー1はい unnatural (いっぱい counter irregularity) — documented, keys harmless since input never occurs
 
 **Validation in flight**: suite + fixture game1851p (43 inputs + 4 guards). battery631 (wave-60): false 4 all date artifacts, FULL GREEN. e2e truthful echo roundtrips 6/6 verified for wave-61 keys (クレカ/ともだちんち/かくれんぼ/コップわれた/こしょう/ディズニー).
+### wave-62 (pending commit): さぼった family + shopkeeper visits + time-word normalization regex
+
+**きのうち corruption class — three-stage honest negative result, final narrow fix**: iso scan found `きのうちでた` canonicalizing to `きの家でた` junk surface — the `うちで`→`家で` place-collocate key firing inside `きのうち`. Attempt 1 (bare indiscriminate timeword conversion): catastrophic collisions — べんきょう→べん今日した, とうきょう→とう今日, ぼらんてぃあした→ぼらんてぃ明日 (きょう⊂勉強/東京/京都, あした⊂volunteer-past). Attempt 2 (string-start-anchored regex): collisions fixed BUT ~50 fixture games regressed — dozens of downstream keys and query-cascade paths across the entire codebase are keyed on hh timeword forms surviving canonicalize; normalizing them first is a system-wide invariant violation, not a local fix. Even anchored, きょう itself is impossible (きょうと/きょうだい/きょうしつ all begin きょう+X — unbounded homophone-initial compounds). FINAL: narrow collision-pair keys `きのうちで→昨日ちで` etc. pre-empt only the exact timeword+ちで collision sequences before the place-loop — zero blast radius. Methodology lesson: hh timewords surviving canonicalize is a load-bearing system invariant; any "normalize early" instinct must be suite-validated before commitment, and conversion-layer fixes must be scoped to the exact collision pair.
+
+**さぼった drop-wo family (24 keys)**: Xさぼった was uniform-None both scripts for 仕事/授業/部活/バイト/ゼミ/研修/塾/会議/試験 while 学校さぼった parsed — particle-insertion collocate keys → Xをさぼった. さぼった is homophone-free; echo reparse verified.
+
+**X屋 shopkeeper reverse parity (15 keys)**: 花屋/酒屋/時計屋/鞄屋/眼鏡屋/果物屋/タバコ屋/薬局 visits — kanji targets all parse, hh unconverted. Insertion-order collision caught: upstream とけい→時計 conversion destroyed the とけいやいった key — post-conversion key 時計やいった added.
+
+**Misc reverse parity**: 湿疹できた/できものができた medical-symptom, ネット/サーバー/WiFiおちた tech-malfunction collocates (hh nouns keyed to canonical kanji post-conversion forms — hh-intermediate keying insufficient since parse doesn't know hh ねっと), 整形外科/産科 visits (hh さんか pinned unconverted — 参加 homophone), そば屋/うどん屋/駅ビル/家具屋/無印, 働き始めた, 目覚めた/寝返り打った, おもしろかった bare eval parity, じつは discourse-connector.
+
+Fixture game1851s (38 inputs + 6 collision guards). battery632 (wave-61 validation): 2704 bools false-4 documented date artifacts — FULL GREEN.

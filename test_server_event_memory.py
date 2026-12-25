@@ -10760,7 +10760,8 @@ game1253_ok = all((
     # (the original guard prevented fragment-key lying; registration resolves it truthfully)
     game1253_results[1].get("寝過ごし") == ["昨日寝過ごした"],
     game1253_results[2] == {},
-    game1253_results[3] == {},
+    # mig39: wave-176 道迷った→道に迷った key — hh input now truthfully parses; stale {} guard inverted
+    game1253_results[3].get("道") == ["昨日道に迷った"],
     game1253_results[4].get("道") == ["昨日道に迷った"],
     game1253_results[5].get("場面") == ["昨日大事な場面を見逃した"],
     game1253_results[6].get("遅れ") == ["昨日遅れた"],
@@ -46983,6 +46984,78 @@ print("zzyz_bad:", len(game1883zzyz_bad), game1883zzyz_bad[:3])
 print("zzyz guards:", g1zzyz, g2zzyz, g3zzyz, g4zzyz)
 assert len(game1883zzyz_bad) == 0
 assert g1zzyz and g2zzyz and g3zzyz and g4zzyz
+# game1884: wave-176 — romance/exam/quarrel/countries/xmas-season batch (patch1884)
+game1884zzyx_cases = [
+    ("きのうしんじんけんしゅういった","昨日新人研修に行った"),
+    ("きのうたいいった","昨日タイに行った"),
+    ("きのうかなだいった","昨日カナダに行った"),
+    ("きのういぎりすいった","昨日イギリスに行った"),
+    ("きのうぶらじるいった","昨日ブラジルに行った"),
+    ("きのう電池替えた","昨日電池を替えた"),
+    ("きのうでんきゅうかえた","昨日電球を替えた"),
+    ("きのうしゅうぜんにだした","昨日修繕に出した"),
+    ("きのう神棚飾った","昨日神棚を飾った"),
+    ("きのう葬式出た","昨日葬式に出た"),
+    ("きのう香典包んだ","昨日香典を包んだ"),
+    ("きのうしゅくぼうとまった","昨日宿坊に泊まった"),
+    ("きのう食欲なかった","昨日食欲がなかった"),
+    ("きのうせきはんたべた","昨日赤飯を食べた"),
+    ("きのうなしがりした","昨日梨狩りをした"),
+    ("きのうたけのこほった","昨日たけのこを掘った"),
+    ("きのうゆずとった","昨日柚子を取った"),
+    ("きのうさんさいとった","昨日山菜を取った"),
+    ("きのうしそとった","昨日紫蘇を取った"),
+    ("きのうかいてんした","昨日開店した"),
+    ("きのうへいてんした","昨日閉店した"),
+    ("きのうどんぶりあらった","昨日どんぶりを洗った"),
+    ("きのうおちゃわんあらった","昨日茶碗を洗った"),
+    ("きのうすいとうあらった","昨日水筒を洗った"),
+    ("きのうべんとうばこあらった","昨日弁当箱を洗った"),
+    ("きのうろけっとみた","昨日ロケットを見た"),
+    ("きのうあそびばいった","昨日遊び場に行った"),
+    ("きのうすなはまいった","昨日砂浜に行った"),
+    ("きのうみちまよった","昨日道に迷った"),
+    ("きのうひといきいれた","昨日一息を入れた"),
+    ("きのうしょうがつやすみはじまった","昨日正月休みが始まった"),
+    ("きのうれんきゅうはじまった","昨日連休が始まった"),
+    ("きのうGWはじまった","昨日GWが始まった"),
+    ("きのうじもとついた","昨日地元に着いた"),
+    ("きのうふるさとついた","昨日故郷に着いた"),
+    ("きのうゆれかんじた","昨日揺れを感じた"),
+    ("きのううちわつかった","昨日うちわを使った"),
+    ("きのうひえぴたはった","昨日ひえぴたを貼った"),
+    ("きのう生配信見た","昨日生配信を見た"),
+    ("きのうどうがみてすごした","昨日動画を見て過ごした"),
+    ("きのうゆーちゅーぶみてすごした","昨日YouTubeを見て過ごした"),
+    ("きのうねっとみてすごした","昨日ネットを見て過ごした"),
+    ("きのうてつないだ","昨日手を繋いだ"),
+    ("きのうぺありんぐかった","昨日ペアリングを買った"),
+    ("きのうふたりわかれた","昨日二人で別れた"),
+    ("きのう過去問解いた","昨日過去問を解いた"),
+    ("きのうけんていしけんうけた","昨日検定試験を受けた"),
+    ("きのうにがてかもくべんきょうした","昨日苦手科目を勉強した"),
+    ("きのうくつかわかした","昨日靴を乾かした"),
+    ("きのうぬれた","昨日濡れた"),
+    ("きのうりょうしんとけんかした","昨日両親と喧嘩した"),
+    ("きのうおっととけんかした","昨日夫と喧嘩した"),
+    ("きのうつまとけんかした","昨日妻と喧嘩した"),
+    ("きのうまごとけんかした","昨日孫と喧嘩した"),
+    ("きのうぱーとなーとけんかした","昨日パートナーと喧嘩した"),
+    ("きのうくらすめーととけんかした","昨日クラスメートと喧嘩した"),
+]
+game1884zzyx_bad = []
+for inp, want in game1884zzyx_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1884zzyx_bad.append((inp, want, r[1] if r else None))
+g1zzyx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzyx = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzyx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzyx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzyx_bad:", len(game1884zzyx_bad), game1884zzyx_bad[:3])
+print("zzyx guards:", g1zzyx, g2zzyx, g3zzyx, g4zzyx)
+assert len(game1884zzyx_bad) == 0
+assert g1zzyx and g2zzyx and g3zzyx and g4zzyx
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

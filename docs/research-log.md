@@ -20881,3 +20881,14 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **教訓**: ①generic key insertionはupstream specific出力をcorruptしないか全fixture zero-mismatch検証必須(今回main-side検証はw175 rowsのみで既存fixtureを再検していなかった——**全fixture検証に拡大すべき**) ②`_ok: False` print count checkは省略不可
 - **bare まよった ambiguity revert**: 迷ったは道迷い/選択迷い両読みでbare key化不可——non-unique context doctrine適用。みちまよった/道迷った anchored keysのみ維持
 - **improvement-migration #37/#38**: おはらいうけた(wave-89/90)としゃけんとおった(wave-93)のnegative pinはconversion不存在時代のstale pinと判明——nativeが現在両方parseしconversion truthfulなのでpositive guard化(mig31みるくのませたと同型)。**wave-172〜174のvalidationでprint artifact `_ok: False` count checkを省略していたためwave-174でしゃけんとおったpin破壊を見逃した**——check必須化を再確認
+- **うに corruption date-prefix破壊の構造**: `きのうにがてX`→うにが keyが`きの**うにが**`に発火するとdate自体が`きの`に欠損——chain-repairはdate込みfull prefix(`きのウニがてX→きのう苦手X`)でkey必要。苦手科目勉強したは日常日記頻出なのでclass重要度上昇
+- **improvement-migration #39**: game1253 `昨日道迷った`の`{}`guardはwave-176 `道迷った→道に迷った`keyで陳腐化——`{"道": ["昨日道に迷った"]}`positive guardへ反転。stale None/empty-pin migration patternの4件連続(mig36-39)で、conversion追加時はnegative guard系の事前監査を推奨
+### wave-176 — romance/exam/quarrel/nyear-prep season batch (56 rows, 149 keys)
+- romance2: 手を繋いだ/二人で別れた/ペアリング — `ふたりわかれた`はchain(わかれた→別れた先発火)+`ふたり別れた`中間repair
+- exam2: 過去問解いたscript-mix/苦手科目・得意科目/検定試験
+- **うに corruption実戦修復1件目**: `きのうにがてかもくべんきょうした`→date prefix破壊込みcorruption「きのウニがてかもく勉強した」——修復keyはdate込みfull prefix(`きのウニがてX→きのう苦手X`)必要と判明。苦手科目は日常頻出でclass重要度上昇
+- quarrel: Xと喧嘩した family(両親/夫/妻/孫/パートナー/クラスメート)——`けんか→喧嘩`generic key先発火のため中間`Xと喧嘩した`形でkey
+- year-end直撃: 布団乾かした/年賀状作った/年末挨拶/お正月迎えたscript-mix/時間通り到着/会社納め
+- cooking: 野菜刻んだ/肉刻んだ/卵割った、くつ乾かした/濡れたbare conversion
+- **improvement-migration #39**: game1253 `昨日道迷った` `{}`guardがstale化——positive guard化
+- validation観測: `_ok: False`カウント監査がregression(mig39)を即検出——wave-175教訓の運用が機能

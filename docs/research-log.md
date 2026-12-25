@@ -20533,3 +20533,25 @@ generic `まちがえた→間違えた` keyがpinned compound-verb fixture(`お
 ### 数量+もらった corruption発見(wave-154調査) — deep arc filed
 
 `昨日お菓子を1個もらった`→echo「お菓子を1個**らった**」——kanji入力自体で`も`が消失するproduction corruption。数量なし`お菓子をもらった`は正しくparseするため、wave-63数量infix regexが`も`をcounter compoundの一部として誤消費している疑い。corruption-repair conversionでは対処不能(regex処理がcanonicalizeより下流)——regex修正が必要なdeep arcとして正直にfiled。数量+もらった conversion keysはcorruption memoryにrouteするため不採用(honest-None beats corruption doctrine)。一方で数量+買った/食べた/飲んだは正しく動作するためconversion開通有効
+
+### multi-clause構造調査(wave-154後) — te-chain対応/てからuniform
+
+comma/period分離multi-clause(`食べた。それから寝た`)は全不通だが、**te-chain(`食べて寝た`/`見て帰った`)はcompound eventとしてparse対応済み**——multi-clause機構は文分割ではなくte-chain連結として実装されていることが判明。`XてからY` sequential markerはkanji入力も全不通のuniform design boundary(0/12)。conversionではなくparser-level arc。回/階 homophone確定(にかい=2回vs2階——両reading realistic)でcounter conversionsの残りはpinned領域
+
+### スキャン飽和最終確認(2026-12-25)
+
+全life vein(仕事/学校/恋愛/家族/健康/趣味/食/買物/移動/季節行事/デバイス/金融/楽器/冬行動)が18-21/21の飽和状態。残missesは全て①uniform design boundary(kanji不通)②pinned homophone③noise inputの3分類。conversion methodのsafe空間は完全に閉じた——残frontierはparser-level deep arcs(multi-clause拡張/aspectual frames/evaluative suffix/quantity+もらった regex/causativeに-form)のみ
+
+### もらった corruption narrowing evidence(deep arc用診断情報)
+
+- corruption範囲確定: `個/一個`で発生、`つ`では発生しない、全個数(1/2/3)で再現、`もらいました`でも発生(`らいました`化)
+- 疑い: line 2363付近の価格shorthand fusion logic(`10万円ボーナスもらった`型)がcounter+もらったを誤消費——verb tables自体は正常(数量なしでは正しくparse)
+- 影響: echo surfaceのみかstored memoryまでかは未検証——要server harness調査
+- 修正は26k行parse machinery深層+pin-denseのためsession-scale arc——conversion layerでは対処不能を確認済み
+
+### wave-155 staging (iso) — Xはじめた resolution family + pinned-surface consistency doctrine
+
+- **pinned-surface consistency doctrine確立**: generic`はじめた→始めた`は30 fixture rows(ウォーキングをはじめた型——hh echoがpinned design surface)を破壊するため禁止。kanji化はcosmetic improvementでcorruption修正ではない——migration costに見合わない。**conversion targetは既存pinned surface規約に合わせる**——`Xはじめた→Xをはじめた`(hh維持+を-insertion)でpinned規約と整合しつつ開通
+- 新年resolution family開通: 勉強/日記/貯金/早起き/禁煙/ダイエットをはじめた——1月直撃inputs
+- 1月行事: えべっさん/十日戎に行った(1/9-11直撃)、お餅が残った
+- uniform確定: 似ていた(verb lexicon)、しんどかった/きつかった/はんぱなかった/えぐかった(bare slang eval——感情self-state lexicon gap、paraphrase conversionはnuance差で不採用)、にかい/いっかい(2回vs2階の真homophone——pinned)

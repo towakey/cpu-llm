@@ -46072,6 +46072,37 @@ print("game1862zzzw_wave154_ok:", game1862zzzw_wave154_ok, "(%d rows, bad=" % le
 assert game1862zzzw_wave154_ok
 
 
+# game1863: wave-155 — Xはじめた resolution family (pinned-surface consistency) + 1月行事 (えべっさん/十日戎) + kitchen detail (patch1863)
+game1863zzzt_cases = [
+    ("きのうえべっさんいった","昨日えべっさんに行った"),
+    ("きのうとうかえびすいった","昨日十日戎に行った"),
+    ("きのうおもちのこった","昨日お餅が残った"),
+    ("きのうべんきょうはじめた","昨日勉強をはじめた"),
+    ("きのうにっきはじめた","昨日日記をはじめた"),
+    ("きのうちょきんはじめた","昨日貯金をはじめた"),
+    ("きのうはやおきはじめた","昨日早起きをはじめた"),
+    ("きのうきんえんはじめた","昨日禁煙をはじめた"),
+    ("きのうダイエットはじめた","昨日ダイエットをはじめた"),
+    ("きのうだいえっとはじめた","昨日ダイエットをはじめた"),
+    ("きのうおわんあらった","昨日お碗を洗った"),
+    ("きのうはしあらった","昨日箸を洗った"),
+    ("きのうトースターふいた","昨日トースターを拭いた"),
+    ("きのうながしあらった","昨日流しを洗った"),
+]
+game1863zzzt_bad = []
+for inp, want in game1863zzzt_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1863zzzt_bad.append((inp, want, r[1] if r else None))
+g1zzzt = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzt = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzt = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzt = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzt_bad:", len(game1863zzzt_bad), game1863zzzt_bad[:3])
+print("zzzt guards:", g1zzzt, g2zzzt, g3zzzt, g4zzzt)
+assert len(game1863zzzt_bad) == 0
+assert g1zzzt and g2zzzt and g3zzzt and g4zzzt
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

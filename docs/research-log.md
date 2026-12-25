@@ -20239,3 +20239,13 @@ kitchen utensil vein rich gap(i2 10/25)——シンク/流し/コンロ/五徳/�
 
 ### wave-135: 野菜+つかった巨大gap開通(13 keys)
 w1 veinは4/25——白菜/大根/ねぎ/人参/里芋/ごぼう/蓮根/たけのこ/蕗+使ったの毎日料理入力が未開通だった。**料理diaryの中核coverage**で重要開通。`たらばがにかった→たらばがに勝った`はかった→勝った cross-fire corruptionの新実例(蟹買ったが蟹勝ったにinversion——severe)でcorruption-repair根治。じゃがいも/たらば蟹はlexicon gap uniform
+
+### wave-135: 食材+使った family systematic closure(69 keys追加)
+野菜25品目+肉魚41品目の`Xつかった→X使った`を一括開通——**つかった=使った/買ったhomophoneのためbare conversion不可だが、食材名でanchoredすれば「使った」がdominant**(食材を買うならXかった形を使う)——文脈解決doctrineの大規模適用。毎日の料理diary coverageの中核。`たら`/`ほたて`のみlexicon gap uniform。じゃがいも/たらば蟹同様。これはscan飽和後の最大級発見——**family-scan(同一verb frame×品目網羅)がindividual vein-scanより効率的**というmethodology転換点
+
+### wave-136 seeds: family-scan methodology確立(55 seeds)
+scan飽和後の新methodology——**同一verb frame×品目網羅family-scan**がindividual vein-scanを凌駕。Xあらった(17/17開通可能)/Xみがいた(14)/Xふいた(7)/Xこわれた(13)/その他(4)で55 keys。洗濯物・磨き物・家電故障は大掃除シーズン直撃coverage
+
+**X汚れた uniform design boundary発見**: `昨日靴が汚れた`すらexplicit が-markingでparseしない完全parser-level gap——intransitive state-change verb「汚れる」がlexicon/frame両方で未対応。conversion層では到達不能(target自体がparse不能)、deep arcとしてfile。`壊れた`は対応済みなのに`汚れた`が未対応という非対称はlexicon整備の優先度示唆
+
+**cross-fire benign判定追加例**: `かばーあらった`は`まくらかばーあらった`内に含まれるが、upstream `まくらかばー→枕カバー` conversionが先に消费するため実害ゼロ——end-placement doctrineとupstream消费の組合せ安全性を再確認

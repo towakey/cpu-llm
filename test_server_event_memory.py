@@ -46885,6 +46885,51 @@ print("zzzb_bad:", len(game1881zzzb_bad), game1881zzzb_bad[:3])
 print("zzzb guards:", g1zzzb, g2zzzb, g3zzzb, g4zzzb)
 assert len(game1881zzzb_bad) == 0
 assert g1zzzb and g2zzzb and g3zzzb and g4zzzb
+# game1882: wave-174 — xmas/travel2/hospital2/restaurants/driving batch (patch1882)
+game1882zzza_cases = [
+    ("きのういぶすごした","昨日イブを過ごした"),
+    ("きのう1ねんふりかえった","昨日一年を振り返った"),
+    ("きのうくりすますかざった","昨日クリスマスを飾った"),
+    ("きのうかんづめかった","昨日缶詰を買った"),
+    ("きのうじはんきかった","昨日自販機で買った"),
+    ("きのうれとるとたべた","昨日レトルトを食べた"),
+    ("きのうばんごはんたべおわった","昨日晩ご飯を食べ終わった"),
+    ("きのうかみかたいった","昨日床屋に行った"),
+    ("きのう運転疲れた","昨日運転に疲れた"),
+    ("きのうしたみちはしった","昨日下道を走った"),
+    ("きのうしゃけんとおった","昨日車検に通った"),
+    ("きのうとしょかんかりた","昨日図書館で借りた"),
+    ("きのうしょせんかった","昨日初版を買った"),
+    ("きのうじてんかった","昨日辞書を買った"),
+    ("きのうトローチなめた","昨日トローチを舐めた"),
+    ("きのうビタミンとった","昨日ビタミンを取った"),
+    ("きのうしちふくじんいった","昨日七福神に行った"),
+    ("きのうやまあるきした","昨日山歩きをした"),
+    ("きのうクロールおよいだ","昨日クロールで泳いだ"),
+    ("きのうぽちぶくろいれた","昨日ポチ袋に入れた"),
+    ("きのうわすれものとどけた","昨日忘れ物を届けた"),
+    ("きのうめいぶつかった","昨日名物を買った"),
+    ("きのうりょこうやいった","昨日旅行屋に行った"),
+    ("きのうはいくいった","昨日ハイクに行った"),
+    ("きのうおみやげやいった","昨日お土産屋に行った"),
+    ("きのうじびいんこうかいった","昨日耳鼻咽喉科に行った"),
+    ("きのうはがはれた","昨日歯が腫れた"),
+    ("きのうしゃしょくいった","昨日社食に行った"),
+    ("きのうちゅうしょくとった","昨日昼食を取った"),
+]
+game1882zzza_bad = []
+for inp, want in game1882zzza_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1882zzza_bad.append((inp, want, r[1] if r else None))
+g1zzza = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzza = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzza = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzza = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzza_bad:", len(game1882zzza_bad), game1882zzza_bad[:3])
+print("zzza guards:", g1zzza, g2zzza, g3zzza, g4zzza)
+assert len(game1882zzza_bad) == 0
+assert g1zzza and g2zzza and g3zzza and g4zzza
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

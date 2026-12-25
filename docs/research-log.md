@@ -20862,3 +20862,12 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - craft: マフラーを編んだ/ぬいぐるみを縫った(chain repair)/粘土をこねた
 - **chain embed collision**: くじおきた→9時に起きた keyが`ろくじおきた`内の`くじおきた` substringに発火し`ろ9時に起きた` junk生成——main-side zero-mismatch事前検証が捕捉(mig36教訓のmethod定着)。chain-repair `ろ9時に起きた→6時に起きた`で根治
 - 箒で掃いた native None確認(homophone trap維持、pinned続投)、ものもらい/駅までXかかった duration frame/歩いて着いた て-chainはuniform確認
+
+### wave-174 — xmas/travel2/hospital2/driving batch (29 rows game1882zzza)
+- xmas detail: クリスマスを飾った/イブを過ごした/一年を振り返った(chain intermediate修復含む)
+- travel2: 名物を買った/旅行屋・お土産屋に行った/ハイクに行った
+- driving: 車検に通った/床屋に行った/運転に疲れた/下道を走った
+- hospital2: 耳鼻咽喉科に行った/歯が腫れた、restaurants: 社食に行った/昼食を取った
+- books: 辞書を買った(辞典chain修復)/図書館で借りた/初版を買った、drinks: 缶詰/レトルト/自販機で買った/晩ご飯を食べ終わった
+- learning先取り: 掛け算・九九・カタカナを覚えた(子供学習イベント)
+- 正直記録: ワクチンつれていったはnativeが「ワクチンを連れて行った」のobject-inversionする上implicit object非unique(ペット/子)でhonest-None維持。駅・警察に届けたはuniform。IH/ホームベーカリーはnoun lexicon gap

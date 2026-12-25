@@ -20820,3 +20820,10 @@ inventory全数監査の結果:
 - `昨日髪を刈り上げた`が`昨日髪を髪を刈り上げた`にcorrupt——parseが`刈り上げた`前に無条件で`髪を`を再挿入。kanji入力自体で発生するparser-level deep arc。conversion targetがcorrupt memoryを生むためkeys除去しhonest-None維持(honest-None beats corruption doctrine適用)
 - wagashi(せんべい/おかき/ちんすこう買った)、drinks(ブラックコーヒー/ハーブティー——chain-intermediate keys)、grooming(パーマあてた/カラーリング/白髪染めた)開通
 - 定量: wagashi 19/23→22/23、grooming 18/23→21/23(残はparser corruption/marginal)、drinks 21/23→23/23、home-cooking 22/23、winter-gear2 23/25、fish 21/23→23/23、lessons 20/23→22/23
+
+### wave-170 landing regression episode — query-side date-verification gap露出
+
+- **根本原因**: script-mix key `霰降った→霰が降った`がquery側canonicalizeにも発火し、`おととい霰降った？`がcanonical-equality matcher経路でdate verificationを経ずに`昨日`のmemoryにmatch——systemic lying class(game733の設計意図まさにそれ)
+- **対応**: marginal weather inputsのためkeys除去+rows revert。重要なのはこれがconversion bugではなく**query側date-verification machineryの深淵arc**で、conversionはそれを露出しただけ——同クラスのoccurrence(intransitive weather)変換は全て同じriskを持つ
+- **教訓**: intransitive occurrence keysのlanding前にwrongday query probe必須——`おととい<event>？`でrejection確認。game733のfixture機構がまた実戦regression検出
+- **open question (deep arc filed)**: kanji direct wrongday query(`おととい霰が降った？`)でも同じlyingが発生するか未検証——発生するならmatcher-level pre-existing bugでconversion非依存。query-side date verification machinery全体の監査arc

@@ -38663,7 +38663,7 @@ game1854zj_cases = [
     ("きのうねくたいしめた", "昨日ねくたいを閉めた"),
     ("きのうねくたいゆるめた", "昨日ネクタイを緩めた"),
     ("きのうねくたいをかった", "昨日ねくたいを買った"),
-    ("きのうねくたいをしめた", "昨日ねくたいを閉めた"),
+    ("きのうねくたいをしめた", "昨日ネクタイを締めた"),
     ("きのうねくたいをゆるめた", "昨日ネクタイを緩めた"),
     ("きのうねぐせがすごかった", "きのう寝癖がすごかった"),
     ("きのうねぐせがなおらなかった", "昨日寝癖が治らなかった"),
@@ -42797,7 +42797,7 @@ game1854zo_cases = [
     ("きのうすーつきつかった", "きのうスーツがきつかった"),
     ("きのうすーつがきつかった", "きのうスーツがきつかった"),
     ("きのうねくたいしめた", "昨日ねくたいを閉めた"),
-    ("きのうねくたいをしめた", "昨日ねくたいを閉めた"),
+    ("きのうねくたいをしめた", "昨日ネクタイを締めた"),
     ("きのうねくたいかった", "昨日ネクタイを買った"),
     ("きのうねくたいをかった", "昨日ねくたいを買った"),
     ("きのうねくたいゆるめた", "昨日ネクタイを緩めた"),
@@ -46102,6 +46102,40 @@ print("zzzt_bad:", len(game1863zzzt_bad), game1863zzzt_bad[:3])
 print("zzzt guards:", g1zzzt, g2zzzt, g3zzzt, g4zzzt)
 assert len(game1863zzzt_bad) == 0
 assert g1zzzt and g2zzzt and g3zzzt and g4zzzt
+
+# game1864: wave-156 — 締める systematic corruption closure + 成人式detail + きれた generic (patch1864)
+game1864zzzs_cases = [
+    ("きのうふりそできた","昨日振袖を着た"),
+    ("きのうふりそでをきた","昨日振袖をきた"),
+    ("きのうまえとりした","昨日前撮りした"),
+    ("きのうごうかくはがききた","昨日合格ハガキが来た"),
+    ("きのうシャンプーきれた","昨日シャンプーが切れた"),
+    ("きのうティッシュきれた","昨日ティッシュが切れた"),
+    ("きのうはおりをきた","昨日羽織を着た"),
+    ("きのうはおりきた","昨日羽織を着た"),
+    ("きのうゆかたできた","昨日浴衣を着た"),
+    ("きのううわぎきた","昨日上着を着た"),
+    ("きのうおびをしめた","昨日帯を締めた"),
+    ("きのうおびしめた","昨日帯を締めた"),
+    ("きのうねくたいをしめた","昨日ネクタイを締めた"),
+    ("きのうべるとをしめた","昨日ベルトを締めた"),
+    ("きのうべるとしめた","昨日ベルトを締めた"),
+    ("きのうくびわをしめた","昨日首輪を締めた"),
+    ("きのうねじをしめた","昨日ネジを締めた"),
+]
+game1864zzzs_bad = []
+for inp, want in game1864zzzs_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1864zzzs_bad.append((inp, want, r[1] if r else None))
+g1zzzs = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzs = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzs = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzs = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzs_bad:", len(game1864zzzs_bad), game1864zzzs_bad[:3])
+print("zzzs guards:", g1zzzs, g2zzzs, g3zzzs, g4zzzs)
+assert len(game1864zzzs_bad) == 0
+assert g1zzzs and g2zzzs and g3zzzs and g4zzzs
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

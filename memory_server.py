@@ -33162,6 +33162,23 @@ def canonicalize_hh_event_input(content):
     content = content.replace("早起きはじめた", "早起きをはじめた")
     content = content.replace("禁煙はじめた", "禁煙をはじめた")
     content = content.replace("貯金はじめた", "貯金をはじめた")
+    content = content.replace("うわぎきた", "上着を着た")
+    content = content.replace("おびを閉めた", "帯を締めた")
+    content = content.replace("おび閉めた", "帯を締めた")
+    content = content.replace("きれた", "切れた")
+    content = content.replace("くびわを閉めた", "首輪を締めた")
+    content = content.replace("ごうかくはがききた", "合格ハガキが来た")
+    content = content.replace("ねくたいを閉めた", "ネクタイを締めた")
+    content = content.replace("ねじを閉めた", "ネジを締めた")
+    content = content.replace("はおりきた", "羽織を着た")
+    content = content.replace("はおりをきた", "羽織を着た")
+    content = content.replace("ふりそできた", "振袖着た")
+    content = content.replace("ふりそでをきた", "振袖をきた")
+    content = content.replace("べるとを閉めた", "ベルトを締めた")
+    content = content.replace("べる戸を閉めた", "ベルトを締めた")
+    content = content.replace("まえとりした", "前撮りした")
+    content = content.replace("ゆかたできた", "浴衣着た")
+    content = content.replace("合格ハガキきた", "合格ハガキが来た")
     return content
 
 

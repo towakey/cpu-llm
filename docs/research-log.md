@@ -20555,3 +20555,17 @@ comma/period分離multi-clause(`食べた。それから寝た`)は全不通だ�
 - 新年resolution family開通: 勉強/日記/貯金/早起き/禁煙/ダイエットをはじめた——1月直撃inputs
 - 1月行事: えべっさん/十日戎に行った(1/9-11直撃)、お餅が残った
 - uniform確定: 似ていた(verb lexicon)、しんどかった/きつかった/はんぱなかった/えぐかった(bare slang eval——感情self-state lexicon gap、paraphrase conversionはnuance差で不採用)、にかい/いっかい(2回vs2階の真homophone——pinned)
+
+### wave-156 staging (iso) — 締める systematic corruption + 成人式detail
+
+- **締める systematic corruption class closure**: legacy generic `しめた→閉めた`(line 8024)が真homophone narrowing(閉/締/占)——`ネクタイを締めた`→「ねくたいを閉めた」の意味corruptionがtie-noun全系で発生。閉める系(ドア/窓/カーテン/ふた)は正しいため generic除去不能——corruption-intermediate修復keys(`Xを閉めた→Xを締めた`)で根治: ネクタイ/ベルト/首輪/ネジ。`べるとしめた`は二重corruption(ベル+戸resplit+wrong kanji)で「べる戸を閉めた」に化けていた——corruption-only intermediate「べる戸を閉めた」targetingで修復
+- **はおりをきた severe corruption**: leading-は strip class残存——`羽織を着た`入力が「おりをきた」nonsenseに。bare形は既存key化済みだったがを-infix形が未防御だった。pre-strip conversion(はおりをきた→羽織を着た)で根治
+- **おびをしめた kanji-error closure**: parse成功するが「おびを閉めた」wrong-kanji corruptionだった(閉める≠締める)。conversion層で正漢字入力に事前変換する手法で根治——parser lexicon修正不要
+- 成人式detail(1/12直撃): 振袖を着た/前撮りした/ゆかたできた(dominant-reading 着た restoration)/上着を着た
+- 合格ハガキが来た(共通テスト1/17シーズン)
+- generic `きれた→切れた`開通(シャンプー/ティッシュ等ran-out frame)——written homophoneなし・fixture want全kanji整合確認済み・0 collision
+- axis-5 intermediate再確認: しめた系keysはupstream 閉めた conversion後のintermediateをtarget必須
+
+### improvement-migration #30 — wave-107 ねくたい pin corruption固定
+
+wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを閉めた`はcorruption出力自体をpinnedしていた(wrong-kanji 閉める+未変換ねくたい)。wave-156の締める修復で正しい出力`昨日ネクタイを締めた`に改善——pin 2行をmigration。corruption修復waveではpinned corruption の同時migrationが必須——validation mismatchは設計通りの検出

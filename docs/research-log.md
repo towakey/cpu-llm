@@ -20827,3 +20827,22 @@ inventory全数監査の結果:
 - **対応**: marginal weather inputsのためkeys除去+rows revert。重要なのはこれがconversion bugではなく**query側date-verification machineryの深淵arc**で、conversionはそれを露出しただけ——同クラスのoccurrence(intransitive weather)変換は全て同じriskを持つ
 - **教訓**: intransitive occurrence keysのlanding前にwrongday query probe必須——`おととい<event>？`でrejection確認。game733のfixture機構がまた実戦regression検出
 - **open question (deep arc filed)**: kanji direct wrongday query(`おととい霰が降った？`)でも同じlyingが発生するか未検証——発生するならmatcher-level pre-existing bugでconversion非依存。query-side date verification machinery全体の監査arc
+
+### wave-171 staging — parenting/pickup vein + script-mix継続(2026-12-25 late session継続)
+
+- **Xむかえた shorthand grammar family**: 幼稚園/保育園/学校迎えた→迎えに行った grammar restoration——colloquial shorthand。kanji-parallel probe再度有効(hh keys missed kanji variantsで両版必要)
+- 教えた frame: ピアノ/勉強を教えた
+- baby-care detail: おむつ替えた(script-mix)/離乳食を食べさせた/背中を洗った
+- タクシーで帰った colloquial fusion(たくしいかえった)
+- traditional/furniture/stationery/fruits detail: 着物/扇子/電球替えた/懐中電灯/シャチハタ/印鑑/いちじく
+- **parser noun-lexicon asymmetry microfinding**: びわ食べたはparser noun認識するがいちじくは非認識——noun lexiconの語単位gap、conversionキーで個別橋渡し
+- 定量測定(12-25): workday-diary composite 80%(残は全てdocumented uniform boundary: て-form chain/time-of-day infix/adverb-infix/evaluative/verb lexicon)、media2 27/27、もらった 23/25
+
+### wave-171 mig36 — sorted extraction script-consistency improvement
+
+iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main sorted extractionでは`安全講習に行った`(kanji一致)に改善——key順序差でscript-mix intermediate keyが発火しない経路。fixture row更新(mig36)。**chain-order依存の出力差がiso/main間で発生しうる**事例——validation前batch事前検証はmain側extract後にやるべき教訓
+
+### wave-172 staging — chain corruption修復継続
+
+- **ぬった→塗った key意味inversion**: `ぬいぐるみぬった`が`ぬいぐるみ塗った`(塗装=意味inversion)にcorrupt——縫う/塗るのhomophone key衝突。chain repair`ぬいぐるみ塗った→ぬいぐるみを縫った`でorder-independent修復。homophone verb keyの衝突対象クラスとして記録
+- Xむかえた shorthand grammar family/資格取得/投資/医療検査/楽曲/切符/学校life-events/pets3/crafts開通

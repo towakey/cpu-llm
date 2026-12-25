@@ -2029,3 +2029,11 @@ conversion methodのsafe空間は完全に閉じた。family-scan(verb frame×�
 1. parser-level deep arc(身体感覚experiential/取れるcompound/汚れたlexicon/bare-transitive/語尾な以外の残strip)
 2. pinned恒久除外(homophone/negative-potential/inversion)
 3. marginal frequency boundary
+
+
+### compound-inversion taxonomy(wave-139確立——scan方法論の最重要進歩)
+**全compound-verbはexplicit-を形でverbatim parseする**——split corruptionはbare/no-particle形のみ。3分類:
+- (a) kanji正解+hh corrupt→bare conversion(見つけた型)
+- (b) bare corrupt+explicit-を正解→per-item を-insertion conversion(引き落とした/飲み干した/脱ぎ捨てた型)——**kanji入力自体がcorruptするsevere production lyingをconversion層で根治可能**
+- (c) 全形corrupt/None→真parser-level(立ち寄ったはparaphrase dodge(→寄った)で回避可能な場合も)
+**empirical axis-5 workflow確立**: keyは原入力形ではなく`canon中間形`に合わせる——upstream変換がkey文字列を必ず破壊するため、probe canon出力をそのままkeyにする。hh+kanji-bare+post-conversion中間形の3形coverが標準

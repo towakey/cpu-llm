@@ -20300,3 +20300,27 @@ scan frontier総評: conversion methodのsafe空間は完全に閉じた——�
 `おでんにX入れた`入力のreorder mangling(昨日んにちくわをおで入れた)は**おでん固有**と判明——お味噌汁/お茶/お湯等の他お-prefix名詞は全て正しくreorder。parserのお-honorific strip機構が`おでん`を`お+でん`と誤分解するのが根因(parser-level deep arc)。conversion層dodgeで根治: **`おでんに→オデンに`**(orthography-onlyでtruthful、katakanaはstrip機構を回避)——全 corruption input(明示を有無両方)が正しくreorder parse。`おでんに`を含む正直入力は他に実質なくregression riskなし。wave-139で導入
 ### XにYいれた frame(hh)の境界
 hh `いれた`は汎用conversion不在——`お茶いれた`=淹れたとの真homophoneのためper-item keyed設計(documented意図)。cooking frame(XにY入れた)はdish×ingredient組み合わせ爆発でkeyed不適、marginal frequency——**正直にfiled、開けない**
+
+### 引き落とした inversion corruption(severe, parser-level Type C)
+`昨日引き落とした`→「昨日引きを落とした」の壊滅的inversion——見つけた classと同型だが**kanji入力自体がcorrupt**するためconversion層で修復不能。引き落としはmoney頻出語(口座引き落とし/家賃引き落とし)で実害大。hh入力は現状honest-None。compound-verb split corruption Type Cとして優先file——parser深層のcompound認識修正が必要(pin-dense arc)
+
+### 引き落とした inversion——conversion層で根治成功(Type C攻略pattern確立)
+追記: 当初parser-level不可とfiledしたが、**explicit-を形は正しくparseする**(昨日家賃を引き落とした verbatim)と判明——corruptionはbare/no-particle形のみ。よってper-item を-insertion conversion(`やちんひきおとした`→`家賃を引き落とした`)で根治可能だった。8 items(家賃/光熱費/ガス代/電気代/ネット代/保険料/ローン/クレカ)key化、全verify。**compound-split inversionの3分類確立**: (a)kanji正解→bare conversionで治好(見つけた型) (b)bare corrupt+explicit-を正解→per-item を-insertionで治好(引き落とした型) (c)全形corrupt→真parser-level(脱ぎ捨てた型)。axis-5衝突も1件検出(でんき→電気の上流変換がkey文字列を破壊——post-conversion形への修正で解決)
+
+### compound-inversion taxonomy完成(wave-139最大の成果)
+**全compound-verbがexplicit-を形でverbatim parseする**と判明——split corruptionはbare/no-particle形のみの現象。これによりType C「parser-level不可」分類はほぼ消滅:
+- **severe production corruptionclosure**: 昨日水飲み干した→「水飲みを干した」、昨日靴脱ぎ捨てた→「靴脱ぎを捨てた」——**kanji入力ですらcorruptしていたpre-existing lying class**。hh conversion導入前から全ユーザーに存在したlatent corruption
+- 修復pattern: bare形(kanji/hh両方)+post-conversion中間形の3形cover。axis-5衝突が9/11で発生——upstream変換(ほした→干した/すてた→捨てた/名詞keys)がkey文字列を先に破壊。**probe canon出力をそのままkeyにするempirical workflowで機械解決**
+- mild inversion: 書き終わった→「書きが終わった」(finished-writing→writing-finished semantic shift)も同patternで修復
+- 修復11+7 keys: 飲み干した/脱ぎ捨てた/持って帰った/片付けた/取り戻した/書き終わった/やり終わった/見始めた family
+- hinge: 引き落とした型(b)と併せて**compound-inversionはconversion層でほぼ完全攻略**。残る真parser-level arcは皆無に近い
+
+### eval-adjective corruption sweep: severe 2件発見(wave-140 shield doctrine確立)
+全44形容詞sweepで2件の壊滅的write-ack lying:
+- `かなしかった`→「か梨を買った」(なしかった→梨を買った key内部発火——word-boundary audit漏れ)
+- `にがかった`→「きのウニが勝った」(二重corruption: がかった→が勝った + うにが→ウニがのcross-date-prefix発火——「苦かった」が「ウニが勝った」に)
+**既存repair key ordering bugも特定**: `にが勝った→苦かった`の修復key(line 20726)は既に存在したが、corruptor(うにが 7503)が中間形を先に破壊するため発火不可能なdead repairだった——**repair keyは全corruptorより前に配置必須**という新教訓
+**shield-first doctrine確立**: 完全なeval形容詞形は無曖昧なのでchain最上流に配置(END-PLACEMENT例外——shieldは保護対象が明確で他keyと競合しない)。pear key無退行確認。苦かったparse coverageは別課題(honest-None、 corruption fixが主目的)
+
+### なに勝った repair variant——collisionでbare key即revert
+wave-138 query-repairの全角？variant追加は有効だが、**mark無しbare keyは`みんなに勝った`内部発火で新corruption生成**——即revert。word-boundary doctrineの実践例として記録: query-repair keyはmark-anchoredのみ許容

@@ -20261,3 +20261,15 @@ priority parser-arc候補だった`話が弾んだ` frameが**paraphrase convers
 
 ### wave-136 dead-key教訓: 昨年末 fused token trap
 `年末になった`は`昨年末になった`ではparseするが**`昨日年末になった`ではparseしない**——`昨年末`が1語のdate tokenとしてfused登録されており、分離形の`年末`はnoun lexicon未登録。検証probeがfused形を使ったためfalse positive。dead-key disciplineで即除去——**verification probeはconversion出力形そのもので行う必須**(fused tokenに騙されない)
+
+### wave-137 seeds(30): 体調recovery vein開通 + ダーツ corruption亜種
+咳止まった/鼻づまり治った/喉治った/怪我治った/傷治った/火傷治った/捻挫治った——体調回復frame系統開通(冬シーズン直撃)。`痛みが取れた`は`疲れが取れた`と同族のuniform parser-level gap(取れる compound未対応)確認。`りーだーつかった→りーダーツかった`のダーツ corruption亜種はcorruption-repair根治。車vein(スタッドレス変えた/スピード違反/免許変えた)、デジタル(リモート仕事/シャットダウン/ズームしたparaphrase)、始終frames(練習終わった/映画始まった等7件)も開通。beauty detail veinはほぼuniform+marginal frequency——low-value boundaryとしてfile
+
+### query側conversion corruption発見(file): なにかった→なに勝った
+`きのうなにかった?`がcanonicalizeで`きのうなに勝った?`に化ける——`なにたべた→何を食べた`のような正規wh-query変換(を-insertion+漢字化)が`かった`系では存在せず、かわりにbare かった→勝った conversionが発火。**userが「何を買った」と聞いたつもりが「何を勝った」queryに化けるretrieval-breaking class**。query machinery深層(pin-dense)のためconversion追加は慎重検討要——`なにかった→何を買った`のwh-query conversion自体は浅いが、勝った側のpinned fixtureとの関係確認が必須。deep-arc候補としてfile、wave-138以降で対応検討
+
+### wave-136 validation: game601 improvement-migration(23件目pin migration)
+`game601_adverb_guard`がpin化していた`昨日ゆっくりできた is None`をwave-136 conversion(→ゆっくりした)が陳腐化——pin intent(junk parse防止)はconversion upstreamで構造的に解決済みのためfixtureをexact-output期待に更新(improvement-migration確立パターン踏襲)。副次発見: `のんびりした`のtopic extractionが`んびり`にjunk化(echo自体はtruthful)——parse-level の-strip深層、retrieval-index品質問題としてhonest file。validation false count 9→8へ修正後再検証
+
+### wave-138 scan: 身体感覚experiential frameの全滅確認(deep arc確定)
+冷え込んだ/がたがた震えた/ぶるぶる震えた/のぼせた/湯あたりした/北風吹いた——全てkanji入力ですらNone。**身体感覚・生理experienceのintransitive frameが系統的にparser未対応**(既知のめまい/痺れ/むくみ/痒み/こむら返りgapと同族、対象語彙が拡大確認)。conversion層では到達不能、parser-level deep arcとして優先度上位でfile——冬シーズンの日記入力として高頻度

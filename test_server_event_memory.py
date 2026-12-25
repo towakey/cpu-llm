@@ -27692,7 +27692,7 @@ print("game602_parse_ok:", game602_parse_ok)
 
 #601 stem怒った + occurrence topic guard——manner/quantity adverbがoccurrence subjectにbacktrackするのを遮断(ゆっくりができた nonsense canonical)。
 game601_okotta_ok = srv.parse_event_write("昨日怒った") == ("怒り", "昨日怒った")
-game601_adverb_guard_ok = srv.parse_event_write("昨日ゆっくりできた") is None
+game601_adverb_guard_ok = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうゆっくりできた")) == ("ゆっくり", "昨日ゆっくりした")  # wave-136 improvement-migration: conversion ゆっくりできた→ゆっくりした (meaning-preserving paraphrase, potential-drop weakening) obsoletes the None-guard; pin intent(no junk parse) preserved via exact-output pin
 game601_occurrence_intact_ok = srv.parse_event_write("昨日桜咲いた") == ("桜", "昨日桜が咲いた") and srv.parse_event_write("昨日試合勝った") == ("試合", "昨日試合に勝った")
 print("game601_okotta_ok:", game601_okotta_ok)
 print("game601_adverb_guard_ok:", game601_adverb_guard_ok)
@@ -44293,6 +44293,105 @@ game1854zzl_wave135_ok = (game1854zzl_bad == 0
     and g1zzl and g2zzl and g3zzl and g4zzl and g5zzl)
 print("game1854zzl_wave135_ok:", game1854zzl_wave135_ok, "(%d rows, bad=" % len(game1854zzl_cases), game1854zzl_bad, ")")
 assert game1854zzl_wave135_ok
+
+# game1854zzm: wave-136 wash/polish/wipe/broken/cooking2/newyear/hazumu keys (patch1860 wave-136) — カバー/毛布/マット等洗い17+磨き14+拭き7+壊れ13+借り5+炒め3+正月迎えた/のんびり prevention + 話で盛り上がった paraphrase breakthrough — 年末になった dead-key honest record(fused token trap)
+game1854zzm_cases = [
+    ("きのうあかぎれなおった", "昨日あかぎれが治った"),
+    ("きのうあなうんときいた", "昨日アナウンスを聞いた"),
+    ("きのうあみどこわれた", "昨日網戸が壊れた"),
+    ("きのううえきばちみがいた", "昨日植木鉢を磨いた"),
+    ("きのうえぷろんあらった", "昨日エプロンを洗った"),
+    ("きのうおしゃべりはずんだ", "昨日おしゃべりで盛り上がった"),
+    ("きのうおしょうがつむかえた", "昨日お正月を迎えた"),
+    ("きのうかいわがはずんだ", "昨日話で盛り上がった"),
+    ("きのうかがみふいた", "昨日鏡を拭いた"),
+    ("きのうかばーあらった", "昨日カバーを洗った"),
+    ("きのうかーぺっとあらった", "昨日カーペットを洗った"),
+    ("きのうかーぺっとふいた", "昨日カーペットを拭いた"),
+    ("きのうがすきれた", "昨日ガスが切れた"),
+    ("きのうがめんふいた", "昨日画面を拭いた"),
+    ("きのうきーぼーどふいた", "昨日キーボードを拭いた"),
+    ("きのうけいたいこわれた", "昨日携帯が壊れた"),
+    ("きのうこえかれた", "昨日声が枯れた"),
+    ("きのうさっしこわれた", "昨日サッシが壊れた"),
+    ("きのうさらみがいた", "昨日皿を磨いた"),
+    ("きのうざるあらった", "昨日ざるを洗った"),
+    ("きのうしいでぃーかりた", "昨日CDを借りた"),
+    ("きのうしもやけなおった", "昨日霜焼けが治った"),
+    ("きのうしんねんむかえた", "昨日新年を迎えた"),
+    ("きのうじしょかりた", "昨日辞書を借りた"),
+    ("きのうすぱげってぃゆでた", "昨日スパゲッティを茹でた"),
+    ("きのうせんめんきあらった", "昨日洗面器を洗った"),
+    ("きのうたいやこわれた", "昨日タイヤが壊れた"),
+    ("きのうたおるけっとあらった", "昨日タオルケットを洗った"),
+    ("きのうたまごいためた", "昨日卵を炒めた"),
+    ("きのうだいぶつみがいた", "昨日大仏を磨いた"),
+    ("きのうちぇーんこわれた", "昨日チェーンが壊れた"),
+    ("きのうでぃーぶいでぃーかりた", "昨日DVDを借りた"),
+    ("きのうとれいあらった", "昨日トレイを洗った"),
+    ("きのうどあのぶこわれた", "昨日ドアノブが壊れた"),
+    ("きのうどりるかりた", "昨日ドリルを借りた"),
+    ("きのうなべみがいた", "昨日鍋を磨いた"),
+    ("きのうのれんあらった", "昨日のれんを洗った"),
+    ("きのうのんびりできた", "昨日のんびりした"),
+    ("きのうはっしゃべるときいた", "昨日発車ベルを聞いた"),
+    ("きのうはなしがはずんだ", "昨日話で盛り上がった"),
+    ("きのうはなしはずんだ", "昨日話で盛り上がった"),
+    ("きのうひびわれなおった", "昨日ひび割れが治った"),
+    ("きのうびでおこわれた", "昨日ビデオが壊れた"),
+    ("きのうぶらんけっとあらった", "昨日ブランケットを洗った"),
+    ("きのうべるとかけた", "昨日ベルトをかけた"),
+    ("きのうぺたるこわれた", "昨日ペダルが壊れた"),
+    ("きのうほんだなふいた", "昨日本棚を拭いた"),
+    ("きのうぼたんこわれた", "昨日ボタンが壊れた"),
+    ("きのうぽっとみがいた", "昨日ポットを磨いた"),
+    ("きのうまっとあらった", "昨日マットを洗った"),
+    ("きのうみずきわあらった", "昨日水際を洗った"),
+    ("きのうもうふあらった", "昨日毛布を洗った"),
+    ("きのうやかんみがいた", "昨日やかんを磨いた"),
+    ("きのうゆかあらった", "昨日床を洗った"),
+    ("きのうゆずこしょうつかった", "昨日柚子胡椒を使った"),
+    ("きのうゆっくりできた", "昨日ゆっくりした"),
+    ("きのうらぐあらった", "昨日ラグを洗った"),
+    ("きのうろっくかけた", "昨日ロックをかけた"),
+    ("きのうかめらこわれた", "昨日カメラが壊れた"),
+    ("きのうがらすみがいた", "昨日ガラスを磨いた"),
+    ("きのうさっかーぼーるかりた", "昨日サッカーボールを借りた"),
+    ("きのうしゃわーきれた", "昨日シャワーが切れた"),
+    ("きのうたぶれっとこわれた", "昨日タブレットが壊れた"),
+    ("きのうといれみがいた", "昨日トイレを磨いた"),
+    ("きのうばすまっとあらった", "昨日バスマットを洗った"),
+    ("きのうふらいぱんみがいた", "昨日フライパンを磨いた"),
+    ("きのうぶらいんどあらった", "昨日ブラインドを洗った"),
+    ("きのうふせんこわれた", "昨日付箋が壊れた"),
+    ("きのうせんぷうきこわれた", "昨日扇風機が壊れた"),
+    ("きのうまどみがいた", "昨日窓を磨いた"),
+    ("きのうじてんしゃふいた", "昨日自転車を拭いた"),
+    ("きのうじてんしゃみがいた", "昨日自転車を磨いた"),
+    ("きのうちゃわんみがいた", "昨日茶碗を磨いた"),
+    ("きのうしんせきつどいいった", "昨日親戚の集まりに行った"),
+    ("きのうぶたにくいためた", "昨日豚肉を炒めた"),
+    ("きのうくるまふいた", "昨日車を拭いた"),
+    ("きのうくるまみがいた", "昨日車を磨いた"),
+    ("きのうふろおけあらった", "昨日風呂桶を洗った"),
+    ("きのうふろばみがいた", "昨日風呂場を磨いた"),
+    ("きのうまーじゃんうった", "昨日麻雀を打った"),
+]
+game1854zzm_bad = 0
+for inp, want in game1854zzm_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zzm mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zzm_bad += 1
+g1zzm = srv.parse_event_write("昨日怒った") is not None
+g2zzm = srv.parse_event_write("昨日おこった") is None
+g3zzm = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zzm = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zzm = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zzm_wave136_ok = (game1854zzm_bad == 0
+    and g1zzm and g2zzm and g3zzm and g4zzm and g5zzm)
+print("game1854zzm_wave136_ok:", game1854zzm_wave136_ok, "(%d rows, bad=" % len(game1854zzm_cases), game1854zzm_bad, ")")
+assert game1854zzm_wave136_ok
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

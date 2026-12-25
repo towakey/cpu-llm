@@ -20846,3 +20846,17 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 
 - **ぬった→塗った key意味inversion**: `ぬいぐるみぬった`が`ぬいぐるみ塗った`(塗装=意味inversion)にcorrupt——縫う/塗るのhomophone key衝突。chain repair`ぬいぐるみ塗った→ぬいぐるみを縫った`でorder-independent修復。homophone verb keyの衝突対象クラスとして記録
 - Xむかえた shorthand grammar family/資格取得/投資/医療検査/楽曲/切符/学校life-events/pets3/crafts開通
+- **預けた shorthand honest-None判断**: `そぼにあずけた`は対象が子供/荷物/金で曖昧——transitive必須objectが文脈非一意のためconversion却下(truthfulness)。を-marked forms(`子供を預けた`)はparser native
+- **タオルふいた direction ambiguity却下**: で拭いた(道具)vsを拭いた(対象)のdirection-ambiguityで車ぶつけたpin同型——bare key化禁止、honest-None維持
+- **電車に置き忘れた parser corruption**: `昨日電車にを置き忘れた`のにを double-particle junkをkanji入力で生成——validatorの対象外(をを/copulaのみ)+conversion不能。parser-level deep arc filed
+
+### wave-173 staging — **time-of-day boundary部分訂正(documented boundary再probe 8件目)**
+
+- wave-152「time-of-day infix uniform boundary」記録はnumeral timeには該当しない——`昨日7時に起きた`/`昨日12時に寝た`はparser nativeが時間を保持してparse。uniformだったのは時帯語(夕方/朝)のみで、**数値時刻+Xしたのhh fusion形はconversion領域**だった
+- 開通: しちじ/ろくじ/はちじ/くじ/ごじ/よじおきた、12/1/2/11時に寝た(numeral×digit両版)
+- 通勤detail: 踏切/信号を待った/横断歩道/道路を渡った
+- friendship: ママ友/パパ友/クラスメートができた/仲間外れになった
+- hospital detail: 骨を折った/松葉杖/杖をついた
+- かじった grammar family: あんぱん/せんべい/おにぎりをかじった
+- 見つけた/探した: 眼鏡を探した/見つけた
+- craft: マフラーを編んだ/ぬいぐるみを縫った(chain repair)/粘土をこねた

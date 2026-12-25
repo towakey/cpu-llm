@@ -2106,3 +2106,19 @@ conversion改善で既存fixture rowのexpected outputが陳腐化したら行�
 **validation運用教訓**: suite実行9-11分でtimeout 550はmarginal——900に拡大。validation中の並行scan probeはCPU contentionでvalidation死亡リスク——重いcomposite batchは避ける。batch pre-check(event-shaped rows topic-filter)で1件ずつの9分cycle反復を回避可能——improvement-migration #29(除夜の鐘)はこの方法で早期検出できたはず
 
 **improvement-migration #29**: pinned corrupt outputのupdate累計29件目——mass-batch generationで実出力をコピーする際のjunk-detection必須ruleは引き続き有効
+
+## wave-155〜159追記——後期corruption doctrine群
+
+### pinned-surface consistency doctrine(wave-155)
+kanji化conversionを検討する前に**既存fixture wantのsurface規約を確認**せよ。`はじめた`は30 rowsがhh echoをpinned design surfaceとして保持しており、generic `はじめた→始めた`は正しさの改善ではなくcosmetic変更で30行migration costに見合わない。conversion targetはpinned規約に合わせる(`Xはじめた→Xをはじめた`でhh維持+を-insertion)。kanji入力はkanji echo、hh入力はhh echoを返すsurface-preserving設計が存在するverb群がある。
+
+### direction-inversion class——noun+来た(wave-159)
+bare noun+来たはparserがdestination-readingにdefault解決するため、**subjectが来るreading(配達業者・訪問者)はinversion corruptionになる**。`やまときた`→「ヤマトに来た」(ヤマトへ行った)はwrite-ack lying。wave-88 person-きた(両親が来た)と同型で、が-insertion keyed conversionが修復手法。Xきた系key化時は必ずdestination/subject両readingを検討せよ。
+
+### wrong-kanji semantic corruption(wave-156)——最悪の潜伏class
+legacy generic conversionが真homophone narrowingだと、**parse成功するため表面化しない意味corruption**が全系で潜伏する。事例: generic `しめた→閉めた`(line 8024付近)は閉/締/占の3-way homophoneで、`ネクタイを締めた`→「ねくたいを閉めた」。修復はcorruption-intermediate keys(`Xを閉めた→Xを締めた`、generic除去は正しい閉める系を壊すため不可)。**corruption修復waveではpinned corruptionのimprovement-migrationが必須**(migration #30: wave-107 pinがcorrupt出力を固定していた)。multi-kanji homophone verbのgeneric keyは新規追加時に全readingの意味被害をprobeせよ。
+
+### conversion coverageはcorrectness保証としてload-bearing(wave-157)
+leading-は stripはparser-levelで**未変換のは-initial noun全般**に潜在する。common動詞pairのみkey化されていても、同じnounの別動詞pairでstripが発火する(鼻をかんだ/白菜をつけた/はんぺんを焼いたで実害確認)。は-nounのconversion coverageは単なるcoverageではなくcorrectnessの前提——は-initial nounをkey化する際は代表的な動詞pair複数でstrip発火をprobeせよ。根治はparser-level deep arc。
+
+### improvement-migration累計30件

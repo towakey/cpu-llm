@@ -32144,7 +32144,8 @@ for game1854v_inp, game1854v_want in game1854v_cases:
     if game1854v_got is None or game1854v_got[1] != game1854v_want:
         print("game1854v mismatch:", game1854v_inp, "->", game1854v_got, "want", game1854v_want)
         game1854v_exact = False
-game1854v_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみるくのませた")) is None
+game1854v_g1r = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみるくのませた"))
+game1854v_g1 = game1854v_g1r is not None and game1854v_g1r[1] == "昨日ミルクを飲ませた"  # mig31: wave-93 stale None-pin inverted——wave-160を-causative開通(wave-153 doctrine)でpositive guardに migration
 game1854v_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃけんとおった")) is None
 game1854v_wave93_ok = game1854v_exact and game1854v_g1 and game1854v_g2
 print("game1854v_wave93_ok:", game1854v_wave93_ok)
@@ -46238,6 +46239,42 @@ print("zzzp_bad:", len(game1867zzzp_bad), game1867zzzp_bad[:3])
 print("zzzp guards:", g1zzzp, g2zzzp, g3zzzp, g4zzzp)
 assert len(game1867zzzp_bad) == 0
 assert g1zzzp and g2zzzp and g3zzzp and g4zzzp
+
+# game1868: wave-160 — 花粉症vein + 習い事axis-5 + 節分先取り + corruption repairs (patch1868)
+game1868zzzo_cases = [
+    ("きのうようちえんおくった","昨日幼稚園に送った"),
+    ("きのうミルクのませた","昨日ミルクを飲ませた"),
+    ("きのうみるくのませた","昨日ミルクを飲ませた"),
+    ("きのうえほうまきかった","昨日恵方巻を買った"),
+    ("きのうおにめんかった","昨日おにめんを買った"),
+    ("きのうみちこんでた","昨日道が混んでた"),
+    ("きのうどうろこんでた","昨日道路が混んでいた"),
+    ("きのうていくあうとした","昨日テイクアウトした"),
+    ("きのうだんすならった","昨日ダンスを習った"),
+    ("きのうばれえならった","昨日バレエを習った"),
+    ("きのうバレエならった","昨日バレエを習った"),
+    ("きのうサッカーならった","昨日サッカーを習った"),
+    ("きのうテニスならった","昨日テニスを習った"),
+    ("きのうはなかゆかった","昨日鼻がかゆかった"),
+    ("きのうのどかゆかった","昨日喉がかゆかった"),
+    ("きのうめがかゆかった","昨日目がかゆかった"),
+    ("きのうかふんしょうはじまった","昨日花粉症が始まった"),
+    ("きのうめがはれた","昨日目が腫れた"),
+    ("きのうまぶたはれた","昨日瞼が腫れた"),
+]
+game1868zzzo_bad = []
+for inp, want in game1868zzzo_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1868zzzo_bad.append((inp, want, r[1] if r else None))
+g1zzzo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzo = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzo = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzo_bad:", len(game1868zzzo_bad), game1868zzzo_bad[:3])
+print("zzzo guards:", g1zzzo, g2zzzo, g3zzzo, g4zzzo)
+assert len(game1868zzzo_bad) == 0
+assert g1zzzo and g2zzzo and g3zzzo and g4zzzo
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

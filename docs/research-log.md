@@ -20591,3 +20591,16 @@ wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを�
 - postal vein: 不在票が来た/ハガキが来た/手紙が来た(→手紙をもらった truth-preserving inversion)/再配達を頼んだ——axis-5 intermediate再発(たのんだ→頼んだ upstream発火、頼んだ intermediate keyに修正)
 - 外食detail: ランチ/ラーメン屋/回転寿司に行った、スキーで滑った(で-insertion dominant-reading)
 - **mid-January composite 25/25達成**——成人式/共通テスト/えべっさん/配達/送迎全開通
+
+### wave-160 staging (iso) — 花粉症vein + 習い事axis-5 + 季節先取り
+
+- 花粉症vein開通(2月シーズン先取り): 鼻/喉/目がかゆかった、花粉症が始まった。`はれた`は晴/腫の真homophone——generic禁止、body-part keyed(目/瞼)安全領域のみ開通
+- 習い事axis-5拡張: ならった→習った upstream発火のため中間形`X習った`をkey——ダンス/バレエ/サッカー/テニス。chain key(だんす習った→ダンス習った→ダンスを習った)2段構え
+- **て行くあうと junk corruption修復**: ていくあうとした→「て行くあうとした」のcross-word corruption——corruption-only intermediate repair
+- 節分先取り: 恵方巻を買った/おにめんを買った。幼稚園に送った、ミルクを飲ませた(を-marked causative wave-153領域)
+- 道が混んでた/道路が混んでいた
+- 正直記録: メルカリで売れた/売った uniform(parser-level platform-verb gap)、むくんだ/かさぶたはがれた uniform、パーキングとまった泊/止真homophone skip、保育園むかえたはinversion誤読リスク(園を迎えるnonsense)でhonest-None維持判断
+
+### improvement-migration #31 — wave-93 みるくのませた None-pin inversion
+
+wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**していた(当時causative scope未定)。wave-153でを-marked causativeがparser-native doctrine確立済みのため、wave-160の`ミルクを飲ませた`開通はdoctrine整合——stale None-pinをpositive guard(`昨日ミルクを飲ませた`echo確認)にinversion migration。negative pinの陳腐化は「開通したらpinを反転せよ」の先例として記録

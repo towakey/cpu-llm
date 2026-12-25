@@ -20791,3 +20791,32 @@ inventory全数監査の結果:
 
 - `Xばあばがしんだ`系はprefix付き非標準入力(ひばあば等)で「ひ祖母が死んだ」のpartial corruption——ただしprefix付き入力自体が非標準(junk-in-junk-out)。実害なしと判断し許容、記録のみ
 - 全系統監査: 否定語尾collision keys 0件(たなかった以外に存在しないことを確認)、bare negative-ending keys 0件
+
+### wave-169 staging 追記 — kinship detail発掘 + 正直記録
+
+- 孫family開通: 孫と遊んだ/孫がハイハイした/孫が歩いた/祖父とお茶を飲んだ——祖父母persona実入力(intermediate chain keysでorder-independent)
+- 従兄弟と遊んだ orthography conversion(いとこ hh parser noun依存——kanji native Noneでもhh形がparseする珍しい逆向き依存)
+- 正直記録: 姪/甥/義理の母/舅は**全script・全paraphraseでparser noun gap**——いとこのみparser noun登録済みで他kinshipは未登録と確定。conversion不能(parser-level lexicon arc候補としてfiled)。いとこが使えるのは`いとこと遊んだ`verbatim passthroughのみという非対称
+
+### wave-169 staging 追記2 — club/kinship/tech/mail closure
+
+- 部活detail: 水泳部/剣道部/柔道部/武道部に行った(kanji native全parse——単純conversion gap)
+- shopping-detail: セール/バーゲン始まった(初売りシーズン直撃)、レジ袋を買った
+- tech: ネット/WiFiが繋がった、ガラケーを買った、ライブ配信を見た
+- mail: 荷物を送った/手紙を送った/葉書を書いた script-mix repairs
+- 飽和測定: outing 20/20、movies 21/21、club 15/22→開通、kinship 10/20→姪甥uniform確認以外開通、grandfamily 15/21→開通
+
+### wave-169 staging 追記3 — 35 rows大収穫(wave-164以降最大)
+
+- school-events parent-persona: PTA会議/お遊戯会/親子遠足/保育園行事に行った——parent-persona実入力の大gap(intermediate chain keys 2件: PTA会議いった/おやこ遠足に行った)
+- community: 市民会館/会議所に行った
+- leisure: 工場見学/海辺/海岸/釣り堀に行った
+- 部活detail closure
+- 飽和測定: home-activity 21/21、phone 22/23、winter-leisure 16/20(残はnoise語)、school-events 10/16→14/16、community 18/22→20/22
+- scan軸転換の有効性継続: persona駆動(parent/grandparent)+script-mix+kanji-parallelの3軸でwave-164以降も収穫持続——飽和はprobe軸依存だったと確定
+
+### wave-169 staging 追記4 — parser double-insertion corruption発見(honest-None判断)
+
+- `昨日髪を刈り上げた`が`昨日髪を髪を刈り上げた`にcorrupt——parseが`刈り上げた`前に無条件で`髪を`を再挿入。kanji入力自体で発生するparser-level deep arc。conversion targetがcorrupt memoryを生むためkeys除去しhonest-None維持(honest-None beats corruption doctrine適用)
+- wagashi(せんべい/おかき/ちんすこう買った)、drinks(ブラックコーヒー/ハーブティー——chain-intermediate keys)、grooming(パーマあてた/カラーリング/白髪染めた)開通
+- 定量: wagashi 19/23→22/23、grooming 18/23→21/23(残はparser corruption/marginal)、drinks 21/23→23/23、home-cooking 22/23、winter-gear2 23/25、fish 21/23→23/23、lessons 20/23→22/23

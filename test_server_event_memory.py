@@ -46613,6 +46613,58 @@ print("zzzg guards:", g1zzzg, g2zzzg, g3zzzg, g4zzzg)
 assert len(game1876zzzg_bad) == 0
 assert g1zzzg and g2zzzg and g3zzzg and g4zzzg
 
+# game1877: wave-169 — parent-persona school-events + kinship + leisure/tech (patch1877)
+game1877zzzf_cases = [
+    ("きのう保険証みせた","昨日保険証を見せた"),
+    ("きのうほけんしょうみせた","昨日保険証を見せた"),
+    ("きのう健康保険証みせた","昨日健康保険証を見せた"),
+    ("きのうネットつながった","昨日ネットが繋がった"),
+    ("きのうWiFiつながった","昨日WiFiが繋がった"),
+    ("きのうガラケーかった","昨日ガラケーを買った"),
+    ("きのうライブはいしんみた","昨日ライブ配信を見た"),
+    ("きのう荷物おくった","昨日荷物を送った"),
+    ("きのう手紙おくった","昨日手紙を送った"),
+    ("きのう葉書かいた","昨日葉書を書いた"),
+    ("きのうセールはじまった","昨日セールが始まった"),
+    ("きのうバーゲンはじまった","昨日バーゲンが始まった"),
+    ("きのうレジぶくろかった","昨日レジ袋を買った"),
+    ("きのうまごがあるいた","昨日孫が歩いた"),
+    ("きのう孫があるいた","昨日孫が歩いた"),
+    ("きのうまごとあそんだ","昨日孫と遊んだ"),
+    ("きのうまごがはいはいした","昨日孫がハイハイした"),
+    ("きのうそふとおちゃのみた","昨日お茶を祖父と飲んだ"),
+    ("きのう従兄弟と遊んだ","昨日いとこと遊んだ"),
+    ("きのういとことあそんだ","昨日いとこと遊んだ"),
+    ("きのう水泳部いった","昨日水泳部に行った"),
+    ("きのう剣道部いった","昨日剣道部に行った"),
+    ("きのう柔道部いった","昨日柔道部に行った"),
+    ("きのうぶどうぶいった","昨日武道部に行った"),
+    ("きのうへんじかいた","昨日返事を書いた"),
+    ("きのう工場見学いった","昨日工場見学に行った"),
+    ("きのう海辺いった","昨日海辺に行った"),
+    ("きのうかいがんいった","昨日海岸に行った"),
+    ("きのう釣り堀いった","昨日釣り堀に行った"),
+    ("きのうお遊戯会いった","昨日お遊戯会に行った"),
+    ("きのう市民会館いった","昨日市民会館に行った"),
+    ("きのう会議所いった","昨日会議所に行った"),
+    ("きのう保育園行事いった","昨日保育園行事に行った"),
+    ("きのうPTAかいぎいった","昨日PTA会議に行った"),
+    ("きのうおやこえんそくいった","昨日親子遠足に行った"),
+]
+game1877zzzf_bad = []
+for inp, want in game1877zzzf_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1877zzzf_bad.append((inp, want, r[1] if r else None))
+g1zzzf = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzf = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzf = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzf = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzf_bad:", len(game1877zzzf_bad), game1877zzzf_bad[:3])
+print("zzzf guards:", g1zzzf, g2zzzf, g3zzzf, g4zzzf)
+assert len(game1877zzzf_bad) == 0
+assert g1zzzf and g2zzzf and g3zzzf and g4zzzf
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

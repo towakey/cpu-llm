@@ -2122,3 +2122,14 @@ legacy generic conversionが真homophone narrowingだと、**parse成功する�
 leading-は stripはparser-levelで**未変換のは-initial noun全般**に潜在する。common動詞pairのみkey化されていても、同じnounの別動詞pairでstripが発火する(鼻をかんだ/白菜をつけた/はんぺんを焼いたで実害確認)。は-nounのconversion coverageは単なるcoverageではなくcorrectnessの前提——は-initial nounをkey化する際は代表的な動詞pair複数でstrip発火をprobeせよ。根治はparser-level deep arc。
 
 ### improvement-migration累計30件
+
+wave-131〜168追記(2026-12-25 late):
+- **scan飽和はprobe軸転換で何度も打破される**——destination-keyed(47県+温泉地+海外)、grammar family(Xしに行った/来た)、counter numeral(kana numeral)、causative partial、passive-agent restoration、persona駆動probe(高齢者/妊婦/育児/介護/就活)、kanji-parallel probe、script-mix repair——各転換で新vein発見
+- **script-mix(半変換入力)class**(wave-168): 漢字名詞+ひらがな動詞のIME半変換は実ユーザー自然パターン——雨がふった/鼻がつまった/祖母がしんだ等。kanji-parallel probeとあわせて両script平行probeが標準
+- **chain-ordering systemの本質**(wave-168重要教訓): canonicalizeは26k keysの位置依存chain system。dedupe(1,523 exact duplicates)は静的解析+800 sample一致でも不安全——chain key後方occurrenceがload-bearing(中間key部分変換後に初めて発火)。**見かけ上no-opのduplicateも削除不能**。trie最適化arcも同じ罠
+- **verb-negative-ending keys最悪class**(wave-168): `たなかった`型は全動詞否定過去形に埋め込み発火(持たなかった→持棚を買った)。hh verb-ish key化前に否定語尾collision検査必須。bisect method(truncated test+並列in-process server、4分/回)確立
+- **improvement-migration #32-35**: 就活をはじめた inconsistent-surface pin、mo_adjective accidental gap pin inversion、こ猫/こ犬 corruption pin(wave-109 fixtureがcorruption固定していた事例——fixture腐敗pin検出はimprovement-migrationの主要出どころ)
+- **embed-collision chain-repair method**: 短keyが長語内部発火(ねこすくった inside こねこすくった)する場合、corruption中間形へのrepair key(こ猫を→子猫を)でorder-independent修復。ひなだん飾った事例と同型——intermediate chain-repair methodと命名
+- **hh pinned/kanji keyable非対称**: homophone pin(とりかった/ほんかった)はhh入力のみを縛る——unambiguous kanji form(鳥かった/本かった)はkey合法
+- 定量(12-25時点): keys ~25,300+34 rows/wave-169 staging、canon 1.94ms、json false 8 baseline(current_week_exact/range_date_exact/negcancel_write/game729/734/1502/1530/1605)、bools 2704、realworld 82/82、crowding 27/27、scaling 49/49。battery serial運用継続706-727全FULL GREEN
+- validator(issue #13 towakey承認): をを+copula doubling極小core実装済み、regression corpus(ぞうにを/ももを/おととい)fixture化済み。一般化禁止の合意厳守

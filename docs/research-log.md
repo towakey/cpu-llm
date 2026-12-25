@@ -20604,3 +20604,11 @@ wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを�
 ### improvement-migration #31 — wave-93 みるくのませた None-pin inversion
 
 wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**していた(当時causative scope未定)。wave-153でを-marked causativeがparser-native doctrine確立済みのため、wave-160の`ミルクを飲ませた`開通はdoctrine整合——stale None-pinをpositive guard(`昨日ミルクを飲ませた`echo確認)にinversion migration。negative pinの陳腐化は「開通したらpinを反転せよ」の先例として記録
+
+### wave-161 staging (iso) — persona coverage拡張 + 引越シーズン + 転職シーズン
+
+- **persona測定でgap発見**: 全vein飽和と見えていたが高齢者personaは11/20——persona駆動probeは生活者視点の残gapを掘れる方法論。入れ歯/眼鏡合わせ/補聴器/ふれあいサロン/健康相談/薬をもらいに行った開通
+- **引越シーズン先取り(1-3月)**: 引っ越しが決まった/アパート・マンション・新居を借りた/部屋を見つけた/業者を呼んだ/ダンボール/ガス・ネット解約/転居届/退居手続き——新生活準備inputs完備
+- **転職シーズン(1-2月)**: 履歴書を送った/採用が決まった/就職が決まった
+- 学生persona: 課題が終わった/学食に行った。パートpersona: レジを打った/チラシを入れた。新年会さぼった/休んだ
+- 正直記録: ちゃった系colloquial contractionはuniform boundary(kanji入力もNone——parser-level frame)。レジに立った uniform(verb lexicon)。`かぜつよかった`はverbatim honest pass-through確認——parseでkanji変換なくともsurface echoは正直

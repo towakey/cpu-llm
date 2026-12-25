@@ -45951,6 +45951,57 @@ game1859zzzx_wave151_ok = (game1859zzzx_bad == 0 and g1zzzx and g2zzzx)
 print("game1859zzzx_wave151_ok:", game1859zzzx_wave151_ok, "(%d rows, bad=" % len(game1859zzzx_cases), game1859zzzx_bad, ")")
 assert game1859zzzx_wave151_ok
 
+
+# game1860zzzy: wave-152 — Xしに来た/行ってきた grammar family + multi-action + compound-verb終わった (patch1860)
+game1860zzzy_cases = [
+    ("きのうえいがみいった", "昨日映画を見に行った"),
+    ("きのうぷーるおよぎいった", "昨日プール泳ぎに行った"),
+    ("きのうかんこうしいった", "昨日観光しに行った"),
+    ("きのうかいものしいった", "昨日買い物しに行った"),
+    ("きのうつりしいった", "昨日釣りしに行った"),
+    ("きのうキャンプしいった", "昨日キャンプしに行った"),
+    ("きのうともだちあいにきた", "昨日友達会いに来た"),
+    ("きのうむかえにきた", "昨日迎えに来た"),
+    ("きのうかえしにきた", "昨日返しに来た"),
+    ("きのうおくりにきた", "昨日送りに来た"),
+    ("きのうつりにきた", "昨日釣りに来た"),
+    ("きのうともだちあそびにきた", "昨日友達が遊びに来た"),
+    ("きのうえいがみいってきた", "昨日映画を見に行ってきた"),
+    ("きのうごはんたべいってきた", "昨日ご飯を食べに行ってきた"),
+    ("きのうあそびいってきた", "昨日遊びに行ってきた"),
+    ("きのうつりいってきた", "昨日釣りに行ってきた"),
+    ("きのうむかえいってきた", "昨日迎えに行ってきた"),
+    ("きのうかいものしいってきた", "昨日買い物しに行ってきた"),
+    ("きのうえいがみれた", "昨日映画を見れた"),
+    ("きのうしごとできた", "昨日仕事ができた"),
+    ("きのうパンかってかえった", "昨日パンを買って帰った"),
+    ("きのうコンビニよってかえった", "きのうコンビニに寄って帰った"),
+    ("きのうほんかえしいった", "昨日ほん返しに行った"),
+    ("きのうにもつとりいった", "昨日荷物取りに行った"),
+    ("きのうえきおくりいった", "昨日駅を送りに行った"),
+    ("きのうパンかいいった", "昨日パンを買いに行った"),
+    ("きのうらーめんたべいった", "昨日ラーメンを食べに行った"),
+    ("きのういざかやのんだ", "昨日居酒屋で飲んだ"),
+    ("きのうついかってしまった", "昨日買った"),
+    ("きのうねんがじょうかきおわった", "昨日年賀状を書き終わった"),
+    ("きのうレポートかきおわった", "昨日レポートを書き終わった"),
+    ("きのうごはんつくりおわった", "昨日ご飯を作り終わった"),
+    ("きのうにっしかきおわった", "昨日日記を書き終わった"),
+]
+game1860zzzy_bad = 0
+for inp, want in game1860zzzy_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1860zzzy mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1860zzzy_bad += 1
+g1zzzy = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzy = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzy = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+game1860zzzy_wave152_ok = (game1860zzzy_bad == 0 and g1zzzy and g2zzzy and g3zzzy)
+print("game1860zzzy_wave152_ok:", game1860zzzy_wave152_ok, "(%d rows, bad=" % len(game1860zzzy_cases), game1860zzzy_bad, ")")
+assert game1860zzzy_wave152_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

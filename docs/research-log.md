@@ -20502,3 +20502,19 @@ scan飽和宣言後の構造的発見: 連用形+に行った grammar(`食べに
 - **居酒屋inversion**: `居酒屋飲んだ`がnative parseで「居酒屋**を**飲んだ」(nonsense object reading)にinversionするのを確認——`で`挿入conversionはstrengtheningではなく唯一sensible readingのrestoration(乗り間違えたdoctrine適用)
 - axis-5 intermediate key教訓2件: `いざかやのんだ`はupstream `のんだ→飲んだ`が先に発火しdead——`いざかや飲んだ`中間形keyに修正。`ぞうきんふいた`も同型
 - ともだち/にもつ generic noun conversionはstatic crosscheck noise(false positive—実動作はpin一致)を避けkeyed compound運用に準拠
+
+### wave-152 staging (iso) — Xしに来た/行ってきた grammar family拡張 + uniform boundary確定2件
+
+- Xしに来た family開通: あいにきた/むかえにきた/かえしにきた/おくりにきた/つりにきた/あそびにきた——parser nativeが`友達が遊びに来た`とが-restorationまで行うconversion-perfect領域
+- contracted Xいってきた forms開通: みいってきた/たべいってきた/あそびいってきた等——full form(みにいってきた)は既存開通済みで、contracted形のみgapだった
+- multi-action Xてかえった: partial uniform——`パン買って帰った`/`コンビニに寄って帰った`はparseするが`映画見てから帰った`/`仕事終わって帰った`はkanji None——parser-level multi-clause machinery gapでconversion不能分が大半
+- **Xてよかった relief familyはuniform design boundary確定**(0/16、kanji入力も全不通)——evaluative suffix frameはparser-level gap。paraphrase conversion(嬉しかった等)は意味変化のため不採用——正直にdeep arc filed
+- axis-5再発2件: かってかえった/コンビニよってかえったはupstream`かえった→帰った`が先に発火——中間形keyに修正
+- かってしまった conversionはparser nuance-drop normalization(買ってしまった→買った)に従う——parity doctrineで開通するがつい/しまったのnuanceはuniform消失であることを正直記録
+- potential partial: えいがみれた/しごとできた開通。食べられた/来れた/英語話せたはuniform boundary
+
+### time-of-day infix boundary — deep arc filed (wave-152調査)
+
+`昨日夕方帰った`/`昨日朝走った`/`昨日午後寝た`等のtime-of-day infix(date prefix後の時帯語)はkanji入力自体が全不通のuniform design boundary。parserは時帯語をskipできずparse全体が失敗する。一方`朝早く起きた`はparseするがmemory echoは`昨日早く起きた`——**parserは時帯語をuniformにdropする設計**であることが判明(朝寝坊/昼ご飯のようなcompound内のみ残存)。
+
+conversion parity doctrineの縁案例: kanji入力がNoneを返す以上hh conversionのparity targetはNoneであり、conversionで時帯語をdropして開通させることはkanji behaviorを超えるため不採用——正直にparser-level deep arcとしてfiled。time-infix対応はparse_event_write深層の修正が必要でpin-dense領域。

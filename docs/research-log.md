@@ -20860,3 +20860,5 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - かじった grammar family: あんぱん/せんべい/おにぎりをかじった
 - 見つけた/探した: 眼鏡を探した/見つけた
 - craft: マフラーを編んだ/ぬいぐるみを縫った(chain repair)/粘土をこねた
+- **chain embed collision**: くじおきた→9時に起きた keyが`ろくじおきた`内の`くじおきた` substringに発火し`ろ9時に起きた` junk生成——main-side zero-mismatch事前検証が捕捉(mig36教訓のmethod定着)。chain-repair `ろ9時に起きた→6時に起きた`で根治
+- 箒で掃いた native None確認(homophone trap維持、pinned続投)、ものもらい/駅までXかかった duration frame/歩いて着いた て-chainはuniform確認

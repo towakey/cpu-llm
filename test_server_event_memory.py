@@ -35776,7 +35776,7 @@ game1854zf_cases = [
     ("きのうおふろがめんどくさかった", "きのうお風呂がめんどくさかった"),
     ("きのうおふろさぼった", "昨日お風呂をさぼった"),
     ("きのうおふろをさぼった", "昨日お風呂をさぼった"),
-    ("きのうおふろはいらなかった", "昨日お風呂をいらなかった"),
+    ("きのうおふろはいらなかった", "昨日お風呂に入らなかった"),  # improvement-migration #25: wave-141 bath key corrects を->に parse
     ("きのうおふろにはいらなかった", "昨日お風呂にをいらなかった"),
     ("きのうおふろつけなかった", "昨日お風呂をつけなかった"),
     ("きのうおふろをつけなかった", "昨日お風呂をつけなかった"),
@@ -44639,6 +44639,66 @@ game1854zzq_wave140_ok = (game1854zzq_bad == 0
     and g1zzq and g2zzq and g3zzq and g4zzq and g5zzq and g6zzq and g7zzq and g8zzq and g9zzq and g10zzq)
 print("game1854zzq_wave140_ok:", game1854zzq_wave140_ok, "(%d rows, bad=" % len(game1854zzq_cases), game1854zzq_bad, ")")
 assert game1854zzq_wave140_ok
+
+
+# game1854zzr: wave-141 toreru-arc breakthrough + errands/clothing/bath/hobby keys (patch1860 wave-141) — 取れる deep arc opened via 消えた paraphrase (疲れ/痛み/肩こり/緊張/ストレス/だるさ/眠気/腫れ/筋肉痛/疲労/むくみ/かゆみ/しびれ + 抜けた variant, both scripts) + 鍵拾った/ガスが止まった/電気が止まった + clothing + お風呂に入らなかった + こけし/壺
+game1854zzr_cases = [
+    ("きのうおふろはいらなかった", "昨日お風呂に入らなかった"),
+    ("きのうシャツきた", "昨日シャツを着た"),
+    ("きのうパンツはいた", "昨日パンツを履いた"),
+    ("きのうじーずはいた", "昨日ジーンズを履いた"),
+    ("きのうじーずかった", "昨日ジーンズを買った"),
+    ("きのうかぎひろった", "昨日鍵を拾った"),
+    ("きのうガスがとまった", "昨日ガスが止まった"),
+    ("きのうでんきがとまった", "昨日電気が止まった"),
+    ("きのうこけしかった", "昨日こけしを買った"),
+    ("きのうつぼかった", "昨日壺を買った"),
+    ("昨日疲れが取れた", "昨日疲れが消えた"),
+    ("きのうつかれがとれた", "昨日疲れが消えた"),
+    ("昨日痛みが取れた", "昨日痛みが消えた"),
+    ("きのういたみがとれた", "昨日痛みが消えた"),
+    ("昨日肩こりが取れた", "昨日肩こりが消えた"),
+    ("きのうかたこりがとれた", "昨日肩こりが消えた"),
+    ("昨日緊張が取れた", "昨日緊張が消えた"),
+    ("きのうきんちょうがとれた", "昨日緊張が消えた"),
+    ("昨日ストレスが取れた", "昨日ストレスが消えた"),
+    ("きのうすとれすがとれた", "昨日ストレスが消えた"),
+    ("昨日だるさが取れた", "昨日だるさが消えた"),
+    ("きのうだるさがとれた", "昨日だるさが消えた"),
+    ("昨日眠気が取れた", "昨日眠気が消えた"),
+    ("きのうねむけがとれた", "昨日眠気が消えた"),
+    ("昨日腫れが取れた", "昨日腫れが消えた"),
+    ("きのうはれがとれた", "昨日腫れが消えた"),
+    ("昨日筋肉痛が取れた", "昨日筋肉痛が消えた"),
+    ("きのうきんにくつうがとれた", "昨日筋肉痛が消えた"),
+    ("昨日疲労が取れた", "昨日疲労が消えた"),
+    ("きのうひろうがとれた", "昨日疲労が消えた"),
+    ("昨日むくみが取れた", "昨日むくみが消えた"),
+    ("きのうむくみがとれた", "昨日むくみが消えた"),
+    ("昨日かゆみが取れた", "昨日かゆみが消えた"),
+    ("きのうかゆみがとれた", "昨日かゆみが消えた"),
+    ("昨日しびれが取れた", "昨日しびれが消えた"),
+    ("きのうしびれがとれた", "昨日しびれが消えた"),
+    ("昨日疲れが抜けた", "昨日疲れが消えた"),
+    ("きのうつかれがぬけた", "昨日疲れが消えた"),
+]
+game1854zzr_bad = 0
+for inp, want in game1854zzr_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zzr mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zzr_bad += 1
+g1zzr = srv.parse_event_write("昨日怒った") is not None
+g2zzr = srv.parse_event_write("昨日おこった") is None
+g3zzr = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zzr = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zzr = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+g6zzr = srv.parse_event_write("昨日全然勉強しなかった") is None  # negative-scope pin: degree-adverb+negative stays rejected
+g7zzr = "消えた" in (srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつかれがとれた")) or (None, ""))[1]  # wave-141 toreru paraphrase
+game1854zzr_wave141_ok = (game1854zzr_bad == 0
+    and g1zzr and g2zzr and g3zzr and g4zzr and g5zzr and g6zzr and g7zzr)
+print("game1854zzr_wave141_ok:", game1854zzr_wave141_ok, "(%d rows, bad=" % len(game1854zzr_cases), game1854zzr_bad, ")")
+assert game1854zzr_wave141_ok
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

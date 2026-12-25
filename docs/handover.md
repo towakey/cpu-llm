@@ -2037,3 +2037,18 @@ conversion methodのsafe空間は完全に閉じた。family-scan(verb frame×�
 - (b) bare corrupt+explicit-を正解→per-item を-insertion conversion(引き落とした/飲み干した/脱ぎ捨てた型)——**kanji入力自体がcorruptするsevere production lyingをconversion層で根治可能**
 - (c) 全形corrupt/None→真parser-level(立ち寄ったはparaphrase dodge(→寄った)で回避可能な場合も)
 **empirical axis-5 workflow確立**: keyは原入力形ではなく`canon中間形`に合わせる——upstream変換がkey文字列を必ず破壊するため、probe canon出力をそのままkeyにする。hh+kanji-bare+post-conversion中間形の3形coverが標準
+
+
+## wave-140〜141追記(2026-12-25夜)
+
+### pin-check discipline(最重要運用ルール)
+新frame開通前の必須確認3点: (1)uniform boundary probe (2)homophone確認 **(3)関連pin fixtureのgrep**——「uniform None」に見える入力がdeliberate rejectionの場合がある(daypart_write_rejected: の-composite bare形拒否/negative_scope_rejected: 程度副詞+negative拒否)。wave-140で21 keysをrevertした教訓から確立、直後の程度副詞arcで即座に機能。開通候補を見つけたら`grep -n '<keyword>' test_server_event_memory.py`でpin確認をstandard workflow化
+
+### shield-first doctrine(chain ordering例外)
+完全なeval形容詞形(かなしかった/にがかった等)は無曖昧なので**chain最上流**に配置——END-PLACEMENT原則の例外的正当化。corruption chainの途中ではなく根元で防ぐ。repair keyは逆に全corruptorの**後**配置(corrupt中間形をtarget)
+
+### paraphrase doctrineの適用拡大(取れる arc breakthrough)
+uniform boundaryでも**意味保持paraphraseが存在すればconversion層で開ける**: Xが取れた→Xが消えた(疲れ/痛み/肩こり等10 items、kanji入力自体も不通だったgapが両script開通)。X弾んだ→盛り上がったに続く適用例。対照: X汚れたは全paraphrase不通で真deep arc確定
+
+### date-boundary cross-fire(axis 14)
+`きのう`等のう終わりdate prefixは、後続語との境界で`うX`形substringを生成——`きのうえきに`は`うえきに`を含む。corruption-repair keyは後続contextまで延長して一意化必須

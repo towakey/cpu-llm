@@ -20340,3 +20340,29 @@ wave-138 query-repairの全角？variant追加は有効だが、**mark無しbare
 ### wave-140 time-of-day composite keys全revert——pin事前確認の教訓
 `きのうのあさ/ひる/よるX`composite開通keys(21)を導入したが、validationでfalse 16——**`daypart_write_rejected`pinは deliberate design**だった: `昨日の夜映画を見た`(の-composite bare形)は**意図的にNone拒否**されており、に-marked形(昨日の夜に映画を見た)のみparse受理する設計。私のkeysはpin拒否形を開通させてしまい直接違反。**全21 keys revert、pin guard(g10zzq)をfixtureに追加**。
 **方法論教訓**: 新frame開通前に(1)uniform boundary確認(2)homophone確認に加えて**(3)関連pin fixtureの存在確認**が必須——「uniform Noneに見える」入力が deliberate rejectionの場合がある。probe canon/parseだけでなく`grep`でpin検索をstandard workflowに組み込む。validationが設計通りpre-commit検出した好例でもある
+
+### 身体感覚experiential arc再probe——documented boundary大幅stale訂正
+「uniform deep arc」とfiledされていた身体感覚frameは**大半が既開通**だった: 寒気/めまい/吐き気/ムカムカ/頭痛/腹痛/歯痛/肩こり/目疲れ/喉渇いた/空腹/お腹すいた/満腹——kanji/hh両方で13/15 parse。残uniform Noneは震えた/のぼせた/湯あたりのみ(冬季だが頻度中程度)。**documented boundaryの定期再probeが最効率frontierであることを再確認**(この種のstale訂正は5件目)
+### noise/negative/quantity/seasonal sweep結果
+- conversational noise(あー/えー/あのー/よ/わ/ぞ/ぜ/の/んだ/ちゃった/てしまった)はほぼ完璧——さー/ねーの中間interjection混入のみmarginal junk topic(低頻度、filed)
+- negative-form 19/20parse(お風呂はいらなかったのを-insertion blemishのみ——wave-141で修復)
+- xmas seasonal 22/25、正月composite 30/31、transport 22/26(missは全てpinned homophone/negative-potential/marginal)、body 19/20
+
+### 取れる compound deep arc開通(wave-141最大成果——paraphrase doctrineの適用拡大)
+documented uniform deep arcだった`Xが取れた`family(疲れ/痛み/肩こり/緊張/ストレス/だるさ/眠気/腫れ/筋肉痛/疲労)——probeで**`Xが消えた`paraphraseが全item parse**と判明。取れた=消えたは意味保持(weakening寄りtruthful)のためX弾んだdoctrine適用、**kanji入力自体も不通だったgapが両script開通**。20 keys(hh+kanji-bare両形)。axis-5衝突2件(肩こり/にく→肉内部発火)はpost-conversion中間形keyで機械解決——empirical workflow再確認
+
+### 程度副詞+negative arc——pin事前確認により開通回避(negative result)
+`全然/あんまり食べなかった`familyは`negative_scope_rejected`pin(28424)で**deliberate design rejection**と確認——weakening strip変換を検討したがpin設計意図(negative scope semantics保護)に抵触するため開けない。pin-check disciplineがdaypart教訓後即座に機能した事例。めったには例外的にparse(頻度副詞は別設計)
+### X汚れたfamily——真deep arc確定
+全paraphrase(汚くなった/汚れついた/泥だらけ/きたない系)不通——conversion層では開けない真のparser-level lexicon arc。transitive(服を汚した)のみparse
+
+### location-object inversion boundary(正直記録)
+`フリマ買った`/`通販買った`はkanji入力自体が`フリマを買った`(場所の目的語化)にinversion——支配的reading(フリマで買った)と意味反転するためhh key化もskip。場所-目的語inversionはparser-level deep arcとしてfiled
+
+### マジック corruption breakthrough(wave-142)
+`昨日マジック見た`→`昨日ックを見た`のsevere corruption(parserがマジを内部で消費、を助詞つきでも発生、両script)をexact-synonym paraphrase`手品`へのconversionで根治——corruption-repair key classの適用拡大。さらに`まじっくつかった`は`くつかった`corruptor(axis-5)が先に破壊する連鎖corruptionで、corrupt中間形`まじっ靴を買った`をtargetするrepair keyで修復。靴買った変換は無傷維持
+### Xがあった existential arc——既closure確認(stale doc)
+再probeで20/20 verbatim parse——「deep arc」documented記述はstale。uniform boundary結論は定期的再probe必須の教訓累積5件目
+
+## wave-141(38 keys)——取れる arc breakthrough + improvement-migration #25
+**Xが取れた deep arc開通**: `疲れが取れた`系(kanji入力自体も不通だったuniform gap)を`Xが消えた`paraphrase conversionで開通——疲れ/痛み/肩こり/緊張/ストレス/だるさ/眠気/腫れ/筋肉痛/疲労/むくみ/かゆみ/しびれ×hh+kanji両script+`疲れが抜けた`variant。X弾んだ doctrineの適用拡大2件目。対照: X汚れたは全paraphrase不通で真deep arc確定。errands(鍵拾った/ガスが止まった/電気が止まった)+clothing(シャツ着た/パンツ履いた/ジーンズ)+お風呂に入らなかった+こけし/壺買った。**improvement-migration #25**: wave-103 fixture pin`お風呂をいらなかった`(junk parse)がwave-141 bath keyで`お風呂に入らなかった`に修正——pin陳腐化の好例。validation ALL GREEN(false 8 date-artifact完全一致)、battery703 FULL GREEN

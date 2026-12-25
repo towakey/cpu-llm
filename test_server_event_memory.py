@@ -41045,7 +41045,7 @@ game1854zl_cases = [
     ("きのうのらいぬみた", "昨日野良犬を見た"),
     ("きのうのらいぬをみた", "昨日野良犬を見た"),
     ("きのうこねこひろった", "昨日子猫を拾った"),
-    ("きのうこねこをひろった", "昨日こ猫を拾った"),
+    ("きのうこねこをひろった", "昨日子猫を拾った"),  # mig34: こ猫 corruption pin修正——wave-167 chain-repair keyで正しい子猫出力に改善(wave-109 pinはcorruption固定だった)
     ("きのうこいぬひろった", "昨日こ犬を拾った"),
     ("きのうこいぬをひろった", "昨日こ犬を拾った"),
     ("きのうぺっとしょっぷいった", "昨日ペットショップに行った"),
@@ -46529,6 +46529,34 @@ print("zzzi_bad:", len(game1874zzzi_bad), game1874zzzi_bad[:3])
 print("zzzi guards:", g1zzzi, g2zzzi, g3zzzi, g4zzzi)
 assert len(game1874zzzi_bad) == 0
 assert g1zzzi and g2zzzi and g3zzzi and g4zzzi
+
+# game1875: wave-167 — script asymmetry repairs + pet/kinship + 3月シーズン (patch1875)
+game1875zzzh_cases = [
+    ("きのうきょうだいとけんかした","昨日兄弟と喧嘩した"),
+    ("きのう兄弟とけんかした","昨日兄弟と喧嘩した"),
+    ("きのう鞄かった","昨日鞄を買った"),
+    ("きのうねこすくった","昨日猫を拾った"),
+    ("きのうこねこすくった","昨日子猫を拾った"),
+    ("きのう学校いった","昨日学校に行った"),
+    ("きのう宿題おわった","昨日宿題が終わった"),
+    ("きのう熱がでた","昨日熱が出た"),
+    ("きのうむしばいたかった","昨日虫歯が痛かった"),
+    ("きのうホワイトデーおかえしした","昨日ホワイトデーお返しをした"),
+    ("きのうおうえんかいった","昨日応援会に行った"),
+]
+game1875zzzh_bad = []
+for inp, want in game1875zzzh_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1875zzzh_bad.append((inp, want, r[1] if r else None))
+g1zzzh = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzh = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzh = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzh = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzh_bad:", len(game1875zzzh_bad), game1875zzzh_bad[:3])
+print("zzzh guards:", g1zzzh, g2zzzh, g3zzzh, g4zzzh)
+assert len(game1875zzzh_bad) == 0
+assert g1zzzh and g2zzzh and g3zzzh and g4zzzh
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

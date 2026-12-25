@@ -20709,3 +20709,47 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - 新生活をはじめた/ルームシェアをはじめた——bare はじめた object-drop(pinned-surface hh doctrine整合)
 - ひなだんかざった axis-5 chain keys(かざった→飾った下流keyとの干渉——intermediate `ひなだん飾った`をkey化するorder-independent手法)
 - 飽和確定測定: office 22/22、winter-home 17/17、media 21/21、garden/baby 16/16、tax 19/19——複数vein完全飽和
+
+### wave-167 staging (iso) — pet/kinship closure + embed-collision教訓
+
+- 兄弟と喧嘩した chain keys(きょうだい noun conversion欠損)
+- 鞄を買った script asymmetry repair
+- 猫を拾った/子猫を拾った(保護猫——pet diary実入力)
+- **embed-collision事例記録**: `ねこすくった` keyが`こねこすくった`内部に埋め込み発火し「こ猫を拾った」corruption——chain-repair key `こ猫を拾った→子猫を拾った`でorder-independent修復。short keyがlong keyのsubstringになる場合は常にこのパターンで対処(ひなだん飾った事例と同型——一般化して「intermediate chain-repair method」と命名)
+- 飽和測定: hospital 20/21、pet 18/20→開通
+
+### wave-167 staging 追記 — script asymmetry repairs集中 + 3月シーズン先取り
+
+- script asymmetry repair class適用集中: 学校いった→学校に行った、宿題おわった→宿題が終わった、熱がでた→熱が出た——**hh入力はconversion経由で通るがkanji直接入力がfailする事例群**。学校いったは超頻出入力なのに未keyだった(长期潜伏——hh scan偏重の盲点。kanji-input probeの系統的不足を正直に認める)
+- むしばいたかった reverse asymmetry(kanji passes, hh fails)も同時修復
+- 3月シーズン先取り: ホワイトデーお返しをした/応援会に行った(卒業式/送別会/歓迎会/花見は既key確認——march-season 22/24)
+- 方法論教訓: 今後は両script parallel probeをstandard化すべき——hh-only scanだとkanji direct missを見落とす
+
+### improvement-migration #34 — こ猫 corruption pin修正
+
+wave-167の`こねこすくった`開通で`ねこすくった` keyがembed-collisionし「こ猫を拾った」corruptionを生成する事案に対し、chain-repair key `こ猫を拾った→子猫を拾った`でorder-independent修復したところ、**wave-109 fixture(`きのうこねこをひろった`)がcorrupt output「こ猫を拾った」自体をpinしていた**ことが判明——ひろった系でも同じembed-collisionがwave-109時点で潜伏しており、fixtureがcorruptionを固定していた。validation suiteが検出しimprovement-migration適用(mig32/33に続く3件目——fixture腐敗pin検出機構としての実績)。正しい「子猫を拾った」出力に更新。
+
+### wave-167 staging 追記2 — 子X animal systematic corruption(mig34発展)
+
+mig34のembed-collisionは単発ではなく**systematic**だった——`いぬ/ねこ` conversionが`こいぬ/こねこ`内部に埋め込み発火し、ひろった/かいはじめた/もらったの複数frameで「こ犬を/こ猫を」corruption echoを生成。chain-repair keys `こ犬を→子犬を`/`こ猫を→子猫を`でorder-independent根治。embed-collisionは「長い語の内部に短いkeyが潜伏する」構造的一般問題——inventory監査arc候補としてfiled
+
+### wave-168 staging (iso) — kanji-parallel probe方法論の収穫
+
+- **kanji-parallel probe方法論確立**(wave-167の教訓実践): hh入力のみのscanだとkanji direct gapを見落とす——両script parallel probeで大量発見。本/肉/魚/花/傘/鍋/皿/箸/鳥/棚/家電かった + 歯みがいた/頭あらった
+- **embed-safe object-insertion doctrine確認**: `Xかった→Xを買った` conversionは複合語内部で発火しても合成結果が正しい(絵本かった→絵+本を買った=絵本を買った)——を-insertion型はcompositional安全
+- **hh pinned/kanji keyableの非対称確立**: `とりかった`はhh真homophone(鳥/撮り/捕り/取り)でpinned維持だが、kanji `鳥かった`はunambiguousでkey合法——pinはhh入力のみを縛り、kanji inputは別途救済可能(ほんかった/本かったと同型2件目)
+- 正直記録: 壁がへこんだ/床がきしんだ/網戸がやぶれた uniform verb boundary(parity principle変換禁止)、山いった/港いった marginal common-noun destination
+
+### wave-168 staging 追記 — script-mix repair class確立(本wave最大の成果)
+
+- **script-mix(半変換入力)class確立**: 漢字名詞+ひらがな動詞の混在入力は実ユーザーIME半変換の自然パターンだが、hh conversion/pure kanji parseの中間に落ちてgap化していた。雨がふった/雪がふった/雷がなった/鼻がつまった/咳がでた/祖母がしんだ/祭りいった——全てcontext-anchored script-mix repairで開通
+- Xがしんだ family script-mix: 祖母/祖父/そぼ/そふ/ばあば/じいじ/犬/猫——家族の死は日記の重要イベント、hh漢字混在全対応
+-  embed compositional確認: 祭りいった key化で夏祭りいったも正しく合成(夏+祭りに行った)
+- 正直記録: 耳が痛い/頭がいたい present-tense uniform(parser仕様——pastのみ)、風が強かった evaluative uniform、氷が張った/床がきしんだ等 verb lexicon uniform——全てparity principleでconversion禁止確認
+
+### canon key hygiene audit (wave-168準備)
+
+inventory全数監査の結果:
+- total 26,671 pairs中 unique 25,144——**exact duplicate 1,380件**(純粋dead weight——同一key+targetの重複で挙動無変更)。dedupeでcanon file削減・速度改善見込み、zero-risk hygiene
+- **same-input-conflicting-target 527件**——同一入力に異なるtargetを持つkeyが複数存在し、file内位置順で先勝ち。多くはcosmetic script variant(ライン/LINE、歩いていった/歩いて行った)だがecho surfaceのaccidental非決定性——fixture pinned inputsは保護されるがnon-fixture inputsのechoは暗黙。conflict解消arc(大物)としてfiled——同義target統一方針(漢字優先/pinned surface優先)が必要
+- `あるいていった`型のverb orthography揺れ(行った/いった)はecho surface doctrine未確立領域——現状はfirst-key-wins暗黙依存

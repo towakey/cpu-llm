@@ -20470,3 +20470,21 @@ canonicalize median 1.3-1.6ms(wave-83時0.75-0.9msから線形増大——keys ~
 e2e検証で判明: hh wh-query(`なにかった？`)のretrieval失敗はconversion問題ではなく**query機械自体のuniform boundary**——kanji `何を食べた？`/`誰に会えた？`すらretrievalしない(`何を買った？`のみ動作——専用機械あり)。query処理はmemory_text/prompt reconstruction内のraw message pattern matchで動作し、canonicalizeはack認識層(line 46623)にのみ適用——**query extraction層へのcanonicalize統合が必要なparser-level deep arc**。conversion keysでは解決不能と確定。iso stagingの~35 keysはlandingせず破棄、本arcは深設計領域としてfiled。修正は全query fixtureに影響するarchitectural changeでpin-dense——専用セッション級の作業。
 
 wh-query動作境界map(kanji、memory state汚染の目はあるが傾向は明確): 動作=誰に会った？/いつ買った？/どこで買った？/昨日何をした？、fail=何を買った？/何を読んだ？/何を食べた？/bare何をした？。bare object-whは時制prefix無しだと機械的に未対応——time-anchored queryのみ動作する設計。hh conversion以前の問題であることが確定
+
+### scan飽和状態の定量評価(wave-147/148時点、12/25)
+
+conversion methodのsafe空間は事実上閉じた。直近scan成績: 正月indoor娯楽20/20、冬レジャー18/20(miss=pin済みかりた+compound marginal)、睡眠detail18/20(miss=uniform adverb-scope boundary)、冬ファッション18/20。**新規発見はvein毎0-3 keysに逓減し、missの95%+がuniform design boundary(両script Noneの深設計領域)かdocumented pinned homophoneに帰着**。
+
+残frontierはconversionでは開けない深設計領域のみ:
+1. positive correction supersede(pin-dense、557箇所のcorrection machinery)
+2. query-side machinery(bare object-wh queryはkanjiですら不通——time-anchored queryのみ動作。canonicalize統合はarchitectural change)
+3. parser-level inversion deep arc(脱ぎ捨てた系compound-verb inversion——kanji入力でもinvert)
+4. uniform state/eval frame(混んだ/空いていた/レジに並んだ/採用された/よく寝た等——adverb-scope/state動詞の広域boundary)
+
+これらは全てpin-denseなparse machinery(26k+行)の深層変更を要し、conversion層のkeyed incremental手法が適用不能。専用の設計セッション級作業として正直にfiled。
+
+### wave-147/148補足正直記録
+
+- improvement-migration #29: `きのうじょやのかねなった`のpinned出力`昨日除夜の鐘になった`はcorrupt junk(鐘になった=意味不明)で、wave-147 conversionが正しい`除夜の鐘が鳴った`を生成——fixture update。9分validation cycleで1件ずつ発見する非効率をbatch pre-checkで解消(event-shaped rows 382件topic-filter検査で残mismatch zero確認)
+- strengthening違反の自己検出: `ともだちはなした→友達と話した`はと-insertionでinput情報以上をassert——kanji bare inputがverbatim echoする設計と不一致。`友達話した`verbatim targetに修正(orthography-only conversion)。**speech verb bare inputはverbatim echoが正解——particle-insertionはstrengthening**の教訓
+- validation timeout教訓: suite実行は~9-11分でtimeout 550は marginal——scan probeの並行実行でCPU contentionすると死ぬ。validation中は重probe禁止、timeout 900に拡大

@@ -37347,7 +37347,7 @@ game1854zh_cases = [
     ("きのうじょぎんぐをやめた", "昨日ジョギングをやめた"),
     ("きのうじょやのかねきいた", "昨日除夜の鐘を聞いた"),
     ("きのうじょやのかねついた", "昨日除夜の鐘をついた"),
-    ("きのうじょやのかねなった", "昨日除夜の鐘になった"),
+    ("きのうじょやのかねなった", "昨日除夜の鐘が鳴った"),
     ("きのうじょやのかねをきいた", "昨日除夜の鐘を聞いた"),
     ("きのうじょやのかねをついた", "昨日除夜の鐘をついた"),
     ("きのうじりょうりおいしかった", "きのうじ料理が美味しかった"),
@@ -45798,6 +45798,67 @@ game1855zzv_wave146_ok = (game1855zzv_bad == 0
     and g1zzv and g2zzv and g3zzv and g4zzv and g5zzv)
 print("game1855zzv_wave146_ok:", game1855zzv_wave146_ok, "(%d rows, bad=" % len(game1855zzv_cases), game1855zzv_bad, ")")
 assert game1855zzv_wave146_ok
+
+
+game1856zzw_cases = [
+    ("きのうしゅくだいでた", "昨日宿題が出た"),
+    ("きのうほかごあそんだ", "昨日放課後に遊んだ"),
+    ("きのうしゅっせきとった", "昨日出席を取った"),
+    ("きのうはをみがいてねた", "昨日歯を磨いて寝た"),
+    ("きのうかおあらっておきた", "昨日顔を洗って起きた"),
+    ("きのうさんぽしてかえった", "きのう散歩して帰った"),
+    ("きのうとしこしのじゅんびした", "昨日年越しの準備をした"),
+    ("きのうおおみそかのしたくした", "昨日大晦日の支度をした"),
+    ("きのうこうはくうたがっせんみた", "昨日紅白歌合戦を見た"),
+    ("きのうこどもがふゆやすみはいった", "昨日子供が冬休みに入った"),
+    ("きのうじょやのかねがなった", "昨日除夜の鐘が鳴った"),
+    ("きのうおとしだまかぞえた", "昨日お年玉を数えた"),
+    ("きのうねんがじょうかぞえた", "昨日年賀状を数えた"),
+    ("きのうしんねんあいさついった", "昨日新年挨拶に行った"),
+    ("きのうりょうしんうちいった", "昨日両親の家に行った"),
+    ("きのうちちおやうちいった", "昨日両親の家に行った"),
+    ("きのうそふうちいった", "昨日祖父の家に行った"),
+    ("きのうそぼうちいった", "昨日祖母の家に行った"),
+    ("きのうてみやげわたした", "昨日手土産を渡した"),
+]
+game1856zzw_bad = 0
+for inp, want in game1856zzw_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1856zzw mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1856zzw_bad += 1
+g1zzw = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうはやくおきた")) is not None
+g2zzw = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzw = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうそふうちいった"))[1] == "昨日祖父の家に行った"
+g4zzw = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうそぼうちいった"))[1] == "昨日祖母の家に行った"
+game1856zzw_wave147_ok = (game1856zzw_bad == 0
+    and g1zzw and g2zzw and g3zzw and g4zzw)
+print("game1856zzw_wave147_ok:", game1856zzw_wave147_ok, "(%d rows, bad=" % len(game1856zzw_cases), game1856zzw_bad, ")")
+assert game1856zzw_wave147_ok
+
+
+game1857zzx_cases = [
+    ("きのうてあれた", "昨日手が荒れた"),
+    ("きのうぱすたべた", "昨日パスタを食べた"),
+    ("きのうすうがくといた", "昨日数学を解いた"),
+    ("きのうえいごといた", "昨日英語を解いた"),
+    ("きのうこくごといた", "昨日国語を解いた"),
+    ("きのうしゃかいといた", "昨日社会を解いた"),
+    ("きのうりかといた", "昨日理科を解いた"),
+    ("きのうぶつりといた", "昨日物理を解いた"),
+    ("きのうせいぶつといた", "昨日生物を解いた"),
+]
+game1857zzx_bad = 0
+for inp, want in game1857zzx_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1857zzx mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1857zzx_bad += 1
+g1zzx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぱすたつくった")) is not None
+g2zzx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうかがくといた")) is None
+game1857zzx_wave148_ok = (game1857zzx_bad == 0 and g1zzx and g2zzx)
+print("game1857zzx_wave148_ok:", game1857zzx_wave148_ok, "(%d rows, bad=" % len(game1857zzx_cases), game1857zzx_bad, ")")
+assert game1857zzx_wave148_ok
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

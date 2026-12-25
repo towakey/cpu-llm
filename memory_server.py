@@ -5931,6 +5931,12 @@ def canonicalize_hh_event_input(content):
     # and query-cascade paths are keyed on them (50-game suite regression, documented negative
     # result). narrow fix: pre-empt only the exact collision pair — timeword+ちで sequences —
     # before the place-collocate loop can match うちで inside them
+    # priority shields: unambiguous eval-adjective forms must convert before any corruption-
+    # chain key can fire inside them — かなしかった contains なしかった(梨を買った key),
+    # にがかった contains うにが/がかった cross-boundary corruptors. wave-140 shield doctrine:
+    # complete eval forms are unambiguous regardless of position so they go FIRST
+    content = content.replace("かなしかった", "悲しかった")
+    content = content.replace("にがかった", "苦かった")
     content = content.replace("きのうちで", "昨日ちで")
     content = content.replace("きょうちで", "今日ちで")
     content = content.replace("あしたちで", "明日ちで")
@@ -31689,6 +31695,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("けーじかえた", "ケージ変えた")
     content = content.replace("きゃりーつかった", "キャリー使った")
     content = content.replace("なに勝った?", "何を買った?")
+    content = content.replace("なに勝った？", "何を買った？")
     content = content.replace("ぜんかんよみおわった", "全巻読み終わった")
     content = content.replace("ながしよみした", "流し読みした")
     content = content.replace("ていしょくやいった", "定食屋行った")
@@ -31769,6 +31776,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("メールみおとした", "メールを見落とした")
     content = content.replace("ほんかった", "本買った")
     content = content.replace("あたらしいほんかった", "新しい本買った")
+    content = content.replace("う駅にみず", "植木に水")  # corruption-repair: えきに→駅に fires inside うえきに — みず/水 context distinguishes from station inputs
+    content = content.replace("う駅に水", "植木に水")
+    content = content.replace("ははがつくった", "母が作った")
     return content
 
 

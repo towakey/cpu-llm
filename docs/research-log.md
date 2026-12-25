@@ -20324,3 +20324,19 @@ hh `いれた`は汎用conversion不在——`お茶いれた`=淹れたとの�
 
 ### なに勝った repair variant——collisionでbare key即revert
 wave-138 query-repairの全角？variant追加は有効だが、**mark無しbare keyは`みんなに勝った`内部発火で新corruption生成**——即revert。word-boundary doctrineの実践例として記録: query-repair keyはmark-anchoredのみ許容
+
+### date+time-of-day composite frame開通(wave-140)
+`きのうのあさ/ひる/よるX`——realistic日記の高頻度形がuniform Noneだった。probeで**`昨日あさX`(の無し+ひらがな時間帯)はparseする**と判明——gapはの-composite形とkanji時間帯(朝/昼/夜は不通でひらがなのみ通る非対称)のみ。21 keys(きのう/きょう/おととい/昨日/今日/一昨日×朝昼晩の両script形)で全開通——情報落とさずorthography-levelの変換のみ。echo時間帯はひらがなだがtruthful。time-expression sweepで新規corruptionゼロも確認
+
+### うえきに corruption + date-boundary cross-fire教訓(axis 14)
+`うえきにみずあげた`→「水をう駅にあげた」のsevere location corruption——`えきに→駅に`変換がうえき内部発火。**修復key設計で新教訓**: 素のrepair key`う駅に→植木に`は`きのうえきにいった`(駅入力)にcross-boundary発火——date prefix `きのう`がう終わりのため任意の`きのうえきX`入力が`うえき`substringを含む。**repair keyは後続context(みず/水)まで延長して衝突回避**——corruption-artifact文字列+contextで一意化。両variant(みず/水)cover必須(upstream変換の発火有無で2中間形)
+
+### quantity/frequency sweep: 正直記録
+- `なんどもよんだ`→「なんどをよんだ」のmild inversion(頻度副詞も-form、低頻度——filedのみ)
+- `えいがを2かんみた`→「2缶見た」のcounter誤変換(映画の助数詞は本/巻——低頻度入力形、filedのみ)
+- `なんかいもみた`はcanon正確ながらparse不通——頻度副詞infix deep arc(documented family通り)
+- その他quantity frame(個/冊/本/時間/万円/全部/半分)は全開通——scan飽和継続確認
+
+### wave-140 time-of-day composite keys全revert——pin事前確認の教訓
+`きのうのあさ/ひる/よるX`composite開通keys(21)を導入したが、validationでfalse 16——**`daypart_write_rejected`pinは deliberate design**だった: `昨日の夜映画を見た`(の-composite bare形)は**意図的にNone拒否**されており、に-marked形(昨日の夜に映画を見た)のみparse受理する設計。私のkeysはpin拒否形を開通させてしまい直接違反。**全21 keys revert、pin guard(g10zzq)をfixtureに追加**。
+**方法論教訓**: 新frame開通前に(1)uniform boundary確認(2)homophone確認に加えて**(3)関連pin fixtureの存在確認**が必須——「uniform Noneに見える」入力が deliberate rejectionの場合がある。probe canon/parseだけでなく`grep`でpin検索をstandard workflowに組み込む。validationが設計通りpre-commit検出した好例でもある

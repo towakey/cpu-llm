@@ -44610,6 +44610,37 @@ print("game1854zzp_wave139_ok:", game1854zzp_wave139_ok, "(%d rows, bad=" % len(
 assert game1854zzp_wave139_ok
 
 
+# game1854zzq: wave-140 eval-adj shields + corruption repairs (patch1860 wave-140) — かなしかった/にがかった severe corruption shields(shield-first doctrine) + うえきに ueki cross-boundary repair + family keys. time-of-day composite keys REVERTED — daypart_write_rejected pin is deliberate design (の-composite bare forms must stay None; only に-marked forms parse)
+game1854zzq_cases = [
+    ("きのうははがつくった", "昨日母が作った"),
+    ("きのううえきにみずあげた", "昨日水を植木にあげた"),
+    ("きのううえきにみずやった", "昨日水を植木にやった"),
+    ("きのうかなしかった", "昨日悲しかった"),
+    ("きのうにがかった", "きのう苦かった"),
+    ("きのうかれーにがかった", "きのうカレー苦かった"),
+]
+game1854zzq_bad = 0
+for inp, want in game1854zzq_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zzq mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zzq_bad += 1
+g1zzq = srv.parse_event_write("昨日怒った") is not None
+g2zzq = srv.parse_event_write("昨日おこった") is None
+g3zzq = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zzq = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zzq = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+g6zzq = "梨を買った" in srv.canonicalize_hh_event_input("きのうなしかった")
+g7zzq = "悲しかった" in srv.canonicalize_hh_event_input("きのうかなしかった")  # wave-140 shield-first
+g8zzq = "ウニ" not in srv.canonicalize_hh_event_input("きのうにがかった")
+g9zzq = "駅に" in srv.canonicalize_hh_event_input("きのうえきにいった") and "植木" not in srv.canonicalize_hh_event_input("きのうえきにいった")
+g10zzq = srv.parse_event_write("昨日の夜映画を見た") is None  # wave-140: daypart bare-composite pin stays rejected
+game1854zzq_wave140_ok = (game1854zzq_bad == 0
+    and g1zzq and g2zzq and g3zzq and g4zzq and g5zzq and g6zzq and g7zzq and g8zzq and g9zzq and g10zzq)
+print("game1854zzq_wave140_ok:", game1854zzq_wave140_ok, "(%d rows, bad=" % len(game1854zzq_cases), game1854zzq_bad, ")")
+assert game1854zzq_wave140_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

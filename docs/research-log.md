@@ -20612,3 +20612,12 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - **転職シーズン(1-2月)**: 履歴書を送った/採用が決まった/就職が決まった
 - 学生persona: 課題が終わった/学食に行った。パートpersona: レジを打った/チラシを入れた。新年会さぼった/休んだ
 - 正直記録: ちゃった系colloquial contractionはuniform boundary(kanji入力もNone——parser-level frame)。レジに立った uniform(verb lexicon)。`かぜつよかった`はverbatim honest pass-through確認——parseでkanji変換なくともsurface echoは正直
+
+### wave-162 staging (iso) — 妊婦/育児persona + 確定申告 + バレンタイン先取り
+
+- **persona駆動probe継続有効**: 妊婦persona 11/20、育児persona 13/20——高齢者に続き大gap発見。人生イベント系(妊娠・出産・育休)は日記頻出だがvein駆動scanでは届いていなかった
+- 妊婦: 健診/妊婦健診に行った、妊婦服・マタニティを買った、パパ・ママクラスに行った、母子手帳をもらった/受け取った(axis-5 intermediate `ぼし手帳`経由)
+- 育児: 育児休業・育休を取った(人生大イベント)、保育園が決まった、**保育園いれた inversion repair**——bare入力が「保育園を入れた」nonsense object化、に-insertion根治。赤ちゃんを産んだ(axis-5 `赤ちゃんうんだ` intermediate)
+- 確定申告(2-3月直撃): core 16/20既開通確認、e-Tax/ふるさと納税/還付金/税務署/税理士は既存。書類を揃えた/領収書を集めた等の汎用verb pair keys追加——確定申告以外にも効く
+- バレンタイン(2/14先取り): 17/20既開通。友チョコを交換した(交換dominant reading——返すreadingはお返し語彙で別表現されるため狭窄なしと判断)、チョコ売り場に行った
+- 正直記録: 妊娠が分かった uniform(verb 分かった frame)、ねかしつけ系partial

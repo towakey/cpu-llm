@@ -46207,6 +46207,38 @@ print("zzzq guards:", g1zzzq, g2zzzq, g3zzzq, g4zzzq)
 assert len(game1866zzzq_bad) == 0
 assert g1zzzq and g2zzzq and g3zzzq and g4zzzq
 
+# game1867: wave-159 — delivery/postal direction-inversion closure + 外食detail (patch1867)
+game1867zzzp_cases = [
+    ("きのうやまときた","昨日ヤマトが来た"),
+    ("きのうさがわきた","昨日佐川が来た"),
+    ("きのうゆうぱっくきた","昨日ゆうパックが来た"),
+    ("きのうゆうパックきた","昨日ゆうパックが来た"),
+    ("きのうはいたつきた","昨日配達が来た"),
+    ("きのうふざいひょうきた","昨日不在票が来た"),
+    ("きのうはがききた","昨日ハガキが来た"),
+    ("きのうてがみきた","昨日手紙をもらった"),
+    ("きのうさいはいたつたのんだ","昨日再配達を頼んだ"),
+    ("きのうスキーすべった","昨日スキーで滑った"),
+    ("きのうランチいった","昨日ランチに行った"),
+    ("きのうラーメンやいった","昨日ラーメン屋に行った"),
+    ("きのうらーめんやいった","昨日ラーメン屋に行った"),
+    ("きのうかいてんすしいった","昨日回転寿司に行った"),
+    ("きのうかいてんずしいった","昨日回転寿司に行った"),
+]
+game1867zzzp_bad = []
+for inp, want in game1867zzzp_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1867zzzp_bad.append((inp, want, r[1] if r else None))
+g1zzzp = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzp = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzp = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzp = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzp_bad:", len(game1867zzzp_bad), game1867zzzp_bad[:3])
+print("zzzp guards:", g1zzzp, g2zzzp, g3zzzp, g4zzzp)
+assert len(game1867zzzp_bad) == 0
+assert g1zzzp and g2zzzp and g3zzzp and g4zzzp
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

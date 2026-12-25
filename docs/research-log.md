@@ -20583,3 +20583,11 @@ wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを�
 - **送迎 matrix systematic closure**: 息子/娘/夫/妻/父/母/子供/友達/彼/彼女×送った/迎えた——年末年始の空港・駅送迎inputs直撃。axis-5両form(hh入力direct+kanji intermediate)key化
 - **generic `こわれた→壊れた`開通**: written homophoneなし・fixture 163 input rows全kanji want整合・None-pin/embedding衝突0——家電detail全開放(ドライヤー/ヒーター/ポット/レンジ等)。wave-74 noun-keyed時代からgeneric化への昇格
 - 正直記録: ぶつかった(衝突verb lexicon gap)、エンジンかからなかった(negative intransitive frame)共にuniform boundary確定。くし割れたは別verb(割)——skip
+
+### wave-159 staging (iso) — delivery/postal direction-inversion closure + 外食detail
+
+- **配達direction-inversion closure**: `やまときた`kanji中間形が「ヤマト**に**来た」の方向逆転memoryにparseされることを発見——bare noun+来たはdestination-readingがdefaultで、業者到着reading(person-like subject)と衝突。wave-88 person-きた frameと同型。が-insertion keyed conversionで根治: ヤマト/佐川/ゆうパック/配達が来た
+- **くろねこ真homophone発見pinned相当**: クロネコ(宅急便)vs黒猫(猫)——しかも上游ねこ→猫conversionがbrand内で発火し「くろ猫」化する二重問題。真曖昧のためconversion不採用、keys除去
+- postal vein: 不在票が来た/ハガキが来た/手紙が来た(→手紙をもらった truth-preserving inversion)/再配達を頼んだ——axis-5 intermediate再発(たのんだ→頼んだ upstream発火、頼んだ intermediate keyに修正)
+- 外食detail: ランチ/ラーメン屋/回転寿司に行った、スキーで滑った(で-insertion dominant-reading)
+- **mid-January composite 25/25達成**——成人式/共通テスト/えべっさん/配達/送迎全開通

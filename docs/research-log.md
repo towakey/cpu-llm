@@ -20394,3 +20394,40 @@ canon-unchanged pins 171件+rejection pins 295件を全数audit——**実質vio
 
 ### サンタ cross-boundary corruption——regex source-level根治(wave-143 headline)
 `おかあさんたべた`→`お母サンタべた`のsevere corruption家族×た始まり動詞全般に及ぶことを確認(母を食べた/飲んだ誤読含む最悪class)。root: line 7598の`(?<!たく)さんた(?!ん)→サンタ`regexが単語境界を無視——**family honorific lookbehind追加で根治**:`(?<!かあ)(?<!とう)(?<!にい)(?<!ねえ)(?<!じい)(?<!ばあ)(?<!母)(?<!父)(?<!兄)(?<!姉)`。サンタ変換本体(きた/みた/クロース)無傷、釜山/成田山も連鎖修復。あわせて**polite-parent ingestion companion restoration**(おかあさんのんだ→お母さんと飲んだ——wave-70 doctrineがbare父/母のみcoverでpolite formは残存していたgapをclosure、kanji入力も同時修復)
+
+### scan frontier最終honest assessment(2026-12-25深夜)
+全vein scan完了後の残frontier分類:
+1. **deep parser arcs**(conversion不能): X解いた/X汚れた/te-chain+modifier/ので-clause causal/程度副詞+negative(pin)/positive correction supersede(pin-dense)/leading-strip root cause(parser-level)
+2. **deliberate pins**: negative-scope/ homophone全般/ potential-negative/ daypart
+3. **marginal frequency**: ワカサギ/バックカントリー/バージンロード等
+conversion層で開ける領域はdestination-keyed closure(wave-142)で最後のsystematic veinが閉じたと判断。残りは全てper-item marginal鍵かdeep arc。研究の重心はcorruption監査(leading-strip/サンタboundary等のlatent junk化検出)に移行——実際wave-142/143の主成果はcoverageよりcorruption根治だった
+
+### leading-は strip corruption systematic audit(wave-143)
+全はX+たべた/のんだパターンで19/32が`Xを食べた`junk化——parser-level leading-は misdecompositionが**を助詞つき入力でも発火**(はしをつかった→しを使った、はなをかった→なを買った)。kanji surfaceのは始まり語(はんぺん)でも発火、katakana surface(ハンペン/ハサミ)は免れる——**surface-based strip**。realistic severe: ハム/白菜/花/蜂蜜/判子/箸/ハサミを conversion根治(katakana dodge or kanji full-form keys)。root fix(parser-level)はdeep arc、conversion repairは per-item継続。に-leadingも同型だが実害少ない
+
+### wave-143 corruption-audit batch(landing)
+scan飽和後の重心移行第一波——systematic corruption監査で~380 keys。主要成果:
+1. **サンタcross-boundary regex根治**——`(?<!たく)さんた(?!ん)`が語境界越え発火し家族敬称+た動詞入力全般をcorrupt(`おかあさんたべた→お母サンタべた`)。family honorific lookbehind列挙で根治——regex conversionのboundary collisionはper-item repairではscaleしないため**source-level fixが唯一の解**という教訓確立
+2. **leading-は strip systematic closure**——は始まり実用語のobject-reading junk化19件検出。ハム/白菜/ハンペン/花/蜂蜜/判子/箸/ハサミ/紙/櫛/シシャモをkatakana-dodgeまたはkanji full-form keyで修復。**を助詞つきでも発火、kanji surfaceでも発火、katakanaは免れる**——surface-based stripの性質確定
+3. **polite-parent ingestion companion restoration**——`おかあさんのんだ`が「お母さん**を**飲んだ」のsevere corruption。person-as-object doctrine拡張(polite form residual gap closure)
+4. **県名gap closure**——47県監査で5県のkey欠損(かながわ/ふくい/あいち/ひょうご/かがわ)+やまがた全form欠損発見(wave-142 generation gap)。いしかわ/わかやま/おかやまは上游やま→山/かわ→川 collisionでcorrupt intermediate化——repair keyで根治。全80 form検証80/80
+5. **みつかった cross-boundary**——`かみつかった→かが見つかった`型。explicit-が入力は別中間形を生成するためbare repair keyは安全(pinned discovery-formと共存)
+正直記録: っけ-form/昨日+plan-formはuniform boundary継続。fixture 379 rows + guards 7(santa regex/pin2件/companion/山conversion/県隣接)
+
+### wave-144 staging進行(X解いた deep arc開通)
+documented uniform deep arcだったX解いた(問題/パズル/数独/試験/クイズ——受験シーズン直撃)をを-insertion restorationで開通。explicit-を入力は元々parseしたためbare-dropのみのgapだった——「uniform deep arc」記録の再probe訂正5件目。むかえた frame(大晦日/新年を迎えた——年末直撃)、腰痛tense-normalization拡張(腰/膝/喉/腹/背中/首/肩——歯/頭/腹のみだった documented gap closure)、めがね/窓/鉛筆の割った折った、走り納め/初走りのleading-strip repair(駅伝シーズン1/2-3直撃)。X汚れたはkanji入力自体不通の真uniform arc確認——paraphrase先なし、parser-level必須で正直filed
+
+### validation process記録——improvement-migration #26
+wave-143 landing validationでwave-110 zm fixture rowsが衝突検出: `はさみできった`の旧expected outputが**corruptionそのもの**(`昨日さみで切った`)だった——wave-143 repairで`ハサミで切った`に改善されたためmigration。かまくらeval rowsも鎌倉conversion改善でmigration。fixtureがcorruptionをpinし続けるリスクの実例——improvement-migration機構の存在意義を再確認
+
+### improvement-migration #27——wave-142自身のrowsがcorruption pin化していた
+wave-142で生成した県名fixture rowsがcorrupt intermediate出力(わか山/おか山/いし川)をexpected outputとしてpinしていた——生成時にcorruptionを検証せず実出力をそのままfixture化した設計ミス。wave-143 repairで根治されたため7 rows migration。**mass-batch生成時はexpected outputのsanity check(単一字fragment検出)必須**の教訓——junk detector自動化を検討
+
+### wave-144 staging追加——地方都市batch closure
+42都市監査で**severe corruption 5件**発見: くしろ→く城、あさひかわ→あさひ川、うつのみや→**うつ飲み屋**、ふくやま→ふく山、**しものせきとまった→しもの咳が止まった**(咳止まった=cough stopped意味反転——せき→咳conversionがとまった contextでcross-fire)。全てcorrupt-intermediate repair根治、legit 咳が止まった読みは保持。gap14都市(おびひろ/こうふ/まつもと/おおつ/かわごえ/たかさき/みと/おかざき/とよた/いせ/まつえ/くらしき/しものせき/うべ)の5-form keys closure——destination-keyed design gapはwave-142県級+wave-143主要級の次層として地方都市級に拡大中。おびひろは上游ひろ→広corruption併発で2段repair
+
+### wave-143 pin違反2件検出除去——mass-batch pin-cross-check必須化(3度目の同型失敗)
+validation print-line scanで`きのうこうえんいった→公園行った`と`はれた→晴れた`のpin違反2件検出(ほんかった wave-142に続く同型)。こうえんは公園/講演homophone deliberate rejectionで**5箇所のwave guard blocksが同一pinで連鎖False**——1件のpin違反が全wave guardsを壊すcascade構造と判明。はれたは晴/腫homophone。両方即除去、unchanged-guard全数audit(171件)で残violation 0確認。**教訓確定: mass-batch key生成はpin inventory(unchanged-guardリスト)とのcross-checkを生成pipelineに組み込むべき**——手動確認では3度連続で漏れた。正直記録: この失敗はvalidation print-scan機構(grep '_ok: False')がなければfinal JSON false count一致で見逃されていた——wave-141で追加した検証methodが初めて実戦でregressionを捕捉した
+
+### query-side corruption観測(arc file——write path外)
+`なにかった→なに勝った`——query入力で買った→勝ったcross-fire発生(write/query shared canonicalization line2469のため live)。`?`つきrepair keysは既存(31696)だがbare formは未修復。なに勝ったはwin読みもvalidで真homophone曖昧——query側はbuy-dominant解決が実用的だがpin1021級の判断要。だれあえた/なんにんいた/どうだったはhh unconverted(honest)——query側変換gapはretrieval精度に影響するがwrite pathとは別arcとしてfiled

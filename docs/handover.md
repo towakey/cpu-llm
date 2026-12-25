@@ -2069,3 +2069,18 @@ destination pair list(hh,kanji)から5 formsを機械生成→iso一括probe→c
 1. final JSON false countだけでなく`grep '_ok: False'`全行確認——古いfixtureはassert isinstanceのみでJSONに乗らない
 2. fixture rows生成後のiso追加keyは再copy必須
 3. pin-compliance auditは全canon-unchanged pin(171件)の定期全数確認が可能——wave単位で実施推奨
+
+
+## wave-143追記(2026-12-25深夜)——corruption-audit phase移行
+
+### scan飽和後の研究重心
+coverage scanは全vein 20-25/25で飽和——残りはuniform deep arc/pin/marginalのみ。**主戦場はcorruption監査に移行**: latent junk化(意味反転echo)はwrite-ack lyingの最悪classで、coverage向上より優先度が高い。監査method: systematic pattern probe(全はX+verb等)×junk detector(出力先頭のfragment chars検出)
+
+### leading-strip corruption family(最重要残存class)
+parser-level leading-は/に/あさ misdecomposition——**を助詞つきでも発火、kanji surfaceのは始まり語でも発火、katakana surfaceは免れる**。修復戦略: (1)katakana dodge conversion(ハンペン/ハサミ/シシャモ) (2)kanji full-form key(箸/白菜/花/蜂蜜/判子) (3)corrupt intermediate repair key。root fix(parser-level)はdeep arc。
+
+### regex source-level fix手法(サンタcase)
+cross-word-boundary corruptionがregex conversion由来の場合、**negative lookbehind追加でroot根治できる**——`(?<!かあ)(?<!とう)...`family honorific列挙。python regexは固定長lookbehind複数連結可能。per-item repair keyの組み合わせ爆発を回避できる唯一の手法なので、regex conversionを追加する際はboundary collisionを必ずreview。
+
+### axis-5運用の最終形
+key追加workflow確立: (1)canon出力をprobeして**verbatim intermediate**をkey化 (2)変換されない場合はraw input formでもkey化(両方) (3)verify時はtargetがparse出力に含まれるか直接確認。mass-batch時は機械検証で collision列挙→intermediate-form repairのループ。

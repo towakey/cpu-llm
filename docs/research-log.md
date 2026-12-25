@@ -20141,3 +20141,23 @@ canon median 1.1-2.2ms、parse+canon 3.5-4.8ms(cold miss 18ms観測——regex c
 
 ## wave-127 validation date-artifact確定記録(重要)
 w127checkでunexpected 4件(game1502_holiday_countdown/game1530_countdown_fuzz_span/game1605_date_hiragana/negcancel_write)検出も、**HEAD(wave-126)で同一false set再現**を確認——12/24→12/25の日付またぎによる純粋date-artifact。game1605は`25にちに`のresolutionが当日12/25を指すようになっただけ(正しい挙動)、countdown系はChristmas当日のsingularity、negcancelは年またぎdate math。test-hygiene debt family(game729/734/current_week/range_date)と同根——date-pinning infrastructureの深arcは継続deferred。**既知false set は8件に拡大(12/25時点)**、wave-127 keysによるregressionはゼロと確定
+
+### wave-129 scan: いためた homophone記録
+`いためた→炒めた`bare conversionは**痛めた**(腰痛めた)との真homophoneでprohibited——per-vegetable collocate keysが正攻法。fruit-detail vein 22/22完全飽和確認
+
+### wave-129 scan: Xおきた event frame uniform boundary確定
+火事/停電/パンク/ひったくり/スリ+起きた——が-insertionでも不parseの深existential boundary。ereignis vein 7/21は大部分がこのclass。危なかった/ヒヤッとしたもuniform。開通収穫は目覚まし時計/ふきのとう/花咲いた frameのみ
+
+### wave-129: もりおかれーめん corruption記録
+`もりおかれーめんたべた`→canon「もりおカレーめん食べた」——かれー→カレー conversionが「もりおか+れーめん」境界越境発火(盛岡冷麺がcurry化)。ダーツ/おゆ/うに classに同型のcross-word corruption。corruption-repair intermediateで対応。影響はhonest None範囲だがconversion blocking
+
+### wave-129 scan追加記録
+- `にがすぎた`→canon「きのウニがすぎた」——うに→ウニ cross-fireがdate prefix+にX境界で再発(きのうにがっき wave-86と同class)。taste-eval frame自体uniform boundaryのためrepairせず記録のみ——date prefix隣接の2文字colloquial語は今後もこのriskを持つ
+- にこぼした parse inversion注意: bare「煮こぼした」は「煮をこぼした」に分割parseされるfalse-friend——conversion keyは`煮溢した`側をtargetにしてinversion回避
+- 焦げた/安かった/割引された/ぱさついた/べたついた/ゆですぎた系 taste/texture eval frameはuniform boundary
+
+### wave-130 scan: 靴ひも truncation記録
+`靴ひも変えた`→echo「靴ひを変えた」(も欠落)——おんぶひも/はちみつと同truncation class。key化せずuniform boundary扱い。Xひも compound名詞は系統riskあり
+
+### wave-130 scan: やすりがけ corruption記録
+`やすりがけした`→canon「やすりが消した」——け→消 cross-fire(きつけ wave-123同型family)。uniform boundaryのためrepairせず記録のみ。口中水行く junk echo注意——noun lexicon欠損語はecho化けする

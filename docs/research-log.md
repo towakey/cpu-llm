@@ -20179,3 +20179,15 @@ game1854zfの`せんたくものをへやぼしした` fixtureがwave-127で追�
 
 ### wave-131: kotatsu/bath vein — inversion skip記録
 `ゆあがった→湯上がった`はecho「湯が上がった」inversion(入浴終了≠湯の上昇)で**honest-None維持、key化禁止**——X上がった compound frameの新inversion実例。のぼせた/湯温まったはuniform boundary。`おもった→お持った`(も→持class再発)は既documented corruption class実例としてcatalog追記相当
+
+### wave-131: compound-suffix cross-fire判定基準
+`ホームいった`/`風呂いった`keyは老人ホーム/露天風呂等の複合語内部suffixと衝突するが、**意味反転を生じないtail orthography conversion**のためaccepted-benignと判定(たのしかった→のし買ったの意味inversion classとは別)。既存の長key(老人ホームいった→…に行った)が上游で先に発火し正しい出力になることも確認。判定基準: cross-fire出力が(1)意味inversionを含むか(2)既存fixture出力を変えるか——両方noならbenign許容
+
+### wave-131: ゲロ吐いた inversion skip + wave-131充足
+`ゲロ吐いた` echo「ゲロが吐いた」instrument/subject inversionでkey化禁止(入浴の湯上がったと同型)。wave-131は48候補で充足——bath/kotatsu/winter-clothes/cleaning/DIY/music/exam/money/phone/pet vein。perf snapshot: canon median 1.139ms、conversion lines 24,497——CPU実用性維持
+
+### wave-132: car/snow vein — ETC・ドラレコ corruption
+`いーてぃーしーつかった→いーてぃーシーツ買った`(ETC入力がシーツ買った化——しーつかった collocate cross-fire実例、car所有者に直撃するsevere inversion)、`どらいぶれこーだーつけた→ぶれこーダーツけた`(ダーツclass再発)。両方corruption-repair keyで根治。スタッドレス履いた/チェーン履いた/サービスエリア等のwinter-driving veinはシーズン直撃coverage
+
+### wave-132: fish-lexicon gap発見(parser-level)
+X+釣った frameで魚種の大半(鰻/鮎/ワカサギ/平目/鰈/山女/虹鱒/バス/鯉/鯰/平政/間八/マグロ/カツオ)が**katakana入力でもuniform None**——verb 釣った自体はparseする(鯛/鰤/岩魚は通る)ので魚名詞lexicon gapと特定。conversion層では根治不能(target form自体がparseしない)——parser-level lexicon拡張のdeep arcとして正直filed。釣りシーズンcoverageの実用上の穴

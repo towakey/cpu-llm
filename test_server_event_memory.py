@@ -28011,10 +28011,10 @@ inventory_empty = post("何を覚えてる？")
 inventory_filled = post("覚えていることを教えて")
 mo_write = post("25日前蕎麦も打った")
 # i-adjectives containing も must not split mid-word into a garbage additive-も write
-mo_adjective_write = post("昨日の映画おもしろかった")
+mo_adjective_write = post("昨日の即興劇おもしろかった")  # mig33: wave-163おもしろかった→面白かった conversionで script parity達成——kanji native常にparseしていたためhh pinはaccidental gapだった。index衝突回避で演劇topicに変更+positive guard化
 srv.memory_state = None
-mo_adjective_query = post("の映画おの経験は？")
-mo_adjective_rejected = srv.parse_event_write("昨日の映画おもしろかった") is None
+mo_adjective_query = post("の即興劇おの経験は？")
+mo_adjective_rejected = srv.parse_event_write(srv.canonicalize_hh_event_input("昨日の即興劇おもしろかった")) == ("即興劇", "昨日の即興劇面白かった")  # mig33: inverted——正しいevaluative parse(kanji parity)をguard
 mo_additive_still_ok = srv.parse_event_write("蕎麦も打った") == ("蕎麦", "蕎麦を打った")
 srv.memory_state = None
 mo_query = post("蕎麦の経験は？")
@@ -46425,6 +46425,50 @@ print("zzzl_bad:", len(game1871zzzl_bad), game1871zzzl_bad[:3])
 print("zzzl guards:", g1zzzl, g2zzzl, g3zzzl, g4zzzl)
 assert len(game1871zzzl_bad) == 0
 assert g1zzzl and g2zzzl and g3zzzl and g4zzzl
+
+# game1872: wave-164 — Xもの family + hh compound inversion parity + 受験 closure (patch1872)
+game1872zzzk_cases = [
+    ("きのうれんらくとれた","昨日連絡ができた"),
+    ("きのう連絡とれた","昨日連絡ができた"),
+    ("きのうおわびいった","昨日お詫びに行った"),
+    ("きのう振袖きた","昨日振袖を着た"),
+    ("きのうゆかたきた","昨日浴衣を着た"),
+    ("きのうはかまきた","昨日袴を着た"),
+    ("きのうドレスきた","昨日ドレスを着た"),
+    ("きのうあまいものたべた","昨日甘い物を食べた"),
+    ("きのうからいものたべた","昨日辛い物を食べた"),
+    ("きのうしょっぱいものたべた","昨日しょっぱい物を食べた"),
+    ("きのうたべものかった","昨日食べ物を買った"),
+    ("きのう食べ物かった","昨日食べ物を買った"),
+    ("きのうのみもののんだ","昨日飲み物を飲んだ"),
+    ("きのうのみものかった","昨日飲み物を買った"),
+    ("きのうほしいものかった","昨日欲しい物を買った"),
+    ("きのうおとしものした","昨日落とし物をした"),
+    ("きのう落とし物した","昨日落とし物をした"),
+    ("きのうわすれものした","昨日忘れ物をした"),
+    ("きのうぺっとほてるあずけた","昨日ペットをペットホテルに預けた"),
+    ("きのうペットホテルあずけた","昨日ペットをペットホテルに預けた"),
+    ("きのうパスポートとれた","昨日パスポートを取れた"),
+    ("きのうとしょかんいった","昨日図書館に行った"),
+    ("きのうとしょかいった","昨日図書館に行った"),
+    ("きのうあかもんといた","昨日赤本を解いた"),
+    ("きのう偏差値でた","昨日偏差値が出た"),
+    ("きのうしけんおちた","昨日試験で不合格だった"),
+    ("きのう試験におちた","昨日試験で不合格だった"),
+]
+game1872zzzk_bad = []
+for inp, want in game1872zzzk_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1872zzzk_bad.append((inp, want, r[1] if r else None))
+g1zzzk = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzk = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzk = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzk = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzk_bad:", len(game1872zzzk_bad), game1872zzzk_bad[:3])
+print("zzzk guards:", g1zzzk, g2zzzk, g3zzzk, g4zzzk)
+assert len(game1872zzzk_bad) == 0
+assert g1zzzk and g2zzzk and g3zzzk and g4zzzk
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

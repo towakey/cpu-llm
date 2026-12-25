@@ -20647,3 +20647,38 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - `車ぶつけた→車をぶつけた` keyがgame1239 pinに衝突——bare `車ぶつけた`は**deliberate honest-None**(車をぶつけた=自分が車をぶつけた vs 車がぶつけた=車が何かにぶつけた の方向ambiguous)。を-explicit入力は正しくparseする設計で、bare変換はpin違反。`こすった`も同classでrevert
 - 教訓: 衝突系動詞(ぶつけた/こすった)はagent方向が真ambiguous——diary contextで「自分がやった」支配に見えてもpin designが優先。pin破壊のvalidation検出は3度目の実戦機能
 - wave-163採用keys: 免許を取れた/海外/会議室/免許更新/歩きすぎた(noun anchored相当)/間に合わなかった/遅れなかった/頭が痛かった/腹が痛かった/風邪が治った/面白かった/プロポーズをされた/ゼミ発表/卒論終わった/車検受けた系
+
+### wave-164 staging (iso) — hh compound-verb inversion systematic audit + persona composite 97.5%
+
+- **包括persona composite測定 78/80 (97.5%)**: core_daily/student/elderly/pregnant/jobhunt/moving/driving 全10/10、parent 8/10——persona駆動scan arcの総仕上げ測定。wave-64の90%→95%から更に前進
+- **hh compound-verb inversion class発見(系統corruption)**: hh入力の複合動詞がwrite-ack lying化——`おいつけた`→「おいをつけた」`いいつけた`→「いいをつけた」`たたきつけた`/`おいかけた`/`おっかけた`同型。hh→kanji parity conversionで全てhonest-None化(kanji nativeはgame1239 deliberate None)——corruption→honest-None変換doctrine適用
+- **ねかしつけた inversion発見**: hh入力が「ねかしをつけた」corruption化——kanji pin(game1239)はNoneだがhh経路はcorrupt。parity conversionでhonest-None化
+- **正直記録——持ち帰った修復試行revert**: bare `持ち帰った`はkanji入力ですら「持ちに帰った」inversion(wave-118 documented Type C)。suru-form paraphrase conversion(持ち帰りした)で修復可能だったが、object-anchored correct parse(弁当を持ち帰った——wave-118開通済み)を破壊する副作用でrevert。**correct parse破壊してcorruption修復するのはnet negative**——generic key不可、deep arc維持
+- `うちかえた`→「部屋を変えた」意味corruption(うち→部屋 conversion compound内部発火)、`くみたてた`→「くみ立つことができた」junk化——いずれもrare/noise inputs、honest記録のみ
+- 連絡とれた→連絡できた(paraphrase doctrine wave-141型)、お詫びに行った開通
+- 家事vein 20/20完全飽和確認
+
+### wave-164 staging 追記 — canonicalize-unchanged pin実戦検出
+
+- `返品した→返品をした` keyがpin_crosscheckでVIOLATION検出——`きのう返品した`はcanonicalize-unchanged pin(game1851f/g/h三重)で意図的不変換。hh入力(へんぴんした)は変換されるのにkanjiは不変換という非対称pinだがpin design優先でrevert。**crosscheckなしでは見逃していた**——mass-batch混入防止機構の価値実証4件目
+- 衣類きた-form開通: 振袖/袴/浴衣/ドレス——kanji きた-formがuniform不通でhh経由(着た)は開通の非対称。orthography conversion(きた→着た同一動詞)で開通。成人式シーズン(1/12)直撃
+
+### wave-164 staging 追記2 — Xもの compound family + もの/物 lexicon gap
+
+- **Xもの compound family systematic gap closure**: 食べ物/飲み物/欲しい物/落とし物/忘れ物——を-marked kanji natives parseするがbare form不通。noun-anchored keys開通(axis-5 intermediate `のみもの飲んだ`経由)。日常超高頻度語彙の残gapだった
+- **もの/物 lexicon gap発見**: 甘いもの(hh)はを付きでも不通だが甘い物(kanji)はparse——parser lexiconが物kanji surfaceのみ登録。conversion bridgeで両surface開通(甘い物/辛い物/しょっぱい物を食べた)
+- ペットホテル預けた: hh変換キーは存在したがkatakana direct入力が不変換のscript非対称——対称key追加。ペットを+ペットホテルに預けたはparse可能確認
+- 衣類きた-form orthography conversion(振袖/袴/浴衣/ドレス)——成人式シーズン直撃
+- 飽和測定: 家事20/20、趣味20/20、クリスマス22/22(当日測定)、time-expression 17/18、仕事detail 18/21、通院17/21、ペット18/21——全veinほぼ完全飽和
+
+### wave-164 staging 追記3 — 共通テスト受験シーズンclosure(1/17直撃) + self-cascade教訓
+
+- 受験vein再probeで18/24発見——季節criticalの`うかった/受かった`(合格!)`おちた`が不通。`受かった`はexam-specific語でobject fabricationなしのmeaning-restoring conversion正当化、`試験おちた`はcontext-keyed homophone回避で`試験で不合格だった`paraphrase化(落ちた bare真homophoneは維持)
+- **self-cascade教訓**: key targetがkey自体を含むかhh/kanji両形keyが重複すると二重発火(`試験に試験に受かった`junk)——targetはkeyを含まないparaphraseにするかorthography-chain pair設計必須。memory記録
+- 図書館に行った/赤本を解いた/偏差値が出たも開通——共通テスト(1/17)coverage完備
+
+### wave-164 validation regression — generic 受かった collision (正直記録)
+
+- generic `うかった/受かった→試験に合格した` keysが既存exam-anchored keys(英検に受かった/漢検に受かった/テストに受かった——wave-94/105 pins)を破壊。具体的試験名を保持する既存coverageの方が優れており、generic化は劣化。**既存specific coverage領域へのgeneric keyはdowngrade**——verb単位でkey化する前に既存pinsの-family確認必須。cascade-repair chain(試験に試験に)も不要となり撤去。bare うかったはhonest-None維持(ユーザーは通常試験名を書く)
+- 一方でcontext-keyed`試験おちた→試験で不合格だった`は残存——物理fall keys(スマホが落ちた等)と非衝突確認
+- occyn_kentei/negocc falseも同cascade由来と推定——再validationで確認

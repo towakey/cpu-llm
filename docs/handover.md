@@ -2096,3 +2096,13 @@ mass-batch key生成後は必ず`python3 results/pin_crosscheck.py keys.txt`—�
 
 ### improvement-migration運用累計28件
 conversion改善で既存fixture rowのexpected outputが陳腐化したら行を更新する。特に**corruptionそのものをpinしていた行**(はさみできった旧行`昨日さみで切った`、wave-142県名rowsの`わか山`等)はmass-batch生成時に「実出力をそのままfixture化」した設計ミス由来——生成時にjunk detector(単一字fragment)をかけるべきだった教訓。
+
+### 2026-12-25追記: conversion truthfulness doctrine 3件 + validation運用
+
+**speech-verbatim doctrine(wave-149)**: bare person+話した(`ともだちはなした`)はverbatim echoが正解。kanji bare inputが`昨日友達話した`とverbatim echoする設計を基準に、hh conversionもverbatim target(`友達話した`)に合わせる。particle-insertion(と/に)はstrengthening違反——初版で犯し自己検出修正済み。person-あえたのに-insertionはnative parser自身が行う設計(wave-88)なので例外的に正当——区別は「parser native behaviorと一致するか」で判定
+
+**implicit universal object restoration(wave-149)**: `のりまちがえた→電車を乗り間違えた`——乗り間違えたのobjectは電車が普遍defaultで、object補完はfabricationではなくdominant-reading restoration。ペットホテル預け(petは文脈自明)と同class。ただし`新しいへや→新しい家`のような**object/noun wideningは禁止**——verbatim(部屋)に留める
+
+**validation運用教訓**: suite実行9-11分でtimeout 550はmarginal——900に拡大。validation中の並行scan probeはCPU contentionでvalidation死亡リスク——重いcomposite batchは避ける。batch pre-check(event-shaped rows topic-filter)で1件ずつの9分cycle反復を回避可能——improvement-migration #29(除夜の鐘)はこの方法で早期検出できたはず
+
+**improvement-migration #29**: pinned corrupt outputのupdate累計29件目——mass-batch generationで実出力をコピーする際のjunk-detection必須ruleは引き続き有効

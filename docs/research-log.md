@@ -20488,3 +20488,7 @@ conversion methodのsafe空間は事実上閉じた。直近scan成績: 正月in
 - improvement-migration #29: `きのうじょやのかねなった`のpinned出力`昨日除夜の鐘になった`はcorrupt junk(鐘になった=意味不明)で、wave-147 conversionが正しい`除夜の鐘が鳴った`を生成——fixture update。9分validation cycleで1件ずつ発見する非効率をbatch pre-checkで解消(event-shaped rows 382件topic-filter検査で残mismatch zero確認)
 - strengthening違反の自己検出: `ともだちはなした→友達と話した`はと-insertionでinput情報以上をassert——kanji bare inputがverbatim echoする設計と不一致。`友達話した`verbatim targetに修正(orthography-only conversion)。**speech verb bare inputはverbatim echoが正解——particle-insertionはstrengthening**の教訓
 - validation timeout教訓: suite実行は~9-11分でtimeout 550は marginal——scan probeの並行実行でCPU contentionすると死ぬ。validation中は重probe禁止、timeout 900に拡大
+
+### documented deep arcの陳腐化確認(wave-149調査、battery708稼働中iso probe)
+
+「positive correction supersede deep arc(pin-dense)」として長期filedされていた領域だが、iso probeで**negative→positive polarity correction(`見なかった`+`いや、見た`→正しく`昨日映画を見た`にsupersede)とobject correction(`カレーを食べた`+`いや、ラーメンを食べた`)が既に動作**することを確認。documented boundaryは陳腐化している可能性大——「deep arc」記録も定期再probeが必要という教訓の4-5件目。memory state汚染(iso residual)があるため正確なscope確定にはclean state re-probe必要だが、少なくとも基本形はclosure済み。残件はquantity positive correction等のedge caseと推定される——正直に未確定として記録

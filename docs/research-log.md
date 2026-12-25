@@ -20366,3 +20366,31 @@ documented uniform deep arcだった`Xが取れた`family(疲れ/痛み/肩こ�
 
 ## wave-141(38 keys)——取れる arc breakthrough + improvement-migration #25
 **Xが取れた deep arc開通**: `疲れが取れた`系(kanji入力自体も不通だったuniform gap)を`Xが消えた`paraphrase conversionで開通——疲れ/痛み/肩こり/緊張/ストレス/だるさ/眠気/腫れ/筋肉痛/疲労/むくみ/かゆみ/しびれ×hh+kanji両script+`疲れが抜けた`variant。X弾んだ doctrineの適用拡大2件目。対照: X汚れたは全paraphrase不通で真deep arc確定。errands(鍵拾った/ガスが止まった/電気が止まった)+clothing(シャツ着た/パンツ履いた/ジーンズ)+お風呂に入らなかった+こけし/壺買った。**improvement-migration #25**: wave-103 fixture pin`お風呂をいらなかった`(junk parse)がwave-141 bath keyで`お風呂に入らなかった`に修正——pin陳腐化の好例。validation ALL GREEN(false 8 date-artifact完全一致)、battery703 FULL GREEN
+
+## wave-142 staging(72 keys)——destination-keyed systematic gap closure
+**構造発見**: `Xいった→Xに行った`変換はdestination keyed設計で、未key地名はhh入力がuniform不通——systematic probeで47県+温泉地の大vein発見。prefecture 25件(岩手〜石川)+温泉/観光地18件(箱根/熱海/軽井沢/伊豆/草津/日光/別府/湯布院/道後/城崎/下呂/有馬/白浜/伊香保/登別/定山渓/鎌倉)+ハワイ/グアム/鹿児島等9件をmass key化——**年末年始帰省・旅行シーズン直撃**。axis-5 collision 2件(いわて行った中間形/とやま→と山に行った corruption)は中間形keyで機械修復、山conversion無傷確認。**はわい corruption**: `きのうはわいからかえった`→`昨日わいから帰った`のsevere junk化(leading-は strip誤認familyの帰省直撃版)をfull-form conversion keyで根治。マジック→手品exact-synonym paraphrase corruption-repair、ハネムーン(は眠いん junk化)修復、くるしかった開通、駅ビル/オフハウス/豚バラ煮た/おでん煮た/相手見つかった
+
+### ちず collateral collision(documented, no fix)
+`ちず→地図`conversionは高頻度で正しいが、ちずる(千鶴/人名)/ちずこ等のrare nameを内側でcorrupt——地図変換の正当性がdominantなので repairなしでfiled。千羽鶴折ったはuniform不通(marginal)
+
+### X解いた uniform deep arc(受験シーズン観測)
+問題/過去問/赤本/パズル/謎+解いた全てkanji入力もNone——bare-transitive boundary系の真deep arc。問題集をやったはparseするのでparaphrase原理的には可能だが、`解いた→やった`は意味保持が弱く(解く≠やる)、hh key化はskip。共通テストシーズンの観測gapとして正直にfiled
+### いとこあった inversion
+`いとこがあった`(existential化)——他family(父/母/叔父/祖父)はに会った正解なのに従兄弟のみinversion。marginalなのでskip+documented
+
+### te-chain modifier corruption(wave-143候補)
+`あさはやくおきてX`のようなte-chain+modifier入力で、canonが朝を変換した後の混在入力をparserが`やくおきて`junk化——full kanji parseは朝をdropするだけのtruthful weakeningなので、`はやくおきて→早く起きて`orthography keyでfull-kanji pathに誘導して修復
+
+### process failure正直記録(wave-142 landing中に発見)
+1. **pin違反key潜伏**: `ほんかった→本買った`(pinned homophone、2箇所のpin fixtureで明示拒否)がwave-109 mass-batch時代に混入——`pinned: ほんかった`コメントが同ブロックにあるのに矛盾keyが残存。wave-142で除去、依存fixture(絵本/本屋)は無傷確認
+2. **validation確認methodology欠陥**: wave97等の古いfixtureは`assert isinstance`のみでfinal JSONに含まれない——false count 8確認だけでは`_ok: False` print行を見落とす。**今後は`grep '_ok: False'`全行確認をvalidation完了条件に追加**。wave-141 validation時点で既にFalseだったのを見落としていた
+3. **iso/main sync事故**: fixture rows生成後にisoへ追加したkeysがmain copy前だったためzzs 92 mismatch——copy後の追加keyは再copy必須
+
+### pin-compliance systematic audit(wave-142 landing中)
+canon-unchanged pins 171件+rejection pins 295件を全数audit——**実質violation 0**(ほんかった key除去済み、3件の疑いは全て複合条件pinのregex誤読)。pin hygiene健全を確認。audit方法論: pin意味は複合条件込みで確認必須
+
+### wave-143 staging(307 keys)——5-form拡張完結+サンタ cross-boundary corruption
+ついた(93)+たのしかった/よかった eval-form(186)+misc(28)で destination coverage完結。**新corruption class**: `ぷさんたのしかった`→`ぷサンタのしかった`——`さんた→サンタ`変換が単語境界越境発火(ぷさん+たのしかったの境界でさんた substring)。seasonal conversion(サンタ)が年末に顕在化する時限corruption——釜山/成田山の`Xさん+た`入力全てが対象。repair keyで機械修復、サンタ変換本体は無傷
+
+### サンタ cross-boundary corruption——regex source-level根治(wave-143 headline)
+`おかあさんたべた`→`お母サンタべた`のsevere corruption家族×た始まり動詞全般に及ぶことを確認(母を食べた/飲んだ誤読含む最悪class)。root: line 7598の`(?<!たく)さんた(?!ん)→サンタ`regexが単語境界を無視——**family honorific lookbehind追加で根治**:`(?<!かあ)(?<!とう)(?<!にい)(?<!ねえ)(?<!じい)(?<!ばあ)(?<!母)(?<!父)(?<!兄)(?<!姉)`。サンタ変換本体(きた/みた/クロース)無傷、釜山/成田山も連鎖修復。あわせて**polite-parent ingestion companion restoration**(おかあさんのんだ→お母さんと飲んだ——wave-70 doctrineがbare父/母のみcoverでpolite formは残存していたgapをclosure、kanji入力も同時修復)

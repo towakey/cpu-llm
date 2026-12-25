@@ -2052,3 +2052,20 @@ uniform boundaryでも**意味保持paraphraseが存在すればconversion層で
 
 ### date-boundary cross-fire(axis 14)
 `きのう`等のう終わりdate prefixは、後続語との境界で`うX`形substringを生成——`きのうえきに`は`うえきに`を含む。corruption-repair keyは後続contextまで延長して一意化必須
+
+
+## wave-142追記(2026-12-25深夜)——destination-keyed systematic closure
+
+### destination-keyed設計の構造的gap
+`Xいった→Xに行った`変換は**destination keyed設計**(per-destination line)で、未key地名はhh入力がuniform不通——kanji入力はparserがgenericにに-insertionするのにhhだけ不通という parity gap。systematic probeで47県+温泉地+海外+テーマパーク/寺院の大vein発見、5 forms(いった/いってきた/いくよてい/とまった/でかけた)×93 destinationsをmass key化。**新destination発見時は5 form全てkey化が標準**。
+
+### leading-strip corruption family拡張
+入力先頭の`は/に/あさ`等のstrip誤認はframe dependentに発火: `はわいからかえった→わいから帰った`、`にっこうでかけた→っこうに出かけた`、`はこねでかけた→こねに出かけた`、`あさはやく→やく`。**Xでかけた frameはgenericでparseするためcorruptionが顕在化しやすい**。repair keyはcorrupt中間形(わいに出かけた等)をtarget。full-form conversion keyでも根治可能。
+
+### mass-batch generation workflow
+destination pair list(hh,kanji)から5 formsを機械生成→iso一括probe→collision機械修復(中間形key)。axis-5 collisionはほぼ必ず少数発生(とやま→と山、いわて行った、はわいにに重複)するが全て intermediate-form keyで機械的に直る。生成時注意: repair variant keys(はわいにいった等)をpair listに混入させると二重助詞keyを生成する。
+
+### validation methodology修正(重要)
+1. final JSON false countだけでなく`grep '_ok: False'`全行確認——古いfixtureはassert isinstanceのみでJSONに乗らない
+2. fixture rows生成後のiso追加keyは再copy必須
+3. pin-compliance auditは全canon-unchanged pin(171件)の定期全数確認が可能——wave単位で実施推奨

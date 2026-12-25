@@ -20518,3 +20518,14 @@ scan飽和宣言後の構造的発見: 連用形+に行った grammar(`食べに
 `昨日夕方帰った`/`昨日朝走った`/`昨日午後寝た`等のtime-of-day infix(date prefix後の時帯語)はkanji入力自体が全不通のuniform design boundary。parserは時帯語をskipできずparse全体が失敗する。一方`朝早く起きた`はparseするがmemory echoは`昨日早く起きた`——**parserは時帯語をuniformにdropする設計**であることが判明(朝寝坊/昼ご飯のようなcompound内のみ残存)。
 
 conversion parity doctrineの縁案例: kanji入力がNoneを返す以上hh conversionのparity targetはNoneであり、conversionで時帯語をdropして開通させることはkanji behaviorを超えるため不採用——正直にparser-level deep arcとしてfiled。time-infix対応はparse_event_write深層の修正が必要でpin-dense領域。
+
+### wave-153 staging (iso) — causative partial closure + 間違えた generic stem
+
+- **causativeを-marked partial開通**: `子供を寝かせた`/`母を喜ばせた`/`友達を笑わせた`——wave-65「causative非uniform」記録の再probeで、を-causativeはparser native対応済みと確認(bareはrestoration不能なのでを-insertion conversion必須——質問を考えた doctrine適用)。`赤ちゃんを寝かせた`はaxis-5中間形key。育児diary頻出入力の開通。一方に-causative(食べさせた)はuniform boundary確定
+- **間違えた generic stem conversion**: `まちがえた→間違えた`1 keyで全名詞分を一括開通(バス/電車/時間/約束——upstream noun conversion+nativeを-restorationのchainでorthography-onlyで済む設計確認)
+- person+おこった context-keyed開通: `ははおこった→母が怒った`——person主語では起こった(happen)readingが不能なのでhomophone回避可能。bare`おこった`は怒/起真homophoneでpinned維持
+- uniform確定追加: 風吹いた/凍った bare(verb lexicon)、勉強はかどった、電話に出なかった
+
+### wave-153 regression教訓: pin_crosscheckのcoverage gap
+
+generic `まちがえた→間違えた` keyがpinned compound-verb fixture(`おりまちがえた`=降り間違えた、wave-104/106)を破壊——validation(assert crash)が設計通り捕捉したが、**pin_crosscheckはpin inventoryのみでfixture rowsをcoverしない**gapが判明。generic verb-stem keyはcompound-verb内部にembeddingされる危険が常にある(axis: compound-verb internal embedding)。noun-anchored keyed formsに格下げて修正。generic stem key追加時はfixture rowsとの照合も必要——batch pre-checkにfixture scanを組み込むべき教訓。

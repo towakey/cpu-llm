@@ -46002,6 +46002,42 @@ print("game1860zzzy_wave152_ok:", game1860zzzy_wave152_ok, "(%d rows, bad=" % le
 assert game1860zzzy_wave152_ok
 
 
+
+# game1861zzzz: wave-153 — causative partial closure + 間違えた generic + kinship 会えた (patch1861)
+game1861zzzz_cases = [
+    ("きのうははおこった", "昨日母が怒った"),
+    ("きのうちちおこった", "昨日父が怒った"),
+    ("きのうせんせいおこった", "昨日先生が怒った"),
+    ("きのうこどもねかせた", "昨日子供を寝かせた"),
+    ("きのうははよろこばせた", "昨日母を喜ばせた"),
+    ("きのうともだちわらわせた", "昨日友達を笑わせた"),
+    ("きのうぷろぽーずされた", "昨日プロポーズをされた"),
+    ("きのうしんがっきはいった", "昨日新学期に入った"),
+    ("きのうてんこうせいきた", "昨日転校生に来た"),
+    ("きのうてんこういった", "昨日転校に行った"),
+    ("きのうしんせきあえた", "昨日親戚に会えた"),
+    ("きのうめいっこあえた", "昨日姪っ子に会えた"),
+    ("きのうおいっこあえた", "昨日甥っ子に会えた"),
+    ("きのうばすまちがえた", "昨日バスを間違えた"),
+    ("きのうじかんまちがえた", "昨日時間を間違えた"),
+    ("きのうでんしゃまちがえた", "昨日電車を間違えた"),
+    ("きのうやくそくまちがえた", "昨日約束を間違えた"),
+]
+game1861zzzz_bad = 0
+for inp, want in game1861zzzz_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1861zzzz mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1861zzzz_bad += 1
+g1zzzz = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzz = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzz = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzz = srv.canonicalize_hh_event_input("きのうおかしかった") == "きのうおかしかった"
+game1861zzzz_wave153_ok = (game1861zzzz_bad == 0 and g1zzzz and g2zzzz and g3zzzz and g4zzzz)
+print("game1861zzzz_wave153_ok:", game1861zzzz_wave153_ok, "(%d rows, bad=" % len(game1861zzzz_cases), game1861zzzz_bad, ")")
+assert game1861zzzz_wave153_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

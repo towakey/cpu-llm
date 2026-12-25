@@ -45768,6 +45768,38 @@ print("game1854zzu_wave144_ok:", game1854zzu_wave144_ok, "(%d rows, bad=" % len(
 assert game1854zzu_wave144_ok
 
 
+game1855zzv_cases = [
+    ("きのうべんきょうつかれた", "昨日勉強に疲れた"),
+    ("きのうしがんしょかいた", "昨日志願書を書いた"),
+    ("きのうしがんしょをかいた", "昨日志願書を書いた"),
+    ("きのうあてなかいた", "昨日宛名を書いた"),
+    ("きのうあてなをかいた", "昨日宛名を書いた"),
+    ("きのうねんがじょうせいさくした", "昨日年賀状を制作した"),
+    ("きのうぺっとほてるあずけた", "昨日ペットをペットホテルに預けた"),
+    ("きのうぺっとほてるにあずけた", "昨日ペットをペットホテルに預けた"),
+    ("きのうぞうにを食べた", "昨日ぞうにを食べた"),
+    ("きのうももを食べた", "昨日ももを食べた"),
+    ("おとといほんをよんだ", "2日前本を読んだ"),
+    ("きのうももをたべた", "昨日桃を食べた"),
+    ("おとといえいがをみた", "2日前映画を見た"),
+]
+game1855zzv_bad = 0
+for inp, want in game1855zzv_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1855zzv mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1855zzv_bad += 1
+g1zzv = srv._surface_validated(("x", "昨日休みだっただった")) is None
+g2zzv = srv._surface_validated(("x", "昨日映画をを見た")) is None
+g3zzv = srv._surface_validated(("x", "昨日は雨ですです")) is None
+g4zzv = srv._surface_validated(("x", "昨日映画を見た")) is not None
+g5zzv = srv._surface_validated(("x", "昨日ぞうにを食べた")) is not None
+game1855zzv_wave146_ok = (game1855zzv_bad == 0
+    and g1zzv and g2zzv and g3zzv and g4zzv and g5zzv)
+print("game1855zzv_wave146_ok:", game1855zzv_wave146_ok, "(%d rows, bad=" % len(game1855zzv_cases), game1855zzv_bad, ")")
+assert game1855zzv_wave146_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

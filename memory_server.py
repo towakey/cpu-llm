@@ -32903,6 +32903,15 @@ def canonicalize_hh_event_input(content):
     content = content.replace("いえ飾った", "家を飾った")
     content = content.replace("いえかざった", "家を飾った")
     content = content.replace("いえをかざった", "家を飾った")
+    content = content.replace("勉強つかれた", "勉強に疲れた")
+    content = content.replace("べんきょうつかれた", "勉強に疲れた")
+    content = content.replace("しがんしょかいた", "志願書を書いた")
+    content = content.replace("しがんしょをかいた", "志願書を書いた")
+    content = content.replace("あてなかいた", "宛名を書いた")
+    content = content.replace("あてなをかいた", "宛名を書いた")
+    content = content.replace("ねんがじょうせいさくした", "年賀状を制作した")
+    content = content.replace("ぺっとほてるあずけた", "ペットをペットホテルに預けた")
+    content = content.replace("ぺっとホテルにあずけた", "ペットをペットホテルに預けた")
     return content
 
 
@@ -32921,7 +32930,23 @@ def parse_event_write(content):
             for item in result
         )
         return restored
-    return parse_event_write_core(content)
+    result = parse_event_write_core(content)
+    return _surface_validated(result)
+
+
+def _surface_validated(result):
+    # minimal canonical surface validator (towakey-approved minimal core, issue #13):
+    # doubled particle をを and copula doubling だっただった/ですです are never valid
+    # Japanese — lexical embedding collisions are impossible for exactly these three
+    # patterns (no noun ends in を, no valid word contains the copula twice). broader
+    # particle doubling (とと/にを/もを) is unsound by lexical collision (おととい/ぞうに/
+    # ももを) and deliberately excluded. honest-None beats a corrupt memory
+    if result is None:
+        return None
+    event = result[1] if isinstance(result, tuple) and len(result) > 1 else None
+    if isinstance(event, str) and re.search(r"をを|だっただった|ですです", event):
+        return None
+    return result
 
 
 def parse_event_write_core(content):

@@ -20456,3 +20456,17 @@ canonicalize median 1.3-1.6ms(wave-83時0.75-0.9msから線形増大——keys ~
 
 ### wave-146正直記録——ねんがじょうかえた revert
 `ねんがじょうかえた→年賀状を返した`を追加しかけたが3-way homophone(買えた/変えた/返した)narrowingと判断し即revert。かえた-formは原則key化しないルールを確認——既存の例外的な`しんねんかえた`系があればaudit対象(後でgrep)
+
+### wave-146: canonical surface validator (minimal core, towakey-approved) + write-side keys
+
+**validator実装(issue #13合意)**: `をを` doubling + copula doubling(`だっただった`/`ですです`)のみを検出する極小canonical surface validatorを`parse_event_write` wrapperに実装(`_surface_validated`)。これら3patternはlexical embedding collisionが原理的に不可能(を終わり名詞なし、copula二重を含むvalid語なし)な唯一のクラス。それ以上の一般化(とと/にを/もを等)はおととい/ぞうに/ももを衝突でunsound——実験のnegative result通り。防御の主軸はparse層frame-specific guardに留める方針で合意済み。regression corpus(ぞうにを/ももを/おととい inputs)をfixture化してfalse-reject zeroを恒久監視。
+
+**write-side keys**: 勉強に疲れた/志願書を書いた/宛名を書いた/年賀状を制作した/ペットホテル預け(年末帰省のペット預け入力に直撃)。axis-5 intermediate rekey 1件(ぺっとホテルにあずけた——上游ほてる→ホテル変換が先発火)。
+
+**正直記録**: query-side conversion keys(~35)は引き続きiso staging——fixture設計(query経路のcanon-level assertion)が未確立のためlandingしない。keysはpin-cleanだがfixture無しlandingは確立discipline違反。
+
+### query-side arc negative result (wave-146調査)
+
+e2e検証で判明: hh wh-query(`なにかった？`)のretrieval失敗はconversion問題ではなく**query機械自体のuniform boundary**——kanji `何を食べた？`/`誰に会えた？`すらretrievalしない(`何を買った？`のみ動作——専用機械あり)。query処理はmemory_text/prompt reconstruction内のraw message pattern matchで動作し、canonicalizeはack認識層(line 46623)にのみ適用——**query extraction層へのcanonicalize統合が必要なparser-level deep arc**。conversion keysでは解決不能と確定。iso stagingの~35 keysはlandingせず破棄、本arcは深設計領域としてfiled。修正は全query fixtureに影響するarchitectural changeでpin-dense——専用セッション級の作業。
+
+wh-query動作境界map(kanji、memory state汚染の目はあるが傾向は明確): 動作=誰に会った？/いつ買った？/どこで買った？/昨日何をした？、fail=何を買った？/何を読んだ？/何を食べた？/bare何をした？。bare object-whは時制prefix無しだと機械的に未対応——time-anchored queryのみ動作する設計。hh conversion以前の問題であることが確定

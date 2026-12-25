@@ -20492,3 +20492,13 @@ conversion methodのsafe空間は事実上閉じた。直近scan成績: 正月in
 ### documented deep arcの陳腐化確認(wave-149調査、battery708稼働中iso probe)
 
 「positive correction supersede deep arc(pin-dense)」として長期filedされていた領域だが、iso probeで**negative→positive polarity correction(`見なかった`+`いや、見た`→正しく`昨日映画を見た`にsupersede)とobject correction(`カレーを食べた`+`いや、ラーメンを食べた`)が既に動作**することを確認。documented boundaryは陳腐化している可能性大——「deep arc」記録も定期再probeが必要という教訓の4-5件目。memory state汚染(iso residual)があるため正確なscope確定にはclean state re-probe必要だが、少なくとも基本形はclosure済み。残件はquantity positive correction等のedge caseと推定される——正直に未確定として記録
+
+### wave-151 staging (iso) — Xしに行った grammar family breakthrough
+
+scan飽和宣言後の構造的発見: 連用形+に行った grammar(`食べに行った`/`見に行った`/`買いに行った`等)がhh入力で系統的に不通だった。kanji入力ではparser nativeでbare object restorationまで動作するため、verb-form conversionのみで開通するconversion-perfect領域だった。
+
+- generic stem conversions: `たべいった→食べに行った`/`みいった→見に行った`/`およぎいった→泳ぎに行った`等——1 keyが全名詞分を開通(寿司/パン/焼肉等で検証)
+- **pin violation実戦検出**: `かいいった→買いに行った` generic keyがpinned input `きのうさいんかいいった`(サイン会)に静的衝突——pin_crosscheckが設計通りpre-commit検出。noun-anchored keyed formに格下げ
+- **居酒屋inversion**: `居酒屋飲んだ`がnative parseで「居酒屋**を**飲んだ」(nonsense object reading)にinversionするのを確認——`で`挿入conversionはstrengtheningではなく唯一sensible readingのrestoration(乗り間違えたdoctrine適用)
+- axis-5 intermediate key教訓2件: `いざかやのんだ`はupstream `のんだ→飲んだ`が先に発火しdead——`いざかや飲んだ`中間形keyに修正。`ぞうきんふいた`も同型
+- ともだち/にもつ generic noun conversionはstatic crosscheck noise(false positive—実動作はpin一致)を避けkeyed compound運用に準拠

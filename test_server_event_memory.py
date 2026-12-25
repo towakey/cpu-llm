@@ -45909,6 +45909,48 @@ print("game1858zzy_wave149_ok:", game1858zzy_wave149_ok, "(%d rows, bad=" % len(
 assert game1858zzy_wave149_ok
 
 
+
+# game1859zzzx: wave-151 — ライフライン/引越/帰省detail + Xしに行った grammar family (patch1859)
+game1859zzzx_cases = [
+    ("きのうがすひらいた", "昨日ガスを開いた"),
+    ("きのうすいどうひらいた", "昨日水道を開いた"),
+    ("きのうでんきひらいた", "昨日電気を開いた"),
+    ("きのうねっとひらいた", "昨日ネットを開いた"),
+    ("きのうあいさついった", "昨日挨拶に行った"),
+    ("きのうあたらしいうちいった", "昨日新しい家に行った"),
+    ("きのうあたらしいへやいった", "昨日新しい部屋に行った"),
+    ("きのうともだちけっこんした", "昨日友達結婚した"),
+    ("きのうみずうみこおった", "昨日湖が凍った"),
+    ("きのうもやでた", "昨日霧が出た"),
+    ("きのうばらさいた", "昨日バラが咲いた"),
+    ("きのうちゅーりっぷさいた", "昨日チューリップが咲いた"),
+    ("きのうやさいうえた", "昨日野菜を植えた"),
+    ("きのうしつもんかんがえた", "昨日質問を考えた"),
+    ("きのうおんがくながした", "昨日音楽を流した"),
+    ("きのうぞうきんふいた", "昨日雑巾を拭いた"),
+    ("きのうくろーぜっとせいりした", "昨日クローゼットを整理した"),
+    ("きのうかーどきれた", "昨日カードが切れた"),
+    ("きのうぱーきんぐよった", "昨日パーキングに寄った"),
+    ("きのうさーびすえりあよった", "昨日サービスエリアに寄った"),
+    ("きのうあぷりおとした", "昨日アプリを落とした"),
+    ("きのうしゅくだいためた", "昨日宿題をためた"),
+    ("きのうしゅくだいおわらなかった", "昨日宿題が終わらなかった"),
+    ("きのうとしこしした", "昨日年越しした"),
+    ("きのうかいてんずしたべた", "昨日回転寿司を食べた"),
+    ("きのういざかやのんだ", "昨日居酒屋で飲んだ"),
+]
+game1859zzzx_bad = 0
+for inp, want in game1859zzzx_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1859zzzx mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1859zzzx_bad += 1
+g1zzzx = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzx = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+game1859zzzx_wave151_ok = (game1859zzzx_bad == 0 and g1zzzx and g2zzzx)
+print("game1859zzzx_wave151_ok:", game1859zzzx_wave151_ok, "(%d rows, bad=" % len(game1859zzzx_cases), game1859zzzx_bad, ")")
+assert game1859zzzx_wave151_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

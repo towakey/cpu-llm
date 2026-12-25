@@ -19,6 +19,15 @@ wave-125迄の重要発見:
 - **instrument-inversion asymmetry**(wave-126): クロネコ送った/佐川送ったはreject(配送serviceのobject化inversion)、飛行便/着払いはaccept(mail自体がobject)
 - broad composite 38/40 (95%)、両missはpinned homophoneのみで設計意図内実効100%
 
+
+wave-126〜130追記(2026-12-25):
+- **cross-fire監査の2大近災**(wave-130): `0てんだった`keyは100てん内部発火158件、`のしかった`はたのしかった内部発火147件——**digit始まり/かった-suffix短keyは全fixture inputsに対するsubstring監査必須**。plain replaceはlookbehind不可、除去が唯一の安全策
+- **improvement-migration手順**: 汎用key追加で旧fixture期待値が陳腐化した場合(へやぼし実例)、parse意味の正しさで退行と区別しfixture更新
+- **compound-suffix cross-fire判定**: 意味inversionを生じないtail conversion(ホームいった/風呂いったが老人ホーム/露天風呂内で発火)はaccepted-benign——意味反転かfixture出力変化かで判定
+- **truncation class catalog拡大**: はちみつ/おんぶひも/靴ひも/マジック——先頭dropするparser-level deep issue、key化禁止
+- **魚種lexicon gap**(wave-132): X+釣ったframeで14魚種がkatakanaでもuniform None——parser-level lexicon拡張deep arc
+- **instrument/subject inversion skip実例蓄積**: ゆあがった(湯が上がった)/ゲロ吐いた(ゲロが吐いた)——honest-None維持
+
 pinned不変: こうえんいった/おかしかった/買勝行言homophone/negative-potential(pin1021)/eval-adjective bare/柿牡蠣/スイカSuica/ふるがみ系uniform boundary多数。残frontier不変: positive correction supersede(pin-dense deep arc)最大。
 
 state: conversion lines ~1300+。scan包括的飽和——全vein 17-20/20。残件は全てpinned boundary(行/言・買/勝・振/降homophone、正月fuzzy-span、passiveを-insertion、progressive、habitual-present、mimetic-manner、companion+movement)かmarginal slang。

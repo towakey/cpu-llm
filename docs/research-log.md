@@ -20191,3 +20191,18 @@ game1854zfの`せんたくものをへやぼしした` fixtureがwave-127で追�
 
 ### wave-132: fish-lexicon gap発見(parser-level)
 X+釣った frameで魚種の大半(鰻/鮎/ワカサギ/平目/鰈/山女/虹鱒/バス/鯉/鯰/平政/間八/マグロ/カツオ)が**katakana入力でもuniform None**——verb 釣った自体はparseする(鯛/鰤/岩魚は通る)ので魚名詞lexicon gapと特定。conversion層では根治不能(target form自体がparseしない)——parser-level lexicon拡張のdeep arcとして正直filed。釣りシーズンcoverageの実用上の穴
+
+### wave-132: マジック truncation class実例追加
+`マジック見た`echo「ックを見た」——はちみつ/おんぶひも/靴ひも truncation familyの新実例。先頭数文字をdropするparser-level deep issue、conversion key化禁止(truncated formをtargetにできない)。catalog追記: truncation class confirmed instances = はちみつ/ちみつ、おんぶひも/おんぶひ、靴ひも/靴ひ、マジック/ック
+
+### wave-132: 満腹を食べた junk-echo skip
+`まんぷくたべた→満腹食べた`はecho「満腹を食べた」の意味不能junk——state nounのobject化。honest-None維持、同型state+食べた frame(ひもじい/腹ペコ系)も同じく対象外。food veinは24/25飽和、残件は全てjunk-echo design boundary
+
+### wave-132: 公園連れて行った inversion skip
+`こうえんつれていった→公園連れて行った`はecho「公園を連れて行った」——公園object化inversion(連れて行くのは人)。ふった(振/降 pinned homophone)・告った(uniform)もskip。wave-132は42候補で充足: ゲーム/手芸/病気detail/娯楽/祭り/城市/office/朝食/友人/車/雪vein
+
+### wave-133 seed: dental vein severe corruption 2件
+`ふろすつかった→風呂すつかった`(ふろ→風呂 conversionの内部発火——dental floss入力が風呂化する意味inversion、歯科 hygiene実害大)、`いんぷらんといれた→いんぷらんトイレた`(といれ→トイレ conversion内部発火、はいらいトイレた family再発)。両方corruption-repair根治予定。ふろ→風呂 bare conversionのword-boundary教訓追加: **2-3文字の超短bare conversionは複合語内部発火率が極めて高い**
+
+### wave-133 seed: body-symptom experiential frame uniform boundary確認
+めまい/ふらつき/痺れ/むくみ/痒み/こむら返り等の身体症状experiential intransitive frameは両script uniform Noneの深設計境界(腰痛frame族と同型)。`腫れ上がった`はparseするがecho「腫れが上がった」のinversion意味変化でkey化禁止。やけど負ったもuniform。conversion層の手が届かない領域として正直filed——症状報告はdiary実用では重要領域なのでparser-level arc候補として優先度メモ

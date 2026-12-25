@@ -20682,3 +20682,21 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - generic `うかった/受かった→試験に合格した` keysが既存exam-anchored keys(英検に受かった/漢検に受かった/テストに受かった——wave-94/105 pins)を破壊。具体的試験名を保持する既存coverageの方が優れており、generic化は劣化。**既存specific coverage領域へのgeneric keyはdowngrade**——verb単位でkey化する前に既存pinsの-family確認必須。cascade-repair chain(試験に試験に)も不要となり撤去。bare うかったはhonest-None維持(ユーザーは通常試験名を書く)
 - 一方でcontext-keyed`試験おちた→試験で不合格だった`は残存——物理fall keys(スマホが落ちた等)と非衝突確認
 - occyn_kentei/negocc falseも同cascade由来と推定——再validationで確認
+
+### wave-165 staging (iso) — 引越detail深化 + 正月detail + 冬行楽
+
+- 引越detail: 箱/ダンボールを詰めた(梱包中核)、家具を運んだ(axis-5 `家具運んだ` intermediate)
+- 正月detail: おせちが余った/残った(残り物——正月後半あるある)
+- 冬行楽: ウェア/スキーウェアを買った
+- 節分: 豆をまいた script asymmetry repair
+- トラブルdetail: 眼鏡が割れた script asymmetry repair(メガネ割れた既存conversionとのscript対称化)
+- 正直記録: 眼鏡が曲がった uniform(曲がった verb lexicon gap)——dead key化を検出し除去。conversion target unparseableなkeyは荷重になるだけ
+- 飽和測定: 引越detail 19/22、正月detail 18/22、冬行楽17/21、トラブル19/22、冬の食20/21
+
+### wave-165 staging 追記 — boundary re-probe audit成果
+
+- **documented boundary staleness再確認**: ごみ出しに行った/たべちゃった(弱化echoでtruthful)は既に開通——documented boundaryの定期re-probe有効性7件目
+- **いとこあった direction-inversion発見修復**: parser-nativeが-insertionで「いとこがあった」(subject-reading)に inversion——友達に会った patternとの不整合。keyed conversionで「従兄弟に会った」correct direction化。kinship coverageの残gap closure
+- 複合動詞object-anchored coverage 13/14確認——財布を取り出した script asymmetry repair
+- te-chain: 食べて寝た開通確認、歩いて帰った/走って行ったはverbatim hh passthrough truthful(きのう残留 cosmetic inconsistency documented通り)。てから chain/multi-clause uniform確定維持
+- canon性能: 26,783 keys/1.94ms——線形増大継続もCPU実用性内。trie最適化arc重要性増大

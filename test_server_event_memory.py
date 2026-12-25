@@ -46470,6 +46470,37 @@ print("zzzk guards:", g1zzzk, g2zzzk, g3zzzk, g4zzzk)
 assert len(game1872zzzk_bad) == 0
 assert g1zzzk and g2zzzk and g3zzzk and g4zzzk
 
+# game1873: wave-165 — 引越detail/正月detail/いとこinversion/script asymmetry repairs (patch1873)
+game1873zzzj_cases = [
+    ("きのう豆まいた","昨日豆をまいた"),
+    ("きのうウェアかった","昨日ウェアを買った"),
+    ("きのううえあかった","昨日ウェアを買った"),
+    ("きのうスキーウェアかった","昨日スキーウェアを買った"),
+    ("きのうはこつめた","昨日箱を詰めた"),
+    ("きのうダンボールつめた","昨日ダンボールを詰めた"),
+    ("きのうだんぼーるつめた","昨日段ボールを詰めた"),
+    ("きのう家具はこんだ","昨日家具を運んだ"),
+    ("きのうおせちあまった","昨日おせちが余った"),
+    ("きのうおせちのこった","昨日おせちが残った"),
+    ("きのう眼鏡われた","昨日眼鏡が割れた"),
+    ("きのういとこあった","昨日従兄弟に会った"),
+    ("きのう財布とりだした","昨日財布を取り出した"),
+    ("きのう財布取り出した","昨日財布を取り出した"),
+]
+game1873zzzj_bad = []
+for inp, want in game1873zzzj_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1873zzzj_bad.append((inp, want, r[1] if r else None))
+g1zzzj = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzj = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzj = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzj = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzj_bad:", len(game1873zzzj_bad), game1873zzzj_bad[:3])
+print("zzzj guards:", g1zzzj, g2zzzj, g3zzzj, g4zzzj)
+assert len(game1873zzzj_bad) == 0
+assert g1zzzj and g2zzzj and g3zzzj and g4zzzj
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

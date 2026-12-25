@@ -20577,3 +20577,9 @@ wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを�
 - negative-potential`おきれなかった`はpin1021 scope正統確認——conversion禁止
 - 開通: 鼻をかんだ(冬季頻出)/白菜をつけた/ハンペンを焼いた/塾を休んだ/家庭教師が来た/寝落ちした
 - cosmetic不整合記録: 一部echoで`きのう`が`昨日`に変換されない事例(にら/にわとり/にしん系)——parse成功するがdate conversion不発火の謎。低優先arc
+
+### wave-158 staging (iso) — 送迎 matrix closure + generic こわれた開通
+
+- **送迎 matrix systematic closure**: 息子/娘/夫/妻/父/母/子供/友達/彼/彼女×送った/迎えた——年末年始の空港・駅送迎inputs直撃。axis-5両form(hh入力direct+kanji intermediate)key化
+- **generic `こわれた→壊れた`開通**: written homophoneなし・fixture 163 input rows全kanji want整合・None-pin/embedding衝突0——家電detail全開放(ドライヤー/ヒーター/ポット/レンジ等)。wave-74 noun-keyed時代からgeneric化への昇格
+- 正直記録: ぶつかった(衝突verb lexicon gap)、エンジンかからなかった(negative intransitive frame)共にuniform boundary確定。くし割れたは別verb(割)——skip

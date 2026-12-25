@@ -46166,6 +46166,47 @@ print("zzzr guards:", g1zzzr, g2zzzr, g3zzzr, g4zzzr)
 assert len(game1865zzzr_bad) == 0
 assert g1zzzr and g2zzzr and g3zzzr and g4zzzr
 
+# game1866: wave-158 — 送迎 matrix closure + generic こわれた + 社交detail (patch1866)
+game1866zzzq_cases = [
+    ("きのうむすこおくった","昨日息子を送った"),
+    ("きのうむすめむかえた","昨日娘を迎えた"),
+    ("きのうおっとおくった","昨日夫を送った"),
+    ("きのうつまおくった","昨日妻を送った"),
+    ("きのうちちおくった","昨日父を送った"),
+    ("きのうははむかえた","昨日母を迎えた"),
+    ("きのうこどもむかえた","昨日子供を迎えた"),
+    ("きのうともだちむかえた","昨日友達を迎えた"),
+    ("きのうむすこむかえた","昨日息子を迎えた"),
+    ("きのうむすめおくった","昨日娘を送った"),
+    ("きのうともだちおくった","昨日友達を送った"),
+    ("きのうかのじょおくった","昨日彼女を送った"),
+    ("きのうかれおくった","昨日彼を送った"),
+    ("きのうかのじょむかえた","昨日彼女を迎えた"),
+    ("きのうかれむかえた","昨日彼を迎えた"),
+    ("きのうドライヤーこわれた","昨日ドライヤーが壊れた"),
+    ("きのうヒーターこわれた","昨日ヒーターが壊れた"),
+    ("きのうポットこわれた","昨日ポットが壊れた"),
+    ("きのうレンジこわれた","昨日レンジが壊れた"),
+    ("きのうパンこげた","昨日パンが焦げた"),
+    ("きのうともだちなかなおりした","昨日友達と仲直りした"),
+    ("きのうなかなおりした","昨日仲直りした"),
+    ("きのうれんらくおくった","昨日連絡を送った"),
+    ("きのうともだちはげました","昨日友達を励ました"),
+]
+game1866zzzq_bad = []
+for inp, want in game1866zzzq_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1866zzzq_bad.append((inp, want, r[1] if r else None))
+g1zzzq = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzq = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzq = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzq = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzq_bad:", len(game1866zzzq_bad), game1866zzzq_bad[:3])
+print("zzzq guards:", g1zzzq, g2zzzq, g3zzzq, g4zzzq)
+assert len(game1866zzzq_bad) == 0
+assert g1zzzq and g2zzzq and g3zzzq and g4zzzq
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

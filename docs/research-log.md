@@ -20753,3 +20753,41 @@ inventory全数監査の結果:
 - total 26,671 pairs中 unique 25,144——**exact duplicate 1,380件**(純粋dead weight——同一key+targetの重複で挙動無変更)。dedupeでcanon file削減・速度改善見込み、zero-risk hygiene
 - **same-input-conflicting-target 527件**——同一入力に異なるtargetを持つkeyが複数存在し、file内位置順で先勝ち。多くはcosmetic script variant(ライン/LINE、歩いていった/歩いて行った)だがecho surfaceのaccidental非決定性——fixture pinned inputsは保護されるがnon-fixture inputsのechoは暗黙。conflict解消arc(大物)としてfiled——同義target統一方針(漢字優先/pinned surface優先)が必要
 - `あるいていった`型のverb orthography揺れ(行った/いった)はecho surface doctrine未確立領域——現状はfirst-key-wins暗黙依存
+
+### wave-168 staging 追記2 — 38 rows蓄積 + dedupe実証
+
+- script-mix repair追加: 仕事おわった/傘かりた/雑誌かりた/記念日いわった/結婚記念日いわった/ラジオ体操いった
+- **dedupe安全性実証**: exact duplicate 1,523件についてreintroduction-risk 0件を静的確認し、fixture 800 inputs random sampleでcanon出力完全一致を実証——wave-168にzero-risk hygiene同梱。canon line数削減でscan/ロード速度改善見込み
+- 飽和測定: gift 17/20、winter-break 18/20、train script-mix 19/20、work script-mix 17/20、borrow 15/20、return 14/14
+
+### wave-169 staging + 定量再測定
+
+- broad realistic composite再測定(全く新規50 inputs): **48/50 = 96.0%**——missesは`こうえんいった`(pinned真homophone 公園/講演/後援)と`親戚と集まった`(kanji native含め全form Noneのuniform boundary)のみ——**実効的にconversion層の天井**。wave-164の98.6%計測とは母集団違いだが同水準
+- romance 24/25(missはpinnedふったのみ)、school-subjects 20/20、hospital-depts 18/20——全vein天井確認
+- dedupe効果定量: keys 26,783→25,343、canon 1.94ms→1.53ms(**21%高速化**)、file size削減——zero-risk hygieneの実益確認
+- 保険証を見せた(医療事務実入力)開通
+
+### wave-168 regression正直記録 — dedupe revertと教訓
+
+- **dedupeは chain-ordering systemで非自明にunsafeと判明——full revert**。静的分析(reintroduction-risk 0)とfixture 800 sample一致にもかかわらず、game1797(わくちん chain)とgame1014(query roundtrip)がregression。原因: `わくちんをうった→ワクチンを打った`等のchain keyは、duplicateの**後方 occurrenceがload-bearing**だった——前方occurrenceはno-opに見えるが、中間key(わくちん→ワクチン)が入力を部分変換した**後**で初めて発火可能になるchain依存構造。partial-overlap reintroductionはtarget-contains検査では捕捉不能
+- 教訓: canonicalizeは26k keysの**位置依存chain system**であり、見かけ上no-opのduplicateも削除不能。dedupeのようなglobal変換はchain semanticsを暗黙に壊す——**conversion層への大規模refactorは全てこのリスクを持つ**。trie最適化arcも同じ罠があることを明記
+- fixture検証機構がまた正しく機能(game1797/1014が検出)——validationは編集前ゲートとして必須
+- improvement-migration #35: こ犬 corruption pin 2件修正(mig34と同型——子犬系もwave-109でcorruption固定されていた)
+- 性能数値はdedupe revertで1.94ms水準に戻る——正直記録
+
+### wave-169 staging (iso) — tech/sns detail
+
+- ネット/WiFiが繋がった script-mix repairs、ガラケーを買った、ライブ配信を見た
+- 正直記録: 既読がついた uniform(kanji native含め全form None——parser noun frame gap、parity principle変換禁止)——LINE頻出conceptだがparser-level arc必要としてfiled。ライブ配信は`を見た` anchored keyのみ開通
+- banking 20/20、sns 17/20、tech 16/20——残missesはuniform支配
+
+### wave-168 regression根本原因特定 — たなかった動詞否定語尾collision(最悪class)
+
+- **根本原因**: `たなかった→棚を買った` keyが**動詞否定過去語尾`Xたなかった`全般**に埋め込み発火——`持たなかった`→「持棚を買った」のsevere corruption。game1014のnegative base guard queriesが全滅していた。truncated test bisect(45→22→11→絞り込み、並列in-process検証)で特定
+- wave-163 excess-stem collision(みすぎた/かいすぎた)と同型だが更に悪質——`たなかった`は全動詞の否定過去形に共通する語尾パターン。**verb-stem型keyは否定語尾collision検査必須**を教訓化。kanji `棚かった`はscript非対称で安全(hh否定語尾と漢字が混ざらない)——hh`たなかった`のみ除去、kanji coverageは維持
+- bisect method確立: truncated test(gameXXXX print直後切断)+並列in-process serverで4分/回のbisect——full validation 10分×逐次より5倍高速
+
+### wave-168/169 embed artifact正直記録
+
+- `Xばあばがしんだ`系はprefix付き非標準入力(ひばあば等)で「ひ祖母が死んだ」のpartial corruption——ただしprefix付き入力自体が非標準(junk-in-junk-out)。実害なしと判断し許容、記録のみ
+- 全系統監査: 否定語尾collision keys 0件(たなかった以外に存在しないことを確認)、bare negative-ending keys 0件

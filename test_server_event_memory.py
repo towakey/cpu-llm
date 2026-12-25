@@ -41046,8 +41046,8 @@ game1854zl_cases = [
     ("きのうのらいぬをみた", "昨日野良犬を見た"),
     ("きのうこねこひろった", "昨日子猫を拾った"),
     ("きのうこねこをひろった", "昨日子猫を拾った"),  # mig34: こ猫 corruption pin修正——wave-167 chain-repair keyで正しい子猫出力に改善(wave-109 pinはcorruption固定だった)
-    ("きのうこいぬひろった", "昨日こ犬を拾った"),
-    ("きのうこいぬをひろった", "昨日こ犬を拾った"),
+    ("きのうこいぬひろった", "昨日子犬を拾った"),  # mig35
+    ("きのうこいぬをひろった", "昨日子犬を拾った"),  # mig35
     ("きのうぺっとしょっぷいった", "昨日ペットショップに行った"),
     ("きのうぺっとしょっぷにいった", "昨日ペットショップに行った"),
     ("きのうぺっとしょっぷこねこみた", "昨日ペットショップこねこを見た"),
@@ -46557,6 +46557,61 @@ print("zzzh_bad:", len(game1875zzzh_bad), game1875zzzh_bad[:3])
 print("zzzh guards:", g1zzzh, g2zzzh, g3zzzh, g4zzzh)
 assert len(game1875zzzh_bad) == 0
 assert g1zzzh and g2zzzh and g3zzzh and g4zzzh
+
+# game1876: wave-168 — script-mix repair class + kanji-parallel + dedupe hygiene (patch1876)
+game1876zzzg_cases = [
+    ("きのうこいぬひろった","昨日子犬を拾った"),
+    ("きのうこいぬかいはじめた","昨日子犬を飼い始めた"),
+    ("きのうこねこもらった","昨日子猫をもらった"),
+    ("きのうこいぬもらった","昨日子犬をもらった"),
+    ("きのう本かった","昨日本を買った"),
+    ("きのう肉かった","昨日肉を買った"),
+    ("きのう魚かった","昨日魚を買った"),
+    ("きのう花かった","昨日花を買った"),
+    ("きのう歯みがいた","昨日歯を磨いた"),
+    ("きのう頭あらった","昨日頭を洗った"),
+    ("きのう傘かった","昨日傘を買った"),
+    ("きのう鍋かった","昨日鍋を買った"),
+    ("きのう皿かった","昨日皿を買った"),
+    ("きのう箸かった","昨日箸を買った"),
+    ("きのう鳥かった","昨日鳥を買った"),
+    ("きのう棚かった","昨日棚を買った"),
+    ("きのうかでんかった","昨日家電を買った"),
+    ("きのう雨がふった","昨日雨が降った"),
+    ("きのう雪がふった","昨日雪が降った"),
+    ("きのう雷がなった","昨日雷が鳴った"),
+    ("きのう霜が降りた","昨日霜が降りた"),
+    ("きのう祖母がしんだ","昨日祖母が死んだ"),
+    ("きのうそぼがしんだ","昨日祖母が死んだ"),
+    ("きのうばあばがしんだ","昨日祖母が死んだ"),
+    ("きのうじいじがしんだ","昨日祖父が死んだ"),
+    ("きのう祭りいった","昨日祭りに行った"),
+    ("きのう鼻がつまった","昨日鼻が詰まった"),
+    ("きのう咳がでた","昨日咳が出た"),
+    ("きのう鼻づまりだった","昨日鼻が詰まった"),
+    ("きのう仕事おわった","昨日仕事が終わった"),
+    ("きのう仕事がおわった","昨日仕事が終わった"),
+    ("きのう傘かりた","昨日傘を借りた"),
+    ("きのう雑誌かりた","昨日雑誌を借りた"),
+    ("きのうざっしかりた","昨日雑誌を借りた"),
+    ("きのう記念日いわった","昨日記念日を祝った"),
+    ("きのう結婚記念日いわった","昨日結婚記念日を祝った"),
+    ("きのうラジオ体操いった","昨日ラジオ体操に行った"),
+    ("きのうらじおたいそういった","昨日ラジオ体操に行った"),
+]
+game1876zzzg_bad = []
+for inp, want in game1876zzzg_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1876zzzg_bad.append((inp, want, r[1] if r else None))
+g1zzzg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzg = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzg = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzg_bad:", len(game1876zzzg_bad), game1876zzzg_bad[:3])
+print("zzzg guards:", g1zzzg, g2zzzg, g3zzzg, g4zzzg)
+assert len(game1876zzzg_bad) == 0
+assert g1zzzg and g2zzzg and g3zzzg and g4zzzg
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

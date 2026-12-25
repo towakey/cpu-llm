@@ -46389,6 +46389,43 @@ print("zzzm guards:", g1zzzm, g2zzzm, g3zzzm, g4zzzm)
 assert len(game1870zzzm_bad) == 0
 assert g1zzzm and g2zzzm and g3zzzm and g4zzzm
 
+# game1871: wave-163 — 車免許/海外/会議室/すぎた forms/script-asymmetry repairs (patch1871)
+game1871zzzl_cases = [
+    ("きのうそつろんおわった","昨日卒論が終わった"),
+    ("きのう卒論おわった","昨日卒論が終わった"),
+    ("きのうゼミはつひょうした","昨日ゼミで発表した"),
+    ("きのうめんきょとれた","昨日免許を取れた"),
+    ("きのう免許とれた","昨日免許を取れた"),
+    ("きのうまにあわなかった","昨日間に合わなかった"),
+    ("きのうおくれなかった","昨日遅れなかった"),
+    ("きのうあるきすぎた","昨日歩きすぎた"),
+    ("きのうたいじゅうおちた","昨日体重が落ちた"),
+    ("きのう体重おちた","昨日体重が落ちた"),
+    ("きのうかいがいいった","昨日海外に行った"),
+    ("きのう会議室いった","昨日会議室に行った"),
+    ("きのうめんきょこうしんいった","昨日免許更新に行った"),
+    ("きのうかいがいりょこういった","昨日海外旅行に行った"),
+    ("きのうかいぎしついった","昨日会議室に行った"),
+    ("きのうプロポーズされた","昨日プロポーズをされた"),
+    ("きのうおもしろかった","昨日面白かった"),
+    ("きのう頭いたかった","昨日頭が痛かった"),
+    ("きのう風邪なおった","昨日風邪が治った"),
+    ("きのうはらいたかった","昨日腹が痛かった"),
+]
+game1871zzzl_bad = []
+for inp, want in game1871zzzl_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1871zzzl_bad.append((inp, want, r[1] if r else None))
+g1zzzl = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzl = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzl = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzzl = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzzl_bad:", len(game1871zzzl_bad), game1871zzzl_bad[:3])
+print("zzzl guards:", g1zzzl, g2zzzl, g3zzzl, g4zzzl)
+assert len(game1871zzzl_bad) == 0
+assert g1zzzl and g2zzzl and g3zzzl and g4zzzl
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

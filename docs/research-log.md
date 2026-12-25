@@ -20621,3 +20621,29 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - 確定申告(2-3月直撃): core 16/20既開通確認、e-Tax/ふるさと納税/還付金/税務署/税理士は既存。書類を揃えた/領収書を集めた等の汎用verb pair keys追加——確定申告以外にも効く
 - バレンタイン(2/14先取り): 17/20既開通。友チョコを交換した(交換dominant reading——返すreadingはお返し語彙で別表現されるため狭窄なしと判断)、チョコ売り場に行った
 - 正直記録: 妊娠が分かった uniform(verb 分かった frame)、ねかしつけ系partial
+
+### wave-163 staging (iso) — 車免許/海外/会議室 + すぎた forms + negative forms
+
+- 車・免許vein(14/20): 免許を取れた(人生イベント)/車をぶつけた/こすった——bare対象なし形はuniform、を-marked変換で開通
+- 過去否定form監査(13/20): 間に合わなかった/遅れなかった開通。potential-negative系(おきれなかった/あえなかった/いけなかった)はpin1021 deliberate rejection scope確認——keying禁止を再確認
+- Xすぎた forms: 歩きすぎた/見すぎた/買いすぎた開通(食べすぎた/飲みすぎた等core既開通)。起きすぎた/乗りすぎた uniform
+- cross-boundary監査: `かいがいりょこう`——かいがい→海外 generic key自体欠損発見(海外旅行/海外に行った開通)。`かいぎしつ`——会議しつ intermediate(axis-5)経由で会議室に行った開通。`かいしゃけんがくした`形はhonest-None維持(車検corruptionするがparse失敗で無害)
+- 体重が落ちた開通(ダイエットvein 19/20確認——fitness coverageほぼ完備)
+
+### wave-163 staging 追記 — script-asymmetry repair class
+
+- **script非対称の修復**: 体調veinでhh入力は既存key経由で開通するがkanji入力が不通の逆転事例発見(頭いたかった/風邪なおった)——hh conversionがkanji behaviorを超えている状態はdoctrine違反ではなく、kanji側を揃える方向で修復するのが正しい。両scriptで同一targetに収束させる consistency key を追加
+- プロポーズされた——hh入力はを-insertion conversionで開通済み、katakana直接入力が不通という逆非対称。同一target keyで両script一致
+- 感情inputs 19/20、新婚vein 19/20、娯楽vein 18/21——全veinが高水準飽和に到達。scan収穫はvein毎1-3 keysに逓減
+
+### wave-163 validation regression — excess-stem collision (正直記録)
+
+- generic `みすぎた→見すぎた` keyが2重の衝突: ①`のみすぎた`に埋め込み発火し「飲を見すぎた」severe corruption化——全飲みすぎた pin破壞。②wave-105 pinned hh surface `Xをみすぎた`違反。`かいすぎた`も`つかいすぎた`(使いすぎた)に埋め込み発火しgame761破壞
+- 教訓: **excess-form(Xすぎた)はnative parser machineryの核領域**(game761/927/928/1006のcompound lexicon)——verb-stem generic keyは他動詞の連用形+すぎたに必ず埋め込み発火するため根本的に禁止。noun-anchored keys(どうぶつえんあるきすぎた型)のみ許容。wave-153 まちがえた教訓の再確認例——verb-stem generic keyのcompound-embedding危険はexcess domainで最大
+- validation/pin機構がまた設計通りpre-commit検出。両key revert、該当rows除去
+
+### wave-163 validation regression 2 — direction-ambiguity pin collision (正直記録)
+
+- `車ぶつけた→車をぶつけた` keyがgame1239 pinに衝突——bare `車ぶつけた`は**deliberate honest-None**(車をぶつけた=自分が車をぶつけた vs 車がぶつけた=車が何かにぶつけた の方向ambiguous)。を-explicit入力は正しくparseする設計で、bare変換はpin違反。`こすった`も同classでrevert
+- 教訓: 衝突系動詞(ぶつけた/こすった)はagent方向が真ambiguous——diary contextで「自分がやった」支配に見えてもpin designが優先。pin破壊のvalidation検出は3度目の実戦機能
+- wave-163採用keys: 免許を取れた/海外/会議室/免許更新/歩きすぎた(noun anchored相当)/間に合わなかった/遅れなかった/頭が痛かった/腹が痛かった/風邪が治った/面白かった/プロポーズをされた/ゼミ発表/卒論終わった/車検受けた系

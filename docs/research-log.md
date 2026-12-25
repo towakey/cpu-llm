@@ -20227,3 +20227,15 @@ kitchen utensil vein rich gap(i2 10/25)——シンク/流し/コンロ/五徳/�
 
 ### wave-134: near-miss experiential frame uniform boundary再確認
 ひやっとした/どきっと/そうになった/間に合った(canonは正しく変換するがparse自体が不通)/走って乗った(te-chain residual)/ぶつかった/交通事故——near-miss/accident frameは広範にuniform boundary。harvestableは転んだ/滑った/怪我した/擦り傷/青タン等の結果state frameのみ。間に合った系はconversion済み出力をparseが受理しない稀有例——canonicalize≠parseableの非対称実例として記録
+
+### wave-134: marketplace inversion doctrine拡張
+`アマゾンかった→アマゾン買った`はecho「アマゾンを買った」で**marketplace自体のobject化inversion**(クロネコ送ったclassと同型——アマゾンは買う対象ではなく場)。`ネット注文した`も「ネットを注文した」inversion。両方honest-None維持、key化禁止。一方メルカリ**使った**はservice利用の正しいreadingでaccept可、荷物届いた(荷物が届いた)は正しいintransitive parse。instrument-inversion doctrineの判定が精緻化: XをYしたechoでXが行為の場/道具なら reject、Xが真のobjectならaccept
+
+### wave-134: X弾んだ frame uniform boundary(重要gap)
+話弾んだ/おしゃべり弾んだ/話が弾んだ——全てuniform Noneのdeep boundary。**日常diary超高頻度frameなのでparser-level arcの優先候補**。飲んですぎたは飲みすぎた形ならparseするためorthographic variant conversion開通(のんで→飲みの形態変換、意味保持)。席についた/宴出た/名残惜しかったもuniform。べろべろ酔ったはintensifier+verb compoundでparser級
+
+### wave-135 seed: タオル拭いた instrument-inversion skip
+`たおるふいた→タオル拭いた`はecho「タオルを拭いた」でタオル自体を拭くinversion(本義: タオルで汗を拭く)——クロネコ/アマゾンclassと同型でkey化禁止。汗拭いたは汗が真のobjectなのでaccept——instrument inversion判定の対照実例
+
+### wave-135: 野菜+つかった巨大gap開通(13 keys)
+w1 veinは4/25——白菜/大根/ねぎ/人参/里芋/ごぼう/蓮根/たけのこ/蕗+使ったの毎日料理入力が未開通だった。**料理diaryの中核coverage**で重要開通。`たらばがにかった→たらばがに勝った`はかった→勝った cross-fire corruptionの新実例(蟹買ったが蟹勝ったにinversion——severe)でcorruption-repair根治。じゃがいも/たらば蟹はlexicon gap uniform

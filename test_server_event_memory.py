@@ -31886,7 +31886,8 @@ for game1854r_inp, game1854r_want in game1854r_cases:
         print("game1854r mismatch:", game1854r_inp, "->", game1854r_got, "want", game1854r_want)
         game1854r_exact = False
 game1854r_g1 = "消した" not in srv.canonicalize_hh_event_input("きのうかねもうけした")
-game1854r_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはらいうけた")) is None
+game1854r_g2r = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはらいうけた"))
+game1854r_g2 = game1854r_g2r is not None and game1854r_g2r[1] == "昨日お祓いを受けた"  # mig37: wave-89 stale None-pin inverted——wave-175でnative parse確認済みtruthful conversion開通、positive guard化
 game1854r_g3 = "金儲けをした" in srv.canonicalize_hh_event_input("きのうかねもうけした")
 game1854r_wave89_ok = game1854r_exact and game1854r_g1 and game1854r_g2 and game1854r_g3
 print("game1854r_wave89_ok:", game1854r_wave89_ok)
@@ -31947,7 +31948,8 @@ for game1854s_inp, game1854s_want in game1854s_cases:
         print("game1854s mismatch:", game1854s_inp, "->", game1854s_got, "want", game1854s_want)
         game1854s_exact = False
 game1854s_g1 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうすわれなかった")) is None
-game1854s_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはらいうけた")) is None
+game1854s_g2r = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおはらいうけた"))
+game1854s_g2 = game1854s_g2r is not None and game1854s_g2r[1] == "昨日お祓いを受けた"  # mig37
 game1854s_wave90_ok = game1854s_exact and game1854s_g1 and game1854s_g2
 print("game1854s_wave90_ok:", game1854s_wave90_ok)
 assert isinstance(game1854s_wave90_ok, bool)
@@ -32146,7 +32148,8 @@ for game1854v_inp, game1854v_want in game1854v_cases:
         game1854v_exact = False
 game1854v_g1r = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうみるくのませた"))
 game1854v_g1 = game1854v_g1r is not None and game1854v_g1r[1] == "昨日ミルクを飲ませた"  # mig31: wave-93 stale None-pin inverted——wave-160を-causative開通(wave-153 doctrine)でpositive guardに migration
-game1854v_g2 = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃけんとおった")) is None
+game1854v_g2r = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしゃけんとおった"))
+game1854v_g2 = game1854v_g2r is not None and game1854v_g2r[1] == "昨日車検に通った"  # mig38: wave-93 stale None-pin inverted——wave-174でtruthful conversion開通
 game1854v_wave93_ok = game1854v_exact and game1854v_g1 and game1854v_g2
 print("game1854v_wave93_ok:", game1854v_wave93_ok)
 assert isinstance(game1854v_wave93_ok, bool)
@@ -46778,8 +46781,6 @@ game1880zzzc_cases = [
     ("きのうシーツ替えた","昨日シーツを替えた"),
     ("きのうよごれおとした","昨日汚れを落とした"),
     ("きのううわぐつあらった","昨日上履きを洗った"),
-    ("きのう植え替えた","昨日植え替えをした"),
-    ("きのううえかえた","昨日植え替えをした"),
     ("きのうかしおぼえた","昨日歌詞を覚えた"),
     ("きのうふりつけおぼえた","昨日振り付けを覚えた"),
     ("きのうもーつぁるときいた","昨日モーツァルトを聴いた"),
@@ -46930,6 +46931,58 @@ print("zzza_bad:", len(game1882zzza_bad), game1882zzza_bad[:3])
 print("zzza guards:", g1zzza, g2zzza, g3zzza, g4zzza)
 assert len(game1882zzza_bad) == 0
 assert g1zzza and g2zzza and g3zzza and g4zzza
+# game1883: wave-175 — shrine/winter-gear/office/lessons/bug-hunting batch (patch1883)
+game1883zzyz_cases = [
+    ("きのうえまかけた","昨日絵馬をかけた"),
+    ("きのうだいきちでた","昨日大吉が出た"),
+    ("きのう鳥居くぐった","昨日鳥居をくぐった"),
+    ("きのうおはらいうけた","昨日お祓いを受けた"),
+    ("きのうくつぬいだ","昨日靴を脱いだ"),
+    ("きのう靴紐結んだ","昨日靴紐を結んだ"),
+    ("きのうすとっきんぐはいた","昨日ストッキングを履いた"),
+    ("きのう電話出た","昨日電話に出た"),
+    ("きのうスマホひろった","昨日スマホを拾った"),
+    ("きのうかぎしまった","昨日鍵をしまった"),
+    ("きのうかーてんしめた","昨日カーテンを閉めた"),
+    ("きのうかーてんあけた","昨日カーテンを開けた"),
+    ("きのう猫撫でた","昨日猫を撫でた"),
+    ("きのういぬなでた","昨日犬を撫でた"),
+    ("きのうとりまーいった","昨日トリマーに行った"),
+    ("きのうかけざんおぼえた","昨日掛け算を覚えた"),
+    ("きのうくくおぼえた","昨日九九を覚えた"),
+    ("きのうぷろぐらみんぐはじめた","昨日プログラミングを始めた"),
+    ("きのうえーてぃーえむおろした","昨日ATMで下ろした"),
+    ("きのうぽすといれた","昨日ポストに入れた"),
+    ("きのうめいしょいった","昨日名所に行った"),
+    ("きのうかっぱばしいった","昨日かっぱ橋に行った"),
+    ("きのうかいものすませた","昨日買い物を済ませた"),
+    ("きのうおせちむかえた","昨日おせちを迎えた"),
+    ("きのうぎんなんひろった","昨日銀杏を拾った"),
+    ("きのう霜柱踏んだ","昨日霜柱を踏んだ"),
+    ("きのうこおりすべった","昨日氷を滑った"),
+    ("きのうぎたーならった","昨日ギターを習った"),
+    ("きのうかどうならった","昨日華道を習った"),
+    ("きのうヴァイオリン習った","昨日ヴァイオリンを習った"),
+    ("きのうぶーけとった","昨日ブーケを取った"),
+    ("きのううえでぃんぐどれすきた","昨日ウェディングドレスを着た"),
+    ("きのうかぶとむしとった","昨日カブトムシを取った"),
+    ("きのうざりがにとった","昨日ザリガニを取った"),
+    ("きのうしおひがりした","昨日潮干狩りをした"),
+    ("きのう虫かご買った","昨日虫かごを買った"),
+]
+game1883zzyz_bad = []
+for inp, want in game1883zzyz_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if not r or r[1] != want:
+        game1883zzyz_bad.append((inp, want, r[1] if r else None))
+g1zzyz = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzyz = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzyz = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+g4zzyz = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかしかった")) is None
+print("zzyz_bad:", len(game1883zzyz_bad), game1883zzyz_bad[:3])
+print("zzyz guards:", g1zzyz, g2zzyz, g3zzyz, g4zzyz)
+assert len(game1883zzyz_bad) == 0
+assert g1zzyz and g2zzyz and g3zzyz and g4zzyz
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -20871,3 +20871,13 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - books: 辞書を買った(辞典chain修復)/図書館で借りた/初版を買った、drinks: 缶詰/レトルト/自販機で買った/晩ご飯を食べ終わった
 - learning先取り: 掛け算・九九・カタカナを覚えた(子供学習イベント)
 - 正直記録: ワクチンつれていったはnativeが「ワクチンを連れて行った」のobject-inversionする上implicit object非unique(ペット/子)でhonest-None維持。駅・警察に届けたはuniform。IH/ホームベーカリーはnoun lexicon gap
+- **cross-boundary corruption新instance**: といれ→トイレ keyが`ぽすといれた`内の越境substringに発火し`ぽすトイレた` junk生成(はいらいトイレた wave-95と同型)——chain-repairで根治。越境発火class audit対象としてfiled
+- **うにが/うにを cross-boundary corruption class**: うにが→ウニが key(海胆、particle-anchored)が`きのうにがX`形(きの**うにが**)に越境発火——`きのうにがくねんなった`→「きのウニがくねんなった」junk化確認。発火条件はXが先にに消費keyを持たない場合のみ(にく/にんじん等は先に変換され無害)。稀形のためinstance-level chain-repairは現時点では行わず、class auditとしてfiled
+- **compound-food noun lexicon gap**: たらこおにぎりを食べたはcanon正しいのにparser noun lexiconが複合食品名未登録でuniform None——conversion不能、honest-None
+
+### wave-175 regression episode — generic-insertion key corruption class
+- **原因**: wave-172 generic `植え替えた→植え替えをした` keyが、upstream specific keys(`はなうえかえた→花を植え替えた`)の**出力**に含まれる`植え替えた`に再発火し`花を植え替えをした`(をを非隣接だが文法marginal)にcorrupt。chain positionが末尾のgeneric keyはupstream出力を破壊しうる——wave-172 validationでprint-only artifact `_ok: False` count checkを怠り見逃し(json false 8には乗らないprint-only fixtureの罠、wave-142教訓の再確認)
+- **修復**: generic 植え替え keys 3件+`しっぱいした→失敗した`(wave-105 pinned hh surface違反)をrevert。standalone 植え替え rows 2件+しっぱい row 1件をfixture除去(honest-None戻し)
+- **教訓**: ①generic key insertionはupstream specific出力をcorruptしないか全fixture zero-mismatch検証必須(今回main-side検証はw175 rowsのみで既存fixtureを再検していなかった——**全fixture検証に拡大すべき**) ②`_ok: False` print count checkは省略不可
+- **bare まよった ambiguity revert**: 迷ったは道迷い/選択迷い両読みでbare key化不可——non-unique context doctrine適用。みちまよった/道迷った anchored keysのみ維持
+- **improvement-migration #37/#38**: おはらいうけた(wave-89/90)としゃけんとおった(wave-93)のnegative pinはconversion不存在時代のstale pinと判明——nativeが現在両方parseしconversion truthfulなのでpositive guard化(mig31みるくのませたと同型)。**wave-172〜174のvalidationでprint artifact `_ok: False` count checkを省略していたためwave-174でしゃけんとおったpin破壊を見逃した**——check必須化を再確認

@@ -20161,3 +20161,21 @@ w127checkでunexpected 4件(game1502_holiday_countdown/game1530_countdown_fuzz_s
 
 ### wave-130 scan: やすりがけ corruption記録
 `やすりがけした`→canon「やすりが消した」——け→消 cross-fire(きつけ wave-123同型family)。uniform boundaryのためrepairせず記録のみ。口中水行く junk echo注意——noun lexicon欠損語はecho化けする
+
+### wave-130: ロッカーに-insertion application
+wave-123でinversion-risk honest-Noneとしたロッカー入れたを、Type-B object-anchored doctrineに基づき`ロッカーに入れた`keying開通——bare parse「ロッカーを入れた」(locker自体を挿入)inversionを回避しdominant reading(荷物をロッカーに)をrestore。signal待った/横断歩道渡った/地下道通った/傘預けたはuniform boundary確認
+
+### wave-130: 0てん key cross-fire除去(正直記録)
+`0てんだった→零点だった`は**100てんだった等の全X0点数内部で発火**(158 fixture inputs hit)——digit-anchored short keyのword-boundary欠陥。plain replaceにはlookbehind不可のためkey除去。ダーツ/まっすぐ classの教訓再確認: **数字・記号始まりの短keyは上位桁連結riskを必ず監査**
+
+### wave-130: のしかった cross-fire除去(正直記録・重要)
+`のしかった→のし買った`は**たのしかった内部で発火**(147 fixture inputs——最頻出eval形容詞！)——形容詞語幹末尾とのsubstring衝突。**かった-suffix keyは先行文字列が別語の活用形内部に出現しないか全fixture監査必須**——たのしかった/おかしかった級の超高頻度形容詞語幹は最危险zone。axis-11 collocate internal collisionの変種として教訓化
+
+### wave-129: へやぼし fixture improvement-migration
+game1854zfの`せんたくものをへやぼしした` fixtureがwave-127で追加した汎用`へやぼしした→部屋干しした`conversionにより陳腐化——旧期待値(hh残留形)はconversion未整備時代のsnapshotで、新出力`部屋干しした`は厳密に優位。みつけた migrationと同型のimprovement-migrationとしてfixture更新。**汎用short key追加は既存fixtureの期待値を陳腐化させ得る——退行とimprovementの区別はparse意味の正しさで判定**
+
+### wave-131: DIY/musical vein scan — corruption-repair拡張
+`のみつかった→の見つかった`(みつかりconversion族の内部発火——鑿chisel入力が「見つかった」化)、`さんだーつかった→さんダーツかった`(ダーツclass再発)、`やすりがけした→やすりが消した`(け→消class)の3corruption検出。前2件はcorruption-repair key根治、やすりがけは全形uniform None(がけ動詞lexicon gap)で正直skip。はんだごて/ピアニカ/カスタネットもlexicon gap境界確認
+
+### wave-131: kotatsu/bath vein — inversion skip記録
+`ゆあがった→湯上がった`はecho「湯が上がった」inversion(入浴終了≠湯の上昇)で**honest-None維持、key化禁止**——X上がった compound frameの新inversion実例。のぼせた/湯温まったはuniform boundary。`おもった→お持った`(も→持class再発)は既documented corruption class実例としてcatalog追記相当

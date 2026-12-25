@@ -20529,3 +20529,7 @@ conversion parity doctrineの縁案例: kanji入力がNoneを返す以上hh conv
 ### wave-153 regression教訓: pin_crosscheckのcoverage gap
 
 generic `まちがえた→間違えた` keyがpinned compound-verb fixture(`おりまちがえた`=降り間違えた、wave-104/106)を破壊——validation(assert crash)が設計通り捕捉したが、**pin_crosscheckはpin inventoryのみでfixture rowsをcoverしない**gapが判明。generic verb-stem keyはcompound-verb内部にembeddingされる危険が常にある(axis: compound-verb internal embedding)。noun-anchored keyed formsに格下げて修正。generic stem key追加時はfixture rowsとの照合も必要——batch pre-checkにfixture scanを組み込むべき教訓。
+
+### 数量+もらった corruption発見(wave-154調査) — deep arc filed
+
+`昨日お菓子を1個もらった`→echo「お菓子を1個**らった**」——kanji入力自体で`も`が消失するproduction corruption。数量なし`お菓子をもらった`は正しくparseするため、wave-63数量infix regexが`も`をcounter compoundの一部として誤消費している疑い。corruption-repair conversionでは対処不能(regex処理がcanonicalizeより下流)——regex修正が必要なdeep arcとして正直にfiled。数量+もらった conversion keysはcorruption memoryにrouteするため不採用(honest-None beats corruption doctrine)。一方で数量+買った/食べた/飲んだは正しく動作するためconversion開通有効

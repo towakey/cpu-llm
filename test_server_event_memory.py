@@ -46038,6 +46038,40 @@ print("game1861zzzz_wave153_ok:", game1861zzzz_wave153_ok, "(%d rows, bad=" % le
 assert game1861zzzz_wave153_ok
 
 
+
+# game1862zzzw: wave-154 — passive detail + counter numerals (patch1862)
+game1862zzzw_cases = [
+    ("きのうともだちわらわれた", "昨日友達に笑われた"),
+    ("きのうかのじょおこられた", "昨日彼女に怒られた"),
+    ("きのうさいふすられた", "昨日財布をすられた"),
+    ("きのうかれおこられた", "昨日彼に怒られた"),
+    ("きのうほんをさんさつかった", "昨日本を3冊買った"),
+    ("きのうざっしにさつかった", "昨日雑誌を2冊買った"),
+    ("きのうパンいっこかった", "昨日パンを1個買った"),
+    ("きのうみかんさんこたべた", "昨日みかんを3個食べた"),
+    ("きのうおちゃにはいのんだ", "昨日お茶を2杯飲んだ"),
+    ("きのうビールさんぼんのんだ", "昨日ビールを3本飲んだ"),
+    ("きのうえんぴついっぽんかった", "昨日鉛筆を1本買った"),
+    ("きのうパンにこかった", "昨日パンを2個買った"),
+    ("きのうシャツにまいかった", "昨日シャツを2枚買った"),
+    ("きのうくつしたさんまいかった", "昨日靴下を3枚買った"),
+    ("きのうパソコンいちだいかった", "昨日パソコンを1台買った"),
+    ("きのうほんいっさつかった", "昨日本を1冊買った"),
+]
+game1862zzzw_bad = 0
+for inp, want in game1862zzzw_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1862zzzw mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1862zzzw_bad += 1
+g1zzzw = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうえいがみた")) is not None
+g2zzzw = srv.canonicalize_hh_event_input("きのうこうえんいった") == "きのうこうえんいった"
+g3zzzw = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきすわれなかった")) is None
+game1862zzzw_wave154_ok = (game1862zzzw_bad == 0 and g1zzzw and g2zzzw and g3zzzw)
+print("game1862zzzw_wave154_ok:", game1862zzzw_wave154_ok, "(%d rows, bad=" % len(game1862zzzw_cases), game1862zzzw_bad, ")")
+assert game1862zzzw_wave154_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

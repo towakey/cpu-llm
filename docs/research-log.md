@@ -20700,3 +20700,12 @@ wave-93 guard`game1854v_g1`は`きのうみるくのませた`を**None-pin**し
 - 複合動詞object-anchored coverage 13/14確認——財布を取り出した script asymmetry repair
 - te-chain: 食べて寝た開通確認、歩いて帰った/走って行ったはverbatim hh passthrough truthful(きのう残留 cosmetic inconsistency documented通り)。てから chain/multi-clause uniform確定維持
 - canon性能: 26,783 keys/1.94ms——線形増大継続もCPU実用性内。trie最適化arc重要性増大
+
+### wave-166 staging (iso) — misc detail closure + colloquial開通
+
+- 文房具detail: メモ帳を買った(stationery 19/20→20/20)
+- 料理detail: おかずを炒めた/カレーを煮込んだ/トイレを洗った——炒める/煮込む/洗う verbがnoun-anchored欠損のみ
+- **じこった/事故った colloquial開通**——casual diary頻出の事故縮約形。「事故にあった」restoration(colloquial conversion doctrine適用)
+- 新生活をはじめた/ルームシェアをはじめた——bare はじめた object-drop(pinned-surface hh doctrine整合)
+- ひなだんかざった axis-5 chain keys(かざった→飾った下流keyとの干渉——intermediate `ひなだん飾った`をkey化するorder-independent手法)
+- 飽和確定測定: office 22/22、winter-home 17/17、media 21/21、garden/baby 16/16、tax 19/19——複数vein完全飽和

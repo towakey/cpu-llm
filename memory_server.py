@@ -33510,6 +33510,23 @@ def canonicalize_hh_event_input(content):
     content = content.replace("豆まいた", "豆をまいた")
     content = content.replace("財布とりだした", "財布を取り出した")
     content = content.replace("財布取り出した", "財布を取り出した")
+    content = content.replace("おかずいためた", "おかずを炒めた")
+    content = content.replace("おかずをいためた", "おかずを炒めた")
+    content = content.replace("しんせいかつはじめた", "新生活をはじめた")
+    content = content.replace("じこった", "事故にあった")
+    content = content.replace("とイレあらった", "トイレを洗った")
+    content = content.replace("ひなだん飾った", "ひな壇を飾った")
+    content = content.replace("ひな壇飾った", "ひな壇を飾った")
+    content = content.replace("めもちょうかった", "メモ帳を買った")
+    content = content.replace("るーむしぇあはじめた", "ルームシェアをはじめた")
+    content = content.replace("カレーにこんだ", "カレーを煮込んだ")
+    content = content.replace("カレーをにこんだ", "カレーを煮込んだ")
+    content = content.replace("トイレ洗った", "トイレを洗った")
+    content = content.replace("メモ帳かった", "メモ帳を買った")
+    content = content.replace("ルームシェアはじめた", "ルームシェアをはじめた")
+    content = content.replace("事故った", "事故にあった")
+    content = content.replace("新生活はじめた", "新生活をはじめた")
+    content = content.replace("新生活始めた", "新生活をはじめた")
     return content
 
 

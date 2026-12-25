@@ -20569,3 +20569,11 @@ comma/period分離multi-clause(`食べた。それから寝た`)は全不通だ�
 ### improvement-migration #30 — wave-107 ねくたい pin corruption固定
 
 wave-107時代のpin`きのうねくたいをしめた→昨日ねくたいを閉めた`はcorruption出力自体をpinnedしていた(wrong-kanji 閉める+未変換ねくたい)。wave-156の締める修復で正しい出力`昨日ネクタイを締めた`に改善——pin 2行をmigration。corruption修復waveではpinned corruption の同時migrationが必須——validation mismatchは設計通りの検出
+
+### wave-157 staging (iso) — leading-は strip class系統監査 + 塾/家庭教師
+
+- **leading-は strip class系統確認**: parser-levelのは-stripは未変換は-initial noun全般に潜在——`鼻をかんだ`→「なをかんだ」、`白菜を漬けた`→「くさいをつけた」、`はんぺんを焼いた`→「んぺんを焼いた」のsevere corruption確認。既存conversion keysはcommon動詞pairのみcover——他動詞組合せでstrip発火。**は-noun conversion coverageはcoverage問題ではなくcorrectness保証としてload-bearing**。根治はparser-level deep arcだが、現実的pairのkeyed修復で対症
+- Xがあいた(空いた)系統はuniform boundary確定(kanji入力もNone)——正直filed: 席が空いた/手が空いた等
+- negative-potential`おきれなかった`はpin1021 scope正統確認——conversion禁止
+- 開通: 鼻をかんだ(冬季頻出)/白菜をつけた/ハンペンを焼いた/塾を休んだ/家庭教師が来た/寝落ちした
+- cosmetic不整合記録: 一部echoで`きのう`が`昨日`に変換されない事例(にら/にわとり/にしん系)——parse成功するがdate conversion不発火の謎。低優先arc

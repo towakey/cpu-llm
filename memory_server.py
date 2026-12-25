@@ -33179,6 +33179,21 @@ def canonicalize_hh_event_input(content):
     content = content.replace("まえとりした", "前撮りした")
     content = content.replace("ゆかたできた", "浴衣着た")
     content = content.replace("合格ハガキきた", "合格ハガキが来た")
+    content = content.replace("かていきょうしきた", "家庭教師が来た")
+    content = content.replace("じいちゃんお祝いくれた", "じいちゃんがお祝いをくれた")
+    content = content.replace("せんせいあえた", "先生に会えた")
+    content = content.replace("ねおちた", "寝落ちした")
+    content = content.replace("はくさいつけた", "白菜をつけた")
+    content = content.replace("はこあけた", "箱を開けた")
+    content = content.replace("はこを開けた", "箱を開けた")
+    content = content.replace("はこ開けた", "箱を開けた")
+    content = content.replace("はなかんだ", "鼻をかんだ")
+    content = content.replace("はなをかんだ", "鼻をかんだ")
+    content = content.replace("はんぺんやいた", "ハンペンを焼いた")
+    content = content.replace("はんぺん焼いた", "ハンペンを焼いた")
+    content = content.replace("ばあちゃんお祝いくれた", "ばあちゃんがお祝いをくれた")
+    content = content.replace("塾やすんだ", "塾を休んだ")
+    content = content.replace("家庭教師きた", "家庭教師が来た")
     return content
 
 

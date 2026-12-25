@@ -20206,3 +20206,24 @@ X+釣った frameで魚種の大半(鰻/鮎/ワカサギ/平目/鰈/山女/虹�
 
 ### wave-133 seed: body-symptom experiential frame uniform boundary確認
 めまい/ふらつき/痺れ/むくみ/痒み/こむら返り等の身体症状experiential intransitive frameは両script uniform Noneの深設計境界(腰痛frame族と同型)。`腫れ上がった`はparseするがecho「腫れが上がった」のinversion意味変化でkey化禁止。やけど負ったもuniform。conversion層の手が届かない領域として正直filed——症状報告はdiary実用では重要領域なのでparser-level arc候補として優先度メモ
+
+### wave-131 landed + perf snapshot wave-132
+wave-131(47 rows)validation ALL GREENでlanding、e8a33d86 push済み。wave-132 iso staging時点: canon median 1.1ms/24,500+conversion lines——線形増加だがCPU実用性維持。keys per wave収穫安定: wave-129=33/130=45/131=47/132=42。scan飽和下でもvein深掘りで安定収穫が続いている——corruption-repair とinstrument-inversion doctrineの適用領域拡大が主効率源
+
+### wave-133: footwear/floor care rich vein(18 keys収穫)+フローリング corruption
+h2 veinは5/25の大gap——シューズ/スリッパ/上履き/長靴/サンダル/靴箱/下駄箱等のfootwear-care coverageが未開通だった。`ふろーりんぐふいた→風呂ーりんぐふいた`corruptionも発見(ふろ→風呂 bare conversion3例目: ふろす/フロス/フローリング——**ふろ始まりloanwordは全てcorruption risk**、word-boundary教訓の重要拡張)。corruption-repair intermediate keyで根治
+
+### wave-133: kitchen vein + Type-B に-anchoring拡張
+kitchen utensil vein rich gap(i2 10/25)——シンク/流し/コンロ/五徳/ガスレンジ等14 keys収穫。ジップロック/フリージングバッグ+入れたは`Xを入れた`inversion(container自体の挿入化)を回避するため**Type-B に-anchored keys**(ジップロックに入れた)適用——ロッカーに入れた doctrineの適用拡大。`がすレンジ使った`等のpartial-conversion corruption-repair実例も追加(katakana化とhh残留の混在形をkey)
+
+### wave-133: disaster vein uniform boundary + こんにちは corruption
+`こんにちはいった→こんにち入った`severe corruption(挨拶が今日入るにinversion——parse Noneなので実害はhonest-Noneだがquotative speech frameの根元的未対応を再確認)。disaster vein(揺れた/ぐらっと/津波警報/机の下隠れた/防災頭巾/ヘルメット)は9/25の大gapでほぼuniform boundary——experiential intransitive+身体動作frameの複合でparser-level arc級。地震起きたのみlexicon収録済みで開通可能。遠足連れて行ったは「遠足を連れて行った」inversionでskip(連れて行くのは人)
+
+### mass acceptance season-composite測定(wave-132 iso staging時点): 48/50
+年末年始flavor composite 50入力: 48/50、missesは両親と食べた(companion frame partial conversion chain未完了)とパジャマ変えた(同上)——どちらもkanji parse OKのためwave-133でintermediate keysとして収穫。**季節flavorを変えたcomposite測定は実効的なscan**——固定fixture suiteでは捕捉しないrealistic組合せのgapが出る
+
+### wave-134 seed: body-injury折った frame deep uniform boundary
+骨/膝/指/肘+折った frameはkanjiでもuniform None(8/25)——折った transitive frameのbody-part適用はparser-level gap。inversion risk(指を折った=他者の指可能性)もあるため conversion開通は慎重必須。杖/松葉杖/ギブス取れた/鼻血出たもuniform。harvestable: 爪折れた/鼻血止まった/傷跡できた等のintransitive系のみ——experiential body frameの設計境界が一貫して確認される
+
+### wave-134: near-miss experiential frame uniform boundary再確認
+ひやっとした/どきっと/そうになった/間に合った(canonは正しく変換するがparse自体が不通)/走って乗った(te-chain residual)/ぶつかった/交通事故——near-miss/accident frameは広範にuniform boundary。harvestableは転んだ/滑った/怪我した/擦り傷/青タン等の結果state frameのみ。間に合った系はconversion済み出力をparseが受理しない稀有例——canonicalize≠parseableの非対称実例として記録

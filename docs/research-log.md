@@ -20285,3 +20285,18 @@ scan frontier総評: conversion methodのsafe空間は完全に閉じた——�
 ### wave-139 breakthrough候補: scoped な-strip(parser normalization層——conversion era後初の深層修正)
 語尾な uniform boundaryを**scoped strip**で開通——`(?>た|だ)な$`のみstrip(過去形/copula後のなは常にemotive filler)。**禁止形`行くな`はdictionary-form+ななので scope外で非衝突**——設計コメントの「なはstripしない」はglobal stripへの警戒であり、scoped stripは設計意図と整合。開通確認: 食べたな/行ったな/見たな/疲れたな/忙しかったな/桜咲いたな/試合勝ったな/怒ったな——全てtruthful parse。regression probe: 禁止形/否定形/desire/nakya全不変(baseline対照済み)。`なー`長音variantときれいだな(na-adj)は残課題。wave-138 validationで fixture無退行を最終確認してからmain入り——untested parser changeを単独ではmainに入れない discipline
 初回regex bug: `(?:た|だ)な`がた自体を消費し`食べ`化——lookbehindで修正。parser変更はconversion追加より1桁危険度が高い教訓を再確認
+
+### 汚れた deep probe: occurrence list追加は不十分(honest negative result)
+`OCCURRENCE_SURFACE_ACTIONS`への`汚れた`追加実験——効果ゼロ(靴が汚れた依然None)。occurrence verbの登録は**多地点連携**(surface list+stem lexicon+frame machinery)が必要でsingle-point追加では開通しない。home583 pinはbare occurrence動詞の拒否をpin(壊れたはpinとlist両方に存在——bare拒否は別機構)なのでsubject付き開通はpin非抵触だが、開通には深いlexicon作業が必要。experiment revert済み、deep arc確定としてfile。な-strip成功と対照的——parser修正はscoped-strip型(既存機構の端点拡張)のみ浅く、lexicon登録型は深い
+
+### wave-139 seeds: 冬トラブルvein + はいスイカ corruption + 誤key生成の教訓
+`はいすいかんこおった`→**はいスイカんこおった**——bare すいか→スイカ conversionが`排水管`内部で発火するsevere corruption、corruption-repairで根治。冬トラブル(水道破裂/つまり治った/洗面器詰まった/暖房・ホットカーペット・電気毛布壊れた)はシーズン直撃開通。**誤key生成の教訓**: scan missでない入力をpairsに混入し`水道管が凍った→水道管凍った`の逆方向dead keyを生成しかけた——key生成前に対象inputが実際にmissだったかの再確認必須。`カビ/苔生えた`は生えたlexicon gap uniform。`鍵開かなかった`はkanjiで既にparseするが**意味がplain negative(開かなかった=しなかった)で、user意図のpotential(開けなかった)とずれる**pre-existing pin1021-class問題——conversion非対象としてhonest file
+
+### compound stress probe: 2件の重要発見
+**①おでん reorder corruption(severe)**: `昨日おでんにちくわ入れた`→「昨日んにちくわを**おで**入れた」の壊滅的junk memory——`XにY入れた`のreorder機構がお-prefix名詞(おでん)で破綻。味噌汁に豆腐入れたは正しくreorder(昨日豆腐を味噌汁に入れた)するので機構自体は動くが、お-prefix stripとreorderのinteraction bug。**write-ack lying class、parser-level deep arcとして優先file**——conversion層では修復不能(reorderはparse内部)
+**②te-chain+result-state uniform**: `残業して疲れた`/`掃除してすっきりした`/`洗濯物干して寝た`/`仕事終わって帰った`/`初詣行っておみくじ引いた`——te-chainはverb+verbのみで、**verb+形容詞resultや3連鎖はkanjiですらuniform None**。diaryの自然な複合入力の中核gap、deep arc
+
+### おでん corruption根治(conversion層で解決)
+`おでんにX入れた`入力のreorder mangling(昨日んにちくわをおで入れた)は**おでん固有**と判明——お味噌汁/お茶/お湯等の他お-prefix名詞は全て正しくreorder。parserのお-honorific strip機構が`おでん`を`お+でん`と誤分解するのが根因(parser-level deep arc)。conversion層dodgeで根治: **`おでんに→オデンに`**(orthography-onlyでtruthful、katakanaはstrip機構を回避)——全 corruption input(明示を有無両方)が正しくreorder parse。`おでんに`を含む正直入力は他に実質なくregression riskなし。wave-139で導入
+### XにYいれた frame(hh)の境界
+hh `いれた`は汎用conversion不在——`お茶いれた`=淹れたとの真homophoneのためper-item keyed設計(documented意図)。cooking frame(XにY入れた)はdish×ingredient組み合わせ爆発でkeyed不適、marginal frequency——**正直にfiled、開けない**

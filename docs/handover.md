@@ -2013,3 +2013,19 @@ priority parser-arc候補がparaphrase conversionで開通——`話が弾んだ
 
 ### corruption prevention pattern
 `のんびりできた→んびりができた` junk topic corruptionはcanonicalize層での意味保持変換(`のんびりした`)挿入でparse mangling自体を回避——repair(事後)ではなくprevention(事前)の設計
+
+
+## wave-135〜139追記(2026-12-25後半)
+
+### scoped-strip doctrine(parser normalization層の浅い修正pattern)
+conversion era後初のparser深層修正が成功——**`(?>た|だ)なー?$`のscoped語尾なstrip**。設計上の要点:
+- global なstripは`行くな`禁止形と衝突するためdocumented禁止だったが、**過去形/copula後のなは常にemotive filler**(禁止なはdictionary-formにのみ付く)——scope限定で設計意図と整合
+- base coverageとの**完全parity**(18/25=18/25)を確認——stripは下位coverageを一切変えず語尾のみ透過化
+- regression probe必須項目: 禁止形/否定/desire/nakya/homophone pinned全不変
+- 対照的にlexicon登録型(汚れたoccurrence追加)は多地点連携が必要でsingle-point不可——**parser修正はscoped-strip型(既存機構の端点拡張)のみ浅い**という境界教訓
+
+### scan frontier最終宣言
+conversion methodのsafe空間は完全に閉じた。family-scan(verb frame×品目網羅)で最後の大規模gap(食材41+野菜28)を開通させた後、全vein 22+/25に到達。残りは全て:
+1. parser-level deep arc(身体感覚experiential/取れるcompound/汚れたlexicon/bare-transitive/語尾な以外の残strip)
+2. pinned恒久除外(homophone/negative-potential/inversion)
+3. marginal frequency boundary

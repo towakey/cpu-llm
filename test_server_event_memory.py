@@ -44447,6 +44447,86 @@ game1854zzn_wave137_ok = (game1854zzn_bad == 0
 print("game1854zzn_wave137_ok:", game1854zzn_wave137_ok, "(%d rows, bad=" % len(game1854zzn_cases), game1854zzn_bad, ")")
 assert game1854zzn_wave137_ok
 
+# game1854zzo: wave-138 school/finance/gadget/garden/work/lifeevent/dailygoods keys (patch1860 wave-138) — 体育祭/学芸会/三者懇談+ATM/デビット/投信/学費+ヘッドホン/ルーター/PIN+鉢/土/花咲いた+契約/新規/配置+結婚記念日/米寿+ソープ/ポリ袋/電池+目標決めた(正月composite completion)+なにかった query canon-repair — 蕾開いた inversion reject + 身体感覚 uniform honest records
+game1854zzo_cases = [
+    ("きのうがちゃあつめた", "昨日ガチャを集めた"),
+    ("きのうしょうひんけんつかった", "昨日商品券を使った"),
+    ("きのうぽいんとかんきんした", "昨日ポイント換金した"),
+    ("きのうそっぷかった", "昨日ソープを買った"),
+    ("きのうぽりぶくろかった", "昨日ポリ袋を買った"),
+    ("きのうけいこうかんかった", "昨日蛍光管を買った"),
+    ("きのうたんいちかった", "昨日単一電池を買った"),
+    ("きのうたんさんかった", "昨日単三電池を買った"),
+    ("きのうえんそうかいでた", "昨日演奏会に出た"),
+    ("きのうかつどうはじめた", "昨日活動を始めた"),
+    ("きのうぶんさいいった", "昨日文祭に行った"),
+    ("きのうかっこうかいいった", "昨日学校公開に行った"),
+    ("きのうおばとあった", "昨日おばに会った"),
+    ("きのうおじとあった", "昨日おじに会った"),
+    ("きのうまごあそんだ", "昨日孫と遊んだ"),
+    ("きのうきょうだいでんわした", "昨日兄弟電話した"),
+    ("きのうあてむいった", "昨日ATMに行った"),
+    ("きのうでびっとつかった", "昨日デビットを使った"),
+    ("きのうとうしんかった", "昨日投信を買った"),
+    ("きのうがくひはらった", "昨日学費を払った"),
+    ("きのうへっどほんかえた", "昨日ヘッドホンを変えた"),
+    ("きのうるーたーかえた", "昨日ルーターを変えた"),
+    ("きのうぴんこーどかえた", "昨日PINコードを変えた"),
+    ("きのうがめんロックかけた", "昨日画面ロックをかけた"),
+    ("きのうばちかえた", "昨日鉢を変えた"),
+    ("きのうつちかえた", "昨日土を変えた"),
+    ("きのうはなさきた", "昨日花が咲いた"),
+    ("きのうじょろつかった", "昨日じょろを使った"),
+    ("きのうもくひょうきめた", "昨日目標を決めた"),
+    ("きのうけっこんきねんびいわった", "昨日結婚記念日を祝った"),
+    ("きのうべいじゅいわった", "昨日米寿を祝った"),
+    ("きのうきじゅいわった", "昨日喜寿を祝った"),
+    ("きのうはがためした", "昨日歯固めした"),
+    ("きのうろうじんかいいった", "昨日老人会に行った"),
+    ("きのうよこくみた", "昨日予告を見た"),
+    ("きのうといれかえた", "昨日トイレを変えた"),
+    ("きのうすなかえた", "昨日砂を変えた"),
+    ("きのうけーじかえた", "昨日ケージを変えた"),
+    ("きのうきゃりーつかった", "昨日キャリーを使った"),
+    ("きのうぜんかんよみおわった", "昨日全巻を読み終わった"),
+    ("きのうながしよみした", "昨日流し読みした"),
+    ("きのうていしょくやいった", "昨日定食屋に行った"),
+    ("きのうおおとやいった", "昨日大戸屋に行った"),
+    ("きのうやよいけんいった", "昨日やよい軒に行った"),
+    ("きのうがってんずしいった", "昨日合点寿司に行った"),
+    ("きのうたいいくさいでた", "昨日体育祭に出た"),
+    ("きのうがくげいかいでた", "昨日学芸会に出た"),
+    ("きのうこうねんかいいった", "昨日後夜祭に行った"),
+    ("きのうおやこうかいいった", "昨日親公開に行った"),
+    ("きのうさんしゃかんだんいった", "昨日三者懇談に行った"),
+    ("きのうせいふくかえた", "昨日制服を変えた"),
+    ("きのうらんどせるかえた", "昨日ランドセルを変えた"),
+    ("きのうけいやくとった", "昨日契約を取った"),
+    ("きのうしんきとった", "昨日新規を取った"),
+    ("きのうはいぞくかえた", "昨日配置を変えた"),
+    ("きのうしんにゅうしゃはいった", "昨日新入社員が入った"),
+    ("きのうふうとうかった", "昨日封筒を買った"),
+    ("きのうふくばこかった", "昨日福箱を買った"),
+    ("きのうくまどかった", "昨日熊手を買った"),
+]
+game1854zzo_bad = 0
+for inp, want in game1854zzo_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zzo mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zzo_bad += 1
+g1zzo = srv.parse_event_write("昨日怒った") is not None
+g2zzo = srv.parse_event_write("昨日おこった") is None
+g3zzo = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zzo = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zzo = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+g6zzo = "何を買った" in srv.canonicalize_hh_event_input("きのうなにかった?")  # wave-138 query canon-repair: なにかった no longer corrupts to なに勝った
+game1854zzo_wave138_ok = (game1854zzo_bad == 0
+    and g1zzo and g2zzo and g3zzo and g4zzo and g5zzo and g6zzo)
+print("game1854zzo_wave138_ok:", game1854zzo_wave138_ok, "(%d rows, bad=" % len(game1854zzo_cases), game1854zzo_bad, ")")
+assert game1854zzo_wave138_ok
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

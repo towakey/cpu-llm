@@ -1996,3 +1996,20 @@ sports 30/30、errands 30/30級、hobby 29/30、digital 29/29、money 28/29、di
 6. commit gateは`grep WAVE-VERIFIED && git commit`のoutput-string gate(pipefail assert-mask対策)
 
 **残frontier(変わらず)**: positive correction supersede、uniform verb-frame parser arcs——どちらもpin-dense deep。conversion空間は完全飽和、scan新規発見は全てmarginal級
+
+
+## wave-131〜134追記(2026-12-25)
+
+### family-scan methodology確立
+scan飽和後の新発見手法——**同一verb frame×品目網羅**がindividual vein-scanを凌駕。肉魚+使った41品目/野菜28品目/洗い17品目/磨き14品目の一括開通を発見。frame×item matrixで系統的にprobe
+
+### X弾んだ breakthrough
+priority parser-arc候補がparaphrase conversionで開通——`話が弾んだ→話で盛り上がった`(subject保持の意味保持変換)。kanji uniform Noneでもparaphraseがあればconversion可治
+
+### uniform deep arcs(honest records)
+- X汚れた: explicit が-markingですらparse不能の完全parser-level gap(壊れた対応済みとの非対称——lexicon整備優先度示唆)。`→靴を汚した`変換はagency追加のstrengtheningでreject
+- 疲れが取れた/腹立った/髪結んだ: 同様にuniform
+- おこった: 怒/起こる pinned homophone恒久除外
+
+### corruption prevention pattern
+`のんびりできた→んびりができた` junk topic corruptionはcanonicalize層での意味保持変換(`のんびりした`)挿入でparse mangling自体を回避——repair(事後)ではなくprevention(事前)の設計

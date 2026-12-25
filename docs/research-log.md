@@ -20249,3 +20249,15 @@ scan飽和後の新methodology——**同一verb frame×品目網羅family-scan*
 **X汚れた uniform design boundary発見**: `昨日靴が汚れた`すらexplicit が-markingでparseしない完全parser-level gap——intransitive state-change verb「汚れる」がlexicon/frame両方で未対応。conversion層では到達不能(target自体がparse不能)、deep arcとしてfile。`壊れた`は対応済みなのに`汚れた`が未対応という非対称はlexicon整備の優先度示唆
 
 **cross-fire benign判定追加例**: `かばーあらった`は`まくらかばーあらった`内に含まれるが、upstream `まくらかばー→枕カバー` conversionが先に消费するため実害ゼロ——end-placement doctrineとupstream消费の組合せ安全性を再確認
+
+### wave-136 seeds追加: X弾んだ deep-arc breakthrough(73 seeds)
+priority parser-arc候補だった`話が弾んだ` frameが**paraphrase conversion**で開通——`話で盛り上がった`は意味保持かつsubject保持(弾んだ=conversation lively nuanceの弱め方向変換、truthful)。kanjiですらuniform Noneだった深層gapがconversion層で閉じた——**uniform boundaryでも意味保持paraphraseが存在すればconversion可治**というdoctrine拡張。`おしゃべりで盛り上がった`/`みんなで盛り上がった`も開通
+
+### wave-136 seeds: のんびりできた corruption closure + 正月迎えた
+→**んびりができた** junk topic corruption(write-ack lying)——canonicalize層でへの意味保持変換を挿入しparse mangling自体を回避するpreventionパターン確立。はpotential nuance dropの弱め方向変換(truthful)。/のを-insertion開通は正月週直撃。はが-explicitすらNoneのuniform deep arc honest record
+
+### wave-136 seeds: のんびりできた corruption closure + 正月迎えた(78 seeds)
+`きのうのんびりできた`→**んびりができた** junk topic corruption(write-ack lying)——canonicalize層で`のんびりした`への意味保持変換を挿入しparse mangling自体を回避するpreventionパターン確立。`ゆっくりできた→ゆっくりした`はpotential nuance dropの弱め方向変換(truthful)。`お正月を迎えた`/`新年を迎えた`のを-insertion開通は正月週直撃。`疲れが取れた`はが-explicitすらNoneのuniform deep arc honest record
+
+### wave-136 dead-key教訓: 昨年末 fused token trap
+`年末になった`は`昨年末になった`ではparseするが**`昨日年末になった`ではparseしない**——`昨年末`が1語のdate tokenとしてfused登録されており、分離形の`年末`はnoun lexicon未登録。検証probeがfused形を使ったためfalse positive。dead-key disciplineで即除去——**verification probeはconversion出力形そのもので行う必須**(fused tokenに騙されない)

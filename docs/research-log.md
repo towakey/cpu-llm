@@ -20134,3 +20134,10 @@ bare substring `だーつ→ダーツ`(line 7553)のword-boundary欠陥で全X�
 
 ### wave-127 performance snapshot
 canon median 1.1-2.2ms、parse+canon 3.5-4.8ms(cold miss 18ms観測——regex compile warmup)。conversion lines 24,323到達もCPU実用性維持。線形増大はdocumented optimization arc
+
+### wave-128 あせた key除去(正直記録)
+`あせた→焦った`を追加しかけたが真homophone発覚——褪せた(色褪せ)と焦ったの二読あり、`いろあせた`等のsubstring cross-fire corruption风险。pinned homophone doctrineに抵触するため除去。honest None維持
+
+
+## wave-127 validation date-artifact確定記録(重要)
+w127checkでunexpected 4件(game1502_holiday_countdown/game1530_countdown_fuzz_span/game1605_date_hiragana/negcancel_write)検出も、**HEAD(wave-126)で同一false set再現**を確認——12/24→12/25の日付またぎによる純粋date-artifact。game1605は`25にちに`のresolutionが当日12/25を指すようになっただけ(正しい挙動)、countdown系はChristmas当日のsingularity、negcancelは年またぎdate math。test-hygiene debt family(game729/734/current_week/range_date)と同根——date-pinning infrastructureの深arcは継続deferred。**既知false set は8件に拡大(12/25時点)**、wave-127 keysによるregressionはゼロと確定

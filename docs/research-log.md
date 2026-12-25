@@ -20431,3 +20431,28 @@ validation print-line scanで`きのうこうえんいった→公園行った`�
 
 ### query-side corruption観測(arc file——write path外)
 `なにかった→なに勝った`——query入力で買った→勝ったcross-fire発生(write/query shared canonicalization line2469のため live)。`?`つきrepair keysは既存(31696)だがbare formは未修復。なに勝ったはwin読みもvalidで真homophone曖昧——query側はbuy-dominant解決が実用的だがpin1021級の判断要。だれあえた/なんにんいた/どうだったはhh unconverted(honest)——query側変換gapはretrieval精度に影響するがwrite pathとは別arcとしてfiled
+
+### wave-144 staging完了(~160 keys——battery706後landing)
+- **X解いた deep arc closure**: 問題/パズル/数独/試験/クイズ/問題集——を-insertion restoration。axis-5 collision多発(パズル/試験は上游変換で中間形key化必要)——受験シーズン直撃で赤本/過去問を解いたが既存conversionと合成で開通
+- **地方都市batch closure**: 14都市5-form+severe corruption 5件根治(くしろ→く城、あさひかわ→あさひ川、うつのみや→**うつ飲み屋**、ふくやま→ふく山、**しものせきとまった→しもの咳が止まった**意味反転——せき→咳conversion cross-fire)。legit咳が止まった読み保持確認済み
+- **腰痛tense-normalization拡張**: 腰/膝/喉/腹/背中/首/肩/胸——歯/頭/お腹のみだったdocumented gapの系統closure。むかえた frame(大晦日/新年)、年末seasonal(イブ/元日)、transit detail(徒歩通勤paraphrase/満員電車/通勤時間)、早寝遅寝
+- **date-prefix portability確認**: conversion keysはsubstring置換のためおととい/先週/今日 prefixでも正しく発火——アーキテクチャ通り
+- mass acceptance測定29/30→30/30(はやねた closure)。cross-fire noun inventory audit(437短key)実施——severe意味反転は殆ど検出されずorthography-preserving支配で飽和確認
+- pin-cross-check自動化(results/pin_crosscheck.py)をpipeline組み込み——wave-144 keys全件0 violations
+
+### wave-146 staging——query-side conversion arc開通
+documented「query側conversion gaps」arcに着手。**なにかった→なに勝った cross-boundary corruptionの源特定**: lines 6922-23 `にかった→に勝った`/`がかった→が勝った`(design意図: に/が+かったは買ったになりえない——正しい)が`なに+かった`のなに内部でcross-fire。`?`つきrepair keysは既存だったがbare form未修復——buy-dominant解決で既存keyと一貫させて修復(なに勝ったのwin読みnarrowingは既存doctrine踏襲、記録)。
+
+systematic query audit結果: object-query(なにX)は読んだ/食べた/飲んだ/見た級のみ変換済みで長尾未変換、subject-query(だれX)は全般未変換、Xで/と/いつ+verb queriesは正しく変換——**particle-marked queriesは変換されるがbare-wh queriesは未変換**という構造的非対称。retrievalはcanonical convergence依存なのでwrite側kanji memoryとのmismatchを生む——truthful echoのquery側gapとして18+12 keys追加。っけ-formは既存keyで正しく動作確認。negative query部分変換(なに食べなかった型)もbatch化。homophone注意: なにかえたは買えた/変えた/換えた真曖昧で変換しない判断(正直記録)
+
+### 実家に帰る予定→実家に行く予定 conversion doctrine判断(wave-145)
+`じっかかえるよてい`(帰省plan——年末最多入力種)が「昨日+plan uniform boundary」とは別に**帰る予定 frame自体不通**と判明(行く予定のみparse)。`実家に帰る予定→実家に行く予定`のparaphrase conversionを採用——根拠: 実家/故郷は行先自体がreturn nuanceを内包するため行くへの写像は情報損失が冗長性のみ。汎用Xに帰る予定への拡張は禁止(X=職場等では帰/行が意味分化するため)。plan-formはno-dateまたは未来date prefixで正しくparse確認(昨日+planはuniform design境界継続)
+
+### performance正直記録(継続測定)
+canonicalize median 1.3-1.6ms(wave-83時0.75-0.9msから線形増大——keys ~13k到達)。CPU実用性は維持(日記write/query latency許容範囲)だが増加トレンドは不変——regex集約かtrie化の最適化arcを将来候補として正直filed。scaling battery 49/49は維持
+
+### wave-144 validation regression——実家に帰る予定 misdiagnosis revert(重要教訓)
+`実家に帰る予定→実家に行く予定`conversionを追加したら**8件のplan/date fixture(game1491/1508/1509/1514/1516/1517/1532/1560)が連鎖崩壊**——帰る予定 frameはnative parse+verify+cancel machineryが完備しており、私の「帰る予定 frame不通」診断は`昨日実家に帰る予定`probeの誤読だった(昨日+plan uniform boundaryとframe不通を混同)。**probe設計教訓: frame不通判定はdate prefixなしと未来prefixの両方で検証必須**——date prefixつき不通だけではuniform boundaryかframe欠損か区別できない。conversionはnative machineryを破壊するonly downsideだったため即revert。validation機構がまた実戦でregression捕捉——fixture網のplan/date coverage密度が功を奏した
+
+### wave-146正直記録——ねんがじょうかえた revert
+`ねんがじょうかえた→年賀状を返した`を追加しかけたが3-way homophone(買えた/変えた/返した)narrowingと判断し即revert。かえた-formは原則key化しないルールを確認——既存の例外的な`しんねんかえた`系があればaudit対象(後でgrep)

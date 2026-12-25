@@ -2084,3 +2084,15 @@ cross-word-boundary corruptionがregex conversion由来の場合、**negative lo
 
 ### axis-5運用の最終形
 key追加workflow確立: (1)canon出力をprobeして**verbatim intermediate**をkey化 (2)変換されない場合はraw input formでもkey化(両方) (3)verify時はtargetがparse出力に含まれるか直接確認。mass-batch時は機械検証で collision列挙→intermediate-form repairのループ。
+
+
+## wave-144追記——pin-cross-check自動化とvalidation cascade構造
+
+### pin違反のcascade構造(重要)
+1件のpin違反conversion keyは**それをguardする全wave blocksを連鎖Falseにする**——こうえん pinは5+箇所のwave guard blocksで同一inputを`canon(X)==X` pinしていて、1 key混入で全部落ちた。final JSON false countは変わらない(print-only fixtureはJSONに乗らない)ため、**print-scan(`grep '_ok: False'`)が唯一の検出経路**。validation完了判定は必ず両方確認。
+
+### pin_crosscheck.py運用(results/)
+mass-batch key生成後は必ず`python3 results/pin_crosscheck.py keys.txt`——unchanged-guard inventoryと照合しkey文字列がpin input内で発火するか検査。3度連続で同型失敗(ほんかった/こうえん/はれた)したため自動化必須と判断。
+
+### improvement-migration運用累計28件
+conversion改善で既存fixture rowのexpected outputが陳腐化したら行を更新する。特に**corruptionそのものをpinしていた行**(はさみできった旧行`昨日さみで切った`、wave-142県名rowsの`わか山`等)はmass-batch生成時に「実出力をそのままfixture化」した設計ミス由来——生成時にjunk detector(単一字fragment)をかけるべきだった教訓。

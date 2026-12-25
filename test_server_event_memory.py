@@ -44393,6 +44393,60 @@ game1854zzm_wave136_ok = (game1854zzm_bad == 0
 print("game1854zzm_wave136_ok:", game1854zzm_wave136_ok, "(%d rows, bad=" % len(game1854zzm_cases), game1854zzm_bad, ")")
 assert game1854zzm_wave136_ok
 
+# game1854zzn: wave-137 health-recovery/beginend/digital/car/hospital keys (patch1860 wave-137) — 咳止まった/怪我治った等体調回復7+練習終わった始終7+リモート仕事/ズーム+スタッドレス+外科+リーダーツかった corruption-repair — 痛み取れた uniform honest record
+game1854zzn_cases = [
+    ("きのうからこんいれた", "昨日カラコンを入れた"),
+    ("きのうへなした", "昨日ヘナした"),
+    ("きのうよていおわった", "昨日予定が終わった"),
+    ("きのうれんしゅうおわった", "昨日練習が終わった"),
+    ("きのうしょくじはじまった", "昨日食事が始まった"),
+    ("きのうべんきょうはじまった", "昨日勉強が始まった"),
+    ("きのうえいがはじまった", "昨日映画が始まった"),
+    ("きのうしあいはじまった", "昨日試合が始まった"),
+    ("きのうれんしゅうはじまった", "昨日練習が始まった"),
+    ("きのうかんづめつかった", "昨日缶詰を使った"),
+    ("きのうれとるとつかった", "昨日レトルトを使った"),
+    ("きのうすたどれすかえた", "昨日スタッドレスを変えた"),
+    ("きのうすぴーどちはんした", "昨日スピード違反した"),
+    ("きのうめんきょかえた", "昨日免許を変えた"),
+    ("きのうぷらすちっくすてた", "昨日プラスチックを捨てた"),
+    ("きのうからぶきした", "昨日空拭きした"),
+    ("きのうつやだしした", "昨日艶出しした"),
+    ("きのうりもーとしごとした", "昨日リモート仕事した"),
+    ("きのうぱそこんしゃっとだうんした", "昨日パソコンシャットダウンした"),
+    ("きのうずーむつないだ", "昨日ズームした"),
+    ("きのうちーむずつないだ", "昨日チームズした"),
+    ("きのうせきとまった", "昨日咳が止まった"),
+    ("きのうはなづまりなおった", "昨日鼻づまりが治った"),
+    ("きのうのどなおった", "昨日喉が治った"),
+    ("きのうけがなおった", "昨日怪我が治った"),
+    ("きのうきずなおった", "昨日傷が治った"),
+    ("きのうやけどなおった", "昨日火傷が治った"),
+    ("きのうねんざなおった", "昨日捻挫が治った"),
+    ("きのうがいかいった", "昨日外科に行った"),
+    ("きのうがーゼかえた", "昨日ガーゼを変えた"),
+    ("きのうかさかした", "昨日傘を貸した"),
+    ("きのうものさしつかった", "昨日物差しを使った"),
+    ("きのうえんぴつけずりつかった", "昨日鉛筆削りを使った"),
+    ("きのうしゅうせいえきつかった", "昨日修正液を使った"),
+    ("きのうりーだーつかった", "昨日リーダーを使った"),
+]
+game1854zzn_bad = 0
+for inp, want in game1854zzn_cases:
+    r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+    if r is None or r[1] != want:
+        print("game1854zzn mismatch:", inp, "want", want, "got", None if r is None else r[1])
+        game1854zzn_bad += 1
+g1zzn = srv.parse_event_write("昨日怒った") is not None
+g2zzn = srv.parse_event_write("昨日おこった") is None
+g3zzn = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
+g4zzn = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
+g5zzn = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
+game1854zzn_wave137_ok = (game1854zzn_bad == 0
+    and g1zzn and g2zzn and g3zzn and g4zzn and g5zzn)
+print("game1854zzn_wave137_ok:", game1854zzn_wave137_ok, "(%d rows, bad=" % len(game1854zzn_cases), game1854zzn_bad, ")")
+assert game1854zzn_wave137_ok
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

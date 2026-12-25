@@ -20273,3 +20273,15 @@ priority parser-arc候補だった`話が弾んだ` frameが**paraphrase convers
 
 ### wave-138 scan: 身体感覚experiential frameの全滅確認(deep arc確定)
 冷え込んだ/がたがた震えた/ぶるぶる震えた/のぼせた/湯あたりした/北風吹いた——全てkanji入力ですらNone。**身体感覚・生理experienceのintransitive frameが系統的にparser未対応**(既知のめまい/痺れ/むくみ/痒み/こむら返りgapと同族、対象語彙が拡大確認)。conversion層では到達不能、parser-level deep arcとして優先度上位でfile——冬シーズンの日記入力として高頻度
+
+### wave-138 seeds(50): 学校行事/金融/gadget/園芸/仕事 detail + 正月composite 30/31
+体育祭・学芸会に出た(に-insertion)、後夜祭・三者懇談、制服・ランドセル変えた、ATM行った(あてむ typo許容)、デビット・投信・学費、ヘッドホン・ルーター・PINコード・画面ロック、鉢・土変えた、花咲いた、契約取った・新規取った・配置変えた、新入社員が入った(に inversion回避のが-insertion)、目標決めた——**正月composite 30/31到達、唯一のmissだった今年の目標決めたもclosure**。`蕾開いた`はを-inversionでreject、身体感覚experiential frames(のぼせた/冷え込んだ/震えた)は全滅uniform deep arcとしてfile
+
+### wave-139 scan: 語尾な/程度副詞+否定のuniform boundary確認
+**語尾な**: `ラーメン食べたな`はkanji入力でもNone——語尾よはstrip対応済みだが**なは非対称gap**。casual diaryでは中頻度。conversion層ではverb×な組合せ爆発で到達不能、parser-level strip追加のdeep arc候補(emotive fillerでpropositional content保持のためstripはtruthful)
+**程度副詞+negative**: `全然/あんまり/ちっとも食べなかった`全てuniform None(bare negativeはparse)。degree emphasis dropのweakening変換は可能だがper-verb列挙が必要で非スケール——adverb infix machineryのparser-level deep arc。`ちょっとだけ`は既存strip機構で処理済み(→昨日買った)という非対称も確認
+scan frontier総評: conversion methodのsafe空間は完全に閉じた——残りは全てparser-level deep arc(語尾な/程度副詞infix/身体感覚experiential/取れる compound/汚れた lexicon/X弾んだ native化)かpinned恒久除外のみ
+
+### wave-139 breakthrough候補: scoped な-strip(parser normalization層——conversion era後初の深層修正)
+語尾な uniform boundaryを**scoped strip**で開通——`(?>た|だ)な$`のみstrip(過去形/copula後のなは常にemotive filler)。**禁止形`行くな`はdictionary-form+ななので scope外で非衝突**——設計コメントの「なはstripしない」はglobal stripへの警戒であり、scoped stripは設計意図と整合。開通確認: 食べたな/行ったな/見たな/疲れたな/忙しかったな/桜咲いたな/試合勝ったな/怒ったな——全てtruthful parse。regression probe: 禁止形/否定形/desire/nakya全不変(baseline対照済み)。`なー`長音variantときれいだな(na-adj)は残課題。wave-138 validationで fixture無退行を最終確認してからmain入り——untested parser changeを単独ではmainに入れない discipline
+初回regex bug: `(?:た|だ)な`がた自体を消費し`食べ`化——lookbehindで修正。parser変更はconversion追加より1桁危険度が高い教訓を再確認

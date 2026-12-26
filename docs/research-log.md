@@ -20992,3 +20992,15 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 ### honest negative(uniform確認)
 - 初夢が変だった/怖かった(evaluative)、夢でXした系、並んだ/売り切れてた/伸びた/跳ねた/はかどった/捗った(verb gap)、すいてた(inverse crowding)、大きかった/硬かった(evaluative)、犬猫喜んだ系(animal-subject、既documented再確認)
 
+
+## wave-189 (2026-12-26): 142 rows — script-mix repair大量開通 + Xり切った corruption class発見
+
+### 成果
+- 142 keys/rows。script-mix repair軸の本格展開: 正月行事(年賀状数えた/お年玉入れた/初売り混んでた/初日の出昇った/門松取った)、冬遊び(豆投げた/恵方巻残った/雪多かった/スケート転んだ/ソリ遊んだ)、家族往来(友達来た/遊んだ/家族行った)、医療(病院混んでた/終わった/病院で疲れた/頭痛かった系mix)、家事(掃除終わった/洗濯物乾いた/取り込んだ/皿洗った/乾いた/食器割った/布団干した)、食料(野菜刻んだ/腐ってた/卵割った/果物甘かった/牛乳熱かった)、交通(車/駅/空港混んでた/遠かった/駅間違えた/飛行機・車で疲れた)、読書テレビ(本終わった/テレビ寝た)、買い物(多かった/少なかった/疲れた)、スポーツmatrix(野球/サッカー/テニス/バレー/バスケ×勝った・疲れた)、食事(朝昼晩ご飯温かった/遅かった/昼食朝食美味しかった/弁当温かった)
+- **Xり切った corruption class発見**(本wave最重要): `はしりきった`→「**しりを切った**」severe意味破壊。kanji入力でも`頑張り切った`→「頑張りを切った」等systematicにcorrupt——parser compound-verb segmentationがXり stem+切ったを名詞り+を+切ったに誤分割。godan/ichidan stem(やり/使い/食べ/読み切った)は正常。parser-level deep arc、conversion不能(paraphrase検討: 走り切った→最後まで走ったのみkey化)
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzq 142/142、pin violations 0
+
+### 方法論
+- script-mix axis: hh-keyed/kanji-parsesのどちらでもmix入力が落ちる構造。hh+mix両variant key化で開通率高い
+- uniform確認: 大きかった/新しかった/硬かったevaluative、すいてた、はかどった/捗った、伸びた、time-of-day noun-subject(朝さむかった系)、曇ってた/晴れた系
+

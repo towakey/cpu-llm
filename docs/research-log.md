@@ -21626,3 +21626,200 @@ negative results / residual risks:
 - event+noun `きた` は「そのevent時期が来た」readingも理論上残るが、diary shorthandでは参加者がeventに来たreadingが支配的と判断した。完全な一意性はない。
 - `カニ鍋を入れた` 等は自然さに欠けるが、input動詞 `いれた` を変えず、`に入った` への意味反転だけは除去した。
 - `水やりうえた`, `肥料うえた`, `ホームセンターうえた` 等の更に非自然なmatrix noiseは未着手。将来のsemantic audit対象。
+
+
+## wave-225 (2026-12-26): consumption and receiving positive potential 323 keys / 343 rows
+
+1. **food positive potential 202 rows**: `ご飯/麺類/寿司/カレー/鍋/焼肉/弁当/菓子/野菜/果物...が食べれた(ました)` → `Xを食べれた(ました)`。short `食べれた`はpassive-ambiguous full `食べられた`と違いpotential readingが明確なため、potential保存のcase normalization。
+2. **drink positive potential 50 rows**: `水/お茶/コーヒー/牛乳/ジュース/酒類/甘酒/プロテイン...が飲めた(ました)` → `Xを飲めた(ました)`。
+3. **receiving positive potential 91 rows**: `プレゼント/お年玉/景品/商品券/ポイント/クーポン/試供品/手紙/写真/資料/証明書/許可/合格通知/賞状/給料/還付金/保険金/助成金/年金/給付金...がもらえた(ました)` → `Xをもらうことができた(ました)`。direct formがparseできないため意味同一periphrasisへ変換。
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 323 / rows 343）。
+
+negative results:
+- full `食べられた`/`もらえられた`系はpassive/potential ambiguity doctrineで対象外。
+- `味噌汁/吸い物/スープ`等のdrink-like inputを`食べた` matrixへ混入させないようsemantic pruning。
+- `すいか` は既存script normalizationで中間形`スイカが食べれた`になるため、intermediate-targeting doctrineに従い`スイカが食べれた`をkey化。fixture入力は`すいかが食べれた`のまま。
+
+prevalidation: rows 343/343、keys 323。positive potentialをoccurrenceへstrengthenしていない。
+
+## wave-226 (2026-12-26): embodied/activity positive potential 17 keys / 91 rows
+
+bare/adverb-marked embodied positive potentialを、意味同一periphrastic potentialへ変換:
+
+- `歩けた/歩けました` → `歩くことができた/できました`
+- `起きれました` → `起きることができました`（plainは既存開通）
+- `眠れた/眠れました` → `眠ることができた/できました`
+- `座れた/座れました` → `座ることができた/できました`
+- `動けた/動けました` → `動くことができた/できました`
+- `歌えた/踊れた/しゃべれた` 各plain/polite → 対応する`Xすることができた`形
+
+prefixはbare/`少し`/`やっと`/`ようやく`/`少しだけ`/`一人で`/`自分で`で、target側にも同じprefixを保存。`少し起きれました/少しだけ起きれました`だけはpolite targetがparseしないため、意味同一のplain periphrasisへregister weakening。これらはbare `起きれました` keyより前に置く必要があり、pending orderをchain-order constraintに合わせて修正済み。病後・疲労・練習後のdiary入力（「やっと歩けた」「少し眠れた」等）に直撃。
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 17 / rows 91）。
+
+negative results:
+- `飛べた` matrixはhuman diaryでliteral noiseまたは航空旅行とのambiguityが大きく不採用。
+- `走れた/泳げた`は既存parserで開通済みで収穫なし。
+- `立てた`はtransitive reading（物を立てた）とのambiguityで不採用。
+
+prevalidation: rows 91/91、keys 17。potentialをoccurrenceへstrengthenしていない。
+
+## wave-227 (2026-12-26): cognitive positive potential 138 keys / 140 rows
+
+cognitive/learning positive potentialを、potential保存のexact periphrasisへ変換:
+
+1. **recall 44 rows**: `名前/顔/場所/答え/意味/単語/漢字/電話番号/住所/道/曲/歌詞/レシピ/作り方/使い方/パスワード/予定/約束/内容/夢...が思い出せた(ました)` → `Xを思い出すことができた(ました)`。
+2. **memorization 46 rows**: `単語/漢字/英単語/文法/公式/セリフ/歌詞/振り付け/手順/作り方/道/経路/パスワード/名前/顔...が覚えれた(ました)` → `Xを覚えることができた(ました)`。short `覚えれた`のみで、full `覚えられた`はpassive/potential ambiguity doctrineにより対象外。
+3. **answering 14 rows**: `質問/問い/クイズ/問題/アンケート/インタビュー/質疑に答えれた(ました)` → `Xに答えることができた(ました)`。
+4. **understanding 36 rows**: `内容/意味/説明/話/授業/講義/資料/本/記事/論文/仕組み/原因/理由/要点/指示/説明書/マニュアル/ルールが理解できた(ました)` → `Xを理解することができた(ました)`。
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 138 / rows 140）。
+
+negative results:
+- `思い出が思い出せた`はredundant/noisyでsemantic pruning。
+- `テストに答えれた`はやや非自然なためpruning。
+- `問題が解けた`系は既存parserで開通済みで収穫なし。
+
+prevalidation: rows 140/140、keys 138。potentialをoccurrenceへstrengthenしていない。
+
+## wave-228 (2026-12-26): rest/recovery and bare movement positive potential 8 keys / 52 rows
+
+bare/adverb-marked positive potentialを、object inventionなしのexact periphrasisへ変換:
+
+- `休めた(ました)` → `休むことができた(ました)`（`少し/やっと/ゆっくり`等のrecovery diaryに直撃）
+- `帰れた/来れた/行けた(ました)` bare + `少し/やっと/ようやく/無事/ちゃんと`等 → `帰る/来る/行くことができた`形
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 8 / rows 52）。
+
+negative results:
+- `寝れた/食べれた/飲めた` bare plainは既存parserで開通済みのため収穫なし。
+- `立てた`はtransitive reading ambiguityで不採用。
+- parserが`やっと/無事`等のadverbを落とす場合があるが、これはtruthful weakeningであってstrengtheningではない。
+
+prevalidation: rows 52/52、keys 8。potentialをoccurrenceへstrengthenしていない。
+
+## wave-229 (2026-12-26): auditory perception occurrence weakening 12 keys / 46 rows
+
+`Xが聞こえた/聞こえました` inputs are correct Japanese but parser cannot handle spontaneous auditory perception. Weaken truthfully to occurrence:
+
+- `音/声/物音/足音/雨音/雷/鳥の声/虫の声/波の音/風の音/音楽/歌/笑い声/話し声/泣き声/叫び声/鐘の音/サイレン/爆音/騒音/工事の音/電車の音/飛行機の音が聞こえた` → `Xがあった`
+- polite `聞こえました` → `Xがありました`
+
+If a sound was heard, its occurrence is entailed; perception itself is dropped, so this is weakening rather than strengthening.
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 12 / rows 46）。
+
+negative results:
+- `夜景が見えた/朝焼けが見えた`は`夜景があった`等のsafe target自体parseせず、`美しい夜景があった`は評価を捏造するため不採用。
+- `匂いがした`系はこのscanでは既存開通またはgapなし。
+- `Xを聞くことができた`への変換はspontaneous perceptionをopportunity/abilityへ寄せるため不採用。
+
+prevalidation: rows 46/46、keys 12。
+
+## wave-231 (2026-12-26): baking occurrence and event extension nominalization 66 keys / 68 rows
+
+1. **baking completion 26 rows**: `ケーキ/パン/クッキー/スコーン/マフィン/タルト/パウンドケーキ/焼き菓子/グラタン/ピザ/焼き芋/焼き魚/焼き肉が焼けた(ました)` → `Xの焼成があった(ありました)`。intransitive baking occurrenceをnominal occurrenceへtruthful weakening。completion/agent/perfectnessは追加しない。
+2. **event extension 42 rows**: `会議/授業/講義/打ち合わせ/面接/練習/試合/イベント/パーティー/飲み会/残業/作業/仕事/ミーティング/部活/塾/レッスン/演奏会/発表会/集会/説明会が延びた(ました)` → `Xの延長があった(ありました)`。延期ではなく当日の延長意味を保存。
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 66 / rows 68）。
+
+negative results:
+- `ご飯が炊けた`はcompletion echoが不自然になる可能性があり未拡張。
+- `行列に並んだ`はdocumented uniform boundary。
+- `夜景が見えた`はsafe target不在で不採用。
+
+prevalidation: rows 68/68、keys 66。baking/extension以外のcausal detailは追加していない。
+### 2026-12-26 wave-236: non-着る item arrival homophone repair (42 keys / 42 migrations)
+
+clothing matrix由来の `Xきた→Xを着た` keyのうち、`着る` が文法的に成立しないlower-body/head/hand/neck/item nounについて、arrival homophoneへ修正した。`靴きた` は「靴を着た」ではなく、実際のdiary shorthandでは「靴が届いた」である。現行出力はsevere corruptionだったため、`Xが届いた` へのin-place rewriteとした。
+
+#### lower body / footwear (24 keys)
+スニーカー、靴、ブーツ、靴下、ズボン、パンツ、ジーンズ、スカート、タイツ、レギンス、バレエシューズ、パンプス、スリッパ、ルームシューズ、ルームソックス、レッグウォーマー。これらは`履く`領域であり`着た`は成立しない。bare `Xきた` は着用ではなく配達・到着readingが文法的に残るため、`Xが届いた` とした。ひらがなvariant（くつ、すにーかー、じーんず等）も同じcanonical targetへ揃えた。
+
+#### head / hand / neck accessories (9 keys)
+帽子、ニット帽、手袋、マフラー、ネックウォーマー、アームカバー。`帽子を着た`/`手袋を着た`は成立しないため、同様にarrivalへ修正した。
+
+#### carried / attached / ceremonial items (9 keys)
+ビジネスバッグ、通勤バッグ、名刺入れ、社員証、名札、卒業証書筒、湯たんぽカバー、お香典、ご祝儀。これらは身体に`着る`ものではないため、`Xを着た`は常にsevere nonsense。`Xが届いた`へ修正した。
+
+#### 監査と移行
+- 42件すべて既存fixture rowがcorrupt outputをpinしていたため、improvement-migration #137-178として正しいoutputへ更新した。
+- waves 225-231 batch candidateとのcombined pin-auditでviolations 0。
+- key削除なし、in-place rewriteのみでchain orderは維持。
+
+negative results / residual risks:
+- upper-body clothes（コート、服、セーター等）は`着た`が成立するため今回は untouched。ただしarrival readingとのambiguityは残る。
+- `名札きた`/`社員証きた`は`つけた` intentionの可能性もあるが、`着た`ではない。arrivalのほうが文法的に妥当なreadingだが完全な一意性はない。
+- `腹巻きた`は`巻いた/した` intentionがあり得るため arrivalへは変換せず untouched。
+- `思い出きた`, `二十歳きた`, `卒業記念きた` はitem arrivalではなく別classなので未着手。
+### 2026-12-26 wave-237: winter body-state nominalization coverage (99 keys / 119 rows)
+
+realistic winter diary probeで残った高頻度gap `手がかじかんだ` 系を調査したところ、body-state nounのnominalization target（`手のかじかみがあった`）はparser側で安定してparseできる一方、verb/adjective入力側はuniformにNoneだった。stateを強めず、その状態があったことへのtruthful nominalizationとして開通した。
+
+#### cold numbness / stiffness (48 keys)
+`手/指/足/指先/手先がかじかんだ・かじかみました` を `Xのかじかみがあった/ありました` へ。plain入力は既存kanji normalizationが先に走るため、intermediate-targeting doctrineに従い `悴んだ` intermediateをkey化した。`手/指/肩/首/体がこわばった・こわばりました` も同様に `Xのこわばりがあった/ありました` へ開通。bare diary shorthand（`手かじかんだ` 等）も同じtargetへ揃えた。`手足` compoundや `寒くて/寒さで` causal variantsはsuffix keyがprefixを保ったまま正しい出力を作るため、keyは足さずrowのみpinした。
+
+#### coldness / dullness (48 keys)
+`手/足/指/体/お腹が冷えた・冷えました` を `Xの冷えがあった/ありました` へ。`体/足/腕/頭がだるかった・だるかったです` を `Xのだるさがあった/ありました` へ。bare shorthandも同じtargetへ揃えた。`手足` variantsはsuffix keyで開通するためrow pinのみ。
+
+#### other winter body states (23 keys / rows)
+`目がかすんだ→目のかすみがあった`、`肌/唇/手が乾燥した→Xの乾燥があった`、`喉がかわいた→喉の渇きがあった`、`頭がぼんやりした→頭のぼんやりがあった` とそれぞれのpolite/bare variantsを開通した。
+
+negative results / residual risks:
+- bare `喉かわいた` は既存conversionで `喉が乾いた` に正しく開通済みだったため、nominalization keyは足さず重複rowも除外した。
+- `喉の渇き` nominalizationはやや硬い日本語だが、状態を強めないtruthful weakeningとして採用した。
+- nature-subject `風が強かった`、動作継続/行列 `行列に並んだ`、parser gap `夜景が見えた` は引き続きboundary/unsafe targetなので untouched。
+### 2026-12-26 wave-238: semantic-noise corruption pruning (53 rewrites / 27 migrations / 26 corrupt pins removed)
+
+wave-234/235の残件としてresearch-logにfiledされていたmatrix semantic noiseを監査した。input自体が非自然なcross-product noiseであり、無理に意味を補うよりtruthful echo優先でhonest-Noneへ戻す。no-op rewriteは既存のguard linesと同じ構造で、chain orderを維持しつつsevere corruptionだけを止める。
+
+#### venue/event purchase case repair (24 keys)
+`Xかった→Xを買った` になっていた残りのvenue/event nounを、wave-234と同じcase repair `Xで買った` へ修正した。対象は駐車場、スキー場、キャンプ場、脱衣所、避難所、駅の店、チョコ売り場、切符売り場、告別式、入学式、入園式、成人式、結婚式、誕生日会、誕生会、二次会、同窓会、説明会、抽選会、試写会、コンサート、お花見宴会、防犯教室。object omissionを保持し、場所/行事そのものを購入するsevere nonsenseだけを除去した。
+
+#### malformed purchase/activity shorthand neutralized (15 keys)
+`ベランダ菜園かった`, `家庭菜園かった`, `園芸かった`, `場所取りかった`, `印刷代かった`, `薬代かった`, `診察代かった`, `病院代かった`, `おせち予約かった`, `上映かった`, `医療費かった`, `契約かった`, `経費かった`, `送料かった`, `配送料かった` は、場所readingもpurchase-object readingも一意に成立しない。`Xを買った` はsevere corruptionなのでno-op化し、parserはhonest-Noneを返す。`薬代かった` は`薬代がかかった`の脱落形かもしれないが、文字列だけからは確定できないため支払い/発生への推測変換はしなかった。
+
+#### planting matrix semantic audit (8 keys)
+`植木鉢うえた` はcontainer/location readingが一意に近いため、wave-235と同じく `植木鉢への植え付けがあった` へ修正した。一方、`水やりうえた`, `園芸うえた`, `肥料うえた`, `じょうろうえた`, `ホームセンターうえた`, `園芸店うえた`, `花屋うえた` はplanting-objectとして成立せず、意図した行為も一意に決まらないためno-op化しhonest-Noneへ戻した。これで`水やりを植えた`等のsevere nonsenseを除去した。
+
+#### abstract bloom/sliding shorthand (3 keys)
+`満開さいた` は`満開`と`咲いた`が共に開花状態を示すため、change-of-stateを足さずstate exactの `満開だった` へ修正した。`開花宣言さいた` は`出た`との混同かどうか一意に決まらないためno-op化。`雪像滑った` はvenue/instrument/objectのどれとも決まらず、`雪像を滑った`のsevere corruptionだけをno-op化で止めた。
+
+#### abstract non-wearable きた (4 keys)
+`二十歳きた`/`はたちきた` は年齢到達readingが支配的なので `二十歳になった` へ修正した。`卒業記念きた`/`思い出きた` はevent/item/memoryのどれとも一意に決まらないためno-op化し、`卒業記念を着た`/`思い出を着た`のsevere nonsenseを止めた。
+
+#### 監査と移行
+- 27件は正しいoutputへfixture migration、26件はcorrupt outputをpinしていただけのsemantic-noise rowを削除し、game1937zzzzmで26件のhonest-Noneをguard。
+- いずれもin-place rewriteでchain orderは維持。key削除なし。
+- waves225-231+236+237+238+240を含むfinal combined candidateでpin-audit violations 0。
+
+negative results / residual risks:
+- `新婚旅行かった` はpackage travel purchaseとして`旅行を買う`が完全には排除できないため untouched。
+- `染み取りかった` はstain-remover product purchaseとして自然なため untouched。
+- honest-None化はcoverageを減らすが、matrix生成の非自然inputに対してfalse memoryを残すよりtruthful echo優先とした。
+- `X入った→Xに入った` classもscanしたが、おでん/餅/カイロ/風邪薬はconversionをneutralizeしてもparser自体が`Xに入った`を受理するためcanonicalize層では改善できず、`昼寝に入った`は開始readingとして妥当だった。風呂上がり1件だけではwave化せず、parser-level overgenerationのdeep arcとして残す。
+### 2026-12-26 wave-240: bloom-domain semantic-noise pruning (25 rewrites / 25 corrupt pins removed)
+
+`Xさいた→Xが咲いた` matrixの残件をsuffix-class semantic reviewした。wave-234では場所/行事を`Xで花が咲いた`へ修復したが、今回の対象は場所readingすら成立しないcross-product noiseなので、意味を推測せずhonest-Noneへ戻した。いずれもno-op化後はparserがNoneを返すことを確認し、game1939zzzzoでguardした。
+
+#### festival objects/events (12 keys)
+`うれしいひなまつり`, `お内裏様`, `お雛様`, `ひなまつりの歌`, `ぼんぼり`, `七段飾り`, `五段飾り`, `雛壇`, `桃の節句`, `お花見`, `花見`, `花見弁当` は花そのものではなく、`お内裏様が咲いた`等のsevere nonsenseになっていた。行事で花が咲いたreadingも一意に成立しないためno-op化した。
+
+#### non-flowering or pre-flowering plants (5 keys)
+`たけのこ`, `つくし`, `芽`, `苗`, `種` は植物関連だが、そのものが`咲いた`とは言えない。食用/栽培対象と開花植物の混同なのでno-op化した。球根・早咲き・植物・草・庭木・紅葉はmetonymyや開花可能性が残るため untouched。
+
+#### seasonal state/phenomena (7 keys)
+`啓蟄`, `立春`, `春一番`, `桜前線`, `雪解け`, `五分咲き`, `七分咲き` は時期・現象・開花状態であって咲く主体ではない。`桜前線が咲いた`等のsevere nonsenseを止めた。
+
+#### object noise (1 key)
+`ブルーシートさいた` は明確なobject noiseなのでno-op化した。
+
+#### 監査
+- 25件はcorrupt outputをpinしていただけのsemantic-noise rowを削除し、game1939zzzzoで25件のhonest-Noneをguard。
+- waves225-231+236+237+238+240 final combined candidateでpin-audit violations 0。
+
+negative results / residual risks:
+- `つくし`/`たけのこ`は植物ではあるが、日記で`咲いた`の主体にはならないと判断した。
+- `花見さいた`/`お花見さいた`は花見時に花が咲いていた意図の可能性があるが、参加/観賞/開花のどれとも一意に決まらないためhonest-None。
+- `芽`/`苗`/`種`は将来開花し得るが、入力時点で開花した entailはない。

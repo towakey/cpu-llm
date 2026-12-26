@@ -2133,3 +2133,30 @@ wave-131〜168追記(2026-12-25 late):
 - **hh pinned/kanji keyable非対称**: homophone pin(とりかった/ほんかった)はhh入力のみを縛る——unambiguous kanji form(鳥かった/本かった)はkey合法
 - 定量(12-25時点): keys ~25,300+34 rows/wave-169 staging、canon 1.94ms、json false 8 baseline(current_week_exact/range_date_exact/negcancel_write/game729/734/1502/1530/1605)、bools 2704、realworld 82/82、crowding 27/27、scaling 49/49。battery serial運用継続706-727全FULL GREEN
 - validator(issue #13 towakey承認): をを+copula doubling極小core実装済み、regression corpus(ぞうにを/ももを/おととい)fixture化済み。一般化禁止の合意厳守
+
+## wave-220〜240追記(2026-12-26)——positive-potential batchとsemantic-noise pruning
+
+### positive-potential landing doctrine
+positive potentialはoccurrenceへ落とさずpotentialを保存する。`XがV-potential`はcase-correct `Xを/にV-potential`、direct formがparseできない場合だけ意味同一の`Xすることができた`系periphrasisへ変換する。negative potentialは引き続きuniform boundaryで禁止。full ichidan `借りられた`系はpassive ambiguityがあるため、short `借りれた/借りれました`のみ対象にする。
+
+### suffix-redundancy pruning(新waveのみ)
+`自転車が返せた`が`車が返せた`でbyte-identicalに開通する場合、長いkeyは足さずrowのみpinする。compound/causal prefixはsuffix keyがprefixを保ったまま正しい出力を作ることが多い。ただしこれは**新規waveのkey追加を減らすrule**であり、committed linesのbulk dedupeとは別扱い。例外はfixture rowで実出力を確認する。
+
+### intermediate-targetingの必須確認
+plain `かじかんだ`のように既存kanji normalizationが先に走る入力は、surface keyではなくpost-conversion intermediate(`悴んだ`)をkey化しないとdead keyになる。key追加前に`canonicalize_hh_event_input(input)`の中間形を必ず見る。probe scriptは`sys.path`事故があり得るので`assert 'expected' in srv.__file__`を入れる。
+
+### semantic-noise pruningとhonest-None guard
+legacy matrixの`Xを買った/を着た/を植えた/が咲いた`はsuffix-class semantic reviewが必要。場所/行事は`Xで買った`へcase repairできるが、活動名・費用・非植物・装飾品など意味が一意に決まらないものは推測変換せず、conversion lineをinput→inputへin-place rewriteしてhonest-Noneへ戻す。corrupt outputをpinしていたfixture rowは削除し、別fixtureで`parse(...) is None`をguardする。**pin-audit regexはcomment内のtuple textも拾う**ため、removed rowをコメントとして残してはいけない。
+
+### semantic repairの境界事例
+- venue/event `Xかった→Xで買った`: object omissionを保つ最小case repairとして有効
+- cost/activity `薬代かった/園芸かった`: 支払い/発生/用品購入のどれとも決まらないのでhonest-None
+- planting location `植木鉢うえた`: `植木鉢への植え付けがあった`は有効
+- planting nonsense `水やりうえた/肥料うえた/ホームセンターうえた`: honest-None
+- `X入った→Xに入った`: おでん/餅/カイロ/風邪薬はconversionを止めてもparser自体が受理するためcanonicalize層では改善不能。parser-level overgeneration deep arc。`昼寝に入った`は開始readingとして妥当
+
+### batch landing/audit pipeline
+長いvalidation cycleを減らすため、related wavesをまとめてlandingしてよいが、(1)keymap semantic prevalidation (2)copy landing (3)parallel pin-audit (4)main landing後のbyte-identical hash確認 (5)full validation (6)battery、の順で行う。`/tmp/land_wave_batch.py`系は最終chainでrows生成するため、copyとmainがbyte-identicalなら検証済み行為を再現できる。
+
+### performance watch(2026-12-26)
+canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyahocorasick prototypeでは39k keysのautomaton build約0.056sec、scan約0.0006ms/input、replace-only exact active-chain prototype約0.005ms/inputまで高速化できたが、本家canonicalizeには49 re.sub linesと71 for-loop生成blockがinterleaveしているため単純置換禁止。将来やるならregex/for-loopをbarrierとするsegment単位でexact semanticsを保証し、全fixture出力一致+pin-auditが必須。

@@ -21531,3 +21531,43 @@ iso quick: 19/19。pin-audit 25,960 pinsでviolations 0。
 
 negative results: `Xが引き落とせた` はuser/payeeどちらのabilityかdirection ambiguityが大きく不採用。`支払いが支払えた`/`請求が支払えた`/`返品が返せた` はredundantまたは非自然なobject relationのためmatrixから除去
 - semantic pruning: `アプリがチャージできた` は通常`アプリでチャージできた`の誤用でmatrix noiseと判断し2件除去
+
+## wave-221: participation positive-potential periphrasis — 47 keys / 48 rows
+
+- `会議/授業/講義/研修/講座/飲み会/同窓会/部活/練習/試合/入学式/卒業式/葬儀/法事/祭り等に参加できた/できました` を `Xに参加することができた` へexact periphrastic expansion
+- potentialはpotentialのまま保持し、participation occurrenceへのstrengtheningなし。行けた/乗れた/入れたmatrixは既存coverageでscan飽和
+- **suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 47 / rows 48）。
+
+negative results: `Xに出られた` scanはplace-leaving `を出られた`とevent-attendance `に出られた`を混ぜたconstruction noiseのため不採用
+
+## wave-223 (2026-12-26): communication positive-potential normalization 116 keys / 116 rows
+
+positive-potential communication inputsをpotential保存のまま開通:
+
+1. **writing object potential 57 keys**: `メール/年賀状/レポート/日記/記事/レビュー/履歴書/報告書/作文/小説/コード/メモ/署名/住所/漢字/ひらがな/英語...が書けた(ました)` → `Xを書けた(ました)`。objectを発明せず、particle errorのみ修正。
+2. **reply periphrastic exact 18 keys**: `メール/メッセージ/LINE/DM/コメント/問い合わせ/連絡/返事/手紙に返信できた(ました)` → `Xに返信することができた(ました)`。正しいcase inputだがparserが直接parseできないため、意味同一のperiphrastic potentialへweakeningなしで変換。
+3. **contact periphrastic exact 36 keys**: `家族/友達/先生/上司/会社/学校/病院/役所/担当者/親/子供...に連絡できた(ました)` → `Xに連絡することができた(ました)`。person/institutionは`に`が正しいcaseで、object insertionではない。
+4. **language speech polite potential 5 keys**: `英語/日本語/中国語/韓国語/外国語が話せました` → `Xを話せました`。
+
+negative results:
+- `家族が連絡できた` 等の`が` variantはsubject readingがありfirst-person conversionできないため不採用。
+- `Xに会えた` plain/politeは既存parserで開通済みで収穫なし。
+- `Xが話せた` plainは一部既存開通済み、person objectは`と/に` case依存でbulk不採用。
+
+prevalidation: rows 116/116、keys 116。positive potentialはoccurrenceへstrengthenせずpotentialのまま。
+
+## wave-224 (2026-12-26): shopping/task positive potential and lodging 214 keys / 222 rows
+
+1. **daily shopping positive potential 200 rows**: `牛乳/卵/パン/米/調味料/野菜/果物/肉魚/飲料/菓子/日用品/文房具/衣類/薬/園芸用品/家電/寝具/家具...が買えた(ました)` → `Xを買えた(ました)`。日常買物の高頻度objectをpotential保存でcase normalization。
+2. **lodging positive potential 12 rows**: `ホテル/旅館/民宿/実家/友人宅/知人宅に泊まれた(ました)` → `Xに泊まることができた(ました)`。direct formがparseできないため意味同一periphrasisへ変換。
+3. **task completion/style normalization 8 rows**: `洗濯/掃除/買い物/片付け/食事/仕事/宿題/準備が済みました` → plain `Xが済んだ`（parserは`Xの完了があった`へtruthful nominalize）。registerのみ変更し、完了意味は保存。
+4. **chore positive potential 2 rows**: `アイロンがけができた(ました)` → `アイロンがけをすることができた(ました)`。
+
+**suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 214 / rows 222）。
+
+negative results:
+- `じゃがいも` はtarget `じゃがいもを買えた` がparseしないため不採用。
+- `料理/整理/整頓/入浴/洗車/雪かき/草むしり/水やり/勉強/片づけ/洗い物/アイロンがけが済んだ` はplain target自体parseせず不採用。
+- `にんじん` は既存script normalizationで中間形`人参が買えた`になるため、intermediate-targeting doctrineに従い`人参が買えた`をkey化。fixture入力は`にんじんが買えた`のまま。
+
+prevalidation: rows 222/222、keys 214。potential/completionをoccurrenceやcauseへstrengthenしていない。

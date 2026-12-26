@@ -21519,3 +21519,15 @@ negative results:
 - `生きれた`はcontextで深い意味になり得るが、periphrasisも同じpotential meaningでobject/causeを追加していない。
 
 iso quick: 19/19。pin-audit 25,960 pinsでviolations 0。
+
+## wave-220: receipt/return/payment positive-potential matrix — 210 keys / 212 rows
+
+- **receipt matrix (48 rows)**: `Xが受け取れた/受け取れました→Xを受け取れた`。荷物/商品/手紙/書類/チケット/薬/処方箋/証明書/免許/パスポート/返金/給付金等
+- **return matrix (46 rows)**: `Xが返せた/返せました→Xを返せた`。本/DVD/ゲーム/傘/自転車/工具/カメラ/鍵/制服/お金/借金/商品等
+- **payment matrix (100 rows)**: `Xが支払えた/払えた` を `Xを支払えた/払えた` へ開通。代金/料金/会計/家賃/光熱費/通信費/税金/保険料/授業料/受験料/駐車場代/医療費等
+- **charge matrix (18 rows)**: `ICカード/Suica/PASMO/電子マネー等がチャージできた→Xをチャージできた`
+- all conversions preserve positive potential exactly; occurrence strengtheningなし
+- **suffix-redundancy pruning**: compound/prefix入力のうち、shorter suffix keyがbyte-identicalな出力を生成するものはkey化せず、rowsだけでregression pinしています（keys 210 / rows 212）。
+
+negative results: `Xが引き落とせた` はuser/payeeどちらのabilityかdirection ambiguityが大きく不採用。`支払いが支払えた`/`請求が支払えた`/`返品が返せた` はredundantまたは非自然なobject relationのためmatrixから除去
+- semantic pruning: `アプリがチャージできた` は通常`アプリでチャージできた`の誤用でmatrix noiseと判断し2件除去

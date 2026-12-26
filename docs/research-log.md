@@ -20945,3 +20945,11 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - corruption repair: にく cross-boundary recurrence(肉はしった→2区を走った)、えり肉りーにんぐ(仕事帰りにクリーニングに寄った)、でじ亀(デジカメ)
 - validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzyk 99/99、pin violations 0
 - battery741 FULL GREEN (bools 2704 false 19 = date-effect、correction badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True)
+
+## wave-184 (2026-12-26)
+
+- game1892zzyl: 125 rows — 就活detail(就活を頑張った/面接が終わった/内定が来た/内定書)、模試判定matrix(A/B/C/D判定)、受験当日detail(マークシート/消しゴム/時計が止まった/会場を間違えた/席番号——共通テスト1/17直撃)、節分(豆を投げた/鬼の面/恵方巻丸ごと/いわしの頭)、ひな祭り(雛人形/お内裏様/三人官女/五人囃子/ぼんぼり/ちらし寿司/蛤のお吸い物)、初日の出を海/山から見た、ダイエットfamily(体重が減った/お腹が出た/ダイエットに失敗/成功——正月明け直撃)、スケート(スケート靴/スピン/ソリ)、年賀状detail(年賀状くじが当たった——1月抽選直撃)、スケジュール(予定が詰まった/見落とした)、凍った車の朝(氷を落とした/デフロスター)
+- corruption repair: で風呂すたー(デフロスター——ふろ→風呂 conversion cross-boundary、wave-162でじ亀と同型)
+- corruption発見filed: 新年会で長引いた→「長を新年会で引いた」 severe reorder(長引く compound-verb inversion family instance)、温泉から上がった→「温泉からが上がった」 spurious が-insertion
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzyl 125/125、pin violations 0
+- battery742 FULL GREEN

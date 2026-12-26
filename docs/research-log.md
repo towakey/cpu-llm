@@ -21423,3 +21423,15 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **digital recovery/connection (21 keys)**: Wi-Fi/通信/サーバー/サイト/アプリ/メールサーバーの復旧・復活、ネット/回線等のhiragana `つながった` を接続nominalへ開通
 - **medication prescription (9 keys)**: 薬/湿布/痛み止め/抗生物質/漢方薬/目薬/軟膏の処方、薬をもらえた
 - negative results: `動かなくなった/使えなくなった→故障` は状態変化から故障原因へのstrengtheningのため不採用。`霧が出ていた/虹が出ていた` はresultative stateでsimple past occurrenceの時間帯entailmentがなく不採用。`風が吹いていた` はsimple target `風が吹いた` 自体parseせずconversion parityで不採用。device failure matrixは水漏れ/破裂/フリーズ/強制終了のsemantic compatibilityがitemごとに大きく、bulk生成は不採用
+
+## wave-216: device operation state / borrowing potential particle normalization — 308 keys/rows + 1 chain repair
+
+- **borrowing positive-potential matrix (102 keys)**: 本/マンガ/DVD/傘/自転車/工具/衣装/カメラ/会議室/タオル/充電器等34項目の `Xが借りれました→Xを借りれました`、`Xが返却できた→Xを返却できた`、`Xが貸してもらえた→Xを貸してもらえた`。potentialはpotentialのまま変換しoccurrence strengtheningなし
+- **power-on state matrix (114 keys)**: エアコン/テレビ/PC/照明/ストーブ/換気扇/加湿器/ヒーター/モニター等の `Xがついていた/ついてた/点いていた/点いてた/入っていた/入ってた` を `Xの稼働があった` へ開通。simple past点灯/起動への変換はturning-on時点を誤って当日化し得るため使わず、当日中のoperation occurrenceへtruthful weakening
+- **machine operation progressive (56 keys)**: 家電14項目の `Xが動いていた/動いてた/稼働していた/稼働してた` を同targetへ開通
+- **compensation/refund (15 keys)**: 返金/払い戻し/還付/補償/賠償/保険金/給付金/手当/報酬の `Xがもらえた→Xをもらえた`、passive nominalization、返金してもらった→返金をもらった
+- **communication completion (10 keys)**: 連絡を取れた、電話に出ることができた、返事/返信をもらえた・もらった、電話がかかった
+- **finish aspect variants (9 keys)**: `掃除/洗濯/仕事/宿題/準備/食事/買い物/料理/片付けし終えた→Xを終えた`
+- **weather progressive (2 keys)**: 雹が降っていた/降ってた→雹が降った
+- **chain repair**: generic `ついてた→運が良かった` が `エアコンがついてた` を「エアコンが運が良かった」へcorruptしていたため、negative lookbehindで直前 `が` のpower-on構文を除外しつつ、bare luck readingと `運がついてた` は従来通り開通
+- negative results: はしご borrowing formsはparserがleading `は`をstripし `しご` corruptionするため4 keys不採用（conversion後target自体がcorrupt）。full `借りられた` はpassive/potential ambiguityがあるため34 keys不採用とし、short `借りれました` のみ採用。`連絡がついた→連絡を取れた` はsubject/initiative ambiguityのため不採用。`霧が出ていた/虹が出ていた` はresultative stateで当日occurrence entailmentなし。`風が吹いていた` はsimple target自体parseせずconversion parityで不採用

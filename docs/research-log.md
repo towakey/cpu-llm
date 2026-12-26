@@ -20938,3 +20938,10 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 
 - game1890zzyj: 197 rows — お絵かき(絵の具/クレヨン/塗り絵/褒められた)、大掃除detail(レンジ/台所/洗面所/カビ/物を減らした/手伝われた)、帰り道family(疲れた/暗かった/濡れた/お腹空いた等10 forms)等他 — 年末大掃除シーズン直撃
 - validation: json false 19 = documented Saturday date-dependent set完全一致(weekday-parallel 8+casual_time×5+bare_wkday+game717/741/800/895/904/1474/1503/1506/1510)、unexpected 0、zzyj 197/197、pin violations 0
+
+## wave-183 (2026-12-26)
+
+- game1891zzyk: 99 rows — 駅伝(襷/アンカー/N区を走った matrix)、競馬(競馬場/単勝/複勝)、貝(貝がら/あさり砂抜き)、紅茶detail(ミルク/生姜/シナモン/抹茶点てた)、冬物衣料(マフラー/手袋/ニット帽/手袋を片方落とした)、デパ地下、玩具(ぬいぐるみを抱いて寝た)、野球(草野球/ノック/ホームランを打たれた)、アスレチック(鉄棒/雲梯)、車メンテ(ガソスタ/パンク/チェーン/レッカー)、正月遊び(凧揚げ)、書初め・書道(1/2直撃、墨/半紙/硯/書き順)、雪かき・かまくら・つらら、インフルエンザ発症
+- corruption repair: にく cross-boundary recurrence(肉はしった→2区を走った)、えり肉りーにんぐ(仕事帰りにクリーニングに寄った)、でじ亀(デジカメ)
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzyk 99/99、pin violations 0
+- battery741 FULL GREEN (bools 2704 false 19 = date-effect、correction badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True)

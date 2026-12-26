@@ -21057,3 +21057,19 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - evaluative emotion frame(映画が嬉しかった等 noun-subject evaluative)はkanji入力自体不通——65/78 no-target、conversion不能のuniform boundary
 - すいてた(inverse crowding)再確認、appliance ついた/とまった partial gap、伸びた(grooming)verb gap
 - **direct-input pin gap発見**: audit initial版はtuple fixtureのみcover——`parse_event_write("胸痛かった")==("胸","胸痛かった")`型のdirect-parse pins(1418件)+canon-wrapped pins(93件)を見逃し、歯痛かった/胸痛かった keysがverbatim pinを破壊しvalidation 21-falseで検出。audit拡張版(/tmp/pin_audit.py化)で全3形式cover——pipelineに組込み
+
+## wave-192 (2026-12-26): 371 rows — matrix拡張継続 + te-kara chain arc発見
+
+### 成果
+- 371 keys/rows。matrix継続: pets 40/40、clinic 50/50(歯医者/眼科/皮膚科等——年末通院)、winter-food 50/50、entertainment 40/40(カウントダウン/イルミネーション——年末直撃)、housing 45/45、health-goods 50/50(カイロ/腹巻——冬季直撃)、cleaning 40/50(大掃除直撃)、ny-items 50/50(門松/しめ縄/鏡餅——正月準備直撃)、kitchenware 50/50、playground、tickets 50/50(切符/定期/IC——帰省直撃)、subjects 50/50、devices 50/50、greeting-cards 40/40(寒中見舞い/喪中はがき)、disaster 31/50、shops2 30/50、hometown 40/40(実家/祖父母の家——帰省直撃)、crafts 50/50、drinks 50/50(甘酒/ココア)、produce 60/60(柿/栗/さつまいも——旬)、winter-clothes 50/50(コート/マフラー/ヒートテック)、osechi 40/50(栗きんとん/伊達巻/数の子——正月直撃)
+- pin-audit zero violations pre-commit確認(17090 tuple+1418 direct+93 canon pins)
+- validation: json false 19 = documented Saturday set完全一致、zzzt 371/371
+
+### te-kara chain開通 + sys.path probe artifact教訓(正直記録)
+- documented「Xてから chain uniform boundary」は部分的に陳腐化——kanji入力はparse成功するためconversion parityでhh keying合法。5 keys開通(ご飯を食べてから寝た/宿題をしてから遊んだ/掃除をしてから買い物に行った)
+- **sys.path probe artifact**: 当初key未発火の「canon dead-zone mystery」と思われた現象は、probe scriptの`sys.path.insert`二重指定でmain repo moduleを誤ロードしていた artifactだった(iso挿入keyがtested moduleに存在しないだけ)。`srv.__file__`検証をprobe必須手順に追加、memory記録済み
+- canon ordering確認: verb te-form conversion(たべて→食べて line 7162)はcanon早期発火——mixed-form intermediate keys( end-position)は正しく発火する。hh-form keysは発火しない(conversion適用済み)——intermediate-targeting doctrineの正しさを再確認
+- ねた→寝た conversionはcanonでは発火しない(drop-wo machinery内限定)——te-kara keysのtarget内でhh残存するのはこのため
+
+### honest negative(uniform確認)
+- X予定だった past-intention frame(kanji自体不通)、硬かった evaluative再確認、あいてた/しまってた partial verb gap、disaster semantic non-pairs

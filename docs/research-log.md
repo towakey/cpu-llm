@@ -21571,3 +21571,58 @@ negative results:
 - `にんじん` は既存script normalizationで中間形`人参が買えた`になるため、intermediate-targeting doctrineに従い`人参が買えた`をkey化。fixture入力は`にんじんが買えた`のまま。
 
 prevalidation: rows 222/222、keys 214。potential/completionをoccurrenceやcauseへstrengthenしていない。
+
+
+## wave-222: bare power-on/operation state + luck-chain anchoring — 142 keys / 146 rows + chain refinement
+
+- **bare power-on matrix (114 keys)**: casual no-particle `エアコンついていた/ついてた/点いていた/入っていた` 等を `Xの稼働があった` へ開通。explicit が-form wave-216のbare counterpart
+- **bare machine operation progressive (28 keys)**: `エアコン動いていた/動いてた` 等を同targetへ開通
+- **chain refinement**: wave-216 negative lookbehindはbare `エアコンついてた` を依然 `エアコン運が良かった` にcorruptしたため、luck conversionをanchored temporal bare form `^((temporal)(は|も)?)?ついてた` に限定。device/subject付きinputには発火しない。bare/temporal luck reading（`ついてた`・`きのうは/もついてた`）と `運がついてた` は維持し、regression rowsでpin
+- negative results: particleless inputでもphysical movement readingとoperation readingが混ざる車両は対象外。simple past点灯/起動への変換はturning-on時点を当日化し得るため不採用
+### 2026-12-26 wave-234: venue/location semantic corruption repair (47 keys / 47 migrations)
+
+wave-206/207系のseasonal matrixで生成された既存key群について、inputとして自然なdiary shorthandが意味破壊へ変換される高リスク47件をin-place rewriteで修復した。新規key追加ではなく、truthful echo優先のcorruption repair。
+
+#### venue purchase case repair (31 keys)
+`Xかった` が `Xを買った` になっていたvenue/event nounを `Xで買った` へ修正した。対象は出店、桜まつり、梅まつり、雛祭り、道の駅、美術館、博物館、動物園、水族館、楼門、本殿、拝殿、さっぽろ雪まつり、かまくら祭り、雪まつり会場、雪まつり、氷祭り、雪灯り、郵便局、ネットカフェ、日帰り温泉、温泉街、温泉、プール、ジム、展覧会、企画展、特別展、常設展、展示、個展。`雪まつりかった` が「雪まつりを買った」ではなく「雪まつりで買った」になる。object omissionは既存parserが受理し、場所と購買行為だけを保存するtruthful weakening。
+
+#### location/event bloom repair (7 keys)
+`梅まつりさいた`, `桜まつりさいた`, `湯島天神さいた`, `偕楽園さいた`, `伊豆さいた`, `熱海さいた`, `水戸さいた` が、場所や行事そのものが咲くsevere nonsense（`伊豆が咲いた`）になっていたのを、`Xで花が咲いた` へ修正した。`咲いた` は花の開花を entail するため、種類を特定せずgeneric `花` へ弱めるのはtruthful weakening。parser canonical orderでは `昨日花が伊豆で咲いた` になる。
+
+#### sliding case/instrument repair (8 keys)
+`ソリ滑った`, `スノーシュー滑った`, `さっぽろ雪まつり滑った`, `かまくら祭り滑った`, `雪まつり会場滑った`, `雪まつり滑った`, `氷祭り滑った`, `雪灯り滑った` を、`Xを滑った`（ソリや祭りそのものを滑らせる/滑走対象にする）から `Xで滑った` へ修正した。用具はinstrumental、event/venueはlocation readingとしてtruthful。
+
+#### event-start repair (1 key)
+`雪まつり会場はじまった` が `雪まつり会場が始まった` になっていたのを、entailされるevent自体の開始 `雪まつりが始まった` へ修正した。会場情報は落ちるがtruthful weakening。
+
+#### 監査と移行
+- 47件すべて既存fixture rowがcorrupt outputをpinしていたため、improvement-migration #58-104として正しいoutputへ更新した。
+- iso combined prevalidation: 47/47 parse成功、wave-222 combined candidateでもsemantic_bad 0を確認。
+- 削除はしていない。in-place rewriteのみでchain orderは維持。
+
+negative results / residual risks:
+- `雪像滑った` は正しい場所/用具readingが一意に決まらず、今回は untouched。現行の `雪像を滑った` は不自然だが、input自体も稀なshorthandなので削除候補として残す。
+- `梅林さいた`, `桜並木さいた`, `鉢植えさいた` は集合/容器metonymyとして日本語で理解可能なため untouched。
+- `開花宣言さいた`, `満開さいた` 等のabstract-noun matrix noiseはinput自体が非自然で優先度低。将来のsemantic audit対象。
+### 2026-12-26 wave-235: homophone/case-direction semantic corruption repair (32 keys / 32 migrations)
+
+matrix生成keyのうち、inputとして自然なshorthandが明確な意味破壊へ変換される32件をin-place rewriteで修復した。新規key追加ではなくtruthful echo優先のcorruption repair。
+
+#### non-wearable noun + きた homophone repair (19 keys)
+`仲間きた` が `仲間を着た`、`写真きた`/`集合写真きた` が `写真を着た` になっていたsevere corruptionを修復した。仲間や写真は着られないため、`きた` は衣服の`着た`ではない。`仲間きた→仲間が来た`、`写真きた→写真が届いた`、`集合写真きた→集合写真が届いた` とした。`式典きた` はattendance readingを取り `式典に来た` とした。さらに同じclothing matrix由来で、お墓参り、墓参り、告別式、お通夜、葬儀、法事、二十歳の集まり、成人の集い、成人式、前撮り、同窓会、記念撮影、卒業旅行、成人祝いを`Xに来た`、新成人を`新成人が来た`へ修正した。これらはwearableではなく、既存出力は「式典を着た」「葬儀を着た」等のsevere nonsenseだった。diary shorthandではeventへ来たreadingが支配的なので、来たを保持する最小修復とした。
+
+#### いれた case-direction repair (8 keys)
+`いれた` は transitive `入れた` であり、intransitive `入った` ではない。それにもかかわらず `ストーブいれた→ストーブに入った`、`みかんいれた→みかんに入った`、`カニ鍋いれた→カニ鍋に入った` 等となっていたのを、最小のcase-direction correction `Xを入れた` へ修正した。対象はストーブ、みかん、ちゃんこ鍋、カニ鍋、寄せ鍋、水炊き、鍋。`ストーブを入れた` はpower-on idiomとして既存parserが受理する。`もつ鍋を入れた` だけはparserが受理しないため、meal-prep readingのtruthful weakeningとして `もつ鍋の準備があった` を使った。
+
+#### planting-location repair (5 keys)
+`土/プランター/花壇/ベランダ菜園/家庭菜園 うえた` が `土を植えた` 等のnonsenseになっていた。これらは植物ではなく植付け先なので、`Xへの植え付けがあった` へ修正した。直接の `Xに植えた` はobject省略ではparseしないため、受理可能なnominalizationへ弱めた。植物名が落ちる代わりに、植付け行為と場所は保存される。
+
+#### 監査と移行
+- 32件すべて既存fixture rowがcorrupt outputをpinしていたため、improvement-migration #105-136として正しいoutputへ更新した。
+- wave-234/222とのcombined candidateで全対象がparse成功することを確認。
+- key削除なし、in-place rewriteのみでchain orderは維持。
+
+negative results / residual risks:
+- event+noun `きた` は「そのevent時期が来た」readingも理論上残るが、diary shorthandでは参加者がeventに来たreadingが支配的と判断した。完全な一意性はない。
+- `カニ鍋を入れた` 等は自然さに欠けるが、input動詞 `いれた` を変えず、`に入った` への意味反転だけは除去した。
+- `水やりうえた`, `肥料うえた`, `ホームセンターうえた` 等の更に非自然なmatrix noiseは未着手。将来のsemantic audit対象。

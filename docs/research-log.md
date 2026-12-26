@@ -21233,3 +21233,20 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - subject-animate nuance: keyed conversion target parses (新しい上司が来た) — bare uniform boundary does not extend to noun-anchored conversion
 - negative results: gradprep完全飽和、whiteday準飽和、petgoods飽和
 - contradiction audit再確認clean (FAILING 0/conflicts 0)
+
+## wave-201: 4月新生活matrix群 — 453 rows
+
+- **explicit-particle sub-axis発見**: matrix keysはbare form(noun+verb)をcoverしていたが、explicit が-particle入力(じゅぎょうがはじまった等)に系統gap — 19 keys開通。explicit-wo は概ね既通、explicit-ga はevent-noun限定のnon-uniform領域
+- compoundbuy 25 keys (買い替えた/買い置いた/買い揃えた — 新生活直撃verb-family vein)
+- bouhan 26 keys (防犯ブザー/防災頭巾/交通指導 — 入学シーズンparent-persona)
+- kyushoku 26 keys (給食当番/ランチョンマット/歯磨きセット — 新学期直撃)
+- soukai 25 keys (PTA総会/町内会総会/PTA役員 — 4月直撃parent-persona)
+- hanatane 34 keys (花の種/球根/ひまわり — 春の種まき直撃)
+- ichinen 24 keys (新一年生/給食/学用品)、haruyasumi 23 keys (春休み/お別れ遠足)
+- shikaku 23 keys (TOEIC/簿記/宅建 — 資格試験シーズン)
+- toukou 19 keys (初登校/登校班/旗振り)、springtv 18 keys (春ドラマ/最終回/改編期)
+- nyusha 17 keys (合宿研修/OJT)、bbq 17 keys (バーベキュー/デイキャンプ)
+- iwai 17 keys (入学祝い/ご祝儀袋)、tango 18 keys (鯉のぼり/柏餅 — GW先取り)
+- schoolgoods 15 keys (習字セット/裁縫箱)、kenkou 14 keys (健康診断/人間ドック)
+- negative results: casual-diary probe 25/30 (failはadverb-infix/verb-lexicon uniform)、returnrun saturated、explicit-ga2 uniform確認
+- honest-None確認: 洗濯物が溜まった/猫がいた/バスが来なかった/週末が終わったはkanji-uniformでconversion禁止

@@ -21169,3 +21169,25 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **yatai 39/50（21 keys）**: 屋台/出店/たこ焼き/焼きそば/りんご飴/ベビーカステラ — 初詣直撃
 - **neighbors 49/50（18 keys）**、**biglaundry 50/50（18 keys）**、**stockup 48/50（16 keys）**、**onsen2 50/50（16 keys）**、**wedding 50/50（16 keys）**、**messaging 50/50（15 keys年賀LINE）**、**ec 50/50（15 keys）**、**seijin 40/50（14 keys成人式直撃）**、**vet 50/50（14 keys）**、**winter-vacation 50/50（13 keys冬休み宿題直撃）**、**remote 45/50**、**koshogatsu 50/50（15 keys小正月・どんど焼き1月中旬直撃）**、**salary 50/50（13 keys冬ボーナス）**、**sun 4/6（2 keys）**
 - **正直記録**: nature-subject evaluative adjective（月が丸かった/風が強かった/空が青かった/夕方が綺麗だった）・朝日が差した・寝癖がついたは全てuniform boundary（kanji入力None）——conversion禁止を再確認。broad natural-events acceptance測定28/36（77.8%）の残failはほぼuniform
+
+## wave-197 (2026-12-26): 春行事先取りmatrix群 — 383 keys / 383 rows
+
+### 収穫matrix
+- **spring-advance 40/50（34 keys最大）**: 梅の花/つぼみ/雪解け/立春/菜の花/たけのこ — 2-3月先取り
+- **newworker 50/50（31 keys）**: スーツ/革靴/名刺入れ/通勤バッグ/ワイシャツ/社員証 — 新社会人4月先取り
+- **concert 40/50（30 keys）**: コンサート/ライブ/フェス/チケット/グッズ/ペンライト（並んだはuniform）
+- **pollen 50/50（29 keys）**: 花粉/花粉症/くしゃみ/鼻水/点鼻薬/ティッシュ — 花粉症2-3月先取り
+- **sakura 50/50（24 keys）**: 桜/お花見/花見弁当/ブルーシート/河津桜 — 3-4月先取り
+- **hinamatsuri 50/50（25 keys）**: 雛人形/お内裏様/雛壇/雛あられ/ちらし寿司/ひし餅 — 3月先取り
+- **valshop 50/50（25 keys）**: デパ地下/チョコ売り場/限定チョコ/ラッピング — バレンタイン先取り
+- **baseball-sp 50/50（24 keys）**: 選抜/センバツ/春の甲子園/春季キャンプ/オープン戦 — 2-3月先取り
+- **moving2 50/50（24 keys）**: 引越業者/見積もり/段ボール/荷造り/内見 — 引越シーズン直撃
+- **entrance-cere 50/50（21 keys）**: 入学式/入社式/入園式/新人研修/歓迎会 — 4月先取り
+- **setsubun 50/50（20 keys）**: 恵方巻き/豆まき/鬼の面/福豆 — 2月先取り
+- **yearend-school 50/50（19 keys）**: 期末テスト/通知表/春休み/修了式/卒園式 — 3月先取り
+- **examday 50/50（18 keys）**: 共通テスト/マークシート/受験票/カイロ — 1月中旬直撃
+- **furniture2/whiteday/library/recital/teachers/winterfest**
+- **正直記録**: teachers 37/50（subject-animate uniform 13件）、並んだ系uniform継続
+
+### 季節coverage方針の明文化
+- wave-193〜197で**calendar-ahead matrix strategy確立**: 現在（年末年始）の直撃veinに加え、1-4月の行事（節分/バレンタイン/ひな祭り/卒業/入学/花粉/桜/選抜）を先取り開通——日記入力は行事当日に spike するため事前coverageが効く

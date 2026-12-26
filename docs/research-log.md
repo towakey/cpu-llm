@@ -21267,3 +21267,15 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - pin-audit 21,358+1,418+93 pins対象でviolations 1件(書店row)→improvement-migrationで解消、最終0件。contradiction audit FAILING 0/conflicts 0維持
 - **chain-ordering constraint実証 (重要incident)**: platform で-fixをisoでin-place rewrite後にextraction→appendしたところ、mainの旧`書店かった→書店を買った`keyがchain前方で先に発火し、新`で`versionはdead化——**append-only chainではkey overrideは不可能**で、pre-existing keyのvalue変更はin-place rewriteのみ有効と実証。修復手順: git checkout→in-place rewrite適用→未存在keyのみappend。加えて**dedupe再犯未遂**: exact dup 1,529件の除去を再び試みたがwave-168のload-bearing duplicate教訓で即revert——chain position-dependent semanticsのためdedupeは禁止(memory再確認)
 - improvement-migration #47/#48: ケンタッキーかった(hh+kanji両形)のnonsense-wo pinをで-form修復
+
+## wave-204: 日常venue detail matrix群 — ~488 keys
+
+- mall 32 keys (イオン/ららぽーと/商店街/アーケード — 未開拓の日常shopping venue)
+- golf 31 keys (ゴルフ/打ちっぱなし/パター — 未開拓sport vein)
+- bowling 23 keys、beauty 20 keys (ネイル/マツエク/エステ)、petshop 20 keys (キャットフード/猫砂/ちゅーる)
+- vet 21 keys (動物病院/ワクチン/フィラリア)、lessons 21 keys (料理教室/英会話/そろばん)
+- library 15 keys、dentist 18 keys、salon/barber 28 keys、gym 24 keys、karaoke 16 keys、gamecenter 21 keys (クレーンゲーム/プリクラ)
+- movie 18 keys、sweets 13 keys、bakery 10 keys、wagashi 11 keys、ramen 13 keys、smartphone 16 keys、exam2 15 keys (赤本/過去問/願書 — 受験シーズン直撃)
+- train 6 keys/transit飽和確認、bank2 6 keys/銀行飽和確認、laundry3 12 keys、shrine 20 keys (御朱印/絵馬 — 初詣直撃)
+- **salary vein完全飽和 (negative result)**: 給料/ボーナス/振込/手当 50/50既開通——household finance axis枯渇確認
+- venue de-insertion repair継続: mall/golf/bowling等のvenue noun で-form化をmatrix生成時に適用。override 8件はin-place rewrite手順で処理(chain-ordering doctrine実運用)

@@ -21130,3 +21130,27 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 ### 品質
 - pin-audit: 17,695 tuple pairs + 1,418 direct pins + 93 canon pinsでviolations 0
 - zzzv fixture 457/457 rows
+
+## wave-195 (2026-12-26): 新生活準備・卒業・スキー・防寒matrix群 — 567 keys / 567 rows
+
+### 収穫matrix
+- **newlife 50/50（34 keys最大）**: 入学準備/新生活/ランドセル/学習机/制服/体操服/上履き/説明会/教材 — 1-3月入学シーズン先取り
+- **ski 50/50（32 keys）**: スキー場/ゲレンデ/リフト/ゴンドラ/ウェア/ゴーグル/スキー板/雪山 — スキーシーズン直撃
+- **warmwear 45/50（33 keys）**: ネックウォーマー/耳あて/ヒートテック/裏起毛/タイツ/腹巻/毛糸の帽子 — 冬直撃
+- **health-habit 47/50（31 keys）**: ラジオ体操/散歩/万歩計/血圧/体温/体重/体脂肪 — 正月太り・健康resolution直撃
+- **meds2 50/50（29 keys）**: 目薬/軟膏/絆創膏/湿布/消毒液/包帯/サロンパス/カットバン
+- **graduation 50/50（28 keys）**: 卒業式/卒業アルバム/卒業証書/答辞/卒業旅行 — 3月先取り
+- **winter-room 50/50（23 keys）**: 結露/断熱シート/隙間テープ/加湿器 — 冬の部屋直撃
+- **dishes 50/50（23 keys）**: 食器/皿/鍋/フライパン/まな板/包丁 × 洗った/拭いた/片付けた/割った
+- **bath 50/50（22 keys）**: 柚子湯/銭湯/入浴剤/バスソルト/半身浴/サウナ/岩盤浴 — 冬至・冬直撃
+- **wallet 50/50（20 keys）**: 財布/小銭/新札/へそくり/お年玉 — 年末お年玉準備直撃
+- **planner 50/50（19 keys）**: カレンダー/手帳/家計簿/日めくり/システム手帳 — 年末年始の手帳替え直撃
+- **frost 40/50（17 keys）**: 霜/氷/初氷/霜柱/初雪/みぞれ
+- **gift-sweets 50/50（17 keys）**: お年賀/手土産/煎餅/羊羹/カステラ/最中 — 正月の挨拶直撃
+- **winter-car 50/50（16 keys）**: スタッドレス/タイヤチェーン/ワイパー/車検 — 冬直撃
+- **security 50/50（16 keys）**、**postal2 49/50（14 keys）**、**nydrinks 50/50（13 keys）**、**valentine 50/50（12 keys先取り）**、**mochi/ny-composite/kin/drinking/furrsato/declutter/sns/lessons2/sports-events**
+- **正直記録**: homefood 0 keys（40/50既カバー飽和）、kin 39/50（subject-animate uniform 11件）
+
+### 方法論: contradiction audit実戦導入
+- pin-audit（behavioral diff）に加え、canon-verbatim guards 102件・None-pin guards 40件とasserting rowsの相互矛盾走査をpipeline化——HEAD内在冬眠violationの検出軸
+- wave-195 state: violations 0 / FAILING 0 / conflicts 0

@@ -21393,3 +21393,12 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **medical status (9 keys)**: 手術延期、病状/容体悪化、回復/退院/手術/入院承認、薬変更、通院再開
 - **正直記録**: `地震が起きた→地震があった`は意味的にはtruthfulだが既存hh fixture pins(`じしんおきた/おこった`)のcanonical echoを書き換えるためpre-commit除外。pin stability優先
 - negative results: 予約/注文キャンセル系はdeliberate cancellation guardでconversion不可。ブレーキが効かなかった等negative、ボタンが取れた/靴底が剥がれた等verb-lexicon gap、容体/病状安定・手術成功はnominal echoが不自然すぎるため不採用
+
+## wave-213: commercial/transit/finance/subscription status nominalization — 101 keys/rows
+
+- **opening/business status (25 keys)**: 店/スーパー/新店/コンビニ/カフェ/レストラン/本屋/書店/薬局が開店した→`Xの開店があった`、開店/開業/開院/開館/開園/開校/開催延期、会社倒産、事業/サービス/アプリ終了、サイト閉鎖、サービス/システム復旧、障害発生/解消
+- **transit disruption/status (16 keys)**: 運転見合わせ、ダイヤ乱れ、遅延解消、運転/運行再開、道路/高速道路/トンネル/橋通行止め、通行止め/チェーン規制解除
+- **finance status (20 keys)**: 支払い/決済完了・失敗、還付承認、審査完了、ローン通過/承認、借り換え/返済完了、口座開設/解約、カード発行/更新、ポイント/マイル/利息付与、取引停止
+- **subscription/contract status (28 keys)**: 契約終了/満了/自動更新、サブスク更新、退会完了、登録解除/削除、認証完了、本人確認/審査承認、プラン/コース/支払い方法変更、引き落とし失敗/完了、請求/料金確定、料金/価格変更、値上げ/値下げ
+- **sports/event status (12 keys)**: 試合再開/終了/開始、大会開催、優勝/順位発表、順位確定、記録更新/打破、出場承認/停止
+- negative results: 月額が値上がりしたはnominal target自体がparseせずconversion不可。店が潰れたはbusiness failure/physical collapse ambiguityのため不採用。アカウントが復活したはservice-side復旧かuser-side access回復か不明で不採用。手数料が引かれたは自然なnominal targetがなく不採用

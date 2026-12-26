@@ -21335,3 +21335,16 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - nyuuen-goods 10 keys (お名前シール/レッスンバッグ——入園準備1-3月先取り)
 - kanbai 9 keys (湯島天神/偕楽園/観梅——2月先取り)
 - **negative results — uniform boundary確認**: frost vein (霜/氷/薄氷)はnature-subject uniform boundary内でconversion不可26件——parity doctrine通りhonest-None維持。mochi/otoshidama2完全飽和確認
+
+## wave-208: script-mix補完 + semantic compatibility pruning — 82 keys/rows
+
+- drycare 17 keys (加湿器/保湿クリーム/喉飴/マスク——冬の乾燥ケア直撃)
+- reading 13 keys (新刊/文庫/続巻/読み終わった——hobby reading detail)
+- explicit ga/niform 12 keys (梅が咲いた/映画が始まった/行事が終わった——explicit particle入力の系統gap)
+- diy-home 20 keys (壁紙/カーテン/フローリング/照明——DIY・模様替えvein)
+- device-care 7 keys (スマホ充電/バッテリー/画面割れ——digital daily detail)
+- appliance-state 9 keys (エアコン/ストーブ/パソコンが止まった——冬季家电)
+- cooking-fail 8 keys (焦がした/焦げた/失敗——料理失敗diary)
+- bicycle 8 keys (空気を入れた/チェーン/ライト)、office-doc 4 keys、subscription 2 keys、music/game detail
+- **semantic compatibility pruning確立 (方法論進展)**: noun×verb matrixのcross-productが生成する意味的nonsense keys(クリームを舐めた/空気清浄機を塗った/自転車を入れた等)をlanding前に34件手動prune。matrix語義noiseは従来accepted riskだったが、**generated keysの事後 semantic auditをstandard pipeline化**——特にcross-product matrixではverb-compatible noun classを限定し、意味的に成立しないpairはkey化しない。wave-208はpruned clean setのみlanding
+- negative results: explicit を/negative plain formは50/50既開通で完全飽和確認。petcare matrixはanimal-subject uniform boundaryで収穫0

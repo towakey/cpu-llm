@@ -21485,3 +21485,21 @@ negative results:
 - `歌をうたえた`はsafeにpotentialへ確定できるが、parserのsurface preserving parseがあるため追加変換しない。
 
 iso quick: 13/13。pin-auditは11 violationsを全てintentional migrationとして特定済み。
+
+## wave-233 (2026-12-26): noun-disambiguated homophone normalization 80 keys/rows
+
+wave-232でgeneric conversionをanchored化したことでobject/compound inputsは保護された。このwaveではnounが意味を一意に決める場合のみ、exactな漢字/case normalizationを追加:
+
+1. **生ける 4 keys**: `花/お花をいけた`・bare `花いけた/お花いけた` → `Xを生けた`。`行けた` readingはnoun上不可能。
+2. **立てる 40 keys**: physical object（旗/のぼり/幕/碑/墓/家/小屋/テント/門松）とabstract object（予定/計画/目標/仮説/方針/作戦/スケジュール/行程/旅程/段取り/案）の`をたてた`・bare `Xたてた` → `Xを立てた`。
+3. **訴える 32 keys**: `会社/店/病院/学校/相手/隣人/友人/知人/元夫/元妻`のlawsuit readingと、`痛み/つらさ/不安/症状/苦しみ/不満`のappeal/complaint readingを`Xを訴えた`へ。object nounが`歌う` readingを排除。
+4. **歌う potential 4 keys**: `歌/曲(を)うたえた` → `Xを歌うことができた`。short potential meaningがobject nounで一意。
+
+negative results:
+- bare `うたえた/たてた`自体はobject omission ambiguityが残るため、wave-232のanchored generic coverage以上には拡張しない。
+- `クリスマスツリー`系はwave-232で開通済み。
+
+iso quick: 80/80。noun-incompatible readingを選ばない場合のみkey化しており、homophone bare conversionではない。
+
+pre-auditではwave-232 regression pin 4件がstale化（surface-preserving pinからexact normalization pinへ）。これはcorruption pinではなくintentional improvementのため、landing時にimprovement-migration #69-72として更新する: `花を生けた`/`旗を立てた`/`会社を訴えた`/`歌を歌うことができた`。
+- `歌詞/メロディーを歌う`はやや非自然なためsemantic pruningで除外（計4件）。

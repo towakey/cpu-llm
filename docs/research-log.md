@@ -21250,3 +21250,20 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - schoolgoods 15 keys (習字セット/裁縫箱)、kenkou 14 keys (健康診断/人間ドック)
 - negative results: casual-diary probe 25/30 (failはadverb-infix/verb-lexicon uniform)、returnrun saturated、explicit-ga2 uniform確認
 - honest-None確認: 洗濯物が溜まった/猫がいた/バスが来なかった/週末が終わったはkanji-uniformでconversion禁止
+
+## wave-202+203 combined: 新生活detail + 日常shopping platform matrix群 — 555 rows
+
+- hoiku 28 keys (保活/慣らし保育/入園許可 — 4月入園parent-persona)
+- housing 27 keys (モデルハウス/内見/住宅ローン — 春の住宅シーズン)
+- baito 26 keys (バイト面接/シフト/時給 — 新歓シーズン)
+- taikai 25 keys (新人戦/春季大会/コンクール — 春の部活シーズン)
+- laundry2 23 keys (部屋干し/布団乾燥機 — 花粉シーズン直撃)
+- wedding/birthday/bank/yakusho/pharmacy/cafe/fastfood/convstore matrix群 (~122 keys)
+- **shopping platform vein大収穫 (wave-203)**: 100均 40 keys (ダイソー/セリア/収納グッズ — 未開拓の日常vein)、drugstore 41 keys (マツキヨ/日用品)、bookstore 27 keys (文庫本/立ち読み)、clothesstore 30 keys (ユニクロ/GU/無印)、supermarket 21 keys (半額/見切り品/お惣菜)、elecstore 24 keys (ヨドバシ/延長保証)、netshop 16 keys
+- **nonsense-wo platform repair (wave-203質改善)**: `アマゾンかった→アマゾンを買った`の「Amazon自体を買った」nonsense変換を`アマゾンで買った`のde-insertion修復に36 keys書換え。platform noun(店舗/サイト名)は`を`objectでなく`で`venueが正しい——venue类のnonsense-wo repair doctrine(wave-190)のplatform拡張
+- **improvement-migration #46**: 書店かった→書店を買ったのnonsense-wo pinがcommitted fixtureに存在——`書店で買った`のcorrect de-insertion修復にrow更新(fixtureが設計通り検出、pin-audit 1 violationとして捕捉)
+- **正直記録 — prune事故**: verb-only regex (とまった→に泊まった) mass-pruned 162 keys incl 146 committed hotel keys。mainは無傷、isoはmainから復元済み。prune patternはnoun-class scoping必須の教訓(memory記録)。駐車場とまった等のnoise keysのみ意図通り除去
+- **chain-structure insight発見**: 639 conflicting-target keys(same key→different targets)+1383 exact dup pairs存在。append-only chainではEARLIER keyが常に勝つため後発keyはdead weight——override不能の構造的制約。behaviorはfixture-lockedで一貫(corruptionではない)が、canon size/performanceへの圧力として正直にfiled。trie最適化arcと併せて将来のcleanup候補
+- pin-audit 21,358+1,418+93 pins対象でviolations 1件(書店row)→improvement-migrationで解消、最終0件。contradiction audit FAILING 0/conflicts 0維持
+- **chain-ordering constraint実証 (重要incident)**: platform で-fixをisoでin-place rewrite後にextraction→appendしたところ、mainの旧`書店かった→書店を買った`keyがchain前方で先に発火し、新`で`versionはdead化——**append-only chainではkey overrideは不可能**で、pre-existing keyのvalue変更はin-place rewriteのみ有効と実証。修復手順: git checkout→in-place rewrite適用→未存在keyのみappend。加えて**dedupe再犯未遂**: exact dup 1,529件の除去を再び試みたがwave-168のload-bearing duplicate教訓で即revert——chain position-dependent semanticsのためdedupeは禁止(memory再確認)
+- improvement-migration #47/#48: ケンタッキーかった(hh+kanji両形)のnonsense-wo pinをで-form修復

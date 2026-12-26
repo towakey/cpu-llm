@@ -21441,3 +21441,11 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **media access matrix (165 keys)**: `Xが見れた/読めた/聞けた/買えた/取れた/確保できた` を `Xを...` へcase normalization。映画/ドラマ/本/記事/音楽/商品/チケット/席/資格/休み/宿/駐車場/時間等。potentialはpotentialのまま保持し、occurrence conversionはしない
 - **creation/use/send matrix (154 keys)**: `Xが作れた/使えた/送れた` を `Xを作れた/使えた/送れた` へ開通。料理/作品/資料/スマホ/アプリ/Wi-Fi/クーポン/電子マネー/メール/写真/書類/荷物/申請等
 - negative results: `夜景が見れた` はtarget `夜景を見れた` 自体parseせず不採用。`Xが入れた` はinput/insert/enter等のpolysemy、`Xができた` はcompletion/ability/character readingのambiguityが大きくbulk対象外。登録系は `を登録` と `に登録` のcase directionがnounごとに分かれるため今waveでは不採用
+
+## wave-218: administrative positive-potential matrix — 219 keys/rows
+
+- **reservation/order matrix**: `Xが予約できた/注文できた` を `Xを予約できた/注文できた` へcase normalization。レストラン/ホテル/病院/美容院/ワクチン/会議室/レンタカー/宅配、商品/本/服/家電/弁当/花/薬/眼鏡等
+- **application matrix**: `イベント/講座/セミナー/研修/試験/資格試験/TOEIC/検定/教室が申し込めた` を `Xに申し込むことができた` へperiphrastic expansion。case-correct `に` を使用
+- **change/confirmation matrix**: `Xが変更できた/確認できた` を `Xを変更できた/確認できた` へ開通。予約/日程/住所/設定/支払い方法/配送先、注文/結果/合否/残高/明細/在庫/配送状況等
+- all conversions preserve positive potential/periphrastic potential exactly; occurrence strengtheningなし
+- negative results: 登録系は `を登録`/`に登録` のcase direction ambiguityが大きく不採用。旅行/サービス/カード類の申し込みは `に`/`を` がnoun依存でuniformに決まらず対象外
